@@ -580,8 +580,8 @@ order_continuous_svy_tokens <- function(tokens) {
 #' # Which function do I need?
 #'
 #' A data frame with a column of weights is [table_continuous()]
-#' (`weights = `). A survey design object -- strata, clusters, finite
-#' population correction, calibration, replicate weights -- is this
+#' (`weights = `). A survey design object (strata, clusters, finite
+#' population correction, calibration, replicate weights) is this
 #' function. Passing one to the other errors with the name of the
 #' right one; there is no silent coercion, because the design-based
 #' standard errors, degrees of freedom and tests cannot be recovered
@@ -615,8 +615,8 @@ order_continuous_svy_tokens <- function(tokens) {
 #' `show_columns` takes the tokens of [table_continuous()] with two
 #' additions and one removal:
 #'
-#' * `"se"` -- the design-based standard error of the mean;
-#' * `"deff"` -- the design effect (requires `deff = TRUE`);
+#' * `"se"`: the design-based standard error of the mean;
+#' * `"deff"`: the design effect (requires `deff = TRUE`);
 #' * `"med_ci"` is refused. The exact interval of the sibling inverts a
 #'   binomial sign test on independent observations, which a clustered
 #'   or stratified sample is not.
@@ -631,8 +631,8 @@ order_continuous_svy_tokens <- function(tokens) {
 #' `qrule = "math"` is the default and estimates `inf{x : F(x) >= p}`,
 #' the quantile of the *population*. `qrule = "spicy"` switches to the
 #' type-7 interpolation `table_continuous()` uses, for a reader who
-#' needs the two tables to agree cell for cell; any other value --
-#' including a function -- is handed to `survey::svyquantile()`
+#' needs the two tables to agree cell for cell; any other value
+#' (including a function) is handed to `survey::svyquantile()`
 #' untouched. The note always says which rule produced the numbers.
 #'
 #' # Groups and degrees of freedom
@@ -662,8 +662,8 @@ order_continuous_svy_tokens <- function(tokens) {
 #' pairwise ones: `survey::svyttest()` with two observed groups,
 #' `survey::regTermTest()` on `survey::svyglm()` with three or more,
 #' or `survey::svyranktest()` under `test = "nonparametric"`. Under a
-#' design the Welch / Student distinction does not exist -- the
-#' variance is the design's -- so `test = "student"` warns and behaves
+#' design the Welch / Student distinction does not exist (the
+#' variance is the design's), so `test = "student"` warns and behaves
 #' like `"welch"`. A variable with no variance, or whose domains are each
 #' constant on their own value (a residual variance of zero), has no
 #' comparison, with a warning (class `spicy_undefined_stat`), where survey
@@ -711,7 +711,7 @@ order_continuous_svy_tokens <- function(tokens) {
 #'
 #' This function is **stabilizing** in the sense `?spicy` defines: the
 #' names of its design-specific arguments may still be tightened
-#' before 1.0 -- with a `NEWS.md` entry -- but the behavior does not
+#' before 1.0, with a `NEWS.md` entry, but the behavior does not
 #' change silently. It was experimental through 0.13; the shape of the
 #' table has held across the cycle, so it now moves on the parent
 #' family's clock rather than its own. The numbers themselves are
@@ -755,8 +755,8 @@ order_continuous_svy_tokens <- function(tokens) {
 #'   always removed. The note lists both, `by` last: a missing `by` takes
 #'   the observation out of the whole table, a missing value only out of
 #'   its own variable. With `FALSE` they form a `(Missing)` domain of
-#'   their own -- an ordinary subpopulation, with its own degrees of
-#'   freedom -- which is excluded from the group comparison. Ignored
+#'   their own, an ordinary subpopulation with its own degrees of
+#'   freedom, which is excluded from the group comparison. Ignored
 #'   (with a warning) when `by` is not used.
 #' @param deff Show the design effect: `FALSE` (default), `TRUE`
 #'   (against sampling without replacement) or `"replace"` (against

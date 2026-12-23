@@ -397,7 +397,7 @@ tinytable, build the table with \code{output = "tinytable"} and pass it to
 \item{style}{A journal style: a theme name (\code{"jama"}, \code{"nejm"},
 \code{"lancet"}, \code{"annals"}, \code{"apa"}, \code{"aer"}), a
 \code{\link[=spicy_style]{spicy_style()}} object, or \code{NULL} (the default). A style only
-changes DEFAULTS -- any argument you pass explicitly wins over it.
+changes DEFAULTS: any argument you pass explicitly wins over it.
 Set \code{options(spicy.style = )} for document-wide scope. A theme
 covers numeric formatting, the word that opens the note and the
 abbreviations the note defines, not full editorial conformity;

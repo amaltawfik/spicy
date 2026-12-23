@@ -16,7 +16,7 @@ including confidence interval and p-value.}
 \item{conf_level}{A single number strictly between 0 and 1 giving
 the confidence level (default \code{0.95}). Only used when
 \code{detail = TRUE}. Set to \code{NULL} to omit the confidence interval.
-Any other value -- including percentages such as \code{95} -- raises
+Any other value (including percentages such as \code{95}) raises
 a classed error (\code{spicy_invalid_input}).}
 
 \item{digits}{Number of decimal places used when printing the
@@ -35,13 +35,12 @@ The p-value tests the null hypothesis of no association
 The phi coefficient is \eqn{\phi = \sqrt{\chi^2 / n}}. It is
 equivalent to Cramér's V for 2x2 tables and equals the absolute
 value of the Pearson correlation between the two binary
-variables -- spicy returns only the magnitude (always
-non-negative), matching the DescTools (Signorell et al., 2024)
-and PSPP conventions. SPSS itself SIGNS phi on 2x2 tables (its
-CROSSTABS algorithm sets the sign to that of the Pearson
-correlation), so SPSS output can show a negative value of the
-same magnitude. To recover the signed direction of the
-2x2 association, compute the Pearson correlation directly
+variables. spicy returns only the magnitude (always non-negative),
+matching the DescTools (Signorell et al., 2024) and PSPP conventions.
+SPSS itself SIGNS phi on 2x2 tables (its CROSSTABS algorithm sets the
+sign to that of the Pearson correlation), so SPSS output can show a
+negative value of the same magnitude. To recover the signed direction
+of the 2x2 association, compute the Pearson correlation directly
 (e.g. \code{cor(x, y)} after coding both variables 0/1).
 
 The confidence interval uses the Fisher z-transformation on

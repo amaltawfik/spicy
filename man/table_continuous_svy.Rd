@@ -92,8 +92,8 @@ removes them, and the missing values of each summarized variable are
 always removed. The note lists both, \code{by} last: a missing \code{by} takes
 the observation out of the whole table, a missing value only out of
 its own variable. With \code{FALSE} they form a \code{(Missing)} domain of
-their own -- an ordinary subpopulation, with its own degrees of
-freedom -- which is excluded from the group comparison. Ignored
+their own, an ordinary subpopulation with its own degrees of
+freedom, which is excluded from the group comparison. Ignored
 (with a warning) when \code{by} is not used.}
 
 \item{deff}{Show the design effect: \code{FALSE} (default), \code{TRUE}
@@ -273,7 +273,7 @@ pastes as text next to an unpadded number).
 \code{"center"} and \code{"right"} reach the \code{excel} output too. \code{"decimal"}
 does not: Excel cells are written unpadded, because cell-string
 padding does not align decimals under a proportional font, so the
-workbook keeps the engine's own convention instead -- counts and
+workbook keeps the engine's own convention instead: counts and
 the \emph{p}-value right-aligned, the other numeric columns centered.
 Same default and same three values as \code{\link[=table_continuous_lm]{table_continuous_lm()}},
 whose \code{excel} output still uses that convention at every \code{align}.}
@@ -428,7 +428,7 @@ See the "Declared missing values" section of \code{\link[=freq]{freq()}}.}
 \item{style}{A journal style: a theme name (\code{"jama"}, \code{"nejm"},
 \code{"lancet"}, \code{"annals"}, \code{"apa"}, \code{"aer"}), a
 \code{\link[=spicy_style]{spicy_style()}} object, or \code{NULL} (the default). A style only
-changes DEFAULTS -- any argument you pass explicitly wins over it.
+changes DEFAULTS: any argument you pass explicitly wins over it.
 Set \code{options(spicy.style = )} for document-wide scope. A theme
 covers numeric formatting, the word that opens the note and the
 abbreviations the note defines, not full editorial conformity;
@@ -488,8 +488,8 @@ every test is referred to \code{survey::degf(design)}.
 }
 \section{Which function do I need?}{
 A data frame with a column of weights is \code{\link[=table_continuous]{table_continuous()}}
-(\verb{weights = }). A survey design object -- strata, clusters, finite
-population correction, calibration, replicate weights -- is this
+(\verb{weights = }). A survey design object (strata, clusters, finite
+population correction, calibration, replicate weights) is this
 function. Passing one to the other errors with the name of the
 right one; there is no silent coercion, because the design-based
 standard errors, degrees of freedom and tests cannot be recovered
@@ -522,8 +522,8 @@ not move when the weights are rescaled.
 \code{show_columns} takes the tokens of \code{\link[=table_continuous]{table_continuous()}} with two
 additions and one removal:
 \itemize{
-\item \code{"se"} -- the design-based standard error of the mean;
-\item \code{"deff"} -- the design effect (requires \code{deff = TRUE});
+\item \code{"se"}: the design-based standard error of the mean;
+\item \code{"deff"}: the design effect (requires \code{deff = TRUE});
 \item \code{"med_ci"} is refused. The exact interval of the sibling inverts a
 binomial sign test on independent observations, which a clustered
 or stratified sample is not.
@@ -539,8 +539,8 @@ last.
 \code{qrule = "math"} is the default and estimates \verb{inf\{x : F(x) >= p\}},
 the quantile of the \emph{population}. \code{qrule = "spicy"} switches to the
 type-7 interpolation \code{table_continuous()} uses, for a reader who
-needs the two tables to agree cell for cell; any other value --
-including a function -- is handed to \code{survey::svyquantile()}
+needs the two tables to agree cell for cell; any other value
+(including a function) is handed to \code{survey::svyquantile()}
 untouched. The note always says which rule produced the numbers.
 }
 
@@ -570,8 +570,8 @@ The comparison is a single test on the whole design, not a set of
 pairwise ones: \code{survey::svyttest()} with two observed groups,
 \code{survey::regTermTest()} on \code{survey::svyglm()} with three or more,
 or \code{survey::svyranktest()} under \code{test = "nonparametric"}. Under a
-design the Welch / Student distinction does not exist -- the
-variance is the design's -- so \code{test = "student"} warns and behaves
+design the Welch / Student distinction does not exist (the
+variance is the design's), so \code{test = "student"} warns and behaves
 like \code{"welch"}. A variable with no variance, or whose domains are each
 constant on their own value (a residual variance of zero), has no
 comparison, with a warning (class \code{spicy_undefined_stat}), where survey
@@ -619,7 +619,7 @@ and a warning says why. The value is rounded with
 \section{Stability}{
 This function is \strong{stabilizing} in the sense \code{?spicy} defines: the
 names of its design-specific arguments may still be tightened
-before 1.0 -- with a \code{NEWS.md} entry -- but the behavior does not
+before 1.0, with a \code{NEWS.md} entry, but the behavior does not
 change silently. It was experimental through 0.13; the shape of the
 table has held across the cycle, so it now moves on the parent
 family's clock rather than its own. The numbers themselves are

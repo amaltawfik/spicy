@@ -16,13 +16,13 @@ can be used. Matched as a fixed string, so regex metacharacters
 such as \code{.} or \code{|} carry no special meaning.}
 }
 \value{
-An object of the \strong{same class as \code{df}} -- a base
-\code{data.frame} if \code{df} was a base \code{data.frame}, a \code{tbl_df} if \code{df}
-was a tibble. The output has column names equal to the trimmed
-names (before \code{sep}) and, for every column whose original name
-contained \code{sep}, a \code{"label"} attribute equal to the label (after
-\code{sep}). Columns whose name does not contain \code{sep} are passed
-through unchanged with no label attached.
+An object of the \strong{same class as \code{df}}: a base \code{data.frame}
+if \code{df} was a base \code{data.frame}, a \code{tbl_df} if \code{df} was a tibble.
+The output has column names equal to the trimmed names (before
+\code{sep}) and, for every column whose original name contained \code{sep}, a
+\code{"label"} attribute equal to the label (after \code{sep}). Columns whose
+name does not contain \code{sep} are passed through unchanged with no
+label attached.
 }
 \description{
 Splits each column name at the \strong{first} occurrence of \code{sep},
@@ -43,7 +43,7 @@ that export.
 
 LimeSurvey question codes (the part \emph{before} \code{sep}) are
 restricted to alphanumerics, must start with a letter, and
-contain no spaces -- so the column name has to carry both the
+contain no spaces, so the column name has to carry both the
 code and the question text. If your export uses \emph{Headings:
 Question code} (codes only), re-export with \emph{Question code &
 question text} before calling this function; there is no way to
@@ -55,14 +55,14 @@ to be referenced bare (without backticks) and leading / trailing
 whitespace would force quoting throughout the user's downstream
 code. The \strong{label} (right of \code{sep}) is preserved verbatim,
 following the Stata / SPSS convention that variable labels are
-faithful user content -- spicy does not silently mutate label
+faithful user content: spicy does not silently mutate label
 strings. To trim labels yourself, post-process with
 \code{labelled::var_label(df) <- lapply(labelled::var_label(df), trimws)}.
 }
 \section{Errors}{
 
-The function raises an actionable error -- rather than letting the
-downstream constructor raise a cryptic one -- when the split
+The function raises an actionable error, rather than letting the
+downstream constructor raise a cryptic one, when the split
 produces:
 \itemize{
 \item duplicate column names that the renaming itself creates

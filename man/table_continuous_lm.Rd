@@ -75,7 +75,7 @@ table reports the slope of \code{by} and its CI from \code{lm(y ~ by, ...)}.
 is preserved as declared; the \strong{first level} is the reference for
 the displayed contrast (R's default treatment-contrast convention).
 An ordered factor is refit as an unordered factor with the same
-level order, so the model uses treatment contrasts -- not the
+level order, so the model uses treatment contrasts, not the
 polynomial contrasts (\code{contr.poly}) \code{lm()} would apply by default.
 The ordering only determines the display order and the reference
 level; per-level means, the displayed difference, and its CI are
@@ -138,13 +138,12 @@ When non-empty, each model is fitted as \code{lm(y ~ by + cov1 + cov2 + ...)}
 and the reported estimate / SE / p-value / CI on \code{by} are
 covariate-adjusted via the focal coefficient. For categorical \code{by},
 the displayed \code{emmean} is the covariate-adjusted estimated marginal
-mean -- see \code{adjustment} for the choice of estimand
-(G-computation by default vs. equal-weight averaging). The omnibus
-test of \code{by} is the Wald \emph{F} restricted to the focal coefficients
-(computed via \code{sandwich} / \code{clubSandwich} for HC* / CR* mode), so
-adding covariates does not contaminate the omnibus statistic with
-covariate contributions. Effect sizes adapt automatically -- see
-\code{effect_size}.
+mean. See \code{adjustment} for the choice of estimand (G-computation by
+default vs. equal-weight averaging). The omnibus test of \code{by} is the
+Wald \emph{F} restricted to the focal coefficients (computed via \code{sandwich} /
+\code{clubSandwich} for HC* / CR* mode), so adding covariates does not
+contaminate the omnibus statistic with covariate contributions. Effect
+sizes adapt automatically (see \code{effect_size}).
 
 v1 supports additive covariates only. Formula syntax with
 interactions or transforms (\code{covariates = ~ age * sex},
@@ -165,8 +164,8 @@ it is ignored with a warning, class \code{spicy_ignored_arg}). One of:
 observed sample. For each focal level of \code{by}, the model
 predicts at every observation with \code{by} set to that level
 (covariates kept at their observed values), and the
-predictions are averaged. Population-weighted by construction
--- the empirical joint distribution of covariates is the
+predictions are averaged. Population-weighted by construction:
+the empirical joint distribution of covariates is the
 reference. Under \code{weights}, the averaging uses the case
 weights (the Stata \code{margins} convention after a weighted
 regression; equivalent to
@@ -179,7 +178,7 @@ SPSS UNIANOVA EMMEANS / SAS LSMEANS conventions): synthetic
 grid of factor-covariate level combinations x numeric
 covariates fixed at their sample mean, with each grid cell
 weighted equally. Treats the design as if covariates were
-balanced -- the "marginal mean assuming a balanced design"
+balanced: the "marginal mean assuming a balanced design"
 estimand. Best when the goal is to report a covariate-purified
 comparison independent of the empirical covariate distribution.
 }
@@ -193,7 +192,7 @@ two estimands diverge when a factor, character, or logical
 covariate has non-uniform observed proportions: those are
 levels to balance, and \code{"balanced"} weights them equally
 (a logical is a two-level factor to \code{lm()}, balanced
-FALSE/TRUE -- the \code{emmeans} convention).}
+FALSE/TRUE, the \code{emmeans} convention).}
 
 \item{exclude}{Columns to exclude from \code{select}. Supports tidyselect syntax
 and character vectors of column names.}
@@ -390,15 +389,15 @@ affected by \code{vcov}.
 \item \code{"f2"} and \code{"omega2"} become the \strong{partial} \emph{\eqn{f^2}{f^2}} / partial \emph{\eqn{\omega^2}{omega^2}},
 derived from the partial \emph{F} of \code{by} (the Type-II test of \code{by}
 after all covariates, equal to \code{\link[stats:drop1]{stats::drop1()}} in this
-additive setting) --
-the correctly-defined effect size when the model is adjusted.
-For numeric \code{by}, partial \emph{\eqn{f^2}{f^2}} equals the squared partial
-correlation of \code{by} with the outcome, divided by \verb{(1 - r^2_partial)}.
+additive setting), the correctly-defined effect size when the model
+is adjusted. For numeric \code{by}, partial \emph{\eqn{f^2}{f^2}} equals the
+squared partial correlation of \code{by} with the outcome, divided by
+\verb{(1 - r^2_partial)}.
 \item \code{"cohens_d"} and \code{"hedges_g"} raise a \code{spicy_unsupported} error:
 Cohen's \emph{d} and Hedges's \emph{g} have no canonical extension to adjusted
 models
 (the pooled SD is undefined under adjustment). Use \code{"f2"} or
-\code{"omega2"} instead -- both generalize via partial \emph{F}.
+\code{"omega2"} instead: both generalize via partial \emph{F}.
 }}
 
 \item{effect_size_ci}{Logical. If \code{TRUE} and \code{effect_size != "none"}, adds
@@ -705,7 +704,7 @@ ordinary values. See the "Declared missing values" section of
 \item{style}{A journal style: a theme name (\code{"jama"}, \code{"nejm"},
 \code{"lancet"}, \code{"annals"}, \code{"apa"}, \code{"aer"}), a
 \code{\link[=spicy_style]{spicy_style()}} object, or \code{NULL} (the default). A style only
-changes DEFAULTS -- any argument you pass explicitly wins over it.
+changes DEFAULTS: any argument you pass explicitly wins over it.
 Set \code{options(spicy.style = )} for document-wide scope. A theme
 covers numeric formatting, the word that opens the note and the
 abbreviations the note defines, not full editorial conformity;
@@ -728,13 +727,13 @@ display the table).
 \link[=as.data.frame.spicy_continuous_lm_table]{as.data.frame()} of the
 default object returns: one row per outcome, the key columns
 \code{variable} (the column name of the outcome) and \code{label} (the label
-displayed), then one column per displayed column -- the means
-(\code{"M (Female)"}, joining the symbol printed above the levels to the
-level printed under it; categorical \code{by}) or the slope (numeric
-\code{by}), the contrast
-and its interval bounds, the test statistic, \code{p}, the fit
-statistic, the effect size (with \code{es_ci_lower} / \code{es_ci_upper}
-beside it when \code{effect_size_ci = TRUE}), \code{n}, and \verb{Weighted n}.
+displayed), then one column per displayed column. These are the
+means (\code{"M (Female)"}, joining the symbol printed above the levels
+to the level printed under it; categorical \code{by}) or the slope
+(numeric \code{by}), the contrast and its interval bounds, the test
+statistic, \code{p}, the fit statistic, the effect size (with
+\code{es_ci_lower} / \code{es_ci_upper} beside it when
+\code{effect_size_ci = TRUE}), \code{n}, and \verb{Weighted n}.
 \item \code{"long"}: one block per outcome, one row per level of \code{by}
 (one row, \code{estimate_type} \code{"slope"} and \code{level} \code{NA}, with a
 numeric \code{by}), with every estimate: identification (\code{variable},
@@ -909,7 +908,7 @@ converted from the noncentrality parameter using
 adjustment (partial effect sizes), the bounds use the partial
 transforms instead: partial \code{f^2 = ncp / df2}, and for partial
 \code{omega^2} the inversion runs at the \emph{F}-value equivalent of the
-omega squared point estimate with bounds \code{ncp / (ncp + df2)} --
+omega squared point estimate with bounds \code{ncp / (ncp + df2)},
 the \code{\link[effectsize:omega_squared]{effectsize::omega_squared()}} \code{partial = TRUE} convention,
 which is narrower than the partial eta squared CI because
 omega squared shrinks the point estimate.
@@ -956,7 +955,7 @@ produces fractional
 Satterthwaite degrees of freedom (in \code{df} beside a \emph{t}, in
 \code{df.residual} beside an \emph{F}), which the displayed \code{t(df)} /
 \code{F(df1, df2)} header renders to one decimal. \code{"CR1"}
-applies the G/(G-1) correction only -- Stata's \verb{, vce(cluster id)}
+applies the G/(G-1) correction only. Stata's \verb{, vce(cluster id)}
 uses the larger G(N-1)/((G-1)(N-p)) factor with t(G-1) inference
 (clubSandwich's \code{"CR1S"}; exposed for \code{lm} fits in
 \code{\link[=table_regression]{table_regression()}}, not here), so \code{"CR1"} does not
@@ -1084,12 +1083,12 @@ declared codes into \code{NA} on import.
 
 spicy honors the declaration by default (\code{user_na = TRUE}):
 declared missing values are excluded from every statistic exactly
-like \code{NA} -- valid percentages, means, chi-squared tests,
-association measures, row-wise summaries, and group definitions --
-but they are not erased from display. \code{\link[=freq]{freq()}} lists each observed
-declared value as its own row of the Missing block, with its value
-label; \code{\link[=cross_tab]{cross_tab()}}, \code{\link[=table_categorical]{table_categorical()}}, and
-\code{\link[=table_continuous]{table_continuous()}} disclose the exclusion in the table note
+like \code{NA} (valid percentages, means, chi-squared tests, association
+measures, row-wise summaries, and group definitions), but they are
+not erased from display. \code{\link[=freq]{freq()}} lists each observed declared value
+as its own row of the Missing block, with its value label;
+\code{\link[=cross_tab]{cross_tab()}}, \code{\link[=table_categorical]{table_categorical()}}, and \code{\link[=table_continuous]{table_continuous()}}
+disclose the exclusion in the table note
 (\verb{Declared missing values removed: 2 for x.}); \code{\link[=varlist]{varlist()}} counts
 them as missing in \code{N_valid} / \code{NAs} / \code{N_distinct} while still
 listing the declared codes in \code{Values}; \code{\link[=code_book]{code_book()}} counts them in

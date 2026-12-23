@@ -208,8 +208,8 @@ unclass_spicy_outcome_table <- function(x) {
 #'
 #' `as.data.frame()` returns the table [table_outcome()] displays, with
 #' its numbers: exactly what `output = "data.frame"` returns. One row per
-#' printed row -- the `Overall` row, then for each grouping its header
-#' row, which carries the block's comparison, and its levels -- with the
+#' printed row (the `Overall` row, then for each grouping its header
+#' row, which carries the block's comparison, and its levels), with the
 #' key columns `variable` (the outcome on the `Overall` row, the
 #' grouping elsewhere), `label`, `level` and `.row_role` (`"summary"`,
 #' `"factor_header"`, `"level"`, or `"missing"`), then the printed
@@ -290,7 +290,7 @@ as_tibble.spicy_outcome_svy_table <- as_tibble.spicy_outcome_table
 #' `outcome` column would have to mean two different things down the
 #' frame. The schema reads without knowing which function produced it.
 #'
-#' `glance()` returns one row per grouping -- one BLOCK -- with that
+#' `glance()` returns one row per grouping (one BLOCK), with that
 #' block's own comparison. Columns: `outcome`, `variable`, `label`,
 #' `n_levels`, `test_type`, `statistic`, `df`, `df.residual`,
 #' `p.value`, `es_type`, `es_value`, `es_ci_lower`, `es_ci_upper`,

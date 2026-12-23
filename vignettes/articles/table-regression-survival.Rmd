@@ -33,7 +33,7 @@ library(spicy)
 library(survival)
 ```
 
-This article covers **survival (time-to-event) regression** — models
+This article covers **survival (time-to-event) regression**: models
 for the **time until an event occurs**, with censoring for the
 subjects whose event is not observed within follow-up. The companion article [*Publication-ready
 regression tables*](table-regression.html) covers the shared mechanics
@@ -46,12 +46,12 @@ variance estimators of multi-center studies.
 
 `table_regression()` supports four survival engines on a data frame:
 
-* **`survival::coxph()`** — the semiparametric Cox proportional
+* **`survival::coxph()`**: the semiparametric Cox proportional
   hazards model, the field default;
-* **`survival::survreg()`** — parametric accelerated failure time
+* **`survival::survreg()`**: parametric accelerated failure time
   (AFT) models;
-* **`rms::cph()`** — the Cox model in the `rms` ecosystem;
-* **`flexsurv::flexsurvreg()`** — fully parametric models over a wide
+* **`rms::cph()`**: the Cox model in the `rms` ecosystem;
+* **`flexsurv::flexsurvreg()`**: fully parametric models over a wide
   family of distributions.
 
 The Cox model of a survey design, `survey::svycoxph()`, is rendered
@@ -62,7 +62,7 @@ The running example is `survival::lung`: survival of 228 patients with
 advanced lung cancer, with age, sex, and the ECOG performance score
 (0 = fully active, higher is worse) as predictors. One row lacks
 `ph.ecog` and one lacks the enrolling institution, so we declare the
-analytic sample explicitly — the same 226 rows serve every model and,
+analytic sample explicitly. The same 226 rows serve every model and,
 later, supply the cluster variable:
 
 ```{r data}
@@ -75,19 +75,19 @@ nrow(lung2)
 
 ## The Cox model in one paragraph
 
-The Cox model works on the **hazard** — the instantaneous event rate
+The Cox model works on the **hazard**, the instantaneous event rate
 among those still at risk. A one-unit increase in a predictor
-multiplies that hazard by a constant factor — the exponentiated
-coefficient — at every point in time (the **proportional-hazards
+multiplies that hazard by a constant factor (the exponentiated
+coefficient) at every point in time (the **proportional-hazards
 assumption**), and the baseline hazard itself is left completely
 unspecified: that is the semiparametric trick that made the model
 ubiquitous in applied work (Cox 1972; Therneau & Grambsch 2000).
 Everything below also assumes censoring is **uninformative**: given
 the covariates, subjects censored at time *t* must be representative
-of those still at risk at *t* — an assumption the observed data
+of those still at risk at *t*, an assumption the observed data
 cannot verify. Two consequences shape
 the table. There is **no
-intercept row** — the baseline hazard absorbs it — and there is no
+intercept row** (the baseline hazard absorbs it), and there is no
 residual variance, so the model-fit block reports what a survival
 reader expects instead: the **number of events** and the
 **concordance**.
@@ -102,7 +102,7 @@ table_regression(cx, exponentiate = TRUE)
 Reading the table:
 
 * `exponentiate = TRUE` turns each log-hazard coefficient into a
-  **hazard ratio**. Women's hazard is 0.57 times men's — a 43% lower
+  **hazard ratio**. Women's hazard is 0.57 times men's, a 43% lower
   hazard at any given moment, all else equal; each ECOG point
   multiplies the hazard by 1.60. Leave `exponentiate` off for the
   log-hazard `B` column.
@@ -111,16 +111,15 @@ Reading the table:
   exponentiation.
 * The fit block carries the Cox default,
   `show_fit_stats = c("nobs", "n_events", "aic")`: **Events**
-  (163 deaths among 226 patients — the precision and power of a
-  survival model are governed chiefly by its event count, not its
-  n) sits next to `n` as its own row. The footer adds the
-  **concordance** C = 0.64: the probability that, of
-  two comparable patients, the one predicted to fail earlier actually
-  does. 0.5 is a coin flip (Harrell 2015, p. 505); 0.64 is modest
-  discrimination. `show_fit_stats = c("nobs", "n_events",
+  (163 deaths among 226 patients) sits next to `n` as its own row. The
+  precision and power of a survival model are governed chiefly by its
+  event count, not its n. The footer adds the **concordance** C = 0.64:
+  the probability that, of two comparable patients, the one predicted to
+  fail earlier actually does. 0.5 is a coin flip (Harrell 2015, p. 505);
+  0.64 is modest discrimination. `show_fit_stats = c("nobs", "n_events",
   "concordance", "aic")` moves it into the fit block as a row, and out
   of the footer. The `n_events` token also renders as a per-level
-  *column* — `show_columns = c("n_events", "b", "ci", "p")` gives
+  *column*: `show_columns = c("n_events", "b", "ci", "p")` gives
   events/total next to each hazard ratio, the univariable screen below
   uses it, and binomial tables share the convention (see the core
   article).
@@ -135,37 +134,36 @@ cox.zph(cx)
 
 Each covariate gets its own test of the proportional-hazards
 assumption, plus a global test. The smallest p here is .12 (sex) and
-the global test gives p = .17 — little evidence against
-proportionality. When the test rejects, the two standard remedies
-flow through the same table without ceremony: stratify the offending
-categorical factor (`strata()` terms are absorbed into the baseline
-hazard, no coefficient row) or give the covariate a time-varying
-effect via counting-process data (`Surv(tstart, tstop, event)`);
-both render like any other fit. One planning note if absolute
-effects are on the menu: the RMST / risk-difference columns of the
-next-but-one section require a right-censored single-record fit —
-`strata()` is supported (within-stratum baselines), but
-time-varying `tt()` terms, start–stop data and stratified
-`survreg` fits are refused for the estimands — so a remedy chosen
-here constrains what the table can report later.
+the global test gives p = .17, little evidence against proportionality.
+When the test rejects, the two standard remedies flow through the same
+table without ceremony: stratify the offending categorical factor
+(`strata()` terms are absorbed into the baseline hazard, no coefficient
+row) or give the covariate a time-varying effect via counting-process
+data (`Surv(tstart, tstop, event)`); both render like any other fit. One
+planning note if absolute effects are on the menu: the RMST /
+risk-difference columns of the next-but-one section require a
+right-censored single-record fit. `strata()` is supported
+(within-stratum baselines), but time-varying `tt()` terms, start–stop
+data and stratified `survreg` fits are refused for the estimands, so a
+remedy chosen here constrains what the table can report later.
 
 ## Why there is no AME column
 
 An `"ame"` request on a Cox fit is refused with an explanation
 rather than silently honored: an average marginal effect needs a
-response scale, and a Cox model deliberately does not commit to one —
-a per-coefficient "effect on survival" would be ambiguous (at what
+response scale, and a Cox model deliberately does not commit to one. A
+per-coefficient "effect on survival" would be ambiguous (at what
 time? on which scale?), and the delta-method standard errors the
 generic AME machinery would attach to it are unreliable for Cox
 fits. The hazard ratio *is* the per-coefficient summary of this
 model. Absolute-scale summaries exist, but they require the analyst
-to choose a **time horizon** first — which is exactly what the next
+to choose a **time horizon** first, which is exactly what the next
 section does, with bootstrap inference in place of the delta method.
 
 ## Absolute effects: RMST and risk differences
 
 A hazard ratio answers "at what relative rate?", never "how much
-longer?" or "how many fewer?". Women's hazard is 0.57 times men's —
+longer?" or "how many fewer?". Women's hazard is 0.57 times men's,
 but how many extra months of life is that, and how many fewer deaths
 by the end of the first year? Those are the questions patients and
 policy makers actually ask, and the methodological literature
@@ -174,14 +172,14 @@ hazard ratio (Royston & Parmar 2013; Uno et al. 2014). They also
 settle a workflow question the assumption check left open: when
 `cox.zph()` rejects proportionality, the hazard ratio degrades into
 a follow-up-weighted average of a changing effect, while the RMST
-difference over `[0, tau]` remains a well-defined estimand — in that
+difference over `[0, tau]` remains a well-defined estimand. In that
 case the absolute summaries lead the report rather than accompany
 it (with one model-based caveat, taken up after the table). Two
 absolute summaries do the job:
 
 * the **restricted mean survival time (RMST) difference**: the
-  difference in mean event-free time over a fixed window `[0, tau]`
-  — the area between the two survival curves up to `tau`;
+  difference in mean event-free time over a fixed window `[0, tau]`, the
+  area between the two survival curves up to `tau`;
 * the **risk difference**: the difference in the probability of
   having had the event by a landmark time.
 
@@ -209,7 +207,7 @@ table_regression(cx,
 One display note before reading: five columns are one more than the
 default console width holds, so the last interval folds into a
 continuation panel printed below the fit block, its header naming
-its estimand — `95% CI (dRisk (365))` — rather than beside its
+its estimand as `95% CI (dRisk (365))`, rather than beside its
 estimate (the output formats of the final section keep every column
 on one row). With the panels matched up, the numbers: being female adds an average of **40.5
 event-free days** over the first year (95% CI 17 to 64) and lowers
@@ -217,8 +215,8 @@ the one-year risk of death by **19 percentage points** (95% CI 8 to
 30); each additional ECOG point costs 38 days and adds 15 percentage
 points to one-year risk. And the age row teaches that the contrast
 unit matters as much as the scale: per **year** of age the effect is
-invisible (HR 1.01, under a day of RMST), but per **decade** — the
-clinically natural unit — the same fit implies HR 1.12 and 8.6 fewer
+invisible (HR 1.01, under a day of RMST), but per **decade**, the
+clinically natural unit, the same fit implies HR 1.12 and 8.6 fewer
 event-free days. Both are one refit away: add a rescaled column
 (`lung2$age10 <- lung2$age / 10`), and the `age10` row of the same
 table reads HR 1.12 (equivalently, exp(10 × B) on the original fit)
@@ -226,20 +224,20 @@ with dRMST −8.6. Rescale the predictor when the per-unit contrast
 is not the meaningful one.
 
 The absolute columns re-express the same model on interpretable
-scales, each averaged over the sample's covariate mix — and that
+scales, each averaged over the sample's covariate mix, and that
 cuts both ways. They are **model-based**: standardized from the
 fitted Cox curves, they inherit the model's assumptions, and a
 badly misspecified fit biases them too. With proportionality in
 serious doubt, estimate the RMST nonparametrically (per-arm
 Kaplan–Meier, as in `survRM2`) rather than standardizing a
 misspecified model. Stratified fits work too: standardization keeps
-each subject's own stratum baseline — only the exposure is set
-counterfactually — and the note discloses it; the strata variable
+each subject's own stratum baseline (only the exposure is set
+counterfactually), and the note discloses it; the strata variable
 itself gets no contrast row, exactly as it has no hazard ratio.
 
 Two design decisions shape these columns. First, **the horizon is
 mandatory**: an RMST without its `tau` is not an estimand, so
-`table_regression()` refuses to guess — pass a clinically meaningful
+`table_regression()` refuses to guess. Pass a clinically meaningful
 time, or `tau = "minmax"` for the largest window every compared
 group can support (the value used is disclosed in the table note).
 Second, the contrast is level against reference for factor
@@ -258,16 +256,16 @@ convention of the fit, exactly as `survfit()` and `basehaz()` do**:
 a `ties = "breslow"` fit gives a Breslow baseline, the default Efron
 fit gives an Efron baseline. One rule, and it keeps the hazard-ratio
 column and the dRMST column coming from the same likelihood. To
-change the convention — to reproduce a Stata or SAS table, say —
+change the convention (to reproduce a Stata or SAS table, say),
 change it on the fit; the estimands follow.
 
 When does it matter? Not simply "when there are many ties". What
 governs it is the fraction of tied events *within the risk set*,
 together with the effect size and the spread of the covariates: a
-large risk set dilutes a tied block, a small one — fine strata,
-matched or nested case-control designs — does not. A file with
-hundreds of tied days can be quite insensitive to the convention
-while a small stratified one with a handful of ties is not.
+large risk set dilutes a tied block, a small one (fine strata, matched
+or nested case-control designs) does not. A file with hundreds of tied
+days can be quite insensitive to the convention while a small stratified
+one with a handful of ties is not.
 
 And Efron is the better default, not the correct answer. All the
 approximations are biased at finite sample size and agree
@@ -281,7 +279,7 @@ the convention when you have a reason, not on principle.
 
 The `lung` patients were enrolled by 18 institutions, and outcomes
 within an institution may correlate. `vcov = "CR0"` requests the
-**Lin & Wei (1989)** robust variance summed over the institutions —
+**Lin & Wei (1989)** robust variance summed over the institutions. This is
 the grouped score (dfbeta) sandwich, a grouped jackknife (Therneau &
 Grambsch 2000, §8.2.1, pp. 170–171), that `coxph(..., cluster = )` and Stata `stcox, vce(cluster)`
 use. It has no small-sample factor, hence its token, and the other
@@ -293,17 +291,17 @@ table_regression(cx, vcov = "CR0", cluster = ~inst,
 ```
 
 Two lessons here. First, the mechanics: the cluster variable must
-provide **one value per row of the model data** — declaring the
+provide **one value per row of the model data**. Declaring the
 analytic sample up front (as we did) keeps the cluster aligned when
 predictors carry missing values. Second, the direction: robust
-standard errors are not always larger — the sex SE *shrinks* here.
+standard errors are not always larger, and the sex SE *shrinks* here.
 Clustering corrects the variance in whichever direction the
 within-center correlation points; treating it as a conservative
 inflation ritual misreads it. The robust variance corrects the
 standard errors while leaving the estimates marginal
 (population-averaged); the modeling alternative is a shared
-**frailty** term — `coxph(Surv(time, status) ~ age + sex + ph.ecog +
-frailty(inst), data = lung2)` — whose hazard ratios are instead
+**frailty** term, `coxph(Surv(time, status) ~ age + sex + ph.ecog +
+frailty(inst), data = lung2)`, whose hazard ratios are instead
 conditional on the center effect (Therneau & Grambsch 2000, ch. 9).
 Which estimand the analysis needs decides between them.
 
@@ -321,7 +319,7 @@ table_regression(list(cx0, cx), nested = TRUE, exponentiate = TRUE,
 
 Adding `ph.ecog` buys a chi-squared change of 16.78 on one degree of
 freedom (p < .001), an AIC drop of 14.8, and a rise in concordance from
-0.60 to 0.64 — three readings of the same improvement, on the
+0.60 to 0.64: three readings of the same improvement, on the
 likelihood, information, and discrimination scales respectively.
 
 ## The univariable screen
@@ -329,7 +327,7 @@ likelihood, information, and discrimination scales respectively.
 Epidemiological analyses often begin one step earlier: before any
 multivariable model, each candidate predictor is examined in its own
 Cox model, and the two stages are reported side by side.
-`table_regression_uv()` runs that workflow in one call — `outcome`
+`table_regression_uv()` runs that workflow in one call. `outcome`
 takes the `Surv()` expression, and each column group is fitted, and
 its n and events counted, on its own estimation sample:
 
@@ -341,11 +339,11 @@ table_regression_uv(lung2, outcome = Surv(time, status),
 ```
 
 The `Events/total` column carries the information a survival reader
-checks first — 53 of the 90 women died against 110 of the 136 men —
+checks first (53 of the 90 women died against 110 of the 136 men),
 and the paired columns support the screen's real question: **does
 adjustment move an estimate?** Age is the instructive row. Alone it
 looks significant (HR 1.02, p = .041); adjusted for sex and
-performance status it is not (p = .225) — its univariable signal was
+performance status it is not (p = .225). Its univariable signal was
 partly carried by the worse performance scores of the older
 patients. Reading the two columns together is what protects the
 final model from both false leads and premature exclusions: a
@@ -353,14 +351,14 @@ predictor should not enter or leave on its univariable p-value
 alone. The screen also takes the estimand columns: with
 `show_columns = c("b", "rmst")` and one shared numeric `tau`, each
 predictor's unadjusted RMST difference sits next to the
-covariate-adjusted one from the multivariable fit — the same
+covariate-adjusted one from the multivariable fit, the same
 univariable-versus-adjusted reading, on the absolute scale.
 
 Two cautions complete the reading. The comparison is clean here only
 because the analytic sample was declared up front: every model uses
 the same 226 rows, so movement between the columns is adjustment,
 not sample change (with missing predictor values, each univariable
-model fits on its own larger complete cases — the `n` column and the
+model fits on its own larger complete cases, and the `n` column and the
 table note disclose exactly that). And when the estimate is a hazard
 ratio, movement under adjustment is not by itself proof of
 confounding: hazard ratios are **non-collapsible**, so adding a
@@ -372,8 +370,8 @@ unrelated to the predictor.
 The parametric alternative models **time itself** (Wei 1992):
 covariates stretch or compress survival time by a constant factor.
 When is it the better tool? When the audience needs the time-scale
-reading, when proportionality is in doubt — the AFT assumption of a
-constant time ratio is a *different* assumption, not a weaker one —
+reading, when proportionality is in doubt (the AFT assumption of a
+constant time ratio is a *different* assumption, not a weaker one),
 or when the analysis needs a parametric baseline, for instance to
 extrapolate beyond the follow-up window. Under
 `exponentiate = TRUE` the coefficients become **time ratios** (TR):
@@ -384,7 +382,7 @@ sr <- survreg(Surv(time, status) ~ age + sex + ph.ecog, data = lung2,
 table_regression(sr, exponentiate = TRUE)
 ```
 
-The intercept is back — a parametric model must anchor the time
+The intercept is back: a parametric model must anchor the time
 scale, and exp(intercept) ≈ 801 days is that anchor (the extrapolated
 characteristic time at the reference levels and age 0, by which 63.2%
 of such patients would have died: the "63.2nd percentile of survival
@@ -392,22 +390,22 @@ time" the note names), not a ratio despite the column header.
 
 Set the TR next to the Cox HR and the numbers *look* contradictory:
 women have TR 1.50 but HR 0.57. They are the same finding on opposite
-scales — a protective effect **multiplies survival time up** (50%
+scales: a protective effect **multiplies survival time up** (50%
 longer) and **multiplies the hazard down** (43% lower). Neither
 direction is more correct; the Weibull is the one family
 that is simultaneously AFT and proportional-hazards, and the two
 scales are linked by an exact identity within the fit:
 HR = TR^(−1/scale) = 1.50^(−1/0.73) ≈ 0.574, with the scale
-parameter read from the footer — agreeing with the semiparametric
+parameter read from the footer. This agrees with the semiparametric
 Cox estimate (0.573 at full precision, 0.57 as the tables display). The footer names the
-distribution because the interpretation depends on it —
-`exponentiate` produces time ratios only for log-scale distributions
-(Weibull, exponential, lognormal, loglogistic); for an identity-scale
+distribution because the interpretation depends on it: `exponentiate`
+produces time ratios only for log-scale distributions (Weibull,
+exponential, lognormal, loglogistic); for an identity-scale
 distribution (`dist = "gaussian"`) the request is skipped with a
 warning, since the coefficients already act on the time scale.
 
 The RMST and risk-difference columns work here exactly as for the Cox
-model — same tokens, same `tau` / `at_time`, same bootstrap — with one
+model (same tokens, same `tau` / `at_time`, same bootstrap), with one
 advantage: the AFT curves are closed-form, so the standardized
 survival is smooth rather than a step function. The estimates answer
 the same absolute-scale question, computed under the parametric
@@ -415,14 +413,13 @@ assumptions the footer names.
 
 ## `rms::cph()`
 
-Analysts working in the `rms` ecosystem (Harrell 2015) — for its
-validation, calibration, and nomogram tooling — fit the Cox model
+Analysts working in the `rms` ecosystem (Harrell 2015), for its
+validation, calibration, and nomogram tooling, fit the Cox model
 with `rms::cph()`, and `table_regression()` renders it through the
 same layout. One requirement carried over from `rms` itself:
 cluster-robust variance uses `rms::robcov()`, which needs the model
-matrix and response stored at fit time — fit with
-`x = TRUE, y = TRUE` or the robust request fails with exactly that
-instruction:
+matrix and response stored at fit time. Fit with `x = TRUE, y = TRUE` or
+the robust request fails with exactly that instruction:
 
 ```{r cph, eval = have_rms}
 cph_fit <- rms::cph(Surv(time, status) ~ age + sex, data = lung2,
@@ -436,7 +433,7 @@ table_regression(cph_fit, vcov = "CR0", cluster = ~inst,
 `flexsurv::flexsurvreg()` (Jackson 2016) fits parametric survival
 models over a wide family of distributions (and the Royston–Parmar
 2002 spline models). The location
-coefficients are exponentiated under a generic `exp(B)` header — the
+coefficients are exponentiated under a generic `exp(B)` header. The
 substantive reading (time ratio, hazard ratio) depends on the
 distribution, which the footer names together with its ancillary
 parameters:
@@ -457,8 +454,8 @@ printing meaningless ratios for the ancillary rows.
 ## Output formats
 
 Everything above used the default console output. The same table
-renders as a raw data frame, a long broom-style tibble, or — with the
-corresponding Suggests package — a rich `gt`, `flextable`,
+renders as a raw data frame, a long broom-style tibble, or (with the
+corresponding Suggests package) a rich `gt`, `flextable`,
 `tinytable`, Excel, or Word table:
 
 ```{r outputs-df}

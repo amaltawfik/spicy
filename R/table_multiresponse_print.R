@@ -162,7 +162,7 @@ print.spicy_multiresponse_table <- function(x, ...) {
 #'
 #' `as.data.frame()` returns the table [table_multiresponse()] displays,
 #' with its numbers: exactly what `output = "data.frame"` returns. One row
-#' per printed row -- the items, the rows of `none_row`, then the base --
+#' per printed row (the items, the rows of `none_row`, then the base),
 #' with the key columns `variable` (the item's column, or the token of a
 #' row the table adds: `"none"`, `"no_data"`, `"nobs"` for the base),
 #' `label` (the label displayed) and `.row_role` (`"summary"` for an item,

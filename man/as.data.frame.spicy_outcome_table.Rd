@@ -31,8 +31,8 @@ A plain \code{data.frame} (or \code{tbl_df}), identical to the
 \description{
 \code{as.data.frame()} returns the table \code{\link[=table_outcome]{table_outcome()}} displays, with
 its numbers: exactly what \code{output = "data.frame"} returns. One row per
-printed row -- the \code{Overall} row, then for each grouping its header
-row, which carries the block's comparison, and its levels -- with the
+printed row (the \code{Overall} row, then for each grouping its header
+row, which carries the block's comparison, and its levels), with the
 key columns \code{variable} (the outcome on the \code{Overall} row, the
 grouping elsewhere), \code{label}, \code{level} and \code{.row_role} (\code{"summary"},
 \code{"factor_header"}, \code{"level"}, or \code{"missing"}), then the printed

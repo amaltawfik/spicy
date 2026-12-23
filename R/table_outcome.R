@@ -546,8 +546,8 @@ abort_outcome_by_renamed <- function() {
 #' Several continuous variables across *one* grouping is
 #' [table_continuous()] (`select = `, `by = `). One continuous variable
 #' across one or several groupings is this function. A single `select` is
-#' legitimate here -- it is the natural way in when you know more
-#' groupings are coming -- but with several outcomes and one grouping,
+#' legitimate here (it is the natural way in when you know more
+#' groupings are coming), but with several outcomes and one grouping,
 #' the sibling is the table you want.
 #'
 #' # Choosing the statistics
@@ -563,7 +563,7 @@ abort_outcome_by_renamed <- function() {
 #'
 #' `weights` applies the frequency-expansion convention of the family:
 #' all weights 1 reproduces the unweighted table, and integer weights
-#' reproduce the STATISTICS of the data duplicated that many times --
+#' reproduce the STATISTICS of the data duplicated that many times.
 #' `n` stays the raw count of rows that carried the weights. Rows
 #' with a missing or zero weight leave the analytic sample; the note
 #' counts the missing ones.
@@ -574,7 +574,7 @@ abort_outcome_by_renamed <- function() {
 #' section of [table_continuous()] for the choice in full.
 #'
 #' `rescale = TRUE` normalizes the weights over the outcome's whole
-#' surviving sample, once, never per level -- a per-level rescale
+#' surviving sample, once, never per level: a per-level rescale
 #' would destroy the relative weights across levels, which is the
 #' entire information a sampling weight carries into this table. The
 #' means are unchanged by it; the standard deviations move, because
@@ -617,8 +617,8 @@ abort_outcome_by_renamed <- function() {
 #'
 #' `overall = TRUE` puts the marginal summary of the whole analytic
 #' sample on the first row. Under the default `drop_na = FALSE` the
-#' levels of every block partition that sample -- the `(Missing)`
-#' display level included -- so each block's counts add up to the
+#' levels of every block partition that sample (the `(Missing)`
+#' display level included), so each block's counts add up to the
 #' `Overall` count exactly, which is what makes it a usable
 #' denominator.
 #'
@@ -640,7 +640,7 @@ abort_outcome_by_renamed <- function() {
 #' sweeps in every remaining column, and a numeric one becomes a block
 #' with one LEVEL per distinct value, in ascending order. A
 #' variable producing more than 20 levels raises a warning for that
-#' reason -- an arbitrary threshold, but a sixty-row block where a
+#' reason. The threshold is arbitrary, but a sixty-row block where a
 #' reader expects a handful of categories is not a table.
 #'
 #' A `haven_labelled` column used as `select` names its levels by their

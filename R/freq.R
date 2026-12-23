@@ -112,8 +112,8 @@
 #'   and a decimal point. The resolved mark is frozen on the object
 #'   when it is built: a table built under a French language still
 #'   prints its commas when it is printed later with the language
-#'   option cleared. Its words are not -- `freq()` resolves its labels
-#'   at print time -- so that table prints English headings over French
+#'   option cleared. Its words are not: `freq()` resolves its labels
+#'   at print time, so that table prints English headings over French
 #'   numbers.
 #' @param output Output format. `"default"` (the default) returns a
 #'   `spicy_freq_table` object that auto-prints as a formatted spicy
@@ -146,12 +146,12 @@
 #'
 #' spicy honors the declaration by default (`user_na = TRUE`):
 #' declared missing values are excluded from every statistic exactly
-#' like `NA` -- valid percentages, means, chi-squared tests,
-#' association measures, row-wise summaries, and group definitions --
-#' but they are not erased from display. [freq()] lists each observed
-#' declared value as its own row of the Missing block, with its value
-#' label; [cross_tab()], [table_categorical()], and
-#' [table_continuous()] disclose the exclusion in the table note
+#' like `NA` (valid percentages, means, chi-squared tests, association
+#' measures, row-wise summaries, and group definitions), but they are
+#' not erased from display. [freq()] lists each observed declared value
+#' as its own row of the Missing block, with its value label;
+#' [cross_tab()], [table_categorical()], and [table_continuous()]
+#' disclose the exclusion in the table note
 #' (`Declared missing values removed: 2 for x.`); [varlist()] counts
 #' them as missing in `N_valid` / `NAs` / `N_distinct` while still
 #' listing the declared codes in `Values`; [code_book()] counts them in

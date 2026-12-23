@@ -32,8 +32,8 @@ If \code{regex = TRUE}, provide a regular expression pattern (character string).
 \item{min_valid}{Minimum number of valid (non-\code{NA}) values required
 per row. Accepts:
 \itemize{
-\item \code{NULL} (the default) -- every selected column must be valid.
-\item a proportion in \verb{(0, 1)} -- \code{round(ncol(x) * min_valid)} valid
+\item \code{NULL} (the default): every selected column must be valid.
+\item a proportion in \verb{(0, 1)}: \code{round(ncol(x) * min_valid)} valid
 columns required (e.g. \code{min_valid = 0.5} requires at least
 half of the selected columns to be non-\code{NA}).
 \item a non-negative integer count up to the number of selected
@@ -59,7 +59,7 @@ If \code{TRUE}, the \code{select} argument is treated as a regular expression.}
 If \code{TRUE}, prints a message about non-numeric columns excluded.}
 
 \item{user_na}{Logical. If \code{TRUE} (the default), declared missing
-values count as missing -- both in the computed summary and in the
+values count as missing, both in the computed summary and in the
 \code{min_valid} valid-count gate. If \code{FALSE}, the declared codes are
 treated as ordinary numbers. See the "Declared missing values"
 section of \code{\link[=freq]{freq()}}.}
@@ -93,12 +93,12 @@ declared codes into \code{NA} on import.
 
 spicy honors the declaration by default (\code{user_na = TRUE}):
 declared missing values are excluded from every statistic exactly
-like \code{NA} -- valid percentages, means, chi-squared tests,
-association measures, row-wise summaries, and group definitions --
-but they are not erased from display. \code{\link[=freq]{freq()}} lists each observed
-declared value as its own row of the Missing block, with its value
-label; \code{\link[=cross_tab]{cross_tab()}}, \code{\link[=table_categorical]{table_categorical()}}, and
-\code{\link[=table_continuous]{table_continuous()}} disclose the exclusion in the table note
+like \code{NA} (valid percentages, means, chi-squared tests, association
+measures, row-wise summaries, and group definitions), but they are
+not erased from display. \code{\link[=freq]{freq()}} lists each observed declared value
+as its own row of the Missing block, with its value label;
+\code{\link[=cross_tab]{cross_tab()}}, \code{\link[=table_categorical]{table_categorical()}}, and \code{\link[=table_continuous]{table_continuous()}}
+disclose the exclusion in the table note
 (\verb{Declared missing values removed: 2 for x.}); \code{\link[=varlist]{varlist()}} counts
 them as missing in \code{N_valid} / \code{NAs} / \code{N_distinct} while still
 listing the declared codes in \code{Values}; \code{\link[=code_book]{code_book()}} counts them in

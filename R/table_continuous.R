@@ -22,7 +22,7 @@
 #' This is the descriptive companion to [table_continuous_lm()]. The
 #' two functions share their layout, alignment, and reporting precision
 #' so descriptive and model-based analyses of the same data look
-#' uniform side by side -- with one exception, documented under
+#' uniform side by side, with one exception, documented under
 #' `align`: only `table_continuous()` carries `align` into the `excel`
 #' output. Use [table_continuous_lm()] when you need
 #' robust SE, weighted contrasts, fitted means, or covariate
@@ -72,9 +72,9 @@
 #'   ("Missing values removed: 3 for age, 2 for sex."): a missing `by` takes
 #'   the row out of the whole table, a missing value only out of its own
 #'   variable's statistics. If `FALSE`, rows with `NA` in `by` form a
-#'   dedicated `"(Missing)"` group -- the field convention for
+#'   dedicated `"(Missing)"` group, the field convention for
 #'   descriptive tables (gtsummary's "Unknown" row; see the
-#'   Epidemiologist R Handbook, Descriptive tables) -- while the
+#'   Epidemiologist R Handbook, Descriptive tables), while the
 #'   group-comparison test and effect size are still computed on the
 #'   observed groups only (show the missing, test the observed,
 #'   matching [table_categorical()]); a level of `by` displayed with the
@@ -86,14 +86,14 @@
 #'   Weights must be non-negative and finite; rows with `NA` or zero
 #'   weight leave every statistic (including `Min` / `Max`) and `NA`
 #'   weights are disclosed in the table note. The weighted formulas
-#'   follow the frequency-expansion convention -- see the **Weights**
-#'   section. The weighted table names its weights in the note
+#'   follow the frequency-expansion convention (see the **Weights**
+#'   section). The weighted table names its weights in the note
 #'   ("Statistics weighted by ..."). Group tests and effect sizes are
 #'   not computed under weights: use [table_continuous_lm()] for
 #'   weighted comparisons.
 #' @param rescale Logical. If `TRUE`, weights are first normalized so
 #'   that they sum to the number of observations used for each
-#'   variable -- the same `rescale` grammar as [table_categorical()].
+#'   variable, the same `rescale` grammar as [table_categorical()].
 #'   This is the
 #'   sampling-weights reading: results become invariant to the scale
 #'   of the weights, and the weighted SD then equals Stata's
@@ -158,7 +158,7 @@
 #'   outputs. One of:
 #'   - `"none"` (default): no effect-size column.
 #'   - `"auto"`: auto-select the canonical measure for the chosen
-#'     `test` and group count -- Hedges's *g* (parametric, 2 groups),
+#'     `test` and group count: Hedges's *g* (parametric, 2 groups),
 #'     eta squared (parametric, 3+ groups), rank-biserial *r*
 #'     (nonparametric, 2 groups), epsilon squared (nonparametric, 3+
 #'     groups).
@@ -290,7 +290,7 @@
 #'   `"center"` and `"right"` reach the `excel` output too. `"decimal"`
 #'   does not: Excel cells are written unpadded, because cell-string
 #'   padding does not align decimals under a proportional font, so the
-#'   workbook keeps the engine's own convention instead -- counts and
+#'   workbook keeps the engine's own convention instead: counts and
 #'   the *p*-value right-aligned, the other numeric columns centered.
 #'   Same default and same three values as [table_continuous_lm()],
 #'   whose `excel` output still uses that convention at every `align`.
@@ -335,7 +335,7 @@
 #' @param style A journal style: a theme name (`"jama"`, `"nejm"`,
 #'   `"lancet"`, `"annals"`, `"apa"`, `"aer"`), a
 #'   [spicy_style()] object, or `NULL` (the default). A style only
-#'   changes DEFAULTS -- any argument you pass explicitly wins over it.
+#'   changes DEFAULTS: any argument you pass explicitly wins over it.
 #'   Set `options(spicy.style = )` for document-wide scope. A theme
 #'   covers numeric formatting, the word that opens the note and the
 #'   abbreviations the note defines, not full editorial conformity;
@@ -385,20 +385,20 @@
 #'     `by` is used, the comparison columns follow (populated on the
 #'     first row of each variable block only):
 #'     \itemize{
-#'       \item `test_type` -- test identifier (e.g., `"welch_t"`,
+#'       \item `test_type`: test identifier (e.g., `"welch_t"`,
 #'         `"welch_anova"`, `"student_t"`, `"anova"`, `"wilcoxon"`,
 #'         `"kruskal"`), with `statistic`, `df` and `df.residual` (the
 #'         degrees of freedom of a t statistic in `df`, those of an F
 #'         statistic in `df` and `df.residual`, as [broom::glance()]
 #'         names them), when the test ran (for `p_value`, `statistic` or
 #'         an effect size).
-#'       \item `p.value` -- with the *p*-value only, and `p_unadjusted`
+#'       \item `p.value`: with the *p*-value only, and `p_unadjusted`
 #'         under `p_adjust`.
-#'       \item `es_type` -- effect-size identifier (`"hedges_g"`,
+#'       \item `es_type`: effect-size identifier (`"hedges_g"`,
 #'         `"eta2"`, `"r_rb"`, or `"epsilon2"`), `es_value`,
-#'         `es_ci_lower`, `es_ci_upper` -- the effect size and its
-#'         interval.
-#'       \item `smd_type`, `smd_value` -- the standardized mean
+#'         `es_ci_lower`, `es_ci_upper` (the effect size and its
+#'         interval).
+#'       \item `smd_type`, `smd_value`: the standardized mean
 #'         difference; `smd_type` names the kernel the value came from:
 #'         `"continuous"` here.
 #'     }
@@ -504,12 +504,12 @@
 #'
 #' These are the conventions of `Hmisc::wtd.mean()` / `wtd.var()` /
 #' `wtd.quantile()` (defaults), `matrixStats::weightedSd()`, and
-#' `DescTools::Quantile()`, and -- for integer weights -- of Stata's
+#' `DescTools::Quantile()`, and, for integer weights, of Stata's
 #' `[fweight]` and SPSS's `WEIGHT BY`. With `rescale = TRUE` the
 #' weights are normalized to sum to the number of observations first,
 #' which makes every result invariant to the scale of the weights and
-#' makes the SD equal Stata's `[aweight]` / `survey::svyvar()` value
-#' -- the reading appropriate for sampling weights. Weighted-quantile
+#' makes the SD equal Stata's `[aweight]` / `survey::svyvar()` value,
+#' the reading appropriate for sampling weights. Weighted-quantile
 #' conventions genuinely differ across software (Stata interpolates
 #' nowhere, SAS refuses analytic-weighted quantiles, the survey
 #' package offers twelve rules); spicy states its rule here rather
@@ -517,7 +517,7 @@
 #'
 #' Two deliberate refusals: the `"med_ci"` token (an order-statistic
 #' interval with no weighted version) and, under `by`, the group tests
-#' and effect sizes -- a *t*-test printed next to weighted descriptives
+#' and effect sizes. A *t*-test printed next to weighted descriptives
 #' would silently be unweighted. Set `p_value = FALSE` for weighted
 #' descriptives by group, or use [table_continuous_lm()] with
 #' `weights` for weighted comparisons. Note that
@@ -526,9 +526,9 @@
 #' match the descriptive SD here.
 #'
 #' A named list applies a different selection to each variable, with
-#' `.default` covering the variables it does not name -- the case of a
-#' table where a skewed variable must be reported as a median while the
-#' others keep the mean:
+#' `.default` covering the variables it does not name, as in the case of
+#' a table where a skewed variable must be reported as a median while
+#' the others keep the mean:
 #'
 #' ```r
 #' show_columns = list(
@@ -547,8 +547,8 @@
 #' statistic).
 #'
 #' The table tests what it shows. A variable displaying a median
-#' without a mean takes the rank-based test -- Wilcoxon rank-sum for
-#' two groups, Kruskal-Wallis beyond -- and the rank effect size
+#' without a mean takes the rank-based test (Wilcoxon rank-sum for
+#' two groups, Kruskal-Wallis beyond) and the rank effect size
 #' (rank-biserial *r*, \eqn{\varepsilon^2}) when `effect_size` is
 #' `"auto"`. The switch is per variable, so a mixed table carries a
 #' rank test on its median rows and Welch on its mean rows, and the
@@ -559,7 +559,7 @@
 #' `"med_ci"` is the exact order-statistic (sign-test) confidence
 #' interval: the tightest interval \eqn{[x_{(k)}, x_{(n-k+1)}]} whose
 #' binomial coverage still reaches `ci_level`. It is distribution-free
-#' and deterministic -- no bootstrap, no seed -- and its coverage is at
+#' and deterministic (no bootstrap, no seed), and its coverage is at
 #' least nominal, the same convention as SAS `PROC UNIVARIATE`
 #' (`CIPCTLDF`) and `DescTools::MedianCI(method = "exact")`. Below
 #' about six observations no interval reaches the requested level; the
@@ -640,8 +640,8 @@
 #' `effect_size = "hedges_g"`, two columns to the left, is a third
 #' number: *g* applies the small-sample correction *J* on top of *d*,
 #' so it **never** equals the SMD. At equal group sizes the ratio
-#' \eqn{g / \mathrm{SMD}} is exactly *J* -- 0.80 at *n* = 3 per group,
-#' 0.96 at *n* = 10 -- approaching 1 only as the sample grows. Read
+#' \eqn{g / \mathrm{SMD}} is exactly *J* (0.80 at *n* = 3 per group,
+#' 0.96 at *n* = 10), approaching 1 only as the sample grows. Read
 #' each for what it is; do not recompute one from the other. (The
 #' divergence is nameable upstream:
 #' `cobalt::col_w_smd(s.d.denom = "pooled")` reproduces this column,
@@ -651,7 +651,7 @@
 #'
 #' \itemize{
 #'   \item **Signed**, group 1 minus group 2 in the order the table
-#'     displays the groups -- the two groups sit side by side, so a
+#'     displays the groups: the two groups sit side by side, so a
 #'     bare magnitude would make the reader re-derive a direction the
 #'     row already gives. (`tableone` publishes the magnitude;
 #'     `cobalt` and `arsenal` sign it the other way, guessing the
@@ -676,8 +676,8 @@
 #' }
 #'
 #' Under `weights`, the means and variances are the weighted ones the
-#' `M` and `SD` columns already display -- the frequency convention
-#' of the *Weights* section, from the same producer, so the column
+#' `M` and `SD` columns already display (the frequency convention
+#' of the *Weights* section), from the same producer, so the column
 #' cannot contradict its neighbors. One consequence follows and is
 #' intended: a frequency weight is a number of copies, so the
 #' weighted SMD is **not invariant to the scale of the weights**
@@ -690,7 +690,7 @@
 #' A cell is an en-dash when the diagnostic applies but cannot be
 #' estimated: both groups constant at different values (an infinite
 #' standardized distance, disclosed by a warning), or a group with
-#' too little data to have a variance (silent -- the `SD` cell beside
+#' too little data to have a variance (silent: the `SD` cell beside
 #' it already says so). Two groups constant at the *same* value are
 #' perfectly balanced and print `0.00`.
 #'
@@ -728,11 +728,10 @@
 #' Medicine*, 4(10), e297. \doi{10.1371/journal.pmed.0040297}
 #'
 #' @family spicy tables
-#' @seealso [table_outcome()] for the transposed shape -- ONE
-#'   continuous outcome across the levels of SEVERAL groupings, one
-#'   block of rows per grouping. Several outcomes across one grouping
-#'   is this function; one outcome across one or more groupings is
-#'   that one;
+#' @seealso [table_outcome()] for the transposed shape: ONE continuous
+#'   outcome across the levels of SEVERAL groupings, one block of rows
+#'   per grouping. Several outcomes across one grouping is this
+#'   function; one outcome across one or more groupings is that one;
 #'   [table_continuous_lm()] for the model-based companion
 #'   (heteroskedasticity-consistent SE, cluster-robust SE, weighted
 #'   contrasts, fitted means);

@@ -64,7 +64,7 @@
 #' `glance()` returns one row per `(model_id, outcome)` with
 #' model-level statistics. Columns: `model_id, outcome, nobs,
 #' weighted_nobs, r.squared, adj.r.squared, omega2, sigma, rmse,
-#' f2, AIC, AICc, BIC, deviance, df.residual` (numeric --
+#' f2, AIC, AICc, BIC, deviance, df.residual` (numeric,
 #' Satterthwaite-safe), `logLik, concordance, std.error.concordance`.
 #' `logLik` is the value of [stats::logLik()], the number of the
 #' `log_lik` row of [table_regression()], and `NA` for a model without a
@@ -295,8 +295,8 @@ glance.spicy_regression_table <- function(x, ...) {
 #'
 #' `as.data.frame()` returns the table [table_regression()] displays,
 #' with its numbers: exactly what `output = "data.frame"` returns. One
-#' row per printed row -- the coefficients, the header and the levels of
-#' each factor, the reference levels, the fit statistics -- with the key
+#' row per printed row (the coefficients, the header and the levels of
+#' each factor, the reference levels, the fit statistics), with the key
 #' columns `variable` (the variable of the row: the term of a
 #' coefficient, the factor of a level, the token of a fit statistic such
 #' as `"nobs"` or `"r2"`), `label` (the label displayed for that
@@ -330,7 +330,7 @@ glance.spicy_regression_table <- function(x, ...) {
 #' @param x A `spicy_regression_table` returned by
 #'   [table_regression()].
 #' @param row.names,optional Standard `as.data.frame()` arguments
-#'   (currently ignored -- the table's row layout is preserved).
+#'   (currently ignored: the table's row layout is preserved).
 #' @param ... Currently ignored.
 #'
 #' @return A plain `data.frame` (for `as.data.frame()`) or a

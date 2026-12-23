@@ -41,24 +41,24 @@ library(spicy)
 library(lmerTest)   # masks lme4::lmer() with the Satterthwaite-aware version
 ```
 
-This article covers **mixed-effects (multilevel) regression** — models
+This article covers **mixed-effects (multilevel) regression**: models
 for data with a grouping structure, such as repeated measurements
 nested in subjects or respondents nested in regions. The companion
 article [*Publication-ready regression
 tables*](table-regression.html) covers the shared mechanics (`vcov`,
 `ci_level`, output formats, multi-model layouts, broom integration; the class-by-class map is [*Supported models*](table-regression-supported-models.html));
-here we focus on what is *specific* to mixed fits — above all, how the
+here we focus on what is *specific* to mixed fits, above all how the
 **random effects** are reported.
 
 `table_regression()` supports these mixed engines:
 
-* **`lme4::lmer()`** — linear mixed models. Load **`lmerTest`** before
+* **`lme4::lmer()`**: linear mixed models. Load **`lmerTest`** before
   fitting to get Satterthwaite degrees of freedom; plain `lme4` fits
   fall back to a large-sample Wald-z (the footer says which you got).
-* **`lme4::glmer()`** — generalized linear mixed models (Wald-z).
-* **`glmmTMB::glmmTMB()`** — a wider family space, plus zero-inflation
+* **`lme4::glmer()`**: generalized linear mixed models (Wald-z).
+* **`glmmTMB::glmmTMB()`**: a wider family space, plus zero-inflation
   and dispersion components.
-* **`nlme::lme()`** — the classical engine (containment-df t-tests).
+* **`nlme::lme()`**: the classical engine (containment-df t-tests).
 
 An ordered outcome takes a cumulative-link mixed model:
 `ordinal::clmm()`, or `glmmTMB::glmmTMB()` with
@@ -70,13 +70,14 @@ refused for both.
 
 The Bayesian mixed engines (`stan_lmer()` / `stan_glmer()`, `brm()`
 with grouping terms) render the same *Random effects* block from
-their posterior draws — see [*Bayesian regression tables*](table-regression-bayesian.html).
+their posterior draws (see [*Bayesian regression
+tables*](table-regression-bayesian.html)).
 
 Two datasets carry the main narrative. The table anatomy is shown on
-`lme4::sleepstudy` — reaction times of 18 subjects measured on 10
+`lme4::sleepstudy`: reaction times of 18 subjects measured on 10
 consecutive days of a sleep-restriction study, the canonical case for
-a random intercept and slope. The model-*building* sequence — from a
-naive OLS to cross-level interactions — then runs on the High School &
+a random intercept and slope. The model-*building* sequence, from a
+naive OLS to cross-level interactions, then runs on the High School &
 Beyond data of the multilevel textbooks (7,185 pupils in 160 schools;
 the data ship with `nlme`, but the models are `lmer()` fits).
 
@@ -88,7 +89,7 @@ effects** let selected coefficients vary across groups: `(Days |
 Subject)` gives every subject their own intercept and their own `Days`
 slope, drawn from a common distribution. What the model *estimates* for
 the random part is not 18 pairs of coefficients but the **variance
-components** of that distribution — how much subjects differ at
+components** of that distribution: how much subjects differ at
 baseline, how much their slopes differ, and how the two go together. A
 regression table therefore needs two kinds of rows, and that is exactly
 what `table_regression()` prints.
@@ -104,27 +105,27 @@ Reading the table, top to bottom:
 
 * **Fixed effects** first, as in any regression table. With `lmerTest`
   loaded, inference is a **t-test with Satterthwaite degrees of
-  freedom** — the `lmerTest` default (Kuznetsova et al. 2017), offered
+  freedom**, the `lmerTest` default (Kuznetsova et al. 2017), offered
   by SAS PROC MIXED as `DDFM=SATTERTHWAITE`, and the method the
   small-sample comparison of Luke (2017) recommends when groups are
-  few — and the footer says so.
+  few. The footer says so.
 * The **`Random effects:`** block reports the variance components as
   rows, each with its own SE and CI: the between-subject SD of the
   intercept and of the `Days` slope (`σ`), their correlation (`ρ`), and
   the residual SD. The SD scale is the default because each SD is on
-  the same scale as the coefficient it modifies (Gelman & Hill 2007) —
-  ms for the intercept, ms per day for the `Days` slope: sleep
+  the same scale as the coefficient it modifies (Gelman & Hill 2007):
+  ms for the intercept, ms per day for the `Days` slope. Sleep
   deprivation adds about 10.5 ms per day on average (fixed `Days`),
   while individual slopes spread around that mean with an SD of about
   5.9 ms per day.
 * The p column of the random-effect rows shows a **dash, by design**
-  — see the next section.
+  (see the next section).
 * Below the rule: `n` (observations), **`Groups (Subject)`** (groups),
-  and the **Nakagawa marginal / conditional R²** — the variance
+  and the **Nakagawa marginal / conditional R²**, the variance
   explained by the fixed effects alone versus fixed and random
   together (Nakagawa & Schielzeth 2013). The gap between the two
   (0.28 vs 0.80 here) is itself a summary of how much the grouping
-  structure matters. AIC and BIC complete the block — read them
+  structure matters. AIC and BIC complete the block. Read them
   under the REML/ML rule explained in the model-building sequence
   below.
 * The footer closes with the **likelihood-ratio test of the whole
@@ -139,33 +140,33 @@ There, the sampling distribution of a variance estimate is skewed and
 truncated at zero, so the Wald z has no valid normal reference and its
 p-value is unreliable. The likelihood-ratio test misbehaves too:
 referred to a plain chi-squared, it is conservative at the boundary
-(Self & Liang 1987) — which is what motivates the corrected reference
+(Self & Liang 1987), which is what motivates the corrected reference
 below. Printing a Wald p next to each `σ` would look rigorous and be
 meaningless. None of the dedicated mixed-model
-engines prints one by default — `lme4`, `nlme`, Stata `mixed`, and
+engines prints one by default: `lme4`, `nlme`, Stata `mixed`, and
 MLwiN all decline; SAS PROC MIXED offers a Wald Z only behind its
 `COVTEST` option, with documented cautions.
 
 What *is* valid is a **likelihood-ratio test with a boundary-corrected
 reference**: a mixture of chi-squared distributions (chi-bar-squared;
-Self & Liang 1987; Stram & Lee 1994) — for a single tested component, a
-50:50 mixture of adjacent degrees of freedom. The footer reports such a
-test for the random part as a whole. Across several parameters jointly
-the mixture weights depend on the model's geometry, so the footer falls
-back on a pragmatic halved chi-squared; Stata's `mixed` approaches the
-same case from the opposite side, printing the chi-squared without
-halving, under the note "LR test is conservative and provided only for
-reference" (Stata manual, *[ME] mixed*, Example 2). The per-term tests
-below each constrain a single component and refer the statistic to the
-50:50 mixture itself. Here chi-bar-squared(3) = 150.04, p < .001: the
-random structure earns its place.
+Self & Liang 1987; Stram & Lee 1994), which for a single tested
+component is a 50:50 mixture of adjacent degrees of freedom. The footer
+reports such a test for the random part as a whole. Across several
+parameters jointly the mixture weights depend on the model's geometry,
+so the footer falls back on a pragmatic halved chi-squared; Stata's
+`mixed` approaches the same case from the opposite side, printing the
+chi-squared without halving, under the note "LR test is conservative and
+provided only for reference" (Stata manual, *[ME] mixed*, Example 2).
+The per-term tests below each constrain a single component and refer the
+statistic to the 50:50 mixture itself. Here chi-bar-squared(3) = 150.04,
+p < .001: the random structure earns its place.
 
 ## From OLS to a multilevel model, step by step
 
 The sections above dissect one fitted table. This one walks the
-model-building path most multilevel analyses follow — the sequence
+model-building path most multilevel analyses follow, the sequence
 codified by Raudenbush & Bryk (2002) and taught across the multilevel
-literature (Hox et al. 2018; Snijders & Bosker 2012; Bressoux 2010) —
+literature (Hox et al. 2018; Snijders & Bosker 2012; Bressoux 2010),
 on the data those books made canonical: the High School & Beyond
 sample of 7,185 pupils in 160 U.S. schools, modeling mathematics
 achievement from pupil socio-economic status (SES) and school sector.
@@ -203,7 +204,7 @@ observations. They are not; pupils share
 schools, teachers, and neighborhoods. The next steps make the
 grouping structure part of the model.
 
-### Step 1: the empty model — how much do schools matter?
+### Step 1: the empty model
 
 The multilevel analysis starts with a model containing *no predictors
 at all*, only a school random intercept. Its job is a single number:
@@ -215,12 +216,12 @@ table_regression(m_empty)
 
 The **ICC of 0.18** is nothing but the two σ rows combined:
 2.93² / (2.93² + 6.26²) ≈ 0.18. Eighteen percent of the achievement
-variance lies *between* schools — the variance partition that
+variance lies *between* schools: the variance partition that
 justifies everything that follows (and matches the number Raudenbush &
 Bryk report for these data). With 160 schools, the design sits
 comfortably above the roughly 50 groups Maas & Hox (2005) find
 necessary for reliable standard errors and interval coverage of the
-variance components — the point estimates themselves hold up with
+variance components. The point estimates themselves hold up with
 fewer.
 
 ### Step 2: a random intercept, next to the OLS
@@ -238,18 +239,18 @@ Reading the two columns against each other, five things change:
   the multilevel model counts the 160 schools it actually has. The
   OLS precision was borrowed, not earned.
 * The **SES coefficient itself moves** (3.18 → 2.39): a raw SES slope
-  mixes two sources of information — pupils compared within schools,
-  and schools compared with schools — and the multilevel fit reweights
+  mixes two sources of information (pupils compared within schools,
+  and schools compared with schools), and the multilevel fit reweights
   them toward the within-school comparison. Step 3 separates the two
   outright.
 * The **ICC row reads 0.11**, not step 1's 0.18: it partitions the
-  variance that SES leaves unexplained — not a contradiction, a
-  conditional version of the same quantity.
+  variance that SES leaves unexplained. It is a conditional version of
+  the same quantity and does not contradict the first figure.
 * The footer's chi-bar-squared test (458.9 on 1 df) says the school
   effect is not optional.
 * **One pair of rows not to read across:** the OLS AIC rests on the
-  full ML likelihood, the mixed model's on the REML likelihood —
-  different objectives, not a common scale. The valid whole-model
+  full ML likelihood, the mixed model's on the REML likelihood, two
+  different objectives without a common scale. The valid whole-model
   comparison is the chi-bar-squared test above; ML-refit information
   criteria are `nested = TRUE`'s job.
 * And the **marginal R² (0.08) sits below the OLS R² (0.13)** not
@@ -258,7 +259,7 @@ Reading the two columns against each other, five things change:
   variance moves to the random part, where the Nakagawa denominator
   still counts it.
 
-### Step 3: one variable, two effects — the contextual split
+### Step 3: the contextual split
 
 A pupil's SES and a school's SES composition are different variables
 with different effects, and entering raw `SES` estimates an
@@ -273,25 +274,25 @@ table_regression(m_wb, show_columns = c("b", "se", "p"))
 
 Within a school, a one-point difference in SES is associated with 2.19
 more points of achievement (`cses`); *between* schools, a one-point
-difference in composition is associated with 5.87 (`meanses`) — more
-than twice the individual effect. The **contextual effect** proper —
-what better-off schoolmates add for the *same* pupil, over and above
-their own SES — is the difference, 5.87 − 2.19 = 3.68 (Raudenbush &
+difference in composition is associated with 5.87 (`meanses`), more
+than twice the individual effect. The **contextual effect** proper (what
+better-off schoolmates add for the *same* pupil, over and above
+their own SES) is the difference, 5.87 − 2.19 = 3.68 (Raudenbush &
 Bryk 2002). To give it its own inference, refit with raw `SES` in place
-of `cses` — an equivalent reparameterization of the same model — and
+of `cses`, an equivalent reparameterization of the same model, and
 the `meanses` coefficient *is* the contextual effect: 3.68 (SE 0.38,
 p < .001). The OLS slope of 3.18 in step 0 was a weighted blend of the
 within and between effects, answering neither question.
 
 ### Step 4: does the SES slope vary across schools?
 
-So far every school shares one SES slope. Freeing it — `(cses |
-School)` — asks whether SES matters *more in some schools than
+So far every school shares one SES slope. Freeing it with `(cses |
+School)` asks whether SES matters *more in some schools than
 others*, and `re_test = "lrt"` attaches a p-value to the answer with a
 boundary-corrected likelihood-ratio test: the model is refit without
 the varying slope, and the REML deviance difference is referred to the
-chi-bar-squared mixture (the mechanics — and which components are
-testable at all — are dissected in *Testing individual components*
+chi-bar-squared mixture (the mechanics, and which components are
+testable at all, are dissected in *Testing individual components*
 below):
 
 ```{r hsb-slope, eval = have_nlme, warning = FALSE}
@@ -300,22 +301,21 @@ table_regression(m_rs, re_test = "lrt", show_columns = c("b", "p"))
 ```
 
 The slope SD is 0.83 achievement points around the average slope of
-2.19, and its test reads p = .003 — solid evidence that the slope
-genuinely varies across schools — so the random slope stays. Taking the
+2.19, and its test reads p = .003, solid evidence that the slope
+genuinely varies across schools, so the random slope stays. Taking the
 school slopes as roughly normal, 95% of them lie within
-2.19 ± 1.96 × 0.83 — about 0.6 to 3.8, the plausible value range of
+2.19 ± 1.96 × 0.83 (about 0.6 to 3.8), the plausible value range of
 Raudenbush & Bryk (2002): SES pays off in virtually every school, but
 six to seven times more in the steepest than in the flattest. (The full
-anatomy of this decision — what the side-by-side comparison does and
-does not test, how the R² pair moves, what happens to the fixed SE —
-is dissected on `sleepstudy` in *Random intercept or random slope?*
-below.)
+anatomy of this decision is dissected on `sleepstudy` in *Random
+intercept or random slope?* below: what the side-by-side comparison does
+and does not test, how the R² pair moves, what happens to the fixed SE.)
 
 ### Step 5: why do slopes differ? A cross-level interaction
 
 A varying slope is a question, not an answer: what is it *about a
 school* that flattens or steepens its SES gradient? Interacting the pupil-level
-slope with a school-level predictor — a **cross-level interaction** —
+slope with a school-level predictor, a **cross-level interaction**,
 is the multilevel move that answers it, here with school sector:
 
 ```{r hsb-cross, eval = have_nlme, warning = FALSE}
@@ -325,29 +325,29 @@ table_regression(m_cl, show_columns = c("b", "se", "p"))
 ```
 
 In public schools the within-school SES slope is 2.79; in Catholic
-schools it is 2.79 − 1.35 = 1.44 — half as steep, while their
+schools it is 2.79 − 1.35 = 1.44, half as steep, while their
 intercept sits 1.25 points higher (both conditional on school
 composition, since `meanses` stays in the model). This is the classic
 finding of Raudenbush & Bryk's own analysis of these data: Catholic
 schooling weakens the link between a pupil's background and
 achievement. The interaction row's p tests the *difference* between the
 two slopes, not the Catholic slope itself; 1.44 as printed carries no
-standard error — refit with `Sector` releveled
-(`relevel(hsb$Sector, "Catholic")`) and it becomes a first-row
-coefficient with its own inference (1.44, SE 0.18). Note where the
-answer lives: the interaction is a *fixed* effect, carried by its own
-row and Satterthwaite p; the slope heterogeneity it accounts for shows
-in the σ `cses` row shrinking from 0.83 to 0.52.
+standard error. Refit with `Sector` releveled (`relevel(hsb$Sector,
+"Catholic")`) and it becomes a first-row coefficient with its own
+inference (1.44, SE 0.18). Note where the answer lives: the interaction
+is a *fixed* effect, carried by its own row and Satterthwaite p; the
+slope heterogeneity it accounts for shows in the σ `cses` row shrinking
+from 0.83 to 0.52.
 
 **The likelihood rule this sequence obeyed.** `lmer()` estimates by
 REML by default, and a REML likelihood is only comparable between
-models with the *same fixed part* — which is why the random-structure
+models with the *same fixed part*, which is why the random-structure
 decisions above could read REML deviances and AICs directly (steps 3
 and 4: 46,578.6 → 46,571.7). Comparing fixed parts requires ML:
 `nested = TRUE` performs that refit for you, as `lme4::anova()` does,
 and a note under the table says so. The footer's `(REML)`/`(ML)` tag on the
 random-effects test line always states which likelihood the fitted
-model — and hence that test — used.
+model, and hence that test, used.
 
 **Before reporting any of these tables.** The sequence above runs
 estimation, testing, and interpretation; every textbook it follows puts
@@ -363,8 +363,8 @@ battery in one call.
 ## Three levels, and crossed designs
 
 Nothing above is limited to two levels. A third level enters through
-the grouping formula — `(1 | batch/cask)` reads "casks nested in
-batches" — and the table gains one variance row and one group count
+the grouping formula, where `(1 | batch/cask)` reads "casks nested in
+batches", and the table gains one variance row and one group count
 per level:
 
 ```{r pastes, eval = have_mixed}
@@ -376,16 +376,16 @@ Both levels of nesting get their σ row, one `Groups (cask:batch)` /
 `Groups (batch)` row counts each
 level, and the footer's chi-bar-squared test covers the random part
 jointly (2 df here); at n = 60, far below the size cap, the Wald SE of
-the variance components is back — and the CI with it, trimmed from this
+the variance components is back, and the CI with it, trimmed from this
 display by `show_columns`. Random slopes can sit at any
-level — `(x | school) + (1 | class)` renders each block under its
-grouping factor — and **crossed** (non-nested) structures such as
+level (`(x | school) + (1 | class)` renders each block under its
+grouping factor), and **crossed** (non-nested) structures such as
 `(1 | plate) + (1 | sample)` flow through the same machinery: one
 block per factor, no extra syntax.
 
 ## When the fit is singular
 
-The boundary is not only a testing problem — estimates land *on* it.
+The boundary is not only a testing problem: estimates land *on* it.
 When a variance component collapses onto zero, or a random-effect
 correlation onto ±1 (`lme4` calls this a **singular fit**), the Wald SE
 and CI are meaningless, so `table_regression()` omits them and says why
@@ -402,7 +402,7 @@ sfit <- lmer(y ~ x + (1 | g), data = d)
 table_regression(sfit)
 ```
 
-The chi-bar-squared test reads p = 1.000 — the boundary case. The
+The chi-bar-squared test reads p = 1.000, the boundary case. The
 likelihood-ratio statistic is exactly zero, and half of the
 chi-bar-squared null distribution is a point mass *at* zero, so the
 observed value carries no evidence whatever against the no-group-effect
@@ -414,14 +414,13 @@ with invented uncertainty.
 
 ## Testing individual components: `re_test`
 
-When a reviewer asks about one *specific* component — "do you really
-need the random slope?" — request an opt-in per-term test.
-`re_test = "lrt"` refits the model without each testable component and
-fills the p column of its row with the boundary-corrected
-likelihood-ratio test. The statistic is the one `lmerTest::ranova()`
-computes (a REML deviance difference); `ranova` refers it to a plain
-χ², which is conservative at the boundary, so spicy applies the
-chi-bar-squared mixture instead:
+When a reviewer asks about one *specific* component ("do you really need
+the random slope?"), request an opt-in per-term test. `re_test = "lrt"`
+refits the model without each testable component and fills the p column
+of its row with the boundary-corrected likelihood-ratio test. The
+statistic is the one `lmerTest::ranova()` computes (a REML deviance
+difference); `ranova` refers it to a plain χ², which is conservative at
+the boundary, so spicy applies the chi-bar-squared mixture instead:
 
 ```{r re-test-lrt}
 table_regression(fit, re_test = "lrt")
@@ -429,12 +428,12 @@ table_regression(fit, re_test = "lrt")
 
 Only the `Days` slope row gains a p-value: following the marginality
 rule of `lmerTest::ranova()`, an intercept is tested only when it
-stands alone on the left of the `|` — as in `(1 | g)` — and a
+stands alone on the left of the `|`, as in `(1 | g)`, and a
 correlation is not removable on its own.
 The footer names the test.
 
-For a model with a **single** variance component — here the
-random-intercept-only baseline, which returns in the comparison below —
+For a model with a **single** variance component (here the
+random-intercept-only baseline, which returns in the comparison below),
 `re_test = "rlrt"` instead uses the exact restricted likelihood-ratio
 test of Crainiceanu & Ruppert (2004), with the null distribution
 simulated by `RLRsim::exactRLRT()`. This exact test is preferable in
@@ -455,7 +454,7 @@ Three arguments control the block without touching the estimates.
 `re_scale = "variance"` switches the rows from SD (`σ`) to variance
 (`σ²`); `re_columns` restricts which quantities the variance-component
 rows display (the SE and CI on a variance component are Wald
-quantities and are themselves boundary-fragile — dropping them is a
+quantities and are themselves boundary-fragile, so dropping them is a
 defensible editorial choice); `show_re = FALSE` removes the block and
 all random-effects footer lines, leaving a fixed-effects-only table
 (the per-factor `Groups (<factor>)` and R² fit-stat rows remain):
@@ -475,7 +474,7 @@ the delta method (`SE(σ) = SE(σ²) / 2σ`), so the displayed values
 agree with `VarCorr()` on either scale up to rounding.
 
 Whatever the display, `broom::tidy()` always carries the full set
-(estimate, SE, CI) for the variance-component rows — display and data
+(estimate, SE, CI) for the variance-component rows: display and data
 are decoupled.
 
 ## Random intercept or random slope? Models side by side
@@ -495,28 +494,27 @@ table_regression(
 )
 ```
 
-**What is — and is not — being tested here.** Each footer's
-chi-bar-squared line answers one question only: *does this model need
-its random part at all?* — the fit against a plain linear regression.
-Neither footer compares the two columns to each other. That comparison
-— *does the slope earn its place on top of the intercept?* — is the
-per-term test of *Testing individual components* above:
-`re_test = "lrt"` on the slope
+**What is and is not being tested here.** Each footer's chi-bar-squared
+line answers one question only: *does this model need its random part at
+all?* (the fit against a plain linear regression). Neither footer
+compares the two columns to each other. That comparison (*does the slope
+earn its place on top of the intercept?*) is the per-term test of
+*Testing individual components* above: `re_test = "lrt"` on the slope
 model refits exactly the intercept-only model of column 1 and refers
 the REML deviance difference (42.8) to the 50:50 mixture of χ²(1) and
-χ²(2), p ≈ 3 × 10⁻¹⁰ — the textbook procedure for retaining a random
+χ²(2), p ≈ 3 × 10⁻¹⁰, the textbook procedure for retaining a random
 slope (Snijders & Bosker 2012, §6.2; Stram & Lee 1994). AIC and BIC
 agree (1794.5 → 1755.6; 1807.2 → 1774.8). For hierarchies that grow
 the *fixed* part instead, `nested = TRUE` adds chi-squared, AIC, and BIC
-change rows — an ML-refit test with a plain χ² reference,
+change rows: an ML-refit test with a plain χ² reference,
 appropriate there but conservative for random-structure changes, which
 is why the slope decision belongs to `re_test`.
 
-**Reading the two R² rows — without over-reading them.** The Nakagawa
+**Reading the two R² rows without over-reading them.** The Nakagawa
 pair is descriptive, and each member answers a different question.
 *Marginal* R² is the share of variance explained by the fixed effects
-alone: it reads 0.28 in both columns — 0.280 versus 0.279 before
-rounding — because the two models share a fixed part and the balanced
+alone: it reads 0.28 in both columns (0.280 versus 0.279 before
+rounding) because the two models share a fixed part and the balanced
 design leaves the numerator identical. The near-equality is a property
 of this fit, not a theorem: the random-effect variances enter the
 denominator of the marginal R², so it can shift when the random
@@ -525,7 +523,7 @@ random effects: it rises (0.70 → 0.80) because individual slopes let
 each subject's own trajectory absorb variance the first model left in
 the residual. The trap: a conditional R² can hardly go *down* when the
 random structure grows, so its increase is **not** evidence that the
-slope is needed — it measures how much the grouping structure
+slope is needed. It measures how much the grouping structure
 explains, never whether a component earns its place. Selection belongs
 to the boundary-corrected test and the information criteria; the R²
 pair then describes the model you selected.
@@ -547,21 +545,21 @@ log link.
 **The ICC row is an interpretation, not a test.** For the
 intercept-only model it comes straight from the two σ rows above it:
 ICC = σ²(Subject) / (σ²(Subject) + σ²(Residual)) =
-37.12² / (37.12² + 30.99²) ≈ 0.59 — squares, because the block
+37.12² / (37.12² + 30.99²) ≈ 0.59. The terms are squares because the block
 displays standard deviations (`re_scale = "variance"` shows the variances directly).
 Read it two equivalent ways: 59% of the variance remaining after the
-fixed effects lies *between* subjects rather than within them — the
+fixed effects lies *between* subjects rather than within them, the
 variance partition coefficient of the multilevel textbooks (Snijders &
-Bosker 2012, §3.3) — and, equivalently, two observations from the same
+Bosker 2012, §3.3), and, equivalently, two observations from the same
 subject are expected to correlate at 0.59. It appears only for the
 intercept-only model: with a random slope, the correlation between two
 observations from the same subject depends on *when* they were taken,
-so a single ICC no longer exists — none is printed.
+so a single ICC no longer exists and none is printed.
 
 One further detail repays attention: the fixed `Days` SE **nearly
 doubles** (0.80 → 1.55). A model without the random slope overstates the
 precision of the average slope by ignoring between-subject slope
-variation (Schielzeth & Forstmeier 2009) — the inferential stake of
+variation (Schielzeth & Forstmeier 2009). This is the inferential stake of
 the decision, visible in the table itself.
 
 Whether to *test* the slope at all is its own debate. The design-driven
@@ -583,11 +581,11 @@ and the BMI coefficient blends two different associations: how people
 who are *heavier than their region's norm* differ from their
 neighbors (the **within** effect), and how regions with a *higher
 average BMI* differ from other regions (the **between** effect).
-Nothing forces those two to be equal — they need not even share a
-sign — yet the naive model reports their variance-weighted blend as
+Nothing forces those two to be equal (they need not even share a sign),
+yet the naive model reports their variance-weighted blend as
 if it were one number. Three literatures rediscovered this
 independently: multilevel analysis as *within- and between-group
-relations* (Snijders & Bosker 2012, §3.6 — their Figure 3.4, five
+relations* (Snijders & Bosker 2012, §3.6, whose Figure 3.4, five
 ascending within-group lines crossed by a steep descending
 between-group line, is the picture to keep in mind), econometrics as
 the *correlated random effects* device (Mundlak 1978), and the
@@ -595,11 +593,11 @@ French school of educational sociology as *l'analyse de contexte*
 (Bressoux 2010, ch. 6). Gelman, Hill &
 Vehtari (2020, §21.4) state the modern causal reading: including the
 group means of a level-1 predictor adjusts for group-level
-unobserved confounders — the very thing a random intercept alone
+unobserved confounders, the very thing a random intercept alone
 assumes away.
 
-The construction takes two lines. The group mean — constant within
-each region — enters as its own level-2 predictor, and the level-1
+The construction takes two lines. The group mean, constant within each
+region, enters as its own level-2 predictor, and the level-1
 variable is centered on it:
 
 ```{r mundlak-build, message = FALSE, warning = FALSE}
@@ -634,10 +632,10 @@ Reading the table:
   dominates; on other data the blend can sit anywhere between the two
   components, or outside either's confidence interval.
 * `bmi_within` (−0.64): a person one BMI point above *their own
-  region's average* scores 0.64 points lower on the WHO-5 — the
+  region's average* scores 0.64 points lower on the WHO-5, the
   individual-level association, purged of regional composition.
 * `bmi_region` (+5.08): regions whose *average* BMI is one point
-  higher score five points *higher* on average — opposite in sign to
+  higher score five points *higher* on average, opposite in sign to
   the within effect. This is Snijders & Bosker's figure in numbers:
   ascending within-lines, descending between-line. Whatever regional
   circumstance
@@ -652,8 +650,8 @@ Reading the table:
 **The footer is part of the lesson.** The `Within-between` column's
 chi-bar-squared line reports p = 1.000 and the region variance sits
 at the boundary: once `bmi_region` enters, nothing is left for the
-random intercept to absorb. That is not a malfunction — it is
-Mundlak's equation `u_i = γ·x̄_i + a_i` doing exactly what it claims,
+random intercept to absorb. That is not a malfunction. Mundlak's
+equation `u_i = γ·x̄_i + a_i` does exactly what it claims, with
 the group means soaking up the group-level heterogeneity (see *When
 the fit is singular* above for the general reading of that footer).
 
@@ -668,24 +666,24 @@ fit_raw <- lmer(
 round(fixef(fit_raw)[c("bmi", "bmi_region")], 3)
 ```
 
-The two parameterizations are the same model — same fit, same
-likelihood — but the coefficients answer different questions. Here
+The two parameterizations are the same model (same fit, same
+likelihood), but the coefficients answer different questions. Here
 `bmi` (−0.643) *is* the within effect, unchanged; the between effect
 is **not** the `bmi_region` coefficient (5.721) but the *sum*
-−0.643 + 5.721 = 5.077 — the value the centered form displays
+−0.643 + 5.721 = 5.077, the value the centered form displays
 directly. The `bmi_region` coefficient in the raw form is the
-*contextual effect* — the between-minus-within difference, the
+*contextual effect*: the between-minus-within difference, the
 quantity Bressoux's tradition names and tests. Both forms are
 legitimate; report whichever your coefficients-as-displayed can be
 read without arithmetic, which is usually the centered one.
 
 Two closing notes. Mundlak's classical result is that the within
 coefficient of this specification equals the fixed-effects
-(within-group) estimator — the correlated-random-effects bridge that
+(within-group) estimator, the correlated-random-effects bridge that
 reconciles the econometric distrust of random effects with the
 multilevel tradition (Mundlak 1978). And when the within effect
 itself may vary across groups, the specification extends to a random
-slope on the *centered* term — the "random effects within-between"
+slope on the *centered* term. This is the "random effects within-between"
 model of Bell & Jones (2015), which is this section's construction
 plus the *Random intercept or random slope?* decision above applied
 to `bmi_within`.
@@ -694,7 +692,7 @@ to `bmi_within`.
 
 `glmer()` fits render identically, with two family-driven changes:
 inference is **Wald-z** (no Satterthwaite for GLMMs), and
-`exponentiate = TRUE` is link-gated exactly as for `glm` — odds ratios
+`exponentiate = TRUE` is link-gated exactly as for `glm`, with odds ratios
 under logit, rate ratios under log, and a hard error on links whose
 exponential has no meaning (probit). The example is `lme4::cbpp`,
 herd-level incidence of a cattle disease across four periods:
@@ -711,7 +709,7 @@ The random-effect row is now on the **log-odds scale** (the linear
 predictor's scale), not the outcome scale: σ = 0.64 means a herd one SD
 above the average carries about e^0.64 ≈ 1.9 times the baseline *odds*
 of infection, so between-herd variation in susceptibility is far from
-negligible. Incidence falls across the trial — relative to period 1,
+negligible. Incidence falls across the trial: relative to period 1,
 the odds of new infection are 0.37 (period 2), 0.32 (period 3), and
 0.21 (period 4). The `(Intercept)` row, the baseline odds of the
 note, is conditional like every row above it: the odds of infection
@@ -746,7 +744,7 @@ the **response scale**:
 * `glmer` / `glmmTMB` Poisson: **count scale** (units of the outcome),
   not log-rate;
 * Gaussian fits (identity link): for additive terms the AME equals
-  the `B` coefficient — the column is filled but redundant. Under
+  the `B` coefficient, so the column is filled but redundant. Under
   interactions or inline transforms it becomes the average total
   derivative and the two differ.
 
@@ -772,7 +770,7 @@ equal.
 
 Factor predictors are handled level-by-level: AME rows align under the
 same factor header (`cat: A (ref.) / B / C`), each level sharing a row
-with its `B` coefficient — for a factor level the AME is the average
+with its `B` coefficient. For a factor level the AME is the average
 *discrete* change against the reference, not a derivative.
 
 Inference on the AME rows is Wald-z asymptotic (`df = Inf`), with the
@@ -781,7 +779,7 @@ cluster-robust one under a `CR*` `vcov`. That matches the B-row
 inference for `glmer` and `glmmTMB`, which are Wald-z themselves; it
 does *not* match the t-based B rows of `lmerTest` fits (Satterthwaite
 df), `nlme::lme` (containment df) or a `CR*` variance (Satterthwaite
-df) — there the AME row keeps its large-sample z while the B row keeps
+df). There the AME row keeps its large-sample z while the B row keeps
 its t, so under an identity link the same estimate can carry two
 different p-values in the same row. Treat the AME p as a large-sample
 approximation for those classes.
@@ -792,12 +790,12 @@ approximation for those classes.
 bring two extra components. A zero-inflation (`ziformula =`) or
 dispersion (`dispformula =`) component renders as its own labeled
 block of rows, with a footer line stating what the component models and
-on which scale — here with the `Salamanders` count data. Sixty percent
-of these stream surveys count no salamanders, and the zeros cluster in
-mined sites (84% zero, against 38% elsewhere): some are ordinary
-sampling zeros, others sites that mining has rendered uninhabitable.
-The `ziformula` models the probability of that structural absence
-separately from abundance where salamanders can occur:
+on which scale. The example uses the `Salamanders` count data. Sixty
+percent of these stream surveys count no salamanders, and the zeros
+cluster in mined sites (84% zero, against 38% elsewhere): some are
+ordinary sampling zeros, others sites that mining has rendered
+uninhabitable. The `ziformula` models the probability of that structural
+absence separately from abundance where salamanders can occur:
 
 ```{r glmmtmb, eval = have_glmmTMB}
 data("Salamanders", package = "glmmTMB")
@@ -821,7 +819,7 @@ with `show_components = FALSE`.
 ## `nlme::lme`
 
 Beyond legacy code, `lme()` remains the engine of choice when the
-residuals need structure `lme4` cannot fit — heteroscedasticity across
+residuals need structure `lme4` cannot fit: heteroscedasticity across
 groups (`weights = varIdent()`) or serial correlation within them
 (`correlation = corAR1()`). Such fits flow through the same layout, and
 the footer's boundary-corrected test refits the null carrying the same
@@ -841,16 +839,16 @@ what happens to *this* subject's outcome when their predictor changes,
 holding their random effect fixed. Generalized estimating equations
 (`geepack::geeglm()`) answer the **population-averaged** (marginal)
 question instead: how does the *average* outcome in the population
-differ between groups that differ in the predictor — the natural
+differ between groups that differ in the predictor. This is the natural
 estimand for policy and epidemiology. For a linear model the two
-coincide; on a logit link they do not — the conditional odds ratio is
+coincide; on a logit link they do not: the conditional odds ratio is
 farther from 1 than the marginal one, and the gap grows with the
-between-subject variance. The full GEE workflow — working-correlation
+between-subject variance. The full GEE workflow (working-correlation
 choice via QIC, jackknife variants for few clusters, event counts,
 population-averaged marginal effects, and why spicy's `vcov` /
-`cluster` arguments are refused for these fits — is the dedicated
-[*GEE regression tables*](table-regression-gee.html) article; here
-is the contrast itself, in one table:
+`cluster` arguments are refused for these fits) is covered in the
+dedicated [*GEE regression tables*](table-regression-gee.html) article;
+here is the contrast itself, in one table:
 
 ```{r gee, eval = have_geepack, warning = FALSE}
 data(respiratory, package = "geepack")
@@ -884,7 +882,7 @@ accordingly farther from 1.
 `lmer` and `nlme::lme` fits honor the cluster-robust family
 (`"CR0"`–`"CR3"`) through
 `clubSandwich`, with Satterthwaite small-sample degrees of freedom
-computed from the robust covariance — the footer attributes them
+computed from the robust covariance. The footer attributes them
 accordingly. Reach for `CR*` when you suspect the random-effects
 structure does not fully capture the within-group dependence:
 
@@ -900,7 +898,7 @@ the random effects; the conditions under which it holds are listed in
 
 Requests that have no valid backend are refused with a clear error
 rather than silently ignored: `HC*` (a single-level estimator whose sandwich
-assumes independent observations — the very dependence the random
+assumes independent observations, the very dependence the random
 effects exist to model; use `CR*` instead), `CR*` on `glmer` (no
 `clubSandwich` method), `"CR2"` and `"CR3"` on `glmmTMB` (its sandwich
 has one score per cluster, with no residuals and no hat values), and the
@@ -908,7 +906,7 @@ resampling estimators.
 
 ## Standardized coefficients
 
-Mixed fits support `standardized = "refit"` — the model is refit on
+Mixed fits support `standardized = "refit"`: the model is refit on
 z-scored data (Cohen et al. 2003), for mixed models the only well-posed
 approach, since the marginal SD(y) has no unique decomposition across
 levels. The β rows inherit the same Satterthwaite reference
@@ -928,8 +926,8 @@ transformed column in `data` for an exact refit.
 ## Output formats
 
 Everything above used the default console output. The same table
-renders as a raw data frame, a long broom-style tibble, or — with the
-corresponding Suggests package — a rich `gt`, `flextable`,
+renders as a raw data frame, a long broom-style tibble, or (with the
+corresponding Suggests package) a rich `gt`, `flextable`,
 `tinytable`, Excel, or Word table; the random-effects block carries
 through to every format.
 
@@ -953,13 +951,16 @@ td[td$estimate_type == "vc", c("term", "estimate", "std.error", "conf.low", "con
 
 ## Where next
 
-- [*Publication-ready regression tables*](table-regression.html) — the shared mechanics: output
-  formats, multi-model layouts, `p_adjust`, broom methods.
-- [*Count and two-part regression tables*](table-regression-counts.html) — zero-inflation and
+- [*Publication-ready regression tables*](table-regression.html): the
+  shared mechanics (output formats, multi-model layouts, `p_adjust`,
+  broom methods).
+- [*Count and two-part regression
+  tables*](table-regression-counts.html): zero-inflation and
   dispersion component blocks in depth.
-- [*Bayesian regression tables*](table-regression-bayesian.html) — the same *Random
-  effects* block from posterior draws (`stan_glmer`, `brm`).
-- [*Supported models*](table-regression-supported-models.html) — the
+- [*Bayesian regression tables*](table-regression-bayesian.html): the
+  same *Random effects* block from posterior draws (`stan_glmer`,
+  `brm`).
+- [*Supported models*](table-regression-supported-models.html): the
   class-by-class capability map.
 
 ## References

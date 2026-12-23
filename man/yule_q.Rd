@@ -16,7 +16,7 @@ including confidence interval and p-value.}
 \item{conf_level}{A single number strictly between 0 and 1 giving
 the confidence level (default \code{0.95}). Only used when
 \code{detail = TRUE}. Set to \code{NULL} to omit the confidence interval.
-Any other value -- including percentages such as \code{95} -- raises
+Any other value (including percentages such as \code{95}) raises
 a classed error (\code{spicy_invalid_input}).}
 
 \item{digits}{Number of decimal places used when printing the
@@ -41,7 +41,7 @@ error is
 Edge cases: when \code{ad + bc = 0}, Q itself is undefined and the
 function returns \code{NA} with a \code{spicy_undefined_stat} warning.
 When any cell is zero (and \code{ad + bc > 0}), Q is well-defined
-but the SE formula divides by zero -- the point estimate is
+but the SE formula divides by zero: the point estimate is
 returned, and \code{se}, \code{ci_lower}, \code{ci_upper}, and \code{p_value} are
 all \code{NA}.
 

@@ -26,7 +26,7 @@ including confidence interval and p-value.}
 \item{conf_level}{A single number strictly between 0 and 1 giving
 the confidence level (default \code{0.95}). Only used when
 \code{detail = TRUE}. Set to \code{NULL} to omit the confidence interval.
-Any other value -- including percentages such as \code{95} -- raises
+Any other value (including percentages such as \code{95}) raises
 a classed error (\code{spicy_invalid_input}).}
 
 \item{digits}{Number of decimal places used when printing the

@@ -19,8 +19,8 @@ A \code{flextable} object.
 \code{output = "flextable"} tables with a lightweight \code{spicy_flextable}
 class tag whose only job is HTML note styling. Every flextable
 verb already works on the tagged object; this method returns the
-clean underlying \code{\link[flextable:flextable]{flextable::flextable()}} -- the note is already
-part of its footer -- for workflows that want the untagged object
+clean underlying \code{\link[flextable:flextable]{flextable::flextable()}} (the note is already
+part of its footer) for workflows that want the untagged object
 (e.g. custom knit hooks, \code{flextable::save_as_docx()} pipelines, or
 composition with other flextable tooling), mirroring
 \code{gtsummary::as_flex_table()}.

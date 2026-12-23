@@ -46,7 +46,7 @@ here the outcome is fixed and the variable changes, so a single
 \code{outcome} column would have to mean two different things down the
 frame. The schema reads without knowing which function produced it.
 
-\code{glance()} returns one row per grouping -- one BLOCK -- with that
+\code{glance()} returns one row per grouping (one BLOCK), with that
 block's own comparison. Columns: \code{outcome}, \code{variable}, \code{label},
 \code{n_levels}, \code{test_type}, \code{statistic}, \code{df}, \code{df.residual},
 \code{p.value}, \code{es_type}, \code{es_value}, \code{es_ci_lower}, \code{es_ci_upper},

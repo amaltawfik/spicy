@@ -22,7 +22,7 @@ views, one per panel, named by the labels of the panels: each is the
 view of the table stacked in that panel.
 }
 \description{
-spicy's tables return a \emph{display} representation by default -- a
+spicy's tables return a \emph{display} representation by default: a
 character \code{data.frame} with stars suffixes, en-dash for reference
 rows, bracketed \code{"[L, U]"} confidence intervals, and APA padding on
 p-values. This accessor returns the \emph{typed} view that the output
@@ -36,8 +36,8 @@ This is the right entry point for users who want to:
 \itemize{
 \item \strong{Filter coefficients programmatically}, e.g.
 \code{as_structured(tbl)$body[which(as_structured(tbl)$body$p < 0.05), ]}
-(\code{which()} drops the structurally empty rows -- factor headers,
-reference levels -- whose \code{p} is \code{NA}; a bare logical index
+(\code{which()} drops the structurally empty rows, factor headers and
+reference levels, whose \code{p} is \code{NA}; a bare logical index
 would keep them as all-\code{NA} rows).
 \item \strong{Aggregate raw values across rows}, e.g.
 \code{mean(as_structured(tbl)$body[["B"]], na.rm = TRUE)}.
@@ -48,8 +48,8 @@ structured contract as spicy's built-in engines.
 \section{Schema}{
 
 \itemize{
-\item \code{version} -- integer contract version (see \emph{Versioning} below).
-\item \code{body} -- \code{data.frame} with a \code{Variable} character column, one or
+\item \code{version}: integer contract version (see \emph{Versioning} below).
+\item \code{body}: \code{data.frame} with a \code{Variable} character column, one or
 more numeric value columns, and four dot-prefixed \emph{identity}
 columns at the end. Confidence intervals are split into a lower and
 an upper column, named as each family names them: \code{"95\% CI: LL"} /
@@ -62,26 +62,25 @@ association measure of \code{\link[=table_categorical]{table_categorical()}}, an
 \code{\link[=table_categorical_svy]{table_categorical_svy()}}. A cell with
 no value (reference level, term absent from a model, factor
 header) is \code{NA}.
-\item \code{body$.variable} -- source variable of the row: the factor name on
+\item \code{body$.variable}: source variable of the row: the factor name on
 a factor header / level / reference row, the interaction term
 (\code{"hp:cyl"}) on the header and rows of an interaction a factor
 enters or of several rows (an interaction block), the term
 otherwise, and the fit-statistic token (\code{"nobs"}, \code{"r2"},
 \code{"fixed_effects"}, ...) on a fit-statistic row.
-\item \code{body$.level} -- the factor level as the model names it (or the
+\item \code{body$.level}: the factor level as the model names it (or the
 coefficient name, \code{"hp:cyl8"}, on a row of an interaction block,
 or the absorbed factor of a fixed-effects block, or the grouping
 factor of a \code{"Groups (...)"} row, or the outcome category of a
 multinomial model's row under the header of its term); \code{NA}
 outside a factor.
-\item \code{body$.row_role} -- what the row \emph{is}: \code{"coef"},
-\code{"factor_header"}, \code{"level"}, \code{"reference"}, \code{"fit_stat"},
-\code{"outcome"}, \code{"vc"} (variance component), \code{"added"} (a row of
-\code{add_rows}, whose cells are text, in \code{display_cells}), \code{"below_se"}
-and \code{"below_ci"} (the row under an estimate that prints its SE or
-interval, under \code{se_layout} / \code{ci_layout = "below"}: the identity of
-the estimate's row, an empty label, \code{NA} cells) in a
-regression table,
+\item \code{body$.row_role}: what the row \emph{is}: \code{"coef"}, \code{"factor_header"},
+\code{"level"}, \code{"reference"}, \code{"fit_stat"}, \code{"outcome"}, \code{"vc"}
+(variance component), \code{"added"} (a row of \code{add_rows}, whose cells
+are text, in \code{display_cells}), \code{"below_se"} and \code{"below_ci"} (the
+row under an estimate that prints its SE or interval, under
+\code{se_layout} / \code{ci_layout = "below"}: the identity of the estimate's
+row, an empty label, \code{NA} cells) in a regression table,
 plus \code{"summary"} (a row summarizing one variable), \code{"group"} (a
 row keyed by one level of \code{by}), \code{"missing"} (a row keyed by
 the \emph{missing} value), \code{"none"} (the respondents who chose no
@@ -89,59 +88,60 @@ item of a multiple-response question) and \code{"total"} (the Total row
 of \code{\link[=table_categorical]{table_categorical()}} under \code{total_row = TRUE}) in the
 descriptive ones. The
 role is the key a consumer matches on: \code{"(Missing)"} is a display
-label -- translatable, and relabeled through \code{options(spicy.labels)}
--- and the role survives both.
-\item \code{body$.indent} -- display indent depth of the label (\code{0} or \code{1}).
+label (translatable, and relabeled through \code{options(spicy.labels)}),
+and the role survives both.
+\item \code{body$.indent}: display indent depth of the label (\code{0} or \code{1}).
 Renderers indent \code{.indent > 0} rows; the label text itself is
 already indented in the character body only.
-\item \code{cell_status} -- per-\strong{cell} semantics, keyed by column name, one
+\item \code{cell_status}: per-\strong{cell} semantics, keyed by column name, one
 character vector as long as \code{body} per column that needs one:
 \code{"reference"} (reference level, \emph{in this estimate block and this
 model}), \code{"undefined"} (the statistic applies to the row but no
-number expresses it -- an unavailable variance-component standard
+number expresses it: an unavailable variance-component standard
 error, a fit statistic undefined for one model's class), \code{""}
 otherwise. Both marked statuses display as an en-dash. A cell
 whose value is \code{NA} with no status is \emph{absent} and displays
 blank. Columns with no marked cell are omitted.
-\item \code{outcome_labels_by_col} -- for the outcome row (explicit
+\item \code{outcome_labels_by_col}: for the outcome row (explicit
 \code{outcome_labels}, one model included, or models with different
 outcomes that the column headers do not name; under
 \code{layout = "stacked"}, the view of each panel carries its own), the
 display label keyed by each model's first structured column name.
-\item \code{col_meta} -- per-column metadata keyed by structured column
+\item \code{col_meta}: per-column metadata keyed by structured column
 name (token, model_id, precision, p-style, below-threshold,
-CI pair / role / label). A column whose cells cannot be
-reconstructed from one number -- the \code{"events/total"} counts of
+CI pair / role / label). The cells of some columns cannot be
+reconstructed from one number: the \code{"events/total"} counts of
 \code{show_columns = "n_events"}, a change test with its degrees of
 freedom (\code{"12.38 (1, 29)"}, the statistic in \code{body}), a partial
 chi-square or partial F with its degrees of freedom (\code{"4.52 (2)"},
 \code{"18.08 (1, 28)"}, the statistic in its column and the df in the
 columns \code{"<column>: df"} and \code{"<column>: residual df"}, which the
-rich outputs do not print) -- also
-carries \code{display_cells}, a
-character vector as long as \code{body} holding the display string
-of each cell (\code{NA} where the number formats normally). A
-renderer must prefer it over the numeric value. The df columns of
-a term-level test carry \code{is_df = TRUE} in \code{col_meta}, so a renderer
-that prints \code{display_cells} can leave them out. Under \code{se_layout = "inline"} or \code{ci_layout = "inline"} in \code{\link[=table_regression]{table_regression()}}, the
-column of an estimate whose cell holds its SE or interval carries
-\code{in_cell}: \code{label} (the header of the cell, \code{"B (SE) [95\% CI]"}),
-\code{name} (its column name in \code{data.frame}), \code{se} and \code{ci} (the column
-of the SE and the two bound columns, \code{NULL} when the cell takes
-none), \code{se_brackets}, \code{brackets} and \code{sep} (the delimiters). Those
-columns stay numbers in \code{body}. Under \code{se_layout = "below"} or
-\code{ci_layout = "below"}, the column of an estimate whose rows below
-print its SE or interval carries \code{below}: \code{se}, \code{ci}, \code{se_brackets},
-\code{brackets} and \code{sep}, as in \code{in_cell}; the rows below hold \code{NA}.
-\item \code{stars} -- \code{NULL} unless \code{stars} was requested, otherwise a list
+rich outputs do not print). Such a column also carries
+\code{display_cells}, a character vector as long as \code{body} holding the
+display string of each cell (\code{NA} where the number formats
+normally). A renderer must prefer it over the numeric value. The df
+columns of a term-level test carry \code{is_df = TRUE} in \code{col_meta}, so
+a renderer that prints \code{display_cells} can leave them out. Under
+\code{se_layout = "inline"} or \code{ci_layout = "inline"} in
+\code{\link[=table_regression]{table_regression()}}, the column of an estimate whose cell holds its
+SE or interval carries \code{in_cell}: \code{label} (the header of the cell,
+\code{"B (SE) [95\% CI]"}), \code{name} (its column name in \code{data.frame}), \code{se}
+and \code{ci} (the column of the SE and the two bound columns, \code{NULL}
+when the cell takes none), \code{se_brackets}, \code{brackets} and \code{sep} (the
+delimiters). Those columns stay numbers in \code{body}. Under
+\code{se_layout = "below"} or \code{ci_layout = "below"}, the column of an
+estimate whose rows below print its SE or interval carries \code{below}:
+\code{se}, \code{ci}, \code{se_brackets}, \code{brackets} and \code{sep}, as in \code{in_cell};
+the rows below hold \code{NA}.
+\item \code{stars}: \code{NULL} unless \code{stars} was requested, otherwise a list
 with \code{thresholds} (symbol to p cutoff) and \code{markers} (per-cell
 marker strings, keyed by column name, \code{""} where a cell takes
 none).
-\item \code{spanners} -- named list mapping a grouping label to its column
+\item \code{spanners}: named list mapping a grouping label to its column
 indices in \code{body}: the model labels of a multi-model regression
 table, the \code{by} levels of a categorical one (each spanning its
 \code{n} / \verb{\%} pair).
-\item \code{ci_pairs} -- list of \verb{(label, cols)} entries describing each
+\item \code{ci_pairs}: list of \verb{(label, cols)} entries describing each
 CI pair in \code{body}. Under \code{ci_layout = "joined"} in
 \code{\link[=table_regression]{table_regression()}}, an entry also carries \code{layout} (\code{"joined"}),
 \code{name} (the one column the rendered outputs print, \code{"95\% CI"}),
@@ -151,7 +151,7 @@ stay numbers in \code{body}. Under \code{ci_layout = "inline"}, \code{layout} is
 holds the interval (its \code{in_cell} in \code{col_meta}); an interval whose
 estimate the table does not show is \code{"joined"}. Under \code{ci_layout = "below"}, \code{layout} is \code{"below"} and \code{anchor} names the estimate's
 column (its \code{below} in \code{col_meta}).
-\item \code{format_spec} -- global format defaults (decimal mark, digits,
+\item \code{format_spec}: global format defaults (decimal mark, digits,
 p-style, CI level, etc.).
 }
 }
@@ -167,7 +167,7 @@ follow the table they twin, \code{\link[=table_categorical_svy]{table_categorica
 interval of each percentage (token \code{"prop_ci"}) and no association
 measure.
 \itemize{
-\item \code{\link[=table_categorical]{table_categorical()}} -- one \code{"factor_header"} row per variable
+\item \code{\link[=table_categorical]{table_categorical()}}: one \code{"factor_header"} row per variable
 then one \code{"level"} (or \code{"missing"}) row per category, and under
 \code{total_row = TRUE} the \code{"total"} row that closes each block, exactly
 as the console lays them out. Tokens: \code{"n"}, \code{"pct"}, \code{"p"},
@@ -176,19 +176,19 @@ and \code{"smd"} (the standardized mean difference, when
 \code{smd = TRUE}). In a \code{by} table each group owns an \code{n} / \verb{\%} pair with
 its own spanner, and the margin column is flagged
 \verb{col_meta$<col>$total}, never matched on the label \code{"Total"}.
-\item \code{\link[=table_continuous]{table_continuous()}} -- one \code{"summary"} row per variable, or one
+\item \code{\link[=table_continuous]{table_continuous()}}: one \code{"summary"} row per variable, or one
 \code{"group"} row per level of \code{by} (\code{"missing"} for the missing-\code{by}
 group), with the level in \code{.level}. Tokens are the
 \code{show_columns} vocabulary itself (\code{"m"}, \code{"sd"}, \code{"med"},
 \code{"iqr"}, \code{"med_iqr"}, \code{"q1"}, \code{"q3"}, \code{"min"}, \code{"max"}, \code{"ci"},
 \code{"med_ci"}, \code{"n"}, \code{"weighted_n"}) plus \code{"statistic"}, \code{"p"},
-\code{"es"} and \code{"smd"} for the group comparison -- the last four are
+\code{"es"} and \code{"smd"} for the group comparison. The last four are
 \code{col_meta} tokens without being \code{show_columns} values, because
 they belong to a comparison BETWEEN groups rather than to any one
 group. A statistic another variable displays is
 \emph{absent} (\code{NA}, no status); one that applies but has no value is
 \code{"undefined"}.
-\item \code{\link[=table_continuous_lm]{table_continuous_lm()}} -- one \code{"summary"} row per outcome.
+\item \code{\link[=table_continuous_lm]{table_continuous_lm()}}: one \code{"summary"} row per outcome.
 Tokens: \code{"emmean"} (a marginal mean; the column says which level
 in \verb{col_meta$<col>$level}, also its \code{display_label}: the table heads
 each mean by its level under the mean symbol, which the column
@@ -197,7 +197,7 @@ carries in \verb{col_meta$<col>$spanner_label}, \code{""} when it is emptied;
 group of \code{by}), \code{"delta"} (the
 contrast), \code{"b"} (a numeric predictor's slope), \code{"ci"},
 \code{"statistic"}, \code{"p"}, \code{"r2"}, \code{"es"}, \code{"n"}, \code{"weighted_n"}.
-\item \code{\link[=table_multiresponse]{table_multiresponse()}} -- one \code{"summary"} row per item, then the
+\item \code{\link[=table_multiresponse]{table_multiresponse()}}: one \code{"summary"} row per item, then the
 rows of \code{none_row}: a \code{"none"} row (\code{.variable == "none"}) for the
 respondents of the base with no item chosen and a \code{"missing"} row
 (\code{.variable == "no_data"}) for those with no data for the question,
@@ -206,7 +206,7 @@ respondents of each group. Tokens: \code{"n"}, \code{"pct"} (percentage of
 cases), \code{"pct_responses"} (percentage of responses), \code{"statistic"}
 and \code{"p"}. Each group owns its columns under its own spanner, and the
 margin is flagged \verb{col_meta$<col>$total}.
-\item \code{\link[=table_battery]{table_battery()}} -- one \code{"summary"} row per item. Tokens: \code{"pct"}
+\item \code{\link[=table_battery]{table_battery()}}: one \code{"summary"} row per item. Tokens: \code{"pct"}
 (a row percentage: \verb{col_meta$<col>$level} names the level it shows,
 \code{missing} flags the column of missing answers, and \code{top} the summary
 column, with the levels it adds up in \code{top_levels}), \code{"n"} (the base of
@@ -215,8 +215,8 @@ own spanner. \code{\link[=table_battery_svy]{table_battery_svy()}} has the same 
 observed count.
 }
 
-Cells the console builds from more than one number -- a
-\code{"Mdn [Q1, Q3]"}, a test gloss, an effect size with its interval --
+Cells the console builds from more than one number (a
+\code{"Mdn [Q1, Q3]"}, a test gloss, an effect size with its interval)
 keep their numeric anchor in \code{body} and their exact printed string
 in \verb{col_meta$<col>$display_cells}. So does a cell of a variable that a
 named \code{digits} gives decimals other than the column's \code{precision},
@@ -245,7 +245,7 @@ row identity out of index vectors and into the body itself:
 \itemize{
 \item \code{reference_rows} and \code{reference_models_by_row} become
 \code{cell_status}, which marks the reference cell instead of the whole
-row -- the row-scoped flag was blanking estimate blocks that have
+row: the row-scoped flag was blanking estimate blocks that have
 no per-level reference at all.
 \item \code{factor_header_rows} becomes \code{.row_role == "factor_header"}.
 \item \code{fit_stat_rows} becomes \code{.row_role == "fit_stat"}.
@@ -264,7 +264,7 @@ Version \code{3} also opened the accessor to the descriptive families,
 which had no typed view before: \code{.row_role} gained \code{"summary"},
 \code{"group"} and \code{"missing"}, then \code{"none"} with \code{\link[=table_multiresponse]{table_multiresponse()}}
 and \code{"total"} with the \code{total_row} of \code{\link[=table_categorical]{table_categorical()}}.
-The vocabulary is extended by addition -- an existing role never
+The vocabulary is extended by addition: an existing role never
 changes meaning.
 
 Version \code{4} renames one component: in the \code{format_spec} of

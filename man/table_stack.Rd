@@ -99,7 +99,7 @@ first.}
 \code{output = "clipboard"}. Default \code{"\\t"} (tab-separated, pastes
 cleanly into Excel / Google Sheets / Word). The clipboard
 payload mirrors the Excel layout (title row, spanner row,
-header, body, footer note) but is plain text -- horizontal
+header, body, footer note) but is plain text: horizontal
 rules, cell merging, decimal alignment and the monospace font
 cannot be encoded in delimited text and are therefore absent
 from the paste. A cell holding the delimiter itself (a label
@@ -112,8 +112,8 @@ Paste behavior by target:
 \itemize{
 \item \strong{Excel / Google Sheets:} numerics are auto-detected and
 right-aligned; text cells stay left-aligned. (P-values such
-as \code{.005} get re-parsed as \code{0.005} by Excel's auto-format
--- to preserve the APA leading-zero-dropped display, prefer
+as \code{.005} get re-parsed as \code{0.005} by Excel's auto-format.
+To preserve the APA leading-zero-dropped display, prefer
 \code{output = "excel"}.)
 \item \strong{Word:} the paste is converted to a Word table; all
 cells start left-aligned. Apply a Table Style

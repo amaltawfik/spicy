@@ -23,8 +23,8 @@ identical to the \code{output = "data.frame"} of the same call.
 \description{
 \code{as.data.frame()} returns the table \code{\link[=table_categorical_svy]{table_categorical_svy()}}
 displays, with its numbers: exactly what \code{output = "data.frame"}
-returns. One row per printed row -- the header row of each variable,
-which carries its \emph{p}-value, then one row per level -- and one column
+returns. One row per printed row (the header row of each variable,
+which carries its \emph{p}-value, then one row per level) and one column
 per displayed column (\code{"Female n"}, \code{"Female \%"}, the interval bounds
 \code{"Female 95\% CI LL"} and \code{"Female 95\% CI UL"}, \code{"Female DEff"}, ...,
 \code{"p"}), the name of a column of a domain joining the domain printed

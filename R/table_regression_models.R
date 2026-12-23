@@ -1611,7 +1611,7 @@
 #' refuses.
 #'
 #' If a class is not listed: fit the model and call `table_regression(fit)`
-#' anyway -- unsupported classes error with a clear message naming the
+#' anyway. Unsupported classes error with a clear message naming the
 #' supported set. Feature requests are welcome on the issue tracker.
 #'
 #' A class listed here does not cover the objects that inherit from it
@@ -1708,7 +1708,7 @@
 #' @section Population-averaged (GEE) models:
 #' `geepack::geeglm()` fits are read on their own terms: the sandwich
 #' standard errors the fit computed (its `std.err =` option, clustered
-#' on its `id =`) are the displayed inference -- GEE is robust by
+#' on its `id =`) are the displayed inference. GEE is robust by
 #' construction, so spicy's `HC*` and `CR*` tokens, the resamplers and
 #' `cluster` are refused with a pointer to the fit options. Coefficients
 #' are population-averaged (marginal) effects; the footer discloses the
@@ -1717,7 +1717,7 @@
 #' RR). Default fit statistics report the cluster structure (n,
 #' `Groups (<id>)`, largest cluster); the quasi-likelihood information
 #' criteria `"qic"` / `"qicu"` (Pan 2001) and the `"scale"`
-#' (dispersion) parameter are opt-in -- there is no likelihood, so
+#' (dispersion) parameter are opt-in. There is no likelihood, so
 #' AIC, pseudo-R-squared, `nested = TRUE`, and `standardized` are
 #' refused. See the
 #' [GEE regression tables](https://amaltawfik.github.io/spicy/articles/table-regression-gee.html)

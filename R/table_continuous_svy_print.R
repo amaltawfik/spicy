@@ -103,7 +103,7 @@ as_tibble.spicy_continuous_svy_table <- function(x, ...) {
 #' `"group"`, or `"missing"` for the group of missing `by` values; `NA`
 #' without `by`),
 #' `estimate` (the mean), `std.error` (the design-based standard error,
-#' from `survey::svymean()` and never recomputed from `sd / sqrt(n)` --
+#' from `survey::svymean()` and never recomputed from `sd / sqrt(n)`:
 #' under a design those are different quantities), `conf.low`,
 #' `conf.high`, `df` (the degrees of freedom the interval used), `n`
 #' (observed), `weighted_n` (the sum of the sampling weights), `median`,
@@ -113,7 +113,7 @@ as_tibble.spicy_continuous_svy_table <- function(x, ...) {
 #' `variable`, `label`, `n_groups`, `test_type`, `statistic`, `df`,
 #' `df.residual`, `p.value`, `degf` (the design's own), `nobs`,
 #' `weighted_nobs`. One row per variable even without `by`, where the
-#' comparison columns are `NA` -- a fixed schema a pipeline can index
+#' comparison columns are `NA`: a fixed schema a pipeline can index
 #' into by NAME.
 #'
 #' @param x A `spicy_continuous_svy_table` returned by

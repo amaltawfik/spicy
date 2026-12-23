@@ -56,7 +56,7 @@ screen directly (a family can only mean that). Refused for
 \code{method = "lm"} for the linear screen. With \code{method = "lm"},
 any non-gaussian \code{family} is refused the same way (use
 \code{method = "glm"}), and a supplied \code{gaussian()} is ignored with
-a classed warning -- the linear screen already fits it.}
+a classed warning: the linear screen already fits it.}
 
 \item{multivariable}{Logical, default \code{TRUE}: merge the full model
 (all predictors together) as a second column group.}
@@ -67,7 +67,7 @@ ALL models to the rows complete on outcome + every predictor
 table note.}
 
 \item{show_columns}{Passed to \code{\link[=table_regression]{table_regression()}}. Default
-\code{c("n", "b", "ci", "p")} -- the \code{tbl_uvregression} column set;
+\code{c("n", "b", "ci", "p")}, the \code{tbl_uvregression} column set;
 \code{"n"} is the per-predictor sample size. The multivariable group
 carries no \code{n} column (its single \code{n} is a fit-statistics row,
 as in the reference layouts). For binary outcomes, add
@@ -75,17 +75,16 @@ as in the reference layouts). For binary outcomes, add
 level (each column group counts on its own estimation sample).
 For \code{method = "lm"}, add \code{"r2"} (and/or \code{"adj_r2"}) for the
 share of outcome variance each predictor explains \strong{on its
-own} -- see \emph{Variance explained} below.
-For \code{method = "coxph"}, the RMST / risk-difference families
-(\code{"rmst"}, \code{"risk_diff"}, ...) work with an explicit numeric
-\code{tau} / \code{at_time} shared by every column: each univariable fit
-runs its own \code{boot_n}-replicate bootstrap, and the multivariable
-group reports the covariate-adjusted estimand from the full fit.
-\code{tau = "minmax"} is refused (per-fit horizons would make the
-column incomparable across predictors).}
+own}. See \emph{Variance explained} below. For \code{method = "coxph"}, the
+RMST / risk-difference families (\code{"rmst"}, \code{"risk_diff"}, ...) work
+with an explicit numeric \code{tau} / \code{at_time} shared by every column:
+each univariable fit runs its own \code{boot_n}-replicate bootstrap, and
+the multivariable group reports the covariate-adjusted estimand
+from the full fit. \code{tau = "minmax"} is refused (per-fit horizons
+would make the column incomparable across predictors).}
 
 \item{show_intercept}{Display the \code{(Intercept)} rows? Default
-\code{FALSE} -- the opposite of \code{\link[=table_regression]{table_regression()}}'s default,
+\code{FALSE}, the opposite of \code{\link[=table_regression]{table_regression()}}'s default,
 because each univariable fit carries its own nuisance intercept.
 See \emph{Intercepts}.}
 
@@ -207,20 +206,20 @@ Fits one model per candidate predictor (the \emph{univariable screen})
 and renders them as a single table with one row block per
 predictor. With \code{multivariable = TRUE} (default), the full model
 containing all predictors is merged side by side under
-\code{"Univariable"} / \code{"Multivariable"} column groups -- the standard
+\code{"Univariable"} / \code{"Multivariable"} column groups, the standard
 presentation of applied epidemiology (the
 \code{gtsummary::tbl_uvregression()} + \code{tbl_merge()} workflow).
 }
 \section{Sample sizes}{
 By default each univariable model is fit on its \strong{own complete
-cases}, so n varies across predictors -- that is what the \code{n}
+cases}, so n varies across predictors. That is what the \code{n}
 column discloses (shown on the predictor's row, or once on the header
 row of a factor), and a
 table note states it whenever the sample sizes differ. The multivariable
 model is fit on the complete cases of \strong{all} its variables (its
 \code{n} appears in the fit-statistics rows). Pass
-\code{complete_cases = TRUE} to restrict every model -- univariable and
-multivariable -- to the common complete-case sample.
+\code{complete_cases = TRUE} to restrict every model (univariable and
+multivariable) to the common complete-case sample.
 }
 
 \section{Weights}{
@@ -258,8 +257,8 @@ or infinite weight is an error.
 \eqn{R^2}{R^2} column to the screen (\code{method = "lm"}): each
 predictor block reports its \strong{own} model's \eqn{R^2}{R^2}, on the
 row that carries \code{n}. It answers what a coefficient and
-its interval cannot -- how much of the outcome the predictor
-accounts for -- and often shows that a firmly established
+its interval cannot (how much of the outcome the predictor
+accounts for) and often shows that a firmly established
 association still explains a small share of the variance. Add
 \code{"adj_r2"} for the adjusted form. On the multivariable side the
 \eqn{R^2}{R^2} is one number for the whole model, so it stays in
@@ -279,15 +278,15 @@ multi-model table.
 
 \section{Why the default screen is linear}{
 The default \code{method = "lm"} fits the linear screen: R's canonical
-model, and -- when the outcome is continuous -- the estimand with
+model and, when the outcome is continuous, the estimand with
 the most direct reading. If the outcome looks binary under this
 default, the screen proceeds as a linear probability model and
 says so in a classed warning: LPM coefficients are probability
 differences, comparable across models and samples in a way that
 odds ratios are not (Mood, 2010), but the model's built-in
 heteroskedasticity calls for \code{vcov = "HC3"}. A two-level factor
-(or logical) outcome is coded 0/1 on its second level -- the glm
-convention -- and the warning names the modeled probability; an
+(or logical) outcome is coded 0/1 on its second level (the glm
+convention) and the warning names the modeled probability; an
 outcome with more observed levels is refused (a multinomial
 outcome has no linear screen). The classical
 epidemiological screen is one argument away: \code{method = "glm"}

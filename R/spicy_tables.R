@@ -11,15 +11,15 @@
 #' wider than the console.
 #'
 #' @section User-facing entry points:
-#' - [freq()] -- one-way frequency tables
-#' - [cross_tab()] -- two-way cross-tabulations
+#' - [freq()]: one-way frequency tables
+#' - [cross_tab()]: two-way cross-tabulations
 #' - [table_categorical()], [table_continuous()],
-#'   [table_continuous_lm()] -- multi-variable summary tables
+#'   [table_continuous_lm()]: multi-variable summary tables
 #'
 #' @section Rendering primitives (internal API):
-#' - [spicy_print_table()] -- user-facing wrapper that adds title,
+#' - [spicy_print_table()]: user-facing wrapper that adds title,
 #'   note, table-type-aware alignment defaults, and paneling.
-#' - [build_ascii_table()] -- the underlying string renderer.
+#' - [build_ascii_table()]: the underlying string renderer.
 #'
 #' @seealso [spicy] for the full package overview, including the
 #'   API stability tiers and the classed-condition taxonomy.

@@ -16,7 +16,7 @@ Invisibly returns \code{NULL} (HTML display path) or the result
 of flextable's own print method.
 }
 \description{
-Prints a \code{spicy_flextable} object -- the \code{\link[flextable:flextable]{flextable::flextable()}}
+Prints a \code{spicy_flextable} object, the \code{\link[flextable:flextable]{flextable::flextable()}}
 returned by \code{output = "flextable"}, tagged so the table note keeps
 its styling in interactive HTML display. Every flextable verb works
 on the tagged object directly; printing delegates to flextable's

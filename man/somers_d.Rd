@@ -27,7 +27,7 @@ including confidence interval and p-value.}
 \item{conf_level}{A single number strictly between 0 and 1 giving
 the confidence level (default \code{0.95}). Only used when
 \code{detail = TRUE}. Set to \code{NULL} to omit the confidence interval.
-Any other value -- including percentages such as \code{95} -- raises
+Any other value (including percentages such as \code{95}) raises
 a classed error (\code{spicy_invalid_input}).}
 
 \item{digits}{Number of decimal places used when printing the
@@ -55,7 +55,7 @@ decimals. It is computed via the equivalent closed form
 \eqn{2(C - D)} divided by the sum of the two asymmetric
 denominators, so a table with exactly as many concordant as
 discordant pairs (e.g. an independence pattern) yields the
-well-defined value 0 -- the harmonic-mean form is 0/0 there --
+well-defined value 0 (the harmonic-mean form is 0/0 there),
 as printed by SPSS / PSPP. The symmetric estimate
 is \code{NA} only when one of the asymmetric directions is itself
 undefined (with the same \code{spicy_undefined_stat} warning). No

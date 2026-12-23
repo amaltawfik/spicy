@@ -3,7 +3,7 @@ title: "Categorical summary tables"
 description: >
   Build categorical summary tables in R with table_categorical(),
   including grouped cross-tabulations, effect sizes, confidence
-  intervals, and export to gt, tinytable, flextable, Excel, or Word —
+  intervals, and export to gt, tinytable, flextable, Excel, or Word.
   APA formatting by default, named journal styles (JAMA, NEJM,
   The Lancet, ...) by argument.
 output:
@@ -35,7 +35,7 @@ intervals, and multi-level headers. Without `by`, it produces one-way
 frequency-style tables for the selected variables. Export to gt,
 tinytable, flextable, Excel, or Word. Formatting follows APA conventions by default; `style = "jama"`
 (or `"nejm"`, `"lancet"`, `"annals"`, `"aer"`) switches the whole
-table to that journal's published rules — the *House styles* section
+table to that journal's published rules. The *House styles* section
 of [*Summary tables for reporting*](summary-tables-reporting.html) shows each style and the
 guideline sentence behind every rule. This article walks through the
 main features.
@@ -57,16 +57,16 @@ The default output is `"default"`, which prints a styled ASCII table
 to the console, folded into successive panels when it is wider than
 the console. Reading the table: each level of `by` gets a pair of
 columns, the count `n` and the **column percentage** computed within
-that group -- percentages sum to 100 down each education group (for
+that group. Percentages sum to 100 down each education group (for
 smoking within "Lower secondary": 69.6 + 30.4 = 100.0, the four
-missing answers counted in their own row, out of the base) -- and
+missing answers counted in their own row, out of the base), and
 the `Total` pair is the margin over all groups combined. The note
 opens with the sample size and the size of each group, then says the
 direction of the percentages. In the last
 panel, `p` is the *p*-value of the test of association between the row
 variable and `by`, computed once per variable on its full cross-table
 (Pearson's chi-squared here, as the note says; see the test section
-below), and the final column is the association measure -- here
+below), and the final column is the association measure, here
 Cramér's V (covered below). Use `output = "data.frame"` for a plain
 data frame suitable for further processing.
 
@@ -103,8 +103,8 @@ table_categorical(
 ```
 
 `select` itself is optional: when omitted, the table includes every
-eligible categorical column in the data -- factor, character,
-logical, and labelled (haven) columns -- excluding the `by` column,
+eligible categorical column in the data, that is factor, character,
+logical, and labelled (haven) columns, excluding the `by` column,
 mirroring the select-less defaults of `table_continuous()` and
 `table_continuous_lm()`. An explicit `select` is taken verbatim, so
 numeric-coded categorical variables can still be tabulated by naming
@@ -259,7 +259,7 @@ table_categorical(
 
 `smoking` keeps its automatic Cramér's V (.14) while
 `self_rated_health` switches from the automatic Tau-b (.20) to Gamma
-(.31) -- Gamma is larger on the same table because it ignores tied
+(.31). Gamma is larger on the same table because it ignores tied
 pairs. Since the two measures differ, the header collapses to
 `"Effect size"` and the note documents the per-row choice.
 
@@ -364,8 +364,8 @@ table_categorical(
 Two categories give the Bernoulli form, **signed**, group 1 minus
 group 2 in the order the table displays them. Three or more give the
 multivariate (Mahalanobis) distance between the two profiles of
-proportions: a distance, so it has no sign and no upper bound of 1 —
-the table note says so whenever such a variable is present, and the
+proportions: a distance, so it has no sign and no upper bound of 1.
+The table note says so whenever such a variable is present, and the
 `"long"` output names the kernel each row took in `smd_type`.
 
 Exactly two groups are required, as in `table_continuous()`. The
@@ -388,7 +388,7 @@ Pass survey weights with the `weights` argument. By default
 rescales them so the total weighted N equals the number of
 observations (here 1200, against a raw weight sum of 1196.474).
 Displayed counts are weighted counts rounded to integers at display
-time -- the SPSS Crosstabs convention -- while the machine formats
+time (the SPSS Crosstabs convention), while the machine formats
 (`"data.frame"`, `"long"`) carry the exact fractional weighted
 counts:
 
@@ -413,10 +413,9 @@ Set `drop_na = TRUE` to remove them. The removal happens before each
 cross-tabulation, variable by variable: each row variable keeps its
 own complete cases (on itself and on `by`), so the count of a variable
 can differ from the N of the note and across variables within the
-same table -- this is available-case
-analysis per cross-table, not listwise deletion over the whole
-selection. The removal is disclosed in a table note rather than
-silent:
+same table. This is available-case analysis per cross-table, not
+listwise deletion over the whole selection. The removal is disclosed in
+a table note rather than silent:
 
 ```{r missing}
 table_categorical(
@@ -461,8 +460,8 @@ table_categorical(
 `levels_keep` filters the display only: counts, percentages, the
 chi-squared test, and the association measure are all still computed
 on the full cross-table. That is why the displayed percentages no
-longer sum to 100 (within "Lower secondary": 33.7 + 8.1 = 41.8 -- the
-hidden "Lower middle" and "Upper middle" levels still count in the
+longer sum to 100 (within "Lower secondary": 33.7 + 8.1 = 41.8, because
+the hidden "Lower middle" and "Upper middle" levels still count in the
 denominator), and why *p* and Tau-b are identical to the
 unfiltered table. To recompute the statistics on a subset of levels,
 filter the data before calling `table_categorical()`.
@@ -498,7 +497,7 @@ string in a column has the same width with the decimal mark at the
 same internal position; centering those uniform-width strings then
 stacks the decimal points vertically. The same pad-then-center
 strategy is applied on every rendering engine (`gt`, `tinytable`,
-`flextable`, `word`, ASCII print) for a homogeneous rendering --
+`flextable`, `word`, ASCII print) for a homogeneous rendering, with the
 same single-font policy as `table_regression()`. The clipboard is
 the exception: its payload is delimited text meant to be parsed, and
 a padded number would paste as text next to an unpadded number, so

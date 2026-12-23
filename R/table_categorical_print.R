@@ -423,9 +423,9 @@ print.spicy_categorical_table <- function(x, ...) {
 #'
 #' `as.data.frame()` returns the table [table_categorical()] displays,
 #' with its numbers: exactly what `output = "data.frame"` returns. One
-#' row per printed row -- the header row of each variable, which
+#' row per printed row (the header row of each variable, which
 #' carries its *p*-value and its association measure, then one row per
-#' level -- and one column per displayed column (`"Female n"`,
+#' level) and one column per displayed column (`"Female n"`,
 #' `"Female %"`, ..., `"p"`, the measure), the name of a column of a group
 #' joining the group printed above it to the header printed under it, plus
 #' the key columns

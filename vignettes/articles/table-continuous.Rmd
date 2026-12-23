@@ -3,7 +3,7 @@ title: "Continuous summary tables"
 description: >
   Build continuous summary tables in R with table_continuous(),
   including grouped descriptives, group-comparison tests, effect sizes,
-  and export to console, gt, tinytable, flextable, Excel, or Word —
+  and export to console, gt, tinytable, flextable, Excel, or Word.
   APA formatting by default, named journal styles (JAMA, NEJM,
   The Lancet, ...) by argument.
 output:
@@ -34,8 +34,8 @@ documents. When `by` is supplied, it can also add group-comparison
 tests, test statistics, and effect sizes. Formatting follows APA
 conventions by default; `style = "jama"` (or `"nejm"`, `"lancet"`,
 `"annals"`, `"aer"`) switches the whole table to that journal's
-published rules — the *House styles* section of
-[*Summary tables for reporting*](summary-tables-reporting.html) shows each style and the
+published rules. The *House styles* section of [*Summary tables for
+reporting*](summary-tables-reporting.html) shows each style and the
 guideline sentence behind every rule.
 
 ## Basic usage
@@ -182,7 +182,7 @@ table_continuous(
 )
 ```
 
-The two arguments are independent — turning the SMD on turns nothing
+The two arguments are independent: turning the SMD on turns nothing
 else off, so you have to write both. The rule of thumb the table note
 quotes is |SMD| > 0.1; spicy prints the number and never highlights
 it.
@@ -226,7 +226,7 @@ the small-sample correction *J*. Two consequences, both worth knowing:
 
 Read each for what it is: the SMD is a balance diagnostic, *g* is an
 effect size. It also follows that the SMD carries **no confidence
-interval and no *p*-value** — attaching one would put back the test
+interval and no *p*-value**: attaching one would put back the test
 reasoning the balance literature asks the reader to drop.
 
 ## Selecting variables
@@ -306,8 +306,8 @@ table_continuous(
 ## Weights
 
 Survey data usually comes with case weights, and `sochealth` carries
-one. Passing it weights every displayed statistic — mean, SD,
-quantiles, extremes, and the CI of the mean — and the table says so
+one. Passing it weights every displayed statistic (mean, SD,
+quantiles, extremes, and the CI of the mean) and the table says so
 in its note:
 
 ```{r weights}
@@ -322,9 +322,9 @@ table_continuous(
 Two conventions coexist for weighted statistics, and spicy makes the
 choice explicit instead of silent. Without `rescale`, weights are
 taken as *frequencies*: integer weights reproduce, exactly, the
-statistics of the data with each row repeated `w` times — the reading
+statistics of the data with each row repeated `w` times, the reading
 of SPSS's `WEIGHT BY` and Stata's `fweight`. With `rescale = TRUE`,
-weights are first normalized to sum to the number of observations —
+weights are first normalized to sum to the number of observations:
 the *sampling-weights* reading, invariant to the scale of the
 weights, whose SD matches Stata's `aweight` and `survey::svyvar()`.
 For a survey weight like this one, `rescale = TRUE` is the reading
@@ -336,7 +336,7 @@ cross-software correspondence are in the Weights section of
 Two things are deliberately refused under weights rather than
 silently wrong: the median confidence interval (an order-statistic
 interval with no weighted version), and the group tests and effect
-sizes — a *t*-test printed next to weighted descriptives would itself
+sizes. A *t*-test printed next to weighted descriptives would itself
 be unweighted. For weighted group comparisons, `table_continuous_lm()`
 takes the same `weights` argument and fits them properly:
 
@@ -369,9 +369,9 @@ table_continuous(
 )
 ```
 
-It is a descriptive balance diagnostic with no *p* and no interval —
+It is a descriptive balance diagnostic with no *p* and no interval,
 which is precisely why the balance literature substitutes it for the
-test — and it is computed from the same weighted means and variances
+test, and it is computed from the same weighted means and variances
 the M and SD columns display, so it cannot be unweighted inference
 sitting next to weighted descriptives. One consequence of that shared
 producer: without `rescale`, the weighted SMD inherits the frequency

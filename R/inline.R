@@ -23,7 +23,7 @@
 #'
 #' @description
 #' Returns one cell of a spicy table as a character scalar, formatted
-#' exactly as the table displays it -- same decimals, same *p* style,
+#' exactly as the table displays it: same decimals, same *p* style,
 #' same interval punctuation, same journal style. Designed for inline
 #' R chunks in Quarto / R Markdown:
 #'
@@ -120,7 +120,7 @@
 #' # Columns
 #'
 #' The column is a **token** of the typed contract (`"b"`, `"se"`,
-#' `"p"`, `"ci"`, `"or"`, `"ame"`, `"n"`, `"pct"`, `"m"`, ... -- see
+#' `"p"`, `"ci"`, `"or"`, `"ame"`, `"n"`, `"pct"`, `"m"`, ..., see
 #' `as_structured()`'s `col_meta`), never a display header. `"ci"`
 #' composes the interval with the style's brackets and separator, and
 #' so does every other interval token the table carries (`"med_ci"`,
@@ -143,7 +143,7 @@
 #' ```
 #'
 #' `{ci_label}` inserts the interval label of the interval the pattern
-#' cites (`95% CI`, or `Mdn 95% CI` in a pattern quoting `{med_ci}`) --
+#' cites (`95% CI`, or `Mdn 95% CI` in a pattern quoting `{med_ci}`):
 #' the first one when it cites several, the table's first when it cites
 #' none. Note that `{p}` carries the floor operator when the table does
 #' (`<.001`), so write `p {p}` rather than `p = {p}` in patterns that
@@ -163,7 +163,7 @@
 #'   [table_categorical()], [table_continuous()],
 #'   [table_continuous_lm()], [table_outcome()],
 #'   [table_categorical_svy()], [table_continuous_svy()],
-#'   [table_multiresponse()] or [table_battery()] (default output) --
+#'   [table_multiresponse()] or [table_battery()] (default output):
 #'   every family
 #'   [as_structured()] accepts. A stacked table of [table_stack()] holds
 #'   several tables and is refused: pass the panel that holds the cell,
@@ -179,9 +179,9 @@
 #' @param column A column token, or a `{token}` pattern. `NULL` (the
 #'   default) returns the estimate-like column of the row when it is
 #'   unambiguous: the family's primary estimate. That is the
-#'   coefficient for [table_regression()] -- always token `"b"`: an
+#'   coefficient for [table_regression()] (always token `"b"`: an
 #'   exponentiated table changes its header to OR, IRR or HR, never
-#'   its token -- the contrast (`"delta"`) or, across a numeric `by`,
+#'   its token), the contrast (`"delta"`) or, across a numeric `by`,
 #'   the slope (`"b"`) for [table_continuous_lm()], the mean (`"m"`)
 #'   or, on a median-only table, the median (`"med"`, `"med_iqr"`) for
 #'   [table_continuous()], and the count (`"n"`) for

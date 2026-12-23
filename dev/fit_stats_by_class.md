@@ -119,7 +119,7 @@ harmless.
 | `glm` other binomial (probit, cloglog, grouped), Poisson, `glm.nb`, `negative.binomial(theta)` | `nobs, pseudo_r2_mcfadden, aic` | ✅ 2026-11-14; Nagelkerke, Tjur (binomial) and `r2_deviance` (not binomial) opt-in |
 | `glm` continuous (gaussian, Gamma, inverse Gaussian, Tweedie) | `nobs, r2_deviance, aic` | ✅ 2026-11-14; McFadden / Nagelkerke refused (unit-dependent) |
 | `glm` quasi families | `nobs` | ✅ no likelihood; `r2_deviance` opt-in |
-| `gam` / `bam` | `nobs, aic` | ✅ no R-squared row by default; since 2026-11-18 `r2_deviance` (mgcv's `dev.expl`) is opt-in for the count, continuous and quasi families, `adj_r2` is mgcv's `r.sq`, `r2` is blank |
+| `gam` / `bam` | `nobs`, the R-squared rows of the `glm` of its family, `aic` | ✅ since 0.15: Tjur and McFadden for a logit on a binary outcome, McFadden for the other binomial, Poisson and `nb()` fits, `r2_deviance` (mgcv's `dev.expl`) for a continuous family; `adj_r2` is mgcv's `r.sq`, `r2` is blank |
 | survey: `svyglm` | `nobs, weighted_nobs, aic` | ✅ EXCLUDED from `any_glm` (2026-08, survey P2): no likelihood, so no pseudo-R²; the `aic` is the design-based AIC of Lumley & Scott (2015), read by name from survey's three-element `extractAIC`. `eff_p` opt-in. |
 | survey: `svyolr` | `nobs, weighted_nobs` | ✅ no likelihood at all: AIC / BIC / logLik / deviance are NA in the frame, so an explicit token cannot republish them |
 | survey: `svycoxph` | `nobs, weighted_nobs, n_events` | ✅ EXCLUDED from `any_coxph`; concordance in the footer; `deviance()` is a sign-flipped LRT on one engine and 0 on the other |
@@ -136,7 +136,7 @@ harmless.
 | `coxph` | `nobs, concordance, r2_nagelkerke, AIC` | LR/Wald/score χ², BIC | concordance; Cox R² |
 | `survreg` | `nobs, logLik, AIC, scale` | BIC, LR χ² | scale, logLik tokens |
 | `betareg` | `nobs, pseudo_r2, AIC` | φ, BIC, logLik | betareg pseudo-R² + φ |
-| `gam` | `nobs, dev_explained, adj_r2, AIC` (NOT shipped: the default is `nobs, aic`, see section 2) | REML/GCV, edf, scale | dev_explained token (the value is in the frame), edf |
+| `gam` | `nobs, dev_explained, adj_r2, AIC` (NOT shipped: the default is in section 2) | REML/GCV, edf, scale | dev_explained token (the value is in the frame), edf |
 | `svyglm` | SHIPPED 2026-08 (survey P2) as `nobs, weighted_nobs, aic`; see section 2. `deviance` deliberately NOT offered: it is on the scale of the sum of the weights. | `eff_p` | design-based set |
 | `mlogit` | `nobs, pseudo_r2_mcfadden, logLik, AIC` (NOT shipped: the frame carries no pseudo-R², and the default is the universal `nobs, aic`; checked 2026-11-14) | Nagelkerke, LR χ² | McFadden mlogit |
 | `fixest` | feols: `nobs, r2, within_r2, AIC`; feglm: `nobs, pseudo_r2, AIC` | RMSE, BIC, #FE | within-R², #FE |

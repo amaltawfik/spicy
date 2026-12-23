@@ -79,7 +79,7 @@ table_regression(
 \item{models}{A fitted model object, or a list of such fits
 (named or unnamed; classes may be mixed). Single fits are
 auto-promoted to a 1-element list. A broad set of model classes
-is supported -- linear / generalized linear (\code{lm}, \code{glm},
+is supported: linear / generalized linear (\code{lm}, \code{glm},
 \code{MASS::glm.nb}), mixed-effects (\code{lmer}, \code{lme}, \code{glmmTMB}),
 survival (\code{coxph}, \code{survreg}), ordinal (\code{polr}, \code{clm}, and the
 cumulative-link mixed models \code{ordinal::clmm} and \code{glmmTMB} with
@@ -88,7 +88,7 @@ cumulative-link mixed models \code{ordinal::clmm} and \code{glmmTMB} with
 (\code{ols}/\code{lrm}/\code{cph}/\code{Glm}), and Bayesian (\code{rstanarm}/\code{brms}),
 among others. An unsupported class raises
 \code{spicy_unsupported}, unless \code{fallback} is set. Raw data + formula
-is not accepted -- fit-only API.}
+is not accepted (fit-only API).}
 
 \item{vcov}{Variance-covariance estimator: \code{"classical"},
 \code{"HC0"}-\code{"HC5"}, \code{"CR0"}-\code{"CR3"}, \code{"bootstrap"}, or
@@ -98,7 +98,7 @@ is not accepted -- fit-only API.}
 including \code{MASS::glm.nb}) refit each replicate on resampled rows
 of the fixed evaluated design; for \code{glm.nb} the dispersion
 parameter theta is held at its full-sample estimate (Stata's
-\verb{nbreg, vce(bootstrap)} re-estimates it per replicate -- the two
+\verb{nbreg, vce(bootstrap)} re-estimates it per replicate, so the two
 conventions differ slightly). Resampling that fails on nearly
 every replicate raises \code{spicy_resampling_failed} rather than
 silently reporting a different estimator.
@@ -140,23 +140,21 @@ AME, partial effect sizes). Default \code{0.95}.}
 \item{ci_method}{CI construction. \code{"wald"} (default) uses
 \verb{estimate +/- z x SE} (\verb{t x SE} for \code{lm}). \code{"profile"}
 (\code{glm} and ordinal \code{MASS::polr} / \code{ordinal::clm}) uses the
-profile-likelihood CI from \code{\link[stats:confint]{stats::confint()}} --
-\code{\link[MASS:confint.glm]{MASS::confint.glm()}} for \code{glm}, \code{confint.polr()} / \code{confint.clm()}
-for ordinal fits -- asymmetric, exact for likelihood-based
-inference (Venables & Ripley 2002, Section 7.2, p. 198, and Section
-8.4, pp. 220-221). Only the CI bounds
-change; estimate, SE, statistic and p-value remain Wald. For ordinal
-fits, see \link{table_regression_ordinal}.
-\code{"profile"} with \code{lm} raises \code{spicy_invalid_input}.
-\code{"boot_percentile"} (requires \code{vcov = "bootstrap"} for every
-model) replaces the coefficient CI bounds with equal-tailed
-percentile intervals of the bootstrap replicates (the
-\code{\link[boot:boot.ci]{boot::boot.ci()}} \code{type = "perc"} convention; Davison & Hinkley
-1997, ch. 5), reusing the same resamples as the bootstrap SEs.
-Only the CI bounds change; estimate, SE, statistic and p-value
-remain Wald from the bootstrap covariance -- the Stata convention
-(normal-based table CIs by default, percentile on request via
-\verb{estat bootstrap}). AME and standardized-beta CIs are not
+profile-likelihood CI from \code{\link[stats:confint]{stats::confint()}} (\code{\link[MASS:confint.glm]{MASS::confint.glm()}}
+for \code{glm}, \code{confint.polr()} / \code{confint.clm()} for ordinal fits),
+asymmetric, exact for likelihood-based inference (Venables & Ripley
+2002, Section 7.2, p. 198, and Section 8.4, pp. 220-221). Only the
+CI bounds change; estimate, SE, statistic and p-value remain Wald.
+For ordinal fits, see \link{table_regression_ordinal}. \code{"profile"} with
+\code{lm} raises \code{spicy_invalid_input}. \code{"boot_percentile"} (requires
+\code{vcov = "bootstrap"} for every model) replaces the coefficient CI
+bounds with equal-tailed percentile intervals of the bootstrap
+replicates (the \code{\link[boot:boot.ci]{boot::boot.ci()}} \code{type = "perc"} convention;
+Davison & Hinkley 1997, ch. 5), reusing the same resamples as the
+bootstrap SEs. Only the CI bounds change; estimate, SE, statistic
+and p-value remain Wald from the bootstrap covariance, the Stata
+convention (normal-based table CIs by default, percentile on request
+via \verb{estat bootstrap}). AME and standardized-beta CIs are not
 covered. With \code{exponentiate = TRUE} the percentile bounds are
 exponentiated (percentile intervals are
 transformation-respecting).
@@ -272,7 +270,7 @@ section.}
 the SE (delta method: \verb{SE_OR = OR x SE_log-odds}) are
 \code{exp()}-transformed for links where the result is a ratio:
 logit (\code{OR}), log (\code{IRR} / \code{RR} / \code{MR} per family, generic
-\code{exp(B)} for other log-link families -- a genuine ratio of
+\code{exp(B)} for other log-link families, a genuine ratio of
 means), and binomial / ordinal cloglog (\code{HR}; grouped-time
 proportional hazards, Prentice & Gloeckler 1978). For the
 \emph{ordinal} (cumulative) cloglog model the displayed \code{HR} is
@@ -282,14 +280,13 @@ and p-value stay on the link scale (invariant under monotone
 transformation). Identity-link fits are left untouched (a
 \code{spicy_ignored_arg} warning fires when no model in the table
 exponentiates), so mixed \code{lm} + logit tables keep working. Any
-other link (probit, cauchit, inverse -- the
-\code{Gamma()} default --, \code{1/mu^2}, sqrt, ordinal \code{loglog}, ...)
-raises \code{spicy_invalid_input}: the exponential of such a
-coefficient has no ratio interpretation, and reporting it
-would mislabel the estimate. Report response-scale effects for
-those models via the AME column instead. Note that the displayed
-CI is the link-scale CI with exponentiated endpoints (Wald or
-profile per \code{ci_method}), so it is asymmetric around the ratio
+other link (probit, cauchit, inverse (the \code{Gamma()} default),
+\code{1/mu^2}, sqrt, ordinal \code{loglog}, ...) raises \code{spicy_invalid_input}:
+the exponential of such a coefficient has no ratio interpretation,
+and reporting it would mislabel the estimate. Report response-scale
+effects for those models via the AME column instead. Note that the
+displayed CI is the link-scale CI with exponentiated endpoints (Wald
+or profile per \code{ci_method}), so it is asymmetric around the ratio
 and cannot be reconstructed as \verb{estimate ± q × SE}; the
 delta-method SE follows the Stata convention (\verb{[R] logistic},
 Methods and formulas: \verb{se(OR) = OR × se(b)}) and the log-scale
@@ -480,7 +477,7 @@ the test \code{"partial_f"} or \code{"partial_chi2"} prints), \code{"r2"} / \cod
 the full enumeration. Default \code{NULL} selects a context-aware
 layout: \code{"all_b"} (single model) or \code{"all_b_compact"}
 (multi-model, and the single-multinomial outcome-as-columns
-layout, which has the same width pressure -- restore CIs with
+layout, which has the same width pressure: restore CIs with
 atomic tokens, e.g. \code{c("b", "se", "ci", "p")}). Under the
 default, a \code{"se"}, \code{"ci"} or \code{"p"} column that no model of the
 table fills is left out; asked for by name, it is shown. The \code{"p"}
@@ -502,7 +499,7 @@ the table does not show, and two columns of one model under the same
 header, are errors. Default \code{NULL} (spicy's headers).}
 
 \item{keep}{Character vector of term names or regexes. Only
-coefficient rows whose term name (as in \code{\link[stats:coef]{stats::coef()}} -- e.g.
+coefficient rows whose term name (as in \code{\link[stats:coef]{stats::coef()}}, e.g.
 \code{"wt"}, \code{"cyl6"}, \code{"factor(cyl)8"}; the terms of an \code{rms} fit in the
 spelling of \code{lm()}, \code{"cyl6"} for rms's \code{"cyl=6"} and \code{"wt:cyl6"}
 for \code{"wt * cyl=6"}) matches at
@@ -572,11 +569,11 @@ intercept just above the fit-stats footer). Ignored when
 \code{show_intercept = FALSE} (with \code{spicy_ignored_arg} warning).}
 
 \item{factor_layout}{Layout of factor predictors. Applies to
-\strong{any categorical predictor} -- \code{factor}, \code{ordered},
+\strong{any categorical predictor}, that is \code{factor}, \code{ordered},
 \code{character}, or \code{logical} (R coerces the latter two to
-factors at fit time) -- and to a term of several columns
-(\code{poly()}, \code{splines::ns()}, \code{splines::bs()}, rms's \code{rcs()},
-\code{pol()}, \code{lsp()}). Two options:
+factors at fit time), and to a term of several columns (\code{poly()},
+\code{splines::ns()}, \code{splines::bs()}, rms's \code{rcs()}, \code{pol()}, \code{lsp()}).
+Two options:
 \itemize{
 \item \code{"grouped"} (default): the variable name on its own
 header row ending with \code{:} (e.g., \verb{education:}); each
@@ -644,7 +641,7 @@ model-level rows below the coefficients; row order follows
 token order. \code{NULL} (default) resolves class-aware:
 \itemize{
 \item \code{lm}, \code{estimatr::lm_robust()}: \code{c("nobs", "r2", "adj_r2")}. \code{estimatr::iv_robust()} gets \code{"nobs"} alone,
-and an IV \code{fixest::feols()} neither R-squared nor AIC -- the
+and an IV \code{fixest::feols()} neither R-squared nor AIC: the
 2SLS R-squared is not the classical one. Asked for, it is
 the R-squared of \code{ivreg()}, on the structural residuals.
 \item a logit on a binary outcome (\code{glm} or binary \code{rms::lrm}):
@@ -885,9 +882,9 @@ sample-selection model, the labels of its two equation groups, in
 their order (outcome, selection).}
 
 \item{stars}{Significance asterisks. \code{FALSE} (default; the APA
-Manual 7, Section 7.14, p. 204, prefers exact p-values) -- no stars. \code{TRUE} -- APA cutoffs
-\code{c("*" = 0.05, "**" = 0.01, "***" = 0.001)}. A named numeric
-vector specifies custom thresholds, e.g.
+Manual 7, Section 7.14, p. 204, prefers exact p-values): no stars.
+\code{TRUE}: APA cutoffs \code{c("*" = 0.05, "**" = 0.01, "***" = 0.001)}. A
+named numeric vector specifies custom thresholds, e.g.
 \code{c("+" = 0.10, "*" = 0.05, "**" = 0.01, "***" = 0.001)}.
 With \code{output = "excel"} a marked estimate is written as text
 (\code{"64.63***"} is not a number); the cells with no marker stay
@@ -895,17 +892,17 @@ numeric.}
 
 \item{nested}{Whether to inject pairwise change-statistic rows
 for adjacent models (M2 vs M1, M3 vs M2, ...). \code{FALSE}
-(default) -- pure side-by-side display. \code{TRUE} -- requires
-identical \code{nobs} and identical response variable across all
-models, listed from the smallest to the largest: each model must
-have more parameters than the previous one, or the table is
-refused, and a model that drops a term of the previous one gets a
-warning. Under a non-classical \code{vcov}, each pair is tested by a
-Wald test of the coefficients the current model adds, on that
-model's matrix, shown as "Wald F-change" or "Wald
-\eqn{\chi^2}{chi^2} (change)" by the regime of its coefficient
-tests. See \emph{Hierarchical (nested) model comparison} for the rule,
-the classes it covers and its small-sample caution.}
+(default): pure side-by-side display. \code{TRUE} requires identical
+\code{nobs} and identical response variable across all models, listed
+from the smallest to the largest: each model must have more
+parameters than the previous one, or the table is refused, and a
+model that drops a term of the previous one gets a warning. Under a
+non-classical \code{vcov}, each pair is tested by a Wald test of the
+coefficients the current model adds, on that model's matrix, shown
+as "Wald F-change" or "Wald \eqn{\chi^2}{chi^2} (change)" by the
+regime of its coefficient tests. See \emph{Hierarchical (nested) model
+comparison} for the rule, the classes it covers and its
+small-sample caution.}
 
 \item{digits}{Decimal places for general numeric tokens
 (\code{b}, \code{beta}, \code{se}, \code{ci}, \code{t}, \code{f_change}, \code{lrt_change}, \code{ame},
@@ -943,7 +940,7 @@ Excel; the mark applies to the text cells (\verb{<,001}). See \emph{Excel
 output} in \link{spicy-package}.}
 
 \item{align}{Numeric column alignment.
-\code{"decimal"} (default) -- pre-pad cells so decimal marks line
+\code{"decimal"} (default): pre-pad cells so decimal marks line
 up vertically (publication-style). For CI cells (\verb{[LL, UL]})
 the left bracket, the LL decimal point, the comma separator,
 the UL decimal point, and the right bracket are independently
@@ -961,10 +958,9 @@ output but \code{excel}, in the rich outputs only under the other two.}
 \item{padding}{Non-negative integer giving the extra characters
 added to each data column's auto-computed width when the
 default \code{print} method renders the table. Default \code{0L}
-(compact -- fits more models in the same console / page
-width). Use \code{2L} (Stata-like) or \code{4L} for a more spacious
-look. Headers stay centered above the data region regardless
-of padding.}
+(compact: fits more models in the same console / page width). Use
+\code{2L} (Stata-like) or \code{4L} for a more spacious look. Headers stay
+centered above the data region regardless of padding.}
 
 \item{labels}{How the variables are named in the table: the outcome
 in the title (and above its columns when the models have different
@@ -1109,8 +1105,8 @@ below, and \code{note = ""} keeps that legend alone. A \code{note} in
 typed.
 }
 Validation messages, the spanner row, and the in-body change-
-stat rows are \emph{not} affected -- they belong to the table
-structure, not to the banner.}
+stat rows are \emph{not} affected: they belong to the table structure,
+not to the banner.}
 
 \item{note_add}{Sentences to add to the note: a character vector of one
 or more strings, each printed as typed (no period is added) and joined
@@ -1180,7 +1176,7 @@ first.}
 \code{output = "clipboard"}. Default \code{"\\t"} (tab-separated, pastes
 cleanly into Excel / Google Sheets / Word). The clipboard
 payload mirrors the Excel layout (title row, spanner row,
-header, body, footer note) but is plain text -- horizontal
+header, body, footer note) but is plain text: horizontal
 rules, cell merging, decimal alignment and the monospace font
 cannot be encoded in delimited text and are therefore absent
 from the paste. A cell holding the delimiter itself (a label
@@ -1193,8 +1189,8 @@ Paste behavior by target:
 \itemize{
 \item \strong{Excel / Google Sheets:} numerics are auto-detected and
 right-aligned; text cells stay left-aligned. (P-values such
-as \code{.005} get re-parsed as \code{0.005} by Excel's auto-format
--- to preserve the APA leading-zero-dropped display, prefer
+as \code{.005} get re-parsed as \code{0.005} by Excel's auto-format.
+To preserve the APA leading-zero-dropped display, prefer
 \code{output = "excel"}.)
 \item \strong{Word:} the paste is converted to a Word table; all
 cells start left-aligned. Apply a Table Style
@@ -1275,7 +1271,7 @@ tinytable, build the table with \code{output = "tinytable"} and pass it to
 \item{style}{A journal style: a theme name (\code{"jama"}, \code{"nejm"},
 \code{"lancet"}, \code{"annals"}, \code{"apa"}, \code{"aer"}), a
 \code{\link[=spicy_style]{spicy_style()}} object, or \code{NULL} (the default). A style only
-changes DEFAULTS -- any argument you pass explicitly wins over it.
+changes DEFAULTS: any argument you pass explicitly wins over it.
 Set \code{options(spicy.style = )} for document-wide scope. A theme
 covers numeric formatting, the word that opens the note and the
 abbreviations the note defines, not full editorial conformity;
@@ -1644,7 +1640,7 @@ cite the model; the column names of \code{as.data.frame()} and
 \code{\link[=as_structured]{as_structured()}} keep the English one (\code{"Model 1: B"}).
 
 Duplicate explicit names in the list are rejected
-(\code{spicy_invalid_input}) -- they would silently collide in the
+(\code{spicy_invalid_input}): they would silently collide in the
 internal model_id key. So is a name that collides with the
 auto-filled label of another slot (\code{list("Model 2" = m1, m2)}):
 two models under one spanner cannot be told apart in the table,
@@ -1690,16 +1686,16 @@ such a model keeps its fit statistics beside the others.
 \code{vcov} selects the variance-covariance estimator:
 
 \itemize{
-\item \code{"classical"} -- OLS, or WLS for a weighted fit (lm) /
+\item \code{"classical"}: OLS, or WLS for a weighted fit (lm) /
 Fisher information (glm).
-\item \code{"HC0"} to \code{"HC5"} -- heteroskedasticity-consistent
+\item \code{"HC0"} to \code{"HC5"}: heteroskedasticity-consistent
 (via \code{\link[sandwich:vcovHC]{sandwich::vcovHC()}}).
-\item \code{"CR0"} to \code{"CR3"} -- cluster-robust with
+\item \code{"CR0"} to \code{"CR3"}: cluster-robust with
 Satterthwaite-corrected df (via \code{\link[clubSandwich:vcovCR]{clubSandwich::vcovCR()}}).
 Requires \code{cluster}.
-\item \code{"bootstrap"} -- nonparametric or cluster bootstrap
+\item \code{"bootstrap"}: nonparametric or cluster bootstrap
 (\code{boot_n} replicates).
-\item \code{"jackknife"} -- leave-one-out / leave-one-cluster-out.
+\item \code{"jackknife"}: leave-one-out / leave-one-cluster-out.
 }
 
 For multi-model use, both \code{vcov} and \code{cluster} accept a single
@@ -1892,10 +1888,9 @@ and censored \code{coxph} (one per subject).
 Three accepted forms, in order of preference:
 
 \enumerate{
-\item \strong{Formula} -- \code{cluster = ~region} (or
-\code{cluster = ~region:year} for the interaction of two
-variables). The variables are looked up in
-\code{model.frame(fit)} first, then in the original \code{data}
+\item \strong{Formula}: \code{cluster = ~region} (or \code{cluster = ~region:year}
+for the interaction of two variables). The variables are looked
+up in \code{model.frame(fit)} first, then in the original \code{data}
 argument captured by the fit. \strong{Recommended}: independent
 of the dataset's name. Several variables form one set of
 clusters, their cells. \code{~region + year} is an error: it could
@@ -1905,10 +1900,10 @@ clusters, such as \code{~I(age > 30)}, is one too: make them a column
 first. A fixest model fitted with
 two-way clusters keeps its own variance, and a panel model (plm)
 takes one cluster variable.
-\item \strong{String} -- \code{cluster = "region"}. A single column
+\item \strong{String}: \code{cluster = "region"}. A single column
 name resolved the same way as the formula. Convenient but
 cannot express interactions.
-\item \strong{Vector} -- \code{cluster = df$region}. An atomic vector with
+\item \strong{Vector}: \code{cluster = df$region}. An atomic vector with
 one value per row the model used. When the model dropped rows
 with missing values, a vector with one value per row of its data
 is matched to the rows it kept. A model fitted with \code{subset}
@@ -1925,9 +1920,9 @@ selection: it is evaluated as an ordinary R variable. If an object
 the \strong{vector} form above; if it does not (the typical "unquoted
 column name" intent), the call fails with a migration error
 pointing at \code{~region} / \code{"region"}. Bare-name column selection is
-deliberately unsupported -- it would require non-standard
-evaluation magic that breaks under programmatic use (function
-wrapping, dynamic column choice, loops).
+deliberately unsupported: it would require non-standard evaluation
+magic that breaks under programmatic use (function wrapping, dynamic
+column choice, loops).
 
 For multi-model use, mix forms freely:
 \code{cluster = list(~region, "region", df$region)}.
@@ -1960,10 +1955,9 @@ effects}; see \link{table_regression_robust}.
 bounded loss on the scaled residuals: it partitions no sums of
 squares and it is not a likelihood, so there is neither a
 likelihood-ratio test nor a partial F to report. Every change
-token is refused -- including on a single fit or a
-\code{nested = FALSE} pair, where the token is the explicit
-request. Compare the least-squares fits (\code{lm()}) if the
-hierarchy itself is the question.
+token is refused, including on a single fit or a \code{nested = FALSE} pair,
+where the token is the explicit request. Compare the least-squares fits
+(\code{lm()}) if the hierarchy itself is the question.
 }
 In the first three, \code{nested = FALSE} renders the models side by
 side instead. A hierarchy holding an \code{rms::ols()} or \code{rms::lrm()}
@@ -1974,10 +1968,9 @@ likelihood-ratio test is valid for penalized estimates.
 Default change tokens auto-injected when \code{show_fit_stats} is
 \code{NULL}:
 \itemize{
-\item All-lm (\code{rms::ols} and \code{nls} included): \code{c("r2_change", "f_change", "p_change")} -- APA hierarchical regression standard.
-\item All-glm: \code{c("lrt_change", "p_change")} -- Hosmer,
-Lemeshow & Sturdivant 2013 Section 2.4; Long & Freese 2014
-Section 3.2.4.
+\item All-lm (\code{rms::ols} and \code{nls} included): \code{c("r2_change", "f_change", "p_change")} (APA hierarchical regression standard).
+\item All-glm: \code{c("lrt_change", "p_change")} (Hosmer, Lemeshow &
+Sturdivant 2013 Section 2.4; Long & Freese 2014 Section 3.2.4).
 \item All-glm whose dispersion is estimated (gaussian, Gamma,
 inverse Gaussian, Tweedie, quasi families), and the \code{feglm}
 fits of these families: \code{c("f_change", "p_change")}, the F test
@@ -1991,17 +1984,17 @@ refused for such a hierarchy.
 \code{multinom}, \code{fixest}, ...): the same
 \code{c("lrt_change", "p_change")}.
 \item Mixed-effects: see \link{table_regression_mixed}.
-\item Quantile (\code{rq}): \code{c("f_change", "p_change")} -- the
+\item Quantile (\code{rq}): \code{c("f_change", "p_change")}, the
 Wald-type test \code{quantreg::anova.rq()} reports.
 }
 To customize, pass the change tokens directly to
 \code{show_fit_stats}. The variance-explained change tokens
 (\code{"r2_change"}, \code{"adj_r2_change"}, \code{"f_change"},
 \code{"f2_change"}) raise \code{spicy_invalid_input} on any hierarchy
-whose nested comparison is a likelihood-ratio test -- \code{glm}
+whose nested comparison is a likelihood-ratio test: \code{glm}
 (\code{"f_change"} excepted when its dispersion is estimated),
 and equally every other likelihood class and the
-mixed-effects families: that comparison reports a chi-square,
+mixed-effects families. That comparison reports a chi-square,
 not a variance-explained change, and the message points at
 \code{"lrt_change"} + \code{"p_change"}. A quantile hierarchy refuses
 them too, and \code{"lrt_change"} with them, pointing at
@@ -2070,32 +2063,33 @@ correction under \code{"CR0"}-\code{"CR3"} mitigates it.
 \code{standardized} controls the method when \code{"beta"} is in
 \code{show_columns}:
 \itemize{
-\item \code{"refit"} -- refit on z-scored data. For \code{lm} both X
+\item \code{"refit"}: refit on z-scored data. For \code{lm} both X
 and Y are z-scored (Cohen et al. 2003); for
 \code{glm} only numeric X (Long & Freese 2014 Section 4.7.2
 "x-standardization"). The intercept is the intercept of the
 refitted model: the linear predictor at the mean of each numeric
 predictor, at the reference level of each factor and, with an
 offset, at an offset of 0.
-\item \code{"posthoc"} -- post-hoc scaling. lm:
-\eqn{\beta = B \times SD(X) / SD(Y)}{beta = B * SD(X) / SD(Y)};
-glm: X-only \eqn{\beta = B \times SD(X)}{beta = B * SD(X)}
-(Y is undefined on the link scale).
-\item \code{"basic"} -- like \code{"posthoc"} but factor dummies are
+\item \code{"posthoc"}: post-hoc scaling. lm: \eqn{\beta = B \times
+    SD(X) / SD(Y)}{beta = B * SD(X) / SD(Y)}; glm: X-only \eqn{\beta
+    = B \times SD(X)}{beta = B * SD(X)} (Y is undefined on the link
+scale).
+\item \code{"basic"}: like \code{"posthoc"} but factor dummies are
 scaled by their column SD.
-\item \code{"smart"} -- Gelman (2008): continuous numeric inputs
+\item \code{"smart"}: Gelman (2008): continuous numeric inputs
 are scaled by \code{2 * SD(X)} (a +/-1 SD swing then spans the
-same range as a binary's 0 to 1 step); binary inputs --
-numeric 0/1 and factor dummies -- are left unscaled. (Before
-0.13.0 the rule was applied inverted; see NEWS.)
-\item \code{"pseudo"} -- \emph{glm only}. Menard (2004, 2011)
-fully-standardized \eqn{\beta = B \times SD(X) / SD(Y^*)}{beta = B * SD(X) / SD(Y*)},
-with \eqn{Y^*}{Y*} the latent variable on the link scale and
-\eqn{SD(Y^*) = \sqrt{Var(\hat{\eta}) + Var_{link}}}{SD(Y*) = sqrt(Var(eta-hat) + Var_link)}
-(\eqn{\pi^2/3}{pi^2/3} logit, \code{1} probit,
-\eqn{\pi^2/6}{pi^2/6} cloglog). Binomial families only;
-non-binomial returns NA with a \code{spicy_caveat}.
-\item \code{"none"} (default) -- no \eqn{\beta}{beta} computed.
+same range as a binary's 0 to 1 step); binary inputs (numeric 0/1
+and factor dummies) are left unscaled. (Before 0.13.0 the rule
+was applied inverted; see NEWS.)
+\item \code{"pseudo"}: \emph{glm only}. Menard (2004, 2011)
+fully-standardized \eqn{\beta = B \times SD(X) / SD(Y^*)}{beta =
+    B * SD(X) / SD(Y*)}, with \eqn{Y^*}{Y*} the latent variable on
+the link scale and \eqn{SD(Y^*) = \sqrt{Var(\hat{\eta}) +
+    Var_{link}}}{SD(Y*) = sqrt(Var(eta-hat) + Var_link)}
+(\eqn{\pi^2/3}{pi^2/3} logit, \code{1} probit, \eqn{\pi^2/6}{pi^2/6}
+cloglog). Binomial families only; non-binomial returns NA with a
+\code{spicy_caveat}.
+\item \code{"none"} (default): no \eqn{\beta}{beta} computed.
 }
 
 \strong{Weights.} For a weighted fit, every method uses weighted standard
@@ -2112,14 +2106,14 @@ without trials weight the likelihood and follow the general rule.
 
 \strong{Interactions and transforms.} Under \code{"refit"}, an interaction's
 \eqn{\beta}{beta} is the coefficient of the product of the z-scored
-components -- the recommended treatment for such models (Cohen et
+components, the recommended treatment for such models (Cohen et
 al. 2003 Section 7.5; Aiken & West 1991; Friedrich 1982). Under
 \code{"posthoc"}, \code{"basic"}, and \code{"smart"}, the product / transformed
 design column is treated as a single numeric column and scaled by
 its own SD (under \code{"smart"}, by \code{2 * SD} when the product column is
-continuous; a binary product column -- e.g. a binary-by-binary
-interaction -- stays unscaled like any binary input) -- the
-convention of SPSS beta, Stata \verb{regress, beta}, SAS PROC REG \code{STB}, and
+continuous; a binary product column, e.g. a binary-by-binary
+interaction, stays unscaled like any binary input), the convention of
+SPSS beta, Stata \verb{regress, beta}, SAS PROC REG \code{STB}, and
 \code{lm.beta::lm.beta()}, identical to
 \code{effectsize::standardize_parameters(method = "basic")} on those
 columns. The two conventions differ whenever the components are
@@ -2128,8 +2122,8 @@ convention actually used. \code{"refit"} declines formulas with inline
 transforms (\code{log(x)}, \code{poly()}, \code{factor()} written in the formula):
 the model frame's evaluated columns cannot be re-evaluated on
 z-scored data, so spicy falls back to \code{"posthoc"} with a warning
-(\code{effectsize}'s refit instead standardizes \emph{before} the transform
--- a different estimand). Pre-build transformed columns in \code{data}
+(\code{effectsize}'s refit instead standardizes \emph{before} the transform,
+a different estimand). Pre-build transformed columns in \code{data}
 for an exact refit.
 }
 
@@ -2137,8 +2131,8 @@ for an exact refit.
 Adjusting the p-values of all coefficients of a single
 regression model is \strong{not} the standard convention. Each
 coefficient tests a distinct hypothesis on a distinct
-predictor -- not the situation multiple-testing procedures
-were designed for (Rothman 1990; Greenland 2017; see also Gelman,
+predictor, not the situation multiple-testing procedures were
+designed for (Rothman 1990; Greenland 2017; see also Gelman,
 Hill & Yajima 2012). Hence the default \code{p_adjust = "none"}.
 
 Adjustment is appropriate for: mass screening with no prior
@@ -2148,24 +2142,23 @@ when a journal / SAP explicitly requests it.
 
 The adjustment runs \strong{before} any \code{keep} / \code{drop} filtering,
 so the family is the model's full coefficient set (intercept
-and reference rows excluded), not the displayed subset --
-filtering is a display choice and must not change the
-inferential family.
+and reference rows excluded), not the displayed subset: filtering is
+a display choice and must not change the inferential family.
 }
 
 \section{Output formats and broom integration}{
 \code{output} selects the return type:
 \itemize{
-\item \code{"default"} -- a \code{spicy_regression_table}
-(\code{data.frame} subclass) printed via \code{\link[=spicy_print_table]{spicy_print_table()}}.
-\item \code{"data.frame"} -- the displayed table with its numbers,
+\item \code{"default"}: a \code{spicy_regression_table} (\code{data.frame}
+subclass) printed via \code{\link[=spicy_print_table]{spicy_print_table()}}.
+\item \code{"data.frame"}: the displayed table with its numbers,
 \link[=as.data.frame.spicy_regression_table]{as.data.frame()} of the
 default object: one row per printed row, the key columns
 \code{variable}, \code{label}, \code{level} and \code{.row_role}, then the printed
 columns, numeric, each interval split into its two bounds.
-\item \code{"long"} -- the long-format tibble, one row per
+\item \code{"long"}: the long-format tibble, one row per
 \verb{(model_id, term, estimate_type)}, with broom's column names.
-\item \code{"tinytable"} / \code{"gt"} / \code{"flextable"} -- rich-format
+\item \code{"tinytable"} / \code{"gt"} / \code{"flextable"}: rich-format
 HTML / Word / PDF tables (require the corresponding
 Suggests package). In a Quarto document, the title of a
 \code{"flextable"} table is set above it, unnumbered, when the block
@@ -2186,11 +2179,11 @@ of header rows repeated), in the setup chunk of the document.
 gt's Word output does not keep the layout of the table: for a
 \code{.docx}, use \code{"word"}, or \code{"flextable"} in a document knitted to
 Word.
-\item \code{"excel"} -- writes to \code{excel_path} via
-\code{openxlsx2::wb_save()} and returns the path invisibly.
-\item \code{"word"} -- writes to \code{word_path} via
+\item \code{"excel"}: writes to \code{excel_path} via \code{openxlsx2::wb_save()}
+and returns the path invisibly.
+\item \code{"word"}: writes to \code{word_path} via
 \code{flextable::save_as_docx()} and returns the path invisibly.
-\item \code{"clipboard"} -- copies to the system clipboard via
+\item \code{"clipboard"}: copies to the system clipboard via
 \code{\link[clipr:write_clip]{clipr::write_clip()}}.
 }
 
@@ -2204,12 +2197,9 @@ numeric so cluster-robust Satterthwaite df is preserved.
 
 \section{Global options}{
 \itemize{
-\item \strong{\code{options(spicy.style = )}} -- the journal style applied by
-default to all nine table functions (\code{\link[=table_categorical]{table_categorical()}},
-\code{\link[=table_categorical_svy]{table_categorical_svy()}}, \code{\link[=table_continuous]{table_continuous()}},
-\code{\link[=table_continuous_svy]{table_continuous_svy()}}, \code{\link[=table_continuous_lm]{table_continuous_lm()}},
-\code{\link[=table_outcome]{table_outcome()}}, \code{\link[=table_multiresponse]{table_multiresponse()}}, \code{table_regression()}
-and \code{\link[=table_regression_uv]{table_regression_uv()}}). Takes a theme
+\item \strong{\code{options(spicy.style = )}}: the journal style applied by
+default to every function that takes a \code{style}
+(\code{\link[=spicy_style]{spicy_style()}} lists them). Takes a theme
 name (\code{"jama"}, \code{"nejm"}, \code{"lancet"}, \code{"annals"}, \code{"apa"},
 \code{"aer"}) or a \code{\link[=spicy_style]{spicy_style()}} object. The style of a report is a
 property of the document, so it is set once in the setup chunk;
@@ -2218,7 +2208,7 @@ argument you type overrides both. \code{options(spicy.style = NULL)}
 restores spicy's own defaults. See \code{\link[=spicy_style]{spicy_style()}} for the exact
 rules each theme encodes and the official document they come
 from.
-\item \strong{\code{options(spicy.note_style = )}} -- how the table note is
+\item \strong{\code{options(spicy.note_style = )}}: how the table note is
 rendered by the \code{"tinytable"} engine (every table function).
 A note is subordinate to the table it documents, so it is set
 one size down, in black: \verb{0.9em} (\verb{\\small} in LaTeX), matching
@@ -2226,9 +2216,9 @@ the \code{"gt"} engine and the 10pt-on-11pt of the Word engine. When
 \code{tinytable::style_tt(fontsize = )} resizes the whole body, the
 note takes 0.9 of that size. Two opt-ins:
 \itemize{
-\item \code{"none"} -- no intervention; the note is rendered
+\item \code{"none"}: no intervention; the note is rendered
 exactly as the receiving document template styles it.
-\item any other string -- extra arguments for the Typst
+\item any other string: extra arguments for the Typst
 \code{text()} call around the note, appended to the size (e.g.
 \code{options(spicy.note_style = "fill: luma(89)")} for a gray
 note). Typst only: the HTML note keeps its size.
@@ -2606,7 +2596,7 @@ longitudinal data: A generalized estimating equation approach.
 classes; the pages of the model families listed under \emph{Pages by model
 family}; \link{table_regression_tokens} for the tokens of \code{show_columns}
 and \code{show_fit_stats}. If a
-class is not listed there, try \code{table_regression(fit)} anyway --
+class is not listed there, try \code{table_regression(fit)} anyway:
 unsupported classes error with a clear message.
 Other regression-table functions:
 \code{\link[=table_stack]{table_stack()}} to stack regression tables one under the other;

@@ -14,7 +14,7 @@
 \code{\link[=table_regression]{table_regression()}}.}
 
 \item{row.names, optional}{Standard \code{as.data.frame()} arguments
-(currently ignored -- the table's row layout is preserved).}
+(currently ignored: the table's row layout is preserved).}
 
 \item{...}{Currently ignored.}
 }
@@ -26,8 +26,8 @@ A plain \code{data.frame} (for \code{as.data.frame()}) or a
 \description{
 \code{as.data.frame()} returns the table \code{\link[=table_regression]{table_regression()}} displays,
 with its numbers: exactly what \code{output = "data.frame"} returns. One
-row per printed row -- the coefficients, the header and the levels of
-each factor, the reference levels, the fit statistics -- with the key
+row per printed row (the coefficients, the header and the levels of
+each factor, the reference levels, the fit statistics), with the key
 columns \code{variable} (the variable of the row: the term of a
 coefficient, the factor of a level, the token of a fit statistic such
 as \code{"nobs"} or \code{"r2"}), \code{label} (the label displayed for that

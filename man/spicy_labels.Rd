@@ -16,8 +16,8 @@ A named character vector, one element per key, in registry
 order.
 }
 \description{
-Every string a reader of a spicy table sees -- column headers, row
-labels, titles, table footnotes -- is held under a stable key, and
+Every string a reader of a spicy table sees (column headers, row
+labels, titles, table footnotes) is held under a stable key, and
 \code{spicy_labels()} returns those keys with the label each one currently
 resolves to. It is the companion of the two options that move them.
 }
@@ -25,7 +25,7 @@ resolves to. It is the companion of the two options that move them.
 
 \itemize{
 \item \strong{\code{options(spicy.language = "fr")}}
-The language of the table, for the whole document -- its labels and
+The language of the table, for the whole document: its labels and
 the typography its numbers are written in. Two sets ship:
 \code{"en"} (the default) and \code{"fr"}. The language of a report is a
 property of the report, so this is set once in a setup chunk rather
@@ -68,7 +68,7 @@ messages stay English: they are read by developers and quoted in bug
 reports.
 
 One exception, and it follows from the same rule. A column named
-after a LEVEL of \code{by} takes that level's own spelling -- which is why
+after a LEVEL of \code{by} takes that level's own spelling, which is why
 \code{"Yes \%"} stays \code{"Yes \%"}: your data is never translated. spicy's own
 missing category is such a level, so it is the one name that does
 move: \code{table_categorical(by = )} on a variable with missing values
@@ -90,19 +90,19 @@ de redaction interinstitutionnel}; \code{\link[=spicy_style]{spicy_style()}} quo
 language.
 
 The locale rides the style layer, so it reaches the reporting
-families -- \code{\link[=table_regression]{table_regression()}}, \code{\link[=table_categorical]{table_categorical()}},
+families: \code{\link[=table_regression]{table_regression()}}, \code{\link[=table_categorical]{table_categorical()}},
 \code{\link[=table_continuous]{table_continuous()}}, \code{\link[=table_continuous_lm]{table_continuous_lm()}}, \code{\link[=table_outcome]{table_outcome()}}
 and the survey twins. The language reaches every table, the
 exploration pair included: \code{\link[=freq]{freq()}} and \code{\link[=cross_tab]{cross_tab()}} have no
-style layer, so it sets the DEFAULT of their \code{decimal_mark} -- the
-one typographic lever they carry -- and an argument you type wins
+style layer, so it sets the DEFAULT of their \code{decimal_mark}, the
+one typographic lever they carry, and an argument you type wins
 over it. Under a comma their p-value keeps its leading zero
 (\verb{p = 0,659}), the form French typography requires.
 
 The locale sits at the BOTTOM of the formatting resolution. A
-journal style outranks it -- \code{style = "jama"} under \code{"fr"} gives
+journal style outranks it (\code{style = "jama"} under \code{"fr"} gives
 JAMA's p-values and the French comma, \code{style = "lancet"} keeps the
-journal's midline decimal point -- and an argument you type outranks
+journal's midline decimal point), and an argument you type outranks
 both, so \code{decimal_mark = "."} gives French words with a decimal
 point (the p-value keeps its locale zero; \code{\link[=spicy_style]{spicy_style()}} documents
 that lever).

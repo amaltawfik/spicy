@@ -22,21 +22,21 @@
 #' and renders them as a single table with one row block per
 #' predictor. With `multivariable = TRUE` (default), the full model
 #' containing all predictors is merged side by side under
-#' `"Univariable"` / `"Multivariable"` column groups -- the standard
+#' `"Univariable"` / `"Multivariable"` column groups, the standard
 #' presentation of applied epidemiology (the
 #' `gtsummary::tbl_uvregression()` + `tbl_merge()` workflow).
 #'
 #' @details
 #' # Sample sizes
 #' By default each univariable model is fit on its **own complete
-#' cases**, so n varies across predictors -- that is what the `n`
+#' cases**, so n varies across predictors. That is what the `n`
 #' column discloses (shown on the predictor's row, or once on the header
 #' row of a factor), and a
 #' table note states it whenever the sample sizes differ. The multivariable
 #' model is fit on the complete cases of **all** its variables (its
 #' `n` appears in the fit-statistics rows). Pass
-#' `complete_cases = TRUE` to restrict every model -- univariable and
-#' multivariable -- to the common complete-case sample.
+#' `complete_cases = TRUE` to restrict every model (univariable and
+#' multivariable) to the common complete-case sample.
 #'
 #' # Weights
 #' `weights` names a numeric column of `data`, given to every model as
@@ -70,8 +70,8 @@
 #' \eqn{R^2}{R^2} column to the screen (`method = "lm"`): each
 #' predictor block reports its **own** model's \eqn{R^2}{R^2}, on the
 #' row that carries `n`. It answers what a coefficient and
-#' its interval cannot -- how much of the outcome the predictor
-#' accounts for -- and often shows that a firmly established
+#' its interval cannot (how much of the outcome the predictor
+#' accounts for) and often shows that a firmly established
 #' association still explains a small share of the variance. Add
 #' `"adj_r2"` for the adjusted form. On the multivariable side the
 #' \eqn{R^2}{R^2} is one number for the whole model, so it stays in
@@ -89,15 +89,15 @@
 #'
 #' # Why the default screen is linear
 #' The default `method = "lm"` fits the linear screen: R's canonical
-#' model, and -- when the outcome is continuous -- the estimand with
+#' model and, when the outcome is continuous, the estimand with
 #' the most direct reading. If the outcome looks binary under this
 #' default, the screen proceeds as a linear probability model and
 #' says so in a classed warning: LPM coefficients are probability
 #' differences, comparable across models and samples in a way that
 #' odds ratios are not (Mood, 2010), but the model's built-in
 #' heteroskedasticity calls for `vcov = "HC3"`. A two-level factor
-#' (or logical) outcome is coded 0/1 on its second level -- the glm
-#' convention -- and the warning names the modeled probability; an
+#' (or logical) outcome is coded 0/1 on its second level (the glm
+#' convention) and the warning names the modeled probability; an
 #' outcome with more observed levels is refused (a multinomial
 #' outcome has no linear screen). The classical
 #' epidemiological screen is one argument away: `method = "glm"`
@@ -140,7 +140,7 @@
 #'   `method = "lm"` for the linear screen. With `method = "lm"`,
 #'   any non-gaussian `family` is refused the same way (use
 #'   `method = "glm"`), and a supplied `gaussian()` is ignored with
-#'   a classed warning -- the linear screen already fits it.
+#'   a classed warning: the linear screen already fits it.
 #' @param multivariable Logical, default `TRUE`: merge the full model
 #'   (all predictors together) as a second column group.
 #' @param complete_cases Logical, default `FALSE`. `TRUE` restricts
@@ -155,7 +155,7 @@
 #'   vector that is no column of `data` is an error: add it to `data`
 #'   first, since each model's call names the column. See *Weights*.
 #' @param show_columns Passed to [table_regression()]. Default
-#'   `c("n", "b", "ci", "p")` -- the `tbl_uvregression` column set;
+#'   `c("n", "b", "ci", "p")`, the `tbl_uvregression` column set;
 #'   `"n"` is the per-predictor sample size. The multivariable group
 #'   carries no `n` column (its single `n` is a fit-statistics row,
 #'   as in the reference layouts). For binary outcomes, add
@@ -163,16 +163,15 @@
 #'   level (each column group counts on its own estimation sample).
 #'   For `method = "lm"`, add `"r2"` (and/or `"adj_r2"`) for the
 #'   share of outcome variance each predictor explains **on its
-#'   own** -- see *Variance explained* below.
-#'   For `method = "coxph"`, the RMST / risk-difference families
-#'   (`"rmst"`, `"risk_diff"`, ...) work with an explicit numeric
-#'   `tau` / `at_time` shared by every column: each univariable fit
-#'   runs its own `boot_n`-replicate bootstrap, and the multivariable
-#'   group reports the covariate-adjusted estimand from the full fit.
-#'   `tau = "minmax"` is refused (per-fit horizons would make the
-#'   column incomparable across predictors).
+#'   own**. See *Variance explained* below. For `method = "coxph"`, the
+#'   RMST / risk-difference families (`"rmst"`, `"risk_diff"`, ...) work
+#'   with an explicit numeric `tau` / `at_time` shared by every column:
+#'   each univariable fit runs its own `boot_n`-replicate bootstrap, and
+#'   the multivariable group reports the covariate-adjusted estimand
+#'   from the full fit. `tau = "minmax"` is refused (per-fit horizons
+#'   would make the column incomparable across predictors).
 #' @param show_intercept Display the `(Intercept)` rows? Default
-#'   `FALSE` -- the opposite of [table_regression()]'s default,
+#'   `FALSE`, the opposite of [table_regression()]'s default,
 #'   because each univariable fit carries its own nuisance intercept.
 #'   See *Intercepts*.
 #' @param labels How the variables are named: the outcome in the title,

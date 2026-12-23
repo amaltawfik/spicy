@@ -272,7 +272,7 @@ print.spicy_assoc_detail <- function(
 #' @param conf_level A single number strictly between 0 and 1 giving
 #'   the confidence level (default `0.95`). Only used when
 #'   `detail = TRUE`. Set to `NULL` to omit the confidence interval.
-#'   Any other value -- including percentages such as `95` -- raises
+#'   Any other value (including percentages such as `95`) raises
 #'   a classed error (`spicy_invalid_input`).
 #' @param digits Number of decimal places used when printing the
 #'   result (default `3`). Only affects the `detail = TRUE` output.
@@ -387,13 +387,12 @@ cramer_v <- function(
 #' The phi coefficient is \eqn{\phi = \sqrt{\chi^2 / n}}. It is
 #' equivalent to Cram&eacute;r's V for 2x2 tables and equals the absolute
 #' value of the Pearson correlation between the two binary
-#' variables -- spicy returns only the magnitude (always
-#' non-negative), matching the DescTools (Signorell et al., 2024)
-#' and PSPP conventions. SPSS itself SIGNS phi on 2x2 tables (its
-#' CROSSTABS algorithm sets the sign to that of the Pearson
-#' correlation), so SPSS output can show a negative value of the
-#' same magnitude. To recover the signed direction of the
-#' 2x2 association, compute the Pearson correlation directly
+#' variables. spicy returns only the magnitude (always non-negative),
+#' matching the DescTools (Signorell et al., 2024) and PSPP conventions.
+#' SPSS itself SIGNS phi on 2x2 tables (its CROSSTABS algorithm sets the
+#' sign to that of the Pearson correlation), so SPSS output can show a
+#' negative value of the same magnitude. To recover the signed direction
+#' of the 2x2 association, compute the Pearson correlation directly
 #' (e.g. `cor(x, y)` after coding both variables 0/1).
 #'
 #' The confidence interval uses the Fisher z-transformation on
@@ -554,7 +553,7 @@ contingency_coef <- function(
 #' Edge cases: when `ad + bc = 0`, Q itself is undefined and the
 #' function returns `NA` with a `spicy_undefined_stat` warning.
 #' When any cell is zero (and `ad + bc > 0`), Q is well-defined
-#' but the SE formula divides by zero -- the point estimate is
+#' but the SE formula divides by zero: the point estimate is
 #' returned, and `se`, `ci_lower`, `ci_upper`, and `p_value` are
 #' all `NA`.
 #'
@@ -1577,7 +1576,7 @@ kendall_tau_c <- function(
 #' \eqn{2(C - D)} divided by the sum of the two asymmetric
 #' denominators, so a table with exactly as many concordant as
 #' discordant pairs (e.g. an independence pattern) yields the
-#' well-defined value 0 -- the harmonic-mean form is 0/0 there --
+#' well-defined value 0 (the harmonic-mean form is 0/0 there),
 #' as printed by SPSS / PSPP. The symmetric estimate
 #' is `NA` only when one of the asymmetric directions is itself
 #' undefined (with the same `spicy_undefined_stat` warning). No
@@ -1740,9 +1739,8 @@ somers_d <- function(
 #'   `"all"` (default), `"nominal"`, or `"ordinal"`.
 #' @param conf_level A single number strictly between 0 and 1 giving
 #'   the confidence level (default `0.95`). Set to `NULL` to omit
-#'   the confidence interval. Any other value -- including
-#'   percentages such as `95` -- raises a classed error
-#'   (`spicy_invalid_input`).
+#'   the confidence interval. Any other value (including percentages
+#'   such as `95`) raises a classed error (`spicy_invalid_input`).
 #' @param digits Number of decimal places used when printing the
 #'   result (default `3`).
 #'

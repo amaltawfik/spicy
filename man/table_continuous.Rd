@@ -99,9 +99,9 @@ summaries and counted in the same note, \code{by} after the variables
 ("Missing values removed: 3 for age, 2 for sex."): a missing \code{by} takes
 the row out of the whole table, a missing value only out of its own
 variable's statistics. If \code{FALSE}, rows with \code{NA} in \code{by} form a
-dedicated \code{"(Missing)"} group -- the field convention for
+dedicated \code{"(Missing)"} group, the field convention for
 descriptive tables (gtsummary's "Unknown" row; see the
-Epidemiologist R Handbook, Descriptive tables) -- while the
+Epidemiologist R Handbook, Descriptive tables), while the
 group-comparison test and effect size are still computed on the
 observed groups only (show the missing, test the observed,
 matching \code{\link[=table_categorical]{table_categorical()}}); a level of \code{by} displayed with the
@@ -114,15 +114,15 @@ character column name, or a numeric vector of length \code{nrow(data)}.
 Weights must be non-negative and finite; rows with \code{NA} or zero
 weight leave every statistic (including \code{Min} / \code{Max}) and \code{NA}
 weights are disclosed in the table note. The weighted formulas
-follow the frequency-expansion convention -- see the \strong{Weights}
-section. The weighted table names its weights in the note
+follow the frequency-expansion convention (see the \strong{Weights}
+section). The weighted table names its weights in the note
 ("Statistics weighted by ..."). Group tests and effect sizes are
 not computed under weights: use \code{\link[=table_continuous_lm]{table_continuous_lm()}} for
 weighted comparisons.}
 
 \item{rescale}{Logical. If \code{TRUE}, weights are first normalized so
 that they sum to the number of observations used for each
-variable -- the same \code{rescale} grammar as \code{\link[=table_categorical]{table_categorical()}}.
+variable, the same \code{rescale} grammar as \code{\link[=table_categorical]{table_categorical()}}.
 This is the
 sampling-weights reading: results become invariant to the scale
 of the weights, and the weighted SD then equals Stata's
@@ -197,7 +197,7 @@ outputs. One of:
 \itemize{
 \item \code{"none"} (default): no effect-size column.
 \item \code{"auto"}: auto-select the canonical measure for the chosen
-\code{test} and group count -- Hedges's \emph{g} (parametric, 2 groups),
+\code{test} and group count: Hedges's \emph{g} (parametric, 2 groups),
 eta squared (parametric, 3+ groups), rank-biserial \emph{r}
 (nonparametric, 2 groups), epsilon squared (nonparametric, 3+
 groups).
@@ -359,7 +359,7 @@ pastes as text next to an unpadded number).
 \code{"center"} and \code{"right"} reach the \code{excel} output too. \code{"decimal"}
 does not: Excel cells are written unpadded, because cell-string
 padding does not align decimals under a proportional font, so the
-workbook keeps the engine's own convention instead -- counts and
+workbook keeps the engine's own convention instead: counts and
 the \emph{p}-value right-aligned, the other numeric columns centered.
 Same default and same three values as \code{\link[=table_continuous_lm]{table_continuous_lm()}},
 whose \code{excel} output still uses that convention at every \code{align}.}
@@ -527,7 +527,7 @@ See the "Declared missing values" section of \code{\link[=freq]{freq()}}.}
 \item{style}{A journal style: a theme name (\code{"jama"}, \code{"nejm"},
 \code{"lancet"}, \code{"annals"}, \code{"apa"}, \code{"aer"}), a
 \code{\link[=spicy_style]{spicy_style()}} object, or \code{NULL} (the default). A style only
-changes DEFAULTS -- any argument you pass explicitly wins over it.
+changes DEFAULTS: any argument you pass explicitly wins over it.
 Set \code{options(spicy.style = )} for document-wide scope. A theme
 covers numeric formatting, the word that opens the note and the
 abbreviations the note defines, not full editorial conformity;
@@ -574,20 +574,20 @@ statistic is computed whatever \code{show_columns} displays. When
 \code{by} is used, the comparison columns follow (populated on the
 first row of each variable block only):
 \itemize{
-\item \code{test_type} -- test identifier (e.g., \code{"welch_t"},
+\item \code{test_type}: test identifier (e.g., \code{"welch_t"},
 \code{"welch_anova"}, \code{"student_t"}, \code{"anova"}, \code{"wilcoxon"},
 \code{"kruskal"}), with \code{statistic}, \code{df} and \code{df.residual} (the
 degrees of freedom of a t statistic in \code{df}, those of an F
 statistic in \code{df} and \code{df.residual}, as \code{\link[broom:glance]{broom::glance()}}
 names them), when the test ran (for \code{p_value}, \code{statistic} or
 an effect size).
-\item \code{p.value} -- with the \emph{p}-value only, and \code{p_unadjusted}
+\item \code{p.value}: with the \emph{p}-value only, and \code{p_unadjusted}
 under \code{p_adjust}.
-\item \code{es_type} -- effect-size identifier (\code{"hedges_g"},
+\item \code{es_type}: effect-size identifier (\code{"hedges_g"},
 \code{"eta2"}, \code{"r_rb"}, or \code{"epsilon2"}), \code{es_value},
-\code{es_ci_lower}, \code{es_ci_upper} -- the effect size and its
-interval.
-\item \code{smd_type}, \code{smd_value} -- the standardized mean
+\code{es_ci_lower}, \code{es_ci_upper} (the effect size and its
+interval).
+\item \code{smd_type}, \code{smd_value}: the standardized mean
 difference; \code{smd_type} names the kernel the value came from:
 \code{"continuous"} here.
 }
@@ -654,7 +654,7 @@ each variable and group; see \emph{Value}), or publication-ready tables
 This is the descriptive companion to \code{\link[=table_continuous_lm]{table_continuous_lm()}}. The
 two functions share their layout, alignment, and reporting precision
 so descriptive and model-based analyses of the same data look
-uniform side by side -- with one exception, documented under
+uniform side by side, with one exception, documented under
 \code{align}: only \code{table_continuous()} carries \code{align} into the \code{excel}
 output. Use \code{\link[=table_continuous_lm]{table_continuous_lm()}} when you need
 robust SE, weighted contrasts, fitted means, or covariate
@@ -719,12 +719,12 @@ The formulas, with \eqn{W = \sum w_i}:
 
 These are the conventions of \code{Hmisc::wtd.mean()} / \code{wtd.var()} /
 \code{wtd.quantile()} (defaults), \code{matrixStats::weightedSd()}, and
-\code{DescTools::Quantile()}, and -- for integer weights -- of Stata's
+\code{DescTools::Quantile()}, and, for integer weights, of Stata's
 \verb{[fweight]} and SPSS's \verb{WEIGHT BY}. With \code{rescale = TRUE} the
 weights are normalized to sum to the number of observations first,
 which makes every result invariant to the scale of the weights and
-makes the SD equal Stata's \verb{[aweight]} / \code{survey::svyvar()} value
--- the reading appropriate for sampling weights. Weighted-quantile
+makes the SD equal Stata's \verb{[aweight]} / \code{survey::svyvar()} value,
+the reading appropriate for sampling weights. Weighted-quantile
 conventions genuinely differ across software (Stata interpolates
 nowhere, SAS refuses analytic-weighted quantiles, the survey
 package offers twelve rules); spicy states its rule here rather
@@ -732,7 +732,7 @@ than leaving it implicit.
 
 Two deliberate refusals: the \code{"med_ci"} token (an order-statistic
 interval with no weighted version) and, under \code{by}, the group tests
-and effect sizes -- a \emph{t}-test printed next to weighted descriptives
+and effect sizes. A \emph{t}-test printed next to weighted descriptives
 would silently be unweighted. Set \code{p_value = FALSE} for weighted
 descriptives by group, or use \code{\link[=table_continuous_lm]{table_continuous_lm()}} with
 \code{weights} for weighted comparisons. Note that
@@ -741,9 +741,9 @@ descriptives by group, or use \code{\link[=table_continuous_lm]{table_continuous
 match the descriptive SD here.
 
 A named list applies a different selection to each variable, with
-\code{.default} covering the variables it does not name -- the case of a
-table where a skewed variable must be reported as a median while the
-others keep the mean:
+\code{.default} covering the variables it does not name, as in the case of
+a table where a skewed variable must be reported as a median while
+the others keep the mean:
 
 \if{html}{\out{<div class="sourceCode r">}}\preformatted{show_columns = list(
   mvpa    = c("med_iqr", "n"),
@@ -761,8 +761,8 @@ empty, not an en dash, which is reserved for an undefined
 statistic).
 
 The table tests what it shows. A variable displaying a median
-without a mean takes the rank-based test -- Wilcoxon rank-sum for
-two groups, Kruskal-Wallis beyond -- and the rank effect size
+without a mean takes the rank-based test (Wilcoxon rank-sum for
+two groups, Kruskal-Wallis beyond) and the rank effect size
 (rank-biserial \emph{r}, \eqn{\varepsilon^2}) when \code{effect_size} is
 \code{"auto"}. The switch is per variable, so a mixed table carries a
 rank test on its median rows and Welch on its mean rows, and the
@@ -773,7 +773,7 @@ naming the ones displayed as medians.
 \code{"med_ci"} is the exact order-statistic (sign-test) confidence
 interval: the tightest interval \eqn{[x_{(k)}, x_{(n-k+1)}]} whose
 binomial coverage still reaches \code{ci_level}. It is distribution-free
-and deterministic -- no bootstrap, no seed -- and its coverage is at
+and deterministic (no bootstrap, no seed), and its coverage is at
 least nominal, the same convention as SAS \verb{PROC UNIVARIATE}
 (\code{CIPCTLDF}) and \code{DescTools::MedianCI(method = "exact")}. Below
 about six observations no interval reaches the requested level; the
@@ -854,8 +854,8 @@ a 4-versus-3 split the SMD is \eqn{-0.51} and \emph{d} is \eqn{-0.54}).
 \code{effect_size = "hedges_g"}, two columns to the left, is a third
 number: \emph{g} applies the small-sample correction \emph{J} on top of \emph{d},
 so it \strong{never} equals the SMD. At equal group sizes the ratio
-\eqn{g / \mathrm{SMD}} is exactly \emph{J} -- 0.80 at \emph{n} = 3 per group,
-0.96 at \emph{n} = 10 -- approaching 1 only as the sample grows. Read
+\eqn{g / \mathrm{SMD}} is exactly \emph{J} (0.80 at \emph{n} = 3 per group,
+0.96 at \emph{n} = 10), approaching 1 only as the sample grows. Read
 each for what it is; do not recompute one from the other. (The
 divergence is nameable upstream:
 \code{cobalt::col_w_smd(s.d.denom = "pooled")} reproduces this column,
@@ -865,7 +865,7 @@ Conventions, all deliberate:
 
 \itemize{
 \item \strong{Signed}, group 1 minus group 2 in the order the table
-displays the groups -- the two groups sit side by side, so a
+displays the groups: the two groups sit side by side, so a
 bare magnitude would make the reader re-derive a direction the
 row already gives. (\code{tableone} publishes the magnitude;
 \code{cobalt} and \code{arsenal} sign it the other way, guessing the
@@ -890,8 +890,8 @@ nothing else off. The balance-table idiom is
 }
 
 Under \code{weights}, the means and variances are the weighted ones the
-\code{M} and \code{SD} columns already display -- the frequency convention
-of the \emph{Weights} section, from the same producer, so the column
+\code{M} and \code{SD} columns already display (the frequency convention
+of the \emph{Weights} section), from the same producer, so the column
 cannot contradict its neighbors. One consequence follows and is
 intended: a frequency weight is a number of copies, so the
 weighted SMD is \strong{not invariant to the scale of the weights}
@@ -904,7 +904,7 @@ gives the same column from the design's means and variances.
 A cell is an en-dash when the diagnostic applies but cannot be
 estimated: both groups constant at different values (an infinite
 standardized distance, disclosed by a warning), or a group with
-too little data to have a variance (silent -- the \code{SD} cell beside
+too little data to have a variance (silent: the \code{SD} cell beside
 it already says so). Two groups constant at the \emph{same} value are
 perfectly balanced and print \code{0.00}.
 }
@@ -936,12 +936,12 @@ declared codes into \code{NA} on import.
 
 spicy honors the declaration by default (\code{user_na = TRUE}):
 declared missing values are excluded from every statistic exactly
-like \code{NA} -- valid percentages, means, chi-squared tests,
-association measures, row-wise summaries, and group definitions --
-but they are not erased from display. \code{\link[=freq]{freq()}} lists each observed
-declared value as its own row of the Missing block, with its value
-label; \code{\link[=cross_tab]{cross_tab()}}, \code{\link[=table_categorical]{table_categorical()}}, and
-\code{\link[=table_continuous]{table_continuous()}} disclose the exclusion in the table note
+like \code{NA} (valid percentages, means, chi-squared tests, association
+measures, row-wise summaries, and group definitions), but they are
+not erased from display. \code{\link[=freq]{freq()}} lists each observed declared value
+as its own row of the Missing block, with its value label;
+\code{\link[=cross_tab]{cross_tab()}}, \code{\link[=table_categorical]{table_categorical()}}, and \code{\link[=table_continuous]{table_continuous()}}
+disclose the exclusion in the table note
 (\verb{Declared missing values removed: 2 for x.}); \code{\link[=varlist]{varlist()}} counts
 them as missing in \code{N_valid} / \code{NAs} / \code{N_distinct} while still
 listing the declared codes in \code{Values}; \code{\link[=code_book]{code_book()}} counts them in
@@ -1189,11 +1189,10 @@ in epidemiology (STROBE): Explanation and elaboration. \emph{PLoS
 Medicine}, 4(10), e297. \doi{10.1371/journal.pmed.0040297}
 }
 \seealso{
-\code{\link[=table_outcome]{table_outcome()}} for the transposed shape -- ONE
-continuous outcome across the levels of SEVERAL groupings, one
-block of rows per grouping. Several outcomes across one grouping
-is this function; one outcome across one or more groupings is
-that one;
+\code{\link[=table_outcome]{table_outcome()}} for the transposed shape: ONE continuous
+outcome across the levels of SEVERAL groupings, one block of rows
+per grouping. Several outcomes across one grouping is this
+function; one outcome across one or more groupings is that one;
 \code{\link[=table_continuous_lm]{table_continuous_lm()}} for the model-based companion
 (heteroskedasticity-consistent SE, cluster-robust SE, weighted
 contrasts, fitted means);

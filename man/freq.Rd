@@ -117,8 +117,8 @@ and in \code{\link[=cross_tab]{cross_tab()}}, exactly as it does in the reportin
 and a decimal point. The resolved mark is frozen on the object
 when it is built: a table built under a French language still
 prints its commas when it is printed later with the language
-option cleared. Its words are not -- \code{freq()} resolves its labels
-at print time -- so that table prints English headings over French
+option cleared. Its words are not: \code{freq()} resolves its labels
+at print time, so that table prints English headings over French
 numbers.}
 
 \item{output}{Output format. \code{"default"} (the default) returns a
@@ -206,12 +206,12 @@ declared codes into \code{NA} on import.
 
 spicy honors the declaration by default (\code{user_na = TRUE}):
 declared missing values are excluded from every statistic exactly
-like \code{NA} -- valid percentages, means, chi-squared tests,
-association measures, row-wise summaries, and group definitions --
-but they are not erased from display. \code{\link[=freq]{freq()}} lists each observed
-declared value as its own row of the Missing block, with its value
-label; \code{\link[=cross_tab]{cross_tab()}}, \code{\link[=table_categorical]{table_categorical()}}, and
-\code{\link[=table_continuous]{table_continuous()}} disclose the exclusion in the table note
+like \code{NA} (valid percentages, means, chi-squared tests, association
+measures, row-wise summaries, and group definitions), but they are
+not erased from display. \code{\link[=freq]{freq()}} lists each observed declared value
+as its own row of the Missing block, with its value label;
+\code{\link[=cross_tab]{cross_tab()}}, \code{\link[=table_categorical]{table_categorical()}}, and \code{\link[=table_continuous]{table_continuous()}}
+disclose the exclusion in the table note
 (\verb{Declared missing values removed: 2 for x.}); \code{\link[=varlist]{varlist()}} counts
 them as missing in \code{N_valid} / \code{NAs} / \code{N_distinct} while still
 listing the declared codes in \code{Values}; \code{\link[=code_book]{code_book()}} counts them in

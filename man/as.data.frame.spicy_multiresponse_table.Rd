@@ -26,7 +26,7 @@ A plain \code{data.frame} (or \code{tbl_df}), identical to the
 \description{
 \code{as.data.frame()} returns the table \code{\link[=table_multiresponse]{table_multiresponse()}} displays,
 with its numbers: exactly what \code{output = "data.frame"} returns. One row
-per printed row -- the items, the rows of \code{none_row}, then the base --
+per printed row (the items, the rows of \code{none_row}, then the base),
 with the key columns \code{variable} (the item's column, or the token of a
 row the table adds: \code{"none"}, \code{"no_data"}, \code{"nobs"} for the base),
 \code{label} (the label displayed) and \code{.row_role} (\code{"summary"} for an item,

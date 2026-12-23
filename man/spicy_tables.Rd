@@ -16,19 +16,19 @@ wider than the console.
 \section{User-facing entry points}{
 
 \itemize{
-\item \code{\link[=freq]{freq()}} -- one-way frequency tables
-\item \code{\link[=cross_tab]{cross_tab()}} -- two-way cross-tabulations
+\item \code{\link[=freq]{freq()}}: one-way frequency tables
+\item \code{\link[=cross_tab]{cross_tab()}}: two-way cross-tabulations
 \item \code{\link[=table_categorical]{table_categorical()}}, \code{\link[=table_continuous]{table_continuous()}},
-\code{\link[=table_continuous_lm]{table_continuous_lm()}} -- multi-variable summary tables
+\code{\link[=table_continuous_lm]{table_continuous_lm()}}: multi-variable summary tables
 }
 }
 
 \section{Rendering primitives (internal API)}{
 
 \itemize{
-\item \code{\link[=spicy_print_table]{spicy_print_table()}} -- user-facing wrapper that adds title,
+\item \code{\link[=spicy_print_table]{spicy_print_table()}}: user-facing wrapper that adds title,
 note, table-type-aware alignment defaults, and paneling.
-\item \code{\link[=build_ascii_table]{build_ascii_table()}} -- the underlying string renderer.
+\item \code{\link[=build_ascii_table]{build_ascii_table()}}: the underlying string renderer.
 }
 }
 

@@ -391,8 +391,8 @@ The two tools differ in one default: `varlist()` shows only the
 **observed** factor levels in its `Values` column (the convention of
 Stata `tab` and of the SPSS `FREQUENCIES` default, which both list
 only values present in the data), whereas `code_book()` lists **all
-declared** levels in `values`, unused ones with a count of 0 -- the
-full coding scheme, as a data dictionary or SPSS `CTABLES` would
+declared** levels in `values`, unused ones with a count of 0, which is
+the full coding scheme, as a data dictionary or SPSS `CTABLES` would
 report it. Pass `factor_levels =` explicitly to either function to
 override the default.
 

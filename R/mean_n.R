@@ -22,8 +22,8 @@
 #' @param exclude Columns to exclude (default: `NULL`).
 #' @param min_valid Minimum number of valid (non-`NA`) values required
 #'   per row. Accepts:
-#'   * `NULL` (the default) -- every selected column must be valid.
-#'   * a proportion in `(0, 1)` -- `round(ncol(x) * min_valid)` valid
+#'   * `NULL` (the default): every selected column must be valid.
+#'   * a proportion in `(0, 1)`: `round(ncol(x) * min_valid)` valid
 #'     columns required (e.g. `min_valid = 0.5` requires at least
 #'     half of the selected columns to be non-`NA`).
 #'   * a non-negative integer count up to the number of selected
@@ -44,7 +44,7 @@
 #' @param verbose Logical. If `FALSE` (the default), messages are suppressed.
 #'   If `TRUE`, prints a message about non-numeric columns excluded.
 #' @param user_na Logical. If `TRUE` (the default), declared missing
-#'   values count as missing -- both in the computed summary and in the
+#'   values count as missing, both in the computed summary and in the
 #'   `min_valid` valid-count gate. If `FALSE`, the declared codes are
 #'   treated as ordinary numbers. See the "Declared missing values"
 #'   section of [freq()].

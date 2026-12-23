@@ -229,7 +229,7 @@ pastes as text next to an unpadded number).
 \code{"center"} and \code{"right"} reach the \code{excel} output too. \code{"decimal"}
 does not: Excel cells are written unpadded, because cell-string
 padding does not align decimals under a proportional font, so the
-workbook keeps the engine's own convention instead -- counts and
+workbook keeps the engine's own convention instead: counts and
 the \emph{p}-value right-aligned, the other numeric columns centered.
 Same default and same three values as \code{\link[=table_continuous_lm]{table_continuous_lm()}},
 whose \code{excel} output still uses that convention at every \code{align}.}
@@ -386,7 +386,7 @@ of \code{\link[=freq]{freq()}}.}
 \item{style}{A journal style: a theme name (\code{"jama"}, \code{"nejm"},
 \code{"lancet"}, \code{"annals"}, \code{"apa"}, \code{"aer"}), a
 \code{\link[=spicy_style]{spicy_style()}} object, or \code{NULL} (the default). A style only
-changes DEFAULTS -- any argument you pass explicitly wins over it.
+changes DEFAULTS: any argument you pass explicitly wins over it.
 Set \code{options(spicy.style = )} for document-wide scope. A theme
 covers numeric formatting, the word that opens the note and the
 abbreviations the note defines, not full editorial conformity;

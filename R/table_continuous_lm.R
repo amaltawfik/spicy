@@ -45,7 +45,7 @@
 #'     is preserved as declared; the **first level** is the reference for
 #'     the displayed contrast (R's default treatment-contrast convention).
 #'     An ordered factor is refit as an unordered factor with the same
-#'     level order, so the model uses treatment contrasts -- not the
+#'     level order, so the model uses treatment contrasts, not the
 #'     polynomial contrasts (`contr.poly`) `lm()` would apply by default.
 #'     The ordering only determines the display order and the reference
 #'     level; per-level means, the displayed difference, and its CI are
@@ -106,13 +106,12 @@
 #'   and the reported estimate / SE / p-value / CI on `by` are
 #'   covariate-adjusted via the focal coefficient. For categorical `by`,
 #'   the displayed `emmean` is the covariate-adjusted estimated marginal
-#'   mean -- see `adjustment` for the choice of estimand
-#'   (G-computation by default vs. equal-weight averaging). The omnibus
-#'   test of `by` is the Wald *F* restricted to the focal coefficients
-#'   (computed via `sandwich` / `clubSandwich` for HC* / CR* mode), so
-#'   adding covariates does not contaminate the omnibus statistic with
-#'   covariate contributions. Effect sizes adapt automatically -- see
-#'   `effect_size`.
+#'   mean. See `adjustment` for the choice of estimand (G-computation by
+#'   default vs. equal-weight averaging). The omnibus test of `by` is the
+#'   Wald *F* restricted to the focal coefficients (computed via `sandwich` /
+#'   `clubSandwich` for HC* / CR* mode), so adding covariates does not
+#'   contaminate the omnibus statistic with covariate contributions. Effect
+#'   sizes adapt automatically (see `effect_size`).
 #'
 #'   v1 supports additive covariates only. Formula syntax with
 #'   interactions or transforms (`covariates = ~ age * sex`,
@@ -131,8 +130,8 @@
 #'     observed sample. For each focal level of `by`, the model
 #'     predicts at every observation with `by` set to that level
 #'     (covariates kept at their observed values), and the
-#'     predictions are averaged. Population-weighted by construction
-#'     -- the empirical joint distribution of covariates is the
+#'     predictions are averaged. Population-weighted by construction:
+#'     the empirical joint distribution of covariates is the
 #'     reference. Under `weights`, the averaging uses the case
 #'     weights (the Stata `margins` convention after a weighted
 #'     regression; equivalent to
@@ -145,7 +144,7 @@
 #'     grid of factor-covariate level combinations x numeric
 #'     covariates fixed at their sample mean, with each grid cell
 #'     weighted equally. Treats the design as if covariates were
-#'     balanced -- the "marginal mean assuming a balanced design"
+#'     balanced: the "marginal mean assuming a balanced design"
 #'     estimand. Best when the goal is to report a covariate-purified
 #'     comparison independent of the empirical covariate distribution.
 #'
@@ -158,7 +157,7 @@
 #'   covariate has non-uniform observed proportions: those are
 #'   levels to balance, and `"balanced"` weights them equally
 #'   (a logical is a two-level factor to `lm()`, balanced
-#'   FALSE/TRUE -- the `emmeans` convention).
+#'   FALSE/TRUE, the `emmeans` convention).
 #' @param exclude Columns to exclude from `select`. Supports tidyselect syntax
 #'   and character vectors of column names.
 #' @param regex Logical. If `FALSE` (the default), uses tidyselect helpers. If
@@ -332,15 +331,15 @@
 #'   - `"f2"` and `"omega2"` become the **partial** *\eqn{f^2}{f^2}* / partial *\eqn{\omega^2}{omega^2}*,
 #'     derived from the partial *F* of `by` (the Type-II test of `by`
 #'     after all covariates, equal to [stats::drop1()] in this
-#'     additive setting) --
-#'     the correctly-defined effect size when the model is adjusted.
-#'     For numeric `by`, partial *\eqn{f^2}{f^2}* equals the squared partial
-#'     correlation of `by` with the outcome, divided by `(1 - r^2_partial)`.
+#'     additive setting), the correctly-defined effect size when the model
+#'     is adjusted. For numeric `by`, partial *\eqn{f^2}{f^2}* equals the
+#'     squared partial correlation of `by` with the outcome, divided by
+#'     `(1 - r^2_partial)`.
 #'   - `"cohens_d"` and `"hedges_g"` raise a `spicy_unsupported` error:
 #'     Cohen's *d* and Hedges's *g* have no canonical extension to adjusted
 #'     models
 #'     (the pooled SD is undefined under adjustment). Use `"f2"` or
-#'     `"omega2"` instead -- both generalize via partial *F*.
+#'     `"omega2"` instead: both generalize via partial *F*.
 #' @param effect_size_ci Logical. If `TRUE` and `effect_size != "none"`, adds
 #'   a confidence interval for the effect size derived from inversion of the
 #'   appropriate noncentral distribution (noncentral t for `"cohens_d"` /
@@ -490,7 +489,7 @@
 #' @param style A journal style: a theme name (`"jama"`, `"nejm"`,
 #'   `"lancet"`, `"annals"`, `"apa"`, `"aer"`), a
 #'   [spicy_style()] object, or `NULL` (the default). A style only
-#'   changes DEFAULTS -- any argument you pass explicitly wins over it.
+#'   changes DEFAULTS: any argument you pass explicitly wins over it.
 #'   Set `options(spicy.style = )` for document-wide scope. A theme
 #'   covers numeric formatting, the word that opens the note and the
 #'   abbreviations the note defines, not full editorial conformity;
@@ -516,13 +515,13 @@
 #'     [as.data.frame()][as.data.frame.spicy_continuous_lm_table] of the
 #'     default object returns: one row per outcome, the key columns
 #'     `variable` (the column name of the outcome) and `label` (the label
-#'     displayed), then one column per displayed column -- the means
-#'     (`"M (Female)"`, joining the symbol printed above the levels to the
-#'     level printed under it; categorical `by`) or the slope (numeric
-#'     `by`), the contrast
-#'     and its interval bounds, the test statistic, `p`, the fit
-#'     statistic, the effect size (with `es_ci_lower` / `es_ci_upper`
-#'     beside it when `effect_size_ci = TRUE`), `n`, and `Weighted n`.
+#'     displayed), then one column per displayed column. These are the
+#'     means (`"M (Female)"`, joining the symbol printed above the levels
+#'     to the level printed under it; categorical `by`) or the slope
+#'     (numeric `by`), the contrast and its interval bounds, the test
+#'     statistic, `p`, the fit statistic, the effect size (with
+#'     `es_ci_lower` / `es_ci_upper` beside it when
+#'     `effect_size_ci = TRUE`), `n`, and `Weighted n`.
 #'   \item `"long"`: one block per outcome, one row per level of `by`
 #'     (one row, `estimate_type` `"slope"` and `level` `NA`, with a
 #'     numeric `by`), with every estimate: identification (`variable`,
@@ -672,7 +671,7 @@
 #'     adjustment (partial effect sizes), the bounds use the partial
 #'     transforms instead: partial `f^2 = ncp / df2`, and for partial
 #'     `omega^2` the inversion runs at the *F*-value equivalent of the
-#'     omega squared point estimate with bounds `ncp / (ncp + df2)` --
+#'     omega squared point estimate with bounds `ncp / (ncp + df2)`,
 #'     the [effectsize::omega_squared()] `partial = TRUE` convention,
 #'     which is narrower than the partial eta squared CI because
 #'     omega squared shrinks the point estimate.
@@ -719,7 +718,7 @@
 #' Satterthwaite degrees of freedom (in `df` beside a *t*, in
 #' `df.residual` beside an *F*), which the displayed `t(df)` /
 #' `F(df1, df2)` header renders to one decimal. `"CR1"`
-#' applies the G/(G-1) correction only -- Stata's `, vce(cluster id)`
+#' applies the G/(G-1) correction only. Stata's `, vce(cluster id)`
 #' uses the larger G(N-1)/((G-1)(N-p)) factor with t(G-1) inference
 #' (clubSandwich's `"CR1S"`; exposed for `lm` fits in
 #' [table_regression()], not here), so `"CR1"` does not

@@ -56,7 +56,7 @@
 #'   values count as missing in `N_valid`, `NAs`, and `N_distinct`
 #'   (all three columns share one missing definition). If `FALSE`,
 #'   they count as valid. Either way, the declared codes remain listed
-#'   in `Values` (with their value labels when declared) -- a codebook
+#'   in `Values` (with their value labels when declared): a codebook
 #'   documents the full coding scheme. See the "Declared missing
 #'   values" section of [freq()].
 #'

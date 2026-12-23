@@ -5,11 +5,10 @@ description: >
   spicy table, from `table_regression()` to `table_categorical()`,
   `table_continuous()`, `table_continuous_lm()`, `table_outcome()`,
   `table_multiresponse()`, `table_battery()` and the survey twins: a
-  numeric body with
-  per-row identity columns, per-column metadata, per-cell status, and
-  the format specification. Filter rows programmatically, aggregate raw
-  values, or build a custom renderer -- against one schema for all of
-  them.
+  numeric body with per-row identity columns, per-column metadata,
+  per-cell status, and the format specification. Filter rows
+  programmatically, aggregate raw values, or build a custom renderer,
+  with one schema for all of them.
 output:
   html_document:
     toc: true
@@ -31,15 +30,15 @@ library(spicy)
 `table_regression()` returns a *display* representation: a character
 table with `(ref.)` annotations, en-dashes, bracketed `[LL, UL]`
 intervals, and APA-formatted p-values. That is the right thing to
-print and the right thing to publish -- and the wrong thing to
+print and the right thing to publish, and the wrong thing to
 compute on. The companion accessor `as_structured()` returns the
 *typed* view underneath: a fully numeric body, confidence intervals
 pre-split into their own columns, `NA` where a cell is structurally
 empty, plus the metadata a renderer needs to reconstruct the
 display. For regression tables it is the very contract spicy's own
 output engines (Excel, gt, tinytable, flextable, clipboard) consume
-internally -- nothing about it is second-class -- and the
-descriptive tables (`table_categorical()`, `table_continuous()`,
+internally (nothing about it is second-class), and the descriptive
+tables (`table_categorical()`, `table_continuous()`,
 `table_continuous_lm()`, `table_outcome()`, `table_multiresponse()`,
 `table_battery()`, and the survey twins `table_categorical_svy()` and
 `table_continuous_svy()`) expose the same schema, covered at the end
@@ -47,14 +46,14 @@ of this article. The tour below uses a regression table; everything
 it shows reads identically on the others.
 
 Two sibling tools serve different needs, and choosing well saves
-work. `broom::tidy()` returns the *statistical* long form -- one row
+work. `broom::tidy()` returns the *statistical* long form: one row
 per term and estimate type per model, with `estimate`, `std.error`,
 `conf.low`, `p.value`. A default table carries a single estimate
 type, so that is one row per coefficient; requesting standardized
 betas or AMEs adds a row per term for each. It is the right input
 for meta-analysis, further computation on estimates, or ggplot. `as_structured()` returns the *display
-geometry* -- rows and columns exactly as the rendered table lays
-them out, factor headers and fit statistics included -- and is the
+geometry* (rows and columns exactly as the rendered table lays
+them out, factor headers and fit statistics included) and is the
 right input for filtering what a reader will see, post-processing
 numbers in table shape, or rendering the table with an engine spicy
 does not ship. This article covers the second tool. The shared
@@ -96,11 +95,11 @@ s$body
 
 Read it against the printed table and the structure becomes
 obvious: factor header rows (`sex:`, `smoking:`) and reference
-rows carry `NA` across the statistics -- structurally empty, not
-missing data -- and the fit-statistics rows (`n`, `R²`, ...) put
+rows carry `NA` across the statistics (structurally empty, not
+missing data), and the fit-statistics rows (`n`, `R²`, ...) put
 their value in the first numeric column. What each row *is* travels
 with the row itself, in four dot-prefixed identity columns at the
-end of `body` -- never in positions you would have to track:
+end of `body`, never in positions you would have to track:
 
 ```{r indices}
 s$body[, c("Variable", ".variable", ".level", ".row_role", ".indent")]
@@ -113,9 +112,9 @@ equation of a Heckman model), `.row_role` one
 of `"coef"`, `"factor_header"`, `"level"`, `"reference"`,
 `"fit_stat"`, `"outcome"`, `"vc"`, and `.indent` the display indent
 depth. A row is addressable by `(.variable, .level)` rather than by
-its position -- and because identity is data, not indices, it
-survives whatever you do to the body: subset it, reorder it, stack
-two tables with `rbind()`, and every row still says what it is.
+its position, and because identity is data, not indices, it survives
+whatever you do to the body: subset it, reorder it, stack two tables
+with `rbind()`, and every row still says what it is.
 
 ```{r identity}
 s$body[which(s$body$.variable == "smoking"), c("Variable", ".level", "B")]
@@ -123,8 +122,8 @@ which(s$body$.row_role == "reference")
 ```
 
 `col_meta` describes each column: which token produced it, which
-model it belongs to, its display precision, and -- for p-value
-columns -- the APA style and below-threshold rule, plus per-row
+model it belongs to, its display precision, and, for p-value
+columns, the APA style and below-threshold rule, plus per-row
 `fit_stat_overrides` where a fit-statistic row departs from the
 column's precision (put to work in the renderer below).
 `format_spec` carries the global defaults (decimal mark, digits,
@@ -143,7 +142,7 @@ interval label (here, columns 4 and 5 under `95% CI`), and
 `outcome_labels_by_col`, which labels the Outcome row of a table that
 has one: models of different outcomes headed "Model 1", "Model 2", ...,
 or an explicit `outcome_labels` (empty here). `version` names the contract the
-object carries -- see *The contract* below. The complete schema,
+object carries (see *The contract* below). The complete schema,
 component by component, is in `?as_structured`.
 
 ## Filtering and aggregating
@@ -165,8 +164,8 @@ coef_rows <- which(s$body$.row_role %in% c("coef", "level"))
 s$body[coef_rows, c("Variable", "B", "95% CI: LL", "95% CI: UL")]
 ```
 
-Aggregation is just as direct -- the mean absolute coefficient, the
-range of CI widths:
+Aggregation is just as direct. Here are the mean absolute coefficient
+and the range of CI widths:
 
 ```{r aggregate}
 mean(abs(s$body$B[coef_rows]))
@@ -180,7 +179,7 @@ the interval columns compact away by default, which is why each
 model shows `B` / `SE` / `p`). Two more components become useful.
 `spanners` maps each model label to its column indices in `body`;
 `cell_status` says, cell by cell, which ones carry the reference
-en-dash -- only the models that actually contain the factor do. To
+en-dash: only the models that actually contain the factor do. To
 see it discriminate, the `Minimal` model below omits `smoking`:
 
 ```{r multi}
@@ -199,7 +198,7 @@ vapply(s2$cell_status, function(x) x[ref[2]], character(1))
 Rows 4 and 7 are the two reference rows (`Female (ref.)`,
 `No (ref.)`). All three models contain `sex`, so every column of
 row 4 is marked `"reference"`; only `Base` and `Extended` contain
-`smoking`, so on row 7 the `Minimal` columns are unmarked -- a
+`smoking`, so on row 7 the `Minimal` columns are unmarked. A
 renderer draws the reference en-dash where the status says
 `"reference"` and leaves the rest blank.
 
@@ -218,7 +217,7 @@ renderer never has to reconstruct them from the printed table.
 
 The event counts requested with `show_columns = "n_events"` print
 as `events/total`. The body keeps the numerator as a number, and the
-column's `display_cells` carries the string of each cell -- `NA`
+column's `display_cells` carries the string of each cell, `NA`
 where the number formats normally, as on the fit-statistics rows in
 that same column:
 
@@ -233,7 +232,7 @@ sc$col_meta[["Events/total"]]$display_cells
 ```
 
 Read the two together on the reference row: the level has 437
-events out of 620, and it keeps them -- the en-dash of a reference
+events out of 620, and it keeps them. The en-dash of a reference
 row means "no estimate by design", which says nothing about a
 count. A renderer that ignores `display_cells` prints a numerator
 under a header promising a ratio.
@@ -262,7 +261,7 @@ A third case is a cell that has no number to show at all, and
 `cell_status` distinguishes the two reasons. `"reference"` is the
 reference level of a factor, in that estimate block and that model.
 `"undefined"` is a statistic that applies to the row but is not
-computable -- the standard error of a variance component, or one a
+computable: the standard error of a variance component, or one a
 `re_columns` selection left out. Both display as an en-dash. A cell
 with no status whose value is `NA` is simply absent, and displays
 blank.
@@ -283,7 +282,7 @@ the coefficients and it renders the way it prints.
 Everything above extends beyond regression. The same accessor reads
 `table_categorical()`, `table_continuous()`, `table_continuous_lm()`,
 `table_outcome()`, `table_multiresponse()`, `table_battery()` and the
-survey twins, and returns the same schema -- the same identity columns, the same
+survey twins, and returns the same schema: the same identity columns, the same
 `cell_status`, the same `display_cells` mechanism for composite cells.
 A consumer written for one table reads the others.
 `table_categorical()` lays out one factor header row per variable and
@@ -307,7 +306,7 @@ sc$col_meta[["Total n"]]$total
 ```
 
 `table_continuous()` puts one row per variable, or one row per level
-of `by` — the level lives in `.level`, with role `"group"`. The
+of `by`. The level lives in `.level`, with role `"group"`. The
 `col_meta` tokens cover the `show_columns` vocabulary and add one per
 group-comparison column: `"statistic"`, `"p"`, `"es"`, `"smd"`. Those
 four are not `show_columns` values and cannot be, because every token
@@ -321,8 +320,8 @@ vapply(scn$col_meta, `[[`, character(1), "token")
 ```
 
 Cells the console builds from more than one number keep their numeric
-anchor in `body` and their printed string in `display_cells` — the
-effect size and its interval, a compact `Mdn [Q1, Q3]`, a test gloss:
+anchor in `body` and their printed string in `display_cells` (the
+effect size and its interval, a compact `Mdn [Q1, Q3]`, a test gloss):
 
 ```{r desc-composite}
 scn$col_meta$ES$display_cells
@@ -355,7 +354,7 @@ so$body[, c("Variable", ".variable", ".level", ".row_role", ".indent")]
 
 The statistics of the BLOCK sit on its header row and the statistics
 of the OUTCOME on the level rows, so a cell that is blank on one of
-them is an absence, not an undefined value -- `cell_status` stays
+them is an absence, not an undefined value. `cell_status` stays
 empty there, and is reserved for what the table itself marks:
 
 ```{r desc-outcome-blanks}
@@ -367,7 +366,7 @@ so$body[, c("Variable", "M", "p")]
 The structured view carries everything a renderer needs. A compact
 `knitr::kable()` rendering takes a few lines: each column formats at
 its `col_meta` precision, and the `fit_stat_overrides` seen earlier
-supply the per-row exceptions -- that is what renders the `n` row as
+supply the per-row exceptions. That is what renders the `n` row as
 `1175` rather than `1175.00`:
 
 ```{r kable}
@@ -402,15 +401,14 @@ render_kable <- function(tbl) {
 render_kable(tbl)
 ```
 
-Anything more ambitious -- a `DT::datatable()` with significant
-rows highlighted, a LaTeX booktabs layout, an HTML widget --
-follows the same pattern: `body` for the cells, `col_meta` for
-per-column formatting, `.row_role` / `.indent` for styling regions,
-`cell_status` for the cells no number expresses, and
-`format_spec` for the global conventions. The note and title stay
-available on the original object (`attr(tbl, "note")`,
-`attr(tbl, "title")`), so a custom renderer can reproduce spicy's
-self-documenting footer verbatim.
+Anything more ambitious (a `DT::datatable()` with significant
+rows highlighted, a LaTeX booktabs layout, an HTML widget) follows the
+same pattern: `body` for the cells, `col_meta` for per-column
+formatting, `.row_role` / `.indent` for styling regions, `cell_status`
+for the cells no number expresses, and `format_spec` for the global
+conventions. The note and title stay available on the original object
+(`attr(tbl, "note")`, `attr(tbl, "title")`), so a custom renderer can
+reproduce spicy's self-documenting footer verbatim.
 
 ## The contract
 
@@ -430,21 +428,21 @@ Three properties make the structured view safe to build on:
   tier of the API (see `?spicy`, section *API stability*). The rule
   the contract actually keeps in the `0.y` series is this: nothing
   ever changes *silently*. Components are added by default; when one
-  must be removed or reshaped -- as version 3 did with the row-index
+  must be removed or reshaped (as version 3 did with the row-index
   vectors, and version 4 with the `v_digits` key of a categorical
-  table -- the removal is announced under *Breaking changes* in
+  table), the removal is announced under *Breaking changes* in
   `NEWS.md` with its replacement named, and the version guard below
   turns any version mismatch into an error instead of a wrong table.
 * **Version guard.** `version` names the contract an object
-  carries; it is `4` here. A table built by a spicy that speaks a
-  different contract -- older or newer -- is refused rather than
+  carries; it is `5` here. A table built by a spicy that speaks a
+  different contract, older or newer, is refused rather than
   mis-read, with the correspondence between the two named in the
   error. Objects from before the structured view existed are
   refused outright.
 
 
-For the statistical long form -- estimates with standard errors and
+For the statistical long form (estimates with standard errors and
 unformatted p-values, one row per term and estimate type across
-models -- reach for `broom::tidy()` on the same object; for one-line model summaries,
-`broom::glance()`. The three views are built from the same frames,
-so their numbers always agree.
+models), reach for `broom::tidy()` on the same object; for one-line
+model summaries, `broom::glance()`. The three views are built from the
+same frames, so their numbers always agree.

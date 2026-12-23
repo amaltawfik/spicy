@@ -62,7 +62,7 @@ table_categorical(
 syntax and character vectors of column names. When omitted,
 defaults to every eligible categorical column in \code{data}: factor,
 character, logical, and labelled (\code{haven} / \code{labelled}) columns,
-excluding the \code{by} column -- matching the select-less defaults of
+excluding the \code{by} column, matching the select-less defaults of
 \code{\link[=table_continuous]{table_continuous()}} and \code{\link[=table_continuous_lm]{table_continuous_lm()}}. An explicit
 \code{select} is taken verbatim (numeric columns included), so
 numeric-coded categorical variables can still be tabulated by
@@ -184,7 +184,7 @@ how many answers are missing; a table that computes a statistic
 removes them by default and counts them in the note (see
 \code{\link[=table_continuous]{table_continuous()}}). This table counts, so \code{FALSE} (the default)
 displays the missing values as a dedicated \code{"(Missing)"} level (and,
-under \code{by}, a \code{"(Missing)"} group column) -- the field convention for
+under \code{by}, a \code{"(Missing)"} group column), the field convention for
 descriptive tables (gtsummary's "Unknown" row, janitor's \code{NA} row;
 see the Epidemiologist R Handbook, Descriptive tables). Under the
 default \code{percent_base = "valid"}, the row shows their count and no
@@ -320,14 +320,14 @@ other table functions. Defaults to \code{2}.}
 \item{assoc_measure}{Which association measure to report alongside the
 \emph{p}-value. Accepts four input shapes:
 \itemize{
-\item \code{"none"} -- drop the column entirely.
-\item \code{"auto"} (the default) -- pick a measure per row variable based
+\item \code{"none"}: drop the column entirely.
+\item \code{"auto"} (the default): pick a measure per row variable based
 on the variable type: a 2x2 table (binary row variable
 vs. binary \code{by}) uses \strong{\code{phi}}, a pair of ordered factors uses
 \strong{\code{tau_b}}, every other case uses \strong{\code{cramer_v}}.
 \item a single string from
-\code{c("cramer_v", "phi", "gamma", "tau_b", "tau_c", "somers_d", "lambda")}
--- applied uniformly to every row variable.
+\code{c("cramer_v", "phi", "gamma", "tau_b", "tau_c", "somers_d", "lambda")}:
+applied uniformly to every row variable.
 \item a character vector with one entry per row variable. Both
 \strong{named} (\code{c(smoking = "phi", health = "tau_b")}, recommended;
 unnamed variables fall back to \code{"auto"}) and \strong{unnamed}
@@ -600,7 +600,7 @@ disclosure line (\verb{Declared missing values removed: ...}). If
 \item{style}{A journal style: a theme name (\code{"jama"}, \code{"nejm"},
 \code{"lancet"}, \code{"annals"}, \code{"apa"}, \code{"aer"}), a
 \code{\link[=spicy_style]{spicy_style()}} object, or \code{NULL} (the default). A style only
-changes DEFAULTS -- any argument you pass explicitly wins over it.
+changes DEFAULTS: any argument you pass explicitly wins over it.
 Set \code{options(spicy.style = )} for document-wide scope. A theme
 covers numeric formatting, the word that opens the note and the
 abbreviations the note defines, not full editorial conformity;
@@ -625,9 +625,9 @@ auto-prints the styled ASCII table at the console while
 the table).
 \item \code{"data.frame"}: the displayed table with its numbers, what
 \link[=as.data.frame.spicy_categorical_table]{as.data.frame()} of the
-default object returns: one row per printed row -- the header row
+default object returns: one row per printed row (the header row
 of each variable, which carries its \emph{p}-value and its association
-measure, then one row per level. The key columns are \code{variable}
+measure, then one row per level). The key columns are \code{variable}
 (the column name), \code{label} (the label the rows display for it,
 see \code{labels}), \code{level} and \code{.row_role} (\code{"factor_header"},
 \code{"level"}, \code{"missing"} for the row of missing values the table
@@ -887,7 +887,7 @@ the denominator: the Bernoulli variance \eqn{p(1-p)} at \emph{n}, not
 knowing for a \strong{logical} variable: spicy displays \code{TRUE} then
 \code{FALSE}, so the sign is taken on \code{FALSE}, where \code{tableone} and
 \code{cobalt} coerce with \code{factor()} (\code{FALSE}, \code{TRUE}) and take it on
-\code{TRUE} -- the same magnitude with the opposite sign. Convert to a
+\code{TRUE}, the same magnitude with the opposite sign. Convert to a
 factor with the level order you want if the direction matters.
 
 For three or more categories it is the multivariate form of Yang
@@ -911,7 +911,7 @@ Two profiles with \strong{no category in common} have an infinite
 standardized distance. The pseudo-inverse would quietly publish a
 finite number there, so the cell is an en-dash and a classed
 warning says why. The same applies when each group is constant on
-a different category, where the naive route publishes \code{0} --
+a different category, where the naive route publishes \code{0}, that is,
 "perfectly balanced" for the most imbalanced variable possible.
 
 Conventions shared with \code{\link[=table_continuous]{table_continuous()}}: exactly two groups
@@ -920,7 +920,7 @@ cases on the observed groups, so a \code{drop_na = FALSE} "(Missing)"
 level is displayed and never enters the diagnostic; no confidence
 interval and no p-value, by design. Under \code{weights} the profiles
 are the weighted proportions, which makes this column agree with
-both the frequency and the survey-design readings -- a profile of
+both the frequency and the survey-design readings: a profile of
 proportions is invariant to a global rescaling of the weights, so
 \code{rescale} cannot move it. (Only the continuous arm has a
 convention to choose there.)
@@ -943,7 +943,7 @@ packages per output engine are documented under \verb{@param align},
 
 Counts are displayed as integers: weighted counts are rounded
 (ties half to even, the R convention) at display time only, in
-cells and margins alike -- the SPSS Crosstabs convention. Cells
+cells and margins alike, the SPSS Crosstabs convention. Cells
 and margins are rounded independently, so small display
 discrepancies are possible (e.g. two cells of exactly 0.5 each
 display as \code{0} while their \code{Total} of 1.0 displays as \code{1}). The
@@ -966,12 +966,12 @@ declared codes into \code{NA} on import.
 
 spicy honors the declaration by default (\code{user_na = TRUE}):
 declared missing values are excluded from every statistic exactly
-like \code{NA} -- valid percentages, means, chi-squared tests,
-association measures, row-wise summaries, and group definitions --
-but they are not erased from display. \code{\link[=freq]{freq()}} lists each observed
-declared value as its own row of the Missing block, with its value
-label; \code{\link[=cross_tab]{cross_tab()}}, \code{\link[=table_categorical]{table_categorical()}}, and
-\code{\link[=table_continuous]{table_continuous()}} disclose the exclusion in the table note
+like \code{NA} (valid percentages, means, chi-squared tests, association
+measures, row-wise summaries, and group definitions), but they are
+not erased from display. \code{\link[=freq]{freq()}} lists each observed declared value
+as its own row of the Missing block, with its value label;
+\code{\link[=cross_tab]{cross_tab()}}, \code{\link[=table_categorical]{table_categorical()}}, and \code{\link[=table_continuous]{table_continuous()}}
+disclose the exclusion in the table note
 (\verb{Declared missing values removed: 2 for x.}); \code{\link[=varlist]{varlist()}} counts
 them as missing in \code{N_valid} / \code{NAs} / \code{N_distinct} while still
 listing the declared codes in \code{Values}; \code{\link[=code_book]{code_book()}} counts them in

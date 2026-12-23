@@ -134,15 +134,15 @@ character column name, or a numeric vector of length \code{nrow(data)}.
 Weights must be non-negative and finite; rows with \code{NA} or zero
 weight leave every statistic (including \code{Min} / \code{Max}) and \code{NA}
 weights are disclosed in the table note. The weighted formulas
-follow the frequency-expansion convention -- see the \strong{Weights}
-section. The weighted table names its weights in the note
+follow the frequency-expansion convention (see the \strong{Weights}
+section). The weighted table names its weights in the note
 ("Statistics weighted by ..."). Group tests and effect sizes are
 not computed under weights: use \code{\link[=table_continuous_lm]{table_continuous_lm()}} for
 weighted comparisons.}
 
 \item{rescale}{Logical. If \code{TRUE}, weights are first normalized so
 that they sum to the number of observations used for each
-variable -- the same \code{rescale} grammar as \code{\link[=table_categorical]{table_categorical()}}.
+variable, the same \code{rescale} grammar as \code{\link[=table_categorical]{table_categorical()}}.
 This is the
 sampling-weights reading: results become invariant to the scale
 of the weights, and the weighted SD then equals Stata's
@@ -257,7 +257,7 @@ pastes as text next to an unpadded number).
 \code{"center"} and \code{"right"} reach the \code{excel} output too. \code{"decimal"}
 does not: Excel cells are written unpadded, because cell-string
 padding does not align decimals under a proportional font, so the
-workbook keeps the engine's own convention instead -- counts and
+workbook keeps the engine's own convention instead: counts and
 the \emph{p}-value right-aligned, the other numeric columns centered.
 Same default and same three values as \code{\link[=table_continuous_lm]{table_continuous_lm()}},
 whose \code{excel} output still uses that convention at every \code{align}.}
@@ -416,7 +416,7 @@ of \code{\link[=freq]{freq()}}.}
 \item{style}{A journal style: a theme name (\code{"jama"}, \code{"nejm"},
 \code{"lancet"}, \code{"annals"}, \code{"apa"}, \code{"aer"}), a
 \code{\link[=spicy_style]{spicy_style()}} object, or \code{NULL} (the default). A style only
-changes DEFAULTS -- any argument you pass explicitly wins over it.
+changes DEFAULTS: any argument you pass explicitly wins over it.
 Set \code{options(spicy.style = )} for document-wide scope. A theme
 covers numeric formatting, the word that opens the note and the
 abbreviations the note defines, not full editorial conformity;
@@ -477,8 +477,8 @@ gives the marginal summary of the whole analytic sample.
 Several continuous variables across \emph{one} grouping is
 \code{\link[=table_continuous]{table_continuous()}} (\verb{select = }, \verb{by = }). One continuous variable
 across one or several groupings is this function. A single \code{select} is
-legitimate here -- it is the natural way in when you know more
-groupings are coming -- but with several outcomes and one grouping,
+legitimate here (it is the natural way in when you know more
+groupings are coming), but with several outcomes and one grouping,
 the sibling is the table you want.
 }
 
@@ -494,7 +494,7 @@ would name nothing.
 \section{Weights}{
 \code{weights} applies the frequency-expansion convention of the family:
 all weights 1 reproduces the unweighted table, and integer weights
-reproduce the STATISTICS of the data duplicated that many times --
+reproduce the STATISTICS of the data duplicated that many times.
 \code{n} stays the raw count of rows that carried the weights. Rows
 with a missing or zero weight leave the analytic sample; the note
 counts the missing ones.
@@ -505,7 +505,7 @@ weights are normalized to sum to the sample size. See the Weights
 section of \code{\link[=table_continuous]{table_continuous()}} for the choice in full.
 
 \code{rescale = TRUE} normalizes the weights over the outcome's whole
-surviving sample, once, never per level -- a per-level rescale
+surviving sample, once, never per level: a per-level rescale
 would destroy the relative weights across levels, which is the
 entire information a sampling weight carries into this table. The
 means are unchanged by it; the standard deviations move, because
@@ -547,8 +547,8 @@ for X in G.", X the label of the outcome and G the level). The
 \section{The \code{Overall} row}{
 \code{overall = TRUE} puts the marginal summary of the whole analytic
 sample on the first row. Under the default \code{drop_na = FALSE} the
-levels of every block partition that sample -- the \code{(Missing)}
-display level included -- so each block's counts add up to the
+levels of every block partition that sample (the \code{(Missing)}
+display level included), so each block's counts add up to the
 \code{Overall} count exactly, which is what makes it a usable
 denominator.
 
@@ -570,7 +570,7 @@ enumeration. Negation (\code{select = -c(x, y)}) is not recommended: it
 sweeps in every remaining column, and a numeric one becomes a block
 with one LEVEL per distinct value, in ascending order. A
 variable producing more than 20 levels raises a warning for that
-reason -- an arbitrary threshold, but a sixty-row block where a
+reason. The threshold is arbitrary, but a sixty-row block where a
 reader expects a handful of categories is not a table.
 
 A \code{haven_labelled} column used as \code{select} names its levels by their

@@ -381,7 +381,7 @@
 #' @details
 #' # What the columns are
 #'
-#' `n` is the *observed* count -- the number of rows in the sample, not
+#' `n` is the *observed* count: the number of rows in the sample, not
 #' an estimated population size. `%` is the estimated percentage
 #' *within* its column: without `by` it is the distribution of the
 #' variable in the population, with `by` the distribution inside that
@@ -435,7 +435,7 @@
 #' level are descriptive, and neither belongs to the null hypothesis.
 #' The p-value is therefore the same whether `drop_na` shows those rows
 #' or removes them, and the intervals beside it describe the same
-#' domain -- the two families test the same table.
+#' domain: the two families test the same table.
 #'
 #' `"Chisq"` shows the p-value only: survey adjusts the statistic in
 #' the `"F"` branch and only the p-value in the `"Chisq"` one, so the
@@ -490,7 +490,7 @@
 #'
 #' This function is **stabilizing** in the sense `?spicy` defines: the
 #' names of its design-specific arguments may still be tightened
-#' before 1.0 -- with a `NEWS.md` entry -- but the behavior does not
+#' before 1.0, with a `NEWS.md` entry, but the behavior does not
 #' change silently. It was experimental through 0.13; the shape of the
 #' table has held across the cycle, so it now moves on the parent
 #' family's clock rather than its own. The numbers themselves are

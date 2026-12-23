@@ -4,14 +4,14 @@
 \alias{table_regression_tokens}
 \title{Column and fit-statistic tokens in table_regression()}
 \description{
-Two vector arguments -- \code{show_columns} and \code{show_fit_stats} --
+Two vector arguments (\code{show_columns} and \code{show_fit_stats})
 accept named tokens that select \strong{what} to display and in
 \strong{what order}. All tokens are lowercase
 (snake_case for compound tokens). Group tokens
 (\code{"all_b"}, \code{"all_ame"}, ...) expand to a fixed vector of
 atomic tokens; see \code{show_columns} below.
 }
-\section{\code{show_columns} -- per-coefficient columns}{
+\section{\code{show_columns}: per-coefficient columns}{
 \if{latex}{\out{\raggedright{}}}Each token = one displayed column.
 
 \itemize{
@@ -37,21 +37,20 @@ gives the degrees of freedom of each AME's t test (the
 Satterthwaite df under \code{vcov = "CR2"}), under the header of
 \code{"df"} and with its rules: blank under a z test, refused when no
 AME of the table has a t test.
-\item Partial effect sizes -- \code{lm} only: \code{"partial_f2"},
+\item Partial effect sizes (\code{lm} only): \code{"partial_f2"},
 \code{"partial_eta2"}, \code{"partial_omega2"}, each with a paired
 \verb{_ci} companion (\code{"partial_f2_ci"}, \code{"partial_eta2_ci"},
 \code{"partial_omega2_ci"}).
-\item Term-level test -- \code{lm}, \code{glm}, \code{coxph}, \code{survreg}, \code{polr}
-and mixed-effects models:
-\code{"partial_chi2"} and its twin \code{"partial_f"}, the term-level
-test. By default (\code{partial_type = "II"}) each term is tested
-under the marginality-respecting hypothesis that excludes any
-higher-order interaction containing it (the
-\code{car::Anova(type = 2)} convention), so the value does not
-depend on the factor coding. \code{partial_type = "III"} keeps the
-interactions and tests the term in a sum-to-zero coding (see
-\code{partial_type} in \code{\link[=table_regression]{table_regression()}}). For \code{glm} the term-level
-test is
+\item Term-level test (\code{lm}, \code{glm}, \code{coxph}, \code{survreg}, \code{polr}
+and mixed-effects models): \code{"partial_chi2"} and its twin
+\code{"partial_f"}, the term-level test. By default
+(\code{partial_type = "II"}) each term is tested under the
+marginality-respecting hypothesis that excludes any higher-order
+interaction containing it (the \code{car::Anova(type = 2)} convention),
+so the value does not depend on the factor coding.
+\code{partial_type = "III"} keeps the interactions and tests the term
+in a sum-to-zero coding (see \code{partial_type} in
+\code{\link[=table_regression]{table_regression()}}). For \code{glm} the term-level test is
 the F that \code{anova(reduced, full, test = "F")} reports when the
 dispersion is estimated, the likelihood-ratio chi-square
 otherwise: \code{"partial_f"},
@@ -158,30 +157,29 @@ model are a family of their own, one test per term, and the note
 gives that adjustment under the header of the column. In
 \code{\link[=p_adjust_tables]{p_adjust_tables()}}, they form a family of their own over the
 regression tables that show the column.
-\item Variance explained per fit -- \code{lm} only: \code{"r2"},
-\code{"adj_r2"}. Like \code{"n"}, these are \emph{per-fit} columns: they are
-populated by \code{\link[=table_regression_uv]{table_regression_uv()}} screens, where each
-predictor block is its own model (its value on the predictor's
-row, or on the header row of a factor) and the \eqn{R^2}{R^2}
-answers "how much of the outcome does this predictor explain
-on its own". A model whose \eqn{R^2}{R^2} is a single
-model-level number drops the column and reports it in the
-fit-statistics rows instead (the \code{"r2"} / \code{"adj_r2"} tokens of
-\code{show_fit_stats}, on by default for \code{lm}). Refused for classes
-with no least-squares variance partition (\code{glm}, \code{coxph},
-...), where only competing pseudo-\eqn{R^2}{R^2} measures
-exist: name the one you want in \code{show_fit_stats}.
-\item Sample columns: \code{"n"} -- per-row n, headed "n", populated by
+\item Variance explained per fit (\code{lm} only): \code{"r2"}, \code{"adj_r2"}.
+Like \code{"n"}, these are \emph{per-fit} columns: they are populated by
+\code{\link[=table_regression_uv]{table_regression_uv()}} screens, where each predictor block is
+its own model (its value on the predictor's row, or on the header
+row of a factor) and the \eqn{R^2}{R^2} answers "how much of the
+outcome does this predictor explain on its own". A model whose
+\eqn{R^2}{R^2} is a single model-level number drops the column
+and reports it in the fit-statistics rows instead (the \code{"r2"} /
+\code{"adj_r2"} tokens of \code{show_fit_stats}, on by default for \code{lm}).
+Refused for classes with no least-squares variance partition
+(\code{glm}, \code{coxph}, ...), where only competing pseudo-\eqn{R^2}{R^2}
+measures exist: name the one you want in \code{show_fit_stats}.
+\item Sample columns: \code{"n"}, the per-row n, headed "n", populated by
 \code{\link[=table_regression_uv]{table_regression_uv()}} screens (each predictor block is its
 own fit); models without per-row n data drop the column.
-\code{"n_events"} -- outcome event counts as \code{events/total}, per
+\code{"n_events"}, the outcome event counts as \code{events/total}, per
 factor level (reference row included) and model totals on
 continuous rows, computed on each model's own estimation
 sample (STROBE item 16's "data behind the measures of association";
 NEJM-style \verb{no. of events/total no.}). Binary (binomial)
-outcomes and right-censored \code{coxph} fits -- other models
+outcomes and right-censored \code{coxph} fits only. Other models
 raise \code{spicy_invalid_input}.
-\item Survival estimands -- \code{coxph} and \code{survreg}: \code{"rmst"},
+\item Survival estimands (\code{coxph} and \code{survreg}): \code{"rmst"},
 \code{"rmst_se"}, \code{"rmst_ci"}, \code{"rmst_p"} (restricted-mean-
 survival-time difference over \verb{[0, tau]}) and
 \code{"risk_diff"}, \code{"risk_diff_se"}, \code{"risk_diff_ci"},
@@ -253,7 +251,7 @@ raises a \code{spicy_caveat} warning: its differences compare nothing.
 \code{inline()} cites a statistic of a model: \code{inline(tbl, "aic", model = 2)}. \code{\link[=table_regression_uv]{table_regression_uv()}} refuses the token.
 }
 
-\section{\code{show_fit_stats} -- model-level rows below the coefficients}{
+\section{\code{show_fit_stats}: model-level rows below the coefficients}{
 \if{latex}{\out{\raggedright{}}}\itemize{
 \item Counts: \code{"nobs"}, \code{"weighted_nobs"}, \code{"n_events"} (Cox
 models: number of events, reported alongside \code{n} per the
@@ -324,13 +322,12 @@ of survey's \code{extractAIC}, the sum of the Rao-Scott eigenvalues).
 Opt-in and distinct from \code{"aic"}, which reports the design-based
 AIC of Lumley & Scott (2015). Blank for other classes.
 \item Bayesian fits only: \code{"r2_bayes"} (posterior-median
-Bayesian \eqn{R^2}{R^2}, Gelman et al. 2019 -- in the
-all-Bayesian default), \code{"elpd_loo"} and \code{"looic"} (PSIS-LOO
-expected log predictive density and its deviance-scale twin,
-Vehtari et al. 2017; opt-in, a few seconds per model; the
-footer discloses the elpd standard error), and \code{"waic"}
-(Watanabe-Akaike; PSIS-LOO is generally preferred). See
-\link{table_regression_bayesian}.
+Bayesian \eqn{R^2}{R^2}, Gelman et al. 2019, in the all-Bayesian
+default), \code{"elpd_loo"} and \code{"looic"} (PSIS-LOO expected log
+predictive density and its deviance-scale twin, Vehtari et al.
+2017; opt-in, a few seconds per model; the footer discloses the
+elpd standard error), and \code{"waic"} (Watanabe-Akaike; PSIS-LOO is
+generally preferred). See \link{table_regression_bayesian}.
 \item Negative-binomial dispersion. NB2 fits (\code{MASS::glm.nb},
 \code{lme4::glmer.nb}, \code{fixest::fenegbin}, \code{mgcv::gam} with \code{nb()},
 \code{pscl::zeroinfl} and \code{pscl::hurdle} with \code{dist = "negbin"}, whose
@@ -374,14 +371,14 @@ so the parameter is not a single number. Those covariates are
 shown as a block of rows instead (\code{show_components}): \code{Precision}
 for a betareg \code{y ~ x | z} and a \code{beta_family()} \code{dispformula},
 \code{Dispersion} for the other \code{glmmTMB} families.
-\item GEE (\code{geepack::geeglm} only): \code{"qic"} and \code{"qicu"} -- the
+\item GEE (\code{geepack::geeglm} only): \code{"qic"} and \code{"qicu"}, the
 quasi-likelihood information criteria (Pan 2001; QIC for
 working-correlation choice, QICu for covariate choice) via
 \code{\link[geepack:QIC]{geepack::QIC()}}, computed only when requested (QIC silently
-refits the independence working model); \code{"scale"} -- the
+refits the independence working model); \code{"scale"}, the
 estimated scale (dispersion) parameter, shown only when the
 fit estimated it (blank under \code{scale.fix = TRUE}, matching
-geepack's own summary); \code{"max_cluster_size"} -- the largest
+geepack's own summary); \code{"max_cluster_size"}, the largest
 cluster in the estimation sample (on by default with
 \code{"n_groups"}, which renders the \verb{Groups (<id>)} cluster count).
 Cluster statistics count the clusters geepack itself used
@@ -389,20 +386,18 @@ Cluster statistics count the clusters geepack itself used
 always describe the displayed sandwich inference.
 Refused when no model in the table is a geeglm fit; the
 likelihood-based tokens (\code{"aic"}, pseudo-\eqn{R^2}{R^2}, ...)
-are refused in return for all-GEE tables -- quasi-likelihood
+are refused in return for all-GEE tables: quasi-likelihood
 has no likelihood.
 \item Absorbed fixed effects (\code{fixest} fits, and \code{estimatr} fits
 built with \verb{fixed_effects =}): \code{"fixed_effects"} renders a
-\verb{Fixed effects:} block at the top of the fit statistics --
+\verb{Fixed effects:} block at the top of the fit statistics,
 one Yes / No row per absorbed factor (the \code{etable} / \code{esttab}
-convention), blank cells for models without the concept in
-mixed tables -- and is on by default for both.
-Varying-slope-only factors (\code{Origin[[x]]}) absorb no
-intercept: they read No when another model absorbs that
-factor, and contribute no row otherwise.
-\code{"within_r2"} is the FE-partialed within
-R-squared (a default for \code{feols}, except an IV one; opt-in
-for \code{estimatr};
+convention) and blank cells for models without the concept in
+mixed tables, and is on by default for both. Varying-slope-only
+factors (\code{Origin[[x]]}) absorb no intercept: they read No when
+another model absorbs that factor, and contribute no row
+otherwise. \code{"within_r2"} is the FE-partialed within R-squared (a
+default for \code{feols}, except an IV one; opt-in for \code{estimatr};
 a fixest GLM reports McFadden's or the deviance R-squared
 instead). Both tokens are refused when no model in the table
 absorbs fixed effects, \code{"within_r2"} except beside a panel model.

@@ -35,8 +35,8 @@ spicy_style(
 spicy_style_names()
 }
 \arguments{
-\item{base}{Optional theme to start from -- a theme name or another
-\code{spicy_style} -- whose levers the arguments below override. This
+\item{base}{Optional theme to start from (a theme name or another
+\code{spicy_style}), whose levers the arguments below override. This
 is the composition escape hatch: \code{spicy_style("lancet", ci_sep = " to ")} is The Lancet's rules with one of them changed.
 The theme's provenance travels with the result and names the
 levers you overrode, so a modified theme never passes for the
@@ -166,8 +166,8 @@ a table's note (a hyphen before a digit, after a space, \code{=}, \code{(}, \cod
 \verb{,} or \verb{;}: a date or \code{N-1} keep theirs), not to the labels, the codes
 of a codebook or the headers. LaTeX sets the sign in math mode, which
 every engine and font has. The outputs whose text is copied or read
-back keep the hyphen-minus -- the data frame, the console,
-\code{output = "excel"}, \code{"clipboard"}, markdown and the long output: a
+back keep the hyphen-minus (the data frame, the console,
+\code{output = "excel"}, \code{"clipboard"}, markdown and the long output): a
 spreadsheet or a parser reads a minus sign as text, not as part of a
 number. A printed table pasted into a spreadsheet therefore gives
 text; build it with \code{minus_sign = "ascii"} for that use. No theme
@@ -231,32 +231,32 @@ shows it. \code{spicy_style_names()} returns the character vector of
 available theme names.
 }
 \description{
-A \emph{style} is a small set of number-formatting rules -- how many
+A \emph{style} is a small set of number-formatting rules (how many
 decimals a p-value gets, where it bottoms out, whether it keeps its
 leading zero, what the decimal mark is, how a confidence interval is
-written -- with the word that opens the note under the table and the
+written) with the word that opens the note under the table and the
 abbreviations that note defines.
 \code{spicy_style()} composes one by hand; the named themes
-(\code{"jama"}, \code{"nejm"}, \code{"lancet"}, \code{"annals"}, \code{"apa"}, \code{"aer"} --
-\code{spicy_style_names()} returns the list) are pre-composed ones, each
-encoding rules taken verbatim from an official document of the
-institution.
+(\code{"jama"}, \code{"nejm"}, \code{"lancet"}, \code{"annals"}, \code{"apa"}, \code{"aer"}, listed
+by \code{spicy_style_names()}) are pre-composed ones, each encoding rules
+taken verbatim from an official document of the institution.
 }
 \details{
-A style is accepted by the \code{style} argument of the nine table
-functions (\code{\link[=table_categorical]{table_categorical()}}, \code{\link[=table_categorical_svy]{table_categorical_svy()}},
+A style is accepted by the \code{style} argument of the table functions
+(\code{\link[=table_categorical]{table_categorical()}}, \code{\link[=table_categorical_svy]{table_categorical_svy()}},
 \code{\link[=table_continuous]{table_continuous()}}, \code{\link[=table_continuous_svy]{table_continuous_svy()}},
-\code{\link[=table_continuous_lm]{table_continuous_lm()}}, \code{\link[=table_outcome]{table_outcome()}}, \code{\link[=table_multiresponse]{table_multiresponse()}},
-\code{\link[=table_regression]{table_regression()}} and \code{\link[=table_regression_uv]{table_regression_uv()}}), either as a theme
-name or as the object returned here, and by
-\code{options(spicy.style = )} for document-wide scope.
+\code{\link[=table_continuous_lm]{table_continuous_lm()}}, \code{\link[=table_outcome]{table_outcome()}}, \code{\link[=table_outcome_svy]{table_outcome_svy()}},
+\code{\link[=table_multiresponse]{table_multiresponse()}}, \code{\link[=table_battery]{table_battery()}}, \code{\link[=table_battery_svy]{table_battery_svy()}},
+\code{\link[=table_regression]{table_regression()}}, \code{\link[=table_regression_uv]{table_regression_uv()}} and
+\code{\link[=table_regression_outcomes]{table_regression_outcomes()}}), either as a theme name or as the
+object returned here, and by \code{options(spicy.style = )} for
+document-wide scope.
 }
 \section{What a theme claims, and what it does not}{
 A theme covers \strong{numeric formatting conformity}, the word that opens
 the table note, the abbreviations that note defines, where the sample
 size goes and, in English, how the mean and the median are headed,
-\strong{only} --
-not full editorial conformity. It does not check reporting
+\strong{only}, not full editorial conformity. It does not check reporting
 guidelines, table structure, footnote symbols, units, or anything else
 a journal's instructions ask of a manuscript. Each theme below
 lists the exact rules it encodes, with the sentence it encodes them
@@ -268,8 +268,8 @@ theme, always: \code{table_regression(fit, style = "lancet", digits = 3)}
 is a Lancet table with three decimals. One consequence worth
 stating: typing \code{p_digits} is a request for that many decimals on
 every p-value, so it also switches off the theme's own ways of
-choosing p-precision -- \code{p_bands}, \code{p_sigfig}, and the \code{p_floor}
-derived from them. The leading-zero rule is orthogonal and stays.
+choosing p-precision (\code{p_bands}, \code{p_sigfig}, and the \code{p_floor}
+derived from them). The leading-zero rule is orthogonal and stays.
 }
 
 \section{Resolution order}{
@@ -283,7 +283,7 @@ the same lever.
 \section{The language's locale}{
 A language brings its typography with it, at the bottom of that
 order. \code{options(spicy.language = "fr")} is therefore one gesture
-for a coherent French report table -- French words, and numbers
+for a coherent French report table, with French words and numbers
 written the French way: comma decimal mark, and the leading zero
 French typography keeps on a p-value (\verb{0,003}). "La virgule est
 utilisée pour séparer les unités des décimales" (European Union,
@@ -302,17 +302,17 @@ locale reaches the exploration pair as well:
 \code{freq()} and \code{cross_tab()} have no style layer, so the language
 sets the DEFAULT of their \code{decimal_mark} and nothing else. An
 argument you type still wins. The leading zero of a p-value works
-the same way in both worlds: its DEFAULT follows the mark -- a
-comma keeps it (\verb{0,003}), a point drops it (\code{.003}) -- and
-\code{p_style} is the explicit lever that overrides that default
-wherever there is one, which is why a theme's rule survives any
-mark in the \verb{table_*()} families while the pair, having no such
-lever, always follows its mark.
+the same way in both worlds: its DEFAULT follows the mark. A
+comma keeps it (\verb{0,003}), a point drops it (\code{.003}), and \code{p_style} is
+the explicit lever that overrides that default wherever there is one,
+which is why a theme's rule survives any mark in the \verb{table_*()}
+families while the pair, having no such lever, always follows its
+mark.
 
 A theme composes with a locale rather than fighting it, because a
 theme encodes only what its own source states: \code{"jama"} fixes no
 decimal mark, so JAMA under a French language gives JAMA's p-value
-rules and the French comma. Where the two do meet, the theme wins --
+rules and the French comma. Where the two do meet, the theme wins:
 you asked for it by name. \code{"lancet"} keeps its midline decimal
 point; \code{"apa"} keeps its missing leading zero, which under a comma
 prints \verb{,003}, a form the SI brochure forbids. That is the price of
@@ -320,7 +320,7 @@ an explicit gesture; to keep APA's other rules and restore the
 zero, compose the way out yourself:
 \code{style = spicy_style("apa", p_style = "standard")}. One lever bends
 the other way: a theme's \code{", "} interval separator was sourced
-under a dot mark, and under a comma mark it would BE the mark -- so
+under a dot mark, and under a comma mark it would BE the mark, so
 it yields to the derived \code{"; "}, exactly as the French adaptations
 of APA style themselves write (\verb{[3,45; 6,78]}). Any other
 separator (\code{" to "}, an en dash) is unambiguous and stays.
@@ -329,14 +329,14 @@ An argument beats both, which is the escape hatch for a bilingual
 table: \code{decimal_mark = "."} under a French language gives French
 words and a decimal point. It moves only the mark: the p-value
 keeps the locale's leading zero (\code{0.003}), because \code{p_style} is a
-style lever with no argument of its own --
+style lever with no argument of its own.
 \code{style = spicy_style(p_style = "apa")} drops it again.
 
 See \code{\link[=spicy_labels]{spicy_labels()}} for the language option itself.
 }
 
 \section{Themes}{
-\subsection{\code{"jama"} -- JAMA / JAMA Network}{
+\subsection{\code{"jama"}: JAMA / JAMA Network}{
 
 Source: \emph{Instructions for Table Creation}, JAMA Network author
 document, undated (PDF file created 23 February 2016)
@@ -346,7 +346,7 @@ consulted 2026-08-14.
 Encoded:
 \itemize{
 \item p-values on two decimals, three below \code{.01}, floored at
-\verb{<.001}, with no leading zero -- "All P values should be
+\verb{<.001}, with no leading zero: "All P values should be
 reported to exact numbers to 2 digits past the decimal point,
 regardless of statistical significance. For values lower than
 .01, present the P value to 3 digits. Express any values lower
@@ -361,13 +361,13 @@ expressing the 3 values related to probability: P,
 another statistic: "But: \eqn{\kappa}{kappa} = 0.87"). The rule
 holds under a comma: P = ,16 in French.
 \item no lead-in word before the note under the table
-(\code{note_label = ""}) -- the \emph{AMA Manual of Style}, 11th edition
+(\code{note_label = ""}). The \emph{AMA Manual of Style}, 11th edition
 (2020), section 4.1.4.10, gives table footnotes none: a footnote
 on the whole table is called by a letter "placed after the table
 title".
 \item the abbreviations of the note on its first line,
 \verb{Abbreviations: HR, hazard ratio; OR, odds ratio.}, in alphabetical
-order, \verb{Abbreviation:} for one -- section 4.1.4.10 again: that
+order, \verb{Abbreviation:} for one. Section 4.1.4.10 again: that
 footnote comes first, "set off with an introductory word or phrase
 instead of a letter", and "abbreviations are expanded in
 alphabetical order". SD, SE and CI are not expanded (section
@@ -378,7 +378,7 @@ that do not carry "expand at first mention" (\emph{n}, \emph{N}, \emph{P}, \emph
 writes \emph{b} and \eqn{\bar{x}}{x-bar}: it lists them as usable
 "without expansion except where noted".
 \item the mean and the median headed \code{Mean} and \code{Median}, not \code{M} and
-\code{Mdn} -- section 4.1.5 writes "mean (SD)" and "median (IQR)" in full.
+\code{Mdn}: section 4.1.5 writes "mean (SD)" and "median (IQR)" in full.
 \item the n of each group in its column header
 (\code{sample_size = "header"}), as the model Table 1 of the document
 heads its groups: "Intervention (n=200)", "Control (n=201)". spicy
@@ -392,22 +392,22 @@ formatting. The document states no rule for the confidence-interval
 separator or the decimal mark, so spicy's defaults apply.
 }
 
-\subsection{\code{"nejm"} -- The New England Journal of Medicine}{
+\subsection{\code{"nejm"}: The New England Journal of Medicine}{
 
 Source: NEJM Author Center, \emph{New Manuscripts}, section \emph{Statistical
 Reporting Guidelines}
 (\verb{https://www.nejm.org/author-center/new-manuscripts}), a living
 page; its full text was read in a browser by the package maintainer
-on 2026-08-14 -- the site refuses automated retrieval, which is why
+on 2026-08-14. The site refuses automated retrieval, which is why
 earlier surveys reported these rules as unavailable.
 
 Encoded:
 \itemize{
-\item tiered p-values, leading zero kept -- the guidelines ask for
+\item tiered p-values, leading zero kept: the guidelines ask for
 two decimal places above 0.01, three between 0.01 and 0.001, and
 P<0.001 below. The guideline's own text writes \code{0.01} / \code{0.001}:
 unlike JAMA, the leading zero stays.
-\item measures of association on two decimals -- the guidelines
+\item measures of association on two decimals: the guidelines
 ask for two decimal places for measures of association such as
 odds ratios (a pin of spicy's default).
 }
@@ -417,13 +417,13 @@ Not encoded: the guideline's stated exceptions to the p rule
 style layer cannot see; its inference policy (no p-values without a
 prespecified multiplicity plan, estimates + 95\% CI instead, no
 p-values in the Table 1 of a randomized trial) is about what to
-report, not how to format it -- request those layouts through
+report, not how to format it. Request those layouts through
 \code{show_columns} and \code{p_value = FALSE} where you need them. No rule on
 the abbreviations of a table note was found, so the note defines them
 as spicy's default does.
 }
 
-\subsection{\code{"lancet"} -- The Lancet}{
+\subsection{\code{"lancet"}: The Lancet}{
 
 Sources: \emph{Information for Authors}, April 2026; \emph{Randomised trials
 in The Lancet: formatting guidelines} and \emph{Observational studies in
@@ -437,11 +437,11 @@ period.
 
 Encoded:
 \itemize{
-\item midline decimal mark, U+00B7, on every number in the table
--- "Type decimal points midline (ie, 23\verb{[.]}4, not 23.4)."
+\item midline decimal mark, U+00B7, on every number in the table:
+"Type decimal points midline (ie, 23\verb{[.]}4, not 23.4)."
 \item p-values on two significant figures, capped at four
-decimals, floored at \verb{p<0[.]0001}, leading zero kept -- the two
-formatting guidelines, p. 4 of each: "Supply p values to two
+decimals, floored at \verb{p<0[.]0001}, leading zero kept (the two
+formatting guidelines, p. 4 of each): "Supply p values to two
 significant figures (capped at four
 decimal places), or p<0\verb{[.]}0001."
 \item en dash between the bounds of a confidence interval. \strong{This
@@ -486,7 +486,7 @@ when it arises:
 \code{spicy_style("lancet", ci_sep = " to ")}.
 }
 
-\subsection{\code{"annals"} -- Annals of Internal Medicine}{
+\subsection{\code{"annals"}: Annals of Internal Medicine}{
 
 Source: \emph{Information for Authors}, American College of Physicians,
 document publication date 08/04/2026
@@ -496,7 +496,7 @@ consulted 2026-08-14.
 Encoded:
 \itemize{
 \item p-values on three decimals up to 0.20 and two decimals above
-it, floored at \code{P<0.001}, leading zero kept -- "For P values
+it, floored at \code{P<0.001}, leading zero kept: "For P values
 between 0.001 and 0.20, please report the value to the nearest
 thousandth. For P values greater than 0.20, please report the
 value to the nearest hundredth. For P values less than 0.001,
@@ -513,7 +513,7 @@ abbreviations of a table note was found, so the note defines them as
 spicy's default does.
 }
 
-\subsection{\code{"apa"} -- APA Style, 7th edition}{
+\subsection{\code{"apa"}: APA Style, 7th edition}{
 
 Sources: \emph{APA Style numbers and statistics guide}, last updated
 11 September 2024
@@ -522,32 +522,32 @@ Sources: \emph{APA Style numbers and statistics guide}, last updated
 (\verb{https://apastyle.apa.org/style-grammar-guidelines/tables-figures/sample-tables}),
 both consulted 2026-08-14.
 
-Encoded -- and this theme \strong{pins} rather than changes: spicy's
+Encoded, and this theme \strong{pins} rather than changes: spicy's
 defaults already follow the guide, so \code{style = "apa"} is a promise
 that a future change of those defaults will not move an
 APA-formatted table.
 \itemize{
 \item p-values on three decimals, floored at \verb{<.001}, no leading
-zero -- "Report exact p values to two or three decimals (e.g.,
+zero: "Report exact p values to two or three decimals (e.g.,
 p = .006, p = .03)", "report p values less than .001 as
 'p < .001.'", and "Do not use a zero before a decimal when the
 statistic cannot be greater than 1 (proportion, correlation,
 level of statistical significance)."
-\item estimates and dispersion on two decimals -- "Report other
+\item estimates and dispersion on two decimals: "Report other
 means and standard deviations and correlations, proportions,
 and inferential statistics (t, F, chi-square) to two decimals."
 \item confidence intervals in square brackets, bounds separated by
-a comma -- the \emph{Publication Manual}, 7th edition (2020), Table
+a comma: the \emph{Publication Manual}, 7th edition (2020), Table
 7.16 (p. 219), prints them \verb{[LL, UL]} in a single column, the
 alternative the \emph{Sample tables} page names to its separate \code{LL}
 and \code{UL} columns.
 \item the note under the table opens with "Note." in italics
-(\code{note_label = "Note."}) -- the \emph{Publication Manual}, 7th edition
+(\code{note_label = "Note."}). The \emph{Publication Manual}, 7th edition
 (2020), section 7.14: the general note is "designated by the word
 'Note' (italicized) followed by a period".
 \item the abbreviations defined at the end of the general note,
 \verb{CI = confidence interval; LL = lower limit}, in the order they
-appear in the table -- sections 7.14 and 7.15 ("define the
+appear in the table: sections 7.14 and 7.15 ("define the
 abbreviations in the order that they appear in the table"); AIC and
 BIC are among those section 6.44 names. The symbols that represent
 statistics are left undefined ("Do not define symbols or
@@ -566,14 +566,14 @@ Not encoded: the one-decimal rule for means of integer scales
 and the thousands separator, which no theme sets: add
 \code{big_mark = ","} (\code{spicy_style("apa", big_mark = ",")}). Nor the star
 thresholds. The official correlation and ANOVA sample tables mark
-\code{.05} / \code{.01} / \code{.001}, which is what \code{stars = TRUE} gives you --
+\code{.05} / \code{.01} / \code{.001}, which is what \code{stars = TRUE} gives you,
 but as spicy's own default, not as anything this theme pins: one
 \code{stars} lever carries both the thresholds and the decision to show
 them, and the APA regression sample table shows none. So the theme
 sets no \code{stars}, and \code{style = "apa"} never switches them on.
 }
 
-\subsection{\code{"aer"} -- American Economic Review / AEA journals}{
+\subsection{\code{"aer"}: American Economic Review / AEA journals}{
 
 Source: \emph{AER Style Guide}, American Economic Association
 (\verb{https://www.aeaweb.org/journals/aer/style-guide}), consulted
@@ -582,10 +582,10 @@ Macro, AEJ: Policy, JEL and AEA P&P.
 
 Encoded:
 \itemize{
-\item leading zero on every decimal fraction, p-values included --
+\item leading zero on every decimal fraction, p-values included:
 "Place a zero in front of the decimal point in all decimal
 fractions (e.g., 0.357, not .357)."
-\item no significance stars, pinned -- "Do not use asterisks to
+\item no significance stars, pinned: "Do not use asterisks to
 denote significance of estimation results. Report the standard
 errors in parentheses." This is the only outright written ban on
 stars in the whole surveyed corpus, so it is encoded even though

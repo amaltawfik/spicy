@@ -1182,14 +1182,14 @@ ascii_table_panels <- function(
 #'   model-level statistics row (the block below the dashed rule in
 #'   regression tables). When the table splits into stacked panels,
 #'   continuation panels drop the rows of that block whose every
-#'   visible data cell is blank -- model-level statistics print once,
+#'   visible data cell is blank: model-level statistics print once,
 #'   under the panel that carries their values, instead of leaving
 #'   empty `n` / `AIC` stub rows on every continuation panel. `NULL`
 #'   (default) keeps all rows on all panels.
 #' @param qualify_companions Logical. When the table splits into stacked
 #'   panels, should a companion column (`SE`, `p`, an interval) that a
 #'   width split separated from its carrier name that carrier in its
-#'   header -- `95% CI` becoming `95% CI (B)`? Set it `TRUE` only for a
+#'   header, `95% CI` becoming `95% CI (B)`? Set it `TRUE` only for a
 #'   layout where those headers really are companions of the estimate
 #'   column on their left, as in a coefficient table. In a layout whose
 #'   `p` is the omnibus test of a whole block it has no carrier, and

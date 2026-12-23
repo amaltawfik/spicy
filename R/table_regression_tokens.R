@@ -1,7 +1,7 @@
 #' Column and fit-statistic tokens in table_regression()
 #'
 #' @description
-#' Two vector arguments -- `show_columns` and `show_fit_stats` --
+#' Two vector arguments (`show_columns` and `show_fit_stats`)
 #' accept named tokens that select **what** to display and in
 #' **what order**. All tokens are lowercase
 #' (snake_case for compound tokens). Group tokens
@@ -9,7 +9,7 @@
 #' atomic tokens; see `show_columns` below.
 #'
 #' @details
-#' # `show_columns` -- per-coefficient columns
+#' # `show_columns`: per-coefficient columns
 #'
 #' \if{latex}{\out{\raggedright{}}}Each token = one displayed column.
 #'
@@ -36,21 +36,20 @@
 #'     Satterthwaite df under `vcov = "CR2"`), under the header of
 #'     `"df"` and with its rules: blank under a z test, refused when no
 #'     AME of the table has a t test.
-#'   \item Partial effect sizes -- `lm` only: `"partial_f2"`,
+#'   \item Partial effect sizes (`lm` only): `"partial_f2"`,
 #'     `"partial_eta2"`, `"partial_omega2"`, each with a paired
 #'     `_ci` companion (`"partial_f2_ci"`, `"partial_eta2_ci"`,
 #'     `"partial_omega2_ci"`).
-#'   \item Term-level test -- `lm`, `glm`, `coxph`, `survreg`, `polr`
-#'     and mixed-effects models:
-#'     `"partial_chi2"` and its twin `"partial_f"`, the term-level
-#'     test. By default (`partial_type = "II"`) each term is tested
-#'     under the marginality-respecting hypothesis that excludes any
-#'     higher-order interaction containing it (the
-#'     `car::Anova(type = 2)` convention), so the value does not
-#'     depend on the factor coding. `partial_type = "III"` keeps the
-#'     interactions and tests the term in a sum-to-zero coding (see
-#'     `partial_type` in [table_regression()]). For `glm` the term-level
-#'     test is
+#'   \item Term-level test (`lm`, `glm`, `coxph`, `survreg`, `polr`
+#'     and mixed-effects models): `"partial_chi2"` and its twin
+#'     `"partial_f"`, the term-level test. By default
+#'     (`partial_type = "II"`) each term is tested under the
+#'     marginality-respecting hypothesis that excludes any higher-order
+#'     interaction containing it (the `car::Anova(type = 2)` convention),
+#'     so the value does not depend on the factor coding.
+#'     `partial_type = "III"` keeps the interactions and tests the term
+#'     in a sum-to-zero coding (see `partial_type` in
+#'     [table_regression()]). For `glm` the term-level test is
 #'     the F that `anova(reduced, full, test = "F")` reports when the
 #'     dispersion is estimated, the likelihood-ratio chi-square
 #'     otherwise: `"partial_f"`,
@@ -159,30 +158,29 @@
 #'     gives that adjustment under the header of the column. In
 #'     [p_adjust_tables()], they form a family of their own over the
 #'     regression tables that show the column.
-#'   \item Variance explained per fit -- `lm` only: `"r2"`,
-#'     `"adj_r2"`. Like `"n"`, these are *per-fit* columns: they are
-#'     populated by [table_regression_uv()] screens, where each
-#'     predictor block is its own model (its value on the predictor's
-#'     row, or on the header row of a factor) and the \eqn{R^2}{R^2}
-#'     answers "how much of the outcome does this predictor explain
-#'     on its own". A model whose \eqn{R^2}{R^2} is a single
-#'     model-level number drops the column and reports it in the
-#'     fit-statistics rows instead (the `"r2"` / `"adj_r2"` tokens of
-#'     `show_fit_stats`, on by default for `lm`). Refused for classes
-#'     with no least-squares variance partition (`glm`, `coxph`,
-#'     ...), where only competing pseudo-\eqn{R^2}{R^2} measures
-#'     exist: name the one you want in `show_fit_stats`.
-#'   \item Sample columns: `"n"` -- per-row n, headed "n", populated by
+#'   \item Variance explained per fit (`lm` only): `"r2"`, `"adj_r2"`.
+#'     Like `"n"`, these are *per-fit* columns: they are populated by
+#'     [table_regression_uv()] screens, where each predictor block is
+#'     its own model (its value on the predictor's row, or on the header
+#'     row of a factor) and the \eqn{R^2}{R^2} answers "how much of the
+#'     outcome does this predictor explain on its own". A model whose
+#'     \eqn{R^2}{R^2} is a single model-level number drops the column
+#'     and reports it in the fit-statistics rows instead (the `"r2"` /
+#'     `"adj_r2"` tokens of `show_fit_stats`, on by default for `lm`).
+#'     Refused for classes with no least-squares variance partition
+#'     (`glm`, `coxph`, ...), where only competing pseudo-\eqn{R^2}{R^2}
+#'     measures exist: name the one you want in `show_fit_stats`.
+#'   \item Sample columns: `"n"`, the per-row n, headed "n", populated by
 #'     [table_regression_uv()] screens (each predictor block is its
 #'     own fit); models without per-row n data drop the column.
-#'     `"n_events"` -- outcome event counts as `events/total`, per
+#'     `"n_events"`, the outcome event counts as `events/total`, per
 #'     factor level (reference row included) and model totals on
 #'     continuous rows, computed on each model's own estimation
 #'     sample (STROBE item 16's "data behind the measures of association";
 #'     NEJM-style `no. of events/total no.`). Binary (binomial)
-#'     outcomes and right-censored `coxph` fits -- other models
+#'     outcomes and right-censored `coxph` fits only. Other models
 #'     raise `spicy_invalid_input`.
-#'   \item Survival estimands -- `coxph` and `survreg`: `"rmst"`,
+#'   \item Survival estimands (`coxph` and `survreg`): `"rmst"`,
 #'     `"rmst_se"`, `"rmst_ci"`, `"rmst_p"` (restricted-mean-
 #'     survival-time difference over `[0, tau]`) and
 #'     `"risk_diff"`, `"risk_diff_se"`, `"risk_diff_ci"`,
@@ -255,7 +253,7 @@
 #' `inline()` cites a statistic of a model: `inline(tbl, "aic", model =
 #' 2)`. [table_regression_uv()] refuses the token.
 #'
-#' # `show_fit_stats` -- model-level rows below the coefficients
+#' # `show_fit_stats`: model-level rows below the coefficients
 #'
 #' \if{latex}{\out{\raggedright{}}}\itemize{
 #'   \item Counts: `"nobs"`, `"weighted_nobs"`, `"n_events"` (Cox
@@ -327,13 +325,12 @@
 #'     Opt-in and distinct from `"aic"`, which reports the design-based
 #'     AIC of Lumley & Scott (2015). Blank for other classes.
 #'   \item Bayesian fits only: `"r2_bayes"` (posterior-median
-#'     Bayesian \eqn{R^2}{R^2}, Gelman et al. 2019 -- in the
-#'     all-Bayesian default), `"elpd_loo"` and `"looic"` (PSIS-LOO
-#'     expected log predictive density and its deviance-scale twin,
-#'     Vehtari et al. 2017; opt-in, a few seconds per model; the
-#'     footer discloses the elpd standard error), and `"waic"`
-#'     (Watanabe-Akaike; PSIS-LOO is generally preferred). See
-#'     [table_regression_bayesian].
+#'     Bayesian \eqn{R^2}{R^2}, Gelman et al. 2019, in the all-Bayesian
+#'     default), `"elpd_loo"` and `"looic"` (PSIS-LOO expected log
+#'     predictive density and its deviance-scale twin, Vehtari et al.
+#'     2017; opt-in, a few seconds per model; the footer discloses the
+#'     elpd standard error), and `"waic"` (Watanabe-Akaike; PSIS-LOO is
+#'     generally preferred). See [table_regression_bayesian].
 #'   \item Negative-binomial dispersion. NB2 fits (`MASS::glm.nb`,
 #'     `lme4::glmer.nb`, `fixest::fenegbin`, `mgcv::gam` with `nb()`,
 #'     `pscl::zeroinfl` and `pscl::hurdle` with `dist = "negbin"`, whose
@@ -377,14 +374,14 @@
 #'     shown as a block of rows instead (`show_components`): `Precision`
 #'     for a betareg `y ~ x | z` and a `beta_family()` `dispformula`,
 #'     `Dispersion` for the other `glmmTMB` families.
-#'   \item GEE (`geepack::geeglm` only): `"qic"` and `"qicu"` -- the
+#'   \item GEE (`geepack::geeglm` only): `"qic"` and `"qicu"`, the
 #'     quasi-likelihood information criteria (Pan 2001; QIC for
 #'     working-correlation choice, QICu for covariate choice) via
 #'     [geepack::QIC()], computed only when requested (QIC silently
-#'     refits the independence working model); `"scale"` -- the
+#'     refits the independence working model); `"scale"`, the
 #'     estimated scale (dispersion) parameter, shown only when the
 #'     fit estimated it (blank under `scale.fix = TRUE`, matching
-#'     geepack's own summary); `"max_cluster_size"` -- the largest
+#'     geepack's own summary); `"max_cluster_size"`, the largest
 #'     cluster in the estimation sample (on by default with
 #'     `"n_groups"`, which renders the `Groups (<id>)` cluster count).
 #'     Cluster statistics count the clusters geepack itself used
@@ -392,20 +389,18 @@
 #'     always describe the displayed sandwich inference.
 #'     Refused when no model in the table is a geeglm fit; the
 #'     likelihood-based tokens (`"aic"`, pseudo-\eqn{R^2}{R^2}, ...)
-#'     are refused in return for all-GEE tables -- quasi-likelihood
+#'     are refused in return for all-GEE tables: quasi-likelihood
 #'     has no likelihood.
 #'   \item Absorbed fixed effects (`fixest` fits, and `estimatr` fits
 #'     built with `fixed_effects =`): `"fixed_effects"` renders a
-#'     `Fixed effects:` block at the top of the fit statistics --
+#'     `Fixed effects:` block at the top of the fit statistics,
 #'     one Yes / No row per absorbed factor (the `etable` / `esttab`
-#'     convention), blank cells for models without the concept in
-#'     mixed tables -- and is on by default for both.
-#'     Varying-slope-only factors (`Origin[[x]]`) absorb no
-#'     intercept: they read No when another model absorbs that
-#'     factor, and contribute no row otherwise.
-#'     `"within_r2"` is the FE-partialed within
-#'     R-squared (a default for `feols`, except an IV one; opt-in
-#'     for `estimatr`;
+#'     convention) and blank cells for models without the concept in
+#'     mixed tables, and is on by default for both. Varying-slope-only
+#'     factors (`Origin[[x]]`) absorb no intercept: they read No when
+#'     another model absorbs that factor, and contribute no row
+#'     otherwise. `"within_r2"` is the FE-partialed within R-squared (a
+#'     default for `feols`, except an IV one; opt-in for `estimatr`;
 #'     a fixest GLM reports McFadden's or the deviance R-squared
 #'     instead). Both tokens are refused when no model in the table
 #'     absorbs fixed effects, `"within_r2"` except beside a panel model.

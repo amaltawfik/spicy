@@ -79,7 +79,7 @@
 #' }
 #'
 #' **Internal API** (not part of the public surface; can change
-#' without notice -- avoid calling directly from downstream code):
+#' without notice, so avoid calling directly from downstream code):
 #' \itemize{
 #'   \item ASCII rendering primitive: [spicy_print_table()]
 #'         (`build_ascii_table()` is no longer exported)
@@ -189,12 +189,11 @@
 #' broom-consumers expect: test degrees of freedom that are integer
 #' by construction (chi-squared, factor-comparison F tests) stay
 #' integer, while every degrees-of-freedom column that can be
-#' fractional -- `df.residual`, the regression method's
-#' per-coefficient `df`, and Welch-corrected test `df` -- is
-#' numeric double, so Satterthwaite-corrected degrees of freedom
-#' from cluster-robust variance modes are preserved verbatim
-#' (matching `lmerTest::glance()` and the `afex` output
-#' convention).
+#' fractional (`df.residual`, the regression method's per-coefficient
+#' `df`, and Welch-corrected test `df`) is numeric double, so
+#' Satterthwaite-corrected degrees of freedom from cluster-robust
+#' variance modes are preserved verbatim (matching `lmerTest::glance()`
+#' and the `afex` output convention).
 #'
 #' @section Excel output:
 #' Every `output = "excel"` sheet follows one rule. A cell of the body
@@ -229,44 +228,44 @@
 #'   \item{\code{spicy_error}}{Catch-all parent for every error
 #'     raised by spicy. Leaves:
 #'     \itemize{
-#'       \item \code{spicy_invalid_input} -- bad argument value or type.
-#'       \item \code{spicy_invalid_data} -- bad data shape or content
+#'       \item \code{spicy_invalid_input}: bad argument value or type.
+#'       \item \code{spicy_invalid_data}: bad data shape or content
 #'         (not a data.frame, data or a design with no rows, length
 #'         mismatch, `bit64::integer64` columns, degenerate grouping).
-#'       \item \code{spicy_wrong_regime} -- signaled together with
+#'       \item \code{spicy_wrong_regime}: signaled together with
 #'         \code{spicy_invalid_data} when a function receives the wrong
 #'         kind of data for its regime: a survey design handed to a plain
 #'         table or to a row-wise function such as [mean_n()], or a data
 #'         frame handed to a survey twin. The message names the function
 #'         to use instead, or says how to work on the data of the design.
-#'       \item \code{spicy_missing_pkg} -- a Suggests dependency
+#'       \item \code{spicy_missing_pkg}: a Suggests dependency
 #'         is required by the requested operation but not installed.
-#'       \item \code{spicy_outdated_pkg} -- that dependency is installed
+#'       \item \code{spicy_outdated_pkg}: that dependency is installed
 #'         in a version older than the one spicy requires; the message
 #'         names both. Signaled together with \code{spicy_missing_pkg}.
-#'       \item \code{spicy_missing_quarto} -- [code_book()] was asked
+#'       \item \code{spicy_missing_quarto}: [code_book()] was asked
 #'         for a PDF, and Quarto 1.7 or later, which compiles it, was
 #'         not found.
-#'       \item \code{spicy_typst_failed} -- Typst could not compile the
+#'       \item \code{spicy_typst_failed}: Typst could not compile the
 #'         PDF of [code_book()]; the condition carries its messages in
 #'         `stderr`.
-#'       \item \code{spicy_missing_column} -- a referenced column
+#'       \item \code{spicy_missing_column}: a referenced column
 #'         is not in `data`; the message names it. Signaled together
 #'         with \code{spicy_invalid_input}.
-#'       \item \code{spicy_unsupported} -- the operation is not
+#'       \item \code{spicy_unsupported}: the operation is not
 #'         applicable to this input (e.g., Phi requested on a
 #'         non-2x2 table).
-#'       \item \code{spicy_not_implemented} -- signaled together with
+#'       \item \code{spicy_not_implemented}: signaled together with
 #'         \code{spicy_unsupported} when the request is well formed but
 #'         spicy does not compute it (e.g., weighted group tests in
 #'         [table_continuous()]); the message names an alternative.
-#'       \item \code{spicy_empty_table} -- [table_regression()] has no row
+#'       \item \code{spicy_empty_table}: [table_regression()] has no row
 #'         to show for a model: it has no coefficient, every requested
 #'         row block is switched off, or no coefficient row is left once
 #'         `keep`, `drop` or `show_intercept = FALSE` have chosen the rows
 #'         (for a panel of `layout = "stacked"`, or for every model of
 #'         the table); [table_stack()] received a table without rows.
-#'       \item \code{spicy_stack_mismatch} -- [table_stack()] received
+#'       \item \code{spicy_stack_mismatch}: [table_stack()] received
 #'         tables built in different languages, with different decimal
 #'         marks or alignments, or under styles that format a cell
 #'         differently. Signaled together with
@@ -276,97 +275,97 @@
 #'         \code{spicy_p_adjust_tables_too_few},
 #'         \code{spicy_p_adjust_tables_not_table},
 #'         \code{spicy_p_adjust_tables_has_p_adjust},
-#'         \code{spicy_p_adjust_tables_no_p} -- [p_adjust_tables()]
+#'         \code{spicy_p_adjust_tables_no_p}: [p_adjust_tables()]
 #'         received a `method` that adjusts nothing, an unnamed or
 #'         twice-named table, a single table, an argument that is no call
 #'         to a table function of spicy, a call that sets `p_adjust`, or
 #'         a table that shows no p-value. Signaled together with
 #'         \code{spicy_invalid_input}.
-#'       \item \code{spicy_p_adjust_tables_failed} -- a call of
+#'       \item \code{spicy_p_adjust_tables_failed}: a call of
 #'         [p_adjust_tables()] failed; its error is the parent.
-#'       \item \code{spicy_p_adjust_tables_mismatch} -- the raw p-values
+#'       \item \code{spicy_p_adjust_tables_mismatch}: the raw p-values
 #'         of a table of [p_adjust_tables()] differ between the two
 #'         evaluations of its call.
-#'       \item \code{spicy_p_adjust_tables_nested} -- [p_adjust_tables()]
+#'       \item \code{spicy_p_adjust_tables_nested}: [p_adjust_tables()]
 #'         was called while another call of it was building its tables.
-#'       \item \code{spicy_unsupported_class} -- the model class has
+#'       \item \code{spicy_unsupported_class}: the model class has
 #'         no regression-frame method, so [table_regression()]
 #'         cannot render it.
-#'       \item \code{spicy_unsupported_vcov} -- the requested `vcov`
+#'       \item \code{spicy_unsupported_vcov}: the requested `vcov`
 #'         mode is not available for this model class.
-#'       \item \code{spicy_unsupported_standardized} -- the requested
+#'       \item \code{spicy_unsupported_standardized}: the requested
 #'         `standardized` mode is not available for this model class.
-#'       \item \code{spicy_invalid_frame} -- an object failed the
+#'       \item \code{spicy_invalid_frame}: an object failed the
 #'         structural validation of the internal regression-frame
 #'         contract behind [table_regression()].
-#'       \item \code{spicy_structured_version} -- [as_structured()] received
+#'       \item \code{spicy_structured_version}: [as_structured()] received
 #'         a table built under an older version of the typed contract;
 #'         rebuild the table with the current spicy.
-#'       \item \code{spicy_resampling_failed} -- bootstrap /
-#'         jackknife resampling produced too few valid replicates to
-#'         estimate the requested statistic.
-#'       \item \code{spicy_defunct} -- an argument, or a value of an
+#'       \item \code{spicy_resampling_failed}: bootstrap / jackknife
+#'         resampling produced too few valid replicates to estimate the
+#'         requested statistic.
+#'       \item \code{spicy_defunct}: an argument, or a value of an
 #'         argument, removed or renamed in a pre-1.0 hard break (e.g.,
 #'         `v_digits`, `effect_size = "eta_sq"`); the message names the
 #'         replacement. Signaled together with \code{spicy_invalid_input}
 #'         so generic input handlers still catch it.
-#'       \item \code{spicy_bad_authors} -- the `authors` argument of
+#'       \item \code{spicy_bad_authors}: the `authors` argument of
 #'         [code_book()] has none of its accepted shapes. Signaled
 #'         together with \code{spicy_invalid_input}.
-#'       \item \code{spicy_bad_groups} -- the `groups` argument of
+#'       \item \code{spicy_bad_groups}: the `groups` argument of
 #'         [code_book()] is not a named list, names a group twice, with an
 #'         empty name or with the name of the heading of the variables in no
 #'         group, holds a group that selects no variable, or places a
 #'         variable in two groups. Signaled together with
 #'         \code{spicy_invalid_input}.
-#'       \item \code{spicy_id_missing} -- a column of the `id` of
+#'       \item \code{spicy_id_missing}: a column of the `id` of
 #'         [code_book()] is missing, or declared missing, on some rows; the
 #'         message names them. Signaled together with
 #'         \code{spicy_invalid_data}.
-#'       \item \code{spicy_id_duplicated} -- two rows share the value of
+#'       \item \code{spicy_id_duplicated}: two rows share the value of
 #'         the `id` of [code_book()]; the message gives the first values
 #'         repeated. Signaled together with \code{spicy_invalid_data}.
-#'       \item \code{spicy_invalid_sheet_name} -- `excel_sheet` is not a
+#'       \item \code{spicy_invalid_sheet_name}: `excel_sheet` is not a
 #'         sheet name Excel accepts (empty, longer than 31 characters,
 #'         holding one of \code{[ ] : * ? /}, a backslash or a control
 #'         character such as a tab, starting or ending with an
 #'         apostrophe, or `"History"`). Signaled together with
 #'         \code{spicy_invalid_input}.
-#'       \item \code{spicy_file_locked} -- the file at `excel_path`,
+#'       \item \code{spicy_file_locked}: the file at `excel_path`,
 #'         `word_path` or `file` cannot be written: it is open in another
 #'         program, or read-only.
-#'       \item \code{spicy_invalid_file} -- `file` is not a path the table
+#'       \item \code{spicy_invalid_file}: `file` is not a path the table
 #'         functions write (its extension is not `.html`, `.tex`, `.typ` or
 #'         `.md`, its directory does not exist), or it is given with an
 #'         `output` other than `"default"` or `"tinytable"`. Signaled
 #'         together with \code{spicy_invalid_input}.
-#'       \item \code{spicy_label_collision} -- a label a summary table
+#'       \item \code{spicy_label_collision}: a label a summary table
 #'         adds (the row or column of missing values, the margin, a base
 #'         row, the `Overall` row) would be displayed beside a level, a
 #'         value or a label of yours that reads the same. Signaled
 #'         together with \code{spicy_invalid_input}; the message gives
 #'         the two ways out.
-#'       \item \code{spicy_internal} -- an internal precondition
+#'       \item \code{spicy_internal}: an internal precondition
 #'         failed; this is a bug in spicy, please report it.
-#'       \item \code{spicy_internal_invariant} -- an internal
-#'         consistency check on a spicy-built object failed and the
-#'         result cannot be trusted (see the warning leaf of the
-#'         same name for the renderable case).
+#'       \item \code{spicy_internal_invariant}: an internal consistency
+#'         check on a spicy-built object failed and the result cannot be
+#'         trusted (see the warning leaf of the same name for the
+#'         renderable case).
 #'     }
 #'   }
 #'   \item{\code{spicy_warning}}{Catch-all parent for every warning.
 #'     Leaves:
 #'     \itemize{
-#'       \item \code{spicy_undefined_stat} -- the requested
-#'         statistic is undefined for this input; result is `NA`
-#'         (e.g., Tau-b on a table with all-zero marginals).
-#'       \item \code{spicy_negative_weights_no_test} -- signaled
+#'       \item \code{spicy_undefined_stat}: the requested statistic is
+#'         undefined for this input; result is `NA` (e.g., Tau-b on a
+#'         table with all-zero marginals).
+#'       \item \code{spicy_negative_weights_no_test}: signaled
 #'         together with \code{spicy_undefined_stat} when
 #'         [table_continuous_svy()], [table_categorical_svy()] or
 #'         [table_battery_svy()] withholds a group comparison because the analytic sample
 #'         carries negatively weighted rows; the estimates are still
 #'         reported and the table note says so.
-#'       \item \code{spicy_negative_weights_no_ci} -- signaled together
+#'       \item \code{spicy_negative_weights_no_ci}: signaled together
 #'         with \code{spicy_undefined_stat} when [table_categorical_svy()]
 #'         withholds the percentage intervals of a domain whose weights
 #'         change sign, because its `ci_method` (`"logit"` or
@@ -374,7 +373,7 @@
 #'         allow negative weights. The percentages are still reported, the
 #'         table note says so, and the warning names the methods that
 #'         accept negative weights.
-#'       \item \code{spicy_svy_estimation_failed} -- signaled together
+#'       \item \code{spicy_svy_estimation_failed}: signaled together
 #'         with \code{spicy_undefined_stat} when survey stops on
 #'         estimates of [table_continuous_svy()],
 #'         [table_categorical_svy()] or [table_battery_svy()], most often
@@ -385,89 +384,88 @@
 #'         quotes each distinct message of survey with the calls that
 #'         stopped on it; the condition carries them in `survey_message`
 #'         (a character vector) and `fn` (a list of the same length).
-#'       \item \code{spicy_dropped_na} -- `NA` observations were
+#'       \item \code{spicy_dropped_na}: `NA` observations were
 #'         silently excluded from the computation (e.g., `NA`
 #'         weights).
-#'       \item \code{spicy_ignored_arg} -- an argument the call typed
+#'       \item \code{spicy_ignored_arg}: an argument the call typed
 #'         has no effect in its context (e.g., `correct = TRUE` on a
 #'         non-2x2 table, `excel_path` without `output = "excel"`); the
 #'         warning names that argument and no other.
-#'       \item \code{spicy_unknown_name} -- an argument named by variable
+#'       \item \code{spicy_unknown_name}: an argument named by variable
 #'         (`labels`, `note_labels`, a named `digits`, the named list of
 #'         `show_columns`) holds a name that matches nothing in the
 #'         table; the warning names the argument and the name, and the
 #'         table is built without it.
-#'       \item \code{spicy_no_selection} -- a selection or a filter
+#'       \item \code{spicy_no_selection}: a selection or a filter
 #'         matched nothing, and an empty result is returned rather than
 #'         an error (the row-wise summaries, [varlist()], a `levels_keep`
 #'         of [table_categorical()] that matches no level of a variable,
 #'         which is left out). In the table functions an empty column
 #'         selection is an error (\code{spicy_invalid_input}).
-#'       \item \code{spicy_no_match} -- a `keep` or `drop` pattern of
+#'       \item \code{spicy_no_match}: a `keep` or `drop` pattern of
 #'         [table_regression()] matched no coefficient term.
-#'       \item \code{spicy_fallback} -- the requested computation
+#'       \item \code{spicy_fallback}: the requested computation
 #'         failed; a simpler estimator was used instead.
-#'       \item \code{spicy_caveat} -- the computation succeeded but
+#'       \item \code{spicy_caveat}: the computation succeeded but
 #'         its interpretation carries a non-trivial methodological
 #'         caveat (e.g., standardized coefficients on non-additive
 #'         terms).
-#'       \item \code{spicy_bayes_diagnostics} -- signaled together
+#'       \item \code{spicy_bayes_diagnostics}: signaled together
 #'         with \code{spicy_caveat} when a Bayesian fit's sampler or
 #'         predictive-accuracy diagnostics miss their targets
 #'         (R-hat, ESS, divergences, E-BFMI, Pareto k, p_waic).
-#'       \item \code{spicy_nonconvergence} -- signaled together with
+#'       \item \code{spicy_nonconvergence}: signaled together with
 #'         \code{spicy_caveat} when the fitted object records that its
 #'         optimizer did not converge, for any class whose object keeps
 #'         such a verdict. The table still shows the numbers the model
 #'         object holds, and a footer note says what they are worth.
-#'       \item \code{spicy_ignored_subset} -- signaled together with
+#'       \item \code{spicy_ignored_subset}: signaled together with
 #'         \code{spicy_caveat} when the fitting function ignored the
 #'         \code{subset} of the call (logistf, and the two-step fits of
 #'         sampleSelection): the table shows the fit on every row.
-#'       \item \code{spicy_ame_re_precision} -- the marginal AME of a
+#'       \item \code{spicy_ame_re_precision}: the marginal AME of a
 #'         mixed model (`ame_re` of [table_regression()]) reached its
 #'         largest number of quadrature nodes short of the precision
 #'         sought: random effects too dispersed on the link scale.
-#'       \item \code{spicy_model_choice} -- a defaulted modeling
+#'       \item \code{spicy_model_choice}: a defaulted modeling
 #'         choice was made on the user's behalf and is disclosed
 #'         (e.g., the linear probability model
 #'         [table_regression_uv()] fits to a binary outcome under
 #'         the default `method`).
-#'       \item \code{spicy_passthrough} -- a third-party warning
+#'       \item \code{spicy_passthrough}: a third-party warning
 #'         captured during an operation (e.g., the clipboard copy)
 #'         and re-emitted under the spicy taxonomy.
-#'       \item \code{spicy_typst_warning} -- Typst warned while
+#'       \item \code{spicy_typst_warning}: Typst warned while
 #'         compiling the PDF of [code_book()], which it still wrote;
 #'         the condition carries its messages in `stderr`. Signaled
 #'         together with \code{spicy_passthrough}.
-#'       \item \code{spicy_fit_warning} -- a warning of the fitting
+#'       \item \code{spicy_fit_warning}: a warning of the fitting
 #'         function (`lm()`, `glm()`, `coxph()`) raised while
 #'         [table_regression_uv()] or [table_regression_outcomes()] fitted
 #'         its models, said once per table with the models that raised
 #'         it; its message starts with the fitting function's own.
 #'         Signaled together with \code{spicy_passthrough}.
-#'       \item \code{spicy_summary_failed} -- [varlist()] could not
+#'       \item \code{spicy_summary_failed}: [varlist()] could not
 #'         summarize one column; the rest of the table is fine.
-#'       \item \code{spicy_renamed_sheet} -- `excel_append = TRUE` added
+#'       \item \code{spicy_renamed_sheet}: `excel_append = TRUE` added
 #'         the table to a workbook that already has a sheet of the
 #'         `excel_sheet` typed, and wrote it on a sheet of that name
 #'         followed by `" (2)"`, `" (3)"`, ...; the condition carries the
 #'         name written in `sheet`.
-#'       \item \code{spicy_renamed_column} -- a user data column or
+#'       \item \code{spicy_renamed_column}: a user data column or
 #'         factor level collided with a spicy-internal name and was
 #'         auto-renamed to preserve the data (emitted by
 #'         [cross_tab()]).
-#'       \item \code{spicy_internal_invariant} -- an internal
-#'         consistency check on a spicy-built object failed but the
-#'         output still renders, so the user sees both the table and
-#'         the diagnostic.
+#'       \item \code{spicy_internal_invariant}: an internal consistency
+#'         check on a spicy-built object failed but the output still
+#'         renders, so the user sees both the table and the diagnostic.
 #'     }
 #'   }
 #'   \item{\code{spicy_info}}{Parent for informational messages
 #'     (emitted via `rlang::inform()`; muffle with
 #'     `withCallingHandlers(spicy_info = ...)`). Leaf:
-#'     \code{spicy_silent_reference} -- reference levels are
-#'     displayed nowhere under `reference_style = "none"` with
+#'     \code{spicy_silent_reference}: reference levels are displayed
+#'     nowhere under `reference_style = "none"` with
 #'     `factor_layout = "flat"`. The once-per-session hint on
 #'     ordered-factor polynomial contrasts carries its own class,
 #'     \code{spicy_polynomial_contrasts_info}, and so does the one that

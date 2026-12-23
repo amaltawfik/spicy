@@ -406,7 +406,7 @@ disclosure line (\verb{Declared missing values removed: ...}). If
 \item{style}{A journal style: a theme name (\code{"jama"}, \code{"nejm"},
 \code{"lancet"}, \code{"annals"}, \code{"apa"}, \code{"aer"}), a
 \code{\link[=spicy_style]{spicy_style()}} object, or \code{NULL} (the default). A style only
-changes DEFAULTS -- any argument you pass explicitly wins over it.
+changes DEFAULTS: any argument you pass explicitly wins over it.
 Set \code{options(spicy.style = )} for document-wide scope. A theme
 covers numeric formatting, the word that opens the note and the
 abbreviations the note defines, not full editorial conformity;
@@ -478,7 +478,7 @@ association, Rao-Scott corrected and referred to the design degrees
 of freedom.
 }
 \section{What the columns are}{
-\code{n} is the \emph{observed} count -- the number of rows in the sample, not
+\code{n} is the \emph{observed} count: the number of rows in the sample, not
 an estimated population size. \verb{\%} is the estimated percentage
 \emph{within} its column: without \code{by} it is the distribution of the
 variable in the population, with \code{by} the distribution inside that
@@ -532,7 +532,7 @@ observed levels: a \code{(Missing)} row and a declared-but-unobserved
 level are descriptive, and neither belongs to the null hypothesis.
 The p-value is therefore the same whether \code{drop_na} shows those rows
 or removes them, and the intervals beside it describe the same
-domain -- the two families test the same table.
+domain: the two families test the same table.
 
 \code{"Chisq"} shows the p-value only: survey adjusts the statistic in
 the \code{"F"} branch and only the p-value in the \code{"Chisq"} one, so the
@@ -587,7 +587,7 @@ is rounded with \code{effect_size_digits} and keeps its leading zero.
 \section{Stability}{
 This function is \strong{stabilizing} in the sense \code{?spicy} defines: the
 names of its design-specific arguments may still be tightened
-before 1.0 -- with a \code{NEWS.md} entry -- but the behavior does not
+before 1.0, with a \code{NEWS.md} entry, but the behavior does not
 change silently. It was experimental through 0.13; the shape of the
 table has held across the cycle, so it now moves on the parent
 family's clock rather than its own. The numbers themselves are

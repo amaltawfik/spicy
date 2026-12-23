@@ -11,7 +11,7 @@ inline(x, variable, level = NULL, column = NULL, model = NULL)
 \code{\link[=table_categorical]{table_categorical()}}, \code{\link[=table_continuous]{table_continuous()}},
 \code{\link[=table_continuous_lm]{table_continuous_lm()}}, \code{\link[=table_outcome]{table_outcome()}},
 \code{\link[=table_categorical_svy]{table_categorical_svy()}}, \code{\link[=table_continuous_svy]{table_continuous_svy()}},
-\code{\link[=table_multiresponse]{table_multiresponse()}} or \code{\link[=table_battery]{table_battery()}} (default output) --
+\code{\link[=table_multiresponse]{table_multiresponse()}} or \code{\link[=table_battery]{table_battery()}} (default output):
 every family
 \code{\link[=as_structured]{as_structured()}} accepts. A stacked table of \code{\link[=table_stack]{table_stack()}} holds
 several tables and is refused: pass the panel that holds the cell,
@@ -30,9 +30,9 @@ model sits beside others shown in rows.}
 \item{column}{A column token, or a \code{{token}} pattern. \code{NULL} (the
 default) returns the estimate-like column of the row when it is
 unambiguous: the family's primary estimate. That is the
-coefficient for \code{\link[=table_regression]{table_regression()}} -- always token \code{"b"}: an
+coefficient for \code{\link[=table_regression]{table_regression()}} (always token \code{"b"}: an
 exponentiated table changes its header to OR, IRR or HR, never
-its token -- the contrast (\code{"delta"}) or, across a numeric \code{by},
+its token), the contrast (\code{"delta"}) or, across a numeric \code{by},
 the slope (\code{"b"}) for \code{\link[=table_continuous_lm]{table_continuous_lm()}}, the mean (\code{"m"})
 or, on a median-only table, the median (\code{"med"}, \code{"med_iqr"}) for
 \code{\link[=table_continuous]{table_continuous()}}, and the count (\code{"n"}) for
@@ -55,7 +55,7 @@ A character scalar.
 }
 \description{
 Returns one cell of a spicy table as a character scalar, formatted
-exactly as the table displays it -- same decimals, same \emph{p} style,
+exactly as the table displays it: same decimals, same \emph{p} style,
 same interval punctuation, same journal style. Designed for inline
 R chunks in Quarto / R Markdown:
 
@@ -148,7 +148,7 @@ the item \code{p} are cited without \code{level}.
 
 \section{Columns}{
 The column is a \strong{token} of the typed contract (\code{"b"}, \code{"se"},
-\code{"p"}, \code{"ci"}, \code{"or"}, \code{"ame"}, \code{"n"}, \code{"pct"}, \code{"m"}, ... -- see
+\code{"p"}, \code{"ci"}, \code{"or"}, \code{"ame"}, \code{"n"}, \code{"pct"}, \code{"m"}, ..., see
 \code{as_structured()}'s \code{col_meta}), never a display header. \code{"ci"}
 composes the interval with the style's brackets and separator, and
 so does every other interval token the table carries (\code{"med_ci"},
@@ -170,7 +170,7 @@ fragment:
 }\if{html}{\out{</div>}}
 
 \code{{ci_label}} inserts the interval label of the interval the pattern
-cites (\verb{95\% CI}, or \verb{Mdn 95\% CI} in a pattern quoting \code{{med_ci}}) --
+cites (\verb{95\% CI}, or \verb{Mdn 95\% CI} in a pattern quoting \code{{med_ci}}):
 the first one when it cites several, the table's first when it cites
 none. Note that \code{{p}} carries the floor operator when the table does
 (\verb{<.001}), so write \verb{p \{p\}} rather than \code{p = {p}} in patterns that

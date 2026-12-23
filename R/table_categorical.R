@@ -1116,7 +1116,7 @@
 #'   syntax and character vectors of column names. When omitted,
 #'   defaults to every eligible categorical column in `data`: factor,
 #'   character, logical, and labelled (`haven` / `labelled`) columns,
-#'   excluding the `by` column -- matching the select-less defaults of
+#'   excluding the `by` column, matching the select-less defaults of
 #'   [table_continuous()] and [table_continuous_lm()]. An explicit
 #'   `select` is taken verbatim (numeric columns included), so
 #'   numeric-coded categorical variables can still be tabulated by
@@ -1226,7 +1226,7 @@
 #'   removes them by default and counts them in the note (see
 #'   [table_continuous()]). This table counts, so `FALSE` (the default)
 #'   displays the missing values as a dedicated `"(Missing)"` level (and,
-#'   under `by`, a `"(Missing)"` group column) -- the field convention for
+#'   under `by`, a `"(Missing)"` group column), the field convention for
 #'   descriptive tables (gtsummary's "Unknown" row, janitor's `NA` row;
 #'   see the Epidemiologist R Handbook, Descriptive tables). Under the
 #'   default `percent_base = "valid"`, the row shows their count and no
@@ -1346,14 +1346,14 @@
 #' @param assoc_measure Which association measure to report alongside the
 #'   *p*-value. Accepts four input shapes:
 #'
-#'   * `"none"` -- drop the column entirely.
-#'   * `"auto"` (the default) -- pick a measure per row variable based
+#'   * `"none"`: drop the column entirely.
+#'   * `"auto"` (the default): pick a measure per row variable based
 #'     on the variable type: a 2x2 table (binary row variable
 #'     vs. binary `by`) uses **`phi`**, a pair of ordered factors uses
 #'     **`tau_b`**, every other case uses **`cramer_v`**.
 #'   * a single string from
-#'     `c("cramer_v", "phi", "gamma", "tau_b", "tau_c", "somers_d", "lambda")`
-#'     -- applied uniformly to every row variable.
+#'     `c("cramer_v", "phi", "gamma", "tau_b", "tau_c", "somers_d", "lambda")`:
+#'     applied uniformly to every row variable.
 #'   * a character vector with one entry per row variable. Both
 #'     **named** (`c(smoking = "phi", health = "tau_b")`, recommended;
 #'     unnamed variables fall back to `"auto"`) and **unnamed**
@@ -1600,7 +1600,7 @@
 #' @param style A journal style: a theme name (`"jama"`, `"nejm"`,
 #'   `"lancet"`, `"annals"`, `"apa"`, `"aer"`), a
 #'   [spicy_style()] object, or `NULL` (the default). A style only
-#'   changes DEFAULTS -- any argument you pass explicitly wins over it.
+#'   changes DEFAULTS: any argument you pass explicitly wins over it.
 #'   Set `options(spicy.style = )` for document-wide scope. A theme
 #'   covers numeric formatting, the word that opens the note and the
 #'   abbreviations the note defines, not full editorial conformity;
@@ -1625,9 +1625,9 @@
 #'     the table).
 #'   \item `"data.frame"`: the displayed table with its numbers, what
 #'     [as.data.frame()][as.data.frame.spicy_categorical_table] of the
-#'     default object returns: one row per printed row -- the header row
+#'     default object returns: one row per printed row (the header row
 #'     of each variable, which carries its *p*-value and its association
-#'     measure, then one row per level. The key columns are `variable`
+#'     measure, then one row per level). The key columns are `variable`
 #'     (the column name), `label` (the label the rows display for it,
 #'     see `labels`), `level` and `.row_role` (`"factor_header"`,
 #'     `"level"`, `"missing"` for the row of missing values the table
@@ -1873,7 +1873,7 @@
 #' knowing for a **logical** variable: spicy displays `TRUE` then
 #' `FALSE`, so the sign is taken on `FALSE`, where `tableone` and
 #' `cobalt` coerce with `factor()` (`FALSE`, `TRUE`) and take it on
-#' `TRUE` -- the same magnitude with the opposite sign. Convert to a
+#' `TRUE`, the same magnitude with the opposite sign. Convert to a
 #' factor with the level order you want if the direction matters.
 #'
 #' For three or more categories it is the multivariate form of Yang
@@ -1897,7 +1897,7 @@
 #' standardized distance. The pseudo-inverse would quietly publish a
 #' finite number there, so the cell is an en-dash and a classed
 #' warning says why. The same applies when each group is constant on
-#' a different category, where the naive route publishes `0` --
+#' a different category, where the naive route publishes `0`, that is,
 #' "perfectly balanced" for the most imbalanced variable possible.
 #'
 #' Conventions shared with [table_continuous()]: exactly two groups
@@ -1906,7 +1906,7 @@
 #' level is displayed and never enters the diagnostic; no confidence
 #' interval and no p-value, by design. Under `weights` the profiles
 #' are the weighted proportions, which makes this column agree with
-#' both the frequency and the survey-design readings -- a profile of
+#' both the frequency and the survey-design readings: a profile of
 #' proportions is invariant to a global rescaling of the weights, so
 #' `rescale` cannot move it. (Only the continuous arm has a
 #' convention to choose there.)
@@ -1930,7 +1930,7 @@
 #'
 #' Counts are displayed as integers: weighted counts are rounded
 #' (ties half to even, the R convention) at display time only, in
-#' cells and margins alike -- the SPSS Crosstabs convention. Cells
+#' cells and margins alike, the SPSS Crosstabs convention. Cells
 #' and margins are rounded independently, so small display
 #' discrepancies are possible (e.g. two cells of exactly 0.5 each
 #' display as `0` while their `Total` of 1.0 displays as `1`). The
