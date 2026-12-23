@@ -397,3 +397,42 @@ test_that("glmer and glmmTMB explain a multi-factor non-Gaussian ICC alike", {
     )
   }
 })
+
+
+# ---- An ICC needs a random intercept, alone ------------------------------
+
+test_that("a lone random slope has no ICC on any engine, and no note", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("nlme")
+  skip_if_not_installed("glmmTMB")
+  skip_if_not_installed("MASS")
+  sleep <- lme4::sleepstudy
+  epil <- MASS::epil
+  gauss <- Reaction ~ Days + (0 + Days | Subject)
+  count <- y ~ trt + (0 + lage | subject)
+  fits <- list(
+    lmer = lme4::lmer(gauss, data = sleep),
+    lme = nlme::lme(Reaction ~ Days, random = ~ 0 + Days | Subject, sleep),
+    glmer = lme4::glmer(count, data = epil, family = poisson),
+    glmmTMB = glmmTMB::glmmTMB(gauss, data = sleep),
+    glmmTMB_poisson = glmmTMB::glmmTMB(count, data = epil, family = poisson)
+  )
+  for (nm in names(fits)) {
+    re <- as_regression_frame(fits[[nm]])$info$random_effects
+    # One variance row for the factor, so the term is what stops it.
+    expect_identical(
+      re$variance_components$term[re$variance_components$group != "Residual"],
+      if (nm %in% c("glmer", "glmmTMB_poisson")) "lage" else "Days",
+      info = nm
+    )
+    expect_true(is.na(re$icc), info = nm)
+    expect_true(is.na(re$icc_omitted), info = nm)
+  }
+  out <- paste(
+    capture.output(print(table_regression(fits$glmmTMB))),
+    collapse = "\n"
+  )
+  expect_no_match(out, "\n ICC ", fixed = TRUE)
+  expect_match(out, "(conditional)", fixed = TRUE)
+})

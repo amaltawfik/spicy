@@ -1907,3 +1907,23 @@ test_that("a non-Gaussian glmmTMB fit without an ICC stays without one", {
   expect_no_match(out, "\n ICC ", fixed = TRUE)
   expect_match(out, spicy:::spicy_str("note_icc_multi_group"), fixed = TRUE)
 })
+
+test_that("a zero-inflated Gaussian glmmTMB fit has no ICC and no R-squared", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  skip_if_not_installed("lme4")
+  d <- lme4::sleepstudy
+  d$y <- ifelse(d$Days < 3, 0, d$Reaction)
+  fit <- glmmTMB::glmmTMB(y ~ Days + (1 | Subject), data = d, ziformula = ~1)
+  info <- as_regression_frame(fit, model_id = "M1")$info
+  expect_true(is.na(info$random_effects$icc))
+  expect_true(is.na(info$random_effects$icc_omitted))
+  expect_true(is.na(info$fit_stats$r2_marginal))
+  expect_true(is.na(info$fit_stats$r2_conditional))
+  expect_false(spicy:::.reg_offers(fit, "icc", "fit_stats"))
+  expect_true(spicy:::.reg_offers(.fit_glmmTMB_gauss(), "icc", "fit_stats"))
+  expect_error(
+    table_regression(fit, show_fit_stats = c("nobs", "icc")),
+    class = "spicy_invalid_input"
+  )
+})

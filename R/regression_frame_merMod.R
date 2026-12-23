@@ -1606,11 +1606,13 @@ inform_lmertest_hint <- function() {
 #   cloglog -> pi^2 / 6
 #   poisson(log) -> log(1 + 1/lambda),
 #                   lambda = exp(intercept_null + 0.5 * var_random)
-# Returns NA when the structure is more complex (multiple grouping
-# factors, random slopes, unsupported family/link) so downstream
-# renderers can en-dash.
+# Returns NA when the random part is anything else than one intercept
+# (several grouping factors, random slopes, a lone slope `(0 + x | g)`,
+# whose variance depends on x), for an unsupported family or link, and for
+# a zero-inflated fit, which has no R^2 on these variances either: the
+# rows of its zero part are not described by them.
 .merMod_icc <- function(vc_df, fit = NULL) {
-  if (nrow(vc_df) == 0L) {
+  if (nrow(vc_df) == 0L || .has_zero_inflation(fit)) {
     return(NA_real_)
   }
   # Phase 7c10: ignore correlation rows when counting variance rows.
@@ -1622,7 +1624,7 @@ inform_lmertest_hint <- function() {
     return(NA_real_)
   }
   group_rows <- vc_df[vc_df$group == groups[1L], , drop = FALSE]
-  if (nrow(group_rows) != 1L) {
+  if (nrow(group_rows) != 1L || group_rows$term != "(Intercept)") {
     return(NA_real_)
   }
   var_r <- group_rows$variance[1L]
@@ -1679,13 +1681,11 @@ inform_lmertest_hint <- function() {
 # The residual term of the adjusted ICC of a glmer or glmmTMB fit (Nakagawa
 # et al. 2017): the distribution variance of its R^2 (.nakagawa_var_d()),
 # given for the binomial family and for the Poisson with a log link. NA for
-# the others, and for a zero-inflated Poisson: log(1 + 1 / lambda) is the
-# variance of a Poisson alone.
+# the others.
 .merMod_link_distribution_variance <- function(fit) {
   fam <- if (inherits(fit, c("merMod", "glmmTMB"))) stats::family(fit)
-  covered <- (identical(fam$family, "binomial") ||
-    (identical(fam$family, "poisson") && identical(fam$link, "log"))) &&
-    !.has_zero_inflation(fit)
+  covered <- identical(fam$family, "binomial") ||
+    (identical(fam$family, "poisson") && identical(fam$link, "log"))
   if (covered) .nakagawa_var_d(fit) else NA_real_
 }
 

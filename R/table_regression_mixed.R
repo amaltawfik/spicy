@@ -380,11 +380,11 @@
 #'     binomial `cbind()` response, or proportions with the trials as
 #'     `weights`, has the ICC of the same model fitted to its expanded 0/1
 #'     rows. The rule is the same for `glmer` and `glmmTMB`. The other
-#'     families, a Poisson with a square-root link, a binomial or Poisson
-#'     `glmmTMB` fit with zero-inflation, and a dispersion formula have no
-#'     ICC. Under precision weights (see the R-squared below), the
+#'     families, a Poisson with a square-root link, a zero-inflated
+#'     fit, and a dispersion formula have no ICC. Under precision weights (see the R-squared below), the
 #'     residual variance is the weighted mean of those of the rows. A
-#'     model with random slopes has no ICC: its cell is empty. With several
+#'     model with random slopes, a lone slope `(0 + x | g)` included, has
+#'     no ICC: its cell is empty. With several
 #'     grouping factors there is no single ICC, and the note says so.
 #'   \item `"r2_marginal"`, `"r2_conditional"`: the R-squared of Nakagawa &
 #'     Schielzeth (2013), the variance explained by the fixed effects
