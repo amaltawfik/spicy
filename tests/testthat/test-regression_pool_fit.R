@@ -204,3 +204,50 @@ test_that("a model of one coefficient is pooled", {
   expect_equal(row$estimate, p$estimate, tolerance = 1e-10)
   expect_equal(row$std.error, sqrt(p$t), tolerance = 1e-10)
 })
+
+test_that("the theta of a negative-binomial model is that of no data set", {
+  skip_pool("lme4", "MASS")
+  sets <- pool_sets(2L)
+  fits <- Map(
+    function(d, theta) {
+      lme4::glmer(
+        count ~ x + (1 | half),
+        data = d,
+        family = MASS::negative.binomial(theta)
+      )
+    },
+    lapply(sets, function(d) {
+      d$half <- factor(rep(1:6, length.out = nrow(d)))
+      d$count <- d$count * as.integer(d$half)
+      d
+    }),
+    c(1.25, 1.75)
+  )
+  tab <- table_regression(mice::as.mira(fits), exponentiate = TRUE)
+  one <- table_regression(fits[[1L]], exponentiate = TRUE)
+  expect_identical(attr(tab, "title"), attr(one, "title"))
+  expect_true("IRR" %in% names(as.data.frame(tab)))
+  expect_no_match(attr(tab, "note"), "1.25", fixed = TRUE)
+})
+
+test_that("a warning of the fits is given once, with the data sets it is about", {
+  skip_pool()
+  sets <- pool_sets(3L)
+  for (k in 1:3) {
+    sets[[k]]$one <- as.numeric(seq_len(240L) == 1L)
+  }
+  # In the second data set the dummy stands for two rows.
+  part <- sets
+  part[[2L]]$one[2L] <- 1
+  all <- capture_warnings(
+    table_regression(pool_fits(quote(lm(y ~ x + one)), sets), vcov = "HC1")
+  )
+  expect_length(all, 1L)
+  expect_match(all, "has a leverage of 1", fixed = TRUE)
+  expect_no_match(all, "imputed data sets", fixed = TRUE)
+  some <- capture_warnings(
+    table_regression(pool_fits(quote(lm(y ~ x + one)), part), vcov = "HC1")
+  )
+  expect_length(some, 1L)
+  expect_match(some, "In 2 of 3 imputed data sets", fixed = TRUE)
+})

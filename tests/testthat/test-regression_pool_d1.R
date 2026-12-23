@@ -245,3 +245,22 @@ test_that("partial_chi2 is refused for a pooled model, and F shown beside it", {
     class = "spicy_invalid_input"
   )
 })
+
+test_that("the cluster-robust variance of a polr reaches the term tests", {
+  skip_pool("MASS")
+  sets <- pool_sets()
+  tab <- table_regression(
+    pool_fits(quote(MASS::polr(o ~ x + g, Hess = TRUE)), sets),
+    vcov = "CR1",
+    cluster = sets[[1L]]$id,
+    show_columns = c("b", "partial_f"),
+    output = "long"
+  )
+  tab <- as.data.frame(tab)
+  # A term of one coefficient has the test of that coefficient.
+  x <- tab[tab$term == "x", ]
+  b <- x[x$estimate_type == "B", ]
+  f <- x[x$estimate_type == "partial_f", ]
+  expect_equal(f$statistic, b$statistic^2, tolerance = 1e-10)
+  expect_equal(f$p.value, b$p.value, tolerance = 1e-8)
+})

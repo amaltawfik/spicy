@@ -414,12 +414,7 @@
     stats::vcov(fit)
   }
   b <- b[!is.na(b)]
-  V <- as.matrix(V)
-  # The sandwich of a polr has no names: its slopes come first.
-  at <- if (is.null(rownames(V))) seq_along(b) else names(b)
-  V <- V[at, at, drop = FALSE]
-  dimnames(V) <- list(names(b), names(b))
-  list(b = b, V = V)
+  list(b = b, V = as.matrix(V)[names(b), names(b), drop = FALSE])
 }
 
 # The hypothesis of the term `k` of `fit`, on its coefficients: that of
