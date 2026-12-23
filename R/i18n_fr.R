@@ -502,6 +502,8 @@
   note_ame_slope = "AME d'un pr\u00E9dicteur continu\u00A0: pente moyenne (dY/dX).",
   note_ame_unit = "AME d'un pr\u00E9dicteur continu\u00A0: variation moyenne de la pr\u00E9diction pour une unit\u00E9 de plus.",
   note_ame_sd = "AME d'un pr\u00E9dicteur continu\u00A0: variation moyenne de la pr\u00E9diction pour un \u00E9cart-type de plus.",
+  note_ame_transform = "AME d'un pr\u00E9dicteur transform\u00E9\u00A0: par unit\u00E9 de la variable elle-m\u00EAme.",
+  note_ame_transform_sd = "AME d'un pr\u00E9dicteur transform\u00E9\u00A0: par \u00E9cart-type de la variable elle-m\u00EAme.",
   note_ame_step = "AME non rapport\u00E9 pour un pr\u00E9dicteur mod\u00E9lis\u00E9 avec un seuil\u00A0: la pr\u00E9diction y fait un saut, qu'une pente moyenne ne r\u00E9sume pas.",
   note_ame_tobit = "AME d'un mod\u00E8le tobit\u00A0: calcul\u00E9 sur la variable latente (non censur\u00E9e).",
   note_ame_firth = "AME d'un mod\u00E8le de Firth\u00A0: ses probabilit\u00E9s pr\u00E9dites sont biais\u00E9es vers 0,5. FLIC et FLAC corrigent ce biais.",

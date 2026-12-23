@@ -860,6 +860,10 @@ build_ame_quantity_footer_block_from_frames <- function(
       is.na(cf$factor_level_pos)
     if (any(numeric_ame)) f$info$extras$ame_type %||% "slope"
   }))
+  # A transformed predictor whose AME shares the row of its coefficient.
+  log_types <- unlist(lapply(frames, function(f) {
+    if (.ame_beside_transform(f$coefs)) f$info$extras$ame_type %||% "slope"
+  }))
   # A tobit AME is on the latent outcome (the prediction of a tobit fit
   # is its linear predictor), for every predictor and every `ame_type`.
   tobit <- any(vapply(
@@ -883,6 +887,12 @@ build_ame_quantity_footer_block_from_frames <- function(
     character(1),
     USE.NAMES = FALSE
   )
+  if (any(log_types != "sd")) {
+    out <- c(out, spicy_str("note_ame_transform"))
+  }
+  if (any(log_types == "sd")) {
+    out <- c(out, spicy_str("note_ame_transform_sd"))
+  }
   if (tobit) {
     out <- c(out, spicy_str("note_ame_tobit"))
   }
@@ -932,6 +942,25 @@ build_ame_quantity_footer_block_from_frames <- function(
     return(NULL)
   }
   out
+}
+
+# Whether an AME of the coefficient rows `cf` stands on the row of the
+# coefficient of a transformed predictor: `log(x)`, `scale(x)`, `I(x / 10)`.
+# The coefficient is per unit of the transform, the AME per unit of `x`. A
+# term whose AME has its own row (`x` under `log(x + 1)`, the header of a
+# `poly()`) shows no second number to read it against. A multinom term
+# starts with its outcome, "b: log(x)".
+.ame_beside_transform <- function(cf) {
+  if (is.null(cf) || is.null(cf$factor_level_pos)) {
+    return(FALSE)
+  }
+  ame <- cf$estimate_type == "ame" &
+    !is.na(cf$estimate) &
+    is.na(cf$factor_level_pos)
+  any(
+    grepl("(^|: )[[:alpha:].][[:alnum:]._:]*\\(.*\\)$", cf$term[ame]) &
+      cf$term[ame] %in% cf$term[!cf$estimate_type %in% "ame"]
+  )
 }
 
 # The note key of the AME of a mixed model whose AME the table shows,

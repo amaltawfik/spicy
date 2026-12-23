@@ -1045,6 +1045,10 @@
   note_ame_slope = "AME of a continuous predictor: average slope (dY/dX).",
   note_ame_unit = "AME of a continuous predictor: average change in the prediction for a one-unit increase.",
   note_ame_sd = "AME of a continuous predictor: average change in the prediction for a one-standard-deviation increase.",
+  # An AME on the row of a transformed predictor, log(x): the coefficient
+  # is per unit of log(x).
+  note_ame_transform = "AME of a transformed predictor: per unit of the variable itself.",
+  note_ame_transform_sd = "AME of a transformed predictor: per standard deviation of the variable itself.",
   # A predictor whose prediction jumps at a threshold (a step in the
   # formula) has its AME cells empty under `ame_type = "slope"`.
   note_ame_step = "AME not shown for a predictor modeled with a threshold: the prediction jumps there, and an average slope does not summarize a jump.",

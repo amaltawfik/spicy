@@ -218,3 +218,59 @@ test_that("a frame without a fit or without AME rows is not a mixed AME", {
   fr <- as_regression_frame(lm(mpg ~ wt, mtcars))
   expect_identical(.ame_mixed_kind(fr), NA_character_)
 })
+
+test_that("the AME beside the coefficient of a transformed predictor names its unit", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("marginaleffects")
+  bw <- MASS::birthwt
+  cols <- c("b", "ame")
+  unit <- "AME of a transformed predictor: per unit of the variable itself."
+  any_unit <- "transformed predictor"
+  # The unit the sentence states: the slope in lwt, B / lwt on average.
+  fit <- lm(bwt ~ log(lwt) + age, data = bw)
+  out <- table_regression(fit, show_columns = cols, output = "long")
+  expect_equal(
+    out$estimate[out$estimate_type == "ame" & out$term == "log(lwt)"],
+    coef(fit)[["log(lwt)"]] * mean(1 / bw$lwt),
+    tolerance = 1e-5
+  )
+  expect_match(am_note(fit, cols), unit, fixed = TRUE)
+  expect_match(
+    am_note(lm(bwt ~ scale(lwt) + age, data = bw), cols),
+    unit,
+    fixed = TRUE
+  )
+  # Said under "sd" for a standard deviation.
+  sd_note <- utils::capture.output(print(
+    table_regression(fit, show_columns = cols, ame_type = "sd")
+  ))
+  expect_match(
+    paste(sd_note, collapse = "\n"),
+    "AME of a transformed predictor: per standard deviation of the variable itself.",
+    fixed = TRUE
+  )
+  # Not said: no AME, no transform, or an AME on a row of its own.
+  expect_no_match(am_note(fit, c("b", "se")), any_unit, fixed = TRUE)
+  for (f in list(
+    bwt ~ lwt + factor(race),
+    bwt ~ lwt + I(lwt^2),
+    bwt ~ poly(lwt, 2) + age,
+    bwt ~ log(lwt / age)
+  )) {
+    expect_no_match(am_note(lm(f, data = bw), cols), any_unit, fixed = TRUE)
+  }
+  skip_if_not_installed("nnet")
+  mn <- nnet::multinom(factor(race) ~ log(lwt), data = bw, trace = FALSE)
+  expect_match(am_note(mn, cols), unit, fixed = TRUE)
+  withr::local_options(spicy.language = "fr")
+  expect_match(
+    am_note(fit, cols),
+    "AME d'un pr\u00E9dicteur transform\u00E9\u00A0: par unit\u00E9 de la variable elle-m\u00EAme.",
+    fixed = TRUE
+  )
+})
+
+test_that("a frame without the position of its levels shows no transform", {
+  expect_false(.ame_beside_transform(NULL))
+})
