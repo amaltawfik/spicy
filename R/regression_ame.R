@@ -3136,8 +3136,8 @@ extract_ame_glm <- function(
 .bayes_ame_weights <- function(fit) {
   w <- .spicy_ame_fit_wts(fit)
   out <- list(wts = w, gap_wts = w, per_trial = 1)
-  bw <- .bayes_fit_weights(fit)
-  if (inherits(fit, "brmsfit") && !is.null(bw$trials)) {
+  bw <- if (inherits(fit, "brmsfit")) .bayes_fit_weights(fit)
+  if (!is.null(bw$trials)) {
     lik <- bw$lik %||% rep(1, length(bw$trials))
     out$wts <- lik
     out$per_trial <- 1 / .wtd_mean(bw$trials, lik)
