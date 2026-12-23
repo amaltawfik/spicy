@@ -1540,6 +1540,38 @@ test_that("a weighted count of 1e7 or more prints whole, not in scientific notat
   expect_false(any(grepl("e+08", pct, fixed = TRUE)))
 })
 
+test_that("cross_tab() of vectors takes a long expression as `by`", {
+  skip_on_cran()
+  x <- c("a", "b", "a", "b", "a", "b")
+  y <- c("u", "u", "v", "v", "u", "v")
+  z <- 1:6
+  # Deparsed on several lines, the expression stopped the call.
+  tabs <- cross_tab(
+    x,
+    y,
+    by = ifelse(
+      z > 3,
+      "a value above the threshold",
+      "a value at the threshold or below"
+    ),
+    include_stats = FALSE
+  )
+  expect_length(tabs, 2L)
+  # `by` is named by its variable.
+  title <- gsub("\u00A0", " ", attr(tabs[[1L]], "title"))
+  expect_match(title, "| z = a value above the threshold", fixed = TRUE)
+  crossed <- cross_tab(
+    x,
+    y,
+    by = interaction(
+      ifelse(z > 3, "a value above the threshold", "a value below it"),
+      ifelse(z > 5, "the last value of the vector", "another value")
+    ),
+    include_stats = FALSE
+  )
+  expect_length(crossed, 3L)
+})
+
 test_that("cross_tab() names the weights as the regression note does", {
   skip_on_cran()
   d <- data.frame(

@@ -572,7 +572,7 @@ cross_tab <- function(
     y_name <- get_var_name(call_x, "y")
 
     if (!missing(by) && !identical(call_by, quote(NULL))) {
-      by_name <- parse_by_name(deparse(call_by), fallback_expr = call_by)
+      by_name <- parse_by_name(deparse1(call_by), fallback_expr = call_by)
     } else {
       by_name <- NULL
     }
