@@ -264,3 +264,34 @@ test_that("the cluster-robust variance of a polr reaches the term tests", {
   expect_equal(f$statistic, b$statistic^2, tolerance = 1e-10)
   expect_equal(f$p.value, b$p.value, tolerance = 1e-8)
 })
+
+test_that("a term without a test in each data set has none when pooled", {
+  skip_pool("lme4")
+  sets <- pool_sets(3L)
+  two <- rep(1:2, length.out = 240L)
+  calls <- list(quote(lm(y ~ x * g)), quote(lme4::lmer(y ~ x * g + (1 | id))))
+  for (cl in calls) {
+    fits <- pool_fits(cl, sets)
+    for (type in c("II", "III")) {
+      w <- capture_warnings(
+        tab <- table_regression(
+          fits,
+          vcov = "CR1",
+          cluster = two,
+          partial_type = type,
+          show_columns = c("b", "partial_f"),
+          output = "long"
+        )
+      )
+      f <- tab[tab$estimate_type == "partial_f", ]
+      for (term in c("g", "x:g")) {
+        expect_true(
+          any(grepl(sprintf("partial F of `%s` is not computed", term), w)),
+          info = paste(type, term)
+        )
+      }
+      expect_true(all(f$term == "x"), info = type)
+      expect_true(all(is.finite(f$statistic) & f$statistic >= 0))
+    }
+  }
+})

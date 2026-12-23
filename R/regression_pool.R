@@ -418,20 +418,24 @@
 }
 
 # The hypothesis of the term `k` of `fit`, on its coefficients: that of
-# the ordinary table (`partial_type`) for the mean variance `V`.
+# the ordinary table (`partial_type`) for the variance `V`; NULL when `V`
+# is singular on the coefficients it takes.
 .mi_hypothesis <- function(fit, b, V, k) {
   type <- .partial_type_in_force()
   if (!inherits(fit, "merMod")) {
     label <- attr(stats::terms(fit), "term.labels")[k]
     return(.term_wald_test(fit, label, V, type)$L[, names(b), drop = FALSE])
   }
+  ref <- .merMod_vcov(fit)
   x <- lme4::getME(fit, "X")
   td <- .type3_terms_data(fit)
   if (identical(type, "III")) {
     s3 <- .type3_coefs(b, V, x, td$terms, td$data)
-    return(s3$m[s3$assign == k, , drop = FALSE])
+    w <- .type3_wald(s3$b, s3$V, s3$assign, k, s3$m %*% ref %*% t(s3$m))
+    return(if (!is.na(w$stat)) s3$m[s3$assign == k, , drop = FALSE])
   }
-  .type2_wald(b, V, td$terms, attr(x, "assign"), k)$L
+  w <- .type2_wald(b, V, td$terms, attr(x, "assign"), k, ref)
+  if (!is.na(w$chi2)) w$L
 }
 
 # The D1 test of each term, on the rows of the partial F: the Wald
@@ -457,6 +461,12 @@
   for (k in setdiff(unique(asgn), 0L)) {
     test <- tryCatch(
       {
+        # The mean of singular matrices is not one: each data set must
+        # have the test.
+        for (j in seq_len(m)) {
+          one <- .mi_hypothesis(fits[[j]], mom[[j]]$b, mom[[j]]$V, k)
+          stopifnot(!is.null(one))
+        }
         L <- .mi_hypothesis(fit, b, U, k)
         est <- drop(L %*% b)
         W <- solve(L %*% U %*% t(L))

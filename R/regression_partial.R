@@ -187,17 +187,72 @@
 # variance M V M', every other coefficient (its higher-order relatives
 # included) left free. This is the test `car::Anova(type = 3)` reports on a
 # `contr.sum` refit (`linearHypothesis()` on the term's rows).
-.type3_wald <- function(b, V, asgn, k) {
+# `ref`: the model's own variance in the same parametrization, when `V` is
+# another one (.wald_singular()).
+.type3_wald <- function(b, V, asgn, k, ref = NULL) {
   i <- which(asgn == k)
   # Defensive: `k` is a term of the design, and every term has a column.
   if (length(i) == 0L) {
     return(NULL) # nocov
   }
   bb <- b[i]
-  list(
-    stat = drop(crossprod(bb, solve(V[i, i, drop = FALSE], bb))),
-    df = length(i)
+  stat <- if (.wald_singular(V, ref, i)) {
+    NA_real_
+  } else {
+    drop(crossprod(bb, solve(V[i, i, drop = FALSE], bb)))
+  }
+  list(stat = .wald_stat(stat), df = length(i))
+}
+
+# Whether the variance `V` is singular on the coefficients `i`, by its
+# eigenvalues relative to those of the model's own variance `ref`: they do
+# not depend on the scale of the variables nor on the coding of the
+# factors, and all are 1 when the two agree. A cluster-robust matrix has at
+# most as many of them as clusters. Those it lacks come out of the
+# arithmetic as rounding, of either sign, which grows with the condition
+# number of the design: the tolerance follows it. `ref` NULL: `V` is the
+# model's own. FALSE too without a `ref` to compare to.
+.wald_singular <- function(V, ref, i) {
+  if (is.null(ref) || !all(is.finite(ref))) {
+    return(FALSE)
+  }
+  s <- sqrt(diag(ref)[i])
+  U <- tryCatch(
+    chol(ref[i, i, drop = FALSE] / tcrossprod(s)),
+    error = function(e) NULL
   )
+  if (is.null(U)) {
+    return(FALSE)
+  }
+  on <- diag(ref) > 0
+  kappa <- 1 / rcond(stats::cov2cor(ref[on, on, drop = FALSE]))
+  tol <- min(1e-4, max(1e-10, 100 * .Machine$double.eps * kappa))
+  half <- backsolve(U, V[i, i, drop = FALSE] / tcrossprod(s), transpose = TRUE)
+  e <- eigen(
+    backsolve(U, t(half), transpose = TRUE),
+    symmetric = TRUE,
+    only.values = TRUE
+  )$values
+  min(e) <= tol * max(e)
+}
+
+# A quadratic form in the inverse of a variance cannot be negative: one
+# that is comes from a matrix that rounding made indefinite.
+.wald_stat <- function(x) if (is.finite(x) && x >= 0) x else NA_real_
+
+# The model's own variance of the coefficients `nm` of `fit`: survival
+# keeps it beside the robust one of a clustered fit. NULL when it is not
+# there.
+.model_own_vcov <- function(fit, nm) {
+  V <- fit[["naive.var"]]
+  if (is.null(V)) {
+    V <- as.matrix(stats::vcov(fit))
+  } else {
+    # Without names: the coefficients, then the scale of a survreg.
+    at <- seq_len(nrow(V))
+    dimnames(V) <- rep(list(names(stats::coef(fit))[at]), 2L)
+  }
+  if (all(nm %in% rownames(V))) V[nm, nm, drop = FALSE]
 }
 
 # The coefficients and variance of a fit in the sum-to-zero
@@ -263,9 +318,14 @@
     if (is.null(s3)) {
       return(.type3_unbuilt)
     }
-    w <- .type3_wald(s3$b, s3$V, s3$assign, k)
+    ref <- .model_own_vcov(fit, names(b))
+    if (!is.null(ref)) {
+      m <- s3$m[, names(b), drop = FALSE]
+      ref <- m %*% ref %*% t(m)
+    }
+    w <- .type3_wald(s3$b, s3$V, s3$assign, k, ref)
     return(
-      if (!is.null(w)) {
+      if (!is.null(w) && !is.na(w$stat)) {
         list(
           chi2 = w$stat,
           df = w$df,
@@ -288,10 +348,17 @@
   if (is.na(k) || !any(asgn == k)) {
     return(NULL)
   }
-  w <- .type2_wald(b, V[names(b), names(b), drop = FALSE], trm, asgn, k)
+  w <- .type2_wald(
+    b,
+    V[names(b), names(b), drop = FALSE],
+    trm,
+    asgn,
+    k,
+    .model_own_vcov(fit, names(b))
+  )
   # A matrix singular on the hypothesis (a cluster-robust matrix of fewer
   # clusters than the coefficients it tests) has no test.
-  if (qr(w$M)$rank < nrow(w$M)) {
+  if (is.na(w$chi2) || qr(w$M)$rank < nrow(w$M)) {
     return(NULL)
   }
   # The hypothesis, on the named coefficients (`.htz_wald_test()`).
@@ -303,19 +370,23 @@
 # coefficients `b` with variance `V`, whose term indices are `asgn`: the
 # hypothesis matrix of `car::Anova(type = 2)` (type2_wald_hypothesis_matrix())
 # and its quadratic form. Shared by the mixed models and `.term_wald_test()`.
-# list(chi2, df, L, M), M being the variance of the hypothesis.
-.type2_wald <- function(b, V, trm, asgn, k) {
+# list(chi2, df, L, M), M being the variance of the hypothesis. The test
+# takes the coefficients of the term and of its higher-order relatives:
+# `chi2` is NA when `V` is singular on them (.wald_singular(), `ref` as in
+# `.type3_wald()`), which also shows as a hypothesis of more rows than the
+# term has coefficients.
+.type2_wald <- function(b, V, trm, asgn, k, ref = NULL) {
   masks <- type2_nested_column_masks(trm, asgn, attr(trm, "term.labels")[k])
-  L <- type2_wald_hypothesis_matrix(
-    length(b),
-    which(!masks$keep_with),
-    which(asgn == k),
-    V
-  )
+  rel <- which(!masks$keep_with)
+  own <- which(asgn == k)
+  L <- type2_wald_hypothesis_matrix(length(b), rel, own, V)
   Lb <- as.numeric(L %*% b)
   M <- L %*% V %*% t(L)
+  off <- nrow(L) != length(own) || .wald_singular(V, ref, union(rel, own))
   list(
-    chi2 = as.numeric(t(Lb) %*% solve(M) %*% Lb),
+    chi2 = .wald_stat(
+      if (off) NA_real_ else as.numeric(t(Lb) %*% solve(M) %*% Lb)
+    ),
     df = nrow(L),
     L = L,
     M = M
@@ -1022,11 +1093,7 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
   }
 
   V <- tryCatch(
-    if (!is.null(vcov_matrix)) {
-      # The robust matrix of the coefficient rows. glmmTMB's sandwich
-      # covers every fixed parameter: the conditional block is tested.
-      as.matrix(vcov_matrix)[names(bhat), names(bhat), drop = FALSE]
-    } else {
+    {
       v <- if (inherits(fit, "merMod")) .merMod_vcov(fit) else stats::vcov(fit)
       # glmmTMB::vcov returns an S3 object of class c("vcov.glmmTMB",
       # "matrix") -- the $cond slot is accessible via `$cond` /
@@ -1052,6 +1119,16 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
   fixed_par <- apply(is.na(V), 1L, all)
   V[fixed_par, ] <- 0
   V[, fixed_par] <- 0
+  # The robust matrix of the coefficient rows, read against the model's
+  # own. glmmTMB's sandwich covers every fixed parameter: the conditional
+  # block is tested.
+  ref <- NULL
+  if (!is.null(vcov_matrix)) {
+    ref <- V
+    V <- as.matrix(vcov_matrix)[names(bhat), names(bhat), drop = FALSE]
+    V[fixed_par, ] <- 0
+    V[, fixed_par] <- 0
+  }
 
   # The design of the fit itself for lme4 and glmmTMB, so that a user
   # contrast is the one tested. The design of an lme is rebuilt from its
@@ -1142,20 +1219,23 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
     # focal term, via the shared containment logic (.type2_wald()).
     res <- tryCatch(
       if (type3) {
-        w <- .type3_wald(sum3$b, sum3$V, sum3$assign, k)
+        ref3 <- if (!is.null(ref)) sum3$m %*% ref %*% t(sum3$m)
+        w <- .type3_wald(sum3$b, sum3$V, sum3$assign, k, ref3)
         list(chi2 = w$stat %||% NA_real_, df = w$df %||% length(cols))
       } else {
-        .type2_wald(bhat, V, trm, assign_idx, k)
+        .type2_wald(bhat, V, trm, assign_idx, k, ref)
       },
       error = function(e) list(chi2 = NA_real_, df = length(cols))
     )
     chi2_val <- res$chi2
     df_val <- res$df
-    if (!is.finite(chi2_val) || chi2_val < 0 || df_val < 1L) {
-      # nocov start
-      chi2_cache[[as.character(k)]] <- NULL
+    if (!is.finite(chi2_val)) {
+      .warn_partial_undefined(
+        "partial chi-squared",
+        term_labels[k],
+        .wald_singular_reason
+      )
       next
-      # nocov end
     }
     chi2_cache[[as.character(k)]] <- list(
       chi2 = chi2_val,
