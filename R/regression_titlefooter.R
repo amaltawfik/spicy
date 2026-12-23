@@ -2584,14 +2584,15 @@ build_abbreviations_footer_block_from_frames <- function(
         return(k %||% NA_character_)
       }
       k <- k %||% "classical"
-      if (k %in% c("wald", "htz")) k else "classical"
+      if (k %in% c("wald", "htz", "d1")) k else "classical"
     },
     character(1)
   )
   f_keys <- c(
     classical = "abbrev_f_partial",
     wald = "abbrev_f_partial_wald",
-    htz = "abbrev_f_partial_htz"
+    htz = "abbrev_f_partial_htz",
+    d1 = "abbrev_f_partial_d1"
   )
   partial_f <- per_model("f", f_kind, f_keys)
   # The statistic column of a logistf fit whose rows are profile tests,

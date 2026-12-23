@@ -2629,8 +2629,10 @@ absorbs_fixed_effects <- function(model) {
 # (and family). A fit in neither set has no term-level test (GEE,
 # svyglm, svycoxph, cph, gam, fixest, rlm, ...). coxph, survreg and polr
 # carry `partial_chi2` (their frames declare it in
-# `supports$partial_effect_size`).
-.term_test_facts <- function(models, eff_models) {
+# `supports$partial_effect_size`). The term test of a model fitted on
+# imputed data (`pooled`, one per model) is an F whatever the class
+# (R/regression_pool.R).
+.term_test_facts <- function(models, eff_models, pooled = FALSE) {
   owner <- unlist(lapply(seq_along(models), function(i) {
     m <- models[[i]]
     rep(i, if (inherits(m, "spicy_screen")) length(m$fits) else 1L)
@@ -2681,9 +2683,10 @@ absorbs_fixed_effects <- function(model) {
     },
     character(1)
   )
+  pooled <- rep_len(pooled, length(models))[owner]
   list(
-    carries_f = disp | lm_fit,
-    carries_chi2 = chi2,
+    carries_f = disp | lm_fit | (chi2 & pooled),
+    carries_chi2 = chi2 & !pooled,
     lm = lm_fit,
     bias_reduced = vapply(eff_models, .is_bias_reduced, logical(1)),
     label = label
@@ -3119,6 +3122,7 @@ validate_class_appropriate_tokens <- function(
   models,
   show_columns,
   show_fit_stats,
+  pooled = FALSE,
   call = rlang::caller_env()
 ) {
   # TRUE "all" over the model set, not the historical any/any proxy:
@@ -3158,7 +3162,7 @@ validate_class_appropriate_tokens <- function(
   # The term-level test facts, once per fit and only when a partial token
   # is requested (summary() per glm).
   facts <- if (any(.PARTIAL_ES_TOKENS %in% show_columns)) {
-    .term_test_facts(models, eff_models)
+    .term_test_facts(models, eff_models, pooled)
   }
   # glm / feglm fits whose dispersion is estimated: their nested test is
   # the F test of anova(), carried by f_change, and not a chi-square.

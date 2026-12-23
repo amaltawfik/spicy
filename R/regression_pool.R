@@ -94,7 +94,12 @@
     models,
     fits
   )
-  list(first = first, fits = fits, wrapped = models)
+  list(
+    first = first,
+    fits = fits,
+    wrapped = models,
+    pooled = !vapply(fits, is.null, NA)
+  )
 }
 
 # ---- Fits that do not match ------------------------------------------------
@@ -338,6 +343,169 @@
   out
 }
 
+# ---- The test of a term (D1) -----------------------------------------------
+
+# The denominator df of D1 for a hypothesis of `k` coefficients over `m`
+# data sets, `r` the average relative increase in variance and `df_com` the
+# complete-data df. NA when no rule holds.
+.mi_d1_df <- function(k, m, r, df_com) {
+  t <- k * (m - 1)
+  lambda <- r / (1 + r)
+  if (k == 1L || lambda < .MI_NO_LOSS) {
+    return(.mi_df(m, lambda, df_com))
+  }
+  if (is.infinite(df_com)) {
+    return(
+      if (t > 4) {
+        # Li, Raghunathan and Rubin (1991), eq. 1.8.
+        4 + (t - 4) * (1 + (1 - 2 / t) / r)^2
+      } else {
+        # Their eq. 1.9, eq. 3.1.13 of Rubin (1987).
+        (m - 1) * (k + 1) / 2 * (1 + 1 / r)^2
+      }
+    )
+  }
+  if (t <= 4) {
+    # The rule of the Stata manual (mi estimate): the df of Barnard and
+    # Rubin at the average r, times (k + 1) / 2. The cap at the
+    # complete-data df is ours.
+    return(min((k + 1) / 2 * .mi_df(m, lambda, df_com), df_com))
+  }
+  # Reiter (2007), eqs. 1 and 2. The approximation matches the second
+  # moment of an F, whose denominator df must be above 4: with few
+  # complete-data df `c2` is not positive and the formula gives nonsense.
+  a <- r * t / (t - 2)
+  nu <- (df_com + 1) / (df_com + 3) * df_com
+  c0 <- 1 / (t - 4)
+  c1 <- nu - 2 * (1 + a)
+  c2 <- nu - 4 * (1 + a)
+  if (c2 <= 0) {
+    return(NA_real_)
+  }
+  z <- 1 /
+    c2 +
+    c0 * (a^2 * c1 / ((1 + a)^2 * c2)) +
+    c0 * (8 * a^2 * c1 / ((1 + a) * c2^2) + 4 * a^2 / ((1 + a) * c2)) +
+    c0 * (4 * a^2 / (c2 * c1) + 16 * a^2 * c1 / c2^3) +
+    c0 * (8 * a^2 / c2^2)
+  4 + 1 / z
+}
+
+# The coefficients and their variance in one fit, by name, under the `vcov`
+# of the table.
+.mi_moments <- function(fit, vcov, cluster) {
+  b <- if (inherits(fit, "merMod")) lme4::fixef(fit) else stats::coef(fit)
+  V <- if (!.is_model_vcov(vcov)) {
+    compute_model_vcov(fit, type = vcov, cluster = cluster)
+  } else if (inherits(fit, "merMod")) {
+    .merMod_vcov(fit)
+  } else {
+    stats::vcov(fit)
+  }
+  b <- b[!is.na(b)]
+  V <- as.matrix(V)
+  # The sandwich of a polr has no names: its slopes come first.
+  at <- if (is.null(rownames(V))) seq_along(b) else names(b)
+  V <- V[at, at, drop = FALSE]
+  dimnames(V) <- list(names(b), names(b))
+  list(b = b, V = V)
+}
+
+# The hypothesis of the term `k` of `fit`, on its coefficients: that of
+# the ordinary table (`partial_type`) for the mean variance `V`.
+.mi_hypothesis <- function(fit, b, V, k) {
+  type <- .partial_type_in_force()
+  if (!inherits(fit, "merMod")) {
+    label <- attr(stats::terms(fit), "term.labels")[k]
+    return(.term_wald_test(fit, label, V, type)$L[, names(b), drop = FALSE])
+  }
+  x <- lme4::getME(fit, "X")
+  td <- .type3_terms_data(fit)
+  if (identical(type, "III")) {
+    s3 <- .type3_coefs(b, V, x, td$terms, td$data)
+    return(s3$m[s3$assign == k, , drop = FALSE])
+  }
+  .type2_wald(b, V, td$terms, attr(x, "assign"), k)$L
+}
+
+# The D1 test of each term, on the rows of the partial F: the Wald
+# statistic at the mean estimates and the mean variance, over 1 + r.
+# `df_com`: the complete-data df of the coefficients.
+.mi_term_rows <- function(fits, clusters, vcov, df_com) {
+  fit <- fits[[1L]]
+  m <- length(fits)
+  mom <- Map(function(f, cl) .mi_moments(f, vcov, cl), fits, clusters)
+  q <- vapply(mom, `[[`, mom[[1L]]$b, "b")
+  q <- matrix(q, ncol = m, dimnames = list(names(mom[[1L]]$b), NULL))
+  b <- rowMeans(q)
+  U <- Reduce(`+`, lapply(mom, `[[`, "V")) / m
+  if (inherits(fit, "merMod")) {
+    asgn <- attr(lme4::getME(fit, "X"), "assign")
+    labels <- attr(.type3_terms_data(fit)$terms, "term.labels")
+  } else {
+    asgn <- .coef_term_assign(fit, b)
+    labels <- attr(stats::terms(fit), "term.labels")
+  }
+  tests <- list()
+  few <- FALSE
+  for (k in setdiff(unique(asgn), 0L)) {
+    test <- tryCatch(
+      {
+        L <- .mi_hypothesis(fit, b, U, k)
+        est <- drop(L %*% b)
+        W <- solve(L %*% U %*% t(L))
+        B <- stats::cov(t(L %*% q))
+        n_l <- nrow(L)
+        r <- (1 + 1 / m) * sum(B * W) / n_l
+        list(
+          f = drop(t(est) %*% W %*% est) / (n_l * (1 + r)),
+          df = n_l,
+          w = .mi_d1_df(n_l, m, r, df_com)
+        )
+      },
+      error = function(e) NULL
+    )
+    if (is.null(test)) {
+      # A cluster-robust matrix of fewer clusters than coefficients.
+      .warn_partial_undefined("partial F", labels[k], .wald_singular_reason)
+    } else if (is.na(test$w)) {
+      few <- TRUE
+    } else {
+      tests[[as.character(k)]] <- list(
+        chi2 = test$f,
+        df = test$df,
+        p_value = stats::pf(test$f, test$df, test$w, lower.tail = FALSE),
+        w = test$w
+      )
+    }
+  }
+  meta <- tryCatch(detect_factor_term_meta(fit), error = function(e) list())
+  rows <- .partial_chi2_rows(b, asgn, tests, labels, meta)
+  if (!is.null(rows)) {
+    rows$estimate_type <- "partial_f"
+    rows$test_type <- "F"
+    w <- vapply(tests, `[[`, 1, "w")
+    rows$df_residual <- unname(w[as.character(match(rows$model_term, labels))])
+  }
+  list(rows = rows, few = few)
+}
+
+# The complete-data df of the test of a term: those of the coefficients,
+# when they share one number.
+.mi_one_df_com <- function(df_com) {
+  df_com <- df_com[!is.na(df_com)]
+  if (length(df_com) && diff(range(1 / df_com)) > 1e-8) {
+    spicy_abort(
+      c(
+        "`\"partial_f\"` needs one number of complete-data df, and the tests of this model have one per coefficient.",
+        "i" = "Set it with `df`: a number, or a rule such as `df = \"clusters\"` or `df = \"residual\"`."
+      ),
+      class = "spicy_unsupported"
+    )
+  }
+  df_com[1L]
+}
+
 # ---- The pooled frame ------------------------------------------------------
 
 # The columns of the rows a pooled frame keeps: the key and the display of a
@@ -409,6 +577,19 @@
   coefs <- coefs[intersect(.MI_COEF_COLS, names(coefs))]
   rownames(coefs) <- NULL
   info <- .mi_info(frames, fits, coefs, ci_level)
+  if (
+    .wants_term_test(show_columns, "partial_f") &&
+      isTRUE(info$supports$partial_effect_size)
+  ) {
+    df_com <- .mi_one_df_com(coefs$df_com[coefs$estimate_type == "B"])
+    test <- .mi_term_rows(fits, clusters, list(...)$vcov, df_com)
+    if (!is.null(test$rows)) {
+      coefs$df_residual <- NA_real_
+      coefs <- .bind_partial_rows(coefs, test$rows)
+    }
+    info$extras$partial_f_test <- "d1"
+    info$extras$mi$d1_few <- test$few
+  }
   new_regression_frame(coefs, info, fits[[1L]])
 }
 
@@ -529,7 +710,8 @@
   supports$classical_r2 <- FALSE
   supports$nested_lrt <- FALSE
   supports$standardise_refit <- FALSE
-  supports$partial_effect_size <- FALSE
+  # No term test for a multinomial model, pooled or not.
+  supports$partial_effect_size <- !inherits(fits[[1L]], "multinom")
   list(
     class = first$class,
     family = fam,
@@ -570,7 +752,7 @@
 # refused: the cell of the pooled model stays empty, as that of a class
 # without the statistic. `args` holds the values of the call.
 .mi_refuse_args <- function(mi, args, call = rlang::caller_env()) {
-  pooled <- !vapply(mi$fits, is.null, NA)
+  pooled <- mi$pooled
   if (!any(pooled)) {
     return(invisible(NULL))
   }
@@ -697,7 +879,8 @@ build_pooled_footer_block_from_frames <- function(frames) {
       },
       if (x$nonconvergence > 0) {
         spicy_fmt("note_mi_nonconvergence", x$nonconvergence, x$m)
-      }
+      },
+      if (isTRUE(x$d1_few)) spicy_str("note_mi_d1_few")
     ),
     collapse = " "
   )

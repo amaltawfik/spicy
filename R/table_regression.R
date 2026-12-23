@@ -3139,7 +3139,12 @@ table_regression <- function(
     show_columns = show_columns,
     fit_stats = requested_fit_stats
   )
-  validate_class_appropriate_tokens(models, show_columns, show_fit_stats)
+  validate_class_appropriate_tokens(
+    models,
+    show_columns,
+    show_fit_stats,
+    pooled = mi$pooled
+  )
   # `partial_type = "III"`: a model with an aliased coefficient is refused,
   # and a factor that interacts with a numeric covariate is said to be
   # tested where the covariate is 0.

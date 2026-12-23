@@ -58,6 +58,7 @@
   note_mi_pooled = "Estimates pooled over %d imputed data sets (Rubin's rules).",
   note_mi_n_varies = "The number of observations varies between the imputed data sets (%s); the smallest is shown.",
   note_mi_nonconvergence = "The model did not converge in %d of the %d imputed data sets.",
+  note_mi_d1_few = "Partial F left empty: the complete-data df are too few for the pooled test.",
   note_weights_fallback = "weights",
   # Decision 17: the weighted table names its weights up front.
   note_weighted_by = "Statistics weighted by %s.",
@@ -995,6 +996,9 @@
   abbrev_f_partial = "partial F statistic",
   # The partial F under a robust variance: the Wald F of that variance.
   abbrev_f_partial_wald = "partial Wald F statistic",
+  # D1 of Li, Raghunathan & Rubin (1991), for a model fitted on imputed
+  # data.
+  abbrev_f_partial_d1 = "partial F statistic, D1 Wald test over the imputed data sets",
   # The partial F of an lm or a glm with estimated dispersion under a
   # clubSandwich matrix (HTZ test).
   abbrev_f_partial_htz = "partial F statistic, approximate Hotelling's T\u00B2 test with cluster-robust df",

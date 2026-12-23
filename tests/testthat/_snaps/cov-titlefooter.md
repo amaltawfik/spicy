@@ -122,6 +122,7 @@
       en | P-values%s: | p-values%s:
       en | P-values: | p-values:
       en | PSIS-LOO | PSIS-LOO
+      en | Partial | partial
       en | Pearson | Pearson
       en | Penalized | penalized
       en | Percentage | percentage
@@ -284,6 +285,7 @@
       fr | Sens | sens
       fr | Ses | ses
       fr | Seuils | seuils
+      fr | Statistique | statistique
       fr | Statistiques | statistiques
       fr | Stratifié | stratifié
       fr | Tau-b | tau-b
