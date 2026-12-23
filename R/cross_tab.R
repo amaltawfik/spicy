@@ -396,7 +396,7 @@ cross_tab <- function(
   # references, and a recursive scan of call arguments (so
   # `factor(df$x)` yields "x"). When no name can be derived (inline
   # literal vectors like `factor(c("g1", "g2"))`), `get_var_name()`
-  # falls back to a NEUTRAL placeholder ("x", "y", "weights", "by")
+  # falls back to a NEUTRAL placeholder ("x", "y", "by")
   # instead of deparsing: the previous terminal deparse could pluck a
   # DATA VALUE out of the expression and present it as the variable
   # name in titles and footers.
@@ -1218,15 +1218,15 @@ cross_tab <- function(
     # Add weighting information to the note when applicable
     if (!rlang::quo_is_null(w_expr) && !isTRUE(all(w == 1))) {
       # The rule of the regression note: `d$w` reads `w`, an expression as
-      # written, so that `w * 2` is not said to be `w`. Values typed in the
-      # call have no name.
+      # written, so that `w * 2` is not said to be `w`. Values put in the
+      # call by do.call() have no name.
       w_call <- if (is_vector_mode) call_weights else rlang::quo_squash(w_expr)
-      w_name <- if (length(all.vars(w_call)) > 0L) {
-        .reg_call_expr_text(w_call)
+      w_name <- .reg_call_expr_text(w_call)
+      w_text <- if (is.na(w_name)) {
+        spicy_str("note_weight_applied")
       } else {
-        "weights"
+        spicy_fmt("note_weight", w_name)
       }
-      w_text <- spicy_fmt("note_weight", w_name)
       if (isTRUE(rescale)) {
         w_text <- paste0(w_text, spicy_str("note_weight_rescaled"))
       }

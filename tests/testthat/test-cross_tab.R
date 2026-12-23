@@ -1472,7 +1472,8 @@ test_that("cross_tab() falls back to neutral names for inline expressions", {
     weights = c(2, 1, 1, 1, 3),
     include_stats = FALSE
   )
-  expect_match(attr(ct2, "note"), "Weight: weights", fixed = TRUE)
+  # typed weights are printed as written, as in freq()
+  expect_match(attr(ct2, "note"), "Weight: c(2, 1, 1, 1, 3)", fixed = TRUE)
   # symbol-derived names still win
   aa <- factor(c("a", "b", "a"))
   bb <- factor(c("u", "u", "v"))
@@ -1555,6 +1556,18 @@ test_that("cross_tab() names the weights as the regression note does", {
   expect_identical(said(d, x, y, weights = w * 2), "Weight: w * 2")
   expect_identical(said(d, x, y, weights = w * k), "Weight: w * k")
   expect_identical(said(d$x, d$y, weights = d$w * 2), "Weight: w * 2")
+  # Values put in the call by do.call() have no name, as in freq().
+  noted <- function(args) {
+    attr(do.call(cross_tab, c(args, include_stats = FALSE)), "note")
+  }
+  expect_identical(
+    noted(list(d, quote(x), quote(y), weights = d$w)),
+    "Weight: (applied)"
+  )
+  expect_identical(
+    noted(list(d$x, d$y, weights = d$w, rescale = TRUE)),
+    "Weight: (applied) (rescaled)"
+  )
   # A column a wrapper passes with `{{ }}` keeps its name.
   wrapper <- function(data, wt) {
     attr(
