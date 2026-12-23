@@ -1833,9 +1833,10 @@
 #'   `drop`, `order`,
 #'   [inline()], [tidy.spicy_regression_table()] and
 #'   `output = "long"` read the coefficient names (`"age:sexMale"`). The
-#'   interactions of a `brms` fit, of an `i()` term of `fixest`, of a
-#'   spline of rms (`rcs()`) and of a sample-selection model keep their
-#'   coefficient names.
+#'   interactions of a `brms` fit and of a sample-selection model keep
+#'   their coefficient names. An interaction with an `i()` term of
+#'   `fixest` or a spline of rms (`rcs()`) is grouped under a header, as
+#'   the others are.
 #'
 #'   The default reads `options(spicy.var_labels)`, and a `TRUE` or
 #'   `FALSE` typed in the call wins over it. Any other value, `NULL`

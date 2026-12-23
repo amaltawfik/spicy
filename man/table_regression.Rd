@@ -1044,9 +1044,10 @@ Only the display changes: \code{keep},
 \code{drop}, \code{order},
 \code{\link[=inline]{inline()}}, \code{\link[=tidy.spicy_regression_table]{tidy.spicy_regression_table()}} and
 \code{output = "long"} read the coefficient names (\code{"age:sexMale"}). The
-interactions of a \code{brms} fit, of an \code{i()} term of \code{fixest}, of a
-spline of rms (\code{rcs()}) and of a sample-selection model keep their
-coefficient names.
+interactions of a \code{brms} fit and of a sample-selection model keep
+their coefficient names. An interaction with an \code{i()} term of
+\code{fixest} or a spline of rms (\code{rcs()}) is grouped under a header, as
+the others are.
 
 The default reads \code{options(spicy.var_labels)}, and a \code{TRUE} or
 \code{FALSE} typed in the call wins over it. Any other value, \code{NULL}
