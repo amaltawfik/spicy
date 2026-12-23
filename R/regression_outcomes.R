@@ -640,7 +640,8 @@ table_regression_outcomes <- function(
       dots
     ),
     call = oc_call,
-    title_typed = title_typed
+    title_typed = title_typed,
+    log = fit_log
   )
 }
 

@@ -69,6 +69,38 @@ spicy_abort <- function(
 }
 
 
+# The warnings of the modeling functions a table has let through. One that
+# the model frame raises (`Surv()` on an invalid status) comes back each
+# time spicy rebuilds that frame. `.engine_warnings_open()` starts the log
+# in the function the user called, for the tables it builds in turn, and
+# returns the function that closes it. `.engine_warnings_once()` lets each
+# message pass the first time. A spicy warning is never touched.
+.engine_warnings <- new.env(parent = emptyenv())
+
+.engine_warnings_open <- function() {
+  if (!is.null(.engine_warnings$seen)) {
+    return(function() NULL)
+  }
+  .engine_warnings$seen <- character()
+  function() .engine_warnings$seen <- NULL
+}
+
+.engine_warnings_once <- function(expr) {
+  withCallingHandlers(
+    expr,
+    warning = function(w) {
+      if (!inherits(w, "spicy_warning")) {
+        msg <- conditionMessage(w)
+        if (msg %in% .engine_warnings$seen) {
+          invokeRestart("muffleWarning")
+        }
+        .engine_warnings$seen <- c(.engine_warnings$seen, msg)
+      }
+    }
+  )
+}
+
+
 # Refuse a label a summary table generates -- the row or column of missing
 # values, the margin, the base row and the rows of `none_row` of
 # `table_multiresponse()`, the Overall row of `table_outcome()` -- when the

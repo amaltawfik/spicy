@@ -609,3 +609,74 @@ test_that("RMST and risk-difference columns refuse an unestimated coefficient", 
     class = "spicy_invalid_input"
   )
 })
+
+# ---- A warning of the model frame, once per table -------------------------
+
+test_that("a warning the model frame gives at each rebuild is said once", {
+  # `Surv()` reads the three statuses of pbc as invalid: the table repeated
+  # its warning 4 times, 10 with a partial chi-square.
+  skip_on_cran()
+  pbc <- survival::pbc
+  muffle <- function(expr) {
+    withCallingHandlers(expr, warning = function(w) {
+      if (grepl("Invalid status", conditionMessage(w))) {
+        invokeRestart("muffleWarning")
+      }
+    })
+  }
+  fit <- muffle(survival::coxph(
+    survival::Surv(time, status) ~ age + edema,
+    data = pbc
+  ))
+  fit2 <- muffle(survival::coxph(
+    survival::Surv(time, status) ~ age + edema + bili,
+    data = pbc
+  ))
+  said <- function(expr) {
+    n <- 0L
+    withCallingHandlers(expr, warning = function(w) {
+      if (grepl("Invalid status", conditionMessage(w))) {
+        n <<- n + 1L
+      }
+      invokeRestart("muffleWarning")
+    })
+    n
+  }
+  expect_identical(said(table_regression(fit)), 1L)
+  # Once per call: the next table says it again.
+  expect_identical(said(table_regression(fit)), 1L)
+  expect_identical(
+    said(table_regression(fit, show_columns = c("b", "p", "partial_chi2"))),
+    1L
+  )
+  expect_identical(
+    said(table_regression(fit, vcov = "CR0", cluster = ~sex)),
+    1L
+  )
+  expect_identical(said(table_regression(list(fit, fit2), nested = TRUE)), 1L)
+  expect_identical(
+    said(table_regression(list(fit, fit2), nested = TRUE, layout = "stacked")),
+    1L
+  )
+  expect_identical(
+    said(table_regression_uv(
+      pbc,
+      outcome = survival::Surv(time, status),
+      predictors = c(age, edema),
+      method = "coxph"
+    )),
+    1L
+  )
+  expect_identical(
+    said(table_regression_outcomes(
+      pbc,
+      outcomes = !!rlang::exprs(
+        a = survival::Surv(time, status),
+        b = survival::Surv(time, status)
+      ),
+      exposure = age,
+      method = "coxph"
+    )),
+    1L
+  )
+})

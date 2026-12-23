@@ -675,7 +675,8 @@ table_regression_uv <- function(
       dots
     ),
     call = uv_call,
-    title_typed = title_typed
+    title_typed = title_typed,
+    log = fit_log
   )
 }
 

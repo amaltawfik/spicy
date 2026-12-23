@@ -2413,6 +2413,8 @@ table_regression <- function(
   on.exit(.style_end(.style_pushed), add = TRUE)
   # The call the errors of the model frames name (`.with_public_call()`).
   public_call <- sys.call()
+  .warnings_close <- .engine_warnings_open()
+  on.exit(.warnings_close(), add = TRUE)
 
   # Capture the cluster expression BEFORE evaluation so we can
   # (a) derive a friendly name for the footer ("clusters by
@@ -2573,7 +2575,7 @@ table_regression <- function(
   if (is.null(panel_req)) {
     validate_vcov_arg(vcov, models)
   }
-  cluster <- resolve_cluster_arg(cluster, models)
+  cluster <- .engine_warnings_once(resolve_cluster_arg(cluster, models))
 
   # Phase B -- multi-model alignment (steps 4-8). The driver of a stacked
   # table checks the `vcov` and `cluster` of every model, and warns about
@@ -2583,7 +2585,7 @@ table_regression <- function(
   nested <- np$nested
   show_fit_stats <- np$show_fit_stats
   if (is.null(panel_req)) {
-    validate_cluster_lists(vcov, cluster, models)
+    .engine_warnings_once(validate_cluster_lists(vcov, cluster, models))
   }
   # The `cluster` of a design-based fit has been warned about: it goes no
   # further, resolved or not (resolve_cluster()).
@@ -3745,8 +3747,9 @@ table_regression <- function(
   for (i in seq_len(n_models)) {
     .ame_state$step <- character()
     # The frame computes the variances (`R/vcov.R`): an estimator that
-    # fails there is refused in the name of this function.
-    frames[[i]] <- withCallingHandlers(
+    # fails there is refused in the name of this function. The warnings
+    # `hold_once` counts by model reach it first.
+    frames[[i]] <- .engine_warnings_once(withCallingHandlers(
       warning = hold_once,
       .with_public_call(
         as_regression_frame_validated(
@@ -3775,7 +3778,7 @@ table_regression <- function(
         ),
         public_call
       )
-    )
+    ))
     # What the note names the AME of a continuous predictor by.
     frames[[i]]$info$extras$ame_type <- ame_type
     frames[[i]]$info$extras$ame_step <- .ame_state$step
@@ -4636,22 +4639,22 @@ table_regression <- function(
   # on the current model's matrix, shown in its own rows ("Wald
   # F-change", "Wald chi^2 (change)") next to the classical test rows.
   if (isTRUE(nested)) {
-    frames <- attach_nested_stats_to_frames(
+    frames <- .engine_warnings_once(attach_nested_stats_to_frames(
       frames,
       models,
       vcov_list = vcov_list,
       cluster_list = cluster_list
-    )
+    ))
     show_fit_stats <- insert_wald_change_tokens(show_fit_stats, frames)
   } else if (!is.null(panel_req$nested$prev_fit)) {
     # Panel k of a nested stack: model k against model k - 1.
-    frames <- .reg_attach_panel_change(
+    frames <- .engine_warnings_once(.reg_attach_panel_change(
       frames,
       models,
       vcov_list,
       cluster_list,
       panel_req$nested
-    )
+    ))
     show_fit_stats <- insert_wald_change_tokens(show_fit_stats, frames)
   }
   # A token the call names must give a row for some model, once the

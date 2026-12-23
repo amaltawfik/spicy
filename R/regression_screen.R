@@ -636,7 +636,17 @@
 # typed the title is stamped on the table, for `table_stack()`, which
 # labels a panel by its title only then. The path of a file, the table
 # sent to the clipboard come back invisibly, as from table_regression().
-.screen_call_table_regression <- function(models, args, call, title_typed) {
+# `log`: the warnings of the fits, already said.
+.screen_call_table_regression <- function(
+  models,
+  args,
+  call,
+  title_typed,
+  log = NULL
+) {
+  warnings_close <- .engine_warnings_open()
+  on.exit(warnings_close(), add = TRUE)
+  .engine_warnings$seen <- c(.engine_warnings$seen, log$msg)
   res <- withVisible(withCallingHandlers(
     do.call(table_regression, c(list(models), args)),
     error = function(e) {
