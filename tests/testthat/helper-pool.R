@@ -51,6 +51,6 @@ pool_calls <- function() {
 # The coefficient rows of a pooled table, cut-points included, without the
 # reference levels.
 pool_rows <- function(tab) {
-  td <- as.data.frame(generics::tidy(tab))
+  td <- as.data.frame(broom::tidy(tab))
   td[!is.na(td$estimate) & td$estimate_type == "B", ]
 }

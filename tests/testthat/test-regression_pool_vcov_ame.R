@@ -3,7 +3,7 @@
 
 skip_pool <- function(...) {
   skip_on_cran()
-  for (p in c("mice", ...)) {
+  for (p in c("mice", "broom", ...)) {
     skip_if_not_installed(p)
   }
 }
@@ -111,7 +111,7 @@ test_that("the average marginal effects are pooled", {
         show_columns = c("b", "ame", "ame_se", "ame_p", "ame_df")
       )
     )
-    td <- as.data.frame(generics::tidy(tab))
+    td <- as.data.frame(broom::tidy(tab))
     rows <- td[td$estimate_type == "ame" & !is.na(td$estimate), ]
     by_fit <- lapply(seq_along(sets), function(k) {
       f <- fits$analyses[[k]]
@@ -145,7 +145,7 @@ test_that("the AME of the outcome levels are pooled one by one", {
   sets <- pool_sets(3L)
   fits <- pool_fits(pool_calls()$multinom, sets)
   tab <- table_regression(fits, show_columns = c("b", "ame", "ame_se"))
-  td <- as.data.frame(generics::tidy(tab))
+  td <- as.data.frame(broom::tidy(tab))
   rows <- td[td$estimate_type == "ame" & !is.na(td$estimate), ]
   expect_equal(nrow(rows), 9L)
   by_fit <- lapply(seq_along(sets), function(k) {

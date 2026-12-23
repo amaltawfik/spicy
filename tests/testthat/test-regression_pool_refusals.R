@@ -38,7 +38,7 @@ test_that("the pooled object and the imputed data are refused with the way out",
 
 skip_pool <- function() {
   skip_on_cran()
-  for (p in c("mice", "splines")) {
+  for (p in c("mice", "broom", "splines")) {
     skip_if_not_installed(p)
   }
 }
@@ -219,5 +219,5 @@ test_that("what is not pooled is refused, in one table and in a stack", {
     vcov = list("HC3", "bootstrap"),
     boot_n = 50L
   )
-  expect_equal(generics::glance(tab)$AIC, c(NA, stats::AIC(one)))
+  expect_equal(broom::glance(tab)$AIC, c(NA, stats::AIC(one)))
 })

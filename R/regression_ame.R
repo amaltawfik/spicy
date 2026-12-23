@@ -3428,7 +3428,9 @@ extract_ame_glm <- function(
   own <- which(is.na(ame_rows$factor_level_pos))
   on_row <- .ame_coef_terms(ame_rows$term[own], fit, coefs)
   hit <- on_row != ame_rows$term[own]
-  ame_rows[own[hit], c("term", "label", "parent_var")] <- on_row[hit]
+  if (any(hit)) {
+    ame_rows[own[hit], c("term", "label", "parent_var")] <- on_row[hit]
+  }
   # Read before the rows are bound: the frame passes it to the note.
   contrast_df <- isTRUE(attr(ame_rows, "ame_contrast_df"))
   # A perfectly-collinear (aliased) predictor has an NA coefficient and an

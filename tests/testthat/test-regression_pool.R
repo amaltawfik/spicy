@@ -87,8 +87,8 @@ test_that("without missing information the table is the ordinary one", {
       ignore_attr = TRUE,
       info = cl
     )
-    ta <- as.data.frame(generics::tidy(a))
-    tb <- as.data.frame(generics::tidy(b))
+    ta <- as.data.frame(broom::tidy(a))
+    tb <- as.data.frame(broom::tidy(b))
     expect_equal(ta[names(tb)], tb, info = cl)
   }
 })
@@ -116,8 +116,8 @@ test_that("nothing the table prints is that of the first data set", {
     rb <- pool_rows(b)
     moved <- as.matrix(ra[num]) != as.matrix(rb[num])
     expect_true(all(moved), info = cl)
-    ga <- unlist(Filter(is.numeric, as.data.frame(generics::glance(a))))
-    gb <- unlist(Filter(is.numeric, as.data.frame(generics::glance(b))))
+    ga <- unlist(Filter(is.numeric, as.data.frame(broom::glance(a))))
+    gb <- unlist(Filter(is.numeric, as.data.frame(broom::glance(b))))
     # The number of data sets is the same.
     shown <- !is.na(ga) & names(ga) != "nimp"
     # The events of a Cox model differ too: shown when they do not vary.
@@ -148,7 +148,7 @@ test_that("the note says what differs between the data sets", {
     fixed = TRUE,
     class = "spicy_caveat"
   )
-  expect_equal(generics::glance(tab)$nobs, 231)
+  expect_equal(broom::glance(tab)$nobs, 231)
   expect_match(attr(tab, "note"), "imputed data sets (231", fixed = TRUE)
   expect_no_match(attr(tab, "note"), "removed", fixed = TRUE)
 
@@ -237,7 +237,7 @@ test_that("the fraction of missing information has a column and its tidiers", {
     (td$riv + 2 / (td$df + 3)) / (td$riv + 1),
     tolerance = 1e-10
   )
-  expect_equal(generics::glance(tab)$nimp, 5L)
+  expect_equal(broom::glance(tab)$nimp, 5L)
   expect_match(
     attr(tab, "note"),
     "fraction of missing information",
@@ -279,8 +279,8 @@ test_that("the fraction of missing information has a column and its tidiers", {
   expect_true(all(c("riv", "lambda", "fmi") %in% names(long)))
 
   # An ordinary table has none of it.
-  expect_false("fmi" %in% names(generics::tidy(table_regression(plain))))
-  expect_false("nimp" %in% names(generics::glance(table_regression(plain))))
+  expect_false("fmi" %in% names(broom::tidy(table_regression(plain))))
+  expect_false("nimp" %in% names(broom::glance(table_regression(plain))))
   expect_error(
     table_regression(plain, show_columns = c("b", "fmi")),
     "needs a model fitted on imputed data",

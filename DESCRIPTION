@@ -67,7 +67,7 @@ Suggests:
     collapse,
     MASS,
     mgcv (>= 1.9),
-    mice (>= 3.16.0),
+    mice,
     mitml,
     mmrm (>= 0.3.16),
     nlme (>= 3.1-160),

@@ -3,7 +3,7 @@
 
 skip_pool <- function(...) {
   skip_on_cran()
-  for (p in c("mice", ...)) {
+  for (p in c("mice", "broom", ...)) {
     skip_if_not_installed(p)
   }
 }
@@ -16,7 +16,7 @@ test_that("the R-squared of an lm is pooled by the rule of Harel", {
   skip_pool("broom")
   fits <- pool_fits(quote(lm(y ~ x + g)))
   tab <- table_regression(fits)
-  gl <- generics::glance(tab)
+  gl <- broom::glance(tab)
   expect_equal(
     gl$r.squared,
     mice::pool.r.squared(fits)[[1L, "est"]],
@@ -42,8 +42,8 @@ test_that("a negative adjusted R-squared leaves the cell out, with its reason", 
   expect_true(any(adj < 0))
   for (stats in list(NULL, c("nobs", "r2", "adj_r2"))) {
     tab <- table_regression(fits, show_fit_stats = stats)
-    expect_equal(is.na(generics::glance(tab)$adj.r.squared), TRUE)
-    expect_false(is.na(generics::glance(tab)$r.squared))
+    expect_equal(is.na(broom::glance(tab)$adj.r.squared), TRUE)
+    expect_false(is.na(broom::glance(tab)$r.squared))
     expect_match(attr(tab, "note"), "R\u00B2 not shown", fixed = TRUE)
   }
   tab <- table_regression(fits, show_fit_stats = "nobs")
@@ -101,7 +101,7 @@ test_that("the random part is the mean of the variances, and its ICC", {
   sets <- pool_sets()
   fits <- pool_fits(quote(lme4::lmer(y ~ x + g + (1 | id))), sets)
   tab <- table_regression(fits)
-  td <- as.data.frame(generics::tidy(tab))
+  td <- as.data.frame(broom::tidy(tab))
   vc <- td[td$estimate_type == "vc", ]
   v <- vapply(
     fits$analyses,
@@ -110,7 +110,7 @@ test_that("the random part is the mean of the variances, and its ICC", {
   )
   expect_equal(vc$estimate, sqrt(rowMeans(v)), tolerance = 1e-8)
   expect_true(all(is.na(vc$std.error)))
-  gl <- generics::glance(tab)
+  gl <- broom::glance(tab)
   expect_equal(gl$icc, rowMeans(v)[1L] / sum(rowMeans(v)), tolerance = 1e-8)
   expect_true(is.na(gl$AIC))
   expect_true(is.na(gl$r.squared.marginal))
@@ -135,7 +135,7 @@ test_that("the random part is the mean of the variances, and its ICC", {
   )
   v <- vapply(fits$analyses, function(f) lme4::VarCorr(f)$id[1L], 1)
   expect_equal(
-    generics::glance(table_regression(fits))$icc,
+    broom::glance(table_regression(fits))$icc,
     mean(v) / (mean(v) + pi^2 / 3),
     tolerance = 1e-6
   )
@@ -149,7 +149,7 @@ test_that("the correlation of random slopes is that of the mean covariance", {
   })
   fits <- pool_fits(quote(lme4::lmer(y ~ x + (x | id))), sets)
   tab <- table_regression(fits)
-  td <- as.data.frame(generics::tidy(tab))
+  td <- as.data.frame(broom::tidy(tab))
   vc <- td[td$estimate_type == "vc", ]
   S <- Reduce(
     `+`,
@@ -161,7 +161,7 @@ test_that("the correlation of random slopes is that of the mean covariance", {
   expect_equal(vc$estimate[1:2], sqrt(diag(S)), tolerance = 1e-8)
   expect_equal(vc$estimate[3L], stats::cov2cor(S)[1L, 2L], tolerance = 1e-8)
   # No single ICC with a random slope.
-  expect_true(is.na(generics::glance(tab)$icc))
+  expect_true(is.na(broom::glance(tab)$icc))
 })
 
 test_that("a mixed model fitted at the boundary in some data sets says so", {
@@ -189,7 +189,7 @@ test_that("the terms of a mixed model are tested by D1", {
       show_columns = c("b", "partial_f"),
       partial_type = type
     )
-    td <- as.data.frame(generics::tidy(tab))
+    td <- as.data.frame(broom::tidy(tab))
     got <- td[td$estimate_type == "partial_f" & td$term == "gb", ]
     expect_equal(got$statistic, ref[[1L, 1L]], tolerance = 1e-8, info = type)
     expect_equal(got$df.residual, ref[[1L, 3L]], tolerance = 1e-8, info = type)

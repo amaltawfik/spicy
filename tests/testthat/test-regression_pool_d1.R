@@ -3,14 +3,14 @@
 
 skip_pool <- function(...) {
   skip_on_cran()
-  for (p in c("mice", ...)) {
+  for (p in c("mice", "broom", ...)) {
     skip_if_not_installed(p)
   }
 }
 
 # The rows of the partial F, one per term: statistic, both df, p-value.
 f_rows <- function(tab) {
-  td <- as.data.frame(generics::tidy(tab))
+  td <- as.data.frame(broom::tidy(tab))
   td <- td[td$estimate_type %in% "partial_f" & !is.na(td$estimate), ]
   td[c("term", "statistic", "df", "df.residual", "p.value")]
 }
@@ -235,7 +235,7 @@ test_that("partial_chi2 is refused for a pooled model, and F shown beside it", {
     list(a = fits, b = one),
     show_columns = c("b", "partial_f", "partial_chi2", "partial_p")
   )
-  td <- as.data.frame(generics::tidy(tab))
+  td <- as.data.frame(broom::tidy(tab))
   expect_setequal(td$model_id[td$estimate_type == "partial_f"], "a")
   expect_setequal(td$model_id[td$estimate_type == "partial_chi2"], "b")
   # A multinomial model has no term test, pooled or not.

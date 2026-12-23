@@ -279,15 +279,17 @@ test_that("log(), sqrt() and I() terms of rms fits take the name of their lm twi
   )
   expect_identical(
     tbl$variable[tbl$level %in% NA],
-    c("(Intercept)", "log(w)", "x1", "I(a^2)", "a")
+    c("(Intercept)", "log(w)", "x1", "I(a^2)")
   )
   # The interaction with a factor is a level row under its own header.
   expect_identical(tbl$level[tbl$variable %in% "log(w):sex"], "log(w):sexm")
-  # The three columns fill the same rows, the AME of w on the log(w) row.
+  # The three columns fill the same rows: the AME of w on the log(w) row,
+  # the AME of a on the I(a^2) row.
   for (col in c("lrm: B", "Glm: B", "lrm: AME", "Glm: AME")) {
     expect_equal(tbl[[col]], tbl[[sub("^[^:]+", "glm", col)]], tolerance = 1e-6)
   }
-  ame <- tbl[tbl$variable == "log(w)", c("glm: AME", "lrm: AME", "Glm: AME")]
+  on <- tbl$variable %in% c("log(w)", "I(a^2)")
+  ame <- tbl[on, c("glm: AME", "lrm: AME", "Glm: AME")]
   expect_false(anyNA(unlist(ame)))
 
   tbl <- rows(

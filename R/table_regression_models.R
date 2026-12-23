@@ -1653,7 +1653,7 @@
 #'
 #' A model fitted on multiply imputed data (`with()` of mice or mitml) is
 #' pooled when its fits are of one of these classes:
-#' `r toString(spicy:::.REG_MI_CLASSES)`. See
+#' `r toString(sprintf("\x60%s\x60", spicy:::.REG_MI_CLASSES))`. See
 #' *Models fitted on imputed data* in [table_regression()].
 #'
 #' @section Supported classes:
