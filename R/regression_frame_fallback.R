@@ -49,7 +49,11 @@
 
 # TRUE for a fit no frame method reads: the model `fallback` builds.
 .needs_fallback <- function(fit) {
-  !is.null(fit) && !is.data.frame(fit) && !.has_as_regression_frame_method(fit)
+  # No tidier pools the fits of imputed data (R/regression_pool.R).
+  !is.null(fit) &&
+    !is.data.frame(fit) &&
+    !.is_mi_object(fit) &&
+    !.has_as_regression_frame_method(fit)
 }
 
 # The line of the refusal of an unknown class that names the way out.

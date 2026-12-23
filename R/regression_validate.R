@@ -376,11 +376,13 @@ validate_models_input <- function(
       c(
         "Some `models` are not supported by `table_regression()`.",
         bad,
-        "i" = paste0(
-          "Supported model classes: ",
-          paste(.supported_models_registry()$class, collapse = ", "),
-          ". `table_regression_models()` lists them with their engines."
-        ),
+        "i" = if (!all(vapply(models[nzchar(problems)], .is_mi_object, NA))) {
+          paste0(
+            "Supported model classes: ",
+            paste(.supported_models_registry()$class, collapse = ", "),
+            ". `table_regression_models()` lists them with their engines."
+          )
+        },
         if (any(vapply(models, .needs_fallback, logical(1)))) {
           c("i" = .fallback_hint())
         }
@@ -1119,6 +1121,10 @@ classify_unsupported_lm_class <- function(fit, position = NULL) {
       "NULL element \u2013 the list of models contains a NULL slot. ",
       "Drop the NULL or replace it with a model fit."
     ))
+  }
+  # An analysis of imputed data (R/regression_pool.R).
+  if (.is_mi_object(fit)) {
+    return(paste0(pos_prefix, .mi_reason(fit)))
   }
   # Accept any class that has a registered as_regression_frame method.
   if (.has_as_regression_frame_method(fit)) {

@@ -428,7 +428,12 @@ spicy_match_arg <- function(arg, choices = NULL, arg_name = NULL) {
   .check_not_design(data, fn, call = call)
   if (!is.data.frame(data)) {
     spicy_abort(
-      "`data` must be a data.frame.",
+      c(
+        "`data` must be a data.frame.",
+        "i" = if (inherits(data, "mids")) {
+          "`mids` holds several imputed data sets. `table_regression()` pools a model fitted on them: `with(imp, lm(y ~ x))`."
+        }
+      ),
       class = "spicy_invalid_data",
       call = call
     )
