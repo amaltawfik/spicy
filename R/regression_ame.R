@@ -3426,11 +3426,7 @@ extract_ame_glm <- function(
     }
   }
   own <- which(is.na(ame_rows$factor_level_pos))
-  on_row <- .ame_coef_terms(ame_rows$term[own], fit, coefs)
-  hit <- on_row != ame_rows$term[own]
-  if (any(hit)) {
-    ame_rows[own[hit], c("term", "label", "parent_var")] <- on_row[hit]
-  }
+  ame_rows <- .ame_on_coef_rows(ame_rows, own, fit, coefs)
   # Read before the rows are bound: the frame passes it to the note.
   contrast_df <- isTRUE(attr(ame_rows, "ame_contrast_df"))
   # A perfectly-collinear (aliased) predictor has an NA coefficient and an
@@ -3558,17 +3554,47 @@ extract_ame_glm <- function(
 }
 
 
+# The numeric AME rows `own` of `ame_rows`, moved to the coefficient rows
+# .ame_coef_terms() finds for them, whose label and block they take.
+.ame_on_coef_rows <- function(ame_rows, own, fit, coefs) {
+  on_row <- .ame_coef_terms(ame_rows$term[own], fit, coefs)
+  hit <- on_row != ame_rows$term[own]
+  # The rows of a multinom fit start with their outcome, "b: ".
+  bare <- function(x) {
+    if (is.null(coefs[["outcome_level"]])) {
+      return(x)
+    }
+    ifelse(is.na(coefs$outcome_level), x, sub("^.*?: ", "", x))
+  }
+  at <- match(on_row[hit], bare(coefs$term))
+  ame_rows$term[own[hit]] <- on_row[hit]
+  for (col in intersect(
+    c("label", "parent_var", "factor_term", "factor_level", "factor_level_pos"),
+    names(ame_rows)
+  )) {
+    value <- coefs[[col]]
+    ame_rows[[col]][own[hit]] <- (if (col == "label") bare(value) else value)[
+      at
+    ]
+  }
+  ame_rows
+}
+
+
 # The term each numeric AME of `ame_terms` is shown on. A variable that
 # enters the model through one term, of one coefficient and of no other
 # variable, `log(x + 1)` or `I(x^2)`, takes the row of that coefficient.
-# Any other keeps its name. The coefficients of a multinom fit are named
-# after their outcome, "b: log(x + 1)".
+# A variable that names a column of a matrix term called on bare
+# variables, `cbind(x1, x2)` or the `FO(x1, x2)` of rsm, takes the row of
+# that column. Any other keeps its name. The coefficients of a multinom
+# fit are named after their outcome, "b: log(x + 1)".
 .ame_coef_terms <- function(ame_terms, fit, coefs) {
   labs <- tryCatch(
     attr(stats::terms(fit), "term.labels"),
     error = function(e) NULL
   )
   vars <- lapply(labs, .ame_row_vars)
+  bare_call <- grepl("^[[:alnum:]._:]+\\([[:alnum:]._, ]+\\)$", labs)
   rows <- coefs$term
   if (!is.null(coefs$outcome_level)) {
     rows <- c(rows, sub("^.*?: ", "", rows[!is.na(coefs$outcome_level)]))
@@ -3578,7 +3604,16 @@ extract_ame_glm <- function(
     function(v) {
       i <- which(vapply(vars, function(x) v %in% x, logical(1)))
       one <- length(i) == 1L && length(vars[[i]]) == 1L && labs[[i]] %in% rows
-      if (one && !v %in% rows) labs[[i]] else v
+      column <- intersect(paste0(labs[i[bare_call[i]]], v), rows)
+      if (v %in% rows) {
+        v
+      } else if (one) {
+        labs[[i]]
+      } else if (length(column) == 1L) {
+        column
+      } else {
+        v
+      }
     },
     character(1),
     USE.NAMES = FALSE

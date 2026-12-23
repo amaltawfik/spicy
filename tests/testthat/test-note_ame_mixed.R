@@ -326,3 +326,103 @@ test_that("the AME of a multinom term sits on the row of each outcome", {
   ame <- out$term[out$estimate_type %in% "ame"]
   expect_true(all(grepl("log(wt + 1)", ame, fixed = TRUE)))
 })
+
+test_that("the AME of a column of a matrix term sits on the row of that column", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  # The first-order term of a response surface (rsm) is a cbind().
+  FO <- function(...) cbind(...)
+  PQ <- function(x1, x2) cbind(`x1^2` = x1^2, `x2^2` = x2^2)
+  cube <- function(x1, z) cbind(x1 = x1^3, z)
+  d <- data.frame(
+    x1 = sin(1:90),
+    x2 = cos((1:90) * 1.7),
+    z = (1:90) %% 7,
+    id = rep(1:15, 6)
+  )
+  d$y <- 1 + d$x1 - 0.5 * d$x2 + d$x1^2 + 0.1 * d$z + sin((1:90) * 2.3)
+  d$yb <- as.integer(d$y > 1.5)
+  d$k <- factor((1:90 + d$id) %% 3)
+  cols <- c("b", "ame", "ame_se")
+  on <- c("FO(x1, x2)x1", "FO(x1, x2)x2")
+  long <- function(fit, ...) {
+    table_regression(fit, show_columns = cols, output = "long", ...)
+  }
+  # Identity link: the AME of x1 is the coefficient of its column, under a
+  # cluster-robust matrix too (the contrast route of the lm).
+  fit <- lm(y ~ FO(x1, x2) + z, data = d)
+  for (out in list(
+    long(fit),
+    long(fit, vcov = "CR2", cluster = d$id)
+  )) {
+    ame <- out[out$estimate_type %in% "ame", ]
+    b <- out[out$estimate_type %in% "B", ]
+    expect_setequal(ame$term, c(on, "z"))
+    at <- match(ame$term, b$term)
+    expect_equal(ame$estimate, b$estimate[at], tolerance = 1e-6)
+    expect_equal(ame$std.error, b$std.error[at], tolerance = 1e-5)
+  }
+  # One line per column, no sentence on a transform.
+  shown <- utils::capture.output(print(
+    table_regression(fit, show_columns = cols)
+  ))
+  expect_length(grep("^ *x[12] ", shown), 2L)
+  expect_no_match(paste(shown, collapse = "\n"), "transformed predictor")
+  # The quantity is named when no other AME is there to name it.
+  expect_match(
+    am_note(lm(y ~ FO(x1, x2), data = d), cols),
+    "AME of a continuous predictor: average slope",
+    fixed = TRUE
+  )
+  ame_terms <- function(fit) {
+    out <- long(fit)
+    out$term[out$estimate_type %in% "ame"]
+  }
+  # The variable in other terms as well, as `x1` in `x1 + I(x1^2)`.
+  fit2 <- lm(y ~ FO(x1, x2) + PQ(x1, x2), data = d)
+  expect_setequal(ame_terms(fit2), on)
+  expect_setequal(
+    ame_terms(glm(yb ~ FO(x1, x2), data = d, family = binomial)),
+    on
+  )
+  # A column under another name, or two such terms: a row of its own.
+  expect_setequal(
+    ame_terms(lm(y ~ cbind(a = x1, x2 = z), data = d)),
+    c("x1", "z")
+  )
+  expect_setequal(
+    ame_terms(lm(y ~ FO(x1, x2) + cube(x1, z), data = d)),
+    c("x1", "FO(x1, x2)x2", "cube(x1, z)z")
+  )
+})
+
+test_that("the frame route sets the AME of a matrix column on its row too", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("nnet")
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("broom")
+  on <- c("cbind(wt, hp)wt", "cbind(wt, hp)hp")
+  cols <- c("b", "ame")
+  coefs <- as_regression_frame(
+    MASS::rlm(mpg ~ cbind(wt, hp), data = mtcars),
+    show_columns = cols
+  )$coefs
+  ame <- coefs[coefs$estimate_type == "ame", ]
+  b <- coefs[match(on, coefs$term), ]
+  expect_identical(ame$term, on[match(ame$label, c("wt", "hp"))])
+  expect_setequal(ame$label, c("wt", "hp"))
+  expect_equal(
+    ame$estimate[match(on, ame$term)],
+    b$estimate,
+    tolerance = 1e-6
+  )
+  expect_identical(unique(ame$parent_var), "cbind(wt, hp)")
+  # One row per outcome, none of its own for wt or hp.
+  d <- transform(mtcars, hp = hp / 100)
+  fit <- nnet::multinom(factor(gear) ~ cbind(wt, hp), data = d, trace = FALSE)
+  out <- broom::tidy(table_regression(fit, show_columns = cols))
+  ame <- out$term[out$estimate_type %in% "ame"]
+  expect_length(ame, 6L)
+  expect_true(all(grepl("cbind(wt, hp)", ame, fixed = TRUE)))
+})
