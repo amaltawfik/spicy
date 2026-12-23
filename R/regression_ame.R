@@ -2163,7 +2163,27 @@ extract_ame_glm <- function(
 # observed ones. A polr or rms fit with an offset: predict() leaves the
 # offset out of a prediction on data and not of its fitted values (the
 # offset of their AME is handled by .ordinal_offset_ame()).
+# A dynlm fit with a lag or a difference is refused at once: dynlm()
+# drops the rows they leave incomplete, not the data.
 .ame_data_check <- function(model, data) {
+  if (
+    inherits(model, "dynlm") &&
+      any(grepl(
+        "(^|[^[:alnum:]._])[Ld]\\(",
+        deparse(stats::formula(model))
+      ))
+  ) {
+    return(structure(
+      paste0(
+        "its lags or differences (`L()`, `d()`) drop rows of the series, ",
+        "so the data no longer match the rows of the fit."
+      ),
+      hint = paste0(
+        "Compute the lags and differences as columns of the data and ",
+        "refit with `lm()`."
+      )
+    ))
+  }
   # plm: predict() without `newdata` returns one value per individual
   # for a within model (plm 2.6-7), not one per row of its data.
   if (!is.data.frame(data) || inherits(model, c("mlogit", "plm"))) {

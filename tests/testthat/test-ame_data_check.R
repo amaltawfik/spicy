@@ -496,3 +496,39 @@ test_that("a matrix response kept outside the data has its AME", {
     )
   )
 })
+
+test_that("a dynlm with a lag or a difference says that they drop rows", {
+  skip_on_cran()
+  skip_if_no_adc()
+  # A dynlm is an lm whose formula calls L() and d(): built by hand.
+  L <- function(x, k) c(rep(NA, k), utils::head(x, -k))
+  d <- function(x) c(NA, diff(x))
+  series <- data.frame(u = cumsum(sin(1:60)), v = cos(1:60 * 1.7))
+  as_dynlm <- function(formula) {
+    fit <- lm(formula, data = series)
+    class(fit) <- c("dynlm", "lm")
+    fit
+  }
+  for (f in list(u ~ L(u, 1) + v, d(u) ~ v)) {
+    expect_warning(
+      out <- table_regression(
+        as_dynlm(f),
+        show_columns = c("b", "ame"),
+        output = "long"
+      ),
+      "its lags or differences (`L()`, `d()`) drop rows of the series",
+      fixed = TRUE,
+      class = "spicy_fallback"
+    )
+    expect_gt(nrow(out), 0L)
+    expect_false("ame" %in% out$estimate_type)
+  }
+  # Without a lag or a difference, the AME of the lm.
+  run <- adc_run(as_dynlm(u ~ v))
+  expect_length(run$warnings, 0L)
+  expect_equal(
+    unname(run$ame),
+    stats::coef(lm(u ~ v, data = series))[["v"]],
+    tolerance = 1e-6
+  )
+})
