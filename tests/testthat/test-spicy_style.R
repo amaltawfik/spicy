@@ -417,7 +417,10 @@ test_that("lancet: a column of intervals with a negative bound says to", {
     show_columns = c("b", "ci"),
     style = "lancet"
   ))
-  expect_match(inline(tab, "wt", column = "ci"), "5\u00b717 to [-\u2212]2\u00b758")
+  expect_match(
+    inline(tab, "wt", column = "ci"),
+    "5\u00b717 to [-\u2212]2\u00b758"
+  )
   expect_match(inline(tab, "(Intercept)", column = "ci"), "96\u201340")
   withr::local_options(spicy.language = "fr")
   fr <- console(table_regression(

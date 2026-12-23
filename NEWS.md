@@ -3,7 +3,8 @@
 This release adds five functions: `table_battery()` and
 `table_battery_svy()` for a battery of items rated on one scale,
 `table_outcome_svy()`, `table_regression_outcomes()` for one exposure
-across several outcomes, and `table_stack()` to stack tables as panels. `table_regression()` supports Firth logistic regression. Word
+across several outcomes, and `table_stack()` to stack tables as panels. `table_regression()` supports Firth logistic regression and models
+fitted on multiply imputed data. Word
 and Excel outputs can add a table to an existing file. Some numbers
 change: `table_categorical_svy()` computes its percentages on the
 observed values, a `glm()` with an estimated dispersion is tested on t,
@@ -465,8 +466,8 @@ effects.
 ### Input checks
 
 * `excel_sheet` must be a single string that Excel accepts as a sheet
-  name. A number, a name with a tab or a line break, and `"History"`
-  are now errors.
+  name. A number, a blank name, a name with a tab or a line break, and
+  `"History"` are now errors.
 
 * A suggested package older than the version spicy requires is now an
   error of class `spicy_outdated_pkg`, which names the installed and the
@@ -533,6 +534,22 @@ output may still change.
   pipe `|>`, since `%>%` hides the call and is refused.
 
 ### Regression tables
+
+* `table_regression()` pools a model fitted on multiply imputed data.
+  Give it what `with()` returns on the imputed data sets of mice or
+  mitml. Estimates, robust standard errors, and AME are combined by
+  Rubin's rules, with Barnard-Rubin degrees of freedom, and
+  `"partial_f"` gives the pooled Wald test of each term. Pooled:
+  `lm()`, `glm()`, `glm.nb()`, `polr()`, `multinom()`, `coxph()`,
+  `lmer()`, and `glmer()` models. The note says how many data sets were
+  pooled.
+
+* `show_columns = "fmi"` shows the fraction of missing information of
+  each coefficient of such a model. `tidy()` adds `riv`, `lambda`, and
+  `fmi`, and `glance()` adds `nimp`.
+
+* The table of a binomial or Poisson `glmmTMB()` model with one random
+  intercept shows its ICC, as that of a `glmer()` model does.
 
 * `table_regression()` gains `df`, the reference distribution of its
   Wald tests: `Inf` for the normal, a number of degrees of freedom,
@@ -773,6 +790,10 @@ output may still change.
 * spicy no longer imports stringr. The AME columns need marginaleffects
   0.29.0 or later.
 
+* `style = "lancet"` writes "to" between the bounds of a column of
+  intervals when a bound is negative, where the en dash ran into the
+  minus sign.
+
 * Counts and fit statistics of 10 million or more are printed in full,
   where "250000000" read "2e+08".
 
@@ -877,6 +898,9 @@ output may still change.
 
 * The survey tables find a weight column whose name is not syntactic.
 
+* The note of a weighted descriptive table names the weights by the
+  label that `labels` or `note_labels` gives their column.
+
 * `inline()` accepts `model = "All"` under a renamed margin, and its
   error lists the label the header shows.
 
@@ -974,7 +998,8 @@ output may still change.
 
 * With `show_re = FALSE`, the table of an lme4 model no longer computes
   the standard errors of its random effects: on a million rows it takes
-  about 1.5 seconds, where it took 12 to 15.
+  about 1.5 seconds, where it took 12 to 15. The null model of the
+  random-effects test is no longer fitted either.
 
 * The likelihood-ratio test of the random effects of a `glmer()` model
   no longer takes a predictor named `w` for the weights of its null
@@ -1163,6 +1188,14 @@ output may still change.
   mixed model are computed on the rows of the model when a predictor has
   missing values. Their null model kept the rows the model had dropped.
 
+* A mixed model whose only random term is a slope, `(0 + x | g)`, no
+  longer gets an ICC, nor does a zero-inflated Gaussian `glmmTMB()`
+  model.
+
+* The ICC and the R-squared of a Poisson `glmer()` model fitted inside a
+  function, with `family` held in a local variable, are computed. The
+  ICC was missing and the conditional R-squared could read 1.
+
 * The RMST and risk-difference columns of a weighted `coxph()` or
   `survreg()` model use its weights, in the standardized curves and in
   the bootstrap. They ignored them. Integer weights under the model
@@ -1306,6 +1339,32 @@ output may still change.
 * `vcov = "HC0"` and `"HC1"` warn in spicy's words when an observation
   has a leverage of 1: the standard error of a term that only it defines
   is too small.
+
+* `lm_robust()` and `iv_robust()` models with an observation of
+  leverage 1 warn in the same way: the standard error is not defined
+  under HC2 and HC3, and too small under HC0 and HC1.
+
+* The AME of a model whose matrix response is kept outside the data,
+  such as a `multinom()` model, are computed. The column was empty.
+
+* The AME of a predictor that enters the model through one transformed
+  term, such as `log(x + 1)` or `I(x^2)`, sit on the row of that term,
+  as for `log(x)`. The note says that they are per unit of the variable
+  itself.
+
+* A warning raised while the data of the model are read, such as
+  "Invalid status value" for a `Surv()` outcome, comes once per table.
+  It came four times.
+
+* `table_regression_uv()` names the column of a `Surv()` outcome that
+  `data` does not have.
+
+* `"partial_chi2"` no longer shows a huge or negative chi-squared for a
+  term of a mixed model when the cluster-robust variance has too few
+  clusters to test it. The cell is empty, with a warning.
+
+* In French, the risk-difference column of a Cox model is headed
+  "dRisque".
 
 * The cluster-robust variance of a weighted `multinom()` model counts
   its weights. It ignored them: a standard error read 0.028 where the
