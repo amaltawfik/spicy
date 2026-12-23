@@ -1,107 +1,21 @@
 # Per-class capability & fit-stats reference
 
-Single source of truth for everything class-specific in `table_regression()`:
-what each model class supports (AME, exponentiation, extra rendered blocks) and
-its `show_fit_stats` default. The checklist for the per-class passes.
+The `show_fit_stats` default of each model class of `table_regression()`, the
+reasons behind it, and the dated record of what shipped. What a class supports
+is read from the registry (section 1), which wins over the dated tables below.
 
 Legend: ✅ shipped/decided · 🔶 proposed / planned (validate in the per-class
 pass) · ⚙ needs a new computation or token · ❌ deliberately refused · — n/a.
 
 ---
 
-## 1. Capability matrix
+## 1. Capabilities by class
 
-Columns:
-- **Class** — the S3 class dispatched on (`as_regression_frame.<class>`).
-- **Package · function** — what the user actually calls.
-- **AME** — average marginal effect: `✅` single (response scale), `✅ per-cat`
-  (one column per outcome category), `✅ per-outcome` (per non-reference level),
-  `❌` refused, `🔶` a *different* estimand is planned. Source: frame
-  `info$supports$ame`.
-- **Exp.** — what `exponentiate = TRUE` yields (`OR`/`IRR`/`HR`/`RR`/`TR`/`RRR`),
-  or `—` (identity / not applicable). Source: `info$supports$exponentiate`.
-- **Extra block** — a subordinate rendered block beyond the coefficient rows
-  (drives `parent_var` / section rendering), or `—`.
-
-| Class | Package · function | AME | Exp. | Extra block |
-|---|---|---|---|---|
-| `lm` | `stats::lm` | ✅ | — | — |
-| `glm` | `stats::glm` | ✅ | OR / IRR / RR | — |
-| `svyglm` | `survey::svyglm` | ✅ (design-based) | OR / IRR | — |
-| `svyolr` | `survey::svyolr` | ✅ per category (design-based) | OR (logit) | Thresholds |
-| `svycoxph` | `survey::svycoxph` | ❌ hazard scale; ❌ RMST / risk-diff (row bootstrap ignores the design) | HR | — |
-| `gam` | `mgcv::gam` | ✅ | OR / IRR (link) | 🔶 smooth-terms (edf) |
-| `lm_robust` / `iv_robust` | `estimatr::*` | ✅ | — | — |
-| `rq` | `quantreg::rq` | ✅ | — | — |
-| `feols` / `feglm` | `fixest::*` | ✅ | feglm: OR/IRR | 🔶 fixed-effects summary |
-| `lmerMod` / `glmerMod` | `lme4::lmer` / `glmer` | ✅ | glmer: OR/IRR | **Random effects rows** ✅ (+ opt-in `re_test` lrt/rlrt) |
-| `glmmTMB` | `glmmTMB::glmmTMB` | ✅ (CR0 / CR1: the sandwich through marginaleffects' Jacobian) | link-dep (IRR for nbinom*/truncated_*) | **Random effects rows** ✅ + **Zero-inflation** ✅ + **Dispersion** ✅ |
-| `lme` | `nlme::lme` | ✅ | — | **Random effects rows** ✅ (+ `re_test` for simple single-group random formulas) |
-| `polr` | `MASS::polr` | ✅ **per-cat** | OR (logit) / exp(B) | **Thresholds** ✅ |
-| `clm` | `ordinal::clm` | ✅ **per-cat** | OR (logit) / exp(B) | **Thresholds** ✅ |
-| `multinom` | `nnet::multinom` | ✅ **per-outcome** | RRR | per-outcome coef blocks |
-| `mlogit` | `mlogit::mlogit` | ❌ no `slopes()` | OR | per-alternative rows |
-| `betareg` | `betareg::betareg` | ✅ | OR (mean link) | 🔶 precision φ (now footer) |
-| `hurdle` / `zeroinfl` | `pscl::*` | ✅ (combined-response) | IRR (count) + OR (logit zero block; link-gated) | **Zero hurdle** / **Zero-inflation** rows ✅ |
-| `survreg` | `survival::survreg` | ✅ | TR (AFT) | 🔶 scale (now footer) |
-| `coxph` | `survival::coxph` | ❌ hazard scale; 🔶 RMST / risk-diff | HR | — |
-| `ols` | `rms::ols` | ✅ | — | — |
-| `lrm` | `rms::lrm` | ✅ | OR | — |
-| `orm` | `rms::orm` | 🔶 per-cat | OR | 🔶 Thresholds |
-| `cph` | `rms::cph` | ❌ (Cox) | HR | — |
-| `Glm` | `rms::Glm` | ✅ | link-dep | — |
-| `flexsurvreg` | `flexsurv::flexsurvreg` | ✅ | TR / HR (dist) | per-distribution-param |
-| `brmsfit` / `stanreg` | `brms::brm` / `rstanarm::*` | ✅ | link-dep | **random effects** (if multilevel) |
-| `nls` | `stats::nls` | ❌ nonlinear | — | — |
-
-Notes:
-- **AME estimand differs by family**: identity models (`lm`, `lme`, `ols`) return
-  the slope itself; `glm`/`betareg`/`gam`/`svyglm` return a response-scale
-  (probability / rate) effect; ordinal & multinomial return a *matrix* of
-  per-category / per-outcome probability effects (`outcome_level`); Cox refuses
-  (the hazard scale has no single marginal-probability effect) — the planned
-  replacement is an RMST-difference / risk-difference via g-computation
-  (roadmap). `mlogit` is refused because `marginaleffects` has no `slopes()`
-  method for its one-row-per-alternative data.
-- **Extra block** is the axis that reuses the `parent_var` / section machinery:
-  `Thresholds` (ordinal, shipped) and the future `random effects` block share
-  the exact same rendering path — a subordinate labelled block of rows — which
-  is why the section-separator primitive should be built once and generally.
-
-### 1b. Argument & robust-SE support (varies by class)
-
-What each class accepts for the cross-cutting arguments. `vcov` / `cluster` is
-the highest-variance axis — a wrong request errors with a class-specific
-supported list. Ordinal is verified below; other rows are filled + confirmed in
-the per-class passes.
-
-| Class | `vcov` backends | `ci_method` | `standardized` |
-|---|---|---|---|
-| `lm` | classical, HC*, CR* | wald (profile → error) | refit + posthoc/basic/smart |
-| `glm` | classical, HC*, CR* | wald, **profile** (`confint.glm`) | refit + posthoc/... |
-| `polr` / `clm` | classical, CR0–CR3 (**no HC***) | wald, **profile** (predictors via `confint`; thresholds stay Wald) | refit (posthoc/basic run but dubious on a categorical outcome) |
-| mixed (`lmer`/`lme`) | ✅ classical, CR* (clubSandwich, Satterthwaite df) | wald (+ Satterthwaite df) | refit |
-| `glmer` | ✅ classical only (no clubSandwich method) | wald | refit |
-| `glmmTMB` | ✅ classical, CR0 and CR1 (glmmTMB's own sandwich, >= 1.1.15; CR1 = CR0 x G/(G-1); covers the zi / disp blocks too; default cluster = top-level grouping factor; REML, ordinal family and crossed REs without a containing cluster refused) | wald | refit |
-| `coxph` / `cph` | ✅ classical, CR* (Lin–Wei dfbeta) | wald | refit |
-| `zeroinfl` / `hurdle` | ✅ classical, CR1 (`sandwich::vcovCL`; covers BOTH components; **no HC***); negative-binomial fits classical only (estfun() has no score for theta) | wald | refit |
-| others | 🔶 per-class | 🔶 | 🔶 |
-
-Notes:
-- `cluster` requires a `CR*` (cluster-robust) `vcov`; it then also flows into
-  the AME uncertainty (robust-vcov-aware AME).
-- `exponentiate` yields an **odds ratio only under a logit link**; other links
-  (probit, cloglog, cauchit) produce a generic `exp(B)` header, never "OR".
-- `ci_method = "profile"` is accepted **only** for `glm` / `polr` / `clm` (the
-  classes with a genuine `confint()` profile path, pinned by `class(f)[1]`);
-  any other class now **errors** with a clear message rather than silently
-  returning Wald. For ordinal it profiles the predictor coefficients
-  (`confint.polr` / `confint.clm`); the cut-point thresholds stay Wald. A robust
-  `vcov` takes precedence (profile is model-based, so its Wald-robust CIs win).
-- **Footer disclosure**: profile is a CI-only refinement (estimate, SE,
-  statistic and p stay Wald; the CI is not `est ± z·SE`), so when profile CIs
-  are actually shown the footer states `<N>% CIs: profile likelihood.` (APA /
-  SAMPL / STROBE: disclose how uncertainty was computed).
+The registry holds them: `.supported_models_registry()` in
+`R/table_regression_models.R`, which `table_regression_models()` returns.
+One row per engine: AME, exponentiation, extra blocks, `vcov`, `df`,
+`ame_re`, default and accepted fit statistics. The matrix this section
+kept until 2026-12-23 repeated it and had drifted.
 
 ---
 
@@ -315,14 +229,6 @@ and a number.
 
 ## Stale rows noticed on 2026-12-17 (not rewritten)
 
-Listed here for a later refresh; the registry is the source of truth.
-Section 1 lacks most classes added since July (`rlm`, `gls`, `geeglm`,
-`clmm`, `tobit`, `ivreg`, `logistf`, `brglmFit`, `negbin`, `selection`,
-`flexsurvreg` AME, the survey engines' blocks); `orm` has no registry
-row; the smooth-terms, precision, RMST and fixed-effects cells marked
-🔶 have shipped; `glm` and `multinom` exponentiation labels differ
-from the registry. Section 1b gives `coxph` / `cph` all CR* and
-`polr` / `clm` CR0-CR3 where the registry lists CR0 and CR1 only.
-Section 2 gives the mixed models `nobs, r2_marginal, r2_conditional,
-AIC, BIC` where the registry adds `n_groups` and `icc`. Section 4
-predates most of the vocabulary.
+The registry is the source of truth. Section 2 gives the mixed models
+`nobs, r2_marginal, r2_conditional, AIC, BIC` where the registry adds
+`n_groups` and `icc`. Section 4 predates most of the vocabulary.
