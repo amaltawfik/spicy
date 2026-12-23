@@ -1980,6 +1980,16 @@ validate_regression_frame <- function(frame) {
   .nakagawa_r2(refit)
 }
 
+# The call of a glmer fit with the family object of the fit in place of
+# the expression given: `family = fam` names a variable of the function
+# that made the fit, which the environment of the formula may not see.
+.own_family <- function(cl, fit) {
+  if (inherits(fit, "glmerMod") && !is.null(cl$family)) {
+    cl$family <- stats::family(fit)
+  }
+  cl
+}
+
 # The glmer fit `fit` refitted on the rows `rows` of its model frame, as
 # the null model is (.nakagawa_null_on_frame()): the terms read off the
 # frame, its weights and its offset, the rest of the call kept. NULL when
@@ -2006,6 +2016,7 @@ validate_regression_frame <- function(frame) {
         stats::model.offset(data)
       }
       cl$subset <- NULL
+      cl <- .own_family(cl, fit)
       eval(cl, environment(stats::formula(fit)) %||% parent.frame())
     })),
     error = function(e) NULL
@@ -2475,6 +2486,7 @@ validate_regression_frame <- function(frame) {
     suppressWarnings(suppressMessages({
       cl <- stats::update(fit, null_formula, offset = NULL, evaluate = FALSE)
       cl$formula <- null_formula
+      cl <- .own_family(cl, fit)
       eval(cl, environment(stats::formula(fit)) %||% parent.frame())
     })),
     error = function(e) NULL
@@ -2508,6 +2520,7 @@ validate_regression_frame <- function(frame) {
       cl$weights <- stats::model.weights(data)
       cl$offset <- NULL
       cl$subset <- NULL
+      cl <- .own_family(cl, fit)
       if (inherits(fit, "glmmTMB")) {
         on_frame <- function(f) {
           f[[length(f)]] <- .rhs_on_frame(f[[length(f)]], data)

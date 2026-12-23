@@ -794,6 +794,36 @@ test_that("the null model needs no data out of the reach of the call", {
   )
 })
 
+test_that("the null model takes the family of the fit, not its name", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("MASS")
+  # The formula comes from outside the function, the family is local to it.
+  f <- y ~ trt + (1 | subject)
+  fit_locally <- function(formula, data) {
+    fam <- stats::poisson()
+    lme4::glmer(formula, data = data, family = fam)
+  }
+  fit <- fit_locally(f, MASS::epil)
+  expect_no_warning(fr <- as_regression_frame(fit, model_id = "M1"))
+  ref <- as_regression_frame(
+    lme4::glmer(f, data = MASS::epil, family = poisson),
+    model_id = "M1"
+  )
+  expect_false(is.na(fr$info$random_effects$icc))
+  expect_equal(
+    fr$info$random_effects$icc,
+    ref$info$random_effects$icc,
+    tolerance = 1e-6
+  )
+  r2 <- c("r2_marginal", "r2_conditional")
+  expect_equal(
+    unlist(fr$info$fit_stats[r2]),
+    unlist(ref$info$fit_stats[r2]),
+    tolerance = 1e-6
+  )
+})
+
 test_that("an R^2 left empty for want of a null is said once per table", {
   skip_on_cran()
   skip_if_not_installed("lme4")
