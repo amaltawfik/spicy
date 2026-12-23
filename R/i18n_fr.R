@@ -487,6 +487,7 @@
   abbrev_symbol_models = "%s (%s)",
   abbrev_ame_category = "effet marginal moyen sur la probabilit\u00E9 d'une modalit\u00E9 de r\u00E9ponse",
   abbrev_pd = "probabilit\u00E9 de direction",
+  abbrev_fmi = "fraction d'information manquante",
   abbrev_mcse = "erreur standard de Monte-Carlo de la m\u00E9diane a posteriori",
   abbrev_deff = "effet de plan",
   abbrev_se_design = "erreur standard de la moyenne, fond\u00E9e sur le plan de sondage",

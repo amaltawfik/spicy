@@ -292,6 +292,8 @@
   header_ess_bulk = "ESS (bulk)",
   header_ess_tail = "ESS (tail)",
   header_mcse = "MCSE",
+  # A model fitted on imputed data (`show_columns = "fmi"`).
+  header_fmi = "FMI",
   header_rmst = "dRMST (%s)",
   header_rmst_no_horizon = "dRMST",
   header_risk_diff = "dRisk (%s)",
@@ -1019,6 +1021,7 @@
   abbrev_symbol_models = "%s (%s)",
   abbrev_ame_category = "average marginal effect on a response-category probability",
   abbrev_pd = "probability of direction",
+  abbrev_fmi = "fraction of missing information",
   abbrev_mcse = "Monte Carlo standard error of the posterior median",
   abbrev_se_design = "design-based standard error of the mean",
   # The form of a definition under each rule (decision 2). APA: "X = term"

@@ -50,6 +50,8 @@
     "p_adj",
     # The df of each coefficient's test (t tests; blank under z)
     "df",
+    # The fraction of missing information (models fitted on imputed data)
+    "fmi",
     # Per-row N (populated by univariable-screening frames, where each
     # predictor block is its own fit; blank for ordinary models)
     "n",

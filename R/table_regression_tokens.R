@@ -29,6 +29,10 @@
 #'     test. The rows of a random effect or of a smooth term, which have
 #'     no t, show a dash, as in the `"t"` column. The header reads df,
 #'     ddl in French. Opt-in: no group token holds it.
+#'   \item Imputed data: `"fmi"`, the fraction of missing information of
+#'     each coefficient (Barnard & Rubin 1999), for a model fitted on
+#'     multiply imputed data. The other models of the table leave it blank,
+#'     and the token is refused when there is no such model.
 #'   \item Marginal effects: `"ame"`, `"ame_se"`, `"ame_ci"`,
 #'     `"ame_p"`, `"ame_df"`. `"p"` always refers to the B-coefficient
 #'     p-value; for the AME-specific p-value use `"ame_p"`. `"ame_df"`

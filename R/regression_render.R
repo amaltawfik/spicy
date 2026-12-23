@@ -1690,6 +1690,12 @@ build_column_spec <- function(
       fields = "df",
       header_short = lab("header_df")
     ),
+    # The fraction of missing information of a pooled model.
+    fmi = list(
+      estimate_type = "B",
+      fields = "fmi",
+      header_short = lab("header_fmi")
+    ),
     # Probability of direction (Bayesian fits): share of posterior
     # draws on the dominant side of zero, range [0.5, 1].
     pd = list(
@@ -2247,6 +2253,7 @@ build_body_row <- function(
     "n_obs",
     "r2",
     "adj_r2",
+    "fmi",
     "pd",
     "ess_bulk",
     "ess_tail",
@@ -2507,6 +2514,10 @@ format_cell_value <- function(
       out <- sub(".", decimal_mark, out, fixed = TRUE) # nocov
     }
     return(out)
+  }
+  # In a table without a pooled model (a panel of a stack), no such column.
+  if (field == "fmi" && !isTRUE(is.finite(long_row[["fmi"]][1L]))) {
+    return("")
   }
   if (field == "n_obs") {
     return(.fmt_count(val))

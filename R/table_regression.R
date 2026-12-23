@@ -174,6 +174,59 @@
 #' message names a supported fit of the same model, or no tidier reads it
 #' right.
 #'
+#' # Models fitted on imputed data
+#'
+#' A model fitted on multiply imputed data sets gives one table of pooled
+#' estimates. Pass what `with()` returns: a `mira` object of mice,
+#' `with(imp, lm(y ~ x))`, or a `mitml.result` of mitml. It can stand
+#' beside other models in a list. For any other list of fits, one per data
+#' set, use `mice::as.mira()`. The result of `mice::pool()` is refused, as
+#' it no longer holds the fits. The classes pooled are `lm`, `glm`,
+#' `MASS::glm.nb`, `MASS::polr`, `nnet::multinom`, `survival::coxph`,
+#' `lme4::lmer`, `lmerTest::lmer` and `lme4::glmer`. Another class is
+#' refused.
+#'
+#' The coefficients, the cut-points and the average marginal effects are
+#' computed in each data set and combined by Rubin's rules (Rubin 1987),
+#' and so are their standard errors, robust ones included. With `cluster`
+#' as a formula or a column name, the clusters are read in each data set.
+#' Tests and intervals use the t distribution with the degrees of freedom
+#' of Barnard & Rubin (1999). They start from the complete-data df, those
+#' of the ordinary table of the same model: infinite where that table
+#' tests on z, which gives the df of Rubin (1987). `mice::pool()` starts
+#' from the residual df for every class: `df = "residual"`, or the
+#' residual df as a number for a class without that value, gives its
+#' results. `exponentiate = TRUE` applies to the pooled coefficient and its
+#' interval.
+#'
+#' `"partial_f"` tests each term with the D1 statistic, an F for every
+#' class: the Wald test at the pooled estimates (van Buuren 2018, section
+#' 5.3). Its denominator df are those of Li, Raghunathan & Rubin (1991)
+#' when the complete-data df are infinite and of Reiter (2007) when they
+#' are finite. With finite df and `k (m - 1)` at most 4, for `k`
+#' coefficients and `m` data sets, they are `(k + 1) / 2` times the
+#' Barnard-Rubin df, never above the complete-data df. A term of one
+#' coefficient has the test of that coefficient. The cell is empty, and
+#' the note says so, when the complete-data df are too few.
+#'
+#' The \eqn{R^2}{R^2} and the adjusted \eqn{R^2}{R^2} of an `lm` are
+#' averaged on the Fisher z scale of their square root (Harel 2009). The
+#' adjusted one is not shown when it is negative in a data set. The
+#' variances of the random effects are averaged, without a standard error,
+#' and the ICC is computed from them. AIC, BIC, the log-likelihood and the
+#' pseudo-\eqn{R^2}{R^2} are not shown: no accepted rule combines them.
+#' `show_columns = "fmi"` adds the fraction of missing information, and
+#' `tidy()` gives it with the other quantities of Rubin's rules.
+#'
+#' The fits must estimate the same parameters. The table is refused when a
+#' level of a factor, or its reference level, is not in every data set, and
+#' when the columns of a term are computed from an imputed variable, as
+#' those of `poly(x, 2)`, `splines::ns(x, 3)` or `scale(x)`. Use raw
+#' polynomials, fixed knots, or a fixed center and scale. An expression
+#' such as `I(x - mean(x))` is not detected. `nested`, `standardized`, a
+#' bootstrap or jackknife `vcov` and the survival estimands are not
+#' available for these models.
+#'
 #' # Vocabulary tokens
 #'
 #' `show_columns` and `show_fit_stats` take tokens that select what the
@@ -921,7 +974,9 @@
 #'   `family = glmmTMB::ordinal()`),
 #'   `mgcv::gam`/`bam`, `betareg`, `mlogit`, `survey::svyglm`, `rms`
 #'   (`ols`/`lrm`/`cph`/`Glm`), and Bayesian (`rstanarm`/`brms`),
-#'   among others. An unsupported class raises
+#'   among others. A model fitted on multiply imputed data
+#'   (`with(imp, lm(y ~ x))`) is pooled: see *Models fitted on imputed
+#'   data*. An unsupported class raises
 #'   `spicy_unsupported`, unless `fallback` is set. Raw data + formula
 #'   is not accepted (fit-only API).
 #' @param vcov Variance-covariance estimator: `"classical"`,
@@ -1279,7 +1334,8 @@
 #'   (the degrees of freedom of each coefficient's t test, blank under
 #'   a z test; refused when every test of the table is z),
 #'   `"beta"`,`"n"`, `"n_events"`, `"pd"` (probability of
-#'   direction, Bayesian fits only), `"rhat"` / `"ess_bulk"` /
+#'   direction, Bayesian fits only), `"fmi"` (fraction of missing
+#'   information, models fitted on imputed data only), `"rhat"` / `"ess_bulk"` /
 #'   `"ess_tail"` / `"mcse"` (per-coefficient sampler diagnostics and
 #'   the Monte Carlo standard error of the displayed posterior
 #'   median, all-Bayesian tables only), `"ame"`, `"ame_se"`, `"ame_ci"`,
@@ -2180,6 +2236,10 @@
 #' Allison, P.D. (2014). Measures of fit for logistic regression.
 #' *SAS Global Forum 2014*, Paper 1485-2014. SAS Institute.
 #'
+#' Barnard, J. & Rubin, D.B. (1999). Small-sample degrees of freedom with
+#' multiple imputation. *Biometrika*, 86(4), 948-955.
+#' \doi{10.1093/biomet/86.4.948}
+#'
 #' Bell, R.M. & McCaffrey, D.F. (2002). Bias reduction in standard
 #' errors for linear regression with multi-stage samples. *Survey
 #' Methodology*, 28(2), 169-181.
@@ -2241,11 +2301,21 @@
 #' regression: Deriving sample-sensitive benchmarks. *Sociological
 #' Methods & Research*, 47(3), 507-531. \doi{10.1177/0049124116638107}
 #'
+#' Harel, O. (2009). The estimation of R^2 and adjusted R^2 in incomplete
+#' data sets using multiple imputation. *Journal of Applied Statistics*,
+#' 36(10), 1109-1118. \doi{10.1080/02664760802553000}
+#'
 #' Hosmer, D.W., Lemeshow, S. & Sturdivant, R.X. (2013). *Applied
 #' logistic regression* (3rd ed.). Wiley. \doi{10.1002/9781118548387}
 #'
 #' Long, J.S. & Freese, J. (2014). *Regression models for categorical
 #' dependent variables using Stata* (3rd ed.). Stata Press.
+#'
+#' Li, K.-H., Raghunathan, T.E. & Rubin, D.B. (1991). Large-sample
+#' significance levels from multiply imputed data using moment-based
+#' statistics and an F reference distribution. *Journal of the American
+#' Statistical Association*, 86(416), 1065-1073.
+#' \doi{10.1080/01621459.1991.10475152}
 #'
 #' Lumley, T. & Scott, A. (2015). AIC and BIC for modeling with complex
 #' survey data. *Journal of Survey Statistics and Methodology*, 3(1),
@@ -2294,14 +2364,24 @@
 #' fixed effects models. *Journal of Business & Economic
 #' Statistics*, 36(4), 672-683.
 #'
+#' Reiter, J.P. (2007). Small-sample degrees of freedom for
+#' multi-component significance tests with multiple imputation for missing
+#' data. *Biometrika*, 94(2), 502-508. \doi{10.1093/biomet/asm028}
+#'
 #' Rothman, K.J. (1990). No adjustments are needed for multiple
 #' comparisons. *Epidemiology*, 1(1), 43-46.
 #' \doi{10.1097/00001648-199001000-00010}
+#'
+#' Rubin, D.B. (1987). *Multiple imputation for nonresponse in surveys*.
+#' Wiley. \doi{10.1002/9780470316696}
 #'
 #' Tjur, T. (2009). Coefficients of determination in logistic
 #' regression models -- A new proposal: The coefficient of
 #' discrimination. *The American Statistician*, 63(4), 366-372.
 #' \doi{10.1198/tast.2009.08210}
+#'
+#' van Buuren, S. (2018). *Flexible imputation of missing data* (2nd ed.).
+#' Chapman and Hall/CRC. \doi{10.1201/9780429492259}
 #'
 #' Vandenbroucke, J.P., von Elm, E., Altman, D.G., Gøtzsche, P.C.,
 #' Mulrow, C.D., Pocock, S.J., Poole, C., Schlesselman, J.J. & Egger, M.
@@ -2565,7 +2645,8 @@ table_regression <- function(
       re_ci = re_ci[1L],
       vcov = vcov,
       show_columns = show_columns,
-      show_fit_stats = show_fit_stats
+      show_fit_stats = show_fit_stats,
+      panel = !is.null(panel_req)
     )
   )
 

@@ -52,6 +52,11 @@ estimators of plm (\code{pgmm}, \code{pvcm}, \code{pggls}, \code{pcce}, \code{pm
 refused by name too. For some of them \code{fallback} builds the table from
 the output of broom or parameters: see \emph{Classes without a table of
 their own} in \code{\link[=table_regression]{table_regression()}}.
+
+A model fitted on multiply imputed data (\code{with()} of mice or mitml) is
+pooled when its fits are of one of these classes:
+lm, glm, negbin, polr, multinom, coxph, lmerMod, lmerModLmerTest, glmerMod. See
+\emph{Models fitted on imputed data} in \code{\link[=table_regression]{table_regression()}}.
 }
 \section{Supported classes}{
 \tabular{lllllll}{

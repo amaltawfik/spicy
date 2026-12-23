@@ -30,6 +30,10 @@ tests; the token is refused when no model of the table has a t
 test. The rows of a random effect or of a smooth term, which have
 no t, show a dash, as in the \code{"t"} column. The header reads df,
 ddl in French. Opt-in: no group token holds it.
+\item Imputed data: \code{"fmi"}, the fraction of missing information of
+each coefficient (Barnard & Rubin 1999), for a model fitted on
+multiply imputed data. The other models of the table leave it blank,
+and the token is refused when there is no such model.
 \item Marginal effects: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"},
 \code{"ame_p"}, \code{"ame_df"}. \code{"p"} always refers to the B-coefficient
 p-value; for the AME-specific p-value use \code{"ame_p"}. \code{"ame_df"}

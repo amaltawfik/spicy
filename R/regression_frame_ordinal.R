@@ -1295,6 +1295,10 @@ as_regression_frame.clmm <- function(
     is_threshold = TRUE,
     stringsAsFactors = FALSE
   )
+  # Pooled over imputed data sets, the cut-points carry the same numbers.
+  for (col in intersect(.MI_ROW_STATS, names(thr))) {
+    new[[col]] <- thr[[col]]
+  }
   .rbind_union(coefs, new)
 }
 

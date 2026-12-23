@@ -86,7 +86,9 @@ cumulative-link mixed models \code{ordinal::clmm} and \code{glmmTMB} with
 \code{family = glmmTMB::ordinal()}),
 \code{mgcv::gam}/\code{bam}, \code{betareg}, \code{mlogit}, \code{survey::svyglm}, \code{rms}
 (\code{ols}/\code{lrm}/\code{cph}/\code{Glm}), and Bayesian (\code{rstanarm}/\code{brms}),
-among others. An unsupported class raises
+among others. A model fitted on multiply imputed data
+(\code{with(imp, lm(y ~ x))}) is pooled: see \emph{Models fitted on imputed
+data}. An unsupported class raises
 \code{spicy_unsupported}, unless \code{fallback} is set. Raw data + formula
 is not accepted (fit-only API).}
 
@@ -458,7 +460,8 @@ per-coefficient columns and their display order. Accepts
 (the degrees of freedom of each coefficient's t test, blank under
 a z test; refused when every test of the table is z),
 \code{"beta"},\code{"n"}, \code{"n_events"}, \code{"pd"} (probability of
-direction, Bayesian fits only), \code{"rhat"} / \code{"ess_bulk"} /
+direction, Bayesian fits only), \code{"fmi"} (fraction of missing
+information, models fitted on imputed data only), \code{"rhat"} / \code{"ess_bulk"} /
 \code{"ess_tail"} / \code{"mcse"} (per-coefficient sampler diagnostics and
 the Monte Carlo standard error of the displayed posterior
 median, all-Bayesian tables only), \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"},
@@ -1479,6 +1482,59 @@ message names a supported fit of the same model, or no tidier reads it
 right.
 }
 
+\section{Models fitted on imputed data}{
+A model fitted on multiply imputed data sets gives one table of pooled
+estimates. Pass what \code{with()} returns: a \code{mira} object of mice,
+\code{with(imp, lm(y ~ x))}, or a \code{mitml.result} of mitml. It can stand
+beside other models in a list. For any other list of fits, one per data
+set, use \code{mice::as.mira()}. The result of \code{mice::pool()} is refused, as
+it no longer holds the fits. The classes pooled are \code{lm}, \code{glm},
+\code{MASS::glm.nb}, \code{MASS::polr}, \code{nnet::multinom}, \code{survival::coxph},
+\code{lme4::lmer}, \code{lmerTest::lmer} and \code{lme4::glmer}. Another class is
+refused.
+
+The coefficients, the cut-points and the average marginal effects are
+computed in each data set and combined by Rubin's rules (Rubin 1987),
+and so are their standard errors, robust ones included. With \code{cluster}
+as a formula or a column name, the clusters are read in each data set.
+Tests and intervals use the t distribution with the degrees of freedom
+of Barnard & Rubin (1999). They start from the complete-data df, those
+of the ordinary table of the same model: infinite where that table
+tests on z, which gives the df of Rubin (1987). \code{mice::pool()} starts
+from the residual df for every class: \code{df = "residual"}, or the
+residual df as a number for a class without that value, gives its
+results. \code{exponentiate = TRUE} applies to the pooled coefficient and its
+interval.
+
+\code{"partial_f"} tests each term with the D1 statistic, an F for every
+class: the Wald test at the pooled estimates (van Buuren 2018, section
+5.3). Its denominator df are those of Li, Raghunathan & Rubin (1991)
+when the complete-data df are infinite and of Reiter (2007) when they
+are finite. With finite df and \code{k (m - 1)} at most 4, for \code{k}
+coefficients and \code{m} data sets, they are \code{(k + 1) / 2} times the
+Barnard-Rubin df, never above the complete-data df. A term of one
+coefficient has the test of that coefficient. The cell is empty, and
+the note says so, when the complete-data df are too few.
+
+The \eqn{R^2}{R^2} and the adjusted \eqn{R^2}{R^2} of an \code{lm} are
+averaged on the Fisher z scale of their square root (Harel 2009). The
+adjusted one is not shown when it is negative in a data set. The
+variances of the random effects are averaged, without a standard error,
+and the ICC is computed from them. AIC, BIC, the log-likelihood and the
+pseudo-\eqn{R^2}{R^2} are not shown: no accepted rule combines them.
+\code{show_columns = "fmi"} adds the fraction of missing information, and
+\code{tidy()} gives it with the other quantities of Rubin's rules.
+
+The fits must estimate the same parameters. The table is refused when a
+level of a factor, or its reference level, is not in every data set, and
+when the columns of a term are computed from an imputed variable, as
+those of \code{poly(x, 2)}, \code{splines::ns(x, 3)} or \code{scale(x)}. Use raw
+polynomials, fixed knots, or a fixed center and scale. An expression
+such as \code{I(x - mean(x))} is not detected. \code{nested}, \code{standardized}, a
+bootstrap or jackknife \code{vcov} and the survival estimands are not
+available for these models.
+}
+
 \section{Vocabulary tokens}{
 \code{show_columns} and \code{show_fit_stats} take tokens that select what the
 table shows and in what order. Every token, and the fit statistics of
@@ -2456,6 +2512,10 @@ and interpreting interactions}.
 Allison, P.D. (2014). Measures of fit for logistic regression.
 \emph{SAS Global Forum 2014}, Paper 1485-2014. SAS Institute.
 
+Barnard, J. & Rubin, D.B. (1999). Small-sample degrees of freedom with
+multiple imputation. \emph{Biometrika}, 86(4), 948-955.
+\doi{10.1093/biomet/86.4.948}
+
 Bell, R.M. & McCaffrey, D.F. (2002). Bias reduction in standard
 errors for linear regression with multi-stage samples. \emph{Survey
 Methodology}, 28(2), 169-181.
@@ -2517,11 +2577,21 @@ Hemmert, G.A.J., Schons, L.M., Wieseke, J., & Schimmelpfennig, H.
 regression: Deriving sample-sensitive benchmarks. \emph{Sociological
 Methods & Research}, 47(3), 507-531. \doi{10.1177/0049124116638107}
 
+Harel, O. (2009). The estimation of R^2 and adjusted R^2 in incomplete
+data sets using multiple imputation. \emph{Journal of Applied Statistics},
+36(10), 1109-1118. \doi{10.1080/02664760802553000}
+
 Hosmer, D.W., Lemeshow, S. & Sturdivant, R.X. (2013). \emph{Applied
 logistic regression} (3rd ed.). Wiley. \doi{10.1002/9781118548387}
 
 Long, J.S. & Freese, J. (2014). \emph{Regression models for categorical
 dependent variables using Stata} (3rd ed.). Stata Press.
+
+Li, K.-H., Raghunathan, T.E. & Rubin, D.B. (1991). Large-sample
+significance levels from multiply imputed data using moment-based
+statistics and an F reference distribution. \emph{Journal of the American
+Statistical Association}, 86(416), 1065-1073.
+\doi{10.1080/01621459.1991.10475152}
 
 Lumley, T. & Scott, A. (2015). AIC and BIC for modeling with complex
 survey data. \emph{Journal of Survey Statistics and Methodology}, 3(1),
@@ -2570,14 +2640,24 @@ cluster-robust variance estimation and hypothesis testing in
 fixed effects models. \emph{Journal of Business & Economic
 Statistics}, 36(4), 672-683.
 
+Reiter, J.P. (2007). Small-sample degrees of freedom for
+multi-component significance tests with multiple imputation for missing
+data. \emph{Biometrika}, 94(2), 502-508. \doi{10.1093/biomet/asm028}
+
 Rothman, K.J. (1990). No adjustments are needed for multiple
 comparisons. \emph{Epidemiology}, 1(1), 43-46.
 \doi{10.1097/00001648-199001000-00010}
+
+Rubin, D.B. (1987). \emph{Multiple imputation for nonresponse in surveys}.
+Wiley. \doi{10.1002/9780470316696}
 
 Tjur, T. (2009). Coefficients of determination in logistic
 regression models -- A new proposal: The coefficient of
 discrimination. \emph{The American Statistician}, 63(4), 366-372.
 \doi{10.1198/tast.2009.08210}
+
+van Buuren, S. (2018). \emph{Flexible imputation of missing data} (2nd ed.).
+Chapman and Hall/CRC. \doi{10.1201/9780429492259}
 
 Vandenbroucke, J.P., von Elm, E., Altman, D.G., Gøtzsche, P.C.,
 Mulrow, C.D., Pocock, S.J., Poole, C., Schlesselman, J.J. & Egger, M.

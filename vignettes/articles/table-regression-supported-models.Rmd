@@ -385,6 +385,24 @@ every fit (with opt-in `pd`, `rhat`, `ess_bulk` / `ess_tail` and
 `mcse` columns). No p-values, by design. See
 [*Bayesian regression tables*](table-regression-bayesian.html).
 
+## Imputed data
+
+A model fitted on multiply imputed data sets gives one table of pooled
+estimates. The object to pass is the one `with()` returns, from mice or
+mitml:
+
+```{r imputed, eval = requireNamespace("mice", quietly = TRUE)}
+imp <- mice::mice(mice::nhanes2, m = 5, seed = 1, print = FALSE)
+fit_imp <- with(imp, lm(chl ~ age + bmi))
+table_regression(fit_imp, show_columns = c("b", "se", "ci", "p", "fmi"))
+```
+
+The classes pooled are those of `lm()`, `glm()`, `MASS::glm.nb()`,
+`MASS::polr()`, `nnet::multinom()`, `survival::coxph()`, `lme4::lmer()`,
+`lmerTest::lmer()` and `lme4::glmer()`. *Models fitted on imputed data* in
+`?table_regression` gives the rules: the degrees of freedom, the test of a
+term, the R², and what is refused.
+
 ## When a class is not supported
 
 An unsupported class fails fast with a classed error

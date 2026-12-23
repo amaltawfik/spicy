@@ -360,6 +360,22 @@ align_frames <- function(
     coefs_long$p_unadjusted <- NULL
     coefs_long$p_in_family <- NULL
   }
+  # What a model fitted on imputed data adds (R/regression_pool.R), in a
+  # table that has one.
+  m_imputed <- vapply(
+    frames,
+    function(f) as.numeric(f$info$extras$mi$m %||% NA),
+    numeric(1)
+  )
+  pooled <- !all(is.na(m_imputed))
+  if (pooled) {
+    for (col in .MI_ROW_STATS) {
+      coefs_long[[col]] <- unlist(lapply(
+        frames,
+        function(f) f$coefs[[col]] %||% rep(NA_real_, nrow(f$coefs))
+      ))
+    }
+  }
 
   # ---- Build legacy-shape fit_stats from frames -------------------------
   fit_stats <- do.call(
@@ -377,6 +393,9 @@ align_frames <- function(
       )
     })
   )
+  if (pooled) {
+    fit_stats$nimp <- m_imputed
+  }
 
   # A column that rms names as a term ("a'") is a level of its block, as
   # the "1" of poly() is: inline() and the machine outputs reach it so.

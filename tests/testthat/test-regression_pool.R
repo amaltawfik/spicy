@@ -118,7 +118,8 @@ test_that("nothing the table prints is that of the first data set", {
     expect_true(all(moved), info = cl)
     ga <- unlist(Filter(is.numeric, as.data.frame(generics::glance(a))))
     gb <- unlist(Filter(is.numeric, as.data.frame(generics::glance(b))))
-    shown <- !is.na(ga)
+    # The number of data sets is the same.
+    shown <- !is.na(ga) & names(ga) != "nimp"
     # The events of a Cox model differ too: shown when they do not vary.
     expect_true(all(is.na(gb[shown]) | ga[shown] != gb[shown]), info = cl)
   }
@@ -218,4 +219,71 @@ test_that("a mitml.result and a list of models are pooled too", {
     )
     expect_match(attr(tab, "note"), "3 imputed data sets", fixed = TRUE)
   }
+})
+
+test_that("the fraction of missing information has a column and its tidiers", {
+  skip_pool()
+  sets <- pool_sets()
+  fits <- pool_fits(quote(glm(z ~ x + g, family = binomial)), sets)
+  tab <- table_regression(fits, show_columns = c("b", "fmi"))
+  td <- pool_rows(tab)
+  p <- mice::pool(fits)$pooled
+  p <- p[match(td$term, p$term), ]
+  expect_equal(td$riv, p$riv, tolerance = 1e-10)
+  expect_equal(td$lambda, p$lambda, tolerance = 1e-10)
+  # Rubin (1987), the limit of Barnard and Rubin (1999) for a z test.
+  expect_equal(
+    td$fmi,
+    (td$riv + 2 / (td$df + 3)) / (td$riv + 1),
+    tolerance = 1e-10
+  )
+  expect_equal(generics::glance(tab)$nimp, 5L)
+  expect_match(
+    attr(tab, "note"),
+    "fraction of missing information",
+    fixed = TRUE
+  )
+  df <- as.data.frame(tab)
+  expect_true("FMI" %in% names(df))
+  expect_equal(df$FMI[1:2], td$fmi[1:2])
+  expect_match(
+    paste(utils::capture.output(print(tab)), collapse = "\n"),
+    formatC(td$fmi[2L], format = "f", digits = 2),
+    fixed = TRUE
+  )
+
+  # Finite complete-data df, and no missing information at all.
+  one <- pool_fits(quote(lm(y ~ x)), rep(sets[1L], 3L))
+  none <- pool_rows(table_regression(one))
+  expect_equal(none$fmi, c(0, 0), tolerance = 1e-10)
+  lin <- pool_rows(table_regression(pool_fits(quote(lm(y ~ x)), sets)))
+  l <- function(u) (u + 1) / (u + 3)
+  expect_equal(lin$fmi, 1 - l(lin$df) / l(238) * (1 - lin$lambda))
+
+  # The cut-points, and a model without the column beside a pooled one.
+  polr <- pool_fits(quote(MASS::polr(o ~ x, Hess = TRUE)), sets)
+  cuts <- table_regression(polr, show_columns = c("b", "fmi"))
+  expect_false(anyNA(pool_rows(cuts)$fmi))
+  plain <- lm(y ~ x, sets[[1L]])
+  for (lay in c("columns", "stacked")) {
+    two <- table_regression(
+      list(a = fits, b = plain),
+      show_columns = c("b", "fmi"),
+      layout = lay
+    )
+    rows <- pool_rows(two)
+    expect_true(all(is.na(rows$fmi[rows$model_id == "b"])), info = lay)
+    expect_false(anyNA(rows$fmi[rows$model_id == "a"]), info = lay)
+  }
+  long <- table_regression(fits, output = "long")
+  expect_true(all(c("riv", "lambda", "fmi") %in% names(long)))
+
+  # An ordinary table has none of it.
+  expect_false("fmi" %in% names(generics::tidy(table_regression(plain))))
+  expect_false("nimp" %in% names(generics::glance(table_regression(plain))))
+  expect_error(
+    table_regression(plain, show_columns = c("b", "fmi")),
+    "needs a model fitted on imputed data",
+    class = "spicy_invalid_input"
+  )
 })

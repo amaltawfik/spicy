@@ -1651,6 +1651,11 @@
 #' the output of broom or parameters: see *Classes without a table of
 #' their own* in [table_regression()].
 #'
+#' A model fitted on multiply imputed data (`with()` of mice or mitml) is
+#' pooled when its fits are of one of these classes:
+#' `r toString(spicy:::.REG_MI_CLASSES)`. See
+#' *Models fitted on imputed data* in [table_regression()].
+#'
 #' @section Supported classes:
 #'
 #' `r spicy:::.render_supported_models_md()`

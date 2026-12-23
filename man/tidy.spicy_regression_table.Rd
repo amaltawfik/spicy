@@ -81,6 +81,13 @@ Wald test under a robust \code{vcov} (\code{wald.F.change}, \code{wald.chisq.cha
 \code{wald.df1.change}, \code{wald.df2.change}), each only when the table has
 it. Where broom names the same statistic, the column takes broom's
 name (\code{nevent}, \code{within.r.squared}, \code{max.cluster.size}).
+
+A table with a model fitted on multiply imputed data has three more
+columns in \code{tidy()}, \code{NA} on the rows of the other models: \code{riv} (the
+relative increase in variance due to the missing data), \code{lambda} (its
+share of the total variance) and \code{fmi} (the fraction of missing
+information). \code{glance()} then has \code{nimp}, the number of imputed data
+sets.
 }
 \seealso{
 \code{\link[=as.data.frame.spicy_regression_table]{as.data.frame.spicy_regression_table()}} for the wide

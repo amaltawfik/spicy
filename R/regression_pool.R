@@ -292,6 +292,9 @@
   )
 }
 
+# What Rubin's rules say of a pooled row, the columns of tidy().
+.MI_ROW_STATS <- c("riv", "lambda", "fmi")
+
 # The rows `rows` (one data frame per data set, the same rows in each)
 # pooled: the mean of the estimates, the total variance, its df, and the
 # test and interval recomputed from them. A row without an estimate or a
@@ -328,6 +331,13 @@
   out$ci_upper <- est + crit * out$std_error
   out$test_type <- ifelse(is.finite(df), "t", "z")
   out$df_com <- df_com
+  # The relative increase in variance, the share of the variance and the
+  # fraction of information due to the missing data, the last by Barnard and
+  # Rubin (1999): it is 0 when the data sets agree.
+  out$riv <- (1 + 1 / m) * between / within
+  out$lambda <- lambda
+  shrink <- function(u) ifelse(is.finite(u), (u + 1) / (u + 3), 1)
+  out$fmi <- 1 - shrink(df) / shrink(df_com) * (1 - lambda)
   cols <- c(
     "estimate",
     "std_error",
@@ -337,7 +347,8 @@
     "ci_lower",
     "ci_upper",
     "test_type",
-    "df_com"
+    "df_com",
+    .MI_ROW_STATS
   )
   out[off, cols] <- NA
   out
@@ -528,7 +539,8 @@
   "ci_upper",
   "test_type",
   "outcome_level",
-  "is_intercept"
+  "is_intercept",
+  .MI_ROW_STATS
 )
 
 # The entries of `info$extras` that describe the model, not its data.
@@ -864,6 +876,17 @@
 .mi_refuse_args <- function(mi, args, call = rlang::caller_env()) {
   pooled <- mi$pooled
   if (!any(pooled)) {
+    # In a panel of a stacked table the column belongs to another model.
+    if ("fmi" %in% args$show_columns && !args$panel) {
+      spicy_abort(
+        c(
+          "`\"fmi\"` in `show_columns` needs a model fitted on imputed data.",
+          "i" = "The fraction of missing information compares the fits of the imputed data sets: pass what `with()` returns on them."
+        ),
+        class = "spicy_invalid_input",
+        call = call
+      )
+    }
     return(invisible(NULL))
   }
   no <- function(what, ...) {

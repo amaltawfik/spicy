@@ -93,6 +93,13 @@
 #' it. Where broom names the same statistic, the column takes broom's
 #' name (`nevent`, `within.r.squared`, `max.cluster.size`).
 #'
+#' A table with a model fitted on multiply imputed data has three more
+#' columns in `tidy()`, `NA` on the rows of the other models: `riv` (the
+#' relative increase in variance due to the missing data), `lambda` (its
+#' share of the total variance) and `fmi` (the fraction of missing
+#' information). `glance()` then has `nimp`, the number of imputed data
+#' sets.
+#'
 #' @param x A `spicy_regression_table` returned by
 #'   [table_regression()].
 #' @param ... Currently ignored. Present for compatibility with the
@@ -170,6 +177,10 @@ tidy.spicy_regression_table <- function(x, ...) {
   if (is.null(long$p_unadjusted)) {
     out$p_unadjusted <- NULL
   }
+  # With a model fitted on imputed data only.
+  for (nm in intersect(.MI_ROW_STATS, names(long))) {
+    out[[nm]] <- long[[nm]]
+  }
   rownames(out) <- NULL
   maybe_as_tibble(out)
 }
@@ -224,6 +235,9 @@ glance.spicy_regression_table <- function(x, ...) {
   }
   for (nm in intersect(names(.GLANCE_CHANGE_COLS), names(fs))) {
     out[[.GLANCE_CHANGE_COLS[[nm]]]] <- as.numeric(fs[[nm]])
+  }
+  if (!is.null(fs$nimp)) {
+    out$nimp <- as.integer(fs$nimp)
   }
   rownames(out) <- NULL
   maybe_as_tibble(out)

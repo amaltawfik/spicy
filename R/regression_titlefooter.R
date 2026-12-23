@@ -2697,6 +2697,7 @@ build_abbreviations_footer_block_from_frames <- function(
           ess_bulk = ,
           ess_tail = list("ess"),
           mcse = list("mcse"),
+          fmi = list("fmi"),
           ame = list(ame),
           # A per-fit R2 is a column of the univariable screen only; the
           # R2 of any other model is a fit-statistic row.
