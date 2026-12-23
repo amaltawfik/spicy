@@ -2100,3 +2100,98 @@ test_that("a refused vcov names the models and the function, not the bundle", {
     class = "spicy_unsupported_vcov"
   )
 })
+
+test_that("a misspelled column of `Surv()` is named", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  d <- survival::lung
+  screen <- function(outcome) {
+    table_regression_uv(
+      d,
+      outcome = !!outcome,
+      predictors = age,
+      method = "coxph"
+    )
+  }
+  expect_error(
+    screen(quote(survival::Surv(tim, status))),
+    "The `Surv()` outcome names `tim`, which `data` does not have.",
+    fixed = TRUE,
+    class = "spicy_invalid_input"
+  )
+  expect_error(
+    screen(quote(survival::Surv(time, statu == 2))),
+    "names `statu`, which `data` does not have.",
+    fixed = TRUE
+  )
+  # `time` is a function of stats, not the column that is missing.
+  d$time <- NULL
+  expect_error(
+    screen(quote(survival::Surv(time, status))),
+    "names `time`, which `data` does not have.",
+    fixed = TRUE
+  )
+})
+
+# ---- The label of the weights column in the note --------------------------
+
+test_that("the note names the weights by the label of their column", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  d <- MASS::birthwt
+  d$w <- rep(1:3, 63)
+  attr(d$w, "label") <- "Survey weight"
+  # A dropped row, which strips the attribute from the model frame.
+  d$age[3] <- NA
+  note <- function(x) attr(x, "note")
+  fit <- lm(bwt ~ lwt + age, data = d, weights = w)
+  tab <- function(...) note(table_regression(fit, ...))
+  uv <- function(...) {
+    note(table_regression_uv(
+      d,
+      outcome = bwt,
+      predictors = c(lwt, age),
+      weights = w,
+      ...
+    ))
+  }
+  out <- function(...) {
+    note(table_regression_outcomes(
+      d,
+      outcomes = c(bwt, age),
+      exposure = lwt,
+      weights = w,
+      ...
+    ))
+  }
+  for (f in list(tab, uv, out)) {
+    expect_match(f(labels = FALSE), "Weights: w.", fixed = TRUE)
+    expect_match(f(labels = TRUE), "Weights: Survey weight.", fixed = TRUE)
+    expect_no_warning_except_deprecated(
+      named <- f(labels = c(w = "Raking weight"))
+    )
+    expect_match(named, "Weights: Raking weight.", fixed = TRUE)
+    expect_no_warning_except_deprecated(
+      noted <- f(labels = TRUE, note_labels = c(w = "weight"))
+    )
+    expect_match(noted, "Weights: weight.", fixed = TRUE)
+  }
+  # An expression is no column, and a column without a label keeps its name.
+  expect_match(
+    note(table_regression(
+      lm(bwt ~ lwt, data = d, weights = sqrt(w)),
+      labels = TRUE
+    )),
+    "Weights: sqrt(w).",
+    fixed = TRUE
+  )
+  attr(d$w, "label") <- NULL
+  expect_match(
+    note(table_regression(
+      lm(bwt ~ lwt, data = d, weights = w),
+      labels = TRUE
+    )),
+    "Weights: w.",
+    fixed = TRUE
+  )
+})

@@ -110,7 +110,8 @@ it to \code{data} first, since each model's call names the column. See
 \emph{Weights}.}
 
 \item{note_labels}{A named character vector giving the exposure (in
-the title) and the covariates (in the note) a label of their own. The
+the title), the covariates and the weights column (in the note) a
+label of their own. The
 outcomes are named in the rows and take none.}
 
 \item{note}{The note under the table. \code{NULL} (the default) builds it:

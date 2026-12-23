@@ -434,6 +434,24 @@
       call = call
     )
   }
+  # A misspelled column: a name that is no object of the workspace either
+  # (`Surv(time, status == k)`), a function of that name left aside.
+  lost <- setdiff(all.vars(expr), names(data))
+  lost <- lost[vapply(
+    lost,
+    function(v) is.function(get0(v, envir = globalenv()) %||% identity),
+    logical(1)
+  )]
+  if (length(lost) > 0L) {
+    spicy_abort(
+      sprintf(
+        "The `Surv()` outcome names %s, which `data` does not have.",
+        .screen_join_names(lost)
+      ),
+      class = "spicy_invalid_input",
+      call = call
+    )
+  }
   list(vars = vars, response = deparse1(expr))
 }
 
@@ -595,6 +613,19 @@
     attr(cluster, "spicy_cluster_name") <- cluster_name
     cluster
   }
+}
+
+
+# The label the note gives the weights column of a bundle, as the
+# `note_labels` of table_regression(): from `note_labels`, else from
+# `labels`. NULL when it keeps its name.
+.screen_weights_label <- function(weights, data, labels, note_labels) {
+  if (is.null(weights)) {
+    return(NULL)
+  }
+  shown <- resolve_variable_labels(data, weights, labels)
+  noted <- .note_labels_of(weights, shown, note_labels)
+  if (!identical(noted, weights)) stats::setNames(noted, weights)
 }
 
 

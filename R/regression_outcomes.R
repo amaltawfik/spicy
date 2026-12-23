@@ -236,7 +236,8 @@
 #'   fitted models, it is a formula or a column name, read in each model's
 #'   data.
 #' @param note_labels A named character vector giving the exposure (in
-#'   the title) and the covariates (in the note) a label of their own. The
+#'   the title), the covariates and the weights column (in the note) a
+#'   label of their own. The
 #'   outcomes are named in the rows and take none.
 #' @inheritParams table_categorical
 #'
@@ -509,7 +510,17 @@ table_regression_outcomes <- function(
   # take `labels`, and a label of `note_labels`. The outcomes are named in
   # the rows, by table_regression(), and take no note label.
   vars <- c(outcome_names, exposure_name, covariate_names)
-  .warn_unknown_names("note_labels", names(note_labels), vars)
+  .warn_unknown_names(
+    "note_labels",
+    names(note_labels),
+    c(vars, weights_name)
+  )
+  dots$note_labels <- .screen_weights_label(
+    weights_name,
+    data,
+    labels,
+    note_labels
+  )
   shown <- resolve_variable_labels(data, vars, labels)
   noted <- .note_labels_of(vars, shown, note_labels)
   .check_note_label_collisions(

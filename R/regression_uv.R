@@ -200,7 +200,8 @@
 #'   typed in the call wins over it. Any other value, `NULL` included, is
 #'   an error. A variable label documents the data file; a published
 #'   table carries the wording you set here. `note_labels` gives the
-#'   outcome a shorter label in the title.
+#'   outcome a shorter label in the title, and the weights column one in
+#'   the note.
 #' @param title Table title; `NULL` (default) builds
 #'   `"Univariable and multivariable <type> regression: <outcome>"`.
 #' @param ... Passed to [table_regression()] (`exponentiate`, `vcov`,
@@ -416,7 +417,7 @@ table_regression_uv <- function(
   .warn_unknown_names(
     "note_labels",
     names(note_labels),
-    c(outcome_name, pred_names)
+    c(outcome_name, pred_names, weights_name)
   )
   outcome_display <- resolve_variable_labels(data, outcome_name, labels)
   outcome_note <- .note_labels_of(outcome_name, outcome_display, note_labels)
@@ -431,6 +432,12 @@ table_regression_uv <- function(
   )
 
   dots <- list(...)
+  dots$note_labels <- .screen_weights_label(
+    weights_name,
+    data,
+    labels,
+    note_labels
+  )
   # Cluster contract for the screen: ONE value per row of `data`
   # (.screen_check_cluster()). The screen aligns the vector itself: per
   # fit via na.action inside the bundle's frame method, and below for

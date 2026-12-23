@@ -1935,7 +1935,13 @@ build_weights_offset_footer_block_from_frames <- function(frames) {
     return(NULL)
   }
   fits <- lapply(frames, function(f) attr(f, "fit"))
-  w <- vapply(fits, .reg_weights_text, character(1))
+  # The weights as `labels` or `note_labels` name their column
+  # (.reg_weights_notes()).
+  w <- vapply(
+    frames,
+    function(f) f$info$weights_note %||% .reg_weights_text(attr(f, "fit")),
+    character(1)
+  )
   o <- vapply(fits, .reg_offset_text, character(1))
   lines <- function(txt, key, key_unnamed) {
     idx <- which(!is.na(txt))
@@ -2047,6 +2053,45 @@ build_weights_offset_footer_block_from_frames <- function(frames) {
   }
   txt <- .reg_call_expr_text(e)
   if (is.na(txt)) "" else txt
+}
+
+# The column of the weights of each fit, NA when they are not one column.
+.reg_weights_vars <- function(models) {
+  vapply(
+    models,
+    function(fit) {
+      txt <- .reg_weights_text(fit)
+      if (is.na(txt) || !nzchar(txt)) NA_character_ else .reg_bare_var(txt)
+    },
+    character(1)
+  )
+}
+
+# How the note names the weights of each model: the label `note_labels`,
+# then `labels`, gives their column, its `label` attribute under
+# `labels = TRUE`, else what the call wrote. NULL for weights that are not
+# one column.
+.reg_weights_notes <- function(models, labels, note_labels) {
+  given <- c(unclass(note_labels), if (is.character(labels)) unclass(labels))
+  vars <- .reg_weights_vars(models)
+  lapply(seq_along(models), function(i) {
+    var <- vars[[i]]
+    if (is.na(var)) {
+      return(NULL)
+    }
+    if (var %in% names(given)) {
+      return(given[[var]])
+    }
+    if (.labels_attr_base(labels)) {
+      for (read in list(.reg_insight_data, .reg_call_data)) {
+        lab <- attr(read(models[[i]])[[var]], "label", exact = TRUE)
+        if (.is_var_label(lab)) {
+          return(lab)
+        }
+      }
+    }
+    NULL
+  })
 }
 
 # The expression of the weights() term of a brms formula's response

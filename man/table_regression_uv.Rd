@@ -116,7 +116,8 @@ default reads \code{options(spicy.var_labels)}, and a \code{TRUE} or \code{FALSE
 typed in the call wins over it. Any other value, \code{NULL} included, is
 an error. A variable label documents the data file; a published
 table carries the wording you set here. \code{note_labels} gives the
-outcome a shorter label in the title.}
+outcome a shorter label in the title, and the weights column one in
+the note.}
 
 \item{title}{Table title; \code{NULL} (default) builds
 \code{"Univariable and multivariable <type> regression: <outcome>"}.}

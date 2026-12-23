@@ -1842,7 +1842,8 @@
 #'   `FALSE` typed in the call wins over it. Any other value, `NULL`
 #'   included, is an error. A variable label documents the data file; a
 #'   published table carries the wording you set here. `note_labels` gives
-#'   the outcome a shorter label in the title.
+#'   the outcome a shorter label in the title, and the weights column one
+#'   in the note.
 #' @param title,note Override or suppress the auto-built caption /
 #'   methodological footer. Three modes per argument, those `note` has in
 #'   every table function:
@@ -4700,6 +4701,10 @@ table_regression <- function(
   for (i in seq_along(frames)) {
     frames[[i]]$info$dv_note <- dv_notes[[i]]
   }
+  weights_notes <- .reg_weights_notes(models, labels, note_labels)
+  for (i in seq_along(frames)) {
+    frames[[i]]$info$weights_note <- weights_notes[[i]]
+  }
   # The driver of a stack titles and labels the panels from their frames.
   if (!is.null(panel_req)) {
     .reg_panel$frames <- c(.reg_panel$frames, frames)
@@ -5540,7 +5545,9 @@ table_regression <- function(
       unlist(lapply(frames, function(f) {
         dv <- f$info$dv %||% NA_character_
         c(dv, .reg_bare_var(dv))
-      }))
+      })),
+      # The note names the weights by their label (.reg_weights_notes()).
+      .reg_weights_vars(models)
     ),
     labels,
     note_labels,
