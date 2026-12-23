@@ -366,11 +366,11 @@ freq <- function(
   }
 
   if (is_df && !missing(x)) {
-    var_name <- deparse(substitute(x))
-    data_name <- deparse(substitute(data))
+    var_name <- deparse1(substitute(x))
+    data_name <- deparse1(substitute(data))
     x <- dplyr::pull(data, {{ x }})
   } else if (!is_df && missing(x)) {
-    var_name <- deparse(substitute(data))
+    var_name <- deparse1(substitute(data))
     data_name <- var_name
     x <- data
   } else {
@@ -381,7 +381,7 @@ freq <- function(
     # `x` is what gets analyzed here -- mirror the `!is_df && missing(x)`
     # branch above so the printed footer (`Data: ...`) does not surface
     # the name of the vector that was just declared "ignored".
-    var_name <- deparse(substitute(x))
+    var_name <- deparse1(substitute(x))
     data_name <- var_name
   }
 

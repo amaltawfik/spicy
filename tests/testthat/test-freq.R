@@ -1305,6 +1305,31 @@ test_that("a weighted count of 1e7 or more prints whole, not in scientific notat
   expect_false(any(grepl("e+08", out, fixed = TRUE)))
 })
 
+test_that("freq() names a long expression once, on one line", {
+  skip_on_cran()
+  v <- c(1, 2, 3, 4, 1)
+  out <- capture.output(print(freq(ifelse(
+    v == 1,
+    "the first value of the vector",
+    ifelse(v == 2, "the second value of the vector", "any other value")
+  ))))
+  title <- grep("^Frequency table: ", out, value = TRUE)
+  expect_length(title, 1L)
+  expect_match(title, "\"any other value\"))", fixed = TRUE)
+  expect_length(grep("^Data: ", out), 1L)
+  # A long name of the data frame, and of the variable beside it.
+  df <- data.frame(x = c("a", "b", "a", "b", "a"))
+  tab <- freq(
+    subset(
+      df,
+      x == "a" | x == "b" | x == "a value that no row of the data has here"
+    ),
+    x
+  )
+  expect_length(attr(tab, "data_name"), 1L)
+  expect_identical(attr(tab, "var_name"), "x")
+})
+
 test_that("freq() names the weights as the regression note does", {
   skip_on_cran()
   d <- data.frame(x = c("a", "b", "a", "b"), w = c(1, 2, 3, 4))
