@@ -580,6 +580,7 @@ build_regression_footer_from_frames <- function(
     # (b) The missing data: the cases the univariable models are fit on,
     # the rows the models removed for a missing value.
     missing = .footer_paragraph(
+      build_pooled_footer_block_from_frames(each_frames),
       build_uv_disclosure_footer_block_from_frames(frames),
       build_selection_outcome_n_footer_block_from_frames(frames, decimal_mark),
       build_missing_rows_footer_block_from_frames(frames)
@@ -1250,7 +1251,12 @@ build_missing_rows_footer_block_from_frames <- function(frames) {
   }
   n <- vapply(
     frames,
-    function(f) .n_rows_missing(attr(f, "fit", exact = TRUE)),
+    function(f) {
+      if (!is.null(f$info$extras$mi)) {
+        return(f$info$extras$mi$n_missing)
+      }
+      .n_rows_missing(attr(f, "fit", exact = TRUE))
+    },
     numeric(1)
   )
   idx <- which(n > 0)
@@ -1753,9 +1759,13 @@ format_vcov_label_from_frame <- function(frame) {
     } else {
       spicy_fmt("note_vcov_cluster_named", cn)
     }
-    # CR1S tests on t(G - 1), which its label says. Under `df`, the
-    # sentence on the tests does.
-    if (identical(vt, "CR1S") && is.null(frame$info$extras$df_set)) {
+    # CR1S tests on t(G - 1), which its label says. Under `df` and for a
+    # pooled model, the sentence on the tests does.
+    if (
+      identical(vt, "CR1S") &&
+        is.null(frame$info$extras$df_set) &&
+        is.null(frame$info$extras$mi)
+    ) {
       return(spicy_fmt("note_vcov_cr1s", cluster_part))
     }
     return(spicy_fmt("note_vcov_cr", vt, cluster_part))
@@ -2972,6 +2982,10 @@ build_ame_min_df_footer_block_from_frames <- function(
 }
 
 .ame_min_df_applies <- function(f) {
+  # Rubin's rules give each contrast its own df.
+  if (!is.null(f$info$extras$mi)) {
+    return(FALSE)
+  }
   b_df <- .ame_reference_df(f$coefs)
   a_df <- Filter(is.finite, f$coefs$df[f$coefs$estimate_type %in% "ame"])
   # The df of each AME contrast (.ame_rows_contrast_df()): read from the
@@ -4119,6 +4133,14 @@ build_nested_gam_footer_block_from_frames <- function(
     return(.df_note(frame$info$extras$df_set, decimal_mark))
   }
   dist <- function(key) list(dist = spicy_str(key), scope = "")
+  # A model fitted on imputed data (R/regression_pool.R): the df of the
+  # pooled test, whatever the class.
+  mi <- frame$info$extras$mi
+  if (!is.null(mi) && any(is.finite(frame$coefs$df))) {
+    return(dist(
+      if (mi$finite_df) "note_dist_t_barnard_rubin" else "note_dist_t_rubin"
+    ))
+  }
   t_df <- function(df) {
     df <- format(df, scientific = FALSE)
     list(dist = spicy_fmt("note_dist_t_df", df), scope = "", t_df = df)

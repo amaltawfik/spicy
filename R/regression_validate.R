@@ -1124,7 +1124,8 @@ classify_unsupported_lm_class <- function(fit, position = NULL) {
   }
   # An analysis of imputed data (R/regression_pool.R).
   if (.is_mi_object(fit)) {
-    return(paste0(pos_prefix, .mi_reason(fit)))
+    reason <- .mi_reason(fit)
+    return(if (!is.null(reason)) paste0(pos_prefix, reason))
   }
   # Accept any class that has a registered as_regression_frame method.
   if (.has_as_regression_frame_method(fit)) {

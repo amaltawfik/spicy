@@ -35,3 +35,189 @@ test_that("the pooled object and the imputed data are refused with the way out",
   )
   expect_match(conditionMessage(err), "`mids` holds several", fixed = TRUE)
 })
+
+skip_pool <- function() {
+  skip_on_cran()
+  for (p in c("mice", "splines")) {
+    skip_if_not_installed(p)
+  }
+}
+
+expect_refused <- function(object, message, class = "spicy_invalid_input") {
+  err <- expect_error(object, class = class)
+  for (text in message) {
+    expect_match(conditionMessage(err), text, fixed = TRUE)
+  }
+}
+
+test_that("an object that cannot be pooled is refused by its reason", {
+  skip_pool()
+  sets <- pool_sets(3L)
+  unsupported <- function(object, message) {
+    expect_refused(object, message, "spicy_unsupported")
+  }
+  one <- mice::as.mira(list(lm(y ~ x, sets[[1L]])))
+  unsupported(table_regression(one), "at least two imputed data sets")
+  mixed <- mice::as.mira(list(
+    lm(y ~ x, sets[[1L]]),
+    glm(z ~ x, binomial, sets[[2L]])
+  ))
+  unsupported(table_regression(mixed), "several classes: `lm` and `glm`")
+  nls_fits <- pool_fits(
+    quote(stats::nls(y ~ a + b * x, start = list(a = 0, b = 1))),
+    sets
+  )
+  unsupported(
+    table_regression(nls_fits),
+    c("`nls` fits on imputed data are not pooled yet", "Classes pooled: lm")
+  )
+  links <- mice::as.mira(list(
+    glm(z ~ x, binomial, sets[[1L]]),
+    glm(z ~ x, binomial("probit"), sets[[2L]])
+  ))
+  expect_refused(table_regression(links), "Their family or link differs")
+})
+
+test_that("a level that is not in every data set stops the table", {
+  skip_pool()
+  sets <- pool_sets(3L)
+  gone <- sets
+  gone[[2L]] <- droplevels(subset(gone[[2L]], g != "c"))
+  gone[[3L]] <- gone[[2L]]
+  expect_refused(
+    table_regression(pool_fits(quote(lm(y ~ x + g)), gone)),
+    "Level \"c\" of `g` is absent from imputed data sets 2 and 3."
+  )
+  # The reference level: the coefficients then compare other groups.
+  ref <- sets
+  ref[[3L]] <- droplevels(subset(ref[[3L]], g != "a"))
+  expect_refused(
+    table_regression(pool_fits(quote(lm(y ~ x + g)), ref)),
+    "Level \"a\" of `g` is absent from imputed data set 3."
+  )
+  ref <- sets
+  ref[[2L]]$g <- stats::relevel(ref[[2L]]$g, "b")
+  expect_refused(
+    table_regression(pool_fits(quote(lm(y ~ x + g)), ref)),
+    "The reference level of `g` is not the same"
+  )
+  # The outcome of an ordinal model.
+  skip_if_not_installed("MASS")
+  sets <- lapply(sets, function(d) {
+    transform(d, o4 = cut(y, c(-Inf, -1, 0, 1, Inf), labels = letters[1:4]))
+  })
+  sets[[2L]] <- droplevels(subset(sets[[2L]], o4 != "d"))
+  expect_refused(
+    table_regression(pool_fits(quote(MASS::polr(o4 ~ x, Hess = TRUE)), sets)),
+    "Level \"d\" of the outcome `o4` is absent from imputed data set 2."
+  )
+})
+
+test_that("a coefficient that some data sets lack stops the table", {
+  skip_pool()
+  sets <- lapply(pool_sets(3L), function(d) transform(d, x2 = w))
+  sets[[3L]]$x2 <- 2 * sets[[3L]]$x
+  expect_refused(
+    table_regression(pool_fits(quote(lm(y ~ x + x2)), sets)),
+    "`x2` cannot be estimated in imputed data set 3."
+  )
+  # Another formula altogether.
+  fits <- mice::as.mira(list(
+    lm(y ~ x + w, sets[[1L]]),
+    lm(y ~ x, sets[[2L]])
+  ))
+  expect_refused(
+    table_regression(fits),
+    "Their formula differs"
+  )
+  # A variable that is a number here and a factor there.
+  sets[[2L]]$w <- factor(round(sets[[2L]]$w))
+  expect_refused(
+    table_regression(pool_fits(quote(lm(y ~ x + w)), sets)),
+    "`w` has no estimate in imputed data set 2."
+  )
+})
+
+test_that("a basis computed from the data is refused when it moves", {
+  skip_pool()
+  sets <- pool_sets(3L)
+  moving <- list(
+    "poly(x, 2)" = quote(lm(y ~ poly(x, 2) + g)),
+    "scale(x)" = quote(lm(y ~ scale(x))),
+    "splines::ns(x, 3)" = quote(glm(z ~ splines::ns(x, 3), family = binomial)),
+    "splines::bs(x, 4)" = quote(lm(y ~ w + splines::bs(x, 4)))
+  )
+  for (term in names(moving)) {
+    expect_refused(
+      table_regression(pool_fits(moving[[term]], sets)),
+      c(
+        sprintf("The columns of `%s` are not the same", term),
+        "poly(x, 2, raw = TRUE)"
+      )
+    )
+  }
+  # The same basis in every data set: `w` is complete, or the basis fixed.
+  still <- list(
+    quote(lm(y ~ poly(w, 2) + x)),
+    quote(lm(y ~ poly(x, 2, raw = TRUE))),
+    quote(lm(
+      y ~ splines::ns(x, knots = 0, Boundary.knots = c(-2, 2))
+    )),
+    quote(lm(y ~ scale(x, center = 1, scale = 2)))
+  )
+  for (call in still) {
+    fits <- pool_fits(call, sets)
+    expect_equal(
+      pool_rows(table_regression(fits))$estimate,
+      unname(rowMeans(vapply(fits$analyses, coef, coef(fits$analyses[[1L]]))))
+    )
+  }
+})
+
+test_that("what is not pooled is refused, in one table and in a stack", {
+  skip_pool()
+  sets <- pool_sets(3L)
+  fits <- pool_fits(quote(lm(y ~ x + g)), sets)
+  unsupported <- function(message, models = fits, ...) {
+    expect_refused(table_regression(models, ...), message, "spicy_unsupported")
+  }
+  unsupported("`nested = TRUE` is not", list(fits, fits), nested = TRUE)
+  unsupported("`standardized = \"refit\"` is not", standardized = "refit")
+  unsupported("`ci_method = \"profile\"` is not", ci_method = "profile")
+  unsupported("`re_test = \"lrt\"` is not", re_test = "lrt")
+  unsupported("`re_ci = \"profile\"` is not", re_ci = "profile")
+  unsupported("`vcov = \"bootstrap\"` is not", vcov = "bootstrap")
+  unsupported(
+    "`vcov = \"jackknife\"` is not",
+    list(fits, lm(y ~ x, sets[[1L]])),
+    vcov = list("jackknife", "HC3")
+  )
+  unsupported("`\"rmst\"` in `show_columns`", show_columns = c("b", "rmst"))
+  unsupported(
+    "`\"n_events\"` in `show_columns`",
+    show_columns = c("b", "n_events")
+  )
+  unsupported(
+    "`\"partial_eta2\"` in `show_columns`",
+    show_columns = c("b", "partial_eta2")
+  )
+  unsupported(
+    c("Tokens `\"aic\"` and `\"sigma\"` in", "No accepted rule"),
+    show_fit_stats = c("nobs", "aic", "sigma")
+  )
+  unsupported(
+    "`standardized = \"basic\"` is not",
+    standardized = "basic",
+    layout = "stacked"
+  )
+
+  # Beside an ordinary model the statistic stays, blank for the pooled one.
+  one <- lm(y ~ x, sets[[1L]])
+  tab <- table_regression(
+    list(fits, one),
+    show_fit_stats = c("nobs", "aic"),
+    vcov = list("HC3", "bootstrap"),
+    boot_n = 50L
+  )
+  expect_equal(generics::glance(tab)$AIC, c(NA, stats::AIC(one)))
+})

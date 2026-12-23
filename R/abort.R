@@ -1498,6 +1498,28 @@ resolve_cluster <- function(
 }
 
 
+# The data of a fit without `data` in its call, `with(d, lm(y ~ x))`: the
+# columns are the variables of the environment of its formula. NULL unless
+# that environment holds the variables of the model and `vars`, all of one
+# length; the global environment is not data.
+.cluster_data_with <- function(fit, vars) {
+  f <- stats::formula(fit)
+  env <- environment(f)
+  need <- unique(c(all.vars(f), vars))
+  if (
+    is.null(env) ||
+      identical(env, globalenv()) ||
+      !all(vapply(need, exists, NA, envir = env, inherits = FALSE))
+  ) {
+    return(NULL)
+  }
+  cols <- mget(need, envir = env)
+  if (length(unique(vapply(cols, NROW, 1L))) != 1L) {
+    return(NULL)
+  }
+  as.data.frame(cols, optional = TRUE)
+}
+
 # Helper: locate cluster variables for a fitted model. Tries
 # `model.frame(fit)` first (variables that appear in the formula);
 # falls back to the ORIGINAL `data` argument captured in
@@ -1555,7 +1577,7 @@ cluster_lookup_data <- function(fit, vars) {
   orig <- tryCatch(
     {
       if (is.null(data_expr)) {
-        NULL
+        .cluster_data_with(fit, vars)
       } else {
         eval(data_expr, environment(stats::formula(fit)))
       }

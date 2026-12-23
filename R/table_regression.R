@@ -2498,6 +2498,11 @@ table_regression <- function(
   .check_fallback_arg(fallback)
   models <- validate_models_input(models, fallback)
   n_models <- length(models)
+  # A model fitted on imputed data: its first fit answers every question
+  # about the class, the terms and the labels, all of them make its frame
+  # (R/regression_pool.R).
+  mi <- .mi_unwrap(models)
+  models <- mi$first
   # One value for the table or one per model, checked before a stack
   # gives each panel its own.
   validate_exponentiate_arg(exponentiate, n_models)
@@ -2508,7 +2513,7 @@ table_regression <- function(
   # A model outside the scope of its frame (an ordinal or categorical
   # Bayesian fit, a GAM with several linear predictors) is refused before
   # any argument is resolved against it.
-  for (m in models) {
+  for (m in c(models, unlist(mi$fits, recursive = FALSE))) {
     .with_public_call(.refuse_out_of_scope_model(m), public_call)
   }
   if (!is.null(fallback) && !any(vapply(models, .needs_fallback, logical(1)))) {
@@ -2550,6 +2555,20 @@ table_regression <- function(
     show_columns <- character(0)
   }
 
+  .mi_refuse_args(
+    mi,
+    list(
+      nested = nested,
+      standardized = standardized,
+      ci_method = ci_method,
+      re_test = re_test[1L],
+      re_ci = re_ci[1L],
+      vcov = vcov,
+      show_columns = show_columns,
+      show_fit_stats = show_fit_stats
+    )
+  )
+
   # `layout = "stacked"`: one panel per model, each built by a call of
   # this function on that model alone, then stacked
   # (R/regression_stacked.R). Taken before any argument is resolved per
@@ -2557,6 +2576,12 @@ table_regression <- function(
   if (identical(layout, "stacked")) {
     return(.regression_stacked(
       models,
+      Map(
+        function(m, f, w) if (is.null(f)) m else w,
+        models,
+        mi$fits,
+        mi$wrapped
+      ),
       match.call(),
       environment(),
       public_call,
@@ -2574,6 +2599,12 @@ table_regression <- function(
   # first, before a cluster variable it would not use is looked up.
   if (is.null(panel_req)) {
     validate_vcov_arg(vcov, models)
+  }
+  # The clusters of a model on imputed data are read in each data set.
+  cluster_given <- if (is.list(cluster) && !inherits(cluster, "formula")) {
+    cluster
+  } else {
+    rep(list(cluster), n_models)
   }
   cluster <- .engine_warnings_once(resolve_cluster_arg(cluster, models))
 
@@ -3752,8 +3783,9 @@ table_regression <- function(
     frames[[i]] <- .engine_warnings_once(withCallingHandlers(
       warning = hold_once,
       .with_public_call(
-        as_regression_frame_validated(
+        .reg_model_frame(
           models[[i]],
+          mi$fits[[i]],
           fallback = fallback,
           # A panel of a stacked table names its model in the messages of
           # the frame as the side-by-side table would; its display keeps
@@ -3761,6 +3793,7 @@ table_regression <- function(
           model_id = panel_req$id %||% model_ids[i],
           vcov = vcov_list[[i]],
           cluster = cluster_list[[i]],
+          mi_cluster = cluster_given[[i]],
           boot_n = boot_n,
           ci_level = ci_level,
           ci_method = ci_method,
@@ -3781,7 +3814,7 @@ table_regression <- function(
     ))
     # What the note names the AME of a continuous predictor by.
     frames[[i]]$info$extras$ame_type <- ame_type
-    frames[[i]]$info$extras$ame_step <- .ame_state$step
+    frames[[i]]$info$extras$ame_step <- unique(.ame_state$step)
     # The AME of a mixed model the note names (`ame_re`, resolved). A
     # table without an AME column names none: whether the fit has random
     # effects is not asked, and insight is not read.

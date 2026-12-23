@@ -374,6 +374,18 @@
   }))
 }
 
+# The classes table_regression() pools over imputed data sets
+# (R/regression_pool.R), by the leading class of the fit: those whose
+# table is checked against mice::pool() in tests/testthat.
+.REG_MI_CLASSES <- c(
+  "lm",
+  "glm",
+  "negbin",
+  "polr",
+  "multinom",
+  "coxph"
+)
+
 # The `vcov` values each class accepts, one string per registry class:
 # the column `vcov` of the registry, which the capability gate reads
 # (.robust_vcov_support() in R/vcov.R, with the reasons of each cell).

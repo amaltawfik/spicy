@@ -94,8 +94,17 @@
 
 # `call` is the match.call() of table_regression(), `env` its frame (the
 # errors raised here name table_regression()), `public_call` its
-# sys.call(), `cluster_expr` the unevaluated `cluster`.
-.regression_stacked <- function(models, call, env, public_call, cluster_expr) {
+# sys.call(), `cluster_expr` the unevaluated `cluster`. `given` holds the
+# models as the panels receive them: `models` has the first fit in place of
+# an object of imputed data (R/regression_pool.R).
+.regression_stacked <- function(
+  models,
+  given,
+  call,
+  env,
+  public_call,
+  cluster_expr
+) {
   arg <- function(name) get(name, envir = env, inherits = FALSE)
   nested <- arg("nested")
   model_labels <- arg("model_labels")
@@ -257,7 +266,7 @@
     )
     panels[k] <- list(tryCatch(
       withCallingHandlers(
-        do.call(table_regression, c(list(models[[k]]), panel_args(k))),
+        do.call(table_regression, c(list(given[[k]]), panel_args(k))),
         error = function(e) {
           cl <- conditionCall(e)
           if (

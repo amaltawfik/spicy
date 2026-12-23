@@ -51,6 +51,7 @@
       en | ESS | ESS
       en | Each | each
       en | Error | error
+      en | Estimates | estimates
       en | Estimates, | estimates,
       en | Estimator: | estimator:
       en | Exponential | exponential

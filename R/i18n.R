@@ -53,6 +53,11 @@
   note_rows_missing_weights = "Rows with missing %s removed: %d.",
   # The rows a regression model left out for a missing value.
   note_rows_missing_removed = "Rows with missing values removed: %d.",
+  # A model fitted on multiply imputed data (R/regression_pool.R): the
+  # number of data sets, then what differs between them.
+  note_mi_pooled = "Estimates pooled over %d imputed data sets (Rubin's rules).",
+  note_mi_n_varies = "The number of observations varies between the imputed data sets (%s); the smallest is shown.",
+  note_mi_nonconvergence = "The model did not converge in %d of the %d imputed data sets.",
   note_weights_fallback = "weights",
   # Decision 17: the weighted table names its weights up front.
   note_weighted_by = "Statistics weighted by %s.",
@@ -1995,6 +2000,10 @@
   note_dist_t_satterthwaite = "t distribution with Satterthwaite df",
   note_dist_normal_large = "normal distribution, large-sample approximation",
   note_dist_t_containment = "t distribution with containment df",
+  # A model fitted on imputed data: Barnard & Rubin (1999) when the
+  # complete-data df are finite, Rubin (1987) when they are not.
+  note_dist_t_barnard_rubin = "t distribution with Barnard-Rubin df",
+  note_dist_t_rubin = "t distribution with Rubin's df",
   # The df methods of an mmrm fit other than Satterthwaite and the residual
   # df (`note_dist_t_df`).
   note_dist_t_kenward_roger = "t distribution with Kenward-Roger df",

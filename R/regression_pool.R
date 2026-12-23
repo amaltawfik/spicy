@@ -4,6 +4,16 @@
 # `with()` on imputed data returns one fit per data set: class "mira"
 # (mice), or "mitml.result" (mitml), a list of the fits themselves. Both
 # are read without loading either package.
+#
+# table_regression() sees the first fit wherever it asks for the class, the
+# terms or the labels of a model (`.mi_unwrap()`), and the frame of the
+# model is built from all of them (`.mi_frame()`): one frame per data set,
+# by the method of the class, then one pooled frame. Exponentiation,
+# adjustment, blocks and rendering then work on the pooled rows.
+#
+# The pooled frame is built from what may be pooled, and holds nothing else:
+# a statistic without a rule stays blank rather than show the value of the
+# first data set.
 # ---------------------------------------------------------------------------
 
 # The objects of an analysis of imputed data that reach table_regression():
@@ -13,13 +23,25 @@
   inherits(x, c(.MI_FIT_OBJECTS, "mipo", "mids"))
 }
 
+# The fits of a "mira" or "mitml.result" object, as a plain list.
+.mi_fits <- function(x) {
+  fits <- if (inherits(x, "mira")) x[["analyses"]] else x
+  lapply(seq_along(fits), function(k) fits[[k]])
+}
+
+# "imputed data set 3", "imputed data sets 3 and 5".
+.mi_sets <- function(k) {
+  paste0("imputed data set", if (length(k) > 1L) "s", " ", .fmt_and(k))
+}
+
 # Why an object of imputed data is refused, for the message of
-# validate_models_input().
+# validate_models_input(); NULL when its fits can be pooled.
 .mi_reason <- function(x) {
   if (inherits(x, "mipo")) {
     return(paste0(
       "`mipo` is the result of `pool()`: it keeps neither the fits nor ",
-      "their variance matrices. Pass the object that `with()` returned."
+      "their variance matrices. Pass the object that `with()` returned, ",
+      "`table_regression()` pools it."
     ))
   }
   if (inherits(x, "mids")) {
@@ -28,8 +50,655 @@
       "data set first: `with(imp, lm(y ~ x))`."
     ))
   }
-  sprintf(
-    "`%s` holds one fit per imputed data set, which this table does not pool yet.",
-    class(x)[1L]
+  fits <- .mi_fits(x)
+  if (length(fits) < 2L) {
+    return(sprintf(
+      "`%s` holds %d fit: pooling needs at least two imputed data sets.",
+      class(x)[1L],
+      length(fits)
+    ))
+  }
+  cls <- unique(vapply(fits, function(f) class(f)[1L], character(1)))
+  if (length(cls) > 1L) {
+    return(sprintf(
+      "the fits of this `%s` have several classes: %s.",
+      class(x)[1L],
+      .fmt_and(paste0("`", cls, "`"))
+    ))
+  }
+  if (!cls %in% .REG_MI_CLASSES) {
+    return(sprintf(
+      "`%s` fits on imputed data are not pooled yet. Classes pooled: %s.",
+      cls,
+      paste(.REG_MI_CLASSES, collapse = ", ")
+    ))
+  }
+  NULL
+}
+
+# `models` with the first fit in place of each imputed-data object, and the
+# fits of each (NULL for an ordinary model). `wrapped` keeps the objects:
+# a stacked table hands them to its panels.
+.mi_unwrap <- function(models, call = rlang::caller_env()) {
+  fits <- lapply(models, function(m) {
+    if (inherits(m, .MI_FIT_OBJECTS)) lapply(.mi_fits(m), .fit_as_omit)
+  })
+  for (f in fits) {
+    if (!is.null(f)) {
+      .mi_check_outcome(f, call)
+      .mi_check_bases(f, call)
+    }
+  }
+  first <- Map(
+    function(m, f) if (is.null(f)) m else f[[1L]],
+    models,
+    fits
+  )
+  list(first = first, fits = fits, wrapped = models)
+}
+
+# ---- Fits that do not match ------------------------------------------------
+
+.mi_abort_mismatch <- function(what, why, remedy, call) {
+  spicy_abort(
+    c(what, "i" = why, "i" = remedy),
+    class = "spicy_invalid_input",
+    call = call
+  )
+}
+
+.mi_abort_not_one <- function(what, call) {
+  spicy_abort(
+    c(
+      "The fits of an imputed-data object must be one model fitted on each data set.",
+      "i" = sprintf(
+        "Their %s differs. Pass several models as a list of such objects.",
+        what
+      )
+    ),
+    class = "spicy_invalid_input",
+    call = call
+  )
+}
+
+# The levels of a categorical outcome, those the fit kept: a level drawn in
+# some data sets only changes what the model estimates.
+.mi_check_outcome <- function(fits, call) {
+  lev <- lapply(fits, function(f) {
+    # The outcome of a Cox model is no factor, and the fit keeps no frame.
+    if (!inherits(f, "coxph")) {
+      levels(stats::model.response(stats::model.frame(f)))
+    }
+  })
+  for (l in unique(unlist(lev))) {
+    out <- which(!vapply(lev, function(x) l %in% x, NA))
+    if (length(out)) {
+      .mi_abort_mismatch(
+        sprintf(
+          "Level \"%s\" of the outcome `%s` is absent from %s.",
+          l,
+          .fit_dv(fits[[1L]]),
+          .mi_sets(out)
+        ),
+        "The models then do not estimate the same parameters, and they cannot be pooled.",
+        "Impute or recode the outcome so that every level is present in every data set.",
+        call
+      )
+    }
+  }
+}
+
+# A term whose columns are computed from the data (`poly()`, `ns()`, `bs()`,
+# `scale()`) has the coefficients of another basis in each data set when its
+# variable is imputed. The `predvars` of the terms hold the basis of each
+# fit: knots, centers, coefficients of the polynomials.
+.mi_check_bases <- function(fits, call) {
+  trm <- lapply(fits, function(f) {
+    if (isS4(f)) attr(stats::model.frame(f), "terms") else stats::terms(f)
+  })
+  written <- lapply(trm, function(t) {
+    attributes(t)[c("variables", "term.labels", "intercept", "offset")]
+  })
+  if (length(unique(written)) > 1L) {
+    .mi_abort_not_one("formula", call)
+  }
+  bases <- lapply(trm, function(t) as.list(attr(t, "predvars"))[-1L])
+  same <- vapply(
+    seq_along(bases[[1L]]),
+    function(j) {
+      all(vapply(
+        bases[-1L],
+        function(b) {
+          isTRUE(all.equal(as.list(b[[j]]), as.list(bases[[1L]][[j]])))
+        },
+        NA
+      ))
+    },
+    NA
+  )
+  if (all(same)) {
+    return(invisible(NULL))
+  }
+  moved <- as.list(attr(trm[[1L]], "variables"))[-1L][[which(!same)[1L]]]
+  .mi_abort_mismatch(
+    sprintf(
+      "The columns of `%s` are not the same in every imputed data set.",
+      deparse1(moved)
+    ),
+    "They are computed from the data, so their coefficients are not the same parameters from one data set to another and cannot be pooled.",
+    "Fix them: `poly(x, 2, raw = TRUE)`, `knots` and `Boundary.knots` in `ns()` and `bs()`, numbers as `center` and `scale` in `scale()`.",
+    call
+  )
+}
+
+# The rows of the frames of the fits, those of one key in each frame, in the
+# order of the first; a row absent from some data sets, or a reference that
+# changes, stops the table. `mice::pool()` averages the coefficients that
+# are left, or those read against another reference, without a word.
+.mi_match_rows <- function(frames) {
+  coefs <- lapply(frames, function(f) f$coefs)
+  id <- function(co) {
+    paste(
+      co$estimate_type,
+      co$parent_var,
+      co$term,
+      co$outcome_level %||% "",
+      sep = "\r"
+    )
+  }
+  ids <- lapply(coefs, id)
+  for (row in unique(unlist(ids))) {
+    out <- which(!vapply(ids, function(x) row %in% x, NA))
+    if (length(out)) {
+      from <- which(vapply(ids, function(x) row %in% x, NA))[1L]
+      co <- coefs[[from]][match(row, ids[[from]]), ]
+      is_level <- co$parent_var != co$term
+      .mi_abort_mismatch(
+        if (is_level) {
+          sprintf(
+            "Level \"%s\" of `%s` is absent from %s.",
+            co$label,
+            co$parent_var,
+            .mi_sets(out)
+          )
+        } else {
+          sprintf("`%s` has no estimate in %s.", co$term, .mi_sets(out))
+        },
+        "The coefficients then do not compare the same groups in every data set, and they cannot be pooled.",
+        "Impute or recode the variable so that every level is present in every data set.",
+        NULL
+      )
+    }
+  }
+  coefs <- Map(function(co, x) co[match(ids[[1L]], x), ], coefs, ids)
+  ref <- vapply(coefs, function(co) co$is_ref, logical(nrow(coefs[[1L]])))
+  moved <- which(rowSums(matrix(ref, ncol = length(frames)) != ref[, 1L]) > 0)
+  if (length(moved)) {
+    .mi_abort_mismatch(
+      sprintf(
+        "The reference level of `%s` is not the same in every imputed data set.",
+        coefs[[1L]]$parent_var[moved[1L]]
+      ),
+      "Its coefficients then compare other groups from one data set to another, and they cannot be pooled.",
+      "Give the factor the same levels, in the same order, in every data set.",
+      NULL
+    )
+  }
+  # A coefficient a fit could not estimate (an aliased column) in some data
+  # sets only.
+  est <- vapply(coefs, function(co) co$estimate, numeric(nrow(coefs[[1L]])))
+  gone <- is.na(matrix(est, ncol = length(frames)))
+  part <- which(
+    coefs[[1L]]$estimate_type == "B" &
+      rowSums(gone) > 0 &
+      rowSums(gone) < length(frames)
+  )
+  if (length(part)) {
+    .mi_abort_mismatch(
+      sprintf(
+        "`%s` cannot be estimated in %s.",
+        coefs[[1L]]$term[part[1L]],
+        .mi_sets(which(gone[part[1L], ]))
+      ),
+      "The other coefficients then belong to different models, and they cannot be pooled.",
+      "Look at the fit of that data set: a column of its design is a combination of others.",
+      NULL
+    )
+  }
+  coefs
+}
+
+# ---- Rubin's rules ---------------------------------------------------------
+
+# Missing information so small that it is rounding: the data sets agree, and
+# the pooled test is that of the complete data.
+.MI_NO_LOSS <- 1e-12
+
+# The degrees of freedom of Barnard and Rubin (1999) for `m` data sets,
+# `lambda` the share of the variance due to the missing data and `df_com`
+# the complete-data df; those of Rubin (1987) when `df_com` is infinite.
+.mi_df <- function(m, lambda, df_com) {
+  old <- (m - 1) / lambda^2
+  obs <- (df_com + 1) / (df_com + 3) * df_com * (1 - lambda)
+  ifelse(
+    lambda < .MI_NO_LOSS,
+    df_com,
+    ifelse(is.finite(df_com), old * obs / (old + obs), old)
+  )
+}
+
+# The rows `rows` (one data frame per data set, the same rows in each)
+# pooled: the mean of the estimates, the total variance, its df, and the
+# test and interval recomputed from them. A row without an estimate or a
+# standard error in some data set stays empty. A test on z has infinite
+# complete-data df; when they differ between the data sets (Satterthwaite),
+# their mean is taken, as Pustejovsky does with clubSandwich.
+.mi_pool_rows <- function(rows, ci_level) {
+  out <- rows[[1L]]
+  m <- length(rows)
+  get <- function(col) {
+    matrix(
+      vapply(rows, function(r) as.numeric(r[[col]]), numeric(nrow(out))),
+      ncol = m
+    )
+  }
+  q <- get("estimate")
+  se <- get("std_error")
+  within <- rowMeans(se^2)
+  between <- apply(q, 1L, stats::var)
+  total <- within + (1 + 1 / m) * between
+  lambda <- (1 + 1 / m) * between / total
+  df_com <- ifelse(out$test_type %in% "t", rowMeans(get("df")), Inf)
+  df <- .mi_df(m, lambda, df_com)
+  # Without an estimate or a standard error there is no test.
+  off <- !is.finite(total) | !is.finite(rowMeans(q)) | total <= 0
+  est <- rowMeans(q)
+  out$estimate <- est
+  out$std_error <- sqrt(total)
+  out$statistic <- est / out$std_error
+  out$df <- df
+  out$p_value <- 2 * stats::pt(-abs(out$statistic), df)
+  crit <- stats::qt((1 + ci_level) / 2, df)
+  out$ci_lower <- est - crit * out$std_error
+  out$ci_upper <- est + crit * out$std_error
+  out$test_type <- ifelse(is.finite(df), "t", "z")
+  out$df_com <- df_com
+  cols <- c(
+    "estimate",
+    "std_error",
+    "statistic",
+    "df",
+    "p_value",
+    "ci_lower",
+    "ci_upper",
+    "test_type",
+    "df_com"
+  )
+  out[off, cols] <- NA
+  out
+}
+
+# ---- The pooled frame ------------------------------------------------------
+
+# The columns of the rows a pooled frame keeps: the key and the display of a
+# row, then what is pooled. A count by row (`n_events`) is that of one data
+# set, and is left out.
+.MI_COEF_COLS <- c(
+  "term",
+  "parent_var",
+  "label",
+  "factor_level_pos",
+  "is_ref",
+  "estimate_type",
+  "estimate",
+  "std_error",
+  "df",
+  "df_com",
+  "statistic",
+  "p_value",
+  "ci_lower",
+  "ci_upper",
+  "test_type",
+  "outcome_level",
+  "is_intercept"
+)
+
+# The entries of `info$extras` that describe the model, not its data.
+.MI_EXTRAS <- c(
+  "title_prefix",
+  "exp_header",
+  "response_levels",
+  "reference_outcome",
+  "cluster_name",
+  "no_coefficients"
+)
+
+# The frame of a model of table_regression(): that of the fit, or the pooled
+# frame of `mi`, its fits on imputed data, whose clusters are read in each.
+.reg_model_frame <- function(fit, mi, cluster, mi_cluster, ...) {
+  if (is.null(mi)) {
+    return(as_regression_frame_validated(fit, cluster = cluster, ...))
+  }
+  .mi_frame(mi, cluster = mi_cluster, ...)
+}
+
+.mi_frame <- function(
+  fits,
+  cluster,
+  ...,
+  exponentiate,
+  show_columns,
+  ci_level
+) {
+  m <- length(fits)
+  clusters <- lapply(fits, function(f) resolve_cluster(cluster, f))
+  frames <- .mi_each(m, function(k) {
+    as_regression_frame_validated(
+      fits[[k]],
+      cluster = clusters[[k]],
+      ...,
+      # The pooled rows are exponentiated by table_regression().
+      exponentiate = FALSE,
+      show_columns = setdiff(show_columns, .PARTIAL_ES_TOKENS),
+      ci_level = ci_level
+    )
+  })
+  .mi_check_same_model(frames)
+  coefs <- .mi_pool_rows(.mi_match_rows(frames), ci_level)
+  coefs <- coefs[coefs$estimate_type %in% c("B", "ame"), , drop = FALSE]
+  coefs <- coefs[intersect(.MI_COEF_COLS, names(coefs))]
+  rownames(coefs) <- NULL
+  info <- .mi_info(frames, fits, coefs, ci_level)
+  new_regression_frame(coefs, info, fits[[1L]])
+}
+
+# `build(k)` for each data set, its warnings held: one per distinct message,
+# with the number of data sets that raised it when it is not all of them. A
+# convergence problem is one warning, whatever the numbers it quotes.
+.mi_each <- function(m, build) {
+  held <- list()
+  out <- lapply(seq_len(m), function(k) {
+    withCallingHandlers(
+      build(k),
+      warning = function(w) {
+        # insight on a fit made by with(), whose call has no `data`: it
+        # then reads the variables in the model frame, which holds them.
+        if (grepl("^The training data could not be", conditionMessage(w))) {
+          invokeRestart("muffleWarning")
+        }
+        key <- if (inherits(w, "spicy_nonconvergence")) {
+          "nonconvergence"
+        } else {
+          paste0("w", w$spicy_once %||% conditionMessage(w))
+        }
+        held[[key]]$cnd <<- held[[key]]$cnd %||% w
+        held[[key]]$k <<- unique(c(held[[key]]$k, k))
+        invokeRestart("muffleWarning")
+      },
+      # The advice to refit an lmer with lmerTest says that the table uses
+      # the normal distribution, which a pooled table does not.
+      spicy_lmertest_info = function(c) invokeRestart("muffleMessage")
+    )
+  })
+  for (h in held) {
+    cnd <- h$cnd
+    if (length(h$k) < m) {
+      cnd$message <- paste0(
+        cnd$message,
+        "\n",
+        rlang::format_error_bullets(c(
+          "i" = sprintf("In %d of %d imputed data sets.", length(h$k), m)
+        ))
+      )
+    }
+    warning(cnd)
+  }
+  out
+}
+
+# The fits of one object are one model, by their family and link too. The
+# family of a negative-binomial fit writes its theta, estimated in each.
+.mi_check_same_model <- function(frames) {
+  key <- vapply(
+    frames,
+    function(f) {
+      i <- f$info
+      paste(sub("[(].*", "", i$family$family), i$family$link)
+    },
+    character(1)
+  )
+  if (length(unique(key)) > 1L) {
+    .mi_abort_not_one("family or link", NULL)
+  }
+}
+
+# The value the data sets share, NA when they do not share one.
+.mi_shared <- function(x) {
+  x <- as.numeric(unlist(x))
+  if (length(x) && !anyNA(x) && diff(range(x)) < 1e-8) x[[1L]] else NA_real_
+}
+
+.mi_info <- function(frames, fits, coefs, ci_level) {
+  first <- frames[[1L]]$info
+  m <- length(frames)
+  pick <- function(f) lapply(frames, f)
+  n <- vapply(frames, function(f) as.numeric(f$info$fit_stats$nobs), 1)
+  if (diff(range(n)) > 0) {
+    spicy_warn(
+      c(
+        sprintf(
+          "The models were not fitted on the same number of observations in every imputed data set: %s to %s.",
+          min(n),
+          max(n)
+        ),
+        "i" = "A variable of the model still has missing values, or the rows were selected on an imputed variable. The table shows the smallest number."
+      ),
+      class = "spicy_caveat"
+    )
+  }
+  fam <- first$family
+  if (grepl("^Negative Binomial", fam$family)) {
+    fam$family <- "Negative Binomial"
+  }
+  groups <- unique(pick(function(f) f$info$n_groups))
+  extras <- first$extras[intersect(.MI_EXTRAS, names(first$extras))]
+  thr <- pick(function(f) f$info$extras$thresholds)
+  if (NROW(thr[[1L]]) > 0L) {
+    extras$thresholds <- .mi_pool_rows(thr, ci_level)
+  }
+  # A coefficient no data set can estimate: the note of the ordinary table.
+  aliased <- coefs$estimate_type == "B" & !coefs$is_ref & is.na(coefs$estimate)
+  if (any(aliased)) {
+    extras$has_singular <- TRUE
+    extras$singular_terms <- coefs$term[aliased]
+  }
+  df_com <- c(coefs$df_com, extras$thresholds$df_com)
+  extras$mi <- list(
+    m = m,
+    n = n,
+    # Rows left out for a missing value: said when it is one number.
+    n_missing = .mi_shared(lapply(fits, .n_rows_missing)),
+    finite_df = any(is.finite(df_com)),
+    nonconvergence = sum(vapply(
+      frames,
+      function(f) !is.null(f$info$extras$convergence_note),
+      NA
+    ))
+  )
+  supports <- first$supports
+  supports$classical_r2 <- FALSE
+  supports$nested_lrt <- FALSE
+  supports$standardise_refit <- FALSE
+  supports$partial_effect_size <- FALSE
+  list(
+    class = first$class,
+    family = fam,
+    dv = first$dv,
+    dv_label = first$dv_label,
+    n_obs = min(n),
+    n_groups = if (length(groups) == 1L) groups[[1L]],
+    weights_kind = first$weights_kind,
+    random_effects = empty_random_effects(),
+    fit_stats = .mi_fit_stats(frames, n),
+    vcov_kind = first$vcov_kind,
+    vcov_label = first$vcov_label,
+    ci_level = ci_level,
+    ci_method = "wald",
+    supports = supports,
+    extras = extras
+  )
+}
+
+# The fit statistics of a pooled model: the counts, blank when they differ
+# from one data set to another (n: the smallest).
+.mi_fit_stats <- function(frames, n) {
+  stat <- function(nm) lapply(frames, function(f) f$info$fit_stats[[nm]])
+  list(
+    nobs = min(n),
+    weighted_nobs = .mi_shared(stat("weighted_nobs")),
+    n_events = .mi_shared(stat("n_events"))
+  )
+}
+
+# ---- What a pooled model refuses -------------------------------------------
+
+# The fit statistics a pooled model can show.
+.MI_FIT_STATS <- c("nobs", "weighted_nobs", "n_events")
+
+# The arguments and the tokens a model fitted on imputed data refuses, once
+# for the table. A statistic of the ordinary models beside it is not
+# refused: the cell of the pooled model stays empty, as that of a class
+# without the statistic. `args` holds the values of the call.
+.mi_refuse_args <- function(mi, args, call = rlang::caller_env()) {
+  pooled <- !vapply(mi$fits, is.null, NA)
+  if (!any(pooled)) {
+    return(invisible(NULL))
+  }
+  no <- function(what, ...) {
+    spicy_abort(
+      c(
+        sprintf(
+          "%s is not available for a model fitted on imputed data.",
+          what
+        ),
+        ...
+      ),
+      class = "spicy_unsupported",
+      call = call
+    )
+  }
+  set <- function(arg, value) sprintf("`%s = \"%s\"`", arg, value)
+  if (isTRUE(args$nested)) {
+    no("`nested = TRUE`", "i" = "The change statistics are not pooled yet.")
+  }
+  if (!identical(args$standardized, "none")) {
+    no(
+      set("standardized", args$standardized),
+      "i" = "Standardized coefficients are not pooled yet."
+    )
+  }
+  if (!identical(args$ci_method, "wald")) {
+    no(
+      set("ci_method", args$ci_method),
+      "i" = "Rubin's rules give an interval from the pooled standard error: `ci_method = \"wald\"`."
+    )
+  }
+  if (!identical(args$re_test, "none")) {
+    no(
+      set("re_test", args$re_test),
+      "i" = "The tests of the random effects are not pooled."
+    )
+  }
+  if (!identical(args$re_ci, "wald")) {
+    no(
+      set("re_ci", args$re_ci),
+      "i" = "A pooled variance component has no interval."
+    )
+  }
+  vcov <- if (is.list(args$vcov)) args$vcov[pooled] else list(args$vcov)
+  for (v in vcov) {
+    if (v %in% c("bootstrap", "jackknife")) {
+      no(
+        set("vcov", v),
+        "i" = "Resampling within each imputed data set is not offered. The sandwich variances (`\"HC3\"`, `\"CR2\"`, ...) are pooled."
+      )
+    }
+  }
+  tokens <- args$show_columns
+  estimand <- grep("^(rmst|risk_diff)", tokens, value = TRUE)
+  if (length(estimand)) {
+    no(
+      sprintf("`\"%s\"` in `show_columns`", estimand[1L]),
+      "i" = "The survival estimands are not pooled yet."
+    )
+  }
+  if ("n_events" %in% tokens) {
+    no(
+      "`\"n_events\"` in `show_columns`",
+      "i" = "The events of a level differ from one imputed data set to another. The total is a fit statistic: `show_fit_stats = \"n_events\"`."
+    )
+  }
+  if (!all(pooled)) {
+    return(invisible(NULL))
+  }
+  partial <- intersect(
+    tokens,
+    setdiff(.PARTIAL_ES_TOKENS, c("partial_f", "partial_p"))
+  )
+  if (length(partial)) {
+    no(
+      sprintf("`\"%s\"` in `show_columns`", partial[1L]),
+      "i" = "Rubin's rules combine an estimate and its variance, which this statistic does not have."
+    )
+  }
+  # The statistics of variance explained of another class have a refusal of
+  # their own (validate_class_appropriate_tokens()).
+  stats <- setdiff(
+    if (is.character(args$show_fit_stats)) args$show_fit_stats,
+    c(.MI_FIT_STATS, .NESTED_CHANGE_TOKENS)
+  )
+  if (length(intersect(stats, .regression_tokens$show_fit_stats))) {
+    stats <- intersect(stats, .regression_tokens$show_fit_stats)
+    no(
+      .token_msg("{Tokens} in `show_fit_stats`", stats),
+      "i" = "No accepted rule combines it over the imputed data sets."
+    )
+  }
+  invisible(NULL)
+}
+
+# ---- The note --------------------------------------------------------------
+
+# "Estimates pooled over 5 imputed data sets (Rubin's rules).", then what
+# the reader must know of the data sets: a number of observations that
+# varies, a fit that did not converge.
+build_pooled_footer_block_from_frames <- function(frames) {
+  mi <- lapply(frames, function(f) f$info$extras$mi)
+  idx <- which(!vapply(mi, is.null, NA))
+  if (length(idx) == 0L) {
+    return(NULL)
+  }
+  .note_lines_by_model(
+    frames,
+    idx,
+    vapply(mi[idx], .mi_note, character(1))
+  )
+}
+
+.mi_note <- function(x) {
+  paste(
+    c(
+      spicy_fmt("note_mi_pooled", x$m),
+      if (diff(range(x$n)) > 0) {
+        spicy_fmt(
+          "note_mi_n_varies",
+          .fmt_range(min(x$n), max(x$n), count = TRUE)
+        )
+      },
+      if (x$nonconvergence > 0) {
+        spicy_fmt("note_mi_nonconvergence", x$nonconvergence, x$m)
+      }
+    ),
+    collapse = " "
   )
 }
