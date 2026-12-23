@@ -67,6 +67,51 @@ test_that("a formula of several terms is refused with both writings", {
   )
 })
 
+test_that("a formula of one term that names no variable is refused", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  d <- .clf_data()
+  fit <- lm(bwt ~ age + lwt, d)
+  # `~ I(age > 30)` gave two clusters without a word.
+  for (f in list(
+    ~ I(age > 30),
+    ~ I(age + lwt),
+    ~ race | smoke,
+    ~ cut(age, 3),
+    ~1
+  )) {
+    err <- expect_error(
+      table_regression(fit, vcov = "CR1", cluster = f),
+      class = "spicy_invalid_input"
+    )
+    expect_match(
+      conditionMessage(err),
+      sprintf("`cluster = %s` does not name a variable.", deparse1(f)),
+      fixed = TRUE
+    )
+  }
+})
+
+test_that("the cells are written `:`, `%in%` or in parentheses", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("clubSandwich")
+  d <- .clf_data()
+  fit <- lm(bwt ~ age + lwt, d)
+  se <- function(cluster) {
+    table_regression(
+      fit,
+      vcov = "CR1",
+      cluster = cluster,
+      output = "data.frame"
+    )$SE
+  }
+  ref <- se(~ race:smoke)
+  expect_equal(se(~ (race:smoke)), ref, tolerance = 1e-10)
+  expect_equal(se(~ race %in% smoke), ref, tolerance = 1e-10)
+  expect_equal(se(~ as.factor(race)), se(~race), tolerance = 1e-10)
+})
+
 test_that("a table of outcomes from fitted models refuses `~a + b` too", {
   skip_on_cran()
   skip_if_not_installed("MASS")

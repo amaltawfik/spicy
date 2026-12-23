@@ -116,8 +116,8 @@ test_that("m5: a wide random-slope bar does not break the Nakagawa null refit", 
   bar <- suppressWarnings(lme4::findbars(stats::formula(m))[[1L]])
   expect_gt(length(deparse(bar)), 1L)
 
-  # The native Poisson Nakagawa null params must compute (finite intercept),
-  # not throw out of the (un-tryCatch'd) vapply.
-  pr <- spicy:::.nakagawa_null_params(m, list(family = "poisson", link = "log"))
-  expect_true(is.finite(pr$intercept))
+  # The null model of the Nakagawa R2 is written from that bar: its mean
+  # count must be finite.
+  null <- spicy:::.nakagawa_null_fit(m)
+  expect_true(is.finite(spicy:::.nakagawa_lambda(null)))
 })

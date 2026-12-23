@@ -5,12 +5,10 @@
 #   * .validate_info() type / structure error arms
 #   * .compute_null_model_lrt() non-mixed fall-through
 #   * the Suggests-package-absent (requireNamespace == FALSE) guards in the
-#     null-model-LRT and Nakagawa component extractors
+#     null-model-LRT extractors
 #   * .merMod_glm_family_title_safe() fallback label
-#   * .nakagawa_distribution_variance() NA arms (non-finite sigma / lambda)
-#   * .nakagawa_assemble() degenerate-total arm
-#   * .nakagawa_supported_family() family-gate rejections
-#   * .nakagawa_components_glmmTMB() dispformula bail
+#   * .nakagawa_var_d(): the families and links without a value
+#   * .nakagawa_r2(): the degenerate total
 #
 # These reach the per-class methods through the internal helpers directly
 # (spicy:::) and via crafted component lists, which is the only practical
@@ -184,132 +182,47 @@ test_that(".merMod_glm_family_title_safe falls back to fam$family (line 670)", {
 })
 
 
-# ---- .nakagawa_supported_family(): family gate rejections -----------------
+# ---- The Nakagawa R2: no value without a distribution variance -----------
 
-test_that(".nakagawa_supported_family is FALSE when family() errors (line 911)", {
-  junk <- structure(list(), class = "zzz_no_family_method")
-  expect_false(spicy:::.nakagawa_supported_family(junk))
-})
-
-test_that(".nakagawa_supported_family rejects unsupported binomial link (line 914)", {
-  # cauchit is not one of logit / probit / cloglog.
-  fit <- glm(am ~ mpg, data = mtcars, family = binomial(link = "cauchit"))
-  expect_false(spicy:::.nakagawa_supported_family(fit))
-})
-
-test_that(".nakagawa_supported_family rejects non-supported families (line 924)", {
-  # Gamma is neither gaussian, binomial, nor poisson(log).
-  fit_gamma <- glm(mpg ~ wt, data = mtcars, family = Gamma(link = "log"))
-  expect_false(spicy:::.nakagawa_supported_family(fit_gamma))
-  # poisson with a non-log link also falls through to the final FALSE.
-  fit_pois_sqrt <- suppressWarnings(
-    glm(cyl ~ mpg, data = mtcars, family = poisson(link = "sqrt"))
-  )
-  expect_false(spicy:::.nakagawa_supported_family(fit_pois_sqrt))
-})
-
-
-# ---- .nakagawa_distribution_variance(): NA arms ---------------------------
-
-test_that("distribution variance is NA for non-finite Gaussian sigma (line 863)", {
-  comps <- list(family = "gaussian", link = "identity", sigma = Inf)
-  expect_true(is.na(spicy:::.nakagawa_distribution_variance(comps)))
-})
-
-test_that("distribution variance is NA for non-finite Poisson lambda (line 890)", {
-  comps <- list(
-    family = "poisson",
-    link = "log",
-    null_intercept = Inf,
-    null_var_g = 0
-  )
-  expect_true(is.na(spicy:::.nakagawa_distribution_variance(comps)))
-})
-
-test_that("distribution variance honors the binomial link switch", {
-  # Spot-check the supported binomial links (closed-form constants) plus
-  # the NA fall-through for an unsupported link inside the switch.
+test_that(".nakagawa_var_d() has a value for the links of Nakagawa et al. only", {
+  bin <- function(link) {
+    glm(am ~ mpg, data = mtcars, family = binomial(link))
+  }
+  expect_equal(spicy:::.nakagawa_var_d(bin("logit")), pi^2 / 3)
+  expect_equal(spicy:::.nakagawa_var_d(bin("probit")), 1)
+  expect_equal(spicy:::.nakagawa_var_d(bin("cloglog")), pi^2 / 6)
+  expect_identical(spicy:::.nakagawa_var_d(bin("cauchit")), NA_real_)
+  no_family <- structure(list(), class = "zzz_no_family_method")
+  expect_identical(spicy:::.nakagawa_var_d(no_family), NA_real_)
+  # The Gamma: ln(1 + 1 / shape) with a log link, none with another.
+  gam <- function(link) glm(mpg ~ wt, data = mtcars, family = Gamma(link))
   expect_equal(
-    spicy:::.nakagawa_distribution_variance(
-      list(family = "binomial", link = "logit")
-    ),
-    pi^2 / 3
+    spicy:::.nakagawa_var_d(gam("log")),
+    log1p(stats::sigma(gam("log"))^2)
   )
-  expect_equal(
-    spicy:::.nakagawa_distribution_variance(
-      list(family = "binomial", link = "probit")
+  expect_identical(spicy:::.nakagawa_var_d(gam("inverse")), NA_real_)
+  expect_identical(
+    spicy:::.nakagawa_var_d(
+      glm(mpg ~ wt, data = mtcars, family = gaussian("log"))
     ),
-    1
+    NA_real_
   )
-  expect_true(is.na(
-    spicy:::.nakagawa_distribution_variance(
-      list(family = "binomial", link = "cauchit")
+})
+
+test_that(".nakagawa_r2() is NA for a total variance of 0 or not finite", {
+  empty <- list(marginal = NA_real_, conditional = NA_real_)
+  for (v in c(0, Inf, NaN)) {
+    local_mocked_bindings(
+      .nakagawa_components = function(...) {
+        list(var_f = 0, var_g = 0, var_o = 0, var_d = v)
+      }
     )
-  ))
+    expect_identical(.nakagawa_r2(list()), empty)
+  }
 })
 
-
-# ---- .nakagawa_assemble(): degenerate total (line 846) --------------------
-
-test_that(".nakagawa_assemble returns NA list when total variance is 0 (line 846)", {
-  comps <- list(
-    var_f = 0,
-    var_g = 0,
-    family = "gaussian",
-    link = "identity",
-    sigma = 0
-  )
-  out <- spicy:::.nakagawa_assemble(comps)
-  expect_true(is.list(out))
-  expect_true(is.na(out$marginal))
-  expect_true(is.na(out$conditional))
-})
-
-
-# ---- requireNamespace guards in the Nakagawa component extractors ---------
-
-test_that(".nakagawa_components_merMod returns NULL without lme4 (line 931)", {
-  skip_if_not_installed("lme4")
-  fit <- lme4::lmer(Reaction ~ Days + (1 | Subject), data = lme4::sleepstudy)
-  with_mocked_bindings(
-    expect_null(spicy:::.nakagawa_components_merMod(fit)),
-    requireNamespace = function(...) FALSE,
-    .package = "base"
-  )
-})
-
-test_that(".nakagawa_components_lme returns NULL without nlme (line 1050)", {
-  skip_if_not_installed("nlme")
-  fit <- nlme::lme(
-    distance ~ age,
-    data = nlme::Orthodont,
-    random = ~ 1 | Subject
-  )
-  with_mocked_bindings(
-    expect_null(spicy:::.nakagawa_components_lme(fit)),
-    requireNamespace = function(...) FALSE,
-    .package = "base"
-  )
-})
-
-test_that(".nakagawa_components_glmmTMB returns NULL without glmmTMB (line 1123)", {
-  skip_if_not_installed("glmmTMB")
-  skip_if_not_installed("lme4")
-  fit <- glmmTMB::glmmTMB(
-    Reaction ~ Days + (1 | Subject),
-    data = lme4::sleepstudy
-  )
-  with_mocked_bindings(
-    expect_null(spicy:::.nakagawa_components_glmmTMB(fit)),
-    requireNamespace = function(...) FALSE,
-    .package = "base"
-  )
-})
-
-
-# ---- .nakagawa_components_glmmTMB(): dispformula bail (line 1141) ----------
-
-test_that(".nakagawa_components_glmmTMB bails on a non-trivial dispformula (line 1141)", {
+test_that("a dispersion that depends on a covariate leaves the R2 empty", {
+  skip_on_cran()
   skip_if_not_installed("glmmTMB")
   set.seed(11)
   n <- 300
@@ -318,9 +231,8 @@ test_that(".nakagawa_components_glmmTMB bails on a non-trivial dispformula (line
     x = rnorm(n),
     g = factor(rep(seq_len(30), length.out = n))
   )
-  # dispformula = ~ x introduces a real dispersion predictor; the Nakagawa
-  # self-implementation refuses it (returns NULL) so the caller falls
-  # through to performance.
+  # One residual variance per row: the R2 has no single value.
   fit <- glmmTMB::glmmTMB(yc ~ x + (1 | g), dispformula = ~x, data = d)
-  expect_null(spicy:::.nakagawa_components_glmmTMB(fit))
+  expect_null(spicy:::.nakagawa_components(fit))
+  expect_true(is.na(spicy:::.nakagawa_r2(fit)$marginal))
 })

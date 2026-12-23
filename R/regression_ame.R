@@ -135,6 +135,12 @@
   # of a mixed fit (.ame_re_envelope()).
   fit <- if (inherits(model, .AME_RE_CLASS)) model$fit else model
   w <- gap_wts %||% args$wts
+  # The same number of trials in every row weights nothing in the average,
+  # and counts in the standard deviation.
+  if (!is.numeric(w) && !.is_design_fit(fit)) {
+    w <- .ame_row_wts(fit)
+    if (!is.null(w) && !.reg_trials_weights(fit, w)) w <- NULL
+  }
   trials <- is.numeric(w) && .reg_trials_weights(fit, w)
   variables[cont] <- list(.ame_gap(ame_type, w, trials))
   run(quote(marginaleffects::avg_comparisons), list(variables = variables))
@@ -671,6 +677,28 @@ build_factor_ame_contrast <- function(fit, v, lvl, ref) {
 #     model frame's "(weights)" column, which is already
 #     estimation-row aligned.
 .spicy_ame_fit_wts <- function(fit) {
+  w <- .ame_row_wts(fit)
+  ok <- w[is.finite(w)]
+  if (length(ok) == 0L || all(ok == ok[1L])) {
+    return(NULL)
+  }
+  # Weights that vary but cannot be brought back to the rows of the
+  # model: no AME, rather than an average with equal weights
+  # (.ame_wts_unaligned()).
+  if (length(ok) != length(w)) {
+    stop(structure(
+      class = c("spicy_ame_wts_unaligned", "error", "condition"),
+      list(
+        message = "weights not aligned with the rows of the model",
+        call = NULL
+      )
+    ))
+  }
+  as.numeric(w)
+}
+
+# The weights of the rows of a fit, equal or not; NULL without weights.
+.ame_row_wts <- function(fit) {
   # Survey-design fits average over the POPULATION, not over the
   # sample: the AME under a design is the Horvitz-Thompson estimator of
   # the mean unit-level effect, so the averaging step carries the
@@ -727,26 +755,7 @@ build_factor_ame_contrast <- function(fit, v, lvl, ref) {
   }
   # No weights, or not case weights (nlme's varFunc is a variance
   # structure).
-  if (!is.numeric(w) || length(w) == 0L) {
-    return(NULL)
-  }
-  ok <- w[is.finite(w)]
-  if (length(ok) == 0L || all(ok == ok[1L])) {
-    return(NULL)
-  }
-  # Weights that vary but cannot be brought back to the rows of the
-  # model: no AME, rather than an average with equal weights
-  # (.ame_wts_unaligned()).
-  if (length(ok) != length(w)) {
-    stop(structure(
-      class = c("spicy_ame_wts_unaligned", "error", "condition"),
-      list(
-        message = "weights not aligned with the rows of the model",
-        call = NULL
-      )
-    ))
-  }
-  as.numeric(w)
+  if (is.numeric(w) && length(w) > 0L) w
 }
 
 # The reason the weights of a fit cannot weight its AME

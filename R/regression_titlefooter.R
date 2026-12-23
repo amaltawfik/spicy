@@ -967,7 +967,11 @@ build_ame_quantity_footer_block_from_frames <- function(
   bayes <- inherits(fit, c("stanreg", "brmsfit"))
   # Random effects outside the conditional part (a glmmTMB zi formula)
   # give NA: the conditional AME.
-  re <- if (bayes) "conditional" else frame$info$extras$ame_re
+  re <- if (!bayes) {
+    frame$info$extras$ame_re
+  } else {
+    "conditional" # nocov -- Stan tests are local
+  }
   re <- re %||% .ame_re_effective(fit, .ame_re_resolve(fit))
   if (is.na(re)) {
     re <- "conditional"
@@ -984,7 +988,7 @@ build_ame_quantity_footer_block_from_frames <- function(
     return("")
   }
   if (bayes) {
-    return("note_ame_mixed_bayes")
+    return("note_ame_mixed_bayes") # nocov -- Stan tests are local
   }
   switch(
     re,

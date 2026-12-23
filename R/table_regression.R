@@ -547,7 +547,9 @@
 #'     of the dataset's name. Several variables form one set of
 #'     clusters, their cells. `~region + year` is an error: it could
 #'     also mean two-way clustering, as in [sandwich::vcovCL()] and
-#'     fixest, which is not computed here. A fixest model fitted with
+#'     fixest, which is not computed here. A formula that computes its
+#'     clusters, such as `~I(age > 30)`, is one too: make them a column
+#'     first. A fixest model fitted with
 #'     two-way clusters keeps its own variance, and a panel model (plm)
 #'     takes one cluster variable.
 #'   \item **String** -- `cluster = "region"`. A single column
@@ -3124,7 +3126,7 @@ table_regression <- function(
   # alternative, not routed into a downstream generic error.
   is_bayes_ci <- vapply(models, inherits, logical(1), c("stanreg", "brmsfit"))
   if (identical(ci_method, "hdi") && !all(is_bayes_ci)) {
-    offending <- class(models[[which(!is_bayes_ci)[1]]])[1]
+    offending <- .fit_class(models[[which(!is_bayes_ci)[1]]])
     spicy_abort(
       c(
         paste0(
@@ -3195,7 +3197,7 @@ table_regression <- function(
     )
     if (!all(supports_profile)) {
       off_fit <- profile_fits[[which(!supports_profile)[1]]]
-      offending <- class(off_fit)[1]
+      offending <- .fit_class(off_fit)
       # The other variances this fit takes, read from the registry: a
       # class with the classical variance alone (rlm, lmrob, mmrm) is
       # offered nothing else.
@@ -5789,7 +5791,7 @@ table_regression <- function(
   # screen), `detail` follows the class (the family of a glm).
   what <- paste0(
     "`",
-    cls %||% class(models[[i]])[1L],
+    cls %||% .fit_class(models[[i]]),
     "`",
     if (length(detail)) paste0(", ", detail)
   )
@@ -6732,7 +6734,19 @@ table_regression <- function(
   if (length(models) < 2L || length(ic) == 0L) {
     return(invisible(NULL))
   }
-  n <- vapply(models, .spicy_nobs, numeric(1))
+  # A model read by its tidier has the count of its frame: its class may
+  # have no nobs().
+  n <- vapply(
+    seq_along(models),
+    function(i) {
+      if (is.null(frames[[i]]$info$extras$fallback)) {
+        .spicy_nobs(models[[i]])
+      } else {
+        frames[[i]]$info$n_obs
+      }
+    },
+    numeric(1)
+  )
   nev <- vapply(models, .spicy_nevent, numeric(1))
   nev <- nev[!is.na(nev)]
   dv <- vapply(

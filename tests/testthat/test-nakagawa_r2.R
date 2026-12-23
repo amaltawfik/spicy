@@ -185,7 +185,6 @@ test_that("lme R^2 matches performance::r2_nakagawa() to 1e-10", {
 
 test_that("Gaussian lmer R^2 matches manual variance-decomposition formula", {
   skip_if_not_installed("lme4")
-  skip_if_not_installed("performance")
   fit <- .fit_lmer_ns()
   # Manual Nakagawa formula for Gaussian: see Nakagawa & Schielzeth
   # (2013) Eq. 26 + 29. var_f = var(X * beta_fixed); var_g = sum of
@@ -232,7 +231,6 @@ test_that("fit_stat_label() returns the APA-style label for the two tokens", {
 # ---- 6. Default class-aware show_fit_stats picks Nakagawa for mixed -----
 
 test_that("default show_fit_stats for lmer includes Nakagawa R^2 + AIC + BIC", {
-  skip_if_not_installed("performance")
   fit <- .fit_lmer_ns()
   out <- capture.output(print(table_regression(fit)))
   combined <- paste(out, collapse = "\n")
@@ -244,7 +242,6 @@ test_that("default show_fit_stats for lmer includes Nakagawa R^2 + AIC + BIC", {
 })
 
 test_that("default show_fit_stats for lme includes Nakagawa R^2 + AIC + BIC", {
-  skip_if_not_installed("performance")
   fit <- .fit_lme_ns()
   out <- capture.output(print(table_regression(fit)))
   combined <- paste(out, collapse = "\n")
@@ -265,47 +262,31 @@ test_that("lm output still uses classical R^2, NOT Nakagawa", {
 })
 
 
-# ---- 8. Graceful fallback: NA when performance is unavailable -----------
+# ---- 8. An R^2 that cannot be computed is NA ----------------------------
 
-test_that(".nakagawa_r2 returns NA list when performance is missing", {
-  # Simulate performance-missing by stubbing requireNamespace.
-  with_mocked_bindings(
-    {
-      out <- spicy:::.nakagawa_r2(list()) # input doesn't matter
-      expect_true(is.list(out))
-      expect_true(is.na(out$marginal))
-      expect_true(is.na(out$conditional))
-    },
-    requireNamespace = function(...) FALSE,
-    .package = "base"
+test_that(".nakagawa_r2() is NA for an object that is no mixed fit", {
+  empty <- list(marginal = NA_real_, conditional = NA_real_)
+  expect_identical(spicy:::.nakagawa_r2(list()), empty)
+  expect_identical(
+    spicy:::.nakagawa_r2(stats::lm(mpg ~ wt, data = mtcars)),
+    empty
   )
 })
 
-
-# ---- Self-impl coverage gate --------------------------------------------
-
-test_that("self-impl handles Gaussian lmer without falling through to performance", {
+test_that("the R^2 does not need performance", {
+  skip_on_cran()
   skip_if_not_installed("lme4")
-  fit <- .fit_lmer_ns()
-  comps <- spicy:::.nakagawa_components(fit)
-  expect_true(!is.null(comps))
-  expect_identical(comps$family, "gaussian")
+  fit <- .fit_glmer_ns()
+  ref <- spicy:::.nakagawa_r2(fit)
+  local_mocked_bindings(
+    spicy_pkg_available = function(pkg) !identical(pkg, "performance")
+  )
+  expect_identical(spicy:::.nakagawa_r2(fit), ref)
+  expect_true(is.finite(ref$marginal) && is.finite(ref$conditional))
 })
 
-test_that("self-impl handles Bernoulli glmer without falling through", {
-  skip_if_not_installed("lme4")
-  set.seed(1)
-  n <- 300
-  g <- factor(rep(1:15, length.out = n))
-  x <- rnorm(n)
-  b0 <- rnorm(15)[g]
-  y <- rbinom(n, 1, plogis(0.5 + 0.8 * x + b0))
-  fit <- lme4::glmer(y ~ x + (1 | g), family = binomial)
-  comps <- spicy:::.nakagawa_components(fit)
-  expect_true(!is.null(comps))
-  expect_identical(comps$family, "binomial")
-  expect_identical(comps$link, "logit")
-})
+
+# ---- Families -----------------------------------------------------------
 
 test_that("a cbind() binomial gets the R^2 of its expanded 0/1 rows", {
   skip_if_not_installed("lme4")
@@ -356,7 +337,6 @@ test_that("a Conway-Maxwell binomial fit gets no R^2", {
 
 test_that("a beta-binomial glmmTMB fit gets no R^2, the binomial keeps its own", {
   skip_if_not_installed("glmmTMB")
-  skip_if_not_installed("performance")
   d <- lme4::cbpp
   bb <- suppressWarnings(glmmTMB::glmmTMB(
     cbind(incidence, size - incidence) ~ period + (1 | herd),
@@ -425,7 +405,7 @@ test_that("beta and ordered beta glmmTMB fits get no R^2", {
   }
 })
 
-test_that("the other glmmTMB families keep the R^2 of performance", {
+test_that("the main glmmTMB families have the R^2 of performance", {
   skip_if_not_installed("glmmTMB")
   skip_if_not_installed("performance")
   set.seed(7)
@@ -460,9 +440,8 @@ test_that("the other glmmTMB families keep the R^2 of performance", {
   }
 })
 
-test_that("the performance fallback prints nothing on a singular fit", {
+test_that("the R^2 of a singular fit prints nothing", {
   skip_if_not_installed("lme4")
-  skip_if_not_installed("performance")
   set.seed(1)
   d <- data.frame(
     x = rnorm(200),
@@ -480,21 +459,7 @@ test_that("the performance fallback prints nothing on a singular fit", {
   expect_true(is.finite(r2$marginal))
 })
 
-test_that("self-impl handles Poisson(log) glmer without falling through", {
-  skip_if_not_installed("lme4")
-  set.seed(2)
-  n <- 300
-  g <- factor(rep(1:15, length.out = n))
-  x <- rnorm(n)
-  b0 <- rnorm(15, 0, 0.3)[g]
-  y <- rpois(n, exp(1 + 0.3 * x + b0))
-  fit <- lme4::glmer(y ~ x + (1 | g), family = poisson)
-  comps <- spicy:::.nakagawa_components(fit)
-  expect_true(!is.null(comps))
-  expect_identical(comps$family, "poisson")
-})
-
-test_that("self-impl matches oracle for Poisson(log) glmer", {
+test_that("a Poisson glmer with random intercepts has the R^2 of performance", {
   skip_if_not_installed("lme4")
   skip_if_not_installed("performance")
   set.seed(2)
@@ -513,56 +478,6 @@ test_that("self-impl matches oracle for Poisson(log) glmer", {
     tolerance = 1e-10
   )
 })
-
-test_that("self-impl matches oracle for RANDOM-SLOPE Poisson(log) glmer", {
-  # Phase 7c25 regression guard: the Poisson lognormal baseline lambda
-  # must use the NULL model's random-INTERCEPT variance, not the full
-  # design-averaged Z W Z' / n accumulation (which over-counts the slope
-  # variance + intercept-slope covariance for (x | g) structures). The
-  # (1 | g) test above can't catch this -- both forms coincide there.
-  skip_if_not_installed("lme4")
-  skip_if_not_installed("performance")
-  set.seed(7)
-  n <- 600
-  g <- factor(rep(1:30, length.out = n))
-  x <- rnorm(n)
-  b0 <- rnorm(30, 0, 0.5)
-  b1 <- rnorm(30, 0, 0.3)
-  y <- rpois(n, exp(0.8 + 0.3 * x + b0[g] + b1[g] * x))
-  fit <- suppressWarnings(lme4::glmer(
-    y ~ x + (x | g),
-    family = poisson,
-    control = lme4::glmerControl(check.conv.singular = "ignore")
-  ))
-  skip_if(lme4::isSingular(fit), "fit was singular this round")
-  out <- spicy:::.nakagawa_r2(fit)
-  oracle <- performance::r2_nakagawa(fit)
-  expect_equal(out$marginal, as.numeric(oracle$R2_marginal), tolerance = 1e-8)
-  expect_equal(
-    out$conditional,
-    as.numeric(oracle$R2_conditional),
-    tolerance = 1e-8
-  )
-})
-
-test_that(".nakagawa_supported_family accepts a binomial with trials", {
-  skip_if_not_installed("lme4")
-  fit <- .fit_glmer_ns()
-  expect_true(spicy:::.nakagawa_supported_family(fit))
-})
-
-test_that(".nakagawa_supported_family accepts Gaussian + Bernoulli + Poisson(log)", {
-  expect_true(spicy:::.nakagawa_supported_family(
-    lm(mpg ~ wt, data = mtcars)
-  )) # Gaussian (any LM/GLM with gaussian family)
-  expect_true(spicy:::.nakagawa_supported_family(
-    glm(am ~ mpg, data = mtcars, family = binomial)
-  )) # Bernoulli
-  expect_true(spicy:::.nakagawa_supported_family(
-    glm(cyl ~ mpg, data = mtcars, family = poisson)
-  )) # Poisson(log)
-})
-
 
 # ---- 9. User-supplied show_fit_stats overrides the default --------------
 
@@ -668,13 +583,12 @@ test_that("a Poisson glmer with an offset: one ICC and R^2, however written", {
   }
 })
 
-test_that("a Poisson glmmTMB fit gets the native R^2, offset or not", {
+test_that("a Poisson glmmTMB fit gets the R^2 of Nakagawa, offset or not", {
   skip_on_cran()
   skip_if_not_installed("glmmTMB")
   skip_if_not_installed("lme4")
   d <- glmmTMB::Owls
-  # Without an offset, the native path matches performance (it failed on
-  # the parts of glmmTMB's fixef() and VarCorr() and fell back to it).
+  # Without an offset, the value of performance.
   f0 <- glmmTMB::glmmTMB(
     SiblingNegotiation ~ FoodTreatment + ArrivalTime + (1 | Nest),
     family = poisson,
@@ -734,7 +648,6 @@ test_that("a negative-binomial glmer with an offset: the R^2 of the unit", {
   skip_on_cran()
   skip_if_not_installed("lme4")
   skip_if_not_installed("glmmTMB")
-  skip_if_not_installed("performance")
   d <- glmmTMB::Owls
   nb_at <- function(u) {
     d$E <- d$BroodSize * u
@@ -885,14 +798,13 @@ test_that("an R^2 left empty for want of a null is said once per table", {
   skip_on_cran()
   skip_if_not_installed("lme4")
   skip_if_not_installed("glmmTMB")
-  skip_if_not_installed("performance")
   d <- glmmTMB::Owls
   fit_with <- function(rhs) {
     lme4::glmer(
       stats::as.formula(paste(
         "SiblingNegotiation ~",
         rhs,
-        "+ offset(log(BroodSize)) + (1 | Nest)"
+        "+ (1 | Nest)"
       )),
       family = poisson,
       data = d
@@ -912,6 +824,7 @@ test_that("an R^2 left empty for want of a null is said once per table", {
     )
     expect_length(msgs, 1L)
     expect_match(msgs, "left empty for Model 1, Model 2:", fixed = TRUE)
+    expect_match(msgs, "could not be fitted", fixed = TRUE)
   }
 })
 
@@ -924,15 +837,12 @@ test_that("the null model falls back to the call when the frame fails", {
     family = poisson,
     data = glmmTMB::Owls
   )
-  on_frame <- spicy:::.nakagawa_null_params_of(spicy:::.nakagawa_null_fit(fit))
+  mean_count <- function(null) spicy:::.nakagawa_lambda(null)
+  on_frame <- mean_count(spicy:::.nakagawa_null_fit(fit))
   local_mocked_bindings(.nakagawa_null_on_frame = function(...) NULL)
   by_call <- spicy:::.nakagawa_null_fit(fit)
   expect_s4_class(by_call, "glmerMod")
-  expect_equal(
-    spicy:::.nakagawa_null_params_of(by_call),
-    on_frame,
-    tolerance = 1e-8
-  )
+  expect_equal(mean_count(by_call), on_frame, tolerance = 1e-8)
 })
 
 test_that("a nested grouping of numeric columns gives the table of factors", {
@@ -993,17 +903,11 @@ test_that("a nested grouping of numeric columns gives the table of factors", {
 test_that("counts as weights give the R-squared of the expanded rows (glmmTMB)", {
   skip_on_cran()
   skip_if_not_installed("glmmTMB")
-  skip_if_not_installed(
-    "performance",
-    .SPICY_MIN_VERSIONS[["performance"]]
-  )
-  skip_if_not_installed("insight", .SPICY_MIN_VERSIONS[["insight"]])
   d <- .nkw_data()
   e <- .nkw_expand(d)
   cases <- list(
     list(y ~ x + (1 | id), stats::gaussian()),
     list(count ~ x + (1 | id), stats::poisson()),
-    # Two families read by performance.
     list(over ~ x + (1 | id), glmmTMB::nbinom2()),
     list(time ~ x + (1 | id), stats::Gamma("log"))
   )
@@ -1018,15 +922,9 @@ test_that("counts as weights give the R-squared of the expanded rows (glmmTMB)",
 test_that("counts as weights give the R-squared of the expanded rows (glmer)", {
   skip_on_cran()
   skip_if_not_installed("lme4")
-  skip_if_not_installed(
-    "performance",
-    .SPICY_MIN_VERSIONS[["performance"]]
-  )
-  skip_if_not_installed("insight", .SPICY_MIN_VERSIONS[["insight"]])
   d <- .nkw_data()
   e <- .nkw_expand(d)
   f <- count ~ x + (1 | id)
-  # The square-root link is read by performance.
   for (fam in list(stats::poisson(), stats::poisson("sqrt"))) {
     a <- suppressWarnings(lme4::glmer(f, d, family = fam, weights = w))
     b <- suppressWarnings(lme4::glmer(f, e, family = fam))

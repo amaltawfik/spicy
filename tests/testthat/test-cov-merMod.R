@@ -158,7 +158,7 @@ test_that(".merMod_icc returns NA with more than one grouping factor", {
 # ---- 4. .merMod_link_distribution_variance() -----------------------------
 
 test_that(".merMod_link_distribution_variance returns NA for a NULL fit", {
-  expect_true(is.na(spicy:::.merMod_link_distribution_variance(NULL, 1)))
+  expect_true(is.na(spicy:::.merMod_link_distribution_variance(NULL)))
 })
 
 test_that("poisson glmer: adjusted ICC uses the lognormal link variance", {
@@ -171,8 +171,7 @@ test_that("poisson glmer: adjusted ICC uses the lognormal link variance", {
 
   # The link-scale distribution variance (lognormal approximation) is
   # finite and positive for poisson(log).
-  var_r <- re$variance_components$variance[1L]
-  ldv <- spicy:::.merMod_link_distribution_variance(fit, var_r)
+  ldv <- spicy:::.merMod_link_distribution_variance(fit)
   expect_true(is.finite(ldv))
   expect_gt(ldv, 0)
 })

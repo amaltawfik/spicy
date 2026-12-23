@@ -373,6 +373,32 @@ test_that("ame_type = 'sd' steps by the weighted SD, in both AME engines", {
   )
 })
 
+test_that("ame_type = 'sd' counts the trials when every row has as many", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  # Ten trials a row are no weights for an average, and they are for the
+  # N - 1 of the SD: 600 trials, not 60 rows.
+  withr::local_seed(2)
+  g <- data.frame(x = stats::rnorm(60, 50, 17))
+  g$k <- stats::rbinom(60, 10, stats::plogis(-2 + 0.04 * g$x))
+  long <- g[rep(seq_len(60), each = 10), ]
+  long$z <- as.integer(rep(1:10, 60) <= long$k)
+  ame <- function(fit) {
+    l <- as.data.frame(suppressWarnings(table_regression(
+      fit,
+      show_columns = c("b", "ame"),
+      ame_type = "sd",
+      output = "long"
+    )))
+    l$estimate[l$estimate_type == "ame" & l$term == "x"]
+  }
+  expect_equal(
+    ame(stats::glm(cbind(k, 10 - k) ~ x, stats::binomial(), g)),
+    ame(stats::glm(z ~ x, stats::binomial(), long)),
+    tolerance = 1e-6
+  )
+})
+
 test_that("ame_type = 'sd' of a grouped binomial fit equals that of its 0/1 rows", {
   skip_on_cran()
   skip_if_not_installed("MASS")

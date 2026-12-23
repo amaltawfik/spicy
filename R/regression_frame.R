@@ -1217,20 +1217,18 @@ validate_regression_frame <- function(frame) {
 }
 
 
-# Count the number of free parameters in lme4's random structure:
-# per grouping factor, n * (n + 1) / 2 (lower triangle of the
-# variance / covariance block).
+# The number of parameters of the random part of a lme4 fit: those logLik()
+# counts, without the fixed effects, sigma and the theta of glmer.nb(). The
+# size of a covariance block does not give it: `diag(x | g)` has no
+# correlation, `ar1(t + 0 | g)` two parameters whatever the number of times.
 .merMod_n_re_params <- function(fit) {
-  vc <- tryCatch(lme4::VarCorr(fit), error = function(e) NULL)
-  if (is.null(vc)) {
-    return(NA_integer_) # nocov -- VarCorr never fails on a converged merMod
-  }
-  total <- 0L
-  for (g in names(vc)) {
-    n <- nrow(as.matrix(vc[[g]]))
-    total <- total + n * (n + 1L) / 2L
-  }
-  total
+  nb <- startsWith(stats::family(fit)$family, "Negative Binomial(")
+  as.integer(
+    attr(stats::logLik(fit), "df") -
+      length(lme4::getME(fit, "beta")) -
+      fit@devcomp$dims[["useSc"]] -
+      nb
+  )
 }
 
 
@@ -1354,9 +1352,9 @@ validate_regression_frame <- function(frame) {
         which_models,
         ": the null model of ",
         if (is.null(names)) "this model" else "a model",
-        " with an offset could not be fitted without it."
+        " could not be fitted."
       ),
-      "i" = "Without it the R-squared would depend on the unit of the offset."
+      "i" = "The null model gives the mean count that the R-squared needs."
     ),
     glm_zero_weight_dispersion = paste0(
       "Observations with zero weight are not used to calculate the ",
@@ -1453,9 +1451,6 @@ validate_regression_frame <- function(frame) {
   }
   chi2 <- 2 * (ll_full - ll_null)
   df_q <- .merMod_n_re_params(fit)
-  if (is.na(df_q)) {
-    return(NULL) # nocov -- .merMod_n_re_params is non-NA for a converged fit
-  }
 
   fam_name <- fam$family %||% ""
   null_model <- if (is_linear) {
@@ -1652,20 +1647,11 @@ validate_regression_frame <- function(frame) {
 
   # Count random params in glmmTMB: VarCorr()$cond is a list of
   # per-grouping covariance matrices.
-  vc <- tryCatch(glmmTMB::VarCorr(fit)$cond, error = function(e) NULL)
-  if (is.null(vc)) {
-    return(NULL) # nocov -- VarCorr$cond is non-NULL for a converged glmmTMB
-  }
-  df_q <- sum(vapply(
-    vc,
-    function(m) {
-      n <- nrow(as.matrix(m))
-      as.integer(n * (n + 1L) / 2L)
-    },
-    integer(1)
-  ))
-  if (df_q <= 0L) {
-    return(NULL) # nocov -- a fitted random structure has >= 1 free parameter
+  # The estimated parameters of the random part: `diag(x | g)` and
+  # `(x || g)` have no correlation, `ar1(t + 0 | g)` has two parameters.
+  df_q <- sum(names(fit$fit$par) == "theta")
+  if (df_q == 0L) {
+    return(NULL) # nocov -- every parameter fixed by `map`
   }
 
   # The null of a two-part fit keeps its zero part (the refit above passes
@@ -1876,12 +1862,9 @@ validate_regression_frame <- function(frame) {
   if (is.null(re_struct)) {
     return(NULL) # nocov -- reStruct is present for a fitted lme
   }
-  df_q <- 0L
-  for (g in names(re_struct)) {
-    n <- nrow(as.matrix(nlme::pdMatrix(re_struct[[g]])))
-    df_q <- df_q + as.integer(n * (n + 1L) / 2L)
-  }
-  if (df_q <= 0L) {
+  # coef() gives the free parameters: a pdDiag() has no correlation.
+  df_q <- length(stats::coef(re_struct))
+  if (df_q == 0L) {
     return(NULL) # nocov -- a fitted random structure has >= 1 free parameter
   }
 
@@ -1889,199 +1872,87 @@ validate_regression_frame <- function(frame) {
 }
 
 
-# Phase 7c9a: Nakagawa & Schielzeth (2013, 2017) marginal /
-# conditional R^2 for mixed-effects fits. Implemented natively
-# (no `performance` runtime dependency) following the formulas:
+# The marginal and conditional R^2 of a mixed model (Nakagawa & Schielzeth
+# 2013; Johnson 2014; Nakagawa, Johnson & Schielzeth 2017):
 #
-#   sigma^2_f = var( fixed-effect linear predictor X beta_fixed )
-#   sigma^2_g = sum_g mean_i ( z_i,g  W_g  z_i,g^T )   over grouping factors g
-#   sigma^2_d = family-specific distribution variance on link scale
-#                (Nakagawa et al. 2017 sec. 3):
-#                  gaussian  ->  sigma(fit)^2
-#                  binomial(logit)   ->  pi^2 / 3
-#                  binomial(probit)  ->  1
-#                  binomial(cloglog) ->  pi^2 / 6
-#                  poisson(log)      ->  log(1 + 1/lambda),
-#                                          lambda = exp(intercept_LP + 0.5 sigma^2_g)
+#   var_f = var( X beta ), the fixed part without the offset
+#   var_g = sum over the random terms of mean_i ( z_i W z_i' )
+#   var_o = the same sum for the terms with one level per row
+#   var_d = the variance of the family on the scale of the link
+#           (.nakagawa_var_d())
 #
-#   R^2_marginal    = sigma^2_f / (sigma^2_f + sigma^2_g + sigma^2_d)
-#   R^2_conditional = (sigma^2_f + sigma^2_g) / (denominator)
+#   R^2_marginal    = var_f / (var_f + var_g + var_o + var_d)
+#   R^2_conditional = (var_f + var_g) / (the same total)
 #
-# Returns list(marginal, conditional) of length-1 numerics, with
-# NA_real_ when computation is not possible (missing engine, fit
-# singular, family unsupported -- e.g. quasi, beta, nbinom, Tweedie).
+# A term with one level per row is the additive overdispersion of the 2017
+# article: "a part of" the observation-level variance (p. 3), so in the
+# total and not in the numerator.
 #
-# Cross-validated against `performance::r2_nakagawa()` to 1e-10 for
-# every (engine x family) combination spicy supports, in
-# tests/testthat/test-nakagawa_r2.R.
+# Returns list(marginal, conditional), NA where the article gives no
+# distribution variance for the family and its link. The values are those
+# of performance::r2_nakagawa() on a fit with random intercepts
+# (tests/testthat/test-nakagawa_r2.R). They differ from it where its values
+# change with the origin of a random-slope variable or the unit of the
+# response, or leave out a covariance structure
+# (dev/decisions/2026-12-23-r2-nakagawa-natif.md).
 #
 # The frames of a table compute it only when the table shows it
-# (`.fit_stat_shown()`): for a Poisson fit and for every family read by
-# performance it refits the null model, a second each on sound data and
-# minutes on a glmmTMB Tweedie fit whose variance collapses.
+# (`.fit_stat_shown()`): most families with a log link refit the null
+# model, a second each on sound data and minutes on a glmmTMB Tweedie fit
+# whose variance collapses.
 #
 # `pos`: the rows of positive prior weight (.positive_weight_rows()), NULL
 # when no weight is 0. The variances then run over these rows only, so
 # that the R^2 is that of the fit without the rows of weight 0
 # (dev/decisions/2026-12-17-lignes-poids-nuls-r2-mlogit.md).
 .nakagawa_r2 <- function(fit, pos = NULL) {
-  # No R^2 for the glmmTMB beta, ordered beta and beta-binomial
-  # families. The fallback below would take insight's distribution
-  # variance for them, log1p((1 - mu) / (mu * (1 + phi))): the lognormal
-  # approximation of a log link, applied to a logit link (and, for the
-  # beta-binomial, without the trials). Measured 2026-11-13, insight
-  # 1.7.0, performance 0.19.0, ADR
-  # dev/decisions/2026-11-13-nakagawa-r2-beta-families.md:
-  #   * beta and ordered beta: the R^2 changes when y is recoded 1 - y,
-  #     a refit with the same variance components (conditional R^2
-  #     0.730 against 0.987 for the beta, 0.766 against 0.987 for the
-  #     ordered beta, at phi = 10, means over five simulated data sets);
-  #   * beta-binomial: the conditional R^2 tends to 1 as phi grows
-  #     instead of joining the binomial's (1.000 against 0.627 on a fit
-  #     at the boundary, above the binomial in 25 of 27 simulated data
-  #     sets), and insight's help lists the family as not yet validated.
-  #   * Conway-Maxwell binomial (combinomial): insight takes the binomial
-  #     branch, pi^2 / (3 * mean trials), whatever the dispersion; at
-  #     dispersion 0.2, 1 and 2.72 the distribution variance stays
-  #     0.2188 (measured 2026-12-08, insight 1.7.0, glmmTMB 1.1.15.2).
-  # The rows stay empty, as for an ordinal family. insight 1.8.0 takes the
-  # delta method for the beta families with a logit link: the measures
-  # above are those of 1.7.0, and lifting the exclusion waits for a new
-  # measure under 1.8.0.
-  fam <- tryCatch(stats::family(fit)$family, error = function(e) NULL)
-  if (isTRUE(fam %in% c("beta", "ordbeta", "betabinomial", "combinomial"))) {
-    return(.nakagawa_na())
-  }
-  # Self-implementation: Gaussian + Bernoulli (binomial 1-trial) +
-  # Poisson(log). For these three the formula is closed-form per
-  # Nakagawa & Schielzeth (2013) / Nakagawa et al. (2017) and the
-  # output matches `performance::r2_nakagawa()` to 1e-10 (oracle
-  # cross-validation in tests/testthat/test-nakagawa_r2.R).
-  comps <- tryCatch(.nakagawa_components(fit, pos), error = function(e) NULL)
-  if (!is.null(comps)) {
-    out <- .nakagawa_assemble(comps)
-    if (is.finite(out$marginal) && is.finite(out$conditional)) return(out)
-  }
-  # performance runs its variances over every row of the fit: with rows of
-  # weight 0, it is given the fit without them.
-  if (!is.null(pos)) {
+  if (.nakagawa_needs_positive_refit(fit, pos)) {
     return(.nakagawa_r2_positive_refit(fit, pos))
   }
-  # Fallback for cases we don't (yet) implement natively: negative
-  # binomial / Gamma / Tweedie families, zero-inflation, dispersion
-  # components.
-  # These require the delta / trigamma / lognormal approximation
-  # families cataloged in Nakagawa et al. 2017 sec. 3 + the
-  # observation-level overdispersion handling implemented in
-  # `insight::.variance_distributional()`. We delegate to
-  # `performance::r2_nakagawa()` (Suggests) so the user sees a value
-  # rather than NA, accepting the runtime dependency for this case.
-  .nakagawa_r2_via_performance(fit)
-}
-
-.nakagawa_r2_via_performance <- function(fit) {
-  if (!requireNamespace("performance", quietly = TRUE)) {
+  v <- tryCatch(.nakagawa_components(fit, pos), error = function(e) NULL)
+  total <- if (is.null(v)) NA_real_ else v$var_f + v$var_g + v$var_o + v$var_d
+  if (!is.finite(total) || total <= 0) {
     return(.nakagawa_na())
   }
-  # Installed but older than the floor: `null_model` below may not exist.
-  .spicy_require("performance", "The Nakagawa R\u00B2 of this mixed model")
-  # performance reads the variances in insight::get_variance(), whose
-  # values depend on the version (floor 1.8.0, R/globals.R).
-  .spicy_require("insight", "The Nakagawa R\u00B2 of this mixed model")
-  # With an offset, performance's own null model keeps it. Before insight
-  # 1.8.0 the mean of the distribution variance was then the rate at an
-  # exposure of 1, and the R^2 changed with the unit of the exposure;
-  # 1.8.0 no longer depends on that unit. The null model of the native
-  # Poisson path, without the offset (.nakagawa_null_fit()), is kept: it is
-  # our definition of the R^2 of a fit with an offset.
-  null_model <- NULL
-  if (!is.null(.fit_cond_offset(fit))) {
-    null_model <- .nakagawa_null_fit(fit)
-    if (is.null(null_model)) {
-      spicy_warn(
-        .once_message("nakagawa_null_failed"),
-        class = "spicy_fallback",
-        spicy_once = "nakagawa_null_failed"
-      )
-      return(.nakagawa_na())
-    }
-  }
-  # performance runs the variances of the fixed and random parts over the
-  # rows as if each had weight 1.
-  if (!is.null(.nakagawa_row_weights(fit))) {
-    return(.nakagawa_r2_weighted(fit, null_model))
-  }
-  # `verbose = FALSE`: on a singular fit performance prints its notice
-  # with cat(), which suppressMessages() does not catch.
-  res <- tryCatch(
-    suppressWarnings(suppressMessages(
-      performance::r2_nakagawa(fit, null_model = null_model, verbose = FALSE)
-    )),
-    error = function(e) NULL
+  list(
+    marginal = v$var_f / total,
+    conditional = (v$var_f + v$var_g) / total
   )
-  if (is.null(res)) {
-    return(.nakagawa_na()) # nocov -- performance::r2_nakagawa() does not error on supported fits
-  }
-  marg <- tryCatch(as.numeric(res$R2_marginal), error = function(e) NA_real_)
-  cond <- tryCatch(as.numeric(res$R2_conditional), error = function(e) NA_real_)
-  if (length(marg) != 1L) {
-    marg <- NA_real_ # nocov -- r2_nakagawa() returns scalar R2_marginal
-  }
-  if (length(cond) != 1L) {
-    cond <- NA_real_ # nocov -- r2_nakagawa() returns scalar R2_conditional
-  }
-  list(marginal = marg, conditional = cond)
 }
 
 .nakagawa_na <- function() list(marginal = NA_real_, conditional = NA_real_)
 
-# The R^2 of a weighted fit whose family is read by performance: the
-# distribution variance of insight::get_variance(), which performance
-# takes, and the variances of the fixed and random parts over the weighted
-# rows. For weights that are counts, the value is that of the expanded rows.
-# A glmer family with a scale has no value: its distribution variance is a
-# function of sigma, which changes with the scale of the weights.
-.nakagawa_r2_weighted <- function(fit, null_model = NULL) {
-  if (!inherits(fit, "glmmTMB") && !is.null(.precision_weights(fit))) {
-    return(.nakagawa_na())
+# With rows of weight 0, the variances run over the other rows of the fit
+# for a glmmTMB model, and for a binomial or Poisson glmer one, whose
+# deviance function is that of the fit without these rows (lme4 2.1.0,
+# difference 0 at the same parameters). lme4 counts these rows for a
+# negative binomial model and keeps the effect of a group left without an
+# observation in a Gamma one: those are refitted. A Gamma fit with other
+# weights than 0 and 1 has no R^2 either way (.nakagawa_var_d()).
+.nakagawa_needs_positive_refit <- function(fit, pos) {
+  if (is.null(pos) || !inherits(fit, "glmerMod")) {
+    return(FALSE)
   }
-  vars <- tryCatch(
-    suppressWarnings(suppressMessages(
-      insight::get_variance(fit, null_model = null_model, verbose = FALSE)
-    )),
-    error = function(e) NULL
-  )
-  var_d <- vars$var.residual
-  parts <- if (inherits(fit, "glmmTMB")) {
-    .nakagawa_parts_glmmTMB(fit)
-  } else {
-    .nakagawa_parts_merMod(fit)
-  }
-  if (is.null(parts) || length(var_d) != 1L || !is.finite(var_d)) {
-    return(.nakagawa_na())
-  }
-  total <- parts$var_f + parts$var_g + var_d
-  list(
-    marginal = parts$var_f / total,
-    conditional = (parts$var_f + parts$var_g) / total
-  )
+  fam <- stats::family(fit)
+  startsWith(fam$family, "Negative Binomial(") ||
+    (fam$family == "Gamma" &&
+      fam$link == "log" &&
+      all(stats::weights(fit)[pos] == 1))
 }
 
-# The R^2 of a fit with rows of weight 0 whose family is read by
-# performance: that of the same model refitted on its model frame without
-# these rows. performance takes the variance of the fixed part and the
-# mean of the random part over every row of the fit (insight 1.8.0,
-# .compute_variance_fixed() and .compute_variance_random()). The refit is
-# used only when its fixed effects are those of `fit`: where the engine
-# counts the rows of weight 0 in its estimates, there is no fit without
-# them to give the R^2 of, and the R^2 is left out with the cause, as it
-# is when the refit fails.
+# The R^2 of such a fit: that of the same model refitted on its model
+# frame without the rows of weight 0. The refit is used only when its fixed
+# effects are those of `fit`: where the engine counts the rows of weight 0
+# in its estimates, there is no fit without them to give the R^2 of, and
+# the R^2 is left out with the cause, as it is when the refit fails.
 .nakagawa_r2_positive_refit <- function(fit, pos) {
   refit <- .nakagawa_refit_on_rows(fit, pos)
   same <- !is.null(refit) &&
+    # Without the names: a term the refit reads off a column of the frame
+    # (`poly(age, 2)`) is named with backticks.
     isTRUE(all.equal(
-      .nakagawa_cond_fixef(refit),
-      .nakagawa_cond_fixef(fit),
+      unname(lme4::fixef(refit)),
+      unname(lme4::fixef(fit)),
       tolerance = 1e-4
     ))
   if (!same) {
@@ -2109,18 +1980,10 @@ validate_regression_frame <- function(frame) {
   .nakagawa_r2(refit)
 }
 
-# The fixed effects of the conditional part of a mixed fit, without their
-# names: a term the refit reads off a column of the frame (`poly(age, 2)`)
-# is named with backticks.
-.nakagawa_cond_fixef <- function(fit) {
-  fe <- tryCatch(lme4::fixef(fit), error = function(e) NULL)
-  unname(if (inherits(fit, "glmmTMB")) fe$cond else fe)
-}
-
-# `fit` refitted on the rows `rows` of its model frame, as the null model
-# is (.nakagawa_null_on_frame()): the terms read off the frame, its
-# weights and its offset, the rest of the call kept. NULL when the refit
-# fails.
+# The glmer fit `fit` refitted on the rows `rows` of its model frame, as
+# the null model is (.nakagawa_null_on_frame()): the terms read off the
+# frame, its weights and its offset, the rest of the call kept. NULL when
+# the refit fails.
 .nakagawa_refit_on_rows <- function(fit, rows) {
   tryCatch(
     suppressWarnings(suppressMessages({
@@ -2128,16 +1991,11 @@ validate_regression_frame <- function(frame) {
       resp <- .unused_column_name(".spicy_response.", names(data))
       data[[resp]] <- stats::model.response(data)
       data <- data[rows, , drop = FALSE]
-      f <- if (inherits(fit, "glmmTMB")) {
-        stats::formula(fit, component = "cond")
-      } else {
-        stats::formula(fit)
-      }
+      f <- stats::formula(fit)
       rhs <- .rhs_on_frame(f[[length(f)]], data)
-      cl <- stats::update(
-        fit,
-        stats::as.formula(paste(resp, "~", deparse1(rhs, backtick = TRUE))),
-        evaluate = FALSE
+      cl <- stats::update(fit, evaluate = FALSE)
+      cl$formula <- stats::as.formula(
+        paste(resp, "~", deparse1(rhs, backtick = TRUE))
       )
       cl$data <- data
       cl$weights <- stats::model.weights(data)
@@ -2148,17 +2006,6 @@ validate_regression_frame <- function(frame) {
         stats::model.offset(data)
       }
       cl$subset <- NULL
-      if (inherits(fit, "glmmTMB")) {
-        forms <- fit$modelInfo$allForm
-        for (part in c("ziformula", "dispformula")) {
-          given <- cl[[part]]
-          if (!is.null(given) && !"." %in% all.vars(given)) {
-            g <- forms[[part]]
-            g[[length(g)]] <- .rhs_on_frame(g[[length(g)]], data)
-            cl[[part]] <- g
-          }
-        }
-      }
       eval(cl, environment(stats::formula(fit)) %||% parent.frame())
     })),
     error = function(e) NULL
@@ -2231,125 +2078,183 @@ validate_regression_frame <- function(frame) {
   lp - off
 }
 
-# Engine dispatch. Returns NULL when no method applies, or a list
-# with the building blocks (var_f, var_g, family, link, sigma,
-# intercept_lp) consumed by .nakagawa_assemble().
+# The four variances of .nakagawa_r2() for a fit of each engine, or NULL.
 .nakagawa_components <- function(fit, pos = NULL) {
-  if (inherits(fit, "glmmTMB")) {
-    return(.nakagawa_components_glmmTMB(fit, pos))
+  var_d <- if (inherits(fit, "lme")) {
+    .mean_residual_variance(stats::sigma(fit)^2, fit)
+  } else if (inherits(fit, c("merMod", "glmmTMB"))) {
+    .nakagawa_var_d(fit)
   }
-  if (inherits(fit, "merMod")) {
-    return(.nakagawa_components_merMod(fit, pos))
+  # Before the variances of the two parts, which cost more.
+  if (is.null(var_d) || !is.finite(var_d)) {
+    return(NULL)
   }
-  if (inherits(fit, "lme")) {
-    return(.nakagawa_components_lme(fit))
+  parts <- if (inherits(fit, "lme")) {
+    .nakagawa_parts_lme(fit)
+  } else {
+    .nakagawa_parts(fit, pos)
   }
-  NULL
+  c(parts, var_d = var_d)
 }
 
-# Combine the components into the two R^2 values.
-.nakagawa_assemble <- function(comps) {
-  var_d <- .nakagawa_distribution_variance(comps)
-  if (!is.finite(var_d)) {
-    return(.nakagawa_na())
+# The distribution variance of a lme4 or glmmTMB fit, on the scale of its
+# link. NA for a family and a link without one:
+#   * identity: sigma^2 for the gaussian and the skew-normal, times
+#     nu / (nu - 2) for the t. With precision weights, the mean over the
+#     rows (.mean_residual_variance()).
+#   * binomial: the variance of the latent distribution of the link, the
+#     same whatever the number of trials of a row (Nakagawa et al. 2017,
+#     Table 2 p. 6). insight divides pi^2 / 3 by the mean number
+#     of trials, which moves the R^2 of a cbind() fit away from that of its
+#     expanded 0/1 rows (0.438 against 0.181, measured 2026-12-09).
+#   * Poisson with a square-root link: 1 / 4 (Table 1).
+#   * log link: ln(1 + Var(y) / E(y)^2), the lognormal approximation of
+#     Table 1, at the mean count of the null model (.nakagawa_lambda()).
+# Left out, among others (the frame of an ordinal glmmTMB fit asks for no
+# R^2, as that of clmm()):
+#   * the beta, ordered beta and beta-binomial. insight 1.7.0 applied the
+#     approximation of a log link to a logit link: the R^2 changed when y
+#     was recoded 1 - y (0.730 against 0.987), and the beta-binomial did
+#     not tend to the binomial (measured 2026-11-13, ADR
+#     dev/decisions/2026-11-13-nakagawa-r2-beta-families.md);
+#   * the Conway-Maxwell binomial, whose latent variance is unknown;
+#   * a gaussian family with a link, the Gamma with another link than the
+#     log and the inverse gaussian: sigma^2 is not on the scale of the link,
+#     and the R^2 of performance changes with the unit of the response
+#     (0.044 for y and 0.0005 for 10 y with gaussian("log")).
+#   * a weighted glmer() fit of a family with a scale: its sigma changes
+#     with the scale of the weights, its random variances with it.
+.nakagawa_var_d <- function(fit) {
+  fam <- tryCatch(stats::family(fit), error = function(e) NULL)
+  if (is.null(fam$family) || .nakagawa_dispersion_modelled(fit)) {
+    return(NA_real_)
   }
-  total <- comps$var_f + comps$var_g + var_d
-  if (!is.finite(total) || total <= 0) {
-    return(.nakagawa_na())
-  }
-  list(
-    marginal = comps$var_f / total,
-    conditional = (comps$var_f + comps$var_g) / total
-  )
-}
-
-# Link-scale distribution variance per Nakagawa et al. 2017 sec. 3.
-# Gaussian uses the residual sigma; non-Gaussian uses the closed-form
-# theoretical variance of the latent-link representation.
-.nakagawa_distribution_variance <- function(comps) {
-  fam <- comps$family
-  link <- comps$link
-
-  # Gaussian / Gaussian identity: residual variance from sigma(fit).
-  if (identical(fam, "gaussian")) {
-    sig <- comps$sigma
-    if (!is.finite(sig)) {
-      return(NA_real_)
-    }
-    return(sig^2)
-  }
-
-  # Binomial: the variance of the latent distribution of the link, the
-  # same whatever the number of trials of a row (Nakagawa et al. 2017,
-  # Table 2 p. 6: pi^2 / 3 for binomial(n, p) and for the Bernoulli).
-  # Only the observation-level variance of the delta method, 1 / (n p
-  # (1 - p)), depends on n. insight 1.7.0 divides pi^2 / 3 by the mean
-  # number of trials, which moved the R^2 of a cbind() fit away from that
-  # of its expanded 0/1 rows (0.438 against 0.181, measured 2026-12-09).
-  if (identical(fam, "binomial")) {
+  # glmer.nb() writes theta in the name of the family.
+  name <- sub("^Negative Binomial\\(.*$", "nbinom2", fam$family)
+  zi <- .has_zero_inflation(fit)
+  if (name == "binomial" && !zi) {
     return(switch(
-      link,
+      fam$link,
       logit = pi^2 / 3,
       probit = 1,
       cloglog = pi^2 / 6,
       NA_real_
     ))
   }
-
-  # Poisson log: lognormal approximation (Nakagawa et al. 2017
-  # sec. 3.6, "Observation-level log-normal approximation"). The
-  # baseline lambda is exp(intercept_null + 0.5 * var_g_null) where
-  # the intercept AND the random-effect variance come from the NULL
-  # model (random structure intact, fixed effects collapsed to ~ 1).
-  # Using var_g of the FULL model would underestimate var_g_null,
-  # because removing the fixed-effect predictors shifts unexplained
-  # variance into the random-effect component. insight uses var_g_null;
-  # we match it to keep the cross-validation tolerance at 1e-10.
-  if (identical(fam, "poisson") && identical(link, "log")) {
-    int_null <- comps$null_intercept
-    var_g_null <- comps$null_var_g
-    if (!is.finite(int_null) || !is.finite(var_g_null)) {
-      return(NA_real_)
-    }
-    lambda <- exp(int_null + 0.5 * var_g_null)
-    if (!is.finite(lambda) || lambda <= 0) {
-      return(NA_real_)
-    }
-    return(log1p(1 / lambda))
+  if (identical(fam$link, "identity") && !zi) {
+    s2 <- .mean_residual_variance(stats::sigma(fit)^2, fit)
+    return(switch(
+      name,
+      gaussian = ,
+      skewnormal = s2,
+      t = .t_variance(fit, s2),
+      NA_real_
+    ))
   }
-
-  NA_real_
+  if (inherits(fit, "glmerMod") && !is.null(.precision_weights(fit))) {
+    return(NA_real_)
+  }
+  if (identical(fam$link, "sqrt") && name == "poisson" && !zi) {
+    return(0.25)
+  }
+  if (!identical(fam$link, "log")) {
+    return(NA_real_)
+  }
+  s <- stats::sigma(fit)
+  if (name == "Gamma" && !zi) {
+    return(log1p(s^2)) # the same at any mean
+  }
+  # The variance of y at the mean m, by family. glmmTMB gives sigma() as
+  # phi of nbinom1 (m (1 + phi)), theta of nbinom2, the ratio of the
+  # variance to the mean of genpois, the standard deviation of a lognormal
+  # and 1 / sqrt(shape) of a Gamma; the second parameter of nbinom12 is
+  # kept on the log scale.
+  var_y <- switch(
+    sub("^truncated_", "", name),
+    poisson = function(m) m,
+    nbinom1 = function(m) m * (1 + s),
+    nbinom2 = function(m) m + m^2 / .nbinom2_theta(fit),
+    nbinom12 = function(m) m * (1 + s + m / exp(fit$fit$par[["psi"]])),
+    genpois = function(m) m * s,
+    compois = function(m) fam$variance(m, s),
+    tweedie = function(m) s * m^glmmTMB::family_params(fit)[[1L]],
+    lognormal = function(m) s^2,
+    Gamma = function(m) (s * m)^2
+  )
+  # The probability of a count of 0 before truncation.
+  p0 <- switch(
+    name,
+    truncated_poisson = function(m) exp(-m),
+    truncated_nbinom1 = function(m) (1 + s)^(-m / s),
+    truncated_nbinom2 = function(m) (1 + m / s)^-s,
+    if (!startsWith(name, "truncated_")) function(m) 0
+  )
+  if (is.null(var_y) || is.null(p0)) {
+    return(NA_real_)
+  }
+  null <- .nakagawa_null_fit(fit)
+  if (is.null(null)) {
+    spicy_warn(
+      .once_message("nakagawa_null_failed"),
+      class = "spicy_fallback",
+      spicy_once = "nakagawa_null_failed"
+    )
+    return(NA_real_)
+  }
+  w <- .nakagawa_row_weights(null)
+  m <- .nakagawa_lambda(null, w)
+  # Zero-truncated, then with a share p of zeros of another origin.
+  p_pos <- 1 - p0(m)
+  m_pos <- m / p_pos
+  cv2 <- (var_y(m) + m^2) / p_pos / m_pos^2 - 1
+  p <- 0
+  if (zi) {
+    p_zi <- stats::predict(null, type = "zprob")
+    p <- stats::weighted.mean(p_zi, w %||% rep(1, length(p_zi)))
+  }
+  log1p((cv2 + p) / (1 - p))
 }
 
+# The variance of a t distribution of squared scale `s2`, NA (infinite)
+# with 2 degrees of freedom or fewer.
+.t_variance <- function(fit, s2) {
+  nu <- glmmTMB::family_params(fit)[[1L]]
+  if (nu > 2) s2 * nu / (nu - 2) else NA_real_
+}
 
-# ---- Family-coverage gate ------------------------------------------------
+.nbinom2_theta <- function(fit) {
+  if (inherits(fit, "glmmTMB")) {
+    stats::sigma(fit)
+  } else {
+    lme4::getME(fit, "glmer.nb.theta")
+  }
+}
 
-# Return TRUE iff `fit`'s family is one our self-implementation covers:
-#   * gaussian   identity   (any link inverse becomes identity here)
-#   * binomial   logit / probit / cloglog, one trial a row or several
-#     (a cbind() response, proportions with weights), the variances
-#     weighted by the trials (.nakagawa_trials())
-#   * poisson    log
-# The Gaussian, the Bernoulli and the Poisson match
-# `performance::r2_nakagawa()` to 1e-10; a binomial with trials matches
-# it on its expanded 0/1 rows. Returns FALSE for negative binomial,
-# beta, Tweedie, dispersion models, zero-inflation: the caller falls
-# through to performance for those.
-.nakagawa_supported_family <- function(fit) {
-  fam <- tryCatch(stats::family(fit), error = function(e) NULL)
-  if (is.null(fam) || is.null(fam$family)) {
-    return(FALSE)
+.has_zero_inflation <- function(fit) {
+  zi <- if (inherits(fit, "glmmTMB")) fit$modelInfo$allForm$ziformula
+  !is.null(zi) && !identical(zi[[length(zi)]], 0)
+}
+
+# Does the dispersion of a glmmTMB fit depend on covariates? There is then
+# one distribution variance per row.
+.nakagawa_dispersion_modelled <- function(fit) {
+  disp <- if (inherits(fit, "glmmTMB")) fit$modelInfo$allForm$dispformula
+  !is.null(disp) && length(all.vars(disp[[length(disp)]])) > 0L
+}
+
+# The mean of y in the null model on the scale of the response, before any
+# inflation or truncation: exp(b0 + V / 2), where V is the total variance
+# of the random part (Nakagawa et al. 2017, eq. 5.8), the additive
+# overdispersion included. With random slopes it is the mean variance of
+# Johnson (2014), which a change of the origin of the slope variable leaves
+# as it is.
+.nakagawa_lambda <- function(null, w = NULL) {
+  fe <- lme4::fixef(null)
+  if (inherits(null, "glmmTMB")) {
+    fe <- fe$cond
   }
-  if (identical(fam$family, "gaussian")) {
-    return(TRUE)
-  }
-  if (identical(fam$family, "binomial")) {
-    return(fam$link %in% c("logit", "probit", "cloglog"))
-  }
-  if (identical(fam$family, "poisson") && identical(fam$link, "log")) {
-    return(TRUE)
-  }
-  FALSE
+  v <- .re_mean_variances(null, w)
+  exp(as.numeric(fe[1L]) + sum(v$variance) / 2)
 }
 
 # The trials of each row of a binomial fit. They weight the variance of
@@ -2369,7 +2274,16 @@ validate_regression_frame <- function(frame) {
   } else {
     stats::weights(fit)
   }
+  .weights_not_one(w)
+}
+
+# `w` as a numeric vector, NULL when it is empty or 1 for every row. The
+# weights of a lme4 fit made with `na.exclude` have an NA for each row left
+# out of the fit: they are dropped, the other values being those of the
+# fitted rows.
+.weights_not_one <- function(w) {
   w <- as.numeric(w)
+  w <- w[!is.na(w)]
   if (length(w) == 0L || all(w == 1)) NULL else w
 }
 
@@ -2406,8 +2320,7 @@ validate_regression_frame <- function(frame) {
   } else {
     stats::weights(fit)
   }
-  w <- as.numeric(w)
-  if (length(w) == 0L || all(w == 1)) NULL else w
+  .weights_not_one(w)
 }
 
 # The precision weights of a mixed model: the residual variance of row i is
@@ -2427,8 +2340,7 @@ validate_regression_frame <- function(frame) {
   ) {
     stats::weights(fit)
   }
-  w <- as.numeric(w)
-  if (length(w) == 0L || all(w == 1)) NULL else w
+  .weights_not_one(w)
 }
 
 # The residual variance of a mixed model with precision weights, averaged
@@ -2441,13 +2353,17 @@ validate_regression_frame <- function(frame) {
 }
 
 # The variance of `x` over the expanded rows: each value counted `w`
-# times, over sum(w) - 1 as stats::var() divides by n - 1.
+# times, with the N / (N - 1) of stats::var(). N is the number of expanded
+# rows, sum(w). Where the weights are fractions whose sum is below the
+# number of rows, N is that number: sum(w) - 1 would tend to 0, or be
+# negative.
 .nakagawa_wvar <- function(x, w = NULL) {
   if (is.null(w)) {
     return(as.numeric(stats::var(x)))
   }
   m <- sum(w * x) / sum(w)
-  sum(w * (x - m)^2) / (sum(w) - 1)
+  n <- max(sum(w), sum(w > 0))
+  sum(w * (x - m)^2) / sum(w) * n / (n - 1)
 }
 
 # The mean of the random-effect variance of each row, z_i W z_i', over
@@ -2458,194 +2374,78 @@ validate_regression_frame <- function(frame) {
 }
 
 
-# ---- Engine-specific component extractors --------------------------------
+# ---- The variances of the fixed and random parts -------------------------
 
-.nakagawa_components_merMod <- function(fit, pos = NULL) {
-  if (!requireNamespace("lme4", quietly = TRUE)) {
-    return(NULL)
-  }
-
-  # Self-impl covers Gaussian + binomial + Poisson(log). Anything else
-  # (negbinom, custom families) -> NULL so the caller falls through to
-  # performance::r2_nakagawa().
-  if (!.nakagawa_supported_family(fit)) {
-    return(NULL)
-  }
-  # With rows of weight 0, only the binomial and Poisson families, whose
-  # deviance function is that of the fit without these rows (lme4 2.1.0,
-  # difference 0 at the same parameters). The other families go to the
-  # refit check of .nakagawa_r2_positive_refit(): lme4 gives a gaussian
-  # family with a link a log-likelihood of -Inf, counts these rows for a
-  # negative binomial one, and keeps the effect of a group left without an
-  # observation in a Gamma or inverse gaussian fit.
-  if (
-    !is.null(pos) &&
-      !stats::family(fit)$family %in% c("binomial", "poisson")
-  ) {
-    # `pos` comes from the glmer frame alone, and the one family left here
-    # is the gaussian, whose glmer fit with rows of weight 0 is refused at
-    # the entry of its frame (.refuse_glmer_zero_weights()).
-    return(NULL) # nocov -- a guard for a later caller
-  }
-  parts <- .nakagawa_parts_merMod(fit, pos)
-  if (is.null(parts)) {
-    return(NULL)
-  }
-
-  fam <- stats::family(fit)
-  null <- .nakagawa_null_params(fit, fam)
-  list(
-    var_f = parts$var_f,
-    var_g = parts$var_g,
-    family = fam$family,
-    link = fam$link,
-    sigma = sqrt(.mean_residual_variance(stats::sigma(fit)^2, fit)),
-    intercept_lp = parts$intercept_lp,
-    null_intercept = null$intercept,
-    null_var_g = null$var_g
-  )
-}
-
-# The variances of the fixed and random parts of a merMod fit, whatever its
-# family, over its weighted rows (.nakagawa_row_weights()).
-.nakagawa_parts_merMod <- function(fit, pos = NULL) {
-  # Fixed-effect linear predictor (population-level, re.form = NA).
-  fix_lp <- tryCatch(stats::predict(fit, re.form = NA), error = function(e) {
-    NULL
-  })
-  if (is.null(fix_lp) || !any(is.finite(fix_lp))) {
-    return(NULL)
-  }
+# var_f, var_g and var_o of .nakagawa_r2() for a lme4 or glmmTMB fit, over
+# its weighted rows (.nakagawa_row_weights()). For glmmTMB they are those
+# of the conditional model.
+.nakagawa_parts <- function(fit, pos = NULL) {
+  fix_lp <- stats::predict(fit, re.form = NA, type = "link")
   fix_lp <- .nakagawa_drop_offset(fix_lp[!is.na(fix_lp)], fit)
-  if (is.null(fix_lp)) {
-    return(NULL) # nocov -- the offset has a value per fitted row
-  }
   w <- .nakagawa_row_weights(fit, pos)
-  if (!is.null(w) && length(w) != length(fix_lp)) {
-    return(NULL) # nocov -- the trials are those of the fitted rows
-  }
-  var_f <- .nakagawa_wvar(fix_lp, w)
-  if (!is.finite(var_f)) {
-    return(NULL) # nocov -- variance of a finite linear predictor is finite
-  }
-
-  # Random-effect variance contribution: sum_g mean_i(z_i W_g z_i^T).
-  # VarCorr() keys by grouping factor (e.g. "Subject"); mmList() keys
-  # by the full term "<RHS> | <group>". Match them via the trailing
-  # "| group" segment so (1 | g) and (x | g) both map to grouping g.
-  vc <- tryCatch(lme4::VarCorr(fit), error = function(e) NULL)
-  # lme4 evaluates the term `a:b` of a nested grouping `(1 | a/b)` on the
-  # data while building mmList: with numeric `a` and `b`, `:` warns
-  # ("numerical expression has n elements"). The matrices it returns do
-  # not depend on that value (the table equals that of the factors), so
-  # that one warning, raised by `:`, is muffled; any other passes.
-  mm_list <- tryCatch(
-    withCallingHandlers(
-      lme4::getME(fit, "mmList"),
-      warning = function(w) {
-        cl <- conditionCall(w)
-        if (is.call(cl) && identical(cl[[1L]], as.name(":"))) {
-          invokeRestart("muffleWarning")
-        }
-      }
-    ),
-    error = function(e) NULL
+  re <- .re_mean_variances(fit, w)
+  list(
+    var_f = .nakagawa_wvar(fix_lp, w),
+    var_g = sum(re$variance[!re$per_row]),
+    var_o = sum(re$variance[re$per_row])
   )
-  if (is.null(vc) || is.null(mm_list)) {
-    return(NULL) # nocov -- VarCorr / mmList present for a fitted merMod
-  }
-  # Build group_for_mm: each mmList name parsed to its grouping factor.
-  group_for_mm <- vapply(
-    names(mm_list),
-    function(nm) {
-      parts <- strsplit(nm, "\\|", fixed = FALSE)[[1L]]
-      if (length(parts) < 2L) {
-        return(NA_character_) # nocov -- mmList names always contain a "| group" segment
-      }
-      trimws(parts[length(parts)])
-    },
-    character(1)
-  )
-  var_g <- 0
-  for (g in names(vc)) {
-    W <- as.matrix(vc[[g]]) # random-effect covariance matrix
-    idx <- which(group_for_mm == g)
-    if (length(idx) == 0L) {
-      return(NULL) # nocov -- every VarCorr group has a matching mmList entry
-    }
-    # Per-group contribution: sum over mmList entries assigned to g.
-    for (k in idx) {
-      Z <- as.matrix(mm_list[[k]])
-      # The per-term mmList entry has columns matching the RHS of the
-      # random-effect formula; W is keyed by the same columns.
-      cols <- intersect(colnames(W), colnames(Z))
-      if (length(cols) == 0L) {
-        return(NULL) # nocov -- W and Z share random-effect column names by construction
-      }
-      W_sub <- W[cols, cols, drop = FALSE]
-      Z_sub <- Z[, cols, drop = FALSE]
-      if (!is.null(w) && length(w) != nrow(Z_sub)) {
-        return(NULL) # nocov -- Z has a row per fitted row
-      }
-      var_g <- var_g + .nakagawa_wmean_quad(Z_sub, W_sub, w)
-    }
-  }
-  if (!is.finite(var_g)) {
-    return(NULL) # nocov -- accumulated random-effect variance is finite
-  }
-  list(var_f = var_f, var_g = var_g, intercept_lp = mean(fix_lp))
 }
 
-# Refit the null model (random structure intact, fixed effects ~ 1, no
-# offset) and return its intercept + random-effect variance on the link
-# scale.
-# Used by the Poisson distribution-variance formula (Nakagawa et al.
-# 2017 sec. 3.6, "Observation-level log-normal approximation"). Returns
-# a list of NAs when not needed (Gaussian, Bernoulli -- the formula
-# doesn't depend on the null model) or when the refit fails.
-#
-# Note. `update(fit, . ~ 1)` strips the random part for lme4 fits
-# ("No random effects terms specified" error). Rebuild the formula as
-# `~ 1 + (re | g)` preserving the original random structure.
-.nakagawa_null_params <- function(fit, fam) {
-  na_pair <- list(intercept = NA_real_, var_g = NA_real_)
-  if (!identical(fam$family, "poisson")) {
-    return(na_pair)
+# For each random term of a lme4 or glmmTMB fit: `variance`, the mean of
+# z_i W z_i' over the rows (weighted by `w`), and `per_row`, whether its
+# grouping factor has one level per row. The terms are read by position in
+# the design the engine fitted, whose columns run over the terms, then over
+# the levels of the grouping factor, then over the coefficients of the
+# term: two terms can have the same grouping factor, and a nested grouping
+# or a covariance structure (`g/b`, `||`, `ar1()`) is not read off the
+# formula.
+.re_mean_variances <- function(fit, w = NULL) {
+  if (inherits(fit, "glmmTMB")) {
+    Z <- fit$obj$env$data$Z
+    vcov <- glmmTMB::VarCorr(fit)$cond
+    blocks <- fit$modelInfo$reStruc$condReStruc
+    size <- vapply(blocks, function(b) as.numeric(b$blockSize), numeric(1))
+    levels <- vapply(blocks, function(b) as.numeric(b$blockReps), numeric(1))
+  } else {
+    Z <- lme4::getME(fit, "Z")
+    vcov <- lme4::VarCorr(fit)
+    size <- lengths(lme4::getME(fit, "cnms"))
+    levels <- diff(lme4::getME(fit, "Gp")) / size
   }
-  null_fit <- .nakagawa_null_fit(fit)
-  if (is.null(null_fit)) {
-    return(na_pair)
-  }
-  .nakagawa_null_params_of(null_fit)
+  stopifnot(
+    sum(size * levels) == ncol(Z),
+    vapply(vcov, nrow, integer(1)) == size,
+    is.null(w) || length(w) == nrow(Z)
+  )
+  first <- cumsum(c(0, size * levels))
+  variance <- vapply(
+    seq_along(vcov),
+    function(i) {
+      # The row of each observation in the design of the term: its values
+      # are in the columns of its own level, 0 in those of the others.
+      z <- vapply(
+        seq_len(size[i]),
+        function(k) {
+          cols <- first[i] + seq(k, by = size[i], length.out = levels[i])
+          as.numeric(Z[, cols, drop = FALSE] %*% rep(1, levels[i]))
+        },
+        numeric(nrow(Z))
+      )
+      W <- matrix(as.numeric(vcov[[i]]), size[i])
+      .nakagawa_wmean_quad(matrix(z, nrow(Z)), W, w)
+    },
+    numeric(1)
+  )
+  list(variance = variance, per_row = unname(levels == nrow(Z)))
 }
 
 # The null model of `fit`: its random structure, an intercept, no offset.
 # NULL when the refit fails.
 .nakagawa_null_fit <- function(fit) {
-  bars <- tryCatch(
-    (.re_findbars(stats::formula(fit))),
-    error = function(e) NULL
-  )
-  if (is.null(bars) || length(bars) == 0L) {
-    return(NULL) # nocov -- a mixed-effects fit always has random-effect bars
-  }
-  null_rhs <- paste0(
-    "1 + ",
-    paste(
-      vapply(
-        bars,
-        function(b) {
-          # deparse1(), not deparse(): a long random-effect bar
-          # deparses to a multi-line character vector, which would
-          # violate the vapply `character(1)` contract and throw
-          # (silently bypassing native Nakagawa R^2). deparse1()
-          # collapses to a single string. R >= 4.0 (Depends 4.1).
-          paste0("(", deparse1(b), ")")
-        },
-        character(1)
-      ),
-      collapse = " + "
-    )
+  # deparse1(), not deparse(): a long term takes several lines.
+  null_rhs <- paste(
+    c("1", vapply(.re_terms_of(stats::formula(fit)), deparse1, character(1))),
+    collapse = " + "
   )
   on_frame <- .nakagawa_null_on_frame(fit, null_rhs)
   if (!is.null(on_frame)) {
@@ -2676,6 +2476,7 @@ validate_regression_frame <- function(frame) {
   tryCatch(
     suppressWarnings(suppressMessages({
       cl <- stats::update(fit, null_formula, offset = NULL, evaluate = FALSE)
+      cl$formula <- null_formula
       eval(cl, environment(stats::formula(fit)) %||% parent.frame())
     })),
     error = function(e) NULL
@@ -2702,6 +2503,9 @@ validate_regression_frame <- function(frame) {
         deparse1(.rhs_on_frame(str2lang(null_rhs), data), backtick = TRUE)
       ))
       cl <- stats::update(fit, null_formula, evaluate = FALSE)
+      # As written: update() puts `diag(x | g)` in parentheses, which
+      # lme4 does not read back.
+      cl$formula <- null_formula
       cl$data <- data
       cl$weights <- stats::model.weights(data)
       cl$offset <- NULL
@@ -2728,88 +2532,38 @@ validate_regression_frame <- function(frame) {
   )
 }
 
-# The intercept and the random-intercept variance of a null fit.
-.nakagawa_null_params_of <- function(null_fit) {
-  na_pair <- list(intercept = NA_real_, var_g = NA_real_)
-  fe <- tryCatch(lme4::fixef(null_fit), error = function(e) NULL)
-  # glmmTMB gives the coefficients and the variances of each part of the
-  # model: the conditional part is the one of the formula.
-  if (inherits(null_fit, "glmmTMB")) {
-    fe <- fe$cond
+# The random terms of a formula as they are written, the covariance
+# structure of glmmTMB and lme4 included: `(x | g)`, `diag(x | g)`,
+# `ar1(t + 0 | g)`. findbars() gives the bar without its structure. lme4
+# writes `(x || g)` as `((1 | g) + (0 + x | g))`.
+.re_terms_of <- function(f) {
+  is_call_of <- function(e, names) {
+    is.call(e) && deparse1(e[[1L]]) %in% names
   }
-  if (is.null(fe) || length(fe) == 0L) {
-    return(na_pair) # nocov -- the null "~ 1 + (re|g)" fit always has an intercept
-  }
-  int <- as.numeric(fe[1L])
-  # Random-effect variance of the null model for the Poisson lognormal
-  # baseline lambda = exp(intercept_null + 0.5 * var_g_null). Nakagawa
-  # et al. (2017) / insight use the null model's random-INTERCEPT
-  # variance -- the (Intercept),(Intercept) diagonal of each grouping
-  # factor's VarCorr block, summed across grouping factors -- NOT the
-  # full design-averaged Z W Z' / n accumulation used for var_g of the
-  # FULL model. The two coincide for a plain (1 | g) structure (where
-  # the only random term IS the intercept) but diverge for random-slope
-  # structures: the ZWZ'/n form over-counts by folding in the slope
-  # variance and intercept-slope covariance, inflating lambda and
-  # corrupting the distribution variance. Verified to reproduce
-  # performance::r2_nakagawa() to ~1e-16 on (x | g) Poisson fits.
-  vc_null <- tryCatch(lme4::VarCorr(null_fit), error = function(e) NULL)
-  if (inherits(null_fit, "glmmTMB")) {
-    vc_null <- vc_null$cond
-  }
-  if (is.null(vc_null)) {
-    return(list(intercept = int, var_g = NA_real_)) # nocov -- VarCorr present for the converged null fit
-  }
-  var_g_null <- 0
-  for (g in names(vc_null)) {
-    W <- as.matrix(vc_null[[g]])
-    int_col <- match("(Intercept)", colnames(W))
-    if (is.na(int_col)) {
-      next # nocov -- the rebuilt "1 + (re|g)" null model always carries a random intercept
+  walk <- function(e) {
+    if (is_call_of(e, c("+", "-")) && length(e) == 3L) {
+      return(c(walk(e[[2L]]), walk(e[[3L]])))
     }
-    var_g_null <- var_g_null + W[int_col, int_col]
+    if (!is.call(e) || length(e) < 2L || is_call_of(e, "I")) {
+      return(NULL)
+    }
+    if (is_call_of(e[[2L]], c("|", "||"))) {
+      return(list(e))
+    }
+    if (is_call_of(e, "(")) walk(e[[2L]])
   }
-  list(intercept = int, var_g = var_g_null)
+  walk(f[[length(f)]])
 }
 
-.nakagawa_components_lme <- function(fit) {
-  if (!requireNamespace("nlme", quietly = TRUE)) {
-    return(NULL)
-  }
-  # nlme::lme is Gaussian / identity in the standard interface.
-  # Fixed-effect linear predictor: level = 0 -> population-level.
-  fix_lp <- tryCatch(stats::predict(fit, level = 0), error = function(e) NULL)
-  if (is.null(fix_lp) || !any(is.finite(fix_lp))) {
-    return(NULL) # nocov -- predict(level=0) is finite for a converged lme
-  }
+.nakagawa_parts_lme <- function(fit) {
+  # level = 0: the fixed part.
+  fix_lp <- stats::predict(fit, level = 0)
   w <- .nakagawa_row_weights(fit)
-  var_f <- .nakagawa_wvar(fix_lp, w)
-  if (!is.finite(var_f)) {
-    return(NULL) # nocov -- variance of a finite linear predictor is finite
-  }
-
-  # Random-effect variance: sum_g mean_i(z_i W_g z_i^T).
-  vc <- tryCatch(.lme_random_covariance_matrices(fit), error = function(e) NULL)
-  if (is.null(vc)) {
-    return(NULL) # nocov -- reStruct-derived covariance matrices are recoverable for a fitted lme
-  }
-  var_g <- tryCatch(
-    .lme_re_variance_contribution(fit, vc, w),
-    error = function(e) NA_real_
-  )
-  if (!is.finite(var_g)) {
-    return(NULL) # nocov -- accumulated random-effect variance is finite
-  }
-
+  vc <- .lme_random_covariance_matrices(fit)
   list(
-    var_f = var_f,
-    var_g = var_g,
-    family = "gaussian",
-    link = "identity",
-    sigma = sqrt(.mean_residual_variance(stats::sigma(fit)^2, fit)),
-    intercept_lp = mean(fix_lp),
-    null_intercept = NA_real_,
-    null_var_g = NA_real_ # not needed for Gaussian
+    var_f = .nakagawa_wvar(fix_lp, w),
+    var_g = .lme_re_variance_contribution(fit, vc, w),
+    var_o = 0
   )
 }
 
@@ -2855,177 +2609,4 @@ validate_regression_frame <- function(frame) {
     total <- total + .nakagawa_wmean_quad(Z, W, w)
   }
   total
-}
-
-# glmmTMB: implemented via the engine's own VarCorr + model.matrix
-# infrastructure for the conditional model. zero-inflation and
-# multi-level dispersion components are NOT included (Nakagawa et al.
-# 2017 only formalizes the standard one-level case); fits with active
-# zi / dispformula components return NA gracefully.
-.nakagawa_components_glmmTMB <- function(fit, pos = NULL) {
-  if (!requireNamespace("glmmTMB", quietly = TRUE)) {
-    return(NULL)
-  }
-
-  # Self-impl families only; fall through to performance otherwise.
-  if (!.nakagawa_supported_family(fit)) {
-    return(NULL)
-  }
-  # Refuse zero-inflated / dispformula models (Nakagawa formulas don't
-  # cover these without the extra components performance handles).
-  zi_form <- tryCatch(
-    stats::formula(fit, component = "zi"),
-    error = function(e) NULL
-  )
-  disp_form <- tryCatch(
-    stats::formula(fit, component = "disp"),
-    error = function(e) NULL
-  )
-  # The zi formula is one-sided (`~0` without zero-inflation): its
-  # right-hand side is its second element.
-  if (
-    !is.null(zi_form) &&
-      length(zi_form) >= 2L &&
-      !identical(deparse(zi_form[[length(zi_form)]]), "0")
-  ) {
-    return(NULL)
-  }
-  if (
-    !is.null(disp_form) &&
-      length(disp_form) >= 2L &&
-      !identical(deparse(disp_form[[length(disp_form)]]), "1") &&
-      !identical(deparse(disp_form[[length(disp_form)]]), "")
-  ) {
-    # ~1 is the default flat dispersion -- fine. Anything else: bail.
-    if (length(all.vars(disp_form)) > 0L) return(NULL)
-  }
-  parts <- .nakagawa_parts_glmmTMB(fit, pos)
-  if (is.null(parts)) {
-    return(NULL) # nocov -- each part is defined for a fitted glmmTMB
-  }
-
-  fam <- stats::family(fit)
-  null <- .nakagawa_null_params(fit, fam)
-  list(
-    var_f = parts$var_f,
-    var_g = parts$var_g,
-    family = fam$family,
-    link = fam$link,
-    sigma = tryCatch(stats::sigma(fit), error = function(e) NA_real_),
-    intercept_lp = parts$intercept_lp,
-    null_intercept = null$intercept,
-    null_var_g = null$var_g
-  )
-}
-
-# The variances of the fixed and random parts of the conditional model of a
-# glmmTMB fit, whatever its family, over its weighted rows
-# (.nakagawa_row_weights()).
-.nakagawa_parts_glmmTMB <- function(fit, pos = NULL) {
-  # Conditional fixed-effect linear predictor.
-  fix_lp <- tryCatch(
-    stats::predict(fit, re.form = NA, type = "link"),
-    error = function(e) NULL
-  )
-  if (is.null(fix_lp) || !any(is.finite(fix_lp))) {
-    return(NULL) # nocov -- conditional predict is finite for a converged glmmTMB
-  }
-  fix_lp <- .nakagawa_drop_offset(fix_lp[!is.na(fix_lp)], fit)
-  if (is.null(fix_lp)) {
-    return(NULL) # nocov -- the offset has a value per fitted row
-  }
-  w <- .nakagawa_row_weights(fit, pos)
-  if (!is.null(w) && length(w) != length(fix_lp)) {
-    return(NULL) # nocov -- the trials are those of the fitted rows
-  }
-  var_f <- .nakagawa_wvar(fix_lp, w)
-  if (!is.finite(var_f)) {
-    return(NULL) # nocov -- variance of a finite linear predictor is finite
-  }
-
-  # Random-effect variance: glmmTMB::VarCorr()$cond is a list of
-  # grouping-factor covariance matrices on the variance scale. We
-  # reconstruct the per-group random-effect model matrix from the
-  # right-hand side of each random-effect formula in formula(fit).
-  vc <- tryCatch(glmmTMB::VarCorr(fit), error = function(e) NULL)
-  if (is.null(vc) || is.null(vc$cond)) {
-    return(NULL) # nocov -- VarCorr$cond is present for a fitted glmmTMB
-  }
-  var_g <- tryCatch(
-    .glmmTMB_re_variance_contribution(fit, vc$cond, w),
-    error = function(e) NA_real_
-  )
-  if (!is.finite(var_g)) {
-    return(NULL) # nocov -- accumulated random-effect variance is finite
-  }
-  list(var_f = var_f, var_g = var_g, intercept_lp = mean(fix_lp))
-}
-
-# Per-grouping random-effect variance contribution for glmmTMB. Builds
-# the per-row random-effect model matrix from the random-effect formula
-# (RHS of each (...|group) term in formula(fit, component = "cond")).
-# `w`: the weights of the rows (.nakagawa_row_weights()), or NULL.
-.glmmTMB_re_variance_contribution <- function(fit, vc_cond, w = NULL) {
-  data <- tryCatch(stats::model.frame(fit), error = function(e) NULL)
-  if (is.null(data)) {
-    return(NA_real_) # nocov -- model.frame succeeds for a fitted glmmTMB
-  }
-  # lme4-style parser: pick (..|group) terms from the conditional formula.
-  full_formula <- stats::formula(fit, component = "cond")
-  re_terms <- .extract_re_terms(full_formula)
-  if (length(re_terms) == 0L) {
-    return(NA_real_) # nocov -- a mixed-effects fit always has >= 1 random-effect term
-  }
-  n <- stats::nobs(fit)
-  total <- 0
-  for (g in names(vc_cond)) {
-    W <- as.matrix(vc_cond[[g]])
-    # Find the random-effect formula whose RHS-group matches g.
-    re_form <- re_terms[[g]]
-    if (is.null(re_form)) {
-      next # nocov -- every VarCorr$cond group has a matching parsed random-effect term
-    }
-    Z <- tryCatch(
-      stats::model.matrix(re_form, data = data),
-      error = function(e) NULL
-    )
-    if (is.null(Z) || nrow(Z) != n || (!is.null(w) && length(w) != n)) {
-      return(NA_real_) # nocov -- Z is built from the same n-row model data
-    }
-    total <- total + .nakagawa_wmean_quad(Z, W, w)
-  }
-  total
-}
-
-# Walk a (lme4-style) formula and return a named list of random-effect
-# formulas (one per grouping factor), keyed by grouping factor name.
-# `(slope | group)` -> list(group = ~ slope), `(1 | group)` -> list(group = ~ 1).
-.extract_re_terms <- function(formula) {
-  rhs <- formula[[length(formula)]]
-  out <- list()
-  walk <- function(node) {
-    if (length(node) == 1L) {
-      return(invisible(NULL))
-    }
-    op <- as.character(node[[1L]])
-    if (op == "(" && length(node) == 2L) {
-      walk(node[[2L]])
-      return(invisible(NULL))
-    }
-    if (op %in% c("+", "*", ":")) {
-      for (k in 2:length(node)) {
-        walk(node[[k]])
-      }
-      return(invisible(NULL))
-    }
-    if (op == "|") {
-      slope_expr <- node[[2L]]
-      group_expr <- node[[3L]]
-      slope_f <- stats::as.formula(call("~", slope_expr))
-      group <- deparse(group_expr)
-      out[[group]] <<- slope_f
-    }
-  }
-  walk(rhs)
-  out
 }

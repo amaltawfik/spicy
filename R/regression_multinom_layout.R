@@ -147,13 +147,10 @@
 
   ref <- frame$info$extras$reference_outcome %||% NA_character_
   lev <- frame$info$extras$response_levels %||% present
-  # Matrix-response multinom (cbind of counts) has fit$lev = NULL, so
-  # response_levels arrives as character(0) -- which %||% does NOT
-  # catch. Fall back to the levels actually present in the coefs, and
-  # refuse an empty explode outright (NULL -> the orchestrator keeps
-  # the rows layout) rather than render a silently empty table.
+  # character(0), which %||% does not catch: fall back to the levels of
+  # the coefficients rather than render an empty table.
   if (!length(lev)) {
-    lev <- present
+    lev <- present # nocov -- a fit has its levels, or the lab of a matrix
   }
   cats <- c(setdiff(lev, ref), if (!is.na(ref) && ref %in% present) ref)
   # A selection model: the outcome equation first, as the title names its

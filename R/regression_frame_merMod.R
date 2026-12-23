@@ -615,9 +615,8 @@ inform_lmertest_hint <- function() {
   re <- .merMod_random_effects(fit, re_ci = re_ci, ci_level = ci_level)
 
   # Fit statistics. r_squared / adj_r_squared / pseudo_r2 are NA for
-  # mixed-effects models (classical R^2 is not defined). Phase 7c9a:
-  # populate r2_marginal / r2_conditional via Nakagawa & Schielzeth
-  # (2013) when the `performance` package is available. sigma is
+  # mixed-effects models (classical R^2 is not defined): r2_marginal and
+  # r2_conditional are those of Nakagawa (.nakagawa_r2()). sigma is
   # the residual SD from lme4::sigma() (Inf for poisson glmer because
   # the dispersion is fixed at 1; in practice sigma() returns NaN).
   log_lik <- as.numeric(stats::logLik(fit))
@@ -921,7 +920,9 @@ inform_lmertest_hint <- function() {
 
   # Last, so every row above carries its final values: put each
   # grouping factor's rows back together (see .merMod_order_blocks).
-  vc_df <- .merMod_order_blocks(vc_df, names(vc))
+  factors <- names(lme4::getME(fit, "cnms"))
+  vc_df <- .re_factor_names(vc_df, names(vc), factors)
+  vc_df <- .merMod_order_blocks(vc_df, unique(vc_df$group))
 
   icc <- .merMod_icc(vc_df, fit = fit)
 
@@ -955,7 +956,10 @@ inform_lmertest_hint <- function() {
   for (group in names(vc)) {
     g_vc <- vc[[group]]
     corr_mat <- attr(g_vc, "correlation")
-    if (is.null(corr_mat) || nrow(corr_mat) < 2L) {
+    # `diag(x | g)` has no correlation to show (lme4 >= 2.0-0).
+    if (
+      is.null(corr_mat) || nrow(corr_mat) < 2L || inherits(g_vc, "vcmat_diag")
+    ) {
       next
     }
     nms <- rownames(corr_mat)
@@ -985,6 +989,19 @@ inform_lmertest_hint <- function() {
   )
 }
 
+
+# The rows of a variance-components table under the name of their grouping
+# factor, `factors`, in the order of `keys`, the names of VarCorr(): two
+# terms on one factor, such as those of `(x || g)`, are "g" and "g.1" there.
+# The names are kept as they are where two rows would become the same.
+.re_factor_names <- function(vc_df, keys, factors) {
+  i <- match(vc_df$group, keys)
+  group <- ifelse(is.na(i), vc_df$group, factors[i])
+  if (!anyDuplicated(paste(group, vc_df$term, sep = "\r"))) {
+    vc_df$group <- group
+  }
+  vc_df
+}
 
 # Row order of the variance-component block: every row of one grouping
 # factor together, the factors in lme4's own VarCorr order, the residual
@@ -1613,12 +1630,14 @@ inform_lmertest_hint <- function() {
     return(NA_real_) # nocov
   }
 
+  # The residual variance of a glmer fit with a link, gaussian("log"), is
+  # on the scale of the response, the random variance on that of the link.
   resid_row <- vc_df[vc_df$group == "Residual", , drop = FALSE]
-  var_e <- if (nrow(resid_row) == 1L) {
+  var_e <- if (nrow(resid_row) == 1L && !inherits(fit, "glmerMod")) {
     .mean_residual_variance(resid_row$variance[1L], fit)
   } else {
     # Non-Gaussian: link-scale distribution variance.
-    .merMod_link_distribution_variance(fit, var_r)
+    .merMod_link_distribution_variance(fit)
   }
   if (!is.finite(var_e) || var_r + var_e <= 0) {
     return(NA_real_)
@@ -1657,47 +1676,15 @@ inform_lmertest_hint <- function() {
 }
 
 
-# Phase 7c10: link-scale distribution variance for non-Gaussian merMod
-# fits, used as the "residual" term in the adjusted ICC formula
-# (Nakagawa et al. 2017). Returns NA when the family/link pair is not
-# covered by the closed-form formulas.
-.merMod_link_distribution_variance <- function(fit, var_random) {
-  if (is.null(fit)) {
-    return(NA_real_)
-  }
-  fam <- tryCatch(stats::family(fit), error = function(e) NULL)
-  if (is.null(fam)) {
-    return(NA_real_) # nocov
-  }
-  if (identical(fam$family, "binomial")) {
-    # The variance of the latent distribution of the link, whatever the
-    # number of trials of a row, a cbind() response included (Nakagawa
-    # et al. 2017, Table 2 p. 6; .nakagawa_distribution_variance()): the
-    # ICC of a cbind() fit is that of its expanded 0/1 rows.
-    return(switch(
-      fam$link,
-      logit = pi^2 / 3,
-      probit = 1,
-      cloglog = pi^2 / 6,
-      NA_real_
-    ))
-  }
-  if (identical(fam$family, "poisson") && identical(fam$link, "log")) {
-    # Lognormal approximation. Delegate to the shared null-model
-    # helper in regression_frame.R so the ICC and R^2 paths use the
-    # exact same intercept_null + var_g_null (cross-validation against
-    # insight::.variance_distributional() is tight: 1e-10).
-    null <- .nakagawa_null_params(fit, fam)
-    if (!is.finite(null$intercept) || !is.finite(null$var_g)) {
-      return(NA_real_) # nocov
-    }
-    lambda <- exp(null$intercept + 0.5 * null$var_g)
-    if (!is.finite(lambda) || lambda <= 0) {
-      return(NA_real_) # nocov
-    }
-    return(log1p(1 / lambda))
-  }
-  NA_real_
+# The residual term of the adjusted ICC of a glmer fit (Nakagawa et al.
+# 2017): the distribution variance of its R^2 (.nakagawa_var_d()), given
+# for the binomial family and for the Poisson with a log link. NA for the
+# others.
+.merMod_link_distribution_variance <- function(fit) {
+  fam <- if (inherits(fit, "merMod")) stats::family(fit)
+  covered <- identical(fam$family, "binomial") ||
+    (identical(fam$family, "poisson") && identical(fam$link, "log"))
+  if (covered) .nakagawa_var_d(fit) else NA_real_
 }
 
 

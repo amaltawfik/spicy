@@ -9,6 +9,9 @@ spicy lisait `~a + b` comme les cellules des deux variables. sandwich et
 fixest lisent la même formule comme deux regroupements croisés
 (Cameron, Gelbach et Miller 2011). Le message donne l'écriture des
 cellules, `~a:b`, et dit que le regroupement croisé n'est pas calculé ici.
+Une formule d'un seul terme qui ne nomme pas de variable (`~I(a > 4)`,
+`~a | b`, `~1`) est refusée aussi : `~I(a > 4)` donnait deux grappes sans
+le dire.
 Un ajustement fixest à deux regroupements garde sa variance si `vcov` reste
 à sa valeur par défaut. Contrôle : `~r:smoke` égale
 `interaction(r, smoke)`.
@@ -41,11 +44,12 @@ pour le même modèle. spicy prend la moyenne pondérée de σ²/wᵢ, soit σ²
 le poids moyen, et pondère la variance de la partie fixe. Le R² ne dépend
 plus de l'échelle, égale celui du modèle jumeau
 `lme(weights = varFixed())` et s'approche du R² du `lm()` pondéré. L'ICC
-suit la même règle. performance garde σ² : l'aide dit que les valeurs
-diffèrent. Pour Poisson, binomial négatif et les familles de glmmTMB, les
+suit la même règle. performance garde σ². Pour Poisson, binomial négatif et les familles de glmmTMB, les
 poids sont des effectifs, et le R² égale celui des lignes répétées. Un
 `glmer()` Gamma pondéré ne montre pas de R² : aucune des deux lectures ne
 se vérifie.
+
+Le calcul entier est décrit dans `2026-12-23-r2-nakagawa-natif.md`.
 
 ## 5. McFadden d'un `feglm()` à famille continue
 
@@ -74,6 +78,9 @@ loin que le point approuvé, qui demandait de retirer McFadden.
   Les lignes d'AME d'un facteur portaient son nom sans niveau, et le
   modèle nul du pseudo-R² était ajusté sur des données relues. Seul le
   `polr()` sans `Hess = TRUE` l'était jusqu'ici.
+- `ame_type = "sd"` : l'écart-type d'un ajustement groupé à nombre d'essais
+  constant se prend sur les essais, comme quand ce nombre varie.
+- Les messages sur un levier de 1 nomment les lignes concernées.
 - `vcov = "HC0"` et `"HC1"` avec un levier de 1 : l'avertissement brut de
   sandwich est remplacé par une phrase de spicy, qui dit que l'erreur type
   du terme concerné est trop petite.

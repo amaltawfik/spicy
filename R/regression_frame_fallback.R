@@ -63,8 +63,8 @@
 
 # The subclasses refused by name (.inherited_subclass_reason()) that
 # `fallback` can build, and the tidiers that give the estimates, standard
-# errors and p-values of their `summary()` and the interval of that test.
-# Compared on 2026-12-23
+# errors and p-values of their `summary()` and the interval of that test
+# (for gnm, that of the profile likelihood). Compared on 2026-12-23
 # (dev/decisions/2026-12-23-sous-classes-fallback.md). Not in the list, and
 # refused under `fallback` too: a class that has a supported way to fit the
 # same model, and one that no tidier reads right (lm.beta and lmp: wrong
@@ -118,6 +118,16 @@
     return(fit)
   }
   structure(list(fit = fit), class = "spicy_tidied_fit")
+}
+
+# The fit itself, whether or not .as_tidied_fit() wrapped it, and the class
+# the messages name it by.
+.untidied_fit <- function(fit) {
+  if (inherits(fit, "spicy_tidied_fit")) fit$fit else fit
+}
+
+.fit_class <- function(fit) {
+  class(.untidied_fit(fit))[1L]
 }
 
 # The requests a fallback model refuses, before any frame is built: each
@@ -181,12 +191,12 @@
 
 # The number of observations of a fit read by its tidier. nobs() counts the
 # events of a Cox model, and one row per category of a brglm2 categorical
-# fit, whose logLik() holds the number of observations.
+# fit, whose logLik() holds the sum of the weights.
 .fallback_nobs <- function(fit) {
   if (inherits(fit, "coxph")) {
     fit$n
   } else if (inherits(fit, "brmultinom")) {
-    attr(stats::logLik(fit), "nobs")
+    nrow(stats::model.frame(fit))
   } else {
     stats::nobs(fit)
   }
@@ -199,9 +209,7 @@
 
 # The frame of a fit read by its tidier.
 .fallback_frame <- function(fit, fallback, ci_level = 0.95, ...) {
-  if (inherits(fit, "spicy_tidied_fit")) {
-    fit <- fit$fit
-  }
+  fit <- .untidied_fit(fit)
   label <- .FALLBACK_TIDIERS[[fallback]]
   fail <- function(msg) {
     spicy_abort(
@@ -228,6 +236,11 @@
   if (!is.na(test)) {
     names(td)[names(td) == test] <- "statistic"
   }
+  # broom keeps the model standard errors of a coxph() fit with cluster()
+  # beside the robust ones, which its p-values and intervals use.
+  if ("robust.se" %in% names(td)) {
+    td$std.error <- td$robust.se
+  }
   hit <- names(td) %in% names(.FALLBACK_BROOM_NAMES)
   names(td)[hit] <- .FALLBACK_BROOM_NAMES[names(td)[hit]]
   if (!all(c("term", "estimate") %in% names(td))) {
@@ -243,7 +256,8 @@
     names(td)
   ))) {
     v <- as.character(td[[s]])
-    if (length(unique(v)) > 1L) {
+    # The term of a brglm2 fit already starts with its category.
+    if (length(unique(v)) > 1L && !all(startsWith(term, paste0(v, ":")))) {
       term <- ifelse(is.na(v), term, paste0(v, ": ", term))
     }
   }

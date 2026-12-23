@@ -113,7 +113,7 @@ test_that("the ICC of a cloglog glmer uses the latent variance pi^2 / 6", {
   fit <- lme4::glmer(y ~ x + (1 | g), data = d, family = binomial("cloglog"))
   vu <- as.numeric(lme4::VarCorr(fit)$g)
   expect_equal(
-    spicy:::.merMod_link_distribution_variance(fit, vu),
+    spicy:::.merMod_link_distribution_variance(fit),
     pi^2 / 6
   )
   re <- spicy:::.merMod_random_effects(fit)

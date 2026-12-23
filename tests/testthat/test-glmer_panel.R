@@ -189,7 +189,7 @@ test_that("glmer (Poisson) panel shows the ICC row", {
 
 test_that(".merMod_link_distribution_variance returns pi^2/3 for binomial logit", {
   fit <- .fit_glmer_bernoulli()
-  v <- spicy:::.merMod_link_distribution_variance(fit, var_random = 1)
+  v <- spicy:::.merMod_link_distribution_variance(fit)
   expect_equal(v, pi^2 / 3, tolerance = 1e-10)
 })
 
@@ -197,12 +197,12 @@ test_that(".merMod_link_distribution_variance is pi^2/3 for a cbind binomial", {
   # The variance of the latent logistic, whatever the trials of a row
   # (Nakagawa et al. 2017, Table 2 p. 6).
   fit <- .fit_glmer_cbpp()
-  v <- spicy:::.merMod_link_distribution_variance(fit, var_random = 1)
+  v <- spicy:::.merMod_link_distribution_variance(fit)
   expect_equal(v, pi^2 / 3)
 })
 
 test_that(".merMod_link_distribution_variance returns NA for Gaussian (handled upstream)", {
   fit <- .fit_lmer_baseline()
-  v <- spicy:::.merMod_link_distribution_variance(fit, var_random = 1)
+  v <- spicy:::.merMod_link_distribution_variance(fit)
   expect_true(is.na(v)) # Gaussian path uses sigma^2 from vc_df directly
 })

@@ -369,6 +369,102 @@ test_that("a conditional logit is built by both tidiers, with its rows as n", {
   )
 })
 
+test_that("a clustered conditional logit shows its robust standard errors", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  skip_if_not_installed("broom")
+  skip_if_not_installed("parameters")
+  coxph <- survival::coxph
+  strata <- survival::strata
+  cluster <- survival::cluster
+  fit <- survival::clogit(
+    case ~ spontaneous + induced + strata(stratum) + cluster(education),
+    data = infert,
+    method = "efron"
+  )
+  # broom keeps the model-based error in `std.error`, beside the test and
+  # the interval of the robust one.
+  sm <- summary(fit)$coefficients[, c("coef", "robust se", "Pr(>|z|)")]
+  for (fb in c("broom", "parameters")) {
+    long <- broom::tidy(table_regression(fit, fallback = fb))
+    expect_equal(long$std.error, unname(sm[, 2L]), tolerance = 1e-8)
+    half <- stats::qnorm(0.975) * unname(sm[, 2L])
+    expect_equal(long$conf.low, unname(sm[, 1L]) - half, tolerance = 1e-8)
+  }
+})
+
+test_that("a class read by its tidier keeps its name in messages, labels and comparisons", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  skip_if_not_installed("broom")
+  coxph <- survival::coxph
+  strata <- survival::strata
+  fit <- survival::clogit(
+    case ~ spontaneous + induced + strata(stratum),
+    data = infert
+  )
+  asked <- list(
+    list(vcov = "HC1"),
+    list(ci_method = "profile"),
+    list(standardized = "refit"),
+    list(nested = TRUE),
+    list(df = 5),
+    list(cluster = ~stratum),
+    list(show_columns = c("b", "ame")),
+    list(show_fit_stats = "r2"),
+    list(show_fit_stats = "n_events")
+  )
+  for (args in asked) {
+    err <- expect_error(do.call(
+      table_regression,
+      c(list(fit, fallback = "broom"), args)
+    ))
+    expect_match(conditionMessage(err), "`clogit`", info = names(args))
+    expect_no_match(conditionMessage(err), "spicy_tidied", info = names(args))
+  }
+  tab <- table_regression(
+    fit,
+    fallback = "broom",
+    labels = c(spontaneous = "Spontaneous abortions"),
+    output = "data.frame"
+  )
+  expect_identical(tab$label[1L], "Spontaneous abortions")
+  # Beside a glm of the same rows: one n, and no warning that the AIC are
+  # not comparable.
+  logit <- stats::glm(case ~ age, data = infert, family = stats::binomial())
+  expect_no_warning(
+    both <- table_regression(list(fit, logit), fallback = "broom")
+  )
+  expect_match(attr(both, "title"), "case", fixed = TRUE)
+})
+
+test_that("a table of outcomes refuses `fallback`", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  coxph <- survival::coxph
+  strata <- survival::strata
+  fit <- survival::clogit(
+    case ~ spontaneous + strata(stratum),
+    data = infert
+  )
+  err <- expect_error(
+    table_regression_outcomes(
+      outcomes = list(a = fit),
+      exposure = spontaneous,
+      fallback = "broom"
+    ),
+    class = "spicy_invalid_input"
+  )
+  expect_match(conditionMessage(err), "`fallback` is not available")
+  # Without it, the refusal does not send to an argument that is refused.
+  err <- expect_error(
+    table_regression_outcomes(outcomes = list(a = fit), exposure = spontaneous),
+    class = "spicy_unsupported_class"
+  )
+  expect_match(conditionMessage(err), "clogit", fixed = TRUE)
+  expect_no_match(conditionMessage(err), "fallback", fixed = TRUE)
+})
+
 test_that("a coxph with a pspline() term is built by broom only", {
   skip_on_cran()
   skip_if_not_installed("survival")
@@ -458,6 +554,47 @@ test_that("brglm2 multinomial fits count observations, not categories", {
     tolerance = 1e-8,
     ignore_attr = TRUE
   )
+})
+
+test_that("a weighted brmultinom() fit has the rows of its data as n", {
+  skip_on_cran()
+  skip_if_not_installed("brglm2")
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("parameters")
+  h <- MASS::housing
+  h$Sat <- factor(h$Sat, ordered = FALSE)
+  # nobs() counts the rows of the Poisson fit behind the model, 216, and
+  # the likelihood the sum of the weights.
+  h$w <- h$Freq / sum(h$Freq) * 50
+  fit <- suppressWarnings(
+    brglm2::brmultinom(Sat ~ Infl, weights = w, data = h, ref = 1)
+  )
+  tab <- suppressWarnings(table_regression(
+    fit,
+    fallback = "parameters",
+    show_fit_stats = "nobs"
+  ))
+  expect_equal(broom::glance(tab)$nobs, nrow(h))
+})
+
+test_that("the rows of bracl() are named once by their category", {
+  skip_on_cran()
+  skip_if_not_installed("brglm2")
+  skip_if_not_installed("broom")
+  skip_if_not_installed("parameters")
+  withr::local_options(rlib_warning_verbosity = "quiet")
+  e <- new.env()
+  utils::data("stemcell", package = "brglm2", envir = e)
+  fit <- brglm2::bracl(
+    research ~ as.numeric(religion) + gender,
+    weights = frequency,
+    data = e$stemcell
+  )
+  for (fb in c("broom", "parameters")) {
+    tab <- table_regression(fit, fallback = fb, output = "data.frame")
+    rows <- tab$label[tab$.row_role == "coef"]
+    expect_setequal(rows, names(stats::coef(fit)))
+  }
 })
 
 test_that("nlrob() shows no likelihood statistic", {

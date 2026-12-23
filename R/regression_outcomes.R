@@ -999,6 +999,15 @@ table_regression_outcomes <- function(
       }
     )
   }
+  if (!is.null(dots[["fallback"]])) {
+    refuse(
+      "`fallback` is not available for `table_regression_outcomes()`.",
+      paste0(
+        "Its rows are the terms of the models, which a tidier does not ",
+        "give. Pass the model to `table_regression()` with `fallback`."
+      )
+    )
+  }
   if (isTRUE(dots$nested)) {
     refuse(
       "`nested = TRUE` is not meaningful for a table of outcomes.",

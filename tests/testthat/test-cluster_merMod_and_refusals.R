@@ -608,7 +608,7 @@ test_that("an HC variance that is not finite (leverage of 1) is refused on every
     expect_s3_class(err, "spicy_unsupported_vcov")
     expect_match(
       conditionMessage(err),
-      "1 observation has a leverage of 1",
+      "1 observation (row 89) has a leverage of 1",
       fixed = TRUE
     )
     expect_match(
@@ -633,9 +633,33 @@ test_that("an HC variance that is not finite (leverage of 1) is refused on every
   )
   expect_match(
     conditionMessage(err),
-    "2 observations have a leverage of 1",
+    "2 observations (rows 89, 94) have a leverage of 1",
     fixed = TRUE
   )
+  # Five rows are named, the others counted.
+  many <- d
+  for (i in 1:7) {
+    many[[paste0("only", i)]] <- as.numeric(seq_len(nrow(d)) == 10 + i)
+  }
+  err <- tryCatch(
+    table_regression(
+      lm(
+        bwt ~ age + only1 + only2 + only3 + only4 + only5 + only6 + only7,
+        data = many
+      ),
+      vcov = "HC3"
+    ),
+    error = function(e) e
+  )
+  expect_match(
+    conditionMessage(err),
+    sprintf(
+      "7 observations (rows %s, ",
+      paste(rownames(d)[11:15], collapse = ", ")
+    ),
+    fixed = TRUE
+  )
+  expect_no_match(conditionMessage(err), rownames(d)[16L], fixed = TRUE)
   # The remedies of the message, which spicy warns about in place of
   # sandwich: the residual of the observation counts as 0.
   warned <- expect_warning(
@@ -644,7 +668,7 @@ test_that("an HC variance that is not finite (leverage of 1) is refused on every
   )
   expect_match(
     conditionMessage(warned),
-    "1 observation has a leverage of 1 and a residual of 0",
+    "1 observation (row 89) has a leverage of 1 and a residual of 0",
     fixed = TRUE
   )
   quiet_hat <- function(expr) {

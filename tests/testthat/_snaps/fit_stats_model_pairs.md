@@ -160,14 +160,14 @@
             svyglm_binomial, zeroinfl + hurdle_negbin
       ----
       error: spicy_invalid_input, spicy_error
-        Token `"r2_deviance"` in `show_fit_stats` is defined only for `glm` and `mgcv` GAM families other than the binomial, and no model in the table is one.
+        Token `"r2_deviance"` in `show_fit_stats` is defined only for `glm`, fixest GLM and `mgcv` GAM families other than the binomial, and no model in the table is one.
         i For a binomial, ordinal or multinomial response, the deviance R<U+00B2> equals McFadden's R<U+00B2>: use `"pseudo_r2_mcfadden"`.
       Received by 3:
         "r2_deviance": lm + glm_logit, lm + svyglm_binomial, lrm_ordinal +
             rms_Glm_logit
       ----
       error: spicy_invalid_input, spicy_error
-        Token `"r2_deviance"` in `show_fit_stats` is defined only for `glm` and `mgcv` GAM families other than the binomial, and no model in the table is one.
+        Token `"r2_deviance"` in `show_fit_stats` is defined only for `glm`, fixest GLM and `mgcv` GAM families other than the binomial, and no model in the table is one.
         i It is 1 - deviance / null deviance of a `glm` or a GAM of a gaussian, Gamma, inverse Gaussian, Tweedie, Poisson, negative binomial or quasi family.
       Received by 5:
         "r2_deviance": betareg + gam_betar, coxph + cph, feols_nofe +

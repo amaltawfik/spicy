@@ -126,14 +126,16 @@ LEAST_SQUARES_CLASSES <- c("lm", "nls")
 
 # TRUE when logLik() yields a finite scalar, i.e. the fit carries a
 # likelihood an LRT can be built from. Two-stage least squares is not a
-# likelihood fit, and plm defines no likelihood for its panel estimators:
-# the logLik() methods of ivreg, iv_robust and plm come from performance,
-# so without this guard the answer depended on whether performance was
-# loaded.
+# likelihood fit, plm defines no likelihood for its panel estimators, and
+# the partial likelihood of svycoxph() is weighted by the design: the
+# logLik() methods of ivreg, iv_robust, plm and svycoxph come from
+# performance, so without this guard the answer depended on whether
+# performance was loaded.
 has_usable_loglik <- function(fit) {
   # A Bayesian fit has no nested comparison here, and logLik.brmsfit()
   # builds the draws x observations matrix.
-  if (inherits(fit, c("ivreg", "iv_robust", "plm", "stanreg", "brmsfit"))) {
+  none <- c("ivreg", "iv_robust", "plm", "svycoxph", "stanreg", "brmsfit")
+  if (inherits(fit, none)) {
     return(FALSE)
   }
   ll <- tryCatch(

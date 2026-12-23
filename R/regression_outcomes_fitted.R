@@ -510,6 +510,7 @@
         call = call
       )
     }
+    .refuse_inherited_subclass(fit, hint = FALSE)
   }
   invisible(NULL)
 }

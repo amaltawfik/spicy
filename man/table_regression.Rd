@@ -1900,7 +1900,9 @@ argument captured by the fit. \strong{Recommended}: independent
 of the dataset's name. Several variables form one set of
 clusters, their cells. \code{~region + year} is an error: it could
 also mean two-way clustering, as in \code{\link[sandwich:vcovCL]{sandwich::vcovCL()}} and
-fixest, which is not computed here. A fixest model fitted with
+fixest, which is not computed here. A formula that computes its
+clusters, such as \code{~I(age > 30)}, is one too: make them a column
+first. A fixest model fitted with
 two-way clusters keeps its own variance, and a panel model (plm)
 takes one cluster variable.
 \item \strong{String} -- \code{cluster = "region"}. A single column

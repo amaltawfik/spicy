@@ -161,20 +161,6 @@ test_that("a mixed-model frame checks lme4, and lmerTest for its fits", {
   }
 })
 
-test_that("the Nakagawa R2 via performance checks its floor", {
-  skip_on_cran()
-  skip_if_not_installed("performance")
-  err <- with_mocked_bindings(
-    expect_error(
-      .nakagawa_r2_via_performance(stats::lm(mpg ~ wt, data = mtcars)),
-      class = "spicy_outdated_pkg"
-    ),
-    spicy_pkg_version = function(pkg) package_version("0.1"),
-    .package = "spicy"
-  )
-  expect_match(conditionMessage(err), "performance >= 0.12.1", fixed = TRUE)
-})
-
 test_that("an optional reader of insight refuses a version under 1.8.0", {
   skip_on_cran()
   skip_if_not_installed("insight")
@@ -228,11 +214,11 @@ test_that("an optional reader of insight refuses a version under 1.8.0", {
   )
 })
 
-test_that("the AME column and the delegated Nakagawa R2 ask for insight 1.8.0", {
+test_that("the AME column asks for insight 1.8.0, the Nakagawa R2 does not", {
   skip_on_cran()
   skip_if_not_installed("insight")
   skip_if_not_installed("marginaleffects")
-  skip_if_not_installed("performance")
+  skip_if_not_installed("lme4")
   old <- function(pkg) {
     if (identical(pkg, "insight")) {
       package_version("1.7.0")
@@ -262,19 +248,14 @@ test_that("the AME column and the delegated Nakagawa R2 ask for insight 1.8.0", 
       .package = "spicy"
     )
   )
-  err <- with_mocked_bindings(
-    expect_error(
-      .nakagawa_r2_via_performance(fit),
-      class = "spicy_outdated_pkg"
-    ),
+  # Neither does the R2 of a mixed model.
+  mixed <- lme4::lmer(Reaction ~ Days + (1 | Subject), data = lme4::sleepstudy)
+  r2 <- with_mocked_bindings(
+    .nakagawa_r2(mixed),
     spicy_pkg_version = old,
     .package = "spicy"
   )
-  expect_match(
-    conditionMessage(err),
-    "of this mixed model requires insight >= 1.8.0; 1.7.0 is installed.",
-    fixed = TRUE
-  )
+  expect_true(is.finite(r2$marginal) && is.finite(r2$conditional))
 })
 
 test_that("floors set at their call: word_append, paginate(), fp_text_lite()", {

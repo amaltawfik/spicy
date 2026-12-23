@@ -145,9 +145,30 @@ effects.
   -5.95 for `MASS::housing`, where it is 0.04. A model fitted with
   `censored = TRUE` takes the null model of its candidate outcomes.
 
-* A beta, ordered beta, beta-binomial, or Conway-Maxwell binomial
-  `glmmTMB()` mixed model no longer reports the Nakagawa R2, which was
-  wrong for these families.
+* The Nakagawa R2 is blank for the mixed models whose family gives no
+  variance on the scale of the link: beta, ordered beta, beta-binomial,
+  Conway-Maxwell and zero-inflated binomial, inverse Gaussian, a
+  Gaussian with another link than the identity, a Gamma with another
+  link than the log. So is the ICC of such a `glmer()` model. With
+  `gaussian("log")`, the conditional R2 of one model went from 0.020 to
+  0.0002 when the outcome was multiplied by 10.
+
+* The Nakagawa R2 of a `glmmTMB()` model counts each random term once,
+  as that of the same `lmer()` model. With a nested grouping,
+  `(1 | g/b)`, a conditional R2 of 0.61 read 0.08.
+
+* A random effect with one level per row (overdispersion) counts in the
+  total variance of the Nakagawa R2, no longer in the explained part. A
+  conditional R2 read 0.74 for `glmer()` and 0.39 for `glmmTMB()`, and
+  is 0.41 for both.
+
+* The Nakagawa R2 of a Poisson or negative-binomial model with a random
+  slope no longer moves with the origin of its variable: on one model it
+  read 0.51, or 0.78 with 5 added to the variable, and is 0.53.
+
+* The Nakagawa R2 of a `t_family()`, `nbinom1()`, `nbinom12()`, or
+  zero-inflated `ziGamma()` model uses the variance of that family. The
+  R2 of a t model changed with the unit of the outcome.
 
 * An IV `feols()` model shows no R-squared, within R-squared, or AIC row
   by default, as `ivreg()` and `iv_robust()`. Asked for, its R-squared
@@ -454,10 +475,8 @@ effects.
 
 * tinytable outputs need tinytable 0.17.0 or later. The flextable and
   Word outputs need flextable 0.9.10, and the Excel file of
-  `code_book()` needs openxlsx2 1.1. What spicy reads through insight
-  needs insight 1.8.0: the AME column, the Nakagawa R-squared of a
-  negative-binomial, Gamma, Tweedie, or zero-inflated mixed model, and
-  the standardized coefficients of a brms model.
+  `code_book()` needs openxlsx2 1.1. The AME column and the standardized
+  coefficients of a brms model need insight 1.8.0.
 
 * `cluster` given as a data frame is an error: give the column
   (`cluster = data$region`) or a formula (`cluster = ~region`). An
@@ -467,7 +486,8 @@ effects.
 
 * `cluster = ~a + b` is an error. It was read as the cells of the two
   variables, which `~a:b` says, where the same formula asks sandwich and
-  fixest for a two-way clustering.
+  fixest for a two-way clustering. A formula that names no variable,
+  such as `cluster = ~ I(age > 30)`, is an error too.
 
 ## New features
 
@@ -947,7 +967,8 @@ output may still change.
 
 * The Nakagawa R2 of a mixed model is computed only when the table shows
   it: a table without its rows no longer refits the null model, which
-  took minutes on some `glmmTMB()` fits.
+  took minutes on some `glmmTMB()` fits. It no longer needs the
+  performance package for any family.
 
 * With `show_re = FALSE`, the table of an lme4 model no longer computes
   the standard errors of its random effects: on a million rows it takes
@@ -1103,6 +1124,20 @@ output may still change.
   glmmTMB, or `clmm()` model with a transformed term (`log(x)`,
   `factor(x)`, `poly(x, 2)`) or an `offset()` term. With an `offset =`
   argument, the test ignored the offset and was wrong.
+
+* The random-effects test in the note counts the parameters of the
+  covariance structure: 2 degrees of freedom for `diag(x | g)`,
+  `(x || g)` in `glmmTMB()`, and `pdDiag()` in `lme()`, where it had 3,
+  and 2 for `ar1()` over five times, where it had 15.
+
+* The two terms of `(x || g)` in `lmer()`, or of `(1 | g) + (0 + x | g)`,
+  are shown under `g`. The second was named `g.1`, the note spoke of
+  several grouping factors, and `re_test = "lrt"` left its p-value blank.
+
+* An lme4 `diag()` structure no longer has a correlation row, which read
+  0. With this or another covariance structure, `re_test = "lrt"` leaves
+  the p-values blank with a warning: it compared the model with one of
+  another structure.
 
 * When the model without random effects cannot be fitted, the note
   leaves the random-effects test out and a warning says why.

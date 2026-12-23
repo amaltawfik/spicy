@@ -135,25 +135,26 @@
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_fit_stats` is not defined for mixed-effects models.
         i Classical / pseudo R<U+00B2> do not apply to mixed-effects models.
-      Received by 5:
-        "adj_r2": clmm, glmmTMB_beta, glmmTMB_disp, glmmTMB_ordinal, glmmTMB_zi
+      Received by 4:
+        "adj_r2": clmm, glmmTMB_beta, glmmTMB_disp, glmmTMB_ordinal
       ----
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_fit_stats` is not defined for mixed-effects models.
         i Classical / pseudo R<U+00B2> do not apply to mixed-effects models.
         i Use the Nakagawa R<U+00B2> instead: `"r2_marginal"` or `"r2_conditional"` (Nakagawa et al. 2017).
-      Received by 11:
+      Received by 12:
         "adj_r2": glmer, glmer_nb, glmmTMB, glmmTMB_hurdle, glmmTMB_nbinom1,
-            glmmTMB_nbinom2, glmmTMB_reml, lme, lme_contrasts, lmer, lmer_ml
+            glmmTMB_nbinom2, glmmTMB_reml, glmmTMB_zi, lme, lme_contrasts, lmer,
+            lmer_ml
       ----
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2_change"` in `show_fit_stats` compares adjacent models: it needs `nested = TRUE` and at least two models.
         i Pass the models from the smallest to the largest, with `nested = TRUE`.
-      Received by 23:
+      Received by 24:
         "adj_r2_change": flac, flic, geeglm, iv_robust, ivreg, lm, lm_robust,
             lm_robust_fe, lm_weighted, logistf, logistf_wald, nls, ols, ols_xy,
             plm_between, plm_fd, plm_iv, plm_pooling, plm_random, plm_twoways,
-            plm_weighted, plm_within, svyolr
+            plm_weighted, plm_within, svycoxph, svyolr
       ----
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2_change"` in `show_fit_stats` is not defined for `Glm` models.
@@ -884,25 +885,26 @@
       error: spicy_invalid_input, spicy_error
         Token `"f2"` in `show_fit_stats` is not defined for mixed-effects models.
         i Classical / pseudo R<U+00B2> do not apply to mixed-effects models.
-      Received by 5:
-        "f2": clmm, glmmTMB_beta, glmmTMB_disp, glmmTMB_ordinal, glmmTMB_zi
+      Received by 4:
+        "f2": clmm, glmmTMB_beta, glmmTMB_disp, glmmTMB_ordinal
       ----
       error: spicy_invalid_input, spicy_error
         Token `"f2"` in `show_fit_stats` is not defined for mixed-effects models.
         i Classical / pseudo R<U+00B2> do not apply to mixed-effects models.
         i Use the Nakagawa R<U+00B2> instead: `"r2_marginal"` or `"r2_conditional"` (Nakagawa et al. 2017).
-      Received by 11:
+      Received by 12:
         "f2": glmer, glmer_nb, glmmTMB, glmmTMB_hurdle, glmmTMB_nbinom1,
-            glmmTMB_nbinom2, glmmTMB_reml, lme, lme_contrasts, lmer, lmer_ml
+            glmmTMB_nbinom2, glmmTMB_reml, glmmTMB_zi, lme, lme_contrasts, lmer,
+            lmer_ml
       ----
       error: spicy_invalid_input, spicy_error
         Token `"f2_change"` in `show_fit_stats` compares adjacent models: it needs `nested = TRUE` and at least two models.
         i Pass the models from the smallest to the largest, with `nested = TRUE`.
-      Received by 23:
+      Received by 24:
         "f2_change": flac, flic, geeglm, iv_robust, ivreg, lm, lm_robust,
             lm_robust_fe, lm_weighted, logistf, logistf_wald, nls, ols, ols_xy,
             plm_between, plm_fd, plm_iv, plm_pooling, plm_random, plm_twoways,
-            plm_weighted, plm_within, svyolr
+            plm_weighted, plm_within, svycoxph, svyolr
       ----
       error: spicy_invalid_input, spicy_error
         Token `"f2_change"` in `show_fit_stats` is not defined for `Glm` models.
@@ -1032,12 +1034,12 @@
       error: spicy_invalid_input, spicy_error
         Token `"f_change"` in `show_fit_stats` compares adjacent models: it needs `nested = TRUE` and at least two models.
         i Pass the models from the smallest to the largest, with `nested = TRUE`.
-      Received by 27:
+      Received by 28:
         "f_change": flac, flic, geeglm, glm_gamma, glm_gaussian, glm_quasi,
             iv_robust, ivreg, lm, lm_robust, lm_robust_fe, lm_weighted, logistf,
             logistf_wald, nls, ols, ols_xy, plm_between, plm_fd, plm_iv,
             plm_pooling, plm_random, plm_twoways, plm_weighted, plm_within, rq,
-            svyolr
+            svycoxph, svyolr
       ----
       error: spicy_invalid_input, spicy_error
         Token `"f_change"` in `show_fit_stats` is not defined for `Glm` models.
@@ -1527,16 +1529,17 @@
       error: spicy_invalid_input, spicy_error
         Token `"omega2"` in `show_fit_stats` is not defined for mixed-effects models.
         i Classical / pseudo R<U+00B2> do not apply to mixed-effects models.
-      Received by 5:
-        "omega2": clmm, glmmTMB_beta, glmmTMB_disp, glmmTMB_ordinal, glmmTMB_zi
+      Received by 4:
+        "omega2": clmm, glmmTMB_beta, glmmTMB_disp, glmmTMB_ordinal
       ----
       error: spicy_invalid_input, spicy_error
         Token `"omega2"` in `show_fit_stats` is not defined for mixed-effects models.
         i Classical / pseudo R<U+00B2> do not apply to mixed-effects models.
         i Use the Nakagawa R<U+00B2> instead: `"r2_marginal"` or `"r2_conditional"` (Nakagawa et al. 2017).
-      Received by 11:
+      Received by 12:
         "omega2": glmer, glmer_nb, glmmTMB, glmmTMB_hurdle, glmmTMB_nbinom1,
-            glmmTMB_nbinom2, glmmTMB_reml, lme, lme_contrasts, lmer, lmer_ml
+            glmmTMB_nbinom2, glmmTMB_reml, glmmTMB_zi, lme, lme_contrasts, lmer,
+            lmer_ml
       ----
       error: spicy_invalid_input, spicy_error
         Token `"overall_r2"` in `show_fit_stats` has no value for any model in the table.
@@ -1709,18 +1712,17 @@
       error: spicy_invalid_input, spicy_error
         Token `"pseudo_r2_mcfadden"` in `show_fit_stats` is not defined for mixed-effects models.
         i Classical / pseudo R<U+00B2> do not apply to mixed-effects models.
-      Received by 5:
-        "pseudo_r2_mcfadden": clmm, glmmTMB_beta, glmmTMB_disp, glmmTMB_ordinal,
-            glmmTMB_zi
+      Received by 4:
+        "pseudo_r2_mcfadden": clmm, glmmTMB_beta, glmmTMB_disp, glmmTMB_ordinal
       ----
       error: spicy_invalid_input, spicy_error
         Token `"pseudo_r2_mcfadden"` in `show_fit_stats` is not defined for mixed-effects models.
         i Classical / pseudo R<U+00B2> do not apply to mixed-effects models.
         i Use the Nakagawa R<U+00B2> instead: `"r2_marginal"` or `"r2_conditional"` (Nakagawa et al. 2017).
-      Received by 11:
+      Received by 12:
         "pseudo_r2_mcfadden": glmer, glmer_nb, glmmTMB, glmmTMB_hurdle,
-            glmmTMB_nbinom1, glmmTMB_nbinom2, glmmTMB_reml, lme, lme_contrasts,
-            lmer, lmer_ml
+            glmmTMB_nbinom1, glmmTMB_nbinom2, glmmTMB_reml, glmmTMB_zi, lme,
+            lme_contrasts, lmer, lmer_ml
       ----
       error: spicy_invalid_input, spicy_error
         Token `"pseudo_r2_mcfadden"` in `show_fit_stats` is not defined for survey-design fits.
@@ -1806,18 +1808,17 @@
       error: spicy_invalid_input, spicy_error
         Token `"pseudo_r2_nagelkerke"` in `show_fit_stats` is not defined for mixed-effects models.
         i Classical / pseudo R<U+00B2> do not apply to mixed-effects models.
-      Received by 5:
-        "pseudo_r2_nagelkerke": clmm, glmmTMB_beta, glmmTMB_disp,
-            glmmTMB_ordinal, glmmTMB_zi
+      Received by 4:
+        "pseudo_r2_nagelkerke": clmm, glmmTMB_beta, glmmTMB_disp, glmmTMB_ordinal
       ----
       error: spicy_invalid_input, spicy_error
         Token `"pseudo_r2_nagelkerke"` in `show_fit_stats` is not defined for mixed-effects models.
         i Classical / pseudo R<U+00B2> do not apply to mixed-effects models.
         i Use the Nakagawa R<U+00B2> instead: `"r2_marginal"` or `"r2_conditional"` (Nakagawa et al. 2017).
-      Received by 11:
+      Received by 12:
         "pseudo_r2_nagelkerke": glmer, glmer_nb, glmmTMB, glmmTMB_hurdle,
-            glmmTMB_nbinom1, glmmTMB_nbinom2, glmmTMB_reml, lme, lme_contrasts,
-            lmer, lmer_ml
+            glmmTMB_nbinom1, glmmTMB_nbinom2, glmmTMB_reml, glmmTMB_zi, lme,
+            lme_contrasts, lmer, lmer_ml
       ----
       error: spicy_invalid_input, spicy_error
         Token `"pseudo_r2_nagelkerke"` in `show_fit_stats` is not defined for survey-design fits.
@@ -1912,18 +1913,17 @@
       error: spicy_invalid_input, spicy_error
         Token `"pseudo_r2_tjur"` in `show_fit_stats` is not defined for mixed-effects models.
         i Classical / pseudo R<U+00B2> do not apply to mixed-effects models.
-      Received by 5:
-        "pseudo_r2_tjur": clmm, glmmTMB_beta, glmmTMB_disp, glmmTMB_ordinal,
-            glmmTMB_zi
+      Received by 4:
+        "pseudo_r2_tjur": clmm, glmmTMB_beta, glmmTMB_disp, glmmTMB_ordinal
       ----
       error: spicy_invalid_input, spicy_error
         Token `"pseudo_r2_tjur"` in `show_fit_stats` is not defined for mixed-effects models.
         i Classical / pseudo R<U+00B2> do not apply to mixed-effects models.
         i Use the Nakagawa R<U+00B2> instead: `"r2_marginal"` or `"r2_conditional"` (Nakagawa et al. 2017).
-      Received by 11:
+      Received by 12:
         "pseudo_r2_tjur": glmer, glmer_nb, glmmTMB, glmmTMB_hurdle,
-            glmmTMB_nbinom1, glmmTMB_nbinom2, glmmTMB_reml, lme, lme_contrasts,
-            lmer, lmer_ml
+            glmmTMB_nbinom1, glmmTMB_nbinom2, glmmTMB_reml, glmmTMB_zi, lme,
+            lme_contrasts, lmer, lmer_ml
       ----
       error: spicy_invalid_input, spicy_error
         Token `"pseudo_r2_tjur"` in `show_fit_stats` is not defined for survey-design fits.
@@ -2149,16 +2149,17 @@
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_fit_stats` is not defined for mixed-effects models.
         i Classical / pseudo R<U+00B2> do not apply to mixed-effects models.
-      Received by 5:
-        "r2": clmm, glmmTMB_beta, glmmTMB_disp, glmmTMB_ordinal, glmmTMB_zi
+      Received by 4:
+        "r2": clmm, glmmTMB_beta, glmmTMB_disp, glmmTMB_ordinal
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_fit_stats` is not defined for mixed-effects models.
         i Classical / pseudo R<U+00B2> do not apply to mixed-effects models.
         i Use the Nakagawa R<U+00B2> instead: `"r2_marginal"` or `"r2_conditional"` (Nakagawa et al. 2017).
-      Received by 11:
+      Received by 12:
         "r2": glmer, glmer_nb, glmmTMB, glmmTMB_hurdle, glmmTMB_nbinom1,
-            glmmTMB_nbinom2, glmmTMB_reml, lme, lme_contrasts, lmer, lmer_ml
+            glmmTMB_nbinom2, glmmTMB_reml, glmmTMB_zi, lme, lme_contrasts, lmer,
+            lmer_ml
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2_bayes"` in `show_fit_stats` is defined only for Bayesian fits.
@@ -2185,11 +2186,11 @@
       error: spicy_invalid_input, spicy_error
         Token `"r2_change"` in `show_fit_stats` compares adjacent models: it needs `nested = TRUE` and at least two models.
         i Pass the models from the smallest to the largest, with `nested = TRUE`.
-      Received by 23:
+      Received by 24:
         "r2_change": flac, flic, geeglm, iv_robust, ivreg, lm, lm_robust,
             lm_robust_fe, lm_weighted, logistf, logistf_wald, nls, ols, ols_xy,
             plm_between, plm_fd, plm_iv, plm_pooling, plm_random, plm_twoways,
-            plm_weighted, plm_within, svyolr
+            plm_weighted, plm_within, svycoxph, svyolr
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2_change"` in `show_fit_stats` is not defined for `Glm` models.
@@ -2325,8 +2326,8 @@
       error: spicy_invalid_input, spicy_error
         Token `"r2_conditional"` in `show_fit_stats` has no value for any model in the table.
         i The `show_fit_stats` section of ?table_regression lists the models each token is computed for.
-      Received by 4:
-        "r2_conditional": glmmTMB_beta, glmmTMB_disp, glmmTMB_ordinal, glmmTMB_zi
+      Received by 3:
+        "r2_conditional": glmmTMB_beta, glmmTMB_disp, glmmTMB_ordinal
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2_conditional"` in `show_fit_stats` has no value for any model in the table.
@@ -2359,7 +2360,7 @@
         "r2_deviance": glmrob, lmrob
       ----
       error: spicy_invalid_input, spicy_error
-        Token `"r2_deviance"` in `show_fit_stats` is defined only for `glm` and `mgcv` GAM families other than the binomial, and no model in the table is one.
+        Token `"r2_deviance"` in `show_fit_stats` is defined only for `glm`, fixest GLM and `mgcv` GAM families other than the binomial, and no model in the table is one.
         i For a binomial, ordinal or multinomial response, the deviance R<U+00B2> equals McFadden's R<U+00B2>: use `"pseudo_r2_mcfadden"`.
       Received by 13:
         "r2_deviance": clm, clm_nominal, clm_scale, gam_logit, glm_logit,
@@ -2367,7 +2368,7 @@
             rms_Glm_logit
       ----
       error: spicy_invalid_input, spicy_error
-        Token `"r2_deviance"` in `show_fit_stats` is defined only for `glm` and `mgcv` GAM families other than the binomial, and no model in the table is one.
+        Token `"r2_deviance"` in `show_fit_stats` is defined only for `glm`, fixest GLM and `mgcv` GAM families other than the binomial, and no model in the table is one.
         i It is 1 - deviance / null deviance of a `glm` or a GAM of a gaussian, Gamma, inverse Gaussian, Tweedie, Poisson, negative binomial or quasi family.
       Received by 46:
         "r2_deviance": betareg, coxph, coxph_cluster, coxph_strata, cph, cph_xy,
@@ -2406,17 +2407,17 @@
       error: spicy_invalid_input, spicy_error
         Token `"r2_deviance"` in `show_fit_stats` is not defined for mixed-effects models.
         i Classical / pseudo R<U+00B2> do not apply to mixed-effects models.
-      Received by 5:
-        "r2_deviance": clmm, glmmTMB_beta, glmmTMB_disp, glmmTMB_ordinal,
-            glmmTMB_zi
+      Received by 4:
+        "r2_deviance": clmm, glmmTMB_beta, glmmTMB_disp, glmmTMB_ordinal
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2_deviance"` in `show_fit_stats` is not defined for mixed-effects models.
         i Classical / pseudo R<U+00B2> do not apply to mixed-effects models.
         i Use the Nakagawa R<U+00B2> instead: `"r2_marginal"` or `"r2_conditional"` (Nakagawa et al. 2017).
-      Received by 11:
+      Received by 12:
         "r2_deviance": glmer, glmer_nb, glmmTMB, glmmTMB_hurdle, glmmTMB_nbinom1,
-            glmmTMB_nbinom2, glmmTMB_reml, lme, lme_contrasts, lmer, lmer_ml
+            glmmTMB_nbinom2, glmmTMB_reml, glmmTMB_zi, lme, lme_contrasts, lmer,
+            lmer_ml
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2_deviance"` in `show_fit_stats` is not defined for survey-design fits.
@@ -2439,8 +2440,8 @@
       error: spicy_invalid_input, spicy_error
         Token `"r2_marginal"` in `show_fit_stats` has no value for any model in the table.
         i The `show_fit_stats` section of ?table_regression lists the models each token is computed for.
-      Received by 4:
-        "r2_marginal": glmmTMB_beta, glmmTMB_disp, glmmTMB_ordinal, glmmTMB_zi
+      Received by 3:
+        "r2_marginal": glmmTMB_beta, glmmTMB_disp, glmmTMB_ordinal
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2_marginal"` in `show_fit_stats` has no value for any model in the table.
@@ -3244,30 +3245,6 @@
         i Use `"lrt_change"` + `"p_change"`, which is also what `nested = TRUE` selects for this hierarchy by default.
       Received by 3:
         "r2_change": survreg, survreg_robust, survreg_strata
-      ----
-      error: spicy_invalid_input, spicy_error
-        spicy compares hierarchies of `svycoxph` fits through the likelihood-ratio chi-square, so token `"adj_r2_change"` in `show_fit_stats` is not computed on this route.
-        i The nested comparison for these fits is a likelihood-ratio chi-square, which reports no variance-explained change.
-      Received by 1:
-        "adj_r2_change": svycoxph
-      ----
-      error: spicy_invalid_input, spicy_error
-        spicy compares hierarchies of `svycoxph` fits through the likelihood-ratio chi-square, so token `"f2_change"` in `show_fit_stats` is not computed on this route.
-        i The nested comparison for these fits is a likelihood-ratio chi-square, which reports no variance-explained change.
-      Received by 1:
-        "f2_change": svycoxph
-      ----
-      error: spicy_invalid_input, spicy_error
-        spicy compares hierarchies of `svycoxph` fits through the likelihood-ratio chi-square, so token `"f_change"` in `show_fit_stats` is not computed on this route.
-        i The nested comparison for these fits is a likelihood-ratio chi-square, which reports no variance-explained change.
-      Received by 1:
-        "f_change": svycoxph
-      ----
-      error: spicy_invalid_input, spicy_error
-        spicy compares hierarchies of `svycoxph` fits through the likelihood-ratio chi-square, so token `"r2_change"` in `show_fit_stats` is not computed on this route.
-        i The nested comparison for these fits is a likelihood-ratio chi-square, which reports no variance-explained change.
-      Received by 1:
-        "r2_change": svycoxph
       ----
       error: spicy_invalid_input, spicy_error
         spicy compares hierarchies of `tobit` fits through the likelihood-ratio chi-square, so token `"adj_r2_change"` in `show_fit_stats` is not computed on this route.

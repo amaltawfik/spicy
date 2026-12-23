@@ -507,10 +507,8 @@ as_regression_frame.gls <- function(
 # Fit-stats common to lme and gls. r_squared / adj_r_squared are NA
 # (classical R^2 not defined for these models); pseudo_r2 is NULL.
 .nlme_fit_stats <- function(fit) {
-  # Phase 7c9a: lme fits get Nakagawa marginal / conditional R^2 via
-  # performance::r2_nakagawa(). gls fits don't have random effects, so
-  # the helper returns NA for both -- mirroring how lm's r_squared would
-  # not be reported as "marginal" / "conditional" either.
+  # An lme fit has the marginal and conditional R^2 of Nakagawa
+  # (.nakagawa_r2()). A gls fit has no random effect: NA for both.
   r2_ns <- if (inherits(fit, "lme")) {
     .nakagawa_r2_shown(fit)
   } else {

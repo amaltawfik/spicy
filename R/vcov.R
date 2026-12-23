@@ -124,18 +124,24 @@
   )
 }
 
-# The number of observations of leverage 1 of a fit, 0 for a class without
-# hatvalues(), and the sentence that names them.
-.n_leverage_one <- function(fit) {
+# The names of the observations of leverage 1 of a fit, none for a class
+# without hatvalues(), and the sentence that gives them.
+.leverage_one <- function(fit) {
   h <- tryCatch(stats::hatvalues(fit), error = function(e) NULL) # nocov
-  sum(h > 1 - 1e-8, na.rm = TRUE)
+  one <- which(h > 1 - 1e-8)
+  names(one) %||% as.character(one)
 }
 
-.leverage_one_msg <- function(n, rest) {
+.leverage_one_msg <- function(obs, rest) {
+  n <- length(obs)
+  shown <- paste(utils::head(obs, 5L), collapse = ", ")
   sprintf(
-    "%d observation%s %s a leverage of 1%s%s.",
+    "%d observation%s (row%s %s%s) %s a leverage of 1%s%s.",
     n,
     if (n == 1L) "" else "s",
+    if (n == 1L) "" else "s",
+    shown,
+    if (n > 5L) ", ..." else "",
     if (n == 1L) "has" else "have",
     if (startsWith(rest, ":")) "" else " ",
     rest
@@ -154,13 +160,13 @@
   # A class without hatvalues() gets the generic message below. The count
   # only words the message: the refusal itself follows the non-finite
   # variance.
-  n_one <- .n_leverage_one(fit)
+  one <- .leverage_one(fit)
   spicy_abort(
     c(
       sprintf("`vcov = \"%s\"` could not be computed for this fit.", type),
-      "x" = if (n_one > 0L) {
+      "x" = if (length(one) > 0L) {
         .leverage_one_msg(
-          n_one,
+          one,
           sprintf(
             paste0(
               ": %s divides the residuals by a power of 1 - h, and the ",
@@ -174,7 +180,7 @@
         # of 1 when this was written (lm and glm, 2026-12-18).
         "The variance is not finite." # nocov
       },
-      "i" = if (n_one > 0L) {
+      "i" = if (length(one) > 0L) {
         paste0(
           "Use `vcov = \"HC1\"` or `vcov = \"HC0\"`, or refit without the ",
           "term that fits these observations exactly."
@@ -713,11 +719,11 @@ compute_model_vcov <- function(
     }
     # HC0 and HC1 count the squared residuals, and the residual of an
     # observation of leverage 1 is 0 whatever the data.
-    n_one <- if (length(held)) .n_leverage_one(fit) else 0L
-    if (n_one > 0L) {
+    one <- if (length(held)) .leverage_one(fit)
+    if (length(one) > 0L) {
       spicy_warn(
         c(
-          .leverage_one_msg(n_one, "and a residual of 0 whatever the data"),
+          .leverage_one_msg(one, "and a residual of 0 whatever the data"),
           "i" = sprintf(
             paste0(
               "The %s standard error of a term that only one observation ",

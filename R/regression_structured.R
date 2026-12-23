@@ -831,7 +831,8 @@ build_structured_body <- function(
       # MCSE spans orders of magnitude across coefficient scales: the
       # string-driven engines render 2 SIGNIFICANT digits (the console
       # convention), not a fixed decimal count.
-      signif = if (identical(token, "mcse")) 2L else NULL,
+      # (Stan tests are local.)
+      signif = if (identical(token, "mcse")) 2L else NULL, # nocov
       ci_role = e$ci_role,
       ci_pair = e$ci_pair,
       ci_label = e$ci_label,

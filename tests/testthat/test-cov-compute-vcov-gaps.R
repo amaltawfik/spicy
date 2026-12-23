@@ -809,28 +809,6 @@ test_that("re_test = 'rlrt' refuses an lme whose variance components cannot be c
 
 
 # ============================================================================
-# R/regression_frame.R
-# ============================================================================
-
-test_that(".nakagawa_components_merMod declines when the fixed-effect prediction fails", {
-  # The self-implemented Nakagawa R^2 needs the population-level linear
-  # predictor. When predict(re.form = NA) fails the helper returns NULL
-  # so the caller falls through to performance::r2_nakagawa() instead
-  # of propagating the error. An empty "lm" passes the family gate
-  # (family.lm() reports gaussian unconditionally) and then fails the
-  # prediction, which needs a terms component it does not have.
-  skip_if_not_installed("lme4")
-  stub <- structure(list(), class = "lm")
-  expect_true(spicy:::.nakagawa_supported_family(stub))
-  expect_null(tryCatch(
-    stats::predict(stub, re.form = NA),
-    error = function(e) NULL
-  ))
-  expect_null(spicy:::.nakagawa_components_merMod(stub))
-})
-
-
-# ============================================================================
 # The file's own PASS count (register n. 204)
 # ============================================================================
 
@@ -842,8 +820,8 @@ test_that(".nakagawa_components_merMod declines when the fixed-effect prediction
 #
 # The audit found no such block, and neither archived full-suite table
 # records a skip here. What the count DOES depend on is the Suggests
-# surface: SEVEN blocks are guarded by skip_if_not_installed() (posterior,
-# lme4 x3, tinytable, fixest + openxlsx2, RLRsim), and 99 minus the 5
+# surface: SIX blocks are guarded by skip_if_not_installed() (posterior,
+# lme4 x2, tinytable, fixest + openxlsx2, RLRsim), and 99 minus the 5
 # expectations of either 5-expectation guarded block is exactly the 94 that
 # was seen. That is testthat working as designed, not a defect -- but only
 # while every skip stays where it can be trusted, ahead of the first

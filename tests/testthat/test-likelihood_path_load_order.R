@@ -42,6 +42,28 @@ test_that("a plm fit never rides the likelihood path", {
   expect_match(conditionMessage(err), "needs `nested = TRUE`", fixed = TRUE)
 })
 
+# And logLik.svycoxph(): the design-weighted partial likelihood.
+test_that("a svycoxph fit never rides the likelihood path", {
+  skip_on_cran()
+  skip_if_not_installed("survey")
+  skip_if_not_installed("survival")
+  skip_if_not_installed("performance")
+  loadNamespace("performance")
+  d <- survival::lung
+  d$w <- rep(c(1, 2), length.out = nrow(d))
+  fit <- survey::svycoxph(
+    survival::Surv(time, status) ~ age + sex,
+    design = survey::svydesign(ids = ~1, weights = ~w, data = d)
+  )
+  expect_true(is.finite(as.numeric(stats::logLik(fit))))
+  expect_false(has_usable_loglik(fit))
+  err <- expect_error(
+    table_regression(fit, show_fit_stats = "r2_change"),
+    class = "spicy_invalid_input"
+  )
+  expect_match(conditionMessage(err), "needs `nested = TRUE`", fixed = TRUE)
+})
+
 test_that("the refusal is the same in a fresh session with and without performance", {
   skip_on_cran()
   skip_if_not_installed("AER")

@@ -184,12 +184,14 @@
 #'     partialed out, a default for `feols` except an IV one, on request
 #'     for `estimatr`. A `fixest` GLM reports the R-squared of the same
 #'     `glm()` instead: the deviance R-squared (`"r2_deviance"`) for a
-#'     Gaussian, Gamma or inverse Gaussian family, McFadden's for the
-#'     others, fixest's `pr2`. A Poisson, binomial or negative
+#'     Gaussian, Gamma, inverse Gaussian or Tweedie family, McFadden's,
+#'     fixest's `pr2`, for a Poisson, binomial or negative binomial one. A
+#'     quasi family has none by default. A Poisson, binomial or negative
 #'     binomial fit with weights or an offset shows the value of the same
 #'     `glm()` or `MASS::glm.nb()` model, whose null model keeps the
-#'     weights and the offset: fixest's own null model does not. A fit of
-#'     this kind made with `lean = TRUE` has no value.
+#'     weights and the offset: fixest's own null model does not. A fit
+#'     made with `lean = TRUE` has no fitted values: it has no deviance
+#'     R-squared, and no McFadden's with weights or an offset.
 #'   \item `"n_groups"`: one `Groups (<factor>)` row per absorbed factor, on
 #'     request.
 #' }

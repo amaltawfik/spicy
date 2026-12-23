@@ -1133,10 +1133,8 @@ as_regression_frame.glmmTMB <- function(
     }
   }
 
-  # Residual variance only for Gaussian-identity fits (other families
-  # have a fixed dispersion convention and an analytical ICC is not
-  # meaningful here -- defer to performance::icc for the latent / mixed
-  # variants if a user needs it).
+  # Residual variance only for Gaussian-identity fits: the ICC of the
+  # other families, on the latent scale, is not computed for this engine.
   if (is_gaussian_identity) {
     sigma_val <- tryCatch(stats::sigma(fit), error = function(e) NA_real_)
     if (is.finite(sigma_val)) {
@@ -1173,7 +1171,9 @@ as_regression_frame.glmmTMB <- function(
   # helper so one structure renders row-for-row alike on all three
   # engines. `names(vc)` is glmmTMB's own VarCorr order; nothing moves in
   # a one-factor fit.
-  vc_df <- .merMod_order_blocks(vc_df, names(vc))
+  factors <- names(fit$modelInfo$reTrms$cond$cnms)
+  vc_df <- .re_factor_names(vc_df, names(vc), factors)
+  vc_df <- .merMod_order_blocks(vc_df, unique(vc_df$group))
 
   icc <- if (is_gaussian_identity) .merMod_icc(vc_df) else NA_real_
 

@@ -214,12 +214,14 @@ after \code{n}, and a Gaussian \code{AER::tobit} fit its scale \code{"sigma"}.
 partialed out, a default for \code{feols} except an IV one, on request
 for \code{estimatr}. A \code{fixest} GLM reports the R-squared of the same
 \code{glm()} instead: the deviance R-squared (\code{"r2_deviance"}) for a
-Gaussian, Gamma or inverse Gaussian family, McFadden's for the
-others, fixest's \code{pr2}. A Poisson, binomial or negative
+Gaussian, Gamma, inverse Gaussian or Tweedie family, McFadden's,
+fixest's \code{pr2}, for a Poisson, binomial or negative binomial one. A
+quasi family has none by default. A Poisson, binomial or negative
 binomial fit with weights or an offset shows the value of the same
 \code{glm()} or \code{MASS::glm.nb()} model, whose null model keeps the
-weights and the offset: fixest's own null model does not. A fit of
-this kind made with \code{lean = TRUE} has no value.
+weights and the offset: fixest's own null model does not. A fit
+made with \code{lean = TRUE} has no fitted values: it has no deviance
+R-squared, and no McFadden's with weights or an offset.
 \item \code{"n_groups"}: one \verb{Groups (<factor>)} row per absorbed factor, on
 request.
 }

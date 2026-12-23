@@ -768,17 +768,36 @@ extract_arg_column_name <- function(arg_expr) {
       call = call
     )
   }
-  vars <- all.vars(cluster)
-  if (length(vars) < 2L) {
+  # A variable or a cross of variables, however the cross is written.
+  is_cell <- function(e) {
+    is.name(e) ||
+      (is.call(e) &&
+        deparse1(e[[1L]]) %in%
+          c(":", "%in%", "(", "factor", "as.factor", "interaction") &&
+        all(vapply(as.list(e)[-1L], is_cell, logical(1))))
+  }
+  if (is_cell(cluster[[2L]])) {
     return(invisible(NULL))
   }
+  vars <- all.vars(cluster)
   # A `.` has no terms without data.
   terms <- tryCatch(
     attr(stats::terms(cluster), "term.labels"),
     error = function(e) vars
   )
-  if (length(terms) == 1L) {
-    return(invisible(NULL))
+  if (length(vars) < 2L || length(terms) == 1L) {
+    spicy_abort(
+      c(
+        sprintf("%s does not name a variable.", written),
+        "i" = paste0(
+          "A `cluster` formula names the variable that holds the clusters: ",
+          "compute it as a column of the data first, or give `cluster` the ",
+          "vector itself."
+        )
+      ),
+      class = "spicy_invalid_input",
+      call = call
+    )
   }
   cells <- paste(
     vapply(vars, function(v) deparse(as.name(v), backtick = TRUE), ""),

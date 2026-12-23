@@ -528,21 +528,21 @@ random structure grows, so its increase is **not** evidence that the
 slope is needed — it measures how much the grouping structure
 explains, never whether a component earns its place. Selection belongs
 to the boundary-corrected test and the information criteria; the R²
-pair then describes the model you selected. (Where the numbers come
-from: spicy computes the pair natively from the closed-form
-decomposition for Gaussian, binomial — logit, probit, cloglog — and
-Poisson log fits, cross-validated without weights against
-`performance::r2_nakagawa()` to 10⁻¹⁰, and delegates the remaining
-families — negative binomial, Gamma, zero-inflation — to
-`performance`, a Suggests dependency: absent, the
-R² rows render as NA and the rest of the table is unaffected. A beta,
-ordered beta, beta-binomial or Conway-Maxwell binomial fit gets no R²
-rows. The distribution
-variance `performance` uses for these families is the approximation of
-a log link, applied to their logit link: the R² of a beta fit changes
-when the outcome y is recoded 1 − y, and the conditional R² of a
-beta-binomial fit tends to 1 as the overdispersion vanishes, instead of
-joining the binomial's.)
+pair then describes the model you selected.
+
+The denominator adds three variances: that of the fixed part, that of
+the random part, and one that depends on the family and its link. The
+last one is σ² for a Gaussian model. For a binomial model it is that of
+the latent distribution: π²/3 for the logit, 1 for the probit, π²/6 for
+the cloglog. For a family with a log link (Poisson, negative binomial,
+Gamma, Tweedie) it is log(1 + Var(y) / E(y)²), at the mean of the model
+without predictors (Nakagawa, Johnson & Schielzeth 2017). With random
+slopes, the variance of the random part is its mean over the
+observations (Johnson 2014). A random effect with one level per
+observation, which models overdispersion, stays out of the numerator of
+the conditional R². Some families have no such variance, and their R²
+rows are left out: the beta, the beta-binomial, a Gaussian model with a
+log link.
 
 **The ICC row is an interpretation, not a test.** For the
 intercept-only model it comes straight from the two σ rows above it:
@@ -990,6 +990,9 @@ td[td$estimate_type == "vc", c("term", "estimate", "std.error", "conf.low", "con
   Stories*. Cambridge University Press.
 * Hox, J. J., Moerbeek, M., & van de Schoot, R. (2018). *Multilevel
   Analysis: Techniques and Applications* (3rd ed.). Routledge.
+* Johnson, P. C. D. (2014). Extension of Nakagawa & Schielzeth's
+  R²GLMM to random slopes models. *Methods in Ecology and Evolution*,
+  5(9), 944–946.
 * Luke, S. G. (2017). Evaluating significance in linear mixed-effects
   models in R. *Behavior Research Methods*, 49(4), 1494-1502.
 * Kuznetsova, A., Brockhoff, P. B., & Christensen, R. H. B. (2017).

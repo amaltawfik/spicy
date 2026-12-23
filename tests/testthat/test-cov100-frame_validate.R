@@ -6,8 +6,7 @@
 #       - validate_regression_frame() top-level
 #         "must be a named list" arm              (lines 261-264)
 #       - .null_lrt_glmmTMB() null-refit failure  (line 833)
-#       - .nakagawa_distribution_variance()
-#         Poisson lambda overflow / underflow arm (line 1030)
+#       - .nakagawa_var_d(): Poisson mean overflow / underflow
 #   * R/regression_validate.R
 #       - validate_vcov_cluster_lists() classed-ATOMIC vcov hint (lines 369-372)
 #       - validate_class_appropriate_tokens() mixed-models
@@ -160,41 +159,24 @@ test_that(".null_lrt_glmmTMB returns NULL when the null refit fails", {
 })
 
 
-# ---- .nakagawa_distribution_variance(): Poisson lambda guard (1030) --------
+# ---- .nakagawa_var_d(): the mean count of a Poisson model ----------------
 
-test_that("Poisson distribution variance is NA when lambda over/underflows", {
-  # Overflow: exp(800) = Inf -> !is.finite(lambda) arm.
-  expect_identical(
-    spicy:::.nakagawa_distribution_variance(
-      list(
-        family = "poisson",
-        link = "log",
-        null_intercept = 800,
-        null_var_g = 0
-      )
-    ),
-    NA_real_
-  )
-  # Underflow: exp(-800) == 0 -> lambda <= 0 arm.
-  expect_identical(
-    spicy:::.nakagawa_distribution_variance(
-      list(
-        family = "poisson",
-        link = "log",
-        null_intercept = -800,
-        null_var_g = 0
-      )
-    ),
-    NA_real_
-  )
-  # Positive control pins the lognormal formula: lambda = exp(0) = 1,
-  # variance = log1p(1 / 1) = log(2).
-  expect_identical(
-    spicy:::.nakagawa_distribution_variance(
-      list(family = "poisson", link = "log", null_intercept = 0, null_var_g = 0)
-    ),
-    log1p(1)
-  )
+test_that("a mean count that overflows or is 0 leaves the R2 empty", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  set.seed(1)
+  d <- data.frame(g = factor(rep(1:10, each = 10)), x = stats::rnorm(100))
+  d$y <- stats::rpois(100, exp(0.5 + 0.3 * d$x + stats::rnorm(10)[d$g]))
+  fit <- lme4::glmer(y ~ x + (1 | g), data = d, family = poisson)
+  for (mean_count in c(Inf, 0)) {
+    local_mocked_bindings(.nakagawa_lambda = function(...) mean_count)
+    expect_null(.nakagawa_components(fit))
+    expect_identical(.nakagawa_r2(fit), .nakagawa_na())
+    expect_true(is.na(.merMod_link_distribution_variance(fit)))
+  }
+  # The lognormal formula at a mean of 1: ln(1 + 1 / 1).
+  local_mocked_bindings(.nakagawa_lambda = function(...) 1)
+  expect_equal(.nakagawa_var_d(fit), log(2), tolerance = 1e-12)
 })
 
 

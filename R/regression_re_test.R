@@ -51,6 +51,23 @@
   if (is.null(bars) || length(bars) == 0L) {
     return(NULL) # nocov
   }
+  structured <- Filter(
+    function(term) !deparse1(term[[1L]]) %in% c("(", "us"),
+    .re_terms_of(f)
+  )
+  if (length(structured) > 0L) {
+    spicy_warn(
+      c(
+        sprintf(
+          "Per-term LR tests are not computed with the covariance structure `%s`.",
+          deparse1(structured[[1L]])
+        ),
+        "i" = "The random-effect rows' test columns stay NA."
+      ),
+      class = "spicy_fallback"
+    )
+    return(NULL)
+  }
   ll_full <- as.numeric(stats::logLik(fit))
 
   out <- list()

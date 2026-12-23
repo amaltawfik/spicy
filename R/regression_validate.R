@@ -481,13 +481,14 @@ validate_models_input <- function(
 # method serves the fit is refused unless it was verified
 # (.unverified_subclass(), 2026-12-18). Run by table_regression() before
 # any argument is resolved, by the generic as_regression_frame() and by
-# the frame methods of the parent classes.
-.refuse_inherited_subclass <- function(fit) {
+# the frame methods of the parent classes. `hint` = FALSE where `fallback`
+# is not a way out (table_regression_outcomes()).
+.refuse_inherited_subclass <- function(fit, hint = TRUE) {
   what <- .inherited_subclass_reason(fit) %||% .unverified_subclass(fit)
   if (is.null(what)) {
     return(invisible(NULL))
   }
-  tidiers <- .subclass_tidiers(fit)
+  tidiers <- if (hint) .subclass_tidiers(fit)
   spicy_abort(
     c(
       if (is.na(what[["head"]])) {
@@ -1654,7 +1655,7 @@ validate_vcov_arg <- function(vcov, models, call = rlang::caller_env()) {
         "i" = sprintf(
           "Valid types for %s: %s.%s",
           if (length(models) == 1L) {
-            sprintf("`%s`", class(models[[1L]])[1L])
+            sprintf("`%s`", .fit_class(models[[1L]]))
           } else {
             "these models"
           },
@@ -1709,7 +1710,7 @@ validate_vcov_arg <- function(vcov, models, call = rlang::caller_env()) {
             sprintf(
               "`vcov = \"%s\"` is not defined for Bayesian fits (`%s`).",
               vt,
-              class(models[[i]])[1L]
+              .fit_class(models[[i]])
             ),
             "i" = paste0(
               "A posterior has no sandwich analog: the ",
@@ -1756,7 +1757,7 @@ validate_vcov_arg <- function(vcov, models, call = rlang::caller_env()) {
             sprintf(
               "`vcov = \"%s\"` is not available for `%s` models.",
               vt,
-              class(models[[i]])[1L]
+              .fit_class(models[[i]])
             ),
             "i" = paste0(
               "The fit's own design-based (Taylor / replicate) ",
@@ -1877,7 +1878,7 @@ validate_vcov_arg <- function(vcov, models, call = rlang::caller_env()) {
             sprintf(
               "`vcov = \"%s\"` is not available for `%s` models.",
               vt,
-              class(models[[i]])[1L]
+              .fit_class(models[[i]])
             ),
             "i" = why_hc,
             "i" = paste0(
@@ -1984,7 +1985,7 @@ validate_vcov_arg <- function(vcov, models, call = rlang::caller_env()) {
             sprintf(
               "`vcov = \"%s\"` is not available for `%s` models.",
               vt,
-              class(models[[i]])[1L]
+              .fit_class(models[[i]])
             ),
             "i" = paste0(
               "estimatr fixes the variance estimator at fit time and ",
@@ -2015,7 +2016,7 @@ validate_vcov_arg <- function(vcov, models, call = rlang::caller_env()) {
             sprintf(
               "`vcov = \"%s\"` is not available for `%s` models.",
               vt,
-              class(models[[i]])[1L]
+              .fit_class(models[[i]])
             ),
             "i" = paste0(
               "fixest computes its own standard errors, which spicy ",
@@ -2127,7 +2128,7 @@ validate_vcov_arg <- function(vcov, models, call = rlang::caller_env()) {
       } else if (inherits(models[[i]], "spicy_screen")) {
         .screen_models_label(models[[i]])
       } else {
-        sprintf("`%s` models", class(models[[i]])[1L])
+        sprintf("`%s` models", .fit_class(models[[i]]))
       }
       spicy_abort(
         c(
@@ -2382,7 +2383,7 @@ validate_cluster_lists <- function(
         } else {
           sprintf(
             "`%s` models have no cluster-robust `vcov`.",
-            class(models[[i]])[1L]
+            .fit_class(models[[i]])
           )
         }
       }
@@ -3103,7 +3104,7 @@ absorbs_fixed_effects <- function(model) {
 .fit_classes_label <- function(models) {
   .fmt_and(sprintf(
     "`%s`",
-    unique(vapply(models, function(m) class(m)[1L], ""))
+    unique(vapply(models, .fit_class, ""))
   ))
 }
 
@@ -3543,7 +3544,7 @@ validate_class_appropriate_tokens <- function(
           ),
           .fmt_and(paste0(
             "`",
-            unique(vapply(eff_models, function(m) class(m)[1L], "")),
+            unique(vapply(eff_models, .fit_class, "")),
             "`"
           ))
         ),
@@ -4603,8 +4604,8 @@ validate_class_appropriate_tokens <- function(
       c(
         paste0(
           "Token `\"r2_deviance\"` in `show_fit_stats` is defined only for ",
-          "`glm` and `mgcv` GAM families other than the binomial, and no ",
-          "model in the table is one."
+          "`glm`, fixest GLM and `mgcv` GAM families other than the ",
+          "binomial, and no model in the table is one."
         ),
         "i" = if (categorical) {
           paste0(
@@ -5697,6 +5698,7 @@ validate_predictor_labels <- function(labels, call = rlang::caller_env()) {
 # Classes with no terms at all (nls, selection) return NULL here and
 # are keyed on the coefficient names alone (below).
 .reg_label_keys <- function(models) {
+  models <- lapply(models, .untidied_fit)
   all_terms <- unlist(lapply(models, function(fit) {
     tryCatch(
       attr(.spicy_get_terms(fit), "term.labels"),

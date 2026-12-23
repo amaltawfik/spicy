@@ -181,7 +181,9 @@ chi-square scale) and are kept in \code{broom::tidy()} (\code{test_type}
 \code{"chibar2"} or \code{"rlrt"}). The test of the whole block in the note is
 unchanged. Correlation and residual rows are never tested. Each
 random term costs one refit; a refit that fails leaves its row
-untested, with a \code{spicy_fallback} warning. For other structures,
+untested, with a \code{spicy_fallback} warning. So does a covariance
+structure other than the unstructured one of \code{(x | g)}, such as
+\code{diag()} or \code{ar1()}. For these,
 \code{pbkrtest::PBmodcomp()} gives a parametric-bootstrap test of the
 same pair of fits (Halekoh & Højsgaard 2014), to report beside the
 table.}
@@ -410,38 +412,51 @@ written in the formula or given as the \code{offset} argument.
 The latent variance does not depend on the trials of a row: a
 binomial \code{cbind()} response, or proportions with the trials as
 \code{weights}, has the ICC of the same model fitted to its expanded 0/1
-rows. For \code{glmmTMB} the ICC is computed for the Gaussian identity
-family only. Under precision weights (see the R-squared below), the
+rows. The other families of \code{glmer} have no ICC, and for \code{glmmTMB}
+it is computed for the Gaussian identity family only. Under precision weights (see the R-squared below), the
 residual variance is the weighted mean of those of the rows. A
 model with random slopes has no ICC: its cell is empty. With several
 grouping factors there is no single ICC, and the note says so.
 \item \code{"r2_marginal"}, \code{"r2_conditional"}: the R-squared of Nakagawa &
 Schielzeth (2013), the variance explained by the fixed effects
-alone and by the fixed and random effects together. Without
-weights or an offset, the values match
-\code{performance::r2_nakagawa()}. The variance of the fixed effects is
-that of \eqn{X\beta}{X b}, without the offset, which has no
-coefficient. With an offset, the mean of a
-count family comes from the intercept-only model fitted without it,
-as for the ICC above, and the values can then differ from those of
-\code{performance::r2_nakagawa()}. A binomial model is measured on
-its trials, as the pseudo-\eqn{R^2}{R^2} of a \code{glm()}: a \code{cbind()}
-response, proportions with the trials as \code{weights}, and weighted
-0/1 rows give the values of the expanded 0/1 rows, with the latent
-variance \eqn{\pi^2/3}{pi^2/3} of the logit whatever the number of
-trials (Nakagawa, Johnson & Schielzeth 2017, Table 2), where
-\code{performance::r2_nakagawa()} divides it by the mean number of
-trials. With other prior weights, the variances of the fixed and
-random effects are taken over the weighted rows, where
-\code{performance::r2_nakagawa()} leaves the weights out. In \code{glmmTMB()}
-and a Poisson \code{glmer()}, a weight is a number of rows, and counts
-give the values of the repeated rows. In \code{lmer()}, as in an \code{lme()}
-with a variance function, it is a precision: the residual variance
-is the weighted mean of those of the rows,
+alone and by the fixed and random effects together. The total is
+the sum of three variances (Nakagawa, Johnson & Schielzeth 2017):
+\itemize{
+\item that of the fixed effects, \eqn{X\beta}{X b}, without the
+offset, which has no coefficient.
+\item that of the random effects. With random slopes it is the
+mean over the observations (Johnson 2014). A term with one
+level per observation models overdispersion: it counts in the
+total and not in the explained part.
+\item that of the distribution on the scale of the link: the
+residual variance of a Gaussian, skew-normal or t model, the
+latent variance of a binomial one, as for the ICC above, 1/4 for
+a Poisson model with a square-root link, and
+\eqn{\log(1 + V(y) / E(y)^2)}{log(1 + V(y) / E(y)^2)} for a
+count or positive family with a log link, truncated and
+zero-inflated ones included, at the mean of the intercept-only
+model fitted without the offset.
+}
+For Gaussian, Bernoulli, Poisson, negative binomial (\code{nbinom2}) and
+Gamma models with random intercepts, without weights or an offset,
+the values are those of \code{performance::r2_nakagawa()}. A binomial
+model is measured on its trials, as the pseudo-\eqn{R^2}{R^2} of a
+\code{glm()}: a \code{cbind()} response, proportions with the trials as
+\code{weights}, and weighted 0/1 rows give the values of the expanded 0/1
+rows. With other prior weights, the variances of the fixed and
+random effects are taken over the weighted rows. In \code{glmmTMB()}
+and a Poisson \code{glmer()}, a weight is a number of rows. In \code{lmer()},
+as in an \code{lme()} with a variance function, it is a precision: the
+residual variance is the weighted mean of those of the rows,
 \eqn{\sigma^2_e / \bar{w}}{var_e / mean(w)}, so that the scale of the
-weights changes neither the R-squared nor the ICC. Empty for \code{gls},
-and for a weighted \code{glmer()} of a family with a scale (Gamma,
-inverse Gaussian).
+weights changes neither the R-squared nor the ICC. Empty where the
+distribution has no established variance on the scale of the link:
+the beta, ordered beta, beta-binomial, Conway-Maxwell binomial,
+zero-inflated binomial and inverse Gaussian families, a Gaussian
+family with another link than the identity, a Gamma with another
+link than the log. Empty too for \code{gls}, for a dispersion that
+depends on covariates, and for a weighted \code{glmer()} of a family with
+a scale.
 \item \code{"theta"}, \code{"delta"}, \code{"phi"}: the dispersion of a
 negative-binomial family or the precision of a beta family, a row of
 the default table after the counts when the model estimates it.
@@ -529,6 +544,10 @@ Halekoh, U. & Højsgaard, S. (2014). A Kenward-Roger approximation and
 parametric bootstrap methods for tests in linear mixed models: The R
 package pbkrtest. \emph{Journal of Statistical Software}, 59(9).
 \doi{10.18637/jss.v059.i09}
+
+Johnson, P.C.D. (2014). Extension of Nakagawa & Schielzeth's R2GLMM to
+random slopes models. \emph{Methods in Ecology and Evolution}, 5(9),
+944-946. \doi{10.1111/2041-210X.12225}
 
 Liang, K.-Y. & Zeger, S.L. (1986). Longitudinal data analysis
 using generalized linear models. \emph{Biometrika}, 73(1), 13-22.

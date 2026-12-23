@@ -60,9 +60,17 @@ Refusées dans tous les cas, faute d'un outil juste :
 Trois lignes du bas du tableau étaient fausses pour ces classes et sont
 corrigées : n d'un modèle de Cox (`nobs()` compte les événements, 83 au
 lieu de 248 pour le `clogit()` de `infert`), n de `brmultinom()` et de
-`bracl()` (une ligne par catégorie, 567 au lieu de 189), AIC, BIC et
+`bracl()` (une ligne par catégorie, 567 au lieu de 189 ; avec des poids,
+les lignes des données), AIC, BIC et
 log-vraisemblance de `nlrob()` (hérités de `nls`, retirés : un M-estimateur
 n'a pas de vraisemblance).
+
+Trois autres points corrigés à la relecture : l'erreur type robuste d'un
+`clogit()` à grappes (broom la donne dans une colonne à part et laisse
+l'erreur type du modèle à côté du test robuste), le nom de catégorie écrit
+deux fois sur les lignes de `bracl()`, et les messages, étiquettes et
+comparaisons de modèles, qui nomment la classe du modèle et non l'objet
+interne de spicy.
 
 ## Limites
 
@@ -71,6 +79,10 @@ n'a pas de vraisemblance).
 - L'intervalle de `nlme()` est celui de `nlme::intervals()`, qui prend
   l'erreur type du maximum de vraisemblance sans la correction de
   `summary()` : 1,95 erreur type au lieu de 2,00 sur l'exemple mesuré.
+- L'intervalle de `gnm()` est celui de la vraisemblance profilée chez les
+  deux outils, à côté d'un test z : il n'est pas symétrique.
+- `table_regression_outcomes()` refuse `fallback` : ses lignes sont les
+  termes des modèles, qu'un outil externe ne rend pas de façon uniforme.
 - La liste suit les versions du jour. Un test par outil et par famille de
   classes compare la table à `summary()`
   (`tests/testthat/test-regression_fallback.R`). Les classes dont le

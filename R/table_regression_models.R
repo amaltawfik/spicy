@@ -1102,7 +1102,7 @@
   "betar()" = function(fit) .is_beta_fit(fit),
   "glm family or tw()" = function(fit) .gam_has_sigma(fit),
   "binomial or Poisson family" = function(fit) {
-    is.finite(.merMod_link_distribution_variance(fit, 1))
+    is.finite(.merMod_link_distribution_variance(fit))
   },
   "no strata" = function(fit) .survreg_single_scale(fit),
   "Gaussian" = function(fit) identical(fit$dist, "gaussian"),
