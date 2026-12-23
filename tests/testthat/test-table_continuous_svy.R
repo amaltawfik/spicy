@@ -2810,3 +2810,30 @@ test_that("the CI of the design-based table is glossed as that of the mean", {
     fixed = TRUE
   )
 })
+
+test_that("glance() returns the SMD of the table", {
+  skip_on_cran()
+  skip_if_not_installed("survey")
+  skip_if_not_installed("broom")
+  e <- new.env()
+  utils::data("api", package = "survey", envir = e)
+  d <- survey::svydesign(
+    id = ~1,
+    strata = ~stype,
+    weights = ~pw,
+    data = e$apistrat
+  )
+  tab <- function(...) {
+    table_continuous_svy(d, select = c(api00, meals), by = both, ...)
+  }
+  long <- tab(smd = TRUE, output = "long")
+  long <- long[!duplicated(long$variable), ]
+  gl <- broom::glance(tab(smd = TRUE))
+  expect_false(anyNA(gl$smd_value))
+  expect_equal(gl$smd_value, long$smd_value)
+  expect_identical(gl$smd_type, rep("continuous", 2L))
+  # The columns stay without `smd = TRUE`, empty.
+  gl <- broom::glance(tab())
+  expect_identical(gl$smd_type, rep(NA_character_, 2L))
+  expect_identical(gl$smd_value, rep(NA_real_, 2L))
+})

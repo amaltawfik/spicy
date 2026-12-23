@@ -339,7 +339,8 @@ as_tibble.spicy_categorical_svy_table <- function(x, ...) {
 #' `glance()` returns one row per variable: `variable`, `label`,
 #' `n_levels`, `test_type` (the `svychisq()` statistic of the test,
 #' `chisq_statistic`; `NA` where no test ran), `p.value`, `degf` (the
-#' design's own), `nobs`, `nobs_valid`, `weighted_nobs` and
+#' design's own), `smd_type` and `smd_value` (the standardized difference
+#' of `smd = TRUE`), `nobs`, `nobs_valid`, `weighted_nobs` and
 #' `weighted_nobs_valid`. The four counts leave out the rows of zero
 #' weight, and `levels_keep` changes none of them:
 #' * `nobs` counts the rows of the variable in the table, unweighted, the
@@ -463,6 +464,11 @@ glance.spicy_categorical_svy_table <- function(x, ...) {
     ),
     p.value = p,
     degf = rep(meta$degf %||% NA_real_, length(vars)),
+    # As in glance() of `table_categorical()`: NA without `smd = TRUE`.
+    smd_type = unname(attr(x, "smd_types", exact = TRUE)[vars]) %||%
+      rep(NA_character_, length(vars)),
+    smd_value = wide[[.CAT_KEY_SMD]][headers] %||%
+      rep(NA_real_, length(vars)),
     nobs = as.numeric(counts[, "nobs"]),
     nobs_valid = as.numeric(counts[, "nobs_valid"]),
     weighted_nobs = unname(counts[, "weighted_nobs"]),

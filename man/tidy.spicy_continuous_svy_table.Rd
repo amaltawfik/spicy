@@ -37,7 +37,8 @@ under a design those are different quantities), \code{conf.low},
 
 \code{glance()} returns one row per variable with its group comparison:
 \code{variable}, \code{label}, \code{n_groups}, \code{test_type}, \code{statistic}, \code{df},
-\code{df.residual}, \code{p.value}, \code{degf} (the design's own), \code{nobs},
+\code{df.residual}, \code{p.value}, \code{degf} (the design's own), \code{smd_type} and
+\code{smd_value} (the standardized mean difference of \code{smd = TRUE}), \code{nobs},
 \code{weighted_nobs}. One row per variable even without \code{by}, where the
 comparison columns are \code{NA}: a fixed schema a pipeline can index
 into by NAME.

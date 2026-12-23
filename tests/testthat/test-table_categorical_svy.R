@@ -3639,3 +3639,30 @@ test_that("the console heads the domains of `by` above their columns", {
   at <- grep("^ Variable ", narrow)
   expect_identical(trimws(narrow[at - 2L]), c("No", "Yes", "Total"))
 })
+
+test_that("glance() returns the SMD of the table", {
+  skip_on_cran()
+  skip_if_not_installed("survey")
+  skip_if_not_installed("broom")
+  e <- new.env()
+  utils::data("api", package = "survey", envir = e)
+  d <- survey::svydesign(
+    id = ~1,
+    strata = ~stype,
+    weights = ~pw,
+    data = e$apistrat
+  )
+  tab <- function(...) {
+    table_categorical_svy(d, select = c(sch.wide, stype), by = both, ...)
+  }
+  long <- tab(smd = TRUE, output = "long")
+  long <- long[!duplicated(long$variable), ]
+  gl <- broom::glance(tab(smd = TRUE))
+  expect_false(anyNA(gl$smd_value))
+  expect_equal(gl$smd_value, long$smd_value)
+  expect_identical(gl$smd_type, long$smd_type)
+  # The columns stay without `smd = TRUE`, empty.
+  gl <- broom::glance(tab())
+  expect_identical(gl$smd_type, rep(NA_character_, 2L))
+  expect_identical(gl$smd_value, rep(NA_real_, 2L))
+})

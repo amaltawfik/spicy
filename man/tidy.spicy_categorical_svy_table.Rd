@@ -40,7 +40,8 @@ p-value is what \code{glance()} is for.
 \code{glance()} returns one row per variable: \code{variable}, \code{label},
 \code{n_levels}, \code{test_type} (the \code{svychisq()} statistic of the test,
 \code{chisq_statistic}; \code{NA} where no test ran), \code{p.value}, \code{degf} (the
-design's own), \code{nobs}, \code{nobs_valid}, \code{weighted_nobs} and
+design's own), \code{smd_type} and \code{smd_value} (the standardized difference
+of \code{smd = TRUE}), \code{nobs}, \code{nobs_valid}, \code{weighted_nobs} and
 \code{weighted_nobs_valid}. The four counts leave out the rows of zero
 weight, and \code{levels_keep} changes none of them:
 \itemize{

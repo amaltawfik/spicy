@@ -111,7 +111,8 @@ as_tibble.spicy_continuous_svy_table <- function(x, ...) {
 #'
 #' `glance()` returns one row per variable with its group comparison:
 #' `variable`, `label`, `n_groups`, `test_type`, `statistic`, `df`,
-#' `df.residual`, `p.value`, `degf` (the design's own), `nobs`,
+#' `df.residual`, `p.value`, `degf` (the design's own), `smd_type` and
+#' `smd_value` (the standardized mean difference of `smd = TRUE`), `nobs`,
 #' `weighted_nobs`. One row per variable even without `by`, where the
 #' comparison columns are `NA`: a fixed schema a pipeline can index
 #' into by NAME.
@@ -210,6 +211,17 @@ glance.spicy_continuous_svy_table <- function(x, ...) {
     df.residual = pick("df2"),
     p.value = pick("p.value"),
     degf = rep(meta$degf %||% NA_real_, length(vars)),
+    # As in glance() of `table_continuous()`: NA without `smd = TRUE`.
+    smd_type = if (is.null(long$smd_type)) {
+      rep(NA_character_, length(vars))
+    } else {
+      long$smd_type[first]
+    },
+    smd_value = if (is.null(long$smd_value)) {
+      rep(NA_real_, length(vars))
+    } else {
+      long$smd_value[first]
+    },
     # A group in which the variable has no data counts nothing (its `n`
     # is NA, not 0).
     nobs = vapply(
