@@ -573,3 +573,32 @@ test_that("na.exclude gives the R^2 and the ICC of na.omit", {
   expect_true(all(is.finite(unlist(omit))))
   expect_equal(read("na.exclude"), omit, tolerance = 1e-8)
 })
+
+test_that("a glmmTMB fit given starting values keeps its R^2 and its ICC", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  d <- .nkf_data()
+  plain <- glmmTMB::glmmTMB(pois ~ x + (1 | g), d, family = stats::poisson())
+  # `beta` has the length of the coefficients of the model, not of its null.
+  started <- glmmTMB::glmmTMB(
+    pois ~ x + (1 | g),
+    d,
+    family = stats::poisson(),
+    start = list(beta = unname(glmmTMB::fixef(plain)$cond))
+  )
+  fr <- expect_no_warning(as_regression_frame(started))
+  r2 <- unlist(fr$info$fit_stats[c("r2_marginal", "r2_conditional")])
+  expect_true(all(is.finite(r2)))
+  expect_lt(r2[["r2_conditional"]], 0.99)
+  expect_equal(
+    r2,
+    unlist(.nakagawa_r2(plain)),
+    tolerance = 1e-5,
+    ignore_attr = TRUE
+  )
+  expect_equal(
+    fr$info$random_effects$icc,
+    as_regression_frame(plain)$info$random_effects$icc,
+    tolerance = 1e-5
+  )
+})

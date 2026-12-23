@@ -1196,6 +1196,11 @@ output may still change.
   function, with `family` held in a local variable, are computed. The
   ICC was missing and the conditional R-squared could read 1.
 
+* The ICC and the R-squared of a Poisson or negative-binomial
+  `glmmTMB()` model fitted with starting values (`start =`) are
+  computed. The ICC was missing and the conditional R-squared could
+  read 1.
+
 * The RMST and risk-difference columns of a weighted `coxph()` or
   `survreg()` model use its weights, in the standardized curves and in
   the bootstrap. They ignored them. Integer weights under the model

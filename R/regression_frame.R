@@ -2493,10 +2493,24 @@ validate_regression_frame <- function(frame) {
       cl <- stats::update(fit, null_formula, offset = NULL, evaluate = FALSE)
       cl$formula <- null_formula
       cl <- .own_family(cl, fit)
-      eval(cl, environment(stats::formula(fit)) %||% parent.frame())
+      .eval_null_call(cl, environment(stats::formula(fit)) %||% parent.frame())
     })),
     error = function(e) NULL
   )
+}
+
+# The call of a null model, evaluated as written and, when that fails,
+# without its `start`: starting values given for the coefficients of the
+# model have the wrong length for those of its null.
+.eval_null_call <- function(cl, env) {
+  force(env)
+  if (is.null(cl$start)) {
+    return(eval(cl, env))
+  }
+  tryCatch(eval(cl, env), error = function(e) {
+    cl$start <- NULL
+    eval(cl, env)
+  })
 }
 
 # The null model fitted on the model frame of `fit`, so on the rows the
@@ -2543,7 +2557,7 @@ validate_regression_frame <- function(frame) {
           }
         }
       }
-      eval(cl, environment(stats::formula(fit)) %||% parent.frame())
+      .eval_null_call(cl, environment(stats::formula(fit)) %||% parent.frame())
     })),
     error = function(e) NULL
   )
