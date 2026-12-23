@@ -127,7 +127,8 @@ p-value is what <code>glance()</code> is for.</p>
 <p><code>glance()</code> returns one row per variable: <code>variable</code>, <code>label</code>,
 <code>n_levels</code>, <code>test_type</code> (the <code>svychisq()</code> statistic of the test,
 <code>chisq_statistic</code>; <code>NA</code> where no test ran), <code>p.value</code>, <code>degf</code> (the
-design's own), <code>nobs</code>, <code>nobs_valid</code>, <code>weighted_nobs</code> and
+design's own), <code>smd_type</code> and <code>smd_value</code> (the standardized difference
+of <code>smd = TRUE</code>), <code>nobs</code>, <code>nobs_valid</code>, <code>weighted_nobs</code> and
 <code>weighted_nobs_valid</code>. The four counts leave out the rows of zero
 weight, and <code>levels_keep</code> changes none of them:</p><ul><li><p><code>nobs</code> counts the rows of the variable in the table, unweighted, the
 base of the estimates under <code>percent_base = "total"</code>: every row under

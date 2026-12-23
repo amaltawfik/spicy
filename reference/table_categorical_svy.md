@@ -419,10 +419,10 @@ table_categorical_svy(
 - excel_sheet:
 
   Sheet name for Excel export. `NULL` (the default) uses
-  `"Categorical"`. A name Excel does not accept (empty, longer than 31
-  characters, holding one of `[ ] : * ? /`, a backslash or a control
-  character such as a tab, starting or ending with an apostrophe, or
-  `"History"`) is an error.
+  `"Categorical"`. A name Excel does not accept (empty or blank, longer
+  than 31 characters, holding one of `[ ] : * ? /`, a backslash or a
+  control character such as a tab, starting or ending with an
+  apostrophe, or `"History"`) is an error.
 
 - excel_append:
 

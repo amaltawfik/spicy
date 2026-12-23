@@ -26,6 +26,11 @@ Each token = one displayed column.
   smooth term, which have no t, show a dash, as in the `"t"` column. The
   header reads df, ddl in French. Opt-in: no group token holds it.
 
+- Imputed data: `"fmi"`, the fraction of missing information of each
+  coefficient (Barnard & Rubin 1999), for a model fitted on multiply
+  imputed data. The other models of the table leave it blank, and the
+  token is refused when there is no such model.
+
 - Marginal effects: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`,
   `"ame_df"`. `"p"` always refers to the B-coefficient p-value; for the
   AME-specific p-value use `"ame_p"`. `"ame_df"` gives the degrees of
@@ -662,20 +667,21 @@ lists are the columns `fit_stats_default` and `fit_stats` of
 
 - `glmmTMB`. Default: `"nobs"`, `"n_groups"`, `"theta"` (NB2 family, no
   dispersion formula), `"delta"` (NB1 family, no dispersion formula),
-  `"phi"` (beta family, no dispersion formula), `"icc"` (Gaussian, no
-  dispersion formula), `"r2_marginal"` (no ordinal or beta family,
-  zero-inflation or dispersion formula), `"r2_conditional"` (no ordinal,
-  beta or truncated family, zero-inflation or dispersion formula),
-  `"aic"`, `"bic"`. Available: `"nobs"`, `"theta"` (NB2 family, no
-  dispersion formula), `"alpha"` (NB2 family, no dispersion formula),
-  `"delta"` (NB1 family, no dispersion formula), `"phi"` (beta family,
-  no dispersion formula), `"r2_marginal"` (no ordinal or beta family,
-  zero-inflation or dispersion formula), `"r2_conditional"` (no ordinal,
-  beta or truncated family, zero-inflation or dispersion formula),
-  `"n_groups"`, `"icc"` (Gaussian, no dispersion formula), `"sigma"`
-  (Gaussian, Gamma, Poisson, binomial or Tweedie family, no dispersion
-  formula), `"aic"`, `"aicc"`, `"bic"`, `"deviance"` (no ordinal,
-  truncated or beta family), `"log_lik"`.
+  `"phi"` (beta family, no dispersion formula), `"icc"` (Gaussian,
+  binomial or Poisson family, no zero-inflation or dispersion formula),
+  `"r2_marginal"` (no ordinal or beta family, zero-inflation or
+  dispersion formula), `"r2_conditional"` (no ordinal, beta or truncated
+  family, zero-inflation or dispersion formula), `"aic"`, `"bic"`.
+  Available: `"nobs"`, `"theta"` (NB2 family, no dispersion formula),
+  `"alpha"` (NB2 family, no dispersion formula), `"delta"` (NB1 family,
+  no dispersion formula), `"phi"` (beta family, no dispersion formula),
+  `"r2_marginal"` (no ordinal or beta family, zero-inflation or
+  dispersion formula), `"r2_conditional"` (no ordinal, beta or truncated
+  family, zero-inflation or dispersion formula), `"n_groups"`, `"icc"`
+  (Gaussian, binomial or Poisson family, no zero-inflation or dispersion
+  formula), `"sigma"` (Gaussian, Gamma, Poisson, binomial or Tweedie
+  family, no dispersion formula), `"aic"`, `"aicc"`, `"bic"`,
+  `"deviance"` (no ordinal, truncated or beta family), `"log_lik"`.
 
 - `lme`. Default: `"nobs"`, `"n_groups"`, `"icc"`, `"r2_marginal"`,
   `"r2_conditional"`, `"aic"`, `"bic"`. Available: `"nobs"`,

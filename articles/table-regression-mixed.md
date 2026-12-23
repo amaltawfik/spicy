@@ -1057,7 +1057,7 @@ under cloglog) and Poisson log fits, where σ²_d = log(1 + 1/λ) with λ
 taken from the null model. For a Bernoulli or a Poisson fit the printed
 value matches the adjusted ICC of
 [`performance::icc()`](https://easystats.github.io/performance/reference/icc.html)
-to 10⁻⁶.
+to 10⁻⁶. The same models fitted by `glmmTMB()` follow the same rule.
 
 ## Average marginal effects
 

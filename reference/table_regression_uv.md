@@ -150,7 +150,7 @@ table_regression_uv(
   wins over it. Any other value, `NULL` included, is an error. A
   variable label documents the data file; a published table carries the
   wording you set here. `note_labels` gives the outcome a shorter label
-  in the title.
+  in the title, and the weights column one in the note.
 
 - title:
 

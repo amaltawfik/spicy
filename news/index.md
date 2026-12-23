@@ -13,8 +13,9 @@ for one exposure across several outcomes, and
 [`table_stack()`](https://amaltawfik.github.io/spicy/reference/table_stack.md)
 to stack tables as panels.
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
-supports Firth logistic regression. Word and Excel outputs can add a
-table to an existing file. Some numbers change:
+supports Firth logistic regression and models fitted on multiply imputed
+data. Word and Excel outputs can add a table to an existing file. Some
+numbers change:
 [`table_categorical_svy()`](https://amaltawfik.github.io/spicy/reference/table_categorical_svy.md)
 computes its percentages on the observed values, a
 [`glm()`](https://rdrr.io/r/stats/glm.html) with an estimated dispersion
@@ -658,8 +659,8 @@ averaged over its random effects.
 #### Input checks
 
 - `excel_sheet` must be a single string that Excel accepts as a sheet
-  name. A number, a name with a tab or a line break, and `"History"` are
-  now errors.
+  name. A number, a blank name, a name with a tab or a line break, and
+  `"History"` are now errors.
 
 - A suggested package older than the version spicy requires is now an
   error of class `spicy_outdated_pkg`, which names the installed and the
@@ -747,6 +748,33 @@ output may still change.
   since `%>%` hides the call and is refused.
 
 #### Regression tables
+
+- [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
+  pools a model fitted on multiply imputed data. Give it what
+  [`with()`](https://rdrr.io/r/base/with.html) returns on the imputed
+  data sets of mice or mitml. Estimates, robust standard errors, and AME
+  are combined by Rubin’s rules, with Barnard-Rubin degrees of freedom,
+  and `"partial_f"` gives the pooled Wald test of each term. Pooled:
+  [`lm()`](https://rdrr.io/r/stats/lm.html),
+  [`glm()`](https://rdrr.io/r/stats/glm.html),
+  [`glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html),
+  [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html),
+  [`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html),
+  [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html),
+  [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html), and
+  [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) models. The note
+  says how many data sets were pooled.
+
+- `show_columns = "fmi"` shows the fraction of missing information of
+  each coefficient of such a model.
+  [`tidy()`](https://generics.r-lib.org/reference/tidy.html) adds `riv`,
+  `lambda`, and `fmi`, and
+  [`glance()`](https://generics.r-lib.org/reference/glance.html) adds
+  `nimp`.
+
+- The table of a binomial or Poisson `glmmTMB()` model with one random
+  intercept shows its ICC, as that of a
+  [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) model does.
 
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
   gains `df`, the reference distribution of its Wald tests: `Inf` for
@@ -1052,6 +1080,10 @@ output may still change.
 - spicy no longer imports stringr. The AME columns need marginaleffects
   0.29.0 or later.
 
+- `style = "lancet"` writes “to” between the bounds of a column of
+  intervals when a bound is negative, where the en dash ran into the
+  minus sign.
+
 - Counts and fit statistics of 10 million or more are printed in full,
   where “250000000” read “2e+08”.
 
@@ -1166,6 +1198,9 @@ output may still change.
   without any level.
 
 - The survey tables find a weight column whose name is not syntactic.
+
+- The note of a weighted descriptive table names the weights by the
+  label that `labels` or `note_labels` gives their column.
 
 - [`inline()`](https://amaltawfik.github.io/spicy/reference/inline.md)
   accepts `model = "All"` under a renamed margin, and its error lists
@@ -1290,7 +1325,8 @@ output may still change.
 
 - With `show_re = FALSE`, the table of an lme4 model no longer computes
   the standard errors of its random effects: on a million rows it takes
-  about 1.5 seconds, where it took 12 to 15.
+  about 1.5 seconds, where it took 12 to 15. The null model of the
+  random-effects test is no longer fitted either.
 
 - The likelihood-ratio test of the random effects of a
   [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) model no longer
@@ -1563,6 +1599,21 @@ output may still change.
   mixed model are computed on the rows of the model when a predictor has
   missing values. Their null model kept the rows the model had dropped.
 
+- A mixed model whose only random term is a slope, `(0 + x | g)`, no
+  longer gets an ICC, nor does a zero-inflated Gaussian `glmmTMB()`
+  model.
+
+- The ICC and the R-squared of a Poisson
+  [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) model fitted
+  inside a function, with `family` held in a local variable, are
+  computed. The ICC was missing and the conditional R-squared could read
+  1.
+
+- The ICC and the R-squared of a Poisson or negative-binomial
+  `glmmTMB()` model fitted with starting values (`start =`) are
+  computed. The ICC was missing and the conditional R-squared could read
+  1.
+
 - The RMST and risk-difference columns of a weighted
   [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) or
   [`survreg()`](https://rdrr.io/pkg/survival/man/survreg.html) model use
@@ -1742,6 +1793,39 @@ output may still change.
 - `vcov = "HC0"` and `"HC1"` warn in spicy’s words when an observation
   has a leverage of 1: the standard error of a term that only it defines
   is too small.
+
+- [`lm_robust()`](https://declaredesign.org/r/estimatr/reference/lm_robust.html)
+  and
+  [`iv_robust()`](https://declaredesign.org/r/estimatr/reference/iv_robust.html)
+  models with an observation of leverage 1 warn in the same way: the
+  standard error is not defined under HC2 and HC3, and too small under
+  HC0 and HC1.
+
+- The AME of a model whose matrix response is kept outside the data,
+  such as a [`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html)
+  model, are computed. The column was empty.
+
+- The AME of a predictor that enters the model through one transformed
+  term, such as `log(x + 1)` or `I(x^2)`, sit on the row of that term,
+  as for `log(x)`. The note says that they are per unit of the variable
+  itself.
+
+- A warning raised while the data of the model are read, such as
+  “Invalid status value” for a
+  [`Surv()`](https://rdrr.io/pkg/survival/man/Surv.html) outcome, comes
+  once per table. It came four times.
+
+- [`table_regression_uv()`](https://amaltawfik.github.io/spicy/reference/table_regression_uv.md)
+  names the column of a
+  [`Surv()`](https://rdrr.io/pkg/survival/man/Surv.html) outcome that
+  `data` does not have.
+
+- `"partial_chi2"` no longer shows a huge or negative chi-squared for a
+  term of a mixed model when the cluster-robust variance has too few
+  clusters to test it. The cell is empty, with a warning.
+
+- In French, the risk-difference column of a Cox model is headed
+  “dRisque”.
 
 - The cluster-robust variance of a weighted
   [`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html) model

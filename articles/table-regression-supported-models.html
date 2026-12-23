@@ -1348,11 +1348,46 @@ design. See <a href="table-regression-bayesian.html"><em>Bayesian
 regression tables</em></a>.</p>
 </div>
 <div class="section level2">
+<h2 id="imputed-data">Imputed data<a class="anchor" aria-label="anchor" href="#imputed-data"></a>
+</h2>
+<p>A model fitted on multiply imputed data sets gives one table of
+pooled estimates. The object to pass is the one <code><a href="https://rdrr.io/r/base/with.html" class="external-link">with()</a></code>
+returns, from mice or mitml:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">imp</span> <span class="op">&lt;-</span> <span class="fu">mice</span><span class="fu">::</span><span class="fu"><a href="https://amices.org/mice/reference/mice.html" class="external-link">mice</a></span><span class="op">(</span><span class="fu">mice</span><span class="fu">::</span><span class="va"><a href="https://amices.org/mice/reference/nhanes2.html" class="external-link">nhanes2</a></span>, m <span class="op">=</span> <span class="fl">5</span>, seed <span class="op">=</span> <span class="fl">1</span>, print <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">fit_imp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">imp</span>, <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">chl</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">bmi</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit_imp</span>, show_columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="st">"se"</span>, <span class="st">"ci"</span>, <span class="st">"p"</span>, <span class="st">"fmi"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Linear regression: chl</span></span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  Variable       <span style="color: #9E9E9E;">│</span>   B     SE         95% CI          p    FMI  </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">────────────────┼──────────────────────────────────────────────</span></span></span>
+<span><span class="co">#&gt;  (Intercept)    <span style="color: #9E9E9E;">│</span> 20.53  59.78  [-116.92, 157.97]   .740  0.45 </span></span>
+<span><span class="co">#&gt;  age:           <span style="color: #9E9E9E;">│</span>                                              </span></span>
+<span><span class="co">#&gt;    20-39 (ref.) <span style="color: #9E9E9E;">│</span>   –      –            –           –      –   </span></span>
+<span><span class="co">#&gt;    40-59        <span style="color: #9E9E9E;">│</span> 44.62  21.37  [  -5.77,  95.01]   .075  0.51 </span></span>
+<span><span class="co">#&gt;    60-99        <span style="color: #9E9E9E;">│</span> 67.71  20.22  [  23.37, 112.05]   .006  0.31 </span></span>
+<span><span class="co">#&gt;  bmi            <span style="color: #9E9E9E;">│</span>  5.49   2.01  [   0.97,  10.01]   .022  0.39 </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
+<span><span class="co">#&gt;  n              <span style="color: #9E9E9E;">│</span> 25                                           </span></span>
+<span><span class="co">#&gt;  R²             <span style="color: #9E9E9E;">│</span>  0.50                                        </span></span>
+<span><span class="co">#&gt;  Adj. R²        <span style="color: #9E9E9E;">│</span>  0.43                                        </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression. Estimates pooled over 5 imputed data sets (Rubin's rules). Std. errors: classical (OLS). P-values and CIs: t distribution with Barnard-Rubin df. CI = confidence interval; FMI = fraction of missing information.</span></span></span></code></pre></div>
+<p>The classes pooled are those of <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>,
+<code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code>, <code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb()</a></code>,
+<code><a href="https://rdrr.io/pkg/MASS/man/polr.html" class="external-link">MASS::polr()</a></code>, <code><a href="https://rdrr.io/pkg/nnet/man/multinom.html" class="external-link">nnet::multinom()</a></code>,
+<code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">survival::coxph()</a></code>, <code><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lme4::lmer()</a></code>,
+<code><a href="https://rdrr.io/pkg/lmerTest/man/lmer.html" class="external-link">lmerTest::lmer()</a></code> and <code><a href="https://rdrr.io/pkg/lme4/man/glmer.html" class="external-link">lme4::glmer()</a></code>. <em>Models
+fitted on imputed data</em> in <code><a href="../reference/table_regression.html">?table_regression</a></code> gives the
+rules: the degrees of freedom, the test of a term, the R², and what is
+refused.</p>
+</div>
+<div class="section level2">
 <h2 id="when-a-class-is-not-supported">When a class is not supported<a class="anchor" aria-label="anchor" href="#when-a-class-is-not-supported"></a>
 </h2>
 <p>An unsupported class fails fast with a classed error
 (<code>spicy_unsupported</code>):</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/loess.html" class="external-link">loess</a></span><span class="op">(</span><span class="va">dist</span> <span class="op">~</span> <span class="va">speed</span>, data <span class="op">=</span> <span class="va">cars</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00; font-weight: bold;">Error</span><span style="font-weight: bold;"> in `table_regression()`:</span></span></span>
@@ -1366,7 +1401,7 @@ builds the rows from what <code><a href="https://generics.r-lib.org/reference/ti
 <code><a href="https://easystats.github.io/parameters/reference/model_parameters.html" class="external-link">parameters::model_parameters()</a></code> returns for the fit, when
 one of them reads its class. When a single tidier gives the numbers of
 the model’s <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, the error names that one:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_ar</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/arima.html" class="external-link">arima</a></span><span class="op">(</span><span class="va">lh</span>, order <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit_ar</span>, fallback <span class="op">=</span> <span class="st">"parameters"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Regression</span></span></span>
@@ -1396,7 +1431,7 @@ and the supported alternative.</p>
 </h2>
 <p><code><a href="../reference/table_regression_models.html">table_regression_models()</a></code> returns the registry as a
 plain data frame, to filter, join or cite:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="fu"><a href="../reference/table_regression_models.html">table_regression_models</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">family</span> <span class="op">==</span> <span class="st">"Survival"</span><span class="op">)</span></span>
 <span><span class="co">#&gt;      family       class                  engine                    ame                 exponentiate</span></span>
 <span><span class="co">#&gt; 33 Survival       coxph       survival::coxph()       RMST / risk diff                           HR</span></span>

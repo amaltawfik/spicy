@@ -277,7 +277,8 @@ block under <code>by</code>) ends with <code>n</code>, the base of its percentag
 <code>NULL</code> (the default), a numeric vector of length <code>nrow(data)</code>, or a
 single column of <code>data</code>, unquoted or as a string. The counts, the
 percentages, <code>n</code> and the tests are weighted. Rows with an <code>NA</code> weight
-leave the table, and the note says how many. Fisher's exact test needs
+leave the table, and the note says how many. The note names the column
+by the label <code>labels</code> or <code>note_labels</code> gives it. Fisher's exact test needs
 whole numbers: see <em>Tests</em>. For survey weights, the percentages are
 right but the tests are not, which need the design: see
 <code><a href="table_battery_svy.html">table_battery_svy()</a></code>.</p></dd>

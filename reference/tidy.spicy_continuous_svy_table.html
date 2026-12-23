@@ -124,7 +124,8 @@ under a design those are different quantities), <code>conf.low</code>,
 <code>q1</code>, <code>q3</code>, <code>min</code>, <code>max</code>, <code>sd</code>, <code>deff</code>.</p>
 <p><code>glance()</code> returns one row per variable with its group comparison:
 <code>variable</code>, <code>label</code>, <code>n_groups</code>, <code>test_type</code>, <code>statistic</code>, <code>df</code>,
-<code>df.residual</code>, <code>p.value</code>, <code>degf</code> (the design's own), <code>nobs</code>,
+<code>df.residual</code>, <code>p.value</code>, <code>degf</code> (the design's own), <code>smd_type</code> and
+<code>smd_value</code> (the standardized mean difference of <code>smd = TRUE</code>), <code>nobs</code>,
 <code>weighted_nobs</code>. One row per variable even without <code>by</code>, where the
 comparison columns are <code>NA</code>: a fixed schema a pipeline can index
 into by NAME.</p>

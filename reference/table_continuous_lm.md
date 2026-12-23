@@ -274,7 +274,8 @@ table_continuous_lm(
   to `lm(..., weights = ...)`, so coefficients become weighted
   least-squares estimates and \\R^2\\, adjusted \\R^2\\, and the four
   effect sizes are computed from the corresponding weighted sums of
-  squares (see the *Weights* section in Details).
+  squares (see the *Weights* section in Details). The note names the
+  column by the label `labels` or `note_labels` gives it.
 
 - vcov:
 

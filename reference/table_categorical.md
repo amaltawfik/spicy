@@ -254,7 +254,8 @@ table_categorical(
   Optional weights. Either `NULL` (the default), a numeric vector of
   length `nrow(data)`, or a single column in `data` supplied as an
   unquoted name or a character string. Rows with an `NA` weight leave
-  the table, and the note says how many.
+  the table, and the note says how many. The note names the column by
+  the label `labels` or `note_labels` gives it.
 
 - rescale:
 
@@ -631,10 +632,10 @@ table_categorical(
 - excel_sheet:
 
   Sheet name for Excel export. `NULL` (the default) uses
-  `"Categorical"`. A name Excel does not accept (empty, longer than 31
-  characters, holding one of `[ ] : * ? /`, a backslash or a control
-  character such as a tab, starting or ending with an apostrophe, or
-  `"History"`) is an error.
+  `"Categorical"`. A name Excel does not accept (empty or blank, longer
+  than 31 characters, holding one of `[ ] : * ? /`, a backslash or a
+  control character such as a tab, starting or ending with an
+  apostrophe, or `"History"`) is an error.
 
 - excel_append:
 

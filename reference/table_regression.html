@@ -223,7 +223,9 @@ cumulative-link mixed models <code><a href="https://rdrr.io/pkg/ordinal/man/clmm
 <code>family = glmmTMB::ordinal()</code>),
 <code><a href="https://rdrr.io/pkg/mgcv/man/gam.html" class="external-link">mgcv::gam</a></code>/<code>bam</code>, <code>betareg</code>, <code>mlogit</code>, <code><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="external-link">survey::svyglm</a></code>, <code>rms</code>
 (<code>ols</code>/<code>lrm</code>/<code>cph</code>/<code>Glm</code>), and Bayesian (<code>rstanarm</code>/<code>brms</code>),
-among others. An unsupported class raises
+among others. A model fitted on multiply imputed data
+(<code>with(imp, lm(y ~ x))</code>) is pooled: see <em>Models fitted on imputed
+data</em>. An unsupported class raises
 <code>spicy_unsupported</code>, unless <code>fallback</code> is set. Raw data + formula
 is not accepted (fit-only API).</p></dd>
 
@@ -615,7 +617,8 @@ per-coefficient columns and their display order. Accepts
 (the degrees of freedom of each coefficient's t test, blank under
 a z test; refused when every test of the table is z),
 <code>"beta"</code>,<code>"n"</code>, <code>"n_events"</code>, <code>"pd"</code> (probability of
-direction, Bayesian fits only), <code>"rhat"</code> / <code>"ess_bulk"</code> /
+direction, Bayesian fits only), <code>"fmi"</code> (fraction of missing
+information, models fitted on imputed data only), <code>"rhat"</code> / <code>"ess_bulk"</code> /
 <code>"ess_tail"</code> / <code>"mcse"</code> (per-coefficient sampler diagnostics and
 the Monte Carlo standard error of the displayed posterior
 median, all-Bayesian tables only), <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>,
@@ -1248,14 +1251,16 @@ Only the display changes: <code>keep</code>,
 <code>drop</code>, <code>order</code>,
 <code><a href="inline.html">inline()</a></code>, <code><a href="tidy.spicy_regression_table.html">tidy.spicy_regression_table()</a></code> and
 <code>output = "long"</code> read the coefficient names (<code>"age:sexMale"</code>). The
-interactions of a <code>brms</code> fit, of an <code>i()</code> term of <code>fixest</code>, of a
-spline of rms (<code>rcs()</code>) and of a sample-selection model keep their
-coefficient names.</p>
+interactions of a <code>brms</code> fit and of a sample-selection model keep
+their coefficient names. An interaction with an <code>i()</code> term of
+<code>fixest</code> or a spline of rms (<code>rcs()</code>) is grouped under a header, as
+the others are.</p>
 <p>The default reads <code>options(spicy.var_labels)</code>, and a <code>TRUE</code> or
 <code>FALSE</code> typed in the call wins over it. Any other value, <code>NULL</code>
 included, is an error. A variable label documents the data file; a
 published table carries the wording you set here. <code>note_labels</code> gives
-the outcome a shorter label in the title.</p></dd>
+the outcome a shorter label in the title, and the weights column one
+in the note.</p></dd>
 
 
 <dt id="arg-note-labels">note_labels<a class="anchor" aria-label="anchor" href="#arg-note-labels"></a></dt>
@@ -1671,6 +1676,55 @@ of those it refuses by name when a tidier returns the numbers of their
 <code>frailty()</code> term. Every other class refused by name stays refused: its
 message names a supported fit of the same model, or no tidier reads it
 right.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="models-fitted-on-imputed-data">Models fitted on imputed data<a class="anchor" aria-label="anchor" href="#models-fitted-on-imputed-data"></a></h2>
+    <p>A model fitted on multiply imputed data sets gives one table of pooled
+estimates. Pass what <code><a href="https://rdrr.io/r/base/with.html" class="external-link">with()</a></code> returns: a <code>mira</code> object of mice,
+<code>with(imp, lm(y ~ x))</code>, or a <code>mitml.result</code> of mitml. It can stand
+beside other models in a list. For any other list of fits, one per data
+set, use <code><a href="https://amices.org/mice/reference/as.mira.html" class="external-link">mice::as.mira()</a></code>. The result of <code><a href="https://amices.org/mice/reference/pool.html" class="external-link">mice::pool()</a></code> is refused, as
+it no longer holds the fits. The classes pooled are <code>lm</code>, <code>glm</code>,
+<code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb</a></code>, <code><a href="https://rdrr.io/pkg/MASS/man/polr.html" class="external-link">MASS::polr</a></code>, <code><a href="https://rdrr.io/pkg/nnet/man/multinom.html" class="external-link">nnet::multinom</a></code>, <code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">survival::coxph</a></code>,
+<code><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lme4::lmer</a></code>, <code><a href="https://rdrr.io/pkg/lmerTest/man/lmer.html" class="external-link">lmerTest::lmer</a></code> and <code><a href="https://rdrr.io/pkg/lme4/man/glmer.html" class="external-link">lme4::glmer</a></code>. Another class is
+refused.</p>
+<p>The coefficients, the cut-points and the average marginal effects are
+computed in each data set and combined by Rubin's rules (Rubin 1987),
+and so are their standard errors, robust ones included. With <code>cluster</code>
+as a formula or a column name, the clusters are read in each data set.
+Tests and intervals use the t distribution with the degrees of freedom
+of Barnard &amp; Rubin (1999). They start from the complete-data df, those
+of the ordinary table of the same model: infinite where that table
+tests on z, which gives the df of Rubin (1987). <code><a href="https://amices.org/mice/reference/pool.html" class="external-link">mice::pool()</a></code> starts
+from the residual df for every class: <code>df = "residual"</code>, or the
+residual df as a number for a class without that value, gives its
+results. <code>exponentiate = TRUE</code> applies to the pooled coefficient and its
+interval.</p>
+<p><code>"partial_f"</code> tests each term with the D1 statistic, an F for every
+class: the Wald test at the pooled estimates (van Buuren 2018, section
+5.3). Its denominator df are those of Li, Raghunathan &amp; Rubin (1991)
+when the complete-data df are infinite and of Reiter (2007) when they
+are finite. With finite df and <code>k (m - 1)</code> at most 4, for <code>k</code>
+coefficients and <code>m</code> data sets, they are <code>(k + 1) / 2</code> times the
+Barnard-Rubin df, never above the complete-data df. A term of one
+coefficient has the test of that coefficient. The cell is empty, and
+the note says so, when the complete-data df are too few.</p>
+<p>The \(R^2\) and the adjusted \(R^2\) of an <code>lm</code> are
+averaged on the Fisher z scale of their square root (Harel 2009). The
+adjusted one is not shown when it is negative in a data set. The
+variances of the random effects are averaged, without a standard error,
+and the ICC is computed from them. AIC, BIC, the log-likelihood and the
+pseudo-\(R^2\) are not shown: no accepted rule combines them.
+<code>show_columns = "fmi"</code> adds the fraction of missing information, and
+<code>tidy()</code> gives it with the other quantities of Rubin's rules.</p>
+<p>The fits must estimate the same parameters. The table is refused when a
+level of a factor, or its reference level, is not in every data set, and
+when the columns of a term are computed from an imputed variable, as
+those of <code>poly(x, 2)</code>, <code>splines::ns(x, 3)</code> or <code>scale(x)</code>. Use raw
+polynomials, fixed knots, or a fixed center and scale. An expression
+such as <code>I(x - mean(x))</code> is not detected. <code>nested</code>, <code>standardized</code>, a
+bootstrap or jackknife <code>vcov</code> and the survival estimands are not
+available for these models.</p>
     </div>
     <div class="section level2">
     <h2 id="vocabulary-tokens">Vocabulary tokens<a class="anchor" aria-label="anchor" href="#vocabulary-tokens"></a></h2>
@@ -2395,6 +2449,9 @@ Association. <a href="https://doi.org/10.1037/0000165-000" class="external-link"
 and interpreting interactions</em>.</p>
 <p>Allison, P.D. (2014). Measures of fit for logistic regression.
 <em>SAS Global Forum 2014</em>, Paper 1485-2014. SAS Institute.</p>
+<p>Barnard, J. &amp; Rubin, D.B. (1999). Small-sample degrees of freedom with
+multiple imputation. <em>Biometrika</em>, 86(4), 948-955.
+<a href="https://doi.org/10.1093/biomet/86.4.948" class="external-link">doi:10.1093/biomet/86.4.948</a></p>
 <p>Bell, R.M. &amp; McCaffrey, D.F. (2002). Bias reduction in standard
 errors for linear regression with multi-stage samples. <em>Survey
 Methodology</em>, 28(2), 169-181.</p>
@@ -2441,10 +2498,18 @@ separation in logistic regression. <em>Statistics in Medicine</em>, 21(16),
 (2018). Log-likelihood-based pseudo-\(R^2\) in logistic
 regression: Deriving sample-sensitive benchmarks. <em>Sociological
 Methods &amp; Research</em>, 47(3), 507-531. <a href="https://doi.org/10.1177/0049124116638107" class="external-link">doi:10.1177/0049124116638107</a></p>
+<p>Harel, O. (2009). The estimation of R^2 and adjusted R^2 in incomplete
+data sets using multiple imputation. <em>Journal of Applied Statistics</em>,
+36(10), 1109-1118. <a href="https://doi.org/10.1080/02664760802553000" class="external-link">doi:10.1080/02664760802553000</a></p>
 <p>Hosmer, D.W., Lemeshow, S. &amp; Sturdivant, R.X. (2013). <em>Applied
 logistic regression</em> (3rd ed.). Wiley. <a href="https://doi.org/10.1002/9781118548387" class="external-link">doi:10.1002/9781118548387</a></p>
 <p>Long, J.S. &amp; Freese, J. (2014). <em>Regression models for categorical
 dependent variables using Stata</em> (3rd ed.). Stata Press.</p>
+<p>Li, K.-H., Raghunathan, T.E. &amp; Rubin, D.B. (1991). Large-sample
+significance levels from multiply imputed data using moment-based
+statistics and an F reference distribution. <em>Journal of the American
+Statistical Association</em>, 86(416), 1065-1073.
+<a href="https://doi.org/10.1080/01621459.1991.10475152" class="external-link">doi:10.1080/01621459.1991.10475152</a></p>
 <p>Lumley, T. &amp; Scott, A. (2015). AIC and BIC for modeling with complex
 survey data. <em>Journal of Survey Statistics and Methodology</em>, 3(1),
 1-18. <a href="https://doi.org/10.1093/jssam/smu021" class="external-link">doi:10.1093/jssam/smu021</a></p>
@@ -2481,13 +2546,20 @@ and predictions? <em>Statistics in Medicine</em>, 36(14), 2302-2317.
 cluster-robust variance estimation and hypothesis testing in
 fixed effects models. <em>Journal of Business &amp; Economic
 Statistics</em>, 36(4), 672-683.</p>
+<p>Reiter, J.P. (2007). Small-sample degrees of freedom for
+multi-component significance tests with multiple imputation for missing
+data. <em>Biometrika</em>, 94(2), 502-508. <a href="https://doi.org/10.1093/biomet/asm028" class="external-link">doi:10.1093/biomet/asm028</a></p>
 <p>Rothman, K.J. (1990). No adjustments are needed for multiple
 comparisons. <em>Epidemiology</em>, 1(1), 43-46.
 <a href="https://doi.org/10.1097/00001648-199001000-00010" class="external-link">doi:10.1097/00001648-199001000-00010</a></p>
+<p>Rubin, D.B. (1987). <em>Multiple imputation for nonresponse in surveys</em>.
+Wiley. <a href="https://doi.org/10.1002/9780470316696" class="external-link">doi:10.1002/9780470316696</a></p>
 <p>Tjur, T. (2009). Coefficients of determination in logistic
 regression models – A new proposal: The coefficient of
 discrimination. <em>The American Statistician</em>, 63(4), 366-372.
 <a href="https://doi.org/10.1198/tast.2009.08210" class="external-link">doi:10.1198/tast.2009.08210</a></p>
+<p>van Buuren, S. (2018). <em>Flexible imputation of missing data</em> (2nd ed.).
+Chapman and Hall/CRC. <a href="https://doi.org/10.1201/9780429492259" class="external-link">doi:10.1201/9780429492259</a></p>
 <p>Vandenbroucke, J.P., von Elm, E., Altman, D.G., Gøtzsche, P.C.,
 Mulrow, C.D., Pocock, S.J., Poole, C., Schlesselman, J.J. &amp; Egger, M.
 (2007). Strengthening the reporting of observational studies in

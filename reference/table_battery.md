@@ -182,9 +182,10 @@ table_battery(
   `NULL` (the default), a numeric vector of length `nrow(data)`, or a
   single column of `data`, unquoted or as a string. The counts, the
   percentages, `n` and the tests are weighted. Rows with an `NA` weight
-  leave the table, and the note says how many. Fisher's exact test needs
-  whole numbers: see *Tests*. For survey weights, the percentages are
-  right but the tests are not, which need the design: see
+  leave the table, and the note says how many. The note names the column
+  by the label `labels` or `note_labels` gives it. Fisher's exact test
+  needs whole numbers: see *Tests*. For survey weights, the percentages
+  are right but the tests are not, which need the design: see
   [`table_battery_svy()`](https://amaltawfik.github.io/spicy/reference/table_battery_svy.md).
 
 - test:

@@ -49,7 +49,8 @@ not appear; their p-value is what `glance()` is for.
 `glance()` returns one row per variable: `variable`, `label`,
 `n_levels`, `test_type` (the `svychisq()` statistic of the test,
 `chisq_statistic`; `NA` where no test ran), `p.value`, `degf` (the
-design's own), `nobs`, `nobs_valid`, `weighted_nobs` and
+design's own), `smd_type` and `smd_value` (the standardized difference
+of `smd = TRUE`), `nobs`, `nobs_valid`, `weighted_nobs` and
 `weighted_nobs_valid`. The four counts leave out the rows of zero
 weight, and `levels_keep` changes none of them:
 

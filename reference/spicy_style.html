@@ -578,6 +578,11 @@ the intervals printed throughout the journal's own model tables
 and figures (<code>0[.]78 (0[.]60-1[.]00)</code>) and is encoded as
 conformity to the journal's published examples, nothing
 stronger.</p></li>
+<li><p>"to" (in French, "à") in place of the en dash in a column of
+intervals where a bound is negative, <code>-6[.]45 to 5[.]30</code>. <strong>Not a
+written rule either</strong>: the 16 research articles published
+in 2024-2026 with such an interval, checked on 2026-12-23, all
+print it so.</p></li>
 <li><p>no lead-in word before the note under the table
 (<code>note_label = ""</code>). <strong>Not a written rule either</strong>: the model
 tables of the two formatting guidelines open their note on "Data
@@ -602,13 +607,8 @@ groups, "Drug A (n=500)" (not a written rule). spicy writes
 </ul><p>Not encoded: the empty-cell filler, the ban on p-values in a
 randomized trial's baseline table, and the absolute-rather-than-
 relative effect rule are content decisions, not number formats.</p>
-<p>One caveat on the en dash. The journal's examples are ratio
-measures, whose bounds are positive. On the identity scale a
-negative lower bound puts a minus sign next to the dash
-(<code>[-5.17--2.58]</code>), which reads badly. The journal states no rule
-for that case and none is invented here; override the separator
-when it arises:
-<code>spicy_style("lancet", ci_sep = " to ")</code>.</p>
+<p><code>spicy_style("lancet", ci_sep = " to ")</code> writes "to" in every
+interval.</p>
 </div>
 
 <div class="section">
@@ -867,6 +867,7 @@ meaningful, part 2: A guide to presenting statistics</em>. United Nations.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  - decimal mark: midline dot U+00B7 on every number</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  - p-values: 2 significant figures capped at 4 decimals, floor &lt;0·0001, leading zero kept</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  - confidence intervals: en dash between bounds (matches the journal's published examples; not a written rule)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  - confidence intervals with a negative bound: "to" between bounds (matches the journal's published articles; not a written rule)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  - table note: no lead-in word (matches the journal's model tables and its published tables; not a written rule)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  - table note: abbreviations spelled out at its end, one "HR=hazard ratio." sentence each, alphabetical; n, N, p, SD, SE, IQR and CI not (matches the journal's model tables and its published tables; not a written rule)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  - the mean and the median headed "Mean" and "Median" (matches the journal's model tables, "median (IQR), mean (SD)"; not a written rule)</span>

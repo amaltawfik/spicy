@@ -110,7 +110,9 @@ table_regression(
   `mlogit`,
   [`survey::svyglm`](https://rdrr.io/pkg/survey/man/svyglm.html), `rms`
   (`ols`/`lrm`/`cph`/`Glm`), and Bayesian (`rstanarm`/`brms`), among
-  others. An unsupported class raises `spicy_unsupported`, unless
+  others. A model fitted on multiply imputed data
+  (`with(imp, lm(y ~ x))`) is pooled: see *Models fitted on imputed
+  data*. An unsupported class raises `spicy_unsupported`, unless
   `fallback` is set. Raw data + formula is not accepted (fit-only API).
 
 - vcov:
@@ -543,20 +545,22 @@ table_regression(
   the unadjusted `"p"`), `"df"` (the degrees of freedom of each
   coefficient's t test, blank under a z test; refused when every test of
   the table is z), `"beta"`,`"n"`, `"n_events"`, `"pd"` (probability of
-  direction, Bayesian fits only), `"rhat"` / `"ess_bulk"` / `"ess_tail"`
-  / `"mcse"` (per-coefficient sampler diagnostics and the Monte Carlo
-  standard error of the displayed posterior median, all-Bayesian tables
-  only), `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`, `"ame_df"` (the
-  `"df"` of the AMEs), `"rmst"` + `"rmst_se"` / `"rmst_ci"` /
-  `"rmst_p"`, `"risk_diff"` + its `_se` / `_ci` / `_p` companions,
-  `"partial_f2"` + `"partial_f2_ci"`, `"partial_eta2"` +
-  `"partial_eta2_ci"`, `"partial_omega2"` + `"partial_omega2_ci"`,
-  `"partial_chi2"`, `"partial_f"` (`lm`, and `glm` whose dispersion is
-  estimated), `"partial_p"` (the p-value of the test `"partial_f"` or
-  `"partial_chi2"` prints), `"r2"` / `"adj_r2"` (per-fit variance
-  explained, `lm` screens)) and **group tokens** (`"all_b"`,
-  `"all_b_compact"`, `"all_b_full"`, `"all_beta"`, `"all_ame"`,
-  `"all_ame_compact"`, `"all_f2"`, `"all_eta2"`, `"all_omega2"`). See
+  direction, Bayesian fits only), `"fmi"` (fraction of missing
+  information, models fitted on imputed data only), `"rhat"` /
+  `"ess_bulk"` / `"ess_tail"` / `"mcse"` (per-coefficient sampler
+  diagnostics and the Monte Carlo standard error of the displayed
+  posterior median, all-Bayesian tables only), `"ame"`, `"ame_se"`,
+  `"ame_ci"`, `"ame_p"`, `"ame_df"` (the `"df"` of the AMEs), `"rmst"` +
+  `"rmst_se"` / `"rmst_ci"` / `"rmst_p"`, `"risk_diff"` + its `_se` /
+  `_ci` / `_p` companions, `"partial_f2"` + `"partial_f2_ci"`,
+  `"partial_eta2"` + `"partial_eta2_ci"`, `"partial_omega2"` +
+  `"partial_omega2_ci"`, `"partial_chi2"`, `"partial_f"` (`lm`, and
+  `glm` whose dispersion is estimated), `"partial_p"` (the p-value of
+  the test `"partial_f"` or `"partial_chi2"` prints), `"r2"` /
+  `"adj_r2"` (per-fit variance explained, `lm` screens)) and **group
+  tokens** (`"all_b"`, `"all_b_compact"`, `"all_b_full"`, `"all_beta"`,
+  `"all_ame"`, `"all_ame_compact"`, `"all_f2"`, `"all_eta2"`,
+  `"all_omega2"`). See
   [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md)
   for the full enumeration. Default `NULL` selects a context-aware
   layout: `"all_b"` (single model) or `"all_b_compact"` (multi-model,
@@ -1218,15 +1222,16 @@ table_regression(
   [`inline()`](https://amaltawfik.github.io/spicy/reference/inline.md),
   [`tidy.spicy_regression_table()`](https://amaltawfik.github.io/spicy/reference/tidy.spicy_regression_table.md)
   and `output = "long"` read the coefficient names (`"age:sexMale"`).
-  The interactions of a `brms` fit, of an `i()` term of `fixest`, of a
-  spline of rms (`rcs()`) and of a sample-selection model keep their
-  coefficient names.
+  The interactions of a `brms` fit and of a sample-selection model keep
+  their coefficient names. An interaction with an `i()` term of `fixest`
+  or a spline of rms (`rcs()`) is grouped under a header, as the others
+  are.
 
   The default reads `options(spicy.var_labels)`, and a `TRUE` or `FALSE`
   typed in the call wins over it. Any other value, `NULL` included, is
   an error. A variable label documents the data file; a published table
   carries the wording you set here. `note_labels` gives the outcome a
-  shorter label in the title.
+  shorter label in the title, and the weights column one in the note.
 
 - note_labels:
 
@@ -1683,6 +1688,67 @@ With `"broom"`: a `coxph()` fit with a `pspline()` or a non-sparse
 `frailty()` term. Every other class refused by name stays refused: its
 message names a supported fit of the same model, or no tidier reads it
 right.
+
+## Models fitted on imputed data
+
+A model fitted on multiply imputed data sets gives one table of pooled
+estimates. Pass what [`with()`](https://rdrr.io/r/base/with.html)
+returns: a `mira` object of mice, `with(imp, lm(y ~ x))`, or a
+`mitml.result` of mitml. It can stand beside other models in a list. For
+any other list of fits, one per data set, use
+[`mice::as.mira()`](https://amices.org/mice/reference/as.mira.html). The
+result of [`mice::pool()`](https://amices.org/mice/reference/pool.html)
+is refused, as it no longer holds the fits. The classes pooled are `lm`,
+`glm`, [`MASS::glm.nb`](https://rdrr.io/pkg/MASS/man/glm.nb.html),
+[`MASS::polr`](https://rdrr.io/pkg/MASS/man/polr.html),
+[`nnet::multinom`](https://rdrr.io/pkg/nnet/man/multinom.html),
+[`survival::coxph`](https://rdrr.io/pkg/survival/man/coxph.html),
+[`lme4::lmer`](https://rdrr.io/pkg/lme4/man/lmer.html),
+[`lmerTest::lmer`](https://rdrr.io/pkg/lmerTest/man/lmer.html) and
+[`lme4::glmer`](https://rdrr.io/pkg/lme4/man/glmer.html). Another class
+is refused.
+
+The coefficients, the cut-points and the average marginal effects are
+computed in each data set and combined by Rubin's rules (Rubin 1987),
+and so are their standard errors, robust ones included. With `cluster`
+as a formula or a column name, the clusters are read in each data set.
+Tests and intervals use the t distribution with the degrees of freedom
+of Barnard & Rubin (1999). They start from the complete-data df, those
+of the ordinary table of the same model: infinite where that table tests
+on z, which gives the df of Rubin (1987).
+[`mice::pool()`](https://amices.org/mice/reference/pool.html) starts
+from the residual df for every class: `df = "residual"`, or the residual
+df as a number for a class without that value, gives its results.
+`exponentiate = TRUE` applies to the pooled coefficient and its
+interval.
+
+`"partial_f"` tests each term with the D1 statistic, an F for every
+class: the Wald test at the pooled estimates (van Buuren 2018, section
+5.3). Its denominator df are those of Li, Raghunathan & Rubin (1991)
+when the complete-data df are infinite and of Reiter (2007) when they
+are finite. With finite df and `k (m - 1)` at most 4, for `k`
+coefficients and `m` data sets, they are `(k + 1) / 2` times the
+Barnard-Rubin df, never above the complete-data df. A term of one
+coefficient has the test of that coefficient. The cell is empty, and the
+note says so, when the complete-data df are too few.
+
+The \\R^2\\ and the adjusted \\R^2\\ of an `lm` are averaged on the
+Fisher z scale of their square root (Harel 2009). The adjusted one is
+not shown when it is negative in a data set. The variances of the random
+effects are averaged, without a standard error, and the ICC is computed
+from them. AIC, BIC, the log-likelihood and the pseudo-\\R^2\\ are not
+shown: no accepted rule combines them. `show_columns = "fmi"` adds the
+fraction of missing information, and `tidy()` gives it with the other
+quantities of Rubin's rules.
+
+The fits must estimate the same parameters. The table is refused when a
+level of a factor, or its reference level, is not in every data set, and
+when the columns of a term are computed from an imputed variable, as
+those of `poly(x, 2)`, `splines::ns(x, 3)` or `scale(x)`. Use raw
+polynomials, fixed knots, or a fixed center and scale. An expression
+such as `I(x - mean(x))` is not detected. `nested`, `standardized`, a
+bootstrap or jackknife `vcov` and the survival estimands are not
+available for these models.
 
 ## Vocabulary tokens
 
@@ -2587,6 +2653,10 @@ interpreting interactions*.
 Allison, P.D. (2014). Measures of fit for logistic regression. *SAS
 Global Forum 2014*, Paper 1485-2014. SAS Institute.
 
+Barnard, J. & Rubin, D.B. (1999). Small-sample degrees of freedom with
+multiple imputation. *Biometrika*, 86(4), 948-955.
+[doi:10.1093/biomet/86.4.948](https://doi.org/10.1093/biomet/86.4.948)
+
 Bell, R.M. & McCaffrey, D.F. (2002). Bias reduction in standard errors
 for linear regression with multi-stage samples. *Survey Methodology*,
 28(2), 169-181.
@@ -2650,12 +2720,23 @@ Deriving sample-sensitive benchmarks. *Sociological Methods & Research*,
 47(3), 507-531.
 [doi:10.1177/0049124116638107](https://doi.org/10.1177/0049124116638107)
 
+Harel, O. (2009). The estimation of R^2 and adjusted R^2 in incomplete
+data sets using multiple imputation. *Journal of Applied Statistics*,
+36(10), 1109-1118.
+[doi:10.1080/02664760802553000](https://doi.org/10.1080/02664760802553000)
+
 Hosmer, D.W., Lemeshow, S. & Sturdivant, R.X. (2013). *Applied logistic
 regression* (3rd ed.). Wiley.
 [doi:10.1002/9781118548387](https://doi.org/10.1002/9781118548387)
 
 Long, J.S. & Freese, J. (2014). *Regression models for categorical
 dependent variables using Stata* (3rd ed.). Stata Press.
+
+Li, K.-H., Raghunathan, T.E. & Rubin, D.B. (1991). Large-sample
+significance levels from multiply imputed data using moment-based
+statistics and an F reference distribution. *Journal of the American
+Statistical Association*, 86(416), 1065-1073.
+[doi:10.1080/01621459.1991.10475152](https://doi.org/10.1080/01621459.1991.10475152)
 
 Lumley, T. & Scott, A. (2015). AIC and BIC for modeling with complex
 survey data. *Journal of Survey Statistics and Methodology*, 3(1), 1-18.
@@ -2704,14 +2785,27 @@ cluster-robust variance estimation and hypothesis testing in fixed
 effects models. *Journal of Business & Economic Statistics*, 36(4),
 672-683.
 
+Reiter, J.P. (2007). Small-sample degrees of freedom for multi-component
+significance tests with multiple imputation for missing data.
+*Biometrika*, 94(2), 502-508.
+[doi:10.1093/biomet/asm028](https://doi.org/10.1093/biomet/asm028)
+
 Rothman, K.J. (1990). No adjustments are needed for multiple
 comparisons. *Epidemiology*, 1(1), 43-46.
 [doi:10.1097/00001648-199001000-00010](https://doi.org/10.1097/00001648-199001000-00010)
+
+Rubin, D.B. (1987). *Multiple imputation for nonresponse in surveys*.
+Wiley.
+[doi:10.1002/9780470316696](https://doi.org/10.1002/9780470316696)
 
 Tjur, T. (2009). Coefficients of determination in logistic regression
 models – A new proposal: The coefficient of discrimination. *The
 American Statistician*, 63(4), 366-372.
 [doi:10.1198/tast.2009.08210](https://doi.org/10.1198/tast.2009.08210)
+
+van Buuren, S. (2018). *Flexible imputation of missing data* (2nd ed.).
+Chapman and Hall/CRC.
+[doi:10.1201/9780429492259](https://doi.org/10.1201/9780429492259)
 
 Vandenbroucke, J.P., von Elm, E., Altman, D.G., Gøtzsche, P.C., Mulrow,
 C.D., Pocock, S.J., Poole, C., Schlesselman, J.J. & Egger, M. (2007).

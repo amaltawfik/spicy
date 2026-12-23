@@ -162,9 +162,9 @@ table_regression_outcomes(
 
 - note_labels:
 
-  A named character vector giving the exposure (in the title) and the
-  covariates (in the note) a label of their own. The outcomes are named
-  in the rows and take none.
+  A named character vector giving the exposure (in the title), the
+  covariates and the weights column (in the note) a label of their own.
+  The outcomes are named in the rows and take none.
 
 - note:
 

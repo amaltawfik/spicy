@@ -432,7 +432,7 @@ its n. `"sigma"`, the R-squared tokens and `"icc"` are refused for
 
 - `"icc"`: the intraclass correlation of a model with one random
   intercept and no other random term: \\\sigma^2_u / (\sigma^2_u +
-  \sigma^2_e)\\. For a non-Gaussian `glmer` fit the residual variance is
+  \sigma^2_e)\\. For a binomial or Poisson fit the residual variance is
   the distribution variance of the link scale (the adjusted ICC of
   Nakagawa, Johnson & Schielzeth 2017): \\\pi^2/3\\ for the logit, 1 for
   the probit, \\\pi^2/6\\ for the cloglog, and \\\log(1 + 1/\lambda)\\
@@ -443,12 +443,14 @@ its n. `"sigma"`, the R-squared tokens and `"icc"` are refused for
   argument. The latent variance does not depend on the trials of a row:
   a binomial [`cbind()`](https://rdrr.io/r/base/cbind.html) response, or
   proportions with the trials as `weights`, has the ICC of the same
-  model fitted to its expanded 0/1 rows. The other families of `glmer`
-  have no ICC, and for `glmmTMB` it is computed for the Gaussian
-  identity family only. Under precision weights (see the R-squared
-  below), the residual variance is the weighted mean of those of the
-  rows. A model with random slopes has no ICC: its cell is empty. With
-  several grouping factors there is no single ICC, and the note says so.
+  model fitted to its expanded 0/1 rows. The rule is the same for
+  `glmer` and `glmmTMB`. The other families, a Poisson with a
+  square-root link, a zero-inflated fit, and a dispersion formula have
+  no ICC. Under precision weights (see the R-squared below), the
+  residual variance is the weighted mean of those of the rows. A model
+  with random slopes, a lone slope `(0 + x | g)` included, has no ICC:
+  its cell is empty. With several grouping factors there is no single
+  ICC, and the note says so.
 
 - `"r2_marginal"`, `"r2_conditional"`: the R-squared of Nakagawa &
   Schielzeth (2013), the variance explained by the fixed effects alone

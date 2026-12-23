@@ -160,8 +160,9 @@ table_continuous(
   statistic (including `Min` / `Max`) and `NA` weights are disclosed in
   the table note. The weighted formulas follow the frequency-expansion
   convention (see the **Weights** section). The weighted table names its
-  weights in the note ("Statistics weighted by ..."). Group tests and
-  effect sizes are not computed under weights: use
+  weights in the note ("Statistics weighted by ..."), by the label
+  `labels` or `note_labels` gives their column. Group tests and effect
+  sizes are not computed under weights: use
   [`table_continuous_lm()`](https://amaltawfik.github.io/spicy/reference/table_continuous_lm.md)
   for weighted comparisons.
 

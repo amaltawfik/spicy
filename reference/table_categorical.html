@@ -335,7 +335,8 @@ then an error (class <code>spicy_invalid_data</code>).</p></dd>
 <dd><p>Optional weights. Either <code>NULL</code> (the default), a numeric vector
 of length <code>nrow(data)</code>, or a single column in <code>data</code> supplied as an
 unquoted name or a character string. Rows with an <code>NA</code> weight leave
-the table, and the note says how many.</p></dd>
+the table, and the note says how many. The note names the column by
+the label <code>labels</code> or <code>note_labels</code> gives it.</p></dd>
 
 
 <dt id="arg-rescale">rescale<a class="anchor" aria-label="anchor" href="#arg-rescale"></a></dt>
@@ -666,8 +667,8 @@ path is replaced, unless <code>excel_append = TRUE</code>.</p></dd>
 
 <dt id="arg-excel-sheet">excel_sheet<a class="anchor" aria-label="anchor" href="#arg-excel-sheet"></a></dt>
 <dd><p>Sheet name for Excel export. <code>NULL</code> (the
-default) uses <code>"Categorical"</code>. A name Excel does not accept (empty,
-longer than 31 characters, holding one of <code>[ ] : * ? /</code>, a
+default) uses <code>"Categorical"</code>. A name Excel does not accept (empty or
+blank, longer than 31 characters, holding one of <code>[ ] : * ? /</code>, a
 backslash or a control character such as a tab, starting or ending
 with an apostrophe, or <code>"History"</code>) is an error.</p></dd>
 

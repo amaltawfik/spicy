@@ -103,6 +103,13 @@ a robust `vcov` (`wald.F.change`, `wald.chisq.change`,
 Where broom names the same statistic, the column takes broom's name
 (`nevent`, `within.r.squared`, `max.cluster.size`).
 
+A table with a model fitted on multiply imputed data has three more
+columns in `tidy()`, `NA` on the rows of the other models: `riv` (the
+relative increase in variance due to the missing data), `lambda` (its
+share of the total variance) and `fmi` (the fraction of missing
+information). `glance()` then has `nimp`, the number of imputed data
+sets.
+
 ## See also
 
 [`as.data.frame.spicy_regression_table()`](https://amaltawfik.github.io/spicy/reference/as.data.frame.spicy_regression_table.md)

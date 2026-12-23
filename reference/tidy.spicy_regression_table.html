@@ -174,6 +174,12 @@ Wald test under a robust <code>vcov</code> (<code>wald.F.change</code>, <code>wa
 <code>wald.df1.change</code>, <code>wald.df2.change</code>), each only when the table has
 it. Where broom names the same statistic, the column takes broom's
 name (<code>nevent</code>, <code>within.r.squared</code>, <code>max.cluster.size</code>).</p>
+<p>A table with a model fitted on multiply imputed data has three more
+columns in <code>tidy()</code>, <code>NA</code> on the rows of the other models: <code>riv</code> (the
+relative increase in variance due to the missing data), <code>lambda</code> (its
+share of the total variance) and <code>fmi</code> (the fraction of missing
+information). <code>glance()</code> then has <code>nimp</code>, the number of imputed data
+sets.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

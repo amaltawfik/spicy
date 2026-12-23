@@ -504,6 +504,51 @@ every fit (with opt-in `pd`, `rhat`, `ess_bulk` / `ess_tail` and `mcse`
 columns). No p-values, by design. See [*Bayesian regression
 tables*](https://amaltawfik.github.io/spicy/articles/table-regression-bayesian.md).
 
+## Imputed data
+
+A model fitted on multiply imputed data sets gives one table of pooled
+estimates. The object to pass is the one
+[`with()`](https://rdrr.io/r/base/with.html) returns, from mice or
+mitml:
+
+``` r
+
+imp <- mice::mice(mice::nhanes2, m = 5, seed = 1, print = FALSE)
+fit_imp <- with(imp, lm(chl ~ age + bmi))
+table_regression(fit_imp, show_columns = c("b", "se", "ci", "p", "fmi"))
+#> Linear regression: chl
+#> 
+#>  Variable       │   B     SE         95% CI          p    FMI  
+#> ────────────────┼──────────────────────────────────────────────
+#>  (Intercept)    │ 20.53  59.78  [-116.92, 157.97]   .740  0.45 
+#>  age:           │                                              
+#>    20-39 (ref.) │   –      –            –           –      –   
+#>    40-59        │ 44.62  21.37  [  -5.77,  95.01]   .075  0.51 
+#>    60-99        │ 67.71  20.22  [  23.37, 112.05]   .006  0.31 
+#>  bmi            │  5.49   2.01  [   0.97,  10.01]   .022  0.39 
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  n              │ 25                                           
+#>  R²             │  0.50                                        
+#>  Adj. R²        │  0.43                                        
+#> 
+#> Note. Linear regression. Estimates pooled over 5 imputed data sets (Rubin's rules). Std. errors: classical (OLS). P-values and CIs: t distribution with Barnard-Rubin df. CI = confidence interval; FMI = fraction of missing information.
+```
+
+The classes pooled are those of
+[`lm()`](https://rdrr.io/r/stats/lm.html),
+[`glm()`](https://rdrr.io/r/stats/glm.html),
+[`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html),
+[`MASS::polr()`](https://rdrr.io/pkg/MASS/man/polr.html),
+[`nnet::multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html),
+[`survival::coxph()`](https://rdrr.io/pkg/survival/man/coxph.html),
+[`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html),
+[`lmerTest::lmer()`](https://rdrr.io/pkg/lmerTest/man/lmer.html) and
+[`lme4::glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html). *Models
+fitted on imputed data* in
+[`?table_regression`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
+gives the rules: the degrees of freedom, the test of a term, the R², and
+what is refused.
+
 ## When a class is not supported
 
 An unsupported class fails fast with a classed error

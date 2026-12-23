@@ -47,7 +47,8 @@ sampling weights), `median`, `q1`, `q3`, `min`, `max`, `sd`, `deff`.
 
 `glance()` returns one row per variable with its group comparison:
 `variable`, `label`, `n_groups`, `test_type`, `statistic`, `df`,
-`df.residual`, `p.value`, `degf` (the design's own), `nobs`,
+`df.residual`, `p.value`, `degf` (the design's own), `smd_type` and
+`smd_value` (the standardized mean difference of `smd = TRUE`), `nobs`,
 `weighted_nobs`. One row per variable even without `by`, where the
 comparison columns are `NA`: a fixed schema a pipeline can index into by
 NAME.
