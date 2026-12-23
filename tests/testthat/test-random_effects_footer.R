@@ -373,46 +373,27 @@ test_that("a reason with no sentence is refused, not rendered as NA", {
 })
 
 
-# ---- The two mixed engines answer differently, and that is pinned ------
+# ---- The two mixed engines give the same reason --------------------------
 
-test_that("glmer explains a multi-factor non-Gaussian ICC, glmmTMB stays silent", {
-  # Register n. 252, finding F4: a KNOWN asymmetry, pinned rather than
-  # harmonized. glmer's ICC kernel runs on non-Gaussian families (the
-  # Nakagawa link-scale distribution variance), so on two grouping
-  # factors it stops on the multi-factor gate and can name it. glmmTMB
-  # runs no kernel at all off Gaussian-identity, so "several grouping
-  # factors" would not be the true reason and it says nothing.
-  # Harmonizing means giving glmmTMB the non-Gaussian ICC, not muting
-  # lme4.
+test_that("glmer and glmmTMB explain a multi-factor non-Gaussian ICC alike", {
   skip_if_not_installed("lme4")
   skip_if_not_installed("glmmTMB")
   d <- lme4::cbpp
   d$herd2 <- factor(rep(letters[1:3], length.out = nrow(d)))
   f <- cbind(incidence, size - incidence) ~ period + (1 | herd) + (1 | herd2)
-
-  fr_glmer <- suppressWarnings(as_regression_frame(
-    lme4::glmer(f, data = d, family = binomial)
+  frames <- suppressWarnings(list(
+    as_regression_frame(lme4::glmer(f, data = d, family = binomial)),
+    as_regression_frame(glmmTMB::glmmTMB(f, data = d, family = binomial))
   ))
-  expect_true(is.na(fr_glmer$info$random_effects$icc))
-  expect_identical(fr_glmer$info$random_effects$icc_omitted, "multi_group")
-
-  fr_tmb <- suppressWarnings(as_regression_frame(
-    glmmTMB::glmmTMB(f, data = d, family = binomial)
-  ))
-  expect_true(is.na(fr_tmb$info$random_effects$icc))
-  expect_true(is.na(fr_tmb$info$random_effects$icc_omitted))
-
-  # The consequence for the reader, stated as such: a sentence on one
-  # engine, silence on the other, for the same random structure.
-  expect_identical(
-    spicy:::build_icc_omitted_footer_block_from_frames(
-      list(fr_glmer),
-      show_fit_stats = "icc"
-    ),
-    spicy:::spicy_str("note_icc_multi_group")
-  )
-  expect_null(spicy:::build_icc_omitted_footer_block_from_frames(
-    list(fr_tmb),
-    show_fit_stats = "icc"
-  ))
+  for (fr in frames) {
+    expect_true(is.na(fr$info$random_effects$icc))
+    expect_identical(fr$info$random_effects$icc_omitted, "multi_group")
+    expect_identical(
+      spicy:::build_icc_omitted_footer_block_from_frames(
+        list(fr),
+        show_fit_stats = "icc"
+      ),
+      spicy:::spicy_str("note_icc_multi_group")
+    )
+  }
 })

@@ -808,7 +808,8 @@
     "nobs, n_groups, theta (NB2 family, no dispersion formula),",
     "delta (NB1 family, no dispersion formula),",
     "phi (beta family, no dispersion formula),",
-    "icc (Gaussian, no dispersion formula),",
+    "icc (Gaussian, or binomial or Poisson without zero-inflation; no",
+    "dispersion formula),",
     "r2_marginal (no ordinal or beta family, zero-inflation or dispersion",
     "formula),",
     "r2_conditional (no ordinal, beta or truncated family, zero-inflation",
@@ -928,7 +929,8 @@
     "formula),",
     "r2_conditional (no ordinal, beta or truncated family, zero-inflation",
     "or dispersion formula),",
-    "n_groups, icc (Gaussian, no dispersion formula),",
+    "n_groups, icc (Gaussian, or binomial or Poisson without",
+    "zero-inflation; no dispersion formula),",
     "sigma (Gaussian, Gamma, Poisson, binomial or Tweedie family, no",
     "dispersion formula), aic, aicc, bic,",
     "deviance (no ordinal, truncated or beta family), log_lik"
@@ -1126,11 +1128,14 @@
   ) {
     is.finite(.glmmTMB_dispersion_stats(fit, stats::family(fit))$sigma)
   },
-  "Gaussian, no dispersion formula" = function(fit) {
+  "Gaussian, or binomial or Poisson without zero-inflation; no dispersion formula" = function(
+    fit
+  ) {
     fam <- stats::family(fit)
-    identical(fam$family, "gaussian") &&
-      identical(fam$link, "identity") &&
-      .glmmTMB_constant_dispersion(fit)
+    is.finite(.merMod_link_distribution_variance(fit)) ||
+      (identical(fam$family, "gaussian") &&
+        identical(fam$link, "identity") &&
+        .glmmTMB_constant_dispersion(fit))
   },
   "no ordinal or beta family, zero-inflation or dispersion formula" = function(
     fit

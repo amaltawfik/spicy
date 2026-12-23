@@ -386,6 +386,7 @@ as_regression_frame.glmmTMB <- function(
   re <- .glmmTMB_random_effects(
     fit,
     is_gaussian_identity = is_gaussian_identity,
+    is_ordinal = is_ordinal,
     ci_level = ci_level
   )
   # ICC is a fit-statistic derived from the variance components; blank it
@@ -1096,6 +1097,7 @@ as_regression_frame.glmmTMB <- function(
 .glmmTMB_random_effects <- function(
   fit,
   is_gaussian_identity,
+  is_ordinal,
   ci_level = 0.95
 ) {
   # glmmTMB estimates by ML by default; REML is opt-in via the REML
@@ -1133,8 +1135,9 @@ as_regression_frame.glmmTMB <- function(
     }
   }
 
-  # Residual variance only for Gaussian-identity fits: the ICC of the
-  # other families, on the latent scale, is not computed for this engine.
+  # A "Residual" row for Gaussian-identity fits only. The distribution
+  # variance another family needs for its ICC is not a parameter of the
+  # model: .merMod_icc() computes it.
   if (is_gaussian_identity) {
     sigma_val <- tryCatch(stats::sigma(fit), error = function(e) NA_real_)
     if (is.finite(sigma_val)) {
@@ -1175,32 +1178,18 @@ as_regression_frame.glmmTMB <- function(
   vc_df <- .re_factor_names(vc_df, names(vc), factors)
   vc_df <- .merMod_order_blocks(vc_df, unique(vc_df$group))
 
-  icc <- if (is_gaussian_identity) .merMod_icc(vc_df) else NA_real_
+  # The ICC of the same model fitted by lmer() or glmer(), left out for the
+  # same reason. None for the ordinal family, as for clmm().
+  icc <- if (is_ordinal) NA_real_ else .merMod_icc(vc_df, fit = fit)
 
   null_lrt <- .compute_null_model_lrt(fit)
   list(
     variance_components = vc_df,
     icc = icc,
-    # Only where the ICC kernel actually ran: a non-Gaussian glmmTMB has
-    # no ICC for a reason of its own, and must not be told it has too
-    # many grouping factors.
-    #
-    # This makes the two mixed engines answer differently on the same
-    # structure, and the asymmetry is known and deliberate (register
-    # n. 252, finding F4). On a binomial fit with two grouping factors,
-    # glmer reports icc_omitted = "multi_group" -- because its own ICC
-    # kernel DOES run on non-Gaussian families, through the Nakagawa
-    # link-scale distribution variance, and stopped on the multi-factor
-    # gate -- while glmmTMB reports NA, because no kernel ran at all
-    # and "several grouping factors" would not be the true reason. The
-    # reader gets a sentence on lme4 and silence on glmmTMB. Harmonizing
-    # means giving glmmTMB the non-Gaussian ICC, not muting lme4; until
-    # then the behavior is pinned by a witness rather than left to
-    # drift (test-random_effects_footer.R).
-    icc_omitted = if (is_gaussian_identity) {
-      .merMod_icc_omitted_reason(vc_df, icc)
-    } else {
+    icc_omitted = if (is_ordinal) {
       NA_character_
+    } else {
+      .merMod_icc_omitted_reason(vc_df, icc)
     },
     method = method,
     null_lrt = null_lrt

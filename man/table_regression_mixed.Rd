@@ -400,7 +400,7 @@ as its n. \code{"sigma"}, the R-squared tokens and \code{"icc"} are refused for
 \item \code{"icc"}: the intraclass correlation of a model with one random
 intercept and no other random term:
 \eqn{\sigma^2_u / (\sigma^2_u + \sigma^2_e)}{var_u / (var_u + var_e)}.
-For a non-Gaussian \code{glmer} fit the residual variance is the
+For a binomial or Poisson fit the residual variance is the
 distribution variance of the link scale (the adjusted ICC of
 Nakagawa, Johnson & Schielzeth 2017): \eqn{\pi^2/3}{pi^2/3} for the
 logit, 1 for the probit, \eqn{\pi^2/6}{pi^2/6} for the cloglog, and
@@ -412,8 +412,10 @@ written in the formula or given as the \code{offset} argument.
 The latent variance does not depend on the trials of a row: a
 binomial \code{cbind()} response, or proportions with the trials as
 \code{weights}, has the ICC of the same model fitted to its expanded 0/1
-rows. The other families of \code{glmer} have no ICC, and for \code{glmmTMB}
-it is computed for the Gaussian identity family only. Under precision weights (see the R-squared below), the
+rows. The rule is the same for \code{glmer} and \code{glmmTMB}. The other
+families, a Poisson with a square-root link, a binomial or Poisson
+\code{glmmTMB} fit with zero-inflation, and a dispersion formula have no
+ICC. Under precision weights (see the R-squared below), the
 residual variance is the weighted mean of those of the rows. A
 model with random slopes has no ICC: its cell is empty. With several
 grouping factors there is no single ICC, and the note says so.

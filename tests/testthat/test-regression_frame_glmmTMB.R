@@ -1795,3 +1795,115 @@ test_that("a glmmTMB offset variable gets no AME row", {
   co <- suppressWarnings(as_regression_frame(zi, show_columns = c("b", "ame")))
   expect_true("exposure" %in% co$coefs$term[co$coefs$estimate_type == "ame"])
 })
+
+
+# ---- ICC of a non-Gaussian fit: that of glmer ----------------------------
+
+.icc_of <- function(fit) {
+  as_regression_frame(fit, model_id = "M1")$info$random_effects$icc
+}
+
+test_that("a binomial logit glmmTMB fit has the ICC of glmer", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("performance")
+  f <- y ~ trt + (1 | ID)
+  tmb <- glmmTMB::glmmTMB(f, data = MASS::bacteria, family = binomial)
+  mer <- lme4::glmer(f, data = MASS::bacteria, family = binomial)
+  # 0.226998 and 0.227001 (glmmTMB 1.1.15, lme4 2.1.0).
+  expect_equal(.icc_of(tmb), .icc_of(mer), tolerance = 1e-3)
+  expect_equal(
+    .icc_of(tmb),
+    performance::icc(tmb, verbose = FALSE)$ICC_adjusted,
+    tolerance = 1e-6
+  )
+  # By hand: the latent variance of the logit is pi^2 / 3.
+  v <- glmmTMB::VarCorr(tmb)$cond$ID[1, 1]
+  expect_equal(.icc_of(tmb), v / (v + pi^2 / 3), tolerance = 1e-8)
+  out <- paste(capture.output(print(table_regression(tmb))), collapse = "\n")
+  expect_match(out, "\n ICC ", fixed = TRUE)
+})
+
+test_that("a cbind() glmmTMB fit has the ICC of its 0/1 rows, as glmer", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  tmb <- .fit_glmmTMB_binom()
+  mer <- lme4::glmer(
+    cbind(incidence, size - incidence) ~ period + (1 | herd),
+    data = lme4::cbpp,
+    family = binomial
+  )
+  expect_equal(.icc_of(tmb), .icc_of(mer), tolerance = 1e-3)
+})
+
+test_that("a Poisson log glmmTMB fit has the ICC of glmer", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("performance")
+  f <- y ~ trt + lbase + (1 | subject)
+  tmb <- glmmTMB::glmmTMB(f, data = MASS::epil, family = poisson)
+  mer <- lme4::glmer(f, data = MASS::epil, family = poisson)
+  # 0.697132 and 0.697125 (glmmTMB 1.1.15, lme4 2.1.0).
+  expect_equal(.icc_of(tmb), .icc_of(mer), tolerance = 1e-3)
+  expect_equal(
+    .icc_of(tmb),
+    performance::icc(tmb, verbose = FALSE)$ICC_adjusted,
+    tolerance = 1e-6
+  )
+  out <- paste(capture.output(print(table_regression(tmb))), collapse = "\n")
+  expect_match(out, "\n ICC ", fixed = TRUE)
+})
+
+test_that("a non-Gaussian glmmTMB fit without an ICC stays without one", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  owls <- glmmTMB::Owls
+  owls$hour <- factor(floor(owls$ArrivalTime))
+  fit <- function(f, ...) glmmTMB::glmmTMB(f, data = owls, ...)
+  one <- SiblingNegotiation ~ FoodTreatment + (1 | Nest)
+  fits <- list(
+    "a family glmer gives no ICC for" = fit(one, family = glmmTMB::nbinom2),
+    "zero-inflation" = fit(one, family = poisson, ziformula = ~1),
+    "a dispersion formula" = fit(
+      one,
+      family = glmmTMB::nbinom2,
+      dispformula = ~FoodTreatment
+    ),
+    "a random slope" = fit(
+      SiblingNegotiation ~ FoodTreatment + (FoodTreatment | Nest),
+      family = poisson
+    )
+  )
+  for (nm in names(fits)) {
+    re <- as_regression_frame(fits[[nm]], model_id = "M1")$info$random_effects
+    expect_true(is.na(re$icc), info = nm)
+    # The note speaks of several grouping factors only.
+    expect_true(is.na(re$icc_omitted), info = nm)
+  }
+  # The refusal of a requested ICC reads the same rule in the registry.
+  for (nm in setdiff(names(fits), "a random slope")) {
+    expect_false(spicy:::.reg_offers(fits[[nm]], "icc", "fit_stats"), info = nm)
+  }
+  expect_true(spicy:::.reg_offers(
+    fit(one, family = poisson),
+    "icc",
+    "fit_stats"
+  ))
+  crossed <- fit(
+    SiblingNegotiation ~ FoodTreatment + (1 | Nest) + (1 | hour),
+    family = poisson
+  )
+  re <- as_regression_frame(crossed, model_id = "M1")$info$random_effects
+  expect_true(is.na(re$icc))
+  expect_identical(re$icc_omitted, "multi_group")
+  out <- paste(
+    capture.output(print(table_regression(crossed))),
+    collapse = "\n"
+  )
+  expect_no_match(out, "\n ICC ", fixed = TRUE)
+  expect_match(out, spicy:::spicy_str("note_icc_multi_group"), fixed = TRUE)
+})
