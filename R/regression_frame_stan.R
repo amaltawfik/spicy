@@ -1121,6 +1121,10 @@ as_regression_frame.brmsfit <- function(
     }
     ref_lvl <- ft$reference_level
     term_name <- paste0(ft$factor_term, ref_lvl)
+    # Named as the coefficients of the other levels are.
+    if (inherits(fit, "brmsfit")) {
+      term_name <- .brms_coef_names(term_name)
+    }
     ref_pos <- match(ref_lvl, ft$levels) %||% NA_integer_
     row <- data.frame(
       term = term_name,

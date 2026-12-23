@@ -139,6 +139,79 @@ test_that("the interactions of a brms fit are read under the names brms gives", 
   )
 })
 
+test_that("the names spicy gives a brms coefficient are those of brms", {
+  skip_on_cran()
+  skip_if_not_installed("brms")
+  brms_ns <- asNamespace("brms")
+  skip_if_not(
+    exists("rename", envir = brms_ns, inherits = FALSE),
+    "brms has no rename() any more"
+  )
+  x <- c(
+    "a b(c)[d],\"e'f?+-*/^=$:g",
+    "doselow dose:sexMale",
+    "I(x^2):factor(g)2+",
+    "poly(age, 2)1:regionNorth-East"
+  )
+  expect_identical(
+    spicy:::.brms_coef_names(x),
+    get("rename", envir = brms_ns, inherits = FALSE)(x)
+  )
+})
+
+test_that("a factor of a brms fit keeps its header, reference and levels", {
+  skip_on_cran()
+  # A stand-in for a brms fit, as above: levels that brms spells
+  # otherwise, a numeric predictor, an ordered factor ("^4" gives "E4").
+  dose <- c("no dose", "low dose", "2+")
+  o <- paste0("o", 1:5)
+  d <- data.frame(
+    y = 1:15,
+    x = 15:1,
+    dose = factor(rep(dose, 5), levels = dose),
+    o = factor(rep(o, each = 3), levels = o, ordered = TRUE)
+  )
+  f <- y ~ x + dose + o
+  fit <- structure(
+    list(
+      formula = structure(list(formula = f), class = "brmsformula"),
+      data = d
+    ),
+    class = "brmsfit"
+  )
+  ols <- lm(f, data = d)
+  by_lm <- spicy:::detect_factor_term_meta(ols)
+  terms_lm <- spicy:::detect_factor_terms(ols)
+  expect_length(terms_lm, 2L)
+  cf <- c(
+    "(Intercept)",
+    "x",
+    "doselowdose",
+    "dose2P",
+    "o.L",
+    "o.Q",
+    "o.C",
+    "oE4"
+  )
+  local_mocked_bindings(
+    .spicy_fixed_coef_names = function(fit) cf
+  )
+  meta <- spicy:::detect_factor_term_meta(fit)
+  expect_identical(names(meta), cf[-(1:2)])
+  expect_identical(unname(meta), unname(by_lm))
+  expect_identical(meta$dose2P$factor_level, "2+")
+  terms <- spicy:::detect_factor_terms(fit)
+  expect_identical(
+    lapply(terms, `[`, c("factor_term", "reference_level", "contrast_type")),
+    lapply(terms_lm, `[`, c("factor_term", "reference_level", "contrast_type"))
+  )
+  expect_identical(terms[[1L]]$reference_level, "no dose")
+  # The reference row is named as the other levels are.
+  ref <- spicy:::.stan_reference_rows(fit, has_pd = TRUE)
+  expect_identical(ref$term, "dosenodose")
+  expect_identical(ref$label, "no dose")
+})
+
 # ---- labels keyed by an interaction term ---------------------------------
 
 test_that("an interaction the terms cannot decompose is matched by its pieces", {

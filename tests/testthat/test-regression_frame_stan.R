@@ -743,6 +743,24 @@ test_that("the interactions of a brms fit are labelled as those of lm()", {
     )
   )
   expect_identical(shown(fit), shown(ols))
+  # So are the main effects: header, reference row, levels, and the AME on
+  # the row of its level.
+  body <- function(m) {
+    if (inherits(m, "brmsfit")) {
+      expect_warning(
+        tab <- table_regression(m, show_columns = c("b", "ame")),
+        class = "spicy_bayes_diagnostics"
+      )
+    } else {
+      tab <- table_regression(m, show_columns = c("b", "ame"))
+    }
+    out <- capture.output(print(tab))
+    out <- out[seq_len(grep("^ n ", out)[[1L]] - 2L)]
+    # Two digits or a dash in each cell, whatever the estimate.
+    gsub("\\s+", " ", gsub("-?[0-9]+\\.[0-9]{2}", "#", out[-1L]))
+  }
+  expect_true(" none (ref.) \u2502 \u2013 \u2013 " %in% body(fit))
+  expect_identical(body(fit), body(ols))
   # A label given to the level's own row names it in the interaction too.
   given <- shown(fit, labels = c(dose2P = "high dose"))
   expect_identical(

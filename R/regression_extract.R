@@ -827,7 +827,7 @@ detect_factor_terms <- function(fit) {
   if (is.null(xlevels) || length(xlevels) == 0L) {
     return(list())
   }
-  cf_names <- .spicy_fixed_coef_names(fit)
+  cf_names <- .spicy_column_names(fit, .spicy_fixed_coef_names(fit), xlevels)
   indicator <- .spicy_indicator_codings(xlevels, .spicy_contrast_specs(fit))
 
   out <- list()
@@ -920,6 +920,21 @@ poly_suffix_names <- function(k) {
   c(base, paste0("^", seq.int(4L, n_contrasts)))
 }
 
+# The coefficient names `cf_names` as model.matrix() names their columns,
+# for the matchers above and below. Only a brms fit writes them otherwise
+# (.brms_coef_names()): a name that a level or a polynomial trend of a
+# factor gives there is given back as that factor and that level.
+.spicy_column_names <- function(fit, cf_names, xlevels) {
+  if (!inherits(fit, "brmsfit")) {
+    return(cf_names)
+  }
+  columns <- unlist(lapply(names(xlevels), function(v) {
+    paste0(v, c(xlevels[[v]], poly_suffix_names(length(xlevels[[v]]))))
+  }))
+  at <- match(cf_names, .brms_coef_names(columns))
+  ifelse(is.na(at), cf_names, columns[at])
+}
+
 # Inverse map: for each *coefficient name* in coef(fit), is it a
 # factor contrast? If yes, return list(factor_term, factor_level).
 # Returns a named list keyed by coef name; entries are NULL for
@@ -934,9 +949,10 @@ detect_factor_term_meta <- function(fit) {
     specs <- .spicy_contrast_specs(fit)
     contrast_suffixes <- .spicy_contrast_suffixes(fit, xlevels, specs)
     indicator <- .spicy_indicator_codings(xlevels, specs)
-    for (cn in cf_names) {
-      out[[cn]] <- match_coef_to_factor(
-        cn,
+    columns <- .spicy_column_names(fit, cf_names, xlevels)
+    for (i in seq_along(cf_names)) {
+      out[[cf_names[[i]]]] <- match_coef_to_factor(
+        columns[[i]],
         xlevels,
         contrast_suffixes,
         indicator = indicator
