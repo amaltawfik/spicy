@@ -374,6 +374,13 @@ test_that("the AME of a column of a matrix term sits on the row of that column",
     "AME of a continuous predictor: average slope",
     fixed = TRUE
   )
+  # Not for a factor with a level named after it, alone in the model.
+  d$treatment <- factor(rep(c("control", "treatment"), 45))
+  for (f in list(y ~ treatment, y ~ factor(treatment))) {
+    note <- am_note(lm(f, data = d), cols)
+    expect_match(note, "average marginal effect", fixed = TRUE)
+    expect_no_match(note, "average slope", fixed = TRUE)
+  }
   ame_terms <- function(fit) {
     out <- long(fit)
     out$term[out$estimate_type %in% "ame"]

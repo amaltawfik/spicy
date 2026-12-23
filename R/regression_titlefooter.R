@@ -839,8 +839,8 @@ build_regression_footer_from_frames <- function(
 # one standard deviation more. Named under every value, the default
 # included, whenever an AME column shows such a predictor: a numeric AME
 # row, the one row of its variable, as categorical AME rows carry the
-# position of their level, or the row of a column of a matrix term, whose
-# label is a variable of the term (`x1` of `cbind(x1, x2)`).
+# position of their level, or the row of a column of a matrix term
+# (`cbind(x1, x2)`), read in the fit (.spicy_matrix_terms()).
 build_ame_quantity_footer_block_from_frames <- function(
   frames,
   show_columns = character(0)
@@ -861,15 +861,9 @@ build_ame_quantity_footer_block_from_frames <- function(
         !(cf$is_ref %in% TRUE) &
         !is.na(cf$estimate)
     )
-    numeric_ame <- vapply(
-      shown,
-      function(i) {
-        is.na(cf$factor_level_pos[i]) ||
-          sub("^.*?: ", "", cf$label[i]) %in% .ame_row_vars(cf$parent_var[i])
-      },
-      logical(1)
-    )
-    if (any(numeric_ame)) f$info$extras$ame_type %||% "slope"
+    numeric_ame <- anyNA(cf$factor_level_pos[shown]) ||
+      any(cf$parent_var[shown] %in% names(.spicy_matrix_terms(attr(f, "fit"))))
+    if (numeric_ame) f$info$extras$ame_type %||% "slope"
   }))
   # A transformed predictor whose AME shares the row of its coefficient.
   log_types <- unlist(lapply(frames, function(f) {
