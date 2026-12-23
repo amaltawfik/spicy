@@ -1217,7 +1217,15 @@ cross_tab <- function(
 
     # Add weighting information to the note when applicable
     if (!rlang::quo_is_null(w_expr) && !isTRUE(all(w == 1))) {
-      w_name <- get_var_name(call_weights, "weights")
+      # The rule of the regression note: `d$w` reads `w`, an expression as
+      # written, so that `w * 2` is not said to be `w`. Values typed in the
+      # call have no name.
+      w_call <- if (is_vector_mode) call_weights else rlang::quo_squash(w_expr)
+      w_name <- if (length(all.vars(w_call)) > 0L) {
+        .reg_call_expr_text(w_call)
+      } else {
+        "weights"
+      }
       w_text <- spicy_fmt("note_weight", w_name)
       if (isTRUE(rescale)) {
         w_text <- paste0(w_text, spicy_str("note_weight_rescaled"))

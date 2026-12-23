@@ -404,7 +404,12 @@ freq <- function(
     # typo `weights = nonexistent_var`) is rejected -- caught via
     # the sentinel below to distinguish it from a legitimate NULL.
     if (!is.null(weight_expr)) {
-      weight_name <- deparse(weight_expr, backtick = FALSE)
+      # The rule of the regression note: `d$w` reads `w`, an expression as
+      # written. No name for values put in the call by do.call().
+      weight_name <- .reg_call_expr_text(weight_expr)
+      if (is.na(weight_name)) {
+        weight_name <- NULL
+      }
 
       # Evaluate via `eval_tidy` with `data` as a data mask: bare
       # column names resolve from `data` first; qualified expressions
@@ -427,7 +432,7 @@ freq <- function(
         spicy_abort(
           paste0(
             "The weighting variable '",
-            weight_name,
+            deparse1(weight_expr, backtick = FALSE),
             "' was not found either in the data frame or in the global environment."
           ),
           class = "spicy_missing_column"

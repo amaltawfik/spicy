@@ -1538,3 +1538,29 @@ test_that("a weighted count of 1e7 or more prints whole, not in scientific notat
   expect_true(any(grepl("250000012", pct, fixed = TRUE)))
   expect_false(any(grepl("e+08", pct, fixed = TRUE)))
 })
+
+test_that("cross_tab() names the weights as the regression note does", {
+  skip_on_cran()
+  d <- data.frame(
+    x = c("a", "b", "a", "b"),
+    y = c("u", "u", "v", "v"),
+    w = c(1, 2, 3, 4),
+    k = c(2, 1, 2, 1)
+  )
+  said <- function(...) attr(cross_tab(..., include_stats = FALSE), "note")
+  expect_identical(said(d, x, y, weights = w), "Weight: w")
+  expect_identical(said(d, x, y, weights = d$w), "Weight: w")
+  expect_identical(said(d$x, d$y, weights = d$w), "Weight: w")
+  # An expression is no longer named by one of its columns.
+  expect_identical(said(d, x, y, weights = w * 2), "Weight: w * 2")
+  expect_identical(said(d, x, y, weights = w * k), "Weight: w * k")
+  expect_identical(said(d$x, d$y, weights = d$w * 2), "Weight: w * 2")
+  # A column a wrapper passes with `{{ }}` keeps its name.
+  wrapper <- function(data, wt) {
+    attr(
+      cross_tab(data, x, y, weights = {{ wt }}, include_stats = FALSE),
+      "note"
+    )
+  }
+  expect_identical(wrapper(d, w), "Weight: w")
+})

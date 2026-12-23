@@ -1304,3 +1304,32 @@ test_that("a weighted count of 1e7 or more prints whole, not in scientific notat
   expect_true(any(grepl("250000003", out, fixed = TRUE)))
   expect_false(any(grepl("e+08", out, fixed = TRUE)))
 })
+
+test_that("freq() names the weights as the regression note does", {
+  skip_on_cran()
+  d <- data.frame(x = c("a", "b", "a", "b"), w = c(1, 2, 3, 4))
+  said <- function(tab) {
+    grep("^Weight:", capture.output(print(tab)), value = TRUE)
+  }
+  expect_identical(said(freq(d, x, weights = w)), "Weight: w")
+  expect_identical(said(freq(d$x, weights = d$w)), "Weight: w")
+  expect_identical(said(freq(d, x, weights = d[["w"]])), "Weight: w")
+  expect_identical(said(freq(d, x, weights = w * 2)), "Weight: w * 2")
+  # An expression deparsed on several lines stopped the print.
+  long <- said(freq(
+    d,
+    x,
+    weights = ifelse(
+      x == "a" & w > 1000,
+      w * 2 + 1.5,
+      ifelse(x == "b" & w > 2000, w * 3 + 2.5, w * 4 + 3.5)
+    )
+  ))
+  expect_length(long, 1L)
+  expect_match(long, "w * 4 + 3.5))", fixed = TRUE)
+  # Values put in the call by do.call() have no name.
+  expect_identical(
+    said(do.call(freq, list(d$x, weights = d$w))),
+    "Weight: (applied)"
+  )
+})
