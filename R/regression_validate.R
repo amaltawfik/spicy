@@ -88,6 +88,8 @@
     # BUNDLED as "value (df)" because that is the standard
     # statistical-reporting convention (e.g. "chi2(2) = 5.34").
     .PARTIAL_ES_TOKENS,
+    # The variance inflation factor of each term (R/regression_vif.R)
+    "vif",
     # Probability of direction (Bayesian fits only).
     "pd",
     # Per-parameter sampler diagnostics (Bayesian fits only), and the

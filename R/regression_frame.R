@@ -767,7 +767,8 @@ validate_regression_frame <- function(frame) {
   # emitted by extract_partial_effect_rows(), and the causal survival estimands
   # ("rmst", "risk_diff") that .coxph_estimand_rows() /
   # .survreg_estimand_rows() rbind onto coefs before the frame is
-  # constructed (regression_frame_survival.R). The legacy uppercase
+  # constructed (regression_frame_survival.R), and "vif", the variance
+  # inflation factor of a term (regression_vif.R). The legacy uppercase
   # "AME" emitted by extract_lm_phase1() has been normalized to "ame".
   allowed_types <- c(
     "B",
@@ -781,6 +782,7 @@ validate_regression_frame <- function(frame) {
     "partial_omega2",
     "partial_chi2",
     "partial_f",
+    "vif",
     "rmst",
     "risk_diff"
   )

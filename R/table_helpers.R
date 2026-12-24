@@ -2247,6 +2247,7 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
     sigma2 = e("symbol_sigma_sq", "abbrev_sigma2", c("apa", "jama")),
     rho = e("symbol_rho", "abbrev_rho", c("apa", "jama")),
     deff = e("header_deff", "abbrev_deff"),
+    vif = e("header_vif", "abbrev_vif"),
     fmi = disambiguation("header_fmi", "abbrev_fmi"),
     pd = disambiguation("header_pd", "abbrev_pd"),
     mcse = disambiguation("header_mcse", "abbrev_mcse")

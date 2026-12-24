@@ -1356,7 +1356,8 @@
 #'   `"partial_eta2_ci"`, `"partial_omega2"` +
 #'   `"partial_omega2_ci"`, `"partial_chi2"`, `"partial_f"` (`lm`, and
 #'   `glm` whose dispersion is estimated), `"partial_p"` (the p-value of
-#'   the test `"partial_f"` or `"partial_chi2"` prints), `"r2"` / `"adj_r2"`
+#'   the test `"partial_f"` or `"partial_chi2"` prints), `"vif"` (the
+#'   variance inflation factor of each term), `"r2"` / `"adj_r2"`
 #'   (per-fit variance explained, `lm` screens)) and **group tokens**
 #'   (`"all_b"`, `"all_b_compact"`, `"all_b_full"`, `"all_beta"`,
 #'   `"all_ame"`, `"all_ame_compact"`, `"all_f2"`, `"all_eta2"`,
@@ -1773,7 +1774,7 @@
 #'   (`b`, `beta`, `se`, `ci`, `t`, `f_change`, `lrt_change`, `ame`,
 #'   `ame_se`, `weighted_nobs`; the Wald change statistics under a
 #'   robust `vcov` follow `f_change`) and for the term-level tests
-#'   (`partial_chi2`, `partial_f`). Default `2L`.
+#'   (`partial_chi2`, `partial_f`) and `vif`. Default `2L`.
 #' @param p_digits Decimal places for p-values (`p`, `ame_p`,
 #'   `p_change`). APA-strict: leading zero stripped, `<.001` (or
 #'   `<.0001` etc. depending on `p_digits`) for small values.
@@ -3237,6 +3238,7 @@ table_regression <- function(
     pooled = mi$pooled,
     vcov = vcov
   )
+  .check_vif_token(models, show_columns, mi$pooled, panel_req)
   # `partial_type = "III"`: a model with an aliased coefficient is refused,
   # and a factor that interacts with a numeric covariate is said to be
   # tested where the covariate is 0.
@@ -4044,6 +4046,17 @@ table_regression <- function(
       frames[[i]]$coefs$exponentiated <- .reg_rows_exponentiated(
         frames[[i]]$coefs,
         isTRUE(frames[[i]]$info$extras$exp_applied)
+      )
+    }
+
+    # The VIF of each term, after the exponentiation, which never touches
+    # it. A pooled model has none (.check_vif_token()).
+    if (!mi$pooled[[i]]) {
+      frames[[i]] <- .attach_vif_to_frame(
+        frames[[i]],
+        models[[i]],
+        show_columns,
+        panel_req$id %||% model_ids[i]
       )
     }
 

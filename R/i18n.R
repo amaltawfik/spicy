@@ -294,6 +294,8 @@
   header_mcse = "MCSE",
   # A model fitted on imputed data (`show_columns = "fmi"`).
   header_fmi = "FMI",
+  # The variance inflation factor of a term (`show_columns = "vif"`).
+  header_vif = "VIF",
   header_rmst = "dRMST (%s)",
   header_rmst_no_horizon = "dRMST",
   header_risk_diff = "dRisk (%s)",
@@ -1022,6 +1024,7 @@
   abbrev_ame_category = "average marginal effect on a response-category probability",
   abbrev_pd = "probability of direction",
   abbrev_fmi = "fraction of missing information",
+  abbrev_vif = "variance inflation factor",
   abbrev_mcse = "Monte Carlo standard error of the posterior median",
   abbrev_se_design = "design-based standard error of the mean",
   # The form of a definition under each rule (decision 2). APA: "X = term"
@@ -1076,6 +1079,10 @@
   # FLAC (Puhr et al. 2017) correct them.
   note_ame_firth = "AME of a Firth fit: its predicted probabilities are biased toward 0.5, which FLIC and FLAC correct.",
   # The AME of a fit whose coefficients carry profile tests.
+  # The `vif` column: how the value of a term is computed, then the terms
+  # it leaves out. The hole is the header of the column.
+  note_vif = "%s: generalized variance inflation factor of the term (Fox & Monette 1992), raised to the power 1/df (df: number of coefficients of the term).",
+  note_vif_interaction = "%s not shown for the terms that take part in an interaction.",
   note_ame_delta_wald = "AME inference: Wald (delta method).",
   # The AME of a mixed model: on the conditional predictions, each
   # observation with the estimated random effects of its groups. A

@@ -971,7 +971,7 @@
   }
   partial <- intersect(
     tokens,
-    setdiff(.PARTIAL_ES_TOKENS, c("partial_f", "partial_p"))
+    c(setdiff(.PARTIAL_ES_TOKENS, c("partial_f", "partial_p")), "vif")
   )
   if (length(partial)) {
     no(

@@ -1919,6 +1919,12 @@ build_column_spec <- function(
       estimate_type = .TERM_TEST_TYPES,
       fields = "p_value",
       header_short = lab("header_p")
+    ),
+    # The variance inflation factor of the term (R/regression_vif.R).
+    vif = list(
+      estimate_type = "vif",
+      fields = "estimate",
+      header_short = lab("header_vif")
     )
   )
 
@@ -3948,13 +3954,13 @@ format_fixed <- function(x, digits, decimal_mark = ".") {
 }
 
 # The columns whose value belongs to a term as a whole, not to one of its
-# rows: the term-level tests and partial effect sizes of
+# rows: the term-level tests, partial effect sizes and VIF of
 # table_regression(), and the N and R-squared of each univariable model of
 # table_regression_uv(). Under the header of a factor ("cyl:") they are
 # shown once, on the header, and the level rows leave the cell empty; a
 # term of one row, or the flat layout, keeps them on its row. Display
 # only: tidy(), glance() and output = "long" keep them on every row.
-.REG_TERM_LEVEL_TOKENS <- c(.PARTIAL_ES_TOKENS, "n", "r2", "adj_r2")
+.REG_TERM_LEVEL_TOKENS <- c(.PARTIAL_ES_TOKENS, "vif", "n", "r2", "adj_r2")
 
 .reg_term_level_cols <- function(col_spec) {
   tk <- vapply(col_spec, function(cs) cs$token %||% NA_character_, "")

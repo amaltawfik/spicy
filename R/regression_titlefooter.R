@@ -670,6 +670,11 @@ build_regression_footer_from_frames <- function(
           column_labels,
           decimal_mark
         ),
+        build_vif_footer_block_from_frames(
+          frames,
+          show_columns,
+          column_labels
+        ),
         if (thresholds_as_rows) thresholds,
         build_scale_effects_footer_block_from_frames(frames),
         build_selection_error_terms_footer_block_from_frames(frames),
@@ -2437,6 +2442,30 @@ build_logistf_inference_footer_block_from_frames <- function(
 }
 
 
+# The definition of the `vif` column, under its header, when a model fills
+# it, and the terms it leaves out: those of an interaction. Two sentences
+# apart, which `table_stack()` merges each on its own.
+build_vif_footer_block_from_frames <- function(
+  frames,
+  show_columns,
+  column_labels = NULL
+) {
+  if (!"vif" %in% show_columns) {
+    return(NULL)
+  }
+  header <- c(column_labels, vif = .style_header("header_vif"))[["vif"]]
+  any_frame <- function(f) any(vapply(frames, f, logical(1)))
+  c(
+    if (any_frame(function(f) any(f$coefs$estimate_type == "vif"))) {
+      spicy_fmt("note_vif", header)
+    },
+    if (any_frame(function(f) isTRUE(f$info$extras$vif_interaction))) {
+      spicy_fmt("note_vif_interaction", header)
+    }
+  )
+}
+
+
 # The abbreviations a regression table displays, defined under the rule of
 # the style in force (`.note_abbreviations()`, R/table_helpers.R), in the
 # order a reader meets them: the headers of the columns -- the tokens of
@@ -2722,6 +2751,7 @@ build_abbreviations_footer_block_from_frames <- function(
           ess_tail = list("ess"),
           mcse = list("mcse"),
           fmi = list("fmi"),
+          vif = list("vif"),
           ame = list(ame),
           # A per-fit R2 is a column of the univariable screen only; the
           # R2 of any other model is a fit-statistic row.
