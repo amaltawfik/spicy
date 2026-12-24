@@ -19,6 +19,9 @@ NULL
   estimatr = "1.0.0",
   fixest = "0.12.0",
   flexsurv = "2.2",
+  # ggplot2: the space argument of facet_wrap() and the nudge_y aesthetic
+  # of position_nudge(), both of 4.0.0.
+  ggplot2 = "4.0.0",
   # Every flextable and Word output: paginate() (0.9.1) and the
   # repeat_headers switch of opts_word (0.9.10).
   flextable = "0.9.10",

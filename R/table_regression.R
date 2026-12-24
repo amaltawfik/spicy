@@ -5504,6 +5504,10 @@ table_regression <- function(
     st <- attr(rendered, "structured")
     st$stub_label <- "row_outcome"
     attr(rendered, "structured") <- st
+    attr(rendered, "spicy_plot") <- .reg_plot_outcome_measures(
+      attr(rendered, "spicy_plot", exact = TRUE),
+      frames
+    )
   }
   # A fit-only table with no row at all. A token named in the call is
   # refused before, by .reg_check_requested_rows(), and every default

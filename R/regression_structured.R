@@ -876,7 +876,16 @@ build_structured_body <- function(
   meta_level <- character(0)
   meta_role <- character(0)
   meta_indent <- integer(0)
-  push_row <- function(row, variable, level, role, indent = 0L) {
+  # The term of the row, for the plot of the table (`.reg_plot_data()`).
+  meta_term <- character(0)
+  push_row <- function(
+    row,
+    variable,
+    level,
+    role,
+    indent = 0L,
+    term = NA_character_
+  ) {
     rows[[length(rows) + 1L]] <<- row
     # Coerce explicitly: a `factor_term` / `factor_level` that reached
     # the frame as a factor would otherwise land as its integer code.
@@ -884,6 +893,7 @@ build_structured_body <- function(
     meta_level[[length(meta_level) + 1L]] <<- as.character(level)
     meta_role[[length(meta_role) + 1L]] <<- role
     meta_indent[[length(meta_indent) + 1L]] <<- as.integer(indent)
+    meta_term[[length(meta_term) + 1L]] <<- as.character(term)
     length(rows)
   }
 
@@ -961,7 +971,8 @@ build_structured_body <- function(
         hdr,
         variable = rt$term,
         level = NA_character_,
-        role = "factor_header"
+        role = "factor_header",
+        term = rt$term
       )
       term_blocks[[length(term_blocks) + 1L]] <- list(
         header = h,
@@ -1073,7 +1084,8 @@ build_structured_body <- function(
         1L
       } else {
         0L
-      }
+      },
+      term = rt$term
     )
     nb <- length(term_blocks)
     if (
@@ -1236,6 +1248,8 @@ build_structured_body <- function(
   body_df[[".level"]] <- as.character(meta_level)
   body_df[[".row_role"]] <- as.character(meta_role)
   body_df[[".indent"]] <- as.integer(meta_indent)
+  # The labels of the plot, before `.struct_insert_below()` adds rows.
+  row_labels <- body_df[[.REG_KEY_VARIABLE]]
 
   # ---- Per-cell display overrides + star markers ------------------------
   # Both are column-shaped vectors over the final body: `display` lands
@@ -1486,6 +1500,21 @@ build_structured_body <- function(
     format_spec = format_spec
   )
   .validate_structured(structured)
+  # For the renderer, which moves it to the table: no part of the view.
+  on_term <- meta_role == "factor_header" | !is.na(meta_term)
+  attr(structured, "plot") <- .reg_plot_data(
+    coefs,
+    col_spec,
+    label_map,
+    rows = data.frame(
+      label = row_labels[on_term],
+      term = meta_term[on_term],
+      indent = as.integer(meta_indent)[on_term],
+      header = meta_role[on_term] == "factor_header",
+      stringsAsFactors = FALSE
+    ),
+    ci_label = ci_label_str
+  )
   structured
 }
 

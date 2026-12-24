@@ -199,6 +199,7 @@ reference:
       - table_regression
       - table_regression_uv
       - table_regression_outcomes
+      - plot.spicy_regression_table
       - table_stack
       - p_adjust_tables
       - table_regression_models

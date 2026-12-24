@@ -659,6 +659,8 @@ render_regression_table <- function(
   attr(body, "spanners") <- if (!fit_only) {
     build_model_spanners(body, shown$col_spec, label_map)
   }
+  attr(body, "spicy_plot") <- attr(structured, "plot", exact = TRUE)
+  attr(structured, "plot") <- NULL
   attr(body, "structured") <- structured
 
   body
