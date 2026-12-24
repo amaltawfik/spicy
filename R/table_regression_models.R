@@ -1365,14 +1365,23 @@
   "Bayesian" = "posterior median, MAD SD, credible intervals, probability of direction on request"
 )
 
+# What a run of engines is known by, when the names of their functions do
+# not say it. The note is written after the engines of the class that
+# closes the run: logistf, flic and flac fit Firth logistic regression.
+.REG_ENGINE_NOTE <- c(
+  flac = "Firth logistic regression"
+)
+
 # One row per family, in the order of the registry: its engines, each
 # function backticked, an engine whose class has a
-# partial-proportional-odds block marked so, the engines another family
-# lends it (.REG_ALSO), then the note of the family (.REG_FAMILY_NOTE).
+# partial-proportional-odds block marked so, the note that closes a run
+# of engines (.REG_ENGINE_NOTE), the engines another family lends it
+# (.REG_ALSO), then the note of the family (.REG_FAMILY_NOTE).
 # A markdown pipe table, for the README.
 .render_family_engines_md <- function() {
   reg <- .supported_models_registry()
   stopifnot(
+    all(names(.REG_ENGINE_NOTE) %in% reg$class),
     all(names(.REG_ALSO) %in% reg$class),
     all(unlist(lapply(.REG_ALSO, names)) %in% reg$family),
     all(names(.REG_FAMILY_NOTE) %in% reg$family)
@@ -1393,6 +1402,10 @@
             fns[length(fns)],
             "(incl. partial proportional odds)"
           )
+        }
+        known <- .REG_ENGINE_NOTE[rows$class[i]]
+        if (!is.na(known)) {
+          fns[length(fns)] <- paste0(fns[length(fns)], " (", known, ")")
         }
         fns
       }))

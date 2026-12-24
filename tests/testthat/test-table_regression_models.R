@@ -141,6 +141,12 @@ test_that("the table of families of the README comes from the registry, notes in
     "`ordinal::clm()` (incl. partial proportional odds)",
     fixed = TRUE
   )
+  # The engines of Firth logistic regression are named so.
+  expect_match(
+    row("Linear and generalized linear"),
+    "`logistf::flac()` (Firth logistic regression)",
+    fixed = TRUE
+  )
   # The note of a family closes its row, and only the families that have
   # one get a note.
   expect_match(

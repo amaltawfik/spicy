@@ -56,8 +56,8 @@ extraction, and row-wise summaries.
   SEs and CIs from the `survey` package (Taylor linearization or
   replicate weights), design degrees of freedom, observed and weighted
   counts. They are the design twins of the two families above, with the
-  same statistic vocabulary and output engines. `table_battery_svy()` is the
-  design twin of `table_battery()`: percentages estimated under the
+  same statistic vocabulary and output engines. `table_battery_svy()` is
+  the design twin of `table_battery()`: percentages estimated under the
   design and a design-based test per item. `table_outcome_svy()` is the
   design twin of `table_outcome()`: one outcome across several
   groupings, with a design-based test per block.
@@ -69,25 +69,25 @@ extraction, and row-wise summaries.
   (`emmeans` style) marginal means, and weighted comparisons.
 - **Regression tables** with `table_regression()` for one or more fitted
   models side by side, across 48 model classes in 12 families (see
-  *Supported models* below): classical / heteroskedasticity-robust /
-  cluster-robust / bootstrap / jackknife variance with each class’s
-  field-standard backend, standardized coefficients, family-aware
-  `exponentiate` (OR / IRR / HR / RR / MR, link-gated), Wald or
-  profile-likelihood CIs, average marginal effects (per-category for
-  ordinal and multinomial models), partial *f²* / *η²* / *ω²* / *χ²*
-  effect sizes, class-aware fit statistics (pseudo-*R²*, Nakagawa
-  marginal / conditional *R²*, ICC), hierarchical model comparisons with
-  the correct nested test per class (a Wald test on the requested matrix
-  under a robust or cluster-robust `vcov`), and multiple-comparison
-  adjustment. Mixed models report their random effects as table rows
-  with an optional boundary-correct per-term test; ordinal models report
-  their thresholds, and cumulative-link mixed models (`ordinal::clmm()`,
-  `glmmTMB` with the ordinal family) both; zero-inflated and hurdle
-  models report every model component. Survival models go beyond hazard
-  ratios: adjusted restricted-mean-survival-time and risk differences by
-  g-computation (`tau` / `at_time`), for `coxph` fits (stratified
-  included) and `survreg` AFT fits, in single tables and in the
-  univariable screen.
+  [*Supported models*](#supported-models) below): classical /
+  heteroskedasticity-robust / cluster-robust / bootstrap / jackknife
+  variance with each class’s field-standard backend, standardized
+  coefficients, family-aware `exponentiate` (OR / IRR / HR / RR / MR,
+  link-gated), Wald or profile-likelihood CIs, average marginal effects
+  (per-category for ordinal and multinomial models), partial *f²* / *η²*
+  / *ω²* / *χ²* effect sizes, class-aware fit statistics (pseudo-*R²*,
+  Nakagawa marginal / conditional *R²*, ICC), hierarchical model
+  comparisons with the correct nested test per class (a Wald test on the
+  requested matrix under a robust or cluster-robust `vcov`), and
+  multiple-comparison adjustment. Mixed models report their random
+  effects as table rows with an optional boundary-correct per-term test;
+  ordinal models report their thresholds, and cumulative-link mixed
+  models (`ordinal::clmm()`, `glmmTMB` with the ordinal family) both;
+  zero-inflated and hurdle models report every model component. Survival
+  models go beyond hazard ratios: adjusted restricted-mean-survival-time
+  and risk differences by g-computation (`tau` / `at_time`), for `coxph`
+  fits (stratified included) and `survreg` AFT fits, in single tables
+  and in the univariable screen.
 - **Univariable screening** with `table_regression_uv()`:
   one-predictor-at-a-time models merged with the multivariable fit,
   per-predictor n and events, for `glm`, `lm`, and Cox outcomes.
@@ -154,7 +154,7 @@ family:
 
 | Family | Engines |
 |----|----|
-| Linear and generalized linear | `stats::lm()`, `stats::glm()`, `MASS::glm.nb()`, `stats::glm(method = brglm2::brglmFit)`, `logistf::logistf()`, `logistf::flic()`, `logistf::flac()`, `MASS::rlm()`, `robustbase::lmrob()`, `robustbase::glmrob()`, `stats::nls()` |
+| Linear and generalized linear | `stats::lm()`, `stats::glm()`, `MASS::glm.nb()`, `stats::glm(method = brglm2::brglmFit)`, `logistf::logistf()`, `logistf::flic()`, `logistf::flac()` (Firth logistic regression), `MASS::rlm()`, `robustbase::lmrob()`, `robustbase::glmrob()`, `stats::nls()` |
 | Robust, IV, quantile, panel | `estimatr::lm_robust()`, `estimatr::iv_robust()`, `AER::ivreg()`, `AER::tobit()`, `quantreg::rq()`, `fixest::feols()`, `fixest::feglm()`, `fixest::fepois()`, `fixest::femlm()`, `fixest::fenegbin()`, `plm::plm()` |
 | Mixed effects | `lme4::lmer()`, `lme4::glmer()`, `glmmTMB::glmmTMB()`, `nlme::lme()`, `nlme::gls()`, `mmrm::mmrm()` |
 | Ordinal | `MASS::polr()`, `ordinal::clm()` (incl. partial proportional odds), `ordinal::clmm()`, `glmmTMB::glmmTMB()` (ordinal family) |
@@ -174,6 +174,9 @@ thresholds, non-proportional effects, zero-inflation and dispersion
 components. Robust variance requests use each class’s field-standard
 backend and are refused with a clear message when no valid backend
 exists.
+
+Models fitted on multiply imputed data sets, the object `with()` returns
+from mice or mitml, are pooled into one table by Rubin’s rules.
 
 The full capability map (each family’s marginal-effects estimand,
 `exponentiate` semantics, robust-variance backends and
@@ -507,9 +510,9 @@ table_regression(fit)
 
 Regression tables cover 48 model classes with the conventions of each
 family. A mixed-effects fit, for example, reports its random effects as
-rows (SD, correlation, residual, each with SE and CI), the ICC and
-group sizes as fit statistics, and the likelihood-ratio test of the
-random part with the boundary-correct chi-bar-squared p-value:
+rows (SD, correlation, residual, each with SE and CI), the ICC and group
+sizes as fit statistics, and the likelihood-ratio test of the random
+part with the boundary-correct chi-bar-squared p-value:
 
 ``` r
 library(lme4)
