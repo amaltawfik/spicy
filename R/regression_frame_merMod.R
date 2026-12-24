@@ -385,6 +385,41 @@ as_regression_frame.glmerMod <- function(
   as.matrix(vc(fit))
 }
 
+# summary() of a merMod fit, read for its columns of statistics. It calls
+# vcov() by dispatch, so merDeriv's method runs when its namespace is
+# loaded (.merMod_vcov()). That method reads every component of the fit,
+# getME(fit, "ALL"), and warns about parts the table does not use: a
+# nested grouping of numeric columns, a structured covariance. The
+# warnings raised under merDeriv are dropped, the others pass. NULL when
+# summary() fails.
+.merMod_summary <- function(fit) {
+  tryCatch(
+    withCallingHandlers(
+      summary(fit),
+      warning = function(w) {
+        if (.called_from_namespace("merDeriv")) {
+          invokeRestart("muffleWarning")
+        }
+      }
+    ),
+    error = function(e) NULL
+  )
+}
+
+# Whether a function of the namespace `pkg` is on the call stack.
+.called_from_namespace <- function(pkg) {
+  for (i in seq_len(sys.nframe())) {
+    env <- environment(sys.function(i))
+    if (
+      is.environment(env) &&
+        identical(environmentName(topenv(env)), pkg)
+    ) {
+      return(TRUE)
+    }
+  }
+  FALSE
+}
+
 
 # Once-per-session hint for a plain lme4::lmer() fit, whose fixed-effect
 # p-values and CIs use the normal distribution (Wald z), in the words of
@@ -422,10 +457,7 @@ inform_lmertest_hint <- function() {
 
   # Inference: t (lmer) vs z (glmer). Try lmerTest's Satterthwaite df
   # via summary(fit)$coefficients when available; otherwise Wald.
-  sm <- tryCatch(
-    summary(fit),
-    error = function(e) NULL
-  )
+  sm <- .merMod_summary(fit)
   has_lmerTest_cols <-
     !is.null(sm) &&
     !is.null(sm$coefficients) &&

@@ -703,6 +703,37 @@ test_that("a Gamma glmer table does not depend on merDeriv being loaded", {
   }
 })
 
+test_that("merDeriv's vcov() method adds no warning to the table of an lmer fit", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("merDeriv")
+  # Once merDeriv is loaded, summary() of an lmer fit runs merDeriv's
+  # vcov(), which reads every component of the fit and warns about a
+  # nested grouping of numeric columns. The table does not use that part.
+  loadNamespace("merDeriv")
+  expect_identical(
+    environmentName(environment(utils::getS3method("vcov", "lmerMod"))),
+    "merDeriv"
+  )
+  set.seed(16)
+  d <- expand.grid(i = 1:10, cl = 1:6, sc = 1:12)
+  d$x <- stats::rnorm(nrow(d))
+  u_sc <- stats::rnorm(12, 0, 0.8)
+  u_cl <- stats::rnorm(72, 0, 0.5)
+  d$y <- 1 +
+    0.4 * d$x +
+    u_sc[d$sc] +
+    u_cl[(d$sc - 1) * 6 + d$cl] +
+    stats::rnorm(nrow(d))
+  fit <- lme4::lmer(y ~ x + (1 | sc / cl), data = d)
+  expect_no_warning(tab <- table_regression(fit, output = "long"))
+  b <- tab[tab$estimate_type == "B", ]
+  expect_gt(nrow(b), 0L)
+  se <- sqrt(diag(as.matrix(.merMod_vcov(fit))))
+  expect_equal(b$std.error, unname(se[b$term]), tolerance = 1e-10)
+  # A warning raised outside merDeriv is not dropped.
+  expect_false(.called_from_namespace("merDeriv"))
+})
 
 # ---- glmer.nb: the NB2 theta and alpha rows --------------------------------
 
