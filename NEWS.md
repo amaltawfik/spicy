@@ -279,6 +279,11 @@ effects.
   another way keeps an empty AME, with a note and a warning.
   `ame_type = "unit"` gives the effect of one more unit.
 
+* The AME of a `dynlm()` model with lags or differences (`L()`, `d()`)
+  are not computed: these terms drop rows of the series, and the effects
+  would be averaged over rows the model did not use. The warning says to
+  compute them as columns of the data and refit with `lm()`.
+
 ### Regression tables: rows and machine outputs
 
 * A transformed outcome is named as the formula writes it, for every
@@ -467,7 +472,9 @@ effects.
 
 * `excel_sheet` must be a single string that Excel accepts as a sheet
   name. A number, a blank name, a name with a tab or a line break, and
-  `"History"` are now errors.
+  `"History"` are now errors, as is a name that an emoji takes past 31
+  characters: Excel counts an emoji for two and does not open the
+  workbook.
 
 * A suggested package older than the version spicy requires is now an
   error of class `spicy_outdated_pkg`, which names the installed and the
@@ -943,6 +950,19 @@ output may still change.
 * `table_multiresponse()` labels the respondents who left the question
   blank "(No answer to the question)", as its note says.
 
+* The `Weight:` line of `cross_tab()` and `freq()` names the weights as
+  the note of a regression table does: `w` for `d$w`, an expression as
+  written, and "(applied)" for weights that have no name. `cross_tab()`
+  named `w * 2` `w`, and `freq()` stopped at printing on a long
+  expression.
+
+* `freq()` takes `weights = {{ w }}` inside a function, as `cross_tab()`
+  does. The call failed.
+
+* `freq()` and `cross_tab()` take a long expression as a variable or as
+  `by`. `freq()` repeated its title on each line of the expression, and
+  `cross_tab()` stopped when given vectors.
+
 ### Codebook
 
 * `code_book()` names its date row "Generated on", where it said "Date".
@@ -961,6 +981,12 @@ output may still change.
 
 * `mclogit::mclogit()` models, and `mblogit()` models with random
   effects, are refused by name, where they stopped on an R error.
+
+* A factor of a brms model is shown as in the other models when one of
+  its levels holds a space or a sign, and when the predictor is a
+  character variable or a `factor()` written in the formula: a header,
+  the reference row, and the levels by their names. The rows read
+  `doselowdose`, without header or reference.
 
 * A `labels` key for an interaction that matches no row warns, where it
   was ignored.
@@ -1015,6 +1041,11 @@ output may still change.
     name found in the workspace, and those of an `lm()`, `glm()`, or
     `polr()` model whose `subset` is a variable of the function, over
     every row of the data.
+  * A model fitted without `data`, on variables of the workspace, with
+    a term such as `I(x^2)`: the AME were wrong, taken on the values of
+    the term in place of those of the variable. They are computed on the
+    variables, and left empty with a warning when these have changed
+    since the fit.
   * A variable that enters the model only through `offset()` no longer
     has an AME row.
   * `svyolr()`: the standard errors were several times too large or too
@@ -1355,7 +1386,8 @@ output may still change.
 * The AME of a predictor that enters the model through one transformed
   term, such as `log(x + 1)` or `I(x^2)`, sit on the row of that term,
   as for `log(x)`. The note says that they are per unit of the variable
-  itself.
+  itself. The AME of a variable in a matrix term, such as
+  `cbind(x1, x2)`, sit on the row of its column.
 
 * A warning raised while the data of the model are read, such as
   "Invalid status value" for a `Surv()` outcome, comes once per table.
