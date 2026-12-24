@@ -2526,8 +2526,8 @@ extract_ame_glm <- function(
 # (`I(tax / cpi)`) cannot be read back. The rows are those of the model
 # frame the fit stored (or of its fitted values), matched by name, so
 # that a `subset` is never applied again. A call without `data`, as
-# `with()` makes on imputed data sets, has the variables around its
-# formula for data, the workspace included (.cluster_data_with()). NULL
+# `with()` makes on imputed data sets, has for data the variables found
+# from its formula, the workspace included (.cluster_data_with()). NULL
 # when the `data` of the call are those of the workspace (insight looks
 # there), or when the data found do not hold the rows of the fit.
 .ame_formula_env_data <- function(fit) {

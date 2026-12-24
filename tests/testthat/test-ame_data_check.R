@@ -543,3 +543,36 @@ test_that("a dynlm with a lag or a difference says that they drop rows", {
   expect_true(.dynlm_keeps_rows(bare[[1L]]))
   expect_false(.dynlm_keeps_rows(bare[[2L]]))
 })
+
+test_that("a constant kept outside the data of with() leaves the AME right", {
+  skip_on_cran()
+  skip_if_no_adc()
+  skip_if_not_installed("marginaleffects", "1.0.0")
+  withr::local_options(marginaleffects_modeldata_from_environment = TRUE)
+  d <- adc_data()
+  m <- stats::median(d$x)
+  knots <- stats::quantile(d$x, c(0.3, 0.7))
+  ame <- function(fit) {
+    out <- table_regression(
+      fit,
+      show_columns = c("b", "ame", "ame_se"),
+      output = "long"
+    )
+    out <- out[out$estimate_type %in% "ame", ]
+    out[c("term", "estimate", "std.error")]
+  }
+  calls <- list(
+    quote(lm(y ~ I(x > m) + g)),
+    quote(glm(yb ~ I(x - m) + g, family = binomial)),
+    # Several numbers, and a constant before the first variable.
+    quote(lm(y ~ splines::ns(x, knots = knots) + g)),
+    quote(lm(I(m * y) ~ I(x^2) + g))
+  )
+  for (cl in calls) {
+    with_data <- cl
+    with_data$data <- quote(d)
+    expect_no_warning(got <- ame(eval(cl, d)))
+    expect_gt(sum(!is.na(got$estimate)), 1L)
+    expect_equal(got, ame(eval(with_data)), tolerance = 1e-6)
+  }
+})

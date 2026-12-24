@@ -625,8 +625,9 @@
     withCallingHandlers(
       build(k),
       warning = function(w) {
-        # insight on a fit made by with(), whose call has no `data`: it
-        # then reads the variables in the model frame, which holds them.
+        # marginaleffects, on a fit whose call has no `data` and whose
+        # variables are gone: it relays the warning of insight, which
+        # then reads them in the model frame.
         if (grepl("^The training data could not be", conditionMessage(w))) {
           invokeRestart("muffleWarning")
         }

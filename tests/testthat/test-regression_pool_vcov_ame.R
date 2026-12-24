@@ -155,6 +155,57 @@ test_that("the average marginal effects are pooled", {
   expect_no_match(note, "smallest", fixed = TRUE)
 })
 
+test_that("the AME are pooled when a predictor is gone since the fits", {
+  skip_pool("marginaleffects")
+  # The engine then reads the model frame, which holds it, and says so once
+  # per session: the table does not repeat it.
+  withr::local_options(marginaleffects_modeldata_from_environment = TRUE)
+  sets <- pool_sets(3L)
+  outside <- sets[[1L]]$w
+  fits <- mice::as.mira(lapply(sets, function(d) with(d, lm(y ~ x + outside))))
+  rm(outside)
+  expect_no_warning(
+    tab <- table_regression(fits, show_columns = c("b", "ame", "ame_se"))
+  )
+  td <- as.data.frame(broom::tidy(tab))
+  rows <- td[td$estimate_type == "ame", ]
+  rows <- rows[match(c("x", "outside"), rows$term), ]
+  # The AME of a linear predictor is its coefficient.
+  q <- t(vapply(fits$analyses, function(f) coef(f)[-1L], numeric(2)))
+  se <- t(vapply(
+    fits$analyses,
+    function(f) sqrt(diag(vcov(f)))[-1L],
+    numeric(2)
+  ))
+  ref <- rubin(q, se, 237)
+  expect_pooled(rows, ref[c("estimate", "std.error")], 1e-5)
+})
+
+test_that("a constant kept outside the imputed data leaves the AME right", {
+  skip_pool()
+  skip_if_not_installed("marginaleffects", "1.0.0")
+  withr::local_options(marginaleffects_modeldata_from_environment = TRUE)
+  sets <- pool_sets(3L)
+  m <- 0.5
+  ame <- function(fits) {
+    tab <- table_regression(fits, show_columns = c("b", "ame", "ame_se"))
+    td <- as.data.frame(broom::tidy(tab))
+    td[td$estimate_type == "ame", c("term", "estimate", "std.error")]
+  }
+  calls <- list(
+    quote(glm(z ~ x + I(w > m), family = binomial)),
+    quote(lm(y ~ x + I(w - m)))
+  )
+  for (cl in calls) {
+    bare <- mice::as.mira(lapply(sets, function(d) eval(cl, d)))
+    cl$data <- quote(d)
+    with_data <- mice::as.mira(lapply(sets, function(d) eval(cl)))
+    expect_no_warning(got <- ame(bare))
+    expect_false(is.na(got$estimate[got$term == "x"]))
+    expect_equal(got, ame(with_data), tolerance = 1e-6)
+  }
+})
+
 test_that("the AME of the outcome levels are pooled one by one", {
   skip_pool("marginaleffects", "nnet")
   sets <- pool_sets(3L)

@@ -1501,9 +1501,11 @@ resolve_cluster <- function(
 # The data of a fit without `data` in its call, `with(d, lm(y ~ x))`: the
 # columns are the variables of the environment of its formula. NULL unless
 # that environment holds the variables of the model and `vars`, all of one
-# length; the global environment is not data, unless `global`: the AME
-# checks what it finds there against the fit, a cluster cannot, and
-# leaves out a constant of the formula, `I(x - m)`.
+# length; the global environment is not data. With `global`, the variables
+# are looked up as R did when the model was fitted, the workspace
+# included, and the shorter ones are left out: they are constants of the
+# formula, `m` of `I(x - m)` or `k` of `ns(x, knots = k)`. The AME checks
+# what it finds this way against the fit, which a cluster cannot.
 .cluster_data_with <- function(fit, vars, global = FALSE) {
   f <- stats::formula(fit)
   env <- environment(f)
@@ -1511,12 +1513,15 @@ resolve_cluster <- function(
   if (
     is.null(env) ||
       (!global && identical(env, globalenv())) ||
-      !all(vapply(need, exists, NA, envir = env, inherits = FALSE))
+      !all(vapply(need, exists, NA, envir = env, inherits = global))
   ) {
     return(NULL)
   }
-  cols <- mget(need, envir = env)
-  cols <- cols[!global | vapply(cols, NROW, 1L) > 1L]
+  cols <- mget(need, envir = env, inherits = global)
+  if (global && length(cols)) {
+    n <- vapply(cols, NROW, 1L)
+    cols <- cols[n == max(n)]
+  }
   if (length(unique(vapply(cols, NROW, 1L))) != 1L) {
     return(NULL)
   }
