@@ -68,7 +68,7 @@ extraction, and row-wise summaries.
   adjustment with G-computation (Stata `margins` style) or equal-weight
   (`emmeans` style) marginal means, and weighted comparisons.
 - **Regression tables** with `table_regression()` for one or more fitted
-  models side by side, across 48 model classes in 12 families (see
+  models side by side, across 48 model classes in 17 families (see
   [*Supported models*](#supported-models) below): classical /
   heteroskedasticity-robust / cluster-robust / bootstrap / jackknife
   variance with each class’s field-standard backend, standardized
@@ -162,7 +162,7 @@ family:
 | Generalized linear | `stats::glm()`, `MASS::glm.nb()`, `stats::glm(method = brglm2::brglmFit)`, `logistf::logistf()`, `logistf::flic()`, `logistf::flac()` (Firth logistic regression), `robustbase::glmrob()`, `rms::Glm()`, `rms::lrm()` |
 | Mixed effects | `lme4::lmer()`, `lme4::glmer()`, `glmmTMB::glmmTMB()`, `nlme::lme()`, `nlme::gls()`, `mmrm::mmrm()` |
 | Population-averaged (GEE) | `geepack::geeglm()` (native sandwich SEs, working correlation disclosed) |
-| Ordinal | `MASS::polr()`, `ordinal::clm()` (incl. partial proportional odds), `ordinal::clmm()`, `glmmTMB::glmmTMB()` (ordinal family) |
+| Ordinal | `MASS::polr()`, `ordinal::clm()` (incl. partial proportional odds), `ordinal::clmm()`, `glmmTMB::glmmTMB()` (ordinal family) |
 | Multinomial | `nnet::multinom()`, `mclogit::mblogit()`, `mlogit::mlogit()` |
 | Counts, two-part | `pscl::zeroinfl()`, `pscl::hurdle()`, `glmmTMB::glmmTMB()` (zero-inflation, hurdle and dispersion components) |
 | Survival | `survival::coxph()`, `survival::survreg()`, `rms::cph()`, `flexsurv::flexsurvreg()` |

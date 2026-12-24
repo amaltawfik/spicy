@@ -287,6 +287,19 @@ effects.
 
 ### Regression tables: rows and machine outputs
 
+* The `family` column of `table_regression_models()` names each family
+  after its model:
+  * `"Linear and generalized linear"` is split into `"Linear"`,
+    `"Generalized linear"`, and `"Nonlinear"`.
+  * `"Categorical"` is now `"Multinomial"`.
+  * `"Robust, IV, quantile, panel"` is split into
+    `"Instrumental variables"`, `"Quantile"`, `"Panel, fixed effects"`,
+    and `"Tobit, selection"`, and `lm_robust` is under `"Linear"`.
+  * `"Additive, proportions, selection"` is split into `"Additive"` and
+    `"Beta regression"`.
+  * `"rms"` is gone: `ols` is under `"Linear"`, `Glm` and `lrm` under
+    `"Generalized linear"`.
+
 * A transformed outcome is named as the formula writes it, for every
   model class: the title, the "Outcome" row, and the `outcome` column of
   `tidy()` and `glance()` read `log(wage)`, where they read `wage`.
@@ -733,9 +746,11 @@ output may still change.
   `fit_stats_default`, and `fit_stats`: what each class accepts and
   shows by default.
 
-* Each family of models has its help page (`?table_regression_mixed`,
-  ...), the tokens of `show_columns` and `show_fit_stats` have
-  `?table_regression_tokens`, and the site has four new articles.
+* Each family of models has its help page, named after the model
+  (`?table_regression_lm`, `?table_regression_glm`,
+  `?table_regression_mixed`, ...). The tokens of `show_columns` and
+  `show_fit_stats` have `?table_regression_tokens`, and the site has
+  four new articles.
 
 ### Notes, styles, and outputs
 

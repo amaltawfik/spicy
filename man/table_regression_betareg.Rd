@@ -84,8 +84,8 @@ coefficients on the robust matrix.
 By default the table shows
 \code{c("nobs", "aic")}, with \code{"phi"} after \code{n}
 when the precision is constant. \code{"pseudo_r2_ferrari"}, the
-pseudo-R-squared \code{summary()} reports, is given on request. See
-\link{table_regression_tokens}.
+pseudo-R-squared \code{summary()} reports (Ferrari & Cribari-Neto 2004), is
+given on request. See \link{table_regression_tokens}.
 }
 
 \section{What is refused, and why}{
@@ -98,6 +98,11 @@ mapped to it.
 }
 }
 
+\references{
+Ferrari, S. & Cribari-Neto, F. (2004). Beta regression for modelling
+rates and proportions. \emph{Journal of Applied Statistics}, 31(7),
+799-815. \doi{10.1080/0266476042000214501}
+}
 \seealso{
 \code{\link[=table_regression]{table_regression()}} for the arguments shared by all classes;
 \code{\link[=table_regression_models]{table_regression_models()}} for the registry of supported classes and

@@ -137,10 +137,11 @@ variance by clusters.}
 not standardized, except under \code{"pseudo"}, which uses the latent
 outcome of a binomial model and gives no value for another family.
 See \emph{Standardized coefficients} in \code{\link[=table_regression]{table_regression()}}.}
-\item{\code{nested}}{\code{glm}, \code{glm.nb}, \code{Glm} and \code{lrm}. The added terms are tested by a
-likelihood-ratio chi-square, or by an F when the dispersion is
-estimated, and by a Wald test under a robust \code{vcov}. See
-\emph{Hierarchical (nested) model comparison} in \code{\link[=table_regression]{table_regression()}}.}
+\item{\code{nested}}{\code{glm}, \code{glm.nb}, \code{Glm} and \code{lrm}. The added terms are
+tested by a likelihood-ratio chi-square, or by an F when the
+dispersion is estimated, and by a Wald test under a robust \code{vcov}.
+See \emph{Hierarchical (nested) model comparison} in
+\code{\link[=table_regression]{table_regression()}}.}
 }
 }
 
@@ -187,9 +188,9 @@ quasi family has no likelihood and shows n alone. A \code{glm.nb} fit
 defaults to \code{c("nobs", "theta", "pseudo_r2_mcfadden", "aic")}; its
 \code{"alpha"}, 1 / theta, is given on request. The dispersion rows of the
 count models are described in \link{table_regression_counts}. Nagelkerke's
-\eqn{R^2}{R^2} is given on request for the models with McFadden's. See \emph{R-squared of glm and
-categorical models} in \code{\link[=table_regression]{table_regression()}}, and
-\link{table_regression_tokens} for every token of each class.
+\eqn{R^2}{R^2} is given on request for the models with McFadden's.
+See \emph{R-squared of glm and categorical models} in \code{\link[=table_regression]{table_regression()}},
+and \link{table_regression_tokens} for every token of each class.
 }
 
 \section{Firth and bias-reduced regression}{

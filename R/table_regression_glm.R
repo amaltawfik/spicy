@@ -103,10 +103,11 @@
 #'     not standardized, except under `"pseudo"`, which uses the latent
 #'     outcome of a binomial model and gives no value for another family.
 #'     See *Standardized coefficients* in [table_regression()].}
-#'   \item{`nested`}{`glm`, `glm.nb`, `Glm` and `lrm`. The added terms are tested by a
-#'     likelihood-ratio chi-square, or by an F when the dispersion is
-#'     estimated, and by a Wald test under a robust `vcov`. See
-#'     *Hierarchical (nested) model comparison* in [table_regression()].}
+#'   \item{`nested`}{`glm`, `glm.nb`, `Glm` and `lrm`. The added terms are
+#'     tested by a likelihood-ratio chi-square, or by an F when the
+#'     dispersion is estimated, and by a Wald test under a robust `vcov`.
+#'     See *Hierarchical (nested) model comparison* in
+#'     [table_regression()].}
 #' }
 #'
 #' @section Standard errors, degrees of freedom and intervals:
@@ -149,9 +150,9 @@
 #' defaults to `r spicy:::.render_fit_stats_default("negbin")`; its
 #' `"alpha"`, 1 / theta, is given on request. The dispersion rows of the
 #' count models are described in [table_regression_counts]. Nagelkerke's
-#' \eqn{R^2}{R^2} is given on request for the models with McFadden's. See *R-squared of glm and
-#' categorical models* in [table_regression()], and
-#' [table_regression_tokens] for every token of each class.
+#' \eqn{R^2}{R^2} is given on request for the models with McFadden's.
+#' See *R-squared of glm and categorical models* in [table_regression()],
+#' and [table_regression_tokens] for every token of each class.
 #'
 #' @section Firth and bias-reduced regression:
 #' A `logistf::logistf()` fit, and its `flic()` and `flac()` corrections,

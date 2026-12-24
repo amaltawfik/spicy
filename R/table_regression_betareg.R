@@ -57,8 +57,8 @@
 #' By default the table shows
 #' `r spicy:::.render_fit_stats_default("betareg")`, with `"phi"` after `n`
 #' when the precision is constant. `"pseudo_r2_ferrari"`, the
-#' pseudo-R-squared `summary()` reports, is given on request. See
-#' [table_regression_tokens].
+#' pseudo-R-squared `summary()` reports (Ferrari & Cribari-Neto 2004), is
+#' given on request. See [table_regression_tokens].
 #'
 #' @section What is refused, and why:
 #' \itemize{
@@ -74,6 +74,11 @@
 #'   `glmmTMB`; the
 #'   [Additive, beta and selection regression tables](https://amaltawfik.github.io/spicy/articles/table-regression-additive.html)
 #'   article.
+#'
+#' @references
+#' Ferrari, S. & Cribari-Neto, F. (2004). Beta regression for modelling
+#' rates and proportions. *Journal of Applied Statistics*, 31(7),
+#' 799-815. \doi{10.1080/0266476042000214501}
 #'
 #' @name table_regression_betareg
 NULL
