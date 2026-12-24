@@ -449,7 +449,7 @@
 #'     `"overall_r2"` are the three R-squared Stata prints for a within,
 #'     random-effects or between model, the squared correlations of the
 #'     linear prediction with the outcome deviated from the group means,
-#'     on the group means, and as they are; see [table_regression_robust].
+#'     on the group means, and as they are; see [table_regression_panel].
 #'   \item Effect size: `"f2"`.
 #'   \item Information criteria: `"aic"`, `"aicc"`, `"bic"`,
 #'     `"deviance"` (lowercase like every other token; the rendered

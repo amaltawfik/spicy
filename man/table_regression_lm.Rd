@@ -4,19 +4,22 @@
 \alias{table_regression_lm}
 \title{Linear models in table_regression()}
 \description{
-\code{\link[=table_regression]{table_regression()}} reads the least-squares models of \code{stats::lm()} and
-\code{rms::ols()}, and the robust linear regressions of \code{MASS::rlm()} and
-\code{robustbase::lmrob()}. The coefficients fill the rows, tested by t for
-\code{lm}, \code{lmrob} and \code{ols} and by z for \code{rlm}. For \code{lm}, columns on request
-give standardized coefficients, the F test of each term and partial
-effect sizes. The models of \code{stats::glm()} and its relatives are on
-\link{table_regression_glm}.
+\code{\link[=table_regression]{table_regression()}} reads the least-squares models of \code{stats::lm()},
+\code{rms::ols()} and \code{estimatr::lm_robust()}, and the robust linear
+regressions of \code{MASS::rlm()} and \code{robustbase::lmrob()}. The coefficients
+fill the rows, tested by t for \code{lm}, \code{lm_robust}, \code{lmrob} and \code{ols} and
+by z for \code{rlm}. For \code{lm}, columns on request give standardized
+coefficients, the F test of each term and partial effect sizes. The
+models of \code{stats::glm()} and its relatives are on \link{table_regression_glm}.
 
 Robust regression by M- and MM-estimation, which resists outlying
-observations, is on this page. The least-squares fits that carry robust
-standard errors (\code{estimatr::lm_robust()}) and the
-instrumental-variable, quantile and panel fits are on
-\link{table_regression_robust}.
+observations, is on this page. The robust standard errors of an \code{lm}
+fit are the \code{vcov} argument, and those of an \code{lm_robust} fit are chosen
+at the fit (see \emph{Robust standard errors of estimatr}). Other models have
+their own pages: instrumental variables (\link{table_regression_iv}),
+quantile regression (\link{table_regression_quantile}), panel and
+fixed-effects models (\link{table_regression_panel}) and tobit models
+(\link{table_regression_tobit}).
 }
 \section{Usage}{
 
@@ -44,6 +47,7 @@ models are listed below.
    \code{rlm} \tab \code{MASS::rlm()} \tab yes \tab - \tab - \tab classical \cr
    \code{lmrob} \tab \code{robustbase::lmrob()} \tab yes \tab - \tab - \tab classical \cr
    \code{ols} \tab \code{rms::ols()} \tab yes \tab - \tab - \tab classical, CR0 (classical only without x = TRUE, y = TRUE) \cr
+   \code{lm_robust} \tab \code{estimatr::lm_robust()} \tab yes \tab - \tab - \tab classical (the fit's own) \cr
 }
 
 
@@ -70,11 +74,11 @@ The partial effect sizes \code{"partial_f2"}, \code{"partial_eta2"} and
 \code{"partial_omega2"}, each with an interval, are built on the same
 hypothesis.
 
-\strong{AME.} Available for the four classes. With a predictor that enters
-linearly and without interaction, the AME equals the coefficient. The
-two differ with a polynomial or an interaction, where the AME gives one
-effect per variable. An ordered factor has one AME per level against the
-first, beside its trends.
+\strong{AME.} Available for every class of the family. With a predictor that
+enters linearly and without interaction, the AME equals the coefficient.
+The two differ with a polynomial or an interaction, where the AME gives
+one effect per variable. An ordered factor has one AME per level against
+the first, beside its trends.
 
 \strong{Collinearity.} \code{"vif"} gives the variance inflation factor of each
 term, whatever \code{vcov}. See \link{table_regression_tokens}.
@@ -87,14 +91,14 @@ term, whatever \code{vcov}. See \link{table_regression_tokens}.
 \describe{
 \item{\code{vcov}, \code{cluster}}{\code{lm}: \code{"classical"}, \code{"HC0"}-\code{"HC5"},
 \code{"CR0"}-\code{"CR3"}, \code{"CR1S"}, \code{"bootstrap"} and \code{"jackknife"}. \code{ols}:
-\code{"classical"} and \code{"CR0"}. \code{rlm} and \code{lmrob}: \code{"classical"} only,
-the variance of the fit. See \emph{Standard errors, degrees of freedom
-and intervals}.}
+\code{"classical"} and \code{"CR0"}. \code{rlm}, \code{lmrob} and \code{lm_robust}:
+\code{"classical"} only, the variance of the fit. See \emph{Standard errors,
+degrees of freedom and intervals}.}
 \item{\code{ci_method}}{\code{"wald"}, or \code{"boot_percentile"} for an \code{lm} under
 \code{vcov = "bootstrap"}. \code{"profile"} is refused.}
-\item{\code{df}}{\code{Inf} or a number for every class; \code{"residual"} for \code{lm},
-\code{lmrob} and \code{ols}; \code{"clusters"} for \code{lm} and \code{ols} under a variance
-by clusters.}
+\item{\code{df}}{\code{Inf} or a number for every class; \code{"residual"} for every
+class but \code{rlm}; \code{"clusters"} for \code{lm} and \code{ols} under a variance by
+clusters, and for an \code{lm_robust} fit with \code{clusters}.}
 \item{\code{standardized}}{\code{lm} only: \code{"refit"}, \code{"posthoc"}, \code{"basic"} or
 \code{"smart"}. \code{"pseudo"} is refused: it rests on the link of a
 generalized linear model. See \emph{Standardized coefficients} in
@@ -130,16 +134,17 @@ small-sample scaling (equal to \code{\link[sandwich:vcovCL]{sandwich::vcovCL()}}
 \code{type = "HC1"}) with \code{t(G - 1)} inference for the coefficients and the
 AME alike. Use it to reproduce Stata tables; \code{"CR2"} (Bell-McCaffrey,
 Satterthwaite df) remains the recommended modern choice. \code{AER::ivreg()}
-and \code{plm::plm()} take it too (see \link{table_regression_robust}).
+and \code{plm::plm()} take it too (see \link{table_regression_iv} and
+\link{table_regression_panel}).
 }
 
 \section{Hierarchical comparison}{
 
 \code{nested = TRUE} adds the change in \eqn{R^2}{R^2}, the F test of the
-added terms and its p-value for a sequence of \code{lm} or \code{ols} fits. Under
-a robust or resampled \code{vcov} the test is the Wald test of the added
-coefficients on that matrix. A sequence that holds
-an \code{rlm} or an \code{lmrob} fit is refused. See \emph{Hierarchical (nested) model
+added terms and its p-value for a sequence of \code{lm} or \code{ols} fits. Under a
+robust or resampled \code{vcov} the test is the Wald test of the added
+coefficients on that matrix. A sequence that holds an \code{rlm}, an \code{lmrob}
+or an \code{lm_robust} fit is refused. See \emph{Hierarchical (nested) model
 comparison} in \code{\link[=table_regression]{table_regression()}}.
 }
 
@@ -147,12 +152,37 @@ comparison} in \code{\link[=table_regression]{table_regression()}}.
 
 By default \code{lm} shows
 \code{c("nobs", "r2", "adj_r2")}, \code{ols}
-\code{c("nobs", "r2")}, \code{lmrob}
+\code{c("nobs", "r2")}, \code{lm_robust}
+\code{c("nobs", "r2", "adj_r2")}, \code{lmrob}
 \code{c("nobs", "r2_robust", "adj_r2_robust")} and \code{rlm}
 \code{"nobs"} alone. The residual scale
-(\code{"sigma"}) is given on request for the four classes, the information
+(\code{"sigma"}) is given on request for every class, the information
 criteria and the log-likelihood for \code{lm} and \code{ols}. Every token of each
 class is on \link{table_regression_tokens}.
+}
+
+\section{Robust standard errors of estimatr}{
+
+An \code{estimatr::lm_robust()} fit is a least-squares fit that carries the
+variance it was computed with, estimatr's \verb{se_type =}, and spicy never
+overwrites it: the table reports it unchanged. A \code{vcov} request other
+than \code{"classical"} is refused. Set the estimator through estimatr
+instead, with \verb{se_type =} (and \verb{clusters =}). The note names it as it
+names those of \code{lm}: the classical \code{se_type} is "classical (OLS)" and a
+cluster variance is "cluster-robust" with its clusters. The t tests use
+the degrees of freedom the fit carries (\code{fit$df}), which
+\code{show_columns = "df"} prints in a column. A fit with \code{clusters} takes
+\code{df = "clusters"}, \code{G - 1} on its own clusters.
+
+A fit built with \verb{fixed_effects =} discloses its absorbed fixed effects
+as a \verb{Fixed effects:} block at the top of the fit statistics: one Yes /
+No row per factor, blank for the models without the concept in a mixed
+table. The block is on by default (\code{"fixed_effects"} in
+\code{show_fit_stats}). Two tokens are given on request: \code{"within_r2"}, the
+R-squared of the model with the fixed effects partialed out, and
+\code{"n_groups"}, one \verb{Groups (<factor>)} row per absorbed factor. Named in
+the call, the three are refused when no model of the table absorbs fixed
+effects.
 }
 
 \section{Robust regression}{
@@ -206,6 +236,9 @@ not valid for penalized estimates.
 \section{What is refused, and why}{
 
 \itemize{
+\item For \code{lm_robust}: every \code{vcov} other than \code{"classical"}, since the
+variance is chosen at fit time, and the term tests, \code{standardized}
+and \code{nested = TRUE}.
 \item For \code{rlm} and \code{lmrob}: a robust or resampled \code{vcov}. The
 available sandwiches describe a least-squares fit or have not been
 validated for these estimators, and the bootstrap and the jackknife
@@ -259,7 +292,8 @@ Inference}, 140(7), 1852-1862. \doi{10.1016/j.jspi.2010.01.008}
 the other families; \link{table_regression_glm} for generalized linear
 models; \code{\link[=table_continuous_lm]{table_continuous_lm()}} for one predictor and many outcomes;
 the
-\href{https://amaltawfik.github.io/spicy/articles/table-regression.html}{Publication-ready regression tables}
+\href{https://amaltawfik.github.io/spicy/articles/table-regression.html}{Publication-ready regression tables},
+\href{https://amaltawfik.github.io/spicy/articles/table-regression-robust.html}{Robust, IV, quantile and panel regression tables}
 and
 \href{https://amaltawfik.github.io/spicy/articles/table-regression-rms.html}{Regression tables for rms fits}
 articles.

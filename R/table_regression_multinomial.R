@@ -1,47 +1,48 @@
-#' Categorical (multinomial) models in table_regression()
+#' Multinomial models in table_regression()
 #'
 #' @description
 #' [table_regression()] reads the baseline-category logit models of
-#' `nnet::multinom()` and the discrete-choice models of `mlogit::mlogit()`.
-#' A single `multinom` fit sets predictors as rows and one column group per
-#' non-reference outcome category, so the effect of a predictor can be
+#' `nnet::multinom()` and `mclogit::mblogit()` and the discrete-choice
+#' models of `mlogit::mlogit()`. An `mblogit` fit without random effects is
+#' the model of `multinom()`, and its table has the same layout. A single
+#' `multinom` or `mblogit` fit sets predictors as rows and one column group
+#' per non-reference outcome category, so the effect of a predictor can be
 #' compared across equations along its row. An `mlogit` fit renders
 #' per-alternative rows in two segments: the alternative-invariant
 #' coefficients, then one section per non-reference alternative. Under
-#' `exponentiate = TRUE` both give odds ratios against the reference
-#' outcome or alternative.
+#' `exponentiate = TRUE` the three classes give odds ratios against the
+#' reference outcome or alternative.
 #'
 #' @section Usage:
-#' `r spicy:::.render_family_usage("Categorical", c("exponentiate", "show_columns", "outcome_labels"))`
+#' `r spicy:::.render_family_usage("Multinomial", c("exponentiate", "show_columns", "outcome_labels"))`
 #'
 #' This family has no argument of its own. The other arguments are
 #' documented in [table_regression()]; the values they take for
-#' categorical models are listed below.
+#' multinomial models are listed below.
 #'
 #' @section Engines:
-#' `r spicy:::.render_supported_models_md("Categorical")`
+#' `r spicy:::.render_supported_models_md("Multinomial")`
 #'
 #' AME: whether the average-marginal-effects columns are available;
 #' `per outcome` is one effect per outcome category. Exponentiate: what
 #' `exponentiate = TRUE` gives. Blocks: how the class lays out its
 #' coefficient rows. vcov: the values of `vcov` the class accepts. The same
 #' rows are returned by
-#' `subset(table_regression_models(), family == "Categorical")`.
+#' `subset(table_regression_models(), family == "Multinomial")`.
 #'
 #' @section What the table shows:
-#' **A single `multinom` model.** Predictors as rows, one column group per
-#' non-reference outcome category (spanner = category name). The note
-#' `Reference outcome: <level>.` names the base category (Stata's "base
-#' outcome" line), and `outcome_labels` relabels the spanners (e.g.
-#' `"Student vs Employed"`). The fit statistics print once, under the
-#' first group. When per-category AMEs are requested, the reference
-#' category appears as a last, AME-only group: its coefficient cells are
-#' empty, since the reference has no equation, and its AMEs complete the
-#' zero sum across categories. The default `show_columns` compacts to B,
-#' SE and p as for several models; request atomic tokens to restore the
-#' intervals.
+#' **A single `multinom` or `mblogit` model.** Predictors as rows, one
+#' column group per non-reference outcome category (spanner = category
+#' name). The note `Reference outcome: <level>.` names the base category
+#' (Stata's "base outcome" line), and `outcome_labels` relabels the spanners
+#' (e.g. `"Student vs Employed"`). The fit statistics print once, under the
+#' first group. When per-category AMEs are requested, the reference category
+#' appears as a last, AME-only group: its coefficient cells are empty, since
+#' the reference has no equation, and its AMEs complete the zero sum across
+#' categories. The default `show_columns` compacts to B, SE and p as for
+#' several models; request atomic tokens to restore the intervals.
 #'
-#' **Several `multinom` models, or `nested = TRUE`.** One row per
+#' **Several of these models, or `nested = TRUE`.** One row per
 #' (category, predictor) pair: categories within models would need two
 #' spanner levels. `tidy()` and `output = "long"` always return the long
 #' form (`"<category>: <term>"` rows), whatever the display;
@@ -66,10 +67,10 @@
 #'     generalized-logit link; Stata's `mlogit, rrr` labels the same
 #'     quantity a relative-risk ratio).}
 #'   \item{`show_columns`}{The AME tokens give one effect per outcome
-#'     category for `multinom`. They are refused for `mlogit`:
+#'     category for `multinom` and `mblogit`. They are refused for `mlogit`:
 #'     marginaleffects computes predictions but not slopes for its
 #'     one-row-per-choice data structure.}
-#'   \item{`outcome_labels`}{For a single `multinom` model, the labels of
+#'   \item{`outcome_labels`}{For a single `multinom` or `mblogit` model, the labels of
 #'     the category spanners: one per non-reference outcome category,
 #'     unique, in model order. The AME-only group of the reference
 #'     category, when shown, keeps its own name, and `FALSE` changes
@@ -77,11 +78,12 @@
 #'   \item{`model_labels`}{Refused for a single multinomial model: its
 #'     column groups are outcome categories, relabeled by
 #'     `outcome_labels`.}
-#'   \item{`vcov`, `cluster`}{`"classical"` and `"CR1"` for both classes.
+#'   \item{`vcov`, `cluster`}{`"classical"` and `"CR1"` for `multinom` and
+#'     `mlogit`, `"classical"` only for `mblogit`.
 #'     `cluster` has one entry per observation for `multinom` and one per
 #'     choice situation for `mlogit`. See *Standard errors, degrees of
 #'     freedom and intervals*.}
-#'   \item{`nested`}{`TRUE` compares nested `multinom` fits by
+#'   \item{`nested`}{`TRUE` compares nested `multinom` or `mblogit` fits by
 #'     likelihood-ratio test, the convention of `anova.multinom()`.}
 #'   \item{`ci_method`}{`"wald"` only.}
 #'   \item{`standardized`}{Refused.}
@@ -96,7 +98,7 @@
 #' by the Wald chi-square of the added coefficients on the robust matrix.
 #'
 #' @section Fit statistics:
-#' A `multinom` fit defaults to
+#' A `multinom` or an `mblogit` fit defaults to
 #' `r spicy:::.render_fit_stats_default("multinom")`, an `mlogit` fit to
 #' `r spicy:::.render_fit_stats_default("mlogit")`, its `n` counting choice
 #' situations. See *R-squared of glm and categorical models* in
@@ -109,9 +111,15 @@
 #'   \item `HC*` for `mlogit`: [sandwich::vcovHC()] computes a result for
 #'     it but mis-scales the meat for its per-chooser score structure.
 #'   \item `"CR0"`, `"CR2"`, `"CR3"`, `"bootstrap"` and `"jackknife"`:
-#'     `"CR1"` is the one robust estimator of these classes.
+#'     `"CR1"` is the one robust estimator of `multinom` and `mlogit`.
+#'   \item Every `vcov` other than `"classical"` for `mblogit`, for which
+#'     sandwich has no estimating functions. `nnet::multinom()` fits the
+#'     same model and takes `"CR1"`.
+#'   \item An `mblogit()` fit with random effects or with an estimated
+#'     dispersion (`dispersion =`), and the conditional logit models of
+#'     `mclogit::mclogit()`.
 #'   \item The AME columns for `mlogit` (see `show_columns` above).
-#'   \item `model_labels` for a single `multinom` model,
+#'   \item `model_labels` for a single `multinom` or `mblogit` model,
 #'     `ci_method = "profile"` and `standardized`.
 #' }
 #'
@@ -132,5 +140,5 @@
 #'   print(table_regression(fit, exponentiate = TRUE))
 #' }
 #'
-#' @name table_regression_categorical
+#' @name table_regression_multinomial
 NULL

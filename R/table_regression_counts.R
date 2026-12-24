@@ -8,7 +8,7 @@
 #' components of `glmmTMB::glmmTMB()` render as the same blocks; the other
 #' rules of `glmmTMB` fits, random effects included, are in
 #' [table_regression_mixed]. Poisson and negative-binomial models fitted
-#' by `glm()` or `MASS::glm.nb()` follow the rules of [table_regression()];
+#' by `glm()` or `MASS::glm.nb()` are on [table_regression_glm];
 #' their dispersion rows are described below.
 #'
 #' @section Usage:

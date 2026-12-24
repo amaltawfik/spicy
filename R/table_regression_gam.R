@@ -1,0 +1,126 @@
+#' Additive models in table_regression()
+#'
+#' @description
+#' [table_regression()] reads the generalized additive models of
+#' `mgcv::gam()` and `mgcv::bam()`. A `bam` fit is read as a `gam` fit and
+#' follows the same rules. The parametric coefficients fill the rows, and
+#' the smooth terms follow them as a `Smooth terms (edf)` block.
+#'
+#' @section Usage:
+#' `r spicy:::.render_family_usage("Additive", c("vcov", "cluster", "exponentiate", "keep", "nested"))`
+#'
+#' This family has no argument of its own. The other arguments are
+#' documented in [table_regression()]; the values they take for additive
+#' models are listed below.
+#'
+#' @section Engines:
+#' `r spicy:::.render_supported_models_md("Additive")`
+#'
+#' AME: whether the average-marginal-effects columns are available.
+#' Exponentiate: what `exponentiate = TRUE` gives, by link. Blocks: the
+#' labeled blocks of rows the class adds below its coefficients. vcov: the
+#' values of `vcov` the class accepts. The same row is returned by
+#' `subset(table_regression_models(), family == "Additive")`.
+#'
+#' @section What the table shows:
+#' **Coefficient rows.** One row per parametric coefficient.
+#'
+#' **Smooth terms.** They form a `Smooth terms (edf)` block below the
+#' parametric coefficients, one row per term, labeled as `summary.gam()`
+#' labels it (`s(age)`, `te(bmi,ped)`, `s(age):sexF`). The B column carries
+#' the effective degrees of freedom and the p column the p-value of mgcv's
+#' approximate test of the term. The SE, CI and statistic cells are dashed:
+#' an edf has no standard error, and the chi-square or F of the test has no
+#' place under a t or z header. `exponentiate` leaves the edf as it is, and
+#' no star marks it. Under a robust `vcov` the p-value is dashed too, since
+#' mgcv's test rests on its own covariance matrix, and the note says so.
+#' `tidy()` and `output = "long"` carry the rows with
+#' `estimate_type = "edf"`, the reference df in `df` and the test in
+#' `statistic` and `p.value`.
+#'
+#' **AME.** The AME columns give one effect for a variable that enters
+#' through a smooth term, on a row of its own.
+#'
+#' **Fit statistics.** See *Fit statistics* below.
+#'
+#' @section Values of the shared arguments:
+#' \describe{
+#'   \item{`vcov`, `cluster`}{`"classical"`, which is the Bayesian posterior
+#'     covariance mgcv reports, and `"CR1"`. See *Standard errors, degrees
+#'     of freedom and intervals*.}
+#'   \item{`df`}{`Inf`, a number, `"residual"`, which is `n` less the
+#'     effective degrees of freedom, and `"clusters"` under `"CR1"`. The
+#'     rows of the smooth terms keep their own test.}
+#'   \item{`keep`, `drop`}{The smooth terms are predictors and are not
+#'     exempt: they match by their mgcv label (`"s(age)"`, `"te(bmi,ped)"`),
+#'     and `drop = "^s\\("` removes the `Smooth terms` block with its note.}
+#'   \item{`p_adjust`}{The tests of the smooth terms join the family of the
+#'     coefficients.}
+#'   \item{`nested`}{`TRUE` compares nested fits by likelihood-ratio test.
+#'     The note says that the test is approximate, on the difference in
+#'     effective degrees of freedom.}
+#'   \item{`ci_method`}{`"wald"` only.}
+#' }
+#'
+#' @section Standard errors, degrees of freedom and intervals:
+#' The coefficients are tested by t on the residual df when the dispersion
+#' is estimated (gaussian, Gamma) and by z when it is fixed (binomial,
+#' Poisson).
+#'
+#' `"CR1"` is the one robust estimator. spicy forms the sandwich itself,
+#' from the GLM score and the penalized covariance of the fit, and lets
+#' [sandwich::vcovCL()] do only the clustering arithmetic: the sandwich
+#' methods for these fits are wrong for a free dispersion, a non-canonical
+#' link and a non-Gaussian `bam()`. The coefficients and the AME are then
+#' tested by z, and a nested hierarchy by the Wald chi-square of the added
+#' coefficients.
+#'
+#' @section Fit statistics:
+#' A GAM shows the \eqn{R^2}{R^2} rows of the `glm()` of its family and
+#' link, computed by the same rules and with the same defaults: Tjur's then
+#' McFadden's for a logit on a binary outcome, McFadden's for the other
+#' binomial, Poisson and `nb()` GAMs, the deviance \eqn{R^2}{R^2} for the
+#' continuous families. The likelihood is that of the fitted GAM, smooth
+#' terms included, and a GAM without smooth terms gives the numbers of its
+#' `glm()`. mgcv's other extended families (`betar()`, `ocat()`, `scat()`,
+#' `ziP()`, `cox.ph()` and the like) have no such row.
+#'
+#' For the continuous families, `nb()` and `tw()`, `"r2_deviance"` is the
+#' deviance explained of the `summary()` of the fit, as a proportion. Two
+#' exceptions follow the `glm()`: a quasi-binomial GAM is measured on its
+#' trials, and the null model of a `bam()` keeps its offset, which the null
+#' deviance of its `summary()` leaves out.
+#'
+#' For `nb()`, the intercept-only model re-estimates theta, as for
+#' `MASS::glm.nb()`. Under mgcv's default REML, the theta of an `nb()` GAM
+#' is not the maximum-likelihood one of `glm.nb()`: `method = "ML"` gives
+#' its numbers.
+#'
+#' mgcv reports only an adjusted \eqn{R^2}{R^2}: it is the `"adj_r2"` row of
+#' a GAM, shown on request, in a table of GAMs or beside an `lm()`. The
+#' `"r2"` row of a GAM is dashed beside other models, and refused for a
+#' table of GAMs. The measures are defined in *R-squared of glm and
+#' categorical models* in [table_regression()].
+#'
+#' @section What is refused, and why:
+#' \itemize{
+#'   \item `HC*`, and the `CR*` tokens other than `"CR1"`, rather than
+#'     mapped to it.
+#'   \item `"CR1"` for an extended family other than `nb()` (`betar`,
+#'     `ocat`, `scat`, `tw`, ...), which has another score.
+#'   \item A smooth term added under a robust `vcov` with `nested = TRUE`.
+#'     A Wald test on penalized spline coefficients is not a test of the
+#'     smooth term.
+#'   \item `"vif"`: for smooth terms, use `mgcv::concurvity()`.
+#'   \item `"partial_f"`, `"partial_chi2"` and `standardized`.
+#' }
+#'
+#' @seealso [table_regression()] for the arguments shared by all classes;
+#'   [table_regression_models()] for the registry of supported classes and
+#'   the other families; [table_regression_glm] for the generalized linear
+#'   models; the
+#'   [Additive, beta and selection regression tables](https://amaltawfik.github.io/spicy/articles/table-regression-additive.html)
+#'   article.
+#'
+#' @name table_regression_gam
+NULL

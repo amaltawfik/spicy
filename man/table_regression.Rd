@@ -106,7 +106,7 @@ every replicate raises \code{spicy_resampling_failed} rather than
 silently reporting a different estimator.
 Quantile regression (\code{quantreg::rq}) uses its own estimator
 family instead (\code{"nid"}, the default, \code{"iid"}, \code{"ker"}, \code{"rank"}
-and \code{"bootstrap"}); see \link{table_regression_robust}. An \code{lmer()} fit by
+and \code{"bootstrap"}); see \link{table_regression_quantile}. An \code{lmer()} fit by
 REML also takes \code{"kenward-roger"}, the Kenward-Roger standard errors
 and degrees of freedom; see \link{table_regression_mixed}. The values each
 class accepts are in \emph{Robust SE availability by model class}. With
@@ -443,9 +443,9 @@ model (intercept and reference rows excluded). One of
 \code{"bonferroni"}, \code{"BH"} / \code{"fdr"}, or \code{"BY"}. Delegated to
 \code{\link[stats:p.adjust]{stats::p.adjust()}}; applied per-model and per \code{estimate_type}
 (B, AME, dRMST and dRisk p-values are adjusted independently
-within their own families). The tests of the smooth terms of a
-GAM join the B family. A term-level test (\code{"partial_f"}, \code{"partial_chi2"})
-counts once per term in its own family, a factor's included. Active adjustments are documented in the
+within their own families). A term-level test (\code{"partial_f"},
+\code{"partial_chi2"}) counts once per term in its own family, a factor's
+included. Active adjustments are documented in the
 footer (method + family size). See the \emph{Multiple-comparison
 adjustment} section for when this is and is not appropriate.
 The adjusted value replaces the p-value of each column; the
@@ -518,12 +518,9 @@ and one identical to a term name also selects that term as
 written, with no escaping (\code{"log(bili)"}). The intercept and the subordinate
 blocks (thresholds, random effects) are exempt from \code{keep} and
 \code{drop}: \code{show_intercept}, \code{show_thresholds} and \code{show_re} govern
-them. The smooth terms of a GAM are predictors and are not exempt:
-they match by their mgcv label (\code{"s(age)"}, \code{"te(bmi,ped)"}), and
-\code{drop = "^s\\\\("} removes the \verb{Smooth terms} block with its note.
-The \verb{Error terms} of a sample-selection model are coefficients of
-\code{coef()} and follow \code{keep} and \code{drop} under those names (\code{"sigma"},
-\code{"rho"}, \code{"invMillsRatio"}). A model whose categories or equations
+them. The smooth terms of a GAM (\link{table_regression_gam}) and the
+error terms of a sample-selection model (\link{table_regression_tobit})
+are not exempt. A model whose categories or equations
 are column groups (a multinomial or sample-selection model alone, a
 sample-selection model beside a model of another class) matches its
 terms without their prefix (\code{"educ"}, \code{"cityyes"}); in rows, with it
@@ -568,10 +565,9 @@ in the note. See \link{table_regression_ordinal}.}
 \code{pscl} and \code{glmmTMB} two-part and dispersion models, \code{clm} with
 \verb{scale =}, the precision sub-model of a \code{betareg} \code{y ~ x | z}, the
 error terms of a sample-selection model): \code{TRUE} (default) shows
-the components as labeled blocks of rows, \code{FALSE} omits them. A
-\code{Precision} block stays on the scale of its link (log by default),
-under \code{exponentiate = TRUE} too. See \link{table_regression_counts},
-\link{table_regression_ordinal} and \link{table_regression_models}.}
+the components as labeled blocks of rows, \code{FALSE} omits them.
+See \link{table_regression_counts}, \link{table_regression_ordinal},
+\link{table_regression_betareg} and \link{table_regression_tobit}.}
 
 \item{intercept_position}{Where to place the intercept when
 shown. \code{"first"} (default, APA) or \code{"last"} (Stata-style,
@@ -855,7 +851,8 @@ for the full rule. A character vector of length
 \code{length(models)} overrides. Refused (error) for a single
 multinomial or sample-selection model: there the column groups
 are outcome categories or equations, relabeled via
-\code{outcome_labels} (\link{table_regression_categorical}).}
+\code{outcome_labels} (\link{table_regression_multinomial},
+\link{table_regression_tobit}).}
 
 \item{outcome_labels}{The \strong{Outcome body row}, which names the
 outcome of each model under the column headers. \code{NULL} (default)
@@ -875,10 +872,7 @@ the place of the column headers; a vector gives each panel its label.
 \code{\link[=table_stack]{table_stack()}} applies the rule to tables built separately, a table
 built with \code{FALSE} taking no row. A multinomial model alone has no
 Outcome row, its title naming the outcome; in a stack, its panel
-takes one by this rule, the label once, across its columns. A
-selection model beside a model of another class gives its label to
-its outcome group; its selection group shows the selection variable,
-named as any outcome by \code{labels}.
+takes one by this rule, the label once, across its columns.
 The console, flextable, Word, Excel and tinytable (HTML, LaTeX,
 Typst, and Word from tinytable 0.20.0) print each label across the
 columns of its model. gt, which merges
@@ -887,9 +881,9 @@ spans the columns of its model, under the model's name. A stacked gt
 table and the markdown grid of tinytable keep the label in the first
 column of the model, so a long label widens that column.
 For a single multinomial model, the labels of the category
-spanners; see \link{table_regression_categorical}. For a single
-sample-selection model, the labels of its two equation groups, in
-their order (outcome, selection).}
+spanners; see \link{table_regression_multinomial}. For a single
+sample-selection model, the labels of its two equation groups; see
+\link{table_regression_tobit}.}
 
 \item{stars}{Significance asterisks. \code{FALSE} (default; the APA
 Manual 7, Section 7.14, p. 204, prefers exact p-values): no stars.
@@ -1016,11 +1010,9 @@ would have: \code{c(sexFemale = "Women")} renames the row
 \code{Female (ref.)} to \code{Women (ref.)} when \code{Female} is the reference,
 the mark of \code{reference_label} kept.
 They keep that form whatever the language of the table.
-A class with no \code{terms}
-component (\code{nls()}) is keyed on its parameter names alone. A
-sample-selection model is keyed on the term labels of its two
-equations (\code{"city"} for the header of a factor) and on its
-coefficient names (\code{"cityyes"}). With several models,
+For the names of an \code{nls()} fit, see \link{table_regression_nls}, and for
+those of a sample-selection model, \link{table_regression_tobit}. With
+several models,
 a name is looked up in the terms of all of them and lands on the
 rows where it exists. A name that matches nothing in the table warns
 (class \code{spicy_unknown_name}), with the list of its terms, and is left
@@ -1053,9 +1045,8 @@ space (\code{"\\u00A0"}) on either side keeps a line from breaking there.
 Only the display changes: \code{keep},
 \code{drop}, \code{order},
 \code{\link[=inline]{inline()}}, \code{\link[=tidy.spicy_regression_table]{tidy.spicy_regression_table()}} and
-\code{output = "long"} read the coefficient names (\code{"age:sexMale"}). The
-interactions of a sample-selection model keep their coefficient
-names. An interaction with an \code{i()} term of
+\code{output = "long"} read the coefficient names (\code{"age:sexMale"}). An
+interaction with an \code{i()} term of
 \code{fixest} or a spline of rms (\code{rcs()}) is grouped under a header, as
 the others are.
 
@@ -1343,21 +1334,25 @@ This page documents every argument. What is specific to one family of
 models (its own arguments and the values the shared ones take for it)
 is on the page of that family:
 \itemize{
-\item \link{table_regression_lm}: \code{lm}, \code{rlm}, \code{lmrob} and \code{ols} fits.
+\item \link{table_regression_lm}: \code{lm}, \code{rlm}, \code{lmrob}, \code{ols} and \code{lm_robust} fits.
 \item \link{table_regression_glm}: \code{glm}, \code{negbin}, \code{brglmFit}, \code{logistf}, \code{flic}, \code{flac}, \code{glmrob}, \code{Glm} and \code{lrm} fits.
 \item \link{table_regression_mixed}: \code{lmerMod}, \code{glmerMod}, \code{glmmTMB}, \code{lme}, \code{gls} and \code{mmrm} fits.
-\item \link{table_regression_survival}: \code{coxph}, \code{survreg}, \code{cph} and \code{flexsurvreg} fits, and the RMST and risk-difference columns.
+\item \link{table_regression_gee}: \code{geeglm} fits.
 \item \link{table_regression_ordinal}: \code{polr}, \code{clm} and \code{clmm} fits.
-\item \link{table_regression_categorical}: \code{multinom}, \code{mblogit} and \code{mlogit} fits.
+\item \link{table_regression_multinomial}: \code{multinom}, \code{mblogit} and \code{mlogit} fits.
 \item \link{table_regression_counts}: \code{zeroinfl} and \code{hurdle} fits, and the zero-inflation, hurdle and dispersion blocks of \code{glmmTMB}.
+\item \link{table_regression_survival}: \code{coxph}, \code{survreg}, \code{cph} and \code{flexsurvreg} fits, and the RMST and risk-difference columns.
+\item \link{table_regression_iv}: \code{ivreg} and \code{iv_robust} fits.
+\item \link{table_regression_quantile}: \code{rq} fits.
+\item \link{table_regression_panel}: \code{fixest} and \code{plm} fits.
+\item \link{table_regression_tobit}: \code{tobit} and \code{selection} fits.
+\item \link{table_regression_gam}: \code{gam} fits.
+\item \link{table_regression_betareg}: \code{betareg} fits.
+\item \link{table_regression_nls}: \code{nls} fits.
 \item \link{table_regression_survey}: \code{svyglm}, \code{svyolr} and \code{svycoxph} fits.
 \item \link{table_regression_bayesian}: \code{stanreg} and \code{brmsfit} fits.
-\item \link{table_regression_robust}: \code{lm_robust}, \code{iv_robust}, \code{ivreg}, \code{tobit}, \code{rq}, \code{fixest} and \code{plm} fits.
 }
 
-The families without a page follow the rules of this one: nonlinear least
-squares (\code{nls}), GEE fits, described in \code{\link[=table_regression_models]{table_regression_models()}}, and
-the additive models, beta regression and sample selection.
 \code{\link[=table_regression_models]{table_regression_models()}} lists every supported class. The
 tokens of \code{show_columns} and \code{show_fit_stats} are on
 \link{table_regression_tokens}.
@@ -1492,44 +1487,9 @@ Nagelkerke R square of SPSS.
 deviance from that of the intercept-only model (Cameron & Windmeijer
 1997). It lies between 0 and 1, and within a family it cannot
 decrease when a predictor is added. For a gaussian \code{glm()} with the
-identity link it is the \eqn{R^2}{R^2} of \code{lm()}. For \code{mgcv::gam}
-and \code{bam} fits of the same families (and of mgcv's \code{nb()} and
-\code{tw()}), it is the deviance explained of their \code{summary()}, as a
-proportion. Two exceptions follow the \code{glm()}: a quasi-binomial
-GAM is measured on its trials, and the null model of a \code{bam()}
-keeps its offset, which the null deviance of its \code{summary()}
-leaves out.
+identity link it is the \eqn{R^2}{R^2} of \code{lm()}. The rows of a GAM
+are described in \link{table_regression_gam}.
 }
-
-A GAM (\code{mgcv::gam} or \code{bam}) shows the \eqn{R^2}{R^2} rows of the
-\code{glm()} of its family and link, computed by the same rules and with the
-same defaults: Tjur's then McFadden's for a logit on a binary outcome,
-McFadden's for the other binomial, Poisson and \code{nb()} GAMs, the
-deviance \eqn{R^2}{R^2} for the continuous families. The likelihood
-is that of the fitted GAM, smooth terms included, and a GAM without
-smooth terms gives the numbers of its \code{glm()}. For \code{nb()}, the
-intercept-only model re-estimates theta, as for \code{MASS::glm.nb()}.
-Under mgcv's default REML, the theta of an \code{nb()} GAM is not the
-maximum-likelihood one of \code{glm.nb()}: \code{method = "ML"} gives its
-numbers.
-mgcv's other extended families (\code{betar()}, \code{ocat()}, \code{scat()},
-\code{ziP()}, \code{cox.ph()} and the like) have no such row. mgcv reports only
-an adjusted \eqn{R^2}{R^2}: it is the \code{"adj_r2"} row of a GAM, shown
-on request, in a table of GAMs or beside an \code{lm()}. The \code{"r2"} row of
-a GAM is dashed beside other models, and refused for a table of GAMs.
-
-The smooth terms of a GAM form a \verb{Smooth terms (edf)} block below its
-parametric coefficients, one row per term, labeled as
-\code{summary.gam()} labels it (\code{s(age)}, \code{te(bmi,ped)}, \code{s(age):sexF}).
-The B column carries the effective degrees of freedom and the p
-column the p-value of mgcv's approximate test of the term. The SE, CI
-and statistic cells are dashed: an edf has no standard error, and the
-chi-square or F of the test has no place under a t or z header.
-\code{exponentiate} leaves the edf as it is, and no star marks it. Under a
-robust \code{vcov} the p-value is dashed too, since mgcv's test rests on its
-own covariance matrix, and the note says so. \code{tidy()} and
-\code{output = "long"} carry the rows with \code{estimate_type = "edf"}, the
-reference df in \code{df} and the test in \code{statistic} and \code{p.value}.
 
 The intercept-only model keeps the offset and the weights of the
 fitted model. For a \code{MASS::glm.nb()} fit it re-estimates theta in
@@ -1718,15 +1678,8 @@ reference distribution (e.g. \code{glmmTMB}, survival, ordinal,
 \code{betareg}, \code{mlogit} use z; \code{lm}, \code{lme}, \code{lmer}, \code{rms::ols} use t).
 
 A single \code{nnet::multinom} model sets its outcome categories as column
-groups; see \link{table_regression_categorical}. A single sample-selection
-model (\code{sampleSelection::selection()}, \code{heckit()}, \code{treatReg()}) sets
-its two equations as column groups, "Outcome" then "Selection", in the
-language of the table, with its \verb{Error terms}, n and AIC under the
-first. Beside a model of another class, each selection model keeps its
-two groups (\code{Heckman: Outcome}, \code{Heckman: Selection}), whose rows align
-by term with the other models. In a table of selection models only, or
-under \code{nested = TRUE}, each term has a \code{selection} and an \code{outcome}
-row; see \link{table_regression_models}.
+groups; see \link{table_regression_multinomial}. A sample-selection model
+sets its two equations as column groups; see \link{table_regression_tobit}.
 \subsection{Robust SE availability by model class}{
 
 Not every estimator is defined for every class. A robust \code{vcov}
@@ -1739,6 +1692,7 @@ values each class accepts, the \code{vcov} column of
    Linear \tab \code{rlm} \tab classical \cr
    Linear \tab \code{lmrob} \tab classical \cr
    Linear \tab \code{ols} \tab classical, CR0 (classical only without x = TRUE, y = TRUE) \cr
+   Linear \tab \code{lm_robust} \tab classical (the fit's own) \cr
    Generalized linear \tab \code{glm} \tab classical, HC0-HC5, CR0-CR3, bootstrap, jackknife \cr
    Generalized linear \tab \code{negbin} \tab classical, HC0-HC5, CR0-CR3, bootstrap, jackknife \cr
    Generalized linear \tab \code{brglmFit} \tab classical \cr
@@ -1748,39 +1702,38 @@ values each class accepts, the \code{vcov} column of
    Generalized linear \tab \code{glmrob} \tab classical \cr
    Generalized linear \tab \code{Glm} \tab classical, CR0 (classical only without x = TRUE, y = TRUE) \cr
    Generalized linear \tab \code{lrm} \tab classical, CR0 (classical only without x = TRUE, y = TRUE) \cr
-   Nonlinear \tab \code{nls} \tab classical \cr
-   Robust, IV, quantile, panel \tab \code{lm_robust} \tab classical (the fit's own) \cr
-   Robust, IV, quantile, panel \tab \code{iv_robust} \tab classical (the fit's own) \cr
-   Robust, IV, quantile, panel \tab \code{ivreg} \tab classical, HC0, HC1, CR0-CR3, CR1S \cr
-   Robust, IV, quantile, panel \tab \code{tobit} \tab classical, CR1 \cr
-   Robust, IV, quantile, panel \tab \code{rq} \tab classical (= nid), nid, iid, ker, rank, bootstrap \cr
-   Robust, IV, quantile, panel \tab \code{fixest} \tab classical (the fit's own) \cr
-   Robust, IV, quantile, panel \tab \code{plm} \tab classical, CR0-CR3, CR1S (classical only for a between model or a model with random individual and time effects, no CR2 or CR3 for an IV fit, no CR0, CR1, CR2 or CR3 for a weighted within fit) \cr
    Mixed effects \tab \code{lmerMod} \tab classical, CR0-CR3, kenward-roger (no kenward-roger for a fit by ML, with weights or with a structured covariance) \cr
    Mixed effects \tab \code{glmerMod} \tab classical \cr
    Mixed effects \tab \code{glmmTMB} \tab classical, CR0, CR1 (classical only for REML or the ordinal family) \cr
    Mixed effects \tab \code{lme} \tab classical, CR0-CR3 (classical only with contrasts other than the session's) \cr
    Mixed effects \tab \code{gls} \tab classical \cr
    Mixed effects \tab \code{mmrm} \tab classical (the fit's own) \cr
+   Population-averaged (GEE) \tab \code{geeglm} \tab classical (the fit's own) \cr
    Ordinal \tab \code{polr} \tab classical, CR1 \cr
    Ordinal \tab \code{clm} \tab classical, CR1 (classical only with scale or nominal terms) \cr
    Ordinal \tab \code{clmm} \tab classical \cr
-   Categorical \tab \code{multinom} \tab classical, CR1 \cr
-   Categorical \tab \code{mblogit} \tab classical \cr
-   Categorical \tab \code{mlogit} \tab classical, CR1 \cr
+   Multinomial \tab \code{multinom} \tab classical, CR1 \cr
+   Multinomial \tab \code{mblogit} \tab classical \cr
+   Multinomial \tab \code{mlogit} \tab classical, CR1 \cr
    Counts, two-part \tab \code{zeroinfl} \tab classical, CR1 (classical only for a negative-binomial part) \cr
    Counts, two-part \tab \code{hurdle} \tab classical, CR1 (classical only for a negative-binomial part) \cr
    Survival \tab \code{coxph} \tab classical, CR0 \cr
    Survival \tab \code{survreg} \tab classical, CR1 \cr
    Survival \tab \code{cph} \tab classical, CR0 (classical only without x = TRUE, y = TRUE) \cr
    Survival \tab \code{flexsurvreg} \tab classical \cr
+   Instrumental variables \tab \code{ivreg} \tab classical, HC0, HC1, CR0-CR3, CR1S \cr
+   Instrumental variables \tab \code{iv_robust} \tab classical (the fit's own) \cr
+   Quantile \tab \code{rq} \tab classical (= nid), nid, iid, ker, rank, bootstrap \cr
+   Panel, fixed effects \tab \code{fixest} \tab classical (the fit's own) \cr
+   Panel, fixed effects \tab \code{plm} \tab classical, CR0-CR3, CR1S (classical only for a between model or a model with random individual and time effects, no CR2 or CR3 for an IV fit, no CR0, CR1, CR2 or CR3 for a weighted within fit) \cr
+   Tobit, selection \tab \code{tobit} \tab classical, CR1 \cr
+   Tobit, selection \tab \code{selection} \tab classical \cr
+   Additive \tab \code{gam} \tab classical, CR1 (classical only for an mgcv extended family other than nb) \cr
+   Beta regression \tab \code{betareg} \tab classical, CR1 \cr
+   Nonlinear \tab \code{nls} \tab classical \cr
    Survey-weighted \tab \code{svyglm} \tab classical (design-based) \cr
    Survey-weighted \tab \code{svyolr} \tab classical (design-based) \cr
    Survey-weighted \tab \code{svycoxph} \tab classical (design-based) \cr
-   Population-averaged (GEE) \tab \code{geeglm} \tab classical (the fit's own) \cr
-   Additive, proportions, selection \tab \code{gam} \tab classical, CR1 (classical only for an mgcv extended family other than nb) \cr
-   Additive, proportions, selection \tab \code{betareg} \tab classical, CR1 \cr
-   Additive, proportions, selection \tab \code{selection} \tab classical \cr
    Bayesian \tab \code{stanreg} \tab classical (the posterior) \cr
    Bayesian \tab \code{brmsfit} \tab classical (the posterior) \cr
 }
@@ -1791,20 +1744,15 @@ carries for the classes marked so: \code{estimatr} and \code{fixest} fits keep
 the estimator they were computed with, a GEE fit its own sandwich, a
 survey fit its design-based variance, a Bayesian fit its posterior.
 Why the other tokens are refused, and the backend of each class, is
-on the page of its family (see \emph{Pages by model family}); for GEE,
-\code{gam} and \code{betareg}, it is below. \code{"CR1S"}, the
+on the page of its family (see \emph{Pages by model family}). \code{"CR1S"}, the
 convention of Stata's \verb{regress, vce(cluster)}, is described in
 \link{table_regression_lm}, and the sandwich of a \code{MASS::glm.nb()} fit in
 \link{table_regression_glm}.
 
-A GEE fit (\code{geepack::geeglm}) is robust by construction: the fit's
-own sandwich (or jackknife) standard errors, chosen by geeglm's
-\verb{std.err =} option and clustered on its \verb{id =}, are the displayed
-inference. \verb{HC*}, \verb{CR*} and \code{cluster} are refused with a pointer to
-those fit options. An \code{mmrm::mmrm()} fit keeps the variance it was
-fitted with in the same way: its empirical variances (CR0, CR2, CR3 by
-subject) are chosen by the \code{vcov} argument of \code{mmrm()}, and \verb{HC*},
-\verb{CR*} and \code{cluster} are refused with the refit to run.
+A fit that carries its own robust variance refuses \verb{HC*}, \verb{CR*} and
+\code{cluster}, with a pointer to the options of the fit or the refit to run:
+\link{table_regression_gee} for \code{geeglm()}, \link{table_regression_mixed} for
+\code{mmrm()}.
 
 Cluster-robust backends differ by class but are each cross-validated
 to the field-standard oracle: \code{lm}/\code{glm}/\code{lmer}/\code{lme}/\code{ivreg} use
@@ -1813,19 +1761,12 @@ to the field-standard oracle: \code{lm}/\code{glm}/\code{lmer}/\code{lme}/\code{
 sandwich (identical to \code{coxph(..., cluster=)});
 \code{survreg}/\code{tobit}/\code{gam}/\code{polr}/\code{clm}/\code{betareg}/\code{mlogit}/\code{multinom} and the
 Poisson and geometric \code{pscl} two-part fits use
-\code{\link[sandwich:vcovCL]{sandwich::vcovCL()}}. For \code{gam}/\code{bam}, spicy forms the sandwich
-itself, from the GLM score and the penalized covariance of the fit,
-and lets \code{vcovCL()} do only the clustering arithmetic: the sandwich
-methods for these fits are wrong for a free dispersion, a
-non-canonical link and a non-Gaussian \code{bam()}. Extended families
-other than \code{nb()} (\code{betar}, \code{ocat}, \code{scat}, \code{tw}, ...) have another
-score and are refused. For all of these \code{vcovCL()} classes, the one
+\code{\link[sandwich:vcovCL]{sandwich::vcovCL()}}. The sandwich of a GAM is described in
+\link{table_regression_gam}. For all of these \code{vcovCL()} classes, the one
 estimator is CR1, requested as \code{"CR1"}; the other \verb{CR*} tokens are
 refused rather than mapped. \code{rms} fits use \code{\link[rms:robcov]{rms::robcov()}}; see
 \link{table_regression_lm} for \code{ols}, \link{table_regression_glm} for \code{Glm} and
-\code{lrm}, and \link{table_regression_survival} for \code{cph}. The Lin-Wei sandwich
-has no small-sample factor: its one estimator is requested as \code{"CR0"},
-and the other \verb{CR*} tokens are refused rather than mapped. \code{glmmTMB}
+\code{lrm}, and \link{table_regression_survival} for \code{cph}. \code{glmmTMB}
 fits use
 \code{glmmTMB::sandwich()} (see \link{table_regression_mixed}). \code{cluster} length is one
 entry per observation, except \code{mlogit} (one per choice situation)
@@ -1896,7 +1837,7 @@ meaningless cells:
 (\code{nlme::lme(method = "REML")}, \code{glmmTMB(REML = TRUE)}); see
 \link{table_regression_mixed}.
 \item \emph{Two \code{fixest} fits that absorbed different fixed
-effects}; see \link{table_regression_robust}.
+effects}; see \link{table_regression_panel}.
 \item \emph{Mixed-effects fits from different engines} (\code{lme4},
 \code{glmmTMB}, \code{nlme::lme}); see \link{table_regression_mixed}.
 \item \emph{A hierarchy of robust fits} (\code{MASS::rlm()},
@@ -1915,7 +1856,8 @@ statistics; see \link{table_regression_lm} and \link{table_regression_glm}.
 Default change tokens auto-injected when \code{show_fit_stats} is
 \code{NULL}:
 \itemize{
-\item All-lm (\code{rms::ols} and \code{nls} included): \code{c("r2_change", "f_change", "p_change")} (APA hierarchical regression standard).
+\item All-lm (\code{rms::ols} included): \code{c("r2_change", "f_change", "p_change")} (APA hierarchical regression standard); without the
+first for \code{nls}, which has no \eqn{R^2}{R^2}.
 \item All-glm: \code{c("lrt_change", "p_change")} (Hosmer, Lemeshow &
 Sturdivant 2013 Section 2.4; Long & Freese 2014 Section 3.2.4).
 \item All-glm whose dispersion is estimated (gaussian, Gamma,
@@ -1998,8 +1940,7 @@ these classes passed through \code{robcov()}.
 deviance change do not depend on the vcov and are unchanged, and a
 \code{vcov} list tests each pair with the current model's estimator. The
 previous model's coefficients must all appear, under the same names,
-in the current one, and a smooth term added to a \code{gam} under a robust
-\code{vcov} is refused (\code{spicy_invalid_input} in both cases). \code{rq} keeps
+in the current one (\code{spicy_invalid_input} otherwise). \code{rq} keeps
 \code{anova.rq()}'s test under \code{"nid"}, its default, and under \code{"rank"},
 which yields no matrix. A Wald test of many constraints in a small
 sample is liberal: on 219 observations, a block of 19 predictors gave
@@ -2419,10 +2360,6 @@ behavioral sciences} (3rd ed.). Lawrence Erlbaum.
 Davison, A.C. & Hinkley, D.V. (1997). \emph{Bootstrap methods and
 their application}. Cambridge University Press.
 
-Ferrari, S. & Cribari-Neto, F. (2004). Beta regression for modelling
-rates and proportions. \emph{Journal of Applied Statistics}, 31(7),
-799-815. \doi{10.1080/0266476042000214501}
-
 Fitzmaurice, G.M., Laird, N.M. & Ware, J.H. (2011). \emph{Applied
 longitudinal analysis} (2nd ed.). Wiley.
 
@@ -2501,10 +2438,6 @@ comparing predictions and marginal effects across models.
 Nagelkerke, N.J.D. (1991). A note on a general definition of the
 coefficient of determination. \emph{Biometrika}, 78(3), 691-692.
 \doi{10.1093/biomet/78.3.691}
-
-Pan, W. (2001). Akaike's information criterion in generalized
-estimating equations. \emph{Biometrics}, 57(1), 120-125.
-\doi{10.1111/j.0006-341X.2001.00120.x}
 
 Prentice, R.L. & Gloeckler, L.A. (1978). Regression analysis of grouped
 survival data with application to breast cancer data. \emph{Biometrics},

@@ -14,10 +14,15 @@ the scale of the link, or as ratios under \code{exponentiate = TRUE}. The AME
 columns give effects on the scale of the response. Linear models, \code{lm()}
 and its relatives, are on \link{table_regression_lm}.
 
-Robust regression by M-estimation, \code{glmrob()}, is on this page. The fits
-that carry robust standard errors, and the instrumental-variable,
-quantile and panel fits, are on \link{table_regression_robust}, with the
-generalized linear models of \code{fixest}.
+Robust regression by M-estimation, \code{glmrob()}, is on this page. The
+robust standard errors of a \code{glm} or a \code{glm.nb} fit are the \code{vcov}
+argument. \code{estimatr::lm_robust()} is on \link{table_regression_lm}. Other
+models have their own pages: instrumental variables
+(\link{table_regression_iv}), quantile regression
+(\link{table_regression_quantile}), panel and fixed-effects models, the
+generalized linear models of \code{fixest} included
+(\link{table_regression_panel}), and tobit models
+(\link{table_regression_tobit}).
 }
 \section{Usage}{
 
@@ -180,42 +185,41 @@ binary outcome, McFadden's for the other binomial models and for Poisson
 ones, and the deviance \eqn{R^2}{R^2} for the continuous families. A
 quasi family has no likelihood and shows n alone. A \code{glm.nb} fit
 defaults to \code{c("nobs", "theta", "pseudo_r2_mcfadden", "aic")}; its
-\code{"alpha"}, 1 / theta, is given on request, as is Nagelkerke's
-\eqn{R^2}{R^2} for the models with McFadden's. See \emph{R-squared of glm and
+\code{"alpha"}, 1 / theta, is given on request. The dispersion rows of the
+count models are described in \link{table_regression_counts}. Nagelkerke's
+\eqn{R^2}{R^2} is given on request for the models with McFadden's. See \emph{R-squared of glm and
 categorical models} in \code{\link[=table_regression]{table_regression()}}, and
 \link{table_regression_tokens} for every token of each class.
 }
 
 \section{Firth and bias-reduced regression}{
 
-A \code{logistf::logistf()} fit, and its \code{flic()} and \code{flac()}
-corrections, shows the tests the fit computed: profile penalized
-likelihood p-values and intervals by default, Wald with \code{pl = FALSE},
-and no p or interval for the coefficients \code{plconf} left out. The
-statistic column is then the likelihood-ratio \eqn{\chi^2}{chi-squared}
-of each row on 1 df, headed "LR \eqn{\chi^2}{chi-squared}", and \code{z}
-when every row is Wald. \code{ci_level} must equal the level of the fit
-(\code{1 - alpha}). The standard errors are those of the fit: the inverse
-Fisher information of the data augmented by Firth's pseudo-observations
-(Puhr et al. 2017, section 2), and of the augmented data of a \code{flac()}
-fit. The slopes of a \code{flic()} fit, or of \code{logistf(flic = TRUE)}, are
-those of the Firth fit, row for row. Its intercept has the standard
-error of the information at the corrected predictions (Puhr et al. 2017,
-section 2) and is tested by Wald on it: its standard error and p-value
-differ from those \code{summary()} of the fit prints. A \code{flic()} fit has no AME, since the
-covariance of its intercept with the slopes is not known (section 5).
-It is refused when its mean predicted probability is not the proportion
-observed, as with \code{flic()} and an offset, or with
-\code{logistf(flic = TRUE)} and case weights (logistf 1.26.1).
-\code{"partial_chi2"}
-is the penalized likelihood-ratio test of each term
-(\code{logistf::logistftest()}, as \code{drop1()}): Type II tests a term in the
-model without its interactions, Type III with them kept, factors coded
-to sum to zero. A \code{flic()} or \code{flac()} fit has no \code{"partial_chi2"}.
-By default the fit statistics are \code{nobs} alone, since the penalized
-log-likelihood is not a log-likelihood; Tjur's \eqn{R^2}{R^2} is given
-on request. \code{nested}, \code{standardized = "refit"}, a robust \code{vcov} and
-\code{df} are refused.
+A \code{logistf::logistf()} fit, and its \code{flic()} and \code{flac()} corrections,
+shows the tests the fit computed: profile penalized likelihood p-values
+and intervals by default, Wald with \code{pl = FALSE}, and no p or interval
+for the coefficients \code{plconf} left out. The statistic column is then the
+likelihood-ratio \eqn{\chi^2}{chi-squared} of each row on 1 df, headed
+"LR \eqn{\chi^2}{chi-squared}", and \code{z} when every row is Wald.
+\code{ci_level} must equal the level of the fit (\code{1 - alpha}). The standard
+errors are those of the fit: the inverse Fisher information of the data
+augmented by Firth's pseudo-observations (Puhr et al. 2017, section 2),
+and of the augmented data of a \code{flac()} fit. The slopes of a \code{flic()}
+fit, or of \code{logistf(flic = TRUE)}, are those of the Firth fit, row for
+row. Its intercept has the standard error of the information at the
+corrected predictions (Puhr et al. 2017, section 2) and is tested by Wald
+on it: its standard error and p-value differ from those \code{summary()} of
+the fit prints. A \code{flic()} fit has no AME, since the covariance of its
+intercept with the slopes is not known (section 5). It is refused when
+its mean predicted probability is not the proportion observed, as with
+\code{flic()} and an offset, or with \code{logistf(flic = TRUE)} and case weights
+(logistf 1.26.1). \code{"partial_chi2"} is the penalized likelihood-ratio test
+of each term (\code{logistf::logistftest()}, as \code{drop1()}): Type II tests a
+term in the model without its interactions, Type III with them kept,
+factors coded to sum to zero. A \code{flic()} or \code{flac()} fit has no
+\code{"partial_chi2"}. By default the fit statistics are \code{nobs} alone, since
+the penalized log-likelihood is not a log-likelihood; Tjur's
+\eqn{R^2}{R^2} is given on request. \code{nested}, \code{standardized = "refit"}, a
+robust \code{vcov} and \code{df} are refused.
 
 A \code{glm(method = brglm2::brglmFit)} fit is a glm whose title names the
 estimator of its \code{type} (Firth's mean bias reduction is \code{"AS_mean"}).

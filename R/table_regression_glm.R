@@ -11,10 +11,15 @@
 #' columns give effects on the scale of the response. Linear models, `lm()`
 #' and its relatives, are on [table_regression_lm].
 #'
-#' Robust regression by M-estimation, `glmrob()`, is on this page. The fits
-#' that carry robust standard errors, and the instrumental-variable,
-#' quantile and panel fits, are on [table_regression_robust], with the
-#' generalized linear models of `fixest`.
+#' Robust regression by M-estimation, `glmrob()`, is on this page. The
+#' robust standard errors of a `glm` or a `glm.nb` fit are the `vcov`
+#' argument. `estimatr::lm_robust()` is on [table_regression_lm]. Other
+#' models have their own pages: instrumental variables
+#' ([table_regression_iv]), quantile regression
+#' ([table_regression_quantile]), panel and fixed-effects models, the
+#' generalized linear models of `fixest` included
+#' ([table_regression_panel]), and tobit models
+#' ([table_regression_tobit]).
 #'
 #' @section Usage:
 #' `r spicy:::.render_family_usage("Generalized linear", c("vcov", "cluster", "ci_method", "standardized", "exponentiate", "nested"))`
@@ -142,40 +147,39 @@
 #' ones, and the deviance \eqn{R^2}{R^2} for the continuous families. A
 #' quasi family has no likelihood and shows n alone. A `glm.nb` fit
 #' defaults to `r spicy:::.render_fit_stats_default("negbin")`; its
-#' `"alpha"`, 1 / theta, is given on request, as is Nagelkerke's
-#' \eqn{R^2}{R^2} for the models with McFadden's. See *R-squared of glm and
+#' `"alpha"`, 1 / theta, is given on request. The dispersion rows of the
+#' count models are described in [table_regression_counts]. Nagelkerke's
+#' \eqn{R^2}{R^2} is given on request for the models with McFadden's. See *R-squared of glm and
 #' categorical models* in [table_regression()], and
 #' [table_regression_tokens] for every token of each class.
 #'
 #' @section Firth and bias-reduced regression:
-#' A `logistf::logistf()` fit, and its `flic()` and `flac()`
-#' corrections, shows the tests the fit computed: profile penalized
-#' likelihood p-values and intervals by default, Wald with `pl = FALSE`,
-#' and no p or interval for the coefficients `plconf` left out. The
-#' statistic column is then the likelihood-ratio \eqn{\chi^2}{chi-squared}
-#' of each row on 1 df, headed "LR \eqn{\chi^2}{chi-squared}", and `z`
-#' when every row is Wald. `ci_level` must equal the level of the fit
-#' (`1 - alpha`). The standard errors are those of the fit: the inverse
-#' Fisher information of the data augmented by Firth's pseudo-observations
-#' (Puhr et al. 2017, section 2), and of the augmented data of a `flac()`
-#' fit. The slopes of a `flic()` fit, or of `logistf(flic = TRUE)`, are
-#' those of the Firth fit, row for row. Its intercept has the standard
-#' error of the information at the corrected predictions (Puhr et al. 2017,
-#' section 2) and is tested by Wald on it: its standard error and p-value
-#' differ from those `summary()` of the fit prints. A `flic()` fit has no AME, since the
-#' covariance of its intercept with the slopes is not known (section 5).
-#' It is refused when its mean predicted probability is not the proportion
-#' observed, as with `flic()` and an offset, or with
-#' `logistf(flic = TRUE)` and case weights (logistf 1.26.1).
-#' `"partial_chi2"`
-#' is the penalized likelihood-ratio test of each term
-#' (`logistf::logistftest()`, as `drop1()`): Type II tests a term in the
-#' model without its interactions, Type III with them kept, factors coded
-#' to sum to zero. A `flic()` or `flac()` fit has no `"partial_chi2"`.
-#' By default the fit statistics are `nobs` alone, since the penalized
-#' log-likelihood is not a log-likelihood; Tjur's \eqn{R^2}{R^2} is given
-#' on request. `nested`, `standardized = "refit"`, a robust `vcov` and
-#' `df` are refused.
+#' A `logistf::logistf()` fit, and its `flic()` and `flac()` corrections,
+#' shows the tests the fit computed: profile penalized likelihood p-values
+#' and intervals by default, Wald with `pl = FALSE`, and no p or interval
+#' for the coefficients `plconf` left out. The statistic column is then the
+#' likelihood-ratio \eqn{\chi^2}{chi-squared} of each row on 1 df, headed
+#' "LR \eqn{\chi^2}{chi-squared}", and `z` when every row is Wald.
+#' `ci_level` must equal the level of the fit (`1 - alpha`). The standard
+#' errors are those of the fit: the inverse Fisher information of the data
+#' augmented by Firth's pseudo-observations (Puhr et al. 2017, section 2),
+#' and of the augmented data of a `flac()` fit. The slopes of a `flic()`
+#' fit, or of `logistf(flic = TRUE)`, are those of the Firth fit, row for
+#' row. Its intercept has the standard error of the information at the
+#' corrected predictions (Puhr et al. 2017, section 2) and is tested by Wald
+#' on it: its standard error and p-value differ from those `summary()` of
+#' the fit prints. A `flic()` fit has no AME, since the covariance of its
+#' intercept with the slopes is not known (section 5). It is refused when
+#' its mean predicted probability is not the proportion observed, as with
+#' `flic()` and an offset, or with `logistf(flic = TRUE)` and case weights
+#' (logistf 1.26.1). `"partial_chi2"` is the penalized likelihood-ratio test
+#' of each term (`logistf::logistftest()`, as `drop1()`): Type II tests a
+#' term in the model without its interactions, Type III with them kept,
+#' factors coded to sum to zero. A `flic()` or `flac()` fit has no
+#' `"partial_chi2"`. By default the fit statistics are `nobs` alone, since
+#' the penalized log-likelihood is not a log-likelihood; Tjur's
+#' \eqn{R^2}{R^2} is given on request. `nested`, `standardized = "refit"`, a
+#' robust `vcov` and `df` are refused.
 #'
 #' A `glm(method = brglm2::brglmFit)` fit is a glm whose title names the
 #' estimator of its `type` (Firth's mean bias reduction is `"AS_mean"`).

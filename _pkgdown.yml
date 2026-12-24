@@ -214,13 +214,20 @@ reference:
       - table_regression_lm
       - table_regression_glm
       - table_regression_mixed
-      - table_regression_survival
+      - table_regression_gee
       - table_regression_ordinal
-      - table_regression_categorical
+      - table_regression_multinomial
       - table_regression_counts
+      - table_regression_survival
+      - table_regression_iv
+      - table_regression_quantile
+      - table_regression_panel
+      - table_regression_tobit
+      - table_regression_gam
+      - table_regression_betareg
+      - table_regression_nls
       - table_regression_survey
       - table_regression_bayesian
-      - table_regression_robust
   - title: Working with tables
     desc: >
       Helpers shared by the descriptive and regression tables: the

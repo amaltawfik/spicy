@@ -201,22 +201,27 @@ knitr::kable(vc, col.names = c("Family", "Class", "vcov"))
 ```
 
 A request the class cannot honor is refused with a classed error
-that gives the reason and the estimators the class supports. Ten
-families have a help page that gives the backend of each estimator
-and the reason of each refusal:
+that gives the reason and the estimators the class supports. The help page
+of each family gives the backend of each estimator and the reason of each
+refusal:
 [linear](../reference/table_regression_lm.html),
 [generalized linear](../reference/table_regression_glm.html),
 [mixed effects](../reference/table_regression_mixed.html),
-[survival](../reference/table_regression_survival.html),
+[GEE](../reference/table_regression_gee.html),
 [ordinal](../reference/table_regression_ordinal.html),
-[categorical](../reference/table_regression_categorical.html),
+[multinomial](../reference/table_regression_multinomial.html),
 [counts and two-part](../reference/table_regression_counts.html),
-[survey designs](../reference/table_regression_survey.html),
-[Bayesian](../reference/table_regression_bayesian.html) and
-[robust, IV, quantile and panel](../reference/table_regression_robust.html)
-models. The other families (nonlinear, GEE, additive and selection) are
-described in
-[`table_regression()`](../reference/table_regression.html).
+[survival](../reference/table_regression_survival.html),
+[instrumental variables](../reference/table_regression_iv.html),
+[quantile](../reference/table_regression_quantile.html),
+[panel and fixed effects](../reference/table_regression_panel.html),
+[tobit and selection](../reference/table_regression_tobit.html),
+[additive](../reference/table_regression_gam.html),
+[beta regression](../reference/table_regression_betareg.html),
+[nonlinear](../reference/table_regression_nls.html),
+[survey designs](../reference/table_regression_survey.html) and
+[Bayesian](../reference/table_regression_bayesian.html)
+models.
 
 Whatever the backend, the footer names the estimator actually
 applied, and a robust vcov also flows into the AME uncertainty.
@@ -267,7 +272,11 @@ tables, which carry no p-values at all.
 
 **Linear.** `lm`, the robust estimators `MASS::rlm` and
 `robustbase::lmrob` (with its robust R² by default), which minimize a
-bounded loss and so show no statistic of a likelihood, and `rms::ols`.
+bounded loss and so show no statistic of a likelihood, `rms::ols`, and
+`estimatr::lm_robust()`, whose variance is chosen at the fit and whose
+`"sigma"` token adds the residual standard error. An `lm_robust()` fit
+built with `fixed_effects =` renders its absorbed fixed effects as the
+`Fixed effects:` block described under *Panel, fixed effects*.
 Start with
 [*Publication-ready regression tables*](table-regression.html) and
 [*Categorical predictors*](categorical-predictors.html).
@@ -285,30 +294,6 @@ rms fits, `ols` included (`cph` is listed under Survival), come with their
 restricted cubic splines, the variance of `robcov()` and `bootcov()`, and
 penalized estimation. See
 [*Regression tables for rms fits*](table-regression-rms.html).
-
-**Nonlinear.** `stats::nls`, nonlinear least squares.
-
-**Robust, IV, quantile, panel.** `estimatr::lm_robust()` /
-`iv_robust()`, `AER::ivreg()` and `AER::tobit()`, `quantreg::rq()`
-(defaulting to the heteroskedasticity-robust `nid` sandwich,
-quantreg's own large-sample default, with `iid`, `ker`, `rank`
-CIs and a native clustered bootstrap as `vcov` options), and the
-`fixest` estimators. Absorbed fixed effects (a `fixest` fit, or an
-`estimatr` fit built with `fixed_effects =`) render as a default-on
-`Fixed effects:` block, one Yes / No row per factor, blank for
-models without the concept in a mixed table. The opt-in
-`"n_groups"` token adds per-factor `Groups (<factor>)` counts, and
-`"within_r2"` the within R-squared (a `fixest` default). `"sigma"`
-adds the residual standard error of `lm_robust()`, `iv_robust()` and
-`ivreg()` fits. `plm::plm()` fits the linear panel estimators
-(pooled, within, random effects, first differences, between, with or
-without instruments): the table counts the individuals and periods
-under `n`, reports the R-squared Stata prints for each estimator, and
-clusters a cluster-robust variance on the individuals by default.
-Pooled and within fits can be weighted, a within fit when its weights
-do not vary within an individual (cluster-robust variance: CR1S only
-for a weighted within fit). See
-[*Robust, IV, quantile and panel regression tables*](table-regression-robust.html).
 
 **Mixed effects.** `lmer` (z for a `lme4::lmer()` fit, Satterthwaite
 t when the model is fitted by `lmerTest::lmer()`, Kenward-Roger
@@ -344,7 +329,7 @@ mixed models, `ordinal::clmm` and `glmmTMB::glmmTMB` with
 the `Thresholds` block; they are Wald only, without AME. See
 [*Ordinal regression tables*](table-regression-ordinal.html).
 
-**Categorical.** `nnet::multinom` renders outcome categories as
+**Multinomial.** `nnet::multinom` renders outcome categories as
 columns with per-outcome AME, and so does `mclogit::mblogit`, the same
 model, without random effects and with the classical variance only;
 `mlogit::mlogit` renders
@@ -367,23 +352,61 @@ Breslow baseline, the default Efron fit an Efron one. The
 hazard-ratio column and the `rmst` column thus come from the same
 likelihood. See [*Survival regression tables*](table-regression-survival.html).
 
+**Instrumental variables.** `AER::ivreg()` and `estimatr::iv_robust()`.
+`"sigma"` adds the residual standard error. An `iv_robust()` fit built
+with `fixed_effects =` renders them as the `Fixed effects:` block
+described under *Panel, fixed effects*. See
+[*Robust, IV, quantile and panel regression tables*](table-regression-robust.html).
+
+**Quantile.** `quantreg::rq()`, defaulting to the
+heteroskedasticity-robust `nid` sandwich, quantreg's own large-sample
+default, with `iid`, `ker`, `rank` CIs and a native clustered bootstrap
+as `vcov` options. See
+[*Robust, IV, quantile and panel regression tables*](table-regression-robust.html).
+
+**Panel, fixed effects.** The `fixest` estimators and `plm::plm()`.
+Absorbed fixed effects (a `fixest` fit, a within `plm` fit, or an
+`estimatr` fit built with `fixed_effects =`) render as a default-on
+`Fixed effects:` block, one Yes / No row per factor, blank for models
+without the concept in a mixed table. The opt-in `"n_groups"` token adds
+per-factor `Groups (<factor>)` counts, and `"within_r2"` the within
+R-squared (a `fixest` default). `plm::plm()` fits the linear panel
+estimators (pooled, within, random effects, first differences, between,
+with or without instruments): the table counts the individuals and
+periods under `n`, reports the R-squared Stata prints for each estimator,
+and clusters a cluster-robust variance on the individuals by default.
+Pooled and within fits can be weighted, a within fit when its weights do
+not vary within an individual (cluster-robust variance: CR1S only for a
+weighted within fit). See
+[*Robust, IV, quantile and panel regression tables*](table-regression-robust.html).
+
+**Tobit, selection.** `AER::tobit()`, and
+`sampleSelection::selection()`, `heckit()` and `treatReg()` (the outcome
+and selection equations as two column groups, `Outcome` and `Selection`,
+and σ and ρ in an `Error terms` block, with the inverse Mills ratio for a
+two-step `heckit()` fit). See
+[*Robust, IV, quantile and panel regression tables*](table-regression-robust.html)
+for the tobit and
+[*Additive, beta and selection regression tables*](table-regression-additive.html)
+for the selection models.
+
+**Additive.** `mgcv::gam()` / `bam()`. A GAM shows the R² rows of the
+`glm()` of its family and link, and its smooth terms as a block: the
+effective degrees of freedom and the p-value of the approximate test of
+each term. See
+[*Additive, beta and selection regression tables*](table-regression-additive.html).
+
+**Beta regression.** `betareg::betareg()`: odds ratios on the logit mean
+link under `exponentiate`, a precision submodel as a `Precision` block, a
+constant precision as the `phi` row, shown by default. See
+[*Additive, beta and selection regression tables*](table-regression-additive.html).
+
+**Nonlinear.** `stats::nls`, nonlinear least squares.
+
 **Survey-weighted.** `survey::svyglm()`, `svyolr()` and `svycoxph()`:
 design-based inference, with the unweighted n and the sum of the
 design weights (`Weighted n`) as default fit statistics. See
 [*Regression tables for survey designs*](table-regression-survey.html).
-
-**Additive, proportions, selection.** `mgcv::gam()` / `bam()`
-(a GAM shows the R² rows of the `glm()` of its family and link, and its
-smooth terms as a block: the effective degrees of freedom and the
-p-value of the approximate test of each term),
-`betareg::betareg()` (odds ratios on the logit mean link under
-`exponentiate`; a precision submodel as a `Precision` block, a
-constant precision as the `phi` row, shown by default), and
-`sampleSelection::selection()`, `heckit()` and `treatReg()` (the
-outcome and selection equations as two column groups, `Outcome` and
-`Selection`, and σ and ρ in an `Error terms` block, with the inverse
-Mills ratio for a two-step `heckit()` fit). See
-[*Additive, beta and selection regression tables*](table-regression-additive.html).
 
 **Bayesian.** `rstanarm` and `brms` fits are summarized from their
 posterior draws: posterior median, MAD SD, credible intervals,
@@ -451,11 +474,21 @@ frame, to filter, join or cite:
 subset(table_regression_models(), family == "Survival")
 ```
 
-Ten families have a help page of their own, listed on
-`?table_regression_models`: `?table_regression_lm`,
-`?table_regression_glm`, `?table_regression_mixed`,
-`?table_regression_survival`, `?table_regression_ordinal`,
-`?table_regression_categorical`, `?table_regression_counts`,
-`?table_regression_survey`, `?table_regression_bayesian` and
-`?table_regression_robust`. The other families (nonlinear, GEE,
-additive and selection) are described in `?table_regression`.
+Each family has its help page, listed on `?table_regression_models`:
+`?table_regression_lm`,
+`?table_regression_glm`,
+`?table_regression_mixed`,
+`?table_regression_gee`,
+`?table_regression_ordinal`,
+`?table_regression_multinomial`,
+`?table_regression_counts`,
+`?table_regression_survival`,
+`?table_regression_iv`,
+`?table_regression_quantile`,
+`?table_regression_panel`,
+`?table_regression_tobit`,
+`?table_regression_gam`,
+`?table_regression_betareg`,
+`?table_regression_nls`,
+`?table_regression_survey` and
+`?table_regression_bayesian`.

@@ -1,19 +1,22 @@
 #' Linear models in table_regression()
 #'
 #' @description
-#' [table_regression()] reads the least-squares models of `stats::lm()` and
-#' `rms::ols()`, and the robust linear regressions of `MASS::rlm()` and
-#' `robustbase::lmrob()`. The coefficients fill the rows, tested by t for
-#' `lm`, `lmrob` and `ols` and by z for `rlm`. For `lm`, columns on request
-#' give standardized coefficients, the F test of each term and partial
-#' effect sizes. The models of `stats::glm()` and its relatives are on
-#' [table_regression_glm].
+#' [table_regression()] reads the least-squares models of `stats::lm()`,
+#' `rms::ols()` and `estimatr::lm_robust()`, and the robust linear
+#' regressions of `MASS::rlm()` and `robustbase::lmrob()`. The coefficients
+#' fill the rows, tested by t for `lm`, `lm_robust`, `lmrob` and `ols` and
+#' by z for `rlm`. For `lm`, columns on request give standardized
+#' coefficients, the F test of each term and partial effect sizes. The
+#' models of `stats::glm()` and its relatives are on [table_regression_glm].
 #'
 #' Robust regression by M- and MM-estimation, which resists outlying
-#' observations, is on this page. The least-squares fits that carry robust
-#' standard errors (`estimatr::lm_robust()`) and the
-#' instrumental-variable, quantile and panel fits are on
-#' [table_regression_robust].
+#' observations, is on this page. The robust standard errors of an `lm`
+#' fit are the `vcov` argument, and those of an `lm_robust` fit are chosen
+#' at the fit (see *Robust standard errors of estimatr*). Other models have
+#' their own pages: instrumental variables ([table_regression_iv]),
+#' quantile regression ([table_regression_quantile]), panel and
+#' fixed-effects models ([table_regression_panel]) and tobit models
+#' ([table_regression_tobit]).
 #'
 #' @section Usage:
 #' `r spicy:::.render_family_usage("Linear", c("vcov", "cluster", "standardized", "partial_type", "nested"))`
@@ -46,11 +49,11 @@
 #' `"partial_omega2"`, each with an interval, are built on the same
 #' hypothesis.
 #'
-#' **AME.** Available for the four classes. With a predictor that enters
-#' linearly and without interaction, the AME equals the coefficient. The
-#' two differ with a polynomial or an interaction, where the AME gives one
-#' effect per variable. An ordered factor has one AME per level against the
-#' first, beside its trends.
+#' **AME.** Available for every class of the family. With a predictor that
+#' enters linearly and without interaction, the AME equals the coefficient.
+#' The two differ with a polynomial or an interaction, where the AME gives
+#' one effect per variable. An ordered factor has one AME per level against
+#' the first, beside its trends.
 #'
 #' **Collinearity.** `"vif"` gives the variance inflation factor of each
 #' term, whatever `vcov`. See [table_regression_tokens].
@@ -61,14 +64,14 @@
 #' \describe{
 #'   \item{`vcov`, `cluster`}{`lm`: `"classical"`, `"HC0"`-`"HC5"`,
 #'     `"CR0"`-`"CR3"`, `"CR1S"`, `"bootstrap"` and `"jackknife"`. `ols`:
-#'     `"classical"` and `"CR0"`. `rlm` and `lmrob`: `"classical"` only,
-#'     the variance of the fit. See *Standard errors, degrees of freedom
-#'     and intervals*.}
+#'     `"classical"` and `"CR0"`. `rlm`, `lmrob` and `lm_robust`:
+#'     `"classical"` only, the variance of the fit. See *Standard errors,
+#'     degrees of freedom and intervals*.}
 #'   \item{`ci_method`}{`"wald"`, or `"boot_percentile"` for an `lm` under
 #'     `vcov = "bootstrap"`. `"profile"` is refused.}
-#'   \item{`df`}{`Inf` or a number for every class; `"residual"` for `lm`,
-#'     `lmrob` and `ols`; `"clusters"` for `lm` and `ols` under a variance
-#'     by clusters.}
+#'   \item{`df`}{`Inf` or a number for every class; `"residual"` for every
+#'     class but `rlm`; `"clusters"` for `lm` and `ols` under a variance by
+#'     clusters, and for an `lm_robust` fit with `clusters`.}
 #'   \item{`standardized`}{`lm` only: `"refit"`, `"posthoc"`, `"basic"` or
 #'     `"smart"`. `"pseudo"` is refused: it rests on the link of a
 #'     generalized linear model. See *Standardized coefficients* in
@@ -102,25 +105,49 @@
 #' `type = "HC1"`) with `t(G - 1)` inference for the coefficients and the
 #' AME alike. Use it to reproduce Stata tables; `"CR2"` (Bell-McCaffrey,
 #' Satterthwaite df) remains the recommended modern choice. `AER::ivreg()`
-#' and `plm::plm()` take it too (see [table_regression_robust]).
+#' and `plm::plm()` take it too (see [table_regression_iv] and
+#' [table_regression_panel]).
 #'
 #' @section Hierarchical comparison:
 #' `nested = TRUE` adds the change in \eqn{R^2}{R^2}, the F test of the
-#' added terms and its p-value for a sequence of `lm` or `ols` fits. Under
-#' a robust or resampled `vcov` the test is the Wald test of the added
-#' coefficients on that matrix. A sequence that holds
-#' an `rlm` or an `lmrob` fit is refused. See *Hierarchical (nested) model
+#' added terms and its p-value for a sequence of `lm` or `ols` fits. Under a
+#' robust or resampled `vcov` the test is the Wald test of the added
+#' coefficients on that matrix. A sequence that holds an `rlm`, an `lmrob`
+#' or an `lm_robust` fit is refused. See *Hierarchical (nested) model
 #' comparison* in [table_regression()].
 #'
 #' @section Fit statistics:
 #' By default `lm` shows
 #' `r spicy:::.render_fit_stats_default("lm")`, `ols`
-#' `r spicy:::.render_fit_stats_default("ols")`, `lmrob`
+#' `r spicy:::.render_fit_stats_default("ols")`, `lm_robust`
+#' `r spicy:::.render_fit_stats_default("lm_robust")`, `lmrob`
 #' `r spicy:::.render_fit_stats_default("lmrob")` and `rlm`
 #' `r spicy:::.render_fit_stats_default("rlm")` alone. The residual scale
-#' (`"sigma"`) is given on request for the four classes, the information
+#' (`"sigma"`) is given on request for every class, the information
 #' criteria and the log-likelihood for `lm` and `ols`. Every token of each
 #' class is on [table_regression_tokens].
+#'
+#' @section Robust standard errors of estimatr:
+#' An `estimatr::lm_robust()` fit is a least-squares fit that carries the
+#' variance it was computed with, estimatr's `se_type =`, and spicy never
+#' overwrites it: the table reports it unchanged. A `vcov` request other
+#' than `"classical"` is refused. Set the estimator through estimatr
+#' instead, with `se_type =` (and `clusters =`). The note names it as it
+#' names those of `lm`: the classical `se_type` is "classical (OLS)" and a
+#' cluster variance is "cluster-robust" with its clusters. The t tests use
+#' the degrees of freedom the fit carries (`fit$df`), which
+#' `show_columns = "df"` prints in a column. A fit with `clusters` takes
+#' `df = "clusters"`, `G - 1` on its own clusters.
+#'
+#' A fit built with `fixed_effects =` discloses its absorbed fixed effects
+#' as a `Fixed effects:` block at the top of the fit statistics: one Yes /
+#' No row per factor, blank for the models without the concept in a mixed
+#' table. The block is on by default (`"fixed_effects"` in
+#' `show_fit_stats`). Two tokens are given on request: `"within_r2"`, the
+#' R-squared of the model with the fixed effects partialed out, and
+#' `"n_groups"`, one `Groups (<factor>)` row per absorbed factor. Named in
+#' the call, the three are refused when no model of the table absorbs fixed
+#' effects.
 #'
 #' @section Robust regression:
 #' `MASS::rlm()` and `robustbase::lmrob()` fit estimators that resist
@@ -169,6 +196,9 @@
 #'
 #' @section What is refused, and why:
 #' \itemize{
+#'   \item For `lm_robust`: every `vcov` other than `"classical"`, since the
+#'     variance is chosen at fit time, and the term tests, `standardized`
+#'     and `nested = TRUE`.
 #'   \item For `rlm` and `lmrob`: a robust or resampled `vcov`. The
 #'     available sandwiches describe a least-squares fit or have not been
 #'     validated for these estimators, and the bootstrap and the jackknife
@@ -187,7 +217,8 @@
 #'   the other families; [table_regression_glm] for generalized linear
 #'   models; [table_continuous_lm()] for one predictor and many outcomes;
 #'   the
-#'   [Publication-ready regression tables](https://amaltawfik.github.io/spicy/articles/table-regression.html)
+#'   [Publication-ready regression tables](https://amaltawfik.github.io/spicy/articles/table-regression.html),
+#'   [Robust, IV, quantile and panel regression tables](https://amaltawfik.github.io/spicy/articles/table-regression-robust.html)
 #'   and
 #'   [Regression tables for rms fits](https://amaltawfik.github.io/spicy/articles/table-regression-rms.html)
 #'   articles.

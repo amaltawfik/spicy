@@ -242,7 +242,7 @@ test_that("the default fit statistics of a page come from the registry", {
     "`c(\"nobs\", \"r2\", \"adj_r2\")`"
   )
   expect_error(.render_fit_stats_default("nope"), "Not a class")
-  expect_error(.render_family_usage("Nonlinear"), "Not a family with a page")
+  expect_error(.render_family_usage("nope"), "Not a family with a page")
   expect_error(
     .render_family_usage("Survival", "nope"),
     "Not an argument of table_regression"
@@ -273,12 +273,19 @@ test_that("each model family has a help page of its own", {
     "table_regression_lm",
     "table_regression_glm",
     "table_regression_mixed",
+    "table_regression_gee",
     "table_regression_ordinal",
+    "table_regression_multinomial",
     "table_regression_counts",
-    "table_regression_categorical",
     "table_regression_survival",
+    "table_regression_iv",
+    "table_regression_quantile",
+    "table_regression_panel",
+    "table_regression_tobit",
+    "table_regression_gam",
+    "table_regression_betareg",
+    "table_regression_nls",
     "table_regression_survey",
-    "table_regression_robust",
     "table_regression_bayesian"
   )
   rd_aliases <- function(rd) {
@@ -310,6 +317,9 @@ test_that("each model family has a help page of its own", {
 test_that("tidy / glance / as_structured / as.data.frame work for every registry family", {
   skip_on_cran()
   skip_if_not_installed("quantreg")
+  skip_if_not_installed("AER")
+  skip_if_not_installed("plm")
+  skip_if_not_installed("betareg")
   skip_if_not_installed("lme4")
   skip_if_not_installed("geepack")
   skip_if_not_installed("MASS")
@@ -323,6 +333,7 @@ test_that("tidy / glance / as_structured / as.data.frame work for every registry
   set.seed(7)
   n <- 150
   d <- data.frame(x1 = rnorm(n), g = factor(sample(10, n, TRUE)))
+  d$z1 <- d$x1 + rnorm(n)
   d$y <- 1 + 0.5 * d$x1 + rnorm(n)
   d$yo <- factor(sample(1:3, n, TRUE), ordered = TRUE)
   d$time <- rexp(n, exp(-0.2 * d$x1))
@@ -339,7 +350,7 @@ test_that("tidy / glance / as_structured / as.data.frame work for every registry
       family = binomial,
       data = d
     ),
-    "Robust, IV, quantile, panel" = quantreg::rq(
+    "Quantile" = quantreg::rq(
       foodexp ~ income,
       data = engel,
       tau = 0.5
@@ -355,7 +366,7 @@ test_that("tidy / glance / as_structured / as.data.frame work for every registry
       corstr = "exchangeable"
     ),
     "Ordinal" = MASS::polr(yo ~ x1, data = d, Hess = TRUE),
-    "Categorical" = nnet::multinom(yo ~ x1, data = d, trace = FALSE),
+    "Multinomial" = nnet::multinom(yo ~ x1, data = d, trace = FALSE),
     "Counts, two-part" = pscl::zeroinfl(
       art ~ fem + ment | ment,
       data = bioChemists
@@ -365,7 +376,16 @@ test_that("tidy / glance / as_structured / as.data.frame work for every registry
       data = d
     ),
     "Survey-weighted" = survey::svyglm(y ~ x1, design = des),
-    "Additive, proportions, selection" = mgcv::gam(y ~ x1, data = d),
+    "Instrumental variables" = AER::ivreg(y ~ x1 | z1, data = d),
+    "Panel, fixed effects" = plm::plm(
+      y ~ x1,
+      data = d[c("y", "x1", "g")],
+      index = "g",
+      model = "within"
+    ),
+    "Tobit, selection" = AER::tobit(y ~ x1, left = 0, data = d),
+    "Additive" = mgcv::gam(y ~ x1, data = d),
+    "Beta regression" = betareg::betareg(stats::plogis(y) ~ x1, data = d),
     "Nonlinear" = stats::nls(
       y ~ a + b * x1,
       data = d,
@@ -404,7 +424,7 @@ test_that("a refusal sends a fit to the help page of its family", {
   fake <- function(cls) structure(list(), class = cls)
   expect_identical(
     .reg_help_page(fake(c("tobit", "survreg"))),
-    "?table_regression_robust"
+    "?table_regression_tobit"
   )
   expect_identical(
     .reg_help_page(fake(c("glmerMod", "merMod"))),
@@ -419,30 +439,29 @@ test_that("a refusal sends a fit to the help page of its family", {
     .reg_help_page(fake(c("ols", "rms", "lm"))),
     "?table_regression_lm"
   )
-  # A family without a page of its own, and a class outside the registry.
-  expect_identical(.reg_help_page(fake("geeglm")), "?table_regression")
-  expect_identical(.reg_help_page(fake("nls")), "?table_regression")
+  expect_identical(
+    .reg_help_page(fake(c("geeglm", "gee", "glm", "lm"))),
+    "?table_regression_gee"
+  )
+  expect_identical(
+    .reg_help_page(fake(c("bam", "gam", "glm", "lm"))),
+    "?table_regression_gam"
+  )
+  expect_identical(.reg_help_page(fake("nls")), "?table_regression_nls")
+  # A class outside the registry.
   expect_identical(.reg_help_page(fake("foo")), "?table_regression")
   for (cl in .supported_models_registry()$class) {
     page <- sub("^[?]", "", .reg_help_page(fake(cl)))
-    expect_true(page %in% c("table_regression", .REG_FAMILY_PAGE), label = cl)
+    expect_true(page %in% .REG_FAMILY_PAGE, label = cl)
   }
 })
 
-test_that("the linear, generalized linear and nonlinear models are three families", {
+test_that("each family of the registry holds the classes of one model", {
   skip_on_cran()
   reg <- table_regression_models()
-  expect_identical(
-    unique(reg$family)[1:2],
-    c("Linear", "Generalized linear")
-  )
-  expect_identical(
-    reg$class[reg$family == "Linear"],
-    c("lm", "rlm", "lmrob", "ols")
-  )
-  expect_identical(
-    reg$class[reg$family == "Generalized linear"],
-    c(
+  wanted <- list(
+    "Linear" = c("lm", "rlm", "lmrob", "ols", "lm_robust"),
+    "Generalized linear" = c(
       "glm",
       "negbin",
       "brglmFit",
@@ -452,11 +471,50 @@ test_that("the linear, generalized linear and nonlinear models are three familie
       "glmrob",
       "Glm",
       "lrm"
+    ),
+    "Mixed effects" = c("lmerMod", "glmerMod", "glmmTMB", "lme", "gls", "mmrm"),
+    "Population-averaged (GEE)" = "geeglm",
+    "Ordinal" = c("polr", "clm", "clmm"),
+    "Multinomial" = c("multinom", "mblogit", "mlogit"),
+    "Counts, two-part" = c("zeroinfl", "hurdle"),
+    "Survival" = c("coxph", "survreg", "cph", "flexsurvreg"),
+    "Instrumental variables" = c("ivreg", "iv_robust"),
+    "Quantile" = "rq",
+    "Panel, fixed effects" = c("fixest", "plm"),
+    "Tobit, selection" = c("tobit", "selection"),
+    "Additive" = "gam",
+    "Beta regression" = "betareg",
+    "Nonlinear" = "nls",
+    "Survey-weighted" = c("svyglm", "svyolr", "svycoxph"),
+    "Bayesian" = c("stanreg", "brmsfit")
+  )
+  # A class is filed under the model it fits, not under its package.
+  expect_identical(unique(reg$family), names(wanted))
+  for (f in names(wanted)) {
+    expect_identical(reg$class[reg$family == f], wanted[[f]], label = f)
+  }
+  expect_identical(
+    .REG_FAMILY_PAGE,
+    c(
+      "Linear" = "table_regression_lm",
+      "Generalized linear" = "table_regression_glm",
+      "Mixed effects" = "table_regression_mixed",
+      "Population-averaged (GEE)" = "table_regression_gee",
+      "Ordinal" = "table_regression_ordinal",
+      "Multinomial" = "table_regression_multinomial",
+      "Counts, two-part" = "table_regression_counts",
+      "Survival" = "table_regression_survival",
+      "Instrumental variables" = "table_regression_iv",
+      "Quantile" = "table_regression_quantile",
+      "Panel, fixed effects" = "table_regression_panel",
+      "Tobit, selection" = "table_regression_tobit",
+      "Additive" = "table_regression_gam",
+      "Beta regression" = "table_regression_betareg",
+      "Nonlinear" = "table_regression_nls",
+      "Survey-weighted" = "table_regression_survey",
+      "Bayesian" = "table_regression_bayesian"
     )
   )
-  expect_identical(reg$class[reg$family == "Nonlinear"], "nls")
-  # A class is filed under the model it fits, not under its package.
-  expect_false("rms" %in% reg$family)
 })
 
 test_that("the list of the family pages names every class of every family with a page", {
@@ -483,6 +541,12 @@ test_that("the list of the family pages names every class of every family with a
     } else {
       expect_true(paste0(page, ".Rd") %in% names(tools::Rd_db("spicy")))
     }
+  }
+  # Every family has its page, and each class is on one line only.
+  expect_identical(names(.REG_FAMILY_PAGE), unique(reg$family))
+  for (cl in reg$class) {
+    on <- grepl(paste0("`", cl, "`"), sub(", and .*$", "", md), fixed = TRUE)
+    expect_identical(sum(on), 1L, label = cl)
   }
   # What a page covers beside its classes closes its line.
   expect_match(

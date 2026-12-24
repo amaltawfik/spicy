@@ -11,7 +11,7 @@ rows in the same columns. The zero-inflation, hurdle and dispersion
 components of \code{glmmTMB::glmmTMB()} render as the same blocks; the other
 rules of \code{glmmTMB} fits, random effects included, are in
 \link{table_regression_mixed}. Poisson and negative-binomial models fitted
-by \code{glm()} or \code{MASS::glm.nb()} follow the rules of \code{\link[=table_regression]{table_regression()}};
+by \code{glm()} or \code{MASS::glm.nb()} are on \link{table_regression_glm};
 their dispersion rows are described below.
 }
 \section{Usage}{

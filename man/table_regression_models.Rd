@@ -67,6 +67,7 @@ pooled when its fits are of one of these classes:
    Linear \tab \code{rlm} \tab \code{MASS::rlm()} \tab yes \tab - \tab - \tab classical \cr
    Linear \tab \code{lmrob} \tab \code{robustbase::lmrob()} \tab yes \tab - \tab - \tab classical \cr
    Linear \tab \code{ols} \tab \code{rms::ols()} \tab yes \tab - \tab - \tab classical, CR0 (classical only without x = TRUE, y = TRUE) \cr
+   Linear \tab \code{lm_robust} \tab \code{estimatr::lm_robust()} \tab yes \tab - \tab - \tab classical (the fit's own) \cr
    Generalized linear \tab \code{glm} \tab \code{stats::glm()} \tab yes \tab OR / IRR / RR / MR / HR (link) \tab - \tab classical, HC0-HC5, CR0-CR3, bootstrap, jackknife \cr
    Generalized linear \tab \code{negbin} \tab \code{MASS::glm.nb()} \tab yes \tab IRR \tab - \tab classical, HC0-HC5, CR0-CR3, bootstrap, jackknife \cr
    Generalized linear \tab \code{brglmFit} \tab \code{stats::glm(method = brglm2::brglmFit)} \tab yes \tab OR / IRR / RR / MR (link) \tab - \tab classical \cr
@@ -76,39 +77,38 @@ pooled when its fits are of one of these classes:
    Generalized linear \tab \code{glmrob} \tab \code{robustbase::glmrob()} \tab yes (no for the BY and WBY methods) \tab OR / IRR / MR (link) \tab - \tab classical \cr
    Generalized linear \tab \code{Glm} \tab \code{rms::Glm()} \tab yes \tab link-dependent \tab - \tab classical, CR0 (classical only without x = TRUE, y = TRUE) \cr
    Generalized linear \tab \code{lrm} \tab \code{rms::lrm()} \tab yes (per category for an ordinal outcome) \tab OR \tab Thresholds (ordinal outcome) \tab classical, CR0 (classical only without x = TRUE, y = TRUE) \cr
-   Nonlinear \tab \code{nls} \tab \code{stats::nls()} \tab no \tab - \tab - \tab classical \cr
-   Robust, IV, quantile, panel \tab \code{lm_robust} \tab \code{estimatr::lm_robust()} \tab yes \tab - \tab - \tab classical (the fit's own) \cr
-   Robust, IV, quantile, panel \tab \code{iv_robust} \tab \code{estimatr::iv_robust()} \tab yes \tab - \tab - \tab classical (the fit's own) \cr
-   Robust, IV, quantile, panel \tab \code{ivreg} \tab \code{AER::ivreg()} \tab yes \tab - \tab - \tab classical, HC0, HC1, CR0-CR3, CR1S \cr
-   Robust, IV, quantile, panel \tab \code{tobit} \tab \code{AER::tobit()} \tab yes (latent outcome) \tab - \tab - \tab classical, CR1 \cr
-   Robust, IV, quantile, panel \tab \code{rq} \tab \code{quantreg::rq()} \tab yes \tab - \tab - \tab classical (= nid), nid, iid, ker, rank, bootstrap \cr
-   Robust, IV, quantile, panel \tab \code{fixest} \tab \code{fixest::feols()}, \code{fixest::feglm()}, \code{fixest::fepois()}, \code{fixest::femlm()}, \code{fixest::fenegbin()} \tab yes (no for a GLM with fixed effects or an IV fit without exogenous regressor) \tab OR / IRR (link) \tab - \tab classical (the fit's own) \cr
-   Robust, IV, quantile, panel \tab \code{plm} \tab \code{plm::plm()} \tab yes (no for an IV fit) \tab - \tab Random effects (random-effects model) \tab classical, CR0-CR3, CR1S (classical only for a between model or a model with random individual and time effects, no CR2 or CR3 for an IV fit, no CR0, CR1, CR2 or CR3 for a weighted within fit) \cr
    Mixed effects \tab \code{lmerMod} \tab \code{lme4::lmer()} \tab yes \tab - \tab Random effects \tab classical, CR0-CR3, kenward-roger (no kenward-roger for a fit by ML, with weights or with a structured covariance) \cr
    Mixed effects \tab \code{glmerMod} \tab \code{lme4::glmer()} \tab yes \tab OR / IRR (link) \tab Random effects \tab classical \cr
    Mixed effects \tab \code{glmmTMB} \tab \code{glmmTMB::glmmTMB()} \tab yes (no for the ordinal family or a REML fit) \tab link-dependent (IRR for count families, OR for ordinal logit) \tab Random effects; Zero-inflation (ziformula); Zero hurdle, Pr(y = 0) for a zero-truncated family, ziGamma, lognormal or beta_family; Dispersion (dispformula); Precision (dispformula of beta_family); Thresholds (ordinal family) \tab classical, CR0, CR1 (classical only for REML or the ordinal family) \cr
    Mixed effects \tab \code{lme} \tab \code{nlme::lme()} \tab yes \tab - \tab Random effects \tab classical, CR0-CR3 (classical only with contrasts other than the session's) \cr
    Mixed effects \tab \code{gls} \tab \code{nlme::gls()} \tab yes \tab - \tab - \tab classical \cr
    Mixed effects \tab \code{mmrm} \tab \code{mmrm::mmrm()} \tab yes \tab - \tab - \tab classical (the fit's own) \cr
+   Population-averaged (GEE) \tab \code{geeglm} \tab \code{geepack::geeglm()} \tab yes \tab OR / IRR / RR / MR / HR (link) \tab - \tab classical (the fit's own) \cr
    Ordinal \tab \code{polr} \tab \code{MASS::polr()} \tab per category \tab OR (logit) \tab Thresholds \tab classical, CR1 \cr
    Ordinal \tab \code{clm} \tab \code{ordinal::clm()} \tab per category \tab OR (logit) \tab Thresholds; Non-proportional effects (nominal =); Scale effects (scale =) \tab classical, CR1 (classical only with scale or nominal terms) \cr
    Ordinal \tab \code{clmm} \tab \code{ordinal::clmm()} \tab no \tab OR (logit) \tab Thresholds; Random effects \tab classical \cr
-   Categorical \tab \code{multinom} \tab \code{nnet::multinom()} \tab per outcome \tab OR \tab per-outcome blocks \tab classical, CR1 \cr
-   Categorical \tab \code{mblogit} \tab \code{mclogit::mblogit()} \tab per outcome \tab OR \tab per-outcome blocks \tab classical \cr
-   Categorical \tab \code{mlogit} \tab \code{mlogit::mlogit()} \tab no \tab OR \tab per-alternative rows \tab classical, CR1 \cr
+   Multinomial \tab \code{multinom} \tab \code{nnet::multinom()} \tab per outcome \tab OR \tab per-outcome blocks \tab classical, CR1 \cr
+   Multinomial \tab \code{mblogit} \tab \code{mclogit::mblogit()} \tab per outcome \tab OR \tab per-outcome blocks \tab classical \cr
+   Multinomial \tab \code{mlogit} \tab \code{mlogit::mlogit()} \tab no \tab OR \tab per-alternative rows \tab classical, CR1 \cr
    Counts, two-part \tab \code{zeroinfl} \tab \code{pscl::zeroinfl()} \tab yes (combined response) \tab IRR (count) + OR (logit zero part) \tab Zero-inflation \tab classical, CR1 (classical only for a negative-binomial part) \cr
    Counts, two-part \tab \code{hurdle} \tab \code{pscl::hurdle()} \tab yes (combined response) \tab IRR (count) + OR (logit zero part) \tab Zero hurdle \tab classical, CR1 (classical only for a negative-binomial part) \cr
    Survival \tab \code{coxph} \tab \code{survival::coxph()} \tab RMST / risk diff \tab HR \tab - \tab classical, CR0 \cr
    Survival \tab \code{survreg} \tab \code{survival::survreg()} \tab yes + RMST / risk diff \tab TR (log-scale distributions) \tab - \tab classical, CR1 \cr
    Survival \tab \code{cph} \tab \code{rms::cph()} \tab no \tab HR \tab - \tab classical, CR0 (classical only without x = TRUE, y = TRUE) \cr
    Survival \tab \code{flexsurvreg} \tab \code{flexsurv::flexsurvreg()} \tab no \tab TR / HR (dist) \tab distribution parameters \tab classical \cr
+   Instrumental variables \tab \code{ivreg} \tab \code{AER::ivreg()} \tab yes \tab - \tab - \tab classical, HC0, HC1, CR0-CR3, CR1S \cr
+   Instrumental variables \tab \code{iv_robust} \tab \code{estimatr::iv_robust()} \tab yes \tab - \tab - \tab classical (the fit's own) \cr
+   Quantile \tab \code{rq} \tab \code{quantreg::rq()} \tab yes \tab - \tab - \tab classical (= nid), nid, iid, ker, rank, bootstrap \cr
+   Panel, fixed effects \tab \code{fixest} \tab \code{fixest::feols()}, \code{fixest::feglm()}, \code{fixest::fepois()}, \code{fixest::femlm()}, \code{fixest::fenegbin()} \tab yes (no for a GLM with fixed effects or an IV fit without exogenous regressor) \tab OR / IRR (link) \tab - \tab classical (the fit's own) \cr
+   Panel, fixed effects \tab \code{plm} \tab \code{plm::plm()} \tab yes (no for an IV fit) \tab - \tab Random effects (random-effects model) \tab classical, CR0-CR3, CR1S (classical only for a between model or a model with random individual and time effects, no CR2 or CR3 for an IV fit, no CR0, CR1, CR2 or CR3 for a weighted within fit) \cr
+   Tobit, selection \tab \code{tobit} \tab \code{AER::tobit()} \tab yes (latent outcome) \tab - \tab - \tab classical, CR1 \cr
+   Tobit, selection \tab \code{selection} \tab \code{sampleSelection::selection()}, \code{sampleSelection::heckit()}, \code{sampleSelection::treatReg()} \tab no \tab - \tab Error terms \tab classical \cr
+   Additive \tab \code{gam} \tab \code{mgcv::gam()}, \code{mgcv::bam()} \tab yes \tab OR / IRR (link) \tab Smooth terms \tab classical, CR1 (classical only for an mgcv extended family other than nb) \cr
+   Beta regression \tab \code{betareg} \tab \code{betareg::betareg()} \tab yes \tab OR (mean link) \tab Precision (y ~ x | z) \tab classical, CR1 \cr
+   Nonlinear \tab \code{nls} \tab \code{stats::nls()} \tab no \tab - \tab - \tab classical \cr
    Survey-weighted \tab \code{svyglm} \tab \code{survey::svyglm()} \tab yes (design-based) \tab OR / IRR \tab - \tab classical (design-based) \cr
    Survey-weighted \tab \code{svyolr} \tab \code{survey::svyolr()} \tab per category (design-based) \tab OR (logit) \tab Thresholds \tab classical (design-based) \cr
    Survey-weighted \tab \code{svycoxph} \tab \code{survey::svycoxph()} \tab no \tab HR \tab - \tab classical (design-based) \cr
-   Population-averaged (GEE) \tab \code{geeglm} \tab \code{geepack::geeglm()} \tab yes \tab OR / IRR / RR / MR / HR (link) \tab - \tab classical (the fit's own) \cr
-   Additive, proportions, selection \tab \code{gam} \tab \code{mgcv::gam()}, \code{mgcv::bam()} \tab yes \tab OR / IRR (link) \tab Smooth terms \tab classical, CR1 (classical only for an mgcv extended family other than nb) \cr
-   Additive, proportions, selection \tab \code{betareg} \tab \code{betareg::betareg()} \tab yes \tab OR (mean link) \tab Precision (y ~ x | z) \tab classical, CR1 \cr
-   Additive, proportions, selection \tab \code{selection} \tab \code{sampleSelection::selection()}, \code{sampleSelection::heckit()}, \code{sampleSelection::treatReg()} \tab no \tab - \tab Error terms \tab classical \cr
    Bayesian \tab \code{stanreg} \tab \code{rstanarm::stan_glm()}, \code{rstanarm::stan_glmer()} \tab yes (draws) \tab link-dependent \tab Random effects (if multilevel) \tab classical (the posterior) \cr
    Bayesian \tab \code{brmsfit} \tab \code{brms::brm()} \tab yes (draws) \tab link-dependent \tab Random effects (if multilevel) \tab classical (the posterior) \cr
 }
@@ -126,45 +126,27 @@ accepts; see \emph{Robust SE availability by model class} in
 \section{Pages by model family}{
 
 \itemize{
-\item \link{table_regression_lm}: \code{lm}, \code{rlm}, \code{lmrob} and \code{ols} fits.
+\item \link{table_regression_lm}: \code{lm}, \code{rlm}, \code{lmrob}, \code{ols} and \code{lm_robust} fits.
 \item \link{table_regression_glm}: \code{glm}, \code{negbin}, \code{brglmFit}, \code{logistf}, \code{flic}, \code{flac}, \code{glmrob}, \code{Glm} and \code{lrm} fits.
 \item \link{table_regression_mixed}: \code{lmerMod}, \code{glmerMod}, \code{glmmTMB}, \code{lme}, \code{gls} and \code{mmrm} fits.
-\item \link{table_regression_survival}: \code{coxph}, \code{survreg}, \code{cph} and \code{flexsurvreg} fits, and the RMST and risk-difference columns.
+\item \link{table_regression_gee}: \code{geeglm} fits.
 \item \link{table_regression_ordinal}: \code{polr}, \code{clm} and \code{clmm} fits.
-\item \link{table_regression_categorical}: \code{multinom}, \code{mblogit} and \code{mlogit} fits.
+\item \link{table_regression_multinomial}: \code{multinom}, \code{mblogit} and \code{mlogit} fits.
 \item \link{table_regression_counts}: \code{zeroinfl} and \code{hurdle} fits, and the zero-inflation, hurdle and dispersion blocks of \code{glmmTMB}.
+\item \link{table_regression_survival}: \code{coxph}, \code{survreg}, \code{cph} and \code{flexsurvreg} fits, and the RMST and risk-difference columns.
+\item \link{table_regression_iv}: \code{ivreg} and \code{iv_robust} fits.
+\item \link{table_regression_quantile}: \code{rq} fits.
+\item \link{table_regression_panel}: \code{fixest} and \code{plm} fits.
+\item \link{table_regression_tobit}: \code{tobit} and \code{selection} fits.
+\item \link{table_regression_gam}: \code{gam} fits.
+\item \link{table_regression_betareg}: \code{betareg} fits.
+\item \link{table_regression_nls}: \code{nls} fits.
 \item \link{table_regression_survey}: \code{svyglm}, \code{svyolr} and \code{svycoxph} fits.
 \item \link{table_regression_bayesian}: \code{stanreg} and \code{brmsfit} fits.
-\item \link{table_regression_robust}: \code{lm_robust}, \code{iv_robust}, \code{ivreg}, \code{tobit}, \code{rq}, \code{fixest} and \code{plm} fits.
 }
 
-The other families have no page. GEE fits are described below. The
-nonlinear least-squares, additive, beta-regression and sample-selection
-fits follow the rules of \code{\link[=table_regression]{table_regression()}} and the table above. The
-tokens of
-\code{show_columns} and \code{show_fit_stats}, and the fit statistics of each
-class, are on \link{table_regression_tokens}.
-
-A sample-selection fit (\code{sampleSelection::selection()}, \code{heckit()},
-\code{treatReg()}) alone shows its two equations as column groups, \code{Outcome}
-then \code{Selection}. Beside a model of another class, each selection fit
-shows the same two groups, headed \verb{<model>: Outcome} and
-\verb{<model>: Selection}, and its rows align by term with the other models
-(an \code{lm()} and the outcome equation share the row of \code{educ}); its
-\verb{Error terms}, n and AIC sit under its first group. In a table of
-selection fits only, or under \code{nested = TRUE}, each variable has its
-\code{selection} and \code{outcome} rows. A factor or a logical
-predictor has a header, its levels and a reference row. The
-\verb{Error terms} block follows: \eqn{\sigma}{sigma} and
-\eqn{\rho}{rho} for a maximum-likelihood fit (\eqn{\rho}{rho} alone for a
-binary outcome), the inverse Mills ratio \eqn{\lambda}{lambda} followed by
-\eqn{\sigma}{sigma} and \eqn{\rho}{rho} without standard errors for a
-two-step fit. Tests and intervals use the t distribution with the
-residual df that \code{summary()} uses. The note names the standard errors,
-"classical (Fisher information)" for a maximum-likelihood fit and
-"classical (two-step)" for a two-step fit, and the number of cases
-with an observed outcome. A tobit-5
-(switching regression) fit is refused.
+The tokens of \code{show_columns} and \code{show_fit_stats}, and the fit statistics
+of each class, are on \link{table_regression_tokens}.
 }
 
 \section{Shared semantics (all classes)}{
@@ -187,38 +169,11 @@ with a pointer to the right ones).
 }
 }
 
-\section{Population-averaged (GEE) models}{
-
-\code{geepack::geeglm()} fits are read on their own terms: the sandwich
-standard errors the fit computed (its \verb{std.err =} option, clustered
-on its \verb{id =}) are the displayed inference. GEE is robust by
-construction, so spicy's \verb{HC*} and \verb{CR*} tokens, the resamplers and
-\code{cluster} are refused with a pointer to the fit options. Coefficients
-are population-averaged (marginal) effects; the footer discloses the
-working correlation structure with its estimated alpha. Wald z
-inference; \code{exponentiate} follows the usual link gates (OR / IRR /
-RR). Default fit statistics report the cluster structure (n,
-\verb{Groups (<id>)}, largest cluster); the quasi-likelihood information
-criteria \code{"qic"} / \code{"qicu"} (Pan 2001) and the \code{"scale"}
-(dispersion) parameter are opt-in. There is no likelihood, so
-AIC, pseudo-R-squared, \code{nested = TRUE}, and \code{standardized} are
-refused. See the
-\href{https://amaltawfik.github.io/spicy/articles/table-regression-gee.html}{GEE regression tables}
-article, and the population-averaged section of the
-\href{https://amaltawfik.github.io/spicy/articles/table-regression-mixed.html}{Mixed-effects regression tables}
-article for the contrast with subject-specific mixed models.
-}
-
 \examples{
 table_regression_models()
 
 # All engines of one family:
 subset(table_regression_models(), family == "Mixed effects")
-}
-\references{
-Pan, W. (2001). Akaike's information criterion in generalized
-estimating equations. \emph{Biometrics}, 57(1), 120-125.
-\doi{10.1111/j.0006-341X.2001.00120.x}
 }
 \seealso{
 \code{\link[=table_regression]{table_regression()}}; the family pages listed under \emph{Pages by

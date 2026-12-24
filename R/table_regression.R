@@ -30,9 +30,6 @@
 #'
 #' `r spicy:::.render_family_pages_md()`
 #'
-#' The families without a page follow the rules of this one: nonlinear least
-#' squares (`nls`), GEE fits, described in [table_regression_models()], and
-#' the additive models, beta regression and sample selection.
 #' [table_regression_models()] lists every supported class. The
 #' tokens of `show_columns` and `show_fit_stats` are on
 #' [table_regression_tokens].
@@ -168,44 +165,9 @@
 #'     deviance from that of the intercept-only model (Cameron & Windmeijer
 #'     1997). It lies between 0 and 1, and within a family it cannot
 #'     decrease when a predictor is added. For a gaussian `glm()` with the
-#'     identity link it is the \eqn{R^2}{R^2} of `lm()`. For `mgcv::gam`
-#'     and `bam` fits of the same families (and of mgcv's `nb()` and
-#'     `tw()`), it is the deviance explained of their `summary()`, as a
-#'     proportion. Two exceptions follow the `glm()`: a quasi-binomial
-#'     GAM is measured on its trials, and the null model of a `bam()`
-#'     keeps its offset, which the null deviance of its `summary()`
-#'     leaves out.
+#'     identity link it is the \eqn{R^2}{R^2} of `lm()`. The rows of a GAM
+#'     are described in [table_regression_gam].
 #' }
-#'
-#' A GAM (`mgcv::gam` or `bam`) shows the \eqn{R^2}{R^2} rows of the
-#' `glm()` of its family and link, computed by the same rules and with the
-#' same defaults: Tjur's then McFadden's for a logit on a binary outcome,
-#' McFadden's for the other binomial, Poisson and `nb()` GAMs, the
-#' deviance \eqn{R^2}{R^2} for the continuous families. The likelihood
-#' is that of the fitted GAM, smooth terms included, and a GAM without
-#' smooth terms gives the numbers of its `glm()`. For `nb()`, the
-#' intercept-only model re-estimates theta, as for `MASS::glm.nb()`.
-#' Under mgcv's default REML, the theta of an `nb()` GAM is not the
-#' maximum-likelihood one of `glm.nb()`: `method = "ML"` gives its
-#' numbers.
-#' mgcv's other extended families (`betar()`, `ocat()`, `scat()`,
-#' `ziP()`, `cox.ph()` and the like) have no such row. mgcv reports only
-#' an adjusted \eqn{R^2}{R^2}: it is the `"adj_r2"` row of a GAM, shown
-#' on request, in a table of GAMs or beside an `lm()`. The `"r2"` row of
-#' a GAM is dashed beside other models, and refused for a table of GAMs.
-#'
-#' The smooth terms of a GAM form a `Smooth terms (edf)` block below its
-#' parametric coefficients, one row per term, labeled as
-#' `summary.gam()` labels it (`s(age)`, `te(bmi,ped)`, `s(age):sexF`).
-#' The B column carries the effective degrees of freedom and the p
-#' column the p-value of mgcv's approximate test of the term. The SE, CI
-#' and statistic cells are dashed: an edf has no standard error, and the
-#' chi-square or F of the test has no place under a t or z header.
-#' `exponentiate` leaves the edf as it is, and no star marks it. Under a
-#' robust `vcov` the p-value is dashed too, since mgcv's test rests on its
-#' own covariance matrix, and the note says so. `tidy()` and
-#' `output = "long"` carry the rows with `estimate_type = "edf"`, the
-#' reference df in `df` and the test in `statistic` and `p.value`.
 #'
 #' The intercept-only model keeps the offset and the weights of the
 #' fitted model. For a `MASS::glm.nb()` fit it re-estimates theta in
@@ -394,15 +356,8 @@
 #' `betareg`, `mlogit` use z; `lm`, `lme`, `lmer`, `rms::ols` use t).
 #'
 #' A single `nnet::multinom` model sets its outcome categories as column
-#' groups; see [table_regression_categorical]. A single sample-selection
-#' model (`sampleSelection::selection()`, `heckit()`, `treatReg()`) sets
-#' its two equations as column groups, "Outcome" then "Selection", in the
-#' language of the table, with its `Error terms`, n and AIC under the
-#' first. Beside a model of another class, each selection model keeps its
-#' two groups (`Heckman: Outcome`, `Heckman: Selection`), whose rows align
-#' by term with the other models. In a table of selection models only, or
-#' under `nested = TRUE`, each term has a `selection` and an `outcome`
-#' row; see [table_regression_models].
+#' groups; see [table_regression_multinomial]. A sample-selection model
+#' sets its two equations as column groups; see [table_regression_tobit].
 #'
 #' ## Robust SE availability by model class
 #'
@@ -419,20 +374,15 @@
 #' the estimator they were computed with, a GEE fit its own sandwich, a
 #' survey fit its design-based variance, a Bayesian fit its posterior.
 #' Why the other tokens are refused, and the backend of each class, is
-#' on the page of its family (see *Pages by model family*); for GEE,
-#' `gam` and `betareg`, it is below. `"CR1S"`, the
+#' on the page of its family (see *Pages by model family*). `"CR1S"`, the
 #' convention of Stata's `regress, vce(cluster)`, is described in
 #' [table_regression_lm], and the sandwich of a `MASS::glm.nb()` fit in
 #' [table_regression_glm].
 #'
-#' A GEE fit (`geepack::geeglm`) is robust by construction: the fit's
-#' own sandwich (or jackknife) standard errors, chosen by geeglm's
-#' `std.err =` option and clustered on its `id =`, are the displayed
-#' inference. `HC*`, `CR*` and `cluster` are refused with a pointer to
-#' those fit options. An `mmrm::mmrm()` fit keeps the variance it was
-#' fitted with in the same way: its empirical variances (CR0, CR2, CR3 by
-#' subject) are chosen by the `vcov` argument of `mmrm()`, and `HC*`,
-#' `CR*` and `cluster` are refused with the refit to run.
+#' A fit that carries its own robust variance refuses `HC*`, `CR*` and
+#' `cluster`, with a pointer to the options of the fit or the refit to run:
+#' [table_regression_gee] for `geeglm()`, [table_regression_mixed] for
+#' `mmrm()`.
 #'
 #' Cluster-robust backends differ by class but are each cross-validated
 #' to the field-standard oracle: `lm`/`glm`/`lmer`/`lme`/`ivreg` use
@@ -441,19 +391,12 @@
 #' sandwich (identical to `coxph(..., cluster=)`);
 #' `survreg`/`tobit`/`gam`/`polr`/`clm`/`betareg`/`mlogit`/`multinom` and the
 #' Poisson and geometric `pscl` two-part fits use
-#' [sandwich::vcovCL()]. For `gam`/`bam`, spicy forms the sandwich
-#' itself, from the GLM score and the penalized covariance of the fit,
-#' and lets `vcovCL()` do only the clustering arithmetic: the sandwich
-#' methods for these fits are wrong for a free dispersion, a
-#' non-canonical link and a non-Gaussian `bam()`. Extended families
-#' other than `nb()` (`betar`, `ocat`, `scat`, `tw`, ...) have another
-#' score and are refused. For all of these `vcovCL()` classes, the one
+#' [sandwich::vcovCL()]. The sandwich of a GAM is described in
+#' [table_regression_gam]. For all of these `vcovCL()` classes, the one
 #' estimator is CR1, requested as `"CR1"`; the other `CR*` tokens are
 #' refused rather than mapped. `rms` fits use [rms::robcov()]; see
 #' [table_regression_lm] for `ols`, [table_regression_glm] for `Glm` and
-#' `lrm`, and [table_regression_survival] for `cph`. The Lin-Wei sandwich
-#' has no small-sample factor: its one estimator is requested as `"CR0"`,
-#' and the other `CR*` tokens are refused rather than mapped. `glmmTMB`
+#' `lrm`, and [table_regression_survival] for `cph`. `glmmTMB`
 #' fits use
 #' `glmmTMB::sandwich()` (see [table_regression_mixed]). `cluster` length is one
 #' entry per observation, except `mlogit` (one per choice situation)
@@ -522,7 +465,7 @@
 #'     (`nlme::lme(method = "REML")`, `glmmTMB(REML = TRUE)`); see
 #'     [table_regression_mixed].
 #'   \item *Two `fixest` fits that absorbed different fixed
-#'     effects*; see [table_regression_robust].
+#'     effects*; see [table_regression_panel].
 #'   \item *Mixed-effects fits from different engines* (`lme4`,
 #'     `glmmTMB`, `nlme::lme`); see [table_regression_mixed].
 #'   \item *A hierarchy of robust fits* (`MASS::rlm()`,
@@ -541,8 +484,9 @@
 #' Default change tokens auto-injected when `show_fit_stats` is
 #' `NULL`:
 #' \itemize{
-#'   \item All-lm (`rms::ols` and `nls` included): `c("r2_change", "f_change",
-#'     "p_change")` (APA hierarchical regression standard).
+#'   \item All-lm (`rms::ols` included): `c("r2_change", "f_change",
+#'     "p_change")` (APA hierarchical regression standard); without the
+#'     first for `nls`, which has no \eqn{R^2}{R^2}.
 #'   \item All-glm: `c("lrt_change", "p_change")` (Hosmer, Lemeshow &
 #'     Sturdivant 2013 Section 2.4; Long & Freese 2014 Section 3.2.4).
 #'   \item All-glm whose dispersion is estimated (gaussian, Gamma,
@@ -625,8 +569,7 @@
 #' deviance change do not depend on the vcov and are unchanged, and a
 #' `vcov` list tests each pair with the current model's estimator. The
 #' previous model's coefficients must all appear, under the same names,
-#' in the current one, and a smooth term added to a `gam` under a robust
-#' `vcov` is refused (`spicy_invalid_input` in both cases). `rq` keeps
+#' in the current one (`spicy_invalid_input` otherwise). `rq` keeps
 #' `anova.rq()`'s test under `"nid"`, its default, and under `"rank"`,
 #' which yields no matrix. A Wald test of many constraints in a small
 #' sample is liberal: on 219 observations, a block of 19 predictors gave
@@ -861,7 +804,7 @@
 #'   silently reporting a different estimator.
 #'   Quantile regression (`quantreg::rq`) uses its own estimator
 #'   family instead (`"nid"`, the default, `"iid"`, `"ker"`, `"rank"`
-#'   and `"bootstrap"`); see [table_regression_robust]. An `lmer()` fit by
+#'   and `"bootstrap"`); see [table_regression_quantile]. An `lmer()` fit by
 #'   REML also takes `"kenward-roger"`, the Kenward-Roger standard errors
 #'   and degrees of freedom; see [table_regression_mixed]. The values each
 #'   class accepts are in *Robust SE availability by model class*. With
@@ -1180,9 +1123,9 @@
 #'   `"bonferroni"`, `"BH"` / `"fdr"`, or `"BY"`. Delegated to
 #'   [stats::p.adjust()]; applied per-model and per `estimate_type`
 #'   (B, AME, dRMST and dRisk p-values are adjusted independently
-#'   within their own families). The tests of the smooth terms of a
-#'   GAM join the B family. A term-level test (`"partial_f"`, `"partial_chi2"`)
-#'   counts once per term in its own family, a factor's included. Active adjustments are documented in the
+#'   within their own families). A term-level test (`"partial_f"`,
+#'   `"partial_chi2"`) counts once per term in its own family, a factor's
+#'   included. Active adjustments are documented in the
 #'   footer (method + family size). See the *Multiple-comparison
 #'   adjustment* section for when this is and is not appropriate.
 #'   The adjusted value replaces the p-value of each column; the
@@ -1258,12 +1201,9 @@
 #'   written, with no escaping (`"log(bili)"`). The intercept and the subordinate
 #'   blocks (thresholds, random effects) are exempt from `keep` and
 #'   `drop`: `show_intercept`, `show_thresholds` and `show_re` govern
-#'   them. The smooth terms of a GAM are predictors and are not exempt:
-#'   they match by their mgcv label (`"s(age)"`, `"te(bmi,ped)"`), and
-#'   `drop = "^s\\("` removes the `Smooth terms` block with its note.
-#'   The `Error terms` of a sample-selection model are coefficients of
-#'   `coef()` and follow `keep` and `drop` under those names (`"sigma"`,
-#'   `"rho"`, `"invMillsRatio"`). A model whose categories or equations
+#'   them. The smooth terms of a GAM ([table_regression_gam]) and the
+#'   error terms of a sample-selection model ([table_regression_tobit])
+#'   are not exempt. A model whose categories or equations
 #'   are column groups (a multinomial or sample-selection model alone, a
 #'   sample-selection model beside a model of another class) matches its
 #'   terms without their prefix (`"educ"`, `"cityyes"`); in rows, with it
@@ -1303,10 +1243,9 @@
 #'   `pscl` and `glmmTMB` two-part and dispersion models, `clm` with
 #'   `scale =`, the precision sub-model of a `betareg` `y ~ x | z`, the
 #'   error terms of a sample-selection model): `TRUE` (default) shows
-#'   the components as labeled blocks of rows, `FALSE` omits them. A
-#'   `Precision` block stays on the scale of its link (log by default),
-#'   under `exponentiate = TRUE` too. See [table_regression_counts],
-#'   [table_regression_ordinal] and [table_regression_models].
+#'   the components as labeled blocks of rows, `FALSE` omits them.
+#'   See [table_regression_counts], [table_regression_ordinal],
+#'   [table_regression_betareg] and [table_regression_tobit].
 #' @param intercept_position Where to place the intercept when
 #'   shown. `"first"` (default, APA) or `"last"` (Stata-style,
 #'   intercept just above the fit-stats footer). Ignored when
@@ -1579,7 +1518,8 @@
 #'   `length(models)` overrides. Refused (error) for a single
 #'   multinomial or sample-selection model: there the column groups
 #'   are outcome categories or equations, relabeled via
-#'   `outcome_labels` ([table_regression_categorical]).
+#'   `outcome_labels` ([table_regression_multinomial],
+#'   [table_regression_tobit]).
 #' @param outcome_labels The **Outcome body row**, which names the
 #'   outcome of each model under the column headers. `NULL` (default)
 #'   shows it when the models do not all have the same outcome and the
@@ -1598,10 +1538,7 @@
 #'   [table_stack()] applies the rule to tables built separately, a table
 #'   built with `FALSE` taking no row. A multinomial model alone has no
 #'   Outcome row, its title naming the outcome; in a stack, its panel
-#'   takes one by this rule, the label once, across its columns. A
-#'   selection model beside a model of another class gives its label to
-#'   its outcome group; its selection group shows the selection variable,
-#'   named as any outcome by `labels`.
+#'   takes one by this rule, the label once, across its columns.
 #'   The console, flextable, Word, Excel and tinytable (HTML, LaTeX,
 #'   Typst, and Word from tinytable 0.20.0) print each label across the
 #'   columns of its model. gt, which merges
@@ -1610,9 +1547,9 @@
 #'   table and the markdown grid of tinytable keep the label in the first
 #'   column of the model, so a long label widens that column.
 #'   For a single multinomial model, the labels of the category
-#'   spanners; see [table_regression_categorical]. For a single
-#'   sample-selection model, the labels of its two equation groups, in
-#'   their order (outcome, selection).
+#'   spanners; see [table_regression_multinomial]. For a single
+#'   sample-selection model, the labels of its two equation groups; see
+#'   [table_regression_tobit].
 #' @param stars Significance asterisks. `FALSE` (default; the APA
 #'   Manual 7, Section 7.14, p. 204, prefers exact p-values): no stars.
 #'   `TRUE`: APA cutoffs `c("*" = 0.05, "**" = 0.01, "***" = 0.001)`. A
@@ -1726,11 +1663,9 @@
 #'   `Female (ref.)` to `Women (ref.)` when `Female` is the reference,
 #'   the mark of `reference_label` kept.
 #'   They keep that form whatever the language of the table.
-#'   A class with no `terms`
-#'   component (`nls()`) is keyed on its parameter names alone. A
-#'   sample-selection model is keyed on the term labels of its two
-#'   equations (`"city"` for the header of a factor) and on its
-#'   coefficient names (`"cityyes"`). With several models,
+#'   For the names of an `nls()` fit, see [table_regression_nls], and for
+#'   those of a sample-selection model, [table_regression_tobit]. With
+#'   several models,
 #'   a name is looked up in the terms of all of them and lands on the
 #'   rows where it exists. A name that matches nothing in the table warns
 #'   (class `spicy_unknown_name`), with the list of its terms, and is left
@@ -1763,9 +1698,8 @@
 #'   Only the display changes: `keep`,
 #'   `drop`, `order`,
 #'   [inline()], [tidy.spicy_regression_table()] and
-#'   `output = "long"` read the coefficient names (`"age:sexMale"`). The
-#'   interactions of a sample-selection model keep their coefficient
-#'   names. An interaction with an `i()` term of
+#'   `output = "long"` read the coefficient names (`"age:sexMale"`). An
+#'   interaction with an `i()` term of
 #'   `fixest` or a spline of rms (`rcs()`) is grouped under a header, as
 #'   the others are.
 #'
@@ -2131,10 +2065,6 @@
 #' Davison, A.C. & Hinkley, D.V. (1997). *Bootstrap methods and
 #' their application*. Cambridge University Press.
 #'
-#' Ferrari, S. & Cribari-Neto, F. (2004). Beta regression for modelling
-#' rates and proportions. *Journal of Applied Statistics*, 31(7),
-#' 799-815. \doi{10.1080/0266476042000214501}
-#'
 #' Fitzmaurice, G.M., Laird, N.M. & Ware, J.H. (2011). *Applied
 #' longitudinal analysis* (2nd ed.). Wiley.
 #'
@@ -2213,10 +2143,6 @@
 #' Nagelkerke, N.J.D. (1991). A note on a general definition of the
 #' coefficient of determination. *Biometrika*, 78(3), 691-692.
 #' \doi{10.1093/biomet/78.3.691}
-#'
-#' Pan, W. (2001). Akaike's information criterion in generalized
-#' estimating equations. *Biometrics*, 57(1), 120-125.
-#' \doi{10.1111/j.0006-341X.2001.00120.x}
 #'
 #' Prentice, R.L. & Gloeckler, L.A. (1978). Regression analysis of grouped
 #' survival data with application to breast cancer data. *Biometrics*,

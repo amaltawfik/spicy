@@ -31,6 +31,14 @@
     ),
     c("Linear", "ols", "rms::ols()", "yes", "-", "-"),
     c(
+      "Linear",
+      "lm_robust",
+      "estimatr::lm_robust()",
+      "yes",
+      "-",
+      "-"
+    ),
+    c(
       "Generalized linear",
       "glm",
       "stats::glm()",
@@ -95,49 +103,6 @@
       "OR",
       paste0(.REG_BLOCK_THRESH, " (ordinal outcome)")
     ),
-    c("Nonlinear", "nls", "stats::nls()", "no", "-", "-"),
-    c(
-      "Robust, IV, quantile, panel",
-      "lm_robust",
-      "estimatr::lm_robust()",
-      "yes",
-      "-",
-      "-"
-    ),
-    c(
-      "Robust, IV, quantile, panel",
-      "iv_robust",
-      "estimatr::iv_robust()",
-      "yes",
-      "-",
-      "-"
-    ),
-    c("Robust, IV, quantile, panel", "ivreg", "AER::ivreg()", "yes", "-", "-"),
-    c(
-      "Robust, IV, quantile, panel",
-      "tobit",
-      "AER::tobit()",
-      "yes (latent outcome)",
-      "-",
-      "-"
-    ),
-    c("Robust, IV, quantile, panel", "rq", "quantreg::rq()", "yes", "-", "-"),
-    c(
-      "Robust, IV, quantile, panel",
-      "fixest",
-      "fixest::feols(), fixest::feglm(), fixest::fepois(), fixest::femlm(), fixest::fenegbin()",
-      "yes (no for a GLM with fixed effects or an IV fit without exogenous regressor)",
-      "OR / IRR (link)",
-      "-"
-    ),
-    c(
-      "Robust, IV, quantile, panel",
-      "plm",
-      "plm::plm()",
-      "yes (no for an IV fit)",
-      "-",
-      paste0(.REG_BLOCK_RE, " (random-effects model)")
-    ),
     c("Mixed effects", "lmerMod", "lme4::lmer()", "yes", "-", .REG_BLOCK_RE),
     c(
       "Mixed effects",
@@ -172,6 +137,14 @@
     c("Mixed effects", "gls", "nlme::gls()", "yes", "-", "-"),
     c("Mixed effects", "mmrm", "mmrm::mmrm()", "yes", "-", "-"),
     c(
+      "Population-averaged (GEE)",
+      "geeglm",
+      "geepack::geeglm()",
+      "yes",
+      "OR / IRR / RR / MR / HR (link)",
+      "-"
+    ),
+    c(
       "Ordinal",
       "polr",
       "MASS::polr()",
@@ -203,7 +176,7 @@
       paste(c(.REG_BLOCK_THRESH, .REG_BLOCK_RE), collapse = "; ")
     ),
     c(
-      "Categorical",
+      "Multinomial",
       "multinom",
       "nnet::multinom()",
       "per outcome",
@@ -211,7 +184,7 @@
       "per-outcome blocks"
     ),
     c(
-      "Categorical",
+      "Multinomial",
       "mblogit",
       "mclogit::mblogit()",
       "per outcome",
@@ -219,7 +192,7 @@
       "per-outcome blocks"
     ),
     c(
-      "Categorical",
+      "Multinomial",
       "mlogit",
       "mlogit::mlogit()",
       "no",
@@ -260,6 +233,65 @@
       "TR / HR (dist)",
       "distribution parameters"
     ),
+    c("Instrumental variables", "ivreg", "AER::ivreg()", "yes", "-", "-"),
+    c(
+      "Instrumental variables",
+      "iv_robust",
+      "estimatr::iv_robust()",
+      "yes",
+      "-",
+      "-"
+    ),
+    c("Quantile", "rq", "quantreg::rq()", "yes", "-", "-"),
+    c(
+      "Panel, fixed effects",
+      "fixest",
+      "fixest::feols(), fixest::feglm(), fixest::fepois(), fixest::femlm(), fixest::fenegbin()",
+      "yes (no for a GLM with fixed effects or an IV fit without exogenous regressor)",
+      "OR / IRR (link)",
+      "-"
+    ),
+    c(
+      "Panel, fixed effects",
+      "plm",
+      "plm::plm()",
+      "yes (no for an IV fit)",
+      "-",
+      paste0(.REG_BLOCK_RE, " (random-effects model)")
+    ),
+    c(
+      "Tobit, selection",
+      "tobit",
+      "AER::tobit()",
+      "yes (latent outcome)",
+      "-",
+      "-"
+    ),
+    c(
+      "Tobit, selection",
+      "selection",
+      "sampleSelection::selection(), sampleSelection::heckit(), sampleSelection::treatReg()",
+      "no",
+      "-",
+      .REG_BLOCK_ERROR
+    ),
+    c(
+      "Additive",
+      "gam",
+      "mgcv::gam(), mgcv::bam()",
+      "yes",
+      "OR / IRR (link)",
+      .REG_BLOCK_SMOOTH
+    ),
+    c(
+      "Beta regression",
+      "betareg",
+      "betareg::betareg()",
+      "yes",
+      "OR (mean link)",
+      paste0(.REG_BLOCK_PREC, " (y ~ x | z)")
+    ),
+    c("Nonlinear", "nls", "stats::nls()", "no", "-", "-"),
     c(
       "Survey-weighted",
       "svyglm",
@@ -283,38 +315,6 @@
       "no",
       "HR",
       "-"
-    ),
-    c(
-      "Population-averaged (GEE)",
-      "geeglm",
-      "geepack::geeglm()",
-      "yes",
-      "OR / IRR / RR / MR / HR (link)",
-      "-"
-    ),
-    c(
-      "Additive, proportions, selection",
-      "gam",
-      "mgcv::gam(), mgcv::bam()",
-      "yes",
-      "OR / IRR (link)",
-      .REG_BLOCK_SMOOTH
-    ),
-    c(
-      "Additive, proportions, selection",
-      "betareg",
-      "betareg::betareg()",
-      "yes",
-      "OR (mean link)",
-      paste0(.REG_BLOCK_PREC, " (y ~ x | z)")
-    ),
-    c(
-      "Additive, proportions, selection",
-      "selection",
-      "sampleSelection::selection(), sampleSelection::heckit(), sampleSelection::treatReg()",
-      "no",
-      "-",
-      .REG_BLOCK_ERROR
     ),
     c(
       "Bayesian",
@@ -1319,7 +1319,12 @@
   tau = "Survival",
   at_time = "Survival",
   show_thresholds = "Ordinal",
-  show_components = c("Ordinal", "Counts, two-part"),
+  show_components = c(
+    "Ordinal",
+    "Counts, two-part",
+    "Tobit, selection",
+    "Beta regression"
+  ),
   ame_re = "Mixed effects",
   show_re = "Mixed effects",
   re_scale = "Mixed effects",
@@ -1388,18 +1393,25 @@
   "fallback"
 )
 
-# The help page of each family that has one.
+# The help page of each family: every family of the registry has one.
 .REG_FAMILY_PAGE <- c(
   "Linear" = "table_regression_lm",
   "Generalized linear" = "table_regression_glm",
   "Mixed effects" = "table_regression_mixed",
-  "Survival" = "table_regression_survival",
+  "Population-averaged (GEE)" = "table_regression_gee",
   "Ordinal" = "table_regression_ordinal",
-  "Categorical" = "table_regression_categorical",
+  "Multinomial" = "table_regression_multinomial",
   "Counts, two-part" = "table_regression_counts",
+  "Survival" = "table_regression_survival",
+  "Instrumental variables" = "table_regression_iv",
+  "Quantile" = "table_regression_quantile",
+  "Panel, fixed effects" = "table_regression_panel",
+  "Tobit, selection" = "table_regression_tobit",
+  "Additive" = "table_regression_gam",
+  "Beta regression" = "table_regression_betareg",
+  "Nonlinear" = "table_regression_nls",
   "Survey-weighted" = "table_regression_survey",
-  "Bayesian" = "table_regression_bayesian",
-  "Robust, IV, quantile, panel" = "table_regression_robust"
+  "Bayesian" = "table_regression_bayesian"
 )
 
 # What a family page covers beside the classes of the registry, for the
@@ -1419,8 +1431,8 @@
 }
 
 # The help page a message sends a fit to: the page of its family
-# (?table_regression_robust for a tobit), ?table_regression for a class
-# whose family has no page of its own.
+# (?table_regression_tobit for a tobit), ?table_regression for a class
+# that is not in the registry.
 .reg_help_page <- function(fit) {
   if (inherits(fit, "spicy_screen")) {
     return(paste0("?", .screen_function(fit)))
@@ -1804,33 +1816,8 @@
 #' @section Pages by model family:
 #' `r spicy:::.render_family_pages_md()`
 #'
-#' The other families have no page. GEE fits are described below. The
-#' nonlinear least-squares, additive, beta-regression and sample-selection
-#' fits follow the rules of [table_regression()] and the table above. The
-#' tokens of
-#' `show_columns` and `show_fit_stats`, and the fit statistics of each
-#' class, are on [table_regression_tokens].
-#'
-#' A sample-selection fit (`sampleSelection::selection()`, `heckit()`,
-#' `treatReg()`) alone shows its two equations as column groups, `Outcome`
-#' then `Selection`. Beside a model of another class, each selection fit
-#' shows the same two groups, headed `<model>: Outcome` and
-#' `<model>: Selection`, and its rows align by term with the other models
-#' (an `lm()` and the outcome equation share the row of `educ`); its
-#' `Error terms`, n and AIC sit under its first group. In a table of
-#' selection fits only, or under `nested = TRUE`, each variable has its
-#' `selection` and `outcome` rows. A factor or a logical
-#' predictor has a header, its levels and a reference row. The
-#' `Error terms` block follows: \eqn{\sigma}{sigma} and
-#' \eqn{\rho}{rho} for a maximum-likelihood fit (\eqn{\rho}{rho} alone for a
-#' binary outcome), the inverse Mills ratio \eqn{\lambda}{lambda} followed by
-#' \eqn{\sigma}{sigma} and \eqn{\rho}{rho} without standard errors for a
-#' two-step fit. Tests and intervals use the t distribution with the
-#' residual df that `summary()` uses. The note names the standard errors,
-#' "classical (Fisher information)" for a maximum-likelihood fit and
-#' "classical (two-step)" for a two-step fit, and the number of cases
-#' with an observed outcome. A tobit-5
-#' (switching regression) fit is refused.
+#' The tokens of `show_columns` and `show_fit_stats`, and the fit statistics
+#' of each class, are on [table_regression_tokens].
 #'
 #' @section Shared semantics (all classes):
 #' \itemize{
@@ -1849,31 +1836,6 @@
 #'   \item Everything is available programmatically: `broom::tidy()`,
 #'     `glance()`, [as_structured()], `as.data.frame()`.
 #' }
-#'
-#' @section Population-averaged (GEE) models:
-#' `geepack::geeglm()` fits are read on their own terms: the sandwich
-#' standard errors the fit computed (its `std.err =` option, clustered
-#' on its `id =`) are the displayed inference. GEE is robust by
-#' construction, so spicy's `HC*` and `CR*` tokens, the resamplers and
-#' `cluster` are refused with a pointer to the fit options. Coefficients
-#' are population-averaged (marginal) effects; the footer discloses the
-#' working correlation structure with its estimated alpha. Wald z
-#' inference; `exponentiate` follows the usual link gates (OR / IRR /
-#' RR). Default fit statistics report the cluster structure (n,
-#' `Groups (<id>)`, largest cluster); the quasi-likelihood information
-#' criteria `"qic"` / `"qicu"` (Pan 2001) and the `"scale"`
-#' (dispersion) parameter are opt-in. There is no likelihood, so
-#' AIC, pseudo-R-squared, `nested = TRUE`, and `standardized` are
-#' refused. See the
-#' [GEE regression tables](https://amaltawfik.github.io/spicy/articles/table-regression-gee.html)
-#' article, and the population-averaged section of the
-#' [Mixed-effects regression tables](https://amaltawfik.github.io/spicy/articles/table-regression-mixed.html)
-#' article for the contrast with subject-specific mixed models.
-#'
-#' @references
-#' Pan, W. (2001). Akaike's information criterion in generalized
-#' estimating equations. *Biometrics*, 57(1), 120-125.
-#' \doi{10.1111/j.0006-341X.2001.00120.x}
 #'
 #' @return A data frame with one row per supported engine and columns
 #'   `family`, `class`, `engine`, `ame`, `exponentiate`, `blocks`, `vcov`

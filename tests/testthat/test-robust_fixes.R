@@ -272,7 +272,7 @@ test_that("the refusal of HC3 on an ivreg fit names the route", {
   )
   expect_match(
     msg,
-    "CR0, CR1, CR2, CR3, CR1S. See ?table_regression_robust.",
+    "CR0, CR1, CR2, CR3, CR1S. See ?table_regression_iv.",
     fixed = TRUE
   )
 })
