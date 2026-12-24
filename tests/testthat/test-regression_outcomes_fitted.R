@@ -1286,3 +1286,32 @@ test_that("the sentence of the one GEE of a mixed list names its outcome", {
     fixed = TRUE
   )
 })
+
+test_that("partial_p is the Kenward-Roger F of each lmer model", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("pbkrtest")
+  d <- .of_data()
+  d$site <- factor(rep(1:30, length.out = nrow(d)))
+  models <- list(
+    sbp = lme4::lmer(sbp ~ arm3 + age + (1 | site), d),
+    w = lme4::lmer(w ~ arm3 + age + (1 | site), d)
+  )
+  ref <- vapply(
+    models,
+    function(m) {
+      pbkrtest::KRmodcomp(m, diag(4L)[2:3, ])$test["Ftest", "p.value"]
+    },
+    numeric(1)
+  )
+  df <- table_regression_outcomes(
+    outcomes = models,
+    exposure = arm3,
+    vcov = "kenward-roger",
+    show_columns = c("b", "partial_f", "partial_chi2", "partial_p"),
+    p_adjust = "none",
+    output = "data.frame"
+  )
+  p <- df[["p (F)"]]
+  expect_equal(p[!is.na(p)], unname(ref), tolerance = 1e-6)
+})

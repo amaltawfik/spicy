@@ -46,14 +46,25 @@
 # chi-square of a glm and the F of an lm or of a glm whose dispersion is
 # estimated. A fit carries one of the two, except an lmer() fit under
 # `vcov = "kenward-roger"`, which can carry both. `partial_p` reads the
-# first of this order a fit carries (.partial_p_test()): the F, then.
+# first of this order a fit carries (.partial_p_rows()): the F, then.
 # Their p-values are a family of
 # their own under `p_adjust`, one test per term, apart from the
 # coefficients' (apply_p_adjust_to_frame_coefs(), .p_adjust_families()):
 # this is its one definition.
 .TERM_TEST_TYPES <- c("partial_f", "partial_chi2")
-.partial_p_test <- function(types) {
-  c(intersect(.TERM_TEST_TYPES, types), NA_character_)[[1L]]
+# The rows of a coefs table whose p-value `partial_p` reads: the F rows,
+# and the chi-square rows of the fits that carry no F. A table of outcomes
+# holds one fit per `outcome`, each with its own test.
+.partial_p_rows <- function(coefs) {
+  type <- coefs[["estimate_type"]]
+  col <- function(nm) coefs[[nm]] %||% rep(NA_character_, length(type))
+  fit <- paste(col("model_id"), col("outcome"))[seq_along(type)]
+  is_f <- type %in% "partial_f"
+  is_f | (type %in% "partial_chi2" & !(fit %in% fit[is_f]))
+}
+# The tests those rows hold, the F first.
+.partial_p_tests <- function(coefs) {
+  intersect(.TERM_TEST_TYPES, coefs[["estimate_type"]][.partial_p_rows(coefs)])
 }
 # The key of that family, whichever of the two tests a model carries: in
 # each model, and over the tables of `p_adjust_tables()` when `partial_p`
@@ -1344,7 +1355,7 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
 # matrix of the coefficient rows (NULL under the model-based default).
 # `kr = TRUE` (the Kenward-Roger matrix): `partial_f` adds the F of that
 # method. `partial_p` is the p-value of that F, also when both statistics
-# are shown (.partial_p_test()), and the one of the chi-square only when
+# are shown (.partial_p_rows()), and the one of the chi-square only when
 # `partial_chi2` is the one statistic shown.
 .attach_partial_chi2_to_frame_coefs <- function(
   coefs,

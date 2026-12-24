@@ -5410,7 +5410,20 @@ table_regression <- function(
   # its headers or its note: a column whose every cell is empty under the
   # layout drops its symbol (the interval of an aliased coefficient alone,
   # set below its estimate).
-  shown_text <- .reg_shown_text(rendered, footer_parts)
+  shown_text <- c(
+    .reg_shown_text(rendered, footer_parts),
+    # The header of `partial_p` names one test, and a table of outcomes can
+    # hold the p-values of both.
+    if ("partial_p" %in% show_columns) {
+      vapply(
+        c(partial_f = "f", partial_chi2 = "chi2")[
+          .partial_p_tests(aligned$coefs_aligned)
+        ],
+        function(id) .style_header(.abbrev_registry()[[id]]$symbol),
+        character(1)
+      )
+    }
+  )
   footer_parts$abbreviation_items <- .abbrev_items_shown(
     footer_parts$abbreviation_items,
     shown_text

@@ -1207,6 +1207,83 @@ test_that("each partial test enters its family once", {
   }
 })
 
+test_that("partial_p reads the test of each outcome's own model", {
+  skip_on_cran()
+  d <- spicy::sochealth
+  d$education <- factor(d$education, ordered = FALSE)
+  shown <- function(...) {
+    table_regression_outcomes(
+      d,
+      outcomes = c(wellbeing_score, smoking),
+      exposure = education,
+      covariates = c(age, sex),
+      family = list(smoking = stats::binomial()),
+      show_columns = c("b", "partial_p"),
+      ...
+    )
+  }
+  lm_fit <- stats::lm(wellbeing_score ~ education + age + sex, d)
+  glm_fit <- stats::glm(
+    smoking ~ education + age + sex,
+    d,
+    family = stats::binomial()
+  )
+  raw <- c(
+    stats::drop1(lm_fit, "education", test = "F")[["Pr(>F)"]][2L],
+    stats::drop1(glm_fit, "education", test = "LRT")[["Pr(>Chi)"]][2L]
+  )
+  for (method in c("none", "holm")) {
+    ref <- stats::p.adjust(raw, method)
+    tbl <- shown(p_adjust = method)
+    td <- as.data.frame(broom::tidy(tbl))
+    td <- td[td$estimate_type %in% c("partial_f", "partial_chi2"), ]
+    expect_identical(
+      unique(paste(td$outcome, td$estimate_type)),
+      c("wellbeing_score partial_f", "smoking partial_chi2")
+    )
+    expect_false(anyNA(td$p.value))
+    # On the log scale: the first is of the order of 1e-61.
+    expect_equal(
+      log(td$p.value[!duplicated(td$outcome)]),
+      log(ref),
+      tolerance = 1e-6
+    )
+    # The column holds both, on the row of each outcome.
+    df <- shown(p_adjust = method, output = "data.frame")
+    cells <- df[[grep("^p ", names(df))]]
+    expect_equal(
+      log(as.numeric(cells[!is.na(cells)])),
+      log(ref),
+      tolerance = 1e-6
+    )
+    # The printed column too.
+    printed <- utils::capture.output(print(tbl))
+    expect_length(grep("<.001", printed, fixed = TRUE), 2L)
+    note <- gsub("\u00a0", " ", attr(tbl, "note"))
+    expect_match(note, "F = partial F statistic", fixed = TRUE)
+    expect_match(
+      note,
+      "\u03c7\u00b2 = partial likelihood-ratio chi-squared",
+      fixed = TRUE
+    )
+    if (method == "holm") {
+      expect_match(
+        note,
+        paste0(
+          "p (F) and p (\u03c7\u00b2): p-values adjusted across the 2 ",
+          "outcomes for 2 tests"
+        ),
+        fixed = TRUE
+      )
+    }
+  }
+  # Renamed, the column is defined by both tests.
+  note <- attr(shown(column_labels = c(partial_p = "Pg")), "note")
+  note <- gsub("\u00a0", " ", note)
+  expect_match(note, "Pg = p-value of the partial F", fixed = TRUE)
+  expect_match(note, "Pg = p-value of the partial likelihood", fixed = TRUE)
+})
+
 test_that("stacked tables of outcomes keep their own families in the note", {
   d <- .oc_soc()
   a <- table_regression_outcomes(

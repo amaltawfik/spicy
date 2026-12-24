@@ -1496,12 +1496,15 @@ build_model_spanners <- function(body, col_spec, label_map) {
 
 
 # The term-level test each model carries, by model id: "partial_f",
-# "partial_chi2", or NA for a model with no term-test row.
+# "partial_chi2", or NA for a model with no term-test row. A table of
+# outcomes that holds both has one column, headed by the F; its note names
+# both.
 .reg_model_term_tests <- function(coefs, model_ids) {
   vapply(
     model_ids,
     function(m) {
-      .partial_p_test(coefs$estimate_type[coefs$model_id == m])
+      tests <- .partial_p_tests(coefs[coefs$model_id == m, , drop = FALSE])
+      c(tests, NA_character_)[[1L]]
     },
     character(1)
   )
@@ -1929,9 +1932,6 @@ build_column_spec <- function(
       if (is.null(desc)) {
         next
       }
-      if (identical(tk, "partial_p") && !is.na(term_tests[[m_id]])) {
-        desc$estimate_type <- term_tests[[m_id]]
-      }
       # All-empty per-model N column: drop it for this model group
       # (see the models_with_n comment at the call site).
       if (identical(tk, "n") && !(m_id %in% models_with_n)) {
@@ -2165,7 +2165,8 @@ build_body_row <- function(
     long_row <- coefs[
       coefs$model_id == cs$model_id &
         coefs$term == term_row$term &
-        coefs$estimate_type %in% et_match,
+        coefs$estimate_type %in% et_match &
+        (!identical(cs$token, "partial_p") | .partial_p_rows(coefs)),
       ,
       drop = FALSE
     ]

@@ -1841,7 +1841,8 @@ build_structured_body <- function(
     long_row <- coefs[
       coefs$model_id == cs$model_id &
         coefs$term == rt$term &
-        coefs$estimate_type %in% et_match,
+        coefs$estimate_type %in% et_match &
+        (!identical(cs$token, "partial_p") | .partial_p_rows(coefs)),
       ,
       drop = FALSE
     ]
