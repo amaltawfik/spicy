@@ -2640,6 +2640,12 @@ build_abbreviations_footer_block_from_frames <- function(
   # shows, its symbol replaced by the label ("F (Model 2)" becomes
   # "My F (Model 2)"), the p-value of the test for `partial_p`.
   relabel_test <- function(tk, label) {
+    # The test `partial_p` reads in each model.
+    p_test <- vapply(
+      frames,
+      function(f) .partial_p_test(f$coefs$estimate_type),
+      character(1)
+    )
     its <- switch(
       tk,
       partial_f = partial_f,
@@ -2648,8 +2654,13 @@ build_abbreviations_footer_block_from_frames <- function(
         if (has_rows("partial_f")) {
           per_model("f", f_kind, f_keys, term = p_typed)
         },
-        if (has_rows("partial_chi2")) {
-          per_model("chi2", chi2_kind, chi2_keys, term = p_typed)
+        if ("partial_chi2" %in% p_test) {
+          per_model(
+            "chi2",
+            ifelse(p_test %in% "partial_f", NA_character_, chi2_kind),
+            chi2_keys,
+            term = p_typed
+          )
         }
       )
     )
@@ -5770,7 +5781,11 @@ build_p_adjust_footer_block_from_frames <- function(
   if (is.null(cf) || nrow(cf) == 0L) {
     return(0L)
   }
-  rows <- which(cf$estimate_type %in% .TERM_TEST_TYPES & !is.na(cf$p_value))
+  rows <- which(
+    cf$estimate_type %in%
+      stats::na.omit(.partial_p_test(cf$estimate_type)) &
+      !is.na(cf$p_value)
+  )
   rows <- rows[!(cf$is_ref[rows] %in% TRUE)]
   length(unique(.reg_term_test_groups(cf, rows)))
 }
@@ -5826,7 +5841,9 @@ build_term_p_adjust_footer_block_from_frames <- function(
     column_labels[["partial_p"]]
   } else {
     p_key <- if ("p_adj" %in% show_columns) "header_p_adj" else "header_p"
-    types <- unlist(lapply(frames, function(f) f$coefs$estimate_type))
+    types <- unlist(lapply(frames, function(f) {
+      .partial_p_test(f$coefs$estimate_type)
+    }))
     vapply(
       intersect(types, .TERM_TEST_TYPES),
       function(tt) {

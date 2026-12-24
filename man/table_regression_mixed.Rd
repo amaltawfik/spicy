@@ -352,14 +352,16 @@ and not by \code{df} because the standard errors change with the degrees of
 freedom; a \code{df} set beside it replaces the distribution of the tests and
 keeps the adjusted standard errors. \code{"partial_chi2"} is the Wald
 chi-square of the adjusted variance, and \code{"partial_f"} the scaled F of
-\code{pbkrtest::KRmodcomp()}, on the hypotheses of \code{partial_type}. The fit
-must be by REML, and nothing is refitted for you. A fit with prior
-weights or with a structured covariance (\code{diag()}, \code{cs()}, \code{ar1()}) is
-refused, because \pkg{pbkrtest} would compute the values of another
-model; so is a model fitted on imputed data. The computation inverts a
-matrix with one row and one column per observation, so it can be slow:
-on 5,000 rows, less than a second with one grouping factor and several
-minutes with two crossed ones.
+\code{pbkrtest::KRmodcomp()}, on the hypotheses of \code{partial_type}.
+\code{"partial_p"} is the p-value of that F, also when both statistics are
+shown, and the one of the chi-square when \code{"partial_chi2"} is shown
+alone. The fit must be by REML, and nothing is refitted for you. A fit
+with prior weights or with a structured covariance (\code{diag()}, \code{cs()},
+\code{ar1()}) is refused, because \pkg{pbkrtest} would compute the values of
+another model. This variance is not pooled over imputed data. The computation
+inverts a matrix with one row and one column per observation, so it can
+be slow: on 5,000 rows, less than a second with one grouping factor and
+several minutes with two crossed ones.
 
 Cluster-robust variance. \code{lmer} and \code{lme} fits take \code{"CR0"} to \code{"CR3"}
 from \code{\link[clubSandwich:vcovCR]{clubSandwich::vcovCR()}}, with Satterthwaite degrees of freedom

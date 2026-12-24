@@ -941,7 +941,7 @@
     if (identical(v, .KR_VCOV)) {
       no(
         set("vcov", v),
-        "i" = "Rubin's rules pool the variances of the data sets on df of their own (Barnard & Rubin 1999), and no accepted rule combines them with the Kenward-Roger df.",
+        "i" = "The Kenward-Roger variance is not pooled.",
         "i" = "Use the default `vcov`, or `\"CR2\"` with `cluster`."
       )
     }

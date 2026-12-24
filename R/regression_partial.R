@@ -44,11 +44,17 @@
 
 # The rows of the term-level tests, by their `estimate_type`: the
 # chi-square of a glm and the F of an lm or of a glm whose dispersion is
-# estimated. A fit carries one of the two. Their p-values are a family of
+# estimated. A fit carries one of the two, except an lmer() fit under
+# `vcov = "kenward-roger"`, which can carry both. `partial_p` reads the
+# first of this order a fit carries (.partial_p_test()): the F, then.
+# Their p-values are a family of
 # their own under `p_adjust`, one test per term, apart from the
 # coefficients' (apply_p_adjust_to_frame_coefs(), .p_adjust_families()):
 # this is its one definition.
-.TERM_TEST_TYPES <- c("partial_chi2", "partial_f")
+.TERM_TEST_TYPES <- c("partial_f", "partial_chi2")
+.partial_p_test <- function(types) {
+  c(intersect(.TERM_TEST_TYPES, types), NA_character_)[[1L]]
+}
 # The key of that family, whichever of the two tests a model carries: in
 # each model, and over the tables of `p_adjust_tables()` when `partial_p`
 # shows its p-values (`.reg_p_families_shown()`).
@@ -1337,7 +1343,9 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
 # AME-attach helper in regression_ame.R. `vcov_matrix` is the robust
 # matrix of the coefficient rows (NULL under the model-based default).
 # `kr = TRUE` (the Kenward-Roger matrix): `partial_f` adds the F of that
-# method, which `partial_p` takes too unless `partial_chi2` is shown.
+# method. `partial_p` is the p-value of that F, also when both statistics
+# are shown (.partial_p_test()), and the one of the chi-square only when
+# `partial_chi2` is the one statistic shown.
 .attach_partial_chi2_to_frame_coefs <- function(
   coefs,
   fit,

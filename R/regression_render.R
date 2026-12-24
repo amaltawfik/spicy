@@ -744,7 +744,6 @@ render_regression_table <- function(
     function(cs) {
       paste(
         cs$model_id,
-        # `partial_p` reads either term test: one key for both.
         paste(cs$estimate_type, collapse = "+"),
         cs$outcome_level %||% NA_character_,
         sep = "\r"
@@ -1502,8 +1501,7 @@ build_model_spanners <- function(body, col_spec, label_map) {
   vapply(
     model_ids,
     function(m) {
-      et <- unique(coefs$estimate_type[coefs$model_id == m])
-      c(intersect(.TERM_TEST_TYPES, et), NA_character_)[[1L]]
+      .partial_p_test(coefs$estimate_type[coefs$model_id == m])
     },
     character(1)
   )
@@ -1930,6 +1928,9 @@ build_column_spec <- function(
       desc <- base[[tk]]
       if (is.null(desc)) {
         next
+      }
+      if (identical(tk, "partial_p") && !is.na(term_tests[[m_id]])) {
+        desc$estimate_type <- term_tests[[m_id]]
       }
       # All-empty per-model N column: drop it for this model group
       # (see the models_with_n comment at the call site).

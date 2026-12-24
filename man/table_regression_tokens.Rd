@@ -150,7 +150,8 @@ on every level row, and \code{inline()} reads them by the variable, or
 by the variable and any of its levels.
 \item The p-value of the term-level test: \code{"partial_p"}, on the rows
 of \code{"partial_f"} and \code{"partial_chi2"}, for the same classes. It is
-the p-value of the test those columns print, with the same
+the p-value of the test those columns print (of the F when an
+\code{lmer} fit shows both), with the same
 \code{partial_type}, variance and degrees of freedom, formatted as the
 \code{"p"} column. Its header names the test, p (F) or
 p (\eqn{\chi^2}{chi2}), model by model, so that it never reads as

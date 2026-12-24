@@ -334,16 +334,83 @@ test_that("partial_chi2 is the Wald chi-square of the adjusted matrix", {
     drop(b[a] %*% solve(V[a, a], b[a])),
     tolerance = 1e-8
   )
-  # Both tests, each with its rows and its family for `p_adjust`.
+  # Both tests, each with its rows.
   expect_identical(nrow(kr_rows(td, "partial_f")), nrow(chi2))
-  # `partial_p` takes the F, and the chi-square when that one is shown.
-  p <- kr_tidy(fit, show_columns = c("b", "partial_p"))
-  term_test <- function(td) {
-    grep("^partial", unique(td$estimate_type), value = TRUE)
+})
+
+test_that("partial_p is the p of the F, but beside partial_chi2 alone", {
+  skip_on_cran()
+  kr_skip()
+  fit <- lme4::lmer(y ~ a + x + (1 | g), kr_data())
+  b <- lme4::fixef(fit)
+  a <- grep("^a", names(b))
+  L <- diag(length(b))
+  f <- c(
+    pbkrtest::KRmodcomp(fit, L[a, ])$test["Ftest", "p.value"],
+    pbkrtest::KRmodcomp(fit, L[4L, , drop = FALSE])$test["Ftest", "p.value"]
+  )
+  V <- as.matrix(pbkrtest::vcovAdj(fit))
+  chi2 <- stats::pchisq(
+    c(drop(b[a] %*% solve(V[a, a], b[a])), b[[4L]]^2 / V[4L, 4L]),
+    c(2, 1),
+    lower.tail = FALSE
+  )
+  # The p-values of `a` and of `x`, read under their header, typed and
+  # as printed.
+  shows <- function(tokens, header, p, ...) {
+    args <- list(fit, vcov = KR, show_columns = c("b", tokens), ...)
+    df <- do.call(table_regression, c(args, output = "data.frame"))
+    expect_identical(grep("^p", names(df), value = TRUE), header)
+    expect_equal(
+      unique(as.numeric(stats::na.omit(df[[header]]))),
+      p,
+      tolerance = 1e-6
+    )
+    body <- do.call(table_regression, args)
+    printed <- setdiff(trimws(body[[header]]), c("", "\u2013"))
+    expect_equal(
+      as.numeric(sub("^<?[.]", "0.", unique(printed))),
+      pmax(p, 0.001),
+      tolerance = 0.01
+    )
   }
-  expect_identical(term_test(p), "partial_f")
-  p <- kr_tidy(fit, show_columns = c("b", "partial_p", "partial_chi2"))
-  expect_identical(term_test(p), "partial_chi2")
+  both <- c("partial_f", "partial_chi2", "partial_p")
+  shows(both, "p (F)", f)
+  shows(c("partial_chi2", "partial_f", "partial_p"), "p (F)", f)
+  shows(c("partial_f", "partial_p"), "p (F)", f)
+  shows("partial_p", "p (F)", f)
+  shows(c("partial_chi2", "partial_p"), "p (\u03c7\u00b2)", chi2)
+
+  # Its family under `p_adjust` is that of the F; the chi-squares, which
+  # no p column shows, are adjusted apart.
+  shows(both, "p (F)", stats::p.adjust(f, "holm"), p_adjust = "holm")
+  adj <- table_regression(
+    fit,
+    vcov = KR,
+    show_columns = c("b", both),
+    p_adjust = "holm"
+  )
+  expect_match(
+    attr(adj, "note"),
+    "p (F): p-values adjusted for 2",
+    fixed = TRUE
+  )
+  td <- as.data.frame(broom::tidy(adj))
+  expect_equal(
+    unique(kr_rows(td, "partial_chi2")$p.value),
+    stats::p.adjust(chi2, "holm"),
+    tolerance = 1e-6
+  )
+  # A renamed column is defined by the F alone.
+  own <- table_regression(
+    fit,
+    vcov = KR,
+    show_columns = c("b", both),
+    column_labels = c(partial_p = "Global p")
+  )
+  note <- gsub("\u00a0", " ", attr(own, "note"))
+  expect_match(note, "Global p = p-value of the partial F", fixed = TRUE)
+  expect_no_match(note, "p-value of the partial Wald", fixed = TRUE)
 })
 
 test_that("a Kenward-Roger F that fails leaves its cell empty, with a warning", {
@@ -535,7 +602,7 @@ test_that("the other classes and pooled fits refuse the value", {
       pool_fits(quote(lme4::lmer(y ~ x + g + (1 | id)))),
       vcov = KR
     ),
-    "Rubin's rules pool the variances",
+    "The Kenward-Roger variance is not pooled.",
     fixed = TRUE
   )
 })

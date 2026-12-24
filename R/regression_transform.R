@@ -60,7 +60,10 @@ apply_p_adjust_to_frame_coefs <- function(
   # model's mean, like a coefficient's: it joins the B family.
   fam_type <- ifelse(coefs$estimate_type == "edf", "B", coefs$estimate_type)
   # The term tests, partial F or chi-square, are one family.
-  fam_type[coefs$estimate_type %in% .TERM_TEST_TYPES] <- .TERM_TEST_FAMILY
+  # Of a fit that carries both, the test `partial_p` reads.
+  fam_type[
+    coefs$estimate_type %in% .partial_p_test(coefs$estimate_type)
+  ] <- .TERM_TEST_FAMILY
   # The lead writing enters the coefficients' family under its name.
   twinned <- "B" %in% families
   twin <- setdiff(c("B", "beta"), lead)
