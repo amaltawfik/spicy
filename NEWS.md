@@ -1245,6 +1245,9 @@ output may still change.
   numeric columns no longer shows the warning "numerical expression has
   ... elements".
 
+* The table of an lme4 model no longer shows warnings that come from
+  merDeriv when that package is loaded in the session.
+
 * A Poisson or negative-binomial mixed model with an offset:
   * The ICC and the Nakagawa R-squared no longer depend on the unit of
     the exposure, as they did for `glmer()` with an `offset` argument
