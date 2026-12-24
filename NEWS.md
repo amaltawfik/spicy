@@ -1050,11 +1050,11 @@ output may still change.
     name found in the workspace, and those of an `lm()`, `glm()`, or
     `polr()` model whose `subset` is a variable of the function, over
     every row of the data.
-  * A model fitted without `data`, on variables of the workspace, with
-    a term such as `I(x^2)`: the AME were wrong, taken on the values of
-    the term in place of those of the variable. They are computed on the
-    variables, and left empty with a warning when these have changed
-    since the fit.
+  * A model fitted without `data`, on variables of the workspace or
+    inside `with()`, with a term such as `I(x^2)`: the AME were wrong,
+    taken on the values of the term in place of those of the variable.
+    They are computed on the variables, and left empty with a warning
+    when these have changed since the fit.
   * A constant of the formula, such as `m` in `I(x - m)` or the knots
     of `ns(x, knots = k)`: the AME no longer come with a warning that it
     is not in the data.
