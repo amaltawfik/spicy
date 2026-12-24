@@ -1283,6 +1283,24 @@ pkgdown_dark_gt(
 )
 ```
 
+### Coefficient plot
+
+`plot()` draws the coefficients of a table with their confidence
+intervals, in the order and with the labels of the table. The numbers
+come from the table, so `keep`, `labels`, `vcov` or `exponentiate` hold
+for the plot too. Odds ratios are drawn on a logarithmic axis, around a
+line at 1, and the hollow points are the reference levels:
+
+```{r coefficient-plot, eval = requireNamespace("ggplot2", quietly = TRUE), fig.width = 7, fig.height = 4, fig.alt = "Odds ratios of smoking with their 95% confidence intervals, one row per coefficient, on a logarithmic axis with a line at 1."}
+logit <- glm(smoking ~ sex + age + education, data = sh, family = binomial)
+plot(table_regression(logit, exponentiate = TRUE))
+```
+
+`autoplot()` returns the same plot as a ggplot object, to which ggplot2
+layers, scales and themes can be added. Several models are drawn side by
+side, or in one panel each when their measures differ (see
+[`?plot.spicy_regression_table`](../reference/plot.spicy_regression_table.html)).
+
 ## broom integration
 
 `broom::tidy()` returns a long tibble with one row per
