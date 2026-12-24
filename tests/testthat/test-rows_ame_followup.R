@@ -580,3 +580,74 @@ test_that("brmsfit: a weighted Gaussian fit has its standardized coefficients", 
     tolerance = 1e-8
   )
 })
+
+test_that("a model fitted on vectors of the workspace, without `data`, has its AME", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  skip_if_not_installed("withr")
+  ws <- globalenv()
+  dd <- data.frame(raf_x = 1 + sin(1:80), raf_z = cos((1:80) * 1.7))
+  dd$raf_y <- dd$raf_x^2 + dd$raf_z + sin((1:80) * 2.3)
+  dd$raf_b <- as.integer(dd$raf_y > 1.5)
+  before <- ls(ws, all.names = TRUE)
+  local({
+    withr::defer(rm(list = c(names(dd), "raf_m"), envir = ws))
+    list2env(as.list(dd), envir = ws)
+    assign("raf_m", 1, envir = ws)
+    ame <- function(fit) {
+      out <- table_regression(
+        fit,
+        show_columns = c("b", "ame"),
+        output = "long"
+      )
+      out <- out[out$estimate_type %in% "ame", ]
+      stats::setNames(out$estimate, out$term)
+    }
+    fit <- eval(quote(lm(raf_y ~ I(raf_x^2) + raf_z)), ws)
+    # The mean of the derivative, 2 b x.
+    expect_equal(
+      ame(fit)[["I(raf_x^2)"]],
+      2 * coef(fit)[["I(raf_x^2)"]] * mean(dd$raf_x),
+      tolerance = 1e-6
+    )
+    # The same for a glm and a matrix term.
+    calls <- list(
+      quote(glm(raf_b ~ I(raf_x^2) + raf_z, family = binomial)),
+      quote(lm(raf_y ~ cbind(raf_x, raf_z)))
+    )
+    for (cl in calls) {
+      with_data <- cl
+      with_data$data <- dd
+      got <- ame(eval(cl, ws))
+      expect_length(got, 2L)
+      expect_equal(got, ame(eval(with_data, ws)), tolerance = 1e-6)
+    }
+    # A constant of the formula is no column of the data. The engine says
+    # that it is not in them, as for a fit with `data`.
+    expect_warning(
+      got <- ame(eval(quote(lm(raf_y ~ I(raf_x - raf_m) + raf_z)), ws)),
+      "raf_m",
+      fixed = TRUE
+    )
+    expect_equal(
+      got[["raf_x"]],
+      coef(lm(raf_y ~ raf_x + raf_z, data = dd))[["raf_x"]],
+      tolerance = 1e-6
+    )
+    # A cluster has no such check: the workspace is not its data.
+    expect_null(.cluster_data_with(fit, "raf_z"))
+    # A vector changed since the fit.
+    flat <- eval(quote(lm(raf_y ~ cbind(raf_x, raf_z))), ws)
+    assign("raf_x", dd$raf_x + 1, envir = ws)
+    for (m in list(fit, flat)) {
+      expect_warning(
+        out <- ame(m),
+        "it was fitted without `data`, and its variables have changed or are gone",
+        fixed = TRUE,
+        class = "spicy_fallback"
+      )
+      expect_length(out, 0L)
+    }
+  })
+  expect_setequal(ls(ws, all.names = TRUE), before)
+})

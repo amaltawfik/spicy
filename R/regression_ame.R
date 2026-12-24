@@ -2495,17 +2495,24 @@ extract_ame_glm <- function(
 # frame the fit stored (or of its fitted values), matched by name, so
 # that a `subset` is never applied again. A call without `data`, as
 # `with()` makes on imputed data sets, has the variables around its
-# formula for data (.cluster_data_with()). NULL when the formula was
-# written in the workspace (insight looks there), or when the data found
-# do not hold the rows of the fit.
+# formula for data, the workspace included (.cluster_data_with()). NULL
+# when the `data` of the call are those of the workspace (insight looks
+# there), or when the data found do not hold the rows of the fit.
 .ame_formula_env_data <- function(fit) {
   env <- .ame_formula_env(fit)
   cl <- tryCatch(stats::getCall(fit), error = function(e) NULL)
-  if (!is.environment(env) || identical(env, globalenv()) || is.null(cl)) {
+  if (
+    !is.environment(env) ||
+      (identical(env, globalenv()) && !is.null(cl$data))
+  ) {
     return(NULL)
   }
   d <- tryCatch(
-    if (is.null(cl$data)) .cluster_data_with(fit, NULL) else eval(cl$data, env),
+    if (is.null(cl$data)) {
+      .cluster_data_with(fit, NULL, global = TRUE)
+    } else {
+      eval(cl$data, env)
+    },
     error = function(e) NULL
   )
   rn <- if (is.list(fit) && is.data.frame(fit$model)) {
@@ -2542,6 +2549,7 @@ extract_ame_glm <- function(
   ) {
     return(out)
   }
+  cl <- tryCatch(stats::getCall(fit), error = function(e) NULL)
   d_env <- .ame_formula_env_data(fit)
   if (
     is.data.frame(d_env) &&
@@ -2552,6 +2560,18 @@ extract_ame_glm <- function(
       fit = marginaleffects::set_modeldata(fit, d_env),
       data = d_env,
       why = NULL
+    )
+  } else if (
+    !is.null(cl) &&
+      is.null(cl$data) &&
+      is.null(attr(why, "hint")) &&
+      (!is.null(why) ||
+        (!is.null(.ame_data_predict(fit)) &&
+          is.null(.ame_data_predict(fit, data))))
+  ) {
+    out$why <- structure(
+      "it was fitted without `data`, and its variables have changed or are gone.",
+      hint = "Refit the model with its variables in a data frame, `data =`."
     )
   }
   out

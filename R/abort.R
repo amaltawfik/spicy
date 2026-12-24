@@ -1501,19 +1501,22 @@ resolve_cluster <- function(
 # The data of a fit without `data` in its call, `with(d, lm(y ~ x))`: the
 # columns are the variables of the environment of its formula. NULL unless
 # that environment holds the variables of the model and `vars`, all of one
-# length; the global environment is not data.
-.cluster_data_with <- function(fit, vars) {
+# length; the global environment is not data, unless `global`: the AME
+# checks what it finds there against the fit, a cluster cannot, and
+# leaves out a constant of the formula, `I(x - m)`.
+.cluster_data_with <- function(fit, vars, global = FALSE) {
   f <- stats::formula(fit)
   env <- environment(f)
   need <- unique(c(all.vars(f), vars))
   if (
     is.null(env) ||
-      identical(env, globalenv()) ||
+      (!global && identical(env, globalenv())) ||
       !all(vapply(need, exists, NA, envir = env, inherits = FALSE))
   ) {
     return(NULL)
   }
   cols <- mget(need, envir = env)
+  cols <- cols[!global | vapply(cols, NROW, 1L) > 1L]
   if (length(unique(vapply(cols, NROW, 1L))) != 1L) {
     return(NULL)
   }
