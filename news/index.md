@@ -1401,9 +1401,10 @@ output may still change.
     [`glm()`](https://rdrr.io/r/stats/glm.html), or
     [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html) model whose
     `subset` is a variable of the function, over every row of the data.
-  - A model fitted without `data`, on variables of the workspace, with a
-    term such as `I(x^2)`: the AME were wrong, taken on the values of
-    the term in place of those of the variable. They are computed on the
+  - A model fitted without `data`, on variables of the workspace or
+    inside [`with()`](https://rdrr.io/r/base/with.html), with a term
+    such as `I(x^2)`: the AME were wrong, taken on the values of the
+    term in place of those of the variable. They are computed on the
     variables, and left empty with a warning when these have changed
     since the fit.
   - A constant of the formula, such as `m` in `I(x - m)` or the knots of
