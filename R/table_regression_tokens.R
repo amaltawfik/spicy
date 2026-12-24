@@ -166,6 +166,30 @@
 #'     gives that adjustment under the header of the column. In
 #'     [p_adjust_tables()], they form a family of their own over the
 #'     regression tables that show the column.
+#'   \item Collinearity: `"vif"`, the variance inflation factor of each
+#'     term, for `lm`, `glm`, `MASS::glm.nb()`, `lmer`, `glmer`,
+#'     `glmmTMB` (conditional part), `lme`, `polr`, `clm` (location part)
+#'     and `coxph` fits. It is the generalized variance inflation factor of Fox &
+#'     Monette (1992) raised to the power \eqn{1/df}{1/df}, \eqn{df}{df} the
+#'     number of coefficients of the term: the ordinary VIF of a term of
+#'     one coefficient, comparable across terms, and the same whatever the
+#'     coding of a factor. It is the square of the
+#'     \eqn{GVIF^{1/(2\,df)}}{GVIF^(1/(2 df))} of Fox & Weisberg (2019,
+#'     section 8.8), which is on the scale of the standard errors.
+#'     `tidy()` carries \eqn{df}{df} beside the value, from which the
+#'     generalized factor is `estimate^df`. The value comes from the
+#'     correlations of the coefficients under the model's own variance,
+#'     whatever `vcov`: it describes the collinearity of the predictors,
+#'     not the estimator of the standard errors. The terms that take part
+#'     in an interaction, and the interaction itself, have an empty cell
+#'     and the note says so: their value would depend on where the other
+#'     variable is centered. A model without intercept, with an aliased
+#'     coefficient or with fewer than two terms has no VIF, with a
+#'     warning. The value is shown once per term, as the term-level tests
+#'     are, with `digits` decimals. The token is refused for the other
+#'     classes, for models fitted on imputed data and in
+#'     [table_regression_uv()] and [table_regression_outcomes()]. Opt-in:
+#'     no group token holds it.
 #'   \item Variance explained per fit (`lm` only): `"r2"`, `"adj_r2"`.
 #'     Like `"n"`, these are *per-fit* columns: they are populated by
 #'     [table_regression_uv()] screens, where each predictor block is
@@ -524,6 +548,13 @@
 #' Ferrari, S. & Cribari-Neto, F. (2004). Beta regression for modelling
 #' rates and proportions. *Journal of Applied Statistics*, 31(7),
 #' 799-815. \doi{10.1080/0266476042000214501}
+#'
+#' Fox, J. & Monette, G. (1992). Generalized collinearity diagnostics.
+#' *Journal of the American Statistical Association*, 87(417), 178-183.
+#' \doi{10.1080/01621459.1992.10475190}
+#'
+#' Fox, J. & Weisberg, S. (2019). *An R companion to applied regression*
+#' (3rd ed.). Sage.
 #'
 #' Gelman, A., Goodrich, B., Gabry, J. & Vehtari, A. (2019). R-squared
 #' for Bayesian regression models. *The American Statistician*, 73(3),

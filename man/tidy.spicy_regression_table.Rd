@@ -28,9 +28,10 @@ pipeline.
 }
 \details{
 \code{tidy()} returns one row per \verb{(model_id, term, estimate_type, outcome_level)} combination, with \code{estimate_type} in
-\code{c("B", "beta", "ame", "vc", "edf", "partial_f2", "partial_eta2", "partial_omega2", "partial_chi2", "partial_f")}; the two term-level
+\code{c("B", "beta", "ame", "vc", "edf", "partial_f2", "partial_eta2", "partial_omega2", "partial_chi2", "partial_f", "vif")}; the two term-level
 tests carry their term's df in \code{df} and their test in \code{test_type}
-(\code{"X2"}, \code{"F"}). \code{"vc"} rows are the variance components of a mixed
+(\code{"X2"}, \code{"F"}). \code{"vif"} rows are the variance inflation factor of the
+term, with the number of its coefficients in \code{df}. \code{"vc"} rows are the variance components of a mixed
 model. \code{"edf"} rows are the smooth terms of a GAM: \code{estimate} is the
 effective degrees of freedom, \code{df} the reference df of mgcv's
 approximate test, \code{statistic} and \code{p.value} that test, and

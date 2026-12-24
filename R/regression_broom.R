@@ -33,9 +33,10 @@
 #' `tidy()` returns one row per `(model_id, term, estimate_type,
 #' outcome_level)` combination, with `estimate_type` in
 #' `c("B", "beta", "ame", "vc", "edf", "partial_f2", "partial_eta2",
-#' "partial_omega2", "partial_chi2", "partial_f")`; the two term-level
+#' "partial_omega2", "partial_chi2", "partial_f", "vif")`; the two term-level
 #' tests carry their term's df in `df` and their test in `test_type`
-#' (`"X2"`, `"F"`). `"vc"` rows are the variance components of a mixed
+#' (`"X2"`, `"F"`). `"vif"` rows are the variance inflation factor of the
+#' term, with the number of its coefficients in `df`. `"vc"` rows are the variance components of a mixed
 #' model. `"edf"` rows are the smooth terms of a GAM: `estimate` is the
 #' effective degrees of freedom, `df` the reference df of mgcv's
 #' approximate test, `statistic` and `p.value` that test, and

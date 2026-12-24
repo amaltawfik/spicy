@@ -478,7 +478,8 @@ median, all-Bayesian tables only), \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"
 \code{"partial_eta2_ci"}, \code{"partial_omega2"} +
 \code{"partial_omega2_ci"}, \code{"partial_chi2"}, \code{"partial_f"} (\code{lm}, and
 \code{glm} whose dispersion is estimated), \code{"partial_p"} (the p-value of
-the test \code{"partial_f"} or \code{"partial_chi2"} prints), \code{"r2"} / \code{"adj_r2"}
+the test \code{"partial_f"} or \code{"partial_chi2"} prints), \code{"vif"} (the
+variance inflation factor of each term), \code{"r2"} / \code{"adj_r2"}
 (per-fit variance explained, \code{lm} screens)) and \strong{group tokens}
 (\code{"all_b"}, \code{"all_b_compact"}, \code{"all_b_full"}, \code{"all_beta"},
 \code{"all_ame"}, \code{"all_ame_compact"}, \code{"all_f2"}, \code{"all_eta2"},
@@ -917,7 +918,7 @@ small-sample caution.}
 (\code{b}, \code{beta}, \code{se}, \code{ci}, \code{t}, \code{f_change}, \code{lrt_change}, \code{ame},
 \code{ame_se}, \code{weighted_nobs}; the Wald change statistics under a
 robust \code{vcov} follow \code{f_change}) and for the term-level tests
-(\code{partial_chi2}, \code{partial_f}). Default \code{2L}.}
+(\code{partial_chi2}, \code{partial_f}) and \code{vif}. Default \code{2L}.}
 
 \item{p_digits}{Decimal places for p-values (\code{p}, \code{ame_p},
 \code{p_change}). APA-strict: leading zero stripped, \verb{<.001} (or
