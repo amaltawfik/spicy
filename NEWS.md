@@ -279,10 +279,10 @@ effects.
   another way keeps an empty AME, with a note and a warning.
   `ame_type = "unit"` gives the effect of one more unit.
 
-* The AME of a `dynlm()` model with lags or differences (`L()`, `d()`)
-  are not computed: these terms drop rows of the series, and the effects
-  would be averaged over rows the model did not use. The warning says to
-  compute them as columns of the data and refit with `lm()`.
+* The AME of a `dynlm()` model whose lags or differences (`L()`, `d()`)
+  drop rows of the series are not computed: the effects would be
+  averaged over rows the model did not use. The warning says to compute
+  them as columns of the data and refit with `lm()`.
 
 ### Regression tables: rows and machine outputs
 
@@ -957,7 +957,12 @@ output may still change.
   expression.
 
 * `freq()` takes `weights = {{ w }}` inside a function, as `cross_tab()`
-  does. The call failed.
+  does. The call failed. Both stop with a clear error when the caller of
+  that function left `w` out.
+
+* `cross_tab()` names `by = interaction(...)` by its arguments when one
+  of them holds a comma, such as `ifelse(y > 3, "hi", "lo")`. The title
+  was cut at each comma.
 
 * `freq()` and `cross_tab()` take a long expression as a variable or as
   `by`. `freq()` repeated its title on each line of the expression, and
@@ -982,11 +987,15 @@ output may still change.
 * `mclogit::mclogit()` models, and `mblogit()` models with random
   effects, are refused by name, where they stopped on an R error.
 
-* A factor of a brms model is shown as in the other models when one of
-  its levels holds a space or a sign, and when the predictor is a
-  character variable or a `factor()` written in the formula: a header,
-  the reference row, and the levels by their names. The rows read
-  `doselowdose`, without header or reference.
+* The factors of a Bayesian model are shown as in the other models, with
+  a header, the reference row, and the levels by their names:
+  * brms: when a level holds a space or a sign, and for a character
+    variable or a `factor()` written in the formula. The rows read
+    `doselowdose`, without header or reference.
+  * `stan_glmer()`: for a character variable or a `factor()` written in
+    the formula. The levels came twice, without header.
+  * A level whose name brms rewrites takes one row when a brms model
+    sits beside a model of another class. It took two.
 
 * A `labels` key for an interaction that matches no row warns, where it
   was ignored.
@@ -1046,6 +1055,9 @@ output may still change.
     the term in place of those of the variable. They are computed on the
     variables, and left empty with a warning when these have changed
     since the fit.
+  * A constant of the formula, such as `m` in `I(x - m)` or the knots
+    of `ns(x, knots = k)`: the AME no longer come with a warning that it
+    is not in the data.
   * A variable that enters the model only through `offset()` no longer
     has an AME row.
   * `svyolr()`: the standard errors were several times too large or too
