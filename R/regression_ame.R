@@ -2183,15 +2183,16 @@ extract_ame_glm <- function(
 # observed ones. A polr or rms fit with an offset: predict() leaves the
 # offset out of a prediction on data and not of its fitted values (the
 # offset of their AME is handled by .ordinal_offset_ame()).
-# A dynlm fit with a lag or a difference is refused at once: dynlm()
-# drops the rows they leave incomplete, not the data.
+# A dynlm fit whose lags or differences lose rows is refused at once:
+# dynlm() drops the rows they leave incomplete, not the data.
 .ame_data_check <- function(model, data) {
   if (
     inherits(model, "dynlm") &&
       any(grepl(
         "(^|[^[:alnum:]._])[Ld]\\(",
         deparse(stats::formula(model))
-      ))
+      )) &&
+      !.dynlm_keeps_rows(model)
   ) {
     return(structure(
       paste0(
@@ -2503,6 +2504,17 @@ extract_ame_glm <- function(
     tryCatch(stats::terms(fit), error = function(e) NULL)
   }
   environment(f)
+}
+
+# Whether a dynlm fit has as many rows as its series, `L(x, 0)` for one:
+# the `data` of its call, or the first variable of its formula.
+.dynlm_keeps_rows <- function(fit) {
+  env <- .ame_formula_env(fit)
+  series <- tryCatch(
+    eval(fit$call$data, env) %||% get(all.vars(stats::formula(fit))[1L], env),
+    error = function(e) NULL
+  )
+  NROW(series) == length(stats::fitted(fit))
 }
 
 # The data of a fit read where its formula was written, on the rows of

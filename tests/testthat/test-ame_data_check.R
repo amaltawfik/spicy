@@ -501,7 +501,7 @@ test_that("a dynlm with a lag or a difference says that they drop rows", {
   skip_on_cran()
   skip_if_no_adc()
   # A dynlm is an lm whose formula calls L() and d(): built by hand.
-  L <- function(x, k) c(rep(NA, k), utils::head(x, -k))
+  L <- function(x, k) c(rep(NA, k), x[seq_len(length(x) - k)])
   d <- function(x) c(NA, diff(x))
   series <- data.frame(u = cumsum(sin(1:60)), v = cos(1:60 * 1.7))
   as_dynlm <- function(formula) {
@@ -523,12 +523,23 @@ test_that("a dynlm with a lag or a difference says that they drop rows", {
     expect_gt(nrow(out), 0L)
     expect_false("ame" %in% out$estimate_type)
   }
-  # Without a lag or a difference, the AME of the lm.
-  run <- adc_run(as_dynlm(u ~ v))
-  expect_length(run$warnings, 0L)
-  expect_equal(
-    unname(run$ame),
-    stats::coef(lm(u ~ v, data = series))[["v"]],
-    tolerance = 1e-6
-  )
+  # Without a lag or a difference, or with a lag of 0, which drops no row,
+  # the AME of the lm.
+  for (f in list(u ~ v, u ~ L(v, 0))) {
+    run <- adc_run(as_dynlm(f))
+    expect_length(run$warnings, 0L)
+    expect_equal(
+      unname(run$ame),
+      stats::coef(lm(u ~ v, data = series))[["v"]],
+      tolerance = 1e-6
+    )
+  }
+  # A fit without `data`: the length of its first variable.
+  bare <- local({
+    u <- series$u
+    v <- series$v
+    list(lm(u ~ L(v, 0)), lm(u ~ L(v, 1)))
+  })
+  expect_true(.dynlm_keeps_rows(bare[[1L]]))
+  expect_false(.dynlm_keeps_rows(bare[[2L]]))
 })
