@@ -304,8 +304,11 @@ plot.spicy_regression_table <- function(x, ...) {
 #' @exportS3Method ggplot2::autoplot spicy_stack_table
 autoplot.spicy_stack_table <- .reg_plot_refuse
 
+# The first argument of the generic is `x`.
 #' @exportS3Method base::plot spicy_stack_table
-plot.spicy_stack_table <- .reg_plot_refuse
+plot.spicy_stack_table <- function(x, ...) {
+  .reg_plot_refuse(x, ...)
+}
 
 #' @exportS3Method ggplot2::autoplot spicy_gt
 autoplot.spicy_gt <- .reg_plot_refuse
