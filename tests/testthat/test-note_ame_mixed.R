@@ -250,6 +250,20 @@ test_that("the AME beside the coefficient of a transformed predictor names its u
     "AME of a transformed predictor: per standard deviation of the variable itself.",
     fixed = TRUE
   )
+  # Said for one-column matrices that transform, not for one that does not.
+  one <- function(...) cbind(...)
+  for (f in list(bwt ~ cbind(lwt) + age, bwt ~ one(lwt) + age)) {
+    expect_match(am_note(lm(f, data = bw), cols), "average slope", fixed = TRUE)
+    expect_no_match(am_note(lm(f, data = bw), cols), any_unit, fixed = TRUE)
+  }
+  for (f in list(
+    bwt ~ scale(lwt) + age,
+    bwt ~ poly(lwt, 1) + age,
+    bwt ~ cbind(lwt = log(lwt)) + age,
+    bwt ~ cbind(log(lwt)) + age
+  )) {
+    expect_match(am_note(lm(f, data = bw), cols), unit, fixed = TRUE)
+  }
   # Not said: no AME, no transform, or an AME on a row of its own.
   expect_no_match(am_note(fit, c("b", "se")), any_unit, fixed = TRUE)
   for (f in list(

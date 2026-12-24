@@ -867,7 +867,9 @@ build_ame_quantity_footer_block_from_frames <- function(
   }))
   # A transformed predictor whose AME shares the row of its coefficient.
   log_types <- unlist(lapply(frames, function(f) {
-    if (.ame_beside_transform(f$coefs)) f$info$extras$ame_type %||% "slope"
+    if (.ame_beside_transform(f$coefs, attr(f, "fit"))) {
+      f$info$extras$ame_type %||% "slope"
+    }
   }))
   # A tobit AME is on the latent outcome (the prediction of a tobit fit
   # is its linear predictor), for every predictor and every `ame_type`.
@@ -954,17 +956,24 @@ build_ame_quantity_footer_block_from_frames <- function(
 # The coefficient is per unit of the transform, the AME per unit of `x`. A
 # term whose AME has its own row (`x` under `log(x + 1) * z`, the header of a
 # `poly()`) shows no second number to read it against. A multinom term
-# starts with its outcome, "b: log(x)".
-.ame_beside_transform <- function(cf) {
+# starts with its outcome, "b: log(x)". `cbind(x)` transforms nothing: its
+# one column carries the name of its one argument.
+.ame_beside_transform <- function(cf, fit = NULL) {
   if (is.null(cf) || is.null(cf$factor_level_pos)) {
     return(FALSE)
   }
   ame <- cf$estimate_type == "ame" &
     !is.na(cf$estimate) &
     is.na(cf$factor_level_pos)
+  mf <- tryCatch(stats::model.frame(fit), error = function(e) NULL)
+  untouched <- function(term) {
+    column <- if (is.data.frame(mf)) colnames(mf[[term]])
+    length(column) == 1L && endsWith(term, paste0("(", column, ")"))
+  }
   any(
     grepl("(^|: )[[:alpha:].][[:alnum:]._:]*\\(.*\\)$", cf$term[ame]) &
-      cf$term[ame] %in% cf$term[!cf$estimate_type %in% "ame"]
+      cf$term[ame] %in% cf$term[!cf$estimate_type %in% "ame"] &
+      !vapply(sub("^.*?: ", "", cf$term[ame]), untouched, NA)
   )
 }
 
