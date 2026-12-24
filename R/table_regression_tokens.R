@@ -167,10 +167,10 @@
 #'     [p_adjust_tables()], they form a family of their own over the
 #'     regression tables that show the column.
 #'   \item Collinearity: `"vif"`, the variance inflation factor of each
-#'     term, for `lm`, `glm`, `MASS::glm.nb()`, `lmer`, `glmer`,
-#'     `glmmTMB` (conditional part), `lme`, `polr`, `clm` (location part),
-#'     `coxph` and `survreg` fits. It is the generalized variance inflation
-#'     factor of Fox & Monette (1992) raised to the power \eqn{1/df}{1/df}, \eqn{df}{df} the
+#'     term of the mean model, for the classes the column `vif` of
+#'     [table_regression_models()] marks. It is the generalized variance
+#'     inflation factor of Fox & Monette (1992) raised to the power
+#'     \eqn{1/df}{1/df}, \eqn{df}{df} the
 #'     number of coefficients of the term: the ordinary VIF of a term of
 #'     one coefficient, comparable across terms, and the same whatever the
 #'     coding of a factor. It is the square of the
@@ -180,10 +180,15 @@
 #'     generalized factor is `estimate^df`. The value comes from the
 #'     correlations of the coefficients under the model's own variance,
 #'     whatever `vcov`: it describes the collinearity of the predictors,
-#'     not the estimator of the standard errors. The terms that take part
+#'     not the estimator of the standard errors. A fit whose variance is a
+#'     sandwich or a robust one (`lm_robust`, `rlm`, `lmrob`, `rq`) takes
+#'     that of least squares on its design. The other parameters of a fit
+#'     (thresholds, scale, precision, zero part, selection equation) are
+#'     left out. The terms that take part
 #'     in an interaction, and the interaction itself, have an empty cell
 #'     and the note says so: their value would depend on where the other
-#'     variable is centered. A model without intercept, with an aliased
+#'     variable is centered. A two-step selection fit, a model
+#'     without intercept that nothing stands for, with an aliased
 #'     coefficient or with fewer than two terms has no VIF, with a
 #'     warning. The value is shown once per term, as the term-level tests
 #'     are, with `digits` decimals. The token is refused for the other

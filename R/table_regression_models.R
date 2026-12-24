@@ -338,12 +338,14 @@
   out$vcov <- unname(.REG_VCOV[out$class])
   out$df <- unname(.REG_DF[out$class])
   out$ame_re <- unname(.REG_AME_RE[out$class])
+  out$vif <- unname(.REG_VIF[out$class]) == "yes"
   out$fit_stats_default <- unname(.REG_FIT_STATS_DEFAULT[out$class])
   out$fit_stats <- unname(.REG_FIT_STATS[out$class])
   stopifnot(
     !anyNA(out$vcov),
     !anyNA(out$df),
     !anyNA(out$ame_re),
+    !anyNA(out$vif),
     !anyNA(out$fit_stats_default),
     !anyNA(out$fit_stats)
   )
@@ -768,6 +770,72 @@
     vals <- vals[ok]
   }
   setdiff(vals, "-")
+}
+
+# Whether each class has a variance inflation factor (`show_columns =
+# "vif"`, R/regression_vif.R): "yes", or the reason it has none, which the
+# refusal quotes. The column `vif` of the registry.
+.REG_VIF_SURVEY <- "it is not computed for a survey design"
+.REG_VIF_POSTERIOR <- "it is not computed from a posterior"
+.REG_VIF_CATEGORY <- paste0(
+  "a term has one set of coefficients per category, and no single value ",
+  "is defined for it here"
+)
+.REG_VIF <- c(
+  lm = "yes",
+  glm = "yes",
+  negbin = "yes",
+  brglmFit = "yes",
+  logistf = "yes",
+  flic = "yes",
+  flac = "yes",
+  rlm = "yes",
+  lmrob = "yes",
+  glmrob = "yes",
+  nls = "its parameters are not the coefficients of predictors",
+  lm_robust = "yes",
+  iv_robust = "yes",
+  ivreg = "yes",
+  tobit = "yes",
+  rq = "yes",
+  fixest = "yes",
+  plm = "yes",
+  lmerMod = "yes",
+  glmerMod = "yes",
+  glmmTMB = "yes",
+  lme = "yes",
+  gls = "yes",
+  mmrm = "yes",
+  geeglm = "yes",
+  polr = "yes",
+  clm = "yes",
+  clmm = "yes",
+  multinom = .REG_VIF_CATEGORY,
+  mblogit = .REG_VIF_CATEGORY,
+  mlogit = "a term can have one coefficient per alternative, and no single value is defined for it here",
+  zeroinfl = "yes",
+  hurdle = "yes",
+  coxph = "yes",
+  survreg = "yes",
+  cph = "yes",
+  flexsurvreg = "yes",
+  svyglm = .REG_VIF_SURVEY,
+  svyolr = .REG_VIF_SURVEY,
+  svycoxph = .REG_VIF_SURVEY,
+  gam = "the collinearity of smooth terms is their concurvity, which `mgcv::concurvity()` measures",
+  betareg = "yes",
+  selection = "yes",
+  ols = "yes",
+  lrm = "yes",
+  Glm = "yes",
+  stanreg = .REG_VIF_POSTERIOR,
+  brmsfit = .REG_VIF_POSTERIOR
+)
+
+# The classes with a VIF, as the first class of a fit, so that a subclass
+# is not taken for its parent; an lmerTest fit is an lmerMod.
+.vif_classes <- function() {
+  c(names(.REG_VIF)[.REG_VIF == "yes"], "lmerModLmerTest")
 }
 
 # The fit statistics of a one-model table, one string per registry class:
@@ -1500,6 +1568,7 @@
     exponentiate = "Exponentiate",
     blocks = "Blocks",
     vcov = "vcov",
+    vif = "VIF",
     fit_stats_default = "Default fit statistics",
     fit_stats = "Fit statistics"
   )[names(reg)]
@@ -1782,7 +1851,9 @@
 #'   (the values of `vcov` the class accepts), `df` (the values of `df` the
 #'   class accepts, `none` with the reason otherwise), `ame_re` (the values
 #'   of `ame_re` the class takes for a fit with random effects, its default
-#'   first; `-` for a class without random effects), `fit_stats_default` (the
+#'   first; `-` for a class without random effects), `vif` (whether
+#'   `show_columns = "vif"` gives the class a variance inflation factor),
+#'   `fit_stats_default` (the
 #'   fit-statistic rows of a one-model table under the default
 #'   `show_fit_stats`, in their order) and `fit_stats` (the tokens of
 #'   `show_fit_stats` that give a row for one model; the change tokens,

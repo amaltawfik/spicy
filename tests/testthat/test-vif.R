@@ -2,10 +2,11 @@
 # R/regression_vif.R), the generalized VIF of Fox and Monette (1992) raised
 # to 1 / df.
 #
-# Every class the token is open for is checked against an independent
+# The classes of this file are checked against an independent
 # reference recomputed in the test: `car::vif()`, whose GVIF^(1/(2 df)) is
 # the square root of the value, or `performance::check_collinearity()`,
-# whose SE factor is, where car has no method for the class.
+# whose SE factor is, where car has no method for the class. The other
+# classes, and those without VIF, are in test-vif_classes.R.
 
 # One data frame for every class: a factor of four levels, correlated
 # predictors, eight groups, and an outcome of each type.
@@ -542,7 +543,7 @@ test_that("the VIF of a fit that lost its data or its variance is undefined", {
     keep.data = FALSE
   )
   rm(hidden)
-  expect_match(.vif_of_fit(lost)$reason, "cannot be found")
+  expect_match(.vif_of_fit(lost)$reason, "cannot be read")
   d <- .vif_data()
   fit <- glm(bin ~ x + z, binomial, d)
   fit$qr$qr[] <- Inf
@@ -601,7 +602,6 @@ test_that("a zero-inflation part and strata add no VIF row", {
 
 test_that("a class without VIF is refused, or left empty beside another", {
   skip_on_cran()
-  skip_if_not_installed("MASS")
   skip_if_not_installed("survey")
   skip_if_not_installed("broom")
   d <- .vif_data()
@@ -613,19 +613,18 @@ test_that("a class without VIF is refused, or left empty beside another", {
       class = "spicy_invalid_input"
     )
   }
-  rlm <- MASS::rlm(y ~ x + z, d)
-  refused(rlm, "rlm")
   des <- survey::svydesign(ids = ~1, weights = ~1, data = d)
-  refused(survey::svyglm(y ~ x + z, design = des), "svyglm")
+  svy <- survey::svyglm(y ~ x + z, design = des)
+  refused(svy, "svyglm")
   expect_warning(
-    tbl <- .vif_table(list(lm(y ~ x + z, d), rlm)),
-    "not computed for model 2 (class `rlm`): its cells are left empty",
+    tbl <- .vif_table(list(lm(y ~ x + z, d), svy)),
+    "not computed for model 2 (class `svyglm`): its cells are left empty",
     fixed = TRUE,
     class = "spicy_undefined_stat"
   )
   expect_identical(unique(.vif_rows(tbl)$model_id), "M1")
   expect_warning(
-    .vif_table(list(rlm, lm(y ~ x + z, d), rlm)),
+    .vif_table(list(svy, lm(y ~ x + z, d), svy)),
     "their cells are left empty",
     class = "spicy_undefined_stat"
   )

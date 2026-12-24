@@ -12,7 +12,9 @@ A data frame with one row per supported engine and columns
 (the values of \code{vcov} the class accepts), \code{df} (the values of \code{df} the
 class accepts, \code{none} with the reason otherwise), \code{ame_re} (the values
 of \code{ame_re} the class takes for a fit with random effects, its default
-first; \code{-} for a class without random effects), \code{fit_stats_default} (the
+first; \code{-} for a class without random effects), \code{vif} (whether
+\code{show_columns = "vif"} gives the class a variance inflation factor),
+\code{fit_stats_default} (the
 fit-statistic rows of a one-model table under the default
 \code{show_fit_stats}, in their order) and \code{fit_stats} (the tokens of
 \code{show_fit_stats} that give a row for one model; the change tokens,
