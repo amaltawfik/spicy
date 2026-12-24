@@ -65,10 +65,14 @@ test_that("apply_p_adjust_to_frame_coefs – holm respects monotonicity within f
 
 test_that("apply_p_adjust_to_frame_coefs – adjusts B and AME independently", {
   skip_if_not_installed("marginaleffects")
-  raw <- mk_frame_coefs(
-    mpg ~ wt + cyl + am,
+  # Fitted here, where its data are found: marginaleffects warns once per
+  # session about a fit whose data it reads in the model frame.
+  fit <- lm(mpg ~ wt + cyl + am, data = mt)
+  raw <- spicy:::as_regression_frame(
+    fit,
+    model_id = "M1",
     show_columns = c("b", "se", "p", "ame")
-  )
+  )$coefs
   out <- spicy:::apply_p_adjust_to_frame_coefs(raw, "bonferroni")
 
   # B family
@@ -84,6 +88,7 @@ test_that("apply_p_adjust_to_frame_coefs – adjusts B and AME independently", {
     raw$term != "(Intercept)" &
     !raw$is_ref
   m_a <- sum(a_fam & !is.na(raw$p_value))
+  expect_gt(m_a, 0L)
 
   expect_equal(
     out$p_value[b_fam & !is.na(raw$p_value)],
