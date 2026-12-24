@@ -1390,6 +1390,9 @@ output may still change.
   - The AME cells stay empty, with a warning, when the data changed
     after the fit (rows dropped, values recoded). The AME were averaged
     over the new data.
+  - They also stay empty when the data of the model are no longer found
+    and a predictor enters it only through a term such as `I(abs(x))` or
+    `I(x == 1)`. The AME were computed on the values of the term.
   - A model fitted inside a function: the AME are averaged over the rows
     of the fit. Those of an
     [`ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html),

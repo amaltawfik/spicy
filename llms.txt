@@ -203,8 +203,10 @@ backend and are refused with a clear message when no valid backend
 exists.
 
 Models fitted on multiply imputed data sets, the object
-[`with()`](https://rdrr.io/r/base/with.html) returns from mice or mitml,
-are pooled into one table by Rubin’s rules.
+[`with()`](https://rdrr.io/r/base/with.html) returns from
+[mice](https://CRAN.R-project.org/package=mice) or
+[mitml](https://CRAN.R-project.org/package=mitml), are pooled into one
+table by Rubin’s rules.
 
 The full capability map (each family’s marginal-effects estimand,
 `exponentiate` semantics, robust-variance backends and
