@@ -546,7 +546,18 @@ test_that("the VIF of a fit that lost its data or its variance is undefined", {
   expect_match(.vif_of_fit(lost)$reason, "cannot be read")
   d <- .vif_data()
   fit <- glm(bin ~ x + z, binomial, d)
-  fit$qr$qr[] <- Inf
+  # The covariance is set in the mean model: what a damaged fit returns
+  # depends on the LAPACK of the platform.
+  m <- .vif_mean_model(fit)
+  expect_null(.vif_of_fit(fit)$reason)
+  nan <- m
+  nan$V[] <- NaN
+  local_mocked_bindings(.vif_mean_model = function(fit) nan)
+  expect_match(.vif_of_fit(fit)$reason, "covariance matrix .* not finite")
+  # Every correlation equal to 1: the determinant is exactly 0.
+  ones <- m
+  ones$V[] <- 1
+  local_mocked_bindings(.vif_mean_model = function(fit) ones)
   expect_match(.vif_of_fit(fit)$reason, "covariance matrix .* singular")
 })
 

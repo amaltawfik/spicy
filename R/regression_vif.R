@@ -463,6 +463,12 @@
     return(none("the model has fewer than two terms"))
   }
   V <- m$V[nm, nm, drop = FALSE]
+  # chol() fails on a matrix of NaN with one LAPACK and returns NaN with
+  # another: the values are tested here, before and after it.
+  singular <- "the covariance matrix of the coefficients is singular or not finite"
+  if (!all(is.finite(V))) {
+    return(none(singular))
+  }
   # The logarithm of the determinant of a block of the correlation matrix.
   log_det <- function(R, i) {
     2 * sum(log(diag(chol(R[i, i, drop = FALSE]))))
@@ -479,8 +485,8 @@
     },
     error = function(e) NULL
   )
-  if (is.null(log_gvif)) {
-    return(none("the covariance matrix of the coefficients is singular"))
+  if (is.null(log_gvif) || !all(is.finite(log_gvif))) {
+    return(none(singular))
   }
   df <- tabulate(asgn)[terms_k]
   inter <- .vif_interacting(m$terms)[terms_k]
