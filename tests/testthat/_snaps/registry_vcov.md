@@ -771,9 +771,15 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `lmerMod` models.
-        i This class supports: classical, CR0, CR1, CR2, CR3. See ?table_regression_mixed.
-      Received by 2:
-        vcov = "CR1S": lmer, lmer_ml
+        i This class supports: classical, CR0, CR1, CR2, CR3, kenward-roger. See ?table_regression_mixed.
+      Received by 1:
+        vcov = "CR1S": lmer
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR1S"` is not available for `lmerMod` models.
+        i This fit supports: classical, CR0, CR1, CR2, CR3. Its class also supports kenward-roger (no kenward-roger for a fit by ML, with weights or with a structured covariance). See ?table_regression_mixed.
+      Received by 1:
+        vcov = "CR1S": lmer_ml
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `lmrob` models.
@@ -1838,9 +1844,15 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `lmerMod` models.
-        i This class supports: classical, CR0, CR1, CR2, CR3. See ?table_regression_mixed.
-      Received by 2:
-        vcov = "HC0": lmer, lmer_ml
+        i This class supports: classical, CR0, CR1, CR2, CR3, kenward-roger. See ?table_regression_mixed.
+      Received by 1:
+        vcov = "HC0": lmer
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC0"` is not available for `lmerMod` models.
+        i This fit supports: classical, CR0, CR1, CR2, CR3. Its class also supports kenward-roger (no kenward-roger for a fit by ML, with weights or with a structured covariance). See ?table_regression_mixed.
+      Received by 1:
+        vcov = "HC0": lmer_ml
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `lmrob` models.
@@ -2198,9 +2210,15 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `lmerMod` models.
-        i This class supports: classical, CR0, CR1, CR2, CR3. See ?table_regression_mixed.
-      Received by 2:
-        vcov = "HC1": lmer, lmer_ml
+        i This class supports: classical, CR0, CR1, CR2, CR3, kenward-roger. See ?table_regression_mixed.
+      Received by 1:
+        vcov = "HC1": lmer
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC1"` is not available for `lmerMod` models.
+        i This fit supports: classical, CR0, CR1, CR2, CR3. Its class also supports kenward-roger (no kenward-roger for a fit by ML, with weights or with a structured covariance). See ?table_regression_mixed.
+      Received by 1:
+        vcov = "HC1": lmer_ml
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `lmrob` models.
@@ -2565,9 +2583,15 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `lmerMod` models.
-        i This class supports: classical, CR0, CR1, CR2, CR3. See ?table_regression_mixed.
-      Received by 2:
-        vcov = "HC2": lmer, lmer_ml
+        i This class supports: classical, CR0, CR1, CR2, CR3, kenward-roger. See ?table_regression_mixed.
+      Received by 1:
+        vcov = "HC2": lmer
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC2"` is not available for `lmerMod` models.
+        i This fit supports: classical, CR0, CR1, CR2, CR3. Its class also supports kenward-roger (no kenward-roger for a fit by ML, with weights or with a structured covariance). See ?table_regression_mixed.
+      Received by 1:
+        vcov = "HC2": lmer_ml
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `lmrob` models.
@@ -2932,9 +2956,15 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `lmerMod` models.
-        i This class supports: classical, CR0, CR1, CR2, CR3. See ?table_regression_mixed.
-      Received by 2:
-        vcov = "HC3": lmer, lmer_ml
+        i This class supports: classical, CR0, CR1, CR2, CR3, kenward-roger. See ?table_regression_mixed.
+      Received by 1:
+        vcov = "HC3": lmer
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC3"` is not available for `lmerMod` models.
+        i This fit supports: classical, CR0, CR1, CR2, CR3. Its class also supports kenward-roger (no kenward-roger for a fit by ML, with weights or with a structured covariance). See ?table_regression_mixed.
+      Received by 1:
+        vcov = "HC3": lmer_ml
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `lmrob` models.
@@ -3299,9 +3329,15 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `lmerMod` models.
-        i This class supports: classical, CR0, CR1, CR2, CR3. See ?table_regression_mixed.
-      Received by 2:
-        vcov = "HC4": lmer, lmer_ml
+        i This class supports: classical, CR0, CR1, CR2, CR3, kenward-roger. See ?table_regression_mixed.
+      Received by 1:
+        vcov = "HC4": lmer
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC4"` is not available for `lmerMod` models.
+        i This fit supports: classical, CR0, CR1, CR2, CR3. Its class also supports kenward-roger (no kenward-roger for a fit by ML, with weights or with a structured covariance). See ?table_regression_mixed.
+      Received by 1:
+        vcov = "HC4": lmer_ml
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `lmrob` models.
@@ -3666,9 +3702,15 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `lmerMod` models.
-        i This class supports: classical, CR0, CR1, CR2, CR3. See ?table_regression_mixed.
-      Received by 2:
-        vcov = "HC5": lmer, lmer_ml
+        i This class supports: classical, CR0, CR1, CR2, CR3, kenward-roger. See ?table_regression_mixed.
+      Received by 1:
+        vcov = "HC5": lmer
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC5"` is not available for `lmerMod` models.
+        i This fit supports: classical, CR0, CR1, CR2, CR3. Its class also supports kenward-roger (no kenward-roger for a fit by ML, with weights or with a structured covariance). See ?table_regression_mixed.
+      Received by 1:
+        vcov = "HC5": lmer_ml
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `lmrob` models.
@@ -4040,9 +4082,15 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `lmerMod` models.
-        i This class supports: classical, CR0, CR1, CR2, CR3. See ?table_regression_mixed.
-      Received by 2:
-        vcov = "bootstrap": lmer, lmer_ml
+        i This class supports: classical, CR0, CR1, CR2, CR3, kenward-roger. See ?table_regression_mixed.
+      Received by 1:
+        vcov = "bootstrap": lmer
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "bootstrap"` is not available for `lmerMod` models.
+        i This fit supports: classical, CR0, CR1, CR2, CR3. Its class also supports kenward-roger (no kenward-roger for a fit by ML, with weights or with a structured covariance). See ?table_regression_mixed.
+      Received by 1:
+        vcov = "bootstrap": lmer_ml
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `lmrob` models.
@@ -4413,9 +4461,15 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `lmerMod` models.
-        i This class supports: classical, CR0, CR1, CR2, CR3. See ?table_regression_mixed.
-      Received by 2:
-        vcov = "iid": lmer, lmer_ml
+        i This class supports: classical, CR0, CR1, CR2, CR3, kenward-roger. See ?table_regression_mixed.
+      Received by 1:
+        vcov = "iid": lmer
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "iid"` is not available for `lmerMod` models.
+        i This fit supports: classical, CR0, CR1, CR2, CR3. Its class also supports kenward-roger (no kenward-roger for a fit by ML, with weights or with a structured covariance). See ?table_regression_mixed.
+      Received by 1:
+        vcov = "iid": lmer_ml
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `lmrob` models.
@@ -4775,9 +4829,15 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `lmerMod` models.
-        i This class supports: classical, CR0, CR1, CR2, CR3. See ?table_regression_mixed.
-      Received by 2:
-        vcov = "jackknife": lmer, lmer_ml
+        i This class supports: classical, CR0, CR1, CR2, CR3, kenward-roger. See ?table_regression_mixed.
+      Received by 1:
+        vcov = "jackknife": lmer
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "jackknife"` is not available for `lmerMod` models.
+        i This fit supports: classical, CR0, CR1, CR2, CR3. Its class also supports kenward-roger (no kenward-roger for a fit by ML, with weights or with a structured covariance). See ?table_regression_mixed.
+      Received by 1:
+        vcov = "jackknife": lmer_ml
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `lmrob` models.
@@ -4975,6 +5035,419 @@
         vcov = "jackknife": plm_weighted
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `Glm` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This class supports: classical, CR0. See ?table_regression.
+      Received by 1:
+        vcov = "kenward-roger": rms_Glm_xy
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `Glm` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
+      Received by 2:
+        vcov = "kenward-roger": rms_Glm, rms_Glm_logit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `bam` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This class supports: classical, CR1. See ?table_regression.
+      Received by 1:
+        vcov = "kenward-roger": bam
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `betareg` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This class supports: classical, CR1. See ?table_regression.
+      Received by 1:
+        vcov = "kenward-roger": betareg
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `brglmFit` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This class supports: classical. See ?table_regression.
+      Received by 2:
+        vcov = "kenward-roger": brglm_mean, brglm_ml
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `clm` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This class supports: classical, CR1. See ?table_regression_ordinal.
+      Received by 1:
+        vcov = "kenward-roger": clm
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `clmm` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This class supports: classical. See ?table_regression_ordinal.
+      Received by 1:
+        vcov = "kenward-roger": clmm
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `coxph` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This class supports: classical, CR0. See ?table_regression_survival.
+      Received by 3:
+        vcov = "kenward-roger": coxph, coxph_cluster, coxph_strata
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `cph` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This class supports: classical, CR0. See ?table_regression_survival.
+      Received by 1:
+        vcov = "kenward-roger": cph_xy
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `cph` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression_survival.
+      Received by 1:
+        vcov = "kenward-roger": cph
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `fixest` models.
+        i fixest computes its own standard errors, which spicy reports unchanged; the footer names the estimator the fit carries.
+        i Choose it through fixest: at estimation with `fixest::feols(..., vcov = ~cluster_var)` or `vcov = "hetero"`, or afterwards with `summary(fit, vcov = ~cluster_var)`.
+      Received by 6:
+        vcov = "kenward-roger": fenegbin, feols, feols_iv, feols_nofe, fepois,
+            fepois_nofe
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `flac` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "kenward-roger": flac
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `flexsurvreg` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This class supports: classical. See ?table_regression_survival.
+      Received by 1:
+        vcov = "kenward-roger": flexsurvreg
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `flic` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "kenward-roger": flic
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `gam` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This class supports: classical, CR1. See ?table_regression.
+      Received by 3:
+        vcov = "kenward-roger": gam, gam_logit, gam_nb
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `gam` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This fit supports: classical. Its class also supports CR1 (classical only for an mgcv extended family other than nb). See ?table_regression.
+      Received by 1:
+        vcov = "kenward-roger": gam_betar
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `geeglm` models.
+        i GEE inference is robust by construction: the fit's own sandwich standard errors, clustered on its `id =` variable, are the default display.
+        i To change the estimator, refit with geeglm's `std.err =` option ("san.se", "jack", "j1s", "fij"); spicy reads the fit's choice.
+      Received by 1:
+        vcov = "kenward-roger": geeglm
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `glm` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This class supports: classical, HC0, HC1, HC2, HC3, HC4, HC5, CR0, CR1, CR2, CR3, bootstrap, jackknife. See ?table_regression.
+      Received by 6:
+        vcov = "kenward-roger": glm_gamma, glm_gaussian, glm_logit, glm_poisson,
+            glm_probit, glm_quasi
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `glmerMod` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This class supports: classical. See ?table_regression_mixed.
+      Received by 2:
+        vcov = "kenward-roger": glmer, glmer_nb
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `glmrob` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "kenward-roger": glmrob
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `gls` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This class supports: classical. See ?table_regression_mixed.
+      Received by 1:
+        vcov = "kenward-roger": gls
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `hurdle` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This class supports: classical, CR1. See ?table_regression_counts.
+      Received by 1:
+        vcov = "kenward-roger": hurdle
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `hurdle` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This fit supports: classical. Its class also supports CR1 (classical only for a negative-binomial part). See ?table_regression_counts.
+      Received by 1:
+        vcov = "kenward-roger": hurdle_negbin
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `iv_robust` models.
+        i estimatr fixes the variance estimator at fit time and spicy reports the fit's own standard errors unchanged.
+        i Refit with the standard errors you want: `estimatr::iv_robust(..., se_type = "HC3")`, or `se_type = "CR2"` with `clusters =`.
+      Received by 1:
+        vcov = "kenward-roger": iv_robust
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `ivreg` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This class supports: classical, HC0, HC1, CR0, CR1, CR2, CR3, CR1S. See ?table_regression_robust.
+      Received by 1:
+        vcov = "kenward-roger": ivreg
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `lm_robust` models.
+        i estimatr fixes the variance estimator at fit time and spicy reports the fit's own standard errors unchanged.
+        i Refit with the standard errors you want: `estimatr::lm_robust(..., se_type = "HC3")`, or `se_type = "CR2"` with `clusters =`.
+      Received by 2:
+        vcov = "kenward-roger": lm_robust, lm_robust_fe
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `lm` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This class supports: classical, HC0, HC1, HC2, HC3, HC4, HC5, CR0, CR1, CR2, CR3, CR1S, bootstrap, jackknife. See ?table_regression.
+      Received by 2:
+        vcov = "kenward-roger": lm, lm_weighted
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `lme` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This class supports: classical, CR0, CR1, CR2, CR3. See ?table_regression_mixed.
+      Received by 1:
+        vcov = "kenward-roger": lme
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `lme` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This fit supports: classical. Its class also supports CR0, CR1, CR2, CR3 (classical only with contrasts other than the session's). See ?table_regression_mixed.
+      Received by 1:
+        vcov = "kenward-roger": lme_contrasts
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `lmrob` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "kenward-roger": lmrob
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `logistf` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This class supports: classical. See ?table_regression.
+      Received by 2:
+        vcov = "kenward-roger": logistf, logistf_wald
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `lrm` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This class supports: classical, CR0. See ?table_regression.
+      Received by 2:
+        vcov = "kenward-roger": lrm_robcov, lrm_xy
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `lrm` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
+      Received by 2:
+        vcov = "kenward-roger": lrm, lrm_ordinal
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `mblogit` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This class supports: classical. See ?table_regression_categorical.
+      Received by 1:
+        vcov = "kenward-roger": mblogit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `mlogit` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This class supports: classical, CR1. See ?table_regression_categorical.
+      Received by 1:
+        vcov = "kenward-roger": mlogit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `mmrm` models.
+        i The variance of an mmrm fit is chosen when the model is fitted, and the table shows the one the fit carries.
+        i Refit the model: `method = "Kenward-Roger"` gives the Kenward-Roger adjustment.
+      Received by 2:
+        vcov = "kenward-roger": mmrm, mmrm_empirical
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `multinom` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This class supports: classical, CR1. See ?table_regression_categorical.
+      Received by 1:
+        vcov = "kenward-roger": multinom
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `negbin` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This class supports: classical, HC0, HC1, HC2, HC3, HC4, HC5, CR0, CR1, CR2, CR3, bootstrap, jackknife. See ?table_regression.
+      Received by 1:
+        vcov = "kenward-roger": glm.nb
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `nls` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "kenward-roger": nls
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `ols` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This class supports: classical, CR0. See ?table_regression.
+      Received by 1:
+        vcov = "kenward-roger": ols_xy
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `ols` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
+      Received by 1:
+        vcov = "kenward-roger": ols
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `polr` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This class supports: classical, CR1. See ?table_regression_ordinal.
+      Received by 1:
+        vcov = "kenward-roger": polr
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `rlm` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "kenward-roger": rlm
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `rq` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This class supports: classical, nid, iid, ker, rank, bootstrap. See ?table_regression_robust.
+      Received by 1:
+        vcov = "kenward-roger": rq
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `selection` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "kenward-roger": selection
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `survreg` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This class supports: classical, CR1. See ?table_regression_survival.
+      Received by 3:
+        vcov = "kenward-roger": survreg, survreg_robust, survreg_strata
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `svycoxph` models.
+        i The fit's own design-based (Taylor / replicate) variance is already the robust variance for the declared design.
+        i To account for clustering, declare it in the design: survey::svydesign(ids = ~cluster, ...), then refit.
+      Received by 1:
+        vcov = "kenward-roger": svycoxph
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `svyglm` models.
+        i The fit's own design-based (Taylor / replicate) variance is already the robust variance for the declared design.
+        i To account for clustering, declare it in the design: survey::svydesign(ids = ~cluster, ...), then refit.
+      Received by 3:
+        vcov = "kenward-roger": svyglm, svyglm_binomial, svyglm_quasibinomial
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `svyolr` models.
+        i The fit's own design-based (Taylor / replicate) variance is already the robust variance for the declared design.
+        i To account for clustering, declare it in the design: survey::svydesign(ids = ~cluster, ...), then refit.
+      Received by 1:
+        vcov = "kenward-roger": svyolr
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `tobit` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This class supports: classical, CR1. See ?table_regression_robust.
+      Received by 1:
+        vcov = "kenward-roger": tobit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `zeroinfl` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This class supports: classical, CR1. See ?table_regression_counts.
+      Received by 1:
+        vcov = "kenward-roger": zeroinfl
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `zeroinfl` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This fit supports: classical. Its class also supports CR1 (classical only for a negative-binomial part). See ?table_regression_counts.
+      Received by 1:
+        vcov = "kenward-roger": zeroinfl_negbin
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for a `clm` fit with a scale or nominal component.
+        i `ordinal` provides no estimating functions for the scale / nominal parts, so no sandwich can be built. A plain proportional-odds `clm` supports "CR1" with `cluster`.
+        i Use the model-based default, or refit without `scale` / `nominal`.
+      Received by 2:
+        vcov = "kenward-roger": clm_nominal, clm_scale
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for this `glmmTMB` fit.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+      Received by 9:
+        vcov = "kenward-roger": glmmTMB, glmmTMB_beta, glmmTMB_disp,
+            glmmTMB_hurdle, glmmTMB_nbinom1, glmmTMB_nbinom2, glmmTMB_ordinal,
+            glmmTMB_reml, glmmTMB_zi
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for this `lmerMod` fit.
+        i The Kenward-Roger method is defined for a fit by REML, and this one is by maximum likelihood.
+        i Refit with `REML = TRUE`, the default of `lmer()`.
+      Received by 1:
+        vcov = "kenward-roger": lmer_ml
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for this panel model (`plm`).
+        i This class supports: classical, CR0, CR1, CR2, CR3, CR1S.
+      Received by 5:
+        vcov = "kenward-roger": plm_fd, plm_pooling, plm_random, plm_twoways,
+            plm_within
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for this panel model (`plm`).
+        i This fit supports: classical, CR0, CR1, CR1S. Its class also supports CR2, CR3 (no CR2 or CR3 for an IV fit).
+      Received by 1:
+        vcov = "kenward-roger": plm_iv
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for this panel model (`plm`).
+        i This fit supports: classical, CR1S. Its class also supports CR0, CR1, CR2, CR3 (no CR0, CR1, CR2 or CR3 for a weighted within fit).
+      Received by 1:
+        vcov = "kenward-roger": plm_weighted
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for this panel model (`plm`).
+        i This fit supports: classical. Its class also supports CR0, CR1, CR2, CR3, CR1S (classical only for a between model or a model with random individual and time effects).
+      Received by 1:
+        vcov = "kenward-roger": plm_between
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `Glm` models.
         i This class supports: classical, CR0. See ?table_regression.
       Received by 1:
@@ -5155,9 +5628,15 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `lmerMod` models.
-        i This class supports: classical, CR0, CR1, CR2, CR3. See ?table_regression_mixed.
-      Received by 2:
-        vcov = "ker": lmer, lmer_ml
+        i This class supports: classical, CR0, CR1, CR2, CR3, kenward-roger. See ?table_regression_mixed.
+      Received by 1:
+        vcov = "ker": lmer
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "ker"` is not available for `lmerMod` models.
+        i This fit supports: classical, CR0, CR1, CR2, CR3. Its class also supports kenward-roger (no kenward-roger for a fit by ML, with weights or with a structured covariance). See ?table_regression_mixed.
+      Received by 1:
+        vcov = "ker": lmer_ml
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `lmrob` models.
@@ -5527,9 +6006,15 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `lmerMod` models.
-        i This class supports: classical, CR0, CR1, CR2, CR3. See ?table_regression_mixed.
-      Received by 2:
-        vcov = "nid": lmer, lmer_ml
+        i This class supports: classical, CR0, CR1, CR2, CR3, kenward-roger. See ?table_regression_mixed.
+      Received by 1:
+        vcov = "nid": lmer
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "nid"` is not available for `lmerMod` models.
+        i This fit supports: classical, CR0, CR1, CR2, CR3. Its class also supports kenward-roger (no kenward-roger for a fit by ML, with weights or with a structured covariance). See ?table_regression_mixed.
+      Received by 1:
+        vcov = "nid": lmer_ml
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `lmrob` models.
@@ -5899,9 +6384,15 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `lmerMod` models.
-        i This class supports: classical, CR0, CR1, CR2, CR3. See ?table_regression_mixed.
-      Received by 2:
-        vcov = "rank": lmer, lmer_ml
+        i This class supports: classical, CR0, CR1, CR2, CR3, kenward-roger. See ?table_regression_mixed.
+      Received by 1:
+        vcov = "rank": lmer
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "rank"` is not available for `lmerMod` models.
+        i This fit supports: classical, CR0, CR1, CR2, CR3. Its class also supports kenward-roger (no kenward-roger for a fit by ML, with weights or with a structured covariance). See ?table_regression_mixed.
+      Received by 1:
+        vcov = "rank": lmer_ml
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `lmrob` models.
@@ -6293,6 +6784,20 @@
         vcov = "jackknife": stanreg
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not defined for Bayesian fits (`brmsfit`).
+        i A posterior has no sandwich analog: the displayed uncertainty comes from the posterior draws, not from an estimating equation.
+        i Model the clustering or heteroskedasticity instead (rstanarm::stan_glmer(), brms group-level or distributional terms).
+      Received by 1:
+        vcov = "kenward-roger": brmsfit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not defined for Bayesian fits (`stanreg`).
+        i A posterior has no sandwich analog: the displayed uncertainty comes from the posterior draws, not from an estimating equation.
+        i Model the clustering or heteroskedasticity instead (rstanarm::stan_glmer(), brms group-level or distributional terms).
+      Received by 1:
+        vcov = "kenward-roger": stanreg
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not defined for Bayesian fits (`brmsfit`).
         i A posterior has no sandwich analog: the displayed uncertainty comes from the posterior draws, not from an estimating equation.
         i Model the clustering or heteroskedasticity instead (rstanarm::stan_glmer(), brms group-level or distributional terms).
@@ -6550,9 +7055,15 @@
       ----
       error: spicy_invalid_input, spicy_error
         Unknown `vcov` type(s): "HC9".
-        i Valid types for `lmerMod`: "classical", "CR0", "CR1", "CR2", "CR3".
-      Received by 2:
-        vcov = "HC9": lmer, lmer_ml
+        i Valid types for `lmerMod`: "classical", "CR0", "CR1", "CR2", "CR3", "kenward-roger".
+      Received by 1:
+        vcov = "HC9": lmer
+      ----
+      error: spicy_invalid_input, spicy_error
+        Unknown `vcov` type(s): "HC9".
+        i Valid types for `lmerMod`: "classical", "CR0", "CR1", "CR2", "CR3". Its class also supports kenward-roger (no kenward-roger for a fit by ML, with weights or with a structured covariance).
+      Received by 1:
+        vcov = "HC9": lmer_ml
       ----
       error: spicy_invalid_input, spicy_error
         Unknown `vcov` type(s): "HC9".

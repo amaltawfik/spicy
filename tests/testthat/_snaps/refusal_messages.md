@@ -1932,91 +1932,91 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_f"` in `show_columns` is not defined for this model class (`coxph`).
-        i `"partial_f"` is the partial F of an `lm` and of a `glm` whose dispersion is estimated (gaussian, Gamma, inverse Gaussian, Tweedie, `negative.binomial(theta)` fitted by `glm()`, the quasi families), the F that `anova(reduced, full, test = "F")` reports.
+        i `"partial_f"` is the partial F of an `lm` and of a `glm` whose dispersion is estimated (gaussian, Gamma, inverse Gaussian, Tweedie, `negative.binomial(theta)` fitted by `glm()`, the quasi families), the F that `anova(reduced, full, test = "F")` reports, and of an `lmer()` fit under `vcov = "kenward-roger"`.
         i Use `"partial_chi2"`.
       Received by 1:
         show_columns = "partial_f": coxph
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_f"` in `show_columns` is not defined for this model class (`glm`, binomial).
-        i `"partial_f"` is the partial F of an `lm` and of a `glm` whose dispersion is estimated (gaussian, Gamma, inverse Gaussian, Tweedie, `negative.binomial(theta)` fitted by `glm()`, the quasi families), the F that `anova(reduced, full, test = "F")` reports.
+        i `"partial_f"` is the partial F of an `lm` and of a `glm` whose dispersion is estimated (gaussian, Gamma, inverse Gaussian, Tweedie, `negative.binomial(theta)` fitted by `glm()`, the quasi families), the F that `anova(reduced, full, test = "F")` reports, and of an `lmer()` fit under `vcov = "kenward-roger"`.
         i Use `"partial_chi2"`.
       Received by 2:
         show_columns = "partial_f": glm_logit, glm_probit
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_f"` in `show_columns` is not defined for this model class (`glm`, poisson).
-        i `"partial_f"` is the partial F of an `lm` and of a `glm` whose dispersion is estimated (gaussian, Gamma, inverse Gaussian, Tweedie, `negative.binomial(theta)` fitted by `glm()`, the quasi families), the F that `anova(reduced, full, test = "F")` reports.
+        i `"partial_f"` is the partial F of an `lm` and of a `glm` whose dispersion is estimated (gaussian, Gamma, inverse Gaussian, Tweedie, `negative.binomial(theta)` fitted by `glm()`, the quasi families), the F that `anova(reduced, full, test = "F")` reports, and of an `lmer()` fit under `vcov = "kenward-roger"`.
         i Use `"partial_chi2"`.
       Received by 1:
         show_columns = "partial_f": glm_poisson
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_f"` in `show_columns` is not defined for this model class (`glmerMod`).
-        i `"partial_f"` is the partial F of an `lm` and of a `glm` whose dispersion is estimated (gaussian, Gamma, inverse Gaussian, Tweedie, `negative.binomial(theta)` fitted by `glm()`, the quasi families), the F that `anova(reduced, full, test = "F")` reports.
+        i `"partial_f"` is the partial F of an `lm` and of a `glm` whose dispersion is estimated (gaussian, Gamma, inverse Gaussian, Tweedie, `negative.binomial(theta)` fitted by `glm()`, the quasi families), the F that `anova(reduced, full, test = "F")` reports, and of an `lmer()` fit under `vcov = "kenward-roger"`.
         i Use `"partial_chi2"`.
       Received by 1:
         show_columns = "partial_f": glmer
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_f"` in `show_columns` is not defined for this model class (`glmmTMB`).
-        i `"partial_f"` is the partial F of an `lm` and of a `glm` whose dispersion is estimated (gaussian, Gamma, inverse Gaussian, Tweedie, `negative.binomial(theta)` fitted by `glm()`, the quasi families), the F that `anova(reduced, full, test = "F")` reports.
+        i `"partial_f"` is the partial F of an `lm` and of a `glm` whose dispersion is estimated (gaussian, Gamma, inverse Gaussian, Tweedie, `negative.binomial(theta)` fitted by `glm()`, the quasi families), the F that `anova(reduced, full, test = "F")` reports, and of an `lmer()` fit under `vcov = "kenward-roger"`.
         i Use `"partial_chi2"`.
       Received by 1:
         show_columns = "partial_f": glmmTMB
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_f"` in `show_columns` is not defined for this model class (`lme`).
-        i `"partial_f"` is the partial F of an `lm` and of a `glm` whose dispersion is estimated (gaussian, Gamma, inverse Gaussian, Tweedie, `negative.binomial(theta)` fitted by `glm()`, the quasi families), the F that `anova(reduced, full, test = "F")` reports.
+        i `"partial_f"` is the partial F of an `lm` and of a `glm` whose dispersion is estimated (gaussian, Gamma, inverse Gaussian, Tweedie, `negative.binomial(theta)` fitted by `glm()`, the quasi families), the F that `anova(reduced, full, test = "F")` reports, and of an `lmer()` fit under `vcov = "kenward-roger"`.
         i Use `"partial_chi2"`.
       Received by 1:
         show_columns = "partial_f": lme
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_f"` in `show_columns` is not defined for this model class (`lmerMod`).
-        i `"partial_f"` is the partial F of an `lm` and of a `glm` whose dispersion is estimated (gaussian, Gamma, inverse Gaussian, Tweedie, `negative.binomial(theta)` fitted by `glm()`, the quasi families), the F that `anova(reduced, full, test = "F")` reports.
+        i `"partial_f"` is the partial F of an `lm` and of a `glm` whose dispersion is estimated (gaussian, Gamma, inverse Gaussian, Tweedie, `negative.binomial(theta)` fitted by `glm()`, the quasi families), the F that `anova(reduced, full, test = "F")` reports, and of an `lmer()` fit under `vcov = "kenward-roger"`.
         i Use `"partial_chi2"`.
       Received by 1:
         show_columns = "partial_f": lmer
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_f"` in `show_columns` is not defined for this model class (`logistf`).
-        i `"partial_f"` is the partial F of an `lm` and of a `glm` whose dispersion is estimated (gaussian, Gamma, inverse Gaussian, Tweedie, `negative.binomial(theta)` fitted by `glm()`, the quasi families), the F that `anova(reduced, full, test = "F")` reports.
+        i `"partial_f"` is the partial F of an `lm` and of a `glm` whose dispersion is estimated (gaussian, Gamma, inverse Gaussian, Tweedie, `negative.binomial(theta)` fitted by `glm()`, the quasi families), the F that `anova(reduced, full, test = "F")` reports, and of an `lmer()` fit under `vcov = "kenward-roger"`.
         i Use `"partial_chi2"`.
       Received by 1:
         show_columns = "partial_f": logistf
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_f"` in `show_columns` is not defined for this model class (`mmrm`).
-        i `"partial_f"` is the partial F of an `lm` and of a `glm` whose dispersion is estimated (gaussian, Gamma, inverse Gaussian, Tweedie, `negative.binomial(theta)` fitted by `glm()`, the quasi families), the F that `anova(reduced, full, test = "F")` reports.
+        i `"partial_f"` is the partial F of an `lm` and of a `glm` whose dispersion is estimated (gaussian, Gamma, inverse Gaussian, Tweedie, `negative.binomial(theta)` fitted by `glm()`, the quasi families), the F that `anova(reduced, full, test = "F")` reports, and of an `lmer()` fit under `vcov = "kenward-roger"`.
         i Use `"partial_chi2"`.
       Received by 1:
         show_columns = "partial_f": mmrm
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_f"` in `show_columns` is not defined for this model class (`negbin`, Negative Binomial).
-        i `"partial_f"` is the partial F of an `lm` and of a `glm` whose dispersion is estimated (gaussian, Gamma, inverse Gaussian, Tweedie, `negative.binomial(theta)` fitted by `glm()`, the quasi families), the F that `anova(reduced, full, test = "F")` reports.
+        i `"partial_f"` is the partial F of an `lm` and of a `glm` whose dispersion is estimated (gaussian, Gamma, inverse Gaussian, Tweedie, `negative.binomial(theta)` fitted by `glm()`, the quasi families), the F that `anova(reduced, full, test = "F")` reports, and of an `lmer()` fit under `vcov = "kenward-roger"`.
         i Use `"partial_chi2"`.
       Received by 1:
         show_columns = "partial_f": glm.nb
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_f"` in `show_columns` is not defined for this model class (`polr`).
-        i `"partial_f"` is the partial F of an `lm` and of a `glm` whose dispersion is estimated (gaussian, Gamma, inverse Gaussian, Tweedie, `negative.binomial(theta)` fitted by `glm()`, the quasi families), the F that `anova(reduced, full, test = "F")` reports.
+        i `"partial_f"` is the partial F of an `lm` and of a `glm` whose dispersion is estimated (gaussian, Gamma, inverse Gaussian, Tweedie, `negative.binomial(theta)` fitted by `glm()`, the quasi families), the F that `anova(reduced, full, test = "F")` reports, and of an `lmer()` fit under `vcov = "kenward-roger"`.
         i Use `"partial_chi2"`.
       Received by 1:
         show_columns = "partial_f": polr
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_f"` in `show_columns` is not defined for this model class (`survreg`).
-        i `"partial_f"` is the partial F of an `lm` and of a `glm` whose dispersion is estimated (gaussian, Gamma, inverse Gaussian, Tweedie, `negative.binomial(theta)` fitted by `glm()`, the quasi families), the F that `anova(reduced, full, test = "F")` reports.
+        i `"partial_f"` is the partial F of an `lm` and of a `glm` whose dispersion is estimated (gaussian, Gamma, inverse Gaussian, Tweedie, `negative.binomial(theta)` fitted by `glm()`, the quasi families), the F that `anova(reduced, full, test = "F")` reports, and of an `lmer()` fit under `vcov = "kenward-roger"`.
         i Use `"partial_chi2"`.
       Received by 1:
         show_columns = "partial_f": survreg
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_f"` in `show_columns` is not defined for this model class (`tobit`).
-        i `"partial_f"` is the partial F of an `lm` and of a `glm` whose dispersion is estimated (gaussian, Gamma, inverse Gaussian, Tweedie, `negative.binomial(theta)` fitted by `glm()`, the quasi families), the F that `anova(reduced, full, test = "F")` reports.
+        i `"partial_f"` is the partial F of an `lm` and of a `glm` whose dispersion is estimated (gaussian, Gamma, inverse Gaussian, Tweedie, `negative.binomial(theta)` fitted by `glm()`, the quasi families), the F that `anova(reduced, full, test = "F")` reports, and of an `lmer()` fit under `vcov = "kenward-roger"`.
         i Use `"partial_chi2"`.
       Received by 1:
         show_columns = "partial_f": tobit
@@ -3473,8 +3473,15 @@
         `ci_method = "profile"` is not available for `lmerMod` fits.
         x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
         i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "CR0", "CR1", "CR2" or "CR3".
-      Received by 2:
-        ci_method = "profile": lmer, lmer_ml
+      Received by 1:
+        ci_method = "profile": lmer_ml
+      ----
+      error: spicy_invalid_input, spicy_error
+        `ci_method = "profile"` is not available for `lmerMod` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "CR0", "CR1", "CR2", "CR3" or "kenward-roger".
+      Received by 1:
+        ci_method = "profile": lmer
       ----
       error: spicy_invalid_input, spicy_error
         `ci_method = "profile"` is not available for `lmrob` fits.

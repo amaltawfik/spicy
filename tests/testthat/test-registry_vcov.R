@@ -26,6 +26,10 @@ vc_refused <- list(
     vcov = c("CR0", "CR1"),
     why = "glmmTMB's sandwich does not cover the cut-points"
   ),
+  lmer_ml = list(
+    vcov = "kenward-roger",
+    why = "the Kenward-Roger method is defined for a fit by REML"
+  ),
   lme_contrasts = list(
     vcov = c("CR0", "CR1", "CR2", "CR3"),
     why = "clubSandwich rebuilds the design with the session contrasts"
