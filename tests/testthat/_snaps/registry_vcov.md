@@ -72,7 +72,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR0"` is not available for `brglmFit` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 2:
         vcov = "CR0": brglm_mean, brglm_ml
       ----
@@ -98,7 +98,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR0"` is not available for `flac` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "CR0": flac
       ----
@@ -110,7 +110,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR0"` is not available for `flic` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "CR0": flic
       ----
@@ -143,7 +143,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR0"` is not available for `glmrob` models.
         i No cluster-robust variance is validated for this estimator: clubSandwich has no method for it and would compute the variance of a weighted least-squares fit.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "CR0": glmrob
       ----
@@ -177,13 +177,13 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR0"` is not available for `lmrob` models.
         i No cluster-robust variance is validated for this estimator: clubSandwich has no method for it and would compute the variance of a weighted least-squares fit.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_lm.
       Received by 1:
         vcov = "CR0": lmrob
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR0"` is not available for `logistf` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 2:
         vcov = "CR0": logistf, logistf_wald
       ----
@@ -230,7 +230,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR0"` is not available for `rlm` models.
         i clubSandwich has no `rlm` method: it would compute the cluster-robust variance of a least-squares fit.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_lm.
       Received by 1:
         vcov = "CR0": rlm
       ----
@@ -352,7 +352,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1"` is not available for `brglmFit` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 2:
         vcov = "CR1": brglm_mean, brglm_ml
       ----
@@ -392,7 +392,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1"` is not available for `flac` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "CR1": flac
       ----
@@ -404,7 +404,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1"` is not available for `flic` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "CR1": flic
       ----
@@ -430,7 +430,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1"` is not available for `glmrob` models.
         i No cluster-robust variance is validated for this estimator: clubSandwich has no method for it and would compute the variance of a weighted least-squares fit.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "CR1": glmrob
       ----
@@ -457,13 +457,13 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1"` is not available for `lmrob` models.
         i No cluster-robust variance is validated for this estimator: clubSandwich has no method for it and would compute the variance of a weighted least-squares fit.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_lm.
       Received by 1:
         vcov = "CR1": lmrob
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1"` is not available for `logistf` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 2:
         vcov = "CR1": logistf, logistf_wald
       ----
@@ -517,7 +517,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1"` is not available for `rlm` models.
         i clubSandwich has no `rlm` method: it would compute the cluster-robust variance of a least-squares fit.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_lm.
       Received by 1:
         vcov = "CR1": rlm
       ----
@@ -681,7 +681,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `flac` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "CR1S": flac
       ----
@@ -693,7 +693,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `flic` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "CR1S": flic
       ----
@@ -726,7 +726,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `glmrob` models.
         i No cluster-robust variance is validated for this estimator: clubSandwich has no method for it and would compute the variance of a weighted least-squares fit.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "CR1S": glmrob
       ----
@@ -784,13 +784,13 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `lmrob` models.
         i No cluster-robust variance is validated for this estimator: clubSandwich has no method for it and would compute the variance of a weighted least-squares fit.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_lm.
       Received by 1:
         vcov = "CR1S": lmrob
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `logistf` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 2:
         vcov = "CR1S": logistf, logistf_wald
       ----
@@ -865,7 +865,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `rlm` models.
         i clubSandwich has no `rlm` method: it would compute the cluster-robust variance of a least-squares fit.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_lm.
       Received by 1:
         vcov = "CR1S": rlm
       ----
@@ -1001,7 +1001,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `brglmFit` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 2:
         vcov = "CR2": brglm_mean, brglm_ml
       ----
@@ -1048,7 +1048,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `flac` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "CR2": flac
       ----
@@ -1060,7 +1060,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `flic` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "CR2": flic
       ----
@@ -1093,7 +1093,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `glmrob` models.
         i No cluster-robust variance is validated for this estimator: clubSandwich has no method for it and would compute the variance of a weighted least-squares fit.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "CR2": glmrob
       ----
@@ -1127,13 +1127,13 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `lmrob` models.
         i No cluster-robust variance is validated for this estimator: clubSandwich has no method for it and would compute the variance of a weighted least-squares fit.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_lm.
       Received by 1:
         vcov = "CR2": lmrob
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `logistf` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 2:
         vcov = "CR2": logistf, logistf_wald
       ----
@@ -1208,7 +1208,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `rlm` models.
         i clubSandwich has no `rlm` method: it would compute the cluster-robust variance of a least-squares fit.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_lm.
       Received by 1:
         vcov = "CR2": rlm
       ----
@@ -1359,7 +1359,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `brglmFit` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 2:
         vcov = "CR3": brglm_mean, brglm_ml
       ----
@@ -1406,7 +1406,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `flac` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "CR3": flac
       ----
@@ -1418,7 +1418,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `flic` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "CR3": flic
       ----
@@ -1451,7 +1451,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `glmrob` models.
         i No cluster-robust variance is validated for this estimator: clubSandwich has no method for it and would compute the variance of a weighted least-squares fit.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "CR3": glmrob
       ----
@@ -1485,13 +1485,13 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `lmrob` models.
         i No cluster-robust variance is validated for this estimator: clubSandwich has no method for it and would compute the variance of a weighted least-squares fit.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_lm.
       Received by 1:
         vcov = "CR3": lmrob
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `logistf` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 2:
         vcov = "CR3": logistf, logistf_wald
       ----
@@ -1566,7 +1566,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `rlm` models.
         i clubSandwich has no `rlm` method: it would compute the cluster-robust variance of a least-squares fit.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_lm.
       Received by 1:
         vcov = "CR3": rlm
       ----
@@ -1689,13 +1689,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `Glm` models.
-        i This class supports: classical, CR0. See ?table_regression.
+        i This class supports: classical, CR0. See ?table_regression_glm.
       Received by 1:
         vcov = "HC0": rms_Glm_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `Glm` models.
-        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression_glm.
       Received by 2:
         vcov = "HC0": rms_Glm, rms_Glm_logit
       ----
@@ -1713,7 +1713,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `brglmFit` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 2:
         vcov = "HC0": brglm_mean, brglm_ml
       ----
@@ -1756,7 +1756,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `flac` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "HC0": flac
       ----
@@ -1768,7 +1768,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `flic` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "HC0": flic
       ----
@@ -1800,7 +1800,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `glmrob` models.
         i sandwich has no score function for this robust estimator. The table shows the variance the fit computed.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "HC0": glmrob
       ----
@@ -1857,25 +1857,25 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `lmrob` models.
         i sandwich has no score function for this robust estimator. The table shows the variance the fit computed.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_lm.
       Received by 1:
         vcov = "HC0": lmrob
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `logistf` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 2:
         vcov = "HC0": logistf, logistf_wald
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `lrm` models.
-        i This class supports: classical, CR0. See ?table_regression.
+        i This class supports: classical, CR0. See ?table_regression_glm.
       Received by 2:
         vcov = "HC0": lrm_robcov, lrm_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `lrm` models.
-        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression_glm.
       Received by 2:
         vcov = "HC0": lrm, lrm_ordinal
       ----
@@ -1914,13 +1914,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `ols` models.
-        i This class supports: classical, CR0. See ?table_regression.
+        i This class supports: classical, CR0. See ?table_regression_lm.
       Received by 1:
         vcov = "HC0": ols_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `ols` models.
-        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression_lm.
       Received by 1:
         vcov = "HC0": ols
       ----
@@ -1933,7 +1933,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `rlm` models.
         i sandwich builds these estimators for `rlm` from its psi function and takes the leverages of HC2-HC5 from the last reweighted least-squares step. spicy has not validated them for an M-estimator.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_lm.
       Received by 1:
         vcov = "HC0": rlm
       ----
@@ -2055,13 +2055,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `Glm` models.
-        i This class supports: classical, CR0. See ?table_regression.
+        i This class supports: classical, CR0. See ?table_regression_glm.
       Received by 1:
         vcov = "HC1": rms_Glm_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `Glm` models.
-        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression_glm.
       Received by 2:
         vcov = "HC1": rms_Glm, rms_Glm_logit
       ----
@@ -2079,7 +2079,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `brglmFit` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 2:
         vcov = "HC1": brglm_mean, brglm_ml
       ----
@@ -2122,7 +2122,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `flac` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "HC1": flac
       ----
@@ -2134,7 +2134,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `flic` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "HC1": flic
       ----
@@ -2166,7 +2166,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `glmrob` models.
         i sandwich has no score function for this robust estimator. The table shows the variance the fit computed.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "HC1": glmrob
       ----
@@ -2223,25 +2223,25 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `lmrob` models.
         i sandwich has no score function for this robust estimator. The table shows the variance the fit computed.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_lm.
       Received by 1:
         vcov = "HC1": lmrob
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `logistf` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 2:
         vcov = "HC1": logistf, logistf_wald
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `lrm` models.
-        i This class supports: classical, CR0. See ?table_regression.
+        i This class supports: classical, CR0. See ?table_regression_glm.
       Received by 2:
         vcov = "HC1": lrm_robcov, lrm_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `lrm` models.
-        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression_glm.
       Received by 2:
         vcov = "HC1": lrm, lrm_ordinal
       ----
@@ -2280,13 +2280,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `ols` models.
-        i This class supports: classical, CR0. See ?table_regression.
+        i This class supports: classical, CR0. See ?table_regression_lm.
       Received by 1:
         vcov = "HC1": ols_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `ols` models.
-        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression_lm.
       Received by 1:
         vcov = "HC1": ols
       ----
@@ -2299,7 +2299,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `rlm` models.
         i sandwich builds these estimators for `rlm` from its psi function and takes the leverages of HC2-HC5 from the last reweighted least-squares step. spicy has not validated them for an M-estimator.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_lm.
       Received by 1:
         vcov = "HC1": rlm
       ----
@@ -2421,13 +2421,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `Glm` models.
-        i This class supports: classical, CR0. See ?table_regression.
+        i This class supports: classical, CR0. See ?table_regression_glm.
       Received by 1:
         vcov = "HC2": rms_Glm_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `Glm` models.
-        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression_glm.
       Received by 2:
         vcov = "HC2": rms_Glm, rms_Glm_logit
       ----
@@ -2445,7 +2445,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `brglmFit` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 2:
         vcov = "HC2": brglm_mean, brglm_ml
       ----
@@ -2488,7 +2488,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `flac` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "HC2": flac
       ----
@@ -2500,7 +2500,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `flic` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "HC2": flic
       ----
@@ -2532,7 +2532,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `glmrob` models.
         i sandwich has no score function for this robust estimator. The table shows the variance the fit computed.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "HC2": glmrob
       ----
@@ -2596,25 +2596,25 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `lmrob` models.
         i sandwich has no score function for this robust estimator. The table shows the variance the fit computed.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_lm.
       Received by 1:
         vcov = "HC2": lmrob
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `logistf` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 2:
         vcov = "HC2": logistf, logistf_wald
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `lrm` models.
-        i This class supports: classical, CR0. See ?table_regression.
+        i This class supports: classical, CR0. See ?table_regression_glm.
       Received by 2:
         vcov = "HC2": lrm_robcov, lrm_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `lrm` models.
-        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression_glm.
       Received by 2:
         vcov = "HC2": lrm, lrm_ordinal
       ----
@@ -2653,13 +2653,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `ols` models.
-        i This class supports: classical, CR0. See ?table_regression.
+        i This class supports: classical, CR0. See ?table_regression_lm.
       Received by 1:
         vcov = "HC2": ols_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `ols` models.
-        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression_lm.
       Received by 1:
         vcov = "HC2": ols
       ----
@@ -2672,7 +2672,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `rlm` models.
         i sandwich builds these estimators for `rlm` from its psi function and takes the leverages of HC2-HC5 from the last reweighted least-squares step. spicy has not validated them for an M-estimator.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_lm.
       Received by 1:
         vcov = "HC2": rlm
       ----
@@ -2794,13 +2794,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `Glm` models.
-        i This class supports: classical, CR0. See ?table_regression.
+        i This class supports: classical, CR0. See ?table_regression_glm.
       Received by 1:
         vcov = "HC3": rms_Glm_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `Glm` models.
-        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression_glm.
       Received by 2:
         vcov = "HC3": rms_Glm, rms_Glm_logit
       ----
@@ -2818,7 +2818,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `brglmFit` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 2:
         vcov = "HC3": brglm_mean, brglm_ml
       ----
@@ -2861,7 +2861,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `flac` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "HC3": flac
       ----
@@ -2873,7 +2873,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `flic` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "HC3": flic
       ----
@@ -2905,7 +2905,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `glmrob` models.
         i sandwich has no score function for this robust estimator. The table shows the variance the fit computed.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "HC3": glmrob
       ----
@@ -2969,25 +2969,25 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `lmrob` models.
         i sandwich has no score function for this robust estimator. The table shows the variance the fit computed.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_lm.
       Received by 1:
         vcov = "HC3": lmrob
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `logistf` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 2:
         vcov = "HC3": logistf, logistf_wald
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `lrm` models.
-        i This class supports: classical, CR0. See ?table_regression.
+        i This class supports: classical, CR0. See ?table_regression_glm.
       Received by 2:
         vcov = "HC3": lrm_robcov, lrm_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `lrm` models.
-        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression_glm.
       Received by 2:
         vcov = "HC3": lrm, lrm_ordinal
       ----
@@ -3026,13 +3026,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `ols` models.
-        i This class supports: classical, CR0. See ?table_regression.
+        i This class supports: classical, CR0. See ?table_regression_lm.
       Received by 1:
         vcov = "HC3": ols_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `ols` models.
-        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression_lm.
       Received by 1:
         vcov = "HC3": ols
       ----
@@ -3045,7 +3045,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `rlm` models.
         i sandwich builds these estimators for `rlm` from its psi function and takes the leverages of HC2-HC5 from the last reweighted least-squares step. spicy has not validated them for an M-estimator.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_lm.
       Received by 1:
         vcov = "HC3": rlm
       ----
@@ -3167,13 +3167,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `Glm` models.
-        i This class supports: classical, CR0. See ?table_regression.
+        i This class supports: classical, CR0. See ?table_regression_glm.
       Received by 1:
         vcov = "HC4": rms_Glm_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `Glm` models.
-        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression_glm.
       Received by 2:
         vcov = "HC4": rms_Glm, rms_Glm_logit
       ----
@@ -3191,7 +3191,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `brglmFit` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 2:
         vcov = "HC4": brglm_mean, brglm_ml
       ----
@@ -3234,7 +3234,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `flac` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "HC4": flac
       ----
@@ -3246,7 +3246,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `flic` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "HC4": flic
       ----
@@ -3278,7 +3278,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `glmrob` models.
         i sandwich has no score function for this robust estimator. The table shows the variance the fit computed.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "HC4": glmrob
       ----
@@ -3342,25 +3342,25 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `lmrob` models.
         i sandwich has no score function for this robust estimator. The table shows the variance the fit computed.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_lm.
       Received by 1:
         vcov = "HC4": lmrob
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `logistf` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 2:
         vcov = "HC4": logistf, logistf_wald
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `lrm` models.
-        i This class supports: classical, CR0. See ?table_regression.
+        i This class supports: classical, CR0. See ?table_regression_glm.
       Received by 2:
         vcov = "HC4": lrm_robcov, lrm_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `lrm` models.
-        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression_glm.
       Received by 2:
         vcov = "HC4": lrm, lrm_ordinal
       ----
@@ -3399,13 +3399,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `ols` models.
-        i This class supports: classical, CR0. See ?table_regression.
+        i This class supports: classical, CR0. See ?table_regression_lm.
       Received by 1:
         vcov = "HC4": ols_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `ols` models.
-        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression_lm.
       Received by 1:
         vcov = "HC4": ols
       ----
@@ -3418,7 +3418,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `rlm` models.
         i sandwich builds these estimators for `rlm` from its psi function and takes the leverages of HC2-HC5 from the last reweighted least-squares step. spicy has not validated them for an M-estimator.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_lm.
       Received by 1:
         vcov = "HC4": rlm
       ----
@@ -3540,13 +3540,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `Glm` models.
-        i This class supports: classical, CR0. See ?table_regression.
+        i This class supports: classical, CR0. See ?table_regression_glm.
       Received by 1:
         vcov = "HC5": rms_Glm_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `Glm` models.
-        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression_glm.
       Received by 2:
         vcov = "HC5": rms_Glm, rms_Glm_logit
       ----
@@ -3564,7 +3564,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `brglmFit` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 2:
         vcov = "HC5": brglm_mean, brglm_ml
       ----
@@ -3607,7 +3607,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `flac` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "HC5": flac
       ----
@@ -3619,7 +3619,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `flic` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "HC5": flic
       ----
@@ -3651,7 +3651,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `glmrob` models.
         i sandwich has no score function for this robust estimator. The table shows the variance the fit computed.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "HC5": glmrob
       ----
@@ -3715,25 +3715,25 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `lmrob` models.
         i sandwich has no score function for this robust estimator. The table shows the variance the fit computed.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_lm.
       Received by 1:
         vcov = "HC5": lmrob
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `logistf` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 2:
         vcov = "HC5": logistf, logistf_wald
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `lrm` models.
-        i This class supports: classical, CR0. See ?table_regression.
+        i This class supports: classical, CR0. See ?table_regression_glm.
       Received by 2:
         vcov = "HC5": lrm_robcov, lrm_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `lrm` models.
-        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression_glm.
       Received by 2:
         vcov = "HC5": lrm, lrm_ordinal
       ----
@@ -3772,13 +3772,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `ols` models.
-        i This class supports: classical, CR0. See ?table_regression.
+        i This class supports: classical, CR0. See ?table_regression_lm.
       Received by 1:
         vcov = "HC5": ols_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `ols` models.
-        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression_lm.
       Received by 1:
         vcov = "HC5": ols
       ----
@@ -3791,7 +3791,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `rlm` models.
         i sandwich builds these estimators for `rlm` from its psi function and takes the leverages of HC2-HC5 from the last reweighted least-squares step. spicy has not validated them for an M-estimator.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_lm.
       Received by 1:
         vcov = "HC5": rlm
       ----
@@ -3913,13 +3913,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `Glm` models.
-        i This class supports: classical, CR0. See ?table_regression.
+        i This class supports: classical, CR0. See ?table_regression_glm.
       Received by 1:
         vcov = "bootstrap": rms_Glm_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `Glm` models.
-        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression_glm.
       Received by 2:
         vcov = "bootstrap": rms_Glm, rms_Glm_logit
       ----
@@ -3937,7 +3937,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `brglmFit` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 2:
         vcov = "bootstrap": brglm_mean, brglm_ml
       ----
@@ -3981,7 +3981,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `flac` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "bootstrap": flac
       ----
@@ -3993,7 +3993,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `flic` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "bootstrap": flic
       ----
@@ -4025,7 +4025,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `glmrob` models.
         i spicy never refits a robustbase model: the S step of `lmrob()` draws random subsamples, so each refit would give other estimates.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "bootstrap": glmrob
       ----
@@ -4095,25 +4095,25 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `lmrob` models.
         i spicy never refits a robustbase model: the S step of `lmrob()` draws random subsamples, so each refit would give other estimates.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_lm.
       Received by 1:
         vcov = "bootstrap": lmrob
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `logistf` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 2:
         vcov = "bootstrap": logistf, logistf_wald
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `lrm` models.
-        i This class supports: classical, CR0. See ?table_regression.
+        i This class supports: classical, CR0. See ?table_regression_glm.
       Received by 2:
         vcov = "bootstrap": lrm_robcov, lrm_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `lrm` models.
-        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression_glm.
       Received by 2:
         vcov = "bootstrap": lrm, lrm_ordinal
       ----
@@ -4150,13 +4150,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `ols` models.
-        i This class supports: classical, CR0. See ?table_regression.
+        i This class supports: classical, CR0. See ?table_regression_lm.
       Received by 1:
         vcov = "bootstrap": ols_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `ols` models.
-        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression_lm.
       Received by 1:
         vcov = "bootstrap": ols
       ----
@@ -4169,7 +4169,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `rlm` models.
         i The bootstrap and the jackknife refit by least squares, not by the M-estimator.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_lm.
       Received by 1:
         vcov = "bootstrap": rlm
       ----
@@ -4282,13 +4282,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `Glm` models.
-        i This class supports: classical, CR0. See ?table_regression.
+        i This class supports: classical, CR0. See ?table_regression_glm.
       Received by 1:
         vcov = "iid": rms_Glm_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `Glm` models.
-        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression_glm.
       Received by 2:
         vcov = "iid": rms_Glm, rms_Glm_logit
       ----
@@ -4306,7 +4306,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `brglmFit` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 2:
         vcov = "iid": brglm_mean, brglm_ml
       ----
@@ -4349,7 +4349,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `flac` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "iid": flac
       ----
@@ -4361,7 +4361,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `flic` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "iid": flic
       ----
@@ -4386,7 +4386,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `glm` models.
-        i This class supports: classical, HC0, HC1, HC2, HC3, HC4, HC5, CR0, CR1, CR2, CR3, bootstrap, jackknife. See ?table_regression.
+        i This class supports: classical, HC0, HC1, HC2, HC3, HC4, HC5, CR0, CR1, CR2, CR3, bootstrap, jackknife. See ?table_regression_glm.
       Received by 6:
         vcov = "iid": glm_gamma, glm_gaussian, glm_logit, glm_poisson,
             glm_probit, glm_quasi
@@ -4399,7 +4399,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `glmrob` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "iid": glmrob
       ----
@@ -4443,7 +4443,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `lm` models.
-        i This class supports: classical, HC0, HC1, HC2, HC3, HC4, HC5, CR0, CR1, CR2, CR3, CR1S, bootstrap, jackknife. See ?table_regression.
+        i This class supports: classical, HC0, HC1, HC2, HC3, HC4, HC5, CR0, CR1, CR2, CR3, CR1S, bootstrap, jackknife. See ?table_regression_lm.
       Received by 2:
         vcov = "iid": lm, lm_weighted
       ----
@@ -4473,25 +4473,25 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `lmrob` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_lm.
       Received by 1:
         vcov = "iid": lmrob
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `logistf` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 2:
         vcov = "iid": logistf, logistf_wald
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `lrm` models.
-        i This class supports: classical, CR0. See ?table_regression.
+        i This class supports: classical, CR0. See ?table_regression_glm.
       Received by 2:
         vcov = "iid": lrm_robcov, lrm_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `lrm` models.
-        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression_glm.
       Received by 2:
         vcov = "iid": lrm, lrm_ordinal
       ----
@@ -4522,7 +4522,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `negbin` models.
-        i This class supports: classical, HC0, HC1, HC2, HC3, HC4, HC5, CR0, CR1, CR2, CR3, bootstrap, jackknife. See ?table_regression.
+        i This class supports: classical, HC0, HC1, HC2, HC3, HC4, HC5, CR0, CR1, CR2, CR3, bootstrap, jackknife. See ?table_regression_glm.
       Received by 1:
         vcov = "iid": glm.nb
       ----
@@ -4534,13 +4534,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `ols` models.
-        i This class supports: classical, CR0. See ?table_regression.
+        i This class supports: classical, CR0. See ?table_regression_lm.
       Received by 1:
         vcov = "iid": ols_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `ols` models.
-        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression_lm.
       Received by 1:
         vcov = "iid": ols
       ----
@@ -4552,7 +4552,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `rlm` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_lm.
       Received by 1:
         vcov = "iid": rlm
       ----
@@ -4660,13 +4660,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `Glm` models.
-        i This class supports: classical, CR0. See ?table_regression.
+        i This class supports: classical, CR0. See ?table_regression_glm.
       Received by 1:
         vcov = "jackknife": rms_Glm_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `Glm` models.
-        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression_glm.
       Received by 2:
         vcov = "jackknife": rms_Glm, rms_Glm_logit
       ----
@@ -4684,7 +4684,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `brglmFit` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 2:
         vcov = "jackknife": brglm_mean, brglm_ml
       ----
@@ -4728,7 +4728,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `flac` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "jackknife": flac
       ----
@@ -4740,7 +4740,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `flic` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "jackknife": flic
       ----
@@ -4772,7 +4772,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `glmrob` models.
         i spicy never refits a robustbase model: the S step of `lmrob()` draws random subsamples, so each refit would give other estimates.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "jackknife": glmrob
       ----
@@ -4842,25 +4842,25 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `lmrob` models.
         i spicy never refits a robustbase model: the S step of `lmrob()` draws random subsamples, so each refit would give other estimates.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_lm.
       Received by 1:
         vcov = "jackknife": lmrob
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `logistf` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 2:
         vcov = "jackknife": logistf, logistf_wald
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `lrm` models.
-        i This class supports: classical, CR0. See ?table_regression.
+        i This class supports: classical, CR0. See ?table_regression_glm.
       Received by 2:
         vcov = "jackknife": lrm_robcov, lrm_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `lrm` models.
-        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression_glm.
       Received by 2:
         vcov = "jackknife": lrm, lrm_ordinal
       ----
@@ -4897,13 +4897,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `ols` models.
-        i This class supports: classical, CR0. See ?table_regression.
+        i This class supports: classical, CR0. See ?table_regression_lm.
       Received by 1:
         vcov = "jackknife": ols_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `ols` models.
-        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression_lm.
       Received by 1:
         vcov = "jackknife": ols
       ----
@@ -4916,7 +4916,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `rlm` models.
         i The bootstrap and the jackknife refit by least squares, not by the M-estimator.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_lm.
       Received by 1:
         vcov = "jackknife": rlm
       ----
@@ -5037,14 +5037,14 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "kenward-roger"` is not available for `Glm` models.
         i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
-        i This class supports: classical, CR0. See ?table_regression.
+        i This class supports: classical, CR0. See ?table_regression_glm.
       Received by 1:
         vcov = "kenward-roger": rms_Glm_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "kenward-roger"` is not available for `Glm` models.
         i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
-        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression_glm.
       Received by 2:
         vcov = "kenward-roger": rms_Glm, rms_Glm_logit
       ----
@@ -5065,7 +5065,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "kenward-roger"` is not available for `brglmFit` models.
         i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 2:
         vcov = "kenward-roger": brglm_mean, brglm_ml
       ----
@@ -5115,7 +5115,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "kenward-roger"` is not available for `flac` models.
         i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "kenward-roger": flac
       ----
@@ -5129,7 +5129,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "kenward-roger"` is not available for `flic` models.
         i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "kenward-roger": flic
       ----
@@ -5157,7 +5157,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "kenward-roger"` is not available for `glm` models.
         i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
-        i This class supports: classical, HC0, HC1, HC2, HC3, HC4, HC5, CR0, CR1, CR2, CR3, bootstrap, jackknife. See ?table_regression.
+        i This class supports: classical, HC0, HC1, HC2, HC3, HC4, HC5, CR0, CR1, CR2, CR3, bootstrap, jackknife. See ?table_regression_glm.
       Received by 6:
         vcov = "kenward-roger": glm_gamma, glm_gaussian, glm_logit, glm_poisson,
             glm_probit, glm_quasi
@@ -5172,7 +5172,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "kenward-roger"` is not available for `glmrob` models.
         i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "kenward-roger": glmrob
       ----
@@ -5221,7 +5221,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "kenward-roger"` is not available for `lm` models.
         i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
-        i This class supports: classical, HC0, HC1, HC2, HC3, HC4, HC5, CR0, CR1, CR2, CR3, CR1S, bootstrap, jackknife. See ?table_regression.
+        i This class supports: classical, HC0, HC1, HC2, HC3, HC4, HC5, CR0, CR1, CR2, CR3, CR1S, bootstrap, jackknife. See ?table_regression_lm.
       Received by 2:
         vcov = "kenward-roger": lm, lm_weighted
       ----
@@ -5242,28 +5242,28 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "kenward-roger"` is not available for `lmrob` models.
         i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_lm.
       Received by 1:
         vcov = "kenward-roger": lmrob
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "kenward-roger"` is not available for `logistf` models.
         i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 2:
         vcov = "kenward-roger": logistf, logistf_wald
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "kenward-roger"` is not available for `lrm` models.
         i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
-        i This class supports: classical, CR0. See ?table_regression.
+        i This class supports: classical, CR0. See ?table_regression_glm.
       Received by 2:
         vcov = "kenward-roger": lrm_robcov, lrm_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "kenward-roger"` is not available for `lrm` models.
         i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
-        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression_glm.
       Received by 2:
         vcov = "kenward-roger": lrm, lrm_ordinal
       ----
@@ -5298,7 +5298,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "kenward-roger"` is not available for `negbin` models.
         i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
-        i This class supports: classical, HC0, HC1, HC2, HC3, HC4, HC5, CR0, CR1, CR2, CR3, bootstrap, jackknife. See ?table_regression.
+        i This class supports: classical, HC0, HC1, HC2, HC3, HC4, HC5, CR0, CR1, CR2, CR3, bootstrap, jackknife. See ?table_regression_glm.
       Received by 1:
         vcov = "kenward-roger": glm.nb
       ----
@@ -5312,14 +5312,14 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "kenward-roger"` is not available for `ols` models.
         i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
-        i This class supports: classical, CR0. See ?table_regression.
+        i This class supports: classical, CR0. See ?table_regression_lm.
       Received by 1:
         vcov = "kenward-roger": ols_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "kenward-roger"` is not available for `ols` models.
         i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
-        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression_lm.
       Received by 1:
         vcov = "kenward-roger": ols
       ----
@@ -5333,7 +5333,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "kenward-roger"` is not available for `rlm` models.
         i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_lm.
       Received by 1:
         vcov = "kenward-roger": rlm
       ----
@@ -5449,13 +5449,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `Glm` models.
-        i This class supports: classical, CR0. See ?table_regression.
+        i This class supports: classical, CR0. See ?table_regression_glm.
       Received by 1:
         vcov = "ker": rms_Glm_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `Glm` models.
-        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression_glm.
       Received by 2:
         vcov = "ker": rms_Glm, rms_Glm_logit
       ----
@@ -5473,7 +5473,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `brglmFit` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 2:
         vcov = "ker": brglm_mean, brglm_ml
       ----
@@ -5516,7 +5516,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `flac` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "ker": flac
       ----
@@ -5528,7 +5528,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `flic` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "ker": flic
       ----
@@ -5553,7 +5553,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `glm` models.
-        i This class supports: classical, HC0, HC1, HC2, HC3, HC4, HC5, CR0, CR1, CR2, CR3, bootstrap, jackknife. See ?table_regression.
+        i This class supports: classical, HC0, HC1, HC2, HC3, HC4, HC5, CR0, CR1, CR2, CR3, bootstrap, jackknife. See ?table_regression_glm.
       Received by 6:
         vcov = "ker": glm_gamma, glm_gaussian, glm_logit, glm_poisson,
             glm_probit, glm_quasi
@@ -5566,7 +5566,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `glmrob` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "ker": glmrob
       ----
@@ -5610,7 +5610,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `lm` models.
-        i This class supports: classical, HC0, HC1, HC2, HC3, HC4, HC5, CR0, CR1, CR2, CR3, CR1S, bootstrap, jackknife. See ?table_regression.
+        i This class supports: classical, HC0, HC1, HC2, HC3, HC4, HC5, CR0, CR1, CR2, CR3, CR1S, bootstrap, jackknife. See ?table_regression_lm.
       Received by 2:
         vcov = "ker": lm, lm_weighted
       ----
@@ -5640,25 +5640,25 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `lmrob` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_lm.
       Received by 1:
         vcov = "ker": lmrob
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `logistf` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 2:
         vcov = "ker": logistf, logistf_wald
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `lrm` models.
-        i This class supports: classical, CR0. See ?table_regression.
+        i This class supports: classical, CR0. See ?table_regression_glm.
       Received by 2:
         vcov = "ker": lrm_robcov, lrm_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `lrm` models.
-        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression_glm.
       Received by 2:
         vcov = "ker": lrm, lrm_ordinal
       ----
@@ -5689,7 +5689,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `negbin` models.
-        i This class supports: classical, HC0, HC1, HC2, HC3, HC4, HC5, CR0, CR1, CR2, CR3, bootstrap, jackknife. See ?table_regression.
+        i This class supports: classical, HC0, HC1, HC2, HC3, HC4, HC5, CR0, CR1, CR2, CR3, bootstrap, jackknife. See ?table_regression_glm.
       Received by 1:
         vcov = "ker": glm.nb
       ----
@@ -5701,13 +5701,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `ols` models.
-        i This class supports: classical, CR0. See ?table_regression.
+        i This class supports: classical, CR0. See ?table_regression_lm.
       Received by 1:
         vcov = "ker": ols_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `ols` models.
-        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression_lm.
       Received by 1:
         vcov = "ker": ols
       ----
@@ -5719,7 +5719,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `rlm` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_lm.
       Received by 1:
         vcov = "ker": rlm
       ----
@@ -5827,13 +5827,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `Glm` models.
-        i This class supports: classical, CR0. See ?table_regression.
+        i This class supports: classical, CR0. See ?table_regression_glm.
       Received by 1:
         vcov = "nid": rms_Glm_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `Glm` models.
-        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression_glm.
       Received by 2:
         vcov = "nid": rms_Glm, rms_Glm_logit
       ----
@@ -5851,7 +5851,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `brglmFit` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 2:
         vcov = "nid": brglm_mean, brglm_ml
       ----
@@ -5894,7 +5894,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `flac` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "nid": flac
       ----
@@ -5906,7 +5906,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `flic` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "nid": flic
       ----
@@ -5931,7 +5931,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `glm` models.
-        i This class supports: classical, HC0, HC1, HC2, HC3, HC4, HC5, CR0, CR1, CR2, CR3, bootstrap, jackknife. See ?table_regression.
+        i This class supports: classical, HC0, HC1, HC2, HC3, HC4, HC5, CR0, CR1, CR2, CR3, bootstrap, jackknife. See ?table_regression_glm.
       Received by 6:
         vcov = "nid": glm_gamma, glm_gaussian, glm_logit, glm_poisson,
             glm_probit, glm_quasi
@@ -5944,7 +5944,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `glmrob` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "nid": glmrob
       ----
@@ -5988,7 +5988,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `lm` models.
-        i This class supports: classical, HC0, HC1, HC2, HC3, HC4, HC5, CR0, CR1, CR2, CR3, CR1S, bootstrap, jackknife. See ?table_regression.
+        i This class supports: classical, HC0, HC1, HC2, HC3, HC4, HC5, CR0, CR1, CR2, CR3, CR1S, bootstrap, jackknife. See ?table_regression_lm.
       Received by 2:
         vcov = "nid": lm, lm_weighted
       ----
@@ -6018,25 +6018,25 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `lmrob` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_lm.
       Received by 1:
         vcov = "nid": lmrob
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `logistf` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 2:
         vcov = "nid": logistf, logistf_wald
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `lrm` models.
-        i This class supports: classical, CR0. See ?table_regression.
+        i This class supports: classical, CR0. See ?table_regression_glm.
       Received by 2:
         vcov = "nid": lrm_robcov, lrm_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `lrm` models.
-        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression_glm.
       Received by 2:
         vcov = "nid": lrm, lrm_ordinal
       ----
@@ -6067,7 +6067,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `negbin` models.
-        i This class supports: classical, HC0, HC1, HC2, HC3, HC4, HC5, CR0, CR1, CR2, CR3, bootstrap, jackknife. See ?table_regression.
+        i This class supports: classical, HC0, HC1, HC2, HC3, HC4, HC5, CR0, CR1, CR2, CR3, bootstrap, jackknife. See ?table_regression_glm.
       Received by 1:
         vcov = "nid": glm.nb
       ----
@@ -6079,13 +6079,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `ols` models.
-        i This class supports: classical, CR0. See ?table_regression.
+        i This class supports: classical, CR0. See ?table_regression_lm.
       Received by 1:
         vcov = "nid": ols_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `ols` models.
-        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression_lm.
       Received by 1:
         vcov = "nid": ols
       ----
@@ -6097,7 +6097,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `rlm` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_lm.
       Received by 1:
         vcov = "nid": rlm
       ----
@@ -6205,13 +6205,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `Glm` models.
-        i This class supports: classical, CR0. See ?table_regression.
+        i This class supports: classical, CR0. See ?table_regression_glm.
       Received by 1:
         vcov = "rank": rms_Glm_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `Glm` models.
-        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression_glm.
       Received by 2:
         vcov = "rank": rms_Glm, rms_Glm_logit
       ----
@@ -6229,7 +6229,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `brglmFit` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 2:
         vcov = "rank": brglm_mean, brglm_ml
       ----
@@ -6272,7 +6272,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `flac` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "rank": flac
       ----
@@ -6284,7 +6284,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `flic` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "rank": flic
       ----
@@ -6309,7 +6309,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `glm` models.
-        i This class supports: classical, HC0, HC1, HC2, HC3, HC4, HC5, CR0, CR1, CR2, CR3, bootstrap, jackknife. See ?table_regression.
+        i This class supports: classical, HC0, HC1, HC2, HC3, HC4, HC5, CR0, CR1, CR2, CR3, bootstrap, jackknife. See ?table_regression_glm.
       Received by 6:
         vcov = "rank": glm_gamma, glm_gaussian, glm_logit, glm_poisson,
             glm_probit, glm_quasi
@@ -6322,7 +6322,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `glmrob` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 1:
         vcov = "rank": glmrob
       ----
@@ -6366,7 +6366,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `lm` models.
-        i This class supports: classical, HC0, HC1, HC2, HC3, HC4, HC5, CR0, CR1, CR2, CR3, CR1S, bootstrap, jackknife. See ?table_regression.
+        i This class supports: classical, HC0, HC1, HC2, HC3, HC4, HC5, CR0, CR1, CR2, CR3, CR1S, bootstrap, jackknife. See ?table_regression_lm.
       Received by 2:
         vcov = "rank": lm, lm_weighted
       ----
@@ -6396,25 +6396,25 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `lmrob` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_lm.
       Received by 1:
         vcov = "rank": lmrob
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `logistf` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_glm.
       Received by 2:
         vcov = "rank": logistf, logistf_wald
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `lrm` models.
-        i This class supports: classical, CR0. See ?table_regression.
+        i This class supports: classical, CR0. See ?table_regression_glm.
       Received by 2:
         vcov = "rank": lrm_robcov, lrm_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `lrm` models.
-        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression_glm.
       Received by 2:
         vcov = "rank": lrm, lrm_ordinal
       ----
@@ -6445,7 +6445,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `negbin` models.
-        i This class supports: classical, HC0, HC1, HC2, HC3, HC4, HC5, CR0, CR1, CR2, CR3, bootstrap, jackknife. See ?table_regression.
+        i This class supports: classical, HC0, HC1, HC2, HC3, HC4, HC5, CR0, CR1, CR2, CR3, bootstrap, jackknife. See ?table_regression_glm.
       Received by 1:
         vcov = "rank": glm.nb
       ----
@@ -6457,13 +6457,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `ols` models.
-        i This class supports: classical, CR0. See ?table_regression.
+        i This class supports: classical, CR0. See ?table_regression_lm.
       Received by 1:
         vcov = "rank": ols_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `ols` models.
-        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
+        i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression_lm.
       Received by 1:
         vcov = "rank": ols
       ----
@@ -6475,7 +6475,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `rlm` models.
-        i This class supports: classical. See ?table_regression.
+        i This class supports: classical. See ?table_regression_lm.
       Received by 1:
         vcov = "rank": rlm
       ----

@@ -539,18 +539,29 @@ tokens need
 \code{nested = TRUE} and are not listed. The same lists are the columns
 \code{fit_stats_default} and \code{fit_stats} of \code{\link[=table_regression_models]{table_regression_models()}}.
 
-\if{latex}{\out{\raggedright{}}}\strong{Linear and generalized linear}
+\if{latex}{\out{\raggedright{}}}\strong{Linear}
 \itemize{
 \item \code{lm}. Default: \code{"nobs"}, \code{"r2"}, \code{"adj_r2"}. Available: \code{"nobs"}, \code{"weighted_nobs"} (weighted fit), \code{"r2"}, \code{"adj_r2"}, \code{"omega2"}, \code{"sigma"}, \code{"rmse"}, \code{"f2"}, \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"deviance"}, \code{"log_lik"}.
+\item \code{rlm}. Default: \code{"nobs"}. Available: \code{"nobs"}, \code{"sigma"}.
+\item \code{lmrob}. Default: \code{"nobs"}, \code{"r2_robust"}, \code{"adj_r2_robust"}. Available: \code{"nobs"}, \code{"r2_robust"}, \code{"adj_r2_robust"}, \code{"sigma"}, \code{"n_outliers"}.
+\item \code{ols}. Default: \code{"nobs"}, \code{"r2"}. Available: \code{"nobs"}, \code{"r2"}, \code{"sigma"}, \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"deviance"}, \code{"log_lik"}.
+}
+
+\strong{Generalized linear}
+\itemize{
 \item \code{glm}. Default: \code{"nobs"}, \code{"pseudo_r2_tjur"} (binomial logit, binary outcome), \code{"pseudo_r2_mcfadden"} (binomial, Poisson), \code{"r2_deviance"} (Gaussian, Gamma), \code{"aic"} (not quasi). Available: \code{"nobs"}, \code{"pseudo_r2_mcfadden"} (binomial, Poisson), \code{"pseudo_r2_nagelkerke"} (binomial, Poisson), \code{"pseudo_r2_tjur"} (binomial), \code{"r2_deviance"} (not binomial), \code{"sigma"}, \code{"rmse"}, \code{"aic"} (not quasi), \code{"aicc"} (not quasi), \code{"bic"} (not quasi), \code{"deviance"}, \code{"log_lik"} (not quasi).
 \item \code{negbin}. Default: \code{"nobs"}, \code{"theta"}, \code{"pseudo_r2_mcfadden"}, \code{"aic"}. Available: \code{"nobs"}, \code{"pseudo_r2_mcfadden"}, \code{"pseudo_r2_nagelkerke"}, \code{"r2_deviance"}, \code{"theta"}, \code{"alpha"}, \code{"rmse"}, \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"deviance"}, \code{"log_lik"}.
 \item \code{brglmFit}. Default: \code{"nobs"}, \code{"pseudo_r2_tjur"} (binomial logit, binary outcome, maximum likelihood), \code{"pseudo_r2_mcfadden"} (binomial or Poisson, maximum likelihood), \code{"r2_deviance"} (Gaussian, Gamma, maximum likelihood), \code{"aic"} (maximum likelihood). Available: \code{"nobs"}, \code{"pseudo_r2_mcfadden"} (binomial or Poisson, maximum likelihood), \code{"pseudo_r2_nagelkerke"} (binomial or Poisson, maximum likelihood), \code{"pseudo_r2_tjur"} (binomial), \code{"r2_deviance"} (not binomial, maximum likelihood), \code{"sigma"}, \code{"rmse"}, \code{"aic"} (maximum likelihood), \code{"aicc"} (maximum likelihood), \code{"bic"} (maximum likelihood), \code{"deviance"} (maximum likelihood), \code{"log_lik"} (maximum likelihood).
 \item \code{logistf}. Default: \code{"nobs"}. Available: \code{"nobs"}, \code{"pseudo_r2_tjur"}.
 \item \code{flic}. Default: \code{"nobs"}. Available: \code{"nobs"}, \code{"pseudo_r2_tjur"}.
 \item \code{flac}. Default: \code{"nobs"}. Available: \code{"nobs"}, \code{"pseudo_r2_tjur"}.
-\item \code{rlm}. Default: \code{"nobs"}. Available: \code{"nobs"}, \code{"sigma"}.
-\item \code{lmrob}. Default: \code{"nobs"}, \code{"r2_robust"}, \code{"adj_r2_robust"}. Available: \code{"nobs"}, \code{"r2_robust"}, \code{"adj_r2_robust"}, \code{"sigma"}, \code{"n_outliers"}.
 \item \code{glmrob}. Default: \code{"nobs"}. Available: \code{"nobs"}.
+\item \code{Glm}. Default: \code{"nobs"}, \code{"pseudo_r2_tjur"} (binomial logit, binary outcome), \code{"pseudo_r2_mcfadden"} (binomial, Poisson), \code{"r2_deviance"} (Gaussian, Gamma), \code{"aic"}. Available: \code{"nobs"}, \code{"pseudo_r2_mcfadden"} (binomial, Poisson), \code{"pseudo_r2_nagelkerke"} (binomial, Poisson), \code{"pseudo_r2_tjur"} (binomial), \code{"r2_deviance"} (not binomial), \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"deviance"}, \code{"log_lik"}.
+\item \code{lrm}. Default: \code{"nobs"}, \code{"pseudo_r2_tjur"} (binary outcome), \code{"pseudo_r2_mcfadden"}, \code{"aic"}. Available: \code{"nobs"}, \code{"pseudo_r2_mcfadden"}, \code{"pseudo_r2_nagelkerke"}, \code{"pseudo_r2_tjur"} (binary outcome), \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"deviance"}, \code{"log_lik"}.
+}
+
+\strong{Nonlinear}
+\itemize{
 \item \code{nls}. Default: \code{"nobs"}, \code{"aic"}. Available: \code{"nobs"}, \code{"sigma"}, \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"deviance"}, \code{"log_lik"}.
 }
 
@@ -620,13 +631,6 @@ tokens need
 \item \code{gam}. Default: \code{"nobs"}, \code{"theta"} (nb()), \code{"phi"} (betar()), \code{"pseudo_r2_tjur"} (binomial logit, binary outcome), \code{"pseudo_r2_mcfadden"} (binomial, Poisson, negative binomial), \code{"r2_deviance"} (Gaussian, Gamma, Tweedie), \code{"aic"} (not quasi). Available: \code{"nobs"}, \code{"adj_r2"}, \code{"pseudo_r2_mcfadden"} (binomial, Poisson, negative binomial), \code{"pseudo_r2_nagelkerke"} (binomial, Poisson, negative binomial), \code{"pseudo_r2_tjur"} (binomial), \code{"r2_deviance"} (nb() or tw() or a glm family other than binomial), \code{"theta"} (nb()), \code{"alpha"} (nb()), \code{"phi"} (betar()), \code{"sigma"} (glm family or tw()), \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"deviance"}, \code{"log_lik"}.
 \item \code{betareg}. Default: \code{"nobs"}, \code{"phi"} (constant precision), \code{"aic"}. Available: \code{"nobs"}, \code{"pseudo_r2_ferrari"}, \code{"phi"}, \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"log_lik"}.
 \item \code{selection}. Default: \code{"nobs"}, \code{"aic"}. Available: \code{"nobs"}, \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"log_lik"}.
-}
-
-\strong{rms}
-\itemize{
-\item \code{ols}. Default: \code{"nobs"}, \code{"r2"}. Available: \code{"nobs"}, \code{"r2"}, \code{"sigma"}, \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"deviance"}, \code{"log_lik"}.
-\item \code{lrm}. Default: \code{"nobs"}, \code{"pseudo_r2_tjur"} (binary outcome), \code{"pseudo_r2_mcfadden"}, \code{"aic"}. Available: \code{"nobs"}, \code{"pseudo_r2_mcfadden"}, \code{"pseudo_r2_nagelkerke"}, \code{"pseudo_r2_tjur"} (binary outcome), \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"deviance"}, \code{"log_lik"}.
-\item \code{Glm}. Default: \code{"nobs"}, \code{"pseudo_r2_tjur"} (binomial logit, binary outcome), \code{"pseudo_r2_mcfadden"} (binomial, Poisson), \code{"r2_deviance"} (Gaussian, Gamma), \code{"aic"}. Available: \code{"nobs"}, \code{"pseudo_r2_mcfadden"} (binomial, Poisson), \code{"pseudo_r2_nagelkerke"} (binomial, Poisson), \code{"pseudo_r2_tjur"} (binomial), \code{"r2_deviance"} (not binomial), \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"deviance"}, \code{"log_lik"}.
 }
 
 \strong{Bayesian}

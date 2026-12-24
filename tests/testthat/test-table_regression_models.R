@@ -144,7 +144,7 @@ test_that("the table of families of the README comes from the registry, notes in
   )
   # The engines of Firth logistic regression are named so.
   expect_match(
-    row("Linear and generalized linear"),
+    row("Generalized linear"),
     "`logistf::flac()` (Firth logistic regression)",
     fixed = TRUE
   )
@@ -242,7 +242,7 @@ test_that("the default fit statistics of a page come from the registry", {
     "`c(\"nobs\", \"r2\", \"adj_r2\")`"
   )
   expect_error(.render_fit_stats_default("nope"), "Not a class")
-  expect_error(.render_family_usage("Linear"), "Not a family with a page")
+  expect_error(.render_family_usage("Nonlinear"), "Not a family with a page")
   expect_error(
     .render_family_usage("Survival", "nope"),
     "Not an argument of table_regression"
@@ -270,6 +270,8 @@ test_that("each model family has a help page of its own", {
   skip_on_cran()
   wanted <- c(
     "table_regression_models",
+    "table_regression_lm",
+    "table_regression_glm",
     "table_regression_mixed",
     "table_regression_ordinal",
     "table_regression_counts",
@@ -316,7 +318,6 @@ test_that("tidy / glance / as_structured / as.data.frame work for every registry
   skip_if_not_installed("survival")
   skip_if_not_installed("survey")
   skip_if_not_installed("mgcv")
-  skip_if_not_installed("rms")
   skip_if_not_installed("rstanarm")
   skip_if_not_installed("posterior")
   set.seed(7)
@@ -332,7 +333,12 @@ test_that("tidy / glance / as_structured / as.data.frame work for every registry
   bioChemists <- get("bioChemists", envir = environment())
   des <- suppressWarnings(survey::svydesign(id = ~1, data = d))
   fits <- list(
-    "Linear and generalized linear" = stats::lm(y ~ x1, data = d),
+    "Linear" = stats::lm(y ~ x1, data = d),
+    "Generalized linear" = stats::glm(
+      I(y > 1) ~ x1,
+      family = binomial,
+      data = d
+    ),
     "Robust, IV, quantile, panel" = quantreg::rq(
       foodexp ~ income,
       data = engel,
@@ -360,7 +366,11 @@ test_that("tidy / glance / as_structured / as.data.frame work for every registry
     ),
     "Survey-weighted" = survey::svyglm(y ~ x1, design = des),
     "Additive, proportions, selection" = mgcv::gam(y ~ x1, data = d),
-    "rms" = rms::ols(y ~ x1, data = d, x = TRUE, y = TRUE),
+    "Nonlinear" = stats::nls(
+      y ~ a + b * x1,
+      data = d,
+      start = list(a = 1, b = 0)
+    ),
     "Bayesian" = suppressWarnings(rstanarm::stan_glm(
       y ~ x1,
       data = d,
@@ -400,11 +410,84 @@ test_that("a refusal sends a fit to the help page of its family", {
     .reg_help_page(fake(c("glmerMod", "merMod"))),
     "?table_regression_mixed"
   )
+  expect_identical(.reg_help_page(fake("lm")), "?table_regression_lm")
+  expect_identical(
+    .reg_help_page(fake(c("negbin", "glm", "lm"))),
+    "?table_regression_glm"
+  )
+  expect_identical(
+    .reg_help_page(fake(c("ols", "rms", "lm"))),
+    "?table_regression_lm"
+  )
   # A family without a page of its own, and a class outside the registry.
-  expect_identical(.reg_help_page(fake("lm")), "?table_regression")
+  expect_identical(.reg_help_page(fake("geeglm")), "?table_regression")
+  expect_identical(.reg_help_page(fake("nls")), "?table_regression")
   expect_identical(.reg_help_page(fake("foo")), "?table_regression")
   for (cl in .supported_models_registry()$class) {
     page <- sub("^[?]", "", .reg_help_page(fake(cl)))
     expect_true(page %in% c("table_regression", .REG_FAMILY_PAGE), label = cl)
   }
+})
+
+test_that("the linear, generalized linear and nonlinear models are three families", {
+  skip_on_cran()
+  reg <- table_regression_models()
+  expect_identical(
+    unique(reg$family)[1:2],
+    c("Linear", "Generalized linear")
+  )
+  expect_identical(
+    reg$class[reg$family == "Linear"],
+    c("lm", "rlm", "lmrob", "ols")
+  )
+  expect_identical(
+    reg$class[reg$family == "Generalized linear"],
+    c(
+      "glm",
+      "negbin",
+      "brglmFit",
+      "logistf",
+      "flic",
+      "flac",
+      "glmrob",
+      "Glm",
+      "lrm"
+    )
+  )
+  expect_identical(reg$class[reg$family == "Nonlinear"], "nls")
+  # A class is filed under the model it fits, not under its package.
+  expect_false("rms" %in% reg$family)
+})
+
+test_that("the list of the family pages names every class of every family with a page", {
+  skip_on_cran()
+  reg <- table_regression_models()
+  md <- strsplit(.render_family_pages_md(), "\n", fixed = TRUE)[[1]]
+  expect_length(md, length(.REG_FAMILY_PAGE))
+  src <- testthat::test_path("..", "..", "man")
+  for (i in seq_along(.REG_FAMILY_PAGE)) {
+    page <- .REG_FAMILY_PAGE[[i]]
+    expect_true(startsWith(md[i], paste0("- [", page, "]: ")), label = page)
+    cls <- reg$class[reg$family == names(.REG_FAMILY_PAGE)[i]]
+    expect_gt(length(cls), 0L)
+    for (cl in cls) {
+      expect_match(md[i], paste0("`", cl, "`"), fixed = TRUE)
+    }
+    # The page exists: the source tree under devtools::test(), the help of
+    # the built package under R CMD check.
+    if (dir.exists(src)) {
+      expect_true(
+        file.exists(file.path(src, paste0(page, ".Rd"))),
+        label = page
+      )
+    } else {
+      expect_true(paste0(page, ".Rd") %in% names(tools::Rd_db("spicy")))
+    }
+  }
+  # What a page covers beside its classes closes its line.
+  expect_match(
+    md[.REG_FAMILY_PAGE == "table_regression_survival"],
+    "fits, and the RMST and risk-difference columns.",
+    fixed = TRUE
+  )
 })

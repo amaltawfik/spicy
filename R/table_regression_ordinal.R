@@ -12,7 +12,8 @@
 #' [table_regression_mixed], as does `glmmTMB::glmmTMB()` with
 #' `family = glmmTMB::ordinal()`, which follows the rules of this page
 #' for its thresholds. The ordinal fits of `survey::svyolr()` and
-#' `rms::lrm()` take the same `Thresholds` block.
+#' `rms::lrm()` take the same `Thresholds` block; the other arguments of an
+#' `lrm` fit are on [table_regression_glm].
 #'
 #' @section Usage:
 #' `r spicy:::.render_family_usage("Ordinal")`
@@ -47,7 +48,8 @@
 #' `scale =` render as a `Scale effects` block (`show_components`).
 #'
 #' **AME.** Per category: the marginal effect of the predictor on each
-#' \eqn{P(Y = k)}{P(Y = k)}, for `polr` and `clm` fits.
+#' \eqn{P(Y = k)}{P(Y = k)}, for `polr` and `clm` fits and an ordinal
+#' `rms::lrm`.
 #'
 #' **Fit statistics.** By default, `n`, McFadden's pseudo-R-squared and
 #' `AIC`. See *R-squared of glm and categorical models* in
@@ -105,7 +107,7 @@
 #'   \item{`standardized`}{Refused: an ordinal outcome has no scale to
 #'     standardize.}
 #'   \item{`show_columns`}{The AME tokens give one effect per category for
-#'     `polr` and `clm`; `clmm` refuses them.}
+#'     `polr`, `clm` and an ordinal `rms::lrm`; `clmm` refuses them.}
 #' }
 #'
 #' @section Standard errors, degrees of freedom and intervals:

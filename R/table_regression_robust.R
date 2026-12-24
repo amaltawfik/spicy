@@ -13,9 +13,10 @@
 #' effects render as a `Fixed effects:` block at the top of the fit
 #' statistics.
 #'
-#' The estimators that resist outlying observations, `MASS::rlm()`,
-#' `robustbase::lmrob()` and `robustbase::glmrob()`, are linear and
-#' generalized linear models: they are documented on [table_regression()].
+#' Robust regression by M- and MM-estimation, which resists outlying
+#' observations, is not on this page: `MASS::rlm()` and
+#' `robustbase::lmrob()` are on [table_regression_lm],
+#' `robustbase::glmrob()` on [table_regression_glm].
 #'
 #' @section Usage:
 #' `r spicy:::.render_family_usage("Robust, IV, quantile, panel", c("vcov", "cluster", "show_fit_stats"))`

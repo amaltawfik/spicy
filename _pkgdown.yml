@@ -211,6 +211,8 @@ reference:
       exponentiation, marginal effects, labeled blocks), and what it
       refuses.
     contents:
+      - table_regression_lm
+      - table_regression_glm
       - table_regression_mixed
       - table_regression_survival
       - table_regression_ordinal

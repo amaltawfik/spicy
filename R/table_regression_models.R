@@ -19,9 +19,19 @@
 # through table_regression_models().
 .supported_models_registry <- function() {
   df <- rbind(
-    c("Linear and generalized linear", "lm", "stats::lm()", "yes", "-", "-"),
+    c("Linear", "lm", "stats::lm()", "yes", "-", "-"),
+    c("Linear", "rlm", "MASS::rlm()", "yes", "-", "-"),
     c(
-      "Linear and generalized linear",
+      "Linear",
+      "lmrob",
+      "robustbase::lmrob()",
+      "yes",
+      "-",
+      "-"
+    ),
+    c("Linear", "ols", "rms::ols()", "yes", "-", "-"),
+    c(
+      "Generalized linear",
       "glm",
       "stats::glm()",
       "yes",
@@ -29,7 +39,7 @@
       "-"
     ),
     c(
-      "Linear and generalized linear",
+      "Generalized linear",
       "negbin",
       "MASS::glm.nb()",
       "yes",
@@ -37,7 +47,7 @@
       "-"
     ),
     c(
-      "Linear and generalized linear",
+      "Generalized linear",
       "brglmFit",
       "stats::glm(method = brglm2::brglmFit)",
       "yes",
@@ -45,7 +55,7 @@
       "-"
     ),
     c(
-      "Linear and generalized linear",
+      "Generalized linear",
       "logistf",
       "logistf::logistf()",
       "yes",
@@ -53,7 +63,7 @@
       "-"
     ),
     c(
-      "Linear and generalized linear",
+      "Generalized linear",
       "flic",
       "logistf::flic()",
       "no",
@@ -61,31 +71,31 @@
       "-"
     ),
     c(
-      "Linear and generalized linear",
+      "Generalized linear",
       "flac",
       "logistf::flac()",
       "yes",
       "OR",
       "-"
     ),
-    c("Linear and generalized linear", "rlm", "MASS::rlm()", "yes", "-", "-"),
     c(
-      "Linear and generalized linear",
-      "lmrob",
-      "robustbase::lmrob()",
-      "yes",
-      "-",
-      "-"
-    ),
-    c(
-      "Linear and generalized linear",
+      "Generalized linear",
       "glmrob",
       "robustbase::glmrob()",
       "yes (no for the BY and WBY methods)",
       "OR / IRR / MR (link)",
       "-"
     ),
-    c("Linear and generalized linear", "nls", "stats::nls()", "no", "-", "-"),
+    c("Generalized linear", "Glm", "rms::Glm()", "yes", "link-dependent", "-"),
+    c(
+      "Generalized linear",
+      "lrm",
+      "rms::lrm()",
+      "yes (per category for an ordinal outcome)",
+      "OR",
+      paste0(.REG_BLOCK_THRESH, " (ordinal outcome)")
+    ),
+    c("Nonlinear", "nls", "stats::nls()", "no", "-", "-"),
     c(
       "Robust, IV, quantile, panel",
       "lm_robust",
@@ -306,16 +316,6 @@
       "-",
       .REG_BLOCK_ERROR
     ),
-    c("rms", "ols", "rms::ols()", "yes", "-", "-"),
-    c(
-      "rms",
-      "lrm",
-      "rms::lrm()",
-      "yes (per category for an ordinal outcome)",
-      "OR",
-      paste0(.REG_BLOCK_THRESH, " (ordinal outcome)")
-    ),
-    c("rms", "Glm", "rms::Glm()", "yes", "link-dependent", "-"),
     c(
       "Bayesian",
       "stanreg",
@@ -1390,14 +1390,23 @@
 
 # The help page of each family that has one.
 .REG_FAMILY_PAGE <- c(
-  "Robust, IV, quantile, panel" = "table_regression_robust",
+  "Linear" = "table_regression_lm",
+  "Generalized linear" = "table_regression_glm",
   "Mixed effects" = "table_regression_mixed",
+  "Survival" = "table_regression_survival",
   "Ordinal" = "table_regression_ordinal",
   "Categorical" = "table_regression_categorical",
   "Counts, two-part" = "table_regression_counts",
-  "Survival" = "table_regression_survival",
   "Survey-weighted" = "table_regression_survey",
-  "Bayesian" = "table_regression_bayesian"
+  "Bayesian" = "table_regression_bayesian",
+  "Robust, IV, quantile, panel" = "table_regression_robust"
+)
+
+# What a family page covers beside the classes of the registry, for the
+# list of the pages (.render_family_pages_md()).
+.REG_FAMILY_PAGE_ALSO <- c(
+  "Survival" = "the RMST and risk-difference columns",
+  "Counts, two-part" = "the zero-inflation, hurdle and dispersion blocks of `glmmTMB`"
 )
 
 # The registry class of a fit: the first class of the fit that has a row
@@ -1683,6 +1692,40 @@
   )
 }
 
+# The family pages (.REG_FAMILY_PAGE, in its order) as a markdown list, for
+# the section "Pages by model family" of ?table_regression and of
+# ?table_regression_models: the link to each page, the classes the registry
+# gives the family, then what else the page covers (.REG_FAMILY_PAGE_ALSO).
+.render_family_pages_md <- function() {
+  reg <- .supported_models_registry()
+  stopifnot(
+    all(names(.REG_FAMILY_PAGE) %in% reg$family),
+    all(names(.REG_FAMILY_PAGE_ALSO) %in% names(.REG_FAMILY_PAGE))
+  )
+  items <- vapply(
+    names(.REG_FAMILY_PAGE),
+    function(fam) {
+      cls <- paste0("`", reg$class[reg$family == fam], "`")
+      n <- length(cls)
+      if (n > 1L) {
+        cls <- paste(paste(cls[-n], collapse = ", "), "and", cls[n])
+      }
+      also <- .REG_FAMILY_PAGE_ALSO[fam]
+      paste0(
+        "- [",
+        .REG_FAMILY_PAGE[[fam]],
+        "]: ",
+        cls,
+        " fits",
+        if (!is.na(also)) paste0(", and ", also),
+        "."
+      )
+    },
+    character(1)
+  )
+  paste(items, collapse = "\n")
+}
+
 # The default fit statistics of a class as a code span for a family page,
 # from the registry column `fit_stats_default`: the tokens that hold for
 # every fit of the class (an item with a condition is left out), as
@@ -1759,26 +1802,12 @@
 #' [table_regression()].
 #'
 #' @section Pages by model family:
-#' \itemize{
-#'   \item [table_regression_mixed]: `lmer`, `glmer`, `glmmTMB`, `lme`,
-#'     `gls` and `mmrm` fits.
-#'   \item [table_regression_survival]: `coxph`, `survreg`, `cph` and
-#'     `flexsurvreg` fits.
-#'   \item [table_regression_ordinal]: `polr`, `clm` and `clmm` fits.
-#'   \item [table_regression_categorical]: `multinom`, `mblogit` and `mlogit`
-#'     fits.
-#'   \item [table_regression_counts]: `zeroinfl` and `hurdle` fits, and
-#'     the zero-inflation, hurdle and dispersion blocks of `glmmTMB`.
-#'   \item [table_regression_survey]: `svyglm`, `svyolr` and `svycoxph`
-#'     fits.
-#'   \item [table_regression_bayesian]: `stanreg` and `brmsfit` fits.
-#'   \item [table_regression_robust]: `lm_robust`, `iv_robust`, `ivreg`,
-#'     `tobit`, `rq`, `fixest` and `plm` fits.
-#' }
-#' The linear and generalized linear models are documented on
-#' [table_regression()] itself. GEE fits are described below. The
-#' additive, beta-regression, sample-selection and `rms` fits follow the
-#' rules of [table_regression()] and the table above. The tokens of
+#' `r spicy:::.render_family_pages_md()`
+#'
+#' The other families have no page. GEE fits are described below. The
+#' nonlinear least-squares, additive, beta-regression and sample-selection
+#' fits follow the rules of [table_regression()] and the table above. The
+#' tokens of
 #' `show_columns` and `show_fit_stats`, and the fit statistics of each
 #' class, are on [table_regression_tokens].
 #'

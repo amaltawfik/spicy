@@ -16,9 +16,10 @@ estimator family of its own, chosen through \code{vcov}. Absorbed fixed
 effects render as a \verb{Fixed effects:} block at the top of the fit
 statistics.
 
-The estimators that resist outlying observations, \code{MASS::rlm()},
-\code{robustbase::lmrob()} and \code{robustbase::glmrob()}, are linear and
-generalized linear models: they are documented on \code{\link[=table_regression]{table_regression()}}.
+Robust regression by M- and MM-estimation, which resists outlying
+observations, is not on this page: \code{MASS::rlm()} and
+\code{robustbase::lmrob()} are on \link{table_regression_lm},
+\code{robustbase::glmrob()} on \link{table_regression_glm}.
 }
 \section{Usage}{
 

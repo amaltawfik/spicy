@@ -158,7 +158,9 @@ family:
 
 | Family | Engines |
 |----|----|
-| Linear and generalized linear | `stats::lm()`, `stats::glm()`, `MASS::glm.nb()`, `stats::glm(method = brglm2::brglmFit)`, `logistf::logistf()`, `logistf::flic()`, `logistf::flac()` (Firth logistic regression), `MASS::rlm()`, `robustbase::lmrob()`, `robustbase::glmrob()`, `stats::nls()` |
+| Linear | `stats::lm()`, `MASS::rlm()`, `robustbase::lmrob()`, `rms::ols()` |
+| Generalized linear | `stats::glm()`, `MASS::glm.nb()`, `stats::glm(method = brglm2::brglmFit)`, `logistf::logistf()`, `logistf::flic()`, `logistf::flac()` (Firth logistic regression), `robustbase::glmrob()`, `rms::Glm()`, `rms::lrm()` |
+| Nonlinear | `stats::nls()` |
 | Robust, IV, quantile, panel | `estimatr::lm_robust()`, `estimatr::iv_robust()`, `AER::ivreg()`, `AER::tobit()`, `quantreg::rq()`, `fixest::feols()`, `fixest::feglm()`, `fixest::fepois()`, `fixest::femlm()`, `fixest::fenegbin()`, `plm::plm()` |
 | Mixed effects | `lme4::lmer()`, `lme4::glmer()`, `glmmTMB::glmmTMB()`, `nlme::lme()`, `nlme::gls()`, `mmrm::mmrm()` |
 | Ordinal | `MASS::polr()`, `ordinal::clm()` (incl. partial proportional odds), `ordinal::clmm()`, `glmmTMB::glmmTMB()` (ordinal family) |
@@ -168,7 +170,6 @@ family:
 | Survey-weighted | `survey::svyglm()`, `survey::svyolr()`, `survey::svycoxph()` (design-based SEs) |
 | Population-averaged (GEE) | `geepack::geeglm()` (native sandwich SEs, working correlation disclosed) |
 | Additive, proportions, selection | `mgcv::gam()`, `mgcv::bam()`, `betareg::betareg()`, `sampleSelection::selection()`, `sampleSelection::heckit()`, `sampleSelection::treatReg()` |
-| rms | `rms::ols()`, `rms::lrm()`, `rms::Glm()` |
 | Bayesian | `rstanarm::stan_glm()`, `rstanarm::stan_glmer()`, `brms::brm()` (posterior median, MAD SD, credible intervals, probability of direction on request) |
 
 Class-specific structure renders as labeled blocks in the same table:

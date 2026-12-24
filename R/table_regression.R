@@ -28,107 +28,14 @@
 #' models (its own arguments and the values the shared ones take for it)
 #' is on the page of that family:
 #'
-#' \itemize{
-#'   \item [table_regression_mixed]: `lmer`, `glmer`, `glmmTMB`, `lme`,
-#'     `gls` and `mmrm` fits.
-#'   \item [table_regression_survival]: `coxph`, `survreg`, `cph` and
-#'     `flexsurvreg` fits, the RMST and risk-difference columns.
-#'   \item [table_regression_ordinal]: `polr`, `clm` and `clmm` fits.
-#'   \item [table_regression_categorical]: `multinom` and `mlogit` fits.
-#'   \item [table_regression_counts]: `zeroinfl` and `hurdle` fits, and
-#'     the zero-inflation, hurdle and dispersion blocks of `glmmTMB`.
-#'   \item [table_regression_survey]: `svyglm`, `svyolr` and `svycoxph`
-#'     fits.
-#'   \item [table_regression_bayesian]: `stanreg` and `brmsfit` fits.
-#'   \item [table_regression_robust]: `lm_robust`, `iv_robust`, `ivreg`,
-#'     `tobit`, `rq` and `fixest` fits.
-#' }
+#' `r spicy:::.render_family_pages_md()`
 #'
-#' The other families (linear and generalized linear models, additive
-#' models, beta regression and sample selection, and the `rms` fits)
-#' follow the rules of this page. GEE fits are described in
-#' [table_regression_models()], which lists every supported class. The
+#' The families without a page follow the rules of this one: nonlinear least
+#' squares (`nls`), GEE fits, described in [table_regression_models()], and
+#' the additive models, beta regression and sample selection.
+#' [table_regression_models()] lists every supported class. The
 #' tokens of `show_columns` and `show_fit_stats` are on
 #' [table_regression_tokens].
-#'
-#' # Firth and bias-reduced regression
-#'
-#' A `logistf::logistf()` fit, and its `flic()` and `flac()`
-#' corrections, shows the tests the fit computed: profile penalized
-#' likelihood p-values and intervals by default, Wald with `pl = FALSE`,
-#' and no p or interval for the coefficients `plconf` left out. The
-#' statistic column is then the likelihood-ratio \eqn{\chi^2}{chi-squared}
-#' of each row on 1 df, headed "LR \eqn{\chi^2}{chi-squared}", and `z`
-#' when every row is Wald. `ci_level` must equal the level of the fit
-#' (`1 - alpha`). The standard errors are those of the fit: the inverse
-#' Fisher information of the data augmented by Firth's pseudo-observations
-#' (Puhr et al. 2017, section 2), and of the augmented data of a `flac()`
-#' fit. The slopes of a `flic()` fit, or of `logistf(flic = TRUE)`, are
-#' those of the Firth fit, row for row. Its intercept has the standard error of the information
-#' at the corrected predictions (Puhr et al. 2017, section 2) and is
-#' tested by Wald on it: its standard error and p-value differ from those
-#' `summary()` of the fit prints. A `flic()` fit has no AME, since the
-#' covariance of its intercept with the slopes is not known (section 5).
-#' It is refused when its mean predicted probability is not the proportion
-#' observed, as with `flic()` and an offset, or with
-#' `logistf(flic = TRUE)` and case weights (logistf 1.26.1).
-#' `"partial_chi2"`
-#' is the penalized likelihood-ratio test of each term
-#' (`logistf::logistftest()`, as `drop1()`): Type II tests a term in the
-#' model without its interactions, Type III with them kept, factors coded
-#' to sum to zero. A `flic()` or `flac()` fit has no `"partial_chi2"`.
-#' By default the fit statistics are `nobs` alone, since the penalized
-#' log-likelihood is not a log-likelihood; Tjur's \eqn{R^2}{R^2} is given
-#' on request. `nested`, `standardized = "refit"`, a robust `vcov` and
-#' `df` are refused.
-#'
-#' A `glm(method = brglm2::brglmFit)` fit is a glm whose title names the
-#' estimator of its `type` (Firth's mean bias reduction is `"AS_mean"`).
-#' The default `"AS_mixed"` is named mean bias reduction for a binomial
-#' or Poisson family, whose dispersion is fixed: its estimates are those
-#' of `"AS_mean"`. Unless `type = "ML"`, the fit statistics and tests that
-#' rest on the likelihood are refused (AIC, BIC, McFadden's and
-#' Nagelkerke's \eqn{R^2}{R^2}, the deviance \eqn{R^2}{R^2}, `nested`,
-#' `"partial_f"`), Tjur's \eqn{R^2}{R^2} is given on request, and
-#' `"partial_chi2"` is a Wald test. Every coefficient is tested by `z`.
-#' `standardized = "refit"` refits with the same `type`.
-#'
-#' Under Firth's penalty the predicted probabilities are biased toward
-#' 0.5, and so is the AME: the note says so. FLIC and FLAC correct them.
-#' Firth (1993) and Heinze & Schemper (2002) give the method.
-#'
-#' # Robust regression
-#'
-#' `MASS::rlm()`, `robustbase::lmrob()` and `robustbase::glmrob()` fit
-#' estimators that resist outlying observations. The title names the
-#' estimator (M-, MM- or S-estimator for a linear model; "Robust Poisson
-#' regression" for a `glmrob()` fit) and the note names its psi function,
-#' with the efficiency and the breakdown point of an `lmrob()` fit under
-#' its default tuning constants, or the tuning constant of a `glmrob()`
-#' fit. The standard errors are those the fit carries: for `lmrob()` the
-#' asymptotic covariance of the MM estimate or the corrected covariance of
-#' Koller & Stahel (2011), as `control$cov` names it. The tests follow the
-#' software of each class: t on the residual df for `lmrob()`, as its
-#' `summary()`, z for `rlm()` and `glmrob()`.
-#'
-#' An `lmrob()` fit shows by default n and the robust \eqn{R^2}{R^2} and
-#' adjusted \eqn{R^2}{R^2} of Renaud & Victoria-Feser (2010), read from
-#' its `summary()` (`"r2_robust"`, `"adj_r2_robust"`); the robust residual
-#' scale (`"sigma"`) and the number of observations whose robustness
-#' weight is below the threshold of the fit, 0.1 / n by default
-#' (`"n_outliers"`), are given on request. An
-#' `rlm()` fit shows n, and its robust residual scale on request. A
-#' `glmrob()` fit shows n alone. These estimators minimize a bounded loss,
-#' not a likelihood: no AIC, BIC, log-likelihood or deviance is shown for
-#' them, and a column of one of them shows a dash beside a model that has
-#' one. The
-#' first step of `lmrob()` draws random subsamples, so fit it after
-#' `set.seed()`; spicy never refits it. `setting = "KS2014"` is the
-#' setting robustbase recommends for routine use. For these classes a
-#' robust or resampled `vcov`, `cluster`, `standardized` and `nested` are
-#' refused, as are the AME of a Bianco-Yohai `glmrob()` fit
-#' (`method = "BY"` or `"WBY"`), which keeps no fitted values, and an
-#' `lmrob()` fit without standard errors, which did not converge.
 #'
 #' # Classes without a table of their own
 #'
@@ -477,38 +384,11 @@
 #' inference" sentence gives theirs, printed only with an `ame_p`,
 #' `ame_ci` or `ame_df` column, or with stars beside `ame`. In a table of
 #' several models, a sentence that holds for some of them only opens with
-#' their names ("Model 1: P-values: ..."). An `rms::Glm` with an estimated
-#' dispersion keeps the z test rms gives it, where its `glm` twin is
-#' tested on t.
+#' their names ("Model 1: P-values: ...").
 #'
-#' Inferential regimes for `lm` / `glm` (B and AME share the same
-#' regime):
-#' \itemize{
-#'   \item `classical`, `HC*` -> t with `df.residual` (`lm`). For
-#'     `glm`, the test `summary()` of the model reports: t on the
-#'     residual degrees of freedom when the dispersion is estimated
-#'     (gaussian, Gamma, inverse Gaussian, Tweedie,
-#'     `negative.binomial(theta)` and the quasi families), z otherwise
-#'     (binomial, Poisson, `MASS::glm.nb`).
-#'   \item `bootstrap`, `jackknife` -> z asymptotic.
-#'   \item `CR0`-`CR3` -> t with **Satterthwaite-corrected df** (B
-#'     via [clubSandwich::coef_test()]; Pustejovsky & Tipton 2018).
-#'     The AME of an `lm` is a linear contrast of the coefficients
-#'     whatever the formula (`poly()`, `I()`, `log()`, `splines::ns()`
-#'     and interactions included), tested by
-#'     [clubSandwich::linear_contrast()] with its own Satterthwaite df.
-#'     The AME of a `glm` is computed by marginaleffects under the same
-#'     variance, and each row is the delta-method contrast of the
-#'     coefficients (the Jacobian of the AME, from which marginaleffects
-#'     computes the SE), tested by [clubSandwich::linear_contrast()]
-#'     with its own Satterthwaite df, whatever the formula. A row whose
-#'     df cannot be computed falls back to z, with a warning.
-#'     The df differ from one row to the next:
-#'     `show_columns = "df"` prints them in a column.
-#' }
-#' `df` replaces these regimes, for the B and the AME rows alike: `df =
-#' Inf` tests the AME of a `glm` under `"CR1"` on z, as Stata's `margins`
-#' does after `logistic, vce(cluster)`.
+#' The distribution of the tests of `lm` fits is in [table_regression_lm],
+#' that of `glm` fits in [table_regression_glm], both for the coefficients
+#' and the AME. `df` replaces it, for the B and the AME rows alike.
 #' For other classes the t-vs-z axis follows the estimator's native
 #' reference distribution (e.g. `glmmTMB`, survival, ordinal,
 #' `betareg`, `mlogit` use z; `lm`, `lme`, `lmer`, `rms::ols` use t).
@@ -539,22 +419,11 @@
 #' the estimator they were computed with, a GEE fit its own sandwich, a
 #' survey fit its design-based variance, a Bayesian fit its posterior.
 #' Why the other tokens are refused, and the backend of each class, is
-#' on the page of its family (see *Pages by model family*); for `lm`,
-#' `glm`, GEE, `gam`, `betareg` and the `rms` fits, it is below.
-#'
-#' `lm` also takes `"CR1S"`, the full Stata `regress,
-#' vce(cluster)` convention: the CR1S small-sample scaling (equal to
-#' [sandwich::vcovCL()] with `type = "HC1"`) with `t(G - 1)` inference,
-#' `G` the number of clusters, for the coefficients and the AME alike.
-#' Use it to reproduce Stata tables; `"CR2"`
-#' (Bell-McCaffrey, Satterthwaite df) remains the recommended modern
-#' choice. `AER::ivreg()` takes it too (see [table_regression_robust]).
-#' `"CR1S"` is refused for `glm` with an explanation: Stata's ML
-#' commands use a different convention (`G/(G-1)` scaling, z), so the
-#' label would not match Stata output there. For `MASS::glm.nb`, the
-#' sandwich holds theta at its estimate, so robust standard errors can
-#' differ by a few percent from software that includes the score of
-#' theta.
+#' on the page of its family (see *Pages by model family*); for GEE,
+#' `gam` and `betareg`, it is below. `"CR1S"`, the
+#' convention of Stata's `regress, vce(cluster)`, is described in
+#' [table_regression_lm], and the sandwich of a `MASS::glm.nb()` fit in
+#' [table_regression_glm].
 #'
 #' A GEE fit (`geepack::geeglm`) is robust by construction: the fit's
 #' own sandwich (or jackknife) standard errors, chosen by geeglm's
@@ -580,15 +449,12 @@
 #' other than `nb()` (`betar`, `ocat`, `scat`, `tw`, ...) have another
 #' score and are refused. For all of these `vcovCL()` classes, the one
 #' estimator is CR1, requested as `"CR1"`; the other `CR*` tokens are
-#' refused rather than mapped. `rms` fits use
-#' [rms::robcov()] (which
-#' needs the fit's `x = TRUE, y = TRUE`). The Lin-Wei and `robcov()`
-#' sandwiches have no small-sample factor: their one estimator is
-#' requested as `"CR0"`, and the other `CR*` tokens are refused rather
-#' than mapped. A fit already passed through `robcov()` keeps its
-#' variance, which the note names; for an `ols` it says "sandwich"
-#' rather than "Huber", because the fit does not record whether
-#' `robcov()` used Huber's or Efron's method. `glmmTMB` fits use
+#' refused rather than mapped. `rms` fits use [rms::robcov()]; see
+#' [table_regression_lm] for `ols`, [table_regression_glm] for `Glm` and
+#' `lrm`, and [table_regression_survival] for `cph`. The Lin-Wei sandwich
+#' has no small-sample factor: its one estimator is requested as `"CR0"`,
+#' and the other `CR*` tokens are refused rather than mapped. `glmmTMB`
+#' fits use
 #' `glmmTMB::sandwich()` (see [table_regression_mixed]). `cluster` length is one
 #' entry per observation, except `mlogit` (one per choice situation)
 #' and censored `coxph` (one per subject).
@@ -669,10 +535,8 @@
 #'     (`lm()`) if the hierarchy itself is the question.
 #' }
 #' In the first three, `nested = FALSE` renders the models side by
-#' side instead. A hierarchy holding an `rms::ols()` or `rms::lrm()`
-#' fit estimated with `penalty =` is rendered side by side, without
-#' change statistics and with a warning: neither the partial F nor the
-#' likelihood-ratio test is valid for penalized estimates.
+#' side instead. A hierarchy that holds a penalized `rms` fit has no change
+#' statistics; see [table_regression_lm] and [table_regression_glm].
 #'
 #' Default change tokens auto-injected when `show_fit_stats` is
 #' `NULL`:
@@ -2271,9 +2135,6 @@
 #' rates and proportions. *Journal of Applied Statistics*, 31(7),
 #' 799-815. \doi{10.1080/0266476042000214501}
 #'
-#' Firth, D. (1993). Bias reduction of maximum likelihood estimates.
-#' *Biometrika*, 80(1), 27-38. \doi{10.1093/biomet/80.1.27}
-#'
 #' Fitzmaurice, G.M., Laird, N.M. & Ware, J.H. (2011). *Applied
 #' longitudinal analysis* (2nd ed.). Wiley.
 #'
@@ -2302,10 +2163,6 @@
 #' Greenland, S. (2017). For and against methodologies: Some perspectives
 #' on recent causal and statistical inference debates. *European Journal
 #' of Epidemiology*, 32(1), 3-20. \doi{10.1007/s10654-017-0230-6}
-#'
-#' Heinze, G. & Schemper, M. (2002). A solution to the problem of
-#' separation in logistic regression. *Statistics in Medicine*, 21(16),
-#' 2409-2419. \doi{10.1002/sim.1047}
 #'
 #' Hemmert, G.A.J., Schons, L.M., Wieseke, J., & Schimmelpfennig, H.
 #' (2018). Log-likelihood-based pseudo-\eqn{R^2}{R^2} in logistic
@@ -2364,16 +2221,6 @@
 #' Prentice, R.L. & Gloeckler, L.A. (1978). Regression analysis of grouped
 #' survival data with application to breast cancer data. *Biometrics*,
 #' 34(1), 57. \doi{10.2307/2529588}
-#'
-#' Puhr, R., Heinze, G., Nold, M., Lusa, L. & Geroldinger, A. (2017).
-#' Firth's logistic regression with rare events: Accurate effect estimates
-#' and predictions? *Statistics in Medicine*, 36(14), 2302-2317.
-#' \doi{10.1002/sim.7273}
-#'
-#' Pustejovsky, J.E. & Tipton, E. (2018). Small-sample methods for
-#' cluster-robust variance estimation and hypothesis testing in
-#' fixed effects models. *Journal of Business & Economic
-#' Statistics*, 36(4), 672-683.
 #'
 #' Reiter, J.P. (2007). Small-sample degrees of freedom for
 #' multi-component significance tests with multiple imputation for missing

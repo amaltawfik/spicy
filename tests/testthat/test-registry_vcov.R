@@ -150,7 +150,7 @@ test_that("the vcov gate reads the first class of the fit and its aliases", {
   )
   expect_match(
     conditionMessage(err),
-    "This class supports: classical. See ?table_regression.",
+    "This class supports: classical. See ?table_regression_glm.",
     fixed = TRUE
   )
   expect_true(all(.REG_VCOV_ALIAS %in% names(.REG_VCOV)))

@@ -1342,108 +1342,25 @@ Gamma / inverse.gaussian / quasi families with any link.
 This page documents every argument. What is specific to one family of
 models (its own arguments and the values the shared ones take for it)
 is on the page of that family:
-
 \itemize{
-\item \link{table_regression_mixed}: \code{lmer}, \code{glmer}, \code{glmmTMB}, \code{lme},
-\code{gls} and \code{mmrm} fits.
-\item \link{table_regression_survival}: \code{coxph}, \code{survreg}, \code{cph} and
-\code{flexsurvreg} fits, the RMST and risk-difference columns.
+\item \link{table_regression_lm}: \code{lm}, \code{rlm}, \code{lmrob} and \code{ols} fits.
+\item \link{table_regression_glm}: \code{glm}, \code{negbin}, \code{brglmFit}, \code{logistf}, \code{flic}, \code{flac}, \code{glmrob}, \code{Glm} and \code{lrm} fits.
+\item \link{table_regression_mixed}: \code{lmerMod}, \code{glmerMod}, \code{glmmTMB}, \code{lme}, \code{gls} and \code{mmrm} fits.
+\item \link{table_regression_survival}: \code{coxph}, \code{survreg}, \code{cph} and \code{flexsurvreg} fits, and the RMST and risk-difference columns.
 \item \link{table_regression_ordinal}: \code{polr}, \code{clm} and \code{clmm} fits.
-\item \link{table_regression_categorical}: \code{multinom} and \code{mlogit} fits.
-\item \link{table_regression_counts}: \code{zeroinfl} and \code{hurdle} fits, and
-the zero-inflation, hurdle and dispersion blocks of \code{glmmTMB}.
-\item \link{table_regression_survey}: \code{svyglm}, \code{svyolr} and \code{svycoxph}
-fits.
+\item \link{table_regression_categorical}: \code{multinom}, \code{mblogit} and \code{mlogit} fits.
+\item \link{table_regression_counts}: \code{zeroinfl} and \code{hurdle} fits, and the zero-inflation, hurdle and dispersion blocks of \code{glmmTMB}.
+\item \link{table_regression_survey}: \code{svyglm}, \code{svyolr} and \code{svycoxph} fits.
 \item \link{table_regression_bayesian}: \code{stanreg} and \code{brmsfit} fits.
-\item \link{table_regression_robust}: \code{lm_robust}, \code{iv_robust}, \code{ivreg},
-\code{tobit}, \code{rq} and \code{fixest} fits.
+\item \link{table_regression_robust}: \code{lm_robust}, \code{iv_robust}, \code{ivreg}, \code{tobit}, \code{rq}, \code{fixest} and \code{plm} fits.
 }
 
-The other families (linear and generalized linear models, additive
-models, beta regression and sample selection, and the \code{rms} fits)
-follow the rules of this page. GEE fits are described in
-\code{\link[=table_regression_models]{table_regression_models()}}, which lists every supported class. The
+The families without a page follow the rules of this one: nonlinear least
+squares (\code{nls}), GEE fits, described in \code{\link[=table_regression_models]{table_regression_models()}}, and
+the additive models, beta regression and sample selection.
+\code{\link[=table_regression_models]{table_regression_models()}} lists every supported class. The
 tokens of \code{show_columns} and \code{show_fit_stats} are on
 \link{table_regression_tokens}.
-}
-
-\section{Firth and bias-reduced regression}{
-A \code{logistf::logistf()} fit, and its \code{flic()} and \code{flac()}
-corrections, shows the tests the fit computed: profile penalized
-likelihood p-values and intervals by default, Wald with \code{pl = FALSE},
-and no p or interval for the coefficients \code{plconf} left out. The
-statistic column is then the likelihood-ratio \eqn{\chi^2}{chi-squared}
-of each row on 1 df, headed "LR \eqn{\chi^2}{chi-squared}", and \code{z}
-when every row is Wald. \code{ci_level} must equal the level of the fit
-(\code{1 - alpha}). The standard errors are those of the fit: the inverse
-Fisher information of the data augmented by Firth's pseudo-observations
-(Puhr et al. 2017, section 2), and of the augmented data of a \code{flac()}
-fit. The slopes of a \code{flic()} fit, or of \code{logistf(flic = TRUE)}, are
-those of the Firth fit, row for row. Its intercept has the standard error of the information
-at the corrected predictions (Puhr et al. 2017, section 2) and is
-tested by Wald on it: its standard error and p-value differ from those
-\code{summary()} of the fit prints. A \code{flic()} fit has no AME, since the
-covariance of its intercept with the slopes is not known (section 5).
-It is refused when its mean predicted probability is not the proportion
-observed, as with \code{flic()} and an offset, or with
-\code{logistf(flic = TRUE)} and case weights (logistf 1.26.1).
-\code{"partial_chi2"}
-is the penalized likelihood-ratio test of each term
-(\code{logistf::logistftest()}, as \code{drop1()}): Type II tests a term in the
-model without its interactions, Type III with them kept, factors coded
-to sum to zero. A \code{flic()} or \code{flac()} fit has no \code{"partial_chi2"}.
-By default the fit statistics are \code{nobs} alone, since the penalized
-log-likelihood is not a log-likelihood; Tjur's \eqn{R^2}{R^2} is given
-on request. \code{nested}, \code{standardized = "refit"}, a robust \code{vcov} and
-\code{df} are refused.
-
-A \code{glm(method = brglm2::brglmFit)} fit is a glm whose title names the
-estimator of its \code{type} (Firth's mean bias reduction is \code{"AS_mean"}).
-The default \code{"AS_mixed"} is named mean bias reduction for a binomial
-or Poisson family, whose dispersion is fixed: its estimates are those
-of \code{"AS_mean"}. Unless \code{type = "ML"}, the fit statistics and tests that
-rest on the likelihood are refused (AIC, BIC, McFadden's and
-Nagelkerke's \eqn{R^2}{R^2}, the deviance \eqn{R^2}{R^2}, \code{nested},
-\code{"partial_f"}), Tjur's \eqn{R^2}{R^2} is given on request, and
-\code{"partial_chi2"} is a Wald test. Every coefficient is tested by \code{z}.
-\code{standardized = "refit"} refits with the same \code{type}.
-
-Under Firth's penalty the predicted probabilities are biased toward
-0.5, and so is the AME: the note says so. FLIC and FLAC correct them.
-Firth (1993) and Heinze & Schemper (2002) give the method.
-}
-
-\section{Robust regression}{
-\code{MASS::rlm()}, \code{robustbase::lmrob()} and \code{robustbase::glmrob()} fit
-estimators that resist outlying observations. The title names the
-estimator (M-, MM- or S-estimator for a linear model; "Robust Poisson
-regression" for a \code{glmrob()} fit) and the note names its psi function,
-with the efficiency and the breakdown point of an \code{lmrob()} fit under
-its default tuning constants, or the tuning constant of a \code{glmrob()}
-fit. The standard errors are those the fit carries: for \code{lmrob()} the
-asymptotic covariance of the MM estimate or the corrected covariance of
-Koller & Stahel (2011), as \code{control$cov} names it. The tests follow the
-software of each class: t on the residual df for \code{lmrob()}, as its
-\code{summary()}, z for \code{rlm()} and \code{glmrob()}.
-
-An \code{lmrob()} fit shows by default n and the robust \eqn{R^2}{R^2} and
-adjusted \eqn{R^2}{R^2} of Renaud & Victoria-Feser (2010), read from
-its \code{summary()} (\code{"r2_robust"}, \code{"adj_r2_robust"}); the robust residual
-scale (\code{"sigma"}) and the number of observations whose robustness
-weight is below the threshold of the fit, 0.1 / n by default
-(\code{"n_outliers"}), are given on request. An
-\code{rlm()} fit shows n, and its robust residual scale on request. A
-\code{glmrob()} fit shows n alone. These estimators minimize a bounded loss,
-not a likelihood: no AIC, BIC, log-likelihood or deviance is shown for
-them, and a column of one of them shows a dash beside a model that has
-one. The
-first step of \code{lmrob()} draws random subsamples, so fit it after
-\code{set.seed()}; spicy never refits it. \code{setting = "KS2014"} is the
-setting robustbase recommends for routine use. For these classes a
-robust or resampled \code{vcov}, \code{cluster}, \code{standardized} and \code{nested} are
-refused, as are the AME of a Bianco-Yohai \code{glmrob()} fit
-(\code{method = "BY"} or \code{"WBY"}), which keeps no fitted values, and an
-\code{lmrob()} fit without standard errors, which did not converge.
 }
 
 \section{Classes without a table of their own}{
@@ -1791,37 +1708,11 @@ tested on the same distribution. Where they are not, an "AME
 inference" sentence gives theirs, printed only with an \code{ame_p},
 \code{ame_ci} or \code{ame_df} column, or with stars beside \code{ame}. In a table of
 several models, a sentence that holds for some of them only opens with
-their names ("Model 1: P-values: ..."). An \code{rms::Glm} with an estimated
-dispersion keeps the z test rms gives it, where its \code{glm} twin is
-tested on t.
+their names ("Model 1: P-values: ...").
 
-Inferential regimes for \code{lm} / \code{glm} (B and AME share the same
-regime):
-\itemize{
-\item \code{classical}, \verb{HC*} -> t with \code{df.residual} (\code{lm}). For
-\code{glm}, the test \code{summary()} of the model reports: t on the
-residual degrees of freedom when the dispersion is estimated
-(gaussian, Gamma, inverse Gaussian, Tweedie,
-\code{negative.binomial(theta)} and the quasi families), z otherwise
-(binomial, Poisson, \code{MASS::glm.nb}).
-\item \code{bootstrap}, \code{jackknife} -> z asymptotic.
-\item \code{CR0}-\code{CR3} -> t with \strong{Satterthwaite-corrected df} (B
-via \code{\link[clubSandwich:coef_test]{clubSandwich::coef_test()}}; Pustejovsky & Tipton 2018).
-The AME of an \code{lm} is a linear contrast of the coefficients
-whatever the formula (\code{poly()}, \code{I()}, \code{log()}, \code{splines::ns()}
-and interactions included), tested by
-\code{\link[clubSandwich:linear_contrast]{clubSandwich::linear_contrast()}} with its own Satterthwaite df.
-The AME of a \code{glm} is computed by marginaleffects under the same
-variance, and each row is the delta-method contrast of the
-coefficients (the Jacobian of the AME, from which marginaleffects
-computes the SE), tested by \code{\link[clubSandwich:linear_contrast]{clubSandwich::linear_contrast()}}
-with its own Satterthwaite df, whatever the formula. A row whose
-df cannot be computed falls back to z, with a warning.
-The df differ from one row to the next:
-\code{show_columns = "df"} prints them in a column.
-}
-\code{df} replaces these regimes, for the B and the AME rows alike: \code{df = Inf} tests the AME of a \code{glm} under \code{"CR1"} on z, as Stata's \code{margins}
-does after \verb{logistic, vce(cluster)}.
+The distribution of the tests of \code{lm} fits is in \link{table_regression_lm},
+that of \code{glm} fits in \link{table_regression_glm}, both for the coefficients
+and the AME. \code{df} replaces it, for the B and the AME rows alike.
 For other classes the t-vs-z axis follows the estimator's native
 reference distribution (e.g. \code{glmmTMB}, survival, ordinal,
 \code{betareg}, \code{mlogit} use z; \code{lm}, \code{lme}, \code{lmer}, \code{rms::ols} use t).
@@ -1844,17 +1735,20 @@ instead of a model-based result under a robust label. The
 values each class accepts, the \code{vcov} column of
 \code{\link[=table_regression_models]{table_regression_models()}}:\tabular{lll}{
    Family \tab Class \tab vcov \cr
-   Linear and generalized linear \tab \code{lm} \tab classical, HC0-HC5, CR0-CR3, CR1S, bootstrap, jackknife \cr
-   Linear and generalized linear \tab \code{glm} \tab classical, HC0-HC5, CR0-CR3, bootstrap, jackknife \cr
-   Linear and generalized linear \tab \code{negbin} \tab classical, HC0-HC5, CR0-CR3, bootstrap, jackknife \cr
-   Linear and generalized linear \tab \code{brglmFit} \tab classical \cr
-   Linear and generalized linear \tab \code{logistf} \tab classical \cr
-   Linear and generalized linear \tab \code{flic} \tab classical \cr
-   Linear and generalized linear \tab \code{flac} \tab classical \cr
-   Linear and generalized linear \tab \code{rlm} \tab classical \cr
-   Linear and generalized linear \tab \code{lmrob} \tab classical \cr
-   Linear and generalized linear \tab \code{glmrob} \tab classical \cr
-   Linear and generalized linear \tab \code{nls} \tab classical \cr
+   Linear \tab \code{lm} \tab classical, HC0-HC5, CR0-CR3, CR1S, bootstrap, jackknife \cr
+   Linear \tab \code{rlm} \tab classical \cr
+   Linear \tab \code{lmrob} \tab classical \cr
+   Linear \tab \code{ols} \tab classical, CR0 (classical only without x = TRUE, y = TRUE) \cr
+   Generalized linear \tab \code{glm} \tab classical, HC0-HC5, CR0-CR3, bootstrap, jackknife \cr
+   Generalized linear \tab \code{negbin} \tab classical, HC0-HC5, CR0-CR3, bootstrap, jackknife \cr
+   Generalized linear \tab \code{brglmFit} \tab classical \cr
+   Generalized linear \tab \code{logistf} \tab classical \cr
+   Generalized linear \tab \code{flic} \tab classical \cr
+   Generalized linear \tab \code{flac} \tab classical \cr
+   Generalized linear \tab \code{glmrob} \tab classical \cr
+   Generalized linear \tab \code{Glm} \tab classical, CR0 (classical only without x = TRUE, y = TRUE) \cr
+   Generalized linear \tab \code{lrm} \tab classical, CR0 (classical only without x = TRUE, y = TRUE) \cr
+   Nonlinear \tab \code{nls} \tab classical \cr
    Robust, IV, quantile, panel \tab \code{lm_robust} \tab classical (the fit's own) \cr
    Robust, IV, quantile, panel \tab \code{iv_robust} \tab classical (the fit's own) \cr
    Robust, IV, quantile, panel \tab \code{ivreg} \tab classical, HC0, HC1, CR0-CR3, CR1S \cr
@@ -1887,9 +1781,6 @@ values each class accepts, the \code{vcov} column of
    Additive, proportions, selection \tab \code{gam} \tab classical, CR1 (classical only for an mgcv extended family other than nb) \cr
    Additive, proportions, selection \tab \code{betareg} \tab classical, CR1 \cr
    Additive, proportions, selection \tab \code{selection} \tab classical \cr
-   rms \tab \code{ols} \tab classical, CR0 (classical only without x = TRUE, y = TRUE) \cr
-   rms \tab \code{lrm} \tab classical, CR0 (classical only without x = TRUE, y = TRUE) \cr
-   rms \tab \code{Glm} \tab classical, CR0 (classical only without x = TRUE, y = TRUE) \cr
    Bayesian \tab \code{stanreg} \tab classical (the posterior) \cr
    Bayesian \tab \code{brmsfit} \tab classical (the posterior) \cr
 }
@@ -1900,21 +1791,11 @@ carries for the classes marked so: \code{estimatr} and \code{fixest} fits keep
 the estimator they were computed with, a GEE fit its own sandwich, a
 survey fit its design-based variance, a Bayesian fit its posterior.
 Why the other tokens are refused, and the backend of each class, is
-on the page of its family (see \emph{Pages by model family}); for \code{lm},
-\code{glm}, GEE, \code{gam}, \code{betareg} and the \code{rms} fits, it is below.
-
-\code{lm} also takes \code{"CR1S"}, the full Stata \verb{regress, vce(cluster)} convention: the CR1S small-sample scaling (equal to
-\code{\link[sandwich:vcovCL]{sandwich::vcovCL()}} with \code{type = "HC1"}) with \code{t(G - 1)} inference,
-\code{G} the number of clusters, for the coefficients and the AME alike.
-Use it to reproduce Stata tables; \code{"CR2"}
-(Bell-McCaffrey, Satterthwaite df) remains the recommended modern
-choice. \code{AER::ivreg()} takes it too (see \link{table_regression_robust}).
-\code{"CR1S"} is refused for \code{glm} with an explanation: Stata's ML
-commands use a different convention (\code{G/(G-1)} scaling, z), so the
-label would not match Stata output there. For \code{MASS::glm.nb}, the
-sandwich holds theta at its estimate, so robust standard errors can
-differ by a few percent from software that includes the score of
-theta.
+on the page of its family (see \emph{Pages by model family}); for GEE,
+\code{gam} and \code{betareg}, it is below. \code{"CR1S"}, the
+convention of Stata's \verb{regress, vce(cluster)}, is described in
+\link{table_regression_lm}, and the sandwich of a \code{MASS::glm.nb()} fit in
+\link{table_regression_glm}.
 
 A GEE fit (\code{geepack::geeglm}) is robust by construction: the fit's
 own sandwich (or jackknife) standard errors, chosen by geeglm's
@@ -1940,15 +1821,12 @@ non-canonical link and a non-Gaussian \code{bam()}. Extended families
 other than \code{nb()} (\code{betar}, \code{ocat}, \code{scat}, \code{tw}, ...) have another
 score and are refused. For all of these \code{vcovCL()} classes, the one
 estimator is CR1, requested as \code{"CR1"}; the other \verb{CR*} tokens are
-refused rather than mapped. \code{rms} fits use
-\code{\link[rms:robcov]{rms::robcov()}} (which
-needs the fit's \verb{x = TRUE, y = TRUE}). The Lin-Wei and \code{robcov()}
-sandwiches have no small-sample factor: their one estimator is
-requested as \code{"CR0"}, and the other \verb{CR*} tokens are refused rather
-than mapped. A fit already passed through \code{robcov()} keeps its
-variance, which the note names; for an \code{ols} it says "sandwich"
-rather than "Huber", because the fit does not record whether
-\code{robcov()} used Huber's or Efron's method. \code{glmmTMB} fits use
+refused rather than mapped. \code{rms} fits use \code{\link[rms:robcov]{rms::robcov()}}; see
+\link{table_regression_lm} for \code{ols}, \link{table_regression_glm} for \code{Glm} and
+\code{lrm}, and \link{table_regression_survival} for \code{cph}. The Lin-Wei sandwich
+has no small-sample factor: its one estimator is requested as \code{"CR0"},
+and the other \verb{CR*} tokens are refused rather than mapped. \code{glmmTMB}
+fits use
 \code{glmmTMB::sandwich()} (see \link{table_regression_mixed}). \code{cluster} length is one
 entry per observation, except \code{mlogit} (one per choice situation)
 and censored \code{coxph} (one per subject).
@@ -2031,10 +1909,8 @@ where the token is the explicit request. Compare the least-squares fits
 (\code{lm()}) if the hierarchy itself is the question.
 }
 In the first three, \code{nested = FALSE} renders the models side by
-side instead. A hierarchy holding an \code{rms::ols()} or \code{rms::lrm()}
-fit estimated with \verb{penalty =} is rendered side by side, without
-change statistics and with a warning: neither the partial F nor the
-likelihood-ratio test is valid for penalized estimates.
+side instead. A hierarchy that holds a penalized \code{rms} fit has no change
+statistics; see \link{table_regression_lm} and \link{table_regression_glm}.
 
 Default change tokens auto-injected when \code{show_fit_stats} is
 \code{NULL}:
@@ -2547,9 +2423,6 @@ Ferrari, S. & Cribari-Neto, F. (2004). Beta regression for modelling
 rates and proportions. \emph{Journal of Applied Statistics}, 31(7),
 799-815. \doi{10.1080/0266476042000214501}
 
-Firth, D. (1993). Bias reduction of maximum likelihood estimates.
-\emph{Biometrika}, 80(1), 27-38. \doi{10.1093/biomet/80.1.27}
-
 Fitzmaurice, G.M., Laird, N.M. & Ware, J.H. (2011). \emph{Applied
 longitudinal analysis} (2nd ed.). Wiley.
 
@@ -2578,10 +2451,6 @@ models with nonlinearity, interactions, and variance components.
 Greenland, S. (2017). For and against methodologies: Some perspectives
 on recent causal and statistical inference debates. \emph{European Journal
 of Epidemiology}, 32(1), 3-20. \doi{10.1007/s10654-017-0230-6}
-
-Heinze, G. & Schemper, M. (2002). A solution to the problem of
-separation in logistic regression. \emph{Statistics in Medicine}, 21(16),
-2409-2419. \doi{10.1002/sim.1047}
 
 Hemmert, G.A.J., Schons, L.M., Wieseke, J., & Schimmelpfennig, H.
 (2018). Log-likelihood-based pseudo-\eqn{R^2}{R^2} in logistic
@@ -2640,16 +2509,6 @@ estimating equations. \emph{Biometrics}, 57(1), 120-125.
 Prentice, R.L. & Gloeckler, L.A. (1978). Regression analysis of grouped
 survival data with application to breast cancer data. \emph{Biometrics},
 34(1), 57. \doi{10.2307/2529588}
-
-Puhr, R., Heinze, G., Nold, M., Lusa, L. & Geroldinger, A. (2017).
-Firth's logistic regression with rare events: Accurate effect estimates
-and predictions? \emph{Statistics in Medicine}, 36(14), 2302-2317.
-\doi{10.1002/sim.7273}
-
-Pustejovsky, J.E. & Tipton, E. (2018). Small-sample methods for
-cluster-robust variance estimation and hypothesis testing in
-fixed effects models. \emph{Journal of Business & Economic
-Statistics}, 36(4), 672-683.
 
 Reiter, J.P. (2007). Small-sample degrees of freedom for
 multi-component significance tests with multiple imputation for missing

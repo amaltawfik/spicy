@@ -201,9 +201,11 @@ knitr::kable(vc, col.names = c("Family", "Class", "vcov"))
 ```
 
 A request the class cannot honor is refused with a classed error
-that gives the reason and the estimators the class supports. Eight
+that gives the reason and the estimators the class supports. Ten
 families have a help page that gives the backend of each estimator
 and the reason of each refusal:
+[linear](../reference/table_regression_lm.html),
+[generalized linear](../reference/table_regression_glm.html),
 [mixed effects](../reference/table_regression_mixed.html),
 [survival](../reference/table_regression_survival.html),
 [ordinal](../reference/table_regression_ordinal.html),
@@ -212,8 +214,8 @@ and the reason of each refusal:
 [survey designs](../reference/table_regression_survey.html),
 [Bayesian](../reference/table_regression_bayesian.html) and
 [robust, IV, quantile and panel](../reference/table_regression_robust.html)
-models. The other families (linear and generalized linear, GEE,
-additive and selection, rms) are described in
+models. The other families (nonlinear, GEE, additive and selection) are
+described in
 [`table_regression()`](../reference/table_regression.html).
 
 Whatever the backend, the footer names the estimator actually
@@ -263,19 +265,28 @@ tables, which carry no p-values at all.
 
 ## The families in brief
 
-**Linear and generalized linear.** The core engines: `lm`, `glm`
-(with profile CIs on request), `MASS::glm.nb` (its `theta` shown by
-default, `alpha` on request), the robust estimators `MASS::rlm`,
-`robustbase::lmrob` (with its robust R² by default) and
-`robustbase::glmrob`, which minimize a bounded loss and so show no
-statistic of a likelihood, `stats::nls`, and two
-engines of Firth's penalized logistic regression: `logistf::logistf()`
-with its `flic()` and `flac()` corrections, which keep the profile
-penalized-likelihood tests of the fit, and the bias-reduced glm of
-`brglm2::brglmFit`, titled by its `type`, without fit statistics of a
-likelihood it does not maximize. Start
-with [*Publication-ready regression tables*](table-regression.html) and
+**Linear.** `lm`, the robust estimators `MASS::rlm` and
+`robustbase::lmrob` (with its robust R² by default), which minimize a
+bounded loss and so show no statistic of a likelihood, and `rms::ols`.
+Start with
+[*Publication-ready regression tables*](table-regression.html) and
 [*Categorical predictors*](categorical-predictors.html).
+
+**Generalized linear.** `glm` (with profile CIs on request),
+`MASS::glm.nb` (its `theta` shown by default, `alpha` on request), the
+robust estimator `robustbase::glmrob`, which shows no statistic of a
+likelihood either, and two engines of Firth's penalized logistic
+regression: `logistf::logistf()` with its `flic()` and `flac()`
+corrections, which keep the profile penalized-likelihood tests of the
+fit, and the bias-reduced glm of `brglm2::brglmFit`, titled by its
+`type`, without fit statistics of a likelihood it does not maximize. The
+same two articles cover them. `rms::Glm` and `rms::lrm` are here too. The
+rms fits, `ols` included (`cph` is listed under Survival), come with their
+restricted cubic splines, the variance of `robcov()` and `bootcov()`, and
+penalized estimation. See
+[*Regression tables for rms fits*](table-regression-rms.html).
+
+**Nonlinear.** `stats::nls`, nonlinear least squares.
 
 **Robust, IV, quantile, panel.** `estimatr::lm_robust()` /
 `iv_robust()`, `AER::ivreg()` and `AER::tobit()`, `quantreg::rq()`
@@ -374,11 +385,6 @@ outcome and selection equations as two column groups, `Outcome` and
 Mills ratio for a two-step `heckit()` fit). See
 [*Additive, beta and selection regression tables*](table-regression-additive.html).
 
-**rms.** `ols`, `lrm` and `Glm` fits (`cph` is listed under
-Survival), with their restricted cubic splines, the variance of
-`robcov()` and `bootcov()`, and penalized estimation. See
-[*Regression tables for rms fits*](table-regression-rms.html).
-
 **Bayesian.** `rstanarm` and `brms` fits are summarized from their
 posterior draws: posterior median, MAD SD, credible intervals,
 draws-native exponentiation and AME, sampler diagnostics checked on
@@ -445,11 +451,11 @@ frame, to filter, join or cite:
 subset(table_regression_models(), family == "Survival")
 ```
 
-Eight families have a help page of their own, listed on
-`?table_regression_models`: `?table_regression_mixed`,
+Ten families have a help page of their own, listed on
+`?table_regression_models`: `?table_regression_lm`,
+`?table_regression_glm`, `?table_regression_mixed`,
 `?table_regression_survival`, `?table_regression_ordinal`,
 `?table_regression_categorical`, `?table_regression_counts`,
 `?table_regression_survey`, `?table_regression_bayesian` and
-`?table_regression_robust`. The other families (linear and
-generalized linear, GEE, additive and selection, rms) are described
-in `?table_regression`.
+`?table_regression_robust`. The other families (nonlinear, GEE,
+additive and selection) are described in `?table_regression`.

@@ -14,7 +14,8 @@ the partial-proportional-odds terms of a \code{clm} fit as a
 \link{table_regression_mixed}, as does \code{glmmTMB::glmmTMB()} with
 \code{family = glmmTMB::ordinal()}, which follows the rules of this page
 for its thresholds. The ordinal fits of \code{survey::svyolr()} and
-\code{rms::lrm()} take the same \code{Thresholds} block.
+\code{rms::lrm()} take the same \code{Thresholds} block; the other arguments of an
+\code{lrm} fit are on \link{table_regression_glm}.
 }
 \section{Usage}{
 
@@ -65,7 +66,8 @@ reported on the log-odds scale and never exponentiated.
 \verb{scale =} render as a \verb{Scale effects} block (\code{show_components}).
 
 \strong{AME.} Per category: the marginal effect of the predictor on each
-\eqn{P(Y = k)}{P(Y = k)}, for \code{polr} and \code{clm} fits.
+\eqn{P(Y = k)}{P(Y = k)}, for \code{polr} and \code{clm} fits and an ordinal
+\code{rms::lrm}.
 
 \strong{Fit statistics.} By default, \code{n}, McFadden's pseudo-R-squared and
 \code{AIC}. See \emph{R-squared of glm and categorical models} in
@@ -125,7 +127,7 @@ and the reverse.}
 \item{\code{standardized}}{Refused: an ordinal outcome has no scale to
 standardize.}
 \item{\code{show_columns}}{The AME tokens give one effect per category for
-\code{polr} and \code{clm}; \code{clmm} refuses them.}
+\code{polr}, \code{clm} and an ordinal \code{rms::lrm}; \code{clmm} refuses them.}
 }
 }
 

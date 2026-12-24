@@ -63,17 +63,20 @@ pooled when its fits are of one of these classes:
 \section{Supported classes}{
 \tabular{lllllll}{
    Family \tab Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
-   Linear and generalized linear \tab \code{lm} \tab \code{stats::lm()} \tab yes \tab - \tab - \tab classical, HC0-HC5, CR0-CR3, CR1S, bootstrap, jackknife \cr
-   Linear and generalized linear \tab \code{glm} \tab \code{stats::glm()} \tab yes \tab OR / IRR / RR / MR / HR (link) \tab - \tab classical, HC0-HC5, CR0-CR3, bootstrap, jackknife \cr
-   Linear and generalized linear \tab \code{negbin} \tab \code{MASS::glm.nb()} \tab yes \tab IRR \tab - \tab classical, HC0-HC5, CR0-CR3, bootstrap, jackknife \cr
-   Linear and generalized linear \tab \code{brglmFit} \tab \code{stats::glm(method = brglm2::brglmFit)} \tab yes \tab OR / IRR / RR / MR (link) \tab - \tab classical \cr
-   Linear and generalized linear \tab \code{logistf} \tab \code{logistf::logistf()} \tab yes \tab OR \tab - \tab classical \cr
-   Linear and generalized linear \tab \code{flic} \tab \code{logistf::flic()} \tab no \tab OR \tab - \tab classical \cr
-   Linear and generalized linear \tab \code{flac} \tab \code{logistf::flac()} \tab yes \tab OR \tab - \tab classical \cr
-   Linear and generalized linear \tab \code{rlm} \tab \code{MASS::rlm()} \tab yes \tab - \tab - \tab classical \cr
-   Linear and generalized linear \tab \code{lmrob} \tab \code{robustbase::lmrob()} \tab yes \tab - \tab - \tab classical \cr
-   Linear and generalized linear \tab \code{glmrob} \tab \code{robustbase::glmrob()} \tab yes (no for the BY and WBY methods) \tab OR / IRR / MR (link) \tab - \tab classical \cr
-   Linear and generalized linear \tab \code{nls} \tab \code{stats::nls()} \tab no \tab - \tab - \tab classical \cr
+   Linear \tab \code{lm} \tab \code{stats::lm()} \tab yes \tab - \tab - \tab classical, HC0-HC5, CR0-CR3, CR1S, bootstrap, jackknife \cr
+   Linear \tab \code{rlm} \tab \code{MASS::rlm()} \tab yes \tab - \tab - \tab classical \cr
+   Linear \tab \code{lmrob} \tab \code{robustbase::lmrob()} \tab yes \tab - \tab - \tab classical \cr
+   Linear \tab \code{ols} \tab \code{rms::ols()} \tab yes \tab - \tab - \tab classical, CR0 (classical only without x = TRUE, y = TRUE) \cr
+   Generalized linear \tab \code{glm} \tab \code{stats::glm()} \tab yes \tab OR / IRR / RR / MR / HR (link) \tab - \tab classical, HC0-HC5, CR0-CR3, bootstrap, jackknife \cr
+   Generalized linear \tab \code{negbin} \tab \code{MASS::glm.nb()} \tab yes \tab IRR \tab - \tab classical, HC0-HC5, CR0-CR3, bootstrap, jackknife \cr
+   Generalized linear \tab \code{brglmFit} \tab \code{stats::glm(method = brglm2::brglmFit)} \tab yes \tab OR / IRR / RR / MR (link) \tab - \tab classical \cr
+   Generalized linear \tab \code{logistf} \tab \code{logistf::logistf()} \tab yes \tab OR \tab - \tab classical \cr
+   Generalized linear \tab \code{flic} \tab \code{logistf::flic()} \tab no \tab OR \tab - \tab classical \cr
+   Generalized linear \tab \code{flac} \tab \code{logistf::flac()} \tab yes \tab OR \tab - \tab classical \cr
+   Generalized linear \tab \code{glmrob} \tab \code{robustbase::glmrob()} \tab yes (no for the BY and WBY methods) \tab OR / IRR / MR (link) \tab - \tab classical \cr
+   Generalized linear \tab \code{Glm} \tab \code{rms::Glm()} \tab yes \tab link-dependent \tab - \tab classical, CR0 (classical only without x = TRUE, y = TRUE) \cr
+   Generalized linear \tab \code{lrm} \tab \code{rms::lrm()} \tab yes (per category for an ordinal outcome) \tab OR \tab Thresholds (ordinal outcome) \tab classical, CR0 (classical only without x = TRUE, y = TRUE) \cr
+   Nonlinear \tab \code{nls} \tab \code{stats::nls()} \tab no \tab - \tab - \tab classical \cr
    Robust, IV, quantile, panel \tab \code{lm_robust} \tab \code{estimatr::lm_robust()} \tab yes \tab - \tab - \tab classical (the fit's own) \cr
    Robust, IV, quantile, panel \tab \code{iv_robust} \tab \code{estimatr::iv_robust()} \tab yes \tab - \tab - \tab classical (the fit's own) \cr
    Robust, IV, quantile, panel \tab \code{ivreg} \tab \code{AER::ivreg()} \tab yes \tab - \tab - \tab classical, HC0, HC1, CR0-CR3, CR1S \cr
@@ -106,9 +109,6 @@ pooled when its fits are of one of these classes:
    Additive, proportions, selection \tab \code{gam} \tab \code{mgcv::gam()}, \code{mgcv::bam()} \tab yes \tab OR / IRR (link) \tab Smooth terms \tab classical, CR1 (classical only for an mgcv extended family other than nb) \cr
    Additive, proportions, selection \tab \code{betareg} \tab \code{betareg::betareg()} \tab yes \tab OR (mean link) \tab Precision (y ~ x | z) \tab classical, CR1 \cr
    Additive, proportions, selection \tab \code{selection} \tab \code{sampleSelection::selection()}, \code{sampleSelection::heckit()}, \code{sampleSelection::treatReg()} \tab no \tab - \tab Error terms \tab classical \cr
-   rms \tab \code{ols} \tab \code{rms::ols()} \tab yes \tab - \tab - \tab classical, CR0 (classical only without x = TRUE, y = TRUE) \cr
-   rms \tab \code{lrm} \tab \code{rms::lrm()} \tab yes (per category for an ordinal outcome) \tab OR \tab Thresholds (ordinal outcome) \tab classical, CR0 (classical only without x = TRUE, y = TRUE) \cr
-   rms \tab \code{Glm} \tab \code{rms::Glm()} \tab yes \tab link-dependent \tab - \tab classical, CR0 (classical only without x = TRUE, y = TRUE) \cr
    Bayesian \tab \code{stanreg} \tab \code{rstanarm::stan_glm()}, \code{rstanarm::stan_glmer()} \tab yes (draws) \tab link-dependent \tab Random effects (if multilevel) \tab classical (the posterior) \cr
    Bayesian \tab \code{brmsfit} \tab \code{brms::brm()} \tab yes (draws) \tab link-dependent \tab Random effects (if multilevel) \tab classical (the posterior) \cr
 }
@@ -126,25 +126,22 @@ accepts; see \emph{Robust SE availability by model class} in
 \section{Pages by model family}{
 
 \itemize{
-\item \link{table_regression_mixed}: \code{lmer}, \code{glmer}, \code{glmmTMB}, \code{lme},
-\code{gls} and \code{mmrm} fits.
-\item \link{table_regression_survival}: \code{coxph}, \code{survreg}, \code{cph} and
-\code{flexsurvreg} fits.
+\item \link{table_regression_lm}: \code{lm}, \code{rlm}, \code{lmrob} and \code{ols} fits.
+\item \link{table_regression_glm}: \code{glm}, \code{negbin}, \code{brglmFit}, \code{logistf}, \code{flic}, \code{flac}, \code{glmrob}, \code{Glm} and \code{lrm} fits.
+\item \link{table_regression_mixed}: \code{lmerMod}, \code{glmerMod}, \code{glmmTMB}, \code{lme}, \code{gls} and \code{mmrm} fits.
+\item \link{table_regression_survival}: \code{coxph}, \code{survreg}, \code{cph} and \code{flexsurvreg} fits, and the RMST and risk-difference columns.
 \item \link{table_regression_ordinal}: \code{polr}, \code{clm} and \code{clmm} fits.
-\item \link{table_regression_categorical}: \code{multinom}, \code{mblogit} and \code{mlogit}
-fits.
-\item \link{table_regression_counts}: \code{zeroinfl} and \code{hurdle} fits, and
-the zero-inflation, hurdle and dispersion blocks of \code{glmmTMB}.
-\item \link{table_regression_survey}: \code{svyglm}, \code{svyolr} and \code{svycoxph}
-fits.
+\item \link{table_regression_categorical}: \code{multinom}, \code{mblogit} and \code{mlogit} fits.
+\item \link{table_regression_counts}: \code{zeroinfl} and \code{hurdle} fits, and the zero-inflation, hurdle and dispersion blocks of \code{glmmTMB}.
+\item \link{table_regression_survey}: \code{svyglm}, \code{svyolr} and \code{svycoxph} fits.
 \item \link{table_regression_bayesian}: \code{stanreg} and \code{brmsfit} fits.
-\item \link{table_regression_robust}: \code{lm_robust}, \code{iv_robust}, \code{ivreg},
-\code{tobit}, \code{rq}, \code{fixest} and \code{plm} fits.
+\item \link{table_regression_robust}: \code{lm_robust}, \code{iv_robust}, \code{ivreg}, \code{tobit}, \code{rq}, \code{fixest} and \code{plm} fits.
 }
-The linear and generalized linear models are documented on
-\code{\link[=table_regression]{table_regression()}} itself. GEE fits are described below. The
-additive, beta-regression, sample-selection and \code{rms} fits follow the
-rules of \code{\link[=table_regression]{table_regression()}} and the table above. The tokens of
+
+The other families have no page. GEE fits are described below. The
+nonlinear least-squares, additive, beta-regression and sample-selection
+fits follow the rules of \code{\link[=table_regression]{table_regression()}} and the table above. The
+tokens of
 \code{show_columns} and \code{show_fit_stats}, and the fit statistics of each
 class, are on \link{table_regression_tokens}.
 
