@@ -1033,7 +1033,7 @@ test_that("mixed models: ci_method is honored or refused under df", {
   skip_if_not_installed("clubSandwich")
   d <- dfa_data()
   fm <- suppressMessages(lme4::lmer(y ~ x1 + x2 + (1 | cl), data = d))
-  # spicy has no Kenward-Roger value, and a mixed model has no profile
+  # Kenward-Roger is a value of `vcov`, and a mixed model has no profile
   # path: "wald" is its one ci_method, and takes df.
   td <- dfa_rows(dfa_tidy(fm, ci_method = "wald", df = Inf))
   dfa_expect_on(td, Inf, label = "wald")
