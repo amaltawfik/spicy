@@ -622,12 +622,9 @@ test_that("a model fitted on vectors of the workspace, without `data`, has its A
       expect_length(got, 2L)
       expect_equal(got, ame(eval(with_data, ws)), tolerance = 1e-6)
     }
-    # A constant of the formula is no column of the data. The engine says
-    # that it is not in them, as for a fit with `data`.
-    expect_warning(
-      got <- ame(eval(quote(lm(raf_y ~ I(raf_x - raf_m) + raf_z)), ws)),
-      "raf_m",
-      fixed = TRUE
+    # A constant of the formula is no column of the data.
+    expect_no_warning(
+      got <- ame(eval(quote(lm(raf_y ~ I(raf_x - raf_m) + raf_z)), ws))
     )
     expect_equal(
       got[["raf_x"]],
@@ -650,4 +647,53 @@ test_that("a model fitted on vectors of the workspace, without `data`, has its A
     }
   })
   expect_setequal(ls(ws, all.names = TRUE), before)
+})
+
+test_that("a constant of the formula is not asked for its AME", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("lme4")
+  m <- 2
+  k <- c(1.5, 2.5)
+  d <- data.frame(x = 2 + sin(1:120), z = cos((1:120) * 1.7), id = gl(12, 10))
+  d$y <- d$x + d$z + sin((1:120) * 2.3) + cos(as.integer(d$id))
+  d$b <- as.integer(d$y > 3)
+  run <- function(fit, ...) {
+    out <- table_regression(
+      fit,
+      show_columns = c("b", "ame"),
+      output = "long",
+      ...
+    )
+    out <- out[out$estimate_type %in% "ame", ]
+    sort(stats::setNames(out$estimate, out$term))
+  }
+  # The same model with the number in place of its name.
+  pairs <- list(
+    list(lm(y ~ I(x - m) + z, d), lm(y ~ I(x - 2) + z, d)),
+    list(
+      lm(y ~ splines::ns(x, knots = k) + z, d),
+      lm(y ~ splines::ns(x, knots = c(1.5, 2.5)) + z, d)
+    ),
+    list(
+      glm(b ~ I(x - m) + z, binomial, d),
+      glm(b ~ I(x - 2) + z, binomial, d)
+    ),
+    list(
+      lme4::lmer(y ~ I(x - m) + z + (1 | id), d),
+      lme4::lmer(y ~ I(x - 2) + z + (1 | id), d)
+    )
+  )
+  for (p in pairs) {
+    for (type in c("slope", "unit")) {
+      expect_no_warning(got <- run(p[[1L]], ame_type = type))
+      expect_length(got, 2L)
+      # The row is named after the term, or after the variable.
+      expect_equal(
+        unname(got),
+        unname(run(p[[2L]], ame_type = type)),
+        tolerance = 1e-6
+      )
+    }
+  }
 })

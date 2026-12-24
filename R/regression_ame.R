@@ -105,6 +105,23 @@
   data
 }
 
+# The predictors of an AME, `variables` or those marginaleffects takes, but
+# for the constants of the formula (`m` of `I(x - m)`), which it warns are
+# not in the data: they stand around the formula, of another length.
+.ame_without_constants <- function(model, variables, data) {
+  fit <- if (inherits(model, .AME_RE_CLASS)) model$fit else model
+  parts <- c("fixed", "conditional", "zero_inflated", "scale", "nonlinear")
+  vars <- variables %||%
+    unlist(insight::find_predictors(fit, component = "all")[parts])
+  env <- .ame_formula_env(fit) %||% emptyenv()
+  is_constant <- function(v) {
+    size <- NROW(get0(v, envir = env, mode = "numeric"))
+    is.data.frame(data) && size > 0L && size != nrow(data)
+  }
+  gone <- Filter(is_constant, setdiff(vars, names(data)))
+  if (length(gone) > 0L) setdiff(vars, gone) else variables
+}
+
 # The AME table of `model`, in marginaleffects' shape: avg_slopes() under
 # "slope". Otherwise avg_comparisons() over the same variables, the
 # continuous ones (those avg_slopes() differentiates, "dY/dX") moved by
@@ -133,6 +150,9 @@
     model <- marginaleffects::set_modeldata(model, bare)
     args["newdata"] <- list(if (!is.null(args$newdata)) bare)
   }
+  data <- args$newdata %||% .ame_model_data(model)
+  vars <- .ame_without_constants(model, args$variables, data)
+  args["variables"] <- list(vars)
   # marginaleffects rebuilds its call from the expressions it is given
   # and evaluates them in its caller, so each argument is bound to its
   # own name where the call runs.
