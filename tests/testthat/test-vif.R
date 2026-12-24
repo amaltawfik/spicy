@@ -251,6 +251,85 @@ test_that("clm: the VIF of performance", {
   )
 })
 
+test_that("survreg: the VIF of performance, without the scale", {
+  skip_on_cran()
+  skip_if_not_installed("performance")
+  skip_if_not_installed("car")
+  skip_if_not_installed("broom")
+  skip_if_not_installed("survival")
+  d <- .vif_data()
+  d$s <- survival::Surv(d$time, d$event)
+  fits <- list(
+    survival::survreg(.vif_f1("s"), d),
+    survival::survreg(.vif_f2("s"), d, dist = "lognormal")
+  )
+  .expect_vif(fits, .vif_performance)
+  # By hand, on the block of the coefficients: columns of each term.
+  by_hand <- function(fit, cols) {
+    nm <- names(stats::coef(fit))
+    R <- stats::cov2cor(stats::vcov(fit)[nm, nm][-1L, -1L])
+    vapply(
+      cols,
+      function(i) {
+        block <- function(j) det(R[j, j, drop = FALSE])
+        (block(i) * block(-i) / det(R))^(1 / length(i))
+      },
+      numeric(1)
+    )
+  }
+  .expect_vif(fits, function(fit) {
+    by_hand(
+      fit,
+      if (identical(fit, fits[[1L]])) {
+        list(1L, 2:4, 5:6, 7L)
+      } else {
+        list(1:3, 4L, 5:7)
+      }
+    )
+  })
+  # A fixed scale is no parameter: every reference agrees.
+  exp_fits <- list(
+    survival::survreg(.vif_f1("s"), d, dist = "exponential"),
+    survival::survreg(.vif_f2("s"), d, dist = "exponential")
+  )
+  .expect_vif(exp_fits, .vif_performance)
+  .expect_vif(exp_fits, .vif_car)
+  # One scale per stratum, strata() first: it takes a term, no coefficient.
+  st <- survival::survreg(s ~ strata(f) + x + g + poly(z, 2), d)
+  t3 <- c("x", "gc", "poly(z, 2)2")
+  expect_equal(.vif_at(st, t3), .vif_performance(st), tolerance = 1e-8)
+  expect_equal(
+    .vif_at(st, t3),
+    by_hand(st, list(1L, 2:4, 5:6)),
+    tolerance = 1e-8
+  )
+  # An interaction with the strata, and a robust variance.
+  int <- survival::survreg(s ~ x * strata(f) + z + g, d)
+  expect_setequal(.vif_rows(.vif_table(int))$term, c("z", "gb", "gc", "gd"))
+  expect_equal(
+    .vif_at(int, c("z", "gb")),
+    by_hand(int, list(2L, 3:5)),
+    tolerance = 1e-8
+  )
+  rob <- survival::survreg(s ~ cluster(id) + x + g + z, d)
+  expect_equal(
+    .vif_at(rob, c("x", "gb", "z")),
+    .vif_at(survival::survreg(s ~ x + g + z, d), c("x", "gb", "z")),
+    tolerance = 1e-8
+  )
+})
+
+test_that("a survreg without VIF gives the reason", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  d <- .vif_data()
+  d$s <- survival::Surv(d$time, d$event)
+  reason <- function(f) .vif_of_fit(survival::survreg(f, d))$reason
+  expect_match(reason(s ~ 0 + x + z), "no intercept")
+  expect_match(reason(s ~ x + z + I(2 * x)), "aliased")
+  expect_match(reason(s ~ strata(f) + g), "fewer than two terms")
+})
+
 test_that("the VIF keeps the model's own variance and ignores the coding", {
   skip_on_cran()
   skip_if_not_installed("broom")
@@ -331,10 +410,10 @@ test_that("the terms of an interaction have no VIF, and the note says so", {
   expect_match(
     note,
     paste0(
-      "VIF: generalized variance inflation factor of the term ",
-      "(Fox & Monette 1992), raised to the power 1/df (df: number of ",
-      "coefficients of the term). VIF not shown for the terms that take ",
-      "part in an interaction."
+      "VIF of a term with several coefficients: generalized variance ",
+      "inflation factor (Fox & Monette 1992) raised to the power 1/df, ",
+      "where df is the number of coefficients. VIF not shown for the terms ",
+      "that take part in an interaction."
     ),
     fixed = TRUE
   )
@@ -342,6 +421,18 @@ test_that("the terms of an interaction have no VIF, and the note says so", {
   plain <- gsub("\u00A0", " ", attr(.vif_table(lm(y ~ z + g, d)), "note"))
   expect_match(plain, "Fox & Monette 1992", fixed = TRUE)
   expect_no_match(plain, "interaction")
+  # Terms of one coefficient have the ordinary VIF: the abbreviation alone.
+  one <- gsub("\u00A0", " ", attr(.vif_table(lm(y ~ x + z, d)), "note"))
+  expect_match(one, "VIF = variance inflation factor", fixed = TRUE)
+  expect_no_match(one, "Monette")
+  # Nor is it there when `keep` leaves such terms alone.
+  mixed <- lm(y ~ x + z + g, d)
+  expect_no_match(attr(.vif_table(mixed, keep = "^z$"), "note"), "Monette")
+  expect_match(attr(.vif_table(mixed, keep = "^g"), "note"), "Monette")
+  # The sentence comes once for several models, one with a factor.
+  two <- attr(.vif_table(list(lm(y ~ x + z, d), lm(y ~ x + g, d))), "note")
+  expect_length(gregexpr("Monette", two)[[1L]], 1L)
+  expect_match(two, "Monette")
   # Every term in the interaction: an empty column and the sentence alone.
   all_in <- .vif_table(lm(y ~ x * f, d))
   expect_identical(nrow(.vif_rows(all_in)), 0L)
@@ -362,7 +453,11 @@ test_that("a renamed header opens the sentences of the note", {
     column_labels = c(vif = "Inflation")
   )
   note <- attr(tbl, "note")
-  expect_match(note, "Inflation: generalized variance", fixed = TRUE)
+  expect_match(
+    note,
+    "Inflation of a term with several coefficients",
+    fixed = TRUE
+  )
   expect_match(note, "Inflation not shown for the terms", fixed = TRUE)
   expect_no_match(note, "VIF")
 })
@@ -397,13 +492,28 @@ test_that("a model without VIF leaves its cells empty with a reason", {
   empty(glm(bin ~ 0 + x + z, binomial, d), "the model has no intercept")
   empty(lm(y ~ g, d), "fewer than two terms")
   empty(lm(y ~ x + z + I(2 * x), d), "an aliased coefficient")
-  # In a table of several models, the warning names its model.
-  expect_warning(
-    two <- .vif_table(list(lm(y ~ x, d), lm(y ~ x + z, d))),
-    "The VIF of model M1 is not computed",
-    class = "spicy_undefined_stat"
-  )
+  # A table of one model does not name it, a table of several does, by the
+  # name it was given or its position, stacked or not.
+  a <- lm(y ~ x, d)
+  b <- lm(y ~ x + z, d)
+  warned <- function(models, text, ...) {
+    expect_warning(
+      tbl <- .vif_table(models, ...),
+      text,
+      fixed = TRUE,
+      class = "spicy_undefined_stat"
+    )
+    tbl
+  }
+  warned(a, "The VIF is not computed: the model has fewer than two terms.")
+  two <- warned(list(a, b), "The VIF of Model 1 is not computed")
   expect_identical(unique(.vif_rows(two)$model_id), "M2")
+  warned(list(b, Crude = a), "The VIF of Crude is not computed")
+  warned(
+    list(b, a),
+    "The VIF of Model 2 is not computed",
+    layout = "stacked"
+  )
 })
 
 test_that("a column dropped from a rank-deficient design counts as aliased", {
@@ -439,10 +549,59 @@ test_that("the VIF of a fit that lost its data or its variance is undefined", {
   expect_match(.vif_of_fit(fit)$reason, "covariance matrix .* singular")
 })
 
+test_that("every VIF row is that of a coefficient row of the table", {
+  skip_on_cran()
+  skip_if_not_installed("broom")
+  d <- .vif_data()
+  fit <- lm(y ~ x + z + g, d)
+  full <- .vif_rows(.vif_table(fit))
+  # Rows selected away take their VIF with them, the others keep theirs.
+  kept <- .vif_rows(.vif_table(fit, keep = "^z$"))
+  expect_identical(kept$term, "z")
+  expect_equal(
+    kept$estimate,
+    full$estimate[full$term == "z"],
+    tolerance = 1e-12
+  )
+  expect_identical(.vif_rows(.vif_table(fit, drop = "^g"))$term, c("x", "z"))
+  # Without the B column.
+  alone <- .vif_rows(table_regression(fit, show_columns = "vif"))
+  expect_identical(alone$term, full$term)
+  expect_equal(alone$estimate, full$estimate, tolerance = 1e-12)
+  # A coefficient that has no row in the frame adds none.
+  frame <- as_regression_frame(fit)
+  frame$coefs <- frame$coefs[frame$coefs$term != "z", ]
+  out <- .attach_vif_to_frame(frame, fit, "vif")$coefs
+  expect_false(anyNA(out$term))
+  expect_identical(
+    out$term[out$estimate_type == "vif"],
+    c("x", "gb", "gc", "gd")
+  )
+})
+
+test_that("a zero-inflation part and strata add no VIF row", {
+  skip_on_cran()
+  skip_if_not_installed("broom")
+  skip_if_not_installed("glmmTMB")
+  skip_if_not_installed("survival")
+  zi <- glmmTMB::glmmTMB(
+    count ~ mined + DOP + (1 | site),
+    ziformula = ~ mined + DOP,
+    family = poisson,
+    data = glmmTMB::Salamanders
+  )
+  expect_identical(.vif_rows(.vif_table(zi))$term, c("minedno", "DOP"))
+  d <- .vif_data()
+  st <- survival::coxph(
+    survival::Surv(time, event) ~ x * strata(f) + z + g,
+    d
+  )
+  expect_identical(.vif_rows(.vif_table(st))$term, c("z", "gb", "gc", "gd"))
+})
+
 test_that("a class without VIF is refused, or left empty beside another", {
   skip_on_cran()
   skip_if_not_installed("MASS")
-  skip_if_not_installed("survival")
   skip_if_not_installed("survey")
   skip_if_not_installed("broom")
   d <- .vif_data()
@@ -456,12 +615,6 @@ test_that("a class without VIF is refused, or left empty beside another", {
   }
   rlm <- MASS::rlm(y ~ x + z, d)
   refused(rlm, "rlm")
-  # car keeps the scale parameter in the correlation matrix and performance
-  # leaves it out: no agreed value.
-  refused(
-    survival::survreg(survival::Surv(time, event) ~ x + z, d),
-    "survreg"
-  )
   des <- survey::svydesign(ids = ~1, weights = ~1, data = d)
   refused(survey::svyglm(y ~ x + z, design = des), "svyglm")
   expect_warning(
@@ -585,10 +738,10 @@ test_that("a French table has its header, its note and its comma", {
   expect_match(
     note,
     paste0(
-      "VIF : facteur d'inflation de la variance g\u00E9n\u00E9ralis\u00E9 du ",
-      "terme (Fox et Monette 1992), \u00E9lev\u00E9 \u00E0 la puissance 1/ddl ",
-      "(ddl : nombre de coefficients du terme). VIF non rapport\u00E9 pour ",
-      "les termes qui entrent dans une interaction."
+      "VIF d'un terme \u00E0 plusieurs coefficients : facteur d'inflation de ",
+      "la variance g\u00E9n\u00E9ralis\u00E9 (Fox et Monette 1992) \u00E9lev\u00E9 ",
+      "\u00E0 la puissance 1/ddl, o\u00F9 ddl est le nombre de coefficients. ",
+      "VIF non rapport\u00E9 pour les termes qui entrent dans une interaction."
     ),
     fixed = TRUE
   )

@@ -168,9 +168,9 @@
 #'     regression tables that show the column.
 #'   \item Collinearity: `"vif"`, the variance inflation factor of each
 #'     term, for `lm`, `glm`, `MASS::glm.nb()`, `lmer`, `glmer`,
-#'     `glmmTMB` (conditional part), `lme`, `polr`, `clm` (location part)
-#'     and `coxph` fits. It is the generalized variance inflation factor of Fox &
-#'     Monette (1992) raised to the power \eqn{1/df}{1/df}, \eqn{df}{df} the
+#'     `glmmTMB` (conditional part), `lme`, `polr`, `clm` (location part),
+#'     `coxph` and `survreg` fits. It is the generalized variance inflation
+#'     factor of Fox & Monette (1992) raised to the power \eqn{1/df}{1/df}, \eqn{df}{df} the
 #'     number of coefficients of the term: the ordinary VIF of a term of
 #'     one coefficient, comparable across terms, and the same whatever the
 #'     coding of a factor. It is the square of the

@@ -673,7 +673,8 @@ build_regression_footer_from_frames <- function(
         build_vif_footer_block_from_frames(
           frames,
           show_columns,
-          column_labels
+          column_labels,
+          displayed_parent_vars
         ),
         if (thresholds_as_rows) thresholds,
         build_scale_effects_footer_block_from_frames(frames),
@@ -2442,21 +2443,29 @@ build_logistf_inference_footer_block_from_frames <- function(
 }
 
 
-# The definition of the `vif` column, under its header, when a model fills
-# it, and the terms it leaves out: those of an interaction. Two sentences
-# apart, which `table_stack()` merges each on its own.
+# The generalized VIF of the `vif` column, under its header, when a term of
+# several coefficients shows one (`displayed_parent_vars`: the terms `keep`
+# and `drop` leave, NULL for all), and the terms it leaves out: those of an
+# interaction. Two sentences apart, which `table_stack()` merges each on
+# its own.
 build_vif_footer_block_from_frames <- function(
   frames,
   show_columns,
-  column_labels = NULL
+  column_labels = NULL,
+  displayed_parent_vars = NULL
 ) {
   if (!"vif" %in% show_columns) {
     return(NULL)
   }
   header <- c(column_labels, vif = .style_header("header_vif"))[["vif"]]
   any_frame <- function(f) any(vapply(frames, f, logical(1)))
+  several <- function(f) {
+    cf <- f$coefs[f$coefs$estimate_type == "vif", ]
+    v <- cf$parent_var[cf$df > 1]
+    any(v %in% (displayed_parent_vars %||% v))
+  }
   c(
-    if (any_frame(function(f) any(f$coefs$estimate_type == "vif"))) {
+    if (any_frame(several)) {
       spicy_fmt("note_vif", header)
     },
     if (any_frame(function(f) isTRUE(f$info$extras$vif_interaction))) {

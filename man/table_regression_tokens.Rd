@@ -167,9 +167,9 @@ gives that adjustment under the header of the column. In
 regression tables that show the column.
 \item Collinearity: \code{"vif"}, the variance inflation factor of each
 term, for \code{lm}, \code{glm}, \code{MASS::glm.nb()}, \code{lmer}, \code{glmer},
-\code{glmmTMB} (conditional part), \code{lme}, \code{polr}, \code{clm} (location part)
-and \code{coxph} fits. It is the generalized variance inflation factor of Fox &
-Monette (1992) raised to the power \eqn{1/df}{1/df}, \eqn{df}{df} the
+\code{glmmTMB} (conditional part), \code{lme}, \code{polr}, \code{clm} (location part),
+\code{coxph} and \code{survreg} fits. It is the generalized variance inflation
+factor of Fox & Monette (1992) raised to the power \eqn{1/df}{1/df}, \eqn{df}{df} the
 number of coefficients of the term: the ordinary VIF of a term of
 one coefficient, comparable across terms, and the same whatever the
 coding of a factor. It is the square of the

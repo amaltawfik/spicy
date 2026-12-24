@@ -4056,7 +4056,9 @@ table_regression <- function(
         frames[[i]],
         models[[i]],
         show_columns,
-        panel_req$id %||% model_ids[i]
+        who = if (.reg_model_count(n_models, panel_req) > 1L) {
+          .model_display_names(models, panel_req)[i]
+        }
       )
     }
 

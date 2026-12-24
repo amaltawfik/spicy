@@ -19,8 +19,10 @@
 # The classes whose VIF is checked against car::vif() or
 # performance::check_collinearity() (tests/testthat/test-vif.R), by the
 # first class of the fit, so that a subclass is not taken for its parent.
-# A survreg fit is refused: the two disagree on it, car keeping the scale
-# parameter among the coefficients the correlation matrix holds.
+# The two differ on a survreg fit whose scale is estimated: vcov() then has
+# a `Log(scale)` row (one per stratum), which car::vif() leaves in the
+# correlation matrix. It is no coefficient of the mean model and stays out
+# here, as car::vif() leaves out the thresholds of a polr.
 .VIF_CLASSES <- c(
   "lm",
   "glm",
@@ -32,7 +34,8 @@
   "lme",
   "polr",
   "clm",
-  "coxph"
+  "coxph",
+  "survreg"
 )
 
 # Refuses the token `"vif"` where no model of the table has one, and says
@@ -65,7 +68,7 @@
   }
   available <- paste0(
     "It is computed for `lm`, `glm`, `MASS::glm.nb()`, `lmer`, `glmer`, ",
-    "`glmmTMB`, `lme`, `polr`, `clm` and `coxph` fits."
+    "`glmmTMB`, `lme`, `polr`, `clm`, `coxph` and `survreg` fits."
   )
   if (!any(ok)) {
     spicy_abort(
@@ -109,6 +112,8 @@
 # The mean model of `fit`: its terms, its coefficients, their covariance
 # (the model's own), its design and the term of each coefficient. A coxph
 # has no design here: its `assign` list gives the terms without the data.
+# The covariance may hold more parameters than the coefficients (thresholds,
+# scale): the caller picks the block of the coefficients by name.
 .vif_mean_model <- function(fit) {
   x <- NULL
   if (inherits(fit, "clm")) {
@@ -145,17 +150,22 @@
     b <- stats::coef(fit)
     V <- .model_own_vcov(fit, names(b))
   }
-  list(
-    terms = trm,
-    x = x,
-    b = b,
-    V = as.matrix(V),
-    assign = if (is.null(x)) {
-      .coef_term_assign(fit, b)
-    } else {
-      attr(x, "assign")[match(names(b), colnames(x))]
-    }
-  )
+  assign <- if (is.null(x)) {
+    .coef_term_assign(fit, b)
+  } else {
+    attr(x, "assign")[match(names(b), colnames(x))]
+  }
+  if (inherits(fit, "survreg")) {
+    # The design numbers the terms without strata() and cluster(), which
+    # terms() keeps: back to the numbers of terms().
+    out <- c(
+      survival::untangle.specials(trm, "strata", 1L)$terms,
+      survival::untangle.specials(trm, "cluster", 1:10)$terms
+    )
+    kept <- setdiff(seq_along(attr(trm, "order")), out)
+    assign <- c(0L, kept)[assign + 1L]
+  }
+  list(terms = trm, x = x, b = b, V = as.matrix(V), assign = assign)
 }
 
 # The terms of `trm` that take part in an interaction: the interactions
@@ -244,8 +254,8 @@
 
 # `frame` with the VIF rows of `fit`, each on the label of its coefficient,
 # when the table asks for them. A model without VIF says why, in a warning
-# that names it.
-.attach_vif_to_frame <- function(frame, fit, show_columns, model_id) {
+# that names it by `who`, NULL in a table of one model.
+.attach_vif_to_frame <- function(frame, fit, show_columns, who = NULL) {
   if (!"vif" %in% show_columns || !.fit_class(fit) %in% .VIF_CLASSES) {
     return(frame)
   }
@@ -254,8 +264,8 @@
     spicy_warn(
       c(
         sprintf(
-          "The VIF of model %s is not computed: %s.",
-          model_id,
+          "The VIF%s is not computed: %s.",
+          if (is.null(who)) "" else paste(" of", who),
           v$reason
         ),
         "i" = "Its cells are left empty."
@@ -267,6 +277,8 @@
   frame$info$extras$vif_interaction <- v$interaction
   cf <- frame$coefs
   b <- cf[cf$estimate_type == "B" & !cf$is_ref, , drop = FALSE]
+  # A coefficient without a B row in the frame has no row to label.
+  v$rows <- v$rows[v$rows$term %in% b$term, , drop = FALSE]
   at <- match(v$rows$term, b$term)
   rows <- b[at, c("term", "parent_var", "label", "factor_level_pos", "is_ref")]
   rows$estimate_type <- rep("vif", length(at))

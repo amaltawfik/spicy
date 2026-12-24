@@ -1079,9 +1079,11 @@
   # FLAC (Puhr et al. 2017) correct them.
   note_ame_firth = "AME of a Firth fit: its predicted probabilities are biased toward 0.5, which FLIC and FLAC correct.",
   # The AME of a fit whose coefficients carry profile tests.
-  # The `vif` column: how the value of a term is computed, then the terms
-  # it leaves out. The hole is the header of the column.
-  note_vif = "%s: generalized variance inflation factor of the term (Fox & Monette 1992), raised to the power 1/df (df: number of coefficients of the term).",
+  # The `vif` column: what the value of a term with several coefficients
+  # is (that of one coefficient is the ordinary VIF, which the abbreviation
+  # defines), then the terms it leaves out. The hole is the header of the
+  # column.
+  note_vif = "%s of a term with several coefficients: generalized variance inflation factor (Fox & Monette 1992) raised to the power 1/df, where df is the number of coefficients.",
   note_vif_interaction = "%s not shown for the terms that take part in an interaction.",
   note_ame_delta_wald = "AME inference: Wald (delta method).",
   # The AME of a mixed model: on the conditional predictions, each
