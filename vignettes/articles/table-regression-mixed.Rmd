@@ -30,6 +30,7 @@ have_glmmTMB <- have_mixed && requireNamespace("glmmTMB", quietly = TRUE)
 have_nlme    <- have_mixed && requireNamespace("nlme", quietly = TRUE)
 have_rlrsim  <- have_mixed && requireNamespace("RLRsim", quietly = TRUE)
 have_clubsw  <- have_mixed && requireNamespace("clubSandwich", quietly = TRUE)
+have_pbkrtest <- have_mixed && requireNamespace("pbkrtest", quietly = TRUE)
 have_broom   <- have_mixed && requireNamespace("broom", quietly = TRUE)
 have_margins <- have_mixed && requireNamespace("marginaleffects", quietly = TRUE)
 have_geepack <- have_mixed && requireNamespace("geepack", quietly = TRUE)
@@ -55,6 +56,8 @@ here we focus on what is *specific* to mixed fits, above all how the
 * **`lme4::lmer()`**: linear mixed models. Load **`lmerTest`** before
   fitting to get Satterthwaite degrees of freedom; plain `lme4` fits
   fall back to a large-sample Wald-z (the footer says which you got).
+  `vcov = "kenward-roger"` gives either fit the Kenward-Roger standard
+  errors and degrees of freedom.
 * **`lme4::glmer()`**: generalized linear mixed models (Wald-z).
 * **`glmmTMB::glmmTMB()`**: a wider family space, plus zero-inflation
   and dispersion components.
@@ -891,6 +894,24 @@ structure does not fully capture the within-group dependence:
 table_regression(fit_ri, vcov = "CR2", cluster = ~Subject)
 ```
 
+`vcov = "kenward-roger"` gives the Kenward-Roger inference of an `lmer`
+fit. The standard errors are corrected for the estimation of the
+variance components, and each coefficient is tested on the degrees of
+freedom of the same method (Kenward and Roger 1997), computed by
+`pbkrtest`. The estimates do not change. Use it with few groups or an
+unbalanced design, where the default standard errors are too small. The
+fit must be by REML, the default of `lmer()`:
+
+```{r kenward-roger, eval = have_pbkrtest}
+table_regression(fit_ri, vcov = "kenward-roger")
+```
+
+With this variance, `"partial_f"` in `show_columns` and `nested = TRUE`
+report the F test of the same method. The computation works on a matrix
+with one row per observation, so it slows down on large data with
+crossed grouping factors. A fit by maximum likelihood, with prior
+weights or with a structured covariance is refused.
+
 `glmmTMB` fits take `"CR0"` from glmmTMB's own sandwich (glmmTMB
 >= 1.1.15), or `"CR1"`, the same scaled by G/(G − 1) for G clusters,
 clustered by default on the top-level grouping factor of
@@ -995,6 +1016,9 @@ td[td$estimate_type == "vc", c("term", "estimate", "std.error", "conf.low", "con
 * Johnson, P. C. D. (2014). Extension of Nakagawa & Schielzeth's
   R²GLMM to random slopes models. *Methods in Ecology and Evolution*,
   5(9), 944–946.
+* Kenward, M. G., & Roger, J. H. (1997). Small sample inference for
+  fixed effects from restricted maximum likelihood. *Biometrics*,
+  53(3), 983–997.
 * Luke, S. G. (2017). Evaluating significance in linear mixed-effects
   models in R. *Behavior Research Methods*, 49(4), 1494-1502.
 * Kuznetsova, A., Brockhoff, P. B., & Christensen, R. H. B. (2017).

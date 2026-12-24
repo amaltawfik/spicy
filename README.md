@@ -75,25 +75,29 @@ extraction, and row-wise summaries.
   coefficients, family-aware `exponentiate` (OR / IRR / HR / RR / MR,
   link-gated), Wald or profile-likelihood CIs, average marginal effects
   (per-category for ordinal and multinomial models), partial *f²* / *η²*
-  / *ω²* / *χ²* effect sizes, class-aware fit statistics (pseudo-*R²*,
-  Nakagawa marginal / conditional *R²*, ICC), hierarchical model
-  comparisons with the correct nested test per class (a Wald test on the
-  requested matrix under a robust or cluster-robust `vcov`), and
-  multiple-comparison adjustment. Mixed models report their random
-  effects as table rows with an optional boundary-correct per-term test;
-  ordinal models report their thresholds, and cumulative-link mixed
-  models (`ordinal::clmm()`, `glmmTMB` with the ordinal family) both;
-  zero-inflated and hurdle models report every model component. Survival
-  models go beyond hazard ratios: adjusted restricted-mean-survival-time
-  and risk differences by g-computation (`tau` / `at_time`), for `coxph`
-  fits (stratified included) and `survreg` AFT fits, in single tables
-  and in the univariable screen.
+  / *ω²* / *χ²* effect sizes, variance inflation factors, class-aware
+  fit statistics (pseudo-*R²*, Nakagawa marginal / conditional *R²*,
+  ICC), hierarchical model comparisons with the correct nested test per
+  class (a Wald test on the requested matrix under a robust or
+  cluster-robust `vcov`), and multiple-comparison adjustment. Mixed
+  models report their random effects as table rows with an optional
+  boundary-correct per-term test, and `lmer` fits take Kenward-Roger
+  inference; ordinal models report their thresholds, and cumulative-link
+  mixed models (`ordinal::clmm()`, `glmmTMB` with the ordinal family)
+  both; zero-inflated and hurdle models report every model component.
+  Survival models go beyond hazard ratios: adjusted
+  restricted-mean-survival-time and risk differences by g-computation
+  (`tau` / `at_time`), for `coxph` fits (stratified included) and
+  `survreg` AFT fits, in single tables and in the univariable screen.
 - **Univariable screening** with `table_regression_uv()`:
   one-predictor-at-a-time models merged with the multivariable fit,
   per-predictor n and events, for `glm`, `lm`, and Cox outcomes.
 - **One exposure, several outcomes** with `table_regression_outcomes()`:
   one model per outcome, each with the same exposure and covariates, and
   p-values adjusted across the outcomes by default.
+- **Coefficient plots** with `plot()` and `autoplot()` on a regression
+  table: the estimates and their confidence intervals, in the order and
+  with the labels of the table.
 - **Journal styles** with `spicy_style()`: `style = "jama"`, `"nejm"`,
   `"lancet"`, `"annals"`, `"apa"`, or `"aer"` restyles any table, every
   rule sourced from each style’s published guidelines. For a French

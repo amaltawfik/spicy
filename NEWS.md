@@ -4,7 +4,8 @@ This release adds five functions: `table_battery()` and
 `table_battery_svy()` for a battery of items rated on one scale,
 `table_outcome_svy()`, `table_regression_outcomes()` for one exposure
 across several outcomes, and `table_stack()` to stack tables as panels. `table_regression()` supports Firth logistic regression and models
-fitted on multiply imputed data. Word
+fitted on multiply imputed data, and gains a coefficient plot, a VIF
+column, and Kenward-Roger inference for `lmer()` models. Word
 and Excel outputs can add a table to an existing file. Some numbers
 change: `table_categorical_svy()` computes its percentages on the
 observed values, a `glm()` with an estimated dispersion is tested on t,
@@ -551,6 +552,21 @@ output may still change.
   `lmer()`, and `glmer()` models. The note says how many data sets were
   pooled.
 
+* New `plot()` and `autoplot()` methods draw the coefficients of a
+  regression table with their confidence intervals, in the order and
+  with the labels of the table. Ratios are on a logarithmic axis,
+  reference levels are hollow points, and several models are told
+  apart by color and shape. `autoplot()` returns a ggplot. The methods
+  take the tables of `table_regression()`, `table_regression_uv()`,
+  and `table_regression_outcomes()`, and need ggplot2 4.0.0 or later.
+
+* `show_columns = "vif"` shows the variance inflation factor of each
+  term. A term with several coefficients, such as a factor, has one
+  value: its generalized variance inflation factor raised to the power
+  1/df. The terms of an interaction have none. Available for `lm()`,
+  `glm()`, `glm.nb()`, `lmer()`, `glmer()`, `glmmTMB()`, `lme()`,
+  `polr()`, `clm()`, `coxph()`, and `survreg()` models.
+
 * `show_columns = "fmi"` shows the fraction of missing information of
   each coefficient of such a model. `tidy()` adds `riv`, `lambda`, and
   `fmi`, and `glance()` adds `nimp`.
@@ -617,6 +633,13 @@ output may still change.
   Kenward-Roger, model-based or empirical. The note names the
   within-subject covariance structure and its number of parameters, and
   `nested = TRUE` compares models by likelihood ratio.
+
+* `table_regression()` gains `vcov = "kenward-roger"` for `lmer()`
+  models fitted by REML: Kenward-Roger standard errors and degrees of
+  freedom for the coefficients and the AME, computed by pbkrtest.
+  `"partial_f"` and `nested = TRUE` then show the F test of the same
+  method. Models fitted by ML, with prior weights, or with a
+  structured covariance are refused.
 
 * `table_regression()` supports the linear panel models of
   `plm::plm()`: pooled, fixed effects, random effects, first

@@ -273,6 +273,27 @@ Methodology notes:
   is broadcast across all non-reference dummy rows; the reference
   row leaves the effect-size cells blank.
 
+## Collinearity: the `vif` column
+
+`"vif"` in `show_columns` adds the variance inflation factor of each
+term: by how much the variance of its coefficient grows because the
+term is correlated with the other predictors. A value of 1 means no
+inflation.
+
+```{r vif}
+table_regression(fit, show_columns = c("b", "se", "p", "vif"))
+```
+
+A factor has several coefficients and one VIF, shown on the line of
+the variable. It is the generalized variance inflation factor of Fox
+and Monette (1992), raised to the power 1/df, where df is the number
+of coefficients of the term. The value then reads on the scale of the
+VIF of a single coefficient, and it does not depend on the reference
+level. The terms of an interaction have no VIF: their value would
+change with the centering of the variables. The classes of models that
+take the column are listed in
+[`?table_regression_tokens`](../reference/table_regression_tokens.html).
+
 ## Average marginal effects (AME)
 
 The `B` coefficient is the model's *structural* effect: the
@@ -1415,6 +1436,9 @@ Behavioral Sciences* (3rd ed.). Lawrence Erlbaum.
 
 Fox, J. (2016). *Applied Regression Analysis and Generalized
 Linear Models* (3rd ed.). Sage.
+
+Fox, J., and Monette, G. (1992). Generalized collinearity diagnostics.
+*Journal of the American Statistical Association*, 87(417), 178–183.
 
 Fox, J., and Weisberg, S. (2019). *An R Companion to Applied
 Regression* (3rd ed.). Sage.

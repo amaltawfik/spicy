@@ -300,7 +300,8 @@ for a weighted within fit). See
 [*Robust, IV, quantile and panel regression tables*](table-regression-robust.html).
 
 **Mixed effects.** `lmer` (z for a `lme4::lmer()` fit, Satterthwaite
-t when the model is fitted by `lmerTest::lmer()`), `glmer`,
+t when the model is fitted by `lmerTest::lmer()`, Kenward-Roger
+standard errors and t under `vcov = "kenward-roger"`), `glmer`,
 `glmmTMB` (with zero-inflation and dispersion blocks, and a
 `Thresholds` block for the ordinal family), `ordinal::clmm`, `nlme::lme`
 and `nlme::gls`. Random effects render as rows (SD, correlations,
