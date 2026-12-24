@@ -80,20 +80,20 @@ extraction, and row-wise summaries.
 - **Regression tables** with
   [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
   for one or more fitted models side by side, across 48 model classes in
-  12 families (see *Supported models* below): classical /
-  heteroskedasticity-robust / cluster-robust / bootstrap / jackknife
-  variance with each class’s field-standard backend, standardized
-  coefficients, family-aware `exponentiate` (OR / IRR / HR / RR / MR,
-  link-gated), Wald or profile-likelihood CIs, average marginal effects
-  (per-category for ordinal and multinomial models), partial *f²* / *η²*
-  / *ω²* / *χ²* effect sizes, class-aware fit statistics (pseudo-*R²*,
-  Nakagawa marginal / conditional *R²*, ICC), hierarchical model
-  comparisons with the correct nested test per class (a Wald test on the
-  requested matrix under a robust or cluster-robust `vcov`), and
-  multiple-comparison adjustment. Mixed models report their random
-  effects as table rows with an optional boundary-correct per-term test;
-  ordinal models report their thresholds, and cumulative-link mixed
-  models
+  12 families (see [*Supported models*](#supported-models) below):
+  classical / heteroskedasticity-robust / cluster-robust / bootstrap /
+  jackknife variance with each class’s field-standard backend,
+  standardized coefficients, family-aware `exponentiate` (OR / IRR / HR
+  / RR / MR, link-gated), Wald or profile-likelihood CIs, average
+  marginal effects (per-category for ordinal and multinomial models),
+  partial *f²* / *η²* / *ω²* / *χ²* effect sizes, class-aware fit
+  statistics (pseudo-*R²*, Nakagawa marginal / conditional *R²*, ICC),
+  hierarchical model comparisons with the correct nested test per class
+  (a Wald test on the requested matrix under a robust or cluster-robust
+  `vcov`), and multiple-comparison adjustment. Mixed models report their
+  random effects as table rows with an optional boundary-correct
+  per-term test; ordinal models report their thresholds, and
+  cumulative-link mixed models
   ([`ordinal::clmm()`](https://rdrr.io/pkg/ordinal/man/clmm.html),
   `glmmTMB` with the ordinal family) both; zero-inflated and hurdle
   models report every model component. Survival models go beyond hazard
@@ -181,7 +181,7 @@ renders them with the conventions of each model family:
 
 | Family | Engines |
 |----|----|
-| Linear and generalized linear | [`stats::lm()`](https://rdrr.io/r/stats/lm.html), [`stats::glm()`](https://rdrr.io/r/stats/glm.html), [`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html), `stats::glm(method = brglm2::brglmFit)`, [`logistf::logistf()`](https://rdrr.io/pkg/logistf/man/logistf.html), [`logistf::flic()`](https://rdrr.io/pkg/logistf/man/flic.html), [`logistf::flac()`](https://rdrr.io/pkg/logistf/man/flac.html), [`MASS::rlm()`](https://rdrr.io/pkg/MASS/man/rlm.html), [`robustbase::lmrob()`](https://rdrr.io/pkg/robustbase/man/lmrob.html), [`robustbase::glmrob()`](https://rdrr.io/pkg/robustbase/man/glmrob.html), [`stats::nls()`](https://rdrr.io/r/stats/nls.html) |
+| Linear and generalized linear | [`stats::lm()`](https://rdrr.io/r/stats/lm.html), [`stats::glm()`](https://rdrr.io/r/stats/glm.html), [`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html), `stats::glm(method = brglm2::brglmFit)`, [`logistf::logistf()`](https://rdrr.io/pkg/logistf/man/logistf.html), [`logistf::flic()`](https://rdrr.io/pkg/logistf/man/flic.html), [`logistf::flac()`](https://rdrr.io/pkg/logistf/man/flac.html) (Firth logistic regression), [`MASS::rlm()`](https://rdrr.io/pkg/MASS/man/rlm.html), [`robustbase::lmrob()`](https://rdrr.io/pkg/robustbase/man/lmrob.html), [`robustbase::glmrob()`](https://rdrr.io/pkg/robustbase/man/glmrob.html), [`stats::nls()`](https://rdrr.io/r/stats/nls.html) |
 | Robust, IV, quantile, panel | [`estimatr::lm_robust()`](https://declaredesign.org/r/estimatr/reference/lm_robust.html), [`estimatr::iv_robust()`](https://declaredesign.org/r/estimatr/reference/iv_robust.html), [`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html), [`AER::tobit()`](https://rdrr.io/pkg/AER/man/tobit.html), [`quantreg::rq()`](https://rdrr.io/pkg/quantreg/man/rq.html), [`fixest::feols()`](https://lrberge.github.io/fixest/reference/feols.html), [`fixest::feglm()`](https://lrberge.github.io/fixest/reference/feglm.html), [`fixest::fepois()`](https://lrberge.github.io/fixest/reference/feglm.html), [`fixest::femlm()`](https://lrberge.github.io/fixest/reference/femlm.html), [`fixest::fenegbin()`](https://lrberge.github.io/fixest/reference/femlm.html), [`plm::plm()`](https://rdrr.io/pkg/plm/man/plm.html) |
 | Mixed effects | [`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html), [`lme4::glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html), [`glmmTMB::glmmTMB()`](https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html), [`nlme::lme()`](https://rdrr.io/pkg/nlme/man/lme.html), [`nlme::gls()`](https://rdrr.io/pkg/nlme/man/gls.html), [`mmrm::mmrm()`](https://openpharma.github.io/mmrm/latest-tag/reference/mmrm.html) |
 | Ordinal | [`MASS::polr()`](https://rdrr.io/pkg/MASS/man/polr.html), [`ordinal::clm()`](https://rdrr.io/pkg/ordinal/man/clm.html) (incl. partial proportional odds), [`ordinal::clmm()`](https://rdrr.io/pkg/ordinal/man/clmm.html), [`glmmTMB::glmmTMB()`](https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html) (ordinal family) |
@@ -201,6 +201,10 @@ thresholds, non-proportional effects, zero-inflation and dispersion
 components. Robust variance requests use each class’s field-standard
 backend and are refused with a clear message when no valid backend
 exists.
+
+Models fitted on multiply imputed data sets, the object
+[`with()`](https://rdrr.io/r/base/with.html) returns from mice or mitml,
+are pooled into one table by Rubin’s rules.
 
 The full capability map (each family’s marginal-effects estimand,
 `exponentiate` semantics, robust-variance backends and

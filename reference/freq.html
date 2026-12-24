@@ -148,6 +148,8 @@ A logical vector is also accepted and coerced to 1/0
 The variable may be referenced as a bare name when it belongs to <code>data</code>,
 or as a qualified expression like <code>other$w</code> (evaluated in the calling
 environment), which always takes precedence over <code>data</code> lookup.
+Inside a function, <code>{{ w }}</code> passes on the column its argument <code>w</code>
+names.
 Observations with <code>NA</code> weights are dropped from the table with a
 warning; see <code>Details</code>.</p></dd>
 
@@ -567,7 +569,7 @@ tables; <code><a href="varlist.html">varlist()</a></code> / <code><a href="code_
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Class: factor</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Data: df</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Weight: df$weight</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Weight: weight</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Piped version (tidy syntax) and sort alphabetically descending ("name-")</span></span></span>
 <span class="r-in"><span><span class="va">df</span> <span class="op">|&gt;</span> <span class="fu">freq</span><span class="op">(</span><span class="va">sex</span>, sort <span class="op">=</span> <span class="st">"name-"</span><span class="op">)</span></span></span>

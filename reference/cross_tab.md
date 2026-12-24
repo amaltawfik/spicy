@@ -76,7 +76,8 @@ cross_tab(
 - weights:
 
   Optional numeric weights. A logical vector is also accepted and
-  coerced to 1/0 (include / exclude).
+  coerced to 1/0 (include / exclude). Inside a function, `{{ w }}`
+  passes on the column its argument `w` names.
 
 - rescale:
 

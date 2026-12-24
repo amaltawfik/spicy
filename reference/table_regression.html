@@ -538,7 +538,11 @@ p. 1054, give its closed forms under the log and probit links). Its
 standard errors need the Hessian of a <code><a href="https://rdrr.io/pkg/lme4/man/glmer.html" class="external-link">glmer()</a></code> fit, which <code>lme4</code>
 stores only below 10,000 observations: beyond, it is computed again,
 at about the cost of a second fit, unless the model is fitted with
-<code>control = glmerControl(calc.derivs = TRUE)</code>. The table note names
+<code>control = glmerControl(calc.derivs = TRUE)</code>. Without that control,
+from 10,000 observations on, the standard errors of the coefficients,
+of the conditional AME and of the AME at zero of a <code><a href="https://rdrr.io/pkg/lme4/man/glmer.html" class="external-link">glmer()</a></code> fit come
+from an approximation that takes the variance parameters as known, and
+they can be a few percent smaller. The table note names
 the quantity. Ignored, with a warning, when no AME
 column is shown or no model has random effects.</p></dd>
 
@@ -1251,8 +1255,8 @@ Only the display changes: <code>keep</code>,
 <code>drop</code>, <code>order</code>,
 <code><a href="inline.html">inline()</a></code>, <code><a href="tidy.spicy_regression_table.html">tidy.spicy_regression_table()</a></code> and
 <code>output = "long"</code> read the coefficient names (<code>"age:sexMale"</code>). The
-interactions of a <code>brms</code> fit and of a sample-selection model keep
-their coefficient names. An interaction with an <code>i()</code> term of
+interactions of a sample-selection model keep their coefficient
+names. An interaction with an <code>i()</code> term of
 <code>fixest</code> or a spline of rms (<code>rcs()</code>) is grouped under a header, as
 the others are.</p>
 <p>The default reads <code>options(spicy.var_labels)</code>, and a <code>TRUE</code> or

@@ -439,10 +439,11 @@ parent class plus a leaf class describing the specific cause:
     `spicy_invalid_data`.
 
   - `spicy_invalid_sheet_name`: `excel_sheet` is not a sheet name Excel
-    accepts (empty or blank, longer than 31 characters, holding one of
-    `[ ] : * ? /`, a backslash or a control character such as a tab,
-    starting or ending with an apostrophe, or `"History"`). Signaled
-    together with `spicy_invalid_input`.
+    accepts (empty or blank, longer than 31 characters as Excel counts
+    them, an emoji for two, holding one of `[ ] : * ? /`, a backslash or
+    a control character such as a tab, starting or ending with an
+    apostrophe, or `"History"`). Signaled together with
+    `spicy_invalid_input`.
 
   - `spicy_file_locked`: the file at `excel_path`, `word_path` or `file`
     cannot be written: it is open in another program, or read-only.

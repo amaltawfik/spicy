@@ -462,9 +462,14 @@ table_regression(
   [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) fit, which `lme4`
   stores only below 10,000 observations: beyond, it is computed again,
   at about the cost of a second fit, unless the model is fitted with
-  `control = glmerControl(calc.derivs = TRUE)`. The table note names the
-  quantity. Ignored, with a warning, when no AME column is shown or no
-  model has random effects.
+  `control = glmerControl(calc.derivs = TRUE)`. Without that control,
+  from 10,000 observations on, the standard errors of the coefficients,
+  of the conditional AME and of the AME at zero of a
+  [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) fit come from an
+  approximation that takes the variance parameters as known, and they
+  can be a few percent smaller. The table note names the quantity.
+  Ignored, with a warning, when no AME column is shown or no model has
+  random effects.
 
 - partial_type:
 
@@ -1222,10 +1227,9 @@ table_regression(
   [`inline()`](https://amaltawfik.github.io/spicy/reference/inline.md),
   [`tidy.spicy_regression_table()`](https://amaltawfik.github.io/spicy/reference/tidy.spicy_regression_table.md)
   and `output = "long"` read the coefficient names (`"age:sexMale"`).
-  The interactions of a `brms` fit and of a sample-selection model keep
-  their coefficient names. An interaction with an `i()` term of `fixest`
-  or a spline of rms (`rcs()`) is grouped under a header, as the others
-  are.
+  The interactions of a sample-selection model keep their coefficient
+  names. An interaction with an `i()` term of `fixest` or a spline of
+  rms (`rcs()`) is grouped under a header, as the others are.
 
   The default reads `options(spicy.var_labels)`, and a `TRUE` or `FALSE`
   typed in the call wins over it. Any other value, `NULL` included, is

@@ -430,6 +430,13 @@ averaged over its random effects.
   the model another way keeps an empty AME, with a note and a warning.
   `ame_type = "unit"` gives the effect of one more unit.
 
+- The AME of a `dynlm()` model whose lags or differences (`L()`,
+  [`d()`](https://lrberge.github.io/fixest/reference/l.html)) drop rows
+  of the series are not computed: the effects would be averaged over
+  rows the model did not use. The warning says to compute them as
+  columns of the data and refit with
+  [`lm()`](https://rdrr.io/r/stats/lm.html).
+
 #### Regression tables: rows and machine outputs
 
 - A transformed outcome is named as the formula writes it, for every
@@ -660,7 +667,9 @@ averaged over its random effects.
 
 - `excel_sheet` must be a single string that Excel accepts as a sheet
   name. A number, a blank name, a name with a tab or a line break, and
-  `"History"` are now errors.
+  `"History"` are now errors, as is a name that an emoji takes past 31
+  characters: Excel counts an emoji for two and does not open the
+  workbook.
 
 - A suggested package older than the version spicy requires is now an
   error of class `spicy_outdated_pkg`, which names the installed and the
@@ -1259,6 +1268,36 @@ output may still change.
   labels the respondents who left the question blank “(No answer to the
   question)”, as its note says.
 
+- The `Weight:` line of
+  [`cross_tab()`](https://amaltawfik.github.io/spicy/reference/cross_tab.md)
+  and [`freq()`](https://amaltawfik.github.io/spicy/reference/freq.md)
+  names the weights as the note of a regression table does: `w` for
+  `d$w`, an expression as written, and “(applied)” for weights that have
+  no name.
+  [`cross_tab()`](https://amaltawfik.github.io/spicy/reference/cross_tab.md)
+  named `w * 2` `w`, and
+  [`freq()`](https://amaltawfik.github.io/spicy/reference/freq.md)
+  stopped at printing on a long expression.
+
+- [`freq()`](https://amaltawfik.github.io/spicy/reference/freq.md) takes
+  `weights = {{ w }}` inside a function, as
+  [`cross_tab()`](https://amaltawfik.github.io/spicy/reference/cross_tab.md)
+  does. The call failed. Both stop with a clear error when the caller of
+  that function left `w` out.
+
+- [`cross_tab()`](https://amaltawfik.github.io/spicy/reference/cross_tab.md)
+  names `by = interaction(...)` by its arguments when one of them holds
+  a comma, such as `ifelse(y > 3, "hi", "lo")`. The title was cut at
+  each comma.
+
+- [`freq()`](https://amaltawfik.github.io/spicy/reference/freq.md) and
+  [`cross_tab()`](https://amaltawfik.github.io/spicy/reference/cross_tab.md)
+  take a long expression as a variable or as `by`.
+  [`freq()`](https://amaltawfik.github.io/spicy/reference/freq.md)
+  repeated its title on each line of the expression, and
+  [`cross_tab()`](https://amaltawfik.github.io/spicy/reference/cross_tab.md)
+  stopped when given vectors.
+
 #### Codebook
 
 - [`code_book()`](https://amaltawfik.github.io/spicy/reference/code_book.md)
@@ -1279,6 +1318,20 @@ output may still change.
 - [`mclogit::mclogit()`](https://melff.github.io/mclogit/reference/mclogit.html)
   models, and `mblogit()` models with random effects, are refused by
   name, where they stopped on an R error.
+
+- The factors of a Bayesian model are shown as in the other models, with
+  a header, the reference row, and the levels by their names:
+
+  - brms: when a level holds a space or a sign, and for a character
+    variable or a [`factor()`](https://rdrr.io/r/base/factor.html)
+    written in the formula. The rows read `doselowdose`, without header
+    or reference.
+  - [`stan_glmer()`](https://mc-stan.org/rstanarm/reference/stan_glmer.html):
+    for a character variable or a
+    [`factor()`](https://rdrr.io/r/base/factor.html) written in the
+    formula. The levels came twice, without header.
+  - A level whose name brms rewrites takes one row when a brms model
+    sits beside a model of another class. It took two.
 
 - A `labels` key for an interaction that matches no row warns, where it
   was ignored.
@@ -1348,6 +1401,14 @@ output may still change.
     [`glm()`](https://rdrr.io/r/stats/glm.html), or
     [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html) model whose
     `subset` is a variable of the function, over every row of the data.
+  - A model fitted without `data`, on variables of the workspace, with a
+    term such as `I(x^2)`: the AME were wrong, taken on the values of
+    the term in place of those of the variable. They are computed on the
+    variables, and left empty with a warning when these have changed
+    since the fit.
+  - A constant of the formula, such as `m` in `I(x - m)` or the knots of
+    `ns(x, knots = k)`: the AME no longer come with a warning that it is
+    not in the data.
   - A variable that enters the model only through
     [`offset()`](https://rdrr.io/r/stats/offset.html) no longer has an
     AME row.
@@ -1808,7 +1869,8 @@ output may still change.
 - The AME of a predictor that enters the model through one transformed
   term, such as `log(x + 1)` or `I(x^2)`, sit on the row of that term,
   as for `log(x)`. The note says that they are per unit of the variable
-  itself.
+  itself. The AME of a variable in a matrix term, such as
+  `cbind(x1, x2)`, sit on the row of its column.
 
 - A warning raised while the data of the model are read, such as
   “Invalid status value” for a

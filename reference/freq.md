@@ -59,7 +59,8 @@ freq(
   vector is also accepted and coerced to 1/0 (include / exclude). The
   variable may be referenced as a bare name when it belongs to `data`,
   or as a qualified expression like `other$w` (evaluated in the calling
-  environment), which always takes precedence over `data` lookup.
+  environment), which always takes precedence over `data` lookup. Inside
+  a function, `{{ w }}` passes on the column its argument `w` names.
   Observations with `NA` weights are dropped from the table with a
   warning; see `Details`.
 
@@ -517,7 +518,7 @@ freq(df$sex, weights = df$weight, cum = TRUE)
 #> 
 #> Class: factor
 #> Data: df
-#> Weight: df$weight
+#> Weight: weight
 
 # Piped version (tidy syntax) and sort alphabetically descending ("name-")
 df |> freq(sex, sort = "name-")
