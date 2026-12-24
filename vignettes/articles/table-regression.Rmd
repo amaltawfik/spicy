@@ -290,9 +290,10 @@ and Monette (1992), raised to the power 1/df, where df is the number
 of coefficients of the term. The value then reads on the scale of the
 VIF of a single coefficient, and it does not depend on the reference
 level. The terms of an interaction have no VIF: their value would
-change with the centering of the variables. The classes of models that
-take the column are listed in
-[`?table_regression_tokens`](../reference/table_regression_tokens.html).
+change with the centering of the variables. The `vif` column of
+`table_regression_models()` marks the classes of models that have one,
+and [`?table_regression_tokens`](../reference/table_regression_tokens.html)
+says how it is read for each kind of model.
 
 ## Average marginal effects (AME)
 

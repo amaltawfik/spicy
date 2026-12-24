@@ -563,9 +563,8 @@ output may still change.
 * `show_columns = "vif"` shows the variance inflation factor of each
   term. A term with several coefficients, such as a factor, has one
   value: its generalized variance inflation factor raised to the power
-  1/df. The terms of an interaction have none. Available for `lm()`,
-  `glm()`, `glm.nb()`, `lmer()`, `glmer()`, `glmmTMB()`, `lme()`,
-  `polr()`, `clm()`, `coxph()`, and `survreg()` models.
+  1/df. The terms of an interaction have none. `table_regression_models()`
+  gains a `vif` column that marks the classes of models with a VIF.
 
 * `show_columns = "fmi"` shows the fraction of missing information of
   each coefficient of such a model. `tidy()` adds `riv`, `lambda`, and

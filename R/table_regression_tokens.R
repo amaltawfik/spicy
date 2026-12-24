@@ -182,9 +182,13 @@
 #'     whatever `vcov`: it describes the collinearity of the predictors,
 #'     not the estimator of the standard errors. A fit whose variance is a
 #'     sandwich or a robust one (`lm_robust`, `rlm`, `lmrob`, `rq`) takes
-#'     that of least squares on its design. The other parameters of a fit
-#'     (thresholds, scale, precision, zero part, selection equation) are
-#'     left out. The terms that take part
+#'     that of least squares on its design, and a `geeglm` fit its
+#'     variance under the working correlation. The other parameters of a
+#'     fit (thresholds, scale, precision, zero part, selection equation)
+#'     are left out. With absorbed fixed effects (fixest, a within `plm`),
+#'     the value is that of the predictors within the groups: an `lm` with
+#'     the indicators of the groups would also count the correlation of a
+#'     predictor with them. The terms that take part
 #'     in an interaction, and the interaction itself, have an empty cell
 #'     and the note says so: their value would depend on where the other
 #'     variable is centered. A two-step selection fit, a model

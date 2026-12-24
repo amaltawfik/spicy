@@ -181,9 +181,13 @@ correlations of the coefficients under the model's own variance,
 whatever \code{vcov}: it describes the collinearity of the predictors,
 not the estimator of the standard errors. A fit whose variance is a
 sandwich or a robust one (\code{lm_robust}, \code{rlm}, \code{lmrob}, \code{rq}) takes
-that of least squares on its design. The other parameters of a fit
-(thresholds, scale, precision, zero part, selection equation) are
-left out. The terms that take part
+that of least squares on its design, and a \code{geeglm} fit its
+variance under the working correlation. The other parameters of a
+fit (thresholds, scale, precision, zero part, selection equation)
+are left out. With absorbed fixed effects (fixest, a within \code{plm}),
+the value is that of the predictors within the groups: an \code{lm} with
+the indicators of the groups would also count the correlation of a
+predictor with them. The terms that take part
 in an interaction, and the interaction itself, have an empty cell
 and the note says so: their value would depend on where the other
 variable is centered. A two-step selection fit, a model
