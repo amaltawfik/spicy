@@ -416,7 +416,7 @@ align_frames <- function(
     coefs_long$factor_level[lv] <- coefs_long$term[lv]
   }
 
-  keyed <- .reg_key_rows(coefs_long, frames, model_ids)
+  keyed <- .reg_key_rows(coefs_long, frames, model_ids, interactions)
   coefs_long <- keyed$coefs
   # The order of first appearance, model after model.
   term_order <- unique(coefs_long$term)
@@ -739,9 +739,11 @@ align_frames <- function(
 #     first column of rcs(hp, 4) is "hp", as is the slope of a linear fit
 #     beside it) is keyed by its block, "rcs(hp, 4)hp". Its level still
 #     reads "hp".
+#   * for the display, a level whose name brms rewrites ("doselowdose")
+#     is keyed as another class names it ("doselow dose"): one row.
 # Returns the coefficients, the keys given (model_id, key, the name the
 # model gives) and the terms whose block an AME heads.
-.reg_key_rows <- function(cl, frames, model_ids) {
+.reg_key_rows <- function(cl, frames, model_ids, display = FALSE) {
   k_model <- k_key <- k_name <- heads <- character(0)
   blk <- !is.na(cl$factor_term) & !.reg_is_block(cl$factor_term)
   lone_ame <- cl$estimate_type %in% "ame" & is.na(cl$factor_term)
@@ -786,6 +788,21 @@ align_frames <- function(
     k_key <- c(k_key, key)
     k_name <- c(k_name, cl$term[clash])
     cl$term[clash] <- key
+  }
+  if (isTRUE(display)) {
+    brms <- vapply(frames, function(f) inherits(attr(f, "fit"), "brmsfit"), NA)
+    from <- which(blk & cl$model_id %in% model_ids[brms])
+    to <- setdiff(which(blk), from)
+    level <- paste(cl$factor_term, cl$factor_level, sep = "\r")
+    at <- to[match(
+      paste(level, cl$term)[from],
+      paste(level, .brms_coef_names(cl$term))[to]
+    )]
+    new <- which(cl$term[from] != cl$term[at])
+    k_model <- c(k_model, cl$model_id[from[new]])
+    k_key <- c(k_key, cl$term[at[new]])
+    k_name <- c(k_name, cl$term[from[new]])
+    cl$term[from[new]] <- cl$term[at[new]]
   }
   keys <- unique(data.frame(
     model_id = k_model,

@@ -256,6 +256,71 @@ test_that("a character or factor() predictor of a brms fit has a reference", {
   expect_identical(meta$factorwave8$factor_term, "factor(wave)")
 })
 
+test_that("a level shares its row between brms and another class", {
+  skip_on_cran()
+  dose <- c("no dose", "low dose", "2+")
+  d <- data.frame(
+    y = c(1, 4, 2, 8, 5, 7, 1, 8, 2),
+    dose = factor(rep(dose, 3), levels = dose)
+  )
+  ols <- lm(y ~ dose, data = d)
+  frame <- spicy:::as_regression_frame(ols)
+  # A stand-in for the frame of a brms fit: the names brms gives.
+  fit <- structure(
+    list(
+      formula = structure(list(formula = y ~ dose), class = "brmsformula"),
+      data = d
+    ),
+    class = "brmsfit"
+  )
+  bayes <- frame
+  bayes$coefs$term <- spicy:::.brms_coef_names(bayes$coefs$term)
+  bayes$coefs$term[bayes$coefs$term == "Intercept"] <- "(Intercept)"
+  attr(bayes, "fit") <- fit
+  own <- c("(Intercept)", "dosenodose", "doselowdose", "dose2P")
+  expect_setequal(bayes$coefs$term, own)
+  shared <- c("(Intercept)", "doseno dose", "doselow dose", "dose2+")
+
+  for (frames in list(list(frame, bayes), list(bayes, frame))) {
+    out <- spicy:::align_frames(frames, c("M1", "M2"), interactions = TRUE)
+    rows <- out$coefs_aligned
+    expect_identical(unique(rows$term), shared)
+    # Each model keeps its own names for keep, drop and tidy().
+    named <- split(
+      spicy:::.reg_coef_terms(rows, out$coef_terms),
+      rows$model_id
+    )
+    named <- lapply(named, unique)
+    is_brms <- c(M1 = identical(frames[[1L]], bayes))
+    is_brms[["M2"]] <- !is_brms[["M1"]]
+    expect_identical(named[[names(which(is_brms))]], own)
+    expect_identical(named[[names(which(!is_brms))]], shared)
+  }
+  # The machine outputs align by the names the models give.
+  long <- spicy:::align_frames(list(frame, bayes), c("M1", "M2"))
+  expect_setequal(long$coefs_aligned$term, c(shared, own))
+  # Alone, a brms fit keeps its names.
+  alone <- spicy:::align_frames(list(bayes), "M1", interactions = TRUE)
+  expect_identical(unique(alone$coefs_aligned$term), own)
+
+  # Either name labels the shared row; the one of the row wins.
+  local_mocked_bindings(
+    .reg_coef_keys_of = function(fit) {
+      if (inherits(fit, "brmsfit")) own else names(stats::coef(fit))
+    }
+  )
+  terms <- function(labels) {
+    spicy:::.reg_variable_labels(
+      labels,
+      list(ols, fit),
+      list(frame, bayes)
+    )$terms
+  }
+  expect_identical(terms(c(dose2P = "high"))[["dose2+"]], "high")
+  both <- terms(c(dose2P = "high", "dose2+" = "two or more"))
+  expect_identical(both[["dose2+"]], "two or more")
+})
+
 # ---- labels keyed by an interaction term ---------------------------------
 
 test_that("an interaction the terms cannot decompose is matched by its pieces", {

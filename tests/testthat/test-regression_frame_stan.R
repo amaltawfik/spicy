@@ -897,3 +897,43 @@ test_that("a character or factor() predictor of rstanarm is shown as by lm()", {
     expect_identical(rows(tab), rows(ols))
   }
 })
+
+test_that("lm() and brms show a level on one row", {
+  skip_on_cran()
+  fit <- .fit_brms_interaction()
+  ols <- lm(y ~ x * dose + dose * sex, data = fit$data)
+  for (models in list(list(ols, fit), list(fit, ols))) {
+    expect_warning(
+      tab <- table_regression(models, show_columns = c("b", "ame")),
+      class = "spicy_bayes_diagnostics"
+    )
+    wide <- as.data.frame(tab)
+    wide <- wide[wide$variable %in% "dose" & wide$.row_role == "level", ]
+    expect_identical(wide$level, c("low dose", "2+"))
+    expect_false(anyNA(wide[c("Model 1: B", "Model 2: B")]))
+  }
+  # The name brms gives labels the shared row, and that row alone.
+  expect_warning(
+    tab <- table_regression(
+      list(ols, fit),
+      show_columns = "b",
+      labels = c(dose2P = "high")
+    ),
+    class = "spicy_bayes_diagnostics"
+  )
+  expect_identical(sum(trimws(tab$Variable) == "high"), 1L)
+  expect_false("2+" %in% trimws(tab$Variable))
+  # `drop` and tidy() keep the names of each model.
+  expect_warning(
+    tab <- table_regression(
+      list(ols, fit),
+      show_columns = "b",
+      drop = "^doselowdose$"
+    ),
+    class = "spicy_bayes_diagnostics"
+  )
+  td <- broom::tidy(tab)
+  expect_true("doselow dose" %in% td$term[td$model_id == "M1"])
+  expect_false("doselowdose" %in% td$term)
+  expect_true("dose2P" %in% td$term[td$model_id == "M2"])
+})

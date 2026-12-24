@@ -2896,6 +2896,16 @@ resolve_label <- function(term, labels) {
       terms <- terms[names(terms) != v]
     }
   }
+  # A level keyed as brms names it ("dose2P") labels the row it shares with
+  # a model of another class ("dose2+", `.reg_key_rows()`).
+  if (any(vapply(models, inherits, NA, "brmsfit"))) {
+    levs <- lapply(frames, function(f) {
+      f$coefs$term[!is.na(f$coefs$factor_level_pos)]
+    })
+    levs <- setdiff(unlist(levs), names(user))
+    levs <- levs[.brms_coef_names(levs) %in% names(user)]
+    terms[levs] <- user[.brms_coef_names(levs)]
+  }
   # The term label of a plain i() factor of fixest ("i(Month)") names its
   # header, which is keyed as lm keys the factor (.fixest_i_factors()).
   for (fit in models[vapply(models, inherits, logical(1), "fixest")]) {
