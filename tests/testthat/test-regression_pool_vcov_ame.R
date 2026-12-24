@@ -206,6 +206,23 @@ test_that("a constant kept outside the imputed data leaves the AME right", {
   }
 })
 
+test_that("a constant changed since the fits refuses the pooled AME", {
+  skip_pool("marginaleffects")
+  m <- 0.5
+  sets <- pool_sets(3L)
+  fits <- mice::as.mira(lapply(sets, function(d) with(d, lm(y ~ x + I(w > m)))))
+  m <- 0.2
+  expect_warning(
+    tab <- table_regression(fits, show_columns = c("b", "ame")),
+    "keeps `I(w > m)`, from which `w` cannot be read back",
+    fixed = TRUE,
+    class = "spicy_fallback"
+  )
+  td <- as.data.frame(broom::tidy(tab))
+  expect_gt(sum(td$estimate_type == "B"), 0L)
+  expect_true(all(is.na(td$estimate[td$estimate_type == "ame"])))
+})
+
 test_that("the AME of the outcome levels are pooled one by one", {
   skip_pool("marginaleffects", "nnet")
   sets <- pool_sets(3L)

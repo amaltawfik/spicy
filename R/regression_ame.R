@@ -105,17 +105,23 @@
   data
 }
 
+# The predictors marginaleffects takes the AME of, constants included.
+.ame_predictors <- function(fit) {
+  parts <- c("fixed", "conditional", "zero_inflated", "scale", "nonlinear")
+  unlist(insight::find_predictors(fit, component = "all")[parts])
+}
+
 # The predictors of an AME, `variables` or those marginaleffects takes, but
 # for the constants of the formula (`m` of `I(x - m)`), which it warns are
 # not in the data: they stand around the formula, of another length.
 .ame_without_constants <- function(model, variables, data) {
   fit <- if (inherits(model, .AME_RE_CLASS)) model$fit else model
-  parts <- c("fixed", "conditional", "zero_inflated", "scale", "nonlinear")
-  vars <- variables %||%
-    unlist(insight::find_predictors(fit, component = "all")[parts])
+  vars <- variables %||% .ame_predictors(fit)
   env <- .ame_formula_env(fit) %||% emptyenv()
+  modes <- c("numeric", "character", "logical")
   is_constant <- function(v) {
-    size <- NROW(get0(v, envir = env, mode = "numeric"))
+    found <- lapply(modes, function(mode) get0(v, envir = env, mode = mode))
+    size <- max(vapply(found, NROW, 1L))
     is.data.frame(data) && size > 0L && size != nrow(data)
   }
   gone <- Filter(is_constant, setdiff(vars, names(data)))
@@ -242,6 +248,7 @@ extract_ame_rows <- function(
   fit <- rescue$fit
   md <- rescue$data
   why <- rescue$why %||%
+    .ame_frame_lacks(fit, md) %||%
     .ame_wts_unaligned(fit, if (is.data.frame(md)) nrow(md))
   if (!is.null(why)) {
     .warn_ame_data_check(fit, why)
@@ -2421,7 +2428,9 @@ extract_ame_glm <- function(
 # the model by set_modeldata(), or those insight finds again, as
 # marginaleffects::get_modeldata() reads them. When the data frame is
 # gone, insight falls back on the model frame and warns: the data then
-# carry the attribute "spicy_from_frame". insight is called directly so
+# carry the attribute "spicy_from_frame". So do data found in a call that
+# warns, `data = transform(d, l = log(x))`: "spicy_model_frame" is set
+# only when the warning names the model frame. insight is called directly so
 # that its warning is seen every time, where marginaleffects relays it
 # once per session.
 .ame_model_data <- function(model) {
@@ -2429,6 +2438,7 @@ extract_ame_glm <- function(
     return(as.data.frame(attr(model, "marginaleffects_modeldata")))
   }
   warned <- FALSE
+  in_frame <- FALSE
   data <- tryCatch(
     withCallingHandlers(
       suppressMessages(insight::get_data(
@@ -2438,6 +2448,8 @@ extract_ame_glm <- function(
       )),
       warning = function(w) {
         warned <<- TRUE
+        in_frame <<- in_frame ||
+          grepl("model\\s+frame", conditionMessage(w))
         invokeRestart("muffleWarning")
       }
     ),
@@ -2445,6 +2457,7 @@ extract_ame_glm <- function(
   )
   if (warned && is.data.frame(data)) {
     attr(data, "spicy_from_frame") <- TRUE
+    attr(data, "spicy_model_frame") <- in_frame
   }
   data
 }
@@ -2562,6 +2575,84 @@ extract_ame_glm <- function(
   d[i, , drop = FALSE]
 }
 
+# The functions that give back their first argument one for one.
+.ONE_TO_ONE <- c(
+  "I",
+  "log",
+  "log2",
+  "log10",
+  "log1p",
+  "exp",
+  "expm1",
+  "sqrt",
+  "scale",
+  "factor",
+  "as.factor",
+  "ordered",
+  "as.ordered",
+  "as.numeric",
+  "as.double"
+)
+
+# Whether the expression `e` of a formula gives the variable `v` back one
+# for one: `v`, a function of .ONE_TO_ONE, a sign, parentheses, or an
+# arithmetic operation with a constant, free of the variables `vars` of
+# the model.
+.ame_gives_back <- function(e, v, vars) {
+  if (!is.call(e)) {
+    return(identical(e, as.name(v)))
+  }
+  fun <- sub("^[[:alnum:].]+::", "", paste(deparse(e[[1L]]), collapse = ""))
+  args <- as.list(e)[-1L]
+  given <- function(i) {
+    .ame_gives_back(args[[i]], v, vars) &&
+      !any(unlist(lapply(args[-i], all.vars)) %in% vars)
+  }
+  (fun %in% c(.ONE_TO_ONE, "(", "+", "-", "*", "/") && given(1L)) ||
+    (fun %in% c("+", "-", "*") && length(args) == 2L && given(2L))
+}
+
+# Why the AME are not taken on data read in the model frame of `fit`: a
+# predictor stands there only in terms that do not give it back
+# (`I(abs(x))`, `I(x > 1)`). insight names such a column after the
+# variable, and the predictions agree when the term leaves its own values
+# unchanged: the check of the predictions proves nothing about it. NULL
+# when the data are not those of the model frame, or hold the predictors.
+.ame_frame_lacks <- function(fit, data) {
+  trm <- tryCatch(stats::terms(fit), error = function(e) NULL)
+  if (!isTRUE(attr(data, "spicy_model_frame")) || is.null(trm)) {
+    return(NULL)
+  }
+  # Neither the response nor the offsets.
+  out <- c(attr(trm, "response"), attr(trm, "offset"))
+  exprs <- as.list(attr(trm, "variables"))[-1L]
+  exprs <- exprs[setdiff(seq_along(exprs), out)]
+  vars <- .ame_without_constants(fit, .ame_predictors(fit), data)
+  for (v in vars) {
+    on <- Filter(function(e) v %in% all.vars(e), exprs)
+    if (length(on) && !any(vapply(on, .ame_gives_back, NA, v, vars))) {
+      why <- sprintf(
+        paste0(
+          "its data were not found, and its model frame keeps `%s`, ",
+          "from which `%s` cannot be read back."
+        ),
+        deparse1(on[[1L]]),
+        v
+      )
+      cl <- tryCatch(stats::getCall(fit), error = function(e) NULL)
+      return(structure(
+        why,
+        from_frame = TRUE,
+        hint = if (is.null(cl$data)) .HINT_REFIT_WITH_DATA
+      ))
+    }
+  }
+  NULL
+}
+
+.HINT_REFIT_WITH_DATA <-
+  "Refit the model with its variables in a data frame, `data =`."
+
 # Data that insight did not find, found only in the model frame, or that
 # are not those of the fit (`why`, the reason of .ame_data_check()):
 # those of the call where the formula was written, on the rows of the
@@ -2603,7 +2694,7 @@ extract_ame_glm <- function(
   ) {
     out$why <- structure(
       "it was fitted without `data`, and its variables have changed or are gone.",
-      hint = "Refit the model with its variables in a data frame, `data =`."
+      hint = .HINT_REFIT_WITH_DATA
     )
   }
   out
@@ -2760,18 +2851,22 @@ extract_ame_glm <- function(
     # mgcv gives a gam's formula the global environment, where
     # marginaleffects evaluates the call's `data` to recover the data: a
     # gam fitted on a local `d` met the global `d`, another data set or
-    # none. The model frame is the fit's own data, attached with
-    # set_modeldata() (marginaleffects 1.0.0).
+    # none. The model frame, the fit's own data, is then attached with
+    # set_modeldata() (marginaleffects 1.0.0). Not when the data found are
+    # those of the fit: the frame holds `I(x^2)`, not `x`.
     fit_ame <- fit
     if (
       inherits(fit, "gam") &&
-        utils::packageVersion("marginaleffects") >= "1.0.0"
+        utils::packageVersion("marginaleffects") >= "1.0.0" &&
+        !is.null(.ame_data_check(fit, .ame_model_data(fit)))
     ) {
       mf_gam <- tryCatch(
         insight::get_data(fit, source = "frame", verbose = FALSE),
         error = function(e) NULL
       )
       if (is.data.frame(mf_gam)) {
+        attr(mf_gam, "spicy_from_frame") <- TRUE
+        attr(mf_gam, "spicy_model_frame") <- TRUE
         fit_ame <- marginaleffects::set_modeldata(fit, mf_gam)
       }
     }
@@ -2856,6 +2951,7 @@ extract_ame_glm <- function(
       # The AME is weighted by the weights of the fit, one per row of
       # these data, or not computed (.ame_wts_unaligned()).
       why <- why %||%
+        .ame_frame_lacks(fit_ame, md) %||%
         .ame_wts_unaligned(fit, if (is.data.frame(md)) nrow(md))
       if (!is.null(why)) {
         .warn_ame_data_check(fit, why)

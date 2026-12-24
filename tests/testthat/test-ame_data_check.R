@@ -376,6 +376,165 @@ test_that("a transformed predictor whose data frame is gone refuses the AME", {
 })
 
 
+# The tables of `cl`, a call whose data are `d_gone`, before and after
+# the data frame is removed.
+adc_gone <- function(cl) {
+  e <- list2env(list(d_gone = adc_data()), new.env(parent = globalenv()))
+  fit <- suppressMessages(eval(cl, e))
+  there <- adc_run(fit)
+  rm("d_gone", envir = e)
+  list(fit = fit, there = there, gone = adc_run(fit))
+}
+
+test_that("the AME are refused when the model frame does not hold a predictor", {
+  skip_on_cran()
+  skip_if_no_adc()
+  skip_if_not_installed("lme4")
+  # The absolute values were taken for x, and gave the fitted values back.
+  calls <- list(
+    `I(abs(x))` = quote(lm(y ~ I(abs(x)) + z, data = d_gone)),
+    `I(x > 0.2)` = quote(glm(yb ~ I(x > 0.2) + z, binomial, data = d_gone)),
+    `pmin(x, 1)` = quote(lm(y ~ pmin(x, 1) + z, data = d_gone)),
+    `I(abs(x))` = quote(
+      lme4::lmer(y ~ I(abs(x)) + z + (1 | id), data = d_gone)
+    )
+  )
+  for (i in seq_along(calls)) {
+    r <- adc_gone(calls[[i]])
+    expect_gt(length(r$there$ame), 0L)
+    expect_ame_refused(r$gone, r$there$b)
+    m <- adc_message(r$fit)
+    expect_match(
+      m,
+      sprintf(
+        "keeps `%s`, from which `x` cannot be read back",
+        names(calls)[i]
+      ),
+      fixed = TRUE
+    )
+    expect_match(m, "probably removed or renamed", fixed = TRUE)
+  }
+})
+
+test_that("the AME are kept when the model frame gives each predictor back", {
+  skip_on_cran()
+  skip_if_no_adc()
+  skip_if_not_installed("lme4")
+  calls <- list(
+    quote(lm(y ~ log(z + 1) + x + I(x^2), data = d_gone)),
+    quote(glm(yb ~ scale(x) + factor(g) + sqrt(z), binomial, data = d_gone)),
+    quote(glm(cnt ~ x + offset(log(e)), poisson, data = d_gone)),
+    quote(lme4::lmer(y ~ log(z) * x + (1 | id), data = d_gone))
+  )
+  for (cl in calls) {
+    r <- adc_gone(cl)
+    expect_false("spicy_fallback" %in% r$gone$warnings)
+    expect_gt(length(r$gone$ame), 0L)
+    expect_false(anyNA(r$gone$ame))
+    expect_equal(r$gone$ame, r$there$ame, tolerance = 1e-6)
+  }
+})
+
+test_that("a fit without `data` whose constant has changed refuses the AME", {
+  skip_on_cran()
+  skip_if_no_adc()
+  d <- adc_data()
+  m <- 0.2
+  fit <- with(d, lm(y ~ z + I(x > m)))
+  ref <- adc_run(fit)
+  expect_gt(length(ref$ame), 0L)
+  m <- 0.6
+  expect_ame_refused(adc_run(fit), ref$b)
+  msg <- adc_message(fit)
+  expect_match(msg, "keeps `I(x > m)`", fixed = TRUE)
+  expect_match(msg, "its variables in a data frame, `data =`", fixed = TRUE)
+})
+
+test_that("a gam takes its AME on its data, not on its model frame", {
+  skip_on_cran()
+  skip_if_no_adc()
+  skip_if_not_installed("mgcv")
+  # The model frame holds x^2, which was taken for x.
+  ws <- globalenv()
+  assign("spicy_adc_gam", adc_data(), envir = ws)
+  withr::defer(rm("spicy_adc_gam", envir = ws))
+  fit <- mgcv::gam(y ~ I(x^2) + z, data = spicy_adc_gam)
+  expect_no_warning(r <- adc_run(fit))
+  x <- spicy_adc_gam$x
+  expect_equal(
+    r$ame[["I(x^2) NA"]],
+    2 * coef(fit)[["I(x^2)"]] * mean(x),
+    tolerance = 1e-6
+  )
+  # Another data frame of that name: the model frame, which holds log(z)
+  # and not x.
+  held <- mgcv::gam(y ~ log(z) + x, data = spicy_adc_gam)
+  ref <- adc_run(held)$ame
+  assign("spicy_adc_gam", transform(spicy_adc_gam, z = z + 1), envir = ws)
+  expect_equal(adc_run(held)$ame, ref, tolerance = 1e-6)
+  expect_ame_refused(adc_run(fit), r$b)
+  expect_match(adc_message(fit), "keeps `I(x^2)`", fixed = TRUE)
+})
+
+test_that("a warning of the `data` call is not a missing data frame", {
+  skip_on_cran()
+  skip_if_no_adc()
+  d <- adc_data()
+  fit <- suppressWarnings(
+    lm(y ~ I(abs(x)) + z, data = transform(d, l = log(x)))
+  )
+  ref <- adc_run(lm(y ~ I(abs(x)) + z, data = d))
+  expect_equal(adc_run(fit)$ame, ref$ame, tolerance = 1e-8)
+  expect_false(attr(.ame_model_data(fit), "spicy_model_frame"))
+})
+
+test_that("a character constant of the formula is not asked for its AME", {
+  skip_on_cran()
+  skip_if_no_adc()
+  d <- adc_data()
+  lv <- c("a", "b")
+  expect_no_warning(
+    tab <- table_regression(
+      lm(y ~ I(g %in% lv) + x, data = d),
+      show_columns = c("b", "ame")
+    )
+  )
+  expect_s3_class(tab, "spicy_regression_table")
+})
+
+test_that("the terms that give a variable back one for one are recognized", {
+  back <- function(e) .ame_gives_back(str2lang(e), "x", c("x", "z"))
+  yes <- c(
+    "x",
+    "(x)",
+    "-x",
+    "I(x)",
+    "log(x + 1)",
+    "base::log(x, 2)",
+    "factor(x, levels = lv)",
+    "I(m - 2 * x)",
+    "scale(x / 10)"
+  )
+  no <- c(
+    "z",
+    "2",
+    "abs(x)",
+    "x^2",
+    "x > 1",
+    "2 / x",
+    "x + z",
+    "z * x",
+    "log(abs(x))",
+    "log(2, x)",
+    "x %in% lv",
+    "poly(x, 2)",
+    "(function(u) u)(x)"
+  )
+  expect_identical(vapply(yes, back, NA, USE.NAMES = FALSE), !logical(9))
+  expect_identical(vapply(no, back, NA, USE.NAMES = FALSE), logical(13))
+})
+
+
 # ---- A factor with a level no row holds -----------------------------------
 
 test_that("a factor with an empty level gets the AME of its observed levels", {
