@@ -1279,3 +1279,58 @@ test_that("na.exclude: the marginal AME of the rows fitted, as under na.omit", {
     class = "spicy_invalid_input"
   )
 })
+
+test_that("a constant of the formula leaves the AME of a mixed model as they are", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("glmmTMB")
+  skip_if_not_installed("lme4")
+  m <- 2
+  d <- data.frame(x = 2 + sin(1:240), z = cos((1:240) * 1.7), id = gl(12, 20))
+  d$y <- d$x + d$z + sin((1:240) * 2.3) + cos(as.integer(d$id))
+  d$b <- as.integer(d$y + 2 * sin((1:240) * 3.1) > 2)
+  d$s <- d$y + d$x * sin(2 * as.integer(d$id))
+  fits <- list(
+    list(
+      glmmTMB::glmmTMB(b ~ I(x - m) + z + (1 | id), d, family = binomial),
+      glmmTMB::glmmTMB(b ~ I(x - 2) + z + (1 | id), d, family = binomial)
+    ),
+    list(
+      glmmTMB::glmmTMB(y ~ I(x - m) + z + (1 | id), d),
+      glmmTMB::glmmTMB(y ~ I(x - 2) + z + (1 | id), d)
+    ),
+    # In a random slope only.
+    list(
+      glmmTMB::glmmTMB(s ~ x + z + (I(x - m) | id), d),
+      glmmTMB::glmmTMB(s ~ x + z + (I(x - 2) | id), d)
+    ),
+    list(
+      lme4::glmer(b ~ I(x - m) + z + (1 | id), d, family = binomial),
+      lme4::glmer(b ~ I(x - 2) + z + (1 | id), d, family = binomial)
+    )
+  )
+  run <- function(fit, ...) {
+    out <- table_regression(
+      fit,
+      show_columns = c("b", "ame", "ame_se"),
+      output = "long",
+      ...
+    )
+    out <- out[out$estimate_type %in% "ame", ]
+    out[order(out$estimate), c("estimate", "std.error")]
+  }
+  for (p in fits) {
+    for (re in c("marginal", "zero", "conditional")) {
+      for (type in c("slope", "sd")) {
+        expect_no_warning(got <- run(p[[1L]], ame_re = re, ame_type = type))
+        expect_equal(nrow(got), 2L)
+        expect_equal(
+          got,
+          run(p[[2L]], ame_re = re, ame_type = type),
+          tolerance = 1e-7,
+          ignore_attr = TRUE
+        )
+      }
+    }
+  }
+})

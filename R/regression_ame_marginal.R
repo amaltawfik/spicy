@@ -726,6 +726,19 @@ get_predict.spicy_ame_re <- function(model, newdata, type = "response", ...) {
 # computed by the caller so that a refusal is an error), with their joint
 # covariance, the data and the variables of the fit.
 .ame_re_call <- function(fit, ame_re, ame_type, p, newdata, args) {
+  # Without its random effects, glmmTMB predicts from data where every name
+  # of the formula they lack is missing, a constant (`m` of `I(x - m)`)
+  # included: it is given as a column, and has no AME.
+  if (inherits(fit, "glmmTMB")) {
+    args$variables <- .ame_without_constants(fit, args$variables, newdata)
+    for (v in setdiff(all.vars(stats::formula(fit)), names(newdata))) {
+      value <- get0(v, .ame_formula_env(fit), mode = "numeric")
+      if (length(value) == 1L) {
+        newdata[[v]] <- value
+        args$newdata <- newdata
+      }
+    }
+  }
   if (identical(ame_re, "zero")) {
     return(do.call(
       .spicy_avg_ame,
