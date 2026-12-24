@@ -102,6 +102,9 @@ returns the supported model classes.
   : Univariable screening table (with optional multivariable merge)
 - [`table_regression_outcomes()`](https://amaltawfik.github.io/spicy/reference/table_regression_outcomes.md)
   : One exposure across several outcomes
+- [`autoplot(`*`<spicy_regression_table>`*`)`](https://amaltawfik.github.io/spicy/reference/plot.spicy_regression_table.md)
+  [`plot(`*`<spicy_regression_table>`*`)`](https://amaltawfik.github.io/spicy/reference/plot.spicy_regression_table.md)
+  : Plot the coefficients of a regression table
 - [`table_stack()`](https://amaltawfik.github.io/spicy/reference/table_stack.md)
   : Stack tables one under the other
 - [`p_adjust_tables()`](https://amaltawfik.github.io/spicy/reference/p_adjust_tables.md)

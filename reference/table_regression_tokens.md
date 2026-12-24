@@ -19,12 +19,13 @@ Each token = one displayed column.
 - Degrees of freedom: `"df"`, those of each coefficient's t test, the
   `df` of `tidy()`. They can differ from row to row: the Satterthwaite
   df of a cluster-robust `vcov = "CR2"` or of an `lmerTest` fit, the
-  containment df of an `lme` fit. A whole df prints without decimals,
-  another with one (`1.9`). A z test leaves its cell blank, and so does
-  a model of z tests beside one of t tests; the token is refused when no
-  model of the table has a t test. The rows of a random effect or of a
-  smooth term, which have no t, show a dash, as in the `"t"` column. The
-  header reads df, ddl in French. Opt-in: no group token holds it.
+  Kenward-Roger df, the containment df of an `lme` fit. A whole df
+  prints without decimals, another with one (`1.9`). A z test leaves its
+  cell blank, and so does a model of z tests beside one of t tests; the
+  token is refused when no model of the table has a t test. The rows of
+  a random effect or of a smooth term, which have no t, show a dash, as
+  in the `"t"` column. The header reads df, ddl in French. Opt-in: no
+  group token holds it.
 
 - Imputed data: `"fmi"`, the fraction of missing information of each
   coefficient (Barnard & Rubin 1999), for a model fitted on multiply
@@ -127,7 +128,9 @@ Each token = one displayed column.
   The variance-explained partials of an `lm` keep the classical F under
   a robust variance: they are functions of the sums of squares, which
   the variance estimator does not change. For the mixed models,
-  `"partial_chi2"` is the Wald chi-square of the same hypothesis; see
+  `"partial_chi2"` is the Wald chi-square of the same hypothesis, and
+  `"partial_f"` the Kenward-Roger F of an `lmer` fit under
+  `vcov = "kenward-roger"`; see
   [table_regression_mixed](https://amaltawfik.github.io/spicy/reference/table_regression_mixed.md).
   Rendered as `value (df)` to disambiguate factor terms (k-1 df) from
   numeric terms (1 df), and the partial F as `F (q, df)` with both of
@@ -154,20 +157,55 @@ Each token = one displayed column.
 
 - The p-value of the term-level test: `"partial_p"`, on the rows of
   `"partial_f"` and `"partial_chi2"`, for the same classes. It is the
-  p-value of the test those columns print, with the same `partial_type`,
-  variance and degrees of freedom, formatted as the `"p"` column. Its
-  header names the test, p (F) or p (\\\chi^2\\), model by model, so
-  that it never reads as the p-value of a coefficient: `"p"` keeps the
-  p-values of the coefficients. The column can be shown without the
-  statistic, and the note then still defines the test; renamed by
-  `column_labels`, its header is defined in the note as the p-value of
-  that test, as a renamed `"partial_f"` or `"partial_chi2"` keeps its
-  test there. No stars mark it. Under `p_adjust`, the term tests of each
-  model are a family of their own, one test per term, and the note gives
-  that adjustment under the header of the column. In
+  p-value of the test those columns print (of the F when an `lmer` fit
+  shows both), with the same `partial_type`, variance and degrees of
+  freedom, formatted as the `"p"` column. Its header names the test,
+  p (F) or p (\\\chi^2\\), model by model, so that it never reads as the
+  p-value of a coefficient: `"p"` keeps the p-values of the
+  coefficients. The column can be shown without the statistic, and the
+  note then still defines the test; renamed by `column_labels`, its
+  header is defined in the note as the p-value of that test, as a
+  renamed `"partial_f"` or `"partial_chi2"` keeps its test there. No
+  stars mark it. Under `p_adjust`, the term tests of each model are a
+  family of their own, one test per term, and the note gives that
+  adjustment under the header of the column. In
   [`p_adjust_tables()`](https://amaltawfik.github.io/spicy/reference/p_adjust_tables.md),
   they form a family of their own over the regression tables that show
   the column.
+
+- Collinearity: `"vif"`, the variance inflation factor of each term of
+  the mean model, for the classes the column `vif` of
+  [`table_regression_models()`](https://amaltawfik.github.io/spicy/reference/table_regression_models.md)
+  marks. It is the generalized variance inflation factor of Fox &
+  Monette (1992) raised to the power \\1/df\\, \\df\\ the number of
+  coefficients of the term: the ordinary VIF of a term of one
+  coefficient, comparable across terms, and the same whatever the coding
+  of a factor. It is the square of the \\GVIF^{1/(2\\df)}\\ of Fox &
+  Weisberg (2019, section 8.8), which is on the scale of the standard
+  errors. `tidy()` carries \\df\\ beside the value, from which the
+  generalized factor is `estimate^df`. The value comes from the
+  correlations of the coefficients under the model's own variance,
+  whatever `vcov`: it describes the collinearity of the predictors, not
+  the estimator of the standard errors. A fit whose variance is a
+  sandwich or a robust one (`lm_robust`, `rlm`, `lmrob`, `rq`) takes
+  that of least squares on its design, and a `geeglm` fit its variance
+  under the working correlation. The other parameters of a fit
+  (thresholds, scale, precision, zero part, selection equation) are left
+  out. With absorbed fixed effects (fixest, a within `plm`), the value
+  is that of the predictors within the groups: an `lm` with the
+  indicators of the groups would also count the correlation of a
+  predictor with them. The terms that take part in an interaction, and
+  the interaction itself, have an empty cell and the note says so: their
+  value would depend on where the other variable is centered. A two-step
+  selection fit, a model without intercept that nothing stands for, with
+  an aliased coefficient or with fewer than two terms has no VIF, with a
+  warning. The value is shown once per term, as the term-level tests
+  are, with `digits` decimals. The token is refused for the other
+  classes, for models fitted on imputed data and in
+  [`table_regression_uv()`](https://amaltawfik.github.io/spicy/reference/table_regression_uv.md)
+  and
+  [`table_regression_outcomes()`](https://amaltawfik.github.io/spicy/reference/table_regression_outcomes.md).
+  Opt-in: no group token holds it.
 
 - Variance explained per fit (`lm` only): `"r2"`, `"adj_r2"`. Like
   `"n"`, these are *per-fit* columns: they are populated by
@@ -826,6 +864,13 @@ Econometrics*, 77(2), 329-342.
 Ferrari, S. & Cribari-Neto, F. (2004). Beta regression for modelling
 rates and proportions. *Journal of Applied Statistics*, 31(7), 799-815.
 [doi:10.1080/0266476042000214501](https://doi.org/10.1080/0266476042000214501)
+
+Fox, J. & Monette, G. (1992). Generalized collinearity diagnostics.
+*Journal of the American Statistical Association*, 87(417), 178-183.
+[doi:10.1080/01621459.1992.10475190](https://doi.org/10.1080/01621459.1992.10475190)
+
+Fox, J. & Weisberg, S. (2019). *An R companion to applied regression*
+(3rd ed.). Sage.
 
 Gelman, A., Goodrich, B., Gabry, J. & Vehtari, A. (2019). R-squared for
 Bayesian regression models. *The American Statistician*, 73(3), 307-309.

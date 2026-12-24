@@ -988,7 +988,8 @@ for an IV fit, no CR0, CR1, CR2 or CR3 for a weighted within fit)</td>
 <tr class="odd">
 <td align="left">Mixed effects</td>
 <td align="left"><code>lmerMod</code></td>
-<td align="left">classical, CR0-CR3</td>
+<td align="left">classical, CR0-CR3, kenward-roger (no kenward-roger for
+a fit by ML, with weights or with a structured covariance)</td>
 </tr>
 <tr class="even">
 <td align="left"></td>
@@ -1255,7 +1256,8 @@ variance: CR1S only for a weighted within fit). See <a href="table-regression-ro
 regression tables</em></a>.</p>
 <p><strong>Mixed effects.</strong> <code>lmer</code> (z for a
 <code><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lme4::lmer()</a></code> fit, Satterthwaite t when the model is fitted
-by <code><a href="https://rdrr.io/pkg/lmerTest/man/lmer.html" class="external-link">lmerTest::lmer()</a></code>), <code>glmer</code>,
+by <code><a href="https://rdrr.io/pkg/lmerTest/man/lmer.html" class="external-link">lmerTest::lmer()</a></code>, Kenward-Roger standard errors and t
+under <code>vcov = "kenward-roger"</code>), <code>glmer</code>,
 <code>glmmTMB</code> (with zero-inflation and dispersion blocks, and a
 <code>Thresholds</code> block for the ordinal family),
 <code><a href="https://rdrr.io/pkg/ordinal/man/clmm.html" class="external-link">ordinal::clmm</a></code>, <code><a href="https://rdrr.io/pkg/nlme/man/lme.html" class="external-link">nlme::lme</a></code> and
@@ -1443,11 +1445,11 @@ plain data frame, to filter, join or cite:</p>
 <span><span class="co">#&gt; 34                       -                                             classical, CR1</span></span>
 <span><span class="co">#&gt; 35                       - classical, CR0 (classical only without x = TRUE, y = TRUE)</span></span>
 <span><span class="co">#&gt; 36 distribution parameters                                                  classical</span></span>
-<span><span class="co">#&gt;                                          df ame_re   fit_stats_default</span></span>
-<span><span class="co">#&gt; 33 Inf, number, clusters (vcov by clusters)      - nobs, n_events, aic</span></span>
-<span><span class="co">#&gt; 34 Inf, number, clusters (vcov by clusters)      -           nobs, aic</span></span>
-<span><span class="co">#&gt; 35 Inf, number, clusters (vcov by clusters)      - nobs, n_events, aic</span></span>
-<span><span class="co">#&gt; 36                              Inf, number      -           nobs, aic</span></span>
+<span><span class="co">#&gt;                                          df ame_re  vif   fit_stats_default</span></span>
+<span><span class="co">#&gt; 33 Inf, number, clusters (vcov by clusters)      - TRUE nobs, n_events, aic</span></span>
+<span><span class="co">#&gt; 34 Inf, number, clusters (vcov by clusters)      - TRUE           nobs, aic</span></span>
+<span><span class="co">#&gt; 35 Inf, number, clusters (vcov by clusters)      - TRUE nobs, n_events, aic</span></span>
+<span><span class="co">#&gt; 36                              Inf, number      - TRUE           nobs, aic</span></span>
 <span><span class="co">#&gt;                                               fit_stats</span></span>
 <span><span class="co">#&gt; 33 nobs, n_events, aic, aicc, bic, log_lik, concordance</span></span>
 <span><span class="co">#&gt; 34     nobs, sigma (no strata), aic, aicc, bic, log_lik</span></span>

@@ -350,6 +350,52 @@ Methodology notes:
   across all non-reference dummy rows; the reference row leaves the
   effect-size cells blank.
 
+## Collinearity: the `vif` column
+
+`"vif"` in `show_columns` adds the variance inflation factor of each
+term: by how much the variance of its coefficient grows because the term
+is correlated with the other predictors. A value of 1 means no
+inflation.
+
+``` r
+
+table_regression(fit, show_columns = c("b", "se", "p", "vif"))
+#> Linear regression: wellbeing_score
+#> 
+#>  Variable                 │    B      SE     p    VIF  
+#> ──────────────────────────┼────────────────────────────
+#>  (Intercept)              │   53.96  1.66  <.001       
+#>  age                      │    0.03  0.03   .344  1.00 
+#>  sex:                     │                       1.00 
+#>    Female (ref.)          │     –     –     –          
+#>    Male                   │    3.57  0.81  <.001       
+#>  smoking:                 │                       1.02 
+#>    No (ref.)              │     –     –     –          
+#>    Yes                    │    0.68  0.99   .496       
+#>  education:               │                       1.01 
+#>    Lower secondary (ref.) │     –     –     –          
+#>    Upper secondary        │   11.89  1.05  <.001       
+#>    Tertiary               │   19.71  1.12  <.001       
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  n                        │ 1175                       
+#>  R²                       │    0.22                    
+#>  Adj. R²                  │    0.22                    
+#> 
+#> Note. Linear regression. Rows with missing values removed: 25. Std. errors: classical (OLS). VIF of a term with several coefficients: generalized variance inflation factor (Fox & Monette 1992) raised to the power 1/df, where df is the number of coefficients. VIF = variance inflation factor.
+```
+
+A factor has several coefficients and one VIF, shown on the line of the
+variable. It is the generalized variance inflation factor of Fox and
+Monette (1992), raised to the power 1/df, where df is the number of
+coefficients of the term. The value then reads on the scale of the VIF
+of a single coefficient, and it does not depend on the reference level.
+The terms of an interaction have no VIF: their value would change with
+the centering of the variables. The `vif` column of
+[`table_regression_models()`](https://amaltawfik.github.io/spicy/reference/table_regression_models.md)
+marks the classes of models that have one, and
+[`?table_regression_tokens`](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md)
+says how it is read for each kind of model.
+
 ## Average marginal effects (AME)
 
 The `B` coefficient is the model’s *structural* effect: the change in
@@ -2033,6 +2079,31 @@ pkgdown_dark_gt(
 
 [TABLE]
 
+### Coefficient plot
+
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
+coefficients of a table with their confidence intervals, in the order
+and with the labels of the table. The numbers come from the table, so
+`keep`, `labels`, `vcov` or `exponentiate` hold for the plot too. Odds
+ratios are drawn on a logarithmic axis, around a line at 1, and the
+hollow points are the reference levels:
+
+``` r
+
+logit <- glm(smoking ~ sex + age + education, data = sh, family = binomial)
+plot(table_regression(logit, exponentiate = TRUE))
+```
+
+![Odds ratios of smoking with their 95% confidence intervals, one row
+per coefficient, on a logarithmic axis with a line at
+1.](table-regression_files/figure-html/coefficient-plot-1.png)
+
+[`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+returns the same plot as a ggplot object, to which ggplot2 layers,
+scales and themes can be added. Several models are drawn side by side,
+or in one panel each when their measures differ (see
+[`?plot.spicy_regression_table`](https://amaltawfik.github.io/spicy/reference/plot.spicy_regression_table.md)).
+
 ## broom integration
 
 [`broom::tidy()`](https://generics.r-lib.org/reference/tidy.html)
@@ -2193,6 +2264,9 @@ Multiple Regression / Correlation Analysis for the Behavioral Sciences*
 
 Fox, J. (2016). *Applied Regression Analysis and Generalized Linear
 Models* (3rd ed.). Sage.
+
+Fox, J., and Monette, G. (1992). Generalized collinearity diagnostics.
+*Journal of the American Statistical Association*, 87(417), 178–183.
 
 Fox, J., and Weisberg, S. (2019). *An R Companion to Applied Regression*
 (3rd ed.). Sage.

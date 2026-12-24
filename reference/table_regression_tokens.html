@@ -107,7 +107,8 @@ atomic tokens; see <code>show_columns</code> below.</p>
 <li><p>Degrees of freedom: <code>"df"</code>, those of each coefficient's t
 test, the <code>df</code> of <code>tidy()</code>. They can differ from row to row: the
 Satterthwaite df of a cluster-robust <code>vcov = "CR2"</code> or of an
-<code>lmerTest</code> fit, the containment df of an <code>lme</code> fit. A whole df
+<code>lmerTest</code> fit, the Kenward-Roger df, the containment df of an <code>lme</code>
+fit. A whole df
 prints without decimals, another with one (<code>1.9</code>). A z test leaves
 its cell blank, and so does a model of z tests beside one of t
 tests; the token is refused when no model of the table has a t
@@ -206,7 +207,9 @@ Wald F on \((q, df)\).</p></li>
 under a robust variance: they are functions of the sums of
 squares, which the variance estimator does not change.
 For the mixed models, <code>"partial_chi2"</code> is the Wald chi-square
-of the same hypothesis; see <a href="table_regression_mixed.html">table_regression_mixed</a>. Rendered as <code>value (df)</code> to
+of the same hypothesis, and <code>"partial_f"</code> the Kenward-Roger F of
+an <code>lmer</code> fit under <code>vcov = "kenward-roger"</code>; see
+<a href="table_regression_mixed.html">table_regression_mixed</a>. Rendered as <code>value (df)</code> to
 disambiguate factor terms (k-1 df) from numeric terms (1 df),
 and the partial F as <code>F (q, df)</code> with both of its degrees of
 freedom, <code>3.45 (2, 28)</code>, as Stata and SAS report them: each cell
@@ -228,7 +231,8 @@ on every level row, and <code><a href="inline.html">inline()</a></code> reads th
 by the variable and any of its levels.</p></li>
 <li><p>The p-value of the term-level test: <code>"partial_p"</code>, on the rows
 of <code>"partial_f"</code> and <code>"partial_chi2"</code>, for the same classes. It is
-the p-value of the test those columns print, with the same
+the p-value of the test those columns print (of the F when an
+<code>lmer</code> fit shows both), with the same
 <code>partial_type</code>, variance and degrees of freedom, formatted as the
 <code>"p"</code> column. Its header names the test, p (F) or
 p (\(\chi^2\)), model by model, so that it never reads as
@@ -242,6 +246,39 @@ model are a family of their own, one test per term, and the note
 gives that adjustment under the header of the column. In
 <code><a href="p_adjust_tables.html">p_adjust_tables()</a></code>, they form a family of their own over the
 regression tables that show the column.</p></li>
+<li><p>Collinearity: <code>"vif"</code>, the variance inflation factor of each
+term of the mean model, for the classes the column <code>vif</code> of
+<code><a href="table_regression_models.html">table_regression_models()</a></code> marks. It is the generalized variance
+inflation factor of Fox &amp; Monette (1992) raised to the power
+\(1/df\), \(df\) the
+number of coefficients of the term: the ordinary VIF of a term of
+one coefficient, comparable across terms, and the same whatever the
+coding of a factor. It is the square of the
+\(GVIF^{1/(2\,df)}\) of Fox &amp; Weisberg (2019,
+section 8.8), which is on the scale of the standard errors.
+<code>tidy()</code> carries \(df\) beside the value, from which the
+generalized factor is <code>estimate^df</code>. The value comes from the
+correlations of the coefficients under the model's own variance,
+whatever <code>vcov</code>: it describes the collinearity of the predictors,
+not the estimator of the standard errors. A fit whose variance is a
+sandwich or a robust one (<code>lm_robust</code>, <code>rlm</code>, <code>lmrob</code>, <code>rq</code>) takes
+that of least squares on its design, and a <code>geeglm</code> fit its
+variance under the working correlation. The other parameters of a
+fit (thresholds, scale, precision, zero part, selection equation)
+are left out. With absorbed fixed effects (fixest, a within <code>plm</code>),
+the value is that of the predictors within the groups: an <code>lm</code> with
+the indicators of the groups would also count the correlation of a
+predictor with them. The terms that take part
+in an interaction, and the interaction itself, have an empty cell
+and the note says so: their value would depend on where the other
+variable is centered. A two-step selection fit, a model
+without intercept that nothing stands for, with an aliased
+coefficient or with fewer than two terms has no VIF, with a
+warning. The value is shown once per term, as the term-level tests
+are, with <code>digits</code> decimals. The token is refused for the other
+classes, for models fitted on imputed data and in
+<code><a href="table_regression_uv.html">table_regression_uv()</a></code> and <code><a href="table_regression_outcomes.html">table_regression_outcomes()</a></code>. Opt-in:
+no group token holds it.</p></li>
 <li><p>Variance explained per fit (<code>lm</code> only): <code>"r2"</code>, <code>"adj_r2"</code>.
 Like <code>"n"</code>, these are <em>per-fit</em> columns: they are populated by
 <code><a href="table_regression_uv.html">table_regression_uv()</a></code> screens, where each predictor block is
@@ -631,6 +668,11 @@ goodness of fit for some common nonlinear regression models.
 <p>Ferrari, S. &amp; Cribari-Neto, F. (2004). Beta regression for modelling
 rates and proportions. <em>Journal of Applied Statistics</em>, 31(7),
 799-815. <a href="https://doi.org/10.1080/0266476042000214501" class="external-link">doi:10.1080/0266476042000214501</a></p>
+<p>Fox, J. &amp; Monette, G. (1992). Generalized collinearity diagnostics.
+<em>Journal of the American Statistical Association</em>, 87(417), 178-183.
+<a href="https://doi.org/10.1080/01621459.1992.10475190" class="external-link">doi:10.1080/01621459.1992.10475190</a></p>
+<p>Fox, J. &amp; Weisberg, S. (2019). <em>An R companion to applied regression</em>
+(3rd ed.). Sage.</p>
 <p>Gelman, A., Goodrich, B., Gabry, J. &amp; Vehtari, A. (2019). R-squared
 for Bayesian regression models. <em>The American Statistician</em>, 73(3),
 307-309.</p>

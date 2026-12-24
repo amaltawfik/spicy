@@ -66,12 +66,13 @@ A data frame with one row per supported engine and columns `family`,
 of `vcov` the class accepts), `df` (the values of `df` the class
 accepts, `none` with the reason otherwise), `ame_re` (the values of
 `ame_re` the class takes for a fit with random effects, its default
-first; `-` for a class without random effects), `fit_stats_default` (the
-fit-statistic rows of a one-model table under the default
-`show_fit_stats`, in their order) and `fit_stats` (the tokens of
-`show_fit_stats` that give a row for one model; the change tokens, which
-need `nested = TRUE`, are not listed). A parenthesis in a cell gives the
-fits an item is limited to.
+first; `-` for a class without random effects), `vif` (whether
+`show_columns = "vif"` gives the class a variance inflation factor),
+`fit_stats_default` (the fit-statistic rows of a one-model table under
+the default `show_fit_stats`, in their order) and `fit_stats` (the
+tokens of `show_fit_stats` that give a row for one model; the change
+tokens, which need `nested = TRUE`, are not listed). A parenthesis in a
+cell gives the fits an item is limited to.
 
 ## Supported classes
 
@@ -96,7 +97,7 @@ fits an item is limited to.
 | Robust, IV, quantile, panel | `rq` | [`quantreg::rq()`](https://rdrr.io/pkg/quantreg/man/rq.html) | yes | \- | \- | classical (= nid), nid, iid, ker, rank, bootstrap |
 | Robust, IV, quantile, panel | `fixest` | [`fixest::feols()`](https://lrberge.github.io/fixest/reference/feols.html), [`fixest::feglm()`](https://lrberge.github.io/fixest/reference/feglm.html), [`fixest::fepois()`](https://lrberge.github.io/fixest/reference/feglm.html), [`fixest::femlm()`](https://lrberge.github.io/fixest/reference/femlm.html), [`fixest::fenegbin()`](https://lrberge.github.io/fixest/reference/femlm.html) | yes (no for a GLM with fixed effects or an IV fit without exogenous regressor) | OR / IRR (link) | \- | classical (the fit's own) |
 | Robust, IV, quantile, panel | `plm` | [`plm::plm()`](https://rdrr.io/pkg/plm/man/plm.html) | yes (no for an IV fit) | \- | Random effects (random-effects model) | classical, CR0-CR3, CR1S (classical only for a between model or a model with random individual and time effects, no CR2 or CR3 for an IV fit, no CR0, CR1, CR2 or CR3 for a weighted within fit) |
-| Mixed effects | `lmerMod` | [`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) | yes | \- | Random effects | classical, CR0-CR3 |
+| Mixed effects | `lmerMod` | [`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) | yes | \- | Random effects | classical, CR0-CR3, kenward-roger (no kenward-roger for a fit by ML, with weights or with a structured covariance) |
 | Mixed effects | `glmerMod` | [`lme4::glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) | yes | OR / IRR (link) | Random effects | classical |
 | Mixed effects | `glmmTMB` | [`glmmTMB::glmmTMB()`](https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html) | yes (no for the ordinal family or a REML fit) | link-dependent (IRR for count families, OR for ordinal logit) | Random effects; Zero-inflation (ziformula); Zero hurdle, Pr(y = 0) for a zero-truncated family, ziGamma, lognormal or beta_family; Dispersion (dispformula); Precision (dispformula of beta_family); Thresholds (ordinal family) | classical, CR0, CR1 (classical only for REML or the ordinal family) |
 | Mixed effects | `lme` | [`nlme::lme()`](https://rdrr.io/pkg/nlme/man/lme.html) | yes | \- | Random effects | classical, CR0-CR3 (classical only with contrasts other than the session's) |
@@ -525,7 +526,7 @@ table_regression_models()
 #> 16                                                                                                                                                classical (= nid), nid, iid, ker, rank, bootstrap
 #> 17                                                                                                                                                                        classical (the fit's own)
 #> 18 classical, CR0-CR3, CR1S (classical only for a between model or a model with random individual and time effects, no CR2 or CR3 for an IV fit, no CR0, CR1, CR2 or CR3 for a weighted within fit)
-#> 19                                                                                                                                                                               classical, CR0-CR3
+#> 19                                                                               classical, CR0-CR3, kenward-roger (no kenward-roger for a fit by ML, with weights or with a structured covariance)
 #> 20                                                                                                                                                                                        classical
 #> 21                                                                                                                              classical, CR0, CR1 (classical only for REML or the ordinal family)
 #> 22                                                                                                                      classical, CR0-CR3 (classical only with contrasts other than the session's)
@@ -653,6 +654,55 @@ table_regression_models()
 #> 46                                                                                    -
 #> 47                                                                          conditional
 #> 48                                                                          conditional
+#>      vif
+#> 1   TRUE
+#> 2   TRUE
+#> 3   TRUE
+#> 4   TRUE
+#> 5   TRUE
+#> 6   TRUE
+#> 7   TRUE
+#> 8   TRUE
+#> 9   TRUE
+#> 10  TRUE
+#> 11 FALSE
+#> 12  TRUE
+#> 13  TRUE
+#> 14  TRUE
+#> 15  TRUE
+#> 16  TRUE
+#> 17  TRUE
+#> 18  TRUE
+#> 19  TRUE
+#> 20  TRUE
+#> 21  TRUE
+#> 22  TRUE
+#> 23  TRUE
+#> 24  TRUE
+#> 25  TRUE
+#> 26  TRUE
+#> 27  TRUE
+#> 28 FALSE
+#> 29 FALSE
+#> 30 FALSE
+#> 31  TRUE
+#> 32  TRUE
+#> 33  TRUE
+#> 34  TRUE
+#> 35  TRUE
+#> 36  TRUE
+#> 37 FALSE
+#> 38 FALSE
+#> 39 FALSE
+#> 40  TRUE
+#> 41 FALSE
+#> 42  TRUE
+#> 43  TRUE
+#> 44  TRUE
+#> 45  TRUE
+#> 46  TRUE
+#> 47 FALSE
+#> 48 FALSE
 #>                                                                                                                                                                                                                                                                                                                                                                                                            fit_stats_default
 #> 1                                                                                                                                                                                                                                                                                                                                                                                                           nobs, r2, adj_r2
 #> 2                                                                                                                                                                                                                                                                              nobs, pseudo_r2_tjur (binomial logit, binary outcome), pseudo_r2_mcfadden (binomial, Poisson), r2_deviance (Gaussian, Gamma), aic (not quasi)
@@ -782,13 +832,13 @@ subset(table_regression_models(), family == "Mixed effects")
 #> 22                                                                                                                                                                                                                   Random effects
 #> 23                                                                                                                                                                                                                                -
 #> 24                                                                                                                                                                                                                                -
-#>                                                                           vcov
-#> 19                                                          classical, CR0-CR3
-#> 20                                                                   classical
-#> 21         classical, CR0, CR1 (classical only for REML or the ordinal family)
-#> 22 classical, CR0-CR3 (classical only with contrasts other than the session's)
-#> 23                                                                   classical
-#> 24                                                   classical (the fit's own)
+#>                                                                                                                  vcov
+#> 19 classical, CR0-CR3, kenward-roger (no kenward-roger for a fit by ML, with weights or with a structured covariance)
+#> 20                                                                                                          classical
+#> 21                                                classical, CR0, CR1 (classical only for REML or the ordinal family)
+#> 22                                        classical, CR0-CR3 (classical only with contrasts other than the session's)
+#> 23                                                                                                          classical
+#> 24                                                                                          classical (the fit's own)
 #>                                                    df
 #> 19 Inf, number, residual, clusters (vcov by clusters)
 #> 20                              Inf, number, residual
@@ -803,6 +853,13 @@ subset(table_regression_models(), family == "Mixed effects")
 #> 22                                                          marginal, conditional, zero
 #> 23                                                                                    -
 #> 24                                                                                    -
+#>     vif
+#> 19 TRUE
+#> 20 TRUE
+#> 21 TRUE
+#> 22 TRUE
+#> 23 TRUE
+#> 24 TRUE
 #>                                                                                                                                                                                                                                                                                                                                                                                                            fit_stats_default
 #> 19                                                                                                                                                                                                                                                                                                                                                                nobs, n_groups, icc, r2_marginal, r2_conditional, aic, bic
 #> 20                                                                                                                                                                                                                                                                                                        nobs, n_groups, theta (negative binomial), icc (binomial or Poisson family), r2_marginal, r2_conditional, aic, bic

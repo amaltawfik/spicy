@@ -24,7 +24,8 @@ supports these mixed engines:
 - **[`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html)**: linear
   mixed models. Load **`lmerTest`** before fitting to get Satterthwaite
   degrees of freedom; plain `lme4` fits fall back to a large-sample
-  Wald-z (the footer says which you got).
+  Wald-z (the footer says which you got). `vcov = "kenward-roger"` gives
+  either fit the Kenward-Roger standard errors and degrees of freedom.
 - **[`lme4::glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html)**:
   generalized linear mixed models (Wald-z).
 - **[`glmmTMB::glmmTMB()`](https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html)**:
@@ -1340,6 +1341,46 @@ table_regression(fit_ri, vcov = "CR2", cluster = ~Subject)
 #> Note. Linear mixed-effects regression. Std. errors: cluster-robust (CR2), clusters by Subject. P-values and CIs: t distribution with cluster-robust Satterthwaite df. Random effects (REML): LR test vs linear regression, χ̄²(1) = 107.20, p < .001. CI = confidence interval; ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
 ```
 
+`vcov = "kenward-roger"` gives the Kenward-Roger inference of an `lmer`
+fit. The standard errors are corrected for the estimation of the
+variance components, and each coefficient is tested on the degrees of
+freedom of the same method (Kenward and Roger 1997), computed by
+`pbkrtest`. The estimates do not change. Use it with few groups or an
+unbalanced design, where the default standard errors are too small. The
+fit must be by REML, the default of
+[`lmer()`](https://rdrr.io/pkg/lmerTest/man/lmer.html):
+
+``` r
+
+table_regression(fit_ri, vcov = "kenward-roger")
+#> Linear mixed-effects regression: Reaction
+#> 
+#>  Variable                │    B      SE        95% CI         p   
+#> ─────────────────────────┼────────────────────────────────────────
+#>  (Intercept)             │  251.41  9.75  [231.23, 271.58]  <.001 
+#>  Days                    │   10.47  0.80  [  8.88,  12.06]  <.001 
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  Random effects:         │                                        
+#>    σ Subject (Intercept) │   37.12  6.81  [ 25.91,  53.19]   –    
+#>    σ (Residual)          │   30.99  1.73  [ 27.78,  34.57]   –    
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  n                       │  180                                   
+#>  Groups (Subject)        │   18                                   
+#>  ICC                     │    0.59                                
+#>  R² (marginal)           │    0.28                                
+#>  R² (conditional)        │    0.70                                
+#>  AIC                     │ 1794.5                                 
+#>  BIC                     │ 1807.2                                 
+#> 
+#> Note. Linear mixed-effects regression. Std. errors: Kenward-Roger adjusted. P-values and CIs: t distribution with Kenward-Roger df. Random effects (REML): LR test vs linear regression, χ̄²(1) = 107.20, p < .001. CI = confidence interval; ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
+```
+
+With this variance, `"partial_f"` in `show_columns` and `nested = TRUE`
+report the F test of the same method. The computation works on a matrix
+with one row per observation, so it slows down on large data with
+crossed grouping factors. A fit by maximum likelihood, with prior
+weights or with a structured covariance is refused.
+
 `glmmTMB` fits take `"CR0"` from glmmTMB’s own sandwich (glmmTMB \>=
 1.1.15), or `"CR1"`, the same scaled by G/(G − 1) for G clusters,
 clustered by default on the top-level grouping factor of the random
@@ -1500,6 +1541,9 @@ td[td$estimate_type == "vc", c("term", "estimate", "std.error", "conf.low", "con
 - Johnson, P. C. D. (2014). Extension of Nakagawa & Schielzeth’s R²GLMM
   to random slopes models. *Methods in Ecology and Evolution*, 5(9),
   944–946.
+- Kenward, M. G., & Roger, J. H. (1997). Small sample inference for
+  fixed effects from restricted maximum likelihood. *Biometrics*, 53(3),
+  983–997.
 - Luke, S. G. (2017). Evaluating significance in linear mixed-effects
   models in R. *Behavior Research Methods*, 49(4), 1494-1502.
 - Kuznetsova, A., Brockhoff, P. B., & Christensen, R. H. B. (2017).

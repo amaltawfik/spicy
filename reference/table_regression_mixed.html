@@ -144,7 +144,7 @@ they take for mixed models are listed below.</p>
     <div class="section level2">
     <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
 
-<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>lmerMod</code></td><td><code><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lme4::lmer()</a></code></td><td>yes</td><td>-</td><td>Random effects</td><td>classical, CR0-CR3</td></tr><tr><td><code>glmerMod</code></td><td><code><a href="https://rdrr.io/pkg/lme4/man/glmer.html" class="external-link">lme4::glmer()</a></code></td><td>yes</td><td>OR / IRR (link)</td><td>Random effects</td><td>classical</td></tr><tr><td><code>glmmTMB</code></td><td><code><a href="https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html" class="external-link">glmmTMB::glmmTMB()</a></code></td><td>yes (no for the ordinal family or a REML fit)</td><td>link-dependent (IRR for count families, OR for ordinal logit)</td><td>Random effects; Zero-inflation (ziformula); Zero hurdle, Pr(y = 0) for a zero-truncated family, ziGamma, lognormal or beta_family; Dispersion (dispformula); Precision (dispformula of beta_family); Thresholds (ordinal family)</td><td>classical, CR0, CR1 (classical only for REML or the ordinal family)</td></tr><tr><td><code>lme</code></td><td><code><a href="https://rdrr.io/pkg/nlme/man/lme.html" class="external-link">nlme::lme()</a></code></td><td>yes</td><td>-</td><td>Random effects</td><td>classical, CR0-CR3 (classical only with contrasts other than the session's)</td></tr><tr><td><code>gls</code></td><td><code><a href="https://rdrr.io/pkg/nlme/man/gls.html" class="external-link">nlme::gls()</a></code></td><td>yes</td><td>-</td><td>-</td><td>classical</td></tr><tr><td><code>mmrm</code></td><td><code><a href="https://openpharma.github.io/mmrm/latest-tag/reference/mmrm.html" class="external-link">mmrm::mmrm()</a></code></td><td>yes</td><td>-</td><td>-</td><td>classical (the fit's own)</td></tr></table><p>AME: whether the average-marginal-effects columns are available.
+<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>lmerMod</code></td><td><code><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lme4::lmer()</a></code></td><td>yes</td><td>-</td><td>Random effects</td><td>classical, CR0-CR3, kenward-roger (no kenward-roger for a fit by ML, with weights or with a structured covariance)</td></tr><tr><td><code>glmerMod</code></td><td><code><a href="https://rdrr.io/pkg/lme4/man/glmer.html" class="external-link">lme4::glmer()</a></code></td><td>yes</td><td>OR / IRR (link)</td><td>Random effects</td><td>classical</td></tr><tr><td><code>glmmTMB</code></td><td><code><a href="https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html" class="external-link">glmmTMB::glmmTMB()</a></code></td><td>yes (no for the ordinal family or a REML fit)</td><td>link-dependent (IRR for count families, OR for ordinal logit)</td><td>Random effects; Zero-inflation (ziformula); Zero hurdle, Pr(y = 0) for a zero-truncated family, ziGamma, lognormal or beta_family; Dispersion (dispformula); Precision (dispformula of beta_family); Thresholds (ordinal family)</td><td>classical, CR0, CR1 (classical only for REML or the ordinal family)</td></tr><tr><td><code>lme</code></td><td><code><a href="https://rdrr.io/pkg/nlme/man/lme.html" class="external-link">nlme::lme()</a></code></td><td>yes</td><td>-</td><td>Random effects</td><td>classical, CR0-CR3 (classical only with contrasts other than the session's)</td></tr><tr><td><code>gls</code></td><td><code><a href="https://rdrr.io/pkg/nlme/man/gls.html" class="external-link">nlme::gls()</a></code></td><td>yes</td><td>-</td><td>-</td><td>classical</td></tr><tr><td><code>mmrm</code></td><td><code><a href="https://openpharma.github.io/mmrm/latest-tag/reference/mmrm.html" class="external-link">mmrm::mmrm()</a></code></td><td>yes</td><td>-</td><td>-</td><td>classical (the fit's own)</td></tr></table><p>AME: whether the average-marginal-effects columns are available.
 Exponentiate: what <code>exponentiate = TRUE</code> gives. Blocks: the labeled
 blocks of rows the class adds below its coefficients. vcov: the values
 of <code>vcov</code> the class accepts. The same rows are
@@ -365,9 +365,12 @@ is set. For an <code>mmrm</code> fit the Type II test follows the convention of
 <code><a href="https://rdrr.io/pkg/car/man/Anova.html" class="external-link">car::Anova()</a></code>: a main effect is tested without the interactions
 that contain it. SAS computes its Type II otherwise, so the two
 differ for a main effect that enters an interaction; the Type III
-test reproduces the F of SAS PROC MIXED times its numerator df. <code>"partial_f"</code> and the variance-explained partials
-(<code>"partial_f2"</code>, <code>"partial_eta2"</code>, <code>"partial_omega2"</code>) are not
-defined. The AME tokens are available for every engine of the table
+test reproduces the F of SAS PROC MIXED times its numerator df.
+<code>"partial_f"</code> is the Kenward-Roger F of each term of an <code>lmer</code> fit
+under <code>vcov = "kenward-roger"</code>, and is not defined otherwise. The
+variance-explained partials (<code>"partial_f2"</code>, <code>"partial_eta2"</code>,
+<code>"partial_omega2"</code>) are not defined. The AME tokens are available for
+every engine of the table
 above except <code>glmmTMB</code> with the ordinal family or fitted by REML,
 whose fixed effects the AME cannot perturb; no column token is
 reserved to mixed models.</p></dd>
@@ -417,7 +420,8 @@ variance. Elsewhere the AME is tested by t. The AME is a contrast of
 the coefficients, the row of its Jacobian, and takes the df of that
 contrast where the method gives one: the Satterthwaite df of
 <code>lmerTest</code> under the variance of the fit, of a <code>CR0</code> to <code>CR3</code>
-variance, and the df of the method of an <code>mmrm</code> fit. In a linear
+variance, the Kenward-Roger df under <code>vcov = "kenward-roger"</code>, and the
+df of the method of an <code>mmrm</code> fit. In a linear
 model without interactions, the AME of a predictor or of a factor
 level is its coefficient and has the test of its B row. An <code>lme</code>
 under its own variance takes the smallest containment df among the
@@ -435,6 +439,26 @@ before spicy 0.15.0) or the AME of a typical group, with the random
 effects at zero (<code>"zero"</code>). In a linear mixed model the population-averaged AME
 is the AME at zero; with random intercepts only, the three are equal.
 The note of the table names the quantity.</p>
+<p>Kenward-Roger inference. <code>vcov = "kenward-roger"</code> corrects the variance
+of the fixed effects of an <code>lmer</code> fit for the estimation of the variance
+parameters, and tests each coefficient by t on the denominator degrees
+of freedom of the same method (Kenward &amp; Roger 1997), computed by
+<span class="pkg">pbkrtest</span> (Halekoh &amp; Højsgaard 2014). The estimates do not change.
+It suits small samples and unbalanced designs. It is asked by <code>vcov</code>
+and not by <code>df</code> because the standard errors change with the degrees of
+freedom; a <code>df</code> set beside it replaces the distribution of the tests and
+keeps the adjusted standard errors. <code>"partial_chi2"</code> is the Wald
+chi-square of the adjusted variance, and <code>"partial_f"</code> the scaled F of
+<code><a href="https://rdrr.io/pkg/pbkrtest/man/kr__modcomp.html" class="external-link">pbkrtest::KRmodcomp()</a></code>, on the hypotheses of <code>partial_type</code>.
+<code>"partial_p"</code> is the p-value of that F, also when both statistics are
+shown, and the one of the chi-square when <code>"partial_chi2"</code> is shown
+alone. The fit must be by REML, and nothing is refitted for you. A fit
+with prior weights or with a structured covariance (<code><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag()</a></code>, <code>cs()</code>,
+<code>ar1()</code>) is refused, because <span class="pkg">pbkrtest</span> would compute the values of
+another model. This variance is not pooled over imputed data. The computation
+inverts a matrix with one row and one column per observation, so it can
+be slow: on 5,000 rows, less than a second with one grouping factor and
+several minutes with two crossed ones.</p>
 <p>Cluster-robust variance. <code>lmer</code> and <code>lme</code> fits take <code>"CR0"</code> to <code>"CR3"</code>
 from <code><a href="http://jepusto.github.io/clubSandwich/reference/vcovCR.html" class="external-link">clubSandwich::vcovCR()</a></code>, with Satterthwaite degrees of freedom
 computed from the robust matrix. An <code>lme</code> fitted with other contrasts
@@ -469,7 +493,9 @@ same model the two agree as the clusters grow, but not exactly.</p>
 Bates 2000, Section 2.4.1), from the engine's own two-model <code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code>.
 Under <code>"CR0"</code> to <code>"CR3"</code>, <code>lmer</code> and <code>lme</code> hierarchies use the HTZ
 test of <code><a href="http://jepusto.github.io/clubSandwich/reference/Wald_test.html" class="external-link">clubSandwich::Wald_test()</a></code>; under <code>"CR0"</code> and <code>"CR1"</code>, a
-<code>glmmTMB</code> hierarchy uses a Wald chi-square. See <em>Hierarchical (nested)
+<code>glmmTMB</code> hierarchy uses a Wald chi-square; under <code>"kenward-roger"</code>, an
+<code>lmer</code> hierarchy uses the F of <code><a href="https://rdrr.io/pkg/pbkrtest/man/kr__modcomp.html" class="external-link">pbkrtest::KRmodcomp()</a></code>. See
+<em>Hierarchical (nested)
 model comparison</em> in <code><a href="table_regression.html">table_regression()</a></code>.</p>
     </div>
     <div class="section level2">
@@ -613,6 +639,9 @@ package pbkrtest. <em>Journal of Statistical Software</em>, 59(9).
 <p>Johnson, P.C.D. (2014). Extension of Nakagawa &amp; Schielzeth's R2GLMM to
 random slopes models. <em>Methods in Ecology and Evolution</em>, 5(9),
 944-946. <a href="https://doi.org/10.1111/2041-210X.12225" class="external-link">doi:10.1111/2041-210X.12225</a></p>
+<p>Kenward, M.G. &amp; Roger, J.H. (1997). Small sample inference for fixed
+effects from restricted maximum likelihood. <em>Biometrics</em>, 53(3),
+983-997. <a href="https://doi.org/10.2307/2533558" class="external-link">doi:10.2307/2533558</a></p>
 <p>Liang, K.-Y. &amp; Zeger, S.L. (1986). Longitudinal data analysis
 using generalized linear models. <em>Biometrika</em>, 73(1), 13-22.</p>
 <p>Nakagawa, S. &amp; Schielzeth, H. (2013). A general and simple method for

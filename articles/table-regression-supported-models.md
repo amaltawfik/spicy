@@ -232,7 +232,7 @@ values of `vcov` each class accepts come from the same registry:
 |  | `rq` | classical (= nid), nid, iid, ker, rank, bootstrap |
 |  | `fixest` | classical (the fit’s own) |
 |  | `plm` | classical, CR0-CR3, CR1S (classical only for a between model or a model with random individual and time effects, no CR2 or CR3 for an IV fit, no CR0, CR1, CR2 or CR3 for a weighted within fit) |
-| Mixed effects | `lmerMod` | classical, CR0-CR3 |
+| Mixed effects | `lmerMod` | classical, CR0-CR3, kenward-roger (no kenward-roger for a fit by ML, with weights or with a structured covariance) |
 |  | `glmerMod` | classical |
 |  | `glmmTMB` | classical, CR0, CR1 (classical only for REML or the ordinal family) |
 |  | `lme` | classical, CR0-CR3 (classical only with contrasts other than the session’s) |
@@ -384,7 +384,8 @@ tables*](https://amaltawfik.github.io/spicy/articles/table-regression-robust.md)
 **Mixed effects.** `lmer` (z for a
 [`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) fit,
 Satterthwaite t when the model is fitted by
-[`lmerTest::lmer()`](https://rdrr.io/pkg/lmerTest/man/lmer.html)),
+[`lmerTest::lmer()`](https://rdrr.io/pkg/lmerTest/man/lmer.html),
+Kenward-Roger standard errors and t under `vcov = "kenward-roger"`),
 `glmer`, `glmmTMB` (with zero-inflation and dispersion blocks, and a
 `Thresholds` block for the ordinal family),
 [`ordinal::clmm`](https://rdrr.io/pkg/ordinal/man/clmm.html),
@@ -620,11 +621,11 @@ subset(table_regression_models(), family == "Survival")
 #> 34                       -                                             classical, CR1
 #> 35                       - classical, CR0 (classical only without x = TRUE, y = TRUE)
 #> 36 distribution parameters                                                  classical
-#>                                          df ame_re   fit_stats_default
-#> 33 Inf, number, clusters (vcov by clusters)      - nobs, n_events, aic
-#> 34 Inf, number, clusters (vcov by clusters)      -           nobs, aic
-#> 35 Inf, number, clusters (vcov by clusters)      - nobs, n_events, aic
-#> 36                              Inf, number      -           nobs, aic
+#>                                          df ame_re  vif   fit_stats_default
+#> 33 Inf, number, clusters (vcov by clusters)      - TRUE nobs, n_events, aic
+#> 34 Inf, number, clusters (vcov by clusters)      - TRUE           nobs, aic
+#> 35 Inf, number, clusters (vcov by clusters)      - TRUE nobs, n_events, aic
+#> 36                              Inf, number      - TRUE           nobs, aic
 #>                                               fit_stats
 #> 33 nobs, n_events, aic, aicc, bic, log_lik, concordance
 #> 34     nobs, sigma (no strata), aic, aicc, bic, log_lik

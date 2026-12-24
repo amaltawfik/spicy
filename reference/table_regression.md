@@ -133,6 +133,10 @@ table_regression(
   own estimator family instead (`"nid"`, the default, `"iid"`, `"ker"`,
   `"rank"` and `"bootstrap"`); see
   [table_regression_robust](https://amaltawfik.github.io/spicy/reference/table_regression_robust.md).
+  An [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) fit by REML also
+  takes `"kenward-roger"`, the Kenward-Roger standard errors and degrees
+  of freedom; see
+  [table_regression_mixed](https://amaltawfik.github.io/spicy/reference/table_regression_mixed.md).
   The values each class accepts are in *Robust SE availability by model
   class*. With `nested = TRUE`, the change test of each pair uses the
   same estimator (a Wald test; see *Hierarchical (nested) model
@@ -561,11 +565,11 @@ table_regression(
   `"partial_eta2"` + `"partial_eta2_ci"`, `"partial_omega2"` +
   `"partial_omega2_ci"`, `"partial_chi2"`, `"partial_f"` (`lm`, and
   `glm` whose dispersion is estimated), `"partial_p"` (the p-value of
-  the test `"partial_f"` or `"partial_chi2"` prints), `"r2"` /
-  `"adj_r2"` (per-fit variance explained, `lm` screens)) and **group
-  tokens** (`"all_b"`, `"all_b_compact"`, `"all_b_full"`, `"all_beta"`,
-  `"all_ame"`, `"all_ame_compact"`, `"all_f2"`, `"all_eta2"`,
-  `"all_omega2"`). See
+  the test `"partial_f"` or `"partial_chi2"` prints), `"vif"` (the
+  variance inflation factor of each term), `"r2"` / `"adj_r2"` (per-fit
+  variance explained, `lm` screens)) and **group tokens** (`"all_b"`,
+  `"all_b_compact"`, `"all_b_full"`, `"all_beta"`, `"all_ame"`,
+  `"all_ame_compact"`, `"all_f2"`, `"all_eta2"`, `"all_omega2"`). See
   [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md)
   for the full enumeration. Default `NULL` selects a context-aware
   layout: `"all_b"` (single model) or `"all_b_compact"` (multi-model,
@@ -1075,7 +1079,8 @@ table_regression(
   Decimal places for general numeric tokens (`b`, `beta`, `se`, `ci`,
   `t`, `f_change`, `lrt_change`, `ame`, `ame_se`, `weighted_nobs`; the
   Wald change statistics under a robust `vcov` follow `f_change`) and
-  for the term-level tests (`partial_chi2`, `partial_f`). Default `2L`.
+  for the term-level tests (`partial_chi2`, `partial_f`) and `vif`.
+  Default `2L`.
 
 - p_digits:
 
@@ -1987,6 +1992,13 @@ model keeps its fit statistics beside the others.
   [`clubSandwich::vcovCR()`](http://jepusto.github.io/clubSandwich/reference/vcovCR.md)).
   Requires `cluster`.
 
+- `"kenward-roger"`: the Kenward-Roger adjusted variance and degrees of
+  freedom of an [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) fit
+  by REML (via
+  [`pbkrtest::vcovAdj()`](https://rdrr.io/pkg/pbkrtest/man/kr-vcovAdj.html);
+  see
+  [table_regression_mixed](https://amaltawfik.github.io/spicy/reference/table_regression_mixed.md)).
+
 - `"bootstrap"`: nonparametric or cluster bootstrap (`boot_n`
   replicates).
 
@@ -2099,7 +2111,7 @@ accepts, the `vcov` column of
 | Robust, IV, quantile, panel | `rq` | classical (= nid), nid, iid, ker, rank, bootstrap |
 | Robust, IV, quantile, panel | `fixest` | classical (the fit's own) |
 | Robust, IV, quantile, panel | `plm` | classical, CR0-CR3, CR1S (classical only for a between model or a model with random individual and time effects, no CR2 or CR3 for an IV fit, no CR0, CR1, CR2 or CR3 for a weighted within fit) |
-| Mixed effects | `lmerMod` | classical, CR0-CR3 |
+| Mixed effects | `lmerMod` | classical, CR0-CR3, kenward-roger (no kenward-roger for a fit by ML, with weights or with a structured covariance) |
 | Mixed effects | `glmerMod` | classical |
 | Mixed effects | `glmmTMB` | classical, CR0, CR1 (classical only for REML or the ordinal family) |
 | Mixed effects | `lme` | classical, CR0-CR3 (classical only with contrasts other than the session's) |
@@ -2359,7 +2371,10 @@ coefficient tests:
   [`nlme::lme`](https://rdrr.io/pkg/nlme/man/lme.html) use the HTZ test
   of
   [`clubSandwich::Wald_test()`](http://jepusto.github.io/clubSandwich/reference/Wald_test.md),
-  the small-sample correction of their coefficient tests.
+  the small-sample correction of their coefficient tests. Under
+  `"kenward-roger"`, an `lmer` hierarchy uses the scaled F of
+  [`pbkrtest::KRmodcomp()`](https://rdrr.io/pkg/pbkrtest/man/kr__modcomp.html),
+  on its own denominator df.
 
 - *Chi-square*, in a row labeled "Wald \\\chi^2\\ (change)" that
   replaces the likelihood-ratio row: \\W\\ on \\q\\ degrees of freedom,

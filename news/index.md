@@ -14,8 +14,10 @@ for one exposure across several outcomes, and
 to stack tables as panels.
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
 supports Firth logistic regression and models fitted on multiply imputed
-data. Word and Excel outputs can add a table to an existing file. Some
-numbers change:
+data, and gains a coefficient plot, a VIF column, and Kenward-Roger
+inference for [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) models.
+Word and Excel outputs can add a table to an existing file. Some numbers
+change:
 [`table_categorical_svy()`](https://amaltawfik.github.io/spicy/reference/table_categorical_svy.md)
 computes its percentages on the observed values, a
 [`glm()`](https://rdrr.io/r/stats/glm.html) with an estimated dispersion
@@ -774,6 +776,27 @@ output may still change.
   [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) models. The note
   says how many data sets were pooled.
 
+- New [`plot()`](https://rdrr.io/r/graphics/plot.default.html) and
+  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  methods draw the coefficients of a regression table with their
+  confidence intervals, in the order and with the labels of the table.
+  Ratios are on a logarithmic axis, reference levels are hollow points,
+  and several models are told apart by color and shape.
+  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  returns a ggplot. The methods take the tables of
+  [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md),
+  [`table_regression_uv()`](https://amaltawfik.github.io/spicy/reference/table_regression_uv.md),
+  and
+  [`table_regression_outcomes()`](https://amaltawfik.github.io/spicy/reference/table_regression_outcomes.md),
+  and need ggplot2 4.0.0 or later.
+
+- `show_columns = "vif"` shows the variance inflation factor of each
+  term. A term with several coefficients, such as a factor, has one
+  value: its generalized variance inflation factor raised to the power
+  1/df. The terms of an interaction have none.
+  [`table_regression_models()`](https://amaltawfik.github.io/spicy/reference/table_regression_models.md)
+  gains a `vif` column that marks the classes of models with a VIF.
+
 - `show_columns = "fmi"` shows the fraction of missing information of
   each coefficient of such a model.
   [`tidy()`](https://generics.r-lib.org/reference/tidy.html) adds `riv`,
@@ -862,6 +885,15 @@ output may still change.
   The note names the within-subject covariance structure and its number
   of parameters, and `nested = TRUE` compares models by likelihood
   ratio.
+
+- [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
+  gains `vcov = "kenward-roger"` for
+  [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) models fitted by
+  REML: Kenward-Roger standard errors and degrees of freedom for the
+  coefficients and the AME, computed by pbkrtest. `"partial_f"` and
+  `nested = TRUE` then show the F test of the same method. Models fitted
+  by ML, with prior weights, or with a structured covariance are
+  refused.
 
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
   supports the linear panel models of

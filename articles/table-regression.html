@@ -459,6 +459,48 @@ row leaves the effect-size cells blank.</li>
 </ul>
 </div>
 <div class="section level2">
+<h2 id="collinearity-the-vif-column">Collinearity: the <code>vif</code> column<a class="anchor" aria-label="anchor" href="#collinearity-the-vif-column"></a>
+</h2>
+<p><code>"vif"</code> in <code>show_columns</code> adds the variance
+inflation factor of each term: by how much the variance of its
+coefficient grows because the term is correlated with the other
+predictors. A value of 1 means no inflation.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit</span>, show_columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="st">"se"</span>, <span class="st">"p"</span>, <span class="st">"vif"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Linear regression: wellbeing_score</span></span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  Variable                 <span style="color: #9E9E9E;">│</span>    B      SE     p    VIF  </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────────────────────┼────────────────────────────</span></span></span>
+<span><span class="co">#&gt;  (Intercept)              <span style="color: #9E9E9E;">│</span>   53.96  1.66  &lt;.001       </span></span>
+<span><span class="co">#&gt;  age                      <span style="color: #9E9E9E;">│</span>    0.03  0.03   .344  1.00 </span></span>
+<span><span class="co">#&gt;  sex:                     <span style="color: #9E9E9E;">│</span>                       1.00 </span></span>
+<span><span class="co">#&gt;    Female (ref.)          <span style="color: #9E9E9E;">│</span>     –     –     –          </span></span>
+<span><span class="co">#&gt;    Male                   <span style="color: #9E9E9E;">│</span>    3.57  0.81  &lt;.001       </span></span>
+<span><span class="co">#&gt;  smoking:                 <span style="color: #9E9E9E;">│</span>                       1.02 </span></span>
+<span><span class="co">#&gt;    No (ref.)              <span style="color: #9E9E9E;">│</span>     –     –     –          </span></span>
+<span><span class="co">#&gt;    Yes                    <span style="color: #9E9E9E;">│</span>    0.68  0.99   .496       </span></span>
+<span><span class="co">#&gt;  education:               <span style="color: #9E9E9E;">│</span>                       1.01 </span></span>
+<span><span class="co">#&gt;    Lower secondary (ref.) <span style="color: #9E9E9E;">│</span>     –     –     –          </span></span>
+<span><span class="co">#&gt;    Upper secondary        <span style="color: #9E9E9E;">│</span>   11.89  1.05  &lt;.001       </span></span>
+<span><span class="co">#&gt;    Tertiary               <span style="color: #9E9E9E;">│</span>   19.71  1.12  &lt;.001       </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
+<span><span class="co">#&gt;  n                        <span style="color: #9E9E9E;">│</span> 1175                       </span></span>
+<span><span class="co">#&gt;  R²                       <span style="color: #9E9E9E;">│</span>    0.22                    </span></span>
+<span><span class="co">#&gt;  Adj. R²                  <span style="color: #9E9E9E;">│</span>    0.22                    </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression. Rows with missing values removed: 25. Std. errors: classical (OLS). VIF of a term with several coefficients: generalized variance inflation factor (Fox &amp; Monette 1992) raised to the power 1/df, where df is the number of coefficients. VIF = variance inflation factor.</span></span></span></code></pre></div>
+<p>A factor has several coefficients and one VIF, shown on the line of
+the variable. It is the generalized variance inflation factor of Fox and
+Monette (1992), raised to the power 1/df, where df is the number of
+coefficients of the term. The value then reads on the scale of the VIF
+of a single coefficient, and it does not depend on the reference level.
+The terms of an interaction have no VIF: their value would change with
+the centering of the variables. The <code>vif</code> column of
+<code><a href="../reference/table_regression_models.html">table_regression_models()</a></code> marks the classes of models that
+have one, and <a href="../reference/table_regression_tokens.html"><code>?table_regression_tokens</code></a>
+says how it is read for each kind of model.</p>
+</div>
+<div class="section level2">
 <h2 id="average-marginal-effects-ame">Average marginal effects (AME)<a class="anchor" aria-label="anchor" href="#average-marginal-effects-ame"></a>
 </h2>
 <p>The <code>B</code> coefficient is the model’s <em>structural</em>
@@ -484,7 +526,7 @@ detail.</p>
 estimate. Companion tokens display the SE, CI, and p-value:
 <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>. The
 shortcut <code>"all_ame"</code> expands to the full set.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">wellbeing_score</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">smoking</span>, data <span class="op">=</span> <span class="va">sochealth</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span></span>
 <span>  <span class="va">fit</span>,</span>
@@ -556,7 +598,7 @@ variables differ across models and the user did not supply labels
 the spanner automatically: its variable name by default, its label
 attribute with <code>labels = TRUE</code> (see <em>Display
 options</em>):</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">m_wellbeing</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">wellbeing_score</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">smoking</span>,</span>
 <span>                   data <span class="op">=</span> <span class="va">sochealth</span><span class="op">)</span></span>
 <span><span class="va">m_bmi</span>       <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">bmi</span>             <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">smoking</span>,</span>
@@ -603,7 +645,7 @@ its own, its interval included, opened by a row with its label. As side
 by side, the names given in the list label the panels as typed, and
 <code>outcome_labels = c(...)</code> opens each panel on an “Outcome”
 row.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>Wellbeing <span class="op">=</span> <span class="va">m_wellbeing</span>, BMI <span class="op">=</span> <span class="va">m_bmi</span><span class="op">)</span>,</span>
 <span>  layout <span class="op">=</span> <span class="st">"stacked"</span></span>
@@ -646,7 +688,7 @@ row.</p>
 <p><code><a href="../reference/table_stack.html">table_stack()</a></code> stacks tables built separately, each with
 its own arguments. A panel whose columns differ from the first one opens
 with its own header, here the odds ratios of a logistic model:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">m_dentist</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span><span class="va">dentist_12m</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">smoking</span>,</span>
 <span>                 data <span class="op">=</span> <span class="va">sochealth</span>, family <span class="op">=</span> <span class="va">binomial</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/table_stack.html">table_stack</a></span><span class="op">(</span></span>
@@ -712,7 +754,7 @@ entire layout in one call: pass the data, the outcome, and the candidate
 predictors. The example reuses <code>sh</code>, the
 unordered-<code>education</code> copy of <code>sochealth</code>
 introduced in <em>Per-coefficient effect sizes</em>:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/table_regression_uv.html">table_regression_uv</a></span><span class="op">(</span><span class="va">sh</span>, outcome <span class="op">=</span> <span class="va">smoking</span>,</span>
 <span>                    predictors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">sex</span>, <span class="va">age</span>, <span class="va">education</span><span class="op">)</span>,</span>
 <span>                    family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">binomial</a></span><span class="op">(</span><span class="op">)</span>, exponentiate <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -779,7 +821,7 @@ several outcomes? <code><a href="../reference/table_regression_outcomes.html">ta
 model per outcome, each with the same exposure and the same covariates,
 and shows the coefficient of the exposure for every outcome in one
 table:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/table_regression_outcomes.html">table_regression_outcomes</a></span><span class="op">(</span></span>
 <span>  <span class="va">sochealth</span>,</span>
 <span>  outcomes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">wellbeing_score</span>, <span class="va">bmi</span>, <span class="va">life_sat_health</span><span class="op">)</span>,</span>
@@ -808,7 +850,7 @@ family of k tests, and the note counts the outcomes and the tests.
 <code>family</code> gives a family to the outcomes fitted by
 <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code>, the others stay linear, and under
 <code>exponentiate = TRUE</code> each outcome names its own measure:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/table_regression_outcomes.html">table_regression_outcomes</a></span><span class="op">(</span></span>
 <span>  <span class="va">sochealth</span>,</span>
 <span>  outcomes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">bmi</span>, <span class="va">dentist_12m</span><span class="op">)</span>,</span>
@@ -846,11 +888,11 @@ response variable. R’s listwise deletion otherwise produces different
 has missing values that M1 did not see, a silent bias on the change
 statistics. We restrict to complete cases on the union of predictors up
 front:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sochealth_cc</span> <span class="op">&lt;-</span> <span class="va">sochealth</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">wellbeing_score</span>, <span class="va">age</span>, <span class="va">sex</span>, <span class="va">smoking</span>, <span class="va">bmi</span>, <span class="va">region</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/na.fail.html" class="external-link">na.omit</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">m1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">wellbeing_score</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">sex</span>,                 data <span class="op">=</span> <span class="va">sochealth_cc</span><span class="op">)</span></span>
 <span><span class="va">m2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">wellbeing_score</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">smoking</span>,       data <span class="op">=</span> <span class="va">sochealth_cc</span><span class="op">)</span></span>
 <span><span class="va">m3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">wellbeing_score</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">smoking</span> <span class="op">+</span> <span class="va">bmi</span>, data <span class="op">=</span> <span class="va">sochealth_cc</span><span class="op">)</span></span>
@@ -951,7 +993,7 @@ estimated; <em>Wald χ² (change)</em> for the other <code>glm</code>
 fits, <code>coxph</code> and the other likelihood classes), and ΔR² is
 unchanged. A Wald test of a large block in a small sample rejects too
 often, so read it with care when many predictors enter at once.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">m1</span>, <span class="va">m2</span>, <span class="va">m3</span><span class="op">)</span>, nested <span class="op">=</span> <span class="cn">TRUE</span>, vcov <span class="op">=</span> <span class="st">"HC3"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Hierarchical linear regression: wellbeing_score</span></span></span>
 <span><span class="co">#&gt; </span></span>
@@ -1005,7 +1047,7 @@ often, so read it with care when many predictors enter at once.</p>
 every coefficient. Each model has one column, and the rows follow
 <code>show_fit_stats</code>. With <code>nested = TRUE</code> the change
 rows come last, so the table reads as the summary of the hierarchy.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">m1</span>, <span class="va">m2</span>, <span class="va">m3</span><span class="op">)</span>,</span>
 <span>  show_columns <span class="op">=</span> <span class="st">"none"</span>,</span>
@@ -1057,7 +1099,7 @@ concern in cross-sectional social-science data), set
 <code><a href="https://zeileis.codeberg.page/sandwich/reference/vcovHC.html" class="external-link">sandwich::vcovHC()</a></code>. The valid types are <code>HC0</code>
 through <code>HC5</code>; <code>HC3</code> is the small-sample-friendly
 default (Long and Ervin 2000):</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">wellbeing_score</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">smoking</span>, data <span class="op">=</span> <span class="va">sochealth</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit</span>, vcov <span class="op">=</span> <span class="st">"HC3"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Linear regression: wellbeing_score</span></span></span>
@@ -1114,7 +1156,7 @@ pulled from a different dataset with matching row order.</li>
 <strong>not</strong> accepted: they would require non-standard
 evaluation that breaks under programmatic use (function wrapping, loops,
 dynamic column choice).</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">wellbeing_score</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">smoking</span>, data <span class="op">=</span> <span class="va">sochealth_cc</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span></span>
 <span>  <span class="va">fit</span>,</span>
@@ -1170,7 +1212,7 @@ same as in <code><a href="https://rdrr.io/r/stats/p.adjust.html" class="external
 (default), <code>"holm"</code>, <code>"hochberg"</code>,
 <code>"hommel"</code>, <code>"bonferroni"</code>, <code>"BH"</code> /
 <code>"fdr"</code>, <code>"BY"</code>.</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">wellbeing_score</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">smoking</span> <span class="op">+</span> <span class="va">education</span>,</span>
 <span>          data <span class="op">=</span> <span class="va">sh</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit</span>, p_adjust <span class="op">=</span> <span class="st">"bonferroni"</span><span class="op">)</span></span>
@@ -1241,7 +1283,7 @@ matched against coefficient names (as returned by
 to hide a few control variables. Multiple patterns combine with logical
 OR. The intercept is not filtered: <code>show_intercept</code> decides
 whether it shows.</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">wellbeing_score</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">smoking</span> <span class="op">+</span> <span class="va">bmi</span> <span class="op">+</span> <span class="va">education</span>,</span>
 <span>          data <span class="op">=</span> <span class="va">sh</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit</span>, keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"^smoking"</span>, <span class="st">"^bmi$"</span><span class="op">)</span><span class="op">)</span></span>
@@ -1260,7 +1302,7 @@ whether it shows.</p>
 <span><span class="co">#&gt;  Adj. R²     <span style="color: #9E9E9E;">│</span>    0.22                              </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression. Rows with missing values removed: 37. Std. errors: classical (OLS). CI = confidence interval.</span></span></span></code></pre></div>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit</span>, drop <span class="op">=</span> <span class="st">"^education"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Linear regression: wellbeing_score</span></span></span>
 <span><span class="co">#&gt; </span></span>
@@ -1295,7 +1337,7 @@ guidance (Wasserstein, Schirm, and Lazar 2019) reinforces the same
 point. Set <code>stars = TRUE</code> for the APA preset
 (<code>*** p &lt; .001, ** p &lt; .01, * p &lt; .05</code>) or pass a
 named numeric vector for custom thresholds:</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">wellbeing_score</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">smoking</span>, data <span class="op">=</span> <span class="va">sochealth</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit</span>, stars <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Linear regression: wellbeing_score</span></span></span>
@@ -1340,7 +1382,7 @@ the reference level into the factor header
 row, for compact tables. <code>decimal_mark = ","</code> switches to
 European decimal notation and automatically changes the CI separator to
 <code>";"</code> to avoid ambiguity:</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">wellbeing_score</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">education</span>, data <span class="op">=</span> <span class="va">sh</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span></span>
 <span>  <span class="va">fit</span>,</span>
@@ -1399,7 +1441,7 @@ sizes</em>), so contrasts are dummy-coded, one row per level. The model
 mixes a binary factor (<code>sex</code>), a numeric predictor
 (<code>age</code>), and a 3-level factor (<code>education</code>),
 enough to exercise every glm-specific feature below.</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span><span class="va">smoking</span> <span class="op">~</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">age</span> <span class="op">+</span> <span class="va">education</span>, data <span class="op">=</span> <span class="va">sh</span>,</span>
 <span>           family <span class="op">=</span> <span class="va">binomial</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
@@ -1468,7 +1510,7 @@ they match the unexponentiated table verbatim. (Wald tests are not
 invariant to reparameterization: a z rebuilt from <code>SE_OR</code>
 would give a different statistic and p-value, which is why the
 link-scale test is kept; Long &amp; Freese 2014 §7.3.2, p. 323.):</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit</span>, exponentiate <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Logistic regression: smoking</span></span></span>
 <span><span class="co">#&gt; </span></span>
@@ -1517,7 +1559,7 @@ make it the odds of such a woman at the mean age.</p>
 item 15; the NEJM house style). The opt-in <code>"n_events"</code>
 column token renders exactly that, per factor level, with the
 full-sample count on numeric predictors and the intercept row:</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit</span>, show_columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"n_events"</span>, <span class="st">"b"</span>, <span class="st">"ci"</span>, <span class="st">"p"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Logistic regression: smoking</span></span></span>
 <span><span class="co">#&gt; </span></span>
@@ -1558,7 +1600,7 @@ Weisberg 2019; equal to <code>drop1(test = "LRT")</code> for additive
 models; on the LRT itself see Long &amp; Freese 2014 §3.2.2, §3.2.4).
 Rendered as <code>value (df)</code> so factor terms (<code>k − 1</code>
 df) and numeric terms (1 df) read at a glance:</p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span><span class="va">smoking</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">education</span>, data <span class="op">=</span> <span class="va">sh</span>, family <span class="op">=</span> <span class="va">binomial</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit2</span>, show_columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="st">"partial_chi2"</span>, <span class="st">"p"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Logistic regression: smoking</span></span></span>
@@ -1634,7 +1676,7 @@ dummy convention as the other methods, which is why the factor rows in
 the table below are not <code>B × SD(X) / SD(Y*)</code>. Defined for
 binomial families; non-binomial returns NA with a
 <code>spicy_caveat</code>:</p>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit</span>, standardized <span class="op">=</span> <span class="st">"pseudo"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Logistic regression: smoking</span></span></span>
 <span><span class="co">#&gt; </span></span>
@@ -1673,7 +1715,7 @@ quantity a substantive reader wants from a logistic regression, and it
 is the reason AME is increasingly recommended over odds ratios for
 communicating logistic effects (Mood 2010; Long and Freese 2014,
 p. 227).</p>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit</span>, show_columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="st">"p"</span>, <span class="st">"ame"</span>, <span class="st">"ame_ci"</span>, <span class="st">"ame_p"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Logistic regression: smoking</span></span></span>
 <span><span class="co">#&gt; </span></span>
@@ -1733,7 +1775,7 @@ the curve is straight over that step, and the gap grows as it bends
 monthly household income in thousands of francs, shows the gap. Each
 call below asks for one quantity, and <code><a href="../reference/table_stack.html">table_stack()</a></code> sets
 the three one under the other:</p>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sh</span> <span class="op">&lt;-</span> <span class="va">sh</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>    good_health <span class="op">=</span> <span class="va">self_rated_health</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Good"</span>, <span class="st">"Very good"</span><span class="op">)</span>,</span>
@@ -1784,7 +1826,7 @@ marginal changes, as economics does (p. 241).</p>
 <p>A discrete change predicts at values the data may not hold. Incomes
 in the sample run from 1,000 to 7,388 francs, and the step carries some
 respondents past the highest of them:</p>
-<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>unit <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">sh</span><span class="op">$</span><span class="va">income_k</span> <span class="op">+</span> <span class="fl">1</span> <span class="op">&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sh</span><span class="op">$</span><span class="va">income_k</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  sd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">sh</span><span class="op">$</span><span class="va">income_k</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="va">sh</span><span class="op">$</span><span class="va">income_k</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sh</span><span class="op">$</span><span class="va">income_k</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; unit   sd </span></span>
@@ -1821,7 +1863,7 @@ preferred choice under sparse data or near-boundary estimates (Venables
 &amp; Ripley <em>MASS</em> §7.2, p. 198, and §8.4, pp. 220–221). The
 estimate, SE, statistic, and p-value all remain Wald;
 <code>"profile"</code> only refines the CI bounds:</p>
-<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit</span>, ci_method <span class="op">=</span> <span class="st">"profile"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Logistic regression: smoking</span></span></span>
 <span><span class="co">#&gt; </span></span>
@@ -1867,7 +1909,7 @@ The variance-explained change tokens (<code>r2_change</code>,
 <code>show_fit_stats</code> raises a <code>spicy_invalid_input</code>
 error that points to the pseudo-R² family and to <code>lrt_change</code>
 + <code>p_change</code> instead:</p>
-<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">m1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span><span class="va">smoking</span> <span class="op">~</span> <span class="va">sex</span>,                   data <span class="op">=</span> <span class="va">sh</span>, family <span class="op">=</span> <span class="va">binomial</span><span class="op">)</span></span>
 <span><span class="va">m2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span><span class="va">smoking</span> <span class="op">~</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">age</span>,             data <span class="op">=</span> <span class="va">sh</span>, family <span class="op">=</span> <span class="va">binomial</span><span class="op">)</span></span>
 <span><span class="va">m3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span><span class="va">smoking</span> <span class="op">~</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">age</span> <span class="op">+</span> <span class="va">education</span>, data <span class="op">=</span> <span class="va">sh</span>, family <span class="op">=</span> <span class="va">binomial</span><span class="op">)</span></span>
@@ -1947,7 +1989,7 @@ columns. The number of groups (one
 here <code>Groups (Subject)</code>) and the Nakagawa marginal /
 conditional R² (Nakagawa &amp; Schielzeth 2013) join the fit-statistic
 rows, so they align per model in a comparison table:</p>
-<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/lme4/lme4/" class="external-link">lme4</a></span><span class="op">)</span></span>
 <span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lmer</a></span><span class="op">(</span><span class="va">Reaction</span> <span class="op">~</span> <span class="va">Days</span> <span class="op">+</span> <span class="op">(</span><span class="va">Days</span> <span class="op">|</span> <span class="va">Subject</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">sleepstudy</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
@@ -2043,7 +2085,7 @@ front), a long broom-style data.frame (<code>output = "long"</code>), or
 as a rich-format table for <code>gt</code>, <code>tinytable</code>,
 <code>flextable</code>, <code>excel</code>, <code>word</code>, or
 <code>clipboard</code>:</p>
-<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">wellbeing_score</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">smoking</span>, data <span class="op">=</span> <span class="va">sochealth</span><span class="op">)</span>,</span>
 <span>  output <span class="op">=</span> <span class="st">"data.frame"</span></span>
@@ -2060,7 +2102,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
 <span><span class="co">#&gt;  $ 95% CI UL: num  68.451 0.107 NA NA 5.632 ...</span></span>
 <span><span class="co">#&gt;  $ p        : num  1.59e-216 1.30e-01 NA NA 2.22e-05 ...</span></span>
 <span><span class="co">#&gt;  - attr(*, "note")= chr "Note. Linear regression. Rows with missing values removed: 25. Std. errors: classical (OLS). CI = confidence interval."</span></span></code></pre></div>
-<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">wellbeing_score</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">smoking</span>, data <span class="op">=</span> <span class="va">sochealth</span><span class="op">)</span>,</span>
 <span>  output <span class="op">=</span> <span class="st">"long"</span></span>
@@ -2076,30 +2118,30 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> M1       sexMale     B               3.86      0.905   2.22<span style="color: #949494;">e</span><span style="color: #BB0000;">-  5</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> M1       smokingNo   B              <span style="color: #BB0000;">NA</span>        <span style="color: #BB0000;">NA</span>      <span style="color: #BB0000;">NA</span>   <span style="color: #949494;"> </span>    </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> M1       smokingYes  B              -<span style="color: #BB0000;">1.72</span>      1.11    1.21<span style="color: #949494;">e</span><span style="color: #BB0000;">-  1</span></span></span></code></pre></div>
-<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">pkgdown_dark_gt</span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">wellbeing_score</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">smoking</span>, data <span class="op">=</span> <span class="va">sochealth</span><span class="op">)</span>,</span>
 <span>    output <span class="op">=</span> <span class="st">"gt"</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<div id="spicy-gt-RtmpEkeVDY-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-  <style>#spicy-gt-RtmpEkeVDY-1 table {
+<div id="spicy-gt-RtmpevK19v-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+  <style>#spicy-gt-RtmpevK19v-1 table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#spicy-gt-RtmpEkeVDY-1 thead, #spicy-gt-RtmpEkeVDY-1 tbody, #spicy-gt-RtmpEkeVDY-1 tfoot, #spicy-gt-RtmpEkeVDY-1 tr, #spicy-gt-RtmpEkeVDY-1 td, #spicy-gt-RtmpEkeVDY-1 th {
+#spicy-gt-RtmpevK19v-1 thead, #spicy-gt-RtmpevK19v-1 tbody, #spicy-gt-RtmpevK19v-1 tfoot, #spicy-gt-RtmpevK19v-1 tr, #spicy-gt-RtmpevK19v-1 td, #spicy-gt-RtmpevK19v-1 th {
   border-style: none;
 }
 
-#spicy-gt-RtmpEkeVDY-1 p {
+#spicy-gt-RtmpevK19v-1 p {
   margin: 0;
   padding: 0;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_table {
+#spicy-gt-RtmpevK19v-1 .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -2125,12 +2167,12 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-left-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_caption {
+#spicy-gt-RtmpevK19v-1 .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_title {
+#spicy-gt-RtmpevK19v-1 .gt_title {
   color: #333333;
   font-size: 100%;
   font-weight: normal;
@@ -2142,7 +2184,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-bottom-width: 0;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_subtitle {
+#spicy-gt-RtmpevK19v-1 .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -2154,7 +2196,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-top-width: 0;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_heading {
+#spicy-gt-RtmpevK19v-1 .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -2166,13 +2208,13 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_bottom_border {
+#spicy-gt-RtmpevK19v-1 .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_col_headings {
+#spicy-gt-RtmpevK19v-1 .gt_col_headings {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -2187,7 +2229,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-right-color: rgba(255, 255, 255, 0);
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_col_heading {
+#spicy-gt-RtmpevK19v-1 .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2207,7 +2249,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_column_spanner_outer {
+#spicy-gt-RtmpevK19v-1 .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2219,15 +2261,15 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   padding-right: 4px;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpevK19v-1 .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_column_spanner_outer:last-child {
+#spicy-gt-RtmpevK19v-1 .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_column_spanner {
+#spicy-gt-RtmpevK19v-1 .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 1px;
   border-bottom-color: #333333;
@@ -2239,11 +2281,11 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   width: 100%;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_spanner_row {
+#spicy-gt-RtmpevK19v-1 .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_group_heading {
+#spicy-gt-RtmpevK19v-1 .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2269,7 +2311,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   text-align: left;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_empty_group_heading {
+#spicy-gt-RtmpevK19v-1 .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -2284,15 +2326,15 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   vertical-align: middle;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_from_md > :first-child {
+#spicy-gt-RtmpevK19v-1 .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_from_md > :last-child {
+#spicy-gt-RtmpevK19v-1 .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_row {
+#spicy-gt-RtmpevK19v-1 .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2311,7 +2353,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_stub {
+#spicy-gt-RtmpevK19v-1 .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2324,7 +2366,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_stub_row_group {
+#spicy-gt-RtmpevK19v-1 .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2338,15 +2380,15 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   vertical-align: top;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_row_group_first td {
+#spicy-gt-RtmpevK19v-1 .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_row_group_first th {
+#spicy-gt-RtmpevK19v-1 .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_summary_row {
+#spicy-gt-RtmpevK19v-1 .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -2356,16 +2398,16 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_first_summary_row {
+#spicy-gt-RtmpevK19v-1 .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_first_summary_row.thick {
+#spicy-gt-RtmpevK19v-1 .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_last_summary_row {
+#spicy-gt-RtmpevK19v-1 .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2375,7 +2417,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_grand_summary_row {
+#spicy-gt-RtmpevK19v-1 .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -2385,7 +2427,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_first_grand_summary_row {
+#spicy-gt-RtmpevK19v-1 .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2395,7 +2437,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_last_grand_summary_row_top {
+#spicy-gt-RtmpevK19v-1 .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2405,11 +2447,11 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_striped {
+#spicy-gt-RtmpevK19v-1 .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_table_body {
+#spicy-gt-RtmpevK19v-1 .gt_table_body {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -2418,7 +2460,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_footnotes {
+#spicy-gt-RtmpevK19v-1 .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -2432,7 +2474,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_footnote {
+#spicy-gt-RtmpevK19v-1 .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -2441,7 +2483,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_sourcenotes {
+#spicy-gt-RtmpevK19v-1 .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -2455,7 +2497,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_sourcenote {
+#spicy-gt-RtmpevK19v-1 .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -2463,112 +2505,112 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_left {
+#spicy-gt-RtmpevK19v-1 .gt_left {
   text-align: left;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_center {
+#spicy-gt-RtmpevK19v-1 .gt_center {
   text-align: center;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_right {
+#spicy-gt-RtmpevK19v-1 .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_font_normal {
+#spicy-gt-RtmpevK19v-1 .gt_font_normal {
   font-weight: normal;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_font_bold {
+#spicy-gt-RtmpevK19v-1 .gt_font_bold {
   font-weight: bold;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_font_italic {
+#spicy-gt-RtmpevK19v-1 .gt_font_italic {
   font-style: italic;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_super {
+#spicy-gt-RtmpevK19v-1 .gt_super {
   font-size: 65%;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_footnote_marks {
+#spicy-gt-RtmpevK19v-1 .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_asterisk {
+#spicy-gt-RtmpevK19v-1 .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_indent_1 {
+#spicy-gt-RtmpevK19v-1 .gt_indent_1 {
   text-indent: 5px;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_indent_2 {
+#spicy-gt-RtmpevK19v-1 .gt_indent_2 {
   text-indent: 10px;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_indent_3 {
+#spicy-gt-RtmpevK19v-1 .gt_indent_3 {
   text-indent: 15px;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_indent_4 {
+#spicy-gt-RtmpevK19v-1 .gt_indent_4 {
   text-indent: 20px;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_indent_5 {
+#spicy-gt-RtmpevK19v-1 .gt_indent_5 {
   text-indent: 25px;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .katex-display {
+#spicy-gt-RtmpevK19v-1 .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#spicy-gt-RtmpEkeVDY-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#spicy-gt-RtmpevK19v-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_sourcenote {
+#spicy-gt-RtmpevK19v-1 .gt_sourcenote {
   width: 1px;
   line-height: 1.25;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_sourcenote {
+#spicy-gt-RtmpevK19v-1 .gt_sourcenote {
   padding-top: 0;
   padding-bottom: 0;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_sourcenotes:first-child .gt_sourcenote {
+#spicy-gt-RtmpevK19v-1 .gt_sourcenotes:first-child .gt_sourcenote {
   padding-top: 0.5rem;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_sourcenotes:last-child .gt_sourcenote {
+#spicy-gt-RtmpevK19v-1 .gt_sourcenotes:last-child .gt_sourcenote {
   padding-bottom: 0.2rem;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpEkeVDY-1 .gt_spanner_row {
+#spicy-gt-RtmpevK19v-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpevK19v-1 .gt_spanner_row {
   border-bottom-style: none !important;
   border-bottom-width: 0px !important;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_col_heading {
+#spicy-gt-RtmpevK19v-1 .gt_col_heading {
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_table tbody .gt_row {
+#spicy-gt-RtmpevK19v-1 .gt_table tbody .gt_row {
   border-top-width: 0px !important;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_column_spanner {
+#spicy-gt-RtmpevK19v-1 .gt_column_spanner {
   border-bottom-width: 0px !important;
   border-bottom-color: transparent !important;
 }
 
-#spicy-gt-RtmpEkeVDY-1 th[id^="model_span_"] > .gt_column_spanner {
+#spicy-gt-RtmpevK19v-1 th[id^="model_span_"] > .gt_column_spanner {
   display: block !important;
   width: auto !important;
   margin-left: calc(0.5em - 4px);
@@ -2577,12 +2619,12 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpEkeVDY-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
+#spicy-gt-RtmpevK19v-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
   margin-right: 0.5em;
   padding-left: 4px;
 }
 
-#spicy-gt-RtmpEkeVDY-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpevK19v-1 .gt_column_spanner_outer:first-child {
   padding-left: 5px !important;
 }
 
@@ -2748,6 +2790,24 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
     </tr></tfoot>
 </table>
 </div>
+<div class="section level3">
+<h3 id="coefficient-plot">Coefficient plot<a class="anchor" aria-label="anchor" href="#coefficient-plot"></a>
+</h3>
+<p><code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> draws the coefficients of a table with their
+confidence intervals, in the order and with the labels of the table. The
+numbers come from the table, so <code>keep</code>, <code>labels</code>,
+<code>vcov</code> or <code>exponentiate</code> hold for the plot too.
+Odds ratios are drawn on a logarithmic axis, around a line at 1, and the
+hollow points are the reference levels:</p>
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">logit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span><span class="va">smoking</span> <span class="op">~</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">age</span> <span class="op">+</span> <span class="va">education</span>, data <span class="op">=</span> <span class="va">sh</span>, family <span class="op">=</span> <span class="va">binomial</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">logit</span>, exponentiate <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="table-regression_files/figure-html/coefficient-plot-1.png" class="r-plt" alt="Odds ratios of smoking with their 95% confidence intervals, one row per coefficient, on a logarithmic axis with a line at 1." width="672"></p>
+<p><code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> returns the same plot as a ggplot object, to
+which ggplot2 layers, scales and themes can be added. Several models are
+drawn side by side, or in one panel each when their measures differ (see
+<a href="../reference/plot.spicy_regression_table.html"><code>?plot.spicy_regression_table</code></a>).</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="broom-integration">broom integration<a class="anchor" aria-label="anchor" href="#broom-integration"></a>
@@ -2760,7 +2820,7 @@ names (<code>estimate</code>, <code>std.error</code>,
 <code>(model_id, outcome)</code> with model-level statistics;
 <code>df.residual</code> is preserved as a numeric so cluster-robust
 Satterthwaite df flows through verbatim:</p>
-<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">wellbeing_score</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">smoking</span>, data <span class="op">=</span> <span class="va">sochealth</span><span class="op">)</span></span>
 <span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit</span>, standardized <span class="op">=</span> <span class="st">"refit"</span><span class="op">)</span></span>
 <span></span>
@@ -2906,6 +2966,9 @@ the American Psychological Association</em> (7th ed.).</p>
 Behavioral Sciences</em> (3rd ed.). Lawrence Erlbaum.</p>
 <p>Fox, J. (2016). <em>Applied Regression Analysis and Generalized
 Linear Models</em> (3rd ed.). Sage.</p>
+<p>Fox, J., and Monette, G. (1992). Generalized collinearity
+diagnostics. <em>Journal of the American Statistical Association</em>,
+87(417), 178–183.</p>
 <p>Fox, J., and Weisberg, S. (2019). <em>An R Companion to Applied
 Regression</em> (3rd ed.). Sage.</p>
 <p>Gelman, A. (2008). Scaling regression inputs by dividing by two
