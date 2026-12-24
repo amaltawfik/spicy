@@ -1609,3 +1609,36 @@ test_that("cross_tab() names the weights as the regression note does", {
   }
   expect_identical(wrapper(d, w), "Weight: w")
 })
+
+test_that("cross_tab() names interaction() by its arguments, commas included", {
+  skip_on_cran()
+  d <- data.frame(
+    g = rep(c("u", "v"), 4),
+    h = rep(c("a", "b"), each = 4),
+    y = c(1, 3, 2, 5, 4, 6, 8, 7)
+  )
+  by_of <- function(...) {
+    titles <- vapply(
+      cross_tab(..., include_stats = FALSE),
+      function(t) attr(t, "title"),
+      character(1)
+    )
+    expect_gt(length(titles), 1L)
+    titles <- gsub("\u00a0", " ", titles, fixed = TRUE)
+    unique(sub(" = [^=]*$", "", sub("^[^|]*[|] ", "", titles)))
+  }
+  written <- "ifelse(y > 3, \"hi\", \"lo\") x h"
+  expect_identical(
+    by_of(d, g, h, by = interaction(ifelse(y > 3, "hi", "lo"), h)),
+    written
+  )
+  expect_identical(
+    by_of(d$g, d$h, by = interaction(ifelse(d$y > 3, "hi", "lo"), d$h)),
+    written
+  )
+  # An option of interaction() is not one of its factors.
+  expect_identical(
+    by_of(d, g, h, by = interaction(g, h, drop = TRUE, sep = ", ")),
+    "g x h"
+  )
+})

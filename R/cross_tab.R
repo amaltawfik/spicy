@@ -458,18 +458,18 @@ cross_tab <- function(
     find_var_name(expr) %||% fallback
   }
 
-  parse_by_name <- function(expr_txt, fallback_expr = NULL) {
-    expr_txt <- gsub("^~", "", expr_txt)
-    expr_txt <- gsub("\\s+", "", expr_txt)
-    if (grepl("^interaction\\(", expr_txt)) {
-      inside <- gsub("^interaction\\(|\\)$", "", expr_txt)
-      parts <- unlist(strsplit(inside, ","))
-      parts <- trimws(gsub(".*\\$", "", parts))
+  # The name of `by`: the factors of interaction() joined by " x ", each
+  # read off the call (a comma inside one of them separates nothing).
+  parse_by_name <- function(expr, vectors) {
+    if (is.call(expr) && identical(expr[[1L]], as.name("interaction"))) {
+      parts <- as.list(expr)[-1L]
+      parts <- parts[!rlang::names2(parts) %in% c("drop", "sep", "lex.order")]
+      parts <- vapply(parts, .reg_call_expr_text, character(1))
       paste(parts, collapse = " x ")
-    } else if (!is.null(fallback_expr)) {
-      get_var_name(fallback_expr, "by")
+    } else if (vectors) {
+      get_var_name(expr, "by")
     } else {
-      trimws(gsub(".*\\$", "", expr_txt))
+      gsub(".*\\$", "", gsub("\\s+", "", rlang::expr_text(expr)))
     }
   }
 
@@ -573,7 +573,7 @@ cross_tab <- function(
     y_name <- get_var_name(call_x, "y")
 
     if (!missing(by) && !identical(call_by, quote(NULL))) {
-      by_name <- parse_by_name(deparse1(call_by), fallback_expr = call_by)
+      by_name <- parse_by_name(call_by, vectors = TRUE)
     } else {
       by_name <- NULL
     }
@@ -591,7 +591,7 @@ cross_tab <- function(
     })
 
     if (!rlang::quo_is_null(by_expr)) {
-      by_name <- parse_by_name(rlang::expr_text(by_expr))
+      by_name <- parse_by_name(rlang::quo_squash(by_expr), vectors = FALSE)
     } else {
       by_name <- NULL
     }
