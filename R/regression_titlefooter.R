@@ -2625,7 +2625,8 @@ build_abbreviations_footer_block_from_frames <- function(
   # defines the statistic only, the Wald F of a robust variance
   # (`partial_f_test`, regression_partial.R) by its own name.
   # The HTZ test of an lm or a glm with estimated dispersion under a
-  # clubSandwich matrix by its own name too.
+  # clubSandwich matrix by its own name too, and the Kenward-Roger test
+  # of an lmer fit.
   f_kind <- vapply(
     frames,
     function(f) {
@@ -2635,7 +2636,7 @@ build_abbreviations_footer_block_from_frames <- function(
         return(k %||% NA_character_)
       }
       k <- k %||% "classical"
-      if (k %in% c("wald", "htz", "d1")) k else "classical"
+      if (k %in% c("wald", "htz", "d1", "kr")) k else "classical"
     },
     character(1)
   )
@@ -2643,7 +2644,8 @@ build_abbreviations_footer_block_from_frames <- function(
     classical = "abbrev_f_partial",
     wald = "abbrev_f_partial_wald",
     htz = "abbrev_f_partial_htz",
-    d1 = "abbrev_f_partial_d1"
+    d1 = "abbrev_f_partial_d1",
+    kr = "abbrev_f_partial_kr"
   )
   partial_f <- per_model("f", f_kind, f_keys)
   # The statistic column of a logistf fit whose rows are profile tests,

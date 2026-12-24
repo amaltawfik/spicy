@@ -476,6 +476,23 @@ test_that("the note names the method, in English and in French", {
     fixed = TRUE
   )
   expect_no_match(note, "pbkrtest", fixed = TRUE)
+  # The F of the terms is named by its method too.
+  f_note <- function() {
+    tab <- table_regression(fit, vcov = KR, show_columns = c("b", "partial_f"))
+    gsub("\u00a0", " ", attr(tab, "note"))
+  }
+  expect_match(
+    f_note(),
+    "F = partial F statistic, Kenward-Roger test (Type II)",
+    fixed = TRUE
+  )
+  withr::with_options(list(spicy.language = "fr"), {
+    expect_match(
+      f_note(),
+      "F = statistique F partielle, test de Kenward-Roger (type II)",
+      fixed = TRUE
+    )
+  })
   # Beside the same fit under its own variance: each model by its method.
   both <- attr(
     suppressMessages(table_regression(

@@ -482,6 +482,7 @@
   abbrev_f_partial_wald = "statistique F partielle de Wald",
   abbrev_f_partial_d1 = "statistique F partielle, test de Wald D1 sur les jeux de donn\u00E9es imput\u00E9s",
   abbrev_f_partial_htz = "statistique F partielle, test du T\u00B2 de Hotelling approch\u00E9 avec degr\u00E9s de libert\u00E9 robustes aux grappes",
+  abbrev_f_partial_kr = "statistique F partielle, test de Kenward-Roger",
   abbrev_partial_type = "%s (type %s)",
   abbrev_p_of_test = "valeur\u00A0p (%s [type %s])",
   abbrev_symbol_models = "%s (%s)",

@@ -121,6 +121,8 @@ as_regression_frame.lmerMod <- function(
   if (identical(vcov, .KR_VCOV)) {
     # Slow to compute: kept for the change test of a hierarchy.
     info$vcov_matrix <- vc
+    # The note names the F of the terms by its method.
+    info$extras$partial_f_test <- "kr"
   }
   # Phase 7c16: exp() transform for non-identity links. lmer is
   # Gaussian-identity by construction, so this is a no-op for the

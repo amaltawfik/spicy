@@ -1008,6 +1008,8 @@
   # The partial F of an lm or a glm with estimated dispersion under a
   # clubSandwich matrix (HTZ test).
   abbrev_f_partial_htz = "partial F statistic, approximate Hotelling's T\u00B2 test with cluster-robust df",
+  # The partial F of an lmer fit under `vcov = "kenward-roger"`.
+  abbrev_f_partial_kr = "partial F statistic, Kenward-Roger test",
   # A partial statistic and the hypothesis of its test, `partial_type` of
   # table_regression(): "partial eta squared (Type II)".
   abbrev_partial_type = "%s (Type %s)",
