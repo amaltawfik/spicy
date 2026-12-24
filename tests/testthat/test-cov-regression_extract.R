@@ -316,6 +316,32 @@ test_that(".spicy_get_xlevels returns NULL for a stanreg-shaped fit with no fact
   expect_null(spicy:::.spicy_get_xlevels(mock))
 })
 
+test_that(".spicy_get_xlevels reads the model frame of a stanreg fit", {
+  skip_on_cran()
+  # As stan_glmer() leaves it: the raw data, no levels, and factor(wave)
+  # in the model frame alone. A character group is not a predictor.
+  d <- data.frame(
+    y = c(1, 3, 2, 5, 4, 6),
+    dose = rep(c("none", "low dose", "2+"), 2),
+    wave = rep(c(4, 6), each = 3),
+    id = rep(c("p", "q"), 3)
+  )
+  f <- y ~ dose + factor(wave)
+  mock <- structure(
+    list(
+      formula = f,
+      terms = stats::terms(f),
+      data = d,
+      model = cbind(stats::model.frame(f, d), id = d$id)
+    ),
+    class = c("stanreg", "glm", "lm")
+  )
+  expect_identical(
+    spicy:::.spicy_get_xlevels(mock),
+    list(dose = c("2+", "low dose", "none"), "factor(wave)" = c("4", "6"))
+  )
+})
+
 
 # ---- 10. .spicy_get_xlevels(): brmsfit data-NULL early return (line 572) --
 

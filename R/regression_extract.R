@@ -1247,6 +1247,23 @@ detect_factor_term_meta <- function(fit) {
   xlev
 }
 
+# `out`, the levels found so far, completed by the predictors that are
+# factor or character columns of `d` under the name the terms give them:
+# a character variable, `factor(g)` written in the formula.
+.spicy_term_levels <- function(out, fit, d) {
+  tt <- .spicy_get_terms(fit)
+  vars <- rownames(attr(tt, "factors"))
+  if (isTRUE(attr(tt, "response") == 1L)) {
+    vars <- vars[-1L]
+  }
+  for (v in setdiff(intersect(vars, names(d)), names(out))) {
+    if (is.factor(d[[v]]) || is.character(d[[v]])) {
+      out[[v]] <- levels(as.factor(d[[v]]))
+    }
+  }
+  out
+}
+
 # Base xlevels accessor. S3 models (lm, glm) expose xlevels directly at
 # `fit$xlevels`. S4 models (lmerMod, glmerMod from lme4) do not; we
 # reconstruct it from the model frame via `stats::.getXlevels()`.
@@ -1276,19 +1293,13 @@ detect_factor_term_meta <- function(fit) {
           return(NULL)
         }
         rhs_vars <- intersect(all.vars(f[-2L]), names(d))
-        # The predictors as the terms write them: `factor(g)` is a column
-        # of the data brms keeps, as is a character variable.
-        term_vars <- setdiff(
-          rownames(attr(.spicy_get_terms(fit), "factors")),
-          deparse1(f[[2L]])
-        )
         out <- list()
-        for (v in union(rhs_vars, intersect(term_vars, names(d)))) {
+        for (v in rhs_vars) {
           col <- d[[v]]
-          if (is.factor(col) || (is.character(col) && v %in% term_vars)) {
-            out[[v]] <- levels(as.factor(col))
-          }
+          if (is.factor(col)) out[[v]] <- levels(col)
         }
+        # brms keeps `factor(g)` as a column of its data.
+        out <- .spicy_term_levels(out, fit, d)
         if (length(out) == 0L) NULL else out
       },
       error = function(e) NULL
@@ -1307,6 +1318,12 @@ detect_factor_term_meta <- function(fit) {
           col <- d[[v]]
           if (is.factor(col)) out[[v]] <- levels(col)
         }
+        # stan_glmer() keeps no levels: its model frame has `factor(g)`.
+        out <- .spicy_term_levels(
+          out,
+          fit,
+          tryCatch(stats::model.frame(fit), error = function(e) NULL)
+        )
         if (length(out) == 0L) NULL else out
       },
       error = function(e) NULL

@@ -174,6 +174,59 @@
   })
 }
 
+# A character predictor and a factor() written in the formula, with and
+# without a group: rstanarm keeps the levels of the first fit alone.
+.inline_factor_data <- function() {
+  set.seed(7)
+  d <- expand.grid(
+    dose = c("none", "low dose", "2+"),
+    wave = c(4, 6, 8),
+    id = 1:10,
+    stringsAsFactors = FALSE
+  )
+  d$y <- d$wave / 4 + d$id / 5 + stats::rnorm(nrow(d))
+  d
+}
+
+.fit_rstanarm_inline_factor <- function() {
+  .skip_unless_local_stan()
+  skip_if_not_installed("rstanarm")
+  skip_if_not_installed("posterior")
+  .stan_cached_fit(
+    "rstanarm_inline_factor",
+    .STAN_CACHE_PKGS_RSTANARM,
+    function() {
+      rstanarm::stan_glm(
+        y ~ dose + factor(wave),
+        data = .inline_factor_data(),
+        chains = 1,
+        iter = 400,
+        seed = 7,
+        refresh = 0
+      )
+    }
+  )
+}
+
+.fit_rstanarm_inline_factor_mixed <- function() {
+  .skip_unless_local_stan()
+  skip_if_not_installed("rstanarm")
+  skip_if_not_installed("posterior")
+  .stan_cached_fit(
+    "rstanarm_inline_factor_mixed",
+    .STAN_CACHE_PKGS_RSTANARM,
+    function() {
+      rstanarm::stan_glmer(
+        y ~ dose + factor(wave) + (1 | id),
+        data = .inline_factor_data(),
+        chains = 1,
+        iter = 400,
+        seed = 7,
+        refresh = 0
+      )
+    }
+  )
+}
 
 # ---- 1. brmsfit: schema validity + Bayesian-specific fields --------------
 
@@ -817,4 +870,30 @@ test_that("a character or factor() predictor of a brms fit is shown as by lm()",
   expect_true("   2+ (ref.)" %in% rows(tab))
   expect_true(" factor(wave):" %in% rows(tab))
   expect_identical(rows(tab), rows(table_regression(ols, show_columns = "b")))
+})
+
+test_that("a character or factor() predictor of rstanarm is shown as by lm()", {
+  skip_on_cran()
+  ols <- table_regression(
+    lm(y ~ dose + factor(wave), data = .inline_factor_data()),
+    show_columns = "b"
+  )
+  rows <- function(tab) {
+    out <- capture.output(print(tab))
+    out <- out[seq_len(grep("^ n ", out)[[1L]] - 2L)]
+    out <- trimws(sub("\u2502.*$", "", out), "right")
+    # The fixed part: up to the last level of the last factor.
+    out[seq(grep("(Intercept)", out)[[1L]], max(grep("^   8", out)))]
+  }
+  expect_true("   2+ (ref.)" %in% rows(ols))
+  for (fit in list(
+    .fit_rstanarm_inline_factor(),
+    .fit_rstanarm_inline_factor_mixed()
+  )) {
+    expect_warning(
+      tab <- table_regression(fit, show_columns = "b"),
+      class = "spicy_bayes_diagnostics"
+    )
+    expect_identical(rows(tab), rows(ols))
+  }
 })
