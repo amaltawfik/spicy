@@ -1447,3 +1447,12 @@ test_that("freq() names a misspelled weights variable as written", {
     class = "spicy_missing_column"
   )
 })
+
+test_that("freq() names a `{{ w }}` its caller left out", {
+  skip_on_cran()
+  d <- data.frame(x = c("a", "b"), y = c("u", "v"), w = c(1, 2))
+  f <- function(d, wt) freq(d, x, weights = {{ wt }})
+  err <- expect_error(f(d), class = "spicy_invalid_input")
+  expect_match(conditionMessage(err), "`wt` was not supplied", fixed = TRUE)
+  expect_identical(attr(f(d, w), "weight_var"), "w")
+})

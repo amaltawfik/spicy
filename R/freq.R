@@ -264,7 +264,6 @@
 #' [spicy_print_table()] for the underlying ASCII rendering engine.
 #'
 #' @export
-
 freq <- function(
   data,
   x = NULL,
@@ -399,6 +398,7 @@ freq <- function(
   if (!missing(weights)) {
     # enquo() reads `{{ w }}` inside a function, as cross_tab() does.
     weight_quo <- rlang::enquo(weights)
+    .check_embraced_weights(weight_quo, substitute(weights))
     weight_expr <- rlang::quo_squash(weight_quo)
 
     # Any `weights` expression that evaluates to NULL is treated as
@@ -786,4 +786,25 @@ freq <- function(
   # print.spicy_freq_table(): a bare freq(...) call still displays the
   # table, while `f <- freq(...)` is silent (the cross_tab() model).
   df
+}
+
+# `weights = {{ w }}` in a function whose caller left `w` out: enquo()
+# gives an empty expression, whose evaluation names nothing. `quo` is the
+# captured argument, `expr` its expression as written.
+.check_embraced_weights <- function(quo, expr, call = rlang::caller_env()) {
+  if (!rlang::quo_is_missing(quo)) {
+    return(invisible(NULL))
+  }
+  arg <- all.vars(expr)
+  spicy_abort(
+    c(
+      sprintf("`weights` is `{{ %s }}`, and `%s` was not supplied.", arg, arg),
+      "i" = sprintf(
+        "Supply `%s`, or give it the default `NULL` for no weights.",
+        arg
+      )
+    ),
+    class = "spicy_invalid_input",
+    call = call
+  )
 }

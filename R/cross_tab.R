@@ -305,6 +305,7 @@ cross_tab <- function(
   call_data <- substitute(data)
   call_by <- substitute(by)
   call_weights <- substitute(weights)
+  .check_embraced_weights(rlang::enquo(weights), call_weights)
 
   is_vector_input <- !is.data.frame(data) &&
     is.null(dim(data)) &&

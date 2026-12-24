@@ -1642,3 +1642,14 @@ test_that("cross_tab() names interaction() by its arguments, commas included", {
     "g x h"
   )
 })
+
+test_that("cross_tab() names a `{{ w }}` its caller left out", {
+  skip_on_cran()
+  d <- data.frame(x = c("a", "b"), y = c("u", "v"), w = c(1, 2))
+  f <- function(d, wt) {
+    cross_tab(d, x, y, weights = {{ wt }}, include_stats = FALSE)
+  }
+  err <- expect_error(f(d), class = "spicy_invalid_input")
+  expect_match(conditionMessage(err), "`wt` was not supplied", fixed = TRUE)
+  expect_identical(attr(f(d, w), "note"), "Weight: w")
+})
