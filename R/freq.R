@@ -47,6 +47,8 @@
 #'   The variable may be referenced as a bare name when it belongs to `data`,
 #'   or as a qualified expression like `other$w` (evaluated in the calling
 #'   environment), which always takes precedence over `data` lookup.
+#'   Inside a function, `{{ w }}` passes on the column its argument `w`
+#'   names.
 #'   Observations with `NA` weights are dropped from the table with a
 #'   warning; see `Details`.
 #' @param digits Number of decimal digits to display for percentages
@@ -366,7 +368,7 @@ freq <- function(
   }
 
   if (is_df && !missing(x)) {
-    var_name <- deparse1(substitute(x))
+    var_name <- deparse1(rlang::quo_squash(rlang::enquo(x)))
     data_name <- deparse1(substitute(data))
     x <- dplyr::pull(data, {{ x }})
   } else if (!is_df && missing(x)) {
@@ -395,7 +397,9 @@ freq <- function(
   weight_name <- NULL
 
   if (!missing(weights)) {
-    weight_expr <- substitute(weights)
+    # enquo() reads `{{ w }}` inside a function, as cross_tab() does.
+    weight_quo <- rlang::enquo(weights)
+    weight_expr <- rlang::quo_squash(weight_quo)
 
     # Any `weights` expression that evaluates to NULL is treated as
     # "no weighting": literal `weights = NULL`, parameterized patterns
@@ -421,10 +425,7 @@ freq <- function(
       # not handle.
       not_found <- new.env(parent = emptyenv())
       weights <- tryCatch(
-        rlang::eval_tidy(
-          rlang::new_quosure(weight_expr, env = parent.frame()),
-          data = if (is_df) data else NULL
-        ),
+        rlang::eval_tidy(weight_quo, data = if (is_df) data else NULL),
         error = function(e) not_found
       )
 

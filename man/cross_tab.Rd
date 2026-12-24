@@ -55,7 +55,8 @@ with that count after \code{x} and \code{y} ("Missing values removed: 2 for x,
 and is refused.}
 
 \item{weights}{Optional numeric weights. A logical vector is also
-accepted and coerced to 1/0 (include / exclude).}
+accepted and coerced to 1/0 (include / exclude). Inside a function,
+\code{{{ w }}} passes on the column its argument \code{w} names.}
 
 \item{rescale}{Logical. If \code{FALSE} (the default), weights are used as-is.
 If \code{TRUE}, rescales weights so total weighted N matches raw N.}

@@ -31,7 +31,8 @@
 #'   3 for region."). A level that is the empty string names no table
 #'   and is refused.
 #' @param weights Optional numeric weights. A logical vector is also
-#'   accepted and coerced to 1/0 (include / exclude).
+#'   accepted and coerced to 1/0 (include / exclude). Inside a function,
+#'   `{{ w }}` passes on the column its argument `w` names.
 #' @param rescale Logical. If `FALSE` (the default), weights are used as-is.
 #'   If `TRUE`, rescales weights so total weighted N matches raw N.
 #' @param percent One of `"none"` (the default), `"column"`, or `"row"`.

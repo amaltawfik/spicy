@@ -1358,3 +1358,92 @@ test_that("freq() names the weights as the regression note does", {
     "Weight: (applied)"
   )
 })
+
+# ---- weights passed through a function with {{ }} --------------------------
+
+test_that("freq() takes `weights = {{ w }}` inside a function", {
+  skip_on_cran()
+  d <- data.frame(
+    x = c("a", "b", "a", "b"),
+    w = c(1, 2, 3, 4),
+    k = c(5, 1, 1, 1)
+  )
+  f <- function(d, v, w) freq(d, {{ v }}, weights = {{ w }})
+  weight_line <- function(tab) {
+    grep("^Weight:", capture.output(print(tab)), value = TRUE)
+  }
+  direct <- freq(d, x, weights = k)
+  passed <- f(d, x, k)
+  expect_equal(passed$n, c(6, 2))
+  expect_equal(as.data.frame(passed), as.data.frame(direct))
+  expect_match(capture.output(print(passed))[[1L]], "Frequency table: x$")
+  expect_identical(weight_line(passed), "Weight: k")
+  expect_identical(weight_line(passed), weight_line(direct))
+  # The argument has the name of a column: what was passed is used, not
+  # that column.
+  expect_equal(f(d, x, w * 2)$n, c(8, 12))
+  expect_identical(weight_line(f(d, x, w * 2)), "Weight: w * 2")
+  expect_equal(f(d, x, NULL)$n, c(2, 2))
+  expect_length(weight_line(f(d, x, NULL)), 0L)
+  # Through two functions, and in vector mode.
+  g <- function(d, z) f(d, x, {{ z }})
+  expect_equal(g(d, k)$n, c(6, 2))
+  h <- function(v, z) freq(v, weights = {{ z }})
+  expect_equal(h(d$x, d$k)$n, c(6, 2))
+})
+
+test_that("freq() reads every other way to give the weights as before", {
+  skip_on_cran()
+  d <- data.frame(x = c("a", "b", "a", "b"), w = c(1, 2, 3, 4))
+  outside <- c(5, 1, 1, 1)
+  none <- NULL
+  said <- function(tab) {
+    line <- grep("^Weight:", capture.output(print(tab)), value = TRUE)
+    list(as.numeric(tab$n), line)
+  }
+  by_w <- list(c(4, 6), "Weight: w")
+  expect_identical(said(freq(d, x, weights = w)), by_w)
+  expect_identical(said(freq(d, x, weights = d$w)), by_w)
+  expect_identical(said(freq(d, x, weights = d[["w"]])), by_w)
+  expect_identical(said(freq(d$x, weights = d$w)), by_w)
+  expect_identical(
+    said(freq(d, x, weights = w * 2)),
+    list(c(8, 12), "Weight: w * 2")
+  )
+  expect_identical(
+    said(freq(d, x, weights = outside)),
+    list(c(6, 2), "Weight: outside")
+  )
+  expect_identical(
+    said(do.call(freq, list(d, quote(x), weights = d$w))),
+    list(c(4, 6), "Weight: (applied)")
+  )
+  unweighted <- list(c(2, 2), character(0))
+  expect_identical(said(freq(d, x, weights = NULL)), unweighted)
+  expect_identical(said(freq(d, x, weights = none)), unweighted)
+  # A vector of the calling function.
+  local_weights <- function(d) {
+    mine <- d$w * 10
+    freq(d, x, weights = mine)
+  }
+  expect_identical(
+    said(local_weights(d)),
+    list(c(40, 60), "Weight: mine")
+  )
+})
+
+test_that("freq() names a misspelled weights variable as written", {
+  skip_on_cran()
+  d <- data.frame(x = c("a", "b"), w = c(1, 2))
+  f <- function(d, v, w) freq(d, {{ v }}, weights = {{ w }})
+  expect_error(
+    freq(d, x, weights = pas_la),
+    "The weighting variable 'pas_la' was not found",
+    class = "spicy_missing_column"
+  )
+  expect_error(
+    f(d, x, pas_la),
+    "The weighting variable 'pas_la' was not found",
+    class = "spicy_missing_column"
+  )
+})

@@ -40,6 +40,8 @@ A logical vector is also accepted and coerced to 1/0
 The variable may be referenced as a bare name when it belongs to \code{data},
 or as a qualified expression like \code{other$w} (evaluated in the calling
 environment), which always takes precedence over \code{data} lookup.
+Inside a function, \code{{{ w }}} passes on the column its argument \code{w}
+names.
 Observations with \code{NA} weights are dropped from the table with a
 warning; see \code{Details}.}
 
