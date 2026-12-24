@@ -171,8 +171,8 @@ as_regression_frame.mmrm_tmb <- function(fit, ...) {
       ),
       "i" = paste0(
         "Refit the model: ",
-        .mmrm_vcov_refit(vt),
-        "; `method = \"Kenward-Roger\"` gives the Kenward-Roger ",
+        if (!identical(vt, .KR_VCOV)) paste0(.mmrm_vcov_refit(vt), "; "),
+        "`method = \"Kenward-Roger\"` gives the Kenward-Roger ",
         "adjustment."
       )
     ),

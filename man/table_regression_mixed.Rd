@@ -42,7 +42,7 @@ they take for mixed models are listed below.
 \section{Engines}{
 \tabular{llllll}{
    Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
-   \code{lmerMod} \tab \code{lme4::lmer()} \tab yes \tab - \tab Random effects \tab classical, CR0-CR3 \cr
+   \code{lmerMod} \tab \code{lme4::lmer()} \tab yes \tab - \tab Random effects \tab classical, CR0-CR3, kenward-roger (no kenward-roger for a fit by ML, with weights or with a structured covariance) \cr
    \code{glmerMod} \tab \code{lme4::glmer()} \tab yes \tab OR / IRR (link) \tab Random effects \tab classical \cr
    \code{glmmTMB} \tab \code{glmmTMB::glmmTMB()} \tab yes (no for the ordinal family or a REML fit) \tab link-dependent (IRR for count families, OR for ordinal logit) \tab Random effects; Zero-inflation (ziformula); Zero hurdle, Pr(y = 0) for a zero-truncated family, ziGamma, lognormal or beta_family; Dispersion (dispformula); Precision (dispformula of beta_family); Thresholds (ordinal family) \tab classical, CR0, CR1 (classical only for REML or the ordinal family) \cr
    \code{lme} \tab \code{nlme::lme()} \tab yes \tab - \tab Random effects \tab classical, CR0-CR3 (classical only with contrasts other than the session's) \cr
@@ -267,9 +267,12 @@ is set. For an \code{mmrm} fit the Type II test follows the convention of
 \code{car::Anova()}: a main effect is tested without the interactions
 that contain it. SAS computes its Type II otherwise, so the two
 differ for a main effect that enters an interaction; the Type III
-test reproduces the F of SAS PROC MIXED times its numerator df. \code{"partial_f"} and the variance-explained partials
-(\code{"partial_f2"}, \code{"partial_eta2"}, \code{"partial_omega2"}) are not
-defined. The AME tokens are available for every engine of the table
+test reproduces the F of SAS PROC MIXED times its numerator df.
+\code{"partial_f"} is the Kenward-Roger F of each term of an \code{lmer} fit
+under \code{vcov = "kenward-roger"}, and is not defined otherwise. The
+variance-explained partials (\code{"partial_f2"}, \code{"partial_eta2"},
+\code{"partial_omega2"}) are not defined. The AME tokens are available for
+every engine of the table
 above except \code{glmmTMB} with the ordinal family or fitted by REML,
 whose fixed effects the AME cannot perturb; no column token is
 reserved to mixed models.}
@@ -318,7 +321,8 @@ variance. Elsewhere the AME is tested by t. The AME is a contrast of
 the coefficients, the row of its Jacobian, and takes the df of that
 contrast where the method gives one: the Satterthwaite df of
 \code{lmerTest} under the variance of the fit, of a \code{CR0} to \code{CR3}
-variance, and the df of the method of an \code{mmrm} fit. In a linear
+variance, the Kenward-Roger df under \code{vcov = "kenward-roger"}, and the
+df of the method of an \code{mmrm} fit. In a linear
 model without interactions, the AME of a predictor or of a factor
 level is its coefficient and has the test of its B row. An \code{lme}
 under its own variance takes the smallest containment df among the
@@ -337,6 +341,25 @@ before spicy 0.15.0) or the AME of a typical group, with the random
 effects at zero (\code{"zero"}). In a linear mixed model the population-averaged AME
 is the AME at zero; with random intercepts only, the three are equal.
 The note of the table names the quantity.
+
+Kenward-Roger inference. \code{vcov = "kenward-roger"} corrects the variance
+of the fixed effects of an \code{lmer} fit for the estimation of the variance
+parameters, and tests each coefficient by t on the denominator degrees
+of freedom of the same method (Kenward & Roger 1997), computed by
+\pkg{pbkrtest} (Halekoh & Højsgaard 2014). The estimates do not change.
+It suits small samples and unbalanced designs. It is asked by \code{vcov}
+and not by \code{df} because the standard errors change with the degrees of
+freedom; a \code{df} set beside it replaces the distribution of the tests and
+keeps the adjusted standard errors. \code{"partial_chi2"} is the Wald
+chi-square of the adjusted variance, and \code{"partial_f"} the scaled F of
+\code{pbkrtest::KRmodcomp()}, on the hypotheses of \code{partial_type}. The fit
+must be by REML, and nothing is refitted for you. A fit with prior
+weights or with a structured covariance (\code{diag()}, \code{cs()}, \code{ar1()}) is
+refused, because \pkg{pbkrtest} would compute the values of another
+model; so is a model fitted on imputed data. The computation inverts a
+matrix with one row and one column per observation, so it can be slow:
+on 5,000 rows, less than a second with one grouping factor and several
+minutes with two crossed ones.
 
 Cluster-robust variance. \code{lmer} and \code{lme} fits take \code{"CR0"} to \code{"CR3"}
 from \code{\link[clubSandwich:vcovCR]{clubSandwich::vcovCR()}}, with Satterthwaite degrees of freedom
@@ -374,7 +397,9 @@ Hierarchical comparison (\code{nested = TRUE}). The default change rows are
 Bates 2000, Section 2.4.1), from the engine's own two-model \code{anova()}.
 Under \code{"CR0"} to \code{"CR3"}, \code{lmer} and \code{lme} hierarchies use the HTZ
 test of \code{clubSandwich::Wald_test()}; under \code{"CR0"} and \code{"CR1"}, a
-\code{glmmTMB} hierarchy uses a Wald chi-square. See \emph{Hierarchical (nested)
+\code{glmmTMB} hierarchy uses a Wald chi-square; under \code{"kenward-roger"}, an
+\code{lmer} hierarchy uses the F of \code{pbkrtest::KRmodcomp()}. See
+\emph{Hierarchical (nested)
 model comparison} in \code{\link[=table_regression]{table_regression()}}.
 }
 
@@ -550,6 +575,10 @@ package pbkrtest. \emph{Journal of Statistical Software}, 59(9).
 Johnson, P.C.D. (2014). Extension of Nakagawa & Schielzeth's R2GLMM to
 random slopes models. \emph{Methods in Ecology and Evolution}, 5(9),
 944-946. \doi{10.1111/2041-210X.12225}
+
+Kenward, M.G. & Roger, J.H. (1997). Small sample inference for fixed
+effects from restricted maximum likelihood. \emph{Biometrics}, 53(3),
+983-997. \doi{10.2307/2533558}
 
 Liang, K.-Y. & Zeger, S.L. (1986). Longitudinal data analysis
 using generalized linear models. \emph{Biometrika}, 73(1), 13-22.

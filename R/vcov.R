@@ -712,6 +712,10 @@ compute_model_vcov <- function(
     ))
   }
 
+  if (identical(type, .KR_VCOV)) {
+    return(.kr_vcov(fit))
+  }
+
   if (startsWith(type, "HC")) {
     .refuse_zero_weights_robust(fit, type)
     # mgcv fits: spicy supplies the score, the bread and the hat values
@@ -1624,7 +1628,8 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
 #   * ivreg takes what two engines agree on with estimatr::iv_robust():
 #     HC0 / HC1 and CR0-CR3 / CR1S. HC2-HC5 hang on a leverage 2SLS does
 #     not define uniquely, and the resamplers refit an lm.
-#   * lmer and lme: clubSandwich CR*, with Satterthwaite df. glmer: none,
+#   * lmer and lme: clubSandwich CR*, with Satterthwaite df; lmer also the
+#     Kenward-Roger variance (R/vcov_kenward_roger.R). glmer: none,
 #     clubSandwich has no vcovCR method for glmerMod. glmmTMB: CR0 from its
 #     own sandwich and CR1, its G/(G-1) scaling (R/vcov_glmmTMB.R), never
 #     clubSandwich, whose vcovCR.default returned SEs ~360x deflated on a
@@ -1696,7 +1701,7 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
   rest <- setdiff(.reg_vcov_values(cls), values)
   cell <- .REG_VCOV[[cls]]
   others <- if (length(rest) > 0L) {
-    why <- regmatches(cell, regexpr("classical only[^)]*", cell))
+    why <- regmatches(cell, regexpr("(classical only|no )[^)]*", cell))
     # A cell with two conditions (plm: "classical only for a between
     # model, no CR2 or CR3 for an IV fit") cites the one that holds.
     clauses <- strsplit(why, ", (?=no )", perl = TRUE)[[1L]]
@@ -2055,6 +2060,8 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
   keys <- term_keys %||% coefs$term
   b_rows <- which(coefs$estimate_type == "B" & !(coefs$is_ref %in% TRUE))
   cr_test <- if (length(b_rows)) .cr_coef_test(fit, vc, vcov_type, cluster)
+  # The df of each coefficient, which `df` would replace.
+  kr <- identical(vcov_type, .KR_VCOV) && !.df_in_force()
   for (r in b_rows) {
     idx <- match(keys[r], names(cf))
     if (is.na(idx)) {
@@ -2068,6 +2075,7 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
       cluster,
       ci_level,
       test = test,
+      df_resid = if (kr) .kr_ddf(as.numeric(seq_along(cf) == idx), fit, vc),
       estimates = cf,
       cr_test = cr_test
     )
@@ -2109,6 +2117,9 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
       return(spicy_fmt("note_vcov_cr1s", cl))
     }
     return(spicy_fmt("note_vcov_cr", estimator %||% vcov_type, cl))
+  }
+  if (identical(vcov_type, .KR_VCOV)) {
+    return(spicy_str("note_vcov_kenward_roger"))
   }
   vcov_type
 }

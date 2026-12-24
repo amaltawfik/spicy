@@ -106,7 +106,9 @@ every replicate raises \code{spicy_resampling_failed} rather than
 silently reporting a different estimator.
 Quantile regression (\code{quantreg::rq}) uses its own estimator
 family instead (\code{"nid"}, the default, \code{"iid"}, \code{"ker"}, \code{"rank"}
-and \code{"bootstrap"}); see \link{table_regression_robust}. The values each
+and \code{"bootstrap"}); see \link{table_regression_robust}. An \code{lmer()} fit by
+REML also takes \code{"kenward-roger"}, the Kenward-Roger standard errors
+and degrees of freedom; see \link{table_regression_mixed}. The values each
 class accepts are in \emph{Robust SE availability by model class}. With
 \code{nested = TRUE}, the change test of each pair uses the same
 estimator (a Wald test; see \emph{Hierarchical (nested) model
@@ -1758,6 +1760,9 @@ Fisher information (glm).
 \item \code{"CR0"} to \code{"CR3"}: cluster-robust with
 Satterthwaite-corrected df (via \code{\link[clubSandwich:vcovCR]{clubSandwich::vcovCR()}}).
 Requires \code{cluster}.
+\item \code{"kenward-roger"}: the Kenward-Roger adjusted variance and
+degrees of freedom of an \code{lmer()} fit by REML (via
+\code{pbkrtest::vcovAdj()}; see \link{table_regression_mixed}).
 \item \code{"bootstrap"}: nonparametric or cluster bootstrap
 (\code{boot_n} replicates).
 \item \code{"jackknife"}: leave-one-out / leave-one-cluster-out.
@@ -1856,7 +1861,7 @@ values each class accepts, the \code{vcov} column of
    Robust, IV, quantile, panel \tab \code{rq} \tab classical (= nid), nid, iid, ker, rank, bootstrap \cr
    Robust, IV, quantile, panel \tab \code{fixest} \tab classical (the fit's own) \cr
    Robust, IV, quantile, panel \tab \code{plm} \tab classical, CR0-CR3, CR1S (classical only for a between model or a model with random individual and time effects, no CR2 or CR3 for an IV fit, no CR0, CR1, CR2 or CR3 for a weighted within fit) \cr
-   Mixed effects \tab \code{lmerMod} \tab classical, CR0-CR3 \cr
+   Mixed effects \tab \code{lmerMod} \tab classical, CR0-CR3, kenward-roger (no kenward-roger for a fit by ML, with weights or with a structured covariance) \cr
    Mixed effects \tab \code{glmerMod} \tab classical \cr
    Mixed effects \tab \code{glmmTMB} \tab classical, CR0, CR1 (classical only for REML or the ordinal family) \cr
    Mixed effects \tab \code{lme} \tab classical, CR0-CR3 (classical only with contrasts other than the session's) \cr
@@ -2093,7 +2098,8 @@ the quasi families). Under
 \code{"CR0"}-\code{"CR3"}, \code{lm}, \code{glm} (\code{MASS::glm.nb} included),
 \code{lme4::lmer} and \code{nlme::lme} use the HTZ test of
 \code{clubSandwich::Wald_test()}, the small-sample correction of their
-coefficient tests.
+coefficient tests. Under \code{"kenward-roger"}, an \code{lmer} hierarchy uses
+the scaled F of \code{pbkrtest::KRmodcomp()}, on its own denominator df.
 \item \emph{Chi-square}, in a row labeled "Wald \eqn{\chi^2}{chi^2}
 (change)" that replaces the likelihood-ratio row: \eqn{W} on
 \eqn{q} degrees of freedom, the convention of

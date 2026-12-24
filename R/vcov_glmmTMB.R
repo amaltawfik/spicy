@@ -54,7 +54,9 @@
 # support. Shared by the public gate and the compute path; `call` is the
 # function the user called, so the error names it.
 .glmmTMB_refuse_vcov <- function(fit, type, call = rlang::caller_env()) {
-  why <- if (is_reml_glmmTMB_fit(fit)) {
+  why <- if (identical(type, .KR_VCOV)) {
+    c("i" = .kr_lmer_only)
+  } else if (is_reml_glmmTMB_fit(fit)) {
     c(
       "i" = "glmmTMB's sandwich is defined for maximum-likelihood fits only.",
       "i" = "Refit with `REML = FALSE` to use `vcov = \"CR0\"` or `\"CR1\"`."

@@ -1060,7 +1060,14 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
   L[!apply(L, 1L, function(x) all(x == 0)), , drop = FALSE]
 }
 
-.compute_partial_chi2_rows_for_mixed <- function(fit, vcov_matrix = NULL) {
+# `kr_f = TRUE`: the Kenward-Roger F of each term instead of its Wald
+# chi-square, on the same hypothesis (.kr_f_test()), `vcov_matrix` being
+# the adjusted matrix.
+.compute_partial_chi2_rows_for_mixed <- function(
+  fit,
+  vcov_matrix = NULL,
+  kr_f = FALSE
+) {
   fixed_form <- tryCatch(
     if (inherits(fit, "glmmTMB")) {
       stats::formula(fit, fixed.only = TRUE, component = "cond")
@@ -1221,7 +1228,11 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
       if (type3) {
         ref3 <- if (!is.null(ref)) sum3$m %*% ref %*% t(sum3$m)
         w <- .type3_wald(sum3$b, sum3$V, sum3$assign, k, ref3)
-        list(chi2 = w$stat %||% NA_real_, df = w$df %||% length(cols))
+        list(
+          chi2 = w$stat %||% NA_real_,
+          df = w$df %||% length(cols),
+          L = sum3$m[sum3$assign == k, , drop = FALSE]
+        )
       } else {
         .type2_wald(bhat, V, trm, assign_idx, k, ref)
       },
@@ -1229,11 +1240,27 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
     )
     chi2_val <- res$chi2
     df_val <- res$df
-    if (!is.finite(chi2_val)) {
+    kr <- if (kr_f && is.finite(chi2_val)) {
+      .kr_f_test(fit, res$L, vcov_matrix)
+    }
+    if (!is.finite(if (is.null(kr)) chi2_val else kr$p)) {
       .warn_partial_undefined(
-        "partial chi-squared",
+        if (kr_f) "partial F" else "partial chi-squared",
         term_labels[k],
-        .wald_singular_reason
+        if (is.null(kr)) {
+          .wald_singular_reason
+        } else {
+          "its Kenward-Roger F could not be computed"
+        }
+      )
+      next
+    }
+    if (!is.null(kr)) {
+      chi2_cache[[as.character(k)]] <- list(
+        chi2 = kr$f,
+        df = kr$df1,
+        df_residual = kr$df2,
+        p_value = kr$p
       )
       next
     }
@@ -1251,7 +1278,8 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
 # are `asgn`, from the tests `tests` of each term (list(chi2, df, p_value),
 # by term index): one row per coefficient of a tested term, in the frame
 # schema. NULL when no term is tested. Shared by the mixed models and
-# coxph, survreg and polr.
+# coxph, survreg and polr. A test with a `df_residual` is an F, whose rows
+# carry both df.
 .partial_chi2_rows <- function(b, asgn, tests, labels, factor_meta) {
   rows <- list()
   for (i in seq_along(b)) {
@@ -1261,6 +1289,7 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
     if (is.null(eff) || is.na(b[i])) {
       next
     }
+    is_f <- !is.null(eff$df_residual)
     nm <- names(b)[i]
     fmeta <- factor_meta[[nm]]
     rows[[length(rows) + 1L]] <- data.frame(
@@ -1269,7 +1298,7 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
       label = fmeta$factor_level %||% nm,
       factor_level_pos = as.integer(fmeta$factor_level_pos %||% NA_integer_),
       is_ref = FALSE,
-      estimate_type = "partial_chi2",
+      estimate_type = if (is_f) "partial_f" else "partial_chi2",
       estimate = eff$chi2,
       std_error = NA_real_,
       df = as.numeric(eff$df),
@@ -1277,10 +1306,13 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
       p_value = eff$p_value,
       ci_lower = NA_real_,
       ci_upper = NA_real_,
-      test_type = "X2",
+      test_type = if (is_f) "F" else "X2",
       model_term = labels[asgn[i]],
       stringsAsFactors = FALSE
     )
+    if (is_f) {
+      rows[[length(rows)]]$df_residual <- eff$df_residual
+    }
   }
   if (length(rows) == 0L) {
     return(NULL)
@@ -1304,20 +1336,25 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
 # `partial_chi2` or `partial_p` is in show_columns. No-op otherwise. Mirrors the
 # AME-attach helper in regression_ame.R. `vcov_matrix` is the robust
 # matrix of the coefficient rows (NULL under the model-based default).
+# `kr = TRUE` (the Kenward-Roger matrix): `partial_f` adds the F of that
+# method, which `partial_p` takes too unless `partial_chi2` is shown.
 .attach_partial_chi2_to_frame_coefs <- function(
   coefs,
   fit,
   show_columns,
-  vcov_matrix = NULL
+  vcov_matrix = NULL,
+  kr = FALSE
 ) {
-  if (!.wants_term_test(show_columns, "partial_chi2")) {
-    return(coefs)
+  p <- "partial_p" %in% show_columns
+  chi2 <- "partial_chi2" %in% show_columns
+  f <- kr && ("partial_f" %in% show_columns || (p && !chi2))
+  for (is_f in c(if (f) TRUE, if (chi2 || (p && !f)) FALSE)) {
+    rows <- .compute_partial_chi2_rows_for_mixed(fit, vcov_matrix, is_f)
+    if (!is.null(rows)) {
+      coefs <- .rbind_union(coefs, rows)
+    }
   }
-  rows <- .compute_partial_chi2_rows_for_mixed(fit, vcov_matrix)
-  if (is.null(rows) || nrow(rows) == 0L) {
-    return(coefs)
-  }
-  .bind_partial_rows(coefs, rows)
+  coefs
 }
 
 

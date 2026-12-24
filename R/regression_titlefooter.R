@@ -4202,6 +4202,9 @@ build_nested_gam_footer_block_from_frames <- function(
       return(t_df(df))
     }
   }
+  if (identical(vk, .KR_VCOV)) {
+    return(dist("note_dist_t_kenward_roger"))
+  }
   if (cls == "lmerMod" && identical(ci, "satterthwaite")) {
     return(dist("note_dist_t_satterthwaite"))
   }

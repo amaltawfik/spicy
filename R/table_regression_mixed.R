@@ -238,9 +238,12 @@
 #'     `car::Anova()`: a main effect is tested without the interactions
 #'     that contain it. SAS computes its Type II otherwise, so the two
 #'     differ for a main effect that enters an interaction; the Type III
-#'     test reproduces the F of SAS PROC MIXED times its numerator df. `"partial_f"` and the variance-explained partials
-#'     (`"partial_f2"`, `"partial_eta2"`, `"partial_omega2"`) are not
-#'     defined. The AME tokens are available for every engine of the table
+#'     test reproduces the F of SAS PROC MIXED times its numerator df.
+#'     `"partial_f"` is the Kenward-Roger F of each term of an `lmer` fit
+#'     under `vcov = "kenward-roger"`, and is not defined otherwise. The
+#'     variance-explained partials (`"partial_f2"`, `"partial_eta2"`,
+#'     `"partial_omega2"`) are not defined. The AME tokens are available for
+#'     every engine of the table
 #'     above except `glmmTMB` with the ordinal family or fitted by REML,
 #'     whose fixed effects the AME cannot perturb; no column token is
 #'     reserved to mixed models.}
@@ -287,7 +290,8 @@
 #' the coefficients, the row of its Jacobian, and takes the df of that
 #' contrast where the method gives one: the Satterthwaite df of
 #' `lmerTest` under the variance of the fit, of a `CR0` to `CR3`
-#' variance, and the df of the method of an `mmrm` fit. In a linear
+#' variance, the Kenward-Roger df under `vcov = "kenward-roger"`, and the
+#' df of the method of an `mmrm` fit. In a linear
 #' model without interactions, the AME of a predictor or of a factor
 #' level is its coefficient and has the test of its B row. An `lme`
 #' under its own variance takes the smallest containment df among the
@@ -306,6 +310,25 @@
 #' effects at zero (`"zero"`). In a linear mixed model the population-averaged AME
 #' is the AME at zero; with random intercepts only, the three are equal.
 #' The note of the table names the quantity.
+#'
+#' Kenward-Roger inference. `vcov = "kenward-roger"` corrects the variance
+#' of the fixed effects of an `lmer` fit for the estimation of the variance
+#' parameters, and tests each coefficient by t on the denominator degrees
+#' of freedom of the same method (Kenward & Roger 1997), computed by
+#' \pkg{pbkrtest} (Halekoh & Højsgaard 2014). The estimates do not change.
+#' It suits small samples and unbalanced designs. It is asked by `vcov`
+#' and not by `df` because the standard errors change with the degrees of
+#' freedom; a `df` set beside it replaces the distribution of the tests and
+#' keeps the adjusted standard errors. `"partial_chi2"` is the Wald
+#' chi-square of the adjusted variance, and `"partial_f"` the scaled F of
+#' `pbkrtest::KRmodcomp()`, on the hypotheses of `partial_type`. The fit
+#' must be by REML, and nothing is refitted for you. A fit with prior
+#' weights or with a structured covariance (`diag()`, `cs()`, `ar1()`) is
+#' refused, because \pkg{pbkrtest} would compute the values of another
+#' model; so is a model fitted on imputed data. The computation inverts a
+#' matrix with one row and one column per observation, so it can be slow:
+#' on 5,000 rows, less than a second with one grouping factor and several
+#' minutes with two crossed ones.
 #'
 #' Cluster-robust variance. `lmer` and `lme` fits take `"CR0"` to `"CR3"`
 #' from [clubSandwich::vcovCR()], with Satterthwaite degrees of freedom
@@ -343,7 +366,9 @@
 #' Bates 2000, Section 2.4.1), from the engine's own two-model `anova()`.
 #' Under `"CR0"` to `"CR3"`, `lmer` and `lme` hierarchies use the HTZ
 #' test of `clubSandwich::Wald_test()`; under `"CR0"` and `"CR1"`, a
-#' `glmmTMB` hierarchy uses a Wald chi-square. See *Hierarchical (nested)
+#' `glmmTMB` hierarchy uses a Wald chi-square; under `"kenward-roger"`, an
+#' `lmer` hierarchy uses the F of `pbkrtest::KRmodcomp()`. See
+#' *Hierarchical (nested)
 #' model comparison* in [table_regression()].
 #'
 #' @section Fit statistics:
@@ -503,6 +528,10 @@
 #' Johnson, P.C.D. (2014). Extension of Nakagawa & Schielzeth's R2GLMM to
 #' random slopes models. *Methods in Ecology and Evolution*, 5(9),
 #' 944-946. \doi{10.1111/2041-210X.12225}
+#'
+#' Kenward, M.G. & Roger, J.H. (1997). Small sample inference for fixed
+#' effects from restricted maximum likelihood. *Biometrics*, 53(3),
+#' 983-997. \doi{10.2307/2533558}
 #'
 #' Liang, K.-Y. & Zeger, S.L. (1986). Longitudinal data analysis
 #' using generalized linear models. *Biometrika*, 73(1), 13-22.

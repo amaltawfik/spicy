@@ -447,6 +447,9 @@
 #'   \item `"CR0"` to `"CR3"`: cluster-robust with
 #'     Satterthwaite-corrected df (via [clubSandwich::vcovCR()]).
 #'     Requires `cluster`.
+#'   \item `"kenward-roger"`: the Kenward-Roger adjusted variance and
+#'     degrees of freedom of an `lmer()` fit by REML (via
+#'     `pbkrtest::vcovAdj()`; see [table_regression_mixed]).
 #'   \item `"bootstrap"`: nonparametric or cluster bootstrap
 #'     (`boot_n` replicates).
 #'   \item `"jackknife"`: leave-one-out / leave-one-cluster-out.
@@ -735,7 +738,8 @@
 #'     `"CR0"`-`"CR3"`, `lm`, `glm` (`MASS::glm.nb` included),
 #'     `lme4::lmer` and `nlme::lme` use the HTZ test of
 #'     `clubSandwich::Wald_test()`, the small-sample correction of their
-#'     coefficient tests.
+#'     coefficient tests. Under `"kenward-roger"`, an `lmer` hierarchy uses
+#'     the scaled F of `pbkrtest::KRmodcomp()`, on its own denominator df.
 #'   \item *Chi-square*, in a row labeled "Wald \eqn{\chi^2}{chi^2}
 #'     (change)" that replaces the likelihood-ratio row: \eqn{W} on
 #'     \eqn{q} degrees of freedom, the convention of
@@ -993,7 +997,9 @@
 #'   silently reporting a different estimator.
 #'   Quantile regression (`quantreg::rq`) uses its own estimator
 #'   family instead (`"nid"`, the default, `"iid"`, `"ker"`, `"rank"`
-#'   and `"bootstrap"`); see [table_regression_robust]. The values each
+#'   and `"bootstrap"`); see [table_regression_robust]. An `lmer()` fit by
+#'   REML also takes `"kenward-roger"`, the Kenward-Roger standard errors
+#'   and degrees of freedom; see [table_regression_mixed]. The values each
 #'   class accepts are in *Robust SE availability by model class*. With
 #'   `nested = TRUE`, the change test of each pair uses the same
 #'   estimator (a Wald test; see *Hierarchical (nested) model
@@ -3228,7 +3234,8 @@ table_regression <- function(
     models,
     show_columns,
     show_fit_stats,
-    pooled = mi$pooled
+    pooled = mi$pooled,
+    vcov = vcov
   )
   # `partial_type = "III"`: a model with an aliased coefficient is refused,
   # and a factor that interacts with a numeric covariate is said to be

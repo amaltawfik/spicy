@@ -398,9 +398,11 @@
 #
 # Convention of the parentheses: one that begins with "classical only"
 # reduces the cell to `classical` for the fits on which the predicate of
-# the class (.REG_VCOV_CLASSICAL_ONLY) is TRUE; any other parenthesis is a
-# gloss of `classical`, saying what it stands for when the class carries
-# its own variance. .reg_vcov_values() reads the cells.
+# the class (.REG_VCOV_CLASSICAL_ONLY) is TRUE; one that begins with "no "
+# names the values some fits of the class refuse (.REG_VCOV_FIT_REFUSED);
+# any other parenthesis is a gloss of `classical`, saying what it stands
+# for when the class carries its own variance. .reg_vcov_values() reads
+# the cells.
 .REG_VCOV <- c(
   lm = "classical, HC0-HC5, CR0-CR3, CR1S, bootstrap, jackknife",
   glm = "classical, HC0-HC5, CR0-CR3, bootstrap, jackknife",
@@ -424,7 +426,10 @@
     "model with random individual and time effects, no CR2 or CR3 for an ",
     "IV fit, no CR0, CR1, CR2 or CR3 for a weighted within fit)"
   ),
-  lmerMod = "classical, CR0-CR3",
+  lmerMod = paste0(
+    "classical, CR0-CR3, kenward-roger (no kenward-roger for a fit by ML, ",
+    "with weights or with a structured covariance)"
+  ),
   glmerMod = "classical",
   glmmTMB = "classical, CR0, CR1 (classical only for REML or the ordinal family)",
   lme = "classical, CR0-CR3 (classical only with contrasts other than the session's)",
@@ -492,6 +497,9 @@
 # The values of a class cell that some of its fits refuse while keeping
 # the others, as a function of the fit: the parenthesis of the cell.
 .REG_VCOV_FIT_REFUSED <- list(
+  lmerMod = function(fit) {
+    if (!is.null(.kr_refusal_reason(fit))) .KR_VCOV
+  },
   plm = function(fit) {
     if (.plm_is_iv(fit)) {
       c("CR2", "CR3")

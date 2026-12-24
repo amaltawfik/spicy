@@ -774,6 +774,8 @@ nested_empty_pair_row <- function(k) {
 #   * t rows under clubSandwich CR0-CR3 (Satterthwaite per coefficient):
 #     the HTZ test of clubSandwich::Wald_test(), the small-sample
 #     correction of the coefficient tests (Pustejovsky & Tipton 2018).
+#   * t rows under "kenward-roger": the scaled F of pbkrtest::KRmodcomp()
+#     (.kr_f_test()), on its own denominator df.
 #   * z rows: W on q degrees of freedom, chi-square -- the convention of
 #     lmtest::waldtest(test = "Chisq").
 #
@@ -913,6 +915,11 @@ nested_wald_change <- function(fit_prev, fit_curr, frame, vcov, cluster, k) {
     if (!is.null(wt)) {
       return(wt)
     }
+  }
+
+  # The Kenward-Roger F of the block, on its own denominator df.
+  if (identical(spec, .KR_VCOV) && q > 0L) {
+    return(.kr_f_test(fit_curr, diag(length(cf_curr))[idx, , drop = FALSE], V))
   }
 
   df2 <- if (!t_rows) {

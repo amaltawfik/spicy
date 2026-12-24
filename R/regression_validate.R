@@ -263,7 +263,10 @@
   "nid",
   "iid",
   "ker",
-  "rank"
+  "rank",
+  # The Kenward-Roger variance and df of an lmer() fit by REML
+  # (R/vcov_kenward_roger.R).
+  "kenward-roger"
 )
 
 # The vocabulary of the COMPUTE layer, which serves two entry points with
@@ -1627,7 +1630,8 @@ validate_vcov_arg <- function(vcov, models, call = rlang::caller_env()) {
             "Valid scalars: \"classical\", \"HC0\"\u2013\"HC5\", ",
             "\"CR0\"\u2013\"CR3\", \"CR1S\", \"bootstrap\", \"jackknife\", plus ",
             "class-specific estimators (quantile regression: ",
-            "\"nid\" / \"iid\" / \"ker\" / \"rank\")."
+            "\"nid\" / \"iid\" / \"ker\" / \"rank\"; `lmer()`: ",
+            "\"kenward-roger\")."
           )
         ),
         class = "spicy_invalid_input",
@@ -1735,6 +1739,10 @@ validate_vcov_arg <- function(vcov, models, call = rlang::caller_env()) {
           class = "spicy_unsupported_vcov",
           call = call
         )
+      }
+      # An lmer fit by ML, with weights or with a structured covariance.
+      if (identical(vt, .KR_VCOV) && inherits(models[[i]], "lmerMod")) {
+        .kr_refuse_vcov(models[[i]], call = call)
       }
       # GEE fits are refused on principle too: the sandwich IS the
       # fit's own default inference, so spicy's HC* / CR* tokens have
@@ -1916,7 +1924,9 @@ validate_vcov_arg <- function(vcov, models, call = rlang::caller_env()) {
       #     estimators (Efron 1982; Shao & Wu 1989) -- the quantile
       #     objective is not differentiable, so deleting one observation
       #     moves the fit discontinuously.
-      if (inherits(models[[i]], "rq")) {
+      # The Kenward-Roger token has nothing to do with these reasons: it
+      # takes the generic message below.
+      if (inherits(models[[i]], "rq") && !identical(vt, .KR_VCOV)) {
         why_rq <- if (grepl("^HC", vt)) {
           c(
             "i" = paste0(
@@ -2125,6 +2135,9 @@ validate_vcov_arg <- function(vcov, models, call = rlang::caller_env()) {
             "other estimates."
           )
         }
+      }
+      if (identical(vt, .KR_VCOV)) {
+        why <- .kr_lmer_only
       }
       # A bundle of fits is named by its models and the function that
       # fitted them, never by its internal class.
@@ -2633,8 +2646,15 @@ absorbs_fixed_effects <- function(model) {
 # carry `partial_chi2` (their frames declare it in
 # `supports$partial_effect_size`). The term test of a model fitted on
 # imputed data (`pooled`, one per model) is an F whatever the class
-# (R/regression_pool.R).
-.term_test_facts <- function(models, eff_models, pooled = FALSE) {
+# (R/regression_pool.R). An lmer fit under `vcov = "kenward-roger"` carries
+# both: the scaled F of that method, and the Wald chi-square of its
+# adjusted matrix. `vcov`: that of the table, one value or one per model.
+.term_test_facts <- function(
+  models,
+  eff_models,
+  pooled = FALSE,
+  vcov = "classical"
+) {
   owner <- unlist(lapply(seq_along(models), function(i) {
     m <- models[[i]]
     rep(i, if (inherits(m, "spicy_screen")) length(m$fits) else 1L)
@@ -2686,8 +2706,9 @@ absorbs_fixed_effects <- function(model) {
     character(1)
   )
   pooled <- rep_len(pooled, length(models))[owner]
+  kr <- rep_len(unlist(vcov), length(models))[owner] %in% .KR_VCOV
   list(
-    carries_f = disp | lm_fit | (chi2 & pooled),
+    carries_f = disp | lm_fit | (chi2 & (pooled | kr)),
     carries_chi2 = chi2 & !pooled,
     lm = lm_fit,
     bias_reduced = vapply(eff_models, .is_bias_reduced, logical(1)),
@@ -2727,7 +2748,8 @@ absorbs_fixed_effects <- function(model) {
         " is the partial F of an `lm` and of a `glm` whose ",
         "dispersion is estimated (gaussian, Gamma, inverse Gaussian, ",
         "Tweedie, `negative.binomial(theta)` fitted by `glm()`, the quasi ",
-        "families), the F that `anova(reduced, full, test = \"F\")` reports."
+        "families), the F that `anova(reduced, full, test = \"F\")` reports, ",
+        "and of an `lmer()` fit under `vcov = \"kenward-roger\"`."
       )
     } else {
       paste0(
@@ -3125,6 +3147,7 @@ validate_class_appropriate_tokens <- function(
   show_columns,
   show_fit_stats,
   pooled = FALSE,
+  vcov = "classical",
   call = rlang::caller_env()
 ) {
   # TRUE "all" over the model set, not the historical any/any proxy:
@@ -3164,7 +3187,7 @@ validate_class_appropriate_tokens <- function(
   # The term-level test facts, once per fit and only when a partial token
   # is requested (summary() per glm).
   facts <- if (any(.PARTIAL_ES_TOKENS %in% show_columns)) {
-    .term_test_facts(models, eff_models, pooled)
+    .term_test_facts(models, eff_models, pooled, vcov)
   }
   # glm / feglm fits whose dispersion is estimated: their nested test is
   # the F test of anova(), carried by f_change, and not a chi-square.

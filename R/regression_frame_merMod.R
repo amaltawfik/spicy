@@ -91,7 +91,8 @@ as_regression_frame.lmerMod <- function(
     coefs,
     fit,
     show_columns,
-    vcov_matrix = vc
+    vcov_matrix = vc,
+    kr = identical(vcov, .KR_VCOV)
   )
   coefs <- .attach_beta_to_frame_coefs(
     coefs,
@@ -116,6 +117,10 @@ as_regression_frame.lmerMod <- function(
   # model-based label set by .merMod_info()).
   if (!.is_model_vcov(vcov)) {
     info$vcov_label <- .robust_vcov_label(vcov, cluster_name %||% NA_character_)
+  }
+  if (identical(vcov, .KR_VCOV)) {
+    # Slow to compute: kept for the change test of a hierarchy.
+    info$vcov_matrix <- vc
   }
   # Phase 7c16: exp() transform for non-identity links. lmer is
   # Gaussian-identity by construction, so this is a no-op for the

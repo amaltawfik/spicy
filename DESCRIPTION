@@ -98,6 +98,7 @@ Suggests:
     officer,
     openxlsx2,
     parameters,
+    pbkrtest,
     pdftools,
     performance (>= 0.12.1),
     plm (>= 2.6-6),

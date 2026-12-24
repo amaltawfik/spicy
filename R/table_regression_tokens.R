@@ -22,7 +22,8 @@
 #'   \item Degrees of freedom: `"df"`, those of each coefficient's t
 #'     test, the `df` of `tidy()`. They can differ from row to row: the
 #'     Satterthwaite df of a cluster-robust `vcov = "CR2"` or of an
-#'     `lmerTest` fit, the containment df of an `lme` fit. A whole df
+#'     `lmerTest` fit, the Kenward-Roger df, the containment df of an `lme`
+#'     fit. A whole df
 #'     prints without decimals, another with one (`1.9`). A z test leaves
 #'     its cell blank, and so does a model of z tests beside one of t
 #'     tests; the token is refused when no model of the table has a t
@@ -126,7 +127,9 @@
 #'     under a robust variance: they are functions of the sums of
 #'     squares, which the variance estimator does not change.
 #'     For the mixed models, `"partial_chi2"` is the Wald chi-square
-#'     of the same hypothesis; see [table_regression_mixed]. Rendered as `value (df)` to
+#'     of the same hypothesis, and `"partial_f"` the Kenward-Roger F of
+#'     an `lmer` fit under `vcov = "kenward-roger"`; see
+#'     [table_regression_mixed]. Rendered as `value (df)` to
 #'     disambiguate factor terms (k-1 df) from numeric terms (1 df),
 #'     and the partial F as `F (q, df)` with both of its degrees of
 #'     freedom, `3.45 (2, 28)`, as Stata and SAS report them: each cell

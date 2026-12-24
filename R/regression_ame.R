@@ -3873,7 +3873,8 @@ extract_ame_glm <- function(
 
 # The fits whose upstream package gives the df of any contrast L'b, the
 # AME being the contrast of its Jacobian row (decision of 2026-12-18):
-# lmerTest's Satterthwaite df under the variance of the fit, mmrm's df
+# lmerTest's Satterthwaite df under the variance of the fit, pbkrtest's
+# Kenward-Roger df under the variance of that name, mmrm's df
 # of the method of the fit, clubSandwich's Satterthwaite df under CR0 to
 # CR3 (the rule of an lm; "plm" for a panel fit, on the object its
 # variance was computed on). NULL keeps .ame_rows_min_df(), the
@@ -3896,6 +3897,8 @@ extract_ame_glm <- function(
     } else if (inherits(fit, "plm")) {
       "plm"
     }
+  } else if (identical(vcov_type, .KR_VCOV)) {
+    "pbkrtest"
   } else if (inherits(fit, "lmerModLmerTest") && .is_model_vcov(vcov_type)) {
     "lmerTest"
   }
@@ -3912,6 +3915,13 @@ extract_ame_glm <- function(
       function(l) {
         lmerTest::contest1D(fit, l, ddf = "Satterthwaite")$df
       }
+    ),
+    pbkrtest = apply(
+      J[, colnames(vc), drop = FALSE],
+      1L,
+      .kr_ddf,
+      fit = fit,
+      V = vc
     ),
     mmrm = apply(J[, names(stats::coef(fit)), drop = FALSE], 1L, function(l) {
       mmrm::df_1d(fit, l)$df

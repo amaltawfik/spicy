@@ -23,7 +23,8 @@ atomic tokens; see \code{show_columns} below.
 \item Degrees of freedom: \code{"df"}, those of each coefficient's t
 test, the \code{df} of \code{tidy()}. They can differ from row to row: the
 Satterthwaite df of a cluster-robust \code{vcov = "CR2"} or of an
-\code{lmerTest} fit, the containment df of an \code{lme} fit. A whole df
+\code{lmerTest} fit, the Kenward-Roger df, the containment df of an \code{lme}
+fit. A whole df
 prints without decimals, another with one (\code{1.9}). A z test leaves
 its cell blank, and so does a model of z tests beside one of t
 tests; the token is refused when no model of the table has a t
@@ -125,7 +126,9 @@ The variance-explained partials of an \code{lm} keep the classical F
 under a robust variance: they are functions of the sums of
 squares, which the variance estimator does not change.
 For the mixed models, \code{"partial_chi2"} is the Wald chi-square
-of the same hypothesis; see \link{table_regression_mixed}. Rendered as \code{value (df)} to
+of the same hypothesis, and \code{"partial_f"} the Kenward-Roger F of
+an \code{lmer} fit under \code{vcov = "kenward-roger"}; see
+\link{table_regression_mixed}. Rendered as \code{value (df)} to
 disambiguate factor terms (k-1 df) from numeric terms (1 df),
 and the partial F as \code{F (q, df)} with both of its degrees of
 freedom, \code{3.45 (2, 28)}, as Stata and SAS report them: each cell
