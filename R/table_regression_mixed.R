@@ -170,7 +170,9 @@
 #'     `"refit"` refits the model on z-scored data with its random
 #'     structure, the one approach that is well posed for a mixed model,
 #'     since the marginal SD(y) has no unique decomposition across levels.
-#'     The methods it replaces come with a `spicy_fallback` warning. The
+#'     The outcome is z-scored for a Gaussian or Student model with the
+#'     identity link; under any other family or link only the predictors
+#'     are. The methods it replaces come with a `spicy_fallback` warning. The
 #'     \eqn{\beta}{beta} rows take the reference distribution of their B
 #'     rows, so B and \eqn{\beta}{beta} carry the same p-value, and a robust
 #'     `vcov` is applied to the refit too. The variables of the fixed and

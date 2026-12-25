@@ -866,12 +866,12 @@ extract_beta_rows <- function(
     return(.refit_declined("data")) # the data of the fit cannot be found
   }
 
-  # Identify the response variable -- non-Gaussian families (binomial,
-  # poisson, ...) require y bounded / integer-valued, so we standardize
-  # PREDICTORS ONLY for them. Gaussian / identity-link standardizes
-  # both response and predictors (Cohen et al. 2003 / Gelman 2008).
-  fam <- tryCatch(stats::family(fit), error = function(e) NULL)
-  is_gaussian <- is.null(fam) || identical(fam$family, "gaussian")
+  # The response is z-scored with the predictors for a linear model only
+  # (Cohen et al. 2003 / Gelman 2008): under another family y is bounded
+  # or integer-valued, and under a log link it is positive.
+  scale_y <- .std_scales_outcome(
+    tryCatch(stats::family(fit), error = function(e) NULL)
+  )
   response_var <- tryCatch(
     as.character(stats::formula(fit)[[2L]]),
     error = function(e) NA_character_
@@ -919,7 +919,7 @@ extract_beta_rows <- function(
     ) {
       next # skip matrix columns (poly/ns bases, cbind() responses)
     }
-    if (!is_gaussian && identical(nm, response_var)) {
+    if (!scale_y && identical(nm, response_var)) {
       next
     } # skip y on glmm
     sd_x <- if (is.null(sw)) {
@@ -1142,7 +1142,7 @@ extract_beta_rows <- function(
       stringsAsFactors = FALSE
     )
   })
-  list(coefs_beta = do.call(rbind, rows), standardized_outcome = is_gaussian)
+  list(coefs_beta = do.call(rbind, rows), standardized_outcome = scale_y)
 }
 
 

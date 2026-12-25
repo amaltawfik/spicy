@@ -59,6 +59,69 @@ test_that("the outcome is standardized for a linear model only", {
     methods = c("refit", .SO_ALGEBRAIC),
     tolerance = 1e-5
   ),
+  lmer = list(
+    fit = function(d) lme4::lmer(y ~ x + f + (1 | g), d),
+    scaled = TRUE,
+    pkgs = "lme4",
+    methods = "refit",
+    tolerance = 1e-4
+  ),
+  lme = list(
+    fit = function(d) nlme::lme(y ~ x + f, random = ~ 1 | g, data = d),
+    scaled = TRUE,
+    pkgs = "nlme",
+    methods = "refit",
+    tolerance = 1e-4
+  ),
+  glmer_log = list(
+    fit = function(d) {
+      lme4::glmer(
+        y ~ x + f + (1 | g),
+        d,
+        family = stats::gaussian("log"),
+        start = list(fixef = c(0.6, 0.2, 0.3))
+      )
+    },
+    scaled = FALSE,
+    pkgs = "lme4",
+    methods = "refit",
+    tolerance = 1e-3
+  ),
+  glmmTMB = list(
+    fit = function(d) glmmTMB::glmmTMB(y ~ x + f + (1 | g), d),
+    scaled = TRUE,
+    pkgs = "glmmTMB",
+    methods = "refit",
+    tolerance = 1e-4
+  ),
+  # The z-scored outcome is negative on half of the rows: no such refit
+  # starts under a log link.
+  glmmTMB_log = list(
+    fit = function(d) {
+      glmmTMB::glmmTMB(
+        y ~ x + f + (1 | g),
+        d,
+        family = stats::gaussian("log")
+      )
+    },
+    scaled = FALSE,
+    pkgs = "glmmTMB",
+    methods = "refit",
+    tolerance = 1e-4
+  ),
+  glmmTMB_t = list(
+    fit = function(d) {
+      glmmTMB::glmmTMB(
+        y ~ x + f + (1 | g),
+        d,
+        family = glmmTMB::t_family()
+      )
+    },
+    scaled = TRUE,
+    pkgs = "glmmTMB",
+    methods = "refit",
+    tolerance = 1e-3
+  ),
   stan_glm = list(
     fit = function(d) {
       .stan_cached_fit("so_stan_id", .STAN_CACHE_PKGS_RSTANARM, function() {
