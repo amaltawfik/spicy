@@ -459,9 +459,9 @@ as_regression_frame.brmsfit <- function(
 # Per-coefficient algebraic scale factors for the Bayesian beta rows,
 # via the same single-source helper as the lm / glm engines
 # (.algebraic_scale_factors), mapped onto the frame's coefficient
-# order by design-column name. Gaussian fits divide by sd(y) (the lm
-# convention); every other family standardizes predictors only on the
-# link scale (the glm convention, sd_y_div = 1).
+# order by design-column name. Gaussian and Student fits with the identity
+# link divide by sd(y) (.std_scales_outcome()); every other family or link
+# standardizes the predictors only (sd_y_div = 1).
 .stan_beta_scale_factors <- function(fit, coef_names, method) {
   is_brms <- inherits(fit, "brmsfit")
   if (is_brms) {
@@ -554,8 +554,7 @@ as_regression_frame.brmsfit <- function(
   if (!is.null(sw) && !is.null(rows)) {
     sw$w <- sw$w[rows]
   }
-  fam <- .stan_family(fit)
-  sd_y_div <- if (identical(fam$family, "gaussian")) {
+  sd_y_div <- if (.std_scales_outcome(.stan_family(fit))) {
     y <- if (is_brms) {
       # model.frame(brmsfit) is the raw data frame with no terms
       # attribute, so model.response() cannot work; read the response
@@ -584,7 +583,7 @@ as_regression_frame.brmsfit <- function(
       spicy_abort(
         c(
           paste0(
-            "Standardized coefficients for a Gaussian Bayesian ",
+            "Standardized coefficients for a linear Bayesian ",
             "fit need the numeric response to compute sd(y), ",
             "which could not be recovered."
           ),
@@ -1105,13 +1104,10 @@ as_regression_frame.brmsfit <- function(
     }
     coefs <- rbind(coefs, beta_rows)
     # What the note says of the betas: `.stan_beta_scale_factors()` divides
-    # by SD(Y) for this family only.
+    # by SD(Y) under the same condition.
     attr(coefs, "beta_extras") <- list(
       standardized_used = std,
-      standardized_outcome = identical(
-        .stan_family(fit)$family,
-        "gaussian"
-      )
+      standardized_outcome = .std_scales_outcome(.stan_family(fit))
     )
   }
 

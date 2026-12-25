@@ -58,9 +58,10 @@ and standard-formula \code{brm()} models, whose design matrix is recovered
 through \pkg{insight}. They are exact affine rescales of the
 link-scale summaries: the median, MAD SD and credible bounds all
 scale by the same positive SD ratio, and the beta stays on the link
-scale under \code{exponentiate = TRUE}. The Gaussian family divides by
-SD(y); every other family standardizes the predictors only, the
-frequentist \code{glm} convention. The scale factors do not depend on the
+scale under \code{exponentiate = TRUE}. A Gaussian or Student model with
+the identity link divides by SD(y); any other family or link
+standardizes the predictors only, its coefficients being on the
+scale of the link. The scale factors do not depend on the
 engine, so the same model fitted with rstanarm or brms gets the same
 betas up to sampling noise. See
 \ifelse{html}{\out{<a href="#sec-what-is-refused-and-why">What is refused, and why</a>}}{\emph{What is refused, and why}} for the other cases.}

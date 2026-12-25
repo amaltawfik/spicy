@@ -88,6 +88,20 @@ strip_formula_env <- function(formula) {
   if (is.null(dim(x))) one(x) else apply(x, 2, one)
 }
 
+# Does the outcome enter the standardization of a model of this family?
+# Only when the coefficients are on its scale: a Gaussian or Student model
+# with the identity link ("student" in brms, "t" in glmmTMB). Under
+# another link the coefficients are on the scale of the link, where
+# dividing by SD(Y) has no meaning and where a model of the z-scored
+# outcome is another model: only the predictors are standardized. `fam`
+# is a family, or NULL for a linear model that carries none.
+.std_scales_outcome <- function(fam) {
+  is.null(fam) ||
+    (fam$family %in%
+      c("gaussian", "student", "t") &&
+      identical(fam$link, "identity"))
+}
+
 # The offset of a standardized refit, by value. An `offset =` argument
 # lives in the "(offset)" column of the model frame, an `offset()` term of
 # the formula in a column named after it. Both are summed, as the fit
