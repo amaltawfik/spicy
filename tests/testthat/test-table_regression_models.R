@@ -274,8 +274,13 @@ test_that("every family page shows the nine arguments the class decides", {
     expect_setequal(head(args, -length(.REG_PAGE_ARGS)), own)
   }
   # Under Arguments, each entry calls the renderer of its own family.
+  # An installed package has an R/ folder too (the lazy-load database),
+  # so test for a source file itself, as covr runs the installed copy.
   src <- testthat::test_path("..", "..", "R")
-  skip_if_not(dir.exists(src), "R sources not in this tree")
+  skip_if_not(
+    file.exists(file.path(src, "table_regression_models.R")),
+    "package sources not available"
+  )
   for (fam in names(.REG_FAMILY_PAGE)) {
     page <- readLines(
       file.path(src, paste0(.REG_FAMILY_PAGE[[fam]], ".R")),
