@@ -735,3 +735,27 @@ test_that("a constant kept outside the data of with() leaves the AME right", {
     expect_equal(got, ame(eval(with_data)), tolerance = 1e-6)
   }
 })
+
+test_that("a threshold term before its variable does not take its column", {
+  skip_on_cran()
+  skip_if_no_adc()
+  skip_if_not_installed("mgcv")
+  # The model frame holds `I(x > 0.2)` and x: insight names both x, and the
+  # slope of x was the effect of the threshold.
+  calls <- list(
+    quote(lm(y ~ z + I(x > 0.2) + x, data = d_gone)),
+    quote(glm(yb ~ z + I(x > 0.2) + x, binomial, data = d_gone)),
+    quote(mgcv::gam(y ~ z + I(x > 0.2) + x, data = d_gone))
+  )
+  for (cl in calls) {
+    r <- adc_gone(cl)
+    expect_true("spicy_undefined_stat" %in% r$gone$warnings)
+    expect_true(is.na(r$gone$ame[["x NA"]]))
+    expect_false(is.na(r$gone$ame[["z NA"]]))
+    expect_equal(r$gone$ame, r$there$ame, tolerance = 1e-6)
+  }
+  # The same column gives the slope of a variable entered twice.
+  r <- adc_gone(quote(lm(y ~ z + I(x^2) + x, data = d_gone)))
+  expect_false(anyNA(r$gone$ame[c("x NA", "z NA")]))
+  expect_equal(r$gone$ame, r$there$ame, tolerance = 1e-6)
+})

@@ -2658,6 +2658,33 @@ extract_ame_glm <- function(
   NULL
 }
 
+# `data`, read by insight in the model frame of `fit`, with the columns
+# the frame holds under their own name. insight names the column of
+# `I(w > m)` after `w`: written before the term `w`, it took its place,
+# and the AME of `w` was the effect of the threshold. NULL when no column
+# was replaced.
+.ame_frame_own_columns <- function(fit, data) {
+  mf <- tryCatch(stats::model.frame(fit), error = function(e) NULL)
+  if (
+    !isTRUE(attr(data, "spicy_model_frame")) ||
+      !is.data.frame(mf) ||
+      nrow(mf) != nrow(data)
+  ) {
+    return(NULL)
+  }
+  taken <- Filter(
+    function(v) {
+      !isTRUE(all.equal(data[[v]], mf[[v]], check.attributes = FALSE))
+    },
+    intersect(names(data), names(mf))
+  )
+  if (length(taken) == 0L) {
+    return(NULL)
+  }
+  data[taken] <- mf[taken]
+  data
+}
+
 .HINT_REFIT_WITH_DATA <-
   "Refit the model with its variables in a data frame, `data =`."
 
@@ -2679,6 +2706,12 @@ extract_ame_glm <- function(
       utils::packageVersion("marginaleffects") < "1.0.0"
   ) {
     return(out)
+  }
+  own <- .ame_frame_own_columns(fit, data)
+  if (!is.null(own)) {
+    fit <- marginaleffects::set_modeldata(fit, own)
+    out <- list(fit = fit, data = own, why = .ame_data_check(fit, own))
+    why <- out$why
   }
   cl <- tryCatch(stats::getCall(fit), error = function(e) NULL)
   d_env <- .ame_formula_env_data(fit)
@@ -2875,6 +2908,7 @@ extract_ame_glm <- function(
       if (is.data.frame(mf_gam)) {
         attr(mf_gam, "spicy_from_frame") <- TRUE
         attr(mf_gam, "spicy_model_frame") <- TRUE
+        mf_gam <- .ame_frame_own_columns(fit, mf_gam) %||% mf_gam
         fit_ame <- marginaleffects::set_modeldata(fit, mf_gam)
       }
     }
