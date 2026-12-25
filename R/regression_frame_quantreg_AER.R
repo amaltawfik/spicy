@@ -455,7 +455,10 @@ as_regression_frame.ivreg <- function(
   model_id = "M1",
   ...
 ) {
-  .check_AER_available()
+  # ivreg::ivreg() gives the same class: its own package has the methods.
+  if (!spicy_ns_loaded("ivreg")) {
+    .check_AER_available()
+  }
 
   coefs <- .ivreg_coefs(fit, ci_level = ci_level)
   # HC0 / HC1 and CR0-CR3 / CR1S, as for an lm (Satterthwaite df under

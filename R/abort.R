@@ -650,6 +650,10 @@ spicy_pkg_available <- function(pkg) {
   requireNamespace(pkg, quietly = TRUE)
 }
 
+spicy_ns_loaded <- function(pkg) {
+  isNamespaceLoaded(pkg)
+}
+
 # The version of a loaded namespace, the code that runs (a library updated
 # during the session can hold another one on disk). Same indirection as
 # above, so the tests can simulate an old version.
