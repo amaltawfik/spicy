@@ -36,7 +36,7 @@ test_that("the outcome is standardized for a linear model only", {
 })
 
 # One line per model: the fit, whether its beta divides by SD(Y), the
-# methods it takes, the tolerance (a refit meets the algebraic value within
+# response as the model sees it (y when not given), the methods it takes, the tolerance (a refit meets the algebraic value within
 # the convergence of its optimizer).
 .SO_ALGEBRAIC <- c("posthoc", "basic", "smart")
 .SO_MODELS <- list(
@@ -45,6 +45,11 @@ test_that("the outcome is standardized for a linear model only", {
     scaled = TRUE,
     methods = c("refit", .SO_ALGEBRAIC),
     tolerance = 1e-8
+  ),
+  lm_log_y = list(
+    fit = function(d) stats::lm(log(y) ~ x + f, d),
+    scaled = TRUE,
+    outcome = function(d) log(d$y)
   ),
   glm_log = list(
     fit = function(d) {
@@ -138,6 +143,23 @@ test_that("the outcome is standardized for a linear model only", {
     scaled = TRUE,
     pkgs = c("rstanarm", "posterior")
   ),
+  stan_glm_log_y = list(
+    fit = function(d) {
+      .stan_cached_fit("so_stan_log_y", .STAN_CACHE_PKGS_RSTANARM, function() {
+        rstanarm::stan_glm(
+          log(y) ~ x + f,
+          data = .so_data(),
+          chains = 2,
+          iter = 2000,
+          refresh = 0,
+          seed = 1
+        )
+      })
+    },
+    scaled = TRUE,
+    outcome = function(d) log(d$y),
+    pkgs = c("rstanarm", "posterior")
+  ),
   stan_glm_log = list(
     fit = function(d) {
       .stan_cached_fit("so_stan_log", .STAN_CACHE_PKGS_RSTANARM, function() {
@@ -154,6 +176,24 @@ test_that("the outcome is standardized for a linear model only", {
     },
     scaled = FALSE,
     pkgs = c("rstanarm", "posterior")
+  ),
+  brm_log_y = list(
+    fit = function(d) {
+      .stan_cached_fit("so_brm_log_y", .STAN_CACHE_PKGS_BRMS, function() {
+        brms::brm(
+          log(y) ~ x + f,
+          data = .so_data(),
+          chains = 2,
+          iter = 2000,
+          refresh = 0,
+          seed = 1,
+          backend = "rstan"
+        )
+      })
+    },
+    scaled = TRUE,
+    outcome = function(d) log(d$y),
+    pkgs = c("brms", "insight", "posterior")
   ),
   brm_log = list(
     fit = function(d) {
@@ -224,7 +264,8 @@ for (id in names(.SO_MODELS)) {
     }
     d <- .so_data()
     fit <- model$fit(d)
-    sd_y <- if (model$scaled) stats::sd(d$y) else 1
+    outcome <- model$outcome %||% function(d) d$y
+    sd_y <- if (model$scaled) stats::sd(outcome(d)) else 1
     for (method in model$methods %||% .SO_ALGEBRAIC) {
       tab <- table_regression(
         fit,
