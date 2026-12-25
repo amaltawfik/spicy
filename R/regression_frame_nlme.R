@@ -97,6 +97,7 @@ as_regression_frame.lme <- function(
     model_id = model_id
   )
   info$extras$ame_contrast_df <- ame_contrast
+  info$extras <- c(info$extras, attr(coefs, "beta_extras"))
   if (!.is_model_vcov(vcov)) {
     info$vcov_label <- .robust_vcov_label(vcov, cluster_name %||% NA_character_)
   }

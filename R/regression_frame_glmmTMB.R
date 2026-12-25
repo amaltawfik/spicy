@@ -161,6 +161,7 @@ as_regression_frame.glmmTMB <- function(
       model_id = model_id,
       vc = vc
     )
+    info$extras <- c(info$extras, attr(coefs, "beta_extras"))
     if (!.is_model_vcov(vcov)) {
       info$vcov_label <- .robust_vcov_label(
         vcov,

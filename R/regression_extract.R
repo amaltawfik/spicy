@@ -335,6 +335,7 @@ extract_lm_phase1 <- function(
 
   # ---- Standardized beta rows (Step 4) ---------------------------------------
   standardized_used <- NA_character_
+  standardized_outcome <- NA
   if (!identical(standardized, "none")) {
     beta_rows <- extract_beta_rows(
       fit = fit,
@@ -348,6 +349,7 @@ extract_lm_phase1 <- function(
       outcome = outcome
     )
     standardized_used <- attr(beta_rows, "used_method") %||% standardized
+    standardized_outcome <- attr(beta_rows, "standardized_outcome")
     coefs_long <- rbind(coefs_long, beta_rows)
   }
 
@@ -497,8 +499,10 @@ extract_lm_phase1 <- function(
       if (partial_wald) "wald" else "classical"
     },
     # Standardization method ACTUALLY applied ("posthoc" after a refit
-    # fallback); the footer discloses the difference.
-    standardized_used = standardized_used
+    # fallback), and whether it standardizes the outcome; the footer
+    # discloses both.
+    standardized_used = standardized_used,
+    standardized_outcome = standardized_outcome
   )
 }
 

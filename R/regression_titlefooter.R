@@ -1049,15 +1049,6 @@ build_ame_quantity_footer_block_from_frames <- function(
   )
 }
 
-# Whether `standardized = "refit"` or `"posthoc"` standardizes the outcome
-# of `fit`: a linear model (lm, a Gaussian mixed model or Bayesian fit)
-# yes, a generalized one no, nor a Gaussian glm() (standardize_glm()).
-.beta_scales_outcome <- function(fit) {
-  family <- tryCatch(stats::family(fit)$family, error = function(e) "gaussian")
-  identical(family, "gaussian") &&
-    (!inherits(fit, "glm") || inherits(fit, "stanreg"))
-}
-
 # The sentences of footer themes, ready for the paragraph of the general
 # note: the empty themes dropped, and a theme that gives one sentence per
 # model ("Model 1: ...." on a line of its own) run into the paragraph,
@@ -2609,27 +2600,34 @@ build_abbreviations_footer_block_from_frames <- function(
   # where its basic beta is 0.123 on the same fit). A disambiguation, kept
   # under every rule: the gloss names the method by its formula. "refit"
   # and "posthoc" standardize the outcome of a linear model and leave that
-  # of a generalized one on its scale: each has a gloss for both.
-  beta_keys <- switch(
-    standardized,
-    refit = c(xy = "note_beta_refit", x = "note_beta_refit_x"),
-    posthoc = c(xy = "note_beta_posthoc", x = "note_beta_posthoc_x"),
-    basic = c(xy = "note_beta_basic"),
-    smart = c(xy = "note_beta_smart"),
-    pseudo = c(xy = "note_beta_pseudo"),
-    NULL
+  # of a generalized one on its scale: each has a gloss for both. The
+  # scale of the outcome is the one the computation recorded in the frame.
+  beta_keys <- c(
+    refit = "note_beta_refit",
+    refit_x = "note_beta_refit_x",
+    posthoc = "note_beta_posthoc",
+    posthoc_x = "note_beta_posthoc_x",
+    basic = "note_beta_basic",
+    smart = "note_beta_smart",
+    pseudo = "note_beta_pseudo"
   )
+  if (!standardized %in% names(beta_keys)) {
+    beta_keys <- NULL
+  }
   beta_kind <- vapply(
     frames,
     function(f) {
       if (!any(f$coefs$estimate_type %in% "beta")) {
-        NA_character_
-      } else if (
-        "x" %in% names(beta_keys) && !.beta_scales_outcome(attr(f, "fit"))
+        return(NA_character_)
+      }
+      x_only <- paste0(standardized, "_x")
+      if (
+        isFALSE(f$info$extras$standardized_outcome) &&
+          x_only %in% names(beta_keys)
       ) {
-        "x"
+        x_only
       } else {
-        "xy"
+        standardized
       }
     },
     character(1)

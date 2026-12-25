@@ -796,6 +796,8 @@ extract_beta_rows <- function(
   # Thread the method actually applied (refit may fall back to posthoc)
   # up to the extract so the footer can disclose the fallback.
   attr(out, "used_method") <- attr(std_table, "used_method")
+  # And whether the betas are on the scale of a standardized outcome.
+  attr(out, "standardized_outcome") <- !inherits(fit, "glm")
   out
 }
 
@@ -815,7 +817,7 @@ extract_beta_rows <- function(
 # on the standardized data, leaving the random structure to absorb its
 # share of variance.
 #
-# Returns a list(coefs_beta = data.frame, used_method = "refit") or NULL
+# Returns a list(coefs_beta = data.frame, standardized_outcome) or NULL
 # when the refit cannot be built; before returning NULL it signals the
 # reason as a `spicy_refit_declined` condition (.refit_declined()), which
 # .attach_beta_to_frame_coefs() turns into its warning. Under a robust
@@ -1126,7 +1128,7 @@ extract_beta_rows <- function(
       stringsAsFactors = FALSE
     )
   })
-  list(coefs_beta = do.call(rbind, rows), used_method = "refit")
+  list(coefs_beta = do.call(rbind, rows), standardized_outcome = is_gaussian)
 }
 
 
@@ -1410,7 +1412,9 @@ extract_beta_rows <- function(
 # engine). All four mixed-effects methods (lmer / glmer / glmmTMB /
 # lme) currently support only the "refit" method; other choices fall
 # back to refit with a spicy_fallback warning. `vcov_type` / `cluster`
-# are the estimator of the coefficient rows, applied to the refit.
+# are the estimator of the coefficient rows, applied to the refit. The
+# attribute `beta_extras` of the result, which the callers add to
+# `info$extras`, tells the note how the betas were computed.
 .attach_beta_to_frame_coefs <- function(
   coefs,
   fit,
@@ -1498,5 +1502,9 @@ extract_beta_rows <- function(
     beta_rows[[col]] <- coefs[[col]][NA_integer_] # nocov (beta_rows already carries the full coefs schema)
   }
   beta_rows <- beta_rows[, colnames(coefs), drop = FALSE]
-  rbind(coefs, beta_rows)
+  out <- rbind(coefs, beta_rows)
+  attr(out, "beta_extras") <- list(
+    standardized_outcome = res$standardized_outcome
+  )
+  out
 }

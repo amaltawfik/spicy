@@ -113,6 +113,7 @@ as_regression_frame.lmerMod <- function(
     re_ci = re_ci
   )
   info$extras$ame_contrast_df <- ame_contrast
+  info$extras <- c(info$extras, attr(coefs, "beta_extras"))
   # Footer names the robust estimator actually applied (overrides the
   # model-based label set by .merMod_info()).
   if (!.is_model_vcov(vcov)) {
@@ -203,6 +204,7 @@ as_regression_frame.glmerMod <- function(
     model_id = model_id,
     re_ci = re_ci
   )
+  info$extras <- c(info$extras, attr(coefs, "beta_extras"))
   # Phase 7c16: exp() on the B / beta rows for non-identity links
   # (e.g. binomial logit -> OR, poisson log -> IRR). Delta-method on
   # SE; CI bounds exponentiated. AME rows pass through unchanged.

@@ -93,6 +93,7 @@ as_regression_frame.stanreg <- function(
     exponentiate = exp_self,
     standardized = standardized
   )
+  beta_extras <- attr(coefs, "beta_extras")
   coefs <- .stan_attach_ame(coefs, fit, ci_level, show_columns, hdi = use_hdi)
   info <- .stan_info(
     fit,
@@ -113,6 +114,7 @@ as_regression_frame.stanreg <- function(
     hdi = use_hdi,
     exp_applied = exp_self
   )
+  info$extras <- c(info$extras, beta_extras)
 
   new_regression_frame(coefs, info, fit)
 }
@@ -186,6 +188,7 @@ as_regression_frame.brmsfit <- function(
     exponentiate = exp_self,
     standardized = standardized
   )
+  beta_extras <- attr(coefs, "beta_extras")
   coefs <- .stan_attach_ame(coefs, fit, ci_level, show_columns, hdi = use_hdi)
   info <- .stan_info(
     fit,
@@ -206,6 +209,7 @@ as_regression_frame.brmsfit <- function(
     hdi = use_hdi,
     exp_applied = exp_self
   )
+  info$extras <- c(info$extras, beta_extras)
 
   new_regression_frame(coefs, info, fit)
 }
@@ -1100,6 +1104,14 @@ as_regression_frame.brmsfit <- function(
       beta_rows <- rbind(beta_rows, beta_ref)
     }
     coefs <- rbind(coefs, beta_rows)
+    # What the note says of the betas: `.stan_beta_scale_factors()` divides
+    # by SD(Y) for this family only.
+    attr(coefs, "beta_extras") <- list(
+      standardized_outcome = identical(
+        .stan_family(fit)$family,
+        "gaussian"
+      )
+    )
   }
 
   coefs

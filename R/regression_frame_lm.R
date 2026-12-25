@@ -371,6 +371,7 @@ as_regression_frame.glm <- function(fit, ...) {
     exp_header = legacy$exp_header %||% NA_character_,
     boot_n_valid = legacy$boot_n_valid %||% NA_integer_,
     standardized_used = legacy$standardized_used %||% NA_character_,
+    standardized_outcome = legacy$standardized_outcome %||% NA,
     partial_chi2_test = legacy$partial_chi2_test,
     partial_f_test = legacy$partial_f_test
   )

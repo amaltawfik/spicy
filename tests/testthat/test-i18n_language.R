@@ -1590,22 +1590,6 @@ test_that("the legend says the outcome of a glm is not standardized", {
   )
 })
 
-test_that("a Gaussian mixed model standardizes its outcome, a logistic one not", {
-  skip_on_cran()
-  skip_if_not_installed("lme4")
-  d <- .class_fixture_data()
-  expect_true(.beta_scales_outcome(lme4::lmer(y ~ x + (1 | g), d)))
-  expect_false(.beta_scales_outcome(
-    lme4::glmer(yb ~ x + (1 | id), d, family = binomial)
-  ))
-  # A Gaussian glm() keeps its outcome; the class of a stan_glm() fit,
-  # which divides by SD(Y), comes with "glm" too.
-  gauss <- stats::glm(y ~ x, data = d)
-  expect_false(.beta_scales_outcome(gauss))
-  class(gauss) <- c("stanreg", class(gauss))
-  expect_true(.beta_scales_outcome(gauss))
-})
-
 test_that("the standardized-coefficient legend follows the language", {
   d <- transform(mtcars, cyl_f = factor(cyl))
   fit <- stats::lm(mpg ~ wt + cyl_f, data = d)
