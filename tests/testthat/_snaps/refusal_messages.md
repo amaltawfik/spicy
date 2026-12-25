@@ -3820,91 +3820,91 @@
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`Glm`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": rms_Glm
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`bam`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": bam
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`betareg`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": betareg
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`clm`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": clm
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`clmm`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": clmm
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`cph`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": cph
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`fixest`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": feols
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`flac`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": flac
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`flexsurvreg`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": flexsurvreg
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`flic`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": flic
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`gam`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 4:
         show_columns = "n_events": gam, gam_betar, gam_logit, gam_nb
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`geeglm`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": geeglm
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`glm`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 4:
         show_columns = "n_events": glm_gamma, glm_gaussian, glm_poisson,
@@ -3912,210 +3912,210 @@
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`glmmTMB`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": glmmTMB
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`glmrob`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": glmrob
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`gls`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": gls
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`hurdle`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": hurdle
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`iv_robust`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": iv_robust
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`ivreg`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": ivreg
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`lm_robust`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": lm_robust
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`lm`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": lm
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`lme`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": lme
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`lmerMod`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": lmer
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`lmrob`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": lmrob
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`logistf`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": logistf
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`lrm`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": lrm
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`mblogit`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": mblogit
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`mlogit`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": mlogit
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`mmrm`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": mmrm
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`multinom`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": multinom
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`negbin`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": glm.nb
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`nls`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": nls
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`ols`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": ols
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`plm`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": plm_within
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`polr`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": polr
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`rlm`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": rlm
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`rq`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": rq
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`selection`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": selection
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`survreg`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": survreg
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`svyglm`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": svyglm
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`svyolr`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": svyolr
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`tobit`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": tobit
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`zeroinfl`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": zeroinfl
@@ -5605,6 +5605,13 @@
             lmrob, logistf, lrm, mblogit, mlogit, mmrm, multinom, nls, ols, polr,
             rlm, rms_Glm, rq, selection, survreg, svycoxph, svyglm, svyolr,
             tobit, zeroinfl
+      ----
+      warning: spicy_undefined_stat, spicy_warning
+        `nested = TRUE` has no change test of Model 2 against Model 1; its statistic and p are left empty.
+        x The effective degrees of freedom grow by 0.27, less than the one of an added parameter.
+        i The smoothness of a GAM is estimated anew in each model. The rows of Model 2 test each of its terms.
+      Received by 1:
+        nested = TRUE: bam
 
 # the refusals and warnings of the argument sweep keep their text and class: Stan
 
@@ -5798,14 +5805,14 @@
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`brmsfit`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": brmsfit
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`stanreg`).
-        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": stanreg

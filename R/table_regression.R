@@ -3809,8 +3809,8 @@ table_regression <- function(
           "i" = paste0(
             "Outcome event counts need a binary (binomial ",
             "family) outcome with an ungrouped 0/1, logical, ",
-            "or two-level factor response -- or a coxph fit ",
-            "on right-censored single-record data."
+            "or two-level factor response -- or a coxph or ",
+            "svycoxph fit on right-censored single-record data."
           ),
           "i" = paste0(
             "The model-total event count is also available ",

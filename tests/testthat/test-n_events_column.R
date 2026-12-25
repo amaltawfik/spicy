@@ -155,6 +155,7 @@ test_that("non-binary outcomes are refused with the model named", {
       stats::lm(mpg ~ wt, data = mtcars),
       show_columns = c("b", "n_events")
     ),
+    "or a coxph or svycoxph fit on right-censored single-record data",
     class = "spicy_invalid_input"
   )
   # The gaussian/identity-glm "use lm()" caveat fires before the gate.
