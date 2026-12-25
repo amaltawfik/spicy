@@ -933,7 +933,7 @@ test_that("a robust matrix singular on a term: empty cell and a warning", {
   expect_s3_class(res$warnings[[1L]], "spicy_undefined_stat")
   expect_match(
     conditionMessage(res$warnings[[1L]]),
-    "partial F of `factor(cyl)` in model",
+    "partial F of `factor(cyl)` in the model",
     fixed = TRUE
   )
   expect_identical(.wald_f_rows(res$value)$term, "wt")
@@ -948,7 +948,7 @@ test_that("a robust matrix singular on a term: empty cell and a warning", {
   expect_s3_class(res$warnings[[1L]], "spicy_undefined_stat")
   expect_match(
     conditionMessage(res$warnings[[1L]]),
-    "partial chi-squared of `factor(cyl)` in model",
+    "partial chi-squared of `factor(cyl)` in the model",
     fixed = TRUE
   )
   expect_identical(names(.pchi_rows(res$value)), "wt")
@@ -1251,7 +1251,7 @@ test_that("an aliased coefficient is not a df of the likelihood ratio", {
     ))
     msg <- vapply(res$warnings, conditionMessage, character(1))
     expect_true(any(grepl(
-      "`karno` in model M1 is not computed: the refit without it changes no estimable coefficient",
+      "`karno` in the model is not computed: the refit without it changes no estimable coefficient",
       msg,
       fixed = TRUE
     )))
@@ -1334,7 +1334,7 @@ test_that("the warnings of the model itself do not fail its refits", {
     show_columns = c("b", "partial_chi2")
   ))
   msg <- vapply(res$warnings, conditionMessage, character(1))
-  expect_true(any(grepl("`lwt` in model M1", msg, fixed = TRUE)))
+  expect_true(any(grepl("`lwt` in the model", msg, fixed = TRUE)))
   # The model's own warning (a rank-deficient design) does not fail the
   # refits of the other terms.
   expect_true(all(c("age", "smoke") %in% names(.pchi_rows(res$value))))
@@ -1517,7 +1517,7 @@ test_that("a negative likelihood ratio leaves its cell empty, with a warning", {
   expect_s3_class(res$warnings[[1L]], "spicy_undefined_stat")
   expect_match(
     conditionMessage(res$warnings[[1L]]),
-    "`ecog` in model M1 is not computed: its likelihood ratio is negative",
+    "`ecog` in the model is not computed: its likelihood ratio is negative",
     fixed = TRUE
   )
   chi <- .pchi_rows(res$value)

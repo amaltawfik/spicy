@@ -432,8 +432,15 @@
   attr(x, "assign")[match(names(b), colnames(x))]
 }
 
+# How these warnings name the model `model_id`: by its display name in a
+# table of several (`.estimand_state$names`), "the model" in a table of one.
+.partial_model <- function(model_id) {
+  nm <- .estimand_state$names[model_id]
+  if (length(nm) != 1L || is.na(nm)) "the model" else unname(nm)
+}
+
 # The warning of a term-level statistic that is not computed: `stat`
-# ("partial chi-squared", "partial F") of the term `term` (in model
+# ("partial chi-squared", "partial F") of the term `term` (in the model
 # `model_id`, when given) is left empty, for the reason `reason`.
 .warn_partial_undefined <- function(stat, term, reason, model_id = NULL) {
   spicy_warn(
@@ -442,7 +449,7 @@
         "The %s of `%s`%s is not computed: %s.",
         stat,
         term,
-        if (is.null(model_id)) "" else paste0(" in model ", model_id),
+        if (is.null(model_id)) "" else paste(" in", .partial_model(model_id)),
         reason
       ),
       "i" = "Its cell is left empty."
@@ -1545,8 +1552,8 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
   spicy_warn(
     c(
       sprintf(
-        "The partial chi-squared of model %s is not computed: %s.",
-        model_id,
+        "The partial chi-squared of %s is not computed: %s.",
+        .partial_model(model_id),
         reason
       ),
       "i" = hint,

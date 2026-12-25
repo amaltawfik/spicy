@@ -66,7 +66,7 @@ test_that("lm with a singular coef skips the NA term but keeps valid terms", {
       model_id = "M1",
       outcome = "mpg"
     ),
-    "of `hp` in model M1 is not computed",
+    "of `hp` in the model is not computed",
     class = "spicy_undefined_stat"
   )
   expect_gt(nrow(out), 0L)
@@ -90,7 +90,7 @@ test_that("lm with every term aliased/failed returns empty", {
       model_id = "M1",
       outcome = "mpg"
     ),
-    "of `hp` in model M1 is not computed",
+    "of `hp` in the model is not computed",
     class = "spicy_undefined_stat"
   )
   expect_s3_class(out, "data.frame")
@@ -143,7 +143,7 @@ test_that("glm partial_chi2 path skips a singular coef but keeps valid terms", {
       model_id = "M1",
       outcome = "am"
     ),
-    "of `hp` in model M1 is not computed",
+    "of `hp` in the model is not computed",
     class = "spicy_undefined_stat"
   )
   expect_gt(nrow(out), 0L)
@@ -518,7 +518,7 @@ test_that("a term spanned by an aliased one has an empty cell and a reason", {
     expect_length(said, 1L)
     expect_match(
       said,
-      sprintf("The partial %s of `x` in model M1 is not computed", case[[3L]]),
+      sprintf("The partial %s of `x` in the model is not computed", case[[3L]]),
       fixed = TRUE
     )
     expect_match(said, "changes no estimable coefficient", fixed = TRUE)
@@ -526,4 +526,48 @@ test_that("a term spanned by an aliased one has an empty cell and a reason", {
     expect_true(is.na(stat[tbl$variable == "x"]))
     expect_true(is.finite(stat[tbl$variable == "w"]))
   }
+})
+
+test_that("the warning of a test undone names the model in a table of several", {
+  skip_on_cran()
+  d <- mtcars
+  d$cl <- rep(1:2, 16L)
+  d$cyl <- factor(d$cyl)
+  one <- lm(mpg ~ cyl, data = d)
+  said <- function(models, show = "partial_f", vcov = "CR0") {
+    out <- character(0)
+    withCallingHandlers(
+      table_regression(
+        models,
+        vcov = vcov,
+        cluster = if (vcov == "CR0") d$cl,
+        show_columns = c("b", show)
+      ),
+      spicy_undefined_stat = function(w) {
+        out <<- c(out, conditionMessage(w))
+        invokeRestart("muffleWarning")
+      }
+    )
+    sub(" is not computed.*", "", out)
+  }
+  term <- "The partial F of `cyl` in "
+  expect_identical(said(one), paste0(term, "the model"))
+  expect_identical(said(list(Crude = one)), paste0(term, "the model"))
+  expect_identical(
+    said(list(Crude = one, one)),
+    paste0(term, c("Crude", "Model 2"))
+  )
+  # A model none of whose tests is computed: its data have changed.
+  loc <- survival::lung
+  sv <- survival::survreg(survival::Surv(time, status) ~ age, data = loc)
+  loc$time <- rev(loc$time)
+  whole <- "The partial chi-squared of "
+  expect_identical(
+    said(sv, "partial_chi2", "classical"),
+    paste0(whole, "the model")
+  )
+  expect_identical(
+    said(list(sv, sv), "partial_chi2", "classical"),
+    paste0(whole, c("Model 1", "Model 2"))
+  )
 })

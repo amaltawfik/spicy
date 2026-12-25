@@ -154,7 +154,7 @@ test_that("a singular robust variance leaves the partial chi-square empty", {
       show_columns = c("b", "p", "partial_chi2"),
       output = "long"
     ),
-    "The partial chi-squared of `factor(cyl)` in model M1 is not computed",
+    "The partial chi-squared of `factor(cyl)` in the model is not computed",
     fixed = TRUE,
     class = "spicy_undefined_stat"
   )
@@ -176,7 +176,7 @@ test_that("a singular robust variance leaves the partial F empty", {
       show_columns = c("b", "p", "partial_f"),
       output = "long"
     ),
-    "The partial F of `factor(cyl)` in model M1 is not computed",
+    "The partial F of `factor(cyl)` in the model is not computed",
     fixed = TRUE,
     class = "spicy_undefined_stat"
   )

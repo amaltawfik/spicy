@@ -3679,8 +3679,9 @@ table_regression <- function(
     vapply(seq_len(n_models), default_id, character(1))
   }
 
-  # The estimand refusals raised while the frames are built name the
-  # model only in a table of several (.estimand_model_suffix()).
+  # The estimand refusals and the warnings of the term-level tests raised
+  # while the frames are built name the model only in a table of several
+  # (.estimand_model_suffix(), .partial_model()).
   names_before <- .estimand_state$names
   .estimand_state$names <- if (.reg_model_count(n_models, panel_req) > 1L) {
     stats::setNames(

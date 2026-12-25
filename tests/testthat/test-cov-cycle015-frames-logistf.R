@@ -128,7 +128,7 @@ test_that("a term test that fails leaves its cell empty, with a warning per term
   expect_length(res$warnings, 2L)
   expect_match(
     res$warnings,
-    "The partial chi-squared of `(age|oc)` in model M1 is not computed: its refit failed \\(mock singular\\)"
+    "The partial chi-squared of `(age|oc)` in the model is not computed: its refit failed \\(mock singular\\)"
   )
   # No term has a test: the frame keeps its coefficients and no partial row.
   expect_identical(nrow(cov15_partial_rows(res$value)), 0L)
@@ -156,7 +156,7 @@ test_that("Type II: a failed refit without the relatives empties the cells of th
   expect_length(res$warnings, 2L)
   expect_match(
     res$warnings,
-    "`(age|oc)` in model M1 is not computed: its refit failed \\(mock\\)"
+    "`(age|oc)` in the model is not computed: its refit failed \\(mock\\)"
   )
   pc <- cov15_partial_rows(res$value)
   # vic and the interaction are tested in the fit itself.
