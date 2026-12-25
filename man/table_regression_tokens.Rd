@@ -560,10 +560,10 @@ tokens need
 \if{latex}{\out{\raggedright{}}}\strong{Linear}
 \itemize{
 \item \code{lm}. Default: \code{"nobs"}, \code{"r2"}, \code{"adj_r2"}. Available: \code{"nobs"}, \code{"weighted_nobs"} (weighted fit), \code{"r2"}, \code{"adj_r2"}, \code{"omega2"}, \code{"sigma"}, \code{"rmse"}, \code{"f2"}, \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"deviance"}, \code{"log_lik"}.
+\item \code{lm_robust}. Default: \code{"fixed_effects"} (with fixed_effects =), \code{"nobs"}, \code{"r2"}, \code{"adj_r2"}. Available: \code{"nobs"}, \code{"r2"}, \code{"adj_r2"}, \code{"fixed_effects"} (with fixed_effects =), \code{"within_r2"} (with fixed_effects =), \code{"n_groups"} (with fixed_effects =), \code{"sigma"}.
 \item \code{rlm}. Default: \code{"nobs"}. Available: \code{"nobs"}, \code{"sigma"}.
 \item \code{lmrob}. Default: \code{"nobs"}, \code{"r2_robust"}, \code{"adj_r2_robust"}. Available: \code{"nobs"}, \code{"r2_robust"}, \code{"adj_r2_robust"}, \code{"sigma"}, \code{"n_outliers"}.
 \item \code{ols}. Default: \code{"nobs"}, \code{"r2"}. Available: \code{"nobs"}, \code{"r2"}, \code{"sigma"}, \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"deviance"}, \code{"log_lik"}.
-\item \code{lm_robust}. Default: \code{"fixed_effects"} (with fixed_effects =), \code{"nobs"}, \code{"r2"}, \code{"adj_r2"}. Available: \code{"nobs"}, \code{"r2"}, \code{"adj_r2"}, \code{"fixed_effects"} (with fixed_effects =), \code{"within_r2"} (with fixed_effects =), \code{"n_groups"} (with fixed_effects =), \code{"sigma"}.
 }
 
 \strong{Generalized linear}

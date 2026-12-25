@@ -158,7 +158,7 @@ family:
 
 | Family | Engines |
 |----|----|
-| Linear | `stats::lm()`, `MASS::rlm()`, `robustbase::lmrob()`, `rms::ols()`, `estimatr::lm_robust()` |
+| Linear | `stats::lm()`, `estimatr::lm_robust()`, `MASS::rlm()`, `robustbase::lmrob()`, `rms::ols()` |
 | Generalized linear | `stats::glm()`, `MASS::glm.nb()`, `stats::glm(method = brglm2::brglmFit)`, `logistf::logistf()`, `logistf::flic()`, `logistf::flac()` (Firth logistic regression), `robustbase::glmrob()`, `rms::Glm()`, `rms::lrm()` |
 | Mixed effects | `lme4::lmer()`, `lme4::glmer()`, `glmmTMB::glmmTMB()`, `nlme::lme()`, `nlme::gls()`, `mmrm::mmrm()` |
 | Population-averaged (GEE) | `geepack::geeglm()` (native sandwich SEs, working correlation disclosed) |
@@ -778,4 +778,4 @@ Statistics and Regression Models*. <doi:10.32614/CRAN.package.spicy>
 
 ## License
 
-MIT. See [`LICENSE`](LICENSE) for details.
+MIT. See [`LICENSE`](https://github.com/amaltawfik/spicy/blob/main/LICENSE) for details.

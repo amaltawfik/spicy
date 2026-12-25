@@ -20,6 +20,14 @@
 .supported_models_registry <- function() {
   df <- rbind(
     c("Linear", "lm", "stats::lm()", "yes", "-", "-"),
+    c(
+      "Linear",
+      "lm_robust",
+      "estimatr::lm_robust()",
+      "yes",
+      "-",
+      "-"
+    ),
     c("Linear", "rlm", "MASS::rlm()", "yes", "-", "-"),
     c(
       "Linear",
@@ -30,14 +38,6 @@
       "-"
     ),
     c("Linear", "ols", "rms::ols()", "yes", "-", "-"),
-    c(
-      "Linear",
-      "lm_robust",
-      "estimatr::lm_robust()",
-      "yes",
-      "-",
-      "-"
-    ),
     c(
       "Generalized linear",
       "glm",

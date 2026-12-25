@@ -313,7 +313,7 @@ test_that("the values of an argument are written from the registry", {
     paste(
       "\\itemize{",
       "  \\item `lm`, `ols`: `TRUE` accepted.",
-      "  \\item `rlm`, `lmrob`, `lm_robust`: refused.",
+      "  \\item `lm_robust`, `rlm`, `lmrob`: refused.",
       "}",
       sep = "\n"
     )
@@ -626,7 +626,7 @@ test_that("each family of the registry holds the classes of one model", {
   skip_on_cran()
   reg <- table_regression_models()
   wanted <- list(
-    "Linear" = c("lm", "rlm", "lmrob", "ols", "lm_robust"),
+    "Linear" = c("lm", "lm_robust", "rlm", "lmrob", "ols"),
     "Generalized linear" = c(
       "glm",
       "negbin",

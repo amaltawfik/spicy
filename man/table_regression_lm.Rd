@@ -50,25 +50,25 @@ models are listed below.
 \describe{
 \item{\code{vcov}, \code{cluster}}{\itemize{
 \item \code{lm}: \code{"classical"}, \code{"HC0"} to \code{"HC5"}, \code{"CR0"} to \code{"CR3"}, \code{"CR1S"}, \code{"bootstrap"}, \code{"jackknife"}.
+\item \code{lm_robust}: \code{"classical"} only (the fit's own).
 \item \code{rlm}, \code{lmrob}: \code{"classical"} only.
 \item \code{ols}: \code{"classical"}, \code{"CR0"}; \code{"classical"} only without x = TRUE, y = TRUE.
-\item \code{lm_robust}: \code{"classical"} only (the fit's own).
 }
 \code{"classical"} alone is the variance of the fit. See
 \ifelse{html}{\out{<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>}}{\emph{Standard errors, degrees of freedom and intervals}}.}
 \item{\code{ci_method}}{\itemize{
 \item \code{lm}: \code{"wald"}, \code{"boot_percentile"} (vcov bootstrap).
-\item \code{rlm}, \code{lmrob}, \code{ols}, \code{lm_robust}: \code{"wald"} only.
+\item \code{lm_robust}, \code{rlm}, \code{lmrob}, \code{ols}: \code{"wald"} only.
 }}
 \item{\code{df}}{\itemize{
 \item \code{lm}, \code{ols}: \code{Inf}, a number, \code{"residual"}, \code{"clusters"} (vcov by clusters).
+\item \code{lm_robust}: \code{Inf}, a number, \code{"residual"}, \code{"clusters"} (fit by clusters).
 \item \code{rlm}: \code{Inf}, a number.
 \item \code{lmrob}: \code{Inf}, a number, \code{"residual"}.
-\item \code{lm_robust}: \code{Inf}, a number, \code{"residual"}, \code{"clusters"} (fit by clusters).
 }}
 \item{\code{standardized}}{\itemize{
 \item \code{lm}: \code{"refit"}, \code{"posthoc"}, \code{"basic"}, \code{"smart"}.
-\item \code{rlm}, \code{lmrob}, \code{ols}, \code{lm_robust}: refused.
+\item \code{lm_robust}, \code{rlm}, \code{lmrob}, \code{ols}: refused.
 }
 \code{"pseudo"} is refused (\code{spicy_invalid_input}): it rests on the link
 of a generalized linear model. See
@@ -88,15 +88,15 @@ alone.}
 \item \emph{Effect size of each term}: \code{"partial_f2"}, \code{"partial_f2_ci"}, \code{"partial_eta2"}, \code{"partial_eta2_ci"}, \code{"partial_omega2"}, \code{"partial_omega2_ci"}.
 \item \emph{Collinearity}: \code{"vif"}.
 }
-\item \code{rlm}:
-\itemize{
-\item \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}.
-\item \emph{Collinearity}: \code{"vif"}.
-}
-\item \code{lmrob}, \code{ols}, \code{lm_robust}:
+\item \code{lm_robust}, \code{lmrob}, \code{ols}:
 \itemize{
 \item \emph{Coefficient}: \code{"df"}.
 \item \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}, \code{"ame_df"}.
+\item \emph{Collinearity}: \code{"vif"}.
+}
+\item \code{rlm}:
+\itemize{
+\item \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}.
 \item \emph{Collinearity}: \code{"vif"}.
 }
 }
@@ -104,16 +104,16 @@ A \code{df} given as a number fills \code{"df"} where the tests are z tests.}
 \item{\code{show_fit_stats}}{The rows shown by default:
 \itemize{
 \item \code{lm}: \code{"nobs"}, \code{"r2"}, \code{"adj_r2"}.
+\item \code{lm_robust}: \code{"fixed_effects"} (with fixed_effects =), \code{"nobs"}, \code{"r2"}, \code{"adj_r2"}.
 \item \code{rlm}: \code{"nobs"}.
 \item \code{lmrob}: \code{"nobs"}, \code{"r2_robust"}, \code{"adj_r2_robust"}.
 \item \code{ols}: \code{"nobs"}, \code{"r2"}.
-\item \code{lm_robust}: \code{"fixed_effects"} (with fixed_effects =), \code{"nobs"}, \code{"r2"}, \code{"adj_r2"}.
 }
 The other tokens are on \link{table_regression_tokens}.
 See \ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{Fit statistics}}.}
 \item{\code{nested}}{\itemize{
 \item \code{lm}, \code{ols}: \code{TRUE} accepted.
-\item \code{rlm}, \code{lmrob}, \code{lm_robust}: refused.
+\item \code{lm_robust}, \code{rlm}, \code{lmrob}: refused.
 }
 See \ifelse{html}{\out{<a href="#sec-hierarchical-comparison">Hierarchical comparison</a>}}{\emph{Hierarchical comparison}}.}
 }
@@ -123,10 +123,10 @@ See \ifelse{html}{\out{<a href="#sec-hierarchical-comparison">Hierarchical compa
 \tabular{llllll}{
    Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
    \code{lm} \tab \code{stats::lm()} \tab yes \tab - \tab - \tab classical, HC0-HC5, CR0-CR3, CR1S, bootstrap, jackknife \cr
+   \code{lm_robust} \tab \code{estimatr::lm_robust()} \tab yes \tab - \tab - \tab classical (the fit's own) \cr
    \code{rlm} \tab \code{MASS::rlm()} \tab yes \tab - \tab - \tab classical \cr
    \code{lmrob} \tab \code{robustbase::lmrob()} \tab yes \tab - \tab - \tab classical \cr
    \code{ols} \tab \code{rms::ols()} \tab yes \tab - \tab - \tab classical, CR0 (classical only without x = TRUE, y = TRUE) \cr
-   \code{lm_robust} \tab \code{estimatr::lm_robust()} \tab yes \tab - \tab - \tab classical (the fit's own) \cr
 }
 
 

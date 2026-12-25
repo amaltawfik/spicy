@@ -81,10 +81,10 @@ in \code{\link[=table_regression]{table_regression()}}.
 \tabular{lllllll}{
    Family \tab Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
    Linear \tab \code{lm} \tab \code{stats::lm()} \tab yes \tab - \tab - \tab classical, HC0-HC5, CR0-CR3, CR1S, bootstrap, jackknife \cr
+   Linear \tab \code{lm_robust} \tab \code{estimatr::lm_robust()} \tab yes \tab - \tab - \tab classical (the fit's own) \cr
    Linear \tab \code{rlm} \tab \code{MASS::rlm()} \tab yes \tab - \tab - \tab classical \cr
    Linear \tab \code{lmrob} \tab \code{robustbase::lmrob()} \tab yes \tab - \tab - \tab classical \cr
    Linear \tab \code{ols} \tab \code{rms::ols()} \tab yes \tab - \tab - \tab classical, CR0 (classical only without x = TRUE, y = TRUE) \cr
-   Linear \tab \code{lm_robust} \tab \code{estimatr::lm_robust()} \tab yes \tab - \tab - \tab classical (the fit's own) \cr
    Generalized linear \tab \code{glm} \tab \code{stats::glm()} \tab yes \tab OR / IRR / RR / MR / HR (link) \tab - \tab classical, HC0-HC5, CR0-CR3, bootstrap, jackknife \cr
    Generalized linear \tab \code{negbin} \tab \code{MASS::glm.nb()} \tab yes \tab IRR \tab - \tab classical, HC0-HC5, CR0-CR3, bootstrap, jackknife \cr
    Generalized linear \tab \code{brglmFit} \tab \code{stats::glm(method = brglm2::brglmFit)} \tab yes \tab OR / IRR / RR / MR / HR (link) \tab - \tab classical \cr
@@ -145,7 +145,7 @@ in \code{\link[=table_regression]{table_regression()}}.
 
 \if{html}{\out{<a id="sec-pages-by-model-family" style="scroll-margin-top: 5em"></a>}}
 \itemize{
-\item \link{table_regression_lm}: \code{lm}, \code{rlm}, \code{lmrob}, \code{ols} and \code{lm_robust} fits.
+\item \link{table_regression_lm}: \code{lm}, \code{lm_robust}, \code{rlm}, \code{lmrob} and \code{ols} fits.
 \item \link{table_regression_glm}: \code{glm}, \code{negbin}, \code{brglmFit}, \code{logistf}, \code{flic}, \code{flac}, \code{glmrob}, \code{Glm} and \code{lrm} fits.
 \item \link{table_regression_mixed}: \code{lmerMod}, \code{glmerMod}, \code{glmmTMB}, \code{lme}, \code{gls} and \code{mmrm} fits.
 \item \link{table_regression_gee}: \code{geeglm} fits.
