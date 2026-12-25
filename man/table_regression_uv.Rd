@@ -208,8 +208,9 @@ and renders them as a single table with one row block per
 predictor. With \code{multivariable = TRUE} (default), the full model
 containing all predictors is merged side by side under
 \code{"Univariable"} / \code{"Multivariable"} column groups, the standard
-presentation of applied epidemiology (the
-\code{gtsummary::tbl_uvregression()} + \code{tbl_merge()} workflow).
+presentation of applied epidemiology (Batra et al., 2021; the
+\code{gtsummary::tbl_uvregression()} + \code{tbl_merge()} workflow of Sjoberg et
+al., 2021).
 }
 \section{Sample sizes}{
 By default each univariable model is fit on its \strong{own complete

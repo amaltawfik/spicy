@@ -23,8 +23,9 @@
 #' predictor. With `multivariable = TRUE` (default), the full model
 #' containing all predictors is merged side by side under
 #' `"Univariable"` / `"Multivariable"` column groups, the standard
-#' presentation of applied epidemiology (the
-#' `gtsummary::tbl_uvregression()` + `tbl_merge()` workflow).
+#' presentation of applied epidemiology (Batra et al., 2021; the
+#' `gtsummary::tbl_uvregression()` + `tbl_merge()` workflow of Sjoberg et
+#' al., 2021).
 #'
 #' @details
 #' # Sample sizes
