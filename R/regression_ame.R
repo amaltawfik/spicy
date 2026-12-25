@@ -170,10 +170,15 @@
     ))
     # data.table warns about a matrix column of the data, such as a
     # cbind() response stored in one: marginaleffects reads no such column.
+    # Its notice, once per session, that the data come from the model
+    # frame is said for every table by .warn_ame_on_frame().
     withCallingHandlers(
       eval(cl, list2env(c(list(model = model), a))),
       warning = function(w) {
-        if (any(grepl("setDT", deparse(conditionCall(w)), fixed = TRUE))) {
+        if (
+          any(grepl("setDT", deparse(conditionCall(w)), fixed = TRUE)) ||
+            grepl("^The training data could not be", conditionMessage(w))
+        ) {
           invokeRestart("muffleWarning")
         }
       }
@@ -267,8 +272,12 @@ extract_ame_rows <- function(
   }
   # A predictor whose prediction jumps has no slope (.ame_guard_step()).
   step_data <- newdata %||% md
+  done <- function(rows) {
+    .warn_ame_on_frame(md, rows$estimate)
+    .ame_guard_step(rows, fit, step_data, ame_type)
+  }
   if (inherits(fit, "glm")) {
-    return(.ame_guard_step(
+    return(done(
       extract_ame_glm(
         fit,
         vc,
@@ -279,10 +288,7 @@ extract_ame_rows <- function(
         outcome,
         ame_type = ame_type,
         newdata = newdata
-      ),
-      fit,
-      step_data,
-      ame_type
+      )
     ))
   }
 
@@ -317,7 +323,7 @@ extract_ame_rows <- function(
       if (nrow(rows) > 0L && !cr1s) {
         attr(rows, "ame_satterthwaite") <- TRUE
       }
-      return(.ame_guard_step(rows, fit, step_data, ame_type))
+      return(done(rows))
     }
     # Every lm formula has its contrast, so a failure here is
     # unexpected: Path B takes over, with a t-test on the residual
@@ -341,7 +347,7 @@ extract_ame_rows <- function(
     )
   }
   # Path B: marginaleffects with our vcov matrix + df-aware
-  .ame_guard_step(
+  done(
     extract_ame_marginaleffects(
       fit,
       vc,
@@ -351,10 +357,7 @@ extract_ame_rows <- function(
       outcome,
       ame_type = ame_type,
       newdata = newdata
-    ),
-    fit,
-    step_data,
-    ame_type
+    )
   )
 }
 
@@ -2592,15 +2595,11 @@ extract_ame_glm <- function(
 # that a `subset` is never applied again. A call without `data`, as
 # `with()` makes on imputed data sets, has for data the variables found
 # from its formula, the workspace included (.cluster_data_with()). NULL
-# when the `data` of the call are those of the workspace (insight looks
-# there), or when the data found do not hold the rows of the fit.
+# when the data found do not hold the rows of the fit.
 .ame_formula_env_data <- function(fit) {
   env <- .ame_formula_env(fit)
   cl <- tryCatch(stats::getCall(fit), error = function(e) NULL)
-  if (
-    !is.environment(env) ||
-      (identical(env, globalenv()) && !is.null(cl$data))
-  ) {
+  if (!is.environment(env)) {
     return(NULL)
   }
   d <- tryCatch(
@@ -2611,10 +2610,13 @@ extract_ame_glm <- function(
     },
     error = function(e) NULL
   )
-  rn <- if (is.list(fit) && is.data.frame(fit$model)) {
-    rownames(fit$model)
+  frame <- if (is.list(fit)) fit[["model"]] %||% fit[["frame"]]
+  rn <- if (is.data.frame(frame)) {
+    rownames(frame)
   } else {
-    names(tryCatch(stats::fitted(fit), error = function(e) NULL))
+    # One column per outcome category for a multinom.
+    p <- tryCatch(stats::fitted(fit), error = function(e) NULL)
+    if (is.matrix(p)) rownames(p) else names(p)
   }
   if (!is.data.frame(d) || is.null(rn)) {
     return(NULL)
@@ -2870,6 +2872,19 @@ extract_ame_glm <- function(
   )
 }
 
+# The AME `estimate` were computed on the model frame of the fit, whose
+# data insight did not find (.ame_model_data()): the table says so once,
+# at every call.
+.warn_ame_on_frame <- function(data, estimate) {
+  if (isTRUE(attr(data, "spicy_model_frame")) && !all(is.na(estimate))) {
+    spicy_warn(
+      .once_message("ame_on_frame"),
+      class = "spicy_fallback",
+      spicy_once = "ame_on_frame"
+    )
+  }
+}
+
 .warn_ame_data_check <- function(fit, reason) {
   hint <- if (!is.null(attr(reason, "hint"))) {
     attr(reason, "hint")
@@ -2950,6 +2965,7 @@ extract_ame_glm <- function(
   # resolved before the computation so that a refusal is an error.
   ame_re <- .ame_re_effective(fit, .ame_re_resolve(fit))
   design_in <- NULL
+  md <- NULL
   if (inherits(fit, c("stanreg", "brmsfit"))) {
     # Bayesian fits: draws-native summaries under the table's own
     # conventions (median / MAD SD / ETI-or-HDI; no statistic, no p).
@@ -3225,6 +3241,7 @@ extract_ame_glm <- function(
   if (is.null(ame_table) || nrow(ame_table) == 0L) {
     return(NULL)
   }
+  .warn_ame_on_frame(md, ame_table$estimate)
   # One key per row: the term, the contrast and, for a class with
   # categories, the group.
   jac_key <- function(t) {

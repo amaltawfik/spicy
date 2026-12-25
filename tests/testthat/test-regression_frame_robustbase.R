@@ -681,8 +681,10 @@ test_that("the AME of an lmrob fit is its slope, on the same t test", {
   skip_on_cran()
   skip_if_not_installed("robustbase")
   skip_if_not_installed("marginaleffects")
+  # The data are local to the helper that fits the model.
+  skip_if_not_installed("marginaleffects", "1.0.0")
   fr <- as_regression_frame(
-    .rb_coleman(),
+    marginaleffects::set_modeldata(.rb_coleman(), .rb_data("coleman")),
     show_columns = c("b", "se", "p", "ame", "ame_se", "ame_p")
   )
   b <- .rb_row(fr, "salaryP")

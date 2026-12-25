@@ -101,14 +101,15 @@ test_that("gam AME matches avg_slopes (single-outcome)", {
   skip_if_not_installed("mgcv")
   skip_if_not_installed("marginaleffects", "1.0.0")
   d <- make_d()
-  fit <- mgcv::gam(y ~ x1 + f, data = d)
-  # The oracle is given the data: a gam's formula has the global
-  # environment, where marginaleffects would look `d` up. A gaussian gam
+  # The data are attached: a gam's formula has the global environment,
+  # where `d` would be looked up. A gaussian gam
   # tests its coefficients on t with the residual df: its AME too.
+  fit <- mgcv::gam(y ~ x1 + f, data = d)
+  fit <- marginaleffects::set_modeldata(fit, d)
   fr <- as_regression_frame(fit, show_columns = c("b", "ame"))
   df <- fr$coefs$df[fr$coefs$estimate_type == "B"][1L]
   expect_true(is.finite(df))
-  xval_single(fr, marginaleffects::set_modeldata(fit, d), df = df)
+  xval_single(fr, fit, df = df)
 })
 
 test_that("gam AME use the fit's data, not a global object of the same name", {
@@ -129,7 +130,12 @@ test_that("gam AME use the fit's data, not a global object of the same name", {
   decoy$x1 <- decoy$x1 + 3
   assign(nm, decoy, envir = globalenv())
   withr::defer(rm(list = nm, envir = globalenv()))
-  a <- ame_rows(as_regression_frame(fit, show_columns = c("b", "ame")))
+  expect_warning(
+    fr <- as_regression_frame(fit, show_columns = c("b", "ame")),
+    "computed on the model frame",
+    class = "spicy_fallback"
+  )
+  a <- ame_rows(fr)
   orc <- as.data.frame(marginaleffects::avg_slopes(fit, newdata = d))
   idx <- match(a$term, oracle_term_id(orc))
   expect_false(anyNA(idx))
@@ -453,9 +459,9 @@ test_that("glmmTMB CR0 / CR1 AME: marginaleffects' delta method on the sandwich"
 
 test_that("frame-path AME emits reference placeholders (en-dash cells)", {
   skip_if_not_installed("mgcv")
-  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("marginaleffects", "1.0.0")
   d <- make_d()
-  fit <- mgcv::gam(y ~ x1 + f, data = d)
+  fit <- marginaleffects::set_modeldata(mgcv::gam(y ~ x1 + f, data = d), d)
   fr <- as_regression_frame(fit, show_columns = c("b", "ame"))
   ref_ame <- fr$coefs[
     fr$coefs$estimate_type == "ame" &
@@ -582,7 +588,8 @@ test_that("a variable that enters only through offset() gets no AME row", {
     stats::glm(cnt ~ x1 + f, poisson, data = d, offset = log(exposure))
   )
   skip_if_not_installed("mgcv")
-  check(mgcv::gam(cnt ~ x1 + f + offset(log(exposure)), poisson, data = d))
+  gm <- mgcv::gam(cnt ~ x1 + f + offset(log(exposure)), poisson, data = d)
+  check(marginaleffects::set_modeldata(gm, d))
   skip_if_not_installed("fixest")
   check(fixest::fepois(cnt ~ x1 + f + offset(log(exposure)), data = d))
 })

@@ -1363,6 +1363,19 @@ validate_regression_frame <- function(frame) {
       ),
       "i" = "The null model gives the mean count that the R-squared needs."
     ),
+    ame_on_frame = c(
+      paste0(
+        "The AME",
+        which_models,
+        " are computed on the model frame: the data of the fit were not ",
+        "all found again."
+      ),
+      "i" = paste0(
+        "To avoid it, keep the variables of the fit in a data frame of the ",
+        "workspace, or attach the data to the model, for this table to ",
+        "read: `marginaleffects::set_modeldata(model, data)`."
+      )
+    ),
     glm_zero_weight_dispersion = paste0(
       "Observations with zero weight are not used to calculate the ",
       "dispersion",

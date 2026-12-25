@@ -356,7 +356,8 @@ test_that("an lm whose data frame is gone keeps the AME its model frame gives", 
   rm("d_gone", envir = e)
   # The model frame holds every variable: the AME is the one of the fit.
   r <- adc_run(fit)
-  expect_false("spicy_fallback" %in% r$warnings)
+  expect_identical(sum(r$warnings == "spicy_fallback"), 1L)
+  expect_match(adc_message(fit), "computed on the model frame", fixed = TRUE)
   expect_equal(r$ame, ref, tolerance = 1e-10)
 })
 
@@ -428,7 +429,8 @@ test_that("the AME are kept when the model frame gives each predictor back", {
   )
   for (cl in calls) {
     r <- adc_gone(cl)
-    expect_false("spicy_fallback" %in% r$gone$warnings)
+    expect_identical(sum(r$gone$warnings == "spicy_fallback"), 1L)
+    expect_match(adc_message(r$fit), "on the model frame", fixed = TRUE)
     expect_gt(length(r$gone$ame), 0L)
     expect_false(anyNA(r$gone$ame))
     expect_equal(r$gone$ame, r$there$ame, tolerance = 1e-6)
@@ -610,16 +612,8 @@ test_that("a matrix response kept outside the data has its AME", {
     out <- out[out$estimate_type %in% "ame", ]
     out[c("estimate", "std.error")]
   }
-  # The engine's one-off notice that the data come from the model frame.
-  quiet <- function(expr) {
-    withCallingHandlers(expr, warning = function(w) {
-      if (grepl("training data could not be", conditionMessage(w))) {
-        invokeRestart("muffleWarning")
-      }
-    })
-  }
   same <- function(outside, inside) {
-    expect_no_warning(a <- quiet(ame(outside)))
+    expect_no_warning(a <- ame(outside))
     b <- ame(inside)
     expect_gt(nrow(b), 0L)
     expect_equal(a$estimate, b$estimate, tolerance = 1e-6)
@@ -822,4 +816,63 @@ test_that("a column taken out of a data frame has no AME, and the reason is name
   fit <- eval(quote(lm(dd$y ~ dd$x)), e)
   rm("dd", envir = e)
   expect_null(.ame_formula_extracts(fit))
+})
+
+test_that("every table says that its AME are computed on the model frame", {
+  skip_on_cran()
+  skip_if_no_adc()
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("clubSandwich")
+  # Fitted on data local to a function, by a formula written outside it.
+  local_fit <- function(form, fun = stats::lm, ...) {
+    adc_local <- adc_data()
+    fun(form, data = adc_local, ...)
+  }
+  text <- "computed on the model frame: the data of the fit were not all found"
+  heard <- function(fit, ...) {
+    msg <- character()
+    out <- withCallingHandlers(
+      as.data.frame(suppressMessages(table_regression(
+        fit,
+        show_columns = c("b", "ame"),
+        output = "long",
+        ...
+      ))),
+      warning = function(w) {
+        msg <<- c(msg, conditionMessage(w))
+        invokeRestart("muffleWarning")
+      }
+    )
+    out <- out[out$estimate_type == "ame", ]
+    list(ame = out$estimate, msg = msg)
+  }
+  ref <- heard(marginaleffects::set_modeldata(local_fit(y ~ x + z), adc_data()))
+  expect_length(ref$msg, 0L)
+  expect_length(ref$ame, 2L)
+  # marginaleffects gives its own notice once per session.
+  withr::local_options(marginaleffects_safe = TRUE)
+  fits <- list(
+    local_fit(y ~ x + z),
+    local_fit(y ~ x + z),
+    local_fit(yb ~ x + z, stats::glm, family = stats::binomial()),
+    local_fit(y ~ x + z + (1 | id), lme4::lmer)
+  )
+  for (fit in fits) {
+    res <- heard(fit)
+    expect_length(res$msg, 1L)
+    expect_match(res$msg, text, fixed = TRUE)
+    expect_match(res$msg, "set_modeldata(model, data)", fixed = TRUE)
+    expect_false(anyNA(res$ame))
+  }
+  expect_equal(heard(fits[[1L]])$ame, ref$ame, tolerance = 1e-10)
+  # The closed-form contrasts of an lm under a cluster-robust variance.
+  res <- heard(fits[[1L]], vcov = "CR2", cluster = adc_data()$id)
+  expect_length(res$msg, 1L)
+  expect_match(res$msg, text, fixed = TRUE)
+  # Two models: one warning, which names those it concerns.
+  res <- heard(list(fits[[1L]], lm(y ~ x, data = adc_data()), fits[[3L]]))
+  expect_length(res$msg, 1L)
+  expect_match(res$msg, "The AME for Model 1, Model 3 are", fixed = TRUE)
+  # No AME, no such warning.
+  expect_no_warning(table_regression(fits[[1L]], show_columns = "b"))
 })

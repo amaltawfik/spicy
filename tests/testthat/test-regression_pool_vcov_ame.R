@@ -157,15 +157,16 @@ test_that("the average marginal effects are pooled", {
 
 test_that("the AME are pooled when a predictor is gone since the fits", {
   skip_pool("marginaleffects")
-  # The engine then reads the model frame, which holds it, and says so once
-  # per session: the table does not repeat it.
+  # The model frame, which holds it, is read then, and the table says so once.
   withr::local_options(marginaleffects_modeldata_from_environment = TRUE)
   sets <- pool_sets(3L)
   outside <- sets[[1L]]$w
   fits <- mice::as.mira(lapply(sets, function(d) with(d, lm(y ~ x + outside))))
   rm(outside)
-  expect_no_warning(
-    tab <- table_regression(fits, show_columns = c("b", "ame", "ame_se"))
+  expect_warning(
+    tab <- table_regression(fits, show_columns = c("b", "ame", "ame_se")),
+    "computed on the model frame",
+    class = "spicy_fallback"
   )
   td <- as.data.frame(broom::tidy(tab))
   rows <- td[td$estimate_type == "ame", ]

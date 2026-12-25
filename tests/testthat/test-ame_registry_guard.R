@@ -693,6 +693,11 @@ for (id in names(.CLASS_FIXTURES)) {
         return(invisible())
       }
 
+      # The formula of a gam has the global environment, from which the
+      # data of the fixture are not found.
+      if (inherits(fit, "gam")) {
+        fit <- marginaleffects::set_modeldata(fit, .class_fixture_data())
+      }
       r <- ag_run(fit)
       expect_false("spicy_fallback" %in% r$warnings, label = id)
       sp <- r$rows

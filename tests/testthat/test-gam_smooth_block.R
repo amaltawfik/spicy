@@ -333,6 +333,10 @@ test_that("without the B column there is no block", {
   skip_if_not_installed("mgcv")
   pima <- gam_pima()
   fit <- mgcv::gam(type ~ s(age) + bmi, family = binomial, data = pima)
-  long <- table_regression(fit, show_columns = "ame", output = "long")
+  expect_warning(
+    long <- table_regression(fit, show_columns = "ame", output = "long"),
+    "computed on the model frame",
+    class = "spicy_fallback"
+  )
   expect_false("edf" %in% long$estimate_type)
 })

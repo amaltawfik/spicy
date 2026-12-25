@@ -5536,6 +5536,14 @@
         standardized = "pseudo" (with beta): glm_quasi
       ----
       warning: spicy_fallback, spicy_warning
+        The AME are computed on the model frame: the data of the fit were not all found again.
+        i To avoid it, keep the variables of the fit in a data frame of the workspace, or attach the data to the model, for this table to read: `marginaleffects::set_modeldata(model, data)`.
+      Received by 15:
+        show_columns = "ame": bam, gam, gam_betar, gam_logit, gam_nb
+        show_columns = "ame_df": bam, gam, gam_betar, gam_logit, gam_nb
+        show_columns = "ame_p": bam, gam, gam_betar, gam_logit, gam_nb
+      ----
+      warning: spicy_fallback, spicy_warning
         `standardized = "basic"` is not yet implemented for mixed-effects fits; falling back to "refit".
         i Refit standardizes the variables and refits the model, which avoids the ambiguous sd(Y) decomposition that the algebraic methods rely on.
       Received by 4:

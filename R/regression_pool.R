@@ -628,12 +628,6 @@
     withCallingHandlers(
       build(k),
       warning = function(w) {
-        # marginaleffects, on a fit whose call has no `data` and whose
-        # variables are gone: it relays the warning of insight, which
-        # then reads them in the model frame.
-        if (grepl("^The training data could not be", conditionMessage(w))) {
-          invokeRestart("muffleWarning")
-        }
         key <- if (inherits(w, "spicy_nonconvergence")) {
           "nonconvergence"
         } else {
