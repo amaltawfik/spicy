@@ -647,6 +647,44 @@ test_that("the FE gate accepts estimatr FE fits and still refuses lm", {
   expect_true(spicy:::absorbs_fixed_effects(fit))
 })
 
+test_that("the registry says what fixed_effects = gives an iv_robust fit", {
+  skip_on_cran()
+  skip_if_not_installed("estimatr")
+  absorbed <- estimatr::iv_robust(
+    mpg ~ wt + hp | qsec + hp,
+    data = mtcars,
+    fixed_effects = ~cyl
+  )
+  plain <- estimatr::iv_robust(mpg ~ wt + hp | qsec + hp, data = mtcars)
+  given <- function(fit, tokens = NULL) {
+    out <- tryCatch(
+      table_regression(fit, show_fit_stats = tokens, output = "data.frame"),
+      spicy_invalid_input = function(e) NULL
+    )
+    unique(out$variable[
+      out$.row_role == "fit_stat" | out$variable == "fixed_effects"
+    ])
+  }
+  offered <- function(fit, column) {
+    toks <- .reg_cell_tokens(table_regression_models()[[column]][
+      table_regression_models()$class == "iv_robust"
+    ])
+    toks[vapply(toks, function(tk) .reg_offers(fit, tk, column), logical(1))]
+  }
+  expect_identical(given(absorbed), c("fixed_effects", "nobs"))
+  expect_identical(offered(absorbed, "fit_stats_default"), given(absorbed))
+  expect_identical(offered(plain, "fit_stats_default"), given(plain))
+  for (fit in list(absorbed, plain)) {
+    for (tk in .regression_tokens$show_fit_stats) {
+      expect_identical(
+        length(given(fit, tk)) > 0L,
+        tk %in% offered(fit, "fit_stats"),
+        label = tk
+      )
+    }
+  }
+})
+
 test_that("within_r2 is estimatr's proj_r.squared, exactly", {
   fit <- .fit_lm_robust_fe()
   fr <- as_regression_frame(fit, model_id = "M1")
