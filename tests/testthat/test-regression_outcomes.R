@@ -1274,11 +1274,14 @@ test_that("partial_p reads the test of each outcome's own model", {
       )
     }
   }
-  # Renamed, the column is defined by both tests.
+  # Renamed, the column has one definition, which names both tests.
   note <- attr(shown(column_labels = c(partial_p = "Pg")), "note")
   note <- gsub("\u00a0", " ", note)
-  expect_match(note, "Pg = p-value of the partial F", fixed = TRUE)
-  expect_match(note, "Pg = p-value of the partial likelihood", fixed = TRUE)
+  expect_match(
+    note,
+    "Pg = p-value of the partial F statistic or partial likelihood-ratio",
+    fixed = TRUE
+  )
 })
 
 test_that("stacked tables of outcomes keep their own families in the note", {

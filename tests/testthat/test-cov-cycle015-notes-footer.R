@@ -133,6 +133,40 @@ test_that("renamed chi-square columns are defined per test under their labels", 
   )
 })
 
+test_that("a renamed partial_p over two tests has one definition", {
+  skip_on_cran()
+  d <- mtcars
+  d$cyl <- factor(d$cyl)
+  tab <- function(...) {
+    note_of(table_regression_outcomes(
+      outcomes = list(
+        mpg = lm(mpg ~ cyl, d),
+        am = glm(am ~ cyl, binomial, d)
+      ),
+      exposure = cyl,
+      show_columns = c("b", "partial_p"),
+      column_labels = c(partial_p = "Global p"),
+      ...
+    ))
+  }
+  nt <- tab()
+  expect_match(
+    nt,
+    paste(
+      "Global p = p-value of the partial F statistic or partial",
+      "likelihood-ratio chi-squared (Type II)"
+    ),
+    fixed = TRUE
+  )
+  expect_length(gregexpr("Global p = ", nt, fixed = TRUE)[[1L]], 1L)
+  withr::local_options(spicy.language = "fr")
+  expect_match(
+    tab(),
+    "(statistique F partielle ou khi-deux partiel du rapport de vraisemblance [type II])",
+    fixed = TRUE
+  )
+})
+
 test_that(".reg_abbrevs_in_use() keeps the items whose symbol the text uses", {
   skip_on_cran()
   full <- list(

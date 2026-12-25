@@ -2744,6 +2744,18 @@ build_abbreviations_footer_block_from_frames <- function(
   relabel_test <- function(tk, label) {
     # The tests `partial_p` reads in each model.
     p_tests <- lapply(frames, function(f) .partial_p_tests(f$coefs))
+    # Two tests under one name have one definition, which names both.
+    if (tk == "partial_p" && length(unique(unlist(p_tests))) > 1L) {
+      in_p <- function(test) vapply(p_tests, function(x) test %in% x, NA)
+      keys <- c(
+        f_keys[unique(f_kind[in_p("partial_f")])],
+        chi2_keys[unique(chi2_kind[in_p("partial_chi2")])]
+      )
+      stats <- vapply(keys, spicy_str, character(1))
+      stats <- paste(stats, collapse = spicy_str("note_list_or"))
+      term <- spicy_fmt("abbrev_p_of_test", stats, ptype)
+      return(list(.abbr("f", term = term, symbol = label)))
+    }
     its <- switch(
       tk,
       partial_f = partial_f,

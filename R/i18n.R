@@ -1028,6 +1028,10 @@
   # 6.8-6.9), so its type goes in brackets, "valeur p (statistique F
   # partielle [type II])".
   abbrev_p_of_test = "p-value of the %s (Type %s)",
+  # Between the statistics of that definition when one column mixes two
+  # tests: "p-value of the partial F statistic or partial Wald chi-squared
+  # (Type II)".
+  note_list_or = " or ",
   # A symbol defined for some models of the table only, when the models
   # run different tests: "F (Model 2, Model 3)".
   abbrev_symbol_models = "%s (%s)",

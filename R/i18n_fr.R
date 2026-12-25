@@ -489,6 +489,7 @@
   abbrev_f_partial_kr = "statistique F partielle, test de Kenward-Roger",
   abbrev_partial_type = "%s (type %s)",
   abbrev_p_of_test = "valeur\u00A0p (%s [type %s])",
+  note_list_or = " ou ",
   abbrev_symbol_models = "%s (%s)",
   abbrev_ame_category = "effet marginal moyen sur la probabilit\u00E9 d'une modalit\u00E9 de r\u00E9ponse",
   abbrev_pd = "probabilit\u00E9 de direction",
