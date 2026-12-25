@@ -2049,10 +2049,6 @@
 #' multiple imputation. *Biometrika*, 86(4), 948-955.
 #' \doi{10.1093/biomet/86.4.948}
 #'
-#' Bell, R.M. & McCaffrey, D.F. (2002). Bias reduction in standard
-#' errors for linear regression with multi-stage samples. *Survey
-#' Methodology*, 28(2), 169-181.
-#'
 #' Cameron, A.C. & Windmeijer, F.A.G. (1997). An R-squared measure of
 #' goodness of fit for some common nonlinear regression models.
 #' *Journal of Econometrics*, 77(2), 329-342.
@@ -2075,10 +2071,6 @@
 #' Gelman, A. (2008). Scaling regression inputs by dividing by two
 #' standard deviations. *Statistics in Medicine*, 27(15), 2865-2873.
 #' \doi{10.1002/sim.3107}
-#'
-#' Gelman, A., Goodrich, B., Gabry, J. & Vehtari, A. (2019). R-squared
-#' for Bayesian regression models. *The American Statistician*, 73(3),
-#' 307-309.
 #'
 #' Gelman, A., Hill, J. & Yajima, M. (2012). Why we (usually) don't have
 #' to worry about multiple comparisons. *Journal of Research on
@@ -2114,10 +2106,6 @@
 #' statistics and an F reference distribution. *Journal of the American
 #' Statistical Association*, 86(416), 1065-1073.
 #' \doi{10.1080/01621459.1991.10475152}
-#'
-#' Lumley, T. & Scott, A. (2015). AIC and BIC for modeling with complex
-#' survey data. *Journal of Survey Statistics and Methodology*, 3(1),
-#' 1-18. \doi{10.1093/jssam/smu021}
 #'
 #' McFadden, D. (1974). Conditional logit analysis of qualitative
 #' choice behavior. In P. Zarembka (Ed.), *Frontiers in econometrics*
@@ -2166,16 +2154,6 @@
 #'
 #' van Buuren, S. (2018). *Flexible imputation of missing data* (2nd ed.).
 #' Chapman and Hall/CRC. \doi{10.1201/9780429492259}
-#'
-#' Vandenbroucke, J.P., von Elm, E., Altman, D.G., Gøtzsche, P.C.,
-#' Mulrow, C.D., Pocock, S.J., Poole, C., Schlesselman, J.J. & Egger, M.
-#' (2007). Strengthening the reporting of observational studies in
-#' epidemiology (STROBE): Explanation and elaboration. *PLoS Medicine*,
-#' 4(10), e297. \doi{10.1371/journal.pmed.0040297}
-#'
-#' Vehtari, A., Gelman, A. & Gabry, J. (2017). Practical Bayesian model
-#' evaluation using leave-one-out cross-validation and WAIC. *Statistics
-#' and Computing*, 27(5), 1413-1432. \doi{10.1007/s11222-016-9696-4}
 #'
 #' Venables, W.N. & Ripley, B.D. (2002). *Modern applied statistics with
 #' S* (4th ed.). Springer. \doi{10.1007/978-0-387-21706-2}

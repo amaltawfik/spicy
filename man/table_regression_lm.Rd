@@ -132,10 +132,10 @@ by z, \code{lmrob} and \code{ols} by t on the residual df.
 \code{"CR1S"} is the full Stata \verb{regress, vce(cluster)} convention: the CR1S
 small-sample scaling (equal to \code{\link[sandwich:vcovCL]{sandwich::vcovCL()}} with
 \code{type = "HC1"}) with \code{t(G - 1)} inference for the coefficients and the
-AME alike. Use it to reproduce Stata tables; \code{"CR2"} (Bell-McCaffrey,
-Satterthwaite df) remains the recommended modern choice. \code{AER::ivreg()}
-and \code{plm::plm()} take it too (see \link{table_regression_iv} and
-\link{table_regression_panel}).
+AME alike. Use it to reproduce Stata tables; \code{"CR2"} (Bell & McCaffrey
+2002, Satterthwaite df) remains the recommended modern choice.
+\code{AER::ivreg()} and \code{plm::plm()} take it too (see \link{table_regression_iv}
+and \link{table_regression_panel}).
 }
 
 \section{Hierarchical comparison}{
@@ -273,6 +273,10 @@ if (requireNamespace("MASS", quietly = TRUE)) {
 
 }
 \references{
+Bell, R.M. & McCaffrey, D.F. (2002). Bias reduction in standard
+errors for linear regression with multi-stage samples. \emph{Survey
+Methodology}, 28(2), 169-181.
+
 Koller, M. & Stahel, W.A. (2011). Sharpening Wald-type inference in
 robust regression for small samples. \emph{Computational Statistics & Data
 Analysis}, 55(8), 2504-2515. \doi{10.1016/j.csda.2011.02.014}

@@ -216,10 +216,10 @@ own fit); models without per-row n data drop the column.
 \code{"n_events"}, the outcome event counts as \code{events/total}, per
 factor level (reference row included) and model totals on
 continuous rows, computed on each model's own estimation
-sample (STROBE item 16's "data behind the measures of association";
-NEJM-style \verb{no. of events/total no.}). Binary (binomial)
-outcomes and right-censored \code{coxph} fits only. Other models
-raise \code{spicy_invalid_input}.
+sample (STROBE item 16's "data behind the measures of association",
+Vandenbroucke et al. 2007; NEJM-style \verb{no. of events/total no.}).
+Binary (binomial) outcomes and right-censored \code{coxph} fits only.
+Other models raise \code{spicy_invalid_input}.
 \item Survival estimands (\code{coxph} and \code{survreg}): \code{"rmst"},
 \code{"rmst_se"}, \code{"rmst_ci"}, \code{"rmst_p"} (restricted-mean-
 survival-time difference over \verb{[0, tau]}) and
@@ -607,7 +607,7 @@ tokens need
 \strong{Instrumental variables}
 \itemize{
 \item \code{ivreg}. Default: \code{"nobs"}. Available: \code{"nobs"}, \code{"r2"}, \code{"adj_r2"}, \code{"sigma"}.
-\item \code{iv_robust}. Default: \code{"nobs"}. Available: \code{"nobs"}, \code{"r2"}, \code{"adj_r2"}, \code{"sigma"}.
+\item \code{iv_robust}. Default: \code{"fixed_effects"} (with fixed_effects =), \code{"nobs"}. Available: \code{"nobs"}, \code{"r2"}, \code{"adj_r2"}, \code{"fixed_effects"} (with fixed_effects =), \code{"within_r2"} (with fixed_effects =), \code{"n_groups"} (with fixed_effects =), \code{"sigma"}.
 }
 
 \strong{Quantile}
@@ -671,6 +671,10 @@ print(table_regression(
 American Psychological Association} (7th ed.). American Psychological
 Association. \doi{10.1037/0000165-000}
 
+Barnard, J. & Rubin, D.B. (1999). Small-sample degrees of freedom with
+multiple imputation. \emph{Biometrika}, 86(4), 948-955.
+\doi{10.1093/biomet/86.4.948}
+
 Cameron, A.C. & Windmeijer, F.A.G. (1997). An R-squared measure of
 goodness of fit for some common nonlinear regression models.
 \emph{Journal of Econometrics}, 77(2), 329-342.
@@ -709,6 +713,10 @@ coefficient of determination. \emph{Biometrika}, 78(3), 691-692.
 Pan, W. (2001). Akaike's information criterion in generalized
 estimating equations. \emph{Biometrics}, 57(1), 120-125.
 \doi{10.1111/j.0006-341X.2001.00120.x}
+
+Renaud, O. & Victoria-Feser, M.-P. (2010). A robust coefficient of
+determination for regression. \emph{Journal of Statistical Planning and
+Inference}, 140(7), 1852-1862. \doi{10.1016/j.jspi.2010.01.008}
 
 Tjur, T. (2009). Coefficients of determination in logistic
 regression models -- A new proposal: The coefficient of

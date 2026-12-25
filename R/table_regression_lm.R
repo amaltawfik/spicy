@@ -103,10 +103,10 @@
 #' `"CR1S"` is the full Stata `regress, vce(cluster)` convention: the CR1S
 #' small-sample scaling (equal to [sandwich::vcovCL()] with
 #' `type = "HC1"`) with `t(G - 1)` inference for the coefficients and the
-#' AME alike. Use it to reproduce Stata tables; `"CR2"` (Bell-McCaffrey,
-#' Satterthwaite df) remains the recommended modern choice. `AER::ivreg()`
-#' and `plm::plm()` take it too (see [table_regression_iv] and
-#' [table_regression_panel]).
+#' AME alike. Use it to reproduce Stata tables; `"CR2"` (Bell & McCaffrey
+#' 2002, Satterthwaite df) remains the recommended modern choice.
+#' `AER::ivreg()` and `plm::plm()` take it too (see [table_regression_iv]
+#' and [table_regression_panel]).
 #'
 #' @section Hierarchical comparison:
 #' `nested = TRUE` adds the change in \eqn{R^2}{R^2}, the F test of the
@@ -224,6 +224,10 @@
 #'   articles.
 #'
 #' @references
+#' Bell, R.M. & McCaffrey, D.F. (2002). Bias reduction in standard
+#' errors for linear regression with multi-stage samples. *Survey
+#' Methodology*, 28(2), 169-181.
+#'
 #' Koller, M. & Stahel, W.A. (2011). Sharpening Wald-type inference in
 #' robust regression for small samples. *Computational Statistics & Data
 #' Analysis*, 55(8), 2504-2515. \doi{10.1016/j.csda.2011.02.014}

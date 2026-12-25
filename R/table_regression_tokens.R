@@ -217,10 +217,10 @@
 #'     `"n_events"`, the outcome event counts as `events/total`, per
 #'     factor level (reference row included) and model totals on
 #'     continuous rows, computed on each model's own estimation
-#'     sample (STROBE item 16's "data behind the measures of association";
-#'     NEJM-style `no. of events/total no.`). Binary (binomial)
-#'     outcomes and right-censored `coxph` fits only. Other models
-#'     raise `spicy_invalid_input`.
+#'     sample (STROBE item 16's "data behind the measures of association",
+#'     Vandenbroucke et al. 2007; NEJM-style `no. of events/total no.`).
+#'     Binary (binomial) outcomes and right-censored `coxph` fits only.
+#'     Other models raise `spicy_invalid_input`.
 #'   \item Survival estimands (`coxph` and `survreg`): `"rmst"`,
 #'     `"rmst_se"`, `"rmst_ci"`, `"rmst_p"` (restricted-mean-
 #'     survival-time difference over `[0, tau]`) and
@@ -549,6 +549,10 @@
 #' American Psychological Association* (7th ed.). American Psychological
 #' Association. \doi{10.1037/0000165-000}
 #'
+#' Barnard, J. & Rubin, D.B. (1999). Small-sample degrees of freedom with
+#' multiple imputation. *Biometrika*, 86(4), 948-955.
+#' \doi{10.1093/biomet/86.4.948}
+#'
 #' Cameron, A.C. & Windmeijer, F.A.G. (1997). An R-squared measure of
 #' goodness of fit for some common nonlinear regression models.
 #' *Journal of Econometrics*, 77(2), 329-342.
@@ -587,6 +591,10 @@
 #' Pan, W. (2001). Akaike's information criterion in generalized
 #' estimating equations. *Biometrics*, 57(1), 120-125.
 #' \doi{10.1111/j.0006-341X.2001.00120.x}
+#'
+#' Renaud, O. & Victoria-Feser, M.-P. (2010). A robust coefficient of
+#' determination for regression. *Journal of Statistical Planning and
+#' Inference*, 140(7), 1852-1862. \doi{10.1016/j.jspi.2010.01.008}
 #'
 #' Tjur, T. (2009). Coefficients of determination in logistic
 #' regression models -- A new proposal: The coefficient of
