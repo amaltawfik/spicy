@@ -735,3 +735,57 @@ test_that("same-engine mixed hierarchies are untouched by the guard", {
     l1
   ))
 })
+
+# ---- A larger model with the lower log-likelihood ------------------------
+
+test_that("a negative likelihood ratio gives no change test, in any engine", {
+  skip_on_cran()
+  skip_if_not_installed("nlme")
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("glmmTMB")
+  set.seed(3)
+  n <- 240
+  d <- data.frame(g = factor(rep(1:30, 8)))
+  d$a <- rnorm(n)
+  d$b <- rnorm(n)
+  d$c <- rnorm(n)
+  d$y <- d$a + rnorm(30)[d$g] + rnorm(n)
+  lme <- function(f, ...) nlme::lme(f, d, random = ~ 1 | g, ...)
+  pairs <- list(
+    lme = list(lme(y ~ a, method = "ML"), lme(y ~ b + c, method = "ML")),
+    gls = list(
+      nlme::gls(y ~ a, d, method = "ML"),
+      nlme::gls(y ~ b + c, d, method = "ML")
+    ),
+    lmer = list(
+      lme4::lmer(y ~ a + (1 | g), d),
+      lme4::lmer(y ~ b + c + (1 | g), d)
+    ),
+    glmmTMB = list(
+      glmmTMB::glmmTMB(y ~ a + (1 | g), d),
+      glmmTMB::glmmTMB(y ~ b + c + (1 | g), d)
+    )
+  )
+  for (nm in names(pairs)) {
+    expect_warning(
+      out <- spicy:::compute_nested_comparisons(pairs[[nm]]),
+      "log-likelihood of Model 2 is lower than that of Model 1.*negative \\(-",
+      class = "spicy_undefined_stat"
+    )
+    expect_true(is.na(out$lrt_change), label = nm)
+    expect_true(is.na(out$p_change), label = nm)
+    # The information criteria compare models that are not nested.
+    expect_gt(out$aic_change, 0)
+  }
+})
+
+test_that("a variance or a correlation added at zero keeps its test", {
+  skip_on_cran()
+  # The table of anova() as nlme prints it for two fits whose
+  # log-likelihoods differ by the precision of the optimizer.
+  av <- function(ll) data.frame(df = c(3, 4), logLik = ll)
+  expect_equal(spicy:::signed_lr_of_anova(av(c(-10, -10 - 1e-6))), 0)
+  expect_equal(spicy:::signed_lr_of_anova(av(c(-10, -11))), -2)
+  expect_equal(spicy:::signed_lr_of_anova(av(c(-10, -9))), 2)
+  expect_true(is.na(spicy:::signed_lr_of_anova(data.frame(df = 3:4))))
+})

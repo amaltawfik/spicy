@@ -124,5 +124,6 @@ test_that("a mixed pair whose engine refuses anova() reports NA, not a row", {
   expect_true(out$warned)
   out$warned <- NULL
   expect_true(all(vapply(out, function(v) is.na(v), logical(1))))
-  expect_setequal(names(out), names(real))
+  # `signed_lr` is read from the table of anova(), for the warning alone.
+  expect_setequal(names(out), setdiff(names(real), "signed_lr"))
 })

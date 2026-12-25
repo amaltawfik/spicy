@@ -702,7 +702,7 @@ compute_nested_comparisons <- function(
         is.na(stats$lrt_change) &&
         !isTRUE(stats$warned)
     ) {
-      warn_nested_no_test(fit_prev, fit_curr, k + k_offset)
+      warn_nested_no_test(fit_prev, fit_curr, k + k_offset, stats$signed_lr)
     }
     result[[k]] <- data.frame(
       comparison = sprintf(
@@ -1232,6 +1232,12 @@ compute_one_pair_lrt <- function(fit_prev, fit_curr) {
     NA_real_
   }
   lrt_df <- anova_test_df(av)
+  # anova.gls() prints the absolute value of the ratio: a negative one gets
+  # its sign back, for the rule below to refuse it.
+  signed_lr <- signed_lr_of_anova(av)
+  if (identical(lrt_col[1L], "L.Ratio") && isTRUE(signed_lr < 0)) {
+    lrt_stat <- signed_lr
+  }
 
   # anova.glm() prints the raw deviance difference but computes its p on
   # that difference divided by the dispersion of the larger model. The
@@ -1826,6 +1832,14 @@ compute_one_pair_mixed <- function(fit_prev, fit_curr, k = NULL) {
 
   chi_stat <- if (length(chi_col)) av[[chi_col[1L]]][2L] else NA_real_
   p_val <- if (length(p_col)) av[[p_col[1L]]][2L] else NA_real_
+  # A larger model with the lower log-likelihood has no test: anova.lme()
+  # prints the absolute value of the ratio, and lme4 and glmmTMB a zero
+  # with p = 1.
+  signed_lr <- signed_lr_of_anova(av)
+  if (isTRUE(signed_lr < 0)) {
+    chi_stat <- NA_real_
+    p_val <- NA_real_
+  }
 
   aic_p <- if (length(aic_col)) av[[aic_col[1L]]][1L] else stats::AIC(fit_prev)
   aic_c <- if (length(aic_col)) av[[aic_col[1L]]][2L] else stats::AIC(fit_curr)
@@ -1854,7 +1868,8 @@ compute_one_pair_mixed <- function(fit_prev, fit_curr, k = NULL) {
     deviance_change = as.numeric(dev_change),
     p_change = as.numeric(p_val),
     change_df1 = anova_test_df(av),
-    change_df2 = NA_real_
+    change_df2 = NA_real_,
+    signed_lr = signed_lr
   )
 }
 
@@ -2252,6 +2267,18 @@ anova_test_df <- function(av) {
   scalar_or_na(if (is.finite(d[1L])) d[2L] - d[1L] else d[2L])
 }
 
+# The signed likelihood ratio of a two-model anova() table, from its own
+# log-likelihoods (the ML refits of anova.merMod() included). NA without a
+# "logLik" column. A negative one within `.NESTED_LR_TOL` is the precision
+# of the optimizer, not a worse fit (a variance or a correlation added at
+# zero), and counts as zero.
+signed_lr_of_anova <- function(av) {
+  ll <- if (usable_anova_table(av)) as.numeric(av[["logLik"]])
+  lr <- scalar_or_na(2 * (ll[2L] - ll[1L]))
+  if (isTRUE(lr < 0 && lr > -.NESTED_LR_TOL)) 0 else lr
+}
+.NESTED_LR_TOL <- 0.01
+
 # Two-model anova() for the likelihood path. The anova methods disagree
 # about `test`: anova.glm and anova.coxph take test = "LRT", while
 # anova.multinom / anova.polr / anova.survreg match.arg it against
@@ -2572,13 +2599,15 @@ lrt_admissible <- function(stat, df_increase) {
 # The warning of a pair whose change test has no value: neither a partial
 # F nor a likelihood ratio, and no Wald test. The reason, in this order: a
 # fit without a likelihood, a parameter count that grows by less than one,
-# a log-likelihood that goes down.
-warn_nested_no_test <- function(fit_prev, fit_curr, k) {
+# a log-likelihood that goes down. `change` is the signed ratio of the
+# pair's own anova(), when the route read one: an lmer pair fitted by REML
+# is compared on its ML refits.
+warn_nested_no_test <- function(fit_prev, fit_curr, k, change = NULL) {
   is_iv <- function(fit) {
     inherits(fit, "fixest") && .fixest_is_iv_second_stage(fit)
   }
   up <- loglik_df_increase(fit_prev, fit_curr)
-  change <- rms_signed_lr_change(fit_prev, fit_curr)
+  change <- change %||% rms_signed_lr_change(fit_prev, fit_curr)
   hint <- NULL
   reason <- if (is_iv(fit_prev) || is_iv(fit_curr)) {
     hint <- paste0(
