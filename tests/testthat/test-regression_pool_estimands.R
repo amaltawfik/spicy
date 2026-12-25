@@ -115,7 +115,11 @@ test_that("a horizon read in the data must be the same everywhere", {
   sets[[2L]]$time <- sets[[2L]]$time * 1.5
   err <- expect_error(rmst(pool_fits(cox, sets)), class = "spicy_unsupported")
   expect_match(conditionMessage(err), "gives another horizon", fixed = TRUE)
-  expect_match(conditionMessage(err), "to a number of at most 4.19", fixed = TRUE)
+  expect_match(
+    conditionMessage(err),
+    "to a number of at most 4.19",
+    fixed = TRUE
+  )
 })
 
 test_that("a Cox model fitted by with() has its estimands", {

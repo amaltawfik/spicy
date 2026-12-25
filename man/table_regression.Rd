@@ -1000,18 +1000,23 @@ it no longer holds the fits. The classes pooled are \code{lm}, \code{glm},
 \code{lme4::lmer}, \code{lmerTest::lmer} and \code{lme4::glmer}. Another class is
 refused.
 
-The coefficients, the cut-points and the average marginal effects are
+The coefficients, the cut-points, the average marginal effects, the
+standardized coefficients and the survival estimands of a \code{coxph} are
 computed in each data set and combined by Rubin's rules (Rubin 1987),
-and so are their standard errors, robust ones included. With \code{cluster}
+and so are their standard errors, robust ones included. \code{standardized}
+scales each data set by its own standard deviations. The horizon of
+\code{"rmst"} must be one number: \code{tau = "minmax"} is refused when it gives
+another time from one data set to another. With \code{cluster}
 as a formula or a column name, the clusters are read in each data set.
 Tests and intervals use the t distribution with the degrees of freedom
 of Barnard & Rubin (1999). They start from the complete-data df, those
 of the ordinary table of the same model: infinite where that table
 tests on z, which gives the df of Rubin (1987). \code{mice::pool()} starts
-from the residual df for every class: \code{df = "residual"}, or the
-residual df as a number for a class without that value, gives its
-results. \code{exponentiate = TRUE} applies to the pooled coefficient and its
-interval.
+from the residual df for every class: \code{df = "residual"} gives its
+results. Two classes need them as a number: a \code{coxph}, for which they are
+the events less the coefficients, and a mixed model, from which it also
+subtracts the variance parameters. \code{exponentiate = TRUE} applies to the
+pooled coefficient and its interval.
 
 \code{"partial_f"} tests each term with the D1 statistic, an F for every
 class: the Wald test at the pooled estimates (van Buuren 2018, section
@@ -1023,9 +1028,22 @@ Barnard-Rubin df, never above the complete-data df. A term of one
 coefficient has the test of that coefficient. The cell is empty, and
 the note says so, when the complete-data df are too few.
 
-The \eqn{R^2}{R^2} and the adjusted \eqn{R^2}{R^2} of an \code{lm} are
-averaged on the Fisher z scale of their square root (Harel 2009). The
-adjusted one is not shown when it is negative in a data set. The
+\code{nested = TRUE} tests the coefficients each model adds to the previous
+one with the same D1 statistic, whatever the class: an F-change for an
+\code{lm}, a Wald F-change (a Wald chi-square when nothing is missing) for the
+others. The changes of \eqn{R^2}{R^2}, adjusted \eqn{R^2}{R^2} and
+\eqn{f^2}{f^2} are those of the pooled \eqn{R^2}{R^2}. Both models must be
+fitted on the same imputed data sets, and the second must hold every
+coefficient of the first. Otherwise the statistics are empty and a
+warning gives the reason. The changes of AIC, BIC and deviance are refused.
+
+The \eqn{R^2}{R^2} of an \code{lm} is standardized before pooling (van Ginkel
+2020): the sum, over the columns of the design, of the mean correlation
+with the outcome times the mean standardized coefficient. The adjusted
+\eqn{R^2}{R^2} puts it in the formula of \code{summary.lm()} (van Ginkel &
+Karch 2024). It is not shown when the number of observations or the
+residual df vary between the data sets, and neither is shown with an
+offset. The
 variances of the random effects are averaged, without a standard error,
 and the ICC is computed from them. AIC, BIC, the log-likelihood and the
 pseudo-\eqn{R^2}{R^2} are not shown: no accepted rule combines them.
@@ -1035,11 +1053,11 @@ pseudo-\eqn{R^2}{R^2} are not shown: no accepted rule combines them.
 The fits must estimate the same parameters. The table is refused when a
 level of a factor, or its reference level, is not in every data set, and
 when the columns of a term are computed from an imputed variable, as
-those of \code{poly(x, 2)}, \code{splines::ns(x, 3)} or \code{scale(x)}. Use raw
-polynomials, fixed knots, or a fixed center and scale. An expression
-such as \code{I(x - mean(x))} is not detected. \code{nested}, \code{standardized}, a
-bootstrap or jackknife \code{vcov} and the survival estimands are not
-available for these models.
+those of \code{poly(x, 2)}, \code{splines::ns(x, 3)}, \code{scale(x)} or
+\code{I(x - mean(x))}. Use raw polynomials, fixed knots, or a fixed center and
+scale. The last form is not detected when the data of the fits are no
+longer found. A bootstrap or jackknife \code{vcov} is not available for these
+models.
 }
 
 \section{Vocabulary tokens}{
@@ -1340,15 +1358,18 @@ variance).
 the coefficients of its fixed part (those of the conditional model for a
 glmmTMB fit), as \code{dfmethod(residual)} of Stata's \code{mixed} and
 \code{DDFM=RESIDUAL} of SAS PROC GLIMMIX do. A \code{mgcv::gam()} takes \code{n} less
-its effective degrees of freedom.
+its effective degrees of freedom, a \code{nnet::multinom()} \code{n} less its
+parameters.
 }
 
 The \code{df} column of \code{\link[=table_regression_models]{table_regression_models()}} gives the values each class
 takes. \code{Inf} and a number are open to every class with a Wald test.
 \code{"residual"} is open where the software of the class tests on residual df,
-and refused elsewhere: ordinal, multinomial, zero-inflated and hurdle,
-survival, censored and beta models, \code{MASS::rlm()}, \code{robustbase::glmrob()},
-\code{rms::lrm()} and GEE fits. \code{robustbase::lmrob()} takes it: its \code{summary()}
+and for \code{MASS::polr()} and \code{nnet::multinom()}, which \code{mice::pool()} tests
+on them. It is refused elsewhere: the other ordinal and multinomial
+models, zero-inflated and hurdle, survival, censored and beta models,
+\code{MASS::rlm()}, \code{robustbase::glmrob()}, \code{rms::lrm()} and GEE fits.
+\code{robustbase::lmrob()} takes it: its \code{summary()}
 tests on t with the residual df, which is also its default. \code{"clusters"}
 follows the \code{vcov} column, and a survey design refuses it because its df
 are those of the design. A value that a model does not take is an error of
@@ -1568,6 +1589,9 @@ where the token is the explicit request. Compare the least-squares fits
 In the first three, \code{nested = FALSE} renders the models side by
 side instead. A hierarchy that holds a penalized \code{rms} fit has no change
 statistics; see \link{table_regression_lm} and \link{table_regression_glm}.
+
+The change test of models fitted on imputed data is described in
+\ifelse{html}{\out{<a href="#sec-models-fitted-on-imputed-data">Models fitted on imputed data</a>}}{\emph{Models fitted on imputed data}}.
 
 \strong{Pairs without a change test.} The statistic and the p-value of a pair
 are left empty, with a warning that gives the reason, when the effective
@@ -2562,10 +2586,6 @@ Hemmert, G.A.J., Schons, L.M., Wieseke, J., & Schimmelpfennig, H.
 regression: Deriving sample-sensitive benchmarks. \emph{Sociological
 Methods & Research}, 47(3), 507-531. \doi{10.1177/0049124116638107}
 
-Harel, O. (2009). The estimation of R^2 and adjusted R^2 in incomplete
-data sets using multiple imputation. \emph{Journal of Applied Statistics},
-36(10), 1109-1118. \doi{10.1080/02664760802553000}
-
 Hosmer, D.W., Lemeshow, S. & Sturdivant, R.X. (2013). \emph{Applied
 logistic regression} (3rd ed.). Wiley. \doi{10.1002/9781118548387}
 
@@ -2625,6 +2645,15 @@ discrimination. \emph{The American Statistician}, 63(4), 366-372.
 
 van Buuren, S. (2018). \emph{Flexible imputation of missing data} (2nd ed.).
 Chapman and Hall/CRC. \doi{10.1201/9780429492259}
+
+van Ginkel, J.R. (2020). Standardized regression coefficients and newly
+proposed estimators for R^2 in multiply imputed data. \emph{Psychometrika},
+85(1), 185-205. \doi{10.1007/s11336-020-09696-4}
+
+van Ginkel, J.R. & Karch, J.D. (2024). A comparison of different
+measures of the proportion of explained variance in multiply imputed data
+sets. \emph{British Journal of Mathematical and Statistical Psychology},
+77(3), 672-693. \doi{10.1111/bmsp.12344}
 
 Venables, W.N. & Ripley, B.D. (2002). \emph{Modern applied statistics with
 S} (4th ed.). Springer. \doi{10.1007/978-0-387-21706-2}

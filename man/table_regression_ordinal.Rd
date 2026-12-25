@@ -85,7 +85,8 @@ predictor coefficients; the thresholds stay Wald. Only the bounds
 change: the estimate, SE, statistic and p-value remain Wald. A robust
 \code{vcov} takes precedence: its Wald intervals are used, with a warning.}
 \item{\code{df}}{\itemize{
-\item \code{polr}, \code{clm}: \code{Inf}, a number, \code{"clusters"} (vcov by clusters).
+\item \code{polr}: \code{Inf}, a number, \code{"residual"}, \code{"clusters"} (vcov by clusters).
+\item \code{clm}: \code{Inf}, a number, \code{"clusters"} (vcov by clusters).
 \item \code{clmm}: \code{Inf}, a number.
 }}
 \item{\code{standardized}}{Refused.

@@ -147,6 +147,8 @@
       en | Robust | robust
       en | Rows | rows
       en | Royston-Parmar | Royston-Parmar
+      en | R² | R²
+      en | R²: | R²:
       en | SE | SE
       en | SE(ELPD) | SE(ELPD)
       en | SE(WAIC) | SE(WAIC)

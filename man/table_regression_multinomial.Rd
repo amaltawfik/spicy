@@ -51,8 +51,9 @@ choice situation for \code{mlogit}. See
 \ifelse{html}{\out{<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>}}{\emph{Standard errors, degrees of freedom and intervals}}.}
 \item{\code{ci_method}}{\code{"wald"} only.}
 \item{\code{df}}{\itemize{
-\item \code{multinom}, \code{mlogit}: \code{Inf}, a number, \code{"clusters"} (vcov by clusters).
+\item \code{multinom}: \code{Inf}, a number, \code{"residual"}, \code{"clusters"} (vcov by clusters).
 \item \code{mblogit}: \code{Inf}, a number.
+\item \code{mlogit}: \code{Inf}, a number, \code{"clusters"} (vcov by clusters).
 }}
 \item{\code{standardized}}{Refused.}
 \item{\code{exponentiate}}{\code{TRUE} gives OR.
