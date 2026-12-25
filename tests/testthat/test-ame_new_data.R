@@ -246,6 +246,34 @@ test_that("an lrm or ols with a basis of stats gets no AME", {
   ])))
 })
 
+test_that("an rms fit on a tibble has the AME of the data frame", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  skip_if_not_installed("rms")
+  skip_if_not_installed("tibble")
+  d <- ame_test_data()
+  tb <- tibble::as_tibble(d)
+  # rms prints the values of a factor it cannot match.
+  expect_silent(on_tb <- ame_spicy(rms::ols(y ~ x + grp, data = tb)))
+  expect_gt(nrow(on_tb), 0L)
+  expect_equal(on_tb, ame_spicy(rms::ols(y ~ x + grp, data = d)))
+  expect_silent(on_tb <- ame_spicy(rms::lrm(yb ~ x + grp, data = tb)))
+  expect_gt(nrow(on_tb), 0L)
+  expect_equal(on_tb, ame_spicy(rms::lrm(yb ~ x + grp, data = d)))
+  # The data changed after the fit are seen on a tibble too.
+  fit <- rms::ols(y ~ x + grp, data = tb)
+  tb$x <- 2 * tb$x
+  expect_output(
+    expect_warning(
+      changed <- ame_spicy(fit),
+      "no longer match its fitted values",
+      class = "spicy_fallback"
+    ),
+    NA
+  )
+  expect_identical(nrow(changed), 0L)
+})
+
 test_that("the guard passes a fit it has nothing to compare with", {
   skip_if_not_installed("rms")
   d <- ame_test_data()

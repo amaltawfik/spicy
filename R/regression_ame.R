@@ -2027,6 +2027,9 @@ extract_ame_glm <- function(
   if (!is.data.frame(data) || nrow(data) == 0L) {
     return(NULL)
   }
+  # predict() of an rms fit fails on the factors of a tibble
+  # (.ame_data_predict()).
+  data <- as.data.frame(data)
   pf <- .ame_fitted_and_predict(model, data)
   if (is.null(pf)) {
     return(NULL)
@@ -2388,6 +2391,11 @@ extract_ame_glm <- function(
 # na.exclude fit pads with NA are dropped), on `newdata` otherwise.
 # NULL when predict() fails or returns no numeric prediction.
 .ame_data_predict <- function(model, newdata = NULL) {
+  # predict() of an rms fit reads a column as `newdata[, i]`, which on a
+  # tibble is not a vector, and stops on a factor (rms 8.3-0).
+  if (inherits(model, "rms") && !is.null(newdata)) {
+    newdata <- as.data.frame(newdata)
+  }
   type <- if (inherits(model, c("polr", "multinom"))) "probs"
   p <- tryCatch(
     suppressWarnings(suppressMessages(
