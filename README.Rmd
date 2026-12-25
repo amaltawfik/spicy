@@ -550,4 +550,4 @@ writeLines(gsub(dev_v, rel_v, bib, fixed = TRUE))
 
 ## License
 
-MIT. See [`LICENSE`](LICENSE) for details.
+MIT. See [`LICENSE`](https://github.com/amaltawfik/spicy/blob/main/LICENSE) for details.
