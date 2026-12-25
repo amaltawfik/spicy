@@ -1180,6 +1180,13 @@ compute_glm_type2_lrt <- function(fit, term_label, type = "II") {
   if (is.null(wt)) {
     wt <- rep.int(1, n)
   }
+  # The control of a brglmFit fit is that of brglmControl(), whose
+  # arguments glm.fit() refuses.
+  control <- if (inherits(fit, "brglmFit")) {
+    stats::glm.control()
+  } else {
+    fit$control
+  }
   dev_rank <- function(keep) {
     z <- stats::glm.fit(
       x[, keep, drop = FALSE],
@@ -1187,7 +1194,7 @@ compute_glm_type2_lrt <- function(fit, term_label, type = "II") {
       weights = wt,
       offset = fit$offset,
       family = fit$family,
-      control = fit$control
+      control = control
     )
     list(dev = z$deviance, rank = z$rank)
   }

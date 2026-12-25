@@ -397,6 +397,42 @@ test_that("partial_f, r2_deviance and the variance partials name the estimator",
   }
 })
 
+test_that("partial_chi2 under type = \"ML\" is the likelihood-ratio test of the glm", {
+  skip_on_cran()
+  skip_if_not_installed("brglm2")
+  d <- br_data()
+  tests <- function(fit, type = "II") {
+    co <- as.data.frame(table_regression(
+      fit,
+      show_columns = c("b", "partial_chi2"),
+      partial_type = type,
+      output = "long"
+    ))
+    co <- co[co$estimate_type == "partial_chi2", ]
+    expect_gt(nrow(co), 0L)
+    co[c("term", "estimate", "df", "p.value")]
+  }
+  forms <- list(II = y ~ x * g, III = y ~ x + g)
+  for (type in names(forms)) {
+    fit <- br_fit(d, "ML", forms[[type]])
+    ref <- glm(forms[[type]], family = binomial, data = d)
+    expect_equal(tests(fit, type), tests(ref, type), tolerance = 1e-6)
+  }
+  # The Poisson fit against the two nested models.
+  fit <- br_fit(d, "ML", cnt ~ x + g, poisson)
+  lr <- stats::anova(
+    glm(cnt ~ x, poisson, d),
+    glm(cnt ~ x + g, poisson, d),
+    test = "LRT"
+  )
+  out <- tests(fit)
+  expect_equal(
+    out$estimate[out$term == "gb"],
+    lr$Deviance[2L],
+    tolerance = 1e-6
+  )
+})
+
 test_that("the exponentiate cell of the registry names every ratio of a glm", {
   skip_on_cran()
   skip_if_not_installed("brglm2")
