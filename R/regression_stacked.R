@@ -224,7 +224,10 @@
   # the panels are built, merged with the same condition of the others. A
   # panel left with no row (`spicy_empty_table`) does not stop the others:
   # the error names every such model, as the side-by-side table does.
+  # The warning of a pair without a change test waits for the check of the
+  # requested rows, as in the side-by-side table.
   gathered <- list()
+  pair_warnings <- list()
   gather <- function(cnd) {
     g <- cnd$spicy_gather
     rec <- gathered[[g$key]]
@@ -277,6 +280,10 @@
           }
         },
         warning = function(w) {
+          if (!is.null(w$spicy_pair)) {
+            pair_warnings[[length(pair_warnings) + 1L]] <<- w
+            invokeRestart("muffleWarning")
+          }
           if (!is.null(w$spicy_gather)) {
             gather(w)
             invokeRestart("muffleWarning")
@@ -360,11 +367,13 @@
       frames,
       requested,
       nested = nested_on,
+      pair_warnings = pair_warnings,
       call = env
     )
   }
   .reg_check_df_column(models, frames, arg("show_columns"), call = env)
   .reg_check_n_column(frames, arg("show_columns"), call = env)
+  lapply(pair_warnings, warning)
   .reg_warn_label_names(
     models,
     frames,

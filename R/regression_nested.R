@@ -1708,12 +1708,28 @@ warn_nested_wald_singular <- function(k, q, rk) {
 # The warning of a pair left without change rows. `reason` names what
 # differs between the data of the two models (nested_data_mismatch());
 # without it, the reason is anova()'s own sentence. `k` numbers the pair
-# (Model k + 1 against Model k); NULL names no model.
+# (Model k + 1 against Model k); NULL names no model. `spicy_pair`
+# holds the reason for .reg_check_requested_rows(), whose error repeats
+# it when the table is left without any change row.
 warn_nested_pair_skipped <- function(cnd, k = NULL, reason = NULL) {
   pair <- if (is.null(k)) {
     "the two models"
   } else {
     sprintf("Model %d with Model %d", k + 1L, k)
+  }
+  hint <- if (!is.null(reason)) {
+    attr(reason, "hint") %||%
+      "Fit the models on the same rows of the same data."
+  }
+  if (is.null(reason)) {
+    reason <- sprintf(
+      "`anova()` failed: %s",
+      if (is.null(cnd)) {
+        "it returned no model-comparison table"
+      } else {
+        scrub_internal_fit_names(conditionMessage(cnd))
+      }
+    )
   }
   spicy_warn(
     c(
@@ -1724,24 +1740,11 @@ warn_nested_pair_skipped <- function(cnd, k = NULL, reason = NULL) {
         ),
         pair
       ),
-      "x" = if (!is.null(reason)) {
-        reason
-      } else {
-        sprintf(
-          "`anova()` failed: %s",
-          if (is.null(cnd)) {
-            "it returned no model-comparison table"
-          } else {
-            scrub_internal_fit_names(conditionMessage(cnd))
-          }
-        )
-      },
-      "i" = if (!is.null(reason)) {
-        attr(reason, "hint") %||%
-          "Fit the models on the same rows of the same data."
-      }
+      "x" = reason,
+      "i" = hint
     ),
-    class = "spicy_fallback"
+    class = "spicy_fallback",
+    spicy_pair = c(reason, hint)
   )
 }
 
@@ -2643,7 +2646,8 @@ warn_nested_no_test <- function(fit_prev, fit_curr, k) {
       "x" = reason,
       "i" = hint
     ),
-    class = "spicy_undefined_stat"
+    class = "spicy_undefined_stat",
+    spicy_pair = c(reason, hint)
   )
 }
 

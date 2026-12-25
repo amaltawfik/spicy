@@ -4650,13 +4650,24 @@ table_regression <- function(
   # Under a non-classical vcov the change test of a pair is a Wald test
   # on the current model's matrix, shown in its own rows ("Wald
   # F-change", "Wald chi^2 (change)") next to the classical test rows.
+  # The warning of a pair without a test waits for the check of the
+  # requested rows, whose error gives the same reason.
+  pair_warnings <- list()
   if (isTRUE(nested)) {
-    frames <- .engine_warnings_once(attach_nested_stats_to_frames(
-      frames,
-      models,
-      vcov_list = vcov_list,
-      cluster_list = cluster_list
-    ))
+    frames <- withCallingHandlers(
+      .engine_warnings_once(attach_nested_stats_to_frames(
+        frames,
+        models,
+        vcov_list = vcov_list,
+        cluster_list = cluster_list
+      )),
+      warning = function(w) {
+        if (!is.null(w$spicy_pair)) {
+          pair_warnings[[length(pair_warnings) + 1L]] <<- w
+          invokeRestart("muffleWarning")
+        }
+      }
+    )
     show_fit_stats <- insert_wald_change_tokens(show_fit_stats, frames)
   } else if (!is.null(panel_req$nested$prev_fit)) {
     # Panel k of a nested stack: model k against model k - 1.
@@ -4677,10 +4688,12 @@ table_regression <- function(
       models,
       frames,
       requested_fit_stats,
-      nested = isTRUE(nested) && length(models) >= 2L
+      nested = isTRUE(nested) && length(models) >= 2L,
+      pair_warnings = pair_warnings
     )
     .reg_check_df_column(models, frames, show_columns)
     .reg_check_n_column(frames, show_columns)
+    lapply(pair_warnings, warning)
   }
   if (fit_only) {
     .reg_warn_ic_not_comparable(models, frames, show_fit_stats)
@@ -6531,12 +6544,15 @@ table_regression <- function(
 # before, with their own messages. A token left to its default is not
 # checked: a default token without a value is skipped. `nested` is
 # whether the table compares adjacent models (a nested list, or the
-# stack of one).
+# stack of one). `pair_warnings` are the warnings of the pairs without a
+# change test, held by the caller: their reasons go into the error, and
+# the caller gives them when the call is not refused.
 .reg_check_requested_rows <- function(
   models,
   frames,
   requested,
   nested,
+  pair_warnings = list(),
   call = rlang::caller_env()
 ) {
   absent <- .reg_tokens_without_rows(frames, unique(requested))
@@ -6596,6 +6612,12 @@ table_regression <- function(
   }
   reasons <- lapply(absent, .reg_token_domain_reason, models = models)
   given <- !vapply(reasons, is.null, logical(1))
+  by_pair <- !given & absent %in% .NESTED_CHANGE_TOKENS
+  pair <- if (any(by_pair)) {
+    unlist(lapply(pair_warnings, `[[`, "spicy_pair"))
+  }
+  given <- given | (by_pair & length(pair) > 0L)
+  why <- unique(c(unlist(reasons), pair))
   screen <- any(vapply(
     frames,
     function(fr) isTRUE(fr$info$extras$fit_stats_display_blank),
@@ -6608,7 +6630,7 @@ table_regression <- function(
         absent
       ),
       if (any(given)) {
-        stats::setNames(unlist(reasons[given]), rep("i", sum(given)))
+        stats::setNames(why, rep("i", length(why)))
       },
       if (screen) {
         c(

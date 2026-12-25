@@ -1432,3 +1432,60 @@ test_that("an IV feols pair has a Wald test or none, never a likelihood ratio", 
     tolerance = 1e-6
   )
 })
+
+test_that("a table left without a change row gives one signal, with the reason", {
+  skip_on_cran()
+  skip_if_no("fixest")
+  set.seed(4)
+  d <- data.frame(i = rnorm(200), z = rnorm(200), z2 = rnorm(200))
+  u <- rnorm(200)
+  d$e <- d$i + u + rnorm(200)
+  d$y <- 1 + d$e + 0.3 * d$z - u + rnorm(200)
+  iv <- list(
+    fixest::feols(y ~ 1 | e ~ i, d, vcov = "iid"),
+    fixest::feols(y ~ z | e ~ i, d, vcov = "iid")
+  )
+  other_rows <- list(lm(y ~ z, d[1:100, ]), lm(y ~ z + e, d[101:200, ]))
+  for (layout in c("columns", "stacked")) {
+    expect_no_warning(expect_error(
+      table_regression(
+        iv,
+        nested = TRUE,
+        layout = layout,
+        show_fit_stats = c("lrt_change", "p_change")
+      ),
+      "no value for any model.*two-stage least squares.*no likelihood",
+      class = "spicy_invalid_input"
+    ))
+    # Any pair without a test, not the IV one alone.
+    expect_no_warning(expect_error(
+      table_regression(
+        other_rows,
+        nested = TRUE,
+        layout = layout,
+        show_fit_stats = "f_change"
+      ),
+      "no value for any model.*fitted on different data",
+      class = "spicy_invalid_input"
+    ))
+    # One pair of two has its test: the table stands, with the warning.
+    expect_warning(
+      tbl <- table_regression(
+        c(
+          list(
+            fixest::feols(y ~ z, d, vcov = "iid"),
+            fixest::feols(y ~ z + z2, d, vcov = "iid")
+          ),
+          list(fixest::feols(y ~ z + z2 | e ~ i, d, vcov = "iid"))
+        ),
+        nested = TRUE,
+        layout = layout,
+        show_fit_stats = c("nobs", "lrt_change"),
+        output = "data.frame"
+      ),
+      "no change test of Model 3 against Model 2",
+      class = "spicy_undefined_stat"
+    )
+    expect_true("lrt_change" %in% tbl$variable)
+  }
+})
