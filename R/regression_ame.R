@@ -500,7 +500,12 @@ extract_ame_satterthwaite <- function(
   if (all(vars %in% names(mf))) {
     return(mf)
   }
+  # Without the constants of the formula, found again where it was written.
   extra <- setdiff(vars, names(mf))
+  extra <- .ame_without_constants(fit, extra, .ame_model_data(fit))
+  if (length(extra) == 0L) {
+    return(mf)
+  }
   raw <- stats::expand.model.frame(fit, extra, na.expand = FALSE)
   rn <- rownames(mf)
   if (all(rn %in% rownames(raw))) {
@@ -599,8 +604,14 @@ build_ame_contrasts_for_predictor <- function(fit, v, ame_type = "slope") {
       )
     )))
   }
-  if (is.factor(mf[[col]])) {
-    lvls <- levels(droplevels(mf[[col]]))
+  # A categorical variable held only in a term (`I(g == "b")`) has its
+  # levels in the data.
+  x <- mf[[col]]
+  if (is.null(x) && .spicy_is_categorical(data[[v]])) {
+    x <- factor(data[[v]])
+  }
+  if (is.factor(x)) {
+    lvls <- levels(droplevels(x))
     # Defensive: a factor predictor that survived as a model term always
     # has >= 2 used levels (lm/glm reject single-level factor terms with
     # "contrasts can be applied only to factors with 2 or more levels"),
@@ -675,9 +686,14 @@ build_numeric_ame_contrast <- function(
 # lvl while keeping other variables at their observed values. The
 # factor is set in the model frame, where `factor(cyl)` is the column.
 build_factor_ame_contrast <- function(fit, v, lvl, ref) {
-  mf <- .ame_lm_frame(fit, .ame_lm_raw_data(fit))
+  data <- .ame_lm_raw_data(fit)
+  mf <- .ame_lm_frame(fit, data)
   col <- .ame_lm_column(v, names(mf))
   design_at <- function(level) {
+    if (!col %in% names(mf)) {
+      data[[v]][] <- if (is.logical(data[[v]])) as.logical(level) else level
+      return(.ame_lm_design(fit, .ame_lm_frame(fit, data)))
+    }
     nd <- mf
     nd[[col]] <- factor(
       rep(level, nrow(mf)),

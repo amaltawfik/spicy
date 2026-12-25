@@ -365,3 +365,70 @@ test_that("table_regression – CR2 + AME triggers the Satterthwaite footer", {
   expect_false(grepl("Pustejovsky", note, fixed = TRUE))
   expect_false(grepl("clubSandwich::linear_contrast", note, fixed = TRUE))
 })
+
+test_that("a constant kept outside the data leaves the Satterthwaite df", {
+  skip_on_cran()
+  skip_if_not_installed("clubSandwich")
+  skip_if_not_installed("marginaleffects")
+  set.seed(20261225)
+  d <- data.frame(x = rnorm(120), w = runif(120), id = rep(1:12, 10))
+  d$y <- d$x + d$w + rnorm(12)[d$id] + rnorm(120)
+  m <- 0.5
+  ame <- function(fit) {
+    out <- table_regression(
+      fit,
+      vcov = "CR2",
+      cluster = d$id,
+      show_columns = c("b", "ame"),
+      output = "long"
+    )
+    out <- out[out$estimate_type == "ame", ]
+    expect_gt(nrow(out), 0L)
+    lapply(c(b = "estimate", se = "std.error", df = "df"), function(v) out[[v]])
+  }
+  expect_no_warning(got <- ame(lm(y ~ x + I((w - m)^2), data = d)))
+  ref <- ame(lm(y ~ x + I((w - 0.5)^2), data = d))
+  expect_equal(got, ref, tolerance = 1e-8)
+  # The constant is all the model frame lacks.
+  expect_no_warning(got <- ame(lm(y ~ x + w + I(w^2 * m), data = d)))
+  ref <- ame(lm(y ~ x + w + I(w^2), data = d))
+  expect_equal(got, ref, tolerance = 1e-8)
+})
+
+test_that("a character predictor held only in a comparison keeps its AME", {
+  skip_on_cran()
+  skip_if_not_installed("clubSandwich")
+  skip_if_not_installed("marginaleffects")
+  set.seed(20261225)
+  d <- data.frame(
+    x = rnorm(120),
+    g = rep(c("a", "b", "c"), 40),
+    h = rep(c(TRUE, FALSE), each = 60),
+    id = rep(1:12, 10)
+  )
+  d$y <- d$x + (d$g == "b") + d$h * d$x + rnorm(12)[d$id] + rnorm(120)
+  one <- "b"
+  fit <- lm(y ~ x + I(g == one) + I(h * x), data = d)
+  expect_no_warning(
+    out <- table_regression(
+      fit,
+      vcov = "CR2",
+      cluster = d$id,
+      show_columns = c("b", "ame"),
+      output = "long"
+    )
+  )
+  out <- out[out$estimate_type == "ame" & !out$is_reference, ]
+  me <- as.data.frame(marginaleffects::avg_slopes(
+    fit,
+    variables = c("x", "g", "h"),
+    vcov = as.matrix(clubSandwich::vcovCR(fit, d$id, "CR2"))
+  ))
+  key <- c("x", "gb", "gc", "h")
+  expect_setequal(out$term, c("x", "gb", "gc", "hTRUE"))
+  got <- out[match(c("x", "gb", "gc", "hTRUE"), out$term), ]
+  level <- ifelse(me$term == "g", substr(me$contrast, 1L, 1L), "")
+  ref <- me[match(key, paste0(me$term, level)), ]
+  expect_equal(got$estimate, ref$estimate, tolerance = 1e-6)
+  expect_equal(got$std.error[-3L], ref$std.error[-3L], tolerance = 1e-5)
+})
