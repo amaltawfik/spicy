@@ -630,9 +630,12 @@ test_that("a count-type hurdle zero part is named in words, in each language", {
     negbin = "binomiale n\u00e9gative",
     geometric = "g\u00e9om\u00e9trique"
   )
+  # A numeric predictor in the zero part: with a binary one, the negative
+  # binomial does not identify its theta, and the sign of the variances
+  # then depends on the platform (NaN standard errors on Linux).
   for (zd in names(words)) {
     m <- suppressWarnings(
-      pscl::hurdle(art ~ fem | fem, data = bioChemists, zero.dist = zd)
+      pscl::hurdle(art ~ fem | ment, data = bioChemists, zero.dist = zd)
     )
     # The engine's record of the distribution of its zero part.
     expect_identical(m$dist$zero, zd)

@@ -356,6 +356,37 @@ test_that("the values of an argument are written from the registry", {
     "by default: `\"nobs\"`, `\"aic\"`.",
     fixed = TRUE
   )
+  # A class that takes the argument gives its values, and the ratio that
+  # `exponentiate` shows.
+  expect_match(
+    .render_family_arg("Linear", "standardized"),
+    "`lm`: `\"refit\"`, `\"posthoc\"`, `\"basic\"`, `\"smart\"`.",
+    fixed = TRUE
+  )
+  expect_identical(
+    .render_family_arg("Beta regression", "exponentiate"),
+    "`TRUE` gives OR (mean link)."
+  )
+  # A page of one class recalls the common tokens without "every class".
+  expect_identical(
+    .render_family_arg("Nonlinear", "show_columns"),
+    paste0(
+      "`\"b\"`, `\"se\"`, `\"ci\"`, `\"t\"`, `\"p\"` and `\"p_adj\"`, ",
+      "and beyond them: *Coefficient*: `\"df\"`."
+    )
+  )
+  # Default fit statistics that differ by class are a list.
+  expect_match(
+    .render_family_arg("Tobit, selection", "show_fit_stats"),
+    "by default:\n\\itemize{\n  \\item `tobit`: `\"nobs\"`, `\"sigma\"` (Gaussian), `\"aic\"`.",
+    fixed = TRUE
+  )
+  # A cell of the registry: a theme by its tokens, a condition after its
+  # token.
+  expect_identical(
+    .reg_columns_cell("t", c(df = "feols"), "Bayesian"),
+    "t, df (feols), pd, rhat, ess_bulk, ess_tail, mcse"
+  )
   expect_error(.render_family_arg("nope", "df"), "Not a family")
   expect_error(.render_family_arg("Survival", "tau"), "registry column")
 })
