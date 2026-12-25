@@ -1256,10 +1256,10 @@ compute_one_pair_lrt <- function(fit_prev, fit_curr) {
     NA_real_
   }
   lrt_df <- anova_test_df(av)
-  # anova.gls() prints the absolute value of the ratio: a negative one gets
-  # its sign back, for the rule below to refuse it.
+  # anova.gls() and anova.coxph() print the absolute value of the ratio: a
+  # negative one gets its sign back, for the rule below to refuse it.
   signed_lr <- signed_lr_of_anova(av)
-  if (identical(lrt_col[1L], "L.Ratio") && isTRUE(signed_lr < 0)) {
+  if (isTRUE(signed_lr <= 0)) {
     lrt_stat <- signed_lr
   }
 
@@ -1276,6 +1276,11 @@ compute_one_pair_lrt <- function(fit_prev, fit_curr) {
       inherits(fit_curr, "glm")
   ) {
     lrt_stat <- scalar_or_na(lrt_stat / .glm_dispersion_quiet(fit_curr))
+  }
+
+  lrt_stat <- .lr_within_tol(lrt_stat)
+  if (isTRUE(lrt_stat == 0)) {
+    p_val <- 1
   }
 
   # The table is read, not trusted. Hand the models the other way round
@@ -2099,7 +2104,11 @@ compute_one_pair_rms <- function(fit_prev, fit_curr) {
   # through. An UNKNOWN signed difference is not evidence against the
   # pair and does not veto (the rule the other two routes apply to an
   # unknown df increase), so the df test still stands behind it.
-  signed_stat <- rms_signed_lr_change(fit_prev, fit_curr)
+  signed_stat <- .lr_within_tol(rms_signed_lr_change(fit_prev, fit_curr))
+  if (isTRUE(signed_stat == 0)) {
+    lrt_stat <- 0
+    p_val <- 1
+  }
   df_increase <- loglik_df_increase(fit_prev, fit_curr)
   if (
     !lrt_admissible(lrt_stat, df_increase) ||
@@ -2293,13 +2302,19 @@ anova_test_df <- function(av) {
 }
 
 # The signed likelihood ratio of a two-model anova() table, from its own
-# log-likelihoods (the ML refits of anova.merMod() included). NA without a
-# "logLik" column. A negative one within `.NESTED_LR_TOL` is the precision
-# of the optimizer, not a worse fit (a variance or a correlation added at
-# zero), and counts as zero.
+# log-likelihoods (the ML refits of anova.merMod() included; anova.coxph()
+# names the column "loglik"). NA without that column.
 signed_lr_of_anova <- function(av) {
-  ll <- if (usable_anova_table(av)) as.numeric(av[["logLik"]])
-  lr <- scalar_or_na(2 * (ll[2L] - ll[1L]))
+  ll <- if (usable_anova_table(av)) {
+    as.numeric(av[["logLik"]] %||% av[["loglik"]])
+  }
+  .lr_within_tol(scalar_or_na(2 * (ll[2L] - ll[1L])))
+}
+
+# A negative likelihood ratio within `.NESTED_LR_TOL` is the precision of
+# the optimizer, not a worse fit (a variance or a correlation added at
+# zero), and counts as zero.
+.lr_within_tol <- function(lr) {
   if (isTRUE(lr < 0 && lr > -.NESTED_LR_TOL)) 0 else lr
 }
 .NESTED_LR_TOL <- 0.01
@@ -2497,8 +2512,10 @@ loglik_lrt <- function(fit_prev, fit_curr) {
   if (!inherits(ll_prev, "logLik") || !inherits(ll_curr, "logLik")) {
     return(NULL)
   }
-  stat <- 2 *
-    (scalar_or_na(as.numeric(ll_curr)) - scalar_or_na(as.numeric(ll_prev)))
+  stat <- .lr_within_tol(
+    2 *
+      (scalar_or_na(as.numeric(ll_curr)) - scalar_or_na(as.numeric(ll_prev)))
+  )
   df_diff <- loglik_df_increase(fit_prev, fit_curr)
   # Stricter than lrt_admissible() on one point: this route needs the
   # degrees of freedom to compute a p-value at all, so an unknown count
@@ -2547,6 +2564,7 @@ fixest_twin_lrt <- function(fit_prev, fit_curr) {
     },
     error = function(e) NA_real_
   )
+  stat <- .lr_within_tol(stat)
   df_diff <- fit_curr$nparams - fit_prev$nparams
   if (!is.finite(stat) || !lrt_admissible(stat, df_diff)) {
     return(na)

@@ -1489,3 +1489,94 @@ test_that("a table left without a change row gives one signal, with the reason",
     expect_true("lrt_change" %in% tbl$variable)
   }
 })
+
+test_that("a likelihood ratio negative by numerical noise is 0, a larger one is refused", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("survival")
+  skip_if_not_installed("fixest")
+  skip_if_not_installed("rms")
+  set.seed(1)
+  n <- 200L
+  d <- data.frame(x = rnorm(n), z = rnorm(n))
+  d$o <- cut(d$x + rnorm(n), 3L, labels = 1:3, ordered_result = TRUE)
+  d$t <- rexp(n, exp(0.3 * d$x))
+  d$s <- rbinom(n, 1L, 0.7)
+  d$cnt <- rpois(n, exp(0.3 * d$x))
+  # The log-likelihood of the larger fit, moved to `by` under that of the
+  # smaller one.
+  move <- list(
+    polr = function(a, b, by) {
+      b$deviance <- a$deviance + 2 * by
+      b
+    },
+    coxph = function(a, b, by) {
+      b$loglik[2L] <- a$loglik[2L] - by
+      b
+    },
+    fixest = function(a, b, by) {
+      b$loglik <- a$loglik - by
+      b
+    },
+    rms = function(a, b, by) {
+      b$deviance[2L] <- a$deviance[2L] + 2 * by
+      b$stats["Model L.R."] <- a$stats["Model L.R."] - 2 * by
+      b
+    }
+  )
+  surv <- survival::Surv
+  pairs <- list(
+    polr = list(
+      MASS::polr(o ~ x, d, Hess = TRUE),
+      MASS::polr(o ~ x + z, d, Hess = TRUE)
+    ),
+    coxph = list(
+      survival::coxph(surv(t, s) ~ x, d),
+      survival::coxph(surv(t, s) ~ x + z, d)
+    ),
+    fixest = list(
+      fixest::fepois(cnt ~ x, d, notes = FALSE),
+      fixest::fepois(cnt ~ x + z, d, notes = FALSE)
+    ),
+    rms = list(
+      rms::lrm(s ~ x, d, x = TRUE, y = TRUE),
+      rms::lrm(s ~ x + z, d, x = TRUE, y = TRUE)
+    )
+  )
+  for (cl in names(pairs)) {
+    a <- pairs[[cl]][[1L]]
+    b <- pairs[[cl]][[2L]]
+    expect_no_warning(
+      cmp <- compute_nested_comparisons(list(a, move[[cl]](a, b, 1e-4)))
+    )
+    expect_identical(c(cmp$lrt_change, cmp$p_change), c(0, 1), label = cl)
+    expect_warning(
+      cmp <- compute_nested_comparisons(list(a, move[[cl]](a, b, 1))),
+      "the likelihood ratio is negative (-2)",
+      fixed = TRUE,
+      class = "spicy_undefined_stat"
+    )
+    expect_true(is.na(cmp$lrt_change) && is.na(cmp$p_change), label = cl)
+  }
+})
+
+test_that("a Cox pair that is not nested has no chi-square from an absolute value", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  lung <- survival::lung
+  lung$sex <- factor(lung$sex)
+  lung <- lung[stats::complete.cases(lung), ]
+  surv <- survival::Surv
+  small <- survival::coxph(surv(time, status) ~ ph.ecog, lung)
+  other <- survival::coxph(surv(time, status) ~ meal.cal + wt.loss, lung)
+  # anova.coxph() prints the absolute value.
+  av <- stats::anova(small, other)
+  expect_gt(av$Chisq[2L], 1)
+  expect_lt(diff(av$loglik), 0)
+  expect_warning(
+    cmp <- compute_nested_comparisons(list(small, other)),
+    "The log-likelihood of Model 2 is lower",
+    class = "spicy_undefined_stat"
+  )
+  expect_true(is.na(cmp$lrt_change) && is.na(cmp$p_change))
+})
