@@ -181,11 +181,13 @@ at least 10 valid replicates: a smaller \code{boot_n} is an error.
 Typed in a table that runs no bootstrap, it is ignored with a
 warning (class \code{spicy_ignored_arg}).}
 
-\item{tau}{Survival models only: the RMST horizon of the \code{"rmst"}
+\item{tau}{\if{html}{\out{<a id="par-tau" style="scroll-margin-top: 5em"></a>}}
+Survival models only: the RMST horizon of the \code{"rmst"}
 columns, a positive time or \code{"minmax"}, with no default. See
 \link{table_regression_survival}.}
 
-\item{at_time}{Survival models only: the landmark time of the
+\item{at_time}{\if{html}{\out{<a id="par-at_time" style="scroll-margin-top: 5em"></a>}}
+Survival models only: the landmark time of the
 \code{"risk_diff"} columns, a positive time, with no default. See
 \link{table_regression_survival}.}
 
@@ -231,7 +233,8 @@ What a model shows is on its family page (see
 and in \code{\link[=table_regression_models]{table_regression_models()}}. See
 \ifelse{html}{\out{<a href="#sec-exponentiated-coefficients">Exponentiated coefficients</a>}}{\emph{Exponentiated coefficients}}.}
 
-\item{ame_type}{The quantity the AME columns report for a continuous
+\item{ame_type}{\if{html}{\out{<a id="par-ame_type" style="scroll-margin-top: 5em"></a>}}
+The quantity the AME columns report for a continuous
 predictor. One of:
 \itemize{
 \item \code{"slope"} (default): the average slope dY/dX, the derivative of the
@@ -396,7 +399,8 @@ shown. \code{"first"} (default, APA) or \code{"last"} (Stata-style,
 intercept just above the fit-stats footer). Ignored when
 \code{show_intercept = FALSE} (with \code{spicy_ignored_arg} warning).}
 
-\item{factor_layout}{Layout of the categorical predictors (\code{factor},
+\item{factor_layout}{\if{html}{\out{<a id="par-factor_layout" style="scroll-margin-top: 5em"></a>}}
+Layout of the categorical predictors (\code{factor},
 \code{ordered}, \code{character} or \code{logical}) and of the terms of several
 columns (\code{poly()}, \code{splines::ns()}, ...). One of:
 \itemize{
@@ -408,7 +412,8 @@ columns (\code{poly()}, \code{splines::ns()}, ...). One of:
 
 See \ifelse{html}{\out{<a href="#sec-categorical-predictors-and-reference-levels">Categorical predictors and reference levels</a>}}{\emph{Categorical predictors and reference levels}}.}
 
-\item{reference_style}{Where the reference level of a factor is shown.
+\item{reference_style}{\if{html}{\out{<a id="par-reference_style" style="scroll-margin-top: 5em"></a>}}
+Where the reference level of a factor is shown.
 One of:
 \itemize{
 \item \code{"row"} (default): on a row of its own, \code{Female (ref.)}, with

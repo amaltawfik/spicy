@@ -141,8 +141,10 @@ of \code{vcov} the class accepts. The same rows are returned by
 
 \strong{Coefficient rows.} One row per coefficient, in the unit of the
 outcome. A factor, a character or a logical predictor has a header row,
-its reference level and one row per other level (see \code{factor_layout}
-and \code{reference_style} in \code{\link[=table_regression]{table_regression()}}). An ordered factor under
+its reference level and one row per other level (see
+\ifelse{html}{\out{<a href="table_regression.html#par-factor_layout"><code>factor_layout</code></a>}}{\code{factor_layout}}
+and \ifelse{html}{\out{<a href="table_regression.html#par-reference_style"><code>reference_style</code></a>}}{\code{reference_style}} in
+\code{\link[=table_regression]{table_regression()}}). An ordered factor under
 R's default contrasts shows its polynomial trends (\code{.L}, \code{.Q}), and
 the note says so.
 

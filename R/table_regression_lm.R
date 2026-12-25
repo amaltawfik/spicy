@@ -61,8 +61,10 @@
 #' @section What the table shows:
 #' **Coefficient rows.** One row per coefficient, in the unit of the
 #' outcome. A factor, a character or a logical predictor has a header row,
-#' its reference level and one row per other level (see `factor_layout`
-#' and `reference_style` in [table_regression()]). An ordered factor under
+#' its reference level and one row per other level (see
+#' `r spicy:::.arg_link("factor_layout", "table_regression")`
+#' and `r spicy:::.arg_link("reference_style", "table_regression")` in
+#' [table_regression()]). An ordered factor under
 #' R's default contrasts shows its polynomial trends (`.L`, `.Q`), and
 #' the note says so.
 #'

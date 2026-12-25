@@ -29,7 +29,8 @@ table can be consumed by any downstream tidyverse-stats pipeline.
 \code{tidy()} returns one row per \verb{(variable x level x group)}, the groups
 of \code{by} and the \code{Total} margin included, with columns \code{variable} (the
 column name), \code{label} (the label the rows display for it, see
-\code{labels}), \code{level}, \code{.row_role} (the role of \code{level}: \code{"missing"} on
+\ifelse{html}{\out{<a href="table_categorical.html#par-labels"><code>labels</code></a>}}{\code{labels}}), \code{level}, \code{.row_role}
+(the role of \code{level}: \code{"missing"} on
 the row of missing values the table adds, \code{"total"} on the Total row
 of \code{total_row = TRUE}, \code{"level"} otherwise),
 \code{group} (\code{NA} without \code{by}), \code{.group_role} (the role of \code{group}:

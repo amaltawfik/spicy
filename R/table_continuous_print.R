@@ -352,7 +352,8 @@ as_tibble.spicy_continuous_table <- function(x, ...) {
 #' `tidy()` returns one row per `(variable x group)` (or per
 #' `variable` when `by` is not used) with broom-conventional columns:
 #' `variable` (the column name), `label` (the label the rows display
-#' for it, see `labels`), `group` (`NA` without `by`), `.group_role`
+#' for it, see `r spicy:::.arg_link("labels", "table_continuous")`), `group`
+#' (`NA` without `by`), `.group_role`
 #' (the role of `group`: `"group"`, or `"missing"` for the group of
 #' missing `by` values; `NA` without `by`), `estimate` (the empirical
 #' mean), `std.error`

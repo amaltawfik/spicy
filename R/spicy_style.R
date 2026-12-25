@@ -509,7 +509,8 @@
 #'   the matching argument: `effect_size_digits` reaches the association
 #'   measure and the SMD of [table_categorical()] too.
 #' @param percent_digits Decimal places for percentages.
-#' @param note_label The word that opens the note under the table, set
+#' @param note_label `r spicy:::.arg_anchor("note_label")`
+#'   The word that opens the note under the table, set
 #'   in italics in every rendered output: `"Note."` (the default, APA
 #'   Manual 7 section 7.14), `"Note:"` (Chicago Manual of Style 18,
 #'   paragraphs 3.77-3.81), or `""` for no lead-in word (AMA Manual of
@@ -518,7 +519,8 @@
 #'   with the no-break space French puts before a colon, in every output.
 #'   A `note` you type is printed as typed after it, unless it opens with a
 #'   lead-in of its own, set in italics when it is the lead-in in force.
-#' @param abbreviations Which abbreviations the note under the table
+#' @param abbreviations `r spicy:::.arg_anchor("abbreviations")`
+#'   Which abbreviations the note under the table
 #'   defines: those of its headers, its spanners and the labels of its
 #'   stub (the fit statistics and the random effects of a regression),
 #'   not the symbols inside its cells. A definition identifies the

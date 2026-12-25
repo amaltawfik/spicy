@@ -29,7 +29,8 @@ tidyverse-stats pipeline.
 \code{tidy()} returns one row per \verb{(variable x group)} (or per
 \code{variable} when \code{by} is not used) with broom-conventional columns:
 \code{variable} (the column name), \code{label} (the label the rows display
-for it, see \code{labels}), \code{group} (\code{NA} without \code{by}), \code{.group_role}
+for it, see \ifelse{html}{\out{<a href="table_continuous.html#par-labels"><code>labels</code></a>}}{\code{labels}}), \code{group}
+(\code{NA} without \code{by}), \code{.group_role}
 (the role of \code{group}: \code{"group"}, or \code{"missing"} for the group of
 missing \code{by} values; \code{NA} without \code{by}), \code{estimate} (the empirical
 mean), \code{std.error}

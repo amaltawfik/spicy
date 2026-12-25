@@ -61,7 +61,8 @@ outcome: the baseline-category logits are log-odds (Agresti 2002; SAS
 prints "Odds Ratio Estimates" under its generalized-logit link;
 Stata's \verb{mlogit, rrr} labels the same quantity a relative-risk
 ratio).}
-\item{\code{show_columns}}{Every class of the page takes \code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}. Beyond them:
+\item{\code{show_columns}}{\if{html}{\out{<a id="par-show_columns" style="scroll-margin-top: 5em"></a>}}
+Every class of the page takes \code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}. Beyond them:
 \itemize{
 \item \code{multinom}, \code{mblogit}: \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}.
 \item \code{mlogit}: no other token.
@@ -179,7 +180,8 @@ same model and takes \code{"CR1"}.
 \item An \code{mblogit()} fit with random effects or with an estimated
 dispersion (\verb{dispersion =}), and the conditional logit models of
 \code{mclogit::mclogit()}.
-\item The AME columns for \code{mlogit} (see \code{show_columns} above).
+\item The AME columns for \code{mlogit} (see
+\ifelse{html}{\out{<a href="#par-show_columns"><code>show_columns</code></a>}}{\code{show_columns}} above).
 \item \code{model_labels} for a single \code{multinom} or \code{mblogit} model,
 \code{ci_method = "profile"} and \code{standardized}.
 }

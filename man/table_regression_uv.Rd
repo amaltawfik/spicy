@@ -160,7 +160,8 @@ variable.}
 \item{note}{The note under the table. \code{NULL} (the default) builds it:
 the general note, one paragraph opened by the lead-in of the style
 ("Note." by default, none under the \code{jama} and \code{lancet} themes; see
-\code{note_label} in \code{\link[=spicy_style]{spicy_style()}}), then, in a \code{\link[=table_regression]{table_regression()}} with
+\ifelse{html}{\out{<a href="spicy_style.html#par-note_label"><code>note_label</code></a>}}{\code{note_label}} in \code{\link[=spicy_style]{spicy_style()}}),
+then, in a \code{\link[=table_regression]{table_regression()}} with
 \code{stars}, the legend of the stars on a line of its own. A single string
 replaces the general note, the sentences the table writes about its
 data included. It is printed as typed, line breaks (\code{"\\n"}) included,

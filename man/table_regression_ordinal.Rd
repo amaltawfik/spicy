@@ -90,7 +90,8 @@ change: the estimate, SE, statistic and p-value remain Wald. A robust
 }}
 \item{\code{standardized}}{Refused.
 An ordinal outcome has no scale to standardize.}
-\item{\code{exponentiate}}{\code{TRUE} gives OR (logit).
+\item{\code{exponentiate}}{\if{html}{\out{<a id="par-exponentiate" style="scroll-margin-top: 5em"></a>}}
+\code{TRUE} gives OR (logit).
 Under the cloglog link, the displayed \code{HR} is \code{exp(-B)}, not
 \code{exp(B)}: the cumulative parametrization
 \verb{cloglog P(Y <= j) = zeta_j - xB} places the hazard of the grouped
@@ -160,7 +161,8 @@ rows are returned by
 \strong{Coefficient rows.} One row per predictor coefficient, on the
 log-odds scale under the logit link. Under \code{exponentiate = TRUE} they
 are proportional odds ratios (logit), or hazard ratios of the grouped
-event under the cloglog link (see \code{exponentiate} below).
+event under the cloglog link (see \ifelse{html}{\out{<a href="#par-exponentiate"><code>exponentiate</code></a>}}{\code{exponentiate}}
+below).
 
 \strong{Thresholds.} The cut-points render as a \code{Thresholds} block, with B,
 SE, CI and p like the predictor rows (\code{show_thresholds}). They are

@@ -236,8 +236,9 @@ survival-time difference over \verb{[0, tau]}) and
 \code{"risk_diff_p"} (cumulative-incidence difference at
 \code{at_time}), by g-computation from the fitted model with
 bootstrap inference. The horizon arguments are required;
-see \code{tau} / \code{at_time} in \code{\link[=table_regression]{table_regression()}} and
-\link{table_regression_survival}.
+see \ifelse{html}{\out{<a href="table_regression.html#par-tau"><code>tau</code></a>}}{\code{tau}} /
+\ifelse{html}{\out{<a href="table_regression.html#par-at_time"><code>at_time</code></a>}}{\code{at_time}} in
+\code{\link[=table_regression]{table_regression()}} and \link{table_regression_survival}.
 \item Bayesian fits: \code{"pd"} (probability of direction) and
 \code{"rhat"}, \code{"ess_bulk"}, \code{"ess_tail"}, \code{"mcse"} (per-coefficient
 sampler diagnostics and the Monte Carlo standard error of the

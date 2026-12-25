@@ -72,9 +72,11 @@ naming one in \code{select}, or giving its position, is an error. A name
 that is not a column of \code{data} is an error (class
 \code{spicy_missing_column}), and so is a selection with no column to
 tabulate. The levels of a variable are its rows, in the order \code{by}
-gives its groups (see \code{by}), a labelled variable's included.}
+gives its groups (see \ifelse{html}{\out{<a href="#par-by"><code>by</code></a>}}{\code{by}}), a labelled variable's
+included.}
 
-\item{by}{Optional grouping column used for columns/groups. Accepts an
+\item{by}{\if{html}{\out{<a id="par-by" style="scroll-margin-top: 5em"></a>}}
+Optional grouping column used for columns/groups. Accepts an
 unquoted column name or a single character column name. Factor
 levels keep their declared order, which is the way to choose another
 order; any other \code{by} is sorted, as in \code{\link[=freq]{freq()}} and \code{\link[=cross_tab]{cross_tab()}}:
@@ -88,7 +90,8 @@ by ascending code otherwise; a value label no observation holds adds
 no group, and declared missing values follow \code{user_na} as usual. The
 rule of the whole family.}
 
-\item{labels}{How each variable is named in the table: in the rows,
+\item{labels}{\if{html}{\out{<a id="par-labels" style="scroll-margin-top: 5em"></a>}}
+How each variable is named in the table: in the rows,
 in the title, and in the notes. Four forms:
 \itemize{
 \item \code{labels = FALSE} shows the column name.
@@ -178,7 +181,8 @@ margin, so a level displayed with that label is then an error (class
 \code{spicy_label_collision}), as beside the \code{Total} column. \code{FALSE} (the
 default) adds no row: the note gives the sample size.}
 
-\item{drop_na}{Logical. The rule of the family: a table that counts
+\item{drop_na}{\if{html}{\out{<a id="par-drop_na" style="scroll-margin-top: 5em"></a>}}
+Logical. The rule of the family: a table that counts
 shows the missing values by default, as a frequency table reports
 how many answers are missing; a table that computes a statistic
 removes them by default and counts them in the note (see
@@ -214,21 +218,25 @@ Passed to \code{spicy::cross_tab()}. The default reads
 \code{options(spicy.rescale)}, \code{FALSE} when it is unset, matching
 \code{\link[=cross_tab]{cross_tab()}}.}
 
-\item{correct}{Logical. If \code{FALSE} (the default), no continuity correction is
+\item{correct}{\if{html}{\out{<a id="par-correct" style="scroll-margin-top: 5em"></a>}}
+Logical. If \code{FALSE} (the default), no continuity correction is
 applied. If \code{TRUE}, applies Yates correction in 2x2 chi-squared contexts.
 Passed to \code{spicy::cross_tab()}. A variable tested by Fisher's exact
-test, its mid-p version, or the N-1 chi-squared (see \code{test}) takes no
-correction.}
+test, its mid-p version, or the N-1 chi-squared (see
+\ifelse{html}{\out{<a href="#par-test"><code>test</code></a>}}{\code{test}}) takes no correction.}
 
-\item{simulate_p}{Logical. If \code{FALSE} (the default), uses asymptotic p-values.
+\item{simulate_p}{\if{html}{\out{<a id="par-simulate_p" style="scroll-margin-top: 5em"></a>}}
+Logical. If \code{FALSE} (the default), uses asymptotic p-values.
 If \code{TRUE}, uses Monte Carlo simulation. Passed to \code{spicy::cross_tab()}.
-Applies to the Pearson chi-squared test only (see \code{test}).}
+Applies to the Pearson chi-squared test only (see
+\ifelse{html}{\out{<a href="#par-test"><code>test</code></a>}}{\code{test}}).}
 
 \item{simulate_B}{Integer. Number of Monte Carlo replicates when
 \code{simulate_p = TRUE}, and for the Monte Carlo version of Fisher's exact
-test (see \code{test}). Defaults to \code{2000}.}
+test (see \ifelse{html}{\out{<a href="#par-test"><code>test</code></a>}}{\code{test}}). Defaults to \code{2000}.}
 
-\item{test}{Character. The test of each variable when \code{by} is used.
+\item{test}{\if{html}{\out{<a id="par-test" style="scroll-margin-top: 5em"></a>}}
+Character. The test of each variable when \code{by} is used.
 One of \code{"auto"} (default), \code{"chisq"}, \code{"fisher"}, \code{"midp"}, or
 \code{"n1"}.
 \itemize{
@@ -273,7 +281,8 @@ variable). One of \code{"none"} (default), \code{"holm"}, \code{"hochberg"},
 \code{by} and the \code{p} column. See
 \ifelse{html}{\out{<a href="#sec-multiple-comparison-adjustment">Multiple-comparison adjustment</a>}}{\emph{Multiple-comparison adjustment}}.}
 
-\item{percent}{The direction of the percentages under \code{by}, as in
+\item{percent}{\if{html}{\out{<a id="par-percent" style="scroll-margin-top: 5em"></a>}}
+The direction of the percentages under \code{by}, as in
 \code{\link[=cross_tab]{cross_tab()}}: \code{"column"} (the default), the distribution of each
 group over the levels of the variable, summing to 100 down each
 group; or \code{"row"}, the share of each level falling in each group,
@@ -286,7 +295,8 @@ percentages.", "Percentages are row percentages."). Without \code{by},
 each variable has one distribution to show, and \code{percent = "row"} is
 ignored with a warning (class \code{spicy_ignored_arg}).}
 
-\item{percent_base}{The base of the percentages of a variable whose
+\item{percent_base}{\if{html}{\out{<a id="par-percent_base" style="scroll-margin-top: 5em"></a>}}
+The base of the percentages of a variable whose
 missing values the \code{"(Missing)"} row shows (\code{drop_na = FALSE}).
 \code{"valid"} (the default) computes them on the observed values of the
 variable, as gtsummary does: the levels sum to 100, and the
@@ -308,7 +318,8 @@ bases give the same percentages. Unique abbreviations are accepted
 Defaults to \code{1}. A whole number: a fraction is an error, as for
 every \verb{*_digits} argument.}
 
-\item{p_digits}{Integer >= 1. Number of decimal places used to
+\item{p_digits}{\if{html}{\out{<a id="par-p_digits" style="scroll-margin-top: 5em"></a>}}
+Integer >= 1. Number of decimal places used to
 render \emph{p}-values in the \code{p} column (default: \code{3}, the APA
 Publication Manual standard). Both the displayed precision and
 the small-\emph{p} threshold derive from this argument: \code{p_digits = 3}
@@ -320,7 +331,8 @@ convention.}
 its confidence interval and the SMD, as for the effect sizes of the
 other table functions. Defaults to \code{2}.}
 
-\item{assoc_measure}{Which association measure to report alongside the
+\item{assoc_measure}{\if{html}{\out{<a id="par-assoc_measure" style="scroll-margin-top: 5em"></a>}}
+Which association measure to report alongside the
 \emph{p}-value. Accepts four input shapes:
 \itemize{
 \item \code{"none"}: drop the column entirely.
@@ -390,7 +402,8 @@ number shows the decimal separator of the reader's Excel
 (\ifelse{html}{\out{<a href="spicy-package.html#sec-excel-output">Excel output</a>}}{\emph{Excel output}}
 in \link{spicy-package}).}
 
-\item{align}{Horizontal alignment of numeric columns in the
+\item{align}{\if{html}{\out{<a id="par-align" style="scroll-margin-top: 5em"></a>}}
+Horizontal alignment of numeric columns in the
 printed ASCII table and in the \code{tinytable}, \code{gt}, \code{flextable},
 \code{word}, and \code{clipboard} outputs. The first column (\code{Variable})
 is always left-aligned. One of:
@@ -425,7 +438,8 @@ right-aligns only the counts and the \emph{p}-value there, and
 \item{note}{The note under the table. \code{NULL} (the default) builds it:
 the general note, one paragraph opened by the lead-in of the style
 ("Note." by default, none under the \code{jama} and \code{lancet} themes; see
-\code{note_label} in \code{\link[=spicy_style]{spicy_style()}}), then, in a \code{\link[=table_regression]{table_regression()}} with
+\ifelse{html}{\out{<a href="spicy_style.html#par-note_label"><code>note_label</code></a>}}{\code{note_label}} in \code{\link[=spicy_style]{spicy_style()}}),
+then, in a \code{\link[=table_regression]{table_regression()}} with
 \code{stars}, the legend of the stars on a line of its own. A single string
 replaces the general note, the sentences the table writes about its
 data included. It is printed as typed, line breaks (\code{"\\n"}) included,
@@ -466,7 +480,8 @@ With a string in \code{note}, it follows that string and the sentences of
 its own instead, the last of the note. An \code{NA} or an empty string is
 an error, and so is \code{note_source} with \code{note = FALSE}.}
 
-\item{output}{Output format. One of:
+\item{output}{\if{html}{\out{<a id="par-output" style="scroll-margin-top: 5em"></a>}}
+Output format. One of:
 \itemize{
 \item \code{"default"} (an ASCII table object, printed when the call is bare)
 \item \code{"data.frame"} (the displayed table, numeric)
@@ -635,7 +650,8 @@ default object returns: one row per printed row (the header row
 of each variable, which carries its \emph{p}-value and its association
 measure, then one row per level). The key columns are \code{variable}
 (the column name), \code{label} (the label the rows display for it,
-see \code{labels}), \code{level} and \code{.row_role} (\code{"factor_header"},
+see \ifelse{html}{\out{<a href="#par-labels"><code>labels</code></a>}}{\code{labels}}), \code{level} and \code{.row_role}
+(\code{"factor_header"},
 \code{"level"}, \code{"missing"} for the row of missing values the table
 adds, or \code{"total"} for the Total row of \code{total_row = TRUE}), then
 one column per displayed column, the name of a column of a group
@@ -694,7 +710,7 @@ leave the table and are not counted; the note says how many. Under
 leaves it out of a weighted fit. One N per table, the missing values of
 a variable in its \code{"(Missing)"} row or in the note. With \code{by}, the direction of the
 percentages follows, then the weights. Their base takes no sentence:
-the table shows it (see \code{percent_base}).
+the table shows it (see \ifelse{html}{\out{<a href="#par-percent_base"><code>percent_base</code></a>}}{\code{percent_base}}).
 \code{spicy_style(sample_size = "header")} moves the n of the groups into
 the headers of their columns, "Women (n = 80)", the Total column headed
 by N, and leaves "N = 159." in the note; \code{sample_size = "none"} leaves
@@ -711,7 +727,8 @@ that renders the numbers itself can still state what left the table.
 The default object also keeps the title the console prints, in
 \code{attr(x, "title")}.
 The same three objects record the direction of their percentages in
-\code{attr(x, "percent")}: \code{"column"} or \code{"row"} (see \code{percent}), and
+\code{attr(x, "percent")}: \code{"column"} or \code{"row"} (see
+\ifelse{html}{\out{<a href="#par-percent"><code>percent</code></a>}}{\code{percent}}), and
 \code{"column"} for a table without \code{by}; and their base in
 \code{attr(x, "percent_base")}, \code{"valid"} or \code{"total"}. The percentage
 columns of \code{"data.frame"}, \code{pct} in \code{"long"} and the \code{proportion} of
@@ -729,8 +746,8 @@ or many categorical variables selected with tidyselect syntax.
 
 With \code{by}, produces grouped cross-tabulation summaries (using
 \code{\link[=cross_tab]{cross_tab()}} internally) with a \emph{p}-value per variable, from Pearson's
-chi-squared test or Fisher's exact test (see \code{test}), and optional
-association measures.
+chi-squared test or Fisher's exact test (see \ifelse{html}{\out{<a href="#par-test"><code>test</code></a>}}{\code{test}}),
+and optional association measures.
 Without \code{by}, produces one-way frequency-style summaries.
 
 Multiple output formats are available via \code{output}: a printed ASCII
@@ -803,9 +820,11 @@ The note names the test behind the \emph{p}-values, "P-values: Pearson
 chi-squared test (sex, education); Fisher exact test (smoking).", or
 the one test when it covers them all, "P-value:" when the table shows
 a single \emph{p}-value. \code{test_type} in the long output gives the test of
-each variable. See \verb{@param correct} /
-\code{simulate_p} to switch on Yates' continuity correction or Monte Carlo
-\emph{p}-values for the chi-squared test, and \verb{@param assoc_measure} for
+each variable. See \ifelse{html}{\out{<a href="#par-correct"><code>correct</code></a>}}{\code{correct}} /
+\ifelse{html}{\out{<a href="#par-simulate_p"><code>simulate_p</code></a>}}{\code{simulate_p}} to switch on Yates' continuity correction
+or Monte Carlo
+\emph{p}-values for the chi-squared test, and see
+\ifelse{html}{\out{<a href="#par-assoc_measure"><code>assoc_measure</code></a>}}{\code{assoc_measure}} for
 the per-row dispatch table used by \code{"auto"} (2x2 -> Phi, both ordered
 -> Kendall's Tau-b, otherwise Cramér's V). Without \code{by}, the table
 reports the marginal frequency distribution of each variable with no
@@ -947,8 +966,10 @@ quotes the cell from the variable row (\code{inline(tbl, smoking, column = "smd"
 
 \section{Display conventions}{
 Decimal alignment, \emph{p}-value formatting, and required suggested
-packages per output engine are documented under \verb{@param align},
-\verb{@param p_digits}, and \verb{@param output} respectively.
+packages per output engine are documented under
+\ifelse{html}{\out{<a href="#par-align"><code>align</code></a>}}{\code{align}},
+\ifelse{html}{\out{<a href="#par-p_digits"><code>p_digits</code></a>}}{\code{p_digits}}, and \ifelse{html}{\out{<a href="#par-output"><code>output</code></a>}}{\code{output}}
+respectively.
 
 Counts are displayed as integers: weighted counts are rounded
 (ties half to even, the R convention) at display time only, in

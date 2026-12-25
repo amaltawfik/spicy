@@ -640,7 +640,8 @@
 #' @param effect_size_digits Number of digits for the SMD, as for the
 #'   effect sizes of the other table functions (this table has no
 #'   association measure). Defaults to `2`.
-#' @param percent_base The base of the percentages of a variable whose
+#' @param percent_base `r spicy:::.arg_anchor("percent_base")`
+#'   The base of the percentages of a variable whose
 #'   missing values the `(Missing)` row shows (`drop_na = FALSE`), as in
 #'   [table_categorical()]. `"valid"` (the default) estimates them on the
 #'   domain of the observed values of the variable, as
@@ -715,8 +716,8 @@
 #' The default object and the two data frames carry the whole note as
 #' printed, its lead-in included, in `attr(x, "note")`, and the base of
 #' their percentages in `attr(x, "percent_base")`, `"valid"` or `"total"`
-#' (see `percent_base`). The default object also keeps the title the
-#' console prints, in `attr(x, "title")`.
+#' (see `r spicy:::.arg_link("percent_base")`). The default object also keeps
+#' the title the console prints, in `attr(x, "title")`.
 #' [tidy()][tidy.spicy_categorical_svy_table] reports the proportions
 #' between 0 and 1.
 #'

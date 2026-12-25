@@ -1,5 +1,6 @@
-# The links between the sections of the help pages (R/help_links.R): what
-# the two functions write, and that every link of the pages has its target.
+# The links to the sections and the arguments of the help pages
+# (R/help_links.R): what the functions write, and that every link of the
+# pages has its target.
 
 # The Rd files of the source tree, or those of the installed package when
 # the tests run on a copy without man/ (R CMD check, covr).
@@ -12,8 +13,8 @@ help_db <- function() {
   }
 }
 
-# One row per anchor and per link of the pages: the page, the section or
-# subsection that holds it, its id or its target.
+# One row per anchor and per link of the pages: the page, the title of the
+# section or the name of the argument that holds it, its id or its target.
 help_marks <- function(db) {
   out <- list()
   add <- function(page, title, kind, value) {
@@ -35,11 +36,13 @@ help_marks <- function(db) {
         found <- function(re) {
           sub(re, "\\1", regmatches(txt, gregexpr(re, txt))[[1L]])
         }
-        add(page, title, "anchor", found("<a id=\"(sec-[^\"]*)\""))
-        add(page, title, "link", found("<a href=\"([^\"]*#sec-[^\"]*)\""))
+        add(page, title, "anchor", found("<a id=\"((sec|par)-[^\"]*)\""))
+        add(page, title, "link", found("<a href=\"([^\"]*#(sec|par)-[^\"]*)\""))
       } else if (identical(tag, "\\href")) {
         add(page, title, "href", paste(unlist(e[[1L]]), collapse = ""))
       } else if (isTRUE(tag %in% c("\\section", "\\subsection"))) {
+        walk(e[[2L]], page, paste(unlist(e[[1L]]), collapse = ""))
+      } else if (identical(tag, "\\item") && length(e) == 2L) {
         walk(e[[2L]], page, paste(unlist(e[[1L]]), collapse = ""))
       } else if (is.list(e)) {
         walk(
@@ -88,13 +91,40 @@ test_that("a section link is HTML in the HTML help and italics elsewhere", {
   )
 })
 
-test_that("every section link of the help pages has its anchor", {
+test_that("an argument link is in code everywhere", {
+  skip_on_cran()
+  expect_identical(
+    .arg_anchor("show_n"),
+    paste0(
+      "\\if{html}{\\out{<a id=\"par-show_n\" ",
+      "style=\"scroll-margin-top: 5em\"></a>}}"
+    )
+  )
+  expect_identical(
+    .arg_link("ci"),
+    paste0(
+      "\\ifelse{html}{\\out{<a href=\"#par-ci\"><code>ci</code></a>}}",
+      "{\\code{ci}}"
+    )
+  )
+  expect_match(
+    .arg_link("tau", "table_regression"),
+    "<a href=\"table_regression.html#par-tau\">",
+    fixed = TRUE
+  )
+})
+
+test_that("every link of the help pages has its anchor", {
   skip_on_cran()
   marks <- help_marks(help_db())
   anchors <- marks[marks$kind == "anchor", ]
   links <- marks[marks$kind == "link", ]
-  expect_gt(nrow(links), 200L)
-  expect_gt(nrow(anchors), 100L)
+  sec <- startsWith(anchors$value, "sec-")
+  to_sec <- grepl("#sec-", links$value, fixed = TRUE)
+  expect_gt(sum(to_sec), 200L)
+  expect_gt(sum(!to_sec), 50L)
+  expect_gt(sum(sec), 100L)
+  expect_gt(sum(!sec), 25L)
 
   page <- sub("#.*$", "", links$value)
   target <- paste0(
@@ -106,12 +136,21 @@ test_that("every section link of the help pages has its anchor", {
     paste(links$page, "->", links$value)[!target %in% ids],
     character()
   )
-  # One anchor per section, whose id is the slug of its title.
+  # One anchor per section, whose id is the slug of its title, and one per
+  # argument, whose id is its name.
   expect_identical(ids[duplicated(ids)], character())
   expect_identical(
-    ids[anchors$value != paste0("sec-", .sec_slug(anchors$title))],
+    ids[sec & anchors$value != paste0("sec-", .sec_slug(anchors$title))],
     character()
   )
+  own <- mapply(
+    function(value, title) {
+      sub("^par-", "", value) %in% strsplit(title, "[, \n]+")[[1L]]
+    },
+    anchors$value,
+    anchors$title
+  )
+  expect_identical(ids[!sec & !own], character())
 })
 
 test_that("no link of the help pages is a relative URL for R", {
@@ -127,7 +166,7 @@ test_that("no link of the help pages is a relative URL for R", {
   )
 })
 
-test_that("the sources send to a section by a link, not by its title", {
+test_that("the sources send to a section or an argument by a link", {
   skip_on_cran()
   src <- test_path("..", "..", "R")
   skip_if_not(file.exists(file.path(src, "help_links.R")))
@@ -136,7 +175,12 @@ test_that("the sources send to a section by a link, not by its title", {
     l <- readLines(f, encoding = "UTF-8")
     l <- sub("^\\s*#' ?", "", grep("^\\s*#'", l, value = TRUE))
     txt <- gsub("\\s+", " ", paste(l, collapse = " "))
-    re <- "\\b[Ss]ee (the )?(section )?\\*[^* ][^*]*\\*"
+    # A title in italics, or an argument in code with no R code in it. The
+    # name of a tag of roxygen means nothing to the reader of the page.
+    re <- paste0(
+      "\\b[Ss]ee (the )?(section )?(\\*[^* ][^*]*\\*|`[a-z][a-z_]*`)|",
+      "`@[a-z]+[^`]*`"
+    )
     hit <- regmatches(txt, gregexpr(re, txt, perl = TRUE))[[1L]]
     if (length(hit) > 0L) paste0(basename(f), ": ", hit)
   }))

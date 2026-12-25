@@ -55,7 +55,8 @@
 #'   whole table, and the note gives their count ("Missing values
 #'   removed: 2 for sex."); a `by` that no observation holds is an error
 #'   (class `spicy_invalid_data`).
-#' @param levels The scale: the levels to show, in the order of the
+#' @param levels `r spicy:::.arg_anchor("levels")`
+#'   The scale: the levels to show, in the order of the
 #'   columns. `NULL` (the default) reads the scale from the items (see
 #'   `r spicy:::.sec_link("Items and levels")`).
 #'   Given, `levels` is the scale whatever the items
@@ -94,7 +95,8 @@
 #'   `top = c("Strongly agree", "Agree")`. The column follows the levels;
 #'   its header is the list of the levels joined by `" + "`, in the order
 #'   of `top`, and its value is the sum of their percentages. Each entry
-#'   must be one of the levels shown (see `levels`); another value is an
+#'   must be one of the levels shown (see `r spicy:::.arg_link("levels")`);
+#'   another value is an
 #'   error. Without `by`, a `top` of one level would repeat the column of
 #'   that level, and is an error. `NULL` (the default) adds no column.
 #' @param sort The order of the rows, in the suffix grammar of [freq()]

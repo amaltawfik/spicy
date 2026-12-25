@@ -59,7 +59,8 @@ effect on fits without random effects.
 \code{clmm} fits. \code{FALSE} suppresses it. \code{re_test} and
 \code{re_ci = "profile"} need the block and are refused with
 \code{show_re = FALSE}.}
-\item{\code{re_scale}}{\code{"sd"} (default) or \code{"variance"}. \code{"sd"} reports
+\item{\code{re_scale}}{\if{html}{\out{<a id="par-re_scale" style="scroll-margin-top: 5em"></a>}}
+\code{"sd"} (default) or \code{"variance"}. \code{"sd"} reports
 the standard deviation \eqn{\sigma}{sigma}, in the units of the
 linear predictor (those of the outcome for a Gaussian model).
 \code{"variance"} reports \eqn{\sigma^2}{sigma^2}, in squared units.
@@ -144,7 +145,8 @@ table.}
 the random-effects rows of \code{lmer} and \code{glmer} fits.
 \itemize{
 \item \code{"wald"}: SE from the observed information (the Hessian
-of the deviance, see \code{re_scale}) and a Wald CI symmetric on the
+of the deviance, see \ifelse{html}{\out{<a href="#par-re_scale"><code>re_scale</code></a>}}{\code{re_scale}}) and a Wald CI
+symmetric on the
 log of the standard deviation, which stays above 0, and on
 \eqn{\mathrm{atanh}(\rho)}{atanh(rho)} for a correlation. Wald
 can be optimistic near the boundary of a variance; \code{"profile"}
@@ -175,7 +177,8 @@ SE, gets its profile interval this way. lme4 does not profile a
 rows keep no interval and a warning says so.
 }
 \code{glmmTMB}, \code{lme} and \code{clmm} fits keep the intervals of their own
-engine under \code{"wald"} (see \code{re_scale}) and refuse \code{"profile"}.}
+engine under \code{"wald"} (see \ifelse{html}{\out{<a href="#par-re_scale"><code>re_scale</code></a>}}{\code{re_scale}}) and refuse
+\code{"profile"}.}
 }
 
 The arguments shared with other classes take these values for mixed

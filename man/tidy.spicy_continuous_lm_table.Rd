@@ -43,7 +43,7 @@ Standard broom columns: \code{variable}, \code{label}, \code{term},
 \code{estimate_type}, \code{estimate}, \code{std.error}, \code{conf.low}, \code{conf.high},
 \code{statistic}, \code{p.value}. The \code{variable} column carries the column
 name of the outcome; \code{label} carries the label the rows display for
-it (see \code{labels}).
+it (see \ifelse{html}{\out{<a href="table_continuous_lm.html#par-labels"><code>labels</code></a>}}{\code{labels}}).
 
 \code{glance()} returns one row per outcome with model-level
 statistics. Columns: \code{variable}, \code{label}, \code{predictor_type}

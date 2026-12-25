@@ -237,8 +237,9 @@
 #'     `"risk_diff_p"` (cumulative-incidence difference at
 #'     `at_time`), by g-computation from the fitted model with
 #'     bootstrap inference. The horizon arguments are required;
-#'     see `tau` / `at_time` in [table_regression()] and
-#'     [table_regression_survival].
+#'     see `r spicy:::.arg_link("tau", "table_regression")` /
+#'     `r spicy:::.arg_link("at_time", "table_regression")` in
+#'     [table_regression()] and [table_regression_survival].
 #'   \item Bayesian fits: `"pd"` (probability of direction) and
 #'     `"rhat"`, `"ess_bulk"`, `"ess_tail"`, `"mcse"` (per-coefficient
 #'     sampler diagnostics and the Monte Carlo standard error of the

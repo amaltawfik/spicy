@@ -202,7 +202,8 @@ model ("Logistic regression", "Probit regression").
 \strong{AME.} On the scale of the response: a change in probability for a
 binomial model, in the expected count for a count model, in the mean
 for a continuous outcome. \code{exponentiate} leaves it as it is. See
-\code{ame_type} in \code{\link[=table_regression]{table_regression()}} for the quantity reported.
+\ifelse{html}{\out{<a href="table_regression.html#par-ame_type"><code>ame_type</code></a>}}{\code{ame_type}} in \code{\link[=table_regression]{table_regression()}}
+for the quantity reported.
 
 \strong{Term tests.} A \code{glm} whose dispersion is fixed (binomial, Poisson)
 and a \code{glm.nb} fit have \code{"partial_chi2"}, the likelihood-ratio

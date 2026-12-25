@@ -151,7 +151,7 @@ the item \code{p} are cited without \code{level}.
 \section{Columns}{
 The column is a \strong{token} of the typed contract (\code{"b"}, \code{"se"},
 \code{"p"}, \code{"ci"}, \code{"or"}, \code{"ame"}, \code{"n"}, \code{"pct"}, \code{"m"}, ..., see
-\code{as_structured()}'s \code{col_meta}), never a display header. \code{"ci"}
+\code{\link[=as_structured]{as_structured()}}'s \code{col_meta}), never a display header. \code{"ci"}
 composes the interval with the style's brackets and separator, and
 so does every other interval token the table carries (\code{"med_ci"},
 \code{"ame_ci"}, \code{"assoc_ci"}): each addresses its own bounds.

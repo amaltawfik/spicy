@@ -76,7 +76,8 @@ For labelled variables displayed with their codes
 as in SPSS), not by the display string. With
 \code{labelled_levels = "labels"}, labels sort alphabetically.}
 
-\item{na_val}{Atomic vector of numeric or character values to be treated as missing (\code{NA}).
+\item{na_val}{\if{html}{\out{<a id="par-na_val" style="scroll-margin-top: 5em"></a>}}
+Atomic vector of numeric or character values to be treated as missing (\code{NA}).
 
 For \emph{labelled} variables (from \strong{haven} or \strong{labelled}), this argument
 must refer to the underlying coded values, not the visible labels.
@@ -87,7 +88,8 @@ Example:
 freq(x, na_val = 1) # Treat all "Low" as missing
 }\if{html}{\out{</div>}}}
 
-\item{labelled_levels}{For \code{labelled} variables, defines how labels and
+\item{labelled_levels}{\if{html}{\out{<a id="par-labelled_levels" style="scroll-margin-top: 5em"></a>}}
+For \code{labelled} variables, defines how labels and
 values are displayed:
 \itemize{
 \item \code{"prefixed"} or \code{"p"} - show labels as \verb{[value] label} (default)
@@ -95,7 +97,8 @@ values are displayed:
 \item \code{"values"} or \code{"v"} - show only numeric codes
 }}
 
-\item{factor_levels}{Character. Controls how factor and labelled values
+\item{factor_levels}{\if{html}{\out{<a id="par-factor_levels" style="scroll-margin-top: 5em"></a>}}
+Character. Controls how factor and labelled values
 are displayed in the frequency table. \code{"observed"} (the default;
 matches Stata's \code{tab} and SPSS \code{FREQUENCIES}, which both list
 only values present in the data) shows only levels present in
@@ -179,9 +182,10 @@ frequencies and proportions.
 Designed to mimic common frequency procedures from SPSS or Stata
 while integrating the flexibility of R's data structures. The
 input type (\code{vector}, \code{factor}, \code{labelled}) is auto-detected; see
-\verb{@param labelled_levels} and \verb{@param factor_levels} for the
-schema-vs-observed level controls, and \verb{@param na_val} for
-optional sentinel-value recoding.
+\ifelse{html}{\out{<a href="#par-labelled_levels"><code>labelled_levels</code></a>}}{\code{labelled_levels}} and
+\ifelse{html}{\out{<a href="#par-factor_levels"><code>factor_levels</code></a>}}{\code{factor_levels}} for the
+schema-vs-observed level controls, and see \ifelse{html}{\out{<a href="#par-na_val"><code>na_val</code></a>}}{\code{na_val}}
+for optional sentinel-value recoding.
 
 Weighting (\code{weights}): frequencies and percentages are computed
 proportionally to the weights. Missing values in \code{weights} cause

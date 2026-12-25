@@ -124,7 +124,8 @@
 #'   plus `"se"` (the design-based standard error of the mean) and
 #'   `"deff"` (the design effect, which requires `deff = TRUE`); `"med_ci"`
 #'   is refused. `NULL` (the default) shows the mean, SD, min, max, the
-#'   mean CI (see `ci`) and `n` (see `show_n`).
+#'   mean CI (see `r spicy:::.arg_link("ci")`) and `n` (see
+#'   `r spicy:::.arg_link("show_n")`).
 #' @param excel_sheet Sheet name for `output = "excel"`. `NULL` (the
 #'   default) uses `"Outcome"`.
 #' @inheritParams table_outcome

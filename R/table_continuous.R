@@ -58,7 +58,8 @@
 #' @param regex Logical. If `FALSE` (the default), uses tidyselect
 #'   helpers. If `TRUE`, the `select` argument is treated as a regular
 #'   expression.
-#' @param drop_na Logical. Controls how missing values in the `by`
+#' @param drop_na `r spicy:::.arg_anchor("drop_na")`
+#'   Logical. Controls how missing values in the `by`
 #'   column are handled, under the rule of the family: a table that
 #'   counts shows the missing values by default (a frequency table
 #'   reports how many answers are missing, as a `"(Missing)"` row and,
@@ -103,7 +104,8 @@
 #'   `[aweight]` / `survey::svyvar()` value exactly. `FALSE` uses the
 #'   weights as given (frequency reading). The default reads
 #'   `options(spicy.rescale)`, `FALSE` when it is unset.
-#' @param test Character. Statistical test to use when comparing groups.
+#' @param test `r spicy:::.arg_anchor("test")`
+#'   Character. Statistical test to use when comparing groups.
 #'   One of `"welch"` (default), `"student"`, or `"nonparametric"`.
 #'   - `"welch"`: Welch *t*-test (2 groups) or Welch one-way ANOVA
 #'     (3+ groups). Does not assume equal variances.
@@ -143,7 +145,8 @@
 #'   Both `p_value` and `statistic` are independent; either or both
 #'   can be enabled. Defaults to `FALSE`. Ignored when `by` is not
 #'   used.
-#' @param show_n Logical. If `TRUE`, includes an unweighted `n`
+#' @param show_n `r spicy:::.arg_anchor("show_n")`
+#'   Logical. If `TRUE`, includes an unweighted `n`
 #'   column in the printed ASCII table and in every rendered output
 #'   (`tinytable`, `gt`, `flextable`, `word`, `excel`, `clipboard`).
 #'   Set to `FALSE` to drop the `n` column structurally from those
@@ -154,11 +157,13 @@
 #' @param show_columns Statistics to display, as a character vector of
 #'   tokens or a named list of such vectors (one per variable). `NULL`
 #'   (the default) keeps the historical display: mean, SD, min, max,
-#'   the mean CI (see `ci`) and `n` (see `show_n`). See the
+#'   the mean CI (see `r spicy:::.arg_link("ci")`) and `n` (see
+#'   `r spicy:::.arg_link("show_n")`). See the
 #'   `r spicy:::.sec_link("Choosing the statistics")`
 #'   section for the token vocabulary, the
 #'   per-variable form, and the test that follows a median.
-#' @param effect_size Effect-size measure to include in the rendered
+#' @param effect_size `r spicy:::.arg_anchor("effect_size")`
+#'   Effect-size measure to include in the rendered
 #'   outputs. One of:
 #'   - `"none"` (default): no effect-size column.
 #'   - `"auto"`: auto-select the canonical measure for the chosen
@@ -207,7 +212,8 @@
 #'   with `effect_size_digits`. See the
 #'   `r spicy:::.sec_link("Standardized mean difference")`
 #'   section below. Defaults to `FALSE`.
-#' @param ci Logical. If `TRUE`, includes the mean confidence
+#' @param ci `r spicy:::.arg_anchor("ci")`
+#'   Logical. If `TRUE`, includes the mean confidence
 #'   interval columns (`<level>% CI LL` / `<level>% CI UL`) and their
 #'   spanner in the printed ASCII table and in every rendered output
 #'   (`tinytable`, `gt`, `flextable`, `word`, `excel`, `clipboard`).
@@ -218,7 +224,8 @@
 #'   downstream programmatic access. Defaults to `TRUE`. The CI level is
 #'   taken from `ci_level`.
 #'   Ignored (with a warning) when `show_columns` is supplied.
-#' @param labels How each variable is named in the table: in the rows,
+#' @param labels `r spicy:::.arg_anchor("labels")`
+#'   How each variable is named in the table: in the rows,
 #'   in the title, and in the notes. Four forms:
 #'   * `labels = FALSE` shows the column name.
 #'   * `labels = TRUE` shows the column's `label` attribute (as set by
@@ -258,7 +265,8 @@
 #'   decimals) and counts (none).
 #' @param effect_size_digits Number of decimal places for effect-size values
 #'   in formatted displays (default: `2`).
-#' @param p_digits Integer >= 1. Number of decimal places used to
+#' @param p_digits `r spicy:::.arg_anchor("p_digits")`
+#'   Integer >= 1. Number of decimal places used to
 #'   render *p*-values in the `p` column (default: `3`, the APA
 #'   Publication Manual standard). Both the displayed precision and
 #'   the small-*p* threshold derive from this argument: `p_digits = 3`
@@ -273,7 +281,8 @@
 #'   number shows the decimal separator of the reader's Excel
 #'   (`r spicy:::.sec_link("Excel output", "spicy-package")`
 #'   in [spicy-package]).
-#' @param align Horizontal alignment of numeric columns in the printed
+#' @param align `r spicy:::.arg_anchor("align")`
+#'   Horizontal alignment of numeric columns in the printed
 #'   ASCII table and in the `tinytable`, `gt`, `flextable`, `word`,
 #'   `excel`, and `clipboard` outputs. The first column (`Variable`) and
 #'   `Group` (when present) are always left-aligned. One of:
@@ -300,7 +309,8 @@
 #'   the *p*-value right-aligned, the other numeric columns centered.
 #'   Same default and same three values as [table_continuous_lm()],
 #'   whose `excel` output still uses that convention at every `align`.
-#' @param output Output format. One of:
+#' @param output `r spicy:::.arg_anchor("output")`
+#'   Output format. One of:
 #'   - `"default"`: an ASCII table object, printed when the call is bare.
 #'   - `"data.frame"`: the displayed table with its numbers, one row
 #'     per printed row.
@@ -480,7 +490,8 @@
 #' median), where the `"jama"` and `"lancet"` styles print `Mean` and
 #' `Median`. The note
 #' under the table defines the abbreviations these headers show, as the
-#' style in force asks (see `abbreviations` in [spicy_style()]).
+#' style in force asks (see
+#' `r spicy:::.arg_link("abbreviations", "spicy_style")` in [spicy_style()]).
 #'
 #' Quartiles use [stats::quantile()]'s default type 7. `"iqr"` is the
 #' width (one number, the rank mirror of `SD`); `"med_iqr"` shows the
@@ -586,7 +597,7 @@
 #' The omnibus test is computed only when `by` is supplied and at
 #' least two groups remain after dropping `NA`s, with every group
 #' contributing at least two observations. Choice of test family is
-#' driven by `test` (see the `@param` entry for the full dispatch
+#' driven by `test` (see `r spicy:::.arg_link("test")` for the full dispatch
 #' and the underlying `stats::` functions called). Whenever the table
 #' shows *p*-values, its note names the test behind them ("P-values:
 #' Welch t-test.", "P-value:" when the table shows one), each variable
@@ -615,7 +626,7 @@
 #'
 #' # Effect sizes
 #'
-#' See `@param effect_size` for the dispatch table (canonical
+#' See `r spicy:::.arg_link("effect_size")` for the dispatch table (canonical
 #' measure for each (`test`, `n_groups`) combination) and the
 #' validation rules applied to explicit requests.
 #'
@@ -709,8 +720,10 @@
 #' # Display conventions
 #'
 #' Decimal alignment, *p*-value formatting, and required suggested
-#' packages per output engine are documented under `@param align`,
-#' `@param p_digits`, and `@param output` respectively.
+#' packages per output engine are documented under
+#' `r spicy:::.arg_link("align")`,
+#' `r spicy:::.arg_link("p_digits")`, and `r spicy:::.arg_link("output")`
+#' respectively.
 #'
 #' Non-numeric columns are silently dropped (set `verbose = TRUE` to
 #' see which columns were excluded). When a constant column is

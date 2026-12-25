@@ -1101,8 +1101,8 @@
 #'
 #' With `by`, produces grouped cross-tabulation summaries (using
 #' [cross_tab()] internally) with a *p*-value per variable, from Pearson's
-#' chi-squared test or Fisher's exact test (see `test`), and optional
-#' association measures.
+#' chi-squared test or Fisher's exact test (see `r spicy:::.arg_link("test")`),
+#' and optional association measures.
 #' Without `by`, produces one-way frequency-style summaries.
 #'
 #' Multiple output formats are available via `output`: a printed ASCII
@@ -1126,8 +1126,10 @@
 #'   that is not a column of `data` is an error (class
 #'   `spicy_missing_column`), and so is a selection with no column to
 #'   tabulate. The levels of a variable are its rows, in the order `by`
-#'   gives its groups (see `by`), a labelled variable's included.
-#' @param by Optional grouping column used for columns/groups. Accepts an
+#'   gives its groups (see `r spicy:::.arg_link("by")`), a labelled variable's
+#'   included.
+#' @param by `r spicy:::.arg_anchor("by")`
+#'   Optional grouping column used for columns/groups. Accepts an
 #'   unquoted column name or a single character column name. Factor
 #'   levels keep their declared order, which is the way to choose another
 #'   order; any other `by` is sorted, as in [freq()] and [cross_tab()]:
@@ -1140,7 +1142,8 @@
 #'   by ascending code otherwise; a value label no observation holds adds
 #'   no group, and declared missing values follow `user_na` as usual. The
 #'   rule of the whole family.
-#' @param labels How each variable is named in the table: in the rows,
+#' @param labels `r spicy:::.arg_anchor("labels")`
+#'   How each variable is named in the table: in the rows,
 #'   in the title, and in the notes. Four forms:
 #'   * `labels = FALSE` shows the column name.
 #'   * `labels = TRUE` shows the column's `label` attribute (as set by
@@ -1220,7 +1223,8 @@
 #'   margin, so a level displayed with that label is then an error (class
 #'   `spicy_label_collision`), as beside the `Total` column. `FALSE` (the
 #'   default) adds no row: the note gives the sample size.
-#' @param drop_na Logical. The rule of the family: a table that counts
+#' @param drop_na `r spicy:::.arg_anchor("drop_na")`
+#'   Logical. The rule of the family: a table that counts
 #'   shows the missing values by default, as a frequency table reports
 #'   how many answers are missing; a table that computes a statistic
 #'   removes them by default and counts them in the note (see
@@ -1253,18 +1257,22 @@
 #'   Passed to `spicy::cross_tab()`. The default reads
 #'   `options(spicy.rescale)`, `FALSE` when it is unset, matching
 #'   [cross_tab()].
-#' @param correct Logical. If `FALSE` (the default), no continuity correction is
+#' @param correct `r spicy:::.arg_anchor("correct")`
+#'   Logical. If `FALSE` (the default), no continuity correction is
 #'   applied. If `TRUE`, applies Yates correction in 2x2 chi-squared contexts.
 #'   Passed to `spicy::cross_tab()`. A variable tested by Fisher's exact
-#'   test, its mid-p version, or the N-1 chi-squared (see `test`) takes no
-#'   correction.
-#' @param simulate_p Logical. If `FALSE` (the default), uses asymptotic p-values.
+#'   test, its mid-p version, or the N-1 chi-squared (see
+#'   `r spicy:::.arg_link("test")`) takes no correction.
+#' @param simulate_p `r spicy:::.arg_anchor("simulate_p")`
+#'   Logical. If `FALSE` (the default), uses asymptotic p-values.
 #'   If `TRUE`, uses Monte Carlo simulation. Passed to `spicy::cross_tab()`.
-#'   Applies to the Pearson chi-squared test only (see `test`).
+#'   Applies to the Pearson chi-squared test only (see
+#'   `r spicy:::.arg_link("test")`).
 #' @param simulate_B Integer. Number of Monte Carlo replicates when
 #'   `simulate_p = TRUE`, and for the Monte Carlo version of Fisher's exact
-#'   test (see `test`). Defaults to `2000`.
-#' @param test Character. The test of each variable when `by` is used.
+#'   test (see `r spicy:::.arg_link("test")`). Defaults to `2000`.
+#' @param test `r spicy:::.arg_anchor("test")`
+#'   Character. The test of each variable when `by` is used.
 #'   One of `"auto"` (default), `"chisq"`, `"fisher"`, `"midp"`, or
 #'   `"n1"`.
 #'   - `"auto"`: Pearson's chi-squared test when every expected count of
@@ -1304,7 +1312,8 @@
 #'   [table_regression()]; delegated to [stats::p.adjust()]. Needs
 #'   `by` and the `p` column. See
 #'   `r spicy:::.sec_link("Multiple-comparison adjustment")`.
-#' @param percent The direction of the percentages under `by`, as in
+#' @param percent `r spicy:::.arg_anchor("percent")`
+#'   The direction of the percentages under `by`, as in
 #'   [cross_tab()]: `"column"` (the default), the distribution of each
 #'   group over the levels of the variable, summing to 100 down each
 #'   group; or `"row"`, the share of each level falling in each group,
@@ -1316,7 +1325,8 @@
 #'   percentages.", "Percentages are row percentages."). Without `by`,
 #'   each variable has one distribution to show, and `percent = "row"` is
 #'   ignored with a warning (class `spicy_ignored_arg`).
-#' @param percent_base The base of the percentages of a variable whose
+#' @param percent_base `r spicy:::.arg_anchor("percent_base")`
+#'   The base of the percentages of a variable whose
 #'   missing values the `"(Missing)"` row shows (`drop_na = FALSE`).
 #'   `"valid"` (the default) computes them on the observed values of the
 #'   variable, as gtsummary does: the levels sum to 100, and the
@@ -1336,7 +1346,8 @@
 #' @param percent_digits Number of digits for percentages in report outputs.
 #'   Defaults to `1`. A whole number: a fraction is an error, as for
 #'   every `*_digits` argument.
-#' @param p_digits Integer >= 1. Number of decimal places used to
+#' @param p_digits `r spicy:::.arg_anchor("p_digits")`
+#'   Integer >= 1. Number of decimal places used to
 #'   render *p*-values in the `p` column (default: `3`, the APA
 #'   Publication Manual standard). Both the displayed precision and
 #'   the small-*p* threshold derive from this argument: `p_digits = 3`
@@ -1346,7 +1357,8 @@
 #' @param effect_size_digits Number of digits for the association measure,
 #'   its confidence interval and the SMD, as for the effect sizes of the
 #'   other table functions. Defaults to `2`.
-#' @param assoc_measure Which association measure to report alongside the
+#' @param assoc_measure `r spicy:::.arg_anchor("assoc_measure")`
+#'   Which association measure to report alongside the
 #'   *p*-value. Accepts four input shapes:
 #'
 #'   * `"none"`: drop the column entirely.
@@ -1411,7 +1423,8 @@
 #'   number shows the decimal separator of the reader's Excel
 #'   (`r spicy:::.sec_link("Excel output", "spicy-package")`
 #'   in [spicy-package]).
-#' @param align Horizontal alignment of numeric columns in the
+#' @param align `r spicy:::.arg_anchor("align")`
+#'   Horizontal alignment of numeric columns in the
 #'   printed ASCII table and in the `tinytable`, `gt`, `flextable`,
 #'   `word`, and `clipboard` outputs. The first column (`Variable`)
 #'   is always left-aligned. One of:
@@ -1443,7 +1456,8 @@
 #' @param note The note under the table. `NULL` (the default) builds it:
 #'   the general note, one paragraph opened by the lead-in of the style
 #'   ("Note." by default, none under the `jama` and `lancet` themes; see
-#'   `note_label` in [spicy_style()]), then, in a [table_regression()] with
+#'   `r spicy:::.arg_link("note_label", "spicy_style")` in [spicy_style()]),
+#'   then, in a [table_regression()] with
 #'   `stars`, the legend of the stars on a line of its own. A single string
 #'   replaces the general note, the sentences the table writes about its
 #'   data included. It is printed as typed, line breaks (`"\n"`) included,
@@ -1481,7 +1495,8 @@
 #'   `note_add`. `spicy_style(source_place = "last")` sets it on a line of
 #'   its own instead, the last of the note. An `NA` or an empty string is
 #'   an error, and so is `note_source` with `note = FALSE`.
-#' @param output Output format. One of:
+#' @param output `r spicy:::.arg_anchor("output")`
+#'   Output format. One of:
 #'   - `"default"` (an ASCII table object, printed when the call is bare)
 #'   - `"data.frame"` (the displayed table, numeric)
 #'   - `"long"` (a long numeric `data.frame`)
@@ -1635,7 +1650,8 @@
 #'     of each variable, which carries its *p*-value and its association
 #'     measure, then one row per level). The key columns are `variable`
 #'     (the column name), `label` (the label the rows display for it,
-#'     see `labels`), `level` and `.row_role` (`"factor_header"`,
+#'     see `r spicy:::.arg_link("labels")`), `level` and `.row_role`
+#'     (`"factor_header"`,
 #'     `"level"`, `"missing"` for the row of missing values the table
 #'     adds, or `"total"` for the Total row of `total_row = TRUE`), then
 #'     one column per displayed column, the name of a column of a group
@@ -1694,7 +1710,7 @@
 #' leaves it out of a weighted fit. One N per table, the missing values of
 #' a variable in its `"(Missing)"` row or in the note. With `by`, the direction of the
 #' percentages follows, then the weights. Their base takes no sentence:
-#' the table shows it (see `percent_base`).
+#' the table shows it (see `r spicy:::.arg_link("percent_base")`).
 #' `spicy_style(sample_size = "header")` moves the n of the groups into
 #' the headers of their columns, "Women (n = 80)", the Total column headed
 #' by N, and leaves "N = 159." in the note; `sample_size = "none"` leaves
@@ -1711,7 +1727,8 @@
 #' The default object also keeps the title the console prints, in
 #' `attr(x, "title")`.
 #' The same three objects record the direction of their percentages in
-#' `attr(x, "percent")`: `"column"` or `"row"` (see `percent`), and
+#' `attr(x, "percent")`: `"column"` or `"row"` (see
+#' `r spicy:::.arg_link("percent")`), and
 #' `"column"` for a table without `by`; and their base in
 #' `attr(x, "percent_base")`, `"valid"` or `"total"`. The percentage
 #' columns of `"data.frame"`, `pct` in `"long"` and the `proportion` of
@@ -1789,9 +1806,11 @@
 #' chi-squared test (sex, education); Fisher exact test (smoking).", or
 #' the one test when it covers them all, "P-value:" when the table shows
 #' a single *p*-value. `test_type` in the long output gives the test of
-#' each variable. See `@param correct` /
-#' `simulate_p` to switch on Yates' continuity correction or Monte Carlo
-#' *p*-values for the chi-squared test, and `@param assoc_measure` for
+#' each variable. See `r spicy:::.arg_link("correct")` /
+#' `r spicy:::.arg_link("simulate_p")` to switch on Yates' continuity correction
+#' or Monte Carlo
+#' *p*-values for the chi-squared test, and see
+#' `r spicy:::.arg_link("assoc_measure")` for
 #' the per-row dispatch table used by `"auto"` (2x2 -> Phi, both ordered
 #' -> Kendall's Tau-b, otherwise Cram&eacute;r's V). Without `by`, the table
 #' reports the marginal frequency distribution of each variable with no
@@ -1934,8 +1953,10 @@
 #' # Display conventions
 #'
 #' Decimal alignment, *p*-value formatting, and required suggested
-#' packages per output engine are documented under `@param align`,
-#' `@param p_digits`, and `@param output` respectively.
+#' packages per output engine are documented under
+#' `r spicy:::.arg_link("align")`,
+#' `r spicy:::.arg_link("p_digits")`, and `r spicy:::.arg_link("output")`
+#' respectively.
 #'
 #' Counts are displayed as integers: weighted counts are rounded
 #' (ties half to even, the R convention) at display time only, in

@@ -149,7 +149,8 @@ Rounded with \code{effect_size_digits}. See
 \ifelse{html}{\out{<a href="#sec-standardized-mean-difference">Standardized mean difference</a>}}{\emph{Standardized mean difference}} below.
 Defaults to \code{FALSE}.}
 
-\item{show_n}{Logical. If \code{TRUE}, includes an unweighted \code{n}
+\item{show_n}{\if{html}{\out{<a id="par-show_n" style="scroll-margin-top: 5em"></a>}}
+Logical. If \code{TRUE}, includes an unweighted \code{n}
 column in the printed ASCII table and in every rendered output
 (\code{tinytable}, \code{gt}, \code{flextable}, \code{word}, \code{excel}, \code{clipboard}).
 Set to \code{FALSE} to drop the \code{n} column structurally from those
@@ -161,7 +162,8 @@ Ignored (with a warning) when \code{show_columns} is supplied.}
 \item{show_columns}{Character vector of statistic tokens; \code{NULL}
 keeps the default display.}
 
-\item{ci}{Logical. If \code{TRUE}, includes the mean confidence
+\item{ci}{\if{html}{\out{<a id="par-ci" style="scroll-margin-top: 5em"></a>}}
+Logical. If \code{TRUE}, includes the mean confidence
 interval columns (\verb{<level>\% CI LL} / \verb{<level>\% CI UL}) and their
 spanner in the printed ASCII table and in every rendered output
 (\code{tinytable}, \code{gt}, \code{flextable}, \code{word}, \code{excel}, \code{clipboard}).
@@ -233,7 +235,8 @@ every
 \item{effect_size_digits}{Number of decimal places for effect-size values
 in formatted displays (default: \code{2}).}
 
-\item{p_digits}{Integer >= 1. Number of decimal places used to
+\item{p_digits}{\if{html}{\out{<a id="par-p_digits" style="scroll-margin-top: 5em"></a>}}
+Integer >= 1. Number of decimal places used to
 render \emph{p}-values in the \code{p} column (default: \code{3}, the APA
 Publication Manual standard). Both the displayed precision and
 the small-\emph{p} threshold derive from this argument: \code{p_digits = 3}
@@ -250,7 +253,8 @@ number shows the decimal separator of the reader's Excel
 (\ifelse{html}{\out{<a href="spicy-package.html#sec-excel-output">Excel output</a>}}{\emph{Excel output}}
 in \link{spicy-package}).}
 
-\item{align}{Horizontal alignment of numeric columns in the printed
+\item{align}{\if{html}{\out{<a id="par-align" style="scroll-margin-top: 5em"></a>}}
+Horizontal alignment of numeric columns in the printed
 ASCII table and in the \code{tinytable}, \code{gt}, \code{flextable}, \code{word},
 \code{excel}, and \code{clipboard} outputs. The first column (\code{Variable}) and
 \code{Group} (when present) are always left-aligned. One of:
@@ -283,7 +287,8 @@ whose \code{excel} output still uses that convention at every \code{align}.}
 \item{note}{The note under the table. \code{NULL} (the default) builds it:
 the general note, one paragraph opened by the lead-in of the style
 ("Note." by default, none under the \code{jama} and \code{lancet} themes; see
-\code{note_label} in \code{\link[=spicy_style]{spicy_style()}}), then, in a \code{\link[=table_regression]{table_regression()}} with
+\ifelse{html}{\out{<a href="spicy_style.html#par-note_label"><code>note_label</code></a>}}{\code{note_label}} in \code{\link[=spicy_style]{spicy_style()}}),
+then, in a \code{\link[=table_regression]{table_regression()}} with
 \code{stars}, the legend of the stars on a line of its own. A single string
 replaces the general note, the sentences the table writes about its
 data included. It is printed as typed, line breaks (\code{"\\n"}) included,

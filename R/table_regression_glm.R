@@ -76,7 +76,8 @@
 #' **AME.** On the scale of the response: a change in probability for a
 #' binomial model, in the expected count for a count model, in the mean
 #' for a continuous outcome. `exponentiate` leaves it as it is. See
-#' `ame_type` in [table_regression()] for the quantity reported.
+#' `r spicy:::.arg_link("ame_type", "table_regression")` in [table_regression()]
+#' for the quantity reported.
 #'
 #' **Term tests.** A `glm` whose dispersion is fixed (binomial, Poisson)
 #' and a `glm.nb` fit have `"partial_chi2"`, the likelihood-ratio

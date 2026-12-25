@@ -61,7 +61,8 @@ whole table, and the note gives their count ("Missing values
 removed: 2 for sex."); a \code{by} that no observation holds is an error
 (class \code{spicy_invalid_data}).}
 
-\item{levels}{The scale: the levels to show, in the order of the
+\item{levels}{\if{html}{\out{<a id="par-levels" style="scroll-margin-top: 5em"></a>}}
+The scale: the levels to show, in the order of the
 columns. \code{NULL} (the default) reads the scale from the items (see
 \ifelse{html}{\out{<a href="#sec-items-and-levels">Items and levels</a>}}{\emph{Items and levels}}).
 Given, \code{levels} is the scale whatever the items
@@ -102,7 +103,8 @@ the data frames, the long output, \code{\link[=inline]{inline()}}, \code{levels}
 \code{top = c("Strongly agree", "Agree")}. The column follows the levels;
 its header is the list of the levels joined by \code{" + "}, in the order
 of \code{top}, and its value is the sum of their percentages. Each entry
-must be one of the levels shown (see \code{levels}); another value is an
+must be one of the levels shown (see \ifelse{html}{\out{<a href="#par-levels"><code>levels</code></a>}}{\code{levels}});
+another value is an
 error. Without \code{by}, a \code{top} of one level would repeat the column of
 that level, and is an error. \code{NULL} (the default) adds no column.}
 
@@ -175,7 +177,8 @@ applied to the family of the items tested: \code{"holm"} (the default),
 it when the table has no test to adjust (no \code{by}, or
 \code{p_value = FALSE}) is an error.}
 
-\item{labels}{How each variable is named in the table: in the rows,
+\item{labels}{\if{html}{\out{<a id="par-labels" style="scroll-margin-top: 5em"></a>}}
+How each variable is named in the table: in the rows,
 in the title, and in the notes. Four forms:
 \itemize{
 \item \code{labels = FALSE} shows the column name.
@@ -231,7 +234,8 @@ two bases give the same table. Unique abbreviations are accepted
 Defaults to \code{1}. A whole number: a fraction is an error, as for
 every \verb{*_digits} argument.}
 
-\item{p_digits}{Integer >= 1. Number of decimal places used to
+\item{p_digits}{\if{html}{\out{<a id="par-p_digits" style="scroll-margin-top: 5em"></a>}}
+Integer >= 1. Number of decimal places used to
 render \emph{p}-values in the \code{p} column (default: \code{3}, the APA
 Publication Manual standard). Both the displayed precision and
 the small-\emph{p} threshold derive from this argument: \code{p_digits = 3}
@@ -286,7 +290,8 @@ With a string in \code{note}, it follows that string and the sentences of
 its own instead, the last of the note. An \code{NA} or an empty string is
 an error, and so is \code{note_source} with \code{note = FALSE}.}
 
-\item{output}{Output format. One of:
+\item{output}{\if{html}{\out{<a id="par-output" style="scroll-margin-top: 5em"></a>}}
+Output format. One of:
 \itemize{
 \item \code{"default"} (an ASCII table object, printed when the call is bare)
 \item \code{"data.frame"} (the displayed table, numeric)

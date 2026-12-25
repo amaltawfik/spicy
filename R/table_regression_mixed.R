@@ -33,7 +33,8 @@
 #'     `clmm` fits. `FALSE` suppresses it. `re_test` and
 #'     `re_ci = "profile"` need the block and are refused with
 #'     `show_re = FALSE`.}
-#'   \item{`re_scale`}{`"sd"` (default) or `"variance"`. `"sd"` reports
+#'   \item{`re_scale`}{`r spicy:::.arg_anchor("re_scale")`
+#'     `"sd"` (default) or `"variance"`. `"sd"` reports
 #'     the standard deviation \eqn{\sigma}{sigma}, in the units of the
 #'     linear predictor (those of the outcome for a Gaussian model).
 #'     `"variance"` reports \eqn{\sigma^2}{sigma^2}, in squared units.
@@ -118,7 +119,8 @@
 #'     the random-effects rows of `lmer` and `glmer` fits.
 #'     \itemize{
 #'       \item `"wald"`: SE from the observed information (the Hessian
-#'         of the deviance, see `re_scale`) and a Wald CI symmetric on the
+#'         of the deviance, see `r spicy:::.arg_link("re_scale")`) and a Wald CI
+#'         symmetric on the
 #'         log of the standard deviation, which stays above 0, and on
 #'         \eqn{\mathrm{atanh}(\rho)}{atanh(rho)} for a correlation. Wald
 #'         can be optimistic near the boundary of a variance; `"profile"`
@@ -149,7 +151,8 @@
 #'         rows keep no interval and a warning says so.
 #'     }
 #'     `glmmTMB`, `lme` and `clmm` fits keep the intervals of their own
-#'     engine under `"wald"` (see `re_scale`) and refuse `"profile"`.}
+#'     engine under `"wald"` (see `r spicy:::.arg_link("re_scale")`) and refuse
+#'     `"profile"`.}
 #' }
 #'
 #' The arguments shared with other classes take these values for mixed

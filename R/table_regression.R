@@ -1479,7 +1479,8 @@
 #'   `r spicy:::.sec_link("Pages by model family")`)
 #'   and in [table_regression_models()]. See
 #'   `r spicy:::.sec_link("Exponentiated coefficients")`.
-#' @param ame_type The quantity the AME columns report for a continuous
+#' @param ame_type `r spicy:::.arg_anchor("ame_type")`
+#'   The quantity the AME columns report for a continuous
 #'   predictor. One of:
 #'   * `"slope"` (default): the average slope dY/dX, the derivative of the
 #'     prediction averaged over the observations.
@@ -1539,10 +1540,12 @@
 #'   See `r spicy:::.sec_link("Multiple-comparison adjustment")`
 #'   for the family and for when an
 #'   adjustment is appropriate.
-#' @param tau Survival models only: the RMST horizon of the `"rmst"`
+#' @param tau `r spicy:::.arg_anchor("tau")`
+#'   Survival models only: the RMST horizon of the `"rmst"`
 #'   columns, a positive time or `"minmax"`, with no default. See
 #'   [table_regression_survival].
-#' @param at_time Survival models only: the landmark time of the
+#' @param at_time `r spicy:::.arg_anchor("at_time")`
+#'   Survival models only: the landmark time of the
 #'   `"risk_diff"` columns, a positive time, with no default. See
 #'   [table_regression_survival].
 #' @param show_columns Character vector of tokens: the columns shown for
@@ -1627,7 +1630,8 @@
 #'   shown. `"first"` (default, APA) or `"last"` (Stata-style,
 #'   intercept just above the fit-stats footer). Ignored when
 #'   `show_intercept = FALSE` (with `spicy_ignored_arg` warning).
-#' @param factor_layout Layout of the categorical predictors (`factor`,
+#' @param factor_layout `r spicy:::.arg_anchor("factor_layout")`
+#'   Layout of the categorical predictors (`factor`,
 #'   `ordered`, `character` or `logical`) and of the terms of several
 #'   columns (`poly()`, `splines::ns()`, ...). One of:
 #'   * `"grouped"` (default): the variable name on a header row
@@ -1636,7 +1640,8 @@
 #'     `<variable><level>` form (`educationUpper`). Econometrics convention.
 #'
 #'   See `r spicy:::.sec_link("Categorical predictors and reference levels")`.
-#' @param reference_style Where the reference level of a factor is shown.
+#' @param reference_style `r spicy:::.arg_anchor("reference_style")`
+#'   Where the reference level of a factor is shown.
 #'   One of:
 #'   * `"row"` (default): on a row of its own, `Female (ref.)`, with
 #'     en-dashes in all stat columns.

@@ -91,7 +91,8 @@ measure and the SMD of \code{\link[=table_categorical]{table_categorical()}} too
 
 \item{percent_digits}{Decimal places for percentages.}
 
-\item{note_label}{The word that opens the note under the table, set
+\item{note_label}{\if{html}{\out{<a id="par-note_label" style="scroll-margin-top: 5em"></a>}}
+The word that opens the note under the table, set
 in italics in every rendered output: \code{"Note."} (the default, APA
 Manual 7 section 7.14), \code{"Note:"} (Chicago Manual of Style 18,
 paragraphs 3.77-3.81), or \code{""} for no lead-in word (AMA Manual of
@@ -101,7 +102,8 @@ with the no-break space French puts before a colon, in every output.
 A \code{note} you type is printed as typed after it, unless it opens with a
 lead-in of its own, set in italics when it is the lead-in in force.}
 
-\item{abbreviations}{Which abbreviations the note under the table
+\item{abbreviations}{\if{html}{\out{<a id="par-abbreviations" style="scroll-margin-top: 5em"></a>}}
+Which abbreviations the note under the table
 defines: those of its headers, its spanners and the labels of its
 stub (the fit statistics and the random effects of a regression),
 not the symbols inside its cells. A definition identifies the

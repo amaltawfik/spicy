@@ -21,7 +21,7 @@
 #' Hays's `"omega2"`, Cohen's `"f2"`) are reported with optional
 #' noncentral *t* / *F*
 #' confidence intervals via `effect_size_ci`, and adapt under
-#' covariate adjustment (see `effect_size`).
+#' covariate adjustment (see `r spicy:::.arg_link("effect_size")`).
 #'
 #' Multiple output formats are available via `output`: a printed ASCII table
 #' (`"default"`), a plain wide `data.frame` (`"data.frame"`), a raw long
@@ -73,8 +73,10 @@
 #'     regressor. Declared missing values follow `user_na` as usual.
 #'
 #'   Rows with `NA` in `by` are excluded from the analytic sample for each
-#'   outcome (NAs in `y` and `weights` are also excluded; see Details), the
-#'   rule of a table that computes (see `drop_na` in
+#'   outcome (NAs in `y` and `weights` are also excluded; see
+#'   `r spicy:::.arg_link("weights")`), the
+#'   rule of a table that computes (see
+#'   `r spicy:::.arg_link("drop_na", "table_continuous")` in
 #'   [table_continuous()]); this table has no `drop_na`. The note lists
 #'   `by` after the outcomes and covariates ("Missing values removed: 2 for
 #'   y, 3 for age, 2 for sex."): a missing `by` or covariate takes the row
@@ -106,12 +108,13 @@
 #'   and the reported estimate / SE / p-value / CI on `by` are
 #'   covariate-adjusted via the focal coefficient. For categorical `by`,
 #'   the displayed `emmean` is the covariate-adjusted estimated marginal
-#'   mean. See `adjustment` for the choice of estimand (G-computation by
+#'   mean. See `r spicy:::.arg_link("adjustment")` for the choice of estimand
+#'   (G-computation by
 #'   default vs. equal-weight averaging). The omnibus test of `by` is the
 #'   Wald *F* restricted to the focal coefficients (computed via `sandwich` /
 #'   `clubSandwich` for HC* / CR* mode), so adding covariates does not
 #'   contaminate the omnibus statistic with covariate contributions. Effect
-#'   sizes adapt automatically (see `effect_size`).
+#'   sizes adapt automatically (see `r spicy:::.arg_link("effect_size")`).
 #'
 #'   v1 supports additive covariates only. Formula syntax with
 #'   interactions or transforms (`covariates = ~ age * sex`,
@@ -121,7 +124,8 @@
 #'   Rows with `NA` in any covariate are dropped from the analytic
 #'   sample for each outcome (complete-cases per outcome, matching the
 #'   existing `by` / `weights` NA handling).
-#' @param adjustment How the covariate-adjusted estimated marginal
+#' @param adjustment `r spicy:::.arg_anchor("adjustment")`
+#'   How the covariate-adjusted estimated marginal
 #'   means (the `emmean` / `emmean_se` / `emmean_ci_*` columns) are
 #'   computed when `covariates` is non-empty (typed without covariates,
 #'   it is ignored with a warning, class `spicy_ignored_arg`). One of:
@@ -162,7 +166,8 @@
 #'   and character vectors of column names.
 #' @param regex Logical. If `FALSE` (the default), uses tidyselect helpers. If
 #'   `TRUE`, the `select` argument is treated as a regular expression.
-#' @param weights Optional case weights. Accepts:
+#' @param weights `r spicy:::.arg_anchor("weights")`
+#'   Optional case weights. Accepts:
 #'   - `NULL` (default): an ordinary unweighted `lm()` is fit.
 #'   - an **unquoted numeric column name** present in `data`.
 #'   - a **single character column name** present in `data`.
@@ -278,7 +283,8 @@
 #'     Level-specific means are still displayed.
 #' @param statistic Logical. If `TRUE`, includes a test-statistic column in the
 #'   wide and rendered outputs. Defaults to `FALSE`.
-#' @param p_value Logical or `NULL`. If `TRUE`, includes a `p` column in
+#' @param p_value `r spicy:::.arg_anchor("p_value")`
+#'   Logical or `NULL`. If `TRUE`, includes a `p` column in
 #'   the wide and rendered outputs. `NULL` (the default) shows it whenever
 #'   `by` is supplied, as in the rest of the family; `by` is required
 #'   here, so `NULL` means `TRUE`. Pass `p_value = FALSE` to suppress it:
@@ -298,7 +304,8 @@
 #' @param show_weighted_n Logical. If `TRUE` and `weights` is supplied,
 #'   includes a `Weighted n` column equal to the sum of case weights in the
 #'   analytic sample. Defaults to `FALSE`.
-#' @param effect_size Character. Effect-size column to include in the wide and
+#' @param effect_size `r spicy:::.arg_anchor("effect_size")`
+#'   Character. Effect-size column to include in the wide and
 #'   rendered outputs (a logical is an error, class `spicy_defunct`). An
 #'   estimator named after its author carries the name, as `"hedges_g"`
 #'   does in [table_continuous()]: `"d"` and `"g"`, the spellings before
@@ -368,7 +375,8 @@
 #' @param ci Logical. If `TRUE`, includes contrast confidence-interval columns
 #'   in the wide and rendered outputs when a single contrast is shown.
 #'   Defaults to `TRUE`.
-#' @param labels How each variable is named in the table: in the rows,
+#' @param labels `r spicy:::.arg_anchor("labels")`
+#'   How each variable is named in the table: in the rows,
 #'   in the title, and in the notes, the covariates included. Four forms:
 #'   * `labels = FALSE` shows the column name.
 #'   * `labels = TRUE` shows the column's `label` attribute (as set by
@@ -538,7 +546,8 @@
 #'     `estimate_ci_upper`), inferential output (`test_type`, `statistic`,
 #'     `df`, `df.residual`, `p.value`: the *F* of a factor has both
 #'     degrees of freedom, the *t* of a contrast or a slope has its own in
-#'     `df` and none in `df.residual`; see `p_value`), effect size with
+#'     `df` and none in `df.residual`; see `r spicy:::.arg_link("p_value")`),
+#'     effect size with
 #'     its CI (`es_type`, `es_value`, `es_ci_lower`, `es_ci_upper`), fit
 #'     (`r.squared`, `adj.r.squared`, on the first row of an outcome),
 #'     the size of the model (`nobs`, `weighted_nobs`, repeated on each
@@ -572,7 +581,8 @@
 #' fitted as `lm(outcome ~ by, ...)` and optionally extended with case
 #' `weights` and additive `covariates` (`lm(outcome ~ by + cov1 + ...)`).
 #' For categorical `by`, the reported means are model-based fitted means
-#' (or covariate-adjusted estimated marginal means; see `adjustment`) for
+#' (or covariate-adjusted estimated marginal means; see
+#' `r spicy:::.arg_link("adjustment")`) for
 #' each level, and contrasts come from the same fitted linear model. For
 #' an unweighted `lm(y ~ factor)` with classical variance and no
 #' covariates, the fitted means coincide numerically with empirical
@@ -652,7 +662,7 @@
 #' `spicy_unsupported` error: the pooled
 #' standard deviation has no canonical extension under adjustment, so
 #' Cohen's *d* and Hedges's *g* are undefined for adjusted models. See
-#' `effect_size` for the full dispatch.
+#' `r spicy:::.arg_link("effect_size")` for the full dispatch.
 #'
 #' Confidence intervals for the effect size are available via
 #' `effect_size_ci = TRUE` and use the modern noncentral-distribution

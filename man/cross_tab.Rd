@@ -65,9 +65,10 @@ If \code{TRUE}, rescales weights so total weighted N matches raw N.}
 Unique abbreviations are accepted (e.g. \code{"n"}, \code{"c"}, \code{"r"}).}
 
 \item{include_stats}{Logical. If \code{TRUE} (the default), computes Chi-squared
-and an association measure (see \code{assoc_measure}).}
+and an association measure (see \ifelse{html}{\out{<a href="#par-assoc_measure"><code>assoc_measure</code></a>}}{\code{assoc_measure}}).}
 
-\item{assoc_measure}{Character. Which association measure to report.
+\item{assoc_measure}{\if{html}{\out{<a id="par-assoc_measure" style="scroll-margin-top: 5em"></a>}}
+Character. Which association measure to report.
 \code{"auto"} (default) selects Kendall's Tau-b when both variables are
 ordered factors and Cramér's V otherwise. Other choices:
 \code{"cramer_v"}, \code{"phi"}, \code{"gamma"}, \code{"tau_b"}, \code{"tau_c"},

@@ -492,7 +492,8 @@ as_tibble.spicy_categorical_table <- function(x, ...) {
 #' `tidy()` returns one row per `(variable x level x group)`, the groups
 #' of `by` and the `Total` margin included, with columns `variable` (the
 #' column name), `label` (the label the rows display for it, see
-#' `labels`), `level`, `.row_role` (the role of `level`: `"missing"` on
+#' `r spicy:::.arg_link("labels", "table_categorical")`), `level`, `.row_role`
+#' (the role of `level`: `"missing"` on
 #' the row of missing values the table adds, `"total"` on the Total row
 #' of `total_row = TRUE`, `"level"` otherwise),
 #' `group` (`NA` without `by`), `.group_role` (the role of `group`:

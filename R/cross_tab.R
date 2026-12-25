@@ -38,8 +38,9 @@
 #' @param percent One of `"none"` (the default), `"column"`, or `"row"`.
 #'   Unique abbreviations are accepted (e.g. `"n"`, `"c"`, `"r"`).
 #' @param include_stats Logical. If `TRUE` (the default), computes Chi-squared
-#'   and an association measure (see `assoc_measure`).
-#' @param assoc_measure Character. Which association measure to report.
+#'   and an association measure (see `r spicy:::.arg_link("assoc_measure")`).
+#' @param assoc_measure `r spicy:::.arg_anchor("assoc_measure")`
+#'   Character. Which association measure to report.
 #'   `"auto"` (default) selects Kendall's Tau-b when both variables are
 #'   ordered factors and Cram&eacute;r's V otherwise. Other choices:
 #'   `"cramer_v"`, `"phi"`, `"gamma"`, `"tau_b"`, `"tau_c"`,

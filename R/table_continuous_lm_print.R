@@ -747,7 +747,7 @@ as_tibble.spicy_continuous_lm_table <- function(x, ...) {
 #' `estimate_type`, `estimate`, `std.error`, `conf.low`, `conf.high`,
 #' `statistic`, `p.value`. The `variable` column carries the column
 #' name of the outcome; `label` carries the label the rows display for
-#' it (see `labels`).
+#' it (see `r spicy:::.arg_link("labels", "table_continuous_lm")`).
 #'
 #' `glance()` returns one row per outcome with model-level
 #' statistics. Columns: `variable`, `label`, `predictor_type`

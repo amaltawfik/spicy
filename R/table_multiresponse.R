@@ -55,7 +55,8 @@
 #' Tabulates a "check all that apply" question: one row per item, with the
 #' number of respondents who chose it and their percentage, a row for the
 #' respondents who chose none of the items when there are any (see
-#' `none_row`), then a row with the number of respondents the percentages
+#' `r spicy:::.arg_link("none_row")`), then a row with the number of respondents
+#' the percentages
 #' are computed on. The items are the indicator columns of the question,
 #' selected with tidyselect syntax.
 #'
@@ -85,8 +86,10 @@
 #'   text in the C locale, `FALSE` before `TRUE`, numbers ascending,
 #'   whatever the order of the rows, and a labelled column is named and
 #'   ordered by its value labels as there. The
-#'   missing answers to the question are counted (see `base` and
-#'   `none_row`), as a table that counts does (see `drop_na` in
+#'   missing answers to the question are counted (see
+#'   `r spicy:::.arg_link("base")` and
+#'   `r spicy:::.arg_link("none_row")`), as a table that counts does (see
+#'   `r spicy:::.arg_link("drop_na", "table_categorical")` in
 #'   [table_categorical()]), but a missing `by` has no group to be counted
 #'   in: rows with a missing `by` are removed from the whole table, and
 #'   the note lists `by` with their count ("Missing values removed: 2 for
@@ -108,7 +111,8 @@
 #'   default), the percentage of respondents, which can sum to more than
 #'   100; `"responses"`, the percentage of all the choices made in the
 #'   group, which sums to 100; or `"both"`, two columns.
-#' @param base The respondents the percentages of cases are computed on;
+#' @param base `r spicy:::.arg_anchor("base")`
+#'   The respondents the percentages of cases are computed on;
 #'   the note names the base the table uses.
 #'   * `"valid"` (the default): the respondents with at least one
 #'     non-missing indicator, so that a respondent who chose nothing counts
@@ -134,7 +138,8 @@
 #'   value) counts as "not chosen" and keeps the filtered respondents in
 #'   the base: recode it to `NA` first (SPSS user-missing values declared
 #'   as such are already read as missing).
-#' @param none_row Logical. If `TRUE` (the default), the respondents of the
+#' @param none_row `r spicy:::.arg_anchor("none_row")`
+#'   Logical. If `TRUE` (the default), the respondents of the
 #'   base who chose no item get a row of their own, after the items and
 #'   before the `Base` row: "(No item chosen)" under `base = "valid"`
 #'   and `"all"`, and, under `"all"`, "(No answer to the question)" for the

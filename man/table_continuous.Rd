@@ -84,7 +84,8 @@ character vectors of column names.}
 helpers. If \code{TRUE}, the \code{select} argument is treated as a regular
 expression.}
 
-\item{drop_na}{Logical. Controls how missing values in the \code{by}
+\item{drop_na}{\if{html}{\out{<a id="par-drop_na" style="scroll-margin-top: 5em"></a>}}
+Logical. Controls how missing values in the \code{by}
 column are handled, under the rule of the family: a table that
 counts shows the missing values by default (a frequency table
 reports how many answers are missing, as a \code{"(Missing)"} row and,
@@ -132,7 +133,8 @@ of the weights, and the weighted SD then equals Stata's
 weights as given (frequency reading). The default reads
 \code{options(spicy.rescale)}, \code{FALSE} when it is unset.}
 
-\item{test}{Character. Statistical test to use when comparing groups.
+\item{test}{\if{html}{\out{<a id="par-test" style="scroll-margin-top: 5em"></a>}}
+Character. Statistical test to use when comparing groups.
 One of \code{"welch"} (default), \code{"student"}, or \code{"nonparametric"}.
 \itemize{
 \item \code{"welch"}: Welch \emph{t}-test (2 groups) or Welch one-way ANOVA
@@ -178,7 +180,8 @@ Both \code{p_value} and \code{statistic} are independent; either or both
 can be enabled. Defaults to \code{FALSE}. Ignored when \code{by} is not
 used.}
 
-\item{show_n}{Logical. If \code{TRUE}, includes an unweighted \code{n}
+\item{show_n}{\if{html}{\out{<a id="par-show_n" style="scroll-margin-top: 5em"></a>}}
+Logical. If \code{TRUE}, includes an unweighted \code{n}
 column in the printed ASCII table and in every rendered output
 (\code{tinytable}, \code{gt}, \code{flextable}, \code{word}, \code{excel}, \code{clipboard}).
 Set to \code{FALSE} to drop the \code{n} column structurally from those
@@ -190,12 +193,14 @@ Ignored (with a warning) when \code{show_columns} is supplied.}
 \item{show_columns}{Statistics to display, as a character vector of
 tokens or a named list of such vectors (one per variable). \code{NULL}
 (the default) keeps the historical display: mean, SD, min, max,
-the mean CI (see \code{ci}) and \code{n} (see \code{show_n}). See the
+the mean CI (see \ifelse{html}{\out{<a href="#par-ci"><code>ci</code></a>}}{\code{ci}}) and \code{n} (see
+\ifelse{html}{\out{<a href="#par-show_n"><code>show_n</code></a>}}{\code{show_n}}). See the
 \ifelse{html}{\out{<a href="#sec-choosing-the-statistics">Choosing the statistics</a>}}{\emph{Choosing the statistics}}
 section for the token vocabulary, the
 per-variable form, and the test that follows a median.}
 
-\item{effect_size}{Effect-size measure to include in the rendered
+\item{effect_size}{\if{html}{\out{<a id="par-effect_size" style="scroll-margin-top: 5em"></a>}}
+Effect-size measure to include in the rendered
 outputs. One of:
 \itemize{
 \item \code{"none"} (default): no effect-size column.
@@ -249,7 +254,8 @@ with \code{effect_size_digits}. See the
 \ifelse{html}{\out{<a href="#sec-standardized-mean-difference">Standardized mean difference</a>}}{\emph{Standardized mean difference}}
 section below. Defaults to \code{FALSE}.}
 
-\item{ci}{Logical. If \code{TRUE}, includes the mean confidence
+\item{ci}{\if{html}{\out{<a id="par-ci" style="scroll-margin-top: 5em"></a>}}
+Logical. If \code{TRUE}, includes the mean confidence
 interval columns (\verb{<level>\% CI LL} / \verb{<level>\% CI UL}) and their
 spanner in the printed ASCII table and in every rendered output
 (\code{tinytable}, \code{gt}, \code{flextable}, \code{word}, \code{excel}, \code{clipboard}).
@@ -261,7 +267,8 @@ downstream programmatic access. Defaults to \code{TRUE}. The CI level is
 taken from \code{ci_level}.
 Ignored (with a warning) when \code{show_columns} is supplied.}
 
-\item{labels}{How each variable is named in the table: in the rows,
+\item{labels}{\if{html}{\out{<a id="par-labels" style="scroll-margin-top: 5em"></a>}}
+How each variable is named in the table: in the rows,
 in the title, and in the notes. Four forms:
 \itemize{
 \item \code{labels = FALSE} shows the column name.
@@ -322,7 +329,8 @@ decimals) and counts (none).}
 \item{effect_size_digits}{Number of decimal places for effect-size values
 in formatted displays (default: \code{2}).}
 
-\item{p_digits}{Integer >= 1. Number of decimal places used to
+\item{p_digits}{\if{html}{\out{<a id="par-p_digits" style="scroll-margin-top: 5em"></a>}}
+Integer >= 1. Number of decimal places used to
 render \emph{p}-values in the \code{p} column (default: \code{3}, the APA
 Publication Manual standard). Both the displayed precision and
 the small-\emph{p} threshold derive from this argument: \code{p_digits = 3}
@@ -339,7 +347,8 @@ number shows the decimal separator of the reader's Excel
 (\ifelse{html}{\out{<a href="spicy-package.html#sec-excel-output">Excel output</a>}}{\emph{Excel output}}
 in \link{spicy-package}).}
 
-\item{align}{Horizontal alignment of numeric columns in the printed
+\item{align}{\if{html}{\out{<a id="par-align" style="scroll-margin-top: 5em"></a>}}
+Horizontal alignment of numeric columns in the printed
 ASCII table and in the \code{tinytable}, \code{gt}, \code{flextable}, \code{word},
 \code{excel}, and \code{clipboard} outputs. The first column (\code{Variable}) and
 \code{Group} (when present) are always left-aligned. One of:
@@ -372,7 +381,8 @@ whose \code{excel} output still uses that convention at every \code{align}.}
 \item{note}{The note under the table. \code{NULL} (the default) builds it:
 the general note, one paragraph opened by the lead-in of the style
 ("Note." by default, none under the \code{jama} and \code{lancet} themes; see
-\code{note_label} in \code{\link[=spicy_style]{spicy_style()}}), then, in a \code{\link[=table_regression]{table_regression()}} with
+\ifelse{html}{\out{<a href="spicy_style.html#par-note_label"><code>note_label</code></a>}}{\code{note_label}} in \code{\link[=spicy_style]{spicy_style()}}),
+then, in a \code{\link[=table_regression]{table_regression()}} with
 \code{stars}, the legend of the stars on a line of its own. A single string
 replaces the general note, the sentences the table writes about its
 data included. It is printed as typed, line breaks (\code{"\\n"}) included,
@@ -413,7 +423,8 @@ With a string in \code{note}, it follows that string and the sentences of
 its own instead, the last of the note. An \code{NA} or an empty string is
 an error, and so is \code{note_source} with \code{note = FALSE}.}
 
-\item{output}{Output format. One of:
+\item{output}{\if{html}{\out{<a id="par-output" style="scroll-margin-top: 5em"></a>}}
+Output format. One of:
 \itemize{
 \item \code{"default"}: an ASCII table object, printed when the call is bare.
 \item \code{"data.frame"}: the displayed table with its numbers, one row
@@ -694,7 +705,8 @@ in every display language and style: the default header in English
 median), where the \code{"jama"} and \code{"lancet"} styles print \code{Mean} and
 \code{Median}. The note
 under the table defines the abbreviations these headers show, as the
-style in force asks (see \code{abbreviations} in \code{\link[=spicy_style]{spicy_style()}}).
+style in force asks (see
+\ifelse{html}{\out{<a href="spicy_style.html#par-abbreviations"><code>abbreviations</code></a>}}{\code{abbreviations}} in \code{\link[=spicy_style]{spicy_style()}}).
 
 Quartiles use \code{\link[stats:quantile]{stats::quantile()}}'s default type 7. \code{"iqr"} is the
 width (one number, the rank mirror of \code{SD}); \code{"med_iqr"} shows the
@@ -800,7 +812,7 @@ own, and a contradictory \code{show_n} / \code{ci} is reported.
 The omnibus test is computed only when \code{by} is supplied and at
 least two groups remain after dropping \code{NA}s, with every group
 contributing at least two observations. Choice of test family is
-driven by \code{test} (see the \verb{@param} entry for the full dispatch
+driven by \code{test} (see \ifelse{html}{\out{<a href="#par-test"><code>test</code></a>}}{\code{test}} for the full dispatch
 and the underlying \verb{stats::} functions called). Whenever the table
 shows \emph{p}-values, its note names the test behind them ("P-values:
 Welch t-test.", "P-value:" when the table shows one), each variable
@@ -829,7 +841,7 @@ adjustment), use \code{\link[=table_continuous_lm]{table_continuous_lm()}}.
 }
 
 \section{Effect sizes}{
-See \verb{@param effect_size} for the dispatch table (canonical
+See \ifelse{html}{\out{<a href="#par-effect_size"><code>effect_size</code></a>}}{\code{effect_size}} for the dispatch table (canonical
 measure for each (\code{test}, \code{n_groups}) combination) and the
 validation rules applied to explicit requests.
 
@@ -923,8 +935,10 @@ perfectly balanced and print \code{0.00}.
 
 \section{Display conventions}{
 Decimal alignment, \emph{p}-value formatting, and required suggested
-packages per output engine are documented under \verb{@param align},
-\verb{@param p_digits}, and \verb{@param output} respectively.
+packages per output engine are documented under
+\ifelse{html}{\out{<a href="#par-align"><code>align</code></a>}}{\code{align}},
+\ifelse{html}{\out{<a href="#par-p_digits"><code>p_digits</code></a>}}{\code{p_digits}}, and \ifelse{html}{\out{<a href="#par-output"><code>output</code></a>}}{\code{output}}
+respectively.
 
 Non-numeric columns are silently dropped (set \code{verbose = TRUE} to
 see which columns were excluded). When a constant column is

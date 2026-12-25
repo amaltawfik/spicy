@@ -16,9 +16,10 @@
 #' Designed to mimic common frequency procedures from SPSS or Stata
 #' while integrating the flexibility of R's data structures. The
 #' input type (`vector`, `factor`, `labelled`) is auto-detected; see
-#' `@param labelled_levels` and `@param factor_levels` for the
-#' schema-vs-observed level controls, and `@param na_val` for
-#' optional sentinel-value recoding.
+#' `r spicy:::.arg_link("labelled_levels")` and
+#' `r spicy:::.arg_link("factor_levels")` for the
+#' schema-vs-observed level controls, and see `r spicy:::.arg_link("na_val")`
+#' for optional sentinel-value recoding.
 #'
 #' Weighting (`weights`): frequencies and percentages are computed
 #' proportionally to the weights. Missing values in `weights` cause
@@ -77,7 +78,8 @@
 #'   `"name-"` sort by the underlying code (so `[10]` follows `[2]`,
 #'   as in SPSS), not by the display string. With
 #'   `labelled_levels = "labels"`, labels sort alphabetically.
-#' @param na_val Atomic vector of numeric or character values to be treated as missing (`NA`).
+#' @param na_val `r spicy:::.arg_anchor("na_val")`
+#'   Atomic vector of numeric or character values to be treated as missing (`NA`).
 #'
 #' For *labelled* variables (from **haven** or **labelled**), this argument
 #' must refer to the underlying coded values, not the visible labels.
@@ -88,12 +90,14 @@
 #' freq(x, na_val = 1) # Treat all "Low" as missing
 #' ```
 #'
-#' @param labelled_levels For `labelled` variables, defines how labels and
+#' @param labelled_levels `r spicy:::.arg_anchor("labelled_levels")`
+#'   For `labelled` variables, defines how labels and
 #'   values are displayed:
 #'   * `"prefixed"` or `"p"` - show labels as `[value] label` (default)
 #'   * `"labels"` or `"l"` - show only labels
 #'   * `"values"` or `"v"` - show only numeric codes
-#' @param factor_levels Character. Controls how factor and labelled values
+#' @param factor_levels `r spicy:::.arg_anchor("factor_levels")`
+#'   Character. Controls how factor and labelled values
 #'   are displayed in the frequency table. `"observed"` (the default;
 #'   matches Stata's `tab` and SPSS `FREQUENCIES`, which both list
 #'   only values present in the data) shows only levels present in

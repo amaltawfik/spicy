@@ -35,7 +35,8 @@
 #'     prints "Odds Ratio Estimates" under its generalized-logit link;
 #'     Stata's `mlogit, rrr` labels the same quantity a relative-risk
 #'     ratio).}
-#'   \item{`show_columns`}{`r spicy:::.render_family_arg("Multinomial", "show_columns")`
+#'   \item{`show_columns`}{`r spicy:::.arg_anchor("show_columns")`
+#'     `r spicy:::.render_family_arg("Multinomial", "show_columns")`
 #'     The AME tokens give one effect per outcome category. They are refused
 #'     for `mlogit`: marginaleffects computes predictions but not slopes for
 #'     its one-row-per-choice data structure.}
@@ -128,7 +129,8 @@
 #'   \item An `mblogit()` fit with random effects or with an estimated
 #'     dispersion (`dispersion =`), and the conditional logit models of
 #'     `mclogit::mclogit()`.
-#'   \item The AME columns for `mlogit` (see `show_columns` above).
+#'   \item The AME columns for `mlogit` (see
+#'     `r spicy:::.arg_link("show_columns")` above).
 #'   \item `model_labels` for a single `multinom` or `mblogit` model,
 #'     `ci_method = "profile"` and `standardized`.
 #' }

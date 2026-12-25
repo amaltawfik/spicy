@@ -208,7 +208,8 @@ the table note states the direction. No confidence interval and no
 p-value. See \ifelse{html}{\out{<a href="#sec-standardized-mean-difference">Standardized mean difference</a>}}{\emph{Standardized mean difference}}
 below. Defaults to \code{FALSE}.}
 
-\item{percent_base}{The base of the percentages of a variable whose
+\item{percent_base}{\if{html}{\out{<a id="par-percent_base" style="scroll-margin-top: 5em"></a>}}
+The base of the percentages of a variable whose
 missing values the \code{(Missing)} row shows (\code{drop_na = FALSE}), as in
 \code{\link[=table_categorical]{table_categorical()}}. \code{"valid"} (the default) estimates them on the
 domain of the observed values of the variable, as
@@ -229,7 +230,8 @@ Unique abbreviations are accepted (\code{"v"}, \code{"t"}).}
 Defaults to \code{1}. A whole number: a fraction is an error, as for
 every \verb{*_digits} argument.}
 
-\item{p_digits}{Integer >= 1. Number of decimal places used to
+\item{p_digits}{\if{html}{\out{<a id="par-p_digits" style="scroll-margin-top: 5em"></a>}}
+Integer >= 1. Number of decimal places used to
 render \emph{p}-values in the \code{p} column (default: \code{3}, the APA
 Publication Manual standard). Both the displayed precision and
 the small-\emph{p} threshold derive from this argument: \code{p_digits = 3}
@@ -255,7 +257,8 @@ whose rendering engines this table shares, its Excel output included.}
 \item{note}{The note under the table. \code{NULL} (the default) builds it:
 the general note, one paragraph opened by the lead-in of the style
 ("Note." by default, none under the \code{jama} and \code{lancet} themes; see
-\code{note_label} in \code{\link[=spicy_style]{spicy_style()}}), then, in a \code{\link[=table_regression]{table_regression()}} with
+\ifelse{html}{\out{<a href="spicy_style.html#par-note_label"><code>note_label</code></a>}}{\code{note_label}} in \code{\link[=spicy_style]{spicy_style()}}),
+then, in a \code{\link[=table_regression]{table_regression()}} with
 \code{stars}, the legend of the stars on a line of its own. A single string
 replaces the general note, the sentences the table writes about its
 data included. It is printed as typed, line breaks (\code{"\\n"}) included,
@@ -464,8 +467,8 @@ invisibly.
 The default object and the two data frames carry the whole note as
 printed, its lead-in included, in \code{attr(x, "note")}, and the base of
 their percentages in \code{attr(x, "percent_base")}, \code{"valid"} or \code{"total"}
-(see \code{percent_base}). The default object also keeps the title the
-console prints, in \code{attr(x, "title")}.
+(see \ifelse{html}{\out{<a href="#par-percent_base"><code>percent_base</code></a>}}{\code{percent_base}}). The default object also keeps
+the title the console prints, in \code{attr(x, "title")}.
 \link[=tidy.spicy_categorical_svy_table]{tidy()} reports the proportions
 between 0 and 1.
 }

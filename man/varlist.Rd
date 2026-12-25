@@ -54,7 +54,8 @@ Literal strings \code{"NA"}, \code{"NaN"}, and \code{""} are quoted to distingui
 from missing markers. If \code{FALSE} (the default), missing values are omitted
 from \code{Values} but still counted in the \code{NAs} column.}
 
-\item{factor_levels}{Character. Controls how factor values are displayed
+\item{factor_levels}{\if{html}{\out{<a id="par-factor_levels" style="scroll-margin-top: 5em"></a>}}
+Character. Controls how factor values are displayed
 in \code{Values}. \code{"observed"} (the default; \code{\link[=code_book]{code_book()}} uses \code{"all"})
 shows only levels present in the data, preserving factor level order.
 \code{"all"} shows all declared levels, including unused levels. An
@@ -126,8 +127,8 @@ anonymous or ambiguous calls fall back to \verb{vl: <data>}. Pass
 
 The default \code{factor_levels = "observed"} mirrors what is actually
 in the data; \code{\link[=code_book]{code_book()}} defaults to \code{"all"} to document the
-declared schema. See \verb{@param factor_levels} to override either
-default.
+declared schema. See \ifelse{html}{\out{<a href="#par-factor_levels"><code>factor_levels</code></a>}}{\code{factor_levels}} to override
+either default.
 }
 \section{Declared missing values}{
 

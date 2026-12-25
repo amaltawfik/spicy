@@ -59,8 +59,10 @@ included; any other column is sorted, as in \code{\link[=table_categorical]{tabl
 text in the C locale, \code{FALSE} before \code{TRUE}, numbers ascending,
 whatever the order of the rows, and a labelled column is named and
 ordered by its value labels as there. The
-missing answers to the question are counted (see \code{base} and
-\code{none_row}), as a table that counts does (see \code{drop_na} in
+missing answers to the question are counted (see
+\ifelse{html}{\out{<a href="#par-base"><code>base</code></a>}}{\code{base}} and
+\ifelse{html}{\out{<a href="#par-none_row"><code>none_row</code></a>}}{\code{none_row}}), as a table that counts does (see
+\ifelse{html}{\out{<a href="table_categorical.html#par-drop_na"><code>drop_na</code></a>}}{\code{drop_na}} in
 \code{\link[=table_categorical]{table_categorical()}}), but a missing \code{by} has no group to be counted
 in: rows with a missing \code{by} are removed from the whole table, and
 the note lists \code{by} with their count ("Missing values removed: 2 for
@@ -85,7 +87,8 @@ default), the percentage of respondents, which can sum to more than
 100; \code{"responses"}, the percentage of all the choices made in the
 group, which sums to 100; or \code{"both"}, two columns.}
 
-\item{base}{The respondents the percentages of cases are computed on;
+\item{base}{\if{html}{\out{<a id="par-base" style="scroll-margin-top: 5em"></a>}}
+The respondents the percentages of cases are computed on;
 the note names the base the table uses.
 \itemize{
 \item \code{"valid"} (the default): the respondents with at least one
@@ -114,7 +117,8 @@ value) counts as "not chosen" and keeps the filtered respondents in
 the base: recode it to \code{NA} first (SPSS user-missing values declared
 as such are already read as missing).}
 
-\item{none_row}{Logical. If \code{TRUE} (the default), the respondents of the
+\item{none_row}{\if{html}{\out{<a id="par-none_row" style="scroll-margin-top: 5em"></a>}}
+Logical. If \code{TRUE} (the default), the respondents of the
 base who chose no item get a row of their own, after the items and
 before the \code{Base} row: "(No item chosen)" under \code{base = "valid"}
 and \code{"all"}, and, under \code{"all"}, "(No answer to the question)" for the
@@ -194,7 +198,8 @@ Fisher's exact test or its mid-p version has no statistic and shows a
 dash, and an item tested by the N-1 chi-squared shows that statistic.
 Defaults to \code{FALSE}.}
 
-\item{labels}{How each variable is named in the table: in the rows,
+\item{labels}{\if{html}{\out{<a id="par-labels" style="scroll-margin-top: 5em"></a>}}
+How each variable is named in the table: in the rows,
 in the title, and in the notes. Four forms:
 \itemize{
 \item \code{labels = FALSE} shows the column name.
@@ -238,7 +243,8 @@ variable.}
 Defaults to \code{1}. A whole number: a fraction is an error, as for
 every \verb{*_digits} argument.}
 
-\item{p_digits}{Integer >= 1. Number of decimal places used to
+\item{p_digits}{\if{html}{\out{<a id="par-p_digits" style="scroll-margin-top: 5em"></a>}}
+Integer >= 1. Number of decimal places used to
 render \emph{p}-values in the \code{p} column (default: \code{3}, the APA
 Publication Manual standard). Both the displayed precision and
 the small-\emph{p} threshold derive from this argument: \code{p_digits = 3}
@@ -294,7 +300,8 @@ With a string in \code{note}, it follows that string and the sentences of
 its own instead, the last of the note. An \code{NA} or an empty string is
 an error, and so is \code{note_source} with \code{note = FALSE}.}
 
-\item{output}{Output format. One of:
+\item{output}{\if{html}{\out{<a id="par-output" style="scroll-margin-top: 5em"></a>}}
+Output format. One of:
 \itemize{
 \item \code{"default"} (an ASCII table object, printed when the call is bare)
 \item \code{"data.frame"} (the displayed table, numeric)
@@ -471,7 +478,8 @@ the default object, with the same \code{.row_role} and a \code{.variable} of
 Tabulates a "check all that apply" question: one row per item, with the
 number of respondents who chose it and their percentage, a row for the
 respondents who chose none of the items when there are any (see
-\code{none_row}), then a row with the number of respondents the percentages
+\ifelse{html}{\out{<a href="#par-none_row"><code>none_row</code></a>}}{\code{none_row}}), then a row with the number of respondents
+the percentages
 are computed on. The items are the indicator columns of the question,
 selected with tidyselect syntax.
 

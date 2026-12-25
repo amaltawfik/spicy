@@ -749,7 +749,7 @@ abort_outcome_by_renamed <- function() {
 #'   the tokens of [table_continuous()] (see
 #'   `r spicy:::.sec_link("Choosing the statistics")`).
 #'   `NULL` (the default) shows the mean, SD, min, max, the mean CI (see
-#'   `ci`) and `n` (see `show_n`).
+#'   `r spicy:::.arg_link("ci")`) and `n` (see `r spicy:::.arg_link("show_n")`).
 #' @param effect_size,effect_size_ci Effect size per block and its
 #'   confidence interval, as in [table_continuous()] (a logical
 #'   `effect_size` is an error there and here).

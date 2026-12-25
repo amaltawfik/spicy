@@ -17,8 +17,8 @@
 #'
 #' The default `factor_levels = "observed"` mirrors what is actually
 #' in the data; [code_book()] defaults to `"all"` to document the
-#' declared schema. See `@param factor_levels` to override either
-#' default.
+#' declared schema. See `r spicy:::.arg_link("factor_levels")` to override
+#' either default.
 #'
 #' @aliases vl
 #'
@@ -46,7 +46,8 @@
 #'   Literal strings `"NA"`, `"NaN"`, and `""` are quoted to distinguish them
 #'   from missing markers. If `FALSE` (the default), missing values are omitted
 #'   from `Values` but still counted in the `NAs` column.
-#' @param factor_levels Character. Controls how factor values are displayed
+#' @param factor_levels `r spicy:::.arg_anchor("factor_levels")`
+#'   Character. Controls how factor values are displayed
 #'   in `Values`. `"observed"` (the default; [code_book()] uses `"all"`)
 #'   shows only levels present in the data, preserving factor level order.
 #'   `"all"` shows all declared levels, including unused levels. An

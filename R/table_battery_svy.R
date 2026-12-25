@@ -52,7 +52,8 @@
 #'   `percent_base` says what it holds: their observed count beside the
 #'   same estimates (`"valid"`, the default), or their estimated
 #'   percentage (`"total"`).
-#' @param percent_base The base of the percentages of an item whose
+#' @param percent_base `r spicy:::.arg_anchor("percent_base")`
+#'   The base of the percentages of an item whose
 #'   missing answers the `(Missing)` column shows (`drop_na = FALSE`), as
 #'   in [table_battery()]. `"valid"` (the default): the domain of the
 #'   respondents who answered the item, as `survey::svymean(na.rm = TRUE)`
@@ -68,7 +69,8 @@
 #' @param p_value Logical or `NULL`. With `by`, `NULL` (the default) and
 #'   `TRUE` show the `p` column of the item tests; `FALSE` removes it from
 #'   every output. Ignored without `by`, with a warning when `TRUE`.
-#' @param levels The scale: the levels to show, in the order of the
+#' @param levels `r spicy:::.arg_anchor("levels")`
+#'   The scale: the levels to show, in the order of the
 #'   columns, as in [table_battery()]. `NULL` (the default) reads the
 #'   scale from the items, under the rules of the section
 #'   `r spicy:::.sec_link("Items and levels", "table_battery")`
@@ -151,7 +153,7 @@
 #'   \item `"data.frame"`: the displayed table with its numbers, the
 #'     shape of [table_battery()]: `variable`, `label`, one percentage per
 #'     level shown, `(Missing)` under `drop_na = FALSE` (a count or a
-#'     percentage, see `percent_base`), the summary
+#'     percentage, see `r spicy:::.arg_link("percent_base")`), the summary
 #'     column of `top`, `n`, each prefixed with the group under `by`, and
 #'     `p`.
 #'   \item `"long"`: one row per item, group and level, with `variable`,

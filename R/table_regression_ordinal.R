@@ -59,7 +59,8 @@
 #'   \item{`df`}{`r spicy:::.render_family_arg("Ordinal", "df")`}
 #'   \item{`standardized`}{`r spicy:::.render_family_arg("Ordinal", "standardized")`
 #'     An ordinal outcome has no scale to standardize.}
-#'   \item{`exponentiate`}{`r spicy:::.render_family_arg("Ordinal", "exponentiate")`
+#'   \item{`exponentiate`}{`r spicy:::.arg_anchor("exponentiate")`
+#'     `r spicy:::.render_family_arg("Ordinal", "exponentiate")`
 #'     Under the cloglog link, the displayed `HR` is `exp(-B)`, not
 #'     `exp(B)`: the cumulative parametrization
 #'     `cloglog P(Y <= j) = zeta_j - xB` places the hazard of the grouped
@@ -97,7 +98,8 @@
 #' **Coefficient rows.** One row per predictor coefficient, on the
 #' log-odds scale under the logit link. Under `exponentiate = TRUE` they
 #' are proportional odds ratios (logit), or hazard ratios of the grouped
-#' event under the cloglog link (see `exponentiate` below).
+#' event under the cloglog link (see `r spicy:::.arg_link("exponentiate")`
+#' below).
 #'
 #' **Thresholds.** The cut-points render as a `Thresholds` block, with B,
 #' SE, CI and p like the predictor rows (`show_thresholds`). They are

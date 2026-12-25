@@ -122,7 +122,7 @@
 #'
 #' The column is a **token** of the typed contract (`"b"`, `"se"`,
 #' `"p"`, `"ci"`, `"or"`, `"ame"`, `"n"`, `"pct"`, `"m"`, ..., see
-#' `as_structured()`'s `col_meta`), never a display header. `"ci"`
+#' [as_structured()]'s `col_meta`), never a display header. `"ci"`
 #' composes the interval with the style's brackets and separator, and
 #' so does every other interval token the table carries (`"med_ci"`,
 #' `"ame_ci"`, `"assoc_ci"`): each addresses its own bounds.

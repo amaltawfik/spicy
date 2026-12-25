@@ -104,8 +104,10 @@ regressor. Declared missing values follow \code{user_na} as usual.
 }
 
 Rows with \code{NA} in \code{by} are excluded from the analytic sample for each
-outcome (NAs in \code{y} and \code{weights} are also excluded; see Details), the
-rule of a table that computes (see \code{drop_na} in
+outcome (NAs in \code{y} and \code{weights} are also excluded; see
+\ifelse{html}{\out{<a href="#par-weights"><code>weights</code></a>}}{\code{weights}}), the
+rule of a table that computes (see
+\ifelse{html}{\out{<a href="table_continuous.html#par-drop_na"><code>drop_na</code></a>}}{\code{drop_na}} in
 \code{\link[=table_continuous]{table_continuous()}}); this table has no \code{drop_na}. The note lists
 \code{by} after the outcomes and covariates ("Missing values removed: 2 for
 y, 3 for age, 2 for sex."): a missing \code{by} or covariate takes the row
@@ -138,12 +140,13 @@ When non-empty, each model is fitted as \code{lm(y ~ by + cov1 + cov2 + ...)}
 and the reported estimate / SE / p-value / CI on \code{by} are
 covariate-adjusted via the focal coefficient. For categorical \code{by},
 the displayed \code{emmean} is the covariate-adjusted estimated marginal
-mean. See \code{adjustment} for the choice of estimand (G-computation by
+mean. See \ifelse{html}{\out{<a href="#par-adjustment"><code>adjustment</code></a>}}{\code{adjustment}} for the choice of estimand
+(G-computation by
 default vs. equal-weight averaging). The omnibus test of \code{by} is the
 Wald \emph{F} restricted to the focal coefficients (computed via \code{sandwich} /
 \code{clubSandwich} for HC* / CR* mode), so adding covariates does not
 contaminate the omnibus statistic with covariate contributions. Effect
-sizes adapt automatically (see \code{effect_size}).
+sizes adapt automatically (see \ifelse{html}{\out{<a href="#par-effect_size"><code>effect_size</code></a>}}{\code{effect_size}}).
 
 v1 supports additive covariates only. Formula syntax with
 interactions or transforms (\code{covariates = ~ age * sex},
@@ -154,7 +157,8 @@ Rows with \code{NA} in any covariate are dropped from the analytic
 sample for each outcome (complete-cases per outcome, matching the
 existing \code{by} / \code{weights} NA handling).}
 
-\item{adjustment}{How the covariate-adjusted estimated marginal
+\item{adjustment}{\if{html}{\out{<a id="par-adjustment" style="scroll-margin-top: 5em"></a>}}
+How the covariate-adjusted estimated marginal
 means (the \code{emmean} / \code{emmean_se} / \verb{emmean_ci_*} columns) are
 computed when \code{covariates} is non-empty (typed without covariates,
 it is ignored with a warning, class \code{spicy_ignored_arg}). One of:
@@ -200,7 +204,8 @@ and character vectors of column names.}
 \item{regex}{Logical. If \code{FALSE} (the default), uses tidyselect helpers. If
 \code{TRUE}, the \code{select} argument is treated as a regular expression.}
 
-\item{weights}{Optional case weights. Accepts:
+\item{weights}{\if{html}{\out{<a id="par-weights" style="scroll-margin-top: 5em"></a>}}
+Optional case weights. Accepts:
 \itemize{
 \item \code{NULL} (default): an ordinary unweighted \code{lm()} is fit.
 \item an \strong{unquoted numeric column name} present in \code{data}.
@@ -329,7 +334,8 @@ Level-specific means are still displayed.
 \item{statistic}{Logical. If \code{TRUE}, includes a test-statistic column in the
 wide and rendered outputs. Defaults to \code{FALSE}.}
 
-\item{p_value}{Logical or \code{NULL}. If \code{TRUE}, includes a \code{p} column in
+\item{p_value}{\if{html}{\out{<a id="par-p_value" style="scroll-margin-top: 5em"></a>}}
+Logical or \code{NULL}. If \code{TRUE}, includes a \code{p} column in
 the wide and rendered outputs. \code{NULL} (the default) shows it whenever
 \code{by} is supplied, as in the rest of the family; \code{by} is required
 here, so \code{NULL} means \code{TRUE}. Pass \code{p_value = FALSE} to suppress it:
@@ -353,7 +359,8 @@ wide and rendered outputs. Defaults to \code{TRUE}.}
 includes a \verb{Weighted n} column equal to the sum of case weights in the
 analytic sample. Defaults to \code{FALSE}.}
 
-\item{effect_size}{Character. Effect-size column to include in the wide and
+\item{effect_size}{\if{html}{\out{<a id="par-effect_size" style="scroll-margin-top: 5em"></a>}}
+Character. Effect-size column to include in the wide and
 rendered outputs (a logical is an error, class \code{spicy_defunct}). An
 estimator named after its author carries the name, as \code{"hedges_g"}
 does in \code{\link[=table_continuous]{table_continuous()}}: \code{"d"} and \code{"g"}, the spellings before
@@ -433,7 +440,8 @@ least-squares versions reported by \code{summary(lm(..., weights = ...))}.}
 in the wide and rendered outputs when a single contrast is shown.
 Defaults to \code{TRUE}.}
 
-\item{labels}{How each variable is named in the table: in the rows,
+\item{labels}{\if{html}{\out{<a id="par-labels" style="scroll-margin-top: 5em"></a>}}
+How each variable is named in the table: in the rows,
 in the title, and in the notes, the covariates included. Four forms:
 \itemize{
 \item \code{labels = FALSE} shows the column name.
@@ -547,7 +555,8 @@ format that shows the console's text
 \item{note}{The note under the table. \code{NULL} (the default) builds it:
 the general note, one paragraph opened by the lead-in of the style
 ("Note." by default, none under the \code{jama} and \code{lancet} themes; see
-\code{note_label} in \code{\link[=spicy_style]{spicy_style()}}), then, in a \code{\link[=table_regression]{table_regression()}} with
+\ifelse{html}{\out{<a href="spicy_style.html#par-note_label"><code>note_label</code></a>}}{\code{note_label}} in \code{\link[=spicy_style]{spicy_style()}}),
+then, in a \code{\link[=table_regression]{table_regression()}} with
 \code{stars}, the legend of the stars on a line of its own. A single string
 replaces the general note, the sentences the table writes about its
 data included. It is printed as typed, line breaks (\code{"\\n"}) included,
@@ -750,7 +759,8 @@ fitted means and their CI (\code{emmean}, \code{emmean_se}, \code{emmean_ci_lowe
 \code{estimate_ci_upper}), inferential output (\code{test_type}, \code{statistic},
 \code{df}, \code{df.residual}, \code{p.value}: the \emph{F} of a factor has both
 degrees of freedom, the \emph{t} of a contrast or a slope has its own in
-\code{df} and none in \code{df.residual}; see \code{p_value}), effect size with
+\code{df} and none in \code{df.residual}; see \ifelse{html}{\out{<a href="#par-p_value"><code>p_value</code></a>}}{\code{p_value}}),
+effect size with
 its CI (\code{es_type}, \code{es_value}, \code{es_ci_lower}, \code{es_ci_upper}), fit
 (\code{r.squared}, \code{adj.r.squared}, on the first row of an outcome),
 the size of the model (\code{nobs}, \code{weighted_nobs}, repeated on each
@@ -797,7 +807,7 @@ Effect sizes (Cohen's \emph{d} \code{"cohens_d"}, Hedges's \emph{g} \code{"hedge
 Hays's \code{"omega2"}, Cohen's \code{"f2"}) are reported with optional
 noncentral \emph{t} / \emph{F}
 confidence intervals via \code{effect_size_ci}, and adapt under
-covariate adjustment (see \code{effect_size}).
+covariate adjustment (see \ifelse{html}{\out{<a href="#par-effect_size"><code>effect_size</code></a>}}{\code{effect_size}}).
 
 Multiple output formats are available via \code{output}: a printed ASCII table
 (\code{"default"}), a plain wide \code{data.frame} (\code{"data.frame"}), a raw long
@@ -810,7 +820,8 @@ a single focal predictor: one model per selected continuous outcome,
 fitted as \code{lm(outcome ~ by, ...)} and optionally extended with case
 \code{weights} and additive \code{covariates} (\code{lm(outcome ~ by + cov1 + ...)}).
 For categorical \code{by}, the reported means are model-based fitted means
-(or covariate-adjusted estimated marginal means; see \code{adjustment}) for
+(or covariate-adjusted estimated marginal means; see
+\ifelse{html}{\out{<a href="#par-adjustment"><code>adjustment</code></a>}}{\code{adjustment}}) for
 each level, and contrasts come from the same fitted linear model. For
 an unweighted \code{lm(y ~ factor)} with classical variance and no
 covariates, the fitted means coincide numerically with empirical
@@ -889,7 +900,7 @@ this additive setting). \code{"cohens_d"} and \code{"hedges_g"} raise a
 \code{spicy_unsupported} error: the pooled
 standard deviation has no canonical extension under adjustment, so
 Cohen's \emph{d} and Hedges's \emph{g} are undefined for adjusted models. See
-\code{effect_size} for the full dispatch.
+\ifelse{html}{\out{<a href="#par-effect_size"><code>effect_size</code></a>}}{\code{effect_size}} for the full dispatch.
 
 Confidence intervals for the effect size are available via
 \code{effect_size_ci = TRUE} and use the modern noncentral-distribution
