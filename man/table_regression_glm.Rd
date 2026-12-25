@@ -77,8 +77,9 @@ too.}
 \item \code{negbin}: \code{"refit"}, \code{"posthoc"}, \code{"basic"}, \code{"smart"}.
 \item \code{logistf}, \code{flic}, \code{flac}, \code{glmrob}, \code{Glm}, \code{lrm}: refused.
 }
-The outcome of a Gaussian model with the identity link is
-standardized, as that of the same \code{lm()}. The outcome of any other
+The outcome of a model with the identity link that is Gaussian, or
+\code{quasi()} with a constant variance, is standardized, as that of the
+same \code{lm()}. The outcome of any other
 model is not, except under \code{"pseudo"}, which uses the latent outcome
 of a binomial model and gives no value for another family, with a
 warning. See

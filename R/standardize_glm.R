@@ -1,7 +1,8 @@
 # Native standardization of regression coefficients for `glm` fits.
 #
-# A gaussian glm with the identity link is the model of lm(): its outcome is
-# standardized as there (.glm_sd_y()), and the methods the two share give
+# A gaussian glm with the identity link, or a quasi() one of constant
+# variance, is the model of lm(): its outcome is standardized as there
+# (.glm_sd_y()), and the methods the two share give
 # the betas of lm(). What follows describes every other glm.
 #
 # Five methods, mirroring the lm dispatch + adding `"pseudo"`:

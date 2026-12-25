@@ -90,16 +90,18 @@ strip_formula_env <- function(formula) {
 
 # Does the outcome enter the standardization of a model of this family?
 # Only when the coefficients are on its scale: a Gaussian or Student model
-# with the identity link ("student" in brms, "t" in glmmTMB). Under
+# with the identity link ("student" in brms, "t" in glmmTMB), or a quasi()
+# one of constant variance, whose estimates are those of lm(). Under
 # another link the coefficients are on the scale of the link, where
 # dividing by SD(Y) has no meaning and where a model of the z-scored
 # outcome is another model: only the predictors are standardized. `fam`
 # is a family, or NULL for a linear model that carries none.
 .std_scales_outcome <- function(fam) {
   is.null(fam) ||
-    (fam$family %in%
-      c("gaussian", "student", "t") &&
-      identical(fam$link, "identity"))
+    (identical(fam$link, "identity") &&
+      (fam$family %in%
+        c("gaussian", "student", "t") ||
+        (identical(fam$family, "quasi") && identical(fam$varfun, "constant"))))
 }
 
 # The offset of a standardized refit, by value. An `offset =` argument
@@ -754,7 +756,7 @@ extract_beta_rows <- function(
   # Dispatch on class: glm has its own 5-method standardize machinery
   # (5th = "pseudo", Menard 2011 fully-standardized), with X-only
   # semantics for the other four (Long & Freese 2014 Section 4.7.2) but
-  # for a gaussian glm with the identity link, standardized as its lm().
+  # for the glm of a linear model, standardized as its lm().
   std_table <- if (inherits(fit, "glm")) {
     standardize_glm(
       fit,

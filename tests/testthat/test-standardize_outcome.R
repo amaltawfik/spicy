@@ -30,6 +30,10 @@ test_that("the outcome is standardized for a linear model only", {
       expect_false(scales(family, link))
     }
   }
+  # quasi() is the model of lm() when its variance is constant.
+  expect_true(.std_scales_outcome(stats::quasi("identity", "constant")))
+  expect_false(.std_scales_outcome(stats::quasi("identity", "mu")))
+  expect_false(.std_scales_outcome(stats::quasi("log", "constant")))
   for (family in c("lognormal", "poisson", "binomial", "Gamma")) {
     expect_false(scales(family, "identity"))
   }
@@ -50,6 +54,24 @@ test_that("the outcome is standardized for a linear model only", {
     fit = function(d) stats::lm(log(y) ~ x + f, d),
     scaled = TRUE,
     outcome = function(d) log(d$y)
+  ),
+  glm_quasi = list(
+    fit = function(d) stats::glm(y ~ x + f, stats::quasi(), d),
+    scaled = TRUE,
+    methods = c("refit", .SO_ALGEBRAIC),
+    tolerance = 1e-8
+  ),
+  glm_quasi_mu = list(
+    fit = function(d) {
+      stats::glm(
+        y ~ x + f,
+        stats::quasi("identity", "mu"),
+        transform(d, y = y + 5)
+      )
+    },
+    scaled = FALSE,
+    methods = c("refit", .SO_ALGEBRAIC),
+    tolerance = 1e-5
   ),
   glm_log = list(
     fit = function(d) {
@@ -340,17 +362,19 @@ test_that("a Gaussian glm with the identity link has the betas of its lm", {
   )) {
     args$data <- d
     lin <- do.call(stats::lm, args)
-    gen <- do.call(stats::glm, args)
-    for (vcov in c("classical", "HC3")) {
-      for (method in c("refit", .SO_ALGEBRAIC)) {
-        got <- betas(gen, method, vcov)
-        expect_true(got$extras)
-        expect_equal(
-          got$rows,
-          betas(lin, method, vcov)$rows,
-          tolerance = 1e-7,
-          ignore_attr = TRUE
-        )
+    for (family in list(stats::gaussian(), stats::quasi())) {
+      gen <- do.call(stats::glm, c(args, list(family = family)))
+      for (vcov in c("classical", "HC3")) {
+        for (method in c("refit", .SO_ALGEBRAIC)) {
+          got <- betas(gen, method, vcov)
+          expect_true(got$extras)
+          expect_equal(
+            got$rows,
+            betas(lin, method, vcov)$rows,
+            tolerance = 1e-7,
+            ignore_attr = TRUE
+          )
+        }
       }
     }
   }
