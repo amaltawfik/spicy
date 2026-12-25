@@ -369,9 +369,10 @@ table_stack <- function(
           call = call
         )
       }
-      # Rows taken out of a table (`t[t$Variable != "(Intercept)", ]`)
-      # leave its typed view whole: the two no longer run row for row.
-      if (nrow(x) != nrow(st$body)) {
+      # Rows taken out of a table (`t[t$Variable != "(Intercept)", ]`) or
+      # reordered leave its typed view as it was: the two no longer run row
+      # for row.
+      if (.reg_is_cut(x)) {
         spicy_abort(
           c(
             sprintf("Table %d was modified after it was built.", k),

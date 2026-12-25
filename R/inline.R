@@ -249,6 +249,9 @@ inline <- function(
       class = "spicy_invalid_input"
     )
   }
+  if (inherits(x, "spicy_regression_table")) {
+    .reg_refuse_cut(x, "inline")
+  }
   # freq() and cross_tab() print a table to read and keep no structured
   # view: say so here, rather than let as_structured() name itself.
   quick <- c(spicy_freq_table = "freq()", spicy_cross_table = "cross_tab()")

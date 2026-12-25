@@ -925,3 +925,65 @@ test_that("glance – a nested table adds its change statistics", {
     "F.change" %in% names(broom::glance(table_regression(list(m1, m2))))
   )
 })
+
+test_that("a table cut after it was built is printed, and refused elsewhere", {
+  skip_on_cran()
+  d <- mtcars
+  d$cyl <- factor(d$cyl)
+  fit <- lm(mpg ~ cyl + wt, data = d)
+  tbl <- table_regression(list(A = fit, B = lm(mpg ~ cyl, data = d)))
+  readers <- list(
+    tidy = broom::tidy,
+    as.data.frame = as.data.frame,
+    as_tibble = tibble::as_tibble,
+    as_structured = as_structured,
+    inline = function(x) inline(x, "wt", model = "A")
+  )
+  if (requireNamespace("ggplot2", quietly = TRUE)) {
+    readers$autoplot <- function(x) ggplot2::autoplot(x)$data
+  }
+  # Every row kept: nothing changes.
+  whole <- tbl[seq_len(nrow(tbl)), ]
+  for (fun in names(readers)) {
+    expect_equal(readers[[fun]](whole), readers[[fun]](tbl), info = fun)
+  }
+  expect_identical(capture.output(print(whole)), capture.output(print(tbl)))
+  # Rows removed, by `[`, head() or a verb that numbers them anew, or
+  # reordered.
+  renumbered <- tbl[2:5, ]
+  row.names(renumbered) <- NULL
+  cuts <- list(tbl[1:3, ], utils::head(tbl, 4L), renumbered, tbl[9:1, ])
+  for (cut in cuts) {
+    for (fun in names(readers)) {
+      expect_error(
+        readers[[fun]](cut),
+        paste0("`", fun, "()` needs the whole regression table"),
+        fixed = TRUE,
+        class = "spicy_invalid_input"
+      )
+    }
+    expect_error(
+      table_stack(whole = tbl, cut = cut),
+      "Table 2 was modified after it was built",
+      class = "spicy_invalid_input"
+    )
+    # The fit statistics describe the models, not the rows.
+    expect_equal(broom::glance(cut), broom::glance(tbl))
+  }
+  # The console shows the rows kept.
+  out <- capture.output(print(tbl[c(1L, 6:9), ]))
+  expect_true(any(grepl("(Intercept)", out, fixed = TRUE)))
+  expect_false(any(grepl("cyl", out, fixed = TRUE)))
+  # Columns taken out: the typed view and the estimates are gone.
+  cut <- tbl[, 1:3]
+  readers$glance <- broom::glance
+  for (fun in setdiff(names(readers), c("as_structured", "inline"))) {
+    expect_error(
+      readers[[fun]](cut),
+      paste0("`", fun, "()` needs the whole regression table"),
+      fixed = TRUE,
+      class = "spicy_invalid_input"
+    )
+  }
+  expect_error(as_structured(cut), "no structured view attached")
+})

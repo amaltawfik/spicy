@@ -3772,6 +3772,9 @@ as_structured <- function(x) {
       class = "spicy_invalid_input"
     )
   }
+  if (identical(family[[1L]], "spicy_regression_table")) {
+    .reg_refuse_cut(x, "as_structured")
+  }
   # Version guard, both ways. A NEWER view may carry semantics this
   # spicy does not know. An OLDER one is no longer readable: v3 moved
   # row identity out of the index vectors into the body, so reading a

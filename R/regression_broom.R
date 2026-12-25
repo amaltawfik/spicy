@@ -106,7 +106,8 @@
 #' @param ... Currently ignored. Present for compatibility with the
 #'   [broom::tidy()] / [broom::glance()] generics.
 #'
-#' @return A `tbl_df`.
+#' @return A `tbl_df`. `tidy()` is an error on a table cut after it
+#'   was built (`tbl[1:3, ]`): call it on the whole table.
 #'
 #' @seealso [as.data.frame.spicy_regression_table()] for the wide
 #'   raw view.
@@ -118,6 +119,7 @@ NULL
 #' @rdname tidy.spicy_regression_table
 #' @exportS3Method broom::tidy
 tidy.spicy_regression_table <- function(x, ...) {
+  .reg_refuse_cut(x, "tidy")
   long <- attr(x, "spicy_long")
   if (is.null(long) || nrow(long) == 0L) {
     return(maybe_as_tibble(empty_tidy_long()))
@@ -190,6 +192,9 @@ tidy.spicy_regression_table <- function(x, ...) {
 #' @exportS3Method broom::glance
 glance.spicy_regression_table <- function(x, ...) {
   fs <- attr(x, "spicy_fit_stats")
+  if (is.null(fs)) {
+    .reg_refuse_cut(x, "glance")
+  }
   if (is.null(fs) || nrow(fs) == 0L) {
     return(maybe_as_tibble(empty_glance()))
   }
@@ -368,12 +373,14 @@ as.data.frame.spicy_regression_table <- function(
   optional = FALSE,
   ...
 ) {
+  .reg_refuse_cut(x, "as.data.frame")
   .regression_data_frame(x)
 }
 
 #' @rdname as.data.frame.spicy_regression_table
 #' @exportS3Method tibble::as_tibble
 as_tibble.spicy_regression_table <- function(x, ...) {
+  .reg_refuse_cut(x, "as_tibble")
   # tibble is a hard dependency (Imports), so no availability guard
   # is needed here -- `tibble::as_tibble()` resolves at install time.
   tibble::as_tibble(.regression_data_frame(x), ...)
@@ -381,6 +388,31 @@ as_tibble.spicy_regression_table <- function(x, ...) {
 
 
 # ---- Helpers -------------------------------------------------------------
+
+# Have rows or columns been taken out of a regression table, or its rows
+# reordered? `x[i, ]` and head() keep the number of a row as its name;
+# `x[, j]` drops the typed view.
+.reg_is_cut <- function(x) {
+  n <- NROW(attr(x, "structured", exact = TRUE)$body)
+  !identical(as.character(row.names(x)), as.character(seq_len(n)))
+}
+
+# Such a table prints what it has, but the attributes the methods read
+# describe the whole one: `fun` would contradict what is shown, and stops.
+.reg_refuse_cut <- function(x, fun, call = rlang::caller_env()) {
+  if (.reg_is_cut(x)) {
+    spicy_abort(
+      c(
+        sprintf("`%s()` needs the whole regression table.", fun),
+        "x" = "Rows or columns of this table were removed or reordered after it was built.",
+        "i" = sprintf("Call `%s()` on the table as it was built.", fun),
+        "i" = "The `keep`, `drop`, `order` and `show_columns` arguments choose its rows and columns."
+      ),
+      class = "spicy_invalid_input",
+      call = call
+    )
+  }
+}
 
 # The displayed table as a data frame (decision 5 of the ADR of
 # 2026-10-20), read off the typed view the engines render: numbers where

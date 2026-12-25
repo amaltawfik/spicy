@@ -223,6 +223,7 @@ autoplot.spicy_regression_table <- function(
   reference = TRUE
 ) {
   .spicy_require("ggplot2", "The plot of a regression table")
+  .reg_refuse_cut(object, "autoplot")
   if (...length() > 0L) {
     spicy_abort(
       c(
