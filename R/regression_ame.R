@@ -128,6 +128,29 @@
   if (length(gone) > 0L) setdiff(vars, gone) else variables
 }
 
+# A glmmTMB fit whose model frame holds the constants of its formula by
+# value (`k` of `cut(x, breaks = k)`): predict() without the random effects
+# sets every name of the formula the data lack to NA, a constant included.
+.glmmTMB_constants_by_value <- function(fit) {
+  if (!inherits(fit, "glmmTMB")) {
+    return(fit)
+  }
+  tt <- attr(fit$frame, "terms")
+  vars <- setdiff(all.vars(attr(tt, "predvars")), names(.ame_model_data(fit)))
+  env <- .ame_formula_env(fit) %||% emptyenv()
+  values <- lapply(stats::setNames(vars, vars), get0, envir = env)
+  values <- Filter(
+    function(x) is.atomic(x) && !length(x) %in% c(0L, nrow(fit$frame)),
+    values
+  )
+  attr(tt, "predvars") <- do.call(
+    substitute,
+    list(attr(tt, "predvars"), values)
+  )
+  attr(fit$frame, "terms") <- tt
+  fit
+}
+
 # The AME table of `model`, in marginaleffects' shape: avg_slopes() under
 # "slope". Otherwise avg_comparisons() over the same variables, the
 # continuous ones (those avg_slopes() differentiates, "dY/dX") moved by
@@ -2961,6 +2984,7 @@ extract_ame_glm <- function(
   # insight reads the data, the formula and the design of the fit for
   # the AME (marginaleffects imports it, so it is installed).
   .spicy_require("insight", "The AME column")
+  fit <- .glmmTMB_constants_by_value(fit)
   # The quantity of a mixed model (`ame_re`, R/regression_ame_marginal.R),
   # resolved before the computation so that a refusal is an error.
   ame_re <- .ame_re_effective(fit, .ame_re_resolve(fit))

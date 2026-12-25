@@ -876,3 +876,32 @@ test_that("every table says that its AME are computed on the model frame", {
   # No AME, no such warning.
   expect_no_warning(table_regression(fits[[1L]], show_columns = "b"))
 })
+
+test_that("a glmmTMB formula with a vector of thresholds keeps its other AME", {
+  skip_on_cran()
+  skip_if_no_adc()
+  skip_if_not_installed("glmmTMB")
+  d <- adc_data()
+  k <- c(-9, -0.5, 0.5, 9)
+  named <- list(
+    glmmTMB::glmmTMB(y ~ I(x > k[3]) + w + (1 | id), data = d),
+    glmmTMB::glmmTMB(yb ~ cut(x, k) + w + (1 | id), data = d, family = binomial)
+  )
+  literal <- list(
+    glmmTMB::glmmTMB(y ~ I(x > 0.5) + w + (1 | id), data = d),
+    glmmTMB::glmmTMB(
+      yb ~ cut(x, c(-9, -0.5, 0.5, 9)) + w + (1 | id),
+      data = d,
+      family = binomial
+    )
+  )
+  for (i in seq_along(named)) {
+    run <- adc_run(named[[i]])
+    expect_true("spicy_undefined_stat" %in% run$warnings)
+    expect_false("spicy_fallback" %in% run$warnings)
+    expect_gt(length(run$ame), 0L)
+    w <- function(ame) ame[startsWith(names(ame), "w")]
+    expect_length(w(run$ame), 1L)
+    expect_equal(w(run$ame), w(adc_run(literal[[i]])$ame), tolerance = 1e-7)
+  }
+})
