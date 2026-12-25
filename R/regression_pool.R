@@ -759,7 +759,7 @@
 )
 
 # The estimates Rubin's rules combine.
-.MI_ESTIMATES <- c("B", "beta", "ame")
+.MI_ESTIMATES <- c("B", "beta", "ame", "rmst", "risk_diff")
 
 # The frame of a model of table_regression(): that of the fit, or the pooled
 # frame of `mi`, its fits on imputed data, whose clusters are read in each.
@@ -782,7 +782,15 @@
 ) {
   m <- length(fits)
   clusters <- lapply(fits, function(f) resolve_cluster(cluster, f))
+  # The survival estimands are bootstrapped in each data set, on the same
+  # draws: data sets that agree then give the ordinary table.
+  rng <- if (any(grepl("^(rmst|risk_diff)", show_columns))) {
+    .p_family_rng_save()
+  }
   frames <- .mi_each(m, function(k) {
+    if (!is.null(rng)) {
+      .p_family_rng_restore(rng)
+    }
     as_regression_frame_validated(
       fits[[k]],
       cluster = clusters[[k]],
@@ -905,6 +913,9 @@
   }
   groups <- unique(pick(function(f) f$info$n_groups))
   extras <- first$extras[intersect(.MI_EXTRAS, names(first$extras))]
+  extras$survival_estimands <- .mi_estimands(
+    pick(function(f) f$info$extras$survival_estimands)
+  )
   thr <- pick(function(f) f$info$extras$thresholds)
   if (NROW(thr[[1L]]) > 0L) {
     extras$thresholds <- .mi_pool_rows(thr, ci_level)
@@ -971,6 +982,36 @@
     supports = supports,
     extras = extras
   )
+}
+
+# What the note says of the survival estimands, `es` in each data set: the
+# horizons, which must be the same everywhere, and the smallest number of
+# valid replicates. NULL when the table has none.
+.mi_estimands <- function(es) {
+  out <- es[[1L]]
+  if (is.null(out)) {
+    return(NULL)
+  }
+  tau <- unlist(lapply(es, `[[`, "tau"))
+  if (length(tau) && diff(range(tau)) > 0) {
+    spicy_abort(
+      c(
+        sprintf(
+          "`tau = \"minmax\"` gives another horizon from one imputed data set to another: %s to %s.",
+          .estimand_horizon_str(min(tau)),
+          .estimand_horizon_str(max(tau))
+        ),
+        "i" = "The horizon defines the estimand, and estimands over different horizons cannot be pooled.",
+        "i" = sprintf(
+          "Set `tau` to a number of at most %s.",
+          .estimand_horizon_str(min(tau))
+        )
+      ),
+      class = "spicy_unsupported"
+    )
+  }
+  out$boot_valid <- min(vapply(es, function(x) x$boot_valid, 1L))
+  out
 }
 
 # The pooled R-squared of an lm, standardization before pooling (van Ginkel
@@ -1169,13 +1210,6 @@
     }
   }
   tokens <- args$show_columns
-  estimand <- grep("^(rmst|risk_diff)", tokens, value = TRUE)
-  if (length(estimand)) {
-    no(
-      sprintf("`\"%s\"` in `show_columns`", estimand[1L]),
-      "i" = "The survival estimands are not pooled yet."
-    )
-  }
   if ("n_events" %in% tokens) {
     no(
       "`\"n_events\"` in `show_columns`",

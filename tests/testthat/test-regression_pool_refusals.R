@@ -191,7 +191,6 @@ test_that("what is not pooled is refused, in one table and in a stack", {
     list(fits, lm(y ~ x, sets[[1L]])),
     vcov = list("jackknife", "HC3")
   )
-  unsupported("`\"rmst\"` in `show_columns`", show_columns = c("b", "rmst"))
   unsupported(
     "`\"n_events\"` in `show_columns`",
     show_columns = c("b", "n_events")

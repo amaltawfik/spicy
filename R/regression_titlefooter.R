@@ -4385,6 +4385,10 @@ build_nested_gam_footer_block_from_frames <- function(
     )
     cols <- c(cols, unname(twin[intersect(names(twin), show_columns)]))
   }
+  if (!is.null(frame$info$extras$mi)) {
+    # The survival estimands of a pooled model follow the same rule.
+    cols <- c(cols, sub("^(rmst|risk_diff)_(p|ci)$", "\\2", show_columns))
+  }
   list(
     p = any(c("p", "p_adj") %in% cols) ||
       (isTRUE(stars) && any(c("b", "beta") %in% cols)),

@@ -28,9 +28,16 @@
 # the model frame's columns are named by expression and cannot be
 # modified by variable. Recover from the call, then keep the rows the
 # fit actually used.
+#
+# A call without `data`, as `with()` makes on imputed data sets, has for
+# data the variables of the environment of its formula.
 .coxph_estimand_data <- function(fit) {
   data <- tryCatch(
-    eval(fit$call$data, environment(stats::formula(fit))),
+    if (is.null(fit$call$data)) {
+      .cluster_data_with(fit, NULL)
+    } else {
+      eval(fit$call$data, environment(stats::formula(fit)))
+    },
     error = function(e) NULL
   )
   if (!is.data.frame(data)) {
