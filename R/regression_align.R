@@ -432,6 +432,10 @@ align_frames <- function(
     list(coefs = coefs_long, blocks = character(0), parts = list())
   }
   coefs_long <- inter$coefs
+  if (nrow(inter$keys %||% keyed$keys[0L, ]) > 0L) {
+    keyed$keys <- rbind(keyed$keys, inter$keys)
+    term_order <- intersect(term_order, coefs_long$term)
+  }
 
   # ---- Everything below carried over from the legacy aligner ------------
   ref_rows_all <- coefs_long[coefs_long$is_reference, , drop = FALSE]

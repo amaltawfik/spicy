@@ -321,6 +321,57 @@ test_that("a level shares its row between brms and another class", {
   expect_identical(both[["dose2+"]], "two or more")
 })
 
+test_that("an interaction shares its rows between brms and another class", {
+  skip_on_cran()
+  dose <- c("no dose", "low dose", "2+")
+  d <- data.frame(
+    y = c(1, 4, 2, 8, 5, 7, 1, 8, 2, 3, 5, 4),
+    x = c(1, 5, 2, 7, 3, 9, 4, 6, 1, 8, 2, 5),
+    dose = factor(rep(dose, 4), levels = dose)
+  )
+  ols <- lm(y ~ x * dose, data = d)
+  frame <- spicy:::as_regression_frame(ols)
+  # A stand-in for the frame of a brms fit: the names brms gives.
+  bayes <- frame
+  bayes$coefs$term <- spicy:::.brms_coef_names(bayes$coefs$term)
+  bayes$coefs$term[bayes$coefs$term == "Intercept"] <- "(Intercept)"
+  # A row of an interaction is its own parent and its own label.
+  inter <- grepl(":", bayes$coefs$term, fixed = TRUE)
+  bayes$coefs[inter, c("parent_var", "label")] <- bayes$coefs$term[inter]
+  attr(bayes, "fit") <- structure(
+    list(
+      formula = structure(list(formula = y ~ x * dose), class = "brmsformula"),
+      data = d
+    ),
+    class = "brmsfit"
+  )
+  own <- unique(bayes$coefs$term)
+  local_mocked_bindings(
+    .reg_coef_keys_of = function(fit) {
+      if (inherits(fit, "brmsfit")) own else names(stats::coef(fit))
+    }
+  )
+  expect_true("x:doselowdose" %in% own)
+  for (frames in list(list(frame, bayes), list(bayes, frame))) {
+    out <- spicy:::align_frames(frames, c("M1", "M2"), interactions = TRUE)
+    rows <- out$coefs_aligned
+    expect_setequal(rows$term, frame$coefs$term)
+    expect_setequal(out$term_order, frame$coefs$term)
+    named <- split(spicy:::.reg_coef_terms(rows, out$coef_terms), rows$model_id)
+    is_brms <- c(M1 = identical(frames[[1L]], bayes))
+    is_brms[["M2"]] <- !is_brms[["M1"]]
+    expect_setequal(named[[names(which(is_brms))]], own)
+    expect_setequal(named[[names(which(!is_brms))]], frame$coefs$term)
+  }
+  # The name brms gives labels the shared row.
+  terms <- spicy:::.reg_variable_labels(
+    c("x:dose2P" = "High slope"),
+    list(ols, attr(bayes, "fit")),
+    list(frame, bayes)
+  )$terms
+  expect_identical(terms[["x:dose2+"]], "High slope")
+})
+
 # ---- labels keyed by an interaction term ---------------------------------
 
 test_that("an interaction the terms cannot decompose is matched by its pieces", {

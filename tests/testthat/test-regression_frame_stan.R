@@ -937,3 +937,26 @@ test_that("lm() and brms show a level on one row", {
   expect_false("doselowdose" %in% td$term)
   expect_true("dose2P" %in% td$term[td$model_id == "M2"])
 })
+
+test_that("lm() and brms share the rows of an interaction", {
+  skip_on_cran()
+  fit <- .fit_brms_interaction()
+  ols <- lm(y ~ x * dose + dose * sex, data = fit$data)
+  own <- rownames(brms::fixef(fit))
+  own[own == "Intercept"] <- "(Intercept)"
+  for (models in list(list(ols, fit), list(fit, ols))) {
+    expect_warning(
+      tab <- table_regression(models, show_columns = "b"),
+      class = "spicy_bayes_diagnostics"
+    )
+    wide <- as.data.frame(tab)
+    wide <- wide[wide$variable %in% c("x:dose", "dose:sex"), ]
+    wide <- wide[wide$.row_role == "level", ]
+    expect_identical(nrow(wide), 4L)
+    expect_false(anyNA(wide[c("Model 1: B", "Model 2: B")]))
+    td <- broom::tidy(tab)
+    brms_id <- if (inherits(models[[1L]], "brmsfit")) "M1" else "M2"
+    expect_setequal(td$term[td$model_id == brms_id], own)
+    expect_setequal(td$term[td$model_id != brms_id], names(coef(ols)))
+  }
+})

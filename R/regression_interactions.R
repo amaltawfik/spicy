@@ -452,12 +452,41 @@
       }
     }
   }
+  # A row that its own fit does not decompose (a selection model) follows
+  # the model that does: it would else stand twice, in the block and out.
+  for (r in which(plain & is.na(owner) & cl$term %in% names(parts))) {
+    q <- parts[[cl$term[[r]]]]
+    owner[[r]] <- q$term
+    pos[[r]] <- q$pos
+    with_factor[[r]] <- .reg_interaction_has_factor(q)
+  }
+  # brms rewrites the names of its coefficients ("doselowdose:x"): their
+  # rows take the name another class gives the same column of the term.
+  brms <- vapply(frames, function(f) inherits(attr(f, "fit"), "brmsfit"), NA)
+  brms <- !is.na(owner) & cl$model_id %in% model_ids[brms]
+  others <- !is.na(owner) & !brms
+  named <- cl$term[others][match(
+    paste(owner, cl$term)[brms],
+    paste(owner, .brms_coef_names(cl$term))[others]
+  )]
+  new <- !is.na(named) & named != cl$term[brms]
+  keys <- unique(data.frame(
+    model_id = cl$model_id[brms][new],
+    key = named[new],
+    name = cl$term[brms][new]
+  ))
+  cl$term[brms][new] <- named[new]
   blocks <- .reg_interaction_heads(owner, cl$term, with_factor)
   blk <- owner %in% blocks
   cl$factor_term[blk] <- owner[blk]
   cl$factor_level[blk] <- cl$term[blk]
   cl$factor_level_pos[blk] <- pos[blk]
-  list(coefs = cl, blocks = blocks %||% character(0), parts = parts)
+  list(
+    coefs = cl,
+    blocks = blocks %||% character(0),
+    parts = parts,
+    keys = keys
+  )
 }
 
 # The labels of the interaction rows and headers, to add to the labels
