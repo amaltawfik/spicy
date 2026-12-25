@@ -42,8 +42,8 @@
 #'     SD(y); every other family standardizes the predictors only, the
 #'     frequentist `glm` convention. The scale factors do not depend on the
 #'     engine, so the same model fitted with rstanarm or brms gets the same
-#'     betas up to sampling noise. See *What is refused, and why* for the
-#'     other cases.}
+#'     betas up to sampling noise. See
+#'     `r spicy:::.sec_link("What is refused, and why")` for the other cases.}
 #'   \item{`exponentiate`}{`r spicy:::.render_family_arg("Bayesian", "exponentiate")`
 #'     All quantities are computed from the exponentiated draws directly:
 #'     the SE is the posterior MAD SD on the ratio scale, not a delta-method
@@ -53,14 +53,15 @@
 #'     columns. `"pd"` adds the probability of direction (Makowski et al.
 #'     2019), defined in the note. `"rhat"`, `"ess_bulk"`, `"ess_tail"` and
 #'     `"mcse"` add per-coefficient diagnostics in an all-Bayesian table;
-#'     see *Diagnostics*. `"p"` and `"ame_p"` have nothing to fill: refused
+#'     see `r spicy:::.sec_link("Diagnostics")`.
+#'     `"p"` and `"ame_p"` have nothing to fill: refused
 #'     as atomic tokens, dashed in a table that mixes Bayesian and other
 #'     fits.}
 #'   \item{`show_fit_stats`}{`r spicy:::.render_family_arg("Bayesian", "show_fit_stats")`
-#'     On request, `"elpd_loo"`, `"looic"` and `"waic"`. See *Fit
-#'     statistics*.}
+#'     On request, `"elpd_loo"`, `"looic"` and `"waic"`. See
+#'     `r spicy:::.sec_link("Fit statistics")`.}
 #'   \item{`nested`}{`r spicy:::.render_family_arg("Bayesian", "nested")`
-#'     See *What is refused, and why*.}
+#'     See `r spicy:::.sec_link("What is refused, and why")`.}
 #' }
 #'
 #' @section Engines:
@@ -76,7 +77,7 @@
 #' @section What the table shows:
 #' **Coefficient rows.** `B` is the posterior median, `SE` the posterior
 #' MAD SD, and the interval an equal-tailed credible interval (header
-#' `95% CrI`). See *Posterior summaries and intervals*.
+#' `95% CrI`). See `r spicy:::.sec_link("Posterior summaries and intervals")`.
 #'
 #' **Random-effects rows.** Multilevel fits (`stan_glmer`, `brm` with
 #' grouping terms) report their random effects as a block: the posterior
@@ -91,9 +92,10 @@
 #' posterior draws.
 #'
 #' **Fit statistics.** By default, `n` and the Bayesian R-squared; see
-#' *Fit statistics*.
+#' `r spicy:::.sec_link("Fit statistics")`.
 #'
 #' @section Posterior summaries and intervals:
+#' `r spicy:::.sec_anchor("Posterior summaries and intervals")`
 #' `B` is the posterior median and `SE` the posterior MAD SD, the scaled
 #' median absolute deviation: the pairing of Gelman, Hill & Vehtari (2020)
 #' and of rstanarm's own print, equal to the posterior SD for a normal
@@ -108,6 +110,7 @@
 #' interval of `ci_method`.
 #'
 #' @section Diagnostics:
+#' `r spicy:::.sec_anchor("Diagnostics")`
 #' Every table is backed by an automatic check of the sampler: R-hat >=
 #' 1.01, ESS below 100 per chain, floored at 400 so that fewer chains
 #' never weaken the bar, divergent transitions, E-BFMI < 0.2. The R-hat
@@ -129,6 +132,8 @@
 #' `"optimizing"` is refused; refit with `algorithm = "sampling"`.
 #'
 #' @section Fit statistics:
+#' `r spicy:::.sec_anchor("Fit statistics")`
+#'
 #' \itemize{
 #'   \item `"r2_bayes"`: the posterior-median Bayesian R-squared (Gelman et
 #'     al. 2019), shown by default with `n`. For a grouped binomial fit it
@@ -148,6 +153,7 @@
 #' Compare models with `loo::loo_compare()` outside the table.
 #'
 #' @section What is refused, and why:
+#' `r spicy:::.sec_anchor("What is refused, and why")`
 #' Each refusal is a classed error.
 #' \itemize{
 #'   \item Likelihood-based fit statistics (`"aic"`, the pseudo-R-squared
@@ -167,7 +173,7 @@
 #'     not GLMs (`stan_polr`, `stan_betareg`); and brms formulas with
 #'     distributional, multivariate or special terms (`mo()`, `s()`, ...).
 #'     In these cases, standardize the predictors before fitting.
-#'   \item Non-MCMC fits (see *Diagnostics*).
+#'   \item Non-MCMC fits (see `r spicy:::.sec_link("Diagnostics")`).
 #' }
 #'
 #' @seealso [table_regression()] for the arguments shared by all classes;

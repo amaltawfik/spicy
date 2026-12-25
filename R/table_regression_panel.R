@@ -3,7 +3,8 @@
 #' @description
 #' [table_regression()] reads the fixed-effects estimators of `fixest`
 #' (`feols()`, `feglm()`, `fepois()`, `femlm()`, `fenegbin()`) and the
-#' linear panel models of `plm::plm()` (see *Panel models (plm)*). A
+#' linear panel models of `plm::plm()` (see
+#' `r spicy:::.sec_link("Panel models (plm)")`). A
 #' `fixest` fit carries the variance it was computed with, and the table
 #' reports it unchanged. Absorbed fixed effects render as a `Fixed
 #' effects:` block at the top of the fit statistics.
@@ -19,8 +20,8 @@
 #' \describe{
 #'   \item{`vcov`, `cluster`}{`r spicy:::.render_family_arg("Panel, fixed effects", "vcov")`
 #'     A `plm` fit is clustered on its individuals without `cluster`; see
-#'     *Panel models (plm)*. See *Standard errors, degrees of freedom and
-#'     intervals*.}
+#'     `r spicy:::.sec_link("Panel models (plm)")`. See
+#'     `r spicy:::.sec_link("Standard errors, degrees of freedom and intervals")`.}
 #'   \item{`ci_method`}{`r spicy:::.render_family_arg("Panel, fixed effects", "ci_method")`}
 #'   \item{`df`}{`r spicy:::.render_family_arg("Panel, fixed effects", "df")`}
 #'   \item{`standardized`}{`r spicy:::.render_family_arg("Panel, fixed effects", "standardized")`}
@@ -28,12 +29,14 @@
 #'     A `feols` fit has an identity link: no effect, with a warning.}
 #'   \item{`show_columns`}{`r spicy:::.render_family_arg("Panel, fixed effects", "show_columns")`}
 #'   \item{`show_fit_stats`}{`r spicy:::.render_family_arg("Panel, fixed effects", "show_fit_stats")`
-#'     See *Fit statistics*.}
+#'     See `r spicy:::.sec_link("Fit statistics")`.}
 #'   \item{`nested`}{`r spicy:::.render_family_arg("Panel, fixed effects", "nested")`
-#'     See *Hierarchical comparison*.}
+#'     See `r spicy:::.sec_link("Hierarchical comparison")`.}
 #' }
 #'
 #' @section Engines:
+#' `r spicy:::.sec_anchor("Engines")`
+#'
 #' `r spicy:::.render_supported_models_md("Panel, fixed effects")`
 #'
 #' AME: whether the average-marginal-effects columns are available.
@@ -71,9 +74,10 @@
 #' absorbs that factor, and add no row otherwise. The block is on by
 #' default (`"fixed_effects"` in `show_fit_stats`).
 #'
-#' **Fit statistics.** See *Fit statistics* below.
+#' **Fit statistics.** See `r spicy:::.sec_link("Fit statistics")` below.
 #'
 #' @section Standard errors, degrees of freedom and intervals:
+#' `r spicy:::.sec_anchor("Standard errors, degrees of freedom and intervals")`
 #' **`fixest`.** The fit carries the variance it was computed with,
 #' whatever fixest's own `vcov` interface produced, and spicy never
 #' overwrites it. A `vcov` request other than `"classical"` is refused; set
@@ -93,18 +97,21 @@
 #' (`fixest::degrees_freedom(fit, "t")`), which `show_columns = "df"` prints
 #' in a column.
 #'
-#' **`plm`.** See *Panel models (plm)*.
+#' **`plm`.** See `r spicy:::.sec_link("Panel models (plm)")`.
 #'
 #' @section Hierarchical comparison:
+#' `r spicy:::.sec_anchor("Hierarchical comparison")`
 #' A `fixest` hierarchy (`nested = TRUE`) is compared by likelihood-ratio
 #' test. A fit estimated with a non-iid vcov gets a Wald F when its
 #' coefficient tests are t (`feols`, and `feglm` with a family whose
 #' dispersion is estimated) and a Wald chi-square when they are z
 #' (`fepois`, `femlm`, `fenegbin`, and `feglm` with the binomial or Poisson
-#' family). See *Hierarchical (nested) model comparison* in
-#' [table_regression()].
+#' family). See
+#' `r spicy:::.sec_link("Hierarchical (nested) model comparison", "table_regression")`
+#' in [table_regression()].
 #'
 #' @section Fit statistics:
+#' `r spicy:::.sec_anchor("Fit statistics")`
 #' An IV `fixest::feols()` shows neither R-squared nor AIC: the 2SLS
 #' R-squared is not the classical one. Asked for, it is the R-squared of
 #' `ivreg()`, on the structural residuals. The AIC and BIC of a `fixest`
@@ -134,6 +141,7 @@
 #' `fixest` fit).
 #'
 #' @section Panel models (plm):
+#' `r spicy:::.sec_anchor("Panel models (plm)")`
 #' `plm::plm()` fits with `model = "pooling"`, `"within"` (individual,
 #' time or two-way effects), `"random"` (`random.method` `"swar"`, the
 #' default, `"amemiya"`, `"walhus"` or `"nerlove"`), `"fd"` and
@@ -204,7 +212,8 @@
 #' @section What is refused, and why:
 #' \itemize{
 #'   \item Every `vcov` other than `"classical"` for a `fixest` fit: the
-#'     variance is chosen at fit time (see above).
+#'     variance is chosen at fit time (see
+#'     `r spicy:::.sec_link("Standard errors, degrees of freedom and intervals")`).
 #'   \item `nested = TRUE` across two `fixest` fits that absorbed
 #'     different fixed effects. fixest counts every absorbed level as an
 #'     estimated parameter, so a test across two `| fe` structures
@@ -214,7 +223,7 @@
 #'   \item The AME of a `fixest` GLM with fixed effects, of a `feols()`
 #'     with fixed effects fitted with `lean = TRUE`, and of an
 #'     instrumental-variables `feols()` without exogenous regressor (see
-#'     *Engines*).
+#'     `r spicy:::.sec_link("Engines")`).
 #'   \item A `fixest` fit with fixed effects only: it has no coefficient
 #'     row to show.
 #'   \item A `femlm()`, `fenegbin()` or `feNmlm()` fit called with

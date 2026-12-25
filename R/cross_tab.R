@@ -97,7 +97,8 @@
 #'   values removed: ...` for `x` and `y`. Those of `by` are counted
 #'   with its other missing values, under `Missing values removed:
 #'   ...`. If `FALSE`, the declared codes tabulate as categories (and,
-#'   in `by`, define groups). See the "Declared missing values" section
+#'   in `by`, define groups). See the
+#'   `r spicy:::.sec_link("Declared missing values", "freq")` section
 #'   of [freq()].
 #'
 #' @inheritSection freq Declared missing values

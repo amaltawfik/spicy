@@ -21,7 +21,7 @@
 #'   \item{`exponentiate`}{`r spicy:::.render_family_arg("Nonlinear", "exponentiate")`}
 #'   \item{`show_columns`}{`r spicy:::.render_family_arg("Nonlinear", "show_columns")`}
 #'   \item{`show_fit_stats`}{`r spicy:::.render_family_arg("Nonlinear", "show_fit_stats")`
-#'     See *Fit statistics*.}
+#'     See `r spicy:::.sec_link("Fit statistics")`.}
 #'   \item{`nested`}{`r spicy:::.render_family_arg("Nonlinear", "nested")`
 #'     The test is the F test of the added parameters.}
 #'   \item{`labels`}{Keyed on the parameter names alone, since the fit has
@@ -43,6 +43,7 @@
 #' squares)".
 #'
 #' @section Fit statistics:
+#' `r spicy:::.sec_anchor("Fit statistics")`
 #' By default the table shows
 #' `r spicy:::.render_fit_stats_default("nls")`. `"sigma"`, `"deviance"`,
 #' `"aicc"`, `"bic"` and `"log_lik"` are given on request. An `nls()` fit

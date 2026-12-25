@@ -218,7 +218,8 @@ outcome: \code{select = everything()} skips it, and naming it in
 passed to \code{lm(..., weights = ...)}, so coefficients become weighted
 least-squares estimates and \eqn{R^2}{R^2}, adjusted \eqn{R^2}{R^2}, and the four effect
 sizes are computed from the corresponding weighted sums of squares
-(see the \emph{Weights} section in Details). The note names the column by
+(see the \ifelse{html}{\out{<a href="#sec-weights">Weights</a>}}{\emph{Weights}}
+section). The note names the column by
 the label \code{labels} or \code{note_labels} gives it.}
 
 \item{vcov}{Variance estimator used for standard errors, confidence
@@ -343,7 +344,7 @@ test of a factor of three levels or more). One of \code{"none"}
 (default), \code{"holm"}, \code{"hochberg"}, \code{"hommel"}, \code{"bonferroni"},
 \code{"BH"} / \code{"fdr"}, or \code{"BY"}, as in \code{\link[=table_regression]{table_regression()}}; delegated
 to \code{\link[stats:p.adjust]{stats::p.adjust()}}. Needs the \emph{p}-value column. See
-\emph{Multiple-comparison adjustment}.}
+\ifelse{html}{\out{<a href="#sec-multiple-comparison-adjustment">Multiple-comparison adjustment</a>}}{\emph{Multiple-comparison adjustment}}.}
 
 \item{show_n}{Logical. If \code{TRUE}, includes an unweighted \code{n} column in the
 wide and rendered outputs. Defaults to \code{TRUE}.}
@@ -510,8 +511,9 @@ and fractions (\code{3.7}) raise an error.}
 \item{decimal_mark}{The decimal mark, a single character: \code{"."} (the
 default) or \code{","} in most styles; the Lancet style of
 \code{\link[=spicy_style]{spicy_style()}} uses the middle dot. In the Excel sheet, a cell of one
-number shows the decimal separator of the reader's Excel (\emph{Excel
-output} in \link{spicy-package}).}
+number shows the decimal separator of the reader's Excel
+(\ifelse{html}{\out{<a href="spicy-package.html#sec-excel-output">Excel output</a>}}{\emph{Excel output}}
+in \link{spicy-package}).}
 
 \item{align}{Horizontal alignment of numeric columns in the printed
 ASCII table and in the \code{tinytable}, \code{gt}, \code{flextable}, \code{word}, and
@@ -538,7 +540,8 @@ number).
 The \code{excel} output uses the engine's default alignment in any
 case: cell-string padding does not align decimals under
 proportional fonts. Its cells of one number are numbers, under a
-format that shows the console's text (\emph{Excel output} in
+format that shows the console's text
+(\ifelse{html}{\out{<a href="spicy-package.html#sec-excel-output">Excel output</a>}}{\emph{Excel output}} in
 \link{spicy-package}).}
 
 \item{note}{The note under the table. \code{NULL} (the default) builds it:
@@ -699,7 +702,8 @@ names the non-numeric columns left out of the outcomes (default:
 values in the outcomes, in \code{by}, and in \code{covariates} are treated
 as missing and excluded from the fitted models (reflected in the
 per-group \code{n}). If \code{FALSE}, the declared codes enter the fits as
-ordinary values. See the "Declared missing values" section of
+ordinary values. See the
+\ifelse{html}{\out{<a href="freq.html#sec-declared-missing-values">Declared missing values</a>}}{\emph{Declared missing values}} section of
 \code{\link[=freq]{freq()}}.}
 
 \item{style}{A journal style: a theme name (\code{"jama"}, \code{"nejm"},
@@ -990,6 +994,7 @@ least-squares (or weighted least-squares) statistics regardless of
 }
 
 \section{Weights}{
+\if{html}{\out{<a id="sec-weights" style="scroll-margin-top: 5em"></a>}}
 When \code{weights} is supplied, \code{table_continuous_lm()} fits weighted
 linear models via \code{lm(..., weights = ...)}. Means become weighted
 least-squares estimates and contrasts and slopes are weighted. The
@@ -1072,6 +1077,7 @@ Optional output engines require the corresponding suggested packages:
 \section{Declared missing values}{
 
 
+\if{html}{\out{<a id="sec-declared-missing-values" style="scroll-margin-top: 5em"></a>}}
 Survey files imported with \strong{haven} often carry \emph{declared missing
 values}: codes such as \verb{8 = Don't know} or \code{9 = Refused} that the
 source file marks as missing while keeping them distinct from a
@@ -1104,6 +1110,7 @@ the regular \code{NA} count.
 }
 
 \section{Multiple-comparison adjustment}{
+\if{html}{\out{<a id="sec-multiple-comparison-adjustment" style="scroll-margin-top: 5em"></a>}}
 The p-values of a descriptive table describe: they test no
 prespecified hypothesis. STROBE (explanation of item 14) advises
 against significance tests in descriptive tables, hence the default

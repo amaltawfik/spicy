@@ -42,8 +42,8 @@ selection model.}
 \item \code{tobit}: \code{"classical"}, \code{"CR1"}.
 \item \code{selection}: \code{"classical"} only.
 }
-The variances of a \code{tobit} are those of a \code{survreg}. See \emph{Standard
-errors, degrees of freedom and intervals}.}
+The variances of a \code{tobit} are those of a \code{survreg}. See
+\ifelse{html}{\out{<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>}}{\emph{Standard errors, degrees of freedom and intervals}}.}
 \item{\code{ci_method}}{\code{"wald"} only.}
 \item{\code{df}}{\itemize{
 \item \code{tobit}: \code{Inf}, a number, \code{"clusters"} (vcov by clusters).
@@ -73,7 +73,7 @@ A \code{df} given as a number fills \code{"df"} where the tests are z tests.}
 \item \code{selection}: \code{"nobs"}, \code{"aic"}.
 }
 The other tokens are on \link{table_regression_tokens}.
-See \emph{Fit statistics}.}
+See \ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{Fit statistics}}.}
 \item{\code{nested}}{\itemize{
 \item \code{tobit}: \code{TRUE} accepted.
 \item \code{selection}: \code{TRUE} accepted (maximum likelihood).
@@ -144,11 +144,12 @@ inverse Mills ratio \eqn{\lambda}{lambda} followed by
 \eqn{\sigma}{sigma} and \eqn{\rho}{rho} without standard errors for a
 two-step fit.
 
-\strong{Fit statistics.} See \emph{Fit statistics} below.
+\strong{Fit statistics.} See \ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{Fit statistics}} below.
 }
 
 \section{Standard errors, degrees of freedom and intervals}{
 
+\if{html}{\out{<a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>}}
 \strong{\code{AER::tobit}.} A \code{tobit} fit is a \code{survreg} model, and takes the
 same estimator: \code{"CR1"} from \code{\link[sandwich:vcovCL]{sandwich::vcovCL()}}, the CR0 sandwich
 scaled by \eqn{G/(G-1)}{G/(G-1)}, \code{G} the number of clusters. Under
@@ -164,6 +165,7 @@ with an observed outcome.
 
 \section{Fit statistics}{
 
+\if{html}{\out{<a id="sec-fit-statistics" style="scroll-margin-top: 5em"></a>}}
 \code{tobit} defaults to \code{c("nobs", "aic")}, with
 the scale \code{"sigma"} after \code{n} for a Gaussian fit, and \code{selection} to
 \code{c("nobs", "aic")}. A two-step fit has no

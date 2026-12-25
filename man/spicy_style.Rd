@@ -109,7 +109,8 @@ quantity by its standard name, in one expression, the author included
 when the name carries one (\emph{g} = Hedges's \emph{g}); it never explains what
 the quantity measures or how to read it, which belongs to the text.
 \code{NULL} (the default) follows the rule of the theme in force, the APA
-rule when there is none (see \emph{Themes}). \code{"all"} defines every
+rule when there is none (see \ifelse{html}{\out{<a href="#sec-themes">Themes</a>}}{\emph{Themes}}).
+\code{"all"} defines every
 abbreviation and symbol the table shows, abbreviated words such as Min
 and Max included, except \emph{n}, \emph{N}, \emph{p} and the test statistics (\emph{t},
 \emph{z}, \emph{F}, \eqn{\chi^2}{chi-squared}), which no style and no journal
@@ -336,6 +337,7 @@ See \code{\link[=spicy_labels]{spicy_labels()}} for the language option itself.
 }
 
 \section{Themes}{
+\if{html}{\out{<a id="sec-themes" style="scroll-margin-top: 5em"></a>}}
 \subsection{\code{"jama"}: JAMA / JAMA Network}{
 
 Source: \emph{Instructions for Table Creation}, JAMA Network author
@@ -603,6 +605,7 @@ them as spicy's default does.
 }
 
 \section{Known gaps}{
+\if{html}{\out{<a id="sec-known-gaps" style="scroll-margin-top: 5em"></a>}}
 A rule the sources state but this release does not encode:
 \itemize{
 \item \strong{significant-figure rounding of estimates} (Epidemiology's
@@ -617,8 +620,8 @@ not be read from any official source, and the widely repeated
 "95\% CI 1.2 to 3.4" rule traces to no BMJ document),
 \strong{Econometrica} (verified negative: the official guidelines contain
 no numeric table rule), \strong{QJE} (its instructions page could not be
-read), \strong{Epidemiology} (see \emph{Known gaps}). Naming any of them would
-mean inventing their rules.
+read), \strong{Epidemiology} (see \ifelse{html}{\out{<a href="#sec-known-gaps">Known gaps</a>}}{\emph{Known gaps}}).
+Naming any of them would mean inventing their rules.
 }
 
 \examples{

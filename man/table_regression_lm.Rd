@@ -15,7 +15,8 @@ models of \code{stats::glm()} and its relatives are on \link{table_regression_gl
 Robust regression by M- and MM-estimation, which resists outlying
 observations, is on this page. The robust standard errors of an \code{lm}
 fit are the \code{vcov} argument, and those of an \code{lm_robust} fit are chosen
-at the fit (see \emph{Robust standard errors of estimatr}). Other models have
+at the fit (see \ifelse{html}{\out{<a href="#sec-robust-standard-errors-of-estimatr">Robust standard errors of estimatr</a>}}{\emph{Robust standard errors of estimatr}}).
+Other models have
 their own pages: instrumental variables (\link{table_regression_iv}),
 quantile regression (\link{table_regression_quantile}), panel and
 fixed-effects models (\link{table_regression_panel}) and tobit models
@@ -53,8 +54,8 @@ models are listed below.
 \item \code{ols}: \code{"classical"}, \code{"CR0"}; \code{"classical"} only without x = TRUE, y = TRUE.
 \item \code{lm_robust}: \code{"classical"} only (the fit's own).
 }
-\code{"classical"} alone is the variance of the fit. See \emph{Standard errors,
-degrees of freedom and intervals}.}
+\code{"classical"} alone is the variance of the fit. See
+\ifelse{html}{\out{<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>}}{\emph{Standard errors, degrees of freedom and intervals}}.}
 \item{\code{ci_method}}{\itemize{
 \item \code{lm}: \code{"wald"}, \code{"boot_percentile"} (vcov bootstrap).
 \item \code{rlm}, \code{lmrob}, \code{ols}, \code{lm_robust}: \code{"wald"} only.
@@ -70,7 +71,8 @@ degrees of freedom and intervals}.}
 \item \code{rlm}, \code{lmrob}, \code{ols}, \code{lm_robust}: refused.
 }
 \code{"pseudo"} is refused (\code{spicy_invalid_input}): it rests on the link
-of a generalized linear model. See \emph{Standardized coefficients} in
+of a generalized linear model. See
+\ifelse{html}{\out{<a href="table_regression.html#sec-standardized-coefficients">Standardized coefficients</a>}}{\emph{Standardized coefficients}} in
 \code{\link[=table_regression]{table_regression()}}.}
 \item{\code{exponentiate}}{No effect, with a warning.
 The coefficients are differences, not logarithms of a ratio. In a
@@ -108,12 +110,12 @@ A \code{df} given as a number fills \code{"df"} where the tests are z tests.}
 \item \code{lm_robust}: \code{"fixed_effects"} (with fixed_effects =), \code{"nobs"}, \code{"r2"}, \code{"adj_r2"}.
 }
 The other tokens are on \link{table_regression_tokens}.
-See \emph{Fit statistics}.}
+See \ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{Fit statistics}}.}
 \item{\code{nested}}{\itemize{
 \item \code{lm}, \code{ols}: \code{TRUE} accepted.
 \item \code{rlm}, \code{lmrob}, \code{lm_robust}: refused.
 }
-See \emph{Hierarchical comparison}.}
+See \ifelse{html}{\out{<a href="#sec-hierarchical-comparison">Hierarchical comparison</a>}}{\emph{Hierarchical comparison}}.}
 }
 }
 
@@ -160,11 +162,12 @@ the first, beside its trends.
 \strong{Collinearity.} \code{"vif"} gives the variance inflation factor of each
 term, whatever \code{vcov}. See \link{table_regression_tokens}.
 
-\strong{Fit statistics.} See \emph{Fit statistics} below.
+\strong{Fit statistics.} See \ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{Fit statistics}} below.
 }
 
 \section{Standard errors, degrees of freedom and intervals}{
 
+\if{html}{\out{<a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>}}
 The B and the AME of an \code{lm} share the same reference distribution:
 \itemize{
 \item \code{"classical"} and \code{"HC0"} to \code{"HC5"}: t on the residual degrees
@@ -193,16 +196,19 @@ and \link{table_regression_panel}).
 
 \section{Hierarchical comparison}{
 
+\if{html}{\out{<a id="sec-hierarchical-comparison" style="scroll-margin-top: 5em"></a>}}
 \code{nested = TRUE} adds the change in \eqn{R^2}{R^2}, the F test of the
 added terms and its p-value for a sequence of \code{lm} or \code{ols} fits. Under a
 robust or resampled \code{vcov} the test is the Wald test of the added
 coefficients on that matrix. A sequence that holds an \code{rlm}, an \code{lmrob}
-or an \code{lm_robust} fit is refused. See \emph{Hierarchical (nested) model
-comparison} in \code{\link[=table_regression]{table_regression()}}.
+or an \code{lm_robust} fit is refused. See
+\ifelse{html}{\out{<a href="table_regression.html#sec-hierarchical-nested-model-comparison">Hierarchical (nested) model comparison</a>}}{\emph{Hierarchical (nested) model comparison}}
+in \code{\link[=table_regression]{table_regression()}}.
 }
 
 \section{Fit statistics}{
 
+\if{html}{\out{<a id="sec-fit-statistics" style="scroll-margin-top: 5em"></a>}}
 By default \code{lm} shows
 \code{c("nobs", "r2", "adj_r2")}, \code{ols}
 \code{c("nobs", "r2")}, \code{lm_robust}
@@ -216,6 +222,7 @@ class is on \link{table_regression_tokens}.
 
 \section{Robust standard errors of estimatr}{
 
+\if{html}{\out{<a id="sec-robust-standard-errors-of-estimatr" style="scroll-margin-top: 5em"></a>}}
 An \code{estimatr::lm_robust()} fit is a least-squares fit that carries the
 variance it was computed with, estimatr's \verb{se_type =}, and spicy never
 overwrites it: the table reports it unchanged. A \code{vcov} request other

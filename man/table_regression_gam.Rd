@@ -37,7 +37,7 @@ models are listed below.
 \describe{
 \item{\code{vcov}, \code{cluster}}{\code{"classical"}, \code{"CR1"}; \code{"classical"} only for an mgcv extended family other than nb.
 \code{"classical"} is the Bayesian posterior covariance mgcv reports. See
-\emph{Standard errors, degrees of freedom and intervals}.}
+\ifelse{html}{\out{<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>}}{\emph{Standard errors, degrees of freedom and intervals}}.}
 \item{\code{ci_method}}{\code{"wald"} only.}
 \item{\code{df}}{\code{Inf}, a number, \code{"residual"}, \code{"clusters"} (vcov by clusters).
 \code{"residual"} is \code{n} less the effective degrees of freedom. The rows
@@ -52,7 +52,7 @@ of the smooth terms keep their own test.}
 A \code{df} given as a number fills \code{"df"} where the tests are z tests.}
 \item{\code{show_fit_stats}}{The rows shown by default: \code{"nobs"}, \code{"theta"} (nb()), \code{"phi"} (betar()), \code{"pseudo_r2_tjur"} (binomial logit, binary outcome), \code{"pseudo_r2_mcfadden"} (binomial, Poisson, negative binomial), \code{"r2_deviance"} (Gaussian, Gamma, Tweedie), \code{"aic"} (not quasi).
 The other tokens are on \link{table_regression_tokens}.
-See \emph{Fit statistics}.}
+See \ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{Fit statistics}}.}
 \item{\code{nested}}{\code{TRUE} accepted (change rows empty when the effective df grow by less than 1).
 The test is the likelihood-ratio test, or a Wald test under
 \code{vcov = "CR1"}. The note says that the likelihood-ratio test is
@@ -99,11 +99,12 @@ mgcv's test rests on its own covariance matrix, and the note says so.
 \strong{AME.} The AME columns give one effect for a variable that enters
 through a smooth term, on a row of its own.
 
-\strong{Fit statistics.} See \emph{Fit statistics} below.
+\strong{Fit statistics.} See \ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{Fit statistics}} below.
 }
 
 \section{Standard errors, degrees of freedom and intervals}{
 
+\if{html}{\out{<a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>}}
 The coefficients are tested by t on the residual df when the dispersion
 is estimated (gaussian, Gamma) and by z when it is fixed (binomial,
 Poisson).
@@ -119,6 +120,7 @@ coefficients.
 
 \section{Fit statistics}{
 
+\if{html}{\out{<a id="sec-fit-statistics" style="scroll-margin-top: 5em"></a>}}
 A GAM shows the \eqn{R^2}{R^2} rows of the \code{glm()} of its family and
 link, computed by the same rules and with the same defaults: Tjur's then
 McFadden's for a logit on a binary outcome, McFadden's for the other
@@ -142,8 +144,9 @@ its numbers.
 mgcv reports only an adjusted \eqn{R^2}{R^2}: it is the \code{"adj_r2"} row of
 a GAM, shown on request, in a table of GAMs or beside an \code{lm()}. The
 \code{"r2"} row of a GAM is dashed beside other models, and refused for a
-table of GAMs. The measures are defined in \emph{R-squared of glm and
-categorical models} in \code{\link[=table_regression]{table_regression()}}.
+table of GAMs. The measures are defined in
+\ifelse{html}{\out{<a href="table_regression.html#sec-r-squared-of-glm-and-categorical-models">R-squared of glm and categorical models</a>}}{\emph{R-squared of glm and categorical models}}
+in \code{\link[=table_regression]{table_regression()}}.
 }
 
 \section{What is refused, and why}{

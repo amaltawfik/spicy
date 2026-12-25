@@ -12,6 +12,7 @@
 #' frequencies and proportions.
 #'
 #' @details
+#' `r spicy:::.sec_anchor("Details")`
 #' Designed to mimic common frequency procedures from SPSS or Stata
 #' while integrating the flexibility of R's data structures. The
 #' input type (`vector`, `factor`, `labelled`) is auto-detected; see
@@ -50,7 +51,7 @@
 #'   Inside a function, `{{ w }}` passes on the column its argument `w`
 #'   names.
 #'   Observations with `NA` weights are dropped from the table with a
-#'   warning; see `Details`.
+#'   warning; see `r spicy:::.sec_link("Details")`.
 #' @param digits Number of decimal digits to display for percentages
 #'   (default: `1`). Same role as `digits` in [cross_tab()], where the
 #'   `NULL` default resolves to the same `1` decimal whenever
@@ -103,7 +104,8 @@
 #'   unweighted sample size (`length(weights)`). When the argument is
 #'   not supplied, the default can be set globally with
 #'   `options(spicy.rescale = TRUE)`, which is read by both `freq()`
-#'   and [cross_tab()]. See `Details` for the interaction with `NA`
+#'   and [cross_tab()]. See `r spicy:::.sec_link("Details")`
+#'   for the interaction with `NA`
 #'   weights.
 #' @param decimal_mark Character used as the decimal mark in printed
 #'   percentages. Either `"."` or `","`. The default follows the
@@ -129,13 +131,15 @@
 #'   becomes its own row of the Missing block (with its value label),
 #'   and valid percentages exclude those observations. If `FALSE`,
 #'   the declaration is ignored and the declared codes tabulate as
-#'   valid categories. See the "Declared missing values" section.
+#'   valid categories. See the `r spicy:::.sec_link("Declared missing values")`
+#'   section.
 #' @param styled Defunct. `styled = TRUE` is now `output = "default"`
 #'   (the default) and `styled = FALSE` is now `output = "data.frame"`;
 #'   supplying `styled` is an error.
 #'
 #' @section Declared missing values:
 #'
+#' `r spicy:::.sec_anchor("Declared missing values")`
 #' Survey files imported with **haven** often carry *declared missing
 #' values*: codes such as `8 = Don't know` or `9 = Refused` that the
 #' source file marks as missing while keeping them distinct from a

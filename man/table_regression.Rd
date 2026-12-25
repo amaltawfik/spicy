@@ -78,13 +78,16 @@ table_regression(
 \arguments{
 \item{models}{A fitted model object, or a list of such fits, named or
 unnamed. The classes may be mixed. A single fit is read as a list of
-one. The supported classes are on the family pages (see \emph{Pages by
-model family}) and in \code{\link[=table_regression_models]{table_regression_models()}}. Unless \code{fallback} is
+one. The supported classes are on the family pages (see
+\ifelse{html}{\out{<a href="#sec-pages-by-model-family">Pages by model family</a>}}{\emph{Pages by model family}})
+and in \code{\link[=table_regression_models]{table_regression_models()}}. Unless \code{fallback} is
 set, a class that is not listed there raises \code{spicy_unsupported}, and a
-subclass that is refused raises \code{spicy_unsupported_class} (see \emph{Classes
-without a table of their own}). A model fitted on
-multiply imputed data (\code{with(imp, lm(y ~ x))}) is pooled: see \emph{Models
-fitted on imputed data}. Raw data with a formula is not accepted: the
+subclass that is refused raises \code{spicy_unsupported_class} (see
+\ifelse{html}{\out{<a href="#sec-classes-without-a-table-of-their-own">Classes without a table of their own</a>}}{\emph{Classes without a table of their own}}).
+A model fitted on
+multiply imputed data (\code{with(imp, lm(y ~ x))}) is pooled: see
+\ifelse{html}{\out{<a href="#sec-models-fitted-on-imputed-data">Models fitted on imputed data</a>}}{\emph{Models fitted on imputed data}}.
+Raw data with a formula is not accepted: the
 table takes fits only.}
 
 \item{vcov}{The variance estimator of the coefficients: one string for
@@ -105,8 +108,9 @@ every model, or a list with one string per model. Default
 
 With \code{nested = TRUE}, the change test of each pair uses the same
 estimator. The values a model accepts are on its family page (see
-\emph{Pages by model family}) and in \code{\link[=table_regression_models]{table_regression_models()}}. See
-\emph{Inference and standard errors}.}
+\ifelse{html}{\out{<a href="#sec-pages-by-model-family">Pages by model family</a>}}{\emph{Pages by model family}})
+and in \code{\link[=table_regression_models]{table_regression_models()}}. See
+\ifelse{html}{\out{<a href="#sec-inference-and-standard-errors">Inference and standard errors</a>}}{\emph{Inference and standard errors}}.}
 
 \item{cluster}{The clusters of a cluster-robust variance (\code{vcov} of
 \code{"CR0"}-\code{"CR3"}, or a cluster-bootstrap / cluster-jackknife). Default
@@ -120,8 +124,9 @@ estimator. The values a model accepts are on its family page (see
 
 For several models, pass a list of one form per model (mix-and-match
 allowed). A bare unquoted name (\code{cluster = region}) is not column
-selection. What a model accepts is on its family page (see \emph{Pages by
-model family}). See \emph{How to specify \code{cluster}}.}
+selection. What a model accepts is on its family page (see
+\ifelse{html}{\out{<a href="#sec-pages-by-model-family">Pages by model family</a>}}{\emph{Pages by model family}}). See
+\ifelse{html}{\out{<a href="#sec-how-to-specify-cluster">How to specify <code>cluster</code></a>}}{\emph{How to specify \code{cluster}}}.}
 
 \item{ci_level}{Confidence level for all reported CIs (B, \eqn{\beta}{beta},
 AME, partial effect sizes). Default \code{0.95}.}
@@ -141,8 +146,9 @@ model.
 Under \code{"profile"} and \code{"boot_percentile"}, only the CI bounds change:
 the estimate, SE, statistic and p-value remain Wald. A method that is
 not defined for a model raises \code{spicy_invalid_input}. The values a model
-accepts are on its family page (see \emph{Pages by model family}). See
-\emph{Confidence intervals}.}
+accepts are on its family page (see
+\ifelse{html}{\out{<a href="#sec-pages-by-model-family">Pages by model family</a>}}{\emph{Pages by model family}}). See
+\ifelse{html}{\out{<a href="#sec-confidence-intervals">Confidence intervals</a>}}{\emph{Confidence intervals}}.}
 
 \item{df}{The reference distribution of the Wald tests of the table,
 to reproduce a table published with other software or under another
@@ -161,8 +167,9 @@ list leaves a model at its default. \code{df} changes the distribution,
 never the standard errors: the p-values and the intervals are
 recomputed. A value that a model does not take is an error of class
 \code{spicy_unsupported}. The values a model accepts are on its family page
-(see \emph{Pages by model family}) and in \code{\link[=table_regression_models]{table_regression_models()}}. See
-\emph{Reference distribution of the tests}.}
+(see \ifelse{html}{\out{<a href="#sec-pages-by-model-family">Pages by model family</a>}}{\emph{Pages by model family}})
+and in \code{\link[=table_regression_models]{table_regression_models()}}. See
+\ifelse{html}{\out{<a href="#sec-reference-distribution-of-the-tests">Reference distribution of the tests</a>}}{\emph{Reference distribution of the tests}}.}
 
 \item{boot_n}{Number of bootstrap replicates when
 \code{vcov = "bootstrap"}, and of the bootstrap of the RMST and
@@ -198,8 +205,8 @@ deviations, binary inputs left unscaled (Gelman 2008).
 
 A class without standardized coefficients raises
 \code{spicy_unsupported_standardized}. The values a model accepts are on its
-family page (see \emph{Pages by model family}). See \emph{Standardized
-coefficients}.}
+family page (see \ifelse{html}{\out{<a href="#sec-pages-by-model-family">Pages by model family</a>}}{\emph{Pages by model family}}). See
+\ifelse{html}{\out{<a href="#sec-standardized-coefficients">Standardized coefficients</a>}}{\emph{Standardized coefficients}}.}
 
 \item{exponentiate}{Logical. \code{TRUE} shows \code{B}, the CI bounds and the SE
 as ratios, for the links whose exponential is one. Default \code{FALSE}. The
@@ -219,8 +226,10 @@ model: \code{exponentiate = c(FALSE, TRUE)} shows the coefficients of the
 first model and the odds ratios of the second.
 \code{\link[=table_regression_uv]{table_regression_uv()}} and \code{\link[=table_regression_outcomes]{table_regression_outcomes()}} take a single
 value. The statistic and the p-value stay on the scale of the link.
-What a model shows is on its family page (see \emph{Pages by model family})
-and in \code{\link[=table_regression_models]{table_regression_models()}}. See \emph{Exponentiated coefficients}.}
+What a model shows is on its family page (see
+\ifelse{html}{\out{<a href="#sec-pages-by-model-family">Pages by model family</a>}}{\emph{Pages by model family}})
+and in \code{\link[=table_regression_models]{table_regression_models()}}. See
+\ifelse{html}{\out{<a href="#sec-exponentiated-coefficients">Exponentiated coefficients</a>}}{\emph{Exponentiated coefficients}}.}
 
 \item{ame_type}{The quantity the AME columns report for a continuous
 predictor. One of:
@@ -235,8 +244,10 @@ rises by one unit from each observation's own value.
 Categorical, logical and 0/1 predictors are contrasts with their
 reference level under every value. The table note names the quantity.
 Ignored, with a warning, when no AME column is shown. The models that
-have an AME are on their family pages (see \emph{Pages by model family}) and
-in \code{\link[=table_regression_models]{table_regression_models()}}. See \emph{Average marginal effects}.}
+have an AME are on their family pages (see
+\ifelse{html}{\out{<a href="#sec-pages-by-model-family">Pages by model family</a>}}{\emph{Pages by model family}}) and
+in \code{\link[=table_regression_models]{table_regression_models()}}. See
+\ifelse{html}{\out{<a href="#sec-average-marginal-effects">Average marginal effects</a>}}{\emph{Average marginal effects}}.}
 
 \item{ame_re}{What the AME of a mixed model does with the random
 effects. One of:
@@ -271,8 +282,9 @@ average of the levels of the factors it interacts with.
 The two give the same test for a term contained in no interaction. The
 note ends the definition of each partial statistic with "(Type II)" or
 "(Type III)". Ignored, with a warning, when no partial column is shown.
-The partial columns a model accepts are on its family page (see \emph{Pages
-by model family}). See \emph{Term-level tests}.}
+The partial columns a model accepts are on its family page (see
+\ifelse{html}{\out{<a href="#sec-pages-by-model-family">Pages by model family</a>}}{\emph{Pages by model family}}).
+See \ifelse{html}{\out{<a href="#sec-term-level-tests">Term-level tests</a>}}{\emph{Term-level tests}}.}
 
 \item{p_adjust}{The multiple-comparison adjustment of the coefficient
 p-values, applied within each model. One of:
@@ -287,7 +299,8 @@ column of \code{show_columns} shows it beside the unadjusted one instead
 (\code{show_columns = c("b", "ci", "p", "p_adj")}), and the stars follow the
 adjusted value. The note gives the method and the size of the family.
 A family that spans several tables is adjusted by \code{\link[=p_adjust_tables]{p_adjust_tables()}}.
-See \emph{Multiple-comparison adjustment} for the family and for when an
+See \ifelse{html}{\out{<a href="#sec-multiple-comparison-adjustment">Multiple-comparison adjustment</a>}}{\emph{Multiple-comparison adjustment}}
+for the family and for when an
 adjustment is appropriate.}
 
 \item{show_columns}{Character vector of tokens: the columns shown for
@@ -321,7 +334,7 @@ and the test of a term \code{"partial_p"}. Under the default, a \code{"se"},
 \code{"ci"} or \code{"p"} column that no model of the table fills is left out.
 Asked for by name, it is shown. Each token is defined on
 \link{table_regression_tokens}. The tokens a model accepts are on its family
-page (see \emph{Pages by model family}).}
+page (see \ifelse{html}{\out{<a href="#sec-pages-by-model-family">Pages by model family</a>}}{\emph{Pages by model family}}).}
 
 \item{column_labels}{Named character vector, the headers of columns
 named by their token of \code{show_columns}:
@@ -344,7 +357,8 @@ by a warning (\code{spicy_no_match}), which lists the names of the terms.
 The intercept, the thresholds and the
 random effects are exempt. Mutually exclusive with \code{drop}. Filtering is
 a display choice: \code{p_adjust} runs against the full coefficient family
-before filtering. Default \code{NULL} (no filter). See \emph{Names of the terms}.}
+before filtering. Default \code{NULL} (no filter). See
+\ifelse{html}{\out{<a href="#sec-names-of-the-terms">Names of the terms</a>}}{\emph{Names of the terms}}.}
 
 \item{drop}{Character vector of regexes. Coefficient rows
 matching any pattern are removed, with the exemptions of \code{keep} and its
@@ -358,7 +372,7 @@ takes the place of the first), then the other terms, in the order of
 the model. \code{intercept_position} places the intercept. \code{order} runs after
 \code{keep} and \code{drop} and changes neither. A pattern that selects no term
 gives the warning of \code{keep}. Default \code{NULL} (the order of the model). See
-\emph{Names of the terms}.}
+\ifelse{html}{\out{<a href="#sec-names-of-the-terms">Names of the terms</a>}}{\emph{Names of the terms}}.}
 
 \item{show_intercept}{Whether to display the intercept row.
 Default \code{TRUE} (APA convention). Hide via \code{FALSE}. The row shows
@@ -392,7 +406,7 @@ columns (\code{poly()}, \code{splines::ns()}, ...). One of:
 \verb{<variable><level>} form (\code{educationUpper}). Econometrics convention.
 }
 
-See \emph{Categorical predictors and reference levels}.}
+See \ifelse{html}{\out{<a href="#sec-categorical-predictors-and-reference-levels">Categorical predictors and reference levels</a>}}{\emph{Categorical predictors and reference levels}}.}
 
 \item{reference_style}{Where the reference level of a factor is shown.
 One of:
@@ -406,7 +420,7 @@ or \verb{[vs Lower]} under \code{factor_layout = "flat"}.
 \item \code{"none"}: nowhere.
 }
 
-See \emph{Categorical predictors and reference levels}.}
+See \ifelse{html}{\out{<a href="#sec-categorical-predictors-and-reference-levels">Categorical predictors and reference levels</a>}}{\emph{Categorical predictors and reference levels}}.}
 
 \item{reference_label}{Suffix shown after the reference level in
 \code{reference_style = "row"} mode. \code{NULL} (default) prints \code{"(ref.)"},
@@ -424,12 +438,15 @@ reference out of the row.}
 below the coefficients, in this order. \code{NULL} (default) gives the
 default rows of each class: column \code{fit_stats_default} of
 \code{\link[=table_regression_models]{table_regression_models()}}, and section \emph{Fit statistics} of the family
-page (see \emph{Pages by model family}). A table that mixes classes, such as
+page (see \ifelse{html}{\out{<a href="#sec-pages-by-model-family">Pages by model family</a>}}{\emph{Pages by model family}}).
+A table that mixes classes, such as
 \code{lm} and \code{glm} fits, shows the union of their rows, with an en-dash
 where a statistic is not defined for a model.
 
 Under \code{nested = TRUE} the default is extended with the change tokens of
-the class (see \emph{Hierarchical (nested) model comparison}). A token you
+the class (see
+\ifelse{html}{\out{<a href="#sec-hierarchical-nested-model-comparison">Hierarchical (nested) model comparison</a>}}{\emph{Hierarchical (nested) model comparison}}).
+A token you
 name must have a value for at least one model of the table, or the call
 is refused with an error that names it (a change token also needs
 \code{nested = TRUE}). A token of the default that no model has is left out.
@@ -452,7 +469,7 @@ AIC = 156.7.", and no fit-statistic row in the body. Refused under
 \code{excel}, \code{flextable}, \code{word} and \code{tinytable} (in HTML, LaTeX and Typst)
 merge the cells. The markdown output of \code{tinytable}, \code{gt} (with a
 warning), \code{clipboard} and \code{default} (console) keep the \code{"first_col"}
-layout. See \emph{Layout of the fit statistics}.}
+layout. See \ifelse{html}{\out{<a href="#sec-layout-of-the-fit-statistics">Layout of the fit statistics</a>}}{\emph{Layout of the fit statistics}}.}
 
 \item{ci_layout}{How a confidence (or credible) interval is set out, for
 every interval of the table, those of the partial effect sizes included.
@@ -466,7 +483,7 @@ the interval. The console prints one column.
 }
 
 Set on a table that shows no interval, it is ignored with a warning. See
-\emph{Layout of the intervals and standard errors}.}
+\ifelse{html}{\out{<a href="#sec-layout-of-the-intervals-and-standard-errors">Layout of the intervals and standard errors</a>}}{\emph{Layout of the intervals and standard errors}}.}
 
 \item{se_layout}{How a standard error is set out (\code{se}, \code{ame_se},
 \code{rmst_se}, \code{risk_diff_se}). One of:
@@ -477,7 +494,8 @@ Set on a table that shows no interval, it is ignored with a warning. See
 }
 
 Set on a table that shows no standard error, it is ignored with a
-warning. See \emph{Layout of the intervals and standard errors}.}
+warning. See
+\ifelse{html}{\out{<a href="#sec-layout-of-the-intervals-and-standard-errors">Layout of the intervals and standard errors</a>}}{\emph{Layout of the intervals and standard errors}}.}
 
 \item{add_rows}{\code{NULL} (default) or a data frame of rows to add at the
 bottom of the table, above the fit statistics (alone in that block when
@@ -496,15 +514,17 @@ a subheading ("Fixed effects" above "Region" and "Year") and stays.
 Each value sits where a fit statistic of its model sits, and follows
 \code{fit_stats_layout = "merged"}. The rows describe the table, not the
 models: \code{output = "long"}, \code{tidy()} and \code{glance()} leave them out. See
-\emph{Added rows} for the other outputs, and \emph{Stacked layout}.}
+\ifelse{html}{\out{<a href="#sec-added-rows">Added rows</a>}}{\emph{Added rows}} for the other outputs, and
+\ifelse{html}{\out{<a href="#sec-stacked-layout">Stacked layout</a>}}{\emph{Stacked layout}}.}
 
 \item{layout}{How several models are laid out. \code{"columns"} (default)
 sets them side by side, one group of columns per model. \code{"stacked"}
 sets them one under the other, one panel per model: each panel is
 the table of that model alone (its default columns, the confidence
 interval included, its blocks and fit statistics), opened by a row
-with its label, then by an Outcome row where \emph{Stacked layout} says.
-See \emph{Multi-model semantics} and \code{\link[=table_stack]{table_stack()}},
+with its label, then by an Outcome row where
+\ifelse{html}{\out{<a href="#sec-stacked-layout">Stacked layout</a>}}{\emph{Stacked layout}} says.
+See \ifelse{html}{\out{<a href="#sec-multi-model-semantics">Multi-model semantics</a>}}{\emph{Multi-model semantics}} and \code{\link[=table_stack]{table_stack()}},
 which stacks tables built separately.}
 
 \item{show_re}{Mixed models only: \code{TRUE} (default) renders the
@@ -531,7 +551,8 @@ has random effects raises one \code{spicy_ignored_arg} warning.}
 \item{model_labels}{Per-model labels used as the \strong{column-group
 spanner} above each model's sub-columns (console + gt /
 flextable / tinytable / Excel / Word renderers). \code{NULL}
-(default) resolves automatically; see \emph{Multi-model semantics}
+(default) resolves automatically; see
+\ifelse{html}{\out{<a href="#sec-multi-model-semantics">Multi-model semantics</a>}}{\emph{Multi-model semantics}}
 for the full rule. A character vector of length
 \code{length(models)} overrides. Refused (error) for a single
 multinomial or sample-selection model: there the column groups
@@ -553,8 +574,8 @@ those values, a single model included.
 For a single multinomial or sample-selection model, the vector gives the
 labels of the column groups: the outcome categories
 (\link{table_regression_multinomial}) or the two equations
-(\link{table_regression_tobit}). See \emph{Outcome row}, and \emph{Stacked layout} for
-the row of each panel.}
+(\link{table_regression_tobit}). See \ifelse{html}{\out{<a href="#sec-outcome-row">Outcome row</a>}}{\emph{Outcome row}}, and
+\ifelse{html}{\out{<a href="#sec-stacked-layout">Stacked layout</a>}}{\emph{Stacked layout}} for the row of each panel.}
 
 \item{stars}{Significance asterisks. \code{FALSE} (default; the APA
 Manual 7, Section 7.14, p. 204, prefers exact p-values): no stars.
@@ -572,8 +593,9 @@ identical response variable across all models, listed from the smallest
 to the largest: each model must have more parameters than the previous
 one, or the table is refused, and a model that drops a term of the
 previous one gets a warning. The change test follows \code{vcov}. The models
-that accept \code{TRUE} are on their family pages (see \emph{Pages by model
-family}). See \emph{Hierarchical (nested) model comparison}.}
+that accept \code{TRUE} are on their family pages (see
+\ifelse{html}{\out{<a href="#sec-pages-by-model-family">Pages by model family</a>}}{\emph{Pages by model family}}). See
+\ifelse{html}{\out{<a href="#sec-hierarchical-nested-model-comparison">Hierarchical (nested) model comparison</a>}}{\emph{Hierarchical (nested) model comparison}}.}
 
 \item{digits}{Decimal places for general numeric tokens
 (\code{b}, \code{beta}, \code{se}, \code{ci}, \code{t}, \code{f_change}, \code{lrt_change}, \code{ame},
@@ -607,8 +629,8 @@ default) or \code{","} in most styles; the Lancet style of
 automatically to avoid \code{"0,18 [0,07, 0,30]"} ambiguity.
 With \code{output = "excel"}, a cell that shows one number is a number,
 under any mark, which shows the decimal separator of the reader's
-Excel; the mark applies to the text cells (\verb{<,001}). See \emph{Excel
-output} in \link{spicy-package}.}
+Excel; the mark applies to the text cells (\verb{<,001}). See
+\ifelse{html}{\out{<a href="spicy-package.html#sec-excel-output">Excel output</a>}}{\emph{Excel output}} in \link{spicy-package}.}
 
 \item{align}{Alignment of the numeric columns. One of:
 \itemize{
@@ -618,8 +640,8 @@ own.
 \item \code{"center"} or \code{"right"}: the same alignment for every numeric column.
 }
 
-See \emph{Layout of the intervals and standard errors} for the cells that
-hold an SE or an interval.}
+See \ifelse{html}{\out{<a href="#sec-layout-of-the-intervals-and-standard-errors">Layout of the intervals and standard errors</a>}}{\emph{Layout of the intervals and standard errors}}
+for the cells that hold an SE or an interval.}
 
 \item{padding}{Non-negative integer giving the extra characters
 added to each data column's auto-computed width when the
@@ -655,8 +677,9 @@ term labels of \code{\link[stats:terms]{stats::terms()}} (\code{"age"}, \code{"s
 coefficient names (\code{"(Intercept)"}, \code{"sexMale"}), each naming one row.
 A name that matches nothing in the table warns (class
 \code{spicy_unknown_name}), with the list of its terms, and is left out, so
-one vector can still serve every table of a project. See \emph{Names of the
-terms} and \emph{Interaction rows}.
+one vector can still serve every table of a project. See
+\ifelse{html}{\out{<a href="#sec-names-of-the-terms">Names of the terms</a>}}{\emph{Names of the terms}}
+and \ifelse{html}{\out{<a href="#sec-interaction-rows">Interaction rows</a>}}{\emph{Interaction rows}}.
 
 The default reads \code{options(spicy.var_labels)}, and a \code{TRUE} or
 \code{FALSE} typed in the call wins over it. Any other value, \code{NULL}
@@ -683,7 +706,7 @@ methodological footer. Three modes per argument, those \code{note} has in
 every table function:
 \itemize{
 \item \code{NULL} (default): the package builds the standard caption and a
-methodological note. See \emph{Title and note}.
+methodological note. See \ifelse{html}{\out{<a href="#sec-title-and-note">Title and note</a>}}{\emph{Title and note}}.
 \item \code{FALSE}: the corresponding banner row is omitted from every output
 engine, for \code{note} the legend of the stars included. Use when the
 surrounding manuscript provides its own caption / note.
@@ -766,11 +789,14 @@ first.}
 
 \item{clipboard_delim}{Field delimiter for \code{output = "clipboard"}.
 Default \code{"\\t"} (tab-separated, pastes cleanly into Excel / Google Sheets
-/ Word). See \emph{Clipboard and Word files} in \code{\link[=table_regression]{table_regression()}}.}
+/ Word). See
+\ifelse{html}{\out{<a href="table_regression.html#sec-clipboard-and-word-files">Clipboard and Word files</a>}}{\emph{Clipboard and Word files}}
+in \code{\link[=table_regression]{table_regression()}}.}
 
 \item{word_path}{File path for \code{output = "word"}, ending in \code{".docx"}, in
 a directory that exists. Default \code{NULL} (required when
-\code{output = "word"}). See \emph{Clipboard and Word files} in
+\code{output = "word"}). See
+\ifelse{html}{\out{<a href="table_regression.html#sec-clipboard-and-word-files">Clipboard and Word files</a>}}{\emph{Clipboard and Word files}} in
 \code{\link[=table_regression]{table_regression()}}.}
 
 \item{word_template}{Optional path to a custom .docx file used as the
@@ -836,7 +862,8 @@ official document they come from. An unknown name is an error.}
 a model whose class has no table of its own, the tidier whose output
 gives its rows (\code{broom::tidy()} or \code{parameters::model_parameters()});
 with \code{NULL}, such a model is refused. Classes that have a table of
-their own ignore it. See \emph{Classes without a table of their own}.}
+their own ignore it. See
+\ifelse{html}{\out{<a href="#sec-classes-without-a-table-of-their-own">Classes without a table of their own</a>}}{\emph{Classes without a table of their own}}.}
 }
 \value{
 A \code{spicy_regression_table} object (a \code{data.frame}
@@ -881,6 +908,7 @@ df / bootstrap / jackknife). \code{glm} covers binomial / poisson /
 Gamma / inverse.gaussian / quasi families with any link.
 }
 \section{Pages by model family}{
+\if{html}{\out{<a id="sec-pages-by-model-family" style="scroll-margin-top: 5em"></a>}}
 This page documents every argument. What is specific to one family of
 models (its own arguments and the values the shared ones take for it)
 is on the page of that family:
@@ -910,6 +938,7 @@ tokens of \code{show_columns} and \code{show_fit_stats} are on
 }
 
 \section{Classes without a table of their own}{
+\if{html}{\out{<a id="sec-classes-without-a-table-of-their-own" style="scroll-margin-top: 5em"></a>}}
 A class that is not in \code{\link[=table_regression_models]{table_regression_models()}} is refused by
 default (\code{spicy_unsupported}). With \code{fallback = "broom"} or \code{fallback = "parameters"}, its
 rows come from \code{broom::tidy(fit, conf.int = TRUE, conf.level = ci_level)} or \code{parameters::model_parameters(fit, ci = ci_level)}: one
@@ -953,6 +982,7 @@ right.
 }
 
 \section{Models fitted on imputed data}{
+\if{html}{\out{<a id="sec-models-fitted-on-imputed-data" style="scroll-margin-top: 5em"></a>}}
 A model fitted on multiply imputed data sets gives one table of pooled
 estimates. Pass what \code{with()} returns: a \code{mira} object of mice,
 \code{with(imp, lm(y ~ x))}, or a \code{mitml.result} of mitml. It can stand
@@ -1012,6 +1042,7 @@ each model class, are on \link{table_regression_tokens}.
 }
 
 \section{R-squared of glm and categorical models}{
+\if{html}{\out{<a id="sec-r-squared-of-glm-and-categorical-models" style="scroll-margin-top: 5em"></a>}}
 Outside least squares there is no variance to partition, and several
 \eqn{R^2}{R^2} measures compete. They answer different questions and
 give different numbers on the same fit, so the row label names the
@@ -1109,6 +1140,7 @@ p. 366), and not in general under the other links.
 }
 
 \section{Multi-model semantics}{
+\if{html}{\out{<a id="sec-multi-model-semantics" style="scroll-margin-top: 5em"></a>}}
 Pass a single fit or a \code{list()} of fits. Multi-model layout
 draws a centered \strong{spanner label} above each model's
 sub-columns:
@@ -1125,7 +1157,7 @@ or its \code{label} attribute under \code{labels = TRUE}. If DVs match,
 the labels default to \code{"Model 1, 2, ..."}.
 \item Models with different outcomes under headers of spicy's own
 (\code{"Model 1"}, ...) get an Outcome body row under the headers; named
-models do not. See \emph{Outcome row}.
+models do not. See \ifelse{html}{\out{<a href="#sec-outcome-row">Outcome row</a>}}{\emph{Outcome row}}.
 \item \code{model_labels = c("A", "B")} overrides everything.
 }
 
@@ -1143,6 +1175,7 @@ nor addressed by \code{\link[=inline]{inline()}}. Rename the model, or pass
 \code{model_labels}.
 \subsection{Outcome row}{
 
+\if{html}{\out{<a id="sec-outcome-row" style="scroll-margin-top: 5em"></a>}}
 Under \code{outcome_labels = NULL}, the Outcome row is shown when the models do
 not all have the same outcome and the column headers are spicy's own:
 \code{"Model 1"}, \code{"Model 2"}, ... for unnamed models that share an outcome, or
@@ -1163,6 +1196,7 @@ the first column of the model, so a long label widens that column.
 
 \subsection{Stacked layout}{
 
+\if{html}{\out{<a id="sec-stacked-layout" style="scroll-margin-top: 5em"></a>}}
 \code{layout = "stacked"} sets the models one under the other, one panel
 per model, through \code{\link[=table_stack]{table_stack()}}. Each panel is exactly the table
 \code{table_regression()} gives that model alone, with the same arguments:
@@ -1195,7 +1229,8 @@ the panels by rows. A \code{keep}, \code{drop} or \code{show_intercept = FALSE} 
 leaves a panel without a coefficient row is an error: side by side,
 such a model keeps its fit statistics beside the others.
 
-In the panels, the Outcome row follows the rule of \emph{Outcome row}, the
+In the panels, the Outcome row follows the rule of
+\ifelse{html}{\out{<a href="#sec-outcome-row">Outcome row</a>}}{\emph{Outcome row}}, the
 labels of the panels taking the place of the column headers; a vector of
 \code{outcome_labels} gives each panel its label. \code{\link[=table_stack]{table_stack()}} applies the
 rule to tables built separately, a table built with
@@ -1206,6 +1241,7 @@ models only is left out of the panel.
 }
 
 \section{Inference and standard errors}{
+\if{html}{\out{<a id="sec-inference-and-standard-errors" style="scroll-margin-top: 5em"></a>}}
 \code{vcov} selects the variance-covariance estimator:
 
 \itemize{
@@ -1266,6 +1302,7 @@ groups; see \link{table_regression_multinomial}. A sample-selection model
 sets its two equations as column groups; see \link{table_regression_tobit}.
 \subsection{Reference distribution of the tests}{
 
+\if{html}{\out{<a id="sec-reference-distribution-of-the-tests" style="scroll-margin-top: 5em"></a>}}
 \code{df} changes the distribution, never the standard errors. The statistic
 stays. The p-value and the interval (estimate plus or minus the quantile
 times the standard error, on the link scale under \code{exponentiate = TRUE})
@@ -1326,6 +1363,7 @@ change.
 
 \subsection{Confidence intervals}{
 
+\if{html}{\out{<a id="sec-confidence-intervals" style="scroll-margin-top: 5em"></a>}}
 \code{ci_method = "profile"} (\code{glm} and ordinal \code{MASS::polr} / \code{ordinal::clm})
 uses the profile-likelihood CI from \code{\link[stats:confint]{stats::confint()}}
 (\code{\link[MASS:confint.glm]{MASS::confint.glm()}} for \code{glm}, \code{confint.polr()} / \code{confint.clm()} for
@@ -1348,6 +1386,7 @@ The intervals of a Bayesian fit are described in
 
 \subsection{Robust SE availability by model class}{
 
+\if{html}{\out{<a id="sec-robust-se-availability-by-model-class" style="scroll-margin-top: 5em"></a>}}
 Not every estimator is defined for every class. A robust \code{vcov}
 the class cannot honor is refused with \code{spicy_unsupported_vcov},
 instead of a model-based result under a robust label. The
@@ -1410,7 +1449,8 @@ carries for the classes marked so: \code{estimatr} and \code{fixest} fits keep
 the estimator they were computed with, a GEE fit its own sandwich, a
 survey fit its design-based variance, a Bayesian fit its posterior.
 Why the other tokens are refused, and the backend of each class, is
-on the page of its family (see \emph{Pages by model family}). \code{"CR1S"}, the
+on the page of its family (see
+\ifelse{html}{\out{<a href="#sec-pages-by-model-family">Pages by model family</a>}}{\emph{Pages by model family}}). \code{"CR1S"}, the
 convention of Stata's \verb{regress, vce(cluster)}, is described in
 \link{table_regression_lm}, and the sandwich of a \code{MASS::glm.nb()} fit in
 \link{table_regression_glm}.
@@ -1441,6 +1481,7 @@ and censored \code{coxph} (one per subject).
 
 \subsection{How to specify \code{cluster}}{
 
+\if{html}{\out{<a id="sec-how-to-specify-cluster" style="scroll-margin-top: 5em"></a>}}
 Three accepted forms, in order of preference:
 
 \enumerate{
@@ -1486,6 +1527,7 @@ For multi-model use, mix forms freely:
 }
 
 \section{Hierarchical (nested) model comparison}{
+\if{html}{\out{<a id="sec-hierarchical-nested-model-comparison" style="scroll-margin-top: 5em"></a>}}
 \code{nested = TRUE} adds \strong{per-pair change statistics as in-table
 rows} (APA Manual 7 Table 7.15, p. 219 / Stata \code{esttab} / SPSS Model Summary
 convention). Each adjacent pair (M2 vs M1, M3 vs M2, ...)
@@ -1622,6 +1664,7 @@ correction under \code{"CR0"}-\code{"CR3"} mitigates it.
 }
 
 \section{Standardized coefficients}{
+\if{html}{\out{<a id="sec-standardized-coefficients" style="scroll-margin-top: 5em"></a>}}
 \code{standardized} controls the method when \code{"beta"} is in
 \code{show_columns}:
 \itemize{
@@ -1696,6 +1739,7 @@ for an exact refit.
 }
 
 \section{Exponentiated coefficients}{
+\if{html}{\out{<a id="sec-exponentiated-coefficients" style="scroll-margin-top: 5em"></a>}}
 Under \code{exponentiate = TRUE}, \code{B}, the CI bounds, and the SE (delta method:
 \verb{SE_OR = OR x SE_log-odds}) are \code{exp()}-transformed for links where the
 result is a ratio:
@@ -1736,6 +1780,7 @@ in a \code{spicy_ignored_arg} warning.
 }
 
 \section{Average marginal effects}{
+\if{html}{\out{<a id="sec-average-marginal-effects" style="scroll-margin-top: 5em"></a>}}
 \code{ame_type} sets the quantity the AME columns report for a continuous
 predictor. \code{"slope"} is that of Stata's \verb{margins, dydx()}. The standard
 deviation of \code{"sd"} is that of the predictor in the estimation sample
@@ -1785,6 +1830,7 @@ predictor in classes before the fit is the other remedy.
 }
 
 \section{Term-level tests}{
+\if{html}{\out{<a id="sec-term-level-tests" style="scroll-margin-top: 5em"></a>}}
 \code{partial_type} sets the hypothesis of every \verb{partial_*} column
 (\code{"partial_f"}, \code{"partial_chi2"}, \code{"partial_p"}, \code{"partial_f2"},
 \code{"partial_eta2"}, \code{"partial_omega2"} and their intervals). The classes
@@ -1818,6 +1864,7 @@ factor at its mean. Nothing is centered for you. \code{tidy()} and
 }
 
 \section{Multiple-comparison adjustment}{
+\if{html}{\out{<a id="sec-multiple-comparison-adjustment" style="scroll-margin-top: 5em"></a>}}
 Adjusting the p-values of all coefficients of a single
 regression model is \strong{not} the standard convention. Each
 coefficient tests a distinct hypothesis on a distinct
@@ -1849,6 +1896,7 @@ unadjusted value in \code{p_unadjusted}, after \code{p.value}, and the typed vie
 }
 
 \section{Names of the terms}{
+\if{html}{\out{<a id="sec-names-of-the-terms" style="scroll-margin-top: 5em"></a>}}
 \code{keep}, \code{drop}, \code{order} and \code{labels} read the names of the model, whatever
 the language of the table and whatever \code{labels} displays. The terms of an
 \code{rms} fit take the spelling of \code{lm()}: \code{"cyl6"} for rms's \code{"cyl=6"} and
@@ -1908,6 +1956,7 @@ package and cannot be relabeled by \code{labels}.
 
 \subsection{Interaction rows}{
 
+\if{html}{\out{<a id="sec-interaction-rows" style="scroll-margin-top: 5em"></a>}}
 An interaction row is named from its parts, joined by the multiplication
 sign: each variable by its label under \code{labels = TRUE} and by its name
 otherwise, each factor level as on its own row. An interaction a factor
@@ -1937,6 +1986,7 @@ breaking there.
 }
 
 \section{Categorical predictors and reference levels}{
+\if{html}{\out{<a id="sec-categorical-predictors-and-reference-levels" style="scroll-margin-top: 5em"></a>}}
 \code{factor_layout} and \code{reference_style} apply to any categorical predictor,
 that is \code{factor}, \code{ordered}, \code{character}, or \code{logical} (R coerces the
 latter two to factors at fit time). \code{factor_layout} also applies to a term
@@ -1979,6 +2029,7 @@ mode is attached to the first AME row, not to the polynomial-trend rows.
 }
 
 \section{Title and note}{
+\if{html}{\out{<a id="sec-title-and-note" style="scroll-margin-top: 5em"></a>}}
 The standard title is "Linear regression: \verb{<DV>}", "Hierarchical linear
 regression: \verb{<DV>}", ..., the outcome named by its label in
 \code{note_labels}, else in \code{labels}.
@@ -2054,6 +2105,7 @@ model with the model-level statistics; \code{df.residual} is kept
 numeric so cluster-robust Satterthwaite df is preserved.
 \subsection{Clipboard and Word files}{
 
+\if{html}{\out{<a id="sec-clipboard-and-word-files" style="scroll-margin-top: 5em"></a>}}
 The clipboard payload mirrors the Excel layout (title row, spanner row,
 header, body, footer note) but is plain text: horizontal rules, cell
 merging, decimal alignment and the monospace font cannot be encoded in
@@ -2097,6 +2149,7 @@ exports rather than chunk-level rendering.
 
 \subsection{Layout of the intervals and standard errors}{
 
+\if{html}{\out{<a id="sec-layout-of-the-intervals-and-standard-errors" style="scroll-margin-top: 5em"></a>}}
 \code{ci_layout} applies to \code{ci}, \code{ame_ci}, \code{rmst_ci}, \code{risk_diff_ci} and the
 intervals of the partial effect sizes, \code{se_layout} to \code{se}, \code{ame_se},
 \code{rmst_se} and \code{risk_diff_se}. The two are independent: the cell of the
@@ -2169,6 +2222,7 @@ panels whose columns differ.
 
 \subsection{Layout of the fit statistics}{
 
+\if{html}{\out{<a id="sec-layout-of-the-fit-statistics" style="scroll-margin-top: 5em"></a>}}
 The merged cells of \code{fit_stats_layout = "merged"} resolve the
 mixed-precision look of \code{"first_col"} (an integer \code{n} row sharing the B
 column with two-decimal coefficients). In \code{"first_col"} mode the \code{B}
@@ -2192,6 +2246,7 @@ one item holds a comma (a decimal comma, the df of a change test).
 
 \subsection{Added rows}{
 
+\if{html}{\out{<a id="sec-added-rows" style="scroll-margin-top: 5em"></a>}}
 In \code{output = "data.frame"} and \code{\link[=as_structured]{as_structured()}}, the rows of \code{add_rows}
 have the role \code{"added"}, their numbers as values and their text as \code{NA}.
 The data frame keeps \code{add_rows} as given in \code{attr(, "add_rows")}, and the
@@ -2565,8 +2620,9 @@ S} (4th ed.). Springer. \doi{10.1007/978-0-387-21706-2}
 }
 \seealso{
 \code{\link[=table_regression_models]{table_regression_models()}} for the registry of supported model
-classes; the pages of the model families listed under \emph{Pages by model
-family}; \link{table_regression_tokens} for the tokens of \code{show_columns}
+classes; the pages of the model families listed under
+\ifelse{html}{\out{<a href="#sec-pages-by-model-family">Pages by model family</a>}}{\emph{Pages by model family}};
+\link{table_regression_tokens} for the tokens of \code{show_columns}
 and \code{show_fit_stats}. If a
 class is not listed there, try \code{table_regression(fit)} anyway:
 unsupported classes error with a clear message.

@@ -9,9 +9,12 @@ accept named tokens that select \strong{what} to display and in
 \strong{what order}. All tokens are lowercase
 (snake_case for compound tokens). Group tokens
 (\code{"all_b"}, \code{"all_ame"}, ...) expand to a fixed vector of
-atomic tokens; see \code{show_columns} below.
+atomic tokens; see
+\ifelse{html}{\out{<a href="#sec-show-columns-per-coefficient-columns"><code>show_columns</code>: per-coefficient columns</a>}}{\emph{\code{show_columns}: per-coefficient columns}} below.
 }
 \section{\code{show_columns}: per-coefficient columns}{
+\if{html}{\out{<a id="sec-show-columns-per-coefficient-columns" style="scroll-margin-top: 5em"></a>}}
+
 \if{latex}{\out{\raggedright{}}}Each token = one displayed column.
 
 \itemize{
@@ -54,7 +57,8 @@ marginality-respecting hypothesis that excludes any higher-order
 interaction containing it (the \code{car::Anova(type = 2)} convention),
 so the value does not depend on the factor coding.
 \code{partial_type = "III"} keeps the interactions and tests the term
-in a sum-to-zero coding (see \emph{Term-level tests}
+in a sum-to-zero coding (see
+\ifelse{html}{\out{<a href="table_regression.html#sec-term-level-tests">Term-level tests</a>}}{\emph{Term-level tests}}
 in \code{\link[=table_regression]{table_regression()}}). For \code{glm} the term-level test is
 the F that \code{anova(reduced, full, test = "F")} reports when the
 dispersion is estimated, the likelihood-ratio chi-square
@@ -313,8 +317,9 @@ binomial models only), \code{"pseudo_r2_mcfadden"} (McFadden 1974),
 \code{"pseudo_r2_nagelkerke"} (Nagelkerke 1991) and \code{"r2_deviance"}
 (Cameron & Windmeijer 1997; \code{glm} families other than the
 binomial). What each one computes, and which a family shows by
-default, is in \emph{R-squared of glm and categorical models} in
-\code{\link[=table_regression]{table_regression()}}.
+default, is in
+\ifelse{html}{\out{<a href="table_regression.html#sec-r-squared-of-glm-and-categorical-models">R-squared of glm and categorical models</a>}}{\emph{R-squared of glm and categorical models}}
+in \code{\link[=table_regression]{table_regression()}}.
 \item Robust \eqn{R^2}{R^2} of an MM-estimator
 (\code{robustbase::lmrob} only, in its default): \code{"r2_robust"} and
 \code{"adj_r2_robust"}, the weighted coefficient of determination of
@@ -483,8 +488,9 @@ the row is shown, the concordance leaves the note, which otherwise
 gives it with its standard error. \code{rms::cph} fits have no
 concordance row or note.
 \item Change-stats for hierarchical comparison
-(active under \code{nested = TRUE}; see \emph{Hierarchical
-(nested) model comparison} in \code{\link[=table_regression]{table_regression()}}):
+(active under \code{nested = TRUE}; see
+\ifelse{html}{\out{<a href="table_regression.html#sec-hierarchical-nested-model-comparison">Hierarchical (nested) model comparison</a>}}{\emph{Hierarchical (nested) model comparison}}
+in \code{\link[=table_regression]{table_regression()}}):
 \code{"r2_change"}, \code{"adj_r2_change"},
 \code{"f_change"}, \code{"f2_change"}, \code{"lrt_change"},
 \code{"aic_change"}, \code{"aicc_change"}, \code{"bic_change"},
@@ -511,7 +517,9 @@ Default (resolved when \code{NULL}) is class-aware: lm and
 \code{lm_robust} fits get
 \code{c("nobs", "r2", "adj_r2")}; glm, \code{mgcv::gam}, \code{polr}, \code{clm},
 \code{multinom}, \code{rms::lrm} and \code{rms::Glm} fits get \code{"nobs"}, the \eqn{R^2}{R^2} rows of their family
-(see \emph{R-squared of glm and categorical models}) and \code{"aic"};
+(see
+\ifelse{html}{\out{<a href="table_regression.html#sec-r-squared-of-glm-and-categorical-models">R-squared of glm and categorical models</a>}}{\emph{R-squared of glm and categorical models}}
+in \code{\link[=table_regression]{table_regression()}}) and \code{"aic"};
 mixed lm + glm sets union both groups (the renderer per-row
 en-dashes the inappropriate cell); \code{coxph} and \code{cph} fits get
 \code{c("nobs", "n_events", "aic")}, and a \code{svycoxph} fit gets
@@ -742,6 +750,7 @@ and Computing}, 27(5), 1413-1432. \doi{10.1007/s11222-016-9696-4}
 \if{latex}{\out{\raggedright{}}}\code{\link[=table_regression]{table_regression()}} for the
 arguments;
 \code{\link[=table_regression_models]{table_regression_models()}} for the registry of supported classes;
-the pages of the model families listed under \emph{Pages by model family}
+the pages of the model families listed under
+\ifelse{html}{\out{<a href="table_regression.html#sec-pages-by-model-family">Pages by model family</a>}}{\emph{Pages by model family}}
 in \code{\link[=table_regression]{table_regression()}}.
 }

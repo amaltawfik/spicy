@@ -240,7 +240,8 @@ as_tibble.spicy_multiresponse_table <- function(x, ...) {
 #' groups of `by`, `NA` without it), `nobs` (the respondents of the base),
 #' `test_type` (`"rs2"` or `"bootstrap"`, from `global_test`), `statistic`,
 #' `df`, `p.value` and `boot_n` of the global test, `rs_cv` (the
-#' \eqn{\hat a} of the second-order Rao-Scott correction, see *Tests* in
+#' \eqn{\hat a} of the second-order Rao-Scott correction, see
+#' `r spicy:::.sec_link("Tests", "table_multiresponse")` in
 #' [table_multiresponse()]), and `p_adjust`, the adjustment of the item
 #' p-values.
 #'

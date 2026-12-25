@@ -62,8 +62,8 @@ scale under \code{exponentiate = TRUE}. The Gaussian family divides by
 SD(y); every other family standardizes the predictors only, the
 frequentist \code{glm} convention. The scale factors do not depend on the
 engine, so the same model fitted with rstanarm or brms gets the same
-betas up to sampling noise. See \emph{What is refused, and why} for the
-other cases.}
+betas up to sampling noise. See
+\ifelse{html}{\out{<a href="#sec-what-is-refused-and-why">What is refused, and why</a>}}{\emph{What is refused, and why}} for the other cases.}
 \item{\code{exponentiate}}{\code{TRUE} gives the ratio of the link.
 All quantities are computed from the exponentiated draws directly:
 the SE is the posterior MAD SD on the ratio scale, not a delta-method
@@ -78,15 +78,16 @@ The group presets (\code{"all_b"}, ...) expand without the p-value and t
 columns. \code{"pd"} adds the probability of direction (Makowski et al.
 2019), defined in the note. \code{"rhat"}, \code{"ess_bulk"}, \code{"ess_tail"} and
 \code{"mcse"} add per-coefficient diagnostics in an all-Bayesian table;
-see \emph{Diagnostics}. \code{"p"} and \code{"ame_p"} have nothing to fill: refused
+see \ifelse{html}{\out{<a href="#sec-diagnostics">Diagnostics</a>}}{\emph{Diagnostics}}.
+\code{"p"} and \code{"ame_p"} have nothing to fill: refused
 as atomic tokens, dashed in a table that mixes Bayesian and other
 fits.}
 \item{\code{show_fit_stats}}{The rows shown by default: \code{"nobs"}, \code{"r2_bayes"}.
 The other tokens are on \link{table_regression_tokens}.
-On request, \code{"elpd_loo"}, \code{"looic"} and \code{"waic"}. See \emph{Fit
-statistics}.}
+On request, \code{"elpd_loo"}, \code{"looic"} and \code{"waic"}. See
+\ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{Fit statistics}}.}
 \item{\code{nested}}{Refused.
-See \emph{What is refused, and why}.}
+See \ifelse{html}{\out{<a href="#sec-what-is-refused-and-why">What is refused, and why</a>}}{\emph{What is refused, and why}}.}
 }
 }
 
@@ -110,7 +111,7 @@ accepts. The same rows are returned by
 
 \strong{Coefficient rows.} \code{B} is the posterior median, \code{SE} the posterior
 MAD SD, and the interval an equal-tailed credible interval (header
-\verb{95\% CrI}). See \emph{Posterior summaries and intervals}.
+\verb{95\% CrI}). See \ifelse{html}{\out{<a href="#sec-posterior-summaries-and-intervals">Posterior summaries and intervals</a>}}{\emph{Posterior summaries and intervals}}.
 
 \strong{Random-effects rows.} Multilevel fits (\code{stan_glmer}, \code{brm} with
 grouping terms) report their random effects as a block: the posterior
@@ -125,11 +126,12 @@ posterior median, MAD SD and credible interval (equal-tailed or HDI, as
 posterior draws.
 
 \strong{Fit statistics.} By default, \code{n} and the Bayesian R-squared; see
-\emph{Fit statistics}.
+\ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{Fit statistics}}.
 }
 
 \section{Posterior summaries and intervals}{
 
+\if{html}{\out{<a id="sec-posterior-summaries-and-intervals" style="scroll-margin-top: 5em"></a>}}
 \code{B} is the posterior median and \code{SE} the posterior MAD SD, the scaled
 median absolute deviation: the pairing of Gelman, Hill & Vehtari (2020)
 and of rstanarm's own print, equal to the posterior SD for a normal
@@ -146,6 +148,7 @@ interval of \code{ci_method}.
 
 \section{Diagnostics}{
 
+\if{html}{\out{<a id="sec-diagnostics" style="scroll-margin-top: 5em"></a>}}
 Every table is backed by an automatic check of the sampler: R-hat >=
 1.01, ESS below 100 per chain, floored at 400 so that fewer chains
 never weaken the bar, divergent transitions, E-BFMI < 0.2. The R-hat
@@ -169,6 +172,8 @@ Only MCMC fits are read: a fit with \code{algorithm = "meanfield"} or
 
 \section{Fit statistics}{
 
+\if{html}{\out{<a id="sec-fit-statistics" style="scroll-margin-top: 5em"></a>}}
+
 \itemize{
 \item \code{"r2_bayes"}: the posterior-median Bayesian R-squared (Gelman et
 al. 2019), shown by default with \code{n}. For a grouped binomial fit it
@@ -190,6 +195,7 @@ Compare models with \code{loo::loo_compare()} outside the table.
 
 \section{What is refused, and why}{
 
+\if{html}{\out{<a id="sec-what-is-refused-and-why" style="scroll-margin-top: 5em"></a>}}
 Each refusal is a classed error.
 \itemize{
 \item Likelihood-based fit statistics (\code{"aic"}, the pseudo-R-squared
@@ -209,7 +215,7 @@ explicit decomposition of SD(y); the \code{stanreg} subclasses that are
 not GLMs (\code{stan_polr}, \code{stan_betareg}); and brms formulas with
 distributional, multivariate or special terms (\code{mo()}, \code{s()}, ...).
 In these cases, standardize the predictors before fitting.
-\item Non-MCMC fits (see \emph{Diagnostics}).
+\item Non-MCMC fits (see \ifelse{html}{\out{<a href="#sec-diagnostics">Diagnostics</a>}}{\emph{Diagnostics}}).
 }
 }
 

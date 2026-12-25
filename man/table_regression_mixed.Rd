@@ -110,7 +110,8 @@ journal that wants standard errors only. Display only:
 \item{\code{re_test}}{\code{"none"} (default), \code{"lrt"} or \code{"rlrt"}. A per-term
 test of the variance components, which fills the p column of the
 random-effects rows. Both are likelihood-ratio tests; a Wald test of
-a variance is refused (see \emph{What is refused, and why}).
+a variance is refused (see
+\ifelse{html}{\out{<a href="#sec-what-is-refused-and-why">What is refused, and why</a>}}{\emph{What is refused, and why}}).
 \itemize{
 \item \code{"lrt"}: likelihood-ratio test of each random term against
 the model refitted without it (its variance and its covariances
@@ -188,8 +189,8 @@ models:
 \item \code{mmrm}: \code{"classical"} only (the fit's own).
 }
 For \code{mmrm}, \code{"classical"} keeps the variance the fit was estimated
-with (its \code{vcov} argument) and takes no \code{cluster}. See \emph{Standard
-errors, degrees of freedom and intervals}.}
+with (its \code{vcov} argument) and takes no \code{cluster}. See
+\ifelse{html}{\out{<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>}}{\emph{Standard errors, degrees of freedom and intervals}}.}
 \item{\code{ci_method}}{\code{"wald"} only.
 \code{"boot_percentile"} needs \code{vcov = "bootstrap"}, which mixed models
 refuse. The intervals of the random-effects rows are set by \code{re_ci}.}
@@ -297,7 +298,7 @@ ordinal family.}
 The other tokens are on \link{table_regression_tokens}.
 Four tokens belong to this family: \code{"n_groups"} (also used by GEE and
 \code{fixest} fits), \code{"icc"}, \code{"r2_marginal"} and \code{"r2_conditional"}. See
-\emph{Fit statistics}.}
+\ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{Fit statistics}}.}
 \item{\code{nested}}{\itemize{
 \item \code{lmerMod}, \code{glmerMod}: \code{TRUE} accepted.
 \item \code{glmmTMB}, \code{lme}, \code{gls}: \code{TRUE} accepted (maximum likelihood, or the same fixed effects).
@@ -360,11 +361,13 @@ correlations carry a \verb{::cor} suffix.
 
 \strong{Fit statistics.} By default, \code{n}, one \verb{Groups (<group>)} row per grouping
 factor (\code{"n_groups"}), the \code{ICC}, the marginal and conditional
-R-squared, \code{AIC} and \code{BIC}; see \emph{Fit statistics} below.
+R-squared, \code{AIC} and \code{BIC}; see \ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{Fit statistics}}
+below.
 }
 
 \section{Standard errors, degrees of freedom and intervals}{
 
+\if{html}{\out{<a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>}}
 The fixed effects are tested as each engine tests them:
 \itemize{
 \item A fit of \code{lmerTest::lmer()}: t with Satterthwaite degrees of
@@ -513,12 +516,13 @@ Under \code{"CR0"} to \code{"CR3"}, \code{lmer} and \code{lme} hierarchies use t
 test of \code{clubSandwich::Wald_test()}; under \code{"CR0"} and \code{"CR1"}, a
 \code{glmmTMB} hierarchy uses a Wald chi-square; under \code{"kenward-roger"}, an
 \code{lmer} hierarchy uses the F of \code{pbkrtest::KRmodcomp()}. See
-\emph{Hierarchical (nested)
-model comparison} in \code{\link[=table_regression]{table_regression()}}.
+\ifelse{html}{\out{<a href="table_regression.html#sec-hierarchical-nested-model-comparison">Hierarchical (nested) model comparison</a>}}{\emph{Hierarchical (nested) model comparison}}
+in \code{\link[=table_regression]{table_regression()}}.
 }
 
 \section{Fit statistics}{
 
+\if{html}{\out{<a id="sec-fit-statistics" style="scroll-margin-top: 5em"></a>}}
 By default, \code{c("nobs", "n_groups", "icc", "r2_marginal", "r2_conditional", "aic", "bic")}, for
 \code{lmer}, \code{glmer}, \code{glmmTMB}, \code{lme} and \code{clmm} fits. A row of the default that no model of the table fills
 is left out. A token named in the call that no model fills is refused.
@@ -613,6 +617,8 @@ error points to \code{"r2_marginal"} and \code{"r2_conditional"}.
 }
 
 \section{What is refused, and why}{
+
+\if{html}{\out{<a id="sec-what-is-refused-and-why" style="scroll-margin-top: 5em"></a>}}
 
 \itemize{
 \item \verb{HC*}, \code{"bootstrap"} and \code{"jackknife"} for every mixed engine:

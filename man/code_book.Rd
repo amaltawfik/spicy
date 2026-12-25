@@ -156,7 +156,7 @@ the data.}
 count as missing: they are left out of \code{n_valid}, counted in
 \code{n_missing} and \code{n_declared_missing}, and listed in \code{values} with
 \code{declared_missing = TRUE}. If \code{FALSE}, they count as valid values. See
-the "Declared missing values" section.}
+the \ifelse{html}{\out{<a href="#sec-declared-missing-values">Declared missing values</a>}}{\emph{Declared missing values}} section.}
 
 \item{decimal_mark}{Decimal mark of the numbers in the PDF, a single
 character such as \code{"."} or \code{","}. \code{NULL} (the default) takes the mark
@@ -374,6 +374,7 @@ self-contained: \verb{typst compile} makes the PDF on any machine with Typst
 \section{Declared missing values}{
 
 
+\if{html}{\out{<a id="sec-declared-missing-values" style="scroll-margin-top: 5em"></a>}}
 Survey files imported with \strong{haven} often carry \emph{declared missing
 values}: codes such as \verb{8 = Don't know} or \code{9 = Refused} that the
 source file marks as missing while keeping them distinct from a

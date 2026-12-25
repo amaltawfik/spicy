@@ -250,7 +250,8 @@ Under \code{"midp"} and \code{"n1"}, a variable whose table is not 2x2 follows
 test only. When the exact enumeration of a large sparse table fails,
 Fisher's p-value is its Monte Carlo estimate over \code{simulate_B}
 tables, and the note says so; call \code{\link[=set.seed]{set.seed()}} first to reproduce
-it. See \emph{Tests}. Ignored when \code{by} is not used or when
+it. See \ifelse{html}{\out{<a href="#sec-tests">Tests</a>}}{\emph{Tests}}.
+Ignored when \code{by} is not used or when
 \code{p_value = FALSE}.}
 
 \item{p_value}{Logical or \code{NULL}. If \code{TRUE} and \code{by} is used, adds
@@ -269,7 +270,8 @@ applied to the family of every test in the table (one p-value per
 variable). One of \code{"none"} (default), \code{"holm"}, \code{"hochberg"},
 \code{"hommel"}, \code{"bonferroni"}, \code{"BH"} / \code{"fdr"}, or \code{"BY"}, as in
 \code{\link[=table_regression]{table_regression()}}; delegated to \code{\link[stats:p.adjust]{stats::p.adjust()}}. Needs
-\code{by} and the \code{p} column. See \emph{Multiple-comparison adjustment}.}
+\code{by} and the \code{p} column. See
+\ifelse{html}{\out{<a href="#sec-multiple-comparison-adjustment">Multiple-comparison adjustment</a>}}{\emph{Multiple-comparison adjustment}}.}
 
 \item{percent}{The direction of the percentages under \code{by}, as in
 \code{\link[=cross_tab]{cross_tab()}}: \code{"column"} (the default), the distribution of each
@@ -377,14 +379,16 @@ direction. \code{\link[=table_continuous_lm]{table_continuous_lm()}} reports its
 d the other way round, second level minus first, as a linear
 model does. No confidence interval
 and no p-value, by design. Rounded with \code{effect_size_digits}. See the
-"Standardized mean difference" section below. Defaults to
+\ifelse{html}{\out{<a href="#sec-standardized-mean-difference">Standardized mean difference</a>}}{\emph{Standardized mean difference}}
+section below. Defaults to
 \code{FALSE}.}
 
 \item{decimal_mark}{The decimal mark, a single character: \code{"."} (the
 default) or \code{","} in most styles; the Lancet style of
 \code{\link[=spicy_style]{spicy_style()}} uses the middle dot. In the Excel sheet, a cell of one
-number shows the decimal separator of the reader's Excel (\emph{Excel
-output} in \link{spicy-package}).}
+number shows the decimal separator of the reader's Excel
+(\ifelse{html}{\out{<a href="spicy-package.html#sec-excel-output">Excel output</a>}}{\emph{Excel output}}
+in \link{spicy-package}).}
 
 \item{align}{Horizontal alignment of numeric columns in the
 printed ASCII table and in the \code{tinytable}, \code{gt}, \code{flextable},
@@ -596,7 +600,8 @@ they join the \code{"(Missing)"} level under \code{drop_na = FALSE}, and
 under \code{drop_na = TRUE} they are removed with a dedicated
 disclosure line (\verb{Declared missing values removed: ...}). If
 \code{FALSE}, the declared codes stay valid categories. See the
-"Declared missing values" section of \code{\link[=freq]{freq()}}.}
+\ifelse{html}{\out{<a href="freq.html#sec-declared-missing-values">Declared missing values</a>}}{\emph{Declared missing values}}
+section of \code{\link[=freq]{freq()}}.}
 
 \item{style}{A journal style: a theme name (\code{"jama"}, \code{"nejm"},
 \code{"lancet"}, \code{"annals"}, \code{"apa"}, \code{"aer"}), a
@@ -735,6 +740,7 @@ or publication-ready tables (\code{"tinytable"}, \code{"gt"}, \code{"flextable"}
 \code{"excel"}, \code{"clipboard"}, \code{"word"}).
 }
 \section{Tests}{
+\if{html}{\out{<a id="sec-tests" style="scroll-margin-top: 5em"></a>}}
 When \code{by} is used, each selected variable is cross-tabulated
 against the grouping variable with \code{\link[=cross_tab]{cross_tab()}} and tested on the
 complete cases of its observed levels, a \code{"(Missing)"} level and a
@@ -846,6 +852,7 @@ keeps its zero column.
 }
 
 \section{Multiple-comparison adjustment}{
+\if{html}{\out{<a id="sec-multiple-comparison-adjustment" style="scroll-margin-top: 5em"></a>}}
 The p-values of a descriptive table describe: they test no
 prespecified hypothesis. STROBE (explanation of item 14) advises
 against significance tests in descriptive tables, hence the default
@@ -872,6 +879,7 @@ error. A family that spans several tables is adjusted by
 }
 
 \section{Standardized mean difference}{
+\if{html}{\out{<a id="sec-standardized-mean-difference" style="scroll-margin-top: 5em"></a>}}
 \code{smd = TRUE} adds an \code{SMD} column with the balance diagnostic of
 the Table 1 literature, on the variable row beside \code{p}. For a
 two-category variable it is the Bernoulli form,
@@ -955,6 +963,7 @@ weighted counts and full-precision percentages.
 \section{Declared missing values}{
 
 
+\if{html}{\out{<a id="sec-declared-missing-values" style="scroll-margin-top: 5em"></a>}}
 Survey files imported with \strong{haven} often carry \emph{declared missing
 values}: codes such as \verb{8 = Don't know} or \code{9 = Refused} that the
 source file marks as missing while keeping them distinct from a

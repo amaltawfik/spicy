@@ -465,6 +465,7 @@
 #'
 #' # Standardized mean difference
 #'
+#' `r spicy:::.sec_anchor("Standardized mean difference")`
 #' `smd = TRUE` adds the `SMD` column of [table_categorical()], on the
 #' variable row beside `p`: the Bernoulli form for two categories, signed
 #' group 1 minus group 2 on the second category, and the multivariate
@@ -626,15 +627,16 @@
 #'   of `"none"` (default), `"holm"`, `"hochberg"`, `"hommel"`,
 #'   `"bonferroni"`, `"BH"` / `"fdr"`, or `"BY"`, as in
 #'   [table_regression()]; delegated to [stats::p.adjust()]. Needs `by`
-#'   and the p-value column. See *Multiple-comparison adjustment*.
+#'   and the p-value column. See
+#'   `r spicy:::.sec_link("Multiple-comparison adjustment")`.
 #' @param smd Logical. If `TRUE`, adds an `SMD` column holding the
 #'   standardized mean difference between the two groups of `by`, from
 #'   the design's proportions, on the variable row beside `p`. Requires
 #'   exactly two groups. Signed for a two-category variable (group 1
 #'   minus group 2 on the second category), unsigned for three or more;
 #'   the table note states the direction. No confidence interval and no
-#'   p-value. See "Standardized mean difference" below. Defaults to
-#'   `FALSE`.
+#'   p-value. See `r spicy:::.sec_link("Standardized mean difference")`
+#'   below. Defaults to `FALSE`.
 #' @param effect_size_digits Number of digits for the SMD, as for the
 #'   effect sizes of the other table functions (this table has no
 #'   association measure). Defaults to `2`.
@@ -661,12 +663,13 @@
 #'   rendering engine: `"tinytable"`, `"gt"`, `"flextable"`,
 #'   `"excel"`, `"clipboard"`, `"word"`. `"data.frame"` is the displayed
 #'   table with its numbers, `"long"` one row per variable, level and
-#'   group, as in [table_categorical()]; see *Value*.
+#'   group, as in [table_categorical()]; see `r spicy:::.sec_link("Value")`.
 #' @param word_path File path for `output = "word"`, ending in `".docx"`,
 #'   in a directory that exists. Defaults to `NULL`.
 #' @inheritParams table_categorical
 #'
-#' @return Depends on `output`:
+#' @return `r spicy:::.sec_anchor("Value")`
+#'   Depends on `output`:
 #' \itemize{
 #'   \item `"default"`: a `spicy_categorical_svy_table` (a `data.frame`
 #'     subclass, with the parent class `"spicy_table"`), printed when the

@@ -75,9 +75,10 @@ the log link.}
 \item \code{svycoxph}: \code{"nobs"}, \code{"weighted_nobs"}, \code{"n_events"}.
 }
 The other tokens are on \link{table_regression_tokens}.
-On request, \code{"eff_p"} and \code{"concordance"}; see \emph{Fit statistics}.}
+On request, \code{"eff_p"} and \code{"concordance"}; see
+\ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{Fit statistics}}.}
 \item{\code{nested}}{Refused.
-See \emph{What is refused, and why}.}
+See \ifelse{html}{\out{<a href="#sec-what-is-refused-and-why">What is refused, and why</a>}}{\emph{What is refused, and why}}.}
 }
 }
 
@@ -131,6 +132,8 @@ distribution, and so do the average marginal effects.
 
 \section{Fit statistics}{
 
+\if{html}{\out{<a id="sec-fit-statistics" style="scroll-margin-top: 5em"></a>}}
+
 \itemize{
 \item \code{"aic"}: \code{svyglm} keeps an \code{AIC} row. survey's
 \code{extractAIC.svyglm} computes the design-based AIC of Lumley & Scott
@@ -144,6 +147,8 @@ note, or to a row on request.
 }
 
 \section{What is refused, and why}{
+
+\if{html}{\out{<a id="sec-what-is-refused-and-why" style="scroll-margin-top: 5em"></a>}}
 
 \itemize{
 \item Every model-derived variance (\verb{HC*}, \verb{CR*}, \code{"bootstrap"},

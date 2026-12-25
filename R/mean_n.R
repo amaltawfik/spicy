@@ -46,7 +46,8 @@
 #' @param user_na Logical. If `TRUE` (the default), declared missing
 #'   values count as missing, both in the computed summary and in the
 #'   `min_valid` valid-count gate. If `FALSE`, the declared codes are
-#'   treated as ordinary numbers. See the "Declared missing values"
+#'   treated as ordinary numbers. See the
+#'   `r spicy:::.sec_link("Declared missing values", "freq")`
 #'   section of [freq()].
 #'
 #' @inheritSection freq Declared missing values

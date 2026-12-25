@@ -2866,8 +2866,8 @@ spicy_fmt <- function(key, ...) {
 #' cells and its note. Printed later under another language, it keeps its
 #' own, so set the language once, at the top of the document. And in an Excel
 #' export the numbers stay numbers, which show the decimal separator of
-#' the reader's Excel: the comma reaches the text cells only (*Excel
-#' output* in [spicy-package]).
+#' the reader's Excel: the comma reaches the text cells only
+#' (`r spicy:::.sec_link("Excel output", "spicy-package")` in [spicy-package]).
 #'
 #' Some French notes quote a name between guillemets, which the default
 #' LaTeX templates of Quarto and R Markdown set under every engine; a

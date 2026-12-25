@@ -16,8 +16,9 @@ same schema. A stacked
 table of \code{\link[=table_stack]{table_stack()}} is accepted too.}
 }
 \value{
-A list with the structured view (see Details for the
-schema). For a stacked table of \code{\link[=table_stack]{table_stack()}}, a list of such
+A list with the structured view (see
+\ifelse{html}{\out{<a href="#sec-schema">Schema</a>}}{\emph{Schema}}).
+For a stacked table of \code{\link[=table_stack]{table_stack()}}, a list of such
 views, one per panel, named by the labels of the panels: each is the
 view of the table stacked in that panel.
 }
@@ -47,8 +48,10 @@ structured contract as spicy's built-in engines.
 }
 \section{Schema}{
 
+\if{html}{\out{<a id="sec-schema" style="scroll-margin-top: 5em"></a>}}
 \itemize{
-\item \code{version}: integer contract version (see \emph{Versioning} below).
+\item \code{version}: integer contract version (see
+\ifelse{html}{\out{<a href="#sec-versioning">Versioning</a>}}{\emph{Versioning}} below).
 \item \code{body}: \code{data.frame} with a \code{Variable} character column, one or
 more numeric value columns, and four dot-prefixed \emph{identity}
 columns at the end. Confidence intervals are split into a lower and
@@ -240,6 +243,7 @@ p-value).
 
 \section{Versioning}{
 
+\if{html}{\out{<a id="sec-versioning" style="scroll-margin-top: 5em"></a>}}
 \code{version} says which contract an object carries. Version \code{3} moved
 row identity out of index vectors and into the body itself:
 \itemize{

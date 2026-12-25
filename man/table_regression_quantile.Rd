@@ -36,8 +36,8 @@ regressions are listed below.
 \describe{
 \item{\code{vcov}, \code{cluster}}{\code{"classical"} (= nid), \code{"nid"}, \code{"iid"}, \code{"ker"}, \code{"rank"}, \code{"bootstrap"}.
 These are the estimators of quantreg. \code{cluster} goes with
-\code{"bootstrap"} only. See \emph{Standard errors, degrees of freedom and
-intervals}.}
+\code{"bootstrap"} only. See
+\ifelse{html}{\out{<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>}}{\emph{Standard errors, degrees of freedom and intervals}}.}
 \item{\code{ci_method}}{\code{"wald"}, \code{"boot_percentile"} (vcov bootstrap).}
 \item{\code{df}}{\code{Inf}, a number, \code{"residual"} (these 3: vcov other than rank), \code{"clusters"} (vcov by clusters).
 A \code{df} is refused under \code{vcov = "rank"}, which has no standard error
@@ -53,9 +53,9 @@ to test.}
 A \code{df} given as a number fills \code{"df"} where the tests are z tests.}
 \item{\code{show_fit_stats}}{The rows shown by default: \code{"nobs"}, \code{"aic"}.
 The other tokens are on \link{table_regression_tokens}.
-See \emph{Fit statistics}.}
+See \ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{Fit statistics}}.}
 \item{\code{nested}}{\code{TRUE} accepted.
-See \emph{Hierarchical comparison}.}
+See \ifelse{html}{\out{<a href="#sec-hierarchical-comparison">Hierarchical comparison</a>}}{\emph{Hierarchical comparison}}.}
 }
 }
 
@@ -82,6 +82,7 @@ estimator.
 
 \section{Standard errors, degrees of freedom and intervals}{
 
+\if{html}{\out{<a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>}}
 \code{quantreg::rq} has its own estimator family, not the sandwich
 vocabulary:
 \itemize{
@@ -107,15 +108,18 @@ the residual df, and z under \code{"bootstrap"}.
 
 \section{Hierarchical comparison}{
 
+\if{html}{\out{<a id="sec-hierarchical-comparison" style="scroll-margin-top: 5em"></a>}}
 \code{nested = TRUE} gives a quantile hierarchy \code{c("f_change", "p_change")},
 the Wald-type test \code{quantreg::anova.rq()} reports, under \code{"nid"} and
 \code{"rank"}. Under \code{"iid"} and \code{"ker"} it is a Wald F of the added
 coefficients, and under \code{"bootstrap"} a Wald chi-square. See
-\emph{Hierarchical (nested) model comparison} in \code{\link[=table_regression]{table_regression()}}.
+\ifelse{html}{\out{<a href="table_regression.html#sec-hierarchical-nested-model-comparison">Hierarchical (nested) model comparison</a>}}{\emph{Hierarchical (nested) model comparison}}
+in \code{\link[=table_regression]{table_regression()}}.
 }
 
 \section{Fit statistics}{
 
+\if{html}{\out{<a id="sec-fit-statistics" style="scroll-margin-top: 5em"></a>}}
 \code{rq} defaults to \code{c("nobs", "aic")}. Every token
 of the class is on \link{table_regression_tokens}.
 }

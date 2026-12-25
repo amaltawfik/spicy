@@ -18,8 +18,8 @@
 #'   \item{`show_components`}{`FALSE` omits the `Error terms` block of a
 #'     selection model.}
 #'   \item{`vcov`, `cluster`}{`r spicy:::.render_family_arg("Tobit, selection", "vcov")`
-#'     The variances of a `tobit` are those of a `survreg`. See *Standard
-#'     errors, degrees of freedom and intervals*.}
+#'     The variances of a `tobit` are those of a `survreg`. See
+#'     `r spicy:::.sec_link("Standard errors, degrees of freedom and intervals")`.}
 #'   \item{`ci_method`}{`r spicy:::.render_family_arg("Tobit, selection", "ci_method")`}
 #'   \item{`df`}{`r spicy:::.render_family_arg("Tobit, selection", "df")`
 #'     The error terms of a selection model keep their own test.}
@@ -27,7 +27,7 @@
 #'   \item{`exponentiate`}{`r spicy:::.render_family_arg("Tobit, selection", "exponentiate")`}
 #'   \item{`show_columns`}{`r spicy:::.render_family_arg("Tobit, selection", "show_columns")`}
 #'   \item{`show_fit_stats`}{`r spicy:::.render_family_arg("Tobit, selection", "show_fit_stats")`
-#'     See *Fit statistics*.}
+#'     See `r spicy:::.sec_link("Fit statistics")`.}
 #'   \item{`nested`}{`r spicy:::.render_family_arg("Tobit, selection", "nested")`
 #'     The test is the likelihood-ratio test, or a Wald test for `tobit`
 #'     under `vcov = "CR1"`.}
@@ -87,9 +87,10 @@
 #' \eqn{\sigma}{sigma} and \eqn{\rho}{rho} without standard errors for a
 #' two-step fit.
 #'
-#' **Fit statistics.** See *Fit statistics* below.
+#' **Fit statistics.** See `r spicy:::.sec_link("Fit statistics")` below.
 #'
 #' @section Standard errors, degrees of freedom and intervals:
+#' `r spicy:::.sec_anchor("Standard errors, degrees of freedom and intervals")`
 #' **`AER::tobit`.** A `tobit` fit is a `survreg` model, and takes the
 #' same estimator: `"CR1"` from [sandwich::vcovCL()], the CR0 sandwich
 #' scaled by \eqn{G/(G-1)}{G/(G-1)}, `G` the number of clusters. Under
@@ -103,6 +104,7 @@
 #' with an observed outcome.
 #'
 #' @section Fit statistics:
+#' `r spicy:::.sec_anchor("Fit statistics")`
 #' `tobit` defaults to `r spicy:::.render_fit_stats_default("tobit")`, with
 #' the scale `"sigma"` after `n` for a Gaussian fit, and `selection` to
 #' `r spicy:::.render_fit_stats_default("selection")`. A two-step fit has no

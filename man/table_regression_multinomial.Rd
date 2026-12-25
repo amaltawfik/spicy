@@ -47,8 +47,8 @@ multinomial models are listed below.
 \item \code{mblogit}: \code{"classical"} only.
 }
 \code{cluster} has one entry per observation for \code{multinom} and one per
-choice situation for \code{mlogit}. See \emph{Standard errors, degrees of
-freedom and intervals}.}
+choice situation for \code{mlogit}. See
+\ifelse{html}{\out{<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>}}{\emph{Standard errors, degrees of freedom and intervals}}.}
 \item{\code{ci_method}}{\code{"wald"} only.}
 \item{\code{df}}{\itemize{
 \item \code{multinom}, \code{mlogit}: \code{Inf}, a number, \code{"clusters"} (vcov by clusters).
@@ -76,7 +76,7 @@ its one-row-per-choice data structure.}
 \item \code{mlogit}: \code{"nobs"}, \code{"aic"}.
 }
 The other tokens are on \link{table_regression_tokens}.
-See \emph{Fit statistics}.}
+See \ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{Fit statistics}}.}
 \item{\code{nested}}{\code{TRUE} accepted.
 The test is the likelihood-ratio test, the convention of
 \code{anova.multinom()}, or a Wald test under a robust \code{vcov}.}
@@ -86,7 +86,8 @@ category, unique, in model order. The AME-only group of the reference
 category, when shown, keeps its own name, and \code{FALSE} changes
 nothing, as there is no Outcome row to remove: the title names the
 outcome. In a stack, its panel takes an Outcome row by the rule of
-\emph{Outcome row} in \code{\link[=table_regression]{table_regression()}}, the label once, across its
+\ifelse{html}{\out{<a href="table_regression.html#sec-outcome-row">Outcome row</a>}}{\emph{Outcome row}}
+in \code{\link[=table_regression]{table_regression()}}, the label once, across its
 columns.}
 \item{\code{model_labels}}{Refused for a single multinomial model: its
 column groups are outcome categories, relabeled by \code{outcome_labels}.}
@@ -138,11 +139,12 @@ its intercept and its case-specific coefficients, each against the
 reference that the note names (\verb{Reference alternative: <level>.}). The
 \code{n} row counts choice situations, not the rows of the long-format data.
 
-\strong{Fit statistics.} See \emph{Fit statistics} below.
+\strong{Fit statistics.} See \ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{Fit statistics}} below.
 }
 
 \section{Standard errors, degrees of freedom and intervals}{
 
+\if{html}{\out{<a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>}}
 The coefficients are tested by Wald z. Cluster-robust \code{"CR1"} comes
 from \code{\link[sandwich:vcovCL]{sandwich::vcovCL()}}: the CR0 sandwich scaled by
 \eqn{G/(G-1)}{G/(G-1)}, \code{G} the number of clusters. For \code{multinom} it
@@ -153,11 +155,13 @@ by the Wald chi-square of the added coefficients on the robust matrix.
 
 \section{Fit statistics}{
 
+\if{html}{\out{<a id="sec-fit-statistics" style="scroll-margin-top: 5em"></a>}}
 A \code{multinom} or an \code{mblogit} fit defaults to
 \code{c("nobs", "pseudo_r2_mcfadden", "aic")}, an \code{mlogit} fit to
 \code{c("nobs", "aic")}, its \code{n} counting choice
-situations. See \emph{R-squared of glm and categorical models} in
-\code{\link[=table_regression]{table_regression()}}.
+situations. See
+\ifelse{html}{\out{<a href="table_regression.html#sec-r-squared-of-glm-and-categorical-models">R-squared of glm and categorical models</a>}}{\emph{R-squared of glm and categorical models}}
+in \code{\link[=table_regression]{table_regression()}}.
 }
 
 \section{What is refused, and why}{

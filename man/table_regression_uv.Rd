@@ -75,7 +75,8 @@ as in the reference layouts). For binary outcomes, add
 level (each column group counts on its own estimation sample).
 For \code{method = "lm"}, add \code{"r2"} (and/or \code{"adj_r2"}) for the
 share of outcome variance each predictor explains \strong{on its
-own}. See \emph{Variance explained} below. For \code{method = "coxph"}, the
+own}. See \ifelse{html}{\out{<a href="#sec-variance-explained">Variance explained</a>}}{\emph{Variance explained}}
+below. For \code{method = "coxph"}, the
 RMST / risk-difference families (\code{"rmst"}, \code{"risk_diff"}, ...) work
 with an explicit numeric \code{tau} / \code{at_time} shared by every column:
 each univariable fit runs its own \code{boot_n}-replicate bootstrap, and
@@ -86,7 +87,7 @@ would make the column incomparable across predictors).}
 \item{show_intercept}{Display the \code{(Intercept)} rows? Default
 \code{FALSE}, the opposite of \code{\link[=table_regression]{table_regression()}}'s default,
 because each univariable fit carries its own nuisance intercept.
-See \emph{Intercepts}.}
+See \ifelse{html}{\out{<a href="#sec-intercepts">Intercepts</a>}}{\emph{Intercepts}}.}
 
 \item{labels}{How the variables are named: the outcome in the title,
 a numeric predictor in its row, and a factor in its header. The
@@ -138,7 +139,8 @@ unquoted, as a string, or as a string held in an object
 every
 model. The column is not part of the \code{predictors} selection. A
 vector that is no column of \code{data} is an error: add it to \code{data}
-first, since each model's call names the column. See \emph{Weights}.}
+first, since each model's call names the column. See
+\ifelse{html}{\out{<a href="#sec-weights">Weights</a>}}{\emph{Weights}}.}
 
 \item{note_labels}{The label a variable takes where the table names it
 in a sentence, in the title and in the notes, in place of the one
@@ -225,6 +227,7 @@ multivariable) to the common complete-case sample.
 }
 
 \section{Weights}{
+\if{html}{\out{<a id="sec-weights" style="scroll-margin-top: 5em"></a>}}
 \code{weights} names a numeric column of \code{data}, given to every model as
 its \code{weights} argument, and the note names it ("Weights: w."). Each
 fitting function reads the weights its own way:
@@ -255,6 +258,7 @@ or infinite weight is an error.
 }
 
 \section{Variance explained}{
+\if{html}{\out{<a id="sec-variance-explained" style="scroll-margin-top: 5em"></a>}}
 \code{show_columns = c("n", "b", "ci", "p", "r2")} adds an
 \eqn{R^2}{R^2} column to the screen (\code{method = "lm"}): each
 predictor block reports its \strong{own} model's \eqn{R^2}{R^2}, on the
@@ -298,6 +302,7 @@ directly.
 }
 
 \section{Intercepts}{
+\if{html}{\out{<a id="sec-intercepts" style="scroll-margin-top: 5em"></a>}}
 Hidden by default on both sides (each univariable fit has its own
 nuisance intercept), matching \code{gtsummary::tbl_regression()}'s
 \code{intercept = FALSE} default. Pass \code{show_intercept = TRUE} to

@@ -16,6 +16,7 @@
 #' summaries.
 #'
 #' @section API stability:
+#' `r spicy:::.sec_anchor("API stability")`
 #' spicy is in active pre-1.0 development. Breaking changes are
 #' made deliberately at minor-version bumps and are always
 #' announced in `NEWS.md`. The API surface is partitioned as
@@ -196,6 +197,7 @@
 #' and the `afex` output convention).
 #'
 #' @section Excel output:
+#' `r spicy:::.sec_anchor("Excel output")`
 #' Every `output = "excel"` sheet follows one rule. A cell of the body
 #' that shows one number is a number, at full precision, under a number
 #' format that shows exactly the console's text: its decimals, its leading

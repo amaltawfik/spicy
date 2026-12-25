@@ -36,7 +36,8 @@
 #' models:
 #' \describe{
 #'   \item{`vcov`, `cluster`}{`r spicy:::.render_family_arg("Survival", "vcov")`
-#'     See *Standard errors, degrees of freedom and intervals*.}
+#'     See
+#'     `r spicy:::.sec_link("Standard errors, degrees of freedom and intervals")`.}
 #'   \item{`ci_method`}{`r spicy:::.render_family_arg("Survival", "ci_method")`}
 #'   \item{`df`}{`r spicy:::.render_family_arg("Survival", "df")`}
 #'   \item{`standardized`}{`r spicy:::.render_family_arg("Survival", "standardized")`
@@ -58,13 +59,15 @@
 #'     }}
 #'   \item{`show_fit_stats`}{`r spicy:::.render_family_arg("Survival", "show_fit_stats")`
 #'     `"n_events"` belongs to the Cox models, `"concordance"` to `coxph`.
-#'     See *Fit statistics*.}
+#'     See `r spicy:::.sec_link("Fit statistics")`.}
 #'   \item{`nested`}{`r spicy:::.render_family_arg("Survival", "nested")`}
 #'   \item{`boot_n`}{The number of bootstrap replicates of the RMST and
 #'     risk-difference columns, `1000L` by default.}
 #' }
 #'
 #' @section Engines:
+#' `r spicy:::.sec_anchor("Engines")`
+#'
 #' `r spicy:::.render_supported_models_md("Survival")`
 #'
 #' AME: whether the average-marginal-effects columns are available; for
@@ -115,9 +118,10 @@
 #' curves of the AFT model are standardized directly.
 #'
 #' **Fit statistics.** By default, `n`, the number of events and `AIC` for
-#' Cox fits; see *Fit statistics* below.
+#' Cox fits; see `r spicy:::.sec_link("Fit statistics")` below.
 #'
 #' @section Standard errors, degrees of freedom and intervals:
+#' `r spicy:::.sec_anchor("Standard errors, degrees of freedom and intervals")`
 #' The coefficients are tested by Wald z. A robust `vcov` is the one
 #' cluster estimator of each class:
 #' \itemize{
@@ -140,10 +144,12 @@
 #' A Cox model without a coefficient (`~ 1`, or `strata()` alone) can be
 #' the first model of the hierarchy: its column shows the fit statistics,
 #' and the next model its likelihood-ratio test against it. Alone, it is
-#' refused, since it has no row to show. See *Hierarchical (nested) model
-#' comparison* in [table_regression()].
+#' refused, since it has no row to show. See
+#' `r spicy:::.sec_link("Hierarchical (nested) model comparison", "table_regression")`
+#' in [table_regression()].
 #'
 #' @section Fit statistics:
+#' `r spicy:::.sec_anchor("Fit statistics")`
 #' Cox fits default to `r spicy:::.render_fit_stats_default("coxph")`: the
 #' number of events is reported beside `n`. `survreg` and `flexsurvreg`
 #' fits default to `r spicy:::.render_fit_stats_default("survreg")`. On
@@ -187,8 +193,8 @@
 #'
 #' @section What is refused, and why:
 #' \itemize{
-#'   \item The AME columns for `coxph` and `cph` (see *Engines*), and for
-#'     `flexsurvreg`.
+#'   \item The AME columns for `coxph` and `cph` (see
+#'     `r spicy:::.sec_link("Engines")`), and for `flexsurvreg`.
 #'   \item The RMST and risk-difference columns for `cph` and
 #'     `flexsurvreg`, for a `coxph` fit with time-transform `tt()` terms,
 #'     for a stratified `survreg` fit, whose per-stratum scale

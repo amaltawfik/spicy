@@ -130,7 +130,8 @@ design-based p-value per variable; a withheld test stays out). One
 of \code{"none"} (default), \code{"holm"}, \code{"hochberg"}, \code{"hommel"},
 \code{"bonferroni"}, \code{"BH"} / \code{"fdr"}, or \code{"BY"}, as in
 \code{\link[=table_regression]{table_regression()}}; delegated to \code{\link[stats:p.adjust]{stats::p.adjust()}}. Needs \code{by}
-and the p-value column. See \emph{Multiple-comparison adjustment}.}
+and the p-value column. See
+\ifelse{html}{\out{<a href="#sec-multiple-comparison-adjustment">Multiple-comparison adjustment</a>}}{\emph{Multiple-comparison adjustment}}.}
 
 \item{statistic}{Logical. If \code{TRUE} and \code{by} is used, the test
 statistic is shown in an additional column (e.g.,
@@ -144,8 +145,8 @@ standardized mean difference between the two groups of \code{by}, from
 the design's means and variances. Requires exactly two groups;
 signed, group 1 minus group 2, as the table note states. No
 confidence interval and no p-value. Independent of \code{p_value}.
-Rounded with \code{effect_size_digits}. See "Standardized mean
-difference" below.
+Rounded with \code{effect_size_digits}. See
+\ifelse{html}{\out{<a href="#sec-standardized-mean-difference">Standardized mean difference</a>}}{\emph{Standardized mean difference}} below.
 Defaults to \code{FALSE}.}
 
 \item{show_n}{Logical. If \code{TRUE}, includes an unweighted \code{n}
@@ -245,8 +246,9 @@ stripped, following APA convention.}
 \item{decimal_mark}{The decimal mark, a single character: \code{"."} (the
 default) or \code{","} in most styles; the Lancet style of
 \code{\link[=spicy_style]{spicy_style()}} uses the middle dot. In the Excel sheet, a cell of one
-number shows the decimal separator of the reader's Excel (\emph{Excel
-output} in \link{spicy-package}).}
+number shows the decimal separator of the reader's Excel
+(\ifelse{html}{\out{<a href="spicy-package.html#sec-excel-output">Excel output</a>}}{\emph{Excel output}}
+in \link{spicy-package}).}
 
 \item{align}{Horizontal alignment of numeric columns in the printed
 ASCII table and in the \code{tinytable}, \code{gt}, \code{flextable}, \code{word},
@@ -326,7 +328,8 @@ an error, and so is \code{note_source} with \code{note = FALSE}.}
 rendering engine: \code{"tinytable"}, \code{"gt"}, \code{"flextable"},
 \code{"excel"}, \code{"clipboard"}, \code{"word"}. \code{"data.frame"} is the displayed
 table with its numbers, \code{"long"} one row per \verb{(variable x group)}
-with every statistic, as in \code{\link[=table_continuous]{table_continuous()}}; see \emph{Value}.}
+with every statistic, as in \code{\link[=table_continuous]{table_continuous()}}; see
+\ifelse{html}{\out{<a href="#sec-value">Value</a>}}{\emph{Value}}.}
 
 \item{excel_path}{File path for \code{output = "excel"}, ending in
 \code{".xlsx"}, in a directory that exists. A file already at that path
@@ -423,7 +426,8 @@ names the non-numeric columns left out (default: \code{FALSE}).}
 values never reach the numeric summaries: they are excluded like
 \code{NA} and disclosed in the table note (\verb{Declared missing values removed: ...}); declared-missing \code{by} values form no group. If
 \code{FALSE}, the declared codes are summarized as ordinary numbers.
-See the "Declared missing values" section of \code{\link[=freq]{freq()}}.}
+See the \ifelse{html}{\out{<a href="freq.html#sec-declared-missing-values">Declared missing values</a>}}{\emph{Declared missing values}}
+section of \code{\link[=freq]{freq()}}.}
 
 \item{style}{A journal style: a theme name (\code{"jama"}, \code{"nejm"},
 \code{"lancet"}, \code{"annals"}, \code{"apa"}, \code{"aer"}), a
@@ -436,6 +440,7 @@ abbreviations the note defines, not full editorial conformity;
 official document they come from. An unknown name is an error.}
 }
 \value{
+\if{html}{\out{<a id="sec-value" style="scroll-margin-top: 5em"></a>}}
 Depends on \code{output}:
 \itemize{
 \item \code{"default"}: a \code{spicy_continuous_svy_table} (a \code{data.frame}
@@ -591,6 +596,7 @@ with data, and the note says so ("No data for X in G.").
 }
 
 \section{Standardized mean difference}{
+\if{html}{\out{<a id="sec-standardized-mean-difference" style="scroll-margin-top: 5em"></a>}}
 \code{smd = TRUE} adds the \code{SMD} column of \code{\link[=table_continuous]{table_continuous()}}: the same
 formula, signed group 1 minus group 2 in the order the table displays
 them, the same note, and no interval or p-value. The means and
@@ -632,6 +638,7 @@ survey's and do not move with it.
 }
 
 \section{Multiple-comparison adjustment}{
+\if{html}{\out{<a id="sec-multiple-comparison-adjustment" style="scroll-margin-top: 5em"></a>}}
 The p-values of a descriptive table describe: they test no
 prespecified hypothesis. STROBE (explanation of item 14) advises
 against significance tests in descriptive tables, hence the default

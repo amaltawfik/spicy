@@ -42,7 +42,7 @@ models are listed below.
 \item{\code{show_columns}}{\code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}, and beyond them: \emph{Coefficient}: \code{"df"}.}
 \item{\code{show_fit_stats}}{The rows shown by default: \code{"nobs"}, \code{"aic"}.
 The other tokens are on \link{table_regression_tokens}.
-See \emph{Fit statistics}.}
+See \ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{Fit statistics}}.}
 \item{\code{nested}}{\code{TRUE} accepted.
 The test is the F test of the added parameters.}
 \item{\code{labels}}{Keyed on the parameter names alone, since the fit has
@@ -73,6 +73,7 @@ squares)".
 
 \section{Fit statistics}{
 
+\if{html}{\out{<a id="sec-fit-statistics" style="scroll-margin-top: 5em"></a>}}
 By default the table shows
 \code{c("nobs", "aic")}. \code{"sigma"}, \code{"deviance"},
 \code{"aicc"}, \code{"bic"} and \code{"log_lik"} are given on request. An \code{nls()} fit

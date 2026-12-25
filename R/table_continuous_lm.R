@@ -178,7 +178,8 @@
 #'   passed to `lm(..., weights = ...)`, so coefficients become weighted
 #'   least-squares estimates and \eqn{R^2}{R^2}, adjusted \eqn{R^2}{R^2}, and the four effect
 #'   sizes are computed from the corresponding weighted sums of squares
-#'   (see the *Weights* section in Details). The note names the column by
+#'   (see the `r spicy:::.sec_link("Weights")`
+#'   section). The note names the column by
 #'   the label `labels` or `note_labels` gives it.
 #' @param vcov Variance estimator used for standard errors, confidence
 #'   intervals, and Wald test statistics. One of:
@@ -291,7 +292,7 @@
 #'   (default), `"holm"`, `"hochberg"`, `"hommel"`, `"bonferroni"`,
 #'   `"BH"` / `"fdr"`, or `"BY"`, as in [table_regression()]; delegated
 #'   to [stats::p.adjust()]. Needs the *p*-value column. See
-#'   *Multiple-comparison adjustment*.
+#'   `r spicy:::.sec_link("Multiple-comparison adjustment")`.
 #' @param show_n Logical. If `TRUE`, includes an unweighted `n` column in the
 #'   wide and rendered outputs. Defaults to `TRUE`.
 #' @param show_weighted_n Logical. If `TRUE` and `weights` is supplied,
@@ -422,8 +423,9 @@
 #' @param decimal_mark The decimal mark, a single character: `"."` (the
 #'   default) or `","` in most styles; the Lancet style of
 #'   [spicy_style()] uses the middle dot. In the Excel sheet, a cell of one
-#'   number shows the decimal separator of the reader's Excel (*Excel
-#'   output* in [spicy-package]).
+#'   number shows the decimal separator of the reader's Excel
+#'   (`r spicy:::.sec_link("Excel output", "spicy-package")`
+#'   in [spicy-package]).
 #' @param align Horizontal alignment of numeric columns in the printed
 #'   ASCII table and in the `tinytable`, `gt`, `flextable`, `word`, and
 #'   `clipboard` outputs. The first column (`Variable`) is always
@@ -447,7 +449,8 @@
 #'   The `excel` output uses the engine's default alignment in any
 #'   case: cell-string padding does not align decimals under
 #'   proportional fonts. Its cells of one number are numbers, under a
-#'   format that shows the console's text (*Excel output* in
+#'   format that shows the console's text
+#'   (`r spicy:::.sec_link("Excel output", "spicy-package")` in
 #'   [spicy-package]).
 #' @param output Output format. One of:
 #'   - `"default"`: an ASCII table object, printed when the call is bare
@@ -484,7 +487,8 @@
 #'   values in the outcomes, in `by`, and in `covariates` are treated
 #'   as missing and excluded from the fitted models (reflected in the
 #'   per-group `n`). If `FALSE`, the declared codes enter the fits as
-#'   ordinary values. See the "Declared missing values" section of
+#'   ordinary values. See the
+#'   `r spicy:::.sec_link("Declared missing values", "freq")` section of
 #'   [freq()].
 #'
 #' @param style A journal style: a theme name (`"jama"`, `"nejm"`,
@@ -753,6 +757,7 @@
 #'
 #' # Weights
 #'
+#' `r spicy:::.sec_anchor("Weights")`
 #' When `weights` is supplied, `table_continuous_lm()` fits weighted
 #' linear models via `lm(..., weights = ...)`. Means become weighted
 #' least-squares estimates and contrasts and slopes are weighted. The

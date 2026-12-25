@@ -149,7 +149,8 @@ defaults, and automatic horizontal paneling when the table is
 wider than the console. Wraps the internal renderer
 \code{\link[=build_ascii_table]{build_ascii_table()}}.
 
-Part of the internal API (see the API-stability tiers in \link{spicy}):
+Part of the internal API (see
+\ifelse{html}{\out{<a href="spicy-package.html#sec-api-stability">API stability</a>}}{\emph{API stability}} in \link{spicy}):
 it stays exported for the print methods of the package, and its
 arguments can change without notice.
 }

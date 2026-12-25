@@ -24,8 +24,8 @@
 #' \describe{
 #'   \item{`vcov`, `cluster`}{`r spicy:::.render_family_arg("Multinomial", "vcov")`
 #'     `cluster` has one entry per observation for `multinom` and one per
-#'     choice situation for `mlogit`. See *Standard errors, degrees of
-#'     freedom and intervals*.}
+#'     choice situation for `mlogit`. See
+#'     `r spicy:::.sec_link("Standard errors, degrees of freedom and intervals")`.}
 #'   \item{`ci_method`}{`r spicy:::.render_family_arg("Multinomial", "ci_method")`}
 #'   \item{`df`}{`r spicy:::.render_family_arg("Multinomial", "df")`}
 #'   \item{`standardized`}{`r spicy:::.render_family_arg("Multinomial", "standardized")`}
@@ -40,7 +40,7 @@
 #'     for `mlogit`: marginaleffects computes predictions but not slopes for
 #'     its one-row-per-choice data structure.}
 #'   \item{`show_fit_stats`}{`r spicy:::.render_family_arg("Multinomial", "show_fit_stats")`
-#'     See *Fit statistics*.}
+#'     See `r spicy:::.sec_link("Fit statistics")`.}
 #'   \item{`nested`}{`r spicy:::.render_family_arg("Multinomial", "nested")`
 #'     The test is the likelihood-ratio test, the convention of
 #'     `anova.multinom()`, or a Wald test under a robust `vcov`.}
@@ -50,7 +50,8 @@
 #'     category, when shown, keeps its own name, and `FALSE` changes
 #'     nothing, as there is no Outcome row to remove: the title names the
 #'     outcome. In a stack, its panel takes an Outcome row by the rule of
-#'     *Outcome row* in [table_regression()], the label once, across its
+#'     `r spicy:::.sec_link("Outcome row", "table_regression")`
+#'     in [table_regression()], the label once, across its
 #'     columns.}
 #'   \item{`model_labels`}{Refused for a single multinomial model: its
 #'     column groups are outcome categories, relabeled by `outcome_labels`.}
@@ -93,9 +94,10 @@
 #' reference that the note names (`Reference alternative: <level>.`). The
 #' `n` row counts choice situations, not the rows of the long-format data.
 #'
-#' **Fit statistics.** See *Fit statistics* below.
+#' **Fit statistics.** See `r spicy:::.sec_link("Fit statistics")` below.
 #'
 #' @section Standard errors, degrees of freedom and intervals:
+#' `r spicy:::.sec_anchor("Standard errors, degrees of freedom and intervals")`
 #' The coefficients are tested by Wald z. Cluster-robust `"CR1"` comes
 #' from [sandwich::vcovCL()]: the CR0 sandwich scaled by
 #' \eqn{G/(G-1)}{G/(G-1)}, `G` the number of clusters. For `multinom` it
@@ -104,11 +106,13 @@
 #' by the Wald chi-square of the added coefficients on the robust matrix.
 #'
 #' @section Fit statistics:
+#' `r spicy:::.sec_anchor("Fit statistics")`
 #' A `multinom` or an `mblogit` fit defaults to
 #' `r spicy:::.render_fit_stats_default("multinom")`, an `mlogit` fit to
 #' `r spicy:::.render_fit_stats_default("mlogit")`, its `n` counting choice
-#' situations. See *R-squared of glm and categorical models* in
-#' [table_regression()].
+#' situations. See
+#' `r spicy:::.sec_link("R-squared of glm and categorical models", "table_regression")`
+#' in [table_regression()].
 #'
 #' @section What is refused, and why:
 #' \itemize{

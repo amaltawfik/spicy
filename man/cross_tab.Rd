@@ -130,7 +130,8 @@ values in \code{x}, \code{y}, or \code{by} are treated as missing: they are
 excluded from the table and its statistics like \code{NA}, and the
 exclusion is disclosed in the table note, under \verb{Declared missing values removed: ...} for \code{x} and \code{y}. Those of \code{by} are counted
 with its other missing values, under \verb{Missing values removed: ...}. If \code{FALSE}, the declared codes tabulate as categories (and,
-in \code{by}, define groups). See the "Declared missing values" section
+in \code{by}, define groups). See the
+\ifelse{html}{\out{<a href="freq.html#sec-declared-missing-values">Declared missing values</a>}}{\emph{Declared missing values}} section
 of \code{\link[=freq]{freq()}}.}
 
 \item{styled}{Defunct. \code{styled = TRUE} is now \code{output = "default"}
@@ -210,6 +211,7 @@ cross_tab(sochealth, smoking, education, weights = weight)
 \section{Declared missing values}{
 
 
+\if{html}{\out{<a id="sec-declared-missing-values" style="scroll-margin-top: 5em"></a>}}
 Survey files imported with \strong{haven} often carry \emph{declared missing
 values}: codes such as \verb{8 = Don't know} or \code{9 = Refused} that the
 source file marks as missing while keeping them distinct from a

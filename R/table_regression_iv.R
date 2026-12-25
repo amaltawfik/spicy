@@ -20,7 +20,8 @@
 #' @section Arguments:
 #' \describe{
 #'   \item{`vcov`, `cluster`}{`r spicy:::.render_family_arg("Instrumental variables", "vcov")`
-#'     See *Standard errors, degrees of freedom and intervals*.}
+#'     See
+#'     `r spicy:::.sec_link("Standard errors, degrees of freedom and intervals")`.}
 #'   \item{`ci_method`}{`r spicy:::.render_family_arg("Instrumental variables", "ci_method")`}
 #'   \item{`df`}{`r spicy:::.render_family_arg("Instrumental variables", "df")`
 #'     `"clusters"` is `G - 1`, for `iv_robust` on the clusters of the fit.}
@@ -29,9 +30,10 @@
 #'   \item{`show_columns`}{`r spicy:::.render_family_arg("Instrumental variables", "show_columns")`}
 #'   \item{`show_fit_stats`}{`r spicy:::.render_family_arg("Instrumental variables", "show_fit_stats")`
 #'     An `iv_robust` fit with `fixed_effects =` has the `"fixed_effects"`,
-#'     `"within_r2"` and `"n_groups"` tokens. See *Fit statistics*.}
+#'     `"within_r2"` and `"n_groups"` tokens. See
+#'     `r spicy:::.sec_link("Fit statistics")`.}
 #'   \item{`nested`}{`r spicy:::.render_family_arg("Instrumental variables", "nested")`
-#'     See *What is refused, and why*.}
+#'     See `r spicy:::.sec_link("What is refused, and why")`.}
 #' }
 #'
 #' @section Engines:
@@ -54,9 +56,10 @@
 #' models without the concept in a mixed table. The block is on by default
 #' (`"fixed_effects"` in `show_fit_stats`).
 #'
-#' **Fit statistics.** See *Fit statistics* below.
+#' **Fit statistics.** See `r spicy:::.sec_link("Fit statistics")` below.
 #'
 #' @section Standard errors, degrees of freedom and intervals:
+#' `r spicy:::.sec_anchor("Standard errors, degrees of freedom and intervals")`
 #' **`AER::ivreg`.** The sandwiches of an `lm`, where two engines agree
 #' on them: `"HC0"` and `"HC1"` from [sandwich::vcovHC()], and with
 #' `cluster`, `"CR0"`-`"CR3"` from [clubSandwich::vcovCR()] with
@@ -80,6 +83,7 @@
 #' `show_columns = "df"` prints in a column.
 #'
 #' @section Fit statistics:
+#' `r spicy:::.sec_anchor("Fit statistics")`
 #' `ivreg` defaults to
 #' `r spicy:::.render_fit_stats_default("ivreg")` and `iv_robust` to
 #' `r spicy:::.render_fit_stats_default("iv_robust")`: the 2SLS R-squared
@@ -95,6 +99,8 @@
 #' effects.
 #'
 #' @section What is refused, and why:
+#' `r spicy:::.sec_anchor("What is refused, and why")`
+#'
 #' \itemize{
 #'   \item `"HC2"`-`"HC5"` for `ivreg`: they weight each residual by a
 #'     leverage, which two-stage least squares does not define uniquely,
@@ -103,7 +109,8 @@
 #'   \item `"bootstrap"` and `"jackknife"` for `ivreg`: they refit an
 #'     `lm()`.
 #'   \item Every `vcov` other than `"classical"` for `iv_robust`: the
-#'     variance is chosen at fit time (see above).
+#'     variance is chosen at fit time (see
+#'     `r spicy:::.sec_link("Standard errors, degrees of freedom and intervals")`).
 #'   \item The term tests (`"partial_f"`, `"partial_chi2"`),
 #'     `standardized` and `nested = TRUE`.
 #' }

@@ -1284,7 +1284,8 @@
 #'   test only. When the exact enumeration of a large sparse table fails,
 #'   Fisher's p-value is its Monte Carlo estimate over `simulate_B`
 #'   tables, and the note says so; call [set.seed()] first to reproduce
-#'   it. See *Tests*. Ignored when `by` is not used or when
+#'   it. See `r spicy:::.sec_link("Tests")`.
+#'   Ignored when `by` is not used or when
 #'   `p_value = FALSE`.
 #' @param p_value Logical or `NULL`. If `TRUE` and `by` is used, adds
 #'   the *p*-value column of the test chosen by `test`. When `NULL` (the
@@ -1301,7 +1302,8 @@
 #'   variable). One of `"none"` (default), `"holm"`, `"hochberg"`,
 #'   `"hommel"`, `"bonferroni"`, `"BH"` / `"fdr"`, or `"BY"`, as in
 #'   [table_regression()]; delegated to [stats::p.adjust()]. Needs
-#'   `by` and the `p` column. See *Multiple-comparison adjustment*.
+#'   `by` and the `p` column. See
+#'   `r spicy:::.sec_link("Multiple-comparison adjustment")`.
 #' @param percent The direction of the percentages under `by`, as in
 #'   [cross_tab()]: `"column"` (the default), the distribution of each
 #'   group over the levels of the variable, summing to 100 down each
@@ -1400,13 +1402,15 @@
 #'   d the other way round, second level minus first, as a linear
 #'   model does. No confidence interval
 #'   and no p-value, by design. Rounded with `effect_size_digits`. See the
-#'   "Standardized mean difference" section below. Defaults to
+#'   `r spicy:::.sec_link("Standardized mean difference")`
+#'   section below. Defaults to
 #'   `FALSE`.
 #' @param decimal_mark The decimal mark, a single character: `"."` (the
 #'   default) or `","` in most styles; the Lancet style of
 #'   [spicy_style()] uses the middle dot. In the Excel sheet, a cell of one
-#'   number shows the decimal separator of the reader's Excel (*Excel
-#'   output* in [spicy-package]).
+#'   number shows the decimal separator of the reader's Excel
+#'   (`r spicy:::.sec_link("Excel output", "spicy-package")`
+#'   in [spicy-package]).
 #' @param align Horizontal alignment of numeric columns in the
 #'   printed ASCII table and in the `tinytable`, `gt`, `flextable`,
 #'   `word`, and `clipboard` outputs. The first column (`Variable`)
@@ -1596,7 +1600,8 @@
 #'   under `drop_na = TRUE` they are removed with a dedicated
 #'   disclosure line (`Declared missing values removed: ...`). If
 #'   `FALSE`, the declared codes stay valid categories. See the
-#'   "Declared missing values" section of [freq()].
+#'   `r spicy:::.sec_link("Declared missing values", "freq")`
+#'   section of [freq()].
 #'
 #' @param style A journal style: a theme name (`"jama"`, `"nejm"`,
 #'   `"lancet"`, `"annals"`, `"apa"`, `"aer"`), a
@@ -1721,6 +1726,7 @@
 #' @details
 #' # Tests
 #'
+#' `r spicy:::.sec_anchor("Tests")`
 #' When `by` is used, each selected variable is cross-tabulated
 #' against the grouping variable with [cross_tab()] and tested on the
 #' complete cases of its observed levels, a `"(Missing)"` level and a
@@ -1832,6 +1838,7 @@
 #'
 #' # Multiple-comparison adjustment
 #'
+#' `r spicy:::.sec_anchor("Multiple-comparison adjustment")`
 #' The p-values of a descriptive table describe: they test no
 #' prespecified hypothesis. STROBE (explanation of item 14) advises
 #' against significance tests in descriptive tables, hence the default
@@ -1858,6 +1865,7 @@
 #'
 #' # Standardized mean difference
 #'
+#' `r spicy:::.sec_anchor("Standardized mean difference")`
 #' `smd = TRUE` adds an `SMD` column with the balance diagnostic of
 #' the Table 1 literature, on the variable row beside `p`. For a
 #' two-category variable it is the Bernoulli form,

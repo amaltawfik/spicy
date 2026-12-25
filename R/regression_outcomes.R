@@ -16,11 +16,12 @@
 #' note, not shown in the table. Each outcome is fitted by [stats::lm()],
 #' [stats::glm()] or `survival::coxph()`, as `method` and `family` say.
 #' Models fitted beforehand, of any class [table_regression()] supports,
-#' are passed as a named list in `outcomes`: see *Models fitted
-#' beforehand*.
+#' are passed as a named list in `outcomes`: see
+#' `r spicy:::.sec_link("Models fitted beforehand")`.
 #'
 #' @details
 #' # Models fitted beforehand
+#' `r spicy:::.sec_anchor("Models fitted beforehand")`
 #' `outcomes` also takes a named list of fitted models, one per outcome,
 #' with `data` left out: `table_regression_outcomes(outcomes = list(Death
 #' = m1, "Systolic BP" = m2), exposure = treatment)`. The names label the
@@ -45,6 +46,7 @@
 #' column by default.
 #'
 #' # Which model for which outcome
+#' `r spicy:::.sec_anchor("Which model for which outcome")`
 #' The function does not guess a model from the type of an outcome: it
 #' fits what `method` and `family` say.
 #'
@@ -66,6 +68,7 @@
 #' unless `method = "lm"` was typed.
 #'
 #' # Survival outcomes
+#' `r spicy:::.sec_anchor("Survival outcomes")`
 #' With `method = "coxph"`, `outcomes` is a named list of `Surv()`
 #' expressions, read as written and evaluated in `data` by each model:
 #' `outcomes = list(Death = Surv(time, status), Relapse = Surv(rtime,
@@ -97,6 +100,7 @@
 #' hold a t for some rows and a z for others.
 #'
 #' # Sample sizes
+#' `r spicy:::.sec_anchor("Sample sizes")`
 #' By default each model is fit on its **own complete cases** (its
 #' outcome, the exposure and the covariates), so n can vary across
 #' outcomes. The `n` column shows each model's n on the row of its
@@ -108,6 +112,7 @@
 #' note then gives that common N.
 #'
 #' # Weights
+#' `r spicy:::.sec_anchor("Weights")`
 #' `weights` names a numeric column of `data`, given to every model as
 #' its `weights` argument, and the note names it ("Weights: w."). Each
 #' fitting function reads the weights its own way:
@@ -135,6 +140,7 @@
 #' or infinite weight is an error.
 #'
 #' # Multiplicity
+#' `r spicy:::.sec_anchor("Multiplicity")`
 #' The p-values are adjusted by default (`p_adjust = "holm"`), across
 #' the exposure rows of every model taken as one family: k tests for a
 #' numeric exposure and k outcomes, k x (L - 1) for a factor of L levels.
@@ -148,9 +154,11 @@
 #' by default, each testing its own hypothesis. One exposure tested on
 #' several outcomes is the other case its help names, the design with
 #' several endpoints, where the adjustment is the convention: see
-#' *Multiple-comparison adjustment* there.
+#' `r spicy:::.sec_link("Multiple-comparison adjustment", "table_regression")`
+#' there.
 #'
 #' # Intercepts
+#' `r spicy:::.sec_anchor("Intercepts")`
 #' Hidden by default: each model has its own intercept, which says
 #' nothing about the exposure. `show_intercept = TRUE` shows them, and
 #' the table then gives each outcome a block of rows, headed by the
@@ -171,8 +179,10 @@
 #'   `c(bmi, wellbeing_score)` or `starts_with("life_sat")`). The exposure
 #'   is not part of the selection: `everything()` and the other helpers
 #'   skip it, and naming it is an error. For `method = "coxph"`, a named
-#'   list of `Surv()` expressions: see *Survival outcomes*. Or a named
-#'   list of fitted models: see *Models fitted beforehand*.
+#'   list of `Surv()` expressions: see
+#'   `r spicy:::.sec_link("Survival outcomes")`. Or a named
+#'   list of fitted models: see
+#'   `r spicy:::.sec_link("Models fitted beforehand")`.
 #' @param exposure The exposure column (unquoted name, tidyselect): numeric,
 #'   logical, a factor or a character column. With fitted models, the
 #'   name of a term of every model, unquoted or as a string.
@@ -182,15 +192,15 @@
 #' @param method The model fitted for every outcome: `"lm"` (default),
 #'   `"glm"` or `"coxph"` (requires the `survival` package, and outcomes
 #'   given as a named list of `Surv()`). Not combined with a list of
-#'   families. See *Which model for which outcome*.
+#'   families. See `r spicy:::.sec_link("Which model for which outcome")`.
 #' @param family The family of the glm: one family for every outcome
 #'   (default `binomial()`, used when `method = "glm"`; typing a family
 #'   alone selects `glm()`), or a named list giving a family to some
-#'   outcomes, the others fitted by `lm()`. See *Which model for which
-#'   outcome*.
+#'   outcomes, the others fitted by `lm()`. See
+#'   `r spicy:::.sec_link("Which model for which outcome")`.
 #' @param complete_cases Logical, default `FALSE`. `TRUE` fits every
 #'   model on the rows complete on all the outcomes, the exposure and the
-#'   covariates. See *Sample sizes*.
+#'   covariates. See `r spicy:::.sec_link("Sample sizes")`.
 #' @param weights Optional weights: one numeric column of `data`,
 #'   unquoted, as a string, or as a string held in an object
 #'   (`weights = w`, `weights = "w"`, `weights = all_of(wcol)`), given to
@@ -198,17 +208,17 @@
 #'   model. The column is not part of the `outcomes`, `exposure` or
 #'   `covariates`. A vector that is no column of `data` is an error: add
 #'   it to `data` first, since each model's call names the column. See
-#'   *Weights*.
+#'   `r spicy:::.sec_link("Weights")`.
 #' @param p_adjust The adjustment of the p-values for multiple testing,
 #'   across the exposure rows of all the models: `"holm"` (default),
 #'   `"none"`, or any other method of [stats::p.adjust()]. See
-#'   *Multiplicity*.
+#'   `r spicy:::.sec_link("Multiplicity")`.
 #' @param show_columns Passed to [table_regression()]. Default
 #'   `c("n", "b", "ci", "p")`; `"n"` is the sample size of each model.
 #'   `"r2"` and `"adj_r2"` give each outcome's own model R-squared (linear
 #'   models), next to its n. The AME columns and `"none"` are refused.
 #' @param show_intercept Display the `(Intercept)` row of each model?
-#'   Default `FALSE`. See *Intercepts*.
+#'   Default `FALSE`. See `r spicy:::.sec_link("Intercepts")`.
 #' @param labels How the variables are named: an outcome in its row or at
 #'   the head of its block, the exposure in the title and on its rows, a
 #'   covariate in the note. The four forms of [table_regression()]:

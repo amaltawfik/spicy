@@ -16,7 +16,8 @@
 #' \describe{
 #'   \item{`show_components`}{`FALSE` omits the `Precision` block.}
 #'   \item{`vcov`, `cluster`}{`r spicy:::.render_family_arg("Beta regression", "vcov")`
-#'     See *Standard errors, degrees of freedom and intervals*.}
+#'     See
+#'     `r spicy:::.sec_link("Standard errors, degrees of freedom and intervals")`.}
 #'   \item{`ci_method`}{`r spicy:::.render_family_arg("Beta regression", "ci_method")`}
 #'   \item{`df`}{`r spicy:::.render_family_arg("Beta regression", "df")`}
 #'   \item{`standardized`}{`r spicy:::.render_family_arg("Beta regression", "standardized")`}
@@ -27,7 +28,7 @@
 #'     model.}
 #'   \item{`show_columns`}{`r spicy:::.render_family_arg("Beta regression", "show_columns")`}
 #'   \item{`show_fit_stats`}{`r spicy:::.render_family_arg("Beta regression", "show_fit_stats")`
-#'     See *Fit statistics*.}
+#'     See `r spicy:::.sec_link("Fit statistics")`.}
 #'   \item{`nested`}{`r spicy:::.render_family_arg("Beta regression", "nested")`
 #'     The test is the likelihood-ratio test, or a Wald test under
 #'     `vcov = "CR1"`.}
@@ -54,6 +55,7 @@
 #' proportion.
 #'
 #' @section Standard errors, degrees of freedom and intervals:
+#' `r spicy:::.sec_anchor("Standard errors, degrees of freedom and intervals")`
 #' The coefficients are tested by Wald z. `"CR1"` comes from
 #' [sandwich::vcovCL()]: the CR0 sandwich scaled by
 #' \eqn{G/(G-1)}{G/(G-1)}, `G` the number of clusters. Under `"CR1"`, a
@@ -61,6 +63,7 @@
 #' coefficients on the robust matrix.
 #'
 #' @section Fit statistics:
+#' `r spicy:::.sec_anchor("Fit statistics")`
 #' By default the table shows
 #' `r spicy:::.render_fit_stats_default("betareg")`, with `"phi"` after `n`
 #' when the precision is constant. `"pseudo_r2_ferrari"`, the

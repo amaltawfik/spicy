@@ -67,6 +67,7 @@
 #'
 #' # Groups and models
 #'
+#' `r spicy:::.sec_anchor("Groups and models")`
 #' `model` selects a group of `by` in every table, by its label or its
 #' position, wherever the table sets the groups out: the column
 #' spanners of [table_categorical()], [table_categorical_svy()] and
@@ -196,7 +197,8 @@
 #'   models (`"M1"`, and the equations `"outcome"` and `"selection"` of a
 #'   selection model alone, in any case; beside another class, the
 #'   identifier of the model and the equation, `"Heckman: outcome"`), so
-#'   a call survives the language of the table. See *Groups and models*.
+#'   a call survives the language of the table. See
+#'   `r spicy:::.sec_link("Groups and models")`.
 #'
 #' @return A character scalar.
 #'

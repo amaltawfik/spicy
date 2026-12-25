@@ -31,8 +31,8 @@
 #' @section Arguments:
 #' \describe{
 #'   \item{`vcov`, `cluster`}{`r spicy:::.render_family_arg("Generalized linear", "vcov")`
-#'     `"classical"` alone is the variance of the fit. See *Standard errors,
-#'     degrees of freedom and intervals*.}
+#'     `"classical"` alone is the variance of the fit. See
+#'     `r spicy:::.sec_link("Standard errors, degrees of freedom and intervals")`.}
 #'   \item{`ci_method`}{`r spicy:::.render_family_arg("Generalized linear", "ci_method")`
 #'     `"profile"` gives the profile-likelihood intervals of a `glm`. A
 #'     `logistf` fit shows the profile intervals it computed under `"wald"`
@@ -41,18 +41,20 @@
 #'   \item{`standardized`}{`r spicy:::.render_family_arg("Generalized linear", "standardized")`
 #'     The outcome is not standardized, except under `"pseudo"`, which uses
 #'     the latent outcome of a binomial model and gives no value for another
-#'     family, with a warning. See *Standardized coefficients* in
+#'     family, with a warning. See
+#'     `r spicy:::.sec_link("Standardized coefficients", "table_regression")` in
 #'     [table_regression()].}
 #'   \item{`exponentiate`}{`r spicy:::.render_family_arg("Generalized linear", "exponentiate")`
-#'     See *Exponentiated coefficients*.}
+#'     See `r spicy:::.sec_link("Exponentiated coefficients")`.}
 #'   \item{`show_columns`}{`r spicy:::.render_family_arg("Generalized linear", "show_columns")`}
 #'   \item{`show_fit_stats`}{`r spicy:::.render_family_arg("Generalized linear", "show_fit_stats")`
-#'     See *Fit statistics*.}
+#'     See `r spicy:::.sec_link("Fit statistics")`.}
 #'   \item{`nested`}{`r spicy:::.render_family_arg("Generalized linear", "nested")`
 #'     The added terms are tested by a likelihood-ratio chi-square, or by an
 #'     F when the dispersion is estimated, and by a Wald test under a robust
-#'     `vcov`. See *Hierarchical (nested) model comparison* in
-#'     [table_regression()].}
+#'     `vcov`. See
+#'     `r spicy:::.sec_link("Hierarchical (nested) model comparison", "table_regression")`
+#'     in [table_regression()].}
 #' }
 #'
 #' @section Engines:
@@ -91,9 +93,10 @@
 #' **Events.** `"n_events"` shows the events and the total of each level
 #' (`130/598`) for a binomial `glm`, bias-reduced or not.
 #'
-#' **Fit statistics.** See *Fit statistics* below.
+#' **Fit statistics.** See `r spicy:::.sec_link("Fit statistics")` below.
 #'
 #' @section Exponentiated coefficients:
+#' `r spicy:::.sec_anchor("Exponentiated coefficients")`
 #' Under `exponentiate = TRUE` the family and the link give the header:
 #'
 #' | Family | Link | Header |
@@ -113,6 +116,7 @@
 #' exponentiated intercept estimates, such as the baseline odds.
 #'
 #' @section Standard errors, degrees of freedom and intervals:
+#' `r spicy:::.sec_anchor("Standard errors, degrees of freedom and intervals")`
 #' The B and the AME of a `glm` or `glm.nb` fit share the same reference
 #' distribution:
 #' \itemize{
@@ -147,10 +151,12 @@
 #' the two conventions differ slightly.
 #'
 #' For the marginal effects of a `glm()` under a clustered variance, see
-#' *Marginal effects under a clustered variance* in the article
+#' [Marginal effects under a clustered variance](https://amaltawfik.github.io/spicy/articles/table-regression-robust.html#marginal-effects-under-a-clustered-variance)
+#' in the article
 #' [Robust, IV, quantile and panel regression tables](https://amaltawfik.github.io/spicy/articles/table-regression-robust.html).
 #'
 #' @section Fit statistics:
+#' `r spicy:::.sec_anchor("Fit statistics")`
 #' A `glm` shows by default n, the \eqn{R^2}{R^2} of its family and the
 #' AIC. That \eqn{R^2}{R^2} is Tjur's and McFadden's for a logit on a
 #' binary outcome, McFadden's for the other binomial models and for Poisson
@@ -161,7 +167,9 @@
 #' `"alpha"`, 1 / theta, is given on request. The dispersion rows of the
 #' count models are described in [table_regression_counts]. Nagelkerke's
 #' \eqn{R^2}{R^2} is given on request for the models with McFadden's.
-#' See *R-squared of glm and categorical models* in [table_regression()],
+#' See
+#' `r spicy:::.sec_link("R-squared of glm and categorical models", "table_regression")`
+#' in [table_regression()],
 #' and [table_regression_tokens] for every token of each class.
 #'
 #' @section Firth and bias-reduced regression:

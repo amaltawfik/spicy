@@ -57,8 +57,9 @@
 #'   (all three columns share one missing definition). If `FALSE`,
 #'   they count as valid. Either way, the declared codes remain listed
 #'   in `Values` (with their value labels when declared): a codebook
-#'   documents the full coding scheme. See the "Declared missing
-#'   values" section of [freq()].
+#'   documents the full coding scheme. See the
+#'   `r spicy:::.sec_link("Declared missing values", "freq")`
+#'   section of [freq()].
 #'
 #' @inheritSection freq Declared missing values
 #'

@@ -30,9 +30,10 @@
 #'     the log link.}
 #'   \item{`show_columns`}{`r spicy:::.render_family_arg("Survey-weighted", "show_columns")`}
 #'   \item{`show_fit_stats`}{`r spicy:::.render_family_arg("Survey-weighted", "show_fit_stats")`
-#'     On request, `"eff_p"` and `"concordance"`; see *Fit statistics*.}
+#'     On request, `"eff_p"` and `"concordance"`; see
+#'     `r spicy:::.sec_link("Fit statistics")`.}
 #'   \item{`nested`}{`r spicy:::.render_family_arg("Survey-weighted", "nested")`
-#'     See *What is refused, and why*.}
+#'     See `r spicy:::.sec_link("What is refused, and why")`.}
 #' }
 #'
 #' @section Engines:
@@ -73,6 +74,8 @@
 #' distribution, and so do the average marginal effects.
 #'
 #' @section Fit statistics:
+#' `r spicy:::.sec_anchor("Fit statistics")`
+#'
 #' \itemize{
 #'   \item `"aic"`: `svyglm` keeps an `AIC` row. survey's
 #'     `extractAIC.svyglm` computes the design-based AIC of Lumley & Scott
@@ -85,6 +88,8 @@
 #' }
 #'
 #' @section What is refused, and why:
+#' `r spicy:::.sec_anchor("What is refused, and why")`
+#'
 #' \itemize{
 #'   \item Every model-derived variance (`HC*`, `CR*`, `"bootstrap"`,
 #'     `"jackknife"`). The design is the variance authority: the fit's

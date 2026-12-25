@@ -130,7 +130,8 @@
 #' @inheritParams table_outcome
 #' @inheritParams table_continuous_svy
 #'
-#' @return Depends on `output`, as in [table_outcome()]:
+#' @return `r spicy:::.sec_anchor("Value")`
+#'   Depends on `output`, as in [table_outcome()]:
 #' \itemize{
 #'   \item `"default"`: a `spicy_outcome_svy_table` (a `data.frame`
 #'     subclass, with the parent class `"spicy_table"`), printed when the

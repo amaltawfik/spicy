@@ -37,7 +37,8 @@ are listed below.
 
 \describe{
 \item{\code{vcov}, \code{cluster}}{\code{"classical"} only (the fit's own).
-See \emph{Standard errors, degrees of freedom and intervals}.}
+See
+\ifelse{html}{\out{<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>}}{\emph{Standard errors, degrees of freedom and intervals}}.}
 \item{\code{ci_method}}{\code{"wald"} only.}
 \item{\code{df}}{\code{Inf}, a number, \code{"clusters"} (fit by clusters).
 \code{"clusters"} is \code{G - 1} on the clusters of the fit.}
@@ -56,9 +57,9 @@ A \code{df} given as a number fills \code{"df"} where the tests are z tests.
 The VIF is that of the variance under the working correlation.}
 \item{\code{show_fit_stats}}{The rows shown by default: \code{"nobs"}, \code{"n_groups"}, \code{"max_cluster_size"}.
 The other tokens are on \link{table_regression_tokens}.
-See \emph{Fit statistics}.}
+See \ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{Fit statistics}}.}
 \item{\code{nested}}{Refused.
-See \emph{What is refused, and why}.}
+See \ifelse{html}{\out{<a href="#sec-what-is-refused-and-why">What is refused, and why</a>}}{\emph{What is refused, and why}}.}
 }
 }
 
@@ -86,6 +87,7 @@ errors and the variable that holds the clusters.
 
 \section{Standard errors, degrees of freedom and intervals}{
 
+\if{html}{\out{<a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>}}
 GEE is robust by construction: the fit's own sandwich (or jackknife)
 standard errors, chosen by geeglm's \verb{std.err =} option and clustered on
 its \verb{id =}, are the displayed inference. The tests are Wald z.
@@ -93,6 +95,7 @@ its \verb{id =}, are the displayed inference. The tests are Wald z.
 
 \section{Fit statistics}{
 
+\if{html}{\out{<a id="sec-fit-statistics" style="scroll-margin-top: 5em"></a>}}
 By default the table reports the cluster structure,
 \code{c("nobs", "n_groups", "max_cluster_size")}: n, \verb{Groups (<id>)} and
 the size of the largest cluster. On request, \code{"qic"} and \code{"qicu"} give
@@ -101,6 +104,8 @@ dispersion parameter. See \link{table_regression_tokens}.
 }
 
 \section{What is refused, and why}{
+
+\if{html}{\out{<a id="sec-what-is-refused-and-why" style="scroll-margin-top: 5em"></a>}}
 
 \itemize{
 \item \verb{HC*}, \verb{CR*}, the resamplers and \code{cluster}, with a pointer to
@@ -126,7 +131,9 @@ estimating equations. \emph{Biometrics}, 57(1), 120-125.
 the other families; \link{table_regression_mixed} for subject-specific
 models; the
 \href{https://amaltawfik.github.io/spicy/articles/table-regression-gee.html}{GEE regression tables}
-article, and the population-averaged section of the
+article, and the section
+\href{https://amaltawfik.github.io/spicy/articles/table-regression-mixed.html#population-averaged-alternatives-gee}{Population-averaged alternatives: GEE}
+of the
 \href{https://amaltawfik.github.io/spicy/articles/table-regression-mixed.html}{Mixed-effects regression tables}
 article for the contrast with subject-specific mixed models.
 }

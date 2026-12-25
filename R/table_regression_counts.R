@@ -31,7 +31,8 @@
 #' models:
 #' \describe{
 #'   \item{`vcov`, `cluster`}{`r spicy:::.render_family_arg("Counts, two-part", "vcov")`
-#'     See *Standard errors, degrees of freedom and intervals*.}
+#'     See
+#'     `r spicy:::.sec_link("Standard errors, degrees of freedom and intervals")`.}
 #'   \item{`ci_method`}{`r spicy:::.render_family_arg("Counts, two-part", "ci_method")`}
 #'   \item{`df`}{`r spicy:::.render_family_arg("Counts, two-part", "df")`}
 #'   \item{`standardized`}{`r spicy:::.render_family_arg("Counts, two-part", "standardized")`}
@@ -41,10 +42,11 @@
 #'     components). Probit, cauchit and cloglog zero links, and count-type
 #'     hurdle zero parts, stay on the link scale, and the note says so.}
 #'   \item{`show_columns`}{`r spicy:::.render_family_arg("Counts, two-part", "show_columns")`
-#'     The AME is that of the overall expected count; see *What the table
-#'     shows*.}
+#'     The AME is that of the overall expected count; see
+#'     `r spicy:::.sec_link("What the table shows")`.}
 #'   \item{`show_fit_stats`}{`r spicy:::.render_family_arg("Counts, two-part", "show_fit_stats")`
-#'     The dispersion rows are described under *Fit statistics*.}
+#'     The dispersion rows are described under
+#'     `r spicy:::.sec_link("Fit statistics")`.}
 #'   \item{`nested`}{`r spicy:::.render_family_arg("Counts, two-part", "nested")`
 #'     The test is the likelihood-ratio test, or a Wald test under
 #'     `vcov = "CR1"`.}
@@ -63,6 +65,7 @@
 #' `subset(table_regression_models(), family == "Counts, two-part")`.
 #'
 #' @section What the table shows:
+#' `r spicy:::.sec_anchor("What the table shows")`
 #' **Count rows.** One row per coefficient of the count component. Under
 #' `exponentiate = TRUE` they are rate ratios of the count process: for
 #' `zeroinfl`, the rate among units not in the structural-zero class; for
@@ -94,6 +97,7 @@
 #' since the combined effect includes them.
 #'
 #' @section Standard errors, degrees of freedom and intervals:
+#' `r spicy:::.sec_anchor("Standard errors, degrees of freedom and intervals")`
 #' The coefficients of both components are tested by Wald z.
 #'
 #' `"CR1"` for Poisson and geometric `pscl` fits comes from
@@ -114,6 +118,7 @@
 #' [table_regression_mixed].
 #'
 #' @section Fit statistics:
+#' `r spicy:::.sec_anchor("Fit statistics")`
 #' The dispersion of a negative-binomial fit is a fit-statistic row of the
 #' default table: `"theta"` for NB2 fits, among them `zeroinfl` and
 #' `hurdle` with `dist = "negbin"`, whose theta is that of the count part;
@@ -127,7 +132,8 @@
 #'   \item `HC*`: the `pscl` fits have no hat values, so the HC
 #'     machinery of \pkg{sandwich} fails on them.
 #'   \item A robust `vcov` for a `pscl` fit with a negative-binomial part
-#'     (see above).
+#'     (see
+#'     `r spicy:::.sec_link("Standard errors, degrees of freedom and intervals")`).
 #'   \item `"CR0"`, `"CR2"`, `"CR3"`, `"bootstrap"` and `"jackknife"` for
 #'     the `pscl` fits: `"CR1"` is their one robust estimator.
 #'   \item `standardized`, for `zeroinfl` and `hurdle`.

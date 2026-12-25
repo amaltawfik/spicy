@@ -12,7 +12,8 @@
 #' Robust regression by M- and MM-estimation, which resists outlying
 #' observations, is on this page. The robust standard errors of an `lm`
 #' fit are the `vcov` argument, and those of an `lm_robust` fit are chosen
-#' at the fit (see *Robust standard errors of estimatr*). Other models have
+#' at the fit (see `r spicy:::.sec_link("Robust standard errors of estimatr")`).
+#' Other models have
 #' their own pages: instrumental variables ([table_regression_iv]),
 #' quantile regression ([table_regression_quantile]), panel and
 #' fixed-effects models ([table_regression_panel]) and tobit models
@@ -28,13 +29,14 @@
 #' @section Arguments:
 #' \describe{
 #'   \item{`vcov`, `cluster`}{`r spicy:::.render_family_arg("Linear", "vcov")`
-#'     `"classical"` alone is the variance of the fit. See *Standard errors,
-#'     degrees of freedom and intervals*.}
+#'     `"classical"` alone is the variance of the fit. See
+#'     `r spicy:::.sec_link("Standard errors, degrees of freedom and intervals")`.}
 #'   \item{`ci_method`}{`r spicy:::.render_family_arg("Linear", "ci_method")`}
 #'   \item{`df`}{`r spicy:::.render_family_arg("Linear", "df")`}
 #'   \item{`standardized`}{`r spicy:::.render_family_arg("Linear", "standardized")`
 #'     `"pseudo"` is refused (`spicy_invalid_input`): it rests on the link
-#'     of a generalized linear model. See *Standardized coefficients* in
+#'     of a generalized linear model. See
+#'     `r spicy:::.sec_link("Standardized coefficients", "table_regression")` in
 #'     [table_regression()].}
 #'   \item{`exponentiate`}{`r spicy:::.render_family_arg("Linear", "exponentiate")`
 #'     The coefficients are differences, not logarithms of a ratio. In a
@@ -42,9 +44,9 @@
 #'     alone.}
 #'   \item{`show_columns`}{`r spicy:::.render_family_arg("Linear", "show_columns")`}
 #'   \item{`show_fit_stats`}{`r spicy:::.render_family_arg("Linear", "show_fit_stats")`
-#'     See *Fit statistics*.}
+#'     See `r spicy:::.sec_link("Fit statistics")`.}
 #'   \item{`nested`}{`r spicy:::.render_family_arg("Linear", "nested")`
-#'     See *Hierarchical comparison*.}
+#'     See `r spicy:::.sec_link("Hierarchical comparison")`.}
 #' }
 #'
 #' @section Engines:
@@ -80,9 +82,10 @@
 #' **Collinearity.** `"vif"` gives the variance inflation factor of each
 #' term, whatever `vcov`. See [table_regression_tokens].
 #'
-#' **Fit statistics.** See *Fit statistics* below.
+#' **Fit statistics.** See `r spicy:::.sec_link("Fit statistics")` below.
 #'
 #' @section Standard errors, degrees of freedom and intervals:
+#' `r spicy:::.sec_anchor("Standard errors, degrees of freedom and intervals")`
 #' The B and the AME of an `lm` share the same reference distribution:
 #' \itemize{
 #'   \item `"classical"` and `"HC0"` to `"HC5"`: t on the residual degrees
@@ -109,14 +112,17 @@
 #' and [table_regression_panel]).
 #'
 #' @section Hierarchical comparison:
+#' `r spicy:::.sec_anchor("Hierarchical comparison")`
 #' `nested = TRUE` adds the change in \eqn{R^2}{R^2}, the F test of the
 #' added terms and its p-value for a sequence of `lm` or `ols` fits. Under a
 #' robust or resampled `vcov` the test is the Wald test of the added
 #' coefficients on that matrix. A sequence that holds an `rlm`, an `lmrob`
-#' or an `lm_robust` fit is refused. See *Hierarchical (nested) model
-#' comparison* in [table_regression()].
+#' or an `lm_robust` fit is refused. See
+#' `r spicy:::.sec_link("Hierarchical (nested) model comparison", "table_regression")`
+#' in [table_regression()].
 #'
 #' @section Fit statistics:
+#' `r spicy:::.sec_anchor("Fit statistics")`
 #' By default `lm` shows
 #' `r spicy:::.render_fit_stats_default("lm")`, `ols`
 #' `r spicy:::.render_fit_stats_default("ols")`, `lm_robust`
@@ -128,6 +134,7 @@
 #' class is on [table_regression_tokens].
 #'
 #' @section Robust standard errors of estimatr:
+#' `r spicy:::.sec_anchor("Robust standard errors of estimatr")`
 #' An `estimatr::lm_robust()` fit is a least-squares fit that carries the
 #' variance it was computed with, estimatr's `se_type =`, and spicy never
 #' overwrites it: the table reports it unchanged. A `vcov` request other

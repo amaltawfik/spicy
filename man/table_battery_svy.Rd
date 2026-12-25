@@ -62,8 +62,9 @@ removed: 2 for sex."); a \code{by} that no observation holds is an error
 
 \item{levels}{The scale: the levels to show, in the order of the
 columns, as in \code{\link[=table_battery]{table_battery()}}. \code{NULL} (the default) reads the
-scale from the items, under the rules of the section \emph{Items and
-levels} of \code{\link[=table_battery]{table_battery()}}. Given, \code{levels} is the scale: a level
+scale from the items, under the rules of the section
+\ifelse{html}{\out{<a href="table_battery.html#sec-items-and-levels">Items and levels</a>}}{\emph{Items and levels}}
+of \code{\link[=table_battery]{table_battery()}}. Given, \code{levels} is the scale: a level
 that no item holds shows at 0, and any other answer is left out of
 the domain, and the note names it.}
 
@@ -144,7 +145,9 @@ every output. Ignored without \code{by}, with a warning when \code{TRUE}.}
 applied to the family of the items tested: \code{"holm"} (the default),
 \code{"none"}, or another method of \code{\link[stats:p.adjust]{stats::p.adjust()}} (\code{"hochberg"},
 \code{"hommel"}, \code{"bonferroni"}, \code{"BH"} / \code{"fdr"}, \code{"BY"}). See the
-section \emph{Multiple-comparison adjustment} of \code{\link[=table_battery]{table_battery()}}.
+section
+\ifelse{html}{\out{<a href="table_battery.html#sec-multiple-comparison-adjustment">Multiple-comparison adjustment</a>}}{\emph{Multiple-comparison adjustment}}
+of \code{\link[=table_battery]{table_battery()}}.
 Typing it when the table has no test to adjust (no \code{by}, or
 \code{p_value = FALSE}) is an error.}
 
@@ -214,8 +217,9 @@ convention.}
 \item{decimal_mark}{The decimal mark, a single character: \code{"."} (the
 default) or \code{","} in most styles; the Lancet style of
 \code{\link[=spicy_style]{spicy_style()}} uses the middle dot. In the Excel sheet, a cell of one
-number shows the decimal separator of the reader's Excel (\emph{Excel
-output} in \link{spicy-package}).}
+number shows the decimal separator of the reader's Excel
+(\ifelse{html}{\out{<a href="spicy-package.html#sec-excel-output">Excel output</a>}}{\emph{Excel output}}
+in \link{spicy-package}).}
 
 \item{align}{Horizontal alignment of the numeric columns in the console
 and in the rendered outputs: \code{"decimal"} (the default), \code{"center"},

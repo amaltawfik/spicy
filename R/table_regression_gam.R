@@ -17,7 +17,7 @@
 #' \describe{
 #'   \item{`vcov`, `cluster`}{`r spicy:::.render_family_arg("Additive", "vcov")`
 #'     `"classical"` is the Bayesian posterior covariance mgcv reports. See
-#'     *Standard errors, degrees of freedom and intervals*.}
+#'     `r spicy:::.sec_link("Standard errors, degrees of freedom and intervals")`.}
 #'   \item{`ci_method`}{`r spicy:::.render_family_arg("Additive", "ci_method")`}
 #'   \item{`df`}{`r spicy:::.render_family_arg("Additive", "df")`
 #'     `"residual"` is `n` less the effective degrees of freedom. The rows
@@ -26,7 +26,7 @@
 #'   \item{`exponentiate`}{`r spicy:::.render_family_arg("Additive", "exponentiate")`}
 #'   \item{`show_columns`}{`r spicy:::.render_family_arg("Additive", "show_columns")`}
 #'   \item{`show_fit_stats`}{`r spicy:::.render_family_arg("Additive", "show_fit_stats")`
-#'     See *Fit statistics*.}
+#'     See `r spicy:::.sec_link("Fit statistics")`.}
 #'   \item{`nested`}{`r spicy:::.render_family_arg("Additive", "nested")`
 #'     The test is the likelihood-ratio test, or a Wald test under
 #'     `vcov = "CR1"`. The note says that the likelihood-ratio test is
@@ -66,9 +66,10 @@
 #' **AME.** The AME columns give one effect for a variable that enters
 #' through a smooth term, on a row of its own.
 #'
-#' **Fit statistics.** See *Fit statistics* below.
+#' **Fit statistics.** See `r spicy:::.sec_link("Fit statistics")` below.
 #'
 #' @section Standard errors, degrees of freedom and intervals:
+#' `r spicy:::.sec_anchor("Standard errors, degrees of freedom and intervals")`
 #' The coefficients are tested by t on the residual df when the dispersion
 #' is estimated (gaussian, Gamma) and by z when it is fixed (binomial,
 #' Poisson).
@@ -82,6 +83,7 @@
 #' coefficients.
 #'
 #' @section Fit statistics:
+#' `r spicy:::.sec_anchor("Fit statistics")`
 #' A GAM shows the \eqn{R^2}{R^2} rows of the `glm()` of its family and
 #' link, computed by the same rules and with the same defaults: Tjur's then
 #' McFadden's for a logit on a binary outcome, McFadden's for the other
@@ -105,8 +107,9 @@
 #' mgcv reports only an adjusted \eqn{R^2}{R^2}: it is the `"adj_r2"` row of
 #' a GAM, shown on request, in a table of GAMs or beside an `lm()`. The
 #' `"r2"` row of a GAM is dashed beside other models, and refused for a
-#' table of GAMs. The measures are defined in *R-squared of glm and
-#' categorical models* in [table_regression()].
+#' table of GAMs. The measures are defined in
+#' `r spicy:::.sec_link("R-squared of glm and categorical models", "table_regression")`
+#' in [table_regression()].
 #'
 #' @section What is refused, and why:
 #' \itemize{

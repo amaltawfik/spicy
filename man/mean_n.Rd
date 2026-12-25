@@ -61,7 +61,8 @@ If \code{TRUE}, prints a message about non-numeric columns excluded.}
 \item{user_na}{Logical. If \code{TRUE} (the default), declared missing
 values count as missing, both in the computed summary and in the
 \code{min_valid} valid-count gate. If \code{FALSE}, the declared codes are
-treated as ordinary numbers. See the "Declared missing values"
+treated as ordinary numbers. See the
+\ifelse{html}{\out{<a href="freq.html#sec-declared-missing-values">Declared missing values</a>}}{\emph{Declared missing values}}
 section of \code{\link[=freq]{freq()}}.}
 }
 \value{
@@ -81,6 +82,7 @@ an explicit \code{data} argument, the current data context is used.
 \section{Declared missing values}{
 
 
+\if{html}{\out{<a id="sec-declared-missing-values" style="scroll-margin-top: 5em"></a>}}
 Survey files imported with \strong{haven} often carry \emph{declared missing
 values}: codes such as \verb{8 = Don't know} or \code{9 = Refused} that the
 source file marks as missing while keeping them distinct from a

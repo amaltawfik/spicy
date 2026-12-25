@@ -70,15 +70,18 @@
 #'   every output. Ignored without `by`, with a warning when `TRUE`.
 #' @param levels The scale: the levels to show, in the order of the
 #'   columns, as in [table_battery()]. `NULL` (the default) reads the
-#'   scale from the items, under the rules of the section *Items and
-#'   levels* of [table_battery()]. Given, `levels` is the scale: a level
+#'   scale from the items, under the rules of the section
+#'   `r spicy:::.sec_link("Items and levels", "table_battery")`
+#'   of [table_battery()]. Given, `levels` is the scale: a level
 #'   that no item holds shows at 0, and any other answer is left out of
 #'   the domain, and the note names it.
 #' @param p_adjust Multiple-comparison adjustment of the `p` column,
 #'   applied to the family of the items tested: `"holm"` (the default),
 #'   `"none"`, or another method of [stats::p.adjust()] (`"hochberg"`,
 #'   `"hommel"`, `"bonferroni"`, `"BH"` / `"fdr"`, `"BY"`). See the
-#'   section *Multiple-comparison adjustment* of [table_battery()].
+#'   section
+#'   `r spicy:::.sec_link("Multiple-comparison adjustment", "table_battery")`
+#'   of [table_battery()].
 #'   Typing it when the table has no test to adjust (no `by`, or
 #'   `p_value = FALSE`) is an error.
 #' @param note The table note. `NULL` (the default) builds it, opening

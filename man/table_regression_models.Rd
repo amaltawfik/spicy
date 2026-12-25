@@ -65,13 +65,15 @@ regression) \code{selection} fit, the \code{lme} and \code{gam} parts of a
 wrappers. The low-level \code{mmrm::fit_mmrm()} fit and the other
 estimators of plm (\code{pgmm}, \code{pvcm}, \code{pggls}, \code{pcce}, \code{pmg}) are
 refused by name too. For some of them \code{fallback} builds the table from
-the output of broom or parameters: see \emph{Classes without a table of
-their own} in \code{\link[=table_regression]{table_regression()}}.
+the output of broom or parameters: see
+\ifelse{html}{\out{<a href="table_regression.html#sec-classes-without-a-table-of-their-own">Classes without a table of their own</a>}}{\emph{Classes without a table of their own}}
+in \code{\link[=table_regression]{table_regression()}}.
 
 A model fitted on multiply imputed data (\code{with()} of mice or mitml) is
 pooled when its fits are of one of these classes:
 \code{lm}, \code{glm}, \code{negbin}, \code{polr}, \code{multinom}, \code{coxph}, \code{lmerMod}, \code{lmerModLmerTest}, \code{glmerMod}. See
-\emph{Models fitted on imputed data} in \code{\link[=table_regression]{table_regression()}}.
+\ifelse{html}{\out{<a href="table_regression.html#sec-models-fitted-on-imputed-data">Models fitted on imputed data</a>}}{\emph{Models fitted on imputed data}}
+in \code{\link[=table_regression]{table_regression()}}.
 }
 \section{Supported classes}{
 \tabular{lllllll}{
@@ -132,12 +134,14 @@ what they estimate (\verb{per category} for ordinal models, \verb{per outcome}
 for multinomial models, \code{yes (draws)} for Bayesian fits). Exponentiate:
 what \code{exponentiate = TRUE} gives. Blocks: the labeled blocks of rows the
 class adds below its coefficients. vcov: the values of \code{vcov} the class
-accepts; see \emph{Robust SE availability by model class} in
-\code{\link[=table_regression]{table_regression()}}.
+accepts; see
+\ifelse{html}{\out{<a href="table_regression.html#sec-robust-se-availability-by-model-class">Robust SE availability by model class</a>}}{\emph{Robust SE availability by model class}}
+in \code{\link[=table_regression]{table_regression()}}.
 }
 
 \section{Pages by model family}{
 
+\if{html}{\out{<a id="sec-pages-by-model-family" style="scroll-margin-top: 5em"></a>}}
 \itemize{
 \item \link{table_regression_lm}: \code{lm}, \code{rlm}, \code{lmrob}, \code{ols} and \code{lm_robust} fits.
 \item \link{table_regression_glm}: \code{glm}, \code{negbin}, \code{brglmFit}, \code{logistf}, \code{flic}, \code{flac}, \code{glmrob}, \code{Glm} and \code{lrm} fits.
@@ -189,8 +193,9 @@ table_regression_models()
 subset(table_regression_models(), family == "Mixed effects")
 }
 \seealso{
-\code{\link[=table_regression]{table_regression()}}; the family pages listed under \emph{Pages by
-model family}; \link{table_regression_tokens} for the tokens of
+\code{\link[=table_regression]{table_regression()}}; the family pages listed under
+\ifelse{html}{\out{<a href="#sec-pages-by-model-family">Pages by model family</a>}}{\emph{Pages by model family}};
+\link{table_regression_tokens} for the tokens of
 \code{show_columns} and \code{show_fit_stats}; the
 \href{https://amaltawfik.github.io/spicy/articles/table-regression-supported-models.html}{Supported models}
 and

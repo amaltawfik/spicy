@@ -17,7 +17,8 @@
 #' @section Arguments:
 #' \describe{
 #'   \item{`vcov`, `cluster`}{`r spicy:::.render_family_arg("Population-averaged (GEE)", "vcov")`
-#'     See *Standard errors, degrees of freedom and intervals*.}
+#'     See
+#'     `r spicy:::.sec_link("Standard errors, degrees of freedom and intervals")`.}
 #'   \item{`ci_method`}{`r spicy:::.render_family_arg("Population-averaged (GEE)", "ci_method")`}
 #'   \item{`df`}{`r spicy:::.render_family_arg("Population-averaged (GEE)", "df")`
 #'     `"clusters"` is `G - 1` on the clusters of the fit.}
@@ -29,9 +30,9 @@
 #'   \item{`show_columns`}{`r spicy:::.render_family_arg("Population-averaged (GEE)", "show_columns")`
 #'     The VIF is that of the variance under the working correlation.}
 #'   \item{`show_fit_stats`}{`r spicy:::.render_family_arg("Population-averaged (GEE)", "show_fit_stats")`
-#'     See *Fit statistics*.}
+#'     See `r spicy:::.sec_link("Fit statistics")`.}
 #'   \item{`nested`}{`r spicy:::.render_family_arg("Population-averaged (GEE)", "nested")`
-#'     See *What is refused, and why*.}
+#'     See `r spicy:::.sec_link("What is refused, and why")`.}
 #' }
 #'
 #' @section Engines:
@@ -50,11 +51,13 @@
 #' errors and the variable that holds the clusters.
 #'
 #' @section Standard errors, degrees of freedom and intervals:
+#' `r spicy:::.sec_anchor("Standard errors, degrees of freedom and intervals")`
 #' GEE is robust by construction: the fit's own sandwich (or jackknife)
 #' standard errors, chosen by geeglm's `std.err =` option and clustered on
 #' its `id =`, are the displayed inference. The tests are Wald z.
 #'
 #' @section Fit statistics:
+#' `r spicy:::.sec_anchor("Fit statistics")`
 #' By default the table reports the cluster structure,
 #' `r spicy:::.render_fit_stats_default("geeglm")`: n, `Groups (<id>)` and
 #' the size of the largest cluster. On request, `"qic"` and `"qicu"` give
@@ -62,6 +65,8 @@
 #' dispersion parameter. See [table_regression_tokens].
 #'
 #' @section What is refused, and why:
+#' `r spicy:::.sec_anchor("What is refused, and why")`
+#'
 #' \itemize{
 #'   \item `HC*`, `CR*`, the resamplers and `cluster`, with a pointer to
 #'     the options of the fit: refit with `std.err =` or `id =`.
@@ -79,7 +84,9 @@
 #'   the other families; [table_regression_mixed] for subject-specific
 #'   models; the
 #'   [GEE regression tables](https://amaltawfik.github.io/spicy/articles/table-regression-gee.html)
-#'   article, and the population-averaged section of the
+#'   article, and the section
+#'   [Population-averaged alternatives: GEE](https://amaltawfik.github.io/spicy/articles/table-regression-mixed.html#population-averaged-alternatives-gee)
+#'   of the
 #'   [Mixed-effects regression tables](https://amaltawfik.github.io/spicy/articles/table-regression-mixed.html)
 #'   article for the contrast with subject-specific mixed models.
 #'

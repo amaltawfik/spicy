@@ -155,7 +155,8 @@ test otherwise; \code{"chisq"} and \code{"fisher"} take one test for every item;
 \code{"n1"} takes the N-1 chi-squared test for an item of a two-group table
 whose expected counts are all at least 1, and Fisher's exact test for
 one with a smaller count. With more groups, \code{"midp"} and \code{"n1"} follow
-\code{"auto"}. The note names the test of each item. See \emph{Tests}.}
+\code{"auto"}. The note names the test of each item. See
+\ifelse{html}{\out{<a href="#sec-tests">Tests</a>}}{\emph{Tests}}.}
 
 \item{p_value}{Logical or \code{NULL}. With \code{by}, \code{NULL} (the default) and
 \code{TRUE} show the item \code{p} column and the global test in the note.
@@ -167,7 +168,7 @@ frame and the \code{p.value} column of the long output included. \code{p_value} 
 \item{global_test}{The global test: \code{"rs2"} (the default), the sum of
 the item chi-squared statistics with the second-order Rao-Scott
 correction; or \code{"bootstrap"}, the same sum referred to its bootstrap
-distribution. See \emph{Tests}.}
+distribution. See \ifelse{html}{\out{<a href="#sec-tests">Tests</a>}}{\emph{Tests}}.}
 
 \item{boot_n}{Number of bootstrap resamples for
 \code{global_test = "bootstrap"}: a positive whole number, as in
@@ -181,7 +182,8 @@ ignored with a warning (class \code{spicy_ignored_arg}).}
 applied to the family of the items tested: \code{"holm"} (the default),
 \code{"none"}, or another method of \code{\link[stats:p.adjust]{stats::p.adjust()}} (\code{"hochberg"},
 \code{"hommel"}, \code{"bonferroni"}, \code{"BH"} / \code{"fdr"}, \code{"BY"}), as in
-\code{\link[=table_categorical]{table_categorical()}}. See \emph{Multiple-comparison adjustment}. Typing it
+\code{\link[=table_categorical]{table_categorical()}}. See
+\ifelse{html}{\out{<a href="#sec-multiple-comparison-adjustment">Multiple-comparison adjustment</a>}}{\emph{Multiple-comparison adjustment}}. Typing it
 when the table has no test to adjust (no \code{by}, or \code{p_value = FALSE})
 is an error.}
 
@@ -247,8 +249,9 @@ convention.}
 \item{decimal_mark}{The decimal mark, a single character: \code{"."} (the
 default) or \code{","} in most styles; the Lancet style of
 \code{\link[=spicy_style]{spicy_style()}} uses the middle dot. In the Excel sheet, a cell of one
-number shows the decimal separator of the reader's Excel (\emph{Excel
-output} in \link{spicy-package}).}
+number shows the decimal separator of the reader's Excel
+(\ifelse{html}{\out{<a href="spicy-package.html#sec-excel-output">Excel output</a>}}{\emph{Excel output}}
+in \link{spicy-package}).}
 
 \item{align}{Horizontal alignment of the numeric columns in the console
 and in the rendered outputs: \code{"decimal"} (the default), \code{"center"},
@@ -458,7 +461,8 @@ and, when the table has a global test,
 \code{test}, \code{statistic}, \code{df}, \code{p.value}, \code{boot_n}, \code{n_items} (the items
 tested), \code{n_groups}, \code{rs_mean} and \code{rs_cv} (the design-effect summary of
 \code{global_test = "rs2"}), and \code{boot_redraws} (the resamples drawn again
-under \code{global_test = "bootstrap"}); see \emph{Tests}. \code{\link[=as_structured]{as_structured()}} reads
+under \code{global_test = "bootstrap"}); see \ifelse{html}{\out{<a href="#sec-tests">Tests</a>}}{\emph{Tests}}.
+\code{\link[=as_structured]{as_structured()}} reads
 the default object, with the same \code{.row_role} and a \code{.variable} of
 \code{"none"} and \code{"no_data"} on the rows of \code{none_row};
 \link[=tidy.spicy_multiresponse_table]{tidy()} reads the items only.
@@ -484,6 +488,7 @@ table (\code{"default"}), a wide or long numeric \code{data.frame}
 \code{"word"}).
 }
 \section{Tests}{
+\if{html}{\out{<a id="sec-tests" style="scroll-margin-top: 5em"></a>}}
 With \code{by}, the table tests multiple marginal independence: that the
 probability of choosing each item is the same in every group. Each
 item gets the Pearson chi-squared statistic of its \eqn{r \times 2}
@@ -509,7 +514,9 @@ With two groups, an item's table is 2x2. \code{test = "midp"} then gives it
 the Fisher mid-p test of Fagerland, Lydersen and Laake (2017, section
 4.4.6), and \code{test = "n1"} the N-1 chi-squared test of Campbell (2007)
 when its expected counts are all at least 1 and Fisher's exact test
-otherwise, both defined under \emph{Tests} in \code{\link[=table_categorical]{table_categorical()}}. With
+otherwise, both defined under
+\ifelse{html}{\out{<a href="table_categorical.html#sec-tests">Tests</a>}}{\emph{Tests}}
+in \code{\link[=table_categorical]{table_categorical()}}. With
 more groups, the items follow \code{"auto"}. An item tested by the mid-p
 test has no statistic (a dash); one tested by the N-1 chi-squared shows
 that statistic, on 1 degree of freedom.
@@ -564,8 +571,9 @@ test. It is random: call \code{\link[=set.seed]{set.seed()}} first to reproduce 
 
 An item chosen by every respondent, or by none, has no test: its \code{p}
 cell shows a dash, it leaves the global test, and the note names it.
-Its row stays. An item with no data in a group (see \emph{Base and missing
-values}) is tested on the groups with data for it, has no test with
+Its row stays. An item with no data in a group (see
+\ifelse{html}{\out{<a href="#sec-base-and-missing-values">Base and missing values</a>}}{\emph{Base and missing values}})
+is tested on the groups with data for it, has no test with
 fewer than two (its \code{p} cell is then blank), and leaves the global
 test, which compares every group on the same items. With fewer than
 two groups holding respondents there is nothing to compare, and the
@@ -574,6 +582,7 @@ statistic, degrees of freedom, and p-value.
 }
 
 \section{Multiple-comparison adjustment}{
+\if{html}{\out{<a id="sec-multiple-comparison-adjustment" style="scroll-margin-top: 5em"></a>}}
 The items of one question form a natural family of tests, read
 together, so the item \code{p} column is adjusted by Holm's method by
 default. In \code{\link[=table_categorical]{table_categorical()}}, each test belongs to a different
@@ -588,6 +597,7 @@ adjusted.
 }
 
 \section{Base and missing values}{
+\if{html}{\out{<a id="sec-base-and-missing-values" style="scroll-margin-top: 5em"></a>}}
 Within the base, a missing indicator counts as not chosen, for the
 percentages and for the tests alike, so the table and its tests
 describe the same respondents: those with at least one non-missing

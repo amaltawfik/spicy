@@ -185,6 +185,7 @@
 #'
 #' # Themes
 #'
+#' `r spicy:::.sec_anchor("Themes")`
 #' ## `"jama"`: JAMA / JAMA Network
 #'
 #' Source: *Instructions for Table Creation*, JAMA Network author
@@ -446,6 +447,7 @@
 #'
 #' # Known gaps
 #'
+#' `r spicy:::.sec_anchor("Known gaps")`
 #' A rule the sources state but this release does not encode:
 #' \itemize{
 #'   \item **significant-figure rounding of estimates** (Epidemiology's
@@ -460,8 +462,8 @@
 #' "95% CI 1.2 to 3.4" rule traces to no BMJ document),
 #' **Econometrica** (verified negative: the official guidelines contain
 #' no numeric table rule), **QJE** (its instructions page could not be
-#' read), **Epidemiology** (see *Known gaps*). Naming any of them would
-#' mean inventing their rules.
+#' read), **Epidemiology** (see `r spicy:::.sec_link("Known gaps")`).
+#' Naming any of them would mean inventing their rules.
 #'
 #' @param base Optional theme to start from (a theme name or another
 #'   `spicy_style`), whose levers the arguments below override. This
@@ -524,7 +526,8 @@
 #'   when the name carries one (*g* = Hedges's *g*); it never explains what
 #'   the quantity measures or how to read it, which belongs to the text.
 #'   `NULL` (the default) follows the rule of the theme in force, the APA
-#'   rule when there is none (see *Themes*). `"all"` defines every
+#'   rule when there is none (see `r spicy:::.sec_link("Themes")`).
+#'   `"all"` defines every
 #'   abbreviation and symbol the table shows, abbreviated words such as Min
 #'   and Max included, except *n*, *N*, *p* and the test statistics (*t*,
 #'   *z*, *F*, \eqn{\chi^2}{chi-squared}), which no style and no journal

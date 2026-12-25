@@ -37,7 +37,8 @@ they take for beta regressions are listed below.
 \describe{
 \item{\code{show_components}}{\code{FALSE} omits the \code{Precision} block.}
 \item{\code{vcov}, \code{cluster}}{\code{"classical"}, \code{"CR1"}.
-See \emph{Standard errors, degrees of freedom and intervals}.}
+See
+\ifelse{html}{\out{<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>}}{\emph{Standard errors, degrees of freedom and intervals}}.}
 \item{\code{ci_method}}{\code{"wald"} only.}
 \item{\code{df}}{\code{Inf}, a number, \code{"clusters"} (vcov by clusters).}
 \item{\code{standardized}}{Refused.}
@@ -54,7 +55,7 @@ model.}
 A \code{df} given as a number fills \code{"df"} where the tests are z tests.}
 \item{\code{show_fit_stats}}{The rows shown by default: \code{"nobs"}, \code{"phi"} (constant precision), \code{"aic"}.
 The other tokens are on \link{table_regression_tokens}.
-See \emph{Fit statistics}.}
+See \ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{Fit statistics}}.}
 \item{\code{nested}}{\code{TRUE} accepted.
 The test is the likelihood-ratio test, or a Wald test under
 \code{vcov = "CR1"}.}
@@ -90,6 +91,7 @@ proportion.
 
 \section{Standard errors, degrees of freedom and intervals}{
 
+\if{html}{\out{<a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>}}
 The coefficients are tested by Wald z. \code{"CR1"} comes from
 \code{\link[sandwich:vcovCL]{sandwich::vcovCL()}}: the CR0 sandwich scaled by
 \eqn{G/(G-1)}{G/(G-1)}, \code{G} the number of clusters. Under \code{"CR1"}, a
@@ -99,6 +101,7 @@ coefficients on the robust matrix.
 
 \section{Fit statistics}{
 
+\if{html}{\out{<a id="sec-fit-statistics" style="scroll-margin-top: 5em"></a>}}
 By default the table shows
 \code{c("nobs", "aic")}, with \code{"phi"} after \code{n}
 when the precision is constant. \code{"pseudo_r2_ferrari"}, the

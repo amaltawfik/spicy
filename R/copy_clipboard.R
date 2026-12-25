@@ -13,8 +13,8 @@
 #' vectors, arrays, tables) are automatically coerced to character
 #' on the way to the clipboard, as required by
 #' [clipr::write_clip()]. The caller's object is never modified in
-#' place; transformations happen on a local copy (see the return
-#' value).
+#' place; transformations happen on a local copy (see
+#' `r spicy:::.sec_link("Value")`).
 #'
 #' Multidimensional arrays (3D and higher) are flattened to a 1D
 #' character vector with one element per line. To preserve a
@@ -48,7 +48,8 @@
 #'   `row.names`, `col.names`) are trapped here and raise an error
 #'   naming their snake_case replacements.
 #'
-#' @returns Invisibly returns the object as it was sent to the
+#' @returns `r spicy:::.sec_anchor("Value")`
+#'   Invisibly returns the object as it was sent to the
 #'   clipboard: identical to `x` by default, but reflecting the
 #'   `row_names_as_col` transformation when one was requested (e.g.
 #'   a matrix comes back as a `data.frame` with the promoted

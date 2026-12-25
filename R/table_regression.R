@@ -24,6 +24,7 @@
 #' @details
 #' # Pages by model family
 #'
+#' `r spicy:::.sec_anchor("Pages by model family")`
 #' This page documents every argument. What is specific to one family of
 #' models (its own arguments and the values the shared ones take for it)
 #' is on the page of that family:
@@ -36,6 +37,7 @@
 #'
 #' # Classes without a table of their own
 #'
+#' `r spicy:::.sec_anchor("Classes without a table of their own")`
 #' A class that is not in [table_regression_models()] is refused by
 #' default (`spicy_unsupported`). With `fallback = "broom"` or `fallback = "parameters"`, its
 #' rows come from `broom::tidy(fit, conf.int = TRUE, conf.level =
@@ -80,6 +82,7 @@
 #'
 #' # Models fitted on imputed data
 #'
+#' `r spicy:::.sec_anchor("Models fitted on imputed data")`
 #' A model fitted on multiply imputed data sets gives one table of pooled
 #' estimates. Pass what `with()` returns: a `mira` object of mice,
 #' `with(imp, lm(y ~ x))`, or a `mitml.result` of mitml. It can stand
@@ -139,6 +142,7 @@
 #'
 #' # R-squared of glm and categorical models
 #'
+#' `r spicy:::.sec_anchor("R-squared of glm and categorical models")`
 #' Outside least squares there is no variance to partition, and several
 #' \eqn{R^2}{R^2} measures compete. They answer different questions and
 #' give different numbers on the same fit, so the row label names the
@@ -236,6 +240,7 @@
 #'
 #' # Multi-model semantics
 #'
+#' `r spicy:::.sec_anchor("Multi-model semantics")`
 #' Pass a single fit or a `list()` of fits. Multi-model layout
 #' draws a centered **spanner label** above each model's
 #' sub-columns:
@@ -252,7 +257,7 @@
 #'     the labels default to `"Model 1, 2, ..."`.
 #'   \item Models with different outcomes under headers of spicy's own
 #'     (`"Model 1"`, ...) get an Outcome body row under the headers; named
-#'     models do not. See *Outcome row*.
+#'     models do not. See `r spicy:::.sec_link("Outcome row")`.
 #'   \item `model_labels = c("A", "B")` overrides everything.
 #' }
 #'
@@ -271,6 +276,7 @@
 #'
 #' ## Outcome row
 #'
+#' `r spicy:::.sec_anchor("Outcome row")`
 #' Under `outcome_labels = NULL`, the Outcome row is shown when the models do
 #' not all have the same outcome and the column headers are spicy's own:
 #' `"Model 1"`, `"Model 2"`, ... for unnamed models that share an outcome, or
@@ -290,6 +296,7 @@
 #'
 #' ## Stacked layout
 #'
+#' `r spicy:::.sec_anchor("Stacked layout")`
 #' `layout = "stacked"` sets the models one under the other, one panel
 #' per model, through [table_stack()]. Each panel is exactly the table
 #' `table_regression()` gives that model alone, with the same arguments:
@@ -322,7 +329,8 @@
 #' leaves a panel without a coefficient row is an error: side by side,
 #' such a model keeps its fit statistics beside the others.
 #'
-#' In the panels, the Outcome row follows the rule of *Outcome row*, the
+#' In the panels, the Outcome row follows the rule of
+#' `r spicy:::.sec_link("Outcome row")`, the
 #' labels of the panels taking the place of the column headers; a vector of
 #' `outcome_labels` gives each panel its label. [table_stack()] applies the
 #' rule to tables built separately, a table built with
@@ -332,6 +340,7 @@
 #'
 #' # Inference and standard errors
 #'
+#' `r spicy:::.sec_anchor("Inference and standard errors")`
 #' `vcov` selects the variance-covariance estimator:
 #'
 #' \itemize{
@@ -393,6 +402,7 @@
 #'
 #' ## Reference distribution of the tests
 #'
+#' `r spicy:::.sec_anchor("Reference distribution of the tests")`
 #' `df` changes the distribution, never the standard errors. The statistic
 #' stays. The p-value and the interval (estimate plus or minus the quantile
 #' times the standard error, on the link scale under `exponentiate = TRUE`)
@@ -451,6 +461,7 @@
 #'
 #' ## Confidence intervals
 #'
+#' `r spicy:::.sec_anchor("Confidence intervals")`
 #' `ci_method = "profile"` (`glm` and ordinal `MASS::polr` / `ordinal::clm`)
 #' uses the profile-likelihood CI from [stats::confint()]
 #' ([MASS::confint.glm()] for `glm`, `confint.polr()` / `confint.clm()` for
@@ -472,6 +483,7 @@
 #'
 #' ## Robust SE availability by model class
 #'
+#' `r spicy:::.sec_anchor("Robust SE availability by model class")`
 #' Not every estimator is defined for every class. A robust `vcov`
 #' the class cannot honor is refused with `spicy_unsupported_vcov`,
 #' instead of a model-based result under a robust label. The
@@ -485,7 +497,8 @@
 #' the estimator they were computed with, a GEE fit its own sandwich, a
 #' survey fit its design-based variance, a Bayesian fit its posterior.
 #' Why the other tokens are refused, and the backend of each class, is
-#' on the page of its family (see *Pages by model family*). `"CR1S"`, the
+#' on the page of its family (see
+#' `r spicy:::.sec_link("Pages by model family")`). `"CR1S"`, the
 #' convention of Stata's `regress, vce(cluster)`, is described in
 #' [table_regression_lm], and the sandwich of a `MASS::glm.nb()` fit in
 #' [table_regression_glm].
@@ -515,6 +528,7 @@
 #'
 #' ## How to specify `cluster`
 #'
+#' `r spicy:::.sec_anchor("How to specify \x60cluster\x60")`
 #' Three accepted forms, in order of preference:
 #'
 #' \enumerate{
@@ -559,6 +573,7 @@
 #'
 #' # Hierarchical (nested) model comparison
 #'
+#' `r spicy:::.sec_anchor("Hierarchical (nested) model comparison")`
 #' `nested = TRUE` adds **per-pair change statistics as in-table
 #' rows** (APA Manual 7 Table 7.15, p. 219 / Stata `esttab` / SPSS Model Summary
 #' convention). Each adjacent pair (M2 vs M1, M3 vs M2, ...)
@@ -696,6 +711,7 @@
 #'
 #' # Standardized coefficients
 #'
+#' `r spicy:::.sec_anchor("Standardized coefficients")`
 #' `standardized` controls the method when `"beta"` is in
 #' `show_columns`:
 #' \itemize{
@@ -770,6 +786,7 @@
 #'
 #' # Exponentiated coefficients
 #'
+#' `r spicy:::.sec_anchor("Exponentiated coefficients")`
 #' Under `exponentiate = TRUE`, `B`, the CI bounds, and the SE (delta method:
 #' `SE_OR = OR x SE_log-odds`) are `exp()`-transformed for links where the
 #' result is a ratio:
@@ -809,6 +826,7 @@
 #'
 #' # Average marginal effects
 #'
+#' `r spicy:::.sec_anchor("Average marginal effects")`
 #' `ame_type` sets the quantity the AME columns report for a continuous
 #' predictor. `"slope"` is that of Stata's `margins, dydx()`. The standard
 #' deviation of `"sd"` is that of the predictor in the estimation sample
@@ -858,6 +876,7 @@
 #'
 #' # Term-level tests
 #'
+#' `r spicy:::.sec_anchor("Term-level tests")`
 #' `partial_type` sets the hypothesis of every `partial_*` column
 #' (`"partial_f"`, `"partial_chi2"`, `"partial_p"`, `"partial_f2"`,
 #' `"partial_eta2"`, `"partial_omega2"` and their intervals). The classes
@@ -891,6 +910,7 @@
 #'
 #' # Multiple-comparison adjustment
 #'
+#' `r spicy:::.sec_anchor("Multiple-comparison adjustment")`
 #' Adjusting the p-values of all coefficients of a single
 #' regression model is **not** the standard convention. Each
 #' coefficient tests a distinct hypothesis on a distinct
@@ -922,6 +942,7 @@
 #'
 #' # Names of the terms
 #'
+#' `r spicy:::.sec_anchor("Names of the terms")`
 #' `keep`, `drop`, `order` and `labels` read the names of the model, whatever
 #' the language of the table and whatever `labels` displays. The terms of an
 #' `rms` fit take the spelling of `lm()`: `"cyl6"` for rms's `"cyl=6"` and
@@ -980,6 +1001,7 @@
 #'
 #' ## Interaction rows
 #'
+#' `r spicy:::.sec_anchor("Interaction rows")`
 #' An interaction row is named from its parts, joined by the multiplication
 #' sign: each variable by its label under `labels = TRUE` and by its name
 #' otherwise, each factor level as on its own row. An interaction a factor
@@ -1008,6 +1030,7 @@
 #'
 #' # Categorical predictors and reference levels
 #'
+#' `r spicy:::.sec_anchor("Categorical predictors and reference levels")`
 #' `factor_layout` and `reference_style` apply to any categorical predictor,
 #' that is `factor`, `ordered`, `character`, or `logical` (R coerces the
 #' latter two to factors at fit time). `factor_layout` also applies to a term
@@ -1049,6 +1072,7 @@
 #'
 #' # Title and note
 #'
+#' `r spicy:::.sec_anchor("Title and note")`
 #' The standard title is "Linear regression: `<DV>`", "Hierarchical linear
 #' regression: `<DV>`", ..., the outcome named by its label in
 #' `note_labels`, else in `labels`.
@@ -1125,6 +1149,7 @@
 #'
 #' ## Clipboard and Word files
 #'
+#' `r spicy:::.sec_anchor("Clipboard and Word files")`
 #' The clipboard payload mirrors the Excel layout (title row, spanner row,
 #' header, body, footer note) but is plain text: horizontal rules, cell
 #' merging, decimal alignment and the monospace font cannot be encoded in
@@ -1165,6 +1190,7 @@
 #'
 #' ## Layout of the intervals and standard errors
 #'
+#' `r spicy:::.sec_anchor("Layout of the intervals and standard errors")`
 #' `ci_layout` applies to `ci`, `ame_ci`, `rmst_ci`, `risk_diff_ci` and the
 #' intervals of the partial effect sizes, `se_layout` to `se`, `ame_se`,
 #' `rmst_se` and `risk_diff_se`. The two are independent: the cell of the
@@ -1235,6 +1261,7 @@
 #'
 #' ## Layout of the fit statistics
 #'
+#' `r spicy:::.sec_anchor("Layout of the fit statistics")`
 #' The merged cells of `fit_stats_layout = "merged"` resolve the
 #' mixed-precision look of `"first_col"` (an integer `n` row sharing the B
 #' column with two-decimal coefficients). In `"first_col"` mode the `B`
@@ -1257,6 +1284,7 @@
 #'
 #' ## Added rows
 #'
+#' `r spicy:::.sec_anchor("Added rows")`
 #' In `output = "data.frame"` and [as_structured()], the rows of `add_rows`
 #' have the role `"added"`, their numbers as values and their text as `NA`.
 #' The data frame keeps `add_rows` as given in `attr(, "add_rows")`, and the
@@ -1327,13 +1355,16 @@
 #'
 #' @param models A fitted model object, or a list of such fits, named or
 #'   unnamed. The classes may be mixed. A single fit is read as a list of
-#'   one. The supported classes are on the family pages (see *Pages by
-#'   model family*) and in [table_regression_models()]. Unless `fallback` is
+#'   one. The supported classes are on the family pages (see
+#'   `r spicy:::.sec_link("Pages by model family")`)
+#'   and in [table_regression_models()]. Unless `fallback` is
 #'   set, a class that is not listed there raises `spicy_unsupported`, and a
-#'   subclass that is refused raises `spicy_unsupported_class` (see *Classes
-#'   without a table of their own*). A model fitted on
-#'   multiply imputed data (`with(imp, lm(y ~ x))`) is pooled: see *Models
-#'   fitted on imputed data*. Raw data with a formula is not accepted: the
+#'   subclass that is refused raises `spicy_unsupported_class` (see
+#'   `r spicy:::.sec_link("Classes without a table of their own")`).
+#'   A model fitted on
+#'   multiply imputed data (`with(imp, lm(y ~ x))`) is pooled: see
+#'   `r spicy:::.sec_link("Models fitted on imputed data")`.
+#'   Raw data with a formula is not accepted: the
 #'   table takes fits only.
 #' @param vcov The variance estimator of the coefficients: one string for
 #'   every model, or a list with one string per model. Default
@@ -1351,8 +1382,9 @@
 #'
 #'   With `nested = TRUE`, the change test of each pair uses the same
 #'   estimator. The values a model accepts are on its family page (see
-#'   *Pages by model family*) and in [table_regression_models()]. See
-#'   *Inference and standard errors*.
+#'   `r spicy:::.sec_link("Pages by model family")`)
+#'   and in [table_regression_models()]. See
+#'   `r spicy:::.sec_link("Inference and standard errors")`.
 #' @param cluster The clusters of a cluster-robust variance (`vcov` of
 #'   `"CR0"`-`"CR3"`, or a cluster-bootstrap / cluster-jackknife). Default
 #'   `NULL` (no clustering). Three accepted forms:
@@ -1363,8 +1395,9 @@
 #'
 #'   For several models, pass a list of one form per model (mix-and-match
 #'   allowed). A bare unquoted name (`cluster = region`) is not column
-#'   selection. What a model accepts is on its family page (see *Pages by
-#'   model family*). See *How to specify `cluster`*.
+#'   selection. What a model accepts is on its family page (see
+#'   `r spicy:::.sec_link("Pages by model family")`). See
+#'   `r spicy:::.sec_link("How to specify \x60cluster\x60")`.
 #' @param ci_level Confidence level for all reported CIs (B, \eqn{\beta}{beta},
 #'   AME, partial effect sizes). Default `0.95`.
 #' @param boot_n Number of bootstrap replicates when
@@ -1389,8 +1422,9 @@
 #'   Under `"profile"` and `"boot_percentile"`, only the CI bounds change:
 #'   the estimate, SE, statistic and p-value remain Wald. A method that is
 #'   not defined for a model raises `spicy_invalid_input`. The values a model
-#'   accepts are on its family page (see *Pages by model family*). See
-#'   *Confidence intervals*.
+#'   accepts are on its family page (see
+#'   `r spicy:::.sec_link("Pages by model family")`). See
+#'   `r spicy:::.sec_link("Confidence intervals")`.
 #' @param df The reference distribution of the Wald tests of the table,
 #'   to reproduce a table published with other software or under another
 #'   convention. `NULL` (default) keeps the test of each class.
@@ -1406,8 +1440,9 @@
 #'   never the standard errors: the p-values and the intervals are
 #'   recomputed. A value that a model does not take is an error of class
 #'   `spicy_unsupported`. The values a model accepts are on its family page
-#'   (see *Pages by model family*) and in [table_regression_models()]. See
-#'   *Reference distribution of the tests*.
+#'   (see `r spicy:::.sec_link("Pages by model family")`)
+#'   and in [table_regression_models()]. See
+#'   `r spicy:::.sec_link("Reference distribution of the tests")`.
 #' @param standardized The method that gives the standardized coefficients
 #'   of the `"beta"` column. One of:
 #'   * `"none"` (default): no standardized coefficient.
@@ -1422,8 +1457,8 @@
 #'
 #'   A class without standardized coefficients raises
 #'   `spicy_unsupported_standardized`. The values a model accepts are on its
-#'   family page (see *Pages by model family*). See *Standardized
-#'   coefficients*.
+#'   family page (see `r spicy:::.sec_link("Pages by model family")`). See
+#'   `r spicy:::.sec_link("Standardized coefficients")`.
 #' @param exponentiate Logical. `TRUE` shows `B`, the CI bounds and the SE
 #'   as ratios, for the links whose exponential is one. Default `FALSE`. The
 #'   link decides:
@@ -1440,8 +1475,10 @@
 #'   first model and the odds ratios of the second.
 #'   [table_regression_uv()] and [table_regression_outcomes()] take a single
 #'   value. The statistic and the p-value stay on the scale of the link.
-#'   What a model shows is on its family page (see *Pages by model family*)
-#'   and in [table_regression_models()]. See *Exponentiated coefficients*.
+#'   What a model shows is on its family page (see
+#'   `r spicy:::.sec_link("Pages by model family")`)
+#'   and in [table_regression_models()]. See
+#'   `r spicy:::.sec_link("Exponentiated coefficients")`.
 #' @param ame_type The quantity the AME columns report for a continuous
 #'   predictor. One of:
 #'   * `"slope"` (default): the average slope dY/dX, the derivative of the
@@ -1453,8 +1490,10 @@
 #'   Categorical, logical and 0/1 predictors are contrasts with their
 #'   reference level under every value. The table note names the quantity.
 #'   Ignored, with a warning, when no AME column is shown. The models that
-#'   have an AME are on their family pages (see *Pages by model family*) and
-#'   in [table_regression_models()]. See *Average marginal effects*.
+#'   have an AME are on their family pages (see
+#'   `r spicy:::.sec_link("Pages by model family")`) and
+#'   in [table_regression_models()]. See
+#'   `r spicy:::.sec_link("Average marginal effects")`.
 #' @param ame_re What the AME of a mixed model does with the random
 #'   effects. One of:
 #'   * `"marginal"`: each prediction is averaged over the normal
@@ -1483,8 +1522,9 @@
 #'   The two give the same test for a term contained in no interaction. The
 #'   note ends the definition of each partial statistic with "(Type II)" or
 #'   "(Type III)". Ignored, with a warning, when no partial column is shown.
-#'   The partial columns a model accepts are on its family page (see *Pages
-#'   by model family*). See *Term-level tests*.
+#'   The partial columns a model accepts are on its family page (see
+#'   `r spicy:::.sec_link("Pages by model family")`).
+#'   See `r spicy:::.sec_link("Term-level tests")`.
 #' @param p_adjust The multiple-comparison adjustment of the coefficient
 #'   p-values, applied within each model. One of:
 #'   * `"none"` (default): the p-values are not adjusted.
@@ -1496,7 +1536,8 @@
 #'   (`show_columns = c("b", "ci", "p", "p_adj")`), and the stars follow the
 #'   adjusted value. The note gives the method and the size of the family.
 #'   A family that spans several tables is adjusted by [p_adjust_tables()].
-#'   See *Multiple-comparison adjustment* for the family and for when an
+#'   See `r spicy:::.sec_link("Multiple-comparison adjustment")`
+#'   for the family and for when an
 #'   adjustment is appropriate.
 #' @param tau Survival models only: the RMST horizon of the `"rmst"`
 #'   columns, a positive time or `"minmax"`, with no default. See
@@ -1533,7 +1574,7 @@
 #'   `"ci"` or `"p"` column that no model of the table fills is left out.
 #'   Asked for by name, it is shown. Each token is defined on
 #'   [table_regression_tokens]. The tokens a model accepts are on its family
-#'   page (see *Pages by model family*).
+#'   page (see `r spicy:::.sec_link("Pages by model family")`).
 #' @param column_labels Named character vector, the headers of columns
 #'   named by their token of `show_columns`:
 #'   `c(b = "OR", ci = "95% CI")`. Each text replaces the header of its
@@ -1554,7 +1595,8 @@
 #'   The intercept, the thresholds and the
 #'   random effects are exempt. Mutually exclusive with `drop`. Filtering is
 #'   a display choice: `p_adjust` runs against the full coefficient family
-#'   before filtering. Default `NULL` (no filter). See *Names of the terms*.
+#'   before filtering. Default `NULL` (no filter). See
+#'   `r spicy:::.sec_link("Names of the terms")`.
 #' @param drop Character vector of regexes. Coefficient rows
 #'   matching any pattern are removed, with the exemptions of `keep` and its
 #'   warning for a pattern that selects no term.
@@ -1566,7 +1608,7 @@
 #'   the model. `intercept_position` places the intercept. `order` runs after
 #'   `keep` and `drop` and changes neither. A pattern that selects no term
 #'   gives the warning of `keep`. Default `NULL` (the order of the model). See
-#'   *Names of the terms*.
+#'   `r spicy:::.sec_link("Names of the terms")`.
 #' @param show_intercept Whether to display the intercept row.
 #'   Default `TRUE` (APA convention). Hide via `FALSE`. The row shows
 #'   only when a displayed column has a value for it (not in a table of
@@ -1593,7 +1635,7 @@
 #'   * `"flat"`: one row per non-reference dummy, in the
 #'     `<variable><level>` form (`educationUpper`). Econometrics convention.
 #'
-#'   See *Categorical predictors and reference levels*.
+#'   See `r spicy:::.sec_link("Categorical predictors and reference levels")`.
 #' @param reference_style Where the reference level of a factor is shown.
 #'   One of:
 #'   * `"row"` (default): on a row of its own, `Female (ref.)`, with
@@ -1604,7 +1646,7 @@
 #'     `Reference categories: education = Lower; sex = Female.`
 #'   * `"none"`: nowhere.
 #'
-#'   See *Categorical predictors and reference levels*.
+#'   See `r spicy:::.sec_link("Categorical predictors and reference levels")`.
 #' @param reference_label Suffix shown after the reference level in
 #'   `reference_style = "row"` mode. `NULL` (default) prints `"(ref.)"`,
 #'   translated under `options(spicy.language = )`; a string you supply
@@ -1620,12 +1662,15 @@
 #'   below the coefficients, in this order. `NULL` (default) gives the
 #'   default rows of each class: column `fit_stats_default` of
 #'   [table_regression_models()], and section *Fit statistics* of the family
-#'   page (see *Pages by model family*). A table that mixes classes, such as
+#'   page (see `r spicy:::.sec_link("Pages by model family")`).
+#'   A table that mixes classes, such as
 #'   `lm` and `glm` fits, shows the union of their rows, with an en-dash
 #'   where a statistic is not defined for a model.
 #'
 #'   Under `nested = TRUE` the default is extended with the change tokens of
-#'   the class (see *Hierarchical (nested) model comparison*). A token you
+#'   the class (see
+#'   `r spicy:::.sec_link("Hierarchical (nested) model comparison")`).
+#'   A token you
 #'   name must have a value for at least one model of the table, or the call
 #'   is refused with an error that names it (a change token also needs
 #'   `nested = TRUE`). A token of the default that no model has is left out.
@@ -1645,7 +1690,7 @@
 #'   `excel`, `flextable`, `word` and `tinytable` (in HTML, LaTeX and Typst)
 #'   merge the cells. The markdown output of `tinytable`, `gt` (with a
 #'   warning), `clipboard` and `default` (console) keep the `"first_col"`
-#'   layout. See *Layout of the fit statistics*.
+#'   layout. See `r spicy:::.sec_link("Layout of the fit statistics")`.
 #' @param ci_layout How a confidence (or credible) interval is set out, for
 #'   every interval of the table, those of the partial effect sizes included.
 #'   One of:
@@ -1656,7 +1701,7 @@
 #'   * `"below"`: on a row of its own under its estimate, `[0.98, 1.54]`.
 #'
 #'   Set on a table that shows no interval, it is ignored with a warning. See
-#'   *Layout of the intervals and standard errors*.
+#'   `r spicy:::.sec_link("Layout of the intervals and standard errors")`.
 #' @param se_layout How a standard error is set out (`se`, `ame_se`,
 #'   `rmst_se`, `risk_diff_se`). One of:
 #'   * `"column"` (default): a column of its own.
@@ -1664,7 +1709,8 @@
 #'   * `"below"`: on a row of its own under its estimate, `(0.11)`.
 #'
 #'   Set on a table that shows no standard error, it is ignored with a
-#'   warning. See *Layout of the intervals and standard errors*.
+#'   warning. See
+#'   `r spicy:::.sec_link("Layout of the intervals and standard errors")`.
 #' @param add_rows `NULL` (default) or a data frame of rows to add at the
 #'   bottom of the table, above the fit statistics (alone in that block when
 #'   they go to the note). The first column holds the label of each row, as
@@ -1680,14 +1726,16 @@
 #'   Each value sits where a fit statistic of its model sits, and follows
 #'   `fit_stats_layout = "merged"`. The rows describe the table, not the
 #'   models: `output = "long"`, `tidy()` and `glance()` leave them out. See
-#'   *Added rows* for the other outputs, and *Stacked layout*.
+#'   `r spicy:::.sec_link("Added rows")` for the other outputs, and
+#'   `r spicy:::.sec_link("Stacked layout")`.
 #' @param layout How several models are laid out. `"columns"` (default)
 #'   sets them side by side, one group of columns per model. `"stacked"`
 #'   sets them one under the other, one panel per model: each panel is
 #'   the table of that model alone (its default columns, the confidence
 #'   interval included, its blocks and fit statistics), opened by a row
-#'   with its label, then by an Outcome row where *Stacked layout* says.
-#'   See *Multi-model semantics* and [table_stack()],
+#'   with its label, then by an Outcome row where
+#'   `r spicy:::.sec_link("Stacked layout")` says.
+#'   See `r spicy:::.sec_link("Multi-model semantics")` and [table_stack()],
 #'   which stacks tables built separately.
 #' @param show_re Mixed models only: `TRUE` (default) renders the
 #'   variance components as a `Random effects` block of rows, `FALSE`
@@ -1708,7 +1756,8 @@
 #' @param model_labels Per-model labels used as the **column-group
 #'   spanner** above each model's sub-columns (console + gt /
 #'   flextable / tinytable / Excel / Word renderers). `NULL`
-#'   (default) resolves automatically; see *Multi-model semantics*
+#'   (default) resolves automatically; see
+#'   `r spicy:::.sec_link("Multi-model semantics")`
 #'   for the full rule. A character vector of length
 #'   `length(models)` overrides. Refused (error) for a single
 #'   multinomial or sample-selection model: there the column groups
@@ -1727,8 +1776,8 @@
 #'   For a single multinomial or sample-selection model, the vector gives the
 #'   labels of the column groups: the outcome categories
 #'   ([table_regression_multinomial]) or the two equations
-#'   ([table_regression_tobit]). See *Outcome row*, and *Stacked layout* for
-#'   the row of each panel.
+#'   ([table_regression_tobit]). See `r spicy:::.sec_link("Outcome row")`, and
+#'   `r spicy:::.sec_link("Stacked layout")` for the row of each panel.
 #' @param stars Significance asterisks. `FALSE` (default; the APA
 #'   Manual 7, Section 7.14, p. 204, prefers exact p-values): no stars.
 #'   `TRUE`: APA cutoffs `c("*" = 0.05, "**" = 0.01, "***" = 0.001)`. A
@@ -1744,8 +1793,9 @@
 #'   to the largest: each model must have more parameters than the previous
 #'   one, or the table is refused, and a model that drops a term of the
 #'   previous one gets a warning. The change test follows `vcov`. The models
-#'   that accept `TRUE` are on their family pages (see *Pages by model
-#'   family*). See *Hierarchical (nested) model comparison*.
+#'   that accept `TRUE` are on their family pages (see
+#'   `r spicy:::.sec_link("Pages by model family")`). See
+#'   `r spicy:::.sec_link("Hierarchical (nested) model comparison")`.
 #' @param digits Decimal places for general numeric tokens
 #'   (`b`, `beta`, `se`, `ci`, `t`, `f_change`, `lrt_change`, `ame`,
 #'   `ame_se`, `weighted_nobs`; the Wald change statistics under a
@@ -1773,16 +1823,16 @@
 #'   automatically to avoid `"0,18 [0,07, 0,30]"` ambiguity.
 #'   With `output = "excel"`, a cell that shows one number is a number,
 #'   under any mark, which shows the decimal separator of the reader's
-#'   Excel; the mark applies to the text cells (`<,001`). See *Excel
-#'   output* in [spicy-package].
+#'   Excel; the mark applies to the text cells (`<,001`). See
+#'   `r spicy:::.sec_link("Excel output", "spicy-package")` in [spicy-package].
 #' @param align Alignment of the numeric columns. One of:
 #'   * `"decimal"` (default): cells are pre-padded so decimal marks line up
 #'     vertically, the two bounds of an interval (`[LL, UL]`) each on its
 #'     own.
 #'   * `"center"` or `"right"`: the same alignment for every numeric column.
 #'
-#'   See *Layout of the intervals and standard errors* for the cells that
-#'   hold an SE or an interval.
+#'   See `r spicy:::.sec_link("Layout of the intervals and standard errors")`
+#'   for the cells that hold an SE or an interval.
 #' @param padding Non-negative integer giving the extra characters
 #'   added to each data column's auto-computed width when the
 #'   default `print` method renders the table. Default `0L`
@@ -1814,8 +1864,9 @@
 #'   coefficient names (`"(Intercept)"`, `"sexMale"`), each naming one row.
 #'   A name that matches nothing in the table warns (class
 #'   `spicy_unknown_name`), with the list of its terms, and is left out, so
-#'   one vector can still serve every table of a project. See *Names of the
-#'   terms* and *Interaction rows*.
+#'   one vector can still serve every table of a project. See
+#'   `r spicy:::.sec_link("Names of the terms")`
+#'   and `r spicy:::.sec_link("Interaction rows")`.
 #'
 #'   The default reads `options(spicy.var_labels)`, and a `TRUE` or
 #'   `FALSE` typed in the call wins over it. Any other value, `NULL`
@@ -1825,7 +1876,7 @@
 #'   methodological footer. Three modes per argument, those `note` has in
 #'   every table function:
 #'   * `NULL` (default): the package builds the standard caption and a
-#'     methodological note. See *Title and note*.
+#'     methodological note. See `r spicy:::.sec_link("Title and note")`.
 #'   * `FALSE`: the corresponding banner row is omitted from every output
 #'     engine, for `note` the legend of the stars included. Use when the
 #'     surrounding manuscript provides its own caption / note.
@@ -1859,10 +1910,13 @@
 #'   workbook (see [table_categorical()]).
 #' @param clipboard_delim Field delimiter for `output = "clipboard"`.
 #'   Default `"\t"` (tab-separated, pastes cleanly into Excel / Google Sheets
-#'   / Word). See *Clipboard and Word files* in [table_regression()].
+#'   / Word). See
+#'   `r spicy:::.sec_link("Clipboard and Word files", "table_regression")`
+#'   in [table_regression()].
 #' @param word_path File path for `output = "word"`, ending in `".docx"`, in
 #'   a directory that exists. Default `NULL` (required when
-#'   `output = "word"`). See *Clipboard and Word files* in
+#'   `output = "word"`). See
+#'   `r spicy:::.sec_link("Clipboard and Word files", "table_regression")` in
 #'   [table_regression()].
 #' @param style A journal style: a theme name (`"jama"`, `"nejm"`,
 #'   `"lancet"`, `"annals"`, `"apa"`, `"aer"`), a
@@ -1877,7 +1931,8 @@
 #'   a model whose class has no table of its own, the tidier whose output
 #'   gives its rows (`broom::tidy()` or `parameters::model_parameters()`);
 #'   with `NULL`, such a model is refused. Classes that have a table of
-#'   their own ignore it. See *Classes without a table of their own*.
+#'   their own ignore it. See
+#'   `r spicy:::.sec_link("Classes without a table of their own")`.
 #' @inheritParams table_categorical
 #'
 #' @return A `spicy_regression_table` object (a `data.frame`
@@ -1928,8 +1983,9 @@
 #'
 #' @seealso
 #' [table_regression_models()] for the registry of supported model
-#' classes; the pages of the model families listed under *Pages by model
-#' family*; [table_regression_tokens] for the tokens of `show_columns`
+#' classes; the pages of the model families listed under
+#' `r spicy:::.sec_link("Pages by model family")`;
+#' [table_regression_tokens] for the tokens of `show_columns`
 #' and `show_fit_stats`. If a
 #' class is not listed there, try `table_regression(fit)` anyway:
 #' unsupported classes error with a clear message.

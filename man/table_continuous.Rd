@@ -114,7 +114,8 @@ character column name, or a numeric vector of length \code{nrow(data)}.
 Weights must be non-negative and finite; rows with \code{NA} or zero
 weight leave every statistic (including \code{Min} / \code{Max}) and \code{NA}
 weights are disclosed in the table note. The weighted formulas
-follow the frequency-expansion convention (see the \strong{Weights}
+follow the frequency-expansion convention (see the
+\ifelse{html}{\out{<a href="#sec-weights">Weights</a>}}{\emph{Weights}}
 section). The weighted table names its weights in the note
 ("Statistics weighted by ..."), by the label \code{labels} or
 \code{note_labels} gives their column. Group tests and effect sizes are
@@ -168,7 +169,7 @@ column, applied to the family of every test in the table (one
 \code{"hochberg"}, \code{"hommel"}, \code{"bonferroni"}, \code{"BH"} / \code{"fdr"}, or
 \code{"BY"}, as in \code{\link[=table_regression]{table_regression()}}; delegated to
 \code{\link[stats:p.adjust]{stats::p.adjust()}}. Needs \code{by} and the \emph{p}-value column. See
-\emph{Multiple-comparison adjustment}.}
+\ifelse{html}{\out{<a href="#sec-multiple-comparison-adjustment">Multiple-comparison adjustment</a>}}{\emph{Multiple-comparison adjustment}}.}
 
 \item{statistic}{Logical. If \code{TRUE} and \code{by} is used, the test
 statistic is shown in an additional column (e.g.,
@@ -190,7 +191,8 @@ Ignored (with a warning) when \code{show_columns} is supplied.}
 tokens or a named list of such vectors (one per variable). \code{NULL}
 (the default) keeps the historical display: mean, SD, min, max,
 the mean CI (see \code{ci}) and \code{n} (see \code{show_n}). See the
-"Choosing the statistics" section for the token vocabulary, the
+\ifelse{html}{\out{<a href="#sec-choosing-the-statistics">Choosing the statistics</a>}}{\emph{Choosing the statistics}}
+section for the token vocabulary, the
 per-variable form, and the test that follows a median.}
 
 \item{effect_size}{Effect-size measure to include in the rendered
@@ -243,8 +245,9 @@ the table displays them, as the table note states;
 other way round, second level minus first, as a linear model
 does. No confidence interval and no p-value, by design. It is independent of \code{p_value} and of
 \code{effect_size}: turning it on turns nothing else off. Rounded
-with \code{effect_size_digits}. See the "Standardized mean
-difference" section below. Defaults to \code{FALSE}.}
+with \code{effect_size_digits}. See the
+\ifelse{html}{\out{<a href="#sec-standardized-mean-difference">Standardized mean difference</a>}}{\emph{Standardized mean difference}}
+section below. Defaults to \code{FALSE}.}
 
 \item{ci}{Logical. If \code{TRUE}, includes the mean confidence
 interval columns (\verb{<level>\% CI LL} / \verb{<level>\% CI UL}) and their
@@ -332,8 +335,9 @@ stripped, following APA convention.}
 \item{decimal_mark}{The decimal mark, a single character: \code{"."} (the
 default) or \code{","} in most styles; the Lancet style of
 \code{\link[=spicy_style]{spicy_style()}} uses the middle dot. In the Excel sheet, a cell of one
-number shows the decimal separator of the reader's Excel (\emph{Excel
-output} in \link{spicy-package}).}
+number shows the decimal separator of the reader's Excel
+(\ifelse{html}{\out{<a href="spicy-package.html#sec-excel-output">Excel output</a>}}{\emph{Excel output}}
+in \link{spicy-package}).}
 
 \item{align}{Horizontal alignment of numeric columns in the printed
 ASCII table and in the \code{tinytable}, \code{gt}, \code{flextable}, \code{word},
@@ -523,7 +527,8 @@ names the non-numeric columns left out (default: \code{FALSE}).}
 values never reach the numeric summaries: they are excluded like
 \code{NA} and disclosed in the table note (\verb{Declared missing values removed: ...}); declared-missing \code{by} values form no group. If
 \code{FALSE}, the declared codes are summarized as ordinary numbers.
-See the "Declared missing values" section of \code{\link[=freq]{freq()}}.}
+See the \ifelse{html}{\out{<a href="freq.html#sec-declared-missing-values">Declared missing values</a>}}{\emph{Declared missing values}}
+section of \code{\link[=freq]{freq()}}.}
 
 \item{style}{A journal style: a theme name (\code{"jama"}, \code{"nejm"},
 \code{"lancet"}, \code{"annals"}, \code{"apa"}, \code{"aer"}), a
@@ -536,6 +541,7 @@ abbreviations the note defines, not full editorial conformity;
 official document they come from. An unknown name is an error.}
 }
 \value{
+\if{html}{\out{<a id="sec-value" style="scroll-margin-top: 5em"></a>}}
 Depends on \code{output}:
 \itemize{
 \item \code{"default"}: a \code{data.frame} of class
@@ -648,7 +654,8 @@ descriptive summaries.
 Multiple output formats are available via \code{output}: a printed ASCII
 table (\code{"default"}), a plain \code{data.frame} (\code{"data.frame"}, the
 displayed table with its numbers, or \code{"long"}, every statistic of
-each variable and group; see \emph{Value}), or publication-ready tables
+each variable and group; see \ifelse{html}{\out{<a href="#sec-value">Value</a>}}{\emph{Value}}),
+or publication-ready tables
 (\code{"tinytable"}, \code{"gt"}, \code{"flextable"}, \code{"excel"}, \code{"clipboard"},
 \code{"word"}).
 
@@ -662,6 +669,7 @@ robust SE, weighted contrasts, fitted means, or covariate
 adjustment.
 }
 \section{Choosing the statistics}{
+\if{html}{\out{<a id="sec-choosing-the-statistics" style="scroll-margin-top: 5em"></a>}}
 \code{show_columns} selects which statistics the table displays. The
 tokens, and the column each one produces:\tabular{lll}{
    Token \tab Column \tab Statistic \cr
@@ -703,6 +711,7 @@ is also the order of the default display.
 }
 
 \section{Weights}{
+\if{html}{\out{<a id="sec-weights" style="scroll-margin-top: 5em"></a>}}
 With \code{weights}, every displayed statistic uses the
 \strong{frequency-expansion} convention: for integer weights each
 statistic equals its unweighted version computed on the data with
@@ -839,6 +848,7 @@ model-based companion \code{\link[=table_continuous_lm]{table_continuous_lm()}}.
 }
 
 \section{Standardized mean difference}{
+\if{html}{\out{<a id="sec-standardized-mean-difference" style="scroll-margin-top: 5em"></a>}}
 \code{smd = TRUE} adds an \code{SMD} column with the balance diagnostic of
 the Table 1 literature, in Austin's form (Austin 2009, \emph{Stat Med}
 28:3083-3107; Austin 2011, \emph{Multivar Behav Res} 46:399-424):
@@ -892,7 +902,8 @@ nothing else off. The balance-table idiom is
 
 Under \code{weights}, the means and variances are the weighted ones the
 \code{M} and \code{SD} columns already display (the frequency convention
-of the \emph{Weights} section), from the same producer, so the column
+of the \ifelse{html}{\out{<a href="#sec-weights">Weights</a>}}{\emph{Weights}}
+section), from the same producer, so the column
 cannot contradict its neighbors. One consequence follows and is
 intended: a frequency weight is a number of copies, so the
 weighted SMD is \strong{not invariant to the scale of the weights}
@@ -925,6 +936,7 @@ statistic is undefined (fewer than two valid observations).
 \section{Declared missing values}{
 
 
+\if{html}{\out{<a id="sec-declared-missing-values" style="scroll-margin-top: 5em"></a>}}
 Survey files imported with \strong{haven} often carry \emph{declared missing
 values}: codes such as \verb{8 = Don't know} or \code{9 = Refused} that the
 source file marks as missing while keeping them distinct from a
@@ -957,6 +969,7 @@ the regular \code{NA} count.
 }
 
 \section{Multiple-comparison adjustment}{
+\if{html}{\out{<a id="sec-multiple-comparison-adjustment" style="scroll-margin-top: 5em"></a>}}
 The p-values of a descriptive table describe: they test no
 prespecified hypothesis. STROBE (explanation of item 14) advises
 against significance tests in descriptive tables, hence the default

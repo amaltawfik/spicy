@@ -16,8 +16,8 @@
 #' \describe{
 #'   \item{`vcov`, `cluster`}{`r spicy:::.render_family_arg("Quantile", "vcov")`
 #'     These are the estimators of quantreg. `cluster` goes with
-#'     `"bootstrap"` only. See *Standard errors, degrees of freedom and
-#'     intervals*.}
+#'     `"bootstrap"` only. See
+#'     `r spicy:::.sec_link("Standard errors, degrees of freedom and intervals")`.}
 #'   \item{`ci_method`}{`r spicy:::.render_family_arg("Quantile", "ci_method")`}
 #'   \item{`df`}{`r spicy:::.render_family_arg("Quantile", "df")`
 #'     A `df` is refused under `vcov = "rank"`, which has no standard error
@@ -26,9 +26,9 @@
 #'   \item{`exponentiate`}{`r spicy:::.render_family_arg("Quantile", "exponentiate")`}
 #'   \item{`show_columns`}{`r spicy:::.render_family_arg("Quantile", "show_columns")`}
 #'   \item{`show_fit_stats`}{`r spicy:::.render_family_arg("Quantile", "show_fit_stats")`
-#'     See *Fit statistics*.}
+#'     See `r spicy:::.sec_link("Fit statistics")`.}
 #'   \item{`nested`}{`r spicy:::.render_family_arg("Quantile", "nested")`
-#'     See *Hierarchical comparison*.}
+#'     See `r spicy:::.sec_link("Hierarchical comparison")`.}
 #' }
 #'
 #' @section Engines:
@@ -46,6 +46,7 @@
 #' estimator.
 #'
 #' @section Standard errors, degrees of freedom and intervals:
+#' `r spicy:::.sec_anchor("Standard errors, degrees of freedom and intervals")`
 #' `quantreg::rq` has its own estimator family, not the sandwich
 #' vocabulary:
 #' \itemize{
@@ -69,13 +70,16 @@
 #' the residual df, and z under `"bootstrap"`.
 #'
 #' @section Hierarchical comparison:
+#' `r spicy:::.sec_anchor("Hierarchical comparison")`
 #' `nested = TRUE` gives a quantile hierarchy `c("f_change", "p_change")`,
 #' the Wald-type test `quantreg::anova.rq()` reports, under `"nid"` and
 #' `"rank"`. Under `"iid"` and `"ker"` it is a Wald F of the added
 #' coefficients, and under `"bootstrap"` a Wald chi-square. See
-#' *Hierarchical (nested) model comparison* in [table_regression()].
+#' `r spicy:::.sec_link("Hierarchical (nested) model comparison", "table_regression")`
+#' in [table_regression()].
 #'
 #' @section Fit statistics:
+#' `r spicy:::.sec_anchor("Fit statistics")`
 #' `rq` defaults to `r spicy:::.render_fit_stats_default("rq")`. Every token
 #' of the class is on [table_regression_tokens].
 #'

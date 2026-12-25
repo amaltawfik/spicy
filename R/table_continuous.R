@@ -15,7 +15,8 @@
 #' Multiple output formats are available via `output`: a printed ASCII
 #' table (`"default"`), a plain `data.frame` (`"data.frame"`, the
 #' displayed table with its numbers, or `"long"`, every statistic of
-#' each variable and group; see *Value*), or publication-ready tables
+#' each variable and group; see `r spicy:::.sec_link("Value")`),
+#' or publication-ready tables
 #' (`"tinytable"`, `"gt"`, `"flextable"`, `"excel"`, `"clipboard"`,
 #' `"word"`).
 #'
@@ -86,7 +87,8 @@
 #'   Weights must be non-negative and finite; rows with `NA` or zero
 #'   weight leave every statistic (including `Min` / `Max`) and `NA`
 #'   weights are disclosed in the table note. The weighted formulas
-#'   follow the frequency-expansion convention (see the **Weights**
+#'   follow the frequency-expansion convention (see the
+#'   `r spicy:::.sec_link("Weights")`
 #'   section). The weighted table names its weights in the note
 #'   ("Statistics weighted by ..."), by the label `labels` or
 #'   `note_labels` gives their column. Group tests and effect sizes are
@@ -134,7 +136,7 @@
 #'   `"hochberg"`, `"hommel"`, `"bonferroni"`, `"BH"` / `"fdr"`, or
 #'   `"BY"`, as in [table_regression()]; delegated to
 #'   [stats::p.adjust()]. Needs `by` and the *p*-value column. See
-#'   *Multiple-comparison adjustment*.
+#'   `r spicy:::.sec_link("Multiple-comparison adjustment")`.
 #' @param statistic Logical. If `TRUE` and `by` is used, the test
 #'   statistic is shown in an additional column (e.g.,
 #'   `t(df) = ...`, `F(df1, df2) = ...`, `W = ...`, or `H(df) = ...`).
@@ -153,7 +155,8 @@
 #'   tokens or a named list of such vectors (one per variable). `NULL`
 #'   (the default) keeps the historical display: mean, SD, min, max,
 #'   the mean CI (see `ci`) and `n` (see `show_n`). See the
-#'   "Choosing the statistics" section for the token vocabulary, the
+#'   `r spicy:::.sec_link("Choosing the statistics")`
+#'   section for the token vocabulary, the
 #'   per-variable form, and the test that follows a median.
 #' @param effect_size Effect-size measure to include in the rendered
 #'   outputs. One of:
@@ -201,8 +204,9 @@
 #'   other way round, second level minus first, as a linear model
 #'   does. No confidence interval and no p-value, by design. It is independent of `p_value` and of
 #'   `effect_size`: turning it on turns nothing else off. Rounded
-#'   with `effect_size_digits`. See the "Standardized mean
-#'   difference" section below. Defaults to `FALSE`.
+#'   with `effect_size_digits`. See the
+#'   `r spicy:::.sec_link("Standardized mean difference")`
+#'   section below. Defaults to `FALSE`.
 #' @param ci Logical. If `TRUE`, includes the mean confidence
 #'   interval columns (`<level>% CI LL` / `<level>% CI UL`) and their
 #'   spanner in the printed ASCII table and in every rendered output
@@ -266,8 +270,9 @@
 #' @param decimal_mark The decimal mark, a single character: `"."` (the
 #'   default) or `","` in most styles; the Lancet style of
 #'   [spicy_style()] uses the middle dot. In the Excel sheet, a cell of one
-#'   number shows the decimal separator of the reader's Excel (*Excel
-#'   output* in [spicy-package]).
+#'   number shows the decimal separator of the reader's Excel
+#'   (`r spicy:::.sec_link("Excel output", "spicy-package")`
+#'   in [spicy-package]).
 #' @param align Horizontal alignment of numeric columns in the printed
 #'   ASCII table and in the `tinytable`, `gt`, `flextable`, `word`,
 #'   `excel`, and `clipboard` outputs. The first column (`Variable`) and
@@ -331,7 +336,8 @@
 #'   `NA` and disclosed in the table note (`Declared missing values
 #'   removed: ...`); declared-missing `by` values form no group. If
 #'   `FALSE`, the declared codes are summarized as ordinary numbers.
-#'   See the "Declared missing values" section of [freq()].
+#'   See the `r spicy:::.sec_link("Declared missing values", "freq")`
+#'   section of [freq()].
 #'
 #' @param style A journal style: a theme name (`"jama"`, `"nejm"`,
 #'   `"lancet"`, `"annals"`, `"apa"`, `"aer"`), a
@@ -347,7 +353,8 @@
 #' @inheritSection freq Declared missing values
 #' @inheritSection table_categorical Multiple-comparison adjustment
 #'
-#' @return Depends on `output`:
+#' @return `r spicy:::.sec_anchor("Value")`
+#'   Depends on `output`:
 #' \itemize{
 #'   \item `"default"`: a `data.frame` of class
 #'     `"spicy_continuous_table"` / `"spicy_table"` carrying the
@@ -447,6 +454,7 @@
 #' @details
 #' # Choosing the statistics
 #'
+#' `r spicy:::.sec_anchor("Choosing the statistics")`
 #' `show_columns` selects which statistics the table displays. The
 #' tokens, and the column each one produces:
 #'
@@ -489,6 +497,7 @@
 #'
 #' # Weights
 #'
+#' `r spicy:::.sec_anchor("Weights")`
 #' With `weights`, every displayed statistic uses the
 #' **frequency-expansion** convention: for integer weights each
 #' statistic equals its unweighted version computed on the data with
@@ -625,6 +634,7 @@
 #'
 #' # Standardized mean difference
 #'
+#' `r spicy:::.sec_anchor("Standardized mean difference")`
 #' `smd = TRUE` adds an `SMD` column with the balance diagnostic of
 #' the Table 1 literature, in Austin's form (Austin 2009, *Stat Med*
 #' 28:3083-3107; Austin 2011, *Multivar Behav Res* 46:399-424):
@@ -678,7 +688,8 @@
 #'
 #' Under `weights`, the means and variances are the weighted ones the
 #' `M` and `SD` columns already display (the frequency convention
-#' of the *Weights* section), from the same producer, so the column
+#' of the `r spicy:::.sec_link("Weights")`
+#' section), from the same producer, so the column
 #' cannot contradict its neighbors. One consequence follows and is
 #' intended: a frequency weight is a number of copies, so the
 #' weighted SMD is **not invariant to the scale of the weights**

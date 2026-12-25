@@ -52,7 +52,7 @@ and \code{weights} columns are not part of the selection: a selection
 helper skips them, and naming one, or giving its position, is an
 error. A name that is not a column of \code{data} is an error (class
 \code{spicy_missing_column}), and so is an empty selection. The items
-share one scale; see \emph{Items and levels}.}
+share one scale; see \ifelse{html}{\out{<a href="#sec-items-and-levels">Items and levels</a>}}{\emph{Items and levels}}.}
 
 \item{by}{Optional grouping column, unquoted or as a string. Factor
 levels keep their declared order; any other column is sorted, as in
@@ -63,7 +63,8 @@ removed: 2 for sex."); a \code{by} that no observation holds is an error
 
 \item{levels}{The scale: the levels to show, in the order of the
 columns. \code{NULL} (the default) reads the scale from the items (see
-\emph{Items and levels}). Given, \code{levels} is the scale whatever the items
+\ifelse{html}{\out{<a href="#sec-items-and-levels">Items and levels</a>}}{\emph{Items and levels}}).
+Given, \code{levels} is the scale whatever the items
 hold: a level that no item holds shows at 0, and any other answer,
 observed or declared, is left out of the percentages and the base,
 and the note names it. \code{levels} is the way to keep a "Don't know"
@@ -143,7 +144,8 @@ single column of \code{data}, unquoted or as a string. The counts, the
 percentages, \code{n} and the tests are weighted. Rows with an \code{NA} weight
 leave the table, and the note says how many. The note names the column
 by the label \code{labels} or \code{note_labels} gives it. Fisher's exact test needs
-whole numbers: see \emph{Tests}. For survey weights, the percentages are
+whole numbers: see \ifelse{html}{\out{<a href="#sec-tests">Tests</a>}}{\emph{Tests}}.
+For survey weights, the percentages are
 right but the tests are not, which need the design: see
 \code{\link[=table_battery_svy]{table_battery_svy()}}.}
 
@@ -168,7 +170,8 @@ without groups to compare.}
 applied to the family of the items tested: \code{"holm"} (the default),
 \code{"none"}, or another method of \code{\link[stats:p.adjust]{stats::p.adjust()}} (\code{"hochberg"},
 \code{"hommel"}, \code{"bonferroni"}, \code{"BH"} / \code{"fdr"}, \code{"BY"}), as in
-\code{\link[=table_multiresponse]{table_multiresponse()}}. See \emph{Multiple-comparison adjustment}. Typing
+\code{\link[=table_multiresponse]{table_multiresponse()}}. See
+\ifelse{html}{\out{<a href="#sec-multiple-comparison-adjustment">Multiple-comparison adjustment</a>}}{\emph{Multiple-comparison adjustment}}. Typing
 it when the table has no test to adjust (no \code{by}, or
 \code{p_value = FALSE}) is an error.}
 
@@ -239,8 +242,9 @@ convention.}
 \item{decimal_mark}{The decimal mark, a single character: \code{"."} (the
 default) or \code{","} in most styles; the Lancet style of
 \code{\link[=spicy_style]{spicy_style()}} uses the middle dot. In the Excel sheet, a cell of one
-number shows the decimal separator of the reader's Excel (\emph{Excel
-output} in \link{spicy-package}).}
+number shows the decimal separator of the reader's Excel
+(\ifelse{html}{\out{<a href="spicy-package.html#sec-excel-output">Excel output</a>}}{\emph{Excel output}}
+in \link{spicy-package}).}
 
 \item{align}{Horizontal alignment of the numeric columns in the console
 and in the rendered outputs: \code{"decimal"} (the default), \code{"center"},
@@ -461,6 +465,7 @@ table (\code{"default"}), a wide or long numeric \code{data.frame}
 \code{"word"}).
 }
 \section{Items and levels}{
+\if{html}{\out{<a id="sec-items-and-levels" style="scroll-margin-top: 5em"></a>}}
 The items of a battery share one scale. Without \code{levels}, the scale is
 read from the items:
 \itemize{
@@ -502,6 +507,7 @@ rating scale are ordered, not spaced on an interval.
 }
 
 \section{Tests}{
+\if{html}{\out{<a id="sec-tests" style="scroll-margin-top: 5em"></a>}}
 With \code{by}, each item gets a test of independence of the item and the
 group, on its table of the levels shown by the groups, its missing
 answers left out whatever \code{drop_na}. The test is the one \code{test}
@@ -524,6 +530,7 @@ chi-squared test, with a warning (class \code{spicy_fallback}).
 }
 
 \section{Multiple-comparison adjustment}{
+\if{html}{\out{<a id="sec-multiple-comparison-adjustment" style="scroll-margin-top: 5em"></a>}}
 The items of a battery are read together, as a family of tests, so the
 \code{p} column is adjusted by Holm's method by default, as for the items of
 \code{\link[=table_multiresponse]{table_multiresponse()}}. Holm's method controls the family-wise error

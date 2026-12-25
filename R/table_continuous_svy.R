@@ -683,6 +683,7 @@ order_continuous_svy_tokens <- function(tokens) {
 #'
 #' # Standardized mean difference
 #'
+#' `r spicy:::.sec_anchor("Standardized mean difference")`
 #' `smd = TRUE` adds the `SMD` column of [table_continuous()]: the same
 #' formula, signed group 1 minus group 2 in the order the table displays
 #' them, the same note, and no interval or p-value. The means and
@@ -782,14 +783,15 @@ order_continuous_svy_tokens <- function(tokens) {
 #'   of `"none"` (default), `"holm"`, `"hochberg"`, `"hommel"`,
 #'   `"bonferroni"`, `"BH"` / `"fdr"`, or `"BY"`, as in
 #'   [table_regression()]; delegated to [stats::p.adjust()]. Needs `by`
-#'   and the p-value column. See *Multiple-comparison adjustment*.
+#'   and the p-value column. See
+#'   `r spicy:::.sec_link("Multiple-comparison adjustment")`.
 #' @param smd Logical. If `TRUE`, adds an `SMD` column holding the
 #'   standardized mean difference between the two groups of `by`, from
 #'   the design's means and variances. Requires exactly two groups;
 #'   signed, group 1 minus group 2, as the table note states. No
 #'   confidence interval and no p-value. Independent of `p_value`.
-#'   Rounded with `effect_size_digits`. See "Standardized mean
-#'   difference" below.
+#'   Rounded with `effect_size_digits`. See
+#'   `r spicy:::.sec_link("Standardized mean difference")` below.
 #'   Defaults to `FALSE`.
 #' @param show_columns Character vector of statistic tokens; `NULL`
 #'   keeps the default display.
@@ -832,10 +834,12 @@ order_continuous_svy_tokens <- function(tokens) {
 #'   rendering engine: `"tinytable"`, `"gt"`, `"flextable"`,
 #'   `"excel"`, `"clipboard"`, `"word"`. `"data.frame"` is the displayed
 #'   table with its numbers, `"long"` one row per `(variable x group)`
-#'   with every statistic, as in [table_continuous()]; see *Value*.
+#'   with every statistic, as in [table_continuous()]; see
+#'   `r spicy:::.sec_link("Value")`.
 #' @inheritParams table_continuous
 #'
-#' @return Depends on `output`:
+#' @return `r spicy:::.sec_anchor("Value")`
+#'   Depends on `output`:
 #' \itemize{
 #'   \item `"default"`: a `spicy_continuous_svy_table` (a `data.frame`
 #'     subclass, with the parent class `"spicy_table"`), printed when the

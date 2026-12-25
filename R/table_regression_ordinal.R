@@ -49,7 +49,8 @@
 #' models:
 #' \describe{
 #'   \item{`vcov`, `cluster`}{`r spicy:::.render_family_arg("Ordinal", "vcov")`
-#'     See *Standard errors, degrees of freedom and intervals*.}
+#'     See
+#'     `r spicy:::.sec_link("Standard errors, degrees of freedom and intervals")`.}
 #'   \item{`ci_method`}{`r spicy:::.render_family_arg("Ordinal", "ci_method")`
 #'     `"profile"` uses `confint.polr()` or `confint.clm()` for the
 #'     predictor coefficients; the thresholds stay Wald. Only the bounds
@@ -74,7 +75,7 @@
 #'     The AME tokens give one effect per category, for an ordinal
 #'     `rms::lrm` too.}
 #'   \item{`show_fit_stats`}{`r spicy:::.render_family_arg("Ordinal", "show_fit_stats")`
-#'     See *Fit statistics*.}
+#'     See `r spicy:::.sec_link("Fit statistics")`.}
 #'   \item{`nested`}{`r spicy:::.render_family_arg("Ordinal", "nested")`}
 #' }
 #'
@@ -112,10 +113,12 @@
 #' `rms::lrm`.
 #'
 #' **Fit statistics.** By default, `n`, McFadden's pseudo-R-squared and
-#' `AIC`. See *R-squared of glm and categorical models* in
-#' [table_regression()].
+#' `AIC`. See
+#' `r spicy:::.sec_link("R-squared of glm and categorical models", "table_regression")`
+#' in [table_regression()].
 #'
 #' @section Standard errors, degrees of freedom and intervals:
+#' `r spicy:::.sec_anchor("Standard errors, degrees of freedom and intervals")`
 #' The coefficients and thresholds are tested by Wald z. Cluster-robust
 #' variance is `"CR1"`, from [sandwich::vcovCL()]: the CR0 sandwich scaled
 #' by \eqn{G/(G-1)}{G/(G-1)}, `G` the number of clusters, the one cluster
@@ -128,10 +131,12 @@
 #' Hierarchical comparison (`nested = TRUE`). Nested `polr` or `clm` fits
 #' are compared by likelihood-ratio test, `c("lrt_change", "p_change")`;
 #' under `"CR1"` the change test is the Wald chi-square of the added
-#' coefficients on the robust matrix. See *Hierarchical (nested) model
-#' comparison* in [table_regression()].
+#' coefficients on the robust matrix. See
+#' `r spicy:::.sec_link("Hierarchical (nested) model comparison", "table_regression")`
+#' in [table_regression()].
 #'
 #' @section Fit statistics:
+#' `r spicy:::.sec_anchor("Fit statistics")`
 #' `polr`, `clm` and an ordinal `rms::lrm` default to
 #' `r spicy:::.render_fit_stats_default("polr")`. `"nobs"` and the BIC
 #' follow the engine's

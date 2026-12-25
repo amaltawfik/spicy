@@ -66,8 +66,9 @@ values count as missing in \code{N_valid}, \code{NAs}, and \code{N_distinct}
 (all three columns share one missing definition). If \code{FALSE},
 they count as valid. Either way, the declared codes remain listed
 in \code{Values} (with their value labels when declared): a codebook
-documents the full coding scheme. See the "Declared missing
-values" section of \code{\link[=freq]{freq()}}.}
+documents the full coding scheme. See the
+\ifelse{html}{\out{<a href="freq.html#sec-declared-missing-values">Declared missing values</a>}}{\emph{Declared missing values}}
+section of \code{\link[=freq]{freq()}}.}
 }
 \value{
 A tibble with one row per selected variable, containing the following
@@ -131,6 +132,7 @@ default.
 \section{Declared missing values}{
 
 
+\if{html}{\out{<a id="sec-declared-missing-values" style="scroll-margin-top: 5em"></a>}}
 Survey files imported with \strong{haven} often carry \emph{declared missing
 values}: codes such as \verb{8 = Don't know} or \code{9 = Refused} that the
 source file marks as missing while keeping them distinct from a

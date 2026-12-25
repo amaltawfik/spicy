@@ -51,7 +51,8 @@
 #'   SPSS `MISSING` / `NMISS` convention). If `FALSE`, only genuine
 #'   `NA` / `NaN` count as missing. The `count =` path matches the
 #'   underlying codes in both modes, so explicitly listed declared
-#'   codes are always counted. See the "Declared missing values"
+#'   codes are always counted. See the
+#'   `r spicy:::.sec_link("Declared missing values", "freq")`
 #'   section of [freq()].
 #'
 #' @inheritSection freq Declared missing values

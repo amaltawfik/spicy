@@ -196,7 +196,8 @@ design-based p-value per variable; a withheld test stays out). One
 of \code{"none"} (default), \code{"holm"}, \code{"hochberg"}, \code{"hommel"},
 \code{"bonferroni"}, \code{"BH"} / \code{"fdr"}, or \code{"BY"}, as in
 \code{\link[=table_regression]{table_regression()}}; delegated to \code{\link[stats:p.adjust]{stats::p.adjust()}}. Needs \code{by}
-and the p-value column. See \emph{Multiple-comparison adjustment}.}
+and the p-value column. See
+\ifelse{html}{\out{<a href="#sec-multiple-comparison-adjustment">Multiple-comparison adjustment</a>}}{\emph{Multiple-comparison adjustment}}.}
 
 \item{smd}{Logical. If \code{TRUE}, adds an \code{SMD} column holding the
 standardized mean difference between the two groups of \code{by}, from
@@ -204,8 +205,8 @@ the design's proportions, on the variable row beside \code{p}. Requires
 exactly two groups. Signed for a two-category variable (group 1
 minus group 2 on the second category), unsigned for three or more;
 the table note states the direction. No confidence interval and no
-p-value. See "Standardized mean difference" below. Defaults to
-\code{FALSE}.}
+p-value. See \ifelse{html}{\out{<a href="#sec-standardized-mean-difference">Standardized mean difference</a>}}{\emph{Standardized mean difference}}
+below. Defaults to \code{FALSE}.}
 
 \item{percent_base}{The base of the percentages of a variable whose
 missing values the \code{(Missing)} row shows (\code{drop_na = FALSE}), as in
@@ -243,8 +244,9 @@ association measure). Defaults to \code{2}.}
 \item{decimal_mark}{The decimal mark, a single character: \code{"."} (the
 default) or \code{","} in most styles; the Lancet style of
 \code{\link[=spicy_style]{spicy_style()}} uses the middle dot. In the Excel sheet, a cell of one
-number shows the decimal separator of the reader's Excel (\emph{Excel
-output} in \link{spicy-package}).}
+number shows the decimal separator of the reader's Excel
+(\ifelse{html}{\out{<a href="spicy-package.html#sec-excel-output">Excel output</a>}}{\emph{Excel output}}
+in \link{spicy-package}).}
 
 \item{align}{Horizontal alignment of the numeric columns: \code{"decimal"}
 (the default), \code{"center"} or \code{"right"}, as in \code{\link[=table_continuous]{table_continuous()}},
@@ -298,7 +300,7 @@ an error, and so is \code{note_source} with \code{note = FALSE}.}
 rendering engine: \code{"tinytable"}, \code{"gt"}, \code{"flextable"},
 \code{"excel"}, \code{"clipboard"}, \code{"word"}. \code{"data.frame"} is the displayed
 table with its numbers, \code{"long"} one row per variable, level and
-group, as in \code{\link[=table_categorical]{table_categorical()}}; see \emph{Value}.}
+group, as in \code{\link[=table_categorical]{table_categorical()}}; see \ifelse{html}{\out{<a href="#sec-value">Value</a>}}{\emph{Value}}.}
 
 \item{indent_text}{Prefix used for modality labels in report table building.
 Defaults to \code{"  "} (two spaces).}
@@ -401,7 +403,8 @@ they join the \code{"(Missing)"} level under \code{drop_na = FALSE}, and
 under \code{drop_na = TRUE} they are removed with a dedicated
 disclosure line (\verb{Declared missing values removed: ...}). If
 \code{FALSE}, the declared codes stay valid categories. See the
-"Declared missing values" section of \code{\link[=freq]{freq()}}.}
+\ifelse{html}{\out{<a href="freq.html#sec-declared-missing-values">Declared missing values</a>}}{\emph{Declared missing values}}
+section of \code{\link[=freq]{freq()}}.}
 
 \item{style}{A journal style: a theme name (\code{"jama"}, \code{"nejm"},
 \code{"lancet"}, \code{"annals"}, \code{"apa"}, \code{"aer"}), a
@@ -414,6 +417,7 @@ abbreviations the note defines, not full editorial conformity;
 official document they come from. An unknown name is an error.}
 }
 \value{
+\if{html}{\out{<a id="sec-value" style="scroll-margin-top: 5em"></a>}}
 Depends on \code{output}:
 \itemize{
 \item \code{"default"}: a \code{spicy_categorical_svy_table} (a \code{data.frame}
@@ -562,6 +566,7 @@ data for X."
 }
 
 \section{Standardized mean difference}{
+\if{html}{\out{<a id="sec-standardized-mean-difference" style="scroll-margin-top: 5em"></a>}}
 \code{smd = TRUE} adds the \code{SMD} column of \code{\link[=table_categorical]{table_categorical()}}, on the
 variable row beside \code{p}: the Bernoulli form for two categories, signed
 group 1 minus group 2 on the second category, and the multivariate
@@ -610,6 +615,7 @@ the \code{p} column; for an effect size, model it with
 }
 
 \section{Multiple-comparison adjustment}{
+\if{html}{\out{<a id="sec-multiple-comparison-adjustment" style="scroll-margin-top: 5em"></a>}}
 The p-values of a descriptive table describe: they test no
 prespecified hypothesis. STROBE (explanation of item 14) advises
 against significance tests in descriptive tables, hence the default

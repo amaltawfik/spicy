@@ -84,7 +84,8 @@
 #'   \item{`re_test`}{`"none"` (default), `"lrt"` or `"rlrt"`. A per-term
 #'     test of the variance components, which fills the p column of the
 #'     random-effects rows. Both are likelihood-ratio tests; a Wald test of
-#'     a variance is refused (see *What is refused, and why*).
+#'     a variance is refused (see
+#'     `r spicy:::.sec_link("What is refused, and why")`).
 #'     \itemize{
 #'       \item `"lrt"`: likelihood-ratio test of each random term against
 #'         the model refitted without it (its variance and its covariances
@@ -156,8 +157,8 @@
 #' \describe{
 #'   \item{`vcov`, `cluster`}{`r spicy:::.render_family_arg("Mixed effects", "vcov")`
 #'     For `mmrm`, `"classical"` keeps the variance the fit was estimated
-#'     with (its `vcov` argument) and takes no `cluster`. See *Standard
-#'     errors, degrees of freedom and intervals*.}
+#'     with (its `vcov` argument) and takes no `cluster`. See
+#'     `r spicy:::.sec_link("Standard errors, degrees of freedom and intervals")`.}
 #'   \item{`ci_method`}{`r spicy:::.render_family_arg("Mixed effects", "ci_method")`
 #'     `"boot_percentile"` needs `vcov = "bootstrap"`, which mixed models
 #'     refuse. The intervals of the random-effects rows are set by `re_ci`.}
@@ -199,7 +200,7 @@
 #'   \item{`show_fit_stats`}{`r spicy:::.render_family_arg("Mixed effects", "show_fit_stats")`
 #'     Four tokens belong to this family: `"n_groups"` (also used by GEE and
 #'     `fixest` fits), `"icc"`, `"r2_marginal"` and `"r2_conditional"`. See
-#'     *Fit statistics*.}
+#'     `r spicy:::.sec_link("Fit statistics")`.}
 #'   \item{`nested`}{`r spicy:::.render_family_arg("Mixed effects", "nested")`}
 #' }
 #'
@@ -246,9 +247,11 @@
 #'
 #' **Fit statistics.** By default, `n`, one `Groups (<group>)` row per grouping
 #' factor (`"n_groups"`), the `ICC`, the marginal and conditional
-#' R-squared, `AIC` and `BIC`; see *Fit statistics* below.
+#' R-squared, `AIC` and `BIC`; see `r spicy:::.sec_link("Fit statistics")`
+#' below.
 #'
 #' @section Standard errors, degrees of freedom and intervals:
+#' `r spicy:::.sec_anchor("Standard errors, degrees of freedom and intervals")`
 #' The fixed effects are tested as each engine tests them:
 #' \itemize{
 #'   \item A fit of `lmerTest::lmer()`: t with Satterthwaite degrees of
@@ -397,10 +400,11 @@
 #' test of `clubSandwich::Wald_test()`; under `"CR0"` and `"CR1"`, a
 #' `glmmTMB` hierarchy uses a Wald chi-square; under `"kenward-roger"`, an
 #' `lmer` hierarchy uses the F of `pbkrtest::KRmodcomp()`. See
-#' *Hierarchical (nested)
-#' model comparison* in [table_regression()].
+#' `r spicy:::.sec_link("Hierarchical (nested) model comparison", "table_regression")`
+#' in [table_regression()].
 #'
 #' @section Fit statistics:
+#' `r spicy:::.sec_anchor("Fit statistics")`
 #' By default, `r spicy:::.render_fit_stats_default("lmerMod")`, for
 #' `lmer`, `glmer`, `glmmTMB`, `lme` and `clmm` fits. A row of the default that no model of the table fills
 #' is left out. A token named in the call that no model fills is refused.
@@ -494,6 +498,8 @@
 #' }
 #'
 #' @section What is refused, and why:
+#' `r spicy:::.sec_anchor("What is refused, and why")`
+#'
 #' \itemize{
 #'   \item `HC*`, `"bootstrap"` and `"jackknife"` for every mixed engine:
 #'     these estimators assume independent observations or refit `lm` and

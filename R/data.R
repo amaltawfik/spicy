@@ -8,6 +8,7 @@
 #' publication-ready reporting.
 #'
 #' @details
+#' `r spicy:::.sec_anchor("Details")`
 #' Every variable carries a `"label"` attribute (read by
 #' [labelled::var_label()] and surfaced by [varlist()] /
 #' [code_book()]). The mix of factor types is deliberate: nominal
@@ -62,7 +63,7 @@
 #'   \item{info_doctor}{Logical. Source of health information in the
 #'     past 12 months: doctor or other health professional (`TRUE` =
 #'     chosen). Missing for the 36 respondents who skipped the
-#'     question; see `Details`.}
+#'     question; see `r spicy:::.sec_link("Details")`.}
 #'   \item{info_pharmacist}{Logical. Source of health information:
 #'     pharmacist. Missing as `info_doctor`.}
 #'   \item{info_internet}{Logical. Source of health information:
@@ -97,7 +98,7 @@
 #'   \item{weight}{Numeric. Survey design weight (range
 #'     0.29--3.45); calibrated: `mean(weight)` is about 1 (0.997) and
 #'     `sum(weight)` is 1196.5 for the 1200 rows. See
-#'     `Details`.}
+#'     `r spicy:::.sec_link("Details")`.}
 #' }
 #'
 #' @source Simulated data for illustration purposes; reproducible by

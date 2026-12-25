@@ -171,7 +171,8 @@
 #'   `"n1"` takes the N-1 chi-squared test for an item of a two-group table
 #'   whose expected counts are all at least 1, and Fisher's exact test for
 #'   one with a smaller count. With more groups, `"midp"` and `"n1"` follow
-#'   `"auto"`. The note names the test of each item. See *Tests*.
+#'   `"auto"`. The note names the test of each item. See
+#'   `r spicy:::.sec_link("Tests")`.
 #' @param p_value Logical or `NULL`. With `by`, `NULL` (the default) and
 #'   `TRUE` show the item `p` column and the global test in the note.
 #'   `FALSE` removes both from every output, the `p` column of the data
@@ -181,7 +182,7 @@
 #' @param global_test The global test: `"rs2"` (the default), the sum of
 #'   the item chi-squared statistics with the second-order Rao-Scott
 #'   correction; or `"bootstrap"`, the same sum referred to its bootstrap
-#'   distribution. See *Tests*.
+#'   distribution. See `r spicy:::.sec_link("Tests")`.
 #' @param boot_n Number of bootstrap resamples for
 #'   `global_test = "bootstrap"`: a positive whole number, as in
 #'   [table_regression()] and [table_continuous_lm()]. Defaults to `1999`,
@@ -193,7 +194,8 @@
 #'   applied to the family of the items tested: `"holm"` (the default),
 #'   `"none"`, or another method of [stats::p.adjust()] (`"hochberg"`,
 #'   `"hommel"`, `"bonferroni"`, `"BH"` / `"fdr"`, `"BY"`), as in
-#'   [table_categorical()]. See *Multiple-comparison adjustment*. Typing it
+#'   [table_categorical()]. See
+#'   `r spicy:::.sec_link("Multiple-comparison adjustment")`. Typing it
 #'   when the table has no test to adjust (no `by`, or `p_value = FALSE`)
 #'   is an error.
 #' @param statistic Logical. If `TRUE`, adds a `Test` column with each
@@ -278,7 +280,8 @@
 #' `test`, `statistic`, `df`, `p.value`, `boot_n`, `n_items` (the items
 #' tested), `n_groups`, `rs_mean` and `rs_cv` (the design-effect summary of
 #' `global_test = "rs2"`), and `boot_redraws` (the resamples drawn again
-#' under `global_test = "bootstrap"`); see *Tests*. [as_structured()] reads
+#' under `global_test = "bootstrap"`); see `r spicy:::.sec_link("Tests")`.
+#' [as_structured()] reads
 #' the default object, with the same `.row_role` and a `.variable` of
 #' `"none"` and `"no_data"` on the rows of `none_row`;
 #' [tidy()][tidy.spicy_multiresponse_table] reads the items only.
@@ -286,6 +289,7 @@
 #' @details
 #' # Tests
 #'
+#' `r spicy:::.sec_anchor("Tests")`
 #' With `by`, the table tests multiple marginal independence: that the
 #' probability of choosing each item is the same in every group. Each
 #' item gets the Pearson chi-squared statistic of its \eqn{r \times 2}
@@ -311,7 +315,9 @@
 #' the Fisher mid-p test of Fagerland, Lydersen and Laake (2017, section
 #' 4.4.6), and `test = "n1"` the N-1 chi-squared test of Campbell (2007)
 #' when its expected counts are all at least 1 and Fisher's exact test
-#' otherwise, both defined under *Tests* in [table_categorical()]. With
+#' otherwise, both defined under
+#' `r spicy:::.sec_link("Tests", "table_categorical")`
+#' in [table_categorical()]. With
 #' more groups, the items follow `"auto"`. An item tested by the mid-p
 #' test has no statistic (a dash); one tested by the N-1 chi-squared shows
 #' that statistic, on 1 degree of freedom.
@@ -366,8 +372,9 @@
 #'
 #' An item chosen by every respondent, or by none, has no test: its `p`
 #' cell shows a dash, it leaves the global test, and the note names it.
-#' Its row stays. An item with no data in a group (see *Base and missing
-#' values*) is tested on the groups with data for it, has no test with
+#' Its row stays. An item with no data in a group (see
+#' `r spicy:::.sec_link("Base and missing values")`)
+#' is tested on the groups with data for it, has no test with
 #' fewer than two (its `p` cell is then blank), and leaves the global
 #' test, which compares every group on the same items. With fewer than
 #' two groups holding respondents there is nothing to compare, and the
@@ -376,6 +383,7 @@
 #'
 #' # Multiple-comparison adjustment
 #'
+#' `r spicy:::.sec_anchor("Multiple-comparison adjustment")`
 #' The items of one question form a natural family of tests, read
 #' together, so the item `p` column is adjusted by Holm's method by
 #' default. In [table_categorical()], each test belongs to a different
@@ -390,6 +398,7 @@
 #'
 #' # Base and missing values
 #'
+#' `r spicy:::.sec_anchor("Base and missing values")`
 #' Within the base, a missing indicator counts as not chosen, for the
 #' percentages and for the tests alike, so the table and its tests
 #' describe the same respondents: those with at least one non-missing

@@ -55,8 +55,8 @@ linear models are listed below.
 \item \code{brglmFit}, \code{logistf}, \code{flic}, \code{flac}, \code{glmrob}: \code{"classical"} only.
 \item \code{Glm}, \code{lrm}: \code{"classical"}, \code{"CR0"}; \code{"classical"} only without x = TRUE, y = TRUE.
 }
-\code{"classical"} alone is the variance of the fit. See \emph{Standard errors,
-degrees of freedom and intervals}.}
+\code{"classical"} alone is the variance of the fit. See
+\ifelse{html}{\out{<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>}}{\emph{Standard errors, degrees of freedom and intervals}}.}
 \item{\code{ci_method}}{\itemize{
 \item \code{glm}: \code{"wald"}, \code{"profile"}, \code{"boot_percentile"} (vcov bootstrap).
 \item \code{negbin}: \code{"wald"}, \code{"boot_percentile"} (vcov bootstrap).
@@ -79,7 +79,8 @@ too.}
 }
 The outcome is not standardized, except under \code{"pseudo"}, which uses
 the latent outcome of a binomial model and gives no value for another
-family, with a warning. See \emph{Standardized coefficients} in
+family, with a warning. See
+\ifelse{html}{\out{<a href="table_regression.html#sec-standardized-coefficients">Standardized coefficients</a>}}{\emph{Standardized coefficients}} in
 \code{\link[=table_regression]{table_regression()}}.}
 \item{\code{exponentiate}}{\itemize{
 \item \code{glm}, \code{brglmFit}: \code{TRUE} gives OR / IRR / RR / MR / HR (link).
@@ -88,7 +89,7 @@ family, with a warning. See \emph{Standardized coefficients} in
 \item \code{glmrob}: \code{TRUE} gives OR / IRR / MR (link).
 \item \code{Glm}: \code{TRUE} gives the ratio of the link.
 }
-See \emph{Exponentiated coefficients}.}
+See \ifelse{html}{\out{<a href="#sec-exponentiated-coefficients">Exponentiated coefficients</a>}}{\emph{Exponentiated coefficients}}.}
 \item{\code{show_columns}}{Every class of the page takes \code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}. Beyond them:
 \itemize{
 \item \code{glm}:
@@ -154,7 +155,7 @@ A \code{df} given as a number fills \code{"df"} where the tests are z tests.}
 \item \code{lrm}: \code{"nobs"}, \code{"pseudo_r2_tjur"} (binary outcome), \code{"pseudo_r2_mcfadden"}, \code{"aic"}.
 }
 The other tokens are on \link{table_regression_tokens}.
-See \emph{Fit statistics}.}
+See \ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{Fit statistics}}.}
 \item{\code{nested}}{\itemize{
 \item \code{glm}, \code{negbin}, \code{Glm}, \code{lrm}: \code{TRUE} accepted.
 \item \code{brglmFit}: \code{TRUE} accepted (maximum likelihood).
@@ -162,8 +163,9 @@ See \emph{Fit statistics}.}
 }
 The added terms are tested by a likelihood-ratio chi-square, or by an
 F when the dispersion is estimated, and by a Wald test under a robust
-\code{vcov}. See \emph{Hierarchical (nested) model comparison} in
-\code{\link[=table_regression]{table_regression()}}.}
+\code{vcov}. See
+\ifelse{html}{\out{<a href="table_regression.html#sec-hierarchical-nested-model-comparison">Hierarchical (nested) model comparison</a>}}{\emph{Hierarchical (nested) model comparison}}
+in \code{\link[=table_regression]{table_regression()}}.}
 }
 }
 
@@ -217,11 +219,12 @@ term, whatever \code{vcov}. See \link{table_regression_tokens}.
 \strong{Events.} \code{"n_events"} shows the events and the total of each level
 (\code{130/598}) for a binomial \code{glm}, bias-reduced or not.
 
-\strong{Fit statistics.} See \emph{Fit statistics} below.
+\strong{Fit statistics.} See \ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{Fit statistics}} below.
 }
 
 \section{Exponentiated coefficients}{
 
+\if{html}{\out{<a id="sec-exponentiated-coefficients" style="scroll-margin-top: 5em"></a>}}
 Under \code{exponentiate = TRUE} the family and the link give the header:\tabular{lll}{
    Family \tab Link \tab Header \cr
    binomial, quasi-binomial \tab logit \tab OR, odds ratio \cr
@@ -243,6 +246,7 @@ exponentiated intercept estimates, such as the baseline odds.
 
 \section{Standard errors, degrees of freedom and intervals}{
 
+\if{html}{\out{<a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>}}
 The B and the AME of a \code{glm} or \code{glm.nb} fit share the same reference
 distribution:
 \itemize{
@@ -277,12 +281,14 @@ too. Stata's \verb{nbreg, vce(bootstrap)} re-estimates it per replicate, so
 the two conventions differ slightly.
 
 For the marginal effects of a \code{glm()} under a clustered variance, see
-\emph{Marginal effects under a clustered variance} in the article
+\href{https://amaltawfik.github.io/spicy/articles/table-regression-robust.html#marginal-effects-under-a-clustered-variance}{Marginal effects under a clustered variance}
+in the article
 \href{https://amaltawfik.github.io/spicy/articles/table-regression-robust.html}{Robust, IV, quantile and panel regression tables}.
 }
 
 \section{Fit statistics}{
 
+\if{html}{\out{<a id="sec-fit-statistics" style="scroll-margin-top: 5em"></a>}}
 A \code{glm} shows by default n, the \eqn{R^2}{R^2} of its family and the
 AIC. That \eqn{R^2}{R^2} is Tjur's and McFadden's for a logit on a
 binary outcome, McFadden's for the other binomial models and for Poisson
@@ -293,7 +299,9 @@ defaults to \code{c("nobs", "theta", "pseudo_r2_mcfadden", "aic")}; its
 \code{"alpha"}, 1 / theta, is given on request. The dispersion rows of the
 count models are described in \link{table_regression_counts}. Nagelkerke's
 \eqn{R^2}{R^2} is given on request for the models with McFadden's.
-See \emph{R-squared of glm and categorical models} in \code{\link[=table_regression]{table_regression()}},
+See
+\ifelse{html}{\out{<a href="table_regression.html#sec-r-squared-of-glm-and-categorical-models">R-squared of glm and categorical models</a>}}{\emph{R-squared of glm and categorical models}}
+in \code{\link[=table_regression]{table_regression()}},
 and \link{table_regression_tokens} for every token of each class.
 }
 

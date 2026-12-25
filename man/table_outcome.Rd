@@ -134,7 +134,8 @@ character column name, or a numeric vector of length \code{nrow(data)}.
 Weights must be non-negative and finite; rows with \code{NA} or zero
 weight leave every statistic (including \code{Min} / \code{Max}) and \code{NA}
 weights are disclosed in the table note. The weighted formulas
-follow the frequency-expansion convention (see the \strong{Weights}
+follow the frequency-expansion convention (see the
+\ifelse{html}{\out{<a href="#sec-weights">Weights</a>}}{\emph{Weights}}
 section). The weighted table names its weights in the note
 ("Statistics weighted by ..."), by the label \code{labels} or
 \code{note_labels} gives their column. Group tests and effect sizes are
@@ -171,7 +172,7 @@ p-value per block). One of \code{"none"} (default), \code{"holm"},
 \code{"hochberg"}, \code{"hommel"}, \code{"bonferroni"}, \code{"BH"} / \code{"fdr"}, or
 \code{"BY"}, as in \code{\link[=table_regression]{table_regression()}}; delegated to
 \code{\link[stats:p.adjust]{stats::p.adjust()}}. Needs the p-value column. See
-\emph{Multiple-comparison adjustment}.}
+\ifelse{html}{\out{<a href="table_outcome.html#sec-multiple-comparison-adjustment">Multiple-comparison adjustment</a>}}{\emph{Multiple-comparison adjustment}}.}
 
 \item{statistic}{Logical. If \code{TRUE}, the test statistic of each block
 is shown in an additional column, with or without the \emph{p}-value:
@@ -187,7 +188,8 @@ access. Defaults to \code{TRUE}.
 Ignored (with a warning) when \code{show_columns} is supplied.}
 
 \item{show_columns}{Statistics to display, as a character vector of
-the tokens of \code{\link[=table_continuous]{table_continuous()}} (see \emph{Choosing the statistics}).
+the tokens of \code{\link[=table_continuous]{table_continuous()}} (see
+\ifelse{html}{\out{<a href="#sec-choosing-the-statistics">Choosing the statistics</a>}}{\emph{Choosing the statistics}}).
 \code{NULL} (the default) shows the mean, SD, min, max, the mean CI (see
 \code{ci}) and \code{n} (see \code{show_n}).}
 
@@ -230,8 +232,9 @@ stripped, following APA convention.}
 \item{decimal_mark}{The decimal mark, a single character: \code{"."} (the
 default) or \code{","} in most styles; the Lancet style of
 \code{\link[=spicy_style]{spicy_style()}} uses the middle dot. In the Excel sheet, a cell of one
-number shows the decimal separator of the reader's Excel (\emph{Excel
-output} in \link{spicy-package}).}
+number shows the decimal separator of the reader's Excel
+(\ifelse{html}{\out{<a href="spicy-package.html#sec-excel-output">Excel output</a>}}{\emph{Excel output}}
+in \link{spicy-package}).}
 
 \item{align}{Horizontal alignment of numeric columns in the printed
 ASCII table and in the \code{tinytable}, \code{gt}, \code{flextable}, \code{word},
@@ -311,7 +314,7 @@ an error, and so is \code{note_source} with \code{note = FALSE}.}
 rendering engine: \code{"tinytable"}, \code{"gt"}, \code{"flextable"},
 \code{"excel"}, \code{"clipboard"}, \code{"word"}. \code{"data.frame"} is the displayed
 table with its numbers, \code{"long"} the compute frame with every
-statistic, as in \code{\link[=table_continuous]{table_continuous()}}; see \emph{Value}.}
+statistic, as in \code{\link[=table_continuous]{table_continuous()}}; see \ifelse{html}{\out{<a href="#sec-value">Value</a>}}{\emph{Value}}.}
 
 \item{indent_text}{Prefix used for modality labels in report table building.
 Defaults to \code{"  "} (two spaces).}
@@ -411,7 +414,8 @@ tinytable, build the table with \code{output = "tinytable"} and pass it to
 values are treated as missing: those of the outcome leave its
 statistics and are disclosed in the table note (\verb{Declared missing values removed: ...}), those of a \code{select} variable join its
 \code{(Missing)} level under \code{drop_na = FALSE}. If \code{FALSE}, the declared
-codes are ordinary values. See the "Declared missing values" section
+codes are ordinary values. See the
+\ifelse{html}{\out{<a href="freq.html#sec-declared-missing-values">Declared missing values</a>}}{\emph{Declared missing values}} section
 of \code{\link[=freq]{freq()}}.}
 
 \item{style}{A journal style: a theme name (\code{"jama"}, \code{"nejm"},
@@ -428,6 +432,7 @@ official document they come from. An unknown name is an error.}
 \code{select} since spicy 0.13.0; supplying \code{by} is an error.}
 }
 \value{
+\if{html}{\out{<a id="sec-value" style="scroll-margin-top: 5em"></a>}}
 Depends on \code{output}:
 \itemize{
 \item \code{"default"}: a \code{spicy_outcome_table} (a \code{data.frame} subclass,
@@ -484,15 +489,18 @@ the sibling is the table you want.
 }
 
 \section{Choosing the statistics}{
+\if{html}{\out{<a id="sec-choosing-the-statistics" style="scroll-margin-top: 5em"></a>}}
 \code{show_columns} takes the same tokens as \code{\link[=table_continuous]{table_continuous()}}, with
 the same meanings, and shows them in the order they are written; see
-the \emph{Choosing the statistics} section of \code{?table_continuous} for the
+the \ifelse{html}{\out{<a href="table_continuous.html#sec-choosing-the-statistics">Choosing the statistics</a>}}{\emph{Choosing the statistics}}
+section of \code{?table_continuous} for the
 vocabulary and the place of an interval. Only the character-vector
 form is accepted here: there is one outcome, so a per-variable list
 would name nothing.
 }
 
 \section{Weights}{
+\if{html}{\out{<a id="sec-weights" style="scroll-margin-top: 5em"></a>}}
 \code{weights} applies the frequency-expansion convention of the family:
 all weights 1 reproduces the unweighted table, and integer weights
 reproduce the STATISTICS of the data duplicated that many times.
@@ -502,7 +510,8 @@ counts the missing ones.
 
 \code{rescale} is the switch between the two readings of a weight: the
 frequency reading above, and the sampling-weight reading, where the
-weights are normalized to sum to the sample size. See the Weights
+weights are normalized to sum to the sample size. See the
+\ifelse{html}{\out{<a href="table_continuous.html#sec-weights">Weights</a>}}{\emph{Weights}}
 section of \code{\link[=table_continuous]{table_continuous()}} for the choice in full.
 
 \code{rescale = TRUE} normalizes the weights over the outcome's whole
@@ -596,6 +605,7 @@ On the \code{"tinytable"} route it is set one size down;
 }
 
 \section{Multiple-comparison adjustment}{
+\if{html}{\out{<a id="sec-multiple-comparison-adjustment" style="scroll-margin-top: 5em"></a>}}
 The p-values of a descriptive table describe: they test no
 prespecified hypothesis. STROBE (explanation of item 14) advises
 against significance tests in descriptive tables, hence the default

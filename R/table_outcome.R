@@ -552,15 +552,18 @@ abort_outcome_by_renamed <- function() {
 #'
 #' # Choosing the statistics
 #'
+#' `r spicy:::.sec_anchor("Choosing the statistics")`
 #' `show_columns` takes the same tokens as [table_continuous()], with
 #' the same meanings, and shows them in the order they are written; see
-#' the *Choosing the statistics* section of `?table_continuous` for the
+#' the `r spicy:::.sec_link("Choosing the statistics", "table_continuous")`
+#' section of `?table_continuous` for the
 #' vocabulary and the place of an interval. Only the character-vector
 #' form is accepted here: there is one outcome, so a per-variable list
 #' would name nothing.
 #'
 #' # Weights
 #'
+#' `r spicy:::.sec_anchor("Weights")`
 #' `weights` applies the frequency-expansion convention of the family:
 #' all weights 1 reproduces the unweighted table, and integer weights
 #' reproduce the STATISTICS of the data duplicated that many times.
@@ -570,7 +573,8 @@ abort_outcome_by_renamed <- function() {
 #'
 #' `rescale` is the switch between the two readings of a weight: the
 #' frequency reading above, and the sampling-weight reading, where the
-#' weights are normalized to sum to the sample size. See the Weights
+#' weights are normalized to sum to the sample size. See the
+#' `r spicy:::.sec_link("Weights", "table_continuous")`
 #' section of [table_continuous()] for the choice in full.
 #'
 #' `rescale = TRUE` normalizes the weights over the outcome's whole
@@ -737,12 +741,13 @@ abort_outcome_by_renamed <- function() {
 #'   `"hochberg"`, `"hommel"`, `"bonferroni"`, `"BH"` / `"fdr"`, or
 #'   `"BY"`, as in [table_regression()]; delegated to
 #'   [stats::p.adjust()]. Needs the p-value column. See
-#'   *Multiple-comparison adjustment*.
+#'   `r spicy:::.sec_link("Multiple-comparison adjustment", "table_outcome")`.
 #' @param statistic Logical. If `TRUE`, the test statistic of each block
 #'   is shown in an additional column, with or without the *p*-value:
 #'   `p_value` and `statistic` are independent. Defaults to `FALSE`.
 #' @param show_columns Statistics to display, as a character vector of
-#'   the tokens of [table_continuous()] (see *Choosing the statistics*).
+#'   the tokens of [table_continuous()] (see
+#'   `r spicy:::.sec_link("Choosing the statistics")`).
 #'   `NULL` (the default) shows the mean, SD, min, max, the mean CI (see
 #'   `ci`) and `n` (see `show_n`).
 #' @param effect_size,effect_size_ci Effect size per block and its
@@ -755,7 +760,7 @@ abort_outcome_by_renamed <- function() {
 #'   rendering engine: `"tinytable"`, `"gt"`, `"flextable"`,
 #'   `"excel"`, `"clipboard"`, `"word"`. `"data.frame"` is the displayed
 #'   table with its numbers, `"long"` the compute frame with every
-#'   statistic, as in [table_continuous()]; see *Value*.
+#'   statistic, as in [table_continuous()]; see `r spicy:::.sec_link("Value")`.
 #' @param excel_sheet Sheet name for `output = "excel"`. `NULL` (the
 #'   default) uses `"Outcome"`. A name Excel does not accept is an error,
 #'   and `excel_append = TRUE` adds the sheet to an existing workbook (see
@@ -765,14 +770,16 @@ abort_outcome_by_renamed <- function() {
 #'   statistics and are disclosed in the table note (`Declared missing
 #'   values removed: ...`), those of a `select` variable join its
 #'   `(Missing)` level under `drop_na = FALSE`. If `FALSE`, the declared
-#'   codes are ordinary values. See the "Declared missing values" section
+#'   codes are ordinary values. See the
+#'   `r spicy:::.sec_link("Declared missing values", "freq")` section
 #'   of [freq()].
 #' @param by Defunct. The grouping characteristics are selected with
 #'   `select` since spicy 0.13.0; supplying `by` is an error.
 #' @inheritParams table_continuous
 #' @inheritParams table_categorical
 #'
-#' @return Depends on `output`:
+#' @return `r spicy:::.sec_anchor("Value")`
+#'   Depends on `output`:
 #' \itemize{
 #'   \item `"default"`: a `spicy_outcome_table` (a `data.frame` subclass,
 #'     with the parent class `"spicy_table"`), printed when the call is

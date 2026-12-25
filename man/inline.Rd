@@ -48,7 +48,8 @@ displayed label is also looked up among the identities of the
 models (\code{"M1"}, and the equations \code{"outcome"} and \code{"selection"} of a
 selection model alone, in any case; beside another class, the
 identifier of the model and the equation, \code{"Heckman: outcome"}), so
-a call survives the language of the table. See \emph{Groups and models}.}
+a call survives the language of the table. See
+\ifelse{html}{\out{<a href="#sec-groups-and-models">Groups and models</a>}}{\emph{Groups and models}}.}
 }
 \value{
 A character scalar.
@@ -96,6 +97,7 @@ address.
 }
 
 \section{Groups and models}{
+\if{html}{\out{<a id="sec-groups-and-models" style="scroll-margin-top: 5em"></a>}}
 \code{model} selects a group of \code{by} in every table, by its label or its
 position, wherever the table sets the groups out: the column
 spanners of \code{\link[=table_categorical]{table_categorical()}}, \code{\link[=table_categorical_svy]{table_categorical_svy()}} and

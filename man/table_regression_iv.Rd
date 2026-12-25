@@ -43,7 +43,8 @@ instrumental-variable models are listed below.
 \item \code{ivreg}: \code{"classical"}, \code{"HC0"}, \code{"HC1"}, \code{"CR0"} to \code{"CR3"}, \code{"CR1S"}.
 \item \code{iv_robust}: \code{"classical"} only (the fit's own).
 }
-See \emph{Standard errors, degrees of freedom and intervals}.}
+See
+\ifelse{html}{\out{<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>}}{\emph{Standard errors, degrees of freedom and intervals}}.}
 \item{\code{ci_method}}{\code{"wald"} only.}
 \item{\code{df}}{\itemize{
 \item \code{ivreg}: \code{Inf}, a number, \code{"residual"}, \code{"clusters"} (vcov by clusters).
@@ -65,9 +66,10 @@ See \emph{Standard errors, degrees of freedom and intervals}.}
 }
 The other tokens are on \link{table_regression_tokens}.
 An \code{iv_robust} fit with \verb{fixed_effects =} has the \code{"fixed_effects"},
-\code{"within_r2"} and \code{"n_groups"} tokens. See \emph{Fit statistics}.}
+\code{"within_r2"} and \code{"n_groups"} tokens. See
+\ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{Fit statistics}}.}
 \item{\code{nested}}{Refused.
-See \emph{What is refused, and why}.}
+See \ifelse{html}{\out{<a href="#sec-what-is-refused-and-why">What is refused, and why</a>}}{\emph{What is refused, and why}}.}
 }
 }
 
@@ -98,11 +100,12 @@ top of the fit statistics: one Yes / No row per factor, blank for the
 models without the concept in a mixed table. The block is on by default
 (\code{"fixed_effects"} in \code{show_fit_stats}).
 
-\strong{Fit statistics.} See \emph{Fit statistics} below.
+\strong{Fit statistics.} See \ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{Fit statistics}} below.
 }
 
 \section{Standard errors, degrees of freedom and intervals}{
 
+\if{html}{\out{<a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>}}
 \strong{\code{AER::ivreg}.} The sandwiches of an \code{lm}, where two engines agree
 on them: \code{"HC0"} and \code{"HC1"} from \code{\link[sandwich:vcovHC]{sandwich::vcovHC()}}, and with
 \code{cluster}, \code{"CR0"}-\code{"CR3"} from \code{\link[clubSandwich:vcovCR]{clubSandwich::vcovCR()}} with
@@ -128,6 +131,7 @@ tests use the degrees of freedom the fit carries (\code{fit$df}), which
 
 \section{Fit statistics}{
 
+\if{html}{\out{<a id="sec-fit-statistics" style="scroll-margin-top: 5em"></a>}}
 \code{ivreg} defaults to
 \code{"nobs"} and \code{iv_robust} to
 \code{"nobs"}: the 2SLS R-squared
@@ -145,6 +149,8 @@ effects.
 
 \section{What is refused, and why}{
 
+\if{html}{\out{<a id="sec-what-is-refused-and-why" style="scroll-margin-top: 5em"></a>}}
+
 \itemize{
 \item \code{"HC2"}-\code{"HC5"} for \code{ivreg}: they weight each residual by a
 leverage, which two-stage least squares does not define uniquely,
@@ -153,7 +159,8 @@ values (standard errors about 0.1 to 0.3 percent apart).
 \item \code{"bootstrap"} and \code{"jackknife"} for \code{ivreg}: they refit an
 \code{lm()}.
 \item Every \code{vcov} other than \code{"classical"} for \code{iv_robust}: the
-variance is chosen at fit time (see above).
+variance is chosen at fit time (see
+\ifelse{html}{\out{<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>}}{\emph{Standard errors, degrees of freedom and intervals}}).
 \item The term tests (\code{"partial_f"}, \code{"partial_chi2"}),
 \code{standardized} and \code{nested = TRUE}.
 }

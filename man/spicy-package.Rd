@@ -22,6 +22,7 @@ summaries.
 }
 \section{API stability}{
 
+\if{html}{\out{<a id="sec-api-stability" style="scroll-margin-top: 5em"></a>}}
 spicy is in active pre-1.0 development. Breaking changes are
 made deliberately at minor-version bumps and are always
 announced in \code{NEWS.md}. The API surface is partitioned as
@@ -206,6 +207,7 @@ and the \code{afex} output convention).
 
 \section{Excel output}{
 
+\if{html}{\out{<a id="sec-excel-output" style="scroll-margin-top: 5em"></a>}}
 Every \code{output = "excel"} sheet follows one rule. A cell of the body
 that shows one number is a number, at full precision, under a number
 format that shows exactly the console's text: its decimals, its leading

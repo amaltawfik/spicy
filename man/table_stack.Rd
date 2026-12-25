@@ -97,11 +97,14 @@ first.}
 
 \item{clipboard_delim}{Field delimiter for \code{output = "clipboard"}.
 Default \code{"\\t"} (tab-separated, pastes cleanly into Excel / Google Sheets
-/ Word). See \emph{Clipboard and Word files} in \code{\link[=table_regression]{table_regression()}}.}
+/ Word). See
+\ifelse{html}{\out{<a href="table_regression.html#sec-clipboard-and-word-files">Clipboard and Word files</a>}}{\emph{Clipboard and Word files}}
+in \code{\link[=table_regression]{table_regression()}}.}
 
 \item{word_path}{File path for \code{output = "word"}, ending in \code{".docx"}, in
 a directory that exists. Default \code{NULL} (required when
-\code{output = "word"}). See \emph{Clipboard and Word files} in
+\code{output = "word"}). See
+\ifelse{html}{\out{<a href="table_regression.html#sec-clipboard-and-word-files">Clipboard and Word files</a>}}{\emph{Clipboard and Word files}} in
 \code{\link[=table_regression]{table_regression()}}.}
 
 \item{word_template}{Optional path to a custom .docx file used as the
@@ -188,7 +191,8 @@ stacked table, invisibly.
 descriptive tables. Each table becomes a \strong{panel}, opened by a row
 with its label, and keeps its own columns, rows, fit statistics and
 number formats: the cells of a panel have the content of the table
-passed, in every engine, under the "Outcome" row that \emph{Panels}
+passed, in every engine, under the "Outcome" row that
+\ifelse{html}{\out{<a href="#sec-panels">Panels</a>}}{\emph{Panels}}
 describes when the stack adds one. The panels share one column header
 when they have the same columns, and each opens with its own header
 otherwise. Their notes are merged into one.
@@ -201,6 +205,7 @@ descriptive "Table 1" is a \code{\link[=table_categorical]{table_categorical()}}
 \code{\link[=table_continuous]{table_continuous()}} on the same \code{by}, stacked.
 }
 \section{Panels}{
+\if{html}{\out{<a id="sec-panels" style="scroll-margin-top: 5em"></a>}}
 A row with the label of the panel opens each panel ("Women:"), in the
 typography of the block headers. The label of a panel is its name in
 \code{...}, else its entry in \code{panel_labels}, else the title you typed for

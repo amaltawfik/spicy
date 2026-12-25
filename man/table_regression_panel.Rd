@@ -6,7 +6,8 @@
 \description{
 \code{\link[=table_regression]{table_regression()}} reads the fixed-effects estimators of \code{fixest}
 (\code{feols()}, \code{feglm()}, \code{fepois()}, \code{femlm()}, \code{fenegbin()}) and the
-linear panel models of \code{plm::plm()} (see \emph{Panel models (plm)}). A
+linear panel models of \code{plm::plm()} (see
+\ifelse{html}{\out{<a href="#sec-panel-models-plm">Panel models (plm)</a>}}{\emph{Panel models (plm)}}). A
 \code{fixest} fit carries the variance it was computed with, and the table
 reports it unchanged. Absorbed fixed effects render as a \verb{Fixed effects:} block at the top of the fit statistics.
 }
@@ -41,8 +42,8 @@ models are listed below.
 \item \code{plm}: \code{"classical"}, \code{"CR0"} to \code{"CR3"}, \code{"CR1S"}; \code{"classical"} only for a between model or a model with random individual and time effects, no \code{"CR2"} or \code{"CR3"} for an IV fit, no \code{"CR0"}, \code{"CR1"}, \code{"CR2"} or \code{"CR3"} for a weighted within fit.
 }
 A \code{plm} fit is clustered on its individuals without \code{cluster}; see
-\emph{Panel models (plm)}. See \emph{Standard errors, degrees of freedom and
-intervals}.}
+\ifelse{html}{\out{<a href="#sec-panel-models-plm">Panel models (plm)</a>}}{\emph{Panel models (plm)}}. See
+\ifelse{html}{\out{<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>}}{\emph{Standard errors, degrees of freedom and intervals}}.}
 \item{\code{ci_method}}{\code{"wald"} only.}
 \item{\code{df}}{\itemize{
 \item \code{fixest}: \code{Inf}, a number, \code{"residual"}, \code{"clusters"} (fit by clusters).
@@ -76,17 +77,18 @@ A \code{df} given as a number fills \code{"df"} where the tests are z tests.}
 \item \code{plm}: \code{"fixed_effects"} (within), \code{"nobs"}, \code{"n_groups"}, \code{"r2"}, \code{"adj_r2"} (these 2: pooling, fd or between, not IV), \code{"within_r2"} (within, not IV), \code{"overall_r2"} (random, not IV), \code{"icc"} (random, one-way, not IV).
 }
 The other tokens are on \link{table_regression_tokens}.
-See \emph{Fit statistics}.}
+See \ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{Fit statistics}}.}
 \item{\code{nested}}{\itemize{
 \item \code{fixest}: \code{TRUE} accepted (change rows empty for an IV fit without a robust variance).
 \item \code{plm}: refused.
 }
-See \emph{Hierarchical comparison}.}
+See \ifelse{html}{\out{<a href="#sec-hierarchical-comparison">Hierarchical comparison</a>}}{\emph{Hierarchical comparison}}.}
 }
 }
 
 \section{Engines}{
-\tabular{llllll}{
+
+\if{html}{\out{<a id="sec-engines" style="scroll-margin-top: 5em"></a>}}\tabular{llllll}{
    Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
    \code{fixest} \tab \code{fixest::feols()}, \code{fixest::feglm()}, \code{fixest::fepois()}, \code{fixest::femlm()}, \code{fixest::fenegbin()} \tab yes (no for a GLM with fixed effects or an IV fit without exogenous regressor) \tab OR / IRR (link) \tab - \tab classical (the fit's own) \cr
    \code{plm} \tab \code{plm::plm()} \tab yes (no for an IV fit) \tab - \tab Random effects (random-effects model) \tab classical, CR0-CR3, CR1S (classical only for a between model or a model with random individual and time effects, no CR2 or CR3 for an IV fit, no CR0, CR1, CR2 or CR3 for a weighted within fit) \cr
@@ -130,11 +132,12 @@ without the concept in a mixed table. Varying-slope-only factors
 absorbs that factor, and add no row otherwise. The block is on by
 default (\code{"fixed_effects"} in \code{show_fit_stats}).
 
-\strong{Fit statistics.} See \emph{Fit statistics} below.
+\strong{Fit statistics.} See \ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{Fit statistics}} below.
 }
 
 \section{Standard errors, degrees of freedom and intervals}{
 
+\if{html}{\out{<a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>}}
 \strong{\code{fixest}.} The fit carries the variance it was computed with,
 whatever fixest's own \code{vcov} interface produced, and spicy never
 overwrites it. A \code{vcov} request other than \code{"classical"} is refused; set
@@ -154,22 +157,25 @@ values. The t tests use the degrees of freedom the fit carries
 (\code{fixest::degrees_freedom(fit, "t")}), which \code{show_columns = "df"} prints
 in a column.
 
-\strong{\code{plm}.} See \emph{Panel models (plm)}.
+\strong{\code{plm}.} See \ifelse{html}{\out{<a href="#sec-panel-models-plm">Panel models (plm)</a>}}{\emph{Panel models (plm)}}.
 }
 
 \section{Hierarchical comparison}{
 
+\if{html}{\out{<a id="sec-hierarchical-comparison" style="scroll-margin-top: 5em"></a>}}
 A \code{fixest} hierarchy (\code{nested = TRUE}) is compared by likelihood-ratio
 test. A fit estimated with a non-iid vcov gets a Wald F when its
 coefficient tests are t (\code{feols}, and \code{feglm} with a family whose
 dispersion is estimated) and a Wald chi-square when they are z
 (\code{fepois}, \code{femlm}, \code{fenegbin}, and \code{feglm} with the binomial or Poisson
-family). See \emph{Hierarchical (nested) model comparison} in
-\code{\link[=table_regression]{table_regression()}}.
+family). See
+\ifelse{html}{\out{<a href="table_regression.html#sec-hierarchical-nested-model-comparison">Hierarchical (nested) model comparison</a>}}{\emph{Hierarchical (nested) model comparison}}
+in \code{\link[=table_regression]{table_regression()}}.
 }
 
 \section{Fit statistics}{
 
+\if{html}{\out{<a id="sec-fit-statistics" style="scroll-margin-top: 5em"></a>}}
 An IV \code{fixest::feols()} shows neither R-squared nor AIC: the 2SLS
 R-squared is not the classical one. Asked for, it is the R-squared of
 \code{ivreg()}, on the structural residuals. The AIC and BIC of a \code{fixest}
@@ -201,6 +207,7 @@ no model of the table has a value for it (an IV \code{feols()}, a GLM-family
 
 \section{Panel models (plm)}{
 
+\if{html}{\out{<a id="sec-panel-models-plm" style="scroll-margin-top: 5em"></a>}}
 \code{plm::plm()} fits with \code{model = "pooling"}, \code{"within"} (individual,
 time or two-way effects), \code{"random"} (\code{random.method} \code{"swar"}, the
 default, \code{"amemiya"}, \code{"walhus"} or \code{"nerlove"}), \code{"fd"} and
@@ -272,7 +279,8 @@ weighted between, first-difference and random-effects models.
 
 \itemize{
 \item Every \code{vcov} other than \code{"classical"} for a \code{fixest} fit: the
-variance is chosen at fit time (see above).
+variance is chosen at fit time (see
+\ifelse{html}{\out{<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>}}{\emph{Standard errors, degrees of freedom and intervals}}).
 \item \code{nested = TRUE} across two \code{fixest} fits that absorbed
 different fixed effects. fixest counts every absorbed level as an
 estimated parameter, so a test across two \verb{| fe} structures
@@ -282,7 +290,7 @@ the \verb{| fe} part fixed across the hierarchy.
 \item The AME of a \code{fixest} GLM with fixed effects, of a \code{feols()}
 with fixed effects fitted with \code{lean = TRUE}, and of an
 instrumental-variables \code{feols()} without exogenous regressor (see
-\emph{Engines}).
+\ifelse{html}{\out{<a href="#sec-engines">Engines</a>}}{\emph{Engines}}).
 \item A \code{fixest} fit with fixed effects only: it has no coefficient
 row to show.
 \item A \code{femlm()}, \code{fenegbin()} or \code{feNmlm()} fit called with

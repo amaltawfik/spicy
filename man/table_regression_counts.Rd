@@ -52,7 +52,8 @@ The arguments shared with other classes take these values for count
 models:
 \describe{
 \item{\code{vcov}, \code{cluster}}{\code{"classical"}, \code{"CR1"}; \code{"classical"} only for a negative-binomial part.
-See \emph{Standard errors, degrees of freedom and intervals}.}
+See
+\ifelse{html}{\out{<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>}}{\emph{Standard errors, degrees of freedom and intervals}}.}
 \item{\code{ci_method}}{\code{"wald"} only.}
 \item{\code{df}}{\code{Inf}, a number, \code{"clusters"} (vcov by clusters).}
 \item{\code{standardized}}{Refused.}
@@ -67,11 +68,12 @@ hurdle zero parts, stay on the link scale, and the note says so.}
 \item \emph{Collinearity}: \code{"vif"}.
 }
 A \code{df} given as a number fills \code{"df"} where the tests are z tests.
-The AME is that of the overall expected count; see \emph{What the table
-shows}.}
+The AME is that of the overall expected count; see
+\ifelse{html}{\out{<a href="#sec-what-the-table-shows">What the table shows</a>}}{\emph{What the table shows}}.}
 \item{\code{show_fit_stats}}{The rows shown by default: \code{"nobs"}, \code{"theta"} (negative binomial), \code{"aic"}.
 The other tokens are on \link{table_regression_tokens}.
-The dispersion rows are described under \emph{Fit statistics}.}
+The dispersion rows are described under
+\ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{Fit statistics}}.}
 \item{\code{nested}}{\code{TRUE} accepted.
 The test is the likelihood-ratio test, or a Wald test under
 \code{vcov = "CR1"}.}
@@ -98,6 +100,7 @@ values of \code{vcov} the class accepts. The same rows are returned by
 
 \section{What the table shows}{
 
+\if{html}{\out{<a id="sec-what-the-table-shows" style="scroll-margin-top: 5em"></a>}}
 \strong{Count rows.} One row per coefficient of the count component. Under
 \code{exponentiate = TRUE} they are rate ratios of the count process: for
 \code{zeroinfl}, the rate among units not in the structural-zero class; for
@@ -131,6 +134,7 @@ since the combined effect includes them.
 
 \section{Standard errors, degrees of freedom and intervals}{
 
+\if{html}{\out{<a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>}}
 The coefficients of both components are tested by Wald z.
 
 \code{"CR1"} for Poisson and geometric \code{pscl} fits comes from
@@ -153,6 +157,7 @@ and cover the zero-inflation and dispersion blocks; see
 
 \section{Fit statistics}{
 
+\if{html}{\out{<a id="sec-fit-statistics" style="scroll-margin-top: 5em"></a>}}
 The dispersion of a negative-binomial fit is a fit-statistic row of the
 default table: \code{"theta"} for NB2 fits, among them \code{zeroinfl} and
 \code{hurdle} with \code{dist = "negbin"}, whose theta is that of the count part;
@@ -168,7 +173,8 @@ for the classes each token covers.
 \item \verb{HC*}: the \code{pscl} fits have no hat values, so the HC
 machinery of \pkg{sandwich} fails on them.
 \item A robust \code{vcov} for a \code{pscl} fit with a negative-binomial part
-(see above).
+(see
+\ifelse{html}{\out{<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>}}{\emph{Standard errors, degrees of freedom and intervals}}).
 \item \code{"CR0"}, \code{"CR2"}, \code{"CR3"}, \code{"bootstrap"} and \code{"jackknife"} for
 the \code{pscl} fits: \code{"CR1"} is their one robust estimator.
 \item \code{standardized}, for \code{zeroinfl} and \code{hurdle}.

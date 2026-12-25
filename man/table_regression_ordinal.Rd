@@ -74,7 +74,8 @@ models:
 \item \code{clm}: \code{"classical"}, \code{"CR1"}; \code{"classical"} only with scale or nominal terms.
 \item \code{clmm}: \code{"classical"} only.
 }
-See \emph{Standard errors, degrees of freedom and intervals}.}
+See
+\ifelse{html}{\out{<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>}}{\emph{Standard errors, degrees of freedom and intervals}}.}
 \item{\code{ci_method}}{\itemize{
 \item \code{polr}, \code{clm}: \code{"wald"}, \code{"profile"}.
 \item \code{clmm}: \code{"wald"} only.
@@ -125,7 +126,7 @@ The AME tokens give one effect per category, for an ordinal
 \item \code{clmm}: \code{"nobs"}, \code{"n_groups"}, \code{"aic"}, \code{"bic"}.
 }
 The other tokens are on \link{table_regression_tokens}.
-See \emph{Fit statistics}.}
+See \ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{Fit statistics}}.}
 \item{\code{nested}}{\itemize{
 \item \code{polr}, \code{clm}: \code{TRUE} accepted.
 \item \code{clmm}: refused.
@@ -174,12 +175,14 @@ reported on the log-odds scale and never exponentiated.
 \code{rms::lrm}.
 
 \strong{Fit statistics.} By default, \code{n}, McFadden's pseudo-R-squared and
-\code{AIC}. See \emph{R-squared of glm and categorical models} in
-\code{\link[=table_regression]{table_regression()}}.
+\code{AIC}. See
+\ifelse{html}{\out{<a href="table_regression.html#sec-r-squared-of-glm-and-categorical-models">R-squared of glm and categorical models</a>}}{\emph{R-squared of glm and categorical models}}
+in \code{\link[=table_regression]{table_regression()}}.
 }
 
 \section{Standard errors, degrees of freedom and intervals}{
 
+\if{html}{\out{<a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>}}
 The coefficients and thresholds are tested by Wald z. Cluster-robust
 variance is \code{"CR1"}, from \code{\link[sandwich:vcovCL]{sandwich::vcovCL()}}: the CR0 sandwich scaled
 by \eqn{G/(G-1)}{G/(G-1)}, \code{G} the number of clusters, the one cluster
@@ -192,12 +195,14 @@ built for it.
 Hierarchical comparison (\code{nested = TRUE}). Nested \code{polr} or \code{clm} fits
 are compared by likelihood-ratio test, \code{c("lrt_change", "p_change")};
 under \code{"CR1"} the change test is the Wald chi-square of the added
-coefficients on the robust matrix. See \emph{Hierarchical (nested) model
-comparison} in \code{\link[=table_regression]{table_regression()}}.
+coefficients on the robust matrix. See
+\ifelse{html}{\out{<a href="table_regression.html#sec-hierarchical-nested-model-comparison">Hierarchical (nested) model comparison</a>}}{\emph{Hierarchical (nested) model comparison}}
+in \code{\link[=table_regression]{table_regression()}}.
 }
 
 \section{Fit statistics}{
 
+\if{html}{\out{<a id="sec-fit-statistics" style="scroll-margin-top: 5em"></a>}}
 \code{polr}, \code{clm} and an ordinal \code{rms::lrm} default to
 \code{c("nobs", "pseudo_r2_mcfadden", "aic")}. \code{"nobs"} and the BIC
 follow the engine's

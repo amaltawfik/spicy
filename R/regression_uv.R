@@ -40,6 +40,7 @@
 #' multivariable) to the common complete-case sample.
 #'
 #' # Weights
+#' `r spicy:::.sec_anchor("Weights")`
 #' `weights` names a numeric column of `data`, given to every model as
 #' its `weights` argument, and the note names it ("Weights: w."). Each
 #' fitting function reads the weights its own way:
@@ -67,6 +68,7 @@
 #' or infinite weight is an error.
 #'
 #' # Variance explained
+#' `r spicy:::.sec_anchor("Variance explained")`
 #' `show_columns = c("n", "b", "ci", "p", "r2")` adds an
 #' \eqn{R^2}{R^2} column to the screen (`method = "lm"`): each
 #' predictor block reports its **own** model's \eqn{R^2}{R^2}, on the
@@ -107,6 +109,7 @@
 #' directly.
 #'
 #' # Intercepts
+#' `r spicy:::.sec_anchor("Intercepts")`
 #' Hidden by default on both sides (each univariable fit has its own
 #' nuisance intercept), matching `gtsummary::tbl_regression()`'s
 #' `intercept = FALSE` default. Pass `show_intercept = TRUE` to
@@ -154,7 +157,8 @@
 #'   every
 #'   model. The column is not part of the `predictors` selection. A
 #'   vector that is no column of `data` is an error: add it to `data`
-#'   first, since each model's call names the column. See *Weights*.
+#'   first, since each model's call names the column. See
+#'   `r spicy:::.sec_link("Weights")`.
 #' @param show_columns Passed to [table_regression()]. Default
 #'   `c("n", "b", "ci", "p")`, the `tbl_uvregression` column set;
 #'   `"n"` is the per-predictor sample size. The multivariable group
@@ -164,7 +168,8 @@
 #'   level (each column group counts on its own estimation sample).
 #'   For `method = "lm"`, add `"r2"` (and/or `"adj_r2"`) for the
 #'   share of outcome variance each predictor explains **on its
-#'   own**. See *Variance explained* below. For `method = "coxph"`, the
+#'   own**. See `r spicy:::.sec_link("Variance explained")`
+#'   below. For `method = "coxph"`, the
 #'   RMST / risk-difference families (`"rmst"`, `"risk_diff"`, ...) work
 #'   with an explicit numeric `tau` / `at_time` shared by every column:
 #'   each univariable fit runs its own `boot_n`-replicate bootstrap, and
@@ -174,7 +179,7 @@
 #' @param show_intercept Display the `(Intercept)` rows? Default
 #'   `FALSE`, the opposite of [table_regression()]'s default,
 #'   because each univariable fit carries its own nuisance intercept.
-#'   See *Intercepts*.
+#'   See `r spicy:::.sec_link("Intercepts")`.
 #' @param labels How the variables are named: the outcome in the title,
 #'   a numeric predictor in its row, and a factor in its header. The
 #'   four forms of [table_regression()]:

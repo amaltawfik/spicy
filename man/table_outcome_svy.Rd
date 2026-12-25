@@ -147,7 +147,7 @@ p-value per block). One of \code{"none"} (default), \code{"holm"},
 \code{"hochberg"}, \code{"hommel"}, \code{"bonferroni"}, \code{"BH"} / \code{"fdr"}, or
 \code{"BY"}, as in \code{\link[=table_regression]{table_regression()}}; delegated to
 \code{\link[stats:p.adjust]{stats::p.adjust()}}. Needs the p-value column. See
-\emph{Multiple-comparison adjustment}.}
+\ifelse{html}{\out{<a href="table_outcome.html#sec-multiple-comparison-adjustment">Multiple-comparison adjustment</a>}}{\emph{Multiple-comparison adjustment}}.}
 
 \item{statistic}{Logical. If \code{TRUE}, the test statistic of each block
 is shown in an additional column, with or without the \emph{p}-value:
@@ -201,8 +201,9 @@ stripped, following APA convention.}
 \item{decimal_mark}{The decimal mark, a single character: \code{"."} (the
 default) or \code{","} in most styles; the Lancet style of
 \code{\link[=spicy_style]{spicy_style()}} uses the middle dot. In the Excel sheet, a cell of one
-number shows the decimal separator of the reader's Excel (\emph{Excel
-output} in \link{spicy-package}).}
+number shows the decimal separator of the reader's Excel
+(\ifelse{html}{\out{<a href="spicy-package.html#sec-excel-output">Excel output</a>}}{\emph{Excel output}}
+in \link{spicy-package}).}
 
 \item{align}{Horizontal alignment of numeric columns in the printed
 ASCII table and in the \code{tinytable}, \code{gt}, \code{flextable}, \code{word},
@@ -282,7 +283,7 @@ an error, and so is \code{note_source} with \code{note = FALSE}.}
 rendering engine: \code{"tinytable"}, \code{"gt"}, \code{"flextable"},
 \code{"excel"}, \code{"clipboard"}, \code{"word"}. \code{"data.frame"} is the displayed
 table with its numbers, \code{"long"} the compute frame with every
-statistic, as in \code{\link[=table_continuous]{table_continuous()}}; see \emph{Value}.}
+statistic, as in \code{\link[=table_continuous]{table_continuous()}}; see \ifelse{html}{\out{<a href="#sec-value">Value</a>}}{\emph{Value}}.}
 
 \item{indent_text}{Prefix used for modality labels in report table building.
 Defaults to \code{"  "} (two spaces).}
@@ -380,7 +381,8 @@ tinytable, build the table with \code{output = "tinytable"} and pass it to
 values are treated as missing: those of the outcome leave its
 statistics and are disclosed in the table note (\verb{Declared missing values removed: ...}), those of a \code{select} variable join its
 \code{(Missing)} level under \code{drop_na = FALSE}. If \code{FALSE}, the declared
-codes are ordinary values. See the "Declared missing values" section
+codes are ordinary values. See the
+\ifelse{html}{\out{<a href="freq.html#sec-declared-missing-values">Declared missing values</a>}}{\emph{Declared missing values}} section
 of \code{\link[=freq]{freq()}}.}
 
 \item{style}{A journal style: a theme name (\code{"jama"}, \code{"nejm"},
@@ -394,6 +396,7 @@ abbreviations the note defines, not full editorial conformity;
 official document they come from. An unknown name is an error.}
 }
 \value{
+\if{html}{\out{<a id="sec-value" style="scroll-margin-top: 5em"></a>}}
 Depends on \code{output}, as in \code{\link[=table_outcome]{table_outcome()}}:
 \itemize{
 \item \code{"default"}: a \code{spicy_outcome_svy_table} (a \code{data.frame}

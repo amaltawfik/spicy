@@ -70,7 +70,8 @@ counts declared missing values together with regular \code{NA} (the
 SPSS \code{MISSING} / \code{NMISS} convention). If \code{FALSE}, only genuine
 \code{NA} / \code{NaN} count as missing. The \verb{count =} path matches the
 underlying codes in both modes, so explicitly listed declared
-codes are always counted. See the "Declared missing values"
+codes are always counted. See the
+\ifelse{html}{\out{<a href="freq.html#sec-declared-missing-values">Declared missing values</a>}}{\emph{Declared missing values}}
 section of \code{\link[=freq]{freq()}}.}
 }
 \value{
@@ -118,6 +119,7 @@ To get type-sensitive matching, keep \code{count} homogeneous.
 \section{Declared missing values}{
 
 
+\if{html}{\out{<a id="sec-declared-missing-values" style="scroll-margin-top: 5em"></a>}}
 Survey files imported with \strong{haven} often carry \emph{declared missing
 values}: codes such as \verb{8 = Don't know} or \code{9 = Refused} that the
 source file marks as missing while keeping them distinct from a

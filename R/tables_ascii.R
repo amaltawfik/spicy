@@ -1107,7 +1107,8 @@ ascii_table_panels <- function(
 #' wider than the console. Wraps the internal renderer
 #' [build_ascii_table()].
 #'
-#' Part of the internal API (see the API-stability tiers in [spicy]):
+#' Part of the internal API (see
+#' `r spicy:::.sec_link("API stability", "spicy-package")` in [spicy]):
 #' it stays exported for the print methods of the package, and its
 #' arguments can change without notice.
 #'

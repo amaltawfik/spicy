@@ -34,8 +34,10 @@ the design-based route (class \code{spicy_wrong_regime}). Left out when
 \code{c(bmi, wellbeing_score)} or \code{starts_with("life_sat")}). The exposure
 is not part of the selection: \code{everything()} and the other helpers
 skip it, and naming it is an error. For \code{method = "coxph"}, a named
-list of \code{Surv()} expressions: see \emph{Survival outcomes}. Or a named
-list of fitted models: see \emph{Models fitted beforehand}.}
+list of \code{Surv()} expressions: see
+\ifelse{html}{\out{<a href="#sec-survival-outcomes">Survival outcomes</a>}}{\emph{Survival outcomes}}. Or a named
+list of fitted models: see
+\ifelse{html}{\out{<a href="#sec-models-fitted-beforehand">Models fitted beforehand</a>}}{\emph{Models fitted beforehand}}.}
 
 \item{exposure}{The exposure column (unquoted name, tidyselect): numeric,
 logical, a factor or a character column. With fitted models, the
@@ -48,22 +50,22 @@ outcomes are not part of the selection.}
 \item{method}{The model fitted for every outcome: \code{"lm"} (default),
 \code{"glm"} or \code{"coxph"} (requires the \code{survival} package, and outcomes
 given as a named list of \code{Surv()}). Not combined with a list of
-families. See \emph{Which model for which outcome}.}
+families. See \ifelse{html}{\out{<a href="#sec-which-model-for-which-outcome">Which model for which outcome</a>}}{\emph{Which model for which outcome}}.}
 
 \item{family}{The family of the glm: one family for every outcome
 (default \code{binomial()}, used when \code{method = "glm"}; typing a family
 alone selects \code{glm()}), or a named list giving a family to some
-outcomes, the others fitted by \code{lm()}. See \emph{Which model for which
-outcome}.}
+outcomes, the others fitted by \code{lm()}. See
+\ifelse{html}{\out{<a href="#sec-which-model-for-which-outcome">Which model for which outcome</a>}}{\emph{Which model for which outcome}}.}
 
 \item{complete_cases}{Logical, default \code{FALSE}. \code{TRUE} fits every
 model on the rows complete on all the outcomes, the exposure and the
-covariates. See \emph{Sample sizes}.}
+covariates. See \ifelse{html}{\out{<a href="#sec-sample-sizes">Sample sizes</a>}}{\emph{Sample sizes}}.}
 
 \item{p_adjust}{The adjustment of the p-values for multiple testing,
 across the exposure rows of all the models: \code{"holm"} (default),
 \code{"none"}, or any other method of \code{\link[stats:p.adjust]{stats::p.adjust()}}. See
-\emph{Multiplicity}.}
+\ifelse{html}{\out{<a href="#sec-multiplicity">Multiplicity</a>}}{\emph{Multiplicity}}.}
 
 \item{show_columns}{Passed to \code{\link[=table_regression]{table_regression()}}. Default
 \code{c("n", "b", "ci", "p")}; \code{"n"} is the sample size of each model.
@@ -71,7 +73,7 @@ across the exposure rows of all the models: \code{"holm"} (default),
 models), next to its n. The AME columns and \code{"none"} are refused.}
 
 \item{show_intercept}{Display the \code{(Intercept)} row of each model?
-Default \code{FALSE}. See \emph{Intercepts}.}
+Default \code{FALSE}. See \ifelse{html}{\out{<a href="#sec-intercepts">Intercepts</a>}}{\emph{Intercepts}}.}
 
 \item{labels}{How the variables are named: an outcome in its row or at
 the head of its block, the exposure in the title and on its rows, a
@@ -107,7 +109,7 @@ every
 model. The column is not part of the \code{outcomes}, \code{exposure} or
 \code{covariates}. A vector that is no column of \code{data} is an error: add
 it to \code{data} first, since each model's call names the column. See
-\emph{Weights}.}
+\ifelse{html}{\out{<a href="#sec-weights">Weights</a>}}{\emph{Weights}}.}
 
 \item{note_labels}{A named character vector giving the exposure (in
 the title), the covariates and the weights column (in the note) a
@@ -174,10 +176,11 @@ for a factor. The covariates enter every model and are named in the
 note, not shown in the table. Each outcome is fitted by \code{\link[stats:lm]{stats::lm()}},
 \code{\link[stats:glm]{stats::glm()}} or \code{survival::coxph()}, as \code{method} and \code{family} say.
 Models fitted beforehand, of any class \code{\link[=table_regression]{table_regression()}} supports,
-are passed as a named list in \code{outcomes}: see \emph{Models fitted
-beforehand}.
+are passed as a named list in \code{outcomes}: see
+\ifelse{html}{\out{<a href="#sec-models-fitted-beforehand">Models fitted beforehand</a>}}{\emph{Models fitted beforehand}}.
 }
 \section{Models fitted beforehand}{
+\if{html}{\out{<a id="sec-models-fitted-beforehand" style="scroll-margin-top: 5em"></a>}}
 \code{outcomes} also takes a named list of fitted models, one per outcome,
 with \code{data} left out: \code{table_regression_outcomes(outcomes = list(Death = m1, "Systolic BP" = m2), exposure = treatment)}. The names label the
 rows. The models may mix classes (a linear model, a logistic model, a
@@ -202,6 +205,7 @@ column by default.
 }
 
 \section{Which model for which outcome}{
+\if{html}{\out{<a id="sec-which-model-for-which-outcome" style="scroll-margin-top: 5em"></a>}}
 The function does not guess a model from the type of an outcome: it
 fits what \code{method} and \code{family} say.\tabular{ll}{
    You type \tab Models \cr
@@ -224,6 +228,7 @@ unless \code{method = "lm"} was typed.
 }
 
 \section{Survival outcomes}{
+\if{html}{\out{<a id="sec-survival-outcomes" style="scroll-margin-top: 5em"></a>}}
 With \code{method = "coxph"}, \code{outcomes} is a named list of \code{Surv()}
 expressions, read as written and evaluated in \code{data} by each model:
 \code{outcomes = list(Death = Surv(time, status), Relapse = Surv(rtime, rstatus))}. The name of each element labels its rows, and each name is
@@ -255,6 +260,7 @@ hold a t for some rows and a z for others.
 }
 
 \section{Sample sizes}{
+\if{html}{\out{<a id="sec-sample-sizes" style="scroll-margin-top: 5em"></a>}}
 By default each model is fit on its \strong{own complete cases} (its
 outcome, the exposure and the covariates), so n can vary across
 outcomes. The \code{n} column shows each model's n on the row of its
@@ -267,6 +273,7 @@ note then gives that common N.
 }
 
 \section{Weights}{
+\if{html}{\out{<a id="sec-weights" style="scroll-margin-top: 5em"></a>}}
 \code{weights} names a numeric column of \code{data}, given to every model as
 its \code{weights} argument, and the note names it ("Weights: w."). Each
 fitting function reads the weights its own way:
@@ -297,6 +304,7 @@ or infinite weight is an error.
 }
 
 \section{Multiplicity}{
+\if{html}{\out{<a id="sec-multiplicity" style="scroll-margin-top: 5em"></a>}}
 The p-values are adjusted by default (\code{p_adjust = "holm"}), across
 the exposure rows of every model taken as one family: k tests for a
 numeric exposure and k outcomes, k x (L - 1) for a factor of L levels.
@@ -310,10 +318,12 @@ once per outcome, in a family of its own.
 by default, each testing its own hypothesis. One exposure tested on
 several outcomes is the other case its help names, the design with
 several endpoints, where the adjustment is the convention: see
-\emph{Multiple-comparison adjustment} there.
+\ifelse{html}{\out{<a href="table_regression.html#sec-multiple-comparison-adjustment">Multiple-comparison adjustment</a>}}{\emph{Multiple-comparison adjustment}}
+there.
 }
 
 \section{Intercepts}{
+\if{html}{\out{<a id="sec-intercepts" style="scroll-margin-top: 5em"></a>}}
 Hidden by default: each model has its own intercept, which says
 nothing about the exposure. \code{show_intercept = TRUE} shows them, and
 the table then gives each outcome a block of rows, headed by the

@@ -3461,13 +3461,17 @@ output_word <- function(
 #'   same schema. A stacked
 #'   table of [table_stack()] is accepted too.
 #'
-#' @return A list with the structured view (see Details for the
-#'   schema). For a stacked table of [table_stack()], a list of such
+#' @return A list with the structured view (see
+#'   `r spicy:::.sec_link("Schema")`).
+#'   For a stacked table of [table_stack()], a list of such
 #'   views, one per panel, named by the labels of the panels: each is the
 #'   view of the table stacked in that panel.
 #'
 #' @section Schema:
-#' * `version`: integer contract version (see *Versioning* below).
+#' `r spicy:::.sec_anchor("Schema")`
+#'
+#' * `version`: integer contract version (see
+#'   `r spicy:::.sec_link("Versioning")` below).
 #' * `body`: `data.frame` with a `Variable` character column, one or
 #'   more numeric value columns, and four dot-prefixed *identity*
 #'   columns at the end. Confidence intervals are split into a lower and
@@ -3654,6 +3658,7 @@ output_word <- function(
 #' p-value).
 #'
 #' @section Versioning:
+#' `r spicy:::.sec_anchor("Versioning")`
 #' `version` says which contract an object carries. Version `3` moved
 #' row identity out of index vectors and into the body itself:
 #'

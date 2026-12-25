@@ -32,7 +32,7 @@ missing values.}
 \item{info_doctor}{Logical. Source of health information in the
 past 12 months: doctor or other health professional (\code{TRUE} =
 chosen). Missing for the 36 respondents who skipped the
-question; see \code{Details}.}
+question; see \ifelse{html}{\out{<a href="#sec-details">Details</a>}}{\emph{Details}}.}
 \item{info_pharmacist}{Logical. Source of health information:
 pharmacist. Missing as \code{info_doctor}.}
 \item{info_internet}{Logical. Source of health information:
@@ -67,7 +67,7 @@ of living (1--5 Likert scale). Contains missing values.}
 \item{weight}{Numeric. Survey design weight (range
 0.29--3.45); calibrated: \code{mean(weight)} is about 1 (0.997) and
 \code{sum(weight)} is 1196.5 for the 1200 rows. See
-\code{Details}.}
+\ifelse{html}{\out{<a href="#sec-details">Details</a>}}{\emph{Details}}.}
 }
 }
 \source{
@@ -91,6 +91,7 @@ weights, association measures, a multiple-response question, and
 publication-ready reporting.
 }
 \details{
+\if{html}{\out{<a id="sec-details" style="scroll-margin-top: 5em"></a>}}
 Every variable carries a \code{"label"} attribute (read by
 \code{\link[labelled:var_label]{labelled::var_label()}} and surfaced by \code{\link[=varlist]{varlist()}} /
 \code{\link[=code_book]{code_book()}}). The mix of factor types is deliberate: nominal

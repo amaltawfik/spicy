@@ -2481,13 +2481,15 @@
 #' wrappers. The low-level `mmrm::fit_mmrm()` fit and the other
 #' estimators of plm (`pgmm`, `pvcm`, `pggls`, `pcce`, `pmg`) are
 #' refused by name too. For some of them `fallback` builds the table from
-#' the output of broom or parameters: see *Classes without a table of
-#' their own* in [table_regression()].
+#' the output of broom or parameters: see
+#' `r spicy:::.sec_link("Classes without a table of their own", "table_regression")`
+#' in [table_regression()].
 #'
 #' A model fitted on multiply imputed data (`with()` of mice or mitml) is
 #' pooled when its fits are of one of these classes:
 #' `r toString(sprintf("\x60%s\x60", spicy:::.REG_MI_CLASSES))`. See
-#' *Models fitted on imputed data* in [table_regression()].
+#' `r spicy:::.sec_link("Models fitted on imputed data", "table_regression")`
+#' in [table_regression()].
 #'
 #' @section Supported classes:
 #'
@@ -2498,10 +2500,13 @@
 #' for multinomial models, `yes (draws)` for Bayesian fits). Exponentiate:
 #' what `exponentiate = TRUE` gives. Blocks: the labeled blocks of rows the
 #' class adds below its coefficients. vcov: the values of `vcov` the class
-#' accepts; see *Robust SE availability by model class* in
-#' [table_regression()].
+#' accepts; see
+#' `r spicy:::.sec_link("Robust SE availability by model class", "table_regression")`
+#' in [table_regression()].
 #'
 #' @section Pages by model family:
+#' `r spicy:::.sec_anchor("Pages by model family")`
+#'
 #' `r spicy:::.render_family_pages_md()`
 #'
 #' The tokens of `show_columns` and `show_fit_stats`, and the fit statistics
@@ -2551,8 +2556,9 @@
 #'   or under the `vcov` of the parenthesis: a `df` given as a number fills
 #'   them for every class that takes one.
 #'
-#' @seealso [table_regression()]; the family pages listed under *Pages by
-#'   model family*; [table_regression_tokens] for the tokens of
+#' @seealso [table_regression()]; the family pages listed under
+#'   `r spicy:::.sec_link("Pages by model family")`;
+#'   [table_regression_tokens] for the tokens of
 #'   `show_columns` and `show_fit_stats`; the
 #'   [Supported models](https://amaltawfik.github.io/spicy/articles/table-regression-supported-models.html)
 #'   and

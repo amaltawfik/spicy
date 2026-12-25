@@ -6,10 +6,13 @@
 #' **what order**. All tokens are lowercase
 #' (snake_case for compound tokens). Group tokens
 #' (`"all_b"`, `"all_ame"`, ...) expand to a fixed vector of
-#' atomic tokens; see `show_columns` below.
+#' atomic tokens; see
+#' `r spicy:::.sec_link("\x60show_columns\x60: per-coefficient columns")` below.
 #'
 #' @details
 #' # `show_columns`: per-coefficient columns
+#'
+#' `r spicy:::.sec_anchor("\x60show_columns\x60: per-coefficient columns")`
 #'
 #' \if{latex}{\out{\raggedright{}}}Each token = one displayed column.
 #'
@@ -53,7 +56,8 @@
 #'     interaction containing it (the `car::Anova(type = 2)` convention),
 #'     so the value does not depend on the factor coding.
 #'     `partial_type = "III"` keeps the interactions and tests the term
-#'     in a sum-to-zero coding (see *Term-level tests*
+#'     in a sum-to-zero coding (see
+#'     `r spicy:::.sec_link("Term-level tests", "table_regression")`
 #'     in [table_regression()]). For `glm` the term-level test is
 #'     the F that `anova(reduced, full, test = "F")` reports when the
 #'     dispersion is estimated, the likelihood-ratio chi-square
@@ -316,8 +320,9 @@
 #'     `"pseudo_r2_nagelkerke"` (Nagelkerke 1991) and `"r2_deviance"`
 #'     (Cameron & Windmeijer 1997; `glm` families other than the
 #'     binomial). What each one computes, and which a family shows by
-#'     default, is in *R-squared of glm and categorical models* in
-#'     [table_regression()].
+#'     default, is in
+#'     `r spicy:::.sec_link("R-squared of glm and categorical models", "table_regression")`
+#'     in [table_regression()].
 #'   \item Robust \eqn{R^2}{R^2} of an MM-estimator
 #'     (`robustbase::lmrob` only, in its default): `"r2_robust"` and
 #'     `"adj_r2_robust"`, the weighted coefficient of determination of
@@ -486,8 +491,9 @@
 #'     gives it with its standard error. `rms::cph` fits have no
 #'     concordance row or note.
 #'   \item Change-stats for hierarchical comparison
-#'     (active under `nested = TRUE`; see *Hierarchical
-#'     (nested) model comparison* in [table_regression()]):
+#'     (active under `nested = TRUE`; see
+#'     `r spicy:::.sec_link("Hierarchical (nested) model comparison", "table_regression")`
+#'     in [table_regression()]):
 #'     `"r2_change"`, `"adj_r2_change"`,
 #'     `"f_change"`, `"f2_change"`, `"lrt_change"`,
 #'     `"aic_change"`, `"aicc_change"`, `"bic_change"`,
@@ -514,7 +520,9 @@
 #' `lm_robust` fits get
 #' `c("nobs", "r2", "adj_r2")`; glm, `mgcv::gam`, `polr`, `clm`,
 #' `multinom`, `rms::lrm` and `rms::Glm` fits get `"nobs"`, the \eqn{R^2}{R^2} rows of their family
-#' (see *R-squared of glm and categorical models*) and `"aic"`;
+#' (see
+#' `r spicy:::.sec_link("R-squared of glm and categorical models", "table_regression")`
+#' in [table_regression()]) and `"aic"`;
 #' mixed lm + glm sets union both groups (the renderer per-row
 #' en-dashes the inappropriate cell); `coxph` and `cph` fits get
 #' `c("nobs", "n_events", "aic")`, and a `svycoxph` fit gets
@@ -619,7 +627,8 @@
 #' @seealso \if{latex}{\out{\raggedright{}}}[table_regression()] for the
 #'   arguments;
 #'   [table_regression_models()] for the registry of supported classes;
-#'   the pages of the model families listed under *Pages by model family*
+#'   the pages of the model families listed under
+#'   `r spicy:::.sec_link("Pages by model family", "table_regression")`
 #'   in [table_regression()].
 #'
 #' @examplesIf requireNamespace("marginaleffects", quietly = TRUE)

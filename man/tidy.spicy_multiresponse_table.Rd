@@ -44,7 +44,8 @@ the item's test: \code{test_type} (\code{"chi_squared"}, \code{"n1_chi_squared"}
 groups of \code{by}, \code{NA} without it), \code{nobs} (the respondents of the base),
 \code{test_type} (\code{"rs2"} or \code{"bootstrap"}, from \code{global_test}), \code{statistic},
 \code{df}, \code{p.value} and \code{boot_n} of the global test, \code{rs_cv} (the
-\eqn{\hat a} of the second-order Rao-Scott correction, see \emph{Tests} in
+\eqn{\hat a} of the second-order Rao-Scott correction, see
+\ifelse{html}{\out{<a href="table_multiresponse.html#sec-tests">Tests</a>}}{\emph{Tests}} in
 \code{\link[=table_multiresponse]{table_multiresponse()}}), and \code{p_adjust}, the adjustment of the item
 p-values.
 

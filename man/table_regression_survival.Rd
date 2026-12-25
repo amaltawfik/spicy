@@ -63,7 +63,8 @@ models:
 \item \code{cph}: \code{"classical"}, \code{"CR0"}; \code{"classical"} only without x = TRUE, y = TRUE.
 \item \code{flexsurvreg}: \code{"classical"} only.
 }
-See \emph{Standard errors, degrees of freedom and intervals}.}
+See
+\ifelse{html}{\out{<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>}}{\emph{Standard errors, degrees of freedom and intervals}}.}
 \item{\code{ci_method}}{\code{"wald"} only.}
 \item{\code{df}}{\itemize{
 \item \code{coxph}, \code{survreg}, \code{cph}: \code{Inf}, a number, \code{"clusters"} (vcov by clusters).
@@ -115,7 +116,7 @@ level and as model totals on continuous rows.
 }
 The other tokens are on \link{table_regression_tokens}.
 \code{"n_events"} belongs to the Cox models, \code{"concordance"} to \code{coxph}.
-See \emph{Fit statistics}.}
+See \ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{Fit statistics}}.}
 \item{\code{nested}}{\code{TRUE} accepted.}
 \item{\code{boot_n}}{The number of bootstrap replicates of the RMST and
 risk-difference columns, \code{1000L} by default.}
@@ -123,7 +124,8 @@ risk-difference columns, \code{1000L} by default.}
 }
 
 \section{Engines}{
-\tabular{llllll}{
+
+\if{html}{\out{<a id="sec-engines" style="scroll-margin-top: 5em"></a>}}\tabular{llllll}{
    Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
    \code{coxph} \tab \code{survival::coxph()} \tab RMST / risk diff \tab HR \tab - \tab classical, CR0 \cr
    \code{survreg} \tab \code{survival::survreg()} \tab yes + RMST / risk diff \tab TR (log-scale distributions) \tab - \tab classical, CR1 \cr
@@ -182,11 +184,12 @@ stratum baseline, and the note says so. For \code{survreg}, the closed-form
 curves of the AFT model are standardized directly.
 
 \strong{Fit statistics.} By default, \code{n}, the number of events and \code{AIC} for
-Cox fits; see \emph{Fit statistics} below.
+Cox fits; see \ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{Fit statistics}} below.
 }
 
 \section{Standard errors, degrees of freedom and intervals}{
 
+\if{html}{\out{<a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>}}
 The coefficients are tested by Wald z. A robust \code{vcov} is the one
 cluster estimator of each class:
 \itemize{
@@ -209,12 +212,14 @@ is the Wald chi-square of the added coefficients on the robust matrix.
 A Cox model without a coefficient (\code{~ 1}, or \code{strata()} alone) can be
 the first model of the hierarchy: its column shows the fit statistics,
 and the next model its likelihood-ratio test against it. Alone, it is
-refused, since it has no row to show. See \emph{Hierarchical (nested) model
-comparison} in \code{\link[=table_regression]{table_regression()}}.
+refused, since it has no row to show. See
+\ifelse{html}{\out{<a href="table_regression.html#sec-hierarchical-nested-model-comparison">Hierarchical (nested) model comparison</a>}}{\emph{Hierarchical (nested) model comparison}}
+in \code{\link[=table_regression]{table_regression()}}.
 }
 
 \section{Fit statistics}{
 
+\if{html}{\out{<a id="sec-fit-statistics" style="scroll-margin-top: 5em"></a>}}
 Cox fits default to \code{c("nobs", "n_events", "aic")}: the
 number of events is reported beside \code{n}. \code{survreg} and \code{flexsurvreg}
 fits default to \code{c("nobs", "aic")}. On
@@ -262,8 +267,8 @@ practice.
 \section{What is refused, and why}{
 
 \itemize{
-\item The AME columns for \code{coxph} and \code{cph} (see \emph{Engines}), and for
-\code{flexsurvreg}.
+\item The AME columns for \code{coxph} and \code{cph} (see
+\ifelse{html}{\out{<a href="#sec-engines">Engines</a>}}{\emph{Engines}}), and for \code{flexsurvreg}.
 \item The RMST and risk-difference columns for \code{cph} and
 \code{flexsurvreg}, for a \code{coxph} fit with time-transform \code{tt()} terms,
 for a stratified \code{survreg} fit, whose per-stratum scale

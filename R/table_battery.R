@@ -48,7 +48,7 @@
 #'   helper skips them, and naming one, or giving its position, is an
 #'   error. A name that is not a column of `data` is an error (class
 #'   `spicy_missing_column`), and so is an empty selection. The items
-#'   share one scale; see *Items and levels*.
+#'   share one scale; see `r spicy:::.sec_link("Items and levels")`.
 #' @param by Optional grouping column, unquoted or as a string. Factor
 #'   levels keep their declared order; any other column is sorted, as in
 #'   [table_categorical()]. Rows with a missing `by` are removed from the
@@ -57,7 +57,8 @@
 #'   (class `spicy_invalid_data`).
 #' @param levels The scale: the levels to show, in the order of the
 #'   columns. `NULL` (the default) reads the scale from the items (see
-#'   *Items and levels*). Given, `levels` is the scale whatever the items
+#'   `r spicy:::.sec_link("Items and levels")`).
+#'   Given, `levels` is the scale whatever the items
 #'   hold: a level that no item holds shows at 0, and any other answer,
 #'   observed or declared, is left out of the percentages and the base,
 #'   and the note names it. `levels` is the way to keep a "Don't know"
@@ -140,7 +141,8 @@
 #'   percentages, `n` and the tests are weighted. Rows with an `NA` weight
 #'   leave the table, and the note says how many. The note names the column
 #'   by the label `labels` or `note_labels` gives it. Fisher's exact test needs
-#'   whole numbers: see *Tests*. For survey weights, the percentages are
+#'   whole numbers: see `r spicy:::.sec_link("Tests")`.
+#'   For survey weights, the percentages are
 #'   right but the tests are not, which need the design: see
 #'   [table_battery_svy()].
 #' @param test The test of each item's p-value, as in [table_categorical()]:
@@ -162,7 +164,8 @@
 #'   applied to the family of the items tested: `"holm"` (the default),
 #'   `"none"`, or another method of [stats::p.adjust()] (`"hochberg"`,
 #'   `"hommel"`, `"bonferroni"`, `"BH"` / `"fdr"`, `"BY"`), as in
-#'   [table_multiresponse()]. See *Multiple-comparison adjustment*. Typing
+#'   [table_multiresponse()]. See
+#'   `r spicy:::.sec_link("Multiple-comparison adjustment")`. Typing
 #'   it when the table has no test to adjust (no `by`, or
 #'   `p_value = FALSE`) is an error.
 #' @inheritParams table_categorical
@@ -236,6 +239,7 @@
 #' @details
 #' # Items and levels
 #'
+#' `r spicy:::.sec_anchor("Items and levels")`
 #' The items of a battery share one scale. Without `levels`, the scale is
 #' read from the items:
 #' * items that declare their levels, factors and labelled columns with
@@ -275,6 +279,7 @@
 #'
 #' # Tests
 #'
+#' `r spicy:::.sec_anchor("Tests")`
 #' With `by`, each item gets a test of independence of the item and the
 #' group, on its table of the levels shown by the groups, its missing
 #' answers left out whatever `drop_na`. The test is the one `test`
@@ -297,6 +302,7 @@
 #'
 #' # Multiple-comparison adjustment
 #'
+#' `r spicy:::.sec_anchor("Multiple-comparison adjustment")`
 #' The items of a battery are read together, as a family of tests, so the
 #' `p` column is adjusted by Holm's method by default, as for the items of
 #' [table_multiresponse()]. Holm's method controls the family-wise error

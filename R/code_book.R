@@ -121,7 +121,7 @@
 #'   count as missing: they are left out of `n_valid`, counted in
 #'   `n_missing` and `n_declared_missing`, and listed in `values` with
 #'   `declared_missing = TRUE`. If `FALSE`, they count as valid values. See
-#'   the "Declared missing values" section.
+#'   the `r spicy:::.sec_link("Declared missing values")` section.
 #' @param decimal_mark Decimal mark of the numbers in the PDF, a single
 #'   character such as `"."` or `","`. `NULL` (the default) takes the mark
 #'   of `options(spicy.style)`, then the one of the language

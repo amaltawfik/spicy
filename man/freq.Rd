@@ -43,7 +43,7 @@ environment), which always takes precedence over \code{data} lookup.
 Inside a function, \code{{{ w }}} passes on the column its argument \code{w}
 names.
 Observations with \code{NA} weights are dropped from the table with a
-warning; see \code{Details}.}
+warning; see \ifelse{html}{\out{<a href="#sec-details">Details</a>}}{\emph{Details}}.}
 
 \item{digits}{Number of decimal digits to display for percentages
 (default: \code{1}). Same role as \code{digits} in \code{\link[=cross_tab]{cross_tab()}}, where the
@@ -107,7 +107,8 @@ as-is. If \code{TRUE}, rescale weights so that their total equals the
 unweighted sample size (\code{length(weights)}). When the argument is
 not supplied, the default can be set globally with
 \code{options(spicy.rescale = TRUE)}, which is read by both \code{freq()}
-and \code{\link[=cross_tab]{cross_tab()}}. See \code{Details} for the interaction with \code{NA}
+and \code{\link[=cross_tab]{cross_tab()}}. See \ifelse{html}{\out{<a href="#sec-details">Details</a>}}{\emph{Details}}
+for the interaction with \code{NA}
 weights.}
 
 \item{decimal_mark}{Character used as the decimal mark in printed
@@ -136,7 +137,8 @@ values are treated as missing: each observed declared value
 becomes its own row of the Missing block (with its value label),
 and valid percentages exclude those observations. If \code{FALSE},
 the declaration is ignored and the declared codes tabulate as
-valid categories. See the "Declared missing values" section.}
+valid categories. See the \ifelse{html}{\out{<a href="#sec-declared-missing-values">Declared missing values</a>}}{\emph{Declared missing values}}
+section.}
 
 \item{styled}{Defunct. \code{styled = TRUE} is now \code{output = "default"}
 (the default) and \code{styled = FALSE} is now \code{output = "data.frame"};
@@ -173,6 +175,7 @@ table via \code{\link[=print.spicy_freq_table]{print.spicy_freq_table()}} and \c
 frequencies and proportions.
 }
 \details{
+\if{html}{\out{<a id="sec-details" style="scroll-margin-top: 5em"></a>}}
 Designed to mimic common frequency procedures from SPSS or Stata
 while integrating the flexibility of R's data structures. The
 input type (\code{vector}, \code{factor}, \code{labelled}) is auto-detected; see
@@ -196,6 +199,7 @@ its categories.
 \section{Declared missing values}{
 
 
+\if{html}{\out{<a id="sec-declared-missing-values" style="scroll-margin-top: 5em"></a>}}
 Survey files imported with \strong{haven} often carry \emph{declared missing
 values}: codes such as \verb{8 = Don't know} or \code{9 = Refused} that the
 source file marks as missing while keeping them distinct from a

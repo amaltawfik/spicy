@@ -44,6 +44,7 @@ The pre-0.13.0 dot.case argument names (\code{row.names.as.col},
 naming their snake_case replacements.}
 }
 \value{
+\if{html}{\out{<a id="sec-value" style="scroll-margin-top: 5em"></a>}}
 Invisibly returns the object as it was sent to the
 clipboard: identical to \code{x} by default, but reflecting the
 \code{row_names_as_col} transformation when one was requested (e.g.
@@ -64,8 +65,8 @@ Objects that are not \code{data.frame}s or 2D matrices (atomic
 vectors, arrays, tables) are automatically coerced to character
 on the way to the clipboard, as required by
 \code{\link[clipr:write_clip]{clipr::write_clip()}}. The caller's object is never modified in
-place; transformations happen on a local copy (see the return
-value).
+place; transformations happen on a local copy (see
+\ifelse{html}{\out{<a href="#sec-value">Value</a>}}{\emph{Value}}).
 
 Multidimensional arrays (3D and higher) are flattened to a 1D
 character vector with one element per line. To preserve a
