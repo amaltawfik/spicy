@@ -372,6 +372,44 @@ test_that("an interaction shares its rows between brms and another class", {
   expect_identical(terms[["x:dose2+"]], "High slope")
 })
 
+test_that("the interactions of a selection model are rows of a block", {
+  skip_on_cran()
+  skip_if_not_installed("sampleSelection")
+  set.seed(5)
+  d <- data.frame(
+    dose = factor(rep(c("none", "low", "high"), 60), c("none", "low", "high")),
+    x = stats::rnorm(180),
+    z = stats::rnorm(180)
+  )
+  d$y <- d$x + as.integer(d$dose) + stats::rnorm(180)
+  d$s <- as.integer(d$z + stats::rnorm(180) > -0.4)
+  fit <- sampleSelection::selection(s ~ z, y ~ x * dose, data = d)
+  ols <- lm(y ~ x * dose, data = d)
+  rows <- function(models) {
+    trimws(table_regression(models, show_columns = "b")$Variable)
+  }
+  times <- "\u00d7"
+  wanted <- c(paste("x", times, c("dose:", "low", "high")))
+  for (models in list(fit, list(ols, fit), list(fit, ols))) {
+    shown <- rows(models)
+    expect_identical(shown[grepl(times, shown)], wanted)
+  }
+  td <- broom::tidy(table_regression(fit, show_columns = "b"))
+  expect_true("outcome: x:doselow" %in% td$term)
+  # A fit that cannot be decomposed follows the model beside it.
+  frame <- spicy:::as_regression_frame(ols)
+  other <- frame
+  attr(other, "fit") <- structure(list(), class = "unknown")
+  out <- spicy:::align_frames(
+    list(frame, other),
+    c("M1", "M2"),
+    interactions = TRUE
+  )$coefs_aligned
+  inter <- out[out$term == "x:doselow" & out$estimate_type == "B", ]
+  expect_identical(inter$model_id, c("M1", "M2"))
+  expect_identical(inter$factor_term, c("x:dose", "x:dose"))
+})
+
 # ---- labels keyed by an interaction term ---------------------------------
 
 test_that("an interaction the terms cannot decompose is matched by its pieces", {

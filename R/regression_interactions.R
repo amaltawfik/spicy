@@ -15,6 +15,19 @@
 # The parts of each interaction coefficient of `fit` (its main equation).
 # See `.reg_interaction_parts_of()`.
 .reg_interaction_parts <- function(fit) {
+  # A selection model has one design per equation.
+  if (inherits(fit, "selection")) {
+    nm <- .reg_coef_keys_of(fit)
+    out <- lapply(c(selection = "betaS", outcome = "betaO"), function(i) {
+      nm[fit$param$index[[i]]]
+    })
+    out <- Map(function(eq, cf) .selection_design(fit, eq, cf), names(out), out)
+    out <- lapply(Filter(Negate(is.null), out), function(d) {
+      class(d) <- "lm"
+      .reg_interaction_parts_of(d, d$terms, names(d$coefficients))
+    })
+    return(do.call(c, unname(out)))
+  }
   tt <- tryCatch(.spicy_get_terms(fit), error = function(e) NULL)
   cf <- tryCatch(.reg_coef_keys_of(fit), error = function(e) NULL)
   c(
