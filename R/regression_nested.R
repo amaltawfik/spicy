@@ -2607,7 +2607,9 @@ warn_nested_no_test <- function(fit_prev, fit_curr, k, change = NULL) {
     inherits(fit, "fixest") && .fixest_is_iv_second_stage(fit)
   }
   up <- loglik_df_increase(fit_prev, fit_curr)
-  change <- change %||% rms_signed_lr_change(fit_prev, fit_curr)
+  if (is.null(change) || is.na(change)) {
+    change <- rms_signed_lr_change(fit_prev, fit_curr)
+  }
   hint <- NULL
   reason <- if (is_iv(fit_prev) || is_iv(fit_curr)) {
     hint <- paste0(
