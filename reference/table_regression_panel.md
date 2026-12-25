@@ -106,7 +106,8 @@ the values they take for these models are listed below.
 
 - `nested`:
 
-  - `fixest`: `TRUE` accepted.
+  - `fixest`: `TRUE` accepted (change rows empty for an IV fit without a
+    robust variance).
 
   - `plm`: refused.
 

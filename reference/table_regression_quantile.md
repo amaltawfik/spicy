@@ -58,11 +58,11 @@ the values they take for quantile regressions are listed below.
 - `show_columns`:
 
   `"b"`, `"se"`, `"ci"`, `"t"`, `"p"` and `"p_adj"`, and beyond them:
-  *Coefficient*: `"df"` (vcov other than bootstrap). *Marginal effects*:
-  `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"` (these 4: vcov other than
-  rank), `"ame_df"` (vcov other than bootstrap or rank). *Collinearity*:
-  `"vif"`. A `df` given as a number fills `"df"` where the tests are z
-  tests.
+  *Coefficient*: `"df"` (vcov other than bootstrap or rank). *Marginal
+  effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"` (these 4: vcov
+  other than rank), `"ame_df"` (vcov other than bootstrap or rank).
+  *Collinearity*: `"vif"`. A `df` given as a number fills `"df"` where
+  the tests are z tests.
 
 - `show_fit_stats`:
 
