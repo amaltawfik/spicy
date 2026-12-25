@@ -163,7 +163,9 @@ the p-value of the test those columns print (of the F when an
 \code{"p"} column. Its header names the test, p (F) or
 p (\eqn{\chi^2}{chi2}), model by model, so that it never reads as
 the p-value of a coefficient:
-\code{"p"} keeps the p-values of the coefficients. The column can be
+\code{"p"} keeps the p-values of the coefficients. In a table of outcomes
+whose models have different tests, the header is p alone and the note
+names the tests; beside the \code{"p"} column it names them all. The column can be
 shown without the statistic, and the note then still defines the
 test; renamed by \code{column_labels}, its header is defined in the note
 as the p-value of that test, as a renamed \code{"partial_f"} or

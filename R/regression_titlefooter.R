@@ -5922,19 +5922,13 @@ build_term_p_adjust_footer_block_from_frames <- function(
   headers <- if ("partial_p" %in% names(column_labels)) {
     column_labels[["partial_p"]]
   } else {
-    p_key <- if ("p_adj" %in% show_columns) "header_p_adj" else "header_p"
-    types <- unlist(lapply(frames, function(f) .partial_p_tests(f$coefs)))
-    vapply(
-      intersect(types, .TERM_TEST_TYPES),
-      function(tt) {
-        spicy_fmt(
-          "header_partial_p",
-          spicy_str(p_key),
-          spicy_str(if (tt == "partial_chi2") "symbol_chi_sq" else "symbol_f")
-        )
-      },
-      character(1)
-    )
+    tests <- lapply(frames, function(f) .partial_p_tests(f$coefs))
+    unique(vapply(
+      tests[lengths(tests) > 0L],
+      .partial_p_header,
+      character(1),
+      show_columns = show_columns
+    ))
   }
   spicy_fmt(
     "note_p_adj_column",

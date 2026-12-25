@@ -834,3 +834,57 @@ test_that("a term test stays on its row below in tinytable and Excel", {
     c("", "")
   )
 })
+
+test_that("a column of partial_p that mixes tests names them in the note", {
+  skip_on_cran()
+  d <- .pp_data()
+  tab <- function(show, ...) {
+    table_regression_outcomes(
+      outcomes = list(
+        mpg = lm(mpg ~ cyl, data = d),
+        am = glm(am ~ cyl, data = d, family = binomial)
+      ),
+      exposure = cyl,
+      show_columns = show,
+      ...
+    )
+  }
+  last <- function(x) utils::tail(names(x), 1L)
+  # One test per outcome: the header names neither, the note both.
+  tbl <- tab(c("b", "partial_p"))
+  expect_identical(last(tbl), "p")
+  out <- capture.output(print(tbl))
+  expect_match(out, "\u2502   B       p   $", all = FALSE)
+  note <- paste(out, collapse = " ")
+  expect_match(
+    note,
+    "). p: p-values adjusted across the 2 outcomes for 2 tests (Holm method).",
+    fixed = TRUE
+  )
+  expect_match(note, nb("F = partial F statistic (Type II)"), fixed = TRUE)
+  expect_match(
+    note,
+    nb("\u03C7\u00B2 = partial likelihood-ratio chi-squared (Type II)"),
+    fixed = TRUE
+  )
+  # Beside the p-values of the coefficients, two columns never share "p".
+  both <- "p (F, \u03C7\u00B2)"
+  expect_identical(last(tab(c("b", "p", "partial_p"))), both)
+  adj <- tab(c("b", "p_adj", "partial_p"))
+  expect_identical(last(adj), "p adj. (F, \u03C7\u00B2)")
+  expect_match(
+    paste(capture.output(print(adj)), collapse = " "),
+    "p adj. (F, \u03C7\u00B2): p-values adjusted across the 2 outcomes",
+    fixed = TRUE
+  )
+  # A single test keeps its header.
+  same <- table_regression_outcomes(
+    outcomes = list(
+      mpg = lm(mpg ~ cyl, data = d),
+      qsec = lm(qsec ~ cyl, data = d)
+    ),
+    exposure = cyl,
+    show_columns = c("b", "partial_p")
+  )
+  expect_identical(last(same), "p (F)")
+})

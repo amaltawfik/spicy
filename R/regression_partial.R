@@ -66,6 +66,24 @@
 .partial_p_tests <- function(coefs) {
   intersect(.TERM_TEST_TYPES, coefs[["estimate_type"]][.partial_p_rows(coefs)])
 }
+# The header of that column over the tests `tests`: "p (F)", "p (chi2)", or
+# "p" alone when it holds both (a table of outcomes), whose note names them;
+# "p (F, chi2)" then beside the p-values of the coefficients, which are
+# headed "p" too. "p adj." in the place of "p" beside `p_adj`.
+.partial_p_header <- function(
+  tests,
+  show_columns,
+  lab = spicy_str,
+  lab_fmt = spicy_fmt
+) {
+  p <- lab(if ("p_adj" %in% show_columns) "header_p_adj" else "header_p")
+  if (length(tests) > 1L && !any(c("p", "p_adj") %in% show_columns)) {
+    return(p)
+  }
+  sym <- c(partial_f = "symbol_f", partial_chi2 = "symbol_chi_sq")[tests]
+  sym <- vapply(sym, lab, character(1))
+  lab_fmt("header_partial_p", p, paste(sym, collapse = ", "))
+}
 # The key of that family, whichever of the two tests a model carries: in
 # each model, and over the tables of `p_adjust_tables()` when `partial_p`
 # shows its p-values (`.reg_p_families_shown()`).

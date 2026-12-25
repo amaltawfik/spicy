@@ -1495,19 +1495,15 @@ build_model_spanners <- function(body, col_spec, label_map) {
 }
 
 
-# The term-level test each model carries, by model id: "partial_f",
-# "partial_chi2", or NA for a model with no term-test row. A table of
-# outcomes that holds both has one column, headed by the F; its note names
-# both.
+# The term-level tests each model carries, by model id: "partial_f",
+# "partial_chi2", both (a table of outcomes, whose models share one
+# column), or NA for a model with no term-test row.
 .reg_model_term_tests <- function(coefs, model_ids) {
-  vapply(
-    model_ids,
-    function(m) {
-      tests <- .partial_p_tests(coefs[coefs$model_id == m, , drop = FALSE])
-      c(tests, NA_character_)[[1L]]
-    },
-    character(1)
-  )
+  out <- lapply(model_ids, function(m) {
+    tests <- .partial_p_tests(coefs[coefs$model_id == m, , drop = FALSE])
+    if (length(tests)) tests else NA_character_
+  })
+  setNames(out, model_ids)
 }
 
 # ---- Column spec ---------------------------------------------------------
@@ -1611,14 +1607,14 @@ build_column_spec <- function(
   if (is.null(estimand_horizons)) {
     estimand_horizons <- list()
   }
-  # The term-level test of each model, "partial_f" or "partial_chi2"
+  # The term-level tests of each model, "partial_f" or "partial_chi2"
   # (`.reg_model_term_tests()`). A model without one heads its empty
   # `partial_p` column as the first model that has one does.
-  term_tests <- setNames(
-    as.character(model_term_tests[model_ids] %||% rep(NA, length(model_ids))),
-    model_ids
-  )
-  term_tests[is.na(term_tests)] <- c(stats::na.omit(term_tests), NA)[[1L]]
+  term_tests <- lapply(setNames(model_ids, model_ids), function(m) {
+    model_term_tests[[m]] %||% NA_character_
+  })
+  no_test <- is.na(vapply(term_tests, `[[`, character(1), 1L))
+  term_tests[no_test] <- c(term_tests[!no_test], "partial_f")[1L]
   # The coverage percentage follows `decimal_mark` (decision 27) in the
   # header; build_column_spec() runs the name pass with the point.
   ci_pct <- .ci_pct_display(ci_level, decimal_mark)
@@ -1964,17 +1960,7 @@ build_column_spec <- function(
         stat_hdr
       } else if (identical(tk, "partial_p")) {
         # "p (F)" or "p (chi2)"; "p adj. (F)" beside `p_adj`, as below.
-        lab_fmt(
-          "header_partial_p",
-          lab(if ("p_adj" %in% show_columns) "header_p_adj" else "header_p"),
-          lab(
-            if (identical(term_tests[[m_id]], "partial_chi2")) {
-              "symbol_chi_sq"
-            } else {
-              "symbol_f"
-            }
-          )
-        )
+        .partial_p_header(term_tests[[m_id]], show_columns, lab, lab_fmt)
       } else if (
         tk %in% c("ame_p", "rmst_p", "risk_diff_p") && "p_adj" %in% show_columns
       ) {

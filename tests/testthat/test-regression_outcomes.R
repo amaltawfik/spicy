@@ -1250,7 +1250,7 @@ test_that("partial_p reads the test of each outcome's own model", {
     )
     # The column holds both, on the row of each outcome.
     df <- shown(p_adjust = method, output = "data.frame")
-    cells <- df[[grep("^p ", names(df))]]
+    cells <- df[["p"]]
     expect_equal(
       log(as.numeric(cells[!is.na(cells)])),
       log(ref),
@@ -1269,10 +1269,7 @@ test_that("partial_p reads the test of each outcome's own model", {
     if (method == "holm") {
       expect_match(
         note,
-        paste0(
-          "p (F) and p (\u03c7\u00b2): p-values adjusted across the 2 ",
-          "outcomes for 2 tests"
-        ),
+        "p: p-values adjusted across the 2 outcomes for 2 tests",
         fixed = TRUE
       )
     }
