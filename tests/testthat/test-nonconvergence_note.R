@@ -1209,3 +1209,51 @@ test_that("the warning gives the argument that raises the budget of the class", 
   has("lme4", "glmerControl", c("optimizer", "optCtrl"))
   has("fixest", "feglm", c("glm.iter", "fixef.iter"))
 })
+
+test_that("a converged fit with a negative variance has one classed warning", {
+  skip_on_cran()
+  skip_if_not_installed("pscl")
+  data("bioChemists", package = "pscl", envir = environment())
+  fit <- pscl::hurdle(art ~ fem + ment | fem, data = bioChemists)
+  diag(fit$vcov)[c(2L, 5L)] <- -1e-3
+  seen <- list()
+  tab <- withCallingHandlers(
+    table_regression(fit, output = "long"),
+    warning = function(w) {
+      seen <<- c(seen, list(w))
+      invokeRestart("muffleWarning")
+    }
+  )
+  expect_length(seen, 1L)
+  expect_s3_class(seen[[1L]], "spicy_undefined_stat")
+  expect_match(
+    conditionMessage(seen[[1L]]),
+    "Negative variance of `count_femWomen`, `zero_femWomen` (outcome: art)",
+    fixed = TRUE
+  )
+  tab <- as.data.frame(tab)
+  gone <- tab[grepl("femWomen", tab$term, fixed = TRUE), ]
+  expect_identical(nrow(gone), 2L)
+  expect_true(all(is.na(gone$std.error)) && all(is.na(gone$p.value)))
+  # A missing standard error whose variance is not negative is not one.
+  frame <- list(coefs = data.frame(std_error = NaN), info = list(dv = "mpg"))
+  ok <- lm(mpg ~ wt, mtcars)
+  expect_no_warning(expect_false(.warn_negative_variance(frame, ok, FALSE)))
+  # Without a vcov() method, no claim either.
+  none <- structure(list(), class = "none")
+  expect_false(.warn_negative_variance(frame, none, TRUE))
+})
+
+test_that("a NaN warning that is no negative variance reaches the user", {
+  skip_on_cran()
+  fit <- lm(mpg ~ wt, data = mtcars)
+  frame <- as_regression_frame(fit)
+  local_mocked_bindings(
+    as_regression_frame = function(fit, ...) {
+      sqrt(-1)
+      frame
+    }
+  )
+  nan <- gettext("NaNs produced", domain = "R")
+  expect_warning(as_regression_frame_validated(fit), nan, fixed = TRUE)
+})

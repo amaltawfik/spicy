@@ -370,7 +370,8 @@
 # `active` narrows it further: the caller mutes only where the noise is
 # expected (a non-converged fit), and `expr` is evaluated untouched
 # otherwise -- a mute that is never armed cannot swallow anything.
-.mute_nan_warnings <- function(active, expr) {
+# `on_mute` gets each muted warning, for a caller that may give it back.
+.mute_nan_warnings <- function(active, expr, on_mute = identity) {
   if (!isTRUE(active)) {
     return(expr)
   }
@@ -387,8 +388,37 @@
           nan_msgs &&
           !is.null(findRestart("muffleWarning"))
       ) {
+        on_mute(w)
         invokeRestart("muffleWarning")
       }
     }
   )
+}
+
+
+# A fit that says it converged can still hold a negative variance, whose
+# sqrt() is NaN. One classed warning names the coefficients, as vcov()
+# does; TRUE when given. vcov() is read only after a NaN: one that R warned
+# about (`nan`), or a standard error of the frame.
+.warn_negative_variance <- function(frame, fit, nan) {
+  if (!nan && !any(is.nan(frame$coefs$std_error))) {
+    return(FALSE)
+  }
+  v <- tryCatch(diag(as.matrix(stats::vcov(fit))), error = function(e) NULL)
+  gone <- names(v)[which(v < 0)]
+  if (length(gone) == 0L) {
+    return(FALSE)
+  }
+  spicy_warn(
+    c(
+      sprintf(
+        "Negative variance of %s (outcome: %s); SE, CI and p are left empty.",
+        paste0("`", gone, "`", collapse = ", "),
+        frame$info$dv
+      ),
+      "i" = "The data may not identify every parameter: simplify the model."
+    ),
+    class = "spicy_undefined_stat"
+  )
+  TRUE
 }

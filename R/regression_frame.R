@@ -427,11 +427,21 @@ as_regression_frame_validated <- function(
   # (R/regression_convergence.R): the note, the warning, and its
   # anonymous "NaNs produced" muted.
   problems <- .convergence_problems(fit)
+  nan <- list()
   frame <- .mute_nan_warnings(
-    length(problems) > 0L,
-    as_regression_frame(fit, ...)
+    TRUE,
+    as_regression_frame(fit, ...),
+    on_mute = function(w) nan <<- c(nan, list(w))
   )
   frame <- .disclose_nonconvergence(frame, problems, fit)
+  if (
+    length(problems) == 0L &&
+      !(.is_model_vcov(list(...)[["vcov"]] %||% "model") &&
+        .warn_negative_variance(frame, fit, length(nan) > 0L))
+  ) {
+    # Not a negative variance of the fit: R's own warning passes.
+    lapply(nan, warning)
+  }
   validate_regression_frame(frame)
   frame <- .unestimated_coefs(frame)
   if (is.null(df)) {
