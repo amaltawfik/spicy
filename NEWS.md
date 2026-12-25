@@ -742,15 +742,21 @@ output may still change.
   and `output = "long"` gain `exponentiated` and `partial_type`, and
   `inline()` the degrees of freedom of a partial test.
 
-* `table_regression_models()` gains the columns `vcov`, `df`, `ame_re`,
-  `fit_stats_default`, and `fit_stats`: what each class accepts and
-  shows by default.
+* `table_regression_models()` gains the columns `vcov`, `ci_method`,
+  `df`, `standardized`, `nested`, `columns`, `ame_re`,
+  `fit_stats_default` and `fit_stats`: the values each class accepts for
+  these arguments, the tokens of `show_columns` it takes, and the fit
+  statistics it shows.
 
 * Each family of models has its help page, named after the model
   (`?table_regression_lm`, `?table_regression_glm`,
-  `?table_regression_mixed`, ...). The tokens of `show_columns` and
-  `show_fit_stats` have `?table_regression_tokens`, and the site has
-  four new articles.
+  `?table_regression_mixed`, ...). Each page lists, after its usage, the
+  values its classes accept for the arguments that depend on the model.
+  The tokens of `show_columns` and `show_fit_stats` have
+  `?table_regression_tokens`, and the site has four new articles.
+
+* In `?table_regression`, each argument gives its values as a list. The
+  longer explanations are in sections of the page.
 
 ### Notes, styles, and outputs
 
