@@ -568,3 +568,19 @@ test_that("rank inversion has no df, as it has no test", {
     expect_true(all(is.finite(coefs[[paste0("Model 2: ", cl)]])), label = cl)
   }
 })
+
+test_that("the frame of a rank-inversion fit names the method of its interval", {
+  skip_on_cran()
+  skip_if_not_installed("quantreg")
+  fit <- quantreg::rq(mpg ~ wt + hp, data = mtcars)
+  for (ci in list(NULL, "wald")) {
+    fr <- as_regression_frame(fit, vcov = "rank", ci_method = ci)
+    expect_identical(fr$info$ci_method, "rank_inversion")
+    expect_true(all(is.na(fr$coefs$std_error)))
+    expect_false(anyNA(fr$coefs$ci_lower))
+  }
+  expect_identical(
+    as_regression_frame(fit, vcov = "nid")$info$ci_method,
+    "wald"
+  )
+})

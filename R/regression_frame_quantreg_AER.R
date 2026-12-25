@@ -351,7 +351,9 @@ as_regression_frame.rq <- function(
   dv_label <- .extract_dv_label(fit, dv)
 
   fam <- list(family = "gaussian", link = "identity")
-  if (is.null(ci_method)) {
+  if (identical(se_method, "rank")) {
+    ci_method <- "rank_inversion"
+  } else if (is.null(ci_method)) {
     ci_method <- "wald"
   }
   tau <- as.numeric(fit$tau %||% 0.5)

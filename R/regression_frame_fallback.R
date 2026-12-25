@@ -338,7 +338,8 @@
     vcov_kind = "model",
     vcov_label = spicy_fmt("note_fallback_source", label),
     ci_level = as.numeric(ci_level),
-    ci_method = "wald",
+    # The bounds are those of the tidier, whatever the method behind them.
+    ci_method = "tidier",
     supports = list(),
     extras = list(fallback = label, fallback_dropped_re = any(re))
   )

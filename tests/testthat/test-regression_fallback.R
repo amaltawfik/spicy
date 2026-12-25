@@ -861,3 +861,14 @@ test_that("a model without a criterion is not compared on it", {
     class = "spicy_caveat"
   )
 })
+
+test_that("the frame of a fit read by its tidier claims no Wald interval", {
+  skip_on_cran()
+  skip_if_not_installed("broom")
+  fr <- .fallback_frame(
+    nls(mpg ~ a + b * wt, mtcars, c(a = 40, b = -5)),
+    "broom"
+  )
+  expect_identical(fr$info$ci_method, "tidier")
+  expect_false(anyNA(fr$coefs$ci_lower))
+})
