@@ -937,3 +937,20 @@ test_that("a predictor whose coefficient is aliased says why its AME is empty", 
     table_regression(lm(y ~ w2 + w + x, data = d), show_columns = cols)
   )
 })
+
+test_that("a formula with `$` whose data are gone gets one warning", {
+  skip_on_cran()
+  skip_if_no_adc()
+  gone <- adc_data()
+  fit <- lm(y ~ gone$x + z, data = gone)
+  rm(gone)
+  classes <- character()
+  withCallingHandlers(
+    table_regression(fit, show_columns = c("b", "ame")),
+    warning = function(w) {
+      classes <<- c(classes, class(w)[[1L]])
+      invokeRestart("muffleWarning")
+    }
+  )
+  expect_identical(classes, "spicy_fallback")
+})

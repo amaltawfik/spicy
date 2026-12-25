@@ -108,7 +108,8 @@
 # The predictors marginaleffects takes the AME of, constants included.
 .ame_predictors <- function(fit) {
   parts <- c("fixed", "conditional", "zero_inflated", "scale", "nonlinear")
-  unlist(insight::find_predictors(fit, component = "all")[parts])
+  found <- insight::find_predictors(fit, component = "all", verbose = FALSE)
+  unlist(found[parts])
 }
 
 # The predictors of an AME, `variables` or those marginaleffects takes, but
