@@ -17,7 +17,13 @@ reports it unchanged. Absorbed fixed effects render as a \verb{Fixed effects:} b
   models,
   vcov = "classical",
   cluster = NULL,
+  ci_method = c("wald", "profile", "boot_percentile", "hdi"),
+  df = NULL,
+  standardized = c("none", "refit", "posthoc", "basic", "smart", "pseudo"),
+  exponentiate = FALSE,
+  show_columns = NULL,
   show_fit_stats = NULL,
+  nested = FALSE,
   ...  # the arguments of every class: see ?table_regression
 )
 }\if{html}{\out{</div>}}
@@ -30,16 +36,42 @@ models are listed below.
 \section{Arguments}{
 
 \describe{
-\item{\code{vcov}, \code{cluster}}{\code{fixest}: \code{"classical"} only, the variance
-the fit carries. \code{plm}: \code{"classical"}, \code{"CR0"}-\code{"CR3"} and \code{"CR1S"},
-clustered on the individuals without \code{cluster}; see \emph{Panel models
-(plm)}. See \emph{Standard errors, degrees of freedom and intervals}.}
-\item{\code{show_fit_stats}}{The defaults of each class, and the
-\code{"fixed_effects"}, \code{"within_r2"} and \code{"n_groups"} tokens; see \emph{Fit
-statistics}.}
-\item{\code{exponentiate}}{Odds or rate ratios for the GLM-family \code{fixest}
-fits, as the link says.}
-\item{\code{nested}}{\code{fixest} only. See \emph{Hierarchical comparison}.}
+\item{\code{vcov}, \code{cluster}}{\itemize{
+\item \code{fixest}: \code{"classical"} only (the fit's own).
+\item \code{plm}: \code{"classical"}, \code{"CR0"} to \code{"CR3"}, \code{"CR1S"}; \code{"classical"} only for a between model or a model with random individual and time effects, no \code{"CR2"} or \code{"CR3"} for an IV fit, no \code{"CR0"}, \code{"CR1"}, \code{"CR2"} or \code{"CR3"} for a weighted within fit.
+}
+A \code{plm} fit is clustered on its individuals without \code{cluster}; see
+\emph{Panel models (plm)}. See \emph{Standard errors, degrees of freedom and
+intervals}.}
+\item{\code{ci_method}}{\code{"wald"} only.}
+\item{\code{df}}{\itemize{
+\item \code{fixest}: \code{Inf}, a number, \code{"residual"}, \code{"clusters"} (fit by clusters).
+\item \code{plm}: \code{Inf}, a number, \code{"residual"}, \code{"clusters"} (vcov by clusters).
+}}
+\item{\code{standardized}}{Refused.}
+\item{\code{exponentiate}}{\itemize{
+\item \code{fixest}: \code{TRUE} gives OR / IRR (link).
+\item \code{plm}: no effect, with a warning.
+}
+A \code{feols} fit has an identity link: no effect, with a warning.}
+\item{\code{show_columns}}{Every class of the page takes \code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}. Beyond them:
+\itemize{
+\item \code{fixest}: \emph{Coefficient}: \code{"df"} (feols). \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"} (these 4: not a GLM with fixed effects, nor an IV fit without exogenous regressor), \code{"ame_df"} (feols, not IV without exogenous regressor). \emph{Collinearity}: \code{"vif"}.
+\item \code{plm}: \emph{Coefficient}: \code{"df"} (not random, not IV). \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"} (these 4: not IV), \code{"ame_df"} (not random, not IV). \emph{Collinearity}: \code{"vif"}.
+}
+A \code{df} given as a number fills \code{"df"} where the tests are z tests.}
+\item{\code{show_fit_stats}}{The rows shown by default:
+\itemize{
+\item \code{fixest}: \code{"fixed_effects"} (with fixed effects), \code{"nobs"}, \code{"theta"} (negative binomial), \code{"r2"} (feols, not IV), \code{"within_r2"} (feols with fixed effects, not IV), \code{"pseudo_r2_mcfadden"} (binomial, Poisson, negative binomial), \code{"r2_deviance"} (Gaussian, Gamma), \code{"aic"} (not IV).
+\item \code{plm}: \code{"fixed_effects"} (within), \code{"nobs"}, \code{"n_groups"}, \code{"r2"}, \code{"adj_r2"} (these 2: pooling, fd or between, not IV), \code{"within_r2"} (within, not IV), \code{"overall_r2"} (random, not IV), \code{"icc"} (random, one-way, not IV).
+}
+The other tokens are on \link{table_regression_tokens}.
+See \emph{Fit statistics}.}
+\item{\code{nested}}{\itemize{
+\item \code{fixest}: \code{TRUE} accepted.
+\item \code{plm}: refused.
+}
+See \emph{Hierarchical comparison}.}
 }
 }
 

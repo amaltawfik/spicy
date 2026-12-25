@@ -20,7 +20,15 @@ their dispersion rows are described below.
 \if{html}{\out{<div class="sourceCode r">}}\preformatted{table_regression(
   models,
   show_components = TRUE,
+  vcov = "classical",
+  cluster = NULL,
+  ci_method = c("wald", "profile", "boot_percentile", "hdi"),
+  df = NULL,
+  standardized = c("none", "refit", "posthoc", "basic", "smart", "pseudo"),
   exponentiate = FALSE,
+  show_columns = NULL,
+  show_fit_stats = NULL,
+  nested = FALSE,
   ...  # the arguments of every class: see ?table_regression
 )
 }\if{html}{\out{</div>}}
@@ -43,18 +51,29 @@ governs the \verb{Scale effects} block of an \code{ordinal::clm()} fit
 The arguments shared with other classes take these values for count
 models:
 \describe{
-\item{\code{exponentiate}}{Rate ratios for the count rows. A zero
-component is exponentiated only when its link makes the result an
-odds ratio (the logit zero components). Probit, cauchit and cloglog
-zero links, and count-type hurdle zero parts, stay on the link
-scale, and the note says so.}
-\item{\code{vcov}, \code{cluster}}{Poisson and geometric \code{zeroinfl} and
-\code{hurdle} fits: \code{"classical"} and \code{"CR1"}. A fit with a
-negative-binomial part: \code{"classical"} only. \code{glmmTMB}: \code{"classical"},
-\code{"CR0"} and \code{"CR1"}. See \emph{Standard errors, degrees of freedom and
-intervals}.}
-\item{\code{show_fit_stats}}{The dispersion rows below.}
+\item{\code{vcov}, \code{cluster}}{\code{"classical"}, \code{"CR1"}; \code{"classical"} only for a negative-binomial part.
+See \emph{Standard errors, degrees of freedom and intervals}.}
+\item{\code{ci_method}}{\code{"wald"} only.}
+\item{\code{df}}{\code{Inf}, a number, \code{"clusters"} (vcov by clusters).}
+\item{\code{standardized}}{Refused.}
+\item{\code{exponentiate}}{\code{TRUE} gives IRR (count) + OR (logit zero part).
+The count rows are rate ratios. A zero component is exponentiated
+only when its link makes the result an odds ratio (the logit zero
+components). Probit, cauchit and cloglog zero links, and count-type
+hurdle zero parts, stay on the link scale, and the note says so.}
+\item{\code{show_columns}}{Every class of the page takes \code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}. Beyond them: \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}. \emph{Collinearity}: \code{"vif"}.
+A \code{df} given as a number fills \code{"df"} where the tests are z tests.
+The AME is that of the overall expected count; see \emph{What the table
+shows}.}
+\item{\code{show_fit_stats}}{The rows shown by default: \code{"nobs"}, \code{"theta"} (negative binomial), \code{"aic"}.
+The other tokens are on \link{table_regression_tokens}.
+The dispersion rows are described under \emph{Fit statistics}.}
+\item{\code{nested}}{\code{TRUE} accepted.
+The test is the likelihood-ratio test, or a Wald test under
+\code{vcov = "CR1"}.}
 }
+
+The values for \code{glmmTMB} fits are on \link{table_regression_mixed}.
 }
 
 \section{Engines}{

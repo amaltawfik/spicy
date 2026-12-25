@@ -154,57 +154,53 @@
 #' The arguments shared with other classes take these values for mixed
 #' models:
 #' \describe{
-#'   \item{`vcov`, `cluster`}{`lmer` and `lme`: `"classical"` and `"CR0"`
-#'     to `"CR3"`. `glmmTMB`: `"classical"`, `"CR0"` and `"CR1"`. `glmer`
-#'     and `gls`: `"classical"` only. `mmrm`: `"classical"`, which keeps
-#'     the variance the fit was estimated with (its `vcov` argument), and
-#'     no `cluster`. See *Standard errors, degrees of freedom and
-#'     intervals*.}
-#'   \item{`ci_method`}{`"wald"` only. `"profile"` is defined for `glm` and
-#'     the ordinal models, and `"boot_percentile"` needs
-#'     `vcov = "bootstrap"`, which mixed models refuse. The intervals of
-#'     the random-effects rows are set by `re_ci`.}
-#'   \item{`standardized`}{`"refit"`: the model is refitted on z-scored
-#'     data with its random structure, the one approach that is well posed
-#'     for a mixed model, since the marginal SD(y) has no unique
-#'     decomposition across levels. `"posthoc"`, `"basic"`, `"smart"` and
-#'     `"pseudo"` fall back to `"refit"` with a `spicy_fallback` warning.
-#'     The \eqn{\beta}{beta} rows take the reference distribution of their B
+#'   \item{`vcov`, `cluster`}{`r spicy:::.render_family_arg("Mixed effects", "vcov")`
+#'     For `mmrm`, `"classical"` keeps the variance the fit was estimated
+#'     with (its `vcov` argument) and takes no `cluster`. See *Standard
+#'     errors, degrees of freedom and intervals*.}
+#'   \item{`ci_method`}{`r spicy:::.render_family_arg("Mixed effects", "ci_method")`
+#'     `"boot_percentile"` needs `vcov = "bootstrap"`, which mixed models
+#'     refuse. The intervals of the random-effects rows are set by `re_ci`.}
+#'   \item{`df`}{`r spicy:::.render_family_arg("Mixed effects", "df")`}
+#'   \item{`standardized`}{`r spicy:::.render_family_arg("Mixed effects", "standardized")`
+#'     `"refit"` refits the model on z-scored data with its random
+#'     structure, the one approach that is well posed for a mixed model,
+#'     since the marginal SD(y) has no unique decomposition across levels.
+#'     The methods it replaces come with a `spicy_fallback` warning. The
+#'     \eqn{\beta}{beta} rows take the reference distribution of their B
 #'     rows, so B and \eqn{\beta}{beta} carry the same p-value, and a robust
 #'     `vcov` is applied to the refit too. The variables of the fixed and
 #'     random formulas are z-scored on the rows of the model. In the random
 #'     terms, a covariate is divided by its SD without being centered, so
 #'     that `(0 + x | g)`, `(x || g)`, `diag()` or `pdDiag` stay the model
-#'     that was fitted. For `lme`, the
-#'     covariates of `weights` and `correlation` keep their raw values, and a
-#'     variance function of the fitted values (`varPower()` without `form`)
-#'     has no standardized refit. A formula with an inline
-#'     transform (`log(x)`, `poly()`) cannot be refitted: the
-#'     \eqn{\beta}{beta} rows are left out, with a warning; build the
-#'     transformed column in `data` before fitting. Refused for `glmmTMB`
-#'     with the ordinal family, whose outcome has no scale, and for
-#'     `mmrm`, whose covariance would have to be estimated again on the
-#'     z-scored data.}
-#'   \item{`show_columns`}{`"partial_chi2"` is the Wald chi-square of each
-#'     term, Type II by default and Type III under `partial_type = "III"`
-#'     (the type SAS PROC MIXED and `lmerTest` report; the two agree for a
-#'     model without interactions). It follows the robust `vcov` when one
-#'     is set. For an `mmrm` fit the Type II test follows the convention of
-#'     `car::Anova()`: a main effect is tested without the interactions
-#'     that contain it. SAS computes its Type II otherwise, so the two
-#'     differ for a main effect that enters an interaction; the Type III
-#'     test reproduces the F of SAS PROC MIXED times its numerator df.
-#'     `"partial_f"` is the Kenward-Roger F of each term of an `lmer` fit
-#'     under `vcov = "kenward-roger"`, and is not defined otherwise. The
-#'     variance-explained partials (`"partial_f2"`, `"partial_eta2"`,
-#'     `"partial_omega2"`) are not defined. The AME tokens are available for
-#'     every engine of the table
-#'     above except `glmmTMB` with the ordinal family or fitted by REML,
-#'     whose fixed effects the AME cannot perturb; no column token is
-#'     reserved to mixed models.}
-#'   \item{`show_fit_stats`}{Four tokens belong to this family:
-#'     `"n_groups"` (also used by GEE and `fixest` fits), `"icc"`,
-#'     `"r2_marginal"` and `"r2_conditional"`. See *Fit statistics*.}
+#'     that was fitted. For `lme`, the covariates of `weights` and
+#'     `correlation` keep their raw values, and a variance function of the
+#'     fitted values (`varPower()` without `form`) has no standardized
+#'     refit. A formula with an inline transform (`log(x)`, `poly()`) cannot
+#'     be refitted: the \eqn{\beta}{beta} rows are left out, with a warning;
+#'     build the transformed column in `data` before fitting. The outcome of
+#'     an ordinal `glmmTMB` fit has no scale, and the covariance of an
+#'     `mmrm` fit would have to be estimated again on the z-scored data.}
+#'   \item{`exponentiate`}{`r spicy:::.render_family_arg("Mixed effects", "exponentiate")`}
+#'   \item{`show_columns`}{`r spicy:::.render_family_arg("Mixed effects", "show_columns")`
+#'     `"partial_chi2"` is the Wald chi-square of each term, Type II by
+#'     default and Type III under `partial_type = "III"` (the type SAS PROC
+#'     MIXED and `lmerTest` report; the two agree for a model without
+#'     interactions). It follows the robust `vcov` when one is set. For an
+#'     `mmrm` fit the Type II test follows the convention of `car::Anova()`:
+#'     a main effect is tested without the interactions that contain it. SAS
+#'     computes its Type II otherwise, so the two differ for a main effect
+#'     that enters an interaction; the Type III test reproduces the F of SAS
+#'     PROC MIXED times its numerator df. `"partial_f"` is the Kenward-Roger
+#'     F of each term. The variance-explained partials (`"partial_f2"`,
+#'     `"partial_eta2"`, `"partial_omega2"`) are not defined. The AME cannot
+#'     perturb the fixed effects of a `glmmTMB` fit by REML or with the
+#'     ordinal family.}
+#'   \item{`show_fit_stats`}{`r spicy:::.render_family_arg("Mixed effects", "show_fit_stats")`
+#'     Four tokens belong to this family: `"n_groups"` (also used by GEE and
+#'     `fixest` fits), `"icc"`, `"r2_marginal"` and `"r2_conditional"`. See
+#'     *Fit statistics*.}
+#'   \item{`nested`}{`r spicy:::.render_family_arg("Mixed effects", "nested")`}
 #' }
 #'
 #' @section Engines:

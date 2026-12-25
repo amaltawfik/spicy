@@ -18,7 +18,13 @@ selection model shows its two equations as column groups, \code{Outcome} then
   show_components = TRUE,
   vcov = "classical",
   cluster = NULL,
-  outcome_labels = NULL,
+  ci_method = c("wald", "profile", "boot_percentile", "hdi"),
+  df = NULL,
+  standardized = c("none", "refit", "posthoc", "basic", "smart", "pseudo"),
+  exponentiate = FALSE,
+  show_columns = NULL,
+  show_fit_stats = NULL,
+  nested = FALSE,
   ...  # the arguments of every class: see ?table_regression
 )
 }\if{html}{\out{</div>}}
@@ -30,34 +36,56 @@ they take for these models are listed below.
 \section{Arguments}{
 
 \describe{
-\item{\code{vcov}, \code{cluster}}{\code{tobit}: \code{"classical"} and \code{"CR1"}, as for
-\code{survreg}. \code{selection}: \code{"classical"} only, the variance of the fit.
-See \emph{Standard errors, degrees of freedom and intervals}.}
-\item{\code{df}}{\code{Inf} or a number for both classes; \code{"clusters"} for
-\code{tobit} under \code{"CR1"}; \code{"residual"} for \code{selection}. The error terms
-of a selection model keep their own test.}
 \item{\code{show_components}}{\code{FALSE} omits the \verb{Error terms} block of a
 selection model.}
+\item{\code{vcov}, \code{cluster}}{\itemize{
+\item \code{tobit}: \code{"classical"}, \code{"CR1"}.
+\item \code{selection}: \code{"classical"} only.
+}
+The variances of a \code{tobit} are those of a \code{survreg}. See \emph{Standard
+errors, degrees of freedom and intervals}.}
+\item{\code{ci_method}}{\code{"wald"} only.}
+\item{\code{df}}{\itemize{
+\item \code{tobit}: \code{Inf}, a number, \code{"clusters"} (vcov by clusters).
+\item \code{selection}: \code{Inf}, a number, \code{"residual"}.
+}
+The error terms of a selection model keep their own test.}
+\item{\code{standardized}}{Refused.}
+\item{\code{exponentiate}}{No effect, with a warning.}
+\item{\code{show_columns}}{Every class of the page takes \code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}. Beyond them:
+\itemize{
+\item \code{tobit}: \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}. \emph{Test of each term}: \code{"partial_chi2"}, \code{"partial_p"}. \emph{Collinearity}: \code{"vif"}.
+\item \code{selection}: \emph{Coefficient}: \code{"df"}. \emph{Collinearity}: \code{"vif"} (maximum likelihood).
+}
+A \code{df} given as a number fills \code{"df"} where the tests are z tests.}
+\item{\code{show_fit_stats}}{The rows shown by default:
+\itemize{
+\item \code{tobit}: \code{"nobs"}, \code{"sigma"} (Gaussian), \code{"aic"}.
+\item \code{selection}: \code{"nobs"}, \code{"aic"}.
+}
+The other tokens are on \link{table_regression_tokens}.
+See \emph{Fit statistics}.}
+\item{\code{nested}}{\itemize{
+\item \code{tobit}: \code{TRUE} accepted.
+\item \code{selection}: \code{TRUE} accepted (maximum likelihood).
+}
+The test is the likelihood-ratio test, or a Wald test for \code{tobit}
+under \code{vcov = "CR1"}.}
 \item{\code{keep}, \code{drop}}{The error terms are matched by their names in
 \code{coef()}: \code{"sigma"}, \code{"rho"}, \code{"invMillsRatio"}. In column groups the
 terms are matched without a prefix (\code{"educ"}), in rows with it
 (\code{"outcome: educ"}).}
-\item{\code{outcome_labels}}{For a single selection model, the labels of its
-two equation groups, in their order (outcome, selection). Beside a
-model of another class, a selection model gives its label to its
+\item{\code{outcome_labels}}{For a single selection model, the labels of
+its two equation groups, in their order (outcome, selection). Beside
+a model of another class, a selection model gives its label to its
 outcome group; its selection group shows the selection variable,
 named as any outcome by \code{labels}.}
-\item{\code{model_labels}}{Refused for a single selection model: its column
-groups are equations, relabeled by \code{outcome_labels}.}
+\item{\code{model_labels}}{Refused for a single selection model: its
+column groups are equations, relabeled by \code{outcome_labels}.}
 \item{\code{labels}}{A selection model is keyed on the term labels of its
 two equations (\code{"city"} for the header of a factor) and on its
 coefficient names (\code{"cityyes"}). Its interactions keep their
 coefficient names.}
-\item{\code{exponentiate}}{No effect, with a warning.}
-\item{\code{nested}}{\code{TRUE} compares nested \code{tobit} fits, or nested
-selection fits estimated by maximum likelihood, by likelihood-ratio
-test.}
-\item{\code{ci_method}}{\code{"wald"} only.}
 }
 }
 

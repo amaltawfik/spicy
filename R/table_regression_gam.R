@@ -7,7 +7,7 @@
 #' the smooth terms follow them as a `Smooth terms (edf)` block.
 #'
 #' @section Usage:
-#' `r spicy:::.render_family_usage("Additive", c("vcov", "cluster", "exponentiate", "keep", "nested"))`
+#' `r spicy:::.render_family_usage("Additive")`
 #'
 #' This family has no argument of its own. The other arguments are
 #' documented in [table_regression()]; the values they take for additive
@@ -15,21 +15,27 @@
 #'
 #' @section Arguments:
 #' \describe{
-#'   \item{`vcov`, `cluster`}{`"classical"`, which is the Bayesian posterior
-#'     covariance mgcv reports, and `"CR1"`. See *Standard errors, degrees
-#'     of freedom and intervals*.}
-#'   \item{`df`}{`Inf`, a number, `"residual"`, which is `n` less the
-#'     effective degrees of freedom, and `"clusters"` under `"CR1"`. The
-#'     rows of the smooth terms keep their own test.}
+#'   \item{`vcov`, `cluster`}{`r spicy:::.render_family_arg("Additive", "vcov")`
+#'     `"classical"` is the Bayesian posterior covariance mgcv reports. See
+#'     *Standard errors, degrees of freedom and intervals*.}
+#'   \item{`ci_method`}{`r spicy:::.render_family_arg("Additive", "ci_method")`}
+#'   \item{`df`}{`r spicy:::.render_family_arg("Additive", "df")`
+#'     `"residual"` is `n` less the effective degrees of freedom. The rows
+#'     of the smooth terms keep their own test.}
+#'   \item{`standardized`}{`r spicy:::.render_family_arg("Additive", "standardized")`}
+#'   \item{`exponentiate`}{`r spicy:::.render_family_arg("Additive", "exponentiate")`}
+#'   \item{`show_columns`}{`r spicy:::.render_family_arg("Additive", "show_columns")`}
+#'   \item{`show_fit_stats`}{`r spicy:::.render_family_arg("Additive", "show_fit_stats")`
+#'     See *Fit statistics*.}
+#'   \item{`nested`}{`r spicy:::.render_family_arg("Additive", "nested")`
+#'     The test is the likelihood-ratio test, or a Wald test under
+#'     `vcov = "CR1"`. The note says that the likelihood-ratio test is
+#'     approximate, on the difference in effective degrees of freedom.}
 #'   \item{`keep`, `drop`}{The smooth terms are predictors and are not
 #'     exempt: they match by their mgcv label (`"s(age)"`, `"te(bmi,ped)"`),
 #'     and `drop = "^s\\("` removes the `Smooth terms` block with its note.}
-#'   \item{`p_adjust`}{The tests of the smooth terms join the family of the
-#'     coefficients.}
-#'   \item{`nested`}{`TRUE` compares nested fits by likelihood-ratio test.
-#'     The note says that the test is approximate, on the difference in
-#'     effective degrees of freedom.}
-#'   \item{`ci_method`}{`"wald"` only.}
+#'   \item{`p_adjust`}{The tests of the smooth terms join the family of
+#'     the coefficients.}
 #' }
 #'
 #' @section Engines:

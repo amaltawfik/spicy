@@ -13,7 +13,14 @@ names it gives them.
 
 \if{html}{\out{<div class="sourceCode r">}}\preformatted{table_regression(
   models,
-  labels = getOption("spicy.var_labels", FALSE),
+  vcov = "classical",
+  cluster = NULL,
+  ci_method = c("wald", "profile", "boot_percentile", "hdi"),
+  df = NULL,
+  standardized = c("none", "refit", "posthoc", "basic", "smart", "pseudo"),
+  exponentiate = FALSE,
+  show_columns = NULL,
+  show_fit_stats = NULL,
   nested = FALSE,
   ...  # the arguments of every class: see ?table_regression
 )
@@ -27,14 +34,19 @@ models are listed below.
 \section{Arguments}{
 
 \describe{
-\item{\code{vcov}}{\code{"classical"} only.}
-\item{\code{df}}{\code{Inf}, a number or \code{"residual"}.}
+\item{\code{vcov}, \code{cluster}}{\code{"classical"} only.}
+\item{\code{ci_method}}{\code{"wald"} only.}
+\item{\code{df}}{\code{Inf}, a number, \code{"residual"}.}
+\item{\code{standardized}}{Refused.}
+\item{\code{exponentiate}}{No effect, with a warning.}
+\item{\code{show_columns}}{\code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}, and beyond them: \emph{Coefficient}: \code{"df"}.}
+\item{\code{show_fit_stats}}{The rows shown by default: \code{"nobs"}, \code{"aic"}.
+The other tokens are on \link{table_regression_tokens}.
+See \emph{Fit statistics}.}
+\item{\code{nested}}{\code{TRUE} accepted.
+The test is the F test of the added parameters.}
 \item{\code{labels}}{Keyed on the parameter names alone, since the fit has
 no \code{terms} component.}
-\item{\code{nested}}{\code{TRUE} compares nested fits by the F test of the added
-parameters.}
-\item{\code{exponentiate}}{No effect, with a warning.}
-\item{\code{ci_method}}{\code{"wald"} only.}
 }
 }
 

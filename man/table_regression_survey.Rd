@@ -18,8 +18,14 @@ units and the residual degrees of freedom.
 \if{html}{\out{<div class="sourceCode r">}}\preformatted{table_regression(
   models,
   vcov = "classical",
-  nested = FALSE,
+  cluster = NULL,
+  ci_method = c("wald", "profile", "boot_percentile", "hdi"),
+  df = NULL,
+  standardized = c("none", "refit", "posthoc", "basic", "smart", "pseudo"),
+  exponentiate = FALSE,
+  show_columns = NULL,
   show_fit_stats = NULL,
+  nested = FALSE,
   ...  # the arguments of every class: see ?table_regression
 )
 }\if{html}{\out{</div>}}
@@ -32,18 +38,38 @@ survey-design models are listed below.
 \section{Arguments}{
 
 \describe{
-\item{\code{vcov}, \code{cluster}}{\code{"classical"} only, which here is the
-design-based variance of the fit (Taylor linearization or
-replicates). Clustering belongs in the design,
+\item{\code{vcov}, \code{cluster}}{\code{"classical"} only (design-based).
+\code{"classical"} is here the design-based variance of the fit (Taylor
+linearization or replicates). Clustering belongs in the design,
 \code{survey::svydesign(ids = ~cluster, ...)}, not in the table call.}
-\item{\code{nested}}{\code{FALSE} only. See \emph{What is refused, and why}.}
-\item{\code{show_fit_stats}}{By default \code{n} and \verb{Weighted n}, with \code{AIC}
-for \code{svyglm} and the number of events for \code{svycoxph}. On request,
-\code{"eff_p"} and \code{"concordance"}; see \emph{Fit statistics}.}
-\item{\code{exponentiate}}{Odds or rate ratios for \code{svyglm} under the logit
-or log link, odds ratios for \code{svyolr} (logit), hazard ratios for
-\code{svycoxph}.}
+\item{\code{ci_method}}{\code{"wald"} only.}
+\item{\code{df}}{\itemize{
+\item \code{svyglm}: \code{Inf}, a number, \code{"residual"}.
+\item \code{svyolr}, \code{svycoxph}: \code{Inf}, a number.
+}}
 \item{\code{standardized}}{Refused.}
+\item{\code{exponentiate}}{\itemize{
+\item \code{svyglm}: \code{TRUE} gives OR / IRR.
+\item \code{svyolr}: \code{TRUE} gives OR (logit).
+\item \code{svycoxph}: \code{TRUE} gives HR.
+}
+The ratio of \code{svyglm} is an OR under the logit link and an IRR under
+the log link.}
+\item{\code{show_columns}}{Every class of the page takes \code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}. Beyond them:
+\itemize{
+\item \code{svyglm}, \code{svyolr}: \emph{Coefficient}: \code{"df"}. \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}, \code{"ame_df"}.
+\item \code{svycoxph}: \emph{Coefficient}: \code{"df"}. \emph{Sample}: \code{"n_events"}.
+}}
+\item{\code{show_fit_stats}}{The rows shown by default:
+\itemize{
+\item \code{svyglm}: \code{"nobs"}, \code{"weighted_nobs"}, \code{"aic"}.
+\item \code{svyolr}: \code{"nobs"}, \code{"weighted_nobs"}.
+\item \code{svycoxph}: \code{"nobs"}, \code{"weighted_nobs"}, \code{"n_events"}.
+}
+The other tokens are on \link{table_regression_tokens}.
+On request, \code{"eff_p"} and \code{"concordance"}; see \emph{Fit statistics}.}
+\item{\code{nested}}{Refused.
+See \emph{What is refused, and why}.}
 }
 }
 

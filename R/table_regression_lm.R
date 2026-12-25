@@ -19,7 +19,7 @@
 #' ([table_regression_tobit]).
 #'
 #' @section Usage:
-#' `r spicy:::.render_family_usage("Linear", c("vcov", "cluster", "standardized", "partial_type", "nested"))`
+#' `r spicy:::.render_family_usage("Linear")`
 #'
 #' This family has no argument of its own. The other arguments are
 #' documented in [table_regression()]; the values they take for linear
@@ -27,24 +27,24 @@
 #'
 #' @section Arguments:
 #' \describe{
-#'   \item{`vcov`, `cluster`}{`lm`: `"classical"`, `"HC0"`-`"HC5"`,
-#'     `"CR0"`-`"CR3"`, `"CR1S"`, `"bootstrap"` and `"jackknife"`. `ols`:
-#'     `"classical"` and `"CR0"`. `rlm`, `lmrob` and `lm_robust`:
-#'     `"classical"` only, the variance of the fit. See *Standard errors,
+#'   \item{`vcov`, `cluster`}{`r spicy:::.render_family_arg("Linear", "vcov")`
+#'     `"classical"` alone is the variance of the fit. See *Standard errors,
 #'     degrees of freedom and intervals*.}
-#'   \item{`ci_method`}{`"wald"`, or `"boot_percentile"` for an `lm` under
-#'     `vcov = "bootstrap"`. `"profile"` is refused.}
-#'   \item{`df`}{`Inf` or a number for every class; `"residual"` for every
-#'     class but `rlm`; `"clusters"` for `lm` and `ols` under a variance by
-#'     clusters, and for an `lm_robust` fit with `clusters`.}
-#'   \item{`standardized`}{`lm` only: `"refit"`, `"posthoc"`, `"basic"` or
-#'     `"smart"`. `"pseudo"` is refused (`spicy_invalid_input`): it rests
-#'     on the link of a generalized linear model. See *Standardized
-#'     coefficients* in [table_regression()].}
-#'   \item{`exponentiate`}{No effect, with a warning: the coefficients are
-#'     differences, not logarithms of a ratio. In a table that also holds a
-#'     logit model, `TRUE` applies to the logit alone.}
-#'   \item{`nested`}{`lm` and `ols`. See *Hierarchical comparison*.}
+#'   \item{`ci_method`}{`r spicy:::.render_family_arg("Linear", "ci_method")`}
+#'   \item{`df`}{`r spicy:::.render_family_arg("Linear", "df")`}
+#'   \item{`standardized`}{`r spicy:::.render_family_arg("Linear", "standardized")`
+#'     `"pseudo"` is refused (`spicy_invalid_input`): it rests on the link
+#'     of a generalized linear model. See *Standardized coefficients* in
+#'     [table_regression()].}
+#'   \item{`exponentiate`}{`r spicy:::.render_family_arg("Linear", "exponentiate")`
+#'     The coefficients are differences, not logarithms of a ratio. In a
+#'     table that also holds a logit model, `TRUE` applies to the logit
+#'     alone.}
+#'   \item{`show_columns`}{`r spicy:::.render_family_arg("Linear", "show_columns")`}
+#'   \item{`show_fit_stats`}{`r spicy:::.render_family_arg("Linear", "show_fit_stats")`
+#'     See *Fit statistics*.}
+#'   \item{`nested`}{`r spicy:::.render_family_arg("Linear", "nested")`
+#'     See *Hierarchical comparison*.}
 #' }
 #'
 #' @section Engines:

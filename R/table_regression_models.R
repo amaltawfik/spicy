@@ -339,6 +339,10 @@
   out$df <- unname(.REG_DF[out$class])
   out$ame_re <- unname(.REG_AME_RE[out$class])
   out$vif <- unname(.REG_VIF[out$class]) == "yes"
+  out$ci_method <- unname(.REG_CI_METHOD[out$class])
+  out$standardized <- unname(.REG_STANDARDIZED[out$class])
+  out$nested <- unname(.REG_NESTED[out$class])
+  out$columns <- unname(.REG_COLUMNS[out$class])
   out$fit_stats_default <- unname(.REG_FIT_STATS_DEFAULT[out$class])
   out$fit_stats <- unname(.REG_FIT_STATS[out$class])
   stopifnot(
@@ -346,6 +350,10 @@
     !anyNA(out$df),
     !anyNA(out$ame_re),
     !anyNA(out$vif),
+    !anyNA(out$ci_method),
+    !anyNA(out$standardized),
+    !anyNA(out$nested),
+    !anyNA(out$columns),
     !anyNA(out$fit_stats_default),
     !anyNA(out$fit_stats)
   )
@@ -837,6 +845,425 @@
 .vif_classes <- function() {
   c(names(.REG_VIF)[.REG_VIF == "yes"], "lmerModLmerTest")
 }
+
+# The `ci_method` values each class takes: the column `ci_method` of the
+# registry. Read from the behavior on 2026-12-25, like the three columns
+# below: every value on every fixture of helper-class-fixtures.R, held by
+# test-registry_columns.R.
+.REG_CI_METHOD_BOOT <- "wald, boot_percentile (vcov bootstrap)"
+.REG_CI_METHOD <- c(
+  lm = .REG_CI_METHOD_BOOT,
+  glm = "wald, profile, boot_percentile (vcov bootstrap)",
+  negbin = .REG_CI_METHOD_BOOT,
+  brglmFit = "wald",
+  logistf = "wald",
+  flic = "wald",
+  flac = "wald",
+  rlm = "wald",
+  lmrob = "wald",
+  glmrob = "wald",
+  nls = "wald",
+  lm_robust = "wald",
+  iv_robust = "wald",
+  ivreg = "wald",
+  tobit = "wald",
+  rq = .REG_CI_METHOD_BOOT,
+  fixest = "wald",
+  plm = "wald",
+  lmerMod = "wald",
+  glmerMod = "wald",
+  glmmTMB = "wald",
+  lme = "wald",
+  gls = "wald",
+  mmrm = "wald",
+  geeglm = "wald",
+  polr = "wald, profile",
+  clm = "wald, profile",
+  clmm = "wald",
+  multinom = "wald",
+  mblogit = "wald",
+  mlogit = "wald",
+  zeroinfl = "wald",
+  hurdle = "wald",
+  coxph = "wald",
+  survreg = "wald",
+  cph = "wald",
+  flexsurvreg = "wald",
+  svyglm = "wald",
+  svyolr = "wald",
+  svycoxph = "wald",
+  gam = "wald",
+  betareg = "wald",
+  selection = "wald",
+  ols = "wald",
+  lrm = "wald",
+  Glm = "wald",
+  stanreg = "wald, hdi",
+  brmsfit = "wald, hdi"
+)
+
+# The methods of `standardized` each class takes, `"none"` apart: the
+# column `standardized` of the registry, "-" for a class that refuses
+# them all. A mixed model takes every method and answers with the refit,
+# with a warning.
+.REG_STD_GLM <- "refit, posthoc, basic, smart, pseudo (binomial)"
+.REG_STD_MIXED <- paste0(
+  "refit, posthoc (replaced by refit), basic (replaced by refit), smart (replaced by refit), ",
+  "pseudo (replaced by refit)"
+)
+.REG_STD_BAYES <- paste(
+  "posthoc (fixed-effects fit), basic (fixed-effects fit),",
+  "smart (fixed-effects fit)"
+)
+.REG_STANDARDIZED <- c(
+  lm = "refit, posthoc, basic, smart",
+  glm = .REG_STD_GLM,
+  negbin = "refit, posthoc, basic, smart",
+  brglmFit = .REG_STD_GLM,
+  logistf = "-",
+  flic = "-",
+  flac = "-",
+  rlm = "-",
+  lmrob = "-",
+  glmrob = "-",
+  nls = "-",
+  lm_robust = "-",
+  iv_robust = "-",
+  ivreg = "-",
+  tobit = "-",
+  rq = "-",
+  fixest = "-",
+  plm = "-",
+  lmerMod = .REG_STD_MIXED,
+  glmerMod = .REG_STD_MIXED,
+  glmmTMB = paste0(
+    "refit (not the ordinal family), ",
+    "posthoc (replaced by refit, not the ordinal family), ",
+    "basic (replaced by refit, not the ordinal family), ",
+    "smart (replaced by refit, not the ordinal family), ",
+    "pseudo (replaced by refit, not the ordinal family)"
+  ),
+  lme = .REG_STD_MIXED,
+  gls = "-",
+  mmrm = "-",
+  geeglm = "-",
+  polr = "-",
+  clm = "-",
+  clmm = "-",
+  multinom = "-",
+  mblogit = "-",
+  mlogit = "-",
+  zeroinfl = "-",
+  hurdle = "-",
+  coxph = "-",
+  survreg = "-",
+  cph = "-",
+  flexsurvreg = "-",
+  svyglm = "-",
+  svyolr = "-",
+  svycoxph = "-",
+  gam = "-",
+  betareg = "-",
+  selection = "-",
+  ols = "-",
+  lrm = "-",
+  Glm = "-",
+  stanreg = .REG_STD_BAYES,
+  brmsfit = .REG_STD_BAYES
+)
+
+# Whether `nested = TRUE` compares two fits of the class: the column
+# `nested` of the registry, "yes" or "-". The parenthesis gives the fits a
+# "yes" is limited to.
+.REG_NESTED_ML <- "yes (maximum likelihood)"
+.REG_NESTED_REML <- "yes (maximum likelihood, or the same fixed effects)"
+.REG_NESTED <- c(
+  lm = "yes",
+  glm = "yes",
+  negbin = "yes",
+  brglmFit = .REG_NESTED_ML,
+  logistf = "-",
+  flic = "-",
+  flac = "-",
+  rlm = "-",
+  lmrob = "-",
+  glmrob = "-",
+  nls = "yes",
+  lm_robust = "-",
+  iv_robust = "-",
+  ivreg = "-",
+  tobit = "yes",
+  rq = "yes",
+  fixest = "yes",
+  plm = "-",
+  lmerMod = "yes",
+  glmerMod = "yes",
+  glmmTMB = .REG_NESTED_REML,
+  lme = .REG_NESTED_REML,
+  gls = .REG_NESTED_REML,
+  mmrm = paste0(
+    "yes (model-based variance, by maximum likelihood or with the same ",
+    "fixed effects)"
+  ),
+  geeglm = "-",
+  polr = "yes",
+  clm = "yes",
+  clmm = "-",
+  multinom = "yes",
+  mblogit = "yes",
+  mlogit = "yes",
+  zeroinfl = "yes",
+  hurdle = "yes",
+  coxph = "yes",
+  survreg = "yes",
+  cph = "yes",
+  flexsurvreg = "yes",
+  svyglm = "-",
+  svyolr = "-",
+  svycoxph = "-",
+  gam = "yes (change rows empty when the effective df grow by less than 1)",
+  betareg = "yes",
+  selection = .REG_NESTED_ML,
+  ols = "yes",
+  lrm = "yes",
+  Glm = "yes",
+  stanreg = "-",
+  brmsfit = "-"
+)
+
+# The tokens of `show_columns` every class accepts, in the order of the
+# vocabulary: the column `columns` of the registry lists what a class
+# accepts beyond them. The Wald tests ("t", "p", "p_adj") are in the cell
+# of every class but the Bayesian ones.
+.REG_COLUMNS_BASE <- c("b", "se", "ci")
+
+# The tokens left out of the column because the table decides them, not
+# the class: the imputed data, a screen of table_regression_uv().
+.REG_COLUMNS_INPUT <- c("fmi", "n", "r2", "adj_r2")
+
+# The tokens of the column by theme, in the order of the entry
+# `show_columns` of ?table_regression: the lines of a family page
+# (.render_family_arg()).
+.REG_COLUMN_THEMES <- list(
+  "Coefficient" = c("beta", "t", "p", "p_adj", "df"),
+  "Marginal effects" = c("ame", "ame_se", "ame_ci", "ame_p", "ame_df"),
+  "Test of each term" = c("partial_f", "partial_chi2", "partial_p"),
+  "Effect size of each term" = c(
+    "partial_f2",
+    "partial_f2_ci",
+    "partial_eta2",
+    "partial_eta2_ci",
+    "partial_omega2",
+    "partial_omega2_ci"
+  ),
+  "Collinearity" = "vif",
+  "Sample" = "n_events",
+  "Survival estimands" = c(
+    "rmst",
+    "rmst_se",
+    "rmst_ci",
+    "rmst_p",
+    "risk_diff",
+    "risk_diff_se",
+    "risk_diff_ci",
+    "risk_diff_p"
+  ),
+  "Bayesian" = c("pd", "rhat", "ess_bulk", "ess_tail", "mcse")
+)
+
+# One cell of the column: tokens and theme names as character strings, a
+# named one holding under the condition of its value: `c(df = "feols")`.
+.reg_columns_cell <- function(...) {
+  x <- c(...)
+  nm <- names(x) %||% rep("", length(x))
+  item <- ifelse(nzchar(nm), nm, x)
+  cond <- ifelse(nzchar(nm), paste0(" (", x, ")"), "")
+  paste0(
+    unlist(Map(
+      function(i, k) paste0(.REG_COLUMN_THEMES[[i]] %||% i, k),
+      item,
+      cond
+    )),
+    collapse = ", "
+  )
+}
+.REG_COL_WALD <- c("t", "p", "p_adj")
+.REG_COL_CLUSTERS <- "estimated dispersion, or vcov CR0 to CR3"
+.REG_COL_LMER <- "lmerTest fit, or vcov CR0 to CR3 or kenward-roger"
+
+# The tokens of `show_columns` each class accepts beyond .REG_COLUMNS_BASE,
+# one string per registry class: the column `columns` of the registry. A
+# token is listed when its column gets a value for some fit of the class,
+# with the argument it goes with (`standardized` for "beta", `p_adjust`,
+# `tau`, `at_time`) and the default `df`. A parenthesis gives the fits, or
+# the `vcov`, it is limited to; it says why a fixture of the class refuses
+# the token or leaves its cells empty (test-registry_columns.R). "df" and
+# "ame_df" are those of the class's own tests: a `df` given in the call
+# fills them for every class whose `df` cell has a number.
+.REG_COLUMNS <- local({
+  cell <- .reg_columns_cell
+  wald <- .REG_COL_WALD
+  ame <- c("ame", "ame_se", "ame_ci", "ame_p")
+  if_ame <- function(cond) stats::setNames(rep(cond, 4L), ame)
+  # Tests on t with their df, whatever the fit.
+  t_class <- cell(wald, "df", ame, "ame_df", "vif")
+  z_class <- cell(wald, ame, "vif")
+  term_chi2 <- c("partial_chi2", "partial_p")
+  binomial <- c(n_events = "binomial")
+  c(
+    lm = cell(
+      "beta",
+      wald,
+      "df",
+      "Marginal effects",
+      "partial_f",
+      "partial_p",
+      "Effect size of each term",
+      "vif"
+    ),
+    glm = cell(
+      "beta",
+      wald,
+      c(df = .REG_COL_CLUSTERS),
+      ame,
+      c(
+        ame_df = .REG_COL_CLUSTERS,
+        partial_f = "estimated dispersion",
+        partial_chi2 = "fixed dispersion"
+      ),
+      "partial_p",
+      "vif",
+      binomial
+    ),
+    negbin = cell(
+      "beta",
+      wald,
+      c(df = "vcov CR0 to CR3"),
+      ame,
+      c(ame_df = "vcov CR0 to CR3"),
+      term_chi2,
+      "vif"
+    ),
+    brglmFit = cell("beta", wald, ame, term_chi2, "vif", binomial),
+    logistf = cell(
+      wald,
+      c(df = "profile tests"),
+      ame,
+      term_chi2,
+      "vif"
+    ),
+    flic = cell(wald, "df", "vif"),
+    flac = cell(wald, "df", ame, "vif"),
+    rlm = z_class,
+    lmrob = t_class,
+    glmrob = cell(wald, if_ame("not the BY and WBY methods"), "vif"),
+    nls = cell(wald, "df"),
+    lm_robust = t_class,
+    iv_robust = t_class,
+    ivreg = t_class,
+    tobit = cell(wald, ame, term_chi2, "vif"),
+    rq = cell(
+      wald,
+      c(df = "vcov other than bootstrap"),
+      if_ame("vcov other than rank"),
+      c(ame_df = "vcov other than bootstrap or rank"),
+      "vif"
+    ),
+    fixest = cell(
+      wald,
+      c(df = "feols"),
+      if_ame(paste0(
+        "not a GLM with fixed effects, nor an IV fit without exogenous ",
+        "regressor"
+      )),
+      c(ame_df = "feols, not IV without exogenous regressor"),
+      "vif"
+    ),
+    plm = cell(
+      wald,
+      c(df = "not random, not IV"),
+      if_ame("not IV"),
+      c(ame_df = "not random, not IV"),
+      "vif"
+    ),
+    lmerMod = cell(
+      "beta",
+      wald,
+      c(df = .REG_COL_LMER),
+      ame,
+      c(ame_df = .REG_COL_LMER, partial_f = "vcov kenward-roger"),
+      term_chi2,
+      "vif"
+    ),
+    glmerMod = cell("beta", wald, ame, term_chi2, "vif", binomial),
+    glmmTMB = cell(
+      c(beta = "not the ordinal family"),
+      wald,
+      if_ame("not the ordinal family or a REML fit"),
+      term_chi2,
+      "vif",
+      binomial
+    ),
+    lme = cell("beta", wald, "df", "Marginal effects", term_chi2, "vif"),
+    gls = t_class,
+    mmrm = cell(wald, "df", "Marginal effects", term_chi2, "vif"),
+    geeglm = cell(wald, ame, "vif", binomial),
+    polr = cell(wald, ame, term_chi2, "vif"),
+    clm = z_class,
+    clmm = cell(wald, "vif"),
+    multinom = cell(wald, ame),
+    mblogit = cell(wald, ame),
+    mlogit = cell(wald),
+    zeroinfl = z_class,
+    hurdle = z_class,
+    coxph = cell(
+      wald,
+      term_chi2,
+      "vif",
+      c(
+        n_events = "right-censored without entry time",
+        "Survival estimands" = "right-censored without entry time"
+      )
+    ),
+    survreg = cell(
+      wald,
+      ame,
+      term_chi2,
+      "vif",
+      c("Survival estimands" = "no strata")
+    ),
+    cph = cell(wald, "vif"),
+    flexsurvreg = cell(wald, "vif"),
+    svyglm = cell(wald, "df", "Marginal effects"),
+    svyolr = cell(wald, "df", "Marginal effects"),
+    svycoxph = cell(wald, "df", "n_events"),
+    gam = cell(
+      wald,
+      c(df = "estimated dispersion"),
+      ame,
+      c(ame_df = "estimated dispersion")
+    ),
+    betareg = z_class,
+    selection = cell(wald, "df", c(vif = "maximum likelihood")),
+    ols = t_class,
+    lrm = z_class,
+    Glm = z_class,
+    stanreg = cell(
+      c(beta = "fixed-effects fit"),
+      "ame",
+      "ame_se",
+      "ame_ci",
+      "Bayesian"
+    ),
+    brmsfit = cell(
+      c(beta = "fixed-effects fit"),
+      "ame",
+      "ame_se",
+      "ame_ci",
+      "Bayesian"
+    )
+  )
+})
 
 # The fit statistics of a one-model table, one string per registry class:
 # the columns `fit_stats_default` (the rows the default
@@ -1662,11 +2089,11 @@
 # with the whole signature and reports every argument left out, and
 # checkDocFiles() asks for an alias of table_regression(), which belongs
 # to the page of the function. The arguments of the family come from
-# .REG_FAMILY_ARGS, in the order of the signature; `also` adds the common
-# arguments the page discusses. Every name is checked against formals(),
-# so an argument renamed or removed stops document() here and the block
-# cannot drift from the signature.
-.render_family_usage <- function(family, also = character()) {
+# .REG_FAMILY_ARGS, in the order of the signature, then come those of
+# .REG_PAGE_ARGS, the same on every page. Every name is checked against
+# formals(), so an argument renamed or removed stops document() here and
+# the block cannot drift from the signature.
+.render_family_usage <- function(family) {
   f <- formals(table_regression)
   if (!family %in% names(.REG_FAMILY_PAGE)) {
     stop("Not a family with a page: ", family, call. = FALSE)
@@ -1676,8 +2103,7 @@
     function(fams) family %in% fams,
     logical(1)
   )]
-  args <- c(intersect(names(f), own), also)
-  unknown <- setdiff(args, names(f))
+  unknown <- setdiff(c(own, .REG_PAGE_ARGS), names(f))
   if (length(unknown) > 0L) {
     stop(
       "Not an argument of table_regression(): ",
@@ -1685,6 +2111,7 @@
       call. = FALSE
     )
   }
+  args <- c(intersect(names(f), own), .REG_PAGE_ARGS)
   arg_line <- function(a) {
     paste0(
       "  ",
@@ -1706,6 +2133,249 @@
     ),
     collapse = "\n"
   )
+}
+
+# The nine arguments every family page lists after those of the family, in
+# the order of the signature: their values depend on the class, and the
+# registry has them. The Usage block shows them (.render_family_usage()),
+# and the section Arguments gives their values (.render_family_arg()).
+.REG_PAGE_ARGS <- c(
+  "vcov",
+  "cluster",
+  "ci_method",
+  "df",
+  "standardized",
+  "exponentiate",
+  "show_columns",
+  "show_fit_stats",
+  "nested"
+)
+
+# The registry column that gives the values of each of these arguments.
+# `cluster` shares the entry of `vcov`.
+.REG_ARG_COLUMN <- c(
+  vcov = "vcov",
+  ci_method = "ci_method",
+  df = "df",
+  standardized = "standardized",
+  exponentiate = "exponentiate",
+  show_columns = "columns",
+  show_fit_stats = "fit_stats_default",
+  nested = "nested"
+)
+
+# The values of one argument for the classes of a family, for its entry
+# under Arguments on the family page: one line per group of classes with
+# the same cell, or a sentence when the whole family shares one.
+# `show_columns` first recalls the tokens every class of the page takes.
+# An unknown family or argument stops document().
+.render_family_arg <- function(family, arg) {
+  reg <- .supported_models_registry()
+  if (!family %in% reg$family) {
+    stop("Not a family of the registry: ", family, call. = FALSE)
+  }
+  if (!arg %in% names(.REG_ARG_COLUMN)) {
+    stop("Not an argument with a registry column: ", arg, call. = FALSE)
+  }
+  rows <- reg[reg$family == family, , drop = FALSE]
+  cells <- rows[[.REG_ARG_COLUMN[[arg]]]]
+  common <- character()
+  if (arg == "show_columns") {
+    wald <- vapply(
+      cells,
+      function(x) all(.REG_COL_WALD %in% .reg_cell_tokens(x)),
+      logical(1)
+    )
+    common <- c(.REG_COLUMNS_BASE, if (all(wald)) .REG_COL_WALD)
+  }
+  text <- vapply(
+    cells,
+    function(cell) {
+      switch(
+        arg,
+        standardized = ,
+        nested = if (cell == "-") {
+          "refused"
+        } else if (arg == "nested") {
+          sub("^yes", "`TRUE` accepted", cell)
+        } else {
+          .md_cell(cell)
+        },
+        exponentiate = if (cell == "-") {
+          "no effect, with a warning"
+        } else {
+          paste(
+            "`TRUE` gives",
+            sub("^link-dependent", "the ratio of the link", cell)
+          )
+        },
+        show_columns = .md_columns_cell(cell, common),
+        vcov = ,
+        ci_method = .md_cell(cell, only = TRUE),
+        .md_cell(cell)
+      )
+    },
+    character(1),
+    USE.NAMES = FALSE
+  )
+  groups <- unique(text)
+  body <- if (length(groups) == 1L) {
+    paste0(toupper(substr(groups, 1L, 1L)), substring(groups, 2L), ".")
+  } else {
+    lines <- vapply(
+      groups,
+      function(g) {
+        cls <- paste0("`", rows$class[text == g], "`", collapse = ", ")
+        paste0("  \\item ", cls, ": ", g, ".")
+      },
+      character(1)
+    )
+    paste(c("\\itemize{", lines, "}"), collapse = "\n")
+  }
+  if (arg == "show_columns") {
+    body <- paste0(
+      if (nrow(rows) == 1L) "" else "Every class of the page takes ",
+      .md_and(common),
+      if (nrow(rows) == 1L) ", and beyond them:" else ". Beyond them:",
+      if (length(groups) == 1L) " " else "\n",
+      if (length(groups) == 1L) paste0(groups, ".") else body,
+      # The cells give the df of the tests of the class; a number in the
+      # call gives df to the classes that test on z.
+      if (
+        any(
+          vapply(
+            rows$df,
+            function(x) "number" %in% .reg_cell_tokens(x),
+            logical(1)
+          ) &
+            vapply(
+              cells,
+              function(x) {
+                !"df" %in% .reg_cell_tokens(x, conditional = FALSE)
+              },
+              logical(1)
+            )
+        )
+      ) {
+        "\nA `df` given as a number fills `\"df\"` where the tests are z tests."
+      }
+    )
+  } else if (arg == "show_fit_stats") {
+    body <- paste0(
+      "The rows shown by default",
+      if (length(groups) == 1L) {
+        paste0(": ", groups, ".")
+      } else {
+        paste0(":\n", body)
+      },
+      "\nThe other tokens are on [table_regression_tokens]."
+    )
+  }
+  body
+}
+
+# The items of a cell as code spans, each run of items under one condition
+# followed by it: `"ame"`, `"ame_se"` (these 2: not IV). A df that is no
+# string is written as in a call, a range by its two ends.
+# `only` closes a cell of one value with "only", and takes the parenthesis
+# of a `vcov` cell that limits the whole cell ("classical only for ...",
+# "no CR2 for ...") out of its last item.
+.md_cell <- function(cell, only = FALSE) {
+  if (startsWith(cell, "none")) {
+    return(sub("^none", "refused", cell))
+  }
+  cond <- .reg_cell_conditions(cell)
+  if (!only) {
+    return(.md_items(cond))
+  }
+  n <- length(cond)
+  limit <- NULL
+  if (grepl("^(classical only|no) ", cond[[n]])) {
+    limit <- paste0(
+      "; ",
+      gsub(
+        "\\b(classical|CR[0-9]S?|kenward-roger)\\b",
+        "`\"\\1\"`",
+        cond[[n]]
+      )
+    )
+    cond[[n]] <- NA_character_
+  }
+  out <- .md_items(cond)
+  if (n == 1L && !grepl("^[A-Z]", names(cond))) {
+    out <- sub("^(`[^`]*`)", "\\1 only", out)
+  }
+  paste0(out, limit)
+}
+
+.md_items <- function(cond) {
+  tok <- names(cond)
+  span <- ifelse(
+    tok == "Inf",
+    "`Inf`",
+    ifelse(
+      tok == "number",
+      "a number",
+      paste0(
+        "`\"",
+        sub("^([A-Z]+[0-9])-([A-Z]+[0-9])$", "\\1\"` to `\"\\2", tok),
+        "\"`"
+      )
+    )
+  )
+  run <- rle(ifelse(is.na(cond), "", cond))
+  end <- cumsum(run$lengths)
+  parts <- vapply(
+    seq_along(end),
+    function(i) {
+      n <- run$lengths[i]
+      items <- paste(span[(end[i] - n + 1L):end[i]], collapse = ", ")
+      if (!nzchar(run$values[i])) {
+        items
+      } else if (n == 1L) {
+        paste0(items, " (", run$values[i], ")")
+      } else {
+        paste0(items, " (these ", n, ": ", run$values[i], ")")
+      }
+    },
+    character(1)
+  )
+  paste(parts, collapse = ", ")
+}
+
+# A cell of the column `columns`, without the tokens `drop` holds: the
+# tokens of each theme (.REG_COLUMN_THEMES) after its name.
+.md_columns_cell <- function(cell, drop = character()) {
+  cond <- .reg_cell_conditions(cell)
+  cond <- cond[!names(cond) %in% drop]
+  if (length(cond) == 0L) {
+    return("no other token")
+  }
+  themes <- Filter(
+    function(th) any(.REG_COLUMN_THEMES[[th]] %in% names(cond)),
+    names(.REG_COLUMN_THEMES)
+  )
+  paste(
+    vapply(
+      themes,
+      function(th) {
+        paste0(
+          "*",
+          th,
+          "*: ",
+          .md_items(cond[names(cond) %in% .REG_COLUMN_THEMES[[th]]])
+        )
+      },
+      character(1)
+    ),
+    collapse = ". "
+  )
+}
+
+.md_and <- function(tokens) {
+  x <- paste0("`\"", tokens, "\"`")
+  n <- length(x)
+  paste(paste(x[-n], collapse = ", "), "and", x[n])
 }
 
 # The family pages (.REG_FAMILY_PAGE, in its order) as a markdown list, for
@@ -1770,10 +2440,11 @@
 #' `table_regression_models()` returns the registry of model classes
 #' supported by [table_regression()], one row per engine, with each class's
 #' family, average-marginal-effects estimand, `exponentiate` semantics,
-#' labeled table blocks, accepted `vcov` values and fit statistics. The
-#' same registry
-#' drives the table of this page and those of the family pages, so the
-#' published list cannot drift from the code.
+#' labeled table blocks, fit statistics, and the values its models take for
+#' `vcov`, `ci_method`, `df`, `standardized`, `show_columns` and `nested`.
+#' The same registry drives the table of this page and, on the family pages,
+#' the tables and the values under *Arguments*, so the published list cannot
+#' drift from the code.
 #'
 #' This page is the overview: the table of every supported class, the
 #' rules all classes share, and the page of each family, which gives its
@@ -1848,12 +2519,24 @@
 #'   of `ame_re` the class takes for a fit with random effects, its default
 #'   first; `-` for a class without random effects), `vif` (whether
 #'   `show_columns = "vif"` gives the class a variance inflation factor),
-#'   `fit_stats_default` (the
+#'   `ci_method` (the values of `ci_method` the class accepts),
+#'   `standardized` (the methods of `standardized` it accepts, `"none"`
+#'   apart; `-` for a class that refuses them all), `nested` (`yes` when
+#'   `nested = TRUE` compares two fits of the class, `-` when it is refused),
+#'   `columns` (the tokens of `show_columns` it accepts beyond `"b"`, `"se"`
+#'   and `"ci"`, which every class has), `fit_stats_default` (the
 #'   fit-statistic rows of a one-model table under the default
 #'   `show_fit_stats`, in their order) and `fit_stats` (the tokens of
 #'   `show_fit_stats` that give a row for one model; the change tokens,
 #'   which need `nested = TRUE`, are not listed). A parenthesis in a cell
 #'   gives the fits an item is limited to.
+#'
+#'   Four tokens of `show_columns` are not in `columns`, because the table
+#'   decides them and not the class: `"fmi"` (models fitted on imputed data),
+#'   and `"n"`, `"r2"` and `"adj_r2"` (screens of [table_regression_uv()]).
+#'   `"df"` and `"ame_df"` are listed where the class tests on t by default,
+#'   or under the `vcov` of the parenthesis: a `df` given as a number fills
+#'   them for every class that takes one.
 #'
 #' @seealso [table_regression()]; the family pages listed under *Pages by
 #'   model family*; [table_regression_tokens] for the tokens of

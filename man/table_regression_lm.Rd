@@ -28,8 +28,12 @@ fixed-effects models (\link{table_regression_panel}) and tobit models
   models,
   vcov = "classical",
   cluster = NULL,
+  ci_method = c("wald", "profile", "boot_percentile", "hdi"),
+  df = NULL,
   standardized = c("none", "refit", "posthoc", "basic", "smart", "pseudo"),
-  partial_type = c("II", "III"),
+  exponentiate = FALSE,
+  show_columns = NULL,
+  show_fit_stats = NULL,
   nested = FALSE,
   ...  # the arguments of every class: see ?table_regression
 )
@@ -43,24 +47,57 @@ models are listed below.
 \section{Arguments}{
 
 \describe{
-\item{\code{vcov}, \code{cluster}}{\code{lm}: \code{"classical"}, \code{"HC0"}-\code{"HC5"},
-\code{"CR0"}-\code{"CR3"}, \code{"CR1S"}, \code{"bootstrap"} and \code{"jackknife"}. \code{ols}:
-\code{"classical"} and \code{"CR0"}. \code{rlm}, \code{lmrob} and \code{lm_robust}:
-\code{"classical"} only, the variance of the fit. See \emph{Standard errors,
+\item{\code{vcov}, \code{cluster}}{\itemize{
+\item \code{lm}: \code{"classical"}, \code{"HC0"} to \code{"HC5"}, \code{"CR0"} to \code{"CR3"}, \code{"CR1S"}, \code{"bootstrap"}, \code{"jackknife"}.
+\item \code{rlm}, \code{lmrob}: \code{"classical"} only.
+\item \code{ols}: \code{"classical"}, \code{"CR0"}; \code{"classical"} only without x = TRUE, y = TRUE.
+\item \code{lm_robust}: \code{"classical"} only (the fit's own).
+}
+\code{"classical"} alone is the variance of the fit. See \emph{Standard errors,
 degrees of freedom and intervals}.}
-\item{\code{ci_method}}{\code{"wald"}, or \code{"boot_percentile"} for an \code{lm} under
-\code{vcov = "bootstrap"}. \code{"profile"} is refused.}
-\item{\code{df}}{\code{Inf} or a number for every class; \code{"residual"} for every
-class but \code{rlm}; \code{"clusters"} for \code{lm} and \code{ols} under a variance by
-clusters, and for an \code{lm_robust} fit with \code{clusters}.}
-\item{\code{standardized}}{\code{lm} only: \code{"refit"}, \code{"posthoc"}, \code{"basic"} or
-\code{"smart"}. \code{"pseudo"} is refused: it rests on the link of a
-generalized linear model. See \emph{Standardized coefficients} in
+\item{\code{ci_method}}{\itemize{
+\item \code{lm}: \code{"wald"}, \code{"boot_percentile"} (vcov bootstrap).
+\item \code{rlm}, \code{lmrob}, \code{ols}, \code{lm_robust}: \code{"wald"} only.
+}}
+\item{\code{df}}{\itemize{
+\item \code{lm}, \code{ols}: \code{Inf}, a number, \code{"residual"}, \code{"clusters"} (vcov by clusters).
+\item \code{rlm}: \code{Inf}, a number.
+\item \code{lmrob}: \code{Inf}, a number, \code{"residual"}.
+\item \code{lm_robust}: \code{Inf}, a number, \code{"residual"}, \code{"clusters"} (fit by clusters).
+}}
+\item{\code{standardized}}{\itemize{
+\item \code{lm}: \code{"refit"}, \code{"posthoc"}, \code{"basic"}, \code{"smart"}.
+\item \code{rlm}, \code{lmrob}, \code{ols}, \code{lm_robust}: refused.
+}
+\code{"pseudo"} is refused (\code{spicy_invalid_input}): it rests on the link
+of a generalized linear model. See \emph{Standardized coefficients} in
 \code{\link[=table_regression]{table_regression()}}.}
-\item{\code{exponentiate}}{No effect, with a warning: the coefficients are
-differences, not logarithms of a ratio. In a table that also holds a
-logit model, \code{TRUE} applies to the logit alone.}
-\item{\code{nested}}{\code{lm} and \code{ols}. See \emph{Hierarchical comparison}.}
+\item{\code{exponentiate}}{No effect, with a warning.
+The coefficients are differences, not logarithms of a ratio. In a
+table that also holds a logit model, \code{TRUE} applies to the logit
+alone.}
+\item{\code{show_columns}}{Every class of the page takes \code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}. Beyond them:
+\itemize{
+\item \code{lm}: \emph{Coefficient}: \code{"beta"}, \code{"df"}. \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}, \code{"ame_df"}. \emph{Test of each term}: \code{"partial_f"}, \code{"partial_p"}. \emph{Effect size of each term}: \code{"partial_f2"}, \code{"partial_f2_ci"}, \code{"partial_eta2"}, \code{"partial_eta2_ci"}, \code{"partial_omega2"}, \code{"partial_omega2_ci"}. \emph{Collinearity}: \code{"vif"}.
+\item \code{rlm}: \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}. \emph{Collinearity}: \code{"vif"}.
+\item \code{lmrob}, \code{ols}, \code{lm_robust}: \emph{Coefficient}: \code{"df"}. \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}, \code{"ame_df"}. \emph{Collinearity}: \code{"vif"}.
+}
+A \code{df} given as a number fills \code{"df"} where the tests are z tests.}
+\item{\code{show_fit_stats}}{The rows shown by default:
+\itemize{
+\item \code{lm}: \code{"nobs"}, \code{"r2"}, \code{"adj_r2"}.
+\item \code{rlm}: \code{"nobs"}.
+\item \code{lmrob}: \code{"nobs"}, \code{"r2_robust"}, \code{"adj_r2_robust"}.
+\item \code{ols}: \code{"nobs"}, \code{"r2"}.
+\item \code{lm_robust}: \code{"fixed_effects"} (with fixed_effects =), \code{"nobs"}, \code{"r2"}, \code{"adj_r2"}.
+}
+The other tokens are on \link{table_regression_tokens}.
+See \emph{Fit statistics}.}
+\item{\code{nested}}{\itemize{
+\item \code{lm}, \code{ols}: \code{TRUE} accepted.
+\item \code{rlm}, \code{lmrob}, \code{lm_robust}: refused.
+}
+See \emph{Hierarchical comparison}.}
 }
 }
 

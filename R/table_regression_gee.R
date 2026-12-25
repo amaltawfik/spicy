@@ -8,7 +8,7 @@
 #' the displayed inference.
 #'
 #' @section Usage:
-#' `r spicy:::.render_family_usage("Population-averaged (GEE)", c("exponentiate", "show_fit_stats"))`
+#' `r spicy:::.render_family_usage("Population-averaged (GEE)")`
 #'
 #' This family has no argument of its own. The other arguments are
 #' documented in [table_regression()]; the values they take for GEE fits
@@ -16,14 +16,22 @@
 #'
 #' @section Arguments:
 #' \describe{
-#'   \item{`exponentiate`}{Follows the link, as for a `glm()`: OR for a
-#'     logit, and for a log link IRR, RR or MR by family. An identity link
-#'     is left as it is, with a warning.}
-#'   \item{`df`}{`Inf`, a number, or `"clusters"`, `G - 1` on the clusters
-#'     of the fit.}
-#'   \item{`show_columns`}{The AME and `"vif"` are available. The VIF is
-#'     that of the variance under the working correlation.}
-#'   \item{`ci_method`}{`"wald"` only.}
+#'   \item{`vcov`, `cluster`}{`r spicy:::.render_family_arg("Population-averaged (GEE)", "vcov")`
+#'     See *Standard errors, degrees of freedom and intervals*.}
+#'   \item{`ci_method`}{`r spicy:::.render_family_arg("Population-averaged (GEE)", "ci_method")`}
+#'   \item{`df`}{`r spicy:::.render_family_arg("Population-averaged (GEE)", "df")`
+#'     `"clusters"` is `G - 1` on the clusters of the fit.}
+#'   \item{`standardized`}{`r spicy:::.render_family_arg("Population-averaged (GEE)", "standardized")`}
+#'   \item{`exponentiate`}{`r spicy:::.render_family_arg("Population-averaged (GEE)", "exponentiate")`
+#'     The ratio follows the link, as for a `glm()`: OR for a logit, and for
+#'     a log link IRR, RR or MR by family. An identity link is left as it
+#'     is, with a warning.}
+#'   \item{`show_columns`}{`r spicy:::.render_family_arg("Population-averaged (GEE)", "show_columns")`
+#'     The VIF is that of the variance under the working correlation.}
+#'   \item{`show_fit_stats`}{`r spicy:::.render_family_arg("Population-averaged (GEE)", "show_fit_stats")`
+#'     See *Fit statistics*.}
+#'   \item{`nested`}{`r spicy:::.render_family_arg("Population-averaged (GEE)", "nested")`
+#'     See *What is refused, and why*.}
 #' }
 #'
 #' @section Engines:

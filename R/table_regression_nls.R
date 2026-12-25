@@ -6,7 +6,7 @@
 #' names it gives them.
 #'
 #' @section Usage:
-#' `r spicy:::.render_family_usage("Nonlinear", c("labels", "nested"))`
+#' `r spicy:::.render_family_usage("Nonlinear")`
 #'
 #' This family has no argument of its own. The other arguments are
 #' documented in [table_regression()]; the values they take for nonlinear
@@ -14,14 +14,18 @@
 #'
 #' @section Arguments:
 #' \describe{
-#'   \item{`vcov`}{`"classical"` only.}
-#'   \item{`df`}{`Inf`, a number or `"residual"`.}
+#'   \item{`vcov`, `cluster`}{`r spicy:::.render_family_arg("Nonlinear", "vcov")`}
+#'   \item{`ci_method`}{`r spicy:::.render_family_arg("Nonlinear", "ci_method")`}
+#'   \item{`df`}{`r spicy:::.render_family_arg("Nonlinear", "df")`}
+#'   \item{`standardized`}{`r spicy:::.render_family_arg("Nonlinear", "standardized")`}
+#'   \item{`exponentiate`}{`r spicy:::.render_family_arg("Nonlinear", "exponentiate")`}
+#'   \item{`show_columns`}{`r spicy:::.render_family_arg("Nonlinear", "show_columns")`}
+#'   \item{`show_fit_stats`}{`r spicy:::.render_family_arg("Nonlinear", "show_fit_stats")`
+#'     See *Fit statistics*.}
+#'   \item{`nested`}{`r spicy:::.render_family_arg("Nonlinear", "nested")`
+#'     The test is the F test of the added parameters.}
 #'   \item{`labels`}{Keyed on the parameter names alone, since the fit has
 #'     no `terms` component.}
-#'   \item{`nested`}{`TRUE` compares nested fits by the F test of the added
-#'     parameters.}
-#'   \item{`exponentiate`}{No effect, with a warning.}
-#'   \item{`ci_method`}{`"wald"` only.}
 #' }
 #'
 #' @section Engines:

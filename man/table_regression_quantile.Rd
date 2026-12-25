@@ -15,7 +15,13 @@ the estimators of quantreg, which are not the sandwiches of an \code{lm()}.
   models,
   vcov = "classical",
   cluster = NULL,
+  ci_method = c("wald", "profile", "boot_percentile", "hdi"),
+  df = NULL,
+  standardized = c("none", "refit", "posthoc", "basic", "smart", "pseudo"),
+  exponentiate = FALSE,
+  show_columns = NULL,
   show_fit_stats = NULL,
+  nested = FALSE,
   ...  # the arguments of every class: see ?table_regression
 )
 }\if{html}{\out{</div>}}
@@ -28,16 +34,23 @@ regressions are listed below.
 \section{Arguments}{
 
 \describe{
-\item{\code{vcov}, \code{cluster}}{The estimators of quantreg: \code{"classical"},
-which is \code{"nid"}, \code{"iid"}, \code{"ker"}, \code{"rank"} and \code{"bootstrap"}.
-\code{cluster} goes with \code{"bootstrap"} only. See \emph{Standard errors, degrees
-of freedom and intervals}.}
-\item{\code{ci_method}}{\code{"wald"}, or \code{"boot_percentile"} under
-\code{vcov = "bootstrap"}. \code{"profile"} is refused.}
-\item{\code{df}}{\code{Inf}, a number or \code{"residual"}, and \code{"clusters"} under the
-cluster bootstrap. Refused under \code{vcov = "rank"}.}
+\item{\code{vcov}, \code{cluster}}{\code{"classical"} (= nid), \code{"nid"}, \code{"iid"}, \code{"ker"}, \code{"rank"}, \code{"bootstrap"}.
+These are the estimators of quantreg. \code{cluster} goes with
+\code{"bootstrap"} only. See \emph{Standard errors, degrees of freedom and
+intervals}.}
+\item{\code{ci_method}}{\code{"wald"}, \code{"boot_percentile"} (vcov bootstrap).}
+\item{\code{df}}{\code{Inf}, a number, \code{"residual"} (these 3: vcov other than rank), \code{"clusters"} (vcov by clusters).
+A \code{df} is refused under \code{vcov = "rank"}, which has no standard error
+to test.}
+\item{\code{standardized}}{Refused.}
 \item{\code{exponentiate}}{No effect, with a warning.}
-\item{\code{nested}}{See \emph{Hierarchical comparison}.}
+\item{\code{show_columns}}{\code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}, and beyond them: \emph{Coefficient}: \code{"df"} (vcov other than bootstrap). \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"} (these 4: vcov other than rank), \code{"ame_df"} (vcov other than bootstrap or rank). \emph{Collinearity}: \code{"vif"}.
+A \code{df} given as a number fills \code{"df"} where the tests are z tests.}
+\item{\code{show_fit_stats}}{The rows shown by default: \code{"nobs"}, \code{"aic"}.
+The other tokens are on \link{table_regression_tokens}.
+See \emph{Fit statistics}.}
+\item{\code{nested}}{\code{TRUE} accepted.
+See \emph{Hierarchical comparison}.}
 }
 }
 

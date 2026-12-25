@@ -24,6 +24,15 @@ for its thresholds. The ordinal fits of \code{survey::svyolr()} and
   models,
   show_thresholds = TRUE,
   show_components = TRUE,
+  vcov = "classical",
+  cluster = NULL,
+  ci_method = c("wald", "profile", "boot_percentile", "hdi"),
+  df = NULL,
+  standardized = c("none", "refit", "posthoc", "basic", "smart", "pseudo"),
+  exponentiate = FALSE,
+  show_columns = NULL,
+  show_fit_stats = NULL,
+  nested = FALSE,
   ...  # the arguments of every class: see ?table_regression
 )
 }\if{html}{\out{</div>}}
@@ -60,33 +69,62 @@ hurdle blocks of the count models (\link{table_regression_counts}).}
 The arguments shared with other classes take these values for ordinal
 models:
 \describe{
-\item{\code{vcov}, \code{cluster}}{\code{polr} and \code{clm}: \code{"classical"} and \code{"CR1"}.
-A \code{clm} fit with a scale or nominal component, and \code{clmm}:
-\code{"classical"} only. See \emph{Standard errors, degrees of freedom and
-intervals}.}
-\item{\code{ci_method}}{\code{"wald"} or \code{"profile"} for \code{polr} and \code{clm}:
+\item{\code{vcov}, \code{cluster}}{\itemize{
+\item \code{polr}: \code{"classical"}, \code{"CR1"}.
+\item \code{clm}: \code{"classical"}, \code{"CR1"}; \code{"classical"} only with scale or nominal terms.
+\item \code{clmm}: \code{"classical"} only.
+}
+See \emph{Standard errors, degrees of freedom and intervals}.}
+\item{\code{ci_method}}{\itemize{
+\item \code{polr}, \code{clm}: \code{"wald"}, \code{"profile"}.
+\item \code{clmm}: \code{"wald"} only.
+}
 \code{"profile"} uses \code{confint.polr()} or \code{confint.clm()} for the
 predictor coefficients; the thresholds stay Wald. Only the bounds
-change: the estimate, SE, statistic and p-value remain Wald. A
-robust \code{vcov} takes precedence: its Wald intervals are used, with a
-warning. \code{clmm} takes \code{"wald"} only.}
-\item{\code{exponentiate}}{Odds ratios under the logit link. Under the
-cloglog link, the displayed \code{HR} is \code{exp(-B)}, not \code{exp(B)}: the
-cumulative parametrization \verb{cloglog P(Y <= j) = zeta_j - xB} places
-the hazard of the grouped event on \code{-B}, so \code{exp(B)} would be the
-reciprocal of the hazard ratio. The CI endpoints are negated and
-swapped accordingly, and the note states the convention. A cloglog
-\code{clm} with \verb{nominal =} terms refuses \code{exponentiate}, because
-threshold-side coefficients have no covariate-HR reading. Other
-links (probit, cauchit, loglog) refuse it. A \code{clmm} fit with the
-cloglog link and a single random intercept refuses it too: on the
-current \code{ordinal}, \code{clmm()} fits such a model with the loglog link,
-and the reverse.}
-\item{\code{standardized}}{Refused: an ordinal outcome has no scale to
-standardize.}
-\item{\code{show_columns}}{The AME tokens give one effect per category for
-\code{polr}, \code{clm} and an ordinal \code{rms::lrm}; \code{clmm} refuses them.}
+change: the estimate, SE, statistic and p-value remain Wald. A robust
+\code{vcov} takes precedence: its Wald intervals are used, with a warning.}
+\item{\code{df}}{\itemize{
+\item \code{polr}, \code{clm}: \code{Inf}, a number, \code{"clusters"} (vcov by clusters).
+\item \code{clmm}: \code{Inf}, a number.
+}}
+\item{\code{standardized}}{Refused.
+An ordinal outcome has no scale to standardize.}
+\item{\code{exponentiate}}{\code{TRUE} gives OR (logit).
+Under the cloglog link, the displayed \code{HR} is \code{exp(-B)}, not
+\code{exp(B)}: the cumulative parametrization
+\verb{cloglog P(Y <= j) = zeta_j - xB} places the hazard of the grouped
+event on \code{-B}, so \code{exp(B)} would be the reciprocal of the hazard
+ratio. The CI endpoints are negated and swapped accordingly, and the
+note states the convention. A cloglog \code{clm} with \verb{nominal =} terms
+refuses \code{exponentiate}, because threshold-side coefficients have no
+covariate-HR reading. Other links (probit, cauchit, loglog) refuse
+it. A \code{clmm} fit with the cloglog link and a single random intercept
+refuses it too: on the current \code{ordinal}, \code{clmm()} fits such a model
+with the loglog link, and the reverse.}
+\item{\code{show_columns}}{Every class of the page takes \code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}. Beyond them:
+\itemize{
+\item \code{polr}: \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}. \emph{Test of each term}: \code{"partial_chi2"}, \code{"partial_p"}. \emph{Collinearity}: \code{"vif"}.
+\item \code{clm}: \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}. \emph{Collinearity}: \code{"vif"}.
+\item \code{clmm}: \emph{Collinearity}: \code{"vif"}.
 }
+A \code{df} given as a number fills \code{"df"} where the tests are z tests.
+The AME tokens give one effect per category, for an ordinal
+\code{rms::lrm} too.}
+\item{\code{show_fit_stats}}{The rows shown by default:
+\itemize{
+\item \code{polr}, \code{clm}: \code{"nobs"}, \code{"pseudo_r2_mcfadden"}, \code{"aic"}.
+\item \code{clmm}: \code{"nobs"}, \code{"n_groups"}, \code{"aic"}, \code{"bic"}.
+}
+The other tokens are on \link{table_regression_tokens}.
+See \emph{Fit statistics}.}
+\item{\code{nested}}{\itemize{
+\item \code{polr}, \code{clm}: \code{TRUE} accepted.
+\item \code{clmm}: refused.
+}}
+}
+
+The values for \code{glmmTMB} fits with the ordinal family are on
+\link{table_regression_mixed}.
 }
 
 \section{Engines}{

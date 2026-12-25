@@ -8,41 +8,44 @@
 #' `Selection`, and the parameters of its errors in an `Error terms` block.
 #'
 #' @section Usage:
-#' `r spicy:::.render_family_usage("Tobit, selection", c("vcov", "cluster", "outcome_labels"))`
+#' `r spicy:::.render_family_usage("Tobit, selection")`
 #'
 #' The other arguments are documented in [table_regression()]; the values
 #' they take for these models are listed below.
 #'
 #' @section Arguments:
 #' \describe{
-#'   \item{`vcov`, `cluster`}{`tobit`: `"classical"` and `"CR1"`, as for
-#'     `survreg`. `selection`: `"classical"` only, the variance of the fit.
-#'     See *Standard errors, degrees of freedom and intervals*.}
-#'   \item{`df`}{`Inf` or a number for both classes; `"clusters"` for
-#'     `tobit` under `"CR1"`; `"residual"` for `selection`. The error terms
-#'     of a selection model keep their own test.}
 #'   \item{`show_components`}{`FALSE` omits the `Error terms` block of a
 #'     selection model.}
+#'   \item{`vcov`, `cluster`}{`r spicy:::.render_family_arg("Tobit, selection", "vcov")`
+#'     The variances of a `tobit` are those of a `survreg`. See *Standard
+#'     errors, degrees of freedom and intervals*.}
+#'   \item{`ci_method`}{`r spicy:::.render_family_arg("Tobit, selection", "ci_method")`}
+#'   \item{`df`}{`r spicy:::.render_family_arg("Tobit, selection", "df")`
+#'     The error terms of a selection model keep their own test.}
+#'   \item{`standardized`}{`r spicy:::.render_family_arg("Tobit, selection", "standardized")`}
+#'   \item{`exponentiate`}{`r spicy:::.render_family_arg("Tobit, selection", "exponentiate")`}
+#'   \item{`show_columns`}{`r spicy:::.render_family_arg("Tobit, selection", "show_columns")`}
+#'   \item{`show_fit_stats`}{`r spicy:::.render_family_arg("Tobit, selection", "show_fit_stats")`
+#'     See *Fit statistics*.}
+#'   \item{`nested`}{`r spicy:::.render_family_arg("Tobit, selection", "nested")`
+#'     The test is the likelihood-ratio test, or a Wald test for `tobit`
+#'     under `vcov = "CR1"`.}
 #'   \item{`keep`, `drop`}{The error terms are matched by their names in
 #'     `coef()`: `"sigma"`, `"rho"`, `"invMillsRatio"`. In column groups the
 #'     terms are matched without a prefix (`"educ"`), in rows with it
 #'     (`"outcome: educ"`).}
-#'   \item{`outcome_labels`}{For a single selection model, the labels of its
-#'     two equation groups, in their order (outcome, selection). Beside a
-#'     model of another class, a selection model gives its label to its
+#'   \item{`outcome_labels`}{For a single selection model, the labels of
+#'     its two equation groups, in their order (outcome, selection). Beside
+#'     a model of another class, a selection model gives its label to its
 #'     outcome group; its selection group shows the selection variable,
 #'     named as any outcome by `labels`.}
-#'   \item{`model_labels`}{Refused for a single selection model: its column
-#'     groups are equations, relabeled by `outcome_labels`.}
+#'   \item{`model_labels`}{Refused for a single selection model: its
+#'     column groups are equations, relabeled by `outcome_labels`.}
 #'   \item{`labels`}{A selection model is keyed on the term labels of its
 #'     two equations (`"city"` for the header of a factor) and on its
 #'     coefficient names (`"cityyes"`). Its interactions keep their
 #'     coefficient names.}
-#'   \item{`exponentiate`}{No effect, with a warning.}
-#'   \item{`nested`}{`TRUE` compares nested `tobit` fits, or nested
-#'     selection fits estimated by maximum likelihood, by likelihood-ratio
-#'     test.}
-#'   \item{`ci_method`}{`"wald"` only.}
 #' }
 #'
 #' @section Engines:

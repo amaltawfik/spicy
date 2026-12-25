@@ -17,7 +17,12 @@ precision (\code{y ~ x | z}) follows them as a \code{Precision} block.
   show_components = TRUE,
   vcov = "classical",
   cluster = NULL,
+  ci_method = c("wald", "profile", "boot_percentile", "hdi"),
+  df = NULL,
+  standardized = c("none", "refit", "posthoc", "basic", "smart", "pseudo"),
   exponentiate = FALSE,
+  show_columns = NULL,
+  show_fit_stats = NULL,
   nested = FALSE,
   ...  # the arguments of every class: see ?table_regression
 )
@@ -31,15 +36,24 @@ they take for beta regressions are listed below.
 
 \describe{
 \item{\code{show_components}}{\code{FALSE} omits the \code{Precision} block.}
-\item{\code{exponentiate}}{OR under the logit mean link, exp(B) under the
-log link. The \code{Precision} block stays on the scale of its link. The
-probit and cloglog links are refused: their exponential is no
-ratio for a beta model.}
-\item{\code{vcov}, \code{cluster}}{\code{"classical"} and \code{"CR1"}. See \emph{Standard
-errors, degrees of freedom and intervals}.}
-\item{\code{df}}{\code{Inf} or a number, and \code{"clusters"} under \code{"CR1"}.}
-\item{\code{nested}}{\code{TRUE} compares nested fits by likelihood-ratio test.}
+\item{\code{vcov}, \code{cluster}}{\code{"classical"}, \code{"CR1"}.
+See \emph{Standard errors, degrees of freedom and intervals}.}
 \item{\code{ci_method}}{\code{"wald"} only.}
+\item{\code{df}}{\code{Inf}, a number, \code{"clusters"} (vcov by clusters).}
+\item{\code{standardized}}{Refused.}
+\item{\code{exponentiate}}{\code{TRUE} gives OR (mean link).
+OR is that of the logit mean link; the log link gives exp(B). The
+\code{Precision} block stays on the scale of its link. The probit and
+cloglog links are refused: their exponential is no ratio for a beta
+model.}
+\item{\code{show_columns}}{\code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}, and beyond them: \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}. \emph{Collinearity}: \code{"vif"}.
+A \code{df} given as a number fills \code{"df"} where the tests are z tests.}
+\item{\code{show_fit_stats}}{The rows shown by default: \code{"nobs"}, \code{"phi"} (constant precision), \code{"aic"}.
+The other tokens are on \link{table_regression_tokens}.
+See \emph{Fit statistics}.}
+\item{\code{nested}}{\code{TRUE} accepted.
+The test is the likelihood-ratio test, or a Wald test under
+\code{vcov = "CR1"}.}
 }
 }
 

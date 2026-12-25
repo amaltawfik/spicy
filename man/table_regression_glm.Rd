@@ -32,8 +32,11 @@ generalized linear models of \code{fixest} included
   vcov = "classical",
   cluster = NULL,
   ci_method = c("wald", "profile", "boot_percentile", "hdi"),
+  df = NULL,
   standardized = c("none", "refit", "posthoc", "basic", "smart", "pseudo"),
   exponentiate = FALSE,
+  show_columns = NULL,
+  show_fit_stats = NULL,
   nested = FALSE,
   ...  # the arguments of every class: see ?table_regression
 )
@@ -47,26 +50,76 @@ linear models are listed below.
 \section{Arguments}{
 
 \describe{
-\item{\code{vcov}, \code{cluster}}{\code{glm} and \code{glm.nb}: \code{"classical"},
-\code{"HC0"}-\code{"HC5"}, \code{"CR0"}-\code{"CR3"}, \code{"bootstrap"} and \code{"jackknife"}.
-\code{Glm} and \code{lrm}: \code{"classical"} and \code{"CR0"}. The other classes:
-\code{"classical"} only, the variance of the fit. See
-\emph{Standard errors, degrees of freedom and intervals}.}
-\item{\code{ci_method}}{\code{"profile"} gives the profile-likelihood intervals
-of a \code{glm}. The other classes refuse it: a \code{logistf} fit already
-shows the profile intervals it computed.}
-\item{\code{df}}{\code{Inf} or a number, except for \code{logistf}, \code{flic} and \code{flac},
-which take no \code{df}. \code{"residual"} for \code{glm}, \code{glm.nb}, \code{brglmFit}
-and \code{Glm}; \code{"clusters"} for \code{glm}, \code{glm.nb}, \code{Glm} and \code{lrm} under a
-variance by clusters.}
-\item{\code{standardized}}{\code{glm}, \code{glm.nb} and \code{brglmFit}. The outcome is
-not standardized, except under \code{"pseudo"}, which uses the latent
-outcome of a binomial model and gives no value for another family.
-See \emph{Standardized coefficients} in \code{\link[=table_regression]{table_regression()}}.}
-\item{\code{nested}}{\code{glm}, \code{glm.nb}, \code{Glm} and \code{lrm}. The added terms are
-tested by a likelihood-ratio chi-square, or by an F when the
-dispersion is estimated, and by a Wald test under a robust \code{vcov}.
-See \emph{Hierarchical (nested) model comparison} in
+\item{\code{vcov}, \code{cluster}}{\itemize{
+\item \code{glm}, \code{negbin}: \code{"classical"}, \code{"HC0"} to \code{"HC5"}, \code{"CR0"} to \code{"CR3"}, \code{"bootstrap"}, \code{"jackknife"}.
+\item \code{brglmFit}, \code{logistf}, \code{flic}, \code{flac}, \code{glmrob}: \code{"classical"} only.
+\item \code{Glm}, \code{lrm}: \code{"classical"}, \code{"CR0"}; \code{"classical"} only without x = TRUE, y = TRUE.
+}
+\code{"classical"} alone is the variance of the fit. See \emph{Standard errors,
+degrees of freedom and intervals}.}
+\item{\code{ci_method}}{\itemize{
+\item \code{glm}: \code{"wald"}, \code{"profile"}, \code{"boot_percentile"} (vcov bootstrap).
+\item \code{negbin}: \code{"wald"}, \code{"boot_percentile"} (vcov bootstrap).
+\item \code{brglmFit}, \code{logistf}, \code{flic}, \code{flac}, \code{glmrob}, \code{Glm}, \code{lrm}: \code{"wald"} only.
+}
+\code{"profile"} gives the profile-likelihood intervals of a \code{glm}. A
+\code{logistf} fit shows the profile intervals it computed under \code{"wald"}
+too.}
+\item{\code{df}}{\itemize{
+\item \code{glm}, \code{negbin}, \code{Glm}: \code{Inf}, a number, \code{"residual"}, \code{"clusters"} (vcov by clusters).
+\item \code{brglmFit}: \code{Inf}, a number, \code{"residual"}.
+\item \code{logistf}, \code{flic}, \code{flac}: refused (the tests are those of the fit, profile tests without df).
+\item \code{glmrob}: \code{Inf}, a number.
+\item \code{lrm}: \code{Inf}, a number, \code{"clusters"} (vcov by clusters).
+}}
+\item{\code{standardized}}{\itemize{
+\item \code{glm}, \code{brglmFit}: \code{"refit"}, \code{"posthoc"}, \code{"basic"}, \code{"smart"}, \code{"pseudo"} (binomial).
+\item \code{negbin}: \code{"refit"}, \code{"posthoc"}, \code{"basic"}, \code{"smart"}.
+\item \code{logistf}, \code{flic}, \code{flac}, \code{glmrob}, \code{Glm}, \code{lrm}: refused.
+}
+The outcome is not standardized, except under \code{"pseudo"}, which uses
+the latent outcome of a binomial model and gives no value for another
+family, with a warning. See \emph{Standardized coefficients} in
+\code{\link[=table_regression]{table_regression()}}.}
+\item{\code{exponentiate}}{\itemize{
+\item \code{glm}, \code{brglmFit}: \code{TRUE} gives OR / IRR / RR / MR / HR (link).
+\item \code{negbin}: \code{TRUE} gives IRR.
+\item \code{logistf}, \code{flic}, \code{flac}, \code{lrm}: \code{TRUE} gives OR.
+\item \code{glmrob}: \code{TRUE} gives OR / IRR / MR (link).
+\item \code{Glm}: \code{TRUE} gives the ratio of the link.
+}
+See \emph{Exponentiated coefficients}.}
+\item{\code{show_columns}}{Every class of the page takes \code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}. Beyond them:
+\itemize{
+\item \code{glm}: \emph{Coefficient}: \code{"beta"}, \code{"df"} (estimated dispersion, or vcov CR0 to CR3). \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}, \code{"ame_df"} (estimated dispersion, or vcov CR0 to CR3). \emph{Test of each term}: \code{"partial_f"} (estimated dispersion), \code{"partial_chi2"} (fixed dispersion), \code{"partial_p"}. \emph{Collinearity}: \code{"vif"}. \emph{Sample}: \code{"n_events"} (binomial).
+\item \code{negbin}: \emph{Coefficient}: \code{"beta"}, \code{"df"} (vcov CR0 to CR3). \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}, \code{"ame_df"} (vcov CR0 to CR3). \emph{Test of each term}: \code{"partial_chi2"}, \code{"partial_p"}. \emph{Collinearity}: \code{"vif"}.
+\item \code{brglmFit}: \emph{Coefficient}: \code{"beta"}. \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}. \emph{Test of each term}: \code{"partial_chi2"}, \code{"partial_p"}. \emph{Collinearity}: \code{"vif"}. \emph{Sample}: \code{"n_events"} (binomial).
+\item \code{logistf}: \emph{Coefficient}: \code{"df"} (profile tests). \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}. \emph{Test of each term}: \code{"partial_chi2"}, \code{"partial_p"}. \emph{Collinearity}: \code{"vif"}.
+\item \code{flic}: \emph{Coefficient}: \code{"df"}. \emph{Collinearity}: \code{"vif"}.
+\item \code{flac}: \emph{Coefficient}: \code{"df"}. \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}. \emph{Collinearity}: \code{"vif"}.
+\item \code{glmrob}: \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"} (these 4: not the BY and WBY methods). \emph{Collinearity}: \code{"vif"}.
+\item \code{Glm}, \code{lrm}: \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}. \emph{Collinearity}: \code{"vif"}.
+}
+A \code{df} given as a number fills \code{"df"} where the tests are z tests.}
+\item{\code{show_fit_stats}}{The rows shown by default:
+\itemize{
+\item \code{glm}: \code{"nobs"}, \code{"pseudo_r2_tjur"} (binomial logit, binary outcome), \code{"pseudo_r2_mcfadden"} (binomial, Poisson), \code{"r2_deviance"} (Gaussian, Gamma), \code{"aic"} (not quasi).
+\item \code{negbin}: \code{"nobs"}, \code{"theta"}, \code{"pseudo_r2_mcfadden"}, \code{"aic"}.
+\item \code{brglmFit}: \code{"nobs"}, \code{"pseudo_r2_tjur"} (binomial logit, binary outcome, maximum likelihood), \code{"pseudo_r2_mcfadden"} (binomial or Poisson, maximum likelihood), \code{"r2_deviance"} (Gaussian, Gamma, maximum likelihood), \code{"aic"} (maximum likelihood).
+\item \code{logistf}, \code{flic}, \code{flac}, \code{glmrob}: \code{"nobs"}.
+\item \code{Glm}: \code{"nobs"}, \code{"pseudo_r2_tjur"} (binomial logit, binary outcome), \code{"pseudo_r2_mcfadden"} (binomial, Poisson), \code{"r2_deviance"} (Gaussian, Gamma), \code{"aic"}.
+\item \code{lrm}: \code{"nobs"}, \code{"pseudo_r2_tjur"} (binary outcome), \code{"pseudo_r2_mcfadden"}, \code{"aic"}.
+}
+The other tokens are on \link{table_regression_tokens}.
+See \emph{Fit statistics}.}
+\item{\code{nested}}{\itemize{
+\item \code{glm}, \code{negbin}, \code{Glm}, \code{lrm}: \code{TRUE} accepted.
+\item \code{brglmFit}: \code{TRUE} accepted (maximum likelihood).
+\item \code{logistf}, \code{flic}, \code{flac}, \code{glmrob}: refused.
+}
+The added terms are tested by a likelihood-ratio chi-square, or by an
+F when the dispersion is estimated, and by a Wald test under a robust
+\code{vcov}. See \emph{Hierarchical (nested) model comparison} in
 \code{\link[=table_regression]{table_regression()}}.}
 }
 }
@@ -176,6 +229,13 @@ profile tests of \code{logistf} below.
 \verb{vcov = "CR1", df = Inf} gives that convention. For \code{MASS::glm.nb}, the
 sandwich holds theta at its estimate, so robust standard errors can
 differ by a few percent from software that includes the score of theta.
+The bootstrap and the jackknife hold theta at its full-sample estimate
+too. Stata's \verb{nbreg, vce(bootstrap)} re-estimates it per replicate, so
+the two conventions differ slightly.
+
+For the marginal effects of a \code{glm()} under a clustered variance, see
+\emph{Marginal effects under a clustered variance} in the article
+\href{https://amaltawfik.github.io/spicy/articles/table-regression-robust.html}{Robust, IV, quantile and panel regression tables}.
 }
 
 \section{Fit statistics}{
@@ -184,6 +244,7 @@ A \code{glm} shows by default n, the \eqn{R^2}{R^2} of its family and the
 AIC. That \eqn{R^2}{R^2} is Tjur's and McFadden's for a logit on a
 binary outcome, McFadden's for the other binomial models and for Poisson
 ones, and the deviance \eqn{R^2}{R^2} for the continuous families. A
+binary \code{rms::lrm()} fit has the rows of the logit. A
 quasi family has no likelihood and shows n alone. A \code{glm.nb} fit
 defaults to \code{c("nobs", "theta", "pseudo_r2_mcfadden", "aic")}; its
 \code{"alpha"}, 1 / theta, is given on request. The dispersion rows of the

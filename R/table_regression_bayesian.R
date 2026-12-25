@@ -10,7 +10,7 @@
 #' random effects as a block of rows, summarized from the draws.
 #'
 #' @section Usage:
-#' `r spicy:::.render_family_usage("Bayesian", c("ci_method", "standardized", "exponentiate", "show_columns"))`
+#' `r spicy:::.render_family_usage("Bayesian")`
 #'
 #' This family has no argument of its own. The other arguments are
 #' documented in [table_regression()]; the values they take for Bayesian
@@ -18,18 +18,23 @@
 #'
 #' @section Arguments:
 #' \describe{
-#'   \item{`ci_method`}{The default gives the equal-tailed credible
-#'     interval. `"hdi"` (Bayesian fits only) gives the highest-density
-#'     interval instead, the shortest interval that holds `ci_level` of the
-#'     posterior draws (Kruschke 2015), with the header `95% HDI`. Unlike
-#'     the equal-tailed interval the HDI is not transformation-invariant,
-#'     so under `exponentiate = TRUE` it is recomputed on the exponentiated
-#'     draws rather than transformed. `"profile"` and `"boot_percentile"`
-#'     are refused: a posterior has no profile likelihood and no bootstrap
+#'   \item{`vcov`, `cluster`}{`r spicy:::.render_family_arg("Bayesian", "vcov")`
+#'     The displayed uncertainty comes from the posterior draws. Model the
+#'     clustering with group-level terms instead.}
+#'   \item{`ci_method`}{`r spicy:::.render_family_arg("Bayesian", "ci_method")`
+#'     The default gives the equal-tailed credible interval. `"hdi"`
+#'     (Bayesian fits only) gives the highest-density interval instead, the
+#'     shortest interval that holds `ci_level` of the posterior draws
+#'     (Kruschke 2015), with the header `95% HDI`. Unlike the equal-tailed
+#'     interval the HDI is not transformation-invariant, so under
+#'     `exponentiate = TRUE` it is recomputed on the exponentiated draws
+#'     rather than transformed. `"profile"` and `"boot_percentile"` are
+#'     refused: a posterior has no profile likelihood and no bootstrap
 #'     replicates.}
-#'   \item{`standardized`}{`"posthoc"`, `"basic"` and `"smart"`, for
-#'     fixed-effects fits: `stan_glm`-style `stanreg` models and
-#'     standard-formula `brm()` models, whose design matrix is recovered
+#'   \item{`df`}{`r spicy:::.render_family_arg("Bayesian", "df")`}
+#'   \item{`standardized`}{`r spicy:::.render_family_arg("Bayesian", "standardized")`
+#'     They apply to fixed-effects fits: `stan_glm`-style `stanreg` models
+#'     and standard-formula `brm()` models, whose design matrix is recovered
 #'     through \pkg{insight}. They are exact affine rescales of the
 #'     link-scale summaries: the median, MAD SD and credible bounds all
 #'     scale by the same positive SD ratio, and the beta stays on the link
@@ -39,21 +44,23 @@
 #'     engine, so the same model fitted with rstanarm or brms gets the same
 #'     betas up to sampling noise. See *What is refused, and why* for the
 #'     other cases.}
-#'   \item{`exponentiate`}{All quantities are computed from the
-#'     exponentiated draws directly: the SE is the posterior MAD SD on the
-#'     ratio scale, not a delta-method approximation.}
-#'   \item{`show_columns`}{The group presets (`"all_b"`, ...) expand
-#'     without the p-value and t columns. `"pd"` adds the probability of
-#'     direction (Makowski et al. 2019), defined in the note. `"rhat"`,
-#'     `"ess_bulk"`, `"ess_tail"` and `"mcse"` add per-coefficient
-#'     diagnostics in an all-Bayesian table; see *Diagnostics*. `"p"` and
-#'     `"ame_p"` have nothing to fill: refused as atomic tokens, dashed in
-#'     a table that mixes Bayesian and other fits.}
-#'   \item{`show_fit_stats`}{`"r2_bayes"`, `"elpd_loo"`, `"looic"` and
-#'     `"waic"`. See *Fit statistics*.}
-#'   \item{`vcov`, `cluster`}{`"classical"` only: the displayed
-#'     uncertainty comes from the posterior draws. Model the clustering
-#'     with group-level terms instead.}
+#'   \item{`exponentiate`}{`r spicy:::.render_family_arg("Bayesian", "exponentiate")`
+#'     All quantities are computed from the exponentiated draws directly:
+#'     the SE is the posterior MAD SD on the ratio scale, not a delta-method
+#'     approximation.}
+#'   \item{`show_columns`}{`r spicy:::.render_family_arg("Bayesian", "show_columns")`
+#'     The group presets (`"all_b"`, ...) expand without the p-value and t
+#'     columns. `"pd"` adds the probability of direction (Makowski et al.
+#'     2019), defined in the note. `"rhat"`, `"ess_bulk"`, `"ess_tail"` and
+#'     `"mcse"` add per-coefficient diagnostics in an all-Bayesian table;
+#'     see *Diagnostics*. `"p"` and `"ame_p"` have nothing to fill: refused
+#'     as atomic tokens, dashed in a table that mixes Bayesian and other
+#'     fits.}
+#'   \item{`show_fit_stats`}{`r spicy:::.render_family_arg("Bayesian", "show_fit_stats")`
+#'     On request, `"elpd_loo"`, `"looic"` and `"waic"`. See *Fit
+#'     statistics*.}
+#'   \item{`nested`}{`r spicy:::.render_family_arg("Bayesian", "nested")`
+#'     See *What is refused, and why*.}
 #' }
 #'
 #' @section Engines:

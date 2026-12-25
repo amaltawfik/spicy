@@ -9,7 +9,7 @@
 #' effects:` block at the top of the fit statistics.
 #'
 #' @section Usage:
-#' `r spicy:::.render_family_usage("Panel, fixed effects", c("vcov", "cluster", "show_fit_stats"))`
+#' `r spicy:::.render_family_usage("Panel, fixed effects")`
 #'
 #' This family has no argument of its own. The other arguments are
 #' documented in [table_regression()]; the values they take for these
@@ -17,16 +17,20 @@
 #'
 #' @section Arguments:
 #' \describe{
-#'   \item{`vcov`, `cluster`}{`fixest`: `"classical"` only, the variance
-#'     the fit carries. `plm`: `"classical"`, `"CR0"`-`"CR3"` and `"CR1S"`,
-#'     clustered on the individuals without `cluster`; see *Panel models
-#'     (plm)*. See *Standard errors, degrees of freedom and intervals*.}
-#'   \item{`show_fit_stats`}{The defaults of each class, and the
-#'     `"fixed_effects"`, `"within_r2"` and `"n_groups"` tokens; see *Fit
-#'     statistics*.}
-#'   \item{`exponentiate`}{Odds or rate ratios for the GLM-family `fixest`
-#'     fits, as the link says.}
-#'   \item{`nested`}{`fixest` only. See *Hierarchical comparison*.}
+#'   \item{`vcov`, `cluster`}{`r spicy:::.render_family_arg("Panel, fixed effects", "vcov")`
+#'     A `plm` fit is clustered on its individuals without `cluster`; see
+#'     *Panel models (plm)*. See *Standard errors, degrees of freedom and
+#'     intervals*.}
+#'   \item{`ci_method`}{`r spicy:::.render_family_arg("Panel, fixed effects", "ci_method")`}
+#'   \item{`df`}{`r spicy:::.render_family_arg("Panel, fixed effects", "df")`}
+#'   \item{`standardized`}{`r spicy:::.render_family_arg("Panel, fixed effects", "standardized")`}
+#'   \item{`exponentiate`}{`r spicy:::.render_family_arg("Panel, fixed effects", "exponentiate")`
+#'     A `feols` fit has an identity link: no effect, with a warning.}
+#'   \item{`show_columns`}{`r spicy:::.render_family_arg("Panel, fixed effects", "show_columns")`}
+#'   \item{`show_fit_stats`}{`r spicy:::.render_family_arg("Panel, fixed effects", "show_fit_stats")`
+#'     See *Fit statistics*.}
+#'   \item{`nested`}{`r spicy:::.render_family_arg("Panel, fixed effects", "nested")`
+#'     See *Hierarchical comparison*.}
 #' }
 #'
 #' @section Engines:

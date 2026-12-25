@@ -19,6 +19,10 @@ test_that("the registry matches the as_regression_frame dispatch methods", {
       "df",
       "ame_re",
       "vif",
+      "ci_method",
+      "standardized",
+      "nested",
+      "columns",
       "fit_stats_default",
       "fit_stats"
     )
@@ -243,10 +247,112 @@ test_that("the default fit statistics of a page come from the registry", {
   )
   expect_error(.render_fit_stats_default("nope"), "Not a class")
   expect_error(.render_family_usage("nope"), "Not a family with a page")
+  # An argument renamed in the signature stops the page from building.
+  local_mocked_bindings(.REG_PAGE_ARGS = c("vcov", "nope"))
   expect_error(
-    .render_family_usage("Survival", "nope"),
-    "Not an argument of table_regression"
+    .render_family_usage("Survival"),
+    "Not an argument of table_regression(): nope",
+    fixed = TRUE
   )
+})
+
+test_that("every family page shows the nine arguments the class decides", {
+  skip_on_cran()
+  expect_true(all(.REG_PAGE_ARGS %in% names(formals(table_regression))))
+  expect_setequal(names(.REG_ARG_COLUMN), setdiff(.REG_PAGE_ARGS, "cluster"))
+  # In the Usage block, after the arguments of the family and in the order
+  # of the signature.
+  expect_false(is.unsorted(match(
+    .REG_PAGE_ARGS,
+    names(formals(table_regression))
+  )))
+  for (fam in names(.REG_FAMILY_PAGE)) {
+    lines <- strsplit(.render_family_usage(fam), "\n", fixed = TRUE)[[1]]
+    args <- sub(" = .*$", "", trimws(grep(" = ", lines, value = TRUE)))
+    own <- names(Filter(function(f) fam %in% f, .REG_FAMILY_ARGS))
+    expect_identical(tail(args, length(.REG_PAGE_ARGS)), .REG_PAGE_ARGS)
+    expect_setequal(head(args, -length(.REG_PAGE_ARGS)), own)
+  }
+  # Under Arguments, each entry calls the renderer of its own family.
+  src <- testthat::test_path("..", "..", "R")
+  skip_if_not(dir.exists(src), "R sources not in this tree")
+  for (fam in names(.REG_FAMILY_PAGE)) {
+    page <- readLines(
+      file.path(src, paste0(.REG_FAMILY_PAGE[[fam]], ".R")),
+      encoding = "UTF-8"
+    )
+    calls <- grep(".render_family_arg(", page, value = TRUE, fixed = TRUE)
+    expect_identical(
+      sub('^.*render_family_arg\\("(.*)", "(.*)"\\).*$', "\\1|\\2", calls),
+      paste0(fam, "|", names(.REG_ARG_COLUMN)),
+      label = fam
+    )
+  }
+})
+
+test_that("the values of an argument are written from the registry", {
+  skip_on_cran()
+  # One value for the whole family is a sentence, several are a list with
+  # one line per group of classes of the same cell.
+  expect_identical(
+    .render_family_arg("Survival", "ci_method"),
+    "`\"wald\"` only."
+  )
+  expect_identical(.render_family_arg("Quantile", "standardized"), "Refused.")
+  expect_identical(
+    .render_family_arg("Linear", "exponentiate"),
+    "No effect, with a warning."
+  )
+  expect_identical(
+    .render_family_arg("Linear", "nested"),
+    paste(
+      "\\itemize{",
+      "  \\item `lm`, `ols`: `TRUE` accepted.",
+      "  \\item `rlm`, `lmrob`, `lm_robust`: refused.",
+      "}",
+      sep = "\n"
+    )
+  )
+  # A range is written by its two ends, and a parenthesis that limits the
+  # whole cell leaves its last value.
+  vc <- .render_family_arg("Mixed effects", "vcov")
+  expect_match(
+    vc,
+    "`\"CR0\"` to `\"CR3\"`, `\"kenward-roger\"`; no `\"kenward-roger\"` for",
+    fixed = TRUE
+  )
+  expect_match(
+    vc,
+    "`mmrm`: `\"classical\"` only (the fit's own).",
+    fixed = TRUE
+  )
+  # A df is written as in a call, and a class that takes none says why.
+  df <- .render_family_arg("Generalized linear", "df")
+  expect_match(df, "`glmrob`: `Inf`, a number.", fixed = TRUE)
+  expect_match(df, "`flac`: refused (the tests are those", fixed = TRUE)
+  # The common tokens are recalled once, then each class has its own by
+  # theme, a condition written once for the tokens that share it.
+  cols <- .render_family_arg("Panel, fixed effects", "show_columns")
+  expect_length(gregexpr("\"p_adj\"", cols, fixed = TRUE)[[1]], 1L)
+  expect_match(cols, "*Coefficient*: `\"df\"` (feols).", fixed = TRUE)
+  expect_match(cols, "`\"ame_p\"` (these 4: not IV)", fixed = TRUE)
+  expect_match(cols, "given as a number fills", fixed = TRUE)
+  expect_match(
+    .render_family_arg("Multinomial", "show_columns"),
+    "`mlogit`: no other token.",
+    fixed = TRUE
+  )
+  bayes <- .render_family_arg("Bayesian", "show_columns")
+  expect_match(bayes, "`\"b\"`, `\"se\"` and `\"ci\"`", fixed = TRUE)
+  expect_no_match(bayes, "\"p\"", fixed = TRUE)
+  expect_no_match(bayes, "given as a number", fixed = TRUE)
+  expect_match(
+    .render_family_arg("Nonlinear", "show_fit_stats"),
+    "by default: `\"nobs\"`, `\"aic\"`.",
+    fixed = TRUE
+  )
+  expect_error(.render_family_arg("nope", "df"), "Not a family")
+  expect_error(.render_family_arg("Survival", "tau"), "registry column")
 })
 
 test_that("a registry cell is split on its top-level commas", {

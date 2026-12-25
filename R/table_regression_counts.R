@@ -12,7 +12,7 @@
 #' their dispersion rows are described below.
 #'
 #' @section Usage:
-#' `r spicy:::.render_family_usage("Counts, two-part", "exponentiate")`
+#' `r spicy:::.render_family_usage("Counts, two-part")`
 #'
 #' The other arguments are documented in [table_regression()]; the values
 #' they take for count models are listed below.
@@ -30,18 +30,27 @@
 #' The arguments shared with other classes take these values for count
 #' models:
 #' \describe{
-#'   \item{`exponentiate`}{Rate ratios for the count rows. A zero
-#'     component is exponentiated only when its link makes the result an
-#'     odds ratio (the logit zero components). Probit, cauchit and cloglog
-#'     zero links, and count-type hurdle zero parts, stay on the link
-#'     scale, and the note says so.}
-#'   \item{`vcov`, `cluster`}{Poisson and geometric `zeroinfl` and
-#'     `hurdle` fits: `"classical"` and `"CR1"`. A fit with a
-#'     negative-binomial part: `"classical"` only. `glmmTMB`: `"classical"`,
-#'     `"CR0"` and `"CR1"`. See *Standard errors, degrees of freedom and
-#'     intervals*.}
-#'   \item{`show_fit_stats`}{The dispersion rows below.}
+#'   \item{`vcov`, `cluster`}{`r spicy:::.render_family_arg("Counts, two-part", "vcov")`
+#'     See *Standard errors, degrees of freedom and intervals*.}
+#'   \item{`ci_method`}{`r spicy:::.render_family_arg("Counts, two-part", "ci_method")`}
+#'   \item{`df`}{`r spicy:::.render_family_arg("Counts, two-part", "df")`}
+#'   \item{`standardized`}{`r spicy:::.render_family_arg("Counts, two-part", "standardized")`}
+#'   \item{`exponentiate`}{`r spicy:::.render_family_arg("Counts, two-part", "exponentiate")`
+#'     The count rows are rate ratios. A zero component is exponentiated
+#'     only when its link makes the result an odds ratio (the logit zero
+#'     components). Probit, cauchit and cloglog zero links, and count-type
+#'     hurdle zero parts, stay on the link scale, and the note says so.}
+#'   \item{`show_columns`}{`r spicy:::.render_family_arg("Counts, two-part", "show_columns")`
+#'     The AME is that of the overall expected count; see *What the table
+#'     shows*.}
+#'   \item{`show_fit_stats`}{`r spicy:::.render_family_arg("Counts, two-part", "show_fit_stats")`
+#'     The dispersion rows are described under *Fit statistics*.}
+#'   \item{`nested`}{`r spicy:::.render_family_arg("Counts, two-part", "nested")`
+#'     The test is the likelihood-ratio test, or a Wald test under
+#'     `vcov = "CR1"`.}
 #' }
+#'
+#' The values for `glmmTMB` fits are on [table_regression_mixed].
 #'
 #' @section Engines:
 #' `r spicy:::.render_supported_models_md("Counts, two-part")`

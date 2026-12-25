@@ -32,35 +32,36 @@
 #'     risk-difference column is requested, it is an error.}
 #' }
 #'
-#' **Column tokens of this family.** These `show_columns` tokens are
-#' defined for `coxph` and `survreg` fits only:
-#' \itemize{
-#'   \item `"rmst"`, `"rmst_se"`, `"rmst_ci"`, `"rmst_p"`: the RMST
-#'     difference over `[0, tau]`, its standard error, interval and
-#'     p-value. They need `tau`.
-#'   \item `"risk_diff"`, `"risk_diff_se"`, `"risk_diff_ci"`,
-#'     `"risk_diff_p"`: the difference in cumulative incidence at
-#'     `at_time`. They need `at_time`.
-#'   \item `"n_events"`: the event counts as `events/total`, per factor level
-#'     and as model totals on continuous rows, for right-censored `coxph`
-#'     fits (and binary outcomes outside this family).
-#' }
-#'
 #' The arguments shared with other classes take these values for survival
 #' models:
 #' \describe{
-#'   \item{`vcov`, `cluster`}{`coxph` and `cph`: `"classical"` and `"CR0"`.
-#'     `survreg`: `"classical"` and `"CR1"`. `flexsurvreg`: `"classical"`
-#'     only. See *Standard errors, degrees of freedom and intervals*.}
+#'   \item{`vcov`, `cluster`}{`r spicy:::.render_family_arg("Survival", "vcov")`
+#'     See *Standard errors, degrees of freedom and intervals*.}
+#'   \item{`ci_method`}{`r spicy:::.render_family_arg("Survival", "ci_method")`}
+#'   \item{`df`}{`r spicy:::.render_family_arg("Survival", "df")`}
+#'   \item{`standardized`}{`r spicy:::.render_family_arg("Survival", "standardized")`
+#'     Standardized coefficients are not defined for these classes.}
+#'   \item{`exponentiate`}{`r spicy:::.render_family_arg("Survival", "exponentiate")`
+#'     An exponentiated intercept is no ratio, and the note says what it
+#'     estimates.}
+#'   \item{`show_columns`}{`r spicy:::.render_family_arg("Survival", "show_columns")`
+#'     The tokens of this family:
+#'     \itemize{
+#'       \item `"rmst"`, `"rmst_se"`, `"rmst_ci"`, `"rmst_p"`: the RMST
+#'         difference over `[0, tau]`, its standard error, interval and
+#'         p-value. They need `tau`.
+#'       \item `"risk_diff"`, `"risk_diff_se"`, `"risk_diff_ci"`,
+#'         `"risk_diff_p"`: the difference in cumulative incidence at
+#'         `at_time`. They need `at_time`.
+#'       \item `"n_events"`: the event counts as `events/total`, per factor
+#'         level and as model totals on continuous rows.
+#'     }}
+#'   \item{`show_fit_stats`}{`r spicy:::.render_family_arg("Survival", "show_fit_stats")`
+#'     `"n_events"` belongs to the Cox models, `"concordance"` to `coxph`.
+#'     See *Fit statistics*.}
+#'   \item{`nested`}{`r spicy:::.render_family_arg("Survival", "nested")`}
 #'   \item{`boot_n`}{The number of bootstrap replicates of the RMST and
 #'     risk-difference columns, `1000L` by default.}
-#'   \item{`exponentiate`}{Hazard ratios for Cox models, time ratios for
-#'     the log-scale distributions of `survreg`. An exponentiated
-#'     intercept is no ratio, and the note says what it estimates.}
-#'   \item{`standardized`}{Refused: standardized coefficients are not
-#'     defined for these classes.}
-#'   \item{`show_fit_stats`}{`"n_events"` and `"concordance"` belong to
-#'     the Cox models. See *Fit statistics*.}
 #' }
 #'
 #' @section Engines:

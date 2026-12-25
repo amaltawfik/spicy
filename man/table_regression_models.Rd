@@ -14,21 +14,34 @@ class accepts, \code{none} with the reason otherwise), \code{ame_re} (the values
 of \code{ame_re} the class takes for a fit with random effects, its default
 first; \code{-} for a class without random effects), \code{vif} (whether
 \code{show_columns = "vif"} gives the class a variance inflation factor),
-\code{fit_stats_default} (the
+\code{ci_method} (the values of \code{ci_method} the class accepts),
+\code{standardized} (the methods of \code{standardized} it accepts, \code{"none"}
+apart; \code{-} for a class that refuses them all), \code{nested} (\code{yes} when
+\code{nested = TRUE} compares two fits of the class, \code{-} when it is refused),
+\code{columns} (the tokens of \code{show_columns} it accepts beyond \code{"b"}, \code{"se"}
+and \code{"ci"}, which every class has), \code{fit_stats_default} (the
 fit-statistic rows of a one-model table under the default
 \code{show_fit_stats}, in their order) and \code{fit_stats} (the tokens of
 \code{show_fit_stats} that give a row for one model; the change tokens,
 which need \code{nested = TRUE}, are not listed). A parenthesis in a cell
 gives the fits an item is limited to.
+
+Four tokens of \code{show_columns} are not in \code{columns}, because the table
+decides them and not the class: \code{"fmi"} (models fitted on imputed data),
+and \code{"n"}, \code{"r2"} and \code{"adj_r2"} (screens of \code{\link[=table_regression_uv]{table_regression_uv()}}).
+\code{"df"} and \code{"ame_df"} are listed where the class tests on t by default,
+or under the \code{vcov} of the parenthesis: a \code{df} given as a number fills
+them for every class that takes one.
 }
 \description{
 \code{table_regression_models()} returns the registry of model classes
 supported by \code{\link[=table_regression]{table_regression()}}, one row per engine, with each class's
 family, average-marginal-effects estimand, \code{exponentiate} semantics,
-labeled table blocks, accepted \code{vcov} values and fit statistics. The
-same registry
-drives the table of this page and those of the family pages, so the
-published list cannot drift from the code.
+labeled table blocks, fit statistics, and the values its models take for
+\code{vcov}, \code{ci_method}, \code{df}, \code{standardized}, \code{show_columns} and \code{nested}.
+The same registry drives the table of this page and, on the family pages,
+the tables and the values under \emph{Arguments}, so the published list cannot
+drift from the code.
 
 This page is the overview: the table of every supported class, the
 rules all classes share, and the page of each family, which gives its

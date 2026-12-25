@@ -14,7 +14,7 @@
 #' reference outcome or alternative.
 #'
 #' @section Usage:
-#' `r spicy:::.render_family_usage("Multinomial", c("exponentiate", "show_columns", "outcome_labels"))`
+#' `r spicy:::.render_family_usage("Multinomial")`
 #'
 #' This family has no argument of its own. The other arguments are
 #' documented in [table_regression()]; the values they take for
@@ -22,35 +22,38 @@
 #'
 #' @section Arguments:
 #' \describe{
-#'   \item{`exponentiate`}{Odds ratios of each outcome against the
-#'     reference outcome: the baseline-category logits are log-odds
-#'     (Agresti 2002; SAS prints "Odds Ratio Estimates" under its
-#'     generalized-logit link; Stata's `mlogit, rrr` labels the same
-#'     quantity a relative-risk ratio).}
-#'   \item{`show_columns`}{The AME tokens give one effect per outcome
-#'     category for `multinom` and `mblogit`. They are refused for `mlogit`:
-#'     marginaleffects computes predictions but not slopes for its
-#'     one-row-per-choice data structure.}
-#'   \item{`outcome_labels`}{For a single `multinom` or `mblogit` model, the labels of
-#'     the category spanners: one per non-reference outcome category,
-#'     unique, in model order. The AME-only group of the reference
+#'   \item{`vcov`, `cluster`}{`r spicy:::.render_family_arg("Multinomial", "vcov")`
+#'     `cluster` has one entry per observation for `multinom` and one per
+#'     choice situation for `mlogit`. See *Standard errors, degrees of
+#'     freedom and intervals*.}
+#'   \item{`ci_method`}{`r spicy:::.render_family_arg("Multinomial", "ci_method")`}
+#'   \item{`df`}{`r spicy:::.render_family_arg("Multinomial", "df")`}
+#'   \item{`standardized`}{`r spicy:::.render_family_arg("Multinomial", "standardized")`}
+#'   \item{`exponentiate`}{`r spicy:::.render_family_arg("Multinomial", "exponentiate")`
+#'     These are the odds ratios of each outcome against the reference
+#'     outcome: the baseline-category logits are log-odds (Agresti 2002; SAS
+#'     prints "Odds Ratio Estimates" under its generalized-logit link;
+#'     Stata's `mlogit, rrr` labels the same quantity a relative-risk
+#'     ratio).}
+#'   \item{`show_columns`}{`r spicy:::.render_family_arg("Multinomial", "show_columns")`
+#'     The AME tokens give one effect per outcome category. They are refused
+#'     for `mlogit`: marginaleffects computes predictions but not slopes for
+#'     its one-row-per-choice data structure.}
+#'   \item{`show_fit_stats`}{`r spicy:::.render_family_arg("Multinomial", "show_fit_stats")`
+#'     See *Fit statistics*.}
+#'   \item{`nested`}{`r spicy:::.render_family_arg("Multinomial", "nested")`
+#'     The test is the likelihood-ratio test, the convention of
+#'     `anova.multinom()`, or a Wald test under a robust `vcov`.}
+#'   \item{`outcome_labels`}{For a single `multinom` or `mblogit` model,
+#'     the labels of the category spanners: one per non-reference outcome
+#'     category, unique, in model order. The AME-only group of the reference
 #'     category, when shown, keeps its own name, and `FALSE` changes
 #'     nothing, as there is no Outcome row to remove: the title names the
 #'     outcome. In a stack, its panel takes an Outcome row by the rule of
 #'     *Outcome row* in [table_regression()], the label once, across its
 #'     columns.}
 #'   \item{`model_labels`}{Refused for a single multinomial model: its
-#'     column groups are outcome categories, relabeled by
-#'     `outcome_labels`.}
-#'   \item{`vcov`, `cluster`}{`"classical"` and `"CR1"` for `multinom` and
-#'     `mlogit`, `"classical"` only for `mblogit`.
-#'     `cluster` has one entry per observation for `multinom` and one per
-#'     choice situation for `mlogit`. See *Standard errors, degrees of
-#'     freedom and intervals*.}
-#'   \item{`nested`}{`TRUE` compares nested `multinom` or `mblogit` fits by
-#'     likelihood-ratio test, the convention of `anova.multinom()`.}
-#'   \item{`ci_method`}{`"wald"` only.}
-#'   \item{`standardized`}{Refused.}
+#'     column groups are outcome categories, relabeled by `outcome_labels`.}
 #' }
 #'
 #' @section Engines:

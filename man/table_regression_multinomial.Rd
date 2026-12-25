@@ -21,9 +21,15 @@ reference outcome or alternative.
 
 \if{html}{\out{<div class="sourceCode r">}}\preformatted{table_regression(
   models,
+  vcov = "classical",
+  cluster = NULL,
+  ci_method = c("wald", "profile", "boot_percentile", "hdi"),
+  df = NULL,
+  standardized = c("none", "refit", "posthoc", "basic", "smart", "pseudo"),
   exponentiate = FALSE,
   show_columns = NULL,
-  outcome_labels = NULL,
+  show_fit_stats = NULL,
+  nested = FALSE,
   ...  # the arguments of every class: see ?table_regression
 )
 }\if{html}{\out{</div>}}
@@ -36,32 +42,54 @@ multinomial models are listed below.
 \section{Arguments}{
 
 \describe{
-\item{\code{exponentiate}}{Odds ratios of each outcome against the
-reference outcome: the baseline-category logits are log-odds
-(Agresti 2002; SAS prints "Odds Ratio Estimates" under its
-generalized-logit link; Stata's \verb{mlogit, rrr} labels the same
-quantity a relative-risk ratio).}
-\item{\code{show_columns}}{The AME tokens give one effect per outcome
-category for \code{multinom} and \code{mblogit}. They are refused for \code{mlogit}:
-marginaleffects computes predictions but not slopes for its
-one-row-per-choice data structure.}
-\item{\code{outcome_labels}}{For a single \code{multinom} or \code{mblogit} model, the labels of
-the category spanners: one per non-reference outcome category,
-unique, in model order. The AME-only group of the reference
-category, when shown, keeps its own name, and \code{FALSE} changes
-nothing, as there is no Outcome row to remove.}
-\item{\code{model_labels}}{Refused for a single multinomial model: its
-column groups are outcome categories, relabeled by
-\code{outcome_labels}.}
-\item{\code{vcov}, \code{cluster}}{\code{"classical"} and \code{"CR1"} for \code{multinom} and
-\code{mlogit}, \code{"classical"} only for \code{mblogit}.
+\item{\code{vcov}, \code{cluster}}{\itemize{
+\item \code{multinom}, \code{mlogit}: \code{"classical"}, \code{"CR1"}.
+\item \code{mblogit}: \code{"classical"} only.
+}
 \code{cluster} has one entry per observation for \code{multinom} and one per
 choice situation for \code{mlogit}. See \emph{Standard errors, degrees of
 freedom and intervals}.}
-\item{\code{nested}}{\code{TRUE} compares nested \code{multinom} or \code{mblogit} fits by
-likelihood-ratio test, the convention of \code{anova.multinom()}.}
 \item{\code{ci_method}}{\code{"wald"} only.}
+\item{\code{df}}{\itemize{
+\item \code{multinom}, \code{mlogit}: \code{Inf}, a number, \code{"clusters"} (vcov by clusters).
+\item \code{mblogit}: \code{Inf}, a number.
+}}
 \item{\code{standardized}}{Refused.}
+\item{\code{exponentiate}}{\code{TRUE} gives OR.
+These are the odds ratios of each outcome against the reference
+outcome: the baseline-category logits are log-odds (Agresti 2002; SAS
+prints "Odds Ratio Estimates" under its generalized-logit link;
+Stata's \verb{mlogit, rrr} labels the same quantity a relative-risk
+ratio).}
+\item{\code{show_columns}}{Every class of the page takes \code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}. Beyond them:
+\itemize{
+\item \code{multinom}, \code{mblogit}: \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}.
+\item \code{mlogit}: no other token.
+}
+A \code{df} given as a number fills \code{"df"} where the tests are z tests.
+The AME tokens give one effect per outcome category. They are refused
+for \code{mlogit}: marginaleffects computes predictions but not slopes for
+its one-row-per-choice data structure.}
+\item{\code{show_fit_stats}}{The rows shown by default:
+\itemize{
+\item \code{multinom}, \code{mblogit}: \code{"nobs"}, \code{"pseudo_r2_mcfadden"}, \code{"aic"}.
+\item \code{mlogit}: \code{"nobs"}, \code{"aic"}.
+}
+The other tokens are on \link{table_regression_tokens}.
+See \emph{Fit statistics}.}
+\item{\code{nested}}{\code{TRUE} accepted.
+The test is the likelihood-ratio test, the convention of
+\code{anova.multinom()}, or a Wald test under a robust \code{vcov}.}
+\item{\code{outcome_labels}}{For a single \code{multinom} or \code{mblogit} model,
+the labels of the category spanners: one per non-reference outcome
+category, unique, in model order. The AME-only group of the reference
+category, when shown, keeps its own name, and \code{FALSE} changes
+nothing, as there is no Outcome row to remove: the title names the
+outcome. In a stack, its panel takes an Outcome row by the rule of
+\emph{Outcome row} in \code{\link[=table_regression]{table_regression()}}, the label once, across its
+columns.}
+\item{\code{model_labels}}{Refused for a single multinomial model: its
+column groups are outcome categories, relabeled by \code{outcome_labels}.}
 }
 }
 

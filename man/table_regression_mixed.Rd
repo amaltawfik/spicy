@@ -31,6 +31,15 @@ parameters (\code{mmrm}).
   re_columns = c("est", "se", "ci"),
   re_test = c("none", "lrt", "rlrt"),
   re_ci = c("wald", "profile"),
+  vcov = "classical",
+  cluster = NULL,
+  ci_method = c("wald", "profile", "boot_percentile", "hdi"),
+  df = NULL,
+  standardized = c("none", "refit", "posthoc", "basic", "smart", "pseudo"),
+  exponentiate = FALSE,
+  show_columns = NULL,
+  show_fit_stats = NULL,
+  nested = FALSE,
   ...  # the arguments of every class: see ?table_regression
 )
 }\if{html}{\out{</div>}}
@@ -171,57 +180,92 @@ engine under \code{"wald"} (see \code{re_scale}) and refuse \code{"profile"}.}
 The arguments shared with other classes take these values for mixed
 models:
 \describe{
-\item{\code{vcov}, \code{cluster}}{\code{lmer} and \code{lme}: \code{"classical"} and \code{"CR0"}
-to \code{"CR3"}. \code{glmmTMB}: \code{"classical"}, \code{"CR0"} and \code{"CR1"}. \code{glmer}
-and \code{gls}: \code{"classical"} only. \code{mmrm}: \code{"classical"}, which keeps
-the variance the fit was estimated with (its \code{vcov} argument), and
-no \code{cluster}. See \emph{Standard errors, degrees of freedom and
-intervals}.}
-\item{\code{ci_method}}{\code{"wald"} only. \code{"profile"} is defined for \code{glm} and
-the ordinal models, and \code{"boot_percentile"} needs
-\code{vcov = "bootstrap"}, which mixed models refuse. The intervals of
-the random-effects rows are set by \code{re_ci}.}
-\item{\code{standardized}}{\code{"refit"}: the model is refitted on z-scored
-data with its random structure, the one approach that is well posed
-for a mixed model, since the marginal SD(y) has no unique
-decomposition across levels. \code{"posthoc"}, \code{"basic"}, \code{"smart"} and
-\code{"pseudo"} fall back to \code{"refit"} with a \code{spicy_fallback} warning.
-The \eqn{\beta}{beta} rows take the reference distribution of their B
+\item{\code{vcov}, \code{cluster}}{\itemize{
+\item \code{lmerMod}: \code{"classical"}, \code{"CR0"} to \code{"CR3"}, \code{"kenward-roger"}; no \code{"kenward-roger"} for a fit by ML, with weights or with a structured covariance.
+\item \code{glmerMod}, \code{gls}: \code{"classical"} only.
+\item \code{glmmTMB}: \code{"classical"}, \code{"CR0"}, \code{"CR1"}; \code{"classical"} only for REML or the ordinal family.
+\item \code{lme}: \code{"classical"}, \code{"CR0"} to \code{"CR3"}; \code{"classical"} only with contrasts other than the session's.
+\item \code{mmrm}: \code{"classical"} only (the fit's own).
+}
+For \code{mmrm}, \code{"classical"} keeps the variance the fit was estimated
+with (its \code{vcov} argument) and takes no \code{cluster}. See \emph{Standard
+errors, degrees of freedom and intervals}.}
+\item{\code{ci_method}}{\code{"wald"} only.
+\code{"boot_percentile"} needs \code{vcov = "bootstrap"}, which mixed models
+refuse. The intervals of the random-effects rows are set by \code{re_ci}.}
+\item{\code{df}}{\itemize{
+\item \code{lmerMod}, \code{glmmTMB}, \code{lme}: \code{Inf}, a number, \code{"residual"}, \code{"clusters"} (vcov by clusters).
+\item \code{glmerMod}, \code{gls}: \code{Inf}, a number, \code{"residual"}.
+\item \code{mmrm}: \code{Inf}, a number, \code{"residual"}, \code{"clusters"} (fit by clusters).
+}}
+\item{\code{standardized}}{\itemize{
+\item \code{lmerMod}, \code{glmerMod}, \code{lme}: \code{"refit"}, \code{"posthoc"}, \code{"basic"}, \code{"smart"}, \code{"pseudo"} (these 4: replaced by refit).
+\item \code{glmmTMB}: \code{"refit"} (not the ordinal family), \code{"posthoc"}, \code{"basic"}, \code{"smart"}, \code{"pseudo"} (these 4: replaced by refit, not the ordinal family).
+\item \code{gls}, \code{mmrm}: refused.
+}
+\code{"refit"} refits the model on z-scored data with its random
+structure, the one approach that is well posed for a mixed model,
+since the marginal SD(y) has no unique decomposition across levels.
+The methods it replaces come with a \code{spicy_fallback} warning. The
+\eqn{\beta}{beta} rows take the reference distribution of their B
 rows, so B and \eqn{\beta}{beta} carry the same p-value, and a robust
 \code{vcov} is applied to the refit too. The variables of the fixed and
 random formulas are z-scored on the rows of the model. In the random
 terms, a covariate is divided by its SD without being centered, so
 that \code{(0 + x | g)}, \code{(x || g)}, \code{diag()} or \code{pdDiag} stay the model
-that was fitted. For \code{lme}, the
-covariates of \code{weights} and \code{correlation} keep their raw values, and a
-variance function of the fitted values (\code{varPower()} without \code{form})
-has no standardized refit. A formula with an inline
-transform (\code{log(x)}, \code{poly()}) cannot be refitted: the
-\eqn{\beta}{beta} rows are left out, with a warning; build the
-transformed column in \code{data} before fitting. Refused for \code{glmmTMB}
-with the ordinal family, whose outcome has no scale, and for
-\code{mmrm}, whose covariance would have to be estimated again on the
-z-scored data.}
-\item{\code{show_columns}}{\code{"partial_chi2"} is the Wald chi-square of each
-term, Type II by default and Type III under \code{partial_type = "III"}
-(the type SAS PROC MIXED and \code{lmerTest} report; the two agree for a
-model without interactions). It follows the robust \code{vcov} when one
-is set. For an \code{mmrm} fit the Type II test follows the convention of
-\code{car::Anova()}: a main effect is tested without the interactions
-that contain it. SAS computes its Type II otherwise, so the two
-differ for a main effect that enters an interaction; the Type III
-test reproduces the F of SAS PROC MIXED times its numerator df.
-\code{"partial_f"} is the Kenward-Roger F of each term of an \code{lmer} fit
-under \code{vcov = "kenward-roger"}, and is not defined otherwise. The
-variance-explained partials (\code{"partial_f2"}, \code{"partial_eta2"},
-\code{"partial_omega2"}) are not defined. The AME tokens are available for
-every engine of the table
-above except \code{glmmTMB} with the ordinal family or fitted by REML,
-whose fixed effects the AME cannot perturb; no column token is
-reserved to mixed models.}
-\item{\code{show_fit_stats}}{Four tokens belong to this family:
-\code{"n_groups"} (also used by GEE and \code{fixest} fits), \code{"icc"},
-\code{"r2_marginal"} and \code{"r2_conditional"}. See \emph{Fit statistics}.}
+that was fitted. For \code{lme}, the covariates of \code{weights} and
+\code{correlation} keep their raw values, and a variance function of the
+fitted values (\code{varPower()} without \code{form}) has no standardized
+refit. A formula with an inline transform (\code{log(x)}, \code{poly()}) cannot
+be refitted: the \eqn{\beta}{beta} rows are left out, with a warning;
+build the transformed column in \code{data} before fitting. The outcome of
+an ordinal \code{glmmTMB} fit has no scale, and the covariance of an
+\code{mmrm} fit would have to be estimated again on the z-scored data.}
+\item{\code{exponentiate}}{\itemize{
+\item \code{lmerMod}, \code{lme}, \code{gls}, \code{mmrm}: no effect, with a warning.
+\item \code{glmerMod}: \code{TRUE} gives OR / IRR (link).
+\item \code{glmmTMB}: \code{TRUE} gives the ratio of the link (IRR for count families, OR for ordinal logit).
+}}
+\item{\code{show_columns}}{Every class of the page takes \code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}. Beyond them:
+\itemize{
+\item \code{lmerMod}: \emph{Coefficient}: \code{"beta"}, \code{"df"} (lmerTest fit, or vcov CR0 to CR3 or kenward-roger). \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}, \code{"ame_df"} (lmerTest fit, or vcov CR0 to CR3 or kenward-roger). \emph{Test of each term}: \code{"partial_f"} (vcov kenward-roger), \code{"partial_chi2"}, \code{"partial_p"}. \emph{Collinearity}: \code{"vif"}.
+\item \code{glmerMod}: \emph{Coefficient}: \code{"beta"}. \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}. \emph{Test of each term}: \code{"partial_chi2"}, \code{"partial_p"}. \emph{Collinearity}: \code{"vif"}. \emph{Sample}: \code{"n_events"} (binomial).
+\item \code{glmmTMB}: \emph{Coefficient}: \code{"beta"} (not the ordinal family). \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"} (these 4: not the ordinal family or a REML fit). \emph{Test of each term}: \code{"partial_chi2"}, \code{"partial_p"}. \emph{Collinearity}: \code{"vif"}. \emph{Sample}: \code{"n_events"} (binomial).
+\item \code{lme}: \emph{Coefficient}: \code{"beta"}, \code{"df"}. \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}, \code{"ame_df"}. \emph{Test of each term}: \code{"partial_chi2"}, \code{"partial_p"}. \emph{Collinearity}: \code{"vif"}.
+\item \code{gls}: \emph{Coefficient}: \code{"df"}. \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}, \code{"ame_df"}. \emph{Collinearity}: \code{"vif"}.
+\item \code{mmrm}: \emph{Coefficient}: \code{"df"}. \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}, \code{"ame_df"}. \emph{Test of each term}: \code{"partial_chi2"}, \code{"partial_p"}. \emph{Collinearity}: \code{"vif"}.
+}
+A \code{df} given as a number fills \code{"df"} where the tests are z tests.
+\code{"partial_chi2"} is the Wald chi-square of each term, Type II by
+default and Type III under \code{partial_type = "III"} (the type SAS PROC
+MIXED and \code{lmerTest} report; the two agree for a model without
+interactions). It follows the robust \code{vcov} when one is set. For an
+\code{mmrm} fit the Type II test follows the convention of \code{car::Anova()}:
+a main effect is tested without the interactions that contain it. SAS
+computes its Type II otherwise, so the two differ for a main effect
+that enters an interaction; the Type III test reproduces the F of SAS
+PROC MIXED times its numerator df. \code{"partial_f"} is the Kenward-Roger
+F of each term. The variance-explained partials (\code{"partial_f2"},
+\code{"partial_eta2"}, \code{"partial_omega2"}) are not defined. The AME cannot
+perturb the fixed effects of a \code{glmmTMB} fit by REML or with the
+ordinal family.}
+\item{\code{show_fit_stats}}{The rows shown by default:
+\itemize{
+\item \code{lmerMod}, \code{lme}: \code{"nobs"}, \code{"n_groups"}, \code{"icc"}, \code{"r2_marginal"}, \code{"r2_conditional"}, \code{"aic"}, \code{"bic"}.
+\item \code{glmerMod}: \code{"nobs"}, \code{"n_groups"}, \code{"theta"} (negative binomial), \code{"icc"} (binomial or Poisson family), \code{"r2_marginal"}, \code{"r2_conditional"}, \code{"aic"}, \code{"bic"}.
+\item \code{glmmTMB}: \code{"nobs"}, \code{"n_groups"}, \code{"theta"} (NB2 family, no dispersion formula), \code{"delta"} (NB1 family, no dispersion formula), \code{"phi"} (beta family, no dispersion formula), \code{"icc"} (Gaussian, binomial or Poisson family, no zero-inflation or dispersion formula), \code{"r2_marginal"} (no ordinal or beta family, zero-inflation or dispersion formula), \code{"r2_conditional"} (no ordinal, beta or truncated family, zero-inflation or dispersion formula), \code{"aic"}, \code{"bic"}.
+\item \code{gls}: \code{"nobs"}, \code{"aic"}.
+\item \code{mmrm}: \code{"nobs"}, \code{"n_groups"}, \code{"aic"}, \code{"bic"}.
+}
+The other tokens are on \link{table_regression_tokens}.
+Four tokens belong to this family: \code{"n_groups"} (also used by GEE and
+\code{fixest} fits), \code{"icc"}, \code{"r2_marginal"} and \code{"r2_conditional"}. See
+\emph{Fit statistics}.}
+\item{\code{nested}}{\itemize{
+\item \code{lmerMod}, \code{glmerMod}: \code{TRUE} accepted.
+\item \code{glmmTMB}, \code{lme}, \code{gls}: \code{TRUE} accepted (maximum likelihood, or the same fixed effects).
+\item \code{mmrm}: \code{TRUE} accepted (model-based variance, by maximum likelihood or with the same fixed effects).
+}}
 }
 }
 
@@ -341,6 +385,37 @@ before spicy 0.15.0) or the AME of a typical group, with the random
 effects at zero (\code{"zero"}). In a linear mixed model the population-averaged AME
 is the AME at zero; with random intercepts only, the three are equal.
 The note of the table names the quantity.
+
+The population-averaged effect (Zeger, Liang & Albert 1988, p. 1051) is
+the quantity Stata's \code{margins} reports after \code{melogit}. It is the default
+(\code{ame_re = "marginal"}) of the classes that compute it: \code{glmer()},
+\code{glmer.nb()}, \code{lmer()}, \code{lme()}, and \code{glmmTMB()} without zero-inflation,
+hurdle, truncated or ordered family. A \code{glmmTMB()} fit with a
+zero-inflation part, a hurdle, truncated or ordered family keeps the
+conditional AME, as before. For each observation the integral has one
+dimension, whatever the random slopes and grouping factors, and is
+computed by Gauss-Hermite quadrature. The delta-method standard errors
+carry the uncertainty of the variance parameters as well as that of the
+fixed effects. Under \code{"conditional"} the estimated random effects are
+held fixed in the standard errors.
+
+The marginal AME suits questions about a population, such as the
+difference between groups in the share with an outcome (Agresti 2019,
+pp. 283-284); the conditional AME and the AME at zero describe the
+change within a group, the subject-specific effect (Zeger, Liang &
+Albert 1988, p. 1051). Both can be reported (Fitzmaurice, Laird & Ware
+2011, p. 485). The marginal AME depends on the assumption that the
+random effects are normal (Zeger, Liang & Albert 1988, p. 1054, give its
+closed forms under the log and probit links).
+
+The standard errors of the marginal AME need the Hessian of a \code{glmer()}
+fit, which \code{lme4} stores only below 10,000 observations: beyond, it is
+computed again, at about the cost of a second fit, unless the model is
+fitted with \code{control = glmerControl(calc.derivs = TRUE)}. Without that
+control, from 10,000 observations on, the standard errors of the
+coefficients, of the conditional AME and of the AME at zero of a
+\code{glmer()} fit come from an approximation that takes the variance
+parameters as known, and they can be a few percent smaller.
 
 Kenward-Roger inference. \code{vcov = "kenward-roger"} corrects the variance
 of the fixed effects of an \code{lmer} fit for the estimation of the variance
@@ -561,6 +636,9 @@ if (requireNamespace("lme4", quietly = TRUE)) {
 
 }
 \references{
+Agresti, A. (2019). \emph{An introduction to categorical data analysis}
+(3rd ed.). Wiley.
+
 Cameron, A.C. & Miller, D.L. (2015). A practitioner's guide to
 cluster-robust inference. \emph{Journal of Human Resources}, 50(2),
 317-372.
@@ -568,6 +646,9 @@ cluster-robust inference. \emph{Journal of Human Resources}, 50(2),
 Crainiceanu, C.M. & Ruppert, D. (2004). Likelihood ratio tests in
 linear mixed models with one variance component. \emph{Journal of the Royal
 Statistical Society B}, 66(1), 165-185.
+
+Fitzmaurice, G.M., Laird, N.M. & Ware, J.H. (2011). \emph{Applied
+longitudinal analysis} (2nd ed.). Wiley.
 
 Halekoh, U. & Højsgaard, S. (2014). A Kenward-Roger approximation and
 parametric bootstrap methods for tests in linear mixed models: The R
@@ -610,6 +691,10 @@ Verbeke, G. & Lesaffre, E. (1997). The effect of misspecifying
 the random-effects distribution in linear mixed models for
 longitudinal data. \emph{Computational Statistics & Data Analysis},
 23(4), 541-556.
+
+Zeger, S.L., Liang, K.-Y. & Albert, P.S. (1988). Models for
+longitudinal data: A generalized estimating equation approach.
+\emph{Biometrics}, 44(4), 1049-1060.
 }
 \seealso{
 \code{\link[=table_regression]{table_regression()}} for the arguments shared by all classes;

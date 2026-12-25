@@ -7,7 +7,7 @@
 #' precision (`y ~ x | z`) follows them as a `Precision` block.
 #'
 #' @section Usage:
-#' `r spicy:::.render_family_usage("Beta regression", c("vcov", "cluster", "exponentiate", "nested"))`
+#' `r spicy:::.render_family_usage("Beta regression")`
 #'
 #' The other arguments are documented in [table_regression()]; the values
 #' they take for beta regressions are listed below.
@@ -15,15 +15,22 @@
 #' @section Arguments:
 #' \describe{
 #'   \item{`show_components`}{`FALSE` omits the `Precision` block.}
-#'   \item{`exponentiate`}{OR under the logit mean link, exp(B) under the
-#'     log link. The `Precision` block stays on the scale of its link. The
-#'     probit and cloglog links are refused: their exponential is no
-#'     ratio for a beta model.}
-#'   \item{`vcov`, `cluster`}{`"classical"` and `"CR1"`. See *Standard
-#'     errors, degrees of freedom and intervals*.}
-#'   \item{`df`}{`Inf` or a number, and `"clusters"` under `"CR1"`.}
-#'   \item{`nested`}{`TRUE` compares nested fits by likelihood-ratio test.}
-#'   \item{`ci_method`}{`"wald"` only.}
+#'   \item{`vcov`, `cluster`}{`r spicy:::.render_family_arg("Beta regression", "vcov")`
+#'     See *Standard errors, degrees of freedom and intervals*.}
+#'   \item{`ci_method`}{`r spicy:::.render_family_arg("Beta regression", "ci_method")`}
+#'   \item{`df`}{`r spicy:::.render_family_arg("Beta regression", "df")`}
+#'   \item{`standardized`}{`r spicy:::.render_family_arg("Beta regression", "standardized")`}
+#'   \item{`exponentiate`}{`r spicy:::.render_family_arg("Beta regression", "exponentiate")`
+#'     OR is that of the logit mean link; the log link gives exp(B). The
+#'     `Precision` block stays on the scale of its link. The probit and
+#'     cloglog links are refused: their exponential is no ratio for a beta
+#'     model.}
+#'   \item{`show_columns`}{`r spicy:::.render_family_arg("Beta regression", "show_columns")`}
+#'   \item{`show_fit_stats`}{`r spicy:::.render_family_arg("Beta regression", "show_fit_stats")`
+#'     See *Fit statistics*.}
+#'   \item{`nested`}{`r spicy:::.render_family_arg("Beta regression", "nested")`
+#'     The test is the likelihood-ratio test, or a Wald test under
+#'     `vcov = "CR1"`.}
 #' }
 #'
 #' @section Engines:

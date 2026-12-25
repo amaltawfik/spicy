@@ -10,7 +10,7 @@
 #' units and the residual degrees of freedom.
 #'
 #' @section Usage:
-#' `r spicy:::.render_family_usage("Survey-weighted", c("vcov", "nested", "show_fit_stats"))`
+#' `r spicy:::.render_family_usage("Survey-weighted")`
 #'
 #' This family has no argument of its own. The other arguments are
 #' documented in [table_regression()]; the values they take for
@@ -18,18 +18,21 @@
 #'
 #' @section Arguments:
 #' \describe{
-#'   \item{`vcov`, `cluster`}{`"classical"` only, which here is the
-#'     design-based variance of the fit (Taylor linearization or
-#'     replicates). Clustering belongs in the design,
+#'   \item{`vcov`, `cluster`}{`r spicy:::.render_family_arg("Survey-weighted", "vcov")`
+#'     `"classical"` is here the design-based variance of the fit (Taylor
+#'     linearization or replicates). Clustering belongs in the design,
 #'     `survey::svydesign(ids = ~cluster, ...)`, not in the table call.}
-#'   \item{`nested`}{`FALSE` only. See *What is refused, and why*.}
-#'   \item{`show_fit_stats`}{By default `n` and `Weighted n`, with `AIC`
-#'     for `svyglm` and the number of events for `svycoxph`. On request,
-#'     `"eff_p"` and `"concordance"`; see *Fit statistics*.}
-#'   \item{`exponentiate`}{Odds or rate ratios for `svyglm` under the logit
-#'     or log link, odds ratios for `svyolr` (logit), hazard ratios for
-#'     `svycoxph`.}
-#'   \item{`standardized`}{Refused.}
+#'   \item{`ci_method`}{`r spicy:::.render_family_arg("Survey-weighted", "ci_method")`}
+#'   \item{`df`}{`r spicy:::.render_family_arg("Survey-weighted", "df")`}
+#'   \item{`standardized`}{`r spicy:::.render_family_arg("Survey-weighted", "standardized")`}
+#'   \item{`exponentiate`}{`r spicy:::.render_family_arg("Survey-weighted", "exponentiate")`
+#'     The ratio of `svyglm` is an OR under the logit link and an IRR under
+#'     the log link.}
+#'   \item{`show_columns`}{`r spicy:::.render_family_arg("Survey-weighted", "show_columns")`}
+#'   \item{`show_fit_stats`}{`r spicy:::.render_family_arg("Survey-weighted", "show_fit_stats")`
+#'     On request, `"eff_p"` and `"concordance"`; see *Fit statistics*.}
+#'   \item{`nested`}{`r spicy:::.render_family_arg("Survey-weighted", "nested")`
+#'     See *What is refused, and why*.}
 #' }
 #'
 #' @section Engines:

@@ -22,6 +22,15 @@ from the fitted model. The Cox model of a survey design,
   models,
   tau = NULL,
   at_time = NULL,
+  vcov = "classical",
+  cluster = NULL,
+  ci_method = c("wald", "profile", "boot_percentile", "hdi"),
+  df = NULL,
+  standardized = c("none", "refit", "posthoc", "basic", "smart", "pseudo"),
+  exponentiate = FALSE,
+  show_columns = NULL,
+  show_fit_stats = NULL,
+  nested = FALSE,
   ...  # the arguments of every class: see ?table_regression
 )
 }\if{html}{\out{</div>}}
@@ -45,8 +54,38 @@ the scale of the outcome; no default. Supplied while no
 risk-difference column is requested, it is an error.}
 }
 
-\strong{Column tokens of this family.} These \code{show_columns} tokens are
-defined for \code{coxph} and \code{survreg} fits only:
+The arguments shared with other classes take these values for survival
+models:
+\describe{
+\item{\code{vcov}, \code{cluster}}{\itemize{
+\item \code{coxph}: \code{"classical"}, \code{"CR0"}.
+\item \code{survreg}: \code{"classical"}, \code{"CR1"}.
+\item \code{cph}: \code{"classical"}, \code{"CR0"}; \code{"classical"} only without x = TRUE, y = TRUE.
+\item \code{flexsurvreg}: \code{"classical"} only.
+}
+See \emph{Standard errors, degrees of freedom and intervals}.}
+\item{\code{ci_method}}{\code{"wald"} only.}
+\item{\code{df}}{\itemize{
+\item \code{coxph}, \code{survreg}, \code{cph}: \code{Inf}, a number, \code{"clusters"} (vcov by clusters).
+\item \code{flexsurvreg}: \code{Inf}, a number.
+}}
+\item{\code{standardized}}{Refused.
+Standardized coefficients are not defined for these classes.}
+\item{\code{exponentiate}}{\itemize{
+\item \code{coxph}, \code{cph}: \code{TRUE} gives HR.
+\item \code{survreg}: \code{TRUE} gives TR (log-scale distributions).
+\item \code{flexsurvreg}: \code{TRUE} gives TR / HR (dist).
+}
+An exponentiated intercept is no ratio, and the note says what it
+estimates.}
+\item{\code{show_columns}}{Every class of the page takes \code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}. Beyond them:
+\itemize{
+\item \code{coxph}: \emph{Test of each term}: \code{"partial_chi2"}, \code{"partial_p"}. \emph{Collinearity}: \code{"vif"}. \emph{Sample}: \code{"n_events"} (right-censored without entry time). \emph{Survival estimands}: \code{"rmst"}, \code{"rmst_se"}, \code{"rmst_ci"}, \code{"rmst_p"}, \code{"risk_diff"}, \code{"risk_diff_se"}, \code{"risk_diff_ci"}, \code{"risk_diff_p"} (these 8: right-censored without entry time).
+\item \code{survreg}: \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}. \emph{Test of each term}: \code{"partial_chi2"}, \code{"partial_p"}. \emph{Collinearity}: \code{"vif"}. \emph{Survival estimands}: \code{"rmst"}, \code{"rmst_se"}, \code{"rmst_ci"}, \code{"rmst_p"}, \code{"risk_diff"}, \code{"risk_diff_se"}, \code{"risk_diff_ci"}, \code{"risk_diff_p"} (these 8: no strata).
+\item \code{cph}, \code{flexsurvreg}: \emph{Collinearity}: \code{"vif"}.
+}
+A \code{df} given as a number fills \code{"df"} where the tests are z tests.
+The tokens of this family:
 \itemize{
 \item \code{"rmst"}, \code{"rmst_se"}, \code{"rmst_ci"}, \code{"rmst_p"}: the RMST
 difference over \verb{[0, tau]}, its standard error, interval and
@@ -54,26 +93,20 @@ p-value. They need \code{tau}.
 \item \code{"risk_diff"}, \code{"risk_diff_se"}, \code{"risk_diff_ci"},
 \code{"risk_diff_p"}: the difference in cumulative incidence at
 \code{at_time}. They need \code{at_time}.
-\item \code{"n_events"}: the event counts as \code{events/total}, per factor level
-and as model totals on continuous rows, for right-censored \code{coxph}
-fits (and binary outcomes outside this family).
+\item \code{"n_events"}: the event counts as \code{events/total}, per factor
+level and as model totals on continuous rows.
+}}
+\item{\code{show_fit_stats}}{The rows shown by default:
+\itemize{
+\item \code{coxph}, \code{cph}: \code{"nobs"}, \code{"n_events"}, \code{"aic"}.
+\item \code{survreg}, \code{flexsurvreg}: \code{"nobs"}, \code{"aic"}.
 }
-
-The arguments shared with other classes take these values for survival
-models:
-\describe{
-\item{\code{vcov}, \code{cluster}}{\code{coxph} and \code{cph}: \code{"classical"} and \code{"CR0"}.
-\code{survreg}: \code{"classical"} and \code{"CR1"}. \code{flexsurvreg}: \code{"classical"}
-only. See \emph{Standard errors, degrees of freedom and intervals}.}
+The other tokens are on \link{table_regression_tokens}.
+\code{"n_events"} belongs to the Cox models, \code{"concordance"} to \code{coxph}.
+See \emph{Fit statistics}.}
+\item{\code{nested}}{\code{TRUE} accepted.}
 \item{\code{boot_n}}{The number of bootstrap replicates of the RMST and
 risk-difference columns, \code{1000L} by default.}
-\item{\code{exponentiate}}{Hazard ratios for Cox models, time ratios for
-the log-scale distributions of \code{survreg}. An exponentiated
-intercept is no ratio, and the note says what it estimates.}
-\item{\code{standardized}}{Refused: standardized coefficients are not
-defined for these classes.}
-\item{\code{show_fit_stats}}{\code{"n_events"} and \code{"concordance"} belong to
-the Cox models. See \emph{Fit statistics}.}
 }
 }
 

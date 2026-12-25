@@ -6,7 +6,7 @@
 #' the estimators of quantreg, which are not the sandwiches of an `lm()`.
 #'
 #' @section Usage:
-#' `r spicy:::.render_family_usage("Quantile", c("vcov", "cluster", "show_fit_stats"))`
+#' `r spicy:::.render_family_usage("Quantile")`
 #'
 #' This family has no argument of its own. The other arguments are
 #' documented in [table_regression()]; the values they take for quantile
@@ -14,16 +14,21 @@
 #'
 #' @section Arguments:
 #' \describe{
-#'   \item{`vcov`, `cluster`}{The estimators of quantreg: `"classical"`,
-#'     which is `"nid"`, `"iid"`, `"ker"`, `"rank"` and `"bootstrap"`.
-#'     `cluster` goes with `"bootstrap"` only. See *Standard errors, degrees
-#'     of freedom and intervals*.}
-#'   \item{`ci_method`}{`"wald"`, or `"boot_percentile"` under
-#'     `vcov = "bootstrap"`. `"profile"` is refused.}
-#'   \item{`df`}{`Inf`, a number or `"residual"`, and `"clusters"` under the
-#'     cluster bootstrap. Refused under `vcov = "rank"`.}
-#'   \item{`exponentiate`}{No effect, with a warning.}
-#'   \item{`nested`}{See *Hierarchical comparison*.}
+#'   \item{`vcov`, `cluster`}{`r spicy:::.render_family_arg("Quantile", "vcov")`
+#'     These are the estimators of quantreg. `cluster` goes with
+#'     `"bootstrap"` only. See *Standard errors, degrees of freedom and
+#'     intervals*.}
+#'   \item{`ci_method`}{`r spicy:::.render_family_arg("Quantile", "ci_method")`}
+#'   \item{`df`}{`r spicy:::.render_family_arg("Quantile", "df")`
+#'     A `df` is refused under `vcov = "rank"`, which has no standard error
+#'     to test.}
+#'   \item{`standardized`}{`r spicy:::.render_family_arg("Quantile", "standardized")`}
+#'   \item{`exponentiate`}{`r spicy:::.render_family_arg("Quantile", "exponentiate")`}
+#'   \item{`show_columns`}{`r spicy:::.render_family_arg("Quantile", "show_columns")`}
+#'   \item{`show_fit_stats`}{`r spicy:::.render_family_arg("Quantile", "show_fit_stats")`
+#'     See *Fit statistics*.}
+#'   \item{`nested`}{`r spicy:::.render_family_arg("Quantile", "nested")`
+#'     See *Hierarchical comparison*.}
 #' }
 #'
 #' @section Engines:

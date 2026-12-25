@@ -11,7 +11,7 @@
 #' on [table_regression_panel], with the other fits of their class.
 #'
 #' @section Usage:
-#' `r spicy:::.render_family_usage("Instrumental variables", c("vcov", "cluster", "show_fit_stats"))`
+#' `r spicy:::.render_family_usage("Instrumental variables")`
 #'
 #' This family has no argument of its own. The other arguments are
 #' documented in [table_regression()]; the values they take for
@@ -19,18 +19,19 @@
 #'
 #' @section Arguments:
 #' \describe{
-#'   \item{`vcov`, `cluster`}{`ivreg`: `"classical"`, `"HC0"`, `"HC1"`,
-#'     `"CR0"`-`"CR3"` and `"CR1S"`. `iv_robust`: `"classical"` only, the
-#'     variance the fit carries. See *Standard errors, degrees of freedom
-#'     and intervals*.}
-#'   \item{`df`}{`Inf`, a number or `"residual"` for both classes.
-#'     `"clusters"`, `G - 1`, for `ivreg` under a variance by clusters and
-#'     for an `iv_robust` fit with `clusters`, on its own clusters.}
-#'   \item{`show_fit_stats`}{The defaults of each class, and the
-#'     `"fixed_effects"`, `"within_r2"` and `"n_groups"` tokens; see *Fit
-#'     statistics*.}
-#'   \item{`exponentiate`}{No effect, with a warning.}
-#'   \item{`ci_method`}{`"wald"` only.}
+#'   \item{`vcov`, `cluster`}{`r spicy:::.render_family_arg("Instrumental variables", "vcov")`
+#'     See *Standard errors, degrees of freedom and intervals*.}
+#'   \item{`ci_method`}{`r spicy:::.render_family_arg("Instrumental variables", "ci_method")`}
+#'   \item{`df`}{`r spicy:::.render_family_arg("Instrumental variables", "df")`
+#'     `"clusters"` is `G - 1`, for `iv_robust` on the clusters of the fit.}
+#'   \item{`standardized`}{`r spicy:::.render_family_arg("Instrumental variables", "standardized")`}
+#'   \item{`exponentiate`}{`r spicy:::.render_family_arg("Instrumental variables", "exponentiate")`}
+#'   \item{`show_columns`}{`r spicy:::.render_family_arg("Instrumental variables", "show_columns")`}
+#'   \item{`show_fit_stats`}{`r spicy:::.render_family_arg("Instrumental variables", "show_fit_stats")`
+#'     An `iv_robust` fit with `fixed_effects =` has the `"fixed_effects"`,
+#'     `"within_r2"` and `"n_groups"` tokens. See *Fit statistics*.}
+#'   \item{`nested`}{`r spicy:::.render_family_arg("Instrumental variables", "nested")`
+#'     See *What is refused, and why*.}
 #' }
 #'
 #' @section Engines:

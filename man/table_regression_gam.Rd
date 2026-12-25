@@ -16,8 +16,12 @@ the smooth terms follow them as a \verb{Smooth terms (edf)} block.
   models,
   vcov = "classical",
   cluster = NULL,
+  ci_method = c("wald", "profile", "boot_percentile", "hdi"),
+  df = NULL,
+  standardized = c("none", "refit", "posthoc", "basic", "smart", "pseudo"),
   exponentiate = FALSE,
-  keep = NULL,
+  show_columns = NULL,
+  show_fit_stats = NULL,
   nested = FALSE,
   ...  # the arguments of every class: see ?table_regression
 )
@@ -31,21 +35,29 @@ models are listed below.
 \section{Arguments}{
 
 \describe{
-\item{\code{vcov}, \code{cluster}}{\code{"classical"}, which is the Bayesian posterior
-covariance mgcv reports, and \code{"CR1"}. See \emph{Standard errors, degrees
-of freedom and intervals}.}
-\item{\code{df}}{\code{Inf}, a number, \code{"residual"}, which is \code{n} less the
-effective degrees of freedom, and \code{"clusters"} under \code{"CR1"}. The
-rows of the smooth terms keep their own test.}
+\item{\code{vcov}, \code{cluster}}{\code{"classical"}, \code{"CR1"}; \code{"classical"} only for an mgcv extended family other than nb.
+\code{"classical"} is the Bayesian posterior covariance mgcv reports. See
+\emph{Standard errors, degrees of freedom and intervals}.}
+\item{\code{ci_method}}{\code{"wald"} only.}
+\item{\code{df}}{\code{Inf}, a number, \code{"residual"}, \code{"clusters"} (vcov by clusters).
+\code{"residual"} is \code{n} less the effective degrees of freedom. The rows
+of the smooth terms keep their own test.}
+\item{\code{standardized}}{Refused.}
+\item{\code{exponentiate}}{\code{TRUE} gives OR / IRR (link).}
+\item{\code{show_columns}}{\code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}, and beyond them: \emph{Coefficient}: \code{"df"} (estimated dispersion). \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}, \code{"ame_df"} (estimated dispersion).
+A \code{df} given as a number fills \code{"df"} where the tests are z tests.}
+\item{\code{show_fit_stats}}{The rows shown by default: \code{"nobs"}, \code{"theta"} (nb()), \code{"phi"} (betar()), \code{"pseudo_r2_tjur"} (binomial logit, binary outcome), \code{"pseudo_r2_mcfadden"} (binomial, Poisson, negative binomial), \code{"r2_deviance"} (Gaussian, Gamma, Tweedie), \code{"aic"} (not quasi).
+The other tokens are on \link{table_regression_tokens}.
+See \emph{Fit statistics}.}
+\item{\code{nested}}{\code{TRUE} accepted (change rows empty when the effective df grow by less than 1).
+The test is the likelihood-ratio test, or a Wald test under
+\code{vcov = "CR1"}. The note says that the likelihood-ratio test is
+approximate, on the difference in effective degrees of freedom.}
 \item{\code{keep}, \code{drop}}{The smooth terms are predictors and are not
 exempt: they match by their mgcv label (\code{"s(age)"}, \code{"te(bmi,ped)"}),
 and \code{drop = "^s\\\\("} removes the \verb{Smooth terms} block with its note.}
-\item{\code{p_adjust}}{The tests of the smooth terms join the family of the
-coefficients.}
-\item{\code{nested}}{\code{TRUE} compares nested fits by likelihood-ratio test.
-The note says that the test is approximate, on the difference in
-effective degrees of freedom.}
-\item{\code{ci_method}}{\code{"wald"} only.}
+\item{\code{p_adjust}}{The tests of the smooth terms join the family of
+the coefficients.}
 }
 }
 

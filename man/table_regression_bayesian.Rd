@@ -17,10 +17,15 @@ random effects as a block of rows, summarized from the draws.
 
 \if{html}{\out{<div class="sourceCode r">}}\preformatted{table_regression(
   models,
+  vcov = "classical",
+  cluster = NULL,
   ci_method = c("wald", "profile", "boot_percentile", "hdi"),
+  df = NULL,
   standardized = c("none", "refit", "posthoc", "basic", "smart", "pseudo"),
   exponentiate = FALSE,
   show_columns = NULL,
+  show_fit_stats = NULL,
+  nested = FALSE,
   ...  # the arguments of every class: see ?table_regression
 )
 }\if{html}{\out{</div>}}
@@ -33,18 +38,23 @@ models are listed below.
 \section{Arguments}{
 
 \describe{
-\item{\code{ci_method}}{The default gives the equal-tailed credible
-interval. \code{"hdi"} (Bayesian fits only) gives the highest-density
-interval instead, the shortest interval that holds \code{ci_level} of the
-posterior draws (Kruschke 2015), with the header \verb{95\% HDI}. Unlike
-the equal-tailed interval the HDI is not transformation-invariant,
-so under \code{exponentiate = TRUE} it is recomputed on the exponentiated
-draws rather than transformed. \code{"profile"} and \code{"boot_percentile"}
-are refused: a posterior has no profile likelihood and no bootstrap
+\item{\code{vcov}, \code{cluster}}{\code{"classical"} only (the posterior).
+The displayed uncertainty comes from the posterior draws. Model the
+clustering with group-level terms instead.}
+\item{\code{ci_method}}{\code{"wald"}, \code{"hdi"}.
+The default gives the equal-tailed credible interval. \code{"hdi"}
+(Bayesian fits only) gives the highest-density interval instead, the
+shortest interval that holds \code{ci_level} of the posterior draws
+(Kruschke 2015), with the header \verb{95\% HDI}. Unlike the equal-tailed
+interval the HDI is not transformation-invariant, so under
+\code{exponentiate = TRUE} it is recomputed on the exponentiated draws
+rather than transformed. \code{"profile"} and \code{"boot_percentile"} are
+refused: a posterior has no profile likelihood and no bootstrap
 replicates.}
-\item{\code{standardized}}{\code{"posthoc"}, \code{"basic"} and \code{"smart"}, for
-fixed-effects fits: \code{stan_glm}-style \code{stanreg} models and
-standard-formula \code{brm()} models, whose design matrix is recovered
+\item{\code{df}}{Refused (a posterior has no Wald test).}
+\item{\code{standardized}}{\code{"posthoc"}, \code{"basic"}, \code{"smart"} (these 3: fixed-effects fit).
+They apply to fixed-effects fits: \code{stan_glm}-style \code{stanreg} models
+and standard-formula \code{brm()} models, whose design matrix is recovered
 through \pkg{insight}. They are exact affine rescales of the
 link-scale summaries: the median, MAD SD and credible bounds all
 scale by the same positive SD ratio, and the beta stays on the link
@@ -54,21 +64,24 @@ frequentist \code{glm} convention. The scale factors do not depend on the
 engine, so the same model fitted with rstanarm or brms gets the same
 betas up to sampling noise. See \emph{What is refused, and why} for the
 other cases.}
-\item{\code{exponentiate}}{All quantities are computed from the
-exponentiated draws directly: the SE is the posterior MAD SD on the
-ratio scale, not a delta-method approximation.}
-\item{\code{show_columns}}{The group presets (\code{"all_b"}, ...) expand
-without the p-value and t columns. \code{"pd"} adds the probability of
-direction (Makowski et al. 2019), defined in the note. \code{"rhat"},
-\code{"ess_bulk"}, \code{"ess_tail"} and \code{"mcse"} add per-coefficient
-diagnostics in an all-Bayesian table; see \emph{Diagnostics}. \code{"p"} and
-\code{"ame_p"} have nothing to fill: refused as atomic tokens, dashed in
-a table that mixes Bayesian and other fits.}
-\item{\code{show_fit_stats}}{\code{"r2_bayes"}, \code{"elpd_loo"}, \code{"looic"} and
-\code{"waic"}. See \emph{Fit statistics}.}
-\item{\code{vcov}, \code{cluster}}{\code{"classical"} only: the displayed
-uncertainty comes from the posterior draws. Model the clustering
-with group-level terms instead.}
+\item{\code{exponentiate}}{\code{TRUE} gives the ratio of the link.
+All quantities are computed from the exponentiated draws directly:
+the SE is the posterior MAD SD on the ratio scale, not a delta-method
+approximation.}
+\item{\code{show_columns}}{Every class of the page takes \code{"b"}, \code{"se"} and \code{"ci"}. Beyond them: \emph{Coefficient}: \code{"beta"} (fixed-effects fit). \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}. \emph{Bayesian}: \code{"pd"}, \code{"rhat"}, \code{"ess_bulk"}, \code{"ess_tail"}, \code{"mcse"}.
+The group presets (\code{"all_b"}, ...) expand without the p-value and t
+columns. \code{"pd"} adds the probability of direction (Makowski et al.
+2019), defined in the note. \code{"rhat"}, \code{"ess_bulk"}, \code{"ess_tail"} and
+\code{"mcse"} add per-coefficient diagnostics in an all-Bayesian table;
+see \emph{Diagnostics}. \code{"p"} and \code{"ame_p"} have nothing to fill: refused
+as atomic tokens, dashed in a table that mixes Bayesian and other
+fits.}
+\item{\code{show_fit_stats}}{The rows shown by default: \code{"nobs"}, \code{"r2_bayes"}.
+The other tokens are on \link{table_regression_tokens}.
+On request, \code{"elpd_loo"}, \code{"looic"} and \code{"waic"}. See \emph{Fit
+statistics}.}
+\item{\code{nested}}{Refused.
+See \emph{What is refused, and why}.}
 }
 }
 
@@ -102,7 +115,9 @@ no likelihood-ratio line in the note.
 \strong{AME.} Draws-native: \code{\link[marginaleffects:avg_slopes]{marginaleffects::avg_slopes()}} computes the
 marginal effects per posterior draw, and the table reports their
 posterior median, MAD SD and credible interval (equal-tailed or HDI, as
-\code{ci_method} says).
+\code{ci_method} says). A multilevel fit takes the conditional AME
+(\code{ame_re}, described in \link{table_regression_mixed}), computed on the
+posterior draws.
 
 \strong{Fit statistics.} By default, \code{n} and the Bayesian R-squared; see
 \emph{Fit statistics}.

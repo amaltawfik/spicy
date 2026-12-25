@@ -20,7 +20,13 @@ on \link{table_regression_panel}, with the other fits of their class.
   models,
   vcov = "classical",
   cluster = NULL,
+  ci_method = c("wald", "profile", "boot_percentile", "hdi"),
+  df = NULL,
+  standardized = c("none", "refit", "posthoc", "basic", "smart", "pseudo"),
+  exponentiate = FALSE,
+  show_columns = NULL,
   show_fit_stats = NULL,
+  nested = FALSE,
   ...  # the arguments of every class: see ?table_regression
 )
 }\if{html}{\out{</div>}}
@@ -33,18 +39,30 @@ instrumental-variable models are listed below.
 \section{Arguments}{
 
 \describe{
-\item{\code{vcov}, \code{cluster}}{\code{ivreg}: \code{"classical"}, \code{"HC0"}, \code{"HC1"},
-\code{"CR0"}-\code{"CR3"} and \code{"CR1S"}. \code{iv_robust}: \code{"classical"} only, the
-variance the fit carries. See \emph{Standard errors, degrees of freedom
-and intervals}.}
-\item{\code{df}}{\code{Inf}, a number or \code{"residual"} for both classes.
-\code{"clusters"}, \code{G - 1}, for \code{ivreg} under a variance by clusters and
-for an \code{iv_robust} fit with \code{clusters}, on its own clusters.}
-\item{\code{show_fit_stats}}{The defaults of each class, and the
-\code{"fixed_effects"}, \code{"within_r2"} and \code{"n_groups"} tokens; see \emph{Fit
-statistics}.}
-\item{\code{exponentiate}}{No effect, with a warning.}
+\item{\code{vcov}, \code{cluster}}{\itemize{
+\item \code{ivreg}: \code{"classical"}, \code{"HC0"}, \code{"HC1"}, \code{"CR0"} to \code{"CR3"}, \code{"CR1S"}.
+\item \code{iv_robust}: \code{"classical"} only (the fit's own).
+}
+See \emph{Standard errors, degrees of freedom and intervals}.}
 \item{\code{ci_method}}{\code{"wald"} only.}
+\item{\code{df}}{\itemize{
+\item \code{ivreg}: \code{Inf}, a number, \code{"residual"}, \code{"clusters"} (vcov by clusters).
+\item \code{iv_robust}: \code{Inf}, a number, \code{"residual"}, \code{"clusters"} (fit by clusters).
+}
+\code{"clusters"} is \code{G - 1}, for \code{iv_robust} on the clusters of the fit.}
+\item{\code{standardized}}{Refused.}
+\item{\code{exponentiate}}{No effect, with a warning.}
+\item{\code{show_columns}}{Every class of the page takes \code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}. Beyond them: \emph{Coefficient}: \code{"df"}. \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}, \code{"ame_df"}. \emph{Collinearity}: \code{"vif"}.}
+\item{\code{show_fit_stats}}{The rows shown by default:
+\itemize{
+\item \code{ivreg}: \code{"nobs"}.
+\item \code{iv_robust}: \code{"fixed_effects"} (with fixed_effects =), \code{"nobs"}.
+}
+The other tokens are on \link{table_regression_tokens}.
+An \code{iv_robust} fit with \verb{fixed_effects =} has the \code{"fixed_effects"},
+\code{"within_r2"} and \code{"n_groups"} tokens. See \emph{Fit statistics}.}
+\item{\code{nested}}{Refused.
+See \emph{What is refused, and why}.}
 }
 }
 

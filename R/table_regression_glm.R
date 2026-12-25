@@ -22,7 +22,7 @@
 #' ([table_regression_tobit]).
 #'
 #' @section Usage:
-#' `r spicy:::.render_family_usage("Generalized linear", c("vcov", "cluster", "ci_method", "standardized", "exponentiate", "nested"))`
+#' `r spicy:::.render_family_usage("Generalized linear")`
 #'
 #' This family has no argument of its own. The other arguments are
 #' documented in [table_regression()]; the values they take for generalized
@@ -30,26 +30,28 @@
 #'
 #' @section Arguments:
 #' \describe{
-#'   \item{`vcov`, `cluster`}{`glm` and `glm.nb`: `"classical"`,
-#'     `"HC0"`-`"HC5"`, `"CR0"`-`"CR3"`, `"bootstrap"` and `"jackknife"`.
-#'     `Glm` and `lrm`: `"classical"` and `"CR0"`. The other classes:
-#'     `"classical"` only, the variance of the fit. See
-#'     *Standard errors, degrees of freedom and intervals*.}
-#'   \item{`ci_method`}{`"profile"` gives the profile-likelihood intervals
-#'     of a `glm`. The other classes refuse it: a `logistf` fit already
-#'     shows the profile intervals it computed.}
-#'   \item{`df`}{`Inf` or a number, except for `logistf`, `flic` and `flac`,
-#'     which take no `df`. `"residual"` for `glm`, `glm.nb`, `brglmFit`
-#'     and `Glm`; `"clusters"` for `glm`, `glm.nb`, `Glm` and `lrm` under a
-#'     variance by clusters.}
-#'   \item{`standardized`}{`glm`, `glm.nb` and `brglmFit`. The outcome is
-#'     not standardized, except under `"pseudo"`, which uses the latent
-#'     outcome of a binomial model and gives no value for another family.
-#'     See *Standardized coefficients* in [table_regression()].}
-#'   \item{`nested`}{`glm`, `glm.nb`, `Glm` and `lrm`. The added terms are
-#'     tested by a likelihood-ratio chi-square, or by an F when the
-#'     dispersion is estimated, and by a Wald test under a robust `vcov`.
-#'     See *Hierarchical (nested) model comparison* in
+#'   \item{`vcov`, `cluster`}{`r spicy:::.render_family_arg("Generalized linear", "vcov")`
+#'     `"classical"` alone is the variance of the fit. See *Standard errors,
+#'     degrees of freedom and intervals*.}
+#'   \item{`ci_method`}{`r spicy:::.render_family_arg("Generalized linear", "ci_method")`
+#'     `"profile"` gives the profile-likelihood intervals of a `glm`. A
+#'     `logistf` fit shows the profile intervals it computed under `"wald"`
+#'     too.}
+#'   \item{`df`}{`r spicy:::.render_family_arg("Generalized linear", "df")`}
+#'   \item{`standardized`}{`r spicy:::.render_family_arg("Generalized linear", "standardized")`
+#'     The outcome is not standardized, except under `"pseudo"`, which uses
+#'     the latent outcome of a binomial model and gives no value for another
+#'     family, with a warning. See *Standardized coefficients* in
+#'     [table_regression()].}
+#'   \item{`exponentiate`}{`r spicy:::.render_family_arg("Generalized linear", "exponentiate")`
+#'     See *Exponentiated coefficients*.}
+#'   \item{`show_columns`}{`r spicy:::.render_family_arg("Generalized linear", "show_columns")`}
+#'   \item{`show_fit_stats`}{`r spicy:::.render_family_arg("Generalized linear", "show_fit_stats")`
+#'     See *Fit statistics*.}
+#'   \item{`nested`}{`r spicy:::.render_family_arg("Generalized linear", "nested")`
+#'     The added terms are tested by a likelihood-ratio chi-square, or by an
+#'     F when the dispersion is estimated, and by a Wald test under a robust
+#'     `vcov`. See *Hierarchical (nested) model comparison* in
 #'     [table_regression()].}
 #' }
 #'

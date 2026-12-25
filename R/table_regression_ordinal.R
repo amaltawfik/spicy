@@ -48,33 +48,38 @@
 #' The arguments shared with other classes take these values for ordinal
 #' models:
 #' \describe{
-#'   \item{`vcov`, `cluster`}{`polr` and `clm`: `"classical"` and `"CR1"`.
-#'     A `clm` fit with a scale or nominal component, and `clmm`:
-#'     `"classical"` only. See *Standard errors, degrees of freedom and
-#'     intervals*.}
-#'   \item{`ci_method`}{`"wald"` or `"profile"` for `polr` and `clm`:
+#'   \item{`vcov`, `cluster`}{`r spicy:::.render_family_arg("Ordinal", "vcov")`
+#'     See *Standard errors, degrees of freedom and intervals*.}
+#'   \item{`ci_method`}{`r spicy:::.render_family_arg("Ordinal", "ci_method")`
 #'     `"profile"` uses `confint.polr()` or `confint.clm()` for the
 #'     predictor coefficients; the thresholds stay Wald. Only the bounds
-#'     change: the estimate, SE, statistic and p-value remain Wald. A
-#'     robust `vcov` takes precedence: its Wald intervals are used, with a
-#'     warning. `clmm` takes `"wald"` only.}
-#'   \item{`exponentiate`}{Odds ratios under the logit link. Under the
-#'     cloglog link, the displayed `HR` is `exp(-B)`, not `exp(B)`: the
-#'     cumulative parametrization `cloglog P(Y <= j) = zeta_j - xB` places
-#'     the hazard of the grouped event on `-B`, so `exp(B)` would be the
-#'     reciprocal of the hazard ratio. The CI endpoints are negated and
-#'     swapped accordingly, and the note states the convention. A cloglog
-#'     `clm` with `nominal =` terms refuses `exponentiate`, because
-#'     threshold-side coefficients have no covariate-HR reading. Other
-#'     links (probit, cauchit, loglog) refuse it. A `clmm` fit with the
-#'     cloglog link and a single random intercept refuses it too: on the
-#'     current `ordinal`, `clmm()` fits such a model with the loglog link,
-#'     and the reverse.}
-#'   \item{`standardized`}{Refused: an ordinal outcome has no scale to
-#'     standardize.}
-#'   \item{`show_columns`}{The AME tokens give one effect per category for
-#'     `polr`, `clm` and an ordinal `rms::lrm`; `clmm` refuses them.}
+#'     change: the estimate, SE, statistic and p-value remain Wald. A robust
+#'     `vcov` takes precedence: its Wald intervals are used, with a warning.}
+#'   \item{`df`}{`r spicy:::.render_family_arg("Ordinal", "df")`}
+#'   \item{`standardized`}{`r spicy:::.render_family_arg("Ordinal", "standardized")`
+#'     An ordinal outcome has no scale to standardize.}
+#'   \item{`exponentiate`}{`r spicy:::.render_family_arg("Ordinal", "exponentiate")`
+#'     Under the cloglog link, the displayed `HR` is `exp(-B)`, not
+#'     `exp(B)`: the cumulative parametrization
+#'     `cloglog P(Y <= j) = zeta_j - xB` places the hazard of the grouped
+#'     event on `-B`, so `exp(B)` would be the reciprocal of the hazard
+#'     ratio. The CI endpoints are negated and swapped accordingly, and the
+#'     note states the convention. A cloglog `clm` with `nominal =` terms
+#'     refuses `exponentiate`, because threshold-side coefficients have no
+#'     covariate-HR reading. Other links (probit, cauchit, loglog) refuse
+#'     it. A `clmm` fit with the cloglog link and a single random intercept
+#'     refuses it too: on the current `ordinal`, `clmm()` fits such a model
+#'     with the loglog link, and the reverse.}
+#'   \item{`show_columns`}{`r spicy:::.render_family_arg("Ordinal", "show_columns")`
+#'     The AME tokens give one effect per category, for an ordinal
+#'     `rms::lrm` too.}
+#'   \item{`show_fit_stats`}{`r spicy:::.render_family_arg("Ordinal", "show_fit_stats")`
+#'     See *Fit statistics*.}
+#'   \item{`nested`}{`r spicy:::.render_family_arg("Ordinal", "nested")`}
 #' }
+#'
+#' The values for `glmmTMB` fits with the ordinal family are on
+#' [table_regression_mixed].
 #'
 #' @section Engines:
 #' `r spicy:::.render_supported_models_md("Ordinal")`
