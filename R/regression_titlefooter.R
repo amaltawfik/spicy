@@ -1049,6 +1049,15 @@ build_ame_quantity_footer_block_from_frames <- function(
   )
 }
 
+# Whether `standardized = "refit"` or `"posthoc"` standardizes the outcome
+# of `fit`: a linear model (lm, a Gaussian mixed model or Bayesian fit)
+# yes, a generalized one no, nor a Gaussian glm() (standardize_glm()).
+.beta_scales_outcome <- function(fit) {
+  family <- tryCatch(stats::family(fit)$family, error = function(e) "gaussian")
+  identical(family, "gaussian") &&
+    (!inherits(fit, "glm") || inherits(fit, "stanreg"))
+}
+
 # The sentences of footer themes, ready for the paragraph of the general
 # note: the empty themes dropped, and a theme that gives one sentence per
 # model ("Model 1: ...." on a line of its own) run into the paragraph,
@@ -2530,28 +2539,6 @@ build_abbreviations_footer_block_from_frames <- function(
   } else {
     "ame"
   }
-  # The method of a standardized beta, and its dummy convention: five
-  # methods give visibly different betas (a dummy's refit beta is 0.247
-  # where its basic beta is 0.123 on the same fit). A disambiguation, kept
-  # under every rule: the gloss names the method by its formula.
-  beta_gloss <- switch(
-    standardized,
-    refit = spicy_str("note_beta_refit"),
-    posthoc = spicy_str("note_beta_posthoc"),
-    basic = spicy_str("note_beta_basic"),
-    smart = spicy_str("note_beta_smart"),
-    pseudo = spicy_str("note_beta_pseudo"),
-    NULL
-  )
-  # A method with no gloss of its own keeps the bare definition.
-  beta <- .abbr(
-    "beta",
-    term = if (is.null(beta_gloss)) {
-      spicy_str("abbrev_beta")
-    } else {
-      spicy_fmt("abbrev_beta_method", beta_gloss)
-    }
-  )
   # The test each model ran for its partial chi-squared: a likelihood-ratio
   # test for glm, coxph, survreg and polr, a Wald test for the mixed models
   # and under a robust variance (regression_partial.R), as the frame
@@ -2617,6 +2604,44 @@ build_abbreviations_footer_block_from_frames <- function(
       )
     })
   }
+  # The method of a standardized beta, and its dummy convention: five
+  # methods give visibly different betas (a dummy's refit beta is 0.247
+  # where its basic beta is 0.123 on the same fit). A disambiguation, kept
+  # under every rule: the gloss names the method by its formula. "refit"
+  # and "posthoc" standardize the outcome of a linear model and leave that
+  # of a generalized one on its scale: each has a gloss for both.
+  beta_keys <- switch(
+    standardized,
+    refit = c(xy = "note_beta_refit", x = "note_beta_refit_x"),
+    posthoc = c(xy = "note_beta_posthoc", x = "note_beta_posthoc_x"),
+    basic = c(xy = "note_beta_basic"),
+    smart = c(xy = "note_beta_smart"),
+    pseudo = c(xy = "note_beta_pseudo"),
+    NULL
+  )
+  beta_kind <- vapply(
+    frames,
+    function(f) {
+      if (!any(f$coefs$estimate_type %in% "beta")) {
+        NA_character_
+      } else if (
+        "x" %in% names(beta_keys) && !.beta_scales_outcome(attr(f, "fit"))
+      ) {
+        "x"
+      } else {
+        "xy"
+      }
+    },
+    character(1)
+  )
+  # A method with no gloss of its own keeps the bare definition.
+  beta <- per_model("beta", beta_kind, beta_keys, term = function(key) {
+    if (is.null(key)) {
+      spicy_str("abbrev_beta")
+    } else {
+      spicy_fmt("abbrev_beta_method", spicy_str(key))
+    }
+  })
   chi2_keys <- c(
     lrt = "abbrev_chi2_lrt",
     wald = "abbrev_chi2_wald",
@@ -2749,7 +2774,7 @@ build_abbreviations_footer_block_from_frames <- function(
         switch(
           tk,
           b = list(.reg_abbrev_b(f)),
-          beta = list(beta),
+          beta = beta,
           se = ,
           rmst_se = ,
           risk_diff_se = ,

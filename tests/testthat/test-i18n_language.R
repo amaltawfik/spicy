@@ -1529,6 +1529,83 @@ test_that("the Bayesian sampler and predictive-accuracy notes follow the languag
   )
 })
 
+test_that("the legend says the outcome of a glm is not standardized", {
+  skip_on_cran()
+  d <- transform(mtcars, cyl_f = factor(cyl), vs_f = factor(vs))
+  lin <- stats::lm(mpg ~ wt + cyl_f, data = d)
+  logit <- stats::glm(am ~ qsec + vs_f, data = d, family = binomial)
+  beta <- function(fit, method) {
+    table_regression(fit, show_columns = c("b", "beta"), standardized = method)
+  }
+  note <- function(fit, method) attr(beta(fit, method), "note")
+  refit_x <- "(\"refit\": numeric predictors z-scored, outcome not standardized, factor dummies on 0/1)"
+  posthoc_x <- "(\"posthoc\": B \u00D7 SD(X) for numeric predictors, B for factor dummies, outcome not standardized)"
+  expect_match(note(logit, "refit"), refit_x, fixed = TRUE)
+  expect_match(note(logit, "posthoc"), posthoc_x, fixed = TRUE)
+  expect_match(note(lin, "posthoc"), "SD(X)/SD(Y)", fixed = TRUE)
+  # What the note says is what the table computes.
+  co <- as_regression_frame(
+    logit,
+    standardized = "posthoc",
+    show_columns = c("b", "beta")
+  )$coefs
+  at <- function(type, term) {
+    co$estimate[co$estimate_type == type & co$term == term]
+  }
+  expect_equal(at("beta", "qsec"), at("B", "qsec") * stats::sd(d$qsec))
+  expect_equal(at("beta", "vs_f1"), at("B", "vs_f1"))
+  # Both in one table: one definition per model; one when the gloss of the
+  # method does not depend on it.
+  both <- note(list(lin, logit), "refit")
+  expect_match(both, nb("\u03B2 (Model 1) = standardized"), fixed = TRUE)
+  expect_match(both, "outcome and numeric predictors z-scored", fixed = TRUE)
+  expect_match(both, nb("\u03B2 (Model 2) = standardized"), fixed = TRUE)
+  expect_match(both, refit_x, fixed = TRUE)
+  expect_no_match(note(list(lin, logit), "basic"), "\u03B2 (", fixed = TRUE)
+  # Stacked, each definition names its panel.
+  stacked <- attr(
+    table_stack(A = beta(lin, "refit"), B = beta(logit, "refit")),
+    "note"
+  )
+  expect_match(
+    stacked,
+    nb("\u03B2 (A) = standardized coefficient (\"refit\": outcome"),
+    fixed = TRUE
+  )
+  expect_match(
+    stacked,
+    paste0(nb("\u03B2 (B) = standardized coefficient "), refit_x),
+    fixed = TRUE
+  )
+  withr::local_options(spicy.language = "fr")
+  expect_match(
+    note(logit, "refit"),
+    "centr\u00E9s-r\u00E9duits, variable d\u00E9pendante non standardis\u00E9e, ",
+    fixed = TRUE
+  )
+  expect_match(
+    note(logit, "posthoc"),
+    "B pour les indicatrices des facteurs, variable d\u00E9pendante non",
+    fixed = TRUE
+  )
+})
+
+test_that("a Gaussian mixed model standardizes its outcome, a logistic one not", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  d <- .class_fixture_data()
+  expect_true(.beta_scales_outcome(lme4::lmer(y ~ x + (1 | g), d)))
+  expect_false(.beta_scales_outcome(
+    lme4::glmer(yb ~ x + (1 | id), d, family = binomial)
+  ))
+  # A Gaussian glm() keeps its outcome; the class of a stan_glm() fit,
+  # which divides by SD(Y), comes with "glm" too.
+  gauss <- stats::glm(y ~ x, data = d)
+  expect_false(.beta_scales_outcome(gauss))
+  class(gauss) <- c("stanreg", class(gauss))
+  expect_true(.beta_scales_outcome(gauss))
+})
+
 test_that("the standardized-coefficient legend follows the language", {
   d <- transform(mtcars, cyl_f = factor(cyl))
   fit <- stats::lm(mpg ~ wt + cyl_f, data = d)

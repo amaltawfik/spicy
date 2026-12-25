@@ -1296,13 +1296,17 @@ table_stack <- function(
 }
 
 # The abbreviation items of each panel (`panels`, labelled `labels`) with
-# the term-level tests qualified by their panels when the panels define
-# one symbol by different tests: "F (A) = partial F statistic (Type II);
-# F (B) = partial Wald F statistic (Type II)", as the side-by-side table
-# names its models (build_abbreviations_footer_block_from_frames()). An
+# the term-level tests and the standardized coefficient qualified by their
+# panels when the panels define one symbol in different ways: "F (A) =
+# partial F statistic (Type II); F (B) = partial Wald F statistic (Type
+# II)", as the side-by-side table names its models (build_abbreviations_footer_block_from_frames()). An
 # item that already names its models (a panel of several models) is left
 # as it is.
-.qualify_partial_tests <- function(panels, labels, ids = c("chi2", "f")) {
+.qualify_partial_tests <- function(
+  panels,
+  labels,
+  ids = c("chi2", "f", "beta")
+) {
   bare <- function(it, id) {
     is.list(it) &&
       identical(it$id, id) &&
