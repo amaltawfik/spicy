@@ -76,7 +76,7 @@ See \emph{Hierarchical (nested) model comparison} in
    Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
    \code{glm} \tab \code{stats::glm()} \tab yes \tab OR / IRR / RR / MR / HR (link) \tab - \tab classical, HC0-HC5, CR0-CR3, bootstrap, jackknife \cr
    \code{negbin} \tab \code{MASS::glm.nb()} \tab yes \tab IRR \tab - \tab classical, HC0-HC5, CR0-CR3, bootstrap, jackknife \cr
-   \code{brglmFit} \tab \code{stats::glm(method = brglm2::brglmFit)} \tab yes \tab OR / IRR / RR / MR (link) \tab - \tab classical \cr
+   \code{brglmFit} \tab \code{stats::glm(method = brglm2::brglmFit)} \tab yes \tab OR / IRR / RR / MR / HR (link) \tab - \tab classical \cr
    \code{logistf} \tab \code{logistf::logistf()} \tab yes \tab OR \tab - \tab classical \cr
    \code{flic} \tab \code{logistf::flic()} \tab no \tab OR \tab - \tab classical \cr
    \code{flac} \tab \code{logistf::flac()} \tab yes \tab OR \tab - \tab classical \cr

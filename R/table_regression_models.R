@@ -59,7 +59,7 @@
       "brglmFit",
       "stats::glm(method = brglm2::brglmFit)",
       "yes",
-      "OR / IRR / RR / MR (link)",
+      "OR / IRR / RR / MR / HR (link)",
       "-"
     ),
     c(

@@ -396,3 +396,23 @@ test_that("partial_f, r2_deviance and the variance partials name the estimator",
     )
   }
 })
+
+test_that("the exponentiate cell of the registry names every ratio of a glm", {
+  skip_on_cran()
+  skip_if_not_installed("brglm2")
+  reg <- table_regression_models()
+  d <- br_data()
+  ratios <- function(fit) {
+    header <- as_regression_frame(fit, exponentiate = TRUE)$info$extras
+    header$exp_header
+  }
+  for (link in c("logit", "cloglog")) {
+    ref <- glm(y ~ x, family = binomial(link), data = d)
+    fit <- br_fit(d, formula = y ~ x, family = binomial(link))
+    expect_identical(ratios(fit), if (link == "logit") "OR" else "HR")
+    expect_identical(ratios(fit), ratios(ref))
+    for (cl in c("glm", "brglmFit")) {
+      expect_match(reg$exponentiate[reg$class == cl], ratios(fit), fixed = TRUE)
+    }
+  }
+})

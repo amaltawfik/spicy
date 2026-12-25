@@ -70,7 +70,7 @@ pooled when its fits are of one of these classes:
    Linear \tab \code{lm_robust} \tab \code{estimatr::lm_robust()} \tab yes \tab - \tab - \tab classical (the fit's own) \cr
    Generalized linear \tab \code{glm} \tab \code{stats::glm()} \tab yes \tab OR / IRR / RR / MR / HR (link) \tab - \tab classical, HC0-HC5, CR0-CR3, bootstrap, jackknife \cr
    Generalized linear \tab \code{negbin} \tab \code{MASS::glm.nb()} \tab yes \tab IRR \tab - \tab classical, HC0-HC5, CR0-CR3, bootstrap, jackknife \cr
-   Generalized linear \tab \code{brglmFit} \tab \code{stats::glm(method = brglm2::brglmFit)} \tab yes \tab OR / IRR / RR / MR (link) \tab - \tab classical \cr
+   Generalized linear \tab \code{brglmFit} \tab \code{stats::glm(method = brglm2::brglmFit)} \tab yes \tab OR / IRR / RR / MR / HR (link) \tab - \tab classical \cr
    Generalized linear \tab \code{logistf} \tab \code{logistf::logistf()} \tab yes \tab OR \tab - \tab classical \cr
    Generalized linear \tab \code{flic} \tab \code{logistf::flic()} \tab no \tab OR \tab - \tab classical \cr
    Generalized linear \tab \code{flac} \tab \code{logistf::flac()} \tab yes \tab OR \tab - \tab classical \cr
