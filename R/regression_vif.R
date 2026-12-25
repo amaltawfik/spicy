@@ -253,6 +253,7 @@
         reason = "a two-step fit has no covariance from a likelihood"
       ))
     }
+    fit <- .selection_fill_names(fit)
     at <- fit$param$index$betaO
     b <- stats::coef(fit)[at]
     d <- .selection_design(fit, "outcome", names(b))

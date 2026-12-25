@@ -932,3 +932,71 @@ test_that("inline() gives the group of a model shown as two equation groups", {
   )
   expect_no_match(conditionMessage(err), "column groups", fixed = TRUE)
 })
+
+test_that("a `start` that names some of its values leaves no row without a name", {
+  skip_on_cran()
+  skip_if_not_installed("sampleSelection")
+  set.seed(1)
+  n <- 600
+  d <- data.frame(x1 = rnorm(n), x2 = rnorm(n))
+  d$g <- factor(sample(c("a", "b", "c"), n, TRUE))
+  e1 <- rnorm(n)
+  e2 <- 0.5 * e1 + sqrt(0.75) * rnorm(n)
+  d$s <- d$x1 + e1 > 0
+  d$y <- d$x2 + e2
+  d$b <- factor(as.integer(d$y > 0))
+  d$yt <- d$x2 + d$s + e2
+  shape <- function(fit) {
+    df <- as.data.frame(table_regression(fit, output = "data.frame"))
+    df[c("variable", "label", "level", ".row_role")]
+  }
+  fit <- function(outcome, start = NULL) {
+    sampleSelection::selection(s ~ x1 + g, outcome, data = d, start = start)
+  }
+  # The idiom of a start made of two fits: "sigma" and "rho" have no name.
+  probit <- glm(s ~ x1 + g, binomial("probit"), d)
+  ols <- lm(y ~ x2 + g, d, subset = s)
+  half <- fit(y ~ x2 + g, c(coef(probit), coef(ols), 1, 0))
+  expect_true("" %in% names(coef(half)))
+  want <- shape(fit(y ~ x2 + g))
+  expect_gt(nrow(want), 0L)
+  expect_identical(shape(half), want)
+  # The coefficients of the two equations without a name.
+  st <- c(unname(c(coef(probit), coef(ols))), sigma = 1, rho = 0)
+  bare <- fit(y ~ x2 + g, st)
+  expect_identical(shape(bare), want)
+  fr <- as_regression_frame(bare)
+  expect_equal(
+    fr$coefs$estimate[fr$coefs$term == "outcome: x2"],
+    unname(coef(bare)[6L]),
+    tolerance = 1e-10
+  )
+  expect_no_warning(
+    vif <- table_regression(
+      bare,
+      show_columns = c("b", "vif"),
+      output = "data.frame"
+    )
+  )
+  expect_true(any(is.finite(vif[["Outcome: VIF"]])))
+  # A binary outcome (no sigma) and the treatment-effects model.
+  ref <- fit(b ~ x2)
+  st <- coef(ref)
+  names(st)[7L] <- ""
+  expect_identical(shape(fit(b ~ x2, st)), shape(ref))
+  treat <- function(start = NULL) {
+    sampleSelection::treatReg(s ~ x1, yt ~ s + x2, data = d, start = start)
+  }
+  ref <- treat()
+  st <- coef(ref)
+  names(st)[3:7] <- ""
+  expect_identical(shape(treat(st)), shape(ref))
+  # No design to read the names from: refused, with the remedy.
+  bare$termsO <- NULL
+  bare$call$outcome <- as.name("gone")
+  expect_error(
+    table_regression(bare),
+    "have no name.*name for every value of `start`",
+    class = "spicy_unsupported"
+  )
+})

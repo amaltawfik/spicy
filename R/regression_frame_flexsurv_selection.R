@@ -383,6 +383,7 @@ as_regression_frame.selection <- function(
   .selection_refuse_zero_weights(fit)
   .selection_refuse_two_step_without_lm(fit)
   .selection_warn_ignored_subset(fit)
+  fit <- .selection_fill_names(fit)
 
   # summary() once: on a fit that did not converge each call raises its
   # own "NaNs produced".
@@ -657,6 +658,38 @@ as_regression_frame.selection <- function(
 }
 
 
+# A fit by maximum likelihood names its coefficients after `start`, which
+# selection() names itself only when it has no name at all: with
+# `start = c(coef(probit), coef(ols), 1, 0)` the last two are "". The blank
+# names are those of the design of each equation and of the error terms.
+.selection_fill_names <- function(fit) {
+  nm <- names(fit$estimate)
+  if (is.null(nm) || all(nzchar(nm))) {
+    return(fit)
+  }
+  index <- fit$param$index
+  own <- nm
+  own[index$errTerms] <- names(index$errTerms)
+  for (eq in c("selection", "outcome")) {
+    i <- index[[c(selection = "betaS", outcome = "betaO")[[eq]]]]
+    own[i] <- names(.selection_design(fit, eq, nm[i])$coefficients) %||% nm[i]
+  }
+  nm <- ifelse(nzchar(nm), nm, own)
+  if (!all(nzchar(nm))) {
+    spicy_abort(
+      c(
+        "Some coefficients of this `selection` fit have no name.",
+        "x" = "It takes them from `start`, which names only some of its values.",
+        "i" = "Refit the model with a name for every value of `start`, or none."
+      ),
+      class = "spicy_unsupported"
+    )
+  }
+  names(fit$estimate) <- nm
+  fit
+}
+
+
 .check_sampleSelection_available <- function() {
   .spicy_require("sampleSelection", "A selection fit")
 }
@@ -740,8 +773,9 @@ as_regression_frame.selection <- function(
 # the frame of heckit(), the environment of the terms of its second-step
 # lm() (mfS, mfO). Else the data are those the AME guard finds
 # (.ame_model_data()). Kept only when the design rebuilt from them gives
-# back the coefficient names of the equation exactly; NULL otherwise, and
-# the rows keep their coefficient names.
+# back the coefficient names of the equation exactly, the blank ones aside
+# (.selection_fill_names()); NULL otherwise, and the rows keep their
+# coefficient names.
 .selection_design <- function(fit, eq, cf_names) {
   trms <- .selection_equation_terms(fit, eq)
   if (is.null(trms)) {
@@ -768,9 +802,14 @@ as_regression_frame.selection <- function(
           mf <- stats::model.frame(trms, data = mf)
         }
         mm <- stats::model.matrix(trms, mf)
-        if (!identical(colnames(mm), cf_names)) {
+        blank <- !nzchar(cf_names)
+        if (
+          ncol(mm) != length(cf_names) ||
+            !identical(colnames(mm)[!blank], cf_names[!blank])
+        ) {
           stop("no match")
         }
+        cf_names <- colnames(mm)
         xlev <- stats::.getXlevels(trms, mf)
         lgl <- names(mf)[vapply(mf, is.logical, logical(1))]
         for (v in intersect(lgl, attr(trms, "term.labels"))) {
