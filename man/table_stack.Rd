@@ -95,52 +95,14 @@ renamed with a warning (class \code{spicy_renamed_sheet}) that names the
 sheet written. A file open in Excel cannot be written: close it
 first.}
 
-\item{clipboard_delim}{Field delimiter for
-\code{output = "clipboard"}. Default \code{"\\t"} (tab-separated, pastes
-cleanly into Excel / Google Sheets / Word). The clipboard
-payload mirrors the Excel layout (title row, spanner row,
-header, body, footer note) but is plain text: horizontal
-rules, cell merging, decimal alignment and the monospace font
-cannot be encoded in delimited text and are therefore absent
-from the paste. A cell holding the delimiter itself (a label
-with a comma under \code{clipboard_delim = ","}, or any number under
-\code{decimal_mark = ","}), a double quote or a line break is quoted
-RFC 4180-style, so the grid survives whatever delimiter you
-choose.
+\item{clipboard_delim}{Field delimiter for \code{output = "clipboard"}.
+Default \code{"\\t"} (tab-separated, pastes cleanly into Excel / Google Sheets
+/ Word). See \emph{Clipboard and Word files} in \code{\link[=table_regression]{table_regression()}}.}
 
-Paste behavior by target:
-\itemize{
-\item \strong{Excel / Google Sheets:} numerics are auto-detected and
-right-aligned; text cells stay left-aligned. (P-values such
-as \code{.005} get re-parsed as \code{0.005} by Excel's auto-format.
-To preserve the APA leading-zero-dropped display, prefer
-\code{output = "excel"}.)
-\item \strong{Word:} the paste is converted to a Word table; all
-cells start left-aligned. Apply a Table Style
-(Insert > Table > Design) for APA-style borders, and
-set right-alignment on numeric columns
-(Layout > Align Right). For a self-contained Word file
-with borders and alignment pre-applied, use
-\code{output = "word"} instead.
-}}
-
-\item{word_path}{File path for \code{output = "word"}, ending in
-\code{".docx"}, in a directory that exists. Default
-\code{NULL} (required when \code{output = "word"}). The Word table inherits
-the flextable styling (the font of
-\code{flextable::set_flextable_defaults()}, APA borders, decimal-aligned
-numerics) and adds Word-specific features: an auto-numbered
-caption ("Table 1: ...", "Table 2: ...") via Word's \code{SEQ}
-field so multiple \code{table_regression()} calls in one document
-number consecutively; a re-printed header row on each page break;
-row split prevention so a single coefficient row never wraps
-across two pages; and an APA-styled note line (\verb{*Note.*} italic
-prefix per APA Manual 7 §7.14).
-
-\strong{R Markdown / Quarto:} for embedded use, prefer \code{output = "flextable"}
-(returns the flextable object that knits to docx/HTML/PDF natively).
-\code{output = "word"} writes a standalone .docx file, suited to scripted
-exports rather than chunk-level rendering.}
+\item{word_path}{File path for \code{output = "word"}, ending in \code{".docx"}, in
+a directory that exists. Default \code{NULL} (required when
+\code{output = "word"}). See \emph{Clipboard and Word files} in
+\code{\link[=table_regression]{table_regression()}}.}
 
 \item{word_template}{Optional path to a custom .docx file used as the
 template for \code{output = "word"}. The template's header, footer,
