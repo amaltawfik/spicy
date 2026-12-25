@@ -960,3 +960,28 @@ test_that("lm() and brms share the rows of an interaction", {
     expect_setequal(td$term[td$model_id != brms_id], names(coef(ols)))
   }
 })
+
+test_that("tidy() keeps every row of a brms fit beside a selection model", {
+  skip_on_cran()
+  skip_if_not_installed("sampleSelection")
+  fit <- .fit_brms_interaction()
+  d <- fit$data
+  set.seed(3)
+  d$z <- stats::rnorm(nrow(d))
+  d$s <- as.integer(d$z + stats::rnorm(nrow(d)) > -0.4)
+  sel <- sampleSelection::selection(s ~ z, y ~ x * dose + dose * sex, data = d)
+  own <- rownames(brms::fixef(fit))
+  own[own == "Intercept"] <- "(Intercept)"
+  for (order in list(NULL, c("sex", "dose"))) {
+    expect_warning(
+      tab <- table_regression(
+        list(sel, fit),
+        show_columns = "b",
+        order = order
+      ),
+      class = "spicy_bayes_diagnostics"
+    )
+    td <- broom::tidy(tab)
+    expect_setequal(td$term[td$model_id == "M2"], own)
+  }
+})

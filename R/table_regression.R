@@ -4992,7 +4992,15 @@ table_regression <- function(
     if (sel_mixed) {
       bare <- ifelse(ca$model_id %in% exploded_ids, bare, ca$term)
     }
-    kept <- bare %in% unique(aligned$coefs_aligned$term)
+    # A row the display keys as another model names it (a brms level) is
+    # kept under its own name, and takes the place of that key.
+    keys <- aligned$coef_terms
+    seen <- unique(aligned$coefs_aligned$term)
+    kept <- bare %in%
+      c(seen, .reg_coef_terms(aligned$coefs_aligned, keys))
+    keyed <- match(bare, keys$name)
+    keyed[bare %in% seen] <- NA
+    bare[!is.na(keyed)] <- keys$key[keyed[!is.na(keyed)]]
     ad$coefs_aligned <- ca[kept, , drop = FALSE]
     # The rows in the order the display took under `order`.
     if (!is.null(order)) {
