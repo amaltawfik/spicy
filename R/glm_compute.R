@@ -1094,10 +1094,11 @@ compute_partial_f_for_term <- function(
   )
 }
 
-# compute_glm_type2_lrt(), or NULL when a refit stops on an error, whose
-# message `on_fail` gets in the words of `.ml_refit_without()`.
+# compute_glm_type2_lrt(), or NULL when the term has no test: `on_fail`
+# gets the reason, which for a refit that stops on an error is its message
+# in the words of `.ml_refit_without()`.
 .glm_term_lrt <- function(fit, term_label, type, on_fail) {
-  tryCatch(
+  out <- tryCatch(
     suppressWarnings(compute_glm_type2_lrt(fit, term_label, type)),
     error = function(e) {
       on_fail(sprintf(
@@ -1107,6 +1108,11 @@ compute_partial_f_for_term <- function(
       NULL
     }
   )
+  if (!is.null(out$reason)) {
+    on_fail(out$reason)
+    return(NULL)
+  }
+  out
 }
 
 # The dispersion summary() estimates, without its warnings (zero prior
@@ -1224,7 +1230,8 @@ compute_glm_type2_lrt <- function(fit, term_label, type = "II") {
   }
   df1 <- augmented$rank - base$rank
   if (!is.finite(df1) || df1 < 1L) {
-    return(NULL)
+    # The other columns of the design span those of the term.
+    return(list(reason = .partial_no_coef_reason))
   }
   chi2 <- if (identical(fit$family$family, "gaussian")) {
     n * log(base$dev / n) - n * log(augmented$dev / n)

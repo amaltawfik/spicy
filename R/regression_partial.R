@@ -523,6 +523,23 @@
   )
 }
 
+# The reason of a term whose columns the other terms span (`z = 2 * x`
+# beside `x`): the model without it is the same model.
+.partial_no_coef_reason <-
+  "the refit without it changes no estimable coefficient"
+
+# TRUE when the other terms of its Type II pair span the columns of
+# `term_label` in the design `mm`.
+.term_in_other_columns <- function(fit, mm, term_label) {
+  masks <- type2_nested_column_masks(
+    stats::terms(fit),
+    attr(mm, "assign"),
+    term_label
+  )
+  qr(mm[, masks$keep_with, drop = FALSE])$rank ==
+    qr(mm[, masks$keep_base, drop = FALSE])$rank
+}
+
 # ---- Public-internal entry point ------------------------------------------
 
 extract_partial_effect_rows <- function(
@@ -598,7 +615,8 @@ extract_partial_effect_rows <- function(
   # Factor coefs (k-1 dummies) and interaction coefs (multi-df) all
   # share the same partial F-test, so caching by term avoids duplicate
   # nested-refit + uniroot() work.
-  unique_term_idx <- unique(assign_idx[assign_idx != 0L])
+  # An aliased coefficient has no estimate: its dash is not a test undone.
+  unique_term_idx <- unique(assign_idx[assign_idx != 0L & !is.na(cf)])
   cache <- setNames(
     vector("list", length(unique_term_idx)),
     as.character(unique_term_idx)
@@ -611,6 +629,14 @@ extract_partial_effect_rows <- function(
       with_ci = with_ci,
       type = .partial_type_in_force()
     )
+    if (is.null(eff) && .term_in_other_columns(fit, mm, term_labels[k])) {
+      .warn_partial_undefined(
+        "partial F",
+        term_labels[k],
+        .partial_no_coef_reason,
+        model_id
+      )
+    }
     # Under a robust variance the partial F is the Wald F of that
     # variance, W / q, as `car::Anova(vcov. = )` reports it; its p-value
     # follows the coefficient tests (.align_wald_f_rows()). The
@@ -963,7 +989,8 @@ extract_partial_test_rows_glm <- function(
 
   factor_meta <- detect_factor_term_meta(fit)
 
-  unique_term_idx <- unique(assign_idx[assign_idx != 0L])
+  # An aliased coefficient has no estimate: its dash is not a test undone.
+  unique_term_idx <- unique(assign_idx[assign_idx != 0L & !is.na(cf)])
   cache <- setNames(
     vector("list", length(unique_term_idx)),
     as.character(unique_term_idx)
@@ -1617,9 +1644,7 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
   df <- .ml_n_estimated(with$fit) - .ml_n_estimated(base$fit)
   chi2 <- 2 * (ll_with - ll_base)
   if (!is.finite(chi2) || !isTRUE(df >= 1)) {
-    return(list(
-      reason = "the refit without it changes no estimable coefficient"
-    ))
+    return(list(reason = .partial_no_coef_reason))
   }
   # Rounding of the optimizers: 1e-6 of the log-likelihood.
   if (chi2 < -1e-6 * max(1, abs(ll_with))) {

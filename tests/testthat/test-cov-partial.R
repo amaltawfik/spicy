@@ -58,12 +58,16 @@ test_that("lm with a singular coef skips the NA term but keeps valid terms", {
   m <- lm(mpg ~ wt + hp + hp2, data = d)
   expect_true(any(is.na(stats::coef(m)))) # confirm the singular setup
 
-  out <- spicy:::extract_partial_effect_rows(
-    fit = m,
-    ci_level = 0.95,
-    show_columns = c("partial_f2"),
-    model_id = "M1",
-    outcome = "mpg"
+  expect_warning(
+    out <- spicy:::extract_partial_effect_rows(
+      fit = m,
+      ci_level = 0.95,
+      show_columns = c("partial_f2"),
+      model_id = "M1",
+      outcome = "mpg"
+    ),
+    "of `hp` in model M1 is not computed",
+    class = "spicy_undefined_stat"
   )
   expect_gt(nrow(out), 0L)
   # The aliased coefficient never appears as a partial-effect term.
@@ -78,12 +82,16 @@ test_that("lm with every term aliased/failed returns empty", {
   d <- mtcars
   d$hp2 <- d$hp * 2
   m <- lm(mpg ~ hp + hp2, data = d)
-  out <- spicy:::extract_partial_effect_rows(
-    fit = m,
-    ci_level = 0.95,
-    show_columns = c("partial_f2"),
-    model_id = "M1",
-    outcome = "mpg"
+  expect_warning(
+    out <- spicy:::extract_partial_effect_rows(
+      fit = m,
+      ci_level = 0.95,
+      show_columns = c("partial_f2"),
+      model_id = "M1",
+      outcome = "mpg"
+    ),
+    "of `hp` in model M1 is not computed",
+    class = "spicy_undefined_stat"
   )
   expect_s3_class(out, "data.frame")
   expect_identical(nrow(out), 0L)
@@ -127,12 +135,16 @@ test_that("glm partial_chi2 path skips a singular coef but keeps valid terms", {
   g <- glm(am ~ wt + hp + hp2, data = d, family = binomial)
   expect_true(any(is.na(stats::coef(g))))
 
-  out <- spicy:::extract_partial_effect_rows(
-    fit = g,
-    ci_level = 0.95,
-    show_columns = c("partial_chi2"),
-    model_id = "M1",
-    outcome = "am"
+  expect_warning(
+    out <- spicy:::extract_partial_effect_rows(
+      fit = g,
+      ci_level = 0.95,
+      show_columns = c("partial_chi2"),
+      model_id = "M1",
+      outcome = "am"
+    ),
+    "of `hp` in model M1 is not computed",
+    class = "spicy_undefined_stat"
   )
   expect_gt(nrow(out), 0L)
   expect_true(all(out$estimate_type == "partial_chi2"))
@@ -473,5 +485,45 @@ test_that("glm partial_chi2 is contrast-invariant under interactions", {
     # invariance holds to that numeric precision, not to 1e-10.
     expect_equal(out_treat$chi2, out_sum$chi2, tolerance = 1e-6)
     expect_identical(out_treat$df, out_sum$df)
+  }
+})
+
+# ---- A term the other columns span -----------------------------------------
+
+test_that("a term spanned by an aliased one has an empty cell and a reason", {
+  skip_on_cran()
+  set.seed(1)
+  d <- data.frame(x = rnorm(200), w = rnorm(200))
+  d$z <- 2 * d$x
+  d$y <- d$x + 0.2 * d$w + rnorm(200)
+  d$yb <- rbinom(200, 1, plogis(0.5 * d$x))
+  cases <- list(
+    list(glm(yb ~ x + z + w, binomial, d), "partial_chi2", "chi-squared"),
+    list(glm(y ~ x + z + w, gaussian, d), "partial_f", "F"),
+    list(lm(y ~ x + z + w, d), "partial_f", "F"),
+    list(lm(y ~ x + z + w, d), "partial_eta2", "F")
+  )
+  for (case in cases) {
+    said <- character()
+    tbl <- withCallingHandlers(
+      table_regression(
+        case[[1L]],
+        show_columns = c("b", case[[2L]]),
+        output = "data.frame"
+      ),
+      spicy_undefined_stat = function(w) said <<- c(said, conditionMessage(w)),
+      warning = function(w) invokeRestart("muffleWarning")
+    )
+    # One warning, for `x`: the aliased `z` has no estimate to test.
+    expect_length(said, 1L)
+    expect_match(
+      said,
+      sprintf("The partial %s of `x` in model M1 is not computed", case[[3L]]),
+      fixed = TRUE
+    )
+    expect_match(said, "changes no estimable coefficient", fixed = TRUE)
+    stat <- tbl[[setdiff(names(tbl), c(names(tbl)[1:4], "B"))[1L]]]
+    expect_true(is.na(stat[tbl$variable == "x"]))
+    expect_true(is.finite(stat[tbl$variable == "w"]))
   }
 })
