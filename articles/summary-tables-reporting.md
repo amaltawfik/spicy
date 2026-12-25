@@ -1044,7 +1044,7 @@ tab |>
 
 [TABLE]
 
-Categorical table by education {#tinytable_srur0oz0tqizhs1zj4uo .table
+Categorical table by education {#tinytable_odq0sebb6blqbvqs28cs .table
 .tinytable style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 

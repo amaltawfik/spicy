@@ -22,7 +22,15 @@ their dispersion rows are described below.
     table_regression(
       models,
       show_components = TRUE,
+      vcov = "classical",
+      cluster = NULL,
+      ci_method = c("wald", "profile", "boot_percentile", "hdi"),
+      df = NULL,
+      standardized = c("none", "refit", "posthoc", "basic", "smart", "pseudo"),
       exponentiate = FALSE,
+      show_columns = NULL,
+      show_fit_stats = NULL,
+      nested = FALSE,
       ...  # the arguments of every class: see ?table_regression
     )
 
@@ -44,23 +52,53 @@ the values they take for count models are listed below.
 The arguments shared with other classes take these values for count
 models:
 
-- `exponentiate`:
-
-  Rate ratios for the count rows. A zero component is exponentiated only
-  when its link makes the result an odds ratio (the logit zero
-  components). Probit, cauchit and cloglog zero links, and count-type
-  hurdle zero parts, stay on the link scale, and the note says so.
-
 - `vcov`, `cluster`:
 
-  Poisson and geometric `zeroinfl` and `hurdle` fits: `"classical"` and
-  `"CR1"`. A fit with a negative-binomial part: `"classical"` only.
-  `glmmTMB`: `"classical"`, `"CR0"` and `"CR1"`. See *Standard errors,
-  degrees of freedom and intervals*.
+  `"classical"`, `"CR1"`; `"classical"` only for a negative-binomial
+  part. See *Standard errors, degrees of freedom and intervals*.
+
+- `ci_method`:
+
+  `"wald"` only.
+
+- `df`:
+
+  `Inf`, a number, `"clusters"` (vcov by clusters).
+
+- `standardized`:
+
+  Refused.
+
+- `exponentiate`:
+
+  `TRUE` gives IRR (count) + OR (logit zero part). The count rows are
+  rate ratios. A zero component is exponentiated only when its link
+  makes the result an odds ratio (the logit zero components). Probit,
+  cauchit and cloglog zero links, and count-type hurdle zero parts, stay
+  on the link scale, and the note says so.
+
+- `show_columns`:
+
+  Every class of the page takes `"b"`, `"se"`, `"ci"`, `"t"`, `"p"` and
+  `"p_adj"`. Beyond them: *Marginal effects*: `"ame"`, `"ame_se"`,
+  `"ame_ci"`, `"ame_p"`. *Collinearity*: `"vif"`. A `df` given as a
+  number fills `"df"` where the tests are z tests. The AME is that of
+  the overall expected count; see *What the table shows*.
 
 - `show_fit_stats`:
 
-  The dispersion rows below.
+  The rows shown by default: `"nobs"`, `"theta"` (negative binomial),
+  `"aic"`. The other tokens are on
+  [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
+  The dispersion rows are described under *Fit statistics*.
+
+- `nested`:
+
+  `TRUE` accepted. The test is the likelihood-ratio test, or a Wald test
+  under `vcov = "CR1"`.
+
+The values for `glmmTMB` fits are on
+[table_regression_mixed](https://amaltawfik.github.io/spicy/reference/table_regression_mixed.md).
 
 ## Engines
 

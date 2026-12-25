@@ -142,8 +142,11 @@ generalized linear models of <code>fixest</code> included
 <span>  vcov <span class="op">=</span> <span class="st">"classical"</span>,</span>
 <span>  cluster <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  ci_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"wald"</span>, <span class="st">"profile"</span>, <span class="st">"boot_percentile"</span>, <span class="st">"hdi"</span><span class="op">)</span>,</span>
+<span>  df <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  standardized <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"refit"</span>, <span class="st">"posthoc"</span>, <span class="st">"basic"</span>, <span class="st">"smart"</span>, <span class="st">"pseudo"</span><span class="op">)</span>,</span>
 <span>  exponentiate <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  show_columns <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  show_fit_stats <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  nested <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  <span class="va">...</span>  <span class="co"># the arguments of every class: see ?table_regression</span></span>
 <span><span class="op">)</span></span></code></pre><p></p></div>
@@ -156,34 +159,73 @@ linear models are listed below.</p>
 
 
 <dl><dt><code>vcov</code>, <code>cluster</code></dt>
-<dd><p><code>glm</code> and <code>glm.nb</code>: <code>"classical"</code>,
-<code>"HC0"</code>-<code>"HC5"</code>, <code>"CR0"</code>-<code>"CR3"</code>, <code>"bootstrap"</code> and <code>"jackknife"</code>.
-<code>Glm</code> and <code>lrm</code>: <code>"classical"</code> and <code>"CR0"</code>. The other classes:
-<code>"classical"</code> only, the variance of the fit. See
-<em>Standard errors, degrees of freedom and intervals</em>.</p></dd>
+<dd><ul><li><p><code>glm</code>, <code>negbin</code>: <code>"classical"</code>, <code>"HC0"</code> to <code>"HC5"</code>, <code>"CR0"</code> to <code>"CR3"</code>, <code>"bootstrap"</code>, <code>"jackknife"</code>.</p></li>
+<li><p><code>brglmFit</code>, <code>logistf</code>, <code>flic</code>, <code>flac</code>, <code>glmrob</code>: <code>"classical"</code> only.</p></li>
+<li><p><code>Glm</code>, <code>lrm</code>: <code>"classical"</code>, <code>"CR0"</code>; <code>"classical"</code> only without x = TRUE, y = TRUE.</p></li>
+</ul><p><code>"classical"</code> alone is the variance of the fit. See <em>Standard errors,
+degrees of freedom and intervals</em>.</p></dd>
 
 <dt><code>ci_method</code></dt>
-<dd><p><code>"profile"</code> gives the profile-likelihood intervals
-of a <code>glm</code>. The other classes refuse it: a <code>logistf</code> fit already
-shows the profile intervals it computed.</p></dd>
+<dd><ul><li><p><code>glm</code>: <code>"wald"</code>, <code>"profile"</code>, <code>"boot_percentile"</code> (vcov bootstrap).</p></li>
+<li><p><code>negbin</code>: <code>"wald"</code>, <code>"boot_percentile"</code> (vcov bootstrap).</p></li>
+<li><p><code>brglmFit</code>, <code>logistf</code>, <code>flic</code>, <code>flac</code>, <code>glmrob</code>, <code>Glm</code>, <code>lrm</code>: <code>"wald"</code> only.</p></li>
+</ul><p><code>"profile"</code> gives the profile-likelihood intervals of a <code>glm</code>. A
+<code>logistf</code> fit shows the profile intervals it computed under <code>"wald"</code>
+too.</p></dd>
 
 <dt><code>df</code></dt>
-<dd><p><code>Inf</code> or a number, except for <code>logistf</code>, <code>flic</code> and <code>flac</code>,
-which take no <code>df</code>. <code>"residual"</code> for <code>glm</code>, <code>glm.nb</code>, <code>brglmFit</code>
-and <code>Glm</code>; <code>"clusters"</code> for <code>glm</code>, <code>glm.nb</code>, <code>Glm</code> and <code>lrm</code> under a
-variance by clusters.</p></dd>
+<dd><ul><li><p><code>glm</code>, <code>negbin</code>, <code>Glm</code>: <code>Inf</code>, a number, <code>"residual"</code>, <code>"clusters"</code> (vcov by clusters).</p></li>
+<li><p><code>brglmFit</code>: <code>Inf</code>, a number, <code>"residual"</code>.</p></li>
+<li><p><code>logistf</code>, <code>flic</code>, <code>flac</code>: refused (the tests are those of the fit, profile tests without df).</p></li>
+<li><p><code>glmrob</code>: <code>Inf</code>, a number.</p></li>
+<li><p><code>lrm</code>: <code>Inf</code>, a number, <code>"clusters"</code> (vcov by clusters).</p></li>
+</ul></dd>
 
 <dt><code>standardized</code></dt>
-<dd><p><code>glm</code>, <code>glm.nb</code> and <code>brglmFit</code>. The outcome is
-not standardized, except under <code>"pseudo"</code>, which uses the latent
-outcome of a binomial model and gives no value for another family.
-See <em>Standardized coefficients</em> in <code><a href="table_regression.html">table_regression()</a></code>.</p></dd>
+<dd><ul><li><p><code>glm</code>, <code>brglmFit</code>: <code>"refit"</code>, <code>"posthoc"</code>, <code>"basic"</code>, <code>"smart"</code>, <code>"pseudo"</code> (binomial).</p></li>
+<li><p><code>negbin</code>: <code>"refit"</code>, <code>"posthoc"</code>, <code>"basic"</code>, <code>"smart"</code>.</p></li>
+<li><p><code>logistf</code>, <code>flic</code>, <code>flac</code>, <code>glmrob</code>, <code>Glm</code>, <code>lrm</code>: refused.</p></li>
+</ul><p>The outcome is not standardized, except under <code>"pseudo"</code>, which uses
+the latent outcome of a binomial model and gives no value for another
+family, with a warning. See <em>Standardized coefficients</em> in
+<code><a href="table_regression.html">table_regression()</a></code>.</p></dd>
+
+<dt><code>exponentiate</code></dt>
+<dd><ul><li><p><code>glm</code>, <code>brglmFit</code>: <code>TRUE</code> gives OR / IRR / RR / MR / HR (link).</p></li>
+<li><p><code>negbin</code>: <code>TRUE</code> gives IRR.</p></li>
+<li><p><code>logistf</code>, <code>flic</code>, <code>flac</code>, <code>lrm</code>: <code>TRUE</code> gives OR.</p></li>
+<li><p><code>glmrob</code>: <code>TRUE</code> gives OR / IRR / MR (link).</p></li>
+<li><p><code>Glm</code>: <code>TRUE</code> gives the ratio of the link.</p></li>
+</ul><p>See <em>Exponentiated coefficients</em>.</p></dd>
+
+<dt><code>show_columns</code></dt>
+<dd><p>Every class of the page takes <code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>. Beyond them:</p><ul><li><p><code>glm</code>: <em>Coefficient</em>: <code>"beta"</code>, <code>"df"</code> (estimated dispersion, or vcov CR0 to CR3). <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>, <code>"ame_df"</code> (estimated dispersion, or vcov CR0 to CR3). <em>Test of each term</em>: <code>"partial_f"</code> (estimated dispersion), <code>"partial_chi2"</code> (fixed dispersion), <code>"partial_p"</code>. <em>Collinearity</em>: <code>"vif"</code>. <em>Sample</em>: <code>"n_events"</code> (binomial).</p></li>
+<li><p><code>negbin</code>: <em>Coefficient</em>: <code>"beta"</code>, <code>"df"</code> (vcov CR0 to CR3). <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>, <code>"ame_df"</code> (vcov CR0 to CR3). <em>Test of each term</em>: <code>"partial_chi2"</code>, <code>"partial_p"</code>. <em>Collinearity</em>: <code>"vif"</code>.</p></li>
+<li><p><code>brglmFit</code>: <em>Coefficient</em>: <code>"beta"</code>. <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>. <em>Test of each term</em>: <code>"partial_chi2"</code>, <code>"partial_p"</code>. <em>Collinearity</em>: <code>"vif"</code>. <em>Sample</em>: <code>"n_events"</code> (binomial).</p></li>
+<li><p><code>logistf</code>: <em>Coefficient</em>: <code>"df"</code> (profile tests). <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>. <em>Test of each term</em>: <code>"partial_chi2"</code>, <code>"partial_p"</code>. <em>Collinearity</em>: <code>"vif"</code>.</p></li>
+<li><p><code>flic</code>: <em>Coefficient</em>: <code>"df"</code>. <em>Collinearity</em>: <code>"vif"</code>.</p></li>
+<li><p><code>flac</code>: <em>Coefficient</em>: <code>"df"</code>. <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>. <em>Collinearity</em>: <code>"vif"</code>.</p></li>
+<li><p><code>glmrob</code>: <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code> (these 4: not the BY and WBY methods). <em>Collinearity</em>: <code>"vif"</code>.</p></li>
+<li><p><code>Glm</code>, <code>lrm</code>: <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>. <em>Collinearity</em>: <code>"vif"</code>.</p></li>
+</ul><p>A <code>df</code> given as a number fills <code>"df"</code> where the tests are z tests.</p></dd>
+
+<dt><code>show_fit_stats</code></dt>
+<dd><p>The rows shown by default:</p><ul><li><p><code>glm</code>: <code>"nobs"</code>, <code>"pseudo_r2_tjur"</code> (binomial logit, binary outcome), <code>"pseudo_r2_mcfadden"</code> (binomial, Poisson), <code>"r2_deviance"</code> (Gaussian, Gamma), <code>"aic"</code> (not quasi).</p></li>
+<li><p><code>negbin</code>: <code>"nobs"</code>, <code>"theta"</code>, <code>"pseudo_r2_mcfadden"</code>, <code>"aic"</code>.</p></li>
+<li><p><code>brglmFit</code>: <code>"nobs"</code>, <code>"pseudo_r2_tjur"</code> (binomial logit, binary outcome, maximum likelihood), <code>"pseudo_r2_mcfadden"</code> (binomial or Poisson, maximum likelihood), <code>"r2_deviance"</code> (Gaussian, Gamma, maximum likelihood), <code>"aic"</code> (maximum likelihood).</p></li>
+<li><p><code>logistf</code>, <code>flic</code>, <code>flac</code>, <code>glmrob</code>: <code>"nobs"</code>.</p></li>
+<li><p><code>Glm</code>: <code>"nobs"</code>, <code>"pseudo_r2_tjur"</code> (binomial logit, binary outcome), <code>"pseudo_r2_mcfadden"</code> (binomial, Poisson), <code>"r2_deviance"</code> (Gaussian, Gamma), <code>"aic"</code>.</p></li>
+<li><p><code>lrm</code>: <code>"nobs"</code>, <code>"pseudo_r2_tjur"</code> (binary outcome), <code>"pseudo_r2_mcfadden"</code>, <code>"aic"</code>.</p></li>
+</ul><p>The other tokens are on <a href="table_regression_tokens.html">table_regression_tokens</a>.
+See <em>Fit statistics</em>.</p></dd>
 
 <dt><code>nested</code></dt>
-<dd><p><code>glm</code>, <code>glm.nb</code>, <code>Glm</code> and <code>lrm</code>. The added terms are
-tested by a likelihood-ratio chi-square, or by an F when the
-dispersion is estimated, and by a Wald test under a robust <code>vcov</code>.
-See <em>Hierarchical (nested) model comparison</em> in
+<dd><ul><li><p><code>glm</code>, <code>negbin</code>, <code>Glm</code>, <code>lrm</code>: <code>TRUE</code> accepted.</p></li>
+<li><p><code>brglmFit</code>: <code>TRUE</code> accepted (maximum likelihood).</p></li>
+<li><p><code>logistf</code>, <code>flic</code>, <code>flac</code>, <code>glmrob</code>: refused.</p></li>
+</ul><p>The added terms are tested by a likelihood-ratio chi-square, or by an
+F when the dispersion is estimated, and by a Wald test under a robust
+<code>vcov</code>. See <em>Hierarchical (nested) model comparison</em> in
 <code><a href="table_regression.html">table_regression()</a></code>.</p></dd>
 
 
@@ -263,7 +305,13 @@ profile tests of <code>logistf</code> below.</p>
 (<code>G/(G-1)</code> scaling, z), so the label would not match Stata output here.
 <code>vcov = "CR1", df = Inf</code> gives that convention. For <code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb</a></code>, the
 sandwich holds theta at its estimate, so robust standard errors can
-differ by a few percent from software that includes the score of theta.</p>
+differ by a few percent from software that includes the score of theta.
+The bootstrap and the jackknife hold theta at its full-sample estimate
+too. Stata's <code>nbreg, vce(bootstrap)</code> re-estimates it per replicate, so
+the two conventions differ slightly.</p>
+<p>For the marginal effects of a <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> under a clustered variance, see
+<em>Marginal effects under a clustered variance</em> in the article
+<a href="https://amaltawfik.github.io/spicy/articles/table-regression-robust.html">Robust, IV, quantile and panel regression tables</a>.</p>
     </div>
     <div class="section level2">
     <h2 id="fit-statistics">Fit statistics<a class="anchor" aria-label="anchor" href="#fit-statistics"></a></h2>
@@ -273,6 +321,7 @@ differ by a few percent from software that includes the score of theta.</p>
 AIC. That \(R^2\) is Tjur's and McFadden's for a logit on a
 binary outcome, McFadden's for the other binomial models and for Poisson
 ones, and the deviance \(R^2\) for the continuous families. A
+binary <code><a href="https://rdrr.io/pkg/rms/man/lrm.html" class="external-link">rms::lrm()</a></code> fit has the rows of the logit. A
 quasi family has no likelihood and shows n alone. A <code>glm.nb</code> fit
 defaults to <code>c("nobs", "theta", "pseudo_r2_mcfadden", "aic")</code>; its
 <code>"alpha"</code>, 1 / theta, is given on request. The dispersion rows of the

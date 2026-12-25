@@ -130,16 +130,16 @@ AME of the table has a t test.</p></li>
 <code>"partial_eta2"</code>, <code>"partial_omega2"</code>, each with a paired
 <code>_ci</code> companion (<code>"partial_f2_ci"</code>, <code>"partial_eta2_ci"</code>,
 <code>"partial_omega2_ci"</code>).</p></li>
-<li><p>Term-level test (<code>lm</code>, <code>glm</code>, <code>coxph</code>, <code>survreg</code>, <code>polr</code>
-and mixed-effects models): <code>"partial_chi2"</code> and its twin
-<code>"partial_f"</code>, the term-level test. By default
+<li><p>Term-level test: <code>"partial_chi2"</code> and its twin
+<code>"partial_f"</code>, for the classes whose <code>columns</code> cell names them in
+<code><a href="table_regression_models.html">table_regression_models()</a></code>. By default
 (<code>partial_type = "II"</code>) each term is tested under the
 marginality-respecting hypothesis that excludes any higher-order
 interaction containing it (the <code>car::Anova(type = 2)</code> convention),
 so the value does not depend on the factor coding.
 <code>partial_type = "III"</code> keeps the interactions and tests the term
-in a sum-to-zero coding (see <code>partial_type</code> in
-<code><a href="table_regression.html">table_regression()</a></code>). For <code>glm</code> the term-level test is
+in a sum-to-zero coding (see <em>Term-level tests</em>
+in <code><a href="table_regression.html">table_regression()</a></code>). For <code>glm</code> the term-level test is
 the F that <code>anova(reduced, full, test = "F")</code> reports when the
 dispersion is estimated, the likelihood-ratio chi-square
 otherwise: <code>"partial_f"</code>,
@@ -180,9 +180,12 @@ sum-to-zero design under Type III.</p></li>
 <li><p><code>glm</code> whose dispersion is estimated, <code>"partial_f"</code>: the F
 of the deviance change over the dispersion, from the same
 refits under both types.</p></li>
-<li><p><code>coxph</code>, <code>survreg</code>, <code>polr</code>, <code>"partial_chi2"</code>: the
+<li><p><code>coxph</code>, <code>survreg</code>, <code>tobit</code>, <code>polr</code>, <code>"partial_chi2"</code>: the
 likelihood ratio under Type II, the Wald chi-square with the
 model's variance under Type III.</p></li>
+<li><p><code>brglmFit</code>, <code>"partial_chi2"</code>: the Wald chi-square under
+both types. <code>logistf</code>: the penalized likelihood ratio under
+both types.</p></li>
 <li><p>Mixed-effects models, <code>"partial_chi2"</code>: the Wald
 chi-square under both types.</p></li>
 <li><p>Every class, under a robust or cluster-robust variance (the
@@ -299,8 +302,10 @@ factor level (reference row included) and model totals on
 continuous rows, computed on each model's own estimation
 sample (STROBE item 16's "data behind the measures of association",
 Vandenbroucke et al. 2007; NEJM-style <code>no. of events/total no.</code>).
-Binary (binomial) outcomes and right-censored <code>coxph</code> fits only.
-Other models raise <code>spicy_invalid_input</code>.</p></li>
+For binary (binomial) outcomes and right-censored Cox fits, of the
+classes whose <code>columns</code> cell names it in
+<code><a href="table_regression_models.html">table_regression_models()</a></code>. Other models raise
+<code>spicy_invalid_input</code>.</p></li>
 <li><p>Survival estimands (<code>coxph</code> and <code>survreg</code>): <code>"rmst"</code>,
 <code>"rmst_se"</code>, <code>"rmst_ci"</code>, <code>"rmst_p"</code> (restricted-mean-
 survival-time difference over <code>[0, tau]</code>) and

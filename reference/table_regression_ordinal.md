@@ -27,6 +27,15 @@ for its thresholds. The ordinal fits of
       models,
       show_thresholds = TRUE,
       show_components = TRUE,
+      vcov = "classical",
+      cluster = NULL,
+      ci_method = c("wald", "profile", "boot_percentile", "hdi"),
+      df = NULL,
+      standardized = c("none", "refit", "posthoc", "basic", "smart", "pseudo"),
+      exponentiate = FALSE,
+      show_columns = NULL,
+      show_fit_stats = NULL,
+      nested = FALSE,
       ...  # the arguments of every class: see ?table_regression
     )
 
@@ -68,42 +77,88 @@ models:
 
 - `vcov`, `cluster`:
 
-  `polr` and `clm`: `"classical"` and `"CR1"`. A `clm` fit with a scale
-  or nominal component, and `clmm`: `"classical"` only. See *Standard
-  errors, degrees of freedom and intervals*.
+  - `polr`: `"classical"`, `"CR1"`.
+
+  - `clm`: `"classical"`, `"CR1"`; `"classical"` only with scale or
+    nominal terms.
+
+  - `clmm`: `"classical"` only.
+
+  See *Standard errors, degrees of freedom and intervals*.
 
 - `ci_method`:
 
-  `"wald"` or `"profile"` for `polr` and `clm`: `"profile"` uses
-  `confint.polr()` or `confint.clm()` for the predictor coefficients;
-  the thresholds stay Wald. Only the bounds change: the estimate, SE,
-  statistic and p-value remain Wald. A robust `vcov` takes precedence:
-  its Wald intervals are used, with a warning. `clmm` takes `"wald"`
-  only.
+  - `polr`, `clm`: `"wald"`, `"profile"`.
 
-- `exponentiate`:
+  - `clmm`: `"wald"` only.
 
-  Odds ratios under the logit link. Under the cloglog link, the
-  displayed `HR` is `exp(-B)`, not `exp(B)`: the cumulative
-  parametrization `cloglog P(Y <= j) = zeta_j - xB` places the hazard of
-  the grouped event on `-B`, so `exp(B)` would be the reciprocal of the
-  hazard ratio. The CI endpoints are negated and swapped accordingly,
-  and the note states the convention. A cloglog `clm` with `nominal =`
-  terms refuses `exponentiate`, because threshold-side coefficients have
-  no covariate-HR reading. Other links (probit, cauchit, loglog) refuse
-  it. A `clmm` fit with the cloglog link and a single random intercept
-  refuses it too: on the current `ordinal`, `clmm()` fits such a model
-  with the loglog link, and the reverse.
+  `"profile"` uses `confint.polr()` or `confint.clm()` for the predictor
+  coefficients; the thresholds stay Wald. Only the bounds change: the
+  estimate, SE, statistic and p-value remain Wald. A robust `vcov` takes
+  precedence: its Wald intervals are used, with a warning.
+
+- `df`:
+
+  - `polr`, `clm`: `Inf`, a number, `"clusters"` (vcov by clusters).
+
+  - `clmm`: `Inf`, a number.
 
 - `standardized`:
 
-  Refused: an ordinal outcome has no scale to standardize.
+  Refused. An ordinal outcome has no scale to standardize.
+
+- `exponentiate`:
+
+  `TRUE` gives OR (logit). Under the cloglog link, the displayed `HR` is
+  `exp(-B)`, not `exp(B)`: the cumulative parametrization
+  `cloglog P(Y <= j) = zeta_j - xB` places the hazard of the grouped
+  event on `-B`, so `exp(B)` would be the reciprocal of the hazard
+  ratio. The CI endpoints are negated and swapped accordingly, and the
+  note states the convention. A cloglog `clm` with `nominal =` terms
+  refuses `exponentiate`, because threshold-side coefficients have no
+  covariate-HR reading. Other links (probit, cauchit, loglog) refuse it.
+  A `clmm` fit with the cloglog link and a single random intercept
+  refuses it too: on the current `ordinal`, `clmm()` fits such a model
+  with the loglog link, and the reverse.
 
 - `show_columns`:
 
-  The AME tokens give one effect per category for `polr`, `clm` and an
-  ordinal [`rms::lrm`](https://rdrr.io/pkg/rms/man/lrm.html); `clmm`
-  refuses them.
+  Every class of the page takes `"b"`, `"se"`, `"ci"`, `"t"`, `"p"` and
+  `"p_adj"`. Beyond them:
+
+  - `polr`: *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`,
+    `"ame_p"`. *Test of each term*: `"partial_chi2"`, `"partial_p"`.
+    *Collinearity*: `"vif"`.
+
+  - `clm`: *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`,
+    `"ame_p"`. *Collinearity*: `"vif"`.
+
+  - `clmm`: *Collinearity*: `"vif"`.
+
+  A `df` given as a number fills `"df"` where the tests are z tests. The
+  AME tokens give one effect per category, for an ordinal
+  [`rms::lrm`](https://rdrr.io/pkg/rms/man/lrm.html) too.
+
+- `show_fit_stats`:
+
+  The rows shown by default:
+
+  - `polr`, `clm`: `"nobs"`, `"pseudo_r2_mcfadden"`, `"aic"`.
+
+  - `clmm`: `"nobs"`, `"n_groups"`, `"aic"`, `"bic"`.
+
+  The other tokens are on
+  [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
+  See *Fit statistics*.
+
+- `nested`:
+
+  - `polr`, `clm`: `TRUE` accepted.
+
+  - `clmm`: refused.
+
+The values for `glmmTMB` fits with the ordinal family are on
+[table_regression_mixed](https://amaltawfik.github.io/spicy/reference/table_regression_mixed.md).
 
 ## Engines
 

@@ -14,8 +14,12 @@ coefficients fill the rows, and the smooth terms follow them as a
       models,
       vcov = "classical",
       cluster = NULL,
+      ci_method = c("wald", "profile", "boot_percentile", "hdi"),
+      df = NULL,
+      standardized = c("none", "refit", "posthoc", "basic", "smart", "pseudo"),
       exponentiate = FALSE,
-      keep = NULL,
+      show_columns = NULL,
+      show_fit_stats = NULL,
       nested = FALSE,
       ...  # the arguments of every class: see ?table_regression
     )
@@ -29,15 +33,52 @@ the values they take for additive models are listed below.
 
 - `vcov`, `cluster`:
 
-  `"classical"`, which is the Bayesian posterior covariance mgcv
-  reports, and `"CR1"`. See *Standard errors, degrees of freedom and
-  intervals*.
+  `"classical"`, `"CR1"`; `"classical"` only for an mgcv extended family
+  other than nb. `"classical"` is the Bayesian posterior covariance mgcv
+  reports. See *Standard errors, degrees of freedom and intervals*.
+
+- `ci_method`:
+
+  `"wald"` only.
 
 - `df`:
 
-  `Inf`, a number, `"residual"`, which is `n` less the effective degrees
-  of freedom, and `"clusters"` under `"CR1"`. The rows of the smooth
-  terms keep their own test.
+  `Inf`, a number, `"residual"`, `"clusters"` (vcov by clusters).
+  `"residual"` is `n` less the effective degrees of freedom. The rows of
+  the smooth terms keep their own test.
+
+- `standardized`:
+
+  Refused.
+
+- `exponentiate`:
+
+  `TRUE` gives OR / IRR (link).
+
+- `show_columns`:
+
+  `"b"`, `"se"`, `"ci"`, `"t"`, `"p"` and `"p_adj"`, and beyond them:
+  *Coefficient*: `"df"` (estimated dispersion). *Marginal effects*:
+  `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`, `"ame_df"` (estimated
+  dispersion). A `df` given as a number fills `"df"` where the tests are
+  z tests.
+
+- `show_fit_stats`:
+
+  The rows shown by default: `"nobs"`, `"theta"` (nb()), `"phi"`
+  (betar()), `"pseudo_r2_tjur"` (binomial logit, binary outcome),
+  `"pseudo_r2_mcfadden"` (binomial, Poisson, negative binomial),
+  `"r2_deviance"` (Gaussian, Gamma, Tweedie), `"aic"` (not quasi). The
+  other tokens are on
+  [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
+  See *Fit statistics*.
+
+- `nested`:
+
+  `TRUE` accepted (change rows empty when the effective df grow by less
+  than 1). The test is the likelihood-ratio test, or a Wald test under
+  `vcov = "CR1"`. The note says that the likelihood-ratio test is
+  approximate, on the difference in effective degrees of freedom.
 
 - `keep`, `drop`:
 
@@ -48,16 +89,6 @@ the values they take for additive models are listed below.
 - `p_adjust`:
 
   The tests of the smooth terms join the family of the coefficients.
-
-- `nested`:
-
-  `TRUE` compares nested fits by likelihood-ratio test. The note says
-  that the test is approximate, on the difference in effective degrees
-  of freedom.
-
-- `ci_method`:
-
-  `"wald"` only.
 
 ## Engines
 

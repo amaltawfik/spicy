@@ -16,7 +16,13 @@ selection model shows its two equations as column groups, `Outcome` then
       show_components = TRUE,
       vcov = "classical",
       cluster = NULL,
-      outcome_labels = NULL,
+      ci_method = c("wald", "profile", "boot_percentile", "hdi"),
+      df = NULL,
+      standardized = c("none", "refit", "posthoc", "basic", "smart", "pseudo"),
+      exponentiate = FALSE,
+      show_columns = NULL,
+      show_fit_stats = NULL,
+      nested = FALSE,
       ...  # the arguments of every class: see ?table_regression
     )
 
@@ -26,21 +32,73 @@ the values they take for these models are listed below.
 
 ## Arguments
 
-- `vcov`, `cluster`:
-
-  `tobit`: `"classical"` and `"CR1"`, as for `survreg`. `selection`:
-  `"classical"` only, the variance of the fit. See *Standard errors,
-  degrees of freedom and intervals*.
-
-- `df`:
-
-  `Inf` or a number for both classes; `"clusters"` for `tobit` under
-  `"CR1"`; `"residual"` for `selection`. The error terms of a selection
-  model keep their own test.
-
 - `show_components`:
 
   `FALSE` omits the `Error terms` block of a selection model.
+
+- `vcov`, `cluster`:
+
+  - `tobit`: `"classical"`, `"CR1"`.
+
+  - `selection`: `"classical"` only.
+
+  The variances of a `tobit` are those of a `survreg`. See *Standard
+  errors, degrees of freedom and intervals*.
+
+- `ci_method`:
+
+  `"wald"` only.
+
+- `df`:
+
+  - `tobit`: `Inf`, a number, `"clusters"` (vcov by clusters).
+
+  - `selection`: `Inf`, a number, `"residual"`.
+
+  The error terms of a selection model keep their own test.
+
+- `standardized`:
+
+  Refused.
+
+- `exponentiate`:
+
+  No effect, with a warning.
+
+- `show_columns`:
+
+  Every class of the page takes `"b"`, `"se"`, `"ci"`, `"t"`, `"p"` and
+  `"p_adj"`. Beyond them:
+
+  - `tobit`: *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`,
+    `"ame_p"`. *Test of each term*: `"partial_chi2"`, `"partial_p"`.
+    *Collinearity*: `"vif"`.
+
+  - `selection`: *Coefficient*: `"df"`. *Collinearity*: `"vif"` (maximum
+    likelihood).
+
+  A `df` given as a number fills `"df"` where the tests are z tests.
+
+- `show_fit_stats`:
+
+  The rows shown by default:
+
+  - `tobit`: `"nobs"`, `"sigma"` (Gaussian), `"aic"`.
+
+  - `selection`: `"nobs"`, `"aic"`.
+
+  The other tokens are on
+  [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
+  See *Fit statistics*.
+
+- `nested`:
+
+  - `tobit`: `TRUE` accepted.
+
+  - `selection`: `TRUE` accepted (maximum likelihood).
+
+  The test is the likelihood-ratio test, or a Wald test for `tobit`
+  under `vcov = "CR1"`.
 
 - `keep`, `drop`:
 
@@ -66,19 +124,6 @@ the values they take for these models are listed below.
   A selection model is keyed on the term labels of its two equations
   (`"city"` for the header of a factor) and on its coefficient names
   (`"cityyes"`). Its interactions keep their coefficient names.
-
-- `exponentiate`:
-
-  No effect, with a warning.
-
-- `nested`:
-
-  `TRUE` compares nested `tobit` fits, or nested selection fits
-  estimated by maximum likelihood, by likelihood-ratio test.
-
-- `ci_method`:
-
-  `"wald"` only.
 
 ## Engines
 

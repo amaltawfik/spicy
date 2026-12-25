@@ -102,7 +102,13 @@ reports it unchanged. Absorbed fixed effects render as a <code>Fixed effects:</c
 <span>  <span class="va">models</span>,</span>
 <span>  vcov <span class="op">=</span> <span class="st">"classical"</span>,</span>
 <span>  cluster <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  ci_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"wald"</span>, <span class="st">"profile"</span>, <span class="st">"boot_percentile"</span>, <span class="st">"hdi"</span><span class="op">)</span>,</span>
+<span>  df <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  standardized <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"refit"</span>, <span class="st">"posthoc"</span>, <span class="st">"basic"</span>, <span class="st">"smart"</span>, <span class="st">"pseudo"</span><span class="op">)</span>,</span>
+<span>  exponentiate <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  show_columns <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  show_fit_stats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  nested <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  <span class="va">...</span>  <span class="co"># the arguments of every class: see ?table_regression</span></span>
 <span><span class="op">)</span></span></code></pre><p></p></div>
 <p>This family has no argument of its own. The other arguments are
@@ -114,22 +120,43 @@ models are listed below.</p>
 
 
 <dl><dt><code>vcov</code>, <code>cluster</code></dt>
-<dd><p><code>fixest</code>: <code>"classical"</code> only, the variance
-the fit carries. <code>plm</code>: <code>"classical"</code>, <code>"CR0"</code>-<code>"CR3"</code> and <code>"CR1S"</code>,
-clustered on the individuals without <code>cluster</code>; see <em>Panel models
-(plm)</em>. See <em>Standard errors, degrees of freedom and intervals</em>.</p></dd>
+<dd><ul><li><p><code>fixest</code>: <code>"classical"</code> only (the fit's own).</p></li>
+<li><p><code>plm</code>: <code>"classical"</code>, <code>"CR0"</code> to <code>"CR3"</code>, <code>"CR1S"</code>; <code>"classical"</code> only for a between model or a model with random individual and time effects, no <code>"CR2"</code> or <code>"CR3"</code> for an IV fit, no <code>"CR0"</code>, <code>"CR1"</code>, <code>"CR2"</code> or <code>"CR3"</code> for a weighted within fit.</p></li>
+</ul><p>A <code>plm</code> fit is clustered on its individuals without <code>cluster</code>; see
+<em>Panel models (plm)</em>. See <em>Standard errors, degrees of freedom and
+intervals</em>.</p></dd>
 
-<dt><code>show_fit_stats</code></dt>
-<dd><p>The defaults of each class, and the
-<code>"fixed_effects"</code>, <code>"within_r2"</code> and <code>"n_groups"</code> tokens; see <em>Fit
-statistics</em>.</p></dd>
+<dt><code>ci_method</code></dt>
+<dd><p><code>"wald"</code> only.</p></dd>
+
+<dt><code>df</code></dt>
+<dd><ul><li><p><code>fixest</code>: <code>Inf</code>, a number, <code>"residual"</code>, <code>"clusters"</code> (fit by clusters).</p></li>
+<li><p><code>plm</code>: <code>Inf</code>, a number, <code>"residual"</code>, <code>"clusters"</code> (vcov by clusters).</p></li>
+</ul></dd>
+
+<dt><code>standardized</code></dt>
+<dd><p>Refused.</p></dd>
 
 <dt><code>exponentiate</code></dt>
-<dd><p>Odds or rate ratios for the GLM-family <code>fixest</code>
-fits, as the link says.</p></dd>
+<dd><ul><li><p><code>fixest</code>: <code>TRUE</code> gives OR / IRR (link).</p></li>
+<li><p><code>plm</code>: no effect, with a warning.</p></li>
+</ul><p>A <code>feols</code> fit has an identity link: no effect, with a warning.</p></dd>
+
+<dt><code>show_columns</code></dt>
+<dd><p>Every class of the page takes <code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>. Beyond them:</p><ul><li><p><code>fixest</code>: <em>Coefficient</em>: <code>"df"</code> (feols). <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code> (these 4: not a GLM with fixed effects, nor an IV fit without exogenous regressor), <code>"ame_df"</code> (feols, not IV without exogenous regressor). <em>Collinearity</em>: <code>"vif"</code>.</p></li>
+<li><p><code>plm</code>: <em>Coefficient</em>: <code>"df"</code> (not random, not IV). <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code> (these 4: not IV), <code>"ame_df"</code> (not random, not IV). <em>Collinearity</em>: <code>"vif"</code>.</p></li>
+</ul><p>A <code>df</code> given as a number fills <code>"df"</code> where the tests are z tests.</p></dd>
+
+<dt><code>show_fit_stats</code></dt>
+<dd><p>The rows shown by default:</p><ul><li><p><code>fixest</code>: <code>"fixed_effects"</code> (with fixed effects), <code>"nobs"</code>, <code>"theta"</code> (negative binomial), <code>"r2"</code> (feols, not IV), <code>"within_r2"</code> (feols with fixed effects, not IV), <code>"pseudo_r2_mcfadden"</code> (binomial, Poisson, negative binomial), <code>"r2_deviance"</code> (Gaussian, Gamma), <code>"aic"</code> (not IV).</p></li>
+<li><p><code>plm</code>: <code>"fixed_effects"</code> (within), <code>"nobs"</code>, <code>"n_groups"</code>, <code>"r2"</code>, <code>"adj_r2"</code> (these 2: pooling, fd or between, not IV), <code>"within_r2"</code> (within, not IV), <code>"overall_r2"</code> (random, not IV), <code>"icc"</code> (random, one-way, not IV).</p></li>
+</ul><p>The other tokens are on <a href="table_regression_tokens.html">table_regression_tokens</a>.
+See <em>Fit statistics</em>.</p></dd>
 
 <dt><code>nested</code></dt>
-<dd><p><code>fixest</code> only. See <em>Hierarchical comparison</em>.</p></dd>
+<dd><ul><li><p><code>fixest</code>: <code>TRUE</code> accepted.</p></li>
+<li><p><code>plm</code>: refused.</p></li>
+</ul><p>See <em>Hierarchical comparison</em>.</p></dd>
 
 
 </dl></div>

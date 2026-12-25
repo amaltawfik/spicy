@@ -14,7 +14,12 @@ rows, on the scale of the mean link. A model of the precision
       show_components = TRUE,
       vcov = "classical",
       cluster = NULL,
+      ci_method = c("wald", "profile", "boot_percentile", "hdi"),
+      df = NULL,
+      standardized = c("none", "refit", "posthoc", "basic", "smart", "pseudo"),
       exponentiate = FALSE,
+      show_columns = NULL,
+      show_fit_stats = NULL,
       nested = FALSE,
       ...  # the arguments of every class: see ?table_regression
     )
@@ -29,29 +34,48 @@ the values they take for beta regressions are listed below.
 
   `FALSE` omits the `Precision` block.
 
-- `exponentiate`:
-
-  OR under the logit mean link, exp(B) under the log link. The
-  `Precision` block stays on the scale of its link. The probit and
-  cloglog links are refused: their exponential is no ratio for a beta
-  model.
-
 - `vcov`, `cluster`:
 
-  `"classical"` and `"CR1"`. See *Standard errors, degrees of freedom
-  and intervals*.
-
-- `df`:
-
-  `Inf` or a number, and `"clusters"` under `"CR1"`.
-
-- `nested`:
-
-  `TRUE` compares nested fits by likelihood-ratio test.
+  `"classical"`, `"CR1"`. See *Standard errors, degrees of freedom and
+  intervals*.
 
 - `ci_method`:
 
   `"wald"` only.
+
+- `df`:
+
+  `Inf`, a number, `"clusters"` (vcov by clusters).
+
+- `standardized`:
+
+  Refused.
+
+- `exponentiate`:
+
+  `TRUE` gives OR (mean link). OR is that of the logit mean link; the
+  log link gives exp(B). The `Precision` block stays on the scale of its
+  link. The probit and cloglog links are refused: their exponential is
+  no ratio for a beta model.
+
+- `show_columns`:
+
+  `"b"`, `"se"`, `"ci"`, `"t"`, `"p"` and `"p_adj"`, and beyond them:
+  *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`.
+  *Collinearity*: `"vif"`. A `df` given as a number fills `"df"` where
+  the tests are z tests.
+
+- `show_fit_stats`:
+
+  The rows shown by default: `"nobs"`, `"phi"` (constant precision),
+  `"aic"`. The other tokens are on
+  [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
+  See *Fit statistics*.
+
+- `nested`:
+
+  `TRUE` accepted. The test is the likelihood-ratio test, or a Wald test
+  under `vcov = "CR1"`.
 
 ## Engines
 

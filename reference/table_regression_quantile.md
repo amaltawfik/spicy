@@ -13,7 +13,13 @@ quantreg, which are not the sandwiches of an
       models,
       vcov = "classical",
       cluster = NULL,
+      ci_method = c("wald", "profile", "boot_percentile", "hdi"),
+      df = NULL,
+      standardized = c("none", "refit", "posthoc", "basic", "smart", "pseudo"),
+      exponentiate = FALSE,
+      show_columns = NULL,
       show_fit_stats = NULL,
+      nested = FALSE,
       ...  # the arguments of every class: see ?table_regression
     )
 
@@ -26,27 +32,47 @@ the values they take for quantile regressions are listed below.
 
 - `vcov`, `cluster`:
 
-  The estimators of quantreg: `"classical"`, which is `"nid"`, `"iid"`,
-  `"ker"`, `"rank"` and `"bootstrap"`. `cluster` goes with `"bootstrap"`
-  only. See *Standard errors, degrees of freedom and intervals*.
+  `"classical"` (= nid), `"nid"`, `"iid"`, `"ker"`, `"rank"`,
+  `"bootstrap"`. These are the estimators of quantreg. `cluster` goes
+  with `"bootstrap"` only. See *Standard errors, degrees of freedom and
+  intervals*.
 
 - `ci_method`:
 
-  `"wald"`, or `"boot_percentile"` under `vcov = "bootstrap"`.
-  `"profile"` is refused.
+  `"wald"`, `"boot_percentile"` (vcov bootstrap).
 
 - `df`:
 
-  `Inf`, a number or `"residual"`, and `"clusters"` under the cluster
-  bootstrap. Refused under `vcov = "rank"`.
+  `Inf`, a number, `"residual"` (these 3: vcov other than rank),
+  `"clusters"` (vcov by clusters). A `df` is refused under
+  `vcov = "rank"`, which has no standard error to test.
+
+- `standardized`:
+
+  Refused.
 
 - `exponentiate`:
 
   No effect, with a warning.
 
+- `show_columns`:
+
+  `"b"`, `"se"`, `"ci"`, `"t"`, `"p"` and `"p_adj"`, and beyond them:
+  *Coefficient*: `"df"` (vcov other than bootstrap). *Marginal effects*:
+  `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"` (these 4: vcov other than
+  rank), `"ame_df"` (vcov other than bootstrap or rank). *Collinearity*:
+  `"vif"`. A `df` given as a number fills `"df"` where the tests are z
+  tests.
+
+- `show_fit_stats`:
+
+  The rows shown by default: `"nobs"`, `"aic"`. The other tokens are on
+  [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
+  See *Fit statistics*.
+
 - `nested`:
 
-  See *Hierarchical comparison*.
+  `TRUE` accepted. See *Hierarchical comparison*.
 
 ## Engines
 

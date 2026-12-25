@@ -19,9 +19,15 @@ give odds ratios against the reference outcome or alternative.
 
     table_regression(
       models,
+      vcov = "classical",
+      cluster = NULL,
+      ci_method = c("wald", "profile", "boot_percentile", "hdi"),
+      df = NULL,
+      standardized = c("none", "refit", "posthoc", "basic", "smart", "pseudo"),
       exponentiate = FALSE,
       show_columns = NULL,
-      outcome_labels = NULL,
+      show_fit_stats = NULL,
+      nested = FALSE,
       ...  # the arguments of every class: see ?table_regression
     )
 
@@ -32,18 +38,70 @@ the values they take for multinomial models are listed below.
 
 ## Arguments
 
+- `vcov`, `cluster`:
+
+  - `multinom`, `mlogit`: `"classical"`, `"CR1"`.
+
+  - `mblogit`: `"classical"` only.
+
+  `cluster` has one entry per observation for `multinom` and one per
+  choice situation for `mlogit`. See *Standard errors, degrees of
+  freedom and intervals*.
+
+- `ci_method`:
+
+  `"wald"` only.
+
+- `df`:
+
+  - `multinom`, `mlogit`: `Inf`, a number, `"clusters"` (vcov by
+    clusters).
+
+  - `mblogit`: `Inf`, a number.
+
+- `standardized`:
+
+  Refused.
+
 - `exponentiate`:
 
-  Odds ratios of each outcome against the reference outcome: the
-  baseline-category logits are log-odds (Agresti 2002; SAS prints "Odds
-  Ratio Estimates" under its generalized-logit link; Stata's
-  `mlogit, rrr` labels the same quantity a relative-risk ratio).
+  `TRUE` gives OR. These are the odds ratios of each outcome against the
+  reference outcome: the baseline-category logits are log-odds (Agresti
+  2002; SAS prints "Odds Ratio Estimates" under its generalized-logit
+  link; Stata's `mlogit, rrr` labels the same quantity a relative-risk
+  ratio).
 
 - `show_columns`:
 
-  The AME tokens give one effect per outcome category for `multinom` and
-  `mblogit`. They are refused for `mlogit`: marginaleffects computes
-  predictions but not slopes for its one-row-per-choice data structure.
+  Every class of the page takes `"b"`, `"se"`, `"ci"`, `"t"`, `"p"` and
+  `"p_adj"`. Beyond them:
+
+  - `multinom`, `mblogit`: *Marginal effects*: `"ame"`, `"ame_se"`,
+    `"ame_ci"`, `"ame_p"`.
+
+  - `mlogit`: no other token.
+
+  A `df` given as a number fills `"df"` where the tests are z tests. The
+  AME tokens give one effect per outcome category. They are refused for
+  `mlogit`: marginaleffects computes predictions but not slopes for its
+  one-row-per-choice data structure.
+
+- `show_fit_stats`:
+
+  The rows shown by default:
+
+  - `multinom`, `mblogit`: `"nobs"`, `"pseudo_r2_mcfadden"`, `"aic"`.
+
+  - `mlogit`: `"nobs"`, `"aic"`.
+
+  The other tokens are on
+  [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
+  See *Fit statistics*.
+
+- `nested`:
+
+  `TRUE` accepted. The test is the likelihood-ratio test, the convention
+  of `anova.multinom()`, or a Wald test under a robust `vcov`.
 
 - `outcome_labels`:
 
@@ -51,32 +109,15 @@ the values they take for multinomial models are listed below.
   spanners: one per non-reference outcome category, unique, in model
   order. The AME-only group of the reference category, when shown, keeps
   its own name, and `FALSE` changes nothing, as there is no Outcome row
-  to remove.
+  to remove: the title names the outcome. In a stack, its panel takes an
+  Outcome row by the rule of *Outcome row* in
+  [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md),
+  the label once, across its columns.
 
 - `model_labels`:
 
   Refused for a single multinomial model: its column groups are outcome
   categories, relabeled by `outcome_labels`.
-
-- `vcov`, `cluster`:
-
-  `"classical"` and `"CR1"` for `multinom` and `mlogit`, `"classical"`
-  only for `mblogit`. `cluster` has one entry per observation for
-  `multinom` and one per choice situation for `mlogit`. See *Standard
-  errors, degrees of freedom and intervals*.
-
-- `nested`:
-
-  `TRUE` compares nested `multinom` or `mblogit` fits by
-  likelihood-ratio test, the convention of `anova.multinom()`.
-
-- `ci_method`:
-
-  `"wald"` only.
-
-- `standardized`:
-
-  Refused.
 
 ## Engines
 

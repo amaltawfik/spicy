@@ -100,8 +100,15 @@ the displayed inference.</p>
 
 <p></p><div class="sourceCode r"><pre><code><span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span></span>
 <span>  <span class="va">models</span>,</span>
+<span>  vcov <span class="op">=</span> <span class="st">"classical"</span>,</span>
+<span>  cluster <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  ci_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"wald"</span>, <span class="st">"profile"</span>, <span class="st">"boot_percentile"</span>, <span class="st">"hdi"</span><span class="op">)</span>,</span>
+<span>  df <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  standardized <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"refit"</span>, <span class="st">"posthoc"</span>, <span class="st">"basic"</span>, <span class="st">"smart"</span>, <span class="st">"pseudo"</span><span class="op">)</span>,</span>
 <span>  exponentiate <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  show_columns <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  show_fit_stats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  nested <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  <span class="va">...</span>  <span class="co"># the arguments of every class: see ?table_regression</span></span>
 <span><span class="op">)</span></span></code></pre><p></p></div>
 <p>This family has no argument of its own. The other arguments are
@@ -112,21 +119,39 @@ are listed below.</p>
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
-<dl><dt><code>exponentiate</code></dt>
-<dd><p>Follows the link, as for a <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code>: OR for a
-logit, and for a log link IRR, RR or MR by family. An identity link
-is left as it is, with a warning.</p></dd>
-
-<dt><code>df</code></dt>
-<dd><p><code>Inf</code>, a number, or <code>"clusters"</code>, <code>G - 1</code> on the clusters
-of the fit.</p></dd>
-
-<dt><code>show_columns</code></dt>
-<dd><p>The AME and <code>"vif"</code> are available. The VIF is
-that of the variance under the working correlation.</p></dd>
+<dl><dt><code>vcov</code>, <code>cluster</code></dt>
+<dd><p><code>"classical"</code> only (the fit's own).
+See <em>Standard errors, degrees of freedom and intervals</em>.</p></dd>
 
 <dt><code>ci_method</code></dt>
 <dd><p><code>"wald"</code> only.</p></dd>
+
+<dt><code>df</code></dt>
+<dd><p><code>Inf</code>, a number, <code>"clusters"</code> (fit by clusters).
+<code>"clusters"</code> is <code>G - 1</code> on the clusters of the fit.</p></dd>
+
+<dt><code>standardized</code></dt>
+<dd><p>Refused.</p></dd>
+
+<dt><code>exponentiate</code></dt>
+<dd><p><code>TRUE</code> gives OR / IRR / RR / MR / HR (link).
+The ratio follows the link, as for a <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code>: OR for a logit, and for
+a log link IRR, RR or MR by family. An identity link is left as it
+is, with a warning.</p></dd>
+
+<dt><code>show_columns</code></dt>
+<dd><p><code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>, and beyond them: <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>. <em>Collinearity</em>: <code>"vif"</code>. <em>Sample</em>: <code>"n_events"</code> (binomial).
+A <code>df</code> given as a number fills <code>"df"</code> where the tests are z tests.
+The VIF is that of the variance under the working correlation.</p></dd>
+
+<dt><code>show_fit_stats</code></dt>
+<dd><p>The rows shown by default: <code>"nobs"</code>, <code>"n_groups"</code>, <code>"max_cluster_size"</code>.
+The other tokens are on <a href="table_regression_tokens.html">table_regression_tokens</a>.
+See <em>Fit statistics</em>.</p></dd>
+
+<dt><code>nested</code></dt>
+<dd><p>Refused.
+See <em>What is refused, and why</em>.</p></dd>
 
 
 </dl></div>

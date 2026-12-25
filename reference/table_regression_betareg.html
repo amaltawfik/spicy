@@ -100,7 +100,12 @@ precision (<code>y ~ x | z</code>) follows them as a <code>Precision</code> bloc
 <span>  show_components <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  vcov <span class="op">=</span> <span class="st">"classical"</span>,</span>
 <span>  cluster <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  ci_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"wald"</span>, <span class="st">"profile"</span>, <span class="st">"boot_percentile"</span>, <span class="st">"hdi"</span><span class="op">)</span>,</span>
+<span>  df <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  standardized <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"refit"</span>, <span class="st">"posthoc"</span>, <span class="st">"basic"</span>, <span class="st">"smart"</span>, <span class="st">"pseudo"</span><span class="op">)</span>,</span>
 <span>  exponentiate <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  show_columns <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  show_fit_stats <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  nested <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  <span class="va">...</span>  <span class="co"># the arguments of every class: see ?table_regression</span></span>
 <span><span class="op">)</span></span></code></pre><p></p></div>
@@ -114,24 +119,39 @@ they take for beta regressions are listed below.</p>
 <dl><dt><code>show_components</code></dt>
 <dd><p><code>FALSE</code> omits the <code>Precision</code> block.</p></dd>
 
-<dt><code>exponentiate</code></dt>
-<dd><p>OR under the logit mean link, exp(B) under the
-log link. The <code>Precision</code> block stays on the scale of its link. The
-probit and cloglog links are refused: their exponential is no
-ratio for a beta model.</p></dd>
-
 <dt><code>vcov</code>, <code>cluster</code></dt>
-<dd><p><code>"classical"</code> and <code>"CR1"</code>. See <em>Standard
-errors, degrees of freedom and intervals</em>.</p></dd>
-
-<dt><code>df</code></dt>
-<dd><p><code>Inf</code> or a number, and <code>"clusters"</code> under <code>"CR1"</code>.</p></dd>
-
-<dt><code>nested</code></dt>
-<dd><p><code>TRUE</code> compares nested fits by likelihood-ratio test.</p></dd>
+<dd><p><code>"classical"</code>, <code>"CR1"</code>.
+See <em>Standard errors, degrees of freedom and intervals</em>.</p></dd>
 
 <dt><code>ci_method</code></dt>
 <dd><p><code>"wald"</code> only.</p></dd>
+
+<dt><code>df</code></dt>
+<dd><p><code>Inf</code>, a number, <code>"clusters"</code> (vcov by clusters).</p></dd>
+
+<dt><code>standardized</code></dt>
+<dd><p>Refused.</p></dd>
+
+<dt><code>exponentiate</code></dt>
+<dd><p><code>TRUE</code> gives OR (mean link).
+OR is that of the logit mean link; the log link gives exp(B). The
+<code>Precision</code> block stays on the scale of its link. The probit and
+cloglog links are refused: their exponential is no ratio for a beta
+model.</p></dd>
+
+<dt><code>show_columns</code></dt>
+<dd><p><code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>, and beyond them: <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>. <em>Collinearity</em>: <code>"vif"</code>.
+A <code>df</code> given as a number fills <code>"df"</code> where the tests are z tests.</p></dd>
+
+<dt><code>show_fit_stats</code></dt>
+<dd><p>The rows shown by default: <code>"nobs"</code>, <code>"phi"</code> (constant precision), <code>"aic"</code>.
+The other tokens are on <a href="table_regression_tokens.html">table_regression_tokens</a>.
+See <em>Fit statistics</em>.</p></dd>
+
+<dt><code>nested</code></dt>
+<dd><p><code>TRUE</code> accepted.
+The test is the likelihood-ratio test, or a Wald test under
+<code>vcov = "CR1"</code>.</p></dd>
 
 
 </dl></div>

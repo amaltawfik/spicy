@@ -34,8 +34,12 @@ and tobit models
       models,
       vcov = "classical",
       cluster = NULL,
+      ci_method = c("wald", "profile", "boot_percentile", "hdi"),
+      df = NULL,
       standardized = c("none", "refit", "posthoc", "basic", "smart", "pseudo"),
-      partial_type = c("II", "III"),
+      exponentiate = FALSE,
+      show_columns = NULL,
+      show_fit_stats = NULL,
       nested = FALSE,
       ...  # the arguments of every class: see ?table_regression
     )
@@ -49,38 +53,100 @@ the values they take for linear models are listed below.
 
 - `vcov`, `cluster`:
 
-  `lm`: `"classical"`, `"HC0"`-`"HC5"`, `"CR0"`-`"CR3"`, `"CR1S"`,
-  `"bootstrap"` and `"jackknife"`. `ols`: `"classical"` and `"CR0"`.
-  `rlm`, `lmrob` and `lm_robust`: `"classical"` only, the variance of
-  the fit. See *Standard errors, degrees of freedom and intervals*.
+  - `lm`: `"classical"`, `"HC0"` to `"HC5"`, `"CR0"` to `"CR3"`,
+    `"CR1S"`, `"bootstrap"`, `"jackknife"`.
+
+  - `rlm`, `lmrob`: `"classical"` only.
+
+  - `ols`: `"classical"`, `"CR0"`; `"classical"` only without x = TRUE,
+    y = TRUE.
+
+  - `lm_robust`: `"classical"` only (the fit's own).
+
+  `"classical"` alone is the variance of the fit. See *Standard errors,
+  degrees of freedom and intervals*.
 
 - `ci_method`:
 
-  `"wald"`, or `"boot_percentile"` for an `lm` under
-  `vcov = "bootstrap"`. `"profile"` is refused.
+  - `lm`: `"wald"`, `"boot_percentile"` (vcov bootstrap).
+
+  - `rlm`, `lmrob`, `ols`, `lm_robust`: `"wald"` only.
 
 - `df`:
 
-  `Inf` or a number for every class; `"residual"` for every class but
-  `rlm`; `"clusters"` for `lm` and `ols` under a variance by clusters,
-  and for an `lm_robust` fit with `clusters`.
+  - `lm`, `ols`: `Inf`, a number, `"residual"`, `"clusters"` (vcov by
+    clusters).
+
+  - `rlm`: `Inf`, a number.
+
+  - `lmrob`: `Inf`, a number, `"residual"`.
+
+  - `lm_robust`: `Inf`, a number, `"residual"`, `"clusters"` (fit by
+    clusters).
 
 - `standardized`:
 
-  `lm` only: `"refit"`, `"posthoc"`, `"basic"` or `"smart"`. `"pseudo"`
-  is refused: it rests on the link of a generalized linear model. See
-  *Standardized coefficients* in
+  - `lm`: `"refit"`, `"posthoc"`, `"basic"`, `"smart"`.
+
+  - `rlm`, `lmrob`, `ols`, `lm_robust`: refused.
+
+  `"pseudo"` is refused (`spicy_invalid_input`): it rests on the link of
+  a generalized linear model. See *Standardized coefficients* in
   [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
 
 - `exponentiate`:
 
-  No effect, with a warning: the coefficients are differences, not
+  No effect, with a warning. The coefficients are differences, not
   logarithms of a ratio. In a table that also holds a logit model,
   `TRUE` applies to the logit alone.
 
+- `show_columns`:
+
+  Every class of the page takes `"b"`, `"se"`, `"ci"`, `"t"`, `"p"` and
+  `"p_adj"`. Beyond them:
+
+  - `lm`: *Coefficient*: `"beta"`, `"df"`. *Marginal effects*: `"ame"`,
+    `"ame_se"`, `"ame_ci"`, `"ame_p"`, `"ame_df"`. *Test of each term*:
+    `"partial_f"`, `"partial_p"`. *Effect size of each term*:
+    `"partial_f2"`, `"partial_f2_ci"`, `"partial_eta2"`,
+    `"partial_eta2_ci"`, `"partial_omega2"`, `"partial_omega2_ci"`.
+    *Collinearity*: `"vif"`.
+
+  - `rlm`: *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`,
+    `"ame_p"`. *Collinearity*: `"vif"`.
+
+  - `lmrob`, `ols`, `lm_robust`: *Coefficient*: `"df"`. *Marginal
+    effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`, `"ame_df"`.
+    *Collinearity*: `"vif"`.
+
+  A `df` given as a number fills `"df"` where the tests are z tests.
+
+- `show_fit_stats`:
+
+  The rows shown by default:
+
+  - `lm`: `"nobs"`, `"r2"`, `"adj_r2"`.
+
+  - `rlm`: `"nobs"`.
+
+  - `lmrob`: `"nobs"`, `"r2_robust"`, `"adj_r2_robust"`.
+
+  - `ols`: `"nobs"`, `"r2"`.
+
+  - `lm_robust`: `"fixed_effects"` (with fixed_effects =), `"nobs"`,
+    `"r2"`, `"adj_r2"`.
+
+  The other tokens are on
+  [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
+  See *Fit statistics*.
+
 - `nested`:
 
-  `lm` and `ols`. See *Hierarchical comparison*.
+  - `lm`, `ols`: `TRUE` accepted.
+
+  - `rlm`, `lmrob`, `lm_robust`: refused.
+
+  See *Hierarchical comparison*.
 
 ## Engines
 

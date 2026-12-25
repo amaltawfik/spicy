@@ -136,6 +136,15 @@ parameters (<code>mmrm</code>).</p>
 <span>  re_columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"est"</span>, <span class="st">"se"</span>, <span class="st">"ci"</span><span class="op">)</span>,</span>
 <span>  re_test <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"lrt"</span>, <span class="st">"rlrt"</span><span class="op">)</span>,</span>
 <span>  re_ci <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"wald"</span>, <span class="st">"profile"</span><span class="op">)</span>,</span>
+<span>  vcov <span class="op">=</span> <span class="st">"classical"</span>,</span>
+<span>  cluster <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  ci_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"wald"</span>, <span class="st">"profile"</span>, <span class="st">"boot_percentile"</span>, <span class="st">"hdi"</span><span class="op">)</span>,</span>
+<span>  df <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  standardized <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"refit"</span>, <span class="st">"posthoc"</span>, <span class="st">"basic"</span>, <span class="st">"smart"</span>, <span class="st">"pseudo"</span><span class="op">)</span>,</span>
+<span>  exponentiate <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  show_columns <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  show_fit_stats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  nested <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  <span class="va">...</span>  <span class="co"># the arguments of every class: see ?table_regression</span></span>
 <span><span class="op">)</span></span></code></pre><p></p></div>
 <p>The other arguments are documented in <code><a href="table_regression.html">table_regression()</a></code>; the values
@@ -275,65 +284,93 @@ engine under <code>"wald"</code> (see <code>re_scale</code>) and refuse <code>"p
 
 </dl><p>The arguments shared with other classes take these values for mixed
 models:</p><dl><dt><code>vcov</code>, <code>cluster</code></dt>
-<dd><p><code>lmer</code> and <code>lme</code>: <code>"classical"</code> and <code>"CR0"</code>
-to <code>"CR3"</code>. <code>glmmTMB</code>: <code>"classical"</code>, <code>"CR0"</code> and <code>"CR1"</code>. <code>glmer</code>
-and <code>gls</code>: <code>"classical"</code> only. <code>mmrm</code>: <code>"classical"</code>, which keeps
-the variance the fit was estimated with (its <code>vcov</code> argument), and
-no <code>cluster</code>. See <em>Standard errors, degrees of freedom and
-intervals</em>.</p></dd>
+<dd><ul><li><p><code>lmerMod</code>: <code>"classical"</code>, <code>"CR0"</code> to <code>"CR3"</code>, <code>"kenward-roger"</code>; no <code>"kenward-roger"</code> for a fit by ML, with weights or with a structured covariance.</p></li>
+<li><p><code>glmerMod</code>, <code>gls</code>: <code>"classical"</code> only.</p></li>
+<li><p><code>glmmTMB</code>: <code>"classical"</code>, <code>"CR0"</code>, <code>"CR1"</code>; <code>"classical"</code> only for REML or the ordinal family.</p></li>
+<li><p><code>lme</code>: <code>"classical"</code>, <code>"CR0"</code> to <code>"CR3"</code>; <code>"classical"</code> only with contrasts other than the session's.</p></li>
+<li><p><code>mmrm</code>: <code>"classical"</code> only (the fit's own).</p></li>
+</ul><p>For <code>mmrm</code>, <code>"classical"</code> keeps the variance the fit was estimated
+with (its <code>vcov</code> argument) and takes no <code>cluster</code>. See <em>Standard
+errors, degrees of freedom and intervals</em>.</p></dd>
 
 <dt><code>ci_method</code></dt>
-<dd><p><code>"wald"</code> only. <code>"profile"</code> is defined for <code>glm</code> and
-the ordinal models, and <code>"boot_percentile"</code> needs
-<code>vcov = "bootstrap"</code>, which mixed models refuse. The intervals of
-the random-effects rows are set by <code>re_ci</code>.</p></dd>
+<dd><p><code>"wald"</code> only.
+<code>"boot_percentile"</code> needs <code>vcov = "bootstrap"</code>, which mixed models
+refuse. The intervals of the random-effects rows are set by <code>re_ci</code>.</p></dd>
+
+<dt><code>df</code></dt>
+<dd><ul><li><p><code>lmerMod</code>, <code>glmmTMB</code>, <code>lme</code>: <code>Inf</code>, a number, <code>"residual"</code>, <code>"clusters"</code> (vcov by clusters).</p></li>
+<li><p><code>glmerMod</code>, <code>gls</code>: <code>Inf</code>, a number, <code>"residual"</code>.</p></li>
+<li><p><code>mmrm</code>: <code>Inf</code>, a number, <code>"residual"</code>, <code>"clusters"</code> (fit by clusters).</p></li>
+</ul></dd>
 
 <dt><code>standardized</code></dt>
-<dd><p><code>"refit"</code>: the model is refitted on z-scored
-data with its random structure, the one approach that is well posed
-for a mixed model, since the marginal SD(y) has no unique
-decomposition across levels. <code>"posthoc"</code>, <code>"basic"</code>, <code>"smart"</code> and
-<code>"pseudo"</code> fall back to <code>"refit"</code> with a <code>spicy_fallback</code> warning.
-The \(\beta\) rows take the reference distribution of their B
+<dd><ul><li><p><code>lmerMod</code>, <code>glmerMod</code>, <code>lme</code>: <code>"refit"</code>, <code>"posthoc"</code>, <code>"basic"</code>, <code>"smart"</code>, <code>"pseudo"</code> (these 4: replaced by refit).</p></li>
+<li><p><code>glmmTMB</code>: <code>"refit"</code> (not the ordinal family), <code>"posthoc"</code>, <code>"basic"</code>, <code>"smart"</code>, <code>"pseudo"</code> (these 4: replaced by refit, not the ordinal family).</p></li>
+<li><p><code>gls</code>, <code>mmrm</code>: refused.</p></li>
+</ul><p><code>"refit"</code> refits the model on z-scored data with its random
+structure, the one approach that is well posed for a mixed model,
+since the marginal SD(y) has no unique decomposition across levels.
+The methods it replaces come with a <code>spicy_fallback</code> warning. The
+\(\beta\) rows take the reference distribution of their B
 rows, so B and \(\beta\) carry the same p-value, and a robust
 <code>vcov</code> is applied to the refit too. The variables of the fixed and
 random formulas are z-scored on the rows of the model. In the random
 terms, a covariate is divided by its SD without being centered, so
 that <code>(0 + x | g)</code>, <code>(x || g)</code>, <code><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag()</a></code> or <code>pdDiag</code> stay the model
-that was fitted. For <code>lme</code>, the
-covariates of <code>weights</code> and <code>correlation</code> keep their raw values, and a
-variance function of the fitted values (<code>varPower()</code> without <code>form</code>)
-has no standardized refit. A formula with an inline
-transform (<code>log(x)</code>, <code><a href="https://rdrr.io/r/stats/poly.html" class="external-link">poly()</a></code>) cannot be refitted: the
-\(\beta\) rows are left out, with a warning; build the
-transformed column in <code>data</code> before fitting. Refused for <code>glmmTMB</code>
-with the ordinal family, whose outcome has no scale, and for
-<code>mmrm</code>, whose covariance would have to be estimated again on the
-z-scored data.</p></dd>
+that was fitted. For <code>lme</code>, the covariates of <code>weights</code> and
+<code>correlation</code> keep their raw values, and a variance function of the
+fitted values (<code>varPower()</code> without <code>form</code>) has no standardized
+refit. A formula with an inline transform (<code>log(x)</code>, <code><a href="https://rdrr.io/r/stats/poly.html" class="external-link">poly()</a></code>) cannot
+be refitted: the \(\beta\) rows are left out, with a warning;
+build the transformed column in <code>data</code> before fitting. The outcome of
+an ordinal <code>glmmTMB</code> fit has no scale, and the covariance of an
+<code>mmrm</code> fit would have to be estimated again on the z-scored data.</p></dd>
+
+<dt><code>exponentiate</code></dt>
+<dd><ul><li><p><code>lmerMod</code>, <code>lme</code>, <code>gls</code>, <code>mmrm</code>: no effect, with a warning.</p></li>
+<li><p><code>glmerMod</code>: <code>TRUE</code> gives OR / IRR (link).</p></li>
+<li><p><code>glmmTMB</code>: <code>TRUE</code> gives the ratio of the link (IRR for count families, OR for ordinal logit).</p></li>
+</ul></dd>
 
 <dt><code>show_columns</code></dt>
-<dd><p><code>"partial_chi2"</code> is the Wald chi-square of each
-term, Type II by default and Type III under <code>partial_type = "III"</code>
-(the type SAS PROC MIXED and <code>lmerTest</code> report; the two agree for a
-model without interactions). It follows the robust <code>vcov</code> when one
-is set. For an <code>mmrm</code> fit the Type II test follows the convention of
-<code><a href="https://rdrr.io/pkg/car/man/Anova.html" class="external-link">car::Anova()</a></code>: a main effect is tested without the interactions
-that contain it. SAS computes its Type II otherwise, so the two
-differ for a main effect that enters an interaction; the Type III
-test reproduces the F of SAS PROC MIXED times its numerator df.
-<code>"partial_f"</code> is the Kenward-Roger F of each term of an <code>lmer</code> fit
-under <code>vcov = "kenward-roger"</code>, and is not defined otherwise. The
-variance-explained partials (<code>"partial_f2"</code>, <code>"partial_eta2"</code>,
-<code>"partial_omega2"</code>) are not defined. The AME tokens are available for
-every engine of the table
-above except <code>glmmTMB</code> with the ordinal family or fitted by REML,
-whose fixed effects the AME cannot perturb; no column token is
-reserved to mixed models.</p></dd>
+<dd><p>Every class of the page takes <code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>. Beyond them:</p><ul><li><p><code>lmerMod</code>: <em>Coefficient</em>: <code>"beta"</code>, <code>"df"</code> (lmerTest fit, or vcov CR0 to CR3 or kenward-roger). <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>, <code>"ame_df"</code> (lmerTest fit, or vcov CR0 to CR3 or kenward-roger). <em>Test of each term</em>: <code>"partial_f"</code> (vcov kenward-roger), <code>"partial_chi2"</code>, <code>"partial_p"</code>. <em>Collinearity</em>: <code>"vif"</code>.</p></li>
+<li><p><code>glmerMod</code>: <em>Coefficient</em>: <code>"beta"</code>. <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>. <em>Test of each term</em>: <code>"partial_chi2"</code>, <code>"partial_p"</code>. <em>Collinearity</em>: <code>"vif"</code>. <em>Sample</em>: <code>"n_events"</code> (binomial).</p></li>
+<li><p><code>glmmTMB</code>: <em>Coefficient</em>: <code>"beta"</code> (not the ordinal family). <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code> (these 4: not the ordinal family or a REML fit). <em>Test of each term</em>: <code>"partial_chi2"</code>, <code>"partial_p"</code>. <em>Collinearity</em>: <code>"vif"</code>. <em>Sample</em>: <code>"n_events"</code> (binomial).</p></li>
+<li><p><code>lme</code>: <em>Coefficient</em>: <code>"beta"</code>, <code>"df"</code>. <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>, <code>"ame_df"</code>. <em>Test of each term</em>: <code>"partial_chi2"</code>, <code>"partial_p"</code>. <em>Collinearity</em>: <code>"vif"</code>.</p></li>
+<li><p><code>gls</code>: <em>Coefficient</em>: <code>"df"</code>. <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>, <code>"ame_df"</code>. <em>Collinearity</em>: <code>"vif"</code>.</p></li>
+<li><p><code>mmrm</code>: <em>Coefficient</em>: <code>"df"</code>. <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>, <code>"ame_df"</code>. <em>Test of each term</em>: <code>"partial_chi2"</code>, <code>"partial_p"</code>. <em>Collinearity</em>: <code>"vif"</code>.</p></li>
+</ul><p>A <code>df</code> given as a number fills <code>"df"</code> where the tests are z tests.
+<code>"partial_chi2"</code> is the Wald chi-square of each term, Type II by
+default and Type III under <code>partial_type = "III"</code> (the type SAS PROC
+MIXED and <code>lmerTest</code> report; the two agree for a model without
+interactions). It follows the robust <code>vcov</code> when one is set. For an
+<code>mmrm</code> fit the Type II test follows the convention of <code><a href="https://rdrr.io/pkg/car/man/Anova.html" class="external-link">car::Anova()</a></code>:
+a main effect is tested without the interactions that contain it. SAS
+computes its Type II otherwise, so the two differ for a main effect
+that enters an interaction; the Type III test reproduces the F of SAS
+PROC MIXED times its numerator df. <code>"partial_f"</code> is the Kenward-Roger
+F of each term. The variance-explained partials (<code>"partial_f2"</code>,
+<code>"partial_eta2"</code>, <code>"partial_omega2"</code>) are not defined. The AME cannot
+perturb the fixed effects of a <code>glmmTMB</code> fit by REML or with the
+ordinal family.</p></dd>
 
 <dt><code>show_fit_stats</code></dt>
-<dd><p>Four tokens belong to this family:
-<code>"n_groups"</code> (also used by GEE and <code>fixest</code> fits), <code>"icc"</code>,
-<code>"r2_marginal"</code> and <code>"r2_conditional"</code>. See <em>Fit statistics</em>.</p></dd>
+<dd><p>The rows shown by default:</p><ul><li><p><code>lmerMod</code>, <code>lme</code>: <code>"nobs"</code>, <code>"n_groups"</code>, <code>"icc"</code>, <code>"r2_marginal"</code>, <code>"r2_conditional"</code>, <code>"aic"</code>, <code>"bic"</code>.</p></li>
+<li><p><code>glmerMod</code>: <code>"nobs"</code>, <code>"n_groups"</code>, <code>"theta"</code> (negative binomial), <code>"icc"</code> (binomial or Poisson family), <code>"r2_marginal"</code>, <code>"r2_conditional"</code>, <code>"aic"</code>, <code>"bic"</code>.</p></li>
+<li><p><code>glmmTMB</code>: <code>"nobs"</code>, <code>"n_groups"</code>, <code>"theta"</code> (NB2 family, no dispersion formula), <code>"delta"</code> (NB1 family, no dispersion formula), <code>"phi"</code> (beta family, no dispersion formula), <code>"icc"</code> (Gaussian, binomial or Poisson family, no zero-inflation or dispersion formula), <code>"r2_marginal"</code> (no ordinal or beta family, zero-inflation or dispersion formula), <code>"r2_conditional"</code> (no ordinal, beta or truncated family, zero-inflation or dispersion formula), <code>"aic"</code>, <code>"bic"</code>.</p></li>
+<li><p><code>gls</code>: <code>"nobs"</code>, <code>"aic"</code>.</p></li>
+<li><p><code>mmrm</code>: <code>"nobs"</code>, <code>"n_groups"</code>, <code>"aic"</code>, <code>"bic"</code>.</p></li>
+</ul><p>The other tokens are on <a href="table_regression_tokens.html">table_regression_tokens</a>.
+Four tokens belong to this family: <code>"n_groups"</code> (also used by GEE and
+<code>fixest</code> fits), <code>"icc"</code>, <code>"r2_marginal"</code> and <code>"r2_conditional"</code>. See
+<em>Fit statistics</em>.</p></dd>
+
+<dt><code>nested</code></dt>
+<dd><ul><li><p><code>lmerMod</code>, <code>glmerMod</code>: <code>TRUE</code> accepted.</p></li>
+<li><p><code>glmmTMB</code>, <code>lme</code>, <code>gls</code>: <code>TRUE</code> accepted (maximum likelihood, or the same fixed effects).</p></li>
+<li><p><code>mmrm</code>: <code>TRUE</code> accepted (model-based variance, by maximum likelihood or with the same fixed effects).</p></li>
+</ul></dd>
 
 
 </dl></div>
@@ -439,6 +476,34 @@ before spicy 0.15.0) or the AME of a typical group, with the random
 effects at zero (<code>"zero"</code>). In a linear mixed model the population-averaged AME
 is the AME at zero; with random intercepts only, the three are equal.
 The note of the table names the quantity.</p>
+<p>The population-averaged effect (Zeger, Liang &amp; Albert 1988, p. 1051) is
+the quantity Stata's <code>margins</code> reports after <code>melogit</code>. It is the default
+(<code>ame_re = "marginal"</code>) of the classes that compute it: <code><a href="https://rdrr.io/pkg/lme4/man/glmer.html" class="external-link">glmer()</a></code>,
+<code><a href="https://rdrr.io/pkg/lme4/man/glmer.nb.html" class="external-link">glmer.nb()</a></code>, <code><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lmer()</a></code>, <code>lme()</code>, and <code>glmmTMB()</code> without zero-inflation,
+hurdle, truncated or ordered family. A <code>glmmTMB()</code> fit with a
+zero-inflation part, a hurdle, truncated or ordered family keeps the
+conditional AME, as before. For each observation the integral has one
+dimension, whatever the random slopes and grouping factors, and is
+computed by Gauss-Hermite quadrature. The delta-method standard errors
+carry the uncertainty of the variance parameters as well as that of the
+fixed effects. Under <code>"conditional"</code> the estimated random effects are
+held fixed in the standard errors.</p>
+<p>The marginal AME suits questions about a population, such as the
+difference between groups in the share with an outcome (Agresti 2019,
+pp. 283-284); the conditional AME and the AME at zero describe the
+change within a group, the subject-specific effect (Zeger, Liang &amp;
+Albert 1988, p. 1051). Both can be reported (Fitzmaurice, Laird &amp; Ware
+2011, p. 485). The marginal AME depends on the assumption that the
+random effects are normal (Zeger, Liang &amp; Albert 1988, p. 1054, give its
+closed forms under the log and probit links).</p>
+<p>The standard errors of the marginal AME need the Hessian of a <code><a href="https://rdrr.io/pkg/lme4/man/glmer.html" class="external-link">glmer()</a></code>
+fit, which <code>lme4</code> stores only below 10,000 observations: beyond, it is
+computed again, at about the cost of a second fit, unless the model is
+fitted with <code>control = glmerControl(calc.derivs = TRUE)</code>. Without that
+control, from 10,000 observations on, the standard errors of the
+coefficients, of the conditional AME and of the AME at zero of a
+<code><a href="https://rdrr.io/pkg/lme4/man/glmer.html" class="external-link">glmer()</a></code> fit come from an approximation that takes the variance
+parameters as known, and they can be a few percent smaller.</p>
 <p>Kenward-Roger inference. <code>vcov = "kenward-roger"</code> corrects the variance
 of the fixed effects of an <code>lmer</code> fit for the estimation of the variance
 parameters, and tests each coefficient by t on the denominator degrees
@@ -626,12 +691,16 @@ is a chi-square.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Cameron, A.C. &amp; Miller, D.L. (2015). A practitioner's guide to
+    <p>Agresti, A. (2019). <em>An introduction to categorical data analysis</em>
+(3rd ed.). Wiley.</p>
+<p>Cameron, A.C. &amp; Miller, D.L. (2015). A practitioner's guide to
 cluster-robust inference. <em>Journal of Human Resources</em>, 50(2),
 317-372.</p>
 <p>Crainiceanu, C.M. &amp; Ruppert, D. (2004). Likelihood ratio tests in
 linear mixed models with one variance component. <em>Journal of the Royal
 Statistical Society B</em>, 66(1), 165-185.</p>
+<p>Fitzmaurice, G.M., Laird, N.M. &amp; Ware, J.H. (2011). <em>Applied
+longitudinal analysis</em> (2nd ed.). Wiley.</p>
 <p>Halekoh, U. &amp; Højsgaard, S. (2014). A Kenward-Roger approximation and
 parametric bootstrap methods for tests in linear mixed models: The R
 package pbkrtest. <em>Journal of Statistical Software</em>, 59(9).
@@ -664,6 +733,9 @@ longitudinal mixed effects model. <em>Biometrics</em>, 50(4), 1171-1177.</p>
 the random-effects distribution in linear mixed models for
 longitudinal data. <em>Computational Statistics &amp; Data Analysis</em>,
 23(4), 541-556.</p>
+<p>Zeger, S.L., Liang, K.-Y. &amp; Albert, P.S. (1988). Models for
+longitudinal data: A generalized estimating equation approach.
+<em>Biometrics</em>, 44(4), 1049-1060.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

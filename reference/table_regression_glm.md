@@ -40,8 +40,11 @@ and tobit models
       vcov = "classical",
       cluster = NULL,
       ci_method = c("wald", "profile", "boot_percentile", "hdi"),
+      df = NULL,
       standardized = c("none", "refit", "posthoc", "basic", "smart", "pseudo"),
       exponentiate = FALSE,
+      show_columns = NULL,
+      show_fit_stats = NULL,
       nested = FALSE,
       ...  # the arguments of every class: see ?table_regression
     )
@@ -55,38 +58,151 @@ the values they take for generalized linear models are listed below.
 
 - `vcov`, `cluster`:
 
-  `glm` and `glm.nb`: `"classical"`, `"HC0"`-`"HC5"`, `"CR0"`-`"CR3"`,
-  `"bootstrap"` and `"jackknife"`. `Glm` and `lrm`: `"classical"` and
-  `"CR0"`. The other classes: `"classical"` only, the variance of the
-  fit. See *Standard errors, degrees of freedom and intervals*.
+  - `glm`, `negbin`: `"classical"`, `"HC0"` to `"HC5"`, `"CR0"` to
+    `"CR3"`, `"bootstrap"`, `"jackknife"`.
+
+  - `brglmFit`, `logistf`, `flic`, `flac`, `glmrob`: `"classical"` only.
+
+  - `Glm`, `lrm`: `"classical"`, `"CR0"`; `"classical"` only without x =
+    TRUE, y = TRUE.
+
+  `"classical"` alone is the variance of the fit. See *Standard errors,
+  degrees of freedom and intervals*.
 
 - `ci_method`:
 
-  `"profile"` gives the profile-likelihood intervals of a `glm`. The
-  other classes refuse it: a `logistf` fit already shows the profile
-  intervals it computed.
+  - `glm`: `"wald"`, `"profile"`, `"boot_percentile"` (vcov bootstrap).
+
+  - `negbin`: `"wald"`, `"boot_percentile"` (vcov bootstrap).
+
+  - `brglmFit`, `logistf`, `flic`, `flac`, `glmrob`, `Glm`, `lrm`:
+    `"wald"` only.
+
+  `"profile"` gives the profile-likelihood intervals of a `glm`. A
+  `logistf` fit shows the profile intervals it computed under `"wald"`
+  too.
 
 - `df`:
 
-  `Inf` or a number, except for `logistf`, `flic` and `flac`, which take
-  no `df`. `"residual"` for `glm`, `glm.nb`, `brglmFit` and `Glm`;
-  `"clusters"` for `glm`, `glm.nb`, `Glm` and `lrm` under a variance by
-  clusters.
+  - `glm`, `negbin`, `Glm`: `Inf`, a number, `"residual"`, `"clusters"`
+    (vcov by clusters).
+
+  - `brglmFit`: `Inf`, a number, `"residual"`.
+
+  - `logistf`, `flic`, `flac`: refused (the tests are those of the fit,
+    profile tests without df).
+
+  - `glmrob`: `Inf`, a number.
+
+  - `lrm`: `Inf`, a number, `"clusters"` (vcov by clusters).
 
 - `standardized`:
 
-  `glm`, `glm.nb` and `brglmFit`. The outcome is not standardized,
-  except under `"pseudo"`, which uses the latent outcome of a binomial
-  model and gives no value for another family. See *Standardized
-  coefficients* in
+  - `glm`, `brglmFit`: `"refit"`, `"posthoc"`, `"basic"`, `"smart"`,
+    `"pseudo"` (binomial).
+
+  - `negbin`: `"refit"`, `"posthoc"`, `"basic"`, `"smart"`.
+
+  - `logistf`, `flic`, `flac`, `glmrob`, `Glm`, `lrm`: refused.
+
+  The outcome is not standardized, except under `"pseudo"`, which uses
+  the latent outcome of a binomial model and gives no value for another
+  family, with a warning. See *Standardized coefficients* in
   [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
+
+- `exponentiate`:
+
+  - `glm`, `brglmFit`: `TRUE` gives OR / IRR / RR / MR / HR (link).
+
+  - `negbin`: `TRUE` gives IRR.
+
+  - `logistf`, `flic`, `flac`, `lrm`: `TRUE` gives OR.
+
+  - `glmrob`: `TRUE` gives OR / IRR / MR (link).
+
+  - `Glm`: `TRUE` gives the ratio of the link.
+
+  See *Exponentiated coefficients*.
+
+- `show_columns`:
+
+  Every class of the page takes `"b"`, `"se"`, `"ci"`, `"t"`, `"p"` and
+  `"p_adj"`. Beyond them:
+
+  - `glm`: *Coefficient*: `"beta"`, `"df"` (estimated dispersion, or
+    vcov CR0 to CR3). *Marginal effects*: `"ame"`, `"ame_se"`,
+    `"ame_ci"`, `"ame_p"`, `"ame_df"` (estimated dispersion, or vcov CR0
+    to CR3). *Test of each term*: `"partial_f"` (estimated dispersion),
+    `"partial_chi2"` (fixed dispersion), `"partial_p"`. *Collinearity*:
+    `"vif"`. *Sample*: `"n_events"` (binomial).
+
+  - `negbin`: *Coefficient*: `"beta"`, `"df"` (vcov CR0 to CR3).
+    *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`,
+    `"ame_df"` (vcov CR0 to CR3). *Test of each term*: `"partial_chi2"`,
+    `"partial_p"`. *Collinearity*: `"vif"`.
+
+  - `brglmFit`: *Coefficient*: `"beta"`. *Marginal effects*: `"ame"`,
+    `"ame_se"`, `"ame_ci"`, `"ame_p"`. *Test of each term*:
+    `"partial_chi2"`, `"partial_p"`. *Collinearity*: `"vif"`. *Sample*:
+    `"n_events"` (binomial).
+
+  - `logistf`: *Coefficient*: `"df"` (profile tests). *Marginal
+    effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`. *Test of each
+    term*: `"partial_chi2"`, `"partial_p"`. *Collinearity*: `"vif"`.
+
+  - `flic`: *Coefficient*: `"df"`. *Collinearity*: `"vif"`.
+
+  - `flac`: *Coefficient*: `"df"`. *Marginal effects*: `"ame"`,
+    `"ame_se"`, `"ame_ci"`, `"ame_p"`. *Collinearity*: `"vif"`.
+
+  - `glmrob`: *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`,
+    `"ame_p"` (these 4: not the BY and WBY methods). *Collinearity*:
+    `"vif"`.
+
+  - `Glm`, `lrm`: *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`,
+    `"ame_p"`. *Collinearity*: `"vif"`.
+
+  A `df` given as a number fills `"df"` where the tests are z tests.
+
+- `show_fit_stats`:
+
+  The rows shown by default:
+
+  - `glm`: `"nobs"`, `"pseudo_r2_tjur"` (binomial logit, binary
+    outcome), `"pseudo_r2_mcfadden"` (binomial, Poisson),
+    `"r2_deviance"` (Gaussian, Gamma), `"aic"` (not quasi).
+
+  - `negbin`: `"nobs"`, `"theta"`, `"pseudo_r2_mcfadden"`, `"aic"`.
+
+  - `brglmFit`: `"nobs"`, `"pseudo_r2_tjur"` (binomial logit, binary
+    outcome, maximum likelihood), `"pseudo_r2_mcfadden"` (binomial or
+    Poisson, maximum likelihood), `"r2_deviance"` (Gaussian, Gamma,
+    maximum likelihood), `"aic"` (maximum likelihood).
+
+  - `logistf`, `flic`, `flac`, `glmrob`: `"nobs"`.
+
+  - `Glm`: `"nobs"`, `"pseudo_r2_tjur"` (binomial logit, binary
+    outcome), `"pseudo_r2_mcfadden"` (binomial, Poisson),
+    `"r2_deviance"` (Gaussian, Gamma), `"aic"`.
+
+  - `lrm`: `"nobs"`, `"pseudo_r2_tjur"` (binary outcome),
+    `"pseudo_r2_mcfadden"`, `"aic"`.
+
+  The other tokens are on
+  [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
+  See *Fit statistics*.
 
 - `nested`:
 
-  `glm`, `glm.nb`, `Glm` and `lrm`. The added terms are tested by a
-  likelihood-ratio chi-square, or by an F when the dispersion is
-  estimated, and by a Wald test under a robust `vcov`. See *Hierarchical
-  (nested) model comparison* in
+  - `glm`, `negbin`, `Glm`, `lrm`: `TRUE` accepted.
+
+  - `brglmFit`: `TRUE` accepted (maximum likelihood).
+
+  - `logistf`, `flic`, `flac`, `glmrob`: refused.
+
+  The added terms are tested by a likelihood-ratio chi-square, or by an
+  F when the dispersion is estimated, and by a Wald test under a robust
+  `vcov`. See *Hierarchical (nested) model comparison* in
   [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
 
 ## Engines
@@ -202,15 +318,26 @@ profile tests of `logistf` below.
 `vcov = "CR1", df = Inf` gives that convention. For
 [`MASS::glm.nb`](https://rdrr.io/pkg/MASS/man/glm.nb.html), the sandwich
 holds theta at its estimate, so robust standard errors can differ by a
-few percent from software that includes the score of theta.
+few percent from software that includes the score of theta. The
+bootstrap and the jackknife hold theta at its full-sample estimate too.
+Stata's `nbreg, vce(bootstrap)` re-estimates it per replicate, so the
+two conventions differ slightly.
+
+For the marginal effects of a
+[`glm()`](https://rdrr.io/r/stats/glm.html) under a clustered variance,
+see *Marginal effects under a clustered variance* in the article
+[Robust, IV, quantile and panel regression
+tables](https://amaltawfik.github.io/spicy/articles/table-regression-robust.html).
 
 ## Fit statistics
 
 A `glm` shows by default n, the \\R^2\\ of its family and the AIC. That
 \\R^2\\ is Tjur's and McFadden's for a logit on a binary outcome,
 McFadden's for the other binomial models and for Poisson ones, and the
-deviance \\R^2\\ for the continuous families. A quasi family has no
-likelihood and shows n alone. A `glm.nb` fit defaults to
+deviance \\R^2\\ for the continuous families. A binary
+[`rms::lrm()`](https://rdrr.io/pkg/rms/man/lrm.html) fit has the rows of
+the logit. A quasi family has no likelihood and shows n alone. A
+`glm.nb` fit defaults to
 `c("nobs", "theta", "pseudo_r2_mcfadden", "aic")`; its `"alpha"`, 1 /
 theta, is given on request. The dispersion rows of the count models are
 described in

@@ -117,6 +117,15 @@ from the fitted model. The Cox model of a survey design,
 <span>  <span class="va">models</span>,</span>
 <span>  tau <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  at_time <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  vcov <span class="op">=</span> <span class="st">"classical"</span>,</span>
+<span>  cluster <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  ci_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"wald"</span>, <span class="st">"profile"</span>, <span class="st">"boot_percentile"</span>, <span class="st">"hdi"</span><span class="op">)</span>,</span>
+<span>  df <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  standardized <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"refit"</span>, <span class="st">"posthoc"</span>, <span class="st">"basic"</span>, <span class="st">"smart"</span>, <span class="st">"pseudo"</span><span class="op">)</span>,</span>
+<span>  exponentiate <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  show_columns <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  show_fit_stats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  nested <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  <span class="va">...</span>  <span class="co"># the arguments of every class: see ?table_regression</span></span>
 <span><span class="op">)</span></span></code></pre><p></p></div>
 <p>The other arguments are documented in <code><a href="table_regression.html">table_regression()</a></code>; the values
@@ -141,38 +150,61 @@ the scale of the outcome; no default. Supplied while no
 risk-difference column is requested, it is an error.</p></dd>
 
 
-</dl><p><strong>Column tokens of this family.</strong> These <code>show_columns</code> tokens are
-defined for <code>coxph</code> and <code>survreg</code> fits only:</p><ul><li><p><code>"rmst"</code>, <code>"rmst_se"</code>, <code>"rmst_ci"</code>, <code>"rmst_p"</code>: the RMST
+</dl><p>The arguments shared with other classes take these values for survival
+models:</p><dl><dt><code>vcov</code>, <code>cluster</code></dt>
+<dd><ul><li><p><code>coxph</code>: <code>"classical"</code>, <code>"CR0"</code>.</p></li>
+<li><p><code>survreg</code>: <code>"classical"</code>, <code>"CR1"</code>.</p></li>
+<li><p><code>cph</code>: <code>"classical"</code>, <code>"CR0"</code>; <code>"classical"</code> only without x = TRUE, y = TRUE.</p></li>
+<li><p><code>flexsurvreg</code>: <code>"classical"</code> only.</p></li>
+</ul><p>See <em>Standard errors, degrees of freedom and intervals</em>.</p></dd>
+
+<dt><code>ci_method</code></dt>
+<dd><p><code>"wald"</code> only.</p></dd>
+
+<dt><code>df</code></dt>
+<dd><ul><li><p><code>coxph</code>, <code>survreg</code>, <code>cph</code>: <code>Inf</code>, a number, <code>"clusters"</code> (vcov by clusters).</p></li>
+<li><p><code>flexsurvreg</code>: <code>Inf</code>, a number.</p></li>
+</ul></dd>
+
+<dt><code>standardized</code></dt>
+<dd><p>Refused.
+Standardized coefficients are not defined for these classes.</p></dd>
+
+<dt><code>exponentiate</code></dt>
+<dd><ul><li><p><code>coxph</code>, <code>cph</code>: <code>TRUE</code> gives HR.</p></li>
+<li><p><code>survreg</code>: <code>TRUE</code> gives TR (log-scale distributions).</p></li>
+<li><p><code>flexsurvreg</code>: <code>TRUE</code> gives TR / HR (dist).</p></li>
+</ul><p>An exponentiated intercept is no ratio, and the note says what it
+estimates.</p></dd>
+
+<dt><code>show_columns</code></dt>
+<dd><p>Every class of the page takes <code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>. Beyond them:</p><ul><li><p><code>coxph</code>: <em>Test of each term</em>: <code>"partial_chi2"</code>, <code>"partial_p"</code>. <em>Collinearity</em>: <code>"vif"</code>. <em>Sample</em>: <code>"n_events"</code> (right-censored without entry time). <em>Survival estimands</em>: <code>"rmst"</code>, <code>"rmst_se"</code>, <code>"rmst_ci"</code>, <code>"rmst_p"</code>, <code>"risk_diff"</code>, <code>"risk_diff_se"</code>, <code>"risk_diff_ci"</code>, <code>"risk_diff_p"</code> (these 8: right-censored without entry time).</p></li>
+<li><p><code>survreg</code>: <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>. <em>Test of each term</em>: <code>"partial_chi2"</code>, <code>"partial_p"</code>. <em>Collinearity</em>: <code>"vif"</code>. <em>Survival estimands</em>: <code>"rmst"</code>, <code>"rmst_se"</code>, <code>"rmst_ci"</code>, <code>"rmst_p"</code>, <code>"risk_diff"</code>, <code>"risk_diff_se"</code>, <code>"risk_diff_ci"</code>, <code>"risk_diff_p"</code> (these 8: no strata).</p></li>
+<li><p><code>cph</code>, <code>flexsurvreg</code>: <em>Collinearity</em>: <code>"vif"</code>.</p></li>
+</ul><p>A <code>df</code> given as a number fills <code>"df"</code> where the tests are z tests.
+The tokens of this family:</p><ul><li><p><code>"rmst"</code>, <code>"rmst_se"</code>, <code>"rmst_ci"</code>, <code>"rmst_p"</code>: the RMST
 difference over <code>[0, tau]</code>, its standard error, interval and
 p-value. They need <code>tau</code>.</p></li>
 <li><p><code>"risk_diff"</code>, <code>"risk_diff_se"</code>, <code>"risk_diff_ci"</code>,
 <code>"risk_diff_p"</code>: the difference in cumulative incidence at
 <code>at_time</code>. They need <code>at_time</code>.</p></li>
-<li><p><code>"n_events"</code>: the event counts as <code>events/total</code>, per factor level
-and as model totals on continuous rows, for right-censored <code>coxph</code>
-fits (and binary outcomes outside this family).</p></li>
-</ul><p>The arguments shared with other classes take these values for survival
-models:</p><dl><dt><code>vcov</code>, <code>cluster</code></dt>
-<dd><p><code>coxph</code> and <code>cph</code>: <code>"classical"</code> and <code>"CR0"</code>.
-<code>survreg</code>: <code>"classical"</code> and <code>"CR1"</code>. <code>flexsurvreg</code>: <code>"classical"</code>
-only. See <em>Standard errors, degrees of freedom and intervals</em>.</p></dd>
+<li><p><code>"n_events"</code>: the event counts as <code>events/total</code>, per factor
+level and as model totals on continuous rows.</p></li>
+</ul></dd>
+
+<dt><code>show_fit_stats</code></dt>
+<dd><p>The rows shown by default:</p><ul><li><p><code>coxph</code>, <code>cph</code>: <code>"nobs"</code>, <code>"n_events"</code>, <code>"aic"</code>.</p></li>
+<li><p><code>survreg</code>, <code>flexsurvreg</code>: <code>"nobs"</code>, <code>"aic"</code>.</p></li>
+</ul><p>The other tokens are on <a href="table_regression_tokens.html">table_regression_tokens</a>.
+<code>"n_events"</code> belongs to the Cox models, <code>"concordance"</code> to <code>coxph</code>.
+See <em>Fit statistics</em>.</p></dd>
+
+<dt><code>nested</code></dt>
+<dd><p><code>TRUE</code> accepted.</p></dd>
 
 <dt><code>boot_n</code></dt>
 <dd><p>The number of bootstrap replicates of the RMST and
 risk-difference columns, <code>1000L</code> by default.</p></dd>
-
-<dt><code>exponentiate</code></dt>
-<dd><p>Hazard ratios for Cox models, time ratios for
-the log-scale distributions of <code>survreg</code>. An exponentiated
-intercept is no ratio, and the note says what it estimates.</p></dd>
-
-<dt><code>standardized</code></dt>
-<dd><p>Refused: standardized coefficients are not
-defined for these classes.</p></dd>
-
-<dt><code>show_fit_stats</code></dt>
-<dd><p><code>"n_events"</code> and <code>"concordance"</code> belong to
-the Cox models. See <em>Fit statistics</em>.</p></dd>
 
 
 </dl></div>

@@ -123,6 +123,15 @@ for its thresholds. The ordinal fits of <code><a href="https://rdrr.io/pkg/surve
 <span>  <span class="va">models</span>,</span>
 <span>  show_thresholds <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  show_components <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  vcov <span class="op">=</span> <span class="st">"classical"</span>,</span>
+<span>  cluster <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  ci_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"wald"</span>, <span class="st">"profile"</span>, <span class="st">"boot_percentile"</span>, <span class="st">"hdi"</span><span class="op">)</span>,</span>
+<span>  df <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  standardized <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"refit"</span>, <span class="st">"posthoc"</span>, <span class="st">"basic"</span>, <span class="st">"smart"</span>, <span class="st">"pseudo"</span><span class="op">)</span>,</span>
+<span>  exponentiate <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  show_columns <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  show_fit_stats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  nested <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  <span class="va">...</span>  <span class="co"># the arguments of every class: see ?table_regression</span></span>
 <span><span class="op">)</span></span></code></pre><p></p></div>
 <p>The other arguments are documented in <code><a href="table_regression.html">table_regression()</a></code>; the values
@@ -159,43 +168,65 @@ hurdle blocks of the count models (<a href="table_regression_counts.html">table_
 
 </dl><p>The arguments shared with other classes take these values for ordinal
 models:</p><dl><dt><code>vcov</code>, <code>cluster</code></dt>
-<dd><p><code>polr</code> and <code>clm</code>: <code>"classical"</code> and <code>"CR1"</code>.
-A <code>clm</code> fit with a scale or nominal component, and <code>clmm</code>:
-<code>"classical"</code> only. See <em>Standard errors, degrees of freedom and
-intervals</em>.</p></dd>
+<dd><ul><li><p><code>polr</code>: <code>"classical"</code>, <code>"CR1"</code>.</p></li>
+<li><p><code>clm</code>: <code>"classical"</code>, <code>"CR1"</code>; <code>"classical"</code> only with scale or nominal terms.</p></li>
+<li><p><code>clmm</code>: <code>"classical"</code> only.</p></li>
+</ul><p>See <em>Standard errors, degrees of freedom and intervals</em>.</p></dd>
 
 <dt><code>ci_method</code></dt>
-<dd><p><code>"wald"</code> or <code>"profile"</code> for <code>polr</code> and <code>clm</code>:
-<code>"profile"</code> uses <code>confint.polr()</code> or <code>confint.clm()</code> for the
+<dd><ul><li><p><code>polr</code>, <code>clm</code>: <code>"wald"</code>, <code>"profile"</code>.</p></li>
+<li><p><code>clmm</code>: <code>"wald"</code> only.</p></li>
+</ul><p><code>"profile"</code> uses <code>confint.polr()</code> or <code>confint.clm()</code> for the
 predictor coefficients; the thresholds stay Wald. Only the bounds
-change: the estimate, SE, statistic and p-value remain Wald. A
-robust <code>vcov</code> takes precedence: its Wald intervals are used, with a
-warning. <code>clmm</code> takes <code>"wald"</code> only.</p></dd>
+change: the estimate, SE, statistic and p-value remain Wald. A robust
+<code>vcov</code> takes precedence: its Wald intervals are used, with a warning.</p></dd>
 
-<dt><code>exponentiate</code></dt>
-<dd><p>Odds ratios under the logit link. Under the
-cloglog link, the displayed <code>HR</code> is <code>exp(-B)</code>, not <code>exp(B)</code>: the
-cumulative parametrization <code>cloglog P(Y &lt;= j) = zeta_j - xB</code> places
-the hazard of the grouped event on <code>-B</code>, so <code>exp(B)</code> would be the
-reciprocal of the hazard ratio. The CI endpoints are negated and
-swapped accordingly, and the note states the convention. A cloglog
-<code>clm</code> with <code>nominal =</code> terms refuses <code>exponentiate</code>, because
-threshold-side coefficients have no covariate-HR reading. Other
-links (probit, cauchit, loglog) refuse it. A <code>clmm</code> fit with the
-cloglog link and a single random intercept refuses it too: on the
-current <code>ordinal</code>, <code>clmm()</code> fits such a model with the loglog link,
-and the reverse.</p></dd>
+<dt><code>df</code></dt>
+<dd><ul><li><p><code>polr</code>, <code>clm</code>: <code>Inf</code>, a number, <code>"clusters"</code> (vcov by clusters).</p></li>
+<li><p><code>clmm</code>: <code>Inf</code>, a number.</p></li>
+</ul></dd>
 
 <dt><code>standardized</code></dt>
-<dd><p>Refused: an ordinal outcome has no scale to
-standardize.</p></dd>
+<dd><p>Refused.
+An ordinal outcome has no scale to standardize.</p></dd>
+
+<dt><code>exponentiate</code></dt>
+<dd><p><code>TRUE</code> gives OR (logit).
+Under the cloglog link, the displayed <code>HR</code> is <code>exp(-B)</code>, not
+<code>exp(B)</code>: the cumulative parametrization
+<code>cloglog P(Y &lt;= j) = zeta_j - xB</code> places the hazard of the grouped
+event on <code>-B</code>, so <code>exp(B)</code> would be the reciprocal of the hazard
+ratio. The CI endpoints are negated and swapped accordingly, and the
+note states the convention. A cloglog <code>clm</code> with <code>nominal =</code> terms
+refuses <code>exponentiate</code>, because threshold-side coefficients have no
+covariate-HR reading. Other links (probit, cauchit, loglog) refuse
+it. A <code>clmm</code> fit with the cloglog link and a single random intercept
+refuses it too: on the current <code>ordinal</code>, <code>clmm()</code> fits such a model
+with the loglog link, and the reverse.</p></dd>
 
 <dt><code>show_columns</code></dt>
-<dd><p>The AME tokens give one effect per category for
-<code>polr</code>, <code>clm</code> and an ordinal <code><a href="https://rdrr.io/pkg/rms/man/lrm.html" class="external-link">rms::lrm</a></code>; <code>clmm</code> refuses them.</p></dd>
+<dd><p>Every class of the page takes <code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>. Beyond them:</p><ul><li><p><code>polr</code>: <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>. <em>Test of each term</em>: <code>"partial_chi2"</code>, <code>"partial_p"</code>. <em>Collinearity</em>: <code>"vif"</code>.</p></li>
+<li><p><code>clm</code>: <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>. <em>Collinearity</em>: <code>"vif"</code>.</p></li>
+<li><p><code>clmm</code>: <em>Collinearity</em>: <code>"vif"</code>.</p></li>
+</ul><p>A <code>df</code> given as a number fills <code>"df"</code> where the tests are z tests.
+The AME tokens give one effect per category, for an ordinal
+<code><a href="https://rdrr.io/pkg/rms/man/lrm.html" class="external-link">rms::lrm</a></code> too.</p></dd>
+
+<dt><code>show_fit_stats</code></dt>
+<dd><p>The rows shown by default:</p><ul><li><p><code>polr</code>, <code>clm</code>: <code>"nobs"</code>, <code>"pseudo_r2_mcfadden"</code>, <code>"aic"</code>.</p></li>
+<li><p><code>clmm</code>: <code>"nobs"</code>, <code>"n_groups"</code>, <code>"aic"</code>, <code>"bic"</code>.</p></li>
+</ul><p>The other tokens are on <a href="table_regression_tokens.html">table_regression_tokens</a>.
+See <em>Fit statistics</em>.</p></dd>
+
+<dt><code>nested</code></dt>
+<dd><ul><li><p><code>polr</code>, <code>clm</code>: <code>TRUE</code> accepted.</p></li>
+<li><p><code>clmm</code>: refused.</p></li>
+</ul></dd>
 
 
-</dl></div>
+</dl><p>The values for <code>glmmTMB</code> fits with the ordinal family are on
+<a href="table_regression_mixed.html">table_regression_mixed</a>.</p>
+    </div>
     <div class="section level2">
     <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
 

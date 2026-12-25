@@ -24,6 +24,15 @@ described in
       models,
       tau = NULL,
       at_time = NULL,
+      vcov = "classical",
+      cluster = NULL,
+      ci_method = c("wald", "profile", "boot_percentile", "hdi"),
+      df = NULL,
+      standardized = c("none", "refit", "posthoc", "basic", "smart", "pseudo"),
+      exponentiate = FALSE,
+      show_columns = NULL,
+      show_fit_stats = NULL,
+      nested = FALSE,
       ...  # the arguments of every class: see ?table_regression
     )
 
@@ -49,49 +58,104 @@ the values they take for survival models are listed below.
   outcome; no default. Supplied while no risk-difference column is
   requested, it is an error.
 
-**Column tokens of this family.** These `show_columns` tokens are
-defined for `coxph` and `survreg` fits only:
-
-- `"rmst"`, `"rmst_se"`, `"rmst_ci"`, `"rmst_p"`: the RMST difference
-  over `[0, tau]`, its standard error, interval and p-value. They need
-  `tau`.
-
-- `"risk_diff"`, `"risk_diff_se"`, `"risk_diff_ci"`, `"risk_diff_p"`:
-  the difference in cumulative incidence at `at_time`. They need
-  `at_time`.
-
-- `"n_events"`: the event counts as `events/total`, per factor level and
-  as model totals on continuous rows, for right-censored `coxph` fits
-  (and binary outcomes outside this family).
-
 The arguments shared with other classes take these values for survival
 models:
 
 - `vcov`, `cluster`:
 
-  `coxph` and `cph`: `"classical"` and `"CR0"`. `survreg`: `"classical"`
-  and `"CR1"`. `flexsurvreg`: `"classical"` only. See *Standard errors,
-  degrees of freedom and intervals*.
+  - `coxph`: `"classical"`, `"CR0"`.
+
+  - `survreg`: `"classical"`, `"CR1"`.
+
+  - `cph`: `"classical"`, `"CR0"`; `"classical"` only without x = TRUE,
+    y = TRUE.
+
+  - `flexsurvreg`: `"classical"` only.
+
+  See *Standard errors, degrees of freedom and intervals*.
+
+- `ci_method`:
+
+  `"wald"` only.
+
+- `df`:
+
+  - `coxph`, `survreg`, `cph`: `Inf`, a number, `"clusters"` (vcov by
+    clusters).
+
+  - `flexsurvreg`: `Inf`, a number.
+
+- `standardized`:
+
+  Refused. Standardized coefficients are not defined for these classes.
+
+- `exponentiate`:
+
+  - `coxph`, `cph`: `TRUE` gives HR.
+
+  - `survreg`: `TRUE` gives TR (log-scale distributions).
+
+  - `flexsurvreg`: `TRUE` gives TR / HR (dist).
+
+  An exponentiated intercept is no ratio, and the note says what it
+  estimates.
+
+- `show_columns`:
+
+  Every class of the page takes `"b"`, `"se"`, `"ci"`, `"t"`, `"p"` and
+  `"p_adj"`. Beyond them:
+
+  - `coxph`: *Test of each term*: `"partial_chi2"`, `"partial_p"`.
+    *Collinearity*: `"vif"`. *Sample*: `"n_events"` (right-censored
+    without entry time). *Survival estimands*: `"rmst"`, `"rmst_se"`,
+    `"rmst_ci"`, `"rmst_p"`, `"risk_diff"`, `"risk_diff_se"`,
+    `"risk_diff_ci"`, `"risk_diff_p"` (these 8: right-censored without
+    entry time).
+
+  - `survreg`: *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`,
+    `"ame_p"`. *Test of each term*: `"partial_chi2"`, `"partial_p"`.
+    *Collinearity*: `"vif"`. *Survival estimands*: `"rmst"`,
+    `"rmst_se"`, `"rmst_ci"`, `"rmst_p"`, `"risk_diff"`,
+    `"risk_diff_se"`, `"risk_diff_ci"`, `"risk_diff_p"` (these 8: no
+    strata).
+
+  - `cph`, `flexsurvreg`: *Collinearity*: `"vif"`.
+
+  A `df` given as a number fills `"df"` where the tests are z tests. The
+  tokens of this family:
+
+  - `"rmst"`, `"rmst_se"`, `"rmst_ci"`, `"rmst_p"`: the RMST difference
+    over `[0, tau]`, its standard error, interval and p-value. They need
+    `tau`.
+
+  - `"risk_diff"`, `"risk_diff_se"`, `"risk_diff_ci"`, `"risk_diff_p"`:
+    the difference in cumulative incidence at `at_time`. They need
+    `at_time`.
+
+  - `"n_events"`: the event counts as `events/total`, per factor level
+    and as model totals on continuous rows.
+
+- `show_fit_stats`:
+
+  The rows shown by default:
+
+  - `coxph`, `cph`: `"nobs"`, `"n_events"`, `"aic"`.
+
+  - `survreg`, `flexsurvreg`: `"nobs"`, `"aic"`.
+
+  The other tokens are on
+  [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
+  `"n_events"` belongs to the Cox models, `"concordance"` to `coxph`.
+  See *Fit statistics*.
+
+- `nested`:
+
+  `TRUE` accepted.
 
 - `boot_n`:
 
   The number of bootstrap replicates of the RMST and risk-difference
   columns, `1000L` by default.
-
-- `exponentiate`:
-
-  Hazard ratios for Cox models, time ratios for the log-scale
-  distributions of `survreg`. An exponentiated intercept is no ratio,
-  and the note says what it estimates.
-
-- `standardized`:
-
-  Refused: standardized coefficients are not defined for these classes.
-
-- `show_fit_stats`:
-
-  `"n_events"` and `"concordance"` belong to the Cox models. See *Fit
-  statistics*.
 
 ## Engines
 

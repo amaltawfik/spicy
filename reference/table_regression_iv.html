@@ -108,7 +108,13 @@ on <a href="table_regression_panel.html">table_regression_panel</a>, with the ot
 <span>  <span class="va">models</span>,</span>
 <span>  vcov <span class="op">=</span> <span class="st">"classical"</span>,</span>
 <span>  cluster <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  ci_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"wald"</span>, <span class="st">"profile"</span>, <span class="st">"boot_percentile"</span>, <span class="st">"hdi"</span><span class="op">)</span>,</span>
+<span>  df <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  standardized <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"refit"</span>, <span class="st">"posthoc"</span>, <span class="st">"basic"</span>, <span class="st">"smart"</span>, <span class="st">"pseudo"</span><span class="op">)</span>,</span>
+<span>  exponentiate <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  show_columns <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  show_fit_stats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  nested <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  <span class="va">...</span>  <span class="co"># the arguments of every class: see ?table_regression</span></span>
 <span><span class="op">)</span></span></code></pre><p></p></div>
 <p>This family has no argument of its own. The other arguments are
@@ -120,26 +126,37 @@ instrumental-variable models are listed below.</p>
 
 
 <dl><dt><code>vcov</code>, <code>cluster</code></dt>
-<dd><p><code>ivreg</code>: <code>"classical"</code>, <code>"HC0"</code>, <code>"HC1"</code>,
-<code>"CR0"</code>-<code>"CR3"</code> and <code>"CR1S"</code>. <code>iv_robust</code>: <code>"classical"</code> only, the
-variance the fit carries. See <em>Standard errors, degrees of freedom
-and intervals</em>.</p></dd>
+<dd><ul><li><p><code>ivreg</code>: <code>"classical"</code>, <code>"HC0"</code>, <code>"HC1"</code>, <code>"CR0"</code> to <code>"CR3"</code>, <code>"CR1S"</code>.</p></li>
+<li><p><code>iv_robust</code>: <code>"classical"</code> only (the fit's own).</p></li>
+</ul><p>See <em>Standard errors, degrees of freedom and intervals</em>.</p></dd>
+
+<dt><code>ci_method</code></dt>
+<dd><p><code>"wald"</code> only.</p></dd>
 
 <dt><code>df</code></dt>
-<dd><p><code>Inf</code>, a number or <code>"residual"</code> for both classes.
-<code>"clusters"</code>, <code>G - 1</code>, for <code>ivreg</code> under a variance by clusters and
-for an <code>iv_robust</code> fit with <code>clusters</code>, on its own clusters.</p></dd>
+<dd><ul><li><p><code>ivreg</code>: <code>Inf</code>, a number, <code>"residual"</code>, <code>"clusters"</code> (vcov by clusters).</p></li>
+<li><p><code>iv_robust</code>: <code>Inf</code>, a number, <code>"residual"</code>, <code>"clusters"</code> (fit by clusters).</p></li>
+</ul><p><code>"clusters"</code> is <code>G - 1</code>, for <code>iv_robust</code> on the clusters of the fit.</p></dd>
 
-<dt><code>show_fit_stats</code></dt>
-<dd><p>The defaults of each class, and the
-<code>"fixed_effects"</code>, <code>"within_r2"</code> and <code>"n_groups"</code> tokens; see <em>Fit
-statistics</em>.</p></dd>
+<dt><code>standardized</code></dt>
+<dd><p>Refused.</p></dd>
 
 <dt><code>exponentiate</code></dt>
 <dd><p>No effect, with a warning.</p></dd>
 
-<dt><code>ci_method</code></dt>
-<dd><p><code>"wald"</code> only.</p></dd>
+<dt><code>show_columns</code></dt>
+<dd><p>Every class of the page takes <code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>. Beyond them: <em>Coefficient</em>: <code>"df"</code>. <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>, <code>"ame_df"</code>. <em>Collinearity</em>: <code>"vif"</code>.</p></dd>
+
+<dt><code>show_fit_stats</code></dt>
+<dd><p>The rows shown by default:</p><ul><li><p><code>ivreg</code>: <code>"nobs"</code>.</p></li>
+<li><p><code>iv_robust</code>: <code>"fixed_effects"</code> (with fixed_effects =), <code>"nobs"</code>.</p></li>
+</ul><p>The other tokens are on <a href="table_regression_tokens.html">table_regression_tokens</a>.
+An <code>iv_robust</code> fit with <code>fixed_effects =</code> has the <code>"fixed_effects"</code>,
+<code>"within_r2"</code> and <code>"n_groups"</code> tokens. See <em>Fit statistics</em>.</p></dd>
+
+<dt><code>nested</code></dt>
+<dd><p>Refused.
+See <em>What is refused, and why</em>.</p></dd>
 
 
 </dl></div>

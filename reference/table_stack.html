@@ -235,50 +235,16 @@ first.</p></dd>
 
 
 <dt id="arg-clipboard-delim">clipboard_delim<a class="anchor" aria-label="anchor" href="#arg-clipboard-delim"></a></dt>
-<dd><p>Field delimiter for
-<code>output = "clipboard"</code>. Default <code>"\t"</code> (tab-separated, pastes
-cleanly into Excel / Google Sheets / Word). The clipboard
-payload mirrors the Excel layout (title row, spanner row,
-header, body, footer note) but is plain text: horizontal
-rules, cell merging, decimal alignment and the monospace font
-cannot be encoded in delimited text and are therefore absent
-from the paste. A cell holding the delimiter itself (a label
-with a comma under <code>clipboard_delim = ","</code>, or any number under
-<code>decimal_mark = ","</code>), a double quote or a line break is quoted
-RFC 4180-style, so the grid survives whatever delimiter you
-choose.</p>
-<p>Paste behavior by target:</p><ul><li><p><strong>Excel / Google Sheets:</strong> numerics are auto-detected and
-right-aligned; text cells stay left-aligned. (P-values such
-as <code>.005</code> get re-parsed as <code>0.005</code> by Excel's auto-format.
-To preserve the APA leading-zero-dropped display, prefer
-<code>output = "excel"</code>.)</p></li>
-<li><p><strong>Word:</strong> the paste is converted to a Word table; all
-cells start left-aligned. Apply a Table Style
-(Insert &gt; Table &gt; Design) for APA-style borders, and
-set right-alignment on numeric columns
-(Layout &gt; Align Right). For a self-contained Word file
-with borders and alignment pre-applied, use
-<code>output = "word"</code> instead.</p></li>
-</ul></dd>
+<dd><p>Field delimiter for <code>output = "clipboard"</code>.
+Default <code>"\t"</code> (tab-separated, pastes cleanly into Excel / Google Sheets
+/ Word). See <em>Clipboard and Word files</em> in <code><a href="table_regression.html">table_regression()</a></code>.</p></dd>
 
 
 <dt id="arg-word-path">word_path<a class="anchor" aria-label="anchor" href="#arg-word-path"></a></dt>
-<dd><p>File path for <code>output = "word"</code>, ending in
-<code>".docx"</code>, in a directory that exists. Default
-<code>NULL</code> (required when <code>output = "word"</code>). The Word table inherits
-the flextable styling (the font of
-<code><a href="https://davidgohel.github.io/flextable/reference/set_flextable_defaults.html" class="external-link">flextable::set_flextable_defaults()</a></code>, APA borders, decimal-aligned
-numerics) and adds Word-specific features: an auto-numbered
-caption ("Table 1: ...", "Table 2: ...") via Word's <code>SEQ</code>
-field so multiple <code><a href="table_regression.html">table_regression()</a></code> calls in one document
-number consecutively; a re-printed header row on each page break;
-row split prevention so a single coefficient row never wraps
-across two pages; and an APA-styled note line (<code>*Note.*</code> italic
-prefix per APA Manual 7 §7.14).</p>
-<p><strong>R Markdown / Quarto:</strong> for embedded use, prefer <code>output = "flextable"</code>
-(returns the flextable object that knits to docx/HTML/PDF natively).
-<code>output = "word"</code> writes a standalone .docx file, suited to scripted
-exports rather than chunk-level rendering.</p></dd>
+<dd><p>File path for <code>output = "word"</code>, ending in <code>".docx"</code>, in
+a directory that exists. Default <code>NULL</code> (required when
+<code>output = "word"</code>). See <em>Clipboard and Word files</em> in
+<code><a href="table_regression.html">table_regression()</a></code>.</p></dd>
 
 
 <dt id="arg-word-template">word_template<a class="anchor" aria-label="anchor" href="#arg-word-template"></a></dt>

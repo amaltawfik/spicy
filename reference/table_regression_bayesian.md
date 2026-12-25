@@ -14,10 +14,15 @@ draws.
 
     table_regression(
       models,
+      vcov = "classical",
+      cluster = NULL,
       ci_method = c("wald", "profile", "boot_percentile", "hdi"),
+      df = NULL,
       standardized = c("none", "refit", "posthoc", "basic", "smart", "pseudo"),
       exponentiate = FALSE,
       show_columns = NULL,
+      show_fit_stats = NULL,
+      nested = FALSE,
       ...  # the arguments of every class: see ?table_regression
     )
 
@@ -28,56 +33,72 @@ the values they take for Bayesian models are listed below.
 
 ## Arguments
 
+- `vcov`, `cluster`:
+
+  `"classical"` only (the posterior). The displayed uncertainty comes
+  from the posterior draws. Model the clustering with group-level terms
+  instead.
+
 - `ci_method`:
 
-  The default gives the equal-tailed credible interval. `"hdi"`
-  (Bayesian fits only) gives the highest-density interval instead, the
-  shortest interval that holds `ci_level` of the posterior draws
-  (Kruschke 2015), with the header `95% HDI`. Unlike the equal-tailed
-  interval the HDI is not transformation-invariant, so under
-  `exponentiate = TRUE` it is recomputed on the exponentiated draws
-  rather than transformed. `"profile"` and `"boot_percentile"` are
+  `"wald"`, `"hdi"`. The default gives the equal-tailed credible
+  interval. `"hdi"` (Bayesian fits only) gives the highest-density
+  interval instead, the shortest interval that holds `ci_level` of the
+  posterior draws (Kruschke 2015), with the header `95% HDI`. Unlike the
+  equal-tailed interval the HDI is not transformation-invariant, so
+  under `exponentiate = TRUE` it is recomputed on the exponentiated
+  draws rather than transformed. `"profile"` and `"boot_percentile"` are
   refused: a posterior has no profile likelihood and no bootstrap
   replicates.
 
+- `df`:
+
+  Refused (a posterior has no Wald test).
+
 - `standardized`:
 
-  `"posthoc"`, `"basic"` and `"smart"`, for fixed-effects fits:
-  `stan_glm`-style `stanreg` models and standard-formula `brm()` models,
-  whose design matrix is recovered through insight. They are exact
-  affine rescales of the link-scale summaries: the median, MAD SD and
-  credible bounds all scale by the same positive SD ratio, and the beta
-  stays on the link scale under `exponentiate = TRUE`. The Gaussian
-  family divides by SD(y); every other family standardizes the
-  predictors only, the frequentist `glm` convention. The scale factors
-  do not depend on the engine, so the same model fitted with rstanarm or
-  brms gets the same betas up to sampling noise. See *What is refused,
-  and why* for the other cases.
+  `"posthoc"`, `"basic"`, `"smart"` (these 3: fixed-effects fit). They
+  apply to fixed-effects fits: `stan_glm`-style `stanreg` models and
+  standard-formula `brm()` models, whose design matrix is recovered
+  through insight. They are exact affine rescales of the link-scale
+  summaries: the median, MAD SD and credible bounds all scale by the
+  same positive SD ratio, and the beta stays on the link scale under
+  `exponentiate = TRUE`. The Gaussian family divides by SD(y); every
+  other family standardizes the predictors only, the frequentist `glm`
+  convention. The scale factors do not depend on the engine, so the same
+  model fitted with rstanarm or brms gets the same betas up to sampling
+  noise. See *What is refused, and why* for the other cases.
 
 - `exponentiate`:
 
-  All quantities are computed from the exponentiated draws directly: the
-  SE is the posterior MAD SD on the ratio scale, not a delta-method
-  approximation.
+  `TRUE` gives the ratio of the link. All quantities are computed from
+  the exponentiated draws directly: the SE is the posterior MAD SD on
+  the ratio scale, not a delta-method approximation.
 
 - `show_columns`:
 
-  The group presets (`"all_b"`, ...) expand without the p-value and t
-  columns. `"pd"` adds the probability of direction (Makowski et al.
-  2019), defined in the note. `"rhat"`, `"ess_bulk"`, `"ess_tail"` and
-  `"mcse"` add per-coefficient diagnostics in an all-Bayesian table; see
-  *Diagnostics*. `"p"` and `"ame_p"` have nothing to fill: refused as
-  atomic tokens, dashed in a table that mixes Bayesian and other fits.
+  Every class of the page takes `"b"`, `"se"` and `"ci"`. Beyond them:
+  *Coefficient*: `"beta"` (fixed-effects fit). *Marginal effects*:
+  `"ame"`, `"ame_se"`, `"ame_ci"`. *Bayesian*: `"pd"`, `"rhat"`,
+  `"ess_bulk"`, `"ess_tail"`, `"mcse"`. The group presets (`"all_b"`,
+  ...) expand without the p-value and t columns. `"pd"` adds the
+  probability of direction (Makowski et al. 2019), defined in the note.
+  `"rhat"`, `"ess_bulk"`, `"ess_tail"` and `"mcse"` add per-coefficient
+  diagnostics in an all-Bayesian table; see *Diagnostics*. `"p"` and
+  `"ame_p"` have nothing to fill: refused as atomic tokens, dashed in a
+  table that mixes Bayesian and other fits.
 
 - `show_fit_stats`:
 
-  `"r2_bayes"`, `"elpd_loo"`, `"looic"` and `"waic"`. See *Fit
+  The rows shown by default: `"nobs"`, `"r2_bayes"`. The other tokens
+  are on
+  [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
+  On request, `"elpd_loo"`, `"looic"` and `"waic"`. See *Fit
   statistics*.
 
-- `vcov`, `cluster`:
+- `nested`:
 
-  `"classical"` only: the displayed uncertainty comes from the posterior
-  draws. Model the clustering with group-level terms instead.
+  Refused. See *What is refused, and why*.
 
 ## Engines
 
@@ -109,7 +130,10 @@ no likelihood-ratio line in the note.
 [`marginaleffects::avg_slopes()`](https://rdrr.io/pkg/marginaleffects/man/slopes.html)
 computes the marginal effects per posterior draw, and the table reports
 their posterior median, MAD SD and credible interval (equal-tailed or
-HDI, as `ci_method` says).
+HDI, as `ci_method` says). A multilevel fit takes the conditional AME
+(`ame_re`, described in
+[table_regression_mixed](https://amaltawfik.github.io/spicy/reference/table_regression_mixed.md)),
+computed on the posterior draws.
 
 **Fit statistics.** By default, `n` and the Bayesian R-squared; see *Fit
 statistics*.

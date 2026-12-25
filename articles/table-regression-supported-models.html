@@ -401,10 +401,13 @@ says so.</p>
 package itself uses, so it cannot drift from the code. Call
 <code><a href="../reference/table_regression_models.html">table_regression_models()</a></code> to get it as a data frame. The
 data frame also holds the values of <code>vcov</code> each class accepts
-(next section), the values of the <code>df</code> argument (column
-<code>df</code>), what the AME of a mixed model does with its random
-effects (<code>ame_re</code>), and the fit statistics shown by default
-(<code>fit_stats_default</code>) and on request
+(next section), the values of the arguments <code>df</code>,
+<code>ci_method</code>, <code>standardized</code> and
+<code>nested</code> (columns of the same names), the tokens of
+<code>show_columns</code> beyond the estimate, its standard error and
+its interval (<code>columns</code>), what the AME of a mixed model does
+with its random effects (<code>ame_re</code>), and the fit statistics
+shown by default (<code>fit_stats_default</code>) and on request
 (<code>fit_stats</code>).</p>
 <table class="table">
 <colgroup>
@@ -1172,16 +1175,16 @@ The values each class takes are in the <code>df</code> column of
 distribution used.</p>
 <p><strong>Standardized coefficients</strong>
 (<code>standardized</code>). Available for <code>lm</code>,
-<code>glm</code> (including <code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb</a></code>), the mixed
-engines (<code>lmer</code> / <code>glmer</code> / <code>glmmTMB</code> /
-<code><a href="https://rdrr.io/pkg/nlme/man/lme.html" class="external-link">nlme::lme</a></code>), and fixed-effects Bayesian fits
-(<code>stan_glm</code>-style models and standard-formula
-<code>brm()</code> models), where <code>"posthoc"</code>,
-<code>"basic"</code> and <code>"smart"</code> are exact affine rescales
-of the posterior draws. Other classes refuse: the Bayesian refusals
-(multilevel fits, brms formulas with distributional or special terms)
-hint to standardize predictors before fitting, and the frequentist ones
-point to the AME columns instead.</p>
+<code>glm</code> (including <code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb</a></code> and
+<code>brglm2</code> fits), the mixed engines (<code>lmer</code> /
+<code>glmer</code> / <code>glmmTMB</code> / <code><a href="https://rdrr.io/pkg/nlme/man/lme.html" class="external-link">nlme::lme</a></code>), and
+fixed-effects Bayesian fits (<code>stan_glm</code>-style models and
+standard-formula <code>brm()</code> models), where
+<code>"posthoc"</code>, <code>"basic"</code> and <code>"smart"</code>
+are exact affine rescales of the posterior draws. Other classes refuse:
+the Bayesian refusals (multilevel fits, brms formulas with
+distributional or special terms) hint to standardize predictors before
+fitting, and the frequentist ones point to the AME columns instead.</p>
 <p><strong>Confidence intervals</strong> (<code>ci_method</code>).</p>
 <ul>
 <li>Wald everywhere by default;</li>
@@ -1467,16 +1470,21 @@ plain data frame, to filter, join or cite:</p>
 <span><span class="co">#&gt; 31                       -                                             classical, CR1</span></span>
 <span><span class="co">#&gt; 32                       - classical, CR0 (classical only without x = TRUE, y = TRUE)</span></span>
 <span><span class="co">#&gt; 33 distribution parameters                                                  classical</span></span>
-<span><span class="co">#&gt;                                          df ame_re  vif   fit_stats_default</span></span>
-<span><span class="co">#&gt; 30 Inf, number, clusters (vcov by clusters)      - TRUE nobs, n_events, aic</span></span>
-<span><span class="co">#&gt; 31 Inf, number, clusters (vcov by clusters)      - TRUE           nobs, aic</span></span>
-<span><span class="co">#&gt; 32 Inf, number, clusters (vcov by clusters)      - TRUE nobs, n_events, aic</span></span>
-<span><span class="co">#&gt; 33                              Inf, number      - TRUE           nobs, aic</span></span>
-<span><span class="co">#&gt;                                               fit_stats</span></span>
-<span><span class="co">#&gt; 30 nobs, n_events, aic, aicc, bic, log_lik, concordance</span></span>
-<span><span class="co">#&gt; 31     nobs, sigma (no strata), aic, aicc, bic, log_lik</span></span>
-<span><span class="co">#&gt; 32              nobs, n_events, aic, aicc, bic, log_lik</span></span>
-<span><span class="co">#&gt; 33                        nobs, aic, aicc, bic, log_lik</span></span></code></pre></div>
+<span><span class="co">#&gt;                                          df ame_re  vif ci_method standardized nested</span></span>
+<span><span class="co">#&gt; 30 Inf, number, clusters (vcov by clusters)      - TRUE      wald            -    yes</span></span>
+<span><span class="co">#&gt; 31 Inf, number, clusters (vcov by clusters)      - TRUE      wald            -    yes</span></span>
+<span><span class="co">#&gt; 32 Inf, number, clusters (vcov by clusters)      - TRUE      wald            -    yes</span></span>
+<span><span class="co">#&gt; 33                              Inf, number      - TRUE      wald            -    yes</span></span>
+<span><span class="co">#&gt;                                                                                                                                                                                                                                                                                                                                                                                                                                                                        columns</span></span>
+<span><span class="co">#&gt; 30 t, p, p_adj, partial_chi2, partial_p, vif, n_events (right-censored without entry time), rmst (right-censored without entry time), rmst_se (right-censored without entry time), rmst_ci (right-censored without entry time), rmst_p (right-censored without entry time), risk_diff (right-censored without entry time), risk_diff_se (right-censored without entry time), risk_diff_ci (right-censored without entry time), risk_diff_p (right-censored without entry time)</span></span>
+<span><span class="co">#&gt; 31                                                                                                                                                                                                                   t, p, p_adj, ame, ame_se, ame_ci, ame_p, partial_chi2, partial_p, vif, rmst (no strata), rmst_se (no strata), rmst_ci (no strata), rmst_p (no strata), risk_diff (no strata), risk_diff_se (no strata), risk_diff_ci (no strata), risk_diff_p (no strata)</span></span>
+<span><span class="co">#&gt; 32                                                                                                                                                                                                                                                                                                                                                                                                                                                            t, p, p_adj, vif</span></span>
+<span><span class="co">#&gt; 33                                                                                                                                                                                                                                                                                                                                                                                                                                                            t, p, p_adj, vif</span></span>
+<span><span class="co">#&gt;      fit_stats_default                                            fit_stats</span></span>
+<span><span class="co">#&gt; 30 nobs, n_events, aic nobs, n_events, aic, aicc, bic, log_lik, concordance</span></span>
+<span><span class="co">#&gt; 31           nobs, aic     nobs, sigma (no strata), aic, aicc, bic, log_lik</span></span>
+<span><span class="co">#&gt; 32 nobs, n_events, aic              nobs, n_events, aic, aicc, bic, log_lik</span></span>
+<span><span class="co">#&gt; 33           nobs, aic                        nobs, aic, aicc, bic, log_lik</span></span></code></pre></div>
 <p>Each family has its help page, listed on
 <code><a href="../reference/table_regression_models.html">?table_regression_models</a></code>:
 <code><a href="../reference/table_regression_lm.html">?table_regression_lm</a></code>, <code><a href="../reference/table_regression_glm.html">?table_regression_glm</a></code>,

@@ -132,8 +132,12 @@ fixed-effects models (<a href="table_regression_panel.html">table_regression_pan
 <span>  <span class="va">models</span>,</span>
 <span>  vcov <span class="op">=</span> <span class="st">"classical"</span>,</span>
 <span>  cluster <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  ci_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"wald"</span>, <span class="st">"profile"</span>, <span class="st">"boot_percentile"</span>, <span class="st">"hdi"</span><span class="op">)</span>,</span>
+<span>  df <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  standardized <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"refit"</span>, <span class="st">"posthoc"</span>, <span class="st">"basic"</span>, <span class="st">"smart"</span>, <span class="st">"pseudo"</span><span class="op">)</span>,</span>
-<span>  partial_type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"II"</span>, <span class="st">"III"</span><span class="op">)</span>,</span>
+<span>  exponentiate <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  show_columns <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  show_fit_stats <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  nested <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  <span class="va">...</span>  <span class="co"># the arguments of every class: see ?table_regression</span></span>
 <span><span class="op">)</span></span></code></pre><p></p></div>
@@ -146,34 +150,57 @@ models are listed below.</p>
 
 
 <dl><dt><code>vcov</code>, <code>cluster</code></dt>
-<dd><p><code>lm</code>: <code>"classical"</code>, <code>"HC0"</code>-<code>"HC5"</code>,
-<code>"CR0"</code>-<code>"CR3"</code>, <code>"CR1S"</code>, <code>"bootstrap"</code> and <code>"jackknife"</code>. <code>ols</code>:
-<code>"classical"</code> and <code>"CR0"</code>. <code>rlm</code>, <code>lmrob</code> and <code>lm_robust</code>:
-<code>"classical"</code> only, the variance of the fit. See <em>Standard errors,
+<dd><ul><li><p><code>lm</code>: <code>"classical"</code>, <code>"HC0"</code> to <code>"HC5"</code>, <code>"CR0"</code> to <code>"CR3"</code>, <code>"CR1S"</code>, <code>"bootstrap"</code>, <code>"jackknife"</code>.</p></li>
+<li><p><code>rlm</code>, <code>lmrob</code>: <code>"classical"</code> only.</p></li>
+<li><p><code>ols</code>: <code>"classical"</code>, <code>"CR0"</code>; <code>"classical"</code> only without x = TRUE, y = TRUE.</p></li>
+<li><p><code>lm_robust</code>: <code>"classical"</code> only (the fit's own).</p></li>
+</ul><p><code>"classical"</code> alone is the variance of the fit. See <em>Standard errors,
 degrees of freedom and intervals</em>.</p></dd>
 
 <dt><code>ci_method</code></dt>
-<dd><p><code>"wald"</code>, or <code>"boot_percentile"</code> for an <code>lm</code> under
-<code>vcov = "bootstrap"</code>. <code>"profile"</code> is refused.</p></dd>
+<dd><ul><li><p><code>lm</code>: <code>"wald"</code>, <code>"boot_percentile"</code> (vcov bootstrap).</p></li>
+<li><p><code>rlm</code>, <code>lmrob</code>, <code>ols</code>, <code>lm_robust</code>: <code>"wald"</code> only.</p></li>
+</ul></dd>
 
 <dt><code>df</code></dt>
-<dd><p><code>Inf</code> or a number for every class; <code>"residual"</code> for every
-class but <code>rlm</code>; <code>"clusters"</code> for <code>lm</code> and <code>ols</code> under a variance by
-clusters, and for an <code>lm_robust</code> fit with <code>clusters</code>.</p></dd>
+<dd><ul><li><p><code>lm</code>, <code>ols</code>: <code>Inf</code>, a number, <code>"residual"</code>, <code>"clusters"</code> (vcov by clusters).</p></li>
+<li><p><code>rlm</code>: <code>Inf</code>, a number.</p></li>
+<li><p><code>lmrob</code>: <code>Inf</code>, a number, <code>"residual"</code>.</p></li>
+<li><p><code>lm_robust</code>: <code>Inf</code>, a number, <code>"residual"</code>, <code>"clusters"</code> (fit by clusters).</p></li>
+</ul></dd>
 
 <dt><code>standardized</code></dt>
-<dd><p><code>lm</code> only: <code>"refit"</code>, <code>"posthoc"</code>, <code>"basic"</code> or
-<code>"smart"</code>. <code>"pseudo"</code> is refused: it rests on the link of a
-generalized linear model. See <em>Standardized coefficients</em> in
+<dd><ul><li><p><code>lm</code>: <code>"refit"</code>, <code>"posthoc"</code>, <code>"basic"</code>, <code>"smart"</code>.</p></li>
+<li><p><code>rlm</code>, <code>lmrob</code>, <code>ols</code>, <code>lm_robust</code>: refused.</p></li>
+</ul><p><code>"pseudo"</code> is refused (<code>spicy_invalid_input</code>): it rests on the link
+of a generalized linear model. See <em>Standardized coefficients</em> in
 <code><a href="table_regression.html">table_regression()</a></code>.</p></dd>
 
 <dt><code>exponentiate</code></dt>
-<dd><p>No effect, with a warning: the coefficients are
-differences, not logarithms of a ratio. In a table that also holds a
-logit model, <code>TRUE</code> applies to the logit alone.</p></dd>
+<dd><p>No effect, with a warning.
+The coefficients are differences, not logarithms of a ratio. In a
+table that also holds a logit model, <code>TRUE</code> applies to the logit
+alone.</p></dd>
+
+<dt><code>show_columns</code></dt>
+<dd><p>Every class of the page takes <code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>. Beyond them:</p><ul><li><p><code>lm</code>: <em>Coefficient</em>: <code>"beta"</code>, <code>"df"</code>. <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>, <code>"ame_df"</code>. <em>Test of each term</em>: <code>"partial_f"</code>, <code>"partial_p"</code>. <em>Effect size of each term</em>: <code>"partial_f2"</code>, <code>"partial_f2_ci"</code>, <code>"partial_eta2"</code>, <code>"partial_eta2_ci"</code>, <code>"partial_omega2"</code>, <code>"partial_omega2_ci"</code>. <em>Collinearity</em>: <code>"vif"</code>.</p></li>
+<li><p><code>rlm</code>: <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>. <em>Collinearity</em>: <code>"vif"</code>.</p></li>
+<li><p><code>lmrob</code>, <code>ols</code>, <code>lm_robust</code>: <em>Coefficient</em>: <code>"df"</code>. <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>, <code>"ame_df"</code>. <em>Collinearity</em>: <code>"vif"</code>.</p></li>
+</ul><p>A <code>df</code> given as a number fills <code>"df"</code> where the tests are z tests.</p></dd>
+
+<dt><code>show_fit_stats</code></dt>
+<dd><p>The rows shown by default:</p><ul><li><p><code>lm</code>: <code>"nobs"</code>, <code>"r2"</code>, <code>"adj_r2"</code>.</p></li>
+<li><p><code>rlm</code>: <code>"nobs"</code>.</p></li>
+<li><p><code>lmrob</code>: <code>"nobs"</code>, <code>"r2_robust"</code>, <code>"adj_r2_robust"</code>.</p></li>
+<li><p><code>ols</code>: <code>"nobs"</code>, <code>"r2"</code>.</p></li>
+<li><p><code>lm_robust</code>: <code>"fixed_effects"</code> (with fixed_effects =), <code>"nobs"</code>, <code>"r2"</code>, <code>"adj_r2"</code>.</p></li>
+</ul><p>The other tokens are on <a href="table_regression_tokens.html">table_regression_tokens</a>.
+See <em>Fit statistics</em>.</p></dd>
 
 <dt><code>nested</code></dt>
-<dd><p><code>lm</code> and <code>ols</code>. See <em>Hierarchical comparison</em>.</p></dd>
+<dd><ul><li><p><code>lm</code>, <code>ols</code>: <code>TRUE</code> accepted.</p></li>
+<li><p><code>rlm</code>, <code>lmrob</code>, <code>lm_robust</code>: refused.</p></li>
+</ul><p>See <em>Hierarchical comparison</em>.</p></dd>
 
 
 </dl></div>

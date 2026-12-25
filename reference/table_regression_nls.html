@@ -94,7 +94,14 @@ names it gives them.</p>
 
 <p></p><div class="sourceCode r"><pre><code><span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span></span>
 <span>  <span class="va">models</span>,</span>
-<span>  labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"spicy.var_labels"</span>, <span class="cn">FALSE</span><span class="op">)</span>,</span>
+<span>  vcov <span class="op">=</span> <span class="st">"classical"</span>,</span>
+<span>  cluster <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  ci_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"wald"</span>, <span class="st">"profile"</span>, <span class="st">"boot_percentile"</span>, <span class="st">"hdi"</span><span class="op">)</span>,</span>
+<span>  df <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  standardized <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"refit"</span>, <span class="st">"posthoc"</span>, <span class="st">"basic"</span>, <span class="st">"smart"</span>, <span class="st">"pseudo"</span><span class="op">)</span>,</span>
+<span>  exponentiate <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  show_columns <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  show_fit_stats <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  nested <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  <span class="va">...</span>  <span class="co"># the arguments of every class: see ?table_regression</span></span>
 <span><span class="op">)</span></span></code></pre><p></p></div>
@@ -106,25 +113,36 @@ models are listed below.</p>
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
-<dl><dt><code>vcov</code></dt>
+<dl><dt><code>vcov</code>, <code>cluster</code></dt>
 <dd><p><code>"classical"</code> only.</p></dd>
 
+<dt><code>ci_method</code></dt>
+<dd><p><code>"wald"</code> only.</p></dd>
+
 <dt><code>df</code></dt>
-<dd><p><code>Inf</code>, a number or <code>"residual"</code>.</p></dd>
+<dd><p><code>Inf</code>, a number, <code>"residual"</code>.</p></dd>
 
-<dt><code>labels</code></dt>
-<dd><p>Keyed on the parameter names alone, since the fit has
-no <code>terms</code> component.</p></dd>
-
-<dt><code>nested</code></dt>
-<dd><p><code>TRUE</code> compares nested fits by the F test of the added
-parameters.</p></dd>
+<dt><code>standardized</code></dt>
+<dd><p>Refused.</p></dd>
 
 <dt><code>exponentiate</code></dt>
 <dd><p>No effect, with a warning.</p></dd>
 
-<dt><code>ci_method</code></dt>
-<dd><p><code>"wald"</code> only.</p></dd>
+<dt><code>show_columns</code></dt>
+<dd><p><code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>, and beyond them: <em>Coefficient</em>: <code>"df"</code>.</p></dd>
+
+<dt><code>show_fit_stats</code></dt>
+<dd><p>The rows shown by default: <code>"nobs"</code>, <code>"aic"</code>.
+The other tokens are on <a href="table_regression_tokens.html">table_regression_tokens</a>.
+See <em>Fit statistics</em>.</p></dd>
+
+<dt><code>nested</code></dt>
+<dd><p><code>TRUE</code> accepted.
+The test is the F test of the added parameters.</p></dd>
+
+<dt><code>labels</code></dt>
+<dd><p>Keyed on the parameter names alone, since the fit has
+no <code>terms</code> component.</p></dd>
 
 
 </dl></div>

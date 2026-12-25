@@ -4,10 +4,12 @@
 supported by
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md),
 one row per engine, with each class's family, average-marginal-effects
-estimand, `exponentiate` semantics, labeled table blocks, accepted
-`vcov` values and fit statistics. The same registry drives the table of
-this page and those of the family pages, so the published list cannot
-drift from the code.
+estimand, `exponentiate` semantics, labeled table blocks, fit
+statistics, and the values its models take for `vcov`, `ci_method`,
+`df`, `standardized`, `show_columns` and `nested`. The same registry
+drives the table of this page and, on the family pages, the tables and
+the values under *Arguments*, so the published list cannot drift from
+the code.
 
 This page is the overview: the table of every supported class, the rules
 all classes share, and the page of each family, which gives its
@@ -68,11 +70,25 @@ accepts, `none` with the reason otherwise), `ame_re` (the values of
 `ame_re` the class takes for a fit with random effects, its default
 first; `-` for a class without random effects), `vif` (whether
 `show_columns = "vif"` gives the class a variance inflation factor),
-`fit_stats_default` (the fit-statistic rows of a one-model table under
-the default `show_fit_stats`, in their order) and `fit_stats` (the
-tokens of `show_fit_stats` that give a row for one model; the change
-tokens, which need `nested = TRUE`, are not listed). A parenthesis in a
-cell gives the fits an item is limited to.
+`ci_method` (the values of `ci_method` the class accepts),
+`standardized` (the methods of `standardized` it accepts, `"none"`
+apart; `-` for a class that refuses them all), `nested` (`yes` when
+`nested = TRUE` compares two fits of the class, `-` when it is refused),
+`columns` (the tokens of `show_columns` it accepts beyond `"b"`, `"se"`
+and `"ci"`, which every class has), `fit_stats_default` (the
+fit-statistic rows of a one-model table under the default
+`show_fit_stats`, in their order) and `fit_stats` (the tokens of
+`show_fit_stats` that give a row for one model; the change tokens, which
+need `nested = TRUE`, are not listed). A parenthesis in a cell gives the
+fits an item is limited to.
+
+Four tokens of `show_columns` are not in `columns`, because the table
+decides them and not the class: `"fmi"` (models fitted on imputed data),
+and `"n"`, `"r2"` and `"adj_r2"` (screens of
+[`table_regression_uv()`](https://amaltawfik.github.io/spicy/reference/table_regression_uv.md)).
+`"df"` and `"ame_df"` are listed where the class tests on t by default,
+or under the `vcov` of the parenthesis: a `df` given as a number fills
+them for every class that takes one.
 
 ## Supported classes
 
@@ -627,55 +643,202 @@ table_regression_models()
 #> 46                                                                                    -
 #> 47                                                                          conditional
 #> 48                                                                          conditional
-#>      vif
-#> 1   TRUE
-#> 2   TRUE
-#> 3   TRUE
-#> 4   TRUE
-#> 5   TRUE
-#> 6   TRUE
-#> 7   TRUE
-#> 8   TRUE
-#> 9   TRUE
-#> 10  TRUE
-#> 11  TRUE
-#> 12  TRUE
-#> 13  TRUE
-#> 14  TRUE
-#> 15  TRUE
-#> 16  TRUE
-#> 17  TRUE
-#> 18  TRUE
-#> 19  TRUE
-#> 20  TRUE
-#> 21  TRUE
-#> 22  TRUE
-#> 23  TRUE
-#> 24  TRUE
-#> 25 FALSE
-#> 26 FALSE
-#> 27 FALSE
-#> 28  TRUE
-#> 29  TRUE
-#> 30  TRUE
-#> 31  TRUE
-#> 32  TRUE
-#> 33  TRUE
-#> 34  TRUE
-#> 35  TRUE
-#> 36  TRUE
-#> 37  TRUE
-#> 38  TRUE
-#> 39  TRUE
-#> 40  TRUE
-#> 41 FALSE
-#> 42  TRUE
-#> 43 FALSE
-#> 44 FALSE
-#> 45 FALSE
-#> 46 FALSE
-#> 47 FALSE
-#> 48 FALSE
+#>      vif                                       ci_method
+#> 1   TRUE          wald, boot_percentile (vcov bootstrap)
+#> 2   TRUE                                            wald
+#> 3   TRUE                                            wald
+#> 4   TRUE                                            wald
+#> 5   TRUE                                            wald
+#> 6   TRUE wald, profile, boot_percentile (vcov bootstrap)
+#> 7   TRUE          wald, boot_percentile (vcov bootstrap)
+#> 8   TRUE                                            wald
+#> 9   TRUE                                            wald
+#> 10  TRUE                                            wald
+#> 11  TRUE                                            wald
+#> 12  TRUE                                            wald
+#> 13  TRUE                                            wald
+#> 14  TRUE                                            wald
+#> 15  TRUE                                            wald
+#> 16  TRUE                                            wald
+#> 17  TRUE                                            wald
+#> 18  TRUE                                            wald
+#> 19  TRUE                                            wald
+#> 20  TRUE                                            wald
+#> 21  TRUE                                            wald
+#> 22  TRUE                                   wald, profile
+#> 23  TRUE                                   wald, profile
+#> 24  TRUE                                            wald
+#> 25 FALSE                                            wald
+#> 26 FALSE                                            wald
+#> 27 FALSE                                            wald
+#> 28  TRUE                                            wald
+#> 29  TRUE                                            wald
+#> 30  TRUE                                            wald
+#> 31  TRUE                                            wald
+#> 32  TRUE                                            wald
+#> 33  TRUE                                            wald
+#> 34  TRUE                                            wald
+#> 35  TRUE                                            wald
+#> 36  TRUE          wald, boot_percentile (vcov bootstrap)
+#> 37  TRUE                                            wald
+#> 38  TRUE                                            wald
+#> 39  TRUE                                            wald
+#> 40  TRUE                                            wald
+#> 41 FALSE                                            wald
+#> 42  TRUE                                            wald
+#> 43 FALSE                                            wald
+#> 44 FALSE                                            wald
+#> 45 FALSE                                            wald
+#> 46 FALSE                                            wald
+#> 47 FALSE                                       wald, hdi
+#> 48 FALSE                                       wald, hdi
+#>                                                                                                                                                                                                                                     standardized
+#> 1                                                                                                                                                                                                                   refit, posthoc, basic, smart
+#> 2                                                                                                                                                                                                                                              -
+#> 3                                                                                                                                                                                                                                              -
+#> 4                                                                                                                                                                                                                                              -
+#> 5                                                                                                                                                                                                                                              -
+#> 6                                                                                                                                                                                                refit, posthoc, basic, smart, pseudo (binomial)
+#> 7                                                                                                                                                                                                                   refit, posthoc, basic, smart
+#> 8                                                                                                                                                                                                refit, posthoc, basic, smart, pseudo (binomial)
+#> 9                                                                                                                                                                                                                                              -
+#> 10                                                                                                                                                                                                                                             -
+#> 11                                                                                                                                                                                                                                             -
+#> 12                                                                                                                                                                                                                                             -
+#> 13                                                                                                                                                                                                                                             -
+#> 14                                                                                                                                                                                                                                             -
+#> 15                                                                                                                          refit, posthoc (replaced by refit), basic (replaced by refit), smart (replaced by refit), pseudo (replaced by refit)
+#> 16                                                                                                                          refit, posthoc (replaced by refit), basic (replaced by refit), smart (replaced by refit), pseudo (replaced by refit)
+#> 17 refit (not the ordinal family), posthoc (replaced by refit, not the ordinal family), basic (replaced by refit, not the ordinal family), smart (replaced by refit, not the ordinal family), pseudo (replaced by refit, not the ordinal family)
+#> 18                                                                                                                          refit, posthoc (replaced by refit), basic (replaced by refit), smart (replaced by refit), pseudo (replaced by refit)
+#> 19                                                                                                                                                                                                                                             -
+#> 20                                                                                                                                                                                                                                             -
+#> 21                                                                                                                                                                                                                                             -
+#> 22                                                                                                                                                                                                                                             -
+#> 23                                                                                                                                                                                                                                             -
+#> 24                                                                                                                                                                                                                                             -
+#> 25                                                                                                                                                                                                                                             -
+#> 26                                                                                                                                                                                                                                             -
+#> 27                                                                                                                                                                                                                                             -
+#> 28                                                                                                                                                                                                                                             -
+#> 29                                                                                                                                                                                                                                             -
+#> 30                                                                                                                                                                                                                                             -
+#> 31                                                                                                                                                                                                                                             -
+#> 32                                                                                                                                                                                                                                             -
+#> 33                                                                                                                                                                                                                                             -
+#> 34                                                                                                                                                                                                                                             -
+#> 35                                                                                                                                                                                                                                             -
+#> 36                                                                                                                                                                                                                                             -
+#> 37                                                                                                                                                                                                                                             -
+#> 38                                                                                                                                                                                                                                             -
+#> 39                                                                                                                                                                                                                                             -
+#> 40                                                                                                                                                                                                                                             -
+#> 41                                                                                                                                                                                                                                             -
+#> 42                                                                                                                                                                                                                                             -
+#> 43                                                                                                                                                                                                                                             -
+#> 44                                                                                                                                                                                                                                             -
+#> 45                                                                                                                                                                                                                                             -
+#> 46                                                                                                                                                                                                                                             -
+#> 47                                                                                                                                                             posthoc (fixed-effects fit), basic (fixed-effects fit), smart (fixed-effects fit)
+#> 48                                                                                                                                                             posthoc (fixed-effects fit), basic (fixed-effects fit), smart (fixed-effects fit)
+#>                                                                              nested
+#> 1                                                                               yes
+#> 2                                                                                 -
+#> 3                                                                                 -
+#> 4                                                                               yes
+#> 5                                                                                 -
+#> 6                                                                               yes
+#> 7                                                                               yes
+#> 8                                                          yes (maximum likelihood)
+#> 9                                                                                 -
+#> 10                                                                                -
+#> 11                                                                                -
+#> 12                                                                                -
+#> 13                                                                              yes
+#> 14                                                                              yes
+#> 15                                                                              yes
+#> 16                                                                              yes
+#> 17                              yes (maximum likelihood, or the same fixed effects)
+#> 18                              yes (maximum likelihood, or the same fixed effects)
+#> 19                              yes (maximum likelihood, or the same fixed effects)
+#> 20 yes (model-based variance, by maximum likelihood or with the same fixed effects)
+#> 21                                                                                -
+#> 22                                                                              yes
+#> 23                                                                              yes
+#> 24                                                                                -
+#> 25                                                                              yes
+#> 26                                                                              yes
+#> 27                                                                              yes
+#> 28                                                                              yes
+#> 29                                                                              yes
+#> 30                                                                              yes
+#> 31                                                                              yes
+#> 32                                                                              yes
+#> 33                                                                              yes
+#> 34                                                                                -
+#> 35                                                                                -
+#> 36                                                                              yes
+#> 37                                                                              yes
+#> 38                                                                                -
+#> 39                                                                              yes
+#> 40                                                         yes (maximum likelihood)
+#> 41                yes (change rows empty when the effective df grow by less than 1)
+#> 42                                                                              yes
+#> 43                                                                              yes
+#> 44                                                                                -
+#> 45                                                                                -
+#> 46                                                                                -
+#> 47                                                                                -
+#> 48                                                                                -
+#>                                                                                                                                                                                                                                                                                                                                                                                                                                                                        columns
+#> 1                                                                                                                                                                                                                                                                                            beta, t, p, p_adj, df, ame, ame_se, ame_ci, ame_p, ame_df, partial_f, partial_p, partial_f2, partial_f2_ci, partial_eta2, partial_eta2_ci, partial_omega2, partial_omega2_ci, vif
+#> 2                                                                                                                                                                                                                                                                                                                                                                                                                                 t, p, p_adj, ame, ame_se, ame_ci, ame_p, vif
+#> 3                                                                                                                                                                                                                                                                                                                                                                                                                     t, p, p_adj, df, ame, ame_se, ame_ci, ame_p, ame_df, vif
+#> 4                                                                                                                                                                                                                                                                                                                                                                                                                     t, p, p_adj, df, ame, ame_se, ame_ci, ame_p, ame_df, vif
+#> 5                                                                                                                                                                                                                                                                                                                                                                                                                     t, p, p_adj, df, ame, ame_se, ame_ci, ame_p, ame_df, vif
+#> 6                                                                                                                                                                                                                      beta, t, p, p_adj, df (estimated dispersion, or vcov CR0 to CR3), ame, ame_se, ame_ci, ame_p, ame_df (estimated dispersion, or vcov CR0 to CR3), partial_f (estimated dispersion), partial_chi2 (fixed dispersion), partial_p, vif, n_events (binomial)
+#> 7                                                                                                                                                                                                                                                                                                                                                  beta, t, p, p_adj, df (vcov CR0 to CR3), ame, ame_se, ame_ci, ame_p, ame_df (vcov CR0 to CR3), partial_chi2, partial_p, vif
+#> 8                                                                                                                                                                                                                                                                                                                                                                             beta, t, p, p_adj, ame, ame_se, ame_ci, ame_p, partial_chi2, partial_p, vif, n_events (binomial)
+#> 9                                                                                                                                                                                                                                                                                                                                                                                    t, p, p_adj, df (profile tests), ame, ame_se, ame_ci, ame_p, partial_chi2, partial_p, vif
+#> 10                                                                                                                                                                                                                                                                                                                                                                                                                                                        t, p, p_adj, df, vif
+#> 11                                                                                                                                                                                                                                                                                                                                                                                                                            t, p, p_adj, df, ame, ame_se, ame_ci, ame_p, vif
+#> 12                                                                                                                                                                                                                                                                                                            t, p, p_adj, ame (not the BY and WBY methods), ame_se (not the BY and WBY methods), ame_ci (not the BY and WBY methods), ame_p (not the BY and WBY methods), vif
+#> 13                                                                                                                                                                                                                                                                                                                                                                                                                                t, p, p_adj, ame, ame_se, ame_ci, ame_p, vif
+#> 14                                                                                                                                                                                                                                                                                                                                                                                                                                t, p, p_adj, ame, ame_se, ame_ci, ame_p, vif
+#> 15                                                                                                                                                                                                                                             beta, t, p, p_adj, df (lmerTest fit, or vcov CR0 to CR3 or kenward-roger), ame, ame_se, ame_ci, ame_p, ame_df (lmerTest fit, or vcov CR0 to CR3 or kenward-roger), partial_f (vcov kenward-roger), partial_chi2, partial_p, vif
+#> 16                                                                                                                                                                                                                                                                                                                                                                            beta, t, p, p_adj, ame, ame_se, ame_ci, ame_p, partial_chi2, partial_p, vif, n_events (binomial)
+#> 17                                                                                                                                                                                       beta (not the ordinal family), t, p, p_adj, ame (not the ordinal family or a REML fit), ame_se (not the ordinal family or a REML fit), ame_ci (not the ordinal family or a REML fit), ame_p (not the ordinal family or a REML fit), partial_chi2, partial_p, vif, n_events (binomial)
+#> 18                                                                                                                                                                                                                                                                                                                                                                                     beta, t, p, p_adj, df, ame, ame_se, ame_ci, ame_p, ame_df, partial_chi2, partial_p, vif
+#> 19                                                                                                                                                                                                                                                                                                                                                                                                                    t, p, p_adj, df, ame, ame_se, ame_ci, ame_p, ame_df, vif
+#> 20                                                                                                                                                                                                                                                                                                                                                                                           t, p, p_adj, df, ame, ame_se, ame_ci, ame_p, ame_df, partial_chi2, partial_p, vif
+#> 21                                                                                                                                                                                                                                                                                                                                                                                                           t, p, p_adj, ame, ame_se, ame_ci, ame_p, vif, n_events (binomial)
+#> 22                                                                                                                                                                                                                                                                                                                                                                                                       t, p, p_adj, ame, ame_se, ame_ci, ame_p, partial_chi2, partial_p, vif
+#> 23                                                                                                                                                                                                                                                                                                                                                                                                                                t, p, p_adj, ame, ame_se, ame_ci, ame_p, vif
+#> 24                                                                                                                                                                                                                                                                                                                                                                                                                                                            t, p, p_adj, vif
+#> 25                                                                                                                                                                                                                                                                                                                                                                                                                                     t, p, p_adj, ame, ame_se, ame_ci, ame_p
+#> 26                                                                                                                                                                                                                                                                                                                                                                                                                                     t, p, p_adj, ame, ame_se, ame_ci, ame_p
+#> 27                                                                                                                                                                                                                                                                                                                                                                                                                                                                 t, p, p_adj
+#> 28                                                                                                                                                                                                                                                                                                                                                                                                                                t, p, p_adj, ame, ame_se, ame_ci, ame_p, vif
+#> 29                                                                                                                                                                                                                                                                                                                                                                                                                                t, p, p_adj, ame, ame_se, ame_ci, ame_p, vif
+#> 30 t, p, p_adj, partial_chi2, partial_p, vif, n_events (right-censored without entry time), rmst (right-censored without entry time), rmst_se (right-censored without entry time), rmst_ci (right-censored without entry time), rmst_p (right-censored without entry time), risk_diff (right-censored without entry time), risk_diff_se (right-censored without entry time), risk_diff_ci (right-censored without entry time), risk_diff_p (right-censored without entry time)
+#> 31                                                                                                                                                                                                                   t, p, p_adj, ame, ame_se, ame_ci, ame_p, partial_chi2, partial_p, vif, rmst (no strata), rmst_se (no strata), rmst_ci (no strata), rmst_p (no strata), risk_diff (no strata), risk_diff_se (no strata), risk_diff_ci (no strata), risk_diff_p (no strata)
+#> 32                                                                                                                                                                                                                                                                                                                                                                                                                                                            t, p, p_adj, vif
+#> 33                                                                                                                                                                                                                                                                                                                                                                                                                                                            t, p, p_adj, vif
+#> 34                                                                                                                                                                                                                                                                                                                                                                                                                    t, p, p_adj, df, ame, ame_se, ame_ci, ame_p, ame_df, vif
+#> 35                                                                                                                                                                                                                                                                                                                                                                                                                    t, p, p_adj, df, ame, ame_se, ame_ci, ame_p, ame_df, vif
+#> 36                                                                                                                                                                                                                                                        t, p, p_adj, df (vcov other than bootstrap), ame (vcov other than rank), ame_se (vcov other than rank), ame_ci (vcov other than rank), ame_p (vcov other than rank), ame_df (vcov other than bootstrap or rank), vif
+#> 37                                                        t, p, p_adj, df (feols), ame (not a GLM with fixed effects, nor an IV fit without exogenous regressor), ame_se (not a GLM with fixed effects, nor an IV fit without exogenous regressor), ame_ci (not a GLM with fixed effects, nor an IV fit without exogenous regressor), ame_p (not a GLM with fixed effects, nor an IV fit without exogenous regressor), ame_df (feols, not IV without exogenous regressor), vif
+#> 38                                                                                                                                                                                                                                                                                                                                      t, p, p_adj, df (not random, not IV), ame (not IV), ame_se (not IV), ame_ci (not IV), ame_p (not IV), ame_df (not random, not IV), vif
+#> 39                                                                                                                                                                                                                                                                                                                                                                                                       t, p, p_adj, ame, ame_se, ame_ci, ame_p, partial_chi2, partial_p, vif
+#> 40                                                                                                                                                                                                                                                                                                                                                                                                                                   t, p, p_adj, df, vif (maximum likelihood)
+#> 41                                                                                                                                                                                                                                                                                                                                                                           t, p, p_adj, df (estimated dispersion), ame, ame_se, ame_ci, ame_p, ame_df (estimated dispersion)
+#> 42                                                                                                                                                                                                                                                                                                                                                                                                                                t, p, p_adj, ame, ame_se, ame_ci, ame_p, vif
+#> 43                                                                                                                                                                                                                                                                                                                                                                                                                                                             t, p, p_adj, df
+#> 44                                                                                                                                                                                                                                                                                                                                                                                                                         t, p, p_adj, df, ame, ame_se, ame_ci, ame_p, ame_df
+#> 45                                                                                                                                                                                                                                                                                                                                                                                                                         t, p, p_adj, df, ame, ame_se, ame_ci, ame_p, ame_df
+#> 46                                                                                                                                                                                                                                                                                                                                                                                                                                                   t, p, p_adj, df, n_events
+#> 47                                                                                                                                                                                                                                                                                                                                                                                           beta (fixed-effects fit), ame, ame_se, ame_ci, pd, rhat, ess_bulk, ess_tail, mcse
+#> 48                                                                                                                                                                                                                                                                                                                                                                                           beta (fixed-effects fit), ame, ame_se, ame_ci, pd, rhat, ess_bulk, ess_tail, mcse
 #>                                                                                                                                                                                                                                                                                                                                                                                                            fit_stats_default
 #> 1                                                                                                                                                                                                                                                                                                                                                                                                           nobs, r2, adj_r2
 #> 2                                                                                                                                                                                                                                                                                                                                                                                                                       nobs
@@ -826,13 +989,34 @@ subset(table_regression_models(), family == "Mixed effects")
 #> 18                                                          marginal, conditional, zero
 #> 19                                                                                    -
 #> 20                                                                                    -
-#>     vif
-#> 15 TRUE
-#> 16 TRUE
-#> 17 TRUE
-#> 18 TRUE
-#> 19 TRUE
-#> 20 TRUE
+#>     vif ci_method
+#> 15 TRUE      wald
+#> 16 TRUE      wald
+#> 17 TRUE      wald
+#> 18 TRUE      wald
+#> 19 TRUE      wald
+#> 20 TRUE      wald
+#>                                                                                                                                                                                                                                     standardized
+#> 15                                                                                                                          refit, posthoc (replaced by refit), basic (replaced by refit), smart (replaced by refit), pseudo (replaced by refit)
+#> 16                                                                                                                          refit, posthoc (replaced by refit), basic (replaced by refit), smart (replaced by refit), pseudo (replaced by refit)
+#> 17 refit (not the ordinal family), posthoc (replaced by refit, not the ordinal family), basic (replaced by refit, not the ordinal family), smart (replaced by refit, not the ordinal family), pseudo (replaced by refit, not the ordinal family)
+#> 18                                                                                                                          refit, posthoc (replaced by refit), basic (replaced by refit), smart (replaced by refit), pseudo (replaced by refit)
+#> 19                                                                                                                                                                                                                                             -
+#> 20                                                                                                                                                                                                                                             -
+#>                                                                              nested
+#> 15                                                                              yes
+#> 16                                                                              yes
+#> 17                              yes (maximum likelihood, or the same fixed effects)
+#> 18                              yes (maximum likelihood, or the same fixed effects)
+#> 19                              yes (maximum likelihood, or the same fixed effects)
+#> 20 yes (model-based variance, by maximum likelihood or with the same fixed effects)
+#>                                                                                                                                                                                                                                                                                  columns
+#> 15                                                       beta, t, p, p_adj, df (lmerTest fit, or vcov CR0 to CR3 or kenward-roger), ame, ame_se, ame_ci, ame_p, ame_df (lmerTest fit, or vcov CR0 to CR3 or kenward-roger), partial_f (vcov kenward-roger), partial_chi2, partial_p, vif
+#> 16                                                                                                                                                                                      beta, t, p, p_adj, ame, ame_se, ame_ci, ame_p, partial_chi2, partial_p, vif, n_events (binomial)
+#> 17 beta (not the ordinal family), t, p, p_adj, ame (not the ordinal family or a REML fit), ame_se (not the ordinal family or a REML fit), ame_ci (not the ordinal family or a REML fit), ame_p (not the ordinal family or a REML fit), partial_chi2, partial_p, vif, n_events (binomial)
+#> 18                                                                                                                                                                                               beta, t, p, p_adj, df, ame, ame_se, ame_ci, ame_p, ame_df, partial_chi2, partial_p, vif
+#> 19                                                                                                                                                                                                                              t, p, p_adj, df, ame, ame_se, ame_ci, ame_p, ame_df, vif
+#> 20                                                                                                                                                                                                     t, p, p_adj, df, ame, ame_se, ame_ci, ame_p, ame_df, partial_chi2, partial_p, vif
 #>                                                                                                                                                                                                                                                                                                                                                                                                            fit_stats_default
 #> 15                                                                                                                                                                                                                                                                                                                                                                nobs, n_groups, icc, r2_marginal, r2_conditional, aic, bic
 #> 16                                                                                                                                                                                                                                                                                                        nobs, n_groups, theta (negative binomial), icc (binomial or Poisson family), r2_marginal, r2_conditional, aic, bic

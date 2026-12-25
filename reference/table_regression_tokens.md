@@ -43,14 +43,15 @@ Each token = one displayed column.
   `"partial_omega2"`, each with a paired `_ci` companion
   (`"partial_f2_ci"`, `"partial_eta2_ci"`, `"partial_omega2_ci"`).
 
-- Term-level test (`lm`, `glm`, `coxph`, `survreg`, `polr` and
-  mixed-effects models): `"partial_chi2"` and its twin `"partial_f"`,
-  the term-level test. By default (`partial_type = "II"`) each term is
-  tested under the marginality-respecting hypothesis that excludes any
-  higher-order interaction containing it (the `car::Anova(type = 2)`
-  convention), so the value does not depend on the factor coding.
-  `partial_type = "III"` keeps the interactions and tests the term in a
-  sum-to-zero coding (see `partial_type` in
+- Term-level test: `"partial_chi2"` and its twin `"partial_f"`, for the
+  classes whose `columns` cell names them in
+  [`table_regression_models()`](https://amaltawfik.github.io/spicy/reference/table_regression_models.md).
+  By default (`partial_type = "II"`) each term is tested under the
+  marginality-respecting hypothesis that excludes any higher-order
+  interaction containing it (the `car::Anova(type = 2)` convention), so
+  the value does not depend on the factor coding. `partial_type = "III"`
+  keeps the interactions and tests the term in a sum-to-zero coding (see
+  *Term-level tests* in
   [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)).
   For `glm` the term-level test is the F that
   `anova(reduced, full, test = "F")` reports when the dispersion is
@@ -101,9 +102,12 @@ Each token = one displayed column.
     deviance change over the dispersion, from the same refits under both
     types.
 
-  - `coxph`, `survreg`, `polr`, `"partial_chi2"`: the likelihood ratio
-    under Type II, the Wald chi-square with the model's variance under
-    Type III.
+  - `coxph`, `survreg`, `tobit`, `polr`, `"partial_chi2"`: the
+    likelihood ratio under Type II, the Wald chi-square with the model's
+    variance under Type III.
+
+  - `brglmFit`, `"partial_chi2"`: the Wald chi-square under both types.
+    `logistf`: the penalized likelihood ratio under both types.
 
   - Mixed-effects models, `"partial_chi2"`: the Wald chi-square under
     both types.
@@ -227,9 +231,11 @@ Each token = one displayed column.
   `events/total`, per factor level (reference row included) and model
   totals on continuous rows, computed on each model's own estimation
   sample (STROBE item 16's "data behind the measures of association",
-  Vandenbroucke et al. 2007; NEJM-style `no. of events/total no.`).
-  Binary (binomial) outcomes and right-censored `coxph` fits only. Other
-  models raise `spicy_invalid_input`.
+  Vandenbroucke et al. 2007; NEJM-style `no. of events/total no.`). For
+  binary (binomial) outcomes and right-censored Cox fits, of the classes
+  whose `columns` cell names it in
+  [`table_regression_models()`](https://amaltawfik.github.io/spicy/reference/table_regression_models.md).
+  Other models raise `spicy_invalid_input`.
 
 - Survival estimands (`coxph` and `survreg`): `"rmst"`, `"rmst_se"`,
   `"rmst_ci"`, `"rmst_p"` (restricted-mean- survival-time difference

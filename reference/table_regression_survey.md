@@ -19,8 +19,14 @@ and the residual degrees of freedom.
     table_regression(
       models,
       vcov = "classical",
-      nested = FALSE,
+      cluster = NULL,
+      ci_method = c("wald", "profile", "boot_percentile", "hdi"),
+      df = NULL,
+      standardized = c("none", "refit", "posthoc", "basic", "smart", "pseudo"),
+      exponentiate = FALSE,
+      show_columns = NULL,
       show_fit_stats = NULL,
+      nested = FALSE,
       ...  # the arguments of every class: see ?table_regression
     )
 
@@ -33,29 +39,63 @@ the values they take for survey-design models are listed below.
 
 - `vcov`, `cluster`:
 
-  `"classical"` only, which here is the design-based variance of the fit
-  (Taylor linearization or replicates). Clustering belongs in the
-  design, `survey::svydesign(ids = ~cluster, ...)`, not in the table
-  call.
+  `"classical"` only (design-based). `"classical"` is here the
+  design-based variance of the fit (Taylor linearization or replicates).
+  Clustering belongs in the design,
+  `survey::svydesign(ids = ~cluster, ...)`, not in the table call.
 
-- `nested`:
+- `ci_method`:
 
-  `FALSE` only. See *What is refused, and why*.
+  `"wald"` only.
 
-- `show_fit_stats`:
+- `df`:
 
-  By default `n` and `Weighted n`, with `AIC` for `svyglm` and the
-  number of events for `svycoxph`. On request, `"eff_p"` and
-  `"concordance"`; see *Fit statistics*.
+  - `svyglm`: `Inf`, a number, `"residual"`.
 
-- `exponentiate`:
-
-  Odds or rate ratios for `svyglm` under the logit or log link, odds
-  ratios for `svyolr` (logit), hazard ratios for `svycoxph`.
+  - `svyolr`, `svycoxph`: `Inf`, a number.
 
 - `standardized`:
 
   Refused.
+
+- `exponentiate`:
+
+  - `svyglm`: `TRUE` gives OR / IRR.
+
+  - `svyolr`: `TRUE` gives OR (logit).
+
+  - `svycoxph`: `TRUE` gives HR.
+
+  The ratio of `svyglm` is an OR under the logit link and an IRR under
+  the log link.
+
+- `show_columns`:
+
+  Every class of the page takes `"b"`, `"se"`, `"ci"`, `"t"`, `"p"` and
+  `"p_adj"`. Beyond them:
+
+  - `svyglm`, `svyolr`: *Coefficient*: `"df"`. *Marginal effects*:
+    `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`, `"ame_df"`.
+
+  - `svycoxph`: *Coefficient*: `"df"`. *Sample*: `"n_events"`.
+
+- `show_fit_stats`:
+
+  The rows shown by default:
+
+  - `svyglm`: `"nobs"`, `"weighted_nobs"`, `"aic"`.
+
+  - `svyolr`: `"nobs"`, `"weighted_nobs"`.
+
+  - `svycoxph`: `"nobs"`, `"weighted_nobs"`, `"n_events"`.
+
+  The other tokens are on
+  [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
+  On request, `"eff_p"` and `"concordance"`; see *Fit statistics*.
+
+- `nested`:
+
+  Refused. See *What is refused, and why*.
 
 ## Engines
 

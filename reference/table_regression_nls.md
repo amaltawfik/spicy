@@ -9,7 +9,14 @@ parameters of the formula, under the names it gives them.
 
     table_regression(
       models,
-      labels = getOption("spicy.var_labels", FALSE),
+      vcov = "classical",
+      cluster = NULL,
+      ci_method = c("wald", "profile", "boot_percentile", "hdi"),
+      df = NULL,
+      standardized = c("none", "refit", "posthoc", "basic", "smart", "pseudo"),
+      exponentiate = FALSE,
+      show_columns = NULL,
+      show_fit_stats = NULL,
       nested = FALSE,
       ...  # the arguments of every class: see ?table_regression
     )
@@ -21,30 +28,45 @@ the values they take for nonlinear models are listed below.
 
 ## Arguments
 
-- `vcov`:
+- `vcov`, `cluster`:
 
   `"classical"` only.
 
+- `ci_method`:
+
+  `"wald"` only.
+
 - `df`:
 
-  `Inf`, a number or `"residual"`.
+  `Inf`, a number, `"residual"`.
 
-- `labels`:
+- `standardized`:
 
-  Keyed on the parameter names alone, since the fit has no `terms`
-  component.
-
-- `nested`:
-
-  `TRUE` compares nested fits by the F test of the added parameters.
+  Refused.
 
 - `exponentiate`:
 
   No effect, with a warning.
 
-- `ci_method`:
+- `show_columns`:
 
-  `"wald"` only.
+  `"b"`, `"se"`, `"ci"`, `"t"`, `"p"` and `"p_adj"`, and beyond them:
+  *Coefficient*: `"df"`.
+
+- `show_fit_stats`:
+
+  The rows shown by default: `"nobs"`, `"aic"`. The other tokens are on
+  [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
+  See *Fit statistics*.
+
+- `nested`:
+
+  `TRUE` accepted. The test is the F test of the added parameters.
+
+- `labels`:
+
+  Keyed on the parameter names alone, since the fit has no `terms`
+  component.
 
 ## Engines
 

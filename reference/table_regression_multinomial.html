@@ -118,9 +118,15 @@ reference outcome or alternative.</p>
 
 <p></p><div class="sourceCode r"><pre><code><span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span></span>
 <span>  <span class="va">models</span>,</span>
+<span>  vcov <span class="op">=</span> <span class="st">"classical"</span>,</span>
+<span>  cluster <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  ci_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"wald"</span>, <span class="st">"profile"</span>, <span class="st">"boot_percentile"</span>, <span class="st">"hdi"</span><span class="op">)</span>,</span>
+<span>  df <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  standardized <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"refit"</span>, <span class="st">"posthoc"</span>, <span class="st">"basic"</span>, <span class="st">"smart"</span>, <span class="st">"pseudo"</span><span class="op">)</span>,</span>
 <span>  exponentiate <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  show_columns <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  outcome_labels <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  show_fit_stats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  nested <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  <span class="va">...</span>  <span class="co"># the arguments of every class: see ?table_regression</span></span>
 <span><span class="op">)</span></span></code></pre><p></p></div>
 <p>This family has no argument of its own. The other arguments are
@@ -131,47 +137,64 @@ multinomial models are listed below.</p>
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
-<dl><dt><code>exponentiate</code></dt>
-<dd><p>Odds ratios of each outcome against the
-reference outcome: the baseline-category logits are log-odds
-(Agresti 2002; SAS prints "Odds Ratio Estimates" under its
-generalized-logit link; Stata's <code>mlogit, rrr</code> labels the same
-quantity a relative-risk ratio).</p></dd>
-
-<dt><code>show_columns</code></dt>
-<dd><p>The AME tokens give one effect per outcome
-category for <code>multinom</code> and <code>mblogit</code>. They are refused for <code>mlogit</code>:
-marginaleffects computes predictions but not slopes for its
-one-row-per-choice data structure.</p></dd>
-
-<dt><code>outcome_labels</code></dt>
-<dd><p>For a single <code>multinom</code> or <code>mblogit</code> model, the labels of
-the category spanners: one per non-reference outcome category,
-unique, in model order. The AME-only group of the reference
-category, when shown, keeps its own name, and <code>FALSE</code> changes
-nothing, as there is no Outcome row to remove.</p></dd>
-
-<dt><code>model_labels</code></dt>
-<dd><p>Refused for a single multinomial model: its
-column groups are outcome categories, relabeled by
-<code>outcome_labels</code>.</p></dd>
-
-<dt><code>vcov</code>, <code>cluster</code></dt>
-<dd><p><code>"classical"</code> and <code>"CR1"</code> for <code>multinom</code> and
-<code>mlogit</code>, <code>"classical"</code> only for <code>mblogit</code>.
-<code>cluster</code> has one entry per observation for <code>multinom</code> and one per
+<dl><dt><code>vcov</code>, <code>cluster</code></dt>
+<dd><ul><li><p><code>multinom</code>, <code>mlogit</code>: <code>"classical"</code>, <code>"CR1"</code>.</p></li>
+<li><p><code>mblogit</code>: <code>"classical"</code> only.</p></li>
+</ul><p><code>cluster</code> has one entry per observation for <code>multinom</code> and one per
 choice situation for <code>mlogit</code>. See <em>Standard errors, degrees of
 freedom and intervals</em>.</p></dd>
-
-<dt><code>nested</code></dt>
-<dd><p><code>TRUE</code> compares nested <code>multinom</code> or <code>mblogit</code> fits by
-likelihood-ratio test, the convention of <code>anova.multinom()</code>.</p></dd>
 
 <dt><code>ci_method</code></dt>
 <dd><p><code>"wald"</code> only.</p></dd>
 
+<dt><code>df</code></dt>
+<dd><ul><li><p><code>multinom</code>, <code>mlogit</code>: <code>Inf</code>, a number, <code>"clusters"</code> (vcov by clusters).</p></li>
+<li><p><code>mblogit</code>: <code>Inf</code>, a number.</p></li>
+</ul></dd>
+
 <dt><code>standardized</code></dt>
 <dd><p>Refused.</p></dd>
+
+<dt><code>exponentiate</code></dt>
+<dd><p><code>TRUE</code> gives OR.
+These are the odds ratios of each outcome against the reference
+outcome: the baseline-category logits are log-odds (Agresti 2002; SAS
+prints "Odds Ratio Estimates" under its generalized-logit link;
+Stata's <code>mlogit, rrr</code> labels the same quantity a relative-risk
+ratio).</p></dd>
+
+<dt><code>show_columns</code></dt>
+<dd><p>Every class of the page takes <code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>. Beyond them:</p><ul><li><p><code>multinom</code>, <code>mblogit</code>: <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>.</p></li>
+<li><p><code>mlogit</code>: no other token.</p></li>
+</ul><p>A <code>df</code> given as a number fills <code>"df"</code> where the tests are z tests.
+The AME tokens give one effect per outcome category. They are refused
+for <code>mlogit</code>: marginaleffects computes predictions but not slopes for
+its one-row-per-choice data structure.</p></dd>
+
+<dt><code>show_fit_stats</code></dt>
+<dd><p>The rows shown by default:</p><ul><li><p><code>multinom</code>, <code>mblogit</code>: <code>"nobs"</code>, <code>"pseudo_r2_mcfadden"</code>, <code>"aic"</code>.</p></li>
+<li><p><code>mlogit</code>: <code>"nobs"</code>, <code>"aic"</code>.</p></li>
+</ul><p>The other tokens are on <a href="table_regression_tokens.html">table_regression_tokens</a>.
+See <em>Fit statistics</em>.</p></dd>
+
+<dt><code>nested</code></dt>
+<dd><p><code>TRUE</code> accepted.
+The test is the likelihood-ratio test, the convention of
+<code>anova.multinom()</code>, or a Wald test under a robust <code>vcov</code>.</p></dd>
+
+<dt><code>outcome_labels</code></dt>
+<dd><p>For a single <code>multinom</code> or <code>mblogit</code> model,
+the labels of the category spanners: one per non-reference outcome
+category, unique, in model order. The AME-only group of the reference
+category, when shown, keeps its own name, and <code>FALSE</code> changes
+nothing, as there is no Outcome row to remove: the title names the
+outcome. In a stack, its panel takes an Outcome row by the rule of
+<em>Outcome row</em> in <code><a href="table_regression.html">table_regression()</a></code>, the label once, across its
+columns.</p></dd>
+
+<dt><code>model_labels</code></dt>
+<dd><p>Refused for a single multinomial model: its
+column groups are outcome categories, relabeled by <code>outcome_labels</code>.</p></dd>
 
 
 </dl></div>

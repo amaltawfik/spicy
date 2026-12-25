@@ -110,10 +110,12 @@ The table is generated from the same internal registry that the package
 itself uses, so it cannot drift from the code. Call
 [`table_regression_models()`](https://amaltawfik.github.io/spicy/reference/table_regression_models.md)
 to get it as a data frame. The data frame also holds the values of
-`vcov` each class accepts (next section), the values of the `df`
-argument (column `df`), what the AME of a mixed model does with its
-random effects (`ame_re`), and the fit statistics shown by default
-(`fit_stats_default`) and on request (`fit_stats`).
+`vcov` each class accepts (next section), the values of the arguments
+`df`, `ci_method`, `standardized` and `nested` (columns of the same
+names), the tokens of `show_columns` beyond the estimate, its standard
+error and its interval (`columns`), what the AME of a mixed model does
+with its random effects (`ame_re`), and the fit statistics shown by
+default (`fit_stats_default`) and on request (`fit_stats`).
 
 | Family | Class | Engine | AME | Exponentiate | Blocks |
 |:---|:---|:---|:---|:---|:---|
@@ -308,8 +310,8 @@ and the note names the distribution used.
 
 **Standardized coefficients** (`standardized`). Available for `lm`,
 `glm` (including
-[`MASS::glm.nb`](https://rdrr.io/pkg/MASS/man/glm.nb.html)), the mixed
-engines (`lmer` / `glmer` / `glmmTMB` /
+[`MASS::glm.nb`](https://rdrr.io/pkg/MASS/man/glm.nb.html) and `brglm2`
+fits), the mixed engines (`lmer` / `glmer` / `glmmTMB` /
 [`nlme::lme`](https://rdrr.io/pkg/nlme/man/lme.html)), and fixed-effects
 Bayesian fits (`stan_glm`-style models and standard-formula `brm()`
 models), where `"posthoc"`, `"basic"` and `"smart"` are exact affine
@@ -663,16 +665,21 @@ subset(table_regression_models(), family == "Survival")
 #> 31                       -                                             classical, CR1
 #> 32                       - classical, CR0 (classical only without x = TRUE, y = TRUE)
 #> 33 distribution parameters                                                  classical
-#>                                          df ame_re  vif   fit_stats_default
-#> 30 Inf, number, clusters (vcov by clusters)      - TRUE nobs, n_events, aic
-#> 31 Inf, number, clusters (vcov by clusters)      - TRUE           nobs, aic
-#> 32 Inf, number, clusters (vcov by clusters)      - TRUE nobs, n_events, aic
-#> 33                              Inf, number      - TRUE           nobs, aic
-#>                                               fit_stats
-#> 30 nobs, n_events, aic, aicc, bic, log_lik, concordance
-#> 31     nobs, sigma (no strata), aic, aicc, bic, log_lik
-#> 32              nobs, n_events, aic, aicc, bic, log_lik
-#> 33                        nobs, aic, aicc, bic, log_lik
+#>                                          df ame_re  vif ci_method standardized nested
+#> 30 Inf, number, clusters (vcov by clusters)      - TRUE      wald            -    yes
+#> 31 Inf, number, clusters (vcov by clusters)      - TRUE      wald            -    yes
+#> 32 Inf, number, clusters (vcov by clusters)      - TRUE      wald            -    yes
+#> 33                              Inf, number      - TRUE      wald            -    yes
+#>                                                                                                                                                                                                                                                                                                                                                                                                                                                                        columns
+#> 30 t, p, p_adj, partial_chi2, partial_p, vif, n_events (right-censored without entry time), rmst (right-censored without entry time), rmst_se (right-censored without entry time), rmst_ci (right-censored without entry time), rmst_p (right-censored without entry time), risk_diff (right-censored without entry time), risk_diff_se (right-censored without entry time), risk_diff_ci (right-censored without entry time), risk_diff_p (right-censored without entry time)
+#> 31                                                                                                                                                                                                                   t, p, p_adj, ame, ame_se, ame_ci, ame_p, partial_chi2, partial_p, vif, rmst (no strata), rmst_se (no strata), rmst_ci (no strata), rmst_p (no strata), risk_diff (no strata), risk_diff_se (no strata), risk_diff_ci (no strata), risk_diff_p (no strata)
+#> 32                                                                                                                                                                                                                                                                                                                                                                                                                                                            t, p, p_adj, vif
+#> 33                                                                                                                                                                                                                                                                                                                                                                                                                                                            t, p, p_adj, vif
+#>      fit_stats_default                                            fit_stats
+#> 30 nobs, n_events, aic nobs, n_events, aic, aicc, bic, log_lik, concordance
+#> 31           nobs, aic     nobs, sigma (no strata), aic, aicc, bic, log_lik
+#> 32 nobs, n_events, aic              nobs, n_events, aic, aicc, bic, log_lik
+#> 33           nobs, aic                        nobs, aic, aicc, bic, log_lik
 ```
 
 Each family has its help page, listed on

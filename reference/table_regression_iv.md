@@ -21,7 +21,13 @@ with the other fits of their class.
       models,
       vcov = "classical",
       cluster = NULL,
+      ci_method = c("wald", "profile", "boot_percentile", "hdi"),
+      df = NULL,
+      standardized = c("none", "refit", "posthoc", "basic", "smart", "pseudo"),
+      exponentiate = FALSE,
+      show_columns = NULL,
       show_fit_stats = NULL,
+      nested = FALSE,
       ...  # the arguments of every class: see ?table_regression
     )
 
@@ -34,28 +40,58 @@ the values they take for instrumental-variable models are listed below.
 
 - `vcov`, `cluster`:
 
-  `ivreg`: `"classical"`, `"HC0"`, `"HC1"`, `"CR0"`-`"CR3"` and
-  `"CR1S"`. `iv_robust`: `"classical"` only, the variance the fit
-  carries. See *Standard errors, degrees of freedom and intervals*.
+  - `ivreg`: `"classical"`, `"HC0"`, `"HC1"`, `"CR0"` to `"CR3"`,
+    `"CR1S"`.
+
+  - `iv_robust`: `"classical"` only (the fit's own).
+
+  See *Standard errors, degrees of freedom and intervals*.
+
+- `ci_method`:
+
+  `"wald"` only.
 
 - `df`:
 
-  `Inf`, a number or `"residual"` for both classes. `"clusters"`,
-  `G - 1`, for `ivreg` under a variance by clusters and for an
-  `iv_robust` fit with `clusters`, on its own clusters.
+  - `ivreg`: `Inf`, a number, `"residual"`, `"clusters"` (vcov by
+    clusters).
 
-- `show_fit_stats`:
+  - `iv_robust`: `Inf`, a number, `"residual"`, `"clusters"` (fit by
+    clusters).
 
-  The defaults of each class, and the `"fixed_effects"`, `"within_r2"`
-  and `"n_groups"` tokens; see *Fit statistics*.
+  `"clusters"` is `G - 1`, for `iv_robust` on the clusters of the fit.
+
+- `standardized`:
+
+  Refused.
 
 - `exponentiate`:
 
   No effect, with a warning.
 
-- `ci_method`:
+- `show_columns`:
 
-  `"wald"` only.
+  Every class of the page takes `"b"`, `"se"`, `"ci"`, `"t"`, `"p"` and
+  `"p_adj"`. Beyond them: *Coefficient*: `"df"`. *Marginal effects*:
+  `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`, `"ame_df"`.
+  *Collinearity*: `"vif"`.
+
+- `show_fit_stats`:
+
+  The rows shown by default:
+
+  - `ivreg`: `"nobs"`.
+
+  - `iv_robust`: `"fixed_effects"` (with fixed_effects =), `"nobs"`.
+
+  The other tokens are on
+  [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
+  An `iv_robust` fit with `fixed_effects =` has the `"fixed_effects"`,
+  `"within_r2"` and `"n_groups"` tokens. See *Fit statistics*.
+
+- `nested`:
+
+  Refused. See *What is refused, and why*.
 
 ## Engines
 

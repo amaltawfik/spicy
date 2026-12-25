@@ -103,7 +103,13 @@ selection model shows its two equations as column groups, <code>Outcome</code> t
 <span>  show_components <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  vcov <span class="op">=</span> <span class="st">"classical"</span>,</span>
 <span>  cluster <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  outcome_labels <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  ci_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"wald"</span>, <span class="st">"profile"</span>, <span class="st">"boot_percentile"</span>, <span class="st">"hdi"</span><span class="op">)</span>,</span>
+<span>  df <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  standardized <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"refit"</span>, <span class="st">"posthoc"</span>, <span class="st">"basic"</span>, <span class="st">"smart"</span>, <span class="st">"pseudo"</span><span class="op">)</span>,</span>
+<span>  exponentiate <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  show_columns <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  show_fit_stats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  nested <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  <span class="va">...</span>  <span class="co"># the arguments of every class: see ?table_regression</span></span>
 <span><span class="op">)</span></span></code></pre><p></p></div>
 <p>The other arguments are documented in <code><a href="table_regression.html">table_regression()</a></code>; the values
@@ -113,19 +119,46 @@ they take for these models are listed below.</p>
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
-<dl><dt><code>vcov</code>, <code>cluster</code></dt>
-<dd><p><code>tobit</code>: <code>"classical"</code> and <code>"CR1"</code>, as for
-<code>survreg</code>. <code>selection</code>: <code>"classical"</code> only, the variance of the fit.
-See <em>Standard errors, degrees of freedom and intervals</em>.</p></dd>
-
-<dt><code>df</code></dt>
-<dd><p><code>Inf</code> or a number for both classes; <code>"clusters"</code> for
-<code>tobit</code> under <code>"CR1"</code>; <code>"residual"</code> for <code>selection</code>. The error terms
-of a selection model keep their own test.</p></dd>
-
-<dt><code>show_components</code></dt>
+<dl><dt><code>show_components</code></dt>
 <dd><p><code>FALSE</code> omits the <code>Error terms</code> block of a
 selection model.</p></dd>
+
+<dt><code>vcov</code>, <code>cluster</code></dt>
+<dd><ul><li><p><code>tobit</code>: <code>"classical"</code>, <code>"CR1"</code>.</p></li>
+<li><p><code>selection</code>: <code>"classical"</code> only.</p></li>
+</ul><p>The variances of a <code>tobit</code> are those of a <code>survreg</code>. See <em>Standard
+errors, degrees of freedom and intervals</em>.</p></dd>
+
+<dt><code>ci_method</code></dt>
+<dd><p><code>"wald"</code> only.</p></dd>
+
+<dt><code>df</code></dt>
+<dd><ul><li><p><code>tobit</code>: <code>Inf</code>, a number, <code>"clusters"</code> (vcov by clusters).</p></li>
+<li><p><code>selection</code>: <code>Inf</code>, a number, <code>"residual"</code>.</p></li>
+</ul><p>The error terms of a selection model keep their own test.</p></dd>
+
+<dt><code>standardized</code></dt>
+<dd><p>Refused.</p></dd>
+
+<dt><code>exponentiate</code></dt>
+<dd><p>No effect, with a warning.</p></dd>
+
+<dt><code>show_columns</code></dt>
+<dd><p>Every class of the page takes <code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>. Beyond them:</p><ul><li><p><code>tobit</code>: <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>. <em>Test of each term</em>: <code>"partial_chi2"</code>, <code>"partial_p"</code>. <em>Collinearity</em>: <code>"vif"</code>.</p></li>
+<li><p><code>selection</code>: <em>Coefficient</em>: <code>"df"</code>. <em>Collinearity</em>: <code>"vif"</code> (maximum likelihood).</p></li>
+</ul><p>A <code>df</code> given as a number fills <code>"df"</code> where the tests are z tests.</p></dd>
+
+<dt><code>show_fit_stats</code></dt>
+<dd><p>The rows shown by default:</p><ul><li><p><code>tobit</code>: <code>"nobs"</code>, <code>"sigma"</code> (Gaussian), <code>"aic"</code>.</p></li>
+<li><p><code>selection</code>: <code>"nobs"</code>, <code>"aic"</code>.</p></li>
+</ul><p>The other tokens are on <a href="table_regression_tokens.html">table_regression_tokens</a>.
+See <em>Fit statistics</em>.</p></dd>
+
+<dt><code>nested</code></dt>
+<dd><ul><li><p><code>tobit</code>: <code>TRUE</code> accepted.</p></li>
+<li><p><code>selection</code>: <code>TRUE</code> accepted (maximum likelihood).</p></li>
+</ul><p>The test is the likelihood-ratio test, or a Wald test for <code>tobit</code>
+under <code>vcov = "CR1"</code>.</p></dd>
 
 <dt><code>keep</code>, <code>drop</code></dt>
 <dd><p>The error terms are matched by their names in
@@ -134,32 +167,21 @@ terms are matched without a prefix (<code>"educ"</code>), in rows with it
 (<code>"outcome: educ"</code>).</p></dd>
 
 <dt><code>outcome_labels</code></dt>
-<dd><p>For a single selection model, the labels of its
-two equation groups, in their order (outcome, selection). Beside a
-model of another class, a selection model gives its label to its
+<dd><p>For a single selection model, the labels of
+its two equation groups, in their order (outcome, selection). Beside
+a model of another class, a selection model gives its label to its
 outcome group; its selection group shows the selection variable,
 named as any outcome by <code>labels</code>.</p></dd>
 
 <dt><code>model_labels</code></dt>
-<dd><p>Refused for a single selection model: its column
-groups are equations, relabeled by <code>outcome_labels</code>.</p></dd>
+<dd><p>Refused for a single selection model: its
+column groups are equations, relabeled by <code>outcome_labels</code>.</p></dd>
 
 <dt><code>labels</code></dt>
 <dd><p>A selection model is keyed on the term labels of its
 two equations (<code>"city"</code> for the header of a factor) and on its
 coefficient names (<code>"cityyes"</code>). Its interactions keep their
 coefficient names.</p></dd>
-
-<dt><code>exponentiate</code></dt>
-<dd><p>No effect, with a warning.</p></dd>
-
-<dt><code>nested</code></dt>
-<dd><p><code>TRUE</code> compares nested <code>tobit</code> fits, or nested
-selection fits estimated by maximum likelihood, by likelihood-ratio
-test.</p></dd>
-
-<dt><code>ci_method</code></dt>
-<dd><p><code>"wald"</code> only.</p></dd>
 
 
 </dl></div>

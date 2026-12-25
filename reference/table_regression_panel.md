@@ -14,7 +14,13 @@ the table reports it unchanged. Absorbed fixed effects render as a
       models,
       vcov = "classical",
       cluster = NULL,
+      ci_method = c("wald", "profile", "boot_percentile", "hdi"),
+      df = NULL,
+      standardized = c("none", "refit", "posthoc", "basic", "smart", "pseudo"),
+      exponentiate = FALSE,
+      show_columns = NULL,
       show_fit_stats = NULL,
+      nested = FALSE,
       ...  # the arguments of every class: see ?table_regression
     )
 
@@ -27,24 +33,84 @@ the values they take for these models are listed below.
 
 - `vcov`, `cluster`:
 
-  `fixest`: `"classical"` only, the variance the fit carries. `plm`:
-  `"classical"`, `"CR0"`-`"CR3"` and `"CR1S"`, clustered on the
-  individuals without `cluster`; see *Panel models (plm)*. See *Standard
-  errors, degrees of freedom and intervals*.
+  - `fixest`: `"classical"` only (the fit's own).
 
-- `show_fit_stats`:
+  - `plm`: `"classical"`, `"CR0"` to `"CR3"`, `"CR1S"`; `"classical"`
+    only for a between model or a model with random individual and time
+    effects, no `"CR2"` or `"CR3"` for an IV fit, no `"CR0"`, `"CR1"`,
+    `"CR2"` or `"CR3"` for a weighted within fit.
 
-  The defaults of each class, and the `"fixed_effects"`, `"within_r2"`
-  and `"n_groups"` tokens; see *Fit statistics*.
+  A `plm` fit is clustered on its individuals without `cluster`; see
+  *Panel models (plm)*. See *Standard errors, degrees of freedom and
+  intervals*.
+
+- `ci_method`:
+
+  `"wald"` only.
+
+- `df`:
+
+  - `fixest`: `Inf`, a number, `"residual"`, `"clusters"` (fit by
+    clusters).
+
+  - `plm`: `Inf`, a number, `"residual"`, `"clusters"` (vcov by
+    clusters).
+
+- `standardized`:
+
+  Refused.
 
 - `exponentiate`:
 
-  Odds or rate ratios for the GLM-family `fixest` fits, as the link
-  says.
+  - `fixest`: `TRUE` gives OR / IRR (link).
+
+  - `plm`: no effect, with a warning.
+
+  A `feols` fit has an identity link: no effect, with a warning.
+
+- `show_columns`:
+
+  Every class of the page takes `"b"`, `"se"`, `"ci"`, `"t"`, `"p"` and
+  `"p_adj"`. Beyond them:
+
+  - `fixest`: *Coefficient*: `"df"` (feols). *Marginal effects*:
+    `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"` (these 4: not a GLM with
+    fixed effects, nor an IV fit without exogenous regressor),
+    `"ame_df"` (feols, not IV without exogenous regressor).
+    *Collinearity*: `"vif"`.
+
+  - `plm`: *Coefficient*: `"df"` (not random, not IV). *Marginal
+    effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"` (these 4: not
+    IV), `"ame_df"` (not random, not IV). *Collinearity*: `"vif"`.
+
+  A `df` given as a number fills `"df"` where the tests are z tests.
+
+- `show_fit_stats`:
+
+  The rows shown by default:
+
+  - `fixest`: `"fixed_effects"` (with fixed effects), `"nobs"`,
+    `"theta"` (negative binomial), `"r2"` (feols, not IV), `"within_r2"`
+    (feols with fixed effects, not IV), `"pseudo_r2_mcfadden"`
+    (binomial, Poisson, negative binomial), `"r2_deviance"` (Gaussian,
+    Gamma), `"aic"` (not IV).
+
+  - `plm`: `"fixed_effects"` (within), `"nobs"`, `"n_groups"`, `"r2"`,
+    `"adj_r2"` (these 2: pooling, fd or between, not IV), `"within_r2"`
+    (within, not IV), `"overall_r2"` (random, not IV), `"icc"` (random,
+    one-way, not IV).
+
+  The other tokens are on
+  [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
+  See *Fit statistics*.
 
 - `nested`:
 
-  `fixest` only. See *Hierarchical comparison*.
+  - `fixest`: `TRUE` accepted.
+
+  - `plm`: refused.
+
+  See *Hierarchical comparison*.
 
 ## Engines
 

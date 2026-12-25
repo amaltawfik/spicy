@@ -11,8 +11,15 @@ errors the fit computed are the displayed inference.
 
     table_regression(
       models,
+      vcov = "classical",
+      cluster = NULL,
+      ci_method = c("wald", "profile", "boot_percentile", "hdi"),
+      df = NULL,
+      standardized = c("none", "refit", "posthoc", "basic", "smart", "pseudo"),
       exponentiate = FALSE,
+      show_columns = NULL,
       show_fit_stats = NULL,
+      nested = FALSE,
       ...  # the arguments of every class: see ?table_regression
     )
 
@@ -23,25 +30,49 @@ the values they take for GEE fits are listed below.
 
 ## Arguments
 
-- `exponentiate`:
+- `vcov`, `cluster`:
 
-  Follows the link, as for a
-  [`glm()`](https://rdrr.io/r/stats/glm.html): OR for a logit, and for a
-  log link IRR, RR or MR by family. An identity link is left as it is,
-  with a warning.
-
-- `df`:
-
-  `Inf`, a number, or `"clusters"`, `G - 1` on the clusters of the fit.
-
-- `show_columns`:
-
-  The AME and `"vif"` are available. The VIF is that of the variance
-  under the working correlation.
+  `"classical"` only (the fit's own). See *Standard errors, degrees of
+  freedom and intervals*.
 
 - `ci_method`:
 
   `"wald"` only.
+
+- `df`:
+
+  `Inf`, a number, `"clusters"` (fit by clusters). `"clusters"` is
+  `G - 1` on the clusters of the fit.
+
+- `standardized`:
+
+  Refused.
+
+- `exponentiate`:
+
+  `TRUE` gives OR / IRR / RR / MR / HR (link). The ratio follows the
+  link, as for a [`glm()`](https://rdrr.io/r/stats/glm.html): OR for a
+  logit, and for a log link IRR, RR or MR by family. An identity link is
+  left as it is, with a warning.
+
+- `show_columns`:
+
+  `"b"`, `"se"`, `"ci"`, `"t"`, `"p"` and `"p_adj"`, and beyond them:
+  *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`.
+  *Collinearity*: `"vif"`. *Sample*: `"n_events"` (binomial). A `df`
+  given as a number fills `"df"` where the tests are z tests. The VIF is
+  that of the variance under the working correlation.
+
+- `show_fit_stats`:
+
+  The rows shown by default: `"nobs"`, `"n_groups"`,
+  `"max_cluster_size"`. The other tokens are on
+  [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
+  See *Fit statistics*.
+
+- `nested`:
+
+  Refused. See *What is refused, and why*.
 
 ## Engines
 

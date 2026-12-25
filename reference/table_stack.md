@@ -149,48 +149,16 @@ table_stack(
 - clipboard_delim:
 
   Field delimiter for `output = "clipboard"`. Default `"\t"`
-  (tab-separated, pastes cleanly into Excel / Google Sheets / Word). The
-  clipboard payload mirrors the Excel layout (title row, spanner row,
-  header, body, footer note) but is plain text: horizontal rules, cell
-  merging, decimal alignment and the monospace font cannot be encoded in
-  delimited text and are therefore absent from the paste. A cell holding
-  the delimiter itself (a label with a comma under
-  `clipboard_delim = ","`, or any number under `decimal_mark = ","`), a
-  double quote or a line break is quoted RFC 4180-style, so the grid
-  survives whatever delimiter you choose.
-
-  Paste behavior by target:
-
-  - **Excel / Google Sheets:** numerics are auto-detected and
-    right-aligned; text cells stay left-aligned. (P-values such as
-    `.005` get re-parsed as `0.005` by Excel's auto-format. To preserve
-    the APA leading-zero-dropped display, prefer `output = "excel"`.)
-
-  - **Word:** the paste is converted to a Word table; all cells start
-    left-aligned. Apply a Table Style (Insert \> Table \> Design) for
-    APA-style borders, and set right-alignment on numeric columns
-    (Layout \> Align Right). For a self-contained Word file with borders
-    and alignment pre-applied, use `output = "word"` instead.
+  (tab-separated, pastes cleanly into Excel / Google Sheets / Word). See
+  *Clipboard and Word files* in
+  [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
 
 - word_path:
 
   File path for `output = "word"`, ending in `".docx"`, in a directory
-  that exists. Default `NULL` (required when `output = "word"`). The
-  Word table inherits the flextable styling (the font of
-  [`flextable::set_flextable_defaults()`](https://davidgohel.github.io/flextable/reference/set_flextable_defaults.html),
-  APA borders, decimal-aligned numerics) and adds Word-specific
-  features: an auto-numbered caption ("Table 1: ...", "Table 2: ...")
-  via Word's `SEQ` field so multiple
-  [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
-  calls in one document number consecutively; a re-printed header row on
-  each page break; row split prevention so a single coefficient row
-  never wraps across two pages; and an APA-styled note line (`*Note.*`
-  italic prefix per APA Manual 7 §7.14).
-
-  **R Markdown / Quarto:** for embedded use, prefer
-  `output = "flextable"` (returns the flextable object that knits to
-  docx/HTML/PDF natively). `output = "word"` writes a standalone .docx
-  file, suited to scripted exports rather than chunk-level rendering.
+  that exists. Default `NULL` (required when `output = "word"`). See
+  *Clipboard and Word files* in
+  [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
 
 - word_template:
 

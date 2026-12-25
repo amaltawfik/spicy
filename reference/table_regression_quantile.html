@@ -96,7 +96,13 @@ the estimators of quantreg, which are not the sandwiches of an <code><a href="ht
 <span>  <span class="va">models</span>,</span>
 <span>  vcov <span class="op">=</span> <span class="st">"classical"</span>,</span>
 <span>  cluster <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  ci_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"wald"</span>, <span class="st">"profile"</span>, <span class="st">"boot_percentile"</span>, <span class="st">"hdi"</span><span class="op">)</span>,</span>
+<span>  df <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  standardized <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"refit"</span>, <span class="st">"posthoc"</span>, <span class="st">"basic"</span>, <span class="st">"smart"</span>, <span class="st">"pseudo"</span><span class="op">)</span>,</span>
+<span>  exponentiate <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  show_columns <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  show_fit_stats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  nested <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  <span class="va">...</span>  <span class="co"># the arguments of every class: see ?table_regression</span></span>
 <span><span class="op">)</span></span></code></pre><p></p></div>
 <p>This family has no argument of its own. The other arguments are
@@ -108,24 +114,37 @@ regressions are listed below.</p>
 
 
 <dl><dt><code>vcov</code>, <code>cluster</code></dt>
-<dd><p>The estimators of quantreg: <code>"classical"</code>,
-which is <code>"nid"</code>, <code>"iid"</code>, <code>"ker"</code>, <code>"rank"</code> and <code>"bootstrap"</code>.
-<code>cluster</code> goes with <code>"bootstrap"</code> only. See <em>Standard errors, degrees
-of freedom and intervals</em>.</p></dd>
+<dd><p><code>"classical"</code> (= nid), <code>"nid"</code>, <code>"iid"</code>, <code>"ker"</code>, <code>"rank"</code>, <code>"bootstrap"</code>.
+These are the estimators of quantreg. <code>cluster</code> goes with
+<code>"bootstrap"</code> only. See <em>Standard errors, degrees of freedom and
+intervals</em>.</p></dd>
 
 <dt><code>ci_method</code></dt>
-<dd><p><code>"wald"</code>, or <code>"boot_percentile"</code> under
-<code>vcov = "bootstrap"</code>. <code>"profile"</code> is refused.</p></dd>
+<dd><p><code>"wald"</code>, <code>"boot_percentile"</code> (vcov bootstrap).</p></dd>
 
 <dt><code>df</code></dt>
-<dd><p><code>Inf</code>, a number or <code>"residual"</code>, and <code>"clusters"</code> under the
-cluster bootstrap. Refused under <code>vcov = "rank"</code>.</p></dd>
+<dd><p><code>Inf</code>, a number, <code>"residual"</code> (these 3: vcov other than rank), <code>"clusters"</code> (vcov by clusters).
+A <code>df</code> is refused under <code>vcov = "rank"</code>, which has no standard error
+to test.</p></dd>
+
+<dt><code>standardized</code></dt>
+<dd><p>Refused.</p></dd>
 
 <dt><code>exponentiate</code></dt>
 <dd><p>No effect, with a warning.</p></dd>
 
+<dt><code>show_columns</code></dt>
+<dd><p><code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>, and beyond them: <em>Coefficient</em>: <code>"df"</code> (vcov other than bootstrap). <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code> (these 4: vcov other than rank), <code>"ame_df"</code> (vcov other than bootstrap or rank). <em>Collinearity</em>: <code>"vif"</code>.
+A <code>df</code> given as a number fills <code>"df"</code> where the tests are z tests.</p></dd>
+
+<dt><code>show_fit_stats</code></dt>
+<dd><p>The rows shown by default: <code>"nobs"</code>, <code>"aic"</code>.
+The other tokens are on <a href="table_regression_tokens.html">table_regression_tokens</a>.
+See <em>Fit statistics</em>.</p></dd>
+
 <dt><code>nested</code></dt>
-<dd><p>See <em>Hierarchical comparison</em>.</p></dd>
+<dd><p><code>TRUE</code> accepted.
+See <em>Hierarchical comparison</em>.</p></dd>
 
 
 </dl></div>
