@@ -454,7 +454,8 @@
 #' variance included (`[SVY] svy estimation`), and `margins` on z unless the
 #' estimation command stores residual df (`[R] margins`). SAS PROC GENMOD
 #' tests on z, PROC GLIMMIX a GLM on t with the residual df. A Stata
-#' `logistic, vce(cluster)` table is `vcov = "CR1", df = Inf` (see Examples).
+#' `logistic, vce(cluster)` table is `vcov = "CR1", df = Inf` (see
+#' `r spicy:::.sec_link("Examples")`).
 #' Software whose variance lacks a small-sample factor (Stata's `ivregress`
 #' without `small`) differs by its standard errors, which `df` does not
 #' change.
@@ -2014,6 +2015,7 @@
 #' `compute_wald_test()`.
 #' broom integration:
 #' [broom::tidy()], [broom::glance()].
+#' `r spicy:::.sec_anchor("Examples")`
 #'
 #' @examples
 #' # ---- Single-model usage ------------------------------------------

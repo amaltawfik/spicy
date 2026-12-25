@@ -1362,7 +1362,8 @@ Stata tests \code{regress} on t, with \code{G - 1} df under \code{vce(cluster)}
 variance included (\verb{[SVY] svy estimation}), and \code{margins} on z unless the
 estimation command stores residual df (\verb{[R] margins}). SAS PROC GENMOD
 tests on z, PROC GLIMMIX a GLM on t with the residual df. A Stata
-\verb{logistic, vce(cluster)} table is \verb{vcov = "CR1", df = Inf} (see Examples).
+\verb{logistic, vce(cluster)} table is \verb{vcov = "CR1", df = Inf} (see
+\ifelse{html}{\out{<a href="#sec-examples">Examples</a>}}{\emph{Examples}}).
 Software whose variance lacks a small-sample factor (Stata's \code{ivregress}
 without \code{small}) differs by its standard errors, which \code{df} does not
 change.
@@ -2651,4 +2652,5 @@ Inferential infrastructure (internal):
 \code{compute_wald_test()}.
 broom integration:
 \code{\link[broom:tidy]{broom::tidy()}}, \code{\link[broom:glance]{broom::glance()}}.
+\if{html}{\out{<a id="sec-examples" style="scroll-margin-top: 5em"></a>}}
 }

@@ -44,6 +44,10 @@ help_marks <- function(db) {
         walk(e[[2L]], page, paste(unlist(e[[1L]]), collapse = ""))
       } else if (identical(tag, "\\item") && length(e) == 2L) {
         walk(e[[2L]], page, paste(unlist(e[[1L]]), collapse = ""))
+      } else if (identical(tag, "\\seealso")) {
+        # \examples is code and holds no anchor: its own ends the section
+        # that the HTML help and the site put just above it.
+        walk(e, page, "Examples")
       } else if (is.list(e)) {
         walk(
           e,

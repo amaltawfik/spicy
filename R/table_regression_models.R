@@ -2456,12 +2456,14 @@
 #' family, average-marginal-effects estimand, `exponentiate` semantics,
 #' labeled table blocks, fit statistics, and the values its models take for
 #' `vcov`, `ci_method`, `df`, `standardized`, `show_columns` and `nested`.
-#' The same registry drives the table of this page and, on the family pages,
-#' the tables and the values under *Arguments*, so the published list cannot
+#' The same registry drives the table of this page and, on the family pages
+#' (see `r spicy:::.sec_link("Pages by model family")`), the tables and the
+#' values under *Arguments*, so the published list cannot
 #' drift from the code.
 #'
 #' This page is the overview: the table of every supported class, the
-#' rules all classes share, and the page of each family, which gives its
+#' rules all classes share, and the page of each family (see
+#' `r spicy:::.sec_link("Pages by model family")`), which gives its
 #' arguments, the values the shared arguments take for it, and what it
 #' refuses.
 #'

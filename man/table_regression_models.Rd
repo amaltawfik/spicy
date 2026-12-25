@@ -39,12 +39,14 @@ supported by \code{\link[=table_regression]{table_regression()}}, one row per en
 family, average-marginal-effects estimand, \code{exponentiate} semantics,
 labeled table blocks, fit statistics, and the values its models take for
 \code{vcov}, \code{ci_method}, \code{df}, \code{standardized}, \code{show_columns} and \code{nested}.
-The same registry drives the table of this page and, on the family pages,
-the tables and the values under \emph{Arguments}, so the published list cannot
+The same registry drives the table of this page and, on the family pages
+(see \ifelse{html}{\out{<a href="#sec-pages-by-model-family">Pages by model family</a>}}{\emph{Pages by model family}}), the tables and the
+values under \emph{Arguments}, so the published list cannot
 drift from the code.
 
 This page is the overview: the table of every supported class, the
-rules all classes share, and the page of each family, which gives its
+rules all classes share, and the page of each family (see
+\ifelse{html}{\out{<a href="#sec-pages-by-model-family">Pages by model family</a>}}{\emph{Pages by model family}}), which gives its
 arguments, the values the shared arguments take for it, and what it
 refuses.
 
