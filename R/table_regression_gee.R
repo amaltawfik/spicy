@@ -14,6 +14,18 @@
 #' documented in [table_regression()]; the values they take for GEE fits
 #' are listed below.
 #'
+#' @section Arguments:
+#' \describe{
+#'   \item{`exponentiate`}{Follows the link, as for a `glm()`: OR for a
+#'     logit, and for a log link IRR, RR or MR by family. An identity link
+#'     is left as it is, with a warning.}
+#'   \item{`df`}{`Inf`, a number, or `"clusters"`, `G - 1` on the clusters
+#'     of the fit.}
+#'   \item{`show_columns`}{The AME and `"vif"` are available. The VIF is
+#'     that of the variance under the working correlation.}
+#'   \item{`ci_method`}{`"wald"` only.}
+#' }
+#'
 #' @section Engines:
 #' `r spicy:::.render_supported_models_md("Population-averaged (GEE)")`
 #'
@@ -28,18 +40,6 @@
 #' says that it is population-averaged. The note gives the working
 #' correlation structure with its estimated alpha, the kind of standard
 #' errors and the variable that holds the clusters.
-#'
-#' @section Values of the shared arguments:
-#' \describe{
-#'   \item{`exponentiate`}{Follows the link, as for a `glm()`: OR for a
-#'     logit, and for a log link IRR, RR or MR by family. An identity link
-#'     is left as it is, with a warning.}
-#'   \item{`df`}{`Inf`, a number, or `"clusters"`, `G - 1` on the clusters
-#'     of the fit.}
-#'   \item{`show_columns`}{The AME and `"vif"` are available. The VIF is
-#'     that of the variance under the working correlation.}
-#'   \item{`ci_method`}{`"wald"` only.}
-#' }
 #'
 #' @section Standard errors, degrees of freedom and intervals:
 #' GEE is robust by construction: the fit's own sandwich (or jackknife)

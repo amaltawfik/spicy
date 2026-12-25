@@ -17,6 +17,22 @@
 #' documented in [table_regression()]; the values they take for
 #' instrumental-variable models are listed below.
 #'
+#' @section Arguments:
+#' \describe{
+#'   \item{`vcov`, `cluster`}{`ivreg`: `"classical"`, `"HC0"`, `"HC1"`,
+#'     `"CR0"`-`"CR3"` and `"CR1S"`. `iv_robust`: `"classical"` only, the
+#'     variance the fit carries. See *Standard errors, degrees of freedom
+#'     and intervals*.}
+#'   \item{`df`}{`Inf`, a number or `"residual"` for both classes.
+#'     `"clusters"`, `G - 1`, for `ivreg` under a variance by clusters and
+#'     for an `iv_robust` fit with `clusters`, on its own clusters.}
+#'   \item{`show_fit_stats`}{The defaults of each class, and the
+#'     `"fixed_effects"`, `"within_r2"` and `"n_groups"` tokens; see *Fit
+#'     statistics*.}
+#'   \item{`exponentiate`}{No effect, with a warning.}
+#'   \item{`ci_method`}{`"wald"` only.}
+#' }
+#'
 #' @section Engines:
 #' `r spicy:::.render_supported_models_md("Instrumental variables")`
 #'
@@ -38,22 +54,6 @@
 #' (`"fixed_effects"` in `show_fit_stats`).
 #'
 #' **Fit statistics.** See *Fit statistics* below.
-#'
-#' @section Values of the shared arguments:
-#' \describe{
-#'   \item{`vcov`, `cluster`}{`ivreg`: `"classical"`, `"HC0"`, `"HC1"`,
-#'     `"CR0"`-`"CR3"` and `"CR1S"`. `iv_robust`: `"classical"` only, the
-#'     variance the fit carries. See *Standard errors, degrees of freedom
-#'     and intervals*.}
-#'   \item{`df`}{`Inf`, a number or `"residual"` for both classes.
-#'     `"clusters"`, `G - 1`, for `ivreg` under a variance by clusters and
-#'     for an `iv_robust` fit with `clusters`, on its own clusters.}
-#'   \item{`show_fit_stats`}{The defaults of each class, and the
-#'     `"fixed_effects"`, `"within_r2"` and `"n_groups"` tokens; see *Fit
-#'     statistics*.}
-#'   \item{`exponentiate`}{No effect, with a warning.}
-#'   \item{`ci_method`}{`"wald"` only.}
-#' }
 #'
 #' @section Standard errors, degrees of freedom and intervals:
 #' **`AER::ivreg`.** The sandwiches of an `lm`, where two engines agree

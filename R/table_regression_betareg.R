@@ -12,6 +12,20 @@
 #' The other arguments are documented in [table_regression()]; the values
 #' they take for beta regressions are listed below.
 #'
+#' @section Arguments:
+#' \describe{
+#'   \item{`show_components`}{`FALSE` omits the `Precision` block.}
+#'   \item{`exponentiate`}{OR under the logit mean link, exp(B) under the
+#'     log link. The `Precision` block stays on the scale of its link. The
+#'     probit and cloglog links are refused: their exponential is no
+#'     ratio for a beta model.}
+#'   \item{`vcov`, `cluster`}{`"classical"` and `"CR1"`. See *Standard
+#'     errors, degrees of freedom and intervals*.}
+#'   \item{`df`}{`Inf` or a number, and `"clusters"` under `"CR1"`.}
+#'   \item{`nested`}{`TRUE` compares nested fits by likelihood-ratio test.}
+#'   \item{`ci_method`}{`"wald"` only.}
+#' }
+#'
 #' @section Engines:
 #' `r spicy:::.render_supported_models_md("Beta regression")`
 #'
@@ -31,20 +45,6 @@
 #'
 #' **AME.** On the scale of the outcome: a change in the expected
 #' proportion.
-#'
-#' @section Values of the shared arguments:
-#' \describe{
-#'   \item{`show_components`}{`FALSE` omits the `Precision` block.}
-#'   \item{`exponentiate`}{OR under the logit mean link, exp(B) under the
-#'     log link. The `Precision` block stays on the scale of its link. The
-#'     probit and cloglog links are refused: their exponential is no
-#'     ratio for a beta model.}
-#'   \item{`vcov`, `cluster`}{`"classical"` and `"CR1"`. See *Standard
-#'     errors, degrees of freedom and intervals*.}
-#'   \item{`df`}{`Inf` or a number, and `"clusters"` under `"CR1"`.}
-#'   \item{`nested`}{`TRUE` compares nested fits by likelihood-ratio test.}
-#'   \item{`ci_method`}{`"wald"` only.}
-#' }
 #'
 #' @section Standard errors, degrees of freedom and intervals:
 #' The coefficients are tested by Wald z. `"CR1"` comes from

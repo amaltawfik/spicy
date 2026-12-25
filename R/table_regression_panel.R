@@ -15,6 +15,20 @@
 #' documented in [table_regression()]; the values they take for these
 #' models are listed below.
 #'
+#' @section Arguments:
+#' \describe{
+#'   \item{`vcov`, `cluster`}{`fixest`: `"classical"` only, the variance
+#'     the fit carries. `plm`: `"classical"`, `"CR0"`-`"CR3"` and `"CR1S"`,
+#'     clustered on the individuals without `cluster`; see *Panel models
+#'     (plm)*. See *Standard errors, degrees of freedom and intervals*.}
+#'   \item{`show_fit_stats`}{The defaults of each class, and the
+#'     `"fixed_effects"`, `"within_r2"` and `"n_groups"` tokens; see *Fit
+#'     statistics*.}
+#'   \item{`exponentiate`}{Odds or rate ratios for the GLM-family `fixest`
+#'     fits, as the link says.}
+#'   \item{`nested`}{`fixest` only. See *Hierarchical comparison*.}
+#' }
+#'
 #' @section Engines:
 #' `r spicy:::.render_supported_models_md("Panel, fixed effects")`
 #'
@@ -54,20 +68,6 @@
 #' default (`"fixed_effects"` in `show_fit_stats`).
 #'
 #' **Fit statistics.** See *Fit statistics* below.
-#'
-#' @section Values of the shared arguments:
-#' \describe{
-#'   \item{`vcov`, `cluster`}{`fixest`: `"classical"` only, the variance
-#'     the fit carries. `plm`: `"classical"`, `"CR0"`-`"CR3"` and `"CR1S"`,
-#'     clustered on the individuals without `cluster`; see *Panel models
-#'     (plm)*. See *Standard errors, degrees of freedom and intervals*.}
-#'   \item{`show_fit_stats`}{The defaults of each class, and the
-#'     `"fixed_effects"`, `"within_r2"` and `"n_groups"` tokens; see *Fit
-#'     statistics*.}
-#'   \item{`exponentiate`}{Odds or rate ratios for the GLM-family `fixest`
-#'     fits, as the link says.}
-#'   \item{`nested`}{`fixest` only. See *Hierarchical comparison*.}
-#' }
 #'
 #' @section Standard errors, degrees of freedom and intervals:
 #' **`fixest`.** The fit carries the variance it was computed with,

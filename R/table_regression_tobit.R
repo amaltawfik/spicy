@@ -13,6 +13,38 @@
 #' The other arguments are documented in [table_regression()]; the values
 #' they take for these models are listed below.
 #'
+#' @section Arguments:
+#' \describe{
+#'   \item{`vcov`, `cluster`}{`tobit`: `"classical"` and `"CR1"`, as for
+#'     `survreg`. `selection`: `"classical"` only, the variance of the fit.
+#'     See *Standard errors, degrees of freedom and intervals*.}
+#'   \item{`df`}{`Inf` or a number for both classes; `"clusters"` for
+#'     `tobit` under `"CR1"`; `"residual"` for `selection`. The error terms
+#'     of a selection model keep their own test.}
+#'   \item{`show_components`}{`FALSE` omits the `Error terms` block of a
+#'     selection model.}
+#'   \item{`keep`, `drop`}{The error terms are matched by their names in
+#'     `coef()`: `"sigma"`, `"rho"`, `"invMillsRatio"`. In column groups the
+#'     terms are matched without a prefix (`"educ"`), in rows with it
+#'     (`"outcome: educ"`).}
+#'   \item{`outcome_labels`}{For a single selection model, the labels of its
+#'     two equation groups, in their order (outcome, selection). Beside a
+#'     model of another class, a selection model gives its label to its
+#'     outcome group; its selection group shows the selection variable,
+#'     named as any outcome by `labels`.}
+#'   \item{`model_labels`}{Refused for a single selection model: its column
+#'     groups are equations, relabeled by `outcome_labels`.}
+#'   \item{`labels`}{A selection model is keyed on the term labels of its
+#'     two equations (`"city"` for the header of a factor) and on its
+#'     coefficient names (`"cityyes"`). Its interactions keep their
+#'     coefficient names.}
+#'   \item{`exponentiate`}{No effect, with a warning.}
+#'   \item{`nested`}{`TRUE` compares nested `tobit` fits, or nested
+#'     selection fits estimated by maximum likelihood, by likelihood-ratio
+#'     test.}
+#'   \item{`ci_method`}{`"wald"` only.}
+#' }
+#'
 #' @section Engines:
 #' `r spicy:::.render_supported_models_md("Tobit, selection")`
 #'
@@ -53,38 +85,6 @@
 #' two-step fit.
 #'
 #' **Fit statistics.** See *Fit statistics* below.
-#'
-#' @section Values of the shared arguments:
-#' \describe{
-#'   \item{`vcov`, `cluster`}{`tobit`: `"classical"` and `"CR1"`, as for
-#'     `survreg`. `selection`: `"classical"` only, the variance of the fit.
-#'     See *Standard errors, degrees of freedom and intervals*.}
-#'   \item{`df`}{`Inf` or a number for both classes; `"clusters"` for
-#'     `tobit` under `"CR1"`; `"residual"` for `selection`. The error terms
-#'     of a selection model keep their own test.}
-#'   \item{`show_components`}{`FALSE` omits the `Error terms` block of a
-#'     selection model.}
-#'   \item{`keep`, `drop`}{The error terms are matched by their names in
-#'     `coef()`: `"sigma"`, `"rho"`, `"invMillsRatio"`. In column groups the
-#'     terms are matched without a prefix (`"educ"`), in rows with it
-#'     (`"outcome: educ"`).}
-#'   \item{`outcome_labels`}{For a single selection model, the labels of its
-#'     two equation groups, in their order (outcome, selection). Beside a
-#'     model of another class, a selection model gives its label to its
-#'     outcome group; its selection group shows the selection variable,
-#'     named as any outcome by `labels`.}
-#'   \item{`model_labels`}{Refused for a single selection model: its column
-#'     groups are equations, relabeled by `outcome_labels`.}
-#'   \item{`labels`}{A selection model is keyed on the term labels of its
-#'     two equations (`"city"` for the header of a factor) and on its
-#'     coefficient names (`"cityyes"`). Its interactions keep their
-#'     coefficient names.}
-#'   \item{`exponentiate`}{No effect, with a warning.}
-#'   \item{`nested`}{`TRUE` compares nested `tobit` fits, or nested
-#'     selection fits estimated by maximum likelihood, by likelihood-ratio
-#'     test.}
-#'   \item{`ci_method`}{`"wald"` only.}
-#' }
 #'
 #' @section Standard errors, degrees of freedom and intervals:
 #' **`AER::tobit`.** A `tobit` fit is a `survreg` model, and takes the

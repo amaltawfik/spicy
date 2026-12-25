@@ -24,6 +24,20 @@ documented in \code{\link[=table_regression]{table_regression()}}; the values th
 models are listed below.
 }
 
+\section{Arguments}{
+
+\describe{
+\item{\code{vcov}}{\code{"classical"} only.}
+\item{\code{df}}{\code{Inf}, a number or \code{"residual"}.}
+\item{\code{labels}}{Keyed on the parameter names alone, since the fit has
+no \code{terms} component.}
+\item{\code{nested}}{\code{TRUE} compares nested fits by the F test of the added
+parameters.}
+\item{\code{exponentiate}}{No effect, with a warning.}
+\item{\code{ci_method}}{\code{"wald"} only.}
+}
+}
+
 \section{Engines}{
 \tabular{llllll}{
    Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
@@ -43,20 +57,6 @@ of \code{vcov} the class accepts. The same row is returned by
 One row per parameter, tested by t on the residual degrees of freedom.
 The note names the standard errors "classical (nonlinear least
 squares)".
-}
-
-\section{Values of the shared arguments}{
-
-\describe{
-\item{\code{vcov}}{\code{"classical"} only.}
-\item{\code{df}}{\code{Inf}, a number or \code{"residual"}.}
-\item{\code{labels}}{Keyed on the parameter names alone, since the fit has
-no \code{terms} component.}
-\item{\code{nested}}{\code{TRUE} compares nested fits by the F test of the added
-parameters.}
-\item{\code{exponentiate}}{No effect, with a warning.}
-\item{\code{ci_method}}{\code{"wald"} only.}
-}
 }
 
 \section{Fit statistics}{

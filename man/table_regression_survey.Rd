@@ -29,6 +29,24 @@ documented in \code{\link[=table_regression]{table_regression()}}; the values th
 survey-design models are listed below.
 }
 
+\section{Arguments}{
+
+\describe{
+\item{\code{vcov}, \code{cluster}}{\code{"classical"} only, which here is the
+design-based variance of the fit (Taylor linearization or
+replicates). Clustering belongs in the design,
+\code{survey::svydesign(ids = ~cluster, ...)}, not in the table call.}
+\item{\code{nested}}{\code{FALSE} only. See \emph{What is refused, and why}.}
+\item{\code{show_fit_stats}}{By default \code{n} and \verb{Weighted n}, with \code{AIC}
+for \code{svyglm} and the number of events for \code{svycoxph}. On request,
+\code{"eff_p"} and \code{"concordance"}; see \emph{Fit statistics}.}
+\item{\code{exponentiate}}{Odds or rate ratios for \code{svyglm} under the logit
+or log link, odds ratios for \code{svyolr} (logit), hazard ratios for
+\code{svycoxph}.}
+\item{\code{standardized}}{Refused.}
+}
+}
+
 \section{Engines}{
 \tabular{llllll}{
    Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
@@ -61,24 +79,6 @@ category.
 
 \strong{Counts.} Both are reported: the observed \code{n} and the \verb{Weighted n}
 the estimates describe. \code{svycoxph} adds the number of events.
-}
-
-\section{Values of the shared arguments}{
-
-\describe{
-\item{\code{vcov}, \code{cluster}}{\code{"classical"} only, which here is the
-design-based variance of the fit (Taylor linearization or
-replicates). Clustering belongs in the design,
-\code{survey::svydesign(ids = ~cluster, ...)}, not in the table call.}
-\item{\code{nested}}{\code{FALSE} only. See \emph{What is refused, and why}.}
-\item{\code{show_fit_stats}}{By default \code{n} and \verb{Weighted n}, with \code{AIC}
-for \code{svyglm} and the number of events for \code{svycoxph}. On request,
-\code{"eff_p"} and \code{"concordance"}; see \emph{Fit statistics}.}
-\item{\code{exponentiate}}{Odds or rate ratios for \code{svyglm} under the logit
-or log link, odds ratios for \code{svyolr} (logit), hazard ratios for
-\code{svycoxph}.}
-\item{\code{standardized}}{Refused.}
-}
 }
 
 \section{Standard errors, degrees of freedom and intervals}{

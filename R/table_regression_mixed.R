@@ -23,52 +23,7 @@
 #' The other arguments are documented in [table_regression()]; the values
 #' they take for mixed models are listed below.
 #'
-#' @section Engines:
-#' `r spicy:::.render_supported_models_md("Mixed effects")`
-#'
-#' AME: whether the average-marginal-effects columns are available.
-#' Exponentiate: what `exponentiate = TRUE` gives. Blocks: the labeled
-#' blocks of rows the class adds below its coefficients. vcov: the values
-#' of `vcov` the class accepts. The same rows are
-#' returned by `subset(table_regression_models(), family == "Mixed effects")`.
-#'
-#' @section What the table shows:
-#' **Coefficient rows.** One row per fixed-effect coefficient, as for
-#' `lm` and `glm`. Under `exponentiate = TRUE` a `glmer` or `glmmTMB` fit
-#' follows the link rules of `glm`: odds ratios under the logit link, rate
-#' ratios under the log link, an error for a link whose exponential is not
-#' a ratio. The rows are conditional on a random effect of zero: an
-#' exponentiated intercept is the baseline odds or rate of a group whose
-#' random effect is zero, not the average over groups.
-#'
-#' **Random-effects rows.** One row per standard deviation and per
-#' correlation of each grouping factor, then the residual of a Gaussian
-#' model, each with its estimate, SE and CI in the coefficient columns. The
-#' rows of a `glmer` or `glmmTMB` fit are on the scale of the linear
-#' predictor (log-odds, log-rate). The rows carry no p-value: a Wald test
-#' of a variance is invalid at the boundary of its parameter space (Self &
-#' Liang 1987), and `re_test` adds a test that is valid there. The note
-#' gives the estimation method (REML or ML) and the likelihood-ratio test
-#' of the whole random part against the model without random effects, with
-#' its boundary-corrected chi-bar-squared p-value (Self & Liang 1987; Stram
-#' & Lee 1994). For an `lme` fit the null model keeps the residual
-#' variance and correlation structure of the fit. A `gls` or `mmrm` fit
-#' has no random effects and no block. The note of an `mmrm` fit gives
-#' the within-subject covariance instead: its structure, its number of
-#' parameters, the estimation method and, for a grouped structure, the
-#' factor it is estimated by. `glmmTMB` zero-inflation, hurdle and dispersion
-#' components render as further blocks, described in
-#' [table_regression_counts] (`show_components`).
-#'
-#' In `broom::tidy()` the variance-component rows have
-#' `estimate_type = "vc"`, their terms are prefixed `re::`, and the
-#' correlations carry a `::cor` suffix.
-#'
-#' **Fit statistics.** By default, `n`, one `Groups (<group>)` row per grouping
-#' factor (`"n_groups"`), the `ICC`, the marginal and conditional
-#' R-squared, `AIC` and `BIC`; see *Fit statistics* below.
-#'
-#' @section Arguments for this family:
+#' @section Arguments:
 #' These arguments act on the random-effects rows only. They have no
 #' effect on fits without random effects.
 #'
@@ -251,6 +206,51 @@
 #'     `"n_groups"` (also used by GEE and `fixest` fits), `"icc"`,
 #'     `"r2_marginal"` and `"r2_conditional"`. See *Fit statistics*.}
 #' }
+#'
+#' @section Engines:
+#' `r spicy:::.render_supported_models_md("Mixed effects")`
+#'
+#' AME: whether the average-marginal-effects columns are available.
+#' Exponentiate: what `exponentiate = TRUE` gives. Blocks: the labeled
+#' blocks of rows the class adds below its coefficients. vcov: the values
+#' of `vcov` the class accepts. The same rows are
+#' returned by `subset(table_regression_models(), family == "Mixed effects")`.
+#'
+#' @section What the table shows:
+#' **Coefficient rows.** One row per fixed-effect coefficient, as for
+#' `lm` and `glm`. Under `exponentiate = TRUE` a `glmer` or `glmmTMB` fit
+#' follows the link rules of `glm`: odds ratios under the logit link, rate
+#' ratios under the log link, an error for a link whose exponential is not
+#' a ratio. The rows are conditional on a random effect of zero: an
+#' exponentiated intercept is the baseline odds or rate of a group whose
+#' random effect is zero, not the average over groups.
+#'
+#' **Random-effects rows.** One row per standard deviation and per
+#' correlation of each grouping factor, then the residual of a Gaussian
+#' model, each with its estimate, SE and CI in the coefficient columns. The
+#' rows of a `glmer` or `glmmTMB` fit are on the scale of the linear
+#' predictor (log-odds, log-rate). The rows carry no p-value: a Wald test
+#' of a variance is invalid at the boundary of its parameter space (Self &
+#' Liang 1987), and `re_test` adds a test that is valid there. The note
+#' gives the estimation method (REML or ML) and the likelihood-ratio test
+#' of the whole random part against the model without random effects, with
+#' its boundary-corrected chi-bar-squared p-value (Self & Liang 1987; Stram
+#' & Lee 1994). For an `lme` fit the null model keeps the residual
+#' variance and correlation structure of the fit. A `gls` or `mmrm` fit
+#' has no random effects and no block. The note of an `mmrm` fit gives
+#' the within-subject covariance instead: its structure, its number of
+#' parameters, the estimation method and, for a grouped structure, the
+#' factor it is estimated by. `glmmTMB` zero-inflation, hurdle and dispersion
+#' components render as further blocks, described in
+#' [table_regression_counts] (`show_components`).
+#'
+#' In `broom::tidy()` the variance-component rows have
+#' `estimate_type = "vc"`, their terms are prefixed `re::`, and the
+#' correlations carry a `::cor` suffix.
+#'
+#' **Fit statistics.** By default, `n`, one `Groups (<group>)` row per grouping
+#' factor (`"n_groups"`), the `ICC`, the marginal and conditional
+#' R-squared, `AIC` and `BIC`; see *Fit statistics* below.
 #'
 #' @section Standard errors, degrees of freedom and intervals:
 #' The fixed effects are tested as each engine tests them:

@@ -28,6 +28,27 @@ documented in \code{\link[=table_regression]{table_regression()}}; the values th
 models are listed below.
 }
 
+\section{Arguments}{
+
+\describe{
+\item{\code{vcov}, \code{cluster}}{\code{"classical"}, which is the Bayesian posterior
+covariance mgcv reports, and \code{"CR1"}. See \emph{Standard errors, degrees
+of freedom and intervals}.}
+\item{\code{df}}{\code{Inf}, a number, \code{"residual"}, which is \code{n} less the
+effective degrees of freedom, and \code{"clusters"} under \code{"CR1"}. The
+rows of the smooth terms keep their own test.}
+\item{\code{keep}, \code{drop}}{The smooth terms are predictors and are not
+exempt: they match by their mgcv label (\code{"s(age)"}, \code{"te(bmi,ped)"}),
+and \code{drop = "^s\\\\("} removes the \verb{Smooth terms} block with its note.}
+\item{\code{p_adjust}}{The tests of the smooth terms join the family of the
+coefficients.}
+\item{\code{nested}}{\code{TRUE} compares nested fits by likelihood-ratio test.
+The note says that the test is approximate, on the difference in
+effective degrees of freedom.}
+\item{\code{ci_method}}{\code{"wald"} only.}
+}
+}
+
 \section{Engines}{
 \tabular{llllll}{
    Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
@@ -63,27 +84,6 @@ mgcv's test rests on its own covariance matrix, and the note says so.
 through a smooth term, on a row of its own.
 
 \strong{Fit statistics.} See \emph{Fit statistics} below.
-}
-
-\section{Values of the shared arguments}{
-
-\describe{
-\item{\code{vcov}, \code{cluster}}{\code{"classical"}, which is the Bayesian posterior
-covariance mgcv reports, and \code{"CR1"}. See \emph{Standard errors, degrees
-of freedom and intervals}.}
-\item{\code{df}}{\code{Inf}, a number, \code{"residual"}, which is \code{n} less the
-effective degrees of freedom, and \code{"clusters"} under \code{"CR1"}. The
-rows of the smooth terms keep their own test.}
-\item{\code{keep}, \code{drop}}{The smooth terms are predictors and are not
-exempt: they match by their mgcv label (\code{"s(age)"}, \code{"te(bmi,ped)"}),
-and \code{drop = "^s\\\\("} removes the \verb{Smooth terms} block with its note.}
-\item{\code{p_adjust}}{The tests of the smooth terms join the family of the
-coefficients.}
-\item{\code{nested}}{\code{TRUE} compares nested fits by likelihood-ratio test.
-The note says that the test is approximate, on the difference in
-effective degrees of freedom.}
-\item{\code{ci_method}}{\code{"wald"} only.}
-}
 }
 
 \section{Standard errors, degrees of freedom and intervals}{

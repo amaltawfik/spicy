@@ -13,6 +13,25 @@
 #' documented in [table_regression()]; the values they take for additive
 #' models are listed below.
 #'
+#' @section Arguments:
+#' \describe{
+#'   \item{`vcov`, `cluster`}{`"classical"`, which is the Bayesian posterior
+#'     covariance mgcv reports, and `"CR1"`. See *Standard errors, degrees
+#'     of freedom and intervals*.}
+#'   \item{`df`}{`Inf`, a number, `"residual"`, which is `n` less the
+#'     effective degrees of freedom, and `"clusters"` under `"CR1"`. The
+#'     rows of the smooth terms keep their own test.}
+#'   \item{`keep`, `drop`}{The smooth terms are predictors and are not
+#'     exempt: they match by their mgcv label (`"s(age)"`, `"te(bmi,ped)"`),
+#'     and `drop = "^s\\("` removes the `Smooth terms` block with its note.}
+#'   \item{`p_adjust`}{The tests of the smooth terms join the family of the
+#'     coefficients.}
+#'   \item{`nested`}{`TRUE` compares nested fits by likelihood-ratio test.
+#'     The note says that the test is approximate, on the difference in
+#'     effective degrees of freedom.}
+#'   \item{`ci_method`}{`"wald"` only.}
+#' }
+#'
 #' @section Engines:
 #' `r spicy:::.render_supported_models_md("Additive")`
 #'
@@ -42,25 +61,6 @@
 #' through a smooth term, on a row of its own.
 #'
 #' **Fit statistics.** See *Fit statistics* below.
-#'
-#' @section Values of the shared arguments:
-#' \describe{
-#'   \item{`vcov`, `cluster`}{`"classical"`, which is the Bayesian posterior
-#'     covariance mgcv reports, and `"CR1"`. See *Standard errors, degrees
-#'     of freedom and intervals*.}
-#'   \item{`df`}{`Inf`, a number, `"residual"`, which is `n` less the
-#'     effective degrees of freedom, and `"clusters"` under `"CR1"`. The
-#'     rows of the smooth terms keep their own test.}
-#'   \item{`keep`, `drop`}{The smooth terms are predictors and are not
-#'     exempt: they match by their mgcv label (`"s(age)"`, `"te(bmi,ped)"`),
-#'     and `drop = "^s\\("` removes the `Smooth terms` block with its note.}
-#'   \item{`p_adjust`}{The tests of the smooth terms join the family of the
-#'     coefficients.}
-#'   \item{`nested`}{`TRUE` compares nested fits by likelihood-ratio test.
-#'     The note says that the test is approximate, on the difference in
-#'     effective degrees of freedom.}
-#'   \item{`ci_method`}{`"wald"` only.}
-#' }
 #'
 #' @section Standard errors, degrees of freedom and intervals:
 #' The coefficients are tested by t on the residual df when the dispersion

@@ -16,35 +16,7 @@
 #' documented in [table_regression()]; the values they take for Bayesian
 #' models are listed below.
 #'
-#' @section Engines:
-#' `r spicy:::.render_supported_models_md("Bayesian")`
-#'
-#' AME: whether the average-marginal-effects columns are available;
-#' `yes (draws)` means the effect is computed per posterior draw. Exponentiate:
-#' what `exponentiate = TRUE` gives. Blocks: the labeled blocks of rows the
-#' class adds below its coefficients. vcov: the values of `vcov` the class
-#' accepts. The same rows are returned by
-#' `subset(table_regression_models(), family == "Bayesian")`.
-#'
-#' @section What the table shows:
-#' **Coefficient rows.** `B` is the posterior median, `SE` the posterior
-#' MAD SD, and the interval an equal-tailed credible interval (header
-#' `95% CrI`). See *Posterior summaries and intervals*.
-#'
-#' **Random-effects rows.** Multilevel fits (`stan_glmer`, `brm` with
-#' grouping terms) report their random effects as a block: the posterior
-#' median SD and credible interval of each component, from the draws, with
-#' no likelihood-ratio line in the note.
-#'
-#' **AME.** Draws-native: [marginaleffects::avg_slopes()] computes the
-#' marginal effects per posterior draw, and the table reports their
-#' posterior median, MAD SD and credible interval (equal-tailed or HDI, as
-#' `ci_method` says).
-#'
-#' **Fit statistics.** By default, `n` and the Bayesian R-squared; see
-#' *Fit statistics*.
-#'
-#' @section Values of the shared arguments:
+#' @section Arguments:
 #' \describe{
 #'   \item{`ci_method`}{The default gives the equal-tailed credible
 #'     interval. `"hdi"` (Bayesian fits only) gives the highest-density
@@ -83,6 +55,34 @@
 #'     uncertainty comes from the posterior draws. Model the clustering
 #'     with group-level terms instead.}
 #' }
+#'
+#' @section Engines:
+#' `r spicy:::.render_supported_models_md("Bayesian")`
+#'
+#' AME: whether the average-marginal-effects columns are available;
+#' `yes (draws)` means the effect is computed per posterior draw. Exponentiate:
+#' what `exponentiate = TRUE` gives. Blocks: the labeled blocks of rows the
+#' class adds below its coefficients. vcov: the values of `vcov` the class
+#' accepts. The same rows are returned by
+#' `subset(table_regression_models(), family == "Bayesian")`.
+#'
+#' @section What the table shows:
+#' **Coefficient rows.** `B` is the posterior median, `SE` the posterior
+#' MAD SD, and the interval an equal-tailed credible interval (header
+#' `95% CrI`). See *Posterior summaries and intervals*.
+#'
+#' **Random-effects rows.** Multilevel fits (`stan_glmer`, `brm` with
+#' grouping terms) report their random effects as a block: the posterior
+#' median SD and credible interval of each component, from the draws, with
+#' no likelihood-ratio line in the note.
+#'
+#' **AME.** Draws-native: [marginaleffects::avg_slopes()] computes the
+#' marginal effects per posterior draw, and the table reports their
+#' posterior median, MAD SD and credible interval (equal-tailed or HDI, as
+#' `ci_method` says).
+#'
+#' **Fit statistics.** By default, `n` and the Bayesian R-squared; see
+#' *Fit statistics*.
 #'
 #' @section Posterior summaries and intervals:
 #' `B` is the posterior median and `SE` the posterior MAD SD, the scaled

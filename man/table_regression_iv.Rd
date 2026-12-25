@@ -30,6 +30,24 @@ documented in \code{\link[=table_regression]{table_regression()}}; the values th
 instrumental-variable models are listed below.
 }
 
+\section{Arguments}{
+
+\describe{
+\item{\code{vcov}, \code{cluster}}{\code{ivreg}: \code{"classical"}, \code{"HC0"}, \code{"HC1"},
+\code{"CR0"}-\code{"CR3"} and \code{"CR1S"}. \code{iv_robust}: \code{"classical"} only, the
+variance the fit carries. See \emph{Standard errors, degrees of freedom
+and intervals}.}
+\item{\code{df}}{\code{Inf}, a number or \code{"residual"} for both classes.
+\code{"clusters"}, \code{G - 1}, for \code{ivreg} under a variance by clusters and
+for an \code{iv_robust} fit with \code{clusters}, on its own clusters.}
+\item{\code{show_fit_stats}}{The defaults of each class, and the
+\code{"fixed_effects"}, \code{"within_r2"} and \code{"n_groups"} tokens; see \emph{Fit
+statistics}.}
+\item{\code{exponentiate}}{No effect, with a warning.}
+\item{\code{ci_method}}{\code{"wald"} only.}
+}
+}
+
 \section{Engines}{
 \tabular{llllll}{
    Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
@@ -58,24 +76,6 @@ models without the concept in a mixed table. The block is on by default
 (\code{"fixed_effects"} in \code{show_fit_stats}).
 
 \strong{Fit statistics.} See \emph{Fit statistics} below.
-}
-
-\section{Values of the shared arguments}{
-
-\describe{
-\item{\code{vcov}, \code{cluster}}{\code{ivreg}: \code{"classical"}, \code{"HC0"}, \code{"HC1"},
-\code{"CR0"}-\code{"CR3"} and \code{"CR1S"}. \code{iv_robust}: \code{"classical"} only, the
-variance the fit carries. See \emph{Standard errors, degrees of freedom
-and intervals}.}
-\item{\code{df}}{\code{Inf}, a number or \code{"residual"} for both classes.
-\code{"clusters"}, \code{G - 1}, for \code{ivreg} under a variance by clusters and
-for an \code{iv_robust} fit with \code{clusters}, on its own clusters.}
-\item{\code{show_fit_stats}}{The defaults of each class, and the
-\code{"fixed_effects"}, \code{"within_r2"} and \code{"n_groups"} tokens; see \emph{Fit
-statistics}.}
-\item{\code{exponentiate}}{No effect, with a warning.}
-\item{\code{ci_method}}{\code{"wald"} only.}
-}
 }
 
 \section{Standard errors, degrees of freedom and intervals}{

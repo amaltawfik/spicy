@@ -21,41 +21,7 @@
 #' The other arguments are documented in [table_regression()]; the values
 #' they take for ordinal models are listed below.
 #'
-#' @section Engines:
-#' `r spicy:::.render_supported_models_md("Ordinal")`
-#'
-#' AME: whether the average-marginal-effects columns are available;
-#' `per category` is the marginal effect on each probability
-#' \eqn{P(Y = k)}{P(Y = k)}. Exponentiate: what `exponentiate = TRUE`
-#' gives. Blocks: the labeled blocks of rows the class adds below its
-#' coefficients. vcov: the values of `vcov` the class accepts. The same
-#' rows are returned by
-#' `subset(table_regression_models(), family == "Ordinal")`.
-#'
-#' @section What the table shows:
-#' **Coefficient rows.** One row per predictor coefficient, on the
-#' log-odds scale under the logit link. Under `exponentiate = TRUE` they
-#' are proportional odds ratios (logit), or hazard ratios of the grouped
-#' event under the cloglog link (see `exponentiate` below).
-#'
-#' **Thresholds.** The cut-points render as a `Thresholds` block, with B,
-#' SE, CI and p like the predictor rows (`show_thresholds`). They are
-#' reported on the log-odds scale and never exponentiated.
-#'
-#' **Non-proportional effects.** The terms of a `clm` fit given in
-#' `nominal =` (partial proportional odds) render as a `Non-proportional
-#' effects` block, one coefficient per cut-point. The covariate effects of
-#' `scale =` render as a `Scale effects` block (`show_components`).
-#'
-#' **AME.** Per category: the marginal effect of the predictor on each
-#' \eqn{P(Y = k)}{P(Y = k)}, for `polr` and `clm` fits and an ordinal
-#' `rms::lrm`.
-#'
-#' **Fit statistics.** By default, `n`, McFadden's pseudo-R-squared and
-#' `AIC`. See *R-squared of glm and categorical models* in
-#' [table_regression()].
-#'
-#' @section Arguments for this family:
+#' @section Arguments:
 #' \describe{
 #'   \item{`show_thresholds`}{Logical. `TRUE` (default) displays the
 #'     cut-points as a `Thresholds` block of rows below the predictors,
@@ -109,6 +75,40 @@
 #'   \item{`show_columns`}{The AME tokens give one effect per category for
 #'     `polr`, `clm` and an ordinal `rms::lrm`; `clmm` refuses them.}
 #' }
+#'
+#' @section Engines:
+#' `r spicy:::.render_supported_models_md("Ordinal")`
+#'
+#' AME: whether the average-marginal-effects columns are available;
+#' `per category` is the marginal effect on each probability
+#' \eqn{P(Y = k)}{P(Y = k)}. Exponentiate: what `exponentiate = TRUE`
+#' gives. Blocks: the labeled blocks of rows the class adds below its
+#' coefficients. vcov: the values of `vcov` the class accepts. The same
+#' rows are returned by
+#' `subset(table_regression_models(), family == "Ordinal")`.
+#'
+#' @section What the table shows:
+#' **Coefficient rows.** One row per predictor coefficient, on the
+#' log-odds scale under the logit link. Under `exponentiate = TRUE` they
+#' are proportional odds ratios (logit), or hazard ratios of the grouped
+#' event under the cloglog link (see `exponentiate` below).
+#'
+#' **Thresholds.** The cut-points render as a `Thresholds` block, with B,
+#' SE, CI and p like the predictor rows (`show_thresholds`). They are
+#' reported on the log-odds scale and never exponentiated.
+#'
+#' **Non-proportional effects.** The terms of a `clm` fit given in
+#' `nominal =` (partial proportional odds) render as a `Non-proportional
+#' effects` block, one coefficient per cut-point. The covariate effects of
+#' `scale =` render as a `Scale effects` block (`show_components`).
+#'
+#' **AME.** Per category: the marginal effect of the predictor on each
+#' \eqn{P(Y = k)}{P(Y = k)}, for `polr` and `clm` fits and an ordinal
+#' `rms::lrm`.
+#'
+#' **Fit statistics.** By default, `n`, McFadden's pseudo-R-squared and
+#' `AIC`. See *R-squared of glm and categorical models* in
+#' [table_regression()].
 #'
 #' @section Standard errors, degrees of freedom and intervals:
 #' The coefficients and thresholds are tested by Wald z. Cluster-robust

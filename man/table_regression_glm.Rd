@@ -44,6 +44,33 @@ documented in \code{\link[=table_regression]{table_regression()}}; the values th
 linear models are listed below.
 }
 
+\section{Arguments}{
+
+\describe{
+\item{\code{vcov}, \code{cluster}}{\code{glm} and \code{glm.nb}: \code{"classical"},
+\code{"HC0"}-\code{"HC5"}, \code{"CR0"}-\code{"CR3"}, \code{"bootstrap"} and \code{"jackknife"}.
+\code{Glm} and \code{lrm}: \code{"classical"} and \code{"CR0"}. The other classes:
+\code{"classical"} only, the variance of the fit. See
+\emph{Standard errors, degrees of freedom and intervals}.}
+\item{\code{ci_method}}{\code{"profile"} gives the profile-likelihood intervals
+of a \code{glm}. The other classes refuse it: a \code{logistf} fit already
+shows the profile intervals it computed.}
+\item{\code{df}}{\code{Inf} or a number, except for \code{logistf}, \code{flic} and \code{flac},
+which take no \code{df}. \code{"residual"} for \code{glm}, \code{glm.nb}, \code{brglmFit}
+and \code{Glm}; \code{"clusters"} for \code{glm}, \code{glm.nb}, \code{Glm} and \code{lrm} under a
+variance by clusters.}
+\item{\code{standardized}}{\code{glm}, \code{glm.nb} and \code{brglmFit}. The outcome is
+not standardized, except under \code{"pseudo"}, which uses the latent
+outcome of a binomial model and gives no value for another family.
+See \emph{Standardized coefficients} in \code{\link[=table_regression]{table_regression()}}.}
+\item{\code{nested}}{\code{glm}, \code{glm.nb}, \code{Glm} and \code{lrm}. The added terms are
+tested by a likelihood-ratio chi-square, or by an F when the
+dispersion is estimated, and by a Wald test under a robust \code{vcov}.
+See \emph{Hierarchical (nested) model comparison} in
+\code{\link[=table_regression]{table_regression()}}.}
+}
+}
+
 \section{Engines}{
 \tabular{llllll}{
    Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
@@ -116,33 +143,6 @@ as they are, with a warning. Any other link (probit, cauchit, sqrt, the
 inverse link that is the default of \code{Gamma()}) is refused, since the
 exponential of its coefficients is no ratio. The note names what the
 exponentiated intercept estimates, such as the baseline odds.
-}
-
-\section{Values of the shared arguments}{
-
-\describe{
-\item{\code{vcov}, \code{cluster}}{\code{glm} and \code{glm.nb}: \code{"classical"},
-\code{"HC0"}-\code{"HC5"}, \code{"CR0"}-\code{"CR3"}, \code{"bootstrap"} and \code{"jackknife"}.
-\code{Glm} and \code{lrm}: \code{"classical"} and \code{"CR0"}. The other classes:
-\code{"classical"} only, the variance of the fit. See
-\emph{Standard errors, degrees of freedom and intervals}.}
-\item{\code{ci_method}}{\code{"profile"} gives the profile-likelihood intervals
-of a \code{glm}. The other classes refuse it: a \code{logistf} fit already
-shows the profile intervals it computed.}
-\item{\code{df}}{\code{Inf} or a number, except for \code{logistf}, \code{flic} and \code{flac},
-which take no \code{df}. \code{"residual"} for \code{glm}, \code{glm.nb}, \code{brglmFit}
-and \code{Glm}; \code{"clusters"} for \code{glm}, \code{glm.nb}, \code{Glm} and \code{lrm} under a
-variance by clusters.}
-\item{\code{standardized}}{\code{glm}, \code{glm.nb} and \code{brglmFit}. The outcome is
-not standardized, except under \code{"pseudo"}, which uses the latent
-outcome of a binomial model and gives no value for another family.
-See \emph{Standardized coefficients} in \code{\link[=table_regression]{table_regression()}}.}
-\item{\code{nested}}{\code{glm}, \code{glm.nb}, \code{Glm} and \code{lrm}. The added terms are
-tested by a likelihood-ratio chi-square, or by an F when the
-dispersion is estimated, and by a Wald test under a robust \code{vcov}.
-See \emph{Hierarchical (nested) model comparison} in
-\code{\link[=table_regression]{table_regression()}}.}
-}
 }
 
 \section{Standard errors, degrees of freedom and intervals}{

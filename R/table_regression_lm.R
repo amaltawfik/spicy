@@ -25,6 +25,28 @@
 #' documented in [table_regression()]; the values they take for linear
 #' models are listed below.
 #'
+#' @section Arguments:
+#' \describe{
+#'   \item{`vcov`, `cluster`}{`lm`: `"classical"`, `"HC0"`-`"HC5"`,
+#'     `"CR0"`-`"CR3"`, `"CR1S"`, `"bootstrap"` and `"jackknife"`. `ols`:
+#'     `"classical"` and `"CR0"`. `rlm`, `lmrob` and `lm_robust`:
+#'     `"classical"` only, the variance of the fit. See *Standard errors,
+#'     degrees of freedom and intervals*.}
+#'   \item{`ci_method`}{`"wald"`, or `"boot_percentile"` for an `lm` under
+#'     `vcov = "bootstrap"`. `"profile"` is refused.}
+#'   \item{`df`}{`Inf` or a number for every class; `"residual"` for every
+#'     class but `rlm`; `"clusters"` for `lm` and `ols` under a variance by
+#'     clusters, and for an `lm_robust` fit with `clusters`.}
+#'   \item{`standardized`}{`lm` only: `"refit"`, `"posthoc"`, `"basic"` or
+#'     `"smart"`. `"pseudo"` is refused: it rests on the link of a
+#'     generalized linear model. See *Standardized coefficients* in
+#'     [table_regression()].}
+#'   \item{`exponentiate`}{No effect, with a warning: the coefficients are
+#'     differences, not logarithms of a ratio. In a table that also holds a
+#'     logit model, `TRUE` applies to the logit alone.}
+#'   \item{`nested`}{`lm` and `ols`. See *Hierarchical comparison*.}
+#' }
+#'
 #' @section Engines:
 #' `r spicy:::.render_supported_models_md("Linear")`
 #'
@@ -59,28 +81,6 @@
 #' term, whatever `vcov`. See [table_regression_tokens].
 #'
 #' **Fit statistics.** See *Fit statistics* below.
-#'
-#' @section Values of the shared arguments:
-#' \describe{
-#'   \item{`vcov`, `cluster`}{`lm`: `"classical"`, `"HC0"`-`"HC5"`,
-#'     `"CR0"`-`"CR3"`, `"CR1S"`, `"bootstrap"` and `"jackknife"`. `ols`:
-#'     `"classical"` and `"CR0"`. `rlm`, `lmrob` and `lm_robust`:
-#'     `"classical"` only, the variance of the fit. See *Standard errors,
-#'     degrees of freedom and intervals*.}
-#'   \item{`ci_method`}{`"wald"`, or `"boot_percentile"` for an `lm` under
-#'     `vcov = "bootstrap"`. `"profile"` is refused.}
-#'   \item{`df`}{`Inf` or a number for every class; `"residual"` for every
-#'     class but `rlm`; `"clusters"` for `lm` and `ols` under a variance by
-#'     clusters, and for an `lm_robust` fit with `clusters`.}
-#'   \item{`standardized`}{`lm` only: `"refit"`, `"posthoc"`, `"basic"` or
-#'     `"smart"`. `"pseudo"` is refused: it rests on the link of a
-#'     generalized linear model. See *Standardized coefficients* in
-#'     [table_regression()].}
-#'   \item{`exponentiate`}{No effect, with a warning: the coefficients are
-#'     differences, not logarithms of a ratio. In a table that also holds a
-#'     logit model, `TRUE` applies to the logit alone.}
-#'   \item{`nested`}{`lm` and `ols`. See *Hierarchical comparison*.}
-#' }
 #'
 #' @section Standard errors, degrees of freedom and intervals:
 #' The B and the AME of an `lm` share the same reference distribution:

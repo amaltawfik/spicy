@@ -16,6 +16,22 @@
 #' documented in [table_regression()]; the values they take for
 #' survey-design models are listed below.
 #'
+#' @section Arguments:
+#' \describe{
+#'   \item{`vcov`, `cluster`}{`"classical"` only, which here is the
+#'     design-based variance of the fit (Taylor linearization or
+#'     replicates). Clustering belongs in the design,
+#'     `survey::svydesign(ids = ~cluster, ...)`, not in the table call.}
+#'   \item{`nested`}{`FALSE` only. See *What is refused, and why*.}
+#'   \item{`show_fit_stats`}{By default `n` and `Weighted n`, with `AIC`
+#'     for `svyglm` and the number of events for `svycoxph`. On request,
+#'     `"eff_p"` and `"concordance"`; see *Fit statistics*.}
+#'   \item{`exponentiate`}{Odds or rate ratios for `svyglm` under the logit
+#'     or log link, odds ratios for `svyolr` (logit), hazard ratios for
+#'     `svycoxph`.}
+#'   \item{`standardized`}{Refused.}
+#' }
+#'
 #' @section Engines:
 #' `r spicy:::.render_supported_models_md("Survey-weighted")`
 #'
@@ -40,22 +56,6 @@
 #'
 #' **Counts.** Both are reported: the observed `n` and the `Weighted n`
 #' the estimates describe. `svycoxph` adds the number of events.
-#'
-#' @section Values of the shared arguments:
-#' \describe{
-#'   \item{`vcov`, `cluster`}{`"classical"` only, which here is the
-#'     design-based variance of the fit (Taylor linearization or
-#'     replicates). Clustering belongs in the design,
-#'     `survey::svydesign(ids = ~cluster, ...)`, not in the table call.}
-#'   \item{`nested`}{`FALSE` only. See *What is refused, and why*.}
-#'   \item{`show_fit_stats`}{By default `n` and `Weighted n`, with `AIC`
-#'     for `svyglm` and the number of events for `svycoxph`. On request,
-#'     `"eff_p"` and `"concordance"`; see *Fit statistics*.}
-#'   \item{`exponentiate`}{Odds or rate ratios for `svyglm` under the logit
-#'     or log link, odds ratios for `svyolr` (logit), hazard ratios for
-#'     `svycoxph`.}
-#'   \item{`standardized`}{Refused.}
-#' }
 #'
 #' @section Standard errors, degrees of freedom and intervals:
 #' Inference is Wald t at the degrees of freedom survey writes on the fit:

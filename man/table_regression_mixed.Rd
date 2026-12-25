@@ -39,64 +39,7 @@ The other arguments are documented in \code{\link[=table_regression]{table_regre
 they take for mixed models are listed below.
 }
 
-\section{Engines}{
-\tabular{llllll}{
-   Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
-   \code{lmerMod} \tab \code{lme4::lmer()} \tab yes \tab - \tab Random effects \tab classical, CR0-CR3, kenward-roger (no kenward-roger for a fit by ML, with weights or with a structured covariance) \cr
-   \code{glmerMod} \tab \code{lme4::glmer()} \tab yes \tab OR / IRR (link) \tab Random effects \tab classical \cr
-   \code{glmmTMB} \tab \code{glmmTMB::glmmTMB()} \tab yes (no for the ordinal family or a REML fit) \tab link-dependent (IRR for count families, OR for ordinal logit) \tab Random effects; Zero-inflation (ziformula); Zero hurdle, Pr(y = 0) for a zero-truncated family, ziGamma, lognormal or beta_family; Dispersion (dispformula); Precision (dispformula of beta_family); Thresholds (ordinal family) \tab classical, CR0, CR1 (classical only for REML or the ordinal family) \cr
-   \code{lme} \tab \code{nlme::lme()} \tab yes \tab - \tab Random effects \tab classical, CR0-CR3 (classical only with contrasts other than the session's) \cr
-   \code{gls} \tab \code{nlme::gls()} \tab yes \tab - \tab - \tab classical \cr
-   \code{mmrm} \tab \code{mmrm::mmrm()} \tab yes \tab - \tab - \tab classical (the fit's own) \cr
-}
-
-
-AME: whether the average-marginal-effects columns are available.
-Exponentiate: what \code{exponentiate = TRUE} gives. Blocks: the labeled
-blocks of rows the class adds below its coefficients. vcov: the values
-of \code{vcov} the class accepts. The same rows are
-returned by \code{subset(table_regression_models(), family == "Mixed effects")}.
-}
-
-\section{What the table shows}{
-
-\strong{Coefficient rows.} One row per fixed-effect coefficient, as for
-\code{lm} and \code{glm}. Under \code{exponentiate = TRUE} a \code{glmer} or \code{glmmTMB} fit
-follows the link rules of \code{glm}: odds ratios under the logit link, rate
-ratios under the log link, an error for a link whose exponential is not
-a ratio. The rows are conditional on a random effect of zero: an
-exponentiated intercept is the baseline odds or rate of a group whose
-random effect is zero, not the average over groups.
-
-\strong{Random-effects rows.} One row per standard deviation and per
-correlation of each grouping factor, then the residual of a Gaussian
-model, each with its estimate, SE and CI in the coefficient columns. The
-rows of a \code{glmer} or \code{glmmTMB} fit are on the scale of the linear
-predictor (log-odds, log-rate). The rows carry no p-value: a Wald test
-of a variance is invalid at the boundary of its parameter space (Self &
-Liang 1987), and \code{re_test} adds a test that is valid there. The note
-gives the estimation method (REML or ML) and the likelihood-ratio test
-of the whole random part against the model without random effects, with
-its boundary-corrected chi-bar-squared p-value (Self & Liang 1987; Stram
-& Lee 1994). For an \code{lme} fit the null model keeps the residual
-variance and correlation structure of the fit. A \code{gls} or \code{mmrm} fit
-has no random effects and no block. The note of an \code{mmrm} fit gives
-the within-subject covariance instead: its structure, its number of
-parameters, the estimation method and, for a grouped structure, the
-factor it is estimated by. \code{glmmTMB} zero-inflation, hurdle and dispersion
-components render as further blocks, described in
-\link{table_regression_counts} (\code{show_components}).
-
-In \code{broom::tidy()} the variance-component rows have
-\code{estimate_type = "vc"}, their terms are prefixed \verb{re::}, and the
-correlations carry a \verb{::cor} suffix.
-
-\strong{Fit statistics.} By default, \code{n}, one \verb{Groups (<group>)} row per grouping
-factor (\code{"n_groups"}), the \code{ICC}, the marginal and conditional
-R-squared, \code{AIC} and \code{BIC}; see \emph{Fit statistics} below.
-}
-
-\section{Arguments for this family}{
+\section{Arguments}{
 
 These arguments act on the random-effects rows only. They have no
 effect on fits without random effects.
@@ -280,6 +223,63 @@ reserved to mixed models.}
 \code{"n_groups"} (also used by GEE and \code{fixest} fits), \code{"icc"},
 \code{"r2_marginal"} and \code{"r2_conditional"}. See \emph{Fit statistics}.}
 }
+}
+
+\section{Engines}{
+\tabular{llllll}{
+   Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
+   \code{lmerMod} \tab \code{lme4::lmer()} \tab yes \tab - \tab Random effects \tab classical, CR0-CR3, kenward-roger (no kenward-roger for a fit by ML, with weights or with a structured covariance) \cr
+   \code{glmerMod} \tab \code{lme4::glmer()} \tab yes \tab OR / IRR (link) \tab Random effects \tab classical \cr
+   \code{glmmTMB} \tab \code{glmmTMB::glmmTMB()} \tab yes (no for the ordinal family or a REML fit) \tab link-dependent (IRR for count families, OR for ordinal logit) \tab Random effects; Zero-inflation (ziformula); Zero hurdle, Pr(y = 0) for a zero-truncated family, ziGamma, lognormal or beta_family; Dispersion (dispformula); Precision (dispformula of beta_family); Thresholds (ordinal family) \tab classical, CR0, CR1 (classical only for REML or the ordinal family) \cr
+   \code{lme} \tab \code{nlme::lme()} \tab yes \tab - \tab Random effects \tab classical, CR0-CR3 (classical only with contrasts other than the session's) \cr
+   \code{gls} \tab \code{nlme::gls()} \tab yes \tab - \tab - \tab classical \cr
+   \code{mmrm} \tab \code{mmrm::mmrm()} \tab yes \tab - \tab - \tab classical (the fit's own) \cr
+}
+
+
+AME: whether the average-marginal-effects columns are available.
+Exponentiate: what \code{exponentiate = TRUE} gives. Blocks: the labeled
+blocks of rows the class adds below its coefficients. vcov: the values
+of \code{vcov} the class accepts. The same rows are
+returned by \code{subset(table_regression_models(), family == "Mixed effects")}.
+}
+
+\section{What the table shows}{
+
+\strong{Coefficient rows.} One row per fixed-effect coefficient, as for
+\code{lm} and \code{glm}. Under \code{exponentiate = TRUE} a \code{glmer} or \code{glmmTMB} fit
+follows the link rules of \code{glm}: odds ratios under the logit link, rate
+ratios under the log link, an error for a link whose exponential is not
+a ratio. The rows are conditional on a random effect of zero: an
+exponentiated intercept is the baseline odds or rate of a group whose
+random effect is zero, not the average over groups.
+
+\strong{Random-effects rows.} One row per standard deviation and per
+correlation of each grouping factor, then the residual of a Gaussian
+model, each with its estimate, SE and CI in the coefficient columns. The
+rows of a \code{glmer} or \code{glmmTMB} fit are on the scale of the linear
+predictor (log-odds, log-rate). The rows carry no p-value: a Wald test
+of a variance is invalid at the boundary of its parameter space (Self &
+Liang 1987), and \code{re_test} adds a test that is valid there. The note
+gives the estimation method (REML or ML) and the likelihood-ratio test
+of the whole random part against the model without random effects, with
+its boundary-corrected chi-bar-squared p-value (Self & Liang 1987; Stram
+& Lee 1994). For an \code{lme} fit the null model keeps the residual
+variance and correlation structure of the fit. A \code{gls} or \code{mmrm} fit
+has no random effects and no block. The note of an \code{mmrm} fit gives
+the within-subject covariance instead: its structure, its number of
+parameters, the estimation method and, for a grouped structure, the
+factor it is estimated by. \code{glmmTMB} zero-inflation, hurdle and dispersion
+components render as further blocks, described in
+\link{table_regression_counts} (\code{show_components}).
+
+In \code{broom::tidy()} the variance-component rows have
+\code{estimate_type = "vc"}, their terms are prefixed \verb{re::}, and the
+correlations carry a \verb{::cor} suffix.
+
+\strong{Fit statistics.} By default, \code{n}, one \verb{Groups (<group>)} row per grouping
+factor (\code{"n_groups"}), the \code{ICC}, the marginal and conditional
+R-squared, \code{AIC} and \code{BIC}; see \emph{Fit statistics} below.
 }
 
 \section{Standard errors, degrees of freedom and intervals}{

@@ -17,6 +17,32 @@
 #' The other arguments are documented in [table_regression()]; the values
 #' they take for count models are listed below.
 #'
+#' @section Arguments:
+#' \describe{
+#'   \item{`show_components`}{Logical. `TRUE` (default) displays the
+#'     zero-inflation, zero-hurdle and dispersion components as labeled
+#'     blocks of rows below the count coefficients. `FALSE` omits the
+#'     blocks; the title still names the model type. The argument also
+#'     governs the `Scale effects` block of an `ordinal::clm()` fit
+#'     ([table_regression_ordinal]).}
+#' }
+#'
+#' The arguments shared with other classes take these values for count
+#' models:
+#' \describe{
+#'   \item{`exponentiate`}{Rate ratios for the count rows. A zero
+#'     component is exponentiated only when its link makes the result an
+#'     odds ratio (the logit zero components). Probit, cauchit and cloglog
+#'     zero links, and count-type hurdle zero parts, stay on the link
+#'     scale, and the note says so.}
+#'   \item{`vcov`, `cluster`}{Poisson and geometric `zeroinfl` and
+#'     `hurdle` fits: `"classical"` and `"CR1"`. A fit with a
+#'     negative-binomial part: `"classical"` only. `glmmTMB`: `"classical"`,
+#'     `"CR0"` and `"CR1"`. See *Standard errors, degrees of freedom and
+#'     intervals*.}
+#'   \item{`show_fit_stats`}{The dispersion rows below.}
+#' }
+#'
 #' @section Engines:
 #' `r spicy:::.render_supported_models_md("Counts, two-part")`
 #'
@@ -57,32 +83,6 @@
 #' count and zero processes, computed by `marginaleffects::avg_slopes()` on
 #' the full model. The zero-component rows carry no AME of their own,
 #' since the combined effect includes them.
-#'
-#' @section Arguments for this family:
-#' \describe{
-#'   \item{`show_components`}{Logical. `TRUE` (default) displays the
-#'     zero-inflation, zero-hurdle and dispersion components as labeled
-#'     blocks of rows below the count coefficients. `FALSE` omits the
-#'     blocks; the title still names the model type. The argument also
-#'     governs the `Scale effects` block of an `ordinal::clm()` fit
-#'     ([table_regression_ordinal]).}
-#' }
-#'
-#' The arguments shared with other classes take these values for count
-#' models:
-#' \describe{
-#'   \item{`exponentiate`}{Rate ratios for the count rows. A zero
-#'     component is exponentiated only when its link makes the result an
-#'     odds ratio (the logit zero components). Probit, cauchit and cloglog
-#'     zero links, and count-type hurdle zero parts, stay on the link
-#'     scale, and the note says so.}
-#'   \item{`vcov`, `cluster`}{Poisson and geometric `zeroinfl` and
-#'     `hurdle` fits: `"classical"` and `"CR1"`. A fit with a
-#'     negative-binomial part: `"classical"` only. `glmmTMB`: `"classical"`,
-#'     `"CR0"` and `"CR1"`. See *Standard errors, degrees of freedom and
-#'     intervals*.}
-#'   \item{`show_fit_stats`}{The dispersion rows below.}
-#' }
 #'
 #' @section Standard errors, degrees of freedom and intervals:
 #' The coefficients of both components are tested by Wald z.

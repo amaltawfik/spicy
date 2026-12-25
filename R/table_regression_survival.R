@@ -18,6 +18,51 @@
 #' The other arguments are documented in [table_regression()]; the values
 #' they take for survival models are listed below.
 #'
+#' @section Arguments:
+#' \describe{
+#'   \item{`tau`}{The RMST horizon: the `"rmst"` columns report the
+#'     restricted-mean-survival-time difference over `[0, tau]`. A positive
+#'     time on the scale of the outcome, or `"minmax"` for the smallest
+#'     per-group maximum follow-up; the note gives the value used. No
+#'     default: the horizon defines the estimand. Supplied while no RMST
+#'     column is requested, it is an error.}
+#'   \item{`at_time`}{The landmark time of the `"risk_diff"` columns: the
+#'     difference in cumulative incidence at `at_time`. A positive time on
+#'     the scale of the outcome; no default. Supplied while no
+#'     risk-difference column is requested, it is an error.}
+#' }
+#'
+#' **Column tokens of this family.** These `show_columns` tokens are
+#' defined for `coxph` and `survreg` fits only:
+#' \itemize{
+#'   \item `"rmst"`, `"rmst_se"`, `"rmst_ci"`, `"rmst_p"`: the RMST
+#'     difference over `[0, tau]`, its standard error, interval and
+#'     p-value. They need `tau`.
+#'   \item `"risk_diff"`, `"risk_diff_se"`, `"risk_diff_ci"`,
+#'     `"risk_diff_p"`: the difference in cumulative incidence at
+#'     `at_time`. They need `at_time`.
+#'   \item `"n_events"`: the event counts as `events/total`, per factor level
+#'     and as model totals on continuous rows, for right-censored `coxph`
+#'     fits (and binary outcomes outside this family).
+#' }
+#'
+#' The arguments shared with other classes take these values for survival
+#' models:
+#' \describe{
+#'   \item{`vcov`, `cluster`}{`coxph` and `cph`: `"classical"` and `"CR0"`.
+#'     `survreg`: `"classical"` and `"CR1"`. `flexsurvreg`: `"classical"`
+#'     only. See *Standard errors, degrees of freedom and intervals*.}
+#'   \item{`boot_n`}{The number of bootstrap replicates of the RMST and
+#'     risk-difference columns, `1000L` by default.}
+#'   \item{`exponentiate`}{Hazard ratios for Cox models, time ratios for
+#'     the log-scale distributions of `survreg`. An exponentiated
+#'     intercept is no ratio, and the note says what it estimates.}
+#'   \item{`standardized`}{Refused: standardized coefficients are not
+#'     defined for these classes.}
+#'   \item{`show_fit_stats`}{`"n_events"` and `"concordance"` belong to
+#'     the Cox models. See *Fit statistics*.}
+#' }
+#'
 #' @section Engines:
 #' `r spicy:::.render_supported_models_md("Survival")`
 #'
@@ -70,51 +115,6 @@
 #'
 #' **Fit statistics.** By default, `n`, the number of events and `AIC` for
 #' Cox fits; see *Fit statistics* below.
-#'
-#' @section Arguments for this family:
-#' \describe{
-#'   \item{`tau`}{The RMST horizon: the `"rmst"` columns report the
-#'     restricted-mean-survival-time difference over `[0, tau]`. A positive
-#'     time on the scale of the outcome, or `"minmax"` for the smallest
-#'     per-group maximum follow-up; the note gives the value used. No
-#'     default: the horizon defines the estimand. Supplied while no RMST
-#'     column is requested, it is an error.}
-#'   \item{`at_time`}{The landmark time of the `"risk_diff"` columns: the
-#'     difference in cumulative incidence at `at_time`. A positive time on
-#'     the scale of the outcome; no default. Supplied while no
-#'     risk-difference column is requested, it is an error.}
-#' }
-#'
-#' **Column tokens of this family.** These `show_columns` tokens are
-#' defined for `coxph` and `survreg` fits only:
-#' \itemize{
-#'   \item `"rmst"`, `"rmst_se"`, `"rmst_ci"`, `"rmst_p"`: the RMST
-#'     difference over `[0, tau]`, its standard error, interval and
-#'     p-value. They need `tau`.
-#'   \item `"risk_diff"`, `"risk_diff_se"`, `"risk_diff_ci"`,
-#'     `"risk_diff_p"`: the difference in cumulative incidence at
-#'     `at_time`. They need `at_time`.
-#'   \item `"n_events"`: the event counts as `events/total`, per factor level
-#'     and as model totals on continuous rows, for right-censored `coxph`
-#'     fits (and binary outcomes outside this family).
-#' }
-#'
-#' The arguments shared with other classes take these values for survival
-#' models:
-#' \describe{
-#'   \item{`vcov`, `cluster`}{`coxph` and `cph`: `"classical"` and `"CR0"`.
-#'     `survreg`: `"classical"` and `"CR1"`. `flexsurvreg`: `"classical"`
-#'     only. See *Standard errors, degrees of freedom and intervals*.}
-#'   \item{`boot_n`}{The number of bootstrap replicates of the RMST and
-#'     risk-difference columns, `1000L` by default.}
-#'   \item{`exponentiate`}{Hazard ratios for Cox models, time ratios for
-#'     the log-scale distributions of `survreg`. An exponentiated
-#'     intercept is no ratio, and the note says what it estimates.}
-#'   \item{`standardized`}{Refused: standardized coefficients are not
-#'     defined for these classes.}
-#'   \item{`show_fit_stats`}{`"n_events"` and `"concordance"` belong to
-#'     the Cox models. See *Fit statistics*.}
-#' }
 #'
 #' @section Standard errors, degrees of freedom and intervals:
 #' The coefficients are tested by Wald z. A robust `vcov` is the one

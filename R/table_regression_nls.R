@@ -12,6 +12,18 @@
 #' documented in [table_regression()]; the values they take for nonlinear
 #' models are listed below.
 #'
+#' @section Arguments:
+#' \describe{
+#'   \item{`vcov`}{`"classical"` only.}
+#'   \item{`df`}{`Inf`, a number or `"residual"`.}
+#'   \item{`labels`}{Keyed on the parameter names alone, since the fit has
+#'     no `terms` component.}
+#'   \item{`nested`}{`TRUE` compares nested fits by the F test of the added
+#'     parameters.}
+#'   \item{`exponentiate`}{No effect, with a warning.}
+#'   \item{`ci_method`}{`"wald"` only.}
+#' }
+#'
 #' @section Engines:
 #' `r spicy:::.render_supported_models_md("Nonlinear")`
 #'
@@ -25,18 +37,6 @@
 #' One row per parameter, tested by t on the residual degrees of freedom.
 #' The note names the standard errors "classical (nonlinear least
 #' squares)".
-#'
-#' @section Values of the shared arguments:
-#' \describe{
-#'   \item{`vcov`}{`"classical"` only.}
-#'   \item{`df`}{`Inf`, a number or `"residual"`.}
-#'   \item{`labels`}{Keyed on the parameter names alone, since the fit has
-#'     no `terms` component.}
-#'   \item{`nested`}{`TRUE` compares nested fits by the F test of the added
-#'     parameters.}
-#'   \item{`exponentiate`}{No effect, with a warning.}
-#'   \item{`ci_method`}{`"wald"` only.}
-#' }
 #'
 #' @section Fit statistics:
 #' By default the table shows

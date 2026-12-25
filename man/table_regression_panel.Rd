@@ -27,6 +27,22 @@ documented in \code{\link[=table_regression]{table_regression()}}; the values th
 models are listed below.
 }
 
+\section{Arguments}{
+
+\describe{
+\item{\code{vcov}, \code{cluster}}{\code{fixest}: \code{"classical"} only, the variance
+the fit carries. \code{plm}: \code{"classical"}, \code{"CR0"}-\code{"CR3"} and \code{"CR1S"},
+clustered on the individuals without \code{cluster}; see \emph{Panel models
+(plm)}. See \emph{Standard errors, degrees of freedom and intervals}.}
+\item{\code{show_fit_stats}}{The defaults of each class, and the
+\code{"fixed_effects"}, \code{"within_r2"} and \code{"n_groups"} tokens; see \emph{Fit
+statistics}.}
+\item{\code{exponentiate}}{Odds or rate ratios for the GLM-family \code{fixest}
+fits, as the link says.}
+\item{\code{nested}}{\code{fixest} only. See \emph{Hierarchical comparison}.}
+}
+}
+
 \section{Engines}{
 \tabular{llllll}{
    Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
@@ -73,22 +89,6 @@ absorbs that factor, and add no row otherwise. The block is on by
 default (\code{"fixed_effects"} in \code{show_fit_stats}).
 
 \strong{Fit statistics.} See \emph{Fit statistics} below.
-}
-
-\section{Values of the shared arguments}{
-
-\describe{
-\item{\code{vcov}, \code{cluster}}{\code{fixest}: \code{"classical"} only, the variance
-the fit carries. \code{plm}: \code{"classical"}, \code{"CR0"}-\code{"CR3"} and \code{"CR1S"},
-clustered on the individuals without \code{cluster}; see \emph{Panel models
-(plm)}. See \emph{Standard errors, degrees of freedom and intervals}.}
-\item{\code{show_fit_stats}}{The defaults of each class, and the
-\code{"fixed_effects"}, \code{"within_r2"} and \code{"n_groups"} tokens; see \emph{Fit
-statistics}.}
-\item{\code{exponentiate}}{Odds or rate ratios for the GLM-family \code{fixest}
-fits, as the link says.}
-\item{\code{nested}}{\code{fixest} only. See \emph{Hierarchical comparison}.}
-}
 }
 
 \section{Standard errors, degrees of freedom and intervals}{

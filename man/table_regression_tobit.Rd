@@ -27,6 +27,40 @@ The other arguments are documented in \code{\link[=table_regression]{table_regre
 they take for these models are listed below.
 }
 
+\section{Arguments}{
+
+\describe{
+\item{\code{vcov}, \code{cluster}}{\code{tobit}: \code{"classical"} and \code{"CR1"}, as for
+\code{survreg}. \code{selection}: \code{"classical"} only, the variance of the fit.
+See \emph{Standard errors, degrees of freedom and intervals}.}
+\item{\code{df}}{\code{Inf} or a number for both classes; \code{"clusters"} for
+\code{tobit} under \code{"CR1"}; \code{"residual"} for \code{selection}. The error terms
+of a selection model keep their own test.}
+\item{\code{show_components}}{\code{FALSE} omits the \verb{Error terms} block of a
+selection model.}
+\item{\code{keep}, \code{drop}}{The error terms are matched by their names in
+\code{coef()}: \code{"sigma"}, \code{"rho"}, \code{"invMillsRatio"}. In column groups the
+terms are matched without a prefix (\code{"educ"}), in rows with it
+(\code{"outcome: educ"}).}
+\item{\code{outcome_labels}}{For a single selection model, the labels of its
+two equation groups, in their order (outcome, selection). Beside a
+model of another class, a selection model gives its label to its
+outcome group; its selection group shows the selection variable,
+named as any outcome by \code{labels}.}
+\item{\code{model_labels}}{Refused for a single selection model: its column
+groups are equations, relabeled by \code{outcome_labels}.}
+\item{\code{labels}}{A selection model is keyed on the term labels of its
+two equations (\code{"city"} for the header of a factor) and on its
+coefficient names (\code{"cityyes"}). Its interactions keep their
+coefficient names.}
+\item{\code{exponentiate}}{No effect, with a warning.}
+\item{\code{nested}}{\code{TRUE} compares nested \code{tobit} fits, or nested
+selection fits estimated by maximum likelihood, by likelihood-ratio
+test.}
+\item{\code{ci_method}}{\code{"wald"} only.}
+}
+}
+
 \section{Engines}{
 \tabular{llllll}{
    Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
@@ -74,40 +108,6 @@ inverse Mills ratio \eqn{\lambda}{lambda} followed by
 two-step fit.
 
 \strong{Fit statistics.} See \emph{Fit statistics} below.
-}
-
-\section{Values of the shared arguments}{
-
-\describe{
-\item{\code{vcov}, \code{cluster}}{\code{tobit}: \code{"classical"} and \code{"CR1"}, as for
-\code{survreg}. \code{selection}: \code{"classical"} only, the variance of the fit.
-See \emph{Standard errors, degrees of freedom and intervals}.}
-\item{\code{df}}{\code{Inf} or a number for both classes; \code{"clusters"} for
-\code{tobit} under \code{"CR1"}; \code{"residual"} for \code{selection}. The error terms
-of a selection model keep their own test.}
-\item{\code{show_components}}{\code{FALSE} omits the \verb{Error terms} block of a
-selection model.}
-\item{\code{keep}, \code{drop}}{The error terms are matched by their names in
-\code{coef()}: \code{"sigma"}, \code{"rho"}, \code{"invMillsRatio"}. In column groups the
-terms are matched without a prefix (\code{"educ"}), in rows with it
-(\code{"outcome: educ"}).}
-\item{\code{outcome_labels}}{For a single selection model, the labels of its
-two equation groups, in their order (outcome, selection). Beside a
-model of another class, a selection model gives its label to its
-outcome group; its selection group shows the selection variable,
-named as any outcome by \code{labels}.}
-\item{\code{model_labels}}{Refused for a single selection model: its column
-groups are equations, relabeled by \code{outcome_labels}.}
-\item{\code{labels}}{A selection model is keyed on the term labels of its
-two equations (\code{"city"} for the header of a factor) and on its
-coefficient names (\code{"cityyes"}). Its interactions keep their
-coefficient names.}
-\item{\code{exponentiate}}{No effect, with a warning.}
-\item{\code{nested}}{\code{TRUE} compares nested \code{tobit} fits, or nested
-selection fits estimated by maximum likelihood, by likelihood-ratio
-test.}
-\item{\code{ci_method}}{\code{"wald"} only.}
-}
 }
 
 \section{Standard errors, degrees of freedom and intervals}{

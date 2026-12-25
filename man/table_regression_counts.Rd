@@ -29,6 +29,34 @@ The other arguments are documented in \code{\link[=table_regression]{table_regre
 they take for count models are listed below.
 }
 
+\section{Arguments}{
+
+\describe{
+\item{\code{show_components}}{Logical. \code{TRUE} (default) displays the
+zero-inflation, zero-hurdle and dispersion components as labeled
+blocks of rows below the count coefficients. \code{FALSE} omits the
+blocks; the title still names the model type. The argument also
+governs the \verb{Scale effects} block of an \code{ordinal::clm()} fit
+(\link{table_regression_ordinal}).}
+}
+
+The arguments shared with other classes take these values for count
+models:
+\describe{
+\item{\code{exponentiate}}{Rate ratios for the count rows. A zero
+component is exponentiated only when its link makes the result an
+odds ratio (the logit zero components). Probit, cauchit and cloglog
+zero links, and count-type hurdle zero parts, stay on the link
+scale, and the note says so.}
+\item{\code{vcov}, \code{cluster}}{Poisson and geometric \code{zeroinfl} and
+\code{hurdle} fits: \code{"classical"} and \code{"CR1"}. A fit with a
+negative-binomial part: \code{"classical"} only. \code{glmmTMB}: \code{"classical"},
+\code{"CR0"} and \code{"CR1"}. See \emph{Standard errors, degrees of freedom and
+intervals}.}
+\item{\code{show_fit_stats}}{The dispersion rows below.}
+}
+}
+
 \section{Engines}{
 \tabular{llllll}{
    Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
@@ -76,34 +104,6 @@ The component rows carry Wald inference (B, SE, z, p, CI), join the
 count and zero processes, computed by \code{marginaleffects::avg_slopes()} on
 the full model. The zero-component rows carry no AME of their own,
 since the combined effect includes them.
-}
-
-\section{Arguments for this family}{
-
-\describe{
-\item{\code{show_components}}{Logical. \code{TRUE} (default) displays the
-zero-inflation, zero-hurdle and dispersion components as labeled
-blocks of rows below the count coefficients. \code{FALSE} omits the
-blocks; the title still names the model type. The argument also
-governs the \verb{Scale effects} block of an \code{ordinal::clm()} fit
-(\link{table_regression_ordinal}).}
-}
-
-The arguments shared with other classes take these values for count
-models:
-\describe{
-\item{\code{exponentiate}}{Rate ratios for the count rows. A zero
-component is exponentiated only when its link makes the result an
-odds ratio (the logit zero components). Probit, cauchit and cloglog
-zero links, and count-type hurdle zero parts, stay on the link
-scale, and the note says so.}
-\item{\code{vcov}, \code{cluster}}{Poisson and geometric \code{zeroinfl} and
-\code{hurdle} fits: \code{"classical"} and \code{"CR1"}. A fit with a
-negative-binomial part: \code{"classical"} only. \code{glmmTMB}: \code{"classical"},
-\code{"CR0"} and \code{"CR1"}. See \emph{Standard errors, degrees of freedom and
-intervals}.}
-\item{\code{show_fit_stats}}{The dispersion rows below.}
-}
 }
 
 \section{Standard errors, degrees of freedom and intervals}{

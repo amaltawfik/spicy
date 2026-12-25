@@ -27,6 +27,22 @@ The other arguments are documented in \code{\link[=table_regression]{table_regre
 they take for beta regressions are listed below.
 }
 
+\section{Arguments}{
+
+\describe{
+\item{\code{show_components}}{\code{FALSE} omits the \code{Precision} block.}
+\item{\code{exponentiate}}{OR under the logit mean link, exp(B) under the
+log link. The \code{Precision} block stays on the scale of its link. The
+probit and cloglog links are refused: their exponential is no
+ratio for a beta model.}
+\item{\code{vcov}, \code{cluster}}{\code{"classical"} and \code{"CR1"}. See \emph{Standard
+errors, degrees of freedom and intervals}.}
+\item{\code{df}}{\code{Inf} or a number, and \code{"clusters"} under \code{"CR1"}.}
+\item{\code{nested}}{\code{TRUE} compares nested fits by likelihood-ratio test.}
+\item{\code{ci_method}}{\code{"wald"} only.}
+}
+}
+
 \section{Engines}{
 \tabular{llllll}{
    Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
@@ -52,22 +68,6 @@ note names the scale.
 
 \strong{AME.} On the scale of the outcome: a change in the expected
 proportion.
-}
-
-\section{Values of the shared arguments}{
-
-\describe{
-\item{\code{show_components}}{\code{FALSE} omits the \code{Precision} block.}
-\item{\code{exponentiate}}{OR under the logit mean link, exp(B) under the
-log link. The \code{Precision} block stays on the scale of its link. The
-probit and cloglog links are refused: their exponential is no
-ratio for a beta model.}
-\item{\code{vcov}, \code{cluster}}{\code{"classical"} and \code{"CR1"}. See \emph{Standard
-errors, degrees of freedom and intervals}.}
-\item{\code{df}}{\code{Inf} or a number, and \code{"clusters"} under \code{"CR1"}.}
-\item{\code{nested}}{\code{TRUE} compares nested fits by likelihood-ratio test.}
-\item{\code{ci_method}}{\code{"wald"} only.}
-}
 }
 
 \section{Standard errors, degrees of freedom and intervals}{

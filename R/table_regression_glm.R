@@ -28,6 +28,31 @@
 #' documented in [table_regression()]; the values they take for generalized
 #' linear models are listed below.
 #'
+#' @section Arguments:
+#' \describe{
+#'   \item{`vcov`, `cluster`}{`glm` and `glm.nb`: `"classical"`,
+#'     `"HC0"`-`"HC5"`, `"CR0"`-`"CR3"`, `"bootstrap"` and `"jackknife"`.
+#'     `Glm` and `lrm`: `"classical"` and `"CR0"`. The other classes:
+#'     `"classical"` only, the variance of the fit. See
+#'     *Standard errors, degrees of freedom and intervals*.}
+#'   \item{`ci_method`}{`"profile"` gives the profile-likelihood intervals
+#'     of a `glm`. The other classes refuse it: a `logistf` fit already
+#'     shows the profile intervals it computed.}
+#'   \item{`df`}{`Inf` or a number, except for `logistf`, `flic` and `flac`,
+#'     which take no `df`. `"residual"` for `glm`, `glm.nb`, `brglmFit`
+#'     and `Glm`; `"clusters"` for `glm`, `glm.nb`, `Glm` and `lrm` under a
+#'     variance by clusters.}
+#'   \item{`standardized`}{`glm`, `glm.nb` and `brglmFit`. The outcome is
+#'     not standardized, except under `"pseudo"`, which uses the latent
+#'     outcome of a binomial model and gives no value for another family.
+#'     See *Standardized coefficients* in [table_regression()].}
+#'   \item{`nested`}{`glm`, `glm.nb`, `Glm` and `lrm`. The added terms are
+#'     tested by a likelihood-ratio chi-square, or by an F when the
+#'     dispersion is estimated, and by a Wald test under a robust `vcov`.
+#'     See *Hierarchical (nested) model comparison* in
+#'     [table_regression()].}
+#' }
+#'
 #' @section Engines:
 #' `r spicy:::.render_supported_models_md("Generalized linear")`
 #'
@@ -84,31 +109,6 @@
 #' inverse link that is the default of `Gamma()`) is refused, since the
 #' exponential of its coefficients is no ratio. The note names what the
 #' exponentiated intercept estimates, such as the baseline odds.
-#'
-#' @section Values of the shared arguments:
-#' \describe{
-#'   \item{`vcov`, `cluster`}{`glm` and `glm.nb`: `"classical"`,
-#'     `"HC0"`-`"HC5"`, `"CR0"`-`"CR3"`, `"bootstrap"` and `"jackknife"`.
-#'     `Glm` and `lrm`: `"classical"` and `"CR0"`. The other classes:
-#'     `"classical"` only, the variance of the fit. See
-#'     *Standard errors, degrees of freedom and intervals*.}
-#'   \item{`ci_method`}{`"profile"` gives the profile-likelihood intervals
-#'     of a `glm`. The other classes refuse it: a `logistf` fit already
-#'     shows the profile intervals it computed.}
-#'   \item{`df`}{`Inf` or a number, except for `logistf`, `flic` and `flac`,
-#'     which take no `df`. `"residual"` for `glm`, `glm.nb`, `brglmFit`
-#'     and `Glm`; `"clusters"` for `glm`, `glm.nb`, `Glm` and `lrm` under a
-#'     variance by clusters.}
-#'   \item{`standardized`}{`glm`, `glm.nb` and `brglmFit`. The outcome is
-#'     not standardized, except under `"pseudo"`, which uses the latent
-#'     outcome of a binomial model and gives no value for another family.
-#'     See *Standardized coefficients* in [table_regression()].}
-#'   \item{`nested`}{`glm`, `glm.nb`, `Glm` and `lrm`. The added terms are
-#'     tested by a likelihood-ratio chi-square, or by an F when the
-#'     dispersion is estimated, and by a Wald test under a robust `vcov`.
-#'     See *Hierarchical (nested) model comparison* in
-#'     [table_regression()].}
-#' }
 #'
 #' @section Standard errors, degrees of freedom and intervals:
 #' The B and the AME of a `glm` or `glm.nb` fit share the same reference

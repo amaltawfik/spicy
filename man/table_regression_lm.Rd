@@ -40,6 +40,30 @@ documented in \code{\link[=table_regression]{table_regression()}}; the values th
 models are listed below.
 }
 
+\section{Arguments}{
+
+\describe{
+\item{\code{vcov}, \code{cluster}}{\code{lm}: \code{"classical"}, \code{"HC0"}-\code{"HC5"},
+\code{"CR0"}-\code{"CR3"}, \code{"CR1S"}, \code{"bootstrap"} and \code{"jackknife"}. \code{ols}:
+\code{"classical"} and \code{"CR0"}. \code{rlm}, \code{lmrob} and \code{lm_robust}:
+\code{"classical"} only, the variance of the fit. See \emph{Standard errors,
+degrees of freedom and intervals}.}
+\item{\code{ci_method}}{\code{"wald"}, or \code{"boot_percentile"} for an \code{lm} under
+\code{vcov = "bootstrap"}. \code{"profile"} is refused.}
+\item{\code{df}}{\code{Inf} or a number for every class; \code{"residual"} for every
+class but \code{rlm}; \code{"clusters"} for \code{lm} and \code{ols} under a variance by
+clusters, and for an \code{lm_robust} fit with \code{clusters}.}
+\item{\code{standardized}}{\code{lm} only: \code{"refit"}, \code{"posthoc"}, \code{"basic"} or
+\code{"smart"}. \code{"pseudo"} is refused: it rests on the link of a
+generalized linear model. See \emph{Standardized coefficients} in
+\code{\link[=table_regression]{table_regression()}}.}
+\item{\code{exponentiate}}{No effect, with a warning: the coefficients are
+differences, not logarithms of a ratio. In a table that also holds a
+logit model, \code{TRUE} applies to the logit alone.}
+\item{\code{nested}}{\code{lm} and \code{ols}. See \emph{Hierarchical comparison}.}
+}
+}
+
 \section{Engines}{
 \tabular{llllll}{
    Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
@@ -84,30 +108,6 @@ the first, beside its trends.
 term, whatever \code{vcov}. See \link{table_regression_tokens}.
 
 \strong{Fit statistics.} See \emph{Fit statistics} below.
-}
-
-\section{Values of the shared arguments}{
-
-\describe{
-\item{\code{vcov}, \code{cluster}}{\code{lm}: \code{"classical"}, \code{"HC0"}-\code{"HC5"},
-\code{"CR0"}-\code{"CR3"}, \code{"CR1S"}, \code{"bootstrap"} and \code{"jackknife"}. \code{ols}:
-\code{"classical"} and \code{"CR0"}. \code{rlm}, \code{lmrob} and \code{lm_robust}:
-\code{"classical"} only, the variance of the fit. See \emph{Standard errors,
-degrees of freedom and intervals}.}
-\item{\code{ci_method}}{\code{"wald"}, or \code{"boot_percentile"} for an \code{lm} under
-\code{vcov = "bootstrap"}. \code{"profile"} is refused.}
-\item{\code{df}}{\code{Inf} or a number for every class; \code{"residual"} for every
-class but \code{rlm}; \code{"clusters"} for \code{lm} and \code{ols} under a variance by
-clusters, and for an \code{lm_robust} fit with \code{clusters}.}
-\item{\code{standardized}}{\code{lm} only: \code{"refit"}, \code{"posthoc"}, \code{"basic"} or
-\code{"smart"}. \code{"pseudo"} is refused: it rests on the link of a
-generalized linear model. See \emph{Standardized coefficients} in
-\code{\link[=table_regression]{table_regression()}}.}
-\item{\code{exponentiate}}{No effect, with a warning: the coefficients are
-differences, not logarithms of a ratio. In a table that also holds a
-logit model, \code{TRUE} applies to the logit alone.}
-\item{\code{nested}}{\code{lm} and \code{ols}. See \emph{Hierarchical comparison}.}
-}
 }
 
 \section{Standard errors, degrees of freedom and intervals}{

@@ -30,6 +30,53 @@ The other arguments are documented in \code{\link[=table_regression]{table_regre
 they take for survival models are listed below.
 }
 
+\section{Arguments}{
+
+\describe{
+\item{\code{tau}}{The RMST horizon: the \code{"rmst"} columns report the
+restricted-mean-survival-time difference over \verb{[0, tau]}. A positive
+time on the scale of the outcome, or \code{"minmax"} for the smallest
+per-group maximum follow-up; the note gives the value used. No
+default: the horizon defines the estimand. Supplied while no RMST
+column is requested, it is an error.}
+\item{\code{at_time}}{The landmark time of the \code{"risk_diff"} columns: the
+difference in cumulative incidence at \code{at_time}. A positive time on
+the scale of the outcome; no default. Supplied while no
+risk-difference column is requested, it is an error.}
+}
+
+\strong{Column tokens of this family.} These \code{show_columns} tokens are
+defined for \code{coxph} and \code{survreg} fits only:
+\itemize{
+\item \code{"rmst"}, \code{"rmst_se"}, \code{"rmst_ci"}, \code{"rmst_p"}: the RMST
+difference over \verb{[0, tau]}, its standard error, interval and
+p-value. They need \code{tau}.
+\item \code{"risk_diff"}, \code{"risk_diff_se"}, \code{"risk_diff_ci"},
+\code{"risk_diff_p"}: the difference in cumulative incidence at
+\code{at_time}. They need \code{at_time}.
+\item \code{"n_events"}: the event counts as \code{events/total}, per factor level
+and as model totals on continuous rows, for right-censored \code{coxph}
+fits (and binary outcomes outside this family).
+}
+
+The arguments shared with other classes take these values for survival
+models:
+\describe{
+\item{\code{vcov}, \code{cluster}}{\code{coxph} and \code{cph}: \code{"classical"} and \code{"CR0"}.
+\code{survreg}: \code{"classical"} and \code{"CR1"}. \code{flexsurvreg}: \code{"classical"}
+only. See \emph{Standard errors, degrees of freedom and intervals}.}
+\item{\code{boot_n}}{The number of bootstrap replicates of the RMST and
+risk-difference columns, \code{1000L} by default.}
+\item{\code{exponentiate}}{Hazard ratios for Cox models, time ratios for
+the log-scale distributions of \code{survreg}. An exponentiated
+intercept is no ratio, and the note says what it estimates.}
+\item{\code{standardized}}{Refused: standardized coefficients are not
+defined for these classes.}
+\item{\code{show_fit_stats}}{\code{"n_events"} and \code{"concordance"} belong to
+the Cox models. See \emph{Fit statistics}.}
+}
+}
+
 \section{Engines}{
 \tabular{llllll}{
    Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
@@ -91,53 +138,6 @@ curves of the AFT model are standardized directly.
 
 \strong{Fit statistics.} By default, \code{n}, the number of events and \code{AIC} for
 Cox fits; see \emph{Fit statistics} below.
-}
-
-\section{Arguments for this family}{
-
-\describe{
-\item{\code{tau}}{The RMST horizon: the \code{"rmst"} columns report the
-restricted-mean-survival-time difference over \verb{[0, tau]}. A positive
-time on the scale of the outcome, or \code{"minmax"} for the smallest
-per-group maximum follow-up; the note gives the value used. No
-default: the horizon defines the estimand. Supplied while no RMST
-column is requested, it is an error.}
-\item{\code{at_time}}{The landmark time of the \code{"risk_diff"} columns: the
-difference in cumulative incidence at \code{at_time}. A positive time on
-the scale of the outcome; no default. Supplied while no
-risk-difference column is requested, it is an error.}
-}
-
-\strong{Column tokens of this family.} These \code{show_columns} tokens are
-defined for \code{coxph} and \code{survreg} fits only:
-\itemize{
-\item \code{"rmst"}, \code{"rmst_se"}, \code{"rmst_ci"}, \code{"rmst_p"}: the RMST
-difference over \verb{[0, tau]}, its standard error, interval and
-p-value. They need \code{tau}.
-\item \code{"risk_diff"}, \code{"risk_diff_se"}, \code{"risk_diff_ci"},
-\code{"risk_diff_p"}: the difference in cumulative incidence at
-\code{at_time}. They need \code{at_time}.
-\item \code{"n_events"}: the event counts as \code{events/total}, per factor level
-and as model totals on continuous rows, for right-censored \code{coxph}
-fits (and binary outcomes outside this family).
-}
-
-The arguments shared with other classes take these values for survival
-models:
-\describe{
-\item{\code{vcov}, \code{cluster}}{\code{coxph} and \code{cph}: \code{"classical"} and \code{"CR0"}.
-\code{survreg}: \code{"classical"} and \code{"CR1"}. \code{flexsurvreg}: \code{"classical"}
-only. See \emph{Standard errors, degrees of freedom and intervals}.}
-\item{\code{boot_n}}{The number of bootstrap replicates of the RMST and
-risk-difference columns, \code{1000L} by default.}
-\item{\code{exponentiate}}{Hazard ratios for Cox models, time ratios for
-the log-scale distributions of \code{survreg}. An exponentiated
-intercept is no ratio, and the note says what it estimates.}
-\item{\code{standardized}}{Refused: standardized coefficients are not
-defined for these classes.}
-\item{\code{show_fit_stats}}{\code{"n_events"} and \code{"concordance"} belong to
-the Cox models. See \emph{Fit statistics}.}
-}
 }
 
 \section{Standard errors, degrees of freedom and intervals}{

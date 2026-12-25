@@ -12,6 +12,20 @@
 #' documented in [table_regression()]; the values they take for quantile
 #' regressions are listed below.
 #'
+#' @section Arguments:
+#' \describe{
+#'   \item{`vcov`, `cluster`}{The estimators of quantreg: `"classical"`,
+#'     which is `"nid"`, `"iid"`, `"ker"`, `"rank"` and `"bootstrap"`.
+#'     `cluster` goes with `"bootstrap"` only. See *Standard errors, degrees
+#'     of freedom and intervals*.}
+#'   \item{`ci_method`}{`"wald"`, or `"boot_percentile"` under
+#'     `vcov = "bootstrap"`. `"profile"` is refused.}
+#'   \item{`df`}{`Inf`, a number or `"residual"`, and `"clusters"` under the
+#'     cluster bootstrap. Refused under `vcov = "rank"`.}
+#'   \item{`exponentiate`}{No effect, with a warning.}
+#'   \item{`nested`}{See *Hierarchical comparison*.}
+#' }
+#'
 #' @section Engines:
 #' `r spicy:::.render_supported_models_md("Quantile")`
 #'
@@ -25,20 +39,6 @@
 #' One row per coefficient, with the standard errors of the `vcov`
 #' requested. The title gives the quantile and the note names the
 #' estimator.
-#'
-#' @section Values of the shared arguments:
-#' \describe{
-#'   \item{`vcov`, `cluster`}{The estimators of quantreg: `"classical"`,
-#'     which is `"nid"`, `"iid"`, `"ker"`, `"rank"` and `"bootstrap"`.
-#'     `cluster` goes with `"bootstrap"` only. See *Standard errors, degrees
-#'     of freedom and intervals*.}
-#'   \item{`ci_method`}{`"wald"`, or `"boot_percentile"` under
-#'     `vcov = "bootstrap"`. `"profile"` is refused.}
-#'   \item{`df`}{`Inf`, a number or `"residual"`, and `"clusters"` under the
-#'     cluster bootstrap. Refused under `vcov = "rank"`.}
-#'   \item{`exponentiate`}{No effect, with a warning.}
-#'   \item{`nested`}{See *Hierarchical comparison*.}
-#' }
 #'
 #' @section Standard errors, degrees of freedom and intervals:
 #' `quantreg::rq` has its own estimator family, not the sandwich

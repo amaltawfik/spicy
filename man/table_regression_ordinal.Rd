@@ -32,49 +32,7 @@ The other arguments are documented in \code{\link[=table_regression]{table_regre
 they take for ordinal models are listed below.
 }
 
-\section{Engines}{
-\tabular{llllll}{
-   Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
-   \code{polr} \tab \code{MASS::polr()} \tab per category \tab OR (logit) \tab Thresholds \tab classical, CR1 \cr
-   \code{clm} \tab \code{ordinal::clm()} \tab per category \tab OR (logit) \tab Thresholds; Non-proportional effects (nominal =); Scale effects (scale =) \tab classical, CR1 (classical only with scale or nominal terms) \cr
-   \code{clmm} \tab \code{ordinal::clmm()} \tab no \tab OR (logit) \tab Thresholds; Random effects \tab classical \cr
-}
-
-
-AME: whether the average-marginal-effects columns are available;
-\verb{per category} is the marginal effect on each probability
-\eqn{P(Y = k)}{P(Y = k)}. Exponentiate: what \code{exponentiate = TRUE}
-gives. Blocks: the labeled blocks of rows the class adds below its
-coefficients. vcov: the values of \code{vcov} the class accepts. The same
-rows are returned by
-\code{subset(table_regression_models(), family == "Ordinal")}.
-}
-
-\section{What the table shows}{
-
-\strong{Coefficient rows.} One row per predictor coefficient, on the
-log-odds scale under the logit link. Under \code{exponentiate = TRUE} they
-are proportional odds ratios (logit), or hazard ratios of the grouped
-event under the cloglog link (see \code{exponentiate} below).
-
-\strong{Thresholds.} The cut-points render as a \code{Thresholds} block, with B,
-SE, CI and p like the predictor rows (\code{show_thresholds}). They are
-reported on the log-odds scale and never exponentiated.
-
-\strong{Non-proportional effects.} The terms of a \code{clm} fit given in
-\verb{nominal =} (partial proportional odds) render as a \verb{Non-proportional effects} block, one coefficient per cut-point. The covariate effects of
-\verb{scale =} render as a \verb{Scale effects} block (\code{show_components}).
-
-\strong{AME.} Per category: the marginal effect of the predictor on each
-\eqn{P(Y = k)}{P(Y = k)}, for \code{polr} and \code{clm} fits and an ordinal
-\code{rms::lrm}.
-
-\strong{Fit statistics.} By default, \code{n}, McFadden's pseudo-R-squared and
-\code{AIC}. See \emph{R-squared of glm and categorical models} in
-\code{\link[=table_regression]{table_regression()}}.
-}
-
-\section{Arguments for this family}{
+\section{Arguments}{
 
 \describe{
 \item{\code{show_thresholds}}{Logical. \code{TRUE} (default) displays the
@@ -129,6 +87,48 @@ standardize.}
 \item{\code{show_columns}}{The AME tokens give one effect per category for
 \code{polr}, \code{clm} and an ordinal \code{rms::lrm}; \code{clmm} refuses them.}
 }
+}
+
+\section{Engines}{
+\tabular{llllll}{
+   Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
+   \code{polr} \tab \code{MASS::polr()} \tab per category \tab OR (logit) \tab Thresholds \tab classical, CR1 \cr
+   \code{clm} \tab \code{ordinal::clm()} \tab per category \tab OR (logit) \tab Thresholds; Non-proportional effects (nominal =); Scale effects (scale =) \tab classical, CR1 (classical only with scale or nominal terms) \cr
+   \code{clmm} \tab \code{ordinal::clmm()} \tab no \tab OR (logit) \tab Thresholds; Random effects \tab classical \cr
+}
+
+
+AME: whether the average-marginal-effects columns are available;
+\verb{per category} is the marginal effect on each probability
+\eqn{P(Y = k)}{P(Y = k)}. Exponentiate: what \code{exponentiate = TRUE}
+gives. Blocks: the labeled blocks of rows the class adds below its
+coefficients. vcov: the values of \code{vcov} the class accepts. The same
+rows are returned by
+\code{subset(table_regression_models(), family == "Ordinal")}.
+}
+
+\section{What the table shows}{
+
+\strong{Coefficient rows.} One row per predictor coefficient, on the
+log-odds scale under the logit link. Under \code{exponentiate = TRUE} they
+are proportional odds ratios (logit), or hazard ratios of the grouped
+event under the cloglog link (see \code{exponentiate} below).
+
+\strong{Thresholds.} The cut-points render as a \code{Thresholds} block, with B,
+SE, CI and p like the predictor rows (\code{show_thresholds}). They are
+reported on the log-odds scale and never exponentiated.
+
+\strong{Non-proportional effects.} The terms of a \code{clm} fit given in
+\verb{nominal =} (partial proportional odds) render as a \verb{Non-proportional effects} block, one coefficient per cut-point. The covariate effects of
+\verb{scale =} render as a \verb{Scale effects} block (\code{show_components}).
+
+\strong{AME.} Per category: the marginal effect of the predictor on each
+\eqn{P(Y = k)}{P(Y = k)}, for \code{polr} and \code{clm} fits and an ordinal
+\code{rms::lrm}.
+
+\strong{Fit statistics.} By default, \code{n}, McFadden's pseudo-R-squared and
+\code{AIC}. See \emph{R-squared of glm and categorical models} in
+\code{\link[=table_regression]{table_regression()}}.
 }
 
 \section{Standard errors, degrees of freedom and intervals}{

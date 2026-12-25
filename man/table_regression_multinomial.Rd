@@ -33,6 +33,38 @@ documented in \code{\link[=table_regression]{table_regression()}}; the values th
 multinomial models are listed below.
 }
 
+\section{Arguments}{
+
+\describe{
+\item{\code{exponentiate}}{Odds ratios of each outcome against the
+reference outcome: the baseline-category logits are log-odds
+(Agresti 2002; SAS prints "Odds Ratio Estimates" under its
+generalized-logit link; Stata's \verb{mlogit, rrr} labels the same
+quantity a relative-risk ratio).}
+\item{\code{show_columns}}{The AME tokens give one effect per outcome
+category for \code{multinom} and \code{mblogit}. They are refused for \code{mlogit}:
+marginaleffects computes predictions but not slopes for its
+one-row-per-choice data structure.}
+\item{\code{outcome_labels}}{For a single \code{multinom} or \code{mblogit} model, the labels of
+the category spanners: one per non-reference outcome category,
+unique, in model order. The AME-only group of the reference
+category, when shown, keeps its own name, and \code{FALSE} changes
+nothing, as there is no Outcome row to remove.}
+\item{\code{model_labels}}{Refused for a single multinomial model: its
+column groups are outcome categories, relabeled by
+\code{outcome_labels}.}
+\item{\code{vcov}, \code{cluster}}{\code{"classical"} and \code{"CR1"} for \code{multinom} and
+\code{mlogit}, \code{"classical"} only for \code{mblogit}.
+\code{cluster} has one entry per observation for \code{multinom} and one per
+choice situation for \code{mlogit}. See \emph{Standard errors, degrees of
+freedom and intervals}.}
+\item{\code{nested}}{\code{TRUE} compares nested \code{multinom} or \code{mblogit} fits by
+likelihood-ratio test, the convention of \code{anova.multinom()}.}
+\item{\code{ci_method}}{\code{"wald"} only.}
+\item{\code{standardized}}{Refused.}
+}
+}
+
 \section{Engines}{
 \tabular{llllll}{
    Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
@@ -79,38 +111,6 @@ reference that the note names (\verb{Reference alternative: <level>.}). The
 \code{n} row counts choice situations, not the rows of the long-format data.
 
 \strong{Fit statistics.} See \emph{Fit statistics} below.
-}
-
-\section{Values of the shared arguments}{
-
-\describe{
-\item{\code{exponentiate}}{Odds ratios of each outcome against the
-reference outcome: the baseline-category logits are log-odds
-(Agresti 2002; SAS prints "Odds Ratio Estimates" under its
-generalized-logit link; Stata's \verb{mlogit, rrr} labels the same
-quantity a relative-risk ratio).}
-\item{\code{show_columns}}{The AME tokens give one effect per outcome
-category for \code{multinom} and \code{mblogit}. They are refused for \code{mlogit}:
-marginaleffects computes predictions but not slopes for its
-one-row-per-choice data structure.}
-\item{\code{outcome_labels}}{For a single \code{multinom} or \code{mblogit} model, the labels of
-the category spanners: one per non-reference outcome category,
-unique, in model order. The AME-only group of the reference
-category, when shown, keeps its own name, and \code{FALSE} changes
-nothing, as there is no Outcome row to remove.}
-\item{\code{model_labels}}{Refused for a single multinomial model: its
-column groups are outcome categories, relabeled by
-\code{outcome_labels}.}
-\item{\code{vcov}, \code{cluster}}{\code{"classical"} and \code{"CR1"} for \code{multinom} and
-\code{mlogit}, \code{"classical"} only for \code{mblogit}.
-\code{cluster} has one entry per observation for \code{multinom} and one per
-choice situation for \code{mlogit}. See \emph{Standard errors, degrees of
-freedom and intervals}.}
-\item{\code{nested}}{\code{TRUE} compares nested \code{multinom} or \code{mblogit} fits by
-likelihood-ratio test, the convention of \code{anova.multinom()}.}
-\item{\code{ci_method}}{\code{"wald"} only.}
-\item{\code{standardized}}{Refused.}
-}
 }
 
 \section{Standard errors, degrees of freedom and intervals}{

@@ -30,43 +30,7 @@ documented in \code{\link[=table_regression]{table_regression()}}; the values th
 models are listed below.
 }
 
-\section{Engines}{
-\tabular{llllll}{
-   Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
-   \code{stanreg} \tab \code{rstanarm::stan_glm()}, \code{rstanarm::stan_glmer()} \tab yes (draws) \tab link-dependent \tab Random effects (if multilevel) \tab classical (the posterior) \cr
-   \code{brmsfit} \tab \code{brms::brm()} \tab yes (draws) \tab link-dependent \tab Random effects (if multilevel) \tab classical (the posterior) \cr
-}
-
-
-AME: whether the average-marginal-effects columns are available;
-\code{yes (draws)} means the effect is computed per posterior draw. Exponentiate:
-what \code{exponentiate = TRUE} gives. Blocks: the labeled blocks of rows the
-class adds below its coefficients. vcov: the values of \code{vcov} the class
-accepts. The same rows are returned by
-\code{subset(table_regression_models(), family == "Bayesian")}.
-}
-
-\section{What the table shows}{
-
-\strong{Coefficient rows.} \code{B} is the posterior median, \code{SE} the posterior
-MAD SD, and the interval an equal-tailed credible interval (header
-\verb{95\% CrI}). See \emph{Posterior summaries and intervals}.
-
-\strong{Random-effects rows.} Multilevel fits (\code{stan_glmer}, \code{brm} with
-grouping terms) report their random effects as a block: the posterior
-median SD and credible interval of each component, from the draws, with
-no likelihood-ratio line in the note.
-
-\strong{AME.} Draws-native: \code{\link[marginaleffects:avg_slopes]{marginaleffects::avg_slopes()}} computes the
-marginal effects per posterior draw, and the table reports their
-posterior median, MAD SD and credible interval (equal-tailed or HDI, as
-\code{ci_method} says).
-
-\strong{Fit statistics.} By default, \code{n} and the Bayesian R-squared; see
-\emph{Fit statistics}.
-}
-
-\section{Values of the shared arguments}{
+\section{Arguments}{
 
 \describe{
 \item{\code{ci_method}}{The default gives the equal-tailed credible
@@ -106,6 +70,42 @@ a table that mixes Bayesian and other fits.}
 uncertainty comes from the posterior draws. Model the clustering
 with group-level terms instead.}
 }
+}
+
+\section{Engines}{
+\tabular{llllll}{
+   Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
+   \code{stanreg} \tab \code{rstanarm::stan_glm()}, \code{rstanarm::stan_glmer()} \tab yes (draws) \tab link-dependent \tab Random effects (if multilevel) \tab classical (the posterior) \cr
+   \code{brmsfit} \tab \code{brms::brm()} \tab yes (draws) \tab link-dependent \tab Random effects (if multilevel) \tab classical (the posterior) \cr
+}
+
+
+AME: whether the average-marginal-effects columns are available;
+\code{yes (draws)} means the effect is computed per posterior draw. Exponentiate:
+what \code{exponentiate = TRUE} gives. Blocks: the labeled blocks of rows the
+class adds below its coefficients. vcov: the values of \code{vcov} the class
+accepts. The same rows are returned by
+\code{subset(table_regression_models(), family == "Bayesian")}.
+}
+
+\section{What the table shows}{
+
+\strong{Coefficient rows.} \code{B} is the posterior median, \code{SE} the posterior
+MAD SD, and the interval an equal-tailed credible interval (header
+\verb{95\% CrI}). See \emph{Posterior summaries and intervals}.
+
+\strong{Random-effects rows.} Multilevel fits (\code{stan_glmer}, \code{brm} with
+grouping terms) report their random effects as a block: the posterior
+median SD and credible interval of each component, from the draws, with
+no likelihood-ratio line in the note.
+
+\strong{AME.} Draws-native: \code{\link[marginaleffects:avg_slopes]{marginaleffects::avg_slopes()}} computes the
+marginal effects per posterior draw, and the table reports their
+posterior median, MAD SD and credible interval (equal-tailed or HDI, as
+\code{ci_method} says).
+
+\strong{Fit statistics.} By default, \code{n} and the Bayesian R-squared; see
+\emph{Fit statistics}.
 }
 
 \section{Posterior summaries and intervals}{

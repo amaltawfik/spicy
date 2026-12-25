@@ -25,6 +25,22 @@ documented in \code{\link[=table_regression]{table_regression()}}; the values th
 regressions are listed below.
 }
 
+\section{Arguments}{
+
+\describe{
+\item{\code{vcov}, \code{cluster}}{The estimators of quantreg: \code{"classical"},
+which is \code{"nid"}, \code{"iid"}, \code{"ker"}, \code{"rank"} and \code{"bootstrap"}.
+\code{cluster} goes with \code{"bootstrap"} only. See \emph{Standard errors, degrees
+of freedom and intervals}.}
+\item{\code{ci_method}}{\code{"wald"}, or \code{"boot_percentile"} under
+\code{vcov = "bootstrap"}. \code{"profile"} is refused.}
+\item{\code{df}}{\code{Inf}, a number or \code{"residual"}, and \code{"clusters"} under the
+cluster bootstrap. Refused under \code{vcov = "rank"}.}
+\item{\code{exponentiate}}{No effect, with a warning.}
+\item{\code{nested}}{See \emph{Hierarchical comparison}.}
+}
+}
+
 \section{Engines}{
 \tabular{llllll}{
    Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
@@ -44,22 +60,6 @@ of \code{vcov} the class accepts. The same rows are returned by
 One row per coefficient, with the standard errors of the \code{vcov}
 requested. The title gives the quantile and the note names the
 estimator.
-}
-
-\section{Values of the shared arguments}{
-
-\describe{
-\item{\code{vcov}, \code{cluster}}{The estimators of quantreg: \code{"classical"},
-which is \code{"nid"}, \code{"iid"}, \code{"ker"}, \code{"rank"} and \code{"bootstrap"}.
-\code{cluster} goes with \code{"bootstrap"} only. See \emph{Standard errors, degrees
-of freedom and intervals}.}
-\item{\code{ci_method}}{\code{"wald"}, or \code{"boot_percentile"} under
-\code{vcov = "bootstrap"}. \code{"profile"} is refused.}
-\item{\code{df}}{\code{Inf}, a number or \code{"residual"}, and \code{"clusters"} under the
-cluster bootstrap. Refused under \code{vcov = "rank"}.}
-\item{\code{exponentiate}}{No effect, with a warning.}
-\item{\code{nested}}{See \emph{Hierarchical comparison}.}
-}
 }
 
 \section{Standard errors, degrees of freedom and intervals}{
