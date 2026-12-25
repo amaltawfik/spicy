@@ -4658,13 +4658,19 @@ table_regression <- function(
   # The warning of a pair without a test waits for the check of the
   # requested rows, whose error gives the same reason.
   pair_warnings <- list()
+  mi_pairs <- Map(
+    function(f, cl) if (!is.null(f)) list(fits = f, cluster = cl),
+    mi$fits,
+    cluster_given
+  )
   if (isTRUE(nested)) {
     frames <- withCallingHandlers(
       .engine_warnings_once(attach_nested_stats_to_frames(
         frames,
         models,
         vcov_list = vcov_list,
-        cluster_list = cluster_list
+        cluster_list = cluster_list,
+        mi = mi_pairs
       )),
       warning = function(w) {
         if (!is.null(w$spicy_pair)) {
@@ -4681,7 +4687,8 @@ table_regression <- function(
       models,
       vcov_list,
       cluster_list,
-      panel_req$nested
+      panel_req$nested,
+      mi_pairs
     ))
     show_fit_stats <- insert_wald_change_tokens(show_fit_stats, frames)
   }

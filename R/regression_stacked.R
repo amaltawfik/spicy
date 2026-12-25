@@ -259,6 +259,10 @@
         list(
           tokens = tokens,
           prev_fit = if (k > 1L) models[[k - 1L]],
+          # The fits of a previous model fitted on imputed data.
+          prev_mi = if (k > 1L && inherits(given[[k - 1L]], .MI_FIT_OBJECTS)) {
+            list(fits = lapply(.mi_fits(given[[k - 1L]]), .fit_as_omit))
+          },
           k = k
         )
       },
@@ -434,6 +438,7 @@
       nested_on,
       c(np$show_fit_stats, tokens)
     ),
+
     build_nested_gam_footer_block_from_frames(
       frames,
       nested_on,
@@ -556,14 +561,16 @@
   models,
   vcov_list,
   cluster_list,
-  req
+  req,
+  mi
 ) {
   out <- attach_nested_stats_to_frames(
     c(list(list(info = list(fit_stats = NULL))), frames),
     c(list(req$prev_fit), models),
     vcov_list = c(list(NULL), vcov_list),
     cluster_list = c(list(NULL), cluster_list),
-    k_offset = req$k - 2L
+    k_offset = req$k - 2L,
+    mi = c(list(req$prev_mi), mi)
   )
   out[-1L]
 }

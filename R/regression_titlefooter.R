@@ -623,6 +623,7 @@ build_regression_footer_from_frames <- function(
         nested,
         show_fit_stats
       ),
+
       build_nested_gam_footer_block_from_frames(frames, nested, show_fit_stats),
       build_random_effects_footer_block_from_frames(
         frames,
@@ -4142,9 +4143,14 @@ build_nested_ml_refit_footer_block_from_frames <- function(
   if (!.nested_change_row_shown(frames, nested, show_fit_stats)) {
     return(NULL)
   }
+  # A pooled pair has its Wald test, without a refit.
   is_lme4 <- vapply(
     frames,
-    function(f) (f$info$class %||% "") %in% c("lmerMod", "glmerMod"),
+    function(f) {
+      (f$info$class %||% "") %in%
+        c("lmerMod", "glmerMod") &&
+        is.null(f$info$extras$mi)
+    },
     logical(1)
   )
   is_reml <- vapply(
@@ -4173,13 +4179,22 @@ build_nested_pairwise_footer_block_from_frames <- function(
   nested,
   show_fit_stats = character(0)
 ) {
-  if (
-    length(frames) < 3L ||
-      !.nested_change_row_shown(frames, nested, show_fit_stats)
-  ) {
+  if (!.nested_change_row_shown(frames, nested, show_fit_stats)) {
     return(NULL)
   }
-  spicy_str("note_nested_pairwise")
+  # The D1 test of a pair of models fitted on imputed data.
+  d1 <- vapply(
+    frames,
+    function(f) {
+      !is.null(f$info$extras$mi) &&
+        is.finite(scalar_or_na(f$info$fit_stats$p_change))
+    },
+    NA
+  )
+  c(
+    if (length(frames) > 2L) spicy_str("note_nested_pairwise"),
+    if (any(d1)) spicy_str("note_nested_pooled")
+  )
 }
 
 # "Change test of an additive model: approximate, ...": a nested

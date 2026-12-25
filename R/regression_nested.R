@@ -616,12 +616,17 @@ check_nested_fixest_fe_pair <- function(fit_prev, fit_curr) {
 # `k_offset` numbers the pairs from a later model: a panel of a stacked
 # table compares model k with model k - 1 alone, as a pair of two fits
 # whose messages still name models k - 1 and k.
+#
+# `mi` holds, for each model fitted on imputed data, its fits and the
+# `cluster` of the call (NULL for another model): such a pair has the
+# change statistics of .mi_change_row() (R/regression_pool.R).
 compute_nested_comparisons <- function(
   fits,
   frames = NULL,
   vcov_list = NULL,
   cluster_list = NULL,
-  k_offset = 0L
+  k_offset = 0L,
+  mi = NULL
 ) {
   if (length(fits) < 2L) {
     return(empty_nested_comparisons())
@@ -630,6 +635,16 @@ compute_nested_comparisons <- function(
   mixed_classes <- c("merMod", "lmerModLmerTest", "glmmTMB", "lme")
   is_mixed <- function(fit) inherits(fit, mixed_classes)
   for (k in seq_len(length(fits) - 1L)) {
+    if (length(c(mi[[k]], mi[[k + 1L]]))) {
+      result[[k]] <- .mi_change_row(
+        mi[[k]],
+        mi[[k + 1L]],
+        frames[[k + 1L]],
+        vcov_list[[k + 1L]],
+        k + k_offset
+      )
+      next
+    }
     fit_prev <- fits[[k]]
     fit_curr <- fits[[k + 1L]]
     check_nested_mixed_engine_pair(fit_prev, fit_curr)
@@ -1891,7 +1906,8 @@ attach_nested_stats_to_frames <- function(
   fits,
   vcov_list = NULL,
   cluster_list = NULL,
-  k_offset = 0L
+  k_offset = 0L,
+  mi = NULL
 ) {
   if (!isTRUE(length(fits) >= 2L)) {
     return(frames)
@@ -1901,7 +1917,8 @@ attach_nested_stats_to_frames <- function(
     frames = frames,
     vcov_list = vcov_list,
     cluster_list = cluster_list,
-    k_offset = k_offset
+    k_offset = k_offset,
+    mi = mi
   )
   if (nrow(comp) == 0L) {
     return(frames) # nocov -- >= 2 fits always yield >= 1 comparison row

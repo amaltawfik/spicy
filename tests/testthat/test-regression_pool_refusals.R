@@ -181,7 +181,7 @@ test_that("what is not pooled is refused, in one table and in a stack", {
   unsupported <- function(message, models = fits, ...) {
     expect_refused(table_regression(models, ...), message, "spicy_unsupported")
   }
-  unsupported("`nested = TRUE` is not", list(fits, fits), nested = TRUE)
+
   unsupported("`ci_method = \"profile\"` is not", ci_method = "profile")
   unsupported("`re_test = \"lrt\"` is not", re_test = "lrt")
   unsupported("`re_ci = \"profile\"` is not", re_ci = "profile")

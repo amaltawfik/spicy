@@ -653,6 +653,8 @@
   # A nested table of three models or more: each change row compares a
   # model with the one before it, not with the largest model.
   note_nested_pairwise = "Each change statistic compares a model with the previous one.",
+  # A nested comparison of models fitted on imputed data.
+  note_nested_pooled = "Change test: D1 Wald test of the added coefficients over the imputed data sets.",
   # A nested comparison with a GAM: mgcv's anova.gam() calls its p-values
   # approximate, and the df of the change are a difference of effective
   # degrees of freedom, not an integer.

@@ -413,7 +413,7 @@
 # The coefficients and their variance in one fit, by name, under the `vcov`
 # of the table.
 .mi_moments <- function(fit, vcov, cluster) {
-  b <- if (inherits(fit, "merMod")) lme4::fixef(fit) else stats::coef(fit)
+  b <- nested_wald_coefs(fit)
   V <- if (!.is_model_vcov(vcov)) {
     compute_model_vcov(fit, type = vcov, cluster = cluster)
   } else if (inherits(fit, "merMod")) {
@@ -446,16 +446,29 @@
   if (!is.na(w$chi2)) w$L
 }
 
-# The D1 test of each term, on the rows of the partial F: the Wald
-# statistic at the mean estimates and the mean variance, over 1 + r.
-# `df_com`: the complete-data df of the coefficients.
+# The D1 test of the hypothesis `L` over the moments `mom` of the data
+# sets: the Wald statistic at the mean estimates and the mean variance,
+# over 1 + r, and its two df.
+.mi_d1 <- function(L, mom, df_com) {
+  m <- length(mom)
+  q <- L %*% do.call(cbind, lapply(mom, `[[`, "b"))
+  W <- solve(L %*% (Reduce(`+`, lapply(mom, `[[`, "V")) / m) %*% t(L))
+  r <- (1 + 1 / m) * sum(stats::cov(t(q)) * W) / nrow(L)
+  est <- rowMeans(q)
+  list(
+    f = drop(t(est) %*% W %*% est) / (nrow(L) * (1 + r)),
+    df = nrow(L),
+    w = .mi_d1_df(nrow(L), m, r, df_com)
+  )
+}
+
+# The D1 test of each term, on the rows of the partial F. `df_com`: the
+# complete-data df of the coefficients.
 .mi_term_rows <- function(fits, clusters, vcov, df_com) {
   fit <- fits[[1L]]
   m <- length(fits)
   mom <- Map(function(f, cl) .mi_moments(f, vcov, cl), fits, clusters)
-  q <- vapply(mom, `[[`, mom[[1L]]$b, "b")
-  q <- matrix(q, ncol = m, dimnames = list(names(mom[[1L]]$b), NULL))
-  b <- rowMeans(q)
+  b <- Reduce(`+`, lapply(mom, `[[`, "b")) / m
   U <- Reduce(`+`, lapply(mom, `[[`, "V")) / m
   if (inherits(fit, "merMod")) {
     asgn <- attr(lme4::getME(fit, "X"), "assign")
@@ -476,16 +489,7 @@
           stopifnot(!is.null(one))
         }
         L <- .mi_hypothesis(fit, b, U, k)
-        est <- drop(L %*% b)
-        W <- solve(L %*% U %*% t(L))
-        B <- stats::cov(t(L %*% q))
-        n_l <- nrow(L)
-        r <- (1 + 1 / m) * sum(B * W) / n_l
-        list(
-          f = drop(t(est) %*% W %*% est) / (n_l * (1 + r)),
-          df = n_l,
-          w = .mi_d1_df(n_l, m, r, df_com)
-        )
+        .mi_d1(L, mom, df_com)
       },
       error = function(e) NULL
     )
@@ -512,6 +516,192 @@
     rows$df_residual <- unname(w[as.character(match(rows$model_term, labels))])
   }
   list(rows = rows, few = few)
+}
+
+# ---- The change test of a nested pair --------------------------------------
+
+# What makes two fits the same model but for their coefficients: the class,
+# the family and the link, the random part, the strata, the offsets.
+.mi_model_key <- function(fit) {
+  fam <- tryCatch(stats::family(fit), error = function(e) NULL)
+  tl <- attr(stats::terms(fit), "term.labels")
+  mf <- stats::model.frame(fit)
+  list(
+    kind = c(
+      sub("ModLmerTest$", "Mod", class(fit)[1L]),
+      sub("[(].*", "", fam$family %||% ""),
+      fam$link %||% "",
+      # The link of a polr, the ties of a coxph.
+      if (!isS4(fit)) fit$method
+    ),
+    random = if (isS4(fit)) lme4::getME(fit, "cnms"),
+    strata = grep("^(survival::)?strata\\(", tl, value = TRUE),
+    offset = grep("^\\(?offset\\(?", names(mf), value = TRUE)
+  )
+}
+
+# Why the pooled models `prev` and `curr` (their fits, one per data set)
+# have no change statistic, a sentence and its `hint`; NULL when the second
+# holds the first. The data are compared one data set at a time.
+.mi_pair_reason <- function(prev, curr) {
+  if (is.null(prev) || is.null(curr)) {
+    return(
+      "One of the two models is fitted on imputed data, and not the other."
+    )
+  }
+  if (length(prev) != length(curr)) {
+    return(sprintf(
+      "The two models are fitted on %d and %d imputed data sets.",
+      length(prev),
+      length(curr)
+    ))
+  }
+  a <- .mi_model_key(prev[[1L]])
+  b <- .mi_model_key(curr[[1L]])
+  parts <- c(
+    kind = "class, family or link",
+    random = "random effects",
+    strata = "strata",
+    offset = "offset"
+  )
+  for (p in names(parts)) {
+    if (!identical(a[[p]], b[[p]])) {
+      return(structure(
+        sprintf("The two models differ by their %s.", parts[[p]]),
+        hint = "The change test of models fitted on imputed data is the pooled Wald test of the coefficients the second model adds."
+      ))
+    }
+  }
+  for (k in seq_along(prev)) {
+    why <- nested_data_mismatch(prev[[k]], curr[[k]])
+    if (!is.null(why)) {
+      return(structure(
+        why,
+        hint = "Fit both models with `with()` on the same imputed data."
+      ))
+    }
+  }
+  lost <- setdiff(
+    names(nested_wald_coefs(prev[[1L]])),
+    names(nested_wald_coefs(curr[[1L]]))
+  )
+  if (length(lost)) {
+    return(structure(
+      sprintf(
+        "The second model lacks the coefficient(s) %s of the first.",
+        .fmt_and(paste0("`", lost, "`"))
+      ),
+      hint = "Code the predictors the same way in both models."
+    ))
+  }
+  NULL
+}
+
+# The D1 test of the coefficients the model `curr` adds to `prev`, or the
+# reason why there is none. The complete-data df are those of the
+# coefficients in `frame`, the pooled frame of `curr`; the residual df for
+# an lm under its classical variance, whose change test is the partial F
+# (van Ginkel 2019, p. 6).
+.mi_change_test <- function(prev, curr, frame, vcov, cluster, classical_lm) {
+  mom <- lapply(curr, function(f) {
+    .mi_moments(f, vcov, resolve_cluster(cluster, f))
+  })
+  b <- names(mom[[1L]]$b)
+  added <- setdiff(b, names(nested_wald_coefs(prev[[1L]])))
+  if (classical_lm) {
+    df_com <- mean(vapply(curr, stats::df.residual, 1))
+  } else {
+    rows <- frame$coefs[frame$coefs$estimate_type == "B", ]
+    if (length(added) == 1L && added %in% rows$term) {
+      rows <- rows[rows$term == added, ]
+    }
+    df_com <- tryCatch(.mi_one_df_com(rows$df_com), error = function(e) NULL)
+    if (is.null(df_com)) {
+      return(structure(
+        "The pooled Wald test needs one number of complete-data df, and the tests of the added coefficients have one each.",
+        hint = "Set it with `df`: a number, or a rule such as `df = \"clusters\"` or `df = \"residual\"`."
+      ))
+    }
+  }
+  # Each data set must have the test: the mean of singular matrices is not
+  # one.
+  full <- vapply(
+    mom,
+    function(x) {
+      V <- x$V[added, added, drop = FALSE]
+      all(is.finite(V)) && qr(V)$rank == length(added)
+    },
+    NA
+  )
+  if (!all(full)) {
+    return(structure(
+      "The variance of the added coefficients is singular, so the pooled Wald test cannot be computed.",
+      hint = "Use another `vcov`, or add fewer coefficients from one model to the next."
+    ))
+  }
+  test <- .mi_d1(diag(length(b))[match(added, b), , drop = FALSE], mom, df_com)
+  if (is.na(test$w)) {
+    return("The complete-data df are too few for the pooled Wald test.")
+  }
+  test
+}
+
+# The row of change statistics of a pair with a pooled model: the D1 test,
+# in the row of the partial F for an lm, in those of the Wald test for the
+# other classes and under a robust variance (a chi-square when nothing is
+# missing and the coefficients are tested on z). The differences of
+# R-squared are those of the pooled ones. `prev` and `curr` are lists of
+# `fits` and of the `cluster` of the call, NULL for an ordinary model.
+.mi_change_row <- function(prev, curr, frame, vcov, k) {
+  row <- nested_empty_pair_row(k)
+  reason <- .mi_pair_reason(prev$fits, curr$fits)
+  if (!is.null(reason)) {
+    warn_nested_pair_skipped(NULL, k, reason = reason)
+    return(row)
+  }
+  is_lm <- identical(class(curr$fits[[1L]])[1L], "lm")
+  if (is_lm) {
+    r2 <- .mi_r2(curr$fits)
+    was <- .mi_r2(prev$fits)
+    row$r2_change <- r2$r2 - was$r2
+    row$adj_r2_change <- r2$adj - was$adj
+    row$f2_change <- scalar_or_na((r2$r2 - was$r2) / (1 - r2$r2))
+  }
+  is_lm <- is_lm && .is_model_vcov(vcov)
+  test <- .mi_change_test(
+    prev$fits,
+    curr$fits,
+    frame,
+    vcov,
+    curr$cluster,
+    is_lm
+  )
+  if (is.character(test)) {
+    spicy_warn(
+      c(
+        sprintf(
+          "`nested = TRUE` has no change test of Model %d against Model %d; its statistic and p are left empty.",
+          k + 1L,
+          k
+        ),
+        "x" = as.character(test),
+        "i" = attr(test, "hint")
+      ),
+      class = "spicy_undefined_stat",
+      spicy_pair = c(test, attr(test, "hint"))
+    )
+    return(row)
+  }
+  row$p_change <- stats::pf(test$f, test$df, test$w, lower.tail = FALSE)
+  if (is_lm) {
+    row[c("f_change", "change_df1", "change_df2")] <- test
+  } else if (is.finite(test$w)) {
+    row[c("wald_f_change", "wald_df1", "wald_df2")] <- test
+  } else {
+    row[c("wald_chi2_change", "wald_df1", "wald_df2")] <- test
+    row$wald_chi2_change <- test$f * test$df
+  }
+  row
 }
 
 # The complete-data df of the test of a term: those of the coefficients,
@@ -762,7 +952,6 @@
     ))
   )
   supports <- first$supports
-  supports$nested_lrt <- FALSE
   # No term test for a multinomial model, pooled or not.
   supports$partial_effect_size <- !inherits(fits[[1L]], "multinom")
   list(
@@ -945,9 +1134,6 @@
     )
   }
   set <- function(arg, value) sprintf("`%s = \"%s\"`", arg, value)
-  if (isTRUE(args$nested)) {
-    no("`nested = TRUE`", "i" = "The change statistics are not pooled yet.")
-  }
   if (!identical(args$ci_method, "wald")) {
     no(
       set("ci_method", args$ci_method),
@@ -1011,15 +1197,19 @@
   }
   # The statistics of variance explained of another class have a refusal of
   # their own (validate_class_appropriate_tokens()).
+  likelihood <- c("aic_change", "aicc_change", "bic_change", "deviance_change")
   stats <- setdiff(
     if (is.character(args$show_fit_stats)) args$show_fit_stats,
-    c(.MI_FIT_STATS, .NESTED_CHANGE_TOKENS)
+    c(.MI_FIT_STATS, setdiff(.NESTED_CHANGE_TOKENS, likelihood))
   )
   if (length(intersect(stats, .regression_tokens$show_fit_stats))) {
     stats <- intersect(stats, .regression_tokens$show_fit_stats)
     no(
       .token_msg("{Tokens} in `show_fit_stats`", stats),
-      "i" = "No accepted rule combines it over the imputed data sets."
+      "i" = "No accepted rule combines it over the imputed data sets.",
+      "i" = if (any(stats %in% likelihood)) {
+        "`\"p_change\"` is the p-value of the pooled Wald test of the added coefficients."
+      }
     )
   }
   invisible(NULL)
