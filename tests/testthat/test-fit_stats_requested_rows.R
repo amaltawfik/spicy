@@ -181,7 +181,7 @@ test_that("a token without a domain reason points to the help", {
   )
   expect_match(
     conditionMessage(err),
-    "section of ?table_regression lists the models",
+    "The `show_fit_stats` section of ?table_regression_tokens lists the models",
     fixed = TRUE
   )
 })

@@ -6527,8 +6527,8 @@ table_regression <- function(
       if (!all(given)) {
         c(
           "i" = paste0(
-            "The `show_fit_stats` section of ?table_regression lists the ",
-            "models each token is computed for."
+            "The `show_fit_stats` section of ?table_regression_tokens lists ",
+            "the models each token is computed for."
           )
         )
       }

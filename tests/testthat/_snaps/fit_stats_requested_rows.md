@@ -36,7 +36,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_fit_stats` has no value for any model in the table.
-        i The `show_fit_stats` section of ?table_regression lists the models each token is computed for.
+        i The `show_fit_stats` section of ?table_regression_tokens lists the models each token is computed for.
       Received by 38:
         "adj_r2": betareg, clm, clm_nominal, clm_scale, coxph, coxph_cluster,
             coxph_strata, cph, cph_xy, fenegbin, fepois, fepois_nofe, flac,
@@ -317,7 +317,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"aic"` in `show_fit_stats` has no value for any model in the table.
-        i The `show_fit_stats` section of ?table_regression lists the models each token is computed for.
+        i The `show_fit_stats` section of ?table_regression_tokens lists the models each token is computed for.
       Received by 13:
         "aic": glm_quasi, iv_robust, ivreg, lm_robust, lm_robust_fe, plm_between,
             plm_fd, plm_iv, plm_pooling, plm_random, plm_twoways, plm_weighted,
@@ -392,7 +392,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"aicc"` in `show_fit_stats` has no value for any model in the table.
-        i The `show_fit_stats` section of ?table_regression lists the models each token is computed for.
+        i The `show_fit_stats` section of ?table_regression_tokens lists the models each token is computed for.
       Received by 13:
         "aicc": glm_quasi, iv_robust, ivreg, lm_robust, lm_robust_fe,
             plm_between, plm_fd, plm_iv, plm_pooling, plm_random, plm_twoways,
@@ -521,7 +521,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"bic"` in `show_fit_stats` has no value for any model in the table.
-        i The `show_fit_stats` section of ?table_regression lists the models each token is computed for.
+        i The `show_fit_stats` section of ?table_regression_tokens lists the models each token is computed for.
       Received by 14:
         "bic": glm_quasi, iv_robust, ivreg, lm_robust, lm_robust_fe, plm_between,
             plm_fd, plm_iv, plm_pooling, plm_random, plm_twoways, plm_weighted,
@@ -644,7 +644,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"deviance"` in `show_fit_stats` has no value for any model in the table.
-        i The `show_fit_stats` section of ?table_regression lists the models each token is computed for.
+        i The `show_fit_stats` section of ?table_regression_tokens lists the models each token is computed for.
       Received by 39:
         "deviance": betareg, clm, clm_nominal, clm_scale, coxph, coxph_cluster,
             coxph_strata, cph, cph_xy, flexsurvreg, glmmTMB_beta, glmmTMB_hurdle,
@@ -759,7 +759,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"f2"` in `show_fit_stats` has no value for any model in the table.
-        i The `show_fit_stats` section of ?table_regression lists the models each token is computed for.
+        i The `show_fit_stats` section of ?table_regression_tokens lists the models each token is computed for.
       Received by 56:
         "f2": betareg, clm, clm_nominal, clm_scale, coxph, coxph_cluster,
             coxph_strata, cph, cph_xy, fenegbin, feols, feols_iv, feols_nofe,
@@ -1185,7 +1185,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"icc"` in `show_fit_stats` has no value for any model in the table.
-        i The `show_fit_stats` section of ?table_regression lists the models each token is computed for.
+        i The `show_fit_stats` section of ?table_regression_tokens lists the models each token is computed for.
       Received by 15:
         "icc": glmer_nb, glmmTMB_beta, glmmTMB_disp, glmmTMB_hurdle,
             glmmTMB_nbinom1, glmmTMB_nbinom2, glmmTMB_ordinal, glmmTMB_zi,
@@ -1359,7 +1359,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"n_groups"` in `show_fit_stats` has no value for any model in the table.
-        i The `show_fit_stats` section of ?table_regression lists the models each token is computed for.
+        i The `show_fit_stats` section of ?table_regression_tokens lists the models each token is computed for.
       Received by 3:
         "n_groups": feols_iv, feols_nofe, fepois_nofe
       ----
@@ -1403,7 +1403,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"omega2"` in `show_fit_stats` has no value for any model in the table.
-        i The `show_fit_stats` section of ?table_regression lists the models each token is computed for.
+        i The `show_fit_stats` section of ?table_regression_tokens lists the models each token is computed for.
       Received by 56:
         "omega2": betareg, clm, clm_nominal, clm_scale, coxph, coxph_cluster,
             coxph_strata, cph, cph_xy, fenegbin, feols, feols_iv, feols_nofe,
@@ -1668,7 +1668,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"pseudo_r2_mcfadden"` in `show_fit_stats` has no value for any model in the table.
-        i The `show_fit_stats` section of ?table_regression lists the models each token is computed for.
+        i The `show_fit_stats` section of ?table_regression_tokens lists the models each token is computed for.
       Received by 38:
         "pseudo_r2_mcfadden": betareg, coxph, coxph_cluster, coxph_strata, cph,
             cph_xy, feols, feols_iv, feols_nofe, flexsurvreg, glm_quasi, gls,
@@ -1764,7 +1764,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"pseudo_r2_nagelkerke"` in `show_fit_stats` has no value for any model in the table.
-        i The `show_fit_stats` section of ?table_regression lists the models each token is computed for.
+        i The `show_fit_stats` section of ?table_regression_tokens lists the models each token is computed for.
       Received by 41:
         "pseudo_r2_nagelkerke": betareg, coxph, coxph_cluster, coxph_strata, cph,
             cph_xy, fenegbin, feols, feols_iv, feols_nofe, fepois, fepois_nofe,
@@ -1848,7 +1848,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"pseudo_r2_tjur"` in `show_fit_stats` has no value for any model in the table.
-        i The `show_fit_stats` section of ?table_regression lists the models each token is computed for.
+        i The `show_fit_stats` section of ?table_regression_tokens lists the models each token is computed for.
       Received by 1:
         "pseudo_r2_tjur": glmrob
       ----
@@ -2026,7 +2026,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_fit_stats` has no value for any model in the table.
-        i The `show_fit_stats` section of ?table_regression lists the models each token is computed for.
+        i The `show_fit_stats` section of ?table_regression_tokens lists the models each token is computed for.
       Received by 36:
         "r2": betareg, clm, clm_nominal, clm_scale, coxph, coxph_cluster,
             coxph_strata, cph, cph_xy, fenegbin, fepois, fepois_nofe, flac,
@@ -2325,7 +2325,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2_conditional"` in `show_fit_stats` has no value for any model in the table.
-        i The `show_fit_stats` section of ?table_regression lists the models each token is computed for.
+        i The `show_fit_stats` section of ?table_regression_tokens lists the models each token is computed for.
       Received by 3:
         "r2_conditional": glmmTMB_beta, glmmTMB_disp, glmmTMB_ordinal
       ----
@@ -2439,7 +2439,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2_marginal"` in `show_fit_stats` has no value for any model in the table.
-        i The `show_fit_stats` section of ?table_regression lists the models each token is computed for.
+        i The `show_fit_stats` section of ?table_regression_tokens lists the models each token is computed for.
       Received by 3:
         "r2_marginal": glmmTMB_beta, glmmTMB_disp, glmmTMB_ordinal
       ----
@@ -2491,7 +2491,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"rmse"` in `show_fit_stats` has no value for any model in the table.
-        i The `show_fit_stats` section of ?table_regression lists the models each token is computed for.
+        i The `show_fit_stats` section of ?table_regression_tokens lists the models each token is computed for.
       Received by 86:
         "rmse": bam, betareg, clm, clm_nominal, clm_scale, clmm, coxph,
             coxph_cluster, coxph_strata, cph, cph_xy, fenegbin, feols, feols_iv,
@@ -2538,7 +2538,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"sigma"` in `show_fit_stats` has no value for any model in the table.
-        i The `show_fit_stats` section of ?table_regression lists the models each token is computed for.
+        i The `show_fit_stats` section of ?table_regression_tokens lists the models each token is computed for.
       Received by 50:
         "sigma": betareg, clm, clm_nominal, clm_scale, clmm, coxph,
             coxph_cluster, coxph_strata, cph, cph_xy, fenegbin, flac,
@@ -2594,7 +2594,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"weighted_nobs"` in `show_fit_stats` has no value for any model in the table.
-        i The `show_fit_stats` section of ?table_regression lists the models each token is computed for.
+        i The `show_fit_stats` section of ?table_regression_tokens lists the models each token is computed for.
       Received by 1:
         "weighted_nobs": plm_weighted
       ----
@@ -2626,7 +2626,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"within_r2"` in `show_fit_stats` has no value for any model in the table.
-        i The `show_fit_stats` section of ?table_regression lists the models each token is computed for.
+        i The `show_fit_stats` section of ?table_regression_tokens lists the models each token is computed for.
       Received by 8:
         "within_r2": fenegbin, feols_iv, feols_nofe, fepois, fepois_nofe, plm_fd,
             plm_iv, plm_pooling

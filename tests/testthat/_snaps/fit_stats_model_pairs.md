@@ -94,7 +94,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"pseudo_r2_tjur"` in `show_fit_stats` has no value for any model in the table.
-        i The `show_fit_stats` section of ?table_regression lists the models each token is computed for.
+        i The `show_fit_stats` section of ?table_regression_tokens lists the models each token is computed for.
       Received by 1:
         "pseudo_r2_tjur": lm + svyglm_binomial
       ----
@@ -208,7 +208,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"within_r2"` in `show_fit_stats` has no value for any model in the table.
-        i The `show_fit_stats` section of ?table_regression lists the models each token is computed for.
+        i The `show_fit_stats` section of ?table_regression_tokens lists the models each token is computed for.
       Received by 1:
         "within_r2": fepois + lm
       ----
