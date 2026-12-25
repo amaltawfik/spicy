@@ -1467,6 +1467,8 @@ extract_beta_rows <- function(
       ),
       class = "spicy_fallback"
     )
+    # No beta: the note has none to define.
+    attr(coefs, "beta_extras") <- list(standardized_used = "none")
     return(coefs)
   }
   beta_rows <- res$coefs_beta

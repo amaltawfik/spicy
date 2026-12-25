@@ -157,3 +157,27 @@ test_that("a refit that falls back defines the beta by the algebraic method", {
     fixed = TRUE
   )
 })
+
+test_that("a table without any beta defines none", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  d <- .class_fixture_data()
+  # The refit on z-scored data declines exp(x).
+  fit <- lme4::lmer(y ~ exp(x) + (1 | g), d)
+  expect_warning(
+    tab <- table_regression(
+      fit,
+      standardized = "refit",
+      show_columns = c("b", "beta")
+    ),
+    "Standardized coefficients unavailable",
+    class = "spicy_fallback"
+  ) |>
+    expect_warning("non-additive terms", class = "spicy_caveat")
+  expect_no_match(attr(tab, "note"), "\u03B2", fixed = TRUE)
+  # Beside a model that has its betas, the definition stays; the sentence
+  # on the transformed terms, which only the first model has, goes.
+  both <- .beta_note(list(fit, stats::lm(y ~ x, d)), "refit")
+  expect_match(both, nb("\u03B2 = standardized coefficient ("), fixed = TRUE)
+  expect_no_match(both, "Standardized \u03B2:", fixed = TRUE)
+})

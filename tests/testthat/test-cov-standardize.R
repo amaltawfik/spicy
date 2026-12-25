@@ -336,6 +336,13 @@ test_that(".attach_beta_to_frame_coefs keeps coefs and DISCLOSES when the refit 
     coefs1 <- spicy:::.attach_beta_to_frame_coefs(coefs0, fit, "refit"),
     class = "spicy_fallback"
   )
+  # The rows are those given; the attribute tells the note that no beta was
+  # computed.
+  expect_identical(
+    attr(coefs1, "beta_extras"),
+    list(standardized_used = "none")
+  )
+  attr(coefs1, "beta_extras") <- NULL
   expect_identical(coefs1, coefs0)
 
   # End-to-end: the public frame keeps only B rows (no beta), warned.

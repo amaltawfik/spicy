@@ -2650,6 +2650,10 @@ build_abbreviations_footer_block_from_frames <- function(
       spicy_fmt("abbrev_beta_method", spicy_str(key))
     }
   })
+  # An empty column (no model could compute its betas) has none to define.
+  if (length(frames) && all(is.na(beta_kind))) {
+    beta <- NULL
+  }
   chi2_keys <- c(
     lrt = "abbrev_chi2_lrt",
     wald = "abbrev_chi2_wald",
@@ -3216,6 +3220,10 @@ build_standardized_caveat_footer_block_from_frames <- function(
   used <- character(0)
   for (i in seq_along(frames)) {
     f <- frames[[i]]
+    # A model whose betas could not be computed.
+    if (identical(.beta_method(f, standardized), "none")) {
+      next
+    }
     nonadd <- f$info$extras$non_additive
     if (is.null(nonadd)) {
       fit <- attr(f, "fit")
