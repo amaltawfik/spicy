@@ -1195,6 +1195,15 @@ output may still change.
   `varPower()` without `form` is refused: its covariate is the fitted
   values.
 
+* The note of `standardized = "refit"` or `"posthoc"` no longer says
+  that the outcome of a `glm()` is standardized.
+
+* The note defines the standardized coefficients by the method that
+  computed them, where it named the one asked for: a mixed model is
+  always refitted, and `"refit"` falls back on `"posthoc"` for a model
+  that cannot be refitted. It defines none when no coefficient could be
+  computed.
+
 * Standardized coefficients leave out the rows of zero weight. For every
   `standardized` method, the standard deviations of an `lm()`, `glm()`,
   `glm.nb()`, or rstanarm model are taken on the rows of positive
@@ -1454,6 +1463,14 @@ output may still change.
 * `"partial_chi2"` no longer shows a huge or negative chi-squared for a
   term of a mixed model when the cluster-robust variance has too few
   clusters to test it. The cell is empty, with a warning.
+
+* `"partial_chi2"` of a `glm()` fitted with
+  `method = brglm2::brglmFit` and `type = "ML"` is the likelihood-ratio
+  test of each term. Its cells were empty.
+
+* A `glm()` term whose `"partial_chi2"` or `"partial_f"` cannot be
+  computed, because the model without it fails to fit, gives a warning.
+  Its cell was empty without a reason.
 
 * In French, the risk-difference column of a Cox model is headed
   "dRisque".
