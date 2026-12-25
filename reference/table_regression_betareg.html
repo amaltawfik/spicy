@@ -108,28 +108,7 @@ precision (<code>y ~ x | z</code>) follows them as a <code>Precision</code> bloc
 they take for beta regressions are listed below.</p>
     </div>
     <div class="section level2">
-    <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
-
-<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>betareg</code></td><td><code><a href="https://rdrr.io/pkg/betareg/man/betareg.html" class="external-link">betareg::betareg()</a></code></td><td>yes</td><td>OR (mean link)</td><td>Precision (y ~ x | z)</td><td>classical, CR1</td></tr></table><p>AME: whether the average-marginal-effects columns are available.
-Exponentiate: what <code>exponentiate = TRUE</code> gives. Blocks: the labeled
-blocks of rows the class adds below its coefficients. vcov: the values
-of <code>vcov</code> the class accepts. The same row is returned by
-<code>subset(table_regression_models(), family == "Beta regression")</code>.</p>
-    </div>
-    <div class="section level2">
-    <h2 id="what-the-table-shows">What the table shows<a class="anchor" aria-label="anchor" href="#what-the-table-shows"></a></h2>
-
-
-<p><strong>Coefficient rows.</strong> One row per coefficient of the mean.</p>
-<p><strong>Precision.</strong> A constant precision is the <code>phi</code> row of the fit
-statistics. The coefficients of a precision model are the rows of a
-<code>Precision</code> block, on the scale of its link (log by default), and the
-note names the scale.</p>
-<p><strong>AME.</strong> On the scale of the outcome: a change in the expected
-proportion.</p>
-    </div>
-    <div class="section level2">
-    <h2 id="values-of-the-shared-arguments">Values of the shared arguments<a class="anchor" aria-label="anchor" href="#values-of-the-shared-arguments"></a></h2>
+    <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
 <dl><dt><code>show_components</code></dt>
@@ -156,6 +135,27 @@ errors, degrees of freedom and intervals</em>.</p></dd>
 
 
 </dl></div>
+    <div class="section level2">
+    <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
+
+<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>betareg</code></td><td><code><a href="https://rdrr.io/pkg/betareg/man/betareg.html" class="external-link">betareg::betareg()</a></code></td><td>yes</td><td>OR (mean link)</td><td>Precision (y ~ x | z)</td><td>classical, CR1</td></tr></table><p>AME: whether the average-marginal-effects columns are available.
+Exponentiate: what <code>exponentiate = TRUE</code> gives. Blocks: the labeled
+blocks of rows the class adds below its coefficients. vcov: the values
+of <code>vcov</code> the class accepts. The same row is returned by
+<code>subset(table_regression_models(), family == "Beta regression")</code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="what-the-table-shows">What the table shows<a class="anchor" aria-label="anchor" href="#what-the-table-shows"></a></h2>
+
+
+<p><strong>Coefficient rows.</strong> One row per coefficient of the mean.</p>
+<p><strong>Precision.</strong> A constant precision is the <code>phi</code> row of the fit
+statistics. The coefficients of a precision model are the rows of a
+<code>Precision</code> block, on the scale of its link (log by default), and the
+note names the scale.</p>
+<p><strong>AME.</strong> On the scale of the outcome: a change in the expected
+proportion.</p>
+    </div>
     <div class="section level2">
     <h2 id="standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals<a class="anchor" aria-label="anchor" href="#standard-errors-degrees-of-freedom-and-intervals"></a></h2>
 

@@ -45,6 +45,43 @@ documented in
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md);
 the values they take for linear models are listed below.
 
+## Arguments
+
+- `vcov`, `cluster`:
+
+  `lm`: `"classical"`, `"HC0"`-`"HC5"`, `"CR0"`-`"CR3"`, `"CR1S"`,
+  `"bootstrap"` and `"jackknife"`. `ols`: `"classical"` and `"CR0"`.
+  `rlm`, `lmrob` and `lm_robust`: `"classical"` only, the variance of
+  the fit. See *Standard errors, degrees of freedom and intervals*.
+
+- `ci_method`:
+
+  `"wald"`, or `"boot_percentile"` for an `lm` under
+  `vcov = "bootstrap"`. `"profile"` is refused.
+
+- `df`:
+
+  `Inf` or a number for every class; `"residual"` for every class but
+  `rlm`; `"clusters"` for `lm` and `ols` under a variance by clusters,
+  and for an `lm_robust` fit with `clusters`.
+
+- `standardized`:
+
+  `lm` only: `"refit"`, `"posthoc"`, `"basic"` or `"smart"`. `"pseudo"`
+  is refused: it rests on the link of a generalized linear model. See
+  *Standardized coefficients* in
+  [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
+
+- `exponentiate`:
+
+  No effect, with a warning: the coefficients are differences, not
+  logarithms of a ratio. In a table that also holds a logit model,
+  `TRUE` applies to the logit alone.
+
+- `nested`:
+
+  `lm` and `ols`. See *Hierarchical comparison*.
+
 ## Engines
 
 |  |  |  |  |  |  |
@@ -91,43 +128,6 @@ term, whatever `vcov`. See
 
 **Fit statistics.** See *Fit statistics* below.
 
-## Values of the shared arguments
-
-- `vcov`, `cluster`:
-
-  `lm`: `"classical"`, `"HC0"`-`"HC5"`, `"CR0"`-`"CR3"`, `"CR1S"`,
-  `"bootstrap"` and `"jackknife"`. `ols`: `"classical"` and `"CR0"`.
-  `rlm`, `lmrob` and `lm_robust`: `"classical"` only, the variance of
-  the fit. See *Standard errors, degrees of freedom and intervals*.
-
-- `ci_method`:
-
-  `"wald"`, or `"boot_percentile"` for an `lm` under
-  `vcov = "bootstrap"`. `"profile"` is refused.
-
-- `df`:
-
-  `Inf` or a number for every class; `"residual"` for every class but
-  `rlm`; `"clusters"` for `lm` and `ols` under a variance by clusters,
-  and for an `lm_robust` fit with `clusters`.
-
-- `standardized`:
-
-  `lm` only: `"refit"`, `"posthoc"`, `"basic"` or `"smart"`. `"pseudo"`
-  is refused: it rests on the link of a generalized linear model. See
-  *Standardized coefficients* in
-  [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
-
-- `exponentiate`:
-
-  No effect, with a warning: the coefficients are differences, not
-  logarithms of a ratio. In a table that also holds a logit model,
-  `TRUE` applies to the logit alone.
-
-- `nested`:
-
-  `lm` and `ols`. See *Hierarchical comparison*.
-
 ## Standard errors, degrees of freedom and intervals
 
 The B and the AME of an `lm` share the same reference distribution:
@@ -159,9 +159,9 @@ z, `lmrob` and `ols` by t on the residual df.
 small-sample scaling (equal to
 [`sandwich::vcovCL()`](https://zeileis.codeberg.page/sandwich/reference/vcovCL.html)
 with `type = "HC1"`) with `t(G - 1)` inference for the coefficients and
-the AME alike. Use it to reproduce Stata tables; `"CR2"`
-(Bell-McCaffrey, Satterthwaite df) remains the recommended modern
-choice. [`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html) and
+the AME alike. Use it to reproduce Stata tables; `"CR2"` (Bell &
+McCaffrey 2002, Satterthwaite df) remains the recommended modern choice.
+[`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html) and
 [`plm::plm()`](https://rdrr.io/pkg/plm/man/plm.html) take it too (see
 [table_regression_iv](https://amaltawfik.github.io/spicy/reference/table_regression_iv.md)
 and
@@ -294,6 +294,10 @@ not valid for penalized estimates.
   and [`aov()`](https://rdrr.io/r/stats/aov.html) fits.
 
 ## References
+
+Bell, R.M. & McCaffrey, D.F. (2002). Bias reduction in standard errors
+for linear regression with multi-stage samples. *Survey Methodology*,
+28(2), 169-181.
 
 Koller, M. & Stahel, W.A. (2011). Sharpening Wald-type inference in
 robust regression for small samples. *Computational Statistics & Data

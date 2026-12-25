@@ -129,39 +129,7 @@ for its thresholds. The ordinal fits of <code><a href="https://rdrr.io/pkg/surve
 they take for ordinal models are listed below.</p>
     </div>
     <div class="section level2">
-    <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
-
-<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>polr</code></td><td><code><a href="https://rdrr.io/pkg/MASS/man/polr.html" class="external-link">MASS::polr()</a></code></td><td>per category</td><td>OR (logit)</td><td>Thresholds</td><td>classical, CR1</td></tr><tr><td><code>clm</code></td><td><code><a href="https://rdrr.io/pkg/ordinal/man/clm.html" class="external-link">ordinal::clm()</a></code></td><td>per category</td><td>OR (logit)</td><td>Thresholds; Non-proportional effects (nominal =); Scale effects (scale =)</td><td>classical, CR1 (classical only with scale or nominal terms)</td></tr><tr><td><code>clmm</code></td><td><code><a href="https://rdrr.io/pkg/ordinal/man/clmm.html" class="external-link">ordinal::clmm()</a></code></td><td>no</td><td>OR (logit)</td><td>Thresholds; Random effects</td><td>classical</td></tr></table><p>AME: whether the average-marginal-effects columns are available;
-<code>per category</code> is the marginal effect on each probability
-\(P(Y = k)\). Exponentiate: what <code>exponentiate = TRUE</code>
-gives. Blocks: the labeled blocks of rows the class adds below its
-coefficients. vcov: the values of <code>vcov</code> the class accepts. The same
-rows are returned by
-<code>subset(table_regression_models(), family == "Ordinal")</code>.</p>
-    </div>
-    <div class="section level2">
-    <h2 id="what-the-table-shows">What the table shows<a class="anchor" aria-label="anchor" href="#what-the-table-shows"></a></h2>
-
-
-<p><strong>Coefficient rows.</strong> One row per predictor coefficient, on the
-log-odds scale under the logit link. Under <code>exponentiate = TRUE</code> they
-are proportional odds ratios (logit), or hazard ratios of the grouped
-event under the cloglog link (see <code>exponentiate</code> below).</p>
-<p><strong>Thresholds.</strong> The cut-points render as a <code>Thresholds</code> block, with B,
-SE, CI and p like the predictor rows (<code>show_thresholds</code>). They are
-reported on the log-odds scale and never exponentiated.</p>
-<p><strong>Non-proportional effects.</strong> The terms of a <code>clm</code> fit given in
-<code>nominal =</code> (partial proportional odds) render as a <code>Non-proportional effects</code> block, one coefficient per cut-point. The covariate effects of
-<code>scale =</code> render as a <code>Scale effects</code> block (<code>show_components</code>).</p>
-<p><strong>AME.</strong> Per category: the marginal effect of the predictor on each
-\(P(Y = k)\), for <code>polr</code> and <code>clm</code> fits and an ordinal
-<code><a href="https://rdrr.io/pkg/rms/man/lrm.html" class="external-link">rms::lrm</a></code>.</p>
-<p><strong>Fit statistics.</strong> By default, <code>n</code>, McFadden's pseudo-R-squared and
-<code>AIC</code>. See <em>R-squared of glm and categorical models</em> in
-<code><a href="table_regression.html">table_regression()</a></code>.</p>
-    </div>
-    <div class="section level2">
-    <h2 id="arguments-for-this-family">Arguments for this family<a class="anchor" aria-label="anchor" href="#arguments-for-this-family"></a></h2>
+    <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
 <dl><dt><code>show_thresholds</code></dt>
@@ -228,6 +196,38 @@ standardize.</p></dd>
 
 
 </dl></div>
+    <div class="section level2">
+    <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
+
+<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>polr</code></td><td><code><a href="https://rdrr.io/pkg/MASS/man/polr.html" class="external-link">MASS::polr()</a></code></td><td>per category</td><td>OR (logit)</td><td>Thresholds</td><td>classical, CR1</td></tr><tr><td><code>clm</code></td><td><code><a href="https://rdrr.io/pkg/ordinal/man/clm.html" class="external-link">ordinal::clm()</a></code></td><td>per category</td><td>OR (logit)</td><td>Thresholds; Non-proportional effects (nominal =); Scale effects (scale =)</td><td>classical, CR1 (classical only with scale or nominal terms)</td></tr><tr><td><code>clmm</code></td><td><code><a href="https://rdrr.io/pkg/ordinal/man/clmm.html" class="external-link">ordinal::clmm()</a></code></td><td>no</td><td>OR (logit)</td><td>Thresholds; Random effects</td><td>classical</td></tr></table><p>AME: whether the average-marginal-effects columns are available;
+<code>per category</code> is the marginal effect on each probability
+\(P(Y = k)\). Exponentiate: what <code>exponentiate = TRUE</code>
+gives. Blocks: the labeled blocks of rows the class adds below its
+coefficients. vcov: the values of <code>vcov</code> the class accepts. The same
+rows are returned by
+<code>subset(table_regression_models(), family == "Ordinal")</code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="what-the-table-shows">What the table shows<a class="anchor" aria-label="anchor" href="#what-the-table-shows"></a></h2>
+
+
+<p><strong>Coefficient rows.</strong> One row per predictor coefficient, on the
+log-odds scale under the logit link. Under <code>exponentiate = TRUE</code> they
+are proportional odds ratios (logit), or hazard ratios of the grouped
+event under the cloglog link (see <code>exponentiate</code> below).</p>
+<p><strong>Thresholds.</strong> The cut-points render as a <code>Thresholds</code> block, with B,
+SE, CI and p like the predictor rows (<code>show_thresholds</code>). They are
+reported on the log-odds scale and never exponentiated.</p>
+<p><strong>Non-proportional effects.</strong> The terms of a <code>clm</code> fit given in
+<code>nominal =</code> (partial proportional odds) render as a <code>Non-proportional effects</code> block, one coefficient per cut-point. The covariate effects of
+<code>scale =</code> render as a <code>Scale effects</code> block (<code>show_components</code>).</p>
+<p><strong>AME.</strong> Per category: the marginal effect of the predictor on each
+\(P(Y = k)\), for <code>polr</code> and <code>clm</code> fits and an ordinal
+<code><a href="https://rdrr.io/pkg/rms/man/lrm.html" class="external-link">rms::lrm</a></code>.</p>
+<p><strong>Fit statistics.</strong> By default, <code>n</code>, McFadden's pseudo-R-squared and
+<code>AIC</code>. See <em>R-squared of glm and categorical models</em> in
+<code><a href="table_regression.html">table_regression()</a></code>.</p>
+    </div>
     <div class="section level2">
     <h2 id="standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals<a class="anchor" aria-label="anchor" href="#standard-errors-degrees-of-freedom-and-intervals"></a></h2>
 

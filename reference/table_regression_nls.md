@@ -19,26 +19,7 @@ documented in
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md);
 the values they take for nonlinear models are listed below.
 
-## Engines
-
-|  |  |  |  |  |  |
-|----|----|----|----|----|----|
-| Class | Engine | AME | Exponentiate | Blocks | vcov |
-| `nls` | [`stats::nls()`](https://rdrr.io/r/stats/nls.html) | no | \- | \- | classical |
-
-AME: whether the average-marginal-effects columns are available.
-Exponentiate: what `exponentiate = TRUE` gives. Blocks: the labeled
-blocks of rows the class adds below its coefficients. vcov: the values
-of `vcov` the class accepts. The same row is returned by
-`subset(table_regression_models(), family == "Nonlinear")`.
-
-## What the table shows
-
-One row per parameter, tested by t on the residual degrees of freedom.
-The note names the standard errors "classical (nonlinear least
-squares)".
-
-## Values of the shared arguments
+## Arguments
 
 - `vcov`:
 
@@ -64,6 +45,25 @@ squares)".
 - `ci_method`:
 
   `"wald"` only.
+
+## Engines
+
+|  |  |  |  |  |  |
+|----|----|----|----|----|----|
+| Class | Engine | AME | Exponentiate | Blocks | vcov |
+| `nls` | [`stats::nls()`](https://rdrr.io/r/stats/nls.html) | no | \- | \- | classical |
+
+AME: whether the average-marginal-effects columns are available.
+Exponentiate: what `exponentiate = TRUE` gives. Blocks: the labeled
+blocks of rows the class adds below its coefficients. vcov: the values
+of `vcov` the class accepts. The same row is returned by
+`subset(table_regression_models(), family == "Nonlinear")`.
+
+## What the table shows
+
+One row per parameter, tested by t on the residual degrees of freedom.
+The note names the standard errors "classical (nonlinear least
+squares)".
 
 ## Fit statistics
 

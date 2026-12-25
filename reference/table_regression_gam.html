@@ -109,37 +109,7 @@ documented in <code><a href="table_regression.html">table_regression()</a></code
 models are listed below.</p>
     </div>
     <div class="section level2">
-    <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
-
-<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>gam</code></td><td><code><a href="https://rdrr.io/pkg/mgcv/man/gam.html" class="external-link">mgcv::gam()</a></code>, <code><a href="https://rdrr.io/pkg/mgcv/man/bam.html" class="external-link">mgcv::bam()</a></code></td><td>yes</td><td>OR / IRR (link)</td><td>Smooth terms</td><td>classical, CR1 (classical only for an mgcv extended family other than nb)</td></tr></table><p>AME: whether the average-marginal-effects columns are available.
-Exponentiate: what <code>exponentiate = TRUE</code> gives, by link. Blocks: the
-labeled blocks of rows the class adds below its coefficients. vcov: the
-values of <code>vcov</code> the class accepts. The same row is returned by
-<code>subset(table_regression_models(), family == "Additive")</code>.</p>
-    </div>
-    <div class="section level2">
-    <h2 id="what-the-table-shows">What the table shows<a class="anchor" aria-label="anchor" href="#what-the-table-shows"></a></h2>
-
-
-<p><strong>Coefficient rows.</strong> One row per parametric coefficient.</p>
-<p><strong>Smooth terms.</strong> They form a <code>Smooth terms (edf)</code> block below the
-parametric coefficients, one row per term, labeled as <code>summary.gam()</code>
-labels it (<code>s(age)</code>, <code>te(bmi,ped)</code>, <code>s(age):sexF</code>). The B column carries
-the effective degrees of freedom and the p column the p-value of mgcv's
-approximate test of the term. The SE, CI and statistic cells are dashed:
-an edf has no standard error, and the chi-square or F of the test has no
-place under a t or z header. <code>exponentiate</code> leaves the edf as it is, and
-no star marks it. Under a robust <code>vcov</code> the p-value is dashed too, since
-mgcv's test rests on its own covariance matrix, and the note says so.
-<code>tidy()</code> and <code>output = "long"</code> carry the rows with
-<code>estimate_type = "edf"</code>, the reference df in <code>df</code> and the test in
-<code>statistic</code> and <code>p.value</code>.</p>
-<p><strong>AME.</strong> The AME columns give one effect for a variable that enters
-through a smooth term, on a row of its own.</p>
-<p><strong>Fit statistics.</strong> See <em>Fit statistics</em> below.</p>
-    </div>
-    <div class="section level2">
-    <h2 id="values-of-the-shared-arguments">Values of the shared arguments<a class="anchor" aria-label="anchor" href="#values-of-the-shared-arguments"></a></h2>
+    <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
 <dl><dt><code>vcov</code>, <code>cluster</code></dt>
@@ -171,6 +141,36 @@ effective degrees of freedom.</p></dd>
 
 
 </dl></div>
+    <div class="section level2">
+    <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
+
+<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>gam</code></td><td><code><a href="https://rdrr.io/pkg/mgcv/man/gam.html" class="external-link">mgcv::gam()</a></code>, <code><a href="https://rdrr.io/pkg/mgcv/man/bam.html" class="external-link">mgcv::bam()</a></code></td><td>yes</td><td>OR / IRR (link)</td><td>Smooth terms</td><td>classical, CR1 (classical only for an mgcv extended family other than nb)</td></tr></table><p>AME: whether the average-marginal-effects columns are available.
+Exponentiate: what <code>exponentiate = TRUE</code> gives, by link. Blocks: the
+labeled blocks of rows the class adds below its coefficients. vcov: the
+values of <code>vcov</code> the class accepts. The same row is returned by
+<code>subset(table_regression_models(), family == "Additive")</code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="what-the-table-shows">What the table shows<a class="anchor" aria-label="anchor" href="#what-the-table-shows"></a></h2>
+
+
+<p><strong>Coefficient rows.</strong> One row per parametric coefficient.</p>
+<p><strong>Smooth terms.</strong> They form a <code>Smooth terms (edf)</code> block below the
+parametric coefficients, one row per term, labeled as <code>summary.gam()</code>
+labels it (<code>s(age)</code>, <code>te(bmi,ped)</code>, <code>s(age):sexF</code>). The B column carries
+the effective degrees of freedom and the p column the p-value of mgcv's
+approximate test of the term. The SE, CI and statistic cells are dashed:
+an edf has no standard error, and the chi-square or F of the test has no
+place under a t or z header. <code>exponentiate</code> leaves the edf as it is, and
+no star marks it. Under a robust <code>vcov</code> the p-value is dashed too, since
+mgcv's test rests on its own covariance matrix, and the note says so.
+<code>tidy()</code> and <code>output = "long"</code> carry the rows with
+<code>estimate_type = "edf"</code>, the reference df in <code>df</code> and the test in
+<code>statistic</code> and <code>p.value</code>.</p>
+<p><strong>AME.</strong> The AME columns give one effect for a variable that enters
+through a smooth term, on a row of its own.</p>
+<p><strong>Fit statistics.</strong> See <em>Fit statistics</em> below.</p>
+    </div>
     <div class="section level2">
     <h2 id="standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals<a class="anchor" aria-label="anchor" href="#standard-errors-degrees-of-freedom-and-intervals"></a></h2>
 

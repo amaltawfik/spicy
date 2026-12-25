@@ -23,6 +23,29 @@ documented in
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md);
 the values they take for these models are listed below.
 
+## Arguments
+
+- `vcov`, `cluster`:
+
+  `fixest`: `"classical"` only, the variance the fit carries. `plm`:
+  `"classical"`, `"CR0"`-`"CR3"` and `"CR1S"`, clustered on the
+  individuals without `cluster`; see *Panel models (plm)*. See *Standard
+  errors, degrees of freedom and intervals*.
+
+- `show_fit_stats`:
+
+  The defaults of each class, and the `"fixed_effects"`, `"within_r2"`
+  and `"n_groups"` tokens; see *Fit statistics*.
+
+- `exponentiate`:
+
+  Odds or rate ratios for the GLM-family `fixest` fits, as the link
+  says.
+
+- `nested`:
+
+  `fixest` only. See *Hierarchical comparison*.
+
 ## Engines
 
 |  |  |  |  |  |  |
@@ -68,29 +91,6 @@ absorbs that factor, and add no row otherwise. The block is on by
 default (`"fixed_effects"` in `show_fit_stats`).
 
 **Fit statistics.** See *Fit statistics* below.
-
-## Values of the shared arguments
-
-- `vcov`, `cluster`:
-
-  `fixest`: `"classical"` only, the variance the fit carries. `plm`:
-  `"classical"`, `"CR0"`-`"CR3"` and `"CR1S"`, clustered on the
-  individuals without `cluster`; see *Panel models (plm)*. See *Standard
-  errors, degrees of freedom and intervals*.
-
-- `show_fit_stats`:
-
-  The defaults of each class, and the `"fixed_effects"`, `"within_r2"`
-  and `"n_groups"` tokens; see *Fit statistics*.
-
-- `exponentiate`:
-
-  Odds or rate ratios for the GLM-family `fixest` fits, as the link
-  says.
-
-- `nested`:
-
-  `fixest` only. See *Hierarchical comparison*.
 
 ## Standard errors, degrees of freedom and intervals
 

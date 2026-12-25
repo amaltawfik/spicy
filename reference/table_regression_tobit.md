@@ -24,54 +24,7 @@ The other arguments are documented in
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md);
 the values they take for these models are listed below.
 
-## Engines
-
-|  |  |  |  |  |  |
-|----|----|----|----|----|----|
-| Class | Engine | AME | Exponentiate | Blocks | vcov |
-| `tobit` | [`AER::tobit()`](https://rdrr.io/pkg/AER/man/tobit.html) | yes (latent outcome) | \- | \- | classical, CR1 |
-| `selection` | [`sampleSelection::selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html), [`sampleSelection::heckit()`](https://rdrr.io/pkg/sampleSelection/man/selection.html), [`sampleSelection::treatReg()`](https://rdrr.io/pkg/sampleSelection/man/selection.html) | no | \- | Error terms | classical |
-
-AME: whether the average-marginal-effects columns are available, and
-what they estimate. Exponentiate: what `exponentiate = TRUE` gives.
-Blocks: the labeled blocks of rows the class adds below its
-coefficients. vcov: the values of `vcov` the class accepts. The same
-rows are returned by
-`subset(table_regression_models(), family == "Tobit, selection")`.
-
-## What the table shows
-
-**A `tobit` model.** One row per coefficient, with the standard errors
-of the `vcov` requested. The note names the estimator. The AME is
-computed on the latent (uncensored) outcome, whose mean is the linear
-predictor, and the note says so.
-
-`"partial_chi2"` gives the likelihood-ratio chi-square of each of its
-terms, on request.
-
-**A single selection model.** Its two equations are column groups,
-`Outcome` then `Selection`, in the language of the table. A factor or a
-logical predictor has a header, its levels and a reference row. The
-`Error terms` block follows, then n and AIC, under the first group.
-
-**A selection model beside a model of another class.** It keeps its two
-groups, headed `<model>: Outcome` and `<model>: Selection`
-(`Heckman: Outcome`), and its rows align by term with the other models
-(an [`lm()`](https://rdrr.io/r/stats/lm.html) and the outcome equation
-share the row of `educ`). Its `Error terms`, n and AIC sit under its
-first group.
-
-**A table of selection models only, or `nested = TRUE`.** Each variable
-has its `selection` and `outcome` rows.
-
-**Error terms.** \\\sigma\\ and \\\rho\\ for a maximum-likelihood fit
-(\\\rho\\ alone for a binary outcome), the inverse Mills ratio
-\\\lambda\\ followed by \\\sigma\\ and \\\rho\\ without standard errors
-for a two-step fit.
-
-**Fit statistics.** See *Fit statistics* below.
-
-## Values of the shared arguments
+## Arguments
 
 - `vcov`, `cluster`:
 
@@ -126,6 +79,53 @@ for a two-step fit.
 - `ci_method`:
 
   `"wald"` only.
+
+## Engines
+
+|  |  |  |  |  |  |
+|----|----|----|----|----|----|
+| Class | Engine | AME | Exponentiate | Blocks | vcov |
+| `tobit` | [`AER::tobit()`](https://rdrr.io/pkg/AER/man/tobit.html) | yes (latent outcome) | \- | \- | classical, CR1 |
+| `selection` | [`sampleSelection::selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html), [`sampleSelection::heckit()`](https://rdrr.io/pkg/sampleSelection/man/selection.html), [`sampleSelection::treatReg()`](https://rdrr.io/pkg/sampleSelection/man/selection.html) | no | \- | Error terms | classical |
+
+AME: whether the average-marginal-effects columns are available, and
+what they estimate. Exponentiate: what `exponentiate = TRUE` gives.
+Blocks: the labeled blocks of rows the class adds below its
+coefficients. vcov: the values of `vcov` the class accepts. The same
+rows are returned by
+`subset(table_regression_models(), family == "Tobit, selection")`.
+
+## What the table shows
+
+**A `tobit` model.** One row per coefficient, with the standard errors
+of the `vcov` requested. The note names the estimator. The AME is
+computed on the latent (uncensored) outcome, whose mean is the linear
+predictor, and the note says so.
+
+`"partial_chi2"` gives the likelihood-ratio chi-square of each of its
+terms, on request.
+
+**A single selection model.** Its two equations are column groups,
+`Outcome` then `Selection`, in the language of the table. A factor or a
+logical predictor has a header, its levels and a reference row. The
+`Error terms` block follows, then n and AIC, under the first group.
+
+**A selection model beside a model of another class.** It keeps its two
+groups, headed `<model>: Outcome` and `<model>: Selection`
+(`Heckman: Outcome`), and its rows align by term with the other models
+(an [`lm()`](https://rdrr.io/r/stats/lm.html) and the outcome equation
+share the row of `educ`). Its `Error terms`, n and AIC sit under its
+first group.
+
+**A table of selection models only, or `nested = TRUE`.** Each variable
+has its `selection` and `outcome` rows.
+
+**Error terms.** \\\sigma\\ and \\\rho\\ for a maximum-likelihood fit
+(\\\rho\\ alone for a binary outcome), the inverse Mills ratio
+\\\lambda\\ followed by \\\sigma\\ and \\\rho\\ without standard errors
+for a two-step fit.
+
+**Fit statistics.** See *Fit statistics* below.
 
 ## Standard errors, degrees of freedom and intervals
 

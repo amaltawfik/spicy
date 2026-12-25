@@ -297,10 +297,10 @@ own fit); models without per-row n data drop the column.
 <code>"n_events"</code>, the outcome event counts as <code>events/total</code>, per
 factor level (reference row included) and model totals on
 continuous rows, computed on each model's own estimation
-sample (STROBE item 16's "data behind the measures of association";
-NEJM-style <code>no. of events/total no.</code>). Binary (binomial)
-outcomes and right-censored <code>coxph</code> fits only. Other models
-raise <code>spicy_invalid_input</code>.</p></li>
+sample (STROBE item 16's "data behind the measures of association",
+Vandenbroucke et al. 2007; NEJM-style <code>no. of events/total no.</code>).
+Binary (binomial) outcomes and right-censored <code>coxph</code> fits only.
+Other models raise <code>spicy_invalid_input</code>.</p></li>
 <li><p>Survival estimands (<code>coxph</code> and <code>survreg</code>): <code>"rmst"</code>,
 <code>"rmst_se"</code>, <code>"rmst_ci"</code>, <code>"rmst_p"</code> (restricted-mean-
 survival-time difference over <code>[0, tau]</code>) and
@@ -641,7 +641,7 @@ tokens need
 <li><p><code>cph</code>. Default: <code>"nobs"</code>, <code>"n_events"</code>, <code>"aic"</code>. Available: <code>"nobs"</code>, <code>"n_events"</code>, <code>"aic"</code>, <code>"aicc"</code>, <code>"bic"</code>, <code>"log_lik"</code>.</p></li>
 <li><p><code>flexsurvreg</code>. Default: <code>"nobs"</code>, <code>"aic"</code>. Available: <code>"nobs"</code>, <code>"aic"</code>, <code>"aicc"</code>, <code>"bic"</code>, <code>"log_lik"</code>.</p></li>
 </ul><p><strong>Instrumental variables</strong></p><ul><li><p><code>ivreg</code>. Default: <code>"nobs"</code>. Available: <code>"nobs"</code>, <code>"r2"</code>, <code>"adj_r2"</code>, <code>"sigma"</code>.</p></li>
-<li><p><code>iv_robust</code>. Default: <code>"nobs"</code>. Available: <code>"nobs"</code>, <code>"r2"</code>, <code>"adj_r2"</code>, <code>"sigma"</code>.</p></li>
+<li><p><code>iv_robust</code>. Default: <code>"fixed_effects"</code> (with fixed_effects =), <code>"nobs"</code>. Available: <code>"nobs"</code>, <code>"r2"</code>, <code>"adj_r2"</code>, <code>"fixed_effects"</code> (with fixed_effects =), <code>"within_r2"</code> (with fixed_effects =), <code>"n_groups"</code> (with fixed_effects =), <code>"sigma"</code>.</p></li>
 </ul><p><strong>Quantile</strong></p><ul><li><p><code>rq</code>. Default: <code>"nobs"</code>, <code>"aic"</code>. Available: <code>"nobs"</code>, <code>"aic"</code>, <code>"aicc"</code>, <code>"log_lik"</code>.</p></li>
 </ul><p><strong>Panel, fixed effects</strong></p><ul><li><p><code>fixest</code>. Default: <code>"fixed_effects"</code> (with fixed effects), <code>"nobs"</code>, <code>"theta"</code> (negative binomial), <code>"r2"</code> (feols, not IV), <code>"within_r2"</code> (feols with fixed effects, not IV), <code>"pseudo_r2_mcfadden"</code> (binomial, Poisson, negative binomial), <code>"r2_deviance"</code> (Gaussian, Gamma), <code>"aic"</code> (not IV). Available: <code>"nobs"</code>, <code>"r2"</code> (feols), <code>"adj_r2"</code> (feols), <code>"pseudo_r2_mcfadden"</code> (binomial, Poisson, negative binomial), <code>"r2_deviance"</code> (Gaussian, Gamma), <code>"theta"</code> (negative binomial), <code>"alpha"</code> (negative binomial), <code>"fixed_effects"</code> (with fixed effects), <code>"within_r2"</code> (feols with fixed effects), <code>"n_groups"</code> (with fixed effects), <code>"sigma"</code> (not negative binomial), <code>"aic"</code>, <code>"aicc"</code>, <code>"bic"</code>, <code>"deviance"</code>, <code>"log_lik"</code>.</p></li>
 <li><p><code>plm</code>. Default: <code>"fixed_effects"</code> (within), <code>"nobs"</code>, <code>"n_groups"</code>, <code>"r2"</code> (pooling, fd or between, not IV), <code>"adj_r2"</code> (pooling, fd or between, not IV), <code>"within_r2"</code> (within, not IV), <code>"overall_r2"</code> (random, not IV), <code>"icc"</code> (random, one-way, not IV). Available: <code>"nobs"</code>, <code>"r2"</code> (not random, not IV), <code>"adj_r2"</code> (pooling, fd or between, not IV), <code>"fixed_effects"</code> (within), <code>"within_r2"</code> (within or random or between, not IV), <code>"between_r2"</code> (within or random or between, unweighted), <code>"overall_r2"</code> (within or random or between, unweighted), <code>"n_groups"</code>, <code>"icc"</code> (random, one-way), <code>"sigma"</code>.</p></li>
@@ -661,6 +661,9 @@ tokens need
     <p>American Psychological Association (2020). <em>Publication manual of the
 American Psychological Association</em> (7th ed.). American Psychological
 Association. <a href="https://doi.org/10.1037/0000165-000" class="external-link">doi:10.1037/0000165-000</a></p>
+<p>Barnard, J. &amp; Rubin, D.B. (1999). Small-sample degrees of freedom with
+multiple imputation. <em>Biometrika</em>, 86(4), 948-955.
+<a href="https://doi.org/10.1093/biomet/86.4.948" class="external-link">doi:10.1093/biomet/86.4.948</a></p>
 <p>Cameron, A.C. &amp; Windmeijer, F.A.G. (1997). An R-squared measure of
 goodness of fit for some common nonlinear regression models.
 <em>Journal of Econometrics</em>, 77(2), 329-342.
@@ -690,6 +693,9 @@ coefficient of determination. <em>Biometrika</em>, 78(3), 691-692.
 <p>Pan, W. (2001). Akaike's information criterion in generalized
 estimating equations. <em>Biometrics</em>, 57(1), 120-125.
 <a href="https://doi.org/10.1111/j.0006-341X.2001.00120.x" class="external-link">doi:10.1111/j.0006-341X.2001.00120.x</a></p>
+<p>Renaud, O. &amp; Victoria-Feser, M.-P. (2010). A robust coefficient of
+determination for regression. <em>Journal of Statistical Planning and
+Inference</em>, 140(7), 1852-1862. <a href="https://doi.org/10.1016/j.jspi.2010.01.008" class="external-link">doi:10.1016/j.jspi.2010.01.008</a></p>
 <p>Tjur, T. (2009). Coefficients of determination in logistic
 regression models – A new proposal: The coefficient of
 discrimination. <em>The American Statistician</em>, 63(4), 366-372.

@@ -29,6 +29,34 @@ documented in
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md);
 the values they take for survey-design models are listed below.
 
+## Arguments
+
+- `vcov`, `cluster`:
+
+  `"classical"` only, which here is the design-based variance of the fit
+  (Taylor linearization or replicates). Clustering belongs in the
+  design, `survey::svydesign(ids = ~cluster, ...)`, not in the table
+  call.
+
+- `nested`:
+
+  `FALSE` only. See *What is refused, and why*.
+
+- `show_fit_stats`:
+
+  By default `n` and `Weighted n`, with `AIC` for `svyglm` and the
+  number of events for `svycoxph`. On request, `"eff_p"` and
+  `"concordance"`; see *Fit statistics*.
+
+- `exponentiate`:
+
+  Odds or rate ratios for `svyglm` under the logit or log link, odds
+  ratios for `svyolr` (logit), hazard ratios for `svycoxph`.
+
+- `standardized`:
+
+  Refused.
+
 ## Engines
 
 |  |  |  |  |  |  |
@@ -63,34 +91,6 @@ category.
 
 **Counts.** Both are reported: the observed `n` and the `Weighted n` the
 estimates describe. `svycoxph` adds the number of events.
-
-## Values of the shared arguments
-
-- `vcov`, `cluster`:
-
-  `"classical"` only, which here is the design-based variance of the fit
-  (Taylor linearization or replicates). Clustering belongs in the
-  design, `survey::svydesign(ids = ~cluster, ...)`, not in the table
-  call.
-
-- `nested`:
-
-  `FALSE` only. See *What is refused, and why*.
-
-- `show_fit_stats`:
-
-  By default `n` and `Weighted n`, with `AIC` for `svyglm` and the
-  number of events for `svycoxph`. On request, `"eff_p"` and
-  `"concordance"`; see *Fit statistics*.
-
-- `exponentiate`:
-
-  Odds or rate ratios for `svyglm` under the logit or log link, odds
-  ratios for `svyolr` (logit), hazard ratios for `svycoxph`.
-
-- `standardized`:
-
-  Refused.
 
 ## Standard errors, degrees of freedom and intervals
 

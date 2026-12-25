@@ -22,26 +22,7 @@ documented in
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md);
 the values they take for quantile regressions are listed below.
 
-## Engines
-
-|  |  |  |  |  |  |
-|----|----|----|----|----|----|
-| Class | Engine | AME | Exponentiate | Blocks | vcov |
-| `rq` | [`quantreg::rq()`](https://rdrr.io/pkg/quantreg/man/rq.html) | yes | \- | \- | classical (= nid), nid, iid, ker, rank, bootstrap |
-
-AME: whether the average-marginal-effects columns are available.
-Exponentiate: what `exponentiate = TRUE` gives. Blocks: the labeled
-blocks of rows the class adds below its coefficients. vcov: the values
-of `vcov` the class accepts. The same rows are returned by
-`subset(table_regression_models(), family == "Quantile")`.
-
-## What the table shows
-
-One row per coefficient, with the standard errors of the `vcov`
-requested. The title gives the quantile and the note names the
-estimator.
-
-## Values of the shared arguments
+## Arguments
 
 - `vcov`, `cluster`:
 
@@ -66,6 +47,25 @@ estimator.
 - `nested`:
 
   See *Hierarchical comparison*.
+
+## Engines
+
+|  |  |  |  |  |  |
+|----|----|----|----|----|----|
+| Class | Engine | AME | Exponentiate | Blocks | vcov |
+| `rq` | [`quantreg::rq()`](https://rdrr.io/pkg/quantreg/man/rq.html) | yes | \- | \- | classical (= nid), nid, iid, ker, rank, bootstrap |
+
+AME: whether the average-marginal-effects columns are available.
+Exponentiate: what `exponentiate = TRUE` gives. Blocks: the labeled
+blocks of rows the class adds below its coefficients. vcov: the values
+of `vcov` the class accepts. The same rows are returned by
+`subset(table_regression_models(), family == "Quantile")`.
+
+## What the table shows
+
+One row per coefficient, with the standard errors of the `vcov`
+requested. The title gives the quantile and the note names the
+estimator.
 
 ## Standard errors, degrees of freedom and intervals
 

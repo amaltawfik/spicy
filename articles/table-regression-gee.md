@@ -430,7 +430,7 @@ table_regression(
 #>  Groups (subject) │ 111                                
 #>  Max cluster size │   4                                
 #> 
-#> Note. Population-averaged logistic regression (GEE). GEE working correlation: exchangeable (alpha = 0.35). Std. errors: robust sandwich (GEE), clusters by subject. AME of a continuous predictor: average slope (dY/dX). AME of a mixed model: conditional on the estimated random effects, held fixed in the standard errors. AME = average marginal effect; CI = confidence interval.
+#> Note. Population-averaged logistic regression (GEE). GEE working correlation: exchangeable (alpha = 0.35). Std. errors: robust sandwich (GEE), clusters by subject. AME of a continuous predictor: average slope (dY/dX). AME = average marginal effect; CI = confidence interval.
 ```
 
 The AME column reads on the probability scale: 0.24 for the treatment

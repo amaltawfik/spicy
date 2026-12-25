@@ -534,7 +534,7 @@ table_regression(fit, standardized = "posthoc",
 #>  n                        │ 1175           
 #>  R² (Bayes)               │    0.02        
 #> 
-#> Note. Bayesian logistic regression. Rows with missing values removed: 25. Std. errors: posterior MAD SD (scaled median absolute deviation). β = standardized coefficient ("posthoc": B × SD(X)/SD(Y) for numeric predictors, B/SD(Y) for factor dummies).
+#> Note. Bayesian logistic regression. Rows with missing values removed: 25. Std. errors: posterior MAD SD (scaled median absolute deviation). β = standardized coefficient ("posthoc": B × SD(X) for numeric predictors, B for factor dummies, outcome not standardized).
 ```
 
 On this logistic model the betas are x-standardized on the link scale

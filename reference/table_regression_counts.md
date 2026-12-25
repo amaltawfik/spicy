@@ -30,6 +30,38 @@ The other arguments are documented in
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md);
 the values they take for count models are listed below.
 
+## Arguments
+
+- `show_components`:
+
+  Logical. `TRUE` (default) displays the zero-inflation, zero-hurdle and
+  dispersion components as labeled blocks of rows below the count
+  coefficients. `FALSE` omits the blocks; the title still names the
+  model type. The argument also governs the `Scale effects` block of an
+  [`ordinal::clm()`](https://rdrr.io/pkg/ordinal/man/clm.html) fit
+  ([table_regression_ordinal](https://amaltawfik.github.io/spicy/reference/table_regression_ordinal.md)).
+
+The arguments shared with other classes take these values for count
+models:
+
+- `exponentiate`:
+
+  Rate ratios for the count rows. A zero component is exponentiated only
+  when its link makes the result an odds ratio (the logit zero
+  components). Probit, cauchit and cloglog zero links, and count-type
+  hurdle zero parts, stay on the link scale, and the note says so.
+
+- `vcov`, `cluster`:
+
+  Poisson and geometric `zeroinfl` and `hurdle` fits: `"classical"` and
+  `"CR1"`. A fit with a negative-binomial part: `"classical"` only.
+  `glmmTMB`: `"classical"`, `"CR0"` and `"CR1"`. See *Standard errors,
+  degrees of freedom and intervals*.
+
+- `show_fit_stats`:
+
+  The dispersion rows below.
+
 ## Engines
 
 |  |  |  |  |  |  |
@@ -80,38 +112,6 @@ count and zero processes, computed by
 [`marginaleffects::avg_slopes()`](https://rdrr.io/pkg/marginaleffects/man/slopes.html)
 on the full model. The zero-component rows carry no AME of their own,
 since the combined effect includes them.
-
-## Arguments for this family
-
-- `show_components`:
-
-  Logical. `TRUE` (default) displays the zero-inflation, zero-hurdle and
-  dispersion components as labeled blocks of rows below the count
-  coefficients. `FALSE` omits the blocks; the title still names the
-  model type. The argument also governs the `Scale effects` block of an
-  [`ordinal::clm()`](https://rdrr.io/pkg/ordinal/man/clm.html) fit
-  ([table_regression_ordinal](https://amaltawfik.github.io/spicy/reference/table_regression_ordinal.md)).
-
-The arguments shared with other classes take these values for count
-models:
-
-- `exponentiate`:
-
-  Rate ratios for the count rows. A zero component is exponentiated only
-  when its link makes the result an odds ratio (the logit zero
-  components). Probit, cauchit and cloglog zero links, and count-type
-  hurdle zero parts, stay on the link scale, and the note says so.
-
-- `vcov`, `cluster`:
-
-  Poisson and geometric `zeroinfl` and `hurdle` fits: `"classical"` and
-  `"CR1"`. A fit with a negative-binomial part: `"classical"` only.
-  `glmmTMB`: `"classical"`, `"CR0"` and `"CR1"`. See *Standard errors,
-  degrees of freedom and intervals*.
-
-- `show_fit_stats`:
-
-  The dispersion rows below.
 
 ## Standard errors, degrees of freedom and intervals
 

@@ -128,46 +128,7 @@ documented in <code><a href="table_regression.html">table_regression()</a></code
 multinomial models are listed below.</p>
     </div>
     <div class="section level2">
-    <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
-
-<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>multinom</code></td><td><code><a href="https://rdrr.io/pkg/nnet/man/multinom.html" class="external-link">nnet::multinom()</a></code></td><td>per outcome</td><td>OR</td><td>per-outcome blocks</td><td>classical, CR1</td></tr><tr><td><code>mblogit</code></td><td><code><a href="https://melff.github.io/mclogit/reference/mblogit.html" class="external-link">mclogit::mblogit()</a></code></td><td>per outcome</td><td>OR</td><td>per-outcome blocks</td><td>classical</td></tr><tr><td><code>mlogit</code></td><td><code><a href="https://rdrr.io/pkg/mlogit/man/mlogit.html" class="external-link">mlogit::mlogit()</a></code></td><td>no</td><td>OR</td><td>per-alternative rows</td><td>classical, CR1</td></tr></table><p>AME: whether the average-marginal-effects columns are available;
-<code>per outcome</code> is one effect per outcome category. Exponentiate: what
-<code>exponentiate = TRUE</code> gives. Blocks: how the class lays out its
-coefficient rows. vcov: the values of <code>vcov</code> the class accepts. The same
-rows are returned by
-<code>subset(table_regression_models(), family == "Multinomial")</code>.</p>
-    </div>
-    <div class="section level2">
-    <h2 id="what-the-table-shows">What the table shows<a class="anchor" aria-label="anchor" href="#what-the-table-shows"></a></h2>
-
-
-<p><strong>A single <code>multinom</code> or <code>mblogit</code> model.</strong> Predictors as rows, one
-column group per non-reference outcome category (spanner = category
-name). The note <code>Reference outcome: &lt;level&gt;.</code> names the base category
-(Stata's "base outcome" line), and <code>outcome_labels</code> relabels the spanners
-(e.g. <code>"Student vs Employed"</code>). The fit statistics print once, under the
-first group. When per-category AMEs are requested, the reference category
-appears as a last, AME-only group: its coefficient cells are empty, since
-the reference has no equation, and its AMEs complete the zero sum across
-categories. The default <code>show_columns</code> compacts to B, SE and p as for
-several models; request atomic tokens to restore the intervals.</p>
-<p><strong>Several of these models, or <code>nested = TRUE</code>.</strong> One row per
-(category, predictor) pair: categories within models would need two
-spanner levels. <code>tidy()</code> and <code>output = "long"</code> always return the long
-form (<code>"&lt;category&gt;: &lt;term&gt;"</code> rows), whatever the display;
-<code><a href="as_structured.html">as_structured()</a></code> and <code>output = "data.frame"</code> follow the displayed
-table (one column set per category), as they do for every other layout.</p>
-<p><strong>An <code>mlogit</code> model.</strong> Two segments, the presentation of Stata's
-<code>asclogit</code>. The <code>Alternative-invariant</code> section holds the coefficients
-of the alternative attributes, one row each, shared across
-alternatives. Then one section per non-reference alternative collects
-its intercept and its case-specific coefficients, each against the
-reference that the note names (<code>Reference alternative: &lt;level&gt;.</code>). The
-<code>n</code> row counts choice situations, not the rows of the long-format data.</p>
-<p><strong>Fit statistics.</strong> See <em>Fit statistics</em> below.</p>
-    </div>
-    <div class="section level2">
-    <h2 id="values-of-the-shared-arguments">Values of the shared arguments<a class="anchor" aria-label="anchor" href="#values-of-the-shared-arguments"></a></h2>
+    <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
 <dl><dt><code>exponentiate</code></dt>
@@ -214,6 +175,45 @@ likelihood-ratio test, the convention of <code>anova.multinom()</code>.</p></dd>
 
 
 </dl></div>
+    <div class="section level2">
+    <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
+
+<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>multinom</code></td><td><code><a href="https://rdrr.io/pkg/nnet/man/multinom.html" class="external-link">nnet::multinom()</a></code></td><td>per outcome</td><td>OR</td><td>per-outcome blocks</td><td>classical, CR1</td></tr><tr><td><code>mblogit</code></td><td><code><a href="https://melff.github.io/mclogit/reference/mblogit.html" class="external-link">mclogit::mblogit()</a></code></td><td>per outcome</td><td>OR</td><td>per-outcome blocks</td><td>classical</td></tr><tr><td><code>mlogit</code></td><td><code><a href="https://rdrr.io/pkg/mlogit/man/mlogit.html" class="external-link">mlogit::mlogit()</a></code></td><td>no</td><td>OR</td><td>per-alternative rows</td><td>classical, CR1</td></tr></table><p>AME: whether the average-marginal-effects columns are available;
+<code>per outcome</code> is one effect per outcome category. Exponentiate: what
+<code>exponentiate = TRUE</code> gives. Blocks: how the class lays out its
+coefficient rows. vcov: the values of <code>vcov</code> the class accepts. The same
+rows are returned by
+<code>subset(table_regression_models(), family == "Multinomial")</code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="what-the-table-shows">What the table shows<a class="anchor" aria-label="anchor" href="#what-the-table-shows"></a></h2>
+
+
+<p><strong>A single <code>multinom</code> or <code>mblogit</code> model.</strong> Predictors as rows, one
+column group per non-reference outcome category (spanner = category
+name). The note <code>Reference outcome: &lt;level&gt;.</code> names the base category
+(Stata's "base outcome" line), and <code>outcome_labels</code> relabels the spanners
+(e.g. <code>"Student vs Employed"</code>). The fit statistics print once, under the
+first group. When per-category AMEs are requested, the reference category
+appears as a last, AME-only group: its coefficient cells are empty, since
+the reference has no equation, and its AMEs complete the zero sum across
+categories. The default <code>show_columns</code> compacts to B, SE and p as for
+several models; request atomic tokens to restore the intervals.</p>
+<p><strong>Several of these models, or <code>nested = TRUE</code>.</strong> One row per
+(category, predictor) pair: categories within models would need two
+spanner levels. <code>tidy()</code> and <code>output = "long"</code> always return the long
+form (<code>"&lt;category&gt;: &lt;term&gt;"</code> rows), whatever the display;
+<code><a href="as_structured.html">as_structured()</a></code> and <code>output = "data.frame"</code> follow the displayed
+table (one column set per category), as they do for every other layout.</p>
+<p><strong>An <code>mlogit</code> model.</strong> Two segments, the presentation of Stata's
+<code>asclogit</code>. The <code>Alternative-invariant</code> section holds the coefficients
+of the alternative attributes, one row each, shared across
+alternatives. Then one section per non-reference alternative collects
+its intercept and its case-specific coefficients, each against the
+reference that the note names (<code>Reference alternative: &lt;level&gt;.</code>). The
+<code>n</code> row counts choice situations, not the rows of the long-format data.</p>
+<p><strong>Fit statistics.</strong> See <em>Fit statistics</em> below.</p>
+    </div>
     <div class="section level2">
     <h2 id="standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals<a class="anchor" aria-label="anchor" href="#standard-errors-degrees-of-freedom-and-intervals"></a></h2>
 

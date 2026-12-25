@@ -25,6 +25,40 @@ documented in
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md);
 the values they take for additive models are listed below.
 
+## Arguments
+
+- `vcov`, `cluster`:
+
+  `"classical"`, which is the Bayesian posterior covariance mgcv
+  reports, and `"CR1"`. See *Standard errors, degrees of freedom and
+  intervals*.
+
+- `df`:
+
+  `Inf`, a number, `"residual"`, which is `n` less the effective degrees
+  of freedom, and `"clusters"` under `"CR1"`. The rows of the smooth
+  terms keep their own test.
+
+- `keep`, `drop`:
+
+  The smooth terms are predictors and are not exempt: they match by
+  their mgcv label (`"s(age)"`, `"te(bmi,ped)"`), and `drop = "^s\\("`
+  removes the `Smooth terms` block with its note.
+
+- `p_adjust`:
+
+  The tests of the smooth terms join the family of the coefficients.
+
+- `nested`:
+
+  `TRUE` compares nested fits by likelihood-ratio test. The note says
+  that the test is approximate, on the difference in effective degrees
+  of freedom.
+
+- `ci_method`:
+
+  `"wald"` only.
+
 ## Engines
 
 |  |  |  |  |  |  |
@@ -59,40 +93,6 @@ mgcv's test rests on its own covariance matrix, and the note says so.
 through a smooth term, on a row of its own.
 
 **Fit statistics.** See *Fit statistics* below.
-
-## Values of the shared arguments
-
-- `vcov`, `cluster`:
-
-  `"classical"`, which is the Bayesian posterior covariance mgcv
-  reports, and `"CR1"`. See *Standard errors, degrees of freedom and
-  intervals*.
-
-- `df`:
-
-  `Inf`, a number, `"residual"`, which is `n` less the effective degrees
-  of freedom, and `"clusters"` under `"CR1"`. The rows of the smooth
-  terms keep their own test.
-
-- `keep`, `drop`:
-
-  The smooth terms are predictors and are not exempt: they match by
-  their mgcv label (`"s(age)"`, `"te(bmi,ped)"`), and `drop = "^s\\("`
-  removes the `Smooth terms` block with its note.
-
-- `p_adjust`:
-
-  The tests of the smooth terms join the family of the coefficients.
-
-- `nested`:
-
-  `TRUE` compares nested fits by likelihood-ratio test. The note says
-  that the test is approximate, on the difference in effective degrees
-  of freedom.
-
-- `ci_method`:
-
-  `"wald"` only.
 
 ## Standard errors, degrees of freedom and intervals
 

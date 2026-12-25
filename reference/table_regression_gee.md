@@ -21,27 +21,7 @@ documented in
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md);
 the values they take for GEE fits are listed below.
 
-## Engines
-
-|  |  |  |  |  |  |
-|----|----|----|----|----|----|
-| Class | Engine | AME | Exponentiate | Blocks | vcov |
-| `geeglm` | [`geepack::geeglm()`](https://rdrr.io/pkg/geepack/man/geeglm.html) | yes | OR / IRR / RR / MR / HR (link) | \- | classical (the fit's own) |
-
-AME: whether the average-marginal-effects columns are available.
-Exponentiate: what `exponentiate = TRUE` gives, by link. Blocks: the
-labeled blocks of rows the class adds below its coefficients. vcov: the
-values of `vcov` the class accepts. The same row is returned by
-`subset(table_regression_models(), family == "Population-averaged (GEE)")`.
-
-## What the table shows
-
-One row per coefficient. The title names the model by its family and
-says that it is population-averaged. The note gives the working
-correlation structure with its estimated alpha, the kind of standard
-errors and the variable that holds the clusters.
-
-## Values of the shared arguments
+## Arguments
 
 - `exponentiate`:
 
@@ -62,6 +42,26 @@ errors and the variable that holds the clusters.
 - `ci_method`:
 
   `"wald"` only.
+
+## Engines
+
+|  |  |  |  |  |  |
+|----|----|----|----|----|----|
+| Class | Engine | AME | Exponentiate | Blocks | vcov |
+| `geeglm` | [`geepack::geeglm()`](https://rdrr.io/pkg/geepack/man/geeglm.html) | yes | OR / IRR / RR / MR / HR (link) | \- | classical (the fit's own) |
+
+AME: whether the average-marginal-effects columns are available.
+Exponentiate: what `exponentiate = TRUE` gives, by link. Blocks: the
+labeled blocks of rows the class adds below its coefficients. vcov: the
+values of `vcov` the class accepts. The same row is returned by
+`subset(table_regression_models(), family == "Population-averaged (GEE)")`.
+
+## What the table shows
+
+One row per coefficient. The title names the model by its family and
+says that it is population-averaged. The note gives the working
+correlation structure with its estimated alpha, the kind of standard
+errors and the variable that holds the clusters.
 
 ## Standard errors, degrees of freedom and intervals
 

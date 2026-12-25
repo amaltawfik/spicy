@@ -30,6 +30,54 @@ documented in
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md);
 the values they take for multinomial models are listed below.
 
+## Arguments
+
+- `exponentiate`:
+
+  Odds ratios of each outcome against the reference outcome: the
+  baseline-category logits are log-odds (Agresti 2002; SAS prints "Odds
+  Ratio Estimates" under its generalized-logit link; Stata's
+  `mlogit, rrr` labels the same quantity a relative-risk ratio).
+
+- `show_columns`:
+
+  The AME tokens give one effect per outcome category for `multinom` and
+  `mblogit`. They are refused for `mlogit`: marginaleffects computes
+  predictions but not slopes for its one-row-per-choice data structure.
+
+- `outcome_labels`:
+
+  For a single `multinom` or `mblogit` model, the labels of the category
+  spanners: one per non-reference outcome category, unique, in model
+  order. The AME-only group of the reference category, when shown, keeps
+  its own name, and `FALSE` changes nothing, as there is no Outcome row
+  to remove.
+
+- `model_labels`:
+
+  Refused for a single multinomial model: its column groups are outcome
+  categories, relabeled by `outcome_labels`.
+
+- `vcov`, `cluster`:
+
+  `"classical"` and `"CR1"` for `multinom` and `mlogit`, `"classical"`
+  only for `mblogit`. `cluster` has one entry per observation for
+  `multinom` and one per choice situation for `mlogit`. See *Standard
+  errors, degrees of freedom and intervals*.
+
+- `nested`:
+
+  `TRUE` compares nested `multinom` or `mblogit` fits by
+  likelihood-ratio test, the convention of `anova.multinom()`.
+
+- `ci_method`:
+
+  `"wald"` only.
+
+- `standardized`:
+
+  Refused.
+
 ## Engines
 
 |  |  |  |  |  |  |
@@ -77,54 +125,6 @@ note names (`Reference alternative: <level>.`). The `n` row counts
 choice situations, not the rows of the long-format data.
 
 **Fit statistics.** See *Fit statistics* below.
-
-## Values of the shared arguments
-
-- `exponentiate`:
-
-  Odds ratios of each outcome against the reference outcome: the
-  baseline-category logits are log-odds (Agresti 2002; SAS prints "Odds
-  Ratio Estimates" under its generalized-logit link; Stata's
-  `mlogit, rrr` labels the same quantity a relative-risk ratio).
-
-- `show_columns`:
-
-  The AME tokens give one effect per outcome category for `multinom` and
-  `mblogit`. They are refused for `mlogit`: marginaleffects computes
-  predictions but not slopes for its one-row-per-choice data structure.
-
-- `outcome_labels`:
-
-  For a single `multinom` or `mblogit` model, the labels of the category
-  spanners: one per non-reference outcome category, unique, in model
-  order. The AME-only group of the reference category, when shown, keeps
-  its own name, and `FALSE` changes nothing, as there is no Outcome row
-  to remove.
-
-- `model_labels`:
-
-  Refused for a single multinomial model: its column groups are outcome
-  categories, relabeled by `outcome_labels`.
-
-- `vcov`, `cluster`:
-
-  `"classical"` and `"CR1"` for `multinom` and `mlogit`, `"classical"`
-  only for `mblogit`. `cluster` has one entry per observation for
-  `multinom` and one per choice situation for `mlogit`. See *Standard
-  errors, degrees of freedom and intervals*.
-
-- `nested`:
-
-  `TRUE` compares nested `multinom` or `mblogit` fits by
-  likelihood-ratio test, the convention of `anova.multinom()`.
-
-- `ci_method`:
-
-  `"wald"` only.
-
-- `standardized`:
-
-  Refused.
 
 ## Standard errors, degrees of freedom and intervals
 

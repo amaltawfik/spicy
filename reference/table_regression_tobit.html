@@ -110,45 +110,7 @@ selection model shows its two equations as column groups, <code>Outcome</code> t
 they take for these models are listed below.</p>
     </div>
     <div class="section level2">
-    <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
-
-<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>tobit</code></td><td><code><a href="https://rdrr.io/pkg/AER/man/tobit.html" class="external-link">AER::tobit()</a></code></td><td>yes (latent outcome)</td><td>-</td><td>-</td><td>classical, CR1</td></tr><tr><td><code>selection</code></td><td><code><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">sampleSelection::selection()</a></code>, <code><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">sampleSelection::heckit()</a></code>, <code><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">sampleSelection::treatReg()</a></code></td><td>no</td><td>-</td><td>Error terms</td><td>classical</td></tr></table><p>AME: whether the average-marginal-effects columns are available, and
-what they estimate. Exponentiate: what <code>exponentiate = TRUE</code> gives.
-Blocks: the labeled blocks of rows the class adds below its
-coefficients. vcov: the values of <code>vcov</code> the class accepts. The same
-rows are returned by
-<code>subset(table_regression_models(), family == "Tobit, selection")</code>.</p>
-    </div>
-    <div class="section level2">
-    <h2 id="what-the-table-shows">What the table shows<a class="anchor" aria-label="anchor" href="#what-the-table-shows"></a></h2>
-
-
-<p><strong>A <code>tobit</code> model.</strong> One row per coefficient, with the standard errors
-of the <code>vcov</code> requested. The note names the estimator. The AME is
-computed on the latent (uncensored) outcome, whose mean is the linear
-predictor, and the note says so.</p>
-<p><code>"partial_chi2"</code> gives the likelihood-ratio chi-square of each of its
-terms, on request.</p>
-<p><strong>A single selection model.</strong> Its two equations are column groups,
-<code>Outcome</code> then <code>Selection</code>, in the language of the table. A factor or a
-logical predictor has a header, its levels and a reference row. The
-<code>Error terms</code> block follows, then n and AIC, under the first group.</p>
-<p><strong>A selection model beside a model of another class.</strong> It keeps its two
-groups, headed <code>&lt;model&gt;: Outcome</code> and <code>&lt;model&gt;: Selection</code>
-(<code>Heckman: Outcome</code>), and its rows align by term with the other models
-(an <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code> and the outcome equation share the row of <code>educ</code>). Its
-<code>Error terms</code>, n and AIC sit under its first group.</p>
-<p><strong>A table of selection models only, or <code>nested = TRUE</code>.</strong> Each variable
-has its <code>selection</code> and <code>outcome</code> rows.</p>
-<p><strong>Error terms.</strong> \(\sigma\) and \(\rho\) for a
-maximum-likelihood fit (\(\rho\) alone for a binary outcome), the
-inverse Mills ratio \(\lambda\) followed by
-\(\sigma\) and \(\rho\) without standard errors for a
-two-step fit.</p>
-<p><strong>Fit statistics.</strong> See <em>Fit statistics</em> below.</p>
-    </div>
-    <div class="section level2">
-    <h2 id="values-of-the-shared-arguments">Values of the shared arguments<a class="anchor" aria-label="anchor" href="#values-of-the-shared-arguments"></a></h2>
+    <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
 <dl><dt><code>vcov</code>, <code>cluster</code></dt>
@@ -201,6 +163,44 @@ test.</p></dd>
 
 
 </dl></div>
+    <div class="section level2">
+    <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
+
+<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>tobit</code></td><td><code><a href="https://rdrr.io/pkg/AER/man/tobit.html" class="external-link">AER::tobit()</a></code></td><td>yes (latent outcome)</td><td>-</td><td>-</td><td>classical, CR1</td></tr><tr><td><code>selection</code></td><td><code><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">sampleSelection::selection()</a></code>, <code><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">sampleSelection::heckit()</a></code>, <code><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">sampleSelection::treatReg()</a></code></td><td>no</td><td>-</td><td>Error terms</td><td>classical</td></tr></table><p>AME: whether the average-marginal-effects columns are available, and
+what they estimate. Exponentiate: what <code>exponentiate = TRUE</code> gives.
+Blocks: the labeled blocks of rows the class adds below its
+coefficients. vcov: the values of <code>vcov</code> the class accepts. The same
+rows are returned by
+<code>subset(table_regression_models(), family == "Tobit, selection")</code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="what-the-table-shows">What the table shows<a class="anchor" aria-label="anchor" href="#what-the-table-shows"></a></h2>
+
+
+<p><strong>A <code>tobit</code> model.</strong> One row per coefficient, with the standard errors
+of the <code>vcov</code> requested. The note names the estimator. The AME is
+computed on the latent (uncensored) outcome, whose mean is the linear
+predictor, and the note says so.</p>
+<p><code>"partial_chi2"</code> gives the likelihood-ratio chi-square of each of its
+terms, on request.</p>
+<p><strong>A single selection model.</strong> Its two equations are column groups,
+<code>Outcome</code> then <code>Selection</code>, in the language of the table. A factor or a
+logical predictor has a header, its levels and a reference row. The
+<code>Error terms</code> block follows, then n and AIC, under the first group.</p>
+<p><strong>A selection model beside a model of another class.</strong> It keeps its two
+groups, headed <code>&lt;model&gt;: Outcome</code> and <code>&lt;model&gt;: Selection</code>
+(<code>Heckman: Outcome</code>), and its rows align by term with the other models
+(an <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code> and the outcome equation share the row of <code>educ</code>). Its
+<code>Error terms</code>, n and AIC sit under its first group.</p>
+<p><strong>A table of selection models only, or <code>nested = TRUE</code>.</strong> Each variable
+has its <code>selection</code> and <code>outcome</code> rows.</p>
+<p><strong>Error terms.</strong> \(\sigma\) and \(\rho\) for a
+maximum-likelihood fit (\(\rho\) alone for a binary outcome), the
+inverse Mills ratio \(\lambda\) followed by
+\(\sigma\) and \(\rho\) without standard errors for a
+two-step fit.</p>
+<p><strong>Fit statistics.</strong> See <em>Fit statistics</em> below.</p>
+    </div>
     <div class="section level2">
     <h2 id="standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals<a class="anchor" aria-label="anchor" href="#standard-errors-degrees-of-freedom-and-intervals"></a></h2>
 

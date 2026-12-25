@@ -142,52 +142,7 @@ parameters (<code>mmrm</code>).</p>
 they take for mixed models are listed below.</p>
     </div>
     <div class="section level2">
-    <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
-
-<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>lmerMod</code></td><td><code><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lme4::lmer()</a></code></td><td>yes</td><td>-</td><td>Random effects</td><td>classical, CR0-CR3, kenward-roger (no kenward-roger for a fit by ML, with weights or with a structured covariance)</td></tr><tr><td><code>glmerMod</code></td><td><code><a href="https://rdrr.io/pkg/lme4/man/glmer.html" class="external-link">lme4::glmer()</a></code></td><td>yes</td><td>OR / IRR (link)</td><td>Random effects</td><td>classical</td></tr><tr><td><code>glmmTMB</code></td><td><code><a href="https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html" class="external-link">glmmTMB::glmmTMB()</a></code></td><td>yes (no for the ordinal family or a REML fit)</td><td>link-dependent (IRR for count families, OR for ordinal logit)</td><td>Random effects; Zero-inflation (ziformula); Zero hurdle, Pr(y = 0) for a zero-truncated family, ziGamma, lognormal or beta_family; Dispersion (dispformula); Precision (dispformula of beta_family); Thresholds (ordinal family)</td><td>classical, CR0, CR1 (classical only for REML or the ordinal family)</td></tr><tr><td><code>lme</code></td><td><code><a href="https://rdrr.io/pkg/nlme/man/lme.html" class="external-link">nlme::lme()</a></code></td><td>yes</td><td>-</td><td>Random effects</td><td>classical, CR0-CR3 (classical only with contrasts other than the session's)</td></tr><tr><td><code>gls</code></td><td><code><a href="https://rdrr.io/pkg/nlme/man/gls.html" class="external-link">nlme::gls()</a></code></td><td>yes</td><td>-</td><td>-</td><td>classical</td></tr><tr><td><code>mmrm</code></td><td><code><a href="https://openpharma.github.io/mmrm/latest-tag/reference/mmrm.html" class="external-link">mmrm::mmrm()</a></code></td><td>yes</td><td>-</td><td>-</td><td>classical (the fit's own)</td></tr></table><p>AME: whether the average-marginal-effects columns are available.
-Exponentiate: what <code>exponentiate = TRUE</code> gives. Blocks: the labeled
-blocks of rows the class adds below its coefficients. vcov: the values
-of <code>vcov</code> the class accepts. The same rows are
-returned by <code>subset(table_regression_models(), family == "Mixed effects")</code>.</p>
-    </div>
-    <div class="section level2">
-    <h2 id="what-the-table-shows">What the table shows<a class="anchor" aria-label="anchor" href="#what-the-table-shows"></a></h2>
-
-
-<p><strong>Coefficient rows.</strong> One row per fixed-effect coefficient, as for
-<code>lm</code> and <code>glm</code>. Under <code>exponentiate = TRUE</code> a <code>glmer</code> or <code>glmmTMB</code> fit
-follows the link rules of <code>glm</code>: odds ratios under the logit link, rate
-ratios under the log link, an error for a link whose exponential is not
-a ratio. The rows are conditional on a random effect of zero: an
-exponentiated intercept is the baseline odds or rate of a group whose
-random effect is zero, not the average over groups.</p>
-<p><strong>Random-effects rows.</strong> One row per standard deviation and per
-correlation of each grouping factor, then the residual of a Gaussian
-model, each with its estimate, SE and CI in the coefficient columns. The
-rows of a <code>glmer</code> or <code>glmmTMB</code> fit are on the scale of the linear
-predictor (log-odds, log-rate). The rows carry no p-value: a Wald test
-of a variance is invalid at the boundary of its parameter space (Self &amp;
-Liang 1987), and <code>re_test</code> adds a test that is valid there. The note
-gives the estimation method (REML or ML) and the likelihood-ratio test
-of the whole random part against the model without random effects, with
-its boundary-corrected chi-bar-squared p-value (Self &amp; Liang 1987; Stram
-&amp; Lee 1994). For an <code>lme</code> fit the null model keeps the residual
-variance and correlation structure of the fit. A <code>gls</code> or <code>mmrm</code> fit
-has no random effects and no block. The note of an <code>mmrm</code> fit gives
-the within-subject covariance instead: its structure, its number of
-parameters, the estimation method and, for a grouped structure, the
-factor it is estimated by. <code>glmmTMB</code> zero-inflation, hurdle and dispersion
-components render as further blocks, described in
-<a href="table_regression_counts.html">table_regression_counts</a> (<code>show_components</code>).</p>
-<p>In <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">broom::tidy()</a></code> the variance-component rows have
-<code>estimate_type = "vc"</code>, their terms are prefixed <code>re::</code>, and the
-correlations carry a <code>::cor</code> suffix.</p>
-<p><strong>Fit statistics.</strong> By default, <code>n</code>, one <code>Groups (&lt;group&gt;)</code> row per grouping
-factor (<code>"n_groups"</code>), the <code>ICC</code>, the marginal and conditional
-R-squared, <code>AIC</code> and <code>BIC</code>; see <em>Fit statistics</em> below.</p>
-    </div>
-    <div class="section level2">
-    <h2 id="arguments-for-this-family">Arguments for this family<a class="anchor" aria-label="anchor" href="#arguments-for-this-family"></a></h2>
+    <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
 <p>These arguments act on the random-effects rows only. They have no
@@ -382,6 +337,51 @@ reserved to mixed models.</p></dd>
 
 
 </dl></div>
+    <div class="section level2">
+    <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
+
+<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>lmerMod</code></td><td><code><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lme4::lmer()</a></code></td><td>yes</td><td>-</td><td>Random effects</td><td>classical, CR0-CR3, kenward-roger (no kenward-roger for a fit by ML, with weights or with a structured covariance)</td></tr><tr><td><code>glmerMod</code></td><td><code><a href="https://rdrr.io/pkg/lme4/man/glmer.html" class="external-link">lme4::glmer()</a></code></td><td>yes</td><td>OR / IRR (link)</td><td>Random effects</td><td>classical</td></tr><tr><td><code>glmmTMB</code></td><td><code><a href="https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html" class="external-link">glmmTMB::glmmTMB()</a></code></td><td>yes (no for the ordinal family or a REML fit)</td><td>link-dependent (IRR for count families, OR for ordinal logit)</td><td>Random effects; Zero-inflation (ziformula); Zero hurdle, Pr(y = 0) for a zero-truncated family, ziGamma, lognormal or beta_family; Dispersion (dispformula); Precision (dispformula of beta_family); Thresholds (ordinal family)</td><td>classical, CR0, CR1 (classical only for REML or the ordinal family)</td></tr><tr><td><code>lme</code></td><td><code><a href="https://rdrr.io/pkg/nlme/man/lme.html" class="external-link">nlme::lme()</a></code></td><td>yes</td><td>-</td><td>Random effects</td><td>classical, CR0-CR3 (classical only with contrasts other than the session's)</td></tr><tr><td><code>gls</code></td><td><code><a href="https://rdrr.io/pkg/nlme/man/gls.html" class="external-link">nlme::gls()</a></code></td><td>yes</td><td>-</td><td>-</td><td>classical</td></tr><tr><td><code>mmrm</code></td><td><code><a href="https://openpharma.github.io/mmrm/latest-tag/reference/mmrm.html" class="external-link">mmrm::mmrm()</a></code></td><td>yes</td><td>-</td><td>-</td><td>classical (the fit's own)</td></tr></table><p>AME: whether the average-marginal-effects columns are available.
+Exponentiate: what <code>exponentiate = TRUE</code> gives. Blocks: the labeled
+blocks of rows the class adds below its coefficients. vcov: the values
+of <code>vcov</code> the class accepts. The same rows are
+returned by <code>subset(table_regression_models(), family == "Mixed effects")</code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="what-the-table-shows">What the table shows<a class="anchor" aria-label="anchor" href="#what-the-table-shows"></a></h2>
+
+
+<p><strong>Coefficient rows.</strong> One row per fixed-effect coefficient, as for
+<code>lm</code> and <code>glm</code>. Under <code>exponentiate = TRUE</code> a <code>glmer</code> or <code>glmmTMB</code> fit
+follows the link rules of <code>glm</code>: odds ratios under the logit link, rate
+ratios under the log link, an error for a link whose exponential is not
+a ratio. The rows are conditional on a random effect of zero: an
+exponentiated intercept is the baseline odds or rate of a group whose
+random effect is zero, not the average over groups.</p>
+<p><strong>Random-effects rows.</strong> One row per standard deviation and per
+correlation of each grouping factor, then the residual of a Gaussian
+model, each with its estimate, SE and CI in the coefficient columns. The
+rows of a <code>glmer</code> or <code>glmmTMB</code> fit are on the scale of the linear
+predictor (log-odds, log-rate). The rows carry no p-value: a Wald test
+of a variance is invalid at the boundary of its parameter space (Self &amp;
+Liang 1987), and <code>re_test</code> adds a test that is valid there. The note
+gives the estimation method (REML or ML) and the likelihood-ratio test
+of the whole random part against the model without random effects, with
+its boundary-corrected chi-bar-squared p-value (Self &amp; Liang 1987; Stram
+&amp; Lee 1994). For an <code>lme</code> fit the null model keeps the residual
+variance and correlation structure of the fit. A <code>gls</code> or <code>mmrm</code> fit
+has no random effects and no block. The note of an <code>mmrm</code> fit gives
+the within-subject covariance instead: its structure, its number of
+parameters, the estimation method and, for a grouped structure, the
+factor it is estimated by. <code>glmmTMB</code> zero-inflation, hurdle and dispersion
+components render as further blocks, described in
+<a href="table_regression_counts.html">table_regression_counts</a> (<code>show_components</code>).</p>
+<p>In <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">broom::tidy()</a></code> the variance-component rows have
+<code>estimate_type = "vc"</code>, their terms are prefixed <code>re::</code>, and the
+correlations carry a <code>::cor</code> suffix.</p>
+<p><strong>Fit statistics.</strong> By default, <code>n</code>, one <code>Groups (&lt;group&gt;)</code> row per grouping
+factor (<code>"n_groups"</code>), the <code>ICC</code>, the marginal and conditional
+R-squared, <code>AIC</code> and <code>BIC</code>; see <em>Fit statistics</em> below.</p>
+    </div>
     <div class="section level2">
     <h2 id="standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals<a class="anchor" aria-label="anchor" href="#standard-errors-degrees-of-freedom-and-intervals"></a></h2>
 

@@ -51,6 +51,44 @@ documented in
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md);
 the values they take for generalized linear models are listed below.
 
+## Arguments
+
+- `vcov`, `cluster`:
+
+  `glm` and `glm.nb`: `"classical"`, `"HC0"`-`"HC5"`, `"CR0"`-`"CR3"`,
+  `"bootstrap"` and `"jackknife"`. `Glm` and `lrm`: `"classical"` and
+  `"CR0"`. The other classes: `"classical"` only, the variance of the
+  fit. See *Standard errors, degrees of freedom and intervals*.
+
+- `ci_method`:
+
+  `"profile"` gives the profile-likelihood intervals of a `glm`. The
+  other classes refuse it: a `logistf` fit already shows the profile
+  intervals it computed.
+
+- `df`:
+
+  `Inf` or a number, except for `logistf`, `flic` and `flac`, which take
+  no `df`. `"residual"` for `glm`, `glm.nb`, `brglmFit` and `Glm`;
+  `"clusters"` for `glm`, `glm.nb`, `Glm` and `lrm` under a variance by
+  clusters.
+
+- `standardized`:
+
+  `glm`, `glm.nb` and `brglmFit`. The outcome is not standardized,
+  except under `"pseudo"`, which uses the latent outcome of a binomial
+  model and gives no value for another family. See *Standardized
+  coefficients* in
+  [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
+
+- `nested`:
+
+  `glm`, `glm.nb`, `Glm` and `lrm`. The added terms are tested by a
+  likelihood-ratio chi-square, or by an F when the dispersion is
+  estimated, and by a Wald test under a robust `vcov`. See *Hierarchical
+  (nested) model comparison* in
+  [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
+
 ## Engines
 
 |  |  |  |  |  |  |
@@ -58,7 +96,7 @@ the values they take for generalized linear models are listed below.
 | Class | Engine | AME | Exponentiate | Blocks | vcov |
 | `glm` | [`stats::glm()`](https://rdrr.io/r/stats/glm.html) | yes | OR / IRR / RR / MR / HR (link) | \- | classical, HC0-HC5, CR0-CR3, bootstrap, jackknife |
 | `negbin` | [`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html) | yes | IRR | \- | classical, HC0-HC5, CR0-CR3, bootstrap, jackknife |
-| `brglmFit` | `stats::glm(method = brglm2::brglmFit)` | yes | OR / IRR / RR / MR (link) | \- | classical |
+| `brglmFit` | `stats::glm(method = brglm2::brglmFit)` | yes | OR / IRR / RR / MR / HR (link) | \- | classical |
 | `logistf` | [`logistf::logistf()`](https://rdrr.io/pkg/logistf/man/logistf.html) | yes | OR | \- | classical |
 | `flic` | [`logistf::flic()`](https://rdrr.io/pkg/logistf/man/flic.html) | no | OR | \- | classical |
 | `flac` | [`logistf::flac()`](https://rdrr.io/pkg/logistf/man/flac.html) | yes | OR | \- | classical |
@@ -127,44 +165,6 @@ inverse link that is the default of
 [`Gamma()`](https://rdrr.io/r/stats/family.html)) is refused, since the
 exponential of its coefficients is no ratio. The note names what the
 exponentiated intercept estimates, such as the baseline odds.
-
-## Values of the shared arguments
-
-- `vcov`, `cluster`:
-
-  `glm` and `glm.nb`: `"classical"`, `"HC0"`-`"HC5"`, `"CR0"`-`"CR3"`,
-  `"bootstrap"` and `"jackknife"`. `Glm` and `lrm`: `"classical"` and
-  `"CR0"`. The other classes: `"classical"` only, the variance of the
-  fit. See *Standard errors, degrees of freedom and intervals*.
-
-- `ci_method`:
-
-  `"profile"` gives the profile-likelihood intervals of a `glm`. The
-  other classes refuse it: a `logistf` fit already shows the profile
-  intervals it computed.
-
-- `df`:
-
-  `Inf` or a number, except for `logistf`, `flic` and `flac`, which take
-  no `df`. `"residual"` for `glm`, `glm.nb`, `brglmFit` and `Glm`;
-  `"clusters"` for `glm`, `glm.nb`, `Glm` and `lrm` under a variance by
-  clusters.
-
-- `standardized`:
-
-  `glm`, `glm.nb` and `brglmFit`. The outcome is not standardized,
-  except under `"pseudo"`, which uses the latent outcome of a binomial
-  model and gives no value for another family. See *Standardized
-  coefficients* in
-  [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
-
-- `nested`:
-
-  `glm`, `glm.nb`, `Glm` and `lrm`. The added terms are tested by a
-  likelihood-ratio chi-square, or by an F when the dispersion is
-  estimated, and by a Wald test under a robust `vcov`. See *Hierarchical
-  (nested) model comparison* in
-  [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
 
 ## Standard errors, degrees of freedom and intervals
 

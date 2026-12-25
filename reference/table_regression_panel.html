@@ -110,6 +110,30 @@ documented in <code><a href="table_regression.html">table_regression()</a></code
 models are listed below.</p>
     </div>
     <div class="section level2">
+    <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
+
+
+<dl><dt><code>vcov</code>, <code>cluster</code></dt>
+<dd><p><code>fixest</code>: <code>"classical"</code> only, the variance
+the fit carries. <code>plm</code>: <code>"classical"</code>, <code>"CR0"</code>-<code>"CR3"</code> and <code>"CR1S"</code>,
+clustered on the individuals without <code>cluster</code>; see <em>Panel models
+(plm)</em>. See <em>Standard errors, degrees of freedom and intervals</em>.</p></dd>
+
+<dt><code>show_fit_stats</code></dt>
+<dd><p>The defaults of each class, and the
+<code>"fixed_effects"</code>, <code>"within_r2"</code> and <code>"n_groups"</code> tokens; see <em>Fit
+statistics</em>.</p></dd>
+
+<dt><code>exponentiate</code></dt>
+<dd><p>Odds or rate ratios for the GLM-family <code>fixest</code>
+fits, as the link says.</p></dd>
+
+<dt><code>nested</code></dt>
+<dd><p><code>fixest</code> only. See <em>Hierarchical comparison</em>.</p></dd>
+
+
+</dl></div>
+    <div class="section level2">
     <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
 
 <table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>fixest</code></td><td><code><a href="https://lrberge.github.io/fixest/reference/feols.html" class="external-link">fixest::feols()</a></code>, <code><a href="https://lrberge.github.io/fixest/reference/feglm.html" class="external-link">fixest::feglm()</a></code>, <code><a href="https://lrberge.github.io/fixest/reference/feglm.html" class="external-link">fixest::fepois()</a></code>, <code><a href="https://lrberge.github.io/fixest/reference/femlm.html" class="external-link">fixest::femlm()</a></code>, <code><a href="https://lrberge.github.io/fixest/reference/femlm.html" class="external-link">fixest::fenegbin()</a></code></td><td>yes (no for a GLM with fixed effects or an IV fit without exogenous regressor)</td><td>OR / IRR (link)</td><td>-</td><td>classical (the fit's own)</td></tr><tr><td><code>plm</code></td><td><code><a href="https://rdrr.io/pkg/plm/man/plm.html" class="external-link">plm::plm()</a></code></td><td>yes (no for an IV fit)</td><td>-</td><td>Random effects (random-effects model)</td><td>classical, CR0-CR3, CR1S (classical only for a between model or a model with random individual and time effects, no CR2 or CR3 for an IV fit, no CR0, CR1, CR2 or CR3 for a weighted within fit)</td></tr></table><p>AME: whether the average-marginal-effects columns are available.
@@ -149,30 +173,6 @@ absorbs that factor, and add no row otherwise. The block is on by
 default (<code>"fixed_effects"</code> in <code>show_fit_stats</code>).</p>
 <p><strong>Fit statistics.</strong> See <em>Fit statistics</em> below.</p>
     </div>
-    <div class="section level2">
-    <h2 id="values-of-the-shared-arguments">Values of the shared arguments<a class="anchor" aria-label="anchor" href="#values-of-the-shared-arguments"></a></h2>
-
-
-<dl><dt><code>vcov</code>, <code>cluster</code></dt>
-<dd><p><code>fixest</code>: <code>"classical"</code> only, the variance
-the fit carries. <code>plm</code>: <code>"classical"</code>, <code>"CR0"</code>-<code>"CR3"</code> and <code>"CR1S"</code>,
-clustered on the individuals without <code>cluster</code>; see <em>Panel models
-(plm)</em>. See <em>Standard errors, degrees of freedom and intervals</em>.</p></dd>
-
-<dt><code>show_fit_stats</code></dt>
-<dd><p>The defaults of each class, and the
-<code>"fixed_effects"</code>, <code>"within_r2"</code> and <code>"n_groups"</code> tokens; see <em>Fit
-statistics</em>.</p></dd>
-
-<dt><code>exponentiate</code></dt>
-<dd><p>Odds or rate ratios for the GLM-family <code>fixest</code>
-fits, as the link says.</p></dd>
-
-<dt><code>nested</code></dt>
-<dd><p><code>fixest</code> only. See <em>Hierarchical comparison</em>.</p></dd>
-
-
-</dl></div>
     <div class="section level2">
     <h2 id="standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals<a class="anchor" aria-label="anchor" href="#standard-errors-degrees-of-freedom-and-intervals"></a></h2>
 

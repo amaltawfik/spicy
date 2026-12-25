@@ -30,6 +30,33 @@ documented in
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md);
 the values they take for instrumental-variable models are listed below.
 
+## Arguments
+
+- `vcov`, `cluster`:
+
+  `ivreg`: `"classical"`, `"HC0"`, `"HC1"`, `"CR0"`-`"CR3"` and
+  `"CR1S"`. `iv_robust`: `"classical"` only, the variance the fit
+  carries. See *Standard errors, degrees of freedom and intervals*.
+
+- `df`:
+
+  `Inf`, a number or `"residual"` for both classes. `"clusters"`,
+  `G - 1`, for `ivreg` under a variance by clusters and for an
+  `iv_robust` fit with `clusters`, on its own clusters.
+
+- `show_fit_stats`:
+
+  The defaults of each class, and the `"fixed_effects"`, `"within_r2"`
+  and `"n_groups"` tokens; see *Fit statistics*.
+
+- `exponentiate`:
+
+  No effect, with a warning.
+
+- `ci_method`:
+
+  `"wald"` only.
+
 ## Engines
 
 |  |  |  |  |  |  |
@@ -57,33 +84,6 @@ models without the concept in a mixed table. The block is on by default
 (`"fixed_effects"` in `show_fit_stats`).
 
 **Fit statistics.** See *Fit statistics* below.
-
-## Values of the shared arguments
-
-- `vcov`, `cluster`:
-
-  `ivreg`: `"classical"`, `"HC0"`, `"HC1"`, `"CR0"`-`"CR3"` and
-  `"CR1S"`. `iv_robust`: `"classical"` only, the variance the fit
-  carries. See *Standard errors, degrees of freedom and intervals*.
-
-- `df`:
-
-  `Inf`, a number or `"residual"` for both classes. `"clusters"`,
-  `G - 1`, for `ivreg` under a variance by clusters and for an
-  `iv_robust` fit with `clusters`, on its own clusters.
-
-- `show_fit_stats`:
-
-  The defaults of each class, and the `"fixed_effects"`, `"within_r2"`
-  and `"n_groups"` tokens; see *Fit statistics*.
-
-- `exponentiate`:
-
-  No effect, with a warning.
-
-- `ci_method`:
-
-  `"wald"` only.
 
 ## Standard errors, degrees of freedom and intervals
 

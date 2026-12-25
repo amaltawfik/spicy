@@ -152,9 +152,46 @@ documented in <code><a href="table_regression.html">table_regression()</a></code
 linear models are listed below.</p>
     </div>
     <div class="section level2">
+    <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
+
+
+<dl><dt><code>vcov</code>, <code>cluster</code></dt>
+<dd><p><code>glm</code> and <code>glm.nb</code>: <code>"classical"</code>,
+<code>"HC0"</code>-<code>"HC5"</code>, <code>"CR0"</code>-<code>"CR3"</code>, <code>"bootstrap"</code> and <code>"jackknife"</code>.
+<code>Glm</code> and <code>lrm</code>: <code>"classical"</code> and <code>"CR0"</code>. The other classes:
+<code>"classical"</code> only, the variance of the fit. See
+<em>Standard errors, degrees of freedom and intervals</em>.</p></dd>
+
+<dt><code>ci_method</code></dt>
+<dd><p><code>"profile"</code> gives the profile-likelihood intervals
+of a <code>glm</code>. The other classes refuse it: a <code>logistf</code> fit already
+shows the profile intervals it computed.</p></dd>
+
+<dt><code>df</code></dt>
+<dd><p><code>Inf</code> or a number, except for <code>logistf</code>, <code>flic</code> and <code>flac</code>,
+which take no <code>df</code>. <code>"residual"</code> for <code>glm</code>, <code>glm.nb</code>, <code>brglmFit</code>
+and <code>Glm</code>; <code>"clusters"</code> for <code>glm</code>, <code>glm.nb</code>, <code>Glm</code> and <code>lrm</code> under a
+variance by clusters.</p></dd>
+
+<dt><code>standardized</code></dt>
+<dd><p><code>glm</code>, <code>glm.nb</code> and <code>brglmFit</code>. The outcome is
+not standardized, except under <code>"pseudo"</code>, which uses the latent
+outcome of a binomial model and gives no value for another family.
+See <em>Standardized coefficients</em> in <code><a href="table_regression.html">table_regression()</a></code>.</p></dd>
+
+<dt><code>nested</code></dt>
+<dd><p><code>glm</code>, <code>glm.nb</code>, <code>Glm</code> and <code>lrm</code>. The added terms are
+tested by a likelihood-ratio chi-square, or by an F when the
+dispersion is estimated, and by a Wald test under a robust <code>vcov</code>.
+See <em>Hierarchical (nested) model comparison</em> in
+<code><a href="table_regression.html">table_regression()</a></code>.</p></dd>
+
+
+</dl></div>
+    <div class="section level2">
     <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
 
-<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>glm</code></td><td><code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">stats::glm()</a></code></td><td>yes</td><td>OR / IRR / RR / MR / HR (link)</td><td>-</td><td>classical, HC0-HC5, CR0-CR3, bootstrap, jackknife</td></tr><tr><td><code>negbin</code></td><td><code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb()</a></code></td><td>yes</td><td>IRR</td><td>-</td><td>classical, HC0-HC5, CR0-CR3, bootstrap, jackknife</td></tr><tr><td><code>brglmFit</code></td><td><code>stats::glm(method = brglm2::brglmFit)</code></td><td>yes</td><td>OR / IRR / RR / MR (link)</td><td>-</td><td>classical</td></tr><tr><td><code>logistf</code></td><td><code><a href="https://rdrr.io/pkg/logistf/man/logistf.html" class="external-link">logistf::logistf()</a></code></td><td>yes</td><td>OR</td><td>-</td><td>classical</td></tr><tr><td><code>flic</code></td><td><code><a href="https://rdrr.io/pkg/logistf/man/flic.html" class="external-link">logistf::flic()</a></code></td><td>no</td><td>OR</td><td>-</td><td>classical</td></tr><tr><td><code>flac</code></td><td><code><a href="https://rdrr.io/pkg/logistf/man/flac.html" class="external-link">logistf::flac()</a></code></td><td>yes</td><td>OR</td><td>-</td><td>classical</td></tr><tr><td><code>glmrob</code></td><td><code><a href="https://rdrr.io/pkg/robustbase/man/glmrob.html" class="external-link">robustbase::glmrob()</a></code></td><td>yes (no for the BY and WBY methods)</td><td>OR / IRR / MR (link)</td><td>-</td><td>classical</td></tr><tr><td><code>Glm</code></td><td><code><a href="https://rdrr.io/pkg/rms/man/Glm.html" class="external-link">rms::Glm()</a></code></td><td>yes</td><td>link-dependent</td><td>-</td><td>classical, CR0 (classical only without x = TRUE, y = TRUE)</td></tr><tr><td><code>lrm</code></td><td><code><a href="https://rdrr.io/pkg/rms/man/lrm.html" class="external-link">rms::lrm()</a></code></td><td>yes (per category for an ordinal outcome)</td><td>OR</td><td>Thresholds (ordinal outcome)</td><td>classical, CR0 (classical only without x = TRUE, y = TRUE)</td></tr></table><p>AME: whether the average-marginal-effects columns are available.
+<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>glm</code></td><td><code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">stats::glm()</a></code></td><td>yes</td><td>OR / IRR / RR / MR / HR (link)</td><td>-</td><td>classical, HC0-HC5, CR0-CR3, bootstrap, jackknife</td></tr><tr><td><code>negbin</code></td><td><code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb()</a></code></td><td>yes</td><td>IRR</td><td>-</td><td>classical, HC0-HC5, CR0-CR3, bootstrap, jackknife</td></tr><tr><td><code>brglmFit</code></td><td><code>stats::glm(method = brglm2::brglmFit)</code></td><td>yes</td><td>OR / IRR / RR / MR / HR (link)</td><td>-</td><td>classical</td></tr><tr><td><code>logistf</code></td><td><code><a href="https://rdrr.io/pkg/logistf/man/logistf.html" class="external-link">logistf::logistf()</a></code></td><td>yes</td><td>OR</td><td>-</td><td>classical</td></tr><tr><td><code>flic</code></td><td><code><a href="https://rdrr.io/pkg/logistf/man/flic.html" class="external-link">logistf::flic()</a></code></td><td>no</td><td>OR</td><td>-</td><td>classical</td></tr><tr><td><code>flac</code></td><td><code><a href="https://rdrr.io/pkg/logistf/man/flac.html" class="external-link">logistf::flac()</a></code></td><td>yes</td><td>OR</td><td>-</td><td>classical</td></tr><tr><td><code>glmrob</code></td><td><code><a href="https://rdrr.io/pkg/robustbase/man/glmrob.html" class="external-link">robustbase::glmrob()</a></code></td><td>yes (no for the BY and WBY methods)</td><td>OR / IRR / MR (link)</td><td>-</td><td>classical</td></tr><tr><td><code>Glm</code></td><td><code><a href="https://rdrr.io/pkg/rms/man/Glm.html" class="external-link">rms::Glm()</a></code></td><td>yes</td><td>link-dependent</td><td>-</td><td>classical, CR0 (classical only without x = TRUE, y = TRUE)</td></tr><tr><td><code>lrm</code></td><td><code><a href="https://rdrr.io/pkg/rms/man/lrm.html" class="external-link">rms::lrm()</a></code></td><td>yes (per category for an ordinal outcome)</td><td>OR</td><td>Thresholds (ordinal outcome)</td><td>classical, CR0 (classical only without x = TRUE, y = TRUE)</td></tr></table><p>AME: whether the average-marginal-effects columns are available.
 Exponentiate: what <code>exponentiate = TRUE</code> gives, by link. Blocks: the
 labeled blocks of rows the class adds below its coefficients. vcov: the
 values of <code>vcov</code> the class accepts. The same rows are returned by
@@ -198,43 +235,6 @@ inverse link that is the default of <code><a href="https://rdrr.io/r/stats/famil
 exponential of its coefficients is no ratio. The note names what the
 exponentiated intercept estimates, such as the baseline odds.</p>
     </div>
-    <div class="section level2">
-    <h2 id="values-of-the-shared-arguments">Values of the shared arguments<a class="anchor" aria-label="anchor" href="#values-of-the-shared-arguments"></a></h2>
-
-
-<dl><dt><code>vcov</code>, <code>cluster</code></dt>
-<dd><p><code>glm</code> and <code>glm.nb</code>: <code>"classical"</code>,
-<code>"HC0"</code>-<code>"HC5"</code>, <code>"CR0"</code>-<code>"CR3"</code>, <code>"bootstrap"</code> and <code>"jackknife"</code>.
-<code>Glm</code> and <code>lrm</code>: <code>"classical"</code> and <code>"CR0"</code>. The other classes:
-<code>"classical"</code> only, the variance of the fit. See
-<em>Standard errors, degrees of freedom and intervals</em>.</p></dd>
-
-<dt><code>ci_method</code></dt>
-<dd><p><code>"profile"</code> gives the profile-likelihood intervals
-of a <code>glm</code>. The other classes refuse it: a <code>logistf</code> fit already
-shows the profile intervals it computed.</p></dd>
-
-<dt><code>df</code></dt>
-<dd><p><code>Inf</code> or a number, except for <code>logistf</code>, <code>flic</code> and <code>flac</code>,
-which take no <code>df</code>. <code>"residual"</code> for <code>glm</code>, <code>glm.nb</code>, <code>brglmFit</code>
-and <code>Glm</code>; <code>"clusters"</code> for <code>glm</code>, <code>glm.nb</code>, <code>Glm</code> and <code>lrm</code> under a
-variance by clusters.</p></dd>
-
-<dt><code>standardized</code></dt>
-<dd><p><code>glm</code>, <code>glm.nb</code> and <code>brglmFit</code>. The outcome is
-not standardized, except under <code>"pseudo"</code>, which uses the latent
-outcome of a binomial model and gives no value for another family.
-See <em>Standardized coefficients</em> in <code><a href="table_regression.html">table_regression()</a></code>.</p></dd>
-
-<dt><code>nested</code></dt>
-<dd><p><code>glm</code>, <code>glm.nb</code>, <code>Glm</code> and <code>lrm</code>. The added terms are
-tested by a likelihood-ratio chi-square, or by an F when the
-dispersion is estimated, and by a Wald test under a robust <code>vcov</code>.
-See <em>Hierarchical (nested) model comparison</em> in
-<code><a href="table_regression.html">table_regression()</a></code>.</p></dd>
-
-
-</dl></div>
     <div class="section level2">
     <h2 id="standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals<a class="anchor" aria-label="anchor" href="#standard-errors-degrees-of-freedom-and-intervals"></a></h2>
 

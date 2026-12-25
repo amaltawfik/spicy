@@ -142,41 +142,7 @@ documented in <code><a href="table_regression.html">table_regression()</a></code
 models are listed below.</p>
     </div>
     <div class="section level2">
-    <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
-
-<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>lm</code></td><td><code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">stats::lm()</a></code></td><td>yes</td><td>-</td><td>-</td><td>classical, HC0-HC5, CR0-CR3, CR1S, bootstrap, jackknife</td></tr><tr><td><code>rlm</code></td><td><code><a href="https://rdrr.io/pkg/MASS/man/rlm.html" class="external-link">MASS::rlm()</a></code></td><td>yes</td><td>-</td><td>-</td><td>classical</td></tr><tr><td><code>lmrob</code></td><td><code><a href="https://rdrr.io/pkg/robustbase/man/lmrob.html" class="external-link">robustbase::lmrob()</a></code></td><td>yes</td><td>-</td><td>-</td><td>classical</td></tr><tr><td><code>ols</code></td><td><code><a href="https://rdrr.io/pkg/rms/man/ols.html" class="external-link">rms::ols()</a></code></td><td>yes</td><td>-</td><td>-</td><td>classical, CR0 (classical only without x = TRUE, y = TRUE)</td></tr><tr><td><code>lm_robust</code></td><td><code><a href="https://declaredesign.org/r/estimatr/reference/lm_robust.html" class="external-link">estimatr::lm_robust()</a></code></td><td>yes</td><td>-</td><td>-</td><td>classical (the fit's own)</td></tr></table><p>AME: whether the average-marginal-effects columns are available.
-Exponentiate: what <code>exponentiate = TRUE</code> gives. Blocks: the labeled
-blocks of rows the class adds below its coefficients. vcov: the values
-of <code>vcov</code> the class accepts. The same rows are returned by
-<code>subset(table_regression_models(), family == "Linear")</code>.</p>
-    </div>
-    <div class="section level2">
-    <h2 id="what-the-table-shows">What the table shows<a class="anchor" aria-label="anchor" href="#what-the-table-shows"></a></h2>
-
-
-<p><strong>Coefficient rows.</strong> One row per coefficient, in the unit of the
-outcome. A factor, a character or a logical predictor has a header row,
-its reference level and one row per other level (see <code>factor_layout</code>
-and <code>reference_style</code> in <code><a href="table_regression.html">table_regression()</a></code>). An ordered factor under
-R's default contrasts shows its polynomial trends (<code>.L</code>, <code>.Q</code>), and
-the note says so.</p>
-<p><strong>Term tests</strong> (<code>lm</code>). <code>"partial_f"</code> tests each term as a whole, with
-its p-value in <code>"partial_p"</code>. A factor has one test, on its header row.
-<code>partial_type</code> chooses between the Type II and the Type III hypothesis.
-The partial effect sizes <code>"partial_f2"</code>, <code>"partial_eta2"</code> and
-<code>"partial_omega2"</code>, each with an interval, are built on the same
-hypothesis.</p>
-<p><strong>AME.</strong> Available for every class of the family. With a predictor that
-enters linearly and without interaction, the AME equals the coefficient.
-The two differ with a polynomial or an interaction, where the AME gives
-one effect per variable. An ordered factor has one AME per level against
-the first, beside its trends.</p>
-<p><strong>Collinearity.</strong> <code>"vif"</code> gives the variance inflation factor of each
-term, whatever <code>vcov</code>. See <a href="table_regression_tokens.html">table_regression_tokens</a>.</p>
-<p><strong>Fit statistics.</strong> See <em>Fit statistics</em> below.</p>
-    </div>
-    <div class="section level2">
-    <h2 id="values-of-the-shared-arguments">Values of the shared arguments<a class="anchor" aria-label="anchor" href="#values-of-the-shared-arguments"></a></h2>
+    <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
 <dl><dt><code>vcov</code>, <code>cluster</code></dt>
@@ -212,6 +178,40 @@ logit model, <code>TRUE</code> applies to the logit alone.</p></dd>
 
 </dl></div>
     <div class="section level2">
+    <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
+
+<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>lm</code></td><td><code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">stats::lm()</a></code></td><td>yes</td><td>-</td><td>-</td><td>classical, HC0-HC5, CR0-CR3, CR1S, bootstrap, jackknife</td></tr><tr><td><code>rlm</code></td><td><code><a href="https://rdrr.io/pkg/MASS/man/rlm.html" class="external-link">MASS::rlm()</a></code></td><td>yes</td><td>-</td><td>-</td><td>classical</td></tr><tr><td><code>lmrob</code></td><td><code><a href="https://rdrr.io/pkg/robustbase/man/lmrob.html" class="external-link">robustbase::lmrob()</a></code></td><td>yes</td><td>-</td><td>-</td><td>classical</td></tr><tr><td><code>ols</code></td><td><code><a href="https://rdrr.io/pkg/rms/man/ols.html" class="external-link">rms::ols()</a></code></td><td>yes</td><td>-</td><td>-</td><td>classical, CR0 (classical only without x = TRUE, y = TRUE)</td></tr><tr><td><code>lm_robust</code></td><td><code><a href="https://declaredesign.org/r/estimatr/reference/lm_robust.html" class="external-link">estimatr::lm_robust()</a></code></td><td>yes</td><td>-</td><td>-</td><td>classical (the fit's own)</td></tr></table><p>AME: whether the average-marginal-effects columns are available.
+Exponentiate: what <code>exponentiate = TRUE</code> gives. Blocks: the labeled
+blocks of rows the class adds below its coefficients. vcov: the values
+of <code>vcov</code> the class accepts. The same rows are returned by
+<code>subset(table_regression_models(), family == "Linear")</code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="what-the-table-shows">What the table shows<a class="anchor" aria-label="anchor" href="#what-the-table-shows"></a></h2>
+
+
+<p><strong>Coefficient rows.</strong> One row per coefficient, in the unit of the
+outcome. A factor, a character or a logical predictor has a header row,
+its reference level and one row per other level (see <code>factor_layout</code>
+and <code>reference_style</code> in <code><a href="table_regression.html">table_regression()</a></code>). An ordered factor under
+R's default contrasts shows its polynomial trends (<code>.L</code>, <code>.Q</code>), and
+the note says so.</p>
+<p><strong>Term tests</strong> (<code>lm</code>). <code>"partial_f"</code> tests each term as a whole, with
+its p-value in <code>"partial_p"</code>. A factor has one test, on its header row.
+<code>partial_type</code> chooses between the Type II and the Type III hypothesis.
+The partial effect sizes <code>"partial_f2"</code>, <code>"partial_eta2"</code> and
+<code>"partial_omega2"</code>, each with an interval, are built on the same
+hypothesis.</p>
+<p><strong>AME.</strong> Available for every class of the family. With a predictor that
+enters linearly and without interaction, the AME equals the coefficient.
+The two differ with a polynomial or an interaction, where the AME gives
+one effect per variable. An ordered factor has one AME per level against
+the first, beside its trends.</p>
+<p><strong>Collinearity.</strong> <code>"vif"</code> gives the variance inflation factor of each
+term, whatever <code>vcov</code>. See <a href="table_regression_tokens.html">table_regression_tokens</a>.</p>
+<p><strong>Fit statistics.</strong> See <em>Fit statistics</em> below.</p>
+    </div>
+    <div class="section level2">
     <h2 id="standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals<a class="anchor" aria-label="anchor" href="#standard-errors-degrees-of-freedom-and-intervals"></a></h2>
 
 
@@ -231,10 +231,10 @@ by z, <code>lmrob</code> and <code>ols</code> by t on the residual df.</p>
 <p><code>"CR1S"</code> is the full Stata <code>regress, vce(cluster)</code> convention: the CR1S
 small-sample scaling (equal to <code><a href="https://zeileis.codeberg.page/sandwich/reference/vcovCL.html" class="external-link">sandwich::vcovCL()</a></code> with
 <code>type = "HC1"</code>) with <code>t(G - 1)</code> inference for the coefficients and the
-AME alike. Use it to reproduce Stata tables; <code>"CR2"</code> (Bell-McCaffrey,
-Satterthwaite df) remains the recommended modern choice. <code><a href="https://rdrr.io/pkg/AER/man/ivreg.html" class="external-link">AER::ivreg()</a></code>
-and <code><a href="https://rdrr.io/pkg/plm/man/plm.html" class="external-link">plm::plm()</a></code> take it too (see <a href="table_regression_iv.html">table_regression_iv</a> and
-<a href="table_regression_panel.html">table_regression_panel</a>).</p>
+AME alike. Use it to reproduce Stata tables; <code>"CR2"</code> (Bell &amp; McCaffrey
+2002, Satterthwaite df) remains the recommended modern choice.
+<code><a href="https://rdrr.io/pkg/AER/man/ivreg.html" class="external-link">AER::ivreg()</a></code> and <code><a href="https://rdrr.io/pkg/plm/man/plm.html" class="external-link">plm::plm()</a></code> take it too (see <a href="table_regression_iv.html">table_regression_iv</a>
+and <a href="table_regression_panel.html">table_regression_panel</a>).</p>
     </div>
     <div class="section level2">
     <h2 id="hierarchical-comparison">Hierarchical comparison<a class="anchor" aria-label="anchor" href="#hierarchical-comparison"></a></h2>
@@ -351,7 +351,10 @@ tests and <code>standardized</code>.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Koller, M. &amp; Stahel, W.A. (2011). Sharpening Wald-type inference in
+    <p>Bell, R.M. &amp; McCaffrey, D.F. (2002). Bias reduction in standard
+errors for linear regression with multi-stage samples. <em>Survey
+Methodology</em>, 28(2), 169-181.</p>
+<p>Koller, M. &amp; Stahel, W.A. (2011). Sharpening Wald-type inference in
 robust regression for small samples. <em>Computational Statistics &amp; Data
 Analysis</em>, 55(8), 2504-2515. <a href="https://doi.org/10.1016/j.csda.2011.02.014" class="external-link">doi:10.1016/j.csda.2011.02.014</a></p>
 <p>Pustejovsky, J.E. &amp; Tipton, E. (2018). Small-sample methods for

@@ -23,32 +23,7 @@ The other arguments are documented in
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md);
 the values they take for beta regressions are listed below.
 
-## Engines
-
-|  |  |  |  |  |  |
-|----|----|----|----|----|----|
-| Class | Engine | AME | Exponentiate | Blocks | vcov |
-| `betareg` | [`betareg::betareg()`](https://rdrr.io/pkg/betareg/man/betareg.html) | yes | OR (mean link) | Precision (y ~ x \| z) | classical, CR1 |
-
-AME: whether the average-marginal-effects columns are available.
-Exponentiate: what `exponentiate = TRUE` gives. Blocks: the labeled
-blocks of rows the class adds below its coefficients. vcov: the values
-of `vcov` the class accepts. The same row is returned by
-`subset(table_regression_models(), family == "Beta regression")`.
-
-## What the table shows
-
-**Coefficient rows.** One row per coefficient of the mean.
-
-**Precision.** A constant precision is the `phi` row of the fit
-statistics. The coefficients of a precision model are the rows of a
-`Precision` block, on the scale of its link (log by default), and the
-note names the scale.
-
-**AME.** On the scale of the outcome: a change in the expected
-proportion.
-
-## Values of the shared arguments
+## Arguments
 
 - `show_components`:
 
@@ -77,6 +52,31 @@ proportion.
 - `ci_method`:
 
   `"wald"` only.
+
+## Engines
+
+|  |  |  |  |  |  |
+|----|----|----|----|----|----|
+| Class | Engine | AME | Exponentiate | Blocks | vcov |
+| `betareg` | [`betareg::betareg()`](https://rdrr.io/pkg/betareg/man/betareg.html) | yes | OR (mean link) | Precision (y ~ x \| z) | classical, CR1 |
+
+AME: whether the average-marginal-effects columns are available.
+Exponentiate: what `exponentiate = TRUE` gives. Blocks: the labeled
+blocks of rows the class adds below its coefficients. vcov: the values
+of `vcov` the class accepts. The same row is returned by
+`subset(table_regression_models(), family == "Beta regression")`.
+
+## What the table shows
+
+**Coefficient rows.** One row per coefficient of the mean.
+
+**Precision.** A constant precision is the `phi` row of the fit
+statistics. The coefficients of a precision model are the rows of a
+`Precision` block, on the scale of its link (log by default), and the
+note names the scale.
+
+**AME.** On the scale of the outcome: a change in the expected
+proportion.
 
 ## Standard errors, degrees of freedom and intervals
 

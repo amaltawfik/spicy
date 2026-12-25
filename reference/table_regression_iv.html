@@ -116,30 +116,7 @@ documented in <code><a href="table_regression.html">table_regression()</a></code
 instrumental-variable models are listed below.</p>
     </div>
     <div class="section level2">
-    <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
-
-<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>ivreg</code></td><td><code><a href="https://rdrr.io/pkg/AER/man/ivreg.html" class="external-link">AER::ivreg()</a></code></td><td>yes</td><td>-</td><td>-</td><td>classical, HC0, HC1, CR0-CR3, CR1S</td></tr><tr><td><code>iv_robust</code></td><td><code><a href="https://declaredesign.org/r/estimatr/reference/iv_robust.html" class="external-link">estimatr::iv_robust()</a></code></td><td>yes</td><td>-</td><td>-</td><td>classical (the fit's own)</td></tr></table><p>AME: whether the average-marginal-effects columns are available.
-Exponentiate: what <code>exponentiate = TRUE</code> gives. Blocks: the labeled
-blocks of rows the class adds below its coefficients. vcov: the values
-of <code>vcov</code> the class accepts. The same rows are returned by
-<code>subset(table_regression_models(), family == "Instrumental variables")</code>.</p>
-    </div>
-    <div class="section level2">
-    <h2 id="what-the-table-shows">What the table shows<a class="anchor" aria-label="anchor" href="#what-the-table-shows"></a></h2>
-
-
-<p><strong>Coefficient rows.</strong> One row per coefficient, with the standard errors
-an <code>iv_robust</code> fit carries or, for <code>ivreg</code>, those of the <code>vcov</code>
-requested. The note names the estimator.</p>
-<p><strong>Fixed effects.</strong> An <code>iv_robust</code> fit built with <code>fixed_effects =</code>
-discloses its absorbed fixed effects as a <code>Fixed effects:</code> block at the
-top of the fit statistics: one Yes / No row per factor, blank for the
-models without the concept in a mixed table. The block is on by default
-(<code>"fixed_effects"</code> in <code>show_fit_stats</code>).</p>
-<p><strong>Fit statistics.</strong> See <em>Fit statistics</em> below.</p>
-    </div>
-    <div class="section level2">
-    <h2 id="values-of-the-shared-arguments">Values of the shared arguments<a class="anchor" aria-label="anchor" href="#values-of-the-shared-arguments"></a></h2>
+    <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
 <dl><dt><code>vcov</code>, <code>cluster</code></dt>
@@ -166,6 +143,29 @@ statistics</em>.</p></dd>
 
 
 </dl></div>
+    <div class="section level2">
+    <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
+
+<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>ivreg</code></td><td><code><a href="https://rdrr.io/pkg/AER/man/ivreg.html" class="external-link">AER::ivreg()</a></code></td><td>yes</td><td>-</td><td>-</td><td>classical, HC0, HC1, CR0-CR3, CR1S</td></tr><tr><td><code>iv_robust</code></td><td><code><a href="https://declaredesign.org/r/estimatr/reference/iv_robust.html" class="external-link">estimatr::iv_robust()</a></code></td><td>yes</td><td>-</td><td>-</td><td>classical (the fit's own)</td></tr></table><p>AME: whether the average-marginal-effects columns are available.
+Exponentiate: what <code>exponentiate = TRUE</code> gives. Blocks: the labeled
+blocks of rows the class adds below its coefficients. vcov: the values
+of <code>vcov</code> the class accepts. The same rows are returned by
+<code>subset(table_regression_models(), family == "Instrumental variables")</code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="what-the-table-shows">What the table shows<a class="anchor" aria-label="anchor" href="#what-the-table-shows"></a></h2>
+
+
+<p><strong>Coefficient rows.</strong> One row per coefficient, with the standard errors
+an <code>iv_robust</code> fit carries or, for <code>ivreg</code>, those of the <code>vcov</code>
+requested. The note names the estimator.</p>
+<p><strong>Fixed effects.</strong> An <code>iv_robust</code> fit built with <code>fixed_effects =</code>
+discloses its absorbed fixed effects as a <code>Fixed effects:</code> block at the
+top of the fit statistics: one Yes / No row per factor, blank for the
+models without the concept in a mixed table. The block is on by default
+(<code>"fixed_effects"</code> in <code>show_fit_stats</code>).</p>
+<p><strong>Fit statistics.</strong> See <em>Fit statistics</em> below.</p>
+    </div>
     <div class="section level2">
     <h2 id="standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals<a class="anchor" aria-label="anchor" href="#standard-errors-degrees-of-freedom-and-intervals"></a></h2>
 

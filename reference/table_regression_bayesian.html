@@ -117,35 +117,7 @@ documented in <code><a href="table_regression.html">table_regression()</a></code
 models are listed below.</p>
     </div>
     <div class="section level2">
-    <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
-
-<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>stanreg</code></td><td><code><a href="https://mc-stan.org/rstanarm/reference/stan_glm.html" class="external-link">rstanarm::stan_glm()</a></code>, <code><a href="https://mc-stan.org/rstanarm/reference/stan_glmer.html" class="external-link">rstanarm::stan_glmer()</a></code></td><td>yes (draws)</td><td>link-dependent</td><td>Random effects (if multilevel)</td><td>classical (the posterior)</td></tr><tr><td><code>brmsfit</code></td><td><code><a href="https://paulbuerkner.com/brms/reference/brm.html" class="external-link">brms::brm()</a></code></td><td>yes (draws)</td><td>link-dependent</td><td>Random effects (if multilevel)</td><td>classical (the posterior)</td></tr></table><p>AME: whether the average-marginal-effects columns are available;
-<code>yes (draws)</code> means the effect is computed per posterior draw. Exponentiate:
-what <code>exponentiate = TRUE</code> gives. Blocks: the labeled blocks of rows the
-class adds below its coefficients. vcov: the values of <code>vcov</code> the class
-accepts. The same rows are returned by
-<code>subset(table_regression_models(), family == "Bayesian")</code>.</p>
-    </div>
-    <div class="section level2">
-    <h2 id="what-the-table-shows">What the table shows<a class="anchor" aria-label="anchor" href="#what-the-table-shows"></a></h2>
-
-
-<p><strong>Coefficient rows.</strong> <code>B</code> is the posterior median, <code>SE</code> the posterior
-MAD SD, and the interval an equal-tailed credible interval (header
-<code>95% CrI</code>). See <em>Posterior summaries and intervals</em>.</p>
-<p><strong>Random-effects rows.</strong> Multilevel fits (<code>stan_glmer</code>, <code>brm</code> with
-grouping terms) report their random effects as a block: the posterior
-median SD and credible interval of each component, from the draws, with
-no likelihood-ratio line in the note.</p>
-<p><strong>AME.</strong> Draws-native: <code><a href="https://rdrr.io/pkg/marginaleffects/man/slopes.html" class="external-link">marginaleffects::avg_slopes()</a></code> computes the
-marginal effects per posterior draw, and the table reports their
-posterior median, MAD SD and credible interval (equal-tailed or HDI, as
-<code>ci_method</code> says).</p>
-<p><strong>Fit statistics.</strong> By default, <code>n</code> and the Bayesian R-squared; see
-<em>Fit statistics</em>.</p>
-    </div>
-    <div class="section level2">
-    <h2 id="values-of-the-shared-arguments">Values of the shared arguments<a class="anchor" aria-label="anchor" href="#values-of-the-shared-arguments"></a></h2>
+    <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
 <dl><dt><code>ci_method</code></dt>
@@ -198,6 +170,34 @@ with group-level terms instead.</p></dd>
 
 
 </dl></div>
+    <div class="section level2">
+    <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
+
+<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>stanreg</code></td><td><code><a href="https://mc-stan.org/rstanarm/reference/stan_glm.html" class="external-link">rstanarm::stan_glm()</a></code>, <code><a href="https://mc-stan.org/rstanarm/reference/stan_glmer.html" class="external-link">rstanarm::stan_glmer()</a></code></td><td>yes (draws)</td><td>link-dependent</td><td>Random effects (if multilevel)</td><td>classical (the posterior)</td></tr><tr><td><code>brmsfit</code></td><td><code><a href="https://paulbuerkner.com/brms/reference/brm.html" class="external-link">brms::brm()</a></code></td><td>yes (draws)</td><td>link-dependent</td><td>Random effects (if multilevel)</td><td>classical (the posterior)</td></tr></table><p>AME: whether the average-marginal-effects columns are available;
+<code>yes (draws)</code> means the effect is computed per posterior draw. Exponentiate:
+what <code>exponentiate = TRUE</code> gives. Blocks: the labeled blocks of rows the
+class adds below its coefficients. vcov: the values of <code>vcov</code> the class
+accepts. The same rows are returned by
+<code>subset(table_regression_models(), family == "Bayesian")</code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="what-the-table-shows">What the table shows<a class="anchor" aria-label="anchor" href="#what-the-table-shows"></a></h2>
+
+
+<p><strong>Coefficient rows.</strong> <code>B</code> is the posterior median, <code>SE</code> the posterior
+MAD SD, and the interval an equal-tailed credible interval (header
+<code>95% CrI</code>). See <em>Posterior summaries and intervals</em>.</p>
+<p><strong>Random-effects rows.</strong> Multilevel fits (<code>stan_glmer</code>, <code>brm</code> with
+grouping terms) report their random effects as a block: the posterior
+median SD and credible interval of each component, from the draws, with
+no likelihood-ratio line in the note.</p>
+<p><strong>AME.</strong> Draws-native: <code><a href="https://rdrr.io/pkg/marginaleffects/man/slopes.html" class="external-link">marginaleffects::avg_slopes()</a></code> computes the
+marginal effects per posterior draw, and the table reports their
+posterior median, MAD SD and credible interval (equal-tailed or HDI, as
+<code>ci_method</code> says).</p>
+<p><strong>Fit statistics.</strong> By default, <code>n</code> and the Bayesian R-squared; see
+<em>Fit statistics</em>.</p>
+    </div>
     <div class="section level2">
     <h2 id="posterior-summaries-and-intervals">Posterior summaries and intervals<a class="anchor" aria-label="anchor" href="#posterior-summaries-and-intervals"></a></h2>
 

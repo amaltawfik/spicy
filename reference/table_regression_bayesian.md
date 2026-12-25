@@ -26,42 +26,7 @@ documented in
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md);
 the values they take for Bayesian models are listed below.
 
-## Engines
-
-|  |  |  |  |  |  |
-|----|----|----|----|----|----|
-| Class | Engine | AME | Exponentiate | Blocks | vcov |
-| `stanreg` | [`rstanarm::stan_glm()`](https://mc-stan.org/rstanarm/reference/stan_glm.html), [`rstanarm::stan_glmer()`](https://mc-stan.org/rstanarm/reference/stan_glmer.html) | yes (draws) | link-dependent | Random effects (if multilevel) | classical (the posterior) |
-| `brmsfit` | [`brms::brm()`](https://paulbuerkner.com/brms/reference/brm.html) | yes (draws) | link-dependent | Random effects (if multilevel) | classical (the posterior) |
-
-AME: whether the average-marginal-effects columns are available;
-`yes (draws)` means the effect is computed per posterior draw.
-Exponentiate: what `exponentiate = TRUE` gives. Blocks: the labeled
-blocks of rows the class adds below its coefficients. vcov: the values
-of `vcov` the class accepts. The same rows are returned by
-`subset(table_regression_models(), family == "Bayesian")`.
-
-## What the table shows
-
-**Coefficient rows.** `B` is the posterior median, `SE` the posterior
-MAD SD, and the interval an equal-tailed credible interval (header
-`95% CrI`). See *Posterior summaries and intervals*.
-
-**Random-effects rows.** Multilevel fits (`stan_glmer`, `brm` with
-grouping terms) report their random effects as a block: the posterior
-median SD and credible interval of each component, from the draws, with
-no likelihood-ratio line in the note.
-
-**AME.** Draws-native:
-[`marginaleffects::avg_slopes()`](https://rdrr.io/pkg/marginaleffects/man/slopes.html)
-computes the marginal effects per posterior draw, and the table reports
-their posterior median, MAD SD and credible interval (equal-tailed or
-HDI, as `ci_method` says).
-
-**Fit statistics.** By default, `n` and the Bayesian R-squared; see *Fit
-statistics*.
-
-## Values of the shared arguments
+## Arguments
 
 - `ci_method`:
 
@@ -113,6 +78,41 @@ statistics*.
 
   `"classical"` only: the displayed uncertainty comes from the posterior
   draws. Model the clustering with group-level terms instead.
+
+## Engines
+
+|  |  |  |  |  |  |
+|----|----|----|----|----|----|
+| Class | Engine | AME | Exponentiate | Blocks | vcov |
+| `stanreg` | [`rstanarm::stan_glm()`](https://mc-stan.org/rstanarm/reference/stan_glm.html), [`rstanarm::stan_glmer()`](https://mc-stan.org/rstanarm/reference/stan_glmer.html) | yes (draws) | link-dependent | Random effects (if multilevel) | classical (the posterior) |
+| `brmsfit` | [`brms::brm()`](https://paulbuerkner.com/brms/reference/brm.html) | yes (draws) | link-dependent | Random effects (if multilevel) | classical (the posterior) |
+
+AME: whether the average-marginal-effects columns are available;
+`yes (draws)` means the effect is computed per posterior draw.
+Exponentiate: what `exponentiate = TRUE` gives. Blocks: the labeled
+blocks of rows the class adds below its coefficients. vcov: the values
+of `vcov` the class accepts. The same rows are returned by
+`subset(table_regression_models(), family == "Bayesian")`.
+
+## What the table shows
+
+**Coefficient rows.** `B` is the posterior median, `SE` the posterior
+MAD SD, and the interval an equal-tailed credible interval (header
+`95% CrI`). See *Posterior summaries and intervals*.
+
+**Random-effects rows.** Multilevel fits (`stan_glmer`, `brm` with
+grouping terms) report their random effects as a block: the posterior
+median SD and credible interval of each component, from the draws, with
+no likelihood-ratio line in the note.
+
+**AME.** Draws-native:
+[`marginaleffects::avg_slopes()`](https://rdrr.io/pkg/marginaleffects/man/slopes.html)
+computes the marginal effects per posterior draw, and the table reports
+their posterior median, MAD SD and credible interval (equal-tailed or
+HDI, as `ci_method` says).
+
+**Fit statistics.** By default, `n` and the Bayesian R-squared; see *Fit
+statistics*.
 
 ## Posterior summaries and intervals
 

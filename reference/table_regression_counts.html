@@ -120,6 +120,39 @@ their dispersion rows are described below.</p>
 they take for count models are listed below.</p>
     </div>
     <div class="section level2">
+    <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
+
+
+<dl><dt><code>show_components</code></dt>
+<dd><p>Logical. <code>TRUE</code> (default) displays the
+zero-inflation, zero-hurdle and dispersion components as labeled
+blocks of rows below the count coefficients. <code>FALSE</code> omits the
+blocks; the title still names the model type. The argument also
+governs the <code>Scale effects</code> block of an <code><a href="https://rdrr.io/pkg/ordinal/man/clm.html" class="external-link">ordinal::clm()</a></code> fit
+(<a href="table_regression_ordinal.html">table_regression_ordinal</a>).</p></dd>
+
+
+</dl><p>The arguments shared with other classes take these values for count
+models:</p><dl><dt><code>exponentiate</code></dt>
+<dd><p>Rate ratios for the count rows. A zero
+component is exponentiated only when its link makes the result an
+odds ratio (the logit zero components). Probit, cauchit and cloglog
+zero links, and count-type hurdle zero parts, stay on the link
+scale, and the note says so.</p></dd>
+
+<dt><code>vcov</code>, <code>cluster</code></dt>
+<dd><p>Poisson and geometric <code>zeroinfl</code> and
+<code>hurdle</code> fits: <code>"classical"</code> and <code>"CR1"</code>. A fit with a
+negative-binomial part: <code>"classical"</code> only. <code>glmmTMB</code>: <code>"classical"</code>,
+<code>"CR0"</code> and <code>"CR1"</code>. See <em>Standard errors, degrees of freedom and
+intervals</em>.</p></dd>
+
+<dt><code>show_fit_stats</code></dt>
+<dd><p>The dispersion rows below.</p></dd>
+
+
+</dl></div>
+    <div class="section level2">
     <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
 
 <table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>zeroinfl</code></td><td><code><a href="https://rdrr.io/pkg/pscl/man/zeroinfl.html" class="external-link">pscl::zeroinfl()</a></code></td><td>yes (combined response)</td><td>IRR (count) + OR (logit zero part)</td><td>Zero-inflation</td><td>classical, CR1 (classical only for a negative-binomial part)</td></tr><tr><td><code>hurdle</code></td><td><code><a href="https://rdrr.io/pkg/pscl/man/hurdle.html" class="external-link">pscl::hurdle()</a></code></td><td>yes (combined response)</td><td>IRR (count) + OR (logit zero part)</td><td>Zero hurdle</td><td>classical, CR1 (classical only for a negative-binomial part)</td></tr></table><p>AME: whether the average-marginal-effects columns are available; the
@@ -158,39 +191,6 @@ count and zero processes, computed by <code><a href="https://rdrr.io/pkg/margina
 the full model. The zero-component rows carry no AME of their own,
 since the combined effect includes them.</p>
     </div>
-    <div class="section level2">
-    <h2 id="arguments-for-this-family">Arguments for this family<a class="anchor" aria-label="anchor" href="#arguments-for-this-family"></a></h2>
-
-
-<dl><dt><code>show_components</code></dt>
-<dd><p>Logical. <code>TRUE</code> (default) displays the
-zero-inflation, zero-hurdle and dispersion components as labeled
-blocks of rows below the count coefficients. <code>FALSE</code> omits the
-blocks; the title still names the model type. The argument also
-governs the <code>Scale effects</code> block of an <code><a href="https://rdrr.io/pkg/ordinal/man/clm.html" class="external-link">ordinal::clm()</a></code> fit
-(<a href="table_regression_ordinal.html">table_regression_ordinal</a>).</p></dd>
-
-
-</dl><p>The arguments shared with other classes take these values for count
-models:</p><dl><dt><code>exponentiate</code></dt>
-<dd><p>Rate ratios for the count rows. A zero
-component is exponentiated only when its link makes the result an
-odds ratio (the logit zero components). Probit, cauchit and cloglog
-zero links, and count-type hurdle zero parts, stay on the link
-scale, and the note says so.</p></dd>
-
-<dt><code>vcov</code>, <code>cluster</code></dt>
-<dd><p>Poisson and geometric <code>zeroinfl</code> and
-<code>hurdle</code> fits: <code>"classical"</code> and <code>"CR1"</code>. A fit with a
-negative-binomial part: <code>"classical"</code> only. <code>glmmTMB</code>: <code>"classical"</code>,
-<code>"CR0"</code> and <code>"CR1"</code>. See <em>Standard errors, degrees of freedom and
-intervals</em>.</p></dd>
-
-<dt><code>show_fit_stats</code></dt>
-<dd><p>The dispersion rows below.</p></dd>
-
-
-</dl></div>
     <div class="section level2">
     <h2 id="standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals<a class="anchor" aria-label="anchor" href="#standard-errors-degrees-of-freedom-and-intervals"></a></h2>
 

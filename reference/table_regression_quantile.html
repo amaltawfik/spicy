@@ -104,24 +104,7 @@ documented in <code><a href="table_regression.html">table_regression()</a></code
 regressions are listed below.</p>
     </div>
     <div class="section level2">
-    <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
-
-<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>rq</code></td><td><code><a href="https://rdrr.io/pkg/quantreg/man/rq.html" class="external-link">quantreg::rq()</a></code></td><td>yes</td><td>-</td><td>-</td><td>classical (= nid), nid, iid, ker, rank, bootstrap</td></tr></table><p>AME: whether the average-marginal-effects columns are available.
-Exponentiate: what <code>exponentiate = TRUE</code> gives. Blocks: the labeled
-blocks of rows the class adds below its coefficients. vcov: the values
-of <code>vcov</code> the class accepts. The same rows are returned by
-<code>subset(table_regression_models(), family == "Quantile")</code>.</p>
-    </div>
-    <div class="section level2">
-    <h2 id="what-the-table-shows">What the table shows<a class="anchor" aria-label="anchor" href="#what-the-table-shows"></a></h2>
-
-
-<p>One row per coefficient, with the standard errors of the <code>vcov</code>
-requested. The title gives the quantile and the note names the
-estimator.</p>
-    </div>
-    <div class="section level2">
-    <h2 id="values-of-the-shared-arguments">Values of the shared arguments<a class="anchor" aria-label="anchor" href="#values-of-the-shared-arguments"></a></h2>
+    <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
 <dl><dt><code>vcov</code>, <code>cluster</code></dt>
@@ -146,6 +129,23 @@ cluster bootstrap. Refused under <code>vcov = "rank"</code>.</p></dd>
 
 
 </dl></div>
+    <div class="section level2">
+    <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
+
+<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>rq</code></td><td><code><a href="https://rdrr.io/pkg/quantreg/man/rq.html" class="external-link">quantreg::rq()</a></code></td><td>yes</td><td>-</td><td>-</td><td>classical (= nid), nid, iid, ker, rank, bootstrap</td></tr></table><p>AME: whether the average-marginal-effects columns are available.
+Exponentiate: what <code>exponentiate = TRUE</code> gives. Blocks: the labeled
+blocks of rows the class adds below its coefficients. vcov: the values
+of <code>vcov</code> the class accepts. The same rows are returned by
+<code>subset(table_regression_models(), family == "Quantile")</code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="what-the-table-shows">What the table shows<a class="anchor" aria-label="anchor" href="#what-the-table-shows"></a></h2>
+
+
+<p>One row per coefficient, with the standard errors of the <code>vcov</code>
+requested. The title gives the quantile and the note names the
+estimator.</p>
+    </div>
     <div class="section level2">
     <h2 id="standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals<a class="anchor" aria-label="anchor" href="#standard-errors-degrees-of-freedom-and-intervals"></a></h2>
 

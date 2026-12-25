@@ -116,33 +116,7 @@ documented in <code><a href="table_regression.html">table_regression()</a></code
 survey-design models are listed below.</p>
     </div>
     <div class="section level2">
-    <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
-
-<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>svyglm</code></td><td><code><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="external-link">survey::svyglm()</a></code></td><td>yes (design-based)</td><td>OR / IRR</td><td>-</td><td>classical (design-based)</td></tr><tr><td><code>svyolr</code></td><td><code><a href="https://rdrr.io/pkg/survey/man/svyolr.html" class="external-link">survey::svyolr()</a></code></td><td>per category (design-based)</td><td>OR (logit)</td><td>Thresholds</td><td>classical (design-based)</td></tr><tr><td><code>svycoxph</code></td><td><code><a href="https://rdrr.io/pkg/survey/man/svycoxph.html" class="external-link">survey::svycoxph()</a></code></td><td>no</td><td>HR</td><td>-</td><td>classical (design-based)</td></tr></table><p>AME: whether the average-marginal-effects columns are available.
-Exponentiate: what <code>exponentiate = TRUE</code> gives. Blocks: the labeled
-blocks of rows the class adds below its coefficients. vcov: the values
-of <code>vcov</code> the class accepts. The same rows are
-returned by
-<code>subset(table_regression_models(), family == "Survey-weighted")</code>.</p>
-    </div>
-    <div class="section level2">
-    <h2 id="what-the-table-shows">What the table shows<a class="anchor" aria-label="anchor" href="#what-the-table-shows"></a></h2>
-
-
-<p><strong>Coefficient rows.</strong> One row per coefficient, as for the matching
-model without a design: <code>svyglm</code> as <code>glm</code>, <code>svyolr</code> as <code><a href="https://rdrr.io/pkg/MASS/man/polr.html" class="external-link">MASS::polr()</a></code>
-(with its <code>Thresholds</code> block, <a href="table_regression_ordinal.html">table_regression_ordinal</a>), <code>svycoxph</code> as
-<code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">survival::coxph()</a></code> (<a href="table_regression_survival.html">table_regression_survival</a>).</p>
-<p><strong>AME.</strong> The Horvitz-Thompson estimator: the mean unit-level effect
-weighted by the sampling weights of the analytic sample, with its
-variance from the delta method on the design vcov. It is tested on the
-same distribution as the coefficient rows. <code>svyolr</code> gives one effect per
-category.</p>
-<p><strong>Counts.</strong> Both are reported: the observed <code>n</code> and the <code>Weighted n</code>
-the estimates describe. <code>svycoxph</code> adds the number of events.</p>
-    </div>
-    <div class="section level2">
-    <h2 id="values-of-the-shared-arguments">Values of the shared arguments<a class="anchor" aria-label="anchor" href="#values-of-the-shared-arguments"></a></h2>
+    <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
 <dl><dt><code>vcov</code>, <code>cluster</code></dt>
@@ -169,6 +143,32 @@ or log link, odds ratios for <code>svyolr</code> (logit), hazard ratios for
 
 
 </dl></div>
+    <div class="section level2">
+    <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
+
+<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>svyglm</code></td><td><code><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="external-link">survey::svyglm()</a></code></td><td>yes (design-based)</td><td>OR / IRR</td><td>-</td><td>classical (design-based)</td></tr><tr><td><code>svyolr</code></td><td><code><a href="https://rdrr.io/pkg/survey/man/svyolr.html" class="external-link">survey::svyolr()</a></code></td><td>per category (design-based)</td><td>OR (logit)</td><td>Thresholds</td><td>classical (design-based)</td></tr><tr><td><code>svycoxph</code></td><td><code><a href="https://rdrr.io/pkg/survey/man/svycoxph.html" class="external-link">survey::svycoxph()</a></code></td><td>no</td><td>HR</td><td>-</td><td>classical (design-based)</td></tr></table><p>AME: whether the average-marginal-effects columns are available.
+Exponentiate: what <code>exponentiate = TRUE</code> gives. Blocks: the labeled
+blocks of rows the class adds below its coefficients. vcov: the values
+of <code>vcov</code> the class accepts. The same rows are
+returned by
+<code>subset(table_regression_models(), family == "Survey-weighted")</code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="what-the-table-shows">What the table shows<a class="anchor" aria-label="anchor" href="#what-the-table-shows"></a></h2>
+
+
+<p><strong>Coefficient rows.</strong> One row per coefficient, as for the matching
+model without a design: <code>svyglm</code> as <code>glm</code>, <code>svyolr</code> as <code><a href="https://rdrr.io/pkg/MASS/man/polr.html" class="external-link">MASS::polr()</a></code>
+(with its <code>Thresholds</code> block, <a href="table_regression_ordinal.html">table_regression_ordinal</a>), <code>svycoxph</code> as
+<code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">survival::coxph()</a></code> (<a href="table_regression_survival.html">table_regression_survival</a>).</p>
+<p><strong>AME.</strong> The Horvitz-Thompson estimator: the mean unit-level effect
+weighted by the sampling weights of the analytic sample, with its
+variance from the delta method on the design vcov. It is tested on the
+same distribution as the coefficient rows. <code>svyolr</code> gives one effect per
+category.</p>
+<p><strong>Counts.</strong> Both are reported: the observed <code>n</code> and the <code>Weighted n</code>
+the estimates describe. <code>svycoxph</code> adds the number of events.</p>
+    </div>
     <div class="section level2">
     <h2 id="standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals<a class="anchor" aria-label="anchor" href="#standard-errors-degrees-of-freedom-and-intervals"></a></h2>
 

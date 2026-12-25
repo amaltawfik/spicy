@@ -123,60 +123,7 @@ from the fitted model. The Cox model of a survey design,
 they take for survival models are listed below.</p>
     </div>
     <div class="section level2">
-    <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
-
-<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>coxph</code></td><td><code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">survival::coxph()</a></code></td><td>RMST / risk diff</td><td>HR</td><td>-</td><td>classical, CR0</td></tr><tr><td><code>survreg</code></td><td><code><a href="https://rdrr.io/pkg/survival/man/survreg.html" class="external-link">survival::survreg()</a></code></td><td>yes + RMST / risk diff</td><td>TR (log-scale distributions)</td><td>-</td><td>classical, CR1</td></tr><tr><td><code>cph</code></td><td><code><a href="https://rdrr.io/pkg/rms/man/cph.html" class="external-link">rms::cph()</a></code></td><td>no</td><td>HR</td><td>-</td><td>classical, CR0 (classical only without x = TRUE, y = TRUE)</td></tr><tr><td><code>flexsurvreg</code></td><td><code><a href="https://chjackson.github.io/flexsurv/reference/flexsurvreg.html" class="external-link">flexsurv::flexsurvreg()</a></code></td><td>no</td><td>TR / HR (dist)</td><td>distribution parameters</td><td>classical</td></tr></table><p>AME: whether the average-marginal-effects columns are available; for
-<code>coxph</code>, the RMST and risk-difference columns stand in their place.
-Exponentiate: what <code>exponentiate = TRUE</code> gives. Blocks: the labeled
-blocks of rows the class adds below its coefficients. vcov: the values
-of <code>vcov</code> the class accepts. The same rows are
-returned by <code>subset(table_regression_models(), family == "Survival")</code>.</p>
-<p>The AME of a Cox model, <code>coxph</code> or <code>cph</code>, is refused: average marginal
-effects on a proportional-hazards fit are on an ambiguous survival or
-hazard scale, with unreliable standard errors. A <code>flexsurvreg</code> fit has
-no AME either: marginaleffects returns one row per time for it, not one
-effect per predictor. Neither <code>cph</code> nor <code>flexsurvreg</code> has the RMST and
-risk-difference columns, which are computed from a <code>coxph</code> or a
-<code>survreg</code> fit.</p>
-    </div>
-    <div class="section level2">
-    <h2 id="what-the-table-shows">What the table shows<a class="anchor" aria-label="anchor" href="#what-the-table-shows"></a></h2>
-
-
-<p><strong>Coefficient rows.</strong> One row per coefficient, on the log-hazard scale
-for a Cox model and on the scale of the survival time (its log for the
-log-scale distributions) for <code>survreg</code>. Under <code>exponentiate = TRUE</code>,
-Cox models give hazard ratios and the log-scale distributions of
-<code>survreg</code> give time ratios. Identity-scale distributions are left
-untouched. The distribution parameters of a <code>flexsurvreg</code> fit render
-as a block of their own.</p>
-<p><strong>Absolute effects.</strong> The RMST difference and the risk difference are
-computed by g-computation (regression standardization): the survival
-curve of every subject is predicted under each level of the predictor,
-the other covariates kept as observed, the curves are averaged, and the
-two standardized curves are integrated up to <code>tau</code> (RMST) or read at
-<code>at_time</code> and complemented (risk). Their standard errors and intervals
-come from a nonparametric bootstrap of <code>boot_n</code> replicates, and a
-weighted fit averages the curves with its weights. What a replicate
-draws follows the inference of the table. When it is grouped (a
-<code>cluster</code> with a robust <code>vcov</code>, or the fit's own <code>cluster</code>), whole
-clusters are drawn with all their rows. Otherwise, integer weights under
-the model variance count subjects, and the subjects the rows stand for
-are drawn, as if the rows were replicated. In every other case rows
-are drawn, each with its weight: so for a <code><a href="https://rdrr.io/pkg/survival/man/survreg.html" class="external-link">survreg()</a></code> fit with
-non-integer weights, the standard errors of the coefficients stay
-those of the model while the bootstrap draws rows. Weights are never
-estimated again, so the uncertainty of weights estimated beforehand
-(propensity scores) is not counted. For
-<code>coxph</code>, the columns are defined for right-censored single-record fits.
-<code><a href="https://rdrr.io/pkg/survival/man/strata.html" class="external-link">strata()</a></code> is supported: standardization keeps each subject's own
-stratum baseline, and the note says so. For <code>survreg</code>, the closed-form
-curves of the AFT model are standardized directly.</p>
-<p><strong>Fit statistics.</strong> By default, <code>n</code>, the number of events and <code>AIC</code> for
-Cox fits; see <em>Fit statistics</em> below.</p>
-    </div>
-    <div class="section level2">
-    <h2 id="arguments-for-this-family">Arguments for this family<a class="anchor" aria-label="anchor" href="#arguments-for-this-family"></a></h2>
+    <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
 <dl><dt><code>tau</code></dt>
@@ -229,6 +176,59 @@ the Cox models. See <em>Fit statistics</em>.</p></dd>
 
 
 </dl></div>
+    <div class="section level2">
+    <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
+
+<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>coxph</code></td><td><code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">survival::coxph()</a></code></td><td>RMST / risk diff</td><td>HR</td><td>-</td><td>classical, CR0</td></tr><tr><td><code>survreg</code></td><td><code><a href="https://rdrr.io/pkg/survival/man/survreg.html" class="external-link">survival::survreg()</a></code></td><td>yes + RMST / risk diff</td><td>TR (log-scale distributions)</td><td>-</td><td>classical, CR1</td></tr><tr><td><code>cph</code></td><td><code><a href="https://rdrr.io/pkg/rms/man/cph.html" class="external-link">rms::cph()</a></code></td><td>no</td><td>HR</td><td>-</td><td>classical, CR0 (classical only without x = TRUE, y = TRUE)</td></tr><tr><td><code>flexsurvreg</code></td><td><code><a href="https://chjackson.github.io/flexsurv/reference/flexsurvreg.html" class="external-link">flexsurv::flexsurvreg()</a></code></td><td>no</td><td>TR / HR (dist)</td><td>distribution parameters</td><td>classical</td></tr></table><p>AME: whether the average-marginal-effects columns are available; for
+<code>coxph</code>, the RMST and risk-difference columns stand in their place.
+Exponentiate: what <code>exponentiate = TRUE</code> gives. Blocks: the labeled
+blocks of rows the class adds below its coefficients. vcov: the values
+of <code>vcov</code> the class accepts. The same rows are
+returned by <code>subset(table_regression_models(), family == "Survival")</code>.</p>
+<p>The AME of a Cox model, <code>coxph</code> or <code>cph</code>, is refused: average marginal
+effects on a proportional-hazards fit are on an ambiguous survival or
+hazard scale, with unreliable standard errors. A <code>flexsurvreg</code> fit has
+no AME either: marginaleffects returns one row per time for it, not one
+effect per predictor. Neither <code>cph</code> nor <code>flexsurvreg</code> has the RMST and
+risk-difference columns, which are computed from a <code>coxph</code> or a
+<code>survreg</code> fit.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="what-the-table-shows">What the table shows<a class="anchor" aria-label="anchor" href="#what-the-table-shows"></a></h2>
+
+
+<p><strong>Coefficient rows.</strong> One row per coefficient, on the log-hazard scale
+for a Cox model and on the scale of the survival time (its log for the
+log-scale distributions) for <code>survreg</code>. Under <code>exponentiate = TRUE</code>,
+Cox models give hazard ratios and the log-scale distributions of
+<code>survreg</code> give time ratios. Identity-scale distributions are left
+untouched. The distribution parameters of a <code>flexsurvreg</code> fit render
+as a block of their own.</p>
+<p><strong>Absolute effects.</strong> The RMST difference and the risk difference are
+computed by g-computation (regression standardization): the survival
+curve of every subject is predicted under each level of the predictor,
+the other covariates kept as observed, the curves are averaged, and the
+two standardized curves are integrated up to <code>tau</code> (RMST) or read at
+<code>at_time</code> and complemented (risk). Their standard errors and intervals
+come from a nonparametric bootstrap of <code>boot_n</code> replicates, and a
+weighted fit averages the curves with its weights. What a replicate
+draws follows the inference of the table. When it is grouped (a
+<code>cluster</code> with a robust <code>vcov</code>, or the fit's own <code>cluster</code>), whole
+clusters are drawn with all their rows. Otherwise, integer weights under
+the model variance count subjects, and the subjects the rows stand for
+are drawn, as if the rows were replicated. In every other case rows
+are drawn, each with its weight: so for a <code><a href="https://rdrr.io/pkg/survival/man/survreg.html" class="external-link">survreg()</a></code> fit with
+non-integer weights, the standard errors of the coefficients stay
+those of the model while the bootstrap draws rows. Weights are never
+estimated again, so the uncertainty of weights estimated beforehand
+(propensity scores) is not counted. For
+<code>coxph</code>, the columns are defined for right-censored single-record fits.
+<code><a href="https://rdrr.io/pkg/survival/man/strata.html" class="external-link">strata()</a></code> is supported: standardization keeps each subject's own
+stratum baseline, and the note says so. For <code>survreg</code>, the closed-form
+curves of the AFT model are standardized directly.</p>
+<p><strong>Fit statistics.</strong> By default, <code>n</code>, the number of events and <code>AIC</code> for
+Cox fits; see <em>Fit statistics</em> below.</p>
+    </div>
     <div class="section level2">
     <h2 id="standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals<a class="anchor" aria-label="anchor" href="#standard-errors-degrees-of-freedom-and-intervals"></a></h2>
 
