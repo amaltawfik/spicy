@@ -1391,3 +1391,44 @@ test_that("a pair without a test always has a reason", {
     class = "spicy_undefined_stat"
   )
 })
+
+test_that("an IV feols pair has a Wald test or none, never a likelihood ratio", {
+  skip_on_cran()
+  skip_if_no("fixest")
+  set.seed(4)
+  d <- data.frame(i = rnorm(200), z = rnorm(200))
+  u <- rnorm(200)
+  d$e <- d$i + u + rnorm(200)
+  d$y <- 1 + d$e + 0.3 * d$z - u + rnorm(200)
+  iid <- list(
+    fixest::feols(y ~ 1 | e ~ i, d, vcov = "iid"),
+    fixest::feols(y ~ z | e ~ i, d, vcov = "iid")
+  )
+  expect_warning(
+    tbl <- table_regression(iid, nested = TRUE, output = "data.frame"),
+    "two-stage least squares.*no likelihood",
+    class = "spicy_undefined_stat"
+  )
+  expect_true("nobs" %in% tbl$variable)
+  expect_false(any(grepl("change", tbl$variable)))
+  # Beside an OLS fit too.
+  ols <- fixest::feols(y ~ z, d, vcov = "iid")
+  expect_warning(
+    out <- compute_nested_comparisons(list(ols, iid[[2L]])),
+    class = "spicy_undefined_stat"
+  )
+  expect_true(is.na(out$lrt_change[1L]))
+  robust <- list(
+    fixest::feols(y ~ 1 | e ~ i, d, vcov = "hetero"),
+    fixest::feols(y ~ z | e ~ i, d, vcov = "hetero")
+  )
+  expect_no_warning(
+    tbl <- table_regression(robust, nested = TRUE, output = "data.frame")
+  )
+  w <- fixest::wald(robust[[2L]], "^z$", print = FALSE)
+  expect_equal(
+    tbl[["Model 2: B"]][tbl$variable == "wald_f_change"],
+    w$stat,
+    tolerance = 1e-6
+  )
+})

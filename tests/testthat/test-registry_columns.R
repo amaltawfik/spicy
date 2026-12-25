@@ -244,8 +244,22 @@ rc_conditions <- list(
   }
 )
 
-# The condition of `nested` for a gam is on the pair, not on one fit.
-rc_gam_condition <- "change rows empty when the effective df grow by less than 1"
+# The conditions of `nested` that leave the change rows empty, on the pair:
+# TRUE when it gets a test.
+rc_pair_conditions <- list(
+  "change rows empty when the effective df grow by less than 1" = function(
+    fit,
+    large
+  ) {
+    lrt_admissible(1, loglik_df_increase(fit, large))
+  },
+  "change rows empty for an IV fit without a robust variance" = function(
+    fit,
+    large
+  ) {
+    !.fixest_is_iv_second_stage(large) || nested_own_robust_vcov(large)
+  }
+)
 
 # The tokens of a cell that hold for `fit`.
 rc_holds <- function(cell, fit) {
@@ -365,7 +379,7 @@ test_that("the cells of the four columns parse to known values", {
     )
   }
   # Every parenthesis has a predicate, and every predicate is used.
-  conds <- setdiff(unique(conds[!is.na(conds)]), rc_gam_condition)
+  conds <- setdiff(unique(conds[!is.na(conds)]), names(rc_pair_conditions))
   expect_setequal(intersect(conds, names(rc_conditions)), conds)
   expect_true(all(names(rc_conditions) %in% conds))
 })
@@ -597,7 +611,7 @@ rc_nested <- function(small, large) {
   num <- rows[setdiff(names(rows), rc_keys)]
   filled <- nrow(rows) > 0L &&
     any(vapply(num, function(v) any(is.finite(v)), logical(1)))
-  list(is = if (filled) "value" else "empty")
+  list(is = if (filled) "value" else "empty", warned = got$warned)
 }
 
 for (id in names(rc_fixtures)) {
@@ -616,13 +630,16 @@ for (id in names(rc_fixtures)) {
         return(invisible())
       }
       large <- rc_larger(id)
-      got <- rc_nested(fit, large)$is
-      if (identical(unname(cond), rc_gam_condition)) {
-        grows <- lrt_admissible(1, loglik_df_increase(fit, large))
-        expect_identical(got, if (grows) "value" else "empty", label = id)
+      got <- rc_nested(fit, large)
+      if (cond %in% names(rc_pair_conditions)) {
+        tested <- rc_pair_conditions[[cond]](fit, large)
+        expect_identical(got$is, if (tested) "value" else "empty", label = id)
+        if (!tested) {
+          expect_true("spicy_undefined_stat" %in% got$warned, label = id)
+        }
       } else {
         expect_identical(
-          got,
+          got$is,
           if (length(rc_holds(row$nested, fit))) "value" else "refused",
           label = id
         )

@@ -2465,9 +2465,16 @@ loglik_lrt <- function(fit_prev, fit_curr) {
 # change of deviance over the Pearson dispersion of the larger model.
 # The others take the change of their twin log-likelihoods
 # (`.fixest_twin_loglik()`), which is fixest's own for Poisson and
-# binomial. NA when the pair is not admissible.
+# binomial. NA when the pair is not admissible, and for an IV feols:
+# two-stage least squares maximizes no likelihood, and the one fixest gives
+# it is that of the structural residuals.
 fixest_twin_lrt <- function(fit_prev, fit_curr) {
   na <- list(stat = NA_real_, p = NA_real_, df = NA_real_)
+  if (
+    .fixest_is_iv_second_stage(fit_prev) || .fixest_is_iv_second_stage(fit_curr)
+  ) {
+    return(na)
+  }
   fam <- fit_curr$family
   disp_fams <- c(.FIXEST_DISP_FAMS, .FIXEST_QUASI_FAMS)
   stat <- tryCatch(
@@ -2560,14 +2567,26 @@ lrt_admissible <- function(stat, df_increase) {
 .NESTED_DF_TOL <- 0.01
 
 # The warning of a pair whose change test has no value: neither a partial
-# F nor a likelihood ratio, and no Wald test. The reason: a
-# parameter count that grows by less than one, or a log-likelihood that
-# goes down.
+# F nor a likelihood ratio, and no Wald test. The reason, in this order: a
+# fit without a likelihood, a parameter count that grows by less than one,
+# a log-likelihood that goes down.
 warn_nested_no_test <- function(fit_prev, fit_curr, k) {
+  is_iv <- function(fit) {
+    inherits(fit, "fixest") && .fixest_is_iv_second_stage(fit)
+  }
   up <- loglik_df_increase(fit_prev, fit_curr)
   change <- rms_signed_lr_change(fit_prev, fit_curr)
   hint <- NULL
-  reason <- if (isTRUE(up < 1 - .NESTED_DF_TOL)) {
+  reason <- if (is_iv(fit_prev) || is_iv(fit_curr)) {
+    hint <- paste0(
+      "Fitted with a robust variance (`feols(..., vcov = \"hetero\")`), the ",
+      "pair gets the Wald test of the added coefficients."
+    )
+    paste0(
+      "An instrumental-variable fit (two-stage least squares) has no ",
+      "likelihood, hence no likelihood-ratio test."
+    )
+  } else if (isTRUE(up < 1 - .NESTED_DF_TOL)) {
     if (inherits(fit_curr, "gam")) {
       hint <- paste0(
         "The smoothness of a GAM is estimated anew in each model. The rows of Model ",

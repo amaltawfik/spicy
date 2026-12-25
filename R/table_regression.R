@@ -592,6 +592,13 @@
 #' side instead. A hierarchy that holds a penalized `rms` fit has no change
 #' statistics; see [table_regression_lm] and [table_regression_glm].
 #'
+#' **Pairs without a change test.** The statistic and the p-value of a pair
+#' are left empty, with a warning that gives the reason, when the effective
+#' degrees of freedom of a GAM grow by less than 1, for an
+#' instrumental-variable `feols` fit without a robust variance (two-stage
+#' least squares has no likelihood), and when the log-likelihood of the
+#' larger model is lower than that of the smaller.
+#'
 #' Default change tokens auto-injected when `show_fit_stats` is
 #' `NULL`:
 #' \itemize{

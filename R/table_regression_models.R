@@ -994,7 +994,7 @@
   ivreg = "-",
   tobit = "yes",
   rq = "yes",
-  fixest = "yes",
+  fixest = "yes (change rows empty for an IV fit without a robust variance)",
   plm = "-",
   lmerMod = "yes",
   glmerMod = "yes",

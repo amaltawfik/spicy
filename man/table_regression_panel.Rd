@@ -68,7 +68,7 @@ A \code{df} given as a number fills \code{"df"} where the tests are z tests.}
 The other tokens are on \link{table_regression_tokens}.
 See \emph{Fit statistics}.}
 \item{\code{nested}}{\itemize{
-\item \code{fixest}: \code{TRUE} accepted.
+\item \code{fixest}: \code{TRUE} accepted (change rows empty for an IV fit without a robust variance).
 \item \code{plm}: refused.
 }
 See \emph{Hierarchical comparison}.}

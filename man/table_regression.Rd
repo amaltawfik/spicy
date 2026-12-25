@@ -1519,6 +1519,13 @@ In the first three, \code{nested = FALSE} renders the models side by
 side instead. A hierarchy that holds a penalized \code{rms} fit has no change
 statistics; see \link{table_regression_lm} and \link{table_regression_glm}.
 
+\strong{Pairs without a change test.} The statistic and the p-value of a pair
+are left empty, with a warning that gives the reason, when the effective
+degrees of freedom of a GAM grow by less than 1, for an
+instrumental-variable \code{feols} fit without a robust variance (two-stage
+least squares has no likelihood), and when the log-likelihood of the
+larger model is lower than that of the smaller.
+
 Default change tokens auto-injected when \code{show_fit_stats} is
 \code{NULL}:
 \itemize{
