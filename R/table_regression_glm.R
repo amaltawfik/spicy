@@ -39,9 +39,11 @@
 #'     too.}
 #'   \item{`df`}{`r spicy:::.render_family_arg("Generalized linear", "df")`}
 #'   \item{`standardized`}{`r spicy:::.render_family_arg("Generalized linear", "standardized")`
-#'     The outcome is not standardized, except under `"pseudo"`, which uses
-#'     the latent outcome of a binomial model and gives no value for another
-#'     family, with a warning. See
+#'     The outcome of a Gaussian model with the identity link is
+#'     standardized, as that of the same `lm()`. The outcome of any other
+#'     model is not, except under `"pseudo"`, which uses the latent outcome
+#'     of a binomial model and gives no value for another family, with a
+#'     warning. See
 #'     `r spicy:::.sec_link("Standardized coefficients", "table_regression")` in
 #'     [table_regression()].}
 #'   \item{`exponentiate`}{`r spicy:::.render_family_arg("Generalized linear", "exponentiate")`

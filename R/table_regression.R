@@ -716,16 +716,18 @@
 #' `show_columns`:
 #' \itemize{
 #'   \item `"refit"`: refit on z-scored data. For `lm` both X
-#'     and Y are z-scored (Cohen et al. 2003); for
+#'     and Y are z-scored (Cohen et al. 2003), and for a Gaussian `glm`
+#'     with the identity link, which is the same model; for any other
 #'     `glm` only numeric X (Long & Freese 2014 Section 4.7.2
 #'     "x-standardization"). The intercept is the intercept of the
 #'     refitted model: the linear predictor at the mean of each numeric
 #'     predictor, at the reference level of each factor and, with an
 #'     offset, at an offset of 0.
-#'   \item `"posthoc"`: post-hoc scaling. lm: \eqn{\beta = B \times
-#'     SD(X) / SD(Y)}{beta = B * SD(X) / SD(Y)}; glm: X-only \eqn{\beta
-#'     = B \times SD(X)}{beta = B * SD(X)} (Y is undefined on the link
-#'     scale).
+#'   \item `"posthoc"`: post-hoc scaling. `lm`, and a Gaussian `glm`
+#'     with the identity link: \eqn{\beta = B \times SD(X) /
+#'     SD(Y)}{beta = B * SD(X) / SD(Y)}; any other `glm`: X-only
+#'     \eqn{\beta = B \times SD(X)}{beta = B * SD(X)} (Y is undefined
+#'     on the link scale).
 #'   \item `"basic"`: like `"posthoc"` but factor dummies are
 #'     scaled by their column SD.
 #'   \item `"smart"`: Gelman (2008): continuous numeric inputs

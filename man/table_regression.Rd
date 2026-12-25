@@ -1674,16 +1674,18 @@ correction under \code{"CR0"}-\code{"CR3"} mitigates it.
 \code{show_columns}:
 \itemize{
 \item \code{"refit"}: refit on z-scored data. For \code{lm} both X
-and Y are z-scored (Cohen et al. 2003); for
+and Y are z-scored (Cohen et al. 2003), and for a Gaussian \code{glm}
+with the identity link, which is the same model; for any other
 \code{glm} only numeric X (Long & Freese 2014 Section 4.7.2
 "x-standardization"). The intercept is the intercept of the
 refitted model: the linear predictor at the mean of each numeric
 predictor, at the reference level of each factor and, with an
 offset, at an offset of 0.
-\item \code{"posthoc"}: post-hoc scaling. lm: \eqn{\beta = B \times
-    SD(X) / SD(Y)}{beta = B * SD(X) / SD(Y)}; glm: X-only \eqn{\beta
-    = B \times SD(X)}{beta = B * SD(X)} (Y is undefined on the link
-scale).
+\item \code{"posthoc"}: post-hoc scaling. \code{lm}, and a Gaussian \code{glm}
+with the identity link: \eqn{\beta = B \times SD(X) /
+    SD(Y)}{beta = B * SD(X) / SD(Y)}; any other \code{glm}: X-only
+\eqn{\beta = B \times SD(X)}{beta = B * SD(X)} (Y is undefined
+on the link scale).
 \item \code{"basic"}: like \code{"posthoc"} but factor dummies are
 scaled by their column SD.
 \item \code{"smart"}: Gelman (2008): continuous numeric inputs

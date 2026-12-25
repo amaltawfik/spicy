@@ -116,12 +116,13 @@ test_that("glm refit keeps an offset argument as is (Poisson, Gaussian)", {
     0.01
   )
 
-  # A Gaussian glm is x-standardized: the response and the offset keep
-  # their scale.
+  # A Gaussian glm with the identity link is standardized as its lm(): the
+  # response is z-scored and the offset divided by its SD.
   fit <- suppressWarnings(
     glm(yy ~ x + g + f, data = d, family = gaussian, offset = lexpo)
   )
-  oracle <- coef(glm(yy ~ x + g + f, data = dz, offset = lexpo))
+  dz$yy <- (d$yy - mean(d$yy)) / sd(d$yy)
+  oracle <- coef(lm(yy ~ x + g + f, data = dz, offset = lexpo / sd(d$yy)))
   expect_equal(
     suppressWarnings(.offset_beta(fit))[names(oracle)],
     oracle,

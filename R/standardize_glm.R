@@ -1,5 +1,9 @@
 # Native standardization of regression coefficients for `glm` fits.
 #
+# A gaussian glm with the identity link is the model of lm(): its outcome is
+# standardized as there (.glm_sd_y()), and the methods the two share give
+# the betas of lm(). What follows describes every other glm.
+#
 # Five methods, mirroring the lm dispatch + adding `"pseudo"`:
 #
 #   * "refit"   -- refit the glm on z-scored numeric predictors. Y stays
@@ -67,7 +71,7 @@ standardize_glm <- function(
       boot_n,
       factor_treatment = "unscaled",
       input_scaling = "sd",
-      sd_y_div = 1
+      sd_y_div = .glm_sd_y(fit)
     ),
     basic = standardize_algebraic_glm(
       fit,
@@ -78,7 +82,7 @@ standardize_glm <- function(
       boot_n,
       factor_treatment = "scale",
       input_scaling = "sd",
-      sd_y_div = 1
+      sd_y_div = .glm_sd_y(fit)
     ),
     smart = standardize_algebraic_glm(
       fit,
@@ -89,7 +93,7 @@ standardize_glm <- function(
       boot_n,
       factor_treatment = "unscaled",
       input_scaling = "gelman",
-      sd_y_div = 1
+      sd_y_div = .glm_sd_y(fit)
     ),
     pseudo = standardize_pseudo_glm(
       fit,
@@ -109,6 +113,18 @@ standardize_glm <- function(
 }
 
 
+# What the betas of the shared methods divide by: SD(Y) on the rows and
+# under the weights of the fit when the coefficients are on the scale of
+# the outcome (.std_scales_outcome()), 1 otherwise.
+.glm_sd_y <- function(fit) {
+  if (!.std_scales_outcome(stats::family(fit))) {
+    return(1)
+  }
+  y <- as.numeric(stats::model.response(stats::model.frame(fit)))
+  .z_std(y, .std_weights(fit), .std_obs_rows(fit))$sd
+}
+
+
 # ---- Method 1: refit (Long & Freese x-standardization) -------------------
 
 standardize_refit_glm <- function(
@@ -122,22 +138,24 @@ standardize_refit_glm <- function(
   mf <- stats::model.frame(fit)
   mf[["(weights)"]] <- NULL
   # The offset (`offset =` argument and `offset()` terms of the formula)
-  # is taken by value (.refit_offset_by_value()) and kept as is: the
-  # response is not rescaled.
+  # is taken by value (.refit_offset_by_value()), and divided by the SD of
+  # the response when the response is z-scored.
   off <- .refit_offset_by_value(mf, strip_formula_env(stats::formula(fit)))
   mf <- off$mf
   offset <- off$offset
 
   # z-score numeric *predictors* only. The response stays on its
   # observed scale (the family / link is fixed and rescaling Y would
-  # change the model). Means and SDs are those of the rows of positive
-  # weight; the rows of weight 0 stay in the refit, where they weigh 0.
+  # change the model), except in a linear model, z-scored as by lm().
+  # Means and SDs are those of the rows of positive weight; the rows of
+  # weight 0 stay in the refit, where they weigh 0.
   resp_name <- all.vars(stats::formula(fit)[[2L]])[1L]
+  scale_y <- .std_scales_outcome(stats::family(fit))
   # Under weights, the weighted means and SDs of .std_weights().
   rows <- .std_obs_rows(fit)
   sw <- .std_weights(fit)
   for (nm in names(mf)) {
-    if (identical(nm, resp_name)) {
+    if (!scale_y && identical(nm, resp_name)) {
       next
     }
     # Matrix-valued columns (`poly(x, 2)` / `splines::ns()` bases,
@@ -174,7 +192,9 @@ standardize_refit_glm <- function(
   if (!is.null(weights)) {
     args$weights <- weights
   }
-  args$offset <- offset
+  if (!is.null(offset)) {
+    args$offset <- offset / .glm_sd_y(fit)
+  }
   # A brglmFit fit is refitted by its own estimator: its method and the
   # settings of its control (the type of bias reduction among them).
   # The control it stores also holds derived entries (`Trans`, ...)
@@ -201,7 +221,7 @@ standardize_refit_glm <- function(
         ),
         "i" = paste0(
           "Falling back to `standardized = \"posthoc\"` (algebraic ",
-          "X-only scaling on the existing design matrix)."
+          "scaling on the existing design matrix)."
         ),
         "i" = paste0(
           "For exact refit, pre-build the factor / transformed ",
@@ -219,7 +239,7 @@ standardize_refit_glm <- function(
       boot_n,
       factor_treatment = "unscaled",
       input_scaling = "sd",
-      sd_y_div = 1
+      sd_y_div = .glm_sd_y(fit)
     )
     attr(out, "used_method") <- "posthoc"
     return(out)
@@ -268,7 +288,7 @@ standardize_refit_glm <- function(
 #                  implementation had the rule inverted; see
 #                  dev/smart_gelman_finding.md.
 #   * sd_y_div : positive scalar divisor applied to every \u03B2
-#       1                       : X-only methods
+#       .glm_sd_y(fit)          : posthoc, basic, smart
 #       sd(Y*) (Menard latent)  : pseudo
 standardize_algebraic_glm <- function(
   fit,
@@ -424,8 +444,8 @@ standardize_pseudo_glm <- function(
         ),
         "i" = paste0(
           "For non-binomial glms, use `standardized = \"refit\"` ",
-          "(x-standardization, Long & Freese 2014 \u00A74.7.2) or one of ",
-          "`\"posthoc\"` / `\"basic\"` / `\"smart\"` (X-only scaling)."
+          "(Long & Freese 2014 \u00A74.7.2) or one of ",
+          "`\"posthoc\"` / `\"basic\"` / `\"smart\"`."
         )
       ),
       class = "spicy_caveat"

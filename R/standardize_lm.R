@@ -753,7 +753,8 @@ extract_beta_rows <- function(
 ) {
   # Dispatch on class: glm has its own 5-method standardize machinery
   # (5th = "pseudo", Menard 2011 fully-standardized), with X-only
-  # algebraic semantics for the other four (Long & Freese 2014 Section 4.7.2).
+  # semantics for the other four (Long & Freese 2014 Section 4.7.2) but
+  # for a gaussian glm with the identity link, standardized as its lm().
   std_table <- if (inherits(fit, "glm")) {
     standardize_glm(
       fit,
@@ -811,7 +812,8 @@ extract_beta_rows <- function(
   # up to the extract so the footer can disclose the fallback.
   attr(out, "used_method") <- attr(std_table, "used_method")
   # And whether the betas are on the scale of a standardized outcome.
-  attr(out, "standardized_outcome") <- !inherits(fit, "glm")
+  attr(out, "standardized_outcome") <- !inherits(fit, "glm") ||
+    .std_scales_outcome(stats::family(fit))
   out
 }
 

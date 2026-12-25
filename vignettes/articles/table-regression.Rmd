@@ -1007,6 +1007,8 @@ scale because the link function is fixed. This is the
 "x-standardization" convention (Long and Freese 2014 §4.7.2).
 The other algebraic methods (`"posthoc"`, `"basic"`, `"smart"`)
 apply X-only scaling using the same algebra as in the `lm` case.
+A Gaussian `glm()` with the identity link is the same model as `lm()`
+and gets the same `β`, its outcome standardized too.
 
 `standardized = "pseudo"` (`glm` only) is the latent-scale
 variant of Menard's (2004, 2011) fully standardized coefficient:

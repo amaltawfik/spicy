@@ -9,7 +9,7 @@
 .BETA_FIXTURES <- c(
   lm = TRUE,
   lm_weighted = TRUE,
-  glm_gaussian = FALSE,
+  glm_gaussian = TRUE,
   glm_logit = FALSE,
   glm_probit = FALSE,
   glm_poisson = FALSE,

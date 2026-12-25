@@ -5503,35 +5503,35 @@
       warning: spicy_caveat, spicy_warning
         `standardized = "pseudo"` (Menard fully-standardized) is defined for binomial families with logit / probit / cloglog / log links.
         i Family `Gamma` (link `log`) is outside this scope; <U+03B2> returned as NA.
-        i For non-binomial glms, use `standardized = "refit"` (x-standardization, Long & Freese 2014 <U+00A7>4.7.2) or one of `"posthoc"` / `"basic"` / `"smart"` (X-only scaling).
+        i For non-binomial glms, use `standardized = "refit"` (Long & Freese 2014 <U+00A7>4.7.2) or one of `"posthoc"` / `"basic"` / `"smart"`.
       Received by 1:
         standardized = "pseudo" (with beta): glm_gamma
       ----
       warning: spicy_caveat, spicy_warning
         `standardized = "pseudo"` (Menard fully-standardized) is defined for binomial families with logit / probit / cloglog / log links.
         i Family `Negative Binomial` (link `log`) is outside this scope; <U+03B2> returned as NA.
-        i For non-binomial glms, use `standardized = "refit"` (x-standardization, Long & Freese 2014 <U+00A7>4.7.2) or one of `"posthoc"` / `"basic"` / `"smart"` (X-only scaling).
+        i For non-binomial glms, use `standardized = "refit"` (Long & Freese 2014 <U+00A7>4.7.2) or one of `"posthoc"` / `"basic"` / `"smart"`.
       Received by 1:
         standardized = "pseudo" (with beta): glm.nb
       ----
       warning: spicy_caveat, spicy_warning
         `standardized = "pseudo"` (Menard fully-standardized) is defined for binomial families with logit / probit / cloglog / log links.
         i Family `gaussian` (link `identity`) is outside this scope; <U+03B2> returned as NA.
-        i For non-binomial glms, use `standardized = "refit"` (x-standardization, Long & Freese 2014 <U+00A7>4.7.2) or one of `"posthoc"` / `"basic"` / `"smart"` (X-only scaling).
+        i For non-binomial glms, use `standardized = "refit"` (Long & Freese 2014 <U+00A7>4.7.2) or one of `"posthoc"` / `"basic"` / `"smart"`.
       Received by 1:
         standardized = "pseudo" (with beta): glm_gaussian
       ----
       warning: spicy_caveat, spicy_warning
         `standardized = "pseudo"` (Menard fully-standardized) is defined for binomial families with logit / probit / cloglog / log links.
         i Family `poisson` (link `log`) is outside this scope; <U+03B2> returned as NA.
-        i For non-binomial glms, use `standardized = "refit"` (x-standardization, Long & Freese 2014 <U+00A7>4.7.2) or one of `"posthoc"` / `"basic"` / `"smart"` (X-only scaling).
+        i For non-binomial glms, use `standardized = "refit"` (Long & Freese 2014 <U+00A7>4.7.2) or one of `"posthoc"` / `"basic"` / `"smart"`.
       Received by 1:
         standardized = "pseudo" (with beta): glm_poisson
       ----
       warning: spicy_caveat, spicy_warning
         `standardized = "pseudo"` (Menard fully-standardized) is defined for binomial families with logit / probit / cloglog / log links.
         i Family `quasipoisson` (link `log`) is outside this scope; <U+03B2> returned as NA.
-        i For non-binomial glms, use `standardized = "refit"` (x-standardization, Long & Freese 2014 <U+00A7>4.7.2) or one of `"posthoc"` / `"basic"` / `"smart"` (X-only scaling).
+        i For non-binomial glms, use `standardized = "refit"` (Long & Freese 2014 <U+00A7>4.7.2) or one of `"posthoc"` / `"basic"` / `"smart"`.
       Received by 1:
         standardized = "pseudo" (with beta): glm_quasi
       ----

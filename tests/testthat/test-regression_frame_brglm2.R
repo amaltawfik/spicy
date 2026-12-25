@@ -337,6 +337,8 @@ test_that("standardized = \"refit\" refits with the estimator of the fit", {
   ds <- d
   ds$x <- as.numeric(scale(d$x))
   ds$z <- as.numeric(scale(d$z))
+  # The outcome of the Gaussian case, which has the identity link.
+  ds$yg <- as.numeric(scale(d$yg))
   cases <- list(
     list(f = yb ~ x + z + g, family = stats::binomial(), type = "AS_mean"),
     list(f = yg ~ x + z + g, family = stats::gaussian(), type = "AS_mixed"),

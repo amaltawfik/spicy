@@ -261,3 +261,79 @@ for (id in names(.SO_MODELS)) {
     }
   })
 }
+
+test_that("a Gaussian glm with the identity link has the betas of its lm", {
+  skip_on_cran()
+  skip_if_not_installed("sandwich")
+  d <- .so_data()
+  d$w <- rep(c(0.5, 1, 1.5, 2), 40)
+  d$o <- d$x / 4 + as.integer(d$g) / 10
+  # The coefficients table of a frame, the SE, the interval and the test
+  # with it.
+  betas <- function(fit, method, vcov) {
+    fr <- as_regression_frame(
+      fit,
+      standardized = method,
+      show_columns = c("b", "beta"),
+      vcov = vcov
+    )
+    out <- fr$coefs[fr$coefs$estimate_type == "beta" & !fr$coefs$is_ref, ]
+    expect_identical(out$term, c("(Intercept)", "x", "fb"))
+    expect_true(all(is.finite(out$estimate[-1L])))
+    list(
+      extras = fr$info$extras$standardized_outcome,
+      rows = out[c(
+        "estimate",
+        "std_error",
+        "ci_lower",
+        "ci_upper",
+        "statistic",
+        "df",
+        "p_value"
+      )]
+    )
+  }
+  for (args in list(
+    list(formula = y ~ x + f),
+    list(formula = y ~ x + f, weights = d$w),
+    list(formula = y ~ x + f, offset = d$o),
+    list(formula = y ~ x + f, weights = d$w, offset = d$o)
+  )) {
+    args$data <- d
+    lin <- do.call(stats::lm, args)
+    gen <- do.call(stats::glm, args)
+    for (vcov in c("classical", "HC3")) {
+      for (method in c("refit", .SO_ALGEBRAIC)) {
+        got <- betas(gen, method, vcov)
+        expect_true(got$extras)
+        expect_equal(
+          got$rows,
+          betas(lin, method, vcov)$rows,
+          tolerance = 1e-7,
+          ignore_attr = TRUE
+        )
+      }
+    }
+  }
+  # A row of weight 0 is not an observation: the SD of the outcome is that
+  # of the fit without it.
+  d$w[1:20] <- 0
+  expect_equal(
+    .glm_sd_y(stats::glm(y ~ x + f, data = d, weights = w)),
+    .glm_sd_y(stats::glm(y ~ x + f, data = d[-(1:20), ], weights = w)),
+    tolerance = 1e-12
+  )
+  # A refit that cannot re-evaluate log(y) falls back to "posthoc", which
+  # divides by the SD of log(y).
+  gen <- stats::glm(log(y) ~ x + f, data = d)
+  expect_warning(
+    got <- betas(gen, "refit", "classical"),
+    "algebraic scaling",
+    class = "spicy_fallback"
+  )
+  expect_equal(
+    got$rows$estimate[2L],
+    stats::coef(gen)[["x"]] * stats::sd(d$x) / stats::sd(log(d$y)),
+    tolerance = 1e-10
+  )
+})
