@@ -1000,6 +1000,47 @@
 #' and a no-break space (`"\u00A0"`) on either side keeps a line from
 #' breaking there.
 #'
+#' # Categorical predictors and reference levels
+#'
+#' `factor_layout` and `reference_style` apply to any categorical predictor,
+#' that is `factor`, `ordered`, `character`, or `logical` (R coerces the
+#' latter two to factors at fit time). `factor_layout` also applies to a term
+#' of several columns (`poly()`, `splines::ns()`, `splines::bs()`, rms's
+#' `rcs()`, `pol()`, `lsp()`).
+#'
+#' Under `factor_layout = "grouped"`, the variable name stands on its own
+#' header row ending with `:`, and each level follows as an indented sub-row
+#' with the bare level name. The header of a term of several columns carries
+#' the test of the term and the AME of its variable. Under `"flat"`, there is
+#' no header and no indent. The AME of the variable of a term of several
+#' columns sits on a row named after the term, above its columns.
+#'
+#' `reference_style` says where the reference level is exposed:
+#'
+#' * `"row"`: the NEJM / BMJ clinical convention. `reference_label` controls
+#'   the suffix.
+#' * `"annotation"`: the row is dropped. Under `factor_layout = "grouped"` the
+#'   factor header reads `education: [ref: Lower]`; under
+#'   `factor_layout = "flat"` the marker `[vs Lower]` is attached to the first
+#'   non-reference dummy of each factor (subsequent dummies inherit the same
+#'   reference).
+#' * `"footer"`: the row is dropped and the sentence is added to the footer
+#'   note. SAS `PROC LOGISTIC` / SPSS "Categorical Variables Codings"
+#'   convention. Best for publication-grade dense multi-factor tables.
+#' * `"none"`: the row is dropped and no reference information is displayed
+#'   anywhere. The user is responsible for stating the reference convention
+#'   elsewhere (article text, table caption). Under `factor_layout = "flat"`,
+#'   an informational message is emitted to flag the silent omission.
+#'
+#' Under R's default `contr.poly`, ordered factors have B coefficients named
+#' `.L` / `.Q` / `.C` (orthogonal polynomial trends) which have no per-level
+#' reference semantics. When `"ame"` is in `show_columns`, however, the AME
+#' block is per-level contrasts against `levels()[1]`. A synthetic reference
+#' row anchored on `levels()[1]` is therefore emitted so the reader sees the
+#' AME baseline explicitly, with the same `reference_style` handling as plain
+#' treatment-coded factors. The `[vs <ref>]` annotation in `"annotation"`
+#' mode is attached to the first AME row, not to the polynomial-trend rows.
+#'
 #' # Title and note
 #'
 #' The standard caption is "Linear regression on `<DV>`" / "Hierarchical
@@ -1194,27 +1235,18 @@
 #'   estimator. The values a model accepts are on its family page (see
 #'   *Pages by model family*) and in [table_regression_models()]. See
 #'   *Inference and standard errors*.
-#' @param cluster Cluster identifier for cluster-robust variance
-#'   (used when `vcov` is `"CR0"`-`"CR3"` or a cluster-bootstrap /
-#'   cluster-jackknife). Three accepted forms (see *How to specify
-#'   `cluster`* in the details):
-#'   \itemize{
-#'     \item Formula: `~region`, `~region:year` (recommended).
-#'     \item String column name: `"region"`.
-#'     \item Atomic vector with one value per row the model used:
-#'       `df$region`, `interaction(df$region, df$year)`, ... (for keys
-#'       derived on the fly). When the model dropped rows with missing
-#'       values, a vector with one value per row of its data is matched
-#'       to the rows it kept.
-#'   }
-#'   For multi-model use, pass a list of one form per model
-#'   (mix-and-match allowed). A bare unquoted name
-#'   (`cluster = region`) is not column selection: it is evaluated
-#'   as an ordinary variable (the vector form when `region` exists
-#'   in the calling environment, a migration error pointing at
-#'   `~region` / `"region"` otherwise). Default `NULL` (no
-#'   clustering). What a model accepts is on its family page (see *Pages
-#'   by model family*).
+#' @param cluster The clusters of a cluster-robust variance (`vcov` of
+#'   `"CR0"`-`"CR3"`, or a cluster-bootstrap / cluster-jackknife). Default
+#'   `NULL` (no clustering). Three accepted forms:
+#'   * A formula: `~region`, `~region:year` (recommended).
+#'   * A column name, as a string: `"region"`.
+#'   * An atomic vector with one value per row the model used:
+#'     `df$region`, `interaction(df$region, df$year)`, ...
+#'
+#'   For several models, pass a list of one form per model (mix-and-match
+#'   allowed). A bare unquoted name (`cluster = region`) is not column
+#'   selection. What a model accepts is on its family page (see *Pages by
+#'   model family*). See *How to specify `cluster`*.
 #' @param ci_level Confidence level for all reported CIs (B, \eqn{\beta}{beta},
 #'   AME, partial effect sizes). Default `0.95`.
 #' @param boot_n Number of bootstrap replicates when
@@ -1432,60 +1464,26 @@
 #'   shown. `"first"` (default, APA) or `"last"` (Stata-style,
 #'   intercept just above the fit-stats footer). Ignored when
 #'   `show_intercept = FALSE` (with `spicy_ignored_arg` warning).
-#' @param factor_layout Layout of factor predictors. Applies to
-#'   **any categorical predictor**, that is `factor`, `ordered`,
-#'   `character`, or `logical` (R coerces the latter two to
-#'   factors at fit time), and to a term of several columns (`poly()`,
-#'   `splines::ns()`, `splines::bs()`, rms's `rcs()`, `pol()`, `lsp()`).
-#'   Two options:
-#'   \itemize{
-#'     \item `"grouped"` (default): the variable name on its own
-#'       header row ending with `:` (e.g., `education:`); each
-#'       level follows as an indented sub-row with the bare level
-#'       name. APA convention. The header of a term of several
-#'       columns carries the test of the term and the AME of its
-#'       variable.
-#'     \item `"flat"`: each non-reference dummy is one row with
-#'       the `<variable><level>` form (e.g., `educationUpper`); no
-#'       header, no indent. Econometrics convention. The AME of the
-#'       variable of a term of several columns sits on a row named
-#'       after the term, above its columns.
-#'   }
-#' @param reference_style Rendering of factor reference levels.
-#'   Four modes, distinguishing WHERE the reference information is
-#'   exposed (in a row, inline, in the footer, or nowhere):
-#'   \itemize{
-#'     \item `"row"` (default): explicit row `Female (ref.)` with
-#'       en-dashes in all stat columns (NEJM / BMJ clinical
-#'       convention). `reference_label` controls the suffix.
-#'     \item `"annotation"`: the row is dropped and the reference
-#'       is shown inline. Under `factor_layout = "grouped"` the
-#'       factor header reads `education: [ref: Lower]`; under
-#'       `factor_layout = "flat"` the marker `[vs Lower]` is
-#'       attached to the **first non-reference dummy** of each
-#'       factor (subsequent dummies inherit the same reference).
-#'     \item `"footer"`: the row is dropped and a sentence
-#'       `Reference categories: education = Lower; sex = Female.`
-#'       is added to the footer note. SAS `PROC LOGISTIC` / SPSS
-#'       "Categorical Variables Codings" convention. Best for
-#'       publication-grade dense multi-factor tables.
-#'     \item `"none"`: the row is dropped and no reference
-#'       information is displayed anywhere. The user is
-#'       responsible for stating the reference convention
-#'       elsewhere (article text, table caption). Under
-#'       `factor_layout = "flat"`, an informational message is
-#'       emitted to flag the silent omission.
-#'   }
-#'   **Ordered factors with AME**: under R's default `contr.poly`,
-#'   ordered factors have B coefficients named `.L` / `.Q` / `.C`
-#'   (orthogonal polynomial trends) which have no per-level reference
-#'   semantics. When `"ame"` is in `show_columns`, however, the AME
-#'   block is per-level contrasts against `levels()[1]`. A synthetic
-#'   reference row anchored on `levels()[1]` is therefore emitted so
-#'   the reader sees the AME baseline explicitly, with the same
-#'   `reference_style` handling as plain treatment-coded factors. The
-#'   `[vs <ref>]` annotation in `"annotation"` mode is attached to the
-#'   first AME row, not to the polynomial-trend rows.
+#' @param factor_layout Layout of the categorical predictors (`factor`,
+#'   `ordered`, `character` or `logical`) and of the terms of several
+#'   columns (`poly()`, `splines::ns()`, ...). One of:
+#'   * `"grouped"` (default): the variable name on a header row
+#'     (`education:`), each level on an indented row below. APA convention.
+#'   * `"flat"`: one row per non-reference dummy, in the
+#'     `<variable><level>` form (`educationUpper`). Econometrics convention.
+#'
+#'   See *Categorical predictors and reference levels*.
+#' @param reference_style Where the reference level of a factor is shown.
+#'   One of:
+#'   * `"row"` (default): on a row of its own, `Female (ref.)`, with
+#'     en-dashes in all stat columns.
+#'   * `"annotation"`: inline, `education: [ref: Lower]` on the factor header,
+#'     or `[vs Lower]` under `factor_layout = "flat"`.
+#'   * `"footer"`: in the note, `Reference categories: education = Lower;
+#'     sex = Female.`
+#'   * `"none"`: nowhere.
+#'
+#'   See *Categorical predictors and reference levels*.
 #' @param reference_label Suffix shown after the reference level in
 #'   `reference_style = "row"` mode. `NULL` (default) prints `"(ref.)"`,
 #'   translated under `options(spicy.language = )`; a string you supply
@@ -1497,40 +1495,20 @@
 #'   `T0 (2018) (ref.)`; `reference_label = ", ref."` gives
 #'   `T0 (2018), ref.`; `reference_style = "annotation"` moves the
 #'   reference out of the row.
-#' @param show_fit_stats Character vector of tokens for the
-#'   model-level rows below the coefficients; row order follows
-#'   token order. `NULL` (default) resolves class-aware:
-#'   \itemize{
-#'     \item `lm`, `estimatr::lm_robust()`: `c("nobs", "r2",
-#'       "adj_r2")`. `estimatr::iv_robust()` gets `"nobs"` alone,
-#'       and an IV `fixest::feols()` neither R-squared nor AIC: the
-#'       2SLS R-squared is not the classical one. Asked for, it is
-#'       the R-squared of `ivreg()`, on the structural residuals.
-#'     \item a logit on a binary outcome (`glm` or binary `rms::lrm`):
-#'       `c("nobs", "pseudo_r2_tjur", "pseudo_r2_mcfadden", "aic")`.
-#'     \item the other binomial, Poisson and negative binomial `glm`
-#'       fits, `polr`, `clm`, `multinom`, ordinal `rms::lrm`: `c("nobs",
-#'       "pseudo_r2_mcfadden", "aic")`.
-#'     \item gaussian, Gamma, inverse Gaussian and Tweedie `glm` fits:
-#'       `c("nobs", "r2_deviance", "aic")`.
-#'     \item mixed `lm` + `glm`: the union of the two (the
-#'       renderer en-dashes per cell the stat not defined for a
-#'       given model class).
-#'     \item mixed-effects, survival, survey-design, Bayesian, robust and
-#'       panel models: see the page of the family (*Pages by model
-#'       family*).
-#'   }
-#'   Under `nested = TRUE` the default is extended with the
-#'   class-appropriate change-stat tokens (e.g. `"r2_change"`,
-#'   `"f_change"` for `lm`). See [table_regression_tokens]
-#'   (`show_fit_stats` section) and *Hierarchical (nested)
-#'   model comparison* in the details for the full vocabulary.
-#'   A token you name must have a value for at least one model of the
-#'   table, or the call is refused with an error that names it (a
-#'   change token also needs `nested = TRUE`). A token of the default
-#'   that no model has is left out. The tokens a model accepts are on its
-#'   family page (see *Pages by model family*) and in
-#'   [table_regression_models()].
+#' @param show_fit_stats Character vector of tokens for the model-level rows
+#'   below the coefficients, in this order. `NULL` (default) gives the
+#'   default rows of each class: column `fit_stats_default` of
+#'   [table_regression_models()], and section *Fit statistics* of the family
+#'   page (see *Pages by model family*). A table that mixes classes, such as
+#'   `lm` and `glm` fits, shows the union of their rows, with an en-dash
+#'   where a statistic is not defined for a model.
+#'
+#'   Under `nested = TRUE` the default is extended with the change tokens of
+#'   the class (see *Hierarchical (nested) model comparison*). A token you
+#'   name must have a value for at least one model of the table, or the call
+#'   is refused with an error that names it (a change token also needs
+#'   `nested = TRUE`). A token of the default that no model has is left out.
+#'   Each token is defined on [table_regression_tokens].
 #' @param fit_stats_layout Where the values of the fit statistics (`n`,
 #'   `R^2`, `AIC`, ...) sit within the column group of each model. One of:
 #'   * `"first_col"` (default): in the first numeric sub-column of the model

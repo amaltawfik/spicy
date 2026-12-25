@@ -153,6 +153,7 @@
 #' AIC. That \eqn{R^2}{R^2} is Tjur's and McFadden's for a logit on a
 #' binary outcome, McFadden's for the other binomial models and for Poisson
 #' ones, and the deviance \eqn{R^2}{R^2} for the continuous families. A
+#' binary `rms::lrm()` fit has the rows of the logit. A
 #' quasi family has no likelihood and shows n alone. A `glm.nb` fit
 #' defaults to `r spicy:::.render_fit_stats_default("negbin")`; its
 #' `"alpha"`, 1 / theta, is given on request. The dispersion rows of the
