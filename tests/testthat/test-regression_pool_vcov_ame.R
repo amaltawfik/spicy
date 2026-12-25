@@ -286,3 +286,54 @@ test_that("the AME of a transformed predictor are pooled, on the row of its term
     expect_equal(rows$std.error, ref$std.error, tolerance = 1e-4)
   }
 })
+
+test_that("the AME of a predictor held only in a comparison keep their levels", {
+  skip_pool("marginaleffects")
+  sets <- lapply(pool_sets(3L), transform, g = as.character(g))
+  lv <- "b"
+  ame <- function(fit, ...) {
+    td <- as.data.frame(broom::tidy(
+      table_regression(fit, show_columns = c("b", "ame"), ...)
+    ))
+    td[td$estimate_type == "ame" & startsWith(td$term, "g"), ]
+  }
+  calls <- list(
+    quote(lm(y ~ x + I(g %in% lv))),
+    quote(glm(z ~ x + I(g %in% lv), family = binomial))
+  )
+  for (cl in calls) {
+    fits <- lapply(sets, function(d) {
+      cl$data <- d
+      eval(cl)
+    })
+    one <- ame(fits[[1L]])
+    expect_identical(one$term, c("gb", "gc"))
+    expect_equal(one$estimate[2L], 0)
+    # c is not told from a: the effect is 0 in every data set, and was
+    # that of b.
+    pooled <- ame(mice::as.mira(fits))
+    expect_identical(pooled$term, c("gb", "gc"))
+    each <- vapply(fits, function(f) ame(f)$estimate, numeric(2))
+    expect_equal(pooled$estimate, rowMeans(each), tolerance = 1e-8)
+  }
+})
+
+test_that("the AME rows of a mixed model name the levels of such a predictor", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("lme4")
+  d <- transform(pool_sets(1L)[[1L]], g = as.character(g))
+  fit <- lme4::lmer(y ~ x + I(g == "b") + (1 | id), data = d)
+  long <- suppressMessages(table_regression(
+    fit,
+    show_columns = c("b", "ame"),
+    output = "long"
+  ))
+  rows <- long[long$estimate_type == "ame" & startsWith(long$term, "g"), ]
+  expect_identical(rows$term, c("gb", "gc"))
+  expect_equal(
+    rows$estimate,
+    c(lme4::fixef(fit)[["I(g == \"b\")TRUE"]], 0),
+    tolerance = 1e-6
+  )
+})

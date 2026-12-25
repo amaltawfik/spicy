@@ -298,7 +298,9 @@
 # The rows `rows` (one data frame per data set, the same rows in each)
 # pooled: the mean of the estimates, the total variance, its df, and the
 # test and interval recomputed from them. A row without an estimate or a
-# standard error in some data set stays empty. A test on z has infinite
+# standard error in some data set stays empty, but for an effect of 0 in
+# every one: a level the formula does not tell from the reference, as in
+# `I(g == "b")`, has no standard error. A test on z has infinite
 # complete-data df; when they differ between the data sets (Satterthwaite),
 # their mean is taken, as Pustejovsky does with clubSandwich.
 .mi_pool_rows <- function(rows, ci_level) {
@@ -351,6 +353,7 @@
     .MI_ROW_STATS
   )
   out[off, cols] <- NA
+  out$estimate[off & rowSums(abs(q)) %in% 0] <- 0
   out
 }
 

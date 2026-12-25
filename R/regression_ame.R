@@ -892,6 +892,25 @@ build_factor_ame_contrast <- function(fit, v, lvl, ref) {
 }
 
 
+# The columns the AME rows `terms` are named on: those of the model frame
+# `mf` and, for a predictor it holds only in a term (`I(g %in% lv)`), its
+# categorical column of the data the AME were taken on. Without it, every
+# level of `g` had its AME on one row `g`, and the pooling over imputed
+# data sets read the first one for all.
+.ame_row_columns <- function(mf, fit, data, terms) {
+  held <- names(mf)
+  lone <- Filter(
+    function(v) !v %in% held && identical(.ame_lm_column(v, held), v),
+    unique(as.character(terms))
+  )
+  if (is.null(mf) || length(lone) == 0L) {
+    return(mf)
+  }
+  data <- data %||% .ame_model_data(fit)
+  c(as.list(mf), Filter(.spicy_is_categorical, as.list(data)[lone]))
+}
+
+
 # ---- Path B -- AME via marginaleffects (general) ---------------------------
 
 extract_ame_marginaleffects <- function(
@@ -953,7 +972,12 @@ extract_ame_marginaleffects <- function(
   # coef-style term name for consistency with B rows
   # (e.g., "sex" + "M" -> "sexM").
   factor_meta <- detect_factor_term_meta(fit)
-  mf <- stats::model.frame(fit)
+  mf <- .ame_row_columns(
+    stats::model.frame(fit),
+    fit,
+    newdata,
+    ame_table$term
+  )
   mf_names <- names(mf)
 
   rows <- lapply(seq_len(nrow(ame_table)), function(i) {
@@ -1163,7 +1187,12 @@ extract_ame_glm <- function(
   }
 
   factor_meta <- detect_factor_term_meta(fit)
-  mf <- stats::model.frame(fit)
+  mf <- .ame_row_columns(
+    stats::model.frame(fit),
+    fit,
+    newdata,
+    ame_table$term
+  )
   mf_names <- names(mf)
 
   rows <- lapply(seq_len(nrow(ame_table)), function(i) {
@@ -3251,6 +3280,7 @@ extract_ame_glm <- function(
     tryCatch(stats::model.frame(fit), error = function(e) NULL) %||%
       design_in$newdata
   }
+  mf <- .ame_row_columns(mf, step_fit, step_data, ame_table$term)
   # The data avg_slopes() was computed on are found: an empty frame is
   # defensive, as the fallback of `col_name` below.
   mf_names <- if (!is.null(mf)) names(mf) else character(0) # nocov
