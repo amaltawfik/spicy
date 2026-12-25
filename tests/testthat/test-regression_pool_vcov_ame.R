@@ -337,3 +337,28 @@ test_that("the AME rows of a mixed model name the levels of such a predictor", {
     tolerance = 1e-6
   )
 })
+
+test_that("the clusters are read beside a constant kept outside the data", {
+  skip_pool("clubSandwich")
+  sets <- pool_sets(3L)
+  m <- 0.5
+  bare <- lapply(sets, function(d) with(d, lm(y ~ x + I(w - m))))
+  full <- lapply(sets, function(d) lm(y ~ x + I(w - m), data = d))
+  se <- function(fit) {
+    pool_rows(table_regression(fit, vcov = "CR2", cluster = ~id))$std.error
+  }
+  expect_length(se(full[[1L]]), 3L)
+  expect_equal(se(bare[[1L]]), se(full[[1L]]), tolerance = 1e-10)
+  expect_equal(
+    se(mice::as.mira(bare)),
+    se(mice::as.mira(full)),
+    tolerance = 1e-10
+  )
+  # A cluster beside the fit but not among its data stays unknown.
+  outside <- sets[[1L]]$id
+  expect_error(
+    table_regression(bare[[1L]], vcov = "CR2", cluster = ~outside),
+    "unknown variable",
+    class = "spicy_error"
+  )
+})
