@@ -315,11 +315,13 @@
     X <- x[, names(b)[!is.na(b)], drop = FALSE]
     w <- fit$weights
     if (inherits(fit, "glmrob")) {
-      # The working weights of the glm at the estimates.
+      # The working weights of the glm at the estimates. A Bianco-Yohai
+      # fit keeps no family: it is logistic.
+      fam <- .glmrob_family(fit)
       eta <- drop(X %*% b[colnames(X)]) + (fit$offset %||% 0)
       w <- (fit$ni %||% fit$prior.weights) *
-        fit$family$mu.eta(eta)^2 /
-        fit$family$variance(fit$family$linkinv(eta))
+        fam$mu.eta(eta)^2 /
+        fam$variance(fam$linkinv(eta))
     }
     V <- .vif_ls_cov(X, w)
   } else {

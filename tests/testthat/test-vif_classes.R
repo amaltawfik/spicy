@@ -464,6 +464,36 @@ test_that("glmrob: the working weights of the glm at the estimates", {
   )
 })
 
+test_that("glmrob: a Bianco-Yohai fit, logistic, has its VIF", {
+  skip_on_cran()
+  skip_if_not_installed("car")
+  skip_if_not_installed("broom")
+  skip_if_not_installed("robustbase")
+  d <- .vc_data()
+  utils::capture.output(
+    by <- robustbase::glmrob(bin ~ x + z + g, binomial, d, method = "BY"),
+    # The weights in the space of the covariates need continuous ones.
+    wby <- robustbase::glmrob(bin ~ x + z, binomial, d, method = "WBY")
+  )
+  ww <- function(fit) {
+    X <- stats::model.matrix(stats::formula(fit), d)
+    p <- stats::plogis(drop(X %*% stats::coef(fit)))
+    p * (1 - p)
+  }
+  d$ww <- ww(by)
+  expect_equal(
+    .vc_at(by),
+    .vc_car(lm(y ~ x + z + g, d, weights = ww)),
+    tolerance = 1e-8
+  )
+  d$ww <- ww(wby)
+  expect_equal(
+    .vc_at(wby, c("x", "z")),
+    unname(car::vif(lm(y ~ x + z, d, weights = ww))),
+    tolerance = 1e-8
+  )
+})
+
 test_that("ivreg and iv_robust: the VIF of the second stage", {
   skip_on_cran()
   skip_if_not_installed("car")
