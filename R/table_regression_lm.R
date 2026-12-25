@@ -38,9 +38,9 @@
 #'     class but `rlm`; `"clusters"` for `lm` and `ols` under a variance by
 #'     clusters, and for an `lm_robust` fit with `clusters`.}
 #'   \item{`standardized`}{`lm` only: `"refit"`, `"posthoc"`, `"basic"` or
-#'     `"smart"`. `"pseudo"` is refused: it rests on the link of a
-#'     generalized linear model. See *Standardized coefficients* in
-#'     [table_regression()].}
+#'     `"smart"`. `"pseudo"` is refused (`spicy_invalid_input`): it rests
+#'     on the link of a generalized linear model. See *Standardized
+#'     coefficients* in [table_regression()].}
 #'   \item{`exponentiate`}{No effect, with a warning: the coefficients are
 #'     differences, not logarithms of a ratio. In a table that also holds a
 #'     logit model, `TRUE` applies to the logit alone.}

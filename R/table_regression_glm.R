@@ -140,6 +140,13 @@
 #' `vcov = "CR1", df = Inf` gives that convention. For `MASS::glm.nb`, the
 #' sandwich holds theta at its estimate, so robust standard errors can
 #' differ by a few percent from software that includes the score of theta.
+#' The bootstrap and the jackknife hold theta at its full-sample estimate
+#' too. Stata's `nbreg, vce(bootstrap)` re-estimates it per replicate, so
+#' the two conventions differ slightly.
+#'
+#' For the marginal effects of a `glm()` under a clustered variance, see
+#' *Marginal effects under a clustered variance* in the article
+#' [Robust, IV, quantile and panel regression tables](https://amaltawfik.github.io/spicy/articles/table-regression-robust.html).
 #'
 #' @section Fit statistics:
 #' A `glm` shows by default n, the \eqn{R^2}{R^2} of its family and the

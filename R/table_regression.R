@@ -329,6 +329,12 @@
 #' same fit can appear several times with different estimators to
 #' compare standard errors side-by-side.
 #'
+#' The resampling estimators of `lm` and `glm` fits, `MASS::glm.nb()`
+#' included, refit each replicate on resampled rows of the fixed evaluated
+#' design. Resampling that fails on nearly every replicate raises
+#' `spicy_resampling_failed` rather than silently reporting a different
+#' estimator.
+#'
 #' The note names the estimator of each model under the name every
 #' class shares, "classical" followed by what it rests on
 #' ("classical (OLS)", "classical (Fisher information)" for every fit by
@@ -358,6 +364,85 @@
 #' A single `nnet::multinom` model sets its outcome categories as column
 #' groups; see [table_regression_multinomial]. A sample-selection model
 #' sets its two equations as column groups; see [table_regression_tobit].
+#'
+#' ## Reference distribution of the tests
+#'
+#' `df` changes the distribution, never the standard errors. The statistic
+#' stays. The p-value and the interval (estimate plus or minus the quantile
+#' times the standard error, on the link scale under `exponentiate = TRUE`)
+#' are recomputed. This reaches the coefficient rows, the standardized rows,
+#' the AME rows and the rows of the threshold, scale and component blocks,
+#' under every `vcov`. Under `"CR0"` to `"CR3"` the Satterthwaite df that
+#' `df` replaces are not computed, which saves their cost on a large model.
+#'
+#' Some rows keep their own test: the tests on several df (partial F and
+#' chi-squared, the change tests of `nested = TRUE`), the variance
+#' components, the edf rows of a smooth, the survival estimands and the error
+#' terms of a selection model. The note says that the distribution was set in
+#' `df` and, when the table also shows tests that keep theirs, that the
+#' sentence covers the coefficients and the AME.
+#'
+#' Two values are read off the model:
+#'
+#' * `"clusters"`: `G` is the number of clusters of a variance computed by
+#'   clusters (`"CR0"` to `"CR3"`, `"CR1S"`, a bootstrap or a jackknife with
+#'   `cluster`; without `cluster`, the groups of a `glmmTMB::glmmTMB()` fit
+#'   that has one grouping factor) or of a fit that carries its own clusters
+#'   (the `id` of a `geepack::geeglm()`, the `clusters` of an estimatr fit,
+#'   the `cluster` of a fixest fit, whose `G` is the smallest of a multiway
+#'   clustering, the subjects of an `mmrm::mmrm()` fit under an empirical
+#'   variance).
+#' * `"residual"`: the df are those of `stats::df.residual()`. A mixed model
+#'   (lme4, glmmTMB, nlme, mmrm) takes `n - rank(X)`, the observations less
+#'   the coefficients of its fixed part (those of the conditional model for a
+#'   glmmTMB fit), as `dfmethod(residual)` of Stata's `mixed` and
+#'   `DDFM=RESIDUAL` of SAS PROC GLIMMIX do. A `mgcv::gam()` takes `n` less
+#'   its effective degrees of freedom.
+#'
+#' The `df` column of [table_regression_models()] gives the values each class
+#' takes. `Inf` and a number are open to every class with a Wald test.
+#' `"residual"` is open where the software of the class tests on residual df,
+#' and refused elsewhere: ordinal, multinomial, zero-inflated and hurdle,
+#' survival, censored and beta models, `MASS::rlm()`, `robustbase::glmrob()`,
+#' `rms::lrm()` and GEE fits. `robustbase::lmrob()` takes it: its `summary()`
+#' tests on t with the residual df, which is also its default. `"clusters"`
+#' follows the `vcov` column, and a survey design refuses it because its df
+#' are those of the design. A value that a model does not take is an error of
+#' class `spicy_unsupported`, as is `df` for a Bayesian fit, for a model read
+#' by `fallback`, with a profile-likelihood or bootstrap-percentile interval,
+#' and for an `rq` fit under `vcov = "rank"`, whose intervals have no standard
+#' error.
+#'
+#' Stata tests `regress` on t, with `G - 1` df under `vce(cluster)`
+#' (`[R] regress`), but `logit`, `poisson` and `glm` on z, a cluster-robust
+#' variance included (`[SVY] svy estimation`), and `margins` on z unless the
+#' estimation command stores residual df (`[R] margins`). SAS PROC GENMOD
+#' tests on z, PROC GLIMMIX a GLM on t with the residual df. A Stata
+#' `logistic, vce(cluster)` table is `vcov = "CR1", df = Inf` (see Examples).
+#' Software whose variance lacks a small-sample factor (Stata's `ivregress`
+#' without `small`) differs by its standard errors, which `df` does not
+#' change.
+#'
+#' ## Confidence intervals
+#'
+#' `ci_method = "profile"` (`glm` and ordinal `MASS::polr` / `ordinal::clm`)
+#' uses the profile-likelihood CI from [stats::confint()]
+#' ([MASS::confint.glm()] for `glm`, `confint.polr()` / `confint.clm()` for
+#' ordinal fits), asymmetric, exact for likelihood-based inference (Venables
+#' & Ripley 2002, Section 7.2, p. 198, and Section 8.4, pp. 220-221).
+#'
+#' `ci_method = "boot_percentile"` replaces the coefficient CI bounds with
+#' equal-tailed percentile intervals of the bootstrap replicates (the
+#' [boot::boot.ci()] `type = "perc"` convention; Davison & Hinkley 1997, ch.
+#' 5), reusing the same resamples as the bootstrap SEs. The estimate, SE,
+#' statistic and p-value remain Wald from the bootstrap covariance, the Stata
+#' convention (normal-based table CIs by default, percentile on request via
+#' `estat bootstrap`). AME and standardized-beta CIs are not covered. With
+#' `exponentiate = TRUE` the percentile bounds are exponentiated (percentile
+#' intervals are transformation-respecting).
+#'
+#' The intervals of a Bayesian fit are described in
+#' [table_regression_bayesian].
 #'
 #' ## Robust SE availability by model class
 #'
@@ -610,6 +695,14 @@
 #'   \item `"none"` (default): no \eqn{\beta}{beta} computed.
 #' }
 #'
+#' The classes that have standardized coefficients are `lm`, `glm`
+#' (`MASS::glm.nb` included), the mixed engines (`"refit"` only; see
+#' [table_regression_mixed]) and the fixed-effects Bayesian fits
+#' (`"posthoc"`, `"basic"` and `"smart"` only; see
+#' [table_regression_bayesian]). Any other class raises
+#' `spicy_unsupported_standardized` rather than rendering an empty beta
+#' column.
+#'
 #' **Weights.** For a weighted fit, every method uses weighted standard
 #' deviations, and `"refit"` weighted means. The weights are scaled to
 #' sum to n, the number of rows of positive weight, and the variance
@@ -662,6 +755,18 @@
 #' so the family is the model's full coefficient set (intercept
 #' and reference rows excluded), not the displayed subset: filtering is
 #' a display choice and must not change the inferential family.
+#'
+#' The adjustment is applied per model and per `estimate_type`: the B,
+#' AME, dRMST and dRisk p-values are adjusted independently within their own
+#' families. A term-level test (`"partial_f"`, `"partial_chi2"`) counts once
+#' per term in its own family, a factor's included. Active adjustments are
+#' documented in the footer (method + family size).
+#'
+#' With the `"p_adj"` column, `p` is unadjusted, `p adj.` adjusted, and the
+#' stars follow the adjusted value. `output = "long"` and `tidy()` keep the
+#' unadjusted value in `p_unadjusted`, after `p.value`, and the typed view of
+#' [as_structured()] in the `col_meta` of the adjusted p column, whether
+#' `p_adj` is shown or not.
 #'
 #' # Output formats and broom integration
 #'
@@ -790,30 +895,24 @@
 #'   data*. An unsupported class raises
 #'   `spicy_unsupported`, unless `fallback` is set. Raw data + formula
 #'   is not accepted (fit-only API).
-#' @param vcov Variance-covariance estimator: `"classical"`,
-#'   `"HC0"`-`"HC5"`, `"CR0"`-`"CR3"`, `"bootstrap"`, or
-#'   `"jackknife"`. A scalar is recycled to all models; a list
-#'   (one string per model) allows mixed estimators. Default
-#'   `"classical"`. The resampling estimators (`lm` / `glm`,
-#'   including `MASS::glm.nb`) refit each replicate on resampled rows
-#'   of the fixed evaluated design; for `glm.nb` the dispersion
-#'   parameter theta is held at its full-sample estimate (Stata's
-#'   `nbreg, vce(bootstrap)` re-estimates it per replicate, so the two
-#'   conventions differ slightly). Resampling that fails on nearly
-#'   every replicate raises `spicy_resampling_failed` rather than
-#'   silently reporting a different estimator.
-#'   Quantile regression (`quantreg::rq`) uses its own estimator
-#'   family instead (`"nid"`, the default, `"iid"`, `"ker"`, `"rank"`
-#'   and `"bootstrap"`); see [table_regression_quantile]. An `lmer()` fit by
-#'   REML also takes `"kenward-roger"`, the Kenward-Roger standard errors
-#'   and degrees of freedom; see [table_regression_mixed]. The values each
-#'   class accepts are in *Robust SE availability by model class*. With
-#'   `nested = TRUE`, the change test of each pair uses the same
-#'   estimator (a Wald test; see *Hierarchical (nested) model
-#'   comparison*). See *Inference and standard errors*. For the marginal
-#'   effects of a `glm()` under a clustered variance, see *Marginal
-#'   effects under a clustered variance* in the article
-#'   [Robust, IV, quantile and panel regression tables](https://amaltawfik.github.io/spicy/articles/table-regression-robust.html).
+#' @param vcov The variance estimator of the coefficients: one string for
+#'   every model, or a list with one string per model. Default
+#'   `"classical"`, the variance of the fit.
+#'   * `"HC0"` to `"HC5"`: heteroskedasticity-consistent.
+#'   * `"CR0"` to `"CR3"`: cluster-robust, by the clusters of `cluster`.
+#'   * `"CR1S"`: the cluster-robust convention of Stata's `regress`, for
+#'     `lm`, `AER::ivreg()` and `plm::plm()` fits.
+#'   * `"bootstrap"`: resampling of the rows, or a cluster bootstrap with
+#'     `cluster` (`boot_n` replicates).
+#'   * `"jackknife"`: leave-one-out, or leave-one-cluster-out with
+#'     `cluster`.
+#'   * `"kenward-roger"`: linear mixed models fitted by REML with `lmer()`.
+#'   * `"nid"`, `"iid"`, `"ker"` and `"rank"`: quantile regression.
+#'
+#'   With `nested = TRUE`, the change test of each pair uses the same
+#'   estimator. The values a model accepts are on its family page (see
+#'   *Pages by model family*) and in [table_regression_models()]. See
+#'   *Inference and standard errors*.
 #' @param cluster Cluster identifier for cluster-robust variance
 #'   (used when `vcov` is `"CR0"`-`"CR3"` or a cluster-bootstrap /
 #'   cluster-jackknife). Three accepted forms (see *How to specify
@@ -833,7 +932,8 @@
 #'   as an ordinary variable (the vector form when `region` exists
 #'   in the calling environment, a migration error pointing at
 #'   `~region` / `"region"` otherwise). Default `NULL` (no
-#'   clustering).
+#'   clustering). What a model accepts is on its family page (see *Pages
+#'   by model family*).
 #' @param ci_level Confidence level for all reported CIs (B, \eqn{\beta}{beta},
 #'   AME, partial effect sizes). Default `0.95`.
 #' @param boot_n Number of bootstrap replicates when
@@ -845,114 +945,54 @@
 #'   at least 10 valid replicates: a smaller `boot_n` is an error.
 #'   Typed in a table that runs no bootstrap, it is ignored with a
 #'   warning (class `spicy_ignored_arg`).
-#' @param ci_method CI construction. `"wald"` (default) uses
-#'   `estimate +/- z x SE` (`t x SE` for `lm`). `"profile"`
-#'   (`glm` and ordinal `MASS::polr` / `ordinal::clm`) uses the
-#'   profile-likelihood CI from [stats::confint()] ([MASS::confint.glm()]
-#'   for `glm`, `confint.polr()` / `confint.clm()` for ordinal fits),
-#'   asymmetric, exact for likelihood-based inference (Venables & Ripley
-#'   2002, Section 7.2, p. 198, and Section 8.4, pp. 220-221). Only the
-#'   CI bounds change; estimate, SE, statistic and p-value remain Wald.
-#'   For ordinal fits, see [table_regression_ordinal]. `"profile"` with
-#'   `lm` raises `spicy_invalid_input`. `"boot_percentile"` (requires
-#'   `vcov = "bootstrap"` for every model) replaces the coefficient CI
-#'   bounds with equal-tailed percentile intervals of the bootstrap
-#'   replicates (the [boot::boot.ci()] `type = "perc"` convention;
-#'   Davison & Hinkley 1997, ch. 5), reusing the same resamples as the
-#'   bootstrap SEs. Only the CI bounds change; estimate, SE, statistic
-#'   and p-value remain Wald from the bootstrap covariance, the Stata
-#'   convention (normal-based table CIs by default, percentile on request
-#'   via `estat bootstrap`). AME and standardized-beta CIs are not
-#'   covered. With `exponentiate = TRUE` the percentile bounds are
-#'   exponentiated (percentile intervals are
-#'   transformation-respecting).
-#'   `"hdi"` (Bayesian `stanreg` / `brmsfit` fits only) replaces the
-#'   default equal-tailed credible interval with the highest-density
-#'   interval; see [table_regression_bayesian].
-#'   Requesting `"hdi"` for a frequentist fit, or `"profile"` /
-#'   `"boot_percentile"` for a Bayesian fit, raises
-#'   `spicy_invalid_input`.
+#' @param ci_method How the confidence intervals are built. One of:
+#'   * `"wald"` (default): `estimate +/- z x SE`, or `t x SE` where the test
+#'     is a t.
+#'   * `"profile"`: the profile-likelihood interval, for `glm` and ordinal
+#'     models.
+#'   * `"boot_percentile"`: the equal-tailed percentile interval of the
+#'     bootstrap replicates. It requires `vcov = "bootstrap"` for every
+#'     model.
+#'   * `"hdi"`: the highest-density interval, for Bayesian models.
+#'
+#'   Under `"profile"` and `"boot_percentile"`, only the CI bounds change:
+#'   the estimate, SE, statistic and p-value remain Wald. A method that is
+#'   not defined for a model raises `spicy_invalid_input`. The values a model
+#'   accepts are on its family page (see *Pages by model family*). See
+#'   *Confidence intervals*.
 #' @param df The reference distribution of the Wald tests of the table,
 #'   to reproduce a table published with other software or under another
 #'   convention. `NULL` (default) keeps the test of each class.
-#'   \itemize{
-#'     \item `Inf`: the normal distribution.
-#'     \item A number of at least 1: the t distribution with that many
-#'       degrees of freedom.
-#'     \item `"clusters"`: the t distribution with `G - 1` df, `G` being
-#'       the number of clusters of a variance computed by clusters
-#'       (`"CR0"` to `"CR3"`, `"CR1S"`, a bootstrap or a jackknife with
-#'       `cluster`; without `cluster`, the groups of a
-#'       `glmmTMB::glmmTMB()` fit that has one grouping factor) or of a
-#'       fit that carries its own clusters (the `id`
-#'       of a `geepack::geeglm()`, the `clusters` of an estimatr fit, the
-#'       `cluster` of a fixest fit, whose `G` is the smallest of a
-#'       multiway clustering, the subjects of an `mmrm::mmrm()` fit under
-#'       an empirical variance).
-#'     \item `"residual"`: the t distribution with the residual df of the
-#'       model, those of `stats::df.residual()`. A mixed model (lme4,
-#'       glmmTMB, nlme, mmrm) takes `n - rank(X)`, the observations less the
-#'       coefficients of its fixed part (those of the conditional model
-#'       for a glmmTMB fit), as `dfmethod(residual)` of Stata's `mixed`
-#'       and `DDFM=RESIDUAL` of SAS PROC GLIMMIX do. A
-#'       `mgcv::gam()` takes `n` less its effective degrees of freedom.
-#'   }
+#'   * `Inf`: the normal distribution.
+#'   * A number of at least 1: the t distribution with that many degrees of
+#'     freedom.
+#'   * `"clusters"`: the t distribution with `G - 1` df, `G` being the
+#'     number of clusters of the variance or of the fit.
+#'   * `"residual"`: the t distribution with the residual df of the model.
+#'
 #'   A list gives one value per model, as for `vcov`, and `NULL` in the
-#'   list leaves a model at its default.
+#'   list leaves a model at its default. `df` changes the distribution,
+#'   never the standard errors: the p-values and the intervals are
+#'   recomputed. A value that a model does not take is an error of class
+#'   `spicy_unsupported`. The values a model accepts are on its family page
+#'   (see *Pages by model family*) and in [table_regression_models()]. See
+#'   *Reference distribution of the tests*.
+#' @param standardized The method that gives the standardized coefficients
+#'   of the `"beta"` column. One of:
+#'   * `"none"` (default): no standardized coefficient.
+#'   * `"refit"`: the model refitted on z-scored data.
+#'   * `"posthoc"`: the coefficients scaled by the standard deviations.
+#'   * `"basic"`: like `"posthoc"`, with the factor dummies scaled by the SD
+#'     of their column.
+#'   * `"smart"`: continuous numeric inputs scaled by two standard
+#'     deviations, binary inputs left unscaled (Gelman 2008).
+#'   * `"pseudo"`: fully standardized on the latent outcome, for binomial
+#'     `glm` fits (Menard 2011).
 #'
-#'   `df` changes the distribution, never the standard errors. The
-#'   statistic stays. The p-value and the interval (estimate plus or minus
-#'   the quantile times the standard error, on the link scale under
-#'   `exponentiate = TRUE`) are recomputed. This reaches the coefficient
-#'   rows, the standardized rows, the AME rows and the rows of the
-#'   threshold, scale and component blocks, under every `vcov`. Under
-#'   `"CR0"` to `"CR3"` the Satterthwaite df that `df` replaces are not
-#'   computed, which saves their cost on a large model. Some rows keep
-#'   their own test: the tests on several df (partial F and chi-squared,
-#'   the change tests of `nested = TRUE`), the variance components, the
-#'   edf rows of a smooth, the survival estimands and the error terms of
-#'   a selection model. The note says that the distribution was set in
-#'   `df` and, when the table also shows tests that keep theirs, that the
-#'   sentence covers the coefficients and the AME.
-#'
-#'   Stata tests `regress` on t, with `G - 1` df under `vce(cluster)`
-#'   (`[R] regress`), but `logit`, `poisson` and `glm` on z, a
-#'   cluster-robust variance included (`[SVY] svy estimation`), and
-#'   `margins` on z unless the estimation command stores residual df
-#'   (`[R] margins`). SAS PROC GENMOD tests on z, PROC GLIMMIX a GLM on t
-#'   with the residual df. A Stata `logistic, vce(cluster)` table is
-#'   `vcov = "CR1", df = Inf` (see Examples). Software whose variance lacks
-#'   a small-sample factor (Stata's `ivregress` without `small`) differs
-#'   by its standard errors, which `df` does not change.
-#'
-#'   The `df` column of [table_regression_models()] gives the values each
-#'   class takes. `Inf` and a number are open to every class with a Wald
-#'   test. `"residual"` is open where the software of the class tests on
-#'   residual df, and refused elsewhere: ordinal, multinomial,
-#'   zero-inflated and hurdle, survival, censored and beta models,
-#'   `MASS::rlm()`, `robustbase::glmrob()`, `rms::lrm()` and GEE fits.
-#'   `robustbase::lmrob()` takes it: its `summary()` tests on t with the
-#'   residual df, which is also its default. `"clusters"` follows the
-#'   `vcov` column, and a survey design refuses it because its df are
-#'   those of the design. A value that a model does not take is an error
-#'   of class
-#'   `spicy_unsupported`, as is `df` for a Bayesian fit, for a model read
-#'   by `fallback`, with a profile-likelihood or bootstrap-percentile
-#'   interval, and for an `rq` fit under `vcov = "rank"`, whose intervals
-#'   have no standard error.
-#' @param standardized Standardization method for the `"beta"`
-#'   column. One of `"none"` (default), `"refit"`, `"posthoc"`,
-#'   `"basic"`, `"smart"`, `"pseudo"`. `"pseudo"` is *glm only*
-#'   (Menard 2011 fully-standardized); using it with `lm()` raises
-#'   `spicy_invalid_input`. Supported classes: `lm`, `glm`
-#'   (incl. `MASS::glm.nb`), the mixed engines (`"refit"` only; see
-#'   [table_regression_mixed]), and fixed-effects Bayesian fits
-#'   (`"posthoc"`, `"basic"` and `"smart"` only; see
-#'   [table_regression_bayesian]). Any other class
-#'   raises
-#'   `spicy_unsupported_standardized` rather than rendering an
-#'   empty beta column. See the *Standardized coefficients*
-#'   section.
+#'   A class without standardized coefficients raises
+#'   `spicy_unsupported_standardized`. The values a model accepts are on its
+#'   family page (see *Pages by model family*). See *Standardized
+#'   coefficients*.
 #' @param exponentiate Logical. When `TRUE`, `B`, the CI bounds, and
 #'   the SE (delta method: `SE_OR = OR x SE_log-odds`) are
 #'   `exp()`-transformed for links where the result is a ratio:
@@ -1116,27 +1156,19 @@
 #'   statistic with "(Type II)" or "(Type III)", and `tidy()` and
 #'   `output = "long"` carry the type in a `partial_type` column. Ignored,
 #'   with a warning, when no partial column is shown.
-#' @param p_adjust Multiple-comparison adjustment method applied
-#'   to the family of estimated coefficient p-values within each
-#'   model (intercept and reference rows excluded). One of
-#'   `"none"` (default), `"holm"`, `"hochberg"`, `"hommel"`,
-#'   `"bonferroni"`, `"BH"` / `"fdr"`, or `"BY"`. Delegated to
-#'   [stats::p.adjust()]; applied per-model and per `estimate_type`
-#'   (B, AME, dRMST and dRisk p-values are adjusted independently
-#'   within their own families). A term-level test (`"partial_f"`,
-#'   `"partial_chi2"`) counts once per term in its own family, a factor's
-#'   included. Active adjustments are documented in the
-#'   footer (method + family size). See the *Multiple-comparison
-#'   adjustment* section for when this is and is not appropriate.
-#'   The adjusted value replaces the p-value of each column; the
-#'   `"p_adj"` column of `show_columns` shows it beside the unadjusted
-#'   one instead (`show_columns = c("b", "ci", "p", "p_adj")`): `p`
-#'   is then unadjusted, `p adj.` adjusted, and the stars follow the
-#'   adjusted value. `output = "long"` and `tidy()` keep the unadjusted
-#'   value in `p_unadjusted`, after `p.value`, and the typed view of
-#'   [as_structured()] in the `col_meta` of the adjusted p column, whether
-#'   `p_adj` is shown or not. A family that spans several tables is
-#'   adjusted by [p_adjust_tables()].
+#' @param p_adjust The multiple-comparison adjustment of the coefficient
+#'   p-values, applied within each model. One of:
+#'   * `"none"` (default): the p-values are not adjusted.
+#'   * `"holm"`, `"hochberg"`, `"hommel"`, `"bonferroni"`, `"BH"` (or its
+#'     synonym `"fdr"`) and `"BY"`: the methods of [stats::p.adjust()].
+#'
+#'   The adjusted value replaces the p-value of each column. The `"p_adj"`
+#'   column of `show_columns` shows it beside the unadjusted one instead
+#'   (`show_columns = c("b", "ci", "p", "p_adj")`), and the stars follow the
+#'   adjusted value. The note gives the method and the size of the family.
+#'   A family that spans several tables is adjusted by [p_adjust_tables()].
+#'   See *Multiple-comparison adjustment* for the family and for when an
+#'   adjustment is appropriate.
 #' @param tau Survival models only: the RMST horizon of the `"rmst"`
 #'   columns, a positive time or `"minmax"`, with no default. See
 #'   [table_regression_survival].
@@ -1558,19 +1590,15 @@
 #'   With `output = "excel"` a marked estimate is written as text
 #'   (`"64.63***"` is not a number); the cells with no marker stay
 #'   numeric.
-#' @param nested Whether to inject pairwise change-statistic rows
-#'   for adjacent models (M2 vs M1, M3 vs M2, ...). `FALSE`
-#'   (default): pure side-by-side display. `TRUE` requires identical
-#'   `nobs` and identical response variable across all models, listed
-#'   from the smallest to the largest: each model must have more
-#'   parameters than the previous one, or the table is refused, and a
-#'   model that drops a term of the previous one gets a warning. Under a
-#'   non-classical `vcov`, each pair is tested by a Wald test of the
-#'   coefficients the current model adds, on that model's matrix, shown
-#'   as "Wald F-change" or "Wald \eqn{\chi^2}{chi^2} (change)" by the
-#'   regime of its coefficient tests. See *Hierarchical (nested) model
-#'   comparison* for the rule, the classes it covers and its
-#'   small-sample caution.
+#' @param nested Logical. `TRUE` adds the change statistics of each pair of
+#'   adjacent models (M2 vs M1, M3 vs M2, ...) as rows. `FALSE` (default) is
+#'   a pure side-by-side display. `TRUE` requires identical `nobs` and
+#'   identical response variable across all models, listed from the smallest
+#'   to the largest: each model must have more parameters than the previous
+#'   one, or the table is refused, and a model that drops a term of the
+#'   previous one gets a warning. The change test follows `vcov`. The models
+#'   that accept `TRUE` are on their family pages (see *Pages by model
+#'   family*). See *Hierarchical (nested) model comparison*.
 #' @param digits Decimal places for general numeric tokens
 #'   (`b`, `beta`, `se`, `ci`, `t`, `f_change`, `lrt_change`, `ame`,
 #'   `ame_se`, `weighted_nobs`; the Wald change statistics under a
