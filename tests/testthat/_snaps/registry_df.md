@@ -576,24 +576,6 @@
         `df = "residual"` with vcov = "CR1": mlogit
       ----
       error: spicy_unsupported, spicy_error
-        `df = "residual"` is not available for this model class (`multinom`).
-        i This class has no residual df to test on: give the df as a number.
-        i `table_regression_models()` lists the values of `df` each class takes.
-        i Leave `df` at NULL for this model (in a list, NULL in its place).
-      Received by 2:
-        `df = "residual"`: multinom
-        `df = "residual"` with vcov = "CR1": multinom
-      ----
-      error: spicy_unsupported, spicy_error
-        `df = "residual"` is not available for this model class (`polr`).
-        i This class has no residual df to test on: give the df as a number.
-        i `table_regression_models()` lists the values of `df` each class takes.
-        i Leave `df` at NULL for this model (in a list, NULL in its place).
-      Received by 2:
-        `df = "residual"`: polr
-        `df = "residual"` with vcov = "CR1": polr
-      ----
-      error: spicy_unsupported, spicy_error
         `df = "residual"` is not available for this model class (`rlm`).
         i This class has no residual df to test on: give the df as a number.
         i `table_regression_models()` lists the values of `df` each class takes.

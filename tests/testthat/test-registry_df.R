@@ -35,7 +35,8 @@ test_that("every df cell parses to known tokens and conditions", {
     c("stanreg", "brmsfit", "logistf", "flic", "flac")
   )
   # "residual" where the class or its software tests on residual df
-  # (decision of 2026-12-05); svyglm until its default df is checked.
+  # (decision of 2026-12-05), and for polr and multinom, whose pooled test
+  # in mice::pool() is on them; svyglm until its default df is checked.
   has_residual <- vapply(
     names(.REG_DF),
     function(cl) "residual" %in% .reg_df_values(cl),
@@ -66,7 +67,9 @@ test_that("every df cell parses to known tokens and conditions", {
       "gam",
       "selection",
       "ols",
-      "Glm"
+      "Glm",
+      "polr",
+      "multinom"
     )
   )
 })
@@ -213,6 +216,7 @@ df_expected <- function(fit, id, value, with_cr) {
       rq = length(fit$residuals) - length(stats::coef(fit)),
       fixest = fixest::degrees_freedom(fit, "resid"),
       selection = fit$param$df,
+      multinom = stats::nobs(fit) - fit$edf,
       stats::df.residual(fit)
     )))
   }

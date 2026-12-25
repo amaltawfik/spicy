@@ -419,6 +419,8 @@ validate_df_arg <- function(
     rq = length(fit$residuals) - length(stats::coef(fit)),
     fixest = fixest::degrees_freedom(fit, "resid"),
     selection = .selection_df(fit),
+    # nnet has no df.residual() method.
+    multinom = .spicy_nobs(fit) - fit$edf,
     stats::df.residual(fit)
   )
   as.numeric(d)

@@ -25,11 +25,12 @@ test_that("every pooled class matches mice::pool()", {
   for (cl in names(calls)) {
     fit <- pool_fits(calls[[cl]], sets)
     ref <- mice_rows(fit)
-    # The complete-data df mice takes for every class; spicy tests some of
-    # them on the normal distribution, `df` sets the df of mice.
+    # The complete-data df mice takes for every class are the residual df,
+    # those of a Cox model its events less its coefficients; spicy tests
+    # some classes on the normal distribution, `df` sets the df of mice.
     got <- pool_rows(table_regression(
       fit,
-      df = if (cl %in% c("lm", "glm")) "residual" else ref$dfcom[1L]
+      df = if (cl == "coxph") ref$dfcom[1L] else "residual"
     ))
     ref <- ref[match(got$term, ref$term), ]
     expect_equal(got$estimate, ref$estimate, tolerance = 1e-10, info = cl)

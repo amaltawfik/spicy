@@ -528,7 +528,8 @@
 # resolved `cluster` of the call and the fit.
 #
 # "residual" is listed where the class or its software already tests on
-# residual df; for a mixed model it is n - rank(X), for a gam n - edf.
+# residual df, and for the classes mice::pool() gives them to (polr,
+# multinom); for a mixed model it is n - rank(X), for a gam n - edf.
 # "clusters" follows the `vcov` column: "vcov by clusters" for a class
 # whose cell has a CR* value or a bootstrap or jackknife (by `cluster`),
 # "fit by clusters" for a class whose fit carries its own clusters, never
@@ -567,10 +568,10 @@
   gls = "Inf, number, residual",
   mmrm = .REG_DF_OWN,
   geeglm = "Inf, number, clusters (fit by clusters)",
-  polr = .REG_DF_NO_RESIDUAL,
+  polr = .REG_DF_OPEN,
   clm = .REG_DF_NO_RESIDUAL,
   clmm = .REG_DF_NUMBER,
-  multinom = .REG_DF_NO_RESIDUAL,
+  multinom = .REG_DF_OPEN,
   mblogit = .REG_DF_NUMBER,
   mlogit = .REG_DF_NO_RESIDUAL,
   zeroinfl = .REG_DF_NO_RESIDUAL,
