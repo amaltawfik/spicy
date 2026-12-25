@@ -1119,6 +1119,12 @@ compute_partial_f_for_term <- function(
 # weights): the coefficient rows report them once already. NA when
 # summary() fails.
 .glm_dispersion_quiet <- function(fit) {
+  # summary() of a brglmFit fit by maximum likelihood gives the ML
+  # dispersion, over n: the F of the glm divides by the Pearson one.
+  if (inherits(fit, "brglmFit") && has_estimated_dispersion(fit)) {
+    r <- stats::residuals(fit, "pearson")
+    return(sum(r^2, na.rm = TRUE) / stats::df.residual(fit))
+  }
   tryCatch(
     suppressWarnings(summary(fit)$dispersion),
     error = function(e) NA_real_

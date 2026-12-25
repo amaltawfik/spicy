@@ -114,7 +114,7 @@ See \ifelse{html}{\out{<a href="#sec-exponentiated-coefficients">Exponentiated c
 \itemize{
 \item \emph{Coefficient}: \code{"beta"}.
 \item \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}.
-\item \emph{Test of each term}: \code{"partial_chi2"}, \code{"partial_p"}.
+\item \emph{Test of each term}: \code{"partial_f"} (estimated dispersion, maximum likelihood), \code{"partial_chi2"}, \code{"partial_p"}.
 \item \emph{Collinearity}: \code{"vif"}.
 \item \emph{Sample}: \code{"n_events"} (binomial).
 }
@@ -346,7 +346,9 @@ of \code{"AS_mean"}. Unless \code{type = "ML"}, the fit statistics and tests tha
 rest on the likelihood are refused (AIC, BIC, McFadden's and
 Nagelkerke's \eqn{R^2}{R^2}, the deviance \eqn{R^2}{R^2}, \code{nested}),
 Tjur's \eqn{R^2}{R^2} is given on request, and \code{"partial_chi2"} is a
-Wald test. \code{"partial_f"} is refused. Every coefficient is tested by \code{z}.
+Wald test. \code{"partial_f"} is refused. With \code{type = "ML"}, the F tests of a
+family whose dispersion is estimated (\code{"partial_f"}, \code{"f_change"}) are
+those of the same \code{glm()}. Every coefficient is tested by \code{z}.
 \code{standardized = "refit"} refits with the same \code{type}.
 
 Under Firth's penalty the predicted probabilities are biased toward

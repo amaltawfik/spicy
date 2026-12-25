@@ -212,7 +212,9 @@
 #' rest on the likelihood are refused (AIC, BIC, McFadden's and
 #' Nagelkerke's \eqn{R^2}{R^2}, the deviance \eqn{R^2}{R^2}, `nested`),
 #' Tjur's \eqn{R^2}{R^2} is given on request, and `"partial_chi2"` is a
-#' Wald test. `"partial_f"` is refused. Every coefficient is tested by `z`.
+#' Wald test. `"partial_f"` is refused. With `type = "ML"`, the F tests of a
+#' family whose dispersion is estimated (`"partial_f"`, `"f_change"`) are
+#' those of the same `glm()`. Every coefficient is tested by `z`.
 #' `standardized = "refit"` refits with the same `type`.
 #'
 #' Under Firth's penalty the predicted probabilities are biased toward

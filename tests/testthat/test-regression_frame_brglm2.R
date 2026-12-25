@@ -454,3 +454,49 @@ test_that("the exponentiate cell of the registry names every ratio of a glm", {
     }
   }
 })
+
+test_that("type = \"ML\" has the F tests of the glm when the dispersion is estimated", {
+  skip_on_cran()
+  skip_if_not_installed("brglm2")
+  d <- br_data_cont()
+  rows <- c("f_change", "p_change")
+  cases <- list(
+    list(f = yg ~ x, g = yg ~ x + z + g, family = stats::gaussian()),
+    list(f = yG ~ x, g = yG ~ x + z + g, family = stats::Gamma("log"))
+  )
+  for (cs in cases) {
+    lab <- cs$family$family
+    fits <- lapply(cs[1:2], br_fit, d = d, type = "ML", family = cs$family)
+    refs <- lapply(cs[1:2], stats::glm, data = d, family = cs$family)
+    av <- stats::anova(refs[[1L]], refs[[2L]], test = "F")
+    cmp <- compute_nested_comparisons(fits)
+    expect_equal(cmp$f_change, av$F[2L], tolerance = 1e-6, label = lab)
+    expect_equal(cmp$p_change, av[["Pr(>F)"]][2L], tolerance = 1e-6)
+    expect_equal(c(cmp$change_df1, cmp$change_df2), c(3, 115))
+    # The F change is the row the table gives by default.
+    out <- br_table(unname(fits), nested = TRUE)
+    expect_true(all(rows %in% out$variable), label = lab)
+    expect_false("lrt_change" %in% out$variable, label = lab)
+    part <- lapply(list(fits[[2L]], refs[[2L]]), function(fit) {
+      co <- as.data.frame(suppressWarnings(table_regression(
+        fit,
+        show_columns = c("b", "partial_f"),
+        output = "long"
+      )))
+      co <- co[co$estimate_type == "partial_f", ]
+      expect_gt(nrow(co), 0L)
+      co[c("term", "estimate", "df", "p.value")]
+    })
+    expect_equal(part[[1L]], part[[2L]], tolerance = 1e-6, label = lab)
+  }
+  # The chi-square of the lm twin, for a gaussian pair alone.
+  g <- lapply(
+    list(yg ~ x, yg ~ x + z),
+    br_fit,
+    d = d,
+    type = "ML",
+    family = gaussian
+  )
+  lr <- 2 * diff(vapply(g, function(m) as.numeric(stats::logLik(m)), 0))
+  expect_equal(compute_nested_comparisons(g)$lrt_change, lr, tolerance = 1e-8)
+})

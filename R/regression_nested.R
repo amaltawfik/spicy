@@ -183,6 +183,14 @@ has_estimated_dispersion <- function(fit) {
         isTRUE(fit$family$family %in% c(.FIXEST_DISP_FAMS, .FIXEST_QUASI_FAMS))
     )
   }
+  # A brglmFit fit by maximum likelihood is that glm, though its summary()
+  # tests on z.
+  if (identical(class(fit)[1L], "brglmFit")) {
+    return(
+      !.is_bias_reduced(fit) &&
+        !stats::family(fit)$family %in% c("binomial", "poisson")
+    )
+  }
   identical(class(fit)[1L], "glm") && identical(.glm_wald_test(fit), "t")
 }
 
@@ -194,7 +202,8 @@ is_dispersion_pair <- function(fit_prev, fit_curr) {
 # normal one of its lm twin: its hierarchy also has the likelihood-ratio
 # chi-square of that lm (lrt_change), computed the same way.
 is_gaussian_glm <- function(fit) {
-  identical(class(fit)[1L], "glm") &&
+  class(fit)[1L] %in%
+    c("glm", "brglmFit") &&
     identical(stats::family(fit)$family, "gaussian")
 }
 
@@ -1266,8 +1275,7 @@ compute_one_pair_lrt <- function(fit_prev, fit_curr) {
       inherits(fit_prev, "glm") &&
       inherits(fit_curr, "glm")
   ) {
-    dispersion <- suppressWarnings(summary(fit_curr))$dispersion
-    lrt_stat <- scalar_or_na(lrt_stat / dispersion)
+    lrt_stat <- scalar_or_na(lrt_stat / .glm_dispersion_quiet(fit_curr))
   }
 
   # The table is read, not trusted. Hand the models the other way round

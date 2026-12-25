@@ -107,8 +107,8 @@
 #'         likelihood ratio under Type II, the Wald chi-square with the
 #'         model's variance under Type III.
 #'       \item `brglmFit`, `"partial_chi2"`: the Wald chi-square under
-#'         both types. `logistf`: the penalized likelihood ratio under
-#'         both types.
+#'         both types (with `type = "ML"`, the test of the same `glm()`).
+#'         `logistf`: the penalized likelihood ratio under both types.
 #'       \item Mixed-effects models, `"partial_chi2"`: the Wald
 #'         chi-square under both types.
 #'       \item Every class, under a robust or cluster-robust variance (the

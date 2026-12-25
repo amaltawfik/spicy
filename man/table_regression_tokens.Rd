@@ -106,8 +106,8 @@ refits under both types.
 likelihood ratio under Type II, the Wald chi-square with the
 model's variance under Type III.
 \item \code{brglmFit}, \code{"partial_chi2"}: the Wald chi-square under
-both types. \code{logistf}: the penalized likelihood ratio under
-both types.
+both types (with \code{type = "ML"}, the test of the same \code{glm()}).
+\code{logistf}: the penalized likelihood ratio under both types.
 \item Mixed-effects models, \code{"partial_chi2"}: the Wald
 chi-square under both types.
 \item Every class, under a robust or cluster-robust variance (the

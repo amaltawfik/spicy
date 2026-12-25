@@ -1145,7 +1145,15 @@
       term_chi2,
       "vif"
     ),
-    brglmFit = cell("beta", wald, ame, term_chi2, "vif", binomial),
+    brglmFit = cell(
+      "beta",
+      wald,
+      ame,
+      c(partial_f = "estimated dispersion, maximum likelihood"),
+      term_chi2,
+      "vif",
+      binomial
+    ),
     logistf = cell(
       wald,
       c(df = "profile tests"),
