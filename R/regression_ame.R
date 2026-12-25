@@ -1622,7 +1622,8 @@ extract_ame_glm <- function(
 # model without such a call costs nothing. `data` NULL: the data of the
 # fit (.ame_model_data()). A test that fails leaves the
 # AME as it is. Each predictor found is named in a warning and recorded
-# for the note of the table being built (`.ame_state$step`).
+# for the note of the table being built (`.ame_state$step`). A 0/1
+# predictor has no slope: its AME is the contrast of its two values.
 .ame_step_check <- function(
   fit,
   data,
@@ -1666,7 +1667,7 @@ extract_ame_glm <- function(
   step <- Filter(
     function(v) {
       x <- data[[v]]
-      if (!is.numeric(x) || length(unique(x[!is.na(x)])) <= 2L) {
+      if (!is.numeric(x) || all(x[!is.na(x)] %in% 0:1)) {
         return(FALSE)
       }
       by_formula <- any(vapply(holds(v), .ame_step_in, logical(1), v = v))
@@ -1685,18 +1686,14 @@ extract_ame_glm <- function(
   }
   # A predictor whose every term holds it through a step (`cut(x, 3)`,
   # `ifelse(x > 3, x, 0)`) has no row of its own: its AME row, which
-  # would carry nothing, is dropped with no word in the warning or the
-  # note. One that also enters bare or smoothly keeps its row, empty.
+  # would carry nothing, is dropped, and the warning and the note give the
+  # reason of the empty cells of its terms. One that also enters bare or
+  # smoothly keeps its row, empty.
   drop <- Filter(
     function(v) !any(vapply(holds(v), .ame_smooth_in, logical(1), v = v)),
     step
   )
-  shown <- setdiff(step, drop)
   out <- structure(step, drop = drop)
-  if (length(shown) == 0L) {
-    return(out)
-  }
-  step <- shown
   if (!is.null(.ame_state$step)) {
     .ame_state$step <- union(.ame_state$step, step)
   }

@@ -730,9 +730,22 @@ test_that("a constant kept outside the data of with() leaves the AME right", {
   for (cl in calls) {
     with_data <- cl
     with_data$data <- quote(d)
-    expect_no_warning(got <- ame(eval(cl, d)))
+    # Only the reason of the empty cells of `I(x > m)`.
+    step <- ">" %in% all.names(cl)
+    n_step <- 0L
+    expect_no_warning(withCallingHandlers(
+      {
+        got <- ame(eval(cl, d))
+        ref <- ame(eval(with_data))
+      },
+      spicy_undefined_stat = function(w) {
+        n_step <<- n_step + 1L
+        invokeRestart("muffleWarning")
+      }
+    ))
+    expect_identical(n_step, if (step) 2L else 0L)
     expect_gt(sum(!is.na(got$estimate)), 1L)
-    expect_equal(got, ame(eval(with_data)), tolerance = 1e-6)
+    expect_equal(got, ref, tolerance = 1e-6)
   }
 })
 

@@ -254,7 +254,7 @@ test_that("a test that fails leaves the AME as it is, unless the formula has a s
   expect_step_blank(step_tab(lm(y ~ x + I(x <= 5) + z, data = d)))
 })
 
-test_that("a predictor entered only through a step has no AME row", {
+test_that("a predictor entered only through a step has no AME row, and its reason", {
   skip_on_cran()
   skip_if_not_installed("marginaleffects")
   skip_if_not_installed("broom")
@@ -272,8 +272,8 @@ test_that("a predictor entered only through a step has no AME row", {
     fit <- lm(f, data = d)
     res <- step_tab(fit)
     expect_false(any(res$ame$term == "x"))
-    expect_identical(res$n_warn, 0L)
-    expect_no_match(res$note, "modeled with a threshold", fixed = TRUE)
+    expect_identical(res$n_warn, 1L)
+    expect_match(res$note, "modeled with a threshold", fixed = TRUE)
     me <- marginaleffects::avg_slopes(fit, variables = "z")
     expect_equal(
       res$ame$estimate[res$ame$term == "z"],
@@ -286,7 +286,7 @@ test_that("a predictor entered only through a step has no AME row", {
   g <- glm(yb ~ cut(x, c(-1, 5, 11)) + z, family = binomial, data = d)
   res <- step_tab(g)
   expect_false(any(res$ame$term == "x"))
-  expect_identical(res$n_warn, 0L)
+  expect_identical(res$n_warn, 1L)
   skip_if_not_installed("clubSandwich")
   res <- step_tab(
     lm(y ~ cut(x, c(-1, 5, 11)) + z, data = d),
@@ -295,7 +295,7 @@ test_that("a predictor entered only through a step has no AME row", {
   )
   expect_false(any(res$ame$term == "x"))
   expect_identical(sum(res$ame$term == "z"), 1L)
-  expect_identical(res$n_warn, 0L)
+  expect_identical(res$n_warn, 1L)
   skip_if_not_installed("MASS")
   p <- MASS::polr(yo ~ I(x <= 5) + z, data = d, Hess = TRUE)
   res <- step_tab(p)
@@ -313,7 +313,7 @@ test_that("a namespaced step call counts as a step, a binary variable never does
   # x through base::cut() only: no AME row of its own.
   res <- step_tab(lm(y ~ base::cut(x, c(-1, 5, 11)) + z, data = d))
   expect_false(any(res$ame$term == "x"))
-  expect_identical(res$n_warn, 0L)
+  expect_identical(res$n_warn, 1L)
   # A 0/1 variable under a comparison has no slope to blank.
   d$b <- as.numeric(d$x > 5)
   fit <- lm(y ~ z + I(b == 1), data = d)
@@ -325,4 +325,23 @@ test_that("a namespaced step call counts as a step, a binary variable never does
     me$estimate,
     tolerance = 1e-7
   )
+})
+
+test_that("a predictor of two values other than 0 and 1 shows no slope of 0", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("broom")
+  d <- step_data()
+  d$sex <- rep(1:2, length.out = nrow(d))
+  fits <- list(
+    lm(y ~ z + I(sex == 1), data = d),
+    glm(yb ~ z + ifelse(sex == 1, 0.5, 0), family = binomial, data = d)
+  )
+  for (fit in fits) {
+    res <- step_tab(fit)
+    expect_false(any(res$ame$term == "sex"))
+    expect_identical(sum(res$ame$term == "z"), 1L)
+    expect_identical(res$n_warn, 1L)
+    expect_match(res$note, "modeled with a threshold", fixed = TRUE)
+  }
 })

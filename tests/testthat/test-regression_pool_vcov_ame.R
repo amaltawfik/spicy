@@ -200,9 +200,14 @@ test_that("a constant kept outside the imputed data leaves the AME right", {
     bare <- mice::as.mira(lapply(sets, function(d) eval(cl, d)))
     cl$data <- quote(d)
     with_data <- mice::as.mira(lapply(sets, function(d) eval(cl)))
-    expect_no_warning(got <- ame(bare))
+    # Only the reason of the empty cells of `I(w > m)`.
+    if (">" %in% all.names(cl)) {
+      expect_warning(got <- ame(bare), class = "spicy_undefined_stat")
+    } else {
+      expect_no_warning(got <- ame(bare))
+    }
     expect_false(is.na(got$estimate[got$term == "x"]))
-    expect_equal(got, ame(with_data), tolerance = 1e-6)
+    expect_equal(got, suppressWarnings(ame(with_data)), tolerance = 1e-6)
   }
 })
 
