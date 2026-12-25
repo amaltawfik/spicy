@@ -205,6 +205,7 @@ as_regression_frame.glmerMod <- function(
     re_ci = re_ci
   )
   info$extras <- c(info$extras, attr(coefs, "beta_extras"))
+  info$extras$vcov_without_hessian <- is.null(fit@optinfo$derivs$Hessian)
   # Phase 7c16: exp() on the B / beta rows for non-identity links
   # (e.g. binomial logit -> OR, poisson log -> IRR). Delta-method on
   # SE; CI bounds exponentiated. AME rows pass through unchanged.

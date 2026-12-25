@@ -590,7 +590,8 @@ build_regression_footer_from_frames <- function(
     vcov = .footer_paragraph(
       if (coef_note || any(.NESTED_WALD_CHANGE_TOKENS %in% show_fit_stats)) {
         build_vcov_footer_block_from_frames(model_frames)
-      }
+      },
+      if (coef_note) build_glmer_vcov_footer_block_from_frames(model_frames)
     ),
     inference = .footer_paragraph(
       build_ci_method_footer_block_from_frames(
@@ -5078,6 +5079,28 @@ build_re_profile_footer_block_from_frames <- function(frames) {
     ))
   }
   spicy_str("note_re_profile_ci")
+}
+
+
+# A glmer fit without a stored Hessian (lme4 computes none from 10,000
+# observations on): vcov() then takes the variance parameters as known,
+# which the label of the standard errors does not say. One shared line when
+# one model or every model is such a fit, else a line per model.
+build_glmer_vcov_footer_block_from_frames <- function(frames) {
+  hit <- which(vapply(
+    frames,
+    function(f) isTRUE(f$info$extras$vcov_without_hessian),
+    logical(1)
+  ))
+  if (length(hit) == 0L) {
+    return(NULL)
+  }
+  note <- spicy_str("note_glmer_no_hessian")
+  if (length(hit) == length(frames)) {
+    return(note)
+  }
+  lines <- vapply(hit, function(k) .model_line(frames, k, note), character(1))
+  paste(lines, collapse = "\n")
 }
 
 

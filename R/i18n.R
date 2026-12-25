@@ -610,6 +610,8 @@
   # deviance whatever the fitting criterion.
   note_re_profile_reml = "For a REML fit, the profile is that of the ML criterion.",
   note_re_apvar_not_pd = "SE and CI of the random-effect variance components unavailable: the approximate covariance matrix of the variance parameters is not positive definite.",
+  # A glmer fit whose object holds no Hessian.
+  note_glmer_no_hessian = "Std. errors of the coefficients take the random-effect variances as known (no Hessian matrix in the fit).",
   # The same cells of an lmer / glmer fit, by reason (see
   # .merMod_re_sdcor_vcov).
   note_re_se_unavailable_dispersion = "SE and CI of the random-effect variance components unavailable: the model has an estimated dispersion parameter.",

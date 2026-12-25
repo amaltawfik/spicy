@@ -460,7 +460,8 @@ fitted with \code{control = glmerControl(calc.derivs = TRUE)}. Without that
 control, from 10,000 observations on, the standard errors of the
 coefficients, of the conditional AME and of the AME at zero of a
 \code{glmer()} fit come from an approximation that takes the variance
-parameters as known, and they can be a few percent smaller.
+parameters as known, and they can be a few percent smaller. The note
+says so.
 
 Kenward-Roger inference. \code{vcov = "kenward-roger"} corrects the variance
 of the fixed effects of an \code{lmer} fit for the estimation of the variance

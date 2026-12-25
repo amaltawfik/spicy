@@ -891,3 +891,25 @@ test_that("nested glmer.nb() built with update(): theta in every column", {
     )
   }
 })
+
+test_that("a glmer fit without a Hessian says what its standard errors hold fixed", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  f <- cbind(incidence, size - incidence) ~ period + (1 | herd)
+  fit <- lme4::glmer(f, lme4::cbpp, binomial)
+  bare <- update(fit, control = lme4::glmerControl(calc.derivs = FALSE))
+  note <- function(x, ...) {
+    attr(table_regression(x, output = "data.frame", ...), "note")
+  }
+  said <- "take the random-effect variances as known"
+  expect_no_match(note(fit), said, fixed = TRUE)
+  expect_match(note(bare), said, fixed = TRUE)
+  both <- note(list(A = fit, B = bare))
+  expect_match(
+    both,
+    paste("B: std. errors of the coefficients", said),
+    fixed = TRUE
+  )
+  withr::local_options(spicy.language = "fr")
+  expect_match(note(bare), "variances des effets al\u00e9atoires pour connues")
+})
