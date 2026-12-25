@@ -964,7 +964,7 @@ build_ame_quantity_footer_block_from_frames <- function(
 # term whose AME has its own row (`x` under `log(x + 1) * z`, the header of a
 # `poly()`) shows no second number to read it against. A multinom term
 # starts with its outcome, "b: log(x)". `cbind(x)` transforms nothing: its
-# one column carries the name of its one argument.
+# one column carries the name of its one argument, and its values.
 .ame_beside_transform <- function(cf, fit = NULL) {
   if (is.null(cf) || is.null(cf$factor_level_pos)) {
     return(FALSE)
@@ -975,7 +975,19 @@ build_ame_quantity_footer_block_from_frames <- function(
   mf <- tryCatch(stats::model.frame(fit), error = function(e) NULL)
   untouched <- function(term) {
     column <- if (is.data.frame(mf)) colnames(mf[[term]])
-    length(column) == 1L && endsWith(term, paste0("(", column, ")"))
+    if (length(column) != 1L || !endsWith(term, paste0("(", column, ")"))) {
+      return(FALSE)
+    }
+    x <- c(2, 3, 5)
+    y <- tryCatch(
+      eval(
+        str2lang(term),
+        stats::setNames(list(x), column),
+        .ame_formula_env(fit)
+      ),
+      error = function(e) x
+    )
+    isTRUE(all.equal(as.numeric(y), x))
   }
   any(
     grepl("(^|: )[[:alpha:].][[:alnum:]._:]*\\(.*\\)$", cf$term[ame]) &

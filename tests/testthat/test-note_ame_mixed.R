@@ -264,6 +264,13 @@ test_that("the AME beside the coefficient of a transformed predictor names its u
   )) {
     expect_match(am_note(lm(f, data = bw), cols), unit, fixed = TRUE)
   }
+  # A function that gives its transformed column the name of its argument.
+  named <- function(x) matrix(log(x), dimnames = list(NULL, "lwt"))
+  expect_match(
+    am_note(lm(bwt ~ named(lwt) + age, data = bw), cols),
+    unit,
+    fixed = TRUE
+  )
   # Not said: no AME, no transform, or an AME on a row of its own.
   expect_no_match(am_note(fit, c("b", "se")), any_unit, fixed = TRUE)
   for (f in list(
