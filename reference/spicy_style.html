@@ -223,7 +223,8 @@ measure and the SMD of <code><a href="table_categorical.html">table_categorical(
 
 
 <dt id="arg-note-label">note_label<a class="anchor" aria-label="anchor" href="#arg-note-label"></a></dt>
-<dd><p>The word that opens the note under the table, set
+<dd><p><a id="par-note_label" style="scroll-margin-top: 5em"></a>
+The word that opens the note under the table, set
 in italics in every rendered output: <code>"Note."</code> (the default, APA
 Manual 7 section 7.14), <code>"Note:"</code> (Chicago Manual of Style 18,
 paragraphs 3.77-3.81), or <code>""</code> for no lead-in word (AMA Manual of
@@ -235,7 +236,8 @@ lead-in of its own, set in italics when it is the lead-in in force.</p></dd>
 
 
 <dt id="arg-abbreviations">abbreviations<a class="anchor" aria-label="anchor" href="#arg-abbreviations"></a></dt>
-<dd><p>Which abbreviations the note under the table
+<dd><p><a id="par-abbreviations" style="scroll-margin-top: 5em"></a>
+Which abbreviations the note under the table
 defines: those of its headers, its spanners and the labels of its
 stub (the fit statistics and the random effects of a regression),
 not the symbols inside its cells. A definition identifies the
@@ -243,7 +245,8 @@ quantity by its standard name, in one expression, the author included
 when the name carries one (<em>g</em> = Hedges's <em>g</em>); it never explains what
 the quantity measures or how to read it, which belongs to the text.
 <code>NULL</code> (the default) follows the rule of the theme in force, the APA
-rule when there is none (see <em>Themes</em>). <code>"all"</code> defines every
+rule when there is none (see <a href="#sec-themes">Themes</a>).
+<code>"all"</code> defines every
 abbreviation and symbol the table shows, abbreviated words such as Min
 and Max included, except <em>n</em>, <em>N</em>, <em>p</em> and the test statistics (<em>t</em>,
 <em>z</em>, <em>F</em>, \(\chi^2\)), which no style and no journal
@@ -471,8 +474,7 @@ style lever with no argument of its own.
     </div>
     <div class="section level2">
     <h2 id="themes">Themes<a class="anchor" aria-label="anchor" href="#themes"></a></h2>
-
-<div class="section">
+    <p><a id="sec-themes" style="scroll-margin-top: 5em"></a></p><div class="section">
 <h3 id="-jama-jama-jama-network"><code>"jama"</code>: JAMA / JAMA Network<a class="anchor" aria-label="anchor" href="#-jama-jama-jama-network"></a></h3>
 
 
@@ -720,7 +722,8 @@ them as spicy's default does.</p>
     </div>
     <div class="section level2">
     <h2 id="known-gaps">Known gaps<a class="anchor" aria-label="anchor" href="#known-gaps"></a></h2>
-    <p>A rule the sources state but this release does not encode:</p><ul><li><p><strong>significant-figure rounding of estimates</strong> (Epidemiology's
+    <p><a id="sec-known-gaps" style="scroll-margin-top: 5em"></a>
+A rule the sources state but this release does not encode:</p><ul><li><p><strong>significant-figure rounding of estimates</strong> (Epidemiology's
 <code>nn</code> / <code>n.n</code> / <code>0.nn</code>, Science's "report only significant
 digits"). spicy's <code>digits</code> is a decimals contract applied per
 column family; a blanket significant-figure mode would also
@@ -730,8 +733,8 @@ not be read from any official source, and the widely repeated
 "95% CI 1.2 to 3.4" rule traces to no BMJ document),
 <strong>Econometrica</strong> (verified negative: the official guidelines contain
 no numeric table rule), <strong>QJE</strong> (its instructions page could not be
-read), <strong>Epidemiology</strong> (see <em>Known gaps</em>). Naming any of them would
-mean inventing their rules.</p>
+read), <strong>Epidemiology</strong> (see <a href="#sec-known-gaps">Known gaps</a>).
+Naming any of them would mean inventing their rules.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

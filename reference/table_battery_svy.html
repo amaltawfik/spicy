@@ -176,10 +176,12 @@ removed: 2 for sex."); a <code>by</code> that no observation holds is an error
 
 
 <dt id="arg-levels">levels<a class="anchor" aria-label="anchor" href="#arg-levels"></a></dt>
-<dd><p>The scale: the levels to show, in the order of the
+<dd><p><a id="par-levels" style="scroll-margin-top: 5em"></a>
+The scale: the levels to show, in the order of the
 columns, as in <code><a href="table_battery.html">table_battery()</a></code>. <code>NULL</code> (the default) reads the
-scale from the items, under the rules of the section <em>Items and
-levels</em> of <code><a href="table_battery.html">table_battery()</a></code>. Given, <code>levels</code> is the scale: a level
+scale from the items, under the rules of the section
+<a href="table_battery.html#sec-items-and-levels">Items and levels</a>
+of <code><a href="table_battery.html">table_battery()</a></code>. Given, <code>levels</code> is the scale: a level
 that no item holds shows at 0, and any other answer is left out of
 the domain, and the note names it.</p></dd>
 
@@ -212,7 +214,8 @@ the data frames, the long output, <code><a href="inline.html">inline()</a></code
 <code>top = c("Strongly agree", "Agree")</code>. The column follows the levels;
 its header is the list of the levels joined by <code>" + "</code>, in the order
 of <code>top</code>, and its value is the sum of their percentages. Each entry
-must be one of the levels shown (see <code>levels</code>); another value is an
+must be one of the levels shown (see <a href="#par-levels"><code>levels</code></a>);
+another value is an
 error. Without <code>by</code>, a <code>top</code> of one level would repeat the column of
 that level, and is an error. <code>NULL</code> (the default) adds no column.</p></dd>
 
@@ -272,13 +275,16 @@ every output. Ignored without <code>by</code>, with a warning when <code>TRUE</c
 applied to the family of the items tested: <code>"holm"</code> (the default),
 <code>"none"</code>, or another method of <code><a href="https://rdrr.io/r/stats/p.adjust.html" class="external-link">stats::p.adjust()</a></code> (<code>"hochberg"</code>,
 <code>"hommel"</code>, <code>"bonferroni"</code>, <code>"BH"</code> / <code>"fdr"</code>, <code>"BY"</code>). See the
-section <em>Multiple-comparison adjustment</em> of <code><a href="table_battery.html">table_battery()</a></code>.
+section
+<a href="table_battery.html#sec-multiple-comparison-adjustment">Multiple-comparison adjustment</a>
+of <code><a href="table_battery.html">table_battery()</a></code>.
 Typing it when the table has no test to adjust (no <code>by</code>, or
 <code>p_value = FALSE</code>) is an error.</p></dd>
 
 
 <dt id="arg-labels">labels<a class="anchor" aria-label="anchor" href="#arg-labels"></a></dt>
-<dd><p>How each variable is named in the table: in the rows,
+<dd><p><a id="par-labels" style="scroll-margin-top: 5em"></a>
+How each variable is named in the table: in the rows,
 in the title, and in the notes. Four forms:</p><ul><li><p><code>labels = FALSE</code> shows the column name.</p></li>
 <li><p><code>labels = TRUE</code> shows the column's <code>label</code> attribute (as set by
 <code>haven</code>, <code>labelled</code>, or <code><a href="label_from_names.html">label_from_names()</a></code>) when it is present,
@@ -318,7 +324,8 @@ variable.</p></dd>
 
 
 <dt id="arg-percent-base">percent_base<a class="anchor" aria-label="anchor" href="#arg-percent-base"></a></dt>
-<dd><p>The base of the percentages of an item whose
+<dd><p><a id="par-percent_base" style="scroll-margin-top: 5em"></a>
+The base of the percentages of an item whose
 missing answers the <code>(Missing)</code> column shows (<code>drop_na = FALSE</code>), as
 in <code><a href="table_battery.html">table_battery()</a></code>. <code>"valid"</code> (the default): the domain of the
 respondents who answered the item, as <code>survey::svymean(na.rm = TRUE)</code>
@@ -337,7 +344,8 @@ every <code>*_digits</code> argument.</p></dd>
 
 
 <dt id="arg-p-digits">p_digits<a class="anchor" aria-label="anchor" href="#arg-p-digits"></a></dt>
-<dd><p>Integer &gt;= 1. Number of decimal places used to
+<dd><p><a id="par-p_digits" style="scroll-margin-top: 5em"></a>
+Integer &gt;= 1. Number of decimal places used to
 render <em>p</em>-values in the <code>p</code> column (default: <code>3</code>, the APA
 Publication Manual standard). Both the displayed precision and
 the small-<em>p</em> threshold derive from this argument: <code>p_digits = 3</code>
@@ -350,8 +358,9 @@ convention.</p></dd>
 <dd><p>The decimal mark, a single character: <code>"."</code> (the
 default) or <code>","</code> in most styles; the Lancet style of
 <code><a href="spicy_style.html">spicy_style()</a></code> uses the middle dot. In the Excel sheet, a cell of one
-number shows the decimal separator of the reader's Excel (<em>Excel
-output</em> in <a href="spicy-package.html">spicy-package</a>).</p></dd>
+number shows the decimal separator of the reader's Excel
+(<a href="spicy-package.html#sec-excel-output">Excel output</a>
+in <a href="spicy-package.html">spicy-package</a>).</p></dd>
 
 
 <dt id="arg-align">align<a class="anchor" aria-label="anchor" href="#arg-align"></a></dt>
@@ -403,7 +412,8 @@ an error, and so is <code>note_source</code> with <code>note = FALSE</code>.</p>
 
 
 <dt id="arg-output">output<a class="anchor" aria-label="anchor" href="#arg-output"></a></dt>
-<dd><p>Output format. One of:</p><ul><li><p><code>"default"</code> (an ASCII table object, printed when the call is bare)</p></li>
+<dd><p><a id="par-output" style="scroll-margin-top: 5em"></a>
+Output format. One of:</p><ul><li><p><code>"default"</code> (an ASCII table object, printed when the call is bare)</p></li>
 <li><p><code>"data.frame"</code> (the displayed table, numeric)</p></li>
 <li><p><code>"long"</code> (a long numeric <code>data.frame</code>)</p></li>
 <li><p><code>"tinytable"</code> (requires <code>tinytable</code>)</p></li>
@@ -535,7 +545,7 @@ subclass), printed when the call is bare.</p></li>
 <li><p><code>"data.frame"</code>: the displayed table with its numbers, the
 shape of <code><a href="table_battery.html">table_battery()</a></code>: <code>variable</code>, <code>label</code>, one percentage per
 level shown, <code>(Missing)</code> under <code>drop_na = FALSE</code> (a count or a
-percentage, see <code>percent_base</code>), the summary
+percentage, see <a href="#par-percent_base"><code>percent_base</code></a>), the summary
 column of <code>top</code>, <code>n</code>, each prefixed with the group under <code>by</code>, and
 <code>p</code>.</p></li>
 <li><p><code>"long"</code>: one row per item, group and level, with <code>variable</code>,

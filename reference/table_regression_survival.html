@@ -156,7 +156,8 @@ models:</p><dl><dt><code>vcov</code>, <code>cluster</code></dt>
 <li><p><code>survreg</code>: <code>"classical"</code>, <code>"CR1"</code>.</p></li>
 <li><p><code>cph</code>: <code>"classical"</code>, <code>"CR0"</code>; <code>"classical"</code> only without x = TRUE, y = TRUE.</p></li>
 <li><p><code>flexsurvreg</code>: <code>"classical"</code> only.</p></li>
-</ul><p>See <em>Standard errors, degrees of freedom and intervals</em>.</p></dd>
+</ul><p>See
+<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>.</p></dd>
 
 <dt><code>ci_method</code></dt>
 <dd><p><code>"wald"</code> only.</p></dd>
@@ -178,8 +179,16 @@ Standardized coefficients are not defined for these classes.</p></dd>
 estimates.</p></dd>
 
 <dt><code>show_columns</code></dt>
-<dd><p>Every class of the page takes <code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>. Beyond them:</p><ul><li><p><code>coxph</code>: <em>Test of each term</em>: <code>"partial_chi2"</code>, <code>"partial_p"</code>. <em>Collinearity</em>: <code>"vif"</code>. <em>Sample</em>: <code>"n_events"</code> (right-censored without entry time). <em>Survival estimands</em>: <code>"rmst"</code>, <code>"rmst_se"</code>, <code>"rmst_ci"</code>, <code>"rmst_p"</code>, <code>"risk_diff"</code>, <code>"risk_diff_se"</code>, <code>"risk_diff_ci"</code>, <code>"risk_diff_p"</code> (these 8: right-censored without entry time).</p></li>
-<li><p><code>survreg</code>: <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>. <em>Test of each term</em>: <code>"partial_chi2"</code>, <code>"partial_p"</code>. <em>Collinearity</em>: <code>"vif"</code>. <em>Survival estimands</em>: <code>"rmst"</code>, <code>"rmst_se"</code>, <code>"rmst_ci"</code>, <code>"rmst_p"</code>, <code>"risk_diff"</code>, <code>"risk_diff_se"</code>, <code>"risk_diff_ci"</code>, <code>"risk_diff_p"</code> (these 8: no strata).</p></li>
+<dd><p>Every class of the page takes <code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>. Beyond them:</p><ul><li><p><code>coxph</code>:</p><ul><li><p><em>Test of each term</em>: <code>"partial_chi2"</code>, <code>"partial_p"</code>.</p></li>
+<li><p><em>Collinearity</em>: <code>"vif"</code>.</p></li>
+<li><p><em>Sample</em>: <code>"n_events"</code> (right-censored without entry time).</p></li>
+<li><p><em>Survival estimands</em>: <code>"rmst"</code>, <code>"rmst_se"</code>, <code>"rmst_ci"</code>, <code>"rmst_p"</code>, <code>"risk_diff"</code>, <code>"risk_diff_se"</code>, <code>"risk_diff_ci"</code>, <code>"risk_diff_p"</code> (these 8: right-censored without entry time).</p></li>
+</ul></li>
+<li><p><code>survreg</code>:</p><ul><li><p><em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>.</p></li>
+<li><p><em>Test of each term</em>: <code>"partial_chi2"</code>, <code>"partial_p"</code>.</p></li>
+<li><p><em>Collinearity</em>: <code>"vif"</code>.</p></li>
+<li><p><em>Survival estimands</em>: <code>"rmst"</code>, <code>"rmst_se"</code>, <code>"rmst_ci"</code>, <code>"rmst_p"</code>, <code>"risk_diff"</code>, <code>"risk_diff_se"</code>, <code>"risk_diff_ci"</code>, <code>"risk_diff_p"</code> (these 8: no strata).</p></li>
+</ul></li>
 <li><p><code>cph</code>, <code>flexsurvreg</code>: <em>Collinearity</em>: <code>"vif"</code>.</p></li>
 </ul><p>A <code>df</code> given as a number fills <code>"df"</code> where the tests are z tests.
 The tokens of this family:</p><ul><li><p><code>"rmst"</code>, <code>"rmst_se"</code>, <code>"rmst_ci"</code>, <code>"rmst_p"</code>: the RMST
@@ -197,7 +206,7 @@ level and as model totals on continuous rows.</p></li>
 <li><p><code>survreg</code>, <code>flexsurvreg</code>: <code>"nobs"</code>, <code>"aic"</code>.</p></li>
 </ul><p>The other tokens are on <a href="table_regression_tokens.html">table_regression_tokens</a>.
 <code>"n_events"</code> belongs to the Cox models, <code>"concordance"</code> to <code>coxph</code>.
-See <em>Fit statistics</em>.</p></dd>
+See <a href="#sec-fit-statistics">Fit statistics</a>.</p></dd>
 
 <dt><code>nested</code></dt>
 <dd><p><code>TRUE</code> accepted.</p></dd>
@@ -211,7 +220,8 @@ risk-difference columns, <code>1000L</code> by default.</p></dd>
     <div class="section level2">
     <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
 
-<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>coxph</code></td><td><code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">survival::coxph()</a></code></td><td>RMST / risk diff</td><td>HR</td><td>-</td><td>classical, CR0</td></tr><tr><td><code>survreg</code></td><td><code><a href="https://rdrr.io/pkg/survival/man/survreg.html" class="external-link">survival::survreg()</a></code></td><td>yes + RMST / risk diff</td><td>TR (log-scale distributions)</td><td>-</td><td>classical, CR1</td></tr><tr><td><code>cph</code></td><td><code><a href="https://rdrr.io/pkg/rms/man/cph.html" class="external-link">rms::cph()</a></code></td><td>no</td><td>HR</td><td>-</td><td>classical, CR0 (classical only without x = TRUE, y = TRUE)</td></tr><tr><td><code>flexsurvreg</code></td><td><code><a href="https://chjackson.github.io/flexsurv/reference/flexsurvreg.html" class="external-link">flexsurv::flexsurvreg()</a></code></td><td>no</td><td>TR / HR (dist)</td><td>distribution parameters</td><td>classical</td></tr></table><p>AME: whether the average-marginal-effects columns are available; for
+
+<p><a id="sec-engines" style="scroll-margin-top: 5em"></a></p><table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>coxph</code></td><td><code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">survival::coxph()</a></code></td><td>RMST / risk diff</td><td>HR</td><td>-</td><td>classical, CR0</td></tr><tr><td><code>survreg</code></td><td><code><a href="https://rdrr.io/pkg/survival/man/survreg.html" class="external-link">survival::survreg()</a></code></td><td>yes + RMST / risk diff</td><td>TR (log-scale distributions)</td><td>-</td><td>classical, CR1</td></tr><tr><td><code>cph</code></td><td><code><a href="https://rdrr.io/pkg/rms/man/cph.html" class="external-link">rms::cph()</a></code></td><td>no</td><td>HR</td><td>-</td><td>classical, CR0 (classical only without x = TRUE, y = TRUE)</td></tr><tr><td><code>flexsurvreg</code></td><td><code><a href="https://chjackson.github.io/flexsurv/reference/flexsurvreg.html" class="external-link">flexsurv::flexsurvreg()</a></code></td><td>no</td><td>TR / HR (dist)</td><td>distribution parameters</td><td>classical</td></tr></table><p>AME: whether the average-marginal-effects columns are available; for
 <code>coxph</code>, the RMST and risk-difference columns stand in their place.
 Exponentiate: what <code>exponentiate = TRUE</code> gives. Blocks: the labeled
 blocks of rows the class adds below its coefficients. vcov: the values
@@ -259,13 +269,14 @@ estimated again, so the uncertainty of weights estimated beforehand
 stratum baseline, and the note says so. For <code>survreg</code>, the closed-form
 curves of the AFT model are standardized directly.</p>
 <p><strong>Fit statistics.</strong> By default, <code>n</code>, the number of events and <code>AIC</code> for
-Cox fits; see <em>Fit statistics</em> below.</p>
+Cox fits; see <a href="#sec-fit-statistics">Fit statistics</a> below.</p>
     </div>
     <div class="section level2">
     <h2 id="standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals<a class="anchor" aria-label="anchor" href="#standard-errors-degrees-of-freedom-and-intervals"></a></h2>
 
 
-<p>The coefficients are tested by Wald z. A robust <code>vcov</code> is the one
+<p><a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>
+The coefficients are tested by Wald z. A robust <code>vcov</code> is the one
 cluster estimator of each class:</p><ul><li><p><code>coxph</code>: <code>"CR0"</code>, the Lin-Wei grouped-dfbeta sandwich, the
 variance of <code>coxph(cluster = )</code>.</p></li>
 <li><p><code>cph</code>: <code>"CR0"</code>, from <code><a href="https://rdrr.io/pkg/rms/man/robcov.html" class="external-link">rms::robcov()</a></code>, which needs the fit's
@@ -283,14 +294,16 @@ is the Wald chi-square of the added coefficients on the robust matrix.
 A Cox model without a coefficient (<code>~ 1</code>, or <code><a href="https://rdrr.io/pkg/survival/man/strata.html" class="external-link">strata()</a></code> alone) can be
 the first model of the hierarchy: its column shows the fit statistics,
 and the next model its likelihood-ratio test against it. Alone, it is
-refused, since it has no row to show. See <em>Hierarchical (nested) model
-comparison</em> in <code><a href="table_regression.html">table_regression()</a></code>.</p>
+refused, since it has no row to show. See
+<a href="table_regression.html#sec-hierarchical-nested-model-comparison">Hierarchical (nested) model comparison</a>
+in <code><a href="table_regression.html">table_regression()</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="fit-statistics">Fit statistics<a class="anchor" aria-label="anchor" href="#fit-statistics"></a></h2>
 
 
-<p>Cox fits default to <code>c("nobs", "n_events", "aic")</code>: the
+<p><a id="sec-fit-statistics" style="scroll-margin-top: 5em"></a>
+Cox fits default to <code>c("nobs", "n_events", "aic")</code>: the
 number of events is reported beside <code>n</code>. <code>survreg</code> and <code>flexsurvreg</code>
 fits default to <code>c("nobs", "aic")</code>. On
 request:</p><ul><li><p><code>"concordance"</code>: Harrell's C of a <code>coxph</code> fit, the value
@@ -333,8 +346,8 @@ practice.</p>
     <h2 id="what-is-refused-and-why">What is refused, and why<a class="anchor" aria-label="anchor" href="#what-is-refused-and-why"></a></h2>
 
 
-<ul><li><p>The AME columns for <code>coxph</code> and <code>cph</code> (see <em>Engines</em>), and for
-<code>flexsurvreg</code>.</p></li>
+<ul><li><p>The AME columns for <code>coxph</code> and <code>cph</code> (see
+<a href="#sec-engines">Engines</a>), and for <code>flexsurvreg</code>.</p></li>
 <li><p>The RMST and risk-difference columns for <code>cph</code> and
 <code>flexsurvreg</code>, for a <code>coxph</code> fit with time-transform <code>tt()</code> terms,
 for a stratified <code>survreg</code> fit, whose per-stratum scale

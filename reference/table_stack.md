@@ -4,10 +4,10 @@
 descriptive tables. Each table becomes a **panel**, opened by a row with
 its label, and keeps its own columns, rows, fit statistics and number
 formats: the cells of a panel have the content of the table passed, in
-every engine, under the "Outcome" row that *Panels* describes when the
-stack adds one. The panels share one column header when they have the
-same columns, and each opens with its own header otherwise. Their notes
-are merged into one.
+every engine, under the "Outcome" row that [Panels](#sec-panels)
+describes when the stack adds one. The panels share one column header
+when they have the same columns, and each opens with its own header
+otherwise. Their notes are merged into one.
 
 Build each table with its own arguments (`vcov`, `cluster`,
 `exponentiate`, `p_adjust`, `show_columns`, ...), then stack them: a
@@ -150,14 +150,18 @@ table_stack(
 
   Field delimiter for `output = "clipboard"`. Default `"\t"`
   (tab-separated, pastes cleanly into Excel / Google Sheets / Word). See
-  *Clipboard and Word files* in
+  [Clipboard and Word
+  files](https://amaltawfik.github.io/spicy/reference/table_regression.html#sec-clipboard-and-word-files)
+  in
   [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
 
 - word_path:
 
   File path for `output = "word"`, ending in `".docx"`, in a directory
   that exists. Default `NULL` (required when `output = "word"`). See
-  *Clipboard and Word files* in
+  [Clipboard and Word
+  files](https://amaltawfik.github.io/spicy/reference/table_regression.html#sec-clipboard-and-word-files)
+  in
   [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
 
 - word_template:

@@ -55,7 +55,8 @@ models:
 - `vcov`, `cluster`:
 
   `"classical"`, `"CR1"`; `"classical"` only for a negative-binomial
-  part. See *Standard errors, degrees of freedom and intervals*.
+  part. See [Standard errors, degrees of freedom and
+  intervals](#sec-standard-errors-degrees-of-freedom-and-intervals).
 
 - `ci_method`:
 
@@ -80,17 +81,23 @@ models:
 - `show_columns`:
 
   Every class of the page takes `"b"`, `"se"`, `"ci"`, `"t"`, `"p"` and
-  `"p_adj"`. Beyond them: *Marginal effects*: `"ame"`, `"ame_se"`,
-  `"ame_ci"`, `"ame_p"`. *Collinearity*: `"vif"`. A `df` given as a
-  number fills `"df"` where the tests are z tests. The AME is that of
-  the overall expected count; see *What the table shows*.
+  `"p_adj"`. Beyond them:
+
+  - *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`.
+
+  - *Collinearity*: `"vif"`.
+
+  A `df` given as a number fills `"df"` where the tests are z tests. The
+  AME is that of the overall expected count; see [What the table
+  shows](#sec-what-the-table-shows).
 
 - `show_fit_stats`:
 
   The rows shown by default: `"nobs"`, `"theta"` (negative binomial),
   `"aic"`. The other tokens are on
   [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
-  The dispersion rows are described under *Fit statistics*.
+  The dispersion rows are described under [Fit
+  statistics](#sec-fit-statistics).
 
 - `nested`:
 
@@ -190,7 +197,8 @@ for the classes each token covers.
   sandwich fails on them.
 
 - A robust `vcov` for a `pscl` fit with a negative-binomial part (see
-  above).
+  [Standard errors, degrees of freedom and
+  intervals](#sec-standard-errors-degrees-of-freedom-and-intervals)).
 
 - `"CR0"`, `"CR2"`, `"CR3"`, `"bootstrap"` and `"jackknife"` for the
   `pscl` fits: `"CR1"` is their one robust estimator.

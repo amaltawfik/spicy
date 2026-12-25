@@ -177,11 +177,12 @@ Unique abbreviations are accepted (e.g. <code>"n"</code>, <code>"c"</code>, <cod
 
 <dt id="arg-include-stats">include_stats<a class="anchor" aria-label="anchor" href="#arg-include-stats"></a></dt>
 <dd><p>Logical. If <code>TRUE</code> (the default), computes Chi-squared
-and an association measure (see <code>assoc_measure</code>).</p></dd>
+and an association measure (see <a href="#par-assoc_measure"><code>assoc_measure</code></a>).</p></dd>
 
 
 <dt id="arg-assoc-measure">assoc_measure<a class="anchor" aria-label="anchor" href="#arg-assoc-measure"></a></dt>
-<dd><p>Character. Which association measure to report.
+<dd><p><a id="par-assoc_measure" style="scroll-margin-top: 5em"></a>
+Character. Which association measure to report.
 <code>"auto"</code> (default) selects Kendall's Tau-b when both variables are
 ordered factors and Cramér's V otherwise. Other choices:
 <code>"cramer_v"</code>, <code>"phi"</code>, <code>"gamma"</code>, <code>"tau_b"</code>, <code>"tau_c"</code>,
@@ -264,7 +265,8 @@ values in <code>x</code>, <code>y</code>, or <code>by</code> are treated as miss
 excluded from the table and its statistics like <code>NA</code>, and the
 exclusion is disclosed in the table note, under <code>Declared missing values removed: ...</code> for <code>x</code> and <code>y</code>. Those of <code>by</code> are counted
 with its other missing values, under <code>Missing values removed: ...</code>. If <code>FALSE</code>, the declared codes tabulate as categories (and,
-in <code>by</code>, define groups). See the "Declared missing values" section
+in <code>by</code>, define groups). See the
+<a href="freq.html#sec-declared-missing-values">Declared missing values</a> section
 of <code><a href="freq.html">freq()</a></code>.</p></dd>
 
 
@@ -331,7 +333,8 @@ They can be disabled or reset by setting them to <code>NULL</code>:
 
 
 
-<p>Survey files imported with <strong>haven</strong> often carry <em>declared missing
+<p><a id="sec-declared-missing-values" style="scroll-margin-top: 5em"></a>
+Survey files imported with <strong>haven</strong> often carry <em>declared missing
 values</em>: codes such as <code>8 = Don't know</code> or <code>9 = Refused</code> that the
 source file marks as missing while keeping them distinct from a
 plain <code>NA</code>. Two kinds of declaration exist: <code>na_values</code> / <code>na_range</code>

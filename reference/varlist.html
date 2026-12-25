@@ -164,7 +164,8 @@ from <code>Values</code> but still counted in the <code>NAs</code> column.</p></
 
 
 <dt id="arg-factor-levels">factor_levels<a class="anchor" aria-label="anchor" href="#arg-factor-levels"></a></dt>
-<dd><p>Character. Controls how factor values are displayed
+<dd><p><a id="par-factor_levels" style="scroll-margin-top: 5em"></a>
+Character. Controls how factor values are displayed
 in <code>Values</code>. <code>"observed"</code> (the default; <code><a href="code_book.html">code_book()</a></code> uses <code>"all"</code>)
 shows only levels present in the data, preserving factor level order.
 <code>"all"</code> shows all declared levels, including unused levels. An
@@ -178,8 +179,9 @@ values count as missing in <code>N_valid</code>, <code>NAs</code>, and <code>N_d
 (all three columns share one missing definition). If <code>FALSE</code>,
 they count as valid. Either way, the declared codes remain listed
 in <code>Values</code> (with their value labels when declared): a codebook
-documents the full coding scheme. See the "Declared missing
-values" section of <code><a href="freq.html">freq()</a></code>.</p></dd>
+documents the full coding scheme. See the
+<a href="freq.html#sec-declared-missing-values">Declared missing values</a>
+section of <code><a href="freq.html">freq()</a></code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -224,15 +226,16 @@ anonymous or ambiguous calls fall back to <code>vl: &lt;data&gt;</code>. Pass
 <code>tbl = TRUE</code> to return a tibble instead.</p>
 <p>The default <code>factor_levels = "observed"</code> mirrors what is actually
 in the data; <code><a href="code_book.html">code_book()</a></code> defaults to <code>"all"</code> to document the
-declared schema. See <code>@param factor_levels</code> to override either
-default.</p>
+declared schema. See <a href="#par-factor_levels"><code>factor_levels</code></a> to override
+either default.</p>
     </div>
     <div class="section level2">
     <h2 id="declared-missing-values">Declared missing values<a class="anchor" aria-label="anchor" href="#declared-missing-values"></a></h2>
 
 
 
-<p>Survey files imported with <strong>haven</strong> often carry <em>declared missing
+<p><a id="sec-declared-missing-values" style="scroll-margin-top: 5em"></a>
+Survey files imported with <strong>haven</strong> often carry <em>declared missing
 values</em>: codes such as <code>8 = Don't know</code> or <code>9 = Refused</code> that the
 source file marks as missing while keeping them distinct from a
 plain <code>NA</code>. Two kinds of declaration exist: <code>na_values</code> / <code>na_range</code>

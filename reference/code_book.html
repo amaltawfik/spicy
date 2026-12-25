@@ -293,7 +293,7 @@ the data.</p></dd>
 count as missing: they are left out of <code>n_valid</code>, counted in
 <code>n_missing</code> and <code>n_declared_missing</code>, and listed in <code>values</code> with
 <code>declared_missing = TRUE</code>. If <code>FALSE</code>, they count as valid values. See
-the "Declared missing values" section.</p></dd>
+the <a href="#sec-declared-missing-values">Declared missing values</a> section.</p></dd>
 
 
 <dt id="arg-decimal-mark">decimal_mark<a class="anchor" aria-label="anchor" href="#arg-decimal-mark"></a></dt>
@@ -518,7 +518,8 @@ self-contained: <code>typst compile</code> makes the PDF on any machine with Typ
 
 
 
-<p>Survey files imported with <strong>haven</strong> often carry <em>declared missing
+<p><a id="sec-declared-missing-values" style="scroll-margin-top: 5em"></a>
+Survey files imported with <strong>haven</strong> often carry <em>declared missing
 values</em>: codes such as <code>8 = Don't know</code> or <code>9 = Refused</code> that the
 source file marks as missing while keeping them distinct from a
 plain <code>NA</code>. Two kinds of declaration exist: <code>na_values</code> / <code>na_range</code>

@@ -548,9 +548,10 @@ improve on the scores, and AIC agrees (2514.3 vs 2515.8). On Agresti’s
 (2007, sec. 4.4.3) grounds the scores model is then preferable: simpler
 to report, and more powerful against a genuine trend, an advantage that
 reverses if the true pattern is non-monotone. See the
-categorical-predictors article for the caveats that keep this decision
-honest (equal spacing, pre-testing, and when to simply keep the
-dummies).
+[categorical-predictors
+article](https://amaltawfik.github.io/spicy/articles/categorical-predictors.md)
+for the caveats that keep this decision honest (equal spacing,
+pre-testing, and when to simply keep the dummies).
 
 ## Independence of irrelevant alternatives, briefly
 

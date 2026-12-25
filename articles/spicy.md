@@ -400,11 +400,13 @@ not a journal style: they come with the language, through
 `options(spicy.language = "fr")`.
 
 For detailed guidance, see the dedicated articles on
-[`table_categorical()`](https://amaltawfik.github.io/spicy/reference/table_categorical.md),
-[`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md),
+[`table_categorical()`](https://amaltawfik.github.io/spicy/articles/table-categorical.html),
+[`table_continuous()`](https://amaltawfik.github.io/spicy/articles/table-continuous.html),
 and
-[`table_continuous_lm()`](https://amaltawfik.github.io/spicy/reference/table_continuous_lm.md),
-and the final reporting overview tying the summary tables together.
+[`table_continuous_lm()`](https://amaltawfik.github.io/spicy/articles/table-continuous-lm.html),
+and the final [reporting
+overview](https://amaltawfik.github.io/spicy/articles/summary-tables-reporting.html)
+tying the summary tables together.
 
 ### Multiple-response items
 
@@ -518,8 +520,8 @@ table_regression(fit)
 
 For detailed guidance, start with the core
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
-article; the Learn more section below lists the companion articles by
-model family.
+article; the [Learn more](#learn-more) section below lists the companion
+articles by model family.
 
 ## Row-wise summaries
 

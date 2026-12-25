@@ -99,16 +99,16 @@ table_regression(
 
   A fitted model object, or a list of such fits, named or unnamed. The
   classes may be mixed. A single fit is read as a list of one. The
-  supported classes are on the family pages (see *Pages by model
-  family*) and in
+  supported classes are on the family pages (see [Pages by model
+  family](#sec-pages-by-model-family)) and in
   [`table_regression_models()`](https://amaltawfik.github.io/spicy/reference/table_regression_models.md).
   Unless `fallback` is set, a class that is not listed there raises
   `spicy_unsupported`, and a subclass that is refused raises
-  `spicy_unsupported_class` (see *Classes without a table of their
-  own*). A model fitted on multiply imputed data
-  (`with(imp, lm(y ~ x))`) is pooled: see *Models fitted on imputed
-  data*. Raw data with a formula is not accepted: the table takes fits
-  only.
+  `spicy_unsupported_class` (see [Classes without a table of their
+  own](#sec-classes-without-a-table-of-their-own)). A model fitted on
+  multiply imputed data (`with(imp, lm(y ~ x))`) is pooled: see [Models
+  fitted on imputed data](#sec-models-fitted-on-imputed-data). Raw data
+  with a formula is not accepted: the table takes fits only.
 
 - vcov:
 
@@ -137,9 +137,10 @@ table_regression(
 
   With `nested = TRUE`, the change test of each pair uses the same
   estimator. The values a model accepts are on its family page (see
-  *Pages by model family*) and in
+  [Pages by model family](#sec-pages-by-model-family)) and in
   [`table_regression_models()`](https://amaltawfik.github.io/spicy/reference/table_regression_models.md).
-  See *Inference and standard errors*.
+  See [Inference and standard
+  errors](#sec-inference-and-standard-errors).
 
 - cluster:
 
@@ -156,8 +157,9 @@ table_regression(
 
   For several models, pass a list of one form per model (mix-and-match
   allowed). A bare unquoted name (`cluster = region`) is not column
-  selection. What a model accepts is on its family page (see *Pages by
-  model family*). See *How to specify `cluster`*.
+  selection. What a model accepts is on its family page (see [Pages by
+  model family](#sec-pages-by-model-family)). See [How to specify
+  `cluster`](#sec-how-to-specify-cluster).
 
 - ci_level:
 
@@ -183,8 +185,9 @@ table_regression(
   Under `"profile"` and `"boot_percentile"`, only the CI bounds change:
   the estimate, SE, statistic and p-value remain Wald. A method that is
   not defined for a model raises `spicy_invalid_input`. The values a
-  model accepts are on its family page (see *Pages by model family*).
-  See *Confidence intervals*.
+  model accepts are on its family page (see [Pages by model
+  family](#sec-pages-by-model-family)). See [Confidence
+  intervals](#sec-confidence-intervals).
 
 - df:
 
@@ -207,9 +210,10 @@ table_regression(
   never the standard errors: the p-values and the intervals are
   recomputed. A value that a model does not take is an error of class
   `spicy_unsupported`. The values a model accepts are on its family page
-  (see *Pages by model family*) and in
+  (see [Pages by model family](#sec-pages-by-model-family)) and in
   [`table_regression_models()`](https://amaltawfik.github.io/spicy/reference/table_regression_models.md).
-  See *Reference distribution of the tests*.
+  See [Reference distribution of the
+  tests](#sec-reference-distribution-of-the-tests).
 
 - boot_n:
 
@@ -260,8 +264,9 @@ table_regression(
 
   A class without standardized coefficients raises
   `spicy_unsupported_standardized`. The values a model accepts are on
-  its family page (see *Pages by model family*). See *Standardized
-  coefficients*.
+  its family page (see [Pages by model
+  family](#sec-pages-by-model-family)). See [Standardized
+  coefficients](#sec-standardized-coefficients).
 
 - exponentiate:
 
@@ -287,10 +292,10 @@ table_regression(
   and
   [`table_regression_outcomes()`](https://amaltawfik.github.io/spicy/reference/table_regression_outcomes.md)
   take a single value. The statistic and the p-value stay on the scale
-  of the link. What a model shows is on its family page (see *Pages by
-  model family*) and in
+  of the link. What a model shows is on its family page (see [Pages by
+  model family](#sec-pages-by-model-family)) and in
   [`table_regression_models()`](https://amaltawfik.github.io/spicy/reference/table_regression_models.md).
-  See *Exponentiated coefficients*.
+  See [Exponentiated coefficients](#sec-exponentiated-coefficients).
 
 - ame_type:
 
@@ -308,10 +313,10 @@ table_regression(
   Categorical, logical and 0/1 predictors are contrasts with their
   reference level under every value. The table note names the quantity.
   Ignored, with a warning, when no AME column is shown. The models that
-  have an AME are on their family pages (see *Pages by model family*)
-  and in
+  have an AME are on their family pages (see [Pages by model
+  family](#sec-pages-by-model-family)) and in
   [`table_regression_models()`](https://amaltawfik.github.io/spicy/reference/table_regression_models.md).
-  See *Average marginal effects*.
+  See [Average marginal effects](#sec-average-marginal-effects).
 
 - ame_re:
 
@@ -352,7 +357,8 @@ table_regression(
   note ends the definition of each partial statistic with "(Type II)" or
   "(Type III)". Ignored, with a warning, when no partial column is
   shown. The partial columns a model accepts are on its family page (see
-  *Pages by model family*). See *Term-level tests*.
+  [Pages by model family](#sec-pages-by-model-family)). See [Term-level
+  tests](#sec-term-level-tests).
 
 - p_adjust:
 
@@ -371,8 +377,9 @@ table_regression(
   the adjusted value. The note gives the method and the size of the
   family. A family that spans several tables is adjusted by
   [`p_adjust_tables()`](https://amaltawfik.github.io/spicy/reference/p_adjust_tables.md).
-  See *Multiple-comparison adjustment* for the family and for when an
-  adjustment is appropriate.
+  See [Multiple-comparison
+  adjustment](#sec-multiple-comparison-adjustment) for the family and
+  for when an adjustment is appropriate.
 
 - show_columns:
 
@@ -417,8 +424,8 @@ table_regression(
   `"ci"` or `"p"` column that no model of the table fills is left out.
   Asked for by name, it is shown. Each token is defined on
   [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
-  The tokens a model accepts are on its family page (see *Pages by model
-  family*).
+  The tokens a model accepts are on its family page (see [Pages by model
+  family](#sec-pages-by-model-family)).
 
 - column_labels:
 
@@ -444,8 +451,8 @@ table_regression(
   names of the terms. The intercept, the thresholds and the random
   effects are exempt. Mutually exclusive with `drop`. Filtering is a
   display choice: `p_adjust` runs against the full coefficient family
-  before filtering. Default `NULL` (no filter). See *Names of the
-  terms*.
+  before filtering. Default `NULL` (no filter). See [Names of the
+  terms](#sec-names-of-the-terms).
 
 - drop:
 
@@ -462,7 +469,7 @@ table_regression(
   `intercept_position` places the intercept. `order` runs after `keep`
   and `drop` and changes neither. A pattern that selects no term gives
   the warning of `keep`. Default `NULL` (the order of the model). See
-  *Names of the terms*.
+  [Names of the terms](#sec-names-of-the-terms).
 
 - show_intercept:
 
@@ -510,7 +517,8 @@ table_regression(
     `<variable><level>` form (`educationUpper`). Econometrics
     convention.
 
-  See *Categorical predictors and reference levels*.
+  See [Categorical predictors and reference
+  levels](#sec-categorical-predictors-and-reference-levels).
 
 - reference_style:
 
@@ -527,7 +535,8 @@ table_regression(
 
   - `"none"`: nowhere.
 
-  See *Categorical predictors and reference levels*.
+  See [Categorical predictors and reference
+  levels](#sec-categorical-predictors-and-reference-levels).
 
 - reference_label:
 
@@ -548,14 +557,15 @@ table_regression(
   coefficients, in this order. `NULL` (default) gives the default rows
   of each class: column `fit_stats_default` of
   [`table_regression_models()`](https://amaltawfik.github.io/spicy/reference/table_regression_models.md),
-  and section *Fit statistics* of the family page (see *Pages by model
-  family*). A table that mixes classes, such as `lm` and `glm` fits,
-  shows the union of their rows, with an en-dash where a statistic is
-  not defined for a model.
+  and section *Fit statistics* of the family page (see [Pages by model
+  family](#sec-pages-by-model-family)). A table that mixes classes, such
+  as `lm` and `glm` fits, shows the union of their rows, with an en-dash
+  where a statistic is not defined for a model.
 
   Under `nested = TRUE` the default is extended with the change tokens
-  of the class (see *Hierarchical (nested) model comparison*). A token
-  you name must have a value for at least one model of the table, or the
+  of the class (see [Hierarchical (nested) model
+  comparison](#sec-hierarchical-nested-model-comparison)). A token you
+  name must have a value for at least one model of the table, or the
   call is refused with an error that names it (a change token also needs
   `nested = TRUE`). A token of the default that no model has is left
   out. Each token is defined on
@@ -581,7 +591,8 @@ table_regression(
   `excel`, `flextable`, `word` and `tinytable` (in HTML, LaTeX and
   Typst) merge the cells. The markdown output of `tinytable`, `gt` (with
   a warning), `clipboard` and `default` (console) keep the `"first_col"`
-  layout. See *Layout of the fit statistics*.
+  layout. See [Layout of the fit
+  statistics](#sec-layout-of-the-fit-statistics).
 
 - ci_layout:
 
@@ -598,7 +609,8 @@ table_regression(
   - `"below"`: on a row of its own under its estimate, `[0.98, 1.54]`.
 
   Set on a table that shows no interval, it is ignored with a warning.
-  See *Layout of the intervals and standard errors*.
+  See [Layout of the intervals and standard
+  errors](#sec-layout-of-the-intervals-and-standard-errors).
 
 - se_layout:
 
@@ -612,7 +624,8 @@ table_regression(
   - `"below"`: on a row of its own under its estimate, `(0.11)`.
 
   Set on a table that shows no standard error, it is ignored with a
-  warning. See *Layout of the intervals and standard errors*.
+  warning. See [Layout of the intervals and standard
+  errors](#sec-layout-of-the-intervals-and-standard-errors).
 
 - add_rows:
 
@@ -635,7 +648,8 @@ table_regression(
   Each value sits where a fit statistic of its model sits, and follows
   `fit_stats_layout = "merged"`. The rows describe the table, not the
   models: `output = "long"`, `tidy()` and `glance()` leave them out. See
-  *Added rows* for the other outputs, and *Stacked layout*.
+  [Added rows](#sec-added-rows) for the other outputs, and [Stacked
+  layout](#sec-stacked-layout).
 
 - layout:
 
@@ -644,8 +658,8 @@ table_regression(
   under the other, one panel per model: each panel is the table of that
   model alone (its default columns, the confidence interval included,
   its blocks and fit statistics), opened by a row with its label, then
-  by an Outcome row where *Stacked layout* says. See *Multi-model
-  semantics* and
+  by an Outcome row where [Stacked layout](#sec-stacked-layout) says.
+  See [Multi-model semantics](#sec-multi-model-semantics) and
   [`table_stack()`](https://amaltawfik.github.io/spicy/reference/table_stack.md),
   which stacks tables built separately.
 
@@ -687,10 +701,11 @@ table_regression(
   Per-model labels used as the **column-group spanner** above each
   model's sub-columns (console + gt / flextable / tinytable / Excel /
   Word renderers). `NULL` (default) resolves automatically; see
-  *Multi-model semantics* for the full rule. A character vector of
-  length `length(models)` overrides. Refused (error) for a single
-  multinomial or sample-selection model: there the column groups are
-  outcome categories or equations, relabeled via `outcome_labels`
+  [Multi-model semantics](#sec-multi-model-semantics) for the full rule.
+  A character vector of length `length(models)` overrides. Refused
+  (error) for a single multinomial or sample-selection model: there the
+  column groups are outcome categories or equations, relabeled via
+  `outcome_labels`
   ([table_regression_multinomial](https://amaltawfik.github.io/spicy/reference/table_regression_multinomial.md),
   [table_regression_tobit](https://amaltawfik.github.io/spicy/reference/table_regression_tobit.md)).
 
@@ -713,7 +728,8 @@ table_regression(
   ([table_regression_multinomial](https://amaltawfik.github.io/spicy/reference/table_regression_multinomial.md))
   or the two equations
   ([table_regression_tobit](https://amaltawfik.github.io/spicy/reference/table_regression_tobit.md)).
-  See *Outcome row*, and *Stacked layout* for the row of each panel.
+  See [Outcome row](#sec-outcome-row), and [Stacked
+  layout](#sec-stacked-layout) for the row of each panel.
 
 - stars:
 
@@ -734,8 +750,9 @@ table_regression(
   largest: each model must have more parameters than the previous one,
   or the table is refused, and a model that drops a term of the previous
   one gets a warning. The change test follows `vcov`. The models that
-  accept `TRUE` are on their family pages (see *Pages by model family*).
-  See *Hierarchical (nested) model comparison*.
+  accept `TRUE` are on their family pages (see [Pages by model
+  family](#sec-pages-by-model-family)). See [Hierarchical (nested) model
+  comparison](#sec-hierarchical-nested-model-comparison).
 
 - digits:
 
@@ -779,7 +796,9 @@ table_regression(
   ambiguity. With `output = "excel"`, a cell that shows one number is a
   number, under any mark, which shows the decimal separator of the
   reader's Excel; the mark applies to the text cells (`<,001`). See
-  *Excel output* in
+  [Excel
+  output](https://amaltawfik.github.io/spicy/reference/spicy-package.html#sec-excel-output)
+  in
   [spicy-package](https://amaltawfik.github.io/spicy/reference/spicy-package.md).
 
 - align:
@@ -793,8 +812,9 @@ table_regression(
   - `"center"` or `"right"`: the same alignment for every numeric
     column.
 
-  See *Layout of the intervals and standard errors* for the cells that
-  hold an SE or an interval.
+  See [Layout of the intervals and standard
+  errors](#sec-layout-of-the-intervals-and-standard-errors) for the
+  cells that hold an SE or an interval.
 
 - padding:
 
@@ -837,8 +857,9 @@ table_regression(
   (`"(Intercept)"`, `"sexMale"`), each naming one row. A name that
   matches nothing in the table warns (class `spicy_unknown_name`), with
   the list of its terms, and is left out, so one vector can still serve
-  every table of a project. See *Names of the terms* and *Interaction
-  rows*.
+  every table of a project. See [Names of the
+  terms](#sec-names-of-the-terms) and [Interaction
+  rows](#sec-interaction-rows).
 
   The default reads `options(spicy.var_labels)`, and a `TRUE` or `FALSE`
   typed in the call wins over it. Any other value, `NULL` included, is
@@ -867,7 +888,7 @@ table_regression(
   Three modes per argument, those `note` has in every table function:
 
   - `NULL` (default): the package builds the standard caption and a
-    methodological note. See *Title and note*.
+    methodological note. See [Title and note](#sec-title-and-note).
 
   - `FALSE`: the corresponding banner row is omitted from every output
     engine, for `note` the legend of the stars included. Use when the
@@ -963,13 +984,17 @@ table_regression(
 
   Field delimiter for `output = "clipboard"`. Default `"\t"`
   (tab-separated, pastes cleanly into Excel / Google Sheets / Word). See
-  *Clipboard and Word files* in `table_regression()`.
+  [Clipboard and Word
+  files](https://amaltawfik.github.io/spicy/reference/table_regression.html#sec-clipboard-and-word-files)
+  in `table_regression()`.
 
 - word_path:
 
   File path for `output = "word"`, ending in `".docx"`, in a directory
   that exists. Default `NULL` (required when `output = "word"`). See
-  *Clipboard and Word files* in `table_regression()`.
+  [Clipboard and Word
+  files](https://amaltawfik.github.io/spicy/reference/table_regression.html#sec-clipboard-and-word-files)
+  in `table_regression()`.
 
 - word_template:
 
@@ -1046,7 +1071,8 @@ table_regression(
   ([`broom::tidy()`](https://generics.r-lib.org/reference/tidy.html) or
   [`parameters::model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.html));
   with `NULL`, such a model is refused. Classes that have a table of
-  their own ignore it. See *Classes without a table of their own*.
+  their own ignore it. See [Classes without a table of their
+  own](#sec-classes-without-a-table-of-their-own).
 
 ## Value
 
@@ -1380,7 +1406,7 @@ model's sub-columns:
 
 - Models with different outcomes under headers of spicy's own
   (`"Model 1"`, ...) get an Outcome body row under the headers; named
-  models do not. See *Outcome row*.
+  models do not. See [Outcome row](#sec-outcome-row).
 
 - `model_labels = c("A", "B")` overrides everything.
 
@@ -1454,9 +1480,9 @@ panels by rows. A `keep`, `drop` or `show_intercept = FALSE` that leaves
 a panel without a coefficient row is an error: side by side, such a
 model keeps its fit statistics beside the others.
 
-In the panels, the Outcome row follows the rule of *Outcome row*, the
-labels of the panels taking the place of the column headers; a vector of
-`outcome_labels` gives each panel its label.
+In the panels, the Outcome row follows the rule of [Outcome
+row](#sec-outcome-row), the labels of the panels taking the place of the
+column headers; a vector of `outcome_labels` gives each panel its label.
 [`table_stack()`](https://amaltawfik.github.io/spicy/reference/table_stack.md)
 applies the rule to tables built separately, a table built with
 `outcome_labels = FALSE` taking no row. Under `add_rows`, each panel
@@ -1698,8 +1724,9 @@ carries for the classes marked so: `estimatr` and `fixest` fits keep the
 estimator they were computed with, a GEE fit its own sandwich, a survey
 fit its design-based variance, a Bayesian fit its posterior. Why the
 other tokens are refused, and the backend of each class, is on the page
-of its family (see *Pages by model family*). `"CR1S"`, the convention of
-Stata's `regress, vce(cluster)`, is described in
+of its family (see [Pages by model family](#sec-pages-by-model-family)).
+`"CR1S"`, the convention of Stata's `regress, vce(cluster)`, is
+described in
 [table_regression_lm](https://amaltawfik.github.io/spicy/reference/table_regression_lm.md),
 and the sandwich of a
 [`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html) fit in
@@ -1942,15 +1969,17 @@ classically and 9.06 as a Wald HC3 test. The HTZ correction under
 `standardized` controls the method when `"beta"` is in `show_columns`:
 
 - `"refit"`: refit on z-scored data. For `lm` both X and Y are z-scored
-  (Cohen et al. 2003); for `glm` only numeric X (Long & Freese 2014
-  Section 4.7.2 "x-standardization"). The intercept is the intercept of
-  the refitted model: the linear predictor at the mean of each numeric
-  predictor, at the reference level of each factor and, with an offset,
-  at an offset of 0.
+  (Cohen et al. 2003), and for a `glm` of the same model (Gaussian, or
+  [`quasi()`](https://rdrr.io/r/stats/family.html) with a constant
+  variance, with the identity link); for any other `glm` only numeric X
+  (Long & Freese 2014 Section 4.7.2 "x-standardization"). The intercept
+  is the intercept of the refitted model: the linear predictor at the
+  mean of each numeric predictor, at the reference level of each factor
+  and, with an offset, at an offset of 0.
 
-- `"posthoc"`: post-hoc scaling. lm: \\\beta = B \times SD(X) / SD(Y)\\;
-  glm: X-only \\\beta = B \times SD(X)\\ (Y is undefined on the link
-  scale).
+- `"posthoc"`: post-hoc scaling. `lm`, and a `glm` of the same model:
+  \\\beta = B \times SD(X) / SD(Y)\\; any other `glm`: X-only \\\beta =
+  B \times SD(X)\\ (Y is undefined on the link scale).
 
 - `"basic"`: like `"posthoc"` but factor dummies are scaled by their
   column SD.
@@ -2818,7 +2847,8 @@ Venables, W.N. & Ripley, B.D. (2002). *Modern applied statistics with S*
 
 [`table_regression_models()`](https://amaltawfik.github.io/spicy/reference/table_regression_models.md)
 for the registry of supported model classes; the pages of the model
-families listed under *Pages by model family*;
+families listed under [Pages by model
+family](#sec-pages-by-model-family);
 [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md)
 for the tokens of `show_columns` and `show_fit_stats`. If a class is not
 listed there, try `table_regression(fit)` anyway: unsupported classes

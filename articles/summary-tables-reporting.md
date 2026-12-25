@@ -701,8 +701,9 @@ warns if you request `ame` alongside `p` without also requesting
 For the epidemiological variant of Table 2 (a univariable screen of
 every candidate predictor set against the multivariable model),
 [`table_regression_uv()`](https://amaltawfik.github.io/spicy/reference/table_regression_uv.md)
-builds the whole two-part layout in one call; see the *Univariable
-screening* section of [*Publication-ready regression
+builds the whole two-part layout in one call; see the [*Univariable
+screening*](https://amaltawfik.github.io/spicy/articles/table-regression.html#univariable-screening)
+section of [*Publication-ready regression
 tables*](https://amaltawfik.github.io/spicy/articles/table-regression.md).
 
 ## Choose the output format
@@ -1044,7 +1045,7 @@ tab |>
 
 [TABLE]
 
-Categorical table by education {#tinytable_zm0ae60j9lw6aoanw4ej .table
+Categorical table by education {#tinytable_xfputw164vq51xgkt3w6 .table
 .tinytable style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 

@@ -42,8 +42,9 @@ the values they take for these models are listed below.
 
   - `selection`: `"classical"` only.
 
-  The variances of a `tobit` are those of a `survreg`. See *Standard
-  errors, degrees of freedom and intervals*.
+  The variances of a `tobit` are those of a `survreg`. See [Standard
+  errors, degrees of freedom and
+  intervals](#sec-standard-errors-degrees-of-freedom-and-intervals).
 
 - `ci_method`:
 
@@ -70,12 +71,19 @@ the values they take for these models are listed below.
   Every class of the page takes `"b"`, `"se"`, `"ci"`, `"t"`, `"p"` and
   `"p_adj"`. Beyond them:
 
-  - `tobit`: *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`,
-    `"ame_p"`. *Test of each term*: `"partial_chi2"`, `"partial_p"`.
-    *Collinearity*: `"vif"`.
+  - `tobit`:
 
-  - `selection`: *Coefficient*: `"df"`. *Collinearity*: `"vif"` (maximum
-    likelihood).
+    - *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`.
+
+    - *Test of each term*: `"partial_chi2"`, `"partial_p"`.
+
+    - *Collinearity*: `"vif"`.
+
+  - `selection`:
+
+    - *Coefficient*: `"df"`.
+
+    - *Collinearity*: `"vif"` (maximum likelihood).
 
   A `df` given as a number fills `"df"` where the tests are z tests.
 
@@ -89,7 +97,7 @@ the values they take for these models are listed below.
 
   The other tokens are on
   [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
-  See *Fit statistics*.
+  See [Fit statistics](#sec-fit-statistics).
 
 - `nested`:
 
@@ -170,7 +178,7 @@ has its `selection` and `outcome` rows.
 \\\lambda\\ followed by \\\sigma\\ and \\\rho\\ without standard errors
 for a two-step fit.
 
-**Fit statistics.** See *Fit statistics* below.
+**Fit statistics.** See [Fit statistics](#sec-fit-statistics) below.
 
 ## Standard errors, degrees of freedom and intervals
 

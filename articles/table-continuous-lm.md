@@ -18,8 +18,9 @@ adjustment, or one of four effect-size families (`f2`, Cohen’s *d*,
 Hedges’s *g*, Hays’s \\\omega^2\\) with noncentral CIs. Formatting
 follows APA conventions by default; `style = "jama"` (or `"nejm"`,
 `"lancet"`, `"annals"`, `"aer"`) switches the whole table to that
-journal’s published rules. The *House styles* section of [*Summary
-tables for
+journal’s published rules. The [*House
+styles*](https://amaltawfik.github.io/spicy/articles/summary-tables-reporting.html#house-styles)
+section of [*Summary tables for
 reporting*](https://amaltawfik.github.io/spicy/articles/summary-tables-reporting.md)
 shows each style and the guideline sentence behind every rule.
 

@@ -156,7 +156,8 @@ naming their snake_case replacements.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>Invisibly returns the object as it was sent to the
+    <p><a id="sec-value" style="scroll-margin-top: 5em"></a>
+Invisibly returns the object as it was sent to the
 clipboard: identical to <code>x</code> by default, but reflecting the
 <code>row_names_as_col</code> transformation when one was requested (e.g.
 a matrix comes back as a <code>data.frame</code> with the promoted
@@ -169,8 +170,8 @@ side effect.</p>
 vectors, arrays, tables) are automatically coerced to character
 on the way to the clipboard, as required by
 <code><a href="http://matthewlincoln.net/clipr/reference/write_clip.html" class="external-link">clipr::write_clip()</a></code>. The caller's object is never modified in
-place; transformations happen on a local copy (see the return
-value).</p>
+place; transformations happen on a local copy (see
+<a href="#sec-value">Value</a>).</p>
 <p>Multidimensional arrays (3D and higher) are flattened to a 1D
 character vector with one element per line. To preserve a
 tabular layout, extract a 2D slice first, e.g.

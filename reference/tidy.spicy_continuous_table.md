@@ -41,7 +41,8 @@ A `tbl_df`.
 
 `tidy()` returns one row per `(variable x group)` (or per `variable`
 when `by` is not used) with broom-conventional columns: `variable` (the
-column name), `label` (the label the rows display for it, see `labels`),
+column name), `label` (the label the rows display for it, see
+[`labels`](https://amaltawfik.github.io/spicy/reference/table_continuous.html#par-labels)),
 `group` (`NA` without `by`), `.group_role` (the role of `group`:
 `"group"`, or `"missing"` for the group of missing `by` values; `NA`
 without `by`), `estimate` (the empirical mean), `std.error`

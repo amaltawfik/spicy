@@ -3,10 +3,11 @@
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
 reads the fixed-effects estimators of `fixest` (`feols()`, `feglm()`,
 `fepois()`, `femlm()`, `fenegbin()`) and the linear panel models of
-[`plm::plm()`](https://rdrr.io/pkg/plm/man/plm.html) (see *Panel models
-(plm)*). A `fixest` fit carries the variance it was computed with, and
-the table reports it unchanged. Absorbed fixed effects render as a
-`Fixed effects:` block at the top of the fit statistics.
+[`plm::plm()`](https://rdrr.io/pkg/plm/man/plm.html) (see [Panel models
+(plm)](#sec-panel-models-plm)). A `fixest` fit carries the variance it
+was computed with, and the table reports it unchanged. Absorbed fixed
+effects render as a `Fixed effects:` block at the top of the fit
+statistics.
 
 ## Usage
 
@@ -41,8 +42,9 @@ the values they take for these models are listed below.
     `"CR2"` or `"CR3"` for a weighted within fit.
 
   A `plm` fit is clustered on its individuals without `cluster`; see
-  *Panel models (plm)*. See *Standard errors, degrees of freedom and
-  intervals*.
+  [Panel models (plm)](#sec-panel-models-plm). See [Standard errors,
+  degrees of freedom and
+  intervals](#sec-standard-errors-degrees-of-freedom-and-intervals).
 
 - `ci_method`:
 
@@ -73,15 +75,25 @@ the values they take for these models are listed below.
   Every class of the page takes `"b"`, `"se"`, `"ci"`, `"t"`, `"p"` and
   `"p_adj"`. Beyond them:
 
-  - `fixest`: *Coefficient*: `"df"` (feols). *Marginal effects*:
-    `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"` (these 4: not a GLM with
-    fixed effects, nor an IV fit without exogenous regressor),
-    `"ame_df"` (feols, not IV without exogenous regressor).
-    *Collinearity*: `"vif"`.
+  - `fixest`:
 
-  - `plm`: *Coefficient*: `"df"` (not random, not IV). *Marginal
-    effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"` (these 4: not
-    IV), `"ame_df"` (not random, not IV). *Collinearity*: `"vif"`.
+    - *Coefficient*: `"df"` (feols).
+
+    - *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`
+      (these 4: not a GLM with fixed effects, nor an IV fit without
+      exogenous regressor), `"ame_df"` (feols, not IV without exogenous
+      regressor).
+
+    - *Collinearity*: `"vif"`.
+
+  - `plm`:
+
+    - *Coefficient*: `"df"` (not random, not IV).
+
+    - *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`
+      (these 4: not IV), `"ame_df"` (not random, not IV).
+
+    - *Collinearity*: `"vif"`.
 
   A `df` given as a number fills `"df"` where the tests are z tests.
 
@@ -102,7 +114,7 @@ the values they take for these models are listed below.
 
   The other tokens are on
   [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
-  See *Fit statistics*.
+  See [Fit statistics](#sec-fit-statistics).
 
 - `nested`:
 
@@ -111,7 +123,7 @@ the values they take for these models are listed below.
 
   - `plm`: refused.
 
-  See *Hierarchical comparison*.
+  See [Hierarchical comparison](#sec-hierarchical-comparison).
 
 ## Engines
 
@@ -157,7 +169,7 @@ without the concept in a mixed table. Varying-slope-only factors
 absorbs that factor, and add no row otherwise. The block is on by
 default (`"fixed_effects"` in `show_fit_stats`).
 
-**Fit statistics.** See *Fit statistics* below.
+**Fit statistics.** See [Fit statistics](#sec-fit-statistics) below.
 
 ## Standard errors, degrees of freedom and intervals
 
@@ -183,7 +195,7 @@ degrees of freedom the fit carries
 (`fixest::degrees_freedom(fit, "t")`), which `show_columns = "df"`
 prints in a column.
 
-**`plm`.** See *Panel models (plm)*.
+**`plm`.** See [Panel models (plm)](#sec-panel-models-plm).
 
 ## Hierarchical comparison
 
@@ -192,7 +204,9 @@ test. A fit estimated with a non-iid vcov gets a Wald F when its
 coefficient tests are t (`feols`, and `feglm` with a family whose
 dispersion is estimated) and a Wald chi-square when they are z
 (`fepois`, `femlm`, `fenegbin`, and `feglm` with the binomial or Poisson
-family). See *Hierarchical (nested) model comparison* in
+family). See [Hierarchical (nested) model
+comparison](https://amaltawfik.github.io/spicy/reference/table_regression.html#sec-hierarchical-nested-model-comparison)
+in
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
 
 ## Fit statistics
@@ -312,7 +326,8 @@ instruments in a two-part formula (`y ~ x | z`; `inst.method = "bvk"` or
 ## What is refused, and why
 
 - Every `vcov` other than `"classical"` for a `fixest` fit: the variance
-  is chosen at fit time (see above).
+  is chosen at fit time (see [Standard errors, degrees of freedom and
+  intervals](#sec-standard-errors-degrees-of-freedom-and-intervals)).
 
 - `nested = TRUE` across two `fixest` fits that absorbed different fixed
   effects. fixest counts every absorbed level as an estimated parameter,
@@ -324,7 +339,7 @@ instruments in a two-part formula (`y ~ x | z`; `inst.method = "bvk"` or
 - The AME of a `fixest` GLM with fixed effects, of a `feols()` with
   fixed effects fitted with `lean = TRUE`, and of an
   instrumental-variables `feols()` without exogenous regressor (see
-  *Engines*).
+  [Engines](#sec-engines)).
 
 - A `fixest` fit with fixed effects only: it has no coefficient row to
   show.

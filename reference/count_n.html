@@ -186,7 +186,8 @@ counts declared missing values together with regular <code>NA</code> (the
 SPSS <code>MISSING</code> / <code>NMISS</code> convention). If <code>FALSE</code>, only genuine
 <code>NA</code> / <code>NaN</code> count as missing. The <code>count =</code> path matches the
 underlying codes in both modes, so explicitly listed declared
-codes are always counted. See the "Declared missing values"
+codes are always counted. See the
+<a href="freq.html#sec-declared-missing-values">Declared missing values</a>
 section of <code><a href="freq.html">freq()</a></code>.</p></dd>
 
 </dl></div>
@@ -227,7 +228,8 @@ To get type-sensitive matching, keep <code>count</code> homogeneous.</p>
 
 
 
-<p>Survey files imported with <strong>haven</strong> often carry <em>declared missing
+<p><a id="sec-declared-missing-values" style="scroll-margin-top: 5em"></a>
+Survey files imported with <strong>haven</strong> often carry <em>declared missing
 values</em>: codes such as <code>8 = Don't know</code> or <code>9 = Refused</code> that the
 source file marks as missing while keeping them distinct from a
 plain <code>NA</code>. Two kinds of declaration exist: <code>na_values</code> / <code>na_range</code>

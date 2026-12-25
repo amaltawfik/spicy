@@ -4,7 +4,8 @@ Two vector arguments (`show_columns` and `show_fit_stats`) accept named
 tokens that select **what** to display and in **what order**. All tokens
 are lowercase (snake_case for compound tokens). Group tokens (`"all_b"`,
 `"all_ame"`, ...) expand to a fixed vector of atomic tokens; see
-`show_columns` below.
+[`show_columns`: per-coefficient
+columns](#sec-show-columns-per-coefficient-columns) below.
 
 ## `show_columns`: per-coefficient columns
 
@@ -51,7 +52,9 @@ Each token = one displayed column.
   interaction containing it (the `car::Anova(type = 2)` convention), so
   the value does not depend on the factor coding. `partial_type = "III"`
   keeps the interactions and tests the term in a sum-to-zero coding (see
-  *Term-level tests* in
+  [Term-level
+  tests](https://amaltawfik.github.io/spicy/reference/table_regression.html#sec-term-level-tests)
+  in
   [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)).
   For `glm` the term-level test is the F that
   `anova(reduced, full, test = "F")` reports when the dispersion is
@@ -242,7 +245,10 @@ Each token = one displayed column.
   over `[0, tau]`) and `"risk_diff"`, `"risk_diff_se"`,
   `"risk_diff_ci"`, `"risk_diff_p"` (cumulative-incidence difference at
   `at_time`), by g-computation from the fitted model with bootstrap
-  inference. The horizon arguments are required; see `tau` / `at_time`
+  inference. The horizon arguments are required; see
+  [`tau`](https://amaltawfik.github.io/spicy/reference/table_regression.html#par-tau)
+  /
+  [`at_time`](https://amaltawfik.github.io/spicy/reference/table_regression.html#par-at_time)
   in
   [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
   and
@@ -335,8 +341,10 @@ refuses the token.
   `"pseudo_r2_mcfadden"` (McFadden 1974), `"pseudo_r2_nagelkerke"`
   (Nagelkerke 1991) and `"r2_deviance"` (Cameron & Windmeijer 1997;
   `glm` families other than the binomial). What each one computes, and
-  which a family shows by default, is in *R-squared of glm and
-  categorical models* in
+  which a family shows by default, is in [R-squared of glm and
+  categorical
+  models](https://amaltawfik.github.io/spicy/reference/table_regression.html#sec-r-squared-of-glm-and-categorical-models)
+  in
   [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
 
 - Robust \\R^2\\ of an MM-estimator
@@ -545,7 +553,9 @@ refuses the token.
   concordance row or note.
 
 - Change-stats for hierarchical comparison (active under
-  `nested = TRUE`; see *Hierarchical (nested) model comparison* in
+  `nested = TRUE`; see [Hierarchical (nested) model
+  comparison](https://amaltawfik.github.io/spicy/reference/table_regression.html#sec-hierarchical-nested-model-comparison)
+  in
   [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)):
   `"r2_change"`, `"adj_r2_change"`, `"f_change"`, `"f2_change"`,
   `"lrt_change"`, `"aic_change"`, `"aicc_change"`, `"bic_change"`,
@@ -571,10 +581,13 @@ get `c("nobs", "r2", "adj_r2")`; glm,
 [`mgcv::gam`](https://rdrr.io/pkg/mgcv/man/gam.html), `polr`, `clm`,
 `multinom`, [`rms::lrm`](https://rdrr.io/pkg/rms/man/lrm.html) and
 [`rms::Glm`](https://rdrr.io/pkg/rms/man/Glm.html) fits get `"nobs"`,
-the \\R^2\\ rows of their family (see *R-squared of glm and categorical
-models*) and `"aic"`; mixed lm + glm sets union both groups (the
-renderer per-row en-dashes the inappropriate cell); `coxph` and `cph`
-fits get `c("nobs", "n_events", "aic")`, and a `svycoxph` fit gets
+the \\R^2\\ rows of their family (see [R-squared of glm and categorical
+models](https://amaltawfik.github.io/spicy/reference/table_regression.html#sec-r-squared-of-glm-and-categorical-models)
+in
+[`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md))
+and `"aic"`; mixed lm + glm sets union both groups (the renderer per-row
+en-dashes the inappropriate cell); `coxph` and `cph` fits get
+`c("nobs", "n_events", "aic")`, and a `svycoxph` fit gets
 `c("nobs", "weighted_nobs", "n_events")`, since a design-based fit has
 no AIC; GEE fits get `c("nobs", "n_groups", "max_cluster_size")` (the
 cluster structure, Stata `xtgee`-header style). A model that estimates a
@@ -943,7 +956,9 @@ and Computing*, 27(5), 1413-1432.
 for the arguments;
 [`table_regression_models()`](https://amaltawfik.github.io/spicy/reference/table_regression_models.md)
 for the registry of supported classes; the pages of the model families
-listed under *Pages by model family* in
+listed under [Pages by model
+family](https://amaltawfik.github.io/spicy/reference/table_regression.html#sec-pages-by-model-family)
+in
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
 
 ## Examples

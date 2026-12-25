@@ -100,9 +100,9 @@ And when you fit something the guide does not cover: if the class is
 supported, the registry below renders it; if it is not, spicy refuses
 with a classed error that lists the supported classes and points to
 [`table_regression_models()`](https://amaltawfik.github.io/spicy/reference/table_regression_models.md)
-(see *When a class is not supported*). It never dresses a model it does
-not understand as one it does: `fallback` shows what a tidier returns
-for it, and says so.
+(see [*When a class is not supported*](#when-a-class-is-not-supported)).
+It never dresses a model it does not understand as one it does:
+`fallback` shows what a tidier returns for it, and says so.
 
 ## The registry
 
@@ -356,8 +356,9 @@ whose variance is chosen at the fit and whose `"sigma"` token adds the
 residual standard error. An
 [`lm_robust()`](https://declaredesign.org/r/estimatr/reference/lm_robust.html)
 fit built with `fixed_effects =` renders its absorbed fixed effects as
-the `Fixed effects:` block described under *Panel, fixed effects*. Start
-with [*Publication-ready regression
+the `Fixed effects:` block described under [*Panel, fixed
+effects*](#panel-fixed-effects). Start with [*Publication-ready
+regression
 tables*](https://amaltawfik.github.io/spicy/articles/table-regression.md)
 and [*Categorical
 predictors*](https://amaltawfik.github.io/spicy/articles/categorical-predictors.md).
@@ -470,8 +471,8 @@ tables*](https://amaltawfik.github.io/spicy/articles/table-regression-survival.m
 `"sigma"` adds the residual standard error. An
 [`iv_robust()`](https://declaredesign.org/r/estimatr/reference/iv_robust.html)
 fit built with `fixed_effects =` renders them as the `Fixed effects:`
-block described under *Panel, fixed effects*. See [*Robust, IV, quantile
-and panel regression
+block described under [*Panel, fixed effects*](#panel-fixed-effects).
+See [*Robust, IV, quantile and panel regression
 tables*](https://amaltawfik.github.io/spicy/articles/table-regression-robust.md).
 
 **Quantile.**

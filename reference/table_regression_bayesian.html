@@ -152,12 +152,13 @@ and standard-formula <code>brm()</code> models, whose design matrix is recovered
 through <span class="pkg">insight</span>. They are exact affine rescales of the
 link-scale summaries: the median, MAD SD and credible bounds all
 scale by the same positive SD ratio, and the beta stays on the link
-scale under <code>exponentiate = TRUE</code>. The Gaussian family divides by
-SD(y); every other family standardizes the predictors only, the
-frequentist <code>glm</code> convention. The scale factors do not depend on the
+scale under <code>exponentiate = TRUE</code>. A Gaussian or Student model with
+the identity link divides by SD(y); any other family or link
+standardizes the predictors only, its coefficients being on the
+scale of the link. The scale factors do not depend on the
 engine, so the same model fitted with rstanarm or brms gets the same
-betas up to sampling noise. See <em>What is refused, and why</em> for the
-other cases.</p></dd>
+betas up to sampling noise. See
+<a href="#sec-what-is-refused-and-why">What is refused, and why</a> for the other cases.</p></dd>
 
 <dt><code>exponentiate</code></dt>
 <dd><p><code>TRUE</code> gives the ratio of the link.
@@ -166,24 +167,27 @@ the SE is the posterior MAD SD on the ratio scale, not a delta-method
 approximation.</p></dd>
 
 <dt><code>show_columns</code></dt>
-<dd><p>Every class of the page takes <code>"b"</code>, <code>"se"</code> and <code>"ci"</code>. Beyond them: <em>Coefficient</em>: <code>"beta"</code> (fixed-effects fit). <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>. <em>Bayesian</em>: <code>"pd"</code>, <code>"rhat"</code>, <code>"ess_bulk"</code>, <code>"ess_tail"</code>, <code>"mcse"</code>.
-The group presets (<code>"all_b"</code>, ...) expand without the p-value and t
+<dd><p>Every class of the page takes <code>"b"</code>, <code>"se"</code> and <code>"ci"</code>. Beyond them:</p><ul><li><p><em>Coefficient</em>: <code>"beta"</code> (fixed-effects fit).</p></li>
+<li><p><em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>.</p></li>
+<li><p><em>Bayesian</em>: <code>"pd"</code>, <code>"rhat"</code>, <code>"ess_bulk"</code>, <code>"ess_tail"</code>, <code>"mcse"</code>.</p></li>
+</ul><p>The group presets (<code>"all_b"</code>, ...) expand without the p-value and t
 columns. <code>"pd"</code> adds the probability of direction (Makowski et al.
 2019), defined in the note. <code>"rhat"</code>, <code>"ess_bulk"</code>, <code>"ess_tail"</code> and
 <code>"mcse"</code> add per-coefficient diagnostics in an all-Bayesian table;
-see <em>Diagnostics</em>. <code>"p"</code> and <code>"ame_p"</code> have nothing to fill: refused
+see <a href="#sec-diagnostics">Diagnostics</a>.
+<code>"p"</code> and <code>"ame_p"</code> have nothing to fill: refused
 as atomic tokens, dashed in a table that mixes Bayesian and other
 fits.</p></dd>
 
 <dt><code>show_fit_stats</code></dt>
 <dd><p>The rows shown by default: <code>"nobs"</code>, <code>"r2_bayes"</code>.
 The other tokens are on <a href="table_regression_tokens.html">table_regression_tokens</a>.
-On request, <code>"elpd_loo"</code>, <code>"looic"</code> and <code>"waic"</code>. See <em>Fit
-statistics</em>.</p></dd>
+On request, <code>"elpd_loo"</code>, <code>"looic"</code> and <code>"waic"</code>. See
+<a href="#sec-fit-statistics">Fit statistics</a>.</p></dd>
 
 <dt><code>nested</code></dt>
 <dd><p>Refused.
-See <em>What is refused, and why</em>.</p></dd>
+See <a href="#sec-what-is-refused-and-why">What is refused, and why</a>.</p></dd>
 
 
 </dl></div>
@@ -203,7 +207,7 @@ accepts. The same rows are returned by
 
 <p><strong>Coefficient rows.</strong> <code>B</code> is the posterior median, <code>SE</code> the posterior
 MAD SD, and the interval an equal-tailed credible interval (header
-<code>95% CrI</code>). See <em>Posterior summaries and intervals</em>.</p>
+<code>95% CrI</code>). See <a href="#sec-posterior-summaries-and-intervals">Posterior summaries and intervals</a>.</p>
 <p><strong>Random-effects rows.</strong> Multilevel fits (<code>stan_glmer</code>, <code>brm</code> with
 grouping terms) report their random effects as a block: the posterior
 median SD and credible interval of each component, from the draws, with
@@ -215,13 +219,14 @@ posterior median, MAD SD and credible interval (equal-tailed or HDI, as
 (<code>ame_re</code>, described in <a href="table_regression_mixed.html">table_regression_mixed</a>), computed on the
 posterior draws.</p>
 <p><strong>Fit statistics.</strong> By default, <code>n</code> and the Bayesian R-squared; see
-<em>Fit statistics</em>.</p>
+<a href="#sec-fit-statistics">Fit statistics</a>.</p>
     </div>
     <div class="section level2">
     <h2 id="posterior-summaries-and-intervals">Posterior summaries and intervals<a class="anchor" aria-label="anchor" href="#posterior-summaries-and-intervals"></a></h2>
 
 
-<p><code>B</code> is the posterior median and <code>SE</code> the posterior MAD SD, the scaled
+<p><a id="sec-posterior-summaries-and-intervals" style="scroll-margin-top: 5em"></a>
+<code>B</code> is the posterior median and <code>SE</code> the posterior MAD SD, the scaled
 median absolute deviation: the pairing of Gelman, Hill &amp; Vehtari (2020)
 and of rstanarm's own print, equal to the posterior SD for a normal
 posterior. The interval is an equal-tailed credible interval
@@ -237,7 +242,8 @@ interval of <code>ci_method</code>.</p>
     <h2 id="diagnostics">Diagnostics<a class="anchor" aria-label="anchor" href="#diagnostics"></a></h2>
 
 
-<p>Every table is backed by an automatic check of the sampler: R-hat &gt;=
+<p><a id="sec-diagnostics" style="scroll-margin-top: 5em"></a>
+Every table is backed by an automatic check of the sampler: R-hat &gt;=
 1.01, ESS below 100 per chain, floored at 400 so that fewer chains
 never weaken the bar, divergent transitions, E-BFMI &lt; 0.2. The R-hat
 and ESS bars of 1.01 and 400 are those of Vehtari et al. (2021,
@@ -259,6 +265,7 @@ is recomputed on the exponentiated draws.</p>
     <h2 id="fit-statistics">Fit statistics<a class="anchor" aria-label="anchor" href="#fit-statistics"></a></h2>
 
 
+<p><a id="sec-fit-statistics" style="scroll-margin-top: 5em"></a></p>
 <ul><li><p><code>"r2_bayes"</code>: the posterior-median Bayesian R-squared (Gelman et
 al. 2019), shown by default with <code>n</code>. For a grouped binomial fit it
 is that of the 0/1 trials, not that of the numbers of successes,
@@ -279,7 +286,8 @@ Compare models with <code><a href="https://mc-stan.org/loo/reference/loo_compare
     <h2 id="what-is-refused-and-why">What is refused, and why<a class="anchor" aria-label="anchor" href="#what-is-refused-and-why"></a></h2>
 
 
-<p>Each refusal is a classed error.</p><ul><li><p>Likelihood-based fit statistics (<code>"aic"</code>, the pseudo-R-squared
+<p><a id="sec-what-is-refused-and-why" style="scroll-margin-top: 5em"></a>
+Each refusal is a classed error.</p><ul><li><p>Likelihood-based fit statistics (<code>"aic"</code>, the pseudo-R-squared
 rows, ...): a posterior has no likelihood-based information
 criterion.</p></li>
 <li><p><code>p_adjust</code>, and the <code>"p"</code> column: there are no p-values.</p></li>
@@ -296,7 +304,7 @@ explicit decomposition of SD(y); the <code>stanreg</code> subclasses that are
 not GLMs (<code>stan_polr</code>, <code>stan_betareg</code>); and brms formulas with
 distributional, multivariate or special terms (<code>mo()</code>, <code>s()</code>, ...).
 In these cases, standardize the predictors before fitting.</p></li>
-<li><p>Non-MCMC fits (see <em>Diagnostics</em>).</p></li>
+<li><p>Non-MCMC fits (see <a href="#sec-diagnostics">Diagnostics</a>).</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

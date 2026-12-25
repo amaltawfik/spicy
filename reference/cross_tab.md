@@ -92,7 +92,7 @@ cross_tab(
 - include_stats:
 
   Logical. If `TRUE` (the default), computes Chi-squared and an
-  association measure (see `assoc_measure`).
+  association measure (see [`assoc_measure`](#par-assoc_measure)).
 
 - assoc_measure:
 
@@ -179,8 +179,9 @@ cross_tab(
   note, under `Declared missing values removed: ...` for `x` and `y`.
   Those of `by` are counted with its other missing values, under
   `Missing values removed: ...`. If `FALSE`, the declared codes tabulate
-  as categories (and, in `by`, define groups). See the "Declared missing
-  values" section of
+  as categories (and, in `by`, define groups). See the [Declared missing
+  values](https://amaltawfik.github.io/spicy/reference/freq.html#sec-declared-missing-values)
+  section of
   [`freq()`](https://amaltawfik.github.io/spicy/reference/freq.md).
 
 - styled:

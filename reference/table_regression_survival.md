@@ -72,7 +72,8 @@ models:
 
   - `flexsurvreg`: `"classical"` only.
 
-  See *Standard errors, degrees of freedom and intervals*.
+  See [Standard errors, degrees of freedom and
+  intervals](#sec-standard-errors-degrees-of-freedom-and-intervals).
 
 - `ci_method`:
 
@@ -105,19 +106,29 @@ models:
   Every class of the page takes `"b"`, `"se"`, `"ci"`, `"t"`, `"p"` and
   `"p_adj"`. Beyond them:
 
-  - `coxph`: *Test of each term*: `"partial_chi2"`, `"partial_p"`.
-    *Collinearity*: `"vif"`. *Sample*: `"n_events"` (right-censored
-    without entry time). *Survival estimands*: `"rmst"`, `"rmst_se"`,
-    `"rmst_ci"`, `"rmst_p"`, `"risk_diff"`, `"risk_diff_se"`,
-    `"risk_diff_ci"`, `"risk_diff_p"` (these 8: right-censored without
-    entry time).
+  - `coxph`:
 
-  - `survreg`: *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`,
-    `"ame_p"`. *Test of each term*: `"partial_chi2"`, `"partial_p"`.
-    *Collinearity*: `"vif"`. *Survival estimands*: `"rmst"`,
-    `"rmst_se"`, `"rmst_ci"`, `"rmst_p"`, `"risk_diff"`,
-    `"risk_diff_se"`, `"risk_diff_ci"`, `"risk_diff_p"` (these 8: no
-    strata).
+    - *Test of each term*: `"partial_chi2"`, `"partial_p"`.
+
+    - *Collinearity*: `"vif"`.
+
+    - *Sample*: `"n_events"` (right-censored without entry time).
+
+    - *Survival estimands*: `"rmst"`, `"rmst_se"`, `"rmst_ci"`,
+      `"rmst_p"`, `"risk_diff"`, `"risk_diff_se"`, `"risk_diff_ci"`,
+      `"risk_diff_p"` (these 8: right-censored without entry time).
+
+  - `survreg`:
+
+    - *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`.
+
+    - *Test of each term*: `"partial_chi2"`, `"partial_p"`.
+
+    - *Collinearity*: `"vif"`.
+
+    - *Survival estimands*: `"rmst"`, `"rmst_se"`, `"rmst_ci"`,
+      `"rmst_p"`, `"risk_diff"`, `"risk_diff_se"`, `"risk_diff_ci"`,
+      `"risk_diff_p"` (these 8: no strata).
 
   - `cph`, `flexsurvreg`: *Collinearity*: `"vif"`.
 
@@ -146,7 +157,7 @@ models:
   The other tokens are on
   [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
   `"n_events"` belongs to the Cox models, `"concordance"` to `coxph`.
-  See *Fit statistics*.
+  See [Fit statistics](#sec-fit-statistics).
 
 - `nested`:
 
@@ -218,7 +229,7 @@ says so. For `survreg`, the closed-form curves of the AFT model are
 standardized directly.
 
 **Fit statistics.** By default, `n`, the number of events and `AIC` for
-Cox fits; see *Fit statistics* below.
+Cox fits; see [Fit statistics](#sec-fit-statistics) below.
 
 ## Standard errors, degrees of freedom and intervals
 
@@ -249,8 +260,9 @@ model without a coefficient (`~ 1`, or
 [`strata()`](https://rdrr.io/pkg/survival/man/strata.html) alone) can be
 the first model of the hierarchy: its column shows the fit statistics,
 and the next model its likelihood-ratio test against it. Alone, it is
-refused, since it has no row to show. See *Hierarchical (nested) model
-comparison* in
+refused, since it has no row to show. See [Hierarchical (nested) model
+comparison](https://amaltawfik.github.io/spicy/reference/table_regression.html#sec-hierarchical-nested-model-comparison)
+in
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
 
 ## Fit statistics
@@ -305,8 +317,8 @@ practice.
 
 ## What is refused, and why
 
-- The AME columns for `coxph` and `cph` (see *Engines*), and for
-  `flexsurvreg`.
+- The AME columns for `coxph` and `cph` (see [Engines](#sec-engines)),
+  and for `flexsurvreg`.
 
 - The RMST and risk-difference columns for `cph` and `flexsurvreg`, for
   a `coxph` fit with time-transform `tt()` terms, for a stratified

@@ -54,7 +54,9 @@ item's test: `test_type` (`"chi_squared"`, `"n1_chi_squared"`,
 groups of `by`, `NA` without it), `nobs` (the respondents of the base),
 `test_type` (`"rs2"` or `"bootstrap"`, from `global_test`), `statistic`,
 `df`, `p.value` and `boot_n` of the global test, `rs_cv` (the \\\hat a\\
-of the second-order Rao-Scott correction, see *Tests* in
+of the second-order Rao-Scott correction, see
+[Tests](https://amaltawfik.github.io/spicy/reference/table_multiresponse.html#sec-tests)
+in
 [`table_multiresponse()`](https://amaltawfik.github.io/spicy/reference/table_multiresponse.md)),
 and `p_adjust`, the adjustment of the item p-values.
 

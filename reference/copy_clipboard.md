@@ -80,7 +80,7 @@ arrays, tables) are automatically coerced to character on the way to the
 clipboard, as required by
 [`clipr::write_clip()`](http://matthewlincoln.net/clipr/reference/write_clip.md).
 The caller's object is never modified in place; transformations happen
-on a local copy (see the return value).
+on a local copy (see [Value](#sec-value)).
 
 Multidimensional arrays (3D and higher) are flattened to a 1D character
 vector with one element per line. To preserve a tabular layout, extract

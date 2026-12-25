@@ -9,8 +9,8 @@
 or many categorical variables selected with tidyselect syntax.
 With by, produces grouped cross-tabulation summaries (using
 cross_tab() internally) with a p-value per variable, from Pearson's
-chi-squared test or Fisher's exact test (see test), and optional
-association measures.
+chi-squared test or Fisher's exact test (see test),
+and optional association measures.
 Without by, produces one-way frequency-style summaries.
 Multiple output formats are available via output: a printed ASCII
 table (&quot;default&quot;), a numeric data.frame (&quot;data.frame&quot;, the
@@ -20,8 +20,8 @@ or publication-ready tables (&quot;tinytable&quot;, &quot;gt&quot;, &quot;flexta
 or many categorical variables selected with tidyselect syntax.
 With by, produces grouped cross-tabulation summaries (using
 cross_tab() internally) with a p-value per variable, from Pearson's
-chi-squared test or Fisher's exact test (see test), and optional
-association measures.
+chi-squared test or Fisher's exact test (see test),
+and optional association measures.
 Without by, produces one-way frequency-style summaries.
 Multiple output formats are available via output: a printed ASCII
 table (&quot;default&quot;), a numeric data.frame (&quot;data.frame&quot;, the
@@ -103,8 +103,8 @@ or publication-ready tables (&quot;tinytable&quot;, &quot;gt&quot;, &quot;flexta
 or many categorical variables selected with tidyselect syntax.</p>
 <p>With <code>by</code>, produces grouped cross-tabulation summaries (using
 <code><a href="cross_tab.html">cross_tab()</a></code> internally) with a <em>p</em>-value per variable, from Pearson's
-chi-squared test or Fisher's exact test (see <code>test</code>), and optional
-association measures.
+chi-squared test or Fisher's exact test (see <a href="#par-test"><code>test</code></a>),
+and optional association measures.
 Without <code>by</code>, produces one-way frequency-style summaries.</p>
 <p>Multiple output formats are available via <code>output</code>: a printed ASCII
 table (<code>"default"</code>), a numeric <code>data.frame</code> (<code>"data.frame"</code>, the
@@ -190,11 +190,13 @@ naming one in <code>select</code>, or giving its position, is an error. A name
 that is not a column of <code>data</code> is an error (class
 <code>spicy_missing_column</code>), and so is a selection with no column to
 tabulate. The levels of a variable are its rows, in the order <code>by</code>
-gives its groups (see <code>by</code>), a labelled variable's included.</p></dd>
+gives its groups (see <a href="#par-by"><code>by</code></a>), a labelled variable's
+included.</p></dd>
 
 
 <dt id="arg-by">by<a class="anchor" aria-label="anchor" href="#arg-by"></a></dt>
-<dd><p>Optional grouping column used for columns/groups. Accepts an
+<dd><p><a id="par-by" style="scroll-margin-top: 5em"></a>
+Optional grouping column used for columns/groups. Accepts an
 unquoted column name or a single character column name. Factor
 levels keep their declared order, which is the way to choose another
 order; any other <code>by</code> is sorted, as in <code><a href="freq.html">freq()</a></code> and <code><a href="cross_tab.html">cross_tab()</a></code>:
@@ -210,7 +212,8 @@ rule of the whole family.</p></dd>
 
 
 <dt id="arg-labels">labels<a class="anchor" aria-label="anchor" href="#arg-labels"></a></dt>
-<dd><p>How each variable is named in the table: in the rows,
+<dd><p><a id="par-labels" style="scroll-margin-top: 5em"></a>
+How each variable is named in the table: in the rows,
 in the title, and in the notes. Four forms:</p><ul><li><p><code>labels = FALSE</code> shows the column name.</p></li>
 <li><p><code>labels = TRUE</code> shows the column's <code>label</code> attribute (as set by
 <code>haven</code>, <code>labelled</code>, or <code><a href="label_from_names.html">label_from_names()</a></code>) when it is present,
@@ -306,7 +309,8 @@ default) adds no row: the note gives the sample size.</p></dd>
 
 
 <dt id="arg-drop-na">drop_na<a class="anchor" aria-label="anchor" href="#arg-drop-na"></a></dt>
-<dd><p>Logical. The rule of the family: a table that counts
+<dd><p><a id="par-drop_na" style="scroll-margin-top: 5em"></a>
+Logical. The rule of the family: a table that counts
 shows the missing values by default, as a frequency table reports
 how many answers are missing; a table that computes a statistic
 removes them by default and counts them in the note (see
@@ -348,27 +352,31 @@ Passed to <code><a href="cross_tab.html">spicy::cross_tab()</a></code>. The defa
 
 
 <dt id="arg-correct">correct<a class="anchor" aria-label="anchor" href="#arg-correct"></a></dt>
-<dd><p>Logical. If <code>FALSE</code> (the default), no continuity correction is
+<dd><p><a id="par-correct" style="scroll-margin-top: 5em"></a>
+Logical. If <code>FALSE</code> (the default), no continuity correction is
 applied. If <code>TRUE</code>, applies Yates correction in 2x2 chi-squared contexts.
 Passed to <code><a href="cross_tab.html">spicy::cross_tab()</a></code>. A variable tested by Fisher's exact
-test, its mid-p version, or the N-1 chi-squared (see <code>test</code>) takes no
-correction.</p></dd>
+test, its mid-p version, or the N-1 chi-squared (see
+<a href="#par-test"><code>test</code></a>) takes no correction.</p></dd>
 
 
 <dt id="arg-simulate-p">simulate_p<a class="anchor" aria-label="anchor" href="#arg-simulate-p"></a></dt>
-<dd><p>Logical. If <code>FALSE</code> (the default), uses asymptotic p-values.
+<dd><p><a id="par-simulate_p" style="scroll-margin-top: 5em"></a>
+Logical. If <code>FALSE</code> (the default), uses asymptotic p-values.
 If <code>TRUE</code>, uses Monte Carlo simulation. Passed to <code><a href="cross_tab.html">spicy::cross_tab()</a></code>.
-Applies to the Pearson chi-squared test only (see <code>test</code>).</p></dd>
+Applies to the Pearson chi-squared test only (see
+<a href="#par-test"><code>test</code></a>).</p></dd>
 
 
 <dt id="arg-simulate-b">simulate_B<a class="anchor" aria-label="anchor" href="#arg-simulate-b"></a></dt>
 <dd><p>Integer. Number of Monte Carlo replicates when
 <code>simulate_p = TRUE</code>, and for the Monte Carlo version of Fisher's exact
-test (see <code>test</code>). Defaults to <code>2000</code>.</p></dd>
+test (see <a href="#par-test"><code>test</code></a>). Defaults to <code>2000</code>.</p></dd>
 
 
 <dt id="arg-test">test<a class="anchor" aria-label="anchor" href="#arg-test"></a></dt>
-<dd><p>Character. The test of each variable when <code>by</code> is used.
+<dd><p><a id="par-test" style="scroll-margin-top: 5em"></a>
+Character. The test of each variable when <code>by</code> is used.
 One of <code>"auto"</code> (default), <code>"chisq"</code>, <code>"fisher"</code>, <code>"midp"</code>, or
 <code>"n1"</code>.</p><ul><li><p><code>"auto"</code>: Pearson's chi-squared test when every expected count of
 the variable's table is at least 5, Fisher's exact test otherwise,
@@ -386,7 +394,8 @@ smaller count (Campbell's rule).</p></li>
 test only. When the exact enumeration of a large sparse table fails,
 Fisher's p-value is its Monte Carlo estimate over <code>simulate_B</code>
 tables, and the note says so; call <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> first to reproduce
-it. See <em>Tests</em>. Ignored when <code>by</code> is not used or when
+it. See <a href="#sec-tests">Tests</a>.
+Ignored when <code>by</code> is not used or when
 <code>p_value = FALSE</code>.</p></dd>
 
 
@@ -409,11 +418,13 @@ applied to the family of every test in the table (one p-value per
 variable). One of <code>"none"</code> (default), <code>"holm"</code>, <code>"hochberg"</code>,
 <code>"hommel"</code>, <code>"bonferroni"</code>, <code>"BH"</code> / <code>"fdr"</code>, or <code>"BY"</code>, as in
 <code><a href="table_regression.html">table_regression()</a></code>; delegated to <code><a href="https://rdrr.io/r/stats/p.adjust.html" class="external-link">stats::p.adjust()</a></code>. Needs
-<code>by</code> and the <code>p</code> column. See <em>Multiple-comparison adjustment</em>.</p></dd>
+<code>by</code> and the <code>p</code> column. See
+<a href="#sec-multiple-comparison-adjustment">Multiple-comparison adjustment</a>.</p></dd>
 
 
 <dt id="arg-percent">percent<a class="anchor" aria-label="anchor" href="#arg-percent"></a></dt>
-<dd><p>The direction of the percentages under <code>by</code>, as in
+<dd><p><a id="par-percent" style="scroll-margin-top: 5em"></a>
+The direction of the percentages under <code>by</code>, as in
 <code><a href="cross_tab.html">cross_tab()</a></code>: <code>"column"</code> (the default), the distribution of each
 group over the levels of the variable, summing to 100 down each
 group; or <code>"row"</code>, the share of each level falling in each group,
@@ -428,7 +439,8 @@ ignored with a warning (class <code>spicy_ignored_arg</code>).</p></dd>
 
 
 <dt id="arg-percent-base">percent_base<a class="anchor" aria-label="anchor" href="#arg-percent-base"></a></dt>
-<dd><p>The base of the percentages of a variable whose
+<dd><p><a id="par-percent_base" style="scroll-margin-top: 5em"></a>
+The base of the percentages of a variable whose
 missing values the <code>"(Missing)"</code> row shows (<code>drop_na = FALSE</code>).
 <code>"valid"</code> (the default) computes them on the observed values of the
 variable, as gtsummary does: the levels sum to 100, and the
@@ -454,7 +466,8 @@ every <code>*_digits</code> argument.</p></dd>
 
 
 <dt id="arg-p-digits">p_digits<a class="anchor" aria-label="anchor" href="#arg-p-digits"></a></dt>
-<dd><p>Integer &gt;= 1. Number of decimal places used to
+<dd><p><a id="par-p_digits" style="scroll-margin-top: 5em"></a>
+Integer &gt;= 1. Number of decimal places used to
 render <em>p</em>-values in the <code>p</code> column (default: <code>3</code>, the APA
 Publication Manual standard). Both the displayed precision and
 the small-<em>p</em> threshold derive from this argument: <code>p_digits = 3</code>
@@ -470,7 +483,8 @@ other table functions. Defaults to <code>2</code>.</p></dd>
 
 
 <dt id="arg-assoc-measure">assoc_measure<a class="anchor" aria-label="anchor" href="#arg-assoc-measure"></a></dt>
-<dd><p>Which association measure to report alongside the
+<dd><p><a id="par-assoc_measure" style="scroll-margin-top: 5em"></a>
+Which association measure to report alongside the
 <em>p</em>-value. Accepts four input shapes:</p><ul><li><p><code>"none"</code>: drop the column entirely.</p></li>
 <li><p><code>"auto"</code> (the default): pick a measure per row variable based
 on the variable type: a 2x2 table (binary row variable
@@ -528,7 +542,8 @@ direction. <code><a href="table_continuous_lm.html">table_continuous_lm()</a></c
 d the other way round, second level minus first, as a linear
 model does. No confidence interval
 and no p-value, by design. Rounded with <code>effect_size_digits</code>. See the
-"Standardized mean difference" section below. Defaults to
+<a href="#sec-standardized-mean-difference">Standardized mean difference</a>
+section below. Defaults to
 <code>FALSE</code>.</p></dd>
 
 
@@ -536,12 +551,14 @@ and no p-value, by design. Rounded with <code>effect_size_digits</code>. See the
 <dd><p>The decimal mark, a single character: <code>"."</code> (the
 default) or <code>","</code> in most styles; the Lancet style of
 <code><a href="spicy_style.html">spicy_style()</a></code> uses the middle dot. In the Excel sheet, a cell of one
-number shows the decimal separator of the reader's Excel (<em>Excel
-output</em> in <a href="spicy-package.html">spicy-package</a>).</p></dd>
+number shows the decimal separator of the reader's Excel
+(<a href="spicy-package.html#sec-excel-output">Excel output</a>
+in <a href="spicy-package.html">spicy-package</a>).</p></dd>
 
 
 <dt id="arg-align">align<a class="anchor" aria-label="anchor" href="#arg-align"></a></dt>
-<dd><p>Horizontal alignment of numeric columns in the
+<dd><p><a id="par-align" style="scroll-margin-top: 5em"></a>
+Horizontal alignment of numeric columns in the
 printed ASCII table and in the <code>tinytable</code>, <code>gt</code>, <code>flextable</code>,
 <code>word</code>, and <code>clipboard</code> outputs. The first column (<code>Variable</code>)
 is always left-aligned. One of:</p><ul><li><p><code>"decimal"</code> (default): align numeric columns on the decimal mark, the
@@ -574,7 +591,8 @@ right-aligns only the counts and the <em>p</em>-value there, and
 <dd><p>The note under the table. <code>NULL</code> (the default) builds it:
 the general note, one paragraph opened by the lead-in of the style
 ("Note." by default, none under the <code>jama</code> and <code>lancet</code> themes; see
-<code>note_label</code> in <code><a href="spicy_style.html">spicy_style()</a></code>), then, in a <code><a href="table_regression.html">table_regression()</a></code> with
+<a href="spicy_style.html#par-note_label"><code>note_label</code></a> in <code><a href="spicy_style.html">spicy_style()</a></code>),
+then, in a <code><a href="table_regression.html">table_regression()</a></code> with
 <code>stars</code>, the legend of the stars on a line of its own. A single string
 replaces the general note, the sentences the table writes about its
 data included. It is printed as typed, line breaks (<code>"\n"</code>) included,
@@ -620,7 +638,8 @@ an error, and so is <code>note_source</code> with <code>note = FALSE</code>.</p>
 
 
 <dt id="arg-output">output<a class="anchor" aria-label="anchor" href="#arg-output"></a></dt>
-<dd><p>Output format. One of:</p><ul><li><p><code>"default"</code> (an ASCII table object, printed when the call is bare)</p></li>
+<dd><p><a id="par-output" style="scroll-margin-top: 5em"></a>
+Output format. One of:</p><ul><li><p><code>"default"</code> (an ASCII table object, printed when the call is bare)</p></li>
 <li><p><code>"data.frame"</code> (the displayed table, numeric)</p></li>
 <li><p><code>"long"</code> (a long numeric <code>data.frame</code>)</p></li>
 <li><p><code>"tinytable"</code> (requires <code>tinytable</code>)</p></li>
@@ -773,7 +792,8 @@ they join the <code>"(Missing)"</code> level under <code>drop_na = FALSE</code>,
 under <code>drop_na = TRUE</code> they are removed with a dedicated
 disclosure line (<code>Declared missing values removed: ...</code>). If
 <code>FALSE</code>, the declared codes stay valid categories. See the
-"Declared missing values" section of <code><a href="freq.html">freq()</a></code>.</p></dd>
+<a href="freq.html#sec-declared-missing-values">Declared missing values</a>
+section of <code><a href="freq.html">freq()</a></code>.</p></dd>
 
 
 <dt id="arg-style">style<a class="anchor" aria-label="anchor" href="#arg-style"></a></dt>
@@ -811,7 +831,8 @@ default object returns: one row per printed row (the header row
 of each variable, which carries its <em>p</em>-value and its association
 measure, then one row per level). The key columns are <code>variable</code>
 (the column name), <code>label</code> (the label the rows display for it,
-see <code>labels</code>), <code>level</code> and <code>.row_role</code> (<code>"factor_header"</code>,
+see <a href="#par-labels"><code>labels</code></a>), <code>level</code> and <code>.row_role</code>
+(<code>"factor_header"</code>,
 <code>"level"</code>, <code>"missing"</code> for the row of missing values the table
 adds, or <code>"total"</code> for the Total row of <code>total_row = TRUE</code>), then
 one column per displayed column, the name of a column of a group
@@ -868,7 +889,7 @@ leave the table and are not counted; the note says how many. Under
 leaves it out of a weighted fit. One N per table, the missing values of
 a variable in its <code>"(Missing)"</code> row or in the note. With <code>by</code>, the direction of the
 percentages follows, then the weights. Their base takes no sentence:
-the table shows it (see <code>percent_base</code>).
+the table shows it (see <a href="#par-percent_base"><code>percent_base</code></a>).
 <code>spicy_style(sample_size = "header")</code> moves the n of the groups into
 the headers of their columns, "Women (n = 80)", the Total column headed
 by N, and leaves "N = 159." in the note; <code>sample_size = "none"</code> leaves
@@ -884,7 +905,8 @@ that renders the numbers itself can still state what left the table.
 The default object also keeps the title the console prints, in
 <code>attr(x, "title")</code>.
 The same three objects record the direction of their percentages in
-<code>attr(x, "percent")</code>: <code>"column"</code> or <code>"row"</code> (see <code>percent</code>), and
+<code>attr(x, "percent")</code>: <code>"column"</code> or <code>"row"</code> (see
+<a href="#par-percent"><code>percent</code></a>), and
 <code>"column"</code> for a table without <code>by</code>; and their base in
 <code>attr(x, "percent_base")</code>, <code>"valid"</code> or <code>"total"</code>. The percentage
 columns of <code>"data.frame"</code>, <code>pct</code> in <code>"long"</code> and the <code>proportion</code> of
@@ -897,7 +919,8 @@ first row; the table itself starts on row 3.</p>
     </div>
     <div class="section level2">
     <h2 id="tests">Tests<a class="anchor" aria-label="anchor" href="#tests"></a></h2>
-    <p>When <code>by</code> is used, each selected variable is cross-tabulated
+    <p><a id="sec-tests" style="scroll-margin-top: 5em"></a>
+When <code>by</code> is used, each selected variable is cross-tabulated
 against the grouping variable with <code><a href="cross_tab.html">cross_tab()</a></code> and tested on the
 complete cases of its observed levels, a <code>"(Missing)"</code> level and a
 declared level nobody holds left out: one <em>p</em>-value per variable,
@@ -955,9 +978,11 @@ the test of each variable.</p>
 chi-squared test (sex, education); Fisher exact test (smoking).", or
 the one test when it covers them all, "P-value:" when the table shows
 a single <em>p</em>-value. <code>test_type</code> in the long output gives the test of
-each variable. See <code>@param correct</code> /
-<code>simulate_p</code> to switch on Yates' continuity correction or Monte Carlo
-<em>p</em>-values for the chi-squared test, and <code>@param assoc_measure</code> for
+each variable. See <a href="#par-correct"><code>correct</code></a> /
+<a href="#par-simulate_p"><code>simulate_p</code></a> to switch on Yates' continuity correction
+or Monte Carlo
+<em>p</em>-values for the chi-squared test, and see
+<a href="#par-assoc_measure"><code>assoc_measure</code></a> for
 the per-row dispatch table used by <code>"auto"</code> (2x2 -&gt; Phi, both ordered
 -&gt; Kendall's Tau-b, otherwise Cramér's V). Without <code>by</code>, the table
 reports the marginal frequency distribution of each variable with no
@@ -1001,7 +1026,8 @@ keeps its zero column.</p>
     </div>
     <div class="section level2">
     <h2 id="multiple-comparison-adjustment">Multiple-comparison adjustment<a class="anchor" aria-label="anchor" href="#multiple-comparison-adjustment"></a></h2>
-    <p>The p-values of a descriptive table describe: they test no
+    <p><a id="sec-multiple-comparison-adjustment" style="scroll-margin-top: 5em"></a>
+The p-values of a descriptive table describe: they test no
 prespecified hypothesis. STROBE (explanation of item 14) advises
 against significance tests in descriptive tables, hence the default
 <code>p_adjust = "none"</code>.</p>
@@ -1025,7 +1051,8 @@ error. A family that spans several tables is adjusted by
     </div>
     <div class="section level2">
     <h2 id="standardized-mean-difference">Standardized mean difference<a class="anchor" aria-label="anchor" href="#standardized-mean-difference"></a></h2>
-    <p><code>smd = TRUE</code> adds an <code>SMD</code> column with the balance diagnostic of
+    <p><a id="sec-standardized-mean-difference" style="scroll-margin-top: 5em"></a>
+<code>smd = TRUE</code> adds an <code>SMD</code> column with the balance diagnostic of
 the Table 1 literature, on the variable row beside <code>p</code>. For a
 two-category variable it is the Bernoulli form,</p>
 <p>$$\mathrm{SMD} = \frac{p_1 - p_2}{\sqrt{(p_1(1-p_1) +
@@ -1082,8 +1109,10 @@ quotes the cell from the variable row (<code>inline(tbl, smoking, column = "smd"
     <div class="section level2">
     <h2 id="display-conventions">Display conventions<a class="anchor" aria-label="anchor" href="#display-conventions"></a></h2>
     <p>Decimal alignment, <em>p</em>-value formatting, and required suggested
-packages per output engine are documented under <code>@param align</code>,
-<code>@param p_digits</code>, and <code>@param output</code> respectively.</p>
+packages per output engine are documented under
+<a href="#par-align"><code>align</code></a>,
+<a href="#par-p_digits"><code>p_digits</code></a>, and <a href="#par-output"><code>output</code></a>
+respectively.</p>
 <p>Counts are displayed as integers: weighted counts are rounded
 (ties half to even, the R convention) at display time only, in
 cells and margins alike, the SPSS Crosstabs convention. Cells
@@ -1098,7 +1127,8 @@ weighted counts and full-precision percentages.</p>
 
 
 
-<p>Survey files imported with <strong>haven</strong> often carry <em>declared missing
+<p><a id="sec-declared-missing-values" style="scroll-margin-top: 5em"></a>
+Survey files imported with <strong>haven</strong> often carry <em>declared missing
 values</em>: codes such as <code>8 = Don't know</code> or <code>9 = Refused</code> that the
 source file marks as missing while keeping them distinct from a
 plain <code>NA</code>. Two kinds of declaration exist: <code>na_values</code> / <code>na_range</code>

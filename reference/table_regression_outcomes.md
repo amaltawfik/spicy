@@ -10,8 +10,8 @@ shown in the table. Each outcome is fitted by
 [`survival::coxph()`](https://rdrr.io/pkg/survival/man/coxph.html), as
 `method` and `family` say. Models fitted beforehand, of any class
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
-supports, are passed as a named list in `outcomes`: see *Models fitted
-beforehand*.
+supports, are passed as a named list in `outcomes`: see [Models fitted
+beforehand](#sec-models-fitted-beforehand).
 
 ## Usage
 
@@ -54,8 +54,8 @@ table_regression_outcomes(
   [`everything()`](https://tidyselect.r-lib.org/reference/everything.html)
   and the other helpers skip it, and naming it is an error. For
   `method = "coxph"`, a named list of `Surv()` expressions: see
-  *Survival outcomes*. Or a named list of fitted models: see *Models
-  fitted beforehand*.
+  [Survival outcomes](#sec-survival-outcomes). Or a named list of fitted
+  models: see [Models fitted beforehand](#sec-models-fitted-beforehand).
 
 - exposure:
 
@@ -74,7 +74,7 @@ table_regression_outcomes(
   The model fitted for every outcome: `"lm"` (default), `"glm"` or
   `"coxph"` (requires the `survival` package, and outcomes given as a
   named list of `Surv()`). Not combined with a list of families. See
-  *Which model for which outcome*.
+  [Which model for which outcome](#sec-which-model-for-which-outcome).
 
 - family:
 
@@ -83,14 +83,14 @@ table_regression_outcomes(
   `method = "glm"`; typing a family alone selects
   [`glm()`](https://rdrr.io/r/stats/glm.html)), or a named list giving a
   family to some outcomes, the others fitted by
-  [`lm()`](https://rdrr.io/r/stats/lm.html). See *Which model for which
-  outcome*.
+  [`lm()`](https://rdrr.io/r/stats/lm.html). See [Which model for which
+  outcome](#sec-which-model-for-which-outcome).
 
 - complete_cases:
 
   Logical, default `FALSE`. `TRUE` fits every model on the rows complete
-  on all the outcomes, the exposure and the covariates. See *Sample
-  sizes*.
+  on all the outcomes, the exposure and the covariates. See [Sample
+  sizes](#sec-sample-sizes).
 
 - p_adjust:
 
@@ -98,7 +98,7 @@ table_regression_outcomes(
   exposure rows of all the models: `"holm"` (default), `"none"`, or any
   other method of
   [`stats::p.adjust()`](https://rdrr.io/r/stats/p.adjust.html). See
-  *Multiplicity*.
+  [Multiplicity](#sec-multiplicity).
 
 - show_columns:
 
@@ -112,7 +112,7 @@ table_regression_outcomes(
 - show_intercept:
 
   Display the `(Intercept)` row of each model? Default `FALSE`. See
-  *Intercepts*.
+  [Intercepts](#sec-intercepts).
 
 - labels:
 
@@ -158,7 +158,7 @@ table_regression_outcomes(
   `weights = all_of(wcol)`), given to every model. The column is not
   part of the `outcomes`, `exposure` or `covariates`. A vector that is
   no column of `data` is an error: add it to `data` first, since each
-  model's call names the column. See *Weights*.
+  model's call names the column. See [Weights](#sec-weights).
 
 - note_labels:
 
@@ -170,7 +170,8 @@ table_regression_outcomes(
 
   The note under the table. `NULL` (the default) builds it: the general
   note, one paragraph opened by the lead-in of the style ("Note." by
-  default, none under the `jama` and `lancet` themes; see `note_label`
+  default, none under the `jama` and `lancet` themes; see
+  [`note_label`](https://amaltawfik.github.io/spicy/reference/spicy_style.html#par-note_label)
   in
   [`spicy_style()`](https://amaltawfik.github.io/spicy/reference/spicy_style.md)),
   then, in a
@@ -387,7 +388,8 @@ once per outcome, in a family of its own.
 leaves the coefficients of one model unadjusted by default, each testing
 its own hypothesis. One exposure tested on several outcomes is the other
 case its help names, the design with several endpoints, where the
-adjustment is the convention: see *Multiple-comparison adjustment*
+adjustment is the convention: see [Multiple-comparison
+adjustment](https://amaltawfik.github.io/spicy/reference/table_regression.html#sec-multiple-comparison-adjustment)
 there.
 
 ## Intercepts

@@ -41,7 +41,8 @@ A `tbl_df`.
 
 `tidy()` returns one row per `(variable x level x group)`, the groups of
 `by` and the `Total` margin included, with columns `variable` (the
-column name), `label` (the label the rows display for it, see `labels`),
+column name), `label` (the label the rows display for it, see
+[`labels`](https://amaltawfik.github.io/spicy/reference/table_categorical.html#par-labels)),
 `level`, `.row_role` (the role of `level`: `"missing"` on the row of
 missing values the table adds, `"total"` on the Total row of
 `total_row = TRUE`, `"level"` otherwise), `group` (`NA` without `by`),

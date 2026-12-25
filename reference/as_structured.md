@@ -37,7 +37,7 @@ as_structured(x)
 
 ## Value
 
-A list with the structured view (see Details for the schema). For a
+A list with the structured view (see [Schema](#sec-schema)). For a
 stacked table of
 [`table_stack()`](https://amaltawfik.github.io/spicy/reference/table_stack.md),
 a list of such views, one per panel, named by the labels of the panels:
@@ -61,7 +61,8 @@ This is the right entry point for users who want to:
 
 ## Schema
 
-- `version`: integer contract version (see *Versioning* below).
+- `version`: integer contract version (see [Versioning](#sec-versioning)
+  below).
 
 - `body`: `data.frame` with a `Variable` character column, one or more
   numeric value columns, and four dot-prefixed *identity* columns at the

@@ -62,7 +62,7 @@ freq(
   environment), which always takes precedence over `data` lookup. Inside
   a function, `{{ w }}` passes on the column its argument `w` names.
   Observations with `NA` weights are dropped from the table with a
-  warning; see `Details`.
+  warning; see [Details](#sec-details).
 
 - digits:
 
@@ -151,7 +151,7 @@ freq(
   can be set globally with `options(spicy.rescale = TRUE)`, which is
   read by both `freq()` and
   [`cross_tab()`](https://amaltawfik.github.io/spicy/reference/cross_tab.md).
-  See `Details` for the interaction with `NA` weights.
+  See [Details](#sec-details) for the interaction with `NA` weights.
 
 - decimal_mark:
 
@@ -182,8 +182,8 @@ freq(
   as missing: each observed declared value becomes its own row of the
   Missing block (with its value label), and valid percentages exclude
   those observations. If `FALSE`, the declaration is ignored and the
-  declared codes tabulate as valid categories. See the "Declared missing
-  values" section.
+  declared codes tabulate as valid categories. See the [Declared missing
+  values](#sec-declared-missing-values) section.
 
 - styled:
 
@@ -221,9 +221,10 @@ the table).
 Designed to mimic common frequency procedures from SPSS or Stata while
 integrating the flexibility of R's data structures. The input type
 (`vector`, `factor`, `labelled`) is auto-detected; see
-`@param labelled_levels` and `@param factor_levels` for the
-schema-vs-observed level controls, and `@param na_val` for optional
-sentinel-value recoding.
+[`labelled_levels`](#par-labelled_levels) and
+[`factor_levels`](#par-factor_levels) for the schema-vs-observed level
+controls, and see [`na_val`](#par-na_val) for optional sentinel-value
+recoding.
 
 Weighting (`weights`): frequencies and percentages are computed
 proportionally to the weights. Missing values in `weights` cause those

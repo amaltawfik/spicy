@@ -3,9 +3,9 @@
 Tabulates a "check all that apply" question: one row per item, with the
 number of respondents who chose it and their percentage, a row for the
 respondents who chose none of the items when there are any (see
-`none_row`), then a row with the number of respondents the percentages
-are computed on. The items are the indicator columns of the question,
-selected with tidyselect syntax.
+[`none_row`](#par-none_row)), then a row with the number of respondents
+the percentages are computed on. The items are the indicator columns of
+the question, selected with tidyselect syntax.
 
 With `by`, the counts and percentages are given per group and in a
 `Total` margin, each item gets a test across the groups (the
@@ -85,8 +85,10 @@ table_multiresponse(
   text in the C locale, `FALSE` before `TRUE`, numbers ascending,
   whatever the order of the rows, and a labelled column is named and
   ordered by its value labels as there. The missing answers to the
-  question are counted (see `base` and `none_row`), as a table that
-  counts does (see `drop_na` in
+  question are counted (see [`base`](#par-base) and
+  [`none_row`](#par-none_row)), as a table that counts does (see
+  [`drop_na`](https://amaltawfik.github.io/spicy/reference/table_categorical.html#par-drop_na)
+  in
   [`table_categorical()`](https://amaltawfik.github.io/spicy/reference/table_categorical.md)),
   but a missing `by` has no group to be counted in: rows with a missing
   `by` are removed from the whole table, and the note lists `by` with
@@ -200,7 +202,8 @@ table_multiresponse(
   `"n1"` takes the N-1 chi-squared test for an item of a two-group table
   whose expected counts are all at least 1, and Fisher's exact test for
   one with a smaller count. With more groups, `"midp"` and `"n1"` follow
-  `"auto"`. The note names the test of each item. See *Tests*.
+  `"auto"`. The note names the test of each item. See
+  [Tests](#sec-tests).
 
 - p_value:
 
@@ -217,7 +220,7 @@ table_multiresponse(
   The global test: `"rs2"` (the default), the sum of the item
   chi-squared statistics with the second-order Rao-Scott correction; or
   `"bootstrap"`, the same sum referred to its bootstrap distribution.
-  See *Tests*.
+  See [Tests](#sec-tests).
 
 - boot_n:
 
@@ -240,8 +243,10 @@ table_multiresponse(
   (`"hochberg"`, `"hommel"`, `"bonferroni"`, `"BH"` / `"fdr"`, `"BY"`),
   as in
   [`table_categorical()`](https://amaltawfik.github.io/spicy/reference/table_categorical.md).
-  See *Multiple-comparison adjustment*. Typing it when the table has no
-  test to adjust (no `by`, or `p_value = FALSE`) is an error.
+  See [Multiple-comparison
+  adjustment](#sec-multiple-comparison-adjustment). Typing it when the
+  table has no test to adjust (no `by`, or `p_value = FALSE`) is an
+  error.
 
 - statistic:
 
@@ -321,7 +326,9 @@ table_multiresponse(
   most styles; the Lancet style of
   [`spicy_style()`](https://amaltawfik.github.io/spicy/reference/spicy_style.md)
   uses the middle dot. In the Excel sheet, a cell of one number shows
-  the decimal separator of the reader's Excel (*Excel output* in
+  the decimal separator of the reader's Excel ([Excel
+  output](https://amaltawfik.github.io/spicy/reference/spicy-package.html#sec-excel-output)
+  in
   [spicy-package](https://amaltawfik.github.io/spicy/reference/spicy-package.md)).
 
 - align:
@@ -574,7 +581,8 @@ and, when the table has a global test, `attr(x, "global_test")`: a
 one-row data frame with `test`, `statistic`, `df`, `p.value`, `boot_n`,
 `n_items` (the items tested), `n_groups`, `rs_mean` and `rs_cv` (the
 design-effect summary of `global_test = "rs2"`), and `boot_redraws` (the
-resamples drawn again under `global_test = "bootstrap"`); see *Tests*.
+resamples drawn again under `global_test = "bootstrap"`); see
+[Tests](#sec-tests).
 [`as_structured()`](https://amaltawfik.github.io/spicy/reference/as_structured.md)
 reads the default object, with the same `.row_role` and a `.variable` of
 `"none"` and `"no_data"` on the rows of `none_row`;
@@ -610,7 +618,9 @@ With two groups, an item's table is 2x2. `test = "midp"` then gives it
 the Fisher mid-p test of Fagerland, Lydersen and Laake (2017, section
 4.4.6), and `test = "n1"` the N-1 chi-squared test of Campbell (2007)
 when its expected counts are all at least 1 and Fisher's exact test
-otherwise, both defined under *Tests* in
+otherwise, both defined under
+[Tests](https://amaltawfik.github.io/spicy/reference/table_categorical.html#sec-tests)
+in
 [`table_categorical()`](https://amaltawfik.github.io/spicy/reference/table_categorical.md).
 With more groups, the items follow `"auto"`. An item tested by the mid-p
 test has no statistic (a dash); one tested by the N-1 chi-squared shows
@@ -666,13 +676,13 @@ it.
 
 An item chosen by every respondent, or by none, has no test: its `p`
 cell shows a dash, it leaves the global test, and the note names it. Its
-row stays. An item with no data in a group (see *Base and missing
-values*) is tested on the groups with data for it, has no test with
-fewer than two (its `p` cell is then blank), and leaves the global test,
-which compares every group on the same items. With fewer than two groups
-holding respondents there is nothing to compare, and the table shows no
-test. The note names the global test with its statistic, degrees of
-freedom, and p-value.
+row stays. An item with no data in a group (see [Base and missing
+values](#sec-base-and-missing-values)) is tested on the groups with data
+for it, has no test with fewer than two (its `p` cell is then blank),
+and leaves the global test, which compares every group on the same
+items. With fewer than two groups holding respondents there is nothing
+to compare, and the table shows no test. The note names the global test
+with its statistic, degrees of freedom, and p-value.
 
 ## Multiple-comparison adjustment
 

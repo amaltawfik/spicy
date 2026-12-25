@@ -63,11 +63,13 @@ the values they take for Bayesian models are listed below.
   through insight. They are exact affine rescales of the link-scale
   summaries: the median, MAD SD and credible bounds all scale by the
   same positive SD ratio, and the beta stays on the link scale under
-  `exponentiate = TRUE`. The Gaussian family divides by SD(y); every
-  other family standardizes the predictors only, the frequentist `glm`
-  convention. The scale factors do not depend on the engine, so the same
-  model fitted with rstanarm or brms gets the same betas up to sampling
-  noise. See *What is refused, and why* for the other cases.
+  `exponentiate = TRUE`. A Gaussian or Student model with the identity
+  link divides by SD(y); any other family or link standardizes the
+  predictors only, its coefficients being on the scale of the link. The
+  scale factors do not depend on the engine, so the same model fitted
+  with rstanarm or brms gets the same betas up to sampling noise. See
+  [What is refused, and why](#sec-what-is-refused-and-why) for the other
+  cases.
 
 - `exponentiate`:
 
@@ -78,27 +80,32 @@ the values they take for Bayesian models are listed below.
 - `show_columns`:
 
   Every class of the page takes `"b"`, `"se"` and `"ci"`. Beyond them:
-  *Coefficient*: `"beta"` (fixed-effects fit). *Marginal effects*:
-  `"ame"`, `"ame_se"`, `"ame_ci"`. *Bayesian*: `"pd"`, `"rhat"`,
-  `"ess_bulk"`, `"ess_tail"`, `"mcse"`. The group presets (`"all_b"`,
-  ...) expand without the p-value and t columns. `"pd"` adds the
-  probability of direction (Makowski et al. 2019), defined in the note.
-  `"rhat"`, `"ess_bulk"`, `"ess_tail"` and `"mcse"` add per-coefficient
-  diagnostics in an all-Bayesian table; see *Diagnostics*. `"p"` and
-  `"ame_p"` have nothing to fill: refused as atomic tokens, dashed in a
-  table that mixes Bayesian and other fits.
+
+  - *Coefficient*: `"beta"` (fixed-effects fit).
+
+  - *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`.
+
+  - *Bayesian*: `"pd"`, `"rhat"`, `"ess_bulk"`, `"ess_tail"`, `"mcse"`.
+
+  The group presets (`"all_b"`, ...) expand without the p-value and t
+  columns. `"pd"` adds the probability of direction (Makowski et al.
+  2019), defined in the note. `"rhat"`, `"ess_bulk"`, `"ess_tail"` and
+  `"mcse"` add per-coefficient diagnostics in an all-Bayesian table; see
+  [Diagnostics](#sec-diagnostics). `"p"` and `"ame_p"` have nothing to
+  fill: refused as atomic tokens, dashed in a table that mixes Bayesian
+  and other fits.
 
 - `show_fit_stats`:
 
   The rows shown by default: `"nobs"`, `"r2_bayes"`. The other tokens
   are on
   [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
-  On request, `"elpd_loo"`, `"looic"` and `"waic"`. See *Fit
-  statistics*.
+  On request, `"elpd_loo"`, `"looic"` and `"waic"`. See [Fit
+  statistics](#sec-fit-statistics).
 
 - `nested`:
 
-  Refused. See *What is refused, and why*.
+  Refused. See [What is refused, and why](#sec-what-is-refused-and-why).
 
 ## Engines
 
@@ -119,7 +126,8 @@ of `vcov` the class accepts. The same rows are returned by
 
 **Coefficient rows.** `B` is the posterior median, `SE` the posterior
 MAD SD, and the interval an equal-tailed credible interval (header
-`95% CrI`). See *Posterior summaries and intervals*.
+`95% CrI`). See [Posterior summaries and
+intervals](#sec-posterior-summaries-and-intervals).
 
 **Random-effects rows.** Multilevel fits (`stan_glmer`, `brm` with
 grouping terms) report their random effects as a block: the posterior
@@ -135,8 +143,8 @@ HDI, as `ci_method` says). A multilevel fit takes the conditional AME
 [table_regression_mixed](https://amaltawfik.github.io/spicy/reference/table_regression_mixed.md)),
 computed on the posterior draws.
 
-**Fit statistics.** By default, `n` and the Bayesian R-squared; see *Fit
-statistics*.
+**Fit statistics.** By default, `n` and the Bayesian R-squared; see [Fit
+statistics](#sec-fit-statistics).
 
 ## Posterior summaries and intervals
 
@@ -226,7 +234,7 @@ Each refusal is a classed error.
   multivariate or special terms (`mo()`, `s()`, ...). In these cases,
   standardize the predictors before fitting.
 
-- Non-MCMC fits (see *Diagnostics*).
+- Non-MCMC fits (see [Diagnostics](#sec-diagnostics)).
 
 ## References
 

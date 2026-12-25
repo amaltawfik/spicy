@@ -70,7 +70,7 @@ A tibble with 1200 rows and 29 variables:
 
   Logical. Source of health information in the past 12 months: doctor or
   other health professional (`TRUE` = chosen). Missing for the 36
-  respondents who skipped the question; see `Details`.
+  respondents who skipped the question; see [Details](#sec-details).
 
 - info_pharmacist:
 
@@ -149,7 +149,7 @@ A tibble with 1200 rows and 29 variables:
 
   Numeric. Survey design weight (range 0.29–3.45); calibrated:
   `mean(weight)` is about 1 (0.997) and `sum(weight)` is 1196.5 for the
-  1200 rows. See `Details`.
+  1200 rows. See [Details](#sec-details).
 
 ## Source
 

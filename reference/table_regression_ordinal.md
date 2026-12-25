@@ -84,7 +84,8 @@ models:
 
   - `clmm`: `"classical"` only.
 
-  See *Standard errors, degrees of freedom and intervals*.
+  See [Standard errors, degrees of freedom and
+  intervals](#sec-standard-errors-degrees-of-freedom-and-intervals).
 
 - `ci_method`:
 
@@ -126,12 +127,19 @@ models:
   Every class of the page takes `"b"`, `"se"`, `"ci"`, `"t"`, `"p"` and
   `"p_adj"`. Beyond them:
 
-  - `polr`: *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`,
-    `"ame_p"`. *Test of each term*: `"partial_chi2"`, `"partial_p"`.
-    *Collinearity*: `"vif"`.
+  - `polr`:
 
-  - `clm`: *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`,
-    `"ame_p"`. *Collinearity*: `"vif"`.
+    - *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`.
+
+    - *Test of each term*: `"partial_chi2"`, `"partial_p"`.
+
+    - *Collinearity*: `"vif"`.
+
+  - `clm`:
+
+    - *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`.
+
+    - *Collinearity*: `"vif"`.
 
   - `clmm`: *Collinearity*: `"vif"`.
 
@@ -149,7 +157,7 @@ models:
 
   The other tokens are on
   [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
-  See *Fit statistics*.
+  See [Fit statistics](#sec-fit-statistics).
 
 - `nested`:
 
@@ -181,7 +189,7 @@ of `vcov` the class accepts. The same rows are returned by
 **Coefficient rows.** One row per predictor coefficient, on the log-odds
 scale under the logit link. Under `exponentiate = TRUE` they are
 proportional odds ratios (logit), or hazard ratios of the grouped event
-under the cloglog link (see `exponentiate` below).
+under the cloglog link (see [`exponentiate`](#par-exponentiate) below).
 
 **Thresholds.** The cut-points render as a `Thresholds` block, with B,
 SE, CI and p like the predictor rows (`show_thresholds`). They are
@@ -198,7 +206,9 @@ covariate effects of `scale =` render as a `Scale effects` block
 [`rms::lrm`](https://rdrr.io/pkg/rms/man/lrm.html).
 
 **Fit statistics.** By default, `n`, McFadden's pseudo-R-squared and
-`AIC`. See *R-squared of glm and categorical models* in
+`AIC`. See [R-squared of glm and categorical
+models](https://amaltawfik.github.io/spicy/reference/table_regression.html#sec-r-squared-of-glm-and-categorical-models)
+in
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
 
 ## Standard errors, degrees of freedom and intervals
@@ -216,8 +226,9 @@ can be built for it.
 Hierarchical comparison (`nested = TRUE`). Nested `polr` or `clm` fits
 are compared by likelihood-ratio test, `c("lrt_change", "p_change")`;
 under `"CR1"` the change test is the Wald chi-square of the added
-coefficients on the robust matrix. See *Hierarchical (nested) model
-comparison* in
+coefficients on the robust matrix. See [Hierarchical (nested) model
+comparison](https://amaltawfik.github.io/spicy/reference/table_regression.html#sec-hierarchical-nested-model-comparison)
+in
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
 
 ## Fit statistics

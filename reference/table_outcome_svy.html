@@ -286,7 +286,7 @@ p-value per block). One of <code>"none"</code> (default), <code>"holm"</code>,
 <code>"hochberg"</code>, <code>"hommel"</code>, <code>"bonferroni"</code>, <code>"BH"</code> / <code>"fdr"</code>, or
 <code>"BY"</code>, as in <code><a href="table_regression.html">table_regression()</a></code>; delegated to
 <code><a href="https://rdrr.io/r/stats/p.adjust.html" class="external-link">stats::p.adjust()</a></code>. Needs the p-value column. See
-<em>Multiple-comparison adjustment</em>.</p></dd>
+<a href="table_outcome.html#sec-multiple-comparison-adjustment">Multiple-comparison adjustment</a>.</p></dd>
 
 
 <dt id="arg-statistic">statistic<a class="anchor" aria-label="anchor" href="#arg-statistic"></a></dt>
@@ -296,7 +296,8 @@ is shown in an additional column, with or without the <em>p</em>-value:
 
 
 <dt id="arg-show-n">show_n<a class="anchor" aria-label="anchor" href="#arg-show-n"></a></dt>
-<dd><p>Logical. If <code>TRUE</code>, includes an unweighted <code>n</code>
+<dd><p><a id="par-show_n" style="scroll-margin-top: 5em"></a>
+Logical. If <code>TRUE</code>, includes an unweighted <code>n</code>
 column in the printed ASCII table and in every rendered output
 (<code>tinytable</code>, <code>gt</code>, <code>flextable</code>, <code>word</code>, <code>excel</code>, <code>clipboard</code>).
 Set to <code>FALSE</code> to drop the <code>n</code> column structurally from those
@@ -312,11 +313,13 @@ tokens of <code><a href="table_continuous_svy.html">table_continuous_svy()</a></
 plus <code>"se"</code> (the design-based standard error of the mean) and
 <code>"deff"</code> (the design effect, which requires <code>deff = TRUE</code>); <code>"med_ci"</code>
 is refused. <code>NULL</code> (the default) shows the mean, SD, min, max, the
-mean CI (see <code>ci</code>) and <code>n</code> (see <code>show_n</code>).</p></dd>
+mean CI (see <a href="#par-ci"><code>ci</code></a>) and <code>n</code> (see
+<a href="#par-show_n"><code>show_n</code></a>).</p></dd>
 
 
 <dt id="arg-ci">ci<a class="anchor" aria-label="anchor" href="#arg-ci"></a></dt>
-<dd><p>Logical. If <code>TRUE</code>, includes the mean confidence
+<dd><p><a id="par-ci" style="scroll-margin-top: 5em"></a>
+Logical. If <code>TRUE</code>, includes the mean confidence
 interval columns (<code>&lt;level&gt;% CI LL</code> / <code>&lt;level&gt;% CI UL</code>) and their
 spanner in the printed ASCII table and in every rendered output
 (<code>tinytable</code>, <code>gt</code>, <code>flextable</code>, <code>word</code>, <code>excel</code>, <code>clipboard</code>).
@@ -341,7 +344,8 @@ Ignored (with a warning) when <code>show_columns</code> is supplied.</p></dd>
 
 
 <dt id="arg-p-digits">p_digits<a class="anchor" aria-label="anchor" href="#arg-p-digits"></a></dt>
-<dd><p>Integer &gt;= 1. Number of decimal places used to
+<dd><p><a id="par-p_digits" style="scroll-margin-top: 5em"></a>
+Integer &gt;= 1. Number of decimal places used to
 render <em>p</em>-values in the <code>p</code> column (default: <code>3</code>, the APA
 Publication Manual standard). Both the displayed precision and
 the small-<em>p</em> threshold derive from this argument: <code>p_digits = 3</code>
@@ -356,12 +360,14 @@ stripped, following APA convention.</p></dd>
 <dd><p>The decimal mark, a single character: <code>"."</code> (the
 default) or <code>","</code> in most styles; the Lancet style of
 <code><a href="spicy_style.html">spicy_style()</a></code> uses the middle dot. In the Excel sheet, a cell of one
-number shows the decimal separator of the reader's Excel (<em>Excel
-output</em> in <a href="spicy-package.html">spicy-package</a>).</p></dd>
+number shows the decimal separator of the reader's Excel
+(<a href="spicy-package.html#sec-excel-output">Excel output</a>
+in <a href="spicy-package.html">spicy-package</a>).</p></dd>
 
 
 <dt id="arg-align">align<a class="anchor" aria-label="anchor" href="#arg-align"></a></dt>
-<dd><p>Horizontal alignment of numeric columns in the printed
+<dd><p><a id="par-align" style="scroll-margin-top: 5em"></a>
+Horizontal alignment of numeric columns in the printed
 ASCII table and in the <code>tinytable</code>, <code>gt</code>, <code>flextable</code>, <code>word</code>,
 <code>excel</code>, and <code>clipboard</code> outputs. The first column (<code>Variable</code>) and
 <code>Group</code> (when present) are always left-aligned. One of:</p><ul><li><p><code>"decimal"</code> (default): align numeric columns on the decimal mark, the
@@ -392,7 +398,8 @@ whose <code>excel</code> output still uses that convention at every <code>align<
 <dd><p>The note under the table. <code>NULL</code> (the default) builds it:
 the general note, one paragraph opened by the lead-in of the style
 ("Note." by default, none under the <code>jama</code> and <code>lancet</code> themes; see
-<code>note_label</code> in <code><a href="spicy_style.html">spicy_style()</a></code>), then, in a <code><a href="table_regression.html">table_regression()</a></code> with
+<a href="spicy_style.html#par-note_label"><code>note_label</code></a> in <code><a href="spicy_style.html">spicy_style()</a></code>),
+then, in a <code><a href="table_regression.html">table_regression()</a></code> with
 <code>stars</code>, the legend of the stars on a line of its own. A single string
 replaces the general note, the sentences the table writes about its
 data included. It is printed as typed, line breaks (<code>"\n"</code>) included,
@@ -442,7 +449,7 @@ an error, and so is <code>note_source</code> with <code>note = FALSE</code>.</p>
 rendering engine: <code>"tinytable"</code>, <code>"gt"</code>, <code>"flextable"</code>,
 <code>"excel"</code>, <code>"clipboard"</code>, <code>"word"</code>. <code>"data.frame"</code> is the displayed
 table with its numbers, <code>"long"</code> the compute frame with every
-statistic, as in <code><a href="table_continuous.html">table_continuous()</a></code>; see <em>Value</em>.</p></dd>
+statistic, as in <code><a href="table_continuous.html">table_continuous()</a></code>; see <a href="#sec-value">Value</a>.</p></dd>
 
 
 <dt id="arg-indent-text">indent_text<a class="anchor" aria-label="anchor" href="#arg-indent-text"></a></dt>
@@ -559,7 +566,8 @@ tinytable, build the table with <code>output = "tinytable"</code> and pass it to
 values are treated as missing: those of the outcome leave its
 statistics and are disclosed in the table note (<code>Declared missing values removed: ...</code>), those of a <code>select</code> variable join its
 <code>(Missing)</code> level under <code>drop_na = FALSE</code>. If <code>FALSE</code>, the declared
-codes are ordinary values. See the "Declared missing values" section
+codes are ordinary values. See the
+<a href="freq.html#sec-declared-missing-values">Declared missing values</a> section
 of <code><a href="freq.html">freq()</a></code>.</p></dd>
 
 
@@ -577,7 +585,8 @@ official document they come from. An unknown name is an error.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>Depends on <code>output</code>, as in <code><a href="table_outcome.html">table_outcome()</a></code>:</p><ul><li><p><code>"default"</code>: a <code>spicy_outcome_svy_table</code> (a <code>data.frame</code>
+    <p><a id="sec-value" style="scroll-margin-top: 5em"></a>
+Depends on <code>output</code>, as in <code><a href="table_outcome.html">table_outcome()</a></code>:</p><ul><li><p><code>"default"</code>: a <code>spicy_outcome_svy_table</code> (a <code>data.frame</code>
 subclass, with the parent class <code>"spicy_table"</code>), printed when the
 call is bare.</p></li>
 <li><p><code>"data.frame"</code>: the displayed table with its numbers, one row

@@ -32,8 +32,9 @@ the values they take for GEE fits are listed below.
 
 - `vcov`, `cluster`:
 
-  `"classical"` only (the fit's own). See *Standard errors, degrees of
-  freedom and intervals*.
+  `"classical"` only (the fit's own). See [Standard errors, degrees of
+  freedom and
+  intervals](#sec-standard-errors-degrees-of-freedom-and-intervals).
 
 - `ci_method`:
 
@@ -58,21 +59,26 @@ the values they take for GEE fits are listed below.
 - `show_columns`:
 
   `"b"`, `"se"`, `"ci"`, `"t"`, `"p"` and `"p_adj"`, and beyond them:
-  *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`.
-  *Collinearity*: `"vif"`. *Sample*: `"n_events"` (binomial). A `df`
-  given as a number fills `"df"` where the tests are z tests. The VIF is
-  that of the variance under the working correlation.
+
+  - *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`.
+
+  - *Collinearity*: `"vif"`.
+
+  - *Sample*: `"n_events"` (binomial).
+
+  A `df` given as a number fills `"df"` where the tests are z tests. The
+  VIF is that of the variance under the working correlation.
 
 - `show_fit_stats`:
 
   The rows shown by default: `"nobs"`, `"n_groups"`,
   `"max_cluster_size"`. The other tokens are on
   [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
-  See *Fit statistics*.
+  See [Fit statistics](#sec-fit-statistics).
 
 - `nested`:
 
-  Refused. See *What is refused, and why*.
+  Refused. See [What is refused, and why](#sec-what-is-refused-and-why).
 
 ## Engines
 
@@ -138,7 +144,8 @@ for the registry of supported classes and the other families;
 [table_regression_mixed](https://amaltawfik.github.io/spicy/reference/table_regression_mixed.md)
 for subject-specific models; the [GEE regression
 tables](https://amaltawfik.github.io/spicy/articles/table-regression-gee.html)
-article, and the population-averaged section of the [Mixed-effects
-regression
+article, and the section [Population-averaged alternatives:
+GEE](https://amaltawfik.github.io/spicy/articles/table-regression-mixed.html#population-averaged-alternatives-gee)
+of the [Mixed-effects regression
 tables](https://amaltawfik.github.io/spicy/articles/table-regression-mixed.html)
 article for the contrast with subject-specific mixed models.

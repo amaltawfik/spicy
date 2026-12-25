@@ -118,7 +118,8 @@ Reading the table:
   token also renders as a per-level *column*:
   `show_columns = c("n_events", "b", "ci", "p")` gives events/total next
   to each hazard ratio, the univariable screen below uses it, and
-  binomial tables share the convention (see the core article).
+  binomial tables share the convention (see the [core
+  article](https://amaltawfik.github.io/spicy/articles/table-regression.html#event-counts-per-level)).
 
 The table reports the model, not its assumption: check proportionality
 with
@@ -145,7 +146,8 @@ absorbed into the baseline hazard, no coefficient row) or give the
 covariate a time-varying effect via counting-process data
 (`Surv(tstart, tstop, event)`); both render like any other fit. One
 planning note if absolute effects are on the menu: the RMST /
-risk-difference columns of the next-but-one section require a
+risk-difference columns of the [next-but-one
+section](#absolute-effects-rmst-and-risk-differences) require a
 right-censored single-record fit.
 [`strata()`](https://rdrr.io/pkg/survival/man/strata.html) is supported
 (within-stratum baselines), but time-varying `tt()` terms, start–stop
@@ -236,15 +238,15 @@ One display note before reading: five columns are one more than the
 default console width holds, so the last interval folds into a
 continuation panel printed below the fit block, its header naming its
 estimand as `95% CI (dRisk (365))`, rather than beside its estimate (the
-output formats of the final section keep every column on one row). With
-the panels matched up, the numbers: being female adds an average of
-**40.5 event-free days** over the first year (95% CI 17 to 64) and
-lowers the one-year risk of death by **19 percentage points** (95% CI 8
-to 30); each additional ECOG point costs 38 days and adds 15 percentage
-points to one-year risk. And the age row teaches that the contrast unit
-matters as much as the scale: per **year** of age the effect is
-invisible (HR 1.01, under a day of RMST), but per **decade**, the
-clinically natural unit, the same fit implies HR 1.12 and 8.6 fewer
+output formats of the [final section](#output-formats) keep every column
+on one row). With the panels matched up, the numbers: being female adds
+an average of **40.5 event-free days** over the first year (95% CI 17 to
+64) and lowers the one-year risk of death by **19 percentage points**
+(95% CI 8 to 30); each additional ECOG point costs 38 days and adds 15
+percentage points to one-year risk. And the age row teaches that the
+contrast unit matters as much as the scale: per **year** of age the
+effect is invisible (HR 1.01, under a day of RMST), but per **decade**,
+the clinically natural unit, the same fit implies HR 1.12 and 8.6 fewer
 event-free days. Both are one refit away: add a rescaled column
 (`lung2$age10 <- lung2$age / 10`), and the `age10` row of the same table
 reads HR 1.12 (equivalently, exp(10 × B) on the original fit) with dRMST

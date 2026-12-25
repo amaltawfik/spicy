@@ -44,15 +44,19 @@ low-level
 [`mmrm::fit_mmrm()`](https://openpharma.github.io/mmrm/latest-tag/reference/fit_mmrm.html)
 fit and the other estimators of plm (`pgmm`, `pvcm`, `pggls`, `pcce`,
 `pmg`) are refused by name too. For some of them `fallback` builds the
-table from the output of broom or parameters: see *Classes without a
-table of their own* in
+table from the output of broom or parameters: see [Classes without a
+table of their
+own](https://amaltawfik.github.io/spicy/reference/table_regression.html#sec-classes-without-a-table-of-their-own)
+in
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
 
 A model fitted on multiply imputed data
 ([`with()`](https://rdrr.io/r/base/with.html) of mice or mitml) is
 pooled when its fits are of one of these classes: `lm`, `glm`, `negbin`,
 `polr`, `multinom`, `coxph`, `lmerMod`, `lmerModLmerTest`, `glmerMod`.
-See *Models fitted on imputed data* in
+See [Models fitted on imputed
+data](https://amaltawfik.github.io/spicy/reference/table_regression.html#sec-models-fitted-on-imputed-data)
+in
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
 
 ## Usage
@@ -149,7 +153,9 @@ what they estimate (`per category` for ordinal models, `per outcome` for
 multinomial models, `yes (draws)` for Bayesian fits). Exponentiate: what
 `exponentiate = TRUE` gives. Blocks: the labeled blocks of rows the
 class adds below its coefficients. vcov: the values of `vcov` the class
-accepts; see *Robust SE availability by model class* in
+accepts; see [Robust SE availability by model
+class](https://amaltawfik.github.io/spicy/reference/table_regression.html#sec-robust-se-availability-by-model-class)
+in
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
 
 ## Pages by model family
@@ -239,7 +245,8 @@ statistics of each class, are on
 ## See also
 
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md);
-the family pages listed under *Pages by model family*;
+the family pages listed under [Pages by model
+family](#sec-pages-by-model-family);
 [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md)
 for the tokens of `show_columns` and `show_fit_stats`; the [Supported
 models](https://amaltawfik.github.io/spicy/articles/table-regression-supported-models.html)

@@ -162,8 +162,8 @@ linear models are listed below.</p>
 <dd><ul><li><p><code>glm</code>, <code>negbin</code>: <code>"classical"</code>, <code>"HC0"</code> to <code>"HC5"</code>, <code>"CR0"</code> to <code>"CR3"</code>, <code>"bootstrap"</code>, <code>"jackknife"</code>.</p></li>
 <li><p><code>brglmFit</code>, <code>logistf</code>, <code>flic</code>, <code>flac</code>, <code>glmrob</code>: <code>"classical"</code> only.</p></li>
 <li><p><code>Glm</code>, <code>lrm</code>: <code>"classical"</code>, <code>"CR0"</code>; <code>"classical"</code> only without x = TRUE, y = TRUE.</p></li>
-</ul><p><code>"classical"</code> alone is the variance of the fit. See <em>Standard errors,
-degrees of freedom and intervals</em>.</p></dd>
+</ul><p><code>"classical"</code> alone is the variance of the fit. See
+<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>.</p></dd>
 
 <dt><code>ci_method</code></dt>
 <dd><ul><li><p><code>glm</code>: <code>"wald"</code>, <code>"profile"</code>, <code>"boot_percentile"</code> (vcov bootstrap).</p></li>
@@ -185,9 +185,13 @@ too.</p></dd>
 <dd><ul><li><p><code>glm</code>, <code>brglmFit</code>: <code>"refit"</code>, <code>"posthoc"</code>, <code>"basic"</code>, <code>"smart"</code>, <code>"pseudo"</code> (binomial).</p></li>
 <li><p><code>negbin</code>: <code>"refit"</code>, <code>"posthoc"</code>, <code>"basic"</code>, <code>"smart"</code>.</p></li>
 <li><p><code>logistf</code>, <code>flic</code>, <code>flac</code>, <code>glmrob</code>, <code>Glm</code>, <code>lrm</code>: refused.</p></li>
-</ul><p>The outcome is not standardized, except under <code>"pseudo"</code>, which uses
-the latent outcome of a binomial model and gives no value for another
-family, with a warning. See <em>Standardized coefficients</em> in
+</ul><p>The outcome of a model with the identity link that is Gaussian, or
+<code><a href="https://rdrr.io/r/stats/family.html" class="external-link">quasi()</a></code> with a constant variance, is standardized, as that of the
+same <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>. The outcome of any other
+model is not, except under <code>"pseudo"</code>, which uses the latent outcome
+of a binomial model and gives no value for another family, with a
+warning. See
+<a href="table_regression.html#sec-standardized-coefficients">Standardized coefficients</a> in
 <code><a href="table_regression.html">table_regression()</a></code>.</p></dd>
 
 <dt><code>exponentiate</code></dt>
@@ -196,17 +200,44 @@ family, with a warning. See <em>Standardized coefficients</em> in
 <li><p><code>logistf</code>, <code>flic</code>, <code>flac</code>, <code>lrm</code>: <code>TRUE</code> gives OR.</p></li>
 <li><p><code>glmrob</code>: <code>TRUE</code> gives OR / IRR / MR (link).</p></li>
 <li><p><code>Glm</code>: <code>TRUE</code> gives the ratio of the link.</p></li>
-</ul><p>See <em>Exponentiated coefficients</em>.</p></dd>
+</ul><p>See <a href="#sec-exponentiated-coefficients">Exponentiated coefficients</a>.</p></dd>
 
 <dt><code>show_columns</code></dt>
-<dd><p>Every class of the page takes <code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>. Beyond them:</p><ul><li><p><code>glm</code>: <em>Coefficient</em>: <code>"beta"</code>, <code>"df"</code> (estimated dispersion, or vcov CR0 to CR3). <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>, <code>"ame_df"</code> (estimated dispersion, or vcov CR0 to CR3). <em>Test of each term</em>: <code>"partial_f"</code> (estimated dispersion), <code>"partial_chi2"</code> (fixed dispersion), <code>"partial_p"</code>. <em>Collinearity</em>: <code>"vif"</code>. <em>Sample</em>: <code>"n_events"</code> (binomial).</p></li>
-<li><p><code>negbin</code>: <em>Coefficient</em>: <code>"beta"</code>, <code>"df"</code> (vcov CR0 to CR3). <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>, <code>"ame_df"</code> (vcov CR0 to CR3). <em>Test of each term</em>: <code>"partial_chi2"</code>, <code>"partial_p"</code>. <em>Collinearity</em>: <code>"vif"</code>.</p></li>
-<li><p><code>brglmFit</code>: <em>Coefficient</em>: <code>"beta"</code>. <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>. <em>Test of each term</em>: <code>"partial_chi2"</code>, <code>"partial_p"</code>. <em>Collinearity</em>: <code>"vif"</code>. <em>Sample</em>: <code>"n_events"</code> (binomial).</p></li>
-<li><p><code>logistf</code>: <em>Coefficient</em>: <code>"df"</code> (profile tests). <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>. <em>Test of each term</em>: <code>"partial_chi2"</code>, <code>"partial_p"</code>. <em>Collinearity</em>: <code>"vif"</code>.</p></li>
-<li><p><code>flic</code>: <em>Coefficient</em>: <code>"df"</code>. <em>Collinearity</em>: <code>"vif"</code>.</p></li>
-<li><p><code>flac</code>: <em>Coefficient</em>: <code>"df"</code>. <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>. <em>Collinearity</em>: <code>"vif"</code>.</p></li>
-<li><p><code>glmrob</code>: <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code> (these 4: not the BY and WBY methods). <em>Collinearity</em>: <code>"vif"</code>.</p></li>
-<li><p><code>Glm</code>, <code>lrm</code>: <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>. <em>Collinearity</em>: <code>"vif"</code>.</p></li>
+<dd><p>Every class of the page takes <code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>. Beyond them:</p><ul><li><p><code>glm</code>:</p><ul><li><p><em>Coefficient</em>: <code>"beta"</code>, <code>"df"</code> (estimated dispersion, or vcov CR0 to CR3).</p></li>
+<li><p><em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>, <code>"ame_df"</code> (estimated dispersion, or vcov CR0 to CR3).</p></li>
+<li><p><em>Test of each term</em>: <code>"partial_f"</code> (estimated dispersion), <code>"partial_chi2"</code> (fixed dispersion), <code>"partial_p"</code>.</p></li>
+<li><p><em>Collinearity</em>: <code>"vif"</code>.</p></li>
+<li><p><em>Sample</em>: <code>"n_events"</code> (binomial).</p></li>
+</ul></li>
+<li><p><code>negbin</code>:</p><ul><li><p><em>Coefficient</em>: <code>"beta"</code>, <code>"df"</code> (vcov CR0 to CR3).</p></li>
+<li><p><em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>, <code>"ame_df"</code> (vcov CR0 to CR3).</p></li>
+<li><p><em>Test of each term</em>: <code>"partial_chi2"</code>, <code>"partial_p"</code>.</p></li>
+<li><p><em>Collinearity</em>: <code>"vif"</code>.</p></li>
+</ul></li>
+<li><p><code>brglmFit</code>:</p><ul><li><p><em>Coefficient</em>: <code>"beta"</code>.</p></li>
+<li><p><em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>.</p></li>
+<li><p><em>Test of each term</em>: <code>"partial_chi2"</code>, <code>"partial_p"</code>.</p></li>
+<li><p><em>Collinearity</em>: <code>"vif"</code>.</p></li>
+<li><p><em>Sample</em>: <code>"n_events"</code> (binomial).</p></li>
+</ul></li>
+<li><p><code>logistf</code>:</p><ul><li><p><em>Coefficient</em>: <code>"df"</code> (profile tests).</p></li>
+<li><p><em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>.</p></li>
+<li><p><em>Test of each term</em>: <code>"partial_chi2"</code>, <code>"partial_p"</code>.</p></li>
+<li><p><em>Collinearity</em>: <code>"vif"</code>.</p></li>
+</ul></li>
+<li><p><code>flic</code>:</p><ul><li><p><em>Coefficient</em>: <code>"df"</code>.</p></li>
+<li><p><em>Collinearity</em>: <code>"vif"</code>.</p></li>
+</ul></li>
+<li><p><code>flac</code>:</p><ul><li><p><em>Coefficient</em>: <code>"df"</code>.</p></li>
+<li><p><em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>.</p></li>
+<li><p><em>Collinearity</em>: <code>"vif"</code>.</p></li>
+</ul></li>
+<li><p><code>glmrob</code>:</p><ul><li><p><em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code> (these 4: not the BY and WBY methods).</p></li>
+<li><p><em>Collinearity</em>: <code>"vif"</code>.</p></li>
+</ul></li>
+<li><p><code>Glm</code>, <code>lrm</code>:</p><ul><li><p><em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>.</p></li>
+<li><p><em>Collinearity</em>: <code>"vif"</code>.</p></li>
+</ul></li>
 </ul><p>A <code>df</code> given as a number fills <code>"df"</code> where the tests are z tests.</p></dd>
 
 <dt><code>show_fit_stats</code></dt>
@@ -217,7 +248,7 @@ family, with a warning. See <em>Standardized coefficients</em> in
 <li><p><code>Glm</code>: <code>"nobs"</code>, <code>"pseudo_r2_tjur"</code> (binomial logit, binary outcome), <code>"pseudo_r2_mcfadden"</code> (binomial, Poisson), <code>"r2_deviance"</code> (Gaussian, Gamma), <code>"aic"</code>.</p></li>
 <li><p><code>lrm</code>: <code>"nobs"</code>, <code>"pseudo_r2_tjur"</code> (binary outcome), <code>"pseudo_r2_mcfadden"</code>, <code>"aic"</code>.</p></li>
 </ul><p>The other tokens are on <a href="table_regression_tokens.html">table_regression_tokens</a>.
-See <em>Fit statistics</em>.</p></dd>
+See <a href="#sec-fit-statistics">Fit statistics</a>.</p></dd>
 
 <dt><code>nested</code></dt>
 <dd><ul><li><p><code>glm</code>, <code>negbin</code>, <code>Glm</code>, <code>lrm</code>: <code>TRUE</code> accepted.</p></li>
@@ -225,8 +256,9 @@ See <em>Fit statistics</em>.</p></dd>
 <li><p><code>logistf</code>, <code>flic</code>, <code>flac</code>, <code>glmrob</code>: refused.</p></li>
 </ul><p>The added terms are tested by a likelihood-ratio chi-square, or by an
 F when the dispersion is estimated, and by a Wald test under a robust
-<code>vcov</code>. See <em>Hierarchical (nested) model comparison</em> in
-<code><a href="table_regression.html">table_regression()</a></code>.</p></dd>
+<code>vcov</code>. See
+<a href="table_regression.html#sec-hierarchical-nested-model-comparison">Hierarchical (nested) model comparison</a>
+in <code><a href="table_regression.html">table_regression()</a></code>.</p></dd>
 
 
 </dl></div>
@@ -251,7 +283,8 @@ model ("Logistic regression", "Probit regression").</p>
 <p><strong>AME.</strong> On the scale of the response: a change in probability for a
 binomial model, in the expected count for a count model, in the mean
 for a continuous outcome. <code>exponentiate</code> leaves it as it is. See
-<code>ame_type</code> in <code><a href="table_regression.html">table_regression()</a></code> for the quantity reported.</p>
+<a href="table_regression.html#par-ame_type"><code>ame_type</code></a> in <code><a href="table_regression.html">table_regression()</a></code>
+for the quantity reported.</p>
 <p><strong>Term tests.</strong> A <code>glm</code> whose dispersion is fixed (binomial, Poisson)
 and a <code>glm.nb</code> fit have <code>"partial_chi2"</code>, the likelihood-ratio
 chi-square of each term. A <code>glm</code> whose dispersion is estimated
@@ -264,13 +297,14 @@ the p-value, and a factor has one test, on its header row. See
 term, whatever <code>vcov</code>. See <a href="table_regression_tokens.html">table_regression_tokens</a>.</p>
 <p><strong>Events.</strong> <code>"n_events"</code> shows the events and the total of each level
 (<code>130/598</code>) for a binomial <code>glm</code>, bias-reduced or not.</p>
-<p><strong>Fit statistics.</strong> See <em>Fit statistics</em> below.</p>
+<p><strong>Fit statistics.</strong> See <a href="#sec-fit-statistics">Fit statistics</a> below.</p>
     </div>
     <div class="section level2">
     <h2 id="exponentiated-coefficients">Exponentiated coefficients<a class="anchor" aria-label="anchor" href="#exponentiated-coefficients"></a></h2>
 
 
-<p>Under <code>exponentiate = TRUE</code> the family and the link give the header:</p><table class="table table"><tr><td>Family</td><td>Link</td><td>Header</td></tr><tr><td>binomial, quasi-binomial</td><td>logit</td><td>OR, odds ratio</td></tr><tr><td>binomial</td><td>log</td><td>RR, risk ratio</td></tr><tr><td>binomial</td><td>cloglog</td><td>HR, hazard ratio in grouped time</td></tr><tr><td>Poisson, quasi-Poisson, negative binomial</td><td>log</td><td>IRR, incidence rate ratio</td></tr><tr><td>Gamma</td><td>log</td><td>MR, ratio of means</td></tr><tr><td>other families</td><td>log</td><td>exp(B)</td></tr></table><p>A quasi-binomial model under the log or cloglog link is headed exp(B)
+<p><a id="sec-exponentiated-coefficients" style="scroll-margin-top: 5em"></a>
+Under <code>exponentiate = TRUE</code> the family and the link give the header:</p><table class="table table"><tr><td>Family</td><td>Link</td><td>Header</td></tr><tr><td>binomial, quasi-binomial</td><td>logit</td><td>OR, odds ratio</td></tr><tr><td>binomial</td><td>log</td><td>RR, risk ratio</td></tr><tr><td>binomial</td><td>cloglog</td><td>HR, hazard ratio in grouped time</td></tr><tr><td>Poisson, quasi-Poisson, negative binomial</td><td>log</td><td>IRR, incidence rate ratio</td></tr><tr><td>Gamma</td><td>log</td><td>MR, ratio of means</td></tr><tr><td>other families</td><td>log</td><td>exp(B)</td></tr></table><p>A quasi-binomial model under the log or cloglog link is headed exp(B)
 too. An identity link has nothing to exponentiate: the coefficients stay
 as they are, with a warning. Any other link (probit, cauchit, sqrt, the
 inverse link that is the default of <code><a href="https://rdrr.io/r/stats/family.html" class="external-link">Gamma()</a></code>) is refused, since the
@@ -281,7 +315,8 @@ exponentiated intercept estimates, such as the baseline odds.</p>
     <h2 id="standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals<a class="anchor" aria-label="anchor" href="#standard-errors-degrees-of-freedom-and-intervals"></a></h2>
 
 
-<p>The B and the AME of a <code>glm</code> or <code>glm.nb</code> fit share the same reference
+<p><a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>
+The B and the AME of a <code>glm</code> or <code>glm.nb</code> fit share the same reference
 distribution:</p><ul><li><p><code>"classical"</code> and <code>"HC0"</code> to <code>"HC5"</code>: the test <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> of
 the model reports. It is z when the dispersion is fixed (binomial,
 Poisson, <code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb</a></code>), and t on the residual degrees of freedom
@@ -310,14 +345,16 @@ The bootstrap and the jackknife hold theta at its full-sample estimate
 too. Stata's <code>nbreg, vce(bootstrap)</code> re-estimates it per replicate, so
 the two conventions differ slightly.</p>
 <p>For the marginal effects of a <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> under a clustered variance, see
-<em>Marginal effects under a clustered variance</em> in the article
+<a href="https://amaltawfik.github.io/spicy/articles/table-regression-robust.html#marginal-effects-under-a-clustered-variance">Marginal effects under a clustered variance</a>
+in the article
 <a href="https://amaltawfik.github.io/spicy/articles/table-regression-robust.html">Robust, IV, quantile and panel regression tables</a>.</p>
     </div>
     <div class="section level2">
     <h2 id="fit-statistics">Fit statistics<a class="anchor" aria-label="anchor" href="#fit-statistics"></a></h2>
 
 
-<p>A <code>glm</code> shows by default n, the \(R^2\) of its family and the
+<p><a id="sec-fit-statistics" style="scroll-margin-top: 5em"></a>
+A <code>glm</code> shows by default n, the \(R^2\) of its family and the
 AIC. That \(R^2\) is Tjur's and McFadden's for a logit on a
 binary outcome, McFadden's for the other binomial models and for Poisson
 ones, and the deviance \(R^2\) for the continuous families. A
@@ -327,7 +364,9 @@ defaults to <code>c("nobs", "theta", "pseudo_r2_mcfadden", "aic")</code>; its
 <code>"alpha"</code>, 1 / theta, is given on request. The dispersion rows of the
 count models are described in <a href="table_regression_counts.html">table_regression_counts</a>. Nagelkerke's
 \(R^2\) is given on request for the models with McFadden's.
-See <em>R-squared of glm and categorical models</em> in <code><a href="table_regression.html">table_regression()</a></code>,
+See
+<a href="table_regression.html#sec-r-squared-of-glm-and-categorical-models">R-squared of glm and categorical models</a>
+in <code><a href="table_regression.html">table_regression()</a></code>,
 and <a href="table_regression_tokens.html">table_regression_tokens</a> for every token of each class.</p>
     </div>
     <div class="section level2">

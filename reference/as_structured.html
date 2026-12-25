@@ -122,8 +122,9 @@ table of <code><a href="table_stack.html">table_stack()</a></code> is accepted t
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A list with the structured view (see Details for the
-schema). For a stacked table of <code><a href="table_stack.html">table_stack()</a></code>, a list of such
+    <p>A list with the structured view (see
+<a href="#sec-schema">Schema</a>).
+For a stacked table of <code><a href="table_stack.html">table_stack()</a></code>, a list of such
 views, one per panel, named by the labels of the panels: each is the
 view of the table stacked in that panel.</p>
     </div>
@@ -143,7 +144,8 @@ structured contract as spicy's built-in engines.</p></li>
     <h2 id="schema">Schema<a class="anchor" aria-label="anchor" href="#schema"></a></h2>
 
 
-<ul><li><p><code>version</code>: integer contract version (see <em>Versioning</em> below).</p></li>
+<p><a id="sec-schema" style="scroll-margin-top: 5em"></a></p><ul><li><p><code>version</code>: integer contract version (see
+<a href="#sec-versioning">Versioning</a> below).</p></li>
 <li><p><code>body</code>: <code>data.frame</code> with a <code>Variable</code> character column, one or
 more numeric value columns, and four dot-prefixed <em>identity</em>
 columns at the end. Confidence intervals are split into a lower and
@@ -331,7 +333,8 @@ p-value).</p>
     <h2 id="versioning">Versioning<a class="anchor" aria-label="anchor" href="#versioning"></a></h2>
 
 
-<p><code>version</code> says which contract an object carries. Version <code>3</code> moved
+<p><a id="sec-versioning" style="scroll-margin-top: 5em"></a>
+<code>version</code> says which contract an object carries. Version <code>3</code> moved
 row identity out of index vectors and into the body itself:</p><ul><li><p><code>reference_rows</code> and <code>reference_models_by_row</code> become
 <code>cell_status</code>, which marks the reference cell instead of the whole
 row: the row-scoped flag was blanking estimate blocks that have

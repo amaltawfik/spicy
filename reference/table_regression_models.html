@@ -33,12 +33,14 @@ mgcv::gamm() fit, and the rms::Rq(), rms::Gls() and rms::psm()
 wrappers. The low-level mmrm::fit_mmrm() fit and the other
 estimators of plm (pgmm, pvcm, pggls, pcce, pmg) are
 refused by name too. For some of them fallback builds the table from
-the output of broom or parameters: see Classes without a table of
-their own in table_regression().
+the output of broom or parameters: see
+Classes without a table of their own
+in table_regression().
 A model fitted on multiply imputed data (with() of mice or mitml) is
 pooled when its fits are of one of these classes:
 lm, glm, negbin, polr, multinom, coxph, lmerMod, lmerModLmerTest, glmerMod. See
-Models fitted on imputed data in table_regression()."><meta property="og:description" content="table_regression_models() returns the registry of model classes
+Models fitted on imputed data
+in table_regression()."><meta property="og:description" content="table_regression_models() returns the registry of model classes
 supported by table_regression(), one row per engine, with each class's
 family, average-marginal-effects estimand, exponentiate semantics,
 labeled table blocks, fit statistics, and the values its models take for
@@ -66,12 +68,14 @@ mgcv::gamm() fit, and the rms::Rq(), rms::Gls() and rms::psm()
 wrappers. The low-level mmrm::fit_mmrm() fit and the other
 estimators of plm (pgmm, pvcm, pggls, pcce, pmg) are
 refused by name too. For some of them fallback builds the table from
-the output of broom or parameters: see Classes without a table of
-their own in table_regression().
+the output of broom or parameters: see
+Classes without a table of their own
+in table_regression().
 A model fitted on multiply imputed data (with() of mice or mitml) is
 pooled when its fits are of one of these classes:
 lm, glm, negbin, polr, multinom, coxph, lmerMod, lmerModLmerTest, glmerMod. See
-Models fitted on imputed data in table_regression()."><meta property="og:image" content="https://amaltawfik.github.io/spicy/logo.svg"></head><body>
+Models fitted on imputed data
+in table_regression()."><meta property="og:image" content="https://amaltawfik.github.io/spicy/logo.svg"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -171,12 +175,14 @@ regression) <code>selection</code> fit, the <code>lme</code> and <code>gam</code
 wrappers. The low-level <code><a href="https://openpharma.github.io/mmrm/latest-tag/reference/fit_mmrm.html" class="external-link">mmrm::fit_mmrm()</a></code> fit and the other
 estimators of plm (<code>pgmm</code>, <code>pvcm</code>, <code>pggls</code>, <code>pcce</code>, <code>pmg</code>) are
 refused by name too. For some of them <code>fallback</code> builds the table from
-the output of broom or parameters: see <em>Classes without a table of
-their own</em> in <code><a href="table_regression.html">table_regression()</a></code>.</p>
+the output of broom or parameters: see
+<a href="table_regression.html#sec-classes-without-a-table-of-their-own">Classes without a table of their own</a>
+in <code><a href="table_regression.html">table_regression()</a></code>.</p>
 <p>A model fitted on multiply imputed data (<code><a href="https://rdrr.io/r/base/with.html" class="external-link">with()</a></code> of mice or mitml) is
 pooled when its fits are of one of these classes:
 <code>lm</code>, <code>glm</code>, <code>negbin</code>, <code>polr</code>, <code>multinom</code>, <code>coxph</code>, <code>lmerMod</code>, <code>lmerModLmerTest</code>, <code>glmerMod</code>. See
-<em>Models fitted on imputed data</em> in <code><a href="table_regression.html">table_regression()</a></code>.</p>
+<a href="table_regression.html#sec-models-fitted-on-imputed-data">Models fitted on imputed data</a>
+in <code><a href="table_regression.html">table_regression()</a></code>.</p>
     </div>
 
     <div class="section level2">
@@ -219,14 +225,15 @@ what they estimate (<code>per category</code> for ordinal models, <code>per outc
 for multinomial models, <code>yes (draws)</code> for Bayesian fits). Exponentiate:
 what <code>exponentiate = TRUE</code> gives. Blocks: the labeled blocks of rows the
 class adds below its coefficients. vcov: the values of <code>vcov</code> the class
-accepts; see <em>Robust SE availability by model class</em> in
-<code><a href="table_regression.html">table_regression()</a></code>.</p>
+accepts; see
+<a href="table_regression.html#sec-robust-se-availability-by-model-class">Robust SE availability by model class</a>
+in <code><a href="table_regression.html">table_regression()</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="pages-by-model-family">Pages by model family<a class="anchor" aria-label="anchor" href="#pages-by-model-family"></a></h2>
 
 
-<ul><li><p><a href="table_regression_lm.html">table_regression_lm</a>: <code>lm</code>, <code>rlm</code>, <code>lmrob</code>, <code>ols</code> and <code>lm_robust</code> fits.</p></li>
+<p><a id="sec-pages-by-model-family" style="scroll-margin-top: 5em"></a></p><ul><li><p><a href="table_regression_lm.html">table_regression_lm</a>: <code>lm</code>, <code>rlm</code>, <code>lmrob</code>, <code>ols</code> and <code>lm_robust</code> fits.</p></li>
 <li><p><a href="table_regression_glm.html">table_regression_glm</a>: <code>glm</code>, <code>negbin</code>, <code>brglmFit</code>, <code>logistf</code>, <code>flic</code>, <code>flac</code>, <code>glmrob</code>, <code>Glm</code> and <code>lrm</code> fits.</p></li>
 <li><p><a href="table_regression_mixed.html">table_regression_mixed</a>: <code>lmerMod</code>, <code>glmerMod</code>, <code>glmmTMB</code>, <code>lme</code>, <code>gls</code> and <code>mmrm</code> fits.</p></li>
 <li><p><a href="table_regression_gee.html">table_regression_gee</a>: <code>geeglm</code> fits.</p></li>
@@ -267,8 +274,9 @@ with a pointer to the right ones).</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="table_regression.html">table_regression()</a></code>; the family pages listed under <em>Pages by
-model family</em>; <a href="table_regression_tokens.html">table_regression_tokens</a> for the tokens of
+    <div class="dont-index"><p><code><a href="table_regression.html">table_regression()</a></code>; the family pages listed under
+<a href="#sec-pages-by-model-family">Pages by model family</a>;
+<a href="table_regression_tokens.html">table_regression_tokens</a> for the tokens of
 <code>show_columns</code> and <code>show_fit_stats</code>; the
 <a href="https://amaltawfik.github.io/spicy/articles/table-regression-supported-models.html">Supported models</a>
 and

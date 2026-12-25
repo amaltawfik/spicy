@@ -167,10 +167,10 @@ table_outcome(
   non-negative and finite; rows with `NA` or zero weight leave every
   statistic (including `Min` / `Max`) and `NA` weights are disclosed in
   the table note. The weighted formulas follow the frequency-expansion
-  convention (see the **Weights** section). The weighted table names its
-  weights in the note ("Statistics weighted by ..."), by the label
-  `labels` or `note_labels` gives their column. Group tests and effect
-  sizes are not computed under weights: use
+  convention (see the [Weights](#sec-weights) section). The weighted
+  table names its weights in the note ("Statistics weighted by ..."), by
+  the label `labels` or `note_labels` gives their column. Group tests
+  and effect sizes are not computed under weights: use
   [`table_continuous_lm()`](https://amaltawfik.github.io/spicy/reference/table_continuous_lm.md)
   for weighted comparisons.
 
@@ -214,7 +214,8 @@ table_outcome(
   [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md);
   delegated to
   [`stats::p.adjust()`](https://rdrr.io/r/stats/p.adjust.html). Needs
-  the p-value column. See *Multiple-comparison adjustment*.
+  the p-value column. See [Multiple-comparison
+  adjustment](https://amaltawfik.github.io/spicy/reference/table_outcome.html#sec-multiple-comparison-adjustment).
 
 - statistic:
 
@@ -236,8 +237,9 @@ table_outcome(
 
   Statistics to display, as a character vector of the tokens of
   [`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md)
-  (see *Choosing the statistics*). `NULL` (the default) shows the mean,
-  SD, min, max, the mean CI (see `ci`) and `n` (see `show_n`).
+  (see [Choosing the statistics](#sec-choosing-the-statistics)). `NULL`
+  (the default) shows the mean, SD, min, max, the mean CI (see
+  [`ci`](#par-ci)) and `n` (see [`show_n`](#par-show_n)).
 
 - effect_size, effect_size_ci:
 
@@ -291,7 +293,9 @@ table_outcome(
   most styles; the Lancet style of
   [`spicy_style()`](https://amaltawfik.github.io/spicy/reference/spicy_style.md)
   uses the middle dot. In the Excel sheet, a cell of one number shows
-  the decimal separator of the reader's Excel (*Excel output* in
+  the decimal separator of the reader's Excel ([Excel
+  output](https://amaltawfik.github.io/spicy/reference/spicy-package.html#sec-excel-output)
+  in
   [spicy-package](https://amaltawfik.github.io/spicy/reference/spicy-package.md)).
 
 - align:
@@ -335,7 +339,8 @@ table_outcome(
 
   The note under the table. `NULL` (the default) builds it: the general
   note, one paragraph opened by the lead-in of the style ("Note." by
-  default, none under the `jama` and `lancet` themes; see `note_label`
+  default, none under the `jama` and `lancet` themes; see
+  [`note_label`](https://amaltawfik.github.io/spicy/reference/spicy_style.html#par-note_label)
   in
   [`spicy_style()`](https://amaltawfik.github.io/spicy/reference/spicy_style.md)),
   then, in a
@@ -393,7 +398,7 @@ table_outcome(
   `"word"`. `"data.frame"` is the displayed table with its numbers,
   `"long"` the compute frame with every statistic, as in
   [`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md);
-  see *Value*.
+  see [Value](#sec-value).
 
 - indent_text:
 
@@ -512,7 +517,9 @@ table_outcome(
   disclosed in the table note (`Declared missing values removed: ...`),
   those of a `select` variable join its `(Missing)` level under
   `drop_na = FALSE`. If `FALSE`, the declared codes are ordinary values.
-  See the "Declared missing values" section of
+  See the [Declared missing
+  values](https://amaltawfik.github.io/spicy/reference/freq.html#sec-declared-missing-values)
+  section of
   [`freq()`](https://amaltawfik.github.io/spicy/reference/freq.md).
 
 - style:
@@ -591,7 +598,9 @@ several outcomes and one grouping, the sibling is the table you want.
 `show_columns` takes the same tokens as
 [`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md),
 with the same meanings, and shows them in the order they are written;
-see the *Choosing the statistics* section of
+see the [Choosing the
+statistics](https://amaltawfik.github.io/spicy/reference/table_continuous.html#sec-choosing-the-statistics)
+section of
 [`?table_continuous`](https://amaltawfik.github.io/spicy/reference/table_continuous.md)
 for the vocabulary and the place of an interval. Only the
 character-vector form is accepted here: there is one outcome, so a
@@ -607,7 +616,8 @@ weight leave the analytic sample; the note counts the missing ones.
 
 `rescale` is the switch between the two readings of a weight: the
 frequency reading above, and the sampling-weight reading, where the
-weights are normalized to sum to the sample size. See the Weights
+weights are normalized to sum to the sample size. See the
+[Weights](https://amaltawfik.github.io/spicy/reference/table_continuous.html#sec-weights)
 section of
 [`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md)
 for the choice in full.

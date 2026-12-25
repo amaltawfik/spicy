@@ -6,7 +6,9 @@ paneling when the table is wider than the console. Wraps the internal
 renderer
 [`build_ascii_table()`](https://amaltawfik.github.io/spicy/reference/build_ascii_table.md).
 
-Part of the internal API (see the API-stability tiers in
+Part of the internal API (see [API
+stability](https://amaltawfik.github.io/spicy/reference/spicy-package.html#sec-api-stability)
+in
 [spicy](https://amaltawfik.github.io/spicy/reference/spicy-package.md)):
 it stays exported for the print methods of the package, and its
 arguments can change without notice.

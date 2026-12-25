@@ -262,7 +262,8 @@ design-based p-value per variable; a withheld test stays out). One
 of <code>"none"</code> (default), <code>"holm"</code>, <code>"hochberg"</code>, <code>"hommel"</code>,
 <code>"bonferroni"</code>, <code>"BH"</code> / <code>"fdr"</code>, or <code>"BY"</code>, as in
 <code><a href="table_regression.html">table_regression()</a></code>; delegated to <code><a href="https://rdrr.io/r/stats/p.adjust.html" class="external-link">stats::p.adjust()</a></code>. Needs <code>by</code>
-and the p-value column. See <em>Multiple-comparison adjustment</em>.</p></dd>
+and the p-value column. See
+<a href="#sec-multiple-comparison-adjustment">Multiple-comparison adjustment</a>.</p></dd>
 
 
 <dt id="arg-statistic">statistic<a class="anchor" aria-label="anchor" href="#arg-statistic"></a></dt>
@@ -280,13 +281,14 @@ standardized mean difference between the two groups of <code>by</code>, from
 the design's means and variances. Requires exactly two groups;
 signed, group 1 minus group 2, as the table note states. No
 confidence interval and no p-value. Independent of <code>p_value</code>.
-Rounded with <code>effect_size_digits</code>. See "Standardized mean
-difference" below.
+Rounded with <code>effect_size_digits</code>. See
+<a href="#sec-standardized-mean-difference">Standardized mean difference</a> below.
 Defaults to <code>FALSE</code>.</p></dd>
 
 
 <dt id="arg-show-n">show_n<a class="anchor" aria-label="anchor" href="#arg-show-n"></a></dt>
-<dd><p>Logical. If <code>TRUE</code>, includes an unweighted <code>n</code>
+<dd><p><a id="par-show_n" style="scroll-margin-top: 5em"></a>
+Logical. If <code>TRUE</code>, includes an unweighted <code>n</code>
 column in the printed ASCII table and in every rendered output
 (<code>tinytable</code>, <code>gt</code>, <code>flextable</code>, <code>word</code>, <code>excel</code>, <code>clipboard</code>).
 Set to <code>FALSE</code> to drop the <code>n</code> column structurally from those
@@ -302,7 +304,8 @@ keeps the default display.</p></dd>
 
 
 <dt id="arg-ci">ci<a class="anchor" aria-label="anchor" href="#arg-ci"></a></dt>
-<dd><p>Logical. If <code>TRUE</code>, includes the mean confidence
+<dd><p><a id="par-ci" style="scroll-margin-top: 5em"></a>
+Logical. If <code>TRUE</code>, includes the mean confidence
 interval columns (<code>&lt;level&gt;% CI LL</code> / <code>&lt;level&gt;% CI UL</code>) and their
 spanner in the printed ASCII table and in every rendered output
 (<code>tinytable</code>, <code>gt</code>, <code>flextable</code>, <code>word</code>, <code>excel</code>, <code>clipboard</code>).
@@ -382,7 +385,8 @@ in formatted displays (default: <code>2</code>).</p></dd>
 
 
 <dt id="arg-p-digits">p_digits<a class="anchor" aria-label="anchor" href="#arg-p-digits"></a></dt>
-<dd><p>Integer &gt;= 1. Number of decimal places used to
+<dd><p><a id="par-p_digits" style="scroll-margin-top: 5em"></a>
+Integer &gt;= 1. Number of decimal places used to
 render <em>p</em>-values in the <code>p</code> column (default: <code>3</code>, the APA
 Publication Manual standard). Both the displayed precision and
 the small-<em>p</em> threshold derive from this argument: <code>p_digits = 3</code>
@@ -397,12 +401,14 @@ stripped, following APA convention.</p></dd>
 <dd><p>The decimal mark, a single character: <code>"."</code> (the
 default) or <code>","</code> in most styles; the Lancet style of
 <code><a href="spicy_style.html">spicy_style()</a></code> uses the middle dot. In the Excel sheet, a cell of one
-number shows the decimal separator of the reader's Excel (<em>Excel
-output</em> in <a href="spicy-package.html">spicy-package</a>).</p></dd>
+number shows the decimal separator of the reader's Excel
+(<a href="spicy-package.html#sec-excel-output">Excel output</a>
+in <a href="spicy-package.html">spicy-package</a>).</p></dd>
 
 
 <dt id="arg-align">align<a class="anchor" aria-label="anchor" href="#arg-align"></a></dt>
-<dd><p>Horizontal alignment of numeric columns in the printed
+<dd><p><a id="par-align" style="scroll-margin-top: 5em"></a>
+Horizontal alignment of numeric columns in the printed
 ASCII table and in the <code>tinytable</code>, <code>gt</code>, <code>flextable</code>, <code>word</code>,
 <code>excel</code>, and <code>clipboard</code> outputs. The first column (<code>Variable</code>) and
 <code>Group</code> (when present) are always left-aligned. One of:</p><ul><li><p><code>"decimal"</code> (default): align numeric columns on the decimal mark, the
@@ -433,7 +439,8 @@ whose <code>excel</code> output still uses that convention at every <code>align<
 <dd><p>The note under the table. <code>NULL</code> (the default) builds it:
 the general note, one paragraph opened by the lead-in of the style
 ("Note." by default, none under the <code>jama</code> and <code>lancet</code> themes; see
-<code>note_label</code> in <code><a href="spicy_style.html">spicy_style()</a></code>), then, in a <code><a href="table_regression.html">table_regression()</a></code> with
+<a href="spicy_style.html#par-note_label"><code>note_label</code></a> in <code><a href="spicy_style.html">spicy_style()</a></code>),
+then, in a <code><a href="table_regression.html">table_regression()</a></code> with
 <code>stars</code>, the legend of the stars on a line of its own. A single string
 replaces the general note, the sentences the table writes about its
 data included. It is printed as typed, line breaks (<code>"\n"</code>) included,
@@ -483,7 +490,8 @@ an error, and so is <code>note_source</code> with <code>note = FALSE</code>.</p>
 rendering engine: <code>"tinytable"</code>, <code>"gt"</code>, <code>"flextable"</code>,
 <code>"excel"</code>, <code>"clipboard"</code>, <code>"word"</code>. <code>"data.frame"</code> is the displayed
 table with its numbers, <code>"long"</code> one row per <code>(variable x group)</code>
-with every statistic, as in <code><a href="table_continuous.html">table_continuous()</a></code>; see <em>Value</em>.</p></dd>
+with every statistic, as in <code><a href="table_continuous.html">table_continuous()</a></code>; see
+<a href="#sec-value">Value</a>.</p></dd>
 
 
 <dt id="arg-excel-path">excel_path<a class="anchor" aria-label="anchor" href="#arg-excel-path"></a></dt>
@@ -597,7 +605,8 @@ names the non-numeric columns left out (default: <code>FALSE</code>).</p></dd>
 values never reach the numeric summaries: they are excluded like
 <code>NA</code> and disclosed in the table note (<code>Declared missing values removed: ...</code>); declared-missing <code>by</code> values form no group. If
 <code>FALSE</code>, the declared codes are summarized as ordinary numbers.
-See the "Declared missing values" section of <code><a href="freq.html">freq()</a></code>.</p></dd>
+See the <a href="freq.html#sec-declared-missing-values">Declared missing values</a>
+section of <code><a href="freq.html">freq()</a></code>.</p></dd>
 
 
 <dt id="arg-style">style<a class="anchor" aria-label="anchor" href="#arg-style"></a></dt>
@@ -614,7 +623,8 @@ official document they come from. An unknown name is an error.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>Depends on <code>output</code>:</p><ul><li><p><code>"default"</code>: a <code>spicy_continuous_svy_table</code> (a <code>data.frame</code>
+    <p><a id="sec-value" style="scroll-margin-top: 5em"></a>
+Depends on <code>output</code>:</p><ul><li><p><code>"default"</code>: a <code>spicy_continuous_svy_table</code> (a <code>data.frame</code>
 subclass, with the parent class <code>"spicy_table"</code>), printed when the
 call is bare; its columns are the table's compute frame, and the
 display frame and the typed view are attached.</p></li>
@@ -743,7 +753,8 @@ with data, and the note says so ("No data for X in G.").</p>
     </div>
     <div class="section level2">
     <h2 id="standardized-mean-difference">Standardized mean difference<a class="anchor" aria-label="anchor" href="#standardized-mean-difference"></a></h2>
-    <p><code>smd = TRUE</code> adds the <code>SMD</code> column of <code><a href="table_continuous.html">table_continuous()</a></code>: the same
+    <p><a id="sec-standardized-mean-difference" style="scroll-margin-top: 5em"></a>
+<code>smd = TRUE</code> adds the <code>SMD</code> column of <code><a href="table_continuous.html">table_continuous()</a></code>: the same
 formula, signed group 1 minus group 2 in the order the table displays
 them, the same note, and no interval or p-value. The means and
 variances are the design's, those of <code><a href="https://rdrr.io/pkg/survey/man/surveysummary.html" class="external-link">survey::svymean()</a></code> and
@@ -783,7 +794,8 @@ survey's and do not move with it.</p>
     </div>
     <div class="section level2">
     <h2 id="multiple-comparison-adjustment">Multiple-comparison adjustment<a class="anchor" aria-label="anchor" href="#multiple-comparison-adjustment"></a></h2>
-    <p>The p-values of a descriptive table describe: they test no
+    <p><a id="sec-multiple-comparison-adjustment" style="scroll-margin-top: 5em"></a>
+The p-values of a descriptive table describe: they test no
 prespecified hypothesis. STROBE (explanation of item 14) advises
 against significance tests in descriptive tables, hence the default
 <code>p_adjust = "none"</code>.</p>

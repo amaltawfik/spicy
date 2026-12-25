@@ -121,7 +121,8 @@ are listed below.</p>
 
 <dl><dt><code>vcov</code>, <code>cluster</code></dt>
 <dd><p><code>"classical"</code> only (the fit's own).
-See <em>Standard errors, degrees of freedom and intervals</em>.</p></dd>
+See
+<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>.</p></dd>
 
 <dt><code>ci_method</code></dt>
 <dd><p><code>"wald"</code> only.</p></dd>
@@ -140,18 +141,20 @@ a log link IRR, RR or MR by family. An identity link is left as it
 is, with a warning.</p></dd>
 
 <dt><code>show_columns</code></dt>
-<dd><p><code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>, and beyond them: <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>. <em>Collinearity</em>: <code>"vif"</code>. <em>Sample</em>: <code>"n_events"</code> (binomial).
-A <code>df</code> given as a number fills <code>"df"</code> where the tests are z tests.
+<dd><p><code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>, and beyond them:</p><ul><li><p><em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>.</p></li>
+<li><p><em>Collinearity</em>: <code>"vif"</code>.</p></li>
+<li><p><em>Sample</em>: <code>"n_events"</code> (binomial).</p></li>
+</ul><p>A <code>df</code> given as a number fills <code>"df"</code> where the tests are z tests.
 The VIF is that of the variance under the working correlation.</p></dd>
 
 <dt><code>show_fit_stats</code></dt>
 <dd><p>The rows shown by default: <code>"nobs"</code>, <code>"n_groups"</code>, <code>"max_cluster_size"</code>.
 The other tokens are on <a href="table_regression_tokens.html">table_regression_tokens</a>.
-See <em>Fit statistics</em>.</p></dd>
+See <a href="#sec-fit-statistics">Fit statistics</a>.</p></dd>
 
 <dt><code>nested</code></dt>
 <dd><p>Refused.
-See <em>What is refused, and why</em>.</p></dd>
+See <a href="#sec-what-is-refused-and-why">What is refused, and why</a>.</p></dd>
 
 
 </dl></div>
@@ -177,7 +180,8 @@ errors and the variable that holds the clusters.</p>
     <h2 id="standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals<a class="anchor" aria-label="anchor" href="#standard-errors-degrees-of-freedom-and-intervals"></a></h2>
 
 
-<p>GEE is robust by construction: the fit's own sandwich (or jackknife)
+<p><a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>
+GEE is robust by construction: the fit's own sandwich (or jackknife)
 standard errors, chosen by geeglm's <code>std.err =</code> option and clustered on
 its <code>id =</code>, are the displayed inference. The tests are Wald z.</p>
     </div>
@@ -185,7 +189,8 @@ its <code>id =</code>, are the displayed inference. The tests are Wald z.</p>
     <h2 id="fit-statistics">Fit statistics<a class="anchor" aria-label="anchor" href="#fit-statistics"></a></h2>
 
 
-<p>By default the table reports the cluster structure,
+<p><a id="sec-fit-statistics" style="scroll-margin-top: 5em"></a>
+By default the table reports the cluster structure,
 <code>c("nobs", "n_groups", "max_cluster_size")</code>: n, <code>Groups (&lt;id&gt;)</code> and
 the size of the largest cluster. On request, <code>"qic"</code> and <code>"qicu"</code> give
 the quasi-likelihood information criteria (Pan 2001) and <code>"scale"</code> the
@@ -195,6 +200,7 @@ dispersion parameter. See <a href="table_regression_tokens.html">table_regressio
     <h2 id="what-is-refused-and-why">What is refused, and why<a class="anchor" aria-label="anchor" href="#what-is-refused-and-why"></a></h2>
 
 
+<p><a id="sec-what-is-refused-and-why" style="scroll-margin-top: 5em"></a></p>
 <ul><li><p><code>HC*</code>, <code>CR*</code>, the resamplers and <code>cluster</code>, with a pointer to
 the options of the fit: refit with <code>std.err =</code> or <code>id =</code>.</p></li>
 <li><p>The AIC, the BIC, the log-likelihood, the pseudo-R-squared, the
@@ -218,7 +224,9 @@ estimating equations. <em>Biometrics</em>, 57(1), 120-125.
 the other families; <a href="table_regression_mixed.html">table_regression_mixed</a> for subject-specific
 models; the
 <a href="https://amaltawfik.github.io/spicy/articles/table-regression-gee.html">GEE regression tables</a>
-article, and the population-averaged section of the
+article, and the section
+<a href="https://amaltawfik.github.io/spicy/articles/table-regression-mixed.html#population-averaged-alternatives-gee">Population-averaged alternatives: GEE</a>
+of the
 <a href="https://amaltawfik.github.io/spicy/articles/table-regression-mixed.html">Mixed-effects regression tables</a>
 article for the contrast with subject-specific mixed models.</p></div>
     </div>

@@ -151,7 +151,7 @@ environment), which always takes precedence over <code>data</code> lookup.
 Inside a function, <code>{{ w }}</code> passes on the column its argument <code>w</code>
 names.
 Observations with <code>NA</code> weights are dropped from the table with a
-warning; see <code>Details</code>.</p></dd>
+warning; see <a href="#sec-details">Details</a>.</p></dd>
 
 
 <dt id="arg-digits">digits<a class="anchor" aria-label="anchor" href="#arg-digits"></a></dt>
@@ -190,7 +190,8 @@ as in SPSS), not by the display string. With
 
 
 <dt id="arg-na-val">na_val<a class="anchor" aria-label="anchor" href="#arg-na-val"></a></dt>
-<dd><p>Atomic vector of numeric or character values to be treated as missing (<code>NA</code>).</p>
+<dd><p><a id="par-na_val" style="scroll-margin-top: 5em"></a>
+Atomic vector of numeric or character values to be treated as missing (<code>NA</code>).</p>
 <p>For <em>labelled</em> variables (from <strong>haven</strong> or <strong>labelled</strong>), this argument
 must refer to the underlying coded values, not the visible labels.</p>
 <p>Example:</p>
@@ -199,7 +200,8 @@ must refer to the underlying coded values, not the visible labels.</p>
 
 
 <dt id="arg-labelled-levels">labelled_levels<a class="anchor" aria-label="anchor" href="#arg-labelled-levels"></a></dt>
-<dd><p>For <code>labelled</code> variables, defines how labels and
+<dd><p><a id="par-labelled_levels" style="scroll-margin-top: 5em"></a>
+For <code>labelled</code> variables, defines how labels and
 values are displayed:</p><ul><li><p><code>"prefixed"</code> or <code>"p"</code> - show labels as <code>[value] label</code> (default)</p></li>
 <li><p><code>"labels"</code> or <code>"l"</code> - show only labels</p></li>
 <li><p><code>"values"</code> or <code>"v"</code> - show only numeric codes</p></li>
@@ -207,7 +209,8 @@ values are displayed:</p><ul><li><p><code>"prefixed"</code> or <code>"p"</code> 
 
 
 <dt id="arg-factor-levels">factor_levels<a class="anchor" aria-label="anchor" href="#arg-factor-levels"></a></dt>
-<dd><p>Character. Controls how factor and labelled values
+<dd><p><a id="par-factor_levels" style="scroll-margin-top: 5em"></a>
+Character. Controls how factor and labelled values
 are displayed in the frequency table. <code>"observed"</code> (the default;
 matches Stata's <code>tab</code> and SPSS <code>FREQUENCIES</code>, which both list
 only values present in the data) shows only levels present in
@@ -221,7 +224,8 @@ as-is. If <code>TRUE</code>, rescale weights so that their total equals the
 unweighted sample size (<code>length(weights)</code>). When the argument is
 not supplied, the default can be set globally with
 <code>options(spicy.rescale = TRUE)</code>, which is read by both <code>freq()</code>
-and <code><a href="cross_tab.html">cross_tab()</a></code>. See <code>Details</code> for the interaction with <code>NA</code>
+and <code><a href="cross_tab.html">cross_tab()</a></code>. See <a href="#sec-details">Details</a>
+for the interaction with <code>NA</code>
 weights.</p></dd>
 
 
@@ -256,7 +260,8 @@ values are treated as missing: each observed declared value
 becomes its own row of the Missing block (with its value label),
 and valid percentages exclude those observations. If <code>FALSE</code>,
 the declaration is ignored and the declared codes tabulate as
-valid categories. See the "Declared missing values" section.</p></dd>
+valid categories. See the <a href="#sec-declared-missing-values">Declared missing values</a>
+section.</p></dd>
 
 
 <dt id="arg-styled">styled<a class="anchor" aria-label="anchor" href="#arg-styled"></a></dt>
@@ -283,12 +288,14 @@ bare <code>freq(...)</code> call auto-prints at the console while
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Designed to mimic common frequency procedures from SPSS or Stata
+    <p><a id="sec-details" style="scroll-margin-top: 5em"></a>
+Designed to mimic common frequency procedures from SPSS or Stata
 while integrating the flexibility of R's data structures. The
 input type (<code>vector</code>, <code>factor</code>, <code>labelled</code>) is auto-detected; see
-<code>@param labelled_levels</code> and <code>@param factor_levels</code> for the
-schema-vs-observed level controls, and <code>@param na_val</code> for
-optional sentinel-value recoding.</p>
+<a href="#par-labelled_levels"><code>labelled_levels</code></a> and
+<a href="#par-factor_levels"><code>factor_levels</code></a> for the
+schema-vs-observed level controls, and see <a href="#par-na_val"><code>na_val</code></a>
+for optional sentinel-value recoding.</p>
 <p>Weighting (<code>weights</code>): frequencies and percentages are computed
 proportionally to the weights. Missing values in <code>weights</code> cause
 those observations to be dropped from the table entirely (with a
@@ -306,7 +313,8 @@ its categories.</p>
 
 
 
-<p>Survey files imported with <strong>haven</strong> often carry <em>declared missing
+<p><a id="sec-declared-missing-values" style="scroll-margin-top: 5em"></a>
+Survey files imported with <strong>haven</strong> often carry <em>declared missing
 values</em>: codes such as <code>8 = Don't know</code> or <code>9 = Refused</code> that the
 source file marks as missing while keeping them distinct from a
 plain <code>NA</code>. Two kinds of declaration exist: <code>na_values</code> / <code>na_range</code>

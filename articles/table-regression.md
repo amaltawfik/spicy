@@ -32,13 +32,14 @@ to a one-row-per-model glance summary
 
 This article teaches the shared mechanics on
 [`lm()`](https://rdrr.io/r/stats/lm.html) and
-[`glm()`](https://rdrr.io/r/stats/glm.html) fits. The *Generalized
-linear models* section covers the glm-specific argument semantics; the
-*Mixed-effects models* section introduces the Random effects rows that
-mixed-effects fits add below the fixed effects (`lmer`, `glmer`,
-`glmmTMB`, `lme`, and the ordinal `clmm`). Each further model family has
-a dedicated article that applies these mechanics to its own estimands:
-[*Mixed-effects regression
+[`glm()`](https://rdrr.io/r/stats/glm.html) fits. The [*Generalized
+linear models*](#generalized-linear-models-glm) section covers the
+glm-specific argument semantics; the [*Mixed-effects
+models*](#mixed-effects-models) section introduces the Random effects
+rows that mixed-effects fits add below the fixed effects (`lmer`,
+`glmer`, `glmmTMB`, `lme`, and the ordinal `clmm`). Each further model
+family has a dedicated article that applies these mechanics to its own
+estimands: [*Mixed-effects regression
 tables*](https://amaltawfik.github.io/spicy/articles/table-regression-mixed.md)
 for mixed-effects models, [*GEE regression
 tables*](https://amaltawfik.github.io/spicy/articles/table-regression-gee.md)
@@ -119,7 +120,8 @@ Reading the table:
   switching to `ci_level = 0.99` re-labels the column accordingly.
 - The footer line names the variance estimator in plain English so the
   reader can find the inferential regime without leaving the table. The
-  estimator switches with `vcov` (covered in *Robust variance* below).
+  estimator switches with `vcov` (covered in [*Robust
+  variance*](#robust-variance) below).
 - Read substantively, one sentence per coefficient, from the exact
   numbers shown. For `Male` (B = 3.86, 95% CI \[2.08, 5.63\], p \<
   .001), holding age and smoking constant, men score on average 3.9
@@ -156,7 +158,8 @@ table_regression(fit, style = "nejm")
 ```
 
 The complete tour of the named styles (what each journal specifies, with
-the guideline sentence behind every rule) is in the *House styles*
+the guideline sentence behind every rule) is in the [*House
+styles*](https://amaltawfik.github.io/spicy/articles/summary-tables-reporting.html#house-styles)
 section of [*Summary tables for
 reporting*](https://amaltawfik.github.io/spicy/articles/summary-tables-reporting.md).
 
@@ -170,10 +173,11 @@ unstandardized effect (natural units, interpretable) stays alongside the
 standardized effect (comparable across predictors).
 
 `standardized` selects the method. Four apply to linear models (a fifth,
-glm-specific `"pseudo"`, is covered in the *Generalized linear models*
-section), and the choice is consequential and well-documented (Cohen,
-Cohen, West, and Aiken 2003 §8.2.5, p. 316; Gelman 2008). The methods
-differ most visibly in how they treat factor dummies:
+glm-specific `"pseudo"`, is covered in the [*Generalized linear
+models*](#generalized-linear-models-glm) section), and the choice is
+consequential and well-documented (Cohen, Cohen, West, and Aiken 2003
+§8.2.5, p. 316; Gelman 2008). The methods differ most visibly in how
+they treat factor dummies:
 
 - `"refit"`: refit the model on the z-scored outcome and z-scored
   *numeric* predictors; factors stay factors, so their dummies keep the
@@ -456,8 +460,9 @@ Reading conventions:
   unambiguous: the B-block (`B / SE / p`) is closed before the AME-block
   opens.
 - For non-linear models the AME is reported on the **response scale**,
-  not the link scale. The *Generalized linear models* section below
-  works out a logistic-regression example.
+  not the link scale. The [*Generalized linear
+  models*](#generalized-linear-models-glm) section below works out a
+  logistic-regression example.
 - The note names what the AME of a continuous predictor measures: here
   the average slope (dY/dX), the default. In an
   [`lm()`](https://rdrr.io/r/stats/lm.html) without transformed terms it
@@ -469,9 +474,9 @@ Inference is delegated to
 [`marginaleffects::avg_slopes()`](https://rdrr.io/pkg/marginaleffects/man/slopes.html),
 or to `avg_comparisons()` for the changes `ame_type` asks for, and
 respects the chosen variance estimator. Under cluster-robust variance
-(covered in *Robust variance*), each AME is tested like the
-coefficients, on a t-distribution with Satterthwaite-corrected degrees
-of freedom: those of its own contrast, via
+(covered in [*Robust variance*](#robust-variance)), each AME is tested
+like the coefficients, on a t-distribution with Satterthwaite-corrected
+degrees of freedom: those of its own contrast, via
 [`clubSandwich::linear_contrast()`](http://jepusto.github.io/clubSandwich/reference/linear_contrast.md)
 (the delta-method contrast for a
 [`glm()`](https://rdrr.io/r/stats/glm.html)), so `B` and AME are
@@ -492,7 +497,7 @@ centered **spanner label** showing the model name; sub-columns
 differ across models and the user did not supply labels
 (`model_labels =` or named list), each outcome is lifted into the
 spanner automatically: its variable name by default, its label attribute
-with `labels = TRUE` (see *Display options*):
+with `labels = TRUE` (see [*Display options*](#display-options)):
 
 ``` r
 
@@ -655,8 +660,8 @@ candidate predictor) set against the multivariable model, the classic
 [`table_regression_uv()`](https://amaltawfik.github.io/spicy/reference/table_regression_uv.md)
 builds that entire layout in one call: pass the data, the outcome, and
 the candidate predictors. The example reuses `sh`, the
-unordered-`education` copy of `sochealth` introduced in *Per-coefficient
-effect sizes*:
+unordered-`education` copy of `sochealth` introduced in
+[*Per-coefficient effect sizes*](#per-coefficient-effect-sizes):
 
 ``` r
 
@@ -1361,10 +1366,10 @@ inverse Gaussian and Tweedie families the deviance R² (`r2_deviance`).
 We illustrate with a logistic regression of `smoking` on `sex`, `age`,
 and `education` from `sochealth`, reusing `sh` (the copy of `sochealth`
 with `education` as a plain (unordered) factor, introduced in
-*Per-coefficient effect sizes*), so contrasts are dummy-coded, one row
-per level. The model mixes a binary factor (`sex`), a numeric predictor
-(`age`), and a 3-level factor (`education`), enough to exercise every
-glm-specific feature below.
+[*Per-coefficient effect sizes*](#per-coefficient-effect-sizes)), so
+contrasts are dummy-coded, one row per level. The model mixes a binary
+factor (`sex`), a numeric predictor (`age`), and a 3-level factor
+(`education`), enough to exercise every glm-specific feature below.
 
 ``` r
 
@@ -1471,9 +1476,10 @@ education, a 60% decrease in the odds (percentage change = 100 × (OR −
 1)). An odds ratio is a ratio of *odds*, not of probabilities: with a
 smoking prevalence around 21% it sits farther from 1 than the
 corresponding risk ratio, so reading it as “a 60% lower probability of
-smoking” overstates the effect. The *Average marginal effects* section
-below reports the probability-scale counterpart for the same contrast
-(−0.15, that is, 15 percentage points).
+smoking” overstates the effect. The [*Average marginal
+effects*](#average-marginal-effects-probability-units-not-log-odds)
+section below reports the probability-scale counterpart for the same
+contrast (−0.15, that is, 15 percentage points).
 
 The `(Intercept)` row is not a ratio, and the note says what it is: the
 baseline odds, the odds of smoking when every factor sits at its
@@ -1598,7 +1604,10 @@ and refits the model: the response stays on its observed scale because
 the link function is fixed. This is the “x-standardization” convention
 (Long and Freese 2014 §4.7.2). The other algebraic methods (`"posthoc"`,
 `"basic"`, `"smart"`) apply X-only scaling using the same algebra as in
-the `lm` case.
+the `lm` case. A Gaussian [`glm()`](https://rdrr.io/r/stats/glm.html)
+with the identity link is the same model as
+[`lm()`](https://rdrr.io/r/stats/lm.html) and gets the same `β`, its
+outcome standardized too.
 
 `standardized = "pseudo"` (`glm` only) is the latent-scale variant of
 Menard’s (2004, 2011) fully standardized coefficient: `Y*` is the latent
@@ -1680,7 +1689,8 @@ Point estimate and inference are delegated to
 [`marginaleffects::avg_slopes()`](https://rdrr.io/pkg/marginaleffects/man/slopes.html),
 or to `avg_comparisons()` under the `ame_type` of the next section.
 Under cluster-robust variance, the Satterthwaite-df handling described
-in the *Robust variance* section applies to `glm` AME as well.
+in the [*Robust variance*](#robust-variance) section applies to `glm`
+AME as well.
 
 ### Slope or discrete change: `ame_type`
 
@@ -1922,10 +1932,11 @@ supports the mixed-effects fits of
 and [`nlme::lme()`](https://rdrr.io/pkg/nlme/man/lme.html), and, for an
 ordinal outcome, of
 [`ordinal::clmm()`](https://rdrr.io/pkg/ordinal/man/clmm.html) and
-glmmTMB’s ordinal family (see *Ordinal regression tables*). The
-fixed-effects section of the table follows the same conventions as `lm`
-/ `glm`. Below it, a subordinate **Random effects** block reports the
-variance components as rows, one per random standard deviation (σ),
+glmmTMB’s ordinal family (see [*Ordinal regression
+tables*](https://amaltawfik.github.io/spicy/articles/table-regression-ordinal.md)).
+The fixed-effects section of the table follows the same conventions as
+`lm` / `glm`. Below it, a subordinate **Random effects** block reports
+the variance components as rows, one per random standard deviation (σ),
 correlation (ρ), and the residual, each with its estimate, SE, and CI in
 the shared coefficient columns. The number of groups (one
 `Groups (<grouping factor>)` row per grouping factor, here
@@ -2001,12 +2012,13 @@ fixed-effect inference method per engine: Satterthwaite t when
 `lmerTest` is loaded, Wald-z for `glmer` / `glmmTMB` and plain `lmer`,
 containment-df t for
 [`nlme::lme`](https://rdrr.io/pkg/nlme/man/lme.html). The AME tokens of
-`show_columns` and `ame_type` (see *Average marginal effects* above)
-work identically for mixed-effects fits, always on the response scale,
-with Wald-z inference.
+`show_columns` and `ame_type` (see [*Average marginal
+effects*](#average-marginal-effects-ame) above) work identically for
+mixed-effects fits, always on the response scale, with Wald-z inference.
 
 `nested = TRUE` works on mixed-effects fits with the change tokens
-listed in *Hierarchical / nested regression*; note that its plain-χ²
+listed in [*Hierarchical / nested
+regression*](#hierarchical-nested-regression); note that its plain-χ²
 reference is appropriate for steps that add fixed effects, while
 random-structure steps belong to `re_test`, whose reference respects the
 boundary.

@@ -17,7 +17,8 @@ descriptive summaries.
 Multiple output formats are available via output: a printed ASCII
 table (&quot;default&quot;), a plain data.frame (&quot;data.frame&quot;, the
 displayed table with its numbers, or &quot;long&quot;, every statistic of
-each variable and group; see Value), or publication-ready tables
+each variable and group; see Value),
+or publication-ready tables
 (&quot;tinytable&quot;, &quot;gt&quot;, &quot;flextable&quot;, &quot;excel&quot;, &quot;clipboard&quot;,
 &quot;word&quot;).
 This is the descriptive companion to table_continuous_lm(). The
@@ -39,7 +40,8 @@ descriptive summaries.
 Multiple output formats are available via output: a printed ASCII
 table (&quot;default&quot;), a plain data.frame (&quot;data.frame&quot;, the
 displayed table with its numbers, or &quot;long&quot;, every statistic of
-each variable and group; see Value), or publication-ready tables
+each variable and group; see Value),
+or publication-ready tables
 (&quot;tinytable&quot;, &quot;gt&quot;, &quot;flextable&quot;, &quot;excel&quot;, &quot;clipboard&quot;,
 &quot;word&quot;).
 This is the descriptive companion to table_continuous_lm(). The
@@ -133,7 +135,8 @@ descriptive summaries.</p>
 <p>Multiple output formats are available via <code>output</code>: a printed ASCII
 table (<code>"default"</code>), a plain <code>data.frame</code> (<code>"data.frame"</code>, the
 displayed table with its numbers, or <code>"long"</code>, every statistic of
-each variable and group; see <em>Value</em>), or publication-ready tables
+each variable and group; see <a href="#sec-value">Value</a>),
+or publication-ready tables
 (<code>"tinytable"</code>, <code>"gt"</code>, <code>"flextable"</code>, <code>"excel"</code>, <code>"clipboard"</code>,
 <code>"word"</code>).</p>
 <p>This is the descriptive companion to <code><a href="table_continuous_lm.html">table_continuous_lm()</a></code>. The
@@ -243,7 +246,8 @@ expression.</p></dd>
 
 
 <dt id="arg-drop-na">drop_na<a class="anchor" aria-label="anchor" href="#arg-drop-na"></a></dt>
-<dd><p>Logical. Controls how missing values in the <code>by</code>
+<dd><p><a id="par-drop_na" style="scroll-margin-top: 5em"></a>
+Logical. Controls how missing values in the <code>by</code>
 column are handled, under the rule of the family: a table that
 counts shows the missing values by default (a frequency table
 reports how many answers are missing, as a <code>"(Missing)"</code> row and,
@@ -275,7 +279,8 @@ character column name, or a numeric vector of length <code>nrow(data)</code>.
 Weights must be non-negative and finite; rows with <code>NA</code> or zero
 weight leave every statistic (including <code>Min</code> / <code>Max</code>) and <code>NA</code>
 weights are disclosed in the table note. The weighted formulas
-follow the frequency-expansion convention (see the <strong>Weights</strong>
+follow the frequency-expansion convention (see the
+<a href="#sec-weights">Weights</a>
 section). The weighted table names its weights in the note
 ("Statistics weighted by ..."), by the label <code>labels</code> or
 <code>note_labels</code> gives their column. Group tests and effect sizes are
@@ -296,7 +301,8 @@ weights as given (frequency reading). The default reads
 
 
 <dt id="arg-test">test<a class="anchor" aria-label="anchor" href="#arg-test"></a></dt>
-<dd><p>Character. Statistical test to use when comparing groups.
+<dd><p><a id="par-test" style="scroll-margin-top: 5em"></a>
+Character. Statistical test to use when comparing groups.
 One of <code>"welch"</code> (default), <code>"student"</code>, or <code>"nonparametric"</code>.</p><ul><li><p><code>"welch"</code>: Welch <em>t</em>-test (2 groups) or Welch one-way ANOVA
 (3+ groups). Does not assume equal variances.</p></li>
 <li><p><code>"student"</code>: Student <em>t</em>-test (2 groups) or classic one-way
@@ -333,7 +339,7 @@ column, applied to the family of every test in the table (one
 <code>"hochberg"</code>, <code>"hommel"</code>, <code>"bonferroni"</code>, <code>"BH"</code> / <code>"fdr"</code>, or
 <code>"BY"</code>, as in <code><a href="table_regression.html">table_regression()</a></code>; delegated to
 <code><a href="https://rdrr.io/r/stats/p.adjust.html" class="external-link">stats::p.adjust()</a></code>. Needs <code>by</code> and the <em>p</em>-value column. See
-<em>Multiple-comparison adjustment</em>.</p></dd>
+<a href="#sec-multiple-comparison-adjustment">Multiple-comparison adjustment</a>.</p></dd>
 
 
 <dt id="arg-statistic">statistic<a class="anchor" aria-label="anchor" href="#arg-statistic"></a></dt>
@@ -346,7 +352,8 @@ used.</p></dd>
 
 
 <dt id="arg-show-n">show_n<a class="anchor" aria-label="anchor" href="#arg-show-n"></a></dt>
-<dd><p>Logical. If <code>TRUE</code>, includes an unweighted <code>n</code>
+<dd><p><a id="par-show_n" style="scroll-margin-top: 5em"></a>
+Logical. If <code>TRUE</code>, includes an unweighted <code>n</code>
 column in the printed ASCII table and in every rendered output
 (<code>tinytable</code>, <code>gt</code>, <code>flextable</code>, <code>word</code>, <code>excel</code>, <code>clipboard</code>).
 Set to <code>FALSE</code> to drop the <code>n</code> column structurally from those
@@ -360,13 +367,16 @@ Ignored (with a warning) when <code>show_columns</code> is supplied.</p></dd>
 <dd><p>Statistics to display, as a character vector of
 tokens or a named list of such vectors (one per variable). <code>NULL</code>
 (the default) keeps the historical display: mean, SD, min, max,
-the mean CI (see <code>ci</code>) and <code>n</code> (see <code>show_n</code>). See the
-"Choosing the statistics" section for the token vocabulary, the
+the mean CI (see <a href="#par-ci"><code>ci</code></a>) and <code>n</code> (see
+<a href="#par-show_n"><code>show_n</code></a>). See the
+<a href="#sec-choosing-the-statistics">Choosing the statistics</a>
+section for the token vocabulary, the
 per-variable form, and the test that follows a median.</p></dd>
 
 
 <dt id="arg-effect-size">effect_size<a class="anchor" aria-label="anchor" href="#arg-effect-size"></a></dt>
-<dd><p>Effect-size measure to include in the rendered
+<dd><p><a id="par-effect_size" style="scroll-margin-top: 5em"></a>
+Effect-size measure to include in the rendered
 outputs. One of:</p><ul><li><p><code>"none"</code> (default): no effect-size column.</p></li>
 <li><p><code>"auto"</code>: auto-select the canonical measure for the chosen
 <code>test</code> and group count: Hedges's <em>g</em> (parametric, 2 groups),
@@ -416,12 +426,14 @@ the table displays them, as the table note states;
 other way round, second level minus first, as a linear model
 does. No confidence interval and no p-value, by design. It is independent of <code>p_value</code> and of
 <code>effect_size</code>: turning it on turns nothing else off. Rounded
-with <code>effect_size_digits</code>. See the "Standardized mean
-difference" section below. Defaults to <code>FALSE</code>.</p></dd>
+with <code>effect_size_digits</code>. See the
+<a href="#sec-standardized-mean-difference">Standardized mean difference</a>
+section below. Defaults to <code>FALSE</code>.</p></dd>
 
 
 <dt id="arg-ci">ci<a class="anchor" aria-label="anchor" href="#arg-ci"></a></dt>
-<dd><p>Logical. If <code>TRUE</code>, includes the mean confidence
+<dd><p><a id="par-ci" style="scroll-margin-top: 5em"></a>
+Logical. If <code>TRUE</code>, includes the mean confidence
 interval columns (<code>&lt;level&gt;% CI LL</code> / <code>&lt;level&gt;% CI UL</code>) and their
 spanner in the printed ASCII table and in every rendered output
 (<code>tinytable</code>, <code>gt</code>, <code>flextable</code>, <code>word</code>, <code>excel</code>, <code>clipboard</code>).
@@ -435,7 +447,8 @@ Ignored (with a warning) when <code>show_columns</code> is supplied.</p></dd>
 
 
 <dt id="arg-labels">labels<a class="anchor" aria-label="anchor" href="#arg-labels"></a></dt>
-<dd><p>How each variable is named in the table: in the rows,
+<dd><p><a id="par-labels" style="scroll-margin-top: 5em"></a>
+How each variable is named in the table: in the rows,
 in the title, and in the notes. Four forms:</p><ul><li><p><code>labels = FALSE</code> shows the column name.</p></li>
 <li><p><code>labels = TRUE</code> shows the column's <code>label</code> attribute (as set by
 <code>haven</code>, <code>labelled</code>, or <code><a href="label_from_names.html">label_from_names()</a></code>) when it is present,
@@ -502,7 +515,8 @@ in formatted displays (default: <code>2</code>).</p></dd>
 
 
 <dt id="arg-p-digits">p_digits<a class="anchor" aria-label="anchor" href="#arg-p-digits"></a></dt>
-<dd><p>Integer &gt;= 1. Number of decimal places used to
+<dd><p><a id="par-p_digits" style="scroll-margin-top: 5em"></a>
+Integer &gt;= 1. Number of decimal places used to
 render <em>p</em>-values in the <code>p</code> column (default: <code>3</code>, the APA
 Publication Manual standard). Both the displayed precision and
 the small-<em>p</em> threshold derive from this argument: <code>p_digits = 3</code>
@@ -517,12 +531,14 @@ stripped, following APA convention.</p></dd>
 <dd><p>The decimal mark, a single character: <code>"."</code> (the
 default) or <code>","</code> in most styles; the Lancet style of
 <code><a href="spicy_style.html">spicy_style()</a></code> uses the middle dot. In the Excel sheet, a cell of one
-number shows the decimal separator of the reader's Excel (<em>Excel
-output</em> in <a href="spicy-package.html">spicy-package</a>).</p></dd>
+number shows the decimal separator of the reader's Excel
+(<a href="spicy-package.html#sec-excel-output">Excel output</a>
+in <a href="spicy-package.html">spicy-package</a>).</p></dd>
 
 
 <dt id="arg-align">align<a class="anchor" aria-label="anchor" href="#arg-align"></a></dt>
-<dd><p>Horizontal alignment of numeric columns in the printed
+<dd><p><a id="par-align" style="scroll-margin-top: 5em"></a>
+Horizontal alignment of numeric columns in the printed
 ASCII table and in the <code>tinytable</code>, <code>gt</code>, <code>flextable</code>, <code>word</code>,
 <code>excel</code>, and <code>clipboard</code> outputs. The first column (<code>Variable</code>) and
 <code>Group</code> (when present) are always left-aligned. One of:</p><ul><li><p><code>"decimal"</code> (default): align numeric columns on the decimal mark, the
@@ -553,7 +569,8 @@ whose <code>excel</code> output still uses that convention at every <code>align<
 <dd><p>The note under the table. <code>NULL</code> (the default) builds it:
 the general note, one paragraph opened by the lead-in of the style
 ("Note." by default, none under the <code>jama</code> and <code>lancet</code> themes; see
-<code>note_label</code> in <code><a href="spicy_style.html">spicy_style()</a></code>), then, in a <code><a href="table_regression.html">table_regression()</a></code> with
+<a href="spicy_style.html#par-note_label"><code>note_label</code></a> in <code><a href="spicy_style.html">spicy_style()</a></code>),
+then, in a <code><a href="table_regression.html">table_regression()</a></code> with
 <code>stars</code>, the legend of the stars on a line of its own. A single string
 replaces the general note, the sentences the table writes about its
 data included. It is printed as typed, line breaks (<code>"\n"</code>) included,
@@ -599,7 +616,8 @@ an error, and so is <code>note_source</code> with <code>note = FALSE</code>.</p>
 
 
 <dt id="arg-output">output<a class="anchor" aria-label="anchor" href="#arg-output"></a></dt>
-<dd><p>Output format. One of:</p><ul><li><p><code>"default"</code>: an ASCII table object, printed when the call is bare.</p></li>
+<dd><p><a id="par-output" style="scroll-margin-top: 5em"></a>
+Output format. One of:</p><ul><li><p><code>"default"</code>: an ASCII table object, printed when the call is bare.</p></li>
 <li><p><code>"data.frame"</code>: the displayed table with its numbers, one row
 per printed row.</p></li>
 <li><p><code>"long"</code>: one row per <code>(variable x group)</code> (or one row per
@@ -726,7 +744,8 @@ names the non-numeric columns left out (default: <code>FALSE</code>).</p></dd>
 values never reach the numeric summaries: they are excluded like
 <code>NA</code> and disclosed in the table note (<code>Declared missing values removed: ...</code>); declared-missing <code>by</code> values form no group. If
 <code>FALSE</code>, the declared codes are summarized as ordinary numbers.
-See the "Declared missing values" section of <code><a href="freq.html">freq()</a></code>.</p></dd>
+See the <a href="freq.html#sec-declared-missing-values">Declared missing values</a>
+section of <code><a href="freq.html">freq()</a></code>.</p></dd>
 
 
 <dt id="arg-style">style<a class="anchor" aria-label="anchor" href="#arg-style"></a></dt>
@@ -743,7 +762,8 @@ official document they come from. An unknown name is an error.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>Depends on <code>output</code>:</p><ul><li><p><code>"default"</code>: a <code>data.frame</code> of class
+    <p><a id="sec-value" style="scroll-margin-top: 5em"></a>
+Depends on <code>output</code>:</p><ul><li><p><code>"default"</code>: a <code>data.frame</code> of class
 <code>"spicy_continuous_table"</code> / <code>"spicy_table"</code> carrying the
 rendering metadata as attributes. Its columns are internal and can
 change without notice: read the numbers from <code>"data.frame"</code>,
@@ -833,7 +853,8 @@ first row; the table itself starts on row 3.</p>
     </div>
     <div class="section level2">
     <h2 id="choosing-the-statistics">Choosing the statistics<a class="anchor" aria-label="anchor" href="#choosing-the-statistics"></a></h2>
-    <p><code>show_columns</code> selects which statistics the table displays. The
+    <p><a id="sec-choosing-the-statistics" style="scroll-margin-top: 5em"></a>
+<code>show_columns</code> selects which statistics the table displays. The
 tokens, and the column each one produces:</p><table class="table table"><tr><td>Token</td><td>Column</td><td>Statistic</td></tr><tr><td><code>"m"</code></td><td><code>M</code></td><td>mean</td></tr><tr><td><code>"sd"</code></td><td><code>SD</code></td><td>standard deviation</td></tr><tr><td><code>"med"</code></td><td><code>Mdn</code></td><td>median (<code><a href="https://rdrr.io/r/stats/median.html" class="external-link">stats::median()</a></code>)</td></tr><tr><td><code>"iqr"</code></td><td><code>IQR</code></td><td>interquartile <em>width</em>, <code>Q3 - Q1</code></td></tr><tr><td><code>"med_iqr"</code></td><td><code>Mdn [Q1, Q3]</code></td><td>median and the interquartile <em>interval</em>, in one compact column</td></tr><tr><td><code>"q1"</code> / <code>"q3"</code></td><td><code>Q1</code> / <code>Q3</code></td><td>first / third quartile</td></tr><tr><td><code>"min"</code> / <code>"max"</code></td><td><code>Min</code> / <code>Max</code></td><td>extremes</td></tr><tr><td><code>"ci"</code></td><td><code>&lt;level&gt;% CI LL</code> / <code>UL</code></td><td><em>t</em> confidence interval of the mean</td></tr><tr><td><code>"med_ci"</code></td><td><code>Mdn &lt;level&gt;% CI LL</code> / <code>UL</code></td><td>exact confidence interval of the median</td></tr><tr><td><code>"n"</code></td><td><code>n</code></td><td>valid observations</td></tr><tr><td><code>"weighted_n"</code></td><td><code>Weighted n</code></td><td>sum of weights (requires <code>weights</code>)</td></tr></table><p>The column is the header the table prints. In <code>output = "data.frame"</code>, <a href="as.data.frame.spicy_continuous_table.html">as.data.frame()</a>
 and <code><a href="as_structured.html">as_structured()</a></code>, the columns are named by their keys, the same
 in every display language and style: the default header in English
@@ -841,7 +862,8 @@ in every display language and style: the default header in English
 median), where the <code>"jama"</code> and <code>"lancet"</code> styles print <code>Mean</code> and
 <code>Median</code>. The note
 under the table defines the abbreviations these headers show, as the
-style in force asks (see <code>abbreviations</code> in <code><a href="spicy_style.html">spicy_style()</a></code>).</p>
+style in force asks (see
+<a href="spicy_style.html#par-abbreviations"><code>abbreviations</code></a> in <code><a href="spicy_style.html">spicy_style()</a></code>).</p>
 <p>Quartiles use <code><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">stats::quantile()</a></code>'s default type 7. <code>"iqr"</code> is the
 width (one number, the rank mirror of <code>SD</code>); <code>"med_iqr"</code> shows the
 interval with its bounds.</p>
@@ -856,7 +878,8 @@ is also the order of the default display.</p>
     </div>
     <div class="section level2">
     <h2 id="weights">Weights<a class="anchor" aria-label="anchor" href="#weights"></a></h2>
-    <p>With <code>weights</code>, every displayed statistic uses the
+    <p><a id="sec-weights" style="scroll-margin-top: 5em"></a>
+With <code>weights</code>, every displayed statistic uses the
 <strong>frequency-expansion</strong> convention: for integer weights each
 statistic equals its unweighted version computed on the data with
 every row repeated <code>w</code> times (<code>rep(x, w)</code>), exactly; with all
@@ -931,7 +954,7 @@ own, and a contradictory <code>show_n</code> / <code>ci</code> is reported.</p>
     <p>The omnibus test is computed only when <code>by</code> is supplied and at
 least two groups remain after dropping <code>NA</code>s, with every group
 contributing at least two observations. Choice of test family is
-driven by <code>test</code> (see the <code>@param</code> entry for the full dispatch
+driven by <code>test</code> (see <a href="#par-test"><code>test</code></a> for the full dispatch
 and the underlying <code>stats::</code> functions called). Whenever the table
 shows <em>p</em>-values, its note names the test behind them ("P-values:
 Welch t-test.", "P-value:" when the table shows one), each variable
@@ -959,7 +982,7 @@ adjustment), use <code><a href="table_continuous_lm.html">table_continuous_lm()<
     </div>
     <div class="section level2">
     <h2 id="effect-sizes">Effect sizes<a class="anchor" aria-label="anchor" href="#effect-sizes"></a></h2>
-    <p>See <code>@param effect_size</code> for the dispatch table (canonical
+    <p>See <a href="#par-effect_size"><code>effect_size</code></a> for the dispatch table (canonical
 measure for each (<code>test</code>, <code>n_groups</code>) combination) and the
 validation rules applied to explicit requests.</p>
 <p>Confidence intervals (enabled with <code>effect_size_ci = TRUE</code>) use
@@ -976,7 +999,8 @@ model-based companion <code><a href="table_continuous_lm.html">table_continuous_
     </div>
     <div class="section level2">
     <h2 id="standardized-mean-difference">Standardized mean difference<a class="anchor" aria-label="anchor" href="#standardized-mean-difference"></a></h2>
-    <p><code>smd = TRUE</code> adds an <code>SMD</code> column with the balance diagnostic of
+    <p><a id="sec-standardized-mean-difference" style="scroll-margin-top: 5em"></a>
+<code>smd = TRUE</code> adds an <code>SMD</code> column with the balance diagnostic of
 the Table 1 literature, in Austin's form (Austin 2009, <em>Stat Med</em>
 28:3083-3107; Austin 2011, <em>Multivar Behav Res</em> 46:399-424):</p>
 <p>$$\mathrm{SMD} = \frac{\bar{x}_1 - \bar{x}_2}{\sqrt{(s_1^2 +
@@ -1021,7 +1045,8 @@ nothing else off. The balance-table idiom is
 <code>smd = TRUE, p_value = FALSE</code>; you have to write both.</p></li>
 </ul><p>Under <code>weights</code>, the means and variances are the weighted ones the
 <code>M</code> and <code>SD</code> columns already display (the frequency convention
-of the <em>Weights</em> section), from the same producer, so the column
+of the <a href="#sec-weights">Weights</a>
+section), from the same producer, so the column
 cannot contradict its neighbors. One consequence follows and is
 intended: a frequency weight is a number of copies, so the
 weighted SMD is <strong>not invariant to the scale of the weights</strong>
@@ -1040,8 +1065,10 @@ perfectly balanced and print <code>0.00</code>.</p>
     <div class="section level2">
     <h2 id="display-conventions">Display conventions<a class="anchor" aria-label="anchor" href="#display-conventions"></a></h2>
     <p>Decimal alignment, <em>p</em>-value formatting, and required suggested
-packages per output engine are documented under <code>@param align</code>,
-<code>@param p_digits</code>, and <code>@param output</code> respectively.</p>
+packages per output engine are documented under
+<a href="#par-align"><code>align</code></a>,
+<a href="#par-p_digits"><code>p_digits</code></a>, and <a href="#par-output"><code>output</code></a>
+respectively.</p>
 <p>Non-numeric columns are silently dropped (set <code>verbose = TRUE</code> to
 see which columns were excluded). When a constant column is
 passed, its statistics are reported exactly: SD is <code>0.00</code> and the
@@ -1053,7 +1080,8 @@ statistic is undefined (fewer than two valid observations).</p>
 
 
 
-<p>Survey files imported with <strong>haven</strong> often carry <em>declared missing
+<p><a id="sec-declared-missing-values" style="scroll-margin-top: 5em"></a>
+Survey files imported with <strong>haven</strong> often carry <em>declared missing
 values</em>: codes such as <code>8 = Don't know</code> or <code>9 = Refused</code> that the
 source file marks as missing while keeping them distinct from a
 plain <code>NA</code>. Two kinds of declaration exist: <code>na_values</code> / <code>na_range</code>
@@ -1083,7 +1111,8 @@ the regular <code>NA</code> count.</p>
     </div>
     <div class="section level2">
     <h2 id="multiple-comparison-adjustment">Multiple-comparison adjustment<a class="anchor" aria-label="anchor" href="#multiple-comparison-adjustment"></a></h2>
-    <p>The p-values of a descriptive table describe: they test no
+    <p><a id="sec-multiple-comparison-adjustment" style="scroll-margin-top: 5em"></a>
+The p-values of a descriptive table describe: they test no
 prespecified hypothesis. STROBE (explanation of item 14) advises
 against significance tests in descriptive tables, hence the default
 <code>p_adjust = "none"</code>.</p>

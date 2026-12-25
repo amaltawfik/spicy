@@ -100,21 +100,21 @@ table_regression_uv(
   outcome event counts as `events/total` per factor level (each column
   group counts on its own estimation sample). For `method = "lm"`, add
   `"r2"` (and/or `"adj_r2"`) for the share of outcome variance each
-  predictor explains **on its own**. See *Variance explained* below. For
-  `method = "coxph"`, the RMST / risk-difference families (`"rmst"`,
-  `"risk_diff"`, ...) work with an explicit numeric `tau` / `at_time`
-  shared by every column: each univariable fit runs its own
-  `boot_n`-replicate bootstrap, and the multivariable group reports the
-  covariate-adjusted estimand from the full fit. `tau = "minmax"` is
-  refused (per-fit horizons would make the column incomparable across
-  predictors).
+  predictor explains **on its own**. See [Variance
+  explained](#sec-variance-explained) below. For `method = "coxph"`, the
+  RMST / risk-difference families (`"rmst"`, `"risk_diff"`, ...) work
+  with an explicit numeric `tau` / `at_time` shared by every column:
+  each univariable fit runs its own `boot_n`-replicate bootstrap, and
+  the multivariable group reports the covariate-adjusted estimand from
+  the full fit. `tau = "minmax"` is refused (per-fit horizons would make
+  the column incomparable across predictors).
 
 - show_intercept:
 
   Display the `(Intercept)` rows? Default `FALSE`, the opposite of
   [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)'s
   default, because each univariable fit carries its own nuisance
-  intercept. See *Intercepts*.
+  intercept. See [Intercepts](#sec-intercepts).
 
 - labels:
 
@@ -176,7 +176,7 @@ table_regression_uv(
   `weights = all_of(wcol)`), given to every model. The column is not
   part of the `predictors` selection. A vector that is no column of
   `data` is an error: add it to `data` first, since each model's call
-  names the column. See *Weights*.
+  names the column. See [Weights](#sec-weights).
 
 - note_labels:
 
@@ -198,7 +198,8 @@ table_regression_uv(
 
   The note under the table. `NULL` (the default) builds it: the general
   note, one paragraph opened by the lead-in of the style ("Note." by
-  default, none under the `jama` and `lancet` themes; see `note_label`
+  default, none under the `jama` and `lancet` themes; see
+  [`note_label`](https://amaltawfik.github.io/spicy/reference/spicy_style.html#par-note_label)
   in
   [`spicy_style()`](https://amaltawfik.github.io/spicy/reference/spicy_style.md)),
   then, in a

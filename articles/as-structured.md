@@ -289,15 +289,17 @@ s$format_spec$ci_level
 ```
 
 That is five of the nine components. `spanners` appears in the
-multi-model section below; `stars`, `cell_status` and
-`col_meta$display_cells` in the section after it. The last two are
-`ci_pairs`, which records which `LL`/`UL` columns pair up under one
-interval label (here, columns 4 and 5 under `95% CI`), and
-`outcome_labels_by_col`, which labels the Outcome row of a table that
-has one: models of different outcomes headed “Model 1”, “Model 2”, …, or
-an explicit `outcome_labels` (empty here). `version` names the contract
-the object carries (see *The contract* below). The complete schema,
-component by component, is in
+[multi-model
+section](#multi-model-tables-spanners-and-per-model-columns) below;
+`stars`, `cell_status` and `col_meta$display_cells` in [the section
+after it](#cells-a-number-cannot-express). The last two are `ci_pairs`,
+which records which `LL`/`UL` columns pair up under one interval label
+(here, columns 4 and 5 under `95% CI`), and `outcome_labels_by_col`,
+which labels the Outcome row of a table that has one: models of
+different outcomes headed “Model 1”, “Model 2”, …, or an explicit
+`outcome_labels` (empty here). `version` names the contract the object
+carries (see [*The contract*](#the-contract) below). The complete
+schema, component by component, is in
 [`?as_structured`](https://amaltawfik.github.io/spicy/reference/as_structured.md).
 
 ## Filtering and aggregating
@@ -727,22 +729,25 @@ Three properties make the structured view safe to build on:
   unless it sits half way between two displays, which Excel rounds
   otherwise than R: there the workbook holds the value the console shows
   ([`?spicy`](https://amaltawfik.github.io/spicy/reference/spicy-package.md),
-  section *Excel output*). The gt table displays each number at its
-  precision. For the descriptive families the typed view is built from
-  the same computation frames as the display, and tests pin its values.
-  Their Excel workbooks take their numbers from it.
+  section [*Excel
+  output*](https://amaltawfik.github.io/spicy/reference/spicy-package.html#sec-excel-output)).
+  The gt table displays each number at its precision. For the
+  descriptive families the typed view is built from the same computation
+  frames as the display, and tests pin its values. Their Excel workbooks
+  take their numbers from it.
 - **Stability tier.**
   [`as_structured()`](https://amaltawfik.github.io/spicy/reference/as_structured.md)
   sits in the *stabilizing* tier of the API (see
   [`?spicy`](https://amaltawfik.github.io/spicy/reference/spicy-package.md),
-  section *API stability*). The rule the contract actually keeps in the
-  `0.y` series is this: nothing ever changes *silently*. Components are
-  added by default; when one must be removed or reshaped (as version 3
-  did with the row-index vectors, and version 4 with the `v_digits` key
-  of a categorical table), the removal is announced under *Breaking
-  changes* in `NEWS.md` with its replacement named, and the version
-  guard below turns any version mismatch into an error instead of a
-  wrong table.
+  section [*API
+  stability*](https://amaltawfik.github.io/spicy/reference/spicy-package.html#sec-api-stability)).
+  The rule the contract actually keeps in the `0.y` series is this:
+  nothing ever changes *silently*. Components are added by default; when
+  one must be removed or reshaped (as version 3 did with the row-index
+  vectors, and version 4 with the `v_digits` key of a categorical
+  table), the removal is announced under *Breaking changes* in `NEWS.md`
+  with its replacement named, and the version guard below turns any
+  version mismatch into an error instead of a wrong table.
 - **Version guard.** `version` names the contract an object carries; it
   is `5` here. A table built by a spicy that speaks a different
   contract, older or newer, is refused rather than mis-read, with the

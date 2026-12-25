@@ -150,8 +150,12 @@ linearization or replicates). Clustering belongs in the design,
 the log link.</p></dd>
 
 <dt><code>show_columns</code></dt>
-<dd><p>Every class of the page takes <code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>. Beyond them:</p><ul><li><p><code>svyglm</code>, <code>svyolr</code>: <em>Coefficient</em>: <code>"df"</code>. <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>, <code>"ame_df"</code>.</p></li>
-<li><p><code>svycoxph</code>: <em>Coefficient</em>: <code>"df"</code>. <em>Sample</em>: <code>"n_events"</code>.</p></li>
+<dd><p>Every class of the page takes <code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>. Beyond them:</p><ul><li><p><code>svyglm</code>, <code>svyolr</code>:</p><ul><li><p><em>Coefficient</em>: <code>"df"</code>.</p></li>
+<li><p><em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>, <code>"ame_df"</code>.</p></li>
+</ul></li>
+<li><p><code>svycoxph</code>:</p><ul><li><p><em>Coefficient</em>: <code>"df"</code>.</p></li>
+<li><p><em>Sample</em>: <code>"n_events"</code>.</p></li>
+</ul></li>
 </ul></dd>
 
 <dt><code>show_fit_stats</code></dt>
@@ -159,11 +163,12 @@ the log link.</p></dd>
 <li><p><code>svyolr</code>: <code>"nobs"</code>, <code>"weighted_nobs"</code>.</p></li>
 <li><p><code>svycoxph</code>: <code>"nobs"</code>, <code>"weighted_nobs"</code>, <code>"n_events"</code>.</p></li>
 </ul><p>The other tokens are on <a href="table_regression_tokens.html">table_regression_tokens</a>.
-On request, <code>"eff_p"</code> and <code>"concordance"</code>; see <em>Fit statistics</em>.</p></dd>
+On request, <code>"eff_p"</code> and <code>"concordance"</code>; see
+<a href="#sec-fit-statistics">Fit statistics</a>.</p></dd>
 
 <dt><code>nested</code></dt>
 <dd><p>Refused.
-See <em>What is refused, and why</em>.</p></dd>
+See <a href="#sec-what-is-refused-and-why">What is refused, and why</a>.</p></dd>
 
 
 </dl></div>
@@ -212,6 +217,7 @@ distribution, and so do the average marginal effects.</p>
     <h2 id="fit-statistics">Fit statistics<a class="anchor" aria-label="anchor" href="#fit-statistics"></a></h2>
 
 
+<p><a id="sec-fit-statistics" style="scroll-margin-top: 5em"></a></p>
 <ul><li><p><code>"aic"</code>: <code>svyglm</code> keeps an <code>AIC</code> row. survey's
 <code>extractAIC.svyglm</code> computes the design-based AIC of Lumley &amp; Scott
 (2015).</p></li>
@@ -225,6 +231,7 @@ note, or to a row on request.</p></li>
     <h2 id="what-is-refused-and-why">What is refused, and why<a class="anchor" aria-label="anchor" href="#what-is-refused-and-why"></a></h2>
 
 
+<p><a id="sec-what-is-refused-and-why" style="scroll-margin-top: 5em"></a></p>
 <ul><li><p>Every model-derived variance (<code>HC*</code>, <code>CR*</code>, <code>"bootstrap"</code>,
 <code>"jackknife"</code>). The design is the variance authority: the fit's
 Taylor or replicate variance is already the robust variance for the

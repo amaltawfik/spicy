@@ -57,7 +57,7 @@ the values they take for nonlinear models are listed below.
 
   The rows shown by default: `"nobs"`, `"aic"`. The other tokens are on
   [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
-  See *Fit statistics*.
+  See [Fit statistics](#sec-fit-statistics).
 
 - `nested`:
 

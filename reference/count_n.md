@@ -111,7 +111,9 @@ count_n(
   `NMISS` convention). If `FALSE`, only genuine `NA` / `NaN` count as
   missing. The `count =` path matches the underlying codes in both
   modes, so explicitly listed declared codes are always counted. See the
-  "Declared missing values" section of
+  [Declared missing
+  values](https://amaltawfik.github.io/spicy/reference/freq.html#sec-declared-missing-values)
+  section of
   [`freq()`](https://amaltawfik.github.io/spicy/reference/freq.md).
 
 ## Value

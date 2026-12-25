@@ -193,7 +193,8 @@ as in the reference layouts). For binary outcomes, add
 level (each column group counts on its own estimation sample).
 For <code>method = "lm"</code>, add <code>"r2"</code> (and/or <code>"adj_r2"</code>) for the
 share of outcome variance each predictor explains <strong>on its
-own</strong>. See <em>Variance explained</em> below. For <code>method = "coxph"</code>, the
+own</strong>. See <a href="#sec-variance-explained">Variance explained</a>
+below. For <code>method = "coxph"</code>, the
 RMST / risk-difference families (<code>"rmst"</code>, <code>"risk_diff"</code>, ...) work
 with an explicit numeric <code>tau</code> / <code>at_time</code> shared by every column:
 each univariable fit runs its own <code>boot_n</code>-replicate bootstrap, and
@@ -206,7 +207,7 @@ would make the column incomparable across predictors).</p></dd>
 <dd><p>Display the <code>(Intercept)</code> rows? Default
 <code>FALSE</code>, the opposite of <code><a href="table_regression.html">table_regression()</a></code>'s default,
 because each univariable fit carries its own nuisance intercept.
-See <em>Intercepts</em>.</p></dd>
+See <a href="#sec-intercepts">Intercepts</a>.</p></dd>
 
 
 <dt id="arg-labels">labels<a class="anchor" aria-label="anchor" href="#arg-labels"></a></dt>
@@ -262,7 +263,8 @@ unquoted, as a string, or as a string held in an object
 every
 model. The column is not part of the <code>predictors</code> selection. A
 vector that is no column of <code>data</code> is an error: add it to <code>data</code>
-first, since each model's call names the column. See <em>Weights</em>.</p></dd>
+first, since each model's call names the column. See
+<a href="#sec-weights">Weights</a>.</p></dd>
 
 
 <dt id="arg-note-labels">note_labels<a class="anchor" aria-label="anchor" href="#arg-note-labels"></a></dt>
@@ -286,7 +288,8 @@ variable.</p></dd>
 <dd><p>The note under the table. <code>NULL</code> (the default) builds it:
 the general note, one paragraph opened by the lead-in of the style
 ("Note." by default, none under the <code>jama</code> and <code>lancet</code> themes; see
-<code>note_label</code> in <code><a href="spicy_style.html">spicy_style()</a></code>), then, in a <code><a href="table_regression.html">table_regression()</a></code> with
+<a href="spicy_style.html#par-note_label"><code>note_label</code></a> in <code><a href="spicy_style.html">spicy_style()</a></code>),
+then, in a <code><a href="table_regression.html">table_regression()</a></code> with
 <code>stars</code>, the legend of the stars on a line of its own. A single string
 replaces the general note, the sentences the table writes about its
 data included. It is printed as typed, line breaks (<code>"\n"</code>) included,
@@ -349,7 +352,8 @@ multivariable) to the common complete-case sample.</p>
     </div>
     <div class="section level2">
     <h2 id="weights">Weights<a class="anchor" aria-label="anchor" href="#weights"></a></h2>
-    <p><code>weights</code> names a numeric column of <code>data</code>, given to every model as
+    <p><a id="sec-weights" style="scroll-margin-top: 5em"></a>
+<code>weights</code> names a numeric column of <code>data</code>, given to every model as
 its <code>weights</code> argument, and the note names it ("Weights: w."). Each
 fitting function reads the weights its own way:</p><ul><li><p><code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code> fits weighted least squares and reads them as precision
 weights: a row of weight 2 has half the residual variance.</p></li>
@@ -374,7 +378,8 @@ or infinite weight is an error.</p>
     </div>
     <div class="section level2">
     <h2 id="variance-explained">Variance explained<a class="anchor" aria-label="anchor" href="#variance-explained"></a></h2>
-    <p><code>show_columns = c("n", "b", "ci", "p", "r2")</code> adds an
+    <p><a id="sec-variance-explained" style="scroll-margin-top: 5em"></a>
+<code>show_columns = c("n", "b", "ci", "p", "r2")</code> adds an
 \(R^2\) column to the screen (<code>method = "lm"</code>): each
 predictor block reports its <strong>own</strong> model's \(R^2\), on the
 row that carries <code>n</code>. It answers what a coefficient and
@@ -417,7 +422,8 @@ directly.</p>
     </div>
     <div class="section level2">
     <h2 id="intercepts">Intercepts<a class="anchor" aria-label="anchor" href="#intercepts"></a></h2>
-    <p>Hidden by default on both sides (each univariable fit has its own
+    <p><a id="sec-intercepts" style="scroll-margin-top: 5em"></a>
+Hidden by default on both sides (each univariable fit has its own
 nuisance intercept), matching <code>gtsummary::tbl_regression()</code>'s
 <code>intercept = FALSE</code> default. Pass <code>show_intercept = TRUE</code> to
 display them: each univariable block then opens with its own fit's

@@ -74,10 +74,18 @@ the values they take for survey-design models are listed below.
   Every class of the page takes `"b"`, `"se"`, `"ci"`, `"t"`, `"p"` and
   `"p_adj"`. Beyond them:
 
-  - `svyglm`, `svyolr`: *Coefficient*: `"df"`. *Marginal effects*:
-    `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`, `"ame_df"`.
+  - `svyglm`, `svyolr`:
 
-  - `svycoxph`: *Coefficient*: `"df"`. *Sample*: `"n_events"`.
+    - *Coefficient*: `"df"`.
+
+    - *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`,
+      `"ame_df"`.
+
+  - `svycoxph`:
+
+    - *Coefficient*: `"df"`.
+
+    - *Sample*: `"n_events"`.
 
 - `show_fit_stats`:
 
@@ -91,11 +99,12 @@ the values they take for survey-design models are listed below.
 
   The other tokens are on
   [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
-  On request, `"eff_p"` and `"concordance"`; see *Fit statistics*.
+  On request, `"eff_p"` and `"concordance"`; see [Fit
+  statistics](#sec-fit-statistics).
 
 - `nested`:
 
-  Refused. See *What is refused, and why*.
+  Refused. See [What is refused, and why](#sec-what-is-refused-and-why).
 
 ## Engines
 

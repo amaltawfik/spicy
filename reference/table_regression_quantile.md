@@ -34,8 +34,8 @@ the values they take for quantile regressions are listed below.
 
   `"classical"` (= nid), `"nid"`, `"iid"`, `"ker"`, `"rank"`,
   `"bootstrap"`. These are the estimators of quantreg. `cluster` goes
-  with `"bootstrap"` only. See *Standard errors, degrees of freedom and
-  intervals*.
+  with `"bootstrap"` only. See [Standard errors, degrees of freedom and
+  intervals](#sec-standard-errors-degrees-of-freedom-and-intervals).
 
 - `ci_method`:
 
@@ -58,21 +58,27 @@ the values they take for quantile regressions are listed below.
 - `show_columns`:
 
   `"b"`, `"se"`, `"ci"`, `"t"`, `"p"` and `"p_adj"`, and beyond them:
-  *Coefficient*: `"df"` (vcov other than bootstrap or rank). *Marginal
-  effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"` (these 4: vcov
-  other than rank), `"ame_df"` (vcov other than bootstrap or rank).
-  *Collinearity*: `"vif"`. A `df` given as a number fills `"df"` where
-  the tests are z tests.
+
+  - *Coefficient*: `"df"` (vcov other than bootstrap or rank).
+
+  - *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`
+    (these 4: vcov other than rank), `"ame_df"` (vcov other than
+    bootstrap or rank).
+
+  - *Collinearity*: `"vif"`.
+
+  A `df` given as a number fills `"df"` where the tests are z tests.
 
 - `show_fit_stats`:
 
   The rows shown by default: `"nobs"`, `"aic"`. The other tokens are on
   [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
-  See *Fit statistics*.
+  See [Fit statistics](#sec-fit-statistics).
 
 - `nested`:
 
-  `TRUE` accepted. See *Hierarchical comparison*.
+  `TRUE` accepted. See [Hierarchical
+  comparison](#sec-hierarchical-comparison).
 
 ## Engines
 
@@ -128,7 +134,9 @@ the Wald-type test
 [`quantreg::anova.rq()`](https://rdrr.io/pkg/quantreg/man/anova.rq.html)
 reports, under `"nid"` and `"rank"`. Under `"iid"` and `"ker"` it is a
 Wald F of the added coefficients, and under `"bootstrap"` a Wald
-chi-square. See *Hierarchical (nested) model comparison* in
+chi-square. See [Hierarchical (nested) model
+comparison](https://amaltawfik.github.io/spicy/reference/table_regression.html#sec-hierarchical-nested-model-comparison)
+in
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
 
 ## Fit statistics

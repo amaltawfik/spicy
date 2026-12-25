@@ -10,12 +10,14 @@ accept named tokens that select what to display and in
 what order. All tokens are lowercase
 (snake_case for compound tokens). Group tokens
 (&quot;all_b&quot;, &quot;all_ame&quot;, ...) expand to a fixed vector of
-atomic tokens; see show_columns below."><meta property="og:description" content="Two vector arguments (show_columns and show_fit_stats)
+atomic tokens; see
+show_columns: per-coefficient columns below."><meta property="og:description" content="Two vector arguments (show_columns and show_fit_stats)
 accept named tokens that select what to display and in
 what order. All tokens are lowercase
 (snake_case for compound tokens). Group tokens
 (&quot;all_b&quot;, &quot;all_ame&quot;, ...) expand to a fixed vector of
-atomic tokens; see show_columns below."><meta property="og:image" content="https://amaltawfik.github.io/spicy/logo.svg"></head><body>
+atomic tokens; see
+show_columns: per-coefficient columns below."><meta property="og:image" content="https://amaltawfik.github.io/spicy/logo.svg"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -92,13 +94,15 @@ accept named tokens that select <strong>what</strong> to display and in
 <strong>what order</strong>. All tokens are lowercase
 (snake_case for compound tokens). Group tokens
 (<code>"all_b"</code>, <code>"all_ame"</code>, ...) expand to a fixed vector of
-atomic tokens; see <code>show_columns</code> below.</p>
+atomic tokens; see
+<a href="#sec-show-columns-per-coefficient-columns"><code>show_columns</code>: per-coefficient columns</a> below.</p>
     </div>
 
 
     <div class="section level2">
     <h2 id="show-columns-per-coefficient-columns"><code>show_columns</code>: per-coefficient columns<a class="anchor" aria-label="anchor" href="#show-columns-per-coefficient-columns"></a></h2>
-    <p>Each token = one displayed column.</p>
+    <p><a id="sec-show-columns-per-coefficient-columns" style="scroll-margin-top: 5em"></a></p>
+<p>Each token = one displayed column.</p>
 <ul><li><p>Coefficient family: <code>"b"</code>, <code>"beta"</code> (standardized),
 <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code>.</p></li>
 <li><p>Adjusted p-value: <code>"p_adj"</code>, the p-value adjusted by
@@ -138,7 +142,8 @@ marginality-respecting hypothesis that excludes any higher-order
 interaction containing it (the <code>car::Anova(type = 2)</code> convention),
 so the value does not depend on the factor coding.
 <code>partial_type = "III"</code> keeps the interactions and tests the term
-in a sum-to-zero coding (see <em>Term-level tests</em>
+in a sum-to-zero coding (see
+<a href="table_regression.html#sec-term-level-tests">Term-level tests</a>
 in <code><a href="table_regression.html">table_regression()</a></code>). For <code>glm</code> the term-level test is
 the F that <code>anova(reduced, full, test = "F")</code> reports when the
 dispersion is estimated, the likelihood-ratio chi-square
@@ -313,8 +318,9 @@ survival-time difference over <code>[0, tau]</code>) and
 <code>"risk_diff_p"</code> (cumulative-incidence difference at
 <code>at_time</code>), by g-computation from the fitted model with
 bootstrap inference. The horizon arguments are required;
-see <code>tau</code> / <code>at_time</code> in <code><a href="table_regression.html">table_regression()</a></code> and
-<a href="table_regression_survival.html">table_regression_survival</a>.</p></li>
+see <a href="table_regression.html#par-tau"><code>tau</code></a> /
+<a href="table_regression.html#par-at_time"><code>at_time</code></a> in
+<code><a href="table_regression.html">table_regression()</a></code> and <a href="table_regression_survival.html">table_regression_survival</a>.</p></li>
 <li><p>Bayesian fits: <code>"pd"</code> (probability of direction) and
 <code>"rhat"</code>, <code>"ess_bulk"</code>, <code>"ess_tail"</code>, <code>"mcse"</code> (per-coefficient
 sampler diagnostics and the Monte Carlo standard error of the
@@ -385,8 +391,9 @@ binomial models only), <code>"pseudo_r2_mcfadden"</code> (McFadden 1974),
 <code>"pseudo_r2_nagelkerke"</code> (Nagelkerke 1991) and <code>"r2_deviance"</code>
 (Cameron &amp; Windmeijer 1997; <code>glm</code> families other than the
 binomial). What each one computes, and which a family shows by
-default, is in <em>R-squared of glm and categorical models</em> in
-<code><a href="table_regression.html">table_regression()</a></code>.</p></li>
+default, is in
+<a href="table_regression.html#sec-r-squared-of-glm-and-categorical-models">R-squared of glm and categorical models</a>
+in <code><a href="table_regression.html">table_regression()</a></code>.</p></li>
 <li><p>Robust \(R^2\) of an MM-estimator
 (<code><a href="https://rdrr.io/pkg/robustbase/man/lmrob.html" class="external-link">robustbase::lmrob</a></code> only, in its default): <code>"r2_robust"</code> and
 <code>"adj_r2_robust"</code>, the weighted coefficient of determination of
@@ -554,8 +561,9 @@ the row is shown, the concordance leaves the note, which otherwise
 gives it with its standard error. <code><a href="https://rdrr.io/pkg/rms/man/cph.html" class="external-link">rms::cph</a></code> fits have no
 concordance row or note.</p></li>
 <li><p>Change-stats for hierarchical comparison
-(active under <code>nested = TRUE</code>; see <em>Hierarchical
-(nested) model comparison</em> in <code><a href="table_regression.html">table_regression()</a></code>):
+(active under <code>nested = TRUE</code>; see
+<a href="table_regression.html#sec-hierarchical-nested-model-comparison">Hierarchical (nested) model comparison</a>
+in <code><a href="table_regression.html">table_regression()</a></code>):
 <code>"r2_change"</code>, <code>"adj_r2_change"</code>,
 <code>"f_change"</code>, <code>"f2_change"</code>, <code>"lrt_change"</code>,
 <code>"aic_change"</code>, <code>"aicc_change"</code>, <code>"bic_change"</code>,
@@ -580,7 +588,9 @@ the larger model fits better, and is not signed either.</p></li>
 <code>lm_robust</code> fits get
 <code>c("nobs", "r2", "adj_r2")</code>; glm, <code><a href="https://rdrr.io/pkg/mgcv/man/gam.html" class="external-link">mgcv::gam</a></code>, <code>polr</code>, <code>clm</code>,
 <code>multinom</code>, <code><a href="https://rdrr.io/pkg/rms/man/lrm.html" class="external-link">rms::lrm</a></code> and <code><a href="https://rdrr.io/pkg/rms/man/Glm.html" class="external-link">rms::Glm</a></code> fits get <code>"nobs"</code>, the \(R^2\) rows of their family
-(see <em>R-squared of glm and categorical models</em>) and <code>"aic"</code>;
+(see
+<a href="table_regression.html#sec-r-squared-of-glm-and-categorical-models">R-squared of glm and categorical models</a>
+in <code><a href="table_regression.html">table_regression()</a></code>) and <code>"aic"</code>;
 mixed lm + glm sets union both groups (the renderer per-row
 en-dashes the inappropriate cell); <code>coxph</code> and <code>cph</code> fits get
 <code>c("nobs", "n_events", "aic")</code>, and a <code>svycoxph</code> fit gets
@@ -719,7 +729,8 @@ and Computing</em>, 27(5), 1413-1432. <a href="https://doi.org/10.1007/s11222-01
     <div class="dont-index"><p><code><a href="table_regression.html">table_regression()</a></code> for the
 arguments;
 <code><a href="table_regression_models.html">table_regression_models()</a></code> for the registry of supported classes;
-the pages of the model families listed under <em>Pages by model family</em>
+the pages of the model families listed under
+<a href="table_regression.html#sec-pages-by-model-family">Pages by model family</a>
 in <code><a href="table_regression.html">table_regression()</a></code>.</p></div>
     </div>
 

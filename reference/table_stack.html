@@ -9,7 +9,8 @@
 descriptive tables. Each table becomes a panel, opened by a row
 with its label, and keeps its own columns, rows, fit statistics and
 number formats: the cells of a panel have the content of the table
-passed, in every engine, under the &quot;Outcome&quot; row that Panels
+passed, in every engine, under the &quot;Outcome&quot; row that
+Panels
 describes when the stack adds one. The panels share one column header
 when they have the same columns, and each opens with its own header
 otherwise. Their notes are merged into one.
@@ -22,7 +23,8 @@ table_continuous() on the same by, stacked."><meta property="og:description" con
 descriptive tables. Each table becomes a panel, opened by a row
 with its label, and keeps its own columns, rows, fit statistics and
 number formats: the cells of a panel have the content of the table
-passed, in every engine, under the &quot;Outcome&quot; row that Panels
+passed, in every engine, under the &quot;Outcome&quot; row that
+Panels
 describes when the stack adds one. The panels share one column header
 when they have the same columns, and each opens with its own header
 otherwise. Their notes are merged into one.
@@ -107,7 +109,8 @@ table_continuous() on the same by, stacked."><meta property="og:image" content="
 descriptive tables. Each table becomes a <strong>panel</strong>, opened by a row
 with its label, and keeps its own columns, rows, fit statistics and
 number formats: the cells of a panel have the content of the table
-passed, in every engine, under the "Outcome" row that <em>Panels</em>
+passed, in every engine, under the "Outcome" row that
+<a href="#sec-panels">Panels</a>
 describes when the stack adds one. The panels share one column header
 when they have the same columns, and each opens with its own header
 otherwise. Their notes are merged into one.</p>
@@ -237,13 +240,16 @@ first.</p></dd>
 <dt id="arg-clipboard-delim">clipboard_delim<a class="anchor" aria-label="anchor" href="#arg-clipboard-delim"></a></dt>
 <dd><p>Field delimiter for <code>output = "clipboard"</code>.
 Default <code>"\t"</code> (tab-separated, pastes cleanly into Excel / Google Sheets
-/ Word). See <em>Clipboard and Word files</em> in <code><a href="table_regression.html">table_regression()</a></code>.</p></dd>
+/ Word). See
+<a href="table_regression.html#sec-clipboard-and-word-files">Clipboard and Word files</a>
+in <code><a href="table_regression.html">table_regression()</a></code>.</p></dd>
 
 
 <dt id="arg-word-path">word_path<a class="anchor" aria-label="anchor" href="#arg-word-path"></a></dt>
 <dd><p>File path for <code>output = "word"</code>, ending in <code>".docx"</code>, in
 a directory that exists. Default <code>NULL</code> (required when
-<code>output = "word"</code>). See <em>Clipboard and Word files</em> in
+<code>output = "word"</code>). See
+<a href="table_regression.html#sec-clipboard-and-word-files">Clipboard and Word files</a> in
 <code><a href="table_regression.html">table_regression()</a></code>.</p></dd>
 
 
@@ -333,7 +339,8 @@ stacked table, invisibly.</p>
     </div>
     <div class="section level2">
     <h2 id="panels">Panels<a class="anchor" aria-label="anchor" href="#panels"></a></h2>
-    <p>A row with the label of the panel opens each panel ("Women:"), in the
+    <p><a id="sec-panels" style="scroll-margin-top: 5em"></a>
+A row with the label of the panel opens each panel ("Women:"), in the
 typography of the block headers. The label of a panel is its name in
 <code>...</code>, else its entry in <code>panel_labels</code>, else the title you typed for
 its table (<code>title = "..."</code>), else its outcome when every panel has an

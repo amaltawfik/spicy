@@ -36,8 +36,8 @@ the values they take for beta regressions are listed below.
 
 - `vcov`, `cluster`:
 
-  `"classical"`, `"CR1"`. See *Standard errors, degrees of freedom and
-  intervals*.
+  `"classical"`, `"CR1"`. See [Standard errors, degrees of freedom and
+  intervals](#sec-standard-errors-degrees-of-freedom-and-intervals).
 
 - `ci_method`:
 
@@ -61,16 +61,19 @@ the values they take for beta regressions are listed below.
 - `show_columns`:
 
   `"b"`, `"se"`, `"ci"`, `"t"`, `"p"` and `"p_adj"`, and beyond them:
-  *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`.
-  *Collinearity*: `"vif"`. A `df` given as a number fills `"df"` where
-  the tests are z tests.
+
+  - *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`.
+
+  - *Collinearity*: `"vif"`.
+
+  A `df` given as a number fills `"df"` where the tests are z tests.
 
 - `show_fit_stats`:
 
   The rows shown by default: `"nobs"`, `"phi"` (constant precision),
   `"aic"`. The other tokens are on
   [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
-  See *Fit statistics*.
+  See [Fit statistics](#sec-fit-statistics).
 
 - `nested`:
 

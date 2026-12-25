@@ -145,15 +145,15 @@ spicy_style_names()
   Hedges's *g*); it never explains what the quantity measures or how to
   read it, which belongs to the text. `NULL` (the default) follows the
   rule of the theme in force, the APA rule when there is none (see
-  *Themes*). `"all"` defines every abbreviation and symbol the table
-  shows, abbreviated words such as Min and Max included, except *n*,
-  *N*, *p* and the test statistics (*t*, *z*, *F*, \\\chi^2\\), which no
-  style and no journal defines: the setting for readers outside the
-  field. `"none"` defines none, but keeps the disambiguations, the
-  definitions without which the symbol is ambiguous (partial eta
-  squared, the IQR as the width Q3 - Q1, the method of a standardized
-  \\\beta\\, the design-based standard error, the interval of the mean
-  in
+  [Themes](#sec-themes)). `"all"` defines every abbreviation and symbol
+  the table shows, abbreviated words such as Min and Max included,
+  except *n*, *N*, *p* and the test statistics (*t*, *z*, *F*,
+  \\\chi^2\\), which no style and no journal defines: the setting for
+  readers outside the field. `"none"` defines none, but keeps the
+  disambiguations, the definitions without which the symbol is ambiguous
+  (partial eta squared, the IQR as the width Q3 - Q1, the method of a
+  standardized \\\beta\\, the design-based standard error, the interval
+  of the mean in
   [`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md)).
   Either way the definitions take the form and the place of the theme in
   force. A `note` you type is printed as typed.
@@ -671,7 +671,8 @@ read from any official source, and the widely repeated "95% CI 1.2 to
 3.4" rule traces to no BMJ document), **Econometrica** (verified
 negative: the official guidelines contain no numeric table rule),
 **QJE** (its instructions page could not be read), **Epidemiology** (see
-*Known gaps*). Naming any of them would mean inventing their rules.
+[Known gaps](#sec-known-gaps)). Naming any of them would mean inventing
+their rules.
 
 ## References
 

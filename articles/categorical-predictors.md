@@ -195,10 +195,11 @@ anova(m0, m1)
 
 For `glm` fits, the `partial_chi2` column reports the same joint
 question per term as a likelihood-ratio chi-square with its df, without
-needing a second model (see the main article’s *Term-level partial
-chi-square*). An `lm` and a `glm` whose dispersion is estimated
-(gaussian, Gamma, quasi families) ask it with `partial_f`, the F test
-that `anova(reduced, full, test = "F")` reports, the value
+needing a second model (see the main article’s [*Term-level partial
+chi-square*](https://amaltawfik.github.io/spicy/articles/table-regression.html#term-level-partial-chi-square)).
+An `lm` and a `glm` whose dispersion is estimated (gaussian, Gamma,
+quasi families) ask it with `partial_f`, the F test that
+`anova(reduced, full, test = "F")` reports, the value
 `car::Anova(type = 2, test.statistic = "F", error.estimate = "dispersion")`
 gives, printed with both of its degrees of freedom, `F (q, df)`. Its
 p-value has a column of its own, `partial_p`, headed by its test so that
@@ -611,8 +612,10 @@ The presentation layer is independent of the coding decisions above.
 `labels` renames variables and levels; `reference_style = "annotation"`
 lifts the reference into the factor header for compact tables; `keep` /
 `drop` filter rows by regex after all statistics are computed (see the
-main article’s *Display options* and *Filtering displayed
-coefficients*):
+main article’s [*Display
+options*](https://amaltawfik.github.io/spicy/articles/table-regression.html#display-options)
+and [*Filtering displayed
+coefficients*](https://amaltawfik.github.io/spicy/articles/table-regression.html#filtering-displayed-coefficients)):
 
 ``` r
 

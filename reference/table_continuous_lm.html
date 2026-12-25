@@ -139,7 +139,7 @@ Effect sizes (Cohen's <em>d</em> <code>"cohens_d"</code>, Hedges's <em>g</em> <c
 Hays's <code>"omega2"</code>, Cohen's <code>"f2"</code>) are reported with optional
 noncentral <em>t</em> / <em>F</em>
 confidence intervals via <code>effect_size_ci</code>, and adapt under
-covariate adjustment (see <code>effect_size</code>).</p>
+covariate adjustment (see <a href="#par-effect_size"><code>effect_size</code></a>).</p>
 <p>Multiple output formats are available via <code>output</code>: a printed ASCII table
 (<code>"default"</code>), a plain wide <code>data.frame</code> (<code>"data.frame"</code>), a raw long
 <code>data.frame</code> (<code>"long"</code>), or rendered outputs (<code>"tinytable"</code>, <code>"gt"</code>,
@@ -253,8 +253,10 @@ fixed level order), the order in which <code><a href="table_continuous.html">tab
 labelled vector without value labels is treated as a continuous
 regressor. Declared missing values follow <code>user_na</code> as usual.</p></li>
 </ul><p>Rows with <code>NA</code> in <code>by</code> are excluded from the analytic sample for each
-outcome (NAs in <code>y</code> and <code>weights</code> are also excluded; see Details), the
-rule of a table that computes (see <code>drop_na</code> in
+outcome (NAs in <code>y</code> and <code>weights</code> are also excluded; see
+<a href="#par-weights"><code>weights</code></a>), the
+rule of a table that computes (see
+<a href="table_continuous.html#par-drop_na"><code>drop_na</code></a> in
 <code><a href="table_continuous.html">table_continuous()</a></code>); this table has no <code>drop_na</code>. The note lists
 <code>by</code> after the outcomes and covariates ("Missing values removed: 2 for
 y, 3 for age, 2 for sex."): a missing <code>by</code> or covariate takes the row
@@ -287,12 +289,13 @@ and adjustment).</p>
 and the reported estimate / SE / p-value / CI on <code>by</code> are
 covariate-adjusted via the focal coefficient. For categorical <code>by</code>,
 the displayed <code>emmean</code> is the covariate-adjusted estimated marginal
-mean. See <code>adjustment</code> for the choice of estimand (G-computation by
+mean. See <a href="#par-adjustment"><code>adjustment</code></a> for the choice of estimand
+(G-computation by
 default vs. equal-weight averaging). The omnibus test of <code>by</code> is the
 Wald <em>F</em> restricted to the focal coefficients (computed via <code>sandwich</code> /
 <code>clubSandwich</code> for HC* / CR* mode), so adding covariates does not
 contaminate the omnibus statistic with covariate contributions. Effect
-sizes adapt automatically (see <code>effect_size</code>).</p>
+sizes adapt automatically (see <a href="#par-effect_size"><code>effect_size</code></a>).</p>
 <p>v1 supports additive covariates only. Formula syntax with
 interactions or transforms (<code>covariates = ~ age * sex</code>,
 <code>covariates = ~ I(age^2)</code>) is reserved for a future release; passing
@@ -303,7 +306,8 @@ existing <code>by</code> / <code>weights</code> NA handling).</p></dd>
 
 
 <dt id="arg-adjustment">adjustment<a class="anchor" aria-label="anchor" href="#arg-adjustment"></a></dt>
-<dd><p>How the covariate-adjusted estimated marginal
+<dd><p><a id="par-adjustment" style="scroll-margin-top: 5em"></a>
+How the covariate-adjusted estimated marginal
 means (the <code>emmean</code> / <code>emmean_se</code> / <code>emmean_ci_*</code> columns) are
 computed when <code>covariates</code> is non-empty (typed without covariates,
 it is ignored with a warning, class <code>spicy_ignored_arg</code>). One of:</p><ul><li><p><code>"proportional"</code> (the default; matches Stata <code>margins</code> and
@@ -351,7 +355,8 @@ and character vectors of column names.</p></dd>
 
 
 <dt id="arg-weights">weights<a class="anchor" aria-label="anchor" href="#arg-weights"></a></dt>
-<dd><p>Optional case weights. Accepts:</p><ul><li><p><code>NULL</code> (default): an ordinary unweighted <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code> is fit.</p></li>
+<dd><p><a id="par-weights" style="scroll-margin-top: 5em"></a>
+Optional case weights. Accepts:</p><ul><li><p><code>NULL</code> (default): an ordinary unweighted <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code> is fit.</p></li>
 <li><p>an <strong>unquoted numeric column name</strong> present in <code>data</code>.</p></li>
 <li><p>a <strong>single character column name</strong> present in <code>data</code>.</p></li>
 <li><p>a <strong>numeric vector of length <code>nrow(data)</code></strong> evaluated in the calling
@@ -365,7 +370,8 @@ outcome: <code>select = everything()</code> skips it, and naming it in
 passed to <code>lm(..., weights = ...)</code>, so coefficients become weighted
 least-squares estimates and \(R^2\), adjusted \(R^2\), and the four effect
 sizes are computed from the corresponding weighted sums of squares
-(see the <em>Weights</em> section in Details). The note names the column by
+(see the <a href="#sec-weights">Weights</a>
+section). The note names the column by
 the label <code>labels</code> or <code>note_labels</code> gives it.</p></dd>
 
 
@@ -477,7 +483,8 @@ wide and rendered outputs. Defaults to <code>FALSE</code>.</p></dd>
 
 
 <dt id="arg-p-value">p_value<a class="anchor" aria-label="anchor" href="#arg-p-value"></a></dt>
-<dd><p>Logical or <code>NULL</code>. If <code>TRUE</code>, includes a <code>p</code> column in
+<dd><p><a id="par-p_value" style="scroll-margin-top: 5em"></a>
+Logical or <code>NULL</code>. If <code>TRUE</code>, includes a <code>p</code> column in
 the wide and rendered outputs. <code>NULL</code> (the default) shows it whenever
 <code>by</code> is supplied, as in the rest of the family; <code>by</code> is required
 here, so <code>NULL</code> means <code>TRUE</code>. Pass <code>p_value = FALSE</code> to suppress it:
@@ -494,7 +501,7 @@ test of a factor of three levels or more). One of <code>"none"</code>
 (default), <code>"holm"</code>, <code>"hochberg"</code>, <code>"hommel"</code>, <code>"bonferroni"</code>,
 <code>"BH"</code> / <code>"fdr"</code>, or <code>"BY"</code>, as in <code><a href="table_regression.html">table_regression()</a></code>; delegated
 to <code><a href="https://rdrr.io/r/stats/p.adjust.html" class="external-link">stats::p.adjust()</a></code>. Needs the <em>p</em>-value column. See
-<em>Multiple-comparison adjustment</em>.</p></dd>
+<a href="#sec-multiple-comparison-adjustment">Multiple-comparison adjustment</a>.</p></dd>
 
 
 <dt id="arg-show-n">show_n<a class="anchor" aria-label="anchor" href="#arg-show-n"></a></dt>
@@ -509,7 +516,8 @@ analytic sample. Defaults to <code>FALSE</code>.</p></dd>
 
 
 <dt id="arg-effect-size">effect_size<a class="anchor" aria-label="anchor" href="#arg-effect-size"></a></dt>
-<dd><p>Character. Effect-size column to include in the wide and
+<dd><p><a id="par-effect_size" style="scroll-margin-top: 5em"></a>
+Character. Effect-size column to include in the wide and
 rendered outputs (a logical is an error, class <code>spicy_defunct</code>). An
 estimator named after its author carries the name, as <code>"hedges_g"</code>
 does in <code><a href="table_continuous.html">table_continuous()</a></code>: <code>"d"</code> and <code>"g"</code>, the spellings before
@@ -586,7 +594,8 @@ Defaults to <code>TRUE</code>.</p></dd>
 
 
 <dt id="arg-labels">labels<a class="anchor" aria-label="anchor" href="#arg-labels"></a></dt>
-<dd><p>How each variable is named in the table: in the rows,
+<dd><p><a id="par-labels" style="scroll-margin-top: 5em"></a>
+How each variable is named in the table: in the rows,
 in the title, and in the notes, the covariates included. Four forms:</p><ul><li><p><code>labels = FALSE</code> shows the column name.</p></li>
 <li><p><code>labels = TRUE</code> shows the column's <code>label</code> attribute (as set by
 <code>haven</code>, <code>labelled</code>, or <code><a href="label_from_names.html">label_from_names()</a></code>) when it is present,
@@ -674,8 +683,9 @@ and fractions (<code>3.7</code>) raise an error.</p></dd>
 <dd><p>The decimal mark, a single character: <code>"."</code> (the
 default) or <code>","</code> in most styles; the Lancet style of
 <code><a href="spicy_style.html">spicy_style()</a></code> uses the middle dot. In the Excel sheet, a cell of one
-number shows the decimal separator of the reader's Excel (<em>Excel
-output</em> in <a href="spicy-package.html">spicy-package</a>).</p></dd>
+number shows the decimal separator of the reader's Excel
+(<a href="spicy-package.html#sec-excel-output">Excel output</a>
+in <a href="spicy-package.html">spicy-package</a>).</p></dd>
 
 
 <dt id="arg-align">align<a class="anchor" aria-label="anchor" href="#arg-align"></a></dt>
@@ -700,7 +710,8 @@ number).</p></li>
 </ul><p>The <code>excel</code> output uses the engine's default alignment in any
 case: cell-string padding does not align decimals under
 proportional fonts. Its cells of one number are numbers, under a
-format that shows the console's text (<em>Excel output</em> in
+format that shows the console's text
+(<a href="spicy-package.html#sec-excel-output">Excel output</a> in
 <a href="spicy-package.html">spicy-package</a>).</p></dd>
 
 
@@ -708,7 +719,8 @@ format that shows the console's text (<em>Excel output</em> in
 <dd><p>The note under the table. <code>NULL</code> (the default) builds it:
 the general note, one paragraph opened by the lead-in of the style
 ("Note." by default, none under the <code>jama</code> and <code>lancet</code> themes; see
-<code>note_label</code> in <code><a href="spicy_style.html">spicy_style()</a></code>), then, in a <code><a href="table_regression.html">table_regression()</a></code> with
+<a href="spicy_style.html#par-note_label"><code>note_label</code></a> in <code><a href="spicy_style.html">spicy_style()</a></code>),
+then, in a <code><a href="table_regression.html">table_regression()</a></code> with
 <code>stars</code>, the legend of the stars on a line of its own. A single string
 replaces the general note, the sentences the table writes about its
 data included. It is printed as typed, line breaks (<code>"\n"</code>) included,
@@ -881,7 +893,8 @@ names the non-numeric columns left out of the outcomes (default:
 values in the outcomes, in <code>by</code>, and in <code>covariates</code> are treated
 as missing and excluded from the fitted models (reflected in the
 per-group <code>n</code>). If <code>FALSE</code>, the declared codes enter the fits as
-ordinary values. See the "Declared missing values" section of
+ordinary values. See the
+<a href="freq.html#sec-declared-missing-values">Declared missing values</a> section of
 <code><a href="freq.html">freq()</a></code>.</p></dd>
 
 
@@ -930,7 +943,8 @@ fitted means and their CI (<code>emmean</code>, <code>emmean_se</code>, <code>em
 <code>estimate_ci_upper</code>), inferential output (<code>test_type</code>, <code>statistic</code>,
 <code>df</code>, <code>df.residual</code>, <code>p.value</code>: the <em>F</em> of a factor has both
 degrees of freedom, the <em>t</em> of a contrast or a slope has its own in
-<code>df</code> and none in <code>df.residual</code>; see <code>p_value</code>), effect size with
+<code>df</code> and none in <code>df.residual</code>; see <a href="#par-p_value"><code>p_value</code></a>),
+effect size with
 its CI (<code>es_type</code>, <code>es_value</code>, <code>es_ci_lower</code>, <code>es_ci_upper</code>), fit
 (<code>r.squared</code>, <code>adj.r.squared</code>, on the first row of an outcome),
 the size of the model (<code>nobs</code>, <code>weighted_nobs</code>, repeated on each
@@ -960,7 +974,8 @@ a single focal predictor: one model per selected continuous outcome,
 fitted as <code>lm(outcome ~ by, ...)</code> and optionally extended with case
 <code>weights</code> and additive <code>covariates</code> (<code>lm(outcome ~ by + cov1 + ...)</code>).
 For categorical <code>by</code>, the reported means are model-based fitted means
-(or covariate-adjusted estimated marginal means; see <code>adjustment</code>) for
+(or covariate-adjusted estimated marginal means; see
+<a href="#par-adjustment"><code>adjustment</code></a>) for
 each level, and contrasts come from the same fitted linear model. For
 an unweighted <code>lm(y ~ factor)</code> with classical variance and no
 covariates, the fitted means coincide numerically with empirical
@@ -1032,7 +1047,7 @@ this additive setting). <code>"cohens_d"</code> and <code>"hedges_g"</code> rais
 <code>spicy_unsupported</code> error: the pooled
 standard deviation has no canonical extension under adjustment, so
 Cohen's <em>d</em> and Hedges's <em>g</em> are undefined for adjusted models. See
-<code>effect_size</code> for the full dispatch.</p>
+<a href="#par-effect_size"><code>effect_size</code></a> for the full dispatch.</p>
 <p>Confidence intervals for the effect size are available via
 <code>effect_size_ci = TRUE</code> and use the modern noncentral-distribution
 inversion approach, the consensus standard in commercial statistical
@@ -1127,7 +1142,8 @@ least-squares (or weighted least-squares) statistics regardless of
     </div>
     <div class="section level2">
     <h2 id="weights">Weights<a class="anchor" aria-label="anchor" href="#weights"></a></h2>
-    <p>When <code>weights</code> is supplied, <code>table_continuous_lm()</code> fits weighted
+    <p><a id="sec-weights" style="scroll-margin-top: 5em"></a>
+When <code>weights</code> is supplied, <code>table_continuous_lm()</code> fits weighted
 linear models via <code>lm(..., weights = ...)</code>. Means become weighted
 least-squares estimates and contrasts and slopes are weighted. The
 fit statistics \(R^2\) and adjusted \(R^2\), as well as Hays's <code>omega^2</code>
@@ -1202,7 +1218,8 @@ or, for a numeric <code>by</code>, as the slope test:
 
 
 
-<p>Survey files imported with <strong>haven</strong> often carry <em>declared missing
+<p><a id="sec-declared-missing-values" style="scroll-margin-top: 5em"></a>
+Survey files imported with <strong>haven</strong> often carry <em>declared missing
 values</em>: codes such as <code>8 = Don't know</code> or <code>9 = Refused</code> that the
 source file marks as missing while keeping them distinct from a
 plain <code>NA</code>. Two kinds of declaration exist: <code>na_values</code> / <code>na_range</code>
@@ -1232,7 +1249,8 @@ the regular <code>NA</code> count.</p>
     </div>
     <div class="section level2">
     <h2 id="multiple-comparison-adjustment">Multiple-comparison adjustment<a class="anchor" aria-label="anchor" href="#multiple-comparison-adjustment"></a></h2>
-    <p>The p-values of a descriptive table describe: they test no
+    <p><a id="sec-multiple-comparison-adjustment" style="scroll-margin-top: 5em"></a>
+The p-values of a descriptive table describe: they test no
 prespecified hypothesis. STROBE (explanation of item 14) advises
 against significance tests in descriptive tables, hence the default
 <code>p_adjust = "none"</code>.</p>

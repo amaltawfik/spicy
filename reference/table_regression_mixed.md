@@ -117,7 +117,8 @@ on fits without random effects.
   `"none"` (default), `"lrt"` or `"rlrt"`. A per-term test of the
   variance components, which fills the p column of the random-effects
   rows. Both are likelihood-ratio tests; a Wald test of a variance is
-  refused (see *What is refused, and why*).
+  refused (see [What is refused, and
+  why](#sec-what-is-refused-and-why)).
 
   - `"lrt"`: likelihood-ratio test of each random term against the model
     refitted without it (its variance and its covariances with the other
@@ -156,8 +157,8 @@ on fits without random effects.
   random-effects rows of `lmer` and `glmer` fits.
 
   - `"wald"`: SE from the observed information (the Hessian of the
-    deviance, see `re_scale`) and a Wald CI symmetric on the log of the
-    standard deviation, which stays above 0, and on
+    deviance, see [`re_scale`](#par-re_scale)) and a Wald CI symmetric
+    on the log of the standard deviation, which stays above 0, and on
     \\\mathrm{atanh}(\rho)\\ for a correlation. Wald can be optimistic
     near the boundary of a variance; `"profile"` respects it. A standard
     deviation close to 0 that the fit does not call singular has a large
@@ -186,7 +187,8 @@ on fits without random effects.
     keep no interval and a warning says so.
 
   `glmmTMB`, `lme` and `clmm` fits keep the intervals of their own
-  engine under `"wald"` (see `re_scale`) and refuse `"profile"`.
+  engine under `"wald"` (see [`re_scale`](#par-re_scale)) and refuse
+  `"profile"`.
 
 The arguments shared with other classes take these values for mixed
 models:
@@ -208,8 +210,9 @@ models:
   - `mmrm`: `"classical"` only (the fit's own).
 
   For `mmrm`, `"classical"` keeps the variance the fit was estimated
-  with (its `vcov` argument) and takes no `cluster`. See *Standard
-  errors, degrees of freedom and intervals*.
+  with (its `vcov` argument) and takes no `cluster`. See [Standard
+  errors, degrees of freedom and
+  intervals](#sec-standard-errors-degrees-of-freedom-and-intervals).
 
 - `ci_method`:
 
@@ -240,13 +243,15 @@ models:
 
   `"refit"` refits the model on z-scored data with its random structure,
   the one approach that is well posed for a mixed model, since the
-  marginal SD(y) has no unique decomposition across levels. The methods
-  it replaces come with a `spicy_fallback` warning. The \\\beta\\ rows
-  take the reference distribution of their B rows, so B and \\\beta\\
-  carry the same p-value, and a robust `vcov` is applied to the refit
-  too. The variables of the fixed and random formulas are z-scored on
-  the rows of the model. In the random terms, a covariate is divided by
-  its SD without being centered, so that `(0 + x | g)`, `(x || g)`,
+  marginal SD(y) has no unique decomposition across levels. The outcome
+  is z-scored for a Gaussian or Student model with the identity link;
+  under any other family or link only the predictors are. The methods it
+  replaces come with a `spicy_fallback` warning. The \\\beta\\ rows take
+  the reference distribution of their B rows, so B and \\\beta\\ carry
+  the same p-value, and a robust `vcov` is applied to the refit too. The
+  variables of the fixed and random formulas are z-scored on the rows of
+  the model. In the random terms, a covariate is divided by its SD
+  without being centered, so that `(0 + x | g)`, `(x || g)`,
   [`diag()`](https://rdrr.io/r/base/diag.html) or `pdDiag` stay the
   model that was fitted. For `lme`, the covariates of `weights` and
   `correlation` keep their raw values, and a variance function of the
@@ -272,35 +277,74 @@ models:
   Every class of the page takes `"b"`, `"se"`, `"ci"`, `"t"`, `"p"` and
   `"p_adj"`. Beyond them:
 
-  - `lmerMod`: *Coefficient*: `"beta"`, `"df"` (lmerTest fit, or vcov
-    CR0 to CR3 or kenward-roger). *Marginal effects*: `"ame"`,
-    `"ame_se"`, `"ame_ci"`, `"ame_p"`, `"ame_df"` (lmerTest fit, or vcov
-    CR0 to CR3 or kenward-roger). *Test of each term*: `"partial_f"`
-    (vcov kenward-roger), `"partial_chi2"`, `"partial_p"`.
-    *Collinearity*: `"vif"`.
+  - `lmerMod`:
 
-  - `glmerMod`: *Coefficient*: `"beta"`. *Marginal effects*: `"ame"`,
-    `"ame_se"`, `"ame_ci"`, `"ame_p"`. *Test of each term*:
-    `"partial_chi2"`, `"partial_p"`. *Collinearity*: `"vif"`. *Sample*:
-    `"n_events"` (binomial).
+    - *Coefficient*: `"beta"`, `"df"` (lmerTest fit, or vcov CR0 to CR3
+      or kenward-roger).
 
-  - `glmmTMB`: *Coefficient*: `"beta"` (not the ordinal family).
-    *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`
-    (these 4: not the ordinal family or a REML fit). *Test of each
-    term*: `"partial_chi2"`, `"partial_p"`. *Collinearity*: `"vif"`.
-    *Sample*: `"n_events"` (binomial).
+    - *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`,
+      `"ame_df"` (lmerTest fit, or vcov CR0 to CR3 or kenward-roger).
 
-  - `lme`: *Coefficient*: `"beta"`, `"df"`. *Marginal effects*: `"ame"`,
-    `"ame_se"`, `"ame_ci"`, `"ame_p"`, `"ame_df"`. *Test of each term*:
-    `"partial_chi2"`, `"partial_p"`. *Collinearity*: `"vif"`.
+    - *Test of each term*: `"partial_f"` (vcov kenward-roger),
+      `"partial_chi2"`, `"partial_p"`.
 
-  - `gls`: *Coefficient*: `"df"`. *Marginal effects*: `"ame"`,
-    `"ame_se"`, `"ame_ci"`, `"ame_p"`, `"ame_df"`. *Collinearity*:
-    `"vif"`.
+    - *Collinearity*: `"vif"`.
 
-  - `mmrm`: *Coefficient*: `"df"`. *Marginal effects*: `"ame"`,
-    `"ame_se"`, `"ame_ci"`, `"ame_p"`, `"ame_df"`. *Test of each term*:
-    `"partial_chi2"`, `"partial_p"`. *Collinearity*: `"vif"`.
+  - `glmerMod`:
+
+    - *Coefficient*: `"beta"`.
+
+    - *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`.
+
+    - *Test of each term*: `"partial_chi2"`, `"partial_p"`.
+
+    - *Collinearity*: `"vif"`.
+
+    - *Sample*: `"n_events"` (binomial).
+
+  - `glmmTMB`:
+
+    - *Coefficient*: `"beta"` (not the ordinal family).
+
+    - *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`
+      (these 4: not the ordinal family or a REML fit).
+
+    - *Test of each term*: `"partial_chi2"`, `"partial_p"`.
+
+    - *Collinearity*: `"vif"`.
+
+    - *Sample*: `"n_events"` (binomial).
+
+  - `lme`:
+
+    - *Coefficient*: `"beta"`, `"df"`.
+
+    - *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`,
+      `"ame_df"`.
+
+    - *Test of each term*: `"partial_chi2"`, `"partial_p"`.
+
+    - *Collinearity*: `"vif"`.
+
+  - `gls`:
+
+    - *Coefficient*: `"df"`.
+
+    - *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`,
+      `"ame_df"`.
+
+    - *Collinearity*: `"vif"`.
+
+  - `mmrm`:
+
+    - *Coefficient*: `"df"`.
+
+    - *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`,
+      `"ame_df"`.
+
+    - *Test of each term*: `"partial_chi2"`, `"partial_p"`.
+
+    - *Collinearity*: `"vif"`.
 
   A `df` given as a number fills `"df"` where the tests are z tests.
   `"partial_chi2"` is the Wald chi-square of each term, Type II by
@@ -346,7 +390,7 @@ models:
   [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
   Four tokens belong to this family: `"n_groups"` (also used by GEE and
   `fixest` fits), `"icc"`, `"r2_marginal"` and `"r2_conditional"`. See
-  *Fit statistics*.
+  [Fit statistics](#sec-fit-statistics).
 
 - `nested`:
 
@@ -412,7 +456,8 @@ prefixed `re::`, and the correlations carry a `::cor` suffix.
 
 **Fit statistics.** By default, `n`, one `Groups (<group>)` row per
 grouping factor (`"n_groups"`), the `ICC`, the marginal and conditional
-R-squared, `AIC` and `BIC`; see *Fit statistics* below.
+R-squared, `AIC` and `BIC`; see [Fit statistics](#sec-fit-statistics)
+below.
 
 ## Standard errors, degrees of freedom and intervals
 
@@ -578,7 +623,9 @@ Bates 2000, Section 2.4.1), from the engine's own two-model
 under `"CR0"` and `"CR1"`, a `glmmTMB` hierarchy uses a Wald chi-square;
 under `"kenward-roger"`, an `lmer` hierarchy uses the F of
 [`pbkrtest::KRmodcomp()`](https://rdrr.io/pkg/pbkrtest/man/kr__modcomp.html).
-See *Hierarchical (nested) model comparison* in
+See [Hierarchical (nested) model
+comparison](https://amaltawfik.github.io/spicy/reference/table_regression.html#sec-hierarchical-nested-model-comparison)
+in
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
 
 ## Fit statistics

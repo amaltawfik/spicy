@@ -72,7 +72,8 @@ table_battery(
   part of the selection: a selection helper skips them, and naming one,
   or giving its position, is an error. A name that is not a column of
   `data` is an error (class `spicy_missing_column`), and so is an empty
-  selection. The items share one scale; see *Items and levels*.
+  selection. The items share one scale; see [Items and
+  levels](#sec-items-and-levels).
 
 - by:
 
@@ -86,18 +87,19 @@ table_battery(
 - levels:
 
   The scale: the levels to show, in the order of the columns. `NULL`
-  (the default) reads the scale from the items (see *Items and levels*).
-  Given, `levels` is the scale whatever the items hold: a level that no
-  item holds shows at 0, and any other answer, observed or declared, is
-  left out of the percentages and the base, and the note names it.
-  `levels` is the way to keep a "Don't know" answer out of the base, and
-  to give numeric or text items a level nobody chose (`levels = 1:5`).
-  The entries are written as the table shows the answers: for a labelled
-  column, the `"[code] label"` string. An entry that no item declares or
-  holds may be a typo: it keeps its column, at 0, with a warning (class
-  `spicy_unknown_name`). A level that a factor declares and nobody chose
-  does not warn, nor does a number within the values the numeric items
-  hold (3 on a 1-5 scale); a number outside them does.
+  (the default) reads the scale from the items (see [Items and
+  levels](#sec-items-and-levels)). Given, `levels` is the scale whatever
+  the items hold: a level that no item holds shows at 0, and any other
+  answer, observed or declared, is left out of the percentages and the
+  base, and the note names it. `levels` is the way to keep a "Don't
+  know" answer out of the base, and to give numeric or text items a
+  level nobody chose (`levels = 1:5`). The entries are written as the
+  table shows the answers: for a labelled column, the `"[code] label"`
+  string. An entry that no item declares or holds may be a typo: it
+  keeps its column, at 0, with a warning (class `spicy_unknown_name`). A
+  level that a factor declares and nobody chose does not warn, nor does
+  a number within the values the numeric items hold (3 on a 1-5 scale);
+  a number outside them does.
 
 - level_headers:
 
@@ -129,9 +131,10 @@ table_battery(
   `top = c("Strongly agree", "Agree")`. The column follows the levels;
   its header is the list of the levels joined by `" + "`, in the order
   of `top`, and its value is the sum of their percentages. Each entry
-  must be one of the levels shown (see `levels`); another value is an
-  error. Without `by`, a `top` of one level would repeat the column of
-  that level, and is an error. `NULL` (the default) adds no column.
+  must be one of the levels shown (see [`levels`](#par-levels)); another
+  value is an error. Without `by`, a `top` of one level would repeat the
+  column of that level, and is an error. `NULL` (the default) adds no
+  column.
 
 - sort:
 
@@ -184,8 +187,9 @@ table_battery(
   percentages, `n` and the tests are weighted. Rows with an `NA` weight
   leave the table, and the note says how many. The note names the column
   by the label `labels` or `note_labels` gives it. Fisher's exact test
-  needs whole numbers: see *Tests*. For survey weights, the percentages
-  are right but the tests are not, which need the design: see
+  needs whole numbers: see [Tests](#sec-tests). For survey weights, the
+  percentages are right but the tests are not, which need the design:
+  see
   [`table_battery_svy()`](https://amaltawfik.github.io/spicy/reference/table_battery_svy.md).
 
 - test:
@@ -219,8 +223,10 @@ table_battery(
   (`"hochberg"`, `"hommel"`, `"bonferroni"`, `"BH"` / `"fdr"`, `"BY"`),
   as in
   [`table_multiresponse()`](https://amaltawfik.github.io/spicy/reference/table_multiresponse.md).
-  See *Multiple-comparison adjustment*. Typing it when the table has no
-  test to adjust (no `by`, or `p_value = FALSE`) is an error.
+  See [Multiple-comparison
+  adjustment](#sec-multiple-comparison-adjustment). Typing it when the
+  table has no test to adjust (no `by`, or `p_value = FALSE`) is an
+  error.
 
 - labels:
 
@@ -306,7 +312,9 @@ table_battery(
   most styles; the Lancet style of
   [`spicy_style()`](https://amaltawfik.github.io/spicy/reference/spicy_style.md)
   uses the middle dot. In the Excel sheet, a cell of one number shows
-  the decimal separator of the reader's Excel (*Excel output* in
+  the decimal separator of the reader's Excel ([Excel
+  output](https://amaltawfik.github.io/spicy/reference/spicy-package.html#sec-excel-output)
+  in
   [spicy-package](https://amaltawfik.github.io/spicy/reference/spicy-package.md)).
 
 - align:

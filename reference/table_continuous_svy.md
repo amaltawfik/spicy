@@ -192,7 +192,8 @@ table_continuous_svy(
   [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md);
   delegated to
   [`stats::p.adjust()`](https://rdrr.io/r/stats/p.adjust.html). Needs
-  `by` and the p-value column. See *Multiple-comparison adjustment*.
+  `by` and the p-value column. See [Multiple-comparison
+  adjustment](#sec-multiple-comparison-adjustment).
 
 - statistic:
 
@@ -209,7 +210,8 @@ table_continuous_svy(
   variances. Requires exactly two groups; signed, group 1 minus group 2,
   as the table note states. No confidence interval and no p-value.
   Independent of `p_value`. Rounded with `effect_size_digits`. See
-  "Standardized mean difference" below. Defaults to `FALSE`.
+  [Standardized mean difference](#sec-standardized-mean-difference)
+  below. Defaults to `FALSE`.
 
 - show_n:
 
@@ -331,7 +333,9 @@ table_continuous_svy(
   most styles; the Lancet style of
   [`spicy_style()`](https://amaltawfik.github.io/spicy/reference/spicy_style.md)
   uses the middle dot. In the Excel sheet, a cell of one number shows
-  the decimal separator of the reader's Excel (*Excel output* in
+  the decimal separator of the reader's Excel ([Excel
+  output](https://amaltawfik.github.io/spicy/reference/spicy-package.html#sec-excel-output)
+  in
   [spicy-package](https://amaltawfik.github.io/spicy/reference/spicy-package.md)).
 
 - align:
@@ -375,7 +379,8 @@ table_continuous_svy(
 
   The note under the table. `NULL` (the default) builds it: the general
   note, one paragraph opened by the lead-in of the style ("Note." by
-  default, none under the `jama` and `lancet` themes; see `note_label`
+  default, none under the `jama` and `lancet` themes; see
+  [`note_label`](https://amaltawfik.github.io/spicy/reference/spicy_style.html#par-note_label)
   in
   [`spicy_style()`](https://amaltawfik.github.io/spicy/reference/spicy_style.md)),
   then, in a
@@ -433,7 +438,7 @@ table_continuous_svy(
   `"word"`. `"data.frame"` is the displayed table with its numbers,
   `"long"` one row per `(variable x group)` with every statistic, as in
   [`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md);
-  see *Value*.
+  see [Value](#sec-value).
 
 - excel_path:
 
@@ -546,8 +551,9 @@ table_continuous_svy(
   the numeric summaries: they are excluded like `NA` and disclosed in
   the table note (`Declared missing values removed: ...`);
   declared-missing `by` values form no group. If `FALSE`, the declared
-  codes are summarized as ordinary numbers. See the "Declared missing
-  values" section of
+  codes are summarized as ordinary numbers. See the [Declared missing
+  values](https://amaltawfik.github.io/spicy/reference/freq.html#sec-declared-missing-values)
+  section of
   [`freq()`](https://amaltawfik.github.io/spicy/reference/freq.md).
 
 - style:

@@ -90,7 +90,9 @@ vl(
   one missing definition). If `FALSE`, they count as valid. Either way,
   the declared codes remain listed in `Values` (with their value labels
   when declared): a codebook documents the full coding scheme. See the
-  "Declared missing values" section of
+  [Declared missing
+  values](https://amaltawfik.github.io/spicy/reference/freq.html#sec-declared-missing-values)
+  section of
   [`freq()`](https://amaltawfik.github.io/spicy/reference/freq.md).
 
 ## Value
@@ -145,7 +147,7 @@ The default `factor_levels = "observed"` mirrors what is actually in the
 data;
 [`code_book()`](https://amaltawfik.github.io/spicy/reference/code_book.md)
 defaults to `"all"` to document the declared schema. See
-`@param factor_levels` to override either default.
+[`factor_levels`](#par-factor_levels) to override either default.
 
 ## Declared missing values
 

@@ -17,7 +17,7 @@ requires `cluster`), or `"bootstrap"` / `"jackknife"` resampling. Effect
 sizes (Cohen's *d* `"cohens_d"`, Hedges's *g* `"hedges_g"`, Hays's
 `"omega2"`, Cohen's `"f2"`) are reported with optional noncentral *t* /
 *F* confidence intervals via `effect_size_ci`, and adapt under covariate
-adjustment (see `effect_size`).
+adjustment (see [`effect_size`](#par-effect_size)).
 
 Multiple output formats are available via `output`: a printed ASCII
 table (`"default"`), a plain wide `data.frame` (`"data.frame"`), a raw
@@ -147,8 +147,10 @@ table_continuous_lm(
     `user_na` as usual.
 
   Rows with `NA` in `by` are excluded from the analytic sample for each
-  outcome (NAs in `y` and `weights` are also excluded; see Details), the
-  rule of a table that computes (see `drop_na` in
+  outcome (NAs in `y` and `weights` are also excluded; see
+  [`weights`](#par-weights)), the rule of a table that computes (see
+  [`drop_na`](https://amaltawfik.github.io/spicy/reference/table_continuous.html#par-drop_na)
+  in
   [`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md));
   this table has no `drop_na`. The note lists `by` after the outcomes
   and covariates ("Missing values removed: 2 for y, 3 for age, 2 for
@@ -183,13 +185,13 @@ table_continuous_lm(
   `lm(y ~ by + cov1 + cov2 + ...)` and the reported estimate / SE /
   p-value / CI on `by` are covariate-adjusted via the focal coefficient.
   For categorical `by`, the displayed `emmean` is the covariate-adjusted
-  estimated marginal mean. See `adjustment` for the choice of estimand
-  (G-computation by default vs. equal-weight averaging). The omnibus
-  test of `by` is the Wald *F* restricted to the focal coefficients
-  (computed via `sandwich` / `clubSandwich` for HC\* / CR\* mode), so
-  adding covariates does not contaminate the omnibus statistic with
-  covariate contributions. Effect sizes adapt automatically (see
-  `effect_size`).
+  estimated marginal mean. See [`adjustment`](#par-adjustment) for the
+  choice of estimand (G-computation by default vs. equal-weight
+  averaging). The omnibus test of `by` is the Wald *F* restricted to the
+  focal coefficients (computed via `sandwich` / `clubSandwich` for HC\*
+  / CR\* mode), so adding covariates does not contaminate the omnibus
+  statistic with covariate contributions. Effect sizes adapt
+  automatically (see [`effect_size`](#par-effect_size)).
 
   v1 supports additive covariates only. Formula syntax with interactions
   or transforms (`covariates = ~ age * sex`, `covariates = ~ I(age^2)`)
@@ -274,7 +276,7 @@ table_continuous_lm(
   to `lm(..., weights = ...)`, so coefficients become weighted
   least-squares estimates and \\R^2\\, adjusted \\R^2\\, and the four
   effect sizes are computed from the corresponding weighted sums of
-  squares (see the *Weights* section in Details). The note names the
+  squares (see the [Weights](#sec-weights) section). The note names the
   column by the label `labels` or `note_labels` gives it.
 
 - vcov:
@@ -440,7 +442,8 @@ table_continuous_lm(
   [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md);
   delegated to
   [`stats::p.adjust()`](https://rdrr.io/r/stats/p.adjust.html). Needs
-  the *p*-value column. See *Multiple-comparison adjustment*.
+  the *p*-value column. See [Multiple-comparison
+  adjustment](#sec-multiple-comparison-adjustment).
 
 - show_n:
 
@@ -643,7 +646,9 @@ table_continuous_lm(
   most styles; the Lancet style of
   [`spicy_style()`](https://amaltawfik.github.io/spicy/reference/spicy_style.md)
   uses the middle dot. In the Excel sheet, a cell of one number shows
-  the decimal separator of the reader's Excel (*Excel output* in
+  the decimal separator of the reader's Excel ([Excel
+  output](https://amaltawfik.github.io/spicy/reference/spicy-package.html#sec-excel-output)
+  in
   [spicy-package](https://amaltawfik.github.io/spicy/reference/spicy-package.md)).
 
 - align:
@@ -674,14 +679,17 @@ table_continuous_lm(
   The `excel` output uses the engine's default alignment in any case:
   cell-string padding does not align decimals under proportional fonts.
   Its cells of one number are numbers, under a format that shows the
-  console's text (*Excel output* in
+  console's text ([Excel
+  output](https://amaltawfik.github.io/spicy/reference/spicy-package.html#sec-excel-output)
+  in
   [spicy-package](https://amaltawfik.github.io/spicy/reference/spicy-package.md)).
 
 - note:
 
   The note under the table. `NULL` (the default) builds it: the general
   note, one paragraph opened by the lead-in of the style ("Note." by
-  default, none under the `jama` and `lancet` themes; see `note_label`
+  default, none under the `jama` and `lancet` themes; see
+  [`note_label`](https://amaltawfik.github.io/spicy/reference/spicy_style.html#par-note_label)
   in
   [`spicy_style()`](https://amaltawfik.github.io/spicy/reference/spicy_style.md)),
   then, in a
@@ -870,7 +878,9 @@ table_continuous_lm(
   outcomes, in `by`, and in `covariates` are treated as missing and
   excluded from the fitted models (reflected in the per-group `n`). If
   `FALSE`, the declared codes enter the fits as ordinary values. See the
-  "Declared missing values" section of
+  [Declared missing
+  values](https://amaltawfik.github.io/spicy/reference/freq.html#sec-declared-missing-values)
+  section of
   [`freq()`](https://amaltawfik.github.io/spicy/reference/freq.md).
 
 - style:
@@ -920,13 +930,13 @@ Depends on `output`:
   `estimate_se`, `estimate_ci_lower`, `estimate_ci_upper`), inferential
   output (`test_type`, `statistic`, `df`, `df.residual`, `p.value`: the
   *F* of a factor has both degrees of freedom, the *t* of a contrast or
-  a slope has its own in `df` and none in `df.residual`; see `p_value`),
-  effect size with its CI (`es_type`, `es_value`, `es_ci_lower`,
-  `es_ci_upper`), fit (`r.squared`, `adj.r.squared`, on the first row of
-  an outcome), the size of the model (`nobs`, `weighted_nobs`, repeated
-  on each row of an outcome), and `boot_n_valid`, the number of
-  bootstrap replicates whose refit gave every coefficient (`NA` without
-  `vcov = "bootstrap"`).
+  a slope has its own in `df` and none in `df.residual`; see
+  [`p_value`](#par-p_value)), effect size with its CI (`es_type`,
+  `es_value`, `es_ci_lower`, `es_ci_upper`), fit (`r.squared`,
+  `adj.r.squared`, on the first row of an outcome), the size of the
+  model (`nobs`, `weighted_nobs`, repeated on each row of an outcome),
+  and `boot_n_valid`, the number of bootstrap replicates whose refit
+  gave every coefficient (`NA` without `vcov = "bootstrap"`).
 
 - `"tinytable"`: a `tinytable` object.
 
@@ -956,14 +966,15 @@ single focal predictor: one model per selected continuous outcome,
 fitted as `lm(outcome ~ by, ...)` and optionally extended with case
 `weights` and additive `covariates` (`lm(outcome ~ by + cov1 + ...)`).
 For categorical `by`, the reported means are model-based fitted means
-(or covariate-adjusted estimated marginal means; see `adjustment`) for
-each level, and contrasts come from the same fitted linear model. For an
-unweighted `lm(y ~ factor)` with classical variance and no covariates,
-the fitted means coincide numerically with empirical subgroup means; the
-*model-based* qualifier matters because (a) under `weights` the means
-become weighted least-squares estimates, (b) their CIs derive from the
-model `vcov` (classical, `HC*`, `CR*`, bootstrap or jackknife), (c)
-under `covariates` they become adjusted marginal means, and (d) tests,
+(or covariate-adjusted estimated marginal means; see
+[`adjustment`](#par-adjustment)) for each level, and contrasts come from
+the same fitted linear model. For an unweighted `lm(y ~ factor)` with
+classical variance and no covariates, the fitted means coincide
+numerically with empirical subgroup means; the *model-based* qualifier
+matters because (a) under `weights` the means become weighted
+least-squares estimates, (b) their CIs derive from the model `vcov`
+(classical, `HC*`, `CR*`, bootstrap or jackknife), (c) under
+`covariates` they become adjusted marginal means, and (d) tests,
 *p*-values and effect sizes all come from the same fitted model, keeping
 the table internally consistent.
 
@@ -1035,7 +1046,7 @@ Type-II test of `by` after all covariates, equal to
 setting). `"cohens_d"` and `"hedges_g"` raise a `spicy_unsupported`
 error: the pooled standard deviation has no canonical extension under
 adjustment, so Cohen's *d* and Hedges's *g* are undefined for adjusted
-models. See `effect_size` for the full dispatch.
+models. See [`effect_size`](#par-effect_size) for the full dispatch.
 
 Confidence intervals for the effect size are available via
 `effect_size_ci = TRUE` and use the modern noncentral-distribution

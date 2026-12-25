@@ -95,7 +95,9 @@ table_battery_svy(
   The scale: the levels to show, in the order of the columns, as in
   [`table_battery()`](https://amaltawfik.github.io/spicy/reference/table_battery.md).
   `NULL` (the default) reads the scale from the items, under the rules
-  of the section *Items and levels* of
+  of the section [Items and
+  levels](https://amaltawfik.github.io/spicy/reference/table_battery.html#sec-items-and-levels)
+  of
   [`table_battery()`](https://amaltawfik.github.io/spicy/reference/table_battery.md).
   Given, `levels` is the scale: a level that no item holds shows at 0,
   and any other answer is left out of the domain, and the note names it.
@@ -130,9 +132,10 @@ table_battery_svy(
   `top = c("Strongly agree", "Agree")`. The column follows the levels;
   its header is the list of the levels joined by `" + "`, in the order
   of `top`, and its value is the sum of their percentages. Each entry
-  must be one of the levels shown (see `levels`); another value is an
-  error. Without `by`, a `top` of one level would repeat the column of
-  that level, and is an error. `NULL` (the default) adds no column.
+  must be one of the levels shown (see [`levels`](#par-levels)); another
+  value is an error. Without `by`, a `top` of one level would repeat the
+  column of that level, and is an error. `NULL` (the default) adds no
+  column.
 
 - sort:
 
@@ -199,7 +202,9 @@ table_battery_svy(
   another method of
   [`stats::p.adjust()`](https://rdrr.io/r/stats/p.adjust.html)
   (`"hochberg"`, `"hommel"`, `"bonferroni"`, `"BH"` / `"fdr"`, `"BY"`).
-  See the section *Multiple-comparison adjustment* of
+  See the section [Multiple-comparison
+  adjustment](https://amaltawfik.github.io/spicy/reference/table_battery.html#sec-multiple-comparison-adjustment)
+  of
   [`table_battery()`](https://amaltawfik.github.io/spicy/reference/table_battery.md).
   Typing it when the table has no test to adjust (no `by`, or
   `p_value = FALSE`) is an error.
@@ -288,7 +293,9 @@ table_battery_svy(
   most styles; the Lancet style of
   [`spicy_style()`](https://amaltawfik.github.io/spicy/reference/spicy_style.md)
   uses the middle dot. In the Excel sheet, a cell of one number shows
-  the decimal separator of the reader's Excel (*Excel output* in
+  the decimal separator of the reader's Excel ([Excel
+  output](https://amaltawfik.github.io/spicy/reference/spicy-package.html#sec-excel-output)
+  in
   [spicy-package](https://amaltawfik.github.io/spicy/reference/spicy-package.md)).
 
 - align:
@@ -492,9 +499,9 @@ Depends on `output`, as in
 - `"data.frame"`: the displayed table with its numbers, the shape of
   [`table_battery()`](https://amaltawfik.github.io/spicy/reference/table_battery.md):
   `variable`, `label`, one percentage per level shown, `(Missing)` under
-  `drop_na = FALSE` (a count or a percentage, see `percent_base`), the
-  summary column of `top`, `n`, each prefixed with the group under `by`,
-  and `p`.
+  `drop_na = FALSE` (a count or a percentage, see
+  [`percent_base`](#par-percent_base)), the summary column of `top`,
+  `n`, each prefixed with the group under `by`, and `p`.
 
 - `"long"`: one row per item, group and level, with `variable`, `label`,
   `group` (with `by`), `level`, `.row_role`, `n` (the observed count)

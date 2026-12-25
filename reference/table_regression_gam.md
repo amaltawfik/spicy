@@ -35,7 +35,8 @@ the values they take for additive models are listed below.
 
   `"classical"`, `"CR1"`; `"classical"` only for an mgcv extended family
   other than nb. `"classical"` is the Bayesian posterior covariance mgcv
-  reports. See *Standard errors, degrees of freedom and intervals*.
+  reports. See [Standard errors, degrees of freedom and
+  intervals](#sec-standard-errors-degrees-of-freedom-and-intervals).
 
 - `ci_method`:
 
@@ -58,10 +59,13 @@ the values they take for additive models are listed below.
 - `show_columns`:
 
   `"b"`, `"se"`, `"ci"`, `"t"`, `"p"` and `"p_adj"`, and beyond them:
-  *Coefficient*: `"df"` (estimated dispersion). *Marginal effects*:
-  `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`, `"ame_df"` (estimated
-  dispersion). A `df` given as a number fills `"df"` where the tests are
-  z tests.
+
+  - *Coefficient*: `"df"` (estimated dispersion).
+
+  - *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`,
+    `"ame_df"` (estimated dispersion).
+
+  A `df` given as a number fills `"df"` where the tests are z tests.
 
 - `show_fit_stats`:
 
@@ -71,7 +75,7 @@ the values they take for additive models are listed below.
   `"r2_deviance"` (Gaussian, Gamma, Tweedie), `"aic"` (not quasi). The
   other tokens are on
   [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
-  See *Fit statistics*.
+  See [Fit statistics](#sec-fit-statistics).
 
 - `nested`:
 
@@ -123,7 +127,7 @@ mgcv's test rests on its own covariance matrix, and the note says so.
 **AME.** The AME columns give one effect for a variable that enters
 through a smooth term, on a row of its own.
 
-**Fit statistics.** See *Fit statistics* below.
+**Fit statistics.** See [Fit statistics](#sec-fit-statistics) below.
 
 ## Standard errors, degrees of freedom and intervals
 
@@ -170,7 +174,9 @@ mgcv reports only an adjusted \\R^2\\: it is the `"adj_r2"` row of a
 GAM, shown on request, in a table of GAMs or beside an
 [`lm()`](https://rdrr.io/r/stats/lm.html). The `"r2"` row of a GAM is
 dashed beside other models, and refused for a table of GAMs. The
-measures are defined in *R-squared of glm and categorical models* in
+measures are defined in [R-squared of glm and categorical
+models](https://amaltawfik.github.io/spicy/reference/table_regression.html#sec-r-squared-of-glm-and-categorical-models)
+in
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
 
 ## What is refused, and why

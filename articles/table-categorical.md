@@ -14,8 +14,9 @@ headers. Without `by`, it produces one-way frequency-style tables for
 the selected variables. Export to gt, tinytable, flextable, Excel, or
 Word. Formatting follows APA conventions by default; `style = "jama"`
 (or `"nejm"`, `"lancet"`, `"annals"`, `"aer"`) switches the whole table
-to that journal’s published rules. The *House styles* section of
-[*Summary tables for
+to that journal’s published rules. The [*House
+styles*](https://amaltawfik.github.io/spicy/articles/summary-tables-reporting.html#house-styles)
+section of [*Summary tables for
 reporting*](https://amaltawfik.github.io/spicy/articles/summary-tables-reporting.md)
 shows each style and the guideline sentence behind every rule. This
 article walks through the main features.
@@ -80,10 +81,11 @@ over all groups combined. The note opens with the sample size and the
 size of each group, then says the direction of the percentages. In the
 last panel, `p` is the *p*-value of the test of association between the
 row variable and `by`, computed once per variable on its full
-cross-table (Pearson’s chi-squared here, as the note says; see the test
-section below), and the final column is the association measure, here
-Cramér’s V (covered below). Use `output = "data.frame"` for a plain data
-frame suitable for further processing.
+cross-table (Pearson’s chi-squared here, as the note says; see the [test
+section](#chi-squared-or-fishers-exact-test) below), and the final
+column is the association measure, here Cramér’s V (covered below). Use
+`output = "data.frame"` for a plain data frame suitable for further
+processing.
 
 `percent = "row"` reads the table the other way: each cell is the share
 of the row’s respondents that falls in the group, so the percentages sum
@@ -175,7 +177,8 @@ supports several output formats. The table below summarizes the options:
 | `"word"`       | Word document (requires `word_path`)        |
 
 The three rendered formats (`"gt"`, `"tinytable"`, `"flextable"`) are
-demonstrated in the final section, together with the file exports.
+demonstrated in the [final section](#rendered-outputs-and-export),
+together with the file exports.
 
 ### Data frame output
 
@@ -431,12 +434,12 @@ the per-row choice.
 Add confidence intervals with `assoc_ci = TRUE`. In the rendered formats
 (`gt`, `tinytable`, `flextable`, `word`) the CI is shown inline after
 the measure, e.g. `.14 [.08, .19]`, under a header that states its
-level, `V [95% CI]` (demonstrated in the final section). In the default
-console table and in the `"data.frame"`, `"excel"` and `"clipboard"`
-outputs, separate columns named `95% CI LL` and `95% CI UL` are added,
-the names the other tables give their interval columns in a data frame;
-in the long format (`"long"`) the bounds fill `es_ci_lower` /
-`es_ci_upper`:
+level, `V [95% CI]` (demonstrated in the [final
+section](#rendered-outputs-and-export)). In the default console table
+and in the `"data.frame"`, `"excel"` and `"clipboard"` outputs, separate
+columns named `95% CI LL` and `95% CI UL` are added, the names the other
+tables give their interval columns in a data frame; in the long format
+(`"long"`) the bounds fill `es_ci_lower` / `es_ci_upper`:
 
 ``` r
 
@@ -1002,7 +1005,7 @@ table_categorical(
 
 [TABLE]
 
-Categorical table by sex {#tinytable_c2j5bqsalrk4d1z41t24 .table
+Categorical table by sex {#tinytable_jzt2ad281ubg1sx1w9s0 .table
 .tinytable style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 

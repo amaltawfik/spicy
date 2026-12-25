@@ -171,7 +171,8 @@ models:</p><dl><dt><code>vcov</code>, <code>cluster</code></dt>
 <dd><ul><li><p><code>polr</code>: <code>"classical"</code>, <code>"CR1"</code>.</p></li>
 <li><p><code>clm</code>: <code>"classical"</code>, <code>"CR1"</code>; <code>"classical"</code> only with scale or nominal terms.</p></li>
 <li><p><code>clmm</code>: <code>"classical"</code> only.</p></li>
-</ul><p>See <em>Standard errors, degrees of freedom and intervals</em>.</p></dd>
+</ul><p>See
+<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>.</p></dd>
 
 <dt><code>ci_method</code></dt>
 <dd><ul><li><p><code>polr</code>, <code>clm</code>: <code>"wald"</code>, <code>"profile"</code>.</p></li>
@@ -191,7 +192,8 @@ change: the estimate, SE, statistic and p-value remain Wald. A robust
 An ordinal outcome has no scale to standardize.</p></dd>
 
 <dt><code>exponentiate</code></dt>
-<dd><p><code>TRUE</code> gives OR (logit).
+<dd><p><a id="par-exponentiate" style="scroll-margin-top: 5em"></a>
+<code>TRUE</code> gives OR (logit).
 Under the cloglog link, the displayed <code>HR</code> is <code>exp(-B)</code>, not
 <code>exp(B)</code>: the cumulative parametrization
 <code>cloglog P(Y &lt;= j) = zeta_j - xB</code> places the hazard of the grouped
@@ -205,8 +207,13 @@ refuses it too: on the current <code>ordinal</code>, <code>clmm()</code> fits su
 with the loglog link, and the reverse.</p></dd>
 
 <dt><code>show_columns</code></dt>
-<dd><p>Every class of the page takes <code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>. Beyond them:</p><ul><li><p><code>polr</code>: <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>. <em>Test of each term</em>: <code>"partial_chi2"</code>, <code>"partial_p"</code>. <em>Collinearity</em>: <code>"vif"</code>.</p></li>
-<li><p><code>clm</code>: <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>. <em>Collinearity</em>: <code>"vif"</code>.</p></li>
+<dd><p>Every class of the page takes <code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>. Beyond them:</p><ul><li><p><code>polr</code>:</p><ul><li><p><em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>.</p></li>
+<li><p><em>Test of each term</em>: <code>"partial_chi2"</code>, <code>"partial_p"</code>.</p></li>
+<li><p><em>Collinearity</em>: <code>"vif"</code>.</p></li>
+</ul></li>
+<li><p><code>clm</code>:</p><ul><li><p><em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>.</p></li>
+<li><p><em>Collinearity</em>: <code>"vif"</code>.</p></li>
+</ul></li>
 <li><p><code>clmm</code>: <em>Collinearity</em>: <code>"vif"</code>.</p></li>
 </ul><p>A <code>df</code> given as a number fills <code>"df"</code> where the tests are z tests.
 The AME tokens give one effect per category, for an ordinal
@@ -216,7 +223,7 @@ The AME tokens give one effect per category, for an ordinal
 <dd><p>The rows shown by default:</p><ul><li><p><code>polr</code>, <code>clm</code>: <code>"nobs"</code>, <code>"pseudo_r2_mcfadden"</code>, <code>"aic"</code>.</p></li>
 <li><p><code>clmm</code>: <code>"nobs"</code>, <code>"n_groups"</code>, <code>"aic"</code>, <code>"bic"</code>.</p></li>
 </ul><p>The other tokens are on <a href="table_regression_tokens.html">table_regression_tokens</a>.
-See <em>Fit statistics</em>.</p></dd>
+See <a href="#sec-fit-statistics">Fit statistics</a>.</p></dd>
 
 <dt><code>nested</code></dt>
 <dd><ul><li><p><code>polr</code>, <code>clm</code>: <code>TRUE</code> accepted.</p></li>
@@ -245,7 +252,8 @@ rows are returned by
 <p><strong>Coefficient rows.</strong> One row per predictor coefficient, on the
 log-odds scale under the logit link. Under <code>exponentiate = TRUE</code> they
 are proportional odds ratios (logit), or hazard ratios of the grouped
-event under the cloglog link (see <code>exponentiate</code> below).</p>
+event under the cloglog link (see <a href="#par-exponentiate"><code>exponentiate</code></a>
+below).</p>
 <p><strong>Thresholds.</strong> The cut-points render as a <code>Thresholds</code> block, with B,
 SE, CI and p like the predictor rows (<code>show_thresholds</code>). They are
 reported on the log-odds scale and never exponentiated.</p>
@@ -256,14 +264,16 @@ reported on the log-odds scale and never exponentiated.</p>
 \(P(Y = k)\), for <code>polr</code> and <code>clm</code> fits and an ordinal
 <code><a href="https://rdrr.io/pkg/rms/man/lrm.html" class="external-link">rms::lrm</a></code>.</p>
 <p><strong>Fit statistics.</strong> By default, <code>n</code>, McFadden's pseudo-R-squared and
-<code>AIC</code>. See <em>R-squared of glm and categorical models</em> in
-<code><a href="table_regression.html">table_regression()</a></code>.</p>
+<code>AIC</code>. See
+<a href="table_regression.html#sec-r-squared-of-glm-and-categorical-models">R-squared of glm and categorical models</a>
+in <code><a href="table_regression.html">table_regression()</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals<a class="anchor" aria-label="anchor" href="#standard-errors-degrees-of-freedom-and-intervals"></a></h2>
 
 
-<p>The coefficients and thresholds are tested by Wald z. Cluster-robust
+<p><a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>
+The coefficients and thresholds are tested by Wald z. Cluster-robust
 variance is <code>"CR1"</code>, from <code><a href="https://zeileis.codeberg.page/sandwich/reference/vcovCL.html" class="external-link">sandwich::vcovCL()</a></code>: the CR0 sandwich scaled
 by \(G/(G-1)\), <code>G</code> the number of clusters, the one cluster
 estimator of these classes; <code>"CR0"</code>, <code>"CR2"</code> and <code>"CR3"</code> are refused
@@ -274,14 +284,16 @@ built for it.</p>
 <p>Hierarchical comparison (<code>nested = TRUE</code>). Nested <code>polr</code> or <code>clm</code> fits
 are compared by likelihood-ratio test, <code>c("lrt_change", "p_change")</code>;
 under <code>"CR1"</code> the change test is the Wald chi-square of the added
-coefficients on the robust matrix. See <em>Hierarchical (nested) model
-comparison</em> in <code><a href="table_regression.html">table_regression()</a></code>.</p>
+coefficients on the robust matrix. See
+<a href="table_regression.html#sec-hierarchical-nested-model-comparison">Hierarchical (nested) model comparison</a>
+in <code><a href="table_regression.html">table_regression()</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="fit-statistics">Fit statistics<a class="anchor" aria-label="anchor" href="#fit-statistics"></a></h2>
 
 
-<p><code>polr</code>, <code>clm</code> and an ordinal <code><a href="https://rdrr.io/pkg/rms/man/lrm.html" class="external-link">rms::lrm</a></code> default to
+<p><a id="sec-fit-statistics" style="scroll-margin-top: 5em"></a>
+<code>polr</code>, <code>clm</code> and an ordinal <code><a href="https://rdrr.io/pkg/rms/man/lrm.html" class="external-link">rms::lrm</a></code> default to
 <code>c("nobs", "pseudo_r2_mcfadden", "aic")</code>. <code>"nobs"</code> and the BIC
 follow the engine's
 <code><a href="https://rdrr.io/r/stats/nobs.html" class="external-link">stats::nobs()</a></code>, which for a weighted <code>polr</code> or <code>clm</code> fit is the sum of

@@ -80,7 +80,7 @@ inline(x, variable, level = NULL, column = NULL, model = NULL)
   equations `"outcome"` and `"selection"` of a selection model alone, in
   any case; beside another class, the identifier of the model and the
   equation, `"Heckman: outcome"`), so a call survives the language of
-  the table. See *Groups and models*.
+  the table. See [Groups and models](#sec-groups-and-models).
 
 ## Value
 

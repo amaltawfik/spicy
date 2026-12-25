@@ -253,8 +253,8 @@ review:</p>
 <code>na_values</code>/<code>na_range</code>, tagged NAs) count as
 missing here too: <code>N_valid</code>, <code>NAs</code>, and
 <code>N_distinct</code> all honor the declaration, consistently with the
-tabulation functions (see the “Declared missing values” section of
-<code><a href="../reference/freq.html">?freq</a></code>).</p>
+tabulation functions (see the <a href="../reference/freq.html#sec-declared-missing-values">“Declared
+missing values”</a> section of <code><a href="../reference/freq.html">?freq</a></code>).</p>
 <p>This is often enough to confirm that labels, factor levels, and
 missing values look correct before moving on to tabulations.</p>
 </div>
@@ -334,8 +334,8 @@ an integer or double vector <em>numeric</em>, a logical, character, or
 level of measurement comes from the declaration alone: a factor whose
 order was not declared with <code><a href="https://rdrr.io/r/base/factor.html" class="external-link">ordered()</a></code> is nominal. A
 labelled vector without value labels is <em>numeric</em> (or
-<em>text</em>), like one whose labels all mark missing codes (see
-below). The R class itself stays in the object.</p>
+<em>text</em>), like one whose labels all mark missing codes (<a href="#declared-missing-values">see below</a>). The R class itself stays
+in the object.</p>
 <div class="section level3">
 <h3 id="the-codebook-object">The codebook object<a class="anchor" aria-label="anchor" href="#the-codebook-object"></a>
 </h3>
@@ -381,18 +381,17 @@ values (<code>NA</code>) of each variable that has any:</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">11</span>       21 bmi_category NA            <span style="color: #BB0000;">NA</span>    FALSE               12       1        <span style="color: #BB0000;">NA</span></span></span></code></pre></div>
 <p>Numeric, text, and date variables have no category rows:
 <code>variables</code> summarizes them, and they appear in
-<code>values</code> only through their declared missing values (see
-below). An integer Likert item is numeric too: give it value labels, or
-make it a factor, to list its categories. A variable with more
-categories than <code>values</code> (100 by default), such as a list of
-country or occupation codes, lists its first 100 categories in their
-order, with their counts and percentages of the whole variable, then its
-declared and system missing values; <code>n_categories</code> in
-<code>variables</code> gives the total, and the PDF adds a row for the
-categories not listed, so that its table still adds up.
-<code>values = Inf</code> lists them all. Under the default
-<code>factor_levels = "all"</code>, unused levels count toward that
-limit, and they are listed with a count of 0.</p>
+<code>values</code> only through their declared missing values (<a href="#declared-missing-values">see below</a>). An integer Likert item
+is numeric too: give it value labels, or make it a factor, to list its
+categories. A variable with more categories than <code>values</code>
+(100 by default), such as a list of country or occupation codes, lists
+its first 100 categories in their order, with their counts and
+percentages of the whole variable, then its declared and system missing
+values; <code>n_categories</code> in <code>variables</code> gives the
+total, and the PDF adds a row for the categories not listed, so that its
+table still adds up. <code>values = Inf</code> lists them all. Under the
+default <code>factor_levels = "all"</code>, unused levels count toward
+that limit, and they are listed with a count of 0.</p>
 </div>
 <div class="section level3">
 <h3 id="title-subtitle-authors-and-notes">Title, subtitle, authors, and notes<a class="anchor" aria-label="anchor" href="#title-subtitle-authors-and-notes"></a>
@@ -453,9 +452,9 @@ for a French codebook. The labels of the data are never translated.</p>
 <code>NA</code>. Stata files carry extended missing values
 (<code>.a</code>, <code>.b</code>, …) instead, which haven reads as
 tagged <code>NA</code>s. <code><a href="../reference/code_book.html">code_book()</a></code> honors both
-declarations as the tabulation functions do (see the “Declared missing
-values” section of <code><a href="../reference/freq.html">?freq</a></code>): the declared codes count as
-missing, are listed in <code>values</code> with
+declarations as the tabulation functions do (see the <a href="../reference/freq.html#sec-declared-missing-values">“Declared
+missing values”</a> section of <code><a href="../reference/freq.html">?freq</a></code>): the declared codes
+count as missing, are listed in <code>values</code> with
 <code>declared_missing = TRUE</code>, and are summarized in the header
 with the variables that carry them.</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">

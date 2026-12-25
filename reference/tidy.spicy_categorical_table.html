@@ -123,7 +123,8 @@ table can be consumed by any downstream tidyverse-stats pipeline.</p>
     <p><code>tidy()</code> returns one row per <code>(variable x level x group)</code>, the groups
 of <code>by</code> and the <code>Total</code> margin included, with columns <code>variable</code> (the
 column name), <code>label</code> (the label the rows display for it, see
-<code>labels</code>), <code>level</code>, <code>.row_role</code> (the role of <code>level</code>: <code>"missing"</code> on
+<a href="table_categorical.html#par-labels"><code>labels</code></a>), <code>level</code>, <code>.row_role</code>
+(the role of <code>level</code>: <code>"missing"</code> on
 the row of missing values the table adds, <code>"total"</code> on the Total row
 of <code>total_row = TRUE</code>, <code>"level"</code> otherwise),
 <code>group</code> (<code>NA</code> without <code>by</code>), <code>.group_role</code> (the role of <code>group</code>:

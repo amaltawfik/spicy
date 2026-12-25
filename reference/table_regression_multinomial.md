@@ -45,8 +45,9 @@ the values they take for multinomial models are listed below.
   - `mblogit`: `"classical"` only.
 
   `cluster` has one entry per observation for `multinom` and one per
-  choice situation for `mlogit`. See *Standard errors, degrees of
-  freedom and intervals*.
+  choice situation for `mlogit`. See [Standard errors, degrees of
+  freedom and
+  intervals](#sec-standard-errors-degrees-of-freedom-and-intervals).
 
 - `ci_method`:
 
@@ -96,7 +97,7 @@ the values they take for multinomial models are listed below.
 
   The other tokens are on
   [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
-  See *Fit statistics*.
+  See [Fit statistics](#sec-fit-statistics).
 
 - `nested`:
 
@@ -110,7 +111,9 @@ the values they take for multinomial models are listed below.
   order. The AME-only group of the reference category, when shown, keeps
   its own name, and `FALSE` changes nothing, as there is no Outcome row
   to remove: the title names the outcome. In a stack, its panel takes an
-  Outcome row by the rule of *Outcome row* in
+  Outcome row by the rule of [Outcome
+  row](https://amaltawfik.github.io/spicy/reference/table_regression.html#sec-outcome-row)
+  in
   [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md),
   the label once, across its columns.
 
@@ -165,7 +168,7 @@ and its case-specific coefficients, each against the reference that the
 note names (`Reference alternative: <level>.`). The `n` row counts
 choice situations, not the rows of the long-format data.
 
-**Fit statistics.** See *Fit statistics* below.
+**Fit statistics.** See [Fit statistics](#sec-fit-statistics) below.
 
 ## Standard errors, degrees of freedom and intervals
 
@@ -181,8 +184,10 @@ matrix.
 
 A `multinom` or an `mblogit` fit defaults to
 `c("nobs", "pseudo_r2_mcfadden", "aic")`, an `mlogit` fit to
-`c("nobs", "aic")`, its `n` counting choice situations. See *R-squared
-of glm and categorical models* in
+`c("nobs", "aic")`, its `n` counting choice situations. See [R-squared
+of glm and categorical
+models](https://amaltawfik.github.io/spicy/reference/table_regression.html#sec-r-squared-of-glm-and-categorical-models)
+in
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
 
 ## What is refused, and why
@@ -207,7 +212,8 @@ of glm and categorical models* in
   (`dispersion =`), and the conditional logit models of
   [`mclogit::mclogit()`](https://melff.github.io/mclogit/reference/mclogit.html).
 
-- The AME columns for `mlogit` (see `show_columns` above).
+- The AME columns for `mlogit` (see [`show_columns`](#par-show_columns)
+  above).
 
 - `model_labels` for a single `multinom` or `mblogit` model,
   `ci_method = "profile"` and `standardized`.

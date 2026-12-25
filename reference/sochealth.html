@@ -149,7 +149,7 @@ missing values.</p></dd>
 <dd><p>Logical. Source of health information in the
 past 12 months: doctor or other health professional (<code>TRUE</code> =
 chosen). Missing for the 36 respondents who skipped the
-question; see <code>Details</code>.</p></dd>
+question; see <a href="#sec-details">Details</a>.</p></dd>
 
 <dt>info_pharmacist</dt>
 <dd><p>Logical. Source of health information:
@@ -216,7 +216,7 @@ of living (1–5 Likert scale). Contains missing values.</p></dd>
 <dd><p>Numeric. Survey design weight (range
 0.29–3.45); calibrated: <code>mean(weight)</code> is about 1 (0.997) and
 <code>sum(weight)</code> is 1196.5 for the 1200 rows. See
-<code>Details</code>.</p></dd>
+<a href="#sec-details">Details</a>.</p></dd>
 
 
 </dl></div>
@@ -233,7 +233,8 @@ multiple-response block (the five <code>info_*</code> items) with
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Every variable carries a <code>"label"</code> attribute (read by
+    <p><a id="sec-details" style="scroll-margin-top: 5em"></a>
+Every variable carries a <code>"label"</code> attribute (read by
 <code><a href="https://larmarange.github.io/labelled/reference/var_label.html" class="external-link">labelled::var_label()</a></code> and surfaced by <code><a href="varlist.html">varlist()</a></code> /
 <code><a href="code_book.html">code_book()</a></code>). The mix of factor types is deliberate: nominal
 factors (<code>sex</code>, <code>region</code>, ...) and ordered factors (<code>education</code>,

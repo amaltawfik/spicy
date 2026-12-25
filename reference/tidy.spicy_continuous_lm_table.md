@@ -56,7 +56,8 @@ outcomes:
 Standard broom columns: `variable`, `label`, `term`, `estimate_type`,
 `estimate`, `std.error`, `conf.low`, `conf.high`, `statistic`,
 `p.value`. The `variable` column carries the column name of the outcome;
-`label` carries the label the rows display for it (see `labels`).
+`label` carries the label the rows display for it (see
+[`labels`](https://amaltawfik.github.io/spicy/reference/table_continuous_lm.html#par-labels)).
 
 `glance()` returns one row per outcome with model-level statistics.
 Columns: `variable`, `label`, `predictor_type` (`"categorical"` or

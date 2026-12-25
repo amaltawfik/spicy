@@ -164,7 +164,8 @@ effect on fits without random effects.</p>
 <code>show_re = FALSE</code>.</p></dd>
 
 <dt><code>re_scale</code></dt>
-<dd><p><code>"sd"</code> (default) or <code>"variance"</code>. <code>"sd"</code> reports
+<dd><p><a id="par-re_scale" style="scroll-margin-top: 5em"></a>
+<code>"sd"</code> (default) or <code>"variance"</code>. <code>"sd"</code> reports
 the standard deviation \(\sigma\), in the units of the
 linear predictor (those of the outcome for a Gaussian model).
 <code>"variance"</code> reports \(\sigma^2\), in squared units.
@@ -219,7 +220,8 @@ journal that wants standard errors only. Display only:
 <dd><p><code>"none"</code> (default), <code>"lrt"</code> or <code>"rlrt"</code>. A per-term
 test of the variance components, which fills the p column of the
 random-effects rows. Both are likelihood-ratio tests; a Wald test of
-a variance is refused (see <em>What is refused, and why</em>).</p><ul><li><p><code>"lrt"</code>: likelihood-ratio test of each random term against
+a variance is refused (see
+<a href="#sec-what-is-refused-and-why">What is refused, and why</a>).</p><ul><li><p><code>"lrt"</code>: likelihood-ratio test of each random term against
 the model refitted without it (its variance and its covariances
 with the other terms of its bar), referred to the chi-bar-squared
 mixture <code>0.5 chi2(q-1) + 0.5 chi2(q)</code> (Self &amp; Liang 1987; Stram
@@ -249,7 +251,8 @@ table.</p></dd>
 <dt><code>re_ci</code></dt>
 <dd><p><code>"wald"</code> (default) or <code>"profile"</code>: the uncertainty of
 the random-effects rows of <code>lmer</code> and <code>glmer</code> fits.</p><ul><li><p><code>"wald"</code>: SE from the observed information (the Hessian
-of the deviance, see <code>re_scale</code>) and a Wald CI symmetric on the
+of the deviance, see <a href="#par-re_scale"><code>re_scale</code></a>) and a Wald CI
+symmetric on the
 log of the standard deviation, which stays above 0, and on
 \(\mathrm{atanh}(\rho)\) for a correlation. Wald
 can be optimistic near the boundary of a variance; <code>"profile"</code>
@@ -279,7 +282,8 @@ SE, gets its profile interval this way. lme4 does not profile a
 <code>glmer</code> whose scale is estimated (Gamma, inverse Gaussian): its
 rows keep no interval and a warning says so.</p></li>
 </ul><p><code>glmmTMB</code>, <code>lme</code> and <code>clmm</code> fits keep the intervals of their own
-engine under <code>"wald"</code> (see <code>re_scale</code>) and refuse <code>"profile"</code>.</p></dd>
+engine under <code>"wald"</code> (see <a href="#par-re_scale"><code>re_scale</code></a>) and refuse
+<code>"profile"</code>.</p></dd>
 
 
 </dl><p>The arguments shared with other classes take these values for mixed
@@ -290,8 +294,8 @@ models:</p><dl><dt><code>vcov</code>, <code>cluster</code></dt>
 <li><p><code>lme</code>: <code>"classical"</code>, <code>"CR0"</code> to <code>"CR3"</code>; <code>"classical"</code> only with contrasts other than the session's.</p></li>
 <li><p><code>mmrm</code>: <code>"classical"</code> only (the fit's own).</p></li>
 </ul><p>For <code>mmrm</code>, <code>"classical"</code> keeps the variance the fit was estimated
-with (its <code>vcov</code> argument) and takes no <code>cluster</code>. See <em>Standard
-errors, degrees of freedom and intervals</em>.</p></dd>
+with (its <code>vcov</code> argument) and takes no <code>cluster</code>. See
+<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>.</p></dd>
 
 <dt><code>ci_method</code></dt>
 <dd><p><code>"wald"</code> only.
@@ -311,7 +315,9 @@ refuse. The intervals of the random-effects rows are set by <code>re_ci</code>.<
 </ul><p><code>"refit"</code> refits the model on z-scored data with its random
 structure, the one approach that is well posed for a mixed model,
 since the marginal SD(y) has no unique decomposition across levels.
-The methods it replaces come with a <code>spicy_fallback</code> warning. The
+The outcome is z-scored for a Gaussian or Student model with the
+identity link; under any other family or link only the predictors
+are. The methods it replaces come with a <code>spicy_fallback</code> warning. The
 \(\beta\) rows take the reference distribution of their B
 rows, so B and \(\beta\) carry the same p-value, and a robust
 <code>vcov</code> is applied to the refit too. The variables of the fixed and
@@ -334,12 +340,37 @@ an ordinal <code>glmmTMB</code> fit has no scale, and the covariance of an
 </ul></dd>
 
 <dt><code>show_columns</code></dt>
-<dd><p>Every class of the page takes <code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>. Beyond them:</p><ul><li><p><code>lmerMod</code>: <em>Coefficient</em>: <code>"beta"</code>, <code>"df"</code> (lmerTest fit, or vcov CR0 to CR3 or kenward-roger). <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>, <code>"ame_df"</code> (lmerTest fit, or vcov CR0 to CR3 or kenward-roger). <em>Test of each term</em>: <code>"partial_f"</code> (vcov kenward-roger), <code>"partial_chi2"</code>, <code>"partial_p"</code>. <em>Collinearity</em>: <code>"vif"</code>.</p></li>
-<li><p><code>glmerMod</code>: <em>Coefficient</em>: <code>"beta"</code>. <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>. <em>Test of each term</em>: <code>"partial_chi2"</code>, <code>"partial_p"</code>. <em>Collinearity</em>: <code>"vif"</code>. <em>Sample</em>: <code>"n_events"</code> (binomial).</p></li>
-<li><p><code>glmmTMB</code>: <em>Coefficient</em>: <code>"beta"</code> (not the ordinal family). <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code> (these 4: not the ordinal family or a REML fit). <em>Test of each term</em>: <code>"partial_chi2"</code>, <code>"partial_p"</code>. <em>Collinearity</em>: <code>"vif"</code>. <em>Sample</em>: <code>"n_events"</code> (binomial).</p></li>
-<li><p><code>lme</code>: <em>Coefficient</em>: <code>"beta"</code>, <code>"df"</code>. <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>, <code>"ame_df"</code>. <em>Test of each term</em>: <code>"partial_chi2"</code>, <code>"partial_p"</code>. <em>Collinearity</em>: <code>"vif"</code>.</p></li>
-<li><p><code>gls</code>: <em>Coefficient</em>: <code>"df"</code>. <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>, <code>"ame_df"</code>. <em>Collinearity</em>: <code>"vif"</code>.</p></li>
-<li><p><code>mmrm</code>: <em>Coefficient</em>: <code>"df"</code>. <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>, <code>"ame_df"</code>. <em>Test of each term</em>: <code>"partial_chi2"</code>, <code>"partial_p"</code>. <em>Collinearity</em>: <code>"vif"</code>.</p></li>
+<dd><p>Every class of the page takes <code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>. Beyond them:</p><ul><li><p><code>lmerMod</code>:</p><ul><li><p><em>Coefficient</em>: <code>"beta"</code>, <code>"df"</code> (lmerTest fit, or vcov CR0 to CR3 or kenward-roger).</p></li>
+<li><p><em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>, <code>"ame_df"</code> (lmerTest fit, or vcov CR0 to CR3 or kenward-roger).</p></li>
+<li><p><em>Test of each term</em>: <code>"partial_f"</code> (vcov kenward-roger), <code>"partial_chi2"</code>, <code>"partial_p"</code>.</p></li>
+<li><p><em>Collinearity</em>: <code>"vif"</code>.</p></li>
+</ul></li>
+<li><p><code>glmerMod</code>:</p><ul><li><p><em>Coefficient</em>: <code>"beta"</code>.</p></li>
+<li><p><em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>.</p></li>
+<li><p><em>Test of each term</em>: <code>"partial_chi2"</code>, <code>"partial_p"</code>.</p></li>
+<li><p><em>Collinearity</em>: <code>"vif"</code>.</p></li>
+<li><p><em>Sample</em>: <code>"n_events"</code> (binomial).</p></li>
+</ul></li>
+<li><p><code>glmmTMB</code>:</p><ul><li><p><em>Coefficient</em>: <code>"beta"</code> (not the ordinal family).</p></li>
+<li><p><em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code> (these 4: not the ordinal family or a REML fit).</p></li>
+<li><p><em>Test of each term</em>: <code>"partial_chi2"</code>, <code>"partial_p"</code>.</p></li>
+<li><p><em>Collinearity</em>: <code>"vif"</code>.</p></li>
+<li><p><em>Sample</em>: <code>"n_events"</code> (binomial).</p></li>
+</ul></li>
+<li><p><code>lme</code>:</p><ul><li><p><em>Coefficient</em>: <code>"beta"</code>, <code>"df"</code>.</p></li>
+<li><p><em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>, <code>"ame_df"</code>.</p></li>
+<li><p><em>Test of each term</em>: <code>"partial_chi2"</code>, <code>"partial_p"</code>.</p></li>
+<li><p><em>Collinearity</em>: <code>"vif"</code>.</p></li>
+</ul></li>
+<li><p><code>gls</code>:</p><ul><li><p><em>Coefficient</em>: <code>"df"</code>.</p></li>
+<li><p><em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>, <code>"ame_df"</code>.</p></li>
+<li><p><em>Collinearity</em>: <code>"vif"</code>.</p></li>
+</ul></li>
+<li><p><code>mmrm</code>:</p><ul><li><p><em>Coefficient</em>: <code>"df"</code>.</p></li>
+<li><p><em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>, <code>"ame_df"</code>.</p></li>
+<li><p><em>Test of each term</em>: <code>"partial_chi2"</code>, <code>"partial_p"</code>.</p></li>
+<li><p><em>Collinearity</em>: <code>"vif"</code>.</p></li>
+</ul></li>
 </ul><p>A <code>df</code> given as a number fills <code>"df"</code> where the tests are z tests.
 <code>"partial_chi2"</code> is the Wald chi-square of each term, Type II by
 default and Type III under <code>partial_type = "III"</code> (the type SAS PROC
@@ -364,7 +395,7 @@ ordinal family.</p></dd>
 </ul><p>The other tokens are on <a href="table_regression_tokens.html">table_regression_tokens</a>.
 Four tokens belong to this family: <code>"n_groups"</code> (also used by GEE and
 <code>fixest</code> fits), <code>"icc"</code>, <code>"r2_marginal"</code> and <code>"r2_conditional"</code>. See
-<em>Fit statistics</em>.</p></dd>
+<a href="#sec-fit-statistics">Fit statistics</a>.</p></dd>
 
 <dt><code>nested</code></dt>
 <dd><ul><li><p><code>lmerMod</code>, <code>glmerMod</code>: <code>TRUE</code> accepted.</p></li>
@@ -417,13 +448,15 @@ components render as further blocks, described in
 correlations carry a <code>::cor</code> suffix.</p>
 <p><strong>Fit statistics.</strong> By default, <code>n</code>, one <code>Groups (&lt;group&gt;)</code> row per grouping
 factor (<code>"n_groups"</code>), the <code>ICC</code>, the marginal and conditional
-R-squared, <code>AIC</code> and <code>BIC</code>; see <em>Fit statistics</em> below.</p>
+R-squared, <code>AIC</code> and <code>BIC</code>; see <a href="#sec-fit-statistics">Fit statistics</a>
+below.</p>
     </div>
     <div class="section level2">
     <h2 id="standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals<a class="anchor" aria-label="anchor" href="#standard-errors-degrees-of-freedom-and-intervals"></a></h2>
 
 
-<p>The fixed effects are tested as each engine tests them:</p><ul><li><p>A fit of <code><a href="https://rdrr.io/pkg/lmerTest/man/lmer.html" class="external-link">lmerTest::lmer()</a></code>: t with Satterthwaite degrees of
+<p><a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>
+The fixed effects are tested as each engine tests them:</p><ul><li><p>A fit of <code><a href="https://rdrr.io/pkg/lmerTest/man/lmer.html" class="external-link">lmerTest::lmer()</a></code>: t with Satterthwaite degrees of
 freedom.</p></li>
 <li><p>A plain <code><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lme4::lmer()</a></code> fit: Wald z. A message, once per
 session, suggests refitting with <code><a href="https://rdrr.io/pkg/lmerTest/man/lmer.html" class="external-link">lmerTest::lmer()</a></code>; the note names
@@ -560,14 +593,15 @@ Under <code>"CR0"</code> to <code>"CR3"</code>, <code>lmer</code> and <code>lme<
 test of <code><a href="http://jepusto.github.io/clubSandwich/reference/Wald_test.html" class="external-link">clubSandwich::Wald_test()</a></code>; under <code>"CR0"</code> and <code>"CR1"</code>, a
 <code>glmmTMB</code> hierarchy uses a Wald chi-square; under <code>"kenward-roger"</code>, an
 <code>lmer</code> hierarchy uses the F of <code><a href="https://rdrr.io/pkg/pbkrtest/man/kr__modcomp.html" class="external-link">pbkrtest::KRmodcomp()</a></code>. See
-<em>Hierarchical (nested)
-model comparison</em> in <code><a href="table_regression.html">table_regression()</a></code>.</p>
+<a href="table_regression.html#sec-hierarchical-nested-model-comparison">Hierarchical (nested) model comparison</a>
+in <code><a href="table_regression.html">table_regression()</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="fit-statistics">Fit statistics<a class="anchor" aria-label="anchor" href="#fit-statistics"></a></h2>
 
 
-<p>By default, <code>c("nobs", "n_groups", "icc", "r2_marginal", "r2_conditional", "aic", "bic")</code>, for
+<p><a id="sec-fit-statistics" style="scroll-margin-top: 5em"></a>
+By default, <code>c("nobs", "n_groups", "icc", "r2_marginal", "r2_conditional", "aic", "bic")</code>, for
 <code>lmer</code>, <code>glmer</code>, <code>glmmTMB</code>, <code>lme</code> and <code>clmm</code> fits. A row of the default that no model of the table fills
 is left out. A token named in the call that no model fills is refused.
 A
@@ -657,6 +691,7 @@ error points to <code>"r2_marginal"</code> and <code>"r2_conditional"</code>.</p
     <h2 id="what-is-refused-and-why">What is refused, and why<a class="anchor" aria-label="anchor" href="#what-is-refused-and-why"></a></h2>
 
 
+<p><a id="sec-what-is-refused-and-why" style="scroll-margin-top: 5em"></a></p>
 <ul><li><p><code>HC*</code>, <code>"bootstrap"</code> and <code>"jackknife"</code> for every mixed engine:
 these estimators assume independent observations or refit <code>lm</code> and
 <code>glm</code>, and the random effects exist to model the dependence.</p></li>

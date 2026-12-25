@@ -15,7 +15,8 @@ models of stats::glm() and its relatives are on table_regression_glm.
 Robust regression by M- and MM-estimation, which resists outlying
 observations, is on this page. The robust standard errors of an lm
 fit are the vcov argument, and those of an lm_robust fit are chosen
-at the fit (see Robust standard errors of estimatr). Other models have
+at the fit (see Robust standard errors of estimatr).
+Other models have
 their own pages: instrumental variables (table_regression_iv),
 quantile regression (table_regression_quantile), panel and
 fixed-effects models (table_regression_panel) and tobit models
@@ -29,7 +30,8 @@ models of stats::glm() and its relatives are on table_regression_glm.
 Robust regression by M- and MM-estimation, which resists outlying
 observations, is on this page. The robust standard errors of an lm
 fit are the vcov argument, and those of an lm_robust fit are chosen
-at the fit (see Robust standard errors of estimatr). Other models have
+at the fit (see Robust standard errors of estimatr).
+Other models have
 their own pages: instrumental variables (table_regression_iv),
 quantile regression (table_regression_quantile), panel and
 fixed-effects models (table_regression_panel) and tobit models
@@ -115,7 +117,8 @@ models of <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link"
 <p>Robust regression by M- and MM-estimation, which resists outlying
 observations, is on this page. The robust standard errors of an <code>lm</code>
 fit are the <code>vcov</code> argument, and those of an <code>lm_robust</code> fit are chosen
-at the fit (see <em>Robust standard errors of estimatr</em>). Other models have
+at the fit (see <a href="#sec-robust-standard-errors-of-estimatr">Robust standard errors of estimatr</a>).
+Other models have
 their own pages: instrumental variables (<a href="table_regression_iv.html">table_regression_iv</a>),
 quantile regression (<a href="table_regression_quantile.html">table_regression_quantile</a>), panel and
 fixed-effects models (<a href="table_regression_panel.html">table_regression_panel</a>) and tobit models
@@ -154,8 +157,8 @@ models are listed below.</p>
 <li><p><code>rlm</code>, <code>lmrob</code>: <code>"classical"</code> only.</p></li>
 <li><p><code>ols</code>: <code>"classical"</code>, <code>"CR0"</code>; <code>"classical"</code> only without x = TRUE, y = TRUE.</p></li>
 <li><p><code>lm_robust</code>: <code>"classical"</code> only (the fit's own).</p></li>
-</ul><p><code>"classical"</code> alone is the variance of the fit. See <em>Standard errors,
-degrees of freedom and intervals</em>.</p></dd>
+</ul><p><code>"classical"</code> alone is the variance of the fit. See
+<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>.</p></dd>
 
 <dt><code>ci_method</code></dt>
 <dd><ul><li><p><code>lm</code>: <code>"wald"</code>, <code>"boot_percentile"</code> (vcov bootstrap).</p></li>
@@ -173,7 +176,8 @@ degrees of freedom and intervals</em>.</p></dd>
 <dd><ul><li><p><code>lm</code>: <code>"refit"</code>, <code>"posthoc"</code>, <code>"basic"</code>, <code>"smart"</code>.</p></li>
 <li><p><code>rlm</code>, <code>lmrob</code>, <code>ols</code>, <code>lm_robust</code>: refused.</p></li>
 </ul><p><code>"pseudo"</code> is refused (<code>spicy_invalid_input</code>): it rests on the link
-of a generalized linear model. See <em>Standardized coefficients</em> in
+of a generalized linear model. See
+<a href="table_regression.html#sec-standardized-coefficients">Standardized coefficients</a> in
 <code><a href="table_regression.html">table_regression()</a></code>.</p></dd>
 
 <dt><code>exponentiate</code></dt>
@@ -183,9 +187,19 @@ table that also holds a logit model, <code>TRUE</code> applies to the logit
 alone.</p></dd>
 
 <dt><code>show_columns</code></dt>
-<dd><p>Every class of the page takes <code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>. Beyond them:</p><ul><li><p><code>lm</code>: <em>Coefficient</em>: <code>"beta"</code>, <code>"df"</code>. <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>, <code>"ame_df"</code>. <em>Test of each term</em>: <code>"partial_f"</code>, <code>"partial_p"</code>. <em>Effect size of each term</em>: <code>"partial_f2"</code>, <code>"partial_f2_ci"</code>, <code>"partial_eta2"</code>, <code>"partial_eta2_ci"</code>, <code>"partial_omega2"</code>, <code>"partial_omega2_ci"</code>. <em>Collinearity</em>: <code>"vif"</code>.</p></li>
-<li><p><code>rlm</code>: <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>. <em>Collinearity</em>: <code>"vif"</code>.</p></li>
-<li><p><code>lmrob</code>, <code>ols</code>, <code>lm_robust</code>: <em>Coefficient</em>: <code>"df"</code>. <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>, <code>"ame_df"</code>. <em>Collinearity</em>: <code>"vif"</code>.</p></li>
+<dd><p>Every class of the page takes <code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>. Beyond them:</p><ul><li><p><code>lm</code>:</p><ul><li><p><em>Coefficient</em>: <code>"beta"</code>, <code>"df"</code>.</p></li>
+<li><p><em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>, <code>"ame_df"</code>.</p></li>
+<li><p><em>Test of each term</em>: <code>"partial_f"</code>, <code>"partial_p"</code>.</p></li>
+<li><p><em>Effect size of each term</em>: <code>"partial_f2"</code>, <code>"partial_f2_ci"</code>, <code>"partial_eta2"</code>, <code>"partial_eta2_ci"</code>, <code>"partial_omega2"</code>, <code>"partial_omega2_ci"</code>.</p></li>
+<li><p><em>Collinearity</em>: <code>"vif"</code>.</p></li>
+</ul></li>
+<li><p><code>rlm</code>:</p><ul><li><p><em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>.</p></li>
+<li><p><em>Collinearity</em>: <code>"vif"</code>.</p></li>
+</ul></li>
+<li><p><code>lmrob</code>, <code>ols</code>, <code>lm_robust</code>:</p><ul><li><p><em>Coefficient</em>: <code>"df"</code>.</p></li>
+<li><p><em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>, <code>"ame_df"</code>.</p></li>
+<li><p><em>Collinearity</em>: <code>"vif"</code>.</p></li>
+</ul></li>
 </ul><p>A <code>df</code> given as a number fills <code>"df"</code> where the tests are z tests.</p></dd>
 
 <dt><code>show_fit_stats</code></dt>
@@ -195,12 +209,12 @@ alone.</p></dd>
 <li><p><code>ols</code>: <code>"nobs"</code>, <code>"r2"</code>.</p></li>
 <li><p><code>lm_robust</code>: <code>"fixed_effects"</code> (with fixed_effects =), <code>"nobs"</code>, <code>"r2"</code>, <code>"adj_r2"</code>.</p></li>
 </ul><p>The other tokens are on <a href="table_regression_tokens.html">table_regression_tokens</a>.
-See <em>Fit statistics</em>.</p></dd>
+See <a href="#sec-fit-statistics">Fit statistics</a>.</p></dd>
 
 <dt><code>nested</code></dt>
 <dd><ul><li><p><code>lm</code>, <code>ols</code>: <code>TRUE</code> accepted.</p></li>
 <li><p><code>rlm</code>, <code>lmrob</code>, <code>lm_robust</code>: refused.</p></li>
-</ul><p>See <em>Hierarchical comparison</em>.</p></dd>
+</ul><p>See <a href="#sec-hierarchical-comparison">Hierarchical comparison</a>.</p></dd>
 
 
 </dl></div>
@@ -219,8 +233,10 @@ of <code>vcov</code> the class accepts. The same rows are returned by
 
 <p><strong>Coefficient rows.</strong> One row per coefficient, in the unit of the
 outcome. A factor, a character or a logical predictor has a header row,
-its reference level and one row per other level (see <code>factor_layout</code>
-and <code>reference_style</code> in <code><a href="table_regression.html">table_regression()</a></code>). An ordered factor under
+its reference level and one row per other level (see
+<a href="table_regression.html#par-factor_layout"><code>factor_layout</code></a>
+and <a href="table_regression.html#par-reference_style"><code>reference_style</code></a> in
+<code><a href="table_regression.html">table_regression()</a></code>). An ordered factor under
 R's default contrasts shows its polynomial trends (<code>.L</code>, <code>.Q</code>), and
 the note says so.</p>
 <p><strong>Term tests</strong> (<code>lm</code>). <code>"partial_f"</code> tests each term as a whole, with
@@ -236,13 +252,14 @@ one effect per variable. An ordered factor has one AME per level against
 the first, beside its trends.</p>
 <p><strong>Collinearity.</strong> <code>"vif"</code> gives the variance inflation factor of each
 term, whatever <code>vcov</code>. See <a href="table_regression_tokens.html">table_regression_tokens</a>.</p>
-<p><strong>Fit statistics.</strong> See <em>Fit statistics</em> below.</p>
+<p><strong>Fit statistics.</strong> See <a href="#sec-fit-statistics">Fit statistics</a> below.</p>
     </div>
     <div class="section level2">
     <h2 id="standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals<a class="anchor" aria-label="anchor" href="#standard-errors-degrees-of-freedom-and-intervals"></a></h2>
 
 
-<p>The B and the AME of an <code>lm</code> share the same reference distribution:</p><ul><li><p><code>"classical"</code> and <code>"HC0"</code> to <code>"HC5"</code>: t on the residual degrees
+<p><a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>
+The B and the AME of an <code>lm</code> share the same reference distribution:</p><ul><li><p><code>"classical"</code> and <code>"HC0"</code> to <code>"HC5"</code>: t on the residual degrees
 of freedom.</p></li>
 <li><p><code>"CR0"</code> to <code>"CR3"</code>: t with Satterthwaite-corrected df, for the B
 by <code><a href="http://jepusto.github.io/clubSandwich/reference/coef_test.html" class="external-link">clubSandwich::coef_test()</a></code> (Pustejovsky &amp; Tipton 2018). The AME
@@ -267,18 +284,21 @@ and <a href="table_regression_panel.html">table_regression_panel</a>).</p>
     <h2 id="hierarchical-comparison">Hierarchical comparison<a class="anchor" aria-label="anchor" href="#hierarchical-comparison"></a></h2>
 
 
-<p><code>nested = TRUE</code> adds the change in \(R^2\), the F test of the
+<p><a id="sec-hierarchical-comparison" style="scroll-margin-top: 5em"></a>
+<code>nested = TRUE</code> adds the change in \(R^2\), the F test of the
 added terms and its p-value for a sequence of <code>lm</code> or <code>ols</code> fits. Under a
 robust or resampled <code>vcov</code> the test is the Wald test of the added
 coefficients on that matrix. A sequence that holds an <code>rlm</code>, an <code>lmrob</code>
-or an <code>lm_robust</code> fit is refused. See <em>Hierarchical (nested) model
-comparison</em> in <code><a href="table_regression.html">table_regression()</a></code>.</p>
+or an <code>lm_robust</code> fit is refused. See
+<a href="table_regression.html#sec-hierarchical-nested-model-comparison">Hierarchical (nested) model comparison</a>
+in <code><a href="table_regression.html">table_regression()</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="fit-statistics">Fit statistics<a class="anchor" aria-label="anchor" href="#fit-statistics"></a></h2>
 
 
-<p>By default <code>lm</code> shows
+<p><a id="sec-fit-statistics" style="scroll-margin-top: 5em"></a>
+By default <code>lm</code> shows
 <code>c("nobs", "r2", "adj_r2")</code>, <code>ols</code>
 <code>c("nobs", "r2")</code>, <code>lm_robust</code>
 <code>c("nobs", "r2", "adj_r2")</code>, <code>lmrob</code>
@@ -292,7 +312,8 @@ class is on <a href="table_regression_tokens.html">table_regression_tokens</a>.<
     <h2 id="robust-standard-errors-of-estimatr">Robust standard errors of estimatr<a class="anchor" aria-label="anchor" href="#robust-standard-errors-of-estimatr"></a></h2>
 
 
-<p>An <code><a href="https://declaredesign.org/r/estimatr/reference/lm_robust.html" class="external-link">estimatr::lm_robust()</a></code> fit is a least-squares fit that carries the
+<p><a id="sec-robust-standard-errors-of-estimatr" style="scroll-margin-top: 5em"></a>
+An <code><a href="https://declaredesign.org/r/estimatr/reference/lm_robust.html" class="external-link">estimatr::lm_robust()</a></code> fit is a least-squares fit that carries the
 variance it was computed with, estimatr's <code>se_type =</code>, and spicy never
 overwrites it: the table reports it unchanged. A <code>vcov</code> request other
 than <code>"classical"</code> is refused. Set the estimator through estimatr

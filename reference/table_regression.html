@@ -215,13 +215,16 @@ Gamma / inverse.gaussian / quasi families with any link.</p>
 <dl><dt id="arg-models">models<a class="anchor" aria-label="anchor" href="#arg-models"></a></dt>
 <dd><p>A fitted model object, or a list of such fits, named or
 unnamed. The classes may be mixed. A single fit is read as a list of
-one. The supported classes are on the family pages (see <em>Pages by
-model family</em>) and in <code><a href="table_regression_models.html">table_regression_models()</a></code>. Unless <code>fallback</code> is
+one. The supported classes are on the family pages (see
+<a href="#sec-pages-by-model-family">Pages by model family</a>)
+and in <code><a href="table_regression_models.html">table_regression_models()</a></code>. Unless <code>fallback</code> is
 set, a class that is not listed there raises <code>spicy_unsupported</code>, and a
-subclass that is refused raises <code>spicy_unsupported_class</code> (see <em>Classes
-without a table of their own</em>). A model fitted on
-multiply imputed data (<code>with(imp, lm(y ~ x))</code>) is pooled: see <em>Models
-fitted on imputed data</em>. Raw data with a formula is not accepted: the
+subclass that is refused raises <code>spicy_unsupported_class</code> (see
+<a href="#sec-classes-without-a-table-of-their-own">Classes without a table of their own</a>).
+A model fitted on
+multiply imputed data (<code>with(imp, lm(y ~ x))</code>) is pooled: see
+<a href="#sec-models-fitted-on-imputed-data">Models fitted on imputed data</a>.
+Raw data with a formula is not accepted: the
 table takes fits only.</p></dd>
 
 
@@ -240,8 +243,9 @@ every model, or a list with one string per model. Default
 <li><p><code>"nid"</code>, <code>"iid"</code>, <code>"ker"</code> and <code>"rank"</code>: quantile regression.</p></li>
 </ul><p>With <code>nested = TRUE</code>, the change test of each pair uses the same
 estimator. The values a model accepts are on its family page (see
-<em>Pages by model family</em>) and in <code><a href="table_regression_models.html">table_regression_models()</a></code>. See
-<em>Inference and standard errors</em>.</p></dd>
+<a href="#sec-pages-by-model-family">Pages by model family</a>)
+and in <code><a href="table_regression_models.html">table_regression_models()</a></code>. See
+<a href="#sec-inference-and-standard-errors">Inference and standard errors</a>.</p></dd>
 
 
 <dt id="arg-cluster">cluster<a class="anchor" aria-label="anchor" href="#arg-cluster"></a></dt>
@@ -253,8 +257,9 @@ estimator. The values a model accepts are on its family page (see
 <code>df$region</code>, <code>interaction(df$region, df$year)</code>, ...</p></li>
 </ul><p>For several models, pass a list of one form per model (mix-and-match
 allowed). A bare unquoted name (<code>cluster = region</code>) is not column
-selection. What a model accepts is on its family page (see <em>Pages by
-model family</em>). See <em>How to specify <code>cluster</code></em>.</p></dd>
+selection. What a model accepts is on its family page (see
+<a href="#sec-pages-by-model-family">Pages by model family</a>). See
+<a href="#sec-how-to-specify-cluster">How to specify <code>cluster</code></a>.</p></dd>
 
 
 <dt id="arg-ci-level">ci_level<a class="anchor" aria-label="anchor" href="#arg-ci-level"></a></dt>
@@ -274,8 +279,9 @@ model.</p></li>
 </ul><p>Under <code>"profile"</code> and <code>"boot_percentile"</code>, only the CI bounds change:
 the estimate, SE, statistic and p-value remain Wald. A method that is
 not defined for a model raises <code>spicy_invalid_input</code>. The values a model
-accepts are on its family page (see <em>Pages by model family</em>). See
-<em>Confidence intervals</em>.</p></dd>
+accepts are on its family page (see
+<a href="#sec-pages-by-model-family">Pages by model family</a>). See
+<a href="#sec-confidence-intervals">Confidence intervals</a>.</p></dd>
 
 
 <dt id="arg-df">df<a class="anchor" aria-label="anchor" href="#arg-df"></a></dt>
@@ -292,8 +298,9 @@ list leaves a model at its default. <code>df</code> changes the distribution,
 never the standard errors: the p-values and the intervals are
 recomputed. A value that a model does not take is an error of class
 <code>spicy_unsupported</code>. The values a model accepts are on its family page
-(see <em>Pages by model family</em>) and in <code><a href="table_regression_models.html">table_regression_models()</a></code>. See
-<em>Reference distribution of the tests</em>.</p></dd>
+(see <a href="#sec-pages-by-model-family">Pages by model family</a>)
+and in <code><a href="table_regression_models.html">table_regression_models()</a></code>. See
+<a href="#sec-reference-distribution-of-the-tests">Reference distribution of the tests</a>.</p></dd>
 
 
 <dt id="arg-boot-n">boot_n<a class="anchor" aria-label="anchor" href="#arg-boot-n"></a></dt>
@@ -309,13 +316,15 @@ warning (class <code>spicy_ignored_arg</code>).</p></dd>
 
 
 <dt id="arg-tau">tau<a class="anchor" aria-label="anchor" href="#arg-tau"></a></dt>
-<dd><p>Survival models only: the RMST horizon of the <code>"rmst"</code>
+<dd><p><a id="par-tau" style="scroll-margin-top: 5em"></a>
+Survival models only: the RMST horizon of the <code>"rmst"</code>
 columns, a positive time or <code>"minmax"</code>, with no default. See
 <a href="table_regression_survival.html">table_regression_survival</a>.</p></dd>
 
 
 <dt id="arg-at-time">at_time<a class="anchor" aria-label="anchor" href="#arg-at-time"></a></dt>
-<dd><p>Survival models only: the landmark time of the
+<dd><p><a id="par-at_time" style="scroll-margin-top: 5em"></a>
+Survival models only: the landmark time of the
 <code>"risk_diff"</code> columns, a positive time, with no default. See
 <a href="table_regression_survival.html">table_regression_survival</a>.</p></dd>
 
@@ -333,8 +342,8 @@ deviations, binary inputs left unscaled (Gelman 2008).</p></li>
 <code>glm</code> fits (Menard 2011).</p></li>
 </ul><p>A class without standardized coefficients raises
 <code>spicy_unsupported_standardized</code>. The values a model accepts are on its
-family page (see <em>Pages by model family</em>). See <em>Standardized
-coefficients</em>.</p></dd>
+family page (see <a href="#sec-pages-by-model-family">Pages by model family</a>). See
+<a href="#sec-standardized-coefficients">Standardized coefficients</a>.</p></dd>
 
 
 <dt id="arg-exponentiate">exponentiate<a class="anchor" aria-label="anchor" href="#arg-exponentiate"></a></dt>
@@ -352,12 +361,15 @@ model: <code>exponentiate = c(FALSE, TRUE)</code> shows the coefficients of the
 first model and the odds ratios of the second.
 <code><a href="table_regression_uv.html">table_regression_uv()</a></code> and <code><a href="table_regression_outcomes.html">table_regression_outcomes()</a></code> take a single
 value. The statistic and the p-value stay on the scale of the link.
-What a model shows is on its family page (see <em>Pages by model family</em>)
-and in <code><a href="table_regression_models.html">table_regression_models()</a></code>. See <em>Exponentiated coefficients</em>.</p></dd>
+What a model shows is on its family page (see
+<a href="#sec-pages-by-model-family">Pages by model family</a>)
+and in <code><a href="table_regression_models.html">table_regression_models()</a></code>. See
+<a href="#sec-exponentiated-coefficients">Exponentiated coefficients</a>.</p></dd>
 
 
 <dt id="arg-ame-type">ame_type<a class="anchor" aria-label="anchor" href="#arg-ame-type"></a></dt>
-<dd><p>The quantity the AME columns report for a continuous
+<dd><p><a id="par-ame_type" style="scroll-margin-top: 5em"></a>
+The quantity the AME columns report for a continuous
 predictor. One of:</p><ul><li><p><code>"slope"</code> (default): the average slope dY/dX, the derivative of the
 prediction averaged over the observations.</p></li>
 <li><p><code>"unit"</code>: the average change in the prediction when the predictor
@@ -366,8 +378,10 @@ rises by one unit from each observation's own value.</p></li>
 </ul><p>Categorical, logical and 0/1 predictors are contrasts with their
 reference level under every value. The table note names the quantity.
 Ignored, with a warning, when no AME column is shown. The models that
-have an AME are on their family pages (see <em>Pages by model family</em>) and
-in <code><a href="table_regression_models.html">table_regression_models()</a></code>. See <em>Average marginal effects</em>.</p></dd>
+have an AME are on their family pages (see
+<a href="#sec-pages-by-model-family">Pages by model family</a>) and
+in <code><a href="table_regression_models.html">table_regression_models()</a></code>. See
+<a href="#sec-average-marginal-effects">Average marginal effects</a>.</p></dd>
 
 
 <dt id="arg-ame-re">ame_re<a class="anchor" aria-label="anchor" href="#arg-ame-re"></a></dt>
@@ -398,8 +412,9 @@ average of the levels of the factors it interacts with.</p></li>
 </ul><p>The two give the same test for a term contained in no interaction. The
 note ends the definition of each partial statistic with "(Type II)" or
 "(Type III)". Ignored, with a warning, when no partial column is shown.
-The partial columns a model accepts are on its family page (see <em>Pages
-by model family</em>). See <em>Term-level tests</em>.</p></dd>
+The partial columns a model accepts are on its family page (see
+<a href="#sec-pages-by-model-family">Pages by model family</a>).
+See <a href="#sec-term-level-tests">Term-level tests</a>.</p></dd>
 
 
 <dt id="arg-p-adjust">p_adjust<a class="anchor" aria-label="anchor" href="#arg-p-adjust"></a></dt>
@@ -412,7 +427,8 @@ column of <code>show_columns</code> shows it beside the unadjusted one instead
 (<code>show_columns = c("b", "ci", "p", "p_adj")</code>), and the stars follow the
 adjusted value. The note gives the method and the size of the family.
 A family that spans several tables is adjusted by <code><a href="p_adjust_tables.html">p_adjust_tables()</a></code>.
-See <em>Multiple-comparison adjustment</em> for the family and for when an
+See <a href="#sec-multiple-comparison-adjustment">Multiple-comparison adjustment</a>
+for the family and for when an
 adjustment is appropriate.</p></dd>
 
 
@@ -444,7 +460,7 @@ and the test of a term <code>"partial_p"</code>. Under the default, a <code>"se"
 <code>"ci"</code> or <code>"p"</code> column that no model of the table fills is left out.
 Asked for by name, it is shown. Each token is defined on
 <a href="table_regression_tokens.html">table_regression_tokens</a>. The tokens a model accepts are on its family
-page (see <em>Pages by model family</em>).</p></dd>
+page (see <a href="#sec-pages-by-model-family">Pages by model family</a>).</p></dd>
 
 
 <dt id="arg-column-labels">column_labels<a class="anchor" aria-label="anchor" href="#arg-column-labels"></a></dt>
@@ -471,7 +487,8 @@ by a warning (<code>spicy_no_match</code>), which lists the names of the terms.
 The intercept, the thresholds and the
 random effects are exempt. Mutually exclusive with <code>drop</code>. Filtering is
 a display choice: <code>p_adjust</code> runs against the full coefficient family
-before filtering. Default <code>NULL</code> (no filter). See <em>Names of the terms</em>.</p></dd>
+before filtering. Default <code>NULL</code> (no filter). See
+<a href="#sec-names-of-the-terms">Names of the terms</a>.</p></dd>
 
 
 <dt id="arg-drop">drop<a class="anchor" aria-label="anchor" href="#arg-drop"></a></dt>
@@ -489,7 +506,7 @@ takes the place of the first), then the other terms, in the order of
 the model. <code>intercept_position</code> places the intercept. <code>order</code> runs after
 <code>keep</code> and <code>drop</code> and changes neither. A pattern that selects no term
 gives the warning of <code>keep</code>. Default <code>NULL</code> (the order of the model). See
-<em>Names of the terms</em>.</p></dd>
+<a href="#sec-names-of-the-terms">Names of the terms</a>.</p></dd>
 
 
 <dt id="arg-show-intercept">show_intercept<a class="anchor" aria-label="anchor" href="#arg-show-intercept"></a></dt>
@@ -523,17 +540,19 @@ intercept just above the fit-stats footer). Ignored when
 
 
 <dt id="arg-factor-layout">factor_layout<a class="anchor" aria-label="anchor" href="#arg-factor-layout"></a></dt>
-<dd><p>Layout of the categorical predictors (<code>factor</code>,
+<dd><p><a id="par-factor_layout" style="scroll-margin-top: 5em"></a>
+Layout of the categorical predictors (<code>factor</code>,
 <code>ordered</code>, <code>character</code> or <code>logical</code>) and of the terms of several
 columns (<code><a href="https://rdrr.io/r/stats/poly.html" class="external-link">poly()</a></code>, <code><a href="https://rdrr.io/r/splines/ns.html" class="external-link">splines::ns()</a></code>, ...). One of:</p><ul><li><p><code>"grouped"</code> (default): the variable name on a header row
 (<code>education:</code>), each level on an indented row below. APA convention.</p></li>
 <li><p><code>"flat"</code>: one row per non-reference dummy, in the
 <code>&lt;variable&gt;&lt;level&gt;</code> form (<code>educationUpper</code>). Econometrics convention.</p></li>
-</ul><p>See <em>Categorical predictors and reference levels</em>.</p></dd>
+</ul><p>See <a href="#sec-categorical-predictors-and-reference-levels">Categorical predictors and reference levels</a>.</p></dd>
 
 
 <dt id="arg-reference-style">reference_style<a class="anchor" aria-label="anchor" href="#arg-reference-style"></a></dt>
-<dd><p>Where the reference level of a factor is shown.
+<dd><p><a id="par-reference_style" style="scroll-margin-top: 5em"></a>
+Where the reference level of a factor is shown.
 One of:</p><ul><li><p><code>"row"</code> (default): on a row of its own, <code>Female (ref.)</code>, with
 en-dashes in all stat columns.</p></li>
 <li><p><code>"annotation"</code>: inline, <code>education: [ref: Lower]</code> on the factor header,
@@ -541,7 +560,7 @@ or <code>[vs Lower]</code> under <code>factor_layout = "flat"</code>.</p></li>
 <li><p><code>"footer"</code>: in the note,
 <code>Reference categories: education = Lower; sex = Female.</code></p></li>
 <li><p><code>"none"</code>: nowhere.</p></li>
-</ul><p>See <em>Categorical predictors and reference levels</em>.</p></dd>
+</ul><p>See <a href="#sec-categorical-predictors-and-reference-levels">Categorical predictors and reference levels</a>.</p></dd>
 
 
 <dt id="arg-reference-label">reference_label<a class="anchor" aria-label="anchor" href="#arg-reference-label"></a></dt>
@@ -563,11 +582,14 @@ reference out of the row.</p></dd>
 below the coefficients, in this order. <code>NULL</code> (default) gives the
 default rows of each class: column <code>fit_stats_default</code> of
 <code><a href="table_regression_models.html">table_regression_models()</a></code>, and section <em>Fit statistics</em> of the family
-page (see <em>Pages by model family</em>). A table that mixes classes, such as
+page (see <a href="#sec-pages-by-model-family">Pages by model family</a>).
+A table that mixes classes, such as
 <code>lm</code> and <code>glm</code> fits, shows the union of their rows, with an en-dash
 where a statistic is not defined for a model.</p>
 <p>Under <code>nested = TRUE</code> the default is extended with the change tokens of
-the class (see <em>Hierarchical (nested) model comparison</em>). A token you
+the class (see
+<a href="#sec-hierarchical-nested-model-comparison">Hierarchical (nested) model comparison</a>).
+A token you
 name must have a value for at least one model of the table, or the call
 is refused with an error that names it (a change token also needs
 <code>nested = TRUE</code>). A token of the default that no model has is left out.
@@ -588,7 +610,7 @@ AIC = 156.7.", and no fit-statistic row in the body. Refused under
 </ul><p><code>excel</code>, <code>flextable</code>, <code>word</code> and <code>tinytable</code> (in HTML, LaTeX and Typst)
 merge the cells. The markdown output of <code>tinytable</code>, <code>gt</code> (with a
 warning), <code>clipboard</code> and <code>default</code> (console) keep the <code>"first_col"</code>
-layout. See <em>Layout of the fit statistics</em>.</p></dd>
+layout. See <a href="#sec-layout-of-the-fit-statistics">Layout of the fit statistics</a>.</p></dd>
 
 
 <dt id="arg-ci-layout">ci_layout<a class="anchor" aria-label="anchor" href="#arg-ci-layout"></a></dt>
@@ -600,7 +622,7 @@ the interval. The console prints one column.</p></li>
 <li><p><code>"inline"</code>: in the cell of its estimate, <code>1.23 [0.98, 1.54]</code>.</p></li>
 <li><p><code>"below"</code>: on a row of its own under its estimate, <code>[0.98, 1.54]</code>.</p></li>
 </ul><p>Set on a table that shows no interval, it is ignored with a warning. See
-<em>Layout of the intervals and standard errors</em>.</p></dd>
+<a href="#sec-layout-of-the-intervals-and-standard-errors">Layout of the intervals and standard errors</a>.</p></dd>
 
 
 <dt id="arg-se-layout">se_layout<a class="anchor" aria-label="anchor" href="#arg-se-layout"></a></dt>
@@ -609,7 +631,8 @@ the interval. The console prints one column.</p></li>
 <li><p><code>"inline"</code>: in the cell of its estimate, <code>0.52 (0.11)</code>.</p></li>
 <li><p><code>"below"</code>: on a row of its own under its estimate, <code>(0.11)</code>.</p></li>
 </ul><p>Set on a table that shows no standard error, it is ignored with a
-warning. See <em>Layout of the intervals and standard errors</em>.</p></dd>
+warning. See
+<a href="#sec-layout-of-the-intervals-and-standard-errors">Layout of the intervals and standard errors</a>.</p></dd>
 
 
 <dt id="arg-add-rows">add_rows<a class="anchor" aria-label="anchor" href="#arg-add-rows"></a></dt>
@@ -626,7 +649,8 @@ a subheading ("Fixed effects" above "Region" and "Year") and stays.</p></li>
 </ul><p>Each value sits where a fit statistic of its model sits, and follows
 <code>fit_stats_layout = "merged"</code>. The rows describe the table, not the
 models: <code>output = "long"</code>, <code>tidy()</code> and <code>glance()</code> leave them out. See
-<em>Added rows</em> for the other outputs, and <em>Stacked layout</em>.</p></dd>
+<a href="#sec-added-rows">Added rows</a> for the other outputs, and
+<a href="#sec-stacked-layout">Stacked layout</a>.</p></dd>
 
 
 <dt id="arg-layout">layout<a class="anchor" aria-label="anchor" href="#arg-layout"></a></dt>
@@ -635,8 +659,9 @@ sets them side by side, one group of columns per model. <code>"stacked"</code>
 sets them one under the other, one panel per model: each panel is
 the table of that model alone (its default columns, the confidence
 interval included, its blocks and fit statistics), opened by a row
-with its label, then by an Outcome row where <em>Stacked layout</em> says.
-See <em>Multi-model semantics</em> and <code><a href="table_stack.html">table_stack()</a></code>,
+with its label, then by an Outcome row where
+<a href="#sec-stacked-layout">Stacked layout</a> says.
+See <a href="#sec-multi-model-semantics">Multi-model semantics</a> and <code><a href="table_stack.html">table_stack()</a></code>,
 which stacks tables built separately.</p></dd>
 
 
@@ -675,7 +700,8 @@ has random effects raises one <code>spicy_ignored_arg</code> warning.</p></dd>
 <dd><p>Per-model labels used as the <strong>column-group
 spanner</strong> above each model's sub-columns (console + gt /
 flextable / tinytable / Excel / Word renderers). <code>NULL</code>
-(default) resolves automatically; see <em>Multi-model semantics</em>
+(default) resolves automatically; see
+<a href="#sec-multi-model-semantics">Multi-model semantics</a>
 for the full rule. A character vector of length
 <code>length(models)</code> overrides. Refused (error) for a single
 multinomial or sample-selection model: there the column groups
@@ -695,8 +721,8 @@ those values, a single model included.</p></li>
 </ul><p>For a single multinomial or sample-selection model, the vector gives the
 labels of the column groups: the outcome categories
 (<a href="table_regression_multinomial.html">table_regression_multinomial</a>) or the two equations
-(<a href="table_regression_tobit.html">table_regression_tobit</a>). See <em>Outcome row</em>, and <em>Stacked layout</em> for
-the row of each panel.</p></dd>
+(<a href="table_regression_tobit.html">table_regression_tobit</a>). See <a href="#sec-outcome-row">Outcome row</a>, and
+<a href="#sec-stacked-layout">Stacked layout</a> for the row of each panel.</p></dd>
 
 
 <dt id="arg-stars">stars<a class="anchor" aria-label="anchor" href="#arg-stars"></a></dt>
@@ -718,8 +744,9 @@ identical response variable across all models, listed from the smallest
 to the largest: each model must have more parameters than the previous
 one, or the table is refused, and a model that drops a term of the
 previous one gets a warning. The change test follows <code>vcov</code>. The models
-that accept <code>TRUE</code> are on their family pages (see <em>Pages by model
-family</em>). See <em>Hierarchical (nested) model comparison</em>.</p></dd>
+that accept <code>TRUE</code> are on their family pages (see
+<a href="#sec-pages-by-model-family">Pages by model family</a>). See
+<a href="#sec-hierarchical-nested-model-comparison">Hierarchical (nested) model comparison</a>.</p></dd>
 
 
 <dt id="arg-digits">digits<a class="anchor" aria-label="anchor" href="#arg-digits"></a></dt>
@@ -765,8 +792,8 @@ default) or <code>","</code> in most styles; the Lancet style of
 automatically to avoid <code>"0,18 [0,07, 0,30]"</code> ambiguity.
 With <code>output = "excel"</code>, a cell that shows one number is a number,
 under any mark, which shows the decimal separator of the reader's
-Excel; the mark applies to the text cells (<code>&lt;,001</code>). See <em>Excel
-output</em> in <a href="spicy-package.html">spicy-package</a>.</p></dd>
+Excel; the mark applies to the text cells (<code>&lt;,001</code>). See
+<a href="spicy-package.html#sec-excel-output">Excel output</a> in <a href="spicy-package.html">spicy-package</a>.</p></dd>
 
 
 <dt id="arg-align">align<a class="anchor" aria-label="anchor" href="#arg-align"></a></dt>
@@ -774,8 +801,8 @@ output</em> in <a href="spicy-package.html">spicy-package</a>.</p></dd>
 vertically, the two bounds of an interval (<code>[LL, UL]</code>) each on its
 own.</p></li>
 <li><p><code>"center"</code> or <code>"right"</code>: the same alignment for every numeric column.</p></li>
-</ul><p>See <em>Layout of the intervals and standard errors</em> for the cells that
-hold an SE or an interval.</p></dd>
+</ul><p>See <a href="#sec-layout-of-the-intervals-and-standard-errors">Layout of the intervals and standard errors</a>
+for the cells that hold an SE or an interval.</p></dd>
 
 
 <dt id="arg-padding">padding<a class="anchor" aria-label="anchor" href="#arg-padding"></a></dt>
@@ -811,8 +838,9 @@ term labels of <code><a href="https://rdrr.io/r/stats/terms.html" class="externa
 coefficient names (<code>"(Intercept)"</code>, <code>"sexMale"</code>), each naming one row.
 A name that matches nothing in the table warns (class
 <code>spicy_unknown_name</code>), with the list of its terms, and is left out, so
-one vector can still serve every table of a project. See <em>Names of the
-terms</em> and <em>Interaction rows</em>.</p>
+one vector can still serve every table of a project. See
+<a href="#sec-names-of-the-terms">Names of the terms</a>
+and <a href="#sec-interaction-rows">Interaction rows</a>.</p>
 <p>The default reads <code>options(spicy.var_labels)</code>, and a <code>TRUE</code> or
 <code>FALSE</code> typed in the call wins over it. Any other value, <code>NULL</code>
 included, is an error. <code>note_labels</code> gives the outcome a shorter label
@@ -840,7 +868,7 @@ variable.</p></dd>
 <dd><p>Override or suppress the auto-built caption /
 methodological footer. Three modes per argument, those <code>note</code> has in
 every table function:</p><ul><li><p><code>NULL</code> (default): the package builds the standard caption and a
-methodological note. See <em>Title and note</em>.</p></li>
+methodological note. See <a href="#sec-title-and-note">Title and note</a>.</p></li>
 <li><p><code>FALSE</code>: the corresponding banner row is omitted from every output
 engine, for <code>note</code> the legend of the stars included. Use when the
 surrounding manuscript provides its own caption / note.</p></li>
@@ -933,13 +961,16 @@ first.</p></dd>
 <dt id="arg-clipboard-delim">clipboard_delim<a class="anchor" aria-label="anchor" href="#arg-clipboard-delim"></a></dt>
 <dd><p>Field delimiter for <code>output = "clipboard"</code>.
 Default <code>"\t"</code> (tab-separated, pastes cleanly into Excel / Google Sheets
-/ Word). See <em>Clipboard and Word files</em> in <code>table_regression()</code>.</p></dd>
+/ Word). See
+<a href="table_regression.html#sec-clipboard-and-word-files">Clipboard and Word files</a>
+in <code>table_regression()</code>.</p></dd>
 
 
 <dt id="arg-word-path">word_path<a class="anchor" aria-label="anchor" href="#arg-word-path"></a></dt>
 <dd><p>File path for <code>output = "word"</code>, ending in <code>".docx"</code>, in
 a directory that exists. Default <code>NULL</code> (required when
-<code>output = "word"</code>). See <em>Clipboard and Word files</em> in
+<code>output = "word"</code>). See
+<a href="table_regression.html#sec-clipboard-and-word-files">Clipboard and Word files</a> in
 <code>table_regression()</code>.</p></dd>
 
 
@@ -1014,7 +1045,8 @@ official document they come from. An unknown name is an error.</p></dd>
 a model whose class has no table of its own, the tidier whose output
 gives its rows (<code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">broom::tidy()</a></code> or <code><a href="https://easystats.github.io/parameters/reference/model_parameters.html" class="external-link">parameters::model_parameters()</a></code>);
 with <code>NULL</code>, such a model is refused. Classes that have a table of
-their own ignore it. See <em>Classes without a table of their own</em>.</p></dd>
+their own ignore it. See
+<a href="#sec-classes-without-a-table-of-their-own">Classes without a table of their own</a>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -1041,7 +1073,8 @@ for <code>"clipboard"</code>. The two data frames carry the note as printed in
     </div>
     <div class="section level2">
     <h2 id="pages-by-model-family">Pages by model family<a class="anchor" aria-label="anchor" href="#pages-by-model-family"></a></h2>
-    <p>This page documents every argument. What is specific to one family of
+    <p><a id="sec-pages-by-model-family" style="scroll-margin-top: 5em"></a>
+This page documents every argument. What is specific to one family of
 models (its own arguments and the values the shared ones take for it)
 is on the page of that family:</p><ul><li><p><a href="table_regression_lm.html">table_regression_lm</a>: <code>lm</code>, <code>rlm</code>, <code>lmrob</code>, <code>ols</code> and <code>lm_robust</code> fits.</p></li>
 <li><p><a href="table_regression_glm.html">table_regression_glm</a>: <code>glm</code>, <code>negbin</code>, <code>brglmFit</code>, <code>logistf</code>, <code>flic</code>, <code>flac</code>, <code>glmrob</code>, <code>Glm</code> and <code>lrm</code> fits.</p></li>
@@ -1066,7 +1099,8 @@ tokens of <code>show_columns</code> and <code>show_fit_stats</code> are on
     </div>
     <div class="section level2">
     <h2 id="classes-without-a-table-of-their-own">Classes without a table of their own<a class="anchor" aria-label="anchor" href="#classes-without-a-table-of-their-own"></a></h2>
-    <p>A class that is not in <code><a href="table_regression_models.html">table_regression_models()</a></code> is refused by
+    <p><a id="sec-classes-without-a-table-of-their-own" style="scroll-margin-top: 5em"></a>
+A class that is not in <code><a href="table_regression_models.html">table_regression_models()</a></code> is refused by
 default (<code>spicy_unsupported</code>). With <code>fallback = "broom"</code> or <code>fallback = "parameters"</code>, its
 rows come from <code>broom::tidy(fit, conf.int = TRUE, conf.level = ci_level)</code> or <code>parameters::model_parameters(fit, ci = ci_level)</code>: one
 row per coefficient under the name the tidier gives it, without factor
@@ -1107,7 +1141,8 @@ right.</p>
     </div>
     <div class="section level2">
     <h2 id="models-fitted-on-imputed-data">Models fitted on imputed data<a class="anchor" aria-label="anchor" href="#models-fitted-on-imputed-data"></a></h2>
-    <p>A model fitted on multiply imputed data sets gives one table of pooled
+    <p><a id="sec-models-fitted-on-imputed-data" style="scroll-margin-top: 5em"></a>
+A model fitted on multiply imputed data sets gives one table of pooled
 estimates. Pass what <code><a href="https://rdrr.io/r/base/with.html" class="external-link">with()</a></code> returns: a <code>mira</code> object of mice,
 <code>with(imp, lm(y ~ x))</code>, or a <code>mitml.result</code> of mitml. It can stand
 beside other models in a list. For any other list of fits, one per data
@@ -1162,7 +1197,8 @@ each model class, are on <a href="table_regression_tokens.html">table_regression
     </div>
     <div class="section level2">
     <h2 id="r-squared-of-glm-and-categorical-models">R-squared of glm and categorical models<a class="anchor" aria-label="anchor" href="#r-squared-of-glm-and-categorical-models"></a></h2>
-    <p>Outside least squares there is no variance to partition, and several
+    <p><a id="sec-r-squared-of-glm-and-categorical-models" style="scroll-margin-top: 5em"></a>
+Outside least squares there is no variance to partition, and several
 \(R^2\) measures compete. They answer different questions and
 give different numbers on the same fit, so the row label names the
 measure, and a report should too (Long &amp; Freese 2014, p. 126). A
@@ -1249,7 +1285,8 @@ p. 366), and not in general under the other links.</p>
     </div>
     <div class="section level2">
     <h2 id="multi-model-semantics">Multi-model semantics<a class="anchor" aria-label="anchor" href="#multi-model-semantics"></a></h2>
-    <p>Pass a single fit or a <code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code> of fits. Multi-model layout
+    <p><a id="sec-multi-model-semantics" style="scroll-margin-top: 5em"></a>
+Pass a single fit or a <code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code> of fits. Multi-model layout
 draws a centered <strong>spanner label</strong> above each model's
 sub-columns:</p>
 <ul><li><p><code>list("Naive" = m1, "Adjusted" = m2)</code> -&gt; spanner labels
@@ -1263,7 +1300,7 @@ or its <code>label</code> attribute under <code>labels = TRUE</code>. If DVs mat
 the labels default to <code>"Model 1, 2, ..."</code>.</p></li>
 <li><p>Models with different outcomes under headers of spicy's own
 (<code>"Model 1"</code>, ...) get an Outcome body row under the headers; named
-models do not. See <em>Outcome row</em>.</p></li>
+models do not. See <a href="#sec-outcome-row">Outcome row</a>.</p></li>
 <li><p><code>model_labels = c("A", "B")</code> overrides everything.</p></li>
 </ul><p>A default label is worded in the language of the table
 (<code>options(spicy.language)</code>), over the columns and in the notes that
@@ -1279,7 +1316,8 @@ nor addressed by <code><a href="inline.html">inline()</a></code>. Rename the mod
 <h3 id="outcome-row">Outcome row<a class="anchor" aria-label="anchor" href="#outcome-row"></a></h3>
 
 
-<p>Under <code>outcome_labels = NULL</code>, the Outcome row is shown when the models do
+<p><a id="sec-outcome-row" style="scroll-margin-top: 5em"></a>
+Under <code>outcome_labels = NULL</code>, the Outcome row is shown when the models do
 not all have the same outcome and the column headers are spicy's own:
 <code>"Model 1"</code>, <code>"Model 2"</code>, ... for unnamed models that share an outcome, or
 for the models a partly named list leaves unnamed. Otherwise the row is
@@ -1300,7 +1338,8 @@ the first column of the model, so a long label widens that column.</p>
 <h3 id="stacked-layout">Stacked layout<a class="anchor" aria-label="anchor" href="#stacked-layout"></a></h3>
 
 
-<p><code>layout = "stacked"</code> sets the models one under the other, one panel
+<p><a id="sec-stacked-layout" style="scroll-margin-top: 5em"></a>
+<code>layout = "stacked"</code> sets the models one under the other, one panel
 per model, through <code><a href="table_stack.html">table_stack()</a></code>. Each panel is exactly the table
 <code>table_regression()</code> gives that model alone, with the same arguments:
 its default columns (<code>"all_b"</code>, the confidence interval included), its
@@ -1331,7 +1370,8 @@ where side by side the patterns meet terms named with their outcome
 the panels by rows. A <code>keep</code>, <code>drop</code> or <code>show_intercept = FALSE</code> that
 leaves a panel without a coefficient row is an error: side by side,
 such a model keeps its fit statistics beside the others.</p>
-<p>In the panels, the Outcome row follows the rule of <em>Outcome row</em>, the
+<p>In the panels, the Outcome row follows the rule of
+<a href="#sec-outcome-row">Outcome row</a>, the
 labels of the panels taking the place of the column headers; a vector of
 <code>outcome_labels</code> gives each panel its label. <code><a href="table_stack.html">table_stack()</a></code> applies the
 rule to tables built separately, a table built with
@@ -1343,7 +1383,8 @@ models only is left out of the panel.</p>
     </div>
     <div class="section level2">
     <h2 id="inference-and-standard-errors">Inference and standard errors<a class="anchor" aria-label="anchor" href="#inference-and-standard-errors"></a></h2>
-    <p><code>vcov</code> selects the variance-covariance estimator:</p>
+    <p><a id="sec-inference-and-standard-errors" style="scroll-margin-top: 5em"></a>
+<code>vcov</code> selects the variance-covariance estimator:</p>
 <ul><li><p><code>"classical"</code>: OLS, or WLS for a weighted fit (lm) /
 Fisher information (glm).</p></li>
 <li><p><code>"HC0"</code> to <code>"HC5"</code>: heteroskedasticity-consistent
@@ -1396,7 +1437,8 @@ sets its two equations as column groups; see <a href="table_regression_tobit.htm
 <h3 id="reference-distribution-of-the-tests">Reference distribution of the tests<a class="anchor" aria-label="anchor" href="#reference-distribution-of-the-tests"></a></h3>
 
 
-<p><code>df</code> changes the distribution, never the standard errors. The statistic
+<p><a id="sec-reference-distribution-of-the-tests" style="scroll-margin-top: 5em"></a>
+<code>df</code> changes the distribution, never the standard errors. The statistic
 stays. The p-value and the interval (estimate plus or minus the quantile
 times the standard error, on the link scale under <code>exponentiate = TRUE</code>)
 are recomputed. This reaches the coefficient rows, the standardized rows,
@@ -1451,7 +1493,8 @@ change.</p>
 <h3 id="confidence-intervals">Confidence intervals<a class="anchor" aria-label="anchor" href="#confidence-intervals"></a></h3>
 
 
-<p><code>ci_method = "profile"</code> (<code>glm</code> and ordinal <code><a href="https://rdrr.io/pkg/MASS/man/polr.html" class="external-link">MASS::polr</a></code> / <code><a href="https://rdrr.io/pkg/ordinal/man/clm.html" class="external-link">ordinal::clm</a></code>)
+<p><a id="sec-confidence-intervals" style="scroll-margin-top: 5em"></a>
+<code>ci_method = "profile"</code> (<code>glm</code> and ordinal <code><a href="https://rdrr.io/pkg/MASS/man/polr.html" class="external-link">MASS::polr</a></code> / <code><a href="https://rdrr.io/pkg/ordinal/man/clm.html" class="external-link">ordinal::clm</a></code>)
 uses the profile-likelihood CI from <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">stats::confint()</a></code>
 (<code><a href="https://rdrr.io/pkg/MASS/man/confint.html" class="external-link">MASS::confint.glm()</a></code> for <code>glm</code>, <code>confint.polr()</code> / <code>confint.clm()</code> for
 ordinal fits), asymmetric (Venables &amp; Ripley 2002, Section 7.2, p. 198,
@@ -1473,7 +1516,8 @@ intervals are transformation-respecting).</p>
 <h3 id="robust-se-availability-by-model-class">Robust SE availability by model class<a class="anchor" aria-label="anchor" href="#robust-se-availability-by-model-class"></a></h3>
 
 
-<p>Not every estimator is defined for every class. A robust <code>vcov</code>
+<p><a id="sec-robust-se-availability-by-model-class" style="scroll-margin-top: 5em"></a>
+Not every estimator is defined for every class. A robust <code>vcov</code>
 the class cannot honor is refused with <code>spicy_unsupported_vcov</code>,
 instead of a model-based result under a robust label. The
 values each class accepts, the <code>vcov</code> column of
@@ -1482,7 +1526,8 @@ carries for the classes marked so: <code>estimatr</code> and <code>fixest</code>
 the estimator they were computed with, a GEE fit its own sandwich, a
 survey fit its design-based variance, a Bayesian fit its posterior.
 Why the other tokens are refused, and the backend of each class, is
-on the page of its family (see <em>Pages by model family</em>). <code>"CR1S"</code>, the
+on the page of its family (see
+<a href="#sec-pages-by-model-family">Pages by model family</a>). <code>"CR1S"</code>, the
 convention of Stata's <code>regress, vce(cluster)</code>, is described in
 <a href="table_regression_lm.html">table_regression_lm</a>, and the sandwich of a <code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb()</a></code> fit in
 <a href="table_regression_glm.html">table_regression_glm</a>.</p>
@@ -1513,7 +1558,8 @@ and censored <code>coxph</code> (one per subject).</p>
 <h3 id="how-to-specify-cluster">How to specify <code>cluster</code><a class="anchor" aria-label="anchor" href="#how-to-specify-cluster"></a></h3>
 
 
-<p>Three accepted forms, in order of preference:</p>
+<p><a id="sec-how-to-specify-cluster" style="scroll-margin-top: 5em"></a>
+Three accepted forms, in order of preference:</p>
 <ol><li><p><strong>Formula</strong>: <code>cluster = ~region</code> (or <code>cluster = ~region:year</code>
 for the interaction of two variables). The variables are looked
 up in <code>model.frame(fit)</code> first, then in the original <code>data</code>
@@ -1554,7 +1600,8 @@ column choice, loops).</p>
     </div>
     <div class="section level2">
     <h2 id="hierarchical-nested-model-comparison">Hierarchical (nested) model comparison<a class="anchor" aria-label="anchor" href="#hierarchical-nested-model-comparison"></a></h2>
-    <p><code>nested = TRUE</code> adds <strong>per-pair change statistics as in-table
+    <p><a id="sec-hierarchical-nested-model-comparison" style="scroll-margin-top: 5em"></a>
+<code>nested = TRUE</code> adds <strong>per-pair change statistics as in-table
 rows</strong> (APA Manual 7 Table 7.15, p. 219 / Stata <code>esttab</code> / SPSS Model Summary
 convention). Each adjacent pair (M2 vs M1, M3 vs M2, ...)
 contributes one column of change stats; the FIRST model column
@@ -1677,18 +1724,22 @@ correction under <code>"CR0"</code>-<code>"CR3"</code> mitigates it.</p>
     </div>
     <div class="section level2">
     <h2 id="standardized-coefficients">Standardized coefficients<a class="anchor" aria-label="anchor" href="#standardized-coefficients"></a></h2>
-    <p><code>standardized</code> controls the method when <code>"beta"</code> is in
+    <p><a id="sec-standardized-coefficients" style="scroll-margin-top: 5em"></a>
+<code>standardized</code> controls the method when <code>"beta"</code> is in
 <code>show_columns</code>:</p><ul><li><p><code>"refit"</code>: refit on z-scored data. For <code>lm</code> both X
-and Y are z-scored (Cohen et al. 2003); for
+and Y are z-scored (Cohen et al. 2003), and for a <code>glm</code> of the
+same model (Gaussian, or <code><a href="https://rdrr.io/r/stats/family.html" class="external-link">quasi()</a></code> with a constant variance, with
+the identity link); for any other
 <code>glm</code> only numeric X (Long &amp; Freese 2014 Section 4.7.2
 "x-standardization"). The intercept is the intercept of the
 refitted model: the linear predictor at the mean of each numeric
 predictor, at the reference level of each factor and, with an
 offset, at an offset of 0.</p></li>
-<li><p><code>"posthoc"</code>: post-hoc scaling. lm: \(\beta = B \times
-    SD(X) / SD(Y)\); glm: X-only \(\beta
-    = B \times SD(X)\) (Y is undefined on the link
-scale).</p></li>
+<li><p><code>"posthoc"</code>: post-hoc scaling. <code>lm</code>, and a <code>glm</code> of
+the same model: \(\beta = B \times SD(X) /
+    SD(Y)\); any other <code>glm</code>: X-only
+\(\beta = B \times SD(X)\) (Y is undefined
+on the link scale).</p></li>
 <li><p><code>"basic"</code>: like <code>"posthoc"</code> but factor dummies are
 scaled by their column SD.</p></li>
 <li><p><code>"smart"</code>: Gelman (2008): continuous numeric inputs
@@ -1744,7 +1795,8 @@ for an exact refit.</p>
     </div>
     <div class="section level2">
     <h2 id="exponentiated-coefficients">Exponentiated coefficients<a class="anchor" aria-label="anchor" href="#exponentiated-coefficients"></a></h2>
-    <p>Under <code>exponentiate = TRUE</code>, <code>B</code>, the CI bounds, and the SE (delta method:
+    <p><a id="sec-exponentiated-coefficients" style="scroll-margin-top: 5em"></a>
+Under <code>exponentiate = TRUE</code>, <code>B</code>, the CI bounds, and the SE (delta method:
 <code>SE_OR = OR x SE_log-odds</code>) are <code><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp()</a></code>-transformed for links where the
 result is a ratio:</p><ul><li><p>Logit: <code>OR</code>.</p></li>
 <li><p>Log: <code>IRR</code> / <code>RR</code> / <code>MR</code> per family, generic <code>exp(B)</code> for other log-link
@@ -1778,7 +1830,8 @@ in a <code>spicy_ignored_arg</code> warning.</p>
     </div>
     <div class="section level2">
     <h2 id="average-marginal-effects">Average marginal effects<a class="anchor" aria-label="anchor" href="#average-marginal-effects"></a></h2>
-    <p><code>ame_type</code> sets the quantity the AME columns report for a continuous
+    <p><a id="sec-average-marginal-effects" style="scroll-margin-top: 5em"></a>
+<code>ame_type</code> sets the quantity the AME columns report for a continuous
 predictor. <code>"slope"</code> is that of Stata's <code>margins, dydx()</code>. The standard
 deviation of <code>"sd"</code> is that of the predictor in the estimation sample
 (under weights, the weighted one that <code>standardized</code> uses). <code>"unit"</code> and
@@ -1822,7 +1875,8 @@ predictor in classes before the fit is the other remedy.</p>
     </div>
     <div class="section level2">
     <h2 id="term-level-tests">Term-level tests<a class="anchor" aria-label="anchor" href="#term-level-tests"></a></h2>
-    <p><code>partial_type</code> sets the hypothesis of every <code>partial_*</code> column
+    <p><a id="sec-term-level-tests" style="scroll-margin-top: 5em"></a>
+<code>partial_type</code> sets the hypothesis of every <code>partial_*</code> column
 (<code>"partial_f"</code>, <code>"partial_chi2"</code>, <code>"partial_p"</code>, <code>"partial_f2"</code>,
 <code>"partial_eta2"</code>, <code>"partial_omega2"</code> and their intervals). The classes
 that have such a column are those whose <code>columns</code> cell names it in
@@ -1853,7 +1907,8 @@ factor at its mean. Nothing is centered for you. <code>tidy()</code> and
     </div>
     <div class="section level2">
     <h2 id="multiple-comparison-adjustment">Multiple-comparison adjustment<a class="anchor" aria-label="anchor" href="#multiple-comparison-adjustment"></a></h2>
-    <p>Adjusting the p-values of all coefficients of a single
+    <p><a id="sec-multiple-comparison-adjustment" style="scroll-margin-top: 5em"></a>
+Adjusting the p-values of all coefficients of a single
 regression model is <strong>not</strong> the standard convention. Each
 coefficient tests a distinct hypothesis on a distinct
 predictor, not the situation multiple-testing procedures were
@@ -1880,7 +1935,8 @@ unadjusted value in <code>p_unadjusted</code>, after <code>p.value</code>, and t
     </div>
     <div class="section level2">
     <h2 id="names-of-the-terms">Names of the terms<a class="anchor" aria-label="anchor" href="#names-of-the-terms"></a></h2>
-    <p><code>keep</code>, <code>drop</code>, <code>order</code> and <code>labels</code> read the names of the model, whatever
+    <p><a id="sec-names-of-the-terms" style="scroll-margin-top: 5em"></a>
+<code>keep</code>, <code>drop</code>, <code>order</code> and <code>labels</code> read the names of the model, whatever
 the language of the table and whatever <code>labels</code> displays. The terms of an
 <code>rms</code> fit take the spelling of <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>: <code>"cyl6"</code> for rms's <code>"cyl=6"</code> and
 <code>"wt:cyl6"</code> for <code>"wt * cyl=6"</code>. For the names of an <code><a href="https://rdrr.io/r/stats/nls.html" class="external-link">nls()</a></code> fit, see
@@ -1941,7 +1997,8 @@ package and cannot be relabeled by <code>labels</code>.</p>
 <h3 id="interaction-rows">Interaction rows<a class="anchor" aria-label="anchor" href="#interaction-rows"></a></h3>
 
 
-<p>An interaction row is named from its parts, joined by the multiplication
+<p><a id="sec-interaction-rows" style="scroll-margin-top: 5em"></a>
+An interaction row is named from its parts, joined by the multiplication
 sign: each variable by its label under <code>labels = TRUE</code> and by its name
 otherwise, each factor level as on its own row. An interaction a factor
 (or a logical or character variable) enters is grouped as a factor is,
@@ -1969,7 +2026,8 @@ breaking there.</p>
     </div>
     <div class="section level2">
     <h2 id="categorical-predictors-and-reference-levels">Categorical predictors and reference levels<a class="anchor" aria-label="anchor" href="#categorical-predictors-and-reference-levels"></a></h2>
-    <p><code>factor_layout</code> and <code>reference_style</code> apply to any categorical predictor,
+    <p><a id="sec-categorical-predictors-and-reference-levels" style="scroll-margin-top: 5em"></a>
+<code>factor_layout</code> and <code>reference_style</code> apply to any categorical predictor,
 that is <code>factor</code>, <code>ordered</code>, <code>character</code>, or <code>logical</code> (R coerces the
 latter two to factors at fit time). <code>factor_layout</code> also applies to a term
 of several columns (<code><a href="https://rdrr.io/r/stats/poly.html" class="external-link">poly()</a></code>, <code><a href="https://rdrr.io/r/splines/ns.html" class="external-link">splines::ns()</a></code>, <code><a href="https://rdrr.io/r/splines/bs.html" class="external-link">splines::bs()</a></code>, rms's
@@ -2005,7 +2063,8 @@ mode is attached to the first AME row, not to the polynomial-trend rows.</p>
     </div>
     <div class="section level2">
     <h2 id="title-and-note">Title and note<a class="anchor" aria-label="anchor" href="#title-and-note"></a></h2>
-    <p>The standard title is "Linear regression: <code>&lt;DV&gt;</code>", "Hierarchical linear
+    <p><a id="sec-title-and-note" style="scroll-margin-top: 5em"></a>
+The standard title is "Linear regression: <code>&lt;DV&gt;</code>", "Hierarchical linear
 regression: <code>&lt;DV&gt;</code>", ..., the outcome named by its label in
 <code>note_labels</code>, else in <code>labels</code>.</p>
 <p>The methodological note is one paragraph, in the order of every table of
@@ -2071,7 +2130,8 @@ numeric so cluster-robust Satterthwaite df is preserved.</p><div class="section"
 <h3 id="clipboard-and-word-files">Clipboard and Word files<a class="anchor" aria-label="anchor" href="#clipboard-and-word-files"></a></h3>
 
 
-<p>The clipboard payload mirrors the Excel layout (title row, spanner row,
+<p><a id="sec-clipboard-and-word-files" style="scroll-margin-top: 5em"></a>
+The clipboard payload mirrors the Excel layout (title row, spanner row,
 header, body, footer note) but is plain text: horizontal rules, cell
 merging, decimal alignment and the monospace font cannot be encoded in
 delimited text and are therefore absent from the paste. A cell holding the
@@ -2107,7 +2167,8 @@ exports rather than chunk-level rendering.</p>
 <h3 id="layout-of-the-intervals-and-standard-errors">Layout of the intervals and standard errors<a class="anchor" aria-label="anchor" href="#layout-of-the-intervals-and-standard-errors"></a></h3>
 
 
-<p><code>ci_layout</code> applies to <code>ci</code>, <code>ame_ci</code>, <code>rmst_ci</code>, <code>risk_diff_ci</code> and the
+<p><a id="sec-layout-of-the-intervals-and-standard-errors" style="scroll-margin-top: 5em"></a>
+<code>ci_layout</code> applies to <code>ci</code>, <code>ame_ci</code>, <code>rmst_ci</code>, <code>risk_diff_ci</code> and the
 intervals of the partial effect sizes, <code>se_layout</code> to <code>se</code>, <code>ame_se</code>,
 <code>rmst_se</code> and <code>risk_diff_se</code>. The two are independent: the cell of the
 estimate takes what is <code>"inline"</code>, and each statistic <code>"below"</code> adds its
@@ -2172,7 +2233,8 @@ panels whose columns differ.</p>
 <h3 id="layout-of-the-fit-statistics">Layout of the fit statistics<a class="anchor" aria-label="anchor" href="#layout-of-the-fit-statistics"></a></h3>
 
 
-<p>The merged cells of <code>fit_stats_layout = "merged"</code> resolve the
+<p><a id="sec-layout-of-the-fit-statistics" style="scroll-margin-top: 5em"></a>
+The merged cells of <code>fit_stats_layout = "merged"</code> resolve the
 mixed-precision look of <code>"first_col"</code> (an integer <code>n</code> row sharing the B
 column with two-decimal coefficients). In <code>"first_col"</code> mode the <code>B</code>
 column aligns the fit-stat values on the decimal mark with its
@@ -2195,7 +2257,8 @@ one item holds a comma (a decimal comma, the df of a change test).
 <h3 id="added-rows">Added rows<a class="anchor" aria-label="anchor" href="#added-rows"></a></h3>
 
 
-<p>In <code>output = "data.frame"</code> and <code><a href="as_structured.html">as_structured()</a></code>, the rows of <code>add_rows</code>
+<p><a id="sec-added-rows" style="scroll-margin-top: 5em"></a>
+In <code>output = "data.frame"</code> and <code><a href="as_structured.html">as_structured()</a></code>, the rows of <code>add_rows</code>
 have the role <code>"added"</code>, their numbers as values and their text as <code>NA</code>.
 The data frame keeps <code>add_rows</code> as given in <code>attr(, "add_rows")</code>, and the
 typed view the text in <code>display_cells</code>. Excel writes the numbers as
@@ -2396,8 +2459,9 @@ S</em> (4th ed.). Springer. <a href="https://doi.org/10.1007/978-0-387-21706-2" 
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="table_regression_models.html">table_regression_models()</a></code> for the registry of supported model
-classes; the pages of the model families listed under <em>Pages by model
-family</em>; <a href="table_regression_tokens.html">table_regression_tokens</a> for the tokens of <code>show_columns</code>
+classes; the pages of the model families listed under
+<a href="#sec-pages-by-model-family">Pages by model family</a>;
+<a href="table_regression_tokens.html">table_regression_tokens</a> for the tokens of <code>show_columns</code>
 and <code>show_fit_stats</code>. If a
 class is not listed there, try <code>table_regression(fit)</code> anyway:
 unsupported classes error with a clear message.

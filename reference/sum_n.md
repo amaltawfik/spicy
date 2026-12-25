@@ -92,7 +92,9 @@ sum_n(
   Logical. If `TRUE` (the default), declared missing values count as
   missing, both in the computed summary and in the `min_valid`
   valid-count gate. If `FALSE`, the declared codes are treated as
-  ordinary numbers. See the "Declared missing values" section of
+  ordinary numbers. See the [Declared missing
+  values](https://amaltawfik.github.io/spicy/reference/freq.html#sec-declared-missing-values)
+  section of
   [`freq()`](https://amaltawfik.github.io/spicy/reference/freq.md).
 
 ## Value

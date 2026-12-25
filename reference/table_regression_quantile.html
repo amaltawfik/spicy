@@ -116,8 +116,8 @@ regressions are listed below.</p>
 <dl><dt><code>vcov</code>, <code>cluster</code></dt>
 <dd><p><code>"classical"</code> (= nid), <code>"nid"</code>, <code>"iid"</code>, <code>"ker"</code>, <code>"rank"</code>, <code>"bootstrap"</code>.
 These are the estimators of quantreg. <code>cluster</code> goes with
-<code>"bootstrap"</code> only. See <em>Standard errors, degrees of freedom and
-intervals</em>.</p></dd>
+<code>"bootstrap"</code> only. See
+<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>.</p></dd>
 
 <dt><code>ci_method</code></dt>
 <dd><p><code>"wald"</code>, <code>"boot_percentile"</code> (vcov bootstrap).</p></dd>
@@ -134,17 +134,19 @@ to test.</p></dd>
 <dd><p>No effect, with a warning.</p></dd>
 
 <dt><code>show_columns</code></dt>
-<dd><p><code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>, and beyond them: <em>Coefficient</em>: <code>"df"</code> (vcov other than bootstrap or rank). <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code> (these 4: vcov other than rank), <code>"ame_df"</code> (vcov other than bootstrap or rank). <em>Collinearity</em>: <code>"vif"</code>.
-A <code>df</code> given as a number fills <code>"df"</code> where the tests are z tests.</p></dd>
+<dd><p><code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>, and beyond them:</p><ul><li><p><em>Coefficient</em>: <code>"df"</code> (vcov other than bootstrap or rank).</p></li>
+<li><p><em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code> (these 4: vcov other than rank), <code>"ame_df"</code> (vcov other than bootstrap or rank).</p></li>
+<li><p><em>Collinearity</em>: <code>"vif"</code>.</p></li>
+</ul><p>A <code>df</code> given as a number fills <code>"df"</code> where the tests are z tests.</p></dd>
 
 <dt><code>show_fit_stats</code></dt>
 <dd><p>The rows shown by default: <code>"nobs"</code>, <code>"aic"</code>.
 The other tokens are on <a href="table_regression_tokens.html">table_regression_tokens</a>.
-See <em>Fit statistics</em>.</p></dd>
+See <a href="#sec-fit-statistics">Fit statistics</a>.</p></dd>
 
 <dt><code>nested</code></dt>
 <dd><p><code>TRUE</code> accepted.
-See <em>Hierarchical comparison</em>.</p></dd>
+See <a href="#sec-hierarchical-comparison">Hierarchical comparison</a>.</p></dd>
 
 
 </dl></div>
@@ -169,7 +171,8 @@ estimator.</p>
     <h2 id="standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals<a class="anchor" aria-label="anchor" href="#standard-errors-degrees-of-freedom-and-intervals"></a></h2>
 
 
-<p><code><a href="https://rdrr.io/pkg/quantreg/man/rq.html" class="external-link">quantreg::rq</a></code> has its own estimator family, not the sandwich
+<p><a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>
+<code><a href="https://rdrr.io/pkg/quantreg/man/rq.html" class="external-link">quantreg::rq</a></code> has its own estimator family, not the sandwich
 vocabulary:</p><ul><li><p><code>"classical"</code> resolves to the heteroskedasticity-robust <code>"nid"</code>
 sandwich (Hendricks-Koenker, Hall-Sheather bandwidth), quantreg's
 own large-sample default and the analog of Stata's <code>vce(robust)</code>.</p></li>
@@ -192,17 +195,20 @@ the residual df, and z under <code>"bootstrap"</code>.</p>
     <h2 id="hierarchical-comparison">Hierarchical comparison<a class="anchor" aria-label="anchor" href="#hierarchical-comparison"></a></h2>
 
 
-<p><code>nested = TRUE</code> gives a quantile hierarchy <code>c("f_change", "p_change")</code>,
+<p><a id="sec-hierarchical-comparison" style="scroll-margin-top: 5em"></a>
+<code>nested = TRUE</code> gives a quantile hierarchy <code>c("f_change", "p_change")</code>,
 the Wald-type test <code><a href="https://rdrr.io/pkg/quantreg/man/anova.rq.html" class="external-link">quantreg::anova.rq()</a></code> reports, under <code>"nid"</code> and
 <code>"rank"</code>. Under <code>"iid"</code> and <code>"ker"</code> it is a Wald F of the added
 coefficients, and under <code>"bootstrap"</code> a Wald chi-square. See
-<em>Hierarchical (nested) model comparison</em> in <code><a href="table_regression.html">table_regression()</a></code>.</p>
+<a href="table_regression.html#sec-hierarchical-nested-model-comparison">Hierarchical (nested) model comparison</a>
+in <code><a href="table_regression.html">table_regression()</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="fit-statistics">Fit statistics<a class="anchor" aria-label="anchor" href="#fit-statistics"></a></h2>
 
 
-<p><code>rq</code> defaults to <code>c("nobs", "aic")</code>. Every token
+<p><a id="sec-fit-statistics" style="scroll-margin-top: 5em"></a>
+<code>rq</code> defaults to <code>c("nobs", "aic")</code>. Every token
 of the class is on <a href="table_regression_tokens.html">table_regression_tokens</a>.</p>
     </div>
     <div class="section level2">

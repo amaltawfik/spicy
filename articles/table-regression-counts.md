@@ -40,7 +40,8 @@ marital status, children under six, and the mentor’s article count as
 predictors. Thirty percent of the students published nothing, a striking
 share that on its own proves nothing: whether those zeros are *excess*
 is a question about a fitted count model, not about the raw percentage
-(Long 1997). The model-comparison section below answers it.
+(Long 1997). The [model-comparison
+section](#which-count-model-side-by-side) below answers it.
 
 ``` r
 
@@ -168,7 +169,8 @@ The dispersion estimate sits in the table itself: the opt-in
 reciprocal 0.44, the parameterization Stata’s `nbreg` reports, so
 readers of either tradition find their number.
 [`glmmTMB::nbinom2`](https://rdrr.io/pkg/glmmTMB/man/nbinom2.html), used
-in the mixed-model section below, is the same NB2 parameterization.
+in the [mixed-model section](#mixed-counts-glmmtmb) below, is the same
+NB2 parameterization.
 
 The likelihood-ratio test of the Poisson restriction rejects decisively.
 The Poisson sits on the *boundary* of the negative binomial’s parameter
@@ -219,7 +221,7 @@ coefficients become IRRs for the underlying count process (for
 `hurdle`, the latent untruncated rate), not multiplicative effects on
 the overall expected count E(Y); the zero component’s logit coefficients
 become odds ratios. (For a single number on the E(Y) scale, see the
-combined AME below.)
+[combined AME](#one-number-per-predictor-the-combined-ame) below.)
 
 In the two-part formula the segment after `|` specifies the zero model,
 restricted here to `ment` alone, a deliberate restriction of the full
@@ -404,8 +406,9 @@ multivariable model) is one call away with
 `table_regression_uv(..., family = poisson(), exponentiate = TRUE)`
 (`family` switches the engine to Poisson; `exponentiate` is still needed
 to display IRRs rather than log-scale coefficients); the layout is
-introduced in the *Univariable screening* section of [*Publication-ready
-regression
+introduced in the [*Univariable
+screening*](https://amaltawfik.github.io/spicy/articles/table-regression.html#univariable-screening)
+section of [*Publication-ready regression
 tables*](https://amaltawfik.github.io/spicy/articles/table-regression.md).
 
 ## One number per predictor: the combined AME
@@ -456,8 +459,9 @@ includes them.
 slope, as the note says. A count model is curved in its predictors, and
 `ame_type` asks instead for the average change in the expected count
 when a predictor rises by one unit, or by one standard deviation, from
-each student’s own value (the *Slope or discrete change* section of
-[*Publication-ready regression
+each student’s own value (the [*Slope or discrete
+change*](https://amaltawfik.github.io/spicy/articles/table-regression.html#slope-or-discrete-change-ame_type)
+section of [*Publication-ready regression
 tables*](https://amaltawfik.github.io/spicy/articles/table-regression.md)
 sets out the three quantities). The Poisson baseline shows them side by
 side:
@@ -769,9 +773,10 @@ of log-likelihoods on the same data, so the scale-driven terms largely
 cancel and it stays readable.
 
 Third, `fixest`’s absorbed factors are *fixed* effects in the
-econometric sense. Compare the `glmmTMB` section above, where the
-grouping structure is modeled as random effects with variance components
-instead; `fenegbin()` runs the same layout for the negative binomial.
+econometric sense. Compare the [`glmmTMB`
+section](#mixed-counts-glmmtmb) above, where the grouping structure is
+modeled as random effects with variance components instead; `fenegbin()`
+runs the same layout for the negative binomial.
 
 ## Output formats
 

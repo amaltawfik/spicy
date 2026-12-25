@@ -14,8 +14,9 @@ descriptive summaries.
 Multiple output formats are available via `output`: a printed ASCII
 table (`"default"`), a plain `data.frame` (`"data.frame"`, the displayed
 table with its numbers, or `"long"`, every statistic of each variable
-and group; see *Value*), or publication-ready tables (`"tinytable"`,
-`"gt"`, `"flextable"`, `"excel"`, `"clipboard"`, `"word"`).
+and group; see [Value](#sec-value)), or publication-ready tables
+(`"tinytable"`, `"gt"`, `"flextable"`, `"excel"`, `"clipboard"`,
+`"word"`).
 
 This is the descriptive companion to
 [`table_continuous_lm()`](https://amaltawfik.github.io/spicy/reference/table_continuous_lm.md).
@@ -159,10 +160,10 @@ table_continuous(
   non-negative and finite; rows with `NA` or zero weight leave every
   statistic (including `Min` / `Max`) and `NA` weights are disclosed in
   the table note. The weighted formulas follow the frequency-expansion
-  convention (see the **Weights** section). The weighted table names its
-  weights in the note ("Statistics weighted by ..."), by the label
-  `labels` or `note_labels` gives their column. Group tests and effect
-  sizes are not computed under weights: use
+  convention (see the [Weights](#sec-weights) section). The weighted
+  table names its weights in the note ("Statistics weighted by ..."), by
+  the label `labels` or `note_labels` gives their column. Group tests
+  and effect sizes are not computed under weights: use
   [`table_continuous_lm()`](https://amaltawfik.github.io/spicy/reference/table_continuous_lm.md)
   for weighted comparisons.
 
@@ -222,7 +223,8 @@ table_continuous(
   [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md);
   delegated to
   [`stats::p.adjust()`](https://rdrr.io/r/stats/p.adjust.html). Needs
-  `by` and the *p*-value column. See *Multiple-comparison adjustment*.
+  `by` and the *p*-value column. See [Multiple-comparison
+  adjustment](#sec-multiple-comparison-adjustment).
 
 - statistic:
 
@@ -246,10 +248,11 @@ table_continuous(
 
   Statistics to display, as a character vector of tokens or a named list
   of such vectors (one per variable). `NULL` (the default) keeps the
-  historical display: mean, SD, min, max, the mean CI (see `ci`) and `n`
-  (see `show_n`). See the "Choosing the statistics" section for the
-  token vocabulary, the per-variable form, and the test that follows a
-  median.
+  historical display: mean, SD, min, max, the mean CI (see
+  [`ci`](#par-ci)) and `n` (see [`show_n`](#par-show_n)). See the
+  [Choosing the statistics](#sec-choosing-the-statistics) section for
+  the token vocabulary, the per-variable form, and the test that follows
+  a median.
 
 - effect_size:
 
@@ -310,8 +313,9 @@ table_continuous(
   minus first, as a linear model does. No confidence interval and no
   p-value, by design. It is independent of `p_value` and of
   `effect_size`: turning it on turns nothing else off. Rounded with
-  `effect_size_digits`. See the "Standardized mean difference" section
-  below. Defaults to `FALSE`.
+  `effect_size_digits`. See the [Standardized mean
+  difference](#sec-standardized-mean-difference) section below. Defaults
+  to `FALSE`.
 
 - ci:
 
@@ -419,7 +423,9 @@ table_continuous(
   most styles; the Lancet style of
   [`spicy_style()`](https://amaltawfik.github.io/spicy/reference/spicy_style.md)
   uses the middle dot. In the Excel sheet, a cell of one number shows
-  the decimal separator of the reader's Excel (*Excel output* in
+  the decimal separator of the reader's Excel ([Excel
+  output](https://amaltawfik.github.io/spicy/reference/spicy-package.html#sec-excel-output)
+  in
   [spicy-package](https://amaltawfik.github.io/spicy/reference/spicy-package.md)).
 
 - align:
@@ -463,7 +469,8 @@ table_continuous(
 
   The note under the table. `NULL` (the default) builds it: the general
   note, one paragraph opened by the lead-in of the style ("Note." by
-  default, none under the `jama` and `lancet` themes; see `note_label`
+  default, none under the `jama` and `lancet` themes; see
+  [`note_label`](https://amaltawfik.github.io/spicy/reference/spicy_style.html#par-note_label)
   in
   [`spicy_style()`](https://amaltawfik.github.io/spicy/reference/spicy_style.md)),
   then, in a
@@ -653,8 +660,9 @@ table_continuous(
   the numeric summaries: they are excluded like `NA` and disclosed in
   the table note (`Declared missing values removed: ...`);
   declared-missing `by` values form no group. If `FALSE`, the declared
-  codes are summarized as ordinary numbers. See the "Declared missing
-  values" section of
+  codes are summarized as ordinary numbers. See the [Declared missing
+  values](https://amaltawfik.github.io/spicy/reference/freq.html#sec-declared-missing-values)
+  section of
   [`freq()`](https://amaltawfik.github.io/spicy/reference/freq.md).
 
 - style:
@@ -812,7 +820,9 @@ and style: the default header in English (`M`; `Mdn`, `Mdn [Q1, Q3]`,
 `Mdn <level>% CI LL` / `UL` for the median), where the `"jama"` and
 `"lancet"` styles print `Mean` and `Median`. The note under the table
 defines the abbreviations these headers show, as the style in force asks
-(see `abbreviations` in
+(see
+[`abbreviations`](https://amaltawfik.github.io/spicy/reference/spicy_style.html#par-abbreviations)
+in
 [`spicy_style()`](https://amaltawfik.github.io/spicy/reference/spicy_style.md)).
 
 Quartiles use
@@ -924,7 +934,7 @@ contradictory `show_n` / `ci` is reported.
 The omnibus test is computed only when `by` is supplied and at least two
 groups remain after dropping `NA`s, with every group contributing at
 least two observations. Choice of test family is driven by `test` (see
-the `@param` entry for the full dispatch and the underlying `stats::`
+[`test`](#par-test) for the full dispatch and the underlying `stats::`
 functions called). Whenever the table shows *p*-values, its note names
 the test behind them ("P-values: Welch t-test.", "P-value:" when the
 table shows one), each variable beside its own test when they differ. A
@@ -953,9 +963,9 @@ adjustment), use
 
 ## Effect sizes
 
-See `@param effect_size` for the dispatch table (canonical measure for
-each (`test`, `n_groups`) combination) and the validation rules applied
-to explicit requests.
+See [`effect_size`](#par-effect_size) for the dispatch table (canonical
+measure for each (`test`, `n_groups`) combination) and the validation
+rules applied to explicit requests.
 
 Confidence intervals (enabled with `effect_size_ci = TRUE`) use
 noncentral *F* inversion for \\\eta^2\\, the Hedges-Olkin normal
@@ -1026,13 +1036,14 @@ Conventions, all deliberate:
 
 Under `weights`, the means and variances are the weighted ones the `M`
 and `SD` columns already display (the frequency convention of the
-*Weights* section), from the same producer, so the column cannot
-contradict its neighbors. One consequence follows and is intended: a
-frequency weight is a number of copies, so the weighted SMD is **not
-invariant to the scale of the weights** (multiplying every weight by ten
-moves it, as it moves the `SD` column). `rescale = TRUE` normalizes the
-weights to sum to *n*, restores scale invariance, and is the form to use
-for sampling weights in a data frame. On a survey design,
+[Weights](#sec-weights) section), from the same producer, so the column
+cannot contradict its neighbors. One consequence follows and is
+intended: a frequency weight is a number of copies, so the weighted SMD
+is **not invariant to the scale of the weights** (multiplying every
+weight by ten moves it, as it moves the `SD` column). `rescale = TRUE`
+normalizes the weights to sum to *n*, restores scale invariance, and is
+the form to use for sampling weights in a data frame. On a survey
+design,
 [`table_continuous_svy()`](https://amaltawfik.github.io/spicy/reference/table_continuous_svy.md)
 gives the same column from the design's means and variances.
 
@@ -1046,8 +1057,8 @@ and print `0.00`.
 ## Display conventions
 
 Decimal alignment, *p*-value formatting, and required suggested packages
-per output engine are documented under `@param align`,
-`@param p_digits`, and `@param output` respectively.
+per output engine are documented under [`align`](#par-align),
+[`p_digits`](#par-p_digits), and [`output`](#par-output) respectively.
 
 Non-numeric columns are silently dropped (set `verbose = TRUE` to see
 which columns were excluded). When a constant column is passed, its

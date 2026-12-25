@@ -140,7 +140,9 @@ reading error carried into every translation of the table.
 [`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md)
 takes, with the same meanings: `"m"`, `"sd"`, `"med"`, `"iqr"`,
 `"med_iqr"`, `"q1"`, `"q3"`, `"min"`, `"max"`, `"ci"`, `"med_ci"`,
-`"n"`, `"weighted_n"`. See the *Choosing the statistics* section of
+`"n"`, `"weighted_n"`. See the [*Choosing the
+statistics*](https://amaltawfik.github.io/spicy/reference/table_continuous.html#sec-choosing-the-statistics)
+section of
 [`?table_continuous`](https://amaltawfik.github.io/spicy/reference/table_continuous.md)
 for the vocabulary itself; nothing about it changes here. The columns
 follow the order the tokens are written in, an interval after the
@@ -702,7 +704,7 @@ table_outcome(
 [TABLE]
 
 Descriptive statistics of wellbeing_score
-{#tinytable_hcol12b6gf0mpdpntyzy .table .tinytable
+{#tinytable_4n0vykhbn55ihychgqco .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 

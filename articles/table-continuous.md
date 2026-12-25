@@ -12,8 +12,9 @@ console and for publication-ready outputs in rendered documents. When
 `by` is supplied, it can also add group-comparison tests, test
 statistics, and effect sizes. Formatting follows APA conventions by
 default; `style = "jama"` (or `"nejm"`, `"lancet"`, `"annals"`, `"aer"`)
-switches the whole table to that journal’s published rules. The *House
-styles* section of [*Summary tables for
+switches the whole table to that journal’s published rules. The [*House
+styles*](https://amaltawfik.github.io/spicy/articles/summary-tables-reporting.html#house-styles)
+section of [*Summary tables for
 reporting*](https://amaltawfik.github.io/spicy/articles/summary-tables-reporting.md)
 shows each style and the guideline sentence behind every rule.
 
@@ -686,7 +687,9 @@ SD matches Stata’s `aweight` and
 For a survey weight like this one, `rescale = TRUE` is the reading you
 want. The mean is the same under both (it is a ratio); the SD and the
 `weighted_n` column differ. The exact formulas and the cross-software
-correspondence are in the Weights section of
+correspondence are in the
+[Weights](https://amaltawfik.github.io/spicy/reference/table_continuous.html#sec-weights)
+section of
 [`?table_continuous`](https://amaltawfik.github.io/spicy/reference/table_continuous.md).
 
 Two things are deliberately refused under weights rather than silently
@@ -866,7 +869,8 @@ variable its own tokens, `.default` covering the variables it does not
 name; the variables then share no written order, and the columns follow
 the order of the vocabulary above, from the mean to the counts. The
 table tests what it shows: a variable displayed by its median without
-its mean takes the rank-based test. The *Choosing the statistics*
+its mean takes the rank-based test. The [*Choosing the
+statistics*](https://amaltawfik.github.io/spicy/reference/table_continuous.html#sec-choosing-the-statistics)
 section of
 [`?table_continuous`](https://amaltawfik.github.io/spicy/reference/table_continuous.md)
 gives the full vocabulary.
@@ -1019,7 +1023,7 @@ table_continuous(
 
 [TABLE]
 
-Descriptive statistics by education {#tinytable_s7s9m27zfx4jkjovifez
+Descriptive statistics by education {#tinytable_ypt5pfgnnfg3ctvxzqfi
 .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}

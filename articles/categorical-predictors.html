@@ -298,9 +298,10 @@ two fits prints the identical canonical nested F-test, to the digit (F =
 <p>For <code>glm</code> fits, the <code>partial_chi2</code> column
 reports the same joint question per term as a likelihood-ratio
 chi-square with its df, without needing a second model (see the main
-article’s <em>Term-level partial chi-square</em>). An <code>lm</code>
-and a <code>glm</code> whose dispersion is estimated (gaussian, Gamma,
-quasi families) ask it with <code>partial_f</code>, the F test that
+article’s <a href="table-regression.html#term-level-partial-chi-square"><em>Term-level
+partial chi-square</em></a>). An <code>lm</code> and a <code>glm</code>
+whose dispersion is estimated (gaussian, Gamma, quasi families) ask it
+with <code>partial_f</code>, the F test that
 <code>anova(reduced, full, test = "F")</code> reports, the value
 <code>car::Anova(type = 2, test.statistic = "F", error.estimate = "dispersion")</code>
 gives, printed with both of its degrees of freedom,
@@ -698,8 +699,9 @@ exists.</p>
 <code>reference_style = "annotation"</code> lifts the reference into the
 factor header for compact tables; <code>keep</code> / <code>drop</code>
 filter rows by regex after all statistics are computed (see the main
-article’s <em>Display options</em> and <em>Filtering displayed
-coefficients</em>):</p>
+article’s <a href="table-regression.html#display-options"><em>Display
+options</em></a> and <a href="table-regression.html#filtering-displayed-coefficients"><em>Filtering
+displayed coefficients</em></a>):</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span></span>
 <span>  <span class="va">fit</span>,</span>

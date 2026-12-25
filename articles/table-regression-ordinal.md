@@ -36,8 +36,9 @@ block described below and add the *Random effects* block of
 tables*](https://amaltawfik.github.io/spicy/articles/table-regression-mixed.md).
 They take the model-based variance only, without average marginal
 effects: `vcov = "CR0"` or `"CR1"` and the AME columns are refused for
-both, so the cluster-robust and marginal-effects sections below apply to
-`polr` and `clm`.
+both, so the [cluster-robust](#cluster-robust-standard-errors) and
+[marginal-effects](#average-marginal-effects-a-probability-matrix)
+sections below apply to `polr` and `clm`.
 
 The model used throughout is a self-rated-health rating regressed on
 age, sex, smoking, and physical activity, using the bundled `sochealth`
@@ -357,7 +358,8 @@ small-sample bias-reduction adjustments are defined for (generalized)
 linear models (`clubSandwich` has no method for an ordinal MLE), so
 `"CR0"`, `"CR2"` and `"CR3"` are refused rather than mapped onto CR1.
 Pass the cluster as a formula, a column name, or a vector (the three
-accepted forms are detailed in the main article’s *Cluster-robust (CR)*
+accepted forms are detailed in the main article’s [*Cluster-robust
+(CR)*](https://amaltawfik.github.io/spicy/articles/table-regression.html#cluster-robust-cr)
 section):
 
 ``` r
@@ -624,10 +626,10 @@ earlier location-coefficient sign rules to this block.
 Two caveats for the non-proportional terms. Robust / cluster SEs are
 **not available**: `sandwich` does ship an `estfun()` method for `clm`,
 but it does not (yet) implement the nominal and scale parts, so no
-cluster sandwich can be formed and `CR*` is refused (the scale section
-below shows the error). In addition, `ci_method = "profile"` covers the
-proportional coefficients only (the non-proportional and threshold rows
-stay Wald).
+cluster sandwich can be formed and `CR*` is refused (the [scale
+section](#scale-effects-scale) below shows the error). In addition,
+`ci_method = "profile"` covers the proportional coefficients only (the
+non-proportional and threshold rows stay Wald).
 
 ### Scale effects: `scale = ~`
 
@@ -729,8 +731,8 @@ never plausible.
   link (`method = "cloglog"` in `polr`, `link = "cloglog"` in `clm`)
   replaces the odds-ratio reading with a hazard-ratio one, displayed as
   `exp(−B)` under the cumulative parametrization, as explained in the
-  exponentiate section above. This connects the link menu to a modeling
-  rationale.
+  [exponentiate section](#odds-ratios-exponentiate-true) above. This
+  connects the link menu to a modeling rationale.
 
 ## Several models side by side
 
@@ -866,7 +868,7 @@ broom::tidy(table_regression(fit, show_columns = c("b", "ame")))
 #>  1 M1       Poor            Poor          age   ame            3.91e-5 0.000183 
 #>  2 M1       Fair            Fair          age   ame            1.20e-4 0.000565 
 #>  3 M1       Good            Good          age   ame           -1.20e-5 0.0000571
-#>  4 M1       Very good       Very good     age   ame           -1.47e-4 0.000692 
+#>  4 M1       Very good       Very good     age   ame           -1.47e-4 0.000691 
 #>  5 M1       self_rated_hea… NA            age   B             -7.94e-4 0.00372  
 #>  6 M1       Poor            Poor          sexM… ame           -8.52e-4 0.00539  
 #>  7 M1       Fair            Fair          sexM… ame           -2.62e-3 0.0166   

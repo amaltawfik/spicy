@@ -128,7 +128,8 @@ instrumental-variable models are listed below.</p>
 <dl><dt><code>vcov</code>, <code>cluster</code></dt>
 <dd><ul><li><p><code>ivreg</code>: <code>"classical"</code>, <code>"HC0"</code>, <code>"HC1"</code>, <code>"CR0"</code> to <code>"CR3"</code>, <code>"CR1S"</code>.</p></li>
 <li><p><code>iv_robust</code>: <code>"classical"</code> only (the fit's own).</p></li>
-</ul><p>See <em>Standard errors, degrees of freedom and intervals</em>.</p></dd>
+</ul><p>See
+<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>.</p></dd>
 
 <dt><code>ci_method</code></dt>
 <dd><p><code>"wald"</code> only.</p></dd>
@@ -145,18 +146,22 @@ instrumental-variable models are listed below.</p>
 <dd><p>No effect, with a warning.</p></dd>
 
 <dt><code>show_columns</code></dt>
-<dd><p>Every class of the page takes <code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>. Beyond them: <em>Coefficient</em>: <code>"df"</code>. <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>, <code>"ame_df"</code>. <em>Collinearity</em>: <code>"vif"</code>.</p></dd>
+<dd><p>Every class of the page takes <code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>. Beyond them:</p><ul><li><p><em>Coefficient</em>: <code>"df"</code>.</p></li>
+<li><p><em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>, <code>"ame_df"</code>.</p></li>
+<li><p><em>Collinearity</em>: <code>"vif"</code>.</p></li>
+</ul></dd>
 
 <dt><code>show_fit_stats</code></dt>
 <dd><p>The rows shown by default:</p><ul><li><p><code>ivreg</code>: <code>"nobs"</code>.</p></li>
 <li><p><code>iv_robust</code>: <code>"fixed_effects"</code> (with fixed_effects =), <code>"nobs"</code>.</p></li>
 </ul><p>The other tokens are on <a href="table_regression_tokens.html">table_regression_tokens</a>.
 An <code>iv_robust</code> fit with <code>fixed_effects =</code> has the <code>"fixed_effects"</code>,
-<code>"within_r2"</code> and <code>"n_groups"</code> tokens. See <em>Fit statistics</em>.</p></dd>
+<code>"within_r2"</code> and <code>"n_groups"</code> tokens. See
+<a href="#sec-fit-statistics">Fit statistics</a>.</p></dd>
 
 <dt><code>nested</code></dt>
 <dd><p>Refused.
-See <em>What is refused, and why</em>.</p></dd>
+See <a href="#sec-what-is-refused-and-why">What is refused, and why</a>.</p></dd>
 
 
 </dl></div>
@@ -181,13 +186,14 @@ discloses its absorbed fixed effects as a <code>Fixed effects:</code> block at t
 top of the fit statistics: one Yes / No row per factor, blank for the
 models without the concept in a mixed table. The block is on by default
 (<code>"fixed_effects"</code> in <code>show_fit_stats</code>).</p>
-<p><strong>Fit statistics.</strong> See <em>Fit statistics</em> below.</p>
+<p><strong>Fit statistics.</strong> See <a href="#sec-fit-statistics">Fit statistics</a> below.</p>
     </div>
     <div class="section level2">
     <h2 id="standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals<a class="anchor" aria-label="anchor" href="#standard-errors-degrees-of-freedom-and-intervals"></a></h2>
 
 
-<p><strong><code><a href="https://rdrr.io/pkg/AER/man/ivreg.html" class="external-link">AER::ivreg</a></code>.</strong> The sandwiches of an <code>lm</code>, where two engines agree
+<p><a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>
+<strong><code><a href="https://rdrr.io/pkg/AER/man/ivreg.html" class="external-link">AER::ivreg</a></code>.</strong> The sandwiches of an <code>lm</code>, where two engines agree
 on them: <code>"HC0"</code> and <code>"HC1"</code> from <code><a href="https://zeileis.codeberg.page/sandwich/reference/vcovHC.html" class="external-link">sandwich::vcovHC()</a></code>, and with
 <code>cluster</code>, <code>"CR0"</code>-<code>"CR3"</code> from <code><a href="http://jepusto.github.io/clubSandwich/reference/vcovCR.html" class="external-link">clubSandwich::vcovCR()</a></code> with
 Satterthwaite degrees of freedom, and <code>"CR1S"</code> with <code>t(G - 1)</code>. All
@@ -211,7 +217,8 @@ tests use the degrees of freedom the fit carries (<code>fit$df</code>), which
     <h2 id="fit-statistics">Fit statistics<a class="anchor" aria-label="anchor" href="#fit-statistics"></a></h2>
 
 
-<p><code>ivreg</code> defaults to
+<p><a id="sec-fit-statistics" style="scroll-margin-top: 5em"></a>
+<code>ivreg</code> defaults to
 <code>"nobs"</code> and <code>iv_robust</code> to
 <code>"nobs"</code>: the 2SLS R-squared
 is not the classical one. Asked for, it is the R-squared of <code>ivreg()</code>,
@@ -228,6 +235,7 @@ effects.</p>
     <h2 id="what-is-refused-and-why">What is refused, and why<a class="anchor" aria-label="anchor" href="#what-is-refused-and-why"></a></h2>
 
 
+<p><a id="sec-what-is-refused-and-why" style="scroll-margin-top: 5em"></a></p>
 <ul><li><p><code>"HC2"</code>-<code>"HC5"</code> for <code>ivreg</code>: they weight each residual by a
 leverage, which two-stage least squares does not define uniquely,
 and <code><a href="https://rdrr.io/pkg/AER/man/ivreg.html" class="external-link">AER::ivreg()</a></code> and <code><a href="https://declaredesign.org/r/estimatr/reference/iv_robust.html" class="external-link">estimatr::iv_robust()</a></code> use different hat
@@ -235,7 +243,8 @@ values (standard errors about 0.1 to 0.3 percent apart).</p></li>
 <li><p><code>"bootstrap"</code> and <code>"jackknife"</code> for <code>ivreg</code>: they refit an
 <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>.</p></li>
 <li><p>Every <code>vcov</code> other than <code>"classical"</code> for <code>iv_robust</code>: the
-variance is chosen at fit time (see above).</p></li>
+variance is chosen at fit time (see
+<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>).</p></li>
 <li><p>The term tests (<code>"partial_f"</code>, <code>"partial_chi2"</code>),
 <code>standardized</code> and <code>nested = TRUE</code>.</p></li>
 </ul></div>

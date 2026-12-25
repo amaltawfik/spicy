@@ -12,16 +12,16 @@ for a factor. The covariates enter every model and are named in the
 note, not shown in the table. Each outcome is fitted by stats::lm(),
 stats::glm() or survival::coxph(), as method and family say.
 Models fitted beforehand, of any class table_regression() supports,
-are passed as a named list in outcomes: see Models fitted
-beforehand."><meta property="og:description" content="Fits one model per outcome, each with the same exposure and the same
+are passed as a named list in outcomes: see
+Models fitted beforehand."><meta property="og:description" content="Fits one model per outcome, each with the same exposure and the same
 covariates, and shows the exposure's coefficients in one table: one
 row per outcome for a numeric exposure, one block of rows per outcome
 for a factor. The covariates enter every model and are named in the
 note, not shown in the table. Each outcome is fitted by stats::lm(),
 stats::glm() or survival::coxph(), as method and family say.
 Models fitted beforehand, of any class table_regression() supports,
-are passed as a named list in outcomes: see Models fitted
-beforehand."><meta property="og:image" content="https://amaltawfik.github.io/spicy/logo.svg"></head><body>
+are passed as a named list in outcomes: see
+Models fitted beforehand."><meta property="og:image" content="https://amaltawfik.github.io/spicy/logo.svg"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -100,8 +100,8 @@ for a factor. The covariates enter every model and are named in the
 note, not shown in the table. Each outcome is fitted by <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">stats::lm()</a></code>,
 <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">stats::glm()</a></code> or <code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">survival::coxph()</a></code>, as <code>method</code> and <code>family</code> say.
 Models fitted beforehand, of any class <code><a href="table_regression.html">table_regression()</a></code> supports,
-are passed as a named list in <code>outcomes</code>: see <em>Models fitted
-beforehand</em>.</p>
+are passed as a named list in <code>outcomes</code>: see
+<a href="#sec-models-fitted-beforehand">Models fitted beforehand</a>.</p>
     </div>
 
     <div class="section level2">
@@ -143,8 +143,10 @@ the design-based route (class <code>spicy_wrong_regime</code>). Left out when
 <code>c(bmi, wellbeing_score)</code> or <code>starts_with("life_sat")</code>). The exposure
 is not part of the selection: <code><a href="https://tidyselect.r-lib.org/reference/everything.html" class="external-link">everything()</a></code> and the other helpers
 skip it, and naming it is an error. For <code>method = "coxph"</code>, a named
-list of <code>Surv()</code> expressions: see <em>Survival outcomes</em>. Or a named
-list of fitted models: see <em>Models fitted beforehand</em>.</p></dd>
+list of <code>Surv()</code> expressions: see
+<a href="#sec-survival-outcomes">Survival outcomes</a>. Or a named
+list of fitted models: see
+<a href="#sec-models-fitted-beforehand">Models fitted beforehand</a>.</p></dd>
 
 
 <dt id="arg-exposure">exposure<a class="anchor" aria-label="anchor" href="#arg-exposure"></a></dt>
@@ -163,28 +165,28 @@ outcomes are not part of the selection.</p></dd>
 <dd><p>The model fitted for every outcome: <code>"lm"</code> (default),
 <code>"glm"</code> or <code>"coxph"</code> (requires the <code>survival</code> package, and outcomes
 given as a named list of <code>Surv()</code>). Not combined with a list of
-families. See <em>Which model for which outcome</em>.</p></dd>
+families. See <a href="#sec-which-model-for-which-outcome">Which model for which outcome</a>.</p></dd>
 
 
 <dt id="arg-family">family<a class="anchor" aria-label="anchor" href="#arg-family"></a></dt>
 <dd><p>The family of the glm: one family for every outcome
 (default <code><a href="https://rdrr.io/r/stats/family.html" class="external-link">binomial()</a></code>, used when <code>method = "glm"</code>; typing a family
 alone selects <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code>), or a named list giving a family to some
-outcomes, the others fitted by <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>. See <em>Which model for which
-outcome</em>.</p></dd>
+outcomes, the others fitted by <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>. See
+<a href="#sec-which-model-for-which-outcome">Which model for which outcome</a>.</p></dd>
 
 
 <dt id="arg-complete-cases">complete_cases<a class="anchor" aria-label="anchor" href="#arg-complete-cases"></a></dt>
 <dd><p>Logical, default <code>FALSE</code>. <code>TRUE</code> fits every
 model on the rows complete on all the outcomes, the exposure and the
-covariates. See <em>Sample sizes</em>.</p></dd>
+covariates. See <a href="#sec-sample-sizes">Sample sizes</a>.</p></dd>
 
 
 <dt id="arg-p-adjust">p_adjust<a class="anchor" aria-label="anchor" href="#arg-p-adjust"></a></dt>
 <dd><p>The adjustment of the p-values for multiple testing,
 across the exposure rows of all the models: <code>"holm"</code> (default),
 <code>"none"</code>, or any other method of <code><a href="https://rdrr.io/r/stats/p.adjust.html" class="external-link">stats::p.adjust()</a></code>. See
-<em>Multiplicity</em>.</p></dd>
+<a href="#sec-multiplicity">Multiplicity</a>.</p></dd>
 
 
 <dt id="arg-show-columns">show_columns<a class="anchor" aria-label="anchor" href="#arg-show-columns"></a></dt>
@@ -196,7 +198,7 @@ models), next to its n. The AME columns and <code>"none"</code> are refused.</p>
 
 <dt id="arg-show-intercept">show_intercept<a class="anchor" aria-label="anchor" href="#arg-show-intercept"></a></dt>
 <dd><p>Display the <code>(Intercept)</code> row of each model?
-Default <code>FALSE</code>. See <em>Intercepts</em>.</p></dd>
+Default <code>FALSE</code>. See <a href="#sec-intercepts">Intercepts</a>.</p></dd>
 
 
 <dt id="arg-labels">labels<a class="anchor" aria-label="anchor" href="#arg-labels"></a></dt>
@@ -240,7 +242,7 @@ every
 model. The column is not part of the <code>outcomes</code>, <code>exposure</code> or
 <code>covariates</code>. A vector that is no column of <code>data</code> is an error: add
 it to <code>data</code> first, since each model's call names the column. See
-<em>Weights</em>.</p></dd>
+<a href="#sec-weights">Weights</a>.</p></dd>
 
 
 <dt id="arg-note-labels">note_labels<a class="anchor" aria-label="anchor" href="#arg-note-labels"></a></dt>
@@ -254,7 +256,8 @@ outcomes are named in the rows and take none.</p></dd>
 <dd><p>The note under the table. <code>NULL</code> (the default) builds it:
 the general note, one paragraph opened by the lead-in of the style
 ("Note." by default, none under the <code>jama</code> and <code>lancet</code> themes; see
-<code>note_label</code> in <code><a href="spicy_style.html">spicy_style()</a></code>), then, in a <code><a href="table_regression.html">table_regression()</a></code> with
+<a href="spicy_style.html#par-note_label"><code>note_label</code></a> in <code><a href="spicy_style.html">spicy_style()</a></code>),
+then, in a <code><a href="table_regression.html">table_regression()</a></code> with
 <code>stars</code>, the legend of the stars on a line of its own. A single string
 replaces the general note, the sentences the table writes about its
 data included. It is printed as typed, line breaks (<code>"\n"</code>) included,
@@ -310,7 +313,8 @@ per outcome, the fit statistics of its model.</p>
     </div>
     <div class="section level2">
     <h2 id="models-fitted-beforehand">Models fitted beforehand<a class="anchor" aria-label="anchor" href="#models-fitted-beforehand"></a></h2>
-    <p><code>outcomes</code> also takes a named list of fitted models, one per outcome,
+    <p><a id="sec-models-fitted-beforehand" style="scroll-margin-top: 5em"></a>
+<code>outcomes</code> also takes a named list of fitted models, one per outcome,
 with <code>data</code> left out: <code>table_regression_outcomes(outcomes = list(Death = m1, "Systolic BP" = m2), exposure = treatment)</code>. The names label the
 rows. The models may mix classes (a linear model, a logistic model, a
 Cox model, a mixed model, a survey-weighted model) and be fitted on
@@ -333,7 +337,8 @@ column by default.</p>
     </div>
     <div class="section level2">
     <h2 id="which-model-for-which-outcome">Which model for which outcome<a class="anchor" aria-label="anchor" href="#which-model-for-which-outcome"></a></h2>
-    <p>The function does not guess a model from the type of an outcome: it
+    <p><a id="sec-which-model-for-which-outcome" style="scroll-margin-top: 5em"></a>
+The function does not guess a model from the type of an outcome: it
 fits what <code>method</code> and <code>family</code> say.</p><table class="table table"><tr><td>You type</td><td>Models</td></tr><tr><td>neither <code>method</code> nor <code>family</code></td><td>every outcome by <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code></td></tr><tr><td><code>method = "glm"</code></td><td>every outcome by <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code>, <code>family = binomial()</code></td></tr><tr><td><code>family = poisson()</code> (one family)</td><td>every outcome by <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> with that family</td></tr><tr><td><code>family = list(smoking = binomial(), visits = poisson())</code></td><td>the named outcomes by <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code>, the others by <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code></td></tr><tr><td>a list and <code>method</code></td><td>an error: the list already says which outcomes are glm</td></tr><tr><td><code>method = "coxph"</code>, <code>outcomes</code> a named list of <code>Surv()</code></td><td>every outcome by <code>coxph()</code></td></tr></table><p>A family is given in any form <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">stats::glm()</a></code> takes: the object, its
 name or its constructor, in a list as alone. A name of the list that is
 not an outcome is an error, and so is <code><a href="https://rdrr.io/r/stats/family.html" class="external-link">gaussian()</a></code> with the identity
@@ -344,7 +349,8 @@ unless <code>method = "lm"</code> was typed.</p>
     </div>
     <div class="section level2">
     <h2 id="survival-outcomes">Survival outcomes<a class="anchor" aria-label="anchor" href="#survival-outcomes"></a></h2>
-    <p>With <code>method = "coxph"</code>, <code>outcomes</code> is a named list of <code>Surv()</code>
+    <p><a id="sec-survival-outcomes" style="scroll-margin-top: 5em"></a>
+With <code>method = "coxph"</code>, <code>outcomes</code> is a named list of <code>Surv()</code>
 expressions, read as written and evaluated in <code>data</code> by each model:
 <code>outcomes = list(Death = Surv(time, status), Relapse = Surv(rtime, rstatus))</code>. The name of each element labels its rows, and each name is
 required, once. Inside a function, build the list with
@@ -375,7 +381,8 @@ hold a t for some rows and a z for others.</p>
     </div>
     <div class="section level2">
     <h2 id="sample-sizes">Sample sizes<a class="anchor" aria-label="anchor" href="#sample-sizes"></a></h2>
-    <p>By default each model is fit on its <strong>own complete cases</strong> (its
+    <p><a id="sec-sample-sizes" style="scroll-margin-top: 5em"></a>
+By default each model is fit on its <strong>own complete cases</strong> (its
 outcome, the exposure and the covariates), so n can vary across
 outcomes. The <code>n</code> column shows each model's n on the row of its
 outcome, or on the header of its block (the line that names the
@@ -387,7 +394,8 @@ note then gives that common N.</p>
     </div>
     <div class="section level2">
     <h2 id="weights">Weights<a class="anchor" aria-label="anchor" href="#weights"></a></h2>
-    <p><code>weights</code> names a numeric column of <code>data</code>, given to every model as
+    <p><a id="sec-weights" style="scroll-margin-top: 5em"></a>
+<code>weights</code> names a numeric column of <code>data</code>, given to every model as
 its <code>weights</code> argument, and the note names it ("Weights: w."). Each
 fitting function reads the weights its own way:</p><ul><li><p><code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code> fits weighted least squares and reads them as precision
 weights: a row of weight 2 has half the residual variance.</p></li>
@@ -412,7 +420,8 @@ or infinite weight is an error.</p>
     </div>
     <div class="section level2">
     <h2 id="multiplicity">Multiplicity<a class="anchor" aria-label="anchor" href="#multiplicity"></a></h2>
-    <p>The p-values are adjusted by default (<code>p_adjust = "holm"</code>), across
+    <p><a id="sec-multiplicity" style="scroll-margin-top: 5em"></a>
+The p-values are adjusted by default (<code>p_adjust = "holm"</code>), across
 the exposure rows of every model taken as one family: k tests for a
 numeric exposure and k outcomes, k x (L - 1) for a factor of L levels.
 The covariates and the intercepts are not part of the family. The
@@ -424,11 +433,13 @@ once per outcome, in a family of its own.</p>
 by default, each testing its own hypothesis. One exposure tested on
 several outcomes is the other case its help names, the design with
 several endpoints, where the adjustment is the convention: see
-<em>Multiple-comparison adjustment</em> there.</p>
+<a href="table_regression.html#sec-multiple-comparison-adjustment">Multiple-comparison adjustment</a>
+there.</p>
     </div>
     <div class="section level2">
     <h2 id="intercepts">Intercepts<a class="anchor" aria-label="anchor" href="#intercepts"></a></h2>
-    <p>Hidden by default: each model has its own intercept, which says
+    <p><a id="sec-intercepts" style="scroll-margin-top: 5em"></a>
+Hidden by default: each model has its own intercept, which says
 nothing about the exposure. <code>show_intercept = TRUE</code> shows them, and
 the table then gives each outcome a block of rows, headed by the
 outcome, opening with its model's <code>(Intercept)</code> row.</p>

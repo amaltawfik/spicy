@@ -7,11 +7,13 @@
   };
 </script><script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/IBM_Plex_Sans-0.5.0/font.css" rel="stylesheet"><link href="../deps/IBM_Plex_Mono-0.5.0/font.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet"><meta property="og:title" content="Panel and fixed-effects models in table_regression() — table_regression_panel"><meta name="description" content="table_regression() reads the fixed-effects estimators of fixest
 (feols(), feglm(), fepois(), femlm(), fenegbin()) and the
-linear panel models of plm::plm() (see Panel models (plm)). A
+linear panel models of plm::plm() (see
+Panel models (plm)). A
 fixest fit carries the variance it was computed with, and the table
 reports it unchanged. Absorbed fixed effects render as a Fixed effects: block at the top of the fit statistics."><meta property="og:description" content="table_regression() reads the fixed-effects estimators of fixest
 (feols(), feglm(), fepois(), femlm(), fenegbin()) and the
-linear panel models of plm::plm() (see Panel models (plm)). A
+linear panel models of plm::plm() (see
+Panel models (plm)). A
 fixest fit carries the variance it was computed with, and the table
 reports it unchanged. Absorbed fixed effects render as a Fixed effects: block at the top of the fit statistics."><meta property="og:image" content="https://amaltawfik.github.io/spicy/logo.svg"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -87,7 +89,8 @@ reports it unchanged. Absorbed fixed effects render as a Fixed effects: block at
     <div class="ref-description section level2">
     <p><code><a href="table_regression.html">table_regression()</a></code> reads the fixed-effects estimators of <code>fixest</code>
 (<code>feols()</code>, <code>feglm()</code>, <code>fepois()</code>, <code>femlm()</code>, <code>fenegbin()</code>) and the
-linear panel models of <code><a href="https://rdrr.io/pkg/plm/man/plm.html" class="external-link">plm::plm()</a></code> (see <em>Panel models (plm)</em>). A
+linear panel models of <code><a href="https://rdrr.io/pkg/plm/man/plm.html" class="external-link">plm::plm()</a></code> (see
+<a href="#sec-panel-models-plm">Panel models (plm)</a>). A
 <code>fixest</code> fit carries the variance it was computed with, and the table
 reports it unchanged. Absorbed fixed effects render as a <code>Fixed effects:</code> block at the top of the fit statistics.</p>
     </div>
@@ -123,8 +126,8 @@ models are listed below.</p>
 <dd><ul><li><p><code>fixest</code>: <code>"classical"</code> only (the fit's own).</p></li>
 <li><p><code>plm</code>: <code>"classical"</code>, <code>"CR0"</code> to <code>"CR3"</code>, <code>"CR1S"</code>; <code>"classical"</code> only for a between model or a model with random individual and time effects, no <code>"CR2"</code> or <code>"CR3"</code> for an IV fit, no <code>"CR0"</code>, <code>"CR1"</code>, <code>"CR2"</code> or <code>"CR3"</code> for a weighted within fit.</p></li>
 </ul><p>A <code>plm</code> fit is clustered on its individuals without <code>cluster</code>; see
-<em>Panel models (plm)</em>. See <em>Standard errors, degrees of freedom and
-intervals</em>.</p></dd>
+<a href="#sec-panel-models-plm">Panel models (plm)</a>. See
+<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>.</p></dd>
 
 <dt><code>ci_method</code></dt>
 <dd><p><code>"wald"</code> only.</p></dd>
@@ -143,27 +146,34 @@ intervals</em>.</p></dd>
 </ul><p>A <code>feols</code> fit has an identity link: no effect, with a warning.</p></dd>
 
 <dt><code>show_columns</code></dt>
-<dd><p>Every class of the page takes <code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>. Beyond them:</p><ul><li><p><code>fixest</code>: <em>Coefficient</em>: <code>"df"</code> (feols). <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code> (these 4: not a GLM with fixed effects, nor an IV fit without exogenous regressor), <code>"ame_df"</code> (feols, not IV without exogenous regressor). <em>Collinearity</em>: <code>"vif"</code>.</p></li>
-<li><p><code>plm</code>: <em>Coefficient</em>: <code>"df"</code> (not random, not IV). <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code> (these 4: not IV), <code>"ame_df"</code> (not random, not IV). <em>Collinearity</em>: <code>"vif"</code>.</p></li>
+<dd><p>Every class of the page takes <code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>. Beyond them:</p><ul><li><p><code>fixest</code>:</p><ul><li><p><em>Coefficient</em>: <code>"df"</code> (feols).</p></li>
+<li><p><em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code> (these 4: not a GLM with fixed effects, nor an IV fit without exogenous regressor), <code>"ame_df"</code> (feols, not IV without exogenous regressor).</p></li>
+<li><p><em>Collinearity</em>: <code>"vif"</code>.</p></li>
+</ul></li>
+<li><p><code>plm</code>:</p><ul><li><p><em>Coefficient</em>: <code>"df"</code> (not random, not IV).</p></li>
+<li><p><em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code> (these 4: not IV), <code>"ame_df"</code> (not random, not IV).</p></li>
+<li><p><em>Collinearity</em>: <code>"vif"</code>.</p></li>
+</ul></li>
 </ul><p>A <code>df</code> given as a number fills <code>"df"</code> where the tests are z tests.</p></dd>
 
 <dt><code>show_fit_stats</code></dt>
 <dd><p>The rows shown by default:</p><ul><li><p><code>fixest</code>: <code>"fixed_effects"</code> (with fixed effects), <code>"nobs"</code>, <code>"theta"</code> (negative binomial), <code>"r2"</code> (feols, not IV), <code>"within_r2"</code> (feols with fixed effects, not IV), <code>"pseudo_r2_mcfadden"</code> (binomial, Poisson, negative binomial), <code>"r2_deviance"</code> (Gaussian, Gamma), <code>"aic"</code> (not IV).</p></li>
 <li><p><code>plm</code>: <code>"fixed_effects"</code> (within), <code>"nobs"</code>, <code>"n_groups"</code>, <code>"r2"</code>, <code>"adj_r2"</code> (these 2: pooling, fd or between, not IV), <code>"within_r2"</code> (within, not IV), <code>"overall_r2"</code> (random, not IV), <code>"icc"</code> (random, one-way, not IV).</p></li>
 </ul><p>The other tokens are on <a href="table_regression_tokens.html">table_regression_tokens</a>.
-See <em>Fit statistics</em>.</p></dd>
+See <a href="#sec-fit-statistics">Fit statistics</a>.</p></dd>
 
 <dt><code>nested</code></dt>
 <dd><ul><li><p><code>fixest</code>: <code>TRUE</code> accepted (change rows empty for an IV fit without a robust variance).</p></li>
 <li><p><code>plm</code>: refused.</p></li>
-</ul><p>See <em>Hierarchical comparison</em>.</p></dd>
+</ul><p>See <a href="#sec-hierarchical-comparison">Hierarchical comparison</a>.</p></dd>
 
 
 </dl></div>
     <div class="section level2">
     <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
 
-<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>fixest</code></td><td><code><a href="https://lrberge.github.io/fixest/reference/feols.html" class="external-link">fixest::feols()</a></code>, <code><a href="https://lrberge.github.io/fixest/reference/feglm.html" class="external-link">fixest::feglm()</a></code>, <code><a href="https://lrberge.github.io/fixest/reference/feglm.html" class="external-link">fixest::fepois()</a></code>, <code><a href="https://lrberge.github.io/fixest/reference/femlm.html" class="external-link">fixest::femlm()</a></code>, <code><a href="https://lrberge.github.io/fixest/reference/femlm.html" class="external-link">fixest::fenegbin()</a></code></td><td>yes (no for a GLM with fixed effects or an IV fit without exogenous regressor)</td><td>OR / IRR (link)</td><td>-</td><td>classical (the fit's own)</td></tr><tr><td><code>plm</code></td><td><code><a href="https://rdrr.io/pkg/plm/man/plm.html" class="external-link">plm::plm()</a></code></td><td>yes (no for an IV fit)</td><td>-</td><td>Random effects (random-effects model)</td><td>classical, CR0-CR3, CR1S (classical only for a between model or a model with random individual and time effects, no CR2 or CR3 for an IV fit, no CR0, CR1, CR2 or CR3 for a weighted within fit)</td></tr></table><p>AME: whether the average-marginal-effects columns are available.
+
+<p><a id="sec-engines" style="scroll-margin-top: 5em"></a></p><table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>fixest</code></td><td><code><a href="https://lrberge.github.io/fixest/reference/feols.html" class="external-link">fixest::feols()</a></code>, <code><a href="https://lrberge.github.io/fixest/reference/feglm.html" class="external-link">fixest::feglm()</a></code>, <code><a href="https://lrberge.github.io/fixest/reference/feglm.html" class="external-link">fixest::fepois()</a></code>, <code><a href="https://lrberge.github.io/fixest/reference/femlm.html" class="external-link">fixest::femlm()</a></code>, <code><a href="https://lrberge.github.io/fixest/reference/femlm.html" class="external-link">fixest::fenegbin()</a></code></td><td>yes (no for a GLM with fixed effects or an IV fit without exogenous regressor)</td><td>OR / IRR (link)</td><td>-</td><td>classical (the fit's own)</td></tr><tr><td><code>plm</code></td><td><code><a href="https://rdrr.io/pkg/plm/man/plm.html" class="external-link">plm::plm()</a></code></td><td>yes (no for an IV fit)</td><td>-</td><td>Random effects (random-effects model)</td><td>classical, CR0-CR3, CR1S (classical only for a between model or a model with random individual and time effects, no CR2 or CR3 for an IV fit, no CR0, CR1, CR2 or CR3 for a weighted within fit)</td></tr></table><p>AME: whether the average-marginal-effects columns are available.
 Exponentiate: what <code>exponentiate = TRUE</code> gives. Blocks: the labeled
 blocks of rows the class adds below its coefficients. vcov: the values
 of <code>vcov</code> the class accepts. The same rows are returned by
@@ -198,13 +208,14 @@ without the concept in a mixed table. Varying-slope-only factors
 (<code>Origin[[x]]</code>) absorb no intercept: they read No when another model
 absorbs that factor, and add no row otherwise. The block is on by
 default (<code>"fixed_effects"</code> in <code>show_fit_stats</code>).</p>
-<p><strong>Fit statistics.</strong> See <em>Fit statistics</em> below.</p>
+<p><strong>Fit statistics.</strong> See <a href="#sec-fit-statistics">Fit statistics</a> below.</p>
     </div>
     <div class="section level2">
     <h2 id="standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals<a class="anchor" aria-label="anchor" href="#standard-errors-degrees-of-freedom-and-intervals"></a></h2>
 
 
-<p><strong><code>fixest</code>.</strong> The fit carries the variance it was computed with,
+<p><a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>
+<strong><code>fixest</code>.</strong> The fit carries the variance it was computed with,
 whatever fixest's own <code>vcov</code> interface produced, and spicy never
 overwrites it. A <code>vcov</code> request other than <code>"classical"</code> is refused; set
 the estimator through fixest instead, with <code>vcov =</code> at estimation or in
@@ -221,25 +232,28 @@ effects as dummies (a <code>feols()</code> fit already matches <code><a href="ht
 values. The t tests use the degrees of freedom the fit carries
 (<code>fixest::degrees_freedom(fit, "t")</code>), which <code>show_columns = "df"</code> prints
 in a column.</p>
-<p><strong><code>plm</code>.</strong> See <em>Panel models (plm)</em>.</p>
+<p><strong><code>plm</code>.</strong> See <a href="#sec-panel-models-plm">Panel models (plm)</a>.</p>
     </div>
     <div class="section level2">
     <h2 id="hierarchical-comparison">Hierarchical comparison<a class="anchor" aria-label="anchor" href="#hierarchical-comparison"></a></h2>
 
 
-<p>A <code>fixest</code> hierarchy (<code>nested = TRUE</code>) is compared by likelihood-ratio
+<p><a id="sec-hierarchical-comparison" style="scroll-margin-top: 5em"></a>
+A <code>fixest</code> hierarchy (<code>nested = TRUE</code>) is compared by likelihood-ratio
 test. A fit estimated with a non-iid vcov gets a Wald F when its
 coefficient tests are t (<code>feols</code>, and <code>feglm</code> with a family whose
 dispersion is estimated) and a Wald chi-square when they are z
 (<code>fepois</code>, <code>femlm</code>, <code>fenegbin</code>, and <code>feglm</code> with the binomial or Poisson
-family). See <em>Hierarchical (nested) model comparison</em> in
-<code><a href="table_regression.html">table_regression()</a></code>.</p>
+family). See
+<a href="table_regression.html#sec-hierarchical-nested-model-comparison">Hierarchical (nested) model comparison</a>
+in <code><a href="table_regression.html">table_regression()</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="fit-statistics">Fit statistics<a class="anchor" aria-label="anchor" href="#fit-statistics"></a></h2>
 
 
-<p>An IV <code><a href="https://lrberge.github.io/fixest/reference/feols.html" class="external-link">fixest::feols()</a></code> shows neither R-squared nor AIC: the 2SLS
+<p><a id="sec-fit-statistics" style="scroll-margin-top: 5em"></a>
+An IV <code><a href="https://lrberge.github.io/fixest/reference/feols.html" class="external-link">fixest::feols()</a></code> shows neither R-squared nor AIC: the 2SLS
 R-squared is not the classical one. Asked for, it is the R-squared of
 <code>ivreg()</code>, on the structural residuals. The AIC and BIC of a <code>fixest</code>
 model are those of its <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>, <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> or <code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb()</a></code> twin with the
@@ -268,7 +282,8 @@ no model of the table has a value for it (an IV <code>feols()</code>, a GLM-fami
     <h2 id="panel-models-plm-">Panel models (plm)<a class="anchor" aria-label="anchor" href="#panel-models-plm-"></a></h2>
 
 
-<p><code><a href="https://rdrr.io/pkg/plm/man/plm.html" class="external-link">plm::plm()</a></code> fits with <code>model = "pooling"</code>, <code>"within"</code> (individual,
+<p><a id="sec-panel-models-plm" style="scroll-margin-top: 5em"></a>
+<code><a href="https://rdrr.io/pkg/plm/man/plm.html" class="external-link">plm::plm()</a></code> fits with <code>model = "pooling"</code>, <code>"within"</code> (individual,
 time or two-way effects), <code>"random"</code> (<code>random.method</code> <code>"swar"</code>, the
 default, <code>"amemiya"</code>, <code>"walhus"</code> or <code>"nerlove"</code>), <code>"fd"</code> and
 <code>"between"</code>, with or without instruments in a two-part formula
@@ -336,7 +351,8 @@ weighted between, first-difference and random-effects models.</p></li>
 
 
 <ul><li><p>Every <code>vcov</code> other than <code>"classical"</code> for a <code>fixest</code> fit: the
-variance is chosen at fit time (see above).</p></li>
+variance is chosen at fit time (see
+<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>).</p></li>
 <li><p><code>nested = TRUE</code> across two <code>fixest</code> fits that absorbed
 different fixed effects. fixest counts every absorbed level as an
 estimated parameter, so a test across two <code>| fe</code> structures
@@ -346,7 +362,7 @@ the <code>| fe</code> part fixed across the hierarchy.</p></li>
 <li><p>The AME of a <code>fixest</code> GLM with fixed effects, of a <code>feols()</code>
 with fixed effects fitted with <code>lean = TRUE</code>, and of an
 instrumental-variables <code>feols()</code> without exogenous regressor (see
-<em>Engines</em>).</p></li>
+<a href="#sec-engines">Engines</a>).</p></li>
 <li><p>A <code>fixest</code> fit with fixed effects only: it has no coefficient
 row to show.</p></li>
 <li><p>A <code>femlm()</code>, <code>fenegbin()</code> or <code>feNmlm()</code> fit called with

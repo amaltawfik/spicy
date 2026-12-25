@@ -374,17 +374,17 @@ digits, CI level):</p>
 <span><span class="va">s</span><span class="op">$</span><span class="va">format_spec</span><span class="op">$</span><span class="va">ci_level</span></span>
 <span><span class="co">#&gt; [1] 0.95</span></span></code></pre></div>
 <p>That is five of the nine components. <code>spanners</code> appears in
-the multi-model section below; <code>stars</code>,
-<code>cell_status</code> and <code>col_meta$display_cells</code> in the
-section after it. The last two are <code>ci_pairs</code>, which records
-which <code>LL</code>/<code>UL</code> columns pair up under one interval
-label (here, columns 4 and 5 under <code>95% CI</code>), and
+the <a href="#multi-model-tables-spanners-and-per-model-columns">multi-model
+section</a> below; <code>stars</code>, <code>cell_status</code> and
+<code>col_meta$display_cells</code> in <a href="#cells-a-number-cannot-express">the section after it</a>. The last
+two are <code>ci_pairs</code>, which records which
+<code>LL</code>/<code>UL</code> columns pair up under one interval label
+(here, columns 4 and 5 under <code>95% CI</code>), and
 <code>outcome_labels_by_col</code>, which labels the Outcome row of a
 table that has one: models of different outcomes headed “Model 1”,
 “Model 2”, …, or an explicit <code>outcome_labels</code> (empty here).
-<code>version</code> names the contract the object carries (see <em>The
-contract</em> below). The complete schema, component by component, is in
-<code><a href="../reference/as_structured.html">?as_structured</a></code>.</p>
+<code>version</code> names the contract the object carries (see <a href="#the-contract"><em>The contract</em></a> below). The complete
+schema, component by component, is in <code><a href="../reference/as_structured.html">?as_structured</a></code>.</p>
 </div>
 <div class="section level2">
 <h2 id="filtering-and-aggregating">Filtering and aggregating<a class="anchor" aria-label="anchor" href="#filtering-and-aggregating"></a>
@@ -850,23 +850,23 @@ engines consume this exact structure. A cell of <code>body</code> that
 the console prints as one number is the number the Excel workbook
 stores, at full precision, unless it sits half way between two displays,
 which Excel rounds otherwise than R: there the workbook holds the value
-the console shows (<code><a href="../reference/spicy-package.html">?spicy</a></code>, section <em>Excel output</em>).
-The gt table displays each number at its precision. For the descriptive
-families the typed view is built from the same computation frames as the
-display, and tests pin its values. Their Excel workbooks take their
-numbers from it.</li>
+the console shows (<code><a href="../reference/spicy-package.html">?spicy</a></code>, section <a href="../reference/spicy-package.html#sec-excel-output"><em>Excel
+output</em></a>). The gt table displays each number at its precision.
+For the descriptive families the typed view is built from the same
+computation frames as the display, and tests pin its values. Their Excel
+workbooks take their numbers from it.</li>
 <li>
 <strong>Stability tier.</strong> <code><a href="../reference/as_structured.html">as_structured()</a></code> sits
 in the <em>stabilizing</em> tier of the API (see <code><a href="../reference/spicy-package.html">?spicy</a></code>,
-section <em>API stability</em>). The rule the contract actually keeps in
-the <code>0.y</code> series is this: nothing ever changes
-<em>silently</em>. Components are added by default; when one must be
-removed or reshaped (as version 3 did with the row-index vectors, and
-version 4 with the <code>v_digits</code> key of a categorical table),
-the removal is announced under <em>Breaking changes</em> in
-<code>NEWS.md</code> with its replacement named, and the version guard
-below turns any version mismatch into an error instead of a wrong
-table.</li>
+section <a href="../reference/spicy-package.html#sec-api-stability"><em>API
+stability</em></a>). The rule the contract actually keeps in the
+<code>0.y</code> series is this: nothing ever changes <em>silently</em>.
+Components are added by default; when one must be removed or reshaped
+(as version 3 did with the row-index vectors, and version 4 with the
+<code>v_digits</code> key of a categorical table), the removal is
+announced under <em>Breaking changes</em> in <code>NEWS.md</code> with
+its replacement named, and the version guard below turns any version
+mismatch into an error instead of a wrong table.</li>
 <li>
 <strong>Version guard.</strong> <code>version</code> names the
 contract an object carries; it is <code>5</code> here. A table built by

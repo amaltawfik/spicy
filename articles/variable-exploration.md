@@ -162,7 +162,9 @@ varlist(sochealth, smoking, education, income_group, tbl = TRUE)
 Declared missing values (haven’s `na_values`/`na_range`, tagged NAs)
 count as missing here too: `N_valid`, `NAs`, and `N_distinct` all honor
 the declaration, consistently with the tabulation functions (see the
-“Declared missing values” section of
+[“Declared missing
+values”](https://amaltawfik.github.io/spicy/reference/freq.html#sec-declared-missing-values)
+section of
 [`?freq`](https://amaltawfik.github.io/spicy/reference/freq.md)).
 
 This is often enough to confirm that labels, factor levels, and missing
@@ -261,8 +263,8 @@ vector *numeric*, a logical, character, or `Date` vector *logical*,
 alone: a factor whose order was not declared with
 [`ordered()`](https://rdrr.io/r/base/factor.html) is nominal. A labelled
 vector without value labels is *numeric* (or *text*), like one whose
-labels all mark missing codes (see below). The R class itself stays in
-the object.
+labels all mark missing codes ([see below](#declared-missing-values)).
+The R class itself stays in the object.
 
 ### The codebook object
 
@@ -319,16 +321,17 @@ cb$values
 
 Numeric, text, and date variables have no category rows: `variables`
 summarizes them, and they appear in `values` only through their declared
-missing values (see below). An integer Likert item is numeric too: give
-it value labels, or make it a factor, to list its categories. A variable
-with more categories than `values` (100 by default), such as a list of
-country or occupation codes, lists its first 100 categories in their
-order, with their counts and percentages of the whole variable, then its
-declared and system missing values; `n_categories` in `variables` gives
-the total, and the PDF adds a row for the categories not listed, so that
-its table still adds up. `values = Inf` lists them all. Under the
-default `factor_levels = "all"`, unused levels count toward that limit,
-and they are listed with a count of 0.
+missing values ([see below](#declared-missing-values)). An integer
+Likert item is numeric too: give it value labels, or make it a factor,
+to list its categories. A variable with more categories than `values`
+(100 by default), such as a list of country or occupation codes, lists
+its first 100 categories in their order, with their counts and
+percentages of the whole variable, then its declared and system missing
+values; `n_categories` in `variables` gives the total, and the PDF adds
+a row for the categories not listed, so that its table still adds up.
+`values = Inf` lists them all. Under the default
+`factor_levels = "all"`, unused levels count toward that limit, and they
+are listed with a count of 0.
 
 ### Title, subtitle, authors, and notes
 
@@ -391,7 +394,9 @@ Stata files carry extended missing values (`.a`, `.b`, …) instead, which
 haven reads as tagged `NA`s.
 [`code_book()`](https://amaltawfik.github.io/spicy/reference/code_book.md)
 honors both declarations as the tabulation functions do (see the
-“Declared missing values” section of
+[“Declared missing
+values”](https://amaltawfik.github.io/spicy/reference/freq.html#sec-declared-missing-values)
+section of
 [`?freq`](https://amaltawfik.github.io/spicy/reference/freq.md)): the
 declared codes count as missing, are listed in `values` with
 `declared_missing = TRUE`, and are summarized in the header with the

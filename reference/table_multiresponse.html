@@ -8,7 +8,8 @@
 </script><script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/IBM_Plex_Sans-0.5.0/font.css" rel="stylesheet"><link href="../deps/IBM_Plex_Mono-0.5.0/font.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet"><meta property="og:title" content="Multiple-response summary table — table_multiresponse"><meta name="description" content="Tabulates a &quot;check all that apply&quot; question: one row per item, with the
 number of respondents who chose it and their percentage, a row for the
 respondents who chose none of the items when there are any (see
-none_row), then a row with the number of respondents the percentages
+none_row), then a row with the number of respondents
+the percentages
 are computed on. The items are the indicator columns of the question,
 selected with tidyselect syntax.
 With by, the counts and percentages are given per group and in a
@@ -23,7 +24,8 @@ table (&quot;default&quot;), a wide or long numeric data.frame
 &quot;word&quot;)."><meta property="og:description" content="Tabulates a &quot;check all that apply&quot; question: one row per item, with the
 number of respondents who chose it and their percentage, a row for the
 respondents who chose none of the items when there are any (see
-none_row), then a row with the number of respondents the percentages
+none_row), then a row with the number of respondents
+the percentages
 are computed on. The items are the indicator columns of the question,
 selected with tidyselect syntax.
 With by, the counts and percentages are given per group and in a
@@ -110,7 +112,8 @@ table (&quot;default&quot;), a wide or long numeric data.frame
     <p>Tabulates a "check all that apply" question: one row per item, with the
 number of respondents who chose it and their percentage, a row for the
 respondents who chose none of the items when there are any (see
-<code>none_row</code>), then a row with the number of respondents the percentages
+<a href="#par-none_row"><code>none_row</code></a>), then a row with the number of respondents
+the percentages
 are computed on. The items are the indicator columns of the question,
 selected with tidyselect syntax.</p>
 <p>With <code>by</code>, the counts and percentages are given per group and in a
@@ -191,8 +194,10 @@ included; any other column is sorted, as in <code><a href="table_categorical.htm
 text in the C locale, <code>FALSE</code> before <code>TRUE</code>, numbers ascending,
 whatever the order of the rows, and a labelled column is named and
 ordered by its value labels as there. The
-missing answers to the question are counted (see <code>base</code> and
-<code>none_row</code>), as a table that counts does (see <code>drop_na</code> in
+missing answers to the question are counted (see
+<a href="#par-base"><code>base</code></a> and
+<a href="#par-none_row"><code>none_row</code></a>), as a table that counts does (see
+<a href="table_categorical.html#par-drop_na"><code>drop_na</code></a> in
 <code><a href="table_categorical.html">table_categorical()</a></code>), but a missing <code>by</code> has no group to be counted
 in: rows with a missing <code>by</code> are removed from the whole table, and
 the note lists <code>by</code> with their count ("Missing values removed: 2 for
@@ -223,7 +228,8 @@ group, which sums to 100; or <code>"both"</code>, two columns.</p></dd>
 
 
 <dt id="arg-base">base<a class="anchor" aria-label="anchor" href="#arg-base"></a></dt>
-<dd><p>The respondents the percentages of cases are computed on;
+<dd><p><a id="par-base" style="scroll-margin-top: 5em"></a>
+The respondents the percentages of cases are computed on;
 the note names the base the table uses.</p><ul><li><p><code>"valid"</code> (the default): the respondents with at least one
 non-missing indicator, so that a respondent who chose nothing counts
 and one who skipped the question does not, as <code>expss</code> counts its
@@ -250,7 +256,8 @@ as such are already read as missing).</p></dd>
 
 
 <dt id="arg-none-row">none_row<a class="anchor" aria-label="anchor" href="#arg-none-row"></a></dt>
-<dd><p>Logical. If <code>TRUE</code> (the default), the respondents of the
+<dd><p><a id="par-none_row" style="scroll-margin-top: 5em"></a>
+Logical. If <code>TRUE</code> (the default), the respondents of the
 base who chose no item get a row of their own, after the items and
 before the <code>Base</code> row: "(No item chosen)" under <code>base = "valid"</code>
 and <code>"all"</code>, and, under <code>"all"</code>, "(No answer to the question)" for the
@@ -291,7 +298,8 @@ test otherwise; <code>"chisq"</code> and <code>"fisher"</code> take one test for
 <code>"n1"</code> takes the N-1 chi-squared test for an item of a two-group table
 whose expected counts are all at least 1, and Fisher's exact test for
 one with a smaller count. With more groups, <code>"midp"</code> and <code>"n1"</code> follow
-<code>"auto"</code>. The note names the test of each item. See <em>Tests</em>.</p></dd>
+<code>"auto"</code>. The note names the test of each item. See
+<a href="#sec-tests">Tests</a>.</p></dd>
 
 
 <dt id="arg-p-value">p_value<a class="anchor" aria-label="anchor" href="#arg-p-value"></a></dt>
@@ -307,7 +315,7 @@ frame and the <code>p.value</code> column of the long output included. <code>p_v
 <dd><p>The global test: <code>"rs2"</code> (the default), the sum of
 the item chi-squared statistics with the second-order Rao-Scott
 correction; or <code>"bootstrap"</code>, the same sum referred to its bootstrap
-distribution. See <em>Tests</em>.</p></dd>
+distribution. See <a href="#sec-tests">Tests</a>.</p></dd>
 
 
 <dt id="arg-boot-n">boot_n<a class="anchor" aria-label="anchor" href="#arg-boot-n"></a></dt>
@@ -325,7 +333,8 @@ ignored with a warning (class <code>spicy_ignored_arg</code>).</p></dd>
 applied to the family of the items tested: <code>"holm"</code> (the default),
 <code>"none"</code>, or another method of <code><a href="https://rdrr.io/r/stats/p.adjust.html" class="external-link">stats::p.adjust()</a></code> (<code>"hochberg"</code>,
 <code>"hommel"</code>, <code>"bonferroni"</code>, <code>"BH"</code> / <code>"fdr"</code>, <code>"BY"</code>), as in
-<code><a href="table_categorical.html">table_categorical()</a></code>. See <em>Multiple-comparison adjustment</em>. Typing it
+<code><a href="table_categorical.html">table_categorical()</a></code>. See
+<a href="#sec-multiple-comparison-adjustment">Multiple-comparison adjustment</a>. Typing it
 when the table has no test to adjust (no <code>by</code>, or <code>p_value = FALSE</code>)
 is an error.</p></dd>
 
@@ -340,7 +349,8 @@ Defaults to <code>FALSE</code>.</p></dd>
 
 
 <dt id="arg-labels">labels<a class="anchor" aria-label="anchor" href="#arg-labels"></a></dt>
-<dd><p>How each variable is named in the table: in the rows,
+<dd><p><a id="par-labels" style="scroll-margin-top: 5em"></a>
+How each variable is named in the table: in the rows,
 in the title, and in the notes. Four forms:</p><ul><li><p><code>labels = FALSE</code> shows the column name.</p></li>
 <li><p><code>labels = TRUE</code> shows the column's <code>label</code> attribute (as set by
 <code>haven</code>, <code>labelled</code>, or <code><a href="label_from_names.html">label_from_names()</a></code>) when it is present,
@@ -386,7 +396,8 @@ every <code>*_digits</code> argument.</p></dd>
 
 
 <dt id="arg-p-digits">p_digits<a class="anchor" aria-label="anchor" href="#arg-p-digits"></a></dt>
-<dd><p>Integer &gt;= 1. Number of decimal places used to
+<dd><p><a id="par-p_digits" style="scroll-margin-top: 5em"></a>
+Integer &gt;= 1. Number of decimal places used to
 render <em>p</em>-values in the <code>p</code> column (default: <code>3</code>, the APA
 Publication Manual standard). Both the displayed precision and
 the small-<em>p</em> threshold derive from this argument: <code>p_digits = 3</code>
@@ -399,8 +410,9 @@ convention.</p></dd>
 <dd><p>The decimal mark, a single character: <code>"."</code> (the
 default) or <code>","</code> in most styles; the Lancet style of
 <code><a href="spicy_style.html">spicy_style()</a></code> uses the middle dot. In the Excel sheet, a cell of one
-number shows the decimal separator of the reader's Excel (<em>Excel
-output</em> in <a href="spicy-package.html">spicy-package</a>).</p></dd>
+number shows the decimal separator of the reader's Excel
+(<a href="spicy-package.html#sec-excel-output">Excel output</a>
+in <a href="spicy-package.html">spicy-package</a>).</p></dd>
 
 
 <dt id="arg-align">align<a class="anchor" aria-label="anchor" href="#arg-align"></a></dt>
@@ -455,7 +467,8 @@ an error, and so is <code>note_source</code> with <code>note = FALSE</code>.</p>
 
 
 <dt id="arg-output">output<a class="anchor" aria-label="anchor" href="#arg-output"></a></dt>
-<dd><p>Output format. One of:</p><ul><li><p><code>"default"</code> (an ASCII table object, printed when the call is bare)</p></li>
+<dd><p><a id="par-output" style="scroll-margin-top: 5em"></a>
+Output format. One of:</p><ul><li><p><code>"default"</code> (an ASCII table object, printed when the call is bare)</p></li>
 <li><p><code>"data.frame"</code> (the displayed table, numeric)</p></li>
 <li><p><code>"long"</code> (a long numeric <code>data.frame</code>)</p></li>
 <li><p><code>"tinytable"</code> (requires <code>tinytable</code>)</p></li>
@@ -631,14 +644,16 @@ and, when the table has a global test,
 <code>test</code>, <code>statistic</code>, <code>df</code>, <code>p.value</code>, <code>boot_n</code>, <code>n_items</code> (the items
 tested), <code>n_groups</code>, <code>rs_mean</code> and <code>rs_cv</code> (the design-effect summary of
 <code>global_test = "rs2"</code>), and <code>boot_redraws</code> (the resamples drawn again
-under <code>global_test = "bootstrap"</code>); see <em>Tests</em>. <code><a href="as_structured.html">as_structured()</a></code> reads
+under <code>global_test = "bootstrap"</code>); see <a href="#sec-tests">Tests</a>.
+<code><a href="as_structured.html">as_structured()</a></code> reads
 the default object, with the same <code>.row_role</code> and a <code>.variable</code> of
 <code>"none"</code> and <code>"no_data"</code> on the rows of <code>none_row</code>;
 <a href="tidy.spicy_multiresponse_table.html">tidy()</a> reads the items only.</p>
     </div>
     <div class="section level2">
     <h2 id="tests">Tests<a class="anchor" aria-label="anchor" href="#tests"></a></h2>
-    <p>With <code>by</code>, the table tests multiple marginal independence: that the
+    <p><a id="sec-tests" style="scroll-margin-top: 5em"></a>
+With <code>by</code>, the table tests multiple marginal independence: that the
 probability of choosing each item is the same in every group. Each
 item gets the Pearson chi-squared statistic of its \(r \times 2\)
 table (group by chose the item) with \(r - 1\) degrees of freedom:
@@ -661,7 +676,9 @@ correction and its bootstrap are defined for that sum.</p>
 the Fisher mid-p test of Fagerland, Lydersen and Laake (2017, section
 4.4.6), and <code>test = "n1"</code> the N-1 chi-squared test of Campbell (2007)
 when its expected counts are all at least 1 and Fisher's exact test
-otherwise, both defined under <em>Tests</em> in <code><a href="table_categorical.html">table_categorical()</a></code>. With
+otherwise, both defined under
+<a href="table_categorical.html#sec-tests">Tests</a>
+in <code><a href="table_categorical.html">table_categorical()</a></code>. With
 more groups, the items follow <code>"auto"</code>. An item tested by the mid-p
 test has no statistic (a dash); one tested by the N-1 chi-squared shows
 that statistic, on 1 degree of freedom.</p>
@@ -711,8 +728,9 @@ of multiple marginal independence compares it with the second-order
 test. It is random: call <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> first to reproduce it.</p>
 <p>An item chosen by every respondent, or by none, has no test: its <code>p</code>
 cell shows a dash, it leaves the global test, and the note names it.
-Its row stays. An item with no data in a group (see <em>Base and missing
-values</em>) is tested on the groups with data for it, has no test with
+Its row stays. An item with no data in a group (see
+<a href="#sec-base-and-missing-values">Base and missing values</a>)
+is tested on the groups with data for it, has no test with
 fewer than two (its <code>p</code> cell is then blank), and leaves the global
 test, which compares every group on the same items. With fewer than
 two groups holding respondents there is nothing to compare, and the
@@ -721,7 +739,8 @@ statistic, degrees of freedom, and p-value.</p>
     </div>
     <div class="section level2">
     <h2 id="multiple-comparison-adjustment">Multiple-comparison adjustment<a class="anchor" aria-label="anchor" href="#multiple-comparison-adjustment"></a></h2>
-    <p>The items of one question form a natural family of tests, read
+    <p><a id="sec-multiple-comparison-adjustment" style="scroll-margin-top: 5em"></a>
+The items of one question form a natural family of tests, read
 together, so the item <code>p</code> column is adjusted by Holm's method by
 default. In <code><a href="table_categorical.html">table_categorical()</a></code>, each test belongs to a different
 variable and the default is <code>"none"</code>. Holm's method controls the
@@ -735,7 +754,8 @@ adjusted.</p>
     </div>
     <div class="section level2">
     <h2 id="base-and-missing-values">Base and missing values<a class="anchor" aria-label="anchor" href="#base-and-missing-values"></a></h2>
-    <p>Within the base, a missing indicator counts as not chosen, for the
+    <p><a id="sec-base-and-missing-values" style="scroll-margin-top: 5em"></a>
+Within the base, a missing indicator counts as not chosen, for the
 percentages and for the tests alike, so the table and its tests
 describe the same respondents: those with at least one non-missing
 indicator under <code>base = "valid"</code>, those who chose at least one item

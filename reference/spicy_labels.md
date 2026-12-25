@@ -123,8 +123,9 @@ BUILT, its words and its figures alike: its title, its headers, its
 cells and its note. Printed later under another language, it keeps its
 own, so set the language once, at the top of the document. And in an
 Excel export the numbers stay numbers, which show the decimal separator
-of the reader's Excel: the comma reaches the text cells only (*Excel
-output* in
+of the reader's Excel: the comma reaches the text cells only ([Excel
+output](https://amaltawfik.github.io/spicy/reference/spicy-package.html#sec-excel-output)
+in
 [spicy-package](https://amaltawfik.github.io/spicy/reference/spicy-package.md)).
 
 Some French notes quote a name between guillemets, which the default

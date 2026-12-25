@@ -48,8 +48,9 @@ cross-section of 28,155 employed American men, with wage, education,
 experience and ethnicity. `Fatalities` is a panel of the 48 contiguous
 states from 1982 to 1988, with traffic deaths and the tax on beer.
 `PSID1976` holds 753 married women, their hours of paid work, and for
-the 428 who work, their wage. The section on marginal effects takes a
-fourth data set, a school trial that ships with clubSandwich.
+the 428 who work, their wage. The [section on marginal
+effects](#marginal-effects-under-a-clustered-variance) takes a fourth
+data set, a school trial that ships with clubSandwich.
 
 ``` r
 
@@ -1190,10 +1191,10 @@ table_regression(
 #>  Variable        │    B       AME          95% CI        
 #> ─────────────────┼───────────────────────────────────────
 #>  (Intercept)     │  965.31                               
-#>  education       │   80.65    80.65  [   38.35,  122.95] 
+#>  education       │   80.65    80.65  [   38.34,  122.95] 
 #>  experience      │  131.56    91.93  [   76.26,  107.60] 
 #>  I(experience^2) │   -1.86                               
-#>  youngkids       │ -894.02  -894.02  [-1113.30, -674.75] 
+#>  youngkids       │ -894.02  -894.02  [-1113.32, -674.73] 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n               │  753                                  
 #>  σ̂               │ 1122.02                               
@@ -1342,7 +1343,7 @@ table_regression(
 #>                ─────────────────────────────────────  ───────────────────────────────────── 
 #>  Variable    │    B      SE        95% CI        p       B      SE        95% CI        p   
 #> ─────────────┼──────────────────────────────────────────────────────────────────────────────
-#>  (Intercept) │   1.654  0.116  [1.426, 1.882]  <.001    1.654  0.154  [1.353, 1.955]  <.001 
+#>  (Intercept) │   1.654  0.116  [1.426, 1.882]  <.001    1.654  0.154  [1.352, 1.955]  <.001 
 #>  beertax     │   0.424  0.060  [0.306, 0.542]  <.001    0.424  0.202  [0.028, 0.820]   .036 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n           │ 336                                    336                                   

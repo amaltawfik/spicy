@@ -119,7 +119,7 @@ models are listed below.</p>
 <dl><dt><code>vcov</code>, <code>cluster</code></dt>
 <dd><p><code>"classical"</code>, <code>"CR1"</code>; <code>"classical"</code> only for an mgcv extended family other than nb.
 <code>"classical"</code> is the Bayesian posterior covariance mgcv reports. See
-<em>Standard errors, degrees of freedom and intervals</em>.</p></dd>
+<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>.</p></dd>
 
 <dt><code>ci_method</code></dt>
 <dd><p><code>"wald"</code> only.</p></dd>
@@ -136,13 +136,14 @@ of the smooth terms keep their own test.</p></dd>
 <dd><p><code>TRUE</code> gives OR / IRR (link).</p></dd>
 
 <dt><code>show_columns</code></dt>
-<dd><p><code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>, and beyond them: <em>Coefficient</em>: <code>"df"</code> (estimated dispersion). <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>, <code>"ame_df"</code> (estimated dispersion).
-A <code>df</code> given as a number fills <code>"df"</code> where the tests are z tests.</p></dd>
+<dd><p><code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>, and beyond them:</p><ul><li><p><em>Coefficient</em>: <code>"df"</code> (estimated dispersion).</p></li>
+<li><p><em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>, <code>"ame_df"</code> (estimated dispersion).</p></li>
+</ul><p>A <code>df</code> given as a number fills <code>"df"</code> where the tests are z tests.</p></dd>
 
 <dt><code>show_fit_stats</code></dt>
 <dd><p>The rows shown by default: <code>"nobs"</code>, <code>"theta"</code> (nb()), <code>"phi"</code> (betar()), <code>"pseudo_r2_tjur"</code> (binomial logit, binary outcome), <code>"pseudo_r2_mcfadden"</code> (binomial, Poisson, negative binomial), <code>"r2_deviance"</code> (Gaussian, Gamma, Tweedie), <code>"aic"</code> (not quasi).
 The other tokens are on <a href="table_regression_tokens.html">table_regression_tokens</a>.
-See <em>Fit statistics</em>.</p></dd>
+See <a href="#sec-fit-statistics">Fit statistics</a>.</p></dd>
 
 <dt><code>nested</code></dt>
 <dd><p><code>TRUE</code> accepted (change rows empty when the effective df grow by less than 1).
@@ -189,13 +190,14 @@ mgcv's test rests on its own covariance matrix, and the note says so.
 <code>statistic</code> and <code>p.value</code>.</p>
 <p><strong>AME.</strong> The AME columns give one effect for a variable that enters
 through a smooth term, on a row of its own.</p>
-<p><strong>Fit statistics.</strong> See <em>Fit statistics</em> below.</p>
+<p><strong>Fit statistics.</strong> See <a href="#sec-fit-statistics">Fit statistics</a> below.</p>
     </div>
     <div class="section level2">
     <h2 id="standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals<a class="anchor" aria-label="anchor" href="#standard-errors-degrees-of-freedom-and-intervals"></a></h2>
 
 
-<p>The coefficients are tested by t on the residual df when the dispersion
+<p><a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>
+The coefficients are tested by t on the residual df when the dispersion
 is estimated (gaussian, Gamma) and by z when it is fixed (binomial,
 Poisson).</p>
 <p><code>"CR1"</code> is the one robust estimator. spicy forms the sandwich itself,
@@ -210,7 +212,8 @@ coefficients.</p>
     <h2 id="fit-statistics">Fit statistics<a class="anchor" aria-label="anchor" href="#fit-statistics"></a></h2>
 
 
-<p>A GAM shows the \(R^2\) rows of the <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> of its family and
+<p><a id="sec-fit-statistics" style="scroll-margin-top: 5em"></a>
+A GAM shows the \(R^2\) rows of the <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> of its family and
 link, computed by the same rules and with the same defaults: Tjur's then
 McFadden's for a logit on a binary outcome, McFadden's for the other
 binomial, Poisson and <code>nb()</code> GAMs, the deviance \(R^2\) for the
@@ -230,8 +233,9 @@ its numbers.</p>
 <p>mgcv reports only an adjusted \(R^2\): it is the <code>"adj_r2"</code> row of
 a GAM, shown on request, in a table of GAMs or beside an <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>. The
 <code>"r2"</code> row of a GAM is dashed beside other models, and refused for a
-table of GAMs. The measures are defined in <em>R-squared of glm and
-categorical models</em> in <code><a href="table_regression.html">table_regression()</a></code>.</p>
+table of GAMs. The measures are defined in
+<a href="table_regression.html#sec-r-squared-of-glm-and-categorical-models">R-squared of glm and categorical models</a>
+in <code><a href="table_regression.html">table_regression()</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="what-is-refused-and-why">What is refused, and why<a class="anchor" aria-label="anchor" href="#what-is-refused-and-why"></a></h2>

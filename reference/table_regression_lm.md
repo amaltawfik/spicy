@@ -18,7 +18,8 @@ and its relatives are on
 Robust regression by M- and MM-estimation, which resists outlying
 observations, is on this page. The robust standard errors of an `lm` fit
 are the `vcov` argument, and those of an `lm_robust` fit are chosen at
-the fit (see *Robust standard errors of estimatr*). Other models have
+the fit (see [Robust standard errors of
+estimatr](#sec-robust-standard-errors-of-estimatr)). Other models have
 their own pages: instrumental variables
 ([table_regression_iv](https://amaltawfik.github.io/spicy/reference/table_regression_iv.md)),
 quantile regression
@@ -63,8 +64,9 @@ the values they take for linear models are listed below.
 
   - `lm_robust`: `"classical"` only (the fit's own).
 
-  `"classical"` alone is the variance of the fit. See *Standard errors,
-  degrees of freedom and intervals*.
+  `"classical"` alone is the variance of the fit. See [Standard errors,
+  degrees of freedom and
+  intervals](#sec-standard-errors-degrees-of-freedom-and-intervals).
 
 - `ci_method`:
 
@@ -91,7 +93,9 @@ the values they take for linear models are listed below.
   - `rlm`, `lmrob`, `ols`, `lm_robust`: refused.
 
   `"pseudo"` is refused (`spicy_invalid_input`): it rests on the link of
-  a generalized linear model. See *Standardized coefficients* in
+  a generalized linear model. See [Standardized
+  coefficients](https://amaltawfik.github.io/spicy/reference/table_regression.html#sec-standardized-coefficients)
+  in
   [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
 
 - `exponentiate`:
@@ -105,19 +109,35 @@ the values they take for linear models are listed below.
   Every class of the page takes `"b"`, `"se"`, `"ci"`, `"t"`, `"p"` and
   `"p_adj"`. Beyond them:
 
-  - `lm`: *Coefficient*: `"beta"`, `"df"`. *Marginal effects*: `"ame"`,
-    `"ame_se"`, `"ame_ci"`, `"ame_p"`, `"ame_df"`. *Test of each term*:
-    `"partial_f"`, `"partial_p"`. *Effect size of each term*:
-    `"partial_f2"`, `"partial_f2_ci"`, `"partial_eta2"`,
-    `"partial_eta2_ci"`, `"partial_omega2"`, `"partial_omega2_ci"`.
-    *Collinearity*: `"vif"`.
+  - `lm`:
 
-  - `rlm`: *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`,
-    `"ame_p"`. *Collinearity*: `"vif"`.
+    - *Coefficient*: `"beta"`, `"df"`.
 
-  - `lmrob`, `ols`, `lm_robust`: *Coefficient*: `"df"`. *Marginal
-    effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`, `"ame_df"`.
-    *Collinearity*: `"vif"`.
+    - *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`,
+      `"ame_df"`.
+
+    - *Test of each term*: `"partial_f"`, `"partial_p"`.
+
+    - *Effect size of each term*: `"partial_f2"`, `"partial_f2_ci"`,
+      `"partial_eta2"`, `"partial_eta2_ci"`, `"partial_omega2"`,
+      `"partial_omega2_ci"`.
+
+    - *Collinearity*: `"vif"`.
+
+  - `rlm`:
+
+    - *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`.
+
+    - *Collinearity*: `"vif"`.
+
+  - `lmrob`, `ols`, `lm_robust`:
+
+    - *Coefficient*: `"df"`.
+
+    - *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`,
+      `"ame_df"`.
+
+    - *Collinearity*: `"vif"`.
 
   A `df` given as a number fills `"df"` where the tests are z tests.
 
@@ -138,7 +158,7 @@ the values they take for linear models are listed below.
 
   The other tokens are on
   [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
-  See *Fit statistics*.
+  See [Fit statistics](#sec-fit-statistics).
 
 - `nested`:
 
@@ -146,7 +166,7 @@ the values they take for linear models are listed below.
 
   - `rlm`, `lmrob`, `lm_robust`: refused.
 
-  See *Hierarchical comparison*.
+  See [Hierarchical comparison](#sec-hierarchical-comparison).
 
 ## Engines
 
@@ -169,8 +189,11 @@ of `vcov` the class accepts. The same rows are returned by
 
 **Coefficient rows.** One row per coefficient, in the unit of the
 outcome. A factor, a character or a logical predictor has a header row,
-its reference level and one row per other level (see `factor_layout` and
-`reference_style` in
+its reference level and one row per other level (see
+[`factor_layout`](https://amaltawfik.github.io/spicy/reference/table_regression.html#par-factor_layout)
+and
+[`reference_style`](https://amaltawfik.github.io/spicy/reference/table_regression.html#par-reference_style)
+in
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)).
 An ordered factor under R's default contrasts shows its polynomial
 trends (`.L`, `.Q`), and the note says so.
@@ -192,7 +215,7 @@ the first, beside its trends.
 term, whatever `vcov`. See
 [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
 
-**Fit statistics.** See *Fit statistics* below.
+**Fit statistics.** See [Fit statistics](#sec-fit-statistics) below.
 
 ## Standard errors, degrees of freedom and intervals
 
@@ -239,8 +262,9 @@ and
 terms and its p-value for a sequence of `lm` or `ols` fits. Under a
 robust or resampled `vcov` the test is the Wald test of the added
 coefficients on that matrix. A sequence that holds an `rlm`, an `lmrob`
-or an `lm_robust` fit is refused. See *Hierarchical (nested) model
-comparison* in
+or an `lm_robust` fit is refused. See [Hierarchical (nested) model
+comparison](https://amaltawfik.github.io/spicy/reference/table_regression.html#sec-hierarchical-nested-model-comparison)
+in
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
 
 ## Fit statistics

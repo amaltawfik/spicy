@@ -143,7 +143,8 @@ governs the <code>Scale effects</code> block of an <code><a href="https://rdrr.i
 </dl><p>The arguments shared with other classes take these values for count
 models:</p><dl><dt><code>vcov</code>, <code>cluster</code></dt>
 <dd><p><code>"classical"</code>, <code>"CR1"</code>; <code>"classical"</code> only for a negative-binomial part.
-See <em>Standard errors, degrees of freedom and intervals</em>.</p></dd>
+See
+<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>.</p></dd>
 
 <dt><code>ci_method</code></dt>
 <dd><p><code>"wald"</code> only.</p></dd>
@@ -162,15 +163,17 @@ components). Probit, cauchit and cloglog zero links, and count-type
 hurdle zero parts, stay on the link scale, and the note says so.</p></dd>
 
 <dt><code>show_columns</code></dt>
-<dd><p>Every class of the page takes <code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>. Beyond them: <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>. <em>Collinearity</em>: <code>"vif"</code>.
-A <code>df</code> given as a number fills <code>"df"</code> where the tests are z tests.
-The AME is that of the overall expected count; see <em>What the table
-shows</em>.</p></dd>
+<dd><p>Every class of the page takes <code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>. Beyond them:</p><ul><li><p><em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>.</p></li>
+<li><p><em>Collinearity</em>: <code>"vif"</code>.</p></li>
+</ul><p>A <code>df</code> given as a number fills <code>"df"</code> where the tests are z tests.
+The AME is that of the overall expected count; see
+<a href="#sec-what-the-table-shows">What the table shows</a>.</p></dd>
 
 <dt><code>show_fit_stats</code></dt>
 <dd><p>The rows shown by default: <code>"nobs"</code>, <code>"theta"</code> (negative binomial), <code>"aic"</code>.
 The other tokens are on <a href="table_regression_tokens.html">table_regression_tokens</a>.
-The dispersion rows are described under <em>Fit statistics</em>.</p></dd>
+The dispersion rows are described under
+<a href="#sec-fit-statistics">Fit statistics</a>.</p></dd>
 
 <dt><code>nested</code></dt>
 <dd><p><code>TRUE</code> accepted.
@@ -194,7 +197,8 @@ values of <code>vcov</code> the class accepts. The same rows are returned by
     <h2 id="what-the-table-shows">What the table shows<a class="anchor" aria-label="anchor" href="#what-the-table-shows"></a></h2>
 
 
-<p><strong>Count rows.</strong> One row per coefficient of the count component. Under
+<p><a id="sec-what-the-table-shows" style="scroll-margin-top: 5em"></a>
+<strong>Count rows.</strong> One row per coefficient of the count component. Under
 <code>exponentiate = TRUE</code> they are rate ratios of the count process: for
 <code>zeroinfl</code>, the rate among units not in the structural-zero class; for
 <code>hurdle</code>, the latent untruncated rate. They are not multiplicative
@@ -223,7 +227,8 @@ since the combined effect includes them.</p>
     <h2 id="standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals<a class="anchor" aria-label="anchor" href="#standard-errors-degrees-of-freedom-and-intervals"></a></h2>
 
 
-<p>The coefficients of both components are tested by Wald z.</p>
+<p><a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>
+The coefficients of both components are tested by Wald z.</p>
 <p><code>"CR1"</code> for Poisson and geometric <code>pscl</code> fits comes from
 <code><a href="https://zeileis.codeberg.page/sandwich/reference/vcovCL.html" class="external-link">sandwich::vcovCL()</a></code>, which covers both components at once: the CR0
 sandwich scaled by \(G/(G-1)\), <code>G</code> the number of clusters,
@@ -244,7 +249,8 @@ and cover the zero-inflation and dispersion blocks; see
     <h2 id="fit-statistics">Fit statistics<a class="anchor" aria-label="anchor" href="#fit-statistics"></a></h2>
 
 
-<p>The dispersion of a negative-binomial fit is a fit-statistic row of the
+<p><a id="sec-fit-statistics" style="scroll-margin-top: 5em"></a>
+The dispersion of a negative-binomial fit is a fit-statistic row of the
 default table: <code>"theta"</code> for NB2 fits, among them <code>zeroinfl</code> and
 <code>hurdle</code> with <code>dist = "negbin"</code>, whose theta is that of the count part;
 <code>"delta"</code> for NB1 fits (glmmTMB <code>nbinom1</code>). <code>"alpha"</code> (= 1/theta, the
@@ -259,7 +265,8 @@ for the classes each token covers.</p>
 <ul><li><p><code>HC*</code>: the <code>pscl</code> fits have no hat values, so the HC
 machinery of <span class="pkg">sandwich</span> fails on them.</p></li>
 <li><p>A robust <code>vcov</code> for a <code>pscl</code> fit with a negative-binomial part
-(see above).</p></li>
+(see
+<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>).</p></li>
 <li><p><code>"CR0"</code>, <code>"CR2"</code>, <code>"CR3"</code>, <code>"bootstrap"</code> and <code>"jackknife"</code> for
 the <code>pscl</code> fits: <code>"CR1"</code> is their one robust estimator.</p></li>
 <li><p><code>standardized</code>, for <code>zeroinfl</code> and <code>hurdle</code>.</p></li>

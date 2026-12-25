@@ -331,8 +331,9 @@ there.)
 [`cross_tab()`](https://amaltawfik.github.io/spicy/reference/cross_tab.md)
 and the descriptive helpers disclose the exclusion in the table note;
 the row-wise functions return bare numeric vectors, so they count the
-declared codes as missing without any note. See the “Declared missing
-values” section of
+declared codes as missing without any note. See the [“Declared missing
+values”](https://amaltawfik.github.io/spicy/reference/freq.html#sec-declared-missing-values)
+section of
 [`?freq`](https://amaltawfik.github.io/spicy/reference/freq.md) for the
 full contract.
 

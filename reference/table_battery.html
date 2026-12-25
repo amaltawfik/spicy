@@ -176,7 +176,7 @@ and <code>weights</code> columns are not part of the selection: a selection
 helper skips them, and naming one, or giving its position, is an
 error. A name that is not a column of <code>data</code> is an error (class
 <code>spicy_missing_column</code>), and so is an empty selection. The items
-share one scale; see <em>Items and levels</em>.</p></dd>
+share one scale; see <a href="#sec-items-and-levels">Items and levels</a>.</p></dd>
 
 
 <dt id="arg-by">by<a class="anchor" aria-label="anchor" href="#arg-by"></a></dt>
@@ -189,9 +189,11 @@ removed: 2 for sex."); a <code>by</code> that no observation holds is an error
 
 
 <dt id="arg-levels">levels<a class="anchor" aria-label="anchor" href="#arg-levels"></a></dt>
-<dd><p>The scale: the levels to show, in the order of the
+<dd><p><a id="par-levels" style="scroll-margin-top: 5em"></a>
+The scale: the levels to show, in the order of the
 columns. <code>NULL</code> (the default) reads the scale from the items (see
-<em>Items and levels</em>). Given, <code>levels</code> is the scale whatever the items
+<a href="#sec-items-and-levels">Items and levels</a>).
+Given, <code>levels</code> is the scale whatever the items
 hold: a level that no item holds shows at 0, and any other answer,
 observed or declared, is left out of the percentages and the base,
 and the note names it. <code>levels</code> is the way to keep a "Don't know"
@@ -233,7 +235,8 @@ the data frames, the long output, <code><a href="inline.html">inline()</a></code
 <code>top = c("Strongly agree", "Agree")</code>. The column follows the levels;
 its header is the list of the levels joined by <code>" + "</code>, in the order
 of <code>top</code>, and its value is the sum of their percentages. Each entry
-must be one of the levels shown (see <code>levels</code>); another value is an
+must be one of the levels shown (see <a href="#par-levels"><code>levels</code></a>);
+another value is an
 error. Without <code>by</code>, a <code>top</code> of one level would repeat the column of
 that level, and is an error. <code>NULL</code> (the default) adds no column.</p></dd>
 
@@ -279,7 +282,8 @@ single column of <code>data</code>, unquoted or as a string. The counts, the
 percentages, <code>n</code> and the tests are weighted. Rows with an <code>NA</code> weight
 leave the table, and the note says how many. The note names the column
 by the label <code>labels</code> or <code>note_labels</code> gives it. Fisher's exact test needs
-whole numbers: see <em>Tests</em>. For survey weights, the percentages are
+whole numbers: see <a href="#sec-tests">Tests</a>.
+For survey weights, the percentages are
 right but the tests are not, which need the design: see
 <code><a href="table_battery_svy.html">table_battery_svy()</a></code>.</p></dd>
 
@@ -310,13 +314,15 @@ without groups to compare.</p></dd>
 applied to the family of the items tested: <code>"holm"</code> (the default),
 <code>"none"</code>, or another method of <code><a href="https://rdrr.io/r/stats/p.adjust.html" class="external-link">stats::p.adjust()</a></code> (<code>"hochberg"</code>,
 <code>"hommel"</code>, <code>"bonferroni"</code>, <code>"BH"</code> / <code>"fdr"</code>, <code>"BY"</code>), as in
-<code><a href="table_multiresponse.html">table_multiresponse()</a></code>. See <em>Multiple-comparison adjustment</em>. Typing
+<code><a href="table_multiresponse.html">table_multiresponse()</a></code>. See
+<a href="#sec-multiple-comparison-adjustment">Multiple-comparison adjustment</a>. Typing
 it when the table has no test to adjust (no <code>by</code>, or
 <code>p_value = FALSE</code>) is an error.</p></dd>
 
 
 <dt id="arg-labels">labels<a class="anchor" aria-label="anchor" href="#arg-labels"></a></dt>
-<dd><p>How each variable is named in the table: in the rows,
+<dd><p><a id="par-labels" style="scroll-margin-top: 5em"></a>
+How each variable is named in the table: in the rows,
 in the title, and in the notes. Four forms:</p><ul><li><p><code>labels = FALSE</code> shows the column name.</p></li>
 <li><p><code>labels = TRUE</code> shows the column's <code>label</code> attribute (as set by
 <code>haven</code>, <code>labelled</code>, or <code><a href="label_from_names.html">label_from_names()</a></code>) when it is present,
@@ -376,7 +382,8 @@ every <code>*_digits</code> argument.</p></dd>
 
 
 <dt id="arg-p-digits">p_digits<a class="anchor" aria-label="anchor" href="#arg-p-digits"></a></dt>
-<dd><p>Integer &gt;= 1. Number of decimal places used to
+<dd><p><a id="par-p_digits" style="scroll-margin-top: 5em"></a>
+Integer &gt;= 1. Number of decimal places used to
 render <em>p</em>-values in the <code>p</code> column (default: <code>3</code>, the APA
 Publication Manual standard). Both the displayed precision and
 the small-<em>p</em> threshold derive from this argument: <code>p_digits = 3</code>
@@ -389,8 +396,9 @@ convention.</p></dd>
 <dd><p>The decimal mark, a single character: <code>"."</code> (the
 default) or <code>","</code> in most styles; the Lancet style of
 <code><a href="spicy_style.html">spicy_style()</a></code> uses the middle dot. In the Excel sheet, a cell of one
-number shows the decimal separator of the reader's Excel (<em>Excel
-output</em> in <a href="spicy-package.html">spicy-package</a>).</p></dd>
+number shows the decimal separator of the reader's Excel
+(<a href="spicy-package.html#sec-excel-output">Excel output</a>
+in <a href="spicy-package.html">spicy-package</a>).</p></dd>
 
 
 <dt id="arg-align">align<a class="anchor" aria-label="anchor" href="#arg-align"></a></dt>
@@ -444,7 +452,8 @@ an error, and so is <code>note_source</code> with <code>note = FALSE</code>.</p>
 
 
 <dt id="arg-output">output<a class="anchor" aria-label="anchor" href="#arg-output"></a></dt>
-<dd><p>Output format. One of:</p><ul><li><p><code>"default"</code> (an ASCII table object, printed when the call is bare)</p></li>
+<dd><p><a id="par-output" style="scroll-margin-top: 5em"></a>
+Output format. One of:</p><ul><li><p><code>"default"</code> (an ASCII table object, printed when the call is bare)</p></li>
 <li><p><code>"data.frame"</code> (the displayed table, numeric)</p></li>
 <li><p><code>"long"</code> (a long numeric <code>data.frame</code>)</p></li>
 <li><p><code>"tinytable"</code> (requires <code>tinytable</code>)</p></li>
@@ -615,7 +624,8 @@ answers under <code>percent_base = "valid"</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="items-and-levels">Items and levels<a class="anchor" aria-label="anchor" href="#items-and-levels"></a></h2>
-    <p>The items of a battery share one scale. Without <code>levels</code>, the scale is
+    <p><a id="sec-items-and-levels" style="scroll-margin-top: 5em"></a>
+The items of a battery share one scale. Without <code>levels</code>, the scale is
 read from the items:</p><ul><li><p>items that declare their levels, factors and labelled columns with
 value labels (as <code>"[code] label"</code>, the conversion of <code><a href="freq.html">freq()</a></code> and
 <code><a href="table_categorical.html">table_categorical()</a></code>), must declare the same set. An item whose
@@ -649,7 +659,8 @@ rating scale are ordered, not spaced on an interval.</p>
     </div>
     <div class="section level2">
     <h2 id="tests">Tests<a class="anchor" aria-label="anchor" href="#tests"></a></h2>
-    <p>With <code>by</code>, each item gets a test of independence of the item and the
+    <p><a id="sec-tests" style="scroll-margin-top: 5em"></a>
+With <code>by</code>, each item gets a test of independence of the item and the
 group, on its table of the levels shown by the groups, its missing
 answers left out whatever <code>drop_na</code>. The test is the one <code>test</code>
 chooses, with the rule of <code><a href="table_categorical.html">table_categorical()</a></code>: under <code>"auto"</code>, the
@@ -670,7 +681,8 @@ chi-squared test, with a warning (class <code>spicy_fallback</code>).</p>
     </div>
     <div class="section level2">
     <h2 id="multiple-comparison-adjustment">Multiple-comparison adjustment<a class="anchor" aria-label="anchor" href="#multiple-comparison-adjustment"></a></h2>
-    <p>The items of a battery are read together, as a family of tests, so the
+    <p><a id="sec-multiple-comparison-adjustment" style="scroll-margin-top: 5em"></a>
+The items of a battery are read together, as a family of tests, so the
 <code>p</code> column is adjusted by Holm's method by default, as for the items of
 <code><a href="table_multiresponse.html">table_multiresponse()</a></code>. Holm's method controls the family-wise error
 rate whatever the dependence between the items. The raw p-values stay

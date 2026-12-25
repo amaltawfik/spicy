@@ -331,7 +331,8 @@ design-based p-value per variable; a withheld test stays out). One
 of <code>"none"</code> (default), <code>"holm"</code>, <code>"hochberg"</code>, <code>"hommel"</code>,
 <code>"bonferroni"</code>, <code>"BH"</code> / <code>"fdr"</code>, or <code>"BY"</code>, as in
 <code><a href="table_regression.html">table_regression()</a></code>; delegated to <code><a href="https://rdrr.io/r/stats/p.adjust.html" class="external-link">stats::p.adjust()</a></code>. Needs <code>by</code>
-and the p-value column. See <em>Multiple-comparison adjustment</em>.</p></dd>
+and the p-value column. See
+<a href="#sec-multiple-comparison-adjustment">Multiple-comparison adjustment</a>.</p></dd>
 
 
 <dt id="arg-smd">smd<a class="anchor" aria-label="anchor" href="#arg-smd"></a></dt>
@@ -341,12 +342,13 @@ the design's proportions, on the variable row beside <code>p</code>. Requires
 exactly two groups. Signed for a two-category variable (group 1
 minus group 2 on the second category), unsigned for three or more;
 the table note states the direction. No confidence interval and no
-p-value. See "Standardized mean difference" below. Defaults to
-<code>FALSE</code>.</p></dd>
+p-value. See <a href="#sec-standardized-mean-difference">Standardized mean difference</a>
+below. Defaults to <code>FALSE</code>.</p></dd>
 
 
 <dt id="arg-percent-base">percent_base<a class="anchor" aria-label="anchor" href="#arg-percent-base"></a></dt>
-<dd><p>The base of the percentages of a variable whose
+<dd><p><a id="par-percent_base" style="scroll-margin-top: 5em"></a>
+The base of the percentages of a variable whose
 missing values the <code>(Missing)</code> row shows (<code>drop_na = FALSE</code>), as in
 <code><a href="table_categorical.html">table_categorical()</a></code>. <code>"valid"</code> (the default) estimates them on the
 domain of the observed values of the variable, as
@@ -371,7 +373,8 @@ every <code>*_digits</code> argument.</p></dd>
 
 
 <dt id="arg-p-digits">p_digits<a class="anchor" aria-label="anchor" href="#arg-p-digits"></a></dt>
-<dd><p>Integer &gt;= 1. Number of decimal places used to
+<dd><p><a id="par-p_digits" style="scroll-margin-top: 5em"></a>
+Integer &gt;= 1. Number of decimal places used to
 render <em>p</em>-values in the <code>p</code> column (default: <code>3</code>, the APA
 Publication Manual standard). Both the displayed precision and
 the small-<em>p</em> threshold derive from this argument: <code>p_digits = 3</code>
@@ -390,8 +393,9 @@ association measure). Defaults to <code>2</code>.</p></dd>
 <dd><p>The decimal mark, a single character: <code>"."</code> (the
 default) or <code>","</code> in most styles; the Lancet style of
 <code><a href="spicy_style.html">spicy_style()</a></code> uses the middle dot. In the Excel sheet, a cell of one
-number shows the decimal separator of the reader's Excel (<em>Excel
-output</em> in <a href="spicy-package.html">spicy-package</a>).</p></dd>
+number shows the decimal separator of the reader's Excel
+(<a href="spicy-package.html#sec-excel-output">Excel output</a>
+in <a href="spicy-package.html">spicy-package</a>).</p></dd>
 
 
 <dt id="arg-align">align<a class="anchor" aria-label="anchor" href="#arg-align"></a></dt>
@@ -404,7 +408,8 @@ whose rendering engines this table shares, its Excel output included.</p></dd>
 <dd><p>The note under the table. <code>NULL</code> (the default) builds it:
 the general note, one paragraph opened by the lead-in of the style
 ("Note." by default, none under the <code>jama</code> and <code>lancet</code> themes; see
-<code>note_label</code> in <code><a href="spicy_style.html">spicy_style()</a></code>), then, in a <code><a href="table_regression.html">table_regression()</a></code> with
+<a href="spicy_style.html#par-note_label"><code>note_label</code></a> in <code><a href="spicy_style.html">spicy_style()</a></code>),
+then, in a <code><a href="table_regression.html">table_regression()</a></code> with
 <code>stars</code>, the legend of the stars on a line of its own. A single string
 replaces the general note, the sentences the table writes about its
 data included. It is printed as typed, line breaks (<code>"\n"</code>) included,
@@ -454,7 +459,7 @@ an error, and so is <code>note_source</code> with <code>note = FALSE</code>.</p>
 rendering engine: <code>"tinytable"</code>, <code>"gt"</code>, <code>"flextable"</code>,
 <code>"excel"</code>, <code>"clipboard"</code>, <code>"word"</code>. <code>"data.frame"</code> is the displayed
 table with its numbers, <code>"long"</code> one row per variable, level and
-group, as in <code><a href="table_categorical.html">table_categorical()</a></code>; see <em>Value</em>.</p></dd>
+group, as in <code><a href="table_categorical.html">table_categorical()</a></code>; see <a href="#sec-value">Value</a>.</p></dd>
 
 
 <dt id="arg-indent-text">indent_text<a class="anchor" aria-label="anchor" href="#arg-indent-text"></a></dt>
@@ -576,7 +581,8 @@ they join the <code>"(Missing)"</code> level under <code>drop_na = FALSE</code>,
 under <code>drop_na = TRUE</code> they are removed with a dedicated
 disclosure line (<code>Declared missing values removed: ...</code>). If
 <code>FALSE</code>, the declared codes stay valid categories. See the
-"Declared missing values" section of <code><a href="freq.html">freq()</a></code>.</p></dd>
+<a href="freq.html#sec-declared-missing-values">Declared missing values</a>
+section of <code><a href="freq.html">freq()</a></code>.</p></dd>
 
 
 <dt id="arg-style">style<a class="anchor" aria-label="anchor" href="#arg-style"></a></dt>
@@ -593,7 +599,8 @@ official document they come from. An unknown name is an error.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>Depends on <code>output</code>:</p><ul><li><p><code>"default"</code>: a <code>spicy_categorical_svy_table</code> (a <code>data.frame</code>
+    <p><a id="sec-value" style="scroll-margin-top: 5em"></a>
+Depends on <code>output</code>:</p><ul><li><p><code>"default"</code>: a <code>spicy_categorical_svy_table</code> (a <code>data.frame</code>
 subclass, with the parent class <code>"spicy_table"</code>), printed when the
 call is bare; its columns are the table's compute frame, internal
 and liable to change without notice, and the display frame and the
@@ -635,8 +642,8 @@ invisibly.</p></li>
 </ul><p>The default object and the two data frames carry the whole note as
 printed, its lead-in included, in <code>attr(x, "note")</code>, and the base of
 their percentages in <code>attr(x, "percent_base")</code>, <code>"valid"</code> or <code>"total"</code>
-(see <code>percent_base</code>). The default object also keeps the title the
-console prints, in <code>attr(x, "title")</code>.
+(see <a href="#par-percent_base"><code>percent_base</code></a>). The default object also keeps
+the title the console prints, in <code>attr(x, "title")</code>.
 <a href="tidy.spicy_categorical_svy_table.html">tidy()</a> reports the proportions
 between 0 and 1.</p>
     </div>
@@ -721,7 +728,8 @@ data for X."</p>
     </div>
     <div class="section level2">
     <h2 id="standardized-mean-difference">Standardized mean difference<a class="anchor" aria-label="anchor" href="#standardized-mean-difference"></a></h2>
-    <p><code>smd = TRUE</code> adds the <code>SMD</code> column of <code><a href="table_categorical.html">table_categorical()</a></code>, on the
+    <p><a id="sec-standardized-mean-difference" style="scroll-margin-top: 5em"></a>
+<code>smd = TRUE</code> adds the <code>SMD</code> column of <code><a href="table_categorical.html">table_categorical()</a></code>, on the
 variable row beside <code>p</code>: the Bernoulli form for two categories, signed
 group 1 minus group 2 on the second category, and the multivariate
 form of Yang and Dalton (2012) for three or more, an unsigned distance.
@@ -768,7 +776,8 @@ the <code>p</code> column; for an effect size, model it with
     </div>
     <div class="section level2">
     <h2 id="multiple-comparison-adjustment">Multiple-comparison adjustment<a class="anchor" aria-label="anchor" href="#multiple-comparison-adjustment"></a></h2>
-    <p>The p-values of a descriptive table describe: they test no
+    <p><a id="sec-multiple-comparison-adjustment" style="scroll-margin-top: 5em"></a>
+The p-values of a descriptive table describe: they test no
 prespecified hypothesis. STROBE (explanation of item 14) advises
 against significance tests in descriptive tables, hence the default
 <code>p_adjust = "none"</code>.</p>

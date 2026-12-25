@@ -141,8 +141,8 @@ multinomial models are listed below.</p>
 <dd><ul><li><p><code>multinom</code>, <code>mlogit</code>: <code>"classical"</code>, <code>"CR1"</code>.</p></li>
 <li><p><code>mblogit</code>: <code>"classical"</code> only.</p></li>
 </ul><p><code>cluster</code> has one entry per observation for <code>multinom</code> and one per
-choice situation for <code>mlogit</code>. See <em>Standard errors, degrees of
-freedom and intervals</em>.</p></dd>
+choice situation for <code>mlogit</code>. See
+<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>.</p></dd>
 
 <dt><code>ci_method</code></dt>
 <dd><p><code>"wald"</code> only.</p></dd>
@@ -164,7 +164,8 @@ Stata's <code>mlogit, rrr</code> labels the same quantity a relative-risk
 ratio).</p></dd>
 
 <dt><code>show_columns</code></dt>
-<dd><p>Every class of the page takes <code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>. Beyond them:</p><ul><li><p><code>multinom</code>, <code>mblogit</code>: <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>.</p></li>
+<dd><p><a id="par-show_columns" style="scroll-margin-top: 5em"></a>
+Every class of the page takes <code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>. Beyond them:</p><ul><li><p><code>multinom</code>, <code>mblogit</code>: <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>.</p></li>
 <li><p><code>mlogit</code>: no other token.</p></li>
 </ul><p>A <code>df</code> given as a number fills <code>"df"</code> where the tests are z tests.
 The AME tokens give one effect per outcome category. They are refused
@@ -175,7 +176,7 @@ its one-row-per-choice data structure.</p></dd>
 <dd><p>The rows shown by default:</p><ul><li><p><code>multinom</code>, <code>mblogit</code>: <code>"nobs"</code>, <code>"pseudo_r2_mcfadden"</code>, <code>"aic"</code>.</p></li>
 <li><p><code>mlogit</code>: <code>"nobs"</code>, <code>"aic"</code>.</p></li>
 </ul><p>The other tokens are on <a href="table_regression_tokens.html">table_regression_tokens</a>.
-See <em>Fit statistics</em>.</p></dd>
+See <a href="#sec-fit-statistics">Fit statistics</a>.</p></dd>
 
 <dt><code>nested</code></dt>
 <dd><p><code>TRUE</code> accepted.
@@ -189,7 +190,8 @@ category, unique, in model order. The AME-only group of the reference
 category, when shown, keeps its own name, and <code>FALSE</code> changes
 nothing, as there is no Outcome row to remove: the title names the
 outcome. In a stack, its panel takes an Outcome row by the rule of
-<em>Outcome row</em> in <code><a href="table_regression.html">table_regression()</a></code>, the label once, across its
+<a href="table_regression.html#sec-outcome-row">Outcome row</a>
+in <code><a href="table_regression.html">table_regression()</a></code>, the label once, across its
 columns.</p></dd>
 
 <dt><code>model_labels</code></dt>
@@ -235,13 +237,14 @@ alternatives. Then one section per non-reference alternative collects
 its intercept and its case-specific coefficients, each against the
 reference that the note names (<code>Reference alternative: &lt;level&gt;.</code>). The
 <code>n</code> row counts choice situations, not the rows of the long-format data.</p>
-<p><strong>Fit statistics.</strong> See <em>Fit statistics</em> below.</p>
+<p><strong>Fit statistics.</strong> See <a href="#sec-fit-statistics">Fit statistics</a> below.</p>
     </div>
     <div class="section level2">
     <h2 id="standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals<a class="anchor" aria-label="anchor" href="#standard-errors-degrees-of-freedom-and-intervals"></a></h2>
 
 
-<p>The coefficients are tested by Wald z. Cluster-robust <code>"CR1"</code> comes
+<p><a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>
+The coefficients are tested by Wald z. Cluster-robust <code>"CR1"</code> comes
 from <code><a href="https://zeileis.codeberg.page/sandwich/reference/vcovCL.html" class="external-link">sandwich::vcovCL()</a></code>: the CR0 sandwich scaled by
 \(G/(G-1)\), <code>G</code> the number of clusters. For <code>multinom</code> it
 needs <span class="pkg">sandwich</span> &gt;= 3.1-2, which added its <code>estfun()</code> method, and
@@ -252,11 +255,13 @@ by the Wald chi-square of the added coefficients on the robust matrix.</p>
     <h2 id="fit-statistics">Fit statistics<a class="anchor" aria-label="anchor" href="#fit-statistics"></a></h2>
 
 
-<p>A <code>multinom</code> or an <code>mblogit</code> fit defaults to
+<p><a id="sec-fit-statistics" style="scroll-margin-top: 5em"></a>
+A <code>multinom</code> or an <code>mblogit</code> fit defaults to
 <code>c("nobs", "pseudo_r2_mcfadden", "aic")</code>, an <code>mlogit</code> fit to
 <code>c("nobs", "aic")</code>, its <code>n</code> counting choice
-situations. See <em>R-squared of glm and categorical models</em> in
-<code><a href="table_regression.html">table_regression()</a></code>.</p>
+situations. See
+<a href="table_regression.html#sec-r-squared-of-glm-and-categorical-models">R-squared of glm and categorical models</a>
+in <code><a href="table_regression.html">table_regression()</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="what-is-refused-and-why">What is refused, and why<a class="anchor" aria-label="anchor" href="#what-is-refused-and-why"></a></h2>
@@ -274,7 +279,8 @@ same model and takes <code>"CR1"</code>.</p></li>
 <li><p>An <code>mblogit()</code> fit with random effects or with an estimated
 dispersion (<code>dispersion =</code>), and the conditional logit models of
 <code><a href="https://melff.github.io/mclogit/reference/mclogit.html" class="external-link">mclogit::mclogit()</a></code>.</p></li>
-<li><p>The AME columns for <code>mlogit</code> (see <code>show_columns</code> above).</p></li>
+<li><p>The AME columns for <code>mlogit</code> (see
+<a href="#par-show_columns"><code>show_columns</code></a> above).</p></li>
 <li><p><code>model_labels</code> for a single <code>multinom</code> or <code>mblogit</code> model,
 <code>ci_method = "profile"</code> and <code>standardized</code>.</p></li>
 </ul></div>

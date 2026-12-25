@@ -200,18 +200,20 @@ distribution that the data cannot verify (Hubbard et al., 2010).</p>
 Three conditions are worth checking before committing.
 <em>Efficiency</em>: with a badly misspecified working correlation,
 coefficient estimation can lose substantial efficiency relative to the
-correct structure (Pan, 2001). The QIC section below is the remedy.
-<em>Missing data</em>: GEE estimates are consistent only when
+correct structure (Pan, 2001). The <a href="#choosing-the-working-correlation">QIC section</a> below is the
+remedy. <em>Missing data</em>: GEE estimates are consistent only when
 missingness is completely at random (MCAR, in Rubin’s 1976 sense;
 Halekoh, Højsgaard &amp; Yan, 2006; Fitzmaurice et al., 2011); when
 dropout depends on the observed history (MAR), the remedies are
 inverse-probability-weighted GEE or a likelihood-based mixed model.
 <em>Clusters</em>: the sandwich is asymptotic in the number of clusters
-(see the jackknife section below for the small-<span class="math inline">\(K\)</span> remedy). Finally, marginal models
-assume the current response depends only on current covariates; a
-time-varying covariate that responds to earlier outcomes (exercise
-adjusted after a bad glucose reading) violates that assumption and calls
-for greater care (Fitzmaurice et al., 2011).</p>
+(see the <a href="#few-clusters-the-jackknife-variants">jackknife
+section</a> below for the small-<span class="math inline">\(K\)</span>
+remedy). Finally, marginal models assume the current response depends
+only on current covariates; a time-varying covariate that responds to
+earlier outcomes (exercise adjusted after a bad glucose reading)
+violates that assumption and calls for greater care (Fitzmaurice et al.,
+2011).</p>
 </div>
 <div class="section level2">
 <h2 id="a-first-table">A first table<a class="anchor" aria-label="anchor" href="#a-first-table"></a>
@@ -256,7 +258,8 @@ regression (GEE)</em> – the estimand is named, not implied.</li>
 GEE literature (and Stata’s <code>xtgee</code> header) does: the number
 of observations, the number of clusters (<code>Groups (Pig)</code>), and
 the largest cluster. These are the clusters the sandwich variance is
-actually computed over (see the section on unsorted data below).</li>
+actually computed over (see the <a href="#the-displayed-clusters-are-the-clusters-of-the-inference">section
+on unsorted data</a> below).</li>
 <li>
 <strong>The footer</strong> carries two disclosures.
 <code>Std. errors: robust sandwich (GEE), clusters by Pig</code> names
@@ -387,8 +390,9 @@ before fitting and, when series are incomplete or unequally spaced, to
 pass geeglm’s <code>waves =</code> argument so that time-dependent
 structures such as <code>"ar1"</code> know each observation’s position
 (Halekoh et al., 2006). Incomplete series also raise the missing-data
-question from the first section: GEE remains valid only when the missing
-observations are MCAR.</p>
+question from the <a href="#why-these-models-and-on-what-grounds">first
+section</a>: GEE remains valid only when the missing observations are
+MCAR.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sorted</span> <span class="op">&lt;-</span> <span class="va">shuffled</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">shuffled</span><span class="op">$</span><span class="va">id</span><span class="op">)</span>, <span class="op">]</span></span>
 <span><span class="va">fit_sorted</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/geepack/man/geeglm.html" class="external-link">geeglm</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">x</span>, id <span class="op">=</span> <span class="va">id</span>, data <span class="op">=</span> <span class="va">sorted</span>, family <span class="op">=</span> <span class="va">gaussian</span><span class="op">)</span></span>
@@ -497,7 +501,8 @@ per group, computed on the estimation sample:</p>
 <p>This odds ratio is marginal: it compares the odds of a positive
 outcome between the treated and untreated <em>populations</em>. The
 subject-specific odds ratio from the matching mixed model is larger (the
-attenuation of the first section), and the <a href="table-regression-mixed.html">mixed-effects article</a> shows the
+attenuation of the <a href="#why-these-models-and-on-what-grounds">first
+section</a>), and the <a href="table-regression-mixed.html">mixed-effects article</a> shows the
 two side by side. The <code>(Intercept)</code> row is not an odds ratio:
 the note names it the baseline odds, here those of a placebo patient
 with every numeric predictor at zero, age 0 included, a profile outside

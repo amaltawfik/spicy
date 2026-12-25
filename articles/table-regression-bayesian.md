@@ -31,9 +31,10 @@ supports two engines:
   each model; shown at the end (the code is identical in spirit).
 
 The running example is the logistic regression of `smoking` from the
-main article’s glm section, with the same data (`sochealth`) and the
-same predictors, so the Bayesian table can be read against its
-frequentist twin.
+main article’s [glm
+section](https://amaltawfik.github.io/spicy/articles/table-regression.html#generalized-linear-models-glm),
+with the same data (`sochealth`) and the same predictors, so the
+Bayesian table can be read against its frequentist twin.
 
 ``` r
 
@@ -554,9 +555,10 @@ silently wrong:
 
 - `p_adjust`: there are no p-values to adjust;
 - likelihood-based fit statistics (`"aic"`, `"bic"`, pseudo-R²): a
-  posterior has no likelihood-based information criteria; the *Fit
-  statistics* section above shows what replaces them (and the
-  reliability guards that come with the replacements);
+  posterior has no likelihood-based information criteria; the [*Fit
+  statistics*](#fit-statistics-for-a-posterior) section above shows what
+  replaces them (and the reliability guards that come with the
+  replacements);
 - robust / cluster-robust `vcov`: a sandwich estimator corrects a
   misspecified likelihood’s standard errors; nothing standard plays that
   role for a posterior (misspecification-robust Bayesian procedures
@@ -569,9 +571,10 @@ silently wrong:
 - `standardized = "refit"` and `"pseudo"`: refit would re-run the MCMC
   sampler on z-scored data inside a table call (minutes per model), and
   pseudo’s latent variance varies per draw (its draws-native version is
-  planned). The algebraic flavors are demonstrated in *Standardized
-  coefficients from the draws* above; their conventions in brief:
-  `"posthoc"` / `"basic"` match
+  planned). The algebraic flavors are demonstrated in [*Standardized
+  coefficients from the
+  draws*](#standardized-coefficients-from-the-draws) above; their
+  conventions in brief: `"posthoc"` / `"basic"` match
   [`effectsize::standardize_parameters()`](https://easystats.github.io/parameters/reference/standardize_parameters.html)
   to numerical precision on `stanreg` fits (`"basic"` on `brmsfit` too),
   and `"smart"` follows Gelman’s (2008) convention of leaving binary
@@ -590,9 +593,9 @@ silently wrong:
   (`stan_glm(..., algorithm = "meanfield")`, `"optimizing"`): they carry
   an *approximate* posterior on which the MCMC diagnostics above would
   be vacuous; refit with `algorithm = "sampling"`;
-- a ROPE column, deliberately absent, as discussed in the `pd` section:
-  equivalence limits are substantive claims the analyst must justify per
-  coefficient
+- a ROPE column, deliberately absent, as discussed in the [`pd`
+  section](#what-changes-in-a-bayesian-table): equivalence limits are
+  substantive claims the analyst must justify per coefficient
   ([`bayestestR::rope()`](https://easystats.github.io/bayestestR/reference/rope.html)
   renders them once justified).
 
@@ -645,7 +648,8 @@ table_regression(mfit)
 #> Note. Bayesian linear regression. Sampler diagnostics: max R-hat = 1.011 (target < 1.01); min ESS = 282 (target > 400). Do not report as-is; run longer or reparameterize (Vehtari et al. 2021). Std. errors: posterior MAD SD (scaled median absolute deviation). Random effects (MCMC). CrI = credible interval.
 ```
 
-Note the guard from the convergence section doing its job: this
+Note the guard from the [convergence
+section](#check-convergence-before-reading-anything) doing its job: this
 deliberately trimmed run (two short chains, a correlated random slope)
 misses the R-hat and ESS targets, so the table says so in its footer and
 a `spicy_bayes_diagnostics` warning fires. A manuscript fit with

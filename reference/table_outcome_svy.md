@@ -216,7 +216,8 @@ table_outcome_svy(
   [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md);
   delegated to
   [`stats::p.adjust()`](https://rdrr.io/r/stats/p.adjust.html). Needs
-  the p-value column. See *Multiple-comparison adjustment*.
+  the p-value column. See [Multiple-comparison
+  adjustment](https://amaltawfik.github.io/spicy/reference/table_outcome.html#sec-multiple-comparison-adjustment).
 
 - statistic:
 
@@ -243,7 +244,7 @@ table_outcome_svy(
   plus `"se"` (the design-based standard error of the mean) and `"deff"`
   (the design effect, which requires `deff = TRUE`); `"med_ci"` is
   refused. `NULL` (the default) shows the mean, SD, min, max, the mean
-  CI (see `ci`) and `n` (see `show_n`).
+  CI (see [`ci`](#par-ci)) and `n` (see [`show_n`](#par-show_n)).
 
 - ci:
 
@@ -286,7 +287,9 @@ table_outcome_svy(
   most styles; the Lancet style of
   [`spicy_style()`](https://amaltawfik.github.io/spicy/reference/spicy_style.md)
   uses the middle dot. In the Excel sheet, a cell of one number shows
-  the decimal separator of the reader's Excel (*Excel output* in
+  the decimal separator of the reader's Excel ([Excel
+  output](https://amaltawfik.github.io/spicy/reference/spicy-package.html#sec-excel-output)
+  in
   [spicy-package](https://amaltawfik.github.io/spicy/reference/spicy-package.md)).
 
 - align:
@@ -330,7 +333,8 @@ table_outcome_svy(
 
   The note under the table. `NULL` (the default) builds it: the general
   note, one paragraph opened by the lead-in of the style ("Note." by
-  default, none under the `jama` and `lancet` themes; see `note_label`
+  default, none under the `jama` and `lancet` themes; see
+  [`note_label`](https://amaltawfik.github.io/spicy/reference/spicy_style.html#par-note_label)
   in
   [`spicy_style()`](https://amaltawfik.github.io/spicy/reference/spicy_style.md)),
   then, in a
@@ -388,7 +392,7 @@ table_outcome_svy(
   `"word"`. `"data.frame"` is the displayed table with its numbers,
   `"long"` the compute frame with every statistic, as in
   [`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md);
-  see *Value*.
+  see [Value](#sec-value).
 
 - indent_text:
 
@@ -505,7 +509,9 @@ table_outcome_svy(
   disclosed in the table note (`Declared missing values removed: ...`),
   those of a `select` variable join its `(Missing)` level under
   `drop_na = FALSE`. If `FALSE`, the declared codes are ordinary values.
-  See the "Declared missing values" section of
+  See the [Declared missing
+  values](https://amaltawfik.github.io/spicy/reference/freq.html#sec-declared-missing-values)
+  section of
   [`freq()`](https://amaltawfik.github.io/spicy/reference/freq.md).
 
 - style:

@@ -45,7 +45,8 @@ the values they take for instrumental-variable models are listed below.
 
   - `iv_robust`: `"classical"` only (the fit's own).
 
-  See *Standard errors, degrees of freedom and intervals*.
+  See [Standard errors, degrees of freedom and
+  intervals](#sec-standard-errors-degrees-of-freedom-and-intervals).
 
 - `ci_method`:
 
@@ -72,9 +73,14 @@ the values they take for instrumental-variable models are listed below.
 - `show_columns`:
 
   Every class of the page takes `"b"`, `"se"`, `"ci"`, `"t"`, `"p"` and
-  `"p_adj"`. Beyond them: *Coefficient*: `"df"`. *Marginal effects*:
-  `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`, `"ame_df"`.
-  *Collinearity*: `"vif"`.
+  `"p_adj"`. Beyond them:
+
+  - *Coefficient*: `"df"`.
+
+  - *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`,
+    `"ame_df"`.
+
+  - *Collinearity*: `"vif"`.
 
 - `show_fit_stats`:
 
@@ -87,11 +93,12 @@ the values they take for instrumental-variable models are listed below.
   The other tokens are on
   [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
   An `iv_robust` fit with `fixed_effects =` has the `"fixed_effects"`,
-  `"within_r2"` and `"n_groups"` tokens. See *Fit statistics*.
+  `"within_r2"` and `"n_groups"` tokens. See [Fit
+  statistics](#sec-fit-statistics).
 
 - `nested`:
 
-  Refused. See *What is refused, and why*.
+  Refused. See [What is refused, and why](#sec-what-is-refused-and-why).
 
 ## Engines
 
@@ -119,7 +126,7 @@ top of the fit statistics: one Yes / No row per factor, blank for the
 models without the concept in a mixed table. The block is on by default
 (`"fixed_effects"` in `show_fit_stats`).
 
-**Fit statistics.** See *Fit statistics* below.
+**Fit statistics.** See [Fit statistics](#sec-fit-statistics) below.
 
 ## Standard errors, degrees of freedom and intervals
 
@@ -179,7 +186,8 @@ effects.
   [`lm()`](https://rdrr.io/r/stats/lm.html).
 
 - Every `vcov` other than `"classical"` for `iv_robust`: the variance is
-  chosen at fit time (see above).
+  chosen at fit time (see [Standard errors, degrees of freedom and
+  intervals](#sec-standard-errors-degrees-of-freedom-and-intervals)).
 
 - The term tests (`"partial_f"`, `"partial_chi2"`), `standardized` and
   `nested = TRUE`.

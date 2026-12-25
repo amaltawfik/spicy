@@ -389,10 +389,10 @@ refuse them.</p>
 <p>And when you fit something the guide does not cover: if the class is
 supported, the registry below renders it; if it is not, spicy refuses
 with a classed error that lists the supported classes and points to
-<code><a href="../reference/table_regression_models.html">table_regression_models()</a></code> (see <em>When a class is not
-supported</em>). It never dresses a model it does not understand as one
-it does: <code>fallback</code> shows what a tidier returns for it, and
-says so.</p>
+<code><a href="../reference/table_regression_models.html">table_regression_models()</a></code> (see <a href="#when-a-class-is-not-supported"><em>When a class is not
+supported</em></a>). It never dresses a model it does not understand as
+one it does: <code>fallback</code> shows what a tidier returns for it,
+and says so.</p>
 </div>
 <div class="section level2">
 <h2 id="the-registry">The registry<a class="anchor" aria-label="anchor" href="#the-registry"></a>
@@ -1227,7 +1227,8 @@ statistic of a likelihood, <code><a href="https://rdrr.io/pkg/rms/man/ols.html" 
 and whose <code>"sigma"</code> token adds the residual standard error.
 An <code><a href="https://declaredesign.org/r/estimatr/reference/lm_robust.html" class="external-link">lm_robust()</a></code> fit built with <code>fixed_effects =</code>
 renders its absorbed fixed effects as the <code>Fixed effects:</code>
-block described under <em>Panel, fixed effects</em>. Start with <a href="table-regression.html"><em>Publication-ready regression
+block described under <a href="#panel-fixed-effects"><em>Panel, fixed
+effects</em></a>. Start with <a href="table-regression.html"><em>Publication-ready regression
 tables</em></a> and <a href="categorical-predictors.html"><em>Categorical
 predictors</em></a>.</p>
 <p><strong>Generalized linear.</strong> <code>glm</code> (with profile
@@ -1312,22 +1313,22 @@ tables</em></a>.</p>
 and <code><a href="https://declaredesign.org/r/estimatr/reference/iv_robust.html" class="external-link">estimatr::iv_robust()</a></code>. <code>"sigma"</code> adds the
 residual standard error. An <code><a href="https://declaredesign.org/r/estimatr/reference/iv_robust.html" class="external-link">iv_robust()</a></code> fit built with
 <code>fixed_effects =</code> renders them as the
-<code>Fixed effects:</code> block described under <em>Panel, fixed
-effects</em>. See <a href="table-regression-robust.html"><em>Robust, IV,
-quantile and panel regression tables</em></a>.</p>
+<code>Fixed effects:</code> block described under <a href="#panel-fixed-effects"><em>Panel, fixed effects</em></a>. See <a href="table-regression-robust.html"><em>Robust, IV, quantile and panel
+regression tables</em></a>.</p>
 <p><strong>Quantile.</strong> <code><a href="https://rdrr.io/pkg/quantreg/man/rq.html" class="external-link">quantreg::rq()</a></code>, defaulting to
 the heteroskedasticity-robust <code>nid</code> sandwich, quantreg’s own
 large-sample default, with <code>iid</code>, <code>ker</code>,
 <code>rank</code> CIs and a native clustered bootstrap as
 <code>vcov</code> options. See <a href="table-regression-robust.html"><em>Robust, IV, quantile and panel
 regression tables</em></a>.</p>
-<p><strong>Panel, fixed effects.</strong> The <code>fixest</code>
-estimators and <code><a href="https://rdrr.io/pkg/plm/man/plm.html" class="external-link">plm::plm()</a></code>. Absorbed fixed effects (a
-<code>fixest</code> fit, a within <code>plm</code> fit, or an
-<code>estimatr</code> fit built with <code>fixed_effects =</code>)
-render as a default-on <code>Fixed effects:</code> block, one Yes / No
-row per factor, blank for models without the concept in a mixed table.
-The opt-in <code>"n_groups"</code> token adds per-factor
+<p><span id="panel-fixed-effects"><strong>Panel, fixed
+effects.</strong></span> The <code>fixest</code> estimators and
+<code><a href="https://rdrr.io/pkg/plm/man/plm.html" class="external-link">plm::plm()</a></code>. Absorbed fixed effects (a <code>fixest</code>
+fit, a within <code>plm</code> fit, or an <code>estimatr</code> fit
+built with <code>fixed_effects =</code>) render as a default-on
+<code>Fixed effects:</code> block, one Yes / No row per factor, blank
+for models without the concept in a mixed table. The opt-in
+<code>"n_groups"</code> token adds per-factor
 <code>Groups (&lt;factor&gt;)</code> counts, and
 <code>"within_r2"</code> the within R-squared (a <code>fixest</code>
 default). <code><a href="https://rdrr.io/pkg/plm/man/plm.html" class="external-link">plm::plm()</a></code> fits the linear panel estimators

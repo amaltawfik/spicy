@@ -6,8 +6,9 @@ or many categorical variables selected with tidyselect syntax.
 With `by`, produces grouped cross-tabulation summaries (using
 [`cross_tab()`](https://amaltawfik.github.io/spicy/reference/cross_tab.md)
 internally) with a *p*-value per variable, from Pearson's chi-squared
-test or Fisher's exact test (see `test`), and optional association
-measures. Without `by`, produces one-way frequency-style summaries.
+test or Fisher's exact test (see [`test`](#par-test)), and optional
+association measures. Without `by`, produces one-way frequency-style
+summaries.
 
 Multiple output formats are available via `output`: a printed ASCII
 table (`"default"`), a numeric `data.frame` (`"data.frame"`, the
@@ -94,8 +95,8 @@ table_categorical(
   its position, is an error. A name that is not a column of `data` is an
   error (class `spicy_missing_column`), and so is a selection with no
   column to tabulate. The levels of a variable are its rows, in the
-  order `by` gives its groups (see `by`), a labelled variable's
-  included.
+  order `by` gives its groups (see [`by`](#par-by)), a labelled
+  variable's included.
 
 - by:
 
@@ -273,20 +274,21 @@ table_categorical(
   contexts. Passed to
   [`spicy::cross_tab()`](https://amaltawfik.github.io/spicy/reference/cross_tab.md).
   A variable tested by Fisher's exact test, its mid-p version, or the
-  N-1 chi-squared (see `test`) takes no correction.
+  N-1 chi-squared (see [`test`](#par-test)) takes no correction.
 
 - simulate_p:
 
   Logical. If `FALSE` (the default), uses asymptotic p-values. If
   `TRUE`, uses Monte Carlo simulation. Passed to
   [`spicy::cross_tab()`](https://amaltawfik.github.io/spicy/reference/cross_tab.md).
-  Applies to the Pearson chi-squared test only (see `test`).
+  Applies to the Pearson chi-squared test only (see
+  [`test`](#par-test)).
 
 - simulate_B:
 
   Integer. Number of Monte Carlo replicates when `simulate_p = TRUE`,
-  and for the Monte Carlo version of Fisher's exact test (see `test`).
-  Defaults to `2000`.
+  and for the Monte Carlo version of Fisher's exact test (see
+  [`test`](#par-test)). Defaults to `2000`.
 
 - test:
 
@@ -315,7 +317,7 @@ table_categorical(
   Fisher's p-value is its Monte Carlo estimate over `simulate_B` tables,
   and the note says so; call
   [`set.seed()`](https://rdrr.io/r/base/Random.html) first to reproduce
-  it. See *Tests*. Ignored when `by` is not used or when
+  it. See [Tests](#sec-tests). Ignored when `by` is not used or when
   `p_value = FALSE`.
 
 - p_value:
@@ -339,7 +341,8 @@ table_categorical(
   [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md);
   delegated to
   [`stats::p.adjust()`](https://rdrr.io/r/stats/p.adjust.html). Needs
-  `by` and the `p` column. See *Multiple-comparison adjustment*.
+  `by` and the `p` column. See [Multiple-comparison
+  adjustment](#sec-multiple-comparison-adjustment).
 
 - percent:
 
@@ -464,7 +467,8 @@ table_categorical(
   reports its difference and its d the other way round, second level
   minus first, as a linear model does. No confidence interval and no
   p-value, by design. Rounded with `effect_size_digits`. See the
-  "Standardized mean difference" section below. Defaults to `FALSE`.
+  [Standardized mean difference](#sec-standardized-mean-difference)
+  section below. Defaults to `FALSE`.
 
 - decimal_mark:
 
@@ -472,7 +476,9 @@ table_categorical(
   most styles; the Lancet style of
   [`spicy_style()`](https://amaltawfik.github.io/spicy/reference/spicy_style.md)
   uses the middle dot. In the Excel sheet, a cell of one number shows
-  the decimal separator of the reader's Excel (*Excel output* in
+  the decimal separator of the reader's Excel ([Excel
+  output](https://amaltawfik.github.io/spicy/reference/spicy-package.html#sec-excel-output)
+  in
   [spicy-package](https://amaltawfik.github.io/spicy/reference/spicy-package.md)).
 
 - align:
@@ -521,7 +527,8 @@ table_categorical(
 
   The note under the table. `NULL` (the default) builds it: the general
   note, one paragraph opened by the lead-in of the style ("Note." by
-  default, none under the `jama` and `lancet` themes; see `note_label`
+  default, none under the `jama` and `lancet` themes; see
+  [`note_label`](https://amaltawfik.github.io/spicy/reference/spicy_style.html#par-note_label)
   in
   [`spicy_style()`](https://amaltawfik.github.io/spicy/reference/spicy_style.md)),
   then, in a
@@ -735,8 +742,10 @@ table_categorical(
   `"(Missing)"` level under `drop_na = FALSE`, and under
   `drop_na = TRUE` they are removed with a dedicated disclosure line
   (`Declared missing values removed: ...`). If `FALSE`, the declared
-  codes stay valid categories. See the "Declared missing values" section
-  of [`freq()`](https://amaltawfik.github.io/spicy/reference/freq.md).
+  codes stay valid categories. See the [Declared missing
+  values](https://amaltawfik.github.io/spicy/reference/freq.html#sec-declared-missing-values)
+  section of
+  [`freq()`](https://amaltawfik.github.io/spicy/reference/freq.md).
 
 - style:
 
@@ -781,12 +790,12 @@ Depends on `output`:
   of each variable, which carries its *p*-value and its association
   measure, then one row per level). The key columns are `variable` (the
   column name), `label` (the label the rows display for it, see
-  `labels`), `level` and `.row_role` (`"factor_header"`, `"level"`,
-  `"missing"` for the row of missing values the table adds, or `"total"`
-  for the Total row of `total_row = TRUE`), then one column per
-  displayed column, the name of a column of a group joining the group
-  printed above it to the header printed under it: one pair `<group> n`
-  / `<group> %` per group level (plus `Total` when
+  [`labels`](#par-labels)), `level` and `.row_role` (`"factor_header"`,
+  `"level"`, `"missing"` for the row of missing values the table adds,
+  or `"total"` for the Total row of `total_row = TRUE`), then one column
+  per displayed column, the name of a column of a group joining the
+  group printed above it to the header printed under it: one pair
+  `<group> n` / `<group> %` per group level (plus `Total` when
   `include_total = TRUE`), `p` (absent with `p_value = FALSE`), the
   association measure (named by its header: the symbol of the measure,
   `V`, its name for a measure without one, or `Effect size` when the row
@@ -841,7 +850,7 @@ row of zero weight left out, as
 weighted fit. One N per table, the missing values of a variable in its
 `"(Missing)"` row or in the note. With `by`, the direction of the
 percentages follows, then the weights. Their base takes no sentence: the
-table shows it (see `percent_base`).
+table shows it (see [`percent_base`](#par-percent_base)).
 `spicy_style(sample_size = "header")` moves the n of the groups into the
 headers of their columns, "Women (n = 80)", the Total column headed by
 N, and leaves "N = 159." in the note; `sample_size = "none"` leaves the
@@ -858,10 +867,10 @@ there is nothing to say), so a pipeline that renders the numbers itself
 can still state what left the table. The default object also keeps the
 title the console prints, in `attr(x, "title")`. The same three objects
 record the direction of their percentages in `attr(x, "percent")`:
-`"column"` or `"row"` (see `percent`), and `"column"` for a table
-without `by`; and their base in `attr(x, "percent_base")`, `"valid"` or
-`"total"`. The percentage columns of `"data.frame"`, `pct` in `"long"`
-and the `proportion` of
+`"column"` or `"row"` (see [`percent`](#par-percent)), and `"column"`
+for a table without `by`; and their base in `attr(x, "percent_base")`,
+`"valid"` or `"total"`. The percentage columns of `"data.frame"`, `pct`
+in `"long"` and the `proportion` of
 [`broom::tidy()`](https://generics.r-lib.org/reference/tidy.html) hold
 the shares the table displays, in that direction and on that base: `NA`
 on the `"(Missing)"` row under `"valid"`. On the `"tinytable"` route the
@@ -937,12 +946,13 @@ The note names the test behind the *p*-values, "P-values: Pearson
 chi-squared test (sex, education); Fisher exact test (smoking).", or the
 one test when it covers them all, "P-value:" when the table shows a
 single *p*-value. `test_type` in the long output gives the test of each
-variable. See `@param correct` / `simulate_p` to switch on Yates'
-continuity correction or Monte Carlo *p*-values for the chi-squared
-test, and `@param assoc_measure` for the per-row dispatch table used by
-`"auto"` (2x2 -\> Phi, both ordered -\> Kendall's Tau-b, otherwise
-Cramér's V). Without `by`, the table reports the marginal frequency
-distribution of each variable with no inferential statistics.
+variable. See [`correct`](#par-correct) /
+[`simulate_p`](#par-simulate_p) to switch on Yates' continuity
+correction or Monte Carlo *p*-values for the chi-squared test, and see
+[`assoc_measure`](#par-assoc_measure) for the per-row dispatch table
+used by `"auto"` (2x2 -\> Phi, both ordered -\> Kendall's Tau-b,
+otherwise Cramér's V). Without `by`, the table reports the marginal
+frequency distribution of each variable with no inferential statistics.
 
 The exact tests condition on counts. Under `weights`, they run on the
 weighted table when its cells are whole numbers (frequency weights);
@@ -1092,8 +1102,8 @@ quotes the cell from the variable row
 ## Display conventions
 
 Decimal alignment, *p*-value formatting, and required suggested packages
-per output engine are documented under `@param align`,
-`@param p_digits`, and `@param output` respectively.
+per output engine are documented under [`align`](#par-align),
+[`p_digits`](#par-p_digits), and [`output`](#par-output) respectively.
 
 Counts are displayed as integers: weighted counts are rounded (ties half
 to even, the R convention) at display time only, in cells and margins

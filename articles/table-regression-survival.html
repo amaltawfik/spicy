@@ -229,8 +229,8 @@ moves it into the fit block as a row, and out of the footer. The
 <code>n_events</code> token also renders as a per-level <em>column</em>:
 <code>show_columns = c("n_events", "b", "ci", "p")</code> gives
 events/total next to each hazard ratio, the univariable screen below
-uses it, and binomial tables share the convention (see the core
-article).</li>
+uses it, and binomial tables share the convention (see the <a href="table-regression.html#event-counts-per-level">core
+article</a>).</li>
 </ul>
 <p>The table reports the model, not its assumption: check
 proportionality with <code><a href="https://rdrr.io/pkg/survival/man/cox.zph.html" class="external-link">survival::cox.zph()</a></code> before publishing
@@ -251,12 +251,12 @@ without ceremony: stratify the offending categorical factor
 coefficient row) or give the covariate a time-varying effect via
 counting-process data (<code>Surv(tstart, tstop, event)</code>); both
 render like any other fit. One planning note if absolute effects are on
-the menu: the RMST / risk-difference columns of the next-but-one section
-require a right-censored single-record fit. <code><a href="https://rdrr.io/pkg/survival/man/strata.html" class="external-link">strata()</a></code> is
-supported (within-stratum baselines), but time-varying <code>tt()</code>
-terms, start–stop data and stratified <code>survreg</code> fits are
-refused for the estimands, so a remedy chosen here constrains what the
-table can report later.</p>
+the menu: the RMST / risk-difference columns of the <a href="#absolute-effects-rmst-and-risk-differences">next-but-one
+section</a> require a right-censored single-record fit.
+<code><a href="https://rdrr.io/pkg/survival/man/strata.html" class="external-link">strata()</a></code> is supported (within-stratum baselines), but
+time-varying <code>tt()</code> terms, start–stop data and stratified
+<code>survreg</code> fits are refused for the estimands, so a remedy
+chosen here constrains what the table can report later.</p>
 </div>
 <div class="section level2">
 <h2 id="why-there-is-no-ame-column">Why there is no AME column<a class="anchor" aria-label="anchor" href="#why-there-is-no-ame-column"></a>
@@ -342,21 +342,21 @@ table.</p>
 default console width holds, so the last interval folds into a
 continuation panel printed below the fit block, its header naming its
 estimand as <code>95% CI (dRisk (365))</code>, rather than beside its
-estimate (the output formats of the final section keep every column on
-one row). With the panels matched up, the numbers: being female adds an
-average of <strong>40.5 event-free days</strong> over the first year
-(95% CI 17 to 64) and lowers the one-year risk of death by <strong>19
-percentage points</strong> (95% CI 8 to 30); each additional ECOG point
-costs 38 days and adds 15 percentage points to one-year risk. And the
-age row teaches that the contrast unit matters as much as the scale: per
-<strong>year</strong> of age the effect is invisible (HR 1.01, under a
-day of RMST), but per <strong>decade</strong>, the clinically natural
-unit, the same fit implies HR 1.12 and 8.6 fewer event-free days. Both
-are one refit away: add a rescaled column
-(<code>lung2$age10 &lt;- lung2$age / 10</code>), and the
-<code>age10</code> row of the same table reads HR 1.12 (equivalently,
-exp(10 × B) on the original fit) with dRMST −8.6. Rescale the predictor
-when the per-unit contrast is not the meaningful one.</p>
+estimate (the output formats of the <a href="#output-formats">final
+section</a> keep every column on one row). With the panels matched up,
+the numbers: being female adds an average of <strong>40.5 event-free
+days</strong> over the first year (95% CI 17 to 64) and lowers the
+one-year risk of death by <strong>19 percentage points</strong> (95% CI
+8 to 30); each additional ECOG point costs 38 days and adds 15
+percentage points to one-year risk. And the age row teaches that the
+contrast unit matters as much as the scale: per <strong>year</strong> of
+age the effect is invisible (HR 1.01, under a day of RMST), but per
+<strong>decade</strong>, the clinically natural unit, the same fit
+implies HR 1.12 and 8.6 fewer event-free days. Both are one refit away:
+add a rescaled column (<code>lung2$age10 &lt;- lung2$age / 10</code>),
+and the <code>age10</code> row of the same table reads HR 1.12
+(equivalently, exp(10 × B) on the original fit) with dRMST −8.6. Rescale
+the predictor when the per-unit contrast is not the meaningful one.</p>
 <p>The absolute columns re-express the same model on interpretable
 scales, each averaged over the sample’s covariate mix, and that cuts
 both ways. They are <strong>model-based</strong>: standardized from the
@@ -713,23 +713,23 @@ table:</p>
 <span><span class="co">#&gt; 8        NA           NA</span></span></code></pre></div>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">pkgdown_dark_gt</span><span class="op">(</span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">cx</span>, exponentiate <span class="op">=</span> <span class="cn">TRUE</span>, output <span class="op">=</span> <span class="st">"gt"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div id="spicy-gt-RtmpQpgcYV-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-  <style>#spicy-gt-RtmpQpgcYV-1 table {
+<div id="spicy-gt-RtmpVlubxS-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+  <style>#spicy-gt-RtmpVlubxS-1 table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#spicy-gt-RtmpQpgcYV-1 thead, #spicy-gt-RtmpQpgcYV-1 tbody, #spicy-gt-RtmpQpgcYV-1 tfoot, #spicy-gt-RtmpQpgcYV-1 tr, #spicy-gt-RtmpQpgcYV-1 td, #spicy-gt-RtmpQpgcYV-1 th {
+#spicy-gt-RtmpVlubxS-1 thead, #spicy-gt-RtmpVlubxS-1 tbody, #spicy-gt-RtmpVlubxS-1 tfoot, #spicy-gt-RtmpVlubxS-1 tr, #spicy-gt-RtmpVlubxS-1 td, #spicy-gt-RtmpVlubxS-1 th {
   border-style: none;
 }
 
-#spicy-gt-RtmpQpgcYV-1 p {
+#spicy-gt-RtmpVlubxS-1 p {
   margin: 0;
   padding: 0;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_table {
+#spicy-gt-RtmpVlubxS-1 .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -755,12 +755,12 @@ table:</p>
   border-left-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_caption {
+#spicy-gt-RtmpVlubxS-1 .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_title {
+#spicy-gt-RtmpVlubxS-1 .gt_title {
   color: #333333;
   font-size: 100%;
   font-weight: normal;
@@ -772,7 +772,7 @@ table:</p>
   border-bottom-width: 0;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_subtitle {
+#spicy-gt-RtmpVlubxS-1 .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -784,7 +784,7 @@ table:</p>
   border-top-width: 0;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_heading {
+#spicy-gt-RtmpVlubxS-1 .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -796,13 +796,13 @@ table:</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_bottom_border {
+#spicy-gt-RtmpVlubxS-1 .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_col_headings {
+#spicy-gt-RtmpVlubxS-1 .gt_col_headings {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -817,7 +817,7 @@ table:</p>
   border-right-color: rgba(255, 255, 255, 0);
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_col_heading {
+#spicy-gt-RtmpVlubxS-1 .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -837,7 +837,7 @@ table:</p>
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_column_spanner_outer {
+#spicy-gt-RtmpVlubxS-1 .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -849,15 +849,15 @@ table:</p>
   padding-right: 4px;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpVlubxS-1 .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_column_spanner_outer:last-child {
+#spicy-gt-RtmpVlubxS-1 .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_column_spanner {
+#spicy-gt-RtmpVlubxS-1 .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 1px;
   border-bottom-color: #333333;
@@ -869,11 +869,11 @@ table:</p>
   width: 100%;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_spanner_row {
+#spicy-gt-RtmpVlubxS-1 .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_group_heading {
+#spicy-gt-RtmpVlubxS-1 .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -899,7 +899,7 @@ table:</p>
   text-align: left;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_empty_group_heading {
+#spicy-gt-RtmpVlubxS-1 .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -914,15 +914,15 @@ table:</p>
   vertical-align: middle;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_from_md > :first-child {
+#spicy-gt-RtmpVlubxS-1 .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_from_md > :last-child {
+#spicy-gt-RtmpVlubxS-1 .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_row {
+#spicy-gt-RtmpVlubxS-1 .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -941,7 +941,7 @@ table:</p>
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_stub {
+#spicy-gt-RtmpVlubxS-1 .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -954,7 +954,7 @@ table:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_stub_row_group {
+#spicy-gt-RtmpVlubxS-1 .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -968,15 +968,15 @@ table:</p>
   vertical-align: top;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_row_group_first td {
+#spicy-gt-RtmpVlubxS-1 .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_row_group_first th {
+#spicy-gt-RtmpVlubxS-1 .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_summary_row {
+#spicy-gt-RtmpVlubxS-1 .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -986,16 +986,16 @@ table:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_first_summary_row {
+#spicy-gt-RtmpVlubxS-1 .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_first_summary_row.thick {
+#spicy-gt-RtmpVlubxS-1 .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_last_summary_row {
+#spicy-gt-RtmpVlubxS-1 .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1005,7 +1005,7 @@ table:</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_grand_summary_row {
+#spicy-gt-RtmpVlubxS-1 .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1015,7 +1015,7 @@ table:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_first_grand_summary_row {
+#spicy-gt-RtmpVlubxS-1 .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1025,7 +1025,7 @@ table:</p>
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_last_grand_summary_row_top {
+#spicy-gt-RtmpVlubxS-1 .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1035,11 +1035,11 @@ table:</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_striped {
+#spicy-gt-RtmpVlubxS-1 .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_table_body {
+#spicy-gt-RtmpVlubxS-1 .gt_table_body {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1048,7 +1048,7 @@ table:</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_footnotes {
+#spicy-gt-RtmpVlubxS-1 .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1062,7 +1062,7 @@ table:</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_footnote {
+#spicy-gt-RtmpVlubxS-1 .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1071,7 +1071,7 @@ table:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_sourcenotes {
+#spicy-gt-RtmpVlubxS-1 .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1085,7 +1085,7 @@ table:</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_sourcenote {
+#spicy-gt-RtmpVlubxS-1 .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1093,112 +1093,112 @@ table:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_left {
+#spicy-gt-RtmpVlubxS-1 .gt_left {
   text-align: left;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_center {
+#spicy-gt-RtmpVlubxS-1 .gt_center {
   text-align: center;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_right {
+#spicy-gt-RtmpVlubxS-1 .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_font_normal {
+#spicy-gt-RtmpVlubxS-1 .gt_font_normal {
   font-weight: normal;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_font_bold {
+#spicy-gt-RtmpVlubxS-1 .gt_font_bold {
   font-weight: bold;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_font_italic {
+#spicy-gt-RtmpVlubxS-1 .gt_font_italic {
   font-style: italic;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_super {
+#spicy-gt-RtmpVlubxS-1 .gt_super {
   font-size: 65%;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_footnote_marks {
+#spicy-gt-RtmpVlubxS-1 .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_asterisk {
+#spicy-gt-RtmpVlubxS-1 .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_indent_1 {
+#spicy-gt-RtmpVlubxS-1 .gt_indent_1 {
   text-indent: 5px;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_indent_2 {
+#spicy-gt-RtmpVlubxS-1 .gt_indent_2 {
   text-indent: 10px;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_indent_3 {
+#spicy-gt-RtmpVlubxS-1 .gt_indent_3 {
   text-indent: 15px;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_indent_4 {
+#spicy-gt-RtmpVlubxS-1 .gt_indent_4 {
   text-indent: 20px;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_indent_5 {
+#spicy-gt-RtmpVlubxS-1 .gt_indent_5 {
   text-indent: 25px;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .katex-display {
+#spicy-gt-RtmpVlubxS-1 .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#spicy-gt-RtmpQpgcYV-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#spicy-gt-RtmpVlubxS-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_sourcenote {
+#spicy-gt-RtmpVlubxS-1 .gt_sourcenote {
   width: 1px;
   line-height: 1.25;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_sourcenote {
+#spicy-gt-RtmpVlubxS-1 .gt_sourcenote {
   padding-top: 0;
   padding-bottom: 0;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_sourcenotes:first-child .gt_sourcenote {
+#spicy-gt-RtmpVlubxS-1 .gt_sourcenotes:first-child .gt_sourcenote {
   padding-top: 0.5rem;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_sourcenotes:last-child .gt_sourcenote {
+#spicy-gt-RtmpVlubxS-1 .gt_sourcenotes:last-child .gt_sourcenote {
   padding-bottom: 0.2rem;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpQpgcYV-1 .gt_spanner_row {
+#spicy-gt-RtmpVlubxS-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpVlubxS-1 .gt_spanner_row {
   border-bottom-style: none !important;
   border-bottom-width: 0px !important;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_col_heading {
+#spicy-gt-RtmpVlubxS-1 .gt_col_heading {
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_table tbody .gt_row {
+#spicy-gt-RtmpVlubxS-1 .gt_table tbody .gt_row {
   border-top-width: 0px !important;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_column_spanner {
+#spicy-gt-RtmpVlubxS-1 .gt_column_spanner {
   border-bottom-width: 0px !important;
   border-bottom-color: transparent !important;
 }
 
-#spicy-gt-RtmpQpgcYV-1 th[id^="model_span_"] > .gt_column_spanner {
+#spicy-gt-RtmpVlubxS-1 th[id^="model_span_"] > .gt_column_spanner {
   display: block !important;
   width: auto !important;
   margin-left: calc(0.5em - 4px);
@@ -1207,12 +1207,12 @@ table:</p>
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpQpgcYV-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
+#spicy-gt-RtmpVlubxS-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
   margin-right: 0.5em;
   padding-left: 4px;
 }
 
-#spicy-gt-RtmpQpgcYV-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpVlubxS-1 .gt_column_spanner_outer:first-child {
   padding-left: 5px !important;
 }
 

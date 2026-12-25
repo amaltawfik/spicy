@@ -66,8 +66,9 @@ the values they take for generalized linear models are listed below.
   - `Glm`, `lrm`: `"classical"`, `"CR0"`; `"classical"` only without x =
     TRUE, y = TRUE.
 
-  `"classical"` alone is the variance of the fit. See *Standard errors,
-  degrees of freedom and intervals*.
+  `"classical"` alone is the variance of the fit. See [Standard errors,
+  degrees of freedom and
+  intervals](#sec-standard-errors-degrees-of-freedom-and-intervals).
 
 - `ci_method`:
 
@@ -105,9 +106,15 @@ the values they take for generalized linear models are listed below.
 
   - `logistf`, `flic`, `flac`, `glmrob`, `Glm`, `lrm`: refused.
 
-  The outcome is not standardized, except under `"pseudo"`, which uses
-  the latent outcome of a binomial model and gives no value for another
-  family, with a warning. See *Standardized coefficients* in
+  The outcome of a model with the identity link that is Gaussian, or
+  [`quasi()`](https://rdrr.io/r/stats/family.html) with a constant
+  variance, is standardized, as that of the same
+  [`lm()`](https://rdrr.io/r/stats/lm.html). The outcome of any other
+  model is not, except under `"pseudo"`, which uses the latent outcome
+  of a binomial model and gives no value for another family, with a
+  warning. See [Standardized
+  coefficients](https://amaltawfik.github.io/spicy/reference/table_regression.html#sec-standardized-coefficients)
+  in
   [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
 
 - `exponentiate`:
@@ -122,45 +129,87 @@ the values they take for generalized linear models are listed below.
 
   - `Glm`: `TRUE` gives the ratio of the link.
 
-  See *Exponentiated coefficients*.
+  See [Exponentiated coefficients](#sec-exponentiated-coefficients).
 
 - `show_columns`:
 
   Every class of the page takes `"b"`, `"se"`, `"ci"`, `"t"`, `"p"` and
   `"p_adj"`. Beyond them:
 
-  - `glm`: *Coefficient*: `"beta"`, `"df"` (estimated dispersion, or
-    vcov CR0 to CR3). *Marginal effects*: `"ame"`, `"ame_se"`,
-    `"ame_ci"`, `"ame_p"`, `"ame_df"` (estimated dispersion, or vcov CR0
-    to CR3). *Test of each term*: `"partial_f"` (estimated dispersion),
-    `"partial_chi2"` (fixed dispersion), `"partial_p"`. *Collinearity*:
-    `"vif"`. *Sample*: `"n_events"` (binomial).
+  - `glm`:
 
-  - `negbin`: *Coefficient*: `"beta"`, `"df"` (vcov CR0 to CR3).
-    *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`,
-    `"ame_df"` (vcov CR0 to CR3). *Test of each term*: `"partial_chi2"`,
-    `"partial_p"`. *Collinearity*: `"vif"`.
+    - *Coefficient*: `"beta"`, `"df"` (estimated dispersion, or vcov CR0
+      to CR3).
 
-  - `brglmFit`: *Coefficient*: `"beta"`. *Marginal effects*: `"ame"`,
-    `"ame_se"`, `"ame_ci"`, `"ame_p"`. *Test of each term*:
-    `"partial_chi2"`, `"partial_p"`. *Collinearity*: `"vif"`. *Sample*:
-    `"n_events"` (binomial).
+    - *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`,
+      `"ame_df"` (estimated dispersion, or vcov CR0 to CR3).
 
-  - `logistf`: *Coefficient*: `"df"` (profile tests). *Marginal
-    effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`. *Test of each
-    term*: `"partial_chi2"`, `"partial_p"`. *Collinearity*: `"vif"`.
+    - *Test of each term*: `"partial_f"` (estimated dispersion),
+      `"partial_chi2"` (fixed dispersion), `"partial_p"`.
 
-  - `flic`: *Coefficient*: `"df"`. *Collinearity*: `"vif"`.
+    - *Collinearity*: `"vif"`.
 
-  - `flac`: *Coefficient*: `"df"`. *Marginal effects*: `"ame"`,
-    `"ame_se"`, `"ame_ci"`, `"ame_p"`. *Collinearity*: `"vif"`.
+    - *Sample*: `"n_events"` (binomial).
 
-  - `glmrob`: *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`,
-    `"ame_p"` (these 4: not the BY and WBY methods). *Collinearity*:
-    `"vif"`.
+  - `negbin`:
 
-  - `Glm`, `lrm`: *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`,
-    `"ame_p"`. *Collinearity*: `"vif"`.
+    - *Coefficient*: `"beta"`, `"df"` (vcov CR0 to CR3).
+
+    - *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`,
+      `"ame_df"` (vcov CR0 to CR3).
+
+    - *Test of each term*: `"partial_chi2"`, `"partial_p"`.
+
+    - *Collinearity*: `"vif"`.
+
+  - `brglmFit`:
+
+    - *Coefficient*: `"beta"`.
+
+    - *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`.
+
+    - *Test of each term*: `"partial_chi2"`, `"partial_p"`.
+
+    - *Collinearity*: `"vif"`.
+
+    - *Sample*: `"n_events"` (binomial).
+
+  - `logistf`:
+
+    - *Coefficient*: `"df"` (profile tests).
+
+    - *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`.
+
+    - *Test of each term*: `"partial_chi2"`, `"partial_p"`.
+
+    - *Collinearity*: `"vif"`.
+
+  - `flic`:
+
+    - *Coefficient*: `"df"`.
+
+    - *Collinearity*: `"vif"`.
+
+  - `flac`:
+
+    - *Coefficient*: `"df"`.
+
+    - *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`.
+
+    - *Collinearity*: `"vif"`.
+
+  - `glmrob`:
+
+    - *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`
+      (these 4: not the BY and WBY methods).
+
+    - *Collinearity*: `"vif"`.
+
+  - `Glm`, `lrm`:
+
+    - *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`.
+
+    - *Collinearity*: `"vif"`.
 
   A `df` given as a number fills `"df"` where the tests are z tests.
 
@@ -190,7 +239,7 @@ the values they take for generalized linear models are listed below.
 
   The other tokens are on
   [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
-  See *Fit statistics*.
+  See [Fit statistics](#sec-fit-statistics).
 
 - `nested`:
 
@@ -202,7 +251,9 @@ the values they take for generalized linear models are listed below.
 
   The added terms are tested by a likelihood-ratio chi-square, or by an
   F when the dispersion is estimated, and by a Wald test under a robust
-  `vcov`. See *Hierarchical (nested) model comparison* in
+  `vcov`. See [Hierarchical (nested) model
+  comparison](https://amaltawfik.github.io/spicy/reference/table_regression.html#sec-hierarchical-nested-model-comparison)
+  in
   [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
 
 ## Engines
@@ -237,7 +288,8 @@ model ("Logistic regression", "Probit regression").
 
 **AME.** On the scale of the response: a change in probability for a
 binomial model, in the expected count for a count model, in the mean for
-a continuous outcome. `exponentiate` leaves it as it is. See `ame_type`
+a continuous outcome. `exponentiate` leaves it as it is. See
+[`ame_type`](https://amaltawfik.github.io/spicy/reference/table_regression.html#par-ame_type)
 in
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
 for the quantity reported.
@@ -258,7 +310,7 @@ term, whatever `vcov`. See
 **Events.** `"n_events"` shows the events and the total of each level
 (`130/598`) for a binomial `glm`, bias-reduced or not.
 
-**Fit statistics.** See *Fit statistics* below.
+**Fit statistics.** See [Fit statistics](#sec-fit-statistics) below.
 
 ## Exponentiated coefficients
 
@@ -325,8 +377,9 @@ two conventions differ slightly.
 
 For the marginal effects of a
 [`glm()`](https://rdrr.io/r/stats/glm.html) under a clustered variance,
-see *Marginal effects under a clustered variance* in the article
-[Robust, IV, quantile and panel regression
+see [Marginal effects under a clustered
+variance](https://amaltawfik.github.io/spicy/articles/table-regression-robust.html#marginal-effects-under-a-clustered-variance)
+in the article [Robust, IV, quantile and panel regression
 tables](https://amaltawfik.github.io/spicy/articles/table-regression-robust.html).
 
 ## Fit statistics
@@ -343,7 +396,9 @@ theta, is given on request. The dispersion rows of the count models are
 described in
 [table_regression_counts](https://amaltawfik.github.io/spicy/reference/table_regression_counts.md).
 Nagelkerke's \\R^2\\ is given on request for the models with McFadden's.
-See *R-squared of glm and categorical models* in
+See [R-squared of glm and categorical
+models](https://amaltawfik.github.io/spicy/reference/table_regression.html#sec-r-squared-of-glm-and-categorical-models)
+in
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md),
 and
 [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md)
