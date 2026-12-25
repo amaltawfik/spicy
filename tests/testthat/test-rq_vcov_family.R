@@ -539,3 +539,32 @@ test_that("rq rank + a vcov-matrix request aborts with the nid/bootstrap hint", 
   expect_match(conditionMessage(err), "nid", fixed = TRUE)
   expect_match(conditionMessage(err), "bootstrap", fixed = TRUE)
 })
+
+test_that("rank inversion has no df, as it has no test", {
+  skip_on_cran()
+  skip_if_not_installed("quantreg")
+  set.seed(1)
+  d <- data.frame(x = rnorm(200))
+  d$y <- 1 + 0.5 * d$x + rnorm(200)
+  fit <- quantreg::rq(y ~ x, data = d)
+  expect_error(
+    suppressWarnings(
+      table_regression(fit, vcov = "rank", show_columns = c("b", "ci", "df"))
+    ),
+    "confidence intervals only, without a test",
+    class = "spicy_invalid_input"
+  )
+  # Beside a fit that has tests, its cells are empty, as those of t and p.
+  tbl <- suppressWarnings(table_regression(
+    list(fit, fit),
+    vcov = list("rank", "nid"),
+    show_columns = c("b", "t", "df", "p"),
+    output = "data.frame"
+  ))
+  coefs <- tbl[tbl$.row_role == "coef", ]
+  expect_identical(nrow(coefs), 2L)
+  for (cl in c("t", "df", "p")) {
+    expect_true(all(is.na(coefs[[paste0("Model 1: ", cl)]])), label = cl)
+    expect_true(all(is.finite(coefs[[paste0("Model 2: ", cl)]])), label = cl)
+  }
+})

@@ -192,7 +192,6 @@ rc_conditions <- list(
   "estimated dispersion, or vcov CR0 to CR3" = rc_dispersion,
   "vcov CR0 to CR3" = function(fit) FALSE,
   "vcov kenward-roger" = function(fit) FALSE,
-  "vcov other than bootstrap" = function(fit) TRUE,
   "vcov other than rank" = function(fit) TRUE,
   "vcov other than bootstrap or rank" = function(fit) TRUE,
   "lmerTest fit, or vcov CR0 to CR3 or kenward-roger" = function(fit) {
@@ -483,7 +482,12 @@ rc_vcov_cases <- list(
   list("lmer", "kenward-roger", c("df", "ame_df", "partial_f"), "value"),
   list("glm_logit", "HC1", c("df", "ame_df"), "refused"),
   list("rq", "bootstrap", c("df", "ame_df"), "refused"),
-  list("rq", "rank", c("ame", "ame_se", "ame_ci", "ame_p", "ame_df"), "refused")
+  list(
+    "rq",
+    "rank",
+    c("df", "ame", "ame_se", "ame_ci", "ame_p", "ame_df"),
+    "refused"
+  )
 )
 for (case in rc_vcov_cases) {
   local({

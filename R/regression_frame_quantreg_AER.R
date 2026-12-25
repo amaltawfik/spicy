@@ -220,7 +220,17 @@ as_regression_frame.rq <- function(
     }
   }
 
-  df <- rep(if (is_boot) Inf else df_val, length(est))
+  # Rank inversion gives intervals without a test: no df either.
+  df <- rep(
+    if (is_boot) {
+      Inf
+    } else if (is_rank) {
+      NA_real_
+    } else {
+      df_val
+    },
+    length(est)
+  )
   if (is_rank) {
     # Use quantreg's rank-inversion bounds directly (no SE to invert).
     ci_lower <- rank_ci_lower

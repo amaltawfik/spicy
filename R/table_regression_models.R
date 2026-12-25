@@ -1164,7 +1164,7 @@
     tobit = cell(wald, ame, term_chi2, "vif"),
     rq = cell(
       wald,
-      c(df = "vcov other than bootstrap"),
+      c(df = "vcov other than bootstrap or rank"),
       if_ame("vcov other than rank"),
       c(ame_df = "vcov other than bootstrap or rank"),
       "vif"

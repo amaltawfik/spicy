@@ -6606,6 +6606,12 @@ table_regression <- function(
       function(fr) identical(fr$info$extras$fallback, tidier),
       logical(1)
     ))
+  all_rank <- length(frames) > 0L &&
+    all(vapply(
+      frames,
+      function(fr) identical(fr$info$extras$se_method, "rank"),
+      logical(1)
+    ))
   head <- sprintf(
     "Token `\"%s\"` in `show_columns` has no value for any model in the table: ",
     tk
@@ -6616,6 +6622,11 @@ table_regression <- function(
         paste0(head, "a posterior has no test.")
       } else if (all_fallback) {
         paste0(head, sprintf("`%s` returns no degrees of freedom.", tidier))
+      } else if (all_rank) {
+        paste0(
+          head,
+          "`vcov = \"rank\"` gives confidence intervals only, without a test."
+        )
       } else {
         paste0(head, "its tests are z tests, which have no degrees of freedom.")
       },

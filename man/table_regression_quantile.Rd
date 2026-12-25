@@ -44,7 +44,7 @@ A \code{df} is refused under \code{vcov = "rank"}, which has no standard error
 to test.}
 \item{\code{standardized}}{Refused.}
 \item{\code{exponentiate}}{No effect, with a warning.}
-\item{\code{show_columns}}{\code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}, and beyond them: \emph{Coefficient}: \code{"df"} (vcov other than bootstrap). \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"} (these 4: vcov other than rank), \code{"ame_df"} (vcov other than bootstrap or rank). \emph{Collinearity}: \code{"vif"}.
+\item{\code{show_columns}}{\code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}, and beyond them: \emph{Coefficient}: \code{"df"} (vcov other than bootstrap or rank). \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"} (these 4: vcov other than rank), \code{"ame_df"} (vcov other than bootstrap or rank). \emph{Collinearity}: \code{"vif"}.
 A \code{df} given as a number fills \code{"df"} where the tests are z tests.}
 \item{\code{show_fit_stats}}{The rows shown by default: \code{"nobs"}, \code{"aic"}.
 The other tokens are on \link{table_regression_tokens}.
