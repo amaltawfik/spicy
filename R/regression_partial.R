@@ -766,7 +766,7 @@ extract_partial_effect_rows <- function(
 # is the t test of the coefficient (F = t^2, same df, same p), so the row
 # of the term never contradicts the row of the coefficient. A test that
 # fails leaves the cells of its term empty, with a warning.
-.align_wald_f_rows <- function(frame) {
+.align_wald_f_rows <- function(frame, model_id = NULL) {
   if (!identical(frame$info$extras$partial_f_test, "wald")) {
     return(frame)
   }
@@ -787,7 +787,7 @@ extract_partial_effect_rows <- function(
       inherits(V, "vcovCR") &&
       !identical(frame$info$vcov_kind, "CR1S")
   ) {
-    return(.htz_f_rows(frame, f_rows, V))
+    return(.htz_f_rows(frame, f_rows, V, model_id))
   }
   # Without one distribution shared by the coefficient tests, the residual
   # df the extractor recorded.
@@ -811,7 +811,7 @@ extract_partial_effect_rows <- function(
 # The partial F rows `f_rows` of `frame` as HTZ tests of the clubSandwich
 # matrix `V`, one per term, on the hypothesis of its Wald test
 # (`.term_wald_test()`: Type II or III).
-.htz_f_rows <- function(frame, f_rows, V) {
+.htz_f_rows <- function(frame, f_rows, V, model_id = NULL) {
   fit <- attr(frame, "fit")
   co <- frame$coefs
   drop <- integer(0)
@@ -829,7 +829,8 @@ extract_partial_effect_rows <- function(
       .warn_partial_undefined(
         "partial F",
         term,
-        "its HTZ test (approximate Hotelling's T^2 with cluster-robust df) failed"
+        "its HTZ test (approximate Hotelling's T^2 with cluster-robust df) failed",
+        model_id
       )
       drop <- c(drop, rows)
       next
@@ -1149,7 +1150,8 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
 .compute_partial_chi2_rows_for_mixed <- function(
   fit,
   vcov_matrix = NULL,
-  kr_f = FALSE
+  kr_f = FALSE,
+  model_id = NULL
 ) {
   fixed_form <- tryCatch(
     if (inherits(fit, "glmmTMB")) {
@@ -1334,7 +1336,8 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
           .wald_singular_reason
         } else {
           "its Kenward-Roger F could not be computed"
-        }
+        },
+        model_id
       )
       next
     }
@@ -1428,13 +1431,19 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
   fit,
   show_columns,
   vcov_matrix = NULL,
-  kr = FALSE
+  kr = FALSE,
+  model_id = NULL
 ) {
   p <- "partial_p" %in% show_columns
   chi2 <- "partial_chi2" %in% show_columns
   f <- kr && ("partial_f" %in% show_columns || (p && !chi2))
   for (is_f in c(if (f) TRUE, if (chi2 || (p && !f)) FALSE)) {
-    rows <- .compute_partial_chi2_rows_for_mixed(fit, vcov_matrix, is_f)
+    rows <- .compute_partial_chi2_rows_for_mixed(
+      fit,
+      vcov_matrix,
+      is_f,
+      model_id
+    )
     if (!is.null(rows)) {
       coefs <- .rbind_union(coefs, rows)
     }

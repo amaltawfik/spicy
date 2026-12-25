@@ -142,7 +142,8 @@ as_regression_frame.glmmTMB <- function(
       coefs,
       fit,
       show_columns,
-      vcov_matrix = vc
+      vcov_matrix = vc,
+      model_id = model_id
     )
     coefs <- .attach_beta_to_frame_coefs(
       coefs,

@@ -92,7 +92,8 @@ as_regression_frame.lmerMod <- function(
     fit,
     show_columns,
     vcov_matrix = vc,
-    kr = identical(vcov, .KR_VCOV)
+    kr = identical(vcov, .KR_VCOV),
+    model_id = model_id
   )
   coefs <- .attach_beta_to_frame_coefs(
     coefs,
@@ -192,7 +193,12 @@ as_regression_frame.glmerMod <- function(
     cluster = cluster,
     vcov_matrix = .merMod_vcov(fit)
   )
-  coefs <- .attach_partial_chi2_to_frame_coefs(coefs, fit, show_columns)
+  coefs <- .attach_partial_chi2_to_frame_coefs(
+    coefs,
+    fit,
+    show_columns,
+    model_id = model_id
+  )
   coefs <- .attach_beta_to_frame_coefs(coefs, fit, standardized, ci_level)
   info <- .merMod_info(
     fit,

@@ -514,7 +514,7 @@
 
 # The D1 test of each term, on the rows of the partial F. `df_com`: the
 # complete-data df of the coefficients.
-.mi_term_rows <- function(fits, clusters, vcov, df_com) {
+.mi_term_rows <- function(fits, clusters, vcov, df_com, model_id = NULL) {
   fit <- fits[[1L]]
   m <- length(fits)
   mom <- Map(function(f, cl) .mi_moments(f, vcov, cl), fits, clusters)
@@ -545,7 +545,12 @@
     )
     if (is.null(test)) {
       # A cluster-robust matrix of fewer clusters than coefficients.
-      .warn_partial_undefined("partial F", labels[k], .wald_singular_reason)
+      .warn_partial_undefined(
+        "partial F",
+        labels[k],
+        .wald_singular_reason,
+        model_id
+      )
     } else if (is.na(test$w)) {
       few <- TRUE
     } else {
@@ -866,7 +871,13 @@
       isTRUE(info$supports$partial_effect_size)
   ) {
     df_com <- .mi_one_df_com(coefs$df_com[coefs$estimate_type == "B"])
-    test <- .mi_term_rows(fits, clusters, list(...)$vcov, df_com)
+    test <- .mi_term_rows(
+      fits,
+      clusters,
+      list(...)$vcov,
+      df_com,
+      list(...)$model_id
+    )
     if (!is.null(test$rows)) {
       coefs$df_residual <- NA_real_
       coefs <- .bind_partial_rows(coefs, test$rows)

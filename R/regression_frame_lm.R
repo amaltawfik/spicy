@@ -81,7 +81,7 @@ as_regression_frame.lm <- function(
   )
   frame$info$vcov_matrix <- legacy$vcov_matrix
   # The Wald F of a robust variance is tested on the df of the coefficients.
-  frame <- .align_wald_f_rows(frame)
+  frame <- .align_wald_f_rows(frame, model_id)
   # Outcome event counts (binomial fits; no-op otherwise -- the
   # orchestrator gate errors on frames left without event data).
   if ("n_events" %in% show_columns) {

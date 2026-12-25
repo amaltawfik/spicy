@@ -220,6 +220,19 @@ test_that("the hypothesis follows partial_type, and the variance vcov", {
     class = "spicy_undefined_stat"
   )
   expect_false("gb" %in% r$term)
+  # In a table of several models, the warning names the model.
+  expect_warning(
+    table_regression(
+      list(one = fits, two = two),
+      show_columns = c("b", "partial_f"),
+      vcov = list("classical", "CR1"),
+      cluster = list(NULL, half),
+      df = 1
+    ),
+    "partial F of `g` in two is not computed",
+    fixed = TRUE,
+    class = "spicy_undefined_stat"
+  )
 })
 
 test_that("partial_chi2 is refused for a pooled model, and F shown beside it", {
@@ -286,7 +299,7 @@ test_that("a term without a test in each data set has none when pooled", {
       f <- tab[tab$estimate_type == "partial_f", ]
       for (term in c("g", "x:g")) {
         expect_true(
-          any(grepl(sprintf("partial F of `%s` is not computed", term), w)),
+          any(grepl(sprintf("partial F of `%s` in the model", term), w)),
           info = paste(type, term)
         )
       }

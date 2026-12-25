@@ -841,10 +841,35 @@ test_that("an HTZ test that fails leaves the cell empty, with a warning", {
   expect_true(all(vapply(warned, inherits, logical(1), "spicy_undefined_stat")))
   expect_match(
     conditionMessage(warned[[1L]]),
-    "partial F of `factor(cyl)` is not computed",
+    "partial F of `factor(cyl)` in the model is not computed",
     fixed = TRUE
   )
   expect_equal(nrow(.wald_f_rows(tbl)), 0L)
+  # In a table of several models, it names the model.
+  w <- testthat::capture_warnings(table_regression(
+    list(plain = h$fit, robust = h$fit),
+    vcov = list("classical", "CR2"),
+    cluster = list(NULL, h$cl),
+    show_columns = c("b", "partial_f")
+  ))
+  expect_length(w, 2L)
+  expect_match(w[[1L]], "partial F of `factor(cyl)` in robust", fixed = TRUE)
+})
+
+test_that("a failed Kenward-Roger F names its model in a table of several", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("pbkrtest")
+  testthat::local_mocked_bindings(.kr_f_test = function(...) list(p = NA_real_))
+  fit <- lme4::lmer(Reaction ~ Days + (Days | Subject), lme4::sleepstudy)
+  w <- testthat::capture_warnings(table_regression(
+    list(A = fit, B = fit),
+    vcov = "kenward-roger",
+    show_columns = c("b", "partial_f")
+  ))
+  expect_length(w, 2L)
+  expect_match(w[[1L]], "partial F of `Days` in A is not", fixed = TRUE)
+  expect_match(w[[2L]], "partial F of `Days` in B is not", fixed = TRUE)
 })
 
 # ---- Review round: unreachable data, singular matrices, notes ---------------
