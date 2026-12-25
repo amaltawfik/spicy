@@ -154,7 +154,20 @@
 </ul></div>
 <div class="section level4">
 <h4 id="regression-tables-rows-and-machine-outputs-0-15-0">Regression tables: rows and machine outputs<a class="anchor" aria-label="anchor" href="#regression-tables-rows-and-machine-outputs-0-15-0"></a></h4>
-<ul><li><p>A transformed outcome is named as the formula writes it, for every model class: the title, the “Outcome” row, and the <code>outcome</code> column of <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy()</a></code> and <code><a href="https://generics.r-lib.org/reference/glance.html" class="external-link">glance()</a></code> read <code>log(wage)</code>, where they read <code>wage</code>.</p></li>
+<ul><li>
+<p>The <code>family</code> column of <code><a href="../reference/table_regression_models.html">table_regression_models()</a></code> names each family after its model:</p>
+<ul><li>
+<code>"Linear and generalized linear"</code> is split into <code>"Linear"</code>, <code>"Generalized linear"</code>, and <code>"Nonlinear"</code>.</li>
+<li>
+<code>"Categorical"</code> is now <code>"Multinomial"</code>.</li>
+<li>
+<code>"Robust, IV, quantile, panel"</code> is split into <code>"Instrumental variables"</code>, <code>"Quantile"</code>, <code>"Panel, fixed effects"</code>, and <code>"Tobit, selection"</code>, and <code>lm_robust</code> is under <code>"Linear"</code>.</li>
+<li>
+<code>"Additive, proportions, selection"</code> is split into <code>"Additive"</code> and <code>"Beta regression"</code>.</li>
+<li>
+<code>"rms"</code> is gone: <code>ols</code> is under <code>"Linear"</code>, <code>Glm</code> and <code>lrm</code> under <code>"Generalized linear"</code>.</li>
+</ul></li>
+<li><p>A transformed outcome is named as the formula writes it, for every model class: the title, the “Outcome” row, and the <code>outcome</code> column of <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy()</a></code> and <code><a href="https://generics.r-lib.org/reference/glance.html" class="external-link">glance()</a></code> read <code>log(wage)</code>, where they read <code>wage</code>.</p></li>
 <li><p>The terms of an rms model are spelled as in <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>: <code>"cyl6"</code>, not <code>"cyl=6"</code>, <code>"age:sexmale"</code>, not <code>"age * sex=male"</code>, <code>log(bili)</code>, not <code>bili</code>. <code>keep</code>, <code>drop</code>, <code>labels</code>, and <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy()</a></code> take these names. A logical predictor gets a header and a reference row.</p></li>
 <li><p>A term of several columns (<code><a href="https://rdrr.io/r/stats/poly.html" class="external-link">poly()</a></code>, <code><a href="https://rdrr.io/r/splines/ns.html" class="external-link">splines::ns()</a></code>, <code><a href="https://rdrr.io/r/splines/bs.html" class="external-link">splines::bs()</a></code>, and the <code><a href="https://rdrr.io/pkg/rms/man/rms.trans.html" class="external-link">rcs()</a></code>, <code><a href="https://rdrr.io/pkg/rms/man/rms.trans.html" class="external-link">pol()</a></code>, and <code><a href="https://rdrr.io/pkg/rms/man/rms.trans.html" class="external-link">lsp()</a></code> of rms) is shown as a factor is: a header, then one row per column. A label given to its variable or to the term names the header, which carries the test of the term and the AME of the variable. <code><a href="../reference/inline.html">inline()</a></code> reaches a column as a level: <code>inline(x, "poly(hp, 2)", "1")</code>.</p></li>
 <li><p>An interaction row is named from its parts, joined by “×”: “hp × manual”, or “Horsepower × manual” under <code>labels = TRUE</code>, where both read <code>hp:ammanual</code>. An interaction that a factor enters is shown as a factor is, even with one row: a header names the term and carries its test, then one row per coefficient. In <code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> its <code>variable</code> is the term (<code>"hp:am"</code>) and its <code>level</code> the coefficient name. <code>keep</code>, <code>drop</code>, <code>order</code>, <code><a href="../reference/inline.html">inline()</a></code>, <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy()</a></code>, and <code>output = "long"</code> still take the coefficient names. The sign is the <code>label_interaction_sep</code> label of <code>options(spicy.labels)</code>.</p></li>
@@ -260,7 +273,7 @@
 <li><p><code>reference_label</code> attaches without a space when it opens on <code>,</code>, <code>;</code>, or <code>:</code>: <code>", ref."</code> gives “T0 (2018), ref.”.</p></li>
 <li><p><code><a href="https://generics.r-lib.org/reference/glance.html" class="external-link">glance()</a></code> gains <code>logLik</code>, and <code>concordance</code> for a Cox model. <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy()</a></code> and <code>output = "long"</code> gain <code>exponentiated</code> and <code>partial_type</code>, and <code><a href="../reference/inline.html">inline()</a></code> the degrees of freedom of a partial test.</p></li>
 <li><p><code><a href="../reference/table_regression_models.html">table_regression_models()</a></code> gains the columns <code>vcov</code>, <code>df</code>, <code>ame_re</code>, <code>fit_stats_default</code>, and <code>fit_stats</code>: what each class accepts and shows by default.</p></li>
-<li><p>Each family of models has its help page (<code><a href="../reference/table_regression_mixed.html">?table_regression_mixed</a></code>, …), the tokens of <code>show_columns</code> and <code>show_fit_stats</code> have <code><a href="../reference/table_regression_tokens.html">?table_regression_tokens</a></code>, and the site has four new articles.</p></li>
+<li><p>Each family of models has its help page, named after the model (<code><a href="../reference/table_regression_lm.html">?table_regression_lm</a></code>, <code><a href="../reference/table_regression_glm.html">?table_regression_glm</a></code>, <code><a href="../reference/table_regression_mixed.html">?table_regression_mixed</a></code>, …). The tokens of <code>show_columns</code> and <code>show_fit_stats</code> have <code><a href="../reference/table_regression_tokens.html">?table_regression_tokens</a></code>, and the site has four new articles.</p></li>
 </ul></div>
 <div class="section level4">
 <h4 id="notes-styles-and-outputs-0-15-0">Notes, styles, and outputs<a class="anchor" aria-label="anchor" href="#notes-styles-and-outputs-0-15-0"></a></h4>
@@ -434,6 +447,7 @@
 <li><p>When the model without random effects cannot be fitted, the note leaves the random-effects test out and a warning says why.</p></li>
 <li><p><code>re_test = "lrt"</code> tests a random slope without intercept, <code>(0 + x | g)</code>, when it is the only random term of the model. Its row was left empty, with a warning.</p></li>
 <li><p>An lme4 model whose nested grouping, <code>(1 | school/class)</code>, is given by numeric columns no longer shows the warning “numerical expression has … elements”.</p></li>
+<li><p>The table of an lme4 model no longer shows warnings that come from merDeriv when that package is loaded in the session.</p></li>
 <li>
 <p>A Poisson or negative-binomial mixed model with an offset:</p>
 <ul><li>The ICC and the Nakagawa R-squared no longer depend on the unit of the exposure, as they did for <code><a href="https://rdrr.io/pkg/lme4/man/glmer.html" class="external-link">glmer()</a></code> with an <code>offset</code> argument and for glmmTMB models.</li>

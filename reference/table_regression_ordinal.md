@@ -18,7 +18,8 @@ with `family = glmmTMB::ordinal()`, which follows the rules of this page
 for its thresholds. The ordinal fits of
 [`survey::svyolr()`](https://rdrr.io/pkg/survey/man/svyolr.html) and
 [`rms::lrm()`](https://rdrr.io/pkg/rms/man/lrm.html) take the same
-`Thresholds` block.
+`Thresholds` block; the other arguments of an `lrm` fit are on
+[table_regression_glm](https://amaltawfik.github.io/spicy/reference/table_regression_glm.md).
 
 ## Usage
 
@@ -67,7 +68,8 @@ covariate effects of `scale =` render as a `Scale effects` block
 (`show_components`).
 
 **AME.** Per category: the marginal effect of the predictor on each
-\\P(Y = k)\\, for `polr` and `clm` fits.
+\\P(Y = k)\\, for `polr` and `clm` fits and an ordinal
+[`rms::lrm`](https://rdrr.io/pkg/rms/man/lrm.html).
 
 **Fit statistics.** By default, `n`, McFadden's pseudo-R-squared and
 `AIC`. See *R-squared of glm and categorical models* in
@@ -140,8 +142,9 @@ models:
 
 - `show_columns`:
 
-  The AME tokens give one effect per category for `polr` and `clm`;
-  `clmm` refuses them.
+  The AME tokens give one effect per category for `polr`, `clm` and an
+  ordinal [`rms::lrm`](https://rdrr.io/pkg/rms/man/lrm.html); `clmm`
+  refuses them.
 
 ## Standard errors, degrees of freedom and intervals
 

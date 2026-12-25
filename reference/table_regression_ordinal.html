@@ -15,7 +15,8 @@ Non-proportional effects block. A clmm fit adds the Random effects block of the 
 table_regression_mixed, as does glmmTMB::glmmTMB() with
 family = glmmTMB::ordinal(), which follows the rules of this page
 for its thresholds. The ordinal fits of survey::svyolr() and
-rms::lrm() take the same Thresholds block."><meta property="og:description" content="table_regression() reads the cumulative-link models of MASS::polr()
+rms::lrm() take the same Thresholds block; the other arguments of an
+lrm fit are on table_regression_glm."><meta property="og:description" content="table_regression() reads the cumulative-link models of MASS::polr()
 and ordinal::clm(), and the cumulative-link mixed models of
 ordinal::clmm(). The predictor coefficients fill the rows, as
 proportional odds ratios under exponentiate = TRUE with the logit
@@ -25,7 +26,8 @@ Non-proportional effects block. A clmm fit adds the Random effects block of the 
 table_regression_mixed, as does glmmTMB::glmmTMB() with
 family = glmmTMB::ordinal(), which follows the rules of this page
 for its thresholds. The ordinal fits of survey::svyolr() and
-rms::lrm() take the same Thresholds block."><meta property="og:image" content="https://amaltawfik.github.io/spicy/logo.svg"></head><body>
+rms::lrm() take the same Thresholds block; the other arguments of an
+lrm fit are on table_regression_glm."><meta property="og:image" content="https://amaltawfik.github.io/spicy/logo.svg"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -107,7 +109,8 @@ the partial-proportional-odds terms of a <code>clm</code> fit as a
 <a href="table_regression_mixed.html">table_regression_mixed</a>, as does <code><a href="https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html" class="external-link">glmmTMB::glmmTMB()</a></code> with
 <code>family = glmmTMB::ordinal()</code>, which follows the rules of this page
 for its thresholds. The ordinal fits of <code><a href="https://rdrr.io/pkg/survey/man/svyolr.html" class="external-link">survey::svyolr()</a></code> and
-<code><a href="https://rdrr.io/pkg/rms/man/lrm.html" class="external-link">rms::lrm()</a></code> take the same <code>Thresholds</code> block.</p>
+<code><a href="https://rdrr.io/pkg/rms/man/lrm.html" class="external-link">rms::lrm()</a></code> take the same <code>Thresholds</code> block; the other arguments of an
+<code>lrm</code> fit are on <a href="table_regression_glm.html">table_regression_glm</a>.</p>
     </div>
 
 
@@ -151,7 +154,8 @@ reported on the log-odds scale and never exponentiated.</p>
 <code>nominal =</code> (partial proportional odds) render as a <code>Non-proportional effects</code> block, one coefficient per cut-point. The covariate effects of
 <code>scale =</code> render as a <code>Scale effects</code> block (<code>show_components</code>).</p>
 <p><strong>AME.</strong> Per category: the marginal effect of the predictor on each
-\(P(Y = k)\), for <code>polr</code> and <code>clm</code> fits.</p>
+\(P(Y = k)\), for <code>polr</code> and <code>clm</code> fits and an ordinal
+<code><a href="https://rdrr.io/pkg/rms/man/lrm.html" class="external-link">rms::lrm</a></code>.</p>
 <p><strong>Fit statistics.</strong> By default, <code>n</code>, McFadden's pseudo-R-squared and
 <code>AIC</code>. See <em>R-squared of glm and categorical models</em> in
 <code><a href="table_regression.html">table_regression()</a></code>.</p>
@@ -220,7 +224,7 @@ standardize.</p></dd>
 
 <dt><code>show_columns</code></dt>
 <dd><p>The AME tokens give one effect per category for
-<code>polr</code> and <code>clm</code>; <code>clmm</code> refuses them.</p></dd>
+<code>polr</code>, <code>clm</code> and an ordinal <code><a href="https://rdrr.io/pkg/rms/man/lrm.html" class="external-link">rms::lrm</a></code>; <code>clmm</code> refuses them.</p></dd>
 
 
 </dl></div>

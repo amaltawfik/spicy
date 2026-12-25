@@ -492,7 +492,7 @@ refuses the token.
   between model, the squared correlations of the linear prediction with
   the outcome deviated from the group means, on the group means, and as
   they are; see
-  [table_regression_robust](https://amaltawfik.github.io/spicy/reference/table_regression_robust.md).
+  [table_regression_panel](https://amaltawfik.github.io/spicy/reference/table_regression_panel.md).
 
 - Effect size: `"f2"`.
 
@@ -597,12 +597,28 @@ to. The change tokens need `nested = TRUE` and are not listed. The same
 lists are the columns `fit_stats_default` and `fit_stats` of
 [`table_regression_models()`](https://amaltawfik.github.io/spicy/reference/table_regression_models.md).
 
-**Linear and generalized linear**
+**Linear**
 
 - `lm`. Default: `"nobs"`, `"r2"`, `"adj_r2"`. Available: `"nobs"`,
   `"weighted_nobs"` (weighted fit), `"r2"`, `"adj_r2"`, `"omega2"`,
   `"sigma"`, `"rmse"`, `"f2"`, `"aic"`, `"aicc"`, `"bic"`, `"deviance"`,
   `"log_lik"`.
+
+- `rlm`. Default: `"nobs"`. Available: `"nobs"`, `"sigma"`.
+
+- `lmrob`. Default: `"nobs"`, `"r2_robust"`, `"adj_r2_robust"`.
+  Available: `"nobs"`, `"r2_robust"`, `"adj_r2_robust"`, `"sigma"`,
+  `"n_outliers"`.
+
+- `ols`. Default: `"nobs"`, `"r2"`. Available: `"nobs"`, `"r2"`,
+  `"sigma"`, `"aic"`, `"aicc"`, `"bic"`, `"deviance"`, `"log_lik"`.
+
+- `lm_robust`. Default: `"fixed_effects"` (with fixed_effects =),
+  `"nobs"`, `"r2"`, `"adj_r2"`. Available: `"nobs"`, `"r2"`, `"adj_r2"`,
+  `"fixed_effects"` (with fixed_effects =), `"within_r2"` (with
+  fixed_effects =), `"n_groups"` (with fixed_effects =), `"sigma"`.
+
+**Generalized linear**
 
 - `glm`. Default: `"nobs"`, `"pseudo_r2_tjur"` (binomial logit, binary
   outcome), `"pseudo_r2_mcfadden"` (binomial, Poisson), `"r2_deviance"`
@@ -636,57 +652,20 @@ lists are the columns `fit_stats_default` and `fit_stats` of
 
 - `flac`. Default: `"nobs"`. Available: `"nobs"`, `"pseudo_r2_tjur"`.
 
-- `rlm`. Default: `"nobs"`. Available: `"nobs"`, `"sigma"`.
-
-- `lmrob`. Default: `"nobs"`, `"r2_robust"`, `"adj_r2_robust"`.
-  Available: `"nobs"`, `"r2_robust"`, `"adj_r2_robust"`, `"sigma"`,
-  `"n_outliers"`.
-
 - `glmrob`. Default: `"nobs"`. Available: `"nobs"`.
 
-- `nls`. Default: `"nobs"`, `"aic"`. Available: `"nobs"`, `"sigma"`,
-  `"aic"`, `"aicc"`, `"bic"`, `"deviance"`, `"log_lik"`.
+- `Glm`. Default: `"nobs"`, `"pseudo_r2_tjur"` (binomial logit, binary
+  outcome), `"pseudo_r2_mcfadden"` (binomial, Poisson), `"r2_deviance"`
+  (Gaussian, Gamma), `"aic"`. Available: `"nobs"`,
+  `"pseudo_r2_mcfadden"` (binomial, Poisson), `"pseudo_r2_nagelkerke"`
+  (binomial, Poisson), `"pseudo_r2_tjur"` (binomial), `"r2_deviance"`
+  (not binomial), `"aic"`, `"aicc"`, `"bic"`, `"deviance"`, `"log_lik"`.
 
-**Robust, IV, quantile, panel**
-
-- `lm_robust`. Default: `"fixed_effects"` (with fixed_effects =),
-  `"nobs"`, `"r2"`, `"adj_r2"`. Available: `"nobs"`, `"r2"`, `"adj_r2"`,
-  `"fixed_effects"` (with fixed_effects =), `"within_r2"` (with
-  fixed_effects =), `"n_groups"` (with fixed_effects =), `"sigma"`.
-
-- `iv_robust`. Default: `"nobs"`. Available: `"nobs"`, `"r2"`,
-  `"adj_r2"`, `"sigma"`.
-
-- `ivreg`. Default: `"nobs"`. Available: `"nobs"`, `"r2"`, `"adj_r2"`,
-  `"sigma"`.
-
-- `tobit`. Default: `"nobs"`, `"sigma"` (Gaussian), `"aic"`. Available:
-  `"nobs"`, `"sigma"`, `"aic"`, `"aicc"`, `"bic"`, `"log_lik"`.
-
-- `rq`. Default: `"nobs"`, `"aic"`. Available: `"nobs"`, `"aic"`,
-  `"aicc"`, `"log_lik"`.
-
-- `fixest`. Default: `"fixed_effects"` (with fixed effects), `"nobs"`,
-  `"theta"` (negative binomial), `"r2"` (feols, not IV), `"within_r2"`
-  (feols with fixed effects, not IV), `"pseudo_r2_mcfadden"` (binomial,
-  Poisson, negative binomial), `"r2_deviance"` (Gaussian, Gamma),
-  `"aic"` (not IV). Available: `"nobs"`, `"r2"` (feols), `"adj_r2"`
-  (feols), `"pseudo_r2_mcfadden"` (binomial, Poisson, negative
-  binomial), `"r2_deviance"` (Gaussian, Gamma), `"theta"` (negative
-  binomial), `"alpha"` (negative binomial), `"fixed_effects"` (with
-  fixed effects), `"within_r2"` (feols with fixed effects), `"n_groups"`
-  (with fixed effects), `"sigma"` (not negative binomial), `"aic"`,
-  `"aicc"`, `"bic"`, `"deviance"`, `"log_lik"`.
-
-- `plm`. Default: `"fixed_effects"` (within), `"nobs"`, `"n_groups"`,
-  `"r2"` (pooling, fd or between, not IV), `"adj_r2"` (pooling, fd or
-  between, not IV), `"within_r2"` (within, not IV), `"overall_r2"`
-  (random, not IV), `"icc"` (random, one-way, not IV). Available:
-  `"nobs"`, `"r2"` (not random, not IV), `"adj_r2"` (pooling, fd or
-  between, not IV), `"fixed_effects"` (within), `"within_r2"` (within or
-  random or between, not IV), `"between_r2"` (within or random or
-  between, unweighted), `"overall_r2"` (within or random or between,
-  unweighted), `"n_groups"`, `"icc"` (random, one-way), `"sigma"`.
+- `lrm`. Default: `"nobs"`, `"pseudo_r2_tjur"` (binary outcome),
+  `"pseudo_r2_mcfadden"`, `"aic"`. Available: `"nobs"`,
+  `"pseudo_r2_mcfadden"`, `"pseudo_r2_nagelkerke"`, `"pseudo_r2_tjur"`
+  (binary outcome), `"aic"`, `"aicc"`, `"bic"`, `"deviance"`,
+  `"log_lik"`.
 
 **Mixed effects**
 
@@ -733,6 +712,12 @@ lists are the columns `fit_stats_default` and `fit_stats` of
   `"nobs"`, `"n_groups"`, `"aic"`, `"aicc"`, `"bic"`, `"deviance"`,
   `"log_lik"`.
 
+**Population-averaged (GEE)**
+
+- `geeglm`. Default: `"nobs"`, `"n_groups"`, `"max_cluster_size"`.
+  Available: `"nobs"`, `"qic"`, `"qicu"`, `"scale"`,
+  `"max_cluster_size"`, `"n_groups"`.
+
 **Ordinal**
 
 - `polr`. Default: `"nobs"`, `"pseudo_r2_mcfadden"`, `"aic"`. Available:
@@ -747,7 +732,7 @@ lists are the columns `fit_stats_default` and `fit_stats` of
   `"nobs"`, `"n_groups"`, `"aic"`, `"aicc"`, `"bic"`, `"deviance"`,
   `"log_lik"`.
 
-**Categorical**
+**Multinomial**
 
 - `multinom`. Default: `"nobs"`, `"pseudo_r2_mcfadden"`, `"aic"`.
   Available: `"nobs"`, `"pseudo_r2_mcfadden"`, `"pseudo_r2_nagelkerke"`,
@@ -785,24 +770,52 @@ lists are the columns `fit_stats_default` and `fit_stats` of
 - `flexsurvreg`. Default: `"nobs"`, `"aic"`. Available: `"nobs"`,
   `"aic"`, `"aicc"`, `"bic"`, `"log_lik"`.
 
-**Survey-weighted**
+**Instrumental variables**
 
-- `svyglm`. Default: `"nobs"`, `"weighted_nobs"`, `"aic"`. Available:
-  `"nobs"`, `"weighted_nobs"`, `"aic"`, `"eff_p"`.
+- `ivreg`. Default: `"nobs"`. Available: `"nobs"`, `"r2"`, `"adj_r2"`,
+  `"sigma"`.
 
-- `svyolr`. Default: `"nobs"`, `"weighted_nobs"`. Available: `"nobs"`,
-  `"weighted_nobs"`.
+- `iv_robust`. Default: `"nobs"`. Available: `"nobs"`, `"r2"`,
+  `"adj_r2"`, `"sigma"`.
 
-- `svycoxph`. Default: `"nobs"`, `"weighted_nobs"`, `"n_events"`.
-  Available: `"nobs"`, `"weighted_nobs"`, `"n_events"`, `"concordance"`.
+**Quantile**
 
-**Population-averaged (GEE)**
+- `rq`. Default: `"nobs"`, `"aic"`. Available: `"nobs"`, `"aic"`,
+  `"aicc"`, `"log_lik"`.
 
-- `geeglm`. Default: `"nobs"`, `"n_groups"`, `"max_cluster_size"`.
-  Available: `"nobs"`, `"qic"`, `"qicu"`, `"scale"`,
-  `"max_cluster_size"`, `"n_groups"`.
+**Panel, fixed effects**
 
-**Additive, proportions, selection**
+- `fixest`. Default: `"fixed_effects"` (with fixed effects), `"nobs"`,
+  `"theta"` (negative binomial), `"r2"` (feols, not IV), `"within_r2"`
+  (feols with fixed effects, not IV), `"pseudo_r2_mcfadden"` (binomial,
+  Poisson, negative binomial), `"r2_deviance"` (Gaussian, Gamma),
+  `"aic"` (not IV). Available: `"nobs"`, `"r2"` (feols), `"adj_r2"`
+  (feols), `"pseudo_r2_mcfadden"` (binomial, Poisson, negative
+  binomial), `"r2_deviance"` (Gaussian, Gamma), `"theta"` (negative
+  binomial), `"alpha"` (negative binomial), `"fixed_effects"` (with
+  fixed effects), `"within_r2"` (feols with fixed effects), `"n_groups"`
+  (with fixed effects), `"sigma"` (not negative binomial), `"aic"`,
+  `"aicc"`, `"bic"`, `"deviance"`, `"log_lik"`.
+
+- `plm`. Default: `"fixed_effects"` (within), `"nobs"`, `"n_groups"`,
+  `"r2"` (pooling, fd or between, not IV), `"adj_r2"` (pooling, fd or
+  between, not IV), `"within_r2"` (within, not IV), `"overall_r2"`
+  (random, not IV), `"icc"` (random, one-way, not IV). Available:
+  `"nobs"`, `"r2"` (not random, not IV), `"adj_r2"` (pooling, fd or
+  between, not IV), `"fixed_effects"` (within), `"within_r2"` (within or
+  random or between, not IV), `"between_r2"` (within or random or
+  between, unweighted), `"overall_r2"` (within or random or between,
+  unweighted), `"n_groups"`, `"icc"` (random, one-way), `"sigma"`.
+
+**Tobit, selection**
+
+- `tobit`. Default: `"nobs"`, `"sigma"` (Gaussian), `"aic"`. Available:
+  `"nobs"`, `"sigma"`, `"aic"`, `"aicc"`, `"bic"`, `"log_lik"`.
+
+- `selection`. Default: `"nobs"`, `"aic"`. Available: `"nobs"`, `"aic"`,
+  `"aicc"`, `"bic"`, `"log_lik"`.
+
+**Additive**
 
 - `gam`. Default: `"nobs"`, `"theta"` (nb()), `"phi"` (betar()),
   `"pseudo_r2_tjur"` (binomial logit, binary outcome),
@@ -816,30 +829,27 @@ lists are the columns `fit_stats_default` and `fit_stats` of
   family or tw()), `"aic"`, `"aicc"`, `"bic"`, `"deviance"`,
   `"log_lik"`.
 
+**Beta regression**
+
 - `betareg`. Default: `"nobs"`, `"phi"` (constant precision), `"aic"`.
   Available: `"nobs"`, `"pseudo_r2_ferrari"`, `"phi"`, `"aic"`,
   `"aicc"`, `"bic"`, `"log_lik"`.
 
-- `selection`. Default: `"nobs"`, `"aic"`. Available: `"nobs"`, `"aic"`,
-  `"aicc"`, `"bic"`, `"log_lik"`.
+**Nonlinear**
 
-**rms**
+- `nls`. Default: `"nobs"`, `"aic"`. Available: `"nobs"`, `"sigma"`,
+  `"aic"`, `"aicc"`, `"bic"`, `"deviance"`, `"log_lik"`.
 
-- `ols`. Default: `"nobs"`, `"r2"`. Available: `"nobs"`, `"r2"`,
-  `"sigma"`, `"aic"`, `"aicc"`, `"bic"`, `"deviance"`, `"log_lik"`.
+**Survey-weighted**
 
-- `lrm`. Default: `"nobs"`, `"pseudo_r2_tjur"` (binary outcome),
-  `"pseudo_r2_mcfadden"`, `"aic"`. Available: `"nobs"`,
-  `"pseudo_r2_mcfadden"`, `"pseudo_r2_nagelkerke"`, `"pseudo_r2_tjur"`
-  (binary outcome), `"aic"`, `"aicc"`, `"bic"`, `"deviance"`,
-  `"log_lik"`.
+- `svyglm`. Default: `"nobs"`, `"weighted_nobs"`, `"aic"`. Available:
+  `"nobs"`, `"weighted_nobs"`, `"aic"`, `"eff_p"`.
 
-- `Glm`. Default: `"nobs"`, `"pseudo_r2_tjur"` (binomial logit, binary
-  outcome), `"pseudo_r2_mcfadden"` (binomial, Poisson), `"r2_deviance"`
-  (Gaussian, Gamma), `"aic"`. Available: `"nobs"`,
-  `"pseudo_r2_mcfadden"` (binomial, Poisson), `"pseudo_r2_nagelkerke"`
-  (binomial, Poisson), `"pseudo_r2_tjur"` (binomial), `"r2_deviance"`
-  (not binomial), `"aic"`, `"aicc"`, `"bic"`, `"deviance"`, `"log_lik"`.
+- `svyolr`. Default: `"nobs"`, `"weighted_nobs"`. Available: `"nobs"`,
+  `"weighted_nobs"`.
+
+- `svycoxph`. Default: `"nobs"`, `"weighted_nobs"`, `"n_events"`.
+  Available: `"nobs"`, `"weighted_nobs"`, `"n_events"`, `"concordance"`.
 
 **Bayesian**
 

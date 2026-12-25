@@ -13,9 +13,8 @@ effects included, are in
 [table_regression_mixed](https://amaltawfik.github.io/spicy/reference/table_regression_mixed.md).
 Poisson and negative-binomial models fitted by
 [`glm()`](https://rdrr.io/r/stats/glm.html) or
-[`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html) follow the
-rules of
-[`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md);
+[`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html) are on
+[table_regression_glm](https://amaltawfik.github.io/spicy/reference/table_regression_glm.md);
 their dispersion rows are described below.
 
 ## Usage

@@ -408,7 +408,7 @@ effects (<code>ame_re</code>), and the fit statistics shown by default
 (<code>fit_stats</code>).</p>
 <table class="table">
 <colgroup>
-<col width="6%">
+<col width="5%">
 <col width="2%">
 <col width="19%">
 <col width="15%">
@@ -425,7 +425,7 @@ effects (<code>ame_re</code>), and the fit statistics shown by default
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left">Linear and generalized linear</td>
+<td align="left">Linear</td>
 <td align="left"><code>lm</code></td>
 <td align="left"><code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">stats::lm()</a></code></td>
 <td align="left">yes</td>
@@ -434,6 +434,38 @@ effects (<code>ame_re</code>), and the fit statistics shown by default
 </tr>
 <tr class="even">
 <td align="left"></td>
+<td align="left"><code>rlm</code></td>
+<td align="left"><code><a href="https://rdrr.io/pkg/MASS/man/rlm.html" class="external-link">MASS::rlm()</a></code></td>
+<td align="left">yes</td>
+<td align="left">-</td>
+<td align="left">-</td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left"><code>lmrob</code></td>
+<td align="left"><code><a href="https://rdrr.io/pkg/robustbase/man/lmrob.html" class="external-link">robustbase::lmrob()</a></code></td>
+<td align="left">yes</td>
+<td align="left">-</td>
+<td align="left">-</td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left"><code>ols</code></td>
+<td align="left"><code><a href="https://rdrr.io/pkg/rms/man/ols.html" class="external-link">rms::ols()</a></code></td>
+<td align="left">yes</td>
+<td align="left">-</td>
+<td align="left">-</td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left"><code>lm_robust</code></td>
+<td align="left"><code><a href="https://declaredesign.org/r/estimatr/reference/lm_robust.html" class="external-link">estimatr::lm_robust()</a></code></td>
+<td align="left">yes</td>
+<td align="left">-</td>
+<td align="left">-</td>
+</tr>
+<tr class="even">
+<td align="left">Generalized linear</td>
 <td align="left"><code>glm</code></td>
 <td align="left"><code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">stats::glm()</a></code></td>
 <td align="left">yes</td>
@@ -482,22 +514,6 @@ effects (<code>ame_re</code>), and the fit statistics shown by default
 </tr>
 <tr class="even">
 <td align="left"></td>
-<td align="left"><code>rlm</code></td>
-<td align="left"><code><a href="https://rdrr.io/pkg/MASS/man/rlm.html" class="external-link">MASS::rlm()</a></code></td>
-<td align="left">yes</td>
-<td align="left">-</td>
-<td align="left">-</td>
-</tr>
-<tr class="odd">
-<td align="left"></td>
-<td align="left"><code>lmrob</code></td>
-<td align="left"><code><a href="https://rdrr.io/pkg/robustbase/man/lmrob.html" class="external-link">robustbase::lmrob()</a></code></td>
-<td align="left">yes</td>
-<td align="left">-</td>
-<td align="left">-</td>
-</tr>
-<tr class="even">
-<td align="left"></td>
 <td align="left"><code>glmrob</code></td>
 <td align="left"><code><a href="https://rdrr.io/pkg/robustbase/man/glmrob.html" class="external-link">robustbase::glmrob()</a></code></td>
 <td align="left">yes (no for the BY and WBY methods)</td>
@@ -506,72 +522,19 @@ effects (<code>ame_re</code>), and the fit statistics shown by default
 </tr>
 <tr class="odd">
 <td align="left"></td>
-<td align="left"><code>nls</code></td>
-<td align="left"><code><a href="https://rdrr.io/r/stats/nls.html" class="external-link">stats::nls()</a></code></td>
-<td align="left">no</td>
-<td align="left">-</td>
-<td align="left">-</td>
-</tr>
-<tr class="even">
-<td align="left">Robust, IV, quantile, panel</td>
-<td align="left"><code>lm_robust</code></td>
-<td align="left"><code><a href="https://declaredesign.org/r/estimatr/reference/lm_robust.html" class="external-link">estimatr::lm_robust()</a></code></td>
+<td align="left"><code>Glm</code></td>
+<td align="left"><code><a href="https://rdrr.io/pkg/rms/man/Glm.html" class="external-link">rms::Glm()</a></code></td>
 <td align="left">yes</td>
-<td align="left">-</td>
-<td align="left">-</td>
-</tr>
-<tr class="odd">
-<td align="left"></td>
-<td align="left"><code>iv_robust</code></td>
-<td align="left"><code><a href="https://declaredesign.org/r/estimatr/reference/iv_robust.html" class="external-link">estimatr::iv_robust()</a></code></td>
-<td align="left">yes</td>
-<td align="left">-</td>
+<td align="left">link-dependent</td>
 <td align="left">-</td>
 </tr>
 <tr class="even">
 <td align="left"></td>
-<td align="left"><code>ivreg</code></td>
-<td align="left"><code><a href="https://rdrr.io/pkg/AER/man/ivreg.html" class="external-link">AER::ivreg()</a></code></td>
-<td align="left">yes</td>
-<td align="left">-</td>
-<td align="left">-</td>
-</tr>
-<tr class="odd">
-<td align="left"></td>
-<td align="left"><code>tobit</code></td>
-<td align="left"><code><a href="https://rdrr.io/pkg/AER/man/tobit.html" class="external-link">AER::tobit()</a></code></td>
-<td align="left">yes (latent outcome)</td>
-<td align="left">-</td>
-<td align="left">-</td>
-</tr>
-<tr class="even">
-<td align="left"></td>
-<td align="left"><code>rq</code></td>
-<td align="left"><code><a href="https://rdrr.io/pkg/quantreg/man/rq.html" class="external-link">quantreg::rq()</a></code></td>
-<td align="left">yes</td>
-<td align="left">-</td>
-<td align="left">-</td>
-</tr>
-<tr class="odd">
-<td align="left"></td>
-<td align="left"><code>fixest</code></td>
-<td align="left">
-<code><a href="https://lrberge.github.io/fixest/reference/feols.html" class="external-link">fixest::feols()</a></code>,
-<code><a href="https://lrberge.github.io/fixest/reference/feglm.html" class="external-link">fixest::feglm()</a></code>, <code><a href="https://lrberge.github.io/fixest/reference/feglm.html" class="external-link">fixest::fepois()</a></code>,
-<code><a href="https://lrberge.github.io/fixest/reference/femlm.html" class="external-link">fixest::femlm()</a></code>, <code><a href="https://lrberge.github.io/fixest/reference/femlm.html" class="external-link">fixest::fenegbin()</a></code>
-</td>
-<td align="left">yes (no for a GLM with fixed effects or an IV fit
-without exogenous regressor)</td>
-<td align="left">OR / IRR (link)</td>
-<td align="left">-</td>
-</tr>
-<tr class="even">
-<td align="left"></td>
-<td align="left"><code>plm</code></td>
-<td align="left"><code><a href="https://rdrr.io/pkg/plm/man/plm.html" class="external-link">plm::plm()</a></code></td>
-<td align="left">yes (no for an IV fit)</td>
-<td align="left">-</td>
-<td align="left">Random effects (random-effects model)</td>
+<td align="left"><code>lrm</code></td>
+<td align="left"><code><a href="https://rdrr.io/pkg/rms/man/lrm.html" class="external-link">rms::lrm()</a></code></td>
+<td align="left">yes (per category for an ordinal outcome)</td>
+<td align="left">OR</td>
+<td align="left">Thresholds (ordinal outcome)</td>
 </tr>
 <tr class="odd">
 <td align="left">Mixed effects</td>
@@ -626,6 +589,14 @@ beta_family); Thresholds (ordinal family)</td>
 <td align="left">-</td>
 </tr>
 <tr class="odd">
+<td align="left">Population-averaged (GEE)</td>
+<td align="left"><code>geeglm</code></td>
+<td align="left"><code><a href="https://rdrr.io/pkg/geepack/man/geeglm.html" class="external-link">geepack::geeglm()</a></code></td>
+<td align="left">yes</td>
+<td align="left">OR / IRR / RR / MR / HR (link)</td>
+<td align="left">-</td>
+</tr>
+<tr class="even">
 <td align="left">Ordinal</td>
 <td align="left"><code>polr</code></td>
 <td align="left"><code><a href="https://rdrr.io/pkg/MASS/man/polr.html" class="external-link">MASS::polr()</a></code></td>
@@ -633,7 +604,7 @@ beta_family); Thresholds (ordinal family)</td>
 <td align="left">OR (logit)</td>
 <td align="left">Thresholds</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"></td>
 <td align="left"><code>clm</code></td>
 <td align="left"><code><a href="https://rdrr.io/pkg/ordinal/man/clm.html" class="external-link">ordinal::clm()</a></code></td>
@@ -642,7 +613,7 @@ beta_family); Thresholds (ordinal family)</td>
 <td align="left">Thresholds; Non-proportional effects (nominal =); Scale
 effects (scale =)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"></td>
 <td align="left"><code>clmm</code></td>
 <td align="left"><code><a href="https://rdrr.io/pkg/ordinal/man/clmm.html" class="external-link">ordinal::clmm()</a></code></td>
@@ -650,15 +621,15 @@ effects (scale =)</td>
 <td align="left">OR (logit)</td>
 <td align="left">Thresholds; Random effects</td>
 </tr>
-<tr class="even">
-<td align="left">Categorical</td>
+<tr class="odd">
+<td align="left">Multinomial</td>
 <td align="left"><code>multinom</code></td>
 <td align="left"><code><a href="https://rdrr.io/pkg/nnet/man/multinom.html" class="external-link">nnet::multinom()</a></code></td>
 <td align="left">per outcome</td>
 <td align="left">OR</td>
 <td align="left">per-outcome blocks</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"></td>
 <td align="left"><code>mblogit</code></td>
 <td align="left"><code><a href="https://melff.github.io/mclogit/reference/mblogit.html" class="external-link">mclogit::mblogit()</a></code></td>
@@ -666,7 +637,7 @@ effects (scale =)</td>
 <td align="left">OR</td>
 <td align="left">per-outcome blocks</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"></td>
 <td align="left"><code>mlogit</code></td>
 <td align="left"><code><a href="https://rdrr.io/pkg/mlogit/man/mlogit.html" class="external-link">mlogit::mlogit()</a></code></td>
@@ -674,7 +645,7 @@ effects (scale =)</td>
 <td align="left">OR</td>
 <td align="left">per-alternative rows</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">Counts, two-part</td>
 <td align="left"><code>zeroinfl</code></td>
 <td align="left"><code><a href="https://rdrr.io/pkg/pscl/man/zeroinfl.html" class="external-link">pscl::zeroinfl()</a></code></td>
@@ -682,7 +653,7 @@ effects (scale =)</td>
 <td align="left">IRR (count) + OR (logit zero part)</td>
 <td align="left">Zero-inflation</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"></td>
 <td align="left"><code>hurdle</code></td>
 <td align="left"><code><a href="https://rdrr.io/pkg/pscl/man/hurdle.html" class="external-link">pscl::hurdle()</a></code></td>
@@ -690,7 +661,7 @@ effects (scale =)</td>
 <td align="left">IRR (count) + OR (logit zero part)</td>
 <td align="left">Zero hurdle</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">Survival</td>
 <td align="left"><code>coxph</code></td>
 <td align="left"><code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">survival::coxph()</a></code></td>
@@ -698,7 +669,7 @@ effects (scale =)</td>
 <td align="left">HR</td>
 <td align="left">-</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"></td>
 <td align="left"><code>survreg</code></td>
 <td align="left"><code><a href="https://rdrr.io/pkg/survival/man/survreg.html" class="external-link">survival::survreg()</a></code></td>
@@ -706,7 +677,7 @@ effects (scale =)</td>
 <td align="left">TR (log-scale distributions)</td>
 <td align="left">-</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"></td>
 <td align="left"><code>cph</code></td>
 <td align="left"><code><a href="https://rdrr.io/pkg/rms/man/cph.html" class="external-link">rms::cph()</a></code></td>
@@ -714,7 +685,7 @@ effects (scale =)</td>
 <td align="left">HR</td>
 <td align="left">-</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"></td>
 <td align="left"><code>flexsurvreg</code></td>
 <td align="left"><code><a href="https://chjackson.github.io/flexsurv/reference/flexsurvreg.html" class="external-link">flexsurv::flexsurvreg()</a></code></td>
@@ -722,57 +693,60 @@ effects (scale =)</td>
 <td align="left">TR / HR (dist)</td>
 <td align="left">distribution parameters</td>
 </tr>
-<tr class="odd">
-<td align="left">Survey-weighted</td>
-<td align="left"><code>svyglm</code></td>
-<td align="left"><code><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="external-link">survey::svyglm()</a></code></td>
-<td align="left">yes (design-based)</td>
-<td align="left">OR / IRR</td>
-<td align="left">-</td>
-</tr>
 <tr class="even">
-<td align="left"></td>
-<td align="left"><code>svyolr</code></td>
-<td align="left"><code><a href="https://rdrr.io/pkg/survey/man/svyolr.html" class="external-link">survey::svyolr()</a></code></td>
-<td align="left">per category (design-based)</td>
-<td align="left">OR (logit)</td>
-<td align="left">Thresholds</td>
-</tr>
-<tr class="odd">
-<td align="left"></td>
-<td align="left"><code>svycoxph</code></td>
-<td align="left"><code><a href="https://rdrr.io/pkg/survey/man/svycoxph.html" class="external-link">survey::svycoxph()</a></code></td>
-<td align="left">no</td>
-<td align="left">HR</td>
-<td align="left">-</td>
-</tr>
-<tr class="even">
-<td align="left">Population-averaged (GEE)</td>
-<td align="left"><code>geeglm</code></td>
-<td align="left"><code><a href="https://rdrr.io/pkg/geepack/man/geeglm.html" class="external-link">geepack::geeglm()</a></code></td>
+<td align="left">Instrumental variables</td>
+<td align="left"><code>ivreg</code></td>
+<td align="left"><code><a href="https://rdrr.io/pkg/AER/man/ivreg.html" class="external-link">AER::ivreg()</a></code></td>
 <td align="left">yes</td>
-<td align="left">OR / IRR / RR / MR / HR (link)</td>
+<td align="left">-</td>
 <td align="left">-</td>
 </tr>
 <tr class="odd">
-<td align="left">Additive, proportions, selection</td>
-<td align="left"><code>gam</code></td>
+<td align="left"></td>
+<td align="left"><code>iv_robust</code></td>
+<td align="left"><code><a href="https://declaredesign.org/r/estimatr/reference/iv_robust.html" class="external-link">estimatr::iv_robust()</a></code></td>
+<td align="left">yes</td>
+<td align="left">-</td>
+<td align="left">-</td>
+</tr>
+<tr class="even">
+<td align="left">Quantile</td>
+<td align="left"><code>rq</code></td>
+<td align="left"><code><a href="https://rdrr.io/pkg/quantreg/man/rq.html" class="external-link">quantreg::rq()</a></code></td>
+<td align="left">yes</td>
+<td align="left">-</td>
+<td align="left">-</td>
+</tr>
+<tr class="odd">
+<td align="left">Panel, fixed effects</td>
+<td align="left"><code>fixest</code></td>
 <td align="left">
-<code><a href="https://rdrr.io/pkg/mgcv/man/gam.html" class="external-link">mgcv::gam()</a></code>, <code><a href="https://rdrr.io/pkg/mgcv/man/bam.html" class="external-link">mgcv::bam()</a></code>
+<code><a href="https://lrberge.github.io/fixest/reference/feols.html" class="external-link">fixest::feols()</a></code>,
+<code><a href="https://lrberge.github.io/fixest/reference/feglm.html" class="external-link">fixest::feglm()</a></code>, <code><a href="https://lrberge.github.io/fixest/reference/feglm.html" class="external-link">fixest::fepois()</a></code>,
+<code><a href="https://lrberge.github.io/fixest/reference/femlm.html" class="external-link">fixest::femlm()</a></code>, <code><a href="https://lrberge.github.io/fixest/reference/femlm.html" class="external-link">fixest::fenegbin()</a></code>
 </td>
-<td align="left">yes</td>
+<td align="left">yes (no for a GLM with fixed effects or an IV fit
+without exogenous regressor)</td>
 <td align="left">OR / IRR (link)</td>
-<td align="left">Smooth terms</td>
+<td align="left">-</td>
 </tr>
 <tr class="even">
 <td align="left"></td>
-<td align="left"><code>betareg</code></td>
-<td align="left"><code><a href="https://rdrr.io/pkg/betareg/man/betareg.html" class="external-link">betareg::betareg()</a></code></td>
-<td align="left">yes</td>
-<td align="left">OR (mean link)</td>
-<td align="left">Precision (y ~ x | z)</td>
+<td align="left"><code>plm</code></td>
+<td align="left"><code><a href="https://rdrr.io/pkg/plm/man/plm.html" class="external-link">plm::plm()</a></code></td>
+<td align="left">yes (no for an IV fit)</td>
+<td align="left">-</td>
+<td align="left">Random effects (random-effects model)</td>
 </tr>
 <tr class="odd">
+<td align="left">Tobit, selection</td>
+<td align="left"><code>tobit</code></td>
+<td align="left"><code><a href="https://rdrr.io/pkg/AER/man/tobit.html" class="external-link">AER::tobit()</a></code></td>
+<td align="left">yes (latent outcome)</td>
+<td align="left">-</td>
+<td align="left">-</td>
+</tr>
+<tr class="even">
 <td align="left"></td>
 <td align="left"><code>selection</code></td>
 <td align="left">
@@ -784,28 +758,54 @@ effects (scale =)</td>
 <td align="left">-</td>
 <td align="left">Error terms</td>
 </tr>
-<tr class="even">
-<td align="left">rms</td>
-<td align="left"><code>ols</code></td>
-<td align="left"><code><a href="https://rdrr.io/pkg/rms/man/ols.html" class="external-link">rms::ols()</a></code></td>
+<tr class="odd">
+<td align="left">Additive</td>
+<td align="left"><code>gam</code></td>
+<td align="left">
+<code><a href="https://rdrr.io/pkg/mgcv/man/gam.html" class="external-link">mgcv::gam()</a></code>, <code><a href="https://rdrr.io/pkg/mgcv/man/bam.html" class="external-link">mgcv::bam()</a></code>
+</td>
 <td align="left">yes</td>
+<td align="left">OR / IRR (link)</td>
+<td align="left">Smooth terms</td>
+</tr>
+<tr class="even">
+<td align="left">Beta regression</td>
+<td align="left"><code>betareg</code></td>
+<td align="left"><code><a href="https://rdrr.io/pkg/betareg/man/betareg.html" class="external-link">betareg::betareg()</a></code></td>
+<td align="left">yes</td>
+<td align="left">OR (mean link)</td>
+<td align="left">Precision (y ~ x | z)</td>
+</tr>
+<tr class="odd">
+<td align="left">Nonlinear</td>
+<td align="left"><code>nls</code></td>
+<td align="left"><code><a href="https://rdrr.io/r/stats/nls.html" class="external-link">stats::nls()</a></code></td>
+<td align="left">no</td>
 <td align="left">-</td>
+<td align="left">-</td>
+</tr>
+<tr class="even">
+<td align="left">Survey-weighted</td>
+<td align="left"><code>svyglm</code></td>
+<td align="left"><code><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="external-link">survey::svyglm()</a></code></td>
+<td align="left">yes (design-based)</td>
+<td align="left">OR / IRR</td>
 <td align="left">-</td>
 </tr>
 <tr class="odd">
 <td align="left"></td>
-<td align="left"><code>lrm</code></td>
-<td align="left"><code><a href="https://rdrr.io/pkg/rms/man/lrm.html" class="external-link">rms::lrm()</a></code></td>
-<td align="left">yes (per category for an ordinal outcome)</td>
-<td align="left">OR</td>
-<td align="left">Thresholds (ordinal outcome)</td>
+<td align="left"><code>svyolr</code></td>
+<td align="left"><code><a href="https://rdrr.io/pkg/survey/man/svyolr.html" class="external-link">survey::svyolr()</a></code></td>
+<td align="left">per category (design-based)</td>
+<td align="left">OR (logit)</td>
+<td align="left">Thresholds</td>
 </tr>
 <tr class="even">
 <td align="left"></td>
-<td align="left"><code>Glm</code></td>
-<td align="left"><code><a href="https://rdrr.io/pkg/rms/man/Glm.html" class="external-link">rms::Glm()</a></code></td>
-<td align="left">yes</td>
-<td align="left">link-dependent</td>
+<td align="left"><code>svycoxph</code></td>
+<td align="left"><code><a href="https://rdrr.io/pkg/survey/man/svycoxph.html" class="external-link">survey::svycoxph()</a></code></td>
+<td align="left">no</td>
+<td align="left">HR</td>
 <td align="left">-</td>
 </tr>
 <tr class="odd">
@@ -882,9 +882,9 @@ message.</p>
 <code>vcov</code> each class accepts come from the same registry:</p>
 <table class="table">
 <colgroup>
-<col width="13%">
-<col width="5%">
-<col width="80%">
+<col width="11%">
+<col width="6%">
+<col width="82%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Family</th>
@@ -893,13 +893,34 @@ message.</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left">Linear and generalized linear</td>
+<td align="left">Linear</td>
 <td align="left"><code>lm</code></td>
 <td align="left">classical, HC0-HC5, CR0-CR3, CR1S, bootstrap,
 jackknife</td>
 </tr>
 <tr class="even">
 <td align="left"></td>
+<td align="left"><code>rlm</code></td>
+<td align="left">classical</td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left"><code>lmrob</code></td>
+<td align="left">classical</td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left"><code>ols</code></td>
+<td align="left">classical, CR0 (classical only without x = TRUE, y =
+TRUE)</td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left"><code>lm_robust</code></td>
+<td align="left">classical (the fit’s own)</td>
+</tr>
+<tr class="even">
+<td align="left">Generalized linear</td>
 <td align="left"><code>glm</code></td>
 <td align="left">classical, HC0-HC5, CR0-CR3, bootstrap, jackknife</td>
 </tr>
@@ -930,60 +951,20 @@ jackknife</td>
 </tr>
 <tr class="even">
 <td align="left"></td>
-<td align="left"><code>rlm</code></td>
-<td align="left">classical</td>
-</tr>
-<tr class="odd">
-<td align="left"></td>
-<td align="left"><code>lmrob</code></td>
-<td align="left">classical</td>
-</tr>
-<tr class="even">
-<td align="left"></td>
 <td align="left"><code>glmrob</code></td>
 <td align="left">classical</td>
 </tr>
 <tr class="odd">
 <td align="left"></td>
-<td align="left"><code>nls</code></td>
-<td align="left">classical</td>
-</tr>
-<tr class="even">
-<td align="left">Robust, IV, quantile, panel</td>
-<td align="left"><code>lm_robust</code></td>
-<td align="left">classical (the fit’s own)</td>
-</tr>
-<tr class="odd">
-<td align="left"></td>
-<td align="left"><code>iv_robust</code></td>
-<td align="left">classical (the fit’s own)</td>
+<td align="left"><code>Glm</code></td>
+<td align="left">classical, CR0 (classical only without x = TRUE, y =
+TRUE)</td>
 </tr>
 <tr class="even">
 <td align="left"></td>
-<td align="left"><code>ivreg</code></td>
-<td align="left">classical, HC0, HC1, CR0-CR3, CR1S</td>
-</tr>
-<tr class="odd">
-<td align="left"></td>
-<td align="left"><code>tobit</code></td>
-<td align="left">classical, CR1</td>
-</tr>
-<tr class="even">
-<td align="left"></td>
-<td align="left"><code>rq</code></td>
-<td align="left">classical (= nid), nid, iid, ker, rank, bootstrap</td>
-</tr>
-<tr class="odd">
-<td align="left"></td>
-<td align="left"><code>fixest</code></td>
-<td align="left">classical (the fit’s own)</td>
-</tr>
-<tr class="even">
-<td align="left"></td>
-<td align="left"><code>plm</code></td>
-<td align="left">classical, CR0-CR3, CR1S (classical only for a between
-model or a model with random individual and time effects, no CR2 or CR3
-for an IV fit, no CR0, CR1, CR2 or CR3 for a weighted within fit)</td>
+<td align="left"><code>lrm</code></td>
+<td align="left">classical, CR0 (classical only without x = TRUE, y =
+TRUE)</td>
 </tr>
 <tr class="odd">
 <td align="left">Mixed effects</td>
@@ -1019,122 +1000,141 @@ than the session’s)</td>
 <td align="left">classical (the fit’s own)</td>
 </tr>
 <tr class="odd">
+<td align="left">Population-averaged (GEE)</td>
+<td align="left"><code>geeglm</code></td>
+<td align="left">classical (the fit’s own)</td>
+</tr>
+<tr class="even">
 <td align="left">Ordinal</td>
 <td align="left"><code>polr</code></td>
 <td align="left">classical, CR1</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"></td>
 <td align="left"><code>clm</code></td>
 <td align="left">classical, CR1 (classical only with scale or nominal
 terms)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"></td>
 <td align="left"><code>clmm</code></td>
 <td align="left">classical</td>
 </tr>
-<tr class="even">
-<td align="left">Categorical</td>
+<tr class="odd">
+<td align="left">Multinomial</td>
 <td align="left"><code>multinom</code></td>
 <td align="left">classical, CR1</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"></td>
 <td align="left"><code>mblogit</code></td>
 <td align="left">classical</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"></td>
 <td align="left"><code>mlogit</code></td>
 <td align="left">classical, CR1</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">Counts, two-part</td>
 <td align="left"><code>zeroinfl</code></td>
 <td align="left">classical, CR1 (classical only for a negative-binomial
 part)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"></td>
 <td align="left"><code>hurdle</code></td>
 <td align="left">classical, CR1 (classical only for a negative-binomial
 part)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">Survival</td>
 <td align="left"><code>coxph</code></td>
 <td align="left">classical, CR0</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"></td>
 <td align="left"><code>survreg</code></td>
 <td align="left">classical, CR1</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"></td>
 <td align="left"><code>cph</code></td>
 <td align="left">classical, CR0 (classical only without x = TRUE, y =
 TRUE)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"></td>
 <td align="left"><code>flexsurvreg</code></td>
 <td align="left">classical</td>
 </tr>
-<tr class="odd">
-<td align="left">Survey-weighted</td>
-<td align="left"><code>svyglm</code></td>
-<td align="left">classical (design-based)</td>
-</tr>
 <tr class="even">
-<td align="left"></td>
-<td align="left"><code>svyolr</code></td>
-<td align="left">classical (design-based)</td>
+<td align="left">Instrumental variables</td>
+<td align="left"><code>ivreg</code></td>
+<td align="left">classical, HC0, HC1, CR0-CR3, CR1S</td>
 </tr>
 <tr class="odd">
 <td align="left"></td>
-<td align="left"><code>svycoxph</code></td>
-<td align="left">classical (design-based)</td>
-</tr>
-<tr class="even">
-<td align="left">Population-averaged (GEE)</td>
-<td align="left"><code>geeglm</code></td>
+<td align="left"><code>iv_robust</code></td>
 <td align="left">classical (the fit’s own)</td>
 </tr>
+<tr class="even">
+<td align="left">Quantile</td>
+<td align="left"><code>rq</code></td>
+<td align="left">classical (= nid), nid, iid, ker, rank, bootstrap</td>
+</tr>
 <tr class="odd">
-<td align="left">Additive, proportions, selection</td>
+<td align="left">Panel, fixed effects</td>
+<td align="left"><code>fixest</code></td>
+<td align="left">classical (the fit’s own)</td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left"><code>plm</code></td>
+<td align="left">classical, CR0-CR3, CR1S (classical only for a between
+model or a model with random individual and time effects, no CR2 or CR3
+for an IV fit, no CR0, CR1, CR2 or CR3 for a weighted within fit)</td>
+</tr>
+<tr class="odd">
+<td align="left">Tobit, selection</td>
+<td align="left"><code>tobit</code></td>
+<td align="left">classical, CR1</td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left"><code>selection</code></td>
+<td align="left">classical</td>
+</tr>
+<tr class="odd">
+<td align="left">Additive</td>
 <td align="left"><code>gam</code></td>
 <td align="left">classical, CR1 (classical only for an mgcv extended
 family other than nb)</td>
 </tr>
 <tr class="even">
-<td align="left"></td>
+<td align="left">Beta regression</td>
 <td align="left"><code>betareg</code></td>
 <td align="left">classical, CR1</td>
 </tr>
 <tr class="odd">
-<td align="left"></td>
-<td align="left"><code>selection</code></td>
+<td align="left">Nonlinear</td>
+<td align="left"><code>nls</code></td>
 <td align="left">classical</td>
 </tr>
 <tr class="even">
-<td align="left">rms</td>
-<td align="left"><code>ols</code></td>
-<td align="left">classical, CR0 (classical only without x = TRUE, y =
-TRUE)</td>
+<td align="left">Survey-weighted</td>
+<td align="left"><code>svyglm</code></td>
+<td align="left">classical (design-based)</td>
 </tr>
 <tr class="odd">
 <td align="left"></td>
-<td align="left"><code>lrm</code></td>
-<td align="left">classical, CR0 (classical only without x = TRUE, y =
-TRUE)</td>
+<td align="left"><code>svyolr</code></td>
+<td align="left">classical (design-based)</td>
 </tr>
 <tr class="even">
 <td align="left"></td>
-<td align="left"><code>Glm</code></td>
-<td align="left">classical, CR0 (classical only without x = TRUE, y =
-TRUE)</td>
+<td align="left"><code>svycoxph</code></td>
+<td align="left">classical (design-based)</td>
 </tr>
 <tr class="odd">
 <td align="left">Bayesian</td>
@@ -1149,14 +1149,17 @@ TRUE)</td>
 </tbody>
 </table>
 <p>A request the class cannot honor is refused with a classed error that
-gives the reason and the estimators the class supports. Eight families
-have a help page that gives the backend of each estimator and the reason
-of each refusal: <a href="../reference/table_regression_mixed.html">mixed effects</a>, <a href="../reference/table_regression_survival.html">survival</a>, <a href="../reference/table_regression_ordinal.html">ordinal</a>, <a href="../reference/table_regression_categorical.html">categorical</a>,
+gives the reason and the estimators the class supports. The help page of
+each family gives the backend of each estimator and the reason of each
+refusal: <a href="../reference/table_regression_lm.html">linear</a>, <a href="../reference/table_regression_glm.html">generalized linear</a>, <a href="../reference/table_regression_mixed.html">mixed effects</a>, <a href="../reference/table_regression_gee.html">GEE</a>, <a href="../reference/table_regression_ordinal.html">ordinal</a>, <a href="../reference/table_regression_multinomial.html">multinomial</a>,
 <a href="../reference/table_regression_counts.html">counts and
-two-part</a>, <a href="../reference/table_regression_survey.html">survey
-designs</a>, <a href="../reference/table_regression_bayesian.html">Bayesian</a> and <a href="../reference/table_regression_robust.html">robust, IV, quantile
-and panel</a> models. The other families (linear and generalized linear,
-GEE, additive and selection, rms) are described in <a href="../reference/table_regression.html"><code>table_regression()</code></a>.</p>
+two-part</a>, <a href="../reference/table_regression_survival.html">survival</a>, <a href="../reference/table_regression_iv.html">instrumental variables</a>,
+<a href="../reference/table_regression_quantile.html">quantile</a>, <a href="../reference/table_regression_panel.html">panel and fixed
+effects</a>, <a href="../reference/table_regression_tobit.html">tobit
+and selection</a>, <a href="../reference/table_regression_gam.html">additive</a>, <a href="../reference/table_regression_betareg.html">beta regression</a>,
+<a href="../reference/table_regression_nls.html">nonlinear</a>, <a href="../reference/table_regression_survey.html">survey designs</a> and
+<a href="../reference/table_regression_bayesian.html">Bayesian</a>
+models.</p>
 <p>Whatever the backend, the footer names the estimator actually
 applied, and a robust vcov also flows into the AME uncertainty.</p>
 <p><strong>Reference distribution of the tests</strong>
@@ -1213,47 +1216,33 @@ Bayesian tables, which carry no p-values at all.</p>
 <div class="section level2">
 <h2 id="the-families-in-brief">The families in brief<a class="anchor" aria-label="anchor" href="#the-families-in-brief"></a>
 </h2>
-<p><strong>Linear and generalized linear.</strong> The core engines:
-<code>lm</code>, <code>glm</code> (with profile CIs on request),
-<code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb</a></code> (its <code>theta</code> shown by default,
-<code>alpha</code> on request), the robust estimators
-<code><a href="https://rdrr.io/pkg/MASS/man/rlm.html" class="external-link">MASS::rlm</a></code>, <code><a href="https://rdrr.io/pkg/robustbase/man/lmrob.html" class="external-link">robustbase::lmrob</a></code> (with its robust
-R² by default) and <code><a href="https://rdrr.io/pkg/robustbase/man/glmrob.html" class="external-link">robustbase::glmrob</a></code>, which minimize a
-bounded loss and so show no statistic of a likelihood,
-<code><a href="https://rdrr.io/r/stats/nls.html" class="external-link">stats::nls</a></code>, and two engines of Firth’s penalized logistic
+<p><strong>Linear.</strong> <code>lm</code>, the robust estimators
+<code><a href="https://rdrr.io/pkg/MASS/man/rlm.html" class="external-link">MASS::rlm</a></code> and <code><a href="https://rdrr.io/pkg/robustbase/man/lmrob.html" class="external-link">robustbase::lmrob</a></code> (with its
+robust R² by default), which minimize a bounded loss and so show no
+statistic of a likelihood, <code><a href="https://rdrr.io/pkg/rms/man/ols.html" class="external-link">rms::ols</a></code>, and
+<code><a href="https://declaredesign.org/r/estimatr/reference/lm_robust.html" class="external-link">estimatr::lm_robust()</a></code>, whose variance is chosen at the fit
+and whose <code>"sigma"</code> token adds the residual standard error.
+An <code><a href="https://declaredesign.org/r/estimatr/reference/lm_robust.html" class="external-link">lm_robust()</a></code> fit built with <code>fixed_effects =</code>
+renders its absorbed fixed effects as the <code>Fixed effects:</code>
+block described under <em>Panel, fixed effects</em>. Start with <a href="table-regression.html"><em>Publication-ready regression
+tables</em></a> and <a href="categorical-predictors.html"><em>Categorical
+predictors</em></a>.</p>
+<p><strong>Generalized linear.</strong> <code>glm</code> (with profile
+CIs on request), <code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb</a></code> (its <code>theta</code> shown
+by default, <code>alpha</code> on request), the robust estimator
+<code><a href="https://rdrr.io/pkg/robustbase/man/glmrob.html" class="external-link">robustbase::glmrob</a></code>, which shows no statistic of a
+likelihood either, and two engines of Firth’s penalized logistic
 regression: <code><a href="https://rdrr.io/pkg/logistf/man/logistf.html" class="external-link">logistf::logistf()</a></code> with its <code>flic()</code>
 and <code>flac()</code> corrections, which keep the profile
 penalized-likelihood tests of the fit, and the bias-reduced glm of
 <code><a href="https://rdrr.io/pkg/brglm2/man/brglmFit.html" class="external-link">brglm2::brglmFit</a></code>, titled by its <code>type</code>, without
-fit statistics of a likelihood it does not maximize. Start with <a href="table-regression.html"><em>Publication-ready regression
-tables</em></a> and <a href="categorical-predictors.html"><em>Categorical
-predictors</em></a>.</p>
-<p><strong>Robust, IV, quantile, panel.</strong>
-<code><a href="https://declaredesign.org/r/estimatr/reference/lm_robust.html" class="external-link">estimatr::lm_robust()</a></code> / <code><a href="https://declaredesign.org/r/estimatr/reference/iv_robust.html" class="external-link">iv_robust()</a></code>,
-<code><a href="https://rdrr.io/pkg/AER/man/ivreg.html" class="external-link">AER::ivreg()</a></code> and <code><a href="https://rdrr.io/pkg/AER/man/tobit.html" class="external-link">AER::tobit()</a></code>,
-<code><a href="https://rdrr.io/pkg/quantreg/man/rq.html" class="external-link">quantreg::rq()</a></code> (defaulting to the heteroskedasticity-robust
-<code>nid</code> sandwich, quantreg’s own large-sample default, with
-<code>iid</code>, <code>ker</code>, <code>rank</code> CIs and a native
-clustered bootstrap as <code>vcov</code> options), and the
-<code>fixest</code> estimators. Absorbed fixed effects (a
-<code>fixest</code> fit, or an <code>estimatr</code> fit built with
-<code>fixed_effects =</code>) render as a default-on
-<code>Fixed effects:</code> block, one Yes / No row per factor, blank
-for models without the concept in a mixed table. The opt-in
-<code>"n_groups"</code> token adds per-factor
-<code>Groups (&lt;factor&gt;)</code> counts, and
-<code>"within_r2"</code> the within R-squared (a <code>fixest</code>
-default). <code>"sigma"</code> adds the residual standard error of
-<code><a href="https://declaredesign.org/r/estimatr/reference/lm_robust.html" class="external-link">lm_robust()</a></code>, <code><a href="https://declaredesign.org/r/estimatr/reference/iv_robust.html" class="external-link">iv_robust()</a></code> and
-<code><a href="https://rdrr.io/pkg/AER/man/ivreg.html" class="external-link">ivreg()</a></code> fits. <code><a href="https://rdrr.io/pkg/plm/man/plm.html" class="external-link">plm::plm()</a></code> fits the linear panel
-estimators (pooled, within, random effects, first differences, between,
-with or without instruments): the table counts the individuals and
-periods under <code>n</code>, reports the R-squared Stata prints for
-each estimator, and clusters a cluster-robust variance on the
-individuals by default. Pooled and within fits can be weighted, a within
-fit when its weights do not vary within an individual (cluster-robust
-variance: CR1S only for a weighted within fit). See <a href="table-regression-robust.html"><em>Robust, IV, quantile and panel
-regression tables</em></a>.</p>
+fit statistics of a likelihood it does not maximize. The same two
+articles cover them. <code><a href="https://rdrr.io/pkg/rms/man/Glm.html" class="external-link">rms::Glm</a></code> and <code><a href="https://rdrr.io/pkg/rms/man/lrm.html" class="external-link">rms::lrm</a></code> are
+here too. The rms fits, <code>ols</code> included (<code>cph</code> is
+listed under Survival), come with their restricted cubic splines, the
+variance of <code><a href="https://rdrr.io/pkg/rms/man/robcov.html" class="external-link">robcov()</a></code> and <code><a href="https://rdrr.io/pkg/rms/man/bootcov.html" class="external-link">bootcov()</a></code>, and
+penalized estimation. See <a href="table-regression-rms.html"><em>Regression tables for rms
+fits</em></a>.</p>
 <p><strong>Mixed effects.</strong> <code>lmer</code> (z for a
 <code><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lme4::lmer()</a></code> fit, Satterthwaite t when the model is fitted
 by <code><a href="https://rdrr.io/pkg/lmerTest/man/lmer.html" class="external-link">lmerTest::lmer()</a></code>, Kenward-Roger standard errors and t
@@ -1291,7 +1280,7 @@ Cumulative-link mixed models, <code><a href="https://rdrr.io/pkg/ordinal/man/clm
 <code>Random effects</code> block and keep the <code>Thresholds</code>
 block; they are Wald only, without AME. See <a href="table-regression-ordinal.html"><em>Ordinal regression
 tables</em></a>.</p>
-<p><strong>Categorical.</strong> <code><a href="https://rdrr.io/pkg/nnet/man/multinom.html" class="external-link">nnet::multinom</a></code> renders
+<p><strong>Multinomial.</strong> <code><a href="https://rdrr.io/pkg/nnet/man/multinom.html" class="external-link">nnet::multinom</a></code> renders
 outcome categories as columns with per-outcome AME, and so does
 <code><a href="https://melff.github.io/mclogit/reference/mblogit.html" class="external-link">mclogit::mblogit</a></code>, the same model, without random effects
 and with the classical variance only; <code><a href="https://rdrr.io/pkg/mlogit/man/mlogit.html" class="external-link">mlogit::mlogit</a></code>
@@ -1316,30 +1305,63 @@ estimands standardize follows the tie-handling convention of the fit, as
 Efron fit an Efron one. The hazard-ratio column and the
 <code>rmst</code> column thus come from the same likelihood. See <a href="table-regression-survival.html"><em>Survival regression
 tables</em></a>.</p>
+<p><strong>Instrumental variables.</strong> <code><a href="https://rdrr.io/pkg/AER/man/ivreg.html" class="external-link">AER::ivreg()</a></code>
+and <code><a href="https://declaredesign.org/r/estimatr/reference/iv_robust.html" class="external-link">estimatr::iv_robust()</a></code>. <code>"sigma"</code> adds the
+residual standard error. An <code><a href="https://declaredesign.org/r/estimatr/reference/iv_robust.html" class="external-link">iv_robust()</a></code> fit built with
+<code>fixed_effects =</code> renders them as the
+<code>Fixed effects:</code> block described under <em>Panel, fixed
+effects</em>. See <a href="table-regression-robust.html"><em>Robust, IV,
+quantile and panel regression tables</em></a>.</p>
+<p><strong>Quantile.</strong> <code><a href="https://rdrr.io/pkg/quantreg/man/rq.html" class="external-link">quantreg::rq()</a></code>, defaulting to
+the heteroskedasticity-robust <code>nid</code> sandwich, quantreg’s own
+large-sample default, with <code>iid</code>, <code>ker</code>,
+<code>rank</code> CIs and a native clustered bootstrap as
+<code>vcov</code> options. See <a href="table-regression-robust.html"><em>Robust, IV, quantile and panel
+regression tables</em></a>.</p>
+<p><strong>Panel, fixed effects.</strong> The <code>fixest</code>
+estimators and <code><a href="https://rdrr.io/pkg/plm/man/plm.html" class="external-link">plm::plm()</a></code>. Absorbed fixed effects (a
+<code>fixest</code> fit, a within <code>plm</code> fit, or an
+<code>estimatr</code> fit built with <code>fixed_effects =</code>)
+render as a default-on <code>Fixed effects:</code> block, one Yes / No
+row per factor, blank for models without the concept in a mixed table.
+The opt-in <code>"n_groups"</code> token adds per-factor
+<code>Groups (&lt;factor&gt;)</code> counts, and
+<code>"within_r2"</code> the within R-squared (a <code>fixest</code>
+default). <code><a href="https://rdrr.io/pkg/plm/man/plm.html" class="external-link">plm::plm()</a></code> fits the linear panel estimators
+(pooled, within, random effects, first differences, between, with or
+without instruments): the table counts the individuals and periods under
+<code>n</code>, reports the R-squared Stata prints for each estimator,
+and clusters a cluster-robust variance on the individuals by default.
+Pooled and within fits can be weighted, a within fit when its weights do
+not vary within an individual (cluster-robust variance: CR1S only for a
+weighted within fit). See <a href="table-regression-robust.html"><em>Robust, IV, quantile and panel
+regression tables</em></a>.</p>
+<p><strong>Tobit, selection.</strong> <code><a href="https://rdrr.io/pkg/AER/man/tobit.html" class="external-link">AER::tobit()</a></code>, and
+<code><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">sampleSelection::selection()</a></code>, <code><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">heckit()</a></code> and
+<code><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">treatReg()</a></code> (the outcome and selection equations as two
+column groups, <code>Outcome</code> and <code>Selection</code>, and σ
+and ρ in an <code>Error terms</code> block, with the inverse Mills ratio
+for a two-step <code><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">heckit()</a></code> fit). See <a href="table-regression-robust.html"><em>Robust, IV, quantile and panel
+regression tables</em></a> for the tobit and <a href="table-regression-additive.html"><em>Additive, beta and selection
+regression tables</em></a> for the selection models.</p>
+<p><strong>Additive.</strong> <code><a href="https://rdrr.io/pkg/mgcv/man/gam.html" class="external-link">mgcv::gam()</a></code> /
+<code><a href="https://rdrr.io/pkg/mgcv/man/bam.html" class="external-link">bam()</a></code>. A GAM shows the R² rows of the <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> of
+its family and link, and its smooth terms as a block: the effective
+degrees of freedom and the p-value of the approximate test of each term.
+See <a href="table-regression-additive.html"><em>Additive, beta and
+selection regression tables</em></a>.</p>
+<p><strong>Beta regression.</strong> <code><a href="https://rdrr.io/pkg/betareg/man/betareg.html" class="external-link">betareg::betareg()</a></code>:
+odds ratios on the logit mean link under <code>exponentiate</code>, a
+precision submodel as a <code>Precision</code> block, a constant
+precision as the <code>phi</code> row, shown by default. See <a href="table-regression-additive.html"><em>Additive, beta and selection
+regression tables</em></a>.</p>
+<p><strong>Nonlinear.</strong> <code><a href="https://rdrr.io/r/stats/nls.html" class="external-link">stats::nls</a></code>, nonlinear least
+squares.</p>
 <p><strong>Survey-weighted.</strong> <code><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="external-link">survey::svyglm()</a></code>,
 <code><a href="https://rdrr.io/pkg/survey/man/svyolr.html" class="external-link">svyolr()</a></code> and <code><a href="https://rdrr.io/pkg/survey/man/svycoxph.html" class="external-link">svycoxph()</a></code>: design-based
 inference, with the unweighted n and the sum of the design weights
 (<code>Weighted n</code>) as default fit statistics. See <a href="table-regression-survey.html"><em>Regression tables for survey
 designs</em></a>.</p>
-<p><strong>Additive, proportions, selection.</strong>
-<code><a href="https://rdrr.io/pkg/mgcv/man/gam.html" class="external-link">mgcv::gam()</a></code> / <code><a href="https://rdrr.io/pkg/mgcv/man/bam.html" class="external-link">bam()</a></code> (a GAM shows the R² rows
-of the <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> of its family and link, and its smooth terms
-as a block: the effective degrees of freedom and the p-value of the
-approximate test of each term), <code><a href="https://rdrr.io/pkg/betareg/man/betareg.html" class="external-link">betareg::betareg()</a></code> (odds
-ratios on the logit mean link under <code>exponentiate</code>; a
-precision submodel as a <code>Precision</code> block, a constant
-precision as the <code>phi</code> row, shown by default), and
-<code><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">sampleSelection::selection()</a></code>, <code><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">heckit()</a></code> and
-<code><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">treatReg()</a></code> (the outcome and selection equations as two
-column groups, <code>Outcome</code> and <code>Selection</code>, and σ
-and ρ in an <code>Error terms</code> block, with the inverse Mills ratio
-for a two-step <code><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">heckit()</a></code> fit). See <a href="table-regression-additive.html"><em>Additive, beta and selection
-regression tables</em></a>.</p>
-<p><strong>rms.</strong> <code>ols</code>, <code>lrm</code> and
-<code>Glm</code> fits (<code>cph</code> is listed under Survival), with
-their restricted cubic splines, the variance of <code><a href="https://rdrr.io/pkg/rms/man/robcov.html" class="external-link">robcov()</a></code>
-and <code><a href="https://rdrr.io/pkg/rms/man/bootcov.html" class="external-link">bootcov()</a></code>, and penalized estimation. See <a href="table-regression-rms.html"><em>Regression tables for rms
-fits</em></a>.</p>
 <p><strong>Bayesian.</strong> <code>rstanarm</code> and
 <code>brms</code> fits are summarized from their posterior draws:
 posterior median, MAD SD, credible intervals, draws-native
@@ -1395,7 +1417,7 @@ refused.</p>
 <span><span class="co">#&gt; <span style="color: #BBBB00; font-weight: bold;">Error</span><span style="font-weight: bold;"> in `table_regression()`:</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> Some `models` are not supported by `table_regression()`.</span></span>
 <span><span class="co">#&gt; Position 1: `loess` – not a supported model class. If support would be useful, please open an issue: https://github.com/amaltawfik/spicy/issues</span></span>
-<span><span class="co">#&gt; <span style="color: #0000BB;">ℹ</span> Supported model classes: lm, glm, negbin, brglmFit, logistf, flic, flac, rlm, lmrob, glmrob, nls, lm_robust, iv_robust, ivreg, tobit, rq, fixest, plm, lmerMod, glmerMod, glmmTMB, lme, gls, mmrm, polr, clm, clmm, multinom, mblogit, mlogit, zeroinfl, hurdle, coxph, survreg, cph, flexsurvreg, svyglm, svyolr, svycoxph, geeglm, gam, betareg, selection, ols, lrm, Glm, stanreg, brmsfit. `table_regression_models()` lists them with their engines.</span></span>
+<span><span class="co">#&gt; <span style="color: #0000BB;">ℹ</span> Supported model classes: lm, rlm, lmrob, ols, lm_robust, glm, negbin, brglmFit, logistf, flic, flac, glmrob, Glm, lrm, lmerMod, glmerMod, glmmTMB, lme, gls, mmrm, geeglm, polr, clm, clmm, multinom, mblogit, mlogit, zeroinfl, hurdle, coxph, survreg, cph, flexsurvreg, ivreg, iv_robust, rq, fixest, plm, tobit, selection, gam, betareg, nls, svyglm, svyolr, svycoxph, stanreg, brmsfit. `table_regression_models()` lists them with their engines.</span></span>
 <span><span class="co">#&gt; <span style="color: #0000BB;">ℹ</span> `fallback = "broom"` or `fallback = "parameters"` builds the rows from what `broom::tidy()` or `parameters::model_parameters()` returns.</span></span></code></pre></div>
 <p>The last line of the error gives the way out.
 <code>fallback = "broom"</code> or <code>fallback = "parameters"</code>
@@ -1436,37 +1458,43 @@ plain data frame, to filter, join or cite:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="fu"><a href="../reference/table_regression_models.html">table_regression_models</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">family</span> <span class="op">==</span> <span class="st">"Survival"</span><span class="op">)</span></span>
 <span><span class="co">#&gt;      family       class                  engine                    ame                 exponentiate</span></span>
-<span><span class="co">#&gt; 33 Survival       coxph       survival::coxph()       RMST / risk diff                           HR</span></span>
-<span><span class="co">#&gt; 34 Survival     survreg     survival::survreg() yes + RMST / risk diff TR (log-scale distributions)</span></span>
-<span><span class="co">#&gt; 35 Survival         cph              rms::cph()                     no                           HR</span></span>
-<span><span class="co">#&gt; 36 Survival flexsurvreg flexsurv::flexsurvreg()                     no               TR / HR (dist)</span></span>
+<span><span class="co">#&gt; 30 Survival       coxph       survival::coxph()       RMST / risk diff                           HR</span></span>
+<span><span class="co">#&gt; 31 Survival     survreg     survival::survreg() yes + RMST / risk diff TR (log-scale distributions)</span></span>
+<span><span class="co">#&gt; 32 Survival         cph              rms::cph()                     no                           HR</span></span>
+<span><span class="co">#&gt; 33 Survival flexsurvreg flexsurv::flexsurvreg()                     no               TR / HR (dist)</span></span>
 <span><span class="co">#&gt;                     blocks                                                       vcov</span></span>
-<span><span class="co">#&gt; 33                       -                                             classical, CR0</span></span>
-<span><span class="co">#&gt; 34                       -                                             classical, CR1</span></span>
-<span><span class="co">#&gt; 35                       - classical, CR0 (classical only without x = TRUE, y = TRUE)</span></span>
-<span><span class="co">#&gt; 36 distribution parameters                                                  classical</span></span>
+<span><span class="co">#&gt; 30                       -                                             classical, CR0</span></span>
+<span><span class="co">#&gt; 31                       -                                             classical, CR1</span></span>
+<span><span class="co">#&gt; 32                       - classical, CR0 (classical only without x = TRUE, y = TRUE)</span></span>
+<span><span class="co">#&gt; 33 distribution parameters                                                  classical</span></span>
 <span><span class="co">#&gt;                                          df ame_re  vif   fit_stats_default</span></span>
-<span><span class="co">#&gt; 33 Inf, number, clusters (vcov by clusters)      - TRUE nobs, n_events, aic</span></span>
-<span><span class="co">#&gt; 34 Inf, number, clusters (vcov by clusters)      - TRUE           nobs, aic</span></span>
-<span><span class="co">#&gt; 35 Inf, number, clusters (vcov by clusters)      - TRUE nobs, n_events, aic</span></span>
-<span><span class="co">#&gt; 36                              Inf, number      - TRUE           nobs, aic</span></span>
+<span><span class="co">#&gt; 30 Inf, number, clusters (vcov by clusters)      - TRUE nobs, n_events, aic</span></span>
+<span><span class="co">#&gt; 31 Inf, number, clusters (vcov by clusters)      - TRUE           nobs, aic</span></span>
+<span><span class="co">#&gt; 32 Inf, number, clusters (vcov by clusters)      - TRUE nobs, n_events, aic</span></span>
+<span><span class="co">#&gt; 33                              Inf, number      - TRUE           nobs, aic</span></span>
 <span><span class="co">#&gt;                                               fit_stats</span></span>
-<span><span class="co">#&gt; 33 nobs, n_events, aic, aicc, bic, log_lik, concordance</span></span>
-<span><span class="co">#&gt; 34     nobs, sigma (no strata), aic, aicc, bic, log_lik</span></span>
-<span><span class="co">#&gt; 35              nobs, n_events, aic, aicc, bic, log_lik</span></span>
-<span><span class="co">#&gt; 36                        nobs, aic, aicc, bic, log_lik</span></span></code></pre></div>
-<p>Eight families have a help page of their own, listed on
+<span><span class="co">#&gt; 30 nobs, n_events, aic, aicc, bic, log_lik, concordance</span></span>
+<span><span class="co">#&gt; 31     nobs, sigma (no strata), aic, aicc, bic, log_lik</span></span>
+<span><span class="co">#&gt; 32              nobs, n_events, aic, aicc, bic, log_lik</span></span>
+<span><span class="co">#&gt; 33                        nobs, aic, aicc, bic, log_lik</span></span></code></pre></div>
+<p>Each family has its help page, listed on
 <code><a href="../reference/table_regression_models.html">?table_regression_models</a></code>:
+<code><a href="../reference/table_regression_lm.html">?table_regression_lm</a></code>, <code><a href="../reference/table_regression_glm.html">?table_regression_glm</a></code>,
 <code><a href="../reference/table_regression_mixed.html">?table_regression_mixed</a></code>,
-<code><a href="../reference/table_regression_survival.html">?table_regression_survival</a></code>,
+<code><a href="../reference/table_regression_gee.html">?table_regression_gee</a></code>,
 <code><a href="../reference/table_regression_ordinal.html">?table_regression_ordinal</a></code>,
-<code><a href="../reference/table_regression_categorical.html">?table_regression_categorical</a></code>,
+<code><a href="../reference/table_regression_multinomial.html">?table_regression_multinomial</a></code>,
 <code><a href="../reference/table_regression_counts.html">?table_regression_counts</a></code>,
-<code><a href="../reference/table_regression_survey.html">?table_regression_survey</a></code>,
-<code><a href="../reference/table_regression_bayesian.html">?table_regression_bayesian</a></code> and
-<code><a href="../reference/table_regression_robust.html">?table_regression_robust</a></code>. The other families (linear and
-generalized linear, GEE, additive and selection, rms) are described in
-<code><a href="../reference/table_regression.html">?table_regression</a></code>.</p>
+<code><a href="../reference/table_regression_survival.html">?table_regression_survival</a></code>,
+<code><a href="../reference/table_regression_iv.html">?table_regression_iv</a></code>,
+<code><a href="../reference/table_regression_quantile.html">?table_regression_quantile</a></code>,
+<code><a href="../reference/table_regression_panel.html">?table_regression_panel</a></code>,
+<code><a href="../reference/table_regression_tobit.html">?table_regression_tobit</a></code>,
+<code><a href="../reference/table_regression_gam.html">?table_regression_gam</a></code>,
+<code><a href="../reference/table_regression_betareg.html">?table_regression_betareg</a></code>,
+<code><a href="../reference/table_regression_nls.html">?table_regression_nls</a></code>,
+<code><a href="../reference/table_regression_survey.html">?table_regression_survey</a></code> and
+<code><a href="../reference/table_regression_bayesian.html">?table_regression_bayesian</a></code>.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

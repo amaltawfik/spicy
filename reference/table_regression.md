@@ -132,7 +132,7 @@ table_regression(
   ([`quantreg::rq`](https://rdrr.io/pkg/quantreg/man/rq.html)) uses its
   own estimator family instead (`"nid"`, the default, `"iid"`, `"ker"`,
   `"rank"` and `"bootstrap"`); see
-  [table_regression_robust](https://amaltawfik.github.io/spicy/reference/table_regression_robust.md).
+  [table_regression_quantile](https://amaltawfik.github.io/spicy/reference/table_regression_quantile.md).
   An [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) fit by REML also
   takes `"kenward-roger"`, the Kenward-Roger standard errors and degrees
   of freedom; see
@@ -529,9 +529,8 @@ table_regression(
   Delegated to
   [`stats::p.adjust()`](https://rdrr.io/r/stats/p.adjust.html); applied
   per-model and per `estimate_type` (B, AME, dRMST and dRisk p-values
-  are adjusted independently within their own families). The tests of
-  the smooth terms of a GAM join the B family. A term-level test
-  (`"partial_f"`, `"partial_chi2"`) counts once per term in its own
+  are adjusted independently within their own families). A term-level
+  test (`"partial_f"`, `"partial_chi2"`) counts once per term in its own
   family, a factor's included. Active adjustments are documented in the
   footer (method + family size). See the *Multiple-comparison
   adjustment* section for when this is and is not appropriate. The
@@ -607,19 +606,17 @@ table_regression(
   with no escaping (`"log(bili)"`). The intercept and the subordinate
   blocks (thresholds, random effects) are exempt from `keep` and `drop`:
   `show_intercept`, `show_thresholds` and `show_re` govern them. The
-  smooth terms of a GAM are predictors and are not exempt: they match by
-  their mgcv label (`"s(age)"`, `"te(bmi,ped)"`), and `drop = "^s\\("`
-  removes the `Smooth terms` block with its note. The `Error terms` of a
-  sample-selection model are coefficients of
-  [`coef()`](https://rdrr.io/r/stats/coef.html) and follow `keep` and
-  `drop` under those names (`"sigma"`, `"rho"`, `"invMillsRatio"`). A
-  model whose categories or equations are column groups (a multinomial
-  or sample-selection model alone, a sample-selection model beside a
-  model of another class) matches its terms without their prefix
-  (`"educ"`, `"cityyes"`); in rows, with it (`"Student: age"`,
-  `"outcome: educ"`). Mutually exclusive with `drop`. Filtering is a
-  display choice; `p_adjust` runs against the full coefficient family
-  before filtering. Default `NULL` (no filter).
+  smooth terms of a GAM
+  ([table_regression_gam](https://amaltawfik.github.io/spicy/reference/table_regression_gam.md))
+  and the error terms of a sample-selection model
+  ([table_regression_tobit](https://amaltawfik.github.io/spicy/reference/table_regression_tobit.md))
+  are not exempt. A model whose categories or equations are column
+  groups (a multinomial or sample-selection model alone, a
+  sample-selection model beside a model of another class) matches its
+  terms without their prefix (`"educ"`, `"cityyes"`); in rows, with it
+  (`"Student: age"`, `"outcome: educ"`). Mutually exclusive with `drop`.
+  Filtering is a display choice; `p_adjust` runs against the full
+  coefficient family before filtering. Default `NULL` (no filter).
 
 - drop:
 
@@ -667,13 +664,12 @@ table_regression(
   two-part and dispersion models, `clm` with `scale =`, the precision
   sub-model of a `betareg` `y ~ x | z`, the error terms of a
   sample-selection model): `TRUE` (default) shows the components as
-  labeled blocks of rows, `FALSE` omits them. A `Precision` block stays
-  on the scale of its link (log by default), under `exponentiate = TRUE`
-  too. See
+  labeled blocks of rows, `FALSE` omits them. See
   [table_regression_counts](https://amaltawfik.github.io/spicy/reference/table_regression_counts.md),
-  [table_regression_ordinal](https://amaltawfik.github.io/spicy/reference/table_regression_ordinal.md)
+  [table_regression_ordinal](https://amaltawfik.github.io/spicy/reference/table_regression_ordinal.md),
+  [table_regression_betareg](https://amaltawfik.github.io/spicy/reference/table_regression_betareg.md)
   and
-  [table_regression_models](https://amaltawfik.github.io/spicy/reference/table_regression_models.md).
+  [table_regression_tobit](https://amaltawfik.github.io/spicy/reference/table_regression_tobit.md).
 
 - intercept_position:
 
@@ -1011,7 +1007,8 @@ table_regression(
   length `length(models)` overrides. Refused (error) for a single
   multinomial or sample-selection model: there the column groups are
   outcome categories or equations, relabeled via `outcome_labels`
-  ([table_regression_categorical](https://amaltawfik.github.io/spicy/reference/table_regression_categorical.md)).
+  ([table_regression_multinomial](https://amaltawfik.github.io/spicy/reference/table_regression_multinomial.md),
+  [table_regression_tobit](https://amaltawfik.github.io/spicy/reference/table_regression_tobit.md)).
 
 - outcome_labels:
 
@@ -1034,20 +1031,18 @@ table_regression(
   applies the rule to tables built separately, a table built with
   `FALSE` taking no row. A multinomial model alone has no Outcome row,
   its title naming the outcome; in a stack, its panel takes one by this
-  rule, the label once, across its columns. A selection model beside a
-  model of another class gives its label to its outcome group; its
-  selection group shows the selection variable, named as any outcome by
-  `labels`. The console, flextable, Word, Excel and tinytable (HTML,
-  LaTeX, Typst, and Word from tinytable 0.20.0) print each label across
-  the columns of its model. gt, which merges no cells of the body, moves
-  the row into the header: each label spans the columns of its model,
-  under the model's name. A stacked gt table and the markdown grid of
-  tinytable keep the label in the first column of the model, so a long
-  label widens that column. For a single multinomial model, the labels
-  of the category spanners; see
-  [table_regression_categorical](https://amaltawfik.github.io/spicy/reference/table_regression_categorical.md).
+  rule, the label once, across its columns. The console, flextable,
+  Word, Excel and tinytable (HTML, LaTeX, Typst, and Word from tinytable
+  0.20.0) print each label across the columns of its model. gt, which
+  merges no cells of the body, moves the row into the header: each label
+  spans the columns of its model, under the model's name. A stacked gt
+  table and the markdown grid of tinytable keep the label in the first
+  column of the model, so a long label widens that column. For a single
+  multinomial model, the labels of the category spanners; see
+  [table_regression_multinomial](https://amaltawfik.github.io/spicy/reference/table_regression_multinomial.md).
   For a single sample-selection model, the labels of its two equation
-  groups, in their order (outcome, selection).
+  groups; see
+  [table_regression_tobit](https://amaltawfik.github.io/spicy/reference/table_regression_tobit.md).
 
 - stars:
 
@@ -1194,18 +1189,18 @@ table_regression(
   the name its coefficient would have: `c(sexFemale = "Women")` renames
   the row `Female (ref.)` to `Women (ref.)` when `Female` is the
   reference, the mark of `reference_label` kept. They keep that form
-  whatever the language of the table. A class with no `terms` component
-  ([`nls()`](https://rdrr.io/r/stats/nls.html)) is keyed on its
-  parameter names alone. A sample-selection model is keyed on the term
-  labels of its two equations (`"city"` for the header of a factor) and
-  on its coefficient names (`"cityyes"`). With several models, a name is
-  looked up in the terms of all of them and lands on the rows where it
-  exists. A name that matches nothing in the table warns (class
-  `spicy_unknown_name`), with the list of its terms, and is left out, so
-  one vector can still serve every table of a project. The headers of
-  the subordinate blocks (`Random effects`, `Thresholds`,
-  `Zero-inflation`, ...) are set by the package and cannot be relabeled
-  here.
+  whatever the language of the table. For the names of an
+  [`nls()`](https://rdrr.io/r/stats/nls.html) fit, see
+  [table_regression_nls](https://amaltawfik.github.io/spicy/reference/table_regression_nls.md),
+  and for those of a sample-selection model,
+  [table_regression_tobit](https://amaltawfik.github.io/spicy/reference/table_regression_tobit.md).
+  With several models, a name is looked up in the terms of all of them
+  and lands on the rows where it exists. A name that matches nothing in
+  the table warns (class `spicy_unknown_name`), with the list of its
+  terms, and is left out, so one vector can still serve every table of a
+  project. The headers of the subordinate blocks (`Random effects`,
+  `Thresholds`, `Zero-inflation`, ...) are set by the package and cannot
+  be relabeled here.
 
   An interaction row is named from its parts, joined by the
   multiplication sign: each variable by its label under `labels = TRUE`
@@ -1231,10 +1226,9 @@ table_regression(
   `keep`, `drop`, `order`,
   [`inline()`](https://amaltawfik.github.io/spicy/reference/inline.md),
   [`tidy.spicy_regression_table()`](https://amaltawfik.github.io/spicy/reference/tidy.spicy_regression_table.md)
-  and `output = "long"` read the coefficient names (`"age:sexMale"`).
-  The interactions of a sample-selection model keep their coefficient
-  names. An interaction with an `i()` term of `fixest` or a spline of
-  rms (`rcs()`) is grouped under a header, as the others are.
+  and `output = "long"` read the coefficient names (`"age:sexMale"`). An
+  interaction with an `i()` term of `fixest` or a spline of rms
+  (`rcs()`) is grouped under a header, as the others are.
 
   The default reads `options(spicy.var_labels)`, and a `TRUE` or `FALSE`
   typed in the call wins over it. Any other value, `NULL` included, is
@@ -1522,22 +1516,53 @@ This page documents every argument. What is specific to one family of
 models (its own arguments and the values the shared ones take for it) is
 on the page of that family:
 
-- [table_regression_mixed](https://amaltawfik.github.io/spicy/reference/table_regression_mixed.md):
-  `lmer`, `glmer`, `glmmTMB`, `lme`, `gls` and `mmrm` fits.
+- [table_regression_lm](https://amaltawfik.github.io/spicy/reference/table_regression_lm.md):
+  `lm`, `rlm`, `lmrob`, `ols` and `lm_robust` fits.
 
-- [table_regression_survival](https://amaltawfik.github.io/spicy/reference/table_regression_survival.md):
-  `coxph`, `survreg`, `cph` and `flexsurvreg` fits, the RMST and
-  risk-difference columns.
+- [table_regression_glm](https://amaltawfik.github.io/spicy/reference/table_regression_glm.md):
+  `glm`, `negbin`, `brglmFit`, `logistf`, `flic`, `flac`, `glmrob`,
+  `Glm` and `lrm` fits.
+
+- [table_regression_mixed](https://amaltawfik.github.io/spicy/reference/table_regression_mixed.md):
+  `lmerMod`, `glmerMod`, `glmmTMB`, `lme`, `gls` and `mmrm` fits.
+
+- [table_regression_gee](https://amaltawfik.github.io/spicy/reference/table_regression_gee.md):
+  `geeglm` fits.
 
 - [table_regression_ordinal](https://amaltawfik.github.io/spicy/reference/table_regression_ordinal.md):
   `polr`, `clm` and `clmm` fits.
 
-- [table_regression_categorical](https://amaltawfik.github.io/spicy/reference/table_regression_categorical.md):
-  `multinom` and `mlogit` fits.
+- [table_regression_multinomial](https://amaltawfik.github.io/spicy/reference/table_regression_multinomial.md):
+  `multinom`, `mblogit` and `mlogit` fits.
 
 - [table_regression_counts](https://amaltawfik.github.io/spicy/reference/table_regression_counts.md):
   `zeroinfl` and `hurdle` fits, and the zero-inflation, hurdle and
   dispersion blocks of `glmmTMB`.
+
+- [table_regression_survival](https://amaltawfik.github.io/spicy/reference/table_regression_survival.md):
+  `coxph`, `survreg`, `cph` and `flexsurvreg` fits, and the RMST and
+  risk-difference columns.
+
+- [table_regression_iv](https://amaltawfik.github.io/spicy/reference/table_regression_iv.md):
+  `ivreg` and `iv_robust` fits.
+
+- [table_regression_quantile](https://amaltawfik.github.io/spicy/reference/table_regression_quantile.md):
+  `rq` fits.
+
+- [table_regression_panel](https://amaltawfik.github.io/spicy/reference/table_regression_panel.md):
+  `fixest` and `plm` fits.
+
+- [table_regression_tobit](https://amaltawfik.github.io/spicy/reference/table_regression_tobit.md):
+  `tobit` and `selection` fits.
+
+- [table_regression_gam](https://amaltawfik.github.io/spicy/reference/table_regression_gam.md):
+  `gam` fits.
+
+- [table_regression_betareg](https://amaltawfik.github.io/spicy/reference/table_regression_betareg.md):
+  `betareg` fits.
+
+- [table_regression_nls](https://amaltawfik.github.io/spicy/reference/table_regression_nls.md):
+  `nls` fits.
 
 - [table_regression_survey](https://amaltawfik.github.io/spicy/reference/table_regression_survey.md):
   `svyglm`, `svyolr` and `svycoxph` fits.
@@ -1545,100 +1570,10 @@ on the page of that family:
 - [table_regression_bayesian](https://amaltawfik.github.io/spicy/reference/table_regression_bayesian.md):
   `stanreg` and `brmsfit` fits.
 
-- [table_regression_robust](https://amaltawfik.github.io/spicy/reference/table_regression_robust.md):
-  `lm_robust`, `iv_robust`, `ivreg`, `tobit`, `rq` and `fixest` fits.
-
-The other families (linear and generalized linear models, additive
-models, beta regression and sample selection, and the `rms` fits) follow
-the rules of this page. GEE fits are described in
-[`table_regression_models()`](https://amaltawfik.github.io/spicy/reference/table_regression_models.md),
-which lists every supported class. The tokens of `show_columns` and
+[`table_regression_models()`](https://amaltawfik.github.io/spicy/reference/table_regression_models.md)
+lists every supported class. The tokens of `show_columns` and
 `show_fit_stats` are on
 [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
-
-## Firth and bias-reduced regression
-
-A [`logistf::logistf()`](https://rdrr.io/pkg/logistf/man/logistf.html)
-fit, and its `flic()` and `flac()` corrections, shows the tests the fit
-computed: profile penalized likelihood p-values and intervals by
-default, Wald with `pl = FALSE`, and no p or interval for the
-coefficients `plconf` left out. The statistic column is then the
-likelihood-ratio \\\chi^2\\ of each row on 1 df, headed "LR \\\chi^2\\",
-and `z` when every row is Wald. `ci_level` must equal the level of the
-fit (`1 - alpha`). The standard errors are those of the fit: the inverse
-Fisher information of the data augmented by Firth's pseudo-observations
-(Puhr et al. 2017, section 2), and of the augmented data of a `flac()`
-fit. The slopes of a `flic()` fit, or of `logistf(flic = TRUE)`, are
-those of the Firth fit, row for row. Its intercept has the standard
-error of the information at the corrected predictions (Puhr et al. 2017,
-section 2) and is tested by Wald on it: its standard error and p-value
-differ from those [`summary()`](https://rdrr.io/r/base/summary.html) of
-the fit prints. A `flic()` fit has no AME, since the covariance of its
-intercept with the slopes is not known (section 5). It is refused when
-its mean predicted probability is not the proportion observed, as with
-`flic()` and an offset, or with `logistf(flic = TRUE)` and case weights
-(logistf 1.26.1). `"partial_chi2"` is the penalized likelihood-ratio
-test of each term
-([`logistf::logistftest()`](https://rdrr.io/pkg/logistf/man/logistftest.html),
-as [`drop1()`](https://rdrr.io/r/stats/add1.html)): Type II tests a term
-in the model without its interactions, Type III with them kept, factors
-coded to sum to zero. A `flic()` or `flac()` fit has no
-`"partial_chi2"`. By default the fit statistics are `nobs` alone, since
-the penalized log-likelihood is not a log-likelihood; Tjur's \\R^2\\ is
-given on request. `nested`, `standardized = "refit"`, a robust `vcov`
-and `df` are refused.
-
-A `glm(method = brglm2::brglmFit)` fit is a glm whose title names the
-estimator of its `type` (Firth's mean bias reduction is `"AS_mean"`).
-The default `"AS_mixed"` is named mean bias reduction for a binomial or
-Poisson family, whose dispersion is fixed: its estimates are those of
-`"AS_mean"`. Unless `type = "ML"`, the fit statistics and tests that
-rest on the likelihood are refused (AIC, BIC, McFadden's and
-Nagelkerke's \\R^2\\, the deviance \\R^2\\, `nested`, `"partial_f"`),
-Tjur's \\R^2\\ is given on request, and `"partial_chi2"` is a Wald test.
-Every coefficient is tested by `z`. `standardized = "refit"` refits with
-the same `type`.
-
-Under Firth's penalty the predicted probabilities are biased toward 0.5,
-and so is the AME: the note says so. FLIC and FLAC correct them. Firth
-(1993) and Heinze & Schemper (2002) give the method.
-
-## Robust regression
-
-[`MASS::rlm()`](https://rdrr.io/pkg/MASS/man/rlm.html),
-[`robustbase::lmrob()`](https://rdrr.io/pkg/robustbase/man/lmrob.html)
-and
-[`robustbase::glmrob()`](https://rdrr.io/pkg/robustbase/man/glmrob.html)
-fit estimators that resist outlying observations. The title names the
-estimator (M-, MM- or S-estimator for a linear model; "Robust Poisson
-regression" for a `glmrob()` fit) and the note names its psi function,
-with the efficiency and the breakdown point of an `lmrob()` fit under
-its default tuning constants, or the tuning constant of a `glmrob()`
-fit. The standard errors are those the fit carries: for `lmrob()` the
-asymptotic covariance of the MM estimate or the corrected covariance of
-Koller & Stahel (2011), as `control$cov` names it. The tests follow the
-software of each class: t on the residual df for `lmrob()`, as its
-[`summary()`](https://rdrr.io/r/base/summary.html), z for `rlm()` and
-`glmrob()`.
-
-An `lmrob()` fit shows by default n and the robust \\R^2\\ and adjusted
-\\R^2\\ of Renaud & Victoria-Feser (2010), read from its
-[`summary()`](https://rdrr.io/r/base/summary.html) (`"r2_robust"`,
-`"adj_r2_robust"`); the robust residual scale (`"sigma"`) and the number
-of observations whose robustness weight is below the threshold of the
-fit, 0.1 / n by default (`"n_outliers"`), are given on request. An
-`rlm()` fit shows n, and its robust residual scale on request. A
-`glmrob()` fit shows n alone. These estimators minimize a bounded loss,
-not a likelihood: no AIC, BIC, log-likelihood or deviance is shown for
-them, and a column of one of them shows a dash beside a model that has
-one. The first step of `lmrob()` draws random subsamples, so fit it
-after [`set.seed()`](https://rdrr.io/r/base/Random.html); spicy never
-refits it. `setting = "KS2014"` is the setting robustbase recommends for
-routine use. For these classes a robust or resampled `vcov`, `cluster`,
-`standardized` and `nested` are refused, as are the AME of a
-Bianco-Yohai `glmrob()` fit (`method = "BY"` or `"WBY"`), which keeps no
-fitted values, and an `lmrob()` fit without standard errors, which did
-not converge.
 
 ## Classes without a table of their own
 
@@ -1793,48 +1728,9 @@ to another (Hemmert et al. 2018).
   model (Cameron & Windmeijer 1997). It lies between 0 and 1, and within
   a family it cannot decrease when a predictor is added. For a gaussian
   [`glm()`](https://rdrr.io/r/stats/glm.html) with the identity link it
-  is the \\R^2\\ of [`lm()`](https://rdrr.io/r/stats/lm.html). For
-  [`mgcv::gam`](https://rdrr.io/pkg/mgcv/man/gam.html) and `bam` fits of
-  the same families (and of mgcv's `nb()` and `tw()`), it is the
-  deviance explained of their
-  [`summary()`](https://rdrr.io/r/base/summary.html), as a proportion.
-  Two exceptions follow the [`glm()`](https://rdrr.io/r/stats/glm.html):
-  a quasi-binomial GAM is measured on its trials, and the null model of
-  a `bam()` keeps its offset, which the null deviance of its
-  [`summary()`](https://rdrr.io/r/base/summary.html) leaves out.
-
-A GAM ([`mgcv::gam`](https://rdrr.io/pkg/mgcv/man/gam.html) or `bam`)
-shows the \\R^2\\ rows of the
-[`glm()`](https://rdrr.io/r/stats/glm.html) of its family and link,
-computed by the same rules and with the same defaults: Tjur's then
-McFadden's for a logit on a binary outcome, McFadden's for the other
-binomial, Poisson and `nb()` GAMs, the deviance \\R^2\\ for the
-continuous families. The likelihood is that of the fitted GAM, smooth
-terms included, and a GAM without smooth terms gives the numbers of its
-[`glm()`](https://rdrr.io/r/stats/glm.html). For `nb()`, the
-intercept-only model re-estimates theta, as for
-[`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html). Under
-mgcv's default REML, the theta of an `nb()` GAM is not the
-maximum-likelihood one of `glm.nb()`: `method = "ML"` gives its numbers.
-mgcv's other extended families (`betar()`, `ocat()`, `scat()`, `ziP()`,
-`cox.ph()` and the like) have no such row. mgcv reports only an adjusted
-\\R^2\\: it is the `"adj_r2"` row of a GAM, shown on request, in a table
-of GAMs or beside an [`lm()`](https://rdrr.io/r/stats/lm.html). The
-`"r2"` row of a GAM is dashed beside other models, and refused for a
-table of GAMs.
-
-The smooth terms of a GAM form a `Smooth terms (edf)` block below its
-parametric coefficients, one row per term, labeled as `summary.gam()`
-labels it (`s(age)`, `te(bmi,ped)`, `s(age):sexF`). The B column carries
-the effective degrees of freedom and the p column the p-value of mgcv's
-approximate test of the term. The SE, CI and statistic cells are dashed:
-an edf has no standard error, and the chi-square or F of the test has no
-place under a t or z header. `exponentiate` leaves the edf as it is, and
-no star marks it. Under a robust `vcov` the p-value is dashed too, since
-mgcv's test rests on its own covariance matrix, and the note says so.
-`tidy()` and `output = "long"` carry the rows with
-`estimate_type = "edf"`, the reference df in `df` and the test in
-`statistic` and `p.value`.
+  is the \\R^2\\ of [`lm()`](https://rdrr.io/r/stats/lm.html). The rows
+  of a GAM are described in
+  [table_regression_gam](https://amaltawfik.github.io/spicy/reference/table_regression_gam.md).
 
 The intercept-only model keeps the offset and the weights of the fitted
 model. For a
@@ -2026,61 +1922,23 @@ the same distribution. Where they are not, an "AME inference" sentence
 gives theirs, printed only with an `ame_p`, `ame_ci` or `ame_df` column,
 or with stars beside `ame`. In a table of several models, a sentence
 that holds for some of them only opens with their names ("Model 1:
-P-values: ..."). An [`rms::Glm`](https://rdrr.io/pkg/rms/man/Glm.html)
-with an estimated dispersion keeps the z test rms gives it, where its
-`glm` twin is tested on t.
+P-values: ...").
 
-Inferential regimes for `lm` / `glm` (B and AME share the same regime):
-
-- `classical`, `HC*` -\> t with `df.residual` (`lm`). For `glm`, the
-  test [`summary()`](https://rdrr.io/r/base/summary.html) of the model
-  reports: t on the residual degrees of freedom when the dispersion is
-  estimated (gaussian, Gamma, inverse Gaussian, Tweedie,
-  `negative.binomial(theta)` and the quasi families), z otherwise
-  (binomial, Poisson,
-  [`MASS::glm.nb`](https://rdrr.io/pkg/MASS/man/glm.nb.html)).
-
-- `bootstrap`, `jackknife` -\> z asymptotic.
-
-- `CR0`-`CR3` -\> t with **Satterthwaite-corrected df** (B via
-  [`clubSandwich::coef_test()`](http://jepusto.github.io/clubSandwich/reference/coef_test.md);
-  Pustejovsky & Tipton 2018). The AME of an `lm` is a linear contrast of
-  the coefficients whatever the formula
-  ([`poly()`](https://rdrr.io/r/stats/poly.html),
-  [`I()`](https://rdrr.io/r/base/AsIs.html),
-  [`log()`](https://rdrr.io/r/base/Log.html),
-  [`splines::ns()`](https://rdrr.io/r/splines/ns.html) and interactions
-  included), tested by
-  [`clubSandwich::linear_contrast()`](http://jepusto.github.io/clubSandwich/reference/linear_contrast.md)
-  with its own Satterthwaite df. The AME of a `glm` is computed by
-  marginaleffects under the same variance, and each row is the
-  delta-method contrast of the coefficients (the Jacobian of the AME,
-  from which marginaleffects computes the SE), tested by
-  [`clubSandwich::linear_contrast()`](http://jepusto.github.io/clubSandwich/reference/linear_contrast.md)
-  with its own Satterthwaite df, whatever the formula. A row whose df
-  cannot be computed falls back to z, with a warning. The df differ from
-  one row to the next: `show_columns = "df"` prints them in a column.
-
-`df` replaces these regimes, for the B and the AME rows alike:
-`df = Inf` tests the AME of a `glm` under `"CR1"` on z, as Stata's
-`margins` does after `logistic, vce(cluster)`. For other classes the
-t-vs-z axis follows the estimator's native reference distribution (e.g.
-`glmmTMB`, survival, ordinal, `betareg`, `mlogit` use z; `lm`, `lme`,
-`lmer`, [`rms::ols`](https://rdrr.io/pkg/rms/man/ols.html) use t).
+The distribution of the tests of `lm` fits is in
+[table_regression_lm](https://amaltawfik.github.io/spicy/reference/table_regression_lm.md),
+that of `glm` fits in
+[table_regression_glm](https://amaltawfik.github.io/spicy/reference/table_regression_glm.md),
+both for the coefficients and the AME. `df` replaces it, for the B and
+the AME rows alike. For other classes the t-vs-z axis follows the
+estimator's native reference distribution (e.g. `glmmTMB`, survival,
+ordinal, `betareg`, `mlogit` use z; `lm`, `lme`, `lmer`,
+[`rms::ols`](https://rdrr.io/pkg/rms/man/ols.html) use t).
 
 A single [`nnet::multinom`](https://rdrr.io/pkg/nnet/man/multinom.html)
 model sets its outcome categories as column groups; see
-[table_regression_categorical](https://amaltawfik.github.io/spicy/reference/table_regression_categorical.md).
-A single sample-selection model
-([`sampleSelection::selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html),
-`heckit()`, `treatReg()`) sets its two equations as column groups,
-"Outcome" then "Selection", in the language of the table, with its
-`Error terms`, n and AIC under the first. Beside a model of another
-class, each selection model keeps its two groups (`Heckman: Outcome`,
-`Heckman: Selection`), whose rows align by term with the other models.
-In a table of selection models only, or under `nested = TRUE`, each term
-has a `selection` and an `outcome` row; see
-[table_regression_models](https://amaltawfik.github.io/spicy/reference/table_regression_models.md).
+[table_regression_multinomial](https://amaltawfik.github.io/spicy/reference/table_regression_multinomial.md).
+A sample-selection model sets its two equations as column groups; see
+[table_regression_tobit](https://amaltawfik.github.io/spicy/reference/table_regression_tobit.md).
 
 ### Robust SE availability by model class
 
@@ -2093,52 +1951,52 @@ accepts, the `vcov` column of
 |  |  |  |
 |----|----|----|
 | Family | Class | vcov |
-| Linear and generalized linear | `lm` | classical, HC0-HC5, CR0-CR3, CR1S, bootstrap, jackknife |
-| Linear and generalized linear | `glm` | classical, HC0-HC5, CR0-CR3, bootstrap, jackknife |
-| Linear and generalized linear | `negbin` | classical, HC0-HC5, CR0-CR3, bootstrap, jackknife |
-| Linear and generalized linear | `brglmFit` | classical |
-| Linear and generalized linear | `logistf` | classical |
-| Linear and generalized linear | `flic` | classical |
-| Linear and generalized linear | `flac` | classical |
-| Linear and generalized linear | `rlm` | classical |
-| Linear and generalized linear | `lmrob` | classical |
-| Linear and generalized linear | `glmrob` | classical |
-| Linear and generalized linear | `nls` | classical |
-| Robust, IV, quantile, panel | `lm_robust` | classical (the fit's own) |
-| Robust, IV, quantile, panel | `iv_robust` | classical (the fit's own) |
-| Robust, IV, quantile, panel | `ivreg` | classical, HC0, HC1, CR0-CR3, CR1S |
-| Robust, IV, quantile, panel | `tobit` | classical, CR1 |
-| Robust, IV, quantile, panel | `rq` | classical (= nid), nid, iid, ker, rank, bootstrap |
-| Robust, IV, quantile, panel | `fixest` | classical (the fit's own) |
-| Robust, IV, quantile, panel | `plm` | classical, CR0-CR3, CR1S (classical only for a between model or a model with random individual and time effects, no CR2 or CR3 for an IV fit, no CR0, CR1, CR2 or CR3 for a weighted within fit) |
+| Linear | `lm` | classical, HC0-HC5, CR0-CR3, CR1S, bootstrap, jackknife |
+| Linear | `rlm` | classical |
+| Linear | `lmrob` | classical |
+| Linear | `ols` | classical, CR0 (classical only without x = TRUE, y = TRUE) |
+| Linear | `lm_robust` | classical (the fit's own) |
+| Generalized linear | `glm` | classical, HC0-HC5, CR0-CR3, bootstrap, jackknife |
+| Generalized linear | `negbin` | classical, HC0-HC5, CR0-CR3, bootstrap, jackknife |
+| Generalized linear | `brglmFit` | classical |
+| Generalized linear | `logistf` | classical |
+| Generalized linear | `flic` | classical |
+| Generalized linear | `flac` | classical |
+| Generalized linear | `glmrob` | classical |
+| Generalized linear | `Glm` | classical, CR0 (classical only without x = TRUE, y = TRUE) |
+| Generalized linear | `lrm` | classical, CR0 (classical only without x = TRUE, y = TRUE) |
 | Mixed effects | `lmerMod` | classical, CR0-CR3, kenward-roger (no kenward-roger for a fit by ML, with weights or with a structured covariance) |
 | Mixed effects | `glmerMod` | classical |
 | Mixed effects | `glmmTMB` | classical, CR0, CR1 (classical only for REML or the ordinal family) |
 | Mixed effects | `lme` | classical, CR0-CR3 (classical only with contrasts other than the session's) |
 | Mixed effects | `gls` | classical |
 | Mixed effects | `mmrm` | classical (the fit's own) |
+| Population-averaged (GEE) | `geeglm` | classical (the fit's own) |
 | Ordinal | `polr` | classical, CR1 |
 | Ordinal | `clm` | classical, CR1 (classical only with scale or nominal terms) |
 | Ordinal | `clmm` | classical |
-| Categorical | `multinom` | classical, CR1 |
-| Categorical | `mblogit` | classical |
-| Categorical | `mlogit` | classical, CR1 |
+| Multinomial | `multinom` | classical, CR1 |
+| Multinomial | `mblogit` | classical |
+| Multinomial | `mlogit` | classical, CR1 |
 | Counts, two-part | `zeroinfl` | classical, CR1 (classical only for a negative-binomial part) |
 | Counts, two-part | `hurdle` | classical, CR1 (classical only for a negative-binomial part) |
 | Survival | `coxph` | classical, CR0 |
 | Survival | `survreg` | classical, CR1 |
 | Survival | `cph` | classical, CR0 (classical only without x = TRUE, y = TRUE) |
 | Survival | `flexsurvreg` | classical |
+| Instrumental variables | `ivreg` | classical, HC0, HC1, CR0-CR3, CR1S |
+| Instrumental variables | `iv_robust` | classical (the fit's own) |
+| Quantile | `rq` | classical (= nid), nid, iid, ker, rank, bootstrap |
+| Panel, fixed effects | `fixest` | classical (the fit's own) |
+| Panel, fixed effects | `plm` | classical, CR0-CR3, CR1S (classical only for a between model or a model with random individual and time effects, no CR2 or CR3 for an IV fit, no CR0, CR1, CR2 or CR3 for a weighted within fit) |
+| Tobit, selection | `tobit` | classical, CR1 |
+| Tobit, selection | `selection` | classical |
+| Additive | `gam` | classical, CR1 (classical only for an mgcv extended family other than nb) |
+| Beta regression | `betareg` | classical, CR1 |
+| Nonlinear | `nls` | classical |
 | Survey-weighted | `svyglm` | classical (design-based) |
 | Survey-weighted | `svyolr` | classical (design-based) |
 | Survey-weighted | `svycoxph` | classical (design-based) |
-| Population-averaged (GEE) | `geeglm` | classical (the fit's own) |
-| Additive, proportions, selection | `gam` | classical, CR1 (classical only for an mgcv extended family other than nb) |
-| Additive, proportions, selection | `betareg` | classical, CR1 |
-| Additive, proportions, selection | `selection` | classical |
-| rms | `ols` | classical, CR0 (classical only without x = TRUE, y = TRUE) |
-| rms | `lrm` | classical, CR0 (classical only without x = TRUE, y = TRUE) |
-| rms | `Glm` | classical, CR0 (classical only without x = TRUE, y = TRUE) |
 | Bayesian | `stanreg` | classical (the posterior) |
 | Bayesian | `brmsfit` | classical (the posterior) |
 
@@ -2147,37 +2005,19 @@ carries for the classes marked so: `estimatr` and `fixest` fits keep the
 estimator they were computed with, a GEE fit its own sandwich, a survey
 fit its design-based variance, a Bayesian fit its posterior. Why the
 other tokens are refused, and the backend of each class, is on the page
-of its family (see *Pages by model family*); for `lm`, `glm`, GEE,
-`gam`, `betareg` and the `rms` fits, it is below.
+of its family (see *Pages by model family*). `"CR1S"`, the convention of
+Stata's `regress, vce(cluster)`, is described in
+[table_regression_lm](https://amaltawfik.github.io/spicy/reference/table_regression_lm.md),
+and the sandwich of a
+[`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html) fit in
+[table_regression_glm](https://amaltawfik.github.io/spicy/reference/table_regression_glm.md).
 
-`lm` also takes `"CR1S"`, the full Stata `regress, vce(cluster)`
-convention: the CR1S small-sample scaling (equal to
-[`sandwich::vcovCL()`](https://zeileis.codeberg.page/sandwich/reference/vcovCL.html)
-with `type = "HC1"`) with `t(G - 1)` inference, `G` the number of
-clusters, for the coefficients and the AME alike. Use it to reproduce
-Stata tables; `"CR2"` (Bell-McCaffrey, Satterthwaite df) remains the
-recommended modern choice.
-[`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html) takes it too
-(see
-[table_regression_robust](https://amaltawfik.github.io/spicy/reference/table_regression_robust.md)).
-`"CR1S"` is refused for `glm` with an explanation: Stata's ML commands
-use a different convention (`G/(G-1)` scaling, z), so the label would
-not match Stata output there. For
-[`MASS::glm.nb`](https://rdrr.io/pkg/MASS/man/glm.nb.html), the sandwich
-holds theta at its estimate, so robust standard errors can differ by a
-few percent from software that includes the score of theta.
-
-A GEE fit
-([`geepack::geeglm`](https://rdrr.io/pkg/geepack/man/geeglm.html)) is
-robust by construction: the fit's own sandwich (or jackknife) standard
-errors, chosen by geeglm's `std.err =` option and clustered on its
-`id =`, are the displayed inference. `HC*`, `CR*` and `cluster` are
-refused with a pointer to those fit options. An
-[`mmrm::mmrm()`](https://openpharma.github.io/mmrm/latest-tag/reference/mmrm.html)
-fit keeps the variance it was fitted with in the same way: its empirical
-variances (CR0, CR2, CR3 by subject) are chosen by the `vcov` argument
-of `mmrm()`, and `HC*`, `CR*` and `cluster` are refused with the refit
-to run.
+A fit that carries its own robust variance refuses `HC*`, `CR*` and
+`cluster`, with a pointer to the options of the fit or the refit to run:
+[table_regression_gee](https://amaltawfik.github.io/spicy/reference/table_regression_gee.md)
+for `geeglm()`,
+[table_regression_mixed](https://amaltawfik.github.io/spicy/reference/table_regression_mixed.md)
+for `mmrm()`.
 
 Cluster-robust backends differ by class but are each cross-validated to
 the field-standard oracle: `lm`/`glm`/`lmer`/`lme`/`ivreg` use
@@ -2187,22 +2027,17 @@ clubSandwich (CR2 = Bell-McCaffrey, with Satterthwaite df);
 `survreg`/`tobit`/`gam`/`polr`/`clm`/`betareg`/`mlogit`/`multinom` and
 the Poisson and geometric `pscl` two-part fits use
 [`sandwich::vcovCL()`](https://zeileis.codeberg.page/sandwich/reference/vcovCL.html).
-For `gam`/`bam`, spicy forms the sandwich itself, from the GLM score and
-the penalized covariance of the fit, and lets `vcovCL()` do only the
-clustering arithmetic: the sandwich methods for these fits are wrong for
-a free dispersion, a non-canonical link and a non-Gaussian `bam()`.
-Extended families other than `nb()` (`betar`, `ocat`, `scat`, `tw`, ...)
-have another score and are refused. For all of these `vcovCL()` classes,
-the one estimator is CR1, requested as `"CR1"`; the other `CR*` tokens
-are refused rather than mapped. `rms` fits use
-[`rms::robcov()`](https://rdrr.io/pkg/rms/man/robcov.html) (which needs
-the fit's `x = TRUE, y = TRUE`). The Lin-Wei and `robcov()` sandwiches
-have no small-sample factor: their one estimator is requested as
-`"CR0"`, and the other `CR*` tokens are refused rather than mapped. A
-fit already passed through `robcov()` keeps its variance, which the note
-names; for an `ols` it says "sandwich" rather than "Huber", because the
-fit does not record whether `robcov()` used Huber's or Efron's method.
-`glmmTMB` fits use
+The sandwich of a GAM is described in
+[table_regression_gam](https://amaltawfik.github.io/spicy/reference/table_regression_gam.md).
+For all of these `vcovCL()` classes, the one estimator is CR1, requested
+as `"CR1"`; the other `CR*` tokens are refused rather than mapped. `rms`
+fits use [`rms::robcov()`](https://rdrr.io/pkg/rms/man/robcov.html); see
+[table_regression_lm](https://amaltawfik.github.io/spicy/reference/table_regression_lm.md)
+for `ols`,
+[table_regression_glm](https://amaltawfik.github.io/spicy/reference/table_regression_glm.md)
+for `Glm` and `lrm`, and
+[table_regression_survival](https://amaltawfik.github.io/spicy/reference/table_regression_survival.md)
+for `cph`. `glmmTMB` fits use
 [`glmmTMB::sandwich()`](https://rdrr.io/pkg/glmmTMB/man/sandwich.html)
 (see
 [table_regression_mixed](https://amaltawfik.github.io/spicy/reference/table_regression_mixed.md)).
@@ -2270,7 +2105,7 @@ cells:
   [table_regression_mixed](https://amaltawfik.github.io/spicy/reference/table_regression_mixed.md).
 
 - *Two `fixest` fits that absorbed different fixed effects*; see
-  [table_regression_robust](https://amaltawfik.github.io/spicy/reference/table_regression_robust.md).
+  [table_regression_panel](https://amaltawfik.github.io/spicy/reference/table_regression_panel.md).
 
 - *Mixed-effects fits from different engines* (`lme4`, `glmmTMB`,
   [`nlme::lme`](https://rdrr.io/pkg/nlme/man/lme.html)); see
@@ -2290,18 +2125,17 @@ cells:
   the question.
 
 In the first three, `nested = FALSE` renders the models side by side
-instead. A hierarchy holding an
-[`rms::ols()`](https://rdrr.io/pkg/rms/man/ols.html) or
-[`rms::lrm()`](https://rdrr.io/pkg/rms/man/lrm.html) fit estimated with
-`penalty =` is rendered side by side, without change statistics and with
-a warning: neither the partial F nor the likelihood-ratio test is valid
-for penalized estimates.
+instead. A hierarchy that holds a penalized `rms` fit has no change
+statistics; see
+[table_regression_lm](https://amaltawfik.github.io/spicy/reference/table_regression_lm.md)
+and
+[table_regression_glm](https://amaltawfik.github.io/spicy/reference/table_regression_glm.md).
 
 Default change tokens auto-injected when `show_fit_stats` is `NULL`:
 
-- All-lm ([`rms::ols`](https://rdrr.io/pkg/rms/man/ols.html) and `nls`
-  included): `c("r2_change", "f_change", "p_change")` (APA hierarchical
-  regression standard).
+- All-lm ([`rms::ols`](https://rdrr.io/pkg/rms/man/ols.html) included):
+  `c("r2_change", "f_change", "p_change")` (APA hierarchical regression
+  standard); without the first for `nls`, which has no \\R^2\\.
 
 - All-glm: `c("lrt_change", "p_change")` (Hosmer, Lemeshow & Sturdivant
   2013 Section 2.4; Long & Freese 2014 Section 3.2.4).
@@ -2395,11 +2229,10 @@ coefficient tests:
 \\\Delta R^2\\, the information criteria and the deviance change do not
 depend on the vcov and are unchanged, and a `vcov` list tests each pair
 with the current model's estimator. The previous model's coefficients
-must all appear, under the same names, in the current one, and a smooth
-term added to a `gam` under a robust `vcov` is refused
-(`spicy_invalid_input` in both cases). `rq` keeps `anova.rq()`'s test
-under `"nid"`, its default, and under `"rank"`, which yields no matrix.
-A Wald test of many constraints in a small sample is liberal: on 219
+must all appear, under the same names, in the current one
+(`spicy_invalid_input` otherwise). `rq` keeps `anova.rq()`'s test under
+`"nid"`, its default, and under `"rank"`, which yields no matrix. A Wald
+test of many constraints in a small sample is liberal: on 219
 observations, a block of 19 predictors gave F(19, 178) = 6.91
 classically and 9.06 as a Wald HC3 test. The HTZ correction under
 `"CR0"`-`"CR3"` mitigates it.
@@ -2692,14 +2525,6 @@ multiple regression / correlation analysis for the behavioral sciences*
 Davison, A.C. & Hinkley, D.V. (1997). *Bootstrap methods and their
 application*. Cambridge University Press.
 
-Ferrari, S. & Cribari-Neto, F. (2004). Beta regression for modelling
-rates and proportions. *Journal of Applied Statistics*, 31(7), 799-815.
-[doi:10.1080/0266476042000214501](https://doi.org/10.1080/0266476042000214501)
-
-Firth, D. (1993). Bias reduction of maximum likelihood estimates.
-*Biometrika*, 80(1), 27-38.
-[doi:10.1093/biomet/80.1.27](https://doi.org/10.1093/biomet/80.1.27)
-
 Fitzmaurice, G.M., Laird, N.M. & Ware, J.H. (2011). *Applied
 longitudinal analysis* (2nd ed.). Wiley.
 
@@ -2728,10 +2553,6 @@ Greenland, S. (2017). For and against methodologies: Some perspectives
 on recent causal and statistical inference debates. *European Journal of
 Epidemiology*, 32(1), 3-20.
 [doi:10.1007/s10654-017-0230-6](https://doi.org/10.1007/s10654-017-0230-6)
-
-Heinze, G. & Schemper, M. (2002). A solution to the problem of
-separation in logistic regression. *Statistics in Medicine*, 21(16),
-2409-2419. [doi:10.1002/sim.1047](https://doi.org/10.1002/sim.1047)
 
 Hemmert, G.A.J., Schons, L.M., Wieseke, J., & Schimmelpfennig, H.
 (2018). Log-likelihood-based pseudo-\\R^2\\ in logistic regression:
@@ -2786,23 +2607,9 @@ Nagelkerke, N.J.D. (1991). A note on a general definition of the
 coefficient of determination. *Biometrika*, 78(3), 691-692.
 [doi:10.1093/biomet/78.3.691](https://doi.org/10.1093/biomet/78.3.691)
 
-Pan, W. (2001). Akaike's information criterion in generalized estimating
-equations. *Biometrics*, 57(1), 120-125.
-[doi:10.1111/j.0006-341X.2001.00120.x](https://doi.org/10.1111/j.0006-341X.2001.00120.x)
-
 Prentice, R.L. & Gloeckler, L.A. (1978). Regression analysis of grouped
 survival data with application to breast cancer data. *Biometrics*,
 34(1), 57. [doi:10.2307/2529588](https://doi.org/10.2307/2529588)
-
-Puhr, R., Heinze, G., Nold, M., Lusa, L. & Geroldinger, A. (2017).
-Firth's logistic regression with rare events: Accurate effect estimates
-and predictions? *Statistics in Medicine*, 36(14), 2302-2317.
-[doi:10.1002/sim.7273](https://doi.org/10.1002/sim.7273)
-
-Pustejovsky, J.E. & Tipton, E. (2018). Small-sample methods for
-cluster-robust variance estimation and hypothesis testing in fixed
-effects models. *Journal of Business & Economic Statistics*, 36(4),
-672-683.
 
 Reiter, J.P. (2007). Small-sample degrees of freedom for multi-component
 significance tests with multiple imputation for missing data.

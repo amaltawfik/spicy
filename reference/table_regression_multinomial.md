@@ -1,17 +1,19 @@
-# Categorical (multinomial) models in table_regression()
+# Multinomial models in table_regression()
 
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
 reads the baseline-category logit models of
-[`nnet::multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html) and the
-discrete-choice models of
-[`mlogit::mlogit()`](https://rdrr.io/pkg/mlogit/man/mlogit.html). A
-single `multinom` fit sets predictors as rows and one column group per
-non-reference outcome category, so the effect of a predictor can be
-compared across equations along its row. An `mlogit` fit renders
-per-alternative rows in two segments: the alternative-invariant
-coefficients, then one section per non-reference alternative. Under
-`exponentiate = TRUE` both give odds ratios against the reference
-outcome or alternative.
+[`nnet::multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html) and
+[`mclogit::mblogit()`](https://melff.github.io/mclogit/reference/mblogit.html)
+and the discrete-choice models of
+[`mlogit::mlogit()`](https://rdrr.io/pkg/mlogit/man/mlogit.html). An
+`mblogit` fit without random effects is the model of `multinom()`, and
+its table has the same layout. A single `multinom` or `mblogit` fit sets
+predictors as rows and one column group per non-reference outcome
+category, so the effect of a predictor can be compared across equations
+along its row. An `mlogit` fit renders per-alternative rows in two
+segments: the alternative-invariant coefficients, then one section per
+non-reference alternative. Under `exponentiate = TRUE` the three classes
+give odds ratios against the reference outcome or alternative.
 
 ## Usage
 
@@ -26,7 +28,7 @@ outcome or alternative.
 This family has no argument of its own. The other arguments are
 documented in
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md);
-the values they take for categorical models are listed below.
+the values they take for multinomial models are listed below.
 
 ## Engines
 
@@ -42,25 +44,26 @@ AME: whether the average-marginal-effects columns are available;
 `exponentiate = TRUE` gives. Blocks: how the class lays out its
 coefficient rows. vcov: the values of `vcov` the class accepts. The same
 rows are returned by
-`subset(table_regression_models(), family == "Categorical")`.
+`subset(table_regression_models(), family == "Multinomial")`.
 
 ## What the table shows
 
-**A single `multinom` model.** Predictors as rows, one column group per
-non-reference outcome category (spanner = category name). The note
-`Reference outcome: <level>.` names the base category (Stata's "base
-outcome" line), and `outcome_labels` relabels the spanners (e.g.
-`"Student vs Employed"`). The fit statistics print once, under the first
-group. When per-category AMEs are requested, the reference category
-appears as a last, AME-only group: its coefficient cells are empty,
-since the reference has no equation, and its AMEs complete the zero sum
-across categories. The default `show_columns` compacts to B, SE and p as
-for several models; request atomic tokens to restore the intervals.
+**A single `multinom` or `mblogit` model.** Predictors as rows, one
+column group per non-reference outcome category (spanner = category
+name). The note `Reference outcome: <level>.` names the base category
+(Stata's "base outcome" line), and `outcome_labels` relabels the
+spanners (e.g. `"Student vs Employed"`). The fit statistics print once,
+under the first group. When per-category AMEs are requested, the
+reference category appears as a last, AME-only group: its coefficient
+cells are empty, since the reference has no equation, and its AMEs
+complete the zero sum across categories. The default `show_columns`
+compacts to B, SE and p as for several models; request atomic tokens to
+restore the intervals.
 
-**Several `multinom` models, or `nested = TRUE`.** One row per
-(category, predictor) pair: categories within models would need two
-spanner levels. `tidy()` and `output = "long"` always return the long
-form (`"<category>: <term>"` rows), whatever the display;
+**Several of these models, or `nested = TRUE`.** One row per (category,
+predictor) pair: categories within models would need two spanner levels.
+`tidy()` and `output = "long"` always return the long form
+(`"<category>: <term>"` rows), whatever the display;
 [`as_structured()`](https://amaltawfik.github.io/spicy/reference/as_structured.md)
 and `output = "data.frame"` follow the displayed table (one column set
 per category), as they do for every other layout.
@@ -86,17 +89,17 @@ choice situations, not the rows of the long-format data.
 
 - `show_columns`:
 
-  The AME tokens give one effect per outcome category for `multinom`.
-  They are refused for `mlogit`: marginaleffects computes predictions
-  but not slopes for its one-row-per-choice data structure.
+  The AME tokens give one effect per outcome category for `multinom` and
+  `mblogit`. They are refused for `mlogit`: marginaleffects computes
+  predictions but not slopes for its one-row-per-choice data structure.
 
 - `outcome_labels`:
 
-  For a single `multinom` model, the labels of the category spanners:
-  one per non-reference outcome category, unique, in model order. The
-  AME-only group of the reference category, when shown, keeps its own
-  name, and `FALSE` changes nothing, as there is no Outcome row to
-  remove.
+  For a single `multinom` or `mblogit` model, the labels of the category
+  spanners: one per non-reference outcome category, unique, in model
+  order. The AME-only group of the reference category, when shown, keeps
+  its own name, and `FALSE` changes nothing, as there is no Outcome row
+  to remove.
 
 - `model_labels`:
 
@@ -105,14 +108,15 @@ choice situations, not the rows of the long-format data.
 
 - `vcov`, `cluster`:
 
-  `"classical"` and `"CR1"` for both classes. `cluster` has one entry
-  per observation for `multinom` and one per choice situation for
-  `mlogit`. See *Standard errors, degrees of freedom and intervals*.
+  `"classical"` and `"CR1"` for `multinom` and `mlogit`, `"classical"`
+  only for `mblogit`. `cluster` has one entry per observation for
+  `multinom` and one per choice situation for `mlogit`. See *Standard
+  errors, degrees of freedom and intervals*.
 
 - `nested`:
 
-  `TRUE` compares nested `multinom` fits by likelihood-ratio test, the
-  convention of `anova.multinom()`.
+  `TRUE` compares nested `multinom` or `mblogit` fits by
+  likelihood-ratio test, the convention of `anova.multinom()`.
 
 - `ci_method`:
 
@@ -134,9 +138,10 @@ matrix.
 
 ## Fit statistics
 
-A `multinom` fit defaults to `c("nobs", "pseudo_r2_mcfadden", "aic")`,
-an `mlogit` fit to `c("nobs", "aic")`, its `n` counting choice
-situations. See *R-squared of glm and categorical models* in
+A `multinom` or an `mblogit` fit defaults to
+`c("nobs", "pseudo_r2_mcfadden", "aic")`, an `mlogit` fit to
+`c("nobs", "aic")`, its `n` counting choice situations. See *R-squared
+of glm and categorical models* in
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
 
 ## What is refused, and why
@@ -150,12 +155,21 @@ situations. See *R-squared of glm and categorical models* in
   score structure.
 
 - `"CR0"`, `"CR2"`, `"CR3"`, `"bootstrap"` and `"jackknife"`: `"CR1"` is
-  the one robust estimator of these classes.
+  the one robust estimator of `multinom` and `mlogit`.
+
+- Every `vcov` other than `"classical"` for `mblogit`, for which
+  sandwich has no estimating functions.
+  [`nnet::multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html) fits
+  the same model and takes `"CR1"`.
+
+- An `mblogit()` fit with random effects or with an estimated dispersion
+  (`dispersion =`), and the conditional logit models of
+  [`mclogit::mclogit()`](https://melff.github.io/mclogit/reference/mclogit.html).
 
 - The AME columns for `mlogit` (see `show_columns` above).
 
-- `model_labels` for a single `multinom` model, `ci_method = "profile"`
-  and `standardized`.
+- `model_labels` for a single `multinom` or `mblogit` model,
+  `ci_method = "profile"` and `standardized`.
 
 ## References
 

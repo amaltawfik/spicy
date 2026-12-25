@@ -441,6 +441,21 @@ averaged over its random effects.
 
 #### Regression tables: rows and machine outputs
 
+- The `family` column of
+  [`table_regression_models()`](https://amaltawfik.github.io/spicy/reference/table_regression_models.md)
+  names each family after its model:
+
+  - `"Linear and generalized linear"` is split into `"Linear"`,
+    `"Generalized linear"`, and `"Nonlinear"`.
+  - `"Categorical"` is now `"Multinomial"`.
+  - `"Robust, IV, quantile, panel"` is split into
+    `"Instrumental variables"`, `"Quantile"`, `"Panel, fixed effects"`,
+    and `"Tobit, selection"`, and `lm_robust` is under `"Linear"`.
+  - `"Additive, proportions, selection"` is split into `"Additive"` and
+    `"Beta regression"`.
+  - `"rms"` is gone: `ols` is under `"Linear"`, `Glm` and `lrm` under
+    `"Generalized linear"`.
+
 - A transformed outcome is named as the formula writes it, for every
   model class: the title, the “Outcome” row, and the `outcome` column of
   [`tidy()`](https://generics.r-lib.org/reference/tidy.html) and
@@ -1015,9 +1030,11 @@ output may still change.
   gains the columns `vcov`, `df`, `ame_re`, `fit_stats_default`, and
   `fit_stats`: what each class accepts and shows by default.
 
-- Each family of models has its help page
-  ([`?table_regression_mixed`](https://amaltawfik.github.io/spicy/reference/table_regression_mixed.md),
-  …), the tokens of `show_columns` and `show_fit_stats` have
+- Each family of models has its help page, named after the model
+  ([`?table_regression_lm`](https://amaltawfik.github.io/spicy/reference/table_regression_lm.md),
+  [`?table_regression_glm`](https://amaltawfik.github.io/spicy/reference/table_regression_glm.md),
+  [`?table_regression_mixed`](https://amaltawfik.github.io/spicy/reference/table_regression_mixed.md),
+  …). The tokens of `show_columns` and `show_fit_stats` have
   [`?table_regression_tokens`](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md),
   and the site has four new articles.
 
@@ -1682,6 +1699,9 @@ output may still change.
 - An lme4 model whose nested grouping, `(1 | school/class)`, is given by
   numeric columns no longer shows the warning “numerical expression has
   … elements”.
+
+- The table of an lme4 model no longer shows warnings that come from
+  merDeriv when that package is loaded in the session.
 
 - A Poisson or negative-binomial mixed model with an offset:
 

@@ -1117,7 +1117,7 @@ table_regression(iv, vcov = "HC3")
 #> Error in `table_regression()`:
 #> ! `vcov = "HC3"` is not available for `ivreg` models.
 #> ℹ HC2-HC5 weight each residual by a leverage, which two-stage least squares does not define uniquely: `AER::ivreg()` and `estimatr::iv_robust()` use different hat values. For the second, refit with `estimatr::iv_robust(..., se_type = "HC2")` or `se_type = "HC3"`.
-#> ℹ This class supports: classical, HC0, HC1, CR0, CR1, CR2, CR3, CR1S. See ?table_regression_robust.
+#> ℹ This class supports: classical, HC0, HC1, CR0, CR1, CR2, CR3, CR1S. See ?table_regression_iv.
 ```
 
 ## Censored outcomes: tobit
