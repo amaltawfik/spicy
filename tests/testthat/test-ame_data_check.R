@@ -985,3 +985,52 @@ test_that("a dynlm fitted on series reads its rows by position", {
   expect_true("v" %in% out$term)
   expect_false(any(out$estimate_type == "ame" & is.finite(out$estimate)))
 })
+
+test_that("the AME of a Bayesian fit is taken on the data the fit stores", {
+  skip_on_cran()
+  skip_if_no_adc()
+  skip_if_not_installed("marginaleffects", "1.0.0")
+  # The parts of an rstanarm fit the function reads.
+  as_stan <- function(fit, data) {
+    fit$data <- data
+    class(fit) <- c("stanreg", "glm", "lm")
+    fit
+  }
+  d <- adc_data()
+  d$y[3] <- NA
+  own <- d
+  fit <- as_stan(glm(y ~ log(z) + w, data = d), d)
+  d$z <- d$z + 50
+  held <- attr(.bayes_on_own_data(fit), "marginaleffects_modeldata")
+  expect_equal(held$z, own$z[-3L])
+  # A variable outside the stored data, or no data: left as it came.
+  z2 <- own$z
+  out <- as_stan(glm(y ~ z2 + w, data = own), own)
+  expect_null(attr(.bayes_on_own_data(out), "marginaleffects_modeldata"))
+  out <- as_stan(glm(y ~ log(z) + w, data = own), environment())
+  expect_null(attr(.bayes_on_own_data(out), "marginaleffects_modeldata"))
+})
+
+test_that("a Bayesian fit whose data were replaced keeps its AME", {
+  skip_on_cran()
+  skip_if_no_adc()
+  skip_if_not_installed("marginaleffects", "1.0.0")
+  skip_if_not_installed("rstanarm")
+  skip_if_not_installed("collapse")
+  .skip_unless_local_stan()
+  d <- adc_data(60)
+  suppressWarnings(capture.output(
+    fit <- rstanarm::stan_glm(
+      y ~ log(z) + w,
+      data = d,
+      chains = 1,
+      iter = 300,
+      seed = 1,
+      refresh = 0
+    )
+  ))
+  before <- adc_run(fit)$ame
+  expect_length(before, 2L)
+  d$z <- d$z + 50
+  expect_equal(adc_run(fit)$ame, before, tolerance = 1e-10)
+})

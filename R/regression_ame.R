@@ -3023,6 +3023,7 @@ extract_ame_glm <- function(
     # Bayesian fits: draws-native summaries under the table's own
     # conventions (median / MAD SD / ETI-or-HDI; no statistic, no p).
     # The shared row-mapping below consumes the same column shape.
+    fit <- .bayes_on_own_data(fit)
     ame_table <- .compute_bayes_ame_table(
       fit,
       ci_level,
@@ -3543,6 +3544,32 @@ extract_ame_glm <- function(
     out$per_trial <- 1 / .wtd_mean(bw$trials, lik)
   }
   out
+}
+
+# A stanreg or brmsfit with the data it stores, on the rows it used, for
+# marginaleffects to read: insight looks the data up by the name in the
+# call, which may hold another data set by then. Left as it is when a
+# variable of the formula stands outside the stored data.
+.bayes_on_own_data <- function(fit) {
+  rn <- tryCatch(rownames(stats::model.frame(fit)), error = function(e) NULL)
+  d <- fit$data
+  i <- if (is.data.frame(d)) match(rn, rownames(d))
+  if (
+    length(i) == 0L ||
+      anyNA(i) ||
+      utils::packageVersion("marginaleffects") < "1.0.0"
+  ) {
+    return(fit)
+  }
+  outside <- lapply(
+    setdiff(.ame_predictors(fit), names(d)),
+    get0,
+    envir = .ame_formula_env(fit) %||% emptyenv()
+  )
+  if (any(vapply(outside, NROW, 1L) >= length(i))) {
+    return(fit)
+  }
+  marginaleffects::set_modeldata(fit, d[i, , drop = FALSE])
 }
 
 # Draws-native AME table for stanreg / brmsfit, in the marginaleffects
