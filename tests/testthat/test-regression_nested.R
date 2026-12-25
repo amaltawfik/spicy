@@ -2147,7 +2147,12 @@ test_that("nested = TRUE compares penalized fits by their coefficients", {
   g1 <- mgcv::gam(y ~ s(x, k = 20), data = d, method = "REML")
   g2 <- mgcv::gam(y ~ s(x, k = 20) + s(z), data = d, method = "REML")
   expect_lt(attr(logLik(g2), "df"), attr(logLik(g1), "df"))
-  expect_no_error(table_regression(list(g1, g2), nested = TRUE))
+  # The pair is not refused; it has no test, and says so.
+  expect_warning(
+    table_regression(list(g1, g2), nested = TRUE),
+    "effective degrees of freedom grow by -0.3",
+    class = "spicy_undefined_stat"
+  )
 })
 
 test_that("nested = TRUE is silent on a pair whose parameters cannot be counted", {

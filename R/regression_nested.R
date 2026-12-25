@@ -696,6 +696,14 @@ compute_nested_comparisons <- function(
       stats[[if (f_route) "f_change" else "lrt_change"]] <- NA_real_
       stats$p_change <- wald$p
     }
+    if (
+      is.null(wald) &&
+        is.na(stats$f_change) &&
+        is.na(stats$lrt_change) &&
+        !isTRUE(stats$warned)
+    ) {
+      warn_nested_no_test(fit_prev, fit_curr, k + k_offset)
+    }
     result[[k]] <- data.frame(
       comparison = sprintf(
         "Model %d vs Model %d",
@@ -1070,7 +1078,7 @@ compute_one_pair_lm <- function(fit_prev, fit_curr, k = NULL) {
   av <- nested_pair_anova(fit_prev, fit_curr)
   if (!usable_anova_table(av$value)) {
     warn_nested_pair_skipped(av$cnd, k)
-    return(na)
+    return(c(na, warned = TRUE))
   }
   av <- av$value
 
@@ -1798,7 +1806,7 @@ compute_one_pair_mixed <- function(fit_prev, fit_curr, k = NULL) {
 
   av <- nested_mixed_anova(fit_prev, fit_curr, k)
   if (is.null(av)) {
-    return(na)
+    return(c(na, warned = TRUE))
   }
 
   # Column names depend on engine + version. lme4 + glmmTMB return
@@ -1936,7 +1944,7 @@ compute_one_pair_rq <- function(fit_prev, fit_curr, k = NULL) {
     # nocov start -- anova.rq compares any two rq fits the validator lets
     # through (same tau, same rows).
     warn_nested_pair_skipped(av$cnd, k)
-    return(na)
+    return(c(na, warned = TRUE))
     # nocov end
   }
   aic_p <- tryCatch(stats::AIC(fit_prev), error = function(e) NA_real_)
@@ -2117,7 +2125,8 @@ rms_lrtest_stats <- function(fit_prev, fit_curr) {
 # The SIGNED likelihood-ratio change of a pair, 2 (l_curr - l_prev),
 # from the fits' own logLik() methods. NA when either likelihood is
 # unavailable. This is the quantity rms::lrtest() discards with abs();
-# rebuilding it is what tells an added predictor from a replaced one.
+# rebuilding it is what tells an added predictor from a replaced one, and
+# it names the reason of a pair without a test (warn_nested_no_test()).
 rms_signed_lr_change <- function(fit_prev, fit_curr) {
   ll_of <- function(fit) {
     ll <- tryCatch(
@@ -2540,10 +2549,72 @@ lrt_admissible <- function(stat, df_increase) {
   if (!is.finite(stat) || stat < 0) {
     return(FALSE)
   }
-  # The tolerance absorbs rounding, not a fractional increase:
-  # logLik.gam's df is a sum of edf, and one added parametric term can
-  # come out as 0.99999999999999778.
-  !(is.finite(df_increase) && df_increase < 1 - 1e-8)
+  # The tolerance absorbs the smoothing-parameter search, not a fractional
+  # increase: logLik.gam's df is a sum of edf, and one added parametric
+  # term beside a smooth that stays the same comes out a little under 1,
+  # by 1e-15 to 1e-4 under GCV and up to 1e-2 under REML (600 simulated
+  # pairs, 2026-12-25). A chi-square on 0.99 df has the p-value of 1 df to
+  # the second digit.
+  !(is.finite(df_increase) && df_increase < 1 - .NESTED_DF_TOL)
+}
+.NESTED_DF_TOL <- 0.01
+
+# The warning of a pair whose change test has no value: neither a partial
+# F nor a likelihood ratio, and no Wald test. The reason: a
+# parameter count that grows by less than one, or a log-likelihood that
+# goes down.
+warn_nested_no_test <- function(fit_prev, fit_curr, k) {
+  up <- loglik_df_increase(fit_prev, fit_curr)
+  change <- rms_signed_lr_change(fit_prev, fit_curr)
+  hint <- NULL
+  reason <- if (isTRUE(up < 1 - .NESTED_DF_TOL)) {
+    if (inherits(fit_curr, "gam")) {
+      hint <- paste0(
+        "The smoothness of a GAM is estimated anew in each model. The rows of Model ",
+        k + 1L,
+        " test each of its terms."
+      )
+    }
+    sprintf(
+      paste0(
+        "The %sdegrees of freedom grow by %s, less than the one of an added ",
+        "parameter."
+      ),
+      if (inherits(fit_curr, "gam")) "effective " else "",
+      format(round(up, 2L))
+    )
+  } else if (isTRUE(change < 0)) {
+    hint <- paste0(
+      "A larger model fits at least as well at its maximum: check that both ",
+      "fits reached theirs, and that the models are nested."
+    )
+    sprintf(
+      paste0(
+        "The log-likelihood of Model %d is lower than that of Model %d, so ",
+        "the likelihood ratio is negative (%s)."
+      ),
+      k + 1L,
+      k,
+      format(change, digits = 3L)
+    )
+  } else {
+    "The two fits give no finite test statistic."
+  }
+  spicy_warn(
+    c(
+      sprintf(
+        paste0(
+          "`nested = TRUE` has no change test of Model %d against Model %d; ",
+          "its statistic and p are left empty."
+        ),
+        k + 1L,
+        k
+      ),
+      "x" = reason,
+      "i" = hint
+    ),
+    class = "spicy_undefined_stat"
+  )
 }
 
 # AIC / BIC that survive a class without the method.

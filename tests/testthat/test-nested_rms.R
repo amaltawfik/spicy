@@ -187,7 +187,11 @@ test_that("a reversed pair is refused a statistic, not handed a positive one", {
     unname(rms::lrtest(p$lrm1, p$lrm2)$stats[["L.R. Chisq"]]),
     tolerance = 1e-12
   )
-  got <- compute_nested_comparisons(list(p$lrm2, p$lrm1))
+  expect_warning(
+    got <- compute_nested_comparisons(list(p$lrm2, p$lrm1)),
+    "degrees of freedom grow by -1",
+    class = "spicy_undefined_stat"
+  )
   expect_true(is.na(got$lrt_change[1L]))
   expect_true(is.na(got$p_change[1L]))
 })
@@ -227,7 +231,11 @@ test_that("a larger model that fits WORSE gets no chi-square (lrm)", {
   oracle <- rms::lrtest(small, bigger)$stats
   expect_equal(unname(oracle[["L.R. Chisq"]]), abs(signed), tolerance = 1e-8)
   expect_lt(rms_p_oracle(oracle), 0.001)
-  got <- compute_nested_comparisons(list(small, bigger))
+  expect_warning(
+    got <- compute_nested_comparisons(list(small, bigger)),
+    "log-likelihood of Model 2 is lower",
+    class = "spicy_undefined_stat"
+  )
   expect_true(is.na(got$lrt_change[1L]))
   expect_true(is.na(got$p_change[1L]))
   # DeltaAIC is still reported, and still says the model got worse.
@@ -240,7 +248,11 @@ test_that("a larger model that fits WORSE gets no chi-square (cph)", {
   bigger <- rms::cph(survival::Surv(time, event) ~ n1 + n2, data = d)
   expect_gt(spicy:::loglik_df_increase(small, bigger), 0)
   expect_lt(spicy:::rms_signed_lr_change(small, bigger), 0)
-  got <- compute_nested_comparisons(list(small, bigger))
+  expect_warning(
+    got <- compute_nested_comparisons(list(small, bigger)),
+    "log-likelihood of Model 2 is lower",
+    class = "spicy_undefined_stat"
+  )
   expect_true(is.na(got$lrt_change[1L]))
   expect_true(is.na(got$p_change[1L]))
 })
@@ -412,7 +424,10 @@ test_that("the public path relays that refusal without an internal name", {
 # responses is meaningless and must not become a chi-square.
 test_that("an rms pair of different responses gets no statistic", {
   p <- rms_pairs()
-  got <- compute_nested_comparisons(list(p$lrm1, p$ols2))
+  expect_warning(
+    got <- compute_nested_comparisons(list(p$lrm1, p$ols2)),
+    class = "spicy_undefined_stat"
+  )
   expect_true(is.na(got$lrt_change[1L]))
   expect_true(is.na(got$p_change[1L]))
   err <- expect_error(

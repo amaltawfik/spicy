@@ -120,6 +120,9 @@ test_that("a mixed pair whose engine refuses anova() reports NA, not a row", {
     "engine refuses this comparison",
     class = "spicy_fallback"
   )
+  # `warned`: compute_nested_comparisons() does not say it a second time.
+  expect_true(out$warned)
+  out$warned <- NULL
   expect_true(all(vapply(out, function(v) is.na(v), logical(1))))
   expect_setequal(names(out), names(real))
 })

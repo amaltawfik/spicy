@@ -726,9 +726,13 @@ test_that("the REML guard covers no-intercept nlme fits", {
   expect_identical(fixed_terms_key(m1), fixed_terms_key(m1_again))
   expect_false(identical(fixed_terms_key(m1), fixed_terms_key(m2)))
   # And a no-intercept REML pair with the SAME fixed effects is let
-  # through, exactly as the intercept case is.
+  # through, exactly as the intercept case is, and has no parameter to test.
   m2_same <- nlme::gls(follicles ~ sin(2 * pi * Time) - 1, data = d)
-  expect_no_error(compute_nested_comparisons(list(m1, m2_same)))
+  expect_warning(
+    compute_nested_comparisons(list(m1, m2_same)),
+    "degrees of freedom grow by 0",
+    class = "spicy_undefined_stat"
+  )
 })
 
 
@@ -862,7 +866,11 @@ test_that("nobs_conflict treats an unknown count as no evidence", {
 test_that("a reversed pair yields no chi-square on the anova route", {
   skip_if_no("survival")
   p <- survreg_pair()
-  reversed <- compute_nested_comparisons(list(p$m2, p$m1))
+  expect_warning(
+    reversed <- compute_nested_comparisons(list(p$m2, p$m1)),
+    "degrees of freedom grow by -1",
+    class = "spicy_undefined_stat"
+  )
   expect_true(is.na(reversed$lrt_change[1L]))
   expect_true(is.na(reversed$p_change[1L]))
   # The signed information criteria are meaningful in either order and
@@ -877,7 +885,11 @@ test_that("the rule reaches glm and coxph too", {
   skip_if_no("survival")
   g1 <- stats::glm(am ~ wt, data = mtcars, family = stats::binomial)
   g2 <- stats::glm(am ~ wt + hp, data = mtcars, family = stats::binomial)
-  expect_true(is.na(compute_nested_comparisons(list(g2, g1))$lrt_change[1L]))
+  expect_warning(
+    reversed <- compute_nested_comparisons(list(g2, g1)),
+    class = "spicy_undefined_stat"
+  )
+  expect_true(is.na(reversed$lrt_change[1L]))
   expect_equal(
     compute_nested_comparisons(list(g1, g2))$lrt_change[1L],
     9.116974335,
@@ -889,7 +901,11 @@ test_that("the rule reaches glm and coxph too", {
     survival::Surv(time, status) ~ age + ph.ecog,
     data = d
   )
-  expect_true(is.na(compute_nested_comparisons(list(c2, c1))$lrt_change[1L]))
+  expect_warning(
+    reversed <- compute_nested_comparisons(list(c2, c1)),
+    class = "spicy_undefined_stat"
+  )
+  expect_true(is.na(reversed$lrt_change[1L]))
   expect_equal(
     compute_nested_comparisons(list(c1, c2))$lrt_change[1L],
     12.49692011,
@@ -1279,4 +1295,99 @@ test_that("nested AICc rows and their change count the parameters of the AIC", {
       label = nm
     )
   }
+})
+
+# ---- A pair without a change test says so ---------------------------------
+
+test_that("a gam pair whose edf grow by a little under 1 keeps its test", {
+  skip_on_cran()
+  skip_if_no("mgcv")
+  # The REML search leaves the edf of the unchanged smooth a few 1e-3 away
+  # from one fit to the next.
+  set.seed(2)
+  d <- data.frame(x = rnorm(200), z = rnorm(200), w = rnorm(200))
+  d$y <- 1 + 0.5 * d$x + 0.4 * d$z + 0.2 * d$w + rnorm(200)
+  m1 <- mgcv::gam(y ~ x + s(z), data = d, method = "REML")
+  m2 <- mgcv::gam(y ~ x + w + s(z), data = d, method = "REML")
+  expect_equal(loglik_df_increase(m1, m2), 1, tolerance = 0.01)
+  tbl <- table_regression(list(m1, m2), nested = TRUE, output = "data.frame")
+  chi2 <- tbl[["Model 2: B"]][tbl$variable == "lrt_change"]
+  p <- tbl[["Model 2: B"]][tbl$variable == "p_change"]
+  av <- stats::anova(m1, m2, test = "LRT")
+  expect_length(chi2, 1L)
+  expect_equal(chi2, av$Deviance[2L] / summary(m2)$dispersion)
+  expect_equal(p, av[["Pr(>Chi)"]][2L])
+  expect_true(lrt_admissible(3.2, 0.995))
+  expect_false(lrt_admissible(3.2, 0.98))
+})
+
+test_that("a gam pair whose edf grow by less than 1 warns", {
+  skip_on_cran()
+  skip_if_no("mgcv")
+  set.seed(3)
+  d <- data.frame(x = rnorm(200), z = rnorm(200), w = rnorm(200))
+  d$y <- 1 + 0.5 * d$x + 0.3 * sin(2 * d$z) + 0.2 * d$w + rnorm(200)
+  m1 <- mgcv::gam(y ~ x + s(z), data = d)
+  m2 <- mgcv::gam(y ~ x + w + s(z), data = d)
+  expect_lt(loglik_df_increase(m1, m2), 0.9)
+  expect_warning(
+    tbl <- table_regression(list(m1, m2), nested = TRUE, output = "data.frame"),
+    "no change test of Model 2 against Model 1.*effective degrees of freedom grow",
+    class = "spicy_undefined_stat"
+  )
+  expect_false(any(c("lrt_change", "p_change") %in% tbl$variable))
+  # Stacked, the pair keeps its number.
+  expect_warning(
+    table_regression(list(m1, m2), nested = TRUE, layout = "stacked"),
+    "no change test of Model 2 against Model 1",
+    class = "spicy_undefined_stat"
+  )
+})
+
+test_that("a larger selection model that fits worse warns", {
+  skip_on_cran()
+  skip_if_no("sampleSelection")
+  set.seed(3)
+  n <- 300
+  d <- data.frame(x = rnorm(n), z = rnorm(n), w = rnorm(n))
+  u <- rnorm(n)
+  d$sel <- d$z + u > 0
+  d$y <- ifelse(d$sel, 1 + d$x + 0.5 * u + rnorm(n, sd = 0.9), NA)
+  m1 <- sampleSelection::selection(sel ~ z, y ~ x, data = d)
+  m2 <- sampleSelection::selection(sel ~ z, y ~ x + w, data = d)
+  start <- coef(m2)
+  start[] <- c(coef(m1)[1:4] * 0.5, 0, 1, 0)
+  # Stopped short of its maximum.
+  low <- sampleSelection::selection(
+    sel ~ z,
+    y ~ x + w,
+    data = d,
+    start = start,
+    iterlim = 1
+  )
+  expect_lt(as.numeric(logLik(low)), as.numeric(logLik(m1)))
+  expect_warning(
+    out <- compute_nested_comparisons(list(m1, low)),
+    "log-likelihood of Model 2 is lower than that of Model 1",
+    class = "spicy_undefined_stat"
+  )
+  expect_true(is.na(out$lrt_change[1L]))
+  expect_true(is.na(out$p_change[1L]))
+  expect_no_warning(out <- compute_nested_comparisons(list(m1, m2)))
+  expect_equal(
+    out$lrt_change[1L],
+    2 * (as.numeric(logLik(m2)) - as.numeric(logLik(m1))),
+    tolerance = 1e-8
+  )
+})
+
+test_that("a pair without a test always has a reason", {
+  skip_on_cran()
+  m1 <- stats::lm(mpg ~ wt, data = mtcars)
+  m2 <- stats::lm(mpg ~ wt + hp, data = mtcars)
+  expect_warning(
+    warn_nested_no_test(m1, m2, 2L),
+    "Model 3 against Model 2.*no finite test statistic",
+    class = "spicy_undefined_stat"
+  )
 })

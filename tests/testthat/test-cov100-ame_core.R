@@ -155,7 +155,8 @@ test_that("compute_one_pair_lm returns the all-NA contract when anova fails", {
     out <- spicy:::compute_one_pair_lm(m_a, m_b),
     class = "spicy_fallback"
   )
-  expect_identical(out, na_pair_cov100)
+  # `warned`: compute_nested_comparisons() does not say it a second time.
+  expect_identical(out, c(na_pair_cov100, warned = TRUE))
 })
 
 test_that("compute_one_pair_lrt returns the all-NA contract when anova fails", {
