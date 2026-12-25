@@ -623,6 +623,35 @@ test_that("fixest: the terms are read from the names of the coefficients", {
     .vif_of_fit(fixest::feols(y ~ x + z | id, d))$rows$estimate,
     tolerance = 1e-8
   )
+  # So does one that their varying slopes absorb, with or without the fixed
+  # effect itself, under weights and beside another fixed effect.
+  d$s <- as.numeric(d$visit) + d$iv
+  d$scaled <- d$s * d$fixed
+  slopes <- function(f, ...) fixest::feols(f, d, notes = FALSE, ...)
+  pairs <- list(
+    list(slopes(y ~ x + s + z | id[s]), slopes(y ~ x + z | id[s])),
+    list(slopes(y ~ x + scaled + z | id[[s]]), slopes(y ~ x + z | id[[s]])),
+    list(
+      slopes(y ~ x + scaled + z | visit + id[s], weights = ~w),
+      slopes(y ~ x + z | visit + id[s], weights = ~w)
+    ),
+    list(
+      slopes(y ~ x + scaled + z | visit[iv] + id[s] + t),
+      slopes(y ~ x + z | visit[iv] + id[s] + t)
+    )
+  )
+  for (p in pairs) {
+    expect_length(p[[1L]]$collin.var, 1L)
+    v <- .vif_of_fit(p[[1L]])
+    expect_null(v$reason)
+    expect_equal(
+      v$rows$estimate,
+      .vif_of_fit(p[[2L]])$rows$estimate,
+      tolerance = 1e-6
+    )
+  }
+  # Collinear with another regressor, not with the slopes.
+  expect_match(reason(slopes(y ~ x + z + I(2 * x) | id[s])), "aliased")
 })
 
 test_that("plm: the transformed regressors of each model", {

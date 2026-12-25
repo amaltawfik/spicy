@@ -380,7 +380,8 @@
 # factor it shows and the endogenous regressors of the second stage put
 # back. A name the design does not have (an i() with a second variable,
 # sunab()) has no term. `aliased` is TRUE when fixest dropped a regressor
-# that the fixed effects alone do not absorb: it is collinear with others.
+# that the fixed effects alone, their varying slopes included, do not
+# absorb: it is collinear with others.
 .fixest_assign <- function(fit, rows) {
   tl <- attr(stats::terms(fit), "term.labels")
   if (.fixest_is_iv_second_stage(fit)) {
@@ -403,6 +404,18 @@
   fe <- do.call(cbind, lapply(fit$fixef_id, as.integer))
   left <- if (is.null(fe) || nrow(fe) != nrow(X)) {
     lost
+  } else if (!is.null(fit$slope_flag) && ncol(lost) > 0L) {
+    # fixest keeps the slopes in the order it swept the fixed effects,
+    # those of most levels first.
+    fixest::demean(
+      lost,
+      fit$fixef_id[order(fit$fixef_sizes, decreasing = TRUE)],
+      slope.vars = fit$slope_variables_reordered,
+      slope.flag = fit$slope_flag_reordered,
+      weights = fit$weights,
+      tol = 1e-8,
+      iter = 10000L
+    )
   } else {
     .vif_within(lost, fit$weights %||% rep(1, nrow(X)), fe)
   }
