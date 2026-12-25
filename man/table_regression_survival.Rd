@@ -80,8 +80,20 @@ An exponentiated intercept is no ratio, and the note says what it
 estimates.}
 \item{\code{show_columns}}{Every class of the page takes \code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}. Beyond them:
 \itemize{
-\item \code{coxph}: \emph{Test of each term}: \code{"partial_chi2"}, \code{"partial_p"}. \emph{Collinearity}: \code{"vif"}. \emph{Sample}: \code{"n_events"} (right-censored without entry time). \emph{Survival estimands}: \code{"rmst"}, \code{"rmst_se"}, \code{"rmst_ci"}, \code{"rmst_p"}, \code{"risk_diff"}, \code{"risk_diff_se"}, \code{"risk_diff_ci"}, \code{"risk_diff_p"} (these 8: right-censored without entry time).
-\item \code{survreg}: \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}. \emph{Test of each term}: \code{"partial_chi2"}, \code{"partial_p"}. \emph{Collinearity}: \code{"vif"}. \emph{Survival estimands}: \code{"rmst"}, \code{"rmst_se"}, \code{"rmst_ci"}, \code{"rmst_p"}, \code{"risk_diff"}, \code{"risk_diff_se"}, \code{"risk_diff_ci"}, \code{"risk_diff_p"} (these 8: no strata).
+\item \code{coxph}:
+\itemize{
+\item \emph{Test of each term}: \code{"partial_chi2"}, \code{"partial_p"}.
+\item \emph{Collinearity}: \code{"vif"}.
+\item \emph{Sample}: \code{"n_events"} (right-censored without entry time).
+\item \emph{Survival estimands}: \code{"rmst"}, \code{"rmst_se"}, \code{"rmst_ci"}, \code{"rmst_p"}, \code{"risk_diff"}, \code{"risk_diff_se"}, \code{"risk_diff_ci"}, \code{"risk_diff_p"} (these 8: right-censored without entry time).
+}
+\item \code{survreg}:
+\itemize{
+\item \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}.
+\item \emph{Test of each term}: \code{"partial_chi2"}, \code{"partial_p"}.
+\item \emph{Collinearity}: \code{"vif"}.
+\item \emph{Survival estimands}: \code{"rmst"}, \code{"rmst_se"}, \code{"rmst_ci"}, \code{"rmst_p"}, \code{"risk_diff"}, \code{"risk_diff_se"}, \code{"risk_diff_ci"}, \code{"risk_diff_p"} (these 8: no strata).
+}
 \item \code{cph}, \code{flexsurvreg}: \emph{Collinearity}: \code{"vif"}.
 }
 A \code{df} given as a number fills \code{"df"} where the tests are z tests.

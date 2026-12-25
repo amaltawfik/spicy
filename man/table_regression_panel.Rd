@@ -56,8 +56,18 @@ intervals}.}
 A \code{feols} fit has an identity link: no effect, with a warning.}
 \item{\code{show_columns}}{Every class of the page takes \code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}. Beyond them:
 \itemize{
-\item \code{fixest}: \emph{Coefficient}: \code{"df"} (feols). \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"} (these 4: not a GLM with fixed effects, nor an IV fit without exogenous regressor), \code{"ame_df"} (feols, not IV without exogenous regressor). \emph{Collinearity}: \code{"vif"}.
-\item \code{plm}: \emph{Coefficient}: \code{"df"} (not random, not IV). \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"} (these 4: not IV), \code{"ame_df"} (not random, not IV). \emph{Collinearity}: \code{"vif"}.
+\item \code{fixest}:
+\itemize{
+\item \emph{Coefficient}: \code{"df"} (feols).
+\item \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"} (these 4: not a GLM with fixed effects, nor an IV fit without exogenous regressor), \code{"ame_df"} (feols, not IV without exogenous regressor).
+\item \emph{Collinearity}: \code{"vif"}.
+}
+\item \code{plm}:
+\itemize{
+\item \emph{Coefficient}: \code{"df"} (not random, not IV).
+\item \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"} (these 4: not IV), \code{"ame_df"} (not random, not IV).
+\item \emph{Collinearity}: \code{"vif"}.
+}
 }
 A \code{df} given as a number fills \code{"df"} where the tests are z tests.}
 \item{\code{show_fit_stats}}{The rows shown by default:

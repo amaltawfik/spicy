@@ -68,7 +68,12 @@ other cases.}
 All quantities are computed from the exponentiated draws directly:
 the SE is the posterior MAD SD on the ratio scale, not a delta-method
 approximation.}
-\item{\code{show_columns}}{Every class of the page takes \code{"b"}, \code{"se"} and \code{"ci"}. Beyond them: \emph{Coefficient}: \code{"beta"} (fixed-effects fit). \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}. \emph{Bayesian}: \code{"pd"}, \code{"rhat"}, \code{"ess_bulk"}, \code{"ess_tail"}, \code{"mcse"}.
+\item{\code{show_columns}}{Every class of the page takes \code{"b"}, \code{"se"} and \code{"ci"}. Beyond them:
+\itemize{
+\item \emph{Coefficient}: \code{"beta"} (fixed-effects fit).
+\item \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}.
+\item \emph{Bayesian}: \code{"pd"}, \code{"rhat"}, \code{"ess_bulk"}, \code{"ess_tail"}, \code{"mcse"}.
+}
 The group presets (\code{"all_b"}, ...) expand without the p-value and t
 columns. \code{"pd"} adds the probability of direction (Makowski et al.
 2019), defined in the note. \code{"rhat"}, \code{"ess_bulk"}, \code{"ess_tail"} and

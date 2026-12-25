@@ -57,8 +57,16 @@ The ratio of \code{svyglm} is an OR under the logit link and an IRR under
 the log link.}
 \item{\code{show_columns}}{Every class of the page takes \code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}. Beyond them:
 \itemize{
-\item \code{svyglm}, \code{svyolr}: \emph{Coefficient}: \code{"df"}. \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}, \code{"ame_df"}.
-\item \code{svycoxph}: \emph{Coefficient}: \code{"df"}. \emph{Sample}: \code{"n_events"}.
+\item \code{svyglm}, \code{svyolr}:
+\itemize{
+\item \emph{Coefficient}: \code{"df"}.
+\item \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}, \code{"ame_df"}.
+}
+\item \code{svycoxph}:
+\itemize{
+\item \emph{Coefficient}: \code{"df"}.
+\item \emph{Sample}: \code{"n_events"}.
+}
 }}
 \item{\code{show_fit_stats}}{The rows shown by default:
 \itemize{

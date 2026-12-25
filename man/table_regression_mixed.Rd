@@ -228,12 +228,49 @@ an ordinal \code{glmmTMB} fit has no scale, and the covariance of an
 }}
 \item{\code{show_columns}}{Every class of the page takes \code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}. Beyond them:
 \itemize{
-\item \code{lmerMod}: \emph{Coefficient}: \code{"beta"}, \code{"df"} (lmerTest fit, or vcov CR0 to CR3 or kenward-roger). \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}, \code{"ame_df"} (lmerTest fit, or vcov CR0 to CR3 or kenward-roger). \emph{Test of each term}: \code{"partial_f"} (vcov kenward-roger), \code{"partial_chi2"}, \code{"partial_p"}. \emph{Collinearity}: \code{"vif"}.
-\item \code{glmerMod}: \emph{Coefficient}: \code{"beta"}. \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}. \emph{Test of each term}: \code{"partial_chi2"}, \code{"partial_p"}. \emph{Collinearity}: \code{"vif"}. \emph{Sample}: \code{"n_events"} (binomial).
-\item \code{glmmTMB}: \emph{Coefficient}: \code{"beta"} (not the ordinal family). \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"} (these 4: not the ordinal family or a REML fit). \emph{Test of each term}: \code{"partial_chi2"}, \code{"partial_p"}. \emph{Collinearity}: \code{"vif"}. \emph{Sample}: \code{"n_events"} (binomial).
-\item \code{lme}: \emph{Coefficient}: \code{"beta"}, \code{"df"}. \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}, \code{"ame_df"}. \emph{Test of each term}: \code{"partial_chi2"}, \code{"partial_p"}. \emph{Collinearity}: \code{"vif"}.
-\item \code{gls}: \emph{Coefficient}: \code{"df"}. \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}, \code{"ame_df"}. \emph{Collinearity}: \code{"vif"}.
-\item \code{mmrm}: \emph{Coefficient}: \code{"df"}. \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}, \code{"ame_df"}. \emph{Test of each term}: \code{"partial_chi2"}, \code{"partial_p"}. \emph{Collinearity}: \code{"vif"}.
+\item \code{lmerMod}:
+\itemize{
+\item \emph{Coefficient}: \code{"beta"}, \code{"df"} (lmerTest fit, or vcov CR0 to CR3 or kenward-roger).
+\item \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}, \code{"ame_df"} (lmerTest fit, or vcov CR0 to CR3 or kenward-roger).
+\item \emph{Test of each term}: \code{"partial_f"} (vcov kenward-roger), \code{"partial_chi2"}, \code{"partial_p"}.
+\item \emph{Collinearity}: \code{"vif"}.
+}
+\item \code{glmerMod}:
+\itemize{
+\item \emph{Coefficient}: \code{"beta"}.
+\item \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}.
+\item \emph{Test of each term}: \code{"partial_chi2"}, \code{"partial_p"}.
+\item \emph{Collinearity}: \code{"vif"}.
+\item \emph{Sample}: \code{"n_events"} (binomial).
+}
+\item \code{glmmTMB}:
+\itemize{
+\item \emph{Coefficient}: \code{"beta"} (not the ordinal family).
+\item \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"} (these 4: not the ordinal family or a REML fit).
+\item \emph{Test of each term}: \code{"partial_chi2"}, \code{"partial_p"}.
+\item \emph{Collinearity}: \code{"vif"}.
+\item \emph{Sample}: \code{"n_events"} (binomial).
+}
+\item \code{lme}:
+\itemize{
+\item \emph{Coefficient}: \code{"beta"}, \code{"df"}.
+\item \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}, \code{"ame_df"}.
+\item \emph{Test of each term}: \code{"partial_chi2"}, \code{"partial_p"}.
+\item \emph{Collinearity}: \code{"vif"}.
+}
+\item \code{gls}:
+\itemize{
+\item \emph{Coefficient}: \code{"df"}.
+\item \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}, \code{"ame_df"}.
+\item \emph{Collinearity}: \code{"vif"}.
+}
+\item \code{mmrm}:
+\itemize{
+\item \emph{Coefficient}: \code{"df"}.
+\item \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}, \code{"ame_df"}.
+\item \emph{Test of each term}: \code{"partial_chi2"}, \code{"partial_p"}.
+\item \emph{Collinearity}: \code{"vif"}.
+}
 }
 A \code{df} given as a number fills \code{"df"} where the tests are z tests.
 \code{"partial_chi2"} is the Wald chi-square of each term, Type II by

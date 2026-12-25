@@ -347,6 +347,30 @@ test_that("the values of an argument are written from the registry", {
     "`mlogit`: no other token.",
     fixed = TRUE
   )
+  # A class with several themes has a list under its name, one theme a
+  # line; a class with one theme stays on its line.
+  ord <- .render_family_arg("Ordinal", "show_columns")
+  expect_match(
+    ord,
+    paste(
+      "  \\item `clm`:",
+      "\\itemize{",
+      "  \\item *Marginal effects*: `\"ame\"`, `\"ame_se\"`, `\"ame_ci\"`, `\"ame_p\"`.",
+      "  \\item *Collinearity*: `\"vif\"`.",
+      "}",
+      "  \\item `clmm`: *Collinearity*: `\"vif\"`.",
+      "}",
+      "A `df` given as a number fills",
+      sep = "\n"
+    ),
+    fixed = TRUE
+  )
+  # So does a page of one class.
+  expect_match(
+    .render_family_arg("Quantile", "show_columns"),
+    ", and beyond them:\n\\itemize{\n  \\item *Coefficient*: `\"df\"` (",
+    fixed = TRUE
+  )
   bayes <- .render_family_arg("Bayesian", "show_columns")
   expect_match(bayes, "`\"b\"`, `\"se\"` and `\"ci\"`", fixed = TRUE)
   expect_no_match(bayes, "\"p\"", fixed = TRUE)

@@ -103,8 +103,17 @@ refuses it too: on the current \code{ordinal}, \code{clmm()} fits such a model
 with the loglog link, and the reverse.}
 \item{\code{show_columns}}{Every class of the page takes \code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}. Beyond them:
 \itemize{
-\item \code{polr}: \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}. \emph{Test of each term}: \code{"partial_chi2"}, \code{"partial_p"}. \emph{Collinearity}: \code{"vif"}.
-\item \code{clm}: \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}. \emph{Collinearity}: \code{"vif"}.
+\item \code{polr}:
+\itemize{
+\item \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}.
+\item \emph{Test of each term}: \code{"partial_chi2"}, \code{"partial_p"}.
+\item \emph{Collinearity}: \code{"vif"}.
+}
+\item \code{clm}:
+\itemize{
+\item \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}.
+\item \emph{Collinearity}: \code{"vif"}.
+}
 \item \code{clmm}: \emph{Collinearity}: \code{"vif"}.
 }
 A \code{df} given as a number fills \code{"df"} where the tests are z tests.

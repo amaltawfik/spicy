@@ -46,7 +46,12 @@ See \emph{Standard errors, degrees of freedom and intervals}.}
 The ratio follows the link, as for a \code{glm()}: OR for a logit, and for
 a log link IRR, RR or MR by family. An identity link is left as it
 is, with a warning.}
-\item{\code{show_columns}}{\code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}, and beyond them: \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}. \emph{Collinearity}: \code{"vif"}. \emph{Sample}: \code{"n_events"} (binomial).
+\item{\code{show_columns}}{\code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}, and beyond them:
+\itemize{
+\item \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}.
+\item \emph{Collinearity}: \code{"vif"}.
+\item \emph{Sample}: \code{"n_events"} (binomial).
+}
 A \code{df} given as a number fills \code{"df"} where the tests are z tests.
 The VIF is that of the variance under the working correlation.}
 \item{\code{show_fit_stats}}{The rows shown by default: \code{"nobs"}, \code{"n_groups"}, \code{"max_cluster_size"}.

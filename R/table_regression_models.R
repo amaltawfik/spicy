@@ -2167,7 +2167,8 @@
 # The values of one argument for the classes of a family, for its entry
 # under Arguments on the family page: one line per group of classes with
 # the same cell, or a sentence when the whole family shares one.
-# `show_columns` first recalls the tokens every class of the page takes.
+# `show_columns` first recalls the tokens every class of the page takes,
+# then lists the themes of a class one per line.
 # An unknown family or argument stops document().
 .render_family_arg <- function(family, arg) {
   reg <- .supported_models_registry()
@@ -2226,7 +2227,7 @@
       groups,
       function(g) {
         cls <- paste0("`", rows$class[text == g], "`", collapse = ", ")
-        paste0("  \\item ", cls, ": ", g, ".")
+        paste0("  \\item ", cls, .md_after_colon(g))
       },
       character(1)
     )
@@ -2236,9 +2237,12 @@
     body <- paste0(
       if (nrow(rows) == 1L) "" else "Every class of the page takes ",
       .md_and(common),
-      if (nrow(rows) == 1L) ", and beyond them:" else ". Beyond them:",
-      if (length(groups) == 1L) " " else "\n",
-      if (length(groups) == 1L) paste0(groups, ".") else body,
+      if (nrow(rows) == 1L) ", and beyond them" else ". Beyond them",
+      if (length(groups) == 1L) {
+        .md_after_colon(groups)
+      } else {
+        paste0(":\n", body)
+      },
       # The cells give the df of the tests of the class; a number in the
       # call gives df to the classes that test on z.
       if (
@@ -2344,7 +2348,8 @@
 }
 
 # A cell of the column `columns`, without the tokens `drop` holds: the
-# tokens of each theme (.REG_COLUMN_THEMES) after its name.
+# tokens of each theme (.REG_COLUMN_THEMES) after its name, as a list from
+# two themes on.
 .md_columns_cell <- function(cell, drop = character()) {
   cond <- .reg_cell_conditions(cell)
   cond <- cond[!names(cond) %in% drop]
@@ -2355,21 +2360,29 @@
     function(th) any(.REG_COLUMN_THEMES[[th]] %in% names(cond)),
     names(.REG_COLUMN_THEMES)
   )
-  paste(
-    vapply(
-      themes,
-      function(th) {
-        paste0(
-          "*",
-          th,
-          "*: ",
-          .md_items(cond[names(cond) %in% .REG_COLUMN_THEMES[[th]]])
-        )
-      },
-      character(1)
-    ),
-    collapse = ". "
+  out <- vapply(
+    themes,
+    function(th) {
+      paste0(
+        "*",
+        th,
+        "*: ",
+        .md_items(cond[names(cond) %in% .REG_COLUMN_THEMES[[th]]])
+      )
+    },
+    character(1),
+    USE.NAMES = FALSE
   )
+  if (length(out) == 1L) {
+    return(out)
+  }
+  paste(c("\\itemize{", paste0("  \\item ", out, "."), "}"), collapse = "\n")
+}
+
+# What follows a colon: a list opens on its own line, a text stays on the
+# line and takes the period.
+.md_after_colon <- function(x) {
+  if (startsWith(x, "\\itemize{")) paste0(":\n", x) else paste0(": ", x, ".")
 }
 
 .md_and <- function(tokens) {

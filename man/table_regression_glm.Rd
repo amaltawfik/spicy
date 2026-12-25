@@ -91,14 +91,57 @@ family, with a warning. See \emph{Standardized coefficients} in
 See \emph{Exponentiated coefficients}.}
 \item{\code{show_columns}}{Every class of the page takes \code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}. Beyond them:
 \itemize{
-\item \code{glm}: \emph{Coefficient}: \code{"beta"}, \code{"df"} (estimated dispersion, or vcov CR0 to CR3). \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}, \code{"ame_df"} (estimated dispersion, or vcov CR0 to CR3). \emph{Test of each term}: \code{"partial_f"} (estimated dispersion), \code{"partial_chi2"} (fixed dispersion), \code{"partial_p"}. \emph{Collinearity}: \code{"vif"}. \emph{Sample}: \code{"n_events"} (binomial).
-\item \code{negbin}: \emph{Coefficient}: \code{"beta"}, \code{"df"} (vcov CR0 to CR3). \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}, \code{"ame_df"} (vcov CR0 to CR3). \emph{Test of each term}: \code{"partial_chi2"}, \code{"partial_p"}. \emph{Collinearity}: \code{"vif"}.
-\item \code{brglmFit}: \emph{Coefficient}: \code{"beta"}. \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}. \emph{Test of each term}: \code{"partial_chi2"}, \code{"partial_p"}. \emph{Collinearity}: \code{"vif"}. \emph{Sample}: \code{"n_events"} (binomial).
-\item \code{logistf}: \emph{Coefficient}: \code{"df"} (profile tests). \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}. \emph{Test of each term}: \code{"partial_chi2"}, \code{"partial_p"}. \emph{Collinearity}: \code{"vif"}.
-\item \code{flic}: \emph{Coefficient}: \code{"df"}. \emph{Collinearity}: \code{"vif"}.
-\item \code{flac}: \emph{Coefficient}: \code{"df"}. \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}. \emph{Collinearity}: \code{"vif"}.
-\item \code{glmrob}: \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"} (these 4: not the BY and WBY methods). \emph{Collinearity}: \code{"vif"}.
-\item \code{Glm}, \code{lrm}: \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}. \emph{Collinearity}: \code{"vif"}.
+\item \code{glm}:
+\itemize{
+\item \emph{Coefficient}: \code{"beta"}, \code{"df"} (estimated dispersion, or vcov CR0 to CR3).
+\item \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}, \code{"ame_df"} (estimated dispersion, or vcov CR0 to CR3).
+\item \emph{Test of each term}: \code{"partial_f"} (estimated dispersion), \code{"partial_chi2"} (fixed dispersion), \code{"partial_p"}.
+\item \emph{Collinearity}: \code{"vif"}.
+\item \emph{Sample}: \code{"n_events"} (binomial).
+}
+\item \code{negbin}:
+\itemize{
+\item \emph{Coefficient}: \code{"beta"}, \code{"df"} (vcov CR0 to CR3).
+\item \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}, \code{"ame_df"} (vcov CR0 to CR3).
+\item \emph{Test of each term}: \code{"partial_chi2"}, \code{"partial_p"}.
+\item \emph{Collinearity}: \code{"vif"}.
+}
+\item \code{brglmFit}:
+\itemize{
+\item \emph{Coefficient}: \code{"beta"}.
+\item \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}.
+\item \emph{Test of each term}: \code{"partial_chi2"}, \code{"partial_p"}.
+\item \emph{Collinearity}: \code{"vif"}.
+\item \emph{Sample}: \code{"n_events"} (binomial).
+}
+\item \code{logistf}:
+\itemize{
+\item \emph{Coefficient}: \code{"df"} (profile tests).
+\item \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}.
+\item \emph{Test of each term}: \code{"partial_chi2"}, \code{"partial_p"}.
+\item \emph{Collinearity}: \code{"vif"}.
+}
+\item \code{flic}:
+\itemize{
+\item \emph{Coefficient}: \code{"df"}.
+\item \emph{Collinearity}: \code{"vif"}.
+}
+\item \code{flac}:
+\itemize{
+\item \emph{Coefficient}: \code{"df"}.
+\item \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}.
+\item \emph{Collinearity}: \code{"vif"}.
+}
+\item \code{glmrob}:
+\itemize{
+\item \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"} (these 4: not the BY and WBY methods).
+\item \emph{Collinearity}: \code{"vif"}.
+}
+\item \code{Glm}, \code{lrm}:
+\itemize{
+\item \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}.
+\item \emph{Collinearity}: \code{"vif"}.
+}
 }
 A \code{df} given as a number fills \code{"df"} where the tests are z tests.}
 \item{\code{show_fit_stats}}{The rows shown by default:

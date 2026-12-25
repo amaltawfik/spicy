@@ -61,7 +61,11 @@ The count rows are rate ratios. A zero component is exponentiated
 only when its link makes the result an odds ratio (the logit zero
 components). Probit, cauchit and cloglog zero links, and count-type
 hurdle zero parts, stay on the link scale, and the note says so.}
-\item{\code{show_columns}}{Every class of the page takes \code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}. Beyond them: \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}. \emph{Collinearity}: \code{"vif"}.
+\item{\code{show_columns}}{Every class of the page takes \code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}. Beyond them:
+\itemize{
+\item \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}.
+\item \emph{Collinearity}: \code{"vif"}.
+}
 A \code{df} given as a number fills \code{"df"} where the tests are z tests.
 The AME is that of the overall expected count; see \emph{What the table
 shows}.}

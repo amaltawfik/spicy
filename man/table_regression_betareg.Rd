@@ -46,7 +46,11 @@ OR is that of the logit mean link; the log link gives exp(B). The
 \code{Precision} block stays on the scale of its link. The probit and
 cloglog links are refused: their exponential is no ratio for a beta
 model.}
-\item{\code{show_columns}}{\code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}, and beyond them: \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}. \emph{Collinearity}: \code{"vif"}.
+\item{\code{show_columns}}{\code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}, and beyond them:
+\itemize{
+\item \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}.
+\item \emph{Collinearity}: \code{"vif"}.
+}
 A \code{df} given as a number fills \code{"df"} where the tests are z tests.}
 \item{\code{show_fit_stats}}{The rows shown by default: \code{"nobs"}, \code{"phi"} (constant precision), \code{"aic"}.
 The other tokens are on \link{table_regression_tokens}.

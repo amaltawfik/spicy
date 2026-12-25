@@ -52,7 +52,12 @@ See \emph{Standard errors, degrees of freedom and intervals}.}
 \code{"clusters"} is \code{G - 1}, for \code{iv_robust} on the clusters of the fit.}
 \item{\code{standardized}}{Refused.}
 \item{\code{exponentiate}}{No effect, with a warning.}
-\item{\code{show_columns}}{Every class of the page takes \code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}. Beyond them: \emph{Coefficient}: \code{"df"}. \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}, \code{"ame_df"}. \emph{Collinearity}: \code{"vif"}.}
+\item{\code{show_columns}}{Every class of the page takes \code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}. Beyond them:
+\itemize{
+\item \emph{Coefficient}: \code{"df"}.
+\item \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}, \code{"ame_df"}.
+\item \emph{Collinearity}: \code{"vif"}.
+}}
 \item{\code{show_fit_stats}}{The rows shown by default:
 \itemize{
 \item \code{ivreg}: \code{"nobs"}.

@@ -78,9 +78,25 @@ table that also holds a logit model, \code{TRUE} applies to the logit
 alone.}
 \item{\code{show_columns}}{Every class of the page takes \code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}. Beyond them:
 \itemize{
-\item \code{lm}: \emph{Coefficient}: \code{"beta"}, \code{"df"}. \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}, \code{"ame_df"}. \emph{Test of each term}: \code{"partial_f"}, \code{"partial_p"}. \emph{Effect size of each term}: \code{"partial_f2"}, \code{"partial_f2_ci"}, \code{"partial_eta2"}, \code{"partial_eta2_ci"}, \code{"partial_omega2"}, \code{"partial_omega2_ci"}. \emph{Collinearity}: \code{"vif"}.
-\item \code{rlm}: \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}. \emph{Collinearity}: \code{"vif"}.
-\item \code{lmrob}, \code{ols}, \code{lm_robust}: \emph{Coefficient}: \code{"df"}. \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}, \code{"ame_df"}. \emph{Collinearity}: \code{"vif"}.
+\item \code{lm}:
+\itemize{
+\item \emph{Coefficient}: \code{"beta"}, \code{"df"}.
+\item \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}, \code{"ame_df"}.
+\item \emph{Test of each term}: \code{"partial_f"}, \code{"partial_p"}.
+\item \emph{Effect size of each term}: \code{"partial_f2"}, \code{"partial_f2_ci"}, \code{"partial_eta2"}, \code{"partial_eta2_ci"}, \code{"partial_omega2"}, \code{"partial_omega2_ci"}.
+\item \emph{Collinearity}: \code{"vif"}.
+}
+\item \code{rlm}:
+\itemize{
+\item \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}.
+\item \emph{Collinearity}: \code{"vif"}.
+}
+\item \code{lmrob}, \code{ols}, \code{lm_robust}:
+\itemize{
+\item \emph{Coefficient}: \code{"df"}.
+\item \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}, \code{"ame_df"}.
+\item \emph{Collinearity}: \code{"vif"}.
+}
 }
 A \code{df} given as a number fills \code{"df"} where the tests are z tests.}
 \item{\code{show_fit_stats}}{The rows shown by default:

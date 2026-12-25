@@ -44,7 +44,11 @@ models are listed below.
 of the smooth terms keep their own test.}
 \item{\code{standardized}}{Refused.}
 \item{\code{exponentiate}}{\code{TRUE} gives OR / IRR (link).}
-\item{\code{show_columns}}{\code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}, and beyond them: \emph{Coefficient}: \code{"df"} (estimated dispersion). \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}, \code{"ame_df"} (estimated dispersion).
+\item{\code{show_columns}}{\code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}, and beyond them:
+\itemize{
+\item \emph{Coefficient}: \code{"df"} (estimated dispersion).
+\item \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}, \code{"ame_df"} (estimated dispersion).
+}
 A \code{df} given as a number fills \code{"df"} where the tests are z tests.}
 \item{\code{show_fit_stats}}{The rows shown by default: \code{"nobs"}, \code{"theta"} (nb()), \code{"phi"} (betar()), \code{"pseudo_r2_tjur"} (binomial logit, binary outcome), \code{"pseudo_r2_mcfadden"} (binomial, Poisson, negative binomial), \code{"r2_deviance"} (Gaussian, Gamma, Tweedie), \code{"aic"} (not quasi).
 The other tokens are on \link{table_regression_tokens}.

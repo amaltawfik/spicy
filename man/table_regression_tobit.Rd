@@ -54,8 +54,17 @@ The error terms of a selection model keep their own test.}
 \item{\code{exponentiate}}{No effect, with a warning.}
 \item{\code{show_columns}}{Every class of the page takes \code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}. Beyond them:
 \itemize{
-\item \code{tobit}: \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}. \emph{Test of each term}: \code{"partial_chi2"}, \code{"partial_p"}. \emph{Collinearity}: \code{"vif"}.
-\item \code{selection}: \emph{Coefficient}: \code{"df"}. \emph{Collinearity}: \code{"vif"} (maximum likelihood).
+\item \code{tobit}:
+\itemize{
+\item \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}.
+\item \emph{Test of each term}: \code{"partial_chi2"}, \code{"partial_p"}.
+\item \emph{Collinearity}: \code{"vif"}.
+}
+\item \code{selection}:
+\itemize{
+\item \emph{Coefficient}: \code{"df"}.
+\item \emph{Collinearity}: \code{"vif"} (maximum likelihood).
+}
 }
 A \code{df} given as a number fills \code{"df"} where the tests are z tests.}
 \item{\code{show_fit_stats}}{The rows shown by default:
