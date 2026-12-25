@@ -2150,7 +2150,7 @@ test_that("nested = TRUE compares penalized fits by their coefficients", {
   # The pair is not refused; it has no test, and says so.
   expect_warning(
     table_regression(list(g1, g2), nested = TRUE),
-    "effective degrees of freedom grow by -0.3",
+    "no more effective degrees of freedom than Model 1 \\(change of -0.3",
     class = "spicy_undefined_stat"
   )
 })

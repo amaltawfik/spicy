@@ -2594,14 +2594,25 @@ warn_nested_no_test <- function(fit_prev, fit_curr, k) {
         " test each of its terms."
       )
     }
-    sprintf(
-      paste0(
-        "The %sdegrees of freedom grow by %s, less than the one of an added ",
-        "parameter."
-      ),
-      if (inherits(fit_curr, "gam")) "effective " else "",
-      format(round(up, 2L))
-    )
+    kind <- if (inherits(fit_curr, "gam")) "effective " else ""
+    if (up > 0) {
+      sprintf(
+        paste0(
+          "The %sdegrees of freedom grow by %s, less than the one of an ",
+          "added parameter."
+        ),
+        kind,
+        format(round(up, 2L))
+      )
+    } else {
+      sprintf(
+        "Model %d has no more %sdegrees of freedom than Model %d (change of %s).",
+        k + 1L,
+        kind,
+        k,
+        format(round(up, 2L))
+      )
+    }
   } else if (isTRUE(change < 0)) {
     hint <- paste0(
       "A larger model fits at least as well at its maximum: check that both ",

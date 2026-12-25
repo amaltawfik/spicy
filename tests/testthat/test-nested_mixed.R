@@ -620,7 +620,7 @@ test_that("a reversed mixed hierarchy gets no change statistics", {
   fwd <- spicy:::compute_nested_comparisons(list(m1, m2))
   expect_warning(
     rev_got <- spicy:::compute_nested_comparisons(list(m2, m1)),
-    "degrees of freedom grow by -1",
+    "no more degrees of freedom than Model 1 \\(change of -1\\)",
     class = "spicy_undefined_stat"
   )
   # anova() itself answers the SAME table either way round.

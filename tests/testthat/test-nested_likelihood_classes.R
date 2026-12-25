@@ -730,7 +730,7 @@ test_that("the REML guard covers no-intercept nlme fits", {
   m2_same <- nlme::gls(follicles ~ sin(2 * pi * Time) - 1, data = d)
   expect_warning(
     compute_nested_comparisons(list(m1, m2_same)),
-    "degrees of freedom grow by 0",
+    "no more degrees of freedom than Model 1 \\(change of 0\\)",
     class = "spicy_undefined_stat"
   )
 })
@@ -868,7 +868,7 @@ test_that("a reversed pair yields no chi-square on the anova route", {
   p <- survreg_pair()
   expect_warning(
     reversed <- compute_nested_comparisons(list(p$m2, p$m1)),
-    "degrees of freedom grow by -1",
+    "no more degrees of freedom than Model 1 \\(change of -1\\)",
     class = "spicy_undefined_stat"
   )
   expect_true(is.na(reversed$lrt_change[1L]))

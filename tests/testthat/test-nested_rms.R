@@ -189,7 +189,7 @@ test_that("a reversed pair is refused a statistic, not handed a positive one", {
   )
   expect_warning(
     got <- compute_nested_comparisons(list(p$lrm2, p$lrm1)),
-    "degrees of freedom grow by -1",
+    "no more degrees of freedom than Model 1 \\(change of -1\\)",
     class = "spicy_undefined_stat"
   )
   expect_true(is.na(got$lrt_change[1L]))
