@@ -215,7 +215,9 @@ An IV
 [`fixest::feols()`](https://lrberge.github.io/fixest/reference/feols.html)
 shows neither R-squared nor AIC: the 2SLS R-squared is not the classical
 one. Asked for, it is the R-squared of `ivreg()`, on the structural
-residuals. The AIC and BIC of a `fixest` model are those of its
+residuals. AIC, AICc, BIC and the log-likelihood stay empty for it, with
+a warning when they are asked for: two-stage least squares maximizes no
+likelihood. The AIC and BIC of another `fixest` model are those of its
 [`lm()`](https://rdrr.io/r/stats/lm.html),
 [`glm()`](https://rdrr.io/r/stats/glm.html) or
 [`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html) twin with

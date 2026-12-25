@@ -521,13 +521,15 @@ refuses the token.
   Gaussian, Gamma or inverse-Gaussian `feglm()`, with the residual
   variance, dispersion or theta counted, which fixest's
   [`AIC()`](https://rdrr.io/r/stats/AIC.html) leaves out. A Gaussian
-  `femlm()` follows the same rule; Poisson, binomial and IV fits keep
-  fixest's values. A lean fit (`lean = TRUE`) that lost what they need,
-  its weights or the fitted values of a Gamma or inverse-Gaussian
-  `feglm()`, shows no AIC, BIC or nested rows. A survey-design fit has
-  no likelihood: `"deviance"`, `"bic"`, `"aicc"`, the pseudo-R-squared
-  tokens and `"r2_deviance"` are refused for a table of design fits, and
-  `"aic"` when no model of the table is a `svyglm`.
+  `femlm()` follows the same rule; Poisson and binomial fits keep
+  fixest's values. An instrumental-variable fit has no information
+  criterion: two-stage least squares maximizes no likelihood. A lean fit
+  (`lean = TRUE`) that lost what they need, its weights or the fitted
+  values of a Gamma or inverse-Gaussian `feglm()`, shows no AIC, BIC or
+  nested rows. A survey-design fit has no likelihood: `"deviance"`,
+  `"bic"`, `"aicc"`, the pseudo-R-squared tokens and `"r2_deviance"` are
+  refused for a table of design fits, and `"aic"` when no model of the
+  table is a `svyglm`.
 
 - Log-likelihood: `"log_lik"`, the value of
   [`stats::logLik()`](https://rdrr.io/r/stats/logLik.html), from which
@@ -815,8 +817,9 @@ lists are the columns `fit_stats_default` and `fit_stats` of
   binomial), `"r2_deviance"` (Gaussian, Gamma), `"theta"` (negative
   binomial), `"alpha"` (negative binomial), `"fixed_effects"` (with
   fixed effects), `"within_r2"` (feols with fixed effects), `"n_groups"`
-  (with fixed effects), `"sigma"` (not negative binomial), `"aic"`,
-  `"aicc"`, `"bic"`, `"deviance"`, `"log_lik"`.
+  (with fixed effects), `"sigma"` (not negative binomial), `"aic"` (not
+  IV), `"aicc"` (not IV), `"bic"` (not IV), `"deviance"`, `"log_lik"`
+  (not IV).
 
 - `plm`. Default: `"fixed_effects"` (within), `"nobs"`, `"n_groups"`,
   `"r2"` (pooling, fd or between, not IV), `"adj_r2"` (pooling, fd or

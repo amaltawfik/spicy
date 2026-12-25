@@ -255,7 +255,8 @@ averaged over its random effects.
   [`iv_robust()`](https://declaredesign.org/r/estimatr/reference/iv_robust.html).
   Asked for, its R-squared is that of
   [`ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html) and its within
-  R-squared is blank.
+  R-squared is blank. Its AIC, AICc, BIC, and log-likelihood are blank
+  too, with a warning: two-stage least squares maximizes no likelihood.
 
 - The parameter a model estimates is a default fit statistic: `theta`
   for [`glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html), `phi` for
@@ -1838,7 +1839,18 @@ output may still change.
 
 - With `nested = TRUE`, a pair without a change test gives a warning
   with the reason, such as effective degrees of freedom of a GAM that
-  grow by less than 1. Its cells were empty without a message.
+  grow by less than 1. Its cells were empty without a message. A change
+  row asked for in `show_fit_stats` that no pair can fill is refused
+  with the same reason.
+
+- With `nested = TRUE`, a pair of mixed or
+  [`gls()`](https://rdrr.io/pkg/nlme/man/gls.html) models whose larger
+  model has the lower log-likelihood has no change test, and a warning
+  says so. [`lme()`](https://rdrr.io/pkg/nlme/man/lme.html) and
+  [`gls()`](https://rdrr.io/pkg/nlme/man/gls.html) pairs showed the
+  absolute value of the likelihood ratio with its p-value,
+  [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) and glmmTMB pairs a
+  chi-square of 0 with p = 1.
 
 - `exponentiate = TRUE` shows hazard ratios for a
   `gam(family = cox.ph())` model and leaves the coefficients of a
@@ -2048,6 +2060,12 @@ output may still change.
   [`heckit()`](https://rdrr.io/pkg/sampleSelection/man/selection.html)
   model called with `subset` raises a warning (`spicy_ignored_subset`):
   sampleSelection fits it on every row. The table gave no sign of it.
+
+- A
+  [`selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html)
+  model fitted with a `start` that names only some of its values keeps a
+  row for each coefficient. The rows of sigma and rho were merged into
+  one, or the call stopped on an R error.
 
 - The note of a weighted
   [`mlogit()`](https://rdrr.io/pkg/mlogit/man/mlogit.html) model says
