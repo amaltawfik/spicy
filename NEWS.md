@@ -758,6 +758,10 @@ output may still change.
 * In `?table_regression`, each argument gives its values as a list. The
   longer explanations are in sections of the page.
 
+* The help pages and the articles link to the sections and the
+  arguments they refer to. The links work on the website and in the
+  HTML help of R.
+
 ### Notes, styles, and outputs
 
 * Every function that writes a Word file gains `word_append`: with
@@ -1201,8 +1205,30 @@ output may still change.
   `varPower()` without `form` is refused: its covariate is the fitted
   values.
 
-* The note of `standardized = "refit"` or `"posthoc"` no longer says
-  that the outcome of a `glm()` is standardized.
+* Standardized coefficients divide by the standard deviation of the
+  outcome only for a model that is linear in it: a Gaussian or Student
+  family with the identity link. Under another link or family, only the
+  predictors are standardized. This changes the coefficients of:
+  * a Gaussian `stan_glm()` or `brm()` model with a log or inverse link,
+    which were divided by SD(Y);
+  * a Student `brm()` or glmmTMB model with the identity link, which
+    were not;
+  * a Gaussian `glmer()` model with a log link, whose refit was that of
+    another model;
+  * a Gaussian glmmTMB model with a log link, which had none.
+
+* A `glm()` with the identity link and `family = gaussian()`, or
+  `quasi()` with a constant variance, has the standardized coefficients
+  of the same `lm()`. Only its predictors were standardized.
+
+* The standardized coefficients of a `brm()` model with a transformed
+  outcome, as `log(y) ~ x`, use the standard deviation of the
+  transformed outcome. They used that of `y`.
+
+* The note says when the outcome is not standardized, for every
+  `standardized` method. Under `"refit"` and `"posthoc"` it said that
+  the outcome of a `glm()` was standardized, and under `"basic"` and
+  `"smart"` it did not say.
 
 * The note defines the standardized coefficients by the method that
   computed them, where it named the one asked for: a mixed model is
