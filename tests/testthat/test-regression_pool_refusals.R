@@ -174,6 +174,69 @@ test_that("a basis computed from the data is refused when it moves", {
   }
 })
 
+test_that("a term computed from an imputed variable is refused by its values", {
+  skip_pool()
+  sets <- pool_sets(3L)
+  moving <- list(
+    "I(x - mean(x))" = quote(lm(y ~ I(x - mean(x)) + g)),
+    "I(x/sd(x))" = quote(glm(z ~ w + I(x / sd(x)), family = binomial)),
+    "I(x > median(x))" = quote(lm(y ~ I(x > median(x)))),
+    "I(w * (x - min(x)))" = quote(lm(y ~ I(w * (x - min(x))))),
+    "cut(x, 3)" = quote(lm(y ~ cut(x, 3)))
+  )
+  for (term in names(moving)) {
+    expect_refused(
+      table_regression(pool_fits(moving[[term]], sets)),
+      c(
+        sprintf("The columns of `%s` are not the same", term),
+        "a number in place of `mean(x)`"
+      )
+    )
+  }
+  # With `data` in the call of the fits, and in a mixed model.
+  fits <- mice::as.mira(lapply(sets, function(d) lm(y ~ I(x - mean(x)), d)))
+  expect_refused(table_regression(fits), "`I(x - mean(x))` are not the same")
+  if (requireNamespace("lme4", quietly = TRUE)) {
+    fits <- pool_fits(quote(lme4::lmer(y ~ I(x - mean(x)) + (1 | id))), sets)
+    expect_refused(table_regression(fits), "`I(x - mean(x))` are not the same")
+  }
+  # A term that reads the row alone, constants kept outside included, or
+  # one computed from a complete variable.
+  m <- 0.5
+  k <- c(-1, 1)
+  still <- list(
+    quote(lm(y ~ x + I(x^2))),
+    quote(lm(y ~ log(x + 10))),
+    quote(lm(y ~ I(x > 0.3))),
+    quote(lm(y ~ I(x - 50))),
+    quote(lm(y ~ I(x * w))),
+    quote(lm(y ~ I(w - mean(w)) + x)),
+    quote(lm(y ~ factor(g) + cut(x, c(-Inf, 0, Inf)))),
+    bquote(lm(y ~ I(x - .(m)) + I(x > .(k[1L]))))
+  )
+  for (call in still) {
+    fits <- pool_fits(call, sets)
+    expect_equal(
+      pool_rows(table_regression(fits))$estimate,
+      unname(rowMeans(vapply(fits$analyses, coef, coef(fits$analyses[[1L]]))))
+    )
+  }
+  fits <- mice::as.mira(lapply(sets, function(d) lm(y ~ I(x - m), d)))
+  expect_no_error(table_regression(fits))
+  # A column kept outside the data is not cut with its rows: not asked.
+  v <- sets[[1L]]$w
+  fits <- mice::as.mira(lapply(sets, function(d) lm(y ~ I(x - v), d)))
+  expect_no_error(table_regression(fits))
+  # Data that are gone: the terms are not computed.
+  gone <- sets
+  fits <- mice::as.mira(lapply(1:3, function(k) {
+    f <- lm(y ~ I(x - mean(x)), gone[[k]])
+    f$call$data <- quote(nowhere)
+    f
+  }))
+  expect_no_error(table_regression(fits))
+})
+
 test_that("what is not pooled is refused, in one table and in a stack", {
   skip_pool()
   sets <- pool_sets(3L)

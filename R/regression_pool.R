@@ -181,19 +181,69 @@
     },
     NA
   )
+  vars <- as.list(attr(trm[[1L]], "variables"))[-1L]
+  same[same] <- !.mi_moving_terms(fits, vars[same], bases[[1L]][same])
   if (all(same)) {
     return(invisible(NULL))
   }
-  moved <- as.list(attr(trm[[1L]], "variables"))[-1L][[which(!same)[1L]]]
+  moved <- vars[[which(!same)[1L]]]
   .mi_abort_mismatch(
     sprintf(
       "The columns of `%s` are not the same in every imputed data set.",
       deparse1(moved)
     ),
     "They are computed from the data, so their coefficients are not the same parameters from one data set to another and cannot be pooled.",
-    "Fix them: `poly(x, 2, raw = TRUE)`, `knots` and `Boundary.knots` in `ns()` and `bs()`, numbers as `center` and `scale` in `scale()`.",
+    "Fix them: `poly(x, 2, raw = TRUE)`, `knots` and `Boundary.knots` in `ns()` and `bs()`, numbers as `center` and `scale` in `scale()`, a number in place of `mean(x)`, `sd(x)` or `median(x)`.",
     call
   )
+}
+
+# Is each of the expressions `vars` of a formula computed from the data,
+# `I(x - mean(x))`, on a variable that differs between the data sets? One
+# with a basis of its own in `bases`, the `predvars`, has been compared
+# there. FALSE where the data of the fits are not found.
+.mi_moving_terms <- function(fits, vars, bases) {
+  ask <- vapply(vars, is.call, NA) & unlist(Map(identical, vars, bases))
+  data <- if (any(ask)) lapply(fits, .ame_formula_env_data)
+  if (is.null(data) || any(vapply(data, is.null, NA))) {
+    return(logical(length(vars)))
+  }
+  env <- .ame_formula_env(fits[[1L]])
+  # FALSE too where an expression has no value on a part of the rows.
+  moving <- function(e) {
+    tryCatch(.mi_moving_term(e, data, env), error = function(err) FALSE)
+  }
+  ask[ask] <- vapply(vars[ask], moving, NA)
+  ask
+}
+
+# One that depends on the row alone, `I(x^2)` or `I(x > 3)`, gives the lower
+# and the upper half of the rows, in the order of each imputed variable, the
+# values it gives them among all.
+.mi_moving_term <- function(e, data, env) {
+  d <- data[[1L]]
+  same <- function(a, b) isTRUE(all.equal(a, b, check.attributes = FALSE))
+  value <- function(i) {
+    suppressWarnings(as.matrix(eval(e, d[i, , drop = FALSE], env)))
+  }
+  on <- intersect(all.vars(e), names(d))
+  # A column kept outside the data is not cut with its rows.
+  out <- mget(setdiff(all.vars(e), on), env, inherits = TRUE)
+  if (any(lengths(out) >= nrow(d))) {
+    return(FALSE)
+  }
+  for (v in on) {
+    if (all(vapply(data, function(o) same(o[[v]], d[[v]]), NA))) {
+      next
+    }
+    upper <- rank(d[[v]], ties.method = "first") > nrow(d) / 2
+    for (i in list(which(upper), which(!upper))) {
+      if (!same(value(seq_along(upper))[i, ], value(i)[,])) {
+        return(TRUE)
+      }
+    }
+  }
+  FALSE
 }
 
 # The rows of the frames of the fits, those of one key in each frame, in the
