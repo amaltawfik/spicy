@@ -1117,6 +1117,116 @@
 #' model with the model-level statistics; `df.residual` is kept
 #' numeric so cluster-robust Satterthwaite df is preserved.
 #'
+#' ## Clipboard and Word files
+#'
+#' The clipboard payload mirrors the Excel layout (title row, spanner row,
+#' header, body, footer note) but is plain text: horizontal rules, cell
+#' merging, decimal alignment and the monospace font cannot be encoded in
+#' delimited text and are therefore absent from the paste. A cell holding the
+#' delimiter itself (a label with a comma under `clipboard_delim = ","`, or
+#' any number under `decimal_mark = ","`), a double quote or a line break is
+#' quoted RFC 4180-style, so the grid survives whatever delimiter you choose.
+#'
+#' Paste behavior by target:
+#'
+#' * Excel / Google Sheets: numerics are auto-detected and right-aligned;
+#'   text cells stay left-aligned. P-values such as `.005` get re-parsed as
+#'   `0.005` by Excel's auto-format. To preserve the APA leading-zero-dropped
+#'   display, prefer `output = "excel"`.
+#' * Word: the paste is converted to a Word table; all cells start
+#'   left-aligned. Apply a Table Style (Insert > Table > Design) for APA-style
+#'   borders, and set right-alignment on numeric columns (Layout > Align
+#'   Right). For a self-contained Word file with borders and alignment
+#'   pre-applied, use `output = "word"` instead.
+#'
+#' The Word table of `output = "word"` inherits the flextable styling (the
+#' font of `flextable::set_flextable_defaults()`, APA borders,
+#' decimal-aligned numerics) and adds Word-specific features:
+#'
+#' * An auto-numbered caption ("Table 1: ...", "Table 2: ...") via Word's
+#'   `SEQ` field, so multiple `table_regression()` calls in one document
+#'   number consecutively.
+#' * A re-printed header row on each page break.
+#' * Row split prevention, so a single coefficient row never wraps across two
+#'   pages.
+#' * An APA-styled note line (`*Note.*` italic prefix per APA Manual 7
+#'   §7.14).
+#'
+#' In R Markdown / Quarto, prefer `output = "flextable"` for embedded use: it
+#' returns the flextable object that knits to docx/HTML/PDF natively.
+#' `output = "word"` writes a standalone .docx file, suited to scripted
+#' exports rather than chunk-level rendering.
+#'
+#' ## Layout of the intervals and standard errors
+#'
+#' `ci_layout` applies to `ci`, `ame_ci`, `rmst_ci`, `risk_diff_ci` and the
+#' intervals of the partial effect sizes, `se_layout` to `se`, `ame_se`,
+#' `rmst_se` and `risk_diff_se`. The two are independent: the cell of the
+#' estimate takes what is `"inline"`, and each statistic `"below"` adds its
+#' row, the standard error before the interval.
+#'
+#' * `ci_layout = "split"`: `tinytable`, `gt`, `flextable`, `word`, `excel`,
+#'   `clipboard` and `data.frame` have two columns. The console prints the
+#'   interval in one column, as under `"joined"`.
+#' * `ci_layout = "joined"`: the cell the console prints, its brackets and
+#'   separator those of the style (`spicy_style(ci_brackets = , ci_sep = )`).
+#'   In `data.frame`, the column is named after the interval (`"95% CI"`).
+#' * `"inline"`: in every output, the console included. The header is made of
+#'   those of the statistics: `"B [95% CI]"` (`"OR (95% CI)"` under a style
+#'   with parentheses), `"B (SE)"`. In `data.frame`, the column is named after
+#'   its header. With both arguments `"inline"`, the interval follows the
+#'   standard error, `0.52 (0.11) [0.30, 0.74]`.
+#' * `"below"`: in the estimate's column, in the console and in `tinytable`,
+#'   `gt`, `flextable` and `word`, whose cells are centered and padded with
+#'   figure spaces, and in `excel`. The decimal mark of the standard error, or
+#'   of the lower bound of the interval, falls under the estimate's, except in
+#'   `excel`, which aligns the cells of the column to the right. The note
+#'   names the brackets that hold the intervals and says that the standard
+#'   errors are in parentheses ("Standard errors in parentheses.").
+#'
+#' A statistic set `"inline"` or `"below"` whose estimate the table does not
+#' show keeps a column, an interval as under `"joined"`, with a warning.
+#'
+#' The row below an estimate has no label. A model without the term leaves
+#' its cell blank, and a reference level, a factor header, a row of
+#' `add_rows` and a fit statistic take no such row. The stars of `stars`
+#' follow the estimate, never a row below it. A reference level or an aliased
+#' coefficient keeps its dash alone, and an undefined SE or interval leaves
+#' its place blank. In `data.frame`, the rows below an estimate keep its
+#' `variable` and `level`, with an empty `label`, and their `.row_role` is
+#' `"below_se"` or `"below_ci"`.
+#'
+#' The cells of `"joined"` and `"inline"` are text in every output, `excel`
+#' and `data.frame` included. So are the rows of `"below"`, but `excel` keeps
+#' the estimate above them a number when it carries no stars. For numbers,
+#' keep `"split"` and `"column"` or use
+#' [tidy()][tidy.spicy_regression_table]. `output = "long"`, `tidy()` and
+#' [as_structured()] keep the two bounds as numbers.
+#'
+#' Under `align = "decimal"`, the left bracket of an interval, the LL decimal
+#' point, the comma separator, the UL decimal point and the right bracket are
+#' independently aligned across rows. In a cell that holds an estimate with
+#' its SE or interval (`"inline"`), each part is aligned down the column, in
+#' every output. A statistic on a row of its own (`"below"`) is aligned on
+#' the decimal mark of its estimate, in every output but `excel`, which
+#' aligns the cells of the column to the right. Under `align = "center"` and
+#' `"right"`, the rich outputs align these parts in the same way, as they do
+#' those of a `"joined"` interval. The console does not: it sets the parts of
+#' an `"inline"` cell one after the other.
+#'
+#' In every rich output the parentheses and brackets stay against their
+#' number, and what a shorter number lacks is filled outside them. In `gt`
+#' and `tinytable` (HTML, LaTeX, Typst) the filler is an invisible copy of
+#' the missing characters, so that the decimal marks line up in any font.
+#' `flextable` fills with figure spaces, as wide as a digit but not as every
+#' sign. In `word` (and a `flextable` knitted to Word) a decimal tab lines
+#' the marks up, except in a cell that holds more than one statistic
+#' (`"inline"`), set to the left with figure spaces.
+#'
+#' In [table_stack()], a panel laid out otherwise than a `"split"` one gets
+#' its own header row and its columns are matched by position, as for any
+#' panels whose columns differ.
+#'
 #' ## Layout of the fit statistics
 #'
 #' The merged cells of `fit_stats_layout = "merged"` resolve the
@@ -1479,8 +1589,8 @@
 #'     en-dashes in all stat columns.
 #'   * `"annotation"`: inline, `education: [ref: Lower]` on the factor header,
 #'     or `[vs Lower]` under `factor_layout = "flat"`.
-#'   * `"footer"`: in the note, `Reference categories: education = Lower;
-#'     sex = Female.`
+#'   * `"footer"`: in the note,
+#'     `Reference categories: education = Lower; sex = Female.`
 #'   * `"none"`: nowhere.
 #'
 #'   See *Categorical predictors and reference levels*.
@@ -1526,87 +1636,24 @@
 #'   warning), `clipboard` and `default` (console) keep the `"first_col"`
 #'   layout. See *Layout of the fit statistics*.
 #' @param ci_layout How a confidence (or credible) interval is set out, for
-#'   every interval of the table (`ci`, `ame_ci`, `rmst_ci`,
-#'   `risk_diff_ci`, and those of the partial effect sizes):
-#'   \itemize{
-#'     \item `"split"` (default): two columns, `LL` and `UL`, under the
-#'       label of the interval, in `tinytable`, `gt`, `flextable`, `word`,
-#'       `excel`, `clipboard` and `data.frame`.
-#'     \item `"joined"`: one column, the cell the console prints,
-#'       `[0.98, 1.54]`, its brackets and separator those of the style
-#'       (`spicy_style(ci_brackets = , ci_sep = )`). The cell is text in
-#'       `excel` and in `data.frame`, whose column is named after the
-#'       interval (`"95% CI"`).
-#'     \item `"inline"`: in the cell of its estimate, after it,
-#'       `1.23 [0.98, 1.54]`, under a header made of both, `"B [95% CI]"`
-#'       (`"OR (95% CI)"` under a style with parentheses), in every
-#'       output, the console included. The cell is text in `excel` and in
-#'       `data.frame`, whose column is named after its header. An interval
-#'       whose estimate the table does not show keeps a column, as under
-#'       `"joined"`, with a warning.
-#'     \item `"below"`: on a row of its own under its estimate, in the
-#'       estimate's column, `[0.98, 1.54]`, the decimal mark of its lower
-#'       bound under the estimate's, in the console and in `tinytable`,
-#'       `gt`, `flextable` and `word`, whose cells are centered and padded
-#'       with figure spaces. `excel` aligns the cells of the column to the
-#'       right, so there the mark of a row below does not fall under the
-#'       estimate's. The note names the brackets that hold the intervals.
-#'       The row has no label; a model without the term leaves its cell
-#'       blank, and a reference level, a factor header, a row of
-#'       `add_rows` and a fit statistic take no such row. An interval whose
-#'       estimate the table does not show keeps a column, as under
-#'       `"joined"`, with a warning.
-#'   }
-#'   The console prints the interval in one column under `"split"` and
-#'   `"joined"`. The cells of `"joined"` and `"inline"` are text in every
-#'   output. So are the rows of `"below"`, but `excel` keeps the estimate
-#'   above them a number when it carries no stars. For numbers, keep
-#'   `"split"` or use [tidy()][tidy.spicy_regression_table].
-#'   `output = "long"`, `tidy()` and [as_structured()] keep the two bounds
-#'   as numbers. Set on a table that shows no interval, it is ignored with
-#'   a warning. In
-#'   [table_stack()], a panel laid out otherwise than a `"split"` one
-#'   gets its own header row and its columns are matched by position, as
-#'   for any panels whose columns differ.
-#' @param se_layout How a standard error is set out (`se`, `ame_se`,
-#'   `rmst_se`, `risk_diff_se`):
-#'   \itemize{
-#'     \item `"column"` (default): a column of its own.
-#'     \item `"inline"`: between parentheses in the cell of its estimate,
-#'       `0.52 (0.11)`, under `"B (SE)"`, in every output, the console
-#'       included. With `ci_layout = "inline"`, the interval follows,
-#'       `0.52 (0.11) [0.30, 0.74]`. The cell is text in every output, as
-#'       in `excel` and `data.frame`: for numbers, keep `"column"` or use
-#'       [tidy()][tidy.spicy_regression_table]. A standard error whose
-#'       estimate the table does not show keeps its column, with a
-#'       warning.
-#'     \item `"below"`: between parentheses on a row of its own under its
-#'       estimate, in the estimate's column, `(0.11)`, its decimal mark
-#'       under the estimate's, as `ci_layout = "below"` sets an interval
-#'       (except in `excel`, which aligns the column to the right, the
-#'       estimate a number when it has no stars and the row below text);
-#'       the note says so ("Standard errors in parentheses."). With
-#'       `ci_layout = "below"`, the interval takes the row under it.
-#'   }
-#'   `se_layout` and `ci_layout` are independent: the cell of the estimate
-#'   takes what is `"inline"`, and each statistic `"below"` adds its row,
-#'   the standard error before the interval. The stars of `stars` follow
-#'   the estimate, never a row below it. A reference level or an aliased
-#'   coefficient keeps its dash alone, and an undefined SE or interval
-#'   leaves its place blank. In `data.frame`, the rows below an estimate
-#'   keep its `variable` and `level`, with an empty `label`, and their
-#'   `.row_role` is `"below_se"` or `"below_ci"`. Set on a table that shows
-#'   no standard error, it is ignored with a warning.
+#'   every interval of the table, those of the partial effect sizes included.
+#'   One of:
+#'   * `"split"` (default): two columns, `LL` and `UL`, under the label of
+#'     the interval. The console prints one column.
+#'   * `"joined"`: one column, `[0.98, 1.54]`.
+#'   * `"inline"`: in the cell of its estimate, `1.23 [0.98, 1.54]`.
+#'   * `"below"`: on a row of its own under its estimate, `[0.98, 1.54]`.
 #'
-#'   In every rich output the parentheses and brackets stay against
-#'   their number, and what a shorter number lacks is filled outside them.
-#'   In `gt` and `tinytable` (HTML, LaTeX, Typst) the filler is an
-#'   invisible copy of the missing characters, so that the decimal marks
-#'   line up in any font. `flextable` fills with figure spaces, as wide as
-#'   a digit but not as every sign. In `word` (and a `flextable` knitted
-#'   to Word) a decimal tab lines the marks up, except in a cell that holds
-#'   more than one statistic (`"inline"`), set to the left with figure
-#'   spaces.
+#'   Set on a table that shows no interval, it is ignored with a warning. See
+#'   *Layout of the intervals and standard errors*.
+#' @param se_layout How a standard error is set out (`se`, `ame_se`,
+#'   `rmst_se`, `risk_diff_se`). One of:
+#'   * `"column"` (default): a column of its own.
+#'   * `"inline"`: in the cell of its estimate, `0.52 (0.11)`.
+#'   * `"below"`: on a row of its own under its estimate, `(0.11)`.
+#'
+#'   Set on a table that shows no standard error, it is ignored with a
+#'   warning. See *Layout of the intervals and standard errors*.
 #' @param add_rows `NULL` (default) or a data frame of rows to add at the
 #'   bottom of the table, above the fit statistics (alone in that block when
 #'   they go to the note). The first column holds the label of each row, as
@@ -1719,19 +1766,12 @@
 #'   output* in [spicy-package].
 #' @param align Alignment of the numeric columns. One of:
 #'   * `"decimal"` (default): cells are pre-padded so decimal marks line up
-#'     vertically. For CI cells (`[LL, UL]`), the left bracket, the LL
-#'     decimal point, the comma separator, the UL decimal point and the right
-#'     bracket are independently aligned across rows.
+#'     vertically, the two bounds of an interval (`[LL, UL]`) each on its
+#'     own.
 #'   * `"center"` or `"right"`: the same alignment for every numeric column.
 #'
-#'   A cell that holds its estimate's SE or interval (`se_layout` /
-#'   `ci_layout = "inline"`) is set as the interval of
-#'   `ci_layout = "joined"` is under the same `align`: its parts aligned in
-#'   every output under `"decimal"`, in the rich outputs only under
-#'   `"center"` and `"right"`, where the console sets them one after the
-#'   other. So is a statistic on a row below its estimate (`"below"`):
-#'   aligned on the estimate's decimal mark under `"decimal"` in every output
-#'   but `excel`, in the rich outputs only under the other two.
+#'   See *Layout of the intervals and standard errors* for the cells that
+#'   hold an SE or an interval.
 #' @param padding Non-negative integer giving the extra characters
 #'   added to each data column's auto-computed width when the
 #'   default `print` method renders the table. Default `0L`
@@ -1806,49 +1846,13 @@
 #'   default) uses `"Regression"`. A name Excel does not accept is an
 #'   error, and `excel_append = TRUE` adds the sheet to an existing
 #'   workbook (see [table_categorical()]).
-#' @param clipboard_delim Field delimiter for
-#'   `output = "clipboard"`. Default `"\t"` (tab-separated, pastes
-#'   cleanly into Excel / Google Sheets / Word). The clipboard
-#'   payload mirrors the Excel layout (title row, spanner row,
-#'   header, body, footer note) but is plain text: horizontal
-#'   rules, cell merging, decimal alignment and the monospace font
-#'   cannot be encoded in delimited text and are therefore absent
-#'   from the paste. A cell holding the delimiter itself (a label
-#'   with a comma under `clipboard_delim = ","`, or any number under
-#'   `decimal_mark = ","`), a double quote or a line break is quoted
-#'   RFC 4180-style, so the grid survives whatever delimiter you
-#'   choose.
-#'
-#'   Paste behavior by target:
-#'   * **Excel / Google Sheets:** numerics are auto-detected and
-#'     right-aligned; text cells stay left-aligned. (P-values such
-#'     as `.005` get re-parsed as `0.005` by Excel's auto-format.
-#'     To preserve the APA leading-zero-dropped display, prefer
-#'     `output = "excel"`.)
-#'   * **Word:** the paste is converted to a Word table; all
-#'     cells start left-aligned. Apply a Table Style
-#'     (Insert > Table > Design) for APA-style borders, and
-#'     set right-alignment on numeric columns
-#'     (Layout > Align Right). For a self-contained Word file
-#'     with borders and alignment pre-applied, use
-#'     `output = "word"` instead.
-#' @param word_path File path for `output = "word"`, ending in
-#'   `".docx"`, in a directory that exists. Default
-#'   `NULL` (required when `output = "word"`). The Word table inherits
-#'   the flextable styling (the font of
-#'   `flextable::set_flextable_defaults()`, APA borders, decimal-aligned
-#'   numerics) and adds Word-specific features: an auto-numbered
-#'   caption ("Table 1: ...", "Table 2: ...") via Word's `SEQ`
-#'   field so multiple `table_regression()` calls in one document
-#'   number consecutively; a re-printed header row on each page break;
-#'   row split prevention so a single coefficient row never wraps
-#'   across two pages; and an APA-styled note line (`*Note.*` italic
-#'   prefix per APA Manual 7 §7.14).
-#'
-#'   **R Markdown / Quarto:** for embedded use, prefer `output = "flextable"`
-#'   (returns the flextable object that knits to docx/HTML/PDF natively).
-#'   `output = "word"` writes a standalone .docx file, suited to scripted
-#'   exports rather than chunk-level rendering.
+#' @param clipboard_delim Field delimiter for `output = "clipboard"`.
+#'   Default `"\t"` (tab-separated, pastes cleanly into Excel / Google Sheets
+#'   / Word). See *Clipboard and Word files* in [table_regression()].
+#' @param word_path File path for `output = "word"`, ending in `".docx"`, in
+#'   a directory that exists. Default `NULL` (required when
+#'   `output = "word"`). See *Clipboard and Word files* in
+#'   [table_regression()].
 #' @param style A journal style: a theme name (`"jama"`, `"nejm"`,
 #'   `"lancet"`, `"annals"`, `"apa"`, `"aer"`), a
 #'   [spicy_style()] object, or `NULL` (the default). A style only
