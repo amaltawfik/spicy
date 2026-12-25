@@ -126,7 +126,10 @@ The table is generated from the same internal registry that the
 package itself uses, so it cannot drift from the code. Call
 `table_regression_models()` to get it as a data frame. The data frame
 also holds the values of `vcov` each class accepts (next section),
-the values of the `df` argument (column `df`), what the AME of a mixed model does with its
+the values of the arguments `df`, `ci_method`, `standardized` and
+`nested` (columns of the same names), the tokens of `show_columns`
+beyond the estimate, its standard error and its interval (`columns`),
+what the AME of a mixed model does with its
 random effects (`ame_re`), and the fit statistics shown by default
 (`fit_stats_default`) and on request (`fit_stats`).
 
@@ -234,7 +237,7 @@ class takes are in the `df` column of `table_regression_models()`,
 and the note names the distribution used.
 
 **Standardized coefficients** (`standardized`). Available for `lm`,
-`glm` (including `MASS::glm.nb`), the mixed engines (`lmer` /
+`glm` (including `MASS::glm.nb` and `brglm2` fits), the mixed engines (`lmer` /
 `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects Bayesian fits
 (`stan_glm`-style models and standard-formula `brm()` models), where
 `"posthoc"`, `"basic"` and `"smart"` are exact affine rescales of
