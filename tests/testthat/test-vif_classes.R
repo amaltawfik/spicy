@@ -735,6 +735,21 @@ test_that("selection: the outcome equation of a maximum-likelihood fit", {
     formatC(hand[1L], format = "f", digits = 2L),
     fixed = TRUE
   )
+  # The columns of the selection equation are empty, and the note says so.
+  note <- function(x) paste(capture.output(print(x)), collapse = " ")
+  said <- "VIF of a selection model: computed for its outcome equation only."
+  expect_match(note(tbl), said, fixed = TRUE)
+  ols <- lm(y ~ x + z, d)
+  expect_match(
+    note(table_regression(list(ols, ml), show_columns = c("b", "vif"))),
+    said,
+    fixed = TRUE
+  )
+  expect_no_match(
+    note(table_regression(ols, show_columns = c("b", "vif"))),
+    "selection model",
+    fixed = TRUE
+  )
   two <- sampleSelection::selection(
     obs ~ x + z + iv,
     seen ~ x + z + g,

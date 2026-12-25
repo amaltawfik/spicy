@@ -1087,10 +1087,11 @@
   # The AME of a fit whose coefficients carry profile tests.
   # The `vif` column: what the value of a term with several coefficients
   # is (that of one coefficient is the ordinary VIF, which the abbreviation
-  # defines), then the terms it leaves out. The hole is the header of the
-  # column.
+  # defines), then the terms it leaves out, then the equation of a selection
+  # model it is computed for. The hole is the header of the column.
   note_vif = "%s of a term with several coefficients: generalized variance inflation factor (Fox & Monette 1992) raised to the power 1/df, where df is the number of coefficients.",
   note_vif_interaction = "%s not shown for the terms that take part in an interaction.",
+  note_vif_selection = "%s of a selection model: computed for its outcome equation only.",
   note_ame_delta_wald = "AME inference: Wald (delta method).",
   # The AME of a mixed model: on the conditional predictions, each
   # observation with the estimated random effects of its groups. A

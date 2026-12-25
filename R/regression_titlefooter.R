@@ -2455,9 +2455,9 @@ build_logistf_inference_footer_block_from_frames <- function(
 
 # The generalized VIF of the `vif` column, under its header, when a term of
 # several coefficients shows one (`displayed_parent_vars`: the terms `keep`
-# and `drop` leave, NULL for all), and the terms it leaves out: those of an
-# interaction. Two sentences apart, which `table_stack()` merges each on
-# its own.
+# and `drop` leave, NULL for all), and what it leaves out: the terms of an
+# interaction, the selection equation of a selection model. Sentences
+# apart, which `table_stack()` merges each on its own.
 build_vif_footer_block_from_frames <- function(
   frames,
   show_columns,
@@ -2480,6 +2480,14 @@ build_vif_footer_block_from_frames <- function(
     },
     if (any_frame(function(f) isTRUE(f$info$extras$vif_interaction))) {
       spicy_fmt("note_vif_interaction", header)
+    },
+    if (
+      any_frame(function(f) {
+        identical(f$info$class, "selection") &&
+          "vif" %in% f$coefs$estimate_type
+      })
+    ) {
+      spicy_fmt("note_vif_selection", header)
     }
   )
 }

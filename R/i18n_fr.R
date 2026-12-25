@@ -523,6 +523,7 @@
   note_ame_firth = "AME d'un mod\u00E8le de Firth\u00A0: ses probabilit\u00E9s pr\u00E9dites sont biais\u00E9es vers 0,5. FLIC et FLAC corrigent ce biais.",
   note_vif = "%s d'un terme \u00E0 plusieurs coefficients\u00A0: facteur d'inflation de la variance g\u00E9n\u00E9ralis\u00E9 (Fox et Monette 1992) \u00E9lev\u00E9 \u00E0 la puissance 1/ddl, o\u00F9 ddl est le nombre de coefficients.",
   note_vif_interaction = "%s non rapport\u00E9 pour les termes qui entrent dans une interaction.",
+  note_vif_selection = "%s d'un mod\u00E8le de s\u00E9lection\u00A0: calcul\u00E9 pour la seule \u00E9quation de r\u00E9sultat.",
   note_ame_delta_wald = "Inf\u00E9rence sur les AME\u00A0: Wald (m\u00E9thode delta).",
   note_ame_mixed = "AME d'un mod\u00E8le mixte\u00A0: conditionnel aux effets al\u00E9atoires estim\u00E9s, tenus pour fixes dans les erreurs standards.",
   note_ame_mixed_bayes = "AME d'un mod\u00E8le mixte\u00A0: conditionnel aux effets de groupe estim\u00E9s.",
