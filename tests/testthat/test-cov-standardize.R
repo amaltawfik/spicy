@@ -383,3 +383,59 @@ test_that("smart (Gelman) leaves factor dummies unscaled: b / sd(y)", {
     tolerance = 1e-12
   )
 })
+
+test_that("the betas of an lm follow the test of their B rows", {
+  skip_on_cran()
+  skip_if_not_installed("clubSandwich")
+  fit <- lm(mpg ~ wt + hp, data = mtcars)
+  g <- rep(1:8, 4)
+  for (vc in c("CR2", "CR1S", "HC3", "jackknife", "bootstrap")) {
+    for (meth in c("posthoc", "basic", "smart")) {
+      set.seed(1)
+      td <- broom::tidy(table_regression(
+        fit,
+        vcov = vc,
+        cluster = if (startsWith(vc, "CR")) g,
+        standardized = meth,
+        show_columns = c("b", "beta", "ci", "p")
+      ))
+      b <- td[td$estimate_type == "B" & td$term %in% c("wt", "hp"), ]
+      be <- td[td$estimate_type == "beta" & td$term %in% c("wt", "hp"), ]
+      expect_identical(nrow(b), 2L)
+      expect_identical(be$term, b$term)
+      expect_equal(be$df, b$df, info = paste(vc, meth))
+      # The interval and the p-value come from the law `df` names.
+      expect_equal(
+        be$conf.low,
+        be$estimate - qt(.975, be$df) * be$std.error,
+        info = paste(vc, meth)
+      )
+      expect_equal(
+        be$p.value,
+        2 * pt(-abs(be$statistic), be$df),
+        info = paste(vc, meth)
+      )
+      if (vc %in% c("jackknife", "bootstrap")) {
+        expect_true(all(is.infinite(be$df)))
+      }
+      # Each bootstrap call draws its own replicates.
+      if (vc != "bootstrap") {
+        expect_equal(be$p.value, b$p.value, info = paste(vc, meth))
+      }
+    }
+  }
+})
+
+test_that("an lm without intercept keeps the beta of its first predictor", {
+  skip_on_cran()
+  fit <- lm(mpg ~ 0 + wt + hp, data = mtcars)
+  for (meth in c("posthoc", "basic", "smart")) {
+    out <- standardize_lm(fit, method = meth)
+    k <- if (meth == "smart") 2 else 1
+    expect_equal(
+      unname(out$estimate),
+      unname(coef(fit) * k * c(sd(mtcars$wt), sd(mtcars$hp)) / sd(mtcars$mpg)),
+      info = meth
+    )
+  }
+})

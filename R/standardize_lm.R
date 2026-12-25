@@ -591,31 +591,21 @@ scale_and_rebuild <- function(
 
   # Intercept set to NA -- its standardized value is mechanical
   # under algebraic scaling and not meaningful for interpretation.
-  beta[1] <- NA_real_
-  se_beta[1] <- NA_real_
+  is_int <- names(b) == "(Intercept)"
+  beta[is_int] <- NA_real_
+  se_beta[is_int] <- NA_real_
 
   # Inference reconstruction. Under a linear scale, t = beta/SE_beta =
-  # b/SE_b is unchanged from the original; we recompute from
-  # scaled values for code symmetry.
-  df_resid <- stats::df.residual(fit)
-  is_asymptotic <- vcov_type %in%
-    c("bootstrap", "jackknife") ||
-    !is.finite(df_resid) ||
-    df_resid <= 0
-  alpha <- 1 - ci_level
-  crit <- if (is_asymptotic) {
-    stats::qnorm(1 - alpha / 2)
-  } else {
-    stats::qt(1 - alpha / 2, df = df_resid)
-  }
+  # b/SE_b is unchanged from the original, and so is its test: the df of
+  # each coefficient (Satterthwaite under a CR* matrix, Inf, the normal
+  # law, under resampling).
+  df <- coefs_inference_table(fit, vc, vcov_type, cluster, ci_level)$df
+  df[!(df > 0)] <- Inf
+  crit <- stats::qt(1 - (1 - ci_level) / 2, df = df)
   ci_low <- beta - crit * se_beta
   ci_high <- beta + crit * se_beta
   t_stat <- beta / se_beta
-  p_value <- if (is_asymptotic) {
-    2 * stats::pnorm(abs(t_stat), lower.tail = FALSE)
-  } else {
-    2 * stats::pt(abs(t_stat), df = df_resid, lower.tail = FALSE)
-  }
+  p_value <- 2 * stats::pt(abs(t_stat), df = df, lower.tail = FALSE)
 
   data.frame(
     term = names(b),
@@ -624,7 +614,7 @@ scale_and_rebuild <- function(
     ci_low = unname(ci_low),
     ci_high = unname(ci_high),
     statistic = unname(t_stat),
-    df = rep(df_resid, length(b)),
+    df = df,
     p_value = unname(p_value),
     stringsAsFactors = FALSE
   )
