@@ -45,9 +45,9 @@
 #'     `"partial_eta2"`, `"partial_omega2"`, each with a paired
 #'     `_ci` companion (`"partial_f2_ci"`, `"partial_eta2_ci"`,
 #'     `"partial_omega2_ci"`).
-#'   \item Term-level test (`lm`, `glm`, `coxph`, `survreg`, `polr`
-#'     and mixed-effects models): `"partial_chi2"` and its twin
-#'     `"partial_f"`, the term-level test. By default
+#'   \item Term-level test: `"partial_chi2"` and its twin
+#'     `"partial_f"`, for the classes whose `columns` cell names them in
+#'     [table_regression_models()]. By default
 #'     (`partial_type = "II"`) each term is tested under the
 #'     marginality-respecting hypothesis that excludes any higher-order
 #'     interaction containing it (the `car::Anova(type = 2)` convention),
@@ -99,9 +99,12 @@
 #'       \item `glm` whose dispersion is estimated, `"partial_f"`: the F
 #'         of the deviance change over the dispersion, from the same
 #'         refits under both types.
-#'       \item `coxph`, `survreg`, `polr`, `"partial_chi2"`: the
+#'       \item `coxph`, `survreg`, `tobit`, `polr`, `"partial_chi2"`: the
 #'         likelihood ratio under Type II, the Wald chi-square with the
 #'         model's variance under Type III.
+#'       \item `brglmFit`, `"partial_chi2"`: the Wald chi-square under
+#'         both types. `logistf`: the penalized likelihood ratio under
+#'         both types.
 #'       \item Mixed-effects models, `"partial_chi2"`: the Wald
 #'         chi-square under both types.
 #'       \item Every class, under a robust or cluster-robust variance (the
@@ -219,8 +222,10 @@
 #'     continuous rows, computed on each model's own estimation
 #'     sample (STROBE item 16's "data behind the measures of association",
 #'     Vandenbroucke et al. 2007; NEJM-style `no. of events/total no.`).
-#'     Binary (binomial) outcomes and right-censored `coxph` fits only.
-#'     Other models raise `spicy_invalid_input`.
+#'     For binary (binomial) outcomes and right-censored Cox fits, of the
+#'     classes whose `columns` cell names it in
+#'     [table_regression_models()]. Other models raise
+#'     `spicy_invalid_input`.
 #'   \item Survival estimands (`coxph` and `survreg`): `"rmst"`,
 #'     `"rmst_se"`, `"rmst_ci"`, `"rmst_p"` (restricted-mean-
 #'     survival-time difference over `[0, tau]`) and

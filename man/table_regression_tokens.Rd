@@ -46,16 +46,16 @@ AME of the table has a t test.
 \code{"partial_eta2"}, \code{"partial_omega2"}, each with a paired
 \verb{_ci} companion (\code{"partial_f2_ci"}, \code{"partial_eta2_ci"},
 \code{"partial_omega2_ci"}).
-\item Term-level test (\code{lm}, \code{glm}, \code{coxph}, \code{survreg}, \code{polr}
-and mixed-effects models): \code{"partial_chi2"} and its twin
-\code{"partial_f"}, the term-level test. By default
+\item Term-level test: \code{"partial_chi2"} and its twin
+\code{"partial_f"}, for the classes whose \code{columns} cell names them in
+\code{\link[=table_regression_models]{table_regression_models()}}. By default
 (\code{partial_type = "II"}) each term is tested under the
 marginality-respecting hypothesis that excludes any higher-order
 interaction containing it (the \code{car::Anova(type = 2)} convention),
 so the value does not depend on the factor coding.
 \code{partial_type = "III"} keeps the interactions and tests the term
-in a sum-to-zero coding (see \code{partial_type} in
-\code{\link[=table_regression]{table_regression()}}). For \code{glm} the term-level test is
+in a sum-to-zero coding (see \emph{Term-level tests}
+in \code{\link[=table_regression]{table_regression()}}). For \code{glm} the term-level test is
 the F that \code{anova(reduced, full, test = "F")} reports when the
 dispersion is estimated, the likelihood-ratio chi-square
 otherwise: \code{"partial_f"},
@@ -98,9 +98,12 @@ sum-to-zero design under Type III.
 \item \code{glm} whose dispersion is estimated, \code{"partial_f"}: the F
 of the deviance change over the dispersion, from the same
 refits under both types.
-\item \code{coxph}, \code{survreg}, \code{polr}, \code{"partial_chi2"}: the
+\item \code{coxph}, \code{survreg}, \code{tobit}, \code{polr}, \code{"partial_chi2"}: the
 likelihood ratio under Type II, the Wald chi-square with the
 model's variance under Type III.
+\item \code{brglmFit}, \code{"partial_chi2"}: the Wald chi-square under
+both types. \code{logistf}: the penalized likelihood ratio under
+both types.
 \item Mixed-effects models, \code{"partial_chi2"}: the Wald
 chi-square under both types.
 \item Every class, under a robust or cluster-robust variance (the
@@ -218,8 +221,10 @@ factor level (reference row included) and model totals on
 continuous rows, computed on each model's own estimation
 sample (STROBE item 16's "data behind the measures of association",
 Vandenbroucke et al. 2007; NEJM-style \verb{no. of events/total no.}).
-Binary (binomial) outcomes and right-censored \code{coxph} fits only.
-Other models raise \code{spicy_invalid_input}.
+For binary (binomial) outcomes and right-censored Cox fits, of the
+classes whose \code{columns} cell names it in
+\code{\link[=table_regression_models]{table_regression_models()}}. Other models raise
+\code{spicy_invalid_input}.
 \item Survival estimands (\code{coxph} and \code{survreg}): \code{"rmst"},
 \code{"rmst_se"}, \code{"rmst_ci"}, \code{"rmst_p"} (restricted-mean-
 survival-time difference over \verb{[0, tau]}) and

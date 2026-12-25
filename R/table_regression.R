@@ -37,7 +37,7 @@
 #' # Classes without a table of their own
 #'
 #' A class that is not in [table_regression_models()] is refused by
-#' default. With `fallback = "broom"` or `fallback = "parameters"`, its
+#' default (`spicy_unsupported`). With `fallback = "broom"` or `fallback = "parameters"`, its
 #' rows come from `broom::tidy(fit, conf.int = TRUE, conf.level =
 #' ci_level)` or `parameters::model_parameters(fit, ci = ci_level)`: one
 #' row per coefficient under the name the tidier gives it, without factor
@@ -250,10 +250,9 @@
 #'     is named as in the title: its name (from `formula(fit)[[2]]`),
 #'     or its `label` attribute under `labels = TRUE`. If DVs match,
 #'     the labels default to `"Model 1, 2, ..."`.
-#'   \item Models with different outcomes that the spanner labels do not
-#'     name (named models, or an outcome that several models share) get
-#'     an Outcome body row under the headers; `outcome_labels = FALSE`
-#'     removes it.
+#'   \item Models with different outcomes under headers of spicy's own
+#'     (`"Model 1"`, ...) get an Outcome body row under the headers; named
+#'     models do not. See *Outcome row*.
 #'   \item `model_labels = c("A", "B")` overrides everything.
 #' }
 #'
@@ -455,8 +454,8 @@
 #' `ci_method = "profile"` (`glm` and ordinal `MASS::polr` / `ordinal::clm`)
 #' uses the profile-likelihood CI from [stats::confint()]
 #' ([MASS::confint.glm()] for `glm`, `confint.polr()` / `confint.clm()` for
-#' ordinal fits), asymmetric, exact for likelihood-based inference (Venables
-#' & Ripley 2002, Section 7.2, p. 198, and Section 8.4, pp. 220-221).
+#' ordinal fits), asymmetric (Venables & Ripley 2002, Section 7.2, p. 198,
+#' and Section 8.4, pp. 220-221).
 #'
 #' `ci_method = "boot_percentile"` replaces the coefficient CI bounds with
 #' equal-tailed percentile intervals of the bootstrap replicates (the
@@ -722,11 +721,9 @@
 #'   \item `"none"` (default): no \eqn{\beta}{beta} computed.
 #' }
 #'
-#' The classes that have standardized coefficients are `lm`, `glm`
-#' (`MASS::glm.nb` included), the mixed engines (`"refit"` only; see
-#' [table_regression_mixed]) and the fixed-effects Bayesian fits
-#' (`"posthoc"`, `"basic"` and `"smart"` only; see
-#' [table_regression_bayesian]). Any other class raises
+#' The methods each class takes are in the `standardized` column of
+#' [table_regression_models()]; see also [table_regression_mixed] and
+#' [table_regression_bayesian]. A class without any raises
 #' `spicy_unsupported_standardized` rather than rendering an empty beta
 #' column.
 #'
@@ -855,10 +852,12 @@
 #' # Term-level tests
 #'
 #' `partial_type` sets the hypothesis of every `partial_*` column
-#' (`"partial_f"`, `"partial_chi2"`, `"partial_f2"`, `"partial_eta2"`,
-#' `"partial_omega2"` and their intervals), for the models that have a
-#' term-level test (`lm`, `glm`, `MASS::glm.nb`, `lmer` / `glmer`, `glmmTMB`,
-#' `nlme::lme`). Type II is the convention of `car::Anova(type = 2)` that
+#' (`"partial_f"`, `"partial_chi2"`, `"partial_p"`, `"partial_f2"`,
+#' `"partial_eta2"`, `"partial_omega2"` and their intervals). The classes
+#' that have such a column are those whose `columns` cell names it in
+#' [table_regression_models()]; the test each one takes is on
+#' [table_regression_tokens]. Type II is the convention of
+#' `car::Anova(type = 2)` that
 #' respects marginality. Type III is the default of SPSS UNIANOVA, SAS PROC
 #' GLM and `afex`. The numbers `2` and `3` (or `"2"` and `"3"`), as
 #' `car::Anova()`, `afex` and `lmerTest` take them, name the same two types.
@@ -1043,8 +1042,8 @@
 #'
 #' # Title and note
 #'
-#' The standard caption is "Linear regression on `<DV>`" / "Hierarchical
-#' linear regression on `<DV>`" / ..., the outcome named by its label in
+#' The standard title is "Linear regression: `<DV>`", "Hierarchical linear
+#' regression: `<DV>`", ..., the outcome named by its label in
 #' `note_labels`, else in `labels`.
 #'
 #' The methodological note is one paragraph, in the order of every table of
@@ -1322,8 +1321,10 @@
 #' @param models A fitted model object, or a list of such fits, named or
 #'   unnamed. The classes may be mixed. A single fit is read as a list of
 #'   one. The supported classes are on the family pages (see *Pages by
-#'   model family*) and in [table_regression_models()]. An unsupported class
-#'   raises `spicy_unsupported`, unless `fallback` is set. A model fitted on
+#'   model family*) and in [table_regression_models()]. Unless `fallback` is
+#'   set, a class that is not listed there raises `spicy_unsupported`, and a
+#'   subclass that is refused raises `spicy_unsupported_class` (see *Classes
+#'   without a table of their own*). A model fitted on
 #'   multiply imputed data (`with(imp, lm(y ~ x))`) is pooled: see *Models
 #'   fitted on imputed data*. Raw data with a formula is not accepted: the
 #'   table takes fits only.
@@ -1541,20 +1542,23 @@
 #'   A term name is that of [stats::coef()], e.g. `"wt"`, `"cyl6"`,
 #'   `"factor(cyl)8"`. A pattern is a Perl regular expression, and one
 #'   identical to a term name also selects that term as written, with no
-#'   escaping (`"log(bili)"`). The intercept, the thresholds and the
+#'   escaping (`"log(bili)"`). A pattern that selects no term is reported
+#'   by a warning (`spicy_no_match`), which lists the names of the terms.
+#'   The intercept, the thresholds and the
 #'   random effects are exempt. Mutually exclusive with `drop`. Filtering is
 #'   a display choice: `p_adjust` runs against the full coefficient family
 #'   before filtering. Default `NULL` (no filter). See *Names of the terms*.
 #' @param drop Character vector of regexes. Coefficient rows
-#'   matching any pattern are removed, with the exemptions of `keep`.
+#'   matching any pattern are removed, with the exemptions of `keep` and its
+#'   warning for a pattern that selects no term.
 #'   Mutually exclusive with `keep`. Default `NULL`.
 #' @param order Character vector of term names or regexes, matched as in
 #'   `keep`, that sets the order of the rows. The terms a pattern selects
 #'   come first, in the order of the patterns (a term selected by several
 #'   takes the place of the first), then the other terms, in the order of
 #'   the model. `intercept_position` places the intercept. `order` runs after
-#'   `keep` and `drop` and changes neither. A pattern that selects no term is
-#'   told as under `keep`. Default `NULL` (the order of the model). See
+#'   `keep` and `drop` and changes neither. A pattern that selects no term
+#'   gives the warning of `keep`. Default `NULL` (the order of the model). See
 #'   *Names of the terms*.
 #' @param show_intercept Whether to display the intercept row.
 #'   Default `TRUE` (APA convention). Hide via `FALSE`. The row shows
@@ -1897,7 +1901,7 @@
 #' (root); warnings from `spicy_warning`. Specific leaves used by
 #' this function include `spicy_invalid_input`,
 #' `spicy_invalid_data`, `spicy_unsupported`,
-#' `spicy_unsupported_vcov`, `spicy_unsupported_standardized`,
+#' `spicy_unsupported_class`, `spicy_unsupported_vcov`, `spicy_unsupported_standardized`,
 #' `spicy_missing_pkg`, `spicy_missing_column`,
 #' `spicy_ignored_arg`, `spicy_caveat`, `spicy_fallback`. See
 #' [`spicy`][spicy::spicy-package] for the full taxonomy.
