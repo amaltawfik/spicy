@@ -318,7 +318,12 @@
   between <- apply(q, 1L, stats::var)
   total <- within + (1 + 1 / m) * between
   lambda <- (1 + 1 / m) * between / total
-  df_com <- ifelse(out$test_type %in% "t", rowMeans(get("df")), Inf)
+  # The beta rows of an lm or a glm give their df without a test type.
+  df_com <- ifelse(
+    out$test_type %in% "t" | is.na(out$test_type),
+    rowMeans(get("df")),
+    Inf
+  )
   df <- .mi_df(m, lambda, df_com)
   # Without an estimate or a standard error there is no test.
   off <- !is.finite(total) | !is.finite(rowMeans(q)) | total <= 0
@@ -558,8 +563,13 @@
   "response_levels",
   "reference_outcome",
   "cluster_name",
-  "no_coefficients"
+  "no_coefficients",
+  "standardized_used",
+  "standardized_outcome"
 )
+
+# The estimates Rubin's rules combine.
+.MI_ESTIMATES <- c("B", "beta", "ame")
 
 # The frame of a model of table_regression(): that of the fit, or the pooled
 # frame of `mi`, its fits on imputed data, whose clusters are read in each.
@@ -599,7 +609,7 @@
   })
   .mi_check_same_model(frames)
   coefs <- .mi_pool_rows(.mi_match_rows(frames), ci_level)
-  coefs <- coefs[coefs$estimate_type %in% c("B", "ame"), , drop = FALSE]
+  coefs <- coefs[coefs$estimate_type %in% .MI_ESTIMATES, , drop = FALSE]
   coefs <- coefs[intersect(.MI_COEF_COLS, names(coefs))]
   rownames(coefs) <- NULL
   info <- .mi_info(frames, fits, coefs, ci_level)
@@ -753,7 +763,6 @@
   )
   supports <- first$supports
   supports$nested_lrt <- FALSE
-  supports$standardise_refit <- FALSE
   # No term test for a multinomial model, pooled or not.
   supports$partial_effect_size <- !inherits(fits[[1L]], "multinom")
   list(
@@ -938,12 +947,6 @@
   set <- function(arg, value) sprintf("`%s = \"%s\"`", arg, value)
   if (isTRUE(args$nested)) {
     no("`nested = TRUE`", "i" = "The change statistics are not pooled yet.")
-  }
-  if (!identical(args$standardized, "none")) {
-    no(
-      set("standardized", args$standardized),
-      "i" = "Standardized coefficients are not pooled yet."
-    )
   }
   if (!identical(args$ci_method, "wald")) {
     no(

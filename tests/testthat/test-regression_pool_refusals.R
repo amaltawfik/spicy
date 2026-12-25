@@ -182,7 +182,6 @@ test_that("what is not pooled is refused, in one table and in a stack", {
     expect_refused(table_regression(models, ...), message, "spicy_unsupported")
   }
   unsupported("`nested = TRUE` is not", list(fits, fits), nested = TRUE)
-  unsupported("`standardized = \"refit\"` is not", standardized = "refit")
   unsupported("`ci_method = \"profile\"` is not", ci_method = "profile")
   unsupported("`re_test = \"lrt\"` is not", re_test = "lrt")
   unsupported("`re_ci = \"profile\"` is not", re_ci = "profile")
@@ -206,8 +205,8 @@ test_that("what is not pooled is refused, in one table and in a stack", {
     show_fit_stats = c("nobs", "aic", "sigma")
   )
   unsupported(
-    "`standardized = \"basic\"` is not",
-    standardized = "basic",
+    "`re_test = \"lrt\"` is not",
+    re_test = "lrt",
     layout = "stacked"
   )
 
