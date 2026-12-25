@@ -1078,6 +1078,13 @@ as_regression_frame.fixest <- function(
   isTRUE(fit$is_iv) && !isTRUE(fit$iv_stage == 1)
 }
 
+# TRUE for an instrumental-variable fit of any class.
+.is_iv_fit <- function(fit) {
+  inherits(fit, c("ivreg", "iv_robust")) ||
+    (inherits(fit, "plm") && .plm_is_iv(fit)) ||
+    (inherits(fit, "fixest") && .fixest_is_iv_second_stage(fit))
+}
+
 # TRUE for a fixest fit with fixed effects.
 .fixest_has_fe <- function(fit) {
   length(fit$fixef_vars) > 0L
@@ -1129,9 +1136,10 @@ as_regression_frame.fixest <- function(
 # Gamma, inverse Gaussian) is not the one glm() reports: both are
 # computed here as logLik.lm() and logLik.glm() compute them. A Gaussian
 # femlm is the ML fit of the same model and counts its variance too. An
-# IV feols, which no twin gives a likelihood, and the Poisson and
-# binomial fits keep fixest's; a fenegbin counts its theta, as
-# MASS::glm.nb() does. A lean fit whose weights are gone, or a lean
+# IV feols has none: two-stage least squares maximizes no likelihood, and
+# fixest's is that of the structural residuals. The Poisson and binomial
+# fits keep fixest's; a fenegbin counts its theta, as MASS::glm.nb()
+# does. A lean fit whose weights are gone, or a lean
 # Gamma or inverse-Gaussian feglm, has no log-likelihood; a lean
 # Gaussian one is computed from its deviance.
 .fixest_twin_loglik <- function(fit) {
@@ -1141,8 +1149,8 @@ as_regression_frame.fixest <- function(
   weighted <- !is.null(fit$call[["weights"]])
   w <- fit$weights %||% if (!weighted) 1
   is_ols <- identical(fit$method_type, "feols")
-  if (is_ols && !.fixest_is_iv_second_stage(fit)) {
-    if (is.null(w)) {
+  if (is_ols) {
+    if (is.null(w) || .fixest_is_iv_second_stage(fit)) {
       return(out(NA_real_, k + 1))
     }
     n <- stats::nobs(fit)
@@ -1151,9 +1159,7 @@ as_regression_frame.fixest <- function(
       (sum(log(w)) - n * (log(2 * pi) + 1 - log(n) + log(fit$ssr)))
     return(out(ll, k + 1))
   }
-  if (
-    !is_ols && is.list(fit$family) && isTRUE(fam_name %in% .FIXEST_DISP_FAMS)
-  ) {
+  if (is.list(fit$family) && isTRUE(fam_name %in% .FIXEST_DISP_FAMS)) {
     if (is.null(w)) {
       return(out(NA_real_, k + 1))
     }
@@ -1185,7 +1191,7 @@ as_regression_frame.fixest <- function(
   })
   # A Gaussian femlm counts its variance, a fenegbin its theta, as
   # glm() and MASS::glm.nb() count them.
-  out(ll, k + isTRUE(!is_ols && fam_name %in% c("gaussian", "negbin")))
+  out(ll, k + isTRUE(fam_name %in% c("gaussian", "negbin")))
 }
 
 

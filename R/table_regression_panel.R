@@ -114,9 +114,11 @@
 #' `r spicy:::.sec_anchor("Fit statistics")`
 #' An IV `fixest::feols()` shows neither R-squared nor AIC: the 2SLS
 #' R-squared is not the classical one. Asked for, it is the R-squared of
-#' `ivreg()`, on the structural residuals. The AIC and BIC of a `fixest`
-#' model are those of its `lm()`, `glm()` or `MASS::glm.nb()` twin with the
-#' fixed effects as dummies; see [table_regression_tokens]. A
+#' `ivreg()`, on the structural residuals. AIC, AICc, BIC and the
+#' log-likelihood stay empty for it, with a warning when they are asked
+#' for: two-stage least squares maximizes no likelihood. The AIC and BIC of
+#' another `fixest` model are those of its `lm()`, `glm()` or
+#' `MASS::glm.nb()` twin with the fixed effects as dummies; see [table_regression_tokens]. A
 #' `fixest::fenegbin()` fit shows its theta after `n`.
 #' \itemize{
 #'   \item `"fixed_effects"`: the `Fixed effects:` block, on by default.

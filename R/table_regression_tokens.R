@@ -470,7 +470,9 @@
 #'     log-likelihood for a Gaussian, Gamma or inverse-Gaussian `feglm()`,
 #'     with the residual variance, dispersion or theta counted, which
 #'     fixest's `AIC()` leaves out. A Gaussian `femlm()` follows the same
-#'     rule; Poisson, binomial and IV fits keep fixest's values. A lean
+#'     rule; Poisson and binomial fits keep fixest's values. An
+#'     instrumental-variable fit has no information criterion: two-stage
+#'     least squares maximizes no likelihood. A lean
 #'     fit (`lean = TRUE`) that lost what they need, its weights or the
 #'     fitted values of a Gamma or inverse-Gaussian `feglm()`, shows no
 #'     AIC, BIC or nested rows. A survey-design fit has no likelihood:

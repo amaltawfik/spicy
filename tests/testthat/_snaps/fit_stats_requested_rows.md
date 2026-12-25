@@ -317,11 +317,16 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"aic"` in `show_fit_stats` has no value for any model in the table.
+        i An instrumental-variable fit (two-stage least squares) maximizes no likelihood: it has no log-likelihood and no information criterion.
+      Received by 4:
+        "aic": feols_iv, iv_robust, ivreg, plm_iv
+      ----
+      error: spicy_invalid_input, spicy_error
+        Token `"aic"` in `show_fit_stats` has no value for any model in the table.
         i The `show_fit_stats` section of ?table_regression_tokens lists the models each token is computed for.
-      Received by 13:
-        "aic": glm_quasi, iv_robust, ivreg, lm_robust, lm_robust_fe, plm_between,
-            plm_fd, plm_iv, plm_pooling, plm_random, plm_twoways, plm_weighted,
-            plm_within
+      Received by 10:
+        "aic": glm_quasi, lm_robust, lm_robust_fe, plm_between, plm_fd,
+            plm_pooling, plm_random, plm_twoways, plm_weighted, plm_within
       ----
       error: spicy_invalid_input, spicy_error
         Token `"aic"` in `show_fit_stats` is not defined for GEE fits (`geeglm`).
@@ -392,11 +397,16 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"aicc"` in `show_fit_stats` has no value for any model in the table.
+        i An instrumental-variable fit (two-stage least squares) maximizes no likelihood: it has no log-likelihood and no information criterion.
+      Received by 4:
+        "aicc": feols_iv, iv_robust, ivreg, plm_iv
+      ----
+      error: spicy_invalid_input, spicy_error
+        Token `"aicc"` in `show_fit_stats` has no value for any model in the table.
         i The `show_fit_stats` section of ?table_regression_tokens lists the models each token is computed for.
-      Received by 13:
-        "aicc": glm_quasi, iv_robust, ivreg, lm_robust, lm_robust_fe,
-            plm_between, plm_fd, plm_iv, plm_pooling, plm_random, plm_twoways,
-            plm_weighted, plm_within
+      Received by 10:
+        "aicc": glm_quasi, lm_robust, lm_robust_fe, plm_between, plm_fd,
+            plm_pooling, plm_random, plm_twoways, plm_weighted, plm_within
       ----
       error: spicy_invalid_input, spicy_error
         Token `"aicc"` in `show_fit_stats` is not defined for GEE fits (`geeglm`).
@@ -521,11 +531,16 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"bic"` in `show_fit_stats` has no value for any model in the table.
+        i An instrumental-variable fit (two-stage least squares) maximizes no likelihood: it has no log-likelihood and no information criterion.
+      Received by 4:
+        "bic": feols_iv, iv_robust, ivreg, plm_iv
+      ----
+      error: spicy_invalid_input, spicy_error
+        Token `"bic"` in `show_fit_stats` has no value for any model in the table.
         i The `show_fit_stats` section of ?table_regression_tokens lists the models each token is computed for.
-      Received by 14:
-        "bic": glm_quasi, iv_robust, ivreg, lm_robust, lm_robust_fe, plm_between,
-            plm_fd, plm_iv, plm_pooling, plm_random, plm_twoways, plm_weighted,
-            plm_within, rq
+      Received by 11:
+        "bic": glm_quasi, lm_robust, lm_robust_fe, plm_between, plm_fd,
+            plm_pooling, plm_random, plm_twoways, plm_weighted, plm_within, rq
       ----
       error: spicy_invalid_input, spicy_error
         Token `"bic"` in `show_fit_stats` is not defined for GEE fits (`geeglm`).
@@ -1230,12 +1245,17 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"log_lik"` in `show_fit_stats` needs a likelihood, and no model in the table has one.
+        i An instrumental-variable fit (two-stage least squares) maximizes no likelihood: it has no log-likelihood and no information criterion.
+      Received by 4:
+        "log_lik": feols_iv, iv_robust, ivreg, plm_iv
+      ----
+      error: spicy_invalid_input, spicy_error
+        Token `"log_lik"` in `show_fit_stats` needs a likelihood, and no model in the table has one.
         i Quasi families, survey designs, GEE, two-stage least squares and posterior fits are estimated without a maximized likelihood.
-      Received by 18:
-        "log_lik": glm_quasi, iv_robust, ivreg, lm_robust, lm_robust_fe,
-            plm_between, plm_fd, plm_iv, plm_pooling, plm_random, plm_twoways,
-            plm_weighted, plm_within, svycoxph, svyglm, svyglm_binomial,
-            svyglm_quasibinomial, svyolr
+      Received by 15:
+        "log_lik": glm_quasi, lm_robust, lm_robust_fe, plm_between, plm_fd,
+            plm_pooling, plm_random, plm_twoways, plm_weighted, plm_within,
+            svycoxph, svyglm, svyglm_binomial, svyglm_quasibinomial, svyolr
       ----
       error: spicy_invalid_input, spicy_error
         Token `"looic"` in `show_fit_stats` is defined only for Bayesian fits.

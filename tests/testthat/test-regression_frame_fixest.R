@@ -1610,13 +1610,6 @@ test_that("an IV feols shows by default the statistics ivreg shows", {
   expect_identical(stats_of(iv_fe)$variable, stats_of(twin)$variable)
   out <- utils::capture.output(print(table_regression(iv_fe)))
   expect_true(any(grepl("Fixed effects", out, fixed = TRUE)))
-  # Asked for, AIC is fixest's.
-  asked <- stats_of(iv, show_fit_stats = c("nobs", "aic"))
-  expect_equal(
-    asked$B[asked$variable == "aic"],
-    stats::AIC(iv),
-    tolerance = 1e-10
-  )
   # A non-IV fixest fit keeps its AIC.
   ols <- fixest::feols(mpg ~ wt + hp, data = d)
   expect_true("aic" %in% stats_of(ols)$variable)
@@ -2007,4 +2000,106 @@ test_that("a factor entered with i() is shown as lm shows a factor", {
     c("Month \u00D7 Wind:", "  5 \u00D7 Wind")
   )
   expect_true("Month::6:Wind" %in% as.data.frame(broom::tidy(t4))$term)
+})
+
+test_that("an IV fit has no log-likelihood and no information criterion", {
+  skip_on_cran()
+  skip_if_not_installed("fixest")
+  skip_if_not_installed("AER")
+  skip_if_not_installed("estimatr")
+  skip_if_not_installed("plm")
+  set.seed(4)
+  n <- 200
+  d <- data.frame(id = rep(1:20, 10), t = rep(1:10, each = 20))
+  d$i <- rnorm(n)
+  d$z <- rnorm(n)
+  u <- rnorm(n)
+  d$e <- d$i + u + rnorm(n)
+  d$y <- 1 + d$e + 0.3 * d$z - u + rnorm(n)
+  ivs <- list(
+    feols = fixest::feols(y ~ z | e ~ i, d),
+    feols_fe = fixest::feols(y ~ z | id | e ~ i, d),
+    ivreg = AER::ivreg(y ~ e + z | i + z, data = d),
+    iv_robust = estimatr::iv_robust(y ~ e + z | i + z, data = d),
+    plm = plm::plm(y ~ e + z | i + z, data = d, index = c("id", "t"))
+  )
+  ols <- lm(y ~ e + z, d)
+  tokens <- c("aic", "aicc", "bic", "log_lik")
+  for (nm in names(ivs)) {
+    # Alone, the call is refused, with the reason once.
+    err <- expect_no_warning(expect_error(
+      table_regression(ivs[[nm]], show_fit_stats = c("nobs", tokens)),
+      "maximizes no likelihood",
+      class = "spicy_invalid_input"
+    ))
+    expect_length(
+      gregexpr("maximizes no", conditionMessage(err), fixed = TRUE)[[1L]],
+      1L
+    )
+    # Beside a model that has them, the cells are empty, with a warning.
+    for (layout in c("columns", "stacked")) {
+      expect_warning(
+        tbl <- table_regression(
+          list(ols, ivs[[nm]]),
+          show_fit_stats = c("nobs", tokens),
+          layout = layout,
+          output = "data.frame"
+        ),
+        "no value for Model 2.*maximizes no likelihood",
+        class = "spicy_undefined_stat"
+      )
+      if (layout == "columns") {
+        rows <- tbl[tbl$variable %in% tokens, ]
+        expect_equal(nrow(rows), 4L)
+        expect_true(all(is.finite(rows[["Model 1: B"]])))
+        expect_true(all(is.na(rows[["Model 2: B"]])))
+      }
+    }
+  }
+  # The default rows say nothing: no one asked for them.
+  expect_no_warning(table_regression(list(ols, ivs$feols)))
+  # The first stage is an OLS fit, and keeps its AIC.
+  first <- summary(ivs$feols, stage = 1)
+  expect_true(is.finite(as_regression_frame(first)$info$fit_stats$aic))
+})
+
+test_that("the change of an information criterion is empty for an IV pair", {
+  skip_on_cran()
+  skip_if_not_installed("fixest")
+  set.seed(4)
+  d <- data.frame(i = rnorm(200), z = rnorm(200), z2 = rnorm(200))
+  u <- rnorm(200)
+  d$e <- d$i + u + rnorm(200)
+  d$y <- 1 + d$e + 0.3 * d$z - u + rnorm(200)
+  iv <- list(
+    fixest::feols(y ~ 1 | e ~ i, d, vcov = "hetero"),
+    fixest::feols(y ~ z | e ~ i, d, vcov = "hetero")
+  )
+  change <- c("aic_change", "aicc_change", "bic_change")
+  expect_error(
+    table_regression(iv, nested = TRUE, show_fit_stats = change),
+    "maximizes no likelihood",
+    class = "spicy_invalid_input"
+  )
+  # The Wald test of the pair stays.
+  tbl <- table_regression(iv, nested = TRUE, output = "data.frame")
+  expect_true("wald_f_change" %in% tbl$variable)
+  ols <- list(
+    fixest::feols(y ~ z, d, vcov = "hetero"),
+    fixest::feols(y ~ z + z2, d, vcov = "hetero")
+  )
+  expect_warning(
+    tbl <- table_regression(
+      c(ols, list(fixest::feols(y ~ z + z2 | e ~ i, d, vcov = "hetero"))),
+      nested = TRUE,
+      show_fit_stats = c("nobs", change),
+      output = "data.frame"
+    ),
+    "no value for Model 3",
+    class = "spicy_undefined_stat"
+  )
+  rows <- tbl[tbl$variable %in% change, ]
+  expect_equal(nrow(rows), 3L)
+  expect_true(all(is.finite(rows[["Model 2: B"]])))
+  expect_true(all(is.na(rows[["Model 3: B"]])))
 })

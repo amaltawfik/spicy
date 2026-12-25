@@ -374,6 +374,7 @@
   .reg_check_df_column(models, frames, arg("show_columns"), call = env)
   .reg_check_n_column(frames, arg("show_columns"), call = env)
   lapply(pair_warnings, warning)
+  .reg_warn_iv_no_likelihood(models, np$show_fit_stats)
   .reg_warn_label_names(
     models,
     frames,

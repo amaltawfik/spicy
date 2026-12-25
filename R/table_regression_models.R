@@ -1424,7 +1424,8 @@
     "theta (negative binomial), alpha (negative binomial),",
     "fixed_effects (with fixed effects),",
     "within_r2 (feols with fixed effects), n_groups (with fixed effects),",
-    "sigma (not negative binomial), aic, aicc, bic, deviance, log_lik"
+    "sigma (not negative binomial), aic (not IV), aicc (not IV),",
+    "bic (not IV), deviance, log_lik (not IV)"
   ),
   plm = paste(
     "nobs, r2 (not random, not IV), adj_r2 (pooling, fd or between, not IV),",

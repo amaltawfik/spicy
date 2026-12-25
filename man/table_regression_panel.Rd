@@ -178,9 +178,11 @@ in \code{\link[=table_regression]{table_regression()}}.
 \if{html}{\out{<a id="sec-fit-statistics" style="scroll-margin-top: 5em"></a>}}
 An IV \code{fixest::feols()} shows neither R-squared nor AIC: the 2SLS
 R-squared is not the classical one. Asked for, it is the R-squared of
-\code{ivreg()}, on the structural residuals. The AIC and BIC of a \code{fixest}
-model are those of its \code{lm()}, \code{glm()} or \code{MASS::glm.nb()} twin with the
-fixed effects as dummies; see \link{table_regression_tokens}. A
+\code{ivreg()}, on the structural residuals. AIC, AICc, BIC and the
+log-likelihood stay empty for it, with a warning when they are asked
+for: two-stage least squares maximizes no likelihood. The AIC and BIC of
+another \code{fixest} model are those of its \code{lm()}, \code{glm()} or
+\code{MASS::glm.nb()} twin with the fixed effects as dummies; see \link{table_regression_tokens}. A
 \code{fixest::fenegbin()} fit shows its theta after \code{n}.
 \itemize{
 \item \code{"fixed_effects"}: the \verb{Fixed effects:} block, on by default.

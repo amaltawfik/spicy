@@ -467,7 +467,9 @@ row labels stay \code{AIC} / \code{AICc} / \code{BIC}). The AIC and BIC of a
 log-likelihood for a Gaussian, Gamma or inverse-Gaussian \code{feglm()},
 with the residual variance, dispersion or theta counted, which
 fixest's \code{AIC()} leaves out. A Gaussian \code{femlm()} follows the same
-rule; Poisson, binomial and IV fits keep fixest's values. A lean
+rule; Poisson and binomial fits keep fixest's values. An
+instrumental-variable fit has no information criterion: two-stage
+least squares maximizes no likelihood. A lean
 fit (\code{lean = TRUE}) that lost what they need, its weights or the
 fitted values of a Gamma or inverse-Gaussian \code{feglm()}, shows no
 AIC, BIC or nested rows. A survey-design fit has no likelihood:
@@ -631,7 +633,7 @@ tokens need
 
 \strong{Panel, fixed effects}
 \itemize{
-\item \code{fixest}. Default: \code{"fixed_effects"} (with fixed effects), \code{"nobs"}, \code{"theta"} (negative binomial), \code{"r2"} (feols, not IV), \code{"within_r2"} (feols with fixed effects, not IV), \code{"pseudo_r2_mcfadden"} (binomial, Poisson, negative binomial), \code{"r2_deviance"} (Gaussian, Gamma), \code{"aic"} (not IV). Available: \code{"nobs"}, \code{"r2"} (feols), \code{"adj_r2"} (feols), \code{"pseudo_r2_mcfadden"} (binomial, Poisson, negative binomial), \code{"r2_deviance"} (Gaussian, Gamma), \code{"theta"} (negative binomial), \code{"alpha"} (negative binomial), \code{"fixed_effects"} (with fixed effects), \code{"within_r2"} (feols with fixed effects), \code{"n_groups"} (with fixed effects), \code{"sigma"} (not negative binomial), \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"deviance"}, \code{"log_lik"}.
+\item \code{fixest}. Default: \code{"fixed_effects"} (with fixed effects), \code{"nobs"}, \code{"theta"} (negative binomial), \code{"r2"} (feols, not IV), \code{"within_r2"} (feols with fixed effects, not IV), \code{"pseudo_r2_mcfadden"} (binomial, Poisson, negative binomial), \code{"r2_deviance"} (Gaussian, Gamma), \code{"aic"} (not IV). Available: \code{"nobs"}, \code{"r2"} (feols), \code{"adj_r2"} (feols), \code{"pseudo_r2_mcfadden"} (binomial, Poisson, negative binomial), \code{"r2_deviance"} (Gaussian, Gamma), \code{"theta"} (negative binomial), \code{"alpha"} (negative binomial), \code{"fixed_effects"} (with fixed effects), \code{"within_r2"} (feols with fixed effects), \code{"n_groups"} (with fixed effects), \code{"sigma"} (not negative binomial), \code{"aic"} (not IV), \code{"aicc"} (not IV), \code{"bic"} (not IV), \code{"deviance"}, \code{"log_lik"} (not IV).
 \item \code{plm}. Default: \code{"fixed_effects"} (within), \code{"nobs"}, \code{"n_groups"}, \code{"r2"} (pooling, fd or between, not IV), \code{"adj_r2"} (pooling, fd or between, not IV), \code{"within_r2"} (within, not IV), \code{"overall_r2"} (random, not IV), \code{"icc"} (random, one-way, not IV). Available: \code{"nobs"}, \code{"r2"} (not random, not IV), \code{"adj_r2"} (pooling, fd or between, not IV), \code{"fixed_effects"} (within), \code{"within_r2"} (within or random or between, not IV), \code{"between_r2"} (within or random or between, unweighted), \code{"overall_r2"} (within or random or between, unweighted), \code{"n_groups"}, \code{"icc"} (random, one-way), \code{"sigma"}.
 }
 

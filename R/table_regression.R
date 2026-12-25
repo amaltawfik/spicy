@@ -4694,6 +4694,7 @@ table_regression <- function(
     .reg_check_df_column(models, frames, show_columns)
     .reg_check_n_column(frames, show_columns)
     lapply(pair_warnings, warning)
+    .reg_warn_iv_no_likelihood(models, requested_fit_stats)
   }
   if (fit_only) {
     .reg_warn_ic_not_comparable(models, frames, show_fit_stats)
@@ -6380,6 +6381,29 @@ table_regression <- function(
   )
 )
 
+# The rows of a likelihood, which an instrumental-variable fit leaves
+# empty, why, and the warning of a requested one that other models fill.
+.IV_EMPTY_STATS <- "^(aic|aicc|bic)(_change)?$|^log_lik$"
+.IV_NO_LIKELIHOOD <- paste0(
+  "An instrumental-variable fit (two-stage least squares) maximizes no ",
+  "likelihood: it has no log-likelihood and no information criterion."
+)
+.reg_warn_iv_no_likelihood <- function(models, requested) {
+  tokens <- grep(.IV_EMPTY_STATS, unique(requested), value = TRUE)
+  iv <- which(vapply(models, .is_iv_fit, logical(1)))
+  if (length(tokens) == 0L || length(iv) == 0L) {
+    return(invisible(NULL))
+  }
+  what <- .token_msg("{Tokens} in `show_fit_stats` {have} no value for", tokens)
+  spicy_warn(
+    c(
+      sprintf("%s %s.", what, paste("Model", iv, collapse = ", ")),
+      "x" = .IV_NO_LIKELIHOOD
+    ),
+    class = "spicy_undefined_stat"
+  )
+}
+
 .reg_token_domain_reason <- function(tk, models) {
   any_of <- function(cls) any(vapply(models, inherits, logical(1), cls))
   mixed <- c("merMod", "glmmTMB", "lme")
@@ -6400,6 +6424,9 @@ table_regression <- function(
         )
       }
     ))
+  }
+  if (grepl(.IV_EMPTY_STATS, tk) && any(vapply(models, .is_iv_fit, NA))) {
+    return(.IV_NO_LIKELIHOOD)
   }
   # An mmrm fit: no residual SD, no variance partition, precision weights.
   if (
