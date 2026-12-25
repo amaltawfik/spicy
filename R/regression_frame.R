@@ -444,6 +444,9 @@ as_regression_frame_validated <- function(
   }
   validate_regression_frame(frame)
   frame <- .unestimated_coefs(frame)
+  if (any(.AME_COLUMN_TOKENS %in% list(...)[["show_columns"]])) {
+    .warn_ame_aliased(frame$coefs, fit)
+  }
   if (is.null(df)) {
     return(frame)
   }

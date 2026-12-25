@@ -194,13 +194,17 @@
     # data.table warns about a matrix column of the data, such as a
     # cbind() response stored in one: marginaleffects reads no such column.
     # Its notice, once per session, that the data come from the model
-    # frame is said for every table by .warn_ame_on_frame().
+    # frame is said for every table by .warn_ame_on_frame(), and the note
+    # of the table says that coefficients were dropped.
     withCallingHandlers(
       eval(cl, list2env(c(list(model = model), a))),
       warning = function(w) {
         if (
           any(grepl("setDT", deparse(conditionCall(w)), fixed = TRUE)) ||
-            grepl("^The training data could not be", conditionMessage(w))
+            grepl(
+              "^(The training data could not be|Some coefficients are `NA`)",
+              conditionMessage(w)
+            )
         ) {
           invokeRestart("muffleWarning")
         }
@@ -3658,6 +3662,34 @@ extract_ame_glm <- function(
     rep(FALSE, nrow(coefs))
   }
   unique(coefs$term[is_b & is.na(coefs$estimate) & !ref])
+}
+
+
+# The AME of a predictor whose own coefficient is aliased while another of
+# its terms is estimated (`I(w * 2) + w`): its cells are empty like those of
+# the coefficient, though the predictor has an effect. The warning says why.
+.warn_ame_aliased <- function(coefs, fit) {
+  gone <- .aliased_coef_terms(coefs)
+  labels <- setdiff(
+    tryCatch(attr(stats::terms(fit), "term.labels"), error = function(e) NULL),
+    gone
+  )
+  held <- Filter(function(v) v %in% unlist(lapply(labels, .ame_row_vars)), gone)
+  if (length(held) == 0L) {
+    return(invisible(NULL))
+  }
+  spicy_warn(
+    c(
+      sprintf(
+        "No AME for %s in %s: the coefficient is not estimated.",
+        paste0("`", held, "`", collapse = ", "),
+        .partial_model(coefs$model_id[1L])
+      ),
+      "x" = "Its column is a linear combination of the other terms, which carry the effect.",
+      "i" = "Keep one term for the predictor and refit."
+    ),
+    class = "spicy_undefined_stat"
+  )
 }
 
 

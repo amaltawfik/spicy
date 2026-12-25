@@ -905,3 +905,35 @@ test_that("a glmmTMB formula with a vector of thresholds keeps its other AME", {
     expect_equal(w(run$ame), w(adc_run(literal[[i]])$ame), tolerance = 1e-7)
   }
 })
+
+test_that("a predictor whose coefficient is aliased says why its AME is empty", {
+  skip_on_cran()
+  skip_if_no_adc()
+  d <- adc_data()
+  cols <- c("b", "ame")
+  fits <- list(
+    lm(y ~ I(w * 2) + w + x, data = d),
+    glm(yb ~ scale(w) + w + x, data = d, family = binomial)
+  )
+  for (fit in fits) {
+    expect_warning(
+      out <- table_regression(fit, show_columns = cols, output = "long"),
+      "No AME for `w` in the model: the coefficient is not estimated.",
+      fixed = TRUE,
+      class = "spicy_undefined_stat"
+    )
+    ame <- out[out$estimate_type %in% "ame", ]
+    expect_true("x" %in% ame$term)
+    expect_false(any(is.finite(ame$estimate[ame$term == "w"])))
+    expect_no_warning(table_regression(fit, show_columns = "b"))
+  }
+  # The variable keeps its AME when the aliased term is the other one, and
+  # a predictor held by no other term has nothing to explain.
+  expect_no_warning(
+    table_regression(lm(y ~ w + I(w * 2) + x, data = d), show_columns = cols)
+  )
+  d$w2 <- d$w * 2
+  expect_no_warning(
+    table_regression(lm(y ~ w2 + w + x, data = d), show_columns = cols)
+  )
+})
