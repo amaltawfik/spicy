@@ -35,7 +35,10 @@
 #'     the category spanners: one per non-reference outcome category,
 #'     unique, in model order. The AME-only group of the reference
 #'     category, when shown, keeps its own name, and `FALSE` changes
-#'     nothing, as there is no Outcome row to remove.}
+#'     nothing, as there is no Outcome row to remove: the title names the
+#'     outcome. In a stack, its panel takes an Outcome row by the rule of
+#'     *Outcome row* in [table_regression()], the label once, across its
+#'     columns.}
 #'   \item{`model_labels`}{Refused for a single multinomial model: its
 #'     column groups are outcome categories, relabeled by
 #'     `outcome_labels`.}

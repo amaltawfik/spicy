@@ -270,6 +270,25 @@
 #' nor addressed by [inline()]. Rename the model, or pass
 #' `model_labels`.
 #'
+#' ## Outcome row
+#'
+#' Under `outcome_labels = NULL`, the Outcome row is shown when the models do
+#' not all have the same outcome and the column headers are spicy's own:
+#' `"Model 1"`, `"Model 2"`, ... for unnamed models that share an outcome, or
+#' for the models a partly named list leaves unnamed. Otherwise the row is
+#' left out: the title names an outcome all the models share, the column
+#' headers name the outcomes of unnamed models when they all differ, and
+#' labels given to every model (in the list or by `model_labels`) head the
+#' columns as typed. With a vector of `outcome_labels`, the spanner stays as
+#' `"Model 1, ..."` unless `model_labels` is also supplied.
+#'
+#' The console, flextable, Word, Excel and tinytable (HTML, LaTeX, Typst, and
+#' Word from tinytable 0.20.0) print each label across the columns of its
+#' model. gt, which merges no cells of the body, moves the row into the
+#' header: each label spans the columns of its model, under the model's name.
+#' A stacked gt table and the markdown grid of tinytable keep the label in
+#' the first column of the model, so a long label widens that column.
+#'
 #' ## Stacked layout
 #'
 #' `layout = "stacked"` sets the models one under the other, one panel
@@ -303,6 +322,14 @@
 #' the panels by rows. A `keep`, `drop` or `show_intercept = FALSE` that
 #' leaves a panel without a coefficient row is an error: side by side,
 #' such a model keeps its fit statistics beside the others.
+#'
+#' In the panels, the Outcome row follows the rule of *Outcome row*, the
+#' labels of the panels taking the place of the column headers; a vector of
+#' `outcome_labels` gives each panel its label. [table_stack()] applies the
+#' rule to tables built separately, a table built with
+#' `outcome_labels = FALSE` taking no row. Under `add_rows`, each panel takes
+#' its model's column and keeps the subheadings; a row filled for other
+#' models only is left out of the panel.
 #'
 #' # Inference and standard errors
 #'
@@ -887,6 +914,118 @@
 #' [as_structured()] in the `col_meta` of the adjusted p column, whether
 #' `p_adj` is shown or not.
 #'
+#' # Names of the terms
+#'
+#' `keep`, `drop`, `order` and `labels` read the names of the model, whatever
+#' the language of the table and whatever `labels` displays. The terms of an
+#' `rms` fit take the spelling of `lm()`: `"cyl6"` for rms's `"cyl=6"` and
+#' `"wt:cyl6"` for `"wt * cyl=6"`. For the names of an `nls()` fit, see
+#' [table_regression_nls], and for those of a sample-selection model,
+#' [table_regression_tobit].
+#'
+#' ## Selecting and ordering the rows
+#'
+#' The intercept and the subordinate blocks (thresholds, random effects) are
+#' exempt from `keep`, `drop` and `order`: `show_intercept`,
+#' `show_thresholds` and `show_re` govern their display. The smooth terms of
+#' a GAM ([table_regression_gam]) and the error terms of a sample-selection
+#' model ([table_regression_tobit]) are not exempt. A model whose categories or
+#' equations are column groups (a multinomial or sample-selection model
+#' alone, a sample-selection model beside a model of another class) matches
+#' its terms without their prefix (`"educ"`, `"cityyes"`); in rows, with it
+#' (`"Student: age"`, `"outcome: educ"`).
+#'
+#' Under `order`, a factor, a term of several columns and an interaction with
+#' a factor move whole, header included, to the place of the first pattern
+#' that selects one of their rows, and their rows keep their order. The rows
+#' are reordered within each block of coefficients that `keep` filters (the
+#' coefficients, each component block, the smooth terms, the error terms);
+#' the blocks stay in their place. A multinomial model shown in rows groups
+#' the categories under each term: the term moves with all of them. A pattern
+#' that selects the intercept and nothing else is an error.
+#' [tidy.spicy_regression_table()] and `output = "long"` follow the order of
+#' the table.
+#'
+#' ## Labeling the rows
+#'
+#' The `label` attribute that `labels = TRUE` shows is read off the model
+#' frame, or off the data the model was fit on where the model frame lost it.
+#' Factor levels and transformed terms (`log(income)`, `poly(age, 2)`) are
+#' not variables and keep their names, as do the coefficient rows of
+#' `factor_layout = "flat"`. A variable label documents the data file; a
+#' published table carries the wording you set in `labels`.
+#'
+#' In a vector of `labels`, a factor's term names its header (`"sex"`). An
+#' interaction's term names its header when a factor enters it and its row
+#' otherwise. A term of several columns (`poly(age, 2)`, `splines::ns()`,
+#' `splines::bs()`, and rms's `rcs()`, `pol()`, `lsp()`) is a block, as a
+#' factor is: a label given to its variable (`"age"`) or to the term
+#' (`"poly(age, 2)"`) names the header, and each row keeps the name of its
+#' column (`1`, `2`; rms's `age`, `age'`, `age''`) unless a label names its
+#' coefficient (`"poly(age, 2)1"`, `"age'"`). The reference level of a factor
+#' takes the name its coefficient would have: `c(sexFemale = "Women")`
+#' renames the row `Female (ref.)` to `Women (ref.)` when `Female` is the
+#' reference, the mark of `reference_label` kept.
+#'
+#' With several models, a name is looked up in the terms of all of them and
+#' lands on the rows where it exists. The headers of the subordinate blocks
+#' (`Random effects`, `Thresholds`, `Zero-inflation`, ...) are set by the
+#' package and cannot be relabeled by `labels`.
+#'
+#' ## Interaction rows
+#'
+#' An interaction row is named from its parts, joined by the multiplication
+#' sign: each variable by its label under `labels = TRUE` and by its name
+#' otherwise, each factor level as on its own row. An interaction a factor
+#' (or a logical or character variable) enters is grouped as a factor is,
+#' even with one row: a header names the term ("age", sign, "sex:") and
+#' carries the values of the whole term (a partial F or chi-square test, a
+#' partial effect size), and each coefficient is a row under it ("age", sign,
+#' "Male"). An interaction with an `i()` term of `fixest` or a spline of rms
+#' (`rcs()`) is grouped under a header, as the others are. An interaction of
+#' numeric variables is one row ("age", sign, "income"). Under
+#' `factor_layout = "flat"` there is no header, and each row is named from
+#' the coefficient names of its parts (from `age` and `sexMale`).
+#'
+#' A label given to the term names the header (the row of an interaction of
+#' numeric variables, or of a single row under `"flat"`), and a label given
+#' to the row wins for that row. Only the display changes: `keep`, `drop`,
+#' `order`, [inline()], [tidy.spicy_regression_table()] and `output = "long"`
+#' read the coefficient names (`"age:sexMale"`).
+#'
+#' The sign is the label `label_interaction_sep` of [spicy_labels()], which
+#' `options(spicy.labels)` replaces (`" x "` where the sign cannot be shown).
+#' The separator is free text, its spaces included: the default has ordinary
+#' spaces, so the row is searched and copied without an invisible character,
+#' and a no-break space (`"\u00A0"`) on either side keeps a line from
+#' breaking there.
+#'
+#' # Title and note
+#'
+#' The standard caption is "Linear regression on `<DV>`" / "Hierarchical
+#' linear regression on `<DV>`" / ..., the outcome named by its label in
+#' `note_labels`, else in `labels`.
+#'
+#' The methodological note is one paragraph, in the order of every table of
+#' the package:
+#'
+#' * What the model is: its family, design, scale of the coefficients,
+#'   reference categories, ...
+#' * The cases a univariable screen fits on.
+#' * The inference: VCV type, p-adjust method, ...
+#' * The glosses of the blocks.
+#' * The sentences of `note_add`.
+#' * The abbreviations the column headers and the rows of the fit statistics
+#'   and of the random effects show ("AIC = Akaike information criterion"),
+#'   defined as the style in force asks (`spicy_style(abbreviations = )`;
+#'   under `"jama"` they open the note on a line of their own).
+#'
+#' Under `stars`, the legend of the stars follows on a line of its own.
+#'
+#' A `note` you type is printed after the lead-in of the style, which a
+#' string opening with a lead-in of its own does not repeat. Multi-line notes
+#' are accepted via embedded `"\n"`.
+#'
 #' # Output formats and broom integration
 #'
 #' `output` selects the return type:
@@ -936,6 +1075,36 @@
 #' `statistic`, `p.value`). [broom::glance()] returns one row per
 #' model with the model-level statistics; `df.residual` is kept
 #' numeric so cluster-robust Satterthwaite df is preserved.
+#'
+#' ## Layout of the fit statistics
+#'
+#' The merged cells of `fit_stats_layout = "merged"` resolve the
+#' mixed-precision look of `"first_col"` (an integer `n` row sharing the B
+#' column with two-decimal coefficients). In `"first_col"` mode the `B`
+#' column aligns the fit-stat values on the decimal mark with its
+#' coefficients. In `"merged"` mode the fit-stat values move out of the `B`
+#' column, which aligns its coefficients alone, and the merged values of a
+#' model align on the decimal mark among themselves, one centered block under
+#' the model (Excel centers each number as it is).
+#'
+#' Under `nested = TRUE` the change rows carry their degrees of freedom
+#' (`F-change` prints `7.29 (2, 28)`), which widens the `B` column in the
+#' `"first_col"` layout; `"merged"` spans them over the model's columns in
+#' the engines that merge.
+#'
+#' Under `fit_stats_layout = "note"`, the values of each model open the
+#' second paragraph of the note as one sentence, named by its model when the
+#' table has several. The items of every model take a semicolon as soon as
+#' one item holds a comma (a decimal comma, the df of a change test).
+#' `glance()` keeps the values.
+#'
+#' ## Added rows
+#'
+#' In `output = "data.frame"` and [as_structured()], the rows of `add_rows`
+#' have the role `"added"`, their numbers as values and their text as `NA`.
+#' The data frame keeps `add_rows` as given in `attr(, "add_rows")`, and the
+#' typed view the text in `display_cells`. Excel writes the numbers as
+#' numbers.
 #'
 #' # Global options
 #'
@@ -999,21 +1168,14 @@
 #' `labels`. The title and footer are post-processable via
 #' `attr(result, "title")` and `attr(result, "note")`.
 #'
-#' @param models A fitted model object, or a list of such fits
-#'   (named or unnamed; classes may be mixed). Single fits are
-#'   auto-promoted to a 1-element list. A broad set of model classes
-#'   is supported: linear / generalized linear (`lm`, `glm`,
-#'   `MASS::glm.nb`), mixed-effects (`lmer`, `lme`, `glmmTMB`),
-#'   survival (`coxph`, `survreg`), ordinal (`polr`, `clm`, and the
-#'   cumulative-link mixed models `ordinal::clmm` and `glmmTMB` with
-#'   `family = glmmTMB::ordinal()`),
-#'   `mgcv::gam`/`bam`, `betareg`, `mlogit`, `survey::svyglm`, `rms`
-#'   (`ols`/`lrm`/`cph`/`Glm`), and Bayesian (`rstanarm`/`brms`),
-#'   among others. A model fitted on multiply imputed data
-#'   (`with(imp, lm(y ~ x))`) is pooled: see *Models fitted on imputed
-#'   data*. An unsupported class raises
-#'   `spicy_unsupported`, unless `fallback` is set. Raw data + formula
-#'   is not accepted (fit-only API).
+#' @param models A fitted model object, or a list of such fits, named or
+#'   unnamed. The classes may be mixed. A single fit is read as a list of
+#'   one. The supported classes are on the family pages (see *Pages by
+#'   model family*) and in [table_regression_models()]. An unsupported class
+#'   raises `spicy_unsupported`, unless `fallback` is set. A model fitted on
+#'   multiply imputed data (`with(imp, lm(y ~ x))`) is pooled: see *Models
+#'   fitted on imputed data*. Raw data with a formula is not accepted: the
+#'   table takes fits only.
 #' @param vcov The variance estimator of the coefficients: one string for
 #'   every model, or a list with one string per model. Default
 #'   `"classical"`, the variance of the fit.
@@ -1232,47 +1394,26 @@
 #'   defines an abbreviation that only a relabeled header used. A token
 #'   the table does not show, and two columns of one model under the same
 #'   header, are errors. Default `NULL` (spicy's headers).
-#' @param keep Character vector of term names or regexes. Only
-#'   coefficient rows whose term name (as in [stats::coef()], e.g.
-#'   `"wt"`, `"cyl6"`, `"factor(cyl)8"`; the terms of an `rms` fit in the
-#'   spelling of `lm()`, `"cyl6"` for rms's `"cyl=6"` and `"wt:cyl6"`
-#'   for `"wt * cyl=6"`) matches at
-#'   least one pattern are kept. A pattern is a Perl regular expression,
-#'   and one identical to a term name also selects that term as
-#'   written, with no escaping (`"log(bili)"`). The intercept and the subordinate
-#'   blocks (thresholds, random effects) are exempt from `keep` and
-#'   `drop`: `show_intercept`, `show_thresholds` and `show_re` govern
-#'   them. The smooth terms of a GAM ([table_regression_gam]) and the
-#'   error terms of a sample-selection model ([table_regression_tobit])
-#'   are not exempt. A model whose categories or equations
-#'   are column groups (a multinomial or sample-selection model alone, a
-#'   sample-selection model beside a model of another class) matches its
-#'   terms without their prefix (`"educ"`, `"cityyes"`); in rows, with it
-#'   (`"Student: age"`, `"outcome: educ"`).
-#'   Mutually exclusive with `drop`. Filtering is a display
-#'   choice; `p_adjust` runs against the full coefficient family
-#'   before filtering. Default `NULL` (no filter).
+#' @param keep Character vector of term names or regexes: only the
+#'   coefficient rows whose term name matches at least one pattern are kept.
+#'   A term name is that of [stats::coef()], e.g. `"wt"`, `"cyl6"`,
+#'   `"factor(cyl)8"`. A pattern is a Perl regular expression, and one
+#'   identical to a term name also selects that term as written, with no
+#'   escaping (`"log(bili)"`). The intercept, the thresholds and the
+#'   random effects are exempt. Mutually exclusive with `drop`. Filtering is
+#'   a display choice: `p_adjust` runs against the full coefficient family
+#'   before filtering. Default `NULL` (no filter). See *Names of the terms*.
 #' @param drop Character vector of regexes. Coefficient rows
 #'   matching any pattern are removed, with the exemptions of `keep`.
 #'   Mutually exclusive with `keep`. Default `NULL`.
-#' @param order Character vector of term names or regexes, matched as
-#'   in `keep`, that sets the order of the rows: the terms a pattern
-#'   selects come first, in the order of the patterns (a term selected by
-#'   several takes the place of the first), then the other terms, in the
-#'   order of the model. A factor, a term of several columns and an
-#'   interaction with a factor move whole, header included, to the place
-#'   of the first pattern that selects one of their rows, and their rows
-#'   keep their order. [tidy.spicy_regression_table()] and
-#'   `output = "long"` follow the order of the table. `order` reorders within each block of
-#'   coefficients that `keep` filters (the coefficients, each component
-#'   block, the smooth terms, the error terms); the blocks stay in their
-#'   place. A multinomial model shown in rows groups the categories under
-#'   each term: the term moves with all of them. The intercept, the thresholds and the random effects are
-#'   exempt, as from `keep`: `intercept_position` places the intercept,
-#'   and a pattern that selects the intercept and nothing else is an
-#'   error. `order` runs after `keep` and `drop` and changes neither. A
-#'   pattern that selects no term is told as under `keep`. Default
-#'   `NULL` (the order of the model).
+#' @param order Character vector of term names or regexes, matched as in
+#'   `keep`, that sets the order of the rows. The terms a pattern selects
+#'   come first, in the order of the patterns (a term selected by several
+#'   takes the place of the first), then the other terms, in the order of
+#'   the model. `intercept_position` places the intercept. `order` runs after
+#'   `keep` and `drop` and changes neither. A pattern that selects no term is
+#'   told as under `keep`. Default `NULL` (the order of the model). See
+#'   *Names of the terms*.
 #' @param show_intercept Whether to display the intercept row.
 #'   Default `TRUE` (APA convention). Hide via `FALSE`. The row shows
 #'   only when a displayed column has a value for it (not in a table of
@@ -1387,44 +1528,25 @@
 #'   A token you name must have a value for at least one model of the
 #'   table, or the call is refused with an error that names it (a
 #'   change token also needs `nested = TRUE`). A token of the default
-#'   that no model has is left out.
-#' @param fit_stats_layout Layout of the fit-stat values (`n`, `R^2`,
-#'   `AIC`, ...) within each model's column group. Three options:
-#'   \itemize{
-#'     \item `"first_col"` (default): the value is placed in the
-#'       FIRST numeric sub-column of each model (typically `B`);
-#'       the model's remaining sub-columns (`SE`, `LL`, `UL`, `p`,
-#'       ...) are left empty for that row. The APA Manual 7
-#'       Table 7.15 layout (p. 219).
-#'     \item `"merged"`: the model's numeric sub-columns are
-#'       merged into a single wide cell containing the fit-stat
-#'       value, centered under the model spanner. Stata `esttab`
-#'       layout / *Econometrica* and *AER* journal convention.
-#'       Resolves the mixed-precision look of `"first_col"` (an
-#'       integer `n` row sharing the B column with two-decimal
-#'       coefficients).
-#'     \item `"note"`: no fit-statistic row in the body; the values of
-#'       each model open the second paragraph of the note as one
-#'       sentence, "N = 32, R^2 = 0.83, AIC = 156.7.", named by its model
-#'       when the table has several. The items of every model take a
-#'       semicolon as soon as one item holds a comma (a decimal comma, the
-#'       df of a change test). Refused under `show_columns = "none"`,
-#'       whose body is the fit statistics. `glance()` keeps them.
-#'   }
-#'   `excel`, `flextable`, `word` and `tinytable` (in HTML, LaTeX
-#'   and Typst) merge the cells. The markdown output of `tinytable`,
-#'   `gt` (with a warning), `clipboard` and `default` (console) keep
-#'   the `"first_col"` layout.
-#'   In `"first_col"` mode the `B` column aligns the fit-stat values
-#'   on the decimal mark with its coefficients. In `"merged"` mode the
-#'   fit-stat values move out of the `B` column, which aligns its
-#'   coefficients alone, and the merged values of a model align on the
-#'   decimal mark among themselves, one centered block under the model
-#'   (Excel centers each number as it is).
-#'   Under `nested = TRUE` the change rows carry their degrees of
-#'   freedom (`F-change` prints `7.29 (2, 28)`), which widens the `B`
-#'   column in the `"first_col"` layout; `"merged"` spans them over
-#'   the model's columns in the engines that merge.
+#'   that no model has is left out. The tokens a model accepts are on its
+#'   family page (see *Pages by model family*) and in
+#'   [table_regression_models()].
+#' @param fit_stats_layout Where the values of the fit statistics (`n`,
+#'   `R^2`, `AIC`, ...) sit within the column group of each model. One of:
+#'   * `"first_col"` (default): in the first numeric sub-column of the model
+#'     (typically `B`), the others left empty. The APA Manual 7 Table 7.15
+#'     layout (p. 219).
+#'   * `"merged"`: in a single wide cell that merges the numeric sub-columns
+#'     of the model, centered under its spanner. Stata `esttab` layout /
+#'     *Econometrica* and *AER* journal convention.
+#'   * `"note"`: in the note, one sentence per model, "N = 32, R^2 = 0.83,
+#'     AIC = 156.7.", and no fit-statistic row in the body. Refused under
+#'     `show_columns = "none"`, whose body is the fit statistics.
+#'
+#'   `excel`, `flextable`, `word` and `tinytable` (in HTML, LaTeX and Typst)
+#'   merge the cells. The markdown output of `tinytable`, `gt` (with a
+#'   warning), `clipboard` and `default` (console) keep the `"first_col"`
+#'   layout. See *Layout of the fit statistics*.
 #' @param ci_layout How a confidence (or credible) interval is set out, for
 #'   every interval of the table (`ci`, `ame_ci`, `rmst_ci`,
 #'   `risk_diff_ci`, and those of the partial effect sizes):
@@ -1508,25 +1630,21 @@
 #'   more than one statistic (`"inline"`), set to the left with figure
 #'   spaces.
 #' @param add_rows `NULL` (default) or a data frame of rows to add at the
-#'   bottom of the table, above the fit statistics (alone in that block
-#'   when they go to the note): the first column holds the label of each
-#'   row, as text, then one column per model, in the order of the models.
-#'   A cell is text, printed as typed ("Yes", "Clustered by school"), or
-#'   a number. The numbers of a row print alike: as counts, with the
-#'   thousands separator of the style, when all of them are whole, else
-#'   with `digits` decimals; for another format, give the number as text
-#'   ("2.00"). `Inf`, `-Inf` and `NaN` are refused. `NA` or blank text
-#'   leaves the cell empty; a row with no cell is a subheading ("Fixed
-#'   effects" above "Region" and "Year") and stays. Each value sits where
-#'   a fit statistic of its model sits, and follows `fit_stats_layout =
-#'   "merged"`. The rows describe the table, not the models: `output =
-#'   "long"`, `tidy()` and `glance()` leave them out. In `output =
-#'   "data.frame"` and [as_structured()] they have the role `"added"`,
-#'   their numbers as values and their text as `NA`; the data frame keeps
-#'   `add_rows` as given in `attr(, "add_rows")`, and the typed view the
-#'   text in `display_cells`. Excel writes the numbers as numbers. Under `layout = "stacked"`, each panel takes its
-#'   model's column and keeps the subheadings; a row filled for other
-#'   models only is left out of the panel.
+#'   bottom of the table, above the fit statistics (alone in that block when
+#'   they go to the note). The first column holds the label of each row, as
+#'   text, then one column per model, in the order of the models. A cell is:
+#'   * Text, printed as typed ("Yes", "Clustered by school").
+#'   * A number. The numbers of a row print alike: as counts, with the
+#'     thousands separator of the style, when all of them are whole, else
+#'     with `digits` decimals. For another format, give the number as text
+#'     ("2.00"). `Inf`, `-Inf` and `NaN` are refused.
+#'   * `NA` or blank text, which leaves the cell empty. A row with no cell is
+#'     a subheading ("Fixed effects" above "Region" and "Year") and stays.
+#'
+#'   Each value sits where a fit statistic of its model sits, and follows
+#'   `fit_stats_layout = "merged"`. The rows describe the table, not the
+#'   models: `output = "long"`, `tidy()` and `glance()` leave them out. See
+#'   *Added rows* for the other outputs, and *Stacked layout*.
 #' @param layout How several models are laid out. `"columns"` (default)
 #'   sets them side by side, one group of columns per model. `"stacked"`
 #'   sets them one under the other, one panel per model: each panel is
@@ -1561,36 +1679,20 @@
 #'   are outcome categories or equations, relabeled via
 #'   `outcome_labels` ([table_regression_multinomial],
 #'   [table_regression_tobit]).
-#' @param outcome_labels The **Outcome body row**, which names the
-#'   outcome of each model under the column headers. `NULL` (default)
-#'   shows it when the models do not all have the same outcome and the
-#'   column headers are spicy's own: `"Model 1"`, `"Model 2"`, ... for
-#'   unnamed models that share an outcome, or for the models a partly
-#'   named list leaves unnamed. Otherwise the row is left out: the title
-#'   names an outcome all the models share, the column headers name the
-#'   outcomes of unnamed models when they all differ, and labels given to
-#'   every model (in the list or by `model_labels`) head the columns as
-#'   typed. A character vector of length `length(models)` forces
-#'   the row with those values (the spanner stays as `"Model 1, ..."`
-#'   unless `model_labels` is also supplied), a single model included.
-#'   `FALSE` removes the row. With `layout = "stacked"`, the row opens
-#'   each panel, under the same rule, the labels of the panels taking
-#'   the place of the column headers; a vector gives each panel its label.
-#'   [table_stack()] applies the rule to tables built separately, a table
-#'   built with `FALSE` taking no row. A multinomial model alone has no
-#'   Outcome row, its title naming the outcome; in a stack, its panel
-#'   takes one by this rule, the label once, across its columns.
-#'   The console, flextable, Word, Excel and tinytable (HTML, LaTeX,
-#'   Typst, and Word from tinytable 0.20.0) print each label across the
-#'   columns of its model. gt, which merges
-#'   no cells of the body, moves the row into the header: each label
-#'   spans the columns of its model, under the model's name. A stacked gt
-#'   table and the markdown grid of tinytable keep the label in the first
-#'   column of the model, so a long label widens that column.
-#'   For a single multinomial model, the labels of the category
-#'   spanners; see [table_regression_multinomial]. For a single
-#'   sample-selection model, the labels of its two equation groups; see
-#'   [table_regression_tobit].
+#' @param outcome_labels The Outcome body row, which names the outcome of
+#'   each model under the column headers. One of:
+#'   * `NULL` (default): the row is shown when the models do not all have the
+#'     same outcome and the column headers are spicy's own (`"Model 1"`,
+#'     `"Model 2"`, ...).
+#'   * A character vector of length `length(models)`: the row is shown with
+#'     those values, a single model included.
+#'   * `FALSE`: the row is removed.
+#'
+#'   For a single multinomial or sample-selection model, the vector gives the
+#'   labels of the column groups: the outcome categories
+#'   ([table_regression_multinomial]) or the two equations
+#'   ([table_regression_tobit]). See *Outcome row*, and *Stacked layout* for
+#'   the row of each panel.
 #' @param stars Significance asterisks. `FALSE` (default; the APA
 #'   Manual 7, Section 7.14, p. 204, prefers exact p-values): no stars.
 #'   `TRUE`: APA cutoffs `c("*" = 0.05, "**" = 0.01, "***" = 0.001)`. A
@@ -1637,21 +1739,21 @@
 #'   under any mark, which shows the decimal separator of the reader's
 #'   Excel; the mark applies to the text cells (`<,001`). See *Excel
 #'   output* in [spicy-package].
-#' @param align Numeric column alignment.
-#'   `"decimal"` (default): pre-pad cells so decimal marks line
-#'   up vertically (publication-style). For CI cells (`[LL, UL]`)
-#'   the left bracket, the LL decimal point, the comma separator,
-#'   the UL decimal point, and the right bracket are independently
-#'   aligned across rows.
-#'   `"center"` and `"right"` apply the same alignment to every
-#'   numeric column. A cell that holds its estimate's SE or interval
-#'   (`se_layout` / `ci_layout = "inline"`) is set as the interval of
-#'   `ci_layout = "joined"` is under the same `align`: its parts aligned
-#'   in every output under `"decimal"`, in the rich outputs only under
+#' @param align Alignment of the numeric columns. One of:
+#'   * `"decimal"` (default): cells are pre-padded so decimal marks line up
+#'     vertically. For CI cells (`[LL, UL]`), the left bracket, the LL
+#'     decimal point, the comma separator, the UL decimal point and the right
+#'     bracket are independently aligned across rows.
+#'   * `"center"` or `"right"`: the same alignment for every numeric column.
+#'
+#'   A cell that holds its estimate's SE or interval (`se_layout` /
+#'   `ci_layout = "inline"`) is set as the interval of
+#'   `ci_layout = "joined"` is under the same `align`: its parts aligned in
+#'   every output under `"decimal"`, in the rich outputs only under
 #'   `"center"` and `"right"`, where the console sets them one after the
 #'   other. So is a statistic on a row below its estimate (`"below"`):
-#'   aligned on the estimate's decimal mark under `"decimal"` in every
-#'   output but `excel`, in the rich outputs only under the other two.
+#'   aligned on the estimate's decimal mark under `"decimal"` in every output
+#'   but `excel`, in the rich outputs only under the other two.
 #' @param padding Non-negative integer giving the extra characters
 #'   added to each data column's auto-computed width when the
 #'   default `print` method renders the table. Default `0L`
@@ -1667,11 +1769,7 @@
 #'   * `labels = TRUE` shows each variable's `label` attribute (as set by
 #'     `haven`, `labelled`, or [label_from_names()]) when it is present,
 #'     not `NA`, and not empty, and the name otherwise: "Linear
-#'     regression: Body mass index", "Age (years)", "Sex:". The attribute
-#'     is read off the model frame, or off the data the model was fit on
-#'     where the model frame lost it. Factor levels and transformed terms
-#'     (`log(income)`, `poly(age, 2)`) are not variables and keep their
-#'     names, as do the coefficient rows of `factor_layout = "flat"`.
+#'     regression: Body mass index", "Age (years)", "Sex:".
 #'   * `labels = c(age = "Age (years)", sexMale = "Men")`, a named
 #'     character vector, gives the variables and rows it names these
 #'     labels. Every other variable follows `options(spicy.var_labels)`:
@@ -1683,107 +1781,36 @@
 #'     is `labels = TRUE`.
 #'
 #'   The names are model identifiers, not display text: the outcome, the
-#'   term labels of [stats::terms()] (`"age"`, `"sex"`, `"age:sex"`, a
-#'   factor's term naming its header, an interaction's term its header
-#'   when a factor enters it and its row otherwise), and the
-#'   coefficient names
-#'   (`"(Intercept)"`, `"sexMale"`; those of an `rms` fit in the spelling
-#'   of `lm()`, `"sexMale"` for rms's `"sex=Male"` and `"age:sexMale"`
-#'   for `"age * sex=Male"`), each naming one
-#'   row. A term of several columns (`poly(age, 2)`, `splines::ns()`,
-#'   `splines::bs()`, and rms's `rcs()`, `pol()`, `lsp()`) is a block, as
-#'   a factor is: a label given to its variable (`"age"`) or to the term
-#'   (`"poly(age, 2)"`) names the header, and each row keeps the name of
-#'   its column (`1`, `2`; rms's `age`, `age'`, `age''`) unless a label
-#'   names its coefficient (`"poly(age, 2)1"`, `"age'"`). The reference level of a factor takes the name its coefficient
-#'   would have: `c(sexFemale = "Women")` renames the row
-#'   `Female (ref.)` to `Women (ref.)` when `Female` is the reference,
-#'   the mark of `reference_label` kept.
-#'   They keep that form whatever the language of the table.
-#'   For the names of an `nls()` fit, see [table_regression_nls], and for
-#'   those of a sample-selection model, [table_regression_tobit]. With
-#'   several models,
-#'   a name is looked up in the terms of all of them and lands on the
-#'   rows where it exists. A name that matches nothing in the table warns
-#'   (class `spicy_unknown_name`), with the list of its terms, and is left
-#'   out, so one vector can still serve every table of a project. The
-#'   headers of the
-#'   subordinate blocks (`Random effects`, `Thresholds`,
-#'   `Zero-inflation`, ...) are set by the package and cannot be
-#'   relabeled here.
-#'
-#'   An interaction row is named from its parts, joined by the
-#'   multiplication sign: each variable by its label under
-#'   `labels = TRUE` and by its name otherwise, each factor level as on
-#'   its own row. An interaction a factor (or a logical or character
-#'   variable) enters is grouped as a factor is, even with one row: a
-#'   header names the term ("age", sign, "sex:") and carries the values
-#'   of the whole term (a partial F or chi-square test, a partial effect
-#'   size), and each coefficient is a row under it ("age", sign, "Male").
-#'   An interaction of numeric variables is one row ("age", sign,
-#'   "income"). Under `factor_layout = "flat"` there is no header, and
-#'   each row is named from the coefficient names of its parts
-#'   (from `age` and `sexMale`). A label given to the term names the
-#'   header (the row of an interaction of numeric variables, or of a
-#'   single row under `"flat"`), and a label given to the row wins for
-#'   that row. The sign is the label `label_interaction_sep` of
-#'   [spicy_labels()], which `options(spicy.labels)` replaces (`" x "`
-#'   where the sign cannot be shown). The separator is free text, its
-#'   spaces included: the default has ordinary spaces, so the row is
-#'   searched and copied without an invisible character, and a no-break
-#'   space (`"\u00A0"`) on either side keeps a line from breaking there.
-#'   Only the display changes: `keep`,
-#'   `drop`, `order`,
-#'   [inline()], [tidy.spicy_regression_table()] and
-#'   `output = "long"` read the coefficient names (`"age:sexMale"`). An
-#'   interaction with an `i()` term of
-#'   `fixest` or a spline of rms (`rcs()`) is grouped under a header, as
-#'   the others are.
+#'   term labels of [stats::terms()] (`"age"`, `"sex"`, `"age:sex"`) and the
+#'   coefficient names (`"(Intercept)"`, `"sexMale"`), each naming one row.
+#'   A name that matches nothing in the table warns (class
+#'   `spicy_unknown_name`), with the list of its terms, and is left out, so
+#'   one vector can still serve every table of a project. See *Names of the
+#'   terms* and *Interaction rows*.
 #'
 #'   The default reads `options(spicy.var_labels)`, and a `TRUE` or
 #'   `FALSE` typed in the call wins over it. Any other value, `NULL`
-#'   included, is an error. A variable label documents the data file; a
-#'   published table carries the wording you set here. `note_labels` gives
-#'   the outcome a shorter label in the title, and the weights column one
-#'   in the note.
+#'   included, is an error. `note_labels` gives the outcome a shorter label
+#'   in the title, and the weights column one in the note.
 #' @param title,note Override or suppress the auto-built caption /
 #'   methodological footer. Three modes per argument, those `note` has in
 #'   every table function:
-#'   \itemize{
-#'     \item `NULL` (default): the package builds the standard caption
-#'       ("Linear regression on `<DV>`" / "Hierarchical linear
-#'       regression on `<DV>`" / ..., the outcome named by its label in
-#'       `note_labels`, else in `labels`) and a methodological note, one
-#'       paragraph in the order of every table of the package: what
-#'       the model is (its family, design, scale of the coefficients,
-#'       reference categories, ...), the cases a univariable screen fits
-#'       on, the inference (VCV type, p-adjust method, ...), the glosses
-#'       of the blocks, the sentences of `note_add`, then the
-#'       abbreviations the column headers and the rows of the fit
-#'       statistics and of the random effects show ("AIC = Akaike
-#'       information criterion"), defined as the style in force asks
-#'       (`spicy_style(abbreviations = )`; under `"jama"` they open the
-#'       note on a line of their own).
-#'       Under `stars`, the legend of the stars follows on a line of its
-#'       own.
-#'     \item `FALSE`: the corresponding banner row is omitted from
-#'       every output engine, for `note` the legend of the stars
-#'       included. Use when the surrounding manuscript provides its own
-#'       caption / note.
-#'     \item character string (length 1): replaces the auto-built text.
-#'       A `title` is printed verbatim. A `note` replaces the general
-#'       note and is printed as typed (multi-line notes accepted via
-#'       embedded `"\n"`) after the lead-in of the style, which a string
-#'       opening with a lead-in of its own does not repeat, the sentences
-#'       of `note_add` after it; the legend of the stars stays on its line
-#'       below, and `note = ""` keeps that legend alone. A `note` in
-#'       `I()` is markup of the output, passed to it unescaped, as in
-#'       [table_categorical()]; a `title` in `I()` is still printed as
-#'       typed.
-#'   }
-#'   Validation messages, the spanner row, and the in-body change-
-#'   stat rows are *not* affected: they belong to the table structure,
-#'   not to the banner.
+#'   * `NULL` (default): the package builds the standard caption and a
+#'     methodological note. See *Title and note*.
+#'   * `FALSE`: the corresponding banner row is omitted from every output
+#'     engine, for `note` the legend of the stars included. Use when the
+#'     surrounding manuscript provides its own caption / note.
+#'   * A character string (length 1): it replaces the auto-built text. A
+#'     `title` is printed verbatim. A `note` replaces the general note and is
+#'     printed as typed, the sentences of `note_add` after it. The legend of
+#'     the stars stays on its line below, and `note = ""` keeps that legend
+#'     alone.
+#'
+#'   A `note` in `I()` is markup of the output, passed to it unescaped, as in
+#'   [table_categorical()]. A `title` in `I()` is still printed as typed.
+#'   Validation messages, the spanner row, and the in-body change-stat rows
+#'   are *not* affected: they belong to the table structure, not to the
+#'   banner.
 #' @param output Output type. `"default"` (a printable
 #'   `spicy_regression_table`); `"data.frame"` (the displayed table
 #'   with its numbers); `"long"` (one row per coefficient, broom's
