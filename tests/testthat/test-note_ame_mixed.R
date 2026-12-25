@@ -447,3 +447,40 @@ test_that("the frame route sets the AME of a matrix column on its row too", {
   expect_length(ame, 6L)
   expect_true(all(grepl("cbind(wt, hp)", ame, fixed = TRUE)))
 })
+
+test_that("a GEE has no random effects: no sentence", {
+  skip_on_cran()
+  skip_if_not_installed("geepack")
+  skip_if_not_installed("marginaleffects")
+  d <- am_data()
+  d <- d[order(d$g), ]
+  for (fit in list(
+    geepack::geeglm(yb ~ x, family = binomial, data = d, id = g),
+    geepack::geeglm(y ~ x, data = d, id = g)
+  )) {
+    # insight calls it mixed.
+    expect_true(insight::is_mixed_model(fit))
+    out <- am_note(fit, ame_re = NULL)
+    expect_match(out, nb("AME = average marginal effect"), fixed = TRUE)
+    expect_no_match(out, "mixed model", fixed = TRUE)
+  }
+})
+
+test_that("the sentence is for the classes the registry gives random effects", {
+  skip_on_cran()
+  # A frame that shows an AME, with the fit of each class.
+  kind <- function(id) {
+    .ame_mixed_kind(structure(
+      list(
+        coefs = data.frame(estimate_type = "ame", estimate = 1),
+        info = list()
+      ),
+      fit = .class_fixture(id)
+    ))
+  }
+  expect_identical(kind("glmer"), "note_ame_mixed_marginal")
+  for (id in c("geeglm", "mmrm", "clmm", "plm_random", "gls")) {
+    expect_length(.reg_ame_re_values(.CLASS_FIXTURES[[id]]$class), 0L)
+    expect_identical(kind(id), NA_character_, label = id)
+  }
+})

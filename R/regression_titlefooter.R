@@ -998,13 +998,15 @@ build_ame_quantity_footer_block_from_frames <- function(
   has_ame <- any(
     frame$coefs$estimate_type == "ame" & !is.na(frame$coefs$estimate)
   )
+  # insight calls a geeglm and an mmrm fit mixed; the registry says they
+  # have no random effect.
+  cls <- .reg_registry_class(fit)
   if (
     !has_ame ||
       is.null(fit) ||
+      (!is.na(cls) && length(.reg_ame_re_values(cls)) == 0L) ||
       !.spicy_optional("insight", "The AME column") ||
-      !isTRUE(insight::is_mixed_model(fit)) ||
-      # insight calls an mmrm fit mixed; it has no random effect.
-      inherits(fit, "mmrm")
+      !isTRUE(insight::is_mixed_model(fit))
   ) {
     return(NA_character_)
   }
