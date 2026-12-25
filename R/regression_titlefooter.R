@@ -1049,6 +1049,14 @@ build_ame_quantity_footer_block_from_frames <- function(
   )
 }
 
+# The method that computed the betas of a frame, as the computation
+# recorded it (a refit can fall back, and a mixed model is always refitted);
+# the method asked for when the frame records none.
+.beta_method <- function(f, standardized) {
+  used <- f$info$extras$standardized_used %||% NA_character_
+  if (is.na(used)) standardized else used
+}
+
 # The sentences of footer themes, ready for the paragraph of the general
 # note: the empty themes dropped, and a theme that gives one sentence per
 # model ("Model 1: ...." on a line of its own) run into the paragraph,
@@ -2601,7 +2609,8 @@ build_abbreviations_footer_block_from_frames <- function(
   # under every rule: the gloss names the method by its formula. "refit"
   # and "posthoc" standardize the outcome of a linear model and leave that
   # of a generalized one on its scale: each has a gloss for both. The
-  # scale of the outcome is the one the computation recorded in the frame.
+  # method and the scale of the outcome are those the computation recorded
+  # in the frame.
   beta_keys <- c(
     refit = "note_beta_refit",
     refit_x = "note_beta_refit_x",
@@ -2620,14 +2629,15 @@ build_abbreviations_footer_block_from_frames <- function(
       if (!any(f$coefs$estimate_type %in% "beta")) {
         return(NA_character_)
       }
-      x_only <- paste0(standardized, "_x")
+      method <- .beta_method(f, standardized)
+      x_only <- paste0(method, "_x")
       if (
         isFALSE(f$info$extras$standardized_outcome) &&
           x_only %in% names(beta_keys)
       ) {
         x_only
       } else {
-        standardized
+        method
       }
     },
     character(1)
@@ -3201,8 +3211,11 @@ build_standardized_caveat_footer_block_from_frames <- function(
   if (!is.list(frames) || length(frames) == 0L) {
     return(NULL)
   }
-  any_problem <- FALSE
-  for (f in frames) {
+  # The method that computed the betas of each model with such terms.
+  idx <- integer(0)
+  used <- character(0)
+  for (i in seq_along(frames)) {
+    f <- frames[[i]]
     nonadd <- f$info$extras$non_additive
     if (is.null(nonadd)) {
       fit <- attr(f, "fit")
@@ -3211,26 +3224,13 @@ build_standardized_caveat_footer_block_from_frames <- function(
       }
     }
     if (isTRUE(nonadd$has_problem)) {
-      any_problem <- TRUE
-      break
+      idx <- c(idx, i)
+      used <- c(used, .beta_method(f, standardized))
     }
   }
-  if (!any_problem) {
+  if (!length(idx)) {
     return(NULL)
   }
-
-  # Fallback awareness (G2): the refit path declines on inline-transform
-  # formulas and applies posthoc instead -- the footer must then carry
-  # the ALGEBRAIC wording (naming the convention), not the refit one.
-  used <- vapply(
-    frames,
-    function(f) {
-      f$info$extras$standardized_used %||% NA_character_
-    },
-    character(1)
-  )
-  fell_back <- identical(standardized, "refit") &&
-    any(!is.na(used) & used != "refit")
 
   # Table notes state what IS shown, in method terms only. The
   # negative-space contrast ("components are NOT standardized first"),
@@ -3244,21 +3244,31 @@ build_standardized_caveat_footer_block_from_frames <- function(
   # The fallback sentence quotes the algebraic one after its own lead, so
   # the lead and the body are separate keys: no translated sentence is
   # ever cut back by a pattern.
+  # The refit path declines on inline-transform formulas and applies
+  # posthoc instead: the sentence is then the algebraic one, after the
+  # fallback.
   algebraic <- spicy_str("note_standardized_caveat_algebraic")
-
-  if (identical(standardized, "refit") && !fell_back) {
-    return(spicy_fmt(
-      "note_standardized_caveat",
-      spicy_str("note_standardized_caveat_refit")
-    ))
+  texts <- vapply(
+    used,
+    function(method) {
+      spicy_fmt(
+        "note_standardized_caveat",
+        if (identical(method, "refit")) {
+          spicy_str("note_standardized_caveat_refit")
+        } else if (identical(standardized, "refit")) {
+          spicy_fmt("note_standardized_caveat_fallback", algebraic)
+        } else {
+          algebraic
+        }
+      )
+    },
+    character(1),
+    USE.NAMES = FALSE
+  )
+  if (length(unique(texts)) == 1L) {
+    return(texts[[1L]])
   }
-  if (fell_back) {
-    return(spicy_fmt(
-      "note_standardized_caveat",
-      spicy_fmt("note_standardized_caveat_fallback", algebraic)
-    ))
-  }
-  spicy_fmt("note_standardized_caveat", algebraic)
+  .note_lines_by_model(frames, idx, texts)
 }
 
 

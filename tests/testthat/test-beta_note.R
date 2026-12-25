@@ -104,3 +104,56 @@ for (id in names(.CLASS_FIXTURES)) {
     }
   })
 }
+
+test_that("the beta of a mixed model is defined by the refit that computes it", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  d <- .class_fixture_data()
+  lin <- lme4::lmer(y ~ x * z + (1 | g), d)
+  logit <- .class_fixture("glmer")
+  for (method in c("posthoc", "basic", "smart", "pseudo")) {
+    expect_identical(.beta_note(lin, method), .beta_note(lin, "refit"))
+    expect_identical(.beta_note(logit, method), .beta_note(logit, "refit"))
+  }
+  note <- .beta_note(lin, "posthoc")
+  expect_match(note, "(\"refit\": outcome and numeric", fixed = TRUE)
+  expect_match(note, "after refit on z-scored data", fixed = TRUE)
+  # Beside an lm that uses the method asked for: one sentence per model.
+  both <- .beta_note(list(stats::lm(y ~ x * z, d), lin), "posthoc")
+  expect_match(
+    both,
+    "Model 1: standardized \u03B2: interaction / transformed terms",
+    fixed = TRUE
+  )
+  expect_match(
+    both,
+    "Model 2: standardized \u03B2: after refit on z-scored data",
+    fixed = TRUE
+  )
+  expect_match(
+    both,
+    nb("\u03B2 (Model 1) = standardized coefficient (\"posthoc\": B"),
+    fixed = TRUE
+  )
+  expect_match(
+    both,
+    nb("\u03B2 (Model 2) = standardized coefficient (\"refit\": outcome"),
+    fixed = TRUE
+  )
+})
+
+test_that("a refit that falls back defines the beta by the algebraic method", {
+  skip_on_cran()
+  d <- .class_fixture_data()
+  lin <- stats::lm(y ~ x + factor(id %% 3), d)
+  logit <- stats::glm(yb ~ x + factor(id %% 3), stats::binomial(), d)
+  note <- .beta_note(lin, "refit")
+  expect_match(note, "\"refit\" failed; algebraic (posthoc)", fixed = TRUE)
+  expect_match(note, "(\"posthoc\": B \u00D7 SD(X)/SD(Y)", fixed = TRUE)
+  expect_no_match(note, "z-scored", fixed = TRUE)
+  expect_match(
+    .beta_note(logit, "refit"),
+    "(\"posthoc\": B \u00D7 SD(X) for numeric predictors, B for factor",
+    fixed = TRUE
+  )
+})

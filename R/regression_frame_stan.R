@@ -1107,6 +1107,7 @@ as_regression_frame.brmsfit <- function(
     # What the note says of the betas: `.stan_beta_scale_factors()` divides
     # by SD(Y) for this family only.
     attr(coefs, "beta_extras") <- list(
+      standardized_used = std,
       standardized_outcome = identical(
         .stan_family(fit)$family,
         "gaussian"

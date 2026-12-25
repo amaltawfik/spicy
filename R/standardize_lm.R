@@ -1504,6 +1504,7 @@ extract_beta_rows <- function(
   beta_rows <- beta_rows[, colnames(coefs), drop = FALSE]
   out <- rbind(coefs, beta_rows)
   attr(out, "beta_extras") <- list(
+    standardized_used = "refit",
     standardized_outcome = res$standardized_outcome
   )
   out
