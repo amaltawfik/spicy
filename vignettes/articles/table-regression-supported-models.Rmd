@@ -279,7 +279,8 @@ bounded loss and so show no statistic of a likelihood, `rms::ols`, and
 `estimatr::lm_robust()`, whose variance is chosen at the fit and whose
 `"sigma"` token adds the residual standard error. An `lm_robust()` fit
 built with `fixed_effects =` renders its absorbed fixed effects as the
-`Fixed effects:` block described under *Panel, fixed effects*.
+`Fixed effects:` block described under
+[*Panel, fixed effects*](#panel-fixed-effects).
 Start with
 [*Publication-ready regression tables*](table-regression.html) and
 [*Categorical predictors*](categorical-predictors.html).
@@ -358,7 +359,7 @@ likelihood. See [*Survival regression tables*](table-regression-survival.html).
 **Instrumental variables.** `AER::ivreg()` and `estimatr::iv_robust()`.
 `"sigma"` adds the residual standard error. An `iv_robust()` fit built
 with `fixed_effects =` renders them as the `Fixed effects:` block
-described under *Panel, fixed effects*. See
+described under [*Panel, fixed effects*](#panel-fixed-effects). See
 [*Robust, IV, quantile and panel regression tables*](table-regression-robust.html).
 
 **Quantile.** `quantreg::rq()`, defaulting to the
@@ -367,7 +368,7 @@ default, with `iid`, `ker`, `rank` CIs and a native clustered bootstrap
 as `vcov` options. See
 [*Robust, IV, quantile and panel regression tables*](table-regression-robust.html).
 
-**Panel, fixed effects.** The `fixest` estimators and `plm::plm()`.
+[**Panel, fixed effects.**]{#panel-fixed-effects} The `fixest` estimators and `plm::plm()`.
 Absorbed fixed effects (a `fixest` fit, a within `plm` fit, or an
 `estimatr` fit built with `fixed_effects =`) render as a default-on
 `Fixed effects:` block, one Yes / No row per factor, blank for models

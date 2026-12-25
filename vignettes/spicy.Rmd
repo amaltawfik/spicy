@@ -181,9 +181,12 @@ journal style: they come with the language, through
 `options(spicy.language = "fr")`.
 
 For detailed guidance, see the dedicated articles on
-`table_categorical()`, `table_continuous()`, and
-`table_continuous_lm()`, and the final reporting overview tying the
-summary tables together.
+[`table_categorical()`](https://amaltawfik.github.io/spicy/articles/table-categorical.html),
+[`table_continuous()`](https://amaltawfik.github.io/spicy/articles/table-continuous.html), and
+[`table_continuous_lm()`](https://amaltawfik.github.io/spicy/articles/table-continuous-lm.html),
+and the final
+[reporting overview](https://amaltawfik.github.io/spicy/articles/summary-tables-reporting.html)
+tying the summary tables together.
 
 ### Multiple-response items
 
