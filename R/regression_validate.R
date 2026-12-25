@@ -1839,8 +1839,10 @@ validate_vcov_arg <- function(vcov, models, call = rlang::caller_env()) {
       # STRUCTURAL, not class-wide. The generic message below would
       # read "clm supports: classical", wrongly implying every clm is
       # classical-only when a plain proportional-odds clm takes CR*.
+      # Any value that is no sandwich has the generic message.
       if (
-        inherits(models[[i]], "clm") &&
+        grepl("^(CR|HC)", vt) &&
+          inherits(models[[i]], "clm") &&
           .clm_has_scale_or_nominal(models[[i]])
       ) {
         spicy_abort(

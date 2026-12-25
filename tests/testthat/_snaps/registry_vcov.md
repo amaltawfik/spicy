@@ -3948,6 +3948,12 @@
         vcov = "bootstrap": clm
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "bootstrap"` is not available for `clm` models.
+        i This fit supports: classical. Its class also supports CR1 (classical only with scale or nominal terms). See ?table_regression_ordinal.
+      Received by 2:
+        vcov = "bootstrap": clm_nominal, clm_scale
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `clmm` models.
         i This class supports: classical. See ?table_regression_ordinal.
       Received by 1:
@@ -4225,13 +4231,6 @@
         vcov = "bootstrap": zeroinfl_negbin
       ----
       error: spicy_unsupported_vcov, spicy_error
-        `vcov = "bootstrap"` is not available for a `clm` fit with a scale or nominal component.
-        i `ordinal` provides no estimating functions for the scale / nominal parts, so no sandwich can be built. A plain proportional-odds `clm` supports "CR1" with `cluster`.
-        i Use the model-based default, or refit without `scale` / `nominal`.
-      Received by 2:
-        vcov = "bootstrap": clm_nominal, clm_scale
-      ----
-      error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for this `glmmTMB` fit.
         i This class supports `vcov = "classical"`, `"CR0"` and `"CR1"`.
       Received by 7:
@@ -4315,6 +4314,12 @@
         i This class supports: classical, CR1. See ?table_regression_ordinal.
       Received by 1:
         vcov = "iid": clm
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "iid"` is not available for `clm` models.
+        i This fit supports: classical. Its class also supports CR1 (classical only with scale or nominal terms). See ?table_regression_ordinal.
+      Received by 2:
+        vcov = "iid": clm_nominal, clm_scale
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `clmm` models.
@@ -4608,13 +4613,6 @@
         vcov = "iid": zeroinfl_negbin
       ----
       error: spicy_unsupported_vcov, spicy_error
-        `vcov = "iid"` is not available for a `clm` fit with a scale or nominal component.
-        i `ordinal` provides no estimating functions for the scale / nominal parts, so no sandwich can be built. A plain proportional-odds `clm` supports "CR1" with `cluster`.
-        i Use the model-based default, or refit without `scale` / `nominal`.
-      Received by 2:
-        vcov = "iid": clm_nominal, clm_scale
-      ----
-      error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for this `glmmTMB` fit.
         i This class supports `vcov = "classical"`, `"CR0"` and `"CR1"`.
       Received by 7:
@@ -4693,6 +4691,12 @@
         i This class supports: classical, CR1. See ?table_regression_ordinal.
       Received by 1:
         vcov = "jackknife": clm
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "jackknife"` is not available for `clm` models.
+        i This fit supports: classical. Its class also supports CR1 (classical only with scale or nominal terms). See ?table_regression_ordinal.
+      Received by 2:
+        vcov = "jackknife": clm_nominal, clm_scale
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `clmm` models.
@@ -4979,13 +4983,6 @@
         vcov = "jackknife": zeroinfl_negbin
       ----
       error: spicy_unsupported_vcov, spicy_error
-        `vcov = "jackknife"` is not available for a `clm` fit with a scale or nominal component.
-        i `ordinal` provides no estimating functions for the scale / nominal parts, so no sandwich can be built. A plain proportional-odds `clm` supports "CR1" with `cluster`.
-        i Use the model-based default, or refit without `scale` / `nominal`.
-      Received by 2:
-        vcov = "jackknife": clm_nominal, clm_scale
-      ----
-      error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for this `glmmTMB` fit.
         i This class supports `vcov = "classical"`, `"CR0"` and `"CR1"`.
       Received by 7:
@@ -5075,6 +5072,13 @@
         i This class supports: classical, CR1. See ?table_regression_ordinal.
       Received by 1:
         vcov = "kenward-roger": clm
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `clm` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This fit supports: classical. Its class also supports CR1 (classical only with scale or nominal terms). See ?table_regression_ordinal.
+      Received by 2:
+        vcov = "kenward-roger": clm_nominal, clm_scale
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "kenward-roger"` is not available for `clmm` models.
@@ -5401,13 +5405,6 @@
         vcov = "kenward-roger": zeroinfl_negbin
       ----
       error: spicy_unsupported_vcov, spicy_error
-        `vcov = "kenward-roger"` is not available for a `clm` fit with a scale or nominal component.
-        i `ordinal` provides no estimating functions for the scale / nominal parts, so no sandwich can be built. A plain proportional-odds `clm` supports "CR1" with `cluster`.
-        i Use the model-based default, or refit without `scale` / `nominal`.
-      Received by 2:
-        vcov = "kenward-roger": clm_nominal, clm_scale
-      ----
-      error: spicy_unsupported_vcov, spicy_error
         `vcov = "kenward-roger"` is not available for this `glmmTMB` fit.
         i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
       Received by 9:
@@ -5482,6 +5479,12 @@
         i This class supports: classical, CR1. See ?table_regression_ordinal.
       Received by 1:
         vcov = "ker": clm
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "ker"` is not available for `clm` models.
+        i This fit supports: classical. Its class also supports CR1 (classical only with scale or nominal terms). See ?table_regression_ordinal.
+      Received by 2:
+        vcov = "ker": clm_nominal, clm_scale
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `clmm` models.
@@ -5775,13 +5778,6 @@
         vcov = "ker": zeroinfl_negbin
       ----
       error: spicy_unsupported_vcov, spicy_error
-        `vcov = "ker"` is not available for a `clm` fit with a scale or nominal component.
-        i `ordinal` provides no estimating functions for the scale / nominal parts, so no sandwich can be built. A plain proportional-odds `clm` supports "CR1" with `cluster`.
-        i Use the model-based default, or refit without `scale` / `nominal`.
-      Received by 2:
-        vcov = "ker": clm_nominal, clm_scale
-      ----
-      error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for this `glmmTMB` fit.
         i This class supports `vcov = "classical"`, `"CR0"` and `"CR1"`.
       Received by 7:
@@ -5860,6 +5856,12 @@
         i This class supports: classical, CR1. See ?table_regression_ordinal.
       Received by 1:
         vcov = "nid": clm
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "nid"` is not available for `clm` models.
+        i This fit supports: classical. Its class also supports CR1 (classical only with scale or nominal terms). See ?table_regression_ordinal.
+      Received by 2:
+        vcov = "nid": clm_nominal, clm_scale
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `clmm` models.
@@ -6153,13 +6155,6 @@
         vcov = "nid": zeroinfl_negbin
       ----
       error: spicy_unsupported_vcov, spicy_error
-        `vcov = "nid"` is not available for a `clm` fit with a scale or nominal component.
-        i `ordinal` provides no estimating functions for the scale / nominal parts, so no sandwich can be built. A plain proportional-odds `clm` supports "CR1" with `cluster`.
-        i Use the model-based default, or refit without `scale` / `nominal`.
-      Received by 2:
-        vcov = "nid": clm_nominal, clm_scale
-      ----
-      error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for this `glmmTMB` fit.
         i This class supports `vcov = "classical"`, `"CR0"` and `"CR1"`.
       Received by 7:
@@ -6238,6 +6233,12 @@
         i This class supports: classical, CR1. See ?table_regression_ordinal.
       Received by 1:
         vcov = "rank": clm
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "rank"` is not available for `clm` models.
+        i This fit supports: classical. Its class also supports CR1 (classical only with scale or nominal terms). See ?table_regression_ordinal.
+      Received by 2:
+        vcov = "rank": clm_nominal, clm_scale
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `clmm` models.
@@ -6529,13 +6530,6 @@
         i This fit supports: classical. Its class also supports CR1 (classical only for a negative-binomial part). See ?table_regression_counts.
       Received by 1:
         vcov = "rank": zeroinfl_negbin
-      ----
-      error: spicy_unsupported_vcov, spicy_error
-        `vcov = "rank"` is not available for a `clm` fit with a scale or nominal component.
-        i `ordinal` provides no estimating functions for the scale / nominal parts, so no sandwich can be built. A plain proportional-odds `clm` supports "CR1" with `cluster`.
-        i Use the model-based default, or refit without `scale` / `nominal`.
-      Received by 2:
-        vcov = "rank": clm_nominal, clm_scale
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for this `glmmTMB` fit.

@@ -143,3 +143,27 @@ test_that("p_adjust counts and adjusts the location slopes, not the scale effect
     tolerance = 1e-8
   )
 })
+
+test_that("a refused vcov of a clm with scale or nominal gives its own reason", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  w <- ordinal::wine
+  for (fit in list(
+    ordinal::clm(rating ~ temp, scale = ~contact, data = w),
+    ordinal::clm(rating ~ temp, nominal = ~contact, data = w)
+  )) {
+    said <- function(vcov) {
+      err <- expect_error(
+        table_regression(fit, vcov = vcov),
+        class = "spicy_unsupported_vcov"
+      )
+      conditionMessage(err)
+    }
+    expect_match(said("HC3"), "no sandwich can be built", fixed = TRUE)
+    kr <- said("kenward-roger")
+    expect_match(kr, "linear mixed models of `lme4::lmer()`", fixed = TRUE)
+    expect_match(kr, "This fit supports: classical.", fixed = TRUE)
+    expect_no_match(kr, "sandwich", fixed = TRUE)
+    expect_no_match(said("bootstrap"), "sandwich", fixed = TRUE)
+  }
+})
