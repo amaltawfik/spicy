@@ -174,8 +174,9 @@
 #'
 #' @param object,x A regression table, the default output of
 #'   [table_regression()], [table_regression_uv()] or
-#'   [table_regression_outcomes()]. The other outputs (`"gt"`,
-#'   `"data.frame"`, ...) and stacked tables have no plot.
+#'   [table_regression_outcomes()]. The other outputs (`"data.frame"`,
+#'   `"long"`, `"tinytable"`, `"gt"`, `"flextable"`) and stacked tables have
+#'   no plot: ask for it on the default output, before or beside them.
 #' @param ... For `plot()`, passed to `autoplot()`. `autoplot()` takes no
 #'   other argument.
 #' @param estimate The estimate to draw, among those the table shows:
@@ -196,6 +197,10 @@
 #'
 #' @examplesIf rlang::is_installed("ggplot2", version = "4.0.0")
 #' fit <- lm(wellbeing_score ~ age + sex + smoking, data = sochealth)
+#' plot(table_regression(fit))
+#'
+#' # Beside another output: the plot takes the table of the default one
+#' numbers <- table_regression(fit, output = "data.frame")
 #' plot(table_regression(fit))
 #'
 #' # Odds ratios on a logarithmic axis

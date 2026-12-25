@@ -1907,7 +1907,9 @@
 #'   (copies to system clipboard); `"word"` (writes flextable to
 #'   `word_path`). gt's Word output does not keep the layout of the
 #'   table: for a `.docx`, use `"word"`, or `"flextable"` in a document
-#'   knitted to Word.
+#'   knitted to Word. The coefficient plot is drawn from the default output
+#'   only, `plot(table_regression(fit))`: see
+#'   [plot()][plot.spicy_regression_table].
 #' @param excel_path File path for `output = "excel"`, ending in
 #'   `".xlsx"`, in a directory that exists. Default `NULL` (required when
 #'   `output = "excel"`). A file already at that path is replaced, unless

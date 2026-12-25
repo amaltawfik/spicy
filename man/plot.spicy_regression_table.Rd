@@ -12,8 +12,9 @@
 \arguments{
 \item{object, x}{A regression table, the default output of
 \code{\link[=table_regression]{table_regression()}}, \code{\link[=table_regression_uv]{table_regression_uv()}} or
-\code{\link[=table_regression_outcomes]{table_regression_outcomes()}}. The other outputs (\code{"gt"},
-\code{"data.frame"}, ...) and stacked tables have no plot.}
+\code{\link[=table_regression_outcomes]{table_regression_outcomes()}}. The other outputs (\code{"data.frame"},
+\code{"long"}, \code{"tinytable"}, \code{"gt"}, \code{"flextable"}) and stacked tables have
+no plot: ask for it on the default output, before or beside them.}
 
 \item{...}{For \code{plot()}, passed to \code{autoplot()}. \code{autoplot()} takes no
 other argument.}
@@ -72,6 +73,10 @@ and themes to the result.
 \examples{
 \dontshow{if (rlang::is_installed("ggplot2", version = "4.0.0")) withAutoprint(\{ # examplesIf}
 fit <- lm(wellbeing_score ~ age + sex + smoking, data = sochealth)
+plot(table_regression(fit))
+
+# Beside another output: the plot takes the table of the default one
+numbers <- table_regression(fit, output = "data.frame")
 plot(table_regression(fit))
 
 # Odds ratios on a logarithmic axis

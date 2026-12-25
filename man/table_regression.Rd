@@ -758,7 +758,9 @@ tables); \code{"excel"} (writes to \code{excel_path}); \code{"clipboard"}
 (copies to system clipboard); \code{"word"} (writes flextable to
 \code{word_path}). gt's Word output does not keep the layout of the
 table: for a \code{.docx}, use \code{"word"}, or \code{"flextable"} in a document
-knitted to Word.}
+knitted to Word. The coefficient plot is drawn from the default output
+only, \code{plot(table_regression(fit))}: see
+\link[=plot.spicy_regression_table]{plot()}.}
 
 \item{excel_path}{File path for \code{output = "excel"}, ending in
 \code{".xlsx"}, in a directory that exists. Default \code{NULL} (required when
