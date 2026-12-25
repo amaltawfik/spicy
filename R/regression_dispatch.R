@@ -3867,6 +3867,8 @@ print.spicy_regression_table <- function(x, ...) {
   # In the language the table was built in (`.language_pin()`).
   lang_old <- .language_pin(x)
   on.exit(.language_unpin(lang_old), add = TRUE)
+  # A table whose rows were cut draws its rules where its rows now are.
+  x <- .reg_cut_rules(x)
   # Build a parallel `display_labels` vector that overrides the body's
   # `colnames()` for the PRINTED header text only. The data.frame
   # itself keeps its deduplicated, model-prefixed column names so the
@@ -3907,7 +3909,7 @@ print.spicy_regression_table <- function(x, ...) {
   # group does, and widens none of them on its own.
   shown <- x
   orow <- if (!is.null(struct)) .struct_outcome_row(struct)
-  bs <- if (length(orow) == 1L && nrow(struct$body) == nrow(x)) {
+  bs <- if (length(orow) == 1L && !.reg_is_cut(x)) {
     .outcome_row_spanner(x, orow)
   }
   if (!is.null(bs)) {

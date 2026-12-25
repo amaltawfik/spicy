@@ -952,7 +952,13 @@ test_that("a table cut after it was built is printed, and refused elsewhere", {
   # reordered.
   renumbered <- tbl[2:5, ]
   row.names(renumbered) <- NULL
-  cuts <- list(tbl[1:3, ], utils::head(tbl, 4L), renumbered, tbl[9:1, ])
+  cuts <- list(
+    tbl[1:3, ],
+    utils::head(tbl, 4L),
+    renumbered,
+    tbl[9:1, ],
+    dplyr::arrange(tbl, Variable)
+  )
   for (cut in cuts) {
     for (fun in names(readers)) {
       expect_error(
@@ -974,6 +980,23 @@ test_that("a table cut after it was built is printed, and refused elsewhere", {
   out <- capture.output(print(tbl[c(1L, 6:9), ]))
   expect_true(any(grepl("(Intercept)", out, fixed = TRUE)))
   expect_false(any(grepl("cyl", out, fixed = TRUE)))
+  # The rule stays above the fit statistics, also when dplyr numbers the
+  # rows anew; a table without them, without rows before them or in another
+  # order has none.
+  rule <- grep("\u254c", out)
+  expect_length(rule, 1L)
+  expect_match(out[rule + 1L], "^ n ")
+  out <- capture.output(print(dplyr::filter(tbl, Variable != "wt")))
+  rule <- grep("\u254c", out)
+  expect_length(rule, 1L)
+  expect_match(out[rule + 1L], "^ n ")
+  for (cut in list(tbl[1:6, ], tbl[7:9, ], dplyr::arrange(tbl, Variable))) {
+    expect_no_match(capture.output(print(cut)), "\u254c")
+  }
+  # Labels written anew are not another order.
+  named <- tbl
+  named$Variable <- sub("wt", "Weight", named$Variable)
+  expect_equal(broom::tidy(named), broom::tidy(tbl))
   # Columns taken out: the typed view and the estimates are gone.
   cut <- tbl[, 1:3]
   readers$glance <- broom::glance

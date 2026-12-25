@@ -391,10 +391,47 @@ as_tibble.spicy_regression_table <- function(x, ...) {
 
 # Have rows or columns been taken out of a regression table, or its rows
 # reordered? `x[i, ]` and head() keep the number of a row as its name;
-# `x[, j]` drops the typed view.
+# `x[, j]` drops the typed view. dplyr::arrange() numbers the rows anew: the
+# same labels are then in another order.
 .reg_is_cut <- function(x) {
-  n <- NROW(attr(x, "structured", exact = TRUE)$body)
-  !identical(as.character(row.names(x)), as.character(seq_len(n)))
+  body <- attr(x, "structured", exact = TRUE)$body
+  if (
+    !identical(as.character(row.names(x)), as.character(seq_len(NROW(body))))
+  ) {
+    return(TRUE)
+  }
+  labels <- as.character(body[[1L]])
+  !identical(x[[1L]], labels) && identical(sort(x[[1L]]), sort(labels))
+}
+
+# `x` with its rules before the rows they opened, for the console: a rule
+# whose rows are gone moves to the next row kept. Rows a verb numbered anew
+# are found by their labels, in their order; a table in another order has
+# no blocks to separate.
+.reg_cut_rules <- function(x) {
+  labels <- as.character(attr(x, "structured", exact = TRUE)$body[[1L]])
+  if (length(labels) == 0L || !.reg_is_cut(x)) {
+    return(x)
+  }
+  kept <- match(row.names(x), seq_along(labels))
+  if (!identical(labels[kept], x[[1L]])) {
+    kept <- Reduce(
+      function(at, label) at + match(label, labels[seq_along(labels) > at]),
+      x[[1L]],
+      accumulate = TRUE,
+      0L
+    )[-1L]
+  }
+  in_order <- isFALSE(is.unsorted(kept))
+  for (a in c("group_sep_rows", "section_sep_rows")) {
+    at <- vapply(
+      as.integer(attr(x, a, exact = TRUE)),
+      function(s) match(TRUE, kept >= s),
+      integer(1)
+    )
+    attr(x, a) <- unique(at[in_order & at %in% seq_len(nrow(x))[-1L]])
+  }
+  x
 }
 
 # Such a table prints what it has, but the attributes the methods read
