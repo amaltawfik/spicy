@@ -311,6 +311,37 @@
 #' is the AME at zero; with random intercepts only, the three are equal.
 #' The note of the table names the quantity.
 #'
+#' The population-averaged effect (Zeger, Liang & Albert 1988, p. 1051) is
+#' the quantity Stata's `margins` reports after `melogit`. It is the default
+#' (`ame_re = "marginal"`) of the classes that compute it: `glmer()`,
+#' `glmer.nb()`, `lmer()`, `lme()`, and `glmmTMB()` without zero-inflation,
+#' hurdle, truncated or ordered family. A `glmmTMB()` fit with a
+#' zero-inflation part, a hurdle, truncated or ordered family keeps the
+#' conditional AME, as before. For each observation the integral has one
+#' dimension, whatever the random slopes and grouping factors, and is
+#' computed by Gauss-Hermite quadrature. The delta-method standard errors
+#' carry the uncertainty of the variance parameters as well as that of the
+#' fixed effects. Under `"conditional"` the estimated random effects are
+#' held fixed in the standard errors.
+#'
+#' The marginal AME suits questions about a population, such as the
+#' difference between groups in the share with an outcome (Agresti 2019,
+#' pp. 283-284); the conditional AME and the AME at zero describe the
+#' change within a group, the subject-specific effect (Zeger, Liang &
+#' Albert 1988, p. 1051). Both can be reported (Fitzmaurice, Laird & Ware
+#' 2011, p. 485). The marginal AME depends on the assumption that the
+#' random effects are normal (Zeger, Liang & Albert 1988, p. 1054, give its
+#' closed forms under the log and probit links).
+#'
+#' The standard errors of the marginal AME need the Hessian of a `glmer()`
+#' fit, which `lme4` stores only below 10,000 observations: beyond, it is
+#' computed again, at about the cost of a second fit, unless the model is
+#' fitted with `control = glmerControl(calc.derivs = TRUE)`. Without that
+#' control, from 10,000 observations on, the standard errors of the
+#' coefficients, of the conditional AME and of the AME at zero of a
+#' `glmer()` fit come from an approximation that takes the variance
+#' parameters as known, and they can be a few percent smaller.
+#'
 #' Kenward-Roger inference. `vcov = "kenward-roger"` corrects the variance
 #' of the fixed effects of an `lmer` fit for the estimation of the variance
 #' parameters, and tests each coefficient by t on the denominator degrees
@@ -514,6 +545,9 @@
 #'   article.
 #'
 #' @references
+#' Agresti, A. (2019). *An introduction to categorical data analysis*
+#' (3rd ed.). Wiley.
+#'
 #' Cameron, A.C. & Miller, D.L. (2015). A practitioner's guide to
 #' cluster-robust inference. *Journal of Human Resources*, 50(2),
 #' 317-372.
@@ -521,6 +555,9 @@
 #' Crainiceanu, C.M. & Ruppert, D. (2004). Likelihood ratio tests in
 #' linear mixed models with one variance component. *Journal of the Royal
 #' Statistical Society B*, 66(1), 165-185.
+#'
+#' Fitzmaurice, G.M., Laird, N.M. & Ware, J.H. (2011). *Applied
+#' longitudinal analysis* (2nd ed.). Wiley.
 #'
 #' Halekoh, U. & Højsgaard, S. (2014). A Kenward-Roger approximation and
 #' parametric bootstrap methods for tests in linear mixed models: The R
@@ -563,6 +600,10 @@
 #' the random-effects distribution in linear mixed models for
 #' longitudinal data. *Computational Statistics & Data Analysis*,
 #' 23(4), 541-556.
+#'
+#' Zeger, S.L., Liang, K.-Y. & Albert, P.S. (1988). Models for
+#' longitudinal data: A generalized estimating equation approach.
+#' *Biometrics*, 44(4), 1049-1060.
 #'
 #' @examples
 #' \donttest{

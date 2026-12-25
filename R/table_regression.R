@@ -737,6 +737,125 @@
 #' a different estimand). Pre-build transformed columns in `data`
 #' for an exact refit.
 #'
+#' # Exponentiated coefficients
+#'
+#' Under `exponentiate = TRUE`, `B`, the CI bounds, and the SE (delta method:
+#' `SE_OR = OR x SE_log-odds`) are `exp()`-transformed for links where the
+#' result is a ratio:
+#'
+#' * Logit: `OR`.
+#' * Log: `IRR` / `RR` / `MR` per family, generic `exp(B)` for other log-link
+#'   families, a genuine ratio of means.
+#' * Binomial / ordinal cloglog: `HR`, grouped-time proportional hazards
+#'   (Prentice & Gloeckler 1978). For the ordinal (cumulative) cloglog model
+#'   the displayed `HR` is `exp(-B)`, not `exp(B)`; see
+#'   [table_regression_ordinal].
+#'
+#' The statistic and p-value stay on the link scale (invariant under monotone
+#' transformation). Any other link than these and the identity (probit,
+#' cauchit, inverse (the `Gamma()` default), `1/mu^2`, sqrt, ordinal
+#' `loglog`, ...) raises `spicy_invalid_input`: the exponential of such a
+#' coefficient has no ratio interpretation, and reporting it would mislabel
+#' the estimate. Report response-scale effects for those models via the AME
+#' column instead.
+#'
+#' The displayed CI is the link-scale CI with exponentiated endpoints (Wald
+#' or profile per `ci_method`), so it is asymmetric around the ratio and
+#' cannot be reconstructed as `estimate +/- q x SE`. The delta-method SE
+#' follows the Stata convention (`[R] logistic`, Methods and formulas:
+#' `se(OR) = OR x se(b)`), and the log-scale CI endpoints carry the
+#' uncertainty more faithfully than this SE. The footer states the SE scale
+#' and the CI asymmetry whenever an SE column is displayed. It also names
+#' what a displayed intercept estimates once exponentiated, which is no
+#' ratio: the baseline odds (logit), risk (binomial log), rate (count
+#' families, log) or mean (other log-link families) at the reference profile.
+#'
+#' A vector with one value per model can be named. The values then go to the
+#' models by name: `list(a = m1, b = m2)` with
+#' `exponentiate = c(b = TRUE, a = FALSE)`. The names must be those of the
+#' models, each once. A model given `TRUE` that has no ratio scale is named
+#' in a `spicy_ignored_arg` warning.
+#'
+#' # Average marginal effects
+#'
+#' `ame_type` sets the quantity the AME columns report for a continuous
+#' predictor. `"slope"` is that of Stata's `margins, dydx()`. The standard
+#' deviation of `"sd"` is that of the predictor in the estimation sample
+#' (under weights, the weighted one that `standardized` uses). `"unit"` and
+#' `"sd"` are the uncentered unit and standard-deviation changes of Long and
+#' Freese (2014), averaged over the observations as in Mize, Doan and Long
+#' (2019).
+#'
+#' The step is taken on the variable as it is in the data, before any
+#' transformation the formula applies (`log(x)`, `poly(x, 2)`). For the
+#' observations with the highest values, it can carry the predictor beyond
+#' the values observed: the prediction there is an extrapolation of the
+#' model. Gelman and Pardoe (2007) consider changes only in the region of
+#' support of the data.
+#'
+#' `"sd"` is not the `"sd"` shortcut of [marginaleffects::avg_comparisons()],
+#' which moves every observation between the same two values, the mean minus
+#' and the mean plus half a standard deviation. For an unweighted fit and
+#' marginaleffects' default forward contrast, it equals
+#' `avg_comparisons(fit, variables = list(x = sd(x)))`, the standard
+#' deviation taken over the rows the fit used.
+#'
+#' The three quantities agree when the prediction is linear in the predictor
+#' (an `lm` without transformed terms: `"unit"` equals the slope, `"sd"` the
+#' slope times the standard deviation). Under a non-identity link they
+#' differ, the more so as the coefficient grows: with a log link and no
+#' interaction, the slope is `b * mean(mu)` and the change for one unit
+#' `(exp(b) - 1) * mean(mu)`. `"unit"` is the quantity the sentence "one more
+#' unit of X goes with ... more of Y" describes; the slope only approximates
+#' it.
+#'
+#' Weighted fits average with the same weights under every value,
+#' per-category models (ordinal, multinomial) report the quantity for each
+#' category probability, and Bayesian fits summarize its draws. What the AME
+#' of a mixed model does with the random effects (`ame_re`) is described in
+#' [table_regression_mixed].
+#'
+#' The AME is averaged over the data the model was fitted on, read again from
+#' the environment of the fit when the table is built: when they have changed
+#' since (rows dropped, values recoded), the AME cells of that model stay
+#' empty, with a warning. When a numeric predictor enters the formula through
+#' a step (`I(x <= c)`, `x > c`, [cut()], [findInterval()], [ifelse()]), the
+#' prediction jumps at the threshold, where the slope is not defined: under
+#' `"slope"` its AME cells stay empty, with a warning and a note. `"unit"`
+#' gives the effect of one more unit, which is defined, and coding the
+#' predictor in classes before the fit is the other remedy.
+#'
+#' # Term-level tests
+#'
+#' `partial_type` sets the hypothesis of every `partial_*` column
+#' (`"partial_f"`, `"partial_chi2"`, `"partial_f2"`, `"partial_eta2"`,
+#' `"partial_omega2"` and their intervals), for the models that have a
+#' term-level test (`lm`, `glm`, `MASS::glm.nb`, `lmer` / `glmer`, `glmmTMB`,
+#' `nlme::lme`). Type II is the convention of `car::Anova(type = 2)` that
+#' respects marginality. Type III is the default of SPSS UNIANOVA, SAS PROC
+#' GLM and `afex`. The numbers `2` and `3` (or `"2"` and `"3"`), as
+#' `car::Anova()`, `afex` and `lmerTest` take them, name the same two types.
+#'
+#' A Type III test depends on how the factors are coded, so it is computed
+#' with every unordered factor (character and logical variables included)
+#' coded to sum to zero and every ordered factor by orthogonal polynomials,
+#' whatever contrasts the model was fitted with: the table shows the
+#' coefficients as fitted, and the test is that of `car::Anova(type = 3)` on
+#' the model refitted with `contrasts = list(A = "contr.sum", ...)`. For `lm`
+#' and the mixed models it is the Wald test of the term's coefficients in
+#' that coding (the F over its df for `lm`, the chi-square for the mixed
+#' models, under a robust `vcov` too); for `glm`, the likelihood-ratio
+#' chi-square or the F of the refit without the term's columns.
+#'
+#' A model with an aliased coefficient (an empty cell of an interaction) has
+#' no Type III test and is refused. So is a factor fitted with a contrast
+#' matrix of fewer columns than its levels minus one, a model that does not
+#' hold the whole factor. A numeric covariate that interacts with a factor
+#' makes the Type III test of that factor a test where the covariate is 0, as
+#' in SPSS and SAS: a warning says so, and centering the covariate tests the
+#' factor at its mean. Nothing is centered for you. `tidy()` and
+#' `output = "long"` carry the type in a `partial_type` column.
+#'
 #' # Multiple-comparison adjustment
 #'
 #' Adjusting the p-values of all coefficients of a single
@@ -993,169 +1112,67 @@
 #'   `spicy_unsupported_standardized`. The values a model accepts are on its
 #'   family page (see *Pages by model family*). See *Standardized
 #'   coefficients*.
-#' @param exponentiate Logical. When `TRUE`, `B`, the CI bounds, and
-#'   the SE (delta method: `SE_OR = OR x SE_log-odds`) are
-#'   `exp()`-transformed for links where the result is a ratio:
-#'   logit (`OR`), log (`IRR` / `RR` / `MR` per family, generic
-#'   `exp(B)` for other log-link families, a genuine ratio of
-#'   means), and binomial / ordinal cloglog (`HR`; grouped-time
-#'   proportional hazards, Prentice & Gloeckler 1978). For the
-#'   *ordinal* (cumulative) cloglog model the displayed `HR` is
-#'   `exp(-B)`, not `exp(B)`; see [table_regression_ordinal]. The
-#'   statistic
-#'   and p-value stay on the link scale (invariant under monotone
-#'   transformation). Identity-link fits are left untouched (a
-#'   `spicy_ignored_arg` warning fires when no model in the table
-#'   exponentiates), so mixed `lm` + logit tables keep working. Any
-#'   other link (probit, cauchit, inverse (the `Gamma()` default),
-#'   `1/mu^2`, sqrt, ordinal `loglog`, ...) raises `spicy_invalid_input`:
-#'   the exponential of such a coefficient has no ratio interpretation,
-#'   and reporting it would mislabel the estimate. Report response-scale
-#'   effects for those models via the AME column instead. Note that the
-#'   displayed CI is the link-scale CI with exponentiated endpoints (Wald
-#'   or profile per `ci_method`), so it is asymmetric around the ratio
-#'   and cannot be reconstructed as `estimate ± q × SE`; the
-#'   delta-method SE follows the Stata convention (`[R] logistic`,
-#'   Methods and formulas: `se(OR) = OR × se(b)`) and the log-scale
-#'   CI endpoints carry the uncertainty more faithfully than this SE.
-#'   The footer states the SE scale and the CI asymmetry whenever an
-#'   SE column is displayed. It also names what a displayed intercept
-#'   estimates once exponentiated, which is no ratio: the baseline odds
-#'   (logit), risk (binomial log), rate (count families, log) or mean
-#'   (other log-link families) at the reference profile. Default `FALSE`.
+#' @param exponentiate Logical. `TRUE` shows `B`, the CI bounds and the SE
+#'   as ratios, for the links whose exponential is one. Default `FALSE`. The
+#'   link decides:
+#'   * Logit: `OR`.
+#'   * Log: `IRR`, `RR` or `MR` by family, `exp(B)` for the other families.
+#'   * Cloglog, binomial and ordinal: `HR`.
+#'   * Identity: the fit is left untouched, so mixed `lm` + logit tables
+#'     keep working. A `spicy_ignored_arg` warning fires when no model of
+#'     the table exponentiates.
+#'   * Any other link: an error (`spicy_invalid_input`).
+#'
 #'   One value per model, in the order of the models, sets it model by
 #'   model: `exponentiate = c(FALSE, TRUE)` shows the coefficients of the
-#'   first model and the odds ratios of the second. Named, the values go
-#'   to the models by name: `list(a = m1, b = m2)` with `exponentiate =
-#'   c(b = TRUE, a = FALSE)`; the names must be those of the models, each
-#'   once. A model given `TRUE`
-#'   that has no ratio scale is then named in a `spicy_ignored_arg`
-#'   warning. [table_regression_uv()] and [table_regression_outcomes()]
-#'   take a single value.
+#'   first model and the odds ratios of the second.
+#'   [table_regression_uv()] and [table_regression_outcomes()] take a single
+#'   value. The statistic and the p-value stay on the scale of the link.
+#'   What a model shows is on its family page (see *Pages by model family*)
+#'   and in [table_regression_models()]. See *Exponentiated coefficients*.
 #' @param ame_type The quantity the AME columns report for a continuous
-#'   predictor. `"slope"` (default): the average slope dY/dX, the
-#'   derivative of the prediction averaged over the observations (Stata's
-#'   `margins, dydx()`). `"unit"`: the average change in the prediction
-#'   when the predictor rises by one unit from each observation's own
-#'   value. `"sd"`: the same for a rise of one standard deviation, the
-#'   standard deviation of the predictor in the estimation sample (under
-#'   weights, the weighted one that `standardized` uses), again from each
-#'   observation's own value. These are the
-#'   uncentered unit and standard-deviation changes of Long and Freese
-#'   (2014), averaged over the observations as in Mize, Doan and Long
-#'   (2019). The step is taken on the variable as it is in the data,
-#'   before any transformation the formula applies (`log(x)`,
-#'   `poly(x, 2)`). For the observations with the highest values, it can
-#'   carry the predictor beyond the values observed: the prediction there
-#'   is an extrapolation of the model. Gelman and Pardoe (2007) consider
-#'   changes only in the region of support of the data. `"sd"` is not the
-#'   `"sd"` shortcut of [marginaleffects::avg_comparisons()], which moves
-#'   every observation between the same two values, the mean minus and
-#'   the mean plus half a standard deviation. For an unweighted fit and
-#'   marginaleffects' default forward contrast, it equals
-#'   `avg_comparisons(fit, variables = list(x = sd(x)))`, the standard
-#'   deviation taken over the rows the fit used. The three agree when the
-#'   prediction is linear in the predictor (an `lm` without transformed
-#'   terms: `"unit"` equals the slope, `"sd"` the slope times the standard
-#'   deviation). Under a non-identity link they differ, the more so as the
-#'   coefficient grows: with a log link and no interaction, the slope is
-#'   `b * mean(mu)` and the change for one unit `(exp(b) - 1) * mean(mu)`.
-#'   `"unit"` is the quantity the sentence "one more unit of X goes with
-#'   ... more of Y" describes; the slope only approximates it.
-#'   Categorical, logical and 0/1 predictors are contrasts with their
-#'   reference level under every value. Weighted fits average with the
-#'   same weights under every value, per-category models (ordinal,
-#'   multinomial) report the quantity for each category probability, and
-#'   Bayesian fits summarize its draws. The table note names the quantity.
-#'   The AME is averaged over the data the model was fitted on, read
-#'   again from the environment of the fit when the table is built: when
-#'   they have changed since (rows dropped, values recoded), the AME
-#'   cells of that model stay empty, with a warning.
-#'   When a numeric predictor enters the formula through a step
-#'   (`I(x <= c)`, `x > c`, [cut()], [findInterval()], [ifelse()]), the
-#'   prediction jumps at the threshold, where the slope is not defined:
-#'   under `"slope"` its AME cells stay empty, with a warning and a note.
-#'   `"unit"` gives the effect of one more unit, which is defined, and
-#'   coding the predictor in classes before the fit is the other remedy.
-#'   Ignored, with a warning, when no AME column is shown.
-#' @param ame_re What the AME of a mixed model does with the random
-#'   effects. `"marginal"`: each prediction is averaged over the normal
-#'   distribution of the random effects, which gives the
-#'   population-averaged effect (Zeger, Liang and Albert, 1988, p. 1051),
-#'   the quantity Stata's `margins` reports after `melogit`. For each
-#'   observation the integral has one dimension, whatever the random
-#'   slopes and grouping factors, and is computed by Gauss-Hermite
-#'   quadrature; the delta-method standard errors carry the uncertainty of
-#'   the variance parameters as well as that of the fixed effects.
-#'   `"conditional"`: each observation takes the estimated random effects
-#'   of its groups, held fixed in the standard errors. `"zero"`: every
-#'   random effect is set to zero, a typical group. `NULL` (default):
-#'   `"marginal"` for the classes that compute it (`glmer()`,
-#'   `glmer.nb()`, `lmer()`, `lme()`, and `glmmTMB()` without
-#'   zero-inflation, hurdle, truncated or ordered family), the conditional
-#'   AME otherwise, as before (`glmmTMB()` with a zero-inflation part, a
-#'   hurdle, truncated or ordered family, multilevel `stanreg` and
-#'   `brmsfit` fits, whose AME is computed on the posterior draws). Column `ame_re` of [table_regression_models()] gives
-#'   the values of each class; a value a model cannot take is an error.
-#'   Under an identity link the marginal AME is the AME at zero, computed
-#'   as such; with random intercepts only, the three coincide. The
-#'   marginal AME suits questions about a population, such as the
-#'   difference between groups in the share with an outcome (Agresti,
-#'   2019, pp. 283-284); the conditional AME and the AME at zero describe
-#'   the change within a group, the subject-specific effect (Zeger, Liang
-#'   and Albert, 1988, p. 1051). Both can be reported (Fitzmaurice, Laird
-#'   and Ware, 2011, p. 485). The marginal AME depends on the assumption
-#'   that the random effects are normal (Zeger, Liang and Albert, 1988,
-#'   p. 1054, give its closed forms under the log and probit links). Its
-#'   standard errors need the Hessian of a `glmer()` fit, which `lme4`
-#'   stores only below 10,000 observations: beyond, it is computed again,
-#'   at about the cost of a second fit, unless the model is fitted with
-#'   `control = glmerControl(calc.derivs = TRUE)`. Without that control,
-#'   from 10,000 observations on, the standard errors of the coefficients,
-#'   of the conditional AME and of the AME at zero of a `glmer()` fit come
-#'   from an approximation that takes the variance parameters as known, and
-#'   they can be a few percent smaller. The table note names
-#'   the quantity. Ignored, with a warning, when no AME
-#'   column is shown or no model has random effects.
-#' @param partial_type The hypothesis of the term-level tests and of the
-#'   partial effect sizes built on them: every `partial_*` column
-#'   (`"partial_f"`, `"partial_chi2"`, `"partial_f2"`, `"partial_eta2"`,
-#'   `"partial_omega2"` and their intervals), for the models that have a
-#'   term-level test (`lm`, `glm`, `MASS::glm.nb`, `lmer` / `glmer`,
-#'   `glmmTMB`, `nlme::lme`). `"II"` (default) tests a term against the
-#'   model without it and without the interactions that contain it, the
-#'   convention of `car::Anova(type = 2)` that respects marginality: a
-#'   main effect is tested as if its interactions were absent. `"III"`
-#'   tests a term's own coefficients with every other term kept, its
-#'   interactions included, the default of SPSS UNIANOVA, SAS PROC GLM
-#'   and `afex`: a main effect is tested at the average of the levels of
-#'   the factors it interacts with. The two give the same test for a term
-#'   contained in no interaction. The numbers `2` and `3` (or `"2"` and
-#'   `"3"`), as `car::Anova()`, `afex` and `lmerTest` take them, name the
-#'   same two types.
+#'   predictor. One of:
+#'   * `"slope"` (default): the average slope dY/dX, the derivative of the
+#'     prediction averaged over the observations.
+#'   * `"unit"`: the average change in the prediction when the predictor
+#'     rises by one unit from each observation's own value.
+#'   * `"sd"`: the same for a rise of one standard deviation.
 #'
-#'   A Type III test depends on how the factors are coded, so it is
-#'   computed with every unordered factor (character and logical
-#'   variables included) coded to sum to zero and every ordered factor
-#'   by orthogonal polynomials, whatever contrasts the model was fitted
-#'   with: the table shows the coefficients as fitted, and the test is
-#'   that of `car::Anova(type = 3)` on the model refitted with
-#'   `contrasts = list(A = "contr.sum", ...)`. For `lm` and the mixed
-#'   models it is the Wald test of the term's coefficients in that coding
-#'   (the F over its df for `lm`, the chi-square for the mixed models,
-#'   under a robust `vcov` too); for `glm`, the likelihood-ratio
-#'   chi-square or the F of the refit without the term's columns. A model
-#'   with an aliased coefficient (an empty cell of an interaction) has no
-#'   Type III test and is refused. So is a factor fitted with a contrast
-#'   matrix of fewer columns than its levels minus one, a model that does
-#'   not hold the whole factor. A numeric covariate that interacts
-#'   with a factor makes the Type III test of that factor a test where
-#'   the covariate is 0, as in SPSS and SAS: a warning says so, and
-#'   centering the covariate tests the factor at its mean. Nothing is
-#'   centered for you. The note ends the definition of each partial
-#'   statistic with "(Type II)" or "(Type III)", and `tidy()` and
-#'   `output = "long"` carry the type in a `partial_type` column. Ignored,
-#'   with a warning, when no partial column is shown.
+#'   Categorical, logical and 0/1 predictors are contrasts with their
+#'   reference level under every value. The table note names the quantity.
+#'   Ignored, with a warning, when no AME column is shown. The models that
+#'   have an AME are on their family pages (see *Pages by model family*) and
+#'   in [table_regression_models()]. See *Average marginal effects*.
+#' @param ame_re What the AME of a mixed model does with the random
+#'   effects. One of:
+#'   * `"marginal"`: each prediction is averaged over the normal
+#'     distribution of the random effects, which gives the
+#'     population-averaged effect.
+#'   * `"conditional"`: each observation takes the estimated random effects
+#'     of its groups, held fixed in the standard errors.
+#'   * `"zero"`: every random effect is set to zero, a typical group.
+#'
+#'   `NULL` (default) takes `"marginal"` for the classes that compute it,
+#'   the conditional AME otherwise. A value a model cannot take is an error:
+#'   column `ame_re` of [table_regression_models()] gives the values of each
+#'   class. The table note names the quantity. Ignored, with a warning, when
+#'   no AME column is shown or no model has random effects. See
+#'   [table_regression_mixed].
+#' @param partial_type The hypothesis of the term-level tests and of the
+#'   partial effect sizes built on them, for every `partial_*` column. One
+#'   of:
+#'   * `"II"` (default), or `2`: a term is tested against the model without
+#'     it and without the interactions that contain it. A main effect is
+#'     tested as if its interactions were absent.
+#'   * `"III"`, or `3`: a term's own coefficients are tested with every other
+#'     term kept, its interactions included. A main effect is tested at the
+#'     average of the levels of the factors it interacts with.
+#'
+#'   The two give the same test for a term contained in no interaction. The
+#'   note ends the definition of each partial statistic with "(Type II)" or
+#'   "(Type III)". Ignored, with a warning, when no partial column is shown.
+#'   The partial columns a model accepts are on its family page (see *Pages
+#'   by model family*). See *Term-level tests*.
 #' @param p_adjust The multiple-comparison adjustment of the coefficient
 #'   p-values, applied within each model. One of:
 #'   * `"none"` (default): the p-values are not adjusted.
@@ -1175,44 +1192,36 @@
 #' @param at_time Survival models only: the landmark time of the
 #'   `"risk_diff"` columns, a positive time, with no default. See
 #'   [table_regression_survival].
-#' @param show_columns Character vector of tokens selecting the
-#'   per-coefficient columns and their display order. Accepts
-#'   **atomic tokens** (`"b"`, `"se"`, `"ci"`, `"t"`, `"p"`, `"p_adj"`
-#'   (the p-value adjusted by `p_adjust`, beside the unadjusted `"p"`),
-#'   `"df"`
-#'   (the degrees of freedom of each coefficient's t test, blank under
-#'   a z test; refused when every test of the table is z),
-#'   `"beta"`,`"n"`, `"n_events"`, `"pd"` (probability of
-#'   direction, Bayesian fits only), `"fmi"` (fraction of missing
-#'   information, models fitted on imputed data only), `"rhat"` / `"ess_bulk"` /
-#'   `"ess_tail"` / `"mcse"` (per-coefficient sampler diagnostics and
-#'   the Monte Carlo standard error of the displayed posterior
-#'   median, all-Bayesian tables only), `"ame"`, `"ame_se"`, `"ame_ci"`,
-#'   `"ame_p"`, `"ame_df"` (the `"df"` of the AMEs), `"rmst"` +
-#'   `"rmst_se"` / `"rmst_ci"` / `"rmst_p"`,
-#'   `"risk_diff"` + its `_se` / `_ci` / `_p` companions,
-#'   `"partial_f2"` + `"partial_f2_ci"`, `"partial_eta2"` +
-#'   `"partial_eta2_ci"`, `"partial_omega2"` +
-#'   `"partial_omega2_ci"`, `"partial_chi2"`, `"partial_f"` (`lm`, and
-#'   `glm` whose dispersion is estimated), `"partial_p"` (the p-value of
-#'   the test `"partial_f"` or `"partial_chi2"` prints), `"vif"` (the
-#'   variance inflation factor of each term), `"r2"` / `"adj_r2"`
-#'   (per-fit variance explained, `lm` screens)) and **group tokens**
-#'   (`"all_b"`, `"all_b_compact"`, `"all_b_full"`, `"all_beta"`,
-#'   `"all_ame"`, `"all_ame_compact"`, `"all_f2"`, `"all_eta2"`,
-#'   `"all_omega2"`). See [table_regression_tokens] for
-#'   the full enumeration. Default `NULL` selects a context-aware
-#'   layout: `"all_b"` (single model) or `"all_b_compact"`
-#'   (multi-model, and the single-multinomial outcome-as-columns
-#'   layout, which has the same width pressure: restore CIs with
-#'   atomic tokens, e.g. `c("b", "se", "ci", "p")`). Under the
-#'   default, a `"se"`, `"ci"` or `"p"` column that no model of the
-#'   table fills is left out; asked for by name, it is shown. The `"p"`
-#'   token is always the B / beta p-value; for the AME-specific
-#'   p-value use `"ame_p"`, for the p-value of a term's test
-#'   `"partial_p"`. `"none"` shows the fit statistics alone,
-#'   one column per model (see *Fit statistics alone* in
-#'   [table_regression_tokens]).
+#' @param show_columns Character vector of tokens: the columns shown for
+#'   each coefficient, in this order. `NULL` (default) gives `"all_b"` for
+#'   one model and `"all_b_compact"` for several.
+#'   * Coefficient: `"b"`, `"se"`, `"ci"`, `"t"`, `"p"`, `"p_adj"`, `"df"`,
+#'     `"beta"`.
+#'   * Marginal effects: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`,
+#'     `"ame_df"`.
+#'   * Test of each term: `"partial_f"`, `"partial_chi2"`, `"partial_p"`.
+#'   * Effect size of each term: `"partial_f2"`, `"partial_eta2"`,
+#'     `"partial_omega2"`, each with a `_ci` companion.
+#'   * Collinearity: `"vif"`.
+#'   * Sample: `"n"`, `"n_events"`.
+#'   * Variance explained by each fit of a univariable screen of `lm`
+#'     fits: `"r2"`, `"adj_r2"`.
+#'   * Survival estimands: `"rmst"` and `"risk_diff"`, each with `_se`, `_ci`
+#'     and `_p` companions.
+#'   * Bayesian models: `"pd"`, `"rhat"`, `"ess_bulk"`, `"ess_tail"`,
+#'     `"mcse"`.
+#'   * Imputed data: `"fmi"`.
+#'   * Presets: `"all_b"`, `"all_b_compact"`, `"all_b_full"`, `"all_beta"`,
+#'     `"all_ame"`, `"all_ame_compact"`, `"all_f2"`, `"all_eta2"`,
+#'     `"all_omega2"`.
+#'   * `"none"`: the fit statistics alone, one column per model.
+#'
+#'   `"p"` is always the p-value of the coefficient: the AME has `"ame_p"`
+#'   and the test of a term `"partial_p"`. Under the default, a `"se"`,
+#'   `"ci"` or `"p"` column that no model of the table fills is left out.
+#'   Asked for by name, it is shown. Each token is defined on
+#'   [table_regression_tokens]. The tokens a model accepts are on its family
+#'   page (see *Pages by model family*).
 #' @param column_labels Named character vector, the headers of columns
 #'   named by their token of `show_columns`:
 #'   `c(b = "OR", ci = "95% CI")`. Each text replaces the header of its
@@ -2060,9 +2069,6 @@
 #' }
 #'
 #' @references
-#' Agresti, A. (2019). *An introduction to categorical data analysis*
-#' (3rd ed.). Wiley.
-#'
 #' American Psychological Association (2020). *Publication manual of the
 #' American Psychological Association* (7th ed.). American Psychological
 #' Association. \doi{10.1037/0000165-000}
@@ -2088,9 +2094,6 @@
 #'
 #' Davison, A.C. & Hinkley, D.V. (1997). *Bootstrap methods and
 #' their application*. Cambridge University Press.
-#'
-#' Fitzmaurice, G.M., Laird, N.M. & Ware, J.H. (2011). *Applied
-#' longitudinal analysis* (2nd ed.). Wiley.
 #'
 #' Friedrich, R.J. (1982). In defense of multiplicative terms in
 #' multiple regression equations. *American Journal of Political
@@ -2185,10 +2188,6 @@
 #'
 #' Venables, W.N. & Ripley, B.D. (2002). *Modern applied statistics with
 #' S* (4th ed.). Springer. \doi{10.1007/978-0-387-21706-2}
-#'
-#' Zeger, S.L., Liang, K.-Y. & Albert, P.S. (1988). Models for
-#' longitudinal data: A generalized estimating equation approach.
-#' *Biometrics*, 44(4), 1049-1060.
 #'
 #' @inheritSection freq Rounding
 #' @export

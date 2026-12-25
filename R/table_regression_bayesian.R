@@ -79,7 +79,9 @@
 #' **AME.** Draws-native: [marginaleffects::avg_slopes()] computes the
 #' marginal effects per posterior draw, and the table reports their
 #' posterior median, MAD SD and credible interval (equal-tailed or HDI, as
-#' `ci_method` says).
+#' `ci_method` says). A multilevel fit takes the conditional AME
+#' (`ame_re`, described in [table_regression_mixed]), computed on the
+#' posterior draws.
 #'
 #' **Fit statistics.** By default, `n` and the Bayesian R-squared; see
 #' *Fit statistics*.

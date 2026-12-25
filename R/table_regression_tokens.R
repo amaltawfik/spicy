@@ -53,8 +53,8 @@
 #'     interaction containing it (the `car::Anova(type = 2)` convention),
 #'     so the value does not depend on the factor coding.
 #'     `partial_type = "III"` keeps the interactions and tests the term
-#'     in a sum-to-zero coding (see `partial_type` in
-#'     [table_regression()]). For `glm` the term-level test is
+#'     in a sum-to-zero coding (see *Term-level tests*
+#'     in [table_regression()]). For `glm` the term-level test is
 #'     the F that `anova(reduced, full, test = "F")` reports when the
 #'     dispersion is estimated, the likelihood-ratio chi-square
 #'     otherwise: `"partial_f"`,
