@@ -920,7 +920,7 @@ This page documents every argument. What is specific to one family of
 models (its own arguments and the values the shared ones take for it)
 is on the page of that family:
 \itemize{
-\item \link{table_regression_lm}: \code{lm}, \code{rlm}, \code{lmrob}, \code{ols} and \code{lm_robust} fits.
+\item \link{table_regression_lm}: \code{lm}, \code{lm_robust}, \code{rlm}, \code{lmrob} and \code{ols} fits.
 \item \link{table_regression_glm}: \code{glm}, \code{negbin}, \code{brglmFit}, \code{logistf}, \code{flic}, \code{flac}, \code{glmrob}, \code{Glm} and \code{lrm} fits.
 \item \link{table_regression_mixed}: \code{lmerMod}, \code{glmerMod}, \code{glmmTMB}, \code{lme}, \code{gls} and \code{mmrm} fits.
 \item \link{table_regression_gee}: \code{geeglm} fits.
@@ -1423,10 +1423,10 @@ values each class accepts, the \code{vcov} column of
 \code{\link[=table_regression_models]{table_regression_models()}}:\tabular{lll}{
    Family \tab Class \tab vcov \cr
    Linear \tab \code{lm} \tab classical, HC0-HC5, CR0-CR3, CR1S, bootstrap, jackknife \cr
+   Linear \tab \code{lm_robust} \tab classical (the fit's own) \cr
    Linear \tab \code{rlm} \tab classical \cr
    Linear \tab \code{lmrob} \tab classical \cr
    Linear \tab \code{ols} \tab classical, CR0 (classical only without x = TRUE, y = TRUE) \cr
-   Linear \tab \code{lm_robust} \tab classical (the fit's own) \cr
    Generalized linear \tab \code{glm} \tab classical, HC0-HC5, CR0-CR3, bootstrap, jackknife \cr
    Generalized linear \tab \code{negbin} \tab classical, HC0-HC5, CR0-CR3, bootstrap, jackknife \cr
    Generalized linear \tab \code{brglmFit} \tab classical \cr
@@ -1852,6 +1852,11 @@ per-category models (ordinal, multinomial) report the quantity for each
 category probability, and Bayesian fits summarize its draws. What the AME
 of a mixed model does with the random effects (\code{ame_re}) is described in
 \link{table_regression_mixed}.
+
+For most classes, the standard error of an AME rests on numerical
+derivatives, exact to about 1e-4 of its value: the one of a linear term
+of an \code{lmer()} fit can differ from the standard error of its coefficient
+at the fifth digit.
 
 The AME is averaged over the data the model was fitted on, read again from
 the environment of the fit when the table is built: when they have changed

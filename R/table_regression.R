@@ -892,6 +892,11 @@
 #' of a mixed model does with the random effects (`ame_re`) is described in
 #' [table_regression_mixed].
 #'
+#' For most classes, the standard error of an AME rests on numerical
+#' derivatives, exact to about 1e-4 of its value: the one of a linear term
+#' of an `lmer()` fit can differ from the standard error of its coefficient
+#' at the fifth digit.
+#'
 #' The AME is averaged over the data the model was fitted on, read again from
 #' the environment of the fit when the table is built: when they have changed
 #' since (rows dropped, values recoded), the AME cells of that model stay
