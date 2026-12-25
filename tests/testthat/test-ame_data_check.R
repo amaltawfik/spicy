@@ -759,3 +759,54 @@ test_that("a threshold term before its variable does not take its column", {
   expect_false(anyNA(r$gone$ame[c("x NA", "z NA")]))
   expect_equal(r$gone$ame, r$there$ame, tolerance = 1e-6)
 })
+
+test_that("a column taken out of a data frame has no AME, and the reason is named", {
+  skip_on_cran()
+  skip_if_no_adc()
+  skip_if_not_installed("clubSandwich")
+  skip_if_not_installed("lme4")
+  d <- adc_data()
+  # Other x and y beside the data: the AME of `d$x` was 0.
+  x <- rev(d$x)
+  y <- d$y
+  fits <- list(
+    `d$x` = lm(d$y ~ d$x),
+    `d[["x"]]` = lm(d$y ~ log(d$z) + d[["x"]]),
+    `d[, "x"]` = glm(yb ~ d[, "x"] + z, family = binomial, data = d),
+    `d$x` = lme4::lmer(y ~ d$x + z + (1 | id), data = d)
+  )
+  names(fits)[2L] <- "d$z"
+  for (i in seq_along(fits)) {
+    b <- if (isS4(fits[[i]])) lme4::fixef(fits[[i]]) else coef(fits[[i]])
+    r <- adc_run(fits[[i]])
+    expect_ame_refused(r, r$b)
+    expect_equal(unname(r$b[seq_along(b)]), unname(b), tolerance = 1e-8)
+    msg <- adc_message(fits[[i]])
+    expect_match(
+      msg,
+      sprintf("its formula reads `%s`, a column taken out", names(fits)[i]),
+      fixed = TRUE
+    )
+    expect_match(msg, "Write the names of the variables", fixed = TRUE)
+  }
+  expect_ame_refused(
+    adc_run(fits[[1L]], vcov = "CR2", cluster = d$id),
+    adc_run(fits[[1L]])$b
+  )
+  # An extracted constant is no such column.
+  p <- list(at = c(-0.5, 0.5))
+  r <- adc_run(lm(y ~ splines::ns(x, knots = p$at) + z, data = d))
+  ref <- adc_run(lm(y ~ splines::ns(x, knots = c(-0.5, 0.5)) + z, data = d))
+  expect_gt(length(ref$ame), 0L)
+  expect_length(ref$ame, 2L)
+  expect_equal(sort(unname(r$ame)), sort(unname(ref$ame)), tolerance = 1e-8)
+  # Nor is the column of a matrix.
+  expect_null(.ame_formula_extracts(lm(y ~ poly(x, 2)[, 1] + z, data = d)))
+  # A fit without terms, or whose data frame is gone: another reason.
+  expect_null(.ame_formula_extracts(list()))
+  e <- new.env()
+  e$dd <- d
+  fit <- eval(quote(lm(dd$y ~ dd$x)), e)
+  rm("dd", envir = e)
+  expect_null(.ame_formula_extracts(fit))
+})

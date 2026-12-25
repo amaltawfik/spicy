@@ -247,7 +247,8 @@ extract_ame_rows <- function(
   rescue <- .ame_formula_env_rescue(fit, md, .ame_data_check(fit, md))
   fit <- rescue$fit
   md <- rescue$data
-  why <- rescue$why %||%
+  why <- .ame_formula_extracts(fit) %||%
+    rescue$why %||%
     .ame_frame_lacks(fit, md) %||%
     .ame_wts_unaligned(fit, if (is.data.frame(md)) nrow(md))
   if (!is.null(why)) {
@@ -2665,6 +2666,44 @@ extract_ame_glm <- function(
     (fun %in% c("+", "-", "*") && length(args) == 2L && given(2L))
 }
 
+# Why no AME is taken when a predictor or an offset of the formula is a
+# column extracted from a data frame (`d$x`, `d[["x"]]`, `d[, "x"]`): the
+# prediction on moved data reads the same column again, whatever `x` is
+# there, and an AME of 0 was shown. An extracted constant, `p$knots`, is
+# shorter than the data, and is left alone.
+.ame_formula_extracts <- function(fit) {
+  trm <- tryCatch(stats::terms(fit), error = function(e) NULL)
+  n <- NROW(tryCatch(stats::fitted(fit), error = function(e) NULL))
+  env <- .ame_formula_env(fit)
+  read <- function(e) tryCatch(eval(e, env), error = function(e) NULL)
+  look <- function(e) {
+    if (as.character(e[[1L]])[1L] %in% c("$", "[[", "[")) {
+      if (is.list(read(e[[2L]])) && NROW(read(e)) >= n) {
+        return(deparse1(e))
+      }
+    }
+    unlist(lapply(Filter(is.call, as.list(e)), look))
+  }
+  exprs <- as.list(attr(trm, "variables"))[-1L]
+  exprs <- exprs[setdiff(seq_along(exprs), attr(trm, "response"))]
+  found <- if (n > 0L) unlist(lapply(Filter(is.call, exprs), look))
+  if (!is.null(found)) {
+    structure(
+      sprintf(
+        paste0(
+          "its formula reads `%s`, a column taken out of a data frame, ",
+          "which a prediction on other data cannot change."
+        ),
+        found[1L]
+      ),
+      hint = paste0(
+        "Write the names of the variables in the formula, give the data ",
+        "frame as `data =`, and refit."
+      )
+    )
+  }
+}
+
 # Why the AME are not taken on data read in the model frame of `fit`: a
 # predictor stands there only in terms that do not give it back
 # (`I(abs(x))`, `I(x > 1)`). insight names such a column after the
@@ -3037,7 +3076,8 @@ extract_ame_glm <- function(
       }
       # The AME is weighted by the weights of the fit, one per row of
       # these data, or not computed (.ame_wts_unaligned()).
-      why <- why %||%
+      why <- .ame_formula_extracts(fit) %||%
+        why %||%
         .ame_frame_lacks(fit_ame, md) %||%
         .ame_wts_unaligned(fit, if (is.data.frame(md)) nrow(md))
       if (!is.null(why)) {
