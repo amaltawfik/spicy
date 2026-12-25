@@ -76,7 +76,8 @@ cross-section of 28,155 employed American men, with wage, education,
 experience and ethnicity. `Fatalities` is a panel of the 48 contiguous
 states from 1982 to 1988, with traffic deaths and the tax on beer.
 `PSID1976` holds 753 married women, their hours of paid work, and for
-the 428 who work, their wage. The section on marginal effects takes a
+the 428 who work, their wage. The
+[section on marginal effects](#marginal-effects-under-a-clustered-variance) takes a
 fourth data set, a school trial that ships with clubSandwich.
 
 ```{r data}

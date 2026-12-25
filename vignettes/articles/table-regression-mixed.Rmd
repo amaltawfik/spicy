@@ -122,7 +122,8 @@ Reading the table, top to bottom:
   while individual slopes spread around that mean with an SD of about
   5.9 ms per day.
 * The p column of the random-effect rows shows a **dash, by design**
-  (see the next section).
+  (see the
+  [next section](#why-the-variance-components-carry-no-p-value)).
 * Below the rule: `n` (observations), **`Groups (Subject)`** (groups),
   and the **Nakagawa marginal / conditional R²**, the variance
   explained by the fixed effects alone versus fixed and random
@@ -355,8 +356,8 @@ model, and hence that test, used.
 **Before reporting any of these tables.** The sequence above runs
 estimation, testing, and interpretation; every textbook it follows puts
 three checks before the reporting step. Confirm that the fit converged
-without warnings and was not singular (see *When the fit is singular*
-below); inspect the level-1 residuals for pattern (`plot(fit)`); and
+without warnings and was not singular (see
+[*When the fit is singular*](#when-the-fit-is-singular) below); inspect the level-1 residuals for pattern (`plot(fit)`); and
 check that the estimated random effects look roughly normal, with no
 lone school driving the variance (`qqnorm()` on `ranef(fit)`). The
 table reports what the model claims, not whether the model is adequate
@@ -655,8 +656,8 @@ chi-bar-squared line reports p = 1.000 and the region variance sits
 at the boundary: once `bmi_region` enters, nothing is left for the
 random intercept to absorb. That is not a malfunction. Mundlak's
 equation `u_i = γ·x̄_i + a_i` does exactly what it claims, with
-the group means soaking up the group-level heterogeneity (see *When
-the fit is singular* above for the general reading of that footer).
+the group means soaking up the group-level heterogeneity (see
+[*When the fit is singular*](#when-the-fit-is-singular) above for the general reading of that footer).
 
 **The raw parameterization, and its trap.** Mundlak's original form
 keeps the uncentered predictor and merely adds the mean:
@@ -688,7 +689,9 @@ multilevel tradition (Mundlak 1978). And when the within effect
 itself may vary across groups, the specification extends to a random
 slope on the *centered* term. This is the "random effects within-between"
 model of Bell & Jones (2015), which is this section's construction
-plus the *Random intercept or random slope?* decision above applied
+plus the
+[*Random intercept or random slope?*](#random-intercept-or-random-slope-models-side-by-side)
+decision above applied
 to `bmi_within`.
 
 ## Generalized linear mixed models

@@ -121,8 +121,8 @@ Reading the table:
   of the footer. The `n_events` token also renders as a per-level
   *column*: `show_columns = c("n_events", "b", "ci", "p")` gives
   events/total next to each hazard ratio, the univariable screen below
-  uses it, and binomial tables share the convention (see the core
-  article).
+  uses it, and binomial tables share the convention (see the
+  [core article](table-regression.html#event-counts-per-level)).
 
 The table reports the model, not its assumption: check
 proportionality with `survival::cox.zph()` before publishing
@@ -141,7 +141,8 @@ table without ceremony: stratify the offending categorical factor
 row) or give the covariate a time-varying effect via counting-process
 data (`Surv(tstart, tstop, event)`); both render like any other fit. One
 planning note if absolute effects are on the menu: the RMST /
-risk-difference columns of the next-but-one section require a
+risk-difference columns of the
+[next-but-one section](#absolute-effects-rmst-and-risk-differences) require a
 right-censored single-record fit. `strata()` is supported
 (within-stratum baselines), but time-varying `tt()` terms, start–stop
 data and stratified `survreg` fits are refused for the estimands, so a
@@ -208,7 +209,8 @@ One display note before reading: five columns are one more than the
 default console width holds, so the last interval folds into a
 continuation panel printed below the fit block, its header naming
 its estimand as `95% CI (dRisk (365))`, rather than beside its
-estimate (the output formats of the final section keep every column
+estimate (the output formats of the
+[final section](#output-formats) keep every column
 on one row). With the panels matched up, the numbers: being female adds an average of **40.5
 event-free days** over the first year (95% CI 17 to 64) and lowers
 the one-year risk of death by **19 percentage points** (95% CI 8 to

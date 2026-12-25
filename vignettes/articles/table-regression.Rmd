@@ -54,9 +54,10 @@ long broom-canonical frame (`broom::tidy()`) and to a
 one-row-per-model glance summary (`broom::glance()`).
 
 This article teaches the shared mechanics on `lm()` and `glm()`
-fits. The *Generalized linear models* section covers the
-glm-specific argument semantics; the *Mixed-effects models*
-section introduces the Random effects rows that mixed-effects
+fits. The
+[*Generalized linear models*](#generalized-linear-models-glm) section covers the
+glm-specific argument semantics; the
+[*Mixed-effects models*](#mixed-effects-models) section introduces the Random effects rows that mixed-effects
 fits add below the fixed effects (`lmer`, `glmer`, `glmmTMB`,
 `lme`, and the ordinal `clmm`). Each further model family has a dedicated article that
 applies these mechanics to its own estimands:
@@ -116,7 +117,7 @@ Reading the table:
 * The footer line names the variance estimator in plain English
   so the reader can find the inferential regime without leaving
   the table. The estimator switches with `vcov` (covered in
-  *Robust variance* below).
+  [*Robust variance*](#robust-variance) below).
 * Read substantively, one sentence per coefficient, from the
   exact numbers shown. For `Male` (B = 3.86, 95% CI [2.08, 5.63],
   p < .001), holding age and smoking constant, men score on
@@ -136,7 +137,7 @@ table_regression(fit, style = "nejm")
 
 The complete tour of the named styles (what each journal
 specifies, with the guideline sentence behind every rule) is in
-the *House styles* section of [*Summary tables for reporting*](summary-tables-reporting.html).
+the [*House styles*](summary-tables-reporting.html#house-styles) section of [*Summary tables for reporting*](summary-tables-reporting.html).
 
 ## Standardized coefficients
 
@@ -149,8 +150,8 @@ interpretable) stays alongside the standardized effect (comparable
 across predictors).
 
 `standardized` selects the method. Four apply to linear models (a fifth,
-glm-specific `"pseudo"`, is covered in the *Generalized linear models*
-section), and the choice is consequential and well-documented (Cohen,
+glm-specific `"pseudo"`, is covered in the
+[*Generalized linear models*](#generalized-linear-models-glm) section), and the choice is consequential and well-documented (Cohen,
 Cohen, West, and Aiken 2003 §8.2.5, p. 316; Gelman 2008). The methods
 differ most visibly in how they treat factor dummies:
 
@@ -337,8 +338,8 @@ Reading conventions:
   p-value unambiguous: the B-block (`B / SE / p`) is closed
   before the AME-block opens.
 * For non-linear models the AME is reported on the **response
-  scale**, not the link scale. The *Generalized linear models*
-  section below works out a logistic-regression example.
+  scale**, not the link scale. The
+  [*Generalized linear models*](#generalized-linear-models-glm) section below works out a logistic-regression example.
 * The note names what the AME of a continuous predictor measures:
   here the average slope (dY/dX), the default. In an `lm()` without
   transformed terms it is also the change for one more unit of the
@@ -350,7 +351,7 @@ Inference is delegated to
 `marginaleffects::avg_slopes()`, or to `avg_comparisons()` for the
 changes `ame_type` asks for, and
 respects the chosen variance estimator. Under cluster-robust
-variance (covered in *Robust variance*), each AME is tested like
+variance (covered in [*Robust variance*](#robust-variance)), each AME is tested like
 the coefficients, on a t-distribution with Satterthwaite-corrected
 degrees of freedom: those of its own contrast, via
 `clubSandwich::linear_contrast()` (the delta-method contrast for a
@@ -370,8 +371,8 @@ showing the model name; sub-columns (`B / SE / p`) are repeated under
 the spanner. When dependent variables differ across models and the
 user did not supply labels (`model_labels = ` or named list), each
 outcome is lifted into the spanner automatically: its variable name
-by default, its label attribute with `labels = TRUE` (see *Display
-options*):
+by default, its label attribute with `labels = TRUE` (see
+[*Display options*](#display-options)):
 
 ```{r multi}
 m_wellbeing <- lm(wellbeing_score ~ age + sex + smoking,
@@ -441,7 +442,7 @@ layout of
 `table_regression_uv()` builds that entire layout in one call: pass
 the data, the outcome, and the candidate predictors. The example reuses
 `sh`, the unordered-`education` copy of `sochealth` introduced in
-*Per-coefficient effect sizes*:
+[*Per-coefficient effect sizes*](#per-coefficient-effect-sizes):
 
 ```{r uv-screen}
 table_regression_uv(sh, outcome = smoking,
@@ -844,7 +845,8 @@ deviance R² (`r2_deviance`).
 We illustrate with a logistic regression of `smoking` on `sex`,
 `age`, and `education` from `sochealth`, reusing `sh` (the copy
 of `sochealth` with `education` as a plain (unordered) factor,
-introduced in *Per-coefficient effect sizes*), so contrasts are
+introduced in
+[*Per-coefficient effect sizes*](#per-coefficient-effect-sizes)), so contrasts are
 dummy-coded, one row per level. The model mixes a binary factor
 (`sex`), a numeric predictor (`age`), and a 3-level factor
 (`education`), enough to exercise every glm-specific feature
@@ -913,7 +915,9 @@ one with lower secondary education, a 60% decrease in the odds
 *odds*, not of probabilities: with a smoking prevalence around
 21% it sits farther from 1 than the corresponding risk ratio, so
 reading it as "a 60% lower probability of smoking" overstates the
-effect. The *Average marginal effects* section below reports the
+effect. The
+[*Average marginal effects*](#average-marginal-effects-probability-units-not-log-odds)
+section below reports the
 probability-scale counterpart for the same contrast (−0.15, that
 is, 15 percentage points).
 
@@ -1043,7 +1047,7 @@ Point estimate and inference are delegated to
 `marginaleffects::avg_slopes()`, or to `avg_comparisons()` under the
 `ame_type` of the next section.
 Under cluster-robust variance, the Satterthwaite-df handling
-described in the *Robust variance* section applies to `glm` AME
+described in the [*Robust variance*](#robust-variance) section applies to `glm` AME
 as well.
 
 ### Slope or discrete change: `ame_type`
@@ -1195,7 +1199,8 @@ emits a `spicy_caveat` suggesting a refit with `lm()`.
 `table_regression()` supports the mixed-effects fits of
 `lme4::lmer()` and `lme4::glmer()`, `glmmTMB::glmmTMB()`, and
 `nlme::lme()`, and, for an ordinal outcome, of `ordinal::clmm()` and
-glmmTMB's ordinal family (see *Ordinal regression tables*). The
+glmmTMB's ordinal family (see
+[*Ordinal regression tables*](table-regression-ordinal.html)). The
 fixed-effects section of the table follows
 the same conventions as `lm` / `glm`. Below it, a subordinate
 **Random effects** block reports the variance components as rows, one
@@ -1254,11 +1259,13 @@ random slope?") with the boundary correction applied. The footer
 names the fixed-effect inference method per engine: Satterthwaite t when
 `lmerTest` is loaded, Wald-z for `glmer` / `glmmTMB` and plain `lmer`,
 containment-df t for `nlme::lme`. The AME tokens of `show_columns` and
-`ame_type` (see *Average marginal effects* above) work identically for
+`ame_type` (see
+[*Average marginal effects*](#average-marginal-effects-ame) above) work identically for
 mixed-effects fits, always on the response scale, with Wald-z inference.
 
 `nested = TRUE` works on mixed-effects fits with the change
-tokens listed in *Hierarchical / nested regression*; note that
+tokens listed in
+[*Hierarchical / nested regression*](#hierarchical-nested-regression); note that
 its plain-χ² reference is appropriate for steps that add fixed
 effects, while random-structure steps belong to `re_test`, whose
 reference respects the boundary.

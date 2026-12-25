@@ -243,7 +243,7 @@ table_regression(fit)
 ```
 
 For detailed guidance, start with the core `table_regression()`
-article; the Learn more section below lists the companion articles by
+article; the [Learn more](#learn-more) section below lists the companion articles by
 model family.
 
 ## Row-wise summaries

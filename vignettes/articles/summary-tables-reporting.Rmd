@@ -360,7 +360,7 @@ also requesting `ame_p`.
 For the epidemiological variant of Table 2 (a univariable screen of
 every candidate predictor set against the multivariable model),
 `table_regression_uv()` builds the whole two-part layout in one
-call; see the *Univariable screening* section of
+call; see the [*Univariable screening*](table-regression.html#univariable-screening) section of
 [*Publication-ready regression tables*](table-regression.html).
 
 ## Choose the output format

@@ -116,8 +116,8 @@ refuse them.
 And when you fit something the guide does not cover: if the class is
 supported, the registry below renders it; if it is not, spicy
 refuses with a classed error that lists the supported classes and
-points to `table_regression_models()` (see *When a class is not
-supported*). It never dresses a model it does not understand as one it
+points to `table_regression_models()` (see
+[*When a class is not supported*](#when-a-class-is-not-supported)). It never dresses a model it does not understand as one it
 does: `fallback` shows what a tidier returns for it, and says so.
 
 ## The registry

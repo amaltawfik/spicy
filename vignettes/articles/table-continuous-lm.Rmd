@@ -42,7 +42,7 @@ effect-size families (`f2`, Cohen's *d*, Hedges's *g*, Hays's
 \(\omega^2\)) with noncentral CIs. Formatting follows APA
 conventions by default; `style = "jama"` (or `"nejm"`, `"lancet"`,
 `"annals"`, `"aer"`) switches the whole table to that journal's
-published rules. The *House styles* section of [*Summary tables for
+published rules. The [*House styles*](summary-tables-reporting.html#house-styles) section of [*Summary tables for
 reporting*](summary-tables-reporting.html) shows each style and the
 guideline sentence behind every rule.
 

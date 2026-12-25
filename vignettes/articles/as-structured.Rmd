@@ -135,14 +135,16 @@ s$format_spec$ci_level
 ```
 
 That is five of the nine components. `spanners` appears in the
-multi-model section below; `stars`, `cell_status` and
-`col_meta$display_cells` in the section after it. The last two are
+[multi-model section](#multi-model-tables-spanners-and-per-model-columns)
+below; `stars`, `cell_status` and
+`col_meta$display_cells` in
+[the section after it](#cells-a-number-cannot-express). The last two are
 `ci_pairs`, which records which `LL`/`UL` columns pair up under one
 interval label (here, columns 4 and 5 under `95% CI`), and
 `outcome_labels_by_col`, which labels the Outcome row of a table that
 has one: models of different outcomes headed "Model 1", "Model 2", ...,
 or an explicit `outcome_labels` (empty here). `version` names the contract the
-object carries (see *The contract* below). The complete schema,
+object carries (see [*The contract*](#the-contract) below). The complete schema,
 component by component, is in `?as_structured`.
 
 ## Filtering and aggregating
@@ -419,13 +421,15 @@ Three properties make the structured view safe to build on:
   prints as one number is the number the Excel workbook stores, at
   full precision, unless it sits half way between two displays, which
   Excel rounds otherwise than R: there the workbook holds the value
-  the console shows (`?spicy`, section *Excel output*). The gt table
+  the console shows (`?spicy`, section
+  [*Excel output*](../reference/spicy-package.html#sec-excel-output)). The gt table
   displays each number at its precision. For the descriptive families
   the typed view is built from the same computation frames as the
   display, and tests pin its values. Their Excel workbooks take their
   numbers from it.
 * **Stability tier.** `as_structured()` sits in the *stabilizing*
-  tier of the API (see `?spicy`, section *API stability*). The rule
+  tier of the API (see `?spicy`, section
+  [*API stability*](../reference/spicy-package.html#sec-api-stability)). The rule
   the contract actually keeps in the `0.y` series is this: nothing
   ever changes *silently*. Components are added by default; when one
   must be removed or reshaped (as version 3 did with the row-index

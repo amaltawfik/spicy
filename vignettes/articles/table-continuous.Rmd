@@ -34,7 +34,7 @@ documents. When `by` is supplied, it can also add group-comparison
 tests, test statistics, and effect sizes. Formatting follows APA
 conventions by default; `style = "jama"` (or `"nejm"`, `"lancet"`,
 `"annals"`, `"aer"`) switches the whole table to that journal's
-published rules. The *House styles* section of [*Summary tables for
+published rules. The [*House styles*](summary-tables-reporting.html#house-styles) section of [*Summary tables for
 reporting*](summary-tables-reporting.html) shows each style and the
 guideline sentence behind every rule.
 
@@ -330,7 +330,8 @@ weights, whose SD matches Stata's `aweight` and `survey::svyvar()`.
 For a survey weight like this one, `rescale = TRUE` is the reading
 you want. The mean is the same under both (it is a ratio); the SD
 and the `weighted_n` column differ. The exact formulas and the
-cross-software correspondence are in the Weights section of
+cross-software correspondence are in the
+[Weights](../reference/table_continuous.html#sec-weights) section of
 `?table_continuous`.
 
 Two things are deliberately refused under weights rather than
@@ -437,7 +438,8 @@ name; the variables then share no written order, and the columns
 follow the order of the vocabulary above, from the mean to the counts.
 The table tests
 what it shows: a variable displayed by its median without its mean
-takes the rank-based test. The *Choosing the statistics* section of
+takes the rank-based test. The
+[*Choosing the statistics*](../reference/table_continuous.html#sec-choosing-the-statistics) section of
 `?table_continuous` gives the full vocabulary.
 
 ## Display options

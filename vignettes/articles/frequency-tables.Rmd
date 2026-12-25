@@ -156,7 +156,8 @@ model, not raw data, so the argument does not apply there.)
 `cross_tab()` and the descriptive helpers disclose the exclusion in
 the table note; the row-wise functions return bare numeric vectors,
 so they count the declared codes as missing without any note. See
-the "Declared missing values" section of `?freq` for the full
+the ["Declared missing values"](../reference/freq.html#sec-declared-missing-values)
+section of `?freq` for the full
 contract.
 
 ## Cross-tabulations with cross_tab()

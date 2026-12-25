@@ -54,7 +54,7 @@ are *deliberately absent*, and what to check before reading anything.
   each model; shown at the end (the code is identical in spirit).
 
 The running example is the logistic regression of `smoking` from the
-main article's glm section, with the same data (`sochealth`) and the
+main article's [glm section](table-regression.html#generalized-linear-models-glm), with the same data (`sochealth`) and the
 same predictors, so the Bayesian table can be read against its
 frequentist twin.
 
@@ -400,7 +400,7 @@ silently wrong:
 * `p_adjust`: there are no p-values to adjust;
 * likelihood-based fit statistics (`"aic"`, `"bic"`, pseudo-R²):
   a posterior has no likelihood-based information criteria; the
-  *Fit statistics* section above shows what replaces them (and the
+  [*Fit statistics*](#fit-statistics-for-a-posterior) section above shows what replaces them (and the
   reliability guards that come with the replacements);
 * robust / cluster-robust `vcov`: a sandwich estimator corrects a
   misspecified likelihood's standard errors; nothing standard plays
@@ -415,7 +415,9 @@ silently wrong:
   MCMC sampler on z-scored data inside a table call (minutes per
   model), and pseudo's latent variance varies per draw (its
   draws-native version is planned). The algebraic flavors are
-  demonstrated in *Standardized coefficients from the draws* above;
+  demonstrated in
+  [*Standardized coefficients from the draws*](#standardized-coefficients-from-the-draws)
+  above;
   their conventions in brief: `"posthoc"` / `"basic"` match
   `effectsize::standardize_parameters()` to numerical precision on
   `stanreg` fits (`"basic"` on `brmsfit` too), and `"smart"` follows
@@ -435,8 +437,8 @@ silently wrong:
   "meanfield")`, `"optimizing"`): they carry an *approximate*
   posterior on which the MCMC diagnostics above would be vacuous;
   refit with `algorithm = "sampling"`;
-* a ROPE column, deliberately absent, as discussed in the `pd`
-  section: equivalence limits are substantive claims the analyst
+* a ROPE column, deliberately absent, as discussed in the
+  [`pd` section](#what-changes-in-a-bayesian-table): equivalence limits are substantive claims the analyst
   must justify per coefficient (`bayestestR::rope()` renders them
   once justified).
 
@@ -464,7 +466,8 @@ mfit <- stan_lmer(Reaction ~ Days + (Days | Subject),
 table_regression(mfit)
 ```
 
-Note the guard from the convergence section doing its job: this
+Note the guard from the
+[convergence section](#check-convergence-before-reading-anything) doing its job: this
 deliberately trimmed run (two short chains, a correlated random
 slope) misses the R-hat and ESS targets, so the table says so in its
 footer and a `spicy_bayes_diagnostics` warning fires. A manuscript

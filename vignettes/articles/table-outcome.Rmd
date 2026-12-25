@@ -123,7 +123,8 @@ translation of the table.
 `show_columns` takes exactly the tokens `table_continuous()` takes,
 with the same meanings: `"m"`, `"sd"`, `"med"`, `"iqr"`, `"med_iqr"`,
 `"q1"`, `"q3"`, `"min"`, `"max"`, `"ci"`, `"med_ci"`, `"n"`,
-`"weighted_n"`. See the *Choosing the statistics* section of
+`"weighted_n"`. See the
+[*Choosing the statistics*](../reference/table_continuous.html#sec-choosing-the-statistics) section of
 `?table_continuous` for the vocabulary itself; nothing about it changes
 here. The columns follow the order the tokens are written in, an
 interval after the statistic it bounds.

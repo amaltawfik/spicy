@@ -122,14 +122,14 @@ that the data cannot verify (Hubbard et al., 2010).
 conditions are worth checking before committing. *Efficiency*: with
 a badly misspecified working correlation, coefficient estimation can
 lose substantial efficiency relative to the correct structure (Pan,
-2001). The QIC section below is the remedy. *Missing data*: GEE
+2001). The [QIC section](#choosing-the-working-correlation) below is the remedy. *Missing data*: GEE
 estimates are consistent only when missingness is completely at
 random (MCAR, in Rubin's 1976 sense; Halekoh, Højsgaard & Yan,
 2006; Fitzmaurice et al., 2011); when dropout depends on the
 observed history (MAR), the remedies are inverse-probability-weighted
 GEE or a likelihood-based mixed model. *Clusters*:
-the sandwich is asymptotic in the number of clusters (see the jackknife
-section below for the small-$K$ remedy). Finally, marginal
+the sandwich is asymptotic in the number of clusters (see the
+[jackknife section](#few-clusters-the-jackknife-variants) below for the small-$K$ remedy). Finally, marginal
 models assume the current response depends only on current
 covariates; a time-varying covariate that responds to earlier
 outcomes (exercise adjusted after a bad glucose reading) violates
@@ -162,7 +162,9 @@ Three things to read off this table:
   literature (and Stata's `xtgee` header) does: the number of
   observations, the number of clusters (`Groups (Pig)`), and the largest
   cluster. These are the clusters the sandwich variance is actually
-  computed over (see the section on unsorted data below).
+  computed over (see the
+  [section on unsorted data](#the-displayed-clusters-are-the-clusters-of-the-inference)
+  below).
 * **The footer** carries two disclosures. `Std. errors: robust
   sandwich (GEE), clusters by Pig` names the inference: the fit's own
   sandwich estimator, clustered on its `id =` variable. `GEE working
@@ -248,7 +250,8 @@ to sort by `id` before fitting and, when series are incomplete or
 unequally spaced, to pass geeglm's `waves =` argument so that
 time-dependent structures such as `"ar1"` know each observation's
 position (Halekoh et al., 2006). Incomplete series also raise the
-missing-data question from the first section: GEE remains valid only
+missing-data question from the
+[first section](#why-these-models-and-on-what-grounds): GEE remains valid only
 when the missing observations are MCAR.
 
 ```{r footgun-fixed}
@@ -320,7 +323,8 @@ table_regression(
 This odds ratio is marginal: it compares the odds of a positive
 outcome between the treated and untreated *populations*. The
 subject-specific odds ratio from the matching mixed model is larger
-(the attenuation of the first section), and the [mixed-effects
+(the attenuation of the
+[first section](#why-these-models-and-on-what-grounds)), and the [mixed-effects
 article](table-regression-mixed.html) shows the two side by side. The
 `(Intercept)` row is not an odds ratio: the note names it the baseline
 odds, here those of a placebo patient with every numeric predictor at
