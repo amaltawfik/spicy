@@ -12,42 +12,78 @@ rubin_se <- function(q, se) {
   sqrt(colMeans(se^2) + (1 + 1 / nrow(q)) * apply(q, 2L, stats::var))
 }
 
-test_that("the R-squared of an lm is pooled by the rule of Harel", {
-  skip_pool("broom")
-  fits <- pool_fits(quote(lm(y ~ x + g)))
-  tab <- table_regression(fits)
-  gl <- broom::glance(tab)
-  expect_equal(
-    gl$r.squared,
-    mice::pool.r.squared(fits)[[1L, "est"]],
-    tolerance = 1e-10
-  )
-  expect_equal(
-    gl$adj.r.squared,
-    mice::pool.r.squared(fits, adjusted = TRUE)[[1L, "est"]],
-    tolerance = 1e-10
-  )
-  # Not the mean, and not that of the first data set.
-  r2 <- vapply(fits$analyses, function(f) summary(f)$r.squared, 1)
-  expect_gt(abs(gl$r.squared - mean(r2)), 1e-6)
-  expect_gt(abs(gl$r.squared - r2[1L]), 1e-6)
-})
-
-test_that("a negative adjusted R-squared leaves the cell out, with its reason", {
+test_that("the R-squared of an lm standardizes before pooling", {
   skip_pool()
-  sets <- pool_sets(3L)
-  sets <- lapply(sets, function(d) transform(d, noise = rev(w)))
-  fits <- pool_fits(quote(lm(y ~ noise)), sets)
-  adj <- vapply(fits$analyses, function(f) summary(f)$adj.r.squared, 1)
-  expect_true(any(adj < 0))
-  for (stats in list(NULL, c("nobs", "r2", "adj_r2"))) {
-    tab <- table_regression(fits, show_fit_stats = stats)
-    expect_equal(is.na(broom::glance(tab)$adj.r.squared), TRUE)
-    expect_false(is.na(broom::glance(tab)$r.squared))
-    expect_match(attr(tab, "note"), "R\u00B2 not shown", fixed = TRUE)
+  # RSquaredMI::RsquareSP() 0.2.1 on the same fits: r_squared and r_adj.
+  oracle <- list(
+    list(quote(lm(y ~ x + w)), 0.355296265084243, 0.349855727236853),
+    list(quote(lm(y ~ x + w + time)), 0.367298924751848, 0.35925611447327)
+  )
+  for (o in oracle) {
+    fits <- pool_fits(o[[1L]])
+    tab <- table_regression(fits)
+    gl <- broom::glance(tab)
+    expect_equal(gl$r.squared, o[[2L]], tolerance = 1e-8)
+    expect_equal(gl$adj.r.squared, o[[3L]], tolerance = 1e-8)
+    expect_match(
+      attr(tab, "note"),
+      "R\u00B2: standardization before pooling (van Ginkel 2020).",
+      fixed = TRUE
+    )
+    # Not the mean, and not that of the first data set.
+    r2 <- vapply(fits$analyses, function(f) summary(f)$r.squared, 1)
+    expect_gt(abs(gl$r.squared - mean(r2)), 1e-6)
+    expect_gt(abs(gl$r.squared - r2[1L]), 1e-6)
   }
   tab <- table_regression(fits, show_fit_stats = "nobs")
-  expect_no_match(attr(tab, "note"), "not shown", fixed = TRUE)
+  expect_no_match(attr(tab, "note"), "R\u00B2", fixed = TRUE)
+})
+
+test_that("data sets that agree give the R-squared of summary(), any design", {
+  skip_pool("splines")
+  d <- pool_sets(1L)[[1L]]
+  d$wt <- rep(c(0, 1, 2, 0.5), length.out = nrow(d))
+  calls <- list(
+    quote(lm(y ~ x * g)),
+    quote(lm(y ~ splines::ns(x, 3) + g)),
+    quote(lm(y ~ x + g, weights = wt)),
+    quote(lm(y ~ 0 + x + g)),
+    quote(lm(y ~ 0 + x, weights = wt)),
+    quote(lm(y ~ x + I(2 * x) + g)),
+    # A negative adjusted R-squared is shown as the ordinary table shows it.
+    quote(lm(y ~ rev(w)))
+  )
+  for (cl in calls) {
+    one <- summary(eval(cl, d, globalenv()))
+    gl <- broom::glance(table_regression(pool_fits(cl, rep(list(d), 3L))))
+    expect_equal(gl$r.squared, one$r.squared, tolerance = 1e-10)
+    expect_equal(gl$adj.r.squared, one$adj.r.squared, tolerance = 1e-10)
+  }
+  expect_lt(gl$adj.r.squared, 0)
+})
+
+test_that("an R-squared without a rule is left out, with its reason", {
+  skip_pool()
+  sets <- pool_sets(3L)
+  fits <- pool_fits(quote(lm(y ~ x + offset(w))), sets)
+  for (stats in list(NULL, "r2")) {
+    tab <- table_regression(fits, show_fit_stats = stats)
+    expect_match(
+      attr(tab, "note"),
+      "R\u00B2 not shown: the pooling rule does not hold for a model with an offset.",
+      fixed = TRUE
+    )
+  }
+  expect_no_match(attr(tab, "note"), "before pooling", fixed = TRUE)
+  sets[[2L]]$x[1:9] <- NA
+  fits <- pool_fits(quote(lm(y ~ x)), sets)
+  expect_warning(
+    tab <- table_regression(fits, show_fit_stats = c("r2", "adj_r2")),
+    class = "spicy_caveat"
+  )
+  expect_true(is.na(broom::glance(tab)$adj.r.squared))
+  expect_false(is.na(broom::glance(tab)$r.squared))
+  expect_match(attr(tab, "note"), "Adjusted R\u00B2 not shown", fixed = TRUE)
 })
 
 test_that("the fixed effects of a mixed model are pooled, lmerTest or not", {

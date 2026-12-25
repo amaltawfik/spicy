@@ -6588,10 +6588,11 @@ table_regression <- function(
   call = rlang::caller_env()
 ) {
   absent <- .reg_tokens_without_rows(frames, unique(requested))
-  # The note of a pooled model says why its adjusted R-squared is missing.
-  if (any(vapply(frames, function(f) isTRUE(f$info$extras$mi$no_adj_r2), NA))) {
-    absent <- setdiff(absent, "adj_r2")
-  }
+  # The note of a pooled model says why its R-squared is missing.
+  absent <- setdiff(
+    absent,
+    unlist(lapply(frames, function(f) names(f$info$extras$mi$no_r2)))
+  )
   # Under a robust variance the Wald change rows answer a request for
   # the classical change test (insert_wald_change_tokens()).
   wald <- vapply(

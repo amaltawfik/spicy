@@ -59,7 +59,11 @@
   note_mi_n_varies = "The number of observations varies between the imputed data sets (%s); the smallest is shown.",
   note_mi_nonconvergence = "The model did not converge in %d of the %d imputed data sets.",
   note_mi_singular = "Singular fit in %d of the %d imputed data sets: the random-effect structure is at or near the boundary of the parameter space there.",
-  note_mi_no_adj_r2 = "Adjusted R\u00B2 not shown: it is negative in an imputed data set, where the pooling rule is undefined.",
+  # The rule of the pooled R-squared: van Ginkel (2020) standardizes in each
+  # data set, then pools.
+  note_mi_r2 = "R\u00B2: standardization before pooling (van Ginkel 2020).",
+  note_mi_no_r2 = "R\u00B2 not shown: the pooling rule does not hold for a model with an offset.",
+  note_mi_no_adj_r2 = "Adjusted R\u00B2 not shown: the number of observations or the residual df vary between the imputed data sets.",
   note_mi_d1_few = "Partial F left empty: the complete-data df are too few for the pooled test.",
   note_weights_fallback = "weights",
   # Decision 17: the weighted table names its weights up front.

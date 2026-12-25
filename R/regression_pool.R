@@ -674,9 +674,6 @@
   }
 }
 
-# One statistic of each data set, NA where the frame has none.
-.scalar_stats <- function(x) vapply(x, .scalar_or_na, numeric(1))
-
 # The value the data sets share, NA when they do not share one.
 .mi_shared <- function(x) {
   x <- as.numeric(unlist(x))
@@ -686,6 +683,7 @@
 .mi_info <- function(frames, fits, coefs, ci_level) {
   first <- frames[[1L]]$info
   m <- length(frames)
+  r2 <- .mi_r2(fits)
   pick <- function(f) lapply(frames, f)
   n <- vapply(frames, function(f) as.numeric(f$info$fit_stats$nobs), 1)
   if (diff(range(n)) > 0) {
@@ -744,13 +742,9 @@
     n_missing = .mi_shared(lapply(fits, .n_rows_missing)),
     finite_df = any(is.finite(df_com)),
     singular = singular,
-    # A negative adjusted R-squared somewhere.
-    no_adj_r2 = any(
-      .scalar_stats(pick(function(f) {
-        f$info$fit_stats$adj_r_squared
-      })) <
-        0
-    ),
+    r2 = is.finite(r2$r2),
+    # The R-squared left empty, with the reason of each.
+    no_r2 = r2$blank,
     nonconvergence = sum(vapply(
       frames,
       function(f) !is.null(f$info$extras$convergence_note),
@@ -771,7 +765,7 @@
     n_groups = if (length(groups) == 1L) groups[[1L]],
     weights_kind = first$weights_kind,
     random_effects = .mi_random_effects(frames, fits),
-    fit_stats = .mi_fit_stats(frames, n),
+    fit_stats = .mi_fit_stats(frames, n, r2),
     vcov_kind = first$vcov_kind,
     vcov_label = first$vcov_label,
     ci_level = ci_level,
@@ -781,27 +775,63 @@
   )
 }
 
-# The pooled R-squared by the rule of Harel (2009, p. 1113): the mean of
-# the Fisher z of its root, transformed back. NA when a data set has no
-# root, a negative adjusted R-squared. A point estimate: the interval and
-# the test built on it are not valid (van Ginkel 2019).
-.mi_r2 <- function(r2) {
-  if (anyNA(r2) || any(r2 < 0)) {
-    return(NA_real_)
+# The pooled R-squared of an lm, standardization before pooling (van Ginkel
+# 2020, p. 192): the sum over the columns of the design of the mean
+# correlation with the outcome times the mean standardized coefficient. In
+# one data set that sum is the R-squared of any least-squares fit. The
+# article has continuous predictors; its use on dummies, products and
+# spline columns, on weighted moments and, without an intercept, on moments
+# about 0 is ours, and rests on that identity. A model with an offset is
+# outside it. The adjusted one puts the pooled R-squared in the formula of
+# summary.lm() (van Ginkel & Karch 2024, eq. 16, p. 678), which needs one n
+# and one residual df. `blank`: the statistics left empty, with the string
+# that gives the reason.
+.mi_r2 <- function(fits) {
+  out <- list(r2 = NA_real_, adj = NA_real_, blank = NULL)
+  if (!identical(class(fits[[1L]])[1L], "lm")) {
+    return(out)
   }
-  tanh(mean(atanh(sqrt(r2))))^2
+  if (!is.null(stats::model.offset(stats::model.frame(fits[[1L]])))) {
+    out$blank <- c(r2 = "note_mi_no_r2", adj_r2 = "note_mi_no_r2")
+    return(out)
+  }
+  const <- attr(stats::terms(fits[[1L]]), "intercept")
+  parts <- lapply(fits, function(f) {
+    b <- stats::coef(f)
+    b <- b[!is.na(b) & !(const & names(b) == "(Intercept)")]
+    w <- stats::weights(f) %||% rep(1, length(stats::residuals(f)))
+    y <- as.numeric(stats::model.response(stats::model.frame(f)))
+    v <- cbind(y, stats::model.matrix(f)[, names(b), drop = FALSE])
+    if (const) {
+      v <- sweep(v, 2L, colSums(w * v) / sum(w))
+    }
+    ss <- colSums(w * v^2)
+    r <- colSums(w * v * v[, 1L]) / sqrt(ss * ss[1L])
+    list(r = r[-1L], beta = b * sqrt(ss[-1L] / ss[1L]))
+  })
+  mean_of <- function(k) Reduce(`+`, lapply(parts, `[[`, k)) / length(fits)
+  out$r2 <- scalar_or_na(sum(mean_of("r") * mean_of("beta")))
+  # Over the rows that weigh something, as summary.lm() counts them.
+  df <- vapply(fits, function(f) c(f$rank, f$df.residual), numeric(2))
+  if (any(df != df[, 1L])) {
+    out$blank <- c(adj_r2 = "note_mi_no_adj_r2")
+  } else {
+    rdf <- df[2L, 1L]
+    out$adj <- scalar_or_na(1 - (1 - out$r2) * (sum(df[, 1L]) - const) / rdf)
+  }
+  out
 }
 
 # The fit statistics of a pooled model: the counts, blank when they differ
 # from one data set to another (n: the smallest), and the R-squared pair.
-.mi_fit_stats <- function(frames, n) {
+.mi_fit_stats <- function(frames, n, r2) {
   stat <- function(nm) lapply(frames, function(f) f$info$fit_stats[[nm]])
   list(
     nobs = min(n),
     weighted_nobs = .mi_shared(stat("weighted_nobs")),
     n_events = .mi_shared(stat("n_events")),
-    r_squared = .mi_r2(.scalar_stats(stat("r_squared"))),
-    adj_r_squared = .mi_r2(.scalar_stats(stat("adj_r_squared")))
+    r_squared = r2$r2,
+    adj_r_squared = r2$adj
   )
 }
 
@@ -1010,12 +1040,14 @@ build_pooled_footer_block_from_frames <- function(frames, show_fit_stats) {
       mi[idx],
       .mi_note,
       character(1),
-      adj_r2 = "adj_r2" %in% show_fit_stats
+      shown = show_fit_stats
     )
   )
 }
 
-.mi_note <- function(x, adj_r2) {
+# `shown`: the fit statistics of the table.
+.mi_note <- function(x, shown) {
+  empty <- unique(unname(x$no_r2[names(x$no_r2) %in% shown]))
   paste(
     c(
       spicy_fmt("note_mi_pooled", x$m),
@@ -1031,7 +1063,10 @@ build_pooled_footer_block_from_frames <- function(frames, show_fit_stats) {
       if (x$singular > 0) {
         spicy_fmt("note_mi_singular", x$singular, x$m)
       },
-      if (adj_r2 && isTRUE(x$no_adj_r2)) spicy_str("note_mi_no_adj_r2"),
+      if (x$r2 && any(setdiff(c("r2", "adj_r2"), names(x$no_r2)) %in% shown)) {
+        spicy_str("note_mi_r2")
+      },
+      vapply(empty, spicy_str, character(1)),
       if (isTRUE(x$d1_few)) spicy_str("note_mi_d1_few")
     ),
     collapse = " "
