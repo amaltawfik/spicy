@@ -174,7 +174,9 @@ effects.
 
 * An IV `feols()` model shows no R-squared, within R-squared, or AIC row
   by default, as `ivreg()` and `iv_robust()`. Asked for, its R-squared
-  is that of `ivreg()` and its within R-squared is blank.
+  is that of `ivreg()` and its within R-squared is blank. Its AIC, AICc,
+  BIC, and log-likelihood are blank too, with a warning: two-stage least
+  squares maximizes no likelihood.
 
 * The parameter a model estimates is a default fit statistic: `theta`
   for `glm.nb()`, `phi` for `betareg()`, `sigma` for a Gaussian
@@ -1375,7 +1377,15 @@ output may still change.
 
 * With `nested = TRUE`, a pair without a change test gives a warning
   with the reason, such as effective degrees of freedom of a GAM that
-  grow by less than 1. Its cells were empty without a message.
+  grow by less than 1. Its cells were empty without a message. A change
+  row asked for in `show_fit_stats` that no pair can fill is refused
+  with the same reason.
+
+* With `nested = TRUE`, a pair of mixed or `gls()` models whose larger
+  model has the lower log-likelihood has no change test, and a warning
+  says so. `lme()` and `gls()` pairs showed the absolute value of the
+  likelihood ratio with its p-value, `lmer()` and glmmTMB pairs a
+  chi-square of 0 with p = 1.
 
 * `exponentiate = TRUE` shows hazard ratios for a
   `gam(family = cox.ph())` model and leaves the coefficients of a
@@ -1537,6 +1547,10 @@ output may still change.
 * A two-step `selection()` or `heckit()` model called with `subset`
   raises a warning (`spicy_ignored_subset`): sampleSelection fits it on
   every row. The table gave no sign of it.
+
+* A `selection()` model fitted with a `start` that names only some of
+  its values keeps a row for each coefficient. The rows of sigma and rho
+  were merged into one, or the call stopped on an R error.
 
 * The note of a weighted `mlogit()` model says that the weights are
   scaled to a mean of 1 and, when they vary, that the standard errors
