@@ -5883,22 +5883,30 @@ validate_predictor_labels <- function(labels, call = rlang::caller_env()) {
 # `panel`, the request of a panel of a stacked table: its model is
 # numbered as in the whole list, and the driver gathers the lines of
 # every panel into the one warning the side-by-side table gives.
+#
+# `methods`, the method that computed the betas of each model
+# (.beta_method()): a mixed model asked for "posthoc" is standardized by
+# refit, and the caveat describes that. A model whose betas could not be
+# computed ("none") has no caveat, as in the note.
 emit_standardized_caveat_if_needed <- function(
   models,
   standardized,
-  panel = NULL
+  panel = NULL,
+  methods = rep(standardized, length(models))
 ) {
   if (identical(standardized, "none")) {
     return(invisible(NULL))
   }
 
   nonadditive <- lapply(models, detect_non_additive_terms)
+  nonadditive[methods == "none"] <- list(list(has_problem = FALSE))
   any_problem <- any(vapply(nonadditive, `[[`, logical(1), "has_problem"))
   if (!any_problem) {
     return(invisible(NULL))
   }
 
   lines <- character(0)
+  by_refit <- logical(0)
   for (i in seq_along(nonadditive)) {
     info <- nonadditive[[i]]
     if (info$has_problem) {
@@ -5929,25 +5937,38 @@ emit_standardized_caveat_if_needed <- function(
           paste(parts, collapse = "; ")
         )
       )
+      by_refit <- c(by_refit, methods[i] == "refit")
     }
   }
 
-  caveat_msg <- if (identical(standardized, "refit")) {
-    paste0(
+  caveat_msg <- c(
+    refit = paste0(
       "After refit on z-scored data, \u03B2 for these terms reflects ",
       "the interaction of z-scored variables, not the standardization ",
       "of the original term."
-    )
-  } else {
-    paste0(
+    ),
+    algebraic = paste0(
       "\u03B2 scales these terms by the SD of the product / transformed ",
       "design column (the SPSS / Stata `regress, beta` / lm.beta ",
       "convention); components are not standardized first, so results ",
       "differ from \"refit\" when components are correlated."
     )
-  }
+  )
 
+  # Two methods in one table: each sentence opens with its models.
   msg <- function(it) {
+    kind <- ifelse(it$by_refit, "refit", "algebraic")
+    caveats <- vapply(
+      unique(kind),
+      function(k) {
+        if (length(unique(kind)) == 1L) {
+          return(caveat_msg[[k]])
+        }
+        who <- .fmt_and(sub(":.*$", "", it$lines[kind == k]))
+        paste0(who, ": ", sub("^After", "after", caveat_msg[[k]]))
+      },
+      character(1)
+    )
     c(
       sprintf(
         paste0(
@@ -5957,11 +5978,11 @@ emit_standardized_caveat_if_needed <- function(
         standardized
       ),
       it$lines,
-      "i" = caveat_msg,
+      stats::setNames(caveats, rep("i", length(caveats))),
       "i" = "Friedrich (1982); Cohen, Cohen, West & Aiken (2003) \u00A77.5."
     )
   }
-  items <- list(lines = lines)
+  items <- list(lines = lines, by_refit = by_refit)
   spicy_warn(
     msg(items),
     class = "spicy_caveat",

@@ -4568,7 +4568,12 @@ table_regression <- function(
   }
 
   # Standardized-on-non-additive caveat (Q15, Phase E)
-  emit_standardized_caveat_if_needed(models, standardized, panel = panel_req)
+  emit_standardized_caveat_if_needed(
+    models,
+    standardized,
+    panel = panel_req,
+    methods = vapply(frames, .beta_method, character(1), standardized)
+  )
 
   # Nested-comparison change stats (APA Table 7.15 in-table rows).
   # Augments each `frames[[i]]$info$fit_stats` list with `r2_change`,

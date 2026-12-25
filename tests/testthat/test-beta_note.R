@@ -172,8 +172,8 @@ test_that("a table without any beta defines none", {
     ),
     "Standardized coefficients unavailable",
     class = "spicy_fallback"
-  ) |>
-    expect_warning("non-additive terms", class = "spicy_caveat")
+  )
+  # Without a beta, neither the note nor a caveat describes one.
   expect_no_match(attr(tab, "note"), "\u03B2", fixed = TRUE)
   # Beside a model that has its betas, the definition stays; the sentence
   # on the transformed terms, which only the first model has, goes.

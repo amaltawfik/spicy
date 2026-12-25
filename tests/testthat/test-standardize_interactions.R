@@ -150,3 +150,43 @@ test_that("standardization over interactions warns with the spicy_caveat class",
   )
   expect_s3_class(out, "spicy_regression_table")
 })
+
+test_that("the caveat describes the method that computed the betas", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  d <- .si_data()
+  d$g <- rep_len(1:20, nrow(d))
+  d$y <- d$y + rnorm(20)[d$g]
+  ols <- lm(y ~ x * z, data = d)
+  mixed <- suppressMessages(lme4::lmer(y ~ x * z + (1 | g), data = d))
+  caveat <- function(models, ...) {
+    said <- character()
+    withCallingHandlers(
+      table_regression(models, show_columns = c("b", "beta"), ...),
+      spicy_caveat = function(w) said <<- c(said, conditionMessage(w)),
+      warning = function(w) invokeRestart("muffleWarning")
+    )
+    expect_length(said, 1L)
+    said
+  }
+  # Asked for "posthoc", a mixed model is refitted.
+  said <- caveat(mixed, standardized = "posthoc")
+  expect_match(said, "After refit on z-scored data", fixed = TRUE)
+  expect_no_match(said, "SD of the product", fixed = TRUE)
+  # Both methods in one table, side by side or stacked.
+  for (layout in c("columns", "stacked")) {
+    said <- caveat(
+      list(ols, mixed),
+      standardized = "posthoc",
+      layout = layout
+    )
+    expect_match(said, "Model 1: \u03B2 scales these terms by", fixed = TRUE)
+    expect_match(said, "Model 2: after refit on z-scored data", fixed = TRUE)
+  }
+  # A model whose betas could not be computed has no caveat.
+  expect_silent(emit_standardized_caveat_if_needed(
+    list(ols),
+    "refit",
+    methods = "none"
+  ))
+})
