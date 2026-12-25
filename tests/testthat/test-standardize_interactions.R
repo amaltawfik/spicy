@@ -98,7 +98,7 @@ test_that("fallback-aware footer: refit failure names the posthoc convention", {
   note <- paste(attr(out, "note"), collapse = "\n")
   expect_match(
     note,
-    "\"refit\" failed; algebraic (posthoc) scaling applied",
+    "\"refit\" failed; algebraic (posthoc) scaling applied: interaction",
     fixed = TRUE
   )
   expect_match(

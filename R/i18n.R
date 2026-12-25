@@ -1054,7 +1054,7 @@
   note_standardized_caveat = "Standardized \u03B2: %s",
   note_standardized_caveat_algebraic = "interaction / transformed terms are scaled by the SD of the product (or transformed) design column; differs from \"refit\" when components are correlated.",
   note_standardized_caveat_refit = "after refit on z-scored data, an interaction's \u03B2 is the coefficient of the product of the z-scored components.",
-  note_standardized_caveat_fallback = "\"refit\" failed; algebraic (posthoc) scaling applied. %s",
+  note_standardized_caveat_fallback = "\"refit\" failed; algebraic (posthoc) scaling applied: %s",
   # The joiner of the definitions of a note, APA and JAMA alike.
   note_abbrev_sep = "; ",
   # The AME inference line under a cluster-robust vcov. One hole: empty,
