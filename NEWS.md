@@ -1210,6 +1210,11 @@ output may still change.
   that cannot be refitted. It defines none when no coefficient could be
   computed.
 
+* The warning on the standardized coefficients of interactions and
+  transformed terms describes the method that computed them, where it
+  described the one asked for. A model without standardized
+  coefficients no longer gets it.
+
 * Standardized coefficients leave out the rows of zero weight. For every
   `standardized` method, the standard deviations of an `lm()`, `glm()`,
   `glm.nb()`, or rstanarm model are taken on the rows of positive
@@ -1337,6 +1342,14 @@ output may still change.
   Wald test of the added coefficients cannot be computed because their
   variance is singular, as with fewer clusters than added coefficients,
   or not finite. The statistic stayed empty without a message.
+
+* With `nested = TRUE`, two `gam()` or `bam()` models that differ by one
+  parametric term keep their change test. Their effective degrees of
+  freedom grow by a little under 1, and the change rows were empty.
+
+* With `nested = TRUE`, a pair without a change test gives a warning
+  with the reason, such as effective degrees of freedom of a GAM that
+  grow by less than 1. Its cells were empty without a message.
 
 * `exponentiate = TRUE` shows hazard ratios for a
   `gam(family = cox.ph())` model and leaves the coefficients of a
@@ -1474,9 +1487,10 @@ output may still change.
   `method = brglm2::brglmFit` and `type = "ML"` is the likelihood-ratio
   test of each term. Its cells were empty.
 
-* A `glm()` term whose `"partial_chi2"` or `"partial_f"` cannot be
-  computed, because the model without it fails to fit, gives a warning.
-  Its cell was empty without a reason.
+* A term whose `"partial_chi2"` or `"partial_f"` cannot be computed
+  gives a warning: the `glm()` without it fails to fit, or the other
+  predictors of an `lm()` or `glm()` span its columns. Its cell was
+  empty without a reason.
 
 * In French, the risk-difference column of a Cox model is headed
   "dRisque".
