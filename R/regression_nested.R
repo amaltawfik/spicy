@@ -2655,10 +2655,12 @@ warn_nested_no_test <- function(fit_prev, fit_curr, k, change = NULL) {
   }
   hint <- NULL
   reason <- if (is_iv(fit_prev) || is_iv(fit_curr)) {
-    hint <- paste0(
-      "Fitted with a robust variance (`feols(..., vcov = \"hetero\")`), the ",
-      "pair gets the Wald test of the added coefficients."
-    )
+    if (is_iv(fit_prev) && is_iv(fit_curr)) {
+      hint <- paste0(
+        "Fitted with a robust variance (`feols(..., vcov = \"hetero\")`), ",
+        "the pair gets the Wald test of the added coefficients."
+      )
+    }
     paste0(
       "An instrumental-variable fit (two-stage least squares) has no ",
       "likelihood, hence no likelihood-ratio test."

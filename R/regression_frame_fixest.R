@@ -1078,6 +1078,13 @@ as_regression_frame.fixest <- function(
   isTRUE(fit$is_iv) && !isTRUE(fit$iv_stage == 1)
 }
 
+# The endogenous regressors of a second stage, as the model writes them.
+.fixest_endogenous <- function(fit) {
+  if (inherits(fit, "fixest") && .fixest_is_iv_second_stage(fit)) {
+    attr(stats::terms(fit$iv_endo_fml), "term.labels")
+  }
+}
+
 # TRUE for an instrumental-variable fit of any class.
 .is_iv_fit <- function(fit) {
   inherits(fit, c("ivreg", "iv_robust")) ||

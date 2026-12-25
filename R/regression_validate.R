@@ -1469,13 +1469,40 @@ check_nested_terms <- function(models, call, first = 1L) {
       )
     }
     lost <- setdiff(labels(models[[k]]), labels(models[[k + 1L]]))
+    quoted <- function(x) paste0("`", x, "`", collapse = ", ")
+    # A regressor of an OLS feols that the next model instruments is in
+    # both, estimated otherwise: the pair is not nested.
+    endo <- intersect(lost, .fixest_endogenous(models[[k + 1L]]))
+    if (length(endo) > 0L) {
+      spicy_warn(
+        c(
+          sprintf(
+            "`nested = TRUE`: Model %d and Model %d are not nested.",
+            k + first - 1L,
+            k + first
+          ),
+          "x" = sprintf(
+            "Regressor(s) of Model %d that Model %d instruments: %s.",
+            k + first - 1L,
+            k + first,
+            quoted(endo)
+          ),
+          "i" = paste0(
+            "Least squares and two-stage least squares estimate them ",
+            "differently: use `nested = FALSE`."
+          )
+        ),
+        class = "spicy_caveat"
+      )
+      lost <- setdiff(lost, endo)
+    }
     if (length(lost) > 0L) {
       spicy_warn(
         c(
           sprintf(
             "`nested = TRUE`: Model %d does not contain the term(s) %s of Model %d.",
             k + first,
-            paste0("`", lost, "`", collapse = ", "),
+            quoted(lost),
             k + first - 1L
           ),
           "i" = paste0(

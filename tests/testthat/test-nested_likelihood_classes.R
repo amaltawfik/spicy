@@ -1580,3 +1580,40 @@ test_that("a Cox pair that is not nested has no chi-square from an absolute valu
   )
   expect_true(is.na(cmp$lrt_change) && is.na(cmp$p_change))
 })
+
+test_that("a feols pair whose second model instruments a regressor says so", {
+  skip_on_cran()
+  skip_if_not_installed("fixest")
+  set.seed(1)
+  n <- 200L
+  d <- data.frame(inst = rnorm(n), z = rnorm(n), w = rnorm(n))
+  u <- rnorm(n)
+  d$e <- d$inst + u
+  d$y <- d$e + 0.4 * d$z + u + rnorm(n)
+  said <- function(first, second) {
+    msgs <- character(0)
+    withCallingHandlers(
+      check_nested_terms(list(first, second), call = NULL),
+      warning = function(w) {
+        msgs <<- c(msgs, conditionMessage(w))
+        invokeRestart("muffleWarning")
+      }
+    )
+    msgs
+  }
+  iv <- fixest::feols(y ~ z + w | e ~ inst, d)
+  m <- said(fixest::feols(y ~ e, d), iv)
+  expect_length(m, 1L)
+  expect_match(m, "Model 1 and Model 2 are not nested", fixed = TRUE)
+  expect_match(m, "that Model 2 instruments: `e`.", fixed = TRUE)
+  # A term really absent keeps its own warning.
+  iv <- fixest::feols(y ~ w + I(w^2) + I(z^2) | log(e + 9) ~ inst, d)
+  m <- said(fixest::feols(y ~ log(e + 9) + z, d), iv)
+  expect_length(m, 2L)
+  expect_match(m[1L], "instruments: `log(e + 9)`.", fixed = TRUE)
+  expect_match(
+    m[2L],
+    "does not contain the term(s) `z` of Model 1",
+    fixed = TRUE
+  )
+})
