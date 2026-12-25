@@ -954,3 +954,34 @@ test_that("a formula with `$` whose data are gone gets one warning", {
   )
   expect_identical(classes, "spicy_fallback")
 })
+
+test_that("a dynlm fitted on series reads its rows by position", {
+  skip_on_cran()
+  skip_if_no_adc()
+  L <- function(x, k) c(rep(NA, k), x[seq_len(length(x) - k)])
+  season <- function(x) factor(rep(1:4, length.out = length(x)))
+  u <- cumsum(sin(1:60))
+  v <- cos(1:60 * 1.7)
+  # dynlm() names the rows after the dates of a quarterly series.
+  as_dynlm <- function(fit) {
+    rownames(fit$model) <- as.character(seq(1, by = 0.25, length.out = 60))
+    names(fit$fitted.values) <- rownames(fit$model)
+    class(fit) <- c("dynlm", "lm")
+    fit
+  }
+  run <- adc_run(as_dynlm(lm(u ~ L(v, 0))))
+  expect_length(run$warnings, 0L)
+  expect_equal(unname(run$ame), coef(lm(u ~ v))[["v"]], tolerance = 1e-6)
+  expect_warning(
+    out <- table_regression(
+      as_dynlm(lm(u ~ v + season(u))),
+      show_columns = c("b", "ame"),
+      output = "long"
+    ),
+    "depend on the place of each row in the series",
+    fixed = TRUE,
+    class = "spicy_fallback"
+  )
+  expect_true("v" %in% out$term)
+  expect_false(any(out$estimate_type == "ame" & is.finite(out$estimate)))
+})

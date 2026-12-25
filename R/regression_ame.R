@@ -2269,7 +2269,26 @@ extract_ame_glm <- function(
 # offset of their AME is handled by .ordinal_offset_ame()).
 # A dynlm fit whose lags or differences lose rows is refused at once:
 # dynlm() drops the rows they leave incomplete, not the data.
+# So is one with trend(), season() or harmon(), whose value is the place of
+# the row in the series.
 .ame_data_check <- function(model, data) {
+  if (
+    inherits(model, "dynlm") &&
+      any(grepl(
+        "(^|[^[:alnum:]._])(trend|season|harmon)\\(",
+        deparse(stats::formula(model))
+      ))
+  ) {
+    return(structure(
+      paste0(
+        "its `trend()`, `season()` or `harmon()` terms depend on the place ",
+        "of each row in the series, which a prediction on data does not keep."
+      ),
+      hint = paste0(
+        "Compute these terms as columns of the data and refit with `lm()`."
+      )
+    ))
+  }
   if (
     inherits(model, "dynlm") &&
       any(grepl(
@@ -2649,7 +2668,12 @@ extract_ame_glm <- function(
   if (!is.data.frame(d) || is.null(rn)) {
     return(NULL)
   }
-  i <- match(rn, rownames(d))
+  # dynlm() names the rows of its frame after the dates of the series.
+  i <- if (inherits(fit, "dynlm") && nrow(d) == length(rn)) {
+    seq_along(rn)
+  } else {
+    match(rn, rownames(d))
+  }
   if (anyNA(i)) {
     return(NULL)
   }
