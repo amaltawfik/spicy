@@ -2606,9 +2606,9 @@ build_abbreviations_footer_block_from_frames <- function(
   # The method of a standardized beta, and its dummy convention: five
   # methods give visibly different betas (a dummy's refit beta is 0.247
   # where its basic beta is 0.123 on the same fit). A disambiguation, kept
-  # under every rule: the gloss names the method by its formula. "refit"
-  # and "posthoc" standardize the outcome of a linear model and leave that
-  # of a generalized one on its scale: each has a gloss for both. The
+  # under every rule: the gloss names the method by its formula. The
+  # four shared methods standardize the outcome of a linear model and leave
+  # that of a generalized one on its scale: each has a gloss for both. The
   # method and the scale of the outcome are those the computation recorded
   # in the frame.
   beta_keys <- c(
@@ -2617,7 +2617,9 @@ build_abbreviations_footer_block_from_frames <- function(
     posthoc = "note_beta_posthoc",
     posthoc_x = "note_beta_posthoc_x",
     basic = "note_beta_basic",
+    basic_x = "note_beta_basic_x",
     smart = "note_beta_smart",
+    smart_x = "note_beta_smart_x",
     pseudo = "note_beta_pseudo"
   )
   if (!standardized %in% names(beta_keys)) {

@@ -1046,7 +1046,9 @@
   note_beta_posthoc = "\"posthoc\": B \u00D7 SD(X)/SD(Y) for numeric predictors, B/SD(Y) for factor dummies",
   note_beta_posthoc_x = "\"posthoc\": B \u00D7 SD(X) for numeric predictors, B for factor dummies, outcome not standardized",
   note_beta_basic = "\"basic\": every design column scaled by its SD, dummies included",
+  note_beta_basic_x = "\"basic\": every design column scaled by its SD, dummies included, outcome not standardized",
   note_beta_smart = "\"smart\": numeric predictors \u00F7 2 SD, binaries and dummies on 0/1",
+  note_beta_smart_x = "\"smart\": numeric predictors \u00F7 2 SD, binaries and dummies on 0/1, outcome not standardized",
   note_beta_pseudo = "\"pseudo\": latent-scale SD(X)/SD(Y*) for numeric predictors, 1/SD(Y*) for factor dummies",
   # The caveat of a standardized table with interaction or transformed
   # terms: one lead (one hole) over three bodies. The fallback body

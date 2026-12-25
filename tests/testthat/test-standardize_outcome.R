@@ -293,12 +293,10 @@ for (id in names(.SO_MODELS)) {
         c(x = sd_x, fb = sd_f) / sd_y,
         tolerance = model$tolerance %||% 1e-8
       )
-      if (method %in% c("refit", "posthoc")) {
-        expect_identical(
-          grepl("outcome not standardized", attr(tab, "note"), fixed = TRUE),
-          !model$scaled
-        )
-      }
+      expect_identical(
+        grepl("outcome not standardized", attr(tab, "note"), fixed = TRUE),
+        !model$scaled
+      )
     }
   })
 }

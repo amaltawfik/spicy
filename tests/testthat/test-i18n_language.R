@@ -1543,6 +1543,10 @@ test_that("the legend says the outcome of a glm is not standardized", {
   expect_match(note(logit, "refit"), refit_x, fixed = TRUE)
   expect_match(note(logit, "posthoc"), posthoc_x, fixed = TRUE)
   expect_match(note(lin, "posthoc"), "SD(X)/SD(Y)", fixed = TRUE)
+  for (method in c("basic", "smart")) {
+    expect_match(note(logit, method), "outcome not standardized", fixed = TRUE)
+    expect_no_match(note(lin, method), "not standardized", fixed = TRUE)
+  }
   # What the note says is what the table computes.
   co <- as_regression_frame(
     logit,
@@ -1554,14 +1558,17 @@ test_that("the legend says the outcome of a glm is not standardized", {
   }
   expect_equal(at("beta", "qsec"), at("B", "qsec") * stats::sd(d$qsec))
   expect_equal(at("beta", "vs_f1"), at("B", "vs_f1"))
-  # Both in one table: one definition per model; one when the gloss of the
-  # method does not depend on it.
+  # Both in one table: one definition per model; one when the models
+  # standardize the same variables.
   both <- note(list(lin, logit), "refit")
   expect_match(both, nb("\u03B2 (Model 1) = standardized"), fixed = TRUE)
   expect_match(both, "outcome and numeric predictors z-scored", fixed = TRUE)
   expect_match(both, nb("\u03B2 (Model 2) = standardized"), fixed = TRUE)
   expect_match(both, refit_x, fixed = TRUE)
-  expect_no_match(note(list(lin, logit), "basic"), "\u03B2 (", fixed = TRUE)
+  basic <- note(list(lin, logit), "basic")
+  expect_match(basic, nb("\u03B2 (Model 1) = standardized"), fixed = TRUE)
+  expect_match(basic, nb("\u03B2 (Model 2) = standardized"), fixed = TRUE)
+  expect_no_match(note(list(lin, lin), "basic"), "\u03B2 (", fixed = TRUE)
   # Stacked, each definition names its panel.
   stacked <- attr(
     table_stack(A = beta(lin, "refit"), B = beta(logit, "refit")),
@@ -1588,6 +1595,13 @@ test_that("the legend says the outcome of a glm is not standardized", {
     "B pour les indicatrices des facteurs, variable d\u00E9pendante non",
     fixed = TRUE
   )
+  for (method in c("basic", "smart")) {
+    expect_match(
+      note(logit, method),
+      ", variable d\u00E9pendante non standardis\u00E9e",
+      fixed = TRUE
+    )
+  }
 })
 
 test_that("the standardized-coefficient legend follows the language", {
