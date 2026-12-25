@@ -380,3 +380,54 @@ test_that(".glm_stored_response passes everything else through untouched", {
     cbind(ym, 5:6)
   )
 })
+
+
+# ---- A refit of a term that fails: a warning, and an empty cell -----------
+
+test_that("a glm term whose refit fails says why its cell is empty", {
+  skip_on_cran()
+  set.seed(24)
+  d <- data.frame(
+    x = stats::runif(200),
+    g = factor(sample(letters[1:3], 200, TRUE))
+  )
+  d$y <- stats::rbinom(200, 1, exp(-3 + 2.8 * d$x))
+  # A log link needs starting values: the model has them, the refit without
+  # a term does not.
+  fit <- stats::glm(
+    y ~ x + g,
+    stats::binomial("log"),
+    d,
+    start = c(-3, 2.6, 0, 0)
+  )
+  expect_true(fit$converged)
+  expect_warning(
+    tab <- table_regression(
+      fit,
+      show_columns = c("b", "partial_chi2"),
+      output = "long"
+    ),
+    "partial chi-squared of `g` .* the refit without it failed",
+    class = "spicy_undefined_stat"
+  )
+  tab <- as.data.frame(tab)
+  chi2 <- tab[tab$estimate_type %in% "partial_chi2", ]
+  expect_true("x" %in% chi2$term)
+  expect_false(any(grepl("^g", chi2$term)))
+
+  # The partial F of a fit whose dispersion is estimated, by the same path:
+  # a Gaussian log link refuses the default start when y is not positive.
+  d$z <- exp(1 + d$x) + stats::rnorm(200, 0, 2)
+  expect_true(any(d$z <= 0))
+  fit_f <- stats::glm(
+    z ~ x + g,
+    stats::gaussian("log"),
+    d,
+    start = c(1, 1, 0, 0)
+  )
+  warned <- capture_warnings(
+    table_regression(fit_f, show_columns = c("b", "partial_f"))
+  )
+  expect_match(warned, "partial F of `x` .* failed", all = FALSE)
+  expect_match(warned, "partial F of `g` .* failed", all = FALSE)
+})

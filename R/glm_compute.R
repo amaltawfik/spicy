@@ -1010,24 +1010,27 @@ apply_exponentiate_to_frame_coefs <- function(coefs, negate = FALSE) {
 # LR tests) and 3.2.4 (LR tests with lrtest) discuss the LRT itself.
 #
 # Returns NULL on any failure (refit error, non-finite chi-square,
-# etc.) so the caller can skip the term and the renderer en-dashes the
-# cells. Quasi families (quasibinomial / quasipoisson / quasi) have no
+# etc.) so the caller can skip the term, whose cell stays empty. A refit
+# that stops on an error calls `on_fail` with the reason first, which the
+# caller turns into its warning. Quasi families (quasibinomial / quasipoisson / quasi) have no
 # proper log-likelihood, so the LRT is undefined; we return NULL --
 # consistent with how the pseudo-R^2 family handles them. The table
 # never asks this function for a glm whose dispersion is estimated: its
 # term-level test is the partial F below (`extract_partial_effect_rows()`
 # routes it there).
-compute_partial_chi2_for_term <- function(fit, term_label, type = "II") {
+compute_partial_chi2_for_term <- function(
+  fit,
+  term_label,
+  type = "II",
+  on_fail = function(reason) NULL
+) {
   if (!inherits(fit, "glm")) {
     return(NULL)
   }
   if (grepl("^quasi", stats::family(fit)$family)) {
     return(NULL)
   }
-  out <- tryCatch(
-    suppressWarnings(compute_glm_type2_lrt(fit, term_label, type)),
-    error = function(e) NULL
-  )
+  out <- .glm_term_lrt(fit, term_label, type, on_fail)
   if (is.null(out)) {
     return(NULL)
   }
@@ -1062,7 +1065,8 @@ compute_partial_f_for_term <- function(
   fit,
   term_label,
   phi = NULL,
-  type = "II"
+  type = "II",
+  on_fail = function(reason) NULL
 ) {
   if (is.null(phi)) {
     if (!suppressWarnings(has_estimated_dispersion(fit))) {
@@ -1070,10 +1074,7 @@ compute_partial_f_for_term <- function(
     }
     phi <- .glm_dispersion_quiet(fit)
   }
-  out <- tryCatch(
-    suppressWarnings(compute_glm_type2_lrt(fit, term_label, type)),
-    error = function(e) NULL
-  )
+  out <- .glm_term_lrt(fit, term_label, type, on_fail)
   if (is.null(out)) {
     return(NULL)
   }
@@ -1090,6 +1091,21 @@ compute_partial_f_for_term <- function(
     df = as.integer(df1),
     df_residual = df2,
     p_value = stats::pf(f, df1, df2, lower.tail = FALSE)
+  )
+}
+
+# compute_glm_type2_lrt(), or NULL when a refit stops on an error, whose
+# message `on_fail` gets in the words of `.ml_refit_without()`.
+.glm_term_lrt <- function(fit, term_label, type, on_fail) {
+  tryCatch(
+    suppressWarnings(compute_glm_type2_lrt(fit, term_label, type)),
+    error = function(e) {
+      on_fail(sprintf(
+        "the refit without it failed (%s)",
+        conditionMessage(e)
+      ))
+      NULL
+    }
   )
 }
 

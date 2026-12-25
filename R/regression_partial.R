@@ -900,6 +900,9 @@ extract_partial_test_rows_glm <- function(
 ) {
   is_f <- identical(token, "partial_f")
   type <- .partial_type_in_force()
+  undefined <- function(stat, term) {
+    function(reason) .warn_partial_undefined(stat, term, reason, model_id)
+  }
   compute <- if (!is.null(vcov_matrix)) {
     # A robust variance: the Wald test of that variance, the chi-square
     # itself or W / q for the F, whose p-value follows the coefficient
@@ -931,11 +934,22 @@ extract_partial_test_rows_glm <- function(
     # The dispersion of the full model, read once for every term.
     phi <- .glm_dispersion_quiet(fit)
     function(fit, term_label) {
-      compute_partial_f_for_term(fit, term_label, phi = phi, type = type)
+      compute_partial_f_for_term(
+        fit,
+        term_label,
+        phi = phi,
+        type = type,
+        on_fail = undefined("partial F", term_label)
+      )
     }
   } else {
     function(fit, term_label) {
-      compute_partial_chi2_for_term(fit, term_label, type = type)
+      compute_partial_chi2_for_term(
+        fit,
+        term_label,
+        type = type,
+        on_fail = undefined("partial chi-squared", term_label)
+      )
     }
   }
   cf <- stats::coef(fit)
