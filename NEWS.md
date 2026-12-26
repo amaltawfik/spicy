@@ -581,10 +581,14 @@ output may still change.
   pooled.
 
 * New `plot()` and `autoplot()` methods draw the coefficients of a
-  regression table with their confidence intervals, in the order and
-  with the labels of the table. Ratios are on a logarithmic axis,
-  reference levels are hollow points, and several models are told
-  apart by color and shape. `autoplot()` returns a ggplot. The methods
+  regression table with their confidence intervals, laid out as the
+  table: variables in bold, their levels under them, reference levels
+  as hollow points, and ratios on a logarithmic axis. `values` prints
+  the numbers of the table beside the plot. Several models are drawn on
+  the same rows, told apart by color and shape, or in a panel each with
+  `models = "panels"`. `estimate` chooses among the estimates of the
+  table, and `layout`, `xlim`, `breaks`, `plot_width`, `font_size`, and
+  `colors` set the look. `autoplot()` returns a ggplot. The methods
   take the tables of `table_regression()`, `table_regression_uv()`,
   and `table_regression_outcomes()`, and need ggplot2 4.0.0 or later.
 
