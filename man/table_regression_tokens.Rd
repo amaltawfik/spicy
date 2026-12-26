@@ -655,6 +655,12 @@ tokens need
 \item \code{betareg}. Default: \code{"nobs"}, \code{"phi"} (constant precision), \code{"aic"}. Available: \code{"nobs"}, \code{"pseudo_r2_ferrari"}, \code{"phi"}, \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"log_lik"}.
 }
 
+\strong{Vector generalized linear}
+\itemize{
+\item \code{vglm}. Default: \code{"nobs"}, \code{"theta"} (negative binomial), \code{"phi"} (beta-binomial), \code{"pseudo_r2_mcfadden"} (named family), \code{"aic"}. Available: \code{"nobs"}, \code{"weighted_nobs"} (weighted fit), \code{"pseudo_r2_mcfadden"} (named family), \code{"pseudo_r2_nagelkerke"} (named family), \code{"sigma"} (tobit), \code{"theta"} (negative binomial), \code{"alpha"} (negative binomial), \code{"phi"} (beta-binomial), \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"deviance"} (family with a deviance), \code{"log_lik"}.
+\item \code{pvgam}. Default: \code{"nobs"}, \code{"theta"} (negative binomial), \code{"phi"} (beta-binomial). Available: \code{"nobs"}, \code{"weighted_nobs"} (weighted fit), \code{"sigma"} (tobit), \code{"theta"} (negative binomial), \code{"alpha"} (negative binomial), \code{"phi"} (beta-binomial), \code{"deviance"} (family with a deviance), \code{"log_lik"}.
+}
+
 \strong{Nonlinear}
 \itemize{
 \item \code{nls}. Default: \code{"nobs"}, \code{"aic"}. Available: \code{"nobs"}, \code{"sigma"}, \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"deviance"}, \code{"log_lik"}.

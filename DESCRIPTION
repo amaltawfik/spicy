@@ -106,6 +106,7 @@ Suggests:
     spelling,
     testthat (>= 3.0.0),
     tinytable (>= 0.17.0),
+    VGAM (>= 1.1-15),
     withr
 VignetteBuilder: knitr
 Depends: R (>= 4.1.0)

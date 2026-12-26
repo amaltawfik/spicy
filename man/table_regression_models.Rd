@@ -122,6 +122,8 @@ in \code{\link[=table_regression]{table_regression()}}.
    Tobit, selection \tab \code{selection} \tab \code{sampleSelection::selection()}, \code{sampleSelection::heckit()}, \code{sampleSelection::treatReg()} \tab no \tab - \tab Error terms \tab classical \cr
    Additive \tab \code{gam} \tab \code{mgcv::gam()}, \code{mgcv::bam()} \tab yes \tab OR / IRR (link) \tab Smooth terms \tab classical, CR1 (classical only for an mgcv extended family other than nb) \cr
    Beta regression \tab \code{betareg} \tab \code{betareg::betareg()} \tab yes \tab OR (mean link) \tab Precision (y ~ x | z) \tab classical, CR1 \cr
+   Vector generalized linear \tab \code{vglm} \tab \code{VGAM::vglm()} \tab no \tab OR / IRR / HR (named family); exp(B) for a log or logit predictor \tab Thresholds (ordinal family); Non-proportional effects (effects not parallel); one group of rows per linear predictor \tab classical \cr
+   Vector generalized linear \tab \code{pvgam} \tab \code{VGAM::vgam()} \tab no \tab as for vglm \tab Smooth terms \tab classical \cr
    Nonlinear \tab \code{nls} \tab \code{stats::nls()} \tab no \tab - \tab - \tab classical \cr
    Survey-weighted \tab \code{svyglm} \tab \code{survey::svyglm()} \tab yes (design-based) \tab OR / IRR \tab - \tab classical (design-based) \cr
    Survey-weighted \tab \code{svyolr} \tab \code{survey::svyolr()} \tab per category (design-based) \tab OR (logit) \tab Thresholds \tab classical (design-based) \cr
@@ -159,6 +161,7 @@ in \code{\link[=table_regression]{table_regression()}}.
 \item \link{table_regression_tobit}: \code{tobit} and \code{selection} fits.
 \item \link{table_regression_gam}: \code{gam} fits.
 \item \link{table_regression_betareg}: \code{betareg} fits.
+\item \link{table_regression_vglm}: \code{vglm} and \code{pvgam} fits.
 \item \link{table_regression_nls}: \code{nls} fits.
 \item \link{table_regression_survey}: \code{svyglm}, \code{svyolr} and \code{svycoxph} fits.
 \item \link{table_regression_bayesian}: \code{stanreg} and \code{brmsfit} fits.

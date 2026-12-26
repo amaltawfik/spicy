@@ -208,7 +208,7 @@ validate_df_arg <- function(
           sprintf(
             "%s is not available for %s.",
             shown,
-            .reg_model_tag(models, i, panel, cls = class(lacking)[1L])
+            .reg_model_tag(models, i, panel, cls = .fit_class(lacking))
           ),
           "i" = .reg_df_why(cls, token),
           "i" = "`table_regression_models()` lists the values of `df` each class takes.",
@@ -495,7 +495,9 @@ validate_df_arg <- function(
   }
   est <- rows$estimate[on]
   se <- rows$std_error[on]
-  ex <- exp_rows & rows$estimate_type[on] %in% c("B", "beta")
+  ex <- exp_rows &
+    rows$estimate_type[on] %in% c("B", "beta") &
+    !((rows$exponentiated %||% logical(0))[on] %in% FALSE)
   b <- est
   b[ex] <- log(est[ex])
   se_link <- se

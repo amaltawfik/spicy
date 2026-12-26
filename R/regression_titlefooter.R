@@ -3419,8 +3419,14 @@ build_ordinal_thresholds_footer_block_from_frames <- function(
       function(f) isTRUE(f$info$extras$exp_applied),
       frames
     )
+    # No latent scale behind a sequential or adjacent-category model.
+    own <- lapply(frames, function(f) f$info$extras$threshold_gloss)
     gloss <- spicy_fmt(
-      "note_thresholds_rows_gloss",
+      if (length(unique(own)) == 1L) {
+        own[[1L]] %||% "note_thresholds_rows_gloss"
+      } else {
+        "note_thresholds_rows_gloss"
+      },
       spicy_str("label_block_thresholds")
     )
     if (length(exp_frames) > 0L) {
@@ -3610,6 +3616,12 @@ build_robust_estimator_footer_block_from_frames <- function(
   if (length(per_model) == 0L) {
     return(NULL)
   }
+  # What a vglm fit models: said once, and of its own models only.
+  idx <- vapply(per_model, `[[`, integer(1), "idx")
+  if (!is.null(frames[[idx[1L]]]$info$extras$vglm_note)) {
+    texts <- vapply(per_model, `[[`, character(1), "text")
+    return(.note_lines_by_model(frames, idx, texts))
+  }
   if (length(per_model) == 1L) {
     return(.lone_model_text(
       frames,
@@ -3639,6 +3651,10 @@ build_robust_estimator_footer_block_from_frames <- function(
 )
 
 .format_robust_estimator <- function(frame, decimal_mark = ".") {
+  # What the linear predictors of a vglm fit model.
+  if (!is.null(frame$info$extras$vglm_note)) {
+    return(frame$info$extras$vglm_note)
+  }
   est <- frame$info$extras$robust_estimator
   psi <- tolower(est$psi %||% NA_character_)
   if (is.null(est) || is.na(psi) || !psi %in% names(.PSI_NAME_KEYS)) {
@@ -3686,7 +3702,10 @@ build_robust_estimator_footer_block_from_frames <- function(
 
 .format_ordinal_thresholds_for_frame <- function(frame, decimal_mark = ".") {
   cls <- frame$info$class %||% ""
-  if (!cls %in% c("polr", "clm", "svyolr", "clmm", "glmmTMB", "lrm")) {
+  if (
+    !cls %in%
+      c("polr", "clm", "svyolr", "clmm", "glmmTMB", "lrm", "vglm", "pvgam")
+  ) {
     return(NULL)
   }
   th <- frame$info$extras$thresholds

@@ -381,6 +381,17 @@
   note_cov_structure_ratio = "quadratique rationnelle spatiale",
   note_cov_structure_spher = "sph\u00E9rique spatiale",
   note_robust_estimator = "Estimateur\u00A0: %s.",
+  note_vglm_predictors = "Famille %s de VGAM. Les lignes sont group\u00E9es par pr\u00E9dicteur lin\u00E9aire, sous le nom que VGAM lui donne.",
+  note_vglm_predictor = "Famille %s de VGAM. Son pr\u00E9dicteur lin\u00E9aire, sous le nom que VGAM lui donne, est %s.",
+  note_vglm_not_exp = "Les coefficients de %s restent sur l'\u00E9chelle de leur pr\u00E9dicteur lin\u00E9aire.",
+  note_vglm_intercepts_gloss = "%s\u00A0: les constantes, une par paire de cat\u00E9gories adjacentes",
+  note_vglm_ordinal_up = "Un coefficient positif augmente le %s de %s, ce qui rend les cat\u00E9gories sup\u00E9rieures plus probables.",
+  note_vglm_ordinal_down = "Un coefficient positif augmente le %s de %s, ce qui rend les cat\u00E9gories inf\u00E9rieures plus probables.",
+  note_vglm_scale_logit = "logit",
+  note_vglm_scale_probit = "probit",
+  note_vglm_scale_cloglog = "log-log compl\u00E9mentaire",
+  note_vglm_scale_cauchit = "cauchit",
+  note_vglm_scale_log = "logarithme",
   note_robust_psi = "fonction psi %s",
   note_robust_efficiency = "efficacit\u00E9 de %s",
   note_robust_breakdown = "point de rupture de %s",
@@ -1555,7 +1566,11 @@
   "Generalized least squares" = "Moindres carr\u00E9s g\u00E9n\u00E9ralis\u00E9s",
   "Mixed model for repeated measures" = "Mod\u00E8le mixte pour mesures r\u00E9p\u00E9t\u00E9es",
   "Discrete-choice multinomial logit" = "Logit multinomial de choix discret",
-  "Multinomial logistic regression" = "R\u00E9gression logistique multinomiale"
+  "Multinomial logistic regression" = "R\u00E9gression logistique multinomiale",
+  "Adjacent-category logit regression" = "R\u00E9gression logit par cat\u00E9gories adjacentes",
+  "Continuation-ratio regression" = "R\u00E9gression \u00E0 rapports de continuation",
+  "Stopping-ratio regression" = "R\u00E9gression \u00E0 rapports d'arr\u00EAt",
+  "Vector generalized linear model" = "Mod\u00E8le lin\u00E9aire g\u00E9n\u00E9ralis\u00E9 vectoriel"
 )
 
 # Les titres qui nomment deja un modele, et leur pluriel : la note de type
@@ -1564,7 +1579,8 @@
   "Heckman selection model" = "Mod\u00E8les de s\u00E9lection de Heckman",
   "Heckman selection model (binary outcome)" = "Mod\u00E8les de s\u00E9lection de Heckman (r\u00E9sultat binaire)",
   "Treatment-effects model" = "Mod\u00E8les \u00E0 effet de traitement",
-  "Mixed model for repeated measures" = "Mod\u00E8les mixtes pour mesures r\u00E9p\u00E9t\u00E9es"
+  "Mixed model for repeated measures" = "Mod\u00E8les mixtes pour mesures r\u00E9p\u00E9t\u00E9es",
+  "Vector generalized linear model" = "Mod\u00E8les lin\u00E9aires g\u00E9n\u00E9ralis\u00E9s vectoriels"
 )
 
 # ---- Les lois des notes de survie ------------------------------------------

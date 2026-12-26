@@ -1671,7 +1671,7 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
 # The registry class whose `vcov` cell a fit reads: its first class, or
 # the class it is an alias of; NA outside the registry.
 .reg_vcov_class <- function(fit) {
-  cls <- class(fit)[1L]
+  cls <- setdiff(class(fit), "spicy_vglm")[1L]
   if (cls %in% names(.REG_VCOV_ALIAS)) {
     cls <- .REG_VCOV_ALIAS[[cls]]
   }

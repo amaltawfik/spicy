@@ -780,6 +780,19 @@
   # hole each, a percentage), the tuning constant, and the weights a
   # glmrob fit also gives in the space of the covariates.
   note_robust_estimator = "Estimator: %s.",
+  # A vglm fit. The family, then the name of the one linear predictor.
+  note_vglm_predictors = "Fitted with the %s family of VGAM. The rows are grouped by linear predictor, under the names VGAM gives them.",
+  note_vglm_predictor = "Fitted with the %s family of VGAM. Its linear predictor, as VGAM names it, is %s.",
+  note_vglm_not_exp = "The coefficients of %s stay on the scale of their linear predictor.",
+  note_vglm_intercepts_gloss = "%s: the intercepts, one per pair of adjacent categories",
+  # The scale, then the probability of an ordinal model.
+  note_vglm_ordinal_up = "A positive coefficient raises the %s of %s, which makes the higher categories more likely.",
+  note_vglm_ordinal_down = "A positive coefficient raises the %s of %s, which makes the lower categories more likely.",
+  note_vglm_scale_logit = "logit",
+  note_vglm_scale_probit = "probit",
+  note_vglm_scale_cloglog = "complementary log-log",
+  note_vglm_scale_cauchit = "cauchit",
+  note_vglm_scale_log = "log",
   note_robust_psi = "%s psi",
   note_robust_efficiency = "%s efficiency",
   note_robust_breakdown = "%s breakdown point",
@@ -2537,7 +2550,8 @@ spicy_fmt <- function(key, ...) {
       "Heckman selection model" = "Heckman selection models",
       "Heckman selection model (binary outcome)" = "Heckman selection models (binary outcome)",
       "Treatment-effects model" = "Treatment-effects models",
-      "Mixed model for repeated measures" = "Mixed models for repeated measures"
+      "Mixed model for repeated measures" = "Mixed models for repeated measures",
+      "Vector generalized linear model" = "Vector generalized linear models"
     ),
     fr = .FR_TITLE_PLURALS
   )

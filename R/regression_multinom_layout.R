@@ -33,7 +33,9 @@
   if (inherits(models, cls)) {
     return(TRUE)
   }
-  is.list(models) && length(models) == 1L && inherits(models[[1L]], cls)
+  is.list(models) &&
+    length(models) == 1L &&
+    (inherits(models[[1L]], cls) || .is_named_vglm(models[[1L]], "multinomial"))
 }
 
 

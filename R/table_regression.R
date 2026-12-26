@@ -2495,7 +2495,8 @@ table_regression <- function(
   # about the class, the terms and the labels, all of them make its frame
   # (R/regression_pool.R).
   mi <- .mi_unwrap(models)
-  models <- mi$first
+  # A vglm fit (S4) goes on as a list (R/regression_frame_vgam.R).
+  models <- lapply(mi$first, .as_vglm_view)
   # One value for the table or one per model, checked before a stack
   # gives each panel its own.
   validate_exponentiate_arg(exponentiate, n_models)
@@ -2954,7 +2955,7 @@ table_regression <- function(
     any_multinom <- any(vapply(
       models,
       function(f) {
-        inherits(f, c("multinom", "mblogit"))
+        inherits(f, c("multinom", "mblogit")) || .is_named_vglm(f)
       },
       logical(1)
     ))
@@ -3220,7 +3221,7 @@ table_regression <- function(
     supports_profile <- vapply(
       profile_fits,
       function(f) {
-        class(f)[1] %in% c("glm", "polr", "clm")
+        .fit_class(f) %in% c("glm", "polr", "clm", "vglm")
       },
       logical(1)
     )

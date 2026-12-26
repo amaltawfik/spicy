@@ -520,6 +520,9 @@ validate_models_input <- function(
 # the class to name, what the object is and, when there is one, the
 # supported way to fit it.
 .inherited_subclass_reason <- function(fit) {
+  if (isS4(fit) && inherits(fit, "vglm")) {
+    return(.vglm_other_reason(fit))
+  }
   # `head` replaces the first line when the class alone would say too
   # much: only some `coxph.penal` fits are refused.
   out <- function(class, is, do = NA_character_, head = NA_character_) {
@@ -989,6 +992,10 @@ validate_models_input <- function(
 # describe the parent's model. Each entry was checked against the
 # `summary()` of its own class, or is foreseen by the method that serves it.
 .VERIFIED_SUBCLASSES <- c(
+  # The view of a vglm fit (.as_vglm_view()).
+  "spicy_vglm",
+  # vgam() with penalized smooths: handled by the vglm method.
+  "pvgam",
   # mgcv::bam(): bam, gam, glm, lm. Handled by the gam method (bam
   # branches in R/regression_frame_mgcv.R).
   "bam",
@@ -1784,6 +1791,9 @@ validate_vcov_arg <- function(vcov, models, call = rlang::caller_env()) {
       # mmrm()); the refusal names the refit that gives the estimator.
       if (inherits(models[[i]], "mmrm")) {
         .mmrm_refuse_vcov(vt, call = call)
+      }
+      if (inherits(models[[i]], "vglm")) {
+        .vglm_refuse_vcov(vt, models[[i]], call = call)
       }
       # Survey fits are refused on the same principle: the design-based
       # Taylor / replicate variance IS the robust variance, and clustering
@@ -2583,6 +2593,9 @@ validate_show_columns <- function(
   }
   if (inherits(model, "gam")) {
     return(.gam_is_nb_estimated(model))
+  }
+  if (inherits(model, "spicy_vglm")) {
+    return(.vglm_family_in(model, c("negbinomial", "posnegbinomial")))
   }
   if (inherits(model, "glmerMod")) {
     return(.glmer_is_nb(model))
@@ -3967,7 +3980,7 @@ validate_class_appropriate_tokens <- function(
       spicy_abort(
         c(
           .token_msg(
-            "{Tokens} in `show_fit_stats` {are} defined only for NB2 negative-binomial fits (`MASS::glm.nb()`, `lme4::glmer.nb()`, `fixest::fenegbin()`, mgcv `nb()`, pscl `zeroinfl()` or `hurdle()` with `dist = \"negbin\"`, glmmTMB `nbinom2`), and no model in the table is one.",
+            "{Tokens} in `show_fit_stats` {are} defined only for NB2 negative-binomial fits (`MASS::glm.nb()`, `lme4::glmer.nb()`, `fixest::fenegbin()`, mgcv `nb()`, pscl `zeroinfl()` or `hurdle()` with `dist = \"negbin\"`, glmmTMB `nbinom2`, VGAM `negbinomial()` or `posnegbinomial()`), and no model in the table is one.",
             nb2_tokens
           ),
           "i" = paste0(

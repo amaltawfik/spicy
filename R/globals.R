@@ -67,5 +67,7 @@ NULL
   # Every spicy tinytable goes through .spicy_tt_bare() (R/tt_theme.R),
   # whose preparation and finalizing steps are tagged by output format,
   # the mechanism of style_tt(output = ) in 0.17.0.
-  tinytable = "0.17.0"
+  tinytable = "0.17.0",
+  # The version run when its support was written (2026-12-26).
+  VGAM = "1.1-15"
 )

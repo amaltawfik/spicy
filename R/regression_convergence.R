@@ -77,6 +77,8 @@
       if (any(lc %in% c(-1L, -2L, -5L))) list(.conv_problem("gradient")),
       if (any(lc %in% c(-3L, -4L, -6L))) list(.conv_problem("hessian"))
     )
+  } else if (inherits(fit, "spicy_vglm")) {
+    if (.vglm_out_of_iterations(fit)) list(.conv_problem("iterations"))
   } else if (inherits(fit, "clm")) {
     # ordinal:::conv.check() keeps fit$convergence$code: -1 when the
     # gradient is not zero, -2 for a degenerate Hessian, -3 for
@@ -222,6 +224,7 @@
     svyolr = optim_maxit,
     flexsurvreg = optim_maxit,
     multinom = "Raise `maxit`.",
+    vglm = "Raise `maxit` in `vglm()`.",
     hurdle = "Raise `maxit` in `control = hurdle.control()`.",
     zeroinfl = "Raise `maxit` in `control = zeroinfl.control()`.",
     selection = "Raise `iterlim`.",

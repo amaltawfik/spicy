@@ -291,6 +291,29 @@
       "OR (mean link)",
       paste0(.REG_BLOCK_PREC, " (y ~ x | z)")
     ),
+    c(
+      "Vector generalized linear",
+      "vglm",
+      "VGAM::vglm()",
+      "no",
+      "OR / IRR / HR (named family); exp(B) for a log or logit predictor",
+      paste(
+        c(
+          paste0(.REG_BLOCK_THRESH, " (ordinal family)"),
+          paste0(.REG_BLOCK_NPO, " (effects not parallel)"),
+          "one group of rows per linear predictor"
+        ),
+        collapse = "; "
+      )
+    ),
+    c(
+      "Vector generalized linear",
+      "pvgam",
+      "VGAM::vgam()",
+      "no",
+      "as for vglm",
+      .REG_BLOCK_SMOOTH
+    ),
     c("Nonlinear", "nls", "stats::nls()", "no", "-", "-"),
     c(
       "Survey-weighted",
@@ -468,6 +491,8 @@
   lrm = "classical, CR0 (classical only without x = TRUE, y = TRUE)",
   Glm = "classical, CR0 (classical only without x = TRUE, y = TRUE)",
   stanreg = "classical (the posterior)",
+  vglm = "classical",
+  pvgam = "classical",
   brmsfit = "classical (the posterior)"
 )
 
@@ -590,6 +615,8 @@
   lrm = .REG_DF_NO_RESIDUAL,
   Glm = .REG_DF_OPEN,
   stanreg = "none (a posterior has no Wald test)",
+  vglm = .REG_DF_NUMBER,
+  pvgam = .REG_DF_NUMBER,
   brmsfit = "none (a posterior has no Wald test)"
 )
 
@@ -745,6 +772,8 @@
   lrm = "-",
   Glm = "-",
   stanreg = "conditional",
+  vglm = "-",
+  pvgam = "-",
   brmsfit = "conditional"
 )
 
@@ -789,6 +818,10 @@
 .REG_VIF_CATEGORY <- paste0(
   "a term has one set of coefficients per category, and no single value ",
   "is defined for it here"
+)
+.REG_VIF_PREDICTOR <- paste0(
+  "a term can have one coefficient per linear predictor, and no single ",
+  "value is defined for it here"
 )
 .REG_VIF <- c(
   lm = "yes",
@@ -838,6 +871,8 @@
   lrm = "yes",
   Glm = "yes",
   stanreg = .REG_VIF_POSTERIOR,
+  vglm = .REG_VIF_PREDICTOR,
+  pvgam = .REG_VIF_PREDICTOR,
   brmsfit = .REG_VIF_POSTERIOR
 )
 
@@ -900,6 +935,8 @@
   lrm = "wald",
   Glm = "wald",
   stanreg = "wald, hdi",
+  vglm = "wald, profile",
+  pvgam = "wald",
   brmsfit = "wald, hdi"
 )
 
@@ -970,6 +1007,8 @@
   lrm = "-",
   Glm = "-",
   stanreg = .REG_STD_BAYES,
+  vglm = "-",
+  pvgam = "-",
   brmsfit = .REG_STD_BAYES
 )
 
@@ -1029,6 +1068,8 @@
   lrm = "yes",
   Glm = "yes",
   stanreg = "-",
+  vglm = "yes (family with a log-likelihood)",
+  pvgam = "-",
   brmsfit = "-"
 )
 
@@ -1257,6 +1298,8 @@
     ols = t_class,
     lrm = z_class,
     Glm = z_class,
+    vglm = cell(wald),
+    pvgam = cell(wald),
     stanreg = cell(
       c(beta = "fixed-effects fit"),
       "ame",
@@ -1379,6 +1422,11 @@
     "aic"
   ),
   stanreg = "nobs, r2_bayes",
+  vglm = paste(
+    "nobs, theta (negative binomial), phi (beta-binomial),",
+    "pseudo_r2_mcfadden (named family), aic"
+  ),
+  pvgam = "nobs, theta (negative binomial), phi (beta-binomial)",
   brmsfit = "nobs, r2_bayes"
 )
 
@@ -1530,6 +1578,18 @@
     "r2_deviance (not binomial), aic, aicc, bic, deviance, log_lik"
   ),
   stanreg = "nobs, r2_bayes, elpd_loo, looic, waic",
+  vglm = paste(
+    "nobs, weighted_nobs (weighted fit),",
+    "pseudo_r2_mcfadden (named family), pseudo_r2_nagelkerke (named family),",
+    "sigma (tobit), theta (negative binomial),",
+    "alpha (negative binomial), phi (beta-binomial),",
+    "aic, aicc, bic, deviance (family with a deviance), log_lik"
+  ),
+  pvgam = paste(
+    "nobs, weighted_nobs (weighted fit), sigma (tobit),",
+    "theta (negative binomial), alpha (negative binomial),",
+    "phi (beta-binomial), deviance (family with a deviance), log_lik"
+  ),
   brmsfit = "nobs, r2_bayes, elpd_loo, looic, waic"
 )
 
@@ -1540,6 +1600,12 @@
 # text holds for every class whose cell writes it. .reg_offers() reads
 # them.
 .REG_FIT_STATS_CONDITIONS <- list(
+  "named family" = function(fit) .is_named_vglm(fit),
+  "tobit" = function(fit) .vglm_family_in(fit, "tobit"),
+  "beta-binomial" = function(fit) .vglm_family_in(fit, "betabinomial"),
+  "family with a deviance" = function(fit) {
+    !is.null(stats::deviance(fit))
+  },
   "weighted fit" = function(fit) .has_real_weights(stats::weights(fit)),
   "not quasi" = function(fit) has_usable_loglik(fit),
   "binomial" = function(fit) {
@@ -1850,6 +1916,7 @@
   "Tobit, selection" = "table_regression_tobit",
   "Additive" = "table_regression_gam",
   "Beta regression" = "table_regression_betareg",
+  "Vector generalized linear" = "table_regression_vglm",
   "Nonlinear" = "table_regression_nls",
   "Survey-weighted" = "table_regression_survey",
   "Bayesian" = "table_regression_bayesian"
@@ -1892,6 +1959,13 @@
   glmmTMB = c(
     "Ordinal" = "ordinal family",
     "Counts, two-part" = "zero-inflation, hurdle and dispersion components"
+  ),
+  vglm = c(
+    "Generalized linear" = "binomialff, betabinomial, poissonff and negbinomial families",
+    "Ordinal" = "cumulative, propodds, acat, cratio and sratio families",
+    "Multinomial" = "multinomial family",
+    "Counts, two-part" = "zero-truncated, zero-inflated and hurdle families",
+    "Tobit, selection" = "tobit family"
   )
 )
 

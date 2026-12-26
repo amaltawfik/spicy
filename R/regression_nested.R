@@ -1372,6 +1372,10 @@ compute_one_pair_lrt <- function(fit_prev, fit_curr) {
 # The two-model anova() of a pair: list(value, cnd), the table or NULL,
 # and the condition anova() raised or NULL.
 nested_pair_anova <- function(fit_prev, fit_curr) {
+  if (inherits(fit_prev, "vglm") || inherits(fit_curr, "vglm")) {
+    msg <- "a `vglm` fit is compared with another `vglm` fit, not with a `glm`"
+    return(list(value = NULL, cnd = simpleCondition(msg)))
+  }
   tryCatch(
     list(
       value = suppressWarnings(suppressMessages(
@@ -2352,6 +2356,10 @@ nested_lrt_anova <- function(fit_prev, fit_curr) {
       ),
       error = function(e) list(value = NULL, cnd = e)
     )
+  }
+  # anova.vglm() reads the S4 fit, and needs VGAM attached.
+  if (inherits(fit_prev, "spicy_vglm") || inherits(fit_curr, "spicy_vglm")) {
+    return(NULL)
   }
   a1 <- attempt(test = "LRT")
   if (usable_anova_table(a1$value)) {

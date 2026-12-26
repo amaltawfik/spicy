@@ -1489,6 +1489,10 @@ detect_factor_term_meta <- function(fit) {
 #   * stanreg: names(fit$coefficients) which already match lm/glm
 #     convention.
 .spicy_fixed_coef_names <- function(fit) {
+  # One name per design column, not one per equation ("x:1", "x:2").
+  if (inherits(fit, "spicy_vglm")) {
+    return(fit$columns)
+  }
   if (inherits(fit, "spicy_screen")) {
     # A bundle of fits: the union over the underlying fits, and the
     # outcomes of a table of outcomes, which name its rows.

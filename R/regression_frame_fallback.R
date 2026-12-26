@@ -131,7 +131,7 @@
 }
 
 .fit_class <- function(fit) {
-  class(.untidied_fit(fit))[1L]
+  setdiff(class(.untidied_fit(fit)), "spicy_vglm")[1L]
 }
 
 # The requests a fallback model refuses, before any frame is built: each
