@@ -249,6 +249,19 @@ test_that("the rows follow keep, order, labels and the layout of the table", {
     plot_text(p, "value1_1")$label,
     formatC(own$estimate, format = "f", digits = 2)
   )
+  # Nor does the Outcome row, given at the build or added to the table.
+  bare <- table_regression(fit, keep = "sex")
+  values <- function(tab) {
+    plot_text(ggplot2::autoplot(tab, values = TRUE), "value1_1")$label
+  }
+  expect_identical(values(bare), values(tab))
+  for (tab in list(
+    table_regression(fit, keep = "sex", outcome_labels = "Score"),
+    .reg_add_outcome_row(bare, "Score")
+  )) {
+    expect_identical(tab$Variable[[1L]], "Outcome")
+    expect_identical(values(tab), values(bare))
+  }
 })
 
 test_that("`estimate` draws another estimate the table shows", {

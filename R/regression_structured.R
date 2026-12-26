@@ -1513,7 +1513,8 @@ build_structured_body <- function(
       header = meta_role[on_term] == "factor_header",
       variable = meta_variable[on_term],
       level = meta_level[on_term],
-      at = which(on_term),
+      # Not counting the Outcome row, which can be added after the build.
+      at = which(on_term[meta_role != "outcome"]),
       stringsAsFactors = FALSE
     ),
     ci_label = ci_label_str,

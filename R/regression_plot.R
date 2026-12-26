@@ -601,8 +601,10 @@ autoplot.spicy_flextable <- .reg_plot_refuse
     shown <- shown[order(match(shown$token, values)), , drop = FALSE]
   }
   text <- .format_structured_to_string_body(struct)
-  # The rows are numbered without those of a statistic below its estimate.
-  at <- which(!struct$body[[".row_role"]] %in% .REG_BELOW_ROLES)[at]
+  # The rows are numbered without the Outcome row and without those of a
+  # statistic below its estimate.
+  role <- struct$body[[".row_role"]]
+  at <- which(!role %in% c("outcome", .REG_BELOW_ROLES))[at]
   cells <- function(k) {
     key <- shown$key[[k]]
     if (!shown$ci[[k]]) {
