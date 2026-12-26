@@ -75,7 +75,9 @@
 #' **Ordinal** (`cumulative()`, `propodds()`, `acat()`, `cratio()`,
 #' `sratio()`; see [table_regression_ordinal]). The predictors, a
 #' `Thresholds` block with the intercepts, and a `Non-proportional effects`
-#' block with the effects that are not parallel. The coefficients keep the
+#' block with the effects that are not parallel. The title of a
+#' `cumulative()` fit says partial proportional odds, or non-proportional
+#' odds when every effect is in the block. The coefficients keep the
 #' sign VGAM gives them. The note says which probability they raise:
 #' \eqn{P(Y \le j)}{P(Y <= j)} for `cumulative()` by default, so that a
 #' positive coefficient goes towards the lower categories, the opposite of

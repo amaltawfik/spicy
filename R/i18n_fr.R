@@ -1189,9 +1189,10 @@
 
 # Les titres ordinaux : lien cumulatif et hypothese, en anglais et en
 # francais, sous les quatre formes des moteurs (polr et clm, clm avec
-# `nominal =`, clmm et glmmTMB, svyolr).
+# `nominal =`, clmm et glmmTMB, svyolr). `free` : les effets liberes de
+# l'hypothese, aucun, une partie ou tous.
 # nocov start: runs only while the namespace is built, like .fr_title_set().
-.fr_ordinal_set <- function(en, fr, partial = FALSE) {
+.fr_ordinal_set <- function(en, fr, free = "none") {
   link_en <- c("logit", "probit", "complementary log-log", "log-log", "cauchit")
   link_fr <- c(
     "\u00E0 logit cumulatif",
@@ -1207,13 +1208,21 @@
     "parallel slopes",
     "parallel slopes"
   )
-  hyp_fr <- if (partial) {
+  hyp_fr <- if (free == "some") {
     c(
       "cotes partiellement proportionnelles",
       "\u00E9galit\u00E9 partielle des pentes",
       "risques partiellement proportionnels",
       "\u00E9galit\u00E9 partielle des pentes",
       "\u00E9galit\u00E9 partielle des pentes"
+    )
+  } else if (free == "all") {
+    c(
+      "cotes non proportionnelles",
+      "pentes in\u00E9gales",
+      "risques non proportionnels",
+      "pentes in\u00E9gales",
+      "pentes in\u00E9gales"
     )
   } else {
     c(
@@ -1224,9 +1233,10 @@
       "\u00E9galit\u00E9 des pentes"
     )
   }
-  if (partial) {
-    hyp_en <- paste("partial", hyp_en)
-  }
+  hyp_en <- paste0(
+    c(none = "", some = "partial ", all = "non-")[[free]],
+    hyp_en
+  )
   out <- sprintf(fr, link_fr, hyp_fr)
   names(out) <- sprintf(en, link_en, hyp_en)
   out
@@ -1456,7 +1466,12 @@
   .fr_ordinal_set(
     "Cumulative %s regression (%s)",
     "R\u00E9gression %s (%s)",
-    partial = TRUE
+    free = "some"
+  ),
+  .fr_ordinal_set(
+    "Cumulative %s regression (%s)",
+    "R\u00E9gression %s (%s)",
+    free = "all"
   ),
   .fr_ordinal_set(
     "Cumulative %s mixed-effects regression (%s)",
@@ -1473,8 +1488,10 @@
   # Les liens flexibles de clm.
   "Cumulative Aranda-Ordaz regression (parallel slopes)" = "R\u00E9gression cumulative \u00E0 lien d'Aranda-Ordaz (\u00E9galit\u00E9 des pentes)",
   "Cumulative Aranda-Ordaz regression (partial parallel slopes)" = "R\u00E9gression cumulative \u00E0 lien d'Aranda-Ordaz (\u00E9galit\u00E9 partielle des pentes)",
+  "Cumulative Aranda-Ordaz regression (non-parallel slopes)" = "R\u00E9gression cumulative \u00E0 lien d'Aranda-Ordaz (pentes in\u00E9gales)",
   "Cumulative log-gamma regression (parallel slopes)" = "R\u00E9gression cumulative \u00E0 lien log-gamma (\u00E9galit\u00E9 des pentes)",
   "Cumulative log-gamma regression (partial parallel slopes)" = "R\u00E9gression cumulative \u00E0 lien log-gamma (\u00E9galit\u00E9 partielle des pentes)",
+  "Cumulative log-gamma regression (non-parallel slopes)" = "R\u00E9gression cumulative \u00E0 lien log-gamma (pentes in\u00E9gales)",
   # La survie : Cox, les modeles AFT de survreg et les modeles
   # parametriques de flexsurv.
   "Cox proportional hazards regression" = "R\u00E9gression de Cox \u00E0 risques proportionnels",

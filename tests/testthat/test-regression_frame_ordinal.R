@@ -213,18 +213,32 @@ test_that(".ordinal_title_prefix spells the link and names its assumption", {
     title("cauchit"),
     "Cumulative cauchit regression (parallel slopes)"
   )
-  # clm's `nominal =`: the restriction is partial.
+  # clm's `nominal =`: the restriction is partial, or absent when every
+  # effect is freed.
+  some <- c(TRUE, FALSE)
   expect_identical(
-    title("logit", partial = TRUE),
+    title("logit", common = some),
     "Cumulative logit regression (partial proportional odds)"
   )
   expect_identical(
-    title("cloglog", partial = TRUE),
+    title("cloglog", common = some),
     "Cumulative complementary log-log regression (partial proportional hazards)"
   )
   expect_identical(
-    title("probit", partial = TRUE),
+    title("probit", common = some),
     "Cumulative probit regression (partial parallel slopes)"
+  )
+  expect_identical(
+    title("logit", common = FALSE),
+    "Cumulative logit regression (non-proportional odds)"
+  )
+  expect_identical(
+    title("cloglog", common = c(FALSE, FALSE)),
+    "Cumulative complementary log-log regression (non-proportional hazards)"
+  )
+  expect_identical(
+    title("probit", common = FALSE),
+    "Cumulative probit regression (non-parallel slopes)"
   )
   # A model with random effects.
   expect_identical(

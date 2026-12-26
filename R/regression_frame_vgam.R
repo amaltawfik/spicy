@@ -892,7 +892,7 @@ as_regression_frame.pvgam <- as_regression_frame.vglm
 .vglm_describe_ordinal <- function(fit, m) {
   rev <- isTRUE(fit$s4@misc$reverse)
   link <- m$link[1L]
-  partial <- !all(.vglm_common(m$H[names(m$H) != "(Intercept)"]))
+  common <- .vglm_common(m$H[names(m$H) != "(Intercept)"])
   prob <- switch(
     m$family,
     cumulative = if (rev) "P(Y \u2265 j)" else "P(Y \u2264 j)",
@@ -920,7 +920,7 @@ as_regression_frame.pvgam <- as_regression_frame.vglm
     ),
     title = switch(
       m$family,
-      cumulative = .ordinal_title_prefix(link, partial = partial),
+      cumulative = .ordinal_title_prefix(link, common = common),
       acat = "Adjacent-category logit regression",
       cratio = "Continuation-ratio regression",
       sratio = "Stopping-ratio regression"

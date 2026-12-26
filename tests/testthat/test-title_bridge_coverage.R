@@ -338,7 +338,13 @@ test_that("the cumulative-link titles are bridged", {
       .clm_links,
       spicy:::.ordinal_title_prefix,
       character(1),
-      partial = TRUE
+      common = c(TRUE, FALSE)
+    ),
+    vapply(
+      .clm_links,
+      spicy:::.ordinal_title_prefix,
+      character(1),
+      common = FALSE
     ),
     vapply(
       .polr_links,

@@ -113,6 +113,38 @@ test_that("the title reports partial proportional odds", {
   )
 })
 
+test_that("the title follows the effects that nominal frees", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  data(wine, package = "ordinal", envir = environment())
+  title <- function(...) {
+    attr(table_regression(ordinal::clm(..., data = wine)), "title")
+  }
+  none <- "Cumulative logit regression (non-proportional odds): rating"
+  expect_identical(title(rating ~ 1, nominal = ~contact), none)
+  # A term in both formulas is freed.
+  expect_identical(title(rating ~ contact, nominal = ~contact), none)
+  # The thresholds alone.
+  po <- "Cumulative logit regression (proportional odds): rating"
+  expect_identical(title(rating ~ contact, nominal = ~1), po)
+  expect_identical(title(rating ~ contact), po)
+  expect_identical(
+    title(rating ~ 1, nominal = ~contact, link = "cloglog"),
+    paste0(
+      "Cumulative complementary log-log regression ",
+      "(non-proportional hazards): rating"
+    )
+  )
+  withr::local_options(spicy.language = "fr")
+  expect_identical(
+    title(rating ~ 1, nominal = ~contact),
+    paste0(
+      "R\u00e9gression \u00e0 logit cumulatif ",
+      "(cotes non proportionnelles)\u00a0: rating"
+    )
+  )
+})
+
 
 test_that("the Non-proportional effects block sorts below every predictor", {
   fit <- ppo_fit()

@@ -850,8 +850,8 @@ as_regression_frame.clmm <- function(
 # calls the logit "logistic"; a flexible clm link, Aranda-Ordaz or
 # log-gamma, is already a name), "mixed-effects" when the model has
 # random effects, and the restriction the link implies in parentheses
-# (.ordinal_assumption_label()), "partial" under clm's `nominal =`.
-.ordinal_title_prefix <- function(link, partial = FALSE, mixed = FALSE) {
+# (.ordinal_assumption_label()).
+.ordinal_title_prefix <- function(link, common = TRUE, mixed = FALSE) {
   words <- switch(
     link,
     logistic = ,
@@ -867,7 +867,7 @@ as_regression_frame.clmm <- function(
     words,
     if (mixed) " mixed-effects",
     " regression (",
-    .ordinal_assumption_label(link, partial = partial),
+    .ordinal_assumption_label(link, common = common),
     ")"
   )
 }
@@ -879,7 +879,11 @@ as_regression_frame.clmm <- function(
 # the other links the link-neutral name is the parallel-slopes
 # assumption (Long 1997's parallel regression). Titling a probit fit
 # "proportional odds" would name a quantity the model does not have.
-.ordinal_assumption_label <- function(link, partial = FALSE) {
+# `common`: for each effect, whether it is the same at every cut-point. An
+# effect freed by clm's `nominal =` or VGAM's `parallel =` is not: the
+# restriction is partial when some are freed, absent when all are (Agresti
+# 2010, p. 77-79).
+.ordinal_assumption_label <- function(link, common = TRUE) {
   base <- switch(
     link,
     logistic = ,
@@ -887,7 +891,13 @@ as_regression_frame.clmm <- function(
     cloglog = "proportional hazards",
     "parallel slopes"
   )
-  if (partial) paste("partial", base) else base
+  if (all(common)) {
+    base
+  } else if (any(common)) {
+    paste("partial", base)
+  } else {
+    paste0("non-", base)
+  }
 }
 
 
@@ -1183,7 +1193,15 @@ as_regression_frame.clmm <- function(
     weighted_n = NA_real_,
     title_prefix = .ordinal_title_prefix(
       link,
-      partial = !is.null(fit$nom.terms)
+      # `nominal = ~1` frees the thresholds, no effect. An effect given in
+      # both formulas is freed, and NA in `beta`.
+      common = rep(
+        c(TRUE, FALSE),
+        c(
+          sum(!is.na(fit$beta)),
+          sum(rownames(fit$alpha.mat) != "(Intercept)")
+        )
+      )
     ),
     exp_applied = FALSE,
     exp_header = NA_character_,

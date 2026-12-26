@@ -173,7 +173,9 @@ SE, CI and p like the predictor rows (\code{show_thresholds}). They are
 reported on the log-odds scale and never exponentiated.
 
 \strong{Non-proportional effects.} The terms of a \code{clm} fit given in
-\verb{nominal =} (partial proportional odds) render as a \verb{Non-proportional effects} block, one coefficient per cut-point. They act on the
+\verb{nominal =} render as a \verb{Non-proportional effects} block, one
+coefficient per cut-point. The title says partial proportional odds, or
+non-proportional odds when every effect is in the block. They act on the
 thresholds: a positive one makes the lower categories more likely, where
 a positive coefficient of the other predictors makes the higher ones more
 likely. The note says so. The covariate effects of \verb{scale =} render as a

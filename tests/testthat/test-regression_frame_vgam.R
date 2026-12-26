@@ -500,7 +500,9 @@ test_that("partial and non-parallel models: clm's nominal effects", {
   expect_true("Non-proportional effects:" %in% vg_stub(tbl))
   expect_match(vg_note(tbl), "partial proportional odds", fixed = TRUE)
   # Every effect of its own: the block alone.
-  td <- broom::tidy(table_regression(vg_fit("cumulative")))
+  tbl <- table_regression(vg_fit("cumulative"))
+  expect_match(attr(tbl, "title"), "(non-proportional odds)", fixed = TRUE)
+  td <- broom::tidy(tbl)
   expect_identical(sum(td$term %in% c("lo|mid.gb", "mid|hi.gb")), 2L)
   expect_false("gb" %in% td$term)
   # No predictor at all: the thresholds.
