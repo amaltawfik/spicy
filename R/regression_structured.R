@@ -1511,9 +1511,13 @@ build_structured_body <- function(
       term = meta_term[on_term],
       indent = as.integer(meta_indent)[on_term],
       header = meta_role[on_term] == "factor_header",
+      variable = meta_variable[on_term],
+      level = meta_level[on_term],
+      at = which(on_term),
       stringsAsFactors = FALSE
     ),
-    ci_label = ci_label_str
+    ci_label = ci_label_str,
+    ci_sep = ci_bracket_separator(decimal_mark)
   )
   structured
 }

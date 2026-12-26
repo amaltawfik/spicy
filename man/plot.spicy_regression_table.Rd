@@ -5,7 +5,21 @@
 \alias{autoplot.spicy_regression_table}
 \title{Plot the coefficients of a regression table}
 \usage{
-\method{autoplot}{spicy_regression_table}(object, ..., estimate = NULL, intercept = FALSE, reference = TRUE)
+\method{autoplot}{spicy_regression_table}(
+  object,
+  ...,
+  estimate = NULL,
+  intercept = FALSE,
+  reference = TRUE,
+  values = FALSE,
+  layout = c("stacked", "columns"),
+  models = c("dodge", "panels"),
+  xlim = NULL,
+  breaks = NULL,
+  plot_width = NULL,
+  font_size = 9,
+  colors = NULL
+)
 
 \method{plot}{spicy_regression_table}(x, ...)
 }
@@ -26,22 +40,55 @@ restricted mean survival time or in risk). By default, the first of them
 in the columns of the table.}
 
 \item{intercept}{Draw the intercept? \code{FALSE} by default: its scale is
-rarely that of the other coefficients.}
+rarely that of the other coefficients. \code{TRUE} needs a table that shows
+it (\code{show_intercept = TRUE}).}
 
 \item{reference}{Draw the reference level of each factor, as a hollow
 point at the null value? \code{TRUE} by default. A table without rows for
 the reference levels (\code{reference_style}) has none to draw.}
+
+\item{values}{Print the numbers beside the plot? \code{FALSE} (default),
+\code{TRUE} for every column the table shows, or some of them, by their
+names in \code{show_columns} and in the order wanted: \code{c("b", "ci")}. The
+numbers are those of the table, with its \code{digits}. An estimate and its
+interval share a column.}
+
+\item{layout}{\code{"stacked"} (default) sets the levels of a factor under its
+name, \code{"columns"} in a column beside it.}
+
+\item{models}{\code{"dodge"} (default) draws the models on the same rows,
+\code{"panels"} in a panel each. Models with different measures always have
+a panel each.}
+
+\item{xlim}{Two numbers, the ends of the axis, in the unit it shows: odds
+ratios, not their logarithm. They contain the value of no effect. An
+interval that goes beyond them ends with an arrow. By default, the axis
+holds every interval.}
+
+\item{breaks}{The ticks of the axis, in the unit it shows. Neither
+\code{breaks} nor \code{xlim} applies to panels with different measures.}
+
+\item{plot_width}{The share of the width of the figure the plot takes,
+between 0 and 1. The labels have what is left. By default, the plot
+takes what the text leaves (see \ifelse{html}{\out{<a href="#sec-size-and-look">Size and look</a>}}{\emph{Size and look}}).}
+
+\item{font_size}{Size of the text, in points, from 6 to 24. The points and
+the lines follow it.}
+
+\item{colors}{One color, or one per model, in the order of the table or
+named by model. With one color, the shapes tell the models apart.}
 }
 \value{
-\code{autoplot()} returns a ggplot object. \code{plot()} returns it
-invisibly, after drawing it.
+\code{autoplot()} returns a ggplot object, with a suggested size in
+its attribute \code{"spicy_size"}. \code{plot()} returns it invisibly, after
+drawing it.
 }
 \description{
 \code{autoplot()} turns the table returned by \code{\link[=table_regression]{table_regression()}},
 \code{\link[=table_regression_uv]{table_regression_uv()}} or \code{\link[=table_regression_outcomes]{table_regression_outcomes()}} into a
 coefficient plot: a point and its confidence interval per coefficient, in
-the order and with the labels of the table. It returns a ggplot and draws
-nothing. \code{plot()} draws it.
+the order and with the labels of the table, set out as the table is. It
+returns a ggplot and draws nothing. \code{plot()} draws it.
 }
 \details{
 The plot is read from the table, not from the models. The arguments of
@@ -52,24 +99,43 @@ print it.
 
 Exponentiated coefficients (odds, rate, risk or hazard ratios) are on a
 logarithmic axis with a line at 1; every other estimate is on a linear
-axis with a line at 0. The axis is titled with the measure as the table
-heads it, and the level of the interval.
+axis with a line at 0. The header or the title of the axis names the
+measure as the table heads it, and the level of the interval. An interval
+with an infinite bound, or cut by \code{xlim}, ends with an arrow.
 
-Models with the same measure are drawn side by side on each row, told
-apart by color and shape. Models with different measures (the
+Models with the same measure are drawn one under the other on each row,
+told apart by color, lightness and shape; the header has the symbol of
+each model before its name. Models with different measures (the
 coefficients of a linear model beside odds ratios) have one panel each,
-with their own axis. So do the outcomes of \code{\link[=table_regression_outcomes]{table_regression_outcomes()}},
-one panel per measure.
+with their own axis. The outcomes of \code{\link[=table_regression_outcomes]{table_regression_outcomes()}} have
+one block of rows per measure.
 
 Only the coefficients of the mean model are drawn. The thresholds of an
 ordinal model, the random effects, the smooth terms, the zero or
 dispersion part of a model with several parts and the fit statistics stay
 in the table.
-
-The colors are those of Okabe and Ito, which color-blind readers can tell
-apart. Nothing about the look is an argument: add ggplot2 layers, scales
-and themes to the result.
 }
+\section{Size and look}{
+
+\if{html}{\out{<a id="sec-size-and-look" style="scroll-margin-top: 5em"></a>}}
+The columns of text are as wide as their text and the plot takes the
+rest, so that a narrow figure leaves it little room. The attribute
+\code{"spicy_size"} of the result suggests a \code{width} and a \code{height} in inches,
+for \code{\link[ggplot2:ggsave]{ggplot2::ggsave()}} or the options of a chunk.
+
+The result is a ggplot. \code{labs()} sets the titles, that of the axis
+included. \code{scale_colour_manual()} and \code{scale_shape_manual()} change the
+estimates and the symbols of the header. \code{theme()} changes the titles and
+the ticks. \code{theme(geom = element_geom(family = ))} gives the font of the
+labels and of the values. These are drawn inside the figure: they are not
+the text of an axis, and \code{theme(axis.text.y = )} does not reach them. The
+axis is set by \code{xlim} and \code{breaks}, not by \code{scale_x_continuous()} or
+\code{coord_cartesian()}.
+
+The colors of the models are a near-black, then those of Okabe and Ito,
+which color-blind readers can tell apart.
+}
+
 \examples{
 \dontshow{if (rlang::is_installed("ggplot2", version = "4.0.0")) withAutoprint(\{ # examplesIf}
 fit <- lm(wellbeing_score ~ age + sex + smoking, data = sochealth)
@@ -83,13 +149,26 @@ plot(table_regression(fit))
 logit <- glm(smoking ~ age + sex + physical_activity,
   data = sochealth, family = binomial
 )
-plot(table_regression(logit, exponentiate = TRUE), reference = FALSE)
+odds <- table_regression(logit,
+  exponentiate = TRUE,
+  show_columns = c("b", "ci", "p")
+)
+plot(odds)
 
-# Two models, and a ggplot2 layer on top
+# The numbers of the table beside the plot
+plot(odds, values = TRUE)
+plot(odds, values = c("b", "ci"), layout = "columns")
+
+# Two models, on the same rows or in a panel each
 library(ggplot2)
 small <- lm(wellbeing_score ~ age + sex, data = sochealth)
-autoplot(table_regression(list(Crude = small, Adjusted = fit))) +
-  labs(title = "Well-being score")
+both <- table_regression(list(Crude = small, Adjusted = fit))
+plot(both, models = "panels")
+p <- autoplot(both) + labs(title = "Well-being score")
+p
+
+# The size the figure needs, in inches
+attr(p, "spicy_size")
 \dontshow{\}) # examplesIf}
 }
 \seealso{
