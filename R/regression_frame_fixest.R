@@ -1085,6 +1085,12 @@ as_regression_frame.fixest <- function(
   }
 }
 
+# TRUE when one of the two fits instruments a regressor of the other.
+.fixest_instrumented_apart <- function(a, b) {
+  any(.fixest_endogenous(a) %in% names(stats::coef(b))) ||
+    any(.fixest_endogenous(b) %in% names(stats::coef(a)))
+}
+
 # TRUE for an instrumental-variable fit of any class.
 .is_iv_fit <- function(fit) {
   inherits(fit, c("ivreg", "iv_robust")) ||

@@ -834,6 +834,11 @@ nested_wald_change <- function(fit_prev, fit_curr, frame, vcov, cluster, k) {
   cf_prev <- nested_wald_coefs(fit_prev)
   cf_curr <- nested_wald_coefs(fit_curr)
   missing <- setdiff(names(cf_prev), names(cf_curr))
+  # A regressor that one model instruments ("fit_e") and the other does
+  # not: the pair is not nested and has no change test under any variance.
+  if (length(missing) > 0L && .fixest_instrumented_apart(fit_prev, fit_curr)) {
+    return(NULL)
+  }
   if (length(missing) > 0L) {
     spicy_abort(
       c(
@@ -2663,7 +2668,11 @@ warn_nested_no_test <- function(fit_prev, fit_curr, k, change = NULL) {
   }
   hint <- NULL
   reason <- if (is_iv(fit_prev) || is_iv(fit_curr)) {
-    if (is_iv(fit_prev) && is_iv(fit_curr)) {
+    if (
+      is_iv(fit_prev) &&
+        is_iv(fit_curr) &&
+        !.fixest_instrumented_apart(fit_prev, fit_curr)
+    ) {
       hint <- paste0(
         "Fitted with a robust variance (`feols(..., vcov = \"hetero\")`), ",
         "the pair gets the Wald test of the added coefficients."

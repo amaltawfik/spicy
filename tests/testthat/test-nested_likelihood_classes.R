@@ -1617,3 +1617,48 @@ test_that("a feols pair whose second model instruments a regressor says so", {
     fixed = TRUE
   )
 })
+
+test_that("a feols pair instrumented in one model has no test under any variance", {
+  skip_on_cran()
+  skip_if_not_installed("fixest")
+  set.seed(1)
+  n <- 200L
+  d <- data.frame(inst = rnorm(n), i2 = rnorm(n), z = rnorm(n), w = rnorm(n))
+  u <- rnorm(n)
+  d$cl <- rep(1:40, 5)
+  d$e <- d$inst + u
+  d$e2 <- d$i2 + u
+  d$y <- d$e + 0.4 * d$z + u + rnorm(n)
+  said <- function(first, second) {
+    msgs <- character(0)
+    tbl <- withCallingHandlers(
+      table_regression(list(first, second), nested = TRUE),
+      warning = function(w) {
+        msgs <<- c(msgs, conditionMessage(w))
+        invokeRestart("muffleWarning")
+      }
+    )
+    expect_s3_class(tbl, "spicy_regression_table")
+    msgs
+  }
+  iv_formula <- y ~ z + w | e ~ inst
+  want <- said(fixest::feols(y ~ e, d), fixest::feols(iv_formula, d))
+  expect_length(want, 2L)
+  for (v in list("HC1", ~cl)) {
+    ols <- fixest::feols(y ~ e, d, vcov = v)
+    iv <- fixest::feols(iv_formula, d, vcov = v)
+    expect_identical(said(ols, iv), want)
+    # The other order: the regressor is no longer instrumented.
+    m <- said(iv, fixest::feols(y ~ z + w + e + I(w^2), d, vcov = v))
+    expect_match(m, "has no change test of Model 2", fixed = TRUE)
+  }
+  # Two IV fits, the second instrumenting one regressor more: no Wald test
+  # is suggested, since none exists.
+  m <- said(
+    fixest::feols(y ~ e2 | e ~ inst, d, vcov = "HC1"),
+    fixest::feols(y ~ z + w | e + e2 ~ inst + i2, d, vcov = "HC1")
+  )
+  expect_length(m, 2L)
+  expect_match(m[1L], "that Model 2 instruments: `e2`.", fixed = TRUE)
+  expect_no_match(m[2L], "Wald test", fixed = TRUE)
+})
