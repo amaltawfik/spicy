@@ -287,7 +287,8 @@ effects.
 * The AME of a `dynlm()` model whose lags or differences (`L()`, `d()`)
   drop rows of the series are not computed: the effects would be
   averaged over rows the model did not use. The warning says to compute
-  them as columns of the data and refit with `lm()`.
+  them as columns of the data and refit with `lm()`. A model with
+  `trend()`, `season()`, or `harmon()` has none either.
 
 ### Regression tables: rows and machine outputs
 
@@ -378,11 +379,11 @@ effects.
   `"added"`, `"below_se"`, and `"below_ci"`, and refuses a view built by
   an older spicy.
 
-* A regression table whose rows were cut or reordered with `[`, as in
-  `tbl[1:3, ]`, is refused by `tidy()`, `as.data.frame()`,
-  `as_tibble()`, `as_structured()`, and `inline()`. `tidy()` and
-  `as.data.frame()` answered for the whole table. Filter the output of
-  `tidy()` instead.
+* A regression table whose rows were cut or reordered, with `[` as in
+  `tbl[1:3, ]` or with `dplyr::arrange()`, is refused by `tidy()`,
+  `as.data.frame()`, `as_tibble()`, `as_structured()`, and `inline()`.
+  `tidy()` and `as.data.frame()` answered for the whole table. Filter
+  the output of `tidy()` instead.
 
 ### Titles, notes, and headers
 
@@ -725,6 +726,8 @@ output may still change.
   term, under a header that names the test: "p (F)" or "p (χ²)". Under
   `p_adjust`, these p-values form a family of their own, in one table
   and across the tables of `p_adjust_tables()`, and the note says so.
+  When the models of a table run two tests, the note defines the column
+  once and names both.
 
 * `show_fit_stats` gains `"log_lik"`, `"r2_deviance"`, `"concordance"`
   (Cox), `"pseudo_r2_ferrari"` (`betareg()`), and `"delta"` (glmmTMB
@@ -1110,6 +1113,17 @@ output may still change.
     the AME of `x` in `y ~ x + I(x > 2)`, which is now empty too.
   * When the data of a fit are not all found again, the AME are computed
     on its model frame, with one warning per table that says so.
+  * The AME of a `stan_glm()` or `brm()` model are averaged over the
+    data stored in the fit. They ran over the object named in its call,
+    which may have changed since.
+  * The AME of a `dynlm()` model are matched to the rows of the series
+    by position. Some were averaged over the wrong rows.
+  * The AME of a `glmmTMB()` model whose formula holds a vector kept
+    outside the data, as the `k` of `cut(x, breaks = k)`, are computed.
+    They read 0.
+  * A predictor whose own coefficient is not estimated while another of
+    its terms is, as in `y ~ I(2 * x) + x`, gets a warning that says why
+    its AME is empty.
   * A model whose formula reads a column out of a data frame, as
     `lm(d$y ~ d$x)`, has no AME, and the warning gives the reason. They
     were shown as 0.
@@ -1278,6 +1292,18 @@ output may still change.
 * `standardized` works for a weighted Gaussian brms model
   (`y | weights(w)`). It was refused.
 
+* Under a cluster-robust `vcov`, the standardized coefficients of an
+  `lm()` (`"posthoc"`, `"basic"`, `"smart"`) are tested on the degrees
+  of freedom of its coefficients. They were tested on the residual ones.
+  Under bootstrap and jackknife, `tidy()` gives them `df = Inf`.
+
+* An `lm()` without intercept keeps the standardized coefficient of its
+  first predictor. The cell was empty.
+
+* With an aliased predictor and a robust `vcov`, each standardized
+  coefficient of an `lm()` has its own standard error. They were
+  shifted by one row.
+
 * `table_regression_uv(method = "glm", ci_method = "profile")` gives
   profile-likelihood intervals. It was refused.
 
@@ -1401,11 +1427,13 @@ output may still change.
   row asked for in `show_fit_stats` that no pair can fill is refused
   with the same reason.
 
-* With `nested = TRUE`, a pair of mixed or `gls()` models whose larger
-  model has the lower log-likelihood has no change test, and a warning
-  says so. `lme()` and `gls()` pairs showed the absolute value of the
-  likelihood ratio with its p-value, `lmer()` and glmmTMB pairs a
-  chi-square of 0 with p = 1.
+* With `nested = TRUE`, a pair of mixed, `gls()`, or `coxph()` models
+  whose larger model has the lower log-likelihood has no change test,
+  and a warning says so. `lme()`, `gls()`, and `coxph()` pairs showed
+  the absolute value of the likelihood ratio with its p-value, `lmer()`
+  and glmmTMB pairs a chi-square of 0 with p = 1. A ratio that is
+  negative only by the precision of the optimizer counts as 0, for
+  every class.
 
 * `exponentiate = TRUE` shows hazard ratios for a
   `gam(family = cox.ph())` model and leaves the coefficients of a
@@ -1546,7 +1574,22 @@ output may still change.
 
 * `"partial_chi2"` of a `glm()` fitted with
   `method = brglm2::brglmFit` and `type = "ML"` is the likelihood-ratio
-  test of each term. Its cells were empty.
+  test of each term. Its cells were empty. When the dispersion of such
+  a model is estimated, `"partial_f"` and the F change test of
+  `nested = TRUE` are those of the same `glm()`.
+
+* The note of a `glmer()` model whose fit stores no Hessian, as lme4
+  does from 10,000 observations on, says that the standard errors take
+  the random-effect variances as known.
+
+* A model that converged with a negative variance gives one warning
+  that names its coefficients, where R's "NaNs produced" came alone.
+
+* An `ivreg::ivreg()` model no longer asks for the AER package.
+
+* The console draws the rules of a table whose rows were cut, as
+  `tbl[2:5, ]`, above the rows they opened. A rule could fall inside a
+  block.
 
 * A term whose `"partial_chi2"` or `"partial_f"` cannot be computed
   gives a warning: the `glm()` without it fails to fit, or the other
