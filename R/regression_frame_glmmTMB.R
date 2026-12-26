@@ -742,6 +742,7 @@ as_regression_frame.glmmTMB <- function(
       if (is.factor(mf[[v]])) xlev[[v]] <- levels(mf[[v]])
     }
   }
+  xlev <- .reg_component_xlev(xlev, nm)
   ft <- rep(NA_character_, length(nm))
   lvl <- rep(NA_character_, length(nm))
   pos <- rep(NA_integer_, length(nm))

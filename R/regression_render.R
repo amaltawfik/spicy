@@ -2650,7 +2650,7 @@ format_term_label <- function(
     if (startsWith(term, paste0(ft, "::"))) {
       lvl <- .reg_component_level_display(lvl, ft, term, grouped = FALSE)
       lbl <- resolve_label(term, labels)
-      if (identical(lbl, term) && .reg_is_block(ft)) {
+      if (identical(lbl, term)) {
         lbl <- paste0(.reg_flat_prefix(ft), lvl)
       }
       return(paste0(lbl, ref_sep, reference_label))
@@ -2691,7 +2691,7 @@ format_term_label <- function(
     } else {
       .reg_flat_prefix(term_row$factor_term)
     }
-    return(paste0(pre, lvl))
+    return(paste0(pre, .reg_untick(lvl)))
   }
   if (!is.na(term_row$factor_term) && isTRUE(group_factor_levels)) {
     lvl <- term_row$factor_level
@@ -2754,19 +2754,19 @@ format_term_label <- function(
 # every language, which inline() and tidy() address. Its display takes
 # the colon of the table language, as the factor header of the main
 # block does ("mined\u00a0: no" in French): display only. A flat table
-# writes the name of the coefficient, "minedno", as in its main block. A
-# level of an i() factor of fixest ("f::a: b") is what follows "::", data
-# shown as is.
+# writes the name of the coefficient, "minedno", as in its main block. The
+# backticks of a non-syntactic variable are dropped, as in that block. A
+# level of an i() factor of fixest ("f::a: b") is what follows "::".
 .reg_component_level_display <- function(lvl, block, term, grouped = TRUE) {
   pre <- paste0(block, "::")
   name <- substring(term, nchar(pre) + 1L)
-  if (!startsWith(term, pre) || lvl == name) {
+  if (!startsWith(term, pre)) {
     return(lvl)
   }
-  if (!grouped) {
+  if (!grouped || lvl == name) {
     return(.reg_untick(name))
   }
-  sub(": ", .reg_level_sep(), lvl, fixed = TRUE)
+  sub(": ", .reg_level_sep(), .reg_untick(lvl), fixed = TRUE)
 }
 
 # What names the part of the model a row belongs to in a flat table, which
@@ -4212,7 +4212,7 @@ format_fixed <- function(x, digits, decimal_mark = ".") {
     refs$term[i]
   )
   var <- sub("^.*::", "", fct)
-  pre <- paste0(resolve_label(var, labels), .reg_level_sep())
+  pre <- paste0(.reg_factor_display(var, labels), .reg_level_sep())
   if (fct != rt$factor_term && startsWith(ref, pre)) {
     ref <- substring(ref, nchar(pre) + 1L)
   }

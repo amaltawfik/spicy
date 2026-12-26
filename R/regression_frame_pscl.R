@@ -563,7 +563,10 @@ as_regression_frame.zeroinfl <- function(
     all.vars(stats::delete.response(fit$terms$zero)),
     error = function(e) character(0)
   )
-  xlev <- fit$levels[names(fit$levels) %in% zero_vars]
+  xlev <- .reg_component_xlev(
+    fit$levels[names(fit$levels) %in% zero_vars],
+    nm
+  )
   ft <- rep(NA_character_, length(nm))
   lvl <- rep(NA_character_, length(nm))
   pos <- rep(NA_integer_, length(nm))
@@ -683,6 +686,17 @@ as_regression_frame.zeroinfl <- function(
     geometric = spicy_str("note_component_dist_geometric"),
     dist
   )
+}
+
+
+# The levels of the factors of a component, named as its coefficients
+# `nm` name them: a non-syntactic variable takes its backticks, a term
+# such as `factor(g)` stays as it is.
+.reg_component_xlev <- function(xlev, nm) {
+  ticked <- .reg_tick_names(names(xlev))
+  hit <- vapply(ticked, function(v) any(startsWith(nm, v)), logical(1))
+  names(xlev)[hit] <- ticked[hit]
+  xlev
 }
 
 

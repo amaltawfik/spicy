@@ -604,7 +604,7 @@ as_regression_frame.betareg <- function(
   p <- 2 * stats::pnorm(-abs(stat))
   z <- stats::qnorm(0.5 + ci_level / 2)
 
-  xlev <- fit$levels$precision %||% list()
+  xlev <- .reg_component_xlev(fit$levels$precision %||% list(), nm)
   ft <- rep(NA_character_, length(nm))
   lvl <- rep(NA_character_, length(nm))
   pos <- rep(NA_integer_, length(nm))

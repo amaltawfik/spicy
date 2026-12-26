@@ -962,3 +962,90 @@ test_that("the reference note names a variable as the header of its rows", {
   fit <- stats::lm(z ~ `g 2`, data = d)
   expect_match(note(fit), "categories: g 2 = a.", fixed = TRUE)
 })
+
+# ---- 16. A non-syntactic variable in a component --------------------------
+
+test_that("a non-syntactic variable reads in a component as in the main block", {
+  skip_on_cran()
+  skip_if_not_installed("pscl")
+  d <- fu_blocks_data()
+  d$`g 2` <- d$g
+  d$`z 2` <- d$z
+  fit <- pscl::zeroinfl(y ~ x + `g 2` | `g 2` + `z 2`, data = d)
+  rows <- fu_rows(table_regression(fit))
+  want <- c("g 2: a (ref.)", "g 2: b", "g 2: c", "z 2")
+  expect_identical(utils::tail(rows[rows %in% want], 4L), want)
+  expect_false(any(grepl("`", rows, fixed = TRUE)))
+  zi <- "Zero-inflation: "
+  rows <- fu_rows(table_regression(fit, factor_layout = "flat"))
+  expect_true(all(
+    paste0(zi, c("g 2a (ref.)", "g 2b", "g 2c", "z 2")) %in% rows
+  ))
+  labs <- c("g 2" = "Group", "z 2" = "Income")
+  rows <- fu_rows(expect_no_warning_except_deprecated(
+    table_regression(fit, labels = labs)
+  ))
+  expect_true(all(c("Group: a (ref.)", "Group: b", "Income") %in% rows))
+  # The reference outside its row.
+  tb <- table_regression(fit, reference_style = "footer")
+  expect_match(
+    gsub("\u00a0", " ", attr(tb, "note")),
+    "categories: g 2 = a; Zero-inflation: g 2: a.",
+    fixed = TRUE
+  )
+  rows <- fu_rows(table_regression(
+    fit,
+    reference_style = "annotation",
+    factor_layout = "flat"
+  ))
+  expect_true(paste0(zi, "g 2b [vs a]") %in% rows)
+  # The names of tidy() stay those of the model.
+  expect_true(
+    "Zero-inflation::`g 2`b" %in% broom::tidy(table_regression(fit))$term
+  )
+})
+
+test_that("a non-syntactic factor of the dispersion or precision has its reference", {
+  skip_on_cran()
+  d <- fu_blocks_data()
+  d$`g 2` <- d$g
+  want <- c("g 2: a (ref.)", "g 2: b", "g 2: c")
+  skip_if_not_installed("betareg")
+  d$p <- stats::plogis(d$x / 2 + d$z / 2)
+  fit <- betareg::betareg(p ~ x | `g 2`, data = d)
+  rows <- fu_rows(table_regression(fit))
+  expect_identical(rows[startsWith(rows, "g 2")], want)
+  # A term that is an expression keeps its name.
+  fit <- betareg::betareg(p ~ x | factor(h), data = d)
+  rows <- fu_rows(table_regression(fit))
+  expect_true(all(c("factor(h): u (ref.)", "factor(h): v") %in% rows))
+  skip_if_not_installed("glmmTMB")
+  fit <- glmmTMB::glmmTMB(z ~ x, dispformula = ~`g 2`, data = d)
+  rows <- fu_rows(table_regression(fit))
+  expect_identical(rows[startsWith(rows, "g 2")], want)
+})
+
+test_that("a non-syntactic factor loses its backticks in the rows of a vglm", {
+  skip_on_cran()
+  skip_if_not_installed("VGAM", "1.1-15")
+  d <- fu_blocks_data()
+  d$`g 2` <- d$g
+  fit <- VGAM::vglm(z ~ `g 2`, VGAM::uninormal(zero = NULL), data = d)
+  rows <- fu_rows(table_regression(fit))
+  expect_identical(
+    rows[startsWith(rows, "g 2")],
+    rep(c("g 2: a (ref.)", "g 2: b", "g 2: c"), 2L)
+  )
+  rows <- fu_rows(table_regression(fit, factor_layout = "flat"))
+  expect_true(all(
+    c("mean::g 2a (ref.)", "mean::g 2b", "loglink(sd)::g 2a (ref.)") %in% rows
+  ))
+  # The effects that differ by cut-point.
+  fit <- VGAM::vglm(
+    o ~ x + `g 2`,
+    VGAM::cumulative(parallel = FALSE ~ `g 2`),
+    data = d
+  )
+  rows <- fu_rows(table_regression(fit))
+  expect_true(all(c("g 2b @ lo | mi", "g 2c @ mi | hi") %in% rows))
+})
