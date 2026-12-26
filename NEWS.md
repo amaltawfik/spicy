@@ -1465,6 +1465,10 @@ output may still change.
   backticks, and such a factor gets its header and reference row, in
   the main block and in the components of a model.
 
+* A factor written in the formula of a model component (`factor(g)`,
+  `cut(x, 3)`), a logical or a character variable there gets its header
+  and reference row, as in the main block.
+
 * Models with different reference levels of one factor share one row per
   level, and the note names each reference. A factor coded with
   `contr.SAS()` or `contr.treatment(base = )` gets its reference row.
@@ -1490,7 +1494,13 @@ output may still change.
   factor of a model component. It named that of the first one.
 
 * The note of `reference_style = "footer"` names a factor by its label
-  where the table does. It gave the name of the variable.
+  where the table does, and gives the reference of a factor of a
+  multinomial model once. It gave the name of the variable, and repeated
+  the reference for each outcome category.
+
+* The note names the clusters, the offset, the variables of a survey
+  design and an ordered factor by their labels, as the rows do. `labels`
+  and `note_labels` no longer warn for a name that only the note shows.
 
 * `tidy()` gives the standardized rows the `test_type` of their
   coefficient. It was `NA`.
