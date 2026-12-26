@@ -439,3 +439,37 @@ test_that("an lm without intercept keeps the beta of its first predictor", {
     )
   }
 })
+
+test_that("the betas of an lm with an aliased predictor keep their own SE", {
+  skip_on_cran()
+  skip_if_not_installed("clubSandwich")
+  skip_if_not_installed("sandwich")
+  d <- transform(mtcars, wt2 = 2 * wt)
+  full <- lm(mpg ~ wt + wt2 + hp, data = d)
+  kept <- lm(mpg ~ wt + hp, data = d)
+  g <- rep(1:8, 4)
+  for (vc in c("classical", "HC3", "CR2")) {
+    cl <- if (vc == "CR2") g
+    for (meth in c("posthoc", "basic", "smart")) {
+      warned <- 0L
+      out <- withCallingHandlers(
+        standardize_lm(full, method = meth, vcov_type = vc, cluster = cl),
+        warning = function(w) warned <<- warned + 1L
+      )
+      ref <- standardize_lm(kept, method = meth, vcov_type = vc, cluster = cl)
+      cols <- c("estimate", "se", "ci_low", "ci_high", "df", "p_value")
+      expect_identical(warned, 0L, info = paste(vc, meth))
+      expect_identical(out$term, names(coef(full)))
+      hit <- match(ref$term, out$term)
+      expect_false(anyNA(ref$se[-1L]))
+      expect_equal(
+        out[hit, cols],
+        ref[cols],
+        ignore_attr = TRUE,
+        info = paste(vc, meth)
+      )
+      gone <- out[out$term == "wt2", c("estimate", "se", "p_value")]
+      expect_true(all(is.na(gone)), info = paste(vc, meth))
+    }
+  }
+})

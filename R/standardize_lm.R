@@ -555,7 +555,8 @@ scale_and_rebuild <- function(
     weights = weights,
     boot_n = boot_n
   )
-  se_b <- sqrt(diag(vc))
+  # By name: a robust matrix leaves out the aliased coefficients.
+  se_b <- sqrt(diag(vc))[names(b)]
 
   mf <- stats::model.frame(fit)
   y <- stats::model.response(mf)
