@@ -2903,14 +2903,12 @@ resolve_label <- function(term, labels) {
       terms <- terms[names(terms) != v]
     }
   }
-  # A level keyed as brms names it ("dose2P") labels the row it shares with
-  # a model of another class ("dose2+", `.reg_key_rows()`), as does a row
-  # of an interaction (`.reg_interaction_blocks()`).
+  # A level or a term keyed as brms names it ("dose2P", "IxE2") labels the
+  # row it shares with a model of another class ("dose2+", "I(x^2)",
+  # `.reg_key_rows()`), as does a row of an interaction
+  # (`.reg_interaction_blocks()`).
   if (any(vapply(models, inherits, NA, "brmsfit"))) {
-    levs <- lapply(frames, function(f) {
-      cf <- f$coefs
-      cf$term[!is.na(cf$factor_level_pos) | grepl(":", cf$term, fixed = TRUE)]
-    })
+    levs <- lapply(frames, function(f) f$coefs$term)
     levs <- setdiff(unlist(levs), names(user))
     levs <- levs[.brms_coef_names(levs) %in% names(user)]
     terms[levs] <- user[.brms_coef_names(levs)]

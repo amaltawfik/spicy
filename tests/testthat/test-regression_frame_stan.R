@@ -985,3 +985,33 @@ test_that("tidy() keeps every row of a brms fit beside a selection model", {
     expect_setequal(td$term[td$model_id == "M2"], own)
   }
 })
+
+test_that("lm() and brms share the row of a transformed term", {
+  skip_on_cran()
+  .skip_unless_local_stan()
+  skip_if_not_installed("brms")
+  skip_if_not_installed("posterior")
+  fit <- .stan_cached_fit("brms_square", .STAN_CACHE_PKGS_BRMS, function() {
+    brms::brm(
+      mpg ~ wt + I(wt^2),
+      data = mtcars,
+      chains = 1,
+      iter = 400,
+      seed = 5,
+      refresh = 0,
+      silent = 2,
+      backend = "rstan"
+    )
+  })
+  ols <- lm(mpg ~ wt + I(wt^2), data = mtcars)
+  expect_warning(
+    tab <- table_regression(list(ols, fit), show_columns = "b"),
+    class = "spicy_bayes_diagnostics"
+  )
+  wide <- as.data.frame(tab)
+  row <- wide[trimws(wide$variable) == "I(wt^2)", ]
+  expect_identical(nrow(row), 1L)
+  expect_false(anyNA(row[c("Model 1: B", "Model 2: B")]))
+  expect_false("IwtE2" %in% trimws(wide$variable))
+  expect_true("IwtE2" %in% broom::tidy(tab)$term)
+})

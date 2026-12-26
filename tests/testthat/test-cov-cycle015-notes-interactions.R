@@ -479,3 +479,37 @@ test_that("an AME named after its bs() term heads the block of the term", {
   expect_identical(shown$.row_role, c("factor_header", "coef"))
   expect_equal(shown$AME[[1L]], ame, tolerance = 1e-6)
 })
+
+test_that("a transformed term shares its row between brms and another class", {
+  skip_on_cran()
+  ols <- lm(mpg ~ wt + I(wt^2) + log(hp + 1), data = mtcars)
+  frame <- spicy:::as_regression_frame(ols)
+  # A stand-in for the frame of a brms fit: the names brms gives.
+  bayes <- frame
+  own <- spicy:::.brms_coef_names(frame$coefs$term)
+  own[own == "Intercept"] <- "(Intercept)"
+  expect_true(all(c("IwtE2", "loghpP1") %in% own))
+  bayes$coefs[c("term", "parent_var", "label")] <- own
+  attr(bayes, "fit") <- structure(list(data = mtcars), class = "brmsfit")
+  for (frames in list(list(frame, bayes), list(bayes, frame))) {
+    out <- spicy:::align_frames(frames, c("M1", "M2"), interactions = TRUE)
+    rows <- out$coefs_aligned
+    expect_setequal(out$term_order, names(coef(ols)))
+    named <- split(spicy:::.reg_coef_terms(rows, out$coef_terms), rows$model_id)
+    brms_id <- if (identical(frames[[1L]], bayes)) "M1" else "M2"
+    expect_setequal(named[[brms_id]], own)
+    expect_setequal(named[[setdiff(names(named), brms_id)]], names(coef(ols)))
+  }
+  # The name brms gives labels the shared row.
+  local_mocked_bindings(
+    .reg_coef_keys_of = function(fit) {
+      if (inherits(fit, "brmsfit")) own else names(stats::coef(fit))
+    }
+  )
+  terms <- spicy:::.reg_variable_labels(
+    c(IwtE2 = "Weight squared"),
+    list(ols, attr(bayes, "fit")),
+    list(frame, bayes)
+  )$terms
+  expect_identical(terms[["I(wt^2)"]], "Weight squared")
+})

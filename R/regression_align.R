@@ -743,8 +743,9 @@ align_frames <- function(
 #     first column of rcs(hp, 4) is "hp", as is the slope of a linear fit
 #     beside it) is keyed by its block, "rcs(hp, 4)hp". Its level still
 #     reads "hp".
-#   * for the display, a level whose name brms rewrites ("doselowdose")
-#     is keyed as another class names it ("doselow dose"): one row.
+#   * for the display, a level or a term whose name brms rewrites
+#     ("doselowdose", "IxE2") is keyed as another class names it ("doselow
+#     dose", "I(x^2)"): one row. Interactions: .reg_interaction_blocks().
 # Returns the coefficients, the keys given (model_id, key, the name the
 # model gives) and the terms whose block an AME heads.
 .reg_key_rows <- function(cl, frames, model_ids, display = FALSE) {
@@ -795,8 +796,9 @@ align_frames <- function(
   }
   if (isTRUE(display)) {
     brms <- vapply(frames, function(f) inherits(attr(f, "fit"), "brmsfit"), NA)
-    from <- which(blk & cl$model_id %in% model_ids[brms])
-    to <- setdiff(which(blk), from)
+    one <- is.na(cl$factor_term) & !grepl(":", cl$term, fixed = TRUE)
+    from <- which((blk | one) & cl$model_id %in% model_ids[brms])
+    to <- setdiff(which(blk | one), from)
     level <- paste(cl$factor_term, cl$factor_level, sep = "\r")
     at <- to[match(
       paste(level, cl$term)[from],
