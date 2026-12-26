@@ -299,12 +299,12 @@ test_that("the sentence names the row by the label `labels` gives it", {
   )
 })
 
-test_that("rows `labels` does not reach keep \"(Intercept)\"", {
+test_that("the sentences of the exp note follow the labels of the intercept rows", {
   skip_if_not_installed("glmmTMB")
   skip_if_not_installed("mlogit")
   d <- make_exp_d()
   lab <- c("(Intercept)" = "Constant")
-  # The intercept of a zero-inflation block keeps its label.
+  # The label reaches the intercept of a zero-inflation block too.
   zi <- glmmTMB::glmmTMB(yz ~ x, ziformula = ~1, family = poisson, data = d)
   nz <- exp_note(zi, labels = lab)
   expect_match(
@@ -314,11 +314,11 @@ test_that("rows `labels` does not reach keep \"(Intercept)\"", {
   )
   expect_match(
     nz,
-    "odds ratios. The (Intercept) row estimates the baseline odds.",
+    "odds ratios. The Constant row estimates the baseline odds.",
     fixed = TRUE
   )
-  # So do the alternative-specific constants of mlogit: beside a glm
-  # whose intercept is relabeled, one sentence per label.
+  # It does not reach the alternative-specific constants of mlogit: beside
+  # a glm whose intercept is relabeled, one sentence per label.
   data("Fishing", package = "mlogit", envir = environment())
   fish <- mlogit::dfidx(
     Fishing,

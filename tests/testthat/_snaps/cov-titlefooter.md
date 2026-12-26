@@ -59,11 +59,11 @@
       en | Exponential | exponential
       en | Extreme | extreme
       en | F-test | F-test
+      en | Family: | family:
       en | First | first
       en | Firth | Firth
       en | Fisher | Fisher
       en | Fit | fit
-      en | Fitted | fitted
       en | Fixed | fixed
       en | For | for
       en | GEE | GEE
