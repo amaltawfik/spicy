@@ -381,6 +381,7 @@ build_regression_footer_from_frames <- function(
   show_intercept = TRUE,
   intercept_label = "(Intercept)",
   term_labels = NULL,
+  factor_layout = "grouped",
   fit_only = FALSE,
   column_labels = NULL
 ) {
@@ -577,7 +578,8 @@ build_regression_footer_from_frames <- function(
       build_reference_categories_footer_block_from_frames(
         frames_display,
         reference_style,
-        term_labels
+        term_labels,
+        grouped = identical(factor_layout, "grouped")
       )
     ),
     # (b) The missing data: the cases the univariable models are fit on,
@@ -6578,7 +6580,8 @@ inform_polynomial_pedagogy <- function() {
 build_reference_categories_footer_block_from_frames <- function(
   frames,
   reference_style,
-  labels = NULL
+  labels = NULL,
+  grouped = TRUE
 ) {
   if (!identical(reference_style, "footer")) {
     return(NULL)
@@ -6632,7 +6635,10 @@ build_reference_categories_footer_block_from_frames <- function(
             shown
           )
         } else {
-          sprintf("%s\u00A0=\u00A0%s", ft, shown)
+          # Named as the header of its rows. A flat table has no header:
+          # its rows carry the name of the variable, not its label.
+          var <- .reg_factor_display(ft, if (grouped) labels)
+          sprintf("%s\u00A0=\u00A0%s", var, shown)
         }
       )
     }

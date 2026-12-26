@@ -4126,12 +4126,10 @@ format_fixed <- function(x, digits, decimal_mark = ".") {
   reference_style = "row",
   ref_level = NA_character_
 ) {
-  display <- if (!is.null(labels) && factor_term %in% names(labels)) {
-    labels[[factor_term]]
-  } else {
-    .reg_untick(.reg_block_label(factor_term))
-  }
-  header <- spicy_fmt("label_block_header", display)
+  header <- spicy_fmt(
+    "label_block_header",
+    .reg_factor_display(factor_term, labels)
+  )
   # Q5 \u2013 annotation mode bakes "[ref: <level>]" into the factor
   # header so the reference level remains readable even though the
   # ref ROW was dropped during alignment.
@@ -4147,6 +4145,14 @@ format_fixed <- function(x, digits, decimal_mark = ".") {
     ))
   }
   header
+}
+
+# A variable or a block as its header names it, without the colon.
+.reg_factor_display <- function(factor_term, labels) {
+  if (factor_term %in% names(labels)) {
+    return(labels[[factor_term]])
+  }
+  .reg_untick(.reg_block_label(factor_term))
 }
 
 # A reference level as the table writes it outside its row (the

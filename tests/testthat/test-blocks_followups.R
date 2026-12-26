@@ -920,3 +920,45 @@ test_that("labels name the levels of a factor found in an interaction alone", {
     class = "spicy_unknown_name"
   )
 })
+
+# ---- 15. The variable of the reference note -------------------------------
+
+test_that("the reference note names a variable as the header of its rows", {
+  skip_on_cran()
+  d <- fu_blocks_data()
+  note <- function(fit, ...) {
+    tb <- expect_no_warning(
+      table_regression(fit, reference_style = "footer", ...)
+    )
+    gsub("\u00a0", " ", attr(tb, "note"))
+  }
+  fit <- stats::lm(z ~ x + g, data = d)
+  labs <- c(g = "Group", ga = "Alpha")
+  expect_match(
+    note(fit, labels = labs),
+    "categories: Group = Alpha.",
+    fixed = TRUE
+  )
+  expect_match(note(fit), "categories: g = a.", fixed = TRUE)
+  # A flat table shows the name of the variable ("gb"), and no label.
+  expect_match(
+    note(fit, labels = labs, factor_layout = "flat"),
+    "categories: g = Alpha.",
+    fixed = TRUE
+  )
+  # Two models of different references.
+  d2 <- d
+  d2$g <- stats::relevel(d2$g, "b")
+  expect_match(
+    note(list(fit, stats::lm(z ~ x + g, data = d2)), labels = c(g = "Group")),
+    "categories: Group = a (Model 1), b (Model 2).",
+    fixed = TRUE
+  )
+  # The variable label of the data, and a non-syntactic name.
+  d$`g 2` <- d$g
+  attr(d$g, "label") <- "Study group"
+  fit <- stats::lm(z ~ g, data = d)
+  expect_match(note(fit, labels = TRUE), "Study group = a.", fixed = TRUE)
+  fit <- stats::lm(z ~ `g 2`, data = d)
+  expect_match(note(fit), "categories: g 2 = a.", fixed = TRUE)
+})

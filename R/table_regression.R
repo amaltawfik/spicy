@@ -5136,6 +5136,7 @@ table_regression <- function(
     # The labels of the other rows, for the intercept of a component
     # block ("Zero-inflation::(Intercept)").
     term_labels = var_labs$terms,
+    factor_layout = factor_layout,
     fit_only = fit_only,
     column_labels = column_labels
   )
