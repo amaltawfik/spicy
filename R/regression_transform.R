@@ -180,7 +180,8 @@ apply_p_adjust_to_frame_coefs <- function(
         term = cf$term[blk],
         factor_term = cf$parent_var[blk]
       )),
-      ref
+      ref,
+      unlist(.reg_subordinate_rows(f)[c("term", "name", "var")])
     )
   })))
 }

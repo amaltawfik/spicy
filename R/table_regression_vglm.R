@@ -58,7 +58,9 @@
 #' VGAM gives it, `mean` or `loglink(sd)`. An effect common to all the
 #' linear predictors (`parallel = TRUE`) is on one row, above the groups. An
 #' effect that other constraints share between some of them has a group of
-#' its own, headed by their names.
+#' its own, headed by their names. A name of `labels` applies to its
+#' variable in every group (`c(x = "Age")`), and `"loglink(sd)::x"` to one
+#' row.
 #'
 #' **A linear predictor with an intercept only.** Many families model their
 #' second parameter by a constant. Its row, `(Intercept)`, is that constant

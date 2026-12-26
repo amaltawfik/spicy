@@ -101,7 +101,9 @@ accepts. \code{pvgam} is the class of a \code{vgam()} fit with \code{sm.os()} or
 VGAM gives it, \code{mean} or \code{loglink(sd)}. An effect common to all the
 linear predictors (\code{parallel = TRUE}) is on one row, above the groups. An
 effect that other constraints share between some of them has a group of
-its own, headed by their names.
+its own, headed by their names. A name of \code{labels} applies to its
+variable in every group (\code{c(x = "Age")}), and \code{"loglink(sd)::x"} to one
+row.
 
 \strong{A linear predictor with an intercept only.} Many families model their
 second parameter by a constant. Its row, \code{(Intercept)}, is that constant

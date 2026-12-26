@@ -447,22 +447,18 @@
     named <- intersect(c(cl$term[in_m], cl$factor_term[in_m]), names(p))
     named <- setdiff(named, names(parts))
     parts[named] <- p[named]
-    # The rows of a component: "Zero-inflation::x:gb".
+    # The rows of a component or a linear predictor: "loglink(sd)::x:gb".
     comps <- tryCatch(
       .reg_interaction_component_parts(fit),
       error = function(e) list()
     )
-    for (k in names(comps)) {
-      blk <- .reg_interaction_component_blocks()[[k]]
-      for (r in which(in_m & cl$factor_term %in% blk)) {
-        nm <- substring(cl$term[[r]], nchar(cl$factor_term[[r]]) + 3L)
-        if (nm %in% names(comps[[k]]) && !cl$term[[r]] %in% names(parts)) {
-          parts[[cl$term[[r]]]] <- c(
-            comps[[k]][[nm]],
-            list(block = cl$factor_term[[r]])
-          )
-        }
-      }
+    under <- startsWith(cl$term, paste0(cl$factor_term, "::"))
+    for (r in which(in_m & under & !cl$term %in% names(parts))) {
+      blk <- cl$factor_term[[r]]
+      k <- vapply(.reg_interaction_component_blocks(), `%in%`, NA, x = blk)
+      from <- if (any(k)) comps[[names(which(k))]] else p
+      q <- from[[substring(cl$term[[r]], nchar(blk) + 3L)]]
+      if (!is.null(q)) parts[[cl$term[[r]]]] <- c(q, list(block = blk))
     }
   }
   # A row that its own fit does not decompose (a selection model) follows
@@ -520,15 +516,16 @@
     return(character(0))
   }
   sep <- spicy_str("label_interaction_sep")
+  own <- function(k, other) if (k %in% names(labels)) labels[[k]] else other
   part_text <- function(q, header, block) {
     if (!is.null(block)) {
       if (q$kind == "factor") {
         return(.reg_component_level_display(
-          paste0(.reg_untick(q$var), ": ", q$level),
+          paste0(own(q$var, .reg_untick(q$var)), ": ", own(q$key, q$level)),
           block
         ))
       }
-      return(.reg_untick(q$key))
+      return(own(q$key, .reg_untick(q$key)))
     }
     key <- if (header || q$kind == "numeric") q$var else q$key
     if (!is.null(labels) && key %in% names(labels)) {
@@ -540,16 +537,15 @@
     .reg_untick(key)
   }
   compose <- function(p, header) {
-    paste(
-      vapply(
-        p$parts,
-        part_text,
-        character(1),
-        header = header,
-        block = p$block
-      ),
-      collapse = sep
+    txt <- vapply(
+      p$parts,
+      part_text,
+      character(1),
+      header = header,
+      block = p$block
     )
+    flat <- !grouped && isFALSE(.reg_is_block(p$block))
+    paste0(if (flat) paste0(p$block, "::"), paste(txt, collapse = sep))
   }
   out <- vapply(parts, compose, character(1), header = FALSE)
   terms <- vapply(parts, `[[`, character(1), "term")

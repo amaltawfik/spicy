@@ -451,3 +451,66 @@ test_that("a flat selection table names its equations in the table language", {
   rows <- fu_rows(table_regression(fits, factor_layout = "flat"))
   expect_true(all(c("selection: age", "outcome: exper") %in% rows))
 })
+
+# ---- 12. A label reaches the rows of its variable in every block ---------
+
+fu_blocks_data <- function() {
+  set.seed(5)
+  n <- 400L
+  d <- data.frame(x = rnorm(n), z = rnorm(n))
+  d$g <- factor(sample(c("a", "b", "c"), n, TRUE))
+  d$h <- factor(sample(c("u", "v"), n, TRUE))
+  d$y <- rpois(n, exp(0.3 + 0.3 * d$x)) * rbinom(n, 1, 0.7)
+  d$o <- cut(
+    1 + d$x + rnorm(n),
+    3,
+    labels = c("lo", "mi", "hi"),
+    ordered_result = TRUE
+  )
+  d
+}
+
+test_that("labels reach the rows of a component", {
+  skip_on_cran()
+  skip_if_not_installed("pscl")
+  d <- fu_blocks_data()
+  fit <- pscl::zeroinfl(y ~ x + g | z + g + x * h, data = d)
+  labs <- c(x = "Age", z = "Income", g = "Group", gb = "Beta", h = "Sex")
+  tb <- expect_no_warning(table_regression(fit, labels = labs))
+  rows <- fu_rows(tb)
+  zero <- rows[seq(match("Zero-inflation:", rows) + 1L, length(rows))]
+  expect_true(all(
+    c("Age", "Income", "Group: a (ref.)", "Group: Beta", "Group: c") %in% zero
+  ))
+  expect_true("Age \u00d7 Sex: v" %in% zero)
+  expect_false(any(c("x", "z", "g: b") %in% rows))
+  # The variable labels of the data, by the same rule.
+  attr(d$z, "label") <- "Income (CHF)"
+  fit <- pscl::zeroinfl(y ~ x | z, data = d)
+  expect_true("Income (CHF)" %in% fu_rows(table_regression(fit, labels = TRUE)))
+})
+
+test_that("labels reach the nominal and scale effects of a clm", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  d <- fu_blocks_data()
+  fit <- ordinal::clm(o ~ x, nominal = ~ z + g, scale = ~h, data = d)
+  labs <- c(z = "Income", g = "Group", gb = "Beta", h = "Sex")
+  tb <- expect_no_warning(table_regression(fit, labels = labs))
+  rows <- fu_rows(tb)
+  expect_true(all(
+    c(
+      "Income @ lo | mi",
+      "Group: Beta @ mi | hi",
+      "Group: c @ lo | mi",
+      "Sex: v"
+    ) %in%
+      rows
+  ))
+  # The label of a coefficient alone, and the name of one row, which wins.
+  rows <- fu_rows(table_regression(
+    fit,
+    labels = c(gb = "Beta", "lo|mi.gb" = "Beta, low")
+  ))
+  expect_true(all(c("Beta, low", "Beta @ mi | hi", "gc @ lo | mi") %in% rows))
+})

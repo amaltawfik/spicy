@@ -2852,12 +2852,14 @@ resolve_label <- function(term, labels) {
     character(0)
   }
   terms <- c(user, attrs[setdiff(names(attrs), names(user))])
+  sub <- .reg_subordinate_labels(frames, terms, grouped)
   if (length(terms) > 0L) {
     terms <- terms[
       names(terms) %in%
         c(.reg_label_keys(models), .reg_frame_label_keys(frames))
     ]
   }
+  terms <- c(terms, sub[!names(sub) %in% names(terms)])
   # An interaction keyed by its term label ("age:wc") labels its row
   # ("age:wcyes") when it names one row; the coefficient name, when given
   # too, wins. One that names several rows has warned. Grouped, a term
@@ -2914,6 +2916,43 @@ resolve_label <- function(term, labels) {
     }
   }
   list(outcomes = outcomes, terms = if (length(terms) > 0L) terms)
+}
+
+# The rows that name their variable away from the main block, with their
+# coefficient name and variable: those of a component or a linear predictor
+# ("Zero-inflation::gb", shown "g: b"), the non-proportional and the scale
+# effects ("lo|mi.gb", shown "gb @ lo | mi").
+.reg_subordinate_rows <- function(frame) {
+  cf <- frame$coefs[c("term", "parent_var", "label")]
+  cf$cut <- cf$parent_var %in% c(.REG_BLOCK_NPO, .REG_BLOCK_SCALE)
+  cf <- cf[cf$cut | startsWith(cf$term, paste0(cf$parent_var, "::")), ]
+  cf$var <- sub("( @ |: ).*$", "", cf$label)
+  bare <- substring(cf$term, nchar(cf$parent_var) + 3L)
+  cf$name <- ifelse(cf$cut, cf$var, bare)
+  fit <- if (any(cf$cut)) attr(frame, "fit")
+  lev <- c(.spicy_get_xlevels(fit), fit$nom.xlevels, fit$S.xlevels)
+  for (v in names(lev)) {
+    cf$var[cf$name %in% paste0(v, c(lev[[v]], seq_along(lev[[v]])))] <- v
+  }
+  cf
+}
+
+# Their labels: that of the variable, then that of the coefficient.
+.reg_subordinate_labels <- function(frames, labels, grouped) {
+  r <- do.call(rbind, lapply(frames, .reg_subordinate_rows))
+  has <- function(k) k %in% names(labels)
+  r <- r[has(r$name) | has(r$var), ]
+  shown <- function(k, other) ifelse(has(k), labels[k], other)
+  text <- shown(r$name, substring(r$name, nchar(r$var) + 1L))
+  head <- shown(r$var, .reg_untick(r$var))
+  pair <- r$var != r$name & (has(r$var) | !r$cut)
+  text[pair] <- paste0(head, ": ", text)[pair]
+  text <- mapply(.reg_component_level_display, text, r$parent_var)
+  # A flat table has no header to name the linear predictor.
+  bare <- grouped | .reg_is_block(r$parent_var)
+  tail <- ifelse(r$cut, sub("^.*?( @ |$)", "\\1", r$label, perl = TRUE), "")
+  text <- paste0(ifelse(bare, "", paste0(r$parent_var, "::")), text, tail)
+  stats::setNames(text, r$term)
 }
 
 # The label each frame's outcome takes in the title, `note_labels`: the

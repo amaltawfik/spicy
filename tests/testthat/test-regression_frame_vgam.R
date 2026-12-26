@@ -740,6 +740,54 @@ test_that("tobit() is AER::tobit()", {
   expect_false(any(grepl("exp", names(as.data.frame(tbl)), fixed = TRUE)))
 })
 
+test_that("labels reach the rows of every linear predictor", {
+  skip_on_cran()
+  skip_if_not_installed("VGAM", "1.1-15")
+  fit <- VGAM::vglm(norm ~ x + g + x:g, VGAM::uninormal(zero = NULL), vg_d)
+  labs <- c(
+    x = "Age",
+    g = "Group",
+    gb = "Beta",
+    "(Intercept)" = "Constant",
+    "loglink(sd)::gc" = "Third"
+  )
+  expect_no_warning(tbl <- table_regression(fit, labels = labs))
+  shown <- vg_stub(tbl)
+  at <- match(c("mean:", "loglink(sd):", "n"), shown)
+  rows <- c(
+    "Constant",
+    "Age",
+    "Group: a (ref.)",
+    "Group: Beta",
+    "Group: c",
+    "Age \u00d7 Group: Beta",
+    "Age \u00d7 Group: c"
+  )
+  expect_identical(shown[seq(at[1] + 1L, at[2] - 1L)], rows)
+  rows[5L] <- "Third"
+  expect_identical(shown[seq(at[2] + 1L, at[2] + 7L)], rows)
+  # The names of the rows are those of the model.
+  expect_true("loglink(sd)::gb" %in% broom::tidy(tbl)$term)
+  # Without headers, each row names its linear predictor.
+  flat <- vg_stub(table_regression(fit, labels = labs, factor_layout = "flat"))
+  expect_true(all(
+    c(
+      "mean::Age",
+      "loglink(sd)::Age",
+      "mean::Group: Beta",
+      "loglink(sd)::Age \u00d7 Group: c"
+    ) %in%
+      flat
+  ))
+  # A name of no row warns, with the names of the rows.
+  expect_warning(
+    table_regression(fit, labels = c(nope = "X")),
+    '"loglink(sd)::x"',
+    fixed = TRUE,
+    class = "spicy_unknown_name"
+  )
+})
+
 # ---- Weights, offset, missing rows, the data of the fit --------------------
 
 test_that("weights, offset and missing rows", {
