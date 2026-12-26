@@ -25,7 +25,7 @@
     Output
       ----
       error: spicy_invalid_input, spicy_error
-        Token `"alpha"` in `show_fit_stats` is defined only for NB2 negative-binomial fits (`MASS::glm.nb()`, `lme4::glmer.nb()`, `fixest::fenegbin()`, mgcv `nb()`, pscl `zeroinfl()` or `hurdle()` with `dist = "negbin"`, glmmTMB `nbinom2`), and no model in the table is one.
+        Token `"alpha"` in `show_fit_stats` is defined only for NB2 negative-binomial fits (`MASS::glm.nb()`, `lme4::glmer.nb()`, `fixest::fenegbin()`, mgcv `nb()`, pscl `zeroinfl()` or `hurdle()` with `dist = "negbin"`, glmmTMB `nbinom2`, VGAM `negbinomial()` or `posnegbinomial()`), and no model in the table is one.
         i theta is the NB2 dispersion (V = mu + mu<U+00B2>/theta) and alpha its reciprocal. An NB1 fit (glmmTMB `nbinom1`) reports `"delta"` instead; other families have no such parameter.
         i A theta fixed in the call (`negative.binomial(theta)` in `glm()`, mgcv `negbin(theta)` or `nb(theta)`) is not an estimate and has no row.
       Received by 10:
@@ -197,7 +197,7 @@
             svyglm_binomial, zeroinfl + hurdle_negbin
       ----
       error: spicy_invalid_input, spicy_error
-        Token `"theta"` in `show_fit_stats` is defined only for NB2 negative-binomial fits (`MASS::glm.nb()`, `lme4::glmer.nb()`, `fixest::fenegbin()`, mgcv `nb()`, pscl `zeroinfl()` or `hurdle()` with `dist = "negbin"`, glmmTMB `nbinom2`), and no model in the table is one.
+        Token `"theta"` in `show_fit_stats` is defined only for NB2 negative-binomial fits (`MASS::glm.nb()`, `lme4::glmer.nb()`, `fixest::fenegbin()`, mgcv `nb()`, pscl `zeroinfl()` or `hurdle()` with `dist = "negbin"`, glmmTMB `nbinom2`, VGAM `negbinomial()` or `posnegbinomial()`), and no model in the table is one.
         i theta is the NB2 dispersion (V = mu + mu<U+00B2>/theta) and alpha its reciprocal. An NB1 fit (glmmTMB `nbinom1`) reports `"delta"` instead; other families have no such parameter.
         i A theta fixed in the call (`negative.binomial(theta)` in `glm()`, mgcv `negbin(theta)` or `nb(theta)`) is not an estimate and has no row.
       Received by 10:

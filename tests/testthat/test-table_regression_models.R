@@ -450,6 +450,7 @@ test_that("each model family has a help page of its own", {
     "table_regression_tobit",
     "table_regression_gam",
     "table_regression_betareg",
+    "table_regression_vglm",
     "table_regression_nls",
     "table_regression_survey",
     "table_regression_bayesian"
@@ -486,6 +487,7 @@ test_that("tidy / glance / as_structured / as.data.frame work for every registry
   skip_if_not_installed("AER")
   skip_if_not_installed("plm")
   skip_if_not_installed("betareg")
+  skip_if_not_installed("VGAM")
   skip_if_not_installed("lme4")
   skip_if_not_installed("geepack")
   skip_if_not_installed("MASS")
@@ -552,6 +554,7 @@ test_that("tidy / glance / as_structured / as.data.frame work for every registry
     "Tobit, selection" = AER::tobit(y ~ x1, left = 0, data = d),
     "Additive" = mgcv::gam(y ~ x1, data = d),
     "Beta regression" = betareg::betareg(stats::plogis(y) ~ x1, data = d),
+    "Vector generalized linear" = VGAM::vglm(y ~ x1, VGAM::uninormal, d),
     "Nonlinear" = stats::nls(
       y ~ a + b * x1,
       data = d,
@@ -650,6 +653,7 @@ test_that("each family of the registry holds the classes of one model", {
     "Tobit, selection" = c("tobit", "selection"),
     "Additive" = "gam",
     "Beta regression" = "betareg",
+    "Vector generalized linear" = c("vglm", "pvgam"),
     "Nonlinear" = "nls",
     "Survey-weighted" = c("svyglm", "svyolr", "svycoxph"),
     "Bayesian" = c("stanreg", "brmsfit")
@@ -676,6 +680,7 @@ test_that("each family of the registry holds the classes of one model", {
       "Tobit, selection" = "table_regression_tobit",
       "Additive" = "table_regression_gam",
       "Beta regression" = "table_regression_betareg",
+      "Vector generalized linear" = "table_regression_vglm",
       "Nonlinear" = "table_regression_nls",
       "Survey-weighted" = "table_regression_survey",
       "Bayesian" = "table_regression_bayesian"

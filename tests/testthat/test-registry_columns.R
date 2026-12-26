@@ -226,6 +226,9 @@ rc_conditions <- list(
   "right-censored without entry time" = rc_no_entry,
   "no strata" = function(fit) length(fit$scale) == 1L,
   "maximum likelihood" = rc_is_ml,
+  "family with a log-likelihood" = function(fit) {
+    has_usable_loglik(.as_vglm_view(fit))
+  },
   "maximum likelihood, or the same fixed effects" = rc_is_ml,
   "model-based variance, by maximum likelihood or with the same fixed effects" = function(
     fit

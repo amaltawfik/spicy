@@ -78,7 +78,14 @@ ag_refusal <- c(
   glmmTMB_ordinal = "error",
   glmmTMB_reml = "error",
   feols_iv = "error",
-  plm_iv = "error"
+  plm_iv = "error",
+  vglm = "error",
+  vglm_ordinal = "error",
+  vglm_multinomial = "error",
+  vglm_negbinomial = "error",
+  vglm_betabinomial = "error",
+  vglm_tobit = "error",
+  pvgam = "error"
 )
 
 # The predictors of a fixture when they are not `x` alone.

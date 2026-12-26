@@ -558,6 +558,50 @@ if (isNamespaceLoaded("formula.tools")) {
     function(d) betareg::betareg(prop ~ x, data = d),
     "betareg"
   ),
+  vglm = .cf(
+    "vglm",
+    function(d) VGAM::vglm(y ~ x + g, VGAM::uninormal, d),
+    "VGAM"
+  ),
+  vglm_ordinal = .cf(
+    "vglm",
+    function(d) VGAM::vglm(ord ~ x + z, VGAM::cumulative(parallel = TRUE), d),
+    "VGAM"
+  ),
+  vglm_multinomial = .cf(
+    "vglm",
+    function(d) VGAM::vglm(ord ~ x, VGAM::multinomial, d, weights = w),
+    "VGAM"
+  ),
+  vglm_negbinomial = .cf(
+    "vglm",
+    function(d) VGAM::vglm(cnb ~ x, VGAM::negbinomial, d),
+    "VGAM"
+  ),
+  vglm_betabinomial = .cf(
+    "vglm",
+    function(d) {
+      VGAM::vglm(
+        cbind(pmin(zcnt, 5), pmax(5 - zcnt, 0)) ~ x,
+        VGAM::betabinomial,
+        d
+      )
+    },
+    "VGAM"
+  ),
+  vglm_tobit = .cf(
+    "vglm",
+    function(d) VGAM::vglm(pmax(y, 1) ~ x, VGAM::tobit(Lower = 1), d),
+    "VGAM"
+  ),
+  pvgam = .cf(
+    "pvgam",
+    function(d) {
+      sm.os <- VGAM::sm.os
+      VGAM::vgam(cnt ~ sm.os(x) + z, VGAM::poissonff, d)
+    },
+    "VGAM"
+  ),
   brglm_mean = .cf(
     "brglmFit",
     function(d) {

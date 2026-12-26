@@ -28,7 +28,7 @@ rr_expected <- function(fit, id, column) {
   toks <- .reg_cell_tokens(reg[[column]][reg$class == cl])
   toks[vapply(
     toks,
-    function(tk) .reg_offers(fit, tk, column),
+    function(tk) .reg_offers(.as_vglm_view(fit), tk, column),
     logical(1),
     USE.NAMES = FALSE
   )]

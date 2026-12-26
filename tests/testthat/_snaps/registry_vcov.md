@@ -283,6 +283,14 @@
         vcov = "CR0": tobit
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR0"` is not available for `vglm` models.
+        i The sandwich package has no method for the score of a `vglm` fit.
+        i This class supports: classical.
+      Received by 7:
+        vcov = "CR0": pvgam, vglm, vglm_betabinomial, vglm_multinomial,
+            vglm_negbinomial, vglm_ordinal, vglm_tobit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR0"` is not available for `zeroinfl` models.
         i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
         i This class supports: classical, CR1.
@@ -554,6 +562,14 @@
         i To account for clustering, declare it in the design: survey::svydesign(ids = ~cluster, ...), then refit.
       Received by 1:
         vcov = "CR1": svyolr
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR1"` is not available for `vglm` models.
+        i The sandwich package has no method for the score of a `vglm` fit.
+        i This class supports: classical.
+      Received by 7:
+        vcov = "CR1": pvgam, vglm, vglm_betabinomial, vglm_multinomial,
+            vglm_negbinomial, vglm_ordinal, vglm_tobit
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1"` is not available for a `clm` fit with a scale or nominal component.
@@ -918,6 +934,14 @@
         vcov = "CR1S": tobit
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR1S"` is not available for `vglm` models.
+        i The sandwich package has no method for the score of a `vglm` fit.
+        i This class supports: classical.
+      Received by 7:
+        vcov = "CR1S": pvgam, vglm, vglm_betabinomial, vglm_multinomial,
+            vglm_negbinomial, vglm_ordinal, vglm_tobit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `zeroinfl` models.
         i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
         i This class supports: classical, CR1.
@@ -1259,6 +1283,14 @@
         i This class supports: classical, CR1.
       Received by 1:
         vcov = "CR2": tobit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR2"` is not available for `vglm` models.
+        i The sandwich package has no method for the score of a `vglm` fit.
+        i This class supports: classical.
+      Received by 7:
+        vcov = "CR2": pvgam, vglm, vglm_betabinomial, vglm_multinomial,
+            vglm_negbinomial, vglm_ordinal, vglm_tobit
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `zeroinfl` models.
@@ -1617,6 +1649,14 @@
         i This class supports: classical, CR1.
       Received by 1:
         vcov = "CR3": tobit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR3"` is not available for `vglm` models.
+        i The sandwich package has no method for the score of a `vglm` fit.
+        i This class supports: classical.
+      Received by 7:
+        vcov = "CR3": pvgam, vglm, vglm_betabinomial, vglm_multinomial,
+            vglm_negbinomial, vglm_ordinal, vglm_tobit
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `zeroinfl` models.
@@ -1984,6 +2024,14 @@
         vcov = "HC0": tobit
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC0"` is not available for `vglm` models.
+        i The sandwich package has no method for the score of a `vglm` fit.
+        i This class supports: classical.
+      Received by 7:
+        vcov = "HC0": pvgam, vglm, vglm_betabinomial, vglm_multinomial,
+            vglm_negbinomial, vglm_ordinal, vglm_tobit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `zeroinfl` models.
         i This class supports: classical, CR1. See ?table_regression_counts.
       Received by 1:
@@ -2348,6 +2396,14 @@
         i This class supports: classical, CR1. See ?table_regression_tobit.
       Received by 1:
         vcov = "HC1": tobit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC1"` is not available for `vglm` models.
+        i The sandwich package has no method for the score of a `vglm` fit.
+        i This class supports: classical.
+      Received by 7:
+        vcov = "HC1": pvgam, vglm, vglm_betabinomial, vglm_multinomial,
+            vglm_negbinomial, vglm_ordinal, vglm_tobit
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `zeroinfl` models.
@@ -2723,6 +2779,14 @@
         vcov = "HC2": tobit
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC2"` is not available for `vglm` models.
+        i The sandwich package has no method for the score of a `vglm` fit.
+        i This class supports: classical.
+      Received by 7:
+        vcov = "HC2": pvgam, vglm, vglm_betabinomial, vglm_multinomial,
+            vglm_negbinomial, vglm_ordinal, vglm_tobit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `zeroinfl` models.
         i This class supports: classical, CR1. See ?table_regression_counts.
       Received by 1:
@@ -3094,6 +3158,14 @@
         i This class supports: classical, CR1. See ?table_regression_tobit.
       Received by 1:
         vcov = "HC3": tobit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC3"` is not available for `vglm` models.
+        i The sandwich package has no method for the score of a `vglm` fit.
+        i This class supports: classical.
+      Received by 7:
+        vcov = "HC3": pvgam, vglm, vglm_betabinomial, vglm_multinomial,
+            vglm_negbinomial, vglm_ordinal, vglm_tobit
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `zeroinfl` models.
@@ -3469,6 +3541,14 @@
         vcov = "HC4": tobit
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC4"` is not available for `vglm` models.
+        i The sandwich package has no method for the score of a `vglm` fit.
+        i This class supports: classical.
+      Received by 7:
+        vcov = "HC4": pvgam, vglm, vglm_betabinomial, vglm_multinomial,
+            vglm_negbinomial, vglm_ordinal, vglm_tobit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `zeroinfl` models.
         i This class supports: classical, CR1. See ?table_regression_counts.
       Received by 1:
@@ -3840,6 +3920,14 @@
         i This class supports: classical, CR1. See ?table_regression_tobit.
       Received by 1:
         vcov = "HC5": tobit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC5"` is not available for `vglm` models.
+        i The sandwich package has no method for the score of a `vglm` fit.
+        i This class supports: classical.
+      Received by 7:
+        vcov = "HC5": pvgam, vglm, vglm_betabinomial, vglm_multinomial,
+            vglm_negbinomial, vglm_ordinal, vglm_tobit
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `zeroinfl` models.
@@ -4217,6 +4305,13 @@
         i This class supports: classical, CR1. See ?table_regression_tobit.
       Received by 1:
         vcov = "bootstrap": tobit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "bootstrap"` is not available for `vglm` models.
+        i This class supports: classical.
+      Received by 7:
+        vcov = "bootstrap": pvgam, vglm, vglm_betabinomial, vglm_multinomial,
+            vglm_negbinomial, vglm_ordinal, vglm_tobit
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `zeroinfl` models.
@@ -4601,6 +4696,13 @@
         vcov = "iid": tobit
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "iid"` is not available for `vglm` models.
+        i This class supports: classical.
+      Received by 7:
+        vcov = "iid": pvgam, vglm, vglm_betabinomial, vglm_multinomial,
+            vglm_negbinomial, vglm_ordinal, vglm_tobit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `zeroinfl` models.
         i This class supports: classical, CR1. See ?table_regression_counts.
       Received by 1:
@@ -4969,6 +5071,13 @@
         i This class supports: classical, CR1. See ?table_regression_tobit.
       Received by 1:
         vcov = "jackknife": tobit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "jackknife"` is not available for `vglm` models.
+        i This class supports: classical.
+      Received by 7:
+        vcov = "jackknife": pvgam, vglm, vglm_betabinomial, vglm_multinomial,
+            vglm_negbinomial, vglm_ordinal, vglm_tobit
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `zeroinfl` models.
@@ -5391,6 +5500,13 @@
         vcov = "kenward-roger": tobit
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `vglm` models.
+        i This class supports: classical.
+      Received by 7:
+        vcov = "kenward-roger": pvgam, vglm, vglm_betabinomial, vglm_multinomial,
+            vglm_negbinomial, vglm_ordinal, vglm_tobit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "kenward-roger"` is not available for `zeroinfl` models.
         i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
         i This class supports: classical, CR1. See ?table_regression_counts.
@@ -5764,6 +5880,13 @@
         i This class supports: classical, CR1. See ?table_regression_tobit.
       Received by 1:
         vcov = "ker": tobit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "ker"` is not available for `vglm` models.
+        i This class supports: classical.
+      Received by 7:
+        vcov = "ker": pvgam, vglm, vglm_betabinomial, vglm_multinomial,
+            vglm_negbinomial, vglm_ordinal, vglm_tobit
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `zeroinfl` models.
@@ -6143,6 +6266,13 @@
         vcov = "nid": tobit
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "nid"` is not available for `vglm` models.
+        i This class supports: classical.
+      Received by 7:
+        vcov = "nid": pvgam, vglm, vglm_betabinomial, vglm_multinomial,
+            vglm_negbinomial, vglm_ordinal, vglm_tobit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `zeroinfl` models.
         i This class supports: classical, CR1. See ?table_regression_counts.
       Received by 1:
@@ -6518,6 +6648,13 @@
         i This class supports: classical, CR1. See ?table_regression_tobit.
       Received by 1:
         vcov = "rank": tobit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "rank"` is not available for `vglm` models.
+        i This class supports: classical.
+      Received by 7:
+        vcov = "rank": pvgam, vglm, vglm_betabinomial, vglm_multinomial,
+            vglm_negbinomial, vglm_ordinal, vglm_tobit
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `zeroinfl` models.
@@ -7163,6 +7300,12 @@
       ----
       error: spicy_invalid_input, spicy_error
         Unknown `vcov` type(s): "HC9".
+        i Valid types for `pvgam`: "classical".
+      Received by 1:
+        vcov = "HC9": pvgam
+      ----
+      error: spicy_invalid_input, spicy_error
+        Unknown `vcov` type(s): "HC9".
         i Valid types for `rlm`: "classical".
       Received by 1:
         vcov = "HC9": rlm
@@ -7208,6 +7351,13 @@
         i Valid types for `tobit`: "classical", "CR1".
       Received by 1:
         vcov = "HC9": tobit
+      ----
+      error: spicy_invalid_input, spicy_error
+        Unknown `vcov` type(s): "HC9".
+        i Valid types for `vglm`: "classical".
+      Received by 6:
+        vcov = "HC9": vglm, vglm_betabinomial, vglm_multinomial,
+            vglm_negbinomial, vglm_ordinal, vglm_tobit
       ----
       error: spicy_invalid_input, spicy_error
         Unknown `vcov` type(s): "HC9".
@@ -7394,6 +7544,12 @@
       ----
       warning: spicy_ignored_arg, spicy_warning
         Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.
+        i `pvgam` models have no cluster-robust `vcov`.
+      Received by 1:
+        cluster with vcov = "classical": pvgam
+      ----
+      warning: spicy_ignored_arg, spicy_warning
+        Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.
         i `rlm` models have no cluster-robust `vcov`.
       Received by 1:
         cluster with vcov = "classical": rlm
@@ -7403,6 +7559,13 @@
         i `selection` models have no cluster-robust `vcov`.
       Received by 1:
         cluster with vcov = "classical": selection
+      ----
+      warning: spicy_ignored_arg, spicy_warning
+        Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.
+        i `vglm` models have no cluster-robust `vcov`.
+      Received by 6:
+        cluster with vcov = "classical": vglm, vglm_betabinomial,
+            vglm_multinomial, vglm_negbinomial, vglm_ordinal, vglm_tobit
       ----
       warning: spicy_ignored_arg, spicy_warning
         Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.
