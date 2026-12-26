@@ -1,0 +1,44 @@
+# Coverage-targeted tests for three branches that the CI coverage of
+# 2026-12-26 reported without a test:
+#   * the data of the call of a fit whose formula has no environment
+#   * the warning of a term-level statistic left empty, with and without
+#     the name of its model
+#   * a table of outcomes that carries no plot data
+
+test_that("the data of the call are not read for a formula without environment", {
+  skip_on_cran()
+  fit <- lm(mpg ~ wt, data = mtcars)
+  expect_identical(rownames(.ame_formula_env_data(fit)), rownames(mtcars))
+  attr(fit$terms, ".Environment") <- NULL
+  expect_null(.ame_formula_env_data(fit))
+})
+
+test_that("the warning of a statistic left empty names its model when it has one", {
+  skip_on_cran()
+  expect_warning(
+    .warn_partial_undefined("partial F", "x", "its design has no row"),
+    "The partial F of `x` is not computed: its design has no row.",
+    fixed = TRUE
+  )
+  expect_warning(
+    .warn_partial_undefined("partial F", "x", "its design has no row", 1L),
+    "The partial F of `x` in .+ is not computed: its design has no row\\."
+  )
+})
+
+test_that("a table of outcomes without plot data keeps none", {
+  skip_on_cran()
+  frames <- list(list(
+    info = list(
+      extras = list(
+        outcome_blocks = data.frame(
+          outcome = "y",
+          measure = "B",
+          mixed_scale = FALSE,
+          display = "B"
+        )
+      )
+    )
+  ))
+  expect_null(.reg_plot_outcome_measures(NULL, frames))
+})

@@ -476,7 +476,9 @@ test_that("labels reach the rows of a component", {
   d <- fu_blocks_data()
   fit <- pscl::zeroinfl(y ~ x + g | z + g + x * h, data = d)
   labs <- c(x = "Age", z = "Income", g = "Group", gb = "Beta", h = "Sex")
-  tb <- expect_no_warning(table_regression(fit, labels = labs))
+  tb <- expect_no_warning_except_deprecated(
+    table_regression(fit, labels = labs)
+  )
   rows <- fu_rows(tb)
   zero <- rows[seq(match("Zero-inflation:", rows) + 1L, length(rows))]
   expect_true(all(

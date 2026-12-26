@@ -1220,7 +1220,10 @@ test_that("a converged fit with a negative variance has one classed warning", {
   tab <- withCallingHandlers(
     table_regression(fit, output = "long"),
     warning = function(w) {
-      seen <<- c(seen, list(w))
+      # R's own deprecation warnings left out, as in .nc_conditions().
+      if (!inherits(w, "deprecatedWarning")) {
+        seen <<- c(seen, list(w))
+      }
       invokeRestart("muffleWarning")
     }
   )
