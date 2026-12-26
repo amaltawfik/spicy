@@ -930,10 +930,9 @@ build_structured_body <- function(
   term_meta <- .reg_term_meta(coefs)
   term_meta$outcome_prefix <- .reg_term_outcome_prefix(term_meta$term, coefs)
 
-  ref_level_map <- aligned$factor_ref_levels %||%
-    stats::setNames(character(0), character(0))
-
   current_factor <- NA_character_
+  # The factors whose reference a flat row has named.
+  annotation_lifted_for <- character(0)
   # The factor blocks whose term-level cells their header carries (the
   # console's rule, .reg_lift_term_cells()).
   term_blocks <- list()
@@ -958,12 +957,7 @@ build_structured_body <- function(
         re_columns = re_columns
       )
       hdr <- built$row
-      hdr$Variable <- .resolve_factor_header_label(
-        rt$term,
-        reference_style,
-        ref_level_map,
-        labels
-      )
+      hdr$Variable <- .reg_factor_header_text(rt$term, labels)
       display_by_row[[as.character(length(rows) + 1L)]] <- built$display
       stars_by_row[[as.character(length(rows) + 1L)]] <- built$stars
       status_by_row[[as.character(length(rows) + 1L)]] <- built$status
@@ -989,11 +983,11 @@ build_structured_body <- function(
         !identical(rt$factor_term, current_factor)
     ) {
       # Factor header row: Variable = factor label, all numerics NA.
-      header_label <- .resolve_factor_header_label(
+      header_label <- .reg_factor_header_text(
         rt$factor_term,
+        labels,
         reference_style,
-        ref_level_map,
-        labels
+        .reg_header_refs(aligned$factor_refs, rt, labels)
       )
       hdr <- empty_row
       hdr$Variable <- header_label
@@ -1012,8 +1006,6 @@ build_structured_body <- function(
       }
       current_factor <- rt$factor_term
     }
-    new_factor_row <- !is.na(rt$factor_term) &&
-      !identical(rt$factor_term, current_factor)
     if (is.na(rt$factor_term)) {
       current_factor <- NA_character_
     }
@@ -1040,17 +1032,17 @@ build_structured_body <- function(
     if (
       identical(reference_style, "annotation") &&
         !isTRUE(group_factor_levels) &&
-        isTRUE(new_factor_row) &&
-        rt$factor_term %in% names(ref_level_map)
+        !isTRUE(rt$is_reference) &&
+        !grepl("^[.^]", rt$factor_level)
     ) {
-      ref_lvl_flat <- ref_level_map[[rt$factor_term]]
-      if (!is.na(ref_lvl_flat) && nzchar(ref_lvl_flat)) {
+      ref <- .reg_flat_ref(aligned$factor_refs, rt, labels)
+      if (!is.na(ref) && !names(ref) %in% annotation_lifted_for) {
         new_row$Variable <- spicy_fmt(
           "label_vs_annotation",
           new_row$Variable,
-          ref_lvl_flat
+          ref
         )
-        current_factor <- rt$factor_term
+        annotation_lifted_for <- c(annotation_lifted_for, names(ref))
       }
     }
     # A multinomial row under the header of its term is a level of it:
@@ -2395,27 +2387,6 @@ build_structured_body <- function(
   row <- empty_row
   row$Variable <- spicy_str("row_outcome")
   list(row = row, labels_by_col = labels_by_col)
-}
-
-
-# ---- Factor header label resolution --------------------------------------
-
-.resolve_factor_header_label <- function(
-  factor_term,
-  reference_style,
-  ref_level_map,
-  labels
-) {
-  # The typed body's arm of `.reg_factor_header_text()`. Only the lookup
-  # differs: the renderer receives the resolved level (NA when the map has
-  # no entry, assigned where it walks the term meta), this one holds the
-  # map and resolves it here.
-  ref_level <- if (factor_term %in% names(ref_level_map)) {
-    ref_level_map[[factor_term]]
-  } else {
-    NA_character_
-  }
-  .reg_factor_header_text(factor_term, labels, reference_style, ref_level)
 }
 
 

@@ -155,7 +155,7 @@
 #   3b. Under `interactions = TRUE` (the display of table_regression()),
 #      group the rows of an interaction with a factor under its term
 #      (`.reg_interaction_blocks()`); the machine outputs align without.
-#   4. The remaining alignment logic (factor_ref_levels capture,
+#   4. The remaining alignment logic (factor_refs capture,
 #      group_factor_terms,
 #      reference-style filter, order_idx assignment, outcome_labels
 #      and exp_headers vectors) was carried over unchanged from the
@@ -179,7 +179,6 @@ align_frames <- function(
       coefs_aligned = empty_coefs_aligned(),
       fit_stats_aligned = empty_fit_stats_aligned(),
       term_order = character(0),
-      factor_ref_levels = setNames(character(0), character(0)),
       n_models = 0L
     ))
   }
@@ -438,21 +437,20 @@ align_frames <- function(
   }
 
   # ---- Everything below carried over from the legacy aligner ------------
-  ref_rows_all <- coefs_long[coefs_long$is_reference, , drop = FALSE]
-  factor_ref_levels <- if (nrow(ref_rows_all) == 0L) {
-    setNames(character(0), character(0))
-  } else {
-    lvl_map <- ref_rows_all$factor_level
-    nms <- ref_rows_all$factor_term
-    keep <- !is.na(nms) & !duplicated(nms)
-    lvl_map <- mapply(
-      .reg_component_level_display,
-      lvl_map[keep],
-      nms[keep],
-      ref_rows_all$term[keep]
-    )
-    setNames(lvl_map, nms[keep])
-  }
+  # The reference of each factor, kept when its row is dropped: the
+  # annotation of the header or of the first level names it.
+  coefs_long$factor <- .reg_row_factor(
+    coefs_long$factor_term,
+    coefs_long$factor_level,
+    coefs_long$term
+  )
+  factor_refs <- coefs_long[
+    coefs_long$is_reference &
+      !is.na(coefs_long$factor_term) &
+      !coefs_long$factor_level %in% c(NA, ""),
+    c("factor_term", "factor_level", "term", "factor")
+  ]
+  factor_refs <- factor_refs[!duplicated(factor_refs$factor), ]
 
   if (!isTRUE(show_intercept)) {
     # Filter on is_intercept, not the literal "(Intercept)" term: the
@@ -511,20 +509,19 @@ align_frames <- function(
   ref_mixed <- .reg_ref_mixed_factors(
     coefs_long$term,
     coefs_long$is_reference,
-    coefs_long$factor_term
+    coefs_long$factor
   )
-  factor_ref_levels <- factor_ref_levels[
-    !names(factor_ref_levels) %in% ref_mixed
-  ]
+  factor_refs <- factor_refs[!factor_refs$factor %in% ref_mixed, ]
 
   if (!identical(reference_style, "row")) {
     coefs_long <- coefs_long[
-      !coefs_long$is_reference | coefs_long$factor_term %in% ref_mixed,
+      !coefs_long$is_reference | coefs_long$factor %in% ref_mixed,
       ,
       drop = FALSE
     ]
     term_order <- intersect(term_order, unique(coefs_long$term))
   }
+  coefs_long$factor <- NULL
 
   coefs_long$order_idx <- match(coefs_long$term, term_order)
   coefs_long <- coefs_long[
@@ -645,7 +642,7 @@ align_frames <- function(
     coefs_aligned = coefs_long,
     fit_stats_aligned = fit_stats,
     term_order = term_order,
-    factor_ref_levels = factor_ref_levels,
+    factor_refs = factor_refs,
     outcome_labels_auto = outcome_labels_auto,
     exp_headers_auto = exp_headers_auto,
     models_with_exp_beta = models_with_exp_beta,
@@ -844,11 +841,28 @@ align_frames <- function(
   out
 }
 
+# The factor each row is a level of: its `factor_term`, or, for a level
+# of a component or of a linear predictor ("mined: no", of the term
+# "Zero-inflation::minedno"), the variable with its block,
+# "Zero-inflation::mined". A level of an i() factor of fixest is what
+# follows "::" in its term, whatever it holds.
+.reg_row_factor <- function(factor_term, level, term) {
+  pre <- paste0(factor_term, "::")
+  in_block <- startsWith(term, pre) &
+    grepl(": ", level, fixed = TRUE) &
+    level != substring(term, nchar(pre) + 1L)
+  ifelse(
+    in_block %in% TRUE,
+    paste0(pre, sub(": .*$", "", level)),
+    factor_term
+  )
+}
+
 # The factors whose reference the models do not share: one of their
 # levels is the reference of one model and a coefficient of another (two
 # references, or a fit without an intercept beside one with). Vectors
-# over the rows of every model; subordinate blocks are never such a
-# factor.
+# over the rows of every model, `factor` that of `.reg_row_factor()`;
+# subordinate blocks are never such a factor.
 .reg_ref_mixed_factors <- function(term, is_ref, factor) {
   is_ref <- is_ref %in% TRUE
   mixed <- term %in% term[is_ref] & term %in% term[!is_ref]

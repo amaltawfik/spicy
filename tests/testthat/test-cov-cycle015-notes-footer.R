@@ -328,7 +328,8 @@ test_that("a model without coefficients gives no reference level", {
     coefs = data.frame(
       is_ref = c(TRUE, FALSE),
       parent_var = "sex",
-      label = c("Men", "Women")
+      label = c("Men", "Women"),
+      term = c("sexMen", "sexWomen")
     )
   )
   f2 <- list(coefs = NULL)

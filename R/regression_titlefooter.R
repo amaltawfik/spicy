@@ -6575,48 +6575,35 @@ build_reference_categories_footer_block_from_frames <- function(
       if (is.na(ft) || !nzchar(ft) || is.na(lvl) || !nzchar(lvl)) {
         next
       }
-      # A reference the models do not share: each level followed by the
-      # models it is the reference of, "sex = Men (Model 1), Women
-      # (Model 2)", once for the factor.
-      if (ft %in% ref_mixed) {
-        if (ft %in% seen) {
-          next
-        }
-        seen <- c(seen, ft)
-        pairs <- c(
-          pairs,
-          sprintf(
-            "%s\u00A0=\u00A0%s",
-            ft,
-            .reg_ref_levels_by_model(frames, ft, labels)
-          )
-        )
-        next
-      }
-      key <- paste0(ft, "=", lvl)
+      fct <- .reg_row_factor(ft, lvl, ref_rows$term[i])
+      mixed <- fct %in% ref_mixed
+      key <- if (mixed) fct else paste0(fct, "=", lvl)
       if (key %in% seen) {
         next
       }
       seen <- c(seen, key)
-      # The reference row of a component block carries its factor in its
-      # label ("mined: yes"): the pair is the block caption and that label,
-      # as the table shows them, so a caption with "=" in it ("Zero
-      # hurdle, Pr(y = 0)") never reads as the pair's equation. The label
-      # takes the colon of the table language, as the Variable cell does.
-      shown <- .reg_component_level_display(lvl, ft, ref_rows$term[i])
+      # A reference the models do not share: each level followed by the
+      # models it is the reference of, "sex = Men (Model 1), Women
+      # (Model 2)", once for the factor.
+      shown <- if (mixed) {
+        .reg_ref_levels_by_model(frames, fct, labels)
+      } else {
+        .reg_ref_level_label(ft, lvl, labels, ref_rows$term[i])
+      }
+      # The reference row of a component or of a linear predictor carries
+      # its factor in its label ("mined: yes"): the pair is the header of
+      # its rows and that label, as the table shows them, so a caption
+      # with "=" in it ("Zero hurdle, Pr(y = 0)") never reads as the
+      # pair's equation.
       pairs <- c(
         pairs,
-        if (.reg_is_block(ft)) {
+        if (fct != ft) {
           paste(
             spicy_fmt("label_block_header", .reg_block_label(ft)),
             shown
           )
         } else {
-          sprintf(
-            "%s\u00A0=\u00A0%s",
-            ft,
-            .reg_ref_level_label(ft, shown, labels)
-          )
+          sprintf("%s\u00A0=\u00A0%s", ft, shown)
         }
       )
     }
@@ -6643,7 +6630,7 @@ build_reference_categories_footer_block_from_frames <- function(
     data.frame(
       term = cf$term,
       is_ref = cf$is_ref %in% TRUE,
-      factor = cf$parent_var,
+      factor = .reg_row_factor(cf$parent_var, cf$label, cf$term),
       stringsAsFactors = FALSE
     )
   })
@@ -6654,11 +6641,11 @@ build_reference_categories_footer_block_from_frames <- function(
   .reg_ref_mixed_factors(rows$term, rows$is_ref, rows$factor)
 }
 
-# The references of factor `ft` in a table whose models do not share it:
+# The references of factor `fct` (`.reg_row_factor()`) in a table whose models do not share it:
 # each level followed by the models it is the reference of, in the order
 # of the models, "Men (Model 1), Women (Model 2)" -- the item form of the
 # notes that give one value per model ("12 (Model 1), 9 (Model 2)").
-.reg_ref_levels_by_model <- function(frames, ft, labels = NULL) {
+.reg_ref_levels_by_model <- function(frames, fct, labels = NULL) {
   lvl <- vapply(
     frames,
     function(f) {
@@ -6666,8 +6653,12 @@ build_reference_categories_footer_block_from_frames <- function(
       if (is.null(cf) || nrow(cf) == 0L) {
         return(NA_character_)
       }
-      hit <- which(isTRUE_vec(cf$is_ref) & cf$parent_var %in% ft)
-      if (length(hit) == 0L) NA_character_ else as.character(cf$label[hit[1L]])
+      own <- .reg_row_factor(cf$parent_var, cf$label, cf$term)
+      i <- which(isTRUE_vec(cf$is_ref) & own %in% fct)[1L]
+      if (is.na(i)) {
+        return(NA_character_)
+      }
+      .reg_ref_level_label(cf$parent_var[i], cf$label[i], labels, cf$term[i])
     },
     character(1)
   )
@@ -6681,7 +6672,7 @@ build_reference_categories_footer_block_from_frames <- function(
       )
       spicy_fmt(
         "note_reference_categories_item",
-        .reg_ref_level_label(ft, l, labels),
+        l,
         .join_note_vars(refs)
       )
     },

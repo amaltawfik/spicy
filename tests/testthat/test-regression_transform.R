@@ -179,11 +179,11 @@ test_that("apply_keep_drop_filter – intercept rows are exempt from keep/drop",
   )
 })
 
-test_that("apply_keep_drop_filter – factor_ref_levels cleaned when factor fully dropped", {
+test_that("apply_keep_drop_filter – factor_refs cleaned when factor fully dropped", {
   aligned <- mk_aligned_for_filter()
-  expect_true("cyl" %in% names(aligned$factor_ref_levels))
+  expect_true("cyl" %in% aligned$factor_refs$factor)
   out <- spicy:::apply_keep_drop_filter(aligned, drop = "^cyl")
-  expect_false("cyl" %in% names(out$factor_ref_levels))
+  expect_false("cyl" %in% out$factor_refs$factor)
 })
 
 

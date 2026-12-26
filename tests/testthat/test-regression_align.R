@@ -132,15 +132,15 @@ test_that("align_frames – reference_style = 'row' keeps ref rows", {
 
 
 # ============================================================================
-# align_frames() – factor_ref_levels map
+# align_frames() – the references of the factors
 # ============================================================================
 
-test_that("align_frames – captures factor_ref_levels even when refs dropped", {
+test_that("align_frames – captures factor_refs even when refs dropped", {
   fr <- list(mk_frame(mpg ~ wt + cyl, "M1"))
   aligned <- .align(fr, "M1", reference_style = "annotation")
-  # The ref level map is keyed by the factor's variable name.
-  expect_true("cyl" %in% names(aligned$factor_ref_levels))
-  expect_identical(unname(aligned$factor_ref_levels["cyl"]), "4")
+  refs <- aligned$factor_refs
+  expect_identical(refs$factor, "cyl")
+  expect_identical(refs$factor_level, "4")
 })
 
 
@@ -151,7 +151,7 @@ test_that("align_frames – multiple factors give one ref entry per factor", {
   d$am <- factor(d$am)
   fr <- list(mk_frame(mpg ~ wt + cyl + am, "M1", data = d))
   aligned <- .align(fr, "M1", reference_style = "footer")
-  expect_true(all(c("cyl", "am") %in% names(aligned$factor_ref_levels)))
+  expect_true(all(c("cyl", "am") %in% aligned$factor_refs$factor))
 })
 
 

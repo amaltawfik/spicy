@@ -1084,7 +1084,8 @@
 #' * `"row"`: the NEJM / BMJ clinical convention. `reference_label` controls
 #'   the suffix.
 #' * `"annotation"`: the row is dropped. Under `factor_layout = "grouped"` the
-#'   factor header reads `education: [ref: Lower]`; under
+#'   factor header reads `education: [ref: Lower]`, and that of a model
+#'   component names the reference of each of its factors; under
 #'   `factor_layout = "flat"` the marker `[vs Lower]` is attached to the first
 #'   non-reference dummy of each factor (subsequent dummies inherit the same
 #'   reference).

@@ -708,3 +708,131 @@ test_that("labels name a variable of a component's interaction alone", {
     class = "spicy_unknown_name"
   )
 })
+
+# ---- 13. The reference levels of a component -----------------------------
+
+# The first column of the console body and of the typed body, which agree.
+fu_stub <- function(tb) {
+  out <- trimws(tb$Variable)
+  expect_identical(trimws(attr(tb, "structured")$body$Variable), out)
+  out
+}
+
+test_that("the annotation names the reference of every factor of a component", {
+  skip_on_cran()
+  skip_if_not_installed("pscl")
+  fit <- pscl::zeroinfl(y ~ x + g | z + h + g, data = fu_blocks_data())
+  show <- function(...) {
+    fu_stub(table_regression(fit, reference_style = "annotation", ...))
+  }
+  expect_true(all(
+    c("g: [ref: a]", "Zero-inflation: [ref: h: u; g: a]") %in% show()
+  ))
+  labs <- c(h = "Sex", hu = "U", ga = "Alpha")
+  expect_true(all(
+    c("g: [ref: Alpha]", "Zero-inflation: [ref: Sex: U; g: Alpha]") %in%
+      show(labels = labs)
+  ))
+  # Flat: beside the first level of each factor, never the intercept.
+  zi <- "Zero-inflation: "
+  rows <- show(factor_layout = "flat")
+  want <- c("(Intercept)", "z", "hv [vs u]", "gb [vs a]", "gc")
+  expect_true(all(c("gb [vs a]", "gc", paste0(zi, want)) %in% rows))
+  rows <- show(factor_layout = "flat", labels = labs)
+  want <- c("Sex: v [vs U]", "gb [vs Alpha]")
+  expect_true(all(c("gb [vs Alpha]", paste0(zi, want)) %in% rows))
+  withr::local_options(spicy.language = "fr")
+  expect_true(
+    "Inflation de z\u00e9ros\u00a0: [r\u00e9f.\u00a0: h\u00a0: u\u00a0; g\u00a0: a]" %in%
+      show()
+  )
+})
+
+test_that("models that disagree on the reference of a component's factor", {
+  skip_on_cran()
+  skip_if_not_installed("pscl")
+  d <- fu_blocks_data()
+  d2 <- d
+  d2$h <- stats::relevel(d$h, "v")
+  fits <- list(
+    pscl::zeroinfl(y ~ x | h + g, data = d),
+    pscl::zeroinfl(y ~ x | h + g, data = d2)
+  )
+  # The cell of each model says which level is its own.
+  tb <- table_regression(
+    fits,
+    reference_style = "annotation",
+    show_columns = "b"
+  )
+  rows <- fu_stub(tb)
+  expect_true("Zero-inflation: [ref: g: a]" %in% rows)
+  cells <- vapply(unclass(tb), as.character, character(length(rows)))
+  at <- match(c("h: u", "h: v"), rows)
+  expect_false(anyNA(at))
+  expect_identical(trimws(cells[at[1L], 2L]), "(ref.)", ignore_attr = TRUE)
+  expect_identical(trimws(cells[at[2L], 3L]), "(ref.)", ignore_attr = TRUE)
+  tb <- table_regression(fits, reference_style = "footer")
+  expect_match(
+    gsub("\u00a0", " ", attr(tb, "note")),
+    paste0(
+      "Reference categories: Zero-inflation: h: u (Model 1), h: v (Model 2); ",
+      "Zero-inflation: g: a."
+    ),
+    fixed = TRUE
+  )
+})
+
+test_that("the reference note labels the levels of a component", {
+  skip_on_cran()
+  skip_if_not_installed("pscl")
+  fit <- pscl::zeroinfl(y ~ x + g | h, data = fu_blocks_data())
+  note <- function(labels, ...) {
+    tb <- table_regression(
+      fit,
+      reference_style = "footer",
+      labels = labels,
+      ...
+    )
+    gsub("\u00a0", " ", attr(tb, "note"))
+  }
+  labs <- c(h = "Sex", hu = "U", ga = "Alpha")
+  want <- "Reference categories: g = Alpha; Zero-inflation: Sex: U."
+  expect_match(note(labs), want, fixed = TRUE)
+  expect_match(note(labs, factor_layout = "flat"), want, fixed = TRUE)
+  expect_match(
+    note(c("Zero-inflation::hu" = "No")),
+    "g = a; Zero-inflation: No.",
+    fixed = TRUE
+  )
+})
+
+test_that("the references of a generic vglm read as those of a component", {
+  skip_on_cran()
+  skip_if_not_installed("VGAM", "1.1-15")
+  d <- fu_blocks_data()
+  fit <- VGAM::vglm(z ~ x + g + h, VGAM::uninormal(zero = NULL), data = d)
+  tb <- table_regression(fit, reference_style = "footer")
+  expect_match(
+    gsub("\u00a0", " ", attr(tb, "note")),
+    paste0(
+      "Reference categories: mean: g: a; mean: h: u; ",
+      "loglink(sd): g: a; loglink(sd): h: u."
+    ),
+    fixed = TRUE
+  )
+  rows <- fu_stub(table_regression(
+    fit,
+    reference_style = "annotation",
+    factor_layout = "flat"
+  ))
+  expect_true(all(
+    c("mean::x", "mean::gb [vs a]", "loglink(sd)::hv [vs u]") %in% rows
+  ))
+  # A factor that `drop` takes out is not named.
+  rows <- fu_stub(table_regression(
+    fit,
+    reference_style = "annotation",
+    drop = "::h"
+  ))
+  expect_true("mean: [ref: g: a]" %in% rows)
+})

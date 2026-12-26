@@ -213,7 +213,7 @@ apply_p_adjust_to_frame_coefs <- function(
 # Side effect on `aligned`:
 #   * `coefs_aligned` filtered to the surviving terms
 #   * `term_order` filtered to the same set
-#   * `factor_ref_levels` cleaned of factors whose group is now empty
+#   * `factor_refs` cleaned of factors whose group is now empty
 #
 # `warn = FALSE` leaves the patterns that match no term to the caller:
 # the driver of a stacked table, whose panels each see one model, checks
@@ -319,19 +319,14 @@ apply_keep_drop_filter <- function(
   surviving_terms <- unique(aligned$coefs_aligned$term)
   aligned$term_order <- intersect(aligned$term_order, surviving_terms)
 
-  # Drop factor_ref_levels entries whose factor has no remaining
+  # Drop the references whose factor has no remaining
   # rows (otherwise the renderer would emit an orphan
   # "<factor>: [ref: <level>]" header for a factor with no rows).
-  if (length(aligned$factor_ref_levels) > 0L) {
-    surviving_factor_terms <- unique(
-      aligned$coefs_aligned$factor_term[
-        !is.na(aligned$coefs_aligned$factor_term)
-      ]
-    )
-    aligned$factor_ref_levels <- aligned$factor_ref_levels[
-      names(aligned$factor_ref_levels) %in% surviving_factor_terms
-    ]
-  }
+  ca <- aligned$coefs_aligned
+  shown <- .reg_row_factor(ca$factor_term, ca$factor_level, ca$term)
+  aligned$factor_refs <- aligned$factor_refs[
+    aligned$factor_refs$factor %in% shown,
+  ]
 
   aligned
 }

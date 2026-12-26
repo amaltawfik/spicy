@@ -2057,7 +2057,8 @@ columns sits on a row named after the term, above its columns.
 \item \code{"row"}: the NEJM / BMJ clinical convention. \code{reference_label} controls
 the suffix.
 \item \code{"annotation"}: the row is dropped. Under \code{factor_layout = "grouped"} the
-factor header reads \verb{education: [ref: Lower]}; under
+factor header reads \verb{education: [ref: Lower]}, and that of a model
+component names the reference of each of its factors; under
 \code{factor_layout = "flat"} the marker \verb{[vs Lower]} is attached to the first
 non-reference dummy of each factor (subsequent dummies inherit the same
 reference).

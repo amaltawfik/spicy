@@ -329,9 +329,6 @@ render_regression_table <- function(
     term_meta <- term_meta[!term_meta$term %in% drop_terms, , drop = FALSE]
   }
 
-  ref_level_map <- aligned$factor_ref_levels %||%
-    setNames(character(0), character(0))
-
   rows <- list()
   # Body-row index of the header of each subordinate block (ordinal
   # cut-points, random effects, components) so every engine can rule it off
@@ -340,7 +337,7 @@ render_regression_table <- function(
   # such block.
   thr_sep <- integer(0)
   current_factor <- NA_character_
-  # Set of factor_term values that have already received the
+  # The factors that have already received the
   # ` [vs <ref_level>]` annotation in flat layout. Used instead of
   # the previous "first row of factor group" heuristic so the
   # annotation lands on the FIRST row that is actually a contrast
@@ -374,11 +371,6 @@ render_regression_table <- function(
         !is.na(rt$factor_term) &&
         !identical(rt$factor_term, current_factor)
     ) {
-      ref_lvl <- if (rt$factor_term %in% names(ref_level_map)) {
-        ref_level_map[[rt$factor_term]]
-      } else {
-        NA_character_
-      }
       # Rule off each subordinate block (ordinal `Thresholds`, partial-PO
       # `Non-proportional effects`) from the rows above, mirroring the
       # coefficients / fit-stats divide.
@@ -390,7 +382,7 @@ render_regression_table <- function(
         col_spec,
         labels,
         reference_style = reference_style,
-        ref_level = ref_lvl
+        ref_level = .reg_header_refs(aligned$factor_refs, rt, labels)
       )
       if (!.reg_is_block(rt$factor_term)) {
         term_blocks[[length(term_blocks) + 1L]] <- list(
@@ -425,20 +417,17 @@ render_regression_table <- function(
     if (
       identical(reference_style, "annotation") &&
         !isTRUE(group_factor_levels) &&
-        !is.na(rt$factor_term) &&
         !isTRUE(rt$is_reference) &&
-        !is_poly_suffix &&
-        !(rt$factor_term %in% annotation_lifted_for) &&
-        rt$factor_term %in% names(ref_level_map)
+        !is_poly_suffix
     ) {
-      ref_lvl_flat <- ref_level_map[[rt$factor_term]]
-      if (!is.na(ref_lvl_flat) && nzchar(ref_lvl_flat)) {
+      ref <- .reg_flat_ref(aligned$factor_refs, rt, labels)
+      if (!is.na(ref) && !names(ref) %in% annotation_lifted_for) {
         new_row$Variable <- spicy_fmt(
           "label_vs_annotation",
           new_row$Variable,
-          ref_lvl_flat
+          ref
         )
-        annotation_lifted_for <- c(annotation_lifted_for, rt$factor_term)
+        annotation_lifted_for <- c(annotation_lifted_for, names(ref))
       }
     }
     rows[[length(rows) + 1L]] <- new_row
@@ -4083,7 +4072,7 @@ format_fixed <- function(x, digits, decimal_mark = ".") {
 #
 # Two bodies print this string: the character body the console renders
 # (build_factor_header_row(), just below) and the typed body the six rich
-# engines read (.resolve_factor_header_label(), regression_structured.R).
+# engines read (regression_structured.R).
 # They used to build it independently -- the comment on the second one
 # said "Mirrors build_factor_header_row()'s Variable cell content", which
 # is the whole problem: a mirror is a copy that nothing keeps true. They
@@ -4116,7 +4105,7 @@ format_fixed <- function(x, digits, decimal_mark = ".") {
     return(spicy_fmt(
       "label_ref_annotation",
       header,
-      .reg_ref_level_label(factor_term, ref_level, labels)
+      ref_level
     ))
   }
   header
@@ -4125,10 +4114,65 @@ format_fixed <- function(x, digits, decimal_mark = ".") {
 # A reference level as the table writes it outside its row (the
 # annotation of the header, the reference note): the label `labels` gives
 # the name its coefficient would have ("cyl4"), as the row takes it
-# (`format_term_label()`), else the level.
-.reg_ref_level_label <- function(factor_term, level, labels) {
-  key <- paste0(factor_term, level)
-  if (!is.null(labels) && key %in% names(labels)) labels[[key]] else level
+# (`format_term_label()`), else the level. In a component the variable
+# comes with it, "mined: no", without the name of the block that a flat
+# row repeats.
+.reg_ref_level_label <- function(
+  factor_term,
+  level,
+  labels,
+  term = paste0(factor_term, level)
+) {
+  key <- intersect(c(term, paste0(factor_term, level)), names(labels))
+  if (length(key) == 0L) {
+    return(.reg_component_level_display(level, factor_term, term))
+  }
+  pre <- .reg_flat_prefix(factor_term)
+  lab <- labels[[key[1L]]]
+  if (startsWith(lab, pre)) substring(lab, nchar(pre) + 1L) else lab
+}
+
+# The references the header above row `rt` names, NA without one: that of
+# its factor, or those of the factors of its component. `refs`: the
+# `factor_refs` of the aligned table.
+.reg_header_refs <- function(refs, rt, labels) {
+  refs <- refs[refs$factor_term %in% rt$factor_term, ]
+  if (NROW(refs) == 0L) {
+    return(NA_character_)
+  }
+  paste(
+    mapply(
+      .reg_ref_level_label,
+      refs$factor_term,
+      refs$factor_level,
+      term = refs$term,
+      MoreArgs = list(labels = labels)
+    ),
+    collapse = spicy_str("note_reference_categories_sep")
+  )
+}
+
+# The reference of the factor the flat row `rt` is a level of, named by
+# that factor; NA for any other row. The row names its variable: the
+# reference is the level alone, in a component too.
+.reg_flat_ref <- function(refs, rt, labels) {
+  fct <- .reg_row_factor(rt$factor_term, rt$factor_level, rt$term)
+  i <- match(fct, refs$factor)
+  if (is.na(i)) {
+    return(NA_character_)
+  }
+  ref <- .reg_ref_level_label(
+    refs$factor_term[i],
+    refs$factor_level[i],
+    labels,
+    refs$term[i]
+  )
+  var <- sub("^.*::", "", fct)
+  pre <- paste0(resolve_label(var, labels), .reg_level_sep())
+  if (fct != rt$factor_term && startsWith(ref, pre)) {
+    ref <- substring(ref, nchar(pre) + 1L)
+  }
+  stats::setNames(ref, fct)
 }
 
 # The columns whose value belongs to a term as a whole, not to one of its
