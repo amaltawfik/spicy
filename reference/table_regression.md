@@ -860,9 +860,10 @@ table_regression(
   or coefficient in every part of the table: the main block, the
   components (`Zero-inflation`, `Precision`), the non-proportional
   effects of an ordinal model, the linear predictors of a `vglm()` fit,
-  the random slopes, the smooth terms. The name `tidy()` gives a row of
-  these parts (`"Zero-inflation::sexMale"`) labels that row alone, and
-  wins. A name that matches nothing in the table warns (class
+  the random slopes, the smooth terms. A grouping factor (`"id"`) names
+  its random effects and its `Groups (id)` row. The name `tidy()` gives
+  a row of these parts (`"Zero-inflation::sexMale"`) labels that row
+  alone, and wins. A name that matches nothing in the table warns (class
   `spicy_unknown_name`), with the list of its terms, and is left out, so
   one vector can still serve every table of a project. See [Names of the
   terms](#sec-names-of-the-terms) and [Interaction
@@ -2379,7 +2380,8 @@ columns.
   controls the suffix.
 
 - `"annotation"`: the row is dropped. Under `factor_layout = "grouped"`
-  the factor header reads `education: [ref: Lower]`; under
+  the factor header reads `education: [ref: Lower]`, and that of a model
+  component names the reference of each of its factors; under
   `factor_layout = "flat"` the marker `[vs Lower]` is attached to the
   first non-reference dummy of each factor (subsequent dummies inherit
   the same reference).

@@ -141,7 +141,9 @@ their effective degrees of freedom and their test.
 [table_regression_ordinal](https://amaltawfik.github.io/spicy/reference/table_regression_ordinal.md)).
 The predictors, a `Thresholds` block with the intercepts, and a
 `Non-proportional effects` block with the effects that are not parallel.
-The coefficients keep the sign VGAM gives them. The note says which
+The title of a `cumulative()` fit says partial proportional odds, or
+non-proportional odds when every effect is in the block. The
+coefficients keep the sign VGAM gives them. The note says which
 probability they raise: \\P(Y \le j)\\ for `cumulative()` by default, so
 that a positive coefficient goes towards the lower categories, the
 opposite of [`MASS::polr()`](https://rdrr.io/pkg/MASS/man/polr.html) and

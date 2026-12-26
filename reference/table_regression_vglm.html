@@ -212,7 +212,9 @@ their effective degrees of freedom and their test.</p>
 <strong>Ordinal</strong> (<code>cumulative()</code>, <code>propodds()</code>, <code>acat()</code>, <code>cratio()</code>,
 <code>sratio()</code>; see <a href="table_regression_ordinal.html">table_regression_ordinal</a>). The predictors, a
 <code>Thresholds</code> block with the intercepts, and a <code>Non-proportional effects</code>
-block with the effects that are not parallel. The coefficients keep the
+block with the effects that are not parallel. The title of a
+<code>cumulative()</code> fit says partial proportional odds, or non-proportional
+odds when every effect is in the block. The coefficients keep the
 sign VGAM gives them. The note says which probability they raise:
 \(P(Y \le j)\) for <code>cumulative()</code> by default, so that a
 positive coefficient goes towards the lower categories, the opposite of
