@@ -5134,7 +5134,8 @@ build_singular_footer_block_from_frames <- function(
 # profile-likelihood intervals (asymmetric; no SE by construction), so
 # the footer must disclose the method -- a profile CI cannot be
 # reconstructed from any SE, mirroring the fixed-effects profile
-# disclosure for polr / clm.
+# disclosure for polr / clm. A fit whose rows have no such interval (a
+# singular one, or one whose profile failed) has nothing to disclose.
 build_re_profile_footer_block_from_frames <- function(frames) {
   if (!is.list(frames) || length(frames) == 0L) {
     return(NULL)
@@ -5142,7 +5143,9 @@ build_re_profile_footer_block_from_frames <- function(frames) {
   flags <- vapply(
     frames,
     function(f) {
-      identical(f$info$extras$re_ci %||% "wald", "profile")
+      vc <- f$info$random_effects$variance_components
+      identical(f$info$extras$re_ci %||% "wald", "profile") &&
+        any(vc$ci_method %in% "profile")
     },
     logical(1)
   )

@@ -2012,7 +2012,14 @@ test_that("the random-effects notes follow the language", {
   )
   expect_identical(
     spicy:::build_re_profile_footer_block_from_frames(
-      list(list(info = list(extras = list(re_ci = "profile"))))
+      list(list(
+        info = list(
+          extras = list(re_ci = "profile"),
+          random_effects = list(
+            variance_components = data.frame(ci_method = "profile")
+          )
+        )
+      ))
     ),
     paste0(
       "Composantes de la variance des effets al\u00E9atoires\u00A0: IC par ",
@@ -2025,7 +2032,10 @@ test_that("the random-effects notes follow the language", {
       list(list(
         info = list(
           extras = list(re_ci = "profile"),
-          random_effects = list(method = "REML")
+          random_effects = list(
+            method = "REML",
+            variance_components = data.frame(ci_method = "profile")
+          )
         )
       ))
     ),

@@ -607,6 +607,38 @@ test_that("re_ci = 'profile' on a REML lmer says the profile is the ML one", {
   expect_no_match(out_ml, "REML fit", fixed = TRUE)
 })
 
+test_that("the note says no profile interval where the table has none", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  fit <- lme4::lmer(Yield ~ 1 + (1 | Batch), lme4::Dyestuff)
+  note <- function(tb) attr(tb, "note")
+  said <- "profile likelihood CIs"
+  expect_match(note(table_regression(fit, re_ci = "profile")), said)
+  # A singular fit has no interval.
+  singular <- lme4::lmer(Yield ~ 1 + (1 | Batch), lme4::Dyestuff2)
+  expect_warning(
+    tb <- table_regression(singular, re_ci = "profile"),
+    "Singular fit",
+    class = "spicy_caveat"
+  )
+  expect_no_match(note(tb), "profile")
+  # Nor a fit whose profile failed, which warns.
+  testthat::local_mocked_bindings(
+    confint = function(...) stop("no profile"),
+    .package = "stats"
+  )
+  expect_warning(
+    tb <- table_regression(fit, re_ci = "profile"),
+    "could not be computed",
+    class = "spicy_caveat"
+  )
+  expect_no_match(note(tb), "profile")
+  td <- broom::tidy(tb)
+  vc <- td$estimate_type == "vc"
+  expect_gt(sum(vc), 1L)
+  expect_true(all(is.na(td$conf.low[vc])))
+})
+
 # ---- 7. Empty Wald cells say why -------------------------------------------
 
 .flat_out <- function(tr) {
