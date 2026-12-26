@@ -916,7 +916,7 @@ autoplot.spicy_flextable <- .reg_plot_refuse
     default_aes = ggplot2::aes(
       colour = "black",
       shape = 21,
-      family = ggplot2::from_theme(family)
+      family = ggplot2::from_theme(!!rlang::sym("family"))
     ),
     draw_key = ggplot2::draw_key_blank,
     extra_params = c("na.rm", "mode", "size", "span"),

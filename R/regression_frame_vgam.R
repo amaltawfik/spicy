@@ -487,7 +487,7 @@ as_regression_frame.pvgam <- as_regression_frame.vglm
 # The smooth terms of vgam() with sm.os() or sm.ps(), one row per term and
 # linear predictor: the table of its summary().
 .vglm_smooth_terms <- function(fit) {
-  st <- methods::slot(.vglm_summary(fit), "post")$s.table
+  st <- .vglm_summary(fit)@post$s.table
   data.frame(
     term = rownames(st),
     edf = unname(st[, "edf"]),
