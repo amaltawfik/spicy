@@ -132,6 +132,9 @@ rest, so that a narrow figure leaves it little room. The attribute
 \code{"spicy_size"} of the result suggests a \code{width} and a \code{height} in inches,
 for \code{\link[ggplot2:ggsave]{ggplot2::ggsave()}} or the options of a chunk.
 
+An interval narrower than its point is hidden behind it. \code{values = TRUE}
+prints its limits.
+
 Save a PDF with \code{\link[grDevices:cairo_pdf]{grDevices::cairo_pdf()}}, as in
 \code{ggsave("plot.pdf", p, device = cairo_pdf)}: it embeds the fonts, whereas
 \code{pdf()} can replace, with a warning, characters such as the dash of the
@@ -144,7 +147,9 @@ the ticks. \code{theme(geom = element_geom(family = ))} gives the font of the
 labels and of the values. These are drawn inside the figure: they are not
 the text of an axis, and \code{theme(axis.text.y = )} does not reach them. The
 axis is set by \code{xlim} and \code{breaks}, not by \code{scale_x_continuous()} or
-\code{coord_cartesian()}.
+\code{coord_cartesian()}. A complete theme such as \code{theme_bw()} replaces the
+layout of the plot: it frames the panels and covers the rules between the
+variables. Change single settings with \code{theme()}.
 
 The colors of the models are a near-black, then those of Okabe and Ito,
 which color-blind readers can tell apart.

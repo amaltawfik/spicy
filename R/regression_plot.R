@@ -270,6 +270,9 @@
 #' `"spicy_size"` of the result suggests a `width` and a `height` in inches,
 #' for [ggplot2::ggsave()] or the options of a chunk.
 #'
+#' An interval narrower than its point is hidden behind it. `values = TRUE`
+#' prints its limits.
+#'
 #' Save a PDF with [grDevices::cairo_pdf()], as in
 #' `ggsave("plot.pdf", p, device = cairo_pdf)`: it embeds the fonts, whereas
 #' `pdf()` can replace, with a warning, characters such as the dash of the
@@ -282,7 +285,9 @@
 #' labels and of the values. These are drawn inside the figure: they are not
 #' the text of an axis, and `theme(axis.text.y = )` does not reach them. The
 #' axis is set by `xlim` and `breaks`, not by `scale_x_continuous()` or
-#' `coord_cartesian()`.
+#' `coord_cartesian()`. A complete theme such as `theme_bw()` replaces the
+#' layout of the plot: it frames the panels and covers the rules between the
+#' variables. Change single settings with `theme()`.
 #'
 #' The colors of the models are a near-black, then those of Okabe and Ito,
 #' which color-blind readers can tell apart.
