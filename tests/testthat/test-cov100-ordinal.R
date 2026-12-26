@@ -112,8 +112,8 @@ test_that("profile CI falls back to Wald when confint() shape cannot match", {
     regexp = "Profile-likelihood CI computation failed",
     class = "spicy_fallback"
   )
-  # All-or-nothing: the Wald CIs are kept exactly as passed in.
-  expect_identical(out, coefs2)
+  # All-or-nothing: the Wald CIs are kept exactly as passed in, and marked.
+  expect_identical(out, structure(coefs2, profile_failed = TRUE))
 })
 
 test_that("profile CI falls back to Wald when no term matches confint()", {
@@ -138,7 +138,7 @@ test_that("profile CI falls back to Wald when no term matches confint()", {
     regexp = "Profile-likelihood CI computation failed",
     class = "spicy_fallback"
   )
-  expect_identical(out, coefs3)
+  expect_identical(out, structure(coefs3, profile_failed = TRUE))
 })
 
 

@@ -943,6 +943,7 @@ test_that("ordinal_label maps 4/5/6 to words and falls back for >6", {
 
 test_that("reference categories footer builds the pair sentence", {
   coefs <- data.frame(
+    term = c("cyl4", "cyl6", "gear3"),
     is_ref = c(TRUE, FALSE, TRUE),
     parent_var = c("cyl", "cyl", "gear"),
     label = c("4", "6", "3"),
