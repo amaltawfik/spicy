@@ -438,7 +438,6 @@
       nested_on,
       c(np$show_fit_stats, tokens)
     ),
-
     build_nested_gam_footer_block_from_frames(
       frames,
       nested_on,

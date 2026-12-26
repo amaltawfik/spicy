@@ -623,7 +623,6 @@ build_regression_footer_from_frames <- function(
         nested,
         show_fit_stats
       ),
-
       build_nested_gam_footer_block_from_frames(frames, nested, show_fit_stats),
       build_random_effects_footer_block_from_frames(
         frames,

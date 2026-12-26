@@ -282,3 +282,20 @@ test_that("what is not pooled is refused, in one table and in a stack", {
   )
   expect_equal(broom::glance(tab)$AIC, c(NA, stats::AIC(one)))
 })
+
+test_that("models passed without list() have the error of a forgotten list()", {
+  skip_on_cran()
+  skip_if_not_installed("mice")
+  imp <- pool_data()
+  small <- with(imp, lm(chl ~ bmi))
+  large <- with(imp, lm(chl ~ bmi + age))
+  err <- expect_error(
+    table_regression(small, large),
+    class = "spicy_invalid_input"
+  )
+  expect_match(
+    conditionMessage(err),
+    "table_regression(list(m1, m2))",
+    fixed = TRUE
+  )
+})

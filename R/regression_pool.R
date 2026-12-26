@@ -1245,6 +1245,10 @@
   }
   vcov <- if (is.list(args$vcov)) args$vcov[pooled] else list(args$vcov)
   for (v in vcov) {
+    # A value that is not a string has the error of validate_vcov_arg().
+    if (!is.character(v) || length(v) != 1L) {
+      next
+    }
     if (identical(v, .KR_VCOV)) {
       no(
         set("vcov", v),

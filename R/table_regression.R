@@ -2234,7 +2234,6 @@
 #' regression: Deriving sample-sensitive benchmarks. *Sociological
 #' Methods & Research*, 47(3), 507-531. \doi{10.1177/0049124116638107}
 #'
-
 #' Hosmer, D.W., Lemeshow, S. & Sturdivant, R.X. (2013). *Applied
 #' logistic regression* (3rd ed.). Wiley. \doi{10.1002/9781118548387}
 #'
