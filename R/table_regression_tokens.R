@@ -360,7 +360,8 @@
 #'     root of its scale only when the GAM estimates one (`tw()`), and is
 #'     blank otherwise (an estimated `nb()`, `betar()`, `scat()`, `ziP()`,
 #'     `ocat()`):
-#'     mgcv fixes their scale at 1.
+#'     mgcv fixes their scale at 1. For a tobit of `VGAM::vglm`, it is the
+#'     standard deviation of the latent outcome.
 #'     For `MASS::rlm` and `robustbase::lmrob`, it is the robust scale of
 #'     the residuals the fit estimated.
 #'     `"rmse"` is the root mean squared residual on the response scale,
@@ -538,7 +539,7 @@
 #' dispersion or precision parameter adds its row after the counts:
 #' `"theta"` for an NB2 fit, `"delta"` for an NB1 fit, `"phi"` for a beta
 #' fit with a constant precision, and `"sigma"` for a Gaussian
-#' `AER::tobit`. The row leaves the default as soon as a model of the table
+#' `AER::tobit` and for the `tobit()` family of `VGAM::vglm`. The row leaves the default as soon as a model of the table
 #' refuses it, as a `glmmTMB` fit with a `dispformula` beside a
 #' `glm.nb()`. Named in `show_fit_stats`, the token is refused for that
 #' table too: to show the parameter, put the model that has it in a table

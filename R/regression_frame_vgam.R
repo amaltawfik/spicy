@@ -294,19 +294,21 @@ logLik.spicy_vglm <- function(object, ...) {
   as.character(fit$s4@misc$ynames %||% fit$s4@extra$colnames.y)
 }
 
-# TRUE for a vglm fit of a named family, or of the kind `kind`. Without
-# `kind`, the fits with a pseudo-R-squared: one with penalized smooths has no
-# number of parameters to read its likelihood against.
-.is_named_vglm <- function(fit, kind = NULL) {
-  if (!inherits(fit, "spicy_vglm")) {
+# TRUE for a vglm fit of the kind `kind`.
+.is_named_vglm <- function(fit, kind) {
+  inherits(fit, "spicy_vglm") && identical(.vglm_model(fit)$kind, kind)
+}
+
+# TRUE for a vglm fit with a pseudo-R-squared: one of a named family. A fit
+# with penalized smooths has no number of parameters to read its likelihood
+# against, and the likelihood of a tobit, whose response is continuous,
+# depends on the unit of the response.
+.vglm_has_pseudo_r2 <- function(fit) {
+  if (!inherits(fit, "spicy_vglm") || .vglm_is_smooth(fit)) {
     return(FALSE)
   }
-  k <- .vglm_model(fit)$kind
-  if (is.null(kind)) {
-    k != "generic" && !.vglm_is_smooth(fit)
-  } else {
-    identical(k, kind)
-  }
+  m <- .vglm_model(fit)
+  m$kind != "generic" && m$family != "tobit"
 }
 
 # TRUE for a fit of one of these named families shown as such.
@@ -759,8 +761,7 @@ as_regression_frame.pvgam <- as_regression_frame.vglm
   ll <- stats::logLik(fit)
   dev <- stats::deviance(fit)
   pr2 <- if (
-    !identical(m$kind, "generic") &&
-      !.vglm_is_smooth(fit) &&
+    .vglm_has_pseudo_r2(fit) &&
       (.fit_stat_shown("pseudo_r2_mcfadden") ||
         .fit_stat_shown("pseudo_r2_nagelkerke"))
   ) {

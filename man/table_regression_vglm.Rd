@@ -66,8 +66,8 @@ note names them.}
 A \code{df} given as a number fills \code{"df"} where the tests are z tests.}
 \item{\code{show_fit_stats}}{The rows shown by default:
 \itemize{
-\item \code{vglm}: \code{"nobs"}, \code{"theta"} (negative binomial), \code{"phi"} (beta-binomial), \code{"pseudo_r2_mcfadden"} (named family), \code{"aic"}.
-\item \code{pvgam}: \code{"nobs"}, \code{"theta"} (negative binomial), \code{"phi"} (beta-binomial).
+\item \code{vglm}: \code{"nobs"}, \code{"theta"} (negative binomial), \code{"phi"} (beta-binomial), \code{"sigma"} (tobit), \code{"pseudo_r2_mcfadden"} (named family, not tobit), \code{"aic"}.
+\item \code{pvgam}: \code{"nobs"}, \code{"theta"} (negative binomial), \code{"phi"} (beta-binomial), \code{"sigma"} (tobit).
 }
 The other tokens are on \link{table_regression_tokens}.
 See \ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{Fit statistics}}.}
@@ -138,7 +138,8 @@ correlation \eqn{\rho}{rho} of \code{betabinomial()} is given as the precision
 \eqn{\phi = 1/\rho - 1}{phi = 1/rho - 1}, the \code{phi} row.
 
 \strong{Tobit} (\code{tobit()}; see \link{table_regression_tobit}). One row per
-coefficient, and the standard deviation as the \code{sigma} row on request.
+coefficient, and the standard deviation as the \code{sigma} row of the fit
+statistics.
 
 A family of this list whose second parameter depends on predictors, or
 whose constraints share an effect between some equations only, has
@@ -160,12 +161,14 @@ p-value (\code{laplace()}) have none in the table, with a warning.
 
 \if{html}{\out{<a id="sec-fit-statistics" style="scroll-margin-top: 5em"></a>}}
 By default the table shows
-\code{c("nobs", "aic")}, with \code{"theta"}, \code{"phi"} and
-\code{"pseudo_r2_mcfadden"} after \code{"nobs"} for the families that have them. The
+\code{c("nobs", "aic")}, with \code{"theta"}, \code{"phi"},
+\code{"sigma"} and \code{"pseudo_r2_mcfadden"} after \code{"nobs"} for the families that
+have them. The
 log-likelihood, AIC and BIC are those of VGAM. The BIC of a weighted fit takes the number of rows
 as sample size. McFadden's and Nagelkerke's pseudo-R-squared compare the
 fit with the model of its intercepts, and are given for the families of
-\ifelse{html}{\out{<a href="#sec-families-with-the-table-of-their-model">Families with the table of their model</a>}}{\emph{Families with the table of their model}}. A
+\ifelse{html}{\out{<a href="#sec-families-with-the-table-of-their-model">Families with the table of their model</a>}}{\emph{Families with the table of their model}} except
+\code{tobit()}, whose likelihood depends on the unit of the outcome. A
 \code{vgam()} fit with smooth terms has neither AIC nor BIC: VGAM counts every
 coefficient of the basis as a parameter, not the effective degrees of
 freedom. See \link{table_regression_tokens}.

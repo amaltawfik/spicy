@@ -357,7 +357,8 @@ family follows the glm rule; an extended family shows the square
 root of its scale only when the GAM estimates one (\code{tw()}), and is
 blank otherwise (an estimated \code{nb()}, \code{betar()}, \code{scat()}, \code{ziP()},
 \code{ocat()}):
-mgcv fixes their scale at 1.
+mgcv fixes their scale at 1. For a tobit of \code{VGAM::vglm}, it is the
+standard deviation of the latent outcome.
 For \code{MASS::rlm} and \code{robustbase::lmrob}, it is the robust scale of
 the residuals the fit estimated.
 \code{"rmse"} is the root mean squared residual on the response scale,
@@ -535,7 +536,7 @@ structure, Stata \code{xtgee}-header style). A model that estimates a
 dispersion or precision parameter adds its row after the counts:
 \code{"theta"} for an NB2 fit, \code{"delta"} for an NB1 fit, \code{"phi"} for a beta
 fit with a constant precision, and \code{"sigma"} for a Gaussian
-\code{AER::tobit}. The row leaves the default as soon as a model of the table
+\code{AER::tobit} and for the \code{tobit()} family of \code{VGAM::vglm}. The row leaves the default as soon as a model of the table
 refuses it, as a \code{glmmTMB} fit with a \code{dispformula} beside a
 \code{glm.nb()}. Named in \code{show_fit_stats}, the token is refused for that
 table too: to show the parameter, put the model that has it in a table
@@ -657,8 +658,8 @@ tokens need
 
 \strong{Vector generalized linear}
 \itemize{
-\item \code{vglm}. Default: \code{"nobs"}, \code{"theta"} (negative binomial), \code{"phi"} (beta-binomial), \code{"pseudo_r2_mcfadden"} (named family), \code{"aic"}. Available: \code{"nobs"}, \code{"weighted_nobs"} (weighted fit), \code{"pseudo_r2_mcfadden"} (named family), \code{"pseudo_r2_nagelkerke"} (named family), \code{"sigma"} (tobit), \code{"theta"} (negative binomial), \code{"alpha"} (negative binomial), \code{"phi"} (beta-binomial), \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"deviance"} (family with a deviance), \code{"log_lik"}.
-\item \code{pvgam}. Default: \code{"nobs"}, \code{"theta"} (negative binomial), \code{"phi"} (beta-binomial). Available: \code{"nobs"}, \code{"weighted_nobs"} (weighted fit), \code{"sigma"} (tobit), \code{"theta"} (negative binomial), \code{"alpha"} (negative binomial), \code{"phi"} (beta-binomial), \code{"deviance"} (family with a deviance), \code{"log_lik"}.
+\item \code{vglm}. Default: \code{"nobs"}, \code{"theta"} (negative binomial), \code{"phi"} (beta-binomial), \code{"sigma"} (tobit), \code{"pseudo_r2_mcfadden"} (named family, not tobit), \code{"aic"}. Available: \code{"nobs"}, \code{"weighted_nobs"} (weighted fit), \code{"pseudo_r2_mcfadden"} (named family, not tobit), \code{"pseudo_r2_nagelkerke"} (named family, not tobit), \code{"sigma"} (tobit), \code{"theta"} (negative binomial), \code{"alpha"} (negative binomial), \code{"phi"} (beta-binomial), \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"deviance"} (family with a deviance), \code{"log_lik"}.
+\item \code{pvgam}. Default: \code{"nobs"}, \code{"theta"} (negative binomial), \code{"phi"} (beta-binomial), \code{"sigma"} (tobit). Available: \code{"nobs"}, \code{"weighted_nobs"} (weighted fit), \code{"sigma"} (tobit), \code{"theta"} (negative binomial), \code{"alpha"} (negative binomial), \code{"phi"} (beta-binomial), \code{"deviance"} (family with a deviance), \code{"log_lik"}.
 }
 
 \strong{Nonlinear}

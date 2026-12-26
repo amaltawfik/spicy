@@ -2955,7 +2955,7 @@ table_regression <- function(
     any_multinom <- any(vapply(
       models,
       function(f) {
-        inherits(f, c("multinom", "mblogit")) || .is_named_vglm(f)
+        inherits(f, c("multinom", "mblogit")) || .vglm_has_pseudo_r2(f)
       },
       logical(1)
     ))

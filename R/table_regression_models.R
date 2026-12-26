@@ -1423,10 +1423,12 @@
   ),
   stanreg = "nobs, r2_bayes",
   vglm = paste(
-    "nobs, theta (negative binomial), phi (beta-binomial),",
-    "pseudo_r2_mcfadden (named family), aic"
+    "nobs, theta (negative binomial), phi (beta-binomial), sigma (tobit),",
+    "pseudo_r2_mcfadden (named family, not tobit), aic"
   ),
-  pvgam = "nobs, theta (negative binomial), phi (beta-binomial)",
+  pvgam = paste(
+    "nobs, theta (negative binomial), phi (beta-binomial), sigma (tobit)"
+  ),
   brmsfit = "nobs, r2_bayes"
 )
 
@@ -1580,7 +1582,8 @@
   stanreg = "nobs, r2_bayes, elpd_loo, looic, waic",
   vglm = paste(
     "nobs, weighted_nobs (weighted fit),",
-    "pseudo_r2_mcfadden (named family), pseudo_r2_nagelkerke (named family),",
+    "pseudo_r2_mcfadden (named family, not tobit),",
+    "pseudo_r2_nagelkerke (named family, not tobit),",
     "sigma (tobit), theta (negative binomial),",
     "alpha (negative binomial), phi (beta-binomial),",
     "aic, aicc, bic, deviance (family with a deviance), log_lik"
@@ -1600,7 +1603,7 @@
 # text holds for every class whose cell writes it. .reg_offers() reads
 # them.
 .REG_FIT_STATS_CONDITIONS <- list(
-  "named family" = function(fit) .is_named_vglm(fit),
+  "named family, not tobit" = function(fit) .vglm_has_pseudo_r2(fit),
   "tobit" = function(fit) .vglm_family_in(fit, "tobit"),
   "beta-binomial" = function(fit) .vglm_family_in(fit, "betabinomial"),
   "family with a deviance" = function(fit) {

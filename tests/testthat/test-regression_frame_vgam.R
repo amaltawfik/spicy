@@ -710,6 +710,22 @@ test_that("tobit() is AER::tobit()", {
   expect_equal(co$estimate, unname(want[, 1]), tolerance = 1e-3)
   expect_equal(co$std_error, unname(want[, 2]), tolerance = 0.03)
   expect_equal(fr$info$fit_stats$sigma, ref$scale, tolerance = 1e-3)
+  # Its fit statistics: n, sigma and AIC, no pseudo-R-squared.
+  fit_rows <- function(fit) {
+    rows <- vg_stub(table_regression(fit))
+    rows[seq(match("n", rows), match("AIC", rows))]
+  }
+  expect_length(fit_rows(ref), 3L)
+  expect_identical(fit_rows(vg_fit("tobit")), fit_rows(ref))
+  for (tk in c("pseudo_r2_mcfadden", "pseudo_r2_nagelkerke")) {
+    for (fit in list(ref, vg_fit("tobit"))) {
+      expect_error(
+        table_regression(fit, show_fit_stats = c("nobs", tk)),
+        "has no value for any model in the table",
+        class = "spicy_invalid_input"
+      )
+    }
+  }
   # The coefficients of the mean have no ratio.
   expect_warning(
     tbl <- table_regression(vg_fit("tobit"), exponentiate = TRUE),

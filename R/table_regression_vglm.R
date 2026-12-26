@@ -93,7 +93,8 @@
 #' \eqn{\phi = 1/\rho - 1}{phi = 1/rho - 1}, the `phi` row.
 #'
 #' **Tobit** (`tobit()`; see [table_regression_tobit]). One row per
-#' coefficient, and the standard deviation as the `sigma` row on request.
+#' coefficient, and the standard deviation as the `sigma` row of the fit
+#' statistics.
 #'
 #' A family of this list whose second parameter depends on predictors, or
 #' whose constraints share an effect between some equations only, has
@@ -111,12 +112,14 @@
 #' @section Fit statistics:
 #' `r spicy:::.sec_anchor("Fit statistics")`
 #' By default the table shows
-#' `r spicy:::.render_fit_stats_default("vglm")`, with `"theta"`, `"phi"` and
-#' `"pseudo_r2_mcfadden"` after `"nobs"` for the families that have them. The
+#' `r spicy:::.render_fit_stats_default("vglm")`, with `"theta"`, `"phi"`,
+#' `"sigma"` and `"pseudo_r2_mcfadden"` after `"nobs"` for the families that
+#' have them. The
 #' log-likelihood, AIC and BIC are those of VGAM. The BIC of a weighted fit takes the number of rows
 #' as sample size. McFadden's and Nagelkerke's pseudo-R-squared compare the
 #' fit with the model of its intercepts, and are given for the families of
-#' `r spicy:::.sec_link("Families with the table of their model")`. A
+#' `r spicy:::.sec_link("Families with the table of their model")` except
+#' `tobit()`, whose likelihood depends on the unit of the outcome. A
 #' `vgam()` fit with smooth terms has neither AIC nor BIC: VGAM counts every
 #' coefficient of the basis as a parameter, not the effective degrees of
 #' freedom. See [table_regression_tokens].
