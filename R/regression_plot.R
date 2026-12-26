@@ -1418,6 +1418,10 @@ autoplot.spicy_flextable <- .reg_plot_refuse
       expand = ggplot2::expansion(0)
     )
   })
+  # Names set over panels stand side by side.
+  names_width <- function(measure) {
+    if (panels) length(plots) * (measure(names_text, TRUE) + 0.5 * size) else 0
+  }
   facet <- .reg_plot_facet(
     ids,
     list(x = scales, y = y_scales),
@@ -1431,6 +1435,7 @@ autoplot.spicy_flextable <- .reg_plot_refuse
       )
     }),
     widths = function(measure) .reg_plot_widths(cols, heads, size, measure),
+    names_width = names_width,
     # The rule under the name of a model starts at its first column.
     spans = lapply(spans, function(s) {
       list(cols = s, from = gap[[s[[1L]]]] * size)
@@ -1564,12 +1569,14 @@ autoplot.spicy_flextable <- .reg_plot_refuse
       plot.caption.position = "plot",
       plot.margin = ggplot2::margin(4, 4, 4, 4)
     )
+  # The average width of a character, no device being open.
+  about <- function(text, bold) {
+    longest <- max(nchar(unlist(strsplit(text, "\n", fixed = TRUE))), 0L)
+    0.52 * size * longest
+  }
   attr(p, "spicy_size") <- .reg_plot_size(
-    # The average width of a character, no device being open.
-    .reg_plot_widths(cols, heads, size, function(text, bold) {
-      longest <- max(nchar(unlist(strsplit(text, "\n", fixed = TRUE))), 0L)
-      0.52 * size * longest
-    }),
+    .reg_plot_widths(cols, heads, size, about),
+    names_width(about),
     rows = sum(foot - top),
     blocks = length(blocks),
     plots = length(plots),
@@ -1599,19 +1606,37 @@ autoplot.spicy_flextable <- .reg_plot_refuse
   out
 }
 
-# The columns of text take their width first: say it when they leave less
-# than `need` points of the figure to the plot.
-.reg_plot_check_room <- function(text, need) {
+# The columns of text take their width first: say it when the figure is too
+# narrow for them (`text`), the names of the panels (`names`) and `need`
+# points of plot, or for the share `plot_width` leaves them. `values`: numbers
+# are printed.
+.reg_plot_check_room <- function(text, names, need, plot_width, values) {
   figure <- grid::convertWidth(grid::unit(1, "npc"), "pt", valueOnly = TRUE)
-  if (figure - text < need) {
+  wanted <- if (is.null(plot_width)) {
+    text + max(names, need)
+  } else {
+    max(text / (1 - plot_width), names / plot_width)
+  }
+  if (figure < wanted) {
+    remedies <- c(
+      "a smaller `font_size`",
+      if (values) "fewer `values`",
+      if (!is.null(plot_width) && text > figure * (1 - plot_width)) {
+        "a smaller `plot_width`"
+      },
+      if (names > need) "shorter names for the models"
+    )
     spicy_warn(
       c(
         sprintf(
-          "The text of the plot takes %.1f of the %.1f inches of the figure.",
-          text / 72.27,
+          "The figure is %.1f inches wide: its text does not fit beside the plot.",
           figure / 72.27
         ),
-        "i" = "Draw a wider figure (the attribute \"spicy_size\" of the plot suggests one), choose fewer `values` or a smaller `font_size`."
+        "i" = sprintf(
+          "Make it at least %.1f inches wide (the attribute \"spicy_size\" of the plot suggests a size), or choose %s.",
+          ceiling(10 * wanted / 72.27) / 10,
+          paste(remedies, collapse = " or ")
+        )
       ),
       class = "spicy_caveat"
     )
@@ -1620,13 +1645,13 @@ autoplot.spicy_flextable <- .reg_plot_refuse
 
 # The size a figure needs for its rows to stand as those of a table and its
 # text beside the plot, in inches.
-.reg_plot_size <- function(text, rows, blocks, plots, title, o) {
+.reg_plot_size <- function(text, names, rows, blocks, plots, title, o) {
   size <- o$font_size
   text <- sum(text)
   width <- if (is.null(o$plot_width)) {
-    text + size * (if (plots == 1L) 20 else 12 * plots)
+    text + max(names, size * (if (plots == 1L) 20 else 12 * plots))
   } else {
-    text / (1 - o$plot_width)
+    max(text / (1 - o$plot_width), names / o$plot_width)
   }
   height <- size * (.REG_PLOT_LINE * rows + 1.8 * blocks + 1.7 * title)
   # The margins, 4 points on each side.
@@ -1642,6 +1667,7 @@ autoplot.spicy_flextable <- .reg_plot_refuse
   heights,
   rules,
   widths,
+  names_width,
   spans,
   plot_width,
   size
@@ -1742,11 +1768,18 @@ autoplot.spicy_flextable <- .reg_plot_refuse
     set_panel_size = function(table, theme) {
       cells <- panel_cells(table)
       family <- ggplot2::calc_element("geom", theme)$family
-      w <- grid::unit(widths(.reg_plot_measure(size, family)), "pt")
+      measure <- .reg_plot_measure(size, family)
+      text <- widths(measure)
+      .reg_plot_check_room(
+        sum(text[!plots]),
+        names_width(measure),
+        6 * size * sum(plots),
+        plot_width,
+        values = any(grepl("^value", ids))
+      )
+      w <- grid::unit(text, "pt")
       if (is.null(plot_width)) {
         w[plots] <- grid::unit(1, "null")
-        text <- sum(grid::convertWidth(w[!plots], "pt", valueOnly = TRUE))
-        .reg_plot_check_room(text, 6 * size * sum(plots))
       } else {
         # The labels take what the plot leaves.
         w[plots] <- grid::unit(plot_width / sum(plots), "npc")

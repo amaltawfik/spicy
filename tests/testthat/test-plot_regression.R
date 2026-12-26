@@ -694,13 +694,64 @@ test_that("the size of the text, of the plot and of the figure", {
   withr::defer(grDevices::dev.off())
   expect_warning(
     ggplot2::ggplotGrob(p),
-    "of the 3.0 inches of the figure",
+    "The figure is 3.0 inches wide: its text does not fit",
     class = "spicy_caveat"
   )
-  g <- ggplot2::ggplotGrob(half)
+  # So does one whose plot takes a share that cuts the text.
+  expect_warning(
+    g <- ggplot2::ggplotGrob(half),
+    "fewer `values` or a smaller `plot_width`",
+    class = "spicy_caveat"
+  )
   cells <- g$layout[grepl("^panel", g$layout$name), ]
   widths <- as.character(g$widths[sort(cells$l)])
   expect_identical(widths[1:2], c("1null", "0.5npc"))
+})
+
+test_that("a figure of the width the warning asks for holds the text", {
+  skip_on_cran()
+  skip_if_not_installed("ggplot2")
+  d <- plot_data()
+  fit <- lm(wellbeing_score ~ age + sex, data = d)
+  names <- c("Unadjusted for anything", "Adjusted for tobacco use", "Fully")
+  short <- table_regression(list(fit, fit, fit), show_columns = c("b", "ci"))
+  long <- table_regression(
+    stats::setNames(list(fit, fit, fit), names),
+    show_columns = c("b", "ci")
+  )
+  plots <- list(
+    values = ggplot2::autoplot(short, values = TRUE),
+    share = ggplot2::autoplot(short, values = TRUE, plot_width = 0.4),
+    # The names of the models would run into one another.
+    names = ggplot2::autoplot(long, models = "panels"),
+    both = ggplot2::autoplot(long, models = "panels", plot_width = 0.4)
+  )
+  draw <- function(p, width) {
+    file <- withr::local_tempfile(fileext = ".pdf")
+    grDevices::pdf(file, width = width)
+    withr::defer(grDevices::dev.off())
+    ggplot2::ggplotGrob(p)
+  }
+  for (nm in names(plots)) {
+    warned <- expect_warning(draw(plots[[nm]], 3), class = "spicy_caveat")
+    message <- conditionMessage(warned)
+    expect_match(message, "font_size", fixed = TRUE)
+    expect_identical(
+      c(
+        values = grepl("fewer `values`", message, fixed = TRUE),
+        share = grepl("a smaller `plot_width`", message, fixed = TRUE),
+        names = grepl("shorter names", message, fixed = TRUE)
+      ),
+      c(
+        values = nm %in% c("values", "share"),
+        share = nm == "share",
+        names = nm %in% c("names", "both")
+      )
+    )
+    asked <- sub(".*at least ([0-9.]+) inches.*", "\\1", message)
+    expect_no_warning(draw(plots[[nm]], as.numeric(asked)))
+    expect_no_warning(draw(plots[[nm]], attr(plots[[nm]], "spicy_size")[[1L]]))
+  }
 })
 
 test_that("a whole theme leaves the plot readable", {
