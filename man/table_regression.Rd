@@ -686,8 +686,9 @@ rows of its variable or coefficient in every part of the table: the
 main block, the components (\code{Zero-inflation}, \code{Precision}), the
 non-proportional effects of an ordinal model, the linear predictors of
 a \code{vglm()} fit, the random slopes, the smooth terms. A grouping factor
-(\code{"id"}) names its random effects and its \code{Groups (id)} row. The name
-\code{tidy()} gives a row of these parts (\code{"Zero-inflation::sexMale"}) labels that row alone, and wins.
+(\code{"id"}) names its random effects, its \code{Groups (id)} row and its row
+among the \verb{Fixed effects}. The name \code{tidy()} gives a row of these parts
+(\code{"Zero-inflation::sexMale"}) labels that row alone, and wins.
 A name that matches nothing in the table warns (class
 \code{spicy_unknown_name}), with the list of its terms, and is left out, so
 one vector can still serve every table of a project. See

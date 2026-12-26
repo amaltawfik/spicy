@@ -1049,3 +1049,80 @@ test_that("a non-syntactic factor loses its backticks in the rows of a vglm", {
   rows <- fu_rows(table_regression(fit))
   expect_true(all(c("g 2b @ lo | mi", "g 2c @ mi | hi") %in% rows))
 })
+
+# ---- 17. The grouping factors of the models without random effects --------
+
+test_that("labels name the fixed effects a model absorbs", {
+  skip_on_cran()
+  skip_if_not_installed("fixest")
+  d <- fu_blocks_data()
+  d$`h 2` <- d$h
+  labs <- c(g = "Group", h = "Sex")
+  fit <- fixest::feols(z ~ x | g + h, data = d, notes = FALSE)
+  tb <- expect_no_warning(table_regression(fit, labels = labs))
+  rows <- fu_stub(tb)
+  at <- match("Fixed effects:", rows)
+  expect_identical(rows[at + 1:2], c("Group", "Sex"))
+  # The typed body the other engines read, whose keys stay the names.
+  body <- as_structured(tb)$body
+  expect_true(all(c("  Group", "  Sex") %in% body$Variable))
+  expect_true(all(c("g", "h") %in% body$.level))
+  # The fit statistics in the note.
+  tb <- expect_no_warning(
+    table_regression(fit, labels = labs, fit_stats_layout = "note")
+  )
+  expect_match(
+    gsub("\u00a0", " ", attr(tb, "note")),
+    "Fixed effects: Group, Sex;",
+    fixed = TRUE
+  )
+  # Combined effects, by their parts, and a non-syntactic name.
+  fit <- fixest::feols(z ~ x | g^h, data = d, notes = FALSE)
+  rows <- fu_stub(expect_no_warning(table_regression(fit, labels = labs)))
+  expect_true("Group^Sex" %in% rows)
+  fit <- fixest::feols(z ~ x | `h 2`, data = d, notes = FALSE)
+  expect_true("h 2" %in% fu_stub(table_regression(fit)))
+  rows <- fu_stub(expect_no_warning(
+    table_regression(fit, labels = c("h 2" = "Sex"))
+  ))
+  expect_true("Sex" %in% rows)
+  # The variable label of the data.
+  skip_if_not_installed("insight")
+  attr(d$g, "label") <- "Study group"
+  fit <- fixest::feols(z ~ x | g, data = d, notes = FALSE)
+  expect_true("Study group" %in% fu_stub(table_regression(fit, labels = TRUE)))
+})
+
+test_that("labels name the clusters a GEE counts", {
+  skip_on_cran()
+  skip_if_not_installed("geepack")
+  d <- fu_blocks_data()
+  d$id <- rep(1:40, each = 10L)
+  fit <- geepack::geeglm(z ~ x, id = id, data = d)
+  tb <- expect_no_warning_except_deprecated(
+    table_regression(fit, labels = c(id = "Person"))
+  )
+  expect_true("Groups (Person)" %in% fu_stub(tb))
+  expect_true("n.groups.id" %in% names(broom::glance(tb)))
+  skip_if_not_installed("insight")
+  attr(d$id, "label") <- "Respondent"
+  fit <- geepack::geeglm(z ~ x, id = id, data = d)
+  rows <- fu_stub(table_regression(fit, labels = TRUE))
+  expect_true("Groups (Respondent)" %in% rows)
+})
+
+test_that("labels name the subjects a repeated-measures model counts", {
+  skip_on_cran()
+  skip_if_not_installed("mmrm")
+  d <- data.frame(
+    visit = factor(rep(1:4, 40L)),
+    id = factor(rep(1:40, each = 4L)),
+    x = fu_blocks_data()$x[1:160]
+  )
+  d$y <- d$x + fu_blocks_data()$z[1:160]
+  fit <- mmrm::mmrm(y ~ x + us(visit | id), data = d)
+  rows <- fu_stub(expect_no_warning(
+    table_regression(fit, labels = c(id = "Patient"))
+  ))
+  expect_true("Groups (Patient)" %in% rows)
+})

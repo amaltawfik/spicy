@@ -1214,6 +1214,7 @@ capitalize_first <- function(s) {
     for (tk in show_fit_stats) {
       if (identical(tk, "fixed_effects")) {
         fv <- (aligned$fixef_by_model %||% list())[[m_id]]
+        fv <- vapply(fv, .reg_group_label, character(1), labels = labels)
         if (length(fv)) {
           items <- c(
             items,

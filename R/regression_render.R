@@ -2864,7 +2864,15 @@ resolve_label <- function(term, labels) {
   user <- .reg_ticked(user)
   # One map per model (frames and models are parallel), read only on the
   # attribute base.
-  maps <- if (attr_base) lapply(models, .reg_model_var_labels)
+  maps <- if (attr_base) {
+    Map(
+      function(fit, frame) {
+        .reg_model_var_labels(fit, .reg_group_parts(.reg_group_names(frame)))
+      },
+      models,
+      frames
+    )
+  }
   outcomes <- vapply(
     seq_along(frames),
     function(i) {
@@ -3029,18 +3037,33 @@ resolve_label <- function(term, labels) {
   out
 }
 
-# A grouping factor of random effects as the table shows it, there and in
-# the "Groups (id)" rows: its label, or those of the factors a nested one
-# crosses ("school:class").
+# A grouping factor as the table shows it, in the random effects, the
+# "Groups (id)" rows and the fixed effects: its label, or those of the
+# factors a nested or combined one crosses ("school:class", "id^year").
 .reg_group_label <- function(group, labels) {
   if (group %in% names(labels)) {
     return(labels[[group]])
   }
-  parts <- strsplit(group, ":", fixed = TRUE)[[1L]]
-  paste(
-    vapply(parts, resolve_label, character(1), labels = labels),
-    collapse = ":"
-  )
+  parts <- .reg_group_parts(group)
+  if (!any(parts %in% names(labels))) {
+    return(.reg_untick(group))
+  }
+  shown <- vapply(parts, .reg_factor_display, character(1), labels = labels)
+  regmatches(group, gregexpr("[:^]", group), invert = TRUE) <- list(shown)
+  group
+}
+
+.reg_group_parts <- function(group) {
+  unlist(strsplit(as.character(group), "[:^]"))
+}
+
+# The names of the grouping factors of a model: those its groups are
+# counted by and those of the fixed effects it absorbs.
+.reg_group_names <- function(frame) {
+  unique(c(
+    names(frame$info$n_groups),
+    frame$info$extras$fixef_intercept
+  ))
 }
 
 # The names `labels` can give these rows. The variables of an interaction
@@ -3056,9 +3079,7 @@ resolve_label <- function(term, labels) {
   crossed <- lapply(unlist(unname(comps), recursive = FALSE), function(q) {
     lapply(q$parts, `[`, c("var", "key"))
   })
-  groups <- if (NROW(frame$info$random_effects$variance_components) > 0L) {
-    names(frame$info$n_groups)
-  }
+  groups <- .reg_group_names(frame)
   c(
     r$term,
     r$name,
@@ -3067,7 +3088,7 @@ resolve_label <- function(term, labels) {
     .reg_name_vars(parts, p$lev),
     crossed,
     groups,
-    unlist(strsplit(as.character(groups), ":", fixed = TRUE))
+    .reg_group_parts(groups)
   )
 }
 
@@ -3195,15 +3216,16 @@ resolve_label <- function(term, labels) {
 # `data` of the fit's call. model.frame() rebuilds a factor from its
 # levels and drops its attributes (coxph, survreg), and some classes keep
 # no model frame a label can be read off (nlme, fixest, geepack). Silent
-# throughout: a variable no source labels keeps its name.
-.reg_model_var_labels <- function(fit) {
+# throughout: a variable no source labels keeps its name. `groups`: the
+# grouping factors of the fit, which its model frame may not hold.
+.reg_model_var_labels <- function(fit, groups = character(0)) {
   if (inherits(fit, "spicy_screen")) {
     return(.reg_union_labels(lapply(fit$fits, .reg_model_var_labels)))
   }
   mf <- tryCatch(stats::model.frame(fit), error = function(e) NULL)
   if (is.data.frame(mf)) {
     found <- .reg_data_var_labels(mf)
-    vars <- .reg_bare_var(names(mf))
+    vars <- .reg_bare_var(c(names(mf), groups))
     wanted <- setdiff(vars[!is.na(vars)], names(found))
     if (length(wanted) == 0L) {
       return(found)
@@ -3666,7 +3688,7 @@ build_fit_stats_rows <- function(
       }
       rows <- push_row(rows, blank_cells(.reg_fe_block_header()))
       for (fct in fe$factors) {
-        cells <- blank_cells(paste0("  ", fct))
+        cells <- blank_cells(paste0("  ", .reg_group_label(fct, labels)))
         for (m_id in model_ids) {
           target_col <- first_col_per_model[[m_id]]
           if (is.na(target_col)) {

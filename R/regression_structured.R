@@ -2045,7 +2045,7 @@ build_structured_body <- function(
       )
       for (fct in fe$factors) {
         row <- empty_row
-        row$Variable <- paste0("  ", fct)
+        row$Variable <- paste0("  ", .reg_group_label(fct, labels))
         col_overrides <- list()
         for (m_id in model_ids) {
           target_col <- first_struct_col_per_model[[m_id]]
