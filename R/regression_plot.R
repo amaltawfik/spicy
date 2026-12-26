@@ -412,12 +412,25 @@ autoplot.spicy_regression_table <- function(
   layout <- spicy_match_arg(layout)
   models <- spicy_match_arg(models)
   x <- attr(object, "spicy_plot", exact = TRUE)
+  struct <- attr(object, "structured", exact = TRUE)
   if (is.null(x)) {
+    has_column <- any(vapply(
+      struct$col_meta,
+      function(m) isTRUE(m$token %in% .REG_PLOT_TOKENS),
+      logical(1)
+    ))
     spicy_abort(
-      c(
-        "The table has no estimate to plot.",
-        "i" = "Build it with an estimate in `show_columns`: \"b\", \"beta\" or \"ame\"."
-      ),
+      if (has_column) {
+        c(
+          "The table has no coefficient to plot.",
+          "i" = "Its thresholds, random effects and other parts stay in the table."
+        )
+      } else {
+        c(
+          "The table has no estimate to plot.",
+          "i" = "Build it with an estimate in `show_columns`: \"b\", \"beta\" or \"ame\"."
+        )
+      },
       class = "spicy_invalid_input"
     )
   }
@@ -441,7 +454,7 @@ autoplot.spicy_regression_table <- function(
   .reg_plot_build(
     d,
     x,
-    attr(object, "structured", exact = TRUE),
+    struct,
     list(
       values = values,
       layout = layout,

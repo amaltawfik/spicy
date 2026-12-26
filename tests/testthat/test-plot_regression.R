@@ -1021,6 +1021,24 @@ test_that("plot() draws the plot and returns it invisibly", {
   )
 })
 
+test_that("a table without coefficient is refused for that reason", {
+  skip_on_cran()
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("MASS")
+  d <- plot_data()
+  d$level <- factor(d$education, ordered = TRUE)
+  # The thresholds alone, under a column of estimates.
+  tab <- table_regression(MASS::polr(level ~ 1, data = d, Hess = TRUE))
+  expect_true("B" %in% names(tab))
+  for (int in c(FALSE, TRUE)) {
+    expect_error(
+      ggplot2::autoplot(tab, intercept = int),
+      "The table has no coefficient to plot",
+      class = "spicy_invalid_input"
+    )
+  }
+})
+
 test_that("what cannot be plotted is refused", {
   skip_on_cran()
   skip_if_not_installed("ggplot2")
