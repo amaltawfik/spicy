@@ -204,6 +204,11 @@ test_that("each linear predictor has its rows, under the name VGAM gives it", {
   expect_true(all(c("mean:", "loglink(sd):") %in% shown))
   expect_lt(match("mean:", shown), match("loglink(sd):", shown))
   expect_match(vg_note(tbl), "Family: uninormal.", fixed = TRUE)
+  expect_match(
+    vg_note(tbl),
+    "Std. errors: classical (Fisher information).",
+    fixed = TRUE
+  )
   expect_match(vg_note(tbl), "grouped by linear predictor", fixed = TRUE)
 
   # One linear predictor: no group, and the note names it.
@@ -1022,6 +1027,13 @@ test_that("vgam() with sm.os(): the smooth terms of its summary()", {
     td$estimate[td$term == "gb"],
     s@coef3["gb", "Estimate"],
     tolerance = 1e-10
+  )
+  # The standard errors are those of the penalized information, the
+  # posterior covariance under which mgcv names them.
+  expect_match(
+    vg_note(tbl),
+    "Std. errors: Bayesian (posterior covariance).",
+    fixed = TRUE
   )
   st <- vg_frame(fit)$info$extras$smooth_terms
   expect_equal(st$edf, unname(s@post$s.table[, "edf"]), tolerance = 1e-10)

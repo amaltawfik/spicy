@@ -799,7 +799,16 @@ as_regression_frame.pvgam <- as_regression_frame.vglm
     random_effects = empty_random_effects(),
     fit_stats = fit_stats,
     vcov_kind = "model",
-    vcov_label = vcov_label %||% spicy_str("note_vcov_classical_model"),
+    # The inverse of the expected information; with penalized smooths, of
+    # the information plus the penalty, the covariance of mgcv::gam().
+    vcov_label = vcov_label %||%
+      spicy_str(
+        if (.vglm_is_smooth(fit)) {
+          "note_vcov_bayesian_mgcv"
+        } else {
+          "note_vcov_classical_glm"
+        }
+      ),
     ci_level = as.numeric(ci_level),
     ci_method = ci_method %||% "wald",
     supports = list(
