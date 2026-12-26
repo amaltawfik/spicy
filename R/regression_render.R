@@ -2996,12 +2996,20 @@ resolve_label <- function(term, labels) {
   out
 }
 
-# The names `labels` can give these rows.
+# The names `labels` can give these rows. The variables of an interaction
+# of a component are read off its terms.
 .reg_subordinate_keys <- function(frame) {
   r <- .reg_component_rows(frame)
   p <- .reg_phrase_rows(frame)
   parts <- unlist(p$rows$parts)
-  c(r$term, r$name, r$var, parts, .reg_name_vars(parts, p$lev))
+  comps <- tryCatch(
+    .reg_interaction_component_parts(attr(frame, "fit")),
+    error = function(e) NULL
+  )
+  crossed <- lapply(unlist(unname(comps), recursive = FALSE), function(q) {
+    lapply(q$parts, `[`, c("var", "key"))
+  })
+  c(r$term, r$name, r$var, parts, .reg_name_vars(parts, p$lev), crossed)
 }
 
 # Their labels: that of the variable, then that of the coefficient.

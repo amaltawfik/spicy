@@ -633,3 +633,20 @@ test_that("labels reach the interactions of the nominal and scale effects", {
     c("Age @ lo | mi", "Group: b:1 @ lo | mi", "x:gb:1 @ lo | mi") %in% rows
   ))
 })
+
+test_that("labels name a variable of a component's interaction alone", {
+  skip_on_cran()
+  skip_if_not_installed("pscl")
+  d <- fu_blocks_data()
+  fit <- pscl::zeroinfl(y ~ x | z:g, data = d)
+  labs <- c(z = "Income", g = "Group", gb = "Beta")
+  rows <- fu_rows(expect_no_warning(table_regression(fit, labels = labs)))
+  expect_true(all(
+    c("Income \u00d7 Group: a", "Income \u00d7 Group: Beta") %in% rows
+  ))
+  # A variable of the data the component does not hold still warns.
+  expect_warning(
+    table_regression(fit, labels = c(h = "Sex")),
+    class = "spicy_unknown_name"
+  )
+})
