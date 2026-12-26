@@ -1473,23 +1473,27 @@ output may still change.
   term (`"age:wc"`). A name that matches nothing warns.
 
 * `labels` names a variable in every block of the table: the rows of a
-  model component, such as the zero-inflation part, the
-  non-proportional effects of an ordinal model, the random slopes and
-  the coefficients of an `mlogit()` model. It named the rows of the
-  main block only. A variable found only in an interaction of a
-  component no longer warns as unknown.
+  model component, such as the zero-inflation part, and its reference
+  levels, the non-proportional effects of an ordinal model, the random
+  slopes and their grouping factor, the coefficients of an `mlogit()`
+  model. It named the rows of the main block only. A variable or a
+  factor level found only in an interaction no longer warns as unknown.
 
 * With `factor_layout = "flat"`, the rows of a model component name
-  their part (`Zero-inflation: (Intercept)`). They read as rows of the
-  main block, and the name of a reference level ran into that of the
-  component.
+  their part and write their levels as the main block does
+  (`Zero-inflation: femWomen`). They read as rows of the main block,
+  and the name of a reference level ran into that of the component.
+
+* `reference_style = "annotation"` names the reference level of every
+  factor of a model component. It named that of the first one.
 
 * `tidy()` gives the standardized rows the `test_type` of their
   coefficient. It was `NA`.
 
 * With `exponentiate = TRUE`, the column of the standardized
   coefficients is headed `exp(β)`. It holds exponentiated values and
-  was headed `β`. The column of `output = "data.frame"` is renamed too.
+  was headed `β`. The column of `output = "data.frame"` is renamed too,
+  and the note of a table without a `B` column says `exp(β)`.
 
 * A transformed term such as `I(x^2)` takes one row in a table of an
   `lm()` and a `brm()` model. Each model had its own row.
@@ -1561,6 +1565,10 @@ output may still change.
 * A `clm()` model with every predictor in `nominal` shows its
   non-proportional effects. The table had no coefficient row.
 
+* The title of a `clm()` model says non-proportional odds when every
+  effect is in `nominal`, and proportional odds under `nominal = ~1`.
+  Both said partial proportional odds.
+
 * The note of a `clm()` model with `nominal` terms says how to read its
   non-proportional effects: they act on the thresholds, and a positive
   one makes the lower categories more likely.
@@ -1570,6 +1578,9 @@ output may still change.
   non-proportional and scale effects of a `clm()` model. When
   `confint()` fails and the intervals fall back to Wald, the note says
   Wald.
+
+* Under `re_ci = "profile"`, the note no longer announces profile
+  intervals for the random effects when none could be computed.
 
 * A `polr()`, `clm()`, or `clmm()` model whose weights sum to its number
   of rows shows that number as its n. When the sum fell short by a
