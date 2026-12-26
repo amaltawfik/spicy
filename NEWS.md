@@ -278,9 +278,11 @@ effects.
 * A predictor that enters the model only through a threshold, as in
   `I(x <= 120)`, `cut(x, 3)`, or `findInterval()`, has no AME row under
   `ame_type = "slope"`: the prediction jumps there, and an average slope
-  does not summarize a jump. A predictor that also enters the model
-  another way keeps an empty AME, with a note and a warning.
-  `ame_type = "unit"` gives the effect of one more unit.
+  does not summarize a jump. A warning and the note name the predictor.
+  One that also enters the model another way keeps an empty AME, with
+  the same note and warning. A predictor with two values other than 0
+  and 1 follows the same rule: its AME was 0. `ame_type = "unit"` gives
+  the effect of one more unit.
 
 * The AME of a `dynlm()` model whose lags or differences (`L()`, `d()`)
   drop rows of the series are not computed: the effects would be
@@ -375,6 +377,12 @@ effects.
 * `as_structured()` reads contract version 5, which adds the row roles
   `"added"`, `"below_se"`, and `"below_ci"`, and refuses a view built by
   an older spicy.
+
+* A regression table whose rows were cut or reordered with `[`, as in
+  `tbl[1:3, ]`, is refused by `tidy()`, `as.data.frame()`,
+  `as_tibble()`, `as_structured()`, and `inline()`. `tidy()` and
+  `as.data.frame()` answered for the whole table. Filter the output of
+  `tidy()` instead.
 
 ### Titles, notes, and headers
 
@@ -1098,7 +1106,15 @@ output may still change.
     over the new data.
   * They also stay empty when the data of the model are no longer found
     and a predictor enters it only through a term such as `I(abs(x))` or
-    `I(x == 1)`. The AME were computed on the values of the term.
+    `I(x == 1)`. The AME were computed on the values of the term. So was
+    the AME of `x` in `y ~ x + I(x > 2)`, which is now empty too.
+  * When the data of a fit are not all found again, the AME are computed
+    on its model frame, with one warning per table that says so.
+  * A model whose formula reads a column out of a data frame, as
+    `lm(d$y ~ d$x)`, has no AME, and the warning gives the reason. They
+    were shown as 0.
+  * A character predictor held in a term such as
+    `I(g %in% c("a", "b"))` has one AME row per level.
   * A model fitted inside a function: the AME are averaged over the
     rows of the fit. Those of an `ivreg()`, `iv_robust()`, `zeroinfl()`,
     or `hurdle()` model were averaged over a data frame of the same
@@ -1123,8 +1139,9 @@ output may still change.
     whose factor has a level without observations, and `clm(nominal = )`
     those of its nominal predictors.
   * `lm()` under a cluster-robust `vcov`: the Satterthwaite degrees of
-    freedom hold whatever the formula (`I()`, `poly()`, splines), and
-    for `"ame_p"` or `"ame_ci"` shown without `"ame"`.
+    freedom hold whatever the formula (`I()`, `poly()`, splines, a
+    constant kept outside the data), and for `"ame_p"` or `"ame_ci"`
+    shown without `"ame"`.
   * `lrm()`, `ols()`, and `Glm()` under `vcov = "CR0"`: the AME take the
     cluster-robust standard errors of their coefficients, and a
     `robcov()` or `bootcov()` fit starts from its model-based variance.
@@ -1433,8 +1450,9 @@ output may still change.
   `vcov = "CR2"` with a `cluster` name for its length.
 
 * `table_regression()` no longer fails on `se_type = "none"` under
-  estimatr 2.1.0, or on a formula `cluster` when the fit used `subset`
-  or a `coxph()` dropped incomplete rows.
+  estimatr 2.1.0, or on a formula `cluster` when the fit used `subset`,
+  a `coxph()` dropped incomplete rows, or the model was fitted inside
+  `with()` with a constant kept outside the data.
 
 * A `cluster` vector with one value per row of the data is matched to
   the rows the model kept when it dropped rows with missing values. It
@@ -1467,6 +1485,10 @@ output may still change.
 
 * The bootstrap and the jackknife no longer warn that the cluster vector
   is ignored when it is used.
+
+* A `clm()` model with `scale` or `nominal` terms that refuses a `vcov`
+  gives the reason of that value. Every refusal named the missing
+  sandwich estimator.
 
 * A `polr()`, `clm()`, or `clmm()` model whose weights sum to its number
   of rows shows that number as its n. When the sum fell short by a
