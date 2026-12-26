@@ -537,7 +537,7 @@ build_regression_footer_from_frames <- function(
       ),
       if (coef_note && !thresholds_as_rows) thresholds,
       # Said only when a column shows an exponentiated value.
-      if (coef_note && any(c("b", "se", "ci") %in% show_columns)) {
+      if (coef_note && any(c("b", "beta", "se", "ci") %in% show_columns)) {
         build_exponentiate_footer_block_from_frames(
           model_frames,
           show_columns,
@@ -5566,6 +5566,22 @@ build_exponentiate_footer_block_from_frames <- function(
     function(f) isTRUE(f$info$extras$exp_applied),
     logical(1)
   )
+  # Without a `b` column the coefficients shown are the standardized ones,
+  # exponentiated in every model but a Bayesian one.
+  beta_shown <- !"b" %in% show_columns && "beta" %in% show_columns
+  if (beta_shown) {
+    exp_beta <- vapply(
+      frames,
+      function(f) {
+        any(f$coefs$exponentiated & f$coefs$estimate_type %in% "beta")
+      },
+      logical(1)
+    )
+    beta_shown <- any(exp_beta)
+    if (!any(c("se", "ci") %in% show_columns)) {
+      applied <- applied & exp_beta
+    }
+  }
   if (!any(applied)) {
     return(NULL)
   }
@@ -5672,8 +5688,14 @@ build_exponentiate_footer_block_from_frames <- function(
     ""
   }
 
-  single <- length(hdrs) == 1L
-  shown <- if (single) hdrs[1L] else paste(hdrs, collapse = " / ")
+  single <- length(hdrs) == 1L || (beta_shown && !se_shown)
+  shown <- if (!beta_shown) {
+    paste(hdrs, collapse = " / ")
+  } else if ("beta" %in% relabeled) {
+    column_labels[["beta"]]
+  } else {
+    spicy_str("header_exp_beta")
+  }
   key <- if (se_shown && single) {
     if (ci_shown) "note_exp_with_se_single" else "note_exp_with_se_single_no_ci"
   } else if (se_shown) {

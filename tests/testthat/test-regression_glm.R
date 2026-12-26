@@ -3786,3 +3786,59 @@ test_that("the exponentiated standardized coefficients are headed exp(beta)", {
     c("LM: \u03b2", "Logit: exp(\u03b2)") %in% names(as.data.frame(tab))
   ))
 })
+
+test_that("the note names exp(beta) where the table shows no OR column", {
+  skip_on_cran()
+  fit <- glm(vs ~ mpg + am, data = mtcars, family = binomial)
+  note <- function(models, show_columns, ...) {
+    attr(
+      table_regression(
+        models,
+        standardized = "refit",
+        exponentiate = TRUE,
+        show_columns = show_columns,
+        ...
+      ),
+      "note"
+    )
+  }
+  said <- "Coefficients exponentiated and displayed as exp(\u03b2)"
+  expect_match(note(fit, c("beta", "p")), paste0(said, "."), fixed = TRUE)
+  out <- note(fit, c("beta", "se", "ci"))
+  expect_match(out, paste0(said, "; SE on the OR scale"), fixed = TRUE)
+  expect_no_match(out, "displayed as OR", fixed = TRUE)
+  expect_match(note(fit, c("b", "beta")), "displayed as OR", fixed = TRUE)
+  # A header of the user names the column.
+  expect_match(
+    note(fit, "beta", column_labels = c(beta = "Std. OR")),
+    "displayed as Std. OR.",
+    fixed = TRUE
+  )
+  # Two families, one header; a linear model is not exponentiated.
+  pois <- glm(carb ~ mpg, data = mtcars, family = poisson)
+  expect_match(note(list(fit, pois), "beta"), paste0(said, "."), fixed = TRUE)
+  expect_match(
+    note(list(lm(mpg ~ wt, data = mtcars), fit), "beta"),
+    paste0(
+      "Model 2: coefficients exponentiated and displayed as exp(\u03b2)."
+    ),
+    fixed = TRUE
+  )
+})
+
+test_that("betas left on the link scale are not said to be exponentiated", {
+  skip_on_cran()
+  fr <- function(exponentiated) {
+    list(
+      info = list(extras = list(exp_applied = TRUE, exp_header = "OR")),
+      coefs = data.frame(
+        estimate_type = c("B", "beta"),
+        exponentiated = c(TRUE, exponentiated)
+      )
+    )
+  }
+  note <- spicy:::build_exponentiate_footer_block_from_frames
+  expect_null(note(list(fr(FALSE)), c("beta", "p")))
+  expect_match(note(list(fr(FALSE)), c("beta", "ci")), "displayed as OR")
+  expect_match(note(list(fr(TRUE)), "beta"), "displayed as exp(", fixed = TRUE)
+})
