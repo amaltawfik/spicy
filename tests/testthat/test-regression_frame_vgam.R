@@ -1075,6 +1075,18 @@ test_that("the classes that inherit from vglm are refused by name", {
     VGAM::vgam(pois ~ s(x) + g, VGAM::poissonff, vg_d),
     "Use `sm.os()` or `sm.ps()` in place of `s()`"
   )
+  # Without a smooth term vgam() reads, prefix included: the vglm() fit.
+  for (f in list(pois ~ x + g, pois ~ VGAM::sm.ps(x) + g, pois ~ VGAM::s(x))) {
+    fit <- VGAM::vgam(f, VGAM::poissonff, vg_d)
+    refused(fit, "it is the fit `vglm()` gives.")
+    refused(fit, "without the `VGAM::` prefix, which `vgam()` does not read.")
+    # At the tolerance of the iterations, whose criterion differs.
+    expect_equal(
+      VGAM::coef(fit),
+      VGAM::coef(VGAM::vglm(f, VGAM::poissonff, vg_d)),
+      tolerance = 1e-4
+    )
+  }
   refused(
     suppressWarnings(VGAM::rrvglm(g ~ x + norm + z, VGAM::multinomial, vg_d)),
     "Fit the full-rank model with `VGAM::vglm()`"

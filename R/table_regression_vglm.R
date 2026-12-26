@@ -136,6 +136,8 @@
 #'   \item Fits on multiply imputed data.
 #'   \item `vgam()` with `s()` terms, whose `summary()` gives no standard
 #'     error for the parametric coefficients. Use `sm.os()` or `sm.ps()`.
+#'     A `vgam()` fit without a smooth term is the fit `vglm()` gives, and
+#'     a smooth written with the `VGAM::` prefix is not read as one.
 #'   \item `rrvglm()`: its coefficients are products of two estimated
 #'     matrices, and `summary()` gives no standard error for each effect.
 #'   \item `rcim()` and `grc()`, whose predictors are the rows and columns

@@ -187,6 +187,8 @@ over the linear predictors, several per observation.
 \item Fits on multiply imputed data.
 \item \code{vgam()} with \code{s()} terms, whose \code{summary()} gives no standard
 error for the parametric coefficients. Use \code{sm.os()} or \code{sm.ps()}.
+A \code{vgam()} fit without a smooth term is the fit \code{vglm()} gives, and
+a smooth written with the \verb{VGAM::} prefix is not read as one.
 \item \code{rrvglm()}: its coefficients are products of two estimated
 matrices, and \code{summary()} gives no standard error for each effect.
 \item \code{rcim()} and \code{grc()}, whose predictors are the rows and columns

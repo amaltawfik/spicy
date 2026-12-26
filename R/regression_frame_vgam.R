@@ -1017,6 +1017,19 @@ as_regression_frame.pvgam <- as_regression_frame.vglm
       ),
       "Fit the full-rank model with `VGAM::vglm()`, which is supported."
     )
+  } else if (is_a("vgam") && length(fit@nl.df) == 0L) {
+    # No s() term: vgam() ran the iterations of vglm().
+    c(
+      paste0(
+        "This `vgam()` fit has no smooth term that `vgam()` recognizes: it ",
+        "is the fit `vglm()` gives."
+      ),
+      paste0(
+        "Fit it with `VGAM::vglm()`, which is supported. A smooth is written ",
+        "`sm.os()` or `sm.ps()` without the `VGAM::` prefix, which `vgam()` ",
+        "does not read."
+      )
+    )
   } else if (is_a("vgam")) {
     c(
       paste0(
