@@ -2650,8 +2650,17 @@ format_term_label <- function(
       return(paste0("  ", lbl, ref_sep, reference_label))
     }
     # Flat: no factor header \u2192 render as <var><level> (matching the
-    # coef-name convention used for non-reference dummies).
+    # coef-name convention used for non-reference dummies). A row of a
+    # component or of a linear predictor is named as its other levels.
     ft <- term_row$factor_term
+    if (startsWith(term, paste0(ft, "::"))) {
+      lvl <- .reg_component_level_display(lvl, ft)
+      lbl <- resolve_label(term, labels)
+      if (identical(lbl, term) && .reg_is_block(ft)) {
+        lbl <- lvl
+      }
+      return(paste0(lbl, ref_sep, reference_label))
+    }
     flat_key <- if (!is.na(ft) && nzchar(ft)) paste0(ft, lvl) else lvl
     flat_lbl <- resolve_label(flat_key, labels)
     if (identical(flat_lbl, flat_key) && !is.na(ft) && nzchar(ft)) {

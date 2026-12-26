@@ -514,3 +514,15 @@ test_that("labels reach the nominal and scale effects of a clm", {
   ))
   expect_true(all(c("Beta, low", "Beta @ mi | hi", "gc @ lo | mi") %in% rows))
 })
+
+test_that("a flat table names the reference level of a component as its others", {
+  skip_on_cran()
+  skip_if_not_installed("pscl")
+  fit <- pscl::zeroinfl(y ~ x | g, data = fu_blocks_data())
+  rows <- fu_rows(table_regression(fit, factor_layout = "flat"))
+  expect_true(all(c("g: a (ref.)", "g: b") %in% rows))
+  rows <- fu_rows(
+    table_regression(fit, factor_layout = "flat", labels = c(g = "Group"))
+  )
+  expect_true(all(c("Group: a (ref.)", "Group: b") %in% rows))
+})
