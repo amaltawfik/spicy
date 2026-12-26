@@ -1209,3 +1209,38 @@ test_that("a label reaches the trends of an ordered factor in a clm", {
   )))
   expect_true(all(c("Dose: .L", "Dose: .Q") %in% rows))
 })
+
+# ---- 19. The reference note of a multinomial model beside another ---------
+
+test_that("the reference note names a factor of a multinomial model once", {
+  skip_on_cran()
+  skip_if_not_installed("nnet")
+  d <- fu_blocks_data()
+  d2 <- d
+  d2$h <- stats::relevel(d$h, "v")
+  refs <- function(...) {
+    tb <- table_regression(
+      list(...),
+      reference_style = "footer",
+      labels = c(h = "Sex")
+    )
+    note <- gsub("\u00a0", " ", attr(tb, "note"))
+    sub("^.*(Reference categories: [^.]*[.]).*$", "\\1", note)
+  }
+  m <- nnet::multinom(g ~ x + h, data = d, trace = FALSE)
+  m2 <- nnet::multinom(g ~ x + h, data = d2, trace = FALSE)
+  one <- stats::glm(o == "lo" ~ h, stats::binomial(), data = d)
+  other <- stats::glm(o == "lo" ~ h, stats::binomial(), data = d2)
+  expect_identical(refs(m), "Reference categories: Sex = u.")
+  expect_identical(refs(m, one), "Reference categories: Sex = u.")
+  expect_identical(refs(one, m), "Reference categories: Sex = u.")
+  two <- "Reference categories: Sex = u (Model 1), v (Model 2)."
+  expect_identical(refs(m, m2), two)
+  expect_identical(refs(m, other), two)
+  skip_if_not_installed("mclogit")
+  b <- mclogit::mblogit(g ~ x + h, data = d, trace = FALSE)
+  expect_identical(refs(b, one), "Reference categories: Sex = u.")
+  skip_if_not_installed("VGAM", "1.1-15")
+  v <- VGAM::vglm(g ~ x + h, VGAM::multinomial(), data = d)
+  expect_identical(refs(v, m), "Reference categories: Sex = u.")
+})

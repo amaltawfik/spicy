@@ -6592,6 +6592,7 @@ build_reference_categories_footer_block_from_frames <- function(
   }
   pairs <- character(0)
   seen <- character(0)
+  frames <- lapply(frames, .reg_bare_outcome_rows)
   ref_mixed <- .reg_ref_mixed_factors_from_frames(frames)
   for (f in frames) {
     coefs <- f$coefs
@@ -6651,6 +6652,23 @@ build_reference_categories_footer_block_from_frames <- function(
     "note_reference_categories",
     paste(pairs, collapse = spicy_str("note_reference_categories_sep"))
   )
+}
+
+
+# A frame whose rows give one coefficient per outcome category ("b: Men",
+# of the term "b: sexMen") with the names they share across categories: a
+# factor has one reference in all of them, which a note says once.
+.reg_bare_outcome_rows <- function(frame) {
+  cf <- frame$coefs
+  for (o in setdiff(cf$outcome_level, NA)) {
+    pre <- paste0(o, ": ")
+    for (col in c("term", "label")) {
+      i <- which(cf$outcome_level == o & startsWith(cf[[col]], pre))
+      cf[[col]][i] <- substring(cf[[col]][i], nchar(pre) + 1L)
+    }
+  }
+  frame$coefs <- cf
+  frame
 }
 
 
