@@ -80,6 +80,7 @@ as_regression_frame.lm <- function(
     ci_method = ci_method
   )
   frame$info$vcov_matrix <- legacy$vcov_matrix
+  frame$info <- .record_profile_failure(frame$info, legacy$profile_failed)
   # The Wald F of a robust variance is tested on the df of the coefficients.
   frame <- .align_wald_f_rows(frame, model_id)
   # Outcome event counts (binomial fits; no-op otherwise -- the

@@ -300,3 +300,40 @@ test_that("a table whose intervals are all Wald does not say profile", {
     expect_no_match(note, "profile", fixed = TRUE)
   }
 })
+
+test_that("the note of a model whose profile failed says Wald", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  skip_if_not_installed("MASS")
+  d <- make_ord()
+  d$y <- as.integer(d$yc > "Fair")
+  fits <- list(
+    polr = MASS::polr(yc ~ x1 + smoke, data = d, Hess = TRUE),
+    clm = ordinal::clm(yc ~ x1 + smoke, data = d),
+    glm = glm(y ~ x1 + smoke, data = d, family = binomial)
+  )
+  profiled <- note_of(table_regression(fits$glm, ci_method = "profile"))
+  expect_match(profiled, "95% CIs: profile likelihood.", fixed = TRUE)
+  testthat::local_mocked_bindings(
+    confint = function(...) stop("no profile"),
+    .package = "stats"
+  )
+  for (nm in names(fits)) {
+    expect_warning(
+      res <- table_regression(fits[[nm]], ci_method = "profile"),
+      "falling back",
+      class = "spicy_fallback"
+    )
+    expect_match(note_of(res), "95% CIs: Wald.", fixed = TRUE, info = nm)
+    expect_no_match(note_of(res), "profile", fixed = TRUE, info = nm)
+    wald <- broom::tidy(table_regression(fits[[nm]]))
+    tidied <- broom::tidy(res)
+    shown <- !is.na(wald$conf.low)
+    expect_gt(sum(shown), 1L)
+    expect_equal(tidied$conf.low[shown], wald$conf.low[shown])
+    frame <- suppressWarnings(
+      as_regression_frame(fits[[nm]], ci_method = "profile")
+    )
+    expect_identical(frame$info$ci_method, "wald")
+  }
+})

@@ -73,6 +73,7 @@ as_regression_frame.polr <- function(
     "wald"
   }
   coefs <- .polr_coefs(fit, ci_level = ci_level, ci_method = eff_ci_method)
+  failed <- isTRUE(attr(coefs, "profile_failed"))
   # The robust matrix, computed once when the term tests read it too.
   vc <- .partial_chi2_vcov(fit, vcov, cluster, show_columns)
   # CR* -> sandwich::vcovCL cluster sandwich (Wald z); a no-op for the default.
@@ -106,6 +107,7 @@ as_regression_frame.polr <- function(
     ci_method = ci_method,
     model_id = model_id
   )
+  info <- .record_profile_failure(info, failed)
   if (!.is_model_vcov(vcov)) {
     info$vcov_label <- .robust_vcov_label(
       vcov,
@@ -184,6 +186,7 @@ as_regression_frame.clm <- function(
     "wald"
   }
   coefs <- .clm_coefs(fit, ci_level = ci_level, ci_method = eff_ci_method)
+  failed <- isTRUE(attr(coefs, "profile_failed"))
   # CR* -> sandwich::vcovCL cluster sandwich (Wald z); a no-op for the default.
   # coef(clm) orders thresholds before slopes; only the slope rows live in
   # coefs, and `match` selects their (offset) positions in the full vcovCL.
@@ -212,6 +215,7 @@ as_regression_frame.clm <- function(
     ci_method = ci_method,
     model_id = model_id
   )
+  info <- .record_profile_failure(info, failed)
   if (!.is_model_vcov(vcov)) {
     info$vcov_label <- .robust_vcov_label(
       vcov,
@@ -586,7 +590,8 @@ as_regression_frame.clmm <- function(
 # and MASS::confint.glm / parameters::ci(method = "profile"). confint.polr /
 # confint.clm cover the location coefficients only, not the cut-points (the
 # thresholds stay Wald). Robust to confint()'s single-predictor vector shape;
-# all-or-nothing, with a spicy_fallback warning + Wald CIs if profiling fails.
+# all-or-nothing, with a spicy_fallback warning + Wald CIs if profiling fails,
+# which the attribute `profile_failed` records.
 # Called only under a model-based vcov (a robust vcov takes precedence, so the
 # caller passes ci_method = "wald" then).
 .ordinal_maybe_profile_ci <- function(coefs, fit, ci_level, ci_method) {
@@ -621,7 +626,7 @@ as_regression_frame.clmm <- function(
       ),
       class = "spicy_fallback"
     )
-    return(coefs)
+    return(structure(coefs, profile_failed = TRUE))
   }
   # Per row: profile the coefficients confint() returns (the PO / location
   # terms), and LEAVE Wald for any it does not -- notably the non-proportional
@@ -639,13 +644,24 @@ as_regression_frame.clmm <- function(
       ),
       class = "spicy_fallback"
     )
-    return(coefs)
+    return(structure(coefs, profile_failed = TRUE))
   }
   coefs$ci_lower[prow[hit]] <- pci[idx[hit], 1L]
   coefs$ci_upper[prow[hit]] <- pci[idx[hit], 2L]
   coefs
 }
 
+
+# The intervals of a model whose profile failed are Wald: `ci_method` says
+# it, and `profile_failed` has the note say it, the call having asked for
+# profile intervals.
+.record_profile_failure <- function(info, failed) {
+  if (failed) {
+    info$ci_method <- "wald"
+    info$extras$profile_failed <- TRUE
+  }
+  info
+}
 
 # Build the info list for a polr fit. Thresholds (fit$zeta) go into
 # info$extras$thresholds as a data.frame with Wald-z inference.

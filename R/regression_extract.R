@@ -506,7 +506,8 @@ extract_lm_phase1 <- function(
     # fallback), and whether it standardizes the outcome; the footer
     # discloses both.
     standardized_used = standardized_used,
-    standardized_outcome = standardized_outcome
+    standardized_outcome = standardized_outcome,
+    profile_failed = isTRUE(attr(coefs_B, "profile_failed"))
   )
 }
 
@@ -564,6 +565,7 @@ build_b_rows <- function(
   # a CI-only refinement; matches the convention of MASS::confint.glm,
   # Stata `nlcom, profile`, parameters::ci(method = "profile")).
   profile_ci <- NULL
+  profile_failed <- FALSE
   if (identical(ci_method, "profile") && inherits(fit, "glm")) {
     profile_ci <- tryCatch(
       suppressMessages(suppressWarnings(
@@ -588,6 +590,7 @@ build_b_rows <- function(
         class = "spicy_fallback"
       )
       profile_ci <- NULL
+      profile_failed <- TRUE
     }
   }
 
@@ -659,7 +662,9 @@ build_b_rows <- function(
       )
     }
   })
-  do.call(rbind, rows)
+  out <- do.call(rbind, rows)
+  attr(out, "profile_failed") <- if (profile_failed) TRUE
+  out
 }
 
 # Helper to build a single coefs row with all the standard columns.

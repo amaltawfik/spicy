@@ -2299,7 +2299,8 @@ build_ci_method_footer_block_from_frames <- function(
   is_profile <- vapply(
     frames,
     function(f) {
-      identical(f$info$ci_method, "profile") &&
+      (identical(f$info$ci_method, "profile") ||
+        isTRUE(f$info$extras$profile_failed)) &&
         .is_model_vcov(.frame_vcov_kind(f))
     },
     logical(1)
@@ -2385,7 +2386,8 @@ build_ci_method_footer_block_from_frames <- function(
 # The intervals of a model under `ci_method = "profile"`. The rows of an
 # ordinal model that no engine profiles keep their Wald interval: its
 # thresholds and, in a clm fit, its non-proportional and scale effects (a
-# vglm fit profiles the non-proportional ones).
+# vglm fit profiles the non-proportional ones). All do when the profile
+# failed (`.record_profile_failure()`).
 .ci_profile_note <- function(frame, pct) {
   cf <- frame$coefs
   v <- cf$parent_var[cf$estimate_type %in% "B" & !is.na(cf$estimate)]
@@ -2394,10 +2396,11 @@ build_ci_method_footer_block_from_frames <- function(
     .REG_BLOCK_THRESH,
     if (is_clm) c(.REG_BLOCK_NPO, .REG_BLOCK_SCALE)
   )
-  if (!any(v %in% blocks)) {
+  failed <- isTRUE(frame$info$extras$profile_failed)
+  if (!any(v %in% blocks) && !failed) {
     return(spicy_fmt("note_ci_profile", pct))
   }
-  if (all(v %in% blocks)) {
+  if (all(v %in% blocks) || failed) {
     return(spicy_fmt("note_ci_wald", pct))
   }
   keys <- c(
