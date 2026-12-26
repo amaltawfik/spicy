@@ -1476,7 +1476,12 @@ check_nested_terms <- function(models, call, first = 1L) {
       )
     }
     lost <- setdiff(labels(models[[k]]), labels(models[[k + 1L]]))
-    quoted <- function(x) paste0("`", x, "`", collapse = ", ")
+    # fixest writes `I(x^2)` as `I(I(x^2))`.
+    quoted <- function(x) {
+      ii <- grepl("I(I(", x, fixed = TRUE)
+      x[ii] <- vapply(x[ii], .unwrap_double_I, character(1))
+      paste0("`", x, "`", collapse = ", ")
+    }
     # A regressor of an OLS feols that the next model instruments is in
     # both, estimated otherwise: the pair is not nested.
     endo <- intersect(lost, .fixest_endogenous(models[[k + 1L]]))

@@ -2243,3 +2243,27 @@ test_that("nested = TRUE on Bayesian fits leaves the refusal to the class", {
     }
   }
 })
+
+test_that("a feols pair that is not nested names its term as it was written", {
+  skip_on_cran()
+  skip_if_not_installed("fixest")
+  fits <- list(
+    fixest::feols(mpg ~ wt + I(hp^2) | cyl, data = mtcars),
+    fixest::feols(mpg ~ wt + hp + qsec | cyl, data = mtcars)
+  )
+  expect_warning(
+    table_regression(fits, nested = TRUE),
+    "does not contain the term(s) `I(hp^2)` of Model 1",
+    fixed = TRUE,
+    class = "spicy_caveat"
+  )
+  iv <- fixest::feols(mpg ~ hp + qsec | I(wt^2) ~ disp, data = mtcars)
+  expect_warning(
+    check_nested_terms(
+      list(fixest::feols(mpg ~ I(wt^2), data = mtcars), iv),
+      call = NULL
+    ),
+    "that Model 2 instruments: `I(wt^2)`.",
+    fixed = TRUE
+  )
+})
