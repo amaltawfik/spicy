@@ -1908,8 +1908,9 @@
 #'   rows of its variable or coefficient in every part of the table: the
 #'   main block, the components (`Zero-inflation`, `Precision`), the
 #'   non-proportional effects of an ordinal model, the linear predictors of
-#'   a `vglm()` fit, the random slopes, the smooth terms. The name `tidy()` gives a row of these parts
-#'   (`"Zero-inflation::sexMale"`) labels that row alone, and wins.
+#'   a `vglm()` fit, the random slopes, the smooth terms. A grouping factor
+#'   (`"id"`) names its random effects and its `Groups (id)` row. The name
+#'   `tidy()` gives a row of these parts (`"Zero-inflation::sexMale"`) labels that row alone, and wins.
 #'   A name that matches nothing in the table warns (class
 #'   `spicy_unknown_name`), with the list of its terms, and is left out, so
 #'   one vector can still serve every table of a project. See
@@ -5180,7 +5181,8 @@ table_regression <- function(
         decimal_mark = decimal_mark,
         # The models of the call, not the columns: the categories of one
         # multinomial model are one model.
-        several = n_models > 1L
+        several = n_models > 1L,
+        labels = var_labs$terms
       ),
       footer_parts$missing
     )

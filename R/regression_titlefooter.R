@@ -1187,7 +1187,8 @@ capitalize_first <- function(s) {
   ic_digits,
   p_digits,
   decimal_mark,
-  several = length(model_ids) > 1L
+  several = length(model_ids) > 1L,
+  labels = NULL
 ) {
   fs <- aligned$fit_stats_aligned
   if (!length(show_fit_stats)) {
@@ -1224,7 +1225,10 @@ capitalize_first <- function(s) {
         for (fct in names(ng)) {
           items <- c(
             items,
-            item(spicy_fmt("fitstat_n_groups", fct), .fmt_count(ng[[fct]]))
+            item(
+              spicy_fmt("fitstat_n_groups", .reg_group_label(fct, labels)),
+              .fmt_count(ng[[fct]])
+            )
           )
         }
         next

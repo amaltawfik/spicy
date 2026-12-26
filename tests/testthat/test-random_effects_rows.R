@@ -282,19 +282,21 @@ test_that("labels accepts coefficient-level keys on mixed fits", {
   ))
   df <- table_regression(m, labels = c(period2 = "Period 2"))
   expect_true(any(grepl("Period 2", df$Variable, fixed = TRUE)))
-  # A key that is no term or coefficient name -- a grouping factor, a
-  # bogus key -- warns and is left out (decision 54, and decision 14 of
-  # the ADR of 2026-10-20): the random-effect rows keep the text the
-  # package sets.
+  # A key that names nothing in the table warns and is left out (decision
+  # 54, and decision 14 of the ADR of 2026-10-20). A grouping factor is a
+  # name of the table.
   base <- table_regression(m)$Variable
   expect_warning(
     ignored <- table_regression(
       m,
-      labels = c(herd = "Herd", bogus_key = "X")
+      labels = c(bogus_key = "X")
     )$Variable,
     class = "spicy_unknown_name"
   )
   expect_identical(ignored, base)
+  rows <- table_regression(m, labels = c(herd = "Herd"))$Variable
+  expect_identical(rows, sub("herd", "Herd", base, fixed = TRUE))
+  expect_false(identical(rows, base))
 })
 
 test_that("n_groups: dynamic label + numeric cell when one shared factor", {

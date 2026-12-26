@@ -535,7 +535,8 @@ render_regression_table <- function(
       decimal_mark = decimal_mark,
       n_groups_by_model = aligned$n_groups_by_model,
       fixef_by_model = aligned$fixef_by_model,
-      blank_models = aligned$blank_fit_stats_models
+      blank_models = aligned$blank_fit_stats_models,
+      labels = labels
     )
   }
   fit_rows <- c(build_added_rows(add_rows, model_ids, col_spec), fit_rows)
@@ -2970,7 +2971,8 @@ resolve_label <- function(term, labels) {
 
 # The rows whose label is a phrase around coefficient names: the
 # non-proportional and the scale effects ("gb @ lo | mi"), the random
-# effects ("\u03C3 id x"), the smooth terms ("s(x):gb"), the coefficients
+# effects ("\u03C3 id x", whose head names the grouping factor, `group`),
+# the smooth terms ("s(x):gb"), the coefficients
 # of an alternative of mlogit ("income", of "income:boat"). `at`: where
 # the names start in the label, `name` the names, cut in `parts` at the
 # marks `cuts`. `lev`: the levels of the variables of the fit.
@@ -3027,6 +3029,20 @@ resolve_label <- function(term, labels) {
   out
 }
 
+# A grouping factor of random effects as the table shows it, there and in
+# the "Groups (id)" rows: its label, or those of the factors a nested one
+# crosses ("school:class").
+.reg_group_label <- function(group, labels) {
+  if (group %in% names(labels)) {
+    return(labels[[group]])
+  }
+  parts <- strsplit(group, ":", fixed = TRUE)[[1L]]
+  paste(
+    vapply(parts, resolve_label, character(1), labels = labels),
+    collapse = ":"
+  )
+}
+
 # The names `labels` can give these rows. The variables of an interaction
 # of a component are read off its terms.
 .reg_subordinate_keys <- function(frame) {
@@ -3040,7 +3056,19 @@ resolve_label <- function(term, labels) {
   crossed <- lapply(unlist(unname(comps), recursive = FALSE), function(q) {
     lapply(q$parts, `[`, c("var", "key"))
   })
-  c(r$term, r$name, r$var, parts, .reg_name_vars(parts, p$lev), crossed)
+  groups <- if (NROW(frame$info$random_effects$variance_components) > 0L) {
+    names(frame$info$n_groups)
+  }
+  c(
+    r$term,
+    r$name,
+    r$var,
+    parts,
+    .reg_name_vars(parts, p$lev),
+    crossed,
+    groups,
+    unlist(strsplit(as.character(groups), ":", fixed = TRUE))
+  )
 }
 
 # Their labels: that of the variable, then that of the coefficient.
@@ -3072,14 +3100,21 @@ resolve_label <- function(term, labels) {
         x <- p$rows[i, ]
         part <- x$parts[[1L]]
         var <- .reg_name_vars(part, p$lev)
-        if (!any(has(part) | has(var))) {
+        # The grouping factor stands in the head: "\u03C3 id ".
+        head <- substr(x$label, 1L, x$at)
+        if (x$parent_var %in% .REG_BLOCK_RE) {
+          g <- sub("^re::(.*?)::.*$", "\\1", x$term, perl = TRUE)
+          g <- paste0(" ", c(g, .reg_group_label(g, labels)), " ")
+          head <- sub(g[1L], g[2L], head, fixed = TRUE)
+        }
+        if (!any(has(part) | has(var)) && head == substr(x$label, 1L, x$at)) {
           return(NA_character_)
         }
         cuts <- sub(":", spicy_str("label_interaction_sep"), x$cuts[[1L]])
         names <- paste0(text(part, var, FALSE), c(cuts, ""), collapse = "")
         paste0(
           if (!x$alt) pre(x$parent_var),
-          substr(x$label, 1L, x$at),
+          head,
           names,
           substring(x$label, x$at + nchar(x$name) + 1L),
           if (x$alt && !grouped) paste0(":", x$parent_var)
@@ -3583,7 +3618,8 @@ build_fit_stats_rows <- function(
   p_digits = 3L,
   n_groups_by_model = NULL,
   fixef_by_model = NULL,
-  blank_models = NULL
+  blank_models = NULL,
+  labels = NULL
 ) {
   if (length(show_fit_stats) == 0L || length(col_spec) == 0L) {
     return(list())
@@ -3660,7 +3696,9 @@ build_fit_stats_rows <- function(
         next
       }
       for (fct in fct_union) {
-        cells <- blank_cells(spicy_fmt("fitstat_n_groups", fct))
+        cells <- blank_cells(
+          spicy_fmt("fitstat_n_groups", .reg_group_label(fct, labels))
+        )
         for (m_id in model_ids) {
           target_col <- first_col_per_model[[m_id]]
           if (is.na(target_col)) {

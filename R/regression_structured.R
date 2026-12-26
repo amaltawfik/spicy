@@ -1161,7 +1161,8 @@ build_structured_body <- function(
       decimal_mark = decimal_mark,
       n_groups_by_model = aligned$n_groups_by_model,
       fixef_by_model = aligned$fixef_by_model,
-      blank_models = aligned$blank_fit_stats_models
+      blank_models = aligned$blank_fit_stats_models,
+      labels = labels
     )
     for (fr in fit_rows) {
       # Block-shaped disclosures (today: the fixest "Fixed effects:"
@@ -1992,7 +1993,8 @@ build_structured_body <- function(
   decimal_mark = ".",
   n_groups_by_model = NULL,
   fixef_by_model = NULL,
-  blank_models = NULL
+  blank_models = NULL,
+  labels = NULL
 ) {
   # Each fit-stat row puts the value in the FIRST structured sub-column
   # of each model (i.e., the col_name of the first col_spec entry per
@@ -2094,7 +2096,10 @@ build_structured_body <- function(
       }
       for (fct in fct_union) {
         row <- empty_row
-        row$Variable <- spicy_fmt("fitstat_n_groups", fct)
+        row$Variable <- spicy_fmt(
+          "fitstat_n_groups",
+          .reg_group_label(fct, labels)
+        )
         col_overrides <- list()
         for (m_id in model_ids) {
           target_col <- first_struct_col_per_model[[m_id]]

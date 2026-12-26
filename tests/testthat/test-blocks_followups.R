@@ -836,3 +836,87 @@ test_that("the references of a generic vglm read as those of a component", {
   ))
   expect_true("mean: [ref: g: a]" %in% rows)
 })
+
+# ---- 14. A grouping factor and the levels of an interaction --------------
+
+test_that("labels name the grouping factors of the random effects", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  d <- data.frame(
+    y = datasets::ChickWeight$weight,
+    time = datasets::ChickWeight$Time,
+    chick = factor(as.character(datasets::ChickWeight$Chick)),
+    diet = datasets::ChickWeight$Diet
+  )
+  fit <- lme4::lmer(y ~ time + (1 + time | chick), data = d)
+  labs <- c(chick = "Bird", time = "Day")
+  rows <- fu_stub(expect_no_warning(table_regression(fit, labels = labs)))
+  expect_true(all(
+    c(
+      "\u03c3 Bird (Intercept)",
+      "\u03c3 Bird Day",
+      "\u03c1 Bird ((Intercept), Day)",
+      "\u03c3 (Residual)",
+      "Groups (Bird)"
+    ) %in%
+      rows
+  ))
+  # The factor alone, and the name of one row, which wins.
+  rows <- fu_stub(table_regression(
+    fit,
+    labels = c(chick = "Bird", "re::chick::time" = "Slope")
+  ))
+  expect_true(all(c("\u03c3 Bird (Intercept)", "Slope") %in% rows))
+  # The names of tidy() and of glance() stay those of the model.
+  tb <- table_regression(fit, labels = labs)
+  expect_true("re::chick::time" %in% broom::tidy(tb)$term)
+  expect_true("n.groups.chick" %in% names(broom::glance(tb)))
+  # Without the block, and with the fit statistics in the note.
+  tb <- expect_no_warning(table_regression(
+    fit,
+    labels = labs,
+    show_re = FALSE,
+    fit_stats_layout = "note"
+  ))
+  expect_match(attr(tb, "note"), "Groups (Bird)", fixed = TRUE)
+  # The variable label of the data.
+  attr(d$chick, "label") <- "Animal"
+  fit <- lme4::lmer(y ~ time + (1 | chick), data = d)
+  rows <- fu_stub(table_regression(fit, labels = TRUE))
+  expect_true(all(c("\u03c3 Animal (Intercept)", "Groups (Animal)") %in% rows))
+  # A model without random effects has no such name.
+  expect_warning(
+    table_regression(lm(y ~ time, data = d), labels = c(chick = "Bird")),
+    class = "spicy_unknown_name"
+  )
+})
+
+test_that("labels name a nested grouping factor by its parts or whole", {
+  skip_on_cran()
+  group <- spicy:::.reg_group_label
+  expect_identical(group("class:school", c(school = "S")), "class:S")
+  expect_identical(
+    group("class:school", c("class:school" = "C in S")),
+    "C in S"
+  )
+  expect_identical(group("school", NULL), "school")
+})
+
+test_that("labels name the levels of a factor found in an interaction alone", {
+  skip_on_cran()
+  d <- fu_blocks_data()
+  fit <- stats::lm(z ~ x:g, data = d)
+  labs <- c(gb = "Beta")
+  rows <- fu_stub(expect_no_warning(table_regression(fit, labels = labs)))
+  expect_true(all(c("x \u00d7 a", "x \u00d7 Beta") %in% rows))
+  rows <- fu_stub(expect_no_warning(
+    table_regression(fit, labels = labs, factor_layout = "flat")
+  ))
+  expect_true(all(c("x \u00d7 ga", "x \u00d7 Beta") %in% rows))
+  # A level no row shows still warns.
+  fit <- stats::lm(z ~ x + x:g, data = d)
+  expect_warning(
+    table_regression(fit, labels = c(ga = "Alpha")),
+    class = "spicy_unknown_name"
+  )
+})
