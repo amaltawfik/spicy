@@ -519,7 +519,7 @@
   own <- function(k, other) if (k %in% names(labels)) labels[[k]] else other
   part_text <- function(q, header, block) {
     if (!is.null(block)) {
-      if (q$kind == "factor") {
+      if (q$kind == "factor" && (grouped || q$var %in% names(labels))) {
         return(paste0(
           own(q$var, .reg_untick(q$var)),
           .reg_level_sep(),

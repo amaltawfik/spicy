@@ -2658,7 +2658,7 @@ format_term_label <- function(
     # component or of a linear predictor is named as its other levels.
     ft <- term_row$factor_term
     if (startsWith(term, paste0(ft, "::"))) {
-      lvl <- .reg_component_level_display(lvl, ft, term)
+      lvl <- .reg_component_level_display(lvl, ft, term, grouped = FALSE)
       lbl <- resolve_label(term, labels)
       if (identical(lbl, term) && .reg_is_block(ft)) {
         lbl <- paste0(.reg_flat_prefix(ft), lvl)
@@ -2690,7 +2690,12 @@ format_term_label <- function(
     if (is.na(lvl) || !nzchar(lvl)) {
       lvl <- term
     }
-    lvl <- .reg_component_level_display(lvl, term_row$factor_term, term)
+    lvl <- .reg_component_level_display(
+      lvl,
+      term_row$factor_term,
+      term,
+      grouped = isTRUE(group_factor_levels)
+    )
     pre <- if (isTRUE(group_factor_levels)) {
       "  "
     } else {
@@ -2758,12 +2763,18 @@ format_term_label <- function(
 # of the term "Zero-inflation::minedno") is an identifier, the same in
 # every language, which inline() and tidy() address. Its display takes
 # the colon of the table language, as the factor header of the main
-# block does ("mined\u00a0: no" in French): display only. A level of an
-# i() factor of fixest ("f::a: b") is what follows "::", data shown as is.
-.reg_component_level_display <- function(lvl, block, term) {
+# block does ("mined\u00a0: no" in French): display only. A flat table
+# writes the name of the coefficient, "minedno", as in its main block. A
+# level of an i() factor of fixest ("f::a: b") is what follows "::", data
+# shown as is.
+.reg_component_level_display <- function(lvl, block, term, grouped = TRUE) {
   pre <- paste0(block, "::")
-  if (!startsWith(term, pre) || lvl == substring(term, nchar(pre) + 1L)) {
+  name <- substring(term, nchar(pre) + 1L)
+  if (!startsWith(term, pre) || lvl == name) {
     return(lvl)
+  }
+  if (!grouped) {
+    return(.reg_untick(name))
   }
   sub(": ", .reg_level_sep(), lvl, fixed = TRUE)
 }
@@ -3048,7 +3059,7 @@ resolve_label <- function(term, labels) {
   has <- function(k) k %in% names(labels)
   shown <- function(k, other) ifelse(has(k), labels[k], other)
   # "Group: Beta"; without a label of the variable, "gb" as in the main
-  # block or, in a component, "g: b" (`split`).
+  # block or, in a component under its header, "g: b" (`split`).
   text <- function(name, var, split) {
     level <- shown(name, substring(name, nchar(var) + 1L))
     ifelse(
@@ -3064,7 +3075,7 @@ resolve_label <- function(term, labels) {
     pre <- function(block) {
       if (grouped) "" else vapply(block, .reg_flat_prefix, character(1))
     }
-    out <- paste0(pre(r$parent_var), text(r$name, r$var, TRUE))
+    out <- paste0(pre(r$parent_var), text(r$name, r$var, grouped))
     p <- .reg_phrase_rows(frame)
     phrase <- vapply(
       seq_len(nrow(p$rows)),

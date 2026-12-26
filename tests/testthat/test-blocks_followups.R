@@ -523,7 +523,7 @@ test_that("a flat table names the reference level of a component as its others",
   fit <- pscl::zeroinfl(y ~ x | g, data = fu_blocks_data())
   rows <- fu_rows(table_regression(fit, factor_layout = "flat"))
   zi <- "Zero-inflation: "
-  expect_true(all(paste0(zi, c("g: a (ref.)", "g: b")) %in% rows))
+  expect_true(all(paste0(zi, c("ga (ref.)", "gb")) %in% rows))
   rows <- fu_rows(
     table_regression(fit, factor_layout = "flat", labels = c(g = "Group"))
   )
@@ -540,7 +540,8 @@ test_that("a flat table names the component of a row, as it has no header", {
   rows <- fu_rows(tb)
   zi <- "Zero-inflation: "
   expect_true(all(c("(Intercept)", "x", "hv") %in% rows))
-  want <- c("(Intercept)", "z", "x", "h: u (ref.)", "h: v", "x \u00d7 h: v")
+  # A level is written as in the main block.
+  want <- c("(Intercept)", "z", "x", "hu (ref.)", "hv", "x \u00d7 hv")
   expect_true(all(paste0(zi, want) %in% rows))
   expect_identical(sum(rows == "(Intercept)"), 1L)
   # The names of the rows are those of the model.
@@ -552,10 +553,24 @@ test_that("a flat table names the component of a row, as it has no header", {
     labels = c(z = "Income", "Zero-inflation::x" = "Age (zeros)")
   ))
   expect_true(all(c("Zero-inflation: Income", "Age (zeros)") %in% rows))
+  # The label of a level alone, or that of its variable.
+  rows <- fu_rows(table_regression(
+    fit,
+    factor_layout = "flat",
+    labels = c(hv = "V")
+  ))
+  expect_true(all(c("V", paste0(zi, c("V", "x \u00d7 V"))) %in% rows))
+  rows <- fu_rows(table_regression(
+    fit,
+    factor_layout = "flat",
+    labels = c(h = "Sex")
+  ))
+  want <- c("Sex: u (ref.)", "Sex: v", "x \u00d7 Sex: v")
+  expect_true(all(paste0(zi, want) %in% rows))
   withr::with_options(list(spicy.language = "fr"), {
     rows <- fu_rows(table_regression(fit, factor_layout = "flat"))
     expect_true(
-      "Inflation de z\u00e9ros\u00a0: h\u00a0: v" %in% rows
+      "Inflation de z\u00e9ros\u00a0: hv" %in% rows
     )
   })
   # The scale effects of a clm; its other blocks are read without.
