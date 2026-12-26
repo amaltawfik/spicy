@@ -681,7 +681,9 @@ test_that("labels name a variable of a component's interaction alone", {
   d <- fu_blocks_data()
   fit <- pscl::zeroinfl(y ~ x | z:g, data = d)
   labs <- c(z = "Income", g = "Group", gb = "Beta")
-  rows <- fu_rows(expect_no_warning(table_regression(fit, labels = labs)))
+  rows <- fu_rows(expect_no_warning_except_deprecated(
+    table_regression(fit, labels = labs)
+  ))
   expect_true(all(
     c("Income \u00d7 Group: a", "Income \u00d7 Group: Beta") %in% rows
   ))

@@ -4,6 +4,7 @@
 #   * the warning of a term-level statistic left empty, with and without
 #     the name of its model
 #   * a table of outcomes that carries no plot data
+#   * the blocks of a table of outcomes on several scales, without labels
 
 test_that("the data of the call are not read for a formula without environment", {
   skip_on_cran()
@@ -41,4 +42,23 @@ test_that("a table of outcomes without plot data keeps none", {
     )
   ))
   expect_null(.reg_plot_outcome_measures(NULL, frames))
+})
+
+test_that("the blocks of outcomes on several scales are named without labels", {
+  skip_on_cran()
+  frames <- list(list(
+    info = list(
+      extras = list(
+        outcome_keys = data.frame(key = "y", outcome = "y", term = "y"),
+        outcome_blocks = data.frame(
+          outcome = "y",
+          measure = "B",
+          mixed_scale = TRUE
+        )
+      )
+    )
+  ))
+  out <- .reg_outcome_block_labels(frames, NULL)
+  expect_identical(out$terms, c(y = "y (B)"))
+  expect_identical(out$frames[[1L]]$info$extras$outcome_blocks$display, "y")
 })
