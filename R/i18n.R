@@ -2084,6 +2084,14 @@
   note_dist_df_t_residual = "t distribution with %s residual df (set by the df argument)",
   note_dist_df_t_residual_each = "t distribution with the residual df of each model (set by the df argument)",
   note_ci_profile = "%s%% CIs: profile likelihood.",
+  # The same when some rows of the model keep a Wald interval, named by the
+  # second hole: `.join_and()` of the three keys below. Then the case where
+  # no row of the table is profiled.
+  note_ci_profile_wald = "%s%% CIs: profile likelihood (Wald for %s).",
+  note_ci_wald = "%s%% CIs: Wald.",
+  note_ci_wald_thresholds = "the thresholds",
+  note_ci_wald_npo = "the non-proportional effects",
+  note_ci_wald_scale = "the scale effects",
   note_ci_bootstrap_percentile = "%s%% CIs: bootstrap percentile.",
   # The p-values and intervals of a logistf, flic or flac fit, those the
   # fit computed. Holes: the coverage, the method (one of the two

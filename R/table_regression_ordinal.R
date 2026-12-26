@@ -55,9 +55,11 @@
 #'     `r spicy:::.sec_link("Standard errors, degrees of freedom and intervals")`.}
 #'   \item{`ci_method`}{`r spicy:::.render_family_arg("Ordinal", "ci_method")`
 #'     `"profile"` uses `confint.polr()` or `confint.clm()` for the
-#'     predictor coefficients; the thresholds stay Wald. Only the bounds
-#'     change: the estimate, SE, statistic and p-value remain Wald. A robust
-#'     `vcov` takes precedence: its Wald intervals are used, with a warning.}
+#'     predictor coefficients. The thresholds, and the non-proportional and
+#'     scale effects of a `clm` fit, stay Wald, as the note says. Only the
+#'     bounds change: the estimate, SE, statistic and p-value remain Wald.
+#'     A robust `vcov` takes precedence: its Wald intervals are used, with a
+#'     warning.}
 #'   \item{`df`}{`r spicy:::.render_family_arg("Ordinal", "df")`}
 #'   \item{`standardized`}{`r spicy:::.render_family_arg("Ordinal", "standardized")`
 #'     An ordinal outcome has no scale to standardize.}

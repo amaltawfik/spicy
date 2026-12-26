@@ -191,3 +191,112 @@ test_that("glm profile + bootstrap vcov: same precedence", {
   )
   expect_identical(fr$info$ci_method, "wald")
 })
+
+# ---- the rows no engine profiles are named ----------------------------------
+
+test_that("the note names the rows that keep a Wald interval", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("VGAM")
+  data(wine, package = "ordinal", envir = environment())
+  thr <- "Thresholds"
+  npo <- "Non-proportional effects"
+  scl <- "Scale effects"
+  fits <- list(
+    polr = MASS::polr(rating ~ temp + contact, data = wine, Hess = TRUE),
+    clm = ordinal::clm(rating ~ temp + contact, data = wine),
+    nominal = ordinal::clm(rating ~ temp, nominal = ~contact, data = wine),
+    scale = ordinal::clm(rating ~ temp, scale = ~contact, data = wine),
+    both = ordinal::clm(
+      rating ~ temp,
+      nominal = ~contact,
+      scale = ~contact,
+      data = wine
+    ),
+    vglm = VGAM::vglm(
+      rating ~ temp + contact,
+      VGAM::cumulative(parallel = FALSE ~ contact),
+      data = wine
+    )
+  )
+  wald <- list(
+    polr = thr,
+    clm = thr,
+    nominal = c(thr, npo),
+    scale = c(thr, scl),
+    both = c(thr, npo, scl),
+    vglm = thr
+  )
+  words <- list(
+    polr = "the thresholds",
+    clm = "the thresholds",
+    nominal = "the thresholds and the non-proportional effects",
+    scale = "the thresholds and the scale effects",
+    both = "the thresholds, the non-proportional effects, and the scale effects",
+    vglm = "the thresholds"
+  )
+  for (k in names(fits)) {
+    # The intervals themselves: Wald in the blocks the note names, and there
+    # only.
+    long <- table_regression(fits[[k]], ci_method = "profile", output = "long")
+    long <- long[long$estimate_type == "B" & !is.na(long$estimate), ]
+    expect_gt(nrow(long), 5L)
+    half <- stats::qnorm(0.975) * long$std.error
+    is_wald <- abs(long$estimate - half - long$conf.low) < 1e-8 &
+      abs(long$estimate + half - long$conf.high) < 1e-8
+    expect_identical(is_wald, long$factor_term %in% wald[[k]], info = k)
+    expect_match(
+      note_of(table_regression(fits[[k]], ci_method = "profile")),
+      paste0("95% CIs: profile likelihood (Wald for ", words[[k]], ")."),
+      fixed = TRUE
+    )
+  }
+  # No threshold in the table: nothing to except.
+  expect_match(
+    note_of(table_regression(
+      fits$polr,
+      ci_method = "profile",
+      show_thresholds = FALSE
+    )),
+    "95% CIs: profile likelihood.",
+    fixed = TRUE
+  )
+  # Beside a logistic model, each model has its own sentence.
+  wine$high <- as.integer(wine$rating) > 3L
+  logit <- glm(high ~ temp, data = wine, family = binomial)
+  note <- note_of(table_regression(
+    list(logit, fits$clm),
+    ci_method = "profile"
+  ))
+  expect_match(note, "Model 1: 95% CIs: profile likelihood.", fixed = TRUE)
+  expect_match(
+    note,
+    "Model 2: 95% CIs: profile likelihood (Wald for the thresholds).",
+    fixed = TRUE
+  )
+  withr::with_options(list(spicy.language = "fr"), {
+    expect_match(
+      note_of(table_regression(fits$both, ci_method = "profile")),
+      paste0(
+        "IC \u00E0 95\u00A0%\u00A0: vraisemblance profil\u00E9e (Wald pour les ",
+        "seuils, les effets non proportionnels et les effets d'\u00E9chelle)."
+      ),
+      fixed = TRUE
+    )
+  })
+})
+
+test_that("a table whose intervals are all Wald does not say profile", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  data(wine, package = "ordinal", envir = environment())
+  for (fit in list(
+    ordinal::clm(rating ~ 1, data = wine),
+    ordinal::clm(rating ~ 1, nominal = ~contact, data = wine)
+  )) {
+    note <- note_of(table_regression(fit, ci_method = "profile"))
+    expect_match(note, "95% CIs: Wald.", fixed = TRUE)
+    expect_no_match(note, "profile", fixed = TRUE)
+  }
+})

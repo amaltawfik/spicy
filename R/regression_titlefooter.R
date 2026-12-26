@@ -2312,9 +2312,10 @@ build_ci_method_footer_block_from_frames <- function(
       .note_lines_by_model(
         frames,
         which(is_profile),
-        rep(
-          spicy_fmt("note_ci_profile", .pct(which(is_profile)[1])),
-          sum(is_profile)
+        vapply(
+          which(is_profile),
+          function(k) .ci_profile_note(frames[[k]], .pct(which(is_profile)[1])),
+          character(1)
         )
       )
     )
@@ -2378,6 +2379,39 @@ build_ci_method_footer_block_from_frames <- function(
     return(NULL)
   }
   paste(lines, collapse = "\n")
+}
+
+
+# The intervals of a model under `ci_method = "profile"`. The rows of an
+# ordinal model that no engine profiles keep their Wald interval: its
+# thresholds and, in a clm fit, its non-proportional and scale effects (a
+# vglm fit profiles the non-proportional ones).
+.ci_profile_note <- function(frame, pct) {
+  cf <- frame$coefs
+  v <- cf$parent_var[cf$estimate_type %in% "B" & !is.na(cf$estimate)]
+  is_clm <- identical(frame$info$class, "clm")
+  blocks <- c(
+    .REG_BLOCK_THRESH,
+    if (is_clm) c(.REG_BLOCK_NPO, .REG_BLOCK_SCALE)
+  )
+  if (!any(v %in% blocks)) {
+    return(spicy_fmt("note_ci_profile", pct))
+  }
+  if (all(v %in% blocks)) {
+    return(spicy_fmt("note_ci_wald", pct))
+  }
+  keys <- c(
+    "note_ci_wald_thresholds",
+    "note_ci_wald_npo",
+    "note_ci_wald_scale"
+  )[seq_along(blocks)]
+  wald <- vapply(
+    keys[blocks %in% v],
+    spicy_str,
+    character(1),
+    USE.NAMES = FALSE
+  )
+  spicy_fmt("note_ci_profile_wald", pct, .join_and(wald))
 }
 
 

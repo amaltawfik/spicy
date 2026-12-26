@@ -83,9 +83,11 @@ See
 \item \code{clmm}: \code{"wald"} only.
 }
 \code{"profile"} uses \code{confint.polr()} or \code{confint.clm()} for the
-predictor coefficients; the thresholds stay Wald. Only the bounds
-change: the estimate, SE, statistic and p-value remain Wald. A robust
-\code{vcov} takes precedence: its Wald intervals are used, with a warning.}
+predictor coefficients. The thresholds, and the non-proportional and
+scale effects of a \code{clm} fit, stay Wald, as the note says. Only the
+bounds change: the estimate, SE, statistic and p-value remain Wald.
+A robust \code{vcov} takes precedence: its Wald intervals are used, with a
+warning.}
 \item{\code{df}}{\itemize{
 \item \code{polr}, \code{clm}: \code{Inf}, a number, \code{"residual"}, \code{"clusters"} (vcov by clusters).
 \item \code{clmm}: \code{Inf}, a number.
