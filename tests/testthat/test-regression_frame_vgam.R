@@ -1267,5 +1267,5 @@ test_that("a level under a linear predictor takes the French colon", {
   tbl <- table_regression(fit, reference_style = "annotation")
   expect_true(any(grepl("g\u00a0: a]", vg_stub(tbl), fixed = TRUE)))
   tbl <- table_regression(fit, reference_style = "footer")
-  expect_match(vg_note(tbl), "mean = g : a", fixed = TRUE)
+  expect_match(vg_note(tbl), "mean : g : a", fixed = TRUE)
 })

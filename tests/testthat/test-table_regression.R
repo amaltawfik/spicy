@@ -1058,7 +1058,7 @@ test_that("labels = TRUE - the outcome, numeric terms and factor headers read th
   expect_false("Outcome" %in% two$Variable)
 })
 
-test_that("labels = TRUE - lmer: the random-effect rows keep their text", {
+test_that("labels = TRUE - lmer: the random-effect rows name their factor by its label", {
   skip_on_cran()
   skip_if_not_installed("lme4")
   fit <- lme4::lmer(
@@ -1074,7 +1074,10 @@ test_that("labels = TRUE - lmer: the random-effect rows keep their text", {
   )
   expect_true(all(c("Age (years)", "Sex:", "  Male") %in% out$Variable))
   other <- !base %in% c("age", "sex:")
-  expect_identical(out$Variable[other], base[other])
+  # The grouping factor is a variable of the table as the others are.
+  want <- sub("education", "Highest education level", base[other], fixed = TRUE)
+  expect_gt(sum(want != base[other]), 1L)
+  expect_identical(out$Variable[other], want)
   # A block header is set by the package: its name as a key matches no
   # term, warns and is left out.
   expect_warning(
