@@ -62,3 +62,31 @@ test_that("the blocks of outcomes on several scales are named without labels", {
   expect_identical(out$terms, c(y = "y (B)"))
   expect_identical(out$frames[[1L]]$info$extras$outcome_blocks$display, "y")
 })
+
+test_that("the reference note leaves out a model that has not the factor", {
+  skip_on_cran()
+  d <- mtcars
+  d$cyl <- factor(d$cyl)
+  d2 <- d
+  d2$cyl <- stats::relevel(d2$cyl, "6")
+  tb <- table_regression(
+    list(
+      lm(mpg ~ wt + cyl, data = d),
+      lm(mpg ~ wt + cyl, data = d2),
+      lm(mpg ~ wt, data = d)
+    ),
+    reference_style = "footer"
+  )
+  note <- gsub(
+    "\u00a0",
+    " ",
+    paste(attr(tb, "note"), collapse = " "),
+    fixed = TRUE
+  )
+  expect_match(
+    note,
+    "Reference categories: cyl = 4 (Model 1), 6 (Model 2).",
+    fixed = TRUE
+  )
+  expect_no_match(note, "Model 3", fixed = TRUE)
+})
