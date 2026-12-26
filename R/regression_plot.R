@@ -111,6 +111,7 @@
   if (nrow(est) == 0L) {
     return(NULL)
   }
+  est$measure <- .reg_plot_row_measures(est, rows$variable[est$row])
   columns <- do.call(
     rbind,
     lapply(col_spec, function(cs) {
@@ -138,6 +139,23 @@
     ),
     ci_label
   )
+}
+
+# The measure of each row. Under one header, an exponentiated table can hold
+# rows that are not: a linear predictor of a vglm fit on the identity link, a
+# linear model beside a logistic one. They are headed "B", the others
+# "exp(B)". Reference levels follow their variable (`group`).
+.reg_plot_row_measures <- function(est, group) {
+  out <- est$measure
+  key <- paste(est$model_id, est$token, group, sep = "\r")
+  plain <- !est$ratio & !est$reference & !is.na(est$estimate)
+  plain <- key %in% key[plain]
+  own <- spicy_str("header_b")
+  own <- ifelse(est$token == "beta", spicy_str("symbol_beta"), own)
+  ratio <- sprintf("exp(%s)", own)
+  both <- out %in% out[est$ratio] & out %in% out[plain]
+  apart <- ifelse(both & !plain & out == own, ratio, out)
+  ifelse(plain & (both | out == ratio), own, apart)
 }
 
 # The texts of the axis and of the panels, worded when the table is.
@@ -230,7 +248,8 @@
 #' each model before its name. Models with different measures (the
 #' coefficients of a linear model beside odds ratios) have one panel each,
 #' with their own axis. The outcomes of [table_regression_outcomes()] have
-#' one block of rows per measure.
+#' one block of rows per measure. So does a `VGAM::vglm()` fit whose linear
+#' predictors are not all exponentiated.
 #'
 #' Only the coefficients of the mean model are drawn. The thresholds of an
 #' ordinal model, the random effects, the smooth terms, the zero or
@@ -996,9 +1015,22 @@ autoplot.spicy_flextable <- .reg_plot_refuse
   series <- unique(est$series)
   n <- length(series)
   split <- length(unique(est$measure)) > 1L
-  # Outcomes on different scales: a block of rows per measure, each with
-  # its header and its axis. Models on different scales: a panel each.
-  stacked <- split && x$stacked
+  # Outcomes or rows of a model on different scales: a block of rows per
+  # measure, with its header and its axis. Models: a panel each.
+  several <- function(by) {
+    any(tapply(est$measure, by, function(m) length(unique(m))) > 1L)
+  }
+  stacked <- split && (x$stacked || several(est$series))
+  if (stacked && several(est$row)) {
+    spicy_abort(
+      c(
+        "The models of the table have too many scales for one plot.",
+        "i" = "One has rows on different scales, and the scale of a row differs between others. Plot them from separate tables."
+      ),
+      class = "spicy_unsupported",
+      call = rlang::caller_env()
+    )
+  }
   panels <- n > 1L && (o$models == "panels" || (split && !stacked))
   columns <- o$layout == "columns"
   size <- o$font_size
@@ -1100,11 +1132,21 @@ autoplot.spicy_flextable <- .reg_plot_refuse
   # needs no label: the title of the axis has it.
   over <- n > 1L && !panels && any(beside)
   labeled <- !over ||
+    stacked ||
     !all(vapply(
       cells[beside],
       function(g) length(g) == 1L + g[[1L]]$pair && g[[1L]]$drawn,
       logical(1)
     ))
+
+  # The measure of a block stands over its plot unless its values have it,
+  # and the names of several models one line above.
+  titled <- any(vapply(
+    unlist(cells, recursive = FALSE),
+    function(col) col$pair && col$drawn,
+    logical(1)
+  ))
+  raised <- (stacked && n > 1L && !titled) * 1.05
 
   # ---- Columns of the figure ----------------------------------------------
   # The labels of the levels: under their variable, or in their own column.
@@ -1147,20 +1189,24 @@ autoplot.spicy_flextable <- .reg_plot_refuse
   # Counted down from the rule under it, as the rows are.
   line <- -0.55
   names_text <- .reg_plot_wrap(
-    if (split && panels) est$panel[match(series, est$series)] else series,
+    (if (stacked || !split || !panels) est$series else est$panel)[
+      match(series, est$series)
+    ],
     if (panels) max(12, 48 %/% n) else 22
   )
   n_lines <- .reg_plot_n_lines(names_text)
   in_row <- if (n > 1L && !panels) which(!beside) else integer(0)
   row_line <- .reg_plot_fill_lines(nchar(series[in_row]) + 3L, 46L)
   extra <- max(
-    if (panels) 0.74 * (n_lines - 1),
+    if (panels) 0.74 * (n_lines - 1) + raised,
     if (over) 0.74 * (n_lines[beside] - 1) + labeled * 1.05,
-    row_line - 1,
+    row_line - 1 + raised,
     0
   )
   top <- -1.15 - extra
-  names_y <- line - (over && labeled) * 1.05 - 0.74 * (n_lines - 1) / 2
+  names_y <- line -
+    (if (panels) raised else (over && labeled) * 1.05) -
+    0.74 * (n_lines - 1) / 2
 
   text <- list()
   add <- function(b, col, y, label, x = 0, bold = FALSE) {
@@ -1194,19 +1240,21 @@ autoplot.spicy_flextable <- .reg_plot_refuse
     add(b, "name", rows$name_y[at], label[at], bold = rows$name[at])
     at <- which(here & own)
     add(b, "level", rows$y[at], label[at])
-    axis_label <- function(s) {
-      est$axis[est$block == b & est$s == s][1L]
+    # The measure of the rows of a block, or of those of a model.
+    own_text <- function(s, what) {
+      est[[what]][est$block == b & (stacked | est$s == s)][1L]
     }
-    titled <- FALSE
     for (s in seq_len(n)) {
       for (j in seq_along(cells[[s]])) {
         col <- cells[[s]][[j]]
         id <- value_id[[s]][[j]]
         add(b, id, rows$y[here], col$cells[here], x = 1)
         if (labeled && !col$first) {
-          whole <- col$pair && col$drawn
-          titled <- titled || whole
-          head <- if (whole) axis_label(s) else col$label
+          head <- if (col$drawn) {
+            own_text(s, if (col$pair) "axis" else "measure")
+          } else {
+            col$label
+          }
           add(b, id, line, head, x = 1, bold = TRUE)
           add_head(head, value_id[[s]][seq(j - col$pair, j)])
         }
@@ -1214,8 +1262,10 @@ autoplot.spicy_flextable <- .reg_plot_refuse
     }
     if (panels) {
       add(b, paste0("plot", plots), names_y, names_text, x = 0.5, bold = TRUE)
-    } else if (n == 1L && !titled) {
-      add(b, "plot1", line, axis_label(1L), x = 0.5, bold = TRUE)
+    }
+    if (!titled && (n == 1L || stacked)) {
+      label_b <- rep(own_text(1L, "axis"), length(plots))
+      add(b, paste0("plot", plots), line, label_b, x = 0.5, bold = TRUE)
     }
   }
   text <- do.call(rbind, text)
@@ -1237,7 +1287,7 @@ autoplot.spicy_flextable <- .reg_plot_refuse
     key <- list(.reg_plot_key(
       data.frame(
         panel = rep(.reg_plot_panel(blocks, "plot1"), each = length(in_row)),
-        y = rep(-(line - (max(row_line) - row_line)), length(blocks)),
+        y = rep(-(line - raised - (max(row_line) - row_line)), length(blocks)),
         label = rep(series[in_row], length(blocks)),
         model = factor(rep(series[in_row], length(blocks)), levels = series)
       ),

@@ -803,6 +803,139 @@ test_that("univariable and outcomes tables have their plot", {
   expect_identical(plot_rows(p, 2L), "Smoker (yes)")
 })
 
+# Two linear predictors, the mean on the identity link and log(sd): with
+# `exponentiate = TRUE` the rows of the second only are ratios.
+plot_two_scales <- function() {
+  set.seed(3)
+  d <- data.frame(
+    x = rnorm(300),
+    g = factor(sample(c("a", "b"), 300, TRUE)),
+    z = rbinom(300, 1, 0.5)
+  )
+  d$y <- 0.4 * d$x - 0.1 * (d$g == "b") + rnorm(300)
+  d
+}
+
+test_that("the rows of a vglm fit on two scales have a block each", {
+  skip_on_cran()
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("VGAM")
+  d <- plot_two_scales()
+  fit <- VGAM::vglm(y ~ x + g, VGAM::uninormal(zero = NULL), data = d)
+  tab <- table_regression(fit, exponentiate = TRUE)
+  long <- broom::tidy(tab)
+  long <- long[!grepl("Intercept", long$term) & !is.na(long$estimate), ]
+  expect_identical(nrow(long), 4L)
+  expect_true(any(long$estimate < 0))
+  p <- ggplot2::autoplot(tab)
+  expect_identical(plot_text(p, "plot1", 1L)$label, "B [95% CI]")
+  expect_identical(plot_text(p, "plot1", 2L)$label, "exp(B) [95% CI]")
+  expect_identical(plot_rows(p, 1L)[[1L]], "mean")
+  expect_identical(plot_rows(p, 2L)[[1L]], "loglink(sd)")
+  # Every estimate of the table is drawn, on the scale of its block.
+  on <- long$estimate
+  on[long$exponentiated] <- log10(on[long$exponentiated])
+  points <- ggplot2::layer_data(p, POINTS)
+  points <- points[order(as.integer(points$PANEL), -points$y), ]
+  expect_equal(points$x, on, tolerance = 1e-10)
+  expect_true("0" %in% plot_ticks(p, block = 1L))
+  expect_true("1" %in% plot_ticks(p, block = 2L))
+  # Its column of values has the header of its block.
+  p <- ggplot2::autoplot(tab, values = c("b", "p"))
+  expect_identical(plot_text(p, "value1_1", 1L)$label[[1L]], "B")
+  expect_identical(plot_text(p, "value1_1", 2L)$label[[1L]], "exp(B)")
+
+  # The second predictor has a constant only: one block, unless it is drawn.
+  fit <- VGAM::vglm(y ~ x + g, VGAM::uninormal(), data = d)
+  tab <- table_regression(fit, exponentiate = TRUE)
+  p <- ggplot2::autoplot(tab)
+  expect_identical(plot_columns(p), c("name", "plot1"))
+  expect_identical(plot_text(p, "plot1")$label, "B [95% CI]")
+  expect_true("0" %in% plot_ticks(p))
+  p <- ggplot2::autoplot(tab, intercept = TRUE)
+  expect_identical(plot_text(p, "plot1", 2L)$label, "exp(B) [95% CI]")
+})
+
+test_that("a fit on two scales beside another keeps a block per measure", {
+  skip_on_cran()
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("VGAM")
+  d <- plot_two_scales()
+  two <- VGAM::vglm(y ~ x + g, VGAM::uninormal(zero = NULL), data = d)
+  linear <- lm(y ~ x + g, data = d)
+  logit <- glm(z ~ x + g, data = d, family = binomial)
+  tab <- table_regression(
+    list(LM = linear, VGLM = two),
+    exponentiate = TRUE,
+    show_columns = c("b", "ci", "p")
+  )
+  p <- ggplot2::autoplot(tab)
+  # The names of the models stand above the measure of the block.
+  expect_identical(plot_text(p, "plot1", 1L)$label, "B [95% CI]")
+  expect_identical(plot_text(p, "plot1", 2L)$label, "exp(B) [95% CI]")
+  key <- p$layers[[length(p$layers)]]$data
+  expect_identical(as.character(key$label), rep(c("LM", "VGLM"), 2L))
+  expect_true(all(key$y > plot_text(p, "plot1", 1L)$y))
+  expect_false(anyNA(ggplot2::layer_data(p, POINTS)$x))
+  expect_identical(nrow(ggplot2::layer_data(p, POINTS)), 6L)
+  p <- ggplot2::autoplot(tab, models = "panels")
+  expect_identical(plot_text(p, "plot1", 2L)$label, c("LM", "exp(B) [95% CI]"))
+  expect_identical(
+    plot_text(p, "plot2", 2L)$label,
+    c("VGLM", "exp(B) [95% CI]")
+  )
+  p <- ggplot2::autoplot(tab, values = c("b", "ci"))
+  expect_identical(plot_text(p, "value2_2", 1L)$label[[1L]], "B [95% CI]")
+  expect_identical(nrow(plot_text(p, "plot1", 1L)), 0L)
+
+  # No row can hold a coefficient and an odds ratio on one axis.
+  expect_error(
+    ggplot2::autoplot(table_regression(
+      list(LM = linear, Logit = logit, VGLM = two),
+      exponentiate = TRUE
+    )),
+    "too many scales for one plot",
+    class = "spicy_unsupported"
+  )
+})
+
+test_that("models on two scales under one header have a panel each", {
+  skip_on_cran()
+  skip_if_not_installed("ggplot2")
+  d <- plot_two_scales()
+  fits <- list(
+    LM = lm(y ~ x + g, data = d),
+    Logit = glm(z ~ x + g, data = d, family = binomial)
+  )
+  panels <- function(tab, ...) {
+    p <- ggplot2::autoplot(tab, ...)
+    expect_false(anyNA(ggplot2::layer_data(p, POINTS)$x))
+    c(plot_text(p, "plot1")$label, plot_text(p, "plot2")$label)
+  }
+  tab <- table_regression(
+    fits,
+    exponentiate = TRUE,
+    column_labels = c(b = "Effect")
+  )
+  expect_identical(panels(tab), c("LM: B", "Logit: Effect"))
+  tab <- table_regression(
+    fits,
+    exponentiate = TRUE,
+    column_labels = c(b = "B")
+  )
+  expect_identical(panels(tab), c("LM: B", "Logit: exp(B)"))
+  tab <- table_regression(
+    fits,
+    exponentiate = TRUE,
+    standardized = "refit",
+    show_columns = c("b", "beta")
+  )
+  expect_identical(
+    panels(tab, estimate = "beta"),
+    c("LM: \u03B2", "Logit: exp(\u03B2)")
+  )
+})
+
 test_that("a per-category AME has one series per category", {
   skip_on_cran()
   skip_if_not_installed("ggplot2")

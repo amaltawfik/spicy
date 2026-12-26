@@ -109,7 +109,8 @@ told apart by color, lightness and shape; the header has the symbol of
 each model before its name. Models with different measures (the
 coefficients of a linear model beside odds ratios) have one panel each,
 with their own axis. The outcomes of \code{\link[=table_regression_outcomes]{table_regression_outcomes()}} have
-one block of rows per measure.
+one block of rows per measure. So does a \code{VGAM::vglm()} fit whose linear
+predictors are not all exponentiated.
 
 Only the coefficients of the mean model are drawn. The thresholds of an
 ordinal model, the random effects, the smooth terms, the zero or
