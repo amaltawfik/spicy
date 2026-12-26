@@ -528,3 +528,108 @@ test_that("a flat table names the reference level of a component as its others",
   )
   expect_true(all(c("Group: a (ref.)", "Group: b") %in% rows))
 })
+
+test_that("labels reach the random slopes", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  d <- fu_blocks_data()
+  d$id <- factor(rep(1:40, each = 10))
+  set.seed(6)
+  d$v <- 1 + d$x + rnorm(40)[d$id] + rnorm(40)[d$id] * d$x + rnorm(400)
+  fit <- suppressMessages(lme4::lmer(v ~ z + (x | id), data = d))
+  labs <- c(x = "Age", "(Intercept)" = "Constant")
+  rows <- fu_rows(expect_no_warning(table_regression(fit, labels = labs)))
+  expect_true(all(
+    c(
+      "\u03c3 id Constant",
+      "\u03c3 id Age",
+      "\u03c1 id (Constant, Age)",
+      "\u03c3 (Residual)"
+    ) %in%
+      rows
+  ))
+  # The name of one row wins.
+  rows <- fu_rows(table_regression(fit, labels = c("re::id::x" = "Slope")))
+  expect_true(all(c("Slope", "\u03c1 id ((Intercept), x)") %in% rows))
+  # The slope of a factor and of an interaction.
+  slope <- ifelse(d$h == "u", rnorm(40)[d$id], rnorm(40)[d$id])
+  d$v <- d$x * slope + rnorm(400)
+  fit <- lme4::lmer(v ~ z + (0 + x:h | id), data = d)
+  labs <- c(x = "Age", h = "Sex", hu = "Men")
+  rows <- fu_rows(expect_no_warning(table_regression(fit, labels = labs)))
+  expect_true(all(
+    c("\u03c3 id Age \u00d7 Sex: Men", "\u03c3 id Age \u00d7 Sex: v") %in% rows
+  ))
+})
+
+test_that("labels reach the smooth terms", {
+  skip_on_cran()
+  skip_if_not_installed("mgcv")
+  d <- fu_blocks_data()
+  fit <- mgcv::gam(
+    x ~ s(z) + s(z, by = h, k = 4) + s(log(y + 1), k = 4),
+    data = d
+  )
+  labs <- c(z = "Income", h = "Sex", hv = "Women")
+  rows <- fu_rows(expect_no_warning(table_regression(fit, labels = labs)))
+  expect_true(all(
+    c(
+      "s(Income)",
+      "s(Income) \u00d7 Sex: u",
+      "s(Income) \u00d7 Sex: Women",
+      "s(log(y + 1))"
+    ) %in%
+      rows
+  ))
+  rows <- fu_rows(table_regression(fit, labels = c("s(z)" = "Smooth")))
+  expect_true(all(c("Smooth", "s(z):hu") %in% rows))
+})
+
+test_that("labels reach the coefficients of the alternatives of a mlogit", {
+  skip_on_cran()
+  skip_if_not_installed("mlogit")
+  data(Fishing, package = "mlogit", envir = environment())
+  Fishing$rich <- factor(ifelse(Fishing$income > 4000, "yes", "no"))
+  d <- mlogit::dfidx(Fishing, varying = 2:9, choice = "mode")
+  fit <- mlogit::mlogit(mode ~ price | rich, data = d)
+  labs <- c(
+    "(Intercept)" = "Constant",
+    rich = "Income",
+    "richyes:pier" = "Pier"
+  )
+  tb <- expect_no_warning(table_regression(fit, labels = labs))
+  rows <- fu_rows(tb)
+  expect_identical(sum(rows == "Constant"), 3L)
+  expect_identical(sum(rows == "Income: yes"), 2L)
+  expect_true("Pier" %in% rows)
+  rows <- fu_rows(table_regression(fit, labels = labs, factor_layout = "flat"))
+  expect_true(all(c("Constant:boat", "Income: yes:boat", "Pier") %in% rows))
+})
+
+test_that("labels reach the interactions of the nominal and scale effects", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  d <- fu_blocks_data()
+  fit <- ordinal::clm(o ~ 1, nominal = ~ x + g + x:g, scale = ~ x:h, data = d)
+  labs <- c(x = "Age", gb = "Beta", h = "Sex")
+  rows <- fu_rows(expect_no_warning(table_regression(fit, labels = labs)))
+  expect_true(all(
+    c(
+      "Age @ lo | mi",
+      "Age \u00d7 Beta @ mi | hi",
+      "Age \u00d7 gc @ lo | mi",
+      "Age \u00d7 Sex: v"
+    ) %in%
+      rows
+  ))
+  expect_true(all(
+    c("x:gb @ lo | mi", "x:hv") %in% fu_rows(table_regression(fit))
+  ))
+  # A ":" in a level: the names are not cut.
+  levels(d$g)[2L] <- "b:1"
+  fit <- ordinal::clm(o ~ 1, nominal = ~ x + g + x:g, data = d)
+  rows <- fu_rows(table_regression(fit, labels = c(x = "Age", g = "Group")))
+  expect_true(all(
+    c("Age @ lo | mi", "Group: b:1 @ lo | mi", "x:gb:1 @ lo | mi") %in% rows
+  ))
+})

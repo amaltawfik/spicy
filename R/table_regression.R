@@ -1905,7 +1905,7 @@
 #'   rows of its variable or coefficient in every part of the table: the
 #'   main block, the components (`Zero-inflation`, `Precision`), the
 #'   non-proportional effects of an ordinal model, the linear predictors of
-#'   a `vglm()` fit. The name `tidy()` gives a row of these parts
+#'   a `vglm()` fit, the random slopes, the smooth terms. The name `tidy()` gives a row of these parts
 #'   (`"Zero-inflation::sexMale"`) labels that row alone, and wins.
 #'   A name that matches nothing in the table warns (class
 #'   `spicy_unknown_name`), with the list of its terms, and is left out, so

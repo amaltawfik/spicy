@@ -2928,38 +2928,133 @@ resolve_label <- function(term, labels) {
 
 # The rows that name their variable away from the main block, with their
 # coefficient name and variable: those of a component or a linear predictor
-# ("Zero-inflation::gb", shown "g: b"), the non-proportional and the scale
-# effects ("lo|mi.gb", shown "gb @ lo | mi").
-.reg_subordinate_rows <- function(frame) {
+# ("Zero-inflation::gb", shown "g: b").
+.reg_component_rows <- function(frame) {
   cf <- frame$coefs[c("term", "parent_var", "label")]
-  cf$cut <- cf$parent_var %in% c(.REG_BLOCK_NPO, .REG_BLOCK_SCALE)
-  cf <- cf[cf$cut | startsWith(cf$term, paste0(cf$parent_var, "::")), ]
-  cf$var <- sub("( @ |: ).*$", "", cf$label)
-  bare <- substring(cf$term, nchar(cf$parent_var) + 3L)
-  cf$name <- ifelse(cf$cut, cf$var, bare)
-  fit <- if (any(cf$cut)) attr(frame, "fit")
-  lev <- c(.spicy_get_xlevels(fit), fit$nom.xlevels, fit$S.xlevels)
-  for (v in names(lev)) {
-    cf$var[cf$name %in% paste0(v, c(lev[[v]], seq_along(lev[[v]])))] <- v
-  }
+  cf <- cf[startsWith(cf$term, paste0(cf$parent_var, "::")), ]
+  cf$var <- sub(": .*$", "", cf$label)
+  cf$name <- substring(cf$term, nchar(cf$parent_var) + 3L)
   cf
+}
+
+# The rows whose label is a phrase around coefficient names: the
+# non-proportional and the scale effects ("gb @ lo | mi"), the random
+# effects ("\u03C3 id x"), the smooth terms ("s(x):gb"), the coefficients
+# of an alternative of mlogit ("income", of "income:boat"). `at`: where
+# the names start in the label, `name` the names, cut in `parts` at the
+# marks `cuts`. `lev`: the levels of the variables of the fit.
+.reg_phrase_rows <- function(frame) {
+  cf <- frame$coefs[c("term", "parent_var", "label")]
+  block <- cf$parent_var
+  re <- block %in% .REG_BLOCK_RE
+  smooth <- block %in% .REG_BLOCK_SMOOTH
+  alt <- cf$term == paste0(cf$label, ":", block)
+  cf$name <- sub(" @ .*$", "", cf$label)
+  cor <- re & endsWith(cf$term, "::cor")
+  cf$name[re] <- sub("^re::.*?::", "", cf$term[re], perl = TRUE)
+  cf$name[cor] <- sub("::cor$", "", cf$name[cor])
+  cf$at <- ifelse(re, nchar(cf$label) - nchar(cf$name) - cor, 0L)
+  cf$alt <- alt
+  cf <- cf[
+    (re | smooth | alt | block %in% c(.REG_BLOCK_NPO, .REG_BLOCK_SCALE)) &
+      substring(cf$label, cf$at + 1L, cf$at + nchar(cf$name)) == cf$name,
+  ]
+  lev <- if (nrow(cf) > 0L) .reg_fit_levels(attr(frame, "fit"))
+  # A ":" in a level would be read as an interaction.
+  marks <- c(", ", if (!any(grepl(":", unlist(lev), fixed = TRUE))) ":")
+  cut <- gregexpr(paste(marks, collapse = "|"), cf$name)
+  smooth <- cf$parent_var %in% .REG_BLOCK_SMOOTH
+  cut[smooth] <- gregexpr("^[^(]+\\(|,|\\)(:|$)", cf$name[smooth])
+  cf$cuts <- regmatches(cf$name, cut)
+  cf$parts <- regmatches(cf$name, cut, invert = TRUE)
+  list(rows = cf, lev = lev)
+}
+
+# The levels of the variables of a fit: those it keeps, then those of its
+# model frame.
+.reg_fit_levels <- function(fit) {
+  lev <- tryCatch(.spicy_get_xlevels(fit), error = function(e) NULL)
+  if (inherits(fit, "clm")) {
+    lev <- c(lev, fit$nom.xlevels, fit$S.xlevels)
+  }
+  mf <- tryCatch(stats::model.frame(fit), error = function(e) NULL)
+  cat <- Filter(function(x) is.factor(x) || is.character(x), as.list(mf))
+  c(
+    lev,
+    lapply(cat[setdiff(names(cat), names(lev))], function(x) {
+      levels(as.factor(x))
+    })
+  )
+}
+
+# The variable of each coefficient name, itself for a numeric one.
+.reg_name_vars <- function(names, lev) {
+  out <- names
+  for (v in names(lev)) {
+    out[names %in% paste0(v, c(lev[[v]], seq_along(lev[[v]])))] <- v
+  }
+  out
+}
+
+# The names `labels` can give these rows.
+.reg_subordinate_keys <- function(frame) {
+  r <- .reg_component_rows(frame)
+  p <- .reg_phrase_rows(frame)
+  parts <- unlist(p$rows$parts)
+  c(r$term, r$name, r$var, parts, .reg_name_vars(parts, p$lev))
 }
 
 # Their labels: that of the variable, then that of the coefficient.
 .reg_subordinate_labels <- function(frames, labels, grouped) {
-  r <- do.call(rbind, lapply(frames, .reg_subordinate_rows))
   has <- function(k) k %in% names(labels)
-  r <- r[has(r$name) | has(r$var), ]
   shown <- function(k, other) ifelse(has(k), labels[k], other)
-  text <- shown(r$name, substring(r$name, nchar(r$var) + 1L))
-  head <- shown(r$var, .reg_untick(r$var))
-  pair <- r$var != r$name & (has(r$var) | !r$cut)
-  text[pair] <- paste0(head, .reg_level_sep(), text)[pair]
-  # A flat table has no header to name the linear predictor.
-  bare <- grouped | .reg_is_block(r$parent_var)
-  tail <- ifelse(r$cut, sub("^.*?( @ |$)", "\\1", r$label, perl = TRUE), "")
-  text <- paste0(ifelse(bare, "", paste0(r$parent_var, "::")), text, tail)
-  stats::setNames(text, r$term)
+  # "Group: Beta"; without a label of the variable, "gb" as in the main
+  # block or, in a component, "g: b" (`split`).
+  text <- function(name, var, split) {
+    level <- shown(name, substring(name, nchar(var) + 1L))
+    ifelse(
+      var != name & (has(var) | split),
+      paste0(shown(var, .reg_untick(var)), .reg_level_sep(), level),
+      shown(name, .reg_untick(name))
+    )
+  }
+  one <- function(frame) {
+    r <- .reg_component_rows(frame)
+    r <- r[has(r$name) | has(r$var), ]
+    # A flat table has no header to name the linear predictor.
+    pre <- ifelse(
+      grouped | .reg_is_block(r$parent_var),
+      "",
+      paste0(r$parent_var, "::")
+    )
+    out <- paste0(pre, text(r$name, r$var, TRUE))
+    p <- .reg_phrase_rows(frame)
+    phrase <- vapply(
+      seq_len(nrow(p$rows)),
+      function(i) {
+        x <- p$rows[i, ]
+        part <- x$parts[[1L]]
+        var <- .reg_name_vars(part, p$lev)
+        if (!any(has(part) | has(var))) {
+          return(NA_character_)
+        }
+        cuts <- sub(":", spicy_str("label_interaction_sep"), x$cuts[[1L]])
+        names <- paste0(text(part, var, FALSE), c(cuts, ""), collapse = "")
+        paste0(
+          substr(x$label, 1L, x$at),
+          names,
+          substring(x$label, x$at + nchar(x$name) + 1L),
+          if (x$alt && !grouped) paste0(":", x$parent_var)
+        )
+      },
+      character(1)
+    )
+    c(
+      stats::setNames(out, r$term),
+      stats::setNames(phrase, p$rows$term)[!is.na(phrase)]
+    )
+  }
+  unlist(lapply(unname(frames), one))
 }
 
 # The label each frame's outcome takes in the title, `note_labels`: the
