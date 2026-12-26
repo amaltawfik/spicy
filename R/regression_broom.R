@@ -401,7 +401,9 @@ as_tibble.spicy_regression_table <- function(x, ...) {
     return(TRUE)
   }
   labels <- as.character(body[[1L]])
-  !identical(x[[1L]], labels) && identical(sort(x[[1L]]), sort(labels))
+  length(labels) > 0L &&
+    !identical(x[[1L]], labels) &&
+    identical(sort(x[[1L]]), sort(labels))
 }
 
 # `x` with its rules before the rows they opened, for the console: a rule
