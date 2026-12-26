@@ -334,6 +334,8 @@
   header_exp_mr = "MR",
   header_exp_tr = "TR",
   header_exp_generic = "exp(B)",
+  # The standardized coefficients of the same table.
+  header_exp_beta = "exp(\u03B2)",
 
   # -- table_regression(): fit-statistic row labels -------------------------
   header_n_lower = "n",

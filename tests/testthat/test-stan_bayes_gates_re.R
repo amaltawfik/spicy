@@ -1351,6 +1351,17 @@ test_that("Bayesian beta: glm convention, exp/HDI interplay, refusals", {
     bt$estimate[bt$term == "wt"],
     tolerance = 1e-10
   )
+  # The table heads them so, and tidy() says that they are not exponentiated.
+  tab <- suppressWarnings(table_regression(
+    fit,
+    standardized = "posthoc",
+    exponentiate = TRUE,
+    show_columns = c("b", "beta")
+  ))
+  expect_true(all(c("OR", "\u03b2") %in% names(as.data.frame(tab))))
+  td <- broom::tidy(tab)
+  expect_true(any(td$estimate_type == "beta"))
+  expect_false(any(td$exponentiated[td$estimate_type == "beta"]))
   # HDI bounds scale by the same ratio (affine maps preserve the HDI).
   fr_h <- suppressWarnings(as_regression_frame(
     fit,

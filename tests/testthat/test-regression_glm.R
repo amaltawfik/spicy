@@ -3751,3 +3751,38 @@ test_that("a tie rounds to the even digit, once, from the value R holds", {
   expect_identical(pct(1L, 800L, 2L), "0.12")
   expect_identical(pct(107L, 4000L, 2L), "2.67")
 })
+
+test_that("the exponentiated standardized coefficients are headed exp(beta)", {
+  skip_on_cran()
+  fit <- glm(vs ~ mpg + am, data = mtcars, family = binomial)
+  show <- c("b", "beta", "p")
+  for (method in c("refit", "posthoc", "basic", "smart")) {
+    plain <- table_regression(fit, standardized = method, show_columns = show)
+    tab <- table_regression(
+      fit,
+      standardized = method,
+      show_columns = show,
+      exponentiate = TRUE
+    )
+    expect_true("\u03b2" %in% names(as.data.frame(plain)))
+    expect_true(all(c("OR", "exp(\u03b2)") %in% names(as.data.frame(tab))))
+    expect_false("\u03b2" %in% names(as.data.frame(tab)))
+    beta <- function(x) {
+      x <- broom::tidy(x)
+      x$estimate[x$estimate_type == "beta"]
+    }
+    expect_gt(length(beta(tab)), 1L)
+    expect_equal(beta(tab), exp(beta(plain)), tolerance = 1e-8)
+    expect_match(attr(tab, "note"), "standardized coefficient", fixed = TRUE)
+  }
+  # Beside a linear model, whose betas are not exponentiated.
+  tab <- table_regression(
+    list(LM = lm(mpg ~ wt, data = mtcars), Logit = fit),
+    standardized = "refit",
+    show_columns = c("b", "beta"),
+    exponentiate = TRUE
+  )
+  expect_true(all(
+    c("LM: \u03b2", "Logit: exp(\u03b2)") %in% names(as.data.frame(tab))
+  ))
+})

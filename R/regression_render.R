@@ -267,6 +267,7 @@ render_regression_table <- function(
       ci_level = ci_level,
       ci_label_key = ci_label_key,
       model_exp_headers = aligned$exp_headers_auto,
+      models_with_exp_beta = aligned$models_with_exp_beta,
       model_stat_headers = aligned$stat_headers_auto,
       ame_categories = ame_cats_by_model,
       models_with_n = models_with_n,
@@ -1586,6 +1587,7 @@ build_column_spec <- function(
   ci_level = 0.95,
   ci_label_key = "header_ci_label_confidence",
   model_exp_headers = NULL,
+  models_with_exp_beta = NULL,
   model_stat_headers = NULL,
   ame_categories = NULL,
   models_with_n = NULL,
@@ -1952,6 +1954,8 @@ build_column_spec <- function(
           nzchar(exp_hdr)
       ) {
         exp_hdr
+      } else if (identical(tk, "beta") && m_id %in% models_with_exp_beta) {
+        lab("header_exp_beta")
       } else if (
         identical(tk, "t") &&
           !is.na(stat_hdr) &&

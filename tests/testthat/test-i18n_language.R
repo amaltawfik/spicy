@@ -167,7 +167,8 @@ test_that("the labels a recognizer alternates over stay distinct in every langua
       "header_exp_rr",
       "header_exp_mr",
       "header_exp_tr",
-      "header_exp_generic"
+      "header_exp_generic",
+      "header_exp_beta"
     )
   )
   for (lang in .SPICY_LANGUAGES) {

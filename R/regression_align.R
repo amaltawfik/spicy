@@ -558,6 +558,9 @@ align_frames <- function(
     character(1)
   )
   names(exp_headers_auto) <- model_ids
+  # The models whose standardized coefficients are exponentiated.
+  on <- coefs_long$exponentiated & coefs_long$estimate_type %in% "beta"
+  models_with_exp_beta <- intersect(model_ids, coefs_long$model_id[on])
 
   # Per-model statistic-column header: the "t" TOKEN is API-stable, but
   # the displayed header follows the model's actual reference
@@ -645,6 +648,7 @@ align_frames <- function(
     factor_ref_levels = factor_ref_levels,
     outcome_labels_auto = outcome_labels_auto,
     exp_headers_auto = exp_headers_auto,
+    models_with_exp_beta = models_with_exp_beta,
     stat_headers_auto = stat_headers_auto,
     model_ids = model_ids,
     n_models = length(frames),

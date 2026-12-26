@@ -228,6 +228,8 @@ model: \code{exponentiate = c(FALSE, TRUE)} shows the coefficients of the
 first model and the odds ratios of the second.
 \code{\link[=table_regression_uv]{table_regression_uv()}} and \code{\link[=table_regression_outcomes]{table_regression_outcomes()}} take a single
 value. The statistic and the p-value stay on the scale of the link.
+The standardized coefficients are exponentiated too, and their header
+says so, except those of a Bayesian model.
 What a model shows is on its family page (see
 \ifelse{html}{\out{<a href="#sec-pages-by-model-family">Pages by model family</a>}}{\emph{Pages by model family}})
 and in \code{\link[=table_regression_models]{table_regression_models()}}. See

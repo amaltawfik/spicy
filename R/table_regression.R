@@ -1510,6 +1510,8 @@
 #'   first model and the odds ratios of the second.
 #'   [table_regression_uv()] and [table_regression_outcomes()] take a single
 #'   value. The statistic and the p-value stay on the scale of the link.
+#'   The standardized coefficients are exponentiated too, and their header
+#'   says so, except those of a Bayesian model.
 #'   What a model shows is on its family page (see
 #'   `r spicy:::.sec_link("Pages by model family")`)
 #'   and in [table_regression_models()]. See
@@ -3951,10 +3953,14 @@ table_regression <- function(
     # bound in below (cut-points, components, random effects), which carry
     # their own flag or none. A frame that knows its rows better (a table
     # of outcomes, whose blocks have their own scale) sets it itself.
+    # The betas of a Bayesian model stay on the scale of the link.
     if (is.null(frames[[i]]$coefs$exponentiated)) {
+      kept <- frames[[i]]$info$class %in%
+        c("stanreg", "brmsfit") &
+        frames[[i]]$coefs$estimate_type %in% "beta"
       frames[[i]]$coefs$exponentiated <- .reg_rows_exponentiated(
         frames[[i]]$coefs,
-        isTRUE(frames[[i]]$info$extras$exp_applied)
+        isTRUE(frames[[i]]$info$extras$exp_applied) & !kept
       )
     }
 
