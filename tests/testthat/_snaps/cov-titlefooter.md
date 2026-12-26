@@ -8,6 +8,7 @@
       en | AME | AME
       en | Abbreviation: | abbreviation:
       en | Abbreviations: | abbreviations:
+      en | Adjacent-category | adjacent-category
       en | Adjusted | adjusted
       en | All | all
       en | Alternative-invariant | alternative-invariant
@@ -34,6 +35,7 @@
       en | Concordance | concordance
       en | Confidence | confidence
       en | Conley | Conley
+      en | Continuation-ratio | continuation-ratio
       en | Conway-Maxwell-Poisson | Conway-Maxwell-Poisson
       en | Conway-Maxwell-binomial | Conway-Maxwell-binomial
       en | Counts | counts
@@ -61,6 +63,7 @@
       en | Firth | Firth
       en | Fisher | Fisher
       en | Fit | fit
+      en | Fitted | fitted
       en | Fixed | fixed
       en | For | for
       en | GEE | GEE
@@ -165,6 +168,7 @@
       en | Statistics | statistics
       en | Stats | stats
       en | Std. | std.
+      en | Stopping-ratio | stopping-ratio
       en | Stratified | stratified
       en | Stuart's | Stuart's
       en | Student | Student
@@ -179,6 +183,7 @@
       en | Treatment-effects | treatment-effects
       en | Tweedie | Tweedie
       en | Unadjusted. | unadjusted.
+      en | Vector | vector
       en | WAIC | WAIC
       en | Wald | Wald
       en | Warning: | warning:
@@ -243,6 +248,7 @@
       fr | F | F
       fr | Facteur | facteur
       fr | Facteurs | facteurs
+      fr | Famille | famille
       fr | GAM | GAM
       fr | Gamma | gamma
       fr | Hurdle | hurdle

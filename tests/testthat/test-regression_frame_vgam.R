@@ -372,6 +372,40 @@ test_that("cumulative(): the coefficients of clm(), with the sign of VGAM", {
   )
 })
 
+test_that("cumulative(cloglog): the hazard ratio of clm()", {
+  skip_on_cran()
+  skip_if_not_installed("VGAM", "1.1-15")
+  skip_if_not_installed("ordinal")
+  hr <- function(fit) {
+    tbl <- table_regression(fit, exponentiate = TRUE)
+    expect_true(any(grepl("HR", names(as.data.frame(tbl)), fixed = TRUE)))
+    td <- broom::tidy(tbl)
+    td[td$term == "x", c("estimate", "conf.low", "conf.high")]
+  }
+  # clm shows exp(-B), VGAM's B has the sign of the hazard: exp(B).
+  expect_equal(
+    hr(vg_fit("cumulative", link = "clogloglink", parallel = TRUE)),
+    hr(ordinal::clm(o ~ x + g, data = vg_d, link = "cloglog")),
+    tolerance = 0.02
+  )
+  # On the probability turned round, no hazard and no ratio.
+  for (fam in c("cumulative", "sratio")) {
+    expect_error(
+      table_regression(
+        vg_fit(fam, link = "clogloglink", parallel = TRUE, reverse = TRUE),
+        exponentiate = TRUE
+      ),
+      class = "spicy_invalid_input",
+      label = fam
+    )
+  }
+  # A family that does not name its links is read all the same, and none of
+  # its predictors is exponentiated.
+  view <- .as_vglm_view(vg_fit("uninormal"))
+  view$s4@misc$link <- NULL
+  expect_true(all(is.na(.vglm_model(view)$link)))
+})
+
 test_that("the note gives the direction of each ordinal family", {
   skip_on_cran()
   skip_if_not_installed("VGAM", "1.1-15")
@@ -1036,6 +1070,7 @@ test_that("a subclass of vglm unknown to spicy is refused", {
   skip_on_cran()
   skip_if_not_installed("VGAM", "1.1-15")
   where <- new.env()
+  assign(".packageName", ".GlobalEnv", envir = where)
   cls <- methods::getClass("vglm", where = asNamespace("VGAM"))
   methods::setClass("vgOther", contains = cls, where = where)
   withr::defer(methods::removeClass("vgOther", where = where))

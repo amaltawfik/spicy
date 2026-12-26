@@ -565,7 +565,7 @@ if (isNamespaceLoaded("formula.tools")) {
   ),
   vglm_ordinal = .cf(
     "vglm",
-    function(d) VGAM::vglm(ord ~ x + z, VGAM::cumulative(parallel = TRUE), d),
+    function(d) VGAM::vglm(ord ~ x + g, VGAM::cumulative(parallel = TRUE), d),
     "VGAM"
   ),
   vglm_multinomial = .cf(

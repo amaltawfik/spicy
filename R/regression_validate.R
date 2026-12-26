@@ -3509,7 +3509,7 @@ validate_class_appropriate_tokens <- function(
             "likelihood-ratio chi-square, so %s in ",
             "`show_fit_stats` %s not computed on this route."
           ),
-          class(eff_models[[1L]])[1L],
+          .fit_class(eff_models[[1L]]),
           .token_msg("{tokens}", bad_fit),
           .token_msg("{are}", bad_fit)
         ),
@@ -3529,7 +3529,7 @@ validate_class_appropriate_tokens <- function(
             eff_models,
             function(m) {
               .is_design_fit(m) ||
-                inherits(m, "clmm") ||
+                inherits(m, c("clmm", "pvgam")) ||
                 is_reml_pair_fit(m) ||
                 (inherits(m, "fixest") && .fixest_is_iv_second_stage(m))
             },
@@ -3719,7 +3719,7 @@ validate_class_appropriate_tokens <- function(
       )
     }
     if (!any_ols) {
-      eff_classes <- unique(vapply(eff_fits, function(f) class(f)[1L], ""))
+      eff_classes <- unique(vapply(eff_fits, .fit_class, ""))
       # The R-squared rows the registry offers these fits (every token of
       # the vocabulary of fit statistics that names an R-squared), the
       # analog the refusal proposes; none, and it asks to drop the token.

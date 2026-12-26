@@ -37,13 +37,14 @@
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_fit_stats` has no value for any model in the table.
         i The `show_fit_stats` section of ?table_regression_tokens lists the models each token is computed for.
-      Received by 38:
+      Received by 45:
         "adj_r2": betareg, clm, clm_nominal, clm_scale, coxph, coxph_cluster,
             coxph_strata, cph, cph_xy, fenegbin, fepois, fepois_nofe, flac,
             flexsurvreg, flic, gls, hurdle, hurdle_negbin, logistf, logistf_wald,
-            mblogit, mlogit, multinom, nls, ols, ols_xy, polr, rlm, rq,
+            mblogit, mlogit, multinom, nls, ols, ols_xy, polr, pvgam, rlm, rq,
             selection, survreg, survreg_robust, survreg_strata, svycoxph, svyolr,
-            tobit, zeroinfl, zeroinfl_negbin
+            tobit, vglm, vglm_betabinomial, vglm_multinomial, vglm_negbinomial,
+            vglm_ordinal, vglm_tobit, zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_fit_stats` is not defined for GEE fits (`geeglm`).
@@ -284,7 +285,7 @@
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2_robust"` in `show_fit_stats` has no value for any model in the table.
         i `"adj_r2_robust"` is computed for `robustbase::lmrob()` fits.
-      Received by 99:
+      Received by 106:
         "adj_r2_robust": bam, betareg, brglm_mean, brglm_ml, clm, clm_nominal,
             clm_scale, clmm, coxph, coxph_cluster, coxph_strata, cph, cph_xy,
             fenegbin, feols, feols_iv, feols_nofe, fepois, fepois_nofe, flac,
@@ -298,10 +299,11 @@
             lrm_ordinal, lrm_robcov, lrm_xy, mblogit, mlogit, mmrm,
             mmrm_empirical, multinom, nls, ols, ols_xy, plm_between, plm_fd,
             plm_iv, plm_pooling, plm_random, plm_twoways, plm_weighted,
-            plm_within, polr, rlm, rms_Glm, rms_Glm_logit, rms_Glm_xy, rq,
+            plm_within, polr, pvgam, rlm, rms_Glm, rms_Glm_logit, rms_Glm_xy, rq,
             selection, survreg, survreg_robust, survreg_strata, svycoxph, svyglm,
-            svyglm_binomial, svyglm_quasibinomial, svyolr, tobit, zeroinfl,
-            zeroinfl_negbin
+            svyglm_binomial, svyglm_quasibinomial, svyolr, tobit, vglm,
+            vglm_betabinomial, vglm_multinomial, vglm_negbinomial, vglm_ordinal,
+            vglm_tobit, zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"aic"` in `show_fit_stats` has no value for any model in the table.
@@ -324,9 +326,9 @@
       error: spicy_invalid_input, spicy_error
         Token `"aic"` in `show_fit_stats` has no value for any model in the table.
         i The `show_fit_stats` section of ?table_regression_tokens lists the models each token is computed for.
-      Received by 10:
+      Received by 11:
         "aic": glm_quasi, lm_robust, lm_robust_fe, plm_between, plm_fd,
-            plm_pooling, plm_random, plm_twoways, plm_weighted, plm_within
+            plm_pooling, plm_random, plm_twoways, plm_weighted, plm_within, pvgam
       ----
       error: spicy_invalid_input, spicy_error
         Token `"aic"` in `show_fit_stats` is not defined for GEE fits (`geeglm`).
@@ -344,7 +346,7 @@
       error: spicy_invalid_input, spicy_error
         Token `"aic_change"` in `show_fit_stats` compares adjacent models: it needs `nested = TRUE` and at least two models.
         i Pass the models from the smallest to the largest, with `nested = TRUE`.
-      Received by 97:
+      Received by 104:
         "aic_change": bam, betareg, brglm_mean, brglm_ml, clm, clm_nominal,
             clm_scale, clmm, coxph, coxph_cluster, coxph_strata, cph, cph_xy,
             fenegbin, feols, feols_iv, feols_nofe, fepois, fepois_nofe, flac,
@@ -357,10 +359,12 @@
             lmer, lmer_ml, logistf, logistf_wald, lrm, lrm_ordinal, lrm_robcov,
             lrm_xy, mblogit, mlogit, mmrm, mmrm_empirical, multinom, nls, ols,
             ols_xy, plm_between, plm_fd, plm_iv, plm_pooling, plm_random,
-            plm_twoways, plm_weighted, plm_within, polr, rms_Glm, rms_Glm_logit,
-            rms_Glm_xy, rq, selection, survreg, survreg_robust, survreg_strata,
-            svycoxph, svyglm, svyglm_binomial, svyglm_quasibinomial, svyolr,
-            tobit, zeroinfl, zeroinfl_negbin
+            plm_twoways, plm_weighted, plm_within, polr, pvgam, rms_Glm,
+            rms_Glm_logit, rms_Glm_xy, rq, selection, survreg, survreg_robust,
+            survreg_strata, svycoxph, svyglm, svyglm_binomial,
+            svyglm_quasibinomial, svyolr, tobit, vglm, vglm_betabinomial,
+            vglm_multinomial, vglm_negbinomial, vglm_ordinal, vglm_tobit,
+            zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"aic_change"` in `show_fit_stats` is not defined for `glmrob` models.
@@ -404,9 +408,9 @@
       error: spicy_invalid_input, spicy_error
         Token `"aicc"` in `show_fit_stats` has no value for any model in the table.
         i The `show_fit_stats` section of ?table_regression_tokens lists the models each token is computed for.
-      Received by 10:
+      Received by 11:
         "aicc": glm_quasi, lm_robust, lm_robust_fe, plm_between, plm_fd,
-            plm_pooling, plm_random, plm_twoways, plm_weighted, plm_within
+            plm_pooling, plm_random, plm_twoways, plm_weighted, plm_within, pvgam
       ----
       error: spicy_invalid_input, spicy_error
         Token `"aicc"` in `show_fit_stats` is not defined for GEE fits (`geeglm`).
@@ -430,7 +434,7 @@
       error: spicy_invalid_input, spicy_error
         Token `"aicc_change"` in `show_fit_stats` compares adjacent models: it needs `nested = TRUE` and at least two models.
         i Pass the models from the smallest to the largest, with `nested = TRUE`.
-      Received by 97:
+      Received by 104:
         "aicc_change": bam, betareg, brglm_mean, brglm_ml, clm, clm_nominal,
             clm_scale, clmm, coxph, coxph_cluster, coxph_strata, cph, cph_xy,
             fenegbin, feols, feols_iv, feols_nofe, fepois, fepois_nofe, flac,
@@ -443,10 +447,12 @@
             lmer, lmer_ml, logistf, logistf_wald, lrm, lrm_ordinal, lrm_robcov,
             lrm_xy, mblogit, mlogit, mmrm, mmrm_empirical, multinom, nls, ols,
             ols_xy, plm_between, plm_fd, plm_iv, plm_pooling, plm_random,
-            plm_twoways, plm_weighted, plm_within, polr, rms_Glm, rms_Glm_logit,
-            rms_Glm_xy, rq, selection, survreg, survreg_robust, survreg_strata,
-            svycoxph, svyglm, svyglm_binomial, svyglm_quasibinomial, svyolr,
-            tobit, zeroinfl, zeroinfl_negbin
+            plm_twoways, plm_weighted, plm_within, polr, pvgam, rms_Glm,
+            rms_Glm_logit, rms_Glm_xy, rq, selection, survreg, survreg_robust,
+            survreg_strata, svycoxph, svyglm, svyglm_binomial,
+            svyglm_quasibinomial, svyolr, tobit, vglm, vglm_betabinomial,
+            vglm_multinomial, vglm_negbinomial, vglm_ordinal, vglm_tobit,
+            zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"aicc_change"` in `show_fit_stats` is not defined for `glmrob` models.
@@ -470,10 +476,10 @@
         "aicc_change": rlm
       ----
       error: spicy_invalid_input, spicy_error
-        Token `"alpha"` in `show_fit_stats` is defined only for NB2 negative-binomial fits (`MASS::glm.nb()`, `lme4::glmer.nb()`, `fixest::fenegbin()`, mgcv `nb()`, pscl `zeroinfl()` or `hurdle()` with `dist = "negbin"`, glmmTMB `nbinom2`), and no model in the table is one.
+        Token `"alpha"` in `show_fit_stats` is defined only for NB2 negative-binomial fits (`MASS::glm.nb()`, `lme4::glmer.nb()`, `fixest::fenegbin()`, mgcv `nb()`, pscl `zeroinfl()` or `hurdle()` with `dist = "negbin"`, glmmTMB `nbinom2`, VGAM `negbinomial()` or `posnegbinomial()`), and no model in the table is one.
         i theta is the NB2 dispersion (V = mu + mu<U+00B2>/theta) and alpha its reciprocal. An NB1 fit (glmmTMB `nbinom1`) reports `"delta"` instead; other families have no such parameter.
         i A theta fixed in the call (`negative.binomial(theta)` in `glm()`, mgcv `negbin(theta)` or `nb(theta)`) is not an estimate and has no row.
-      Received by 93:
+      Received by 99:
         "alpha": bam, betareg, brglm_mean, brglm_ml, clm, clm_nominal, clm_scale,
             clmm, coxph, coxph_cluster, coxph_strata, cph, cph_xy, feols,
             feols_iv, feols_nofe, fepois, fepois_nofe, flac, flexsurvreg, flic,
@@ -486,9 +492,11 @@
             lrm_ordinal, lrm_robcov, lrm_xy, mblogit, mlogit, mmrm,
             mmrm_empirical, multinom, nls, ols, ols_xy, plm_between, plm_fd,
             plm_iv, plm_pooling, plm_random, plm_twoways, plm_weighted,
-            plm_within, polr, rlm, rms_Glm, rms_Glm_logit, rms_Glm_xy, rq,
+            plm_within, polr, pvgam, rlm, rms_Glm, rms_Glm_logit, rms_Glm_xy, rq,
             selection, survreg, survreg_robust, survreg_strata, svycoxph, svyglm,
-            svyglm_binomial, svyglm_quasibinomial, svyolr, tobit, zeroinfl
+            svyglm_binomial, svyglm_quasibinomial, svyolr, tobit, vglm,
+            vglm_betabinomial, vglm_multinomial, vglm_ordinal, vglm_tobit,
+            zeroinfl
       ----
       error: spicy_invalid_input, spicy_error
         Token `"between_r2"` in `show_fit_stats` has no value for any model in the table.
@@ -499,7 +507,7 @@
       error: spicy_invalid_input, spicy_error
         Token `"between_r2"` in `show_fit_stats` has no value for any model in the table.
         i `"between_r2"` is an R<U+00B2> of a panel model (plm) fitted by the within, random-effects or between estimator.
-      Received by 94:
+      Received by 101:
         "between_r2": bam, betareg, brglm_mean, brglm_ml, clm, clm_nominal,
             clm_scale, clmm, coxph, coxph_cluster, coxph_strata, cph, cph_xy,
             fenegbin, feols, feols_iv, feols_nofe, fepois, fepois_nofe, flac,
@@ -512,10 +520,11 @@
             lme_contrasts, lmer, lmer_ml, lmrob, logistf, logistf_wald, lrm,
             lrm_ordinal, lrm_robcov, lrm_xy, mblogit, mlogit, mmrm,
             mmrm_empirical, multinom, nls, ols, ols_xy, plm_fd, plm_pooling,
-            polr, rlm, rms_Glm, rms_Glm_logit, rms_Glm_xy, rq, selection,
+            polr, pvgam, rlm, rms_Glm, rms_Glm_logit, rms_Glm_xy, rq, selection,
             survreg, survreg_robust, survreg_strata, svycoxph, svyglm,
-            svyglm_binomial, svyglm_quasibinomial, svyolr, tobit, zeroinfl,
-            zeroinfl_negbin
+            svyglm_binomial, svyglm_quasibinomial, svyolr, tobit, vglm,
+            vglm_betabinomial, vglm_multinomial, vglm_negbinomial, vglm_ordinal,
+            vglm_tobit, zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"bic"` in `show_fit_stats` has no value for any model in the table.
@@ -538,9 +547,10 @@
       error: spicy_invalid_input, spicy_error
         Token `"bic"` in `show_fit_stats` has no value for any model in the table.
         i The `show_fit_stats` section of ?table_regression_tokens lists the models each token is computed for.
-      Received by 11:
+      Received by 12:
         "bic": glm_quasi, lm_robust, lm_robust_fe, plm_between, plm_fd,
-            plm_pooling, plm_random, plm_twoways, plm_weighted, plm_within, rq
+            plm_pooling, plm_random, plm_twoways, plm_weighted, plm_within,
+            pvgam, rq
       ----
       error: spicy_invalid_input, spicy_error
         Token `"bic"` in `show_fit_stats` is not defined for GEE fits (`geeglm`).
@@ -564,7 +574,7 @@
       error: spicy_invalid_input, spicy_error
         Token `"bic_change"` in `show_fit_stats` compares adjacent models: it needs `nested = TRUE` and at least two models.
         i Pass the models from the smallest to the largest, with `nested = TRUE`.
-      Received by 97:
+      Received by 104:
         "bic_change": bam, betareg, brglm_mean, brglm_ml, clm, clm_nominal,
             clm_scale, clmm, coxph, coxph_cluster, coxph_strata, cph, cph_xy,
             fenegbin, feols, feols_iv, feols_nofe, fepois, fepois_nofe, flac,
@@ -577,10 +587,12 @@
             lmer, lmer_ml, logistf, logistf_wald, lrm, lrm_ordinal, lrm_robcov,
             lrm_xy, mblogit, mlogit, mmrm, mmrm_empirical, multinom, nls, ols,
             ols_xy, plm_between, plm_fd, plm_iv, plm_pooling, plm_random,
-            plm_twoways, plm_weighted, plm_within, polr, rms_Glm, rms_Glm_logit,
-            rms_Glm_xy, rq, selection, survreg, survreg_robust, survreg_strata,
-            svycoxph, svyglm, svyglm_binomial, svyglm_quasibinomial, svyolr,
-            tobit, zeroinfl, zeroinfl_negbin
+            plm_twoways, plm_weighted, plm_within, polr, pvgam, rms_Glm,
+            rms_Glm_logit, rms_Glm_xy, rq, selection, survreg, survreg_robust,
+            survreg_strata, svycoxph, svyglm, svyglm_binomial,
+            svyglm_quasibinomial, svyolr, tobit, vglm, vglm_betabinomial,
+            vglm_multinomial, vglm_negbinomial, vglm_ordinal, vglm_tobit,
+            zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"bic_change"` in `show_fit_stats` is not defined for `glmrob` models.
@@ -606,7 +618,7 @@
       error: spicy_invalid_input, spicy_error
         Token `"concordance"` in `show_fit_stats` is defined only for `survival::coxph()` and `survey::svycoxph()` fits, and no model in the table is one.
         i It is Harrell's C of the fit, the value `summary()` of a `coxph` model reports.
-      Received by 96:
+      Received by 103:
         "concordance": bam, betareg, brglm_mean, brglm_ml, clm, clm_nominal,
             clm_scale, clmm, cph, cph_xy, fenegbin, feols, feols_iv, feols_nofe,
             fepois, fepois_nofe, flac, flexsurvreg, flic, gam, gam_betar,
@@ -619,15 +631,16 @@
             logistf, logistf_wald, lrm, lrm_ordinal, lrm_robcov, lrm_xy, mblogit,
             mlogit, mmrm, mmrm_empirical, multinom, nls, ols, ols_xy,
             plm_between, plm_fd, plm_iv, plm_pooling, plm_random, plm_twoways,
-            plm_weighted, plm_within, polr, rlm, rms_Glm, rms_Glm_logit,
+            plm_weighted, plm_within, polr, pvgam, rlm, rms_Glm, rms_Glm_logit,
             rms_Glm_xy, rq, selection, survreg, survreg_robust, survreg_strata,
-            svyglm, svyglm_binomial, svyglm_quasibinomial, svyolr, tobit,
-            zeroinfl, zeroinfl_negbin
+            svyglm, svyglm_binomial, svyglm_quasibinomial, svyolr, tobit, vglm,
+            vglm_betabinomial, vglm_multinomial, vglm_negbinomial, vglm_ordinal,
+            vglm_tobit, zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"delta"` in `show_fit_stats` is defined only for NB1 negative-binomial fits (glmmTMB `nbinom1`, `truncated_nbinom1`), and no model in the table is one.
         i delta is the NB1 dispersion (V = mu(1 + delta), Stata's `nbreg, dispersion(constant)`). An NB2 fit reports `"theta"` and `"alpha"` instead; other families have no such parameter.
-      Received by 99:
+      Received by 106:
         "delta": bam, betareg, brglm_mean, brglm_ml, clm, clm_nominal, clm_scale,
             clmm, coxph, coxph_cluster, coxph_strata, cph, cph_xy, fenegbin,
             feols, feols_iv, feols_nofe, fepois, fepois_nofe, flac, flexsurvreg,
@@ -640,10 +653,11 @@
             logistf, logistf_wald, lrm, lrm_ordinal, lrm_robcov, lrm_xy, mblogit,
             mlogit, mmrm, mmrm_empirical, multinom, nls, ols, ols_xy,
             plm_between, plm_fd, plm_iv, plm_pooling, plm_random, plm_twoways,
-            plm_weighted, plm_within, polr, rlm, rms_Glm, rms_Glm_logit,
+            plm_weighted, plm_within, polr, pvgam, rlm, rms_Glm, rms_Glm_logit,
             rms_Glm_xy, rq, selection, survreg, survreg_robust, survreg_strata,
             svycoxph, svyglm, svyglm_binomial, svyglm_quasibinomial, svyolr,
-            tobit, zeroinfl, zeroinfl_negbin
+            tobit, vglm, vglm_betabinomial, vglm_multinomial, vglm_negbinomial,
+            vglm_ordinal, vglm_tobit, zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"deviance"` in `show_fit_stats` has no value for any model in the table.
@@ -660,14 +674,15 @@
       error: spicy_invalid_input, spicy_error
         Token `"deviance"` in `show_fit_stats` has no value for any model in the table.
         i The `show_fit_stats` section of ?table_regression_tokens lists the models each token is computed for.
-      Received by 39:
+      Received by 43:
         "deviance": betareg, clm, clm_nominal, clm_scale, coxph, coxph_cluster,
             coxph_strata, cph, cph_xy, flexsurvreg, glmmTMB_beta, glmmTMB_hurdle,
             glmmTMB_ordinal, gls, hurdle, hurdle_negbin, iv_robust, ivreg,
             lm_robust, lm_robust_fe, lme, lme_contrasts, mlogit, plm_between,
             plm_fd, plm_iv, plm_pooling, plm_random, plm_twoways, plm_weighted,
             plm_within, rq, selection, survreg, survreg_robust, survreg_strata,
-            tobit, zeroinfl, zeroinfl_negbin
+            tobit, vglm, vglm_betabinomial, vglm_negbinomial, vglm_tobit,
+            zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"deviance"` in `show_fit_stats` is not defined for GEE fits (`geeglm`).
@@ -691,7 +706,7 @@
       error: spicy_invalid_input, spicy_error
         Token `"deviance_change"` in `show_fit_stats` compares adjacent models: it needs `nested = TRUE` and at least two models.
         i Pass the models from the smallest to the largest, with `nested = TRUE`.
-      Received by 97:
+      Received by 104:
         "deviance_change": bam, betareg, brglm_mean, brglm_ml, clm, clm_nominal,
             clm_scale, clmm, coxph, coxph_cluster, coxph_strata, cph, cph_xy,
             fenegbin, feols, feols_iv, feols_nofe, fepois, fepois_nofe, flac,
@@ -704,10 +719,12 @@
             lmer, lmer_ml, logistf, logistf_wald, lrm, lrm_ordinal, lrm_robcov,
             lrm_xy, mblogit, mlogit, mmrm, mmrm_empirical, multinom, nls, ols,
             ols_xy, plm_between, plm_fd, plm_iv, plm_pooling, plm_random,
-            plm_twoways, plm_weighted, plm_within, polr, rms_Glm, rms_Glm_logit,
-            rms_Glm_xy, rq, selection, survreg, survreg_robust, survreg_strata,
-            svycoxph, svyglm, svyglm_binomial, svyglm_quasibinomial, svyolr,
-            tobit, zeroinfl, zeroinfl_negbin
+            plm_twoways, plm_weighted, plm_within, polr, pvgam, rms_Glm,
+            rms_Glm_logit, rms_Glm_xy, rq, selection, survreg, survreg_robust,
+            survreg_strata, svycoxph, svyglm, svyglm_binomial,
+            svyglm_quasibinomial, svyolr, tobit, vglm, vglm_betabinomial,
+            vglm_multinomial, vglm_negbinomial, vglm_ordinal, vglm_tobit,
+            zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"deviance_change"` in `show_fit_stats` is not defined for `glmrob` models.
@@ -733,7 +750,7 @@
       error: spicy_invalid_input, spicy_error
         Token `"eff_p"` in `show_fit_stats` has no value for any model in the table.
         i `"eff_p"` is the effective number of parameters of a `svyglm()` design.
-      Received by 97:
+      Received by 104:
         "eff_p": bam, betareg, brglm_mean, brglm_ml, clm, clm_nominal, clm_scale,
             clmm, coxph, coxph_cluster, coxph_strata, cph, cph_xy, fenegbin,
             feols, feols_iv, feols_nofe, fepois, fepois_nofe, flac, flexsurvreg,
@@ -746,14 +763,16 @@
             lmer_ml, lmrob, logistf, logistf_wald, lrm, lrm_ordinal, lrm_robcov,
             lrm_xy, mblogit, mlogit, mmrm, mmrm_empirical, multinom, nls, ols,
             ols_xy, plm_between, plm_fd, plm_iv, plm_pooling, plm_random,
-            plm_twoways, plm_weighted, plm_within, polr, rlm, rms_Glm,
+            plm_twoways, plm_weighted, plm_within, polr, pvgam, rlm, rms_Glm,
             rms_Glm_logit, rms_Glm_xy, rq, selection, survreg, survreg_robust,
-            survreg_strata, svycoxph, svyolr, tobit, zeroinfl, zeroinfl_negbin
+            survreg_strata, svycoxph, svyolr, tobit, vglm, vglm_betabinomial,
+            vglm_multinomial, vglm_negbinomial, vglm_ordinal, vglm_tobit,
+            zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"elpd_loo"` in `show_fit_stats` is defined only for Bayesian fits.
         i They are computed from the posterior draws (Bayesian R<U+00B2>; PSIS-LOO).
-      Received by 100:
+      Received by 107:
         "elpd_loo": bam, betareg, brglm_mean, brglm_ml, clm, clm_nominal,
             clm_scale, clmm, coxph, coxph_cluster, coxph_strata, cph, cph_xy,
             fenegbin, feols, feols_iv, feols_nofe, fepois, fepois_nofe, flac,
@@ -767,24 +786,26 @@
             lrm_ordinal, lrm_robcov, lrm_xy, mblogit, mlogit, mmrm,
             mmrm_empirical, multinom, nls, ols, ols_xy, plm_between, plm_fd,
             plm_iv, plm_pooling, plm_random, plm_twoways, plm_weighted,
-            plm_within, polr, rlm, rms_Glm, rms_Glm_logit, rms_Glm_xy, rq,
+            plm_within, polr, pvgam, rlm, rms_Glm, rms_Glm_logit, rms_Glm_xy, rq,
             selection, survreg, survreg_robust, survreg_strata, svycoxph, svyglm,
-            svyglm_binomial, svyglm_quasibinomial, svyolr, tobit, zeroinfl,
-            zeroinfl_negbin
+            svyglm_binomial, svyglm_quasibinomial, svyolr, tobit, vglm,
+            vglm_betabinomial, vglm_multinomial, vglm_negbinomial, vglm_ordinal,
+            vglm_tobit, zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"f2"` in `show_fit_stats` has no value for any model in the table.
         i The `show_fit_stats` section of ?table_regression_tokens lists the models each token is computed for.
-      Received by 56:
+      Received by 63:
         "f2": betareg, clm, clm_nominal, clm_scale, coxph, coxph_cluster,
             coxph_strata, cph, cph_xy, fenegbin, feols, feols_iv, feols_nofe,
             fepois, fepois_nofe, flac, flexsurvreg, flic, gls, hurdle,
             hurdle_negbin, iv_robust, ivreg, lm_robust, lm_robust_fe, lmrob,
             logistf, logistf_wald, mblogit, mlogit, mmrm, mmrm_empirical,
             multinom, nls, ols, ols_xy, plm_between, plm_fd, plm_iv, plm_pooling,
-            plm_random, plm_twoways, plm_weighted, plm_within, polr, rlm, rq,
-            selection, survreg, survreg_robust, survreg_strata, svycoxph, svyolr,
-            tobit, zeroinfl, zeroinfl_negbin
+            plm_random, plm_twoways, plm_weighted, plm_within, polr, pvgam, rlm,
+            rq, selection, survreg, survreg_robust, survreg_strata, svycoxph,
+            svyolr, tobit, vglm, vglm_betabinomial, vglm_multinomial,
+            vglm_negbinomial, vglm_ordinal, vglm_tobit, zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"f2"` in `show_fit_stats` is not defined for GEE fits (`geeglm`).
@@ -1176,7 +1197,7 @@
       error: spicy_invalid_input, spicy_error
         Token `"fixed_effects"` in `show_fit_stats` is defined only for fits that absorb fixed effects (fixest, estimatr with `fixed_effects =`, or a within panel model).
         i `"fixed_effects"` discloses the absorbed fixed effects (one Yes/No row per factor) and `"within_r2"` is the FE-partialed R<U+00B2>; other classes have neither.
-      Received by 89:
+      Received by 96:
         "fixed_effects": bam, betareg, brglm_mean, brglm_ml, clm, clm_nominal,
             clm_scale, clmm, coxph, coxph_cluster, coxph_strata, cph, cph_xy,
             flac, flexsurvreg, flic, gam, gam_betar, gam_logit, gam_nb, geeglm,
@@ -1188,9 +1209,11 @@
             lmer, lmer_ml, lmrob, logistf, logistf_wald, lrm, lrm_ordinal,
             lrm_robcov, lrm_xy, mblogit, mlogit, mmrm, mmrm_empirical, multinom,
             nls, ols, ols_xy, plm_between, plm_fd, plm_pooling, plm_random, polr,
-            rlm, rms_Glm, rms_Glm_logit, rms_Glm_xy, rq, selection, survreg,
-            survreg_robust, survreg_strata, svycoxph, svyglm, svyglm_binomial,
-            svyglm_quasibinomial, svyolr, tobit, zeroinfl, zeroinfl_negbin
+            pvgam, rlm, rms_Glm, rms_Glm_logit, rms_Glm_xy, rq, selection,
+            survreg, survreg_robust, survreg_strata, svycoxph, svyglm,
+            svyglm_binomial, svyglm_quasibinomial, svyolr, tobit, vglm,
+            vglm_betabinomial, vglm_multinomial, vglm_negbinomial, vglm_ordinal,
+            vglm_tobit, zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"icc"` in `show_fit_stats` has no value for any model in the table.
@@ -1210,7 +1233,7 @@
       error: spicy_invalid_input, spicy_error
         Token `"icc"` in `show_fit_stats` has no value for any model in the table.
         i `"icc"` is computed for the mixed models of lme4, glmmTMB and nlme, and for a panel model with one random effect.
-      Received by 75:
+      Received by 82:
         "icc": bam, betareg, brglm_mean, brglm_ml, clm, clm_nominal, clm_scale,
             clmm, coxph, coxph_cluster, coxph_strata, cph, cph_xy, fenegbin,
             feols, feols_iv, feols_nofe, fepois, fepois_nofe, flac, flexsurvreg,
@@ -1219,10 +1242,11 @@
             gls, hurdle, hurdle_negbin, iv_robust, ivreg, lm, lm_robust,
             lm_robust_fe, lm_weighted, lmrob, logistf, logistf_wald, lrm,
             lrm_ordinal, lrm_robcov, lrm_xy, mblogit, mlogit, multinom, nls, ols,
-            ols_xy, polr, rlm, rms_Glm, rms_Glm_logit, rms_Glm_xy, rq, selection,
-            survreg, survreg_robust, survreg_strata, svycoxph, svyglm,
-            svyglm_binomial, svyglm_quasibinomial, svyolr, tobit, zeroinfl,
-            zeroinfl_negbin
+            ols_xy, polr, pvgam, rlm, rms_Glm, rms_Glm_logit, rms_Glm_xy, rq,
+            selection, survreg, survreg_robust, survreg_strata, svycoxph, svyglm,
+            svyglm_binomial, svyglm_quasibinomial, svyolr, tobit, vglm,
+            vglm_betabinomial, vglm_multinomial, vglm_negbinomial, vglm_ordinal,
+            vglm_tobit, zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"log_lik"` in `show_fit_stats` is not defined for GEE fits (`geeglm`).
@@ -1260,7 +1284,7 @@
       error: spicy_invalid_input, spicy_error
         Token `"looic"` in `show_fit_stats` is defined only for Bayesian fits.
         i They are computed from the posterior draws (Bayesian R<U+00B2>; PSIS-LOO).
-      Received by 100:
+      Received by 107:
         "looic": bam, betareg, brglm_mean, brglm_ml, clm, clm_nominal, clm_scale,
             clmm, coxph, coxph_cluster, coxph_strata, cph, cph_xy, fenegbin,
             feols, feols_iv, feols_nofe, fepois, fepois_nofe, flac, flexsurvreg,
@@ -1273,15 +1297,17 @@
             lmer_ml, lmrob, logistf, logistf_wald, lrm, lrm_ordinal, lrm_robcov,
             lrm_xy, mblogit, mlogit, mmrm, mmrm_empirical, multinom, nls, ols,
             ols_xy, plm_between, plm_fd, plm_iv, plm_pooling, plm_random,
-            plm_twoways, plm_weighted, plm_within, polr, rlm, rms_Glm,
+            plm_twoways, plm_weighted, plm_within, polr, pvgam, rlm, rms_Glm,
             rms_Glm_logit, rms_Glm_xy, rq, selection, survreg, survreg_robust,
             survreg_strata, svycoxph, svyglm, svyglm_binomial,
-            svyglm_quasibinomial, svyolr, tobit, zeroinfl, zeroinfl_negbin
+            svyglm_quasibinomial, svyolr, tobit, vglm, vglm_betabinomial,
+            vglm_multinomial, vglm_negbinomial, vglm_ordinal, vglm_tobit,
+            zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"lrt_change"` in `show_fit_stats` compares adjacent models: it needs `nested = TRUE` and at least two models.
         i Pass the models from the smallest to the largest, with `nested = TRUE`.
-      Received by 94:
+      Received by 101:
         "lrt_change": bam, betareg, brglm_mean, brglm_ml, clm, clm_nominal,
             clm_scale, clmm, coxph, coxph_cluster, coxph_strata, cph, cph_xy,
             fenegbin, feols, feols_iv, feols_nofe, fepois, fepois_nofe, flac,
@@ -1294,10 +1320,11 @@
             logistf_wald, lrm, lrm_ordinal, lrm_robcov, lrm_xy, mblogit, mlogit,
             mmrm, mmrm_empirical, multinom, nls, ols, ols_xy, plm_between,
             plm_fd, plm_iv, plm_pooling, plm_random, plm_twoways, plm_weighted,
-            plm_within, polr, rms_Glm, rms_Glm_logit, rms_Glm_xy, selection,
-            survreg, survreg_robust, survreg_strata, svycoxph, svyglm,
-            svyglm_binomial, svyglm_quasibinomial, svyolr, tobit, zeroinfl,
-            zeroinfl_negbin
+            plm_within, polr, pvgam, rms_Glm, rms_Glm_logit, rms_Glm_xy,
+            selection, survreg, survreg_robust, survreg_strata, svycoxph, svyglm,
+            svyglm_binomial, svyglm_quasibinomial, svyolr, tobit, vglm,
+            vglm_betabinomial, vglm_multinomial, vglm_negbinomial, vglm_ordinal,
+            vglm_tobit, zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"lrt_change"` in `show_fit_stats` is not computed for models whose dispersion is estimated.
@@ -1337,7 +1364,7 @@
       error: spicy_invalid_input, spicy_error
         Token `"max_cluster_size"` in `show_fit_stats` is defined only for GEE fits (`geepack::geeglm`).
         i `"qic"` / `"qicu"` are the quasi-likelihood information criteria (Pan 2001), `"scale"` the estimated scale (dispersion) parameter, and `"max_cluster_size"` the largest cluster in the estimation sample.
-      Received by 99:
+      Received by 106:
         "max_cluster_size": bam, betareg, brglm_mean, brglm_ml, clm, clm_nominal,
             clm_scale, clmm, coxph, coxph_cluster, coxph_strata, cph, cph_xy,
             fenegbin, feols, feols_iv, feols_nofe, fepois, fepois_nofe, flac,
@@ -1351,15 +1378,16 @@
             lrm_ordinal, lrm_robcov, lrm_xy, mblogit, mlogit, mmrm,
             mmrm_empirical, multinom, nls, ols, ols_xy, plm_between, plm_fd,
             plm_iv, plm_pooling, plm_random, plm_twoways, plm_weighted,
-            plm_within, polr, rlm, rms_Glm, rms_Glm_logit, rms_Glm_xy, rq,
+            plm_within, polr, pvgam, rlm, rms_Glm, rms_Glm_logit, rms_Glm_xy, rq,
             selection, survreg, survreg_robust, survreg_strata, svycoxph, svyglm,
-            svyglm_binomial, svyglm_quasibinomial, svyolr, tobit, zeroinfl,
-            zeroinfl_negbin
+            svyglm_binomial, svyglm_quasibinomial, svyolr, tobit, vglm,
+            vglm_betabinomial, vglm_multinomial, vglm_negbinomial, vglm_ordinal,
+            vglm_tobit, zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"n_events"` in `show_fit_stats` has no value for any model in the table.
         i `"n_events"` counts the events of a Cox model.
-      Received by 94:
+      Received by 101:
         "n_events": bam, betareg, brglm_mean, brglm_ml, clm, clm_nominal,
             clm_scale, clmm, fenegbin, feols, feols_iv, feols_nofe, fepois,
             fepois_nofe, flac, flexsurvreg, flic, gam, gam_betar, gam_logit,
@@ -1372,10 +1400,11 @@
             logistf, logistf_wald, lrm, lrm_ordinal, lrm_robcov, lrm_xy, mblogit,
             mlogit, mmrm, mmrm_empirical, multinom, nls, ols, ols_xy,
             plm_between, plm_fd, plm_iv, plm_pooling, plm_random, plm_twoways,
-            plm_weighted, plm_within, polr, rlm, rms_Glm, rms_Glm_logit,
+            plm_weighted, plm_within, polr, pvgam, rlm, rms_Glm, rms_Glm_logit,
             rms_Glm_xy, rq, selection, survreg, survreg_robust, survreg_strata,
-            svyglm, svyglm_binomial, svyglm_quasibinomial, svyolr, tobit,
-            zeroinfl, zeroinfl_negbin
+            svyglm, svyglm_binomial, svyglm_quasibinomial, svyolr, tobit, vglm,
+            vglm_betabinomial, vglm_multinomial, vglm_negbinomial, vglm_ordinal,
+            vglm_tobit, zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"n_groups"` in `show_fit_stats` has no value for any model in the table.
@@ -1386,7 +1415,7 @@
       error: spicy_invalid_input, spicy_error
         Token `"n_groups"` in `show_fit_stats` has no value for any model in the table.
         i `"n_groups"` counts the groups of a mixed model, a GEE or a panel model, or the fixed effects absorbed by a fixest model or by an estimatr model with `fixed_effects =`.
-      Received by 66:
+      Received by 73:
         "n_groups": bam, betareg, brglm_mean, brglm_ml, clm, clm_nominal,
             clm_scale, coxph, coxph_cluster, coxph_strata, cph, cph_xy, flac,
             flexsurvreg, flic, gam, gam_betar, gam_logit, gam_nb, glm.nb,
@@ -1394,15 +1423,16 @@
             glm_quasi, glmrob, gls, hurdle, hurdle_negbin, iv_robust, ivreg, lm,
             lm_robust, lm_weighted, lmrob, logistf, logistf_wald, lrm,
             lrm_ordinal, lrm_robcov, lrm_xy, mblogit, mlogit, multinom, nls, ols,
-            ols_xy, polr, rlm, rms_Glm, rms_Glm_logit, rms_Glm_xy, rq, selection,
-            survreg, survreg_robust, survreg_strata, svycoxph, svyglm,
-            svyglm_binomial, svyglm_quasibinomial, svyolr, tobit, zeroinfl,
-            zeroinfl_negbin
+            ols_xy, polr, pvgam, rlm, rms_Glm, rms_Glm_logit, rms_Glm_xy, rq,
+            selection, survreg, survreg_robust, survreg_strata, svycoxph, svyglm,
+            svyglm_binomial, svyglm_quasibinomial, svyolr, tobit, vglm,
+            vglm_betabinomial, vglm_multinomial, vglm_negbinomial, vglm_ordinal,
+            vglm_tobit, zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"n_outliers"` in `show_fit_stats` has no value for any model in the table.
         i `"n_outliers"` is computed for `robustbase::lmrob()` fits.
-      Received by 99:
+      Received by 106:
         "n_outliers": bam, betareg, brglm_mean, brglm_ml, clm, clm_nominal,
             clm_scale, clmm, coxph, coxph_cluster, coxph_strata, cph, cph_xy,
             fenegbin, feols, feols_iv, feols_nofe, fepois, fepois_nofe, flac,
@@ -1416,24 +1446,26 @@
             lrm_ordinal, lrm_robcov, lrm_xy, mblogit, mlogit, mmrm,
             mmrm_empirical, multinom, nls, ols, ols_xy, plm_between, plm_fd,
             plm_iv, plm_pooling, plm_random, plm_twoways, plm_weighted,
-            plm_within, polr, rlm, rms_Glm, rms_Glm_logit, rms_Glm_xy, rq,
+            plm_within, polr, pvgam, rlm, rms_Glm, rms_Glm_logit, rms_Glm_xy, rq,
             selection, survreg, survreg_robust, survreg_strata, svycoxph, svyglm,
-            svyglm_binomial, svyglm_quasibinomial, svyolr, tobit, zeroinfl,
-            zeroinfl_negbin
+            svyglm_binomial, svyglm_quasibinomial, svyolr, tobit, vglm,
+            vglm_betabinomial, vglm_multinomial, vglm_negbinomial, vglm_ordinal,
+            vglm_tobit, zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"omega2"` in `show_fit_stats` has no value for any model in the table.
         i The `show_fit_stats` section of ?table_regression_tokens lists the models each token is computed for.
-      Received by 56:
+      Received by 63:
         "omega2": betareg, clm, clm_nominal, clm_scale, coxph, coxph_cluster,
             coxph_strata, cph, cph_xy, fenegbin, feols, feols_iv, feols_nofe,
             fepois, fepois_nofe, flac, flexsurvreg, flic, gls, hurdle,
             hurdle_negbin, iv_robust, ivreg, lm_robust, lm_robust_fe, lmrob,
             logistf, logistf_wald, mblogit, mlogit, mmrm, mmrm_empirical,
             multinom, nls, ols, ols_xy, plm_between, plm_fd, plm_iv, plm_pooling,
-            plm_random, plm_twoways, plm_weighted, plm_within, polr, rlm, rq,
-            selection, survreg, survreg_robust, survreg_strata, svycoxph, svyolr,
-            tobit, zeroinfl, zeroinfl_negbin
+            plm_random, plm_twoways, plm_weighted, plm_within, polr, pvgam, rlm,
+            rq, selection, survreg, survreg_robust, survreg_strata, svycoxph,
+            svyolr, tobit, vglm, vglm_betabinomial, vglm_multinomial,
+            vglm_negbinomial, vglm_ordinal, vglm_tobit, zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"omega2"` in `show_fit_stats` is not defined for GEE fits (`geeglm`).
@@ -1570,7 +1602,7 @@
       error: spicy_invalid_input, spicy_error
         Token `"overall_r2"` in `show_fit_stats` has no value for any model in the table.
         i `"overall_r2"` is an R<U+00B2> of a panel model (plm) fitted by the within, random-effects or between estimator.
-      Received by 94:
+      Received by 101:
         "overall_r2": bam, betareg, brglm_mean, brglm_ml, clm, clm_nominal,
             clm_scale, clmm, coxph, coxph_cluster, coxph_strata, cph, cph_xy,
             fenegbin, feols, feols_iv, feols_nofe, fepois, fepois_nofe, flac,
@@ -1583,15 +1615,16 @@
             lme_contrasts, lmer, lmer_ml, lmrob, logistf, logistf_wald, lrm,
             lrm_ordinal, lrm_robcov, lrm_xy, mblogit, mlogit, mmrm,
             mmrm_empirical, multinom, nls, ols, ols_xy, plm_fd, plm_pooling,
-            polr, rlm, rms_Glm, rms_Glm_logit, rms_Glm_xy, rq, selection,
+            polr, pvgam, rlm, rms_Glm, rms_Glm_logit, rms_Glm_xy, rq, selection,
             survreg, survreg_robust, survreg_strata, svycoxph, svyglm,
-            svyglm_binomial, svyglm_quasibinomial, svyolr, tobit, zeroinfl,
-            zeroinfl_negbin
+            svyglm_binomial, svyglm_quasibinomial, svyolr, tobit, vglm,
+            vglm_betabinomial, vglm_multinomial, vglm_negbinomial, vglm_ordinal,
+            vglm_tobit, zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"p_change"` in `show_fit_stats` compares adjacent models: it needs `nested = TRUE` and at least two models.
         i Pass the models from the smallest to the largest, with `nested = TRUE`.
-      Received by 97:
+      Received by 104:
         "p_change": bam, betareg, brglm_mean, brglm_ml, clm, clm_nominal,
             clm_scale, clmm, coxph, coxph_cluster, coxph_strata, cph, cph_xy,
             fenegbin, feols, feols_iv, feols_nofe, fepois, fepois_nofe, flac,
@@ -1604,10 +1637,12 @@
             lmer, lmer_ml, logistf, logistf_wald, lrm, lrm_ordinal, lrm_robcov,
             lrm_xy, mblogit, mlogit, mmrm, mmrm_empirical, multinom, nls, ols,
             ols_xy, plm_between, plm_fd, plm_iv, plm_pooling, plm_random,
-            plm_twoways, plm_weighted, plm_within, polr, rms_Glm, rms_Glm_logit,
-            rms_Glm_xy, rq, selection, survreg, survreg_robust, survreg_strata,
-            svycoxph, svyglm, svyglm_binomial, svyglm_quasibinomial, svyolr,
-            tobit, zeroinfl, zeroinfl_negbin
+            plm_twoways, plm_weighted, plm_within, polr, pvgam, rms_Glm,
+            rms_Glm_logit, rms_Glm_xy, rq, selection, survreg, survreg_robust,
+            survreg_strata, svycoxph, svyglm, svyglm_binomial,
+            svyglm_quasibinomial, svyolr, tobit, vglm, vglm_betabinomial,
+            vglm_multinomial, vglm_negbinomial, vglm_ordinal, vglm_tobit,
+            zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"p_change"` in `show_fit_stats` is not defined for `glmrob` models.
@@ -1634,7 +1669,7 @@
         Token `"phi"` in `show_fit_stats` is defined only for fits with a beta precision (`betareg::betareg()`, mgcv `betar()`, glmmTMB `beta_family()`, `betabinomial()`, `ordbeta()`), and no model in the table is one.
         i In beta regression, Var(y) = mu(1-mu)/(1+phi): higher phi = less dispersion. For `betabinomial()` and `ordbeta()`, phi is the precision parameter of the beta part. Other families have no such parameter.
         i A phi fixed in the call (mgcv `betar(theta)` with theta > 0) is not an estimate and has no row.
-      Received by 97:
+      Received by 103:
         "phi": bam, brglm_mean, brglm_ml, clm, clm_nominal, clm_scale, clmm,
             coxph, coxph_cluster, coxph_strata, cph, cph_xy, fenegbin, feols,
             feols_iv, feols_nofe, fepois, fepois_nofe, flac, flexsurvreg, flic,
@@ -1647,15 +1682,16 @@
             logistf, logistf_wald, lrm, lrm_ordinal, lrm_robcov, lrm_xy, mblogit,
             mlogit, mmrm, mmrm_empirical, multinom, nls, ols, ols_xy,
             plm_between, plm_fd, plm_iv, plm_pooling, plm_random, plm_twoways,
-            plm_weighted, plm_within, polr, rlm, rms_Glm, rms_Glm_logit,
+            plm_weighted, plm_within, polr, pvgam, rlm, rms_Glm, rms_Glm_logit,
             rms_Glm_xy, rq, selection, survreg, survreg_robust, survreg_strata,
             svycoxph, svyglm, svyglm_binomial, svyglm_quasibinomial, svyolr,
-            tobit, zeroinfl, zeroinfl_negbin
+            tobit, vglm, vglm_multinomial, vglm_negbinomial, vglm_ordinal,
+            vglm_tobit, zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"pseudo_r2_ferrari"` in `show_fit_stats` is defined only for beta regressions fitted with `betareg::betareg()`.
         i It is the squared correlation between the linear predictor and the link-transformed response (Ferrari & Cribari-Neto 2004), which `summary()` of a betareg fit reports.
-      Received by 99:
+      Received by 106:
         "pseudo_r2_ferrari": bam, brglm_mean, brglm_ml, clm, clm_nominal,
             clm_scale, clmm, coxph, coxph_cluster, coxph_strata, cph, cph_xy,
             fenegbin, feols, feols_iv, feols_nofe, fepois, fepois_nofe, flac,
@@ -1669,10 +1705,11 @@
             lrm_ordinal, lrm_robcov, lrm_xy, mblogit, mlogit, mmrm,
             mmrm_empirical, multinom, nls, ols, ols_xy, plm_between, plm_fd,
             plm_iv, plm_pooling, plm_random, plm_twoways, plm_weighted,
-            plm_within, polr, rlm, rms_Glm, rms_Glm_logit, rms_Glm_xy, rq,
+            plm_within, polr, pvgam, rlm, rms_Glm, rms_Glm_logit, rms_Glm_xy, rq,
             selection, survreg, survreg_robust, survreg_strata, svycoxph, svyglm,
-            svyglm_binomial, svyglm_quasibinomial, svyolr, tobit, zeroinfl,
-            zeroinfl_negbin
+            svyglm_binomial, svyglm_quasibinomial, svyolr, tobit, vglm,
+            vglm_betabinomial, vglm_multinomial, vglm_negbinomial, vglm_ordinal,
+            vglm_tobit, zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"pseudo_r2_mcfadden"` in `show_fit_stats` has no value for any model in the table.
@@ -1689,14 +1726,14 @@
       error: spicy_invalid_input, spicy_error
         Token `"pseudo_r2_mcfadden"` in `show_fit_stats` has no value for any model in the table.
         i The `show_fit_stats` section of ?table_regression_tokens lists the models each token is computed for.
-      Received by 38:
+      Received by 40:
         "pseudo_r2_mcfadden": betareg, coxph, coxph_cluster, coxph_strata, cph,
             cph_xy, feols, feols_iv, feols_nofe, flexsurvreg, glm_quasi, gls,
             hurdle, hurdle_negbin, iv_robust, ivreg, lm_robust, lm_robust_fe,
             mlogit, mmrm, mmrm_empirical, nls, plm_between, plm_fd, plm_iv,
-            plm_pooling, plm_random, plm_twoways, plm_weighted, plm_within, rq,
-            selection, survreg, survreg_robust, survreg_strata, tobit, zeroinfl,
-            zeroinfl_negbin
+            plm_pooling, plm_random, plm_twoways, plm_weighted, plm_within,
+            pvgam, rq, selection, survreg, survreg_robust, survreg_strata, tobit,
+            vglm, zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"pseudo_r2_mcfadden"` in `show_fit_stats` is for `glm` models only.
@@ -1785,14 +1822,15 @@
       error: spicy_invalid_input, spicy_error
         Token `"pseudo_r2_nagelkerke"` in `show_fit_stats` has no value for any model in the table.
         i The `show_fit_stats` section of ?table_regression_tokens lists the models each token is computed for.
-      Received by 41:
+      Received by 43:
         "pseudo_r2_nagelkerke": betareg, coxph, coxph_cluster, coxph_strata, cph,
             cph_xy, fenegbin, feols, feols_iv, feols_nofe, fepois, fepois_nofe,
             flexsurvreg, glm_quasi, gls, hurdle, hurdle_negbin, iv_robust, ivreg,
             lm_robust, lm_robust_fe, mlogit, mmrm, mmrm_empirical, nls,
             plm_between, plm_fd, plm_iv, plm_pooling, plm_random, plm_twoways,
-            plm_weighted, plm_within, rq, selection, survreg, survreg_robust,
-            survreg_strata, tobit, zeroinfl, zeroinfl_negbin
+            plm_weighted, plm_within, pvgam, rq, selection, survreg,
+            survreg_robust, survreg_strata, tobit, vglm, zeroinfl,
+            zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"pseudo_r2_nagelkerke"` in `show_fit_stats` is for `glm` models only.
@@ -1875,22 +1913,23 @@
       error: spicy_invalid_input, spicy_error
         Token `"pseudo_r2_tjur"` in `show_fit_stats` is defined only for binomial models (binary outcomes), and no model in the table is a binomial-family `glm` or a binary `rms::lrm()`.
         i Tjur's R<U+00B2> (2009) is mean(fitted | y = 1) - mean(fitted | y = 0), which needs a binary outcome (the trials of a grouped binomial response count as such).
-      Received by 38:
+      Received by 40:
         "pseudo_r2_tjur": betareg, coxph, coxph_cluster, coxph_strata, cph,
             cph_xy, feols, feols_iv, feols_nofe, flexsurvreg, gls, hurdle,
             hurdle_negbin, iv_robust, ivreg, lm_robust, lm_robust_fe, lmrob,
             mlogit, mmrm, mmrm_empirical, nls, plm_between, plm_fd, plm_iv,
-            plm_pooling, plm_random, plm_twoways, plm_weighted, plm_within, rq,
-            selection, survreg, survreg_robust, survreg_strata, tobit, zeroinfl,
-            zeroinfl_negbin
+            plm_pooling, plm_random, plm_twoways, plm_weighted, plm_within,
+            pvgam, rq, selection, survreg, survreg_robust, survreg_strata, tobit,
+            vglm, zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"pseudo_r2_tjur"` in `show_fit_stats` is defined only for binomial models (binary outcomes), and no model in the table is a binomial-family `glm` or a binary `rms::lrm()`.
         i Tjur's R<U+00B2> (2009) is mean(fitted | y = 1) - mean(fitted | y = 0), which needs a binary outcome (the trials of a grouped binomial response count as such).
         i Use `"pseudo_r2_mcfadden"` for these models.
-      Received by 10:
+      Received by 15:
         "pseudo_r2_tjur": clm, clm_nominal, clm_scale, fenegbin, fepois,
-            fepois_nofe, lrm_ordinal, mblogit, multinom, polr
+            fepois_nofe, lrm_ordinal, mblogit, multinom, polr, vglm_betabinomial,
+            vglm_multinomial, vglm_negbinomial, vglm_ordinal, vglm_tobit
       ----
       error: spicy_invalid_input, spicy_error
         Token `"pseudo_r2_tjur"` in `show_fit_stats` is defined only for binomial models (binary outcomes), and no model in the table is a binomial-family `glm` or a binary `rms::lrm()`.
@@ -1981,7 +2020,7 @@
       error: spicy_invalid_input, spicy_error
         Token `"qic"` in `show_fit_stats` is defined only for GEE fits (`geepack::geeglm`).
         i `"qic"` / `"qicu"` are the quasi-likelihood information criteria (Pan 2001), `"scale"` the estimated scale (dispersion) parameter, and `"max_cluster_size"` the largest cluster in the estimation sample.
-      Received by 99:
+      Received by 106:
         "qic": bam, betareg, brglm_mean, brglm_ml, clm, clm_nominal, clm_scale,
             clmm, coxph, coxph_cluster, coxph_strata, cph, cph_xy, fenegbin,
             feols, feols_iv, feols_nofe, fepois, fepois_nofe, flac, flexsurvreg,
@@ -1994,15 +2033,17 @@
             lmer_ml, lmrob, logistf, logistf_wald, lrm, lrm_ordinal, lrm_robcov,
             lrm_xy, mblogit, mlogit, mmrm, mmrm_empirical, multinom, nls, ols,
             ols_xy, plm_between, plm_fd, plm_iv, plm_pooling, plm_random,
-            plm_twoways, plm_weighted, plm_within, polr, rlm, rms_Glm,
+            plm_twoways, plm_weighted, plm_within, polr, pvgam, rlm, rms_Glm,
             rms_Glm_logit, rms_Glm_xy, rq, selection, survreg, survreg_robust,
             survreg_strata, svycoxph, svyglm, svyglm_binomial,
-            svyglm_quasibinomial, svyolr, tobit, zeroinfl, zeroinfl_negbin
+            svyglm_quasibinomial, svyolr, tobit, vglm, vglm_betabinomial,
+            vglm_multinomial, vglm_negbinomial, vglm_ordinal, vglm_tobit,
+            zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"qicu"` in `show_fit_stats` is defined only for GEE fits (`geepack::geeglm`).
         i `"qic"` / `"qicu"` are the quasi-likelihood information criteria (Pan 2001), `"scale"` the estimated scale (dispersion) parameter, and `"max_cluster_size"` the largest cluster in the estimation sample.
-      Received by 99:
+      Received by 106:
         "qicu": bam, betareg, brglm_mean, brglm_ml, clm, clm_nominal, clm_scale,
             clmm, coxph, coxph_cluster, coxph_strata, cph, cph_xy, fenegbin,
             feols, feols_iv, feols_nofe, fepois, fepois_nofe, flac, flexsurvreg,
@@ -2015,10 +2056,12 @@
             lmer_ml, lmrob, logistf, logistf_wald, lrm, lrm_ordinal, lrm_robcov,
             lrm_xy, mblogit, mlogit, mmrm, mmrm_empirical, multinom, nls, ols,
             ols_xy, plm_between, plm_fd, plm_iv, plm_pooling, plm_random,
-            plm_twoways, plm_weighted, plm_within, polr, rlm, rms_Glm,
+            plm_twoways, plm_weighted, plm_within, polr, pvgam, rlm, rms_Glm,
             rms_Glm_logit, rms_Glm_xy, rq, selection, survreg, survreg_robust,
             survreg_strata, svycoxph, svyglm, svyglm_binomial,
-            svyglm_quasibinomial, svyolr, tobit, zeroinfl, zeroinfl_negbin
+            svyglm_quasibinomial, svyolr, tobit, vglm, vglm_betabinomial,
+            vglm_multinomial, vglm_negbinomial, vglm_ordinal, vglm_tobit,
+            zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_fit_stats` has no value for any model in the table.
@@ -2047,13 +2090,14 @@
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_fit_stats` has no value for any model in the table.
         i The `show_fit_stats` section of ?table_regression_tokens lists the models each token is computed for.
-      Received by 36:
+      Received by 43:
         "r2": betareg, clm, clm_nominal, clm_scale, coxph, coxph_cluster,
             coxph_strata, cph, cph_xy, fenegbin, fepois, fepois_nofe, flac,
             flexsurvreg, flic, gls, hurdle, hurdle_negbin, logistf, logistf_wald,
-            mblogit, mlogit, multinom, nls, polr, rlm, rq, selection, survreg,
-            survreg_robust, survreg_strata, svycoxph, svyolr, tobit, zeroinfl,
-            zeroinfl_negbin
+            mblogit, mlogit, multinom, nls, polr, pvgam, rlm, rq, selection,
+            survreg, survreg_robust, survreg_strata, svycoxph, svyolr, tobit,
+            vglm, vglm_betabinomial, vglm_multinomial, vglm_negbinomial,
+            vglm_ordinal, vglm_tobit, zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_fit_stats` is not defined for GEE fits (`geeglm`).
@@ -2184,7 +2228,7 @@
       error: spicy_invalid_input, spicy_error
         Token `"r2_bayes"` in `show_fit_stats` is defined only for Bayesian fits.
         i They are computed from the posterior draws (Bayesian R<U+00B2>; PSIS-LOO).
-      Received by 100:
+      Received by 107:
         "r2_bayes": bam, betareg, brglm_mean, brglm_ml, clm, clm_nominal,
             clm_scale, clmm, coxph, coxph_cluster, coxph_strata, cph, cph_xy,
             fenegbin, feols, feols_iv, feols_nofe, fepois, fepois_nofe, flac,
@@ -2198,10 +2242,11 @@
             lrm_ordinal, lrm_robcov, lrm_xy, mblogit, mlogit, mmrm,
             mmrm_empirical, multinom, nls, ols, ols_xy, plm_between, plm_fd,
             plm_iv, plm_pooling, plm_random, plm_twoways, plm_weighted,
-            plm_within, polr, rlm, rms_Glm, rms_Glm_logit, rms_Glm_xy, rq,
+            plm_within, polr, pvgam, rlm, rms_Glm, rms_Glm_logit, rms_Glm_xy, rq,
             selection, survreg, survreg_robust, survreg_strata, svycoxph, svyglm,
-            svyglm_binomial, svyglm_quasibinomial, svyolr, tobit, zeroinfl,
-            zeroinfl_negbin
+            svyglm_binomial, svyglm_quasibinomial, svyolr, tobit, vglm,
+            vglm_betabinomial, vglm_multinomial, vglm_negbinomial, vglm_ordinal,
+            vglm_tobit, zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2_change"` in `show_fit_stats` compares adjacent models: it needs `nested = TRUE` and at least two models.
@@ -2352,7 +2397,7 @@
       error: spicy_invalid_input, spicy_error
         Token `"r2_conditional"` in `show_fit_stats` has no value for any model in the table.
         i `"r2_conditional"` is computed for the mixed models of lme4, glmmTMB and nlme.
-      Received by 83:
+      Received by 90:
         "r2_conditional": bam, betareg, brglm_mean, brglm_ml, clm, clm_nominal,
             clm_scale, clmm, coxph, coxph_cluster, coxph_strata, cph, cph_xy,
             fenegbin, feols, feols_iv, feols_nofe, fepois, fepois_nofe, flac,
@@ -2362,10 +2407,12 @@
             lm_robust, lm_robust_fe, lm_weighted, lmrob, logistf, logistf_wald,
             lrm, lrm_ordinal, lrm_robcov, lrm_xy, mblogit, mlogit, multinom, nls,
             ols, ols_xy, plm_between, plm_fd, plm_iv, plm_pooling, plm_random,
-            plm_twoways, plm_weighted, plm_within, polr, rlm, rms_Glm,
+            plm_twoways, plm_weighted, plm_within, polr, pvgam, rlm, rms_Glm,
             rms_Glm_logit, rms_Glm_xy, rq, selection, survreg, survreg_robust,
             survreg_strata, svycoxph, svyglm, svyglm_binomial,
-            svyglm_quasibinomial, svyolr, tobit, zeroinfl, zeroinfl_negbin
+            svyglm_quasibinomial, svyolr, tobit, vglm, vglm_betabinomial,
+            vglm_multinomial, vglm_negbinomial, vglm_ordinal, vglm_tobit,
+            zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2_deviance"` in `show_fit_stats` has no value for a bias-reduced `brglmFit` fit.
@@ -2390,15 +2437,16 @@
       error: spicy_invalid_input, spicy_error
         Token `"r2_deviance"` in `show_fit_stats` is defined only for `glm`, fixest GLM and `mgcv` GAM families other than the binomial, and no model in the table is one.
         i It is 1 - deviance / null deviance of a `glm` or a GAM of a gaussian, Gamma, inverse Gaussian, Tweedie, Poisson, negative binomial or quasi family.
-      Received by 46:
+      Received by 53:
         "r2_deviance": betareg, coxph, coxph_cluster, coxph_strata, cph, cph_xy,
             fenegbin, feols, feols_iv, feols_nofe, fepois, fepois_nofe, flac,
             flexsurvreg, flic, gam_betar, gls, hurdle, hurdle_negbin, iv_robust,
             ivreg, lm_robust, lm_robust_fe, logistf, logistf_wald, mblogit,
             mlogit, mmrm, mmrm_empirical, nls, plm_between, plm_fd, plm_iv,
-            plm_pooling, plm_random, plm_twoways, plm_weighted, plm_within, rq,
-            selection, survreg, survreg_robust, survreg_strata, tobit, zeroinfl,
-            zeroinfl_negbin
+            plm_pooling, plm_random, plm_twoways, plm_weighted, plm_within,
+            pvgam, rq, selection, survreg, survreg_robust, survreg_strata, tobit,
+            vglm, vglm_betabinomial, vglm_multinomial, vglm_negbinomial,
+            vglm_ordinal, vglm_tobit, zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2_deviance"` in `show_fit_stats` is for `glm` models only.
@@ -2466,7 +2514,7 @@
       error: spicy_invalid_input, spicy_error
         Token `"r2_marginal"` in `show_fit_stats` has no value for any model in the table.
         i `"r2_marginal"` is computed for the mixed models of lme4, glmmTMB and nlme.
-      Received by 83:
+      Received by 90:
         "r2_marginal": bam, betareg, brglm_mean, brglm_ml, clm, clm_nominal,
             clm_scale, clmm, coxph, coxph_cluster, coxph_strata, cph, cph_xy,
             fenegbin, feols, feols_iv, feols_nofe, fepois, fepois_nofe, flac,
@@ -2476,15 +2524,17 @@
             lm_robust, lm_robust_fe, lm_weighted, lmrob, logistf, logistf_wald,
             lrm, lrm_ordinal, lrm_robcov, lrm_xy, mblogit, mlogit, multinom, nls,
             ols, ols_xy, plm_between, plm_fd, plm_iv, plm_pooling, plm_random,
-            plm_twoways, plm_weighted, plm_within, polr, rlm, rms_Glm,
+            plm_twoways, plm_weighted, plm_within, polr, pvgam, rlm, rms_Glm,
             rms_Glm_logit, rms_Glm_xy, rq, selection, survreg, survreg_robust,
             survreg_strata, svycoxph, svyglm, svyglm_binomial,
-            svyglm_quasibinomial, svyolr, tobit, zeroinfl, zeroinfl_negbin
+            svyglm_quasibinomial, svyolr, tobit, vglm, vglm_betabinomial,
+            vglm_multinomial, vglm_negbinomial, vglm_ordinal, vglm_tobit,
+            zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2_robust"` in `show_fit_stats` has no value for any model in the table.
         i `"r2_robust"` is computed for `robustbase::lmrob()` fits.
-      Received by 99:
+      Received by 106:
         "r2_robust": bam, betareg, brglm_mean, brglm_ml, clm, clm_nominal,
             clm_scale, clmm, coxph, coxph_cluster, coxph_strata, cph, cph_xy,
             fenegbin, feols, feols_iv, feols_nofe, fepois, fepois_nofe, flac,
@@ -2498,10 +2548,11 @@
             lrm_ordinal, lrm_robcov, lrm_xy, mblogit, mlogit, mmrm,
             mmrm_empirical, multinom, nls, ols, ols_xy, plm_between, plm_fd,
             plm_iv, plm_pooling, plm_random, plm_twoways, plm_weighted,
-            plm_within, polr, rlm, rms_Glm, rms_Glm_logit, rms_Glm_xy, rq,
+            plm_within, polr, pvgam, rlm, rms_Glm, rms_Glm_logit, rms_Glm_xy, rq,
             selection, survreg, survreg_robust, survreg_strata, svycoxph, svyglm,
-            svyglm_binomial, svyglm_quasibinomial, svyolr, tobit, zeroinfl,
-            zeroinfl_negbin
+            svyglm_binomial, svyglm_quasibinomial, svyolr, tobit, vglm,
+            vglm_betabinomial, vglm_multinomial, vglm_negbinomial, vglm_ordinal,
+            vglm_tobit, zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"rmse"` in `show_fit_stats` has no value for any model in the table.
@@ -2512,7 +2563,7 @@
       error: spicy_invalid_input, spicy_error
         Token `"rmse"` in `show_fit_stats` has no value for any model in the table.
         i The `show_fit_stats` section of ?table_regression_tokens lists the models each token is computed for.
-      Received by 86:
+      Received by 93:
         "rmse": bam, betareg, clm, clm_nominal, clm_scale, clmm, coxph,
             coxph_cluster, coxph_strata, cph, cph_xy, fenegbin, feols, feols_iv,
             feols_nofe, fepois, fepois_nofe, flac, flexsurvreg, flic, gam,
@@ -2524,15 +2575,16 @@
             lrm_ordinal, lrm_robcov, lrm_xy, mblogit, mlogit, mmrm,
             mmrm_empirical, multinom, nls, ols, ols_xy, plm_between, plm_fd,
             plm_iv, plm_pooling, plm_random, plm_twoways, plm_weighted,
-            plm_within, polr, rms_Glm, rms_Glm_logit, rms_Glm_xy, rq, selection,
-            survreg, survreg_robust, survreg_strata, svycoxph, svyglm,
-            svyglm_binomial, svyglm_quasibinomial, svyolr, tobit, zeroinfl,
-            zeroinfl_negbin
+            plm_within, polr, pvgam, rms_Glm, rms_Glm_logit, rms_Glm_xy, rq,
+            selection, survreg, survreg_robust, survreg_strata, svycoxph, svyglm,
+            svyglm_binomial, svyglm_quasibinomial, svyolr, tobit, vglm,
+            vglm_betabinomial, vglm_multinomial, vglm_negbinomial, vglm_ordinal,
+            vglm_tobit, zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"scale"` in `show_fit_stats` is defined only for GEE fits (`geepack::geeglm`).
         i `"qic"` / `"qicu"` are the quasi-likelihood information criteria (Pan 2001), `"scale"` the estimated scale (dispersion) parameter, and `"max_cluster_size"` the largest cluster in the estimation sample.
-      Received by 99:
+      Received by 106:
         "scale": bam, betareg, brglm_mean, brglm_ml, clm, clm_nominal, clm_scale,
             clmm, coxph, coxph_cluster, coxph_strata, cph, cph_xy, fenegbin,
             feols, feols_iv, feols_nofe, fepois, fepois_nofe, flac, flexsurvreg,
@@ -2545,10 +2597,12 @@
             lmer_ml, lmrob, logistf, logistf_wald, lrm, lrm_ordinal, lrm_robcov,
             lrm_xy, mblogit, mlogit, mmrm, mmrm_empirical, multinom, nls, ols,
             ols_xy, plm_between, plm_fd, plm_iv, plm_pooling, plm_random,
-            plm_twoways, plm_weighted, plm_within, polr, rlm, rms_Glm,
+            plm_twoways, plm_weighted, plm_within, polr, pvgam, rlm, rms_Glm,
             rms_Glm_logit, rms_Glm_xy, rq, selection, survreg, survreg_robust,
             survreg_strata, svycoxph, svyglm, svyglm_binomial,
-            svyglm_quasibinomial, svyolr, tobit, zeroinfl, zeroinfl_negbin
+            svyglm_quasibinomial, svyolr, tobit, vglm, vglm_betabinomial,
+            vglm_multinomial, vglm_negbinomial, vglm_ordinal, vglm_tobit,
+            zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"sigma"` in `show_fit_stats` has no value for any model in the table.
@@ -2559,22 +2613,24 @@
       error: spicy_invalid_input, spicy_error
         Token `"sigma"` in `show_fit_stats` has no value for any model in the table.
         i The `show_fit_stats` section of ?table_regression_tokens lists the models each token is computed for.
-      Received by 50:
+      Received by 56:
         "sigma": betareg, clm, clm_nominal, clm_scale, clmm, coxph,
             coxph_cluster, coxph_strata, cph, cph_xy, fenegbin, flac,
             flexsurvreg, flic, gam_betar, gam_nb, geeglm, glm.nb, glmer_nb,
             glmmTMB_beta, glmmTMB_disp, glmmTMB_nbinom1, glmmTMB_nbinom2,
             glmmTMB_ordinal, glmrob, hurdle, hurdle_negbin, logistf,
             logistf_wald, lrm, lrm_ordinal, lrm_robcov, lrm_xy, mblogit, mlogit,
-            multinom, polr, rms_Glm, rms_Glm_logit, rms_Glm_xy, rq, selection,
-            survreg_strata, svycoxph, svyglm, svyglm_binomial,
-            svyglm_quasibinomial, svyolr, zeroinfl, zeroinfl_negbin
+            multinom, polr, pvgam, rms_Glm, rms_Glm_logit, rms_Glm_xy, rq,
+            selection, survreg_strata, svycoxph, svyglm, svyglm_binomial,
+            svyglm_quasibinomial, svyolr, vglm, vglm_betabinomial,
+            vglm_multinomial, vglm_negbinomial, vglm_ordinal, zeroinfl,
+            zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
-        Token `"theta"` in `show_fit_stats` is defined only for NB2 negative-binomial fits (`MASS::glm.nb()`, `lme4::glmer.nb()`, `fixest::fenegbin()`, mgcv `nb()`, pscl `zeroinfl()` or `hurdle()` with `dist = "negbin"`, glmmTMB `nbinom2`), and no model in the table is one.
+        Token `"theta"` in `show_fit_stats` is defined only for NB2 negative-binomial fits (`MASS::glm.nb()`, `lme4::glmer.nb()`, `fixest::fenegbin()`, mgcv `nb()`, pscl `zeroinfl()` or `hurdle()` with `dist = "negbin"`, glmmTMB `nbinom2`, VGAM `negbinomial()` or `posnegbinomial()`), and no model in the table is one.
         i theta is the NB2 dispersion (V = mu + mu<U+00B2>/theta) and alpha its reciprocal. An NB1 fit (glmmTMB `nbinom1`) reports `"delta"` instead; other families have no such parameter.
         i A theta fixed in the call (`negative.binomial(theta)` in `glm()`, mgcv `negbin(theta)` or `nb(theta)`) is not an estimate and has no row.
-      Received by 93:
+      Received by 99:
         "theta": bam, betareg, brglm_mean, brglm_ml, clm, clm_nominal, clm_scale,
             clmm, coxph, coxph_cluster, coxph_strata, cph, cph_xy, feols,
             feols_iv, feols_nofe, fepois, fepois_nofe, flac, flexsurvreg, flic,
@@ -2587,14 +2643,16 @@
             lrm_ordinal, lrm_robcov, lrm_xy, mblogit, mlogit, mmrm,
             mmrm_empirical, multinom, nls, ols, ols_xy, plm_between, plm_fd,
             plm_iv, plm_pooling, plm_random, plm_twoways, plm_weighted,
-            plm_within, polr, rlm, rms_Glm, rms_Glm_logit, rms_Glm_xy, rq,
+            plm_within, polr, pvgam, rlm, rms_Glm, rms_Glm_logit, rms_Glm_xy, rq,
             selection, survreg, survreg_robust, survreg_strata, svycoxph, svyglm,
-            svyglm_binomial, svyglm_quasibinomial, svyolr, tobit, zeroinfl
+            svyglm_binomial, svyglm_quasibinomial, svyolr, tobit, vglm,
+            vglm_betabinomial, vglm_multinomial, vglm_ordinal, vglm_tobit,
+            zeroinfl
       ----
       error: spicy_invalid_input, spicy_error
         Token `"waic"` in `show_fit_stats` is defined only for Bayesian fits.
         i They are computed from the posterior draws (Bayesian R<U+00B2>; PSIS-LOO).
-      Received by 100:
+      Received by 107:
         "waic": bam, betareg, brglm_mean, brglm_ml, clm, clm_nominal, clm_scale,
             clmm, coxph, coxph_cluster, coxph_strata, cph, cph_xy, fenegbin,
             feols, feols_iv, feols_nofe, fepois, fepois_nofe, flac, flexsurvreg,
@@ -2607,10 +2665,12 @@
             lmer_ml, lmrob, logistf, logistf_wald, lrm, lrm_ordinal, lrm_robcov,
             lrm_xy, mblogit, mlogit, mmrm, mmrm_empirical, multinom, nls, ols,
             ols_xy, plm_between, plm_fd, plm_iv, plm_pooling, plm_random,
-            plm_twoways, plm_weighted, plm_within, polr, rlm, rms_Glm,
+            plm_twoways, plm_weighted, plm_within, polr, pvgam, rlm, rms_Glm,
             rms_Glm_logit, rms_Glm_xy, rq, selection, survreg, survreg_robust,
             survreg_strata, svycoxph, svyglm, svyglm_binomial,
-            svyglm_quasibinomial, svyolr, tobit, zeroinfl, zeroinfl_negbin
+            svyglm_quasibinomial, svyolr, tobit, vglm, vglm_betabinomial,
+            vglm_multinomial, vglm_negbinomial, vglm_ordinal, vglm_tobit,
+            zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"weighted_nobs"` in `show_fit_stats` has no value for any model in the table.
@@ -2627,7 +2687,7 @@
       error: spicy_invalid_input, spicy_error
         Token `"weighted_nobs"` in `show_fit_stats` has no value for any model in the table.
         i `"weighted_nobs"` is the weighted count of a model fitted with weights or on a survey design.
-      Received by 91:
+      Received by 97:
         "weighted_nobs": bam, betareg, brglm_mean, brglm_ml, clm, clm_nominal,
             clm_scale, clmm, coxph, coxph_cluster, coxph_strata, cph, cph_xy,
             fenegbin, feols, feols_iv, feols_nofe, fepois, fepois_nofe, flac,
@@ -2640,9 +2700,10 @@
             lmer, lmer_ml, lmrob, logistf, logistf_wald, lrm, lrm_ordinal,
             lrm_robcov, lrm_xy, mblogit, mlogit, multinom, nls, ols, ols_xy,
             plm_between, plm_fd, plm_iv, plm_pooling, plm_random, plm_twoways,
-            plm_within, polr, rlm, rms_Glm, rms_Glm_logit, rms_Glm_xy, rq,
-            selection, survreg, survreg_robust, survreg_strata, tobit, zeroinfl,
-            zeroinfl_negbin
+            plm_within, polr, pvgam, rlm, rms_Glm, rms_Glm_logit, rms_Glm_xy, rq,
+            selection, survreg, survreg_robust, survreg_strata, tobit, vglm,
+            vglm_betabinomial, vglm_negbinomial, vglm_ordinal, vglm_tobit,
+            zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"within_r2"` in `show_fit_stats` has no value for any model in the table.
@@ -2654,7 +2715,7 @@
       error: spicy_invalid_input, spicy_error
         Token `"within_r2"` in `show_fit_stats` is defined only for fits that absorb fixed effects (fixest, estimatr with `fixed_effects =`, or a within panel model).
         i `"fixed_effects"` discloses the absorbed fixed effects (one Yes/No row per factor) and `"within_r2"` is the FE-partialed R<U+00B2>; other classes have neither.
-      Received by 85:
+      Received by 92:
         "within_r2": bam, betareg, brglm_mean, brglm_ml, clm, clm_nominal,
             clm_scale, clmm, coxph, coxph_cluster, coxph_strata, cph, cph_xy,
             flac, flexsurvreg, flic, gam, gam_betar, gam_logit, gam_nb, geeglm,
@@ -2665,10 +2726,11 @@
             iv_robust, ivreg, lm, lm_robust, lm_weighted, lme, lme_contrasts,
             lmer, lmer_ml, lmrob, logistf, logistf_wald, lrm, lrm_ordinal,
             lrm_robcov, lrm_xy, mblogit, mlogit, mmrm, mmrm_empirical, multinom,
-            nls, ols, ols_xy, polr, rlm, rms_Glm, rms_Glm_logit, rms_Glm_xy, rq,
-            selection, survreg, survreg_robust, survreg_strata, svycoxph, svyglm,
-            svyglm_binomial, svyglm_quasibinomial, svyolr, tobit, zeroinfl,
-            zeroinfl_negbin
+            nls, ols, ols_xy, polr, pvgam, rlm, rms_Glm, rms_Glm_logit,
+            rms_Glm_xy, rq, selection, survreg, survreg_robust, survreg_strata,
+            svycoxph, svyglm, svyglm_binomial, svyglm_quasibinomial, svyolr,
+            tobit, vglm, vglm_betabinomial, vglm_multinomial, vglm_negbinomial,
+            vglm_ordinal, vglm_tobit, zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         spicy compares hierarchies of `betareg` fits through the likelihood-ratio chi-square, so token `"adj_r2_change"` in `show_fit_stats` is not computed on this route.
@@ -3211,6 +3273,30 @@
         "r2_change": polr
       ----
       error: spicy_invalid_input, spicy_error
+        spicy compares hierarchies of `pvgam` fits through the likelihood-ratio chi-square, so token `"adj_r2_change"` in `show_fit_stats` is not computed on this route.
+        i The nested comparison for these fits is a likelihood-ratio chi-square, which reports no variance-explained change.
+      Received by 1:
+        "adj_r2_change": pvgam
+      ----
+      error: spicy_invalid_input, spicy_error
+        spicy compares hierarchies of `pvgam` fits through the likelihood-ratio chi-square, so token `"f2_change"` in `show_fit_stats` is not computed on this route.
+        i The nested comparison for these fits is a likelihood-ratio chi-square, which reports no variance-explained change.
+      Received by 1:
+        "f2_change": pvgam
+      ----
+      error: spicy_invalid_input, spicy_error
+        spicy compares hierarchies of `pvgam` fits through the likelihood-ratio chi-square, so token `"f_change"` in `show_fit_stats` is not computed on this route.
+        i The nested comparison for these fits is a likelihood-ratio chi-square, which reports no variance-explained change.
+      Received by 1:
+        "f_change": pvgam
+      ----
+      error: spicy_invalid_input, spicy_error
+        spicy compares hierarchies of `pvgam` fits through the likelihood-ratio chi-square, so token `"r2_change"` in `show_fit_stats` is not computed on this route.
+        i The nested comparison for these fits is a likelihood-ratio chi-square, which reports no variance-explained change.
+      Received by 1:
+        "r2_change": pvgam
+      ----
+      error: spicy_invalid_input, spicy_error
         spicy compares hierarchies of `selection` fits through the likelihood-ratio chi-square, so token `"adj_r2_change"` in `show_fit_stats` is not computed on this route.
         i The nested comparison for these fits is a likelihood-ratio chi-square, which reports no variance-explained change.
         i Use `"lrt_change"` + `"p_change"`, which is also what `nested = TRUE` selects for this hierarchy by default.
@@ -3293,6 +3379,38 @@
         i Use `"lrt_change"` + `"p_change"`, which is also what `nested = TRUE` selects for this hierarchy by default.
       Received by 1:
         "r2_change": tobit
+      ----
+      error: spicy_invalid_input, spicy_error
+        spicy compares hierarchies of `vglm` fits through the likelihood-ratio chi-square, so token `"adj_r2_change"` in `show_fit_stats` is not computed on this route.
+        i The nested comparison for these fits is a likelihood-ratio chi-square, which reports no variance-explained change.
+        i Use `"lrt_change"` + `"p_change"`, which is also what `nested = TRUE` selects for this hierarchy by default.
+      Received by 6:
+        "adj_r2_change": vglm, vglm_betabinomial, vglm_multinomial,
+            vglm_negbinomial, vglm_ordinal, vglm_tobit
+      ----
+      error: spicy_invalid_input, spicy_error
+        spicy compares hierarchies of `vglm` fits through the likelihood-ratio chi-square, so token `"f2_change"` in `show_fit_stats` is not computed on this route.
+        i The nested comparison for these fits is a likelihood-ratio chi-square, which reports no variance-explained change.
+        i Use `"lrt_change"` + `"p_change"`, which is also what `nested = TRUE` selects for this hierarchy by default.
+      Received by 6:
+        "f2_change": vglm, vglm_betabinomial, vglm_multinomial, vglm_negbinomial,
+            vglm_ordinal, vglm_tobit
+      ----
+      error: spicy_invalid_input, spicy_error
+        spicy compares hierarchies of `vglm` fits through the likelihood-ratio chi-square, so token `"f_change"` in `show_fit_stats` is not computed on this route.
+        i The nested comparison for these fits is a likelihood-ratio chi-square, which reports no variance-explained change.
+        i Use `"lrt_change"` + `"p_change"`, which is also what `nested = TRUE` selects for this hierarchy by default.
+      Received by 6:
+        "f_change": vglm, vglm_betabinomial, vglm_multinomial, vglm_negbinomial,
+            vglm_ordinal, vglm_tobit
+      ----
+      error: spicy_invalid_input, spicy_error
+        spicy compares hierarchies of `vglm` fits through the likelihood-ratio chi-square, so token `"r2_change"` in `show_fit_stats` is not computed on this route.
+        i The nested comparison for these fits is a likelihood-ratio chi-square, which reports no variance-explained change.
+        i Use `"lrt_change"` + `"p_change"`, which is also what `nested = TRUE` selects for this hierarchy by default.
+      Received by 6:
+        "r2_change": vglm, vglm_betabinomial, vglm_multinomial, vglm_negbinomial,
+            vglm_ordinal, vglm_tobit
       ----
       error: spicy_invalid_input, spicy_error
         spicy compares hierarchies of `zeroinfl` fits through the likelihood-ratio chi-square, so token `"adj_r2_change"` in `show_fit_stats` is not computed on this route.
@@ -3381,7 +3499,7 @@
         "aicc_change": brmsfit, stanreg
       ----
       error: spicy_invalid_input, spicy_error
-        Token `"alpha"` in `show_fit_stats` is defined only for NB2 negative-binomial fits (`MASS::glm.nb()`, `lme4::glmer.nb()`, `fixest::fenegbin()`, mgcv `nb()`, pscl `zeroinfl()` or `hurdle()` with `dist = "negbin"`, glmmTMB `nbinom2`), and no model in the table is one.
+        Token `"alpha"` in `show_fit_stats` is defined only for NB2 negative-binomial fits (`MASS::glm.nb()`, `lme4::glmer.nb()`, `fixest::fenegbin()`, mgcv `nb()`, pscl `zeroinfl()` or `hurdle()` with `dist = "negbin"`, glmmTMB `nbinom2`, VGAM `negbinomial()` or `posnegbinomial()`), and no model in the table is one.
         i theta is the NB2 dispersion (V = mu + mu<U+00B2>/theta) and alpha its reciprocal. An NB1 fit (glmmTMB `nbinom1`) reports `"delta"` instead; other families have no such parameter.
         i A theta fixed in the call (`negative.binomial(theta)` in `glm()`, mgcv `negbin(theta)` or `nb(theta)`) is not an estimate and has no row.
       Received by 2:
@@ -3647,7 +3765,7 @@
         "sigma": brmsfit, stanreg
       ----
       error: spicy_invalid_input, spicy_error
-        Token `"theta"` in `show_fit_stats` is defined only for NB2 negative-binomial fits (`MASS::glm.nb()`, `lme4::glmer.nb()`, `fixest::fenegbin()`, mgcv `nb()`, pscl `zeroinfl()` or `hurdle()` with `dist = "negbin"`, glmmTMB `nbinom2`), and no model in the table is one.
+        Token `"theta"` in `show_fit_stats` is defined only for NB2 negative-binomial fits (`MASS::glm.nb()`, `lme4::glmer.nb()`, `fixest::fenegbin()`, mgcv `nb()`, pscl `zeroinfl()` or `hurdle()` with `dist = "negbin"`, glmmTMB `nbinom2`, VGAM `negbinomial()` or `posnegbinomial()`), and no model in the table is one.
         i theta is the NB2 dispersion (V = mu + mu<U+00B2>/theta) and alpha its reciprocal. An NB1 fit (glmmTMB `nbinom1`) reports `"delta"` instead; other families have no such parameter.
         i A theta fixed in the call (`negative.binomial(theta)` in `glm()`, mgcv `negbin(theta)` or `nb(theta)`) is not an estimate and has no row.
       Received by 2:
