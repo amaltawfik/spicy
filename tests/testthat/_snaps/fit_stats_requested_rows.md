@@ -1726,14 +1726,14 @@
       error: spicy_invalid_input, spicy_error
         Token `"pseudo_r2_mcfadden"` in `show_fit_stats` has no value for any model in the table.
         i The `show_fit_stats` section of ?table_regression_tokens lists the models each token is computed for.
-      Received by 40:
+      Received by 41:
         "pseudo_r2_mcfadden": betareg, coxph, coxph_cluster, coxph_strata, cph,
             cph_xy, feols, feols_iv, feols_nofe, flexsurvreg, glm_quasi, gls,
             hurdle, hurdle_negbin, iv_robust, ivreg, lm_robust, lm_robust_fe,
             mlogit, mmrm, mmrm_empirical, nls, plm_between, plm_fd, plm_iv,
             plm_pooling, plm_random, plm_twoways, plm_weighted, plm_within,
             pvgam, rq, selection, survreg, survreg_robust, survreg_strata, tobit,
-            vglm, zeroinfl, zeroinfl_negbin
+            vglm, vglm_tobit, zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"pseudo_r2_mcfadden"` in `show_fit_stats` is for `glm` models only.
@@ -1822,14 +1822,14 @@
       error: spicy_invalid_input, spicy_error
         Token `"pseudo_r2_nagelkerke"` in `show_fit_stats` has no value for any model in the table.
         i The `show_fit_stats` section of ?table_regression_tokens lists the models each token is computed for.
-      Received by 43:
+      Received by 44:
         "pseudo_r2_nagelkerke": betareg, coxph, coxph_cluster, coxph_strata, cph,
             cph_xy, fenegbin, feols, feols_iv, feols_nofe, fepois, fepois_nofe,
             flexsurvreg, glm_quasi, gls, hurdle, hurdle_negbin, iv_robust, ivreg,
             lm_robust, lm_robust_fe, mlogit, mmrm, mmrm_empirical, nls,
             plm_between, plm_fd, plm_iv, plm_pooling, plm_random, plm_twoways,
             plm_weighted, plm_within, pvgam, rq, selection, survreg,
-            survreg_robust, survreg_strata, tobit, vglm, zeroinfl,
+            survreg_robust, survreg_strata, tobit, vglm, vglm_tobit, zeroinfl,
             zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
@@ -1913,23 +1913,23 @@
       error: spicy_invalid_input, spicy_error
         Token `"pseudo_r2_tjur"` in `show_fit_stats` is defined only for binomial models (binary outcomes), and no model in the table is a binomial-family `glm` or a binary `rms::lrm()`.
         i Tjur's R<U+00B2> (2009) is mean(fitted | y = 1) - mean(fitted | y = 0), which needs a binary outcome (the trials of a grouped binomial response count as such).
-      Received by 40:
+      Received by 41:
         "pseudo_r2_tjur": betareg, coxph, coxph_cluster, coxph_strata, cph,
             cph_xy, feols, feols_iv, feols_nofe, flexsurvreg, gls, hurdle,
             hurdle_negbin, iv_robust, ivreg, lm_robust, lm_robust_fe, lmrob,
             mlogit, mmrm, mmrm_empirical, nls, plm_between, plm_fd, plm_iv,
             plm_pooling, plm_random, plm_twoways, plm_weighted, plm_within,
             pvgam, rq, selection, survreg, survreg_robust, survreg_strata, tobit,
-            vglm, zeroinfl, zeroinfl_negbin
+            vglm, vglm_tobit, zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"pseudo_r2_tjur"` in `show_fit_stats` is defined only for binomial models (binary outcomes), and no model in the table is a binomial-family `glm` or a binary `rms::lrm()`.
         i Tjur's R<U+00B2> (2009) is mean(fitted | y = 1) - mean(fitted | y = 0), which needs a binary outcome (the trials of a grouped binomial response count as such).
         i Use `"pseudo_r2_mcfadden"` for these models.
-      Received by 15:
+      Received by 14:
         "pseudo_r2_tjur": clm, clm_nominal, clm_scale, fenegbin, fepois,
             fepois_nofe, lrm_ordinal, mblogit, multinom, polr, vglm_betabinomial,
-            vglm_multinomial, vglm_negbinomial, vglm_ordinal, vglm_tobit
+            vglm_multinomial, vglm_negbinomial, vglm_ordinal
       ----
       error: spicy_invalid_input, spicy_error
         Token `"pseudo_r2_tjur"` in `show_fit_stats` is defined only for binomial models (binary outcomes), and no model in the table is a binomial-family `glm` or a binary `rms::lrm()`.
