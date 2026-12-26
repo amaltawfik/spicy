@@ -533,6 +533,9 @@ test_that(".compute_ame_rows_for_frame routes Bayesian fits to the draws-native 
     })
   )
   fake_bayes <- fit
+  # rstanarm's formula() method, registered once its namespace is loaded,
+  # reads the formula in the object.
+  fake_bayes$formula <- stats::formula(fit)
   class(fake_bayes) <- c("stanreg", class(fit))
 
   testthat::local_mocked_bindings(
