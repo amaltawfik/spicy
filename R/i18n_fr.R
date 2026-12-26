@@ -311,7 +311,7 @@
   note_re_se_unavailable_dispersion = "Erreur standard et IC des composantes de la variance des effets al\u00E9atoires indisponibles\u00A0: le mod\u00E8le a un param\u00E8tre de dispersion estim\u00E9.",
   note_re_se_unavailable_hessian = "Erreur standard et IC des composantes de la variance des effets al\u00E9atoires indisponibles\u00A0: la hessienne de la d\u00E9viance n'est pas d\u00E9finie positive.",
   note_re_se_unavailable_structure = "Erreur standard et IC des composantes de la variance des effets al\u00E9atoires indisponibles\u00A0: ils ne sont pas calcul\u00E9s pour cette structure de covariance.",
-  note_re_se_unavailable_moments = "Erreur standard et IC des composantes de la variance des effets al\u00E9atoires indisponibles\u00A0: ce sont des estimations par la m\u00E9thode des moments.",
+  note_re_se_unavailable_moments = "Erreur standard et IC des composantes de la variance des effets al\u00E9atoires indisponibles\u00A0: ces composantes sont estim\u00E9es par la m\u00E9thode des moments.",
   note_plm_omitted = "Coefficients non estim\u00E9s (aucune variation au sein de %s)\u00A0: %s.",
   note_plm_fd_gaps = "Premi\u00E8res diff\u00E9rences prises entre p\u00E9riodes observ\u00E9es successives\u00A0: le panel pr\u00E9sente des trous dans le temps au sein de %s.",
   note_singular_mixed = "Ajustement singulier\u00A0: la structure des effets al\u00E9atoires est \u00E0 la fronti\u00E8re de l'espace des param\u00E8tres ou pr\u00E8s de celle-ci (une variance de 0 ou une corr\u00E9lation de \u00B11)\u00A0; l'erreur standard de Wald et l'IC des composantes de la variance sont omis.",

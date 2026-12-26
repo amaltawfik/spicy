@@ -1365,9 +1365,10 @@ parameters.
 The \code{df} column of \code{\link[=table_regression_models]{table_regression_models()}} gives the values each class
 takes. \code{Inf} and a number are open to every class with a Wald test.
 \code{"residual"} is open where the software of the class tests on residual df,
-and for \code{MASS::polr()} and \code{nnet::multinom()}, which \code{mice::pool()} tests
-on them. It is refused elsewhere: the other ordinal and multinomial
-models, zero-inflated and hurdle, survival, censored and beta models,
+and for \code{MASS::polr()}, \code{ordinal::clm()} and \code{nnet::multinom()}, which
+\code{mice::pool()} tests on them. It is refused elsewhere: the other ordinal
+and multinomial models, zero-inflated and hurdle, survival, censored and
+beta models,
 \code{MASS::rlm()}, \code{robustbase::glmrob()}, \code{rms::lrm()} and GEE fits.
 \code{robustbase::lmrob()} takes it: its \code{summary()}
 tests on t with the residual df, which is also its default. \code{"clusters"}
@@ -1614,7 +1615,8 @@ fits of these families: \code{c("f_change", "p_change")}, the F test
     \hat\phi}{F = (Delta D / q) / phi} on \eqn{(q, df)}, with
 \eqn{\hat\phi}{phi} the dispersion and \eqn{df} the residual
 degrees of freedom of the larger model. \code{"lrt_change"} is
-refused for such a hierarchy.
+refused for such a hierarchy, the gaussian one excepted: it is
+then the likelihood-ratio chi-square of the same \code{lm()} fits.
 \item Any other hierarchy that carries a likelihood
 (\code{survreg}, \code{polr}, \code{clm}, \code{coxph}, \code{gls}, \code{betareg},
 \code{multinom}, \code{fixest}, ...): the same

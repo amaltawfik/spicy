@@ -457,9 +457,10 @@
 #' The `df` column of [table_regression_models()] gives the values each class
 #' takes. `Inf` and a number are open to every class with a Wald test.
 #' `"residual"` is open where the software of the class tests on residual df,
-#' and for `MASS::polr()` and `nnet::multinom()`, which `mice::pool()` tests
-#' on them. It is refused elsewhere: the other ordinal and multinomial
-#' models, zero-inflated and hurdle, survival, censored and beta models,
+#' and for `MASS::polr()`, `ordinal::clm()` and `nnet::multinom()`, which
+#' `mice::pool()` tests on them. It is refused elsewhere: the other ordinal
+#' and multinomial models, zero-inflated and hurdle, survival, censored and
+#' beta models,
 #' `MASS::rlm()`, `robustbase::glmrob()`, `rms::lrm()` and GEE fits.
 #' `robustbase::lmrob()` takes it: its `summary()`
 #' tests on t with the residual df, which is also its default. `"clusters"`
@@ -654,7 +655,8 @@
 #'     \hat\phi}{F = (Delta D / q) / phi} on \eqn{(q, df)}, with
 #'     \eqn{\hat\phi}{phi} the dispersion and \eqn{df} the residual
 #'     degrees of freedom of the larger model. `"lrt_change"` is
-#'     refused for such a hierarchy.
+#'     refused for such a hierarchy, the gaussian one excepted: it is
+#'     then the likelihood-ratio chi-square of the same `lm()` fits.
 #'   \item Any other hierarchy that carries a likelihood
 #'     (`survreg`, `polr`, `clm`, `coxph`, `gls`, `betareg`,
 #'     `multinom`, `fixest`, ...): the same
