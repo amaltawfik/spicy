@@ -114,6 +114,13 @@ Only the coefficients of the mean model are drawn. The thresholds of an
 ordinal model, the random effects, the smooth terms, the zero or
 dispersion part of a model with several parts and the fit statistics stay
 in the table.
+
+The effects of an ordinal model that differ by threshold are drawn, one
+row per threshold, under \verb{Non-proportional effects} as in the table. In
+an \code{ordinal::clm()} fit they are effects on the thresholds, with the
+opposite sign: a positive one makes the lower categories more likely,
+where a positive coefficient of the other predictors makes the higher
+ones more likely.
 }
 \section{Size and look}{
 

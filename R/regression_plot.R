@@ -41,9 +41,10 @@
 # for a header). `estimates`: one row per term and estimate column. The
 # rows of a subordinate block (thresholds, random effects, smooth terms,
 # the zero part of a two-part model) are no coefficients of the mean model
-# and stay out. `columns`: the statistics the table shows, by the key of
-# their column, for the values beside the plot. NULL without an estimate
-# column.
+# and stay out, but for the effects of an ordinal model that differ by
+# threshold: those are effects of its predictors. `columns`: the
+# statistics the table shows, by the key of their column, for the values
+# beside the plot. NULL without an estimate column.
 .reg_plot_data <- function(
   coefs,
   col_spec,
@@ -56,7 +57,11 @@
   if (length(specs) == 0L || is.null(coefs)) {
     return(NULL)
   }
-  coefs <- coefs[!.reg_is_block(coefs$factor_term), , drop = FALSE]
+  coefs <- coefs[
+    !.reg_is_block(coefs$factor_term) | coefs$factor_term %in% .REG_BLOCK_NPO,
+    ,
+    drop = FALSE
+  ]
   est <- lapply(specs, function(cs) {
     level <- cs$outcome_level %||% NA_character_
     d <- coefs[
@@ -216,6 +221,13 @@
 #' ordinal model, the random effects, the smooth terms, the zero or
 #' dispersion part of a model with several parts and the fit statistics stay
 #' in the table.
+#'
+#' The effects of an ordinal model that differ by threshold are drawn, one
+#' row per threshold, under `Non-proportional effects` as in the table. In
+#' an `ordinal::clm()` fit they are effects on the thresholds, with the
+#' opposite sign: a positive one makes the lower categories more likely,
+#' where a positive coefficient of the other predictors makes the higher
+#' ones more likely.
 #'
 #' @section Size and look:
 #' `r spicy:::.sec_anchor("Size and look")`

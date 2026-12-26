@@ -939,3 +939,46 @@ test_that("what cannot be plotted is refused", {
   local_mocked_bindings(spicy_pkg_available = function(pkg) FALSE)
   expect_error(plot(tab), "'ggplot2' package", class = "spicy_missing_pkg")
 })
+
+test_that("the effects that differ by threshold are drawn", {
+  skip_on_cran()
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ordinal")
+  data("wine", package = "ordinal", envir = environment())
+  npo <- c(
+    "Non-proportional effects",
+    paste("contactyes @", c("1 | 2", "2 | 3", "3 | 4", "4 | 5"))
+  )
+  fit <- ordinal::clm(rating ~ temp, nominal = ~contact, data = wine)
+  tab <- table_regression(fit, exponentiate = TRUE, show_columns = c("b", "ci"))
+  p <- ggplot2::autoplot(tab, values = TRUE)
+  # As in the table, without the thresholds.
+  expect_identical(
+    trimws(plot_rows(p)),
+    c("temp", "cold (ref.)", "warm", npo)
+  )
+  long <- broom::tidy(tab, conf.int = TRUE)
+  own <- long[grepl("contactyes", long$term, fixed = TRUE), ]
+  expect_identical(nrow(own), 4L)
+  expect_equal(10^drawn(p)$low[2:5], own$conf.low, tolerance = 1e-10)
+  expect_equal(10^drawn(p)$high[2:5], own$conf.high, tolerance = 1e-10)
+  expect_identical(
+    plot_text(p, "value1_1")$label[2:5],
+    formatC(own$estimate, format = "f", digits = 2)
+  )
+  # All the predictors in `nominal =`.
+  fit <- ordinal::clm(rating ~ 1, nominal = ~contact, data = wine)
+  p <- ggplot2::autoplot(table_regression(fit))
+  expect_identical(trimws(plot_rows(p)), npo)
+  expect_identical(nrow(drawn(p)), 4L)
+
+  skip_if_not_installed("VGAM")
+  fit <- VGAM::vglm(
+    rating ~ contact,
+    VGAM::cumulative(parallel = FALSE),
+    data = wine
+  )
+  p <- ggplot2::autoplot(table_regression(fit))
+  expect_identical(trimws(plot_rows(p)), npo)
+  expect_identical(nrow(drawn(p)), 4L)
+})
