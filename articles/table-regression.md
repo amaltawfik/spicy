@@ -2098,22 +2098,50 @@ coefficients of a table with their confidence intervals, in the order
 and with the labels of the table. The numbers come from the table, so
 `keep`, `labels`, `vcov` or `exponentiate` hold for the plot too. Odds
 ratios are drawn on a logarithmic axis, around a line at 1, and the
-hollow points are the reference levels:
+hollow points are the reference levels. With `values = TRUE`, the
+columns of the table are printed beside the plot:
 
 ``` r
 
 logit <- glm(smoking ~ sex + age + education, data = sh, family = binomial)
-plot(table_regression(logit, exponentiate = TRUE))
+odds <- table_regression(
+  logit,
+  exponentiate = TRUE,
+  show_columns = c("b", "ci", "p")
+)
+plot(odds, values = TRUE)
 ```
 
 ![Odds ratios of smoking with their 95% confidence intervals, one row
-per coefficient, on a logarithmic axis with a line at
-1.](table-regression_files/figure-html/coefficient-plot-1.png)
+per coefficient, on a logarithmic axis with a line at 1, and the numbers
+in columns to the
+right.](table-regression_files/figure-html/coefficient-plot-1.png)
 
+Several models are drawn on the same rows, their symbols in the header:
+
+``` r
+
+crude <- glm(smoking ~ education, data = sh, family = binomial)
+plot(
+  table_regression(
+    list(Crude = crude, Adjusted = logit),
+    exponentiate = TRUE
+  )
+)
+```
+
+![Odds ratios of smoking in two models, Crude and Adjusted, one under
+the other on each row, told apart by color and
+shape.](table-regression_files/figure-html/coefficient-plot-models-1.png)
+
+`models = "panels"` gives each model its panel, as models with different
+measures always have.
 [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
-returns the same plot as a ggplot object, to which ggplot2 layers,
-scales and themes can be added. Several models are drawn side by side,
-or in one panel each when their measures differ (see
+returns the same plot as a ggplot object, for
+[`labs()`](https://ggplot2.tidyverse.org/reference/labs.html),
+[`theme()`](https://ggplot2.tidyverse.org/reference/theme.html) or
+[`ggsave()`](https://ggplot2.tidyverse.org/reference/ggsave.html). Its
+attribute `"spicy_size"` suggests the size of the figure (see
 [`?plot.spicy_regression_table`](https://amaltawfik.github.io/spicy/reference/plot.spicy_regression_table.md)).
 
 ## broom integration

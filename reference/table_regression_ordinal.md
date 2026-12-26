@@ -20,6 +20,10 @@ for its thresholds. The ordinal fits of
 [`rms::lrm()`](https://rdrr.io/pkg/rms/man/lrm.html) take the same
 `Thresholds` block; the other arguments of an `lrm` fit are on
 [table_regression_glm](https://amaltawfik.github.io/spicy/reference/table_regression_glm.md).
+The ordinal families of
+[`VGAM::vglm()`](https://rdrr.io/pkg/VGAM/man/vglm.html) have the same
+table; their rules are on
+[table_regression_vglm](https://amaltawfik.github.io/spicy/reference/table_regression_vglm.md).
 
 ## Usage
 
@@ -94,13 +98,15 @@ models:
   - `clmm`: `"wald"` only.
 
   `"profile"` uses `confint.polr()` or `confint.clm()` for the predictor
-  coefficients; the thresholds stay Wald. Only the bounds change: the
-  estimate, SE, statistic and p-value remain Wald. A robust `vcov` takes
-  precedence: its Wald intervals are used, with a warning.
+  coefficients. The thresholds, and the non-proportional and scale
+  effects of a `clm` fit, stay Wald, as the note says. Only the bounds
+  change: the estimate, SE, statistic and p-value remain Wald. A robust
+  `vcov` takes precedence: its Wald intervals are used, with a warning.
 
 - `df`:
 
-  - `polr`, `clm`: `Inf`, a number, `"clusters"` (vcov by clusters).
+  - `polr`, `clm`: `Inf`, a number, `"residual"`, `"clusters"` (vcov by
+    clusters).
 
   - `clmm`: `Inf`, a number.
 
@@ -197,9 +203,11 @@ reported on the log-odds scale and never exponentiated.
 
 **Non-proportional effects.** The terms of a `clm` fit given in
 `nominal =` (partial proportional odds) render as a
-`Non-proportional effects` block, one coefficient per cut-point. The
-covariate effects of `scale =` render as a `Scale effects` block
-(`show_components`).
+`Non-proportional effects` block, one coefficient per cut-point. They
+act on the thresholds: a positive one makes the lower categories more
+likely, where a positive coefficient of the other predictors makes the
+higher ones more likely. The note says so. The covariate effects of
+`scale =` render as a `Scale effects` block (`show_components`).
 
 **AME.** Per category: the marginal effect of the predictor on each
 \\P(Y = k)\\, for `polr` and `clm` fits and an ordinal

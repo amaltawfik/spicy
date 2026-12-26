@@ -45,6 +45,7 @@ whichever defensible model you fit.
 | Count | variance well above the mean | [`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html) | models the overdispersion; `quasipoisson` merely widens the SEs |
 | Count | more zeros than the count part explains | [`pscl::zeroinfl()`](https://rdrr.io/pkg/pscl/man/zeroinfl.html) / [`pscl::hurdle()`](https://rdrr.io/pkg/pscl/man/hurdle.html) | both components render as labeled blocks |
 | Proportion in (0, 1) | rates, indices, shares | [`betareg::betareg()`](https://rdrr.io/pkg/betareg/man/betareg.html) |  |
+| Any of the above | several parameters of the distribution depend on predictors, or a family no other engine has | [`VGAM::vglm()`](https://rdrr.io/pkg/VGAM/man/vglm.html) | one group of rows per linear predictor |
 | Time-to-event | independent observations | [`survival::coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) | HR, plus adjusted RMST and risk-difference columns |
 | Time-to-event | a parametric survival-time model | [`survival::survreg()`](https://rdrr.io/pkg/survival/man/survreg.html) | time ratios (TR) via `exponentiate` |
 | Any of the above | clustered or repeated measures | [`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) / [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) **or** [`geepack::geeglm()`](https://rdrr.io/pkg/geepack/man/geeglm.html) | *the distinction below matters* |
@@ -120,10 +121,10 @@ default (`fit_stats_default`) and on request (`fit_stats`).
 | Family | Class | Engine | AME | Exponentiate | Blocks |
 |:---|:---|:---|:---|:---|:---|
 | Linear | `lm` | [`stats::lm()`](https://rdrr.io/r/stats/lm.html) | yes | \- | \- |
+|  | `lm_robust` | [`estimatr::lm_robust()`](https://declaredesign.org/r/estimatr/reference/lm_robust.html) | yes | \- | \- |
 |  | `rlm` | [`MASS::rlm()`](https://rdrr.io/pkg/MASS/man/rlm.html) | yes | \- | \- |
 |  | `lmrob` | [`robustbase::lmrob()`](https://rdrr.io/pkg/robustbase/man/lmrob.html) | yes | \- | \- |
 |  | `ols` | [`rms::ols()`](https://rdrr.io/pkg/rms/man/ols.html) | yes | \- | \- |
-|  | `lm_robust` | [`estimatr::lm_robust()`](https://declaredesign.org/r/estimatr/reference/lm_robust.html) | yes | \- | \- |
 | Generalized linear | `glm` | [`stats::glm()`](https://rdrr.io/r/stats/glm.html) | yes | OR / IRR / RR / MR / HR (link) | \- |
 |  | `negbin` | [`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html) | yes | IRR | \- |
 |  | `brglmFit` | `stats::glm(method = brglm2::brglmFit)` | yes | OR / IRR / RR / MR / HR (link) | \- |
@@ -161,6 +162,8 @@ default (`fit_stats_default`) and on request (`fit_stats`).
 |  | `selection` | [`sampleSelection::selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html), [`sampleSelection::heckit()`](https://rdrr.io/pkg/sampleSelection/man/selection.html), [`sampleSelection::treatReg()`](https://rdrr.io/pkg/sampleSelection/man/selection.html) | no | \- | Error terms |
 | Additive | `gam` | [`mgcv::gam()`](https://rdrr.io/pkg/mgcv/man/gam.html), [`mgcv::bam()`](https://rdrr.io/pkg/mgcv/man/bam.html) | yes | OR / IRR (link) | Smooth terms |
 | Beta regression | `betareg` | [`betareg::betareg()`](https://rdrr.io/pkg/betareg/man/betareg.html) | yes | OR (mean link) | Precision (y ~ x \| z) |
+| Vector generalized linear | `vglm` | [`VGAM::vglm()`](https://rdrr.io/pkg/VGAM/man/vglm.html) | no | OR / IRR / HR (named family); exp(B) for a log or logit predictor | Thresholds (ordinal family); Non-proportional effects (effects not parallel); one group of rows per linear predictor |
+|  | `pvgam` | [`VGAM::vgam()`](https://rdrr.io/pkg/VGAM/man/vgam.html) | no | as for vglm | Smooth terms |
 | Nonlinear | `nls` | [`stats::nls()`](https://rdrr.io/r/stats/nls.html) | no | \- | \- |
 | Survey-weighted | `svyglm` | [`survey::svyglm()`](https://rdrr.io/pkg/survey/man/svyglm.html) | yes (design-based) | OR / IRR | \- |
 |  | `svyolr` | [`survey::svyolr()`](https://rdrr.io/pkg/survey/man/svyolr.html) | per category (design-based) | OR (logit) | Thresholds |
@@ -217,10 +220,10 @@ values of `vcov` each class accepts come from the same registry:
 | Family | Class | vcov |
 |:---|:---|:---|
 | Linear | `lm` | classical, HC0-HC5, CR0-CR3, CR1S, bootstrap, jackknife |
+|  | `lm_robust` | classical (the fit’s own) |
 |  | `rlm` | classical |
 |  | `lmrob` | classical |
 |  | `ols` | classical, CR0 (classical only without x = TRUE, y = TRUE) |
-|  | `lm_robust` | classical (the fit’s own) |
 | Generalized linear | `glm` | classical, HC0-HC5, CR0-CR3, bootstrap, jackknife |
 |  | `negbin` | classical, HC0-HC5, CR0-CR3, bootstrap, jackknife |
 |  | `brglmFit` | classical |
@@ -258,6 +261,8 @@ values of `vcov` each class accepts come from the same registry:
 |  | `selection` | classical |
 | Additive | `gam` | classical, CR1 (classical only for an mgcv extended family other than nb) |
 | Beta regression | `betareg` | classical, CR1 |
+| Vector generalized linear | `vglm` | classical |
+|  | `pvgam` | classical |
 | Nonlinear | `nls` | classical |
 | Survey-weighted | `svyglm` | classical (design-based) |
 |  | `svyolr` | classical (design-based) |
@@ -290,6 +295,8 @@ selection](https://amaltawfik.github.io/spicy/reference/table_regression_tobit.m
 [additive](https://amaltawfik.github.io/spicy/reference/table_regression_gam.md),
 [beta
 regression](https://amaltawfik.github.io/spicy/reference/table_regression_betareg.md),
+[vector generalized
+linear](https://amaltawfik.github.io/spicy/reference/table_regression_vglm.md),
 [nonlinear](https://amaltawfik.github.io/spicy/reference/table_regression_nls.md),
 [survey
 designs](https://amaltawfik.github.io/spicy/reference/table_regression_survey.md)
@@ -531,6 +538,17 @@ submodel as a `Precision` block, a constant precision as the `phi` row,
 shown by default. See [*Additive, beta and selection regression
 tables*](https://amaltawfik.github.io/spicy/articles/table-regression-additive.md).
 
+**Vector generalized linear.**
+[`VGAM::vglm()`](https://rdrr.io/pkg/VGAM/man/vglm.html), every family,
+one group of rows per linear predictor. The ordinal, multinomial, count,
+binomial and tobit families have the table of their model. The
+coefficients keep the sign VGAM gives them, which for `cumulative()` is
+by default the opposite of
+[`polr()`](https://rdrr.io/pkg/MASS/man/polr.html); the note says which
+categories a positive coefficient makes more likely. Of
+[`VGAM::vgam()`](https://rdrr.io/pkg/VGAM/man/vgam.html), the fits with
+`sm.os()` or `sm.ps()` terms.
+
 **Nonlinear.** [`stats::nls`](https://rdrr.io/r/stats/nls.html),
 nonlinear least squares.
 
@@ -574,10 +592,10 @@ table_regression(fit_imp, show_columns = c("b", "se", "ci", "p", "fmi"))
 #>  bmi            │  5.49   2.01  [   0.97,  10.01]   .022  0.39 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n              │ 25                                           
-#>  R²             │  0.50                                        
-#>  Adj. R²        │  0.43                                        
+#>  R²             │  0.48                                        
+#>  Adj. R²        │  0.41                                        
 #> 
-#> Note. Linear regression. Estimates pooled over 5 imputed data sets (Rubin's rules). Std. errors: classical (OLS). P-values and CIs: t distribution with Barnard-Rubin df. CI = confidence interval; FMI = fraction of missing information.
+#> Note. Linear regression. Estimates pooled over 5 imputed data sets (Rubin's rules). R²: standardization before pooling (van Ginkel 2020). Std. errors: classical (OLS). P-values and CIs: t distribution with Barnard-Rubin df. CI = confidence interval; FMI = fraction of missing information.
 ```
 
 The classes pooled are those of
@@ -607,7 +625,7 @@ table_regression(fit)
 #> Error in `table_regression()`:
 #> ! Some `models` are not supported by `table_regression()`.
 #> Position 1: `loess` – not a supported model class. If support would be useful, please open an issue: https://github.com/amaltawfik/spicy/issues
-#> ℹ Supported model classes: lm, rlm, lmrob, ols, lm_robust, glm, negbin, brglmFit, logistf, flic, flac, glmrob, Glm, lrm, lmerMod, glmerMod, glmmTMB, lme, gls, mmrm, geeglm, polr, clm, clmm, multinom, mblogit, mlogit, zeroinfl, hurdle, coxph, survreg, cph, flexsurvreg, ivreg, iv_robust, rq, fixest, plm, tobit, selection, gam, betareg, nls, svyglm, svyolr, svycoxph, stanreg, brmsfit. `table_regression_models()` lists them with their engines.
+#> ℹ Supported model classes: lm, lm_robust, rlm, lmrob, ols, glm, negbin, brglmFit, logistf, flic, flac, glmrob, Glm, lrm, lmerMod, glmerMod, glmmTMB, lme, gls, mmrm, geeglm, polr, clm, clmm, multinom, mblogit, mlogit, zeroinfl, hurdle, coxph, survreg, cph, flexsurvreg, ivreg, iv_robust, rq, fixest, plm, tobit, selection, gam, betareg, vglm, pvgam, nls, svyglm, svyolr, svycoxph, stanreg, brmsfit. `table_regression_models()` lists them with their engines.
 #> ℹ `fallback = "broom"` or `fallback = "parameters"` builds the rows from what `broom::tidy()` or `parameters::model_parameters()` returns.
 ```
 
@@ -699,6 +717,7 @@ Each family has its help page, listed on
 [`?table_regression_tobit`](https://amaltawfik.github.io/spicy/reference/table_regression_tobit.md),
 [`?table_regression_gam`](https://amaltawfik.github.io/spicy/reference/table_regression_gam.md),
 [`?table_regression_betareg`](https://amaltawfik.github.io/spicy/reference/table_regression_betareg.md),
+[`?table_regression_vglm`](https://amaltawfik.github.io/spicy/reference/table_regression_vglm.md),
 [`?table_regression_nls`](https://amaltawfik.github.io/spicy/reference/table_regression_nls.md),
 [`?table_regression_survey`](https://amaltawfik.github.io/spicy/reference/table_regression_survey.md)
 and

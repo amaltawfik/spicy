@@ -57,12 +57,12 @@ the values they take for linear models are listed below.
   - `lm`: `"classical"`, `"HC0"` to `"HC5"`, `"CR0"` to `"CR3"`,
     `"CR1S"`, `"bootstrap"`, `"jackknife"`.
 
+  - `lm_robust`: `"classical"` only (the fit's own).
+
   - `rlm`, `lmrob`: `"classical"` only.
 
   - `ols`: `"classical"`, `"CR0"`; `"classical"` only without x = TRUE,
     y = TRUE.
-
-  - `lm_robust`: `"classical"` only (the fit's own).
 
   `"classical"` alone is the variance of the fit. See [Standard errors,
   degrees of freedom and
@@ -72,25 +72,25 @@ the values they take for linear models are listed below.
 
   - `lm`: `"wald"`, `"boot_percentile"` (vcov bootstrap).
 
-  - `rlm`, `lmrob`, `ols`, `lm_robust`: `"wald"` only.
+  - `lm_robust`, `rlm`, `lmrob`, `ols`: `"wald"` only.
 
 - `df`:
 
   - `lm`, `ols`: `Inf`, a number, `"residual"`, `"clusters"` (vcov by
     clusters).
 
+  - `lm_robust`: `Inf`, a number, `"residual"`, `"clusters"` (fit by
+    clusters).
+
   - `rlm`: `Inf`, a number.
 
   - `lmrob`: `Inf`, a number, `"residual"`.
-
-  - `lm_robust`: `Inf`, a number, `"residual"`, `"clusters"` (fit by
-    clusters).
 
 - `standardized`:
 
   - `lm`: `"refit"`, `"posthoc"`, `"basic"`, `"smart"`.
 
-  - `rlm`, `lmrob`, `ols`, `lm_robust`: refused.
+  - `lm_robust`, `rlm`, `lmrob`, `ols`: refused.
 
   `"pseudo"` is refused (`spicy_invalid_input`): it rests on the link of
   a generalized linear model. See [Standardized
@@ -124,18 +124,18 @@ the values they take for linear models are listed below.
 
     - *Collinearity*: `"vif"`.
 
-  - `rlm`:
-
-    - *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`.
-
-    - *Collinearity*: `"vif"`.
-
-  - `lmrob`, `ols`, `lm_robust`:
+  - `lm_robust`, `lmrob`, `ols`:
 
     - *Coefficient*: `"df"`.
 
     - *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`,
       `"ame_df"`.
+
+    - *Collinearity*: `"vif"`.
+
+  - `rlm`:
+
+    - *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`.
 
     - *Collinearity*: `"vif"`.
 
@@ -147,14 +147,14 @@ the values they take for linear models are listed below.
 
   - `lm`: `"nobs"`, `"r2"`, `"adj_r2"`.
 
+  - `lm_robust`: `"fixed_effects"` (with fixed_effects =), `"nobs"`,
+    `"r2"`, `"adj_r2"`.
+
   - `rlm`: `"nobs"`.
 
   - `lmrob`: `"nobs"`, `"r2_robust"`, `"adj_r2_robust"`.
 
   - `ols`: `"nobs"`, `"r2"`.
-
-  - `lm_robust`: `"fixed_effects"` (with fixed_effects =), `"nobs"`,
-    `"r2"`, `"adj_r2"`.
 
   The other tokens are on
   [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
@@ -164,7 +164,7 @@ the values they take for linear models are listed below.
 
   - `lm`, `ols`: `TRUE` accepted.
 
-  - `rlm`, `lmrob`, `lm_robust`: refused.
+  - `lm_robust`, `rlm`, `lmrob`: refused.
 
   See [Hierarchical comparison](#sec-hierarchical-comparison).
 
@@ -174,10 +174,10 @@ the values they take for linear models are listed below.
 |----|----|----|----|----|----|
 | Class | Engine | AME | Exponentiate | Blocks | vcov |
 | `lm` | [`stats::lm()`](https://rdrr.io/r/stats/lm.html) | yes | \- | \- | classical, HC0-HC5, CR0-CR3, CR1S, bootstrap, jackknife |
+| `lm_robust` | [`estimatr::lm_robust()`](https://declaredesign.org/r/estimatr/reference/lm_robust.html) | yes | \- | \- | classical (the fit's own) |
 | `rlm` | [`MASS::rlm()`](https://rdrr.io/pkg/MASS/man/rlm.html) | yes | \- | \- | classical |
 | `lmrob` | [`robustbase::lmrob()`](https://rdrr.io/pkg/robustbase/man/lmrob.html) | yes | \- | \- | classical |
 | `ols` | [`rms::ols()`](https://rdrr.io/pkg/rms/man/ols.html) | yes | \- | \- | classical, CR0 (classical only without x = TRUE, y = TRUE) |
-| `lm_robust` | [`estimatr::lm_robust()`](https://declaredesign.org/r/estimatr/reference/lm_robust.html) | yes | \- | \- | classical (the fit's own) |
 
 AME: whether the average-marginal-effects columns are available.
 Exponentiate: what `exponentiate = TRUE` gives. Blocks: the labeled

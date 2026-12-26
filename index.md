@@ -113,7 +113,8 @@ extraction, and row-wise summaries.
 - **Coefficient plots** with
   [`plot()`](https://rdrr.io/r/graphics/plot.default.html) and
   `autoplot()` on a regression table: the estimates and their confidence
-  intervals, in the order and with the labels of the table.
+  intervals, laid out as the table, with its numbers beside the plot on
+  request.
 - **Journal styles** with
   [`spicy_style()`](https://amaltawfik.github.io/spicy/reference/spicy_style.md):
   `style = "jama"`, `"nejm"`, `"lancet"`, `"annals"`, `"apa"`, or
@@ -186,20 +187,21 @@ renders them with the conventions of each model family:
 
 | Family | Engines |
 |----|----|
-| Linear | [`stats::lm()`](https://rdrr.io/r/stats/lm.html), [`MASS::rlm()`](https://rdrr.io/pkg/MASS/man/rlm.html), [`robustbase::lmrob()`](https://rdrr.io/pkg/robustbase/man/lmrob.html), [`rms::ols()`](https://rdrr.io/pkg/rms/man/ols.html), [`estimatr::lm_robust()`](https://declaredesign.org/r/estimatr/reference/lm_robust.html) |
-| Generalized linear | [`stats::glm()`](https://rdrr.io/r/stats/glm.html), [`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html), `stats::glm(method = brglm2::brglmFit)`, [`logistf::logistf()`](https://rdrr.io/pkg/logistf/man/logistf.html), [`logistf::flic()`](https://rdrr.io/pkg/logistf/man/flic.html), [`logistf::flac()`](https://rdrr.io/pkg/logistf/man/flac.html) (Firth logistic regression), [`robustbase::glmrob()`](https://rdrr.io/pkg/robustbase/man/glmrob.html), [`rms::Glm()`](https://rdrr.io/pkg/rms/man/Glm.html), [`rms::lrm()`](https://rdrr.io/pkg/rms/man/lrm.html) |
+| Linear | [`stats::lm()`](https://rdrr.io/r/stats/lm.html), [`estimatr::lm_robust()`](https://declaredesign.org/r/estimatr/reference/lm_robust.html), [`MASS::rlm()`](https://rdrr.io/pkg/MASS/man/rlm.html), [`robustbase::lmrob()`](https://rdrr.io/pkg/robustbase/man/lmrob.html), [`rms::ols()`](https://rdrr.io/pkg/rms/man/ols.html) |
+| Generalized linear | [`stats::glm()`](https://rdrr.io/r/stats/glm.html), [`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html), `stats::glm(method = brglm2::brglmFit)`, [`logistf::logistf()`](https://rdrr.io/pkg/logistf/man/logistf.html), [`logistf::flic()`](https://rdrr.io/pkg/logistf/man/flic.html), [`logistf::flac()`](https://rdrr.io/pkg/logistf/man/flac.html) (Firth logistic regression), [`robustbase::glmrob()`](https://rdrr.io/pkg/robustbase/man/glmrob.html), [`rms::Glm()`](https://rdrr.io/pkg/rms/man/Glm.html), [`rms::lrm()`](https://rdrr.io/pkg/rms/man/lrm.html), [`VGAM::vglm()`](https://rdrr.io/pkg/VGAM/man/vglm.html) (binomialff, betabinomial, poissonff and negbinomial families) |
 | Mixed effects | [`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html), [`lme4::glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html), [`glmmTMB::glmmTMB()`](https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html), [`nlme::lme()`](https://rdrr.io/pkg/nlme/man/lme.html), [`nlme::gls()`](https://rdrr.io/pkg/nlme/man/gls.html), [`mmrm::mmrm()`](https://openpharma.github.io/mmrm/latest-tag/reference/mmrm.html) |
 | Population-averaged (GEE) | [`geepack::geeglm()`](https://rdrr.io/pkg/geepack/man/geeglm.html) (native sandwich SEs, working correlation disclosed) |
-| Ordinal | [`MASS::polr()`](https://rdrr.io/pkg/MASS/man/polr.html), [`ordinal::clm()`](https://rdrr.io/pkg/ordinal/man/clm.html) (incl. partial proportional odds), [`ordinal::clmm()`](https://rdrr.io/pkg/ordinal/man/clmm.html), [`glmmTMB::glmmTMB()`](https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html) (ordinal family) |
-| Multinomial | [`nnet::multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html), [`mclogit::mblogit()`](https://melff.github.io/mclogit/reference/mblogit.html), [`mlogit::mlogit()`](https://rdrr.io/pkg/mlogit/man/mlogit.html) |
-| Counts, two-part | [`pscl::zeroinfl()`](https://rdrr.io/pkg/pscl/man/zeroinfl.html), [`pscl::hurdle()`](https://rdrr.io/pkg/pscl/man/hurdle.html), [`glmmTMB::glmmTMB()`](https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html) (zero-inflation, hurdle and dispersion components) |
+| Ordinal | [`MASS::polr()`](https://rdrr.io/pkg/MASS/man/polr.html), [`ordinal::clm()`](https://rdrr.io/pkg/ordinal/man/clm.html) (incl. partial proportional odds), [`ordinal::clmm()`](https://rdrr.io/pkg/ordinal/man/clmm.html), [`glmmTMB::glmmTMB()`](https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html) (ordinal family), [`VGAM::vglm()`](https://rdrr.io/pkg/VGAM/man/vglm.html) (cumulative, propodds, acat, cratio and sratio families) |
+| Multinomial | [`nnet::multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html), [`mclogit::mblogit()`](https://melff.github.io/mclogit/reference/mblogit.html), [`mlogit::mlogit()`](https://rdrr.io/pkg/mlogit/man/mlogit.html), [`VGAM::vglm()`](https://rdrr.io/pkg/VGAM/man/vglm.html) (multinomial family) |
+| Counts, two-part | [`pscl::zeroinfl()`](https://rdrr.io/pkg/pscl/man/zeroinfl.html), [`pscl::hurdle()`](https://rdrr.io/pkg/pscl/man/hurdle.html), [`glmmTMB::glmmTMB()`](https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html) (zero-inflation, hurdle and dispersion components), [`VGAM::vglm()`](https://rdrr.io/pkg/VGAM/man/vglm.html) (zero-truncated, zero-inflated and hurdle families) |
 | Survival | [`survival::coxph()`](https://rdrr.io/pkg/survival/man/coxph.html), [`survival::survreg()`](https://rdrr.io/pkg/survival/man/survreg.html), [`rms::cph()`](https://rdrr.io/pkg/rms/man/cph.html), [`flexsurv::flexsurvreg()`](https://chjackson.github.io/flexsurv/reference/flexsurvreg.html) |
 | Instrumental variables | [`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html), [`estimatr::iv_robust()`](https://declaredesign.org/r/estimatr/reference/iv_robust.html) |
 | Quantile | [`quantreg::rq()`](https://rdrr.io/pkg/quantreg/man/rq.html) |
 | Panel, fixed effects | [`fixest::feols()`](https://lrberge.github.io/fixest/reference/feols.html), [`fixest::feglm()`](https://lrberge.github.io/fixest/reference/feglm.html), [`fixest::fepois()`](https://lrberge.github.io/fixest/reference/feglm.html), [`fixest::femlm()`](https://lrberge.github.io/fixest/reference/femlm.html), [`fixest::fenegbin()`](https://lrberge.github.io/fixest/reference/femlm.html), [`plm::plm()`](https://rdrr.io/pkg/plm/man/plm.html) |
-| Tobit, selection | [`AER::tobit()`](https://rdrr.io/pkg/AER/man/tobit.html), [`sampleSelection::selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html), [`sampleSelection::heckit()`](https://rdrr.io/pkg/sampleSelection/man/selection.html), [`sampleSelection::treatReg()`](https://rdrr.io/pkg/sampleSelection/man/selection.html) |
+| Tobit, selection | [`AER::tobit()`](https://rdrr.io/pkg/AER/man/tobit.html), [`sampleSelection::selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html), [`sampleSelection::heckit()`](https://rdrr.io/pkg/sampleSelection/man/selection.html), [`sampleSelection::treatReg()`](https://rdrr.io/pkg/sampleSelection/man/selection.html), [`VGAM::vglm()`](https://rdrr.io/pkg/VGAM/man/vglm.html) (tobit family) |
 | Additive | [`mgcv::gam()`](https://rdrr.io/pkg/mgcv/man/gam.html), [`mgcv::bam()`](https://rdrr.io/pkg/mgcv/man/bam.html) |
 | Beta regression | [`betareg::betareg()`](https://rdrr.io/pkg/betareg/man/betareg.html) |
+| Vector generalized linear | [`VGAM::vglm()`](https://rdrr.io/pkg/VGAM/man/vglm.html) (incl. partial proportional odds), [`VGAM::vgam()`](https://rdrr.io/pkg/VGAM/man/vgam.html) |
 | Nonlinear | [`stats::nls()`](https://rdrr.io/r/stats/nls.html) |
 | Survey-weighted | [`survey::svyglm()`](https://rdrr.io/pkg/survey/man/svyglm.html), [`survey::svyolr()`](https://rdrr.io/pkg/survey/man/svyolr.html), [`survey::svycoxph()`](https://rdrr.io/pkg/survey/man/svycoxph.html) (design-based SEs) |
 | Bayesian | [`rstanarm::stan_glm()`](https://mc-stan.org/rstanarm/reference/stan_glm.html), [`rstanarm::stan_glmer()`](https://mc-stan.org/rstanarm/reference/stan_glmer.html), [`brms::brm()`](https://paulbuerkner.com/brms/reference/brm.html) (posterior median, MAD SD, credible intervals, probability of direction on request) |
@@ -852,5 +854,6 @@ Statistics and Regression Models*. <doi:10.32614/CRAN.package.spicy>
 
 ## License
 
-MIT. See [`LICENSE`](https://amaltawfik.github.io/spicy/LICENSE) for
+MIT. See
+[`LICENSE`](https://github.com/amaltawfik/spicy/blob/main/LICENSE) for
 details.

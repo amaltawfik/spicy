@@ -8,6 +8,9 @@ sample-selection models of
 `heckit()` and `treatReg()`. A tobit has one row per coefficient. A
 selection model shows its two equations as column groups, `Outcome` then
 `Selection`, and the parameters of its errors in an `Error terms` block.
+The `tobit()` family of
+[`VGAM::vglm()`](https://rdrr.io/pkg/VGAM/man/vglm.html) is on
+[table_regression_vglm](https://amaltawfik.github.io/spicy/reference/table_regression_vglm.md).
 
 ## Usage
 

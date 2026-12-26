@@ -35,7 +35,8 @@ glance(x, ...)
 
 ## Value
 
-A `tbl_df`.
+A `tbl_df`. `tidy()` is an error on a table cut after it was built
+(`tbl[1:3, ]`): call it on the whole table.
 
 ## Details
 

@@ -143,7 +143,7 @@
 <li>
 <strong>One exposure, several outcomes</strong> with <code><a href="reference/table_regression_outcomes.html">table_regression_outcomes()</a></code>: one model per outcome, each with the same exposure and covariates, and p-values adjusted across the outcomes by default.</li>
 <li>
-<strong>Coefficient plots</strong> with <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> and <code>autoplot()</code> on a regression table: the estimates and their confidence intervals, in the order and with the labels of the table.</li>
+<strong>Coefficient plots</strong> with <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> and <code>autoplot()</code> on a regression table: the estimates and their confidence intervals, laid out as the table, with its numbers beside the plot on request.</li>
 <li>
 <strong>Journal styles</strong> with <code><a href="reference/spicy_style.html">spicy_style()</a></code>: <code>style = "jama"</code>, <code>"nejm"</code>, <code>"lancet"</code>, <code>"annals"</code>, <code>"apa"</code>, or <code>"aer"</code> restyles any table, every rule sourced from each style’s published guidelines. For a French table, <code>options(spicy.language = "fr")</code> gives the words and the French typography together.</li>
 <li>
@@ -190,14 +190,13 @@
 <tr>
 <td>Linear</td>
 <td>
-<code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">stats::lm()</a></code>, <code><a href="https://rdrr.io/pkg/MASS/man/rlm.html" class="external-link">MASS::rlm()</a></code>, <code><a href="https://rdrr.io/pkg/robustbase/man/lmrob.html" class="external-link">robustbase::lmrob()</a></code>, <code><a href="https://rdrr.io/pkg/rms/man/ols.html" class="external-link">rms::ols()</a></code>, <code><a href="https://declaredesign.org/r/estimatr/reference/lm_robust.html" class="external-link">estimatr::lm_robust()</a></code>
+<code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">stats::lm()</a></code>, <code><a href="https://declaredesign.org/r/estimatr/reference/lm_robust.html" class="external-link">estimatr::lm_robust()</a></code>, <code><a href="https://rdrr.io/pkg/MASS/man/rlm.html" class="external-link">MASS::rlm()</a></code>, <code><a href="https://rdrr.io/pkg/robustbase/man/lmrob.html" class="external-link">robustbase::lmrob()</a></code>, <code><a href="https://rdrr.io/pkg/rms/man/ols.html" class="external-link">rms::ols()</a></code>
 </td>
 </tr>
 <tr>
 <td>Generalized linear</td>
 <td>
-<code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">stats::glm()</a></code>, <code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb()</a></code>, <code>stats::glm(method = brglm2::brglmFit)</code>, <code><a href="https://rdrr.io/pkg/logistf/man/logistf.html" class="external-link">logistf::logistf()</a></code>, <code><a href="https://rdrr.io/pkg/logistf/man/flic.html" class="external-link">logistf::flic()</a></code>, <code><a href="https://rdrr.io/pkg/logistf/man/flac.html" class="external-link">logistf::flac()</a></code> (Firth logistic regression), <code><a href="https://rdrr.io/pkg/robustbase/man/glmrob.html" class="external-link">robustbase::glmrob()</a></code>, <code><a href="https://rdrr.io/pkg/rms/man/Glm.html" class="external-link">rms::Glm()</a></code>, <code><a href="https://rdrr.io/pkg/rms/man/lrm.html" class="external-link">rms::lrm()</a></code>
-</td>
+<code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">stats::glm()</a></code>, <code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb()</a></code>, <code>stats::glm(method = brglm2::brglmFit)</code>, <code><a href="https://rdrr.io/pkg/logistf/man/logistf.html" class="external-link">logistf::logistf()</a></code>, <code><a href="https://rdrr.io/pkg/logistf/man/flic.html" class="external-link">logistf::flic()</a></code>, <code><a href="https://rdrr.io/pkg/logistf/man/flac.html" class="external-link">logistf::flac()</a></code> (Firth logistic regression), <code><a href="https://rdrr.io/pkg/robustbase/man/glmrob.html" class="external-link">robustbase::glmrob()</a></code>, <code><a href="https://rdrr.io/pkg/rms/man/Glm.html" class="external-link">rms::Glm()</a></code>, <code><a href="https://rdrr.io/pkg/rms/man/lrm.html" class="external-link">rms::lrm()</a></code>, <code><a href="https://rdrr.io/pkg/VGAM/man/vglm.html" class="external-link">VGAM::vglm()</a></code> (binomialff, betabinomial, poissonff and negbinomial families)</td>
 </tr>
 <tr>
 <td>Mixed effects</td>
@@ -213,18 +212,17 @@
 <tr>
 <td>Ordinal</td>
 <td>
-<code><a href="https://rdrr.io/pkg/MASS/man/polr.html" class="external-link">MASS::polr()</a></code>, <code><a href="https://rdrr.io/pkg/ordinal/man/clm.html" class="external-link">ordinal::clm()</a></code> (incl. partial proportional odds), <code><a href="https://rdrr.io/pkg/ordinal/man/clmm.html" class="external-link">ordinal::clmm()</a></code>, <code><a href="https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html" class="external-link">glmmTMB::glmmTMB()</a></code> (ordinal family)</td>
+<code><a href="https://rdrr.io/pkg/MASS/man/polr.html" class="external-link">MASS::polr()</a></code>, <code><a href="https://rdrr.io/pkg/ordinal/man/clm.html" class="external-link">ordinal::clm()</a></code> (incl. partial proportional odds), <code><a href="https://rdrr.io/pkg/ordinal/man/clmm.html" class="external-link">ordinal::clmm()</a></code>, <code><a href="https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html" class="external-link">glmmTMB::glmmTMB()</a></code> (ordinal family), <code><a href="https://rdrr.io/pkg/VGAM/man/vglm.html" class="external-link">VGAM::vglm()</a></code> (cumulative, propodds, acat, cratio and sratio families)</td>
 </tr>
 <tr>
 <td>Multinomial</td>
 <td>
-<code><a href="https://rdrr.io/pkg/nnet/man/multinom.html" class="external-link">nnet::multinom()</a></code>, <code><a href="https://melff.github.io/mclogit/reference/mblogit.html" class="external-link">mclogit::mblogit()</a></code>, <code><a href="https://rdrr.io/pkg/mlogit/man/mlogit.html" class="external-link">mlogit::mlogit()</a></code>
-</td>
+<code><a href="https://rdrr.io/pkg/nnet/man/multinom.html" class="external-link">nnet::multinom()</a></code>, <code><a href="https://melff.github.io/mclogit/reference/mblogit.html" class="external-link">mclogit::mblogit()</a></code>, <code><a href="https://rdrr.io/pkg/mlogit/man/mlogit.html" class="external-link">mlogit::mlogit()</a></code>, <code><a href="https://rdrr.io/pkg/VGAM/man/vglm.html" class="external-link">VGAM::vglm()</a></code> (multinomial family)</td>
 </tr>
 <tr>
 <td>Counts, two-part</td>
 <td>
-<code><a href="https://rdrr.io/pkg/pscl/man/zeroinfl.html" class="external-link">pscl::zeroinfl()</a></code>, <code><a href="https://rdrr.io/pkg/pscl/man/hurdle.html" class="external-link">pscl::hurdle()</a></code>, <code><a href="https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html" class="external-link">glmmTMB::glmmTMB()</a></code> (zero-inflation, hurdle and dispersion components)</td>
+<code><a href="https://rdrr.io/pkg/pscl/man/zeroinfl.html" class="external-link">pscl::zeroinfl()</a></code>, <code><a href="https://rdrr.io/pkg/pscl/man/hurdle.html" class="external-link">pscl::hurdle()</a></code>, <code><a href="https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html" class="external-link">glmmTMB::glmmTMB()</a></code> (zero-inflation, hurdle and dispersion components), <code><a href="https://rdrr.io/pkg/VGAM/man/vglm.html" class="external-link">VGAM::vglm()</a></code> (zero-truncated, zero-inflated and hurdle families)</td>
 </tr>
 <tr>
 <td>Survival</td>
@@ -251,8 +249,7 @@
 <tr>
 <td>Tobit, selection</td>
 <td>
-<code><a href="https://rdrr.io/pkg/AER/man/tobit.html" class="external-link">AER::tobit()</a></code>, <code><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">sampleSelection::selection()</a></code>, <code><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">sampleSelection::heckit()</a></code>, <code><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">sampleSelection::treatReg()</a></code>
-</td>
+<code><a href="https://rdrr.io/pkg/AER/man/tobit.html" class="external-link">AER::tobit()</a></code>, <code><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">sampleSelection::selection()</a></code>, <code><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">sampleSelection::heckit()</a></code>, <code><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">sampleSelection::treatReg()</a></code>, <code><a href="https://rdrr.io/pkg/VGAM/man/vglm.html" class="external-link">VGAM::vglm()</a></code> (tobit family)</td>
 </tr>
 <tr>
 <td>Additive</td>
@@ -263,6 +260,12 @@
 <tr>
 <td>Beta regression</td>
 <td><code><a href="https://rdrr.io/pkg/betareg/man/betareg.html" class="external-link">betareg::betareg()</a></code></td>
+</tr>
+<tr>
+<td>Vector generalized linear</td>
+<td>
+<code><a href="https://rdrr.io/pkg/VGAM/man/vglm.html" class="external-link">VGAM::vglm()</a></code> (incl. partial proportional odds), <code><a href="https://rdrr.io/pkg/VGAM/man/vgam.html" class="external-link">VGAM::vgam()</a></code>
+</td>
 </tr>
 <tr>
 <td>Nonlinear</td>
@@ -732,7 +735,7 @@
 <div class="section level2">
 <h2 id="license">License<a class="anchor" aria-label="anchor" href="#license"></a>
 </h2>
-<p>MIT. See <a href="LICENSE"><code>LICENSE</code></a> for details.</p>
+<p>MIT. See <a href="https://github.com/amaltawfik/spicy/blob/main/LICENSE" class="external-link"><code>LICENSE</code></a> for details.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">

@@ -536,7 +536,8 @@ fitted with <code>control = glmerControl(calc.derivs = TRUE)</code>. Without tha
 control, from 10,000 observations on, the standard errors of the
 coefficients, of the conditional AME and of the AME at zero of a
 <code><a href="https://rdrr.io/pkg/lme4/man/glmer.html" class="external-link">glmer()</a></code> fit come from an approximation that takes the variance
-parameters as known, and they can be a few percent smaller.</p>
+parameters as known, and they can be a few percent smaller. The note
+says so.</p>
 <p>Kenward-Roger inference. <code>vcov = "kenward-roger"</code> corrects the variance
 of the fixed effects of an <code>lmer</code> fit for the estimation of the variance
 parameters, and tests each coefficient by t on the denominator degrees

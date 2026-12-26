@@ -189,8 +189,8 @@ refits under both types.</p></li>
 likelihood ratio under Type II, the Wald chi-square with the
 model's variance under Type III.</p></li>
 <li><p><code>brglmFit</code>, <code>"partial_chi2"</code>: the Wald chi-square under
-both types. <code>logistf</code>: the penalized likelihood ratio under
-both types.</p></li>
+both types (with <code>type = "ML"</code>, the test of the same <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code>).
+<code>logistf</code>: the penalized likelihood ratio under both types.</p></li>
 <li><p>Mixed-effects models, <code>"partial_chi2"</code>: the Wald
 chi-square under both types.</p></li>
 <li><p>Every class, under a robust or cluster-robust variance (the
@@ -245,7 +245,9 @@ the p-value of the test those columns print (of the F when an
 <code>"p"</code> column. Its header names the test, p (F) or
 p (\(\chi^2\)), model by model, so that it never reads as
 the p-value of a coefficient:
-<code>"p"</code> keeps the p-values of the coefficients. The column can be
+<code>"p"</code> keeps the p-values of the coefficients. In a table of outcomes
+whose models have different tests, the header is p alone and the note
+names the tests; beside the <code>"p"</code> column it names them all. The column can be
 shown without the statistic, and the note then still defines the
 test; renamed by <code>column_labels</code>, its header is defined in the note
 as the p-value of that test, as a renamed <code>"partial_f"</code> or
@@ -428,7 +430,8 @@ family follows the glm rule; an extended family shows the square
 root of its scale only when the GAM estimates one (<code>tw()</code>), and is
 blank otherwise (an estimated <code>nb()</code>, <code>betar()</code>, <code>scat()</code>, <code>ziP()</code>,
 <code>ocat()</code>):
-mgcv fixes their scale at 1.
+mgcv fixes their scale at 1. For a tobit of <code><a href="https://rdrr.io/pkg/VGAM/man/vglm.html" class="external-link">VGAM::vglm</a></code>, it is the
+standard deviation of the latent outcome.
 For <code><a href="https://rdrr.io/pkg/MASS/man/rlm.html" class="external-link">MASS::rlm</a></code> and <code><a href="https://rdrr.io/pkg/robustbase/man/lmrob.html" class="external-link">robustbase::lmrob</a></code>, it is the robust scale of
 the residuals the fit estimated.
 <code>"rmse"</code> is the root mean squared residual on the response scale,
@@ -603,7 +606,7 @@ structure, Stata <code>xtgee</code>-header style). A model that estimates a
 dispersion or precision parameter adds its row after the counts:
 <code>"theta"</code> for an NB2 fit, <code>"delta"</code> for an NB1 fit, <code>"phi"</code> for a beta
 fit with a constant precision, and <code>"sigma"</code> for a Gaussian
-<code><a href="https://rdrr.io/pkg/AER/man/tobit.html" class="external-link">AER::tobit</a></code>. The row leaves the default as soon as a model of the table
+<code><a href="https://rdrr.io/pkg/AER/man/tobit.html" class="external-link">AER::tobit</a></code> and for the <code>tobit()</code> family of <code><a href="https://rdrr.io/pkg/VGAM/man/vglm.html" class="external-link">VGAM::vglm</a></code>. The row leaves the default as soon as a model of the table
 refuses it, as a <code>glmmTMB</code> fit with a <code>dispformula</code> beside a
 <code>glm.nb()</code>. Named in <code>show_fit_stats</code>, the token is refused for that
 table too: to show the parameter, put the model that has it in a table
@@ -625,10 +628,10 @@ tokens need
 <code>nested = TRUE</code> and are not listed. The same lists are the columns
 <code>fit_stats_default</code> and <code>fit_stats</code> of <code><a href="table_regression_models.html">table_regression_models()</a></code>.</p>
 <p><strong>Linear</strong></p><ul><li><p><code>lm</code>. Default: <code>"nobs"</code>, <code>"r2"</code>, <code>"adj_r2"</code>. Available: <code>"nobs"</code>, <code>"weighted_nobs"</code> (weighted fit), <code>"r2"</code>, <code>"adj_r2"</code>, <code>"omega2"</code>, <code>"sigma"</code>, <code>"rmse"</code>, <code>"f2"</code>, <code>"aic"</code>, <code>"aicc"</code>, <code>"bic"</code>, <code>"deviance"</code>, <code>"log_lik"</code>.</p></li>
+<li><p><code>lm_robust</code>. Default: <code>"fixed_effects"</code> (with fixed_effects =), <code>"nobs"</code>, <code>"r2"</code>, <code>"adj_r2"</code>. Available: <code>"nobs"</code>, <code>"r2"</code>, <code>"adj_r2"</code>, <code>"fixed_effects"</code> (with fixed_effects =), <code>"within_r2"</code> (with fixed_effects =), <code>"n_groups"</code> (with fixed_effects =), <code>"sigma"</code>.</p></li>
 <li><p><code>rlm</code>. Default: <code>"nobs"</code>. Available: <code>"nobs"</code>, <code>"sigma"</code>.</p></li>
 <li><p><code>lmrob</code>. Default: <code>"nobs"</code>, <code>"r2_robust"</code>, <code>"adj_r2_robust"</code>. Available: <code>"nobs"</code>, <code>"r2_robust"</code>, <code>"adj_r2_robust"</code>, <code>"sigma"</code>, <code>"n_outliers"</code>.</p></li>
 <li><p><code>ols</code>. Default: <code>"nobs"</code>, <code>"r2"</code>. Available: <code>"nobs"</code>, <code>"r2"</code>, <code>"sigma"</code>, <code>"aic"</code>, <code>"aicc"</code>, <code>"bic"</code>, <code>"deviance"</code>, <code>"log_lik"</code>.</p></li>
-<li><p><code>lm_robust</code>. Default: <code>"fixed_effects"</code> (with fixed_effects =), <code>"nobs"</code>, <code>"r2"</code>, <code>"adj_r2"</code>. Available: <code>"nobs"</code>, <code>"r2"</code>, <code>"adj_r2"</code>, <code>"fixed_effects"</code> (with fixed_effects =), <code>"within_r2"</code> (with fixed_effects =), <code>"n_groups"</code> (with fixed_effects =), <code>"sigma"</code>.</p></li>
 </ul><p><strong>Generalized linear</strong></p><ul><li><p><code>glm</code>. Default: <code>"nobs"</code>, <code>"pseudo_r2_tjur"</code> (binomial logit, binary outcome), <code>"pseudo_r2_mcfadden"</code> (binomial, Poisson), <code>"r2_deviance"</code> (Gaussian, Gamma), <code>"aic"</code> (not quasi). Available: <code>"nobs"</code>, <code>"pseudo_r2_mcfadden"</code> (binomial, Poisson), <code>"pseudo_r2_nagelkerke"</code> (binomial, Poisson), <code>"pseudo_r2_tjur"</code> (binomial), <code>"r2_deviance"</code> (not binomial), <code>"sigma"</code>, <code>"rmse"</code>, <code>"aic"</code> (not quasi), <code>"aicc"</code> (not quasi), <code>"bic"</code> (not quasi), <code>"deviance"</code>, <code>"log_lik"</code> (not quasi).</p></li>
 <li><p><code>negbin</code>. Default: <code>"nobs"</code>, <code>"theta"</code>, <code>"pseudo_r2_mcfadden"</code>, <code>"aic"</code>. Available: <code>"nobs"</code>, <code>"pseudo_r2_mcfadden"</code>, <code>"pseudo_r2_nagelkerke"</code>, <code>"r2_deviance"</code>, <code>"theta"</code>, <code>"alpha"</code>, <code>"rmse"</code>, <code>"aic"</code>, <code>"aicc"</code>, <code>"bic"</code>, <code>"deviance"</code>, <code>"log_lik"</code>.</p></li>
 <li><p><code>brglmFit</code>. Default: <code>"nobs"</code>, <code>"pseudo_r2_tjur"</code> (binomial logit, binary outcome, maximum likelihood), <code>"pseudo_r2_mcfadden"</code> (binomial or Poisson, maximum likelihood), <code>"r2_deviance"</code> (Gaussian, Gamma, maximum likelihood), <code>"aic"</code> (maximum likelihood). Available: <code>"nobs"</code>, <code>"pseudo_r2_mcfadden"</code> (binomial or Poisson, maximum likelihood), <code>"pseudo_r2_nagelkerke"</code> (binomial or Poisson, maximum likelihood), <code>"pseudo_r2_tjur"</code> (binomial), <code>"r2_deviance"</code> (not binomial, maximum likelihood), <code>"sigma"</code>, <code>"rmse"</code>, <code>"aic"</code> (maximum likelihood), <code>"aicc"</code> (maximum likelihood), <code>"bic"</code> (maximum likelihood), <code>"deviance"</code> (maximum likelihood), <code>"log_lik"</code> (maximum likelihood).</p></li>
@@ -666,6 +669,8 @@ tokens need
 <li><p><code>selection</code>. Default: <code>"nobs"</code>, <code>"aic"</code>. Available: <code>"nobs"</code>, <code>"aic"</code>, <code>"aicc"</code>, <code>"bic"</code>, <code>"log_lik"</code>.</p></li>
 </ul><p><strong>Additive</strong></p><ul><li><p><code>gam</code>. Default: <code>"nobs"</code>, <code>"theta"</code> (nb()), <code>"phi"</code> (betar()), <code>"pseudo_r2_tjur"</code> (binomial logit, binary outcome), <code>"pseudo_r2_mcfadden"</code> (binomial, Poisson, negative binomial), <code>"r2_deviance"</code> (Gaussian, Gamma, Tweedie), <code>"aic"</code> (not quasi). Available: <code>"nobs"</code>, <code>"adj_r2"</code>, <code>"pseudo_r2_mcfadden"</code> (binomial, Poisson, negative binomial), <code>"pseudo_r2_nagelkerke"</code> (binomial, Poisson, negative binomial), <code>"pseudo_r2_tjur"</code> (binomial), <code>"r2_deviance"</code> (nb() or tw() or a glm family other than binomial), <code>"theta"</code> (nb()), <code>"alpha"</code> (nb()), <code>"phi"</code> (betar()), <code>"sigma"</code> (glm family or tw()), <code>"aic"</code>, <code>"aicc"</code>, <code>"bic"</code>, <code>"deviance"</code>, <code>"log_lik"</code>.</p></li>
 </ul><p><strong>Beta regression</strong></p><ul><li><p><code>betareg</code>. Default: <code>"nobs"</code>, <code>"phi"</code> (constant precision), <code>"aic"</code>. Available: <code>"nobs"</code>, <code>"pseudo_r2_ferrari"</code>, <code>"phi"</code>, <code>"aic"</code>, <code>"aicc"</code>, <code>"bic"</code>, <code>"log_lik"</code>.</p></li>
+</ul><p><strong>Vector generalized linear</strong></p><ul><li><p><code>vglm</code>. Default: <code>"nobs"</code>, <code>"theta"</code> (negative binomial), <code>"phi"</code> (beta-binomial), <code>"sigma"</code> (tobit), <code>"pseudo_r2_mcfadden"</code> (named family, not tobit), <code>"aic"</code>. Available: <code>"nobs"</code>, <code>"weighted_nobs"</code> (weighted fit), <code>"pseudo_r2_mcfadden"</code> (named family, not tobit), <code>"pseudo_r2_nagelkerke"</code> (named family, not tobit), <code>"sigma"</code> (tobit), <code>"theta"</code> (negative binomial), <code>"alpha"</code> (negative binomial), <code>"phi"</code> (beta-binomial), <code>"aic"</code>, <code>"aicc"</code>, <code>"bic"</code>, <code>"deviance"</code> (family with a deviance), <code>"log_lik"</code>.</p></li>
+<li><p><code>pvgam</code>. Default: <code>"nobs"</code>, <code>"theta"</code> (negative binomial), <code>"phi"</code> (beta-binomial), <code>"sigma"</code> (tobit). Available: <code>"nobs"</code>, <code>"weighted_nobs"</code> (weighted fit), <code>"sigma"</code> (tobit), <code>"theta"</code> (negative binomial), <code>"alpha"</code> (negative binomial), <code>"phi"</code> (beta-binomial), <code>"deviance"</code> (family with a deviance), <code>"log_lik"</code>.</p></li>
 </ul><p><strong>Nonlinear</strong></p><ul><li><p><code>nls</code>. Default: <code>"nobs"</code>, <code>"aic"</code>. Available: <code>"nobs"</code>, <code>"sigma"</code>, <code>"aic"</code>, <code>"aicc"</code>, <code>"bic"</code>, <code>"deviance"</code>, <code>"log_lik"</code>.</p></li>
 </ul><p><strong>Survey-weighted</strong></p><ul><li><p><code>svyglm</code>. Default: <code>"nobs"</code>, <code>"weighted_nobs"</code>, <code>"aic"</code>. Available: <code>"nobs"</code>, <code>"weighted_nobs"</code>, <code>"aic"</code>, <code>"eff_p"</code>.</p></li>
 <li><p><code>svyolr</code>. Default: <code>"nobs"</code>, <code>"weighted_nobs"</code>. Available: <code>"nobs"</code>, <code>"weighted_nobs"</code>.</p></li>

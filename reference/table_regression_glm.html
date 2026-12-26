@@ -21,8 +21,8 @@ models have their own pages: instrumental variables
 (table_regression_iv), quantile regression
 (table_regression_quantile), panel and fixed-effects models, the
 generalized linear models of fixest included
-(table_regression_panel), and tobit models
-(table_regression_tobit)."><meta property="og:description" content="table_regression() reads the models of stats::glm() with any family
+(table_regression_panel), tobit models (table_regression_tobit) and
+the families of VGAM::vglm() (table_regression_vglm)."><meta property="og:description" content="table_regression() reads the models of stats::glm() with any family
 and link, the negative binomial models of MASS::glm.nb(), the
 bias-reduced fits of glm(method = brglm2::brglmFit), the Firth
 logistic regressions of logistf::logistf() with their flic() and
@@ -38,8 +38,8 @@ models have their own pages: instrumental variables
 (table_regression_iv), quantile regression
 (table_regression_quantile), panel and fixed-effects models, the
 generalized linear models of fixest included
-(table_regression_panel), and tobit models
-(table_regression_tobit)."><meta property="og:image" content="https://amaltawfik.github.io/spicy/logo.svg"></head><body>
+(table_regression_panel), tobit models (table_regression_tobit) and
+the families of VGAM::vglm() (table_regression_vglm)."><meta property="og:image" content="https://amaltawfik.github.io/spicy/logo.svg"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -127,8 +127,8 @@ models have their own pages: instrumental variables
 (<a href="table_regression_iv.html">table_regression_iv</a>), quantile regression
 (<a href="table_regression_quantile.html">table_regression_quantile</a>), panel and fixed-effects models, the
 generalized linear models of <code>fixest</code> included
-(<a href="table_regression_panel.html">table_regression_panel</a>), and tobit models
-(<a href="table_regression_tobit.html">table_regression_tobit</a>).</p>
+(<a href="table_regression_panel.html">table_regression_panel</a>), tobit models (<a href="table_regression_tobit.html">table_regression_tobit</a>) and
+the families of <code><a href="https://rdrr.io/pkg/VGAM/man/vglm.html" class="external-link">VGAM::vglm()</a></code> (<a href="table_regression_vglm.html">table_regression_vglm</a>).</p>
     </div>
 
 
@@ -216,7 +216,7 @@ warning. See
 </ul></li>
 <li><p><code>brglmFit</code>:</p><ul><li><p><em>Coefficient</em>: <code>"beta"</code>.</p></li>
 <li><p><em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>.</p></li>
-<li><p><em>Test of each term</em>: <code>"partial_chi2"</code>, <code>"partial_p"</code>.</p></li>
+<li><p><em>Test of each term</em>: <code>"partial_f"</code> (estimated dispersion, maximum likelihood), <code>"partial_chi2"</code>, <code>"partial_p"</code>.</p></li>
 <li><p><em>Collinearity</em>: <code>"vif"</code>.</p></li>
 <li><p><em>Sample</em>: <code>"n_events"</code> (binomial).</p></li>
 </ul></li>
@@ -407,7 +407,9 @@ of <code>"AS_mean"</code>. Unless <code>type = "ML"</code>, the fit statistics a
 rest on the likelihood are refused (AIC, BIC, McFadden's and
 Nagelkerke's \(R^2\), the deviance \(R^2\), <code>nested</code>),
 Tjur's \(R^2\) is given on request, and <code>"partial_chi2"</code> is a
-Wald test. <code>"partial_f"</code> is refused. Every coefficient is tested by <code>z</code>.
+Wald test. <code>"partial_f"</code> is refused. With <code>type = "ML"</code>, the F tests of a
+family whose dispersion is estimated (<code>"partial_f"</code>, <code>"f_change"</code>) are
+those of the same <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code>. Every coefficient is tested by <code>z</code>.
 <code>standardized = "refit"</code> refits with the same <code>type</code>.</p>
 <p>Under Firth's penalty the predicted probabilities are biased toward
 0.5, and so is the AME: the note says so. FLIC and FLAC correct them.

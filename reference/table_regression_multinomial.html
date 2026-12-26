@@ -15,7 +15,9 @@ compared across equations along its row. An mlogit fit renders
 per-alternative rows in two segments: the alternative-invariant
 coefficients, then one section per non-reference alternative. Under
 exponentiate = TRUE the three classes give odds ratios against the
-reference outcome or alternative."><meta property="og:description" content="table_regression() reads the baseline-category logit models of
+reference outcome or alternative. The multinomial() family of
+VGAM::vglm() has the table of multinom(); its rules are on
+table_regression_vglm."><meta property="og:description" content="table_regression() reads the baseline-category logit models of
 nnet::multinom() and mclogit::mblogit() and the discrete-choice
 models of mlogit::mlogit(). An mblogit fit without random effects is
 the model of multinom(), and its table has the same layout. A single
@@ -25,7 +27,9 @@ compared across equations along its row. An mlogit fit renders
 per-alternative rows in two segments: the alternative-invariant
 coefficients, then one section per non-reference alternative. Under
 exponentiate = TRUE the three classes give odds ratios against the
-reference outcome or alternative."><meta property="og:image" content="https://amaltawfik.github.io/spicy/logo.svg"></head><body>
+reference outcome or alternative. The multinomial() family of
+VGAM::vglm() has the table of multinom(); its rules are on
+table_regression_vglm."><meta property="og:image" content="https://amaltawfik.github.io/spicy/logo.svg"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -107,7 +111,9 @@ compared across equations along its row. An <code>mlogit</code> fit renders
 per-alternative rows in two segments: the alternative-invariant
 coefficients, then one section per non-reference alternative. Under
 <code>exponentiate = TRUE</code> the three classes give odds ratios against the
-reference outcome or alternative.</p>
+reference outcome or alternative. The <code>multinomial()</code> family of
+<code><a href="https://rdrr.io/pkg/VGAM/man/vglm.html" class="external-link">VGAM::vglm()</a></code> has the table of <code>multinom()</code>; its rules are on
+<a href="table_regression_vglm.html">table_regression_vglm</a>.</p>
     </div>
 
 
@@ -148,8 +154,9 @@ choice situation for <code>mlogit</code>. See
 <dd><p><code>"wald"</code> only.</p></dd>
 
 <dt><code>df</code></dt>
-<dd><ul><li><p><code>multinom</code>, <code>mlogit</code>: <code>Inf</code>, a number, <code>"clusters"</code> (vcov by clusters).</p></li>
+<dd><ul><li><p><code>multinom</code>: <code>Inf</code>, a number, <code>"residual"</code>, <code>"clusters"</code> (vcov by clusters).</p></li>
 <li><p><code>mblogit</code>: <code>Inf</code>, a number.</p></li>
+<li><p><code>mlogit</code>: <code>Inf</code>, a number, <code>"clusters"</code> (vcov by clusters).</p></li>
 </ul></dd>
 
 <dt><code>standardized</code></dt>

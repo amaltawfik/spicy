@@ -430,8 +430,9 @@ confidence interval relate**:
   so requesting both uses the robust Wald CIs.
 
 Because a profile CI cannot be reconstructed from the SE, the footer
-**discloses** it (`95% CIs: profile likelihood.`) alongside the SE
-method, following APA 7 / SAMPL / STROBE and matching
+**discloses** it
+(`95% CIs: profile likelihood (Wald for the thresholds).`) alongside the
+SE method, following APA 7 / SAMPL / STROBE and matching
 [`parameters::model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.html):
 
 ``` r
@@ -461,7 +462,7 @@ table_regression(fit, ci_method = "profile", show_columns = c("b", "ci", "p"))
 #>  R² (McFadden)      │    0.00                        
 #>  AIC                │ 2761.2                         
 #> 
-#> Note. Cumulative logit regression (proportional odds). Rows with missing values removed: 44. Std. errors: classical (Fisher information). 95% CIs: profile likelihood. Thresholds: latent-scale category cut-points. CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Cumulative logit regression (proportional odds). Rows with missing values removed: 44. Std. errors: classical (Fisher information). 95% CIs: profile likelihood (Wald for the thresholds). Thresholds: latent-scale category cut-points. CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 ## The `ordinal::clm()` engine
@@ -601,7 +602,7 @@ table_regression(clm_npo)
 #>  R² (McFadden)                   │    0.00                              
 #>  AIC                             │ 2756.1                               
 #> 
-#> Note. Cumulative logit regression (partial proportional odds). Rows with missing values removed: 44. Std. errors: classical (Fisher information). Thresholds: latent-scale category cut-points. CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Cumulative logit regression (partial proportional odds). Non-proportional effects act on the thresholds: a positive one makes the lower categories more likely, where a positive coefficient of the other rows makes the higher ones more likely. Rows with missing values removed: 44. Std. errors: classical (Fisher information). Thresholds: latent-scale category cut-points. CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 The freed structure is read *within* the block: the smoking effect is
@@ -868,7 +869,7 @@ broom::tidy(table_regression(fit, show_columns = c("b", "ame")))
 #>  1 M1       Poor            Poor          age   ame            3.91e-5 0.000183 
 #>  2 M1       Fair            Fair          age   ame            1.20e-4 0.000565 
 #>  3 M1       Good            Good          age   ame           -1.20e-5 0.0000571
-#>  4 M1       Very good       Very good     age   ame           -1.47e-4 0.000692 
+#>  4 M1       Very good       Very good     age   ame           -1.47e-4 0.000691 
 #>  5 M1       self_rated_hea… NA            age   B             -7.94e-4 0.00372  
 #>  6 M1       Poor            Poor          sexM… ame           -8.52e-4 0.00539  
 #>  7 M1       Fair            Fair          sexM… ame           -2.62e-3 0.0166   

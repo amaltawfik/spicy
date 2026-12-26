@@ -13,11 +13,12 @@ for one exposure across several outcomes, and
 [`table_stack()`](https://amaltawfik.github.io/spicy/reference/table_stack.md)
 to stack tables as panels.
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
-supports Firth logistic regression and models fitted on multiply imputed
-data, and gains a coefficient plot, a VIF column, and Kenward-Roger
-inference for [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) models.
-Word and Excel outputs can add a table to an existing file. Some numbers
-change:
+supports Firth logistic regression, the models of
+[`VGAM::vglm()`](https://rdrr.io/pkg/VGAM/man/vglm.html), and models
+fitted on multiply imputed data, and gains a coefficient plot, a VIF
+column, and Kenward-Roger inference for
+[`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) models. Word and
+Excel outputs can add a table to an existing file. Some numbers change:
 [`table_categorical_svy()`](https://amaltawfik.github.io/spicy/reference/table_categorical_svy.md)
 computes its percentages on the observed values, a
 [`glm()`](https://rdrr.io/r/stats/glm.html) with an estimated dispersion
@@ -429,8 +430,10 @@ averaged over its random effects.
   `I(x <= 120)`, `cut(x, 3)`, or
   [`findInterval()`](https://rdrr.io/r/base/findInterval.html), has no
   AME row under `ame_type = "slope"`: the prediction jumps there, and an
-  average slope does not summarize a jump. A predictor that also enters
-  the model another way keeps an empty AME, with a note and a warning.
+  average slope does not summarize a jump. A warning and the note name
+  the predictor. One that also enters the model another way keeps an
+  empty AME, with the same note and warning. A predictor with two values
+  other than 0 and 1 follows the same rule: its AME was 0.
   `ame_type = "unit"` gives the effect of one more unit.
 
 - The AME of a `dynlm()` model whose lags or differences (`L()`,
@@ -438,7 +441,8 @@ averaged over its random effects.
   of the series are not computed: the effects would be averaged over
   rows the model did not use. The warning says to compute them as
   columns of the data and refit with
-  [`lm()`](https://rdrr.io/r/stats/lm.html).
+  [`lm()`](https://rdrr.io/r/stats/lm.html). A model with `trend()`,
+  `season()`, or `harmon()` has none either.
 
 #### Regression tables: rows and machine outputs
 
@@ -559,6 +563,21 @@ averaged over its random effects.
   reads contract version 5, which adds the row roles `"added"`,
   `"below_se"`, and `"below_ci"`, and refuses a view built by an older
   spicy.
+
+- A regression table whose rows were cut or reordered, with `[` as in
+  `tbl[1:3, ]` or with
+  [`dplyr::arrange()`](https://dplyr.tidyverse.org/reference/arrange.html),
+  is refused by
+  [`tidy()`](https://generics.r-lib.org/reference/tidy.html),
+  [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html),
+  [`as_tibble()`](https://tibble.tidyverse.org/reference/as_tibble.html),
+  [`as_structured()`](https://amaltawfik.github.io/spicy/reference/as_structured.md),
+  and
+  [`inline()`](https://amaltawfik.github.io/spicy/reference/inline.md).
+  [`tidy()`](https://generics.r-lib.org/reference/tidy.html) and
+  [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html)
+  answered for the whole table. Filter the output of
+  [`tidy()`](https://generics.r-lib.org/reference/tidy.html) instead.
 
 #### Titles, notes, and headers
 
@@ -779,9 +798,14 @@ output may still change.
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
   pools a model fitted on multiply imputed data. Give it what
   [`with()`](https://rdrr.io/r/base/with.html) returns on the imputed
-  data sets of mice or mitml. Estimates, robust standard errors, and AME
-  are combined by Rubin’s rules, with Barnard-Rubin degrees of freedom,
-  and `"partial_f"` gives the pooled Wald test of each term. Pooled:
+  data sets of mice or mitml. Estimates, robust standard errors, AME,
+  and standardized coefficients are combined by Rubin’s rules, with
+  Barnard-Rubin degrees of freedom. `"partial_f"` gives the pooled Wald
+  test of each term, and `nested = TRUE` that of the coefficients each
+  model adds. The R² of an [`lm()`](https://rdrr.io/r/stats/lm.html) is
+  pooled after standardization in each data set, and a
+  [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) model pools
+  its RMST and risk differences. Pooled:
   [`lm()`](https://rdrr.io/r/stats/lm.html),
   [`glm()`](https://rdrr.io/r/stats/glm.html),
   [`glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html),
@@ -795,9 +819,13 @@ output may still change.
 - New [`plot()`](https://rdrr.io/r/graphics/plot.default.html) and
   [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
   methods draw the coefficients of a regression table with their
-  confidence intervals, in the order and with the labels of the table.
-  Ratios are on a logarithmic axis, reference levels are hollow points,
-  and several models are told apart by color and shape.
+  confidence intervals, laid out as the table: variables in bold, their
+  levels under them, reference levels as hollow points, and ratios on a
+  logarithmic axis. `values` prints the numbers of the table beside the
+  plot. Several models are drawn on the same rows, told apart by color
+  and shape, or in a panel each with `models = "panels"`. `estimate`
+  chooses among the estimates of the table, and `layout`, `xlim`,
+  `breaks`, `plot_width`, `font_size`, and `colors` set the look.
   [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
   returns a ggplot. The methods take the tables of
   [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md),
@@ -938,6 +966,23 @@ output may still change.
   [`nnet::multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html).
 
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
+  supports the vector generalized linear models of
+  [`VGAM::vglm()`](https://rdrr.io/pkg/VGAM/man/vglm.html). The ordinal
+  families (`cumulative()`, `propodds()`, `acat()`, `cratio()`,
+  `sratio()`), `multinomial()`, the count and binomial families
+  (`poissonff()`, `negbinomial()`, `pospoisson()`, `posnegbinomial()`,
+  `binomialff()`, `betabinomial()`), and
+  [`tobit()`](https://rdrr.io/pkg/AER/man/tobit.html) take the table of
+  their model. Any other family shows its rows grouped by linear
+  predictor. The note of an ordinal model says which categories a
+  positive coefficient makes more likely, `ci_method = "profile"` gives
+  profile-likelihood intervals, and `nested = TRUE` compares models by
+  likelihood ratio. A
+  [`VGAM::vgam()`](https://rdrr.io/pkg/VGAM/man/vgam.html) model with
+  `sm.os()` or `sm.ps()` terms is supported as well. Robust variances,
+  AME, and standardized coefficients are refused.
+
+- [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
   gains `partial_type`: `"III"` tests each term with every other term in
   the model, interactions included. The default stays `"II"`, and the
   note names the type.
@@ -986,7 +1031,8 @@ output may still change.
   `p_adjust`, these p-values form a family of their own, in one table
   and across the tables of
   [`p_adjust_tables()`](https://amaltawfik.github.io/spicy/reference/p_adjust_tables.md),
-  and the note says so.
+  and the note says so. When the models of a table run two tests, the
+  note defines the column once and names both.
 
 - `show_fit_stats` gains `"log_lik"`, `"r2_deviance"`, `"concordance"`
   (Cox), `"pseudo_r2_ferrari"`
@@ -1455,7 +1501,27 @@ output may still change.
     over the new data.
   - They also stay empty when the data of the model are no longer found
     and a predictor enters it only through a term such as `I(abs(x))` or
-    `I(x == 1)`. The AME were computed on the values of the term.
+    `I(x == 1)`. The AME were computed on the values of the term. So was
+    the AME of `x` in `y ~ x + I(x > 2)`, which is now empty too.
+  - When the data of a fit are not all found again, the AME are computed
+    on its model frame, with one warning per table that says so.
+  - The AME of a
+    [`stan_glm()`](https://mc-stan.org/rstanarm/reference/stan_glm.html)
+    or `brm()` model are averaged over the data stored in the fit. They
+    ran over the object named in its call, which may have changed since.
+  - The AME of a `dynlm()` model are matched to the rows of the series
+    by position. Some were averaged over the wrong rows.
+  - The AME of a `glmmTMB()` model whose formula holds a vector kept
+    outside the data, as the `k` of `cut(x, breaks = k)`, are computed.
+    They read 0.
+  - A predictor whose own coefficient is not estimated while another of
+    its terms is, as in `y ~ I(2 * x) + x`, gets a warning that says why
+    its AME is empty.
+  - A model whose formula reads a column out of a data frame, as
+    `lm(d$y ~ d$x)`, has no AME, and the warning gives the reason. They
+    were shown as 0.
+  - A character predictor held in a term such as `I(g %in% c("a", "b"))`
+    has one AME row per level.
   - A model fitted inside a function: the AME are averaged over the rows
     of the fit. Those of an
     [`ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html),
@@ -1496,8 +1562,9 @@ output may still change.
   - [`lm()`](https://rdrr.io/r/stats/lm.html) under a cluster-robust
     `vcov`: the Satterthwaite degrees of freedom hold whatever the
     formula ([`I()`](https://rdrr.io/r/base/AsIs.html),
-    [`poly()`](https://rdrr.io/r/stats/poly.html), splines), and for
-    `"ame_p"` or `"ame_ci"` shown without `"ame"`.
+    [`poly()`](https://rdrr.io/r/stats/poly.html), splines, a constant
+    kept outside the data), and for `"ame_p"` or `"ame_ci"` shown
+    without `"ame"`.
   - [`lrm()`](https://rdrr.io/pkg/rms/man/lrm.html),
     [`ols()`](https://rdrr.io/pkg/rms/man/ols.html), and
     [`Glm()`](https://rdrr.io/pkg/rms/man/Glm.html) under
@@ -1687,6 +1754,21 @@ output may still change.
 - `standardized` works for a weighted Gaussian brms model
   (`y | weights(w)`). It was refused.
 
+- Under a cluster-robust `vcov`, the standardized coefficients of an
+  [`lm()`](https://rdrr.io/r/stats/lm.html) (`"posthoc"`, `"basic"`,
+  `"smart"`) are tested on the degrees of freedom of its coefficients.
+  They were tested on the residual ones. Under bootstrap and jackknife,
+  [`tidy()`](https://generics.r-lib.org/reference/tidy.html) gives them
+  `df = Inf`.
+
+- An [`lm()`](https://rdrr.io/r/stats/lm.html) without intercept keeps
+  the standardized coefficient of its first predictor. The cell was
+  empty.
+
+- With an aliased predictor and a robust `vcov`, each standardized
+  coefficient of an [`lm()`](https://rdrr.io/r/stats/lm.html) has its
+  own standard error. They were shifted by one row.
+
 - `table_regression_uv(method = "glm", ci_method = "profile")` gives
   profile-likelihood intervals. It was refused.
 
@@ -1843,14 +1925,17 @@ output may still change.
   row asked for in `show_fit_stats` that no pair can fill is refused
   with the same reason.
 
-- With `nested = TRUE`, a pair of mixed or
-  [`gls()`](https://rdrr.io/pkg/nlme/man/gls.html) models whose larger
-  model has the lower log-likelihood has no change test, and a warning
-  says so. [`lme()`](https://rdrr.io/pkg/nlme/man/lme.html) and
-  [`gls()`](https://rdrr.io/pkg/nlme/man/gls.html) pairs showed the
-  absolute value of the likelihood ratio with its p-value,
+- With `nested = TRUE`, a pair of mixed,
+  [`gls()`](https://rdrr.io/pkg/nlme/man/gls.html), or
+  [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) models whose
+  larger model has the lower log-likelihood has no change test, and a
+  warning says so. [`lme()`](https://rdrr.io/pkg/nlme/man/lme.html),
+  [`gls()`](https://rdrr.io/pkg/nlme/man/gls.html), and
+  [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) pairs showed
+  the absolute value of the likelihood ratio with its p-value,
   [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) and glmmTMB pairs a
-  chi-square of 0 with p = 1.
+  chi-square of 0 with p = 1. A ratio that is negative only by the
+  precision of the optimizer counts as 0, for every class.
 
 - `exponentiate = TRUE` shows hazard ratios for a
   `gam(family = cox.ph())` model and leaves the coefficients of a
@@ -1873,6 +1958,22 @@ output may still change.
 - `labels` names the reference level of a factor by the name its
   coefficient would have (`sexMale = "Men"`) and an interaction by its
   term (`"age:wc"`). A name that matches nothing warns.
+
+- `labels` names a variable in every block of the table: the rows of a
+  model component, such as the zero-inflation part, and the
+  non-proportional effects of an ordinal model. It named the rows of the
+  main block only.
+
+- With `factor_layout = "flat"`, the reference level of a factor in a
+  model component is named as its other levels. Its name ran into that
+  of the component.
+
+- [`tidy()`](https://generics.r-lib.org/reference/tidy.html) gives the
+  standardized rows the `test_type` of their coefficient. It was `NA`.
+
+- A transformed term such as `I(x^2)` takes one row in a table of an
+  [`lm()`](https://rdrr.io/r/stats/lm.html) and a `brm()` model. Each
+  model had its own row.
 
 - A zero-inflated and a hurdle model in one table show each zero part in
   its own block, where both were printed under both.
@@ -1907,9 +2008,11 @@ output may still change.
 
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
   no longer fails on `se_type = "none"` under estimatr 2.1.0, or on a
-  formula `cluster` when the fit used `subset` or a
+  formula `cluster` when the fit used `subset`, a
   [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) dropped
-  incomplete rows.
+  incomplete rows, or the model was fitted inside
+  [`with()`](https://rdrr.io/r/base/with.html) with a constant kept
+  outside the data.
 
 - A `cluster` vector with one value per row of the data is matched to
   the rows the model kept when it dropped rows with missing values. It
@@ -1953,6 +2056,21 @@ output may still change.
 
 - The bootstrap and the jackknife no longer warn that the cluster vector
   is ignored when it is used.
+
+- A `clm()` model with `scale` or `nominal` terms that refuses a `vcov`
+  gives the reason of that value. Every refusal named the missing
+  sandwich estimator.
+
+- A `clm()` model with every predictor in `nominal` shows its
+  non-proportional effects. The table had no coefficient row.
+
+- The note of a `clm()` model with `nominal` terms says how to read its
+  non-proportional effects: they act on the thresholds, and a positive
+  one makes the lower categories more likely.
+
+- Under `ci_method = "profile"`, the note of an ordinal model names the
+  rows that keep a Wald interval: the thresholds, and the
+  non-proportional and scale effects of a `clm()` model.
 
 - A [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html), `clm()`, or
   `clmm()` model whose weights sum to its number of rows shows that
@@ -2021,7 +2139,24 @@ output may still change.
 
 - `"partial_chi2"` of a [`glm()`](https://rdrr.io/r/stats/glm.html)
   fitted with `method = brglm2::brglmFit` and `type = "ML"` is the
-  likelihood-ratio test of each term. Its cells were empty.
+  likelihood-ratio test of each term. Its cells were empty. When the
+  dispersion of such a model is estimated, `"partial_f"` and the F
+  change test of `nested = TRUE` are those of the same
+  [`glm()`](https://rdrr.io/r/stats/glm.html).
+
+- The note of a [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html)
+  model whose fit stores no Hessian, as lme4 does from 10,000
+  observations on, says that the standard errors take the random-effect
+  variances as known.
+
+- A model that converged with a negative variance gives one warning that
+  names its coefficients, where R’s “NaNs produced” came alone.
+
+- An `ivreg::ivreg()` model no longer asks for the AER package.
+
+- The console draws the rules of a table whose rows were cut, as
+  `tbl[2:5, ]`, above the rows they opened. A rule could fall inside a
+  block.
 
 - A term whose `"partial_chi2"` or `"partial_f"` cannot be computed
   gives a warning: the [`glm()`](https://rdrr.io/r/stats/glm.html)

@@ -13,7 +13,11 @@ category, so the effect of a predictor can be compared across equations
 along its row. An `mlogit` fit renders per-alternative rows in two
 segments: the alternative-invariant coefficients, then one section per
 non-reference alternative. Under `exponentiate = TRUE` the three classes
-give odds ratios against the reference outcome or alternative.
+give odds ratios against the reference outcome or alternative. The
+`multinomial()` family of
+[`VGAM::vglm()`](https://rdrr.io/pkg/VGAM/man/vglm.html) has the table
+of `multinom()`; its rules are on
+[table_regression_vglm](https://amaltawfik.github.io/spicy/reference/table_regression_vglm.md).
 
 ## Usage
 
@@ -55,10 +59,12 @@ the values they take for multinomial models are listed below.
 
 - `df`:
 
-  - `multinom`, `mlogit`: `Inf`, a number, `"clusters"` (vcov by
+  - `multinom`: `Inf`, a number, `"residual"`, `"clusters"` (vcov by
     clusters).
 
   - `mblogit`: `Inf`, a number.
+
+  - `mlogit`: `Inf`, a number, `"clusters"` (vcov by clusters).
 
 - `standardized`:
 

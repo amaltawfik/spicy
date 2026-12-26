@@ -148,6 +148,8 @@ exponentiation, marginal effects, labeled blocks), and what it refuses.
   : Additive models in table_regression()
 - [`table_regression_betareg`](https://amaltawfik.github.io/spicy/reference/table_regression_betareg.md)
   : Beta regression in table_regression()
+- [`table_regression_vglm`](https://amaltawfik.github.io/spicy/reference/table_regression_vglm.md)
+  : Vector generalized linear models in table_regression()
 - [`table_regression_nls`](https://amaltawfik.github.io/spicy/reference/table_regression_nls.md)
   : Nonlinear least-squares models in table_regression()
 - [`table_regression_survey`](https://amaltawfik.github.io/spicy/reference/table_regression_survey.md)

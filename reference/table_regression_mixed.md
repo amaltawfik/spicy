@@ -558,7 +558,7 @@ about the cost of a second fit, unless the model is fitted with
 conditional AME and of the AME at zero of a
 [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) fit come from an
 approximation that takes the variance parameters as known, and they can
-be a few percent smaller.
+be a few percent smaller. The note says so.
 
 Kenward-Roger inference. `vcov = "kenward-roger"` corrects the variance
 of the fixed effects of an `lmer` fit for the estimation of the variance

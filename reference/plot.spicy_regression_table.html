@@ -8,12 +8,12 @@
 </script><script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/IBM_Plex_Sans-0.5.0/font.css" rel="stylesheet"><link href="../deps/IBM_Plex_Mono-0.5.0/font.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet"><meta property="og:title" content="Plot the coefficients of a regression table — plot.spicy_regression_table"><meta name="description" content="autoplot() turns the table returned by table_regression(),
 table_regression_uv() or table_regression_outcomes() into a
 coefficient plot: a point and its confidence interval per coefficient, in
-the order and with the labels of the table. It returns a ggplot and draws
-nothing. plot() draws it."><meta property="og:description" content="autoplot() turns the table returned by table_regression(),
+the order and with the labels of the table, set out as the table is. It
+returns a ggplot and draws nothing. plot() draws it."><meta property="og:description" content="autoplot() turns the table returned by table_regression(),
 table_regression_uv() or table_regression_outcomes() into a
 coefficient plot: a point and its confidence interval per coefficient, in
-the order and with the labels of the table. It returns a ggplot and draws
-nothing. plot() draws it."><meta property="og:image" content="https://amaltawfik.github.io/spicy/logo.svg"></head><body>
+the order and with the labels of the table, set out as the table is. It
+returns a ggplot and draws nothing. plot() draws it."><meta property="og:image" content="https://amaltawfik.github.io/spicy/logo.svg"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -88,14 +88,28 @@ nothing. plot() draws it."><meta property="og:image" content="https://amaltawfik
     <p><code>autoplot()</code> turns the table returned by <code><a href="table_regression.html">table_regression()</a></code>,
 <code><a href="table_regression_uv.html">table_regression_uv()</a></code> or <code><a href="table_regression_outcomes.html">table_regression_outcomes()</a></code> into a
 coefficient plot: a point and its confidence interval per coefficient, in
-the order and with the labels of the table. It returns a ggplot and draws
-nothing. <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> draws it.</p>
+the order and with the labels of the table, set out as the table is. It
+returns a ggplot and draws nothing. <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> draws it.</p>
     </div>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="co"># S3 method for class 'spicy_regression_table'</span></span>
-<span><span class="fu">autoplot</span><span class="op">(</span><span class="va">object</span>, <span class="va">...</span>, estimate <span class="op">=</span> <span class="cn">NULL</span>, intercept <span class="op">=</span> <span class="cn">FALSE</span>, reference <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu">autoplot</span><span class="op">(</span></span>
+<span>  <span class="va">object</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  estimate <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  intercept <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  reference <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  values <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  layout <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"stacked"</span>, <span class="st">"columns"</span><span class="op">)</span>,</span>
+<span>  models <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"dodge"</span>, <span class="st">"panels"</span><span class="op">)</span>,</span>
+<span>  xlim <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  breaks <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  plot_width <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  font_size <span class="op">=</span> <span class="fl">9</span>,</span>
+<span>  colors <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'spicy_regression_table'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
@@ -108,8 +122,9 @@ nothing. <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="ext
 <dl><dt id="arg-object-x">object, x<a class="anchor" aria-label="anchor" href="#arg-object-x"></a></dt>
 <dd><p>A regression table, the default output of
 <code><a href="table_regression.html">table_regression()</a></code>, <code><a href="table_regression_uv.html">table_regression_uv()</a></code> or
-<code><a href="table_regression_outcomes.html">table_regression_outcomes()</a></code>. The other outputs (<code>"gt"</code>,
-<code>"data.frame"</code>, ...) and stacked tables have no plot.</p></dd>
+<code><a href="table_regression_outcomes.html">table_regression_outcomes()</a></code>. The other outputs (<code>"data.frame"</code>,
+<code>"long"</code>, <code>"tinytable"</code>, <code>"gt"</code>, <code>"flextable"</code>) and stacked tables have
+no plot: ask for it on the default output, before or beside them.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -126,8 +141,10 @@ in the columns of the table.</p></dd>
 
 
 <dt id="arg-intercept">intercept<a class="anchor" aria-label="anchor" href="#arg-intercept"></a></dt>
-<dd><p>Draw the intercept? <code>FALSE</code> by default: its scale is
-rarely that of the other coefficients.</p></dd>
+<dd><p>Draw the intercept, or those of a model with several
+linear predictors? <code>FALSE</code> by default: its scale is rarely that of the
+other coefficients. <code>TRUE</code> needs a table that shows it
+(<code>show_intercept = TRUE</code>).</p></dd>
 
 
 <dt id="arg-reference">reference<a class="anchor" aria-label="anchor" href="#arg-reference"></a></dt>
@@ -135,11 +152,59 @@ rarely that of the other coefficients.</p></dd>
 point at the null value? <code>TRUE</code> by default. A table without rows for
 the reference levels (<code>reference_style</code>) has none to draw.</p></dd>
 
+
+<dt id="arg-values">values<a class="anchor" aria-label="anchor" href="#arg-values"></a></dt>
+<dd><p>Print the numbers beside the plot? <code>FALSE</code> (default),
+<code>TRUE</code> for every column the table shows, or some of them, by their
+names in <code>show_columns</code> and in the order wanted: <code>c("b", "ci")</code>. The
+numbers are those of the table, with its <code>digits</code>. An estimate and its
+interval share a column.</p></dd>
+
+
+<dt id="arg-layout">layout<a class="anchor" aria-label="anchor" href="#arg-layout"></a></dt>
+<dd><p><code>"stacked"</code> (default) sets the levels of a factor under its
+name, <code>"columns"</code> in a column beside it.</p></dd>
+
+
+<dt id="arg-models">models<a class="anchor" aria-label="anchor" href="#arg-models"></a></dt>
+<dd><p><code>"dodge"</code> (default) draws the models on the same rows,
+<code>"panels"</code> in a panel each. Models with different measures always have
+a panel each.</p></dd>
+
+
+<dt id="arg-xlim">xlim<a class="anchor" aria-label="anchor" href="#arg-xlim"></a></dt>
+<dd><p>Two numbers, the ends of the axis, in the unit it shows: odds
+ratios, not their logarithm. They contain the value of no effect. An
+interval that goes beyond them ends with an arrow. By default, the axis
+holds every interval.</p></dd>
+
+
+<dt id="arg-breaks">breaks<a class="anchor" aria-label="anchor" href="#arg-breaks"></a></dt>
+<dd><p>The ticks of the axis, in the unit it shows. Neither
+<code>breaks</code> nor <code>xlim</code> applies to panels with different measures.</p></dd>
+
+
+<dt id="arg-plot-width">plot_width<a class="anchor" aria-label="anchor" href="#arg-plot-width"></a></dt>
+<dd><p>The share of the width of the figure the plot takes,
+between 0 and 1. The labels have what is left. By default, the plot
+takes what the text leaves (see <a href="#sec-size-and-look">Size and look</a>).</p></dd>
+
+
+<dt id="arg-font-size">font_size<a class="anchor" aria-label="anchor" href="#arg-font-size"></a></dt>
+<dd><p>Size of the text, in points, from 6 to 24. The points and
+the lines follow it.</p></dd>
+
+
+<dt id="arg-colors">colors<a class="anchor" aria-label="anchor" href="#arg-colors"></a></dt>
+<dd><p>One color, or one per model, in the order of the table or
+named by model. With one color, the shapes tell the models apart.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p><code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> returns a ggplot object. <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> returns it
-invisibly, after drawing it.</p>
+    <p><code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> returns a ggplot object, with a suggested size in
+its attribute <code>"spicy_size"</code>. <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> returns it invisibly, after
+drawing it.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -150,20 +215,50 @@ therefore hold for the plot, and the numbers are those of
 print it.</p>
 <p>Exponentiated coefficients (odds, rate, risk or hazard ratios) are on a
 logarithmic axis with a line at 1; every other estimate is on a linear
-axis with a line at 0. The axis is titled with the measure as the table
-heads it, and the level of the interval.</p>
-<p>Models with the same measure are drawn side by side on each row, told
-apart by color and shape. Models with different measures (the
+axis with a line at 0. The header or the title of the axis names the
+measure as the table heads it, and the level of the interval. An interval
+with an infinite bound, or cut by <code>xlim</code>, ends with an arrow.</p>
+<p>Models with the same measure are drawn one under the other on each row,
+told apart by color, lightness and shape; the header has the symbol of
+each model before its name. Models with different measures (the
 coefficients of a linear model beside odds ratios) have one panel each,
-with their own axis. So do the outcomes of <code><a href="table_regression_outcomes.html">table_regression_outcomes()</a></code>,
-one panel per measure.</p>
+with their own axis. The outcomes of <code><a href="table_regression_outcomes.html">table_regression_outcomes()</a></code> have
+one block of rows per measure. So does a <code><a href="https://rdrr.io/pkg/VGAM/man/vglm.html" class="external-link">VGAM::vglm()</a></code> fit whose linear
+predictors are not all exponentiated.</p>
 <p>Only the coefficients of the mean model are drawn. The thresholds of an
 ordinal model, the random effects, the smooth terms, the zero or
 dispersion part of a model with several parts and the fit statistics stay
 in the table.</p>
-<p>The colors are those of Okabe and Ito, which color-blind readers can tell
-apart. Nothing about the look is an argument: add ggplot2 layers, scales
-and themes to the result.</p>
+<p>The effects of an ordinal model that differ by threshold are drawn, one
+row per threshold, under <code>Non-proportional effects</code> as in the table. In
+an <code><a href="https://rdrr.io/pkg/ordinal/man/clm.html" class="external-link">ordinal::clm()</a></code> fit they are effects on the thresholds, with the
+opposite sign: a positive one makes the lower categories more likely,
+where a positive coefficient of the other predictors makes the higher
+ones more likely.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="size-and-look">Size and look<a class="anchor" aria-label="anchor" href="#size-and-look"></a></h2>
+
+
+<p><a id="sec-size-and-look" style="scroll-margin-top: 5em"></a>
+The columns of text are as wide as their text and the plot takes the
+rest, so that a narrow figure leaves it little room. The attribute
+<code>"spicy_size"</code> of the result suggests a <code>width</code> and a <code>height</code> in inches,
+for <code><a href="https://ggplot2.tidyverse.org/reference/ggsave.html" class="external-link">ggplot2::ggsave()</a></code> or the options of a chunk.</p>
+<p>Save a PDF with <code><a href="https://rdrr.io/r/grDevices/cairo.html" class="external-link">grDevices::cairo_pdf()</a></code>, as in
+<code>ggsave("plot.pdf", p, device = cairo_pdf)</code>: it embeds the fonts, whereas
+<code><a href="https://rdrr.io/r/grDevices/pdf.html" class="external-link">pdf()</a></code> can replace, with a warning, characters such as the dash of the
+reference levels or a Greek letter.</p>
+<p>The result is a ggplot. <code><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs()</a></code> sets the titles, that of the axis
+included. <code><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_colour_manual()</a></code> and <code><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_shape_manual()</a></code> change the
+estimates and the symbols of the header. <code><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme()</a></code> changes the titles and
+the ticks. <code>theme(geom = element_geom(family = ))</code> gives the font of the
+labels and of the values. These are drawn inside the figure: they are not
+the text of an axis, and <code>theme(axis.text.y = )</code> does not reach them. The
+axis is set by <code>xlim</code> and <code>breaks</code>, not by <code><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_continuous()</a></code> or
+<code><a href="https://ggplot2.tidyverse.org/reference/coord_cartesian.html" class="external-link">coord_cartesian()</a></code>.</p>
+<p>The colors of the models are a near-black, then those of Okabe and Ito,
+which color-blind readers can tell apart.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -176,19 +271,42 @@ and themes to the result.</p>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="plot.spicy_regression_table-1.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Beside another output: the plot takes the table of the default one</span></span></span>
+<span class="r-in"><span><span class="va">numbers</span> <span class="op">&lt;-</span> <span class="fu"><a href="table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit</span>, output <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="plot.spicy_regression_table-2.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Odds ratios on a logarithmic axis</span></span></span>
 <span class="r-in"><span><span class="va">logit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span><span class="va">smoking</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">physical_activity</span>,</span></span>
 <span class="r-in"><span>  data <span class="op">=</span> <span class="va">sochealth</span>, family <span class="op">=</span> <span class="va">binomial</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">logit</span>, exponentiate <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, reference <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="plot.spicy_regression_table-2.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="va">odds</span> <span class="op">&lt;-</span> <span class="fu"><a href="table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">logit</span>,</span></span>
+<span class="r-in"><span>  exponentiate <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
+<span class="r-in"><span>  show_columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="st">"ci"</span>, <span class="st">"p"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">odds</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="plot.spicy_regression_table-3.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Two models, and a ggplot2 layer on top</span></span></span>
+<span class="r-in"><span><span class="co"># The numbers of the table beside the plot</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">odds</span>, values <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="plot.spicy_regression_table-4.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">odds</span>, values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="st">"ci"</span><span class="op">)</span>, layout <span class="op">=</span> <span class="st">"columns"</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="plot.spicy_regression_table-5.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Two models, on the same rows or in a panel each</span></span></span>
 <span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">small</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">wellbeing_score</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">sex</span>, data <span class="op">=</span> <span class="va">sochealth</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="fu"><a href="table_regression.html">table_regression</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>Crude <span class="op">=</span> <span class="va">small</span>, Adjusted <span class="op">=</span> <span class="va">fit</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Well-being score"</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="plot.spicy_regression_table-3.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="va">both</span> <span class="op">&lt;-</span> <span class="fu"><a href="table_regression.html">table_regression</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>Crude <span class="op">=</span> <span class="va">small</span>, Adjusted <span class="op">=</span> <span class="va">fit</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">both</span>, models <span class="op">=</span> <span class="st">"panels"</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="plot.spicy_regression_table-6.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">both</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Well-being score"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">p</span></span></span>
+<span class="r-plt img"><img src="plot.spicy_regression_table-7.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># The size the figure needs, in inches</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">p</span>, <span class="st">"spicy_size"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  width height </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    3.8    2.6 </span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

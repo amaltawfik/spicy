@@ -1,0 +1,241 @@
+# Vector generalized linear models in table_regression()
+
+[`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
+reads the models of
+[`VGAM::vglm()`](https://rdrr.io/pkg/VGAM/man/vglm.html), whatever their
+family, and those of
+[`VGAM::vgam()`](https://rdrr.io/pkg/VGAM/man/vgam.html) whose smooth
+terms are `sm.os()` or `sm.ps()`. A family has one linear predictor per
+parameter: the mean and the standard deviation for `uninormal()`, the
+probability of an extra zero and the mean for `zipoisson()`. The rows
+are grouped by linear predictor. The families of a model that other
+packages also fit (ordinal, multinomial, count, binomial, tobit) take
+the table of that model.
+
+## Usage
+
+    table_regression(
+      models,
+      vcov = "classical",
+      cluster = NULL,
+      ci_method = c("wald", "profile", "boot_percentile", "hdi"),
+      df = NULL,
+      standardized = c("none", "refit", "posthoc", "basic", "smart", "pseudo"),
+      exponentiate = FALSE,
+      show_columns = NULL,
+      show_fit_stats = NULL,
+      nested = FALSE,
+      ...  # the arguments of every class: see ?table_regression
+    )
+
+The other arguments are documented in
+[`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md);
+the values they take for these models are listed below.
+
+## Arguments
+
+- `show_thresholds`:
+
+  For the ordinal families. `TRUE` (default) shows the intercepts as a
+  `Thresholds` block of rows, `FALSE` gives them in the note.
+
+- `vcov`, `cluster`:
+
+  `"classical"` only. See [Standard errors, degrees of freedom and
+  intervals](#sec-standard-errors-degrees-of-freedom-and-intervals).
+
+- `ci_method`:
+
+  - `vglm`: `"wald"`, `"profile"`.
+
+  - `pvgam`: `"wald"` only.
+
+  `"profile"` refits the model along each coefficient.
+
+- `df`:
+
+  `Inf`, a number.
+
+- `standardized`:
+
+  Refused.
+
+- `exponentiate`:
+
+  - `vglm`: `TRUE` gives OR / IRR / HR (named family); exp(B) for a log
+    or logit predictor.
+
+  - `pvgam`: `TRUE` gives as for vglm.
+
+  The families named in [Families with the table of their
+  model](#sec-families-with-the-table-of-their-model) have the ratio of
+  their model. For every other family, the coefficients of the linear
+  predictors on a log or a logit scale are exponentiated under the
+  header `exp(B)`, the others stay on their scale, and the note names
+  them.
+
+- `show_columns`:
+
+  Every class of the page takes `"b"`, `"se"`, `"ci"`, `"t"`, `"p"` and
+  `"p_adj"`. Beyond them: no other token. A `df` given as a number fills
+  `"df"` where the tests are z tests.
+
+- `show_fit_stats`:
+
+  The rows shown by default:
+
+  - `vglm`: `"nobs"`, `"theta"` (negative binomial), `"phi"`
+    (beta-binomial), `"sigma"` (tobit), `"pseudo_r2_mcfadden"` (named
+    family, not tobit), `"aic"`.
+
+  - `pvgam`: `"nobs"`, `"theta"` (negative binomial), `"phi"`
+    (beta-binomial), `"sigma"` (tobit).
+
+  The other tokens are on
+  [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
+  See [Fit statistics](#sec-fit-statistics).
+
+- `nested`:
+
+  - `vglm`: `TRUE` accepted (family with a log-likelihood).
+
+  - `pvgam`: refused.
+
+## Engines
+
+|  |  |  |  |  |  |
+|----|----|----|----|----|----|
+| Class | Engine | AME | Exponentiate | Blocks | vcov |
+| `vglm` | [`VGAM::vglm()`](https://rdrr.io/pkg/VGAM/man/vglm.html) | no | OR / IRR / HR (named family); exp(B) for a log or logit predictor | Thresholds (ordinal family); Non-proportional effects (effects not parallel); one group of rows per linear predictor | classical |
+| `pvgam` | [`VGAM::vgam()`](https://rdrr.io/pkg/VGAM/man/vgam.html) | no | as for vglm | Smooth terms | classical |
+
+AME: whether the average-marginal-effects columns are available.
+Exponentiate: what `exponentiate = TRUE` gives. Blocks: the labeled
+blocks of rows the class adds. vcov: the values of `vcov` the class
+accepts. `pvgam` is the class of a `vgam()` fit with `sm.os()` or
+`sm.ps()` terms. The same rows are returned by
+`subset(table_regression_models(), family == "Vector generalized linear")`.
+
+## What the table shows
+
+**Groups of rows.** One group per linear predictor, headed by the name
+VGAM gives it, `mean` or `loglink(sd)`. An effect common to all the
+linear predictors (`parallel = TRUE`) is on one row, above the groups.
+An effect that other constraints share between some of them has a group
+of its own, headed by their names. A name of `labels` applies to its
+variable in every group (`c(x = "Age")`), and `"loglink(sd)::x"` to one
+row.
+
+**A linear predictor with an intercept only.** Many families model their
+second parameter by a constant. Its row, `(Intercept)`, is that constant
+on the scale of the link; `show_intercept = FALSE` leaves it in place.
+
+**Smooth terms.** The `sm.os()` and `sm.ps()` terms of a `vgam()` fit
+are in a block of their own, one row per term and linear predictor, with
+their effective degrees of freedom and their test.
+
+## Families with the table of their model
+
+**Ordinal** (`cumulative()`, `propodds()`, `acat()`, `cratio()`,
+`sratio()`; see
+[table_regression_ordinal](https://amaltawfik.github.io/spicy/reference/table_regression_ordinal.md)).
+The predictors, a `Thresholds` block with the intercepts, and a
+`Non-proportional effects` block with the effects that are not parallel.
+The coefficients keep the sign VGAM gives them. The note says which
+probability they raise: \\P(Y \le j)\\ for `cumulative()` by default, so
+that a positive coefficient goes towards the lower categories, the
+opposite of [`MASS::polr()`](https://rdrr.io/pkg/MASS/man/polr.html) and
+[`ordinal::clm()`](https://rdrr.io/pkg/ordinal/man/clm.html).
+`reverse = TRUE` and `propodds()` give the sign of `polr()`.
+
+**Multinomial** (`multinomial()`; see
+[table_regression_multinomial](https://amaltawfik.github.io/spicy/reference/table_regression_multinomial.md)).
+One column group per category. The reference is the last category unless
+`refLevel` says otherwise, where
+[`nnet::multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html) takes
+the first; the note names it.
+
+**Counts and binomial** (`poissonff()`, `negbinomial()`, `pospoisson()`,
+`posnegbinomial()`, `binomialff()`, `betabinomial()`; see
+[table_regression_glm](https://amaltawfik.github.io/spicy/reference/table_regression_glm.md)).
+One row per coefficient of the mean. The size of a negative binomial is
+the `theta` row of the fit statistics. The correlation \\\rho\\ of
+`betabinomial()` is given as the precision \\\phi = 1/\rho - 1\\, the
+`phi` row.
+
+**Tobit** (`tobit()`; see
+[table_regression_tobit](https://amaltawfik.github.io/spicy/reference/table_regression_tobit.md)).
+One row per coefficient, and the standard deviation as the `sigma` row
+of the fit statistics.
+
+A family of this list whose second parameter depends on predictors, or
+whose constraints share an effect between some equations only, has
+groups of rows instead.
+
+## Standard errors, degrees of freedom and intervals
+
+The estimates, standard errors, Wald z and p-values are those of
+[`summary()`](https://rdrr.io/r/base/summary.html). VGAM computes the
+standard errors from the expected information, where `polr()`, `clm()`,
+`glmmTMB()` and [`AER::tobit()`](https://rdrr.io/pkg/AER/man/tobit.html)
+use the observed information: for the same model the two differ, by up
+to 3 percent on 400 observations. The families for which
+[`summary()`](https://rdrr.io/r/base/summary.html) gives no p-value
+(`laplace()`) have none in the table, with a warning.
+
+## Fit statistics
+
+By default the table shows `c("nobs", "aic")`, with `"theta"`, `"phi"`,
+`"sigma"` and `"pseudo_r2_mcfadden"` after `"nobs"` for the families
+that have them. The log-likelihood, AIC and BIC are those of VGAM. The
+BIC of a weighted fit takes the number of rows as sample size.
+McFadden's and Nagelkerke's pseudo-R-squared compare the fit with the
+model of its intercepts, and are given for the families of [Families
+with the table of their
+model](#sec-families-with-the-table-of-their-model) except `tobit()`,
+whose likelihood depends on the unit of the outcome. A `vgam()` fit with
+smooth terms has neither AIC nor BIC: VGAM counts every coefficient of
+the basis as a parameter, not the effective degrees of freedom. See
+[table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
+
+## What is refused, and why
+
+- The `HC*` and `CR*` values of `vcov`: the sandwich package has no
+  method for the score of a `vglm` fit. The resampling values are not
+  computed either.
+
+- The AME columns, `standardized`, `"partial_f"`, `"partial_chi2"` and
+  the variance inflation factors.
+
+- `df = "residual"`: VGAM counts the residual degrees of freedom over
+  the linear predictors, several per observation.
+
+- Fits on multiply imputed data.
+
+- `vgam()` with `s()` terms, whose
+  [`summary()`](https://rdrr.io/r/base/summary.html) gives no standard
+  error for the parametric coefficients. Use `sm.os()` or `sm.ps()`. A
+  `vgam()` fit without a smooth term is the fit `vglm()` gives, and a
+  smooth written with the `VGAM::` prefix is not read as one.
+
+- `rrvglm()`: its coefficients are products of two estimated matrices,
+  and [`summary()`](https://rdrr.io/r/base/summary.html) gives no
+  standard error for each effect.
+
+- `rcim()` and `grc()`, whose predictors are the rows and columns of a
+  table of counts, and the ordinations of `cqo()` and `cao()`.
+
+## References
+
+Yee, T. W. (2015). *Vector Generalized Linear and Additive Models: With
+an Implementation in R*. Springer.
+[doi:10.1007/978-1-4939-2818-7](https://doi.org/10.1007/978-1-4939-2818-7)
+
+## See also
+
+[`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
+for the arguments shared by all classes;
+[`table_regression_models()`](https://amaltawfik.github.io/spicy/reference/table_regression_models.md)
+for the registry of supported classes and the other families;
+[table_regression_gam](https://amaltawfik.github.io/spicy/reference/table_regression_gam.md)
+for the smooth terms of `mgcv`.

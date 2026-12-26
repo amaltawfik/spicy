@@ -5,7 +5,7 @@ models: linear and generalized linear models, robust,
 instrumental-variable, quantile and fixed-effects estimators,
 mixed-effects and GEE models, ordinal, multinomial, count and two-part
 models, survival models, survey-design fits, additive, beta-regression
-and sample-selection models, and Bayesian fits, 48 model classes listed
+and sample-selection models, and Bayesian fits, 50 model classes listed
 by
 [`table_regression_models()`](https://amaltawfik.github.io/spicy/reference/table_regression_models.md).
 Several fits, of one class or of several, go side by side in one table.
@@ -854,10 +854,15 @@ table_regression(
   The names are model identifiers, not display text: the outcome, the
   term labels of [`stats::terms()`](https://rdrr.io/r/stats/terms.html)
   (`"age"`, `"sex"`, `"age:sex"`) and the coefficient names
-  (`"(Intercept)"`, `"sexMale"`), each naming one row. A name that
-  matches nothing in the table warns (class `spicy_unknown_name`), with
-  the list of its terms, and is left out, so one vector can still serve
-  every table of a project. See [Names of the
+  (`"(Intercept)"`, `"sexMale"`). A name labels the rows of its variable
+  or coefficient in every part of the table: the main block, the
+  components (`Zero-inflation`, `Precision`), the non-proportional
+  effects of an ordinal model, the linear predictors of a `vglm()` fit.
+  The name `tidy()` gives a row of these parts
+  (`"Zero-inflation::sexMale"`) labels that row alone, and wins. A name
+  that matches nothing in the table warns (class `spicy_unknown_name`),
+  with the list of its terms, and is left out, so one vector can still
+  serve every table of a project. See [Names of the
   terms](#sec-names-of-the-terms) and [Interaction
   rows](#sec-interaction-rows).
 
@@ -943,7 +948,9 @@ table_regression(
   `excel_path`); `"clipboard"` (copies to system clipboard); `"word"`
   (writes flextable to `word_path`). gt's Word output does not keep the
   layout of the table: for a `.docx`, use `"word"`, or `"flextable"` in
-  a document knitted to Word.
+  a document knitted to Word. The coefficient plot is drawn from the
+  default output only, `plot(table_regression(fit))`: see
+  [plot()](https://amaltawfik.github.io/spicy/reference/plot.spicy_regression_table.md).
 
 - excel_path:
 
@@ -1104,7 +1111,7 @@ models (its own arguments and the values the shared ones take for it) is
 on the page of that family:
 
 - [table_regression_lm](https://amaltawfik.github.io/spicy/reference/table_regression_lm.md):
-  `lm`, `rlm`, `lmrob`, `ols` and `lm_robust` fits.
+  `lm`, `lm_robust`, `rlm`, `lmrob` and `ols` fits.
 
 - [table_regression_glm](https://amaltawfik.github.io/spicy/reference/table_regression_glm.md):
   `glm`, `negbin`, `brglmFit`, `logistf`, `flic`, `flac`, `glmrob`,
@@ -1147,6 +1154,9 @@ on the page of that family:
 
 - [table_regression_betareg](https://amaltawfik.github.io/spicy/reference/table_regression_betareg.md):
   `betareg` fits.
+
+- [table_regression_vglm](https://amaltawfik.github.io/spicy/reference/table_regression_vglm.md):
+  `vglm` and `pvgam` fits.
 
 - [table_regression_nls](https://amaltawfik.github.io/spicy/reference/table_regression_nls.md):
   `nls` fits.
@@ -1239,19 +1249,24 @@ is refused, as it no longer holds the fits. The classes pooled are `lm`,
 [`lme4::glmer`](https://rdrr.io/pkg/lme4/man/glmer.html). Another class
 is refused.
 
-The coefficients, the cut-points and the average marginal effects are
+The coefficients, the cut-points, the average marginal effects, the
+standardized coefficients and the survival estimands of a `coxph` are
 computed in each data set and combined by Rubin's rules (Rubin 1987),
-and so are their standard errors, robust ones included. With `cluster`
-as a formula or a column name, the clusters are read in each data set.
-Tests and intervals use the t distribution with the degrees of freedom
-of Barnard & Rubin (1999). They start from the complete-data df, those
-of the ordinary table of the same model: infinite where that table tests
-on z, which gives the df of Rubin (1987).
+and so are their standard errors, robust ones included. `standardized`
+scales each data set by its own standard deviations. The horizon of
+`"rmst"` must be one number: `tau = "minmax"` is refused when it gives
+another time from one data set to another. With `cluster` as a formula
+or a column name, the clusters are read in each data set. Tests and
+intervals use the t distribution with the degrees of freedom of Barnard
+& Rubin (1999). They start from the complete-data df, those of the
+ordinary table of the same model: infinite where that table tests on z,
+which gives the df of Rubin (1987).
 [`mice::pool()`](https://amices.org/mice/reference/pool.html) starts
-from the residual df for every class: `df = "residual"`, or the residual
-df as a number for a class without that value, gives its results.
-`exponentiate = TRUE` applies to the pooled coefficient and its
-interval.
+from the residual df for every class: `df = "residual"` gives its
+results. Two classes need them as a number: a `coxph`, for which they
+are the events less the coefficients, and a mixed model, from which it
+also subtracts the variance parameters. `exponentiate = TRUE` applies to
+the pooled coefficient and its interval.
 
 `"partial_f"` tests each term with the D1 statistic, an F for every
 class: the Wald test at the pooled estimates (van Buuren 2018, section
@@ -1263,23 +1278,37 @@ Barnard-Rubin df, never above the complete-data df. A term of one
 coefficient has the test of that coefficient. The cell is empty, and the
 note says so, when the complete-data df are too few.
 
-The \\R^2\\ and the adjusted \\R^2\\ of an `lm` are averaged on the
-Fisher z scale of their square root (Harel 2009). The adjusted one is
-not shown when it is negative in a data set. The variances of the random
-effects are averaged, without a standard error, and the ICC is computed
-from them. AIC, BIC, the log-likelihood and the pseudo-\\R^2\\ are not
-shown: no accepted rule combines them. `show_columns = "fmi"` adds the
-fraction of missing information, and `tidy()` gives it with the other
-quantities of Rubin's rules.
+`nested = TRUE` tests the coefficients each model adds to the previous
+one with the same D1 statistic, whatever the class: an F-change for an
+`lm`, a Wald F-change (a Wald chi-square when nothing is missing) for
+the others. The changes of \\R^2\\, adjusted \\R^2\\ and \\f^2\\ are
+those of the pooled \\R^2\\. Both models must be fitted on the same
+imputed data sets, and the second must hold every coefficient of the
+first. Otherwise the statistics are empty and a warning gives the
+reason. The changes of AIC, BIC and deviance are refused.
+
+The \\R^2\\ of an `lm` is standardized before pooling (van Ginkel 2020):
+the sum, over the columns of the design, of the mean correlation with
+the outcome times the mean standardized coefficient. The adjusted
+\\R^2\\ puts it in the formula of
+[`summary.lm()`](https://rdrr.io/r/stats/summary.lm.html) (van Ginkel &
+Karch 2024). It is not shown when the number of observations or the
+residual df vary between the data sets, and neither is shown with an
+offset. The variances of the random effects are averaged, without a
+standard error, and the ICC is computed from them. AIC, BIC, the
+log-likelihood and the pseudo-\\R^2\\ are not shown: no accepted rule
+combines them. `show_columns = "fmi"` adds the fraction of missing
+information, and `tidy()` gives it with the other quantities of Rubin's
+rules.
 
 The fits must estimate the same parameters. The table is refused when a
 level of a factor, or its reference level, is not in every data set, and
 when the columns of a term are computed from an imputed variable, as
-those of `poly(x, 2)`, `splines::ns(x, 3)` or `scale(x)`. Use raw
-polynomials, fixed knots, or a fixed center and scale. An expression
-such as `I(x - mean(x))` is not detected. `nested`, `standardized`, a
-bootstrap or jackknife `vcov` and the survival estimands are not
-available for these models.
+those of `poly(x, 2)`, `splines::ns(x, 3)`, `scale(x)` or
+`I(x - mean(x))`. Use raw polynomials, fixed knots, or a fixed center
+and scale. The last form is not detected when the data of the fits are
+no longer found. A bootstrap or jackknife `vcov` is not available for
+these models.
 
 ## Vocabulary tokens
 
@@ -1602,13 +1631,20 @@ Two values are read off the model:
   conditional model for a glmmTMB fit), as `dfmethod(residual)` of
   Stata's `mixed` and `DDFM=RESIDUAL` of SAS PROC GLIMMIX do. A
   [`mgcv::gam()`](https://rdrr.io/pkg/mgcv/man/gam.html) takes `n` less
-  its effective degrees of freedom.
+  its effective degrees of freedom, a
+  [`nnet::multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html) `n`
+  less its parameters.
 
 The `df` column of
 [`table_regression_models()`](https://amaltawfik.github.io/spicy/reference/table_regression_models.md)
 gives the values each class takes. `Inf` and a number are open to every
 class with a Wald test. `"residual"` is open where the software of the
-class tests on residual df, and refused elsewhere: ordinal, multinomial,
+class tests on residual df, and for
+[`MASS::polr()`](https://rdrr.io/pkg/MASS/man/polr.html),
+[`ordinal::clm()`](https://rdrr.io/pkg/ordinal/man/clm.html) and
+[`nnet::multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html), which
+[`mice::pool()`](https://amices.org/mice/reference/pool.html) tests on
+them. It is refused elsewhere: the other ordinal and multinomial models,
 zero-inflated and hurdle, survival, censored and beta models,
 [`MASS::rlm()`](https://rdrr.io/pkg/MASS/man/rlm.html),
 [`robustbase::glmrob()`](https://rdrr.io/pkg/robustbase/man/glmrob.html),
@@ -1629,9 +1665,9 @@ variance included (`[SVY] svy estimation`), and `margins` on z unless
 the estimation command stores residual df (`[R] margins`). SAS PROC
 GENMOD tests on z, PROC GLIMMIX a GLM on t with the residual df. A Stata
 `logistic, vce(cluster)` table is `vcov = "CR1", df = Inf` (see
-Examples). Software whose variance lacks a small-sample factor (Stata's
-`ivregress` without `small`) differs by its standard errors, which `df`
-does not change.
+[Examples](#sec-examples)). Software whose variance lacks a small-sample
+factor (Stata's `ivregress` without `small`) differs by its standard
+errors, which `df` does not change.
 
 ### Confidence intervals
 
@@ -1671,10 +1707,10 @@ accepts, the `vcov` column of
 |----|----|----|
 | Family | Class | vcov |
 | Linear | `lm` | classical, HC0-HC5, CR0-CR3, CR1S, bootstrap, jackknife |
+| Linear | `lm_robust` | classical (the fit's own) |
 | Linear | `rlm` | classical |
 | Linear | `lmrob` | classical |
 | Linear | `ols` | classical, CR0 (classical only without x = TRUE, y = TRUE) |
-| Linear | `lm_robust` | classical (the fit's own) |
 | Generalized linear | `glm` | classical, HC0-HC5, CR0-CR3, bootstrap, jackknife |
 | Generalized linear | `negbin` | classical, HC0-HC5, CR0-CR3, bootstrap, jackknife |
 | Generalized linear | `brglmFit` | classical |
@@ -1712,6 +1748,8 @@ accepts, the `vcov` column of
 | Tobit, selection | `selection` | classical |
 | Additive | `gam` | classical, CR1 (classical only for an mgcv extended family other than nb) |
 | Beta regression | `betareg` | classical, CR1 |
+| Vector generalized linear | `vglm` | classical |
+| Vector generalized linear | `pvgam` | classical |
 | Nonlinear | `nls` | classical |
 | Survey-weighted | `svyglm` | classical (design-based) |
 | Survey-weighted | `svyolr` | classical (design-based) |
@@ -1851,6 +1889,9 @@ statistics; see
 and
 [table_regression_glm](https://amaltawfik.github.io/spicy/reference/table_regression_glm.md).
 
+The change test of models fitted on imputed data is described in [Models
+fitted on imputed data](#sec-models-fitted-on-imputed-data).
+
 **Pairs without a change test.** The statistic and the p-value of a pair
 are left empty, with a warning that gives the reason, when the effective
 degrees of freedom of a GAM grow by less than 1, for an
@@ -1872,7 +1913,9 @@ Default change tokens auto-injected when `show_fit_stats` is `NULL`:
   families: `c("f_change", "p_change")`, the F test `anova(test = "F")`
   reports, \\F = (\Delta D / q) / \hat\phi\\ on \\(q, df)\\, with
   \\\hat\phi\\ the dispersion and \\df\\ the residual degrees of freedom
-  of the larger model. `"lrt_change"` is refused for such a hierarchy.
+  of the larger model. `"lrt_change"` is refused for such a hierarchy,
+  the gaussian one excepted: it is then the likelihood-ratio chi-square
+  of the same [`lm()`](https://rdrr.io/r/stats/lm.html) fits.
 
 - Any other hierarchy that carries a likelihood (`survreg`, `polr`,
   `clm`, `coxph`, `gls`, `betareg`, `multinom`, `fixest`, ...): the same
@@ -2124,6 +2167,11 @@ category probability, and Bayesian fits summarize its draws. What the
 AME of a mixed model does with the random effects (`ame_re`) is
 described in
 [table_regression_mixed](https://amaltawfik.github.io/spicy/reference/table_regression_mixed.md).
+
+For most classes, the standard error of an AME rests on numerical
+derivatives, exact to about 1e-4 of its value: the one of a linear term
+of an [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) fit can differ
+from the standard error of its coefficient at the fifth digit.
 
 The AME is averaged over the data the model was fitted on, read again
 from the environment of the fit when the table is built: when they have
@@ -2770,11 +2818,6 @@ Deriving sample-sensitive benchmarks. *Sociological Methods & Research*,
 47(3), 507-531.
 [doi:10.1177/0049124116638107](https://doi.org/10.1177/0049124116638107)
 
-Harel, O. (2009). The estimation of R^2 and adjusted R^2 in incomplete
-data sets using multiple imputation. *Journal of Applied Statistics*,
-36(10), 1109-1118.
-[doi:10.1080/02664760802553000](https://doi.org/10.1080/02664760802553000)
-
 Hosmer, D.W., Lemeshow, S. & Sturdivant, R.X. (2013). *Applied logistic
 regression* (3rd ed.). Wiley.
 [doi:10.1002/9781118548387](https://doi.org/10.1002/9781118548387)
@@ -2838,6 +2881,17 @@ American Statistician*, 63(4), 366-372.
 van Buuren, S. (2018). *Flexible imputation of missing data* (2nd ed.).
 Chapman and Hall/CRC.
 [doi:10.1201/9780429492259](https://doi.org/10.1201/9780429492259)
+
+van Ginkel, J.R. (2020). Standardized regression coefficients and newly
+proposed estimators for R^2 in multiply imputed data. *Psychometrika*,
+85(1), 185-205.
+[doi:10.1007/s11336-020-09696-4](https://doi.org/10.1007/s11336-020-09696-4)
+
+van Ginkel, J.R. & Karch, J.D. (2024). A comparison of different
+measures of the proportion of explained variance in multiply imputed
+data sets. *British Journal of Mathematical and Statistical Psychology*,
+77(3), 672-693.
+[doi:10.1111/bmsp.12344](https://doi.org/10.1111/bmsp.12344)
 
 Venables, W.N. & Ripley, B.D. (2002). *Modern applied statistics with S*
 (4th ed.). Springer.

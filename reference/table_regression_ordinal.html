@@ -16,7 +16,9 @@ table_regression_mixed, as does glmmTMB::glmmTMB() with
 family = glmmTMB::ordinal(), which follows the rules of this page
 for its thresholds. The ordinal fits of survey::svyolr() and
 rms::lrm() take the same Thresholds block; the other arguments of an
-lrm fit are on table_regression_glm."><meta property="og:description" content="table_regression() reads the cumulative-link models of MASS::polr()
+lrm fit are on table_regression_glm. The ordinal families of
+VGAM::vglm() have the same table; their rules are on
+table_regression_vglm."><meta property="og:description" content="table_regression() reads the cumulative-link models of MASS::polr()
 and ordinal::clm(), and the cumulative-link mixed models of
 ordinal::clmm(). The predictor coefficients fill the rows, as
 proportional odds ratios under exponentiate = TRUE with the logit
@@ -27,7 +29,9 @@ table_regression_mixed, as does glmmTMB::glmmTMB() with
 family = glmmTMB::ordinal(), which follows the rules of this page
 for its thresholds. The ordinal fits of survey::svyolr() and
 rms::lrm() take the same Thresholds block; the other arguments of an
-lrm fit are on table_regression_glm."><meta property="og:image" content="https://amaltawfik.github.io/spicy/logo.svg"></head><body>
+lrm fit are on table_regression_glm. The ordinal families of
+VGAM::vglm() have the same table; their rules are on
+table_regression_vglm."><meta property="og:image" content="https://amaltawfik.github.io/spicy/logo.svg"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -110,7 +114,9 @@ the partial-proportional-odds terms of a <code>clm</code> fit as a
 <code>family = glmmTMB::ordinal()</code>, which follows the rules of this page
 for its thresholds. The ordinal fits of <code><a href="https://rdrr.io/pkg/survey/man/svyolr.html" class="external-link">survey::svyolr()</a></code> and
 <code><a href="https://rdrr.io/pkg/rms/man/lrm.html" class="external-link">rms::lrm()</a></code> take the same <code>Thresholds</code> block; the other arguments of an
-<code>lrm</code> fit are on <a href="table_regression_glm.html">table_regression_glm</a>.</p>
+<code>lrm</code> fit are on <a href="table_regression_glm.html">table_regression_glm</a>. The ordinal families of
+<code><a href="https://rdrr.io/pkg/VGAM/man/vglm.html" class="external-link">VGAM::vglm()</a></code> have the same table; their rules are on
+<a href="table_regression_vglm.html">table_regression_vglm</a>.</p>
     </div>
 
 
@@ -178,12 +184,14 @@ models:</p><dl><dt><code>vcov</code>, <code>cluster</code></dt>
 <dd><ul><li><p><code>polr</code>, <code>clm</code>: <code>"wald"</code>, <code>"profile"</code>.</p></li>
 <li><p><code>clmm</code>: <code>"wald"</code> only.</p></li>
 </ul><p><code>"profile"</code> uses <code>confint.polr()</code> or <code>confint.clm()</code> for the
-predictor coefficients; the thresholds stay Wald. Only the bounds
-change: the estimate, SE, statistic and p-value remain Wald. A robust
-<code>vcov</code> takes precedence: its Wald intervals are used, with a warning.</p></dd>
+predictor coefficients. The thresholds, and the non-proportional and
+scale effects of a <code>clm</code> fit, stay Wald, as the note says. Only the
+bounds change: the estimate, SE, statistic and p-value remain Wald.
+A robust <code>vcov</code> takes precedence: its Wald intervals are used, with a
+warning.</p></dd>
 
 <dt><code>df</code></dt>
-<dd><ul><li><p><code>polr</code>, <code>clm</code>: <code>Inf</code>, a number, <code>"clusters"</code> (vcov by clusters).</p></li>
+<dd><ul><li><p><code>polr</code>, <code>clm</code>: <code>Inf</code>, a number, <code>"residual"</code>, <code>"clusters"</code> (vcov by clusters).</p></li>
 <li><p><code>clmm</code>: <code>Inf</code>, a number.</p></li>
 </ul></dd>
 
@@ -258,8 +266,11 @@ below).</p>
 SE, CI and p like the predictor rows (<code>show_thresholds</code>). They are
 reported on the log-odds scale and never exponentiated.</p>
 <p><strong>Non-proportional effects.</strong> The terms of a <code>clm</code> fit given in
-<code>nominal =</code> (partial proportional odds) render as a <code>Non-proportional effects</code> block, one coefficient per cut-point. The covariate effects of
-<code>scale =</code> render as a <code>Scale effects</code> block (<code>show_components</code>).</p>
+<code>nominal =</code> (partial proportional odds) render as a <code>Non-proportional effects</code> block, one coefficient per cut-point. They act on the
+thresholds: a positive one makes the lower categories more likely, where
+a positive coefficient of the other predictors makes the higher ones more
+likely. The note says so. The covariate effects of <code>scale =</code> render as a
+<code>Scale effects</code> block (<code>show_components</code>).</p>
 <p><strong>AME.</strong> Per category: the marginal effect of the predictor on each
 \(P(Y = k)\), for <code>polr</code> and <code>clm</code> fits and an ordinal
 <code><a href="https://rdrr.io/pkg/rms/man/lrm.html" class="external-link">rms::lrm</a></code>.</p>

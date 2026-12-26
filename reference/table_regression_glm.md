@@ -30,8 +30,11 @@ quantile regression
 panel and fixed-effects models, the generalized linear models of
 `fixest` included
 ([table_regression_panel](https://amaltawfik.github.io/spicy/reference/table_regression_panel.md)),
-and tobit models
-([table_regression_tobit](https://amaltawfik.github.io/spicy/reference/table_regression_tobit.md)).
+tobit models
+([table_regression_tobit](https://amaltawfik.github.io/spicy/reference/table_regression_tobit.md))
+and the families of
+[`VGAM::vglm()`](https://rdrr.io/pkg/VGAM/man/vglm.html)
+([table_regression_vglm](https://amaltawfik.github.io/spicy/reference/table_regression_vglm.md)).
 
 ## Usage
 
@@ -168,7 +171,8 @@ the values they take for generalized linear models are listed below.
 
     - *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`, `"ame_p"`.
 
-    - *Test of each term*: `"partial_chi2"`, `"partial_p"`.
+    - *Test of each term*: `"partial_f"` (estimated dispersion, maximum
+      likelihood), `"partial_chi2"`, `"partial_p"`.
 
     - *Collinearity*: `"vif"`.
 
@@ -444,8 +448,10 @@ Poisson family, whose dispersion is fixed: its estimates are those of
 rest on the likelihood are refused (AIC, BIC, McFadden's and
 Nagelkerke's \\R^2\\, the deviance \\R^2\\, `nested`), Tjur's \\R^2\\ is
 given on request, and `"partial_chi2"` is a Wald test. `"partial_f"` is
-refused. Every coefficient is tested by `z`. `standardized = "refit"`
-refits with the same `type`.
+refused. With `type = "ML"`, the F tests of a family whose dispersion is
+estimated (`"partial_f"`, `"f_change"`) are those of the same
+[`glm()`](https://rdrr.io/r/stats/glm.html). Every coefficient is tested
+by `z`. `standardized = "refit"` refits with the same `type`.
 
 Under Firth's penalty the predicted probabilities are biased toward 0.5,
 and so is the AME: the note says so. FLIC and FLAC correct them. Firth

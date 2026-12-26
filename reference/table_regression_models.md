@@ -7,14 +7,14 @@ one row per engine, with each class's family, average-marginal-effects
 estimand, `exponentiate` semantics, labeled table blocks, fit
 statistics, and the values its models take for `vcov`, `ci_method`,
 `df`, `standardized`, `show_columns` and `nested`. The same registry
-drives the table of this page and, on the family pages, the tables and
-the values under *Arguments*, so the published list cannot drift from
-the code.
+drives the table of this page and, on the family pages (see [Pages by
+model family](#sec-pages-by-model-family)), the tables and the values
+under *Arguments*, so the published list cannot drift from the code.
 
 This page is the overview: the table of every supported class, the rules
-all classes share, and the page of each family, which gives its
-arguments, the values the shared arguments take for it, and what it
-refuses.
+all classes share, and the page of each family (see [Pages by model
+family](#sec-pages-by-model-family)), which gives its arguments, the
+values the shared arguments take for it, and what it refuses.
 
 If a class is not listed: fit the model and call `table_regression(fit)`
 anyway. Unsupported classes error with a clear message naming the
@@ -100,10 +100,10 @@ them for every class that takes one.
 |----|----|----|----|----|----|----|
 | Family | Class | Engine | AME | Exponentiate | Blocks | vcov |
 | Linear | `lm` | [`stats::lm()`](https://rdrr.io/r/stats/lm.html) | yes | \- | \- | classical, HC0-HC5, CR0-CR3, CR1S, bootstrap, jackknife |
+| Linear | `lm_robust` | [`estimatr::lm_robust()`](https://declaredesign.org/r/estimatr/reference/lm_robust.html) | yes | \- | \- | classical (the fit's own) |
 | Linear | `rlm` | [`MASS::rlm()`](https://rdrr.io/pkg/MASS/man/rlm.html) | yes | \- | \- | classical |
 | Linear | `lmrob` | [`robustbase::lmrob()`](https://rdrr.io/pkg/robustbase/man/lmrob.html) | yes | \- | \- | classical |
 | Linear | `ols` | [`rms::ols()`](https://rdrr.io/pkg/rms/man/ols.html) | yes | \- | \- | classical, CR0 (classical only without x = TRUE, y = TRUE) |
-| Linear | `lm_robust` | [`estimatr::lm_robust()`](https://declaredesign.org/r/estimatr/reference/lm_robust.html) | yes | \- | \- | classical (the fit's own) |
 | Generalized linear | `glm` | [`stats::glm()`](https://rdrr.io/r/stats/glm.html) | yes | OR / IRR / RR / MR / HR (link) | \- | classical, HC0-HC5, CR0-CR3, bootstrap, jackknife |
 | Generalized linear | `negbin` | [`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html) | yes | IRR | \- | classical, HC0-HC5, CR0-CR3, bootstrap, jackknife |
 | Generalized linear | `brglmFit` | `stats::glm(method = brglm2::brglmFit)` | yes | OR / IRR / RR / MR / HR (link) | \- | classical |
@@ -141,6 +141,8 @@ them for every class that takes one.
 | Tobit, selection | `selection` | [`sampleSelection::selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html), [`sampleSelection::heckit()`](https://rdrr.io/pkg/sampleSelection/man/selection.html), [`sampleSelection::treatReg()`](https://rdrr.io/pkg/sampleSelection/man/selection.html) | no | \- | Error terms | classical |
 | Additive | `gam` | [`mgcv::gam()`](https://rdrr.io/pkg/mgcv/man/gam.html), [`mgcv::bam()`](https://rdrr.io/pkg/mgcv/man/bam.html) | yes | OR / IRR (link) | Smooth terms | classical, CR1 (classical only for an mgcv extended family other than nb) |
 | Beta regression | `betareg` | [`betareg::betareg()`](https://rdrr.io/pkg/betareg/man/betareg.html) | yes | OR (mean link) | Precision (y ~ x \| z) | classical, CR1 |
+| Vector generalized linear | `vglm` | [`VGAM::vglm()`](https://rdrr.io/pkg/VGAM/man/vglm.html) | no | OR / IRR / HR (named family); exp(B) for a log or logit predictor | Thresholds (ordinal family); Non-proportional effects (effects not parallel); one group of rows per linear predictor | classical |
+| Vector generalized linear | `pvgam` | [`VGAM::vgam()`](https://rdrr.io/pkg/VGAM/man/vgam.html) | no | as for vglm | Smooth terms | classical |
 | Nonlinear | `nls` | [`stats::nls()`](https://rdrr.io/r/stats/nls.html) | no | \- | \- | classical |
 | Survey-weighted | `svyglm` | [`survey::svyglm()`](https://rdrr.io/pkg/survey/man/svyglm.html) | yes (design-based) | OR / IRR | \- | classical (design-based) |
 | Survey-weighted | `svyolr` | [`survey::svyolr()`](https://rdrr.io/pkg/survey/man/svyolr.html) | per category (design-based) | OR (logit) | Thresholds | classical (design-based) |
@@ -161,7 +163,7 @@ in
 ## Pages by model family
 
 - [table_regression_lm](https://amaltawfik.github.io/spicy/reference/table_regression_lm.md):
-  `lm`, `rlm`, `lmrob`, `ols` and `lm_robust` fits.
+  `lm`, `lm_robust`, `rlm`, `lmrob` and `ols` fits.
 
 - [table_regression_glm](https://amaltawfik.github.io/spicy/reference/table_regression_glm.md):
   `glm`, `negbin`, `brglmFit`, `logistf`, `flic`, `flac`, `glmrob`,
@@ -204,6 +206,9 @@ in
 
 - [table_regression_betareg](https://amaltawfik.github.io/spicy/reference/table_regression_betareg.md):
   `betareg` fits.
+
+- [table_regression_vglm](https://amaltawfik.github.io/spicy/reference/table_regression_vglm.md):
+  `vglm` and `pvgam` fits.
 
 - [table_regression_nls](https://amaltawfik.github.io/spicy/reference/table_regression_nls.md):
   `nls` fits.
@@ -260,10 +265,10 @@ articles.
 table_regression_models()
 #>                       family       class
 #> 1                     Linear          lm
-#> 2                     Linear         rlm
-#> 3                     Linear       lmrob
-#> 4                     Linear         ols
-#> 5                     Linear   lm_robust
+#> 2                     Linear   lm_robust
+#> 3                     Linear         rlm
+#> 4                     Linear       lmrob
+#> 5                     Linear         ols
 #> 6         Generalized linear         glm
 #> 7         Generalized linear      negbin
 #> 8         Generalized linear    brglmFit
@@ -301,18 +306,20 @@ table_regression_models()
 #> 40          Tobit, selection   selection
 #> 41                  Additive         gam
 #> 42           Beta regression     betareg
-#> 43                 Nonlinear         nls
-#> 44           Survey-weighted      svyglm
-#> 45           Survey-weighted      svyolr
-#> 46           Survey-weighted    svycoxph
-#> 47                  Bayesian     stanreg
-#> 48                  Bayesian     brmsfit
+#> 43 Vector generalized linear        vglm
+#> 44 Vector generalized linear       pvgam
+#> 45                 Nonlinear         nls
+#> 46           Survey-weighted      svyglm
+#> 47           Survey-weighted      svyolr
+#> 48           Survey-weighted    svycoxph
+#> 49                  Bayesian     stanreg
+#> 50                  Bayesian     brmsfit
 #>                                                                                     engine
 #> 1                                                                              stats::lm()
-#> 2                                                                              MASS::rlm()
-#> 3                                                                      robustbase::lmrob()
-#> 4                                                                               rms::ols()
-#> 5                                                                    estimatr::lm_robust()
+#> 2                                                                    estimatr::lm_robust()
+#> 3                                                                              MASS::rlm()
+#> 4                                                                      robustbase::lmrob()
+#> 5                                                                               rms::ols()
 #> 6                                                                             stats::glm()
 #> 7                                                                           MASS::glm.nb()
 #> 8                                                    stats::glm(method = brglm2::brglmFit)
@@ -350,12 +357,14 @@ table_regression_models()
 #> 40    sampleSelection::selection(), sampleSelection::heckit(), sampleSelection::treatReg()
 #> 41                                                                mgcv::gam(), mgcv::bam()
 #> 42                                                                      betareg::betareg()
-#> 43                                                                            stats::nls()
-#> 44                                                                        survey::svyglm()
-#> 45                                                                        survey::svyolr()
-#> 46                                                                      survey::svycoxph()
-#> 47                                            rstanarm::stan_glm(), rstanarm::stan_glmer()
-#> 48                                                                             brms::brm()
+#> 43                                                                            VGAM::vglm()
+#> 44                                                                            VGAM::vgam()
+#> 45                                                                            stats::nls()
+#> 46                                                                        survey::svyglm()
+#> 47                                                                        survey::svyolr()
+#> 48                                                                      survey::svycoxph()
+#> 49                                            rstanarm::stan_glm(), rstanarm::stan_glmer()
+#> 50                                                                             brms::brm()
 #>                                                                               ame
 #> 1                                                                             yes
 #> 2                                                                             yes
@@ -400,60 +409,64 @@ table_regression_models()
 #> 41                                                                            yes
 #> 42                                                                            yes
 #> 43                                                                             no
-#> 44                                                             yes (design-based)
-#> 45                                                    per category (design-based)
-#> 46                                                                             no
-#> 47                                                                    yes (draws)
-#> 48                                                                    yes (draws)
-#>                                                     exponentiate
-#> 1                                                              -
-#> 2                                                              -
-#> 3                                                              -
-#> 4                                                              -
-#> 5                                                              -
-#> 6                                 OR / IRR / RR / MR / HR (link)
-#> 7                                                            IRR
-#> 8                                 OR / IRR / RR / MR / HR (link)
-#> 9                                                             OR
-#> 10                                                            OR
-#> 11                                                            OR
-#> 12                                          OR / IRR / MR (link)
-#> 13                                                link-dependent
-#> 14                                                            OR
-#> 15                                                             -
-#> 16                                               OR / IRR (link)
-#> 17 link-dependent (IRR for count families, OR for ordinal logit)
-#> 18                                                             -
-#> 19                                                             -
-#> 20                                                             -
-#> 21                                OR / IRR / RR / MR / HR (link)
-#> 22                                                    OR (logit)
-#> 23                                                    OR (logit)
-#> 24                                                    OR (logit)
-#> 25                                                            OR
-#> 26                                                            OR
-#> 27                                                            OR
-#> 28                            IRR (count) + OR (logit zero part)
-#> 29                            IRR (count) + OR (logit zero part)
-#> 30                                                            HR
-#> 31                                  TR (log-scale distributions)
-#> 32                                                            HR
-#> 33                                                TR / HR (dist)
-#> 34                                                             -
-#> 35                                                             -
-#> 36                                                             -
-#> 37                                               OR / IRR (link)
-#> 38                                                             -
-#> 39                                                             -
-#> 40                                                             -
-#> 41                                               OR / IRR (link)
-#> 42                                                OR (mean link)
-#> 43                                                             -
-#> 44                                                      OR / IRR
-#> 45                                                    OR (logit)
-#> 46                                                            HR
-#> 47                                                link-dependent
-#> 48                                                link-dependent
+#> 44                                                                             no
+#> 45                                                                             no
+#> 46                                                             yes (design-based)
+#> 47                                                    per category (design-based)
+#> 48                                                                             no
+#> 49                                                                    yes (draws)
+#> 50                                                                    yes (draws)
+#>                                                         exponentiate
+#> 1                                                                  -
+#> 2                                                                  -
+#> 3                                                                  -
+#> 4                                                                  -
+#> 5                                                                  -
+#> 6                                     OR / IRR / RR / MR / HR (link)
+#> 7                                                                IRR
+#> 8                                     OR / IRR / RR / MR / HR (link)
+#> 9                                                                 OR
+#> 10                                                                OR
+#> 11                                                                OR
+#> 12                                              OR / IRR / MR (link)
+#> 13                                                    link-dependent
+#> 14                                                                OR
+#> 15                                                                 -
+#> 16                                                   OR / IRR (link)
+#> 17     link-dependent (IRR for count families, OR for ordinal logit)
+#> 18                                                                 -
+#> 19                                                                 -
+#> 20                                                                 -
+#> 21                                    OR / IRR / RR / MR / HR (link)
+#> 22                                                        OR (logit)
+#> 23                                                        OR (logit)
+#> 24                                                        OR (logit)
+#> 25                                                                OR
+#> 26                                                                OR
+#> 27                                                                OR
+#> 28                                IRR (count) + OR (logit zero part)
+#> 29                                IRR (count) + OR (logit zero part)
+#> 30                                                                HR
+#> 31                                      TR (log-scale distributions)
+#> 32                                                                HR
+#> 33                                                    TR / HR (dist)
+#> 34                                                                 -
+#> 35                                                                 -
+#> 36                                                                 -
+#> 37                                                   OR / IRR (link)
+#> 38                                                                 -
+#> 39                                                                 -
+#> 40                                                                 -
+#> 41                                                   OR / IRR (link)
+#> 42                                                    OR (mean link)
+#> 43 OR / IRR / HR (named family); exp(B) for a log or logit predictor
+#> 44                                                       as for vglm
+#> 45                                                                 -
+#> 46                                                          OR / IRR
+#> 47                                                        OR (logit)
+#> 48                                                                HR
+#> 49                                                    link-dependent
+#> 50                                                    link-dependent
 #>                                                                                                                                                                                                                              blocks
 #> 1                                                                                                                                                                                                                                 -
 #> 2                                                                                                                                                                                                                                 -
@@ -497,18 +510,20 @@ table_regression_models()
 #> 40                                                                                                                                                                                                                      Error terms
 #> 41                                                                                                                                                                                                                     Smooth terms
 #> 42                                                                                                                                                                                                            Precision (y ~ x | z)
-#> 43                                                                                                                                                                                                                                -
-#> 44                                                                                                                                                                                                                                -
-#> 45                                                                                                                                                                                                                       Thresholds
+#> 43                                                                                                             Thresholds (ordinal family); Non-proportional effects (effects not parallel); one group of rows per linear predictor
+#> 44                                                                                                                                                                                                                     Smooth terms
+#> 45                                                                                                                                                                                                                                -
 #> 46                                                                                                                                                                                                                                -
-#> 47                                                                                                                                                                                                   Random effects (if multilevel)
-#> 48                                                                                                                                                                                                   Random effects (if multilevel)
+#> 47                                                                                                                                                                                                                       Thresholds
+#> 48                                                                                                                                                                                                                                -
+#> 49                                                                                                                                                                                                   Random effects (if multilevel)
+#> 50                                                                                                                                                                                                   Random effects (if multilevel)
 #>                                                                                                                                                                                                vcov
 #> 1                                                                                                                                           classical, HC0-HC5, CR0-CR3, CR1S, bootstrap, jackknife
-#> 2                                                                                                                                                                                         classical
+#> 2                                                                                                                                                                         classical (the fit's own)
 #> 3                                                                                                                                                                                         classical
-#> 4                                                                                                                                        classical, CR0 (classical only without x = TRUE, y = TRUE)
-#> 5                                                                                                                                                                         classical (the fit's own)
+#> 4                                                                                                                                                                                         classical
+#> 5                                                                                                                                        classical, CR0 (classical only without x = TRUE, y = TRUE)
 #> 6                                                                                                                                                 classical, HC0-HC5, CR0-CR3, bootstrap, jackknife
 #> 7                                                                                                                                                 classical, HC0-HC5, CR0-CR3, bootstrap, jackknife
 #> 8                                                                                                                                                                                         classical
@@ -547,17 +562,19 @@ table_regression_models()
 #> 41                                                                                                                        classical, CR1 (classical only for an mgcv extended family other than nb)
 #> 42                                                                                                                                                                                   classical, CR1
 #> 43                                                                                                                                                                                        classical
-#> 44                                                                                                                                                                         classical (design-based)
-#> 45                                                                                                                                                                         classical (design-based)
+#> 44                                                                                                                                                                                        classical
+#> 45                                                                                                                                                                                        classical
 #> 46                                                                                                                                                                         classical (design-based)
-#> 47                                                                                                                                                                        classical (the posterior)
-#> 48                                                                                                                                                                        classical (the posterior)
+#> 47                                                                                                                                                                         classical (design-based)
+#> 48                                                                                                                                                                         classical (design-based)
+#> 49                                                                                                                                                                        classical (the posterior)
+#> 50                                                                                                                                                                        classical (the posterior)
 #>                                                                                                                         df
 #> 1                                                                       Inf, number, residual, clusters (vcov by clusters)
-#> 2                                                                                                              Inf, number
-#> 3                                                                                                    Inf, number, residual
-#> 4                                                                       Inf, number, residual, clusters (vcov by clusters)
-#> 5                                                                        Inf, number, residual, clusters (fit by clusters)
+#> 2                                                                        Inf, number, residual, clusters (fit by clusters)
+#> 3                                                                                                              Inf, number
+#> 4                                                                                                    Inf, number, residual
+#> 5                                                                       Inf, number, residual, clusters (vcov by clusters)
 #> 6                                                                       Inf, number, residual, clusters (vcov by clusters)
 #> 7                                                                       Inf, number, residual, clusters (vcov by clusters)
 #> 8                                                                                                    Inf, number, residual
@@ -574,10 +591,10 @@ table_regression_models()
 #> 19                                                                                                   Inf, number, residual
 #> 20                                                                       Inf, number, residual, clusters (fit by clusters)
 #> 21                                                                                 Inf, number, clusters (fit by clusters)
-#> 22                                                                                Inf, number, clusters (vcov by clusters)
-#> 23                                                                                Inf, number, clusters (vcov by clusters)
+#> 22                                                                      Inf, number, residual, clusters (vcov by clusters)
+#> 23                                                                      Inf, number, residual, clusters (vcov by clusters)
 #> 24                                                                                                             Inf, number
-#> 25                                                                                Inf, number, clusters (vcov by clusters)
+#> 25                                                                      Inf, number, residual, clusters (vcov by clusters)
 #> 26                                                                                                             Inf, number
 #> 27                                                                                Inf, number, clusters (vcov by clusters)
 #> 28                                                                                Inf, number, clusters (vcov by clusters)
@@ -595,12 +612,14 @@ table_regression_models()
 #> 40                                                                                                   Inf, number, residual
 #> 41                                                                      Inf, number, residual, clusters (vcov by clusters)
 #> 42                                                                                Inf, number, clusters (vcov by clusters)
-#> 43                                                                                                   Inf, number, residual
-#> 44                                                                                                   Inf, number, residual
-#> 45                                                                                                             Inf, number
-#> 46                                                                                                             Inf, number
-#> 47                                                                                     none (a posterior has no Wald test)
-#> 48                                                                                     none (a posterior has no Wald test)
+#> 43                                                                                                             Inf, number
+#> 44                                                                                                             Inf, number
+#> 45                                                                                                   Inf, number, residual
+#> 46                                                                                                   Inf, number, residual
+#> 47                                                                                                             Inf, number
+#> 48                                                                                                             Inf, number
+#> 49                                                                                     none (a posterior has no Wald test)
+#> 50                                                                                     none (a posterior has no Wald test)
 #>                                                                                  ame_re
 #> 1                                                                                     -
 #> 2                                                                                     -
@@ -648,8 +667,10 @@ table_regression_models()
 #> 44                                                                                    -
 #> 45                                                                                    -
 #> 46                                                                                    -
-#> 47                                                                          conditional
-#> 48                                                                          conditional
+#> 47                                                                                    -
+#> 48                                                                                    -
+#> 49                                                                          conditional
+#> 50                                                                          conditional
 #>      vif                                       ci_method
 #> 1   TRUE          wald, boot_percentile (vcov bootstrap)
 #> 2   TRUE                                            wald
@@ -693,12 +714,14 @@ table_regression_models()
 #> 40  TRUE                                            wald
 #> 41 FALSE                                            wald
 #> 42  TRUE                                            wald
-#> 43 FALSE                                            wald
+#> 43 FALSE                                   wald, profile
 #> 44 FALSE                                            wald
 #> 45 FALSE                                            wald
 #> 46 FALSE                                            wald
-#> 47 FALSE                                       wald, hdi
-#> 48 FALSE                                       wald, hdi
+#> 47 FALSE                                            wald
+#> 48 FALSE                                            wald
+#> 49 FALSE                                       wald, hdi
+#> 50 FALSE                                       wald, hdi
 #>                                                                                                                                                                                                                                     standardized
 #> 1                                                                                                                                                                                                                   refit, posthoc, basic, smart
 #> 2                                                                                                                                                                                                                                              -
@@ -746,14 +769,16 @@ table_regression_models()
 #> 44                                                                                                                                                                                                                                             -
 #> 45                                                                                                                                                                                                                                             -
 #> 46                                                                                                                                                                                                                                             -
-#> 47                                                                                                                                                             posthoc (fixed-effects fit), basic (fixed-effects fit), smart (fixed-effects fit)
-#> 48                                                                                                                                                             posthoc (fixed-effects fit), basic (fixed-effects fit), smart (fixed-effects fit)
+#> 47                                                                                                                                                                                                                                             -
+#> 48                                                                                                                                                                                                                                             -
+#> 49                                                                                                                                                             posthoc (fixed-effects fit), basic (fixed-effects fit), smart (fixed-effects fit)
+#> 50                                                                                                                                                             posthoc (fixed-effects fit), basic (fixed-effects fit), smart (fixed-effects fit)
 #>                                                                              nested
 #> 1                                                                               yes
 #> 2                                                                                 -
 #> 3                                                                                 -
-#> 4                                                                               yes
-#> 5                                                                                 -
+#> 4                                                                                 -
+#> 5                                                                               yes
 #> 6                                                                               yes
 #> 7                                                                               yes
 #> 8                                                          yes (maximum likelihood)
@@ -791,21 +816,23 @@ table_regression_models()
 #> 40                                                         yes (maximum likelihood)
 #> 41                yes (change rows empty when the effective df grow by less than 1)
 #> 42                                                                              yes
-#> 43                                                                              yes
+#> 43                                               yes (family with a log-likelihood)
 #> 44                                                                                -
-#> 45                                                                                -
+#> 45                                                                              yes
 #> 46                                                                                -
 #> 47                                                                                -
 #> 48                                                                                -
+#> 49                                                                                -
+#> 50                                                                                -
 #>                                                                                                                                                                                                                                                                                                                                                                                                                                                                        columns
 #> 1                                                                                                                                                                                                                                                                                            beta, t, p, p_adj, df, ame, ame_se, ame_ci, ame_p, ame_df, partial_f, partial_p, partial_f2, partial_f2_ci, partial_eta2, partial_eta2_ci, partial_omega2, partial_omega2_ci, vif
-#> 2                                                                                                                                                                                                                                                                                                                                                                                                                                 t, p, p_adj, ame, ame_se, ame_ci, ame_p, vif
-#> 3                                                                                                                                                                                                                                                                                                                                                                                                                     t, p, p_adj, df, ame, ame_se, ame_ci, ame_p, ame_df, vif
+#> 2                                                                                                                                                                                                                                                                                                                                                                                                                     t, p, p_adj, df, ame, ame_se, ame_ci, ame_p, ame_df, vif
+#> 3                                                                                                                                                                                                                                                                                                                                                                                                                                 t, p, p_adj, ame, ame_se, ame_ci, ame_p, vif
 #> 4                                                                                                                                                                                                                                                                                                                                                                                                                     t, p, p_adj, df, ame, ame_se, ame_ci, ame_p, ame_df, vif
 #> 5                                                                                                                                                                                                                                                                                                                                                                                                                     t, p, p_adj, df, ame, ame_se, ame_ci, ame_p, ame_df, vif
 #> 6                                                                                                                                                                                                                      beta, t, p, p_adj, df (estimated dispersion, or vcov CR0 to CR3), ame, ame_se, ame_ci, ame_p, ame_df (estimated dispersion, or vcov CR0 to CR3), partial_f (estimated dispersion), partial_chi2 (fixed dispersion), partial_p, vif, n_events (binomial)
 #> 7                                                                                                                                                                                                                                                                                                                                                  beta, t, p, p_adj, df (vcov CR0 to CR3), ame, ame_se, ame_ci, ame_p, ame_df (vcov CR0 to CR3), partial_chi2, partial_p, vif
-#> 8                                                                                                                                                                                                                                                                                                                                                                             beta, t, p, p_adj, ame, ame_se, ame_ci, ame_p, partial_chi2, partial_p, vif, n_events (binomial)
+#> 8                                                                                                                                                                                                                                                                                                                       beta, t, p, p_adj, ame, ame_se, ame_ci, ame_p, partial_f (estimated dispersion, maximum likelihood), partial_chi2, partial_p, vif, n_events (binomial)
 #> 9                                                                                                                                                                                                                                                                                                                                                                                    t, p, p_adj, df (profile tests), ame, ame_se, ame_ci, ame_p, partial_chi2, partial_p, vif
 #> 10                                                                                                                                                                                                                                                                                                                                                                                                                                                        t, p, p_adj, df, vif
 #> 11                                                                                                                                                                                                                                                                                                                                                                                                                            t, p, p_adj, df, ame, ame_se, ame_ci, ame_p, vif
@@ -840,18 +867,20 @@ table_regression_models()
 #> 40                                                                                                                                                                                                                                                                                                                                                                                                                                   t, p, p_adj, df, vif (maximum likelihood)
 #> 41                                                                                                                                                                                                                                                                                                                                                                           t, p, p_adj, df (estimated dispersion), ame, ame_se, ame_ci, ame_p, ame_df (estimated dispersion)
 #> 42                                                                                                                                                                                                                                                                                                                                                                                                                                t, p, p_adj, ame, ame_se, ame_ci, ame_p, vif
-#> 43                                                                                                                                                                                                                                                                                                                                                                                                                                                             t, p, p_adj, df
-#> 44                                                                                                                                                                                                                                                                                                                                                                                                                         t, p, p_adj, df, ame, ame_se, ame_ci, ame_p, ame_df
-#> 45                                                                                                                                                                                                                                                                                                                                                                                                                         t, p, p_adj, df, ame, ame_se, ame_ci, ame_p, ame_df
-#> 46                                                                                                                                                                                                                                                                                                                                                                                                                                                   t, p, p_adj, df, n_events
-#> 47                                                                                                                                                                                                                                                                                                                                                                                           beta (fixed-effects fit), ame, ame_se, ame_ci, pd, rhat, ess_bulk, ess_tail, mcse
-#> 48                                                                                                                                                                                                                                                                                                                                                                                           beta (fixed-effects fit), ame, ame_se, ame_ci, pd, rhat, ess_bulk, ess_tail, mcse
+#> 43                                                                                                                                                                                                                                                                                                                                                                                                                                                                 t, p, p_adj
+#> 44                                                                                                                                                                                                                                                                                                                                                                                                                                                                 t, p, p_adj
+#> 45                                                                                                                                                                                                                                                                                                                                                                                                                                                             t, p, p_adj, df
+#> 46                                                                                                                                                                                                                                                                                                                                                                                                                         t, p, p_adj, df, ame, ame_se, ame_ci, ame_p, ame_df
+#> 47                                                                                                                                                                                                                                                                                                                                                                                                                         t, p, p_adj, df, ame, ame_se, ame_ci, ame_p, ame_df
+#> 48                                                                                                                                                                                                                                                                                                                                                                                                                                                   t, p, p_adj, df, n_events
+#> 49                                                                                                                                                                                                                                                                                                                                                                                           beta (fixed-effects fit), ame, ame_se, ame_ci, pd, rhat, ess_bulk, ess_tail, mcse
+#> 50                                                                                                                                                                                                                                                                                                                                                                                           beta (fixed-effects fit), ame, ame_se, ame_ci, pd, rhat, ess_bulk, ess_tail, mcse
 #>                                                                                                                                                                                                                                                                                                                                                                                                            fit_stats_default
 #> 1                                                                                                                                                                                                                                                                                                                                                                                                           nobs, r2, adj_r2
-#> 2                                                                                                                                                                                                                                                                                                                                                                                                                       nobs
-#> 3                                                                                                                                                                                                                                                                                                                                                                                             nobs, r2_robust, adj_r2_robust
-#> 4                                                                                                                                                                                                                                                                                                                                                                                                                   nobs, r2
-#> 5                                                                                                                                                                                                                                                                                                                                                                     fixed_effects (with fixed_effects =), nobs, r2, adj_r2
+#> 2                                                                                                                                                                                                                                                                                                                                                                     fixed_effects (with fixed_effects =), nobs, r2, adj_r2
+#> 3                                                                                                                                                                                                                                                                                                                                                                                                                       nobs
+#> 4                                                                                                                                                                                                                                                                                                                                                                                             nobs, r2_robust, adj_r2_robust
+#> 5                                                                                                                                                                                                                                                                                                                                                                                                                   nobs, r2
 #> 6                                                                                                                                                                                                                                                                              nobs, pseudo_r2_tjur (binomial logit, binary outcome), pseudo_r2_mcfadden (binomial, Poisson), r2_deviance (Gaussian, Gamma), aic (not quasi)
 #> 7                                                                                                                                                                                                                                                                                                                                                                                       nobs, theta, pseudo_r2_mcfadden, aic
 #> 8                                                                                                                                                                                                       nobs, pseudo_r2_tjur (binomial logit, binary outcome, maximum likelihood), pseudo_r2_mcfadden (binomial or Poisson, maximum likelihood), r2_deviance (Gaussian, Gamma, maximum likelihood), aic (maximum likelihood)
@@ -889,18 +918,20 @@ table_regression_models()
 #> 40                                                                                                                                                                                                                                                                                                                                                                                                                 nobs, aic
 #> 41                                                                                                                                                                                                                    nobs, theta (nb()), phi (betar()), pseudo_r2_tjur (binomial logit, binary outcome), pseudo_r2_mcfadden (binomial, Poisson, negative binomial), r2_deviance (Gaussian, Gamma, Tweedie), aic (not quasi)
 #> 42                                                                                                                                                                                                                                                                                                                                                                                       nobs, phi (constant precision), aic
-#> 43                                                                                                                                                                                                                                                                                                                                                                                                                 nobs, aic
-#> 44                                                                                                                                                                                                                                                                                                                                                                                                  nobs, weighted_nobs, aic
-#> 45                                                                                                                                                                                                                                                                                                                                                                                                       nobs, weighted_nobs
-#> 46                                                                                                                                                                                                                                                                                                                                                                                             nobs, weighted_nobs, n_events
-#> 47                                                                                                                                                                                                                                                                                                                                                                                                            nobs, r2_bayes
-#> 48                                                                                                                                                                                                                                                                                                                                                                                                            nobs, r2_bayes
+#> 43                                                                                                                                                                                                                                                                                                    nobs, theta (negative binomial), phi (beta-binomial), sigma (tobit), pseudo_r2_mcfadden (named family, not tobit), aic
+#> 44                                                                                                                                                                                                                                                                                                                                                       nobs, theta (negative binomial), phi (beta-binomial), sigma (tobit)
+#> 45                                                                                                                                                                                                                                                                                                                                                                                                                 nobs, aic
+#> 46                                                                                                                                                                                                                                                                                                                                                                                                  nobs, weighted_nobs, aic
+#> 47                                                                                                                                                                                                                                                                                                                                                                                                       nobs, weighted_nobs
+#> 48                                                                                                                                                                                                                                                                                                                                                                                             nobs, weighted_nobs, n_events
+#> 49                                                                                                                                                                                                                                                                                                                                                                                                            nobs, r2_bayes
+#> 50                                                                                                                                                                                                                                                                                                                                                                                                            nobs, r2_bayes
 #>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    fit_stats
 #> 1                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 nobs, weighted_nobs (weighted fit), r2, adj_r2, omega2, sigma, rmse, f2, aic, aicc, bic, deviance, log_lik
-#> 2                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                nobs, sigma
-#> 3                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          nobs, r2_robust, adj_r2_robust, sigma, n_outliers
-#> 4                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         nobs, r2, sigma, aic, aicc, bic, deviance, log_lik
-#> 5                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           nobs, r2, adj_r2, fixed_effects (with fixed_effects =), within_r2 (with fixed_effects =), n_groups (with fixed_effects =), sigma
+#> 2                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           nobs, r2, adj_r2, fixed_effects (with fixed_effects =), within_r2 (with fixed_effects =), n_groups (with fixed_effects =), sigma
+#> 3                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                nobs, sigma
+#> 4                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          nobs, r2_robust, adj_r2_robust, sigma, n_outliers
+#> 5                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         nobs, r2, sigma, aic, aicc, bic, deviance, log_lik
 #> 6                                                                                                                                                                                                                                                                                                                                                                              nobs, pseudo_r2_mcfadden (binomial, Poisson), pseudo_r2_nagelkerke (binomial, Poisson), pseudo_r2_tjur (binomial), r2_deviance (not binomial), sigma, rmse, aic (not quasi), aicc (not quasi), bic (not quasi), deviance, log_lik (not quasi)
 #> 7                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         nobs, pseudo_r2_mcfadden, pseudo_r2_nagelkerke, r2_deviance, theta, alpha, rmse, aic, aicc, bic, deviance, log_lik
 #> 8                                                                                                                                                                                                                                                     nobs, pseudo_r2_mcfadden (binomial or Poisson, maximum likelihood), pseudo_r2_nagelkerke (binomial or Poisson, maximum likelihood), pseudo_r2_tjur (binomial), r2_deviance (not binomial, maximum likelihood), sigma, rmse, aic (maximum likelihood), aicc (maximum likelihood), bic (maximum likelihood), deviance (maximum likelihood), log_lik (maximum likelihood)
@@ -938,12 +969,14 @@ table_regression_models()
 #> 40                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             nobs, aic, aicc, bic, log_lik
 #> 41                                                                                                                                                                                                                                                                                 nobs, adj_r2, pseudo_r2_mcfadden (binomial, Poisson, negative binomial), pseudo_r2_nagelkerke (binomial, Poisson, negative binomial), pseudo_r2_tjur (binomial), r2_deviance (nb() or tw() or a glm family other than binomial), theta (nb()), alpha (nb()), phi (betar()), sigma (glm family or tw()), aic, aicc, bic, deviance, log_lik
 #> 42                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     nobs, pseudo_r2_ferrari, phi, aic, aicc, bic, log_lik
-#> 43                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            nobs, sigma, aic, aicc, bic, deviance, log_lik
-#> 44                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           nobs, weighted_nobs, aic, eff_p
-#> 45                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       nobs, weighted_nobs
-#> 46                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                nobs, weighted_nobs, n_events, concordance
-#> 47                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     nobs, r2_bayes, elpd_loo, looic, waic
-#> 48                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     nobs, r2_bayes, elpd_loo, looic, waic
+#> 43                                                                                                                                                                                                                                                                                                                                    nobs, weighted_nobs (weighted fit), pseudo_r2_mcfadden (named family, not tobit), pseudo_r2_nagelkerke (named family, not tobit), sigma (tobit), theta (negative binomial), alpha (negative binomial), phi (beta-binomial), aic, aicc, bic, deviance (family with a deviance), log_lik
+#> 44                                                                                                                                                                                                                                                                                                                                                                                                                                                  nobs, weighted_nobs (weighted fit), sigma (tobit), theta (negative binomial), alpha (negative binomial), phi (beta-binomial), deviance (family with a deviance), log_lik
+#> 45                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            nobs, sigma, aic, aicc, bic, deviance, log_lik
+#> 46                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           nobs, weighted_nobs, aic, eff_p
+#> 47                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       nobs, weighted_nobs
+#> 48                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                nobs, weighted_nobs, n_events, concordance
+#> 49                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     nobs, r2_bayes, elpd_loo, looic, waic
+#> 50                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     nobs, r2_bayes, elpd_loo, looic, waic
 
 # All engines of one family:
 subset(table_regression_models(), family == "Mixed effects")

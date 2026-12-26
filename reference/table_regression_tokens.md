@@ -109,8 +109,10 @@ Each token = one displayed column.
     likelihood ratio under Type II, the Wald chi-square with the model's
     variance under Type III.
 
-  - `brglmFit`, `"partial_chi2"`: the Wald chi-square under both types.
-    `logistf`: the penalized likelihood ratio under both types.
+  - `brglmFit`, `"partial_chi2"`: the Wald chi-square under both types
+    (with `type = "ML"`, the test of the same
+    [`glm()`](https://rdrr.io/r/stats/glm.html)). `logistf`: the
+    penalized likelihood ratio under both types.
 
   - Mixed-effects models, `"partial_chi2"`: the Wald chi-square under
     both types.
@@ -169,13 +171,15 @@ Each token = one displayed column.
   freedom, formatted as the `"p"` column. Its header names the test,
   p (F) or p (\\\chi^2\\), model by model, so that it never reads as the
   p-value of a coefficient: `"p"` keeps the p-values of the
-  coefficients. The column can be shown without the statistic, and the
-  note then still defines the test; renamed by `column_labels`, its
-  header is defined in the note as the p-value of that test, as a
-  renamed `"partial_f"` or `"partial_chi2"` keeps its test there. No
-  stars mark it. Under `p_adjust`, the term tests of each model are a
-  family of their own, one test per term, and the note gives that
-  adjustment under the header of the column. In
+  coefficients. In a table of outcomes whose models have different
+  tests, the header is p alone and the note names the tests; beside the
+  `"p"` column it names them all. The column can be shown without the
+  statistic, and the note then still defines the test; renamed by
+  `column_labels`, its header is defined in the note as the p-value of
+  that test, as a renamed `"partial_f"` or `"partial_chi2"` keeps its
+  test there. No stars mark it. Under `p_adjust`, the term tests of each
+  model are a family of their own, one test per term, and the note gives
+  that adjustment under the header of the column. In
   [`p_adjust_tables()`](https://amaltawfik.github.io/spicy/reference/p_adjust_tables.md),
   they form a family of their own over the regression tables that show
   the column.
@@ -387,7 +391,9 @@ refuses the token.
   and `bam`, a glm family follows the glm rule; an extended family shows
   the square root of its scale only when the GAM estimates one (`tw()`),
   and is blank otherwise (an estimated `nb()`, `betar()`, `scat()`,
-  `ziP()`, `ocat()`): mgcv fixes their scale at 1. For
+  `ziP()`, `ocat()`): mgcv fixes their scale at 1. For a tobit of
+  [`VGAM::vglm`](https://rdrr.io/pkg/VGAM/man/vglm.html), it is the
+  standard deviation of the latent outcome. For
   [`MASS::rlm`](https://rdrr.io/pkg/MASS/man/rlm.html) and
   [`robustbase::lmrob`](https://rdrr.io/pkg/robustbase/man/lmrob.html),
   it is the robust scale of the residuals the fit estimated. `"rmse"` is
@@ -596,7 +602,9 @@ cluster structure, Stata `xtgee`-header style). A model that estimates a
 dispersion or precision parameter adds its row after the counts:
 `"theta"` for an NB2 fit, `"delta"` for an NB1 fit, `"phi"` for a beta
 fit with a constant precision, and `"sigma"` for a Gaussian
-[`AER::tobit`](https://rdrr.io/pkg/AER/man/tobit.html). The row leaves
+[`AER::tobit`](https://rdrr.io/pkg/AER/man/tobit.html) and for the
+`tobit()` family of
+[`VGAM::vglm`](https://rdrr.io/pkg/VGAM/man/vglm.html). The row leaves
 the default as soon as a model of the table refuses it, as a `glmmTMB`
 fit with a `dispformula` beside a `glm.nb()`. Named in `show_fit_stats`,
 the token is refused for that table too: to show the parameter, put the
@@ -625,6 +633,11 @@ lists are the columns `fit_stats_default` and `fit_stats` of
   `"sigma"`, `"rmse"`, `"f2"`, `"aic"`, `"aicc"`, `"bic"`, `"deviance"`,
   `"log_lik"`.
 
+- `lm_robust`. Default: `"fixed_effects"` (with fixed_effects =),
+  `"nobs"`, `"r2"`, `"adj_r2"`. Available: `"nobs"`, `"r2"`, `"adj_r2"`,
+  `"fixed_effects"` (with fixed_effects =), `"within_r2"` (with
+  fixed_effects =), `"n_groups"` (with fixed_effects =), `"sigma"`.
+
 - `rlm`. Default: `"nobs"`. Available: `"nobs"`, `"sigma"`.
 
 - `lmrob`. Default: `"nobs"`, `"r2_robust"`, `"adj_r2_robust"`.
@@ -633,11 +646,6 @@ lists are the columns `fit_stats_default` and `fit_stats` of
 
 - `ols`. Default: `"nobs"`, `"r2"`. Available: `"nobs"`, `"r2"`,
   `"sigma"`, `"aic"`, `"aicc"`, `"bic"`, `"deviance"`, `"log_lik"`.
-
-- `lm_robust`. Default: `"fixed_effects"` (with fixed_effects =),
-  `"nobs"`, `"r2"`, `"adj_r2"`. Available: `"nobs"`, `"r2"`, `"adj_r2"`,
-  `"fixed_effects"` (with fixed_effects =), `"within_r2"` (with
-  fixed_effects =), `"n_groups"` (with fixed_effects =), `"sigma"`.
 
 **Generalized linear**
 
@@ -858,6 +866,23 @@ lists are the columns `fit_stats_default` and `fit_stats` of
 - `betareg`. Default: `"nobs"`, `"phi"` (constant precision), `"aic"`.
   Available: `"nobs"`, `"pseudo_r2_ferrari"`, `"phi"`, `"aic"`,
   `"aicc"`, `"bic"`, `"log_lik"`.
+
+**Vector generalized linear**
+
+- `vglm`. Default: `"nobs"`, `"theta"` (negative binomial), `"phi"`
+  (beta-binomial), `"sigma"` (tobit), `"pseudo_r2_mcfadden"` (named
+  family, not tobit), `"aic"`. Available: `"nobs"`, `"weighted_nobs"`
+  (weighted fit), `"pseudo_r2_mcfadden"` (named family, not tobit),
+  `"pseudo_r2_nagelkerke"` (named family, not tobit), `"sigma"` (tobit),
+  `"theta"` (negative binomial), `"alpha"` (negative binomial), `"phi"`
+  (beta-binomial), `"aic"`, `"aicc"`, `"bic"`, `"deviance"` (family with
+  a deviance), `"log_lik"`.
+
+- `pvgam`. Default: `"nobs"`, `"theta"` (negative binomial), `"phi"`
+  (beta-binomial), `"sigma"` (tobit). Available: `"nobs"`,
+  `"weighted_nobs"` (weighted fit), `"sigma"` (tobit), `"theta"`
+  (negative binomial), `"alpha"` (negative binomial), `"phi"`
+  (beta-binomial), `"deviance"` (family with a deviance), `"log_lik"`.
 
 **Nonlinear**
 

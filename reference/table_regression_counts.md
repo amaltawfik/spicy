@@ -15,7 +15,10 @@ Poisson and negative-binomial models fitted by
 [`glm()`](https://rdrr.io/r/stats/glm.html) or
 [`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html) are on
 [table_regression_glm](https://amaltawfik.github.io/spicy/reference/table_regression_glm.md);
-their dispersion rows are described below.
+their dispersion rows are described below. The zero-truncated,
+zero-inflated and hurdle families of
+[`VGAM::vglm()`](https://rdrr.io/pkg/VGAM/man/vglm.html) are on
+[table_regression_vglm](https://amaltawfik.github.io/spicy/reference/table_regression_vglm.md).
 
 ## Usage
 
