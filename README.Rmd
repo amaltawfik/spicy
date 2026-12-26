@@ -111,8 +111,8 @@ row-wise summaries.
   same exposure and covariates, and p-values adjusted across the
   outcomes by default.
 - **Coefficient plots** with `plot()` and `autoplot()` on a regression
-  table: the estimates and their confidence intervals, in the order
-  and with the labels of the table.
+  table: the estimates and their confidence intervals, laid out as
+  the table, with its numbers beside the plot on request.
 - **Journal styles** with `spicy_style()`: `style = "jama"`,
   `"nejm"`, `"lancet"`, `"annals"`, `"apa"`, or `"aer"` restyles any
   table, every rule sourced from each style's published guidelines. For
