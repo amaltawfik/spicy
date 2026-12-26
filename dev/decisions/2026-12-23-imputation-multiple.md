@@ -44,6 +44,8 @@ les tests.
     plafond est de nous.
 - R² et R² ajusté d'un `lm()` : règle de Harel (2009, p. 1113), estimation
   seule. Si un R² ajusté est négatif dans un jeu, la cellule reste vide.
+  Remplacée le 25.12 par la standardisation avant combinaison, voir
+  `2026-12-25-imputation-multiple-suite.md`.
 - Refusés pour un modèle sur données imputées : AIC, BIC,
   log-vraisemblance, pseudo-R², coefficients standardisés, comparaison
   emboîtée, estimands de survie, `partial_chi2`.
