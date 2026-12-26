@@ -698,7 +698,8 @@ and \ifelse{html}{\out{<a href="#sec-interaction-rows">Interaction rows</a>}}{\e
 The default reads \code{options(spicy.var_labels)}, and a \code{TRUE} or
 \code{FALSE} typed in the call wins over it. Any other value, \code{NULL}
 included, is an error. \code{note_labels} gives the outcome a shorter label
-in the title, and the weights column one in the note.}
+in the title, and the variables of the note (the weights, the
+clusters, the offset) one there.}
 
 \item{note_labels}{The label a variable takes where the table names it
 in a sentence, in the title and in the notes, in place of the one

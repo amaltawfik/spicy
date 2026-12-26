@@ -616,15 +616,14 @@
 }
 
 
-# The label the note gives the weights column of a bundle, as the
-# `note_labels` of table_regression(): from `note_labels`, else from
-# `labels`. NULL when it keeps its name.
-.screen_weights_label <- function(weights, data, labels, note_labels) {
-  if (is.null(weights)) {
-    return(NULL)
-  }
-  noted <- .weights_note_label(weights, data, labels, note_labels)
-  if (!identical(noted, weights)) stats::setNames(noted, weights)
+# The labels the note gives the weights and cluster columns of a bundle,
+# `vars`, as the `note_labels` of table_regression(): from `note_labels`,
+# else from `labels`. A column that keeps its name is left out.
+.screen_note_labels <- function(vars, data, labels, note_labels) {
+  vars <- intersect(vars, names(data))
+  shown <- resolve_variable_labels(data, vars, labels)
+  noted <- .note_labels_of(vars, shown, note_labels)
+  if (any(noted != vars)) stats::setNames(noted, vars)[noted != vars]
 }
 
 

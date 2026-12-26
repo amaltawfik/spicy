@@ -648,19 +648,16 @@ as_regression_frame.plm <- function(
 }
 
 # The warning and the sentence of the note on the regressors plm dropped
-# because they do not vary within an individual or a period (D12).
-.plm_dropped_note <- function(dropped) {
-  inv <- dropped[!is.na(dropped)]
-  if (length(inv) == 0L) {
-    return(character(0))
-  }
+# because they do not vary within an individual or a period (D12), each in
+# `dropped` with that index variable in `within`.
+.plm_dropped_note <- function(dropped, within) {
   vapply(
-    unique(inv),
+    unique(within),
     function(d) {
       spicy_fmt(
         "note_plm_omitted",
         d,
-        paste(names(inv)[inv == d], collapse = ", ")
+        paste(dropped[within == d], collapse = ", ")
       )
     },
     character(1),
@@ -1386,12 +1383,20 @@ as_regression_frame.plm <- function(
 # ---- Note -----------------------------------------------------------------
 
 # The sentences of the note on the rows of a panel model
-# (extras$panel_note): the regressors its transformation dropped (D12),
-# the first differences of a panel with gaps in time (D10). One shared
+# (extras$panel_note, or extras$panel_vars for the variables they name):
+# the regressors its transformation dropped (D12), the first differences
+# of a panel with gaps in time (D10). One shared
 # line when one model has them or every model has the same, else one
 # line per model.
 build_panel_footer_block_from_frames <- function(frames) {
-  notes <- lapply(frames, function(f) f$info$extras$panel_note)
+  notes <- lapply(frames, function(f) {
+    v <- f$info$extras$panel_vars
+    c(
+      f$info$extras$panel_note,
+      .plm_dropped_note(v$dropped, v$within),
+      if (length(v$gaps)) spicy_fmt("note_plm_fd_gaps", v$gaps)
+    )
+  })
   has <- which(lengths(notes) > 0L)
   if (length(has) == 0L) {
     return(NULL)
@@ -1518,10 +1523,6 @@ build_panel_footer_block_from_frames <- function(frames) {
       .robust_vcov_label("CR1", cn, estimator = rob$type)
     }
   }
-  notes <- c(
-    .plm_dropped_note(dropped),
-    if (.plm_fd_has_gaps(fit)) spicy_fmt("note_plm_fd_gaps", nm[1L])
-  )
   .plm_warn_dropped(dropped)
   if (.plm_fd_has_gaps(fit)) {
     .plm_warn_fd_gaps()
@@ -1576,7 +1577,11 @@ build_panel_footer_block_from_frames <- function(frames) {
       fixef_intercept = if (identical(model, "within")) {
         switch(.plm_effect(fit), time = nm[2L], twoways = nm, nm[1L])
       },
-      panel_note = notes,
+      panel_vars = list(
+        dropped = names(dropped)[!is.na(dropped)],
+        within = unname(dropped[!is.na(dropped)]),
+        gaps = if (.plm_fd_has_gaps(fit)) nm[1L]
+      ),
       plm_invariant_terms = names(dropped)[!is.na(dropped)],
       cr_satterthwaite = isTRUE(rob$satt),
       re_se_unavailable = if (random) "moments" else NA_character_

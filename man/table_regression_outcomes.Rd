@@ -112,9 +112,8 @@ it to \code{data} first, since each model's call names the column. See
 \ifelse{html}{\out{<a href="#sec-weights">Weights</a>}}{\emph{Weights}}.}
 
 \item{note_labels}{A named character vector giving the exposure (in
-the title), the covariates and the weights column (in the note) a
-label of their own. The
-outcomes are named in the rows and take none.}
+the title), the covariates, the weights and the clusters (in the note)
+a label of their own. The outcomes are named in the rows and take none.}
 
 \item{note}{The note under the table. \code{NULL} (the default) builds it:
 the general note, one paragraph opened by the lead-in of the style

@@ -1244,3 +1244,232 @@ test_that("the reference note names a factor of a multinomial model once", {
   v <- VGAM::vglm(g ~ x + h, VGAM::multinomial(), data = d)
   expect_identical(refs(v, m), "Reference categories: Sex = u.")
 })
+
+# ---- 20. The variables a note names ---------------------------------------
+
+fu_note <- function(tb) {
+  gsub("\u00a0", " ", attr(tb, "note"))
+}
+
+test_that("a note names its variables as labels do", {
+  skip_on_cran()
+  d <- fu_blocks_data()
+  d$id <- rep(1:40, each = 10L)
+  d$w <- d$x^2 + 1
+  d$`e 2` <- d$z / 10
+  d$k <- factor(d$g, ordered = TRUE)
+  labs <- c(id = "Person", w = "Weight", "e 2" = "Exposure", k = "Dose")
+  fit <- stats::lm(z ~ x + k, data = d, weights = w, offset = `e 2`)
+  show <- function(...) {
+    fu_note(expect_no_warning(
+      table_regression(fit, vcov = "CR2", cluster = ~id, ...)
+    ))
+  }
+  note <- show(labels = labs)
+  expect_match(note, "Weights: Weight. Offset: Exposure.", fixed = TRUE)
+  expect_match(note, "(CR2), clusters by Person.", fixed = TRUE)
+  expect_match(note, "Ordered factor Dose:", fixed = TRUE)
+  # A flat table keeps the names of its rows; the clusters have none there.
+  note <- show(labels = labs, factor_layout = "flat")
+  expect_match(note, "Ordered factor k:", fixed = TRUE)
+  expect_match(note, "clusters by Person.", fixed = TRUE)
+  # `note_labels` wins, and a name only the note shows is no unknown one.
+  note <- show(labels = labs, note_labels = c(id = "respondent"))
+  expect_match(note, "clusters by respondent.", fixed = TRUE)
+  expect_match(show(), "clusters by id.", fixed = TRUE)
+  expect_warning(
+    table_regression(fit, note_labels = c(id = "respondent")),
+    class = "spicy_unknown_name"
+  )
+  # The labels of the data; an expression keeps its own.
+  attr(d$id, "label") <- "Respondent"
+  attr(d$w, "label") <- "Sampling weight"
+  fit <- stats::lm(z ~ x + offset(log(w)) + offset(`e 2`), data = d)
+  note <- show(labels = TRUE)
+  expect_match(note, "clusters by Respondent.", fixed = TRUE)
+  expect_match(note, "Offset: log(w) + e 2.", fixed = TRUE)
+  withr::local_options(spicy.language = "fr")
+  expect_match(
+    show(labels = TRUE),
+    "grappes d\u00e9finies par Respondent.",
+    fixed = TRUE
+  )
+})
+
+test_that("every label of clustered standard errors ends with the clusters", {
+  skip_on_cran()
+  # .reg_map_note_vars() finds the name there.
+  for (lang in c("en", "fr")) {
+    withr::local_options(spicy.language = lang)
+    by <- spicy:::spicy_fmt("note_vcov_cluster_named", "id")
+    for (key in c("cluster_by", "fixest_cluster", "jackknife_cluster")) {
+      label <- spicy:::spicy_fmt(paste0("note_vcov_", key), "id")
+      expect_true(endsWith(label, by))
+    }
+    expect_true(endsWith(
+      spicy:::spicy_fmt("note_vcov_bootstrap_cluster", "", "id"),
+      by
+    ))
+    expect_true(endsWith(spicy:::spicy_fmt("note_vcov_cr", "CR2", by), by))
+    expect_true(endsWith(spicy:::spicy_fmt("note_vcov_cr1s", by), by))
+  }
+})
+
+test_that("the clusters of a fixest fit take their labels", {
+  skip_on_cran()
+  skip_if_not_installed("fixest")
+  d <- fu_blocks_data()
+  d$id <- rep(1:40, each = 10L)
+  attr(d$id, "label") <- "Person"
+  attr(d$g, "label") <- "Group"
+  note <- function(cluster, ...) {
+    fit <- fixest::feols(z ~ x | h, d, cluster = cluster, notes = FALSE)
+    fu_note(expect_no_warning(table_regression(fit, ...)))
+  }
+  labs <- c(id = "Person", g = "Group")
+  expect_match(
+    note(~ id + g, labels = labs),
+    "by Person & Group.",
+    fixed = TRUE
+  )
+  expect_match(note(~ id^g, labels = labs), "by Person^Group.", fixed = TRUE)
+  skip_if_not_installed("insight")
+  expect_match(note(~ id^g, labels = TRUE), "by Person^Group.", fixed = TRUE)
+})
+
+test_that("the notes of a repeated-measures or design-based fit take labels", {
+  skip_on_cran()
+  d <- fu_blocks_data()
+  d$id <- factor(rep(1:80, each = 5L))
+  d$visit <- factor(rep(1:5, 80L))
+  d$arm <- factor(rep(c("a", "b"), each = 200L))
+  d$w <- rep(c(1, 2), each = 200L)
+  attr(d$id, "label") <- "Patient"
+  attr(d$arm, "label") <- "Trial arm"
+  skip_if_not_installed("survey")
+  des <- survey::svydesign(~id, strata = ~arm, weights = ~w, data = d)
+  fit <- survey::svyglm(z ~ x, design = des)
+  want <- "Design: stratified (Trial arm), cluster (Patient)"
+  expect_match(
+    fu_note(table_regression(fit, labels = TRUE)),
+    want,
+    fixed = TRUE
+  )
+  labs <- c(id = "Patient", arm = "Trial arm")
+  tb <- expect_no_warning(table_regression(fit, labels = labs))
+  expect_match(fu_note(tb), want, fixed = TRUE)
+  skip_if_not_installed("mmrm")
+  fit <- mmrm::mmrm(z ~ x + cs(visit | arm / id), data = d)
+  note <- fu_note(expect_no_warning(table_regression(fit, labels = labs)))
+  expect_match(note, "Within-subject covariance (Patient):", fixed = TRUE)
+  expect_match(note, "separate for each level of Trial arm.", fixed = TRUE)
+})
+
+test_that("the notes of a panel or a Firth fit take labels", {
+  skip_on_cran()
+  d <- fu_blocks_data()
+  d$id <- rep(1:80, each = 5L)
+  d$t <- rep(c(1, 2, 4, 5, 6), 80L)
+  d$fixed <- d$id %% 7
+  labs <- c(id = "Person", fixed = "Region")
+  skip_if_not_installed("plm")
+  fit <- plm::plm(z ~ x + fixed, d, index = c("id", "t"), model = "within")
+  expect_warning(
+    tb <- table_regression(fit, labels = labs),
+    class = "spicy_caveat"
+  )
+  expect_match(
+    fu_note(tb),
+    "(no variation within Person): Region.",
+    fixed = TRUE
+  )
+  # A gap in the time of some persons only.
+  fit <- plm::plm(z ~ x, d[-3L, ], index = c("id", "t"), model = "fd")
+  expect_warning(
+    tb <- table_regression(fit, labels = labs["id"]),
+    class = "spicy_caveat"
+  )
+  expect_match(fu_note(tb), "gaps in time within Person.", fixed = TRUE)
+  skip_if_not_installed("logistf")
+  d$b <- as.integer(d$o == "lo")
+  fit <- logistf::logistf(b ~ x + z, d, plconf = 2)
+  note <- fu_note(table_regression(fit, labels = c(z = "Income")))
+  expect_match(note, "not computed for (Intercept), Income.", fixed = TRUE)
+})
+
+test_that("the notes of a table of outcomes or of a screen take labels", {
+  skip_on_cran()
+  d <- fu_blocks_data()
+  d$id <- rep(1:40, each = 10L)
+  attr(d$id, "label") <- "Person"
+  by <- "clusters by Person."
+  note <- function(...) {
+    fu_note(expect_no_warning(
+      table_regression_uv(d, z, c(x, g), vcov = "CR1", cluster = d$id, ...)
+    ))
+  }
+  expect_match(note(labels = TRUE), by, fixed = TRUE)
+  expect_match(note(labels = c(id = "Person")), by, fixed = TRUE)
+  expect_match(note(note_labels = c(id = "Person")), by, fixed = TRUE)
+  expect_match(note(), "clusters by id.", fixed = TRUE)
+  tb <- expect_no_warning(table_regression_outcomes(
+    d,
+    c(z, y),
+    x,
+    vcov = "CR1",
+    cluster = d$id,
+    note_labels = c(id = "Person")
+  ))
+  expect_match(fu_note(tb), by, fixed = TRUE)
+  # Fitted models: the clusters of a GEE.
+  skip_if_not_installed("geepack")
+  fits <- list(
+    A = geepack::geeglm(z ~ x, id = id, data = d),
+    B = geepack::geeglm(y ~ x, id = id, data = d)
+  )
+  for (labs in list(TRUE, c(id = "Person"))) {
+    tb <- expect_no_warning_except_deprecated(
+      table_regression_outcomes(outcomes = fits, exposure = x, labels = labs)
+    )
+    expect_match(fu_note(tb), by, fixed = TRUE)
+  }
+})
+
+test_that("the strata and random effects of fitted outcomes take labels", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  d <- fu_blocks_data()
+  d$id <- rep(1:40, each = 10L)
+  d$time <- exp(d$z) + 0.01
+  d$ev <- as.integer(d$x > -1)
+  attr(d$id, "label") <- "Person"
+  attr(d$h, "label") <- "Sex"
+  cox <- function(s) {
+    survival::coxph(
+      survival::Surv(time, ev == s) ~ x + strata(h) + survival::frailty(id),
+      data = d
+    )
+  }
+  strata <- survival::strata
+  fits <- list(A = cox(1L), B = cox(0L))
+  note <- function(...) {
+    fu_note(expect_no_warning(
+      table_regression_outcomes(outcomes = fits, exposure = x, ...)
+    ))
+  }
+  want <- "Stratified by Sex. Random effects: Person."
+  labs <- c(h = "Sex", id = "Person")
+  expect_match(note(labels = labs), want, fixed = TRUE)
+  expect_match(note(note_labels = labs), want, fixed = TRUE)
+  skip_if_not_installed("insight")
+  expect_match(note(labels = TRUE), want, fixed = TRUE)
+  # A name neither the rows nor the note show.
+  expect_warning(
+    table_regression_outcomes(
+      outcomes = fits,
+      exposure = x,
+      note_labels = c(zz = "Nothing")
+    ),
+    class = "spicy_unknown_name"
+  )
+})

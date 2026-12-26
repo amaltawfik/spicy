@@ -420,10 +420,13 @@ table_regression_uv <- function(
   # A name of `note_labels` that is no variable of the screen warns, and is
   # left out (`.warn_unknown_names()`); `labels` goes to table_regression(),
   # which checks it against the terms of every fit.
+  cluster_name <- extract_arg_column_name(
+    match.call(expand.dots = TRUE)$cluster
+  )
   .warn_unknown_names(
     "note_labels",
     names(note_labels),
-    c(outcome_name, pred_names, weights_name)
+    c(outcome_name, pred_names, weights_name, cluster_name)
   )
   outcome_display <- resolve_variable_labels(data, outcome_name, labels)
   outcome_note <- .note_labels_of(outcome_name, outcome_display, note_labels)
@@ -438,8 +441,8 @@ table_regression_uv <- function(
   )
 
   dots <- list(...)
-  dots$note_labels <- .screen_weights_label(
-    weights_name,
+  dots$note_labels <- .screen_note_labels(
+    c(weights_name, cluster_name),
     data,
     labels,
     note_labels
@@ -448,13 +451,10 @@ table_regression_uv <- function(
   # (.screen_check_cluster()). The screen aligns the vector itself: per
   # fit via na.action inside the bundle's frame method, and below for
   # the multivariable fit.
-  # The user-facing column name is captured HERE (the expression is
-  # evaluated before table_regression() sees it) and stamped as an
-  # attribute after every subset, so the footer can say "clusters by
-  # region" instead of "cluster vector supplied".
-  cluster_name <- extract_arg_column_name(
-    match.call(expand.dots = TRUE)$cluster
-  )
+  # The user-facing column name, `cluster_name`, is captured in this
+  # function (the expression is evaluated before table_regression() sees
+  # it) and stamped as an attribute after every subset, so the footer can
+  # say "clusters by region" instead of "cluster vector supplied".
   .screen_check_cluster(dots$cluster, nrow(data))
   want_estimands <- any(
     c(

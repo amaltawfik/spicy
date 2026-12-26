@@ -3051,21 +3051,99 @@ resolve_label <- function(term, labels) {
     return(.reg_untick(group))
   }
   shown <- vapply(parts, .reg_factor_display, character(1), labels = labels)
-  regmatches(group, gregexpr("[:^]", group), invert = TRUE) <- list(shown)
+  regmatches(group, gregexpr(.REG_GROUP_SEP, group), invert = TRUE) <-
+    list(shown)
   group
 }
 
+# " & " joins the clusters of a two-way fixest variance.
+.REG_GROUP_SEP <- "[:^]| & "
+
 .reg_group_parts <- function(group) {
-  unlist(strsplit(as.character(group), "[:^]"))
+  unlist(strsplit(as.character(group), .REG_GROUP_SEP))
 }
 
-# The names of the grouping factors of a model: those its groups are
-# counted by and those of the fixed effects it absorbs.
+# The names of the grouping factors of a model, those its groups are
+# counted by and those of the fixed effects it absorbs, and of the
+# variables its notes name.
 .reg_group_names <- function(frame) {
+  noted <- character(0)
+  .reg_map_note_vars(frame, function(v) {
+    noted <<- c(noted, v)
+    v
+  })
   unique(c(
     names(frame$info$n_groups),
-    frame$info$extras$fixef_intercept
+    frame$info$extras$fixef_intercept,
+    noted
   ))
+}
+
+# `show()` applied to each variable the notes of a frame name: the
+# clusters, the weights and the offset, the subjects of an mmrm fit, the
+# strata and clusters of a design, the coefficients a logistf fit gives no
+# interval, those a panel model drops, the random effects of a table of
+# outcomes. The one place that knows where they are held: read for their
+# names (above), written for their labels (the note).
+.reg_map_note_vars <- function(frame, show) {
+  info <- frame$info
+  x <- info$extras
+  named <- function(v) {
+    if (length(v) == 1L && !is.na(v) && nzchar(v)) show(v) else v
+  }
+  each <- function(v) {
+    if (length(v)) vapply(v, show, character(1), USE.NAMES = FALSE) else v
+  }
+  # An expression, `log(t)`, is no variable: it stays as the call wrote it.
+  column <- function(v) {
+    v <- strsplit(v, " + ", fixed = TRUE)[[1L]]
+    bare <- !is.na(.reg_bare_var(v))
+    v[bare] <- each(v[bare])
+    paste(v, collapse = " + ")
+  }
+  # The clusters end the label of the standard errors, in every estimator.
+  by <- spicy_fmt("note_vcov_cluster_named", "")
+  at <- regexpr(by, info$vcov_label %||% "", fixed = TRUE)
+  if (isTRUE(at > 0L)) {
+    end <- at + nchar(by) - 1L
+    info$vcov_label <- paste0(
+      substr(info$vcov_label, 1L, end),
+      named(substring(info$vcov_label, end + 1L))
+    )
+  }
+  x$cluster_name <- named(x$cluster_name)
+  for (k in c("subject", "group")) {
+    x$mmrm_cov[[k]] <- named(x$mmrm_cov[[k]])
+  }
+  for (k in c("strata_name", "psu_name")) {
+    x$design_meta[[k]] <- named(x$design_meta[[k]])
+  }
+  for (k in c("wald_terms", "none_terms")) {
+    x$logistf_inference[[k]] <- each(x$logistf_inference[[k]])
+  }
+  x$panel_vars <- lapply(x$panel_vars, each)
+  x$outcomes_groups <- lapply(x$outcomes_groups, each)
+  x$outcomes_vars <- each(x$outcomes_vars)
+  # The models of a table of outcomes, one by one.
+  fit <- attr(frame, "fit")
+  if (!is.null(x$outcome_infos)) {
+    x$outcome_infos <- Map(
+      function(info, fit) {
+        .reg_map_note_vars(structure(list(info = info), fit = fit), show)$info
+      },
+      x$outcome_infos,
+      unname(fit$fits)
+    )
+  }
+  for (k in c("weights", "offset")) {
+    txt <- switch(k, weights = .reg_weights_text, .reg_offset_text)(fit)
+    if (!is.na(txt) && nzchar(txt)) {
+      info[[paste0(k, "_note")]] <- column(txt)
+    }
+  }
+  info$extras <- x
+  frame$info <- info
+  frame
 }
 
 # The names `labels` can give these rows. The variables of an interaction
@@ -3222,7 +3300,11 @@ resolve_label <- function(term, labels) {
 # grouping factors of the fit, which its model frame may not hold.
 .reg_model_var_labels <- function(fit, groups = character(0)) {
   if (inherits(fit, "spicy_screen")) {
-    return(.reg_union_labels(lapply(fit$fits, .reg_model_var_labels)))
+    return(.reg_union_labels(lapply(
+      fit$fits,
+      .reg_model_var_labels,
+      groups = groups
+    )))
   }
   mf <- tryCatch(stats::model.frame(fit), error = function(e) NULL)
   if (is.data.frame(mf)) {
@@ -3249,7 +3331,11 @@ resolve_label <- function(term, labels) {
       wanted <- setdiff(wanted, names(more))
     }
     found <- c(found, more[setdiff(names(more), names(found))])
-    done <- if (is.null(wanted)) length(more) > 0L else length(wanted) == 0L
+    done <- if (is.null(wanted)) {
+      length(more) > 0L && all(groups %in% names(found))
+    } else {
+      length(wanted) == 0L
+    }
     if (done) {
       break
     }
@@ -3287,14 +3373,18 @@ resolve_label <- function(term, labels) {
   if (is.data.frame(dat)) dat
 }
 
-# The `data` of a fit's call, evaluated where its formula was written, or
-# NULL.
+# The `data` of a fit's call, evaluated where its formula was written, that
+# of its design for a survey fit, or NULL.
 .reg_call_data <- function(fit) {
+  if (.is_design_fit(fit)) {
+    return(fit$survey.design$variables)
+  }
   # A sampleSelection fit keeps the environment of its call on the terms
-  # of its equations.
+  # of its equations, a fixest fit beside its call.
   envs <- list(
     tryCatch(environment(stats::formula(fit)), error = function(e) NULL),
-    if (inherits(fit, "selection")) environment(fit$termsS)
+    if (inherits(fit, "selection")) environment(fit$termsS),
+    if (inherits(fit, "fixest")) fit$call_env
   )
   for (env in Filter(is.environment, envs)) {
     dat <- tryCatch(

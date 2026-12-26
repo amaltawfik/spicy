@@ -564,7 +564,7 @@
   }
   if (.labels_attr_base(labels)) {
     found <- .reg_union_labels(lapply(fits, function(f) {
-      tryCatch(.reg_model_var_labels(f), error = function(e) character(0))
+      tryCatch(.reg_model_var_labels(f, vars), error = function(e) character(0))
     }))
     hit <- shown == vars & vars %in% names(found)
     shown[hit] <- unname(found[vars[hit]])
@@ -663,7 +663,9 @@
       lapply(v, .outcomes_term_parts, inter = attr(v, "interactions"))
     }))
   ))
-  .warn_unknown_names("note_labels", names(note_labels), vars)
+  # The names of `note_labels` are checked by table_regression(), which
+  # knows the variables the notes of the models name.
+  dots$note_labels <- note_labels
   noted <- .outcomes_fitted_labels(vars, fits, labels, note_labels)
   names(noted) <- vars
   exposure_note <- noted[[exposure_name]]
@@ -898,12 +900,13 @@
 # The design sentences of a table of fitted models: "One model per
 # outcome, fitted separately.", then what each model is adjusted for,
 # read off its terms, then the grouping factors of its random effects,
-# whose rows the table does not show ("Random effects: site."). Each
+# whose rows the table does not show ("Random effects: site.",
+# .outcomes_groups_note()). Each
 # sentence is bare when every model says it; otherwise one sentence per
 # distinct text, opening with the outcomes whose models it holds for
 # ("Death, Relapse: Adjusted for age and sex."), and "Unadjusted." for a
 # model without covariates beside adjusted ones.
-.outcomes_fitted_design <- function(bundle, frames) {
+.outcomes_fitted_design <- function(bundle) {
   lab <- function(v) {
     x <- unname(bundle$covariates_note[v])
     # `covariates_note` names every covariate and every variable of a
@@ -971,40 +974,42 @@
   if (all(adjust == spicy_str("note_outcomes_unadjusted"))) {
     adjust[] <- NA_character_
   }
-  groups <- vapply(
-    seq_along(frames),
-    function(k) {
-      vc <- frames[[k]]$info$random_effects$variance_components
-      g <- if (is.data.frame(vc)) {
-        unique(as.character(vc$group[vc$group != "Residual"]))
-      }
-      v <- bundle$covariates_by_fit[[k]]
-      frail <- v[vapply(v, .outcomes_term_kind, character(1)) == "frailty"]
-      g <- unique(c(
-        g,
-        vapply(
-          unlist(lapply(frail, .outcomes_term_parts)),
-          lab,
-          character(1),
-          USE.NAMES = FALSE
-        )
-      ))
-      g <- g[!is.na(g) & nzchar(g)]
-      if (length(g) == 0L) {
-        NA_character_
-      } else {
-        spicy_fmt("note_outcomes_random_effects", .join_and(g))
-      }
-    },
-    character(1)
-  )
   # One sentence each, so that table_stack() prints a sentence its
   # panels share once.
   c(
     spicy_str("note_outcomes_separate"),
-    .outcomes_lines_by_outcome(adjust, bundle$outcomes),
-    .outcomes_lines_by_outcome(groups, bundle$outcomes)
+    .outcomes_lines_by_outcome(adjust, bundle$outcomes)
   )
+}
+
+# The grouping factors of the random effects of each fitted model, its
+# frailties among them.
+.outcomes_fitted_groups <- function(bundle, frames) {
+  lapply(seq_along(frames), function(k) {
+    vc <- frames[[k]]$info$random_effects$variance_components
+    g <- if (is.data.frame(vc)) {
+      unique(as.character(vc$group[vc$group != "Residual"]))
+    }
+    v <- bundle$covariates_by_fit[[k]]
+    frail <- v[vapply(v, .outcomes_term_kind, character(1)) == "frailty"]
+    g <- unique(c(g, unlist(lapply(frail, .outcomes_term_parts))))
+    g[!is.na(g) & nzchar(g)]
+  })
+}
+
+# Their sentences, from the extras of the frame of the table.
+.outcomes_groups_note <- function(x) {
+  groups <- vapply(
+    x$outcomes_groups,
+    function(g) {
+      if (length(g) == 0L) {
+        return(NA_character_)
+      }
+      spicy_fmt("note_outcomes_random_effects", .join_and(g))
+    },
+    character(1)
+  )
+  .outcomes_lines_by_outcome(groups, x$outcome_blocks$outcome)
 }
 
 # The kind of a covariate term of a fitted model: the stratum of a Cox

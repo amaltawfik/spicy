@@ -1921,7 +1921,8 @@
 #'   The default reads `options(spicy.var_labels)`, and a `TRUE` or
 #'   `FALSE` typed in the call wins over it. Any other value, `NULL`
 #'   included, is an error. `note_labels` gives the outcome a shorter label
-#'   in the title, and the weights column one in the note.
+#'   in the title, and the variables of the note (the weights, the
+#'   clusters, the offset) one there.
 #' @param title,note Override or suppress the auto-built caption /
 #'   methodological footer. Three modes per argument, those `note` has in
 #'   every table function:
@@ -4793,10 +4794,6 @@ table_regression <- function(
   for (i in seq_along(frames)) {
     frames[[i]]$info$dv_note <- dv_notes[[i]]
   }
-  weights_notes <- .reg_weights_notes(models, labels, note_labels)
-  for (i in seq_along(frames)) {
-    frames[[i]]$info$weights_note <- weights_notes[[i]]
-  }
   # The driver of a stack titles and labels the panels from their frames.
   if (!is.null(panel_req)) {
     .reg_panel$frames <- c(.reg_panel$frames, frames)
@@ -5139,7 +5136,8 @@ table_regression <- function(
     term_labels = var_labs$terms,
     factor_layout = factor_layout,
     fit_only = fit_only,
-    column_labels = column_labels
+    column_labels = column_labels,
+    note_labels = note_labels
   )
   # The labels a sentence of the note may open with: the stack keeps their
   # case after the label of a panel (`.case_after_label()`).
@@ -5664,9 +5662,7 @@ table_regression <- function(
       unlist(lapply(frames, function(f) {
         dv <- f$info$dv %||% NA_character_
         c(dv, .reg_bare_var(dv))
-      })),
-      # The note names the weights by their label (.reg_weights_notes()).
-      .reg_weights_vars(models)
+      }))
     ),
     labels,
     note_labels,

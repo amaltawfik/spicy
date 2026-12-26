@@ -383,8 +383,19 @@ build_regression_footer_from_frames <- function(
   term_labels = NULL,
   factor_layout = "grouped",
   fit_only = FALSE,
-  column_labels = NULL
+  column_labels = NULL,
+  note_labels = NULL
 ) {
+  # The variables a sentence names, by the label `note_labels` gives them,
+  # else by the one they have in the rows.
+  labs <- c(.reg_ticked(unclass(note_labels)), term_labels)
+  if (length(labs) && is.list(frames)) {
+    frames <- lapply(
+      frames,
+      .reg_map_note_vars,
+      show = function(v) .reg_group_label(v, labs)
+    )
+  }
   # `fit_only` (`show_columns = "none"`): the table shows fit statistics
   # alone, so the note keeps what describes the models and their fit and
   # leaves out what glosses coefficients (cut-points, reference
@@ -696,7 +707,8 @@ build_regression_footer_from_frames <- function(
         ),
         build_polynomial_contrasts_footer_block_from_frames(
           frames_display,
-          displayed_parent_vars = displayed_parent_vars
+          displayed_parent_vars = displayed_parent_vars,
+          labels = if (identical(factor_layout, "grouped")) term_labels
         )
       )
     },
@@ -1996,15 +2008,18 @@ build_weights_offset_footer_block_from_frames <- function(frames) {
   if (!is.list(frames) || length(frames) == 0L) {
     return(NULL)
   }
-  fits <- lapply(frames, function(f) attr(f, "fit"))
-  # The weights as `labels` or `note_labels` name their column
-  # (.reg_weights_notes()).
+  # The weights and the offset as `labels` or `note_labels` name their
+  # column (.reg_map_note_vars()).
   w <- vapply(
     frames,
     function(f) f$info$weights_note %||% .reg_weights_text(attr(f, "fit")),
     character(1)
   )
-  o <- vapply(fits, .reg_offset_text, character(1))
+  o <- vapply(
+    frames,
+    function(f) f$info$offset_note %||% .reg_offset_text(attr(f, "fit")),
+    character(1)
+  )
   lines <- function(txt, key, key_unnamed) {
     idx <- which(!is.na(txt))
     if (length(idx) == 0L) {
@@ -2115,45 +2130,6 @@ build_weights_offset_footer_block_from_frames <- function(frames) {
   }
   txt <- .reg_call_expr_text(e)
   if (is.na(txt)) "" else txt
-}
-
-# The column of the weights of each fit, NA when they are not one column.
-.reg_weights_vars <- function(models) {
-  vapply(
-    models,
-    function(fit) {
-      txt <- .reg_weights_text(fit)
-      if (is.na(txt) || !nzchar(txt)) NA_character_ else .reg_bare_var(txt)
-    },
-    character(1)
-  )
-}
-
-# How the note names the weights of each model: the label `note_labels`,
-# then `labels`, gives their column, its `label` attribute under
-# `labels = TRUE`, else what the call wrote. NULL for weights that are not
-# one column.
-.reg_weights_notes <- function(models, labels, note_labels) {
-  given <- c(unclass(note_labels), if (is.character(labels)) unclass(labels))
-  vars <- .reg_weights_vars(models)
-  lapply(seq_along(models), function(i) {
-    var <- vars[[i]]
-    if (is.na(var)) {
-      return(NULL)
-    }
-    if (var %in% names(given)) {
-      return(given[[var]])
-    }
-    if (.labels_attr_base(labels)) {
-      for (read in list(.reg_insight_data, .reg_call_data)) {
-        lab <- attr(read(models[[i]])[[var]], "label", exact = TRUE)
-        if (.is_var_label(lab)) {
-          return(lab)
-        }
-      }
-    }
-    NULL
-  })
 }
 
 # The expression of the weights() term of a brms formula's response
@@ -6433,7 +6409,8 @@ build_term_p_adjust_footer_block_from_frames <- function(
 #   coefs$factor_term  -> coefs$parent_var
 build_polynomial_contrasts_footer_block_from_frames <- function(
   frames,
-  displayed_parent_vars = NULL
+  displayed_parent_vars = NULL,
+  labels = NULL
 ) {
   if (!is.list(frames) || length(frames) == 0L) {
     return(NULL)
@@ -6466,9 +6443,12 @@ build_polynomial_contrasts_footer_block_from_frames <- function(
   }
   inform_polynomial_pedagogy()
 
-  # Bare, as the other notes name a variable: a backtick is code, and
-  # LaTeX prints it as an opening quote.
-  vars_str <- paste(poly_vars, collapse = ", ")
+  # Named as the header of its rows, without a backtick, which is code and
+  # which LaTeX prints as an opening quote.
+  vars_str <- paste(
+    vapply(poly_vars, .reg_factor_display, character(1), labels = labels),
+    collapse = ", "
+  )
   plural <- length(poly_vars) > 1L
 
   suffix_rank <- function(s) {

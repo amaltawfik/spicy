@@ -246,9 +246,8 @@
 #'   fitted models, it is a formula or a column name, read in each model's
 #'   data.
 #' @param note_labels A named character vector giving the exposure (in
-#'   the title), the covariates and the weights column (in the note) a
-#'   label of their own. The
-#'   outcomes are named in the rows and take none.
+#'   the title), the covariates, the weights and the clusters (in the note)
+#'   a label of their own. The outcomes are named in the rows and take none.
 #' @inheritParams table_categorical
 #'
 #' @return See [table_regression()] (same output contract). The first
@@ -520,13 +519,16 @@ table_regression_outcomes <- function(
   # take `labels`, and a label of `note_labels`. The outcomes are named in
   # the rows, by table_regression(), and take no note label.
   vars <- c(outcome_names, exposure_name, covariate_names)
+  cluster_name <- extract_arg_column_name(
+    match.call(expand.dots = TRUE)$cluster
+  )
   .warn_unknown_names(
     "note_labels",
     names(note_labels),
-    c(vars, weights_name)
+    c(vars, weights_name, cluster_name)
   )
-  dots$note_labels <- .screen_weights_label(
-    weights_name,
+  dots$note_labels <- .screen_note_labels(
+    c(weights_name, cluster_name),
     data,
     labels,
     note_labels
@@ -544,9 +546,6 @@ table_regression_outcomes <- function(
   exposure_note <- noted[[match(exposure_name, vars)]]
   covariates_note <- noted[match(covariate_names, vars)]
 
-  cluster_name <- extract_arg_column_name(
-    match.call(expand.dots = TRUE)$cluster
-  )
   .screen_check_cluster(
     dots$cluster,
     nrow(data),
@@ -1291,7 +1290,7 @@ as_regression_frame.spicy_outcomes_screen <- function(
     fr$info$fit_stats
   })
   info$extras$outcomes_design <- if (fitted) {
-    .outcomes_fitted_design(bundle, frames)
+    .outcomes_fitted_design(bundle)
   } else {
     c(
       spicy_str("note_outcomes_separate"),
@@ -1306,6 +1305,9 @@ as_regression_frame.spicy_outcomes_screen <- function(
   # Models the user fitted: the themes of the note read each model, and
   # the title names their type when they share it.
   if (fitted) {
+    info$extras$outcomes_groups <- .outcomes_fitted_groups(bundle, frames)
+    # The covariates and strata its note names (.outcomes_fitted_design()).
+    info$extras$outcomes_vars <- names(bundle$covariates_note)
     # The pooled info starts from the first model's: the rows
     # table_regression() would bind for it (random effects, cut-points,
     # scale and error terms) are not rows of the exposure.
@@ -1386,7 +1388,10 @@ as_regression_frame.spicy_outcomes_screen <- function(
 # extras$outcomes_design, one sentence each ("One model per outcome,
 # fitted separately.", "Adjusted for age and sex.").
 build_outcomes_design_footer_block_from_frames <- function(frames) {
-  out <- lapply(frames, function(f) f$info$extras$outcomes_design)
+  out <- lapply(frames, function(f) {
+    x <- f$info$extras
+    c(x$outcomes_design, .outcomes_groups_note(x))
+  })
   out <- out[lengths(out) > 0L]
   if (length(out) == 0L) {
     return(NULL)
