@@ -1948,7 +1948,8 @@ output may still change.
   “SE 0.00”, and the note says that the model is rank-deficient.
 
 - A non-syntactic name (`revenu mensuel (CHF)`) is shown without
-  backticks, and such a factor gets its header and reference row.
+  backticks, and such a factor gets its header and reference row, in the
+  main block and in the components of a model.
 
 - Models with different reference levels of one factor share one row per
   level, and the note names each reference. A factor coded with
@@ -1963,9 +1964,10 @@ output may still change.
   model component, such as the zero-inflation part, and its reference
   levels, the non-proportional effects of an ordinal model, the random
   slopes and their grouping factor, the coefficients of an
-  [`mlogit()`](https://rdrr.io/pkg/mlogit/man/mlogit.html) model. It
-  named the rows of the main block only. A variable or a factor level
-  found only in an interaction no longer warns as unknown.
+  [`mlogit()`](https://rdrr.io/pkg/mlogit/man/mlogit.html) model, the
+  fixed effects a model absorbs, the `Groups` row of a GEE. It named the
+  rows of the main block only. A variable or a factor level found only
+  in an interaction no longer warns as unknown.
 
 - With `factor_layout = "flat"`, the rows of a model component name
   their part and write their levels as the main block does
@@ -1974,6 +1976,9 @@ output may still change.
 
 - `reference_style = "annotation"` names the reference level of every
   factor of a model component. It named that of the first one.
+
+- The note of `reference_style = "footer"` names a factor by its label
+  where the table does. It gave the name of the variable.
 
 - [`tidy()`](https://generics.r-lib.org/reference/tidy.html) gives the
   standardized rows the `test_type` of their coefficient. It was `NA`.
