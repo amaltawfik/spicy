@@ -5797,13 +5797,18 @@ validate_predictor_labels <- function(labels, call = rlang::caller_env()) {
   # thresholds in). .spicy_fixed_coef_names() knows each class.
   all_coefs <- unlist(lapply(models, .reg_coef_keys_of))
   # The variable of a term with several columns labels its block, and
-  # the variables of an interaction its rows (`.reg_interaction_labels()`),
-  # a variable without a term of its own included (`y ~ a:b`).
+  # the variables and levels of an interaction its rows
+  # (`.reg_interaction_labels()`), without a term or a row of their own
+  # included (`y ~ a:b`).
   unique(c(
     all_terms,
     all_coefs,
     names(.reg_matrix_term_vars(models)),
-    unlist(lapply(models, .reg_interaction_vars))
+    unlist(lapply(models, .reg_interaction_vars)),
+    unlist(lapply(models, function(fit) {
+      parts <- tryCatch(.reg_interaction_parts(fit), error = function(e) NULL)
+      lapply(parts, function(q) lapply(q$parts, `[[`, "key"))
+    }))
   ))
 }
 
