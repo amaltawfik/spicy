@@ -99,7 +99,9 @@
       conf.low = d$ci_low,
       conf.high = d$ci_high,
       reference = d$is_reference %in% TRUE,
-      intercept = d$is_intercept %in% TRUE,
+      # A constant alone in its group of rows, which `show_intercept` leaves
+      # in the table, is one too.
+      intercept = d$is_intercept %in% TRUE | d$factor_level %in% "(Intercept)",
       ratio = .reg_long_exponentiated(d),
       stringsAsFactors = FALSE
     )
@@ -260,9 +262,10 @@
 #'   (average marginal effects), `"rmst"` or `"risk_diff"` (differences in
 #'   restricted mean survival time or in risk). By default, the first of them
 #'   in the columns of the table.
-#' @param intercept Draw the intercept? `FALSE` by default: its scale is
-#'   rarely that of the other coefficients. `TRUE` needs a table that shows
-#'   it (`show_intercept = TRUE`).
+#' @param intercept Draw the intercept, or those of a model with several
+#'   linear predictors? `FALSE` by default: its scale is rarely that of the
+#'   other coefficients. `TRUE` needs a table that shows it
+#'   (`show_intercept = TRUE`).
 #' @param reference Draw the reference level of each factor, as a hollow
 #'   point at the null value? `TRUE` by default. A table without rows for
 #'   the reference levels (`reference_style`) has none to draw.

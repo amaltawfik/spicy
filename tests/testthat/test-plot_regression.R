@@ -982,3 +982,49 @@ test_that("the effects that differ by threshold are drawn", {
   expect_identical(trimws(plot_rows(p)), npo)
   expect_identical(nrow(drawn(p)), 4L)
 })
+
+test_that("`intercept` holds for the constant of each group of rows", {
+  skip_on_cran()
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("VGAM")
+  set.seed(3)
+  d <- data.frame(x = rnorm(200))
+  d$y <- rgamma(200, shape = 2, rate = 2 / exp(0.5 + 0.4 * d$x))
+  tab <- table_regression(VGAM::vglm(y ~ x, VGAM::gamma2(), data = d))
+  expect_true("loglink(shape):" %in% tab$Variable)
+  # A group left without a row has no header.
+  p <- ggplot2::autoplot(tab)
+  expect_identical(trimws(plot_rows(p)), c("loglink(mu)", "x"))
+  p <- ggplot2::autoplot(tab, intercept = TRUE)
+  expect_identical(
+    trimws(plot_rows(p)),
+    c("loglink(mu)", "(Intercept)", "x", "loglink(shape)", "(Intercept)")
+  )
+
+  # One constant per category, in columns or in groups of rows.
+  skip_if_not_installed("nnet")
+  fit <- nnet::multinom(education ~ age, data = plot_data(), trace = FALSE)
+  tab <- table_regression(fit)
+  expect_identical(plot_rows(ggplot2::autoplot(tab)), "age")
+  p <- ggplot2::autoplot(tab, intercept = TRUE)
+  expect_identical(plot_rows(p), c("(Intercept)", "age"))
+  expect_identical(nrow(drawn(p)), 4L)
+  skip_if_not_installed("mlogit")
+  data("Fishing", package = "mlogit", envir = environment())
+  long <- mlogit::dfidx(Fishing, varying = 2:9, shape = "wide", choice = "mode")
+  fit <- mlogit::mlogit(mode ~ price | income, data = long)
+  p <- ggplot2::autoplot(table_regression(fit))
+  expect_identical(
+    trimws(plot_rows(p)),
+    c(
+      "Alternative-invariant",
+      "price",
+      "boat",
+      "income",
+      "charter",
+      "income",
+      "pier",
+      "income"
+    )
+  )
+})

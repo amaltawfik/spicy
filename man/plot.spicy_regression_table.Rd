@@ -39,9 +39,10 @@ other argument.}
 restricted mean survival time or in risk). By default, the first of them
 in the columns of the table.}
 
-\item{intercept}{Draw the intercept? \code{FALSE} by default: its scale is
-rarely that of the other coefficients. \code{TRUE} needs a table that shows
-it (\code{show_intercept = TRUE}).}
+\item{intercept}{Draw the intercept, or those of a model with several
+linear predictors? \code{FALSE} by default: its scale is rarely that of the
+other coefficients. \code{TRUE} needs a table that shows it
+(\code{show_intercept = TRUE}).}
 
 \item{reference}{Draw the reference level of each factor, as a hollow
 point at the null value? \code{TRUE} by default. A table without rows for
