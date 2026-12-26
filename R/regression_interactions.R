@@ -545,8 +545,8 @@
       header = header,
       block = p$block
     )
-    flat <- !grouped && isFALSE(.reg_is_block(p$block))
-    paste0(if (flat) paste0(p$block, "::"), paste(txt, collapse = sep))
+    flat <- !grouped && !is.null(p$block)
+    paste0(if (flat) .reg_flat_prefix(p$block), paste(txt, collapse = sep))
   }
   out <- vapply(parts, compose, character(1), header = FALSE)
   terms <- vapply(parts, `[[`, character(1), "term")

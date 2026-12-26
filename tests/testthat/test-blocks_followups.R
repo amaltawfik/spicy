@@ -522,11 +522,52 @@ test_that("a flat table names the reference level of a component as its others",
   skip_if_not_installed("pscl")
   fit <- pscl::zeroinfl(y ~ x | g, data = fu_blocks_data())
   rows <- fu_rows(table_regression(fit, factor_layout = "flat"))
-  expect_true(all(c("g: a (ref.)", "g: b") %in% rows))
+  zi <- "Zero-inflation: "
+  expect_true(all(paste0(zi, c("g: a (ref.)", "g: b")) %in% rows))
   rows <- fu_rows(
     table_regression(fit, factor_layout = "flat", labels = c(g = "Group"))
   )
-  expect_true(all(c("Group: a (ref.)", "Group: b") %in% rows))
+  expect_true(all(paste0(zi, c("Group: a (ref.)", "Group: b")) %in% rows))
+})
+
+test_that("a flat table names the component of a row, as it has no header", {
+  skip_on_cran()
+  skip_if_not_installed("pscl")
+  skip_if_not_installed("ordinal")
+  d <- fu_blocks_data()
+  fit <- pscl::zeroinfl(y ~ x * h | z + x * h, data = d)
+  tb <- table_regression(fit, factor_layout = "flat")
+  rows <- fu_rows(tb)
+  zi <- "Zero-inflation: "
+  expect_true(all(c("(Intercept)", "x", "hv") %in% rows))
+  want <- c("(Intercept)", "z", "x", "h: u (ref.)", "h: v", "x \u00d7 h: v")
+  expect_true(all(paste0(zi, want) %in% rows))
+  expect_identical(sum(rows == "(Intercept)"), 1L)
+  # The names of the rows are those of the model.
+  expect_true("Zero-inflation::hv" %in% broom::tidy(tb)$term)
+  # The label of one row is shown as typed.
+  rows <- fu_rows(table_regression(
+    fit,
+    factor_layout = "flat",
+    labels = c(z = "Income", "Zero-inflation::x" = "Age (zeros)")
+  ))
+  expect_true(all(c("Zero-inflation: Income", "Age (zeros)") %in% rows))
+  withr::with_options(list(spicy.language = "fr"), {
+    rows <- fu_rows(table_regression(fit, factor_layout = "flat"))
+    expect_true(
+      "Inflation de z\u00e9ros\u00a0: h\u00a0: v" %in% rows
+    )
+  })
+  # The scale effects of a clm; its other blocks are read without.
+  fit <- ordinal::clm(o ~ x + h, nominal = ~g, scale = ~h, data = d)
+  rows <- fu_rows(table_regression(fit, factor_layout = "flat"))
+  expect_true(all(
+    c("hv", "Scale effects: hv", "gb @ lo | mi", "lo | mi") %in% rows
+  ))
+  rows <- fu_rows(
+    table_regression(fit, factor_layout = "flat", labels = c(h = "Sex"))
+  )
+  expect_true("Scale effects: Sex: v" %in% rows)
 })
 
 test_that("labels reach the random slopes", {

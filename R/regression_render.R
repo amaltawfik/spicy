@@ -2657,7 +2657,7 @@ format_term_label <- function(
       lvl <- .reg_component_level_display(lvl, ft, term)
       lbl <- resolve_label(term, labels)
       if (identical(lbl, term) && .reg_is_block(ft)) {
-        lbl <- lvl
+        lbl <- paste0(.reg_flat_prefix(ft), lvl)
       }
       return(paste0(lbl, ref_sep, reference_label))
     }
@@ -2687,7 +2687,12 @@ format_term_label <- function(
       lvl <- term
     }
     lvl <- .reg_component_level_display(lvl, term_row$factor_term, term)
-    return(paste0(if (isTRUE(group_factor_levels)) "  " else "", lvl))
+    pre <- if (isTRUE(group_factor_levels)) {
+      "  "
+    } else {
+      .reg_flat_prefix(term_row$factor_term)
+    }
+    return(paste0(pre, lvl))
   }
   if (!is.na(term_row$factor_term) && isTRUE(group_factor_levels)) {
     lvl <- term_row$factor_level
@@ -2757,6 +2762,28 @@ format_term_label <- function(
     return(lvl)
   }
   sub(": ", .reg_level_sep(), lvl, fixed = TRUE)
+}
+
+# What names the part of the model a row belongs to in a flat table, which
+# has no header: "Zero-inflation: " before a row of a component or of the
+# scale effects, whose names are those of the main block, "loglink(sd)::"
+# before one of a linear predictor. The rows of the other blocks
+# ("lo | mi", "\u03C3 id x", "s(x)") are read without.
+.reg_flat_prefix <- function(block) {
+  if (!.reg_is_block(block)) {
+    return(paste0(block, "::"))
+  }
+  read_alone <- c(
+    .REG_BLOCK_SMOOTH,
+    .REG_BLOCK_ERROR,
+    .REG_BLOCK_NPO,
+    .REG_BLOCK_THRESH,
+    .REG_BLOCK_RE
+  )
+  if (block %in% read_alone) {
+    return("")
+  }
+  paste0(.reg_block_label(block), .reg_level_sep())
 }
 
 # What stands between a variable and its level: ": ", in the table
@@ -3029,13 +3056,11 @@ resolve_label <- function(term, labels) {
   one <- function(frame) {
     r <- .reg_component_rows(frame)
     r <- r[has(r$name) | has(r$var), ]
-    # A flat table has no header to name the linear predictor.
-    pre <- ifelse(
-      grouped | .reg_is_block(r$parent_var),
-      "",
-      paste0(r$parent_var, "::")
-    )
-    out <- paste0(pre, text(r$name, r$var, TRUE))
+    # A flat table has no header to name the component.
+    pre <- function(block) {
+      if (grouped) "" else vapply(block, .reg_flat_prefix, character(1))
+    }
+    out <- paste0(pre(r$parent_var), text(r$name, r$var, TRUE))
     p <- .reg_phrase_rows(frame)
     phrase <- vapply(
       seq_len(nrow(p$rows)),
@@ -3049,6 +3074,7 @@ resolve_label <- function(term, labels) {
         cuts <- sub(":", spicy_str("label_interaction_sep"), x$cuts[[1L]])
         names <- paste0(text(part, var, FALSE), c(cuts, ""), collapse = "")
         paste0(
+          if (!x$alt) pre(x$parent_var),
           substr(x$label, 1L, x$at),
           names,
           substring(x$label, x$at + nchar(x$name) + 1L),
