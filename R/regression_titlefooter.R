@@ -527,6 +527,9 @@ build_regression_footer_from_frames <- function(
         each_frames,
         decimal_mark = decimal_mark
       ),
+      if (coef_note && any(c("b", "ci", "t") %in% show_columns)) {
+        build_npo_direction_footer_block_from_frames(each_frames)
+      },
       build_survival_footer_block_from_frames(
         frames,
         decimal_mark = decimal_mark,
@@ -6670,6 +6673,37 @@ isTRUE_vec <- function(x) {
 # without changing the dispatcher.
 build_nested_footer_block <- function(nested) {
   NULL
+}
+
+
+# The sign of the non-proportional effects of a clm fit, which act on the
+# thresholds: link(P(Y <= j)) = theta_j + gamma_j x - beta z. A vglm fit has
+# the same block with one sign for all its rows, which its own note gives.
+build_npo_direction_footer_block_from_frames <- function(frames) {
+  texts <- vapply(
+    frames,
+    function(f) {
+      cf <- f$coefs
+      v <- cf$parent_var[cf$estimate_type %in% "B" & !is.na(cf$estimate)]
+      if (!identical(f$info$class, "clm") || !any(v %in% .REG_BLOCK_NPO)) {
+        return(NA_character_)
+      }
+      # Every predictor can be in `nominal =`: no other row to compare with.
+      spicy_str(
+        if (all(.reg_is_block(v))) {
+          "note_npo_direction_alone"
+        } else {
+          "note_npo_direction"
+        }
+      )
+    },
+    character(1)
+  )
+  idx <- which(!is.na(texts))
+  if (length(idx) == 0L) {
+    return(NULL)
+  }
+  .note_lines_by_model(frames, idx, texts[idx])
 }
 
 

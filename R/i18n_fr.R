@@ -251,6 +251,8 @@
   note_scale_log_cumhazard = "\u00E9chelle du log-risque cumul\u00E9",
   note_scale_link = "\u00E9chelle du lien",
   note_thresholds_compact = "%s\u00A0: %s.",
+  note_npo_direction = "Les effets non proportionnels portent sur les seuils\u00A0: un effet positif rend les cat\u00E9gories inf\u00E9rieures plus probables, l\u00E0 o\u00F9 un coefficient positif des autres lignes rend les cat\u00E9gories sup\u00E9rieures plus probables.",
+  note_npo_direction_alone = "Les effets non proportionnels portent sur les seuils\u00A0: un effet positif rend les cat\u00E9gories inf\u00E9rieures plus probables.",
   note_scale_effects_gloss = "%s\u00A0: effets des covariables sur le logarithme de l'\u00E9cart-type de la r\u00E9ponse latente",
   note_scale_effects_not_exp = " (\u00E9chelle logarithmique, non exponenti\u00E9s\u00A0: leur exponentielle est un rapport d'\u00E9carts-types latents, pas un rapport de cotes)",
   note_error_terms_gloss = "%s\u00A0: %s.",

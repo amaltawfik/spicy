@@ -505,6 +505,11 @@
   note_scale_link = "link scale",
   # Two holes: the block caption, then the rendered cut-point list.
   note_thresholds_compact = "%s: %s.",
+  # The sign of the effects a clm() fit puts on its thresholds
+  # (`nominal =`), the reverse of that of its other coefficients; then the
+  # same for a model that has no other coefficient.
+  note_npo_direction = "Non-proportional effects act on the thresholds: a positive one makes the lower categories more likely, where a positive coefficient of the other rows makes the higher ones more likely.",
+  note_npo_direction_alone = "Non-proportional effects act on the thresholds: a positive one makes the lower categories more likely.",
   note_scale_effects_gloss = "%s: covariate effects on the log standard deviation of the latent response",
   # Appended to the gloss above under exponentiate, hence the leading
   # space.

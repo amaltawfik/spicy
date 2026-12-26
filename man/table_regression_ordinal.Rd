@@ -171,8 +171,11 @@ SE, CI and p like the predictor rows (\code{show_thresholds}). They are
 reported on the log-odds scale and never exponentiated.
 
 \strong{Non-proportional effects.} The terms of a \code{clm} fit given in
-\verb{nominal =} (partial proportional odds) render as a \verb{Non-proportional effects} block, one coefficient per cut-point. The covariate effects of
-\verb{scale =} render as a \verb{Scale effects} block (\code{show_components}).
+\verb{nominal =} (partial proportional odds) render as a \verb{Non-proportional effects} block, one coefficient per cut-point. They act on the
+thresholds: a positive one makes the lower categories more likely, where
+a positive coefficient of the other predictors makes the higher ones more
+likely. The note says so. The covariate effects of \verb{scale =} render as a
+\verb{Scale effects} block (\code{show_components}).
 
 \strong{AME.} Per category: the marginal effect of the predictor on each
 \eqn{P(Y = k)}{P(Y = k)}, for \code{polr} and \code{clm} fits and an ordinal

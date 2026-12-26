@@ -133,3 +133,86 @@ test_that("the Non-proportional effects block sorts below every predictor", {
   expect_true(all(judge_rows < np_head))
   expect_true(np_head < thr_head)
 })
+
+
+test_that("the note gives the sign of the non-proportional effects", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  data(wine, package = "ordinal", envir = environment())
+  note <- function(...) attr(table_regression(...), "note")
+  sentence <- paste(
+    "Non-proportional effects act on the thresholds: a positive one makes",
+    "the lower categories more likely, where a positive coefficient of the",
+    "other rows makes the higher ones more likely."
+  )
+  # What the sentence says, on the predicted probabilities, for each link:
+  # with every effect of `contact` negative and that of `temp` positive, both
+  # move the response to the higher categories.
+  new <- data.frame(
+    temp = factor(c("cold", "warm", "cold"), levels(wine$temp)),
+    contact = factor(c("no", "no", "yes"), levels(wine$contact))
+  )
+  for (link in c("logit", "probit", "cloglog", "loglog", "cauchit")) {
+    fit <- ordinal::clm(
+      rating ~ temp,
+      nominal = ~contact,
+      data = wine,
+      link = link
+    )
+    expect_gt(fit$beta[["tempwarm"]], 0)
+    expect_true(all(fit$alpha.mat["contactyes", ] < 0))
+    cum <- predict(fit, newdata = new, type = "cum.prob")$cprob1[, 1:4]
+    expect_true(all(cum[2L, ] < cum[1L, ]))
+    expect_true(all(cum[3L, ] < cum[1L, ]))
+    expect_match(note(fit), sentence, fixed = TRUE)
+  }
+  fit <- ppo_fit()
+  expect_match(note(fit, exponentiate = TRUE), sentence, fixed = TRUE)
+  # Said of its model only, and not where no coefficient is shown.
+  po <- ordinal::clm(rating ~ temp + contact, data = wine)
+  expect_no_match(note(po), "act on the thresholds", fixed = TRUE)
+  expect_match(
+    note(list(po, fit)),
+    "Model 2: non-proportional effects act on the thresholds",
+    fixed = TRUE
+  )
+  expect_no_match(
+    note(fit, show_columns = "p"),
+    "act on the thresholds",
+    fixed = TRUE
+  )
+  # No other coefficient to compare with.
+  all_np <- ordinal::clm(rating ~ 1, nominal = ~contact, data = wine)
+  expect_match(
+    note(all_np),
+    "a positive one makes the lower categories more likely.",
+    fixed = TRUE
+  )
+  withr::with_options(list(spicy.language = "fr"), {
+    expect_match(
+      note(fit),
+      paste0(
+        "Les effets non proportionnels portent sur les seuils\u00A0: un effet ",
+        "positif rend les cat\u00E9gories inf\u00E9rieures plus probables, ",
+        "l\u00E0 o\u00F9 un coefficient positif des autres lignes rend les ",
+        "cat\u00E9gories sup\u00E9rieures plus probables."
+      ),
+      fixed = TRUE
+    )
+  })
+})
+
+test_that("a non-parallel vglm fit keeps its own sentence on the sign", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  skip_if_not_installed("VGAM")
+  data(wine, package = "ordinal", envir = environment())
+  fit <- VGAM::vglm(
+    rating ~ temp + contact,
+    VGAM::cumulative(parallel = FALSE ~ contact),
+    data = wine
+  )
+  tab <- table_regression(fit)
+  expect_true("Non-proportional effects:" %in% tab$Variable)
+  expect_no_match(attr(tab, "note"), "act on the thresholds", fixed = TRUE)
+})
