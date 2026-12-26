@@ -69,7 +69,8 @@ test_that("every df cell parses to known tokens and conditions", {
       "ols",
       "Glm",
       "polr",
-      "multinom"
+      "multinom",
+      "clm"
     )
   )
 })
@@ -364,4 +365,31 @@ test_that("the refusals of the df sweep keep their text and class", {
 test_that("the refusals of the df sweep keep their text and class: Stan", {
   .skip_unless_local_stan()
   .refusal_snapshot("df", .refusal_ids(stan = TRUE))
+})
+
+test_that("a clm is tested on n less its parameters, thresholds counted", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  wine <- ordinal::wine
+  fit <- ordinal::clm(rating ~ temp + contact, data = wine)
+  td <- broom::tidy(table_regression(
+    fit,
+    df = "residual",
+    show_columns = c("b", "ci", "p")
+  ))
+  td <- td[td$term %in% c("tempwarm", "contactyes"), ]
+  z <- coef(summary(fit))[td$term, ]
+  # 72 ratings less 4 thresholds and 2 slopes.
+  expect_identical(nrow(td), 2L)
+  expect_equal(td$df, c(66, 66))
+  expect_equal(
+    td$p.value,
+    unname(2 * pt(-abs(z[, "z value"]), 66)),
+    tolerance = 1e-10
+  )
+  expect_equal(
+    td$conf.low,
+    unname(z[, "Estimate"] - qt(.975, 66) * z[, "Std. Error"]),
+    tolerance = 1e-10
+  )
 })

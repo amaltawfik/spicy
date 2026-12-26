@@ -569,7 +569,7 @@
   mmrm = .REG_DF_OWN,
   geeglm = "Inf, number, clusters (fit by clusters)",
   polr = .REG_DF_OPEN,
-  clm = .REG_DF_NO_RESIDUAL,
+  clm = .REG_DF_OPEN,
   clmm = .REG_DF_NUMBER,
   multinom = .REG_DF_OPEN,
   mblogit = .REG_DF_NUMBER,

@@ -458,15 +458,6 @@
         `df = "residual"` with vcov = "CR1": betareg
       ----
       error: spicy_unsupported, spicy_error
-        `df = "residual"` is not available for this model class (`clm`).
-        i This class has no residual df to test on: give the df as a number.
-        i `table_regression_models()` lists the values of `df` each class takes.
-        i Leave `df` at NULL for this model (in a list, NULL in its place).
-      Received by 4:
-        `df = "residual"`: clm, clm_nominal, clm_scale
-        `df = "residual"` with vcov = "CR1": clm
-      ----
-      error: spicy_unsupported, spicy_error
         `df = "residual"` is not available for this model class (`clmm`).
         i This class has no residual df to test on: give the df as a number.
         i `table_regression_models()` lists the values of `df` each class takes.
