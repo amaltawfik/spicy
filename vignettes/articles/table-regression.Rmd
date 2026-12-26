@@ -1320,16 +1320,35 @@ pkgdown_dark_gt(
 intervals, in the order and with the labels of the table. The numbers
 come from the table, so `keep`, `labels`, `vcov` or `exponentiate` hold
 for the plot too. Odds ratios are drawn on a logarithmic axis, around a
-line at 1, and the hollow points are the reference levels:
+line at 1, and the hollow points are the reference levels. With
+`values = TRUE`, the columns of the table are printed beside the plot:
 
-```{r coefficient-plot, eval = requireNamespace("ggplot2", quietly = TRUE), fig.width = 7, fig.height = 4, fig.alt = "Odds ratios of smoking with their 95% confidence intervals, one row per coefficient, on a logarithmic axis with a line at 1."}
+```{r coefficient-plot, eval = requireNamespace("ggplot2", quietly = TRUE), fig.width = 7, fig.height = 2.6, fig.alt = "Odds ratios of smoking with their 95% confidence intervals, one row per coefficient, on a logarithmic axis with a line at 1, and the numbers in columns to the right."}
 logit <- glm(smoking ~ sex + age + education, data = sh, family = binomial)
-plot(table_regression(logit, exponentiate = TRUE))
+odds <- table_regression(
+  logit,
+  exponentiate = TRUE,
+  show_columns = c("b", "ci", "p")
+)
+plot(odds, values = TRUE)
 ```
 
-`autoplot()` returns the same plot as a ggplot object, to which ggplot2
-layers, scales and themes can be added. Several models are drawn side by
-side, or in one panel each when their measures differ (see
+Several models are drawn on the same rows, their symbols in the header:
+
+```{r coefficient-plot-models, eval = requireNamespace("ggplot2", quietly = TRUE), fig.width = 7, fig.height = 2.9, fig.alt = "Odds ratios of smoking in two models, Crude and Adjusted, one under the other on each row, told apart by color and shape."}
+crude <- glm(smoking ~ education, data = sh, family = binomial)
+plot(
+  table_regression(
+    list(Crude = crude, Adjusted = logit),
+    exponentiate = TRUE
+  )
+)
+```
+
+`models = "panels"` gives each model its panel, as models with different
+measures always have. `autoplot()` returns the same plot as a ggplot
+object, for `labs()`, `theme()` or `ggsave()`. Its attribute
+`"spicy_size"` suggests the size of the figure (see
 [`?plot.spicy_regression_table`](../reference/plot.spicy_regression_table.html)).
 
 ## broom integration
