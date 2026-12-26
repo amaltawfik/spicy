@@ -899,3 +899,25 @@ test_that("snapshot: clmm table, default and exponentiated", {
   expect_snapshot(cat(.snap_text(table_regression(fit))))
   expect_snapshot(cat(.snap_text(table_regression(fit, exponentiate = TRUE))))
 })
+
+test_that("a clm with all its predictors in `nominal =` keeps their effects", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  data("wine", package = "ordinal", envir = environment())
+  fit <- ordinal::clm(rating ~ 1, nominal = ~contact, data = wine)
+  long <- table_regression(fit, output = "long")
+  own <- long[long$factor_term %in% "Non-proportional effects", ]
+  expect_identical(nrow(own), 4L)
+  expect_equal(
+    own$estimate,
+    unname(coef(fit)[own$term]),
+    tolerance = 1e-10
+  )
+  expect_true("Non-proportional effects:" %in% table_regression(fit)$Variable)
+  # Without a predictor, the thresholds are alone.
+  long <- table_regression(
+    ordinal::clm(rating ~ 1, data = wine),
+    output = "long"
+  )
+  expect_identical(unique(long$factor_term), "Thresholds")
+})

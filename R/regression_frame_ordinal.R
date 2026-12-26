@@ -882,7 +882,8 @@ as_regression_frame.clmm <- function(
 .clm_coefs <- function(fit, ci_level, ci_method = "wald") {
   beta <- fit$beta
   if (is.null(beta) || length(beta) == 0L) {
-    return(.empty_coefs_frame())
+    # Every predictor can be in `nominal =`: its effects are then all there is.
+    return(.ordinal_nonprop_rows(fit, ci_level) %||% .empty_coefs_frame())
   }
   V_full <- as.matrix(stats::vcov(fit))
   nm <- names(beta)
