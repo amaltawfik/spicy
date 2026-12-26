@@ -251,6 +251,11 @@
 #' `"spicy_size"` of the result suggests a `width` and a `height` in inches,
 #' for [ggplot2::ggsave()] or the options of a chunk.
 #'
+#' Save a PDF with [grDevices::cairo_pdf()], as in
+#' `ggsave("plot.pdf", p, device = cairo_pdf)`: it embeds the fonts, whereas
+#' `pdf()` can replace, with a warning, characters such as the dash of the
+#' reference levels or a Greek letter.
+#'
 #' The result is a ggplot. `labs()` sets the titles, that of the axis
 #' included. `scale_colour_manual()` and `scale_shape_manual()` change the
 #' estimates and the symbols of the header. `theme()` changes the titles and

@@ -131,6 +131,11 @@ rest, so that a narrow figure leaves it little room. The attribute
 \code{"spicy_size"} of the result suggests a \code{width} and a \code{height} in inches,
 for \code{\link[ggplot2:ggsave]{ggplot2::ggsave()}} or the options of a chunk.
 
+Save a PDF with \code{\link[grDevices:cairo_pdf]{grDevices::cairo_pdf()}}, as in
+\code{ggsave("plot.pdf", p, device = cairo_pdf)}: it embeds the fonts, whereas
+\code{pdf()} can replace, with a warning, characters such as the dash of the
+reference levels or a Greek letter.
+
 The result is a ggplot. \code{labs()} sets the titles, that of the axis
 included. \code{scale_colour_manual()} and \code{scale_shape_manual()} change the
 estimates and the symbols of the header. \code{theme()} changes the titles and
