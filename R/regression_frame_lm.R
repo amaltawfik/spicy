@@ -234,7 +234,7 @@ as_regression_frame.glm <- function(fit, ...) {
     ci_lower = as.numeric(legacy_coefs$ci_low),
     ci_upper = as.numeric(legacy_coefs$ci_high),
     # Per-row test_type: "t" for lm, "t" or "z" for glm as its summary()
-    # reports, on the B and AME rows; NA for reference, singular, beta
+    # reports, on the B, beta and AME rows; NA for reference, singular
     # and partial rows. Read by broom::tidy.spicy_regression_table and
     # downstream consumers; preserved as a string column.
     test_type = as.character(legacy_coefs$test_type),

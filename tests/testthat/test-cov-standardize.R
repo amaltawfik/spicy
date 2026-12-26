@@ -473,3 +473,25 @@ test_that("the betas of an lm with an aliased predictor keep their own SE", {
     }
   }
 })
+
+test_that("tidy() gives a beta row the test of its B row", {
+  skip_on_cran()
+  fit <- lm(mpg ~ wt + hp, data = mtcars)
+  test_of <- function(...) {
+    td <- broom::tidy(table_regression(fit, standardized = "posthoc", ...))
+    b <- td[td$estimate_type == "B" & td$term != "(Intercept)", ]
+    beta <- td[td$estimate_type == "beta", ]
+    expect_identical(beta$term, b$term)
+    expect_identical(beta$test_type, b$test_type)
+    unique(beta$test_type)
+  }
+  expect_identical(test_of(), "t")
+  expect_identical(test_of(vcov = "HC3"), "t")
+  set.seed(1)
+  expect_identical(test_of(vcov = "bootstrap", boot_n = 50), "z")
+  # A beta without a value has no test.
+  fr <- as_regression_frame(fit, standardized = "posthoc")
+  beta <- fr$coefs[fr$coefs$estimate_type == "beta", ]
+  expect_true("(Intercept)" %in% beta$term)
+  expect_true(is.na(beta$test_type[beta$term == "(Intercept)"]))
+})

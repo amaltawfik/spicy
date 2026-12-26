@@ -350,6 +350,10 @@ extract_lm_phase1 <- function(
     )
     standardized_used <- attr(beta_rows, "used_method") %||% standardized
     standardized_outcome <- attr(beta_rows, "standardized_outcome")
+    # The test of a beta is that of its coefficient.
+    b_test <- coefs_B$test_type[match(beta_rows$term, coefs_B$term)]
+    beta_rows$test_type[!is.na(beta_rows$statistic)] <-
+      b_test[!is.na(beta_rows$statistic)]
     coefs_long <- rbind(coefs_long, beta_rows)
   }
 

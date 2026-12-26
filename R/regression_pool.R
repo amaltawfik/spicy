@@ -368,12 +368,7 @@
   between <- apply(q, 1L, stats::var)
   total <- within + (1 + 1 / m) * between
   lambda <- (1 + 1 / m) * between / total
-  # The beta rows of an lm or a glm give their df without a test type.
-  df_com <- ifelse(
-    out$test_type %in% "t" | is.na(out$test_type),
-    rowMeans(get("df")),
-    Inf
-  )
+  df_com <- ifelse(out$test_type %in% "t", rowMeans(get("df")), Inf)
   df <- .mi_df(m, lambda, df_com)
   # Without an estimate or a standard error there is no test.
   off <- !is.finite(total) | !is.finite(rowMeans(q)) | total <= 0
