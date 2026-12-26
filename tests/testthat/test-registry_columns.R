@@ -188,6 +188,9 @@ rc_is_ml <- function(fit) {
 rc_conditions <- list(
   "binomial" = rc_binomial,
   "estimated dispersion" = rc_dispersion,
+  "estimated dispersion, maximum likelihood" = function(fit) {
+    rc_is_ml(fit) && rc_dispersion(fit)
+  },
   "fixed dispersion" = function(fit) !rc_dispersion(fit),
   "estimated dispersion, or vcov CR0 to CR3" = rc_dispersion,
   "vcov CR0 to CR3" = function(fit) FALSE,

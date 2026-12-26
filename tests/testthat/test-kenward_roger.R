@@ -423,7 +423,7 @@ test_that("a Kenward-Roger F that fails leaves its cell empty, with a warning", 
   )
   expect_warning(
     td <- kr_tidy(fit, show_columns = c("b", "partial_f")),
-    "The partial F of `a` is not computed: its Kenward-Roger F",
+    "The partial F of `a` in the model is not computed: its Kenward-Roger F",
     fixed = TRUE,
     class = "spicy_undefined_stat"
   )

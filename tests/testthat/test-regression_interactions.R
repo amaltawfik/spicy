@@ -551,7 +551,7 @@ test_that("each class heads its interaction with a factor", {
   )
 })
 
-test_that("haven labels name the parts; rms splines and selection keep their names", {
+test_that("haven labels name the parts; rms splines and selection have their block", {
   skip_on_cran()
   skip_if_not_installed("haven")
   skip_if_not_installed("rms")
@@ -606,8 +606,10 @@ test_that("haven labels name the parts; rms splines and selection keep their nam
     class = "spicy_nonconvergence"
   )
   out <- .ix_rows(tab)
-  expect_true("x:gb" %in% out)
-  expect_false(any(grepl("\u00D7", out, fixed = TRUE)))
+  at <- match(paste0(.ix("x", "g"), ":"), out)
+  expect_false(is.na(at))
+  expect_identical(out[at + 1L], .ix("x", "b"))
+  expect_false("x:gb" %in% out)
 })
 
 test_that("the block terms do not depend on the names of the list of models", {

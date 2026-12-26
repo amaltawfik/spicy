@@ -2920,7 +2920,7 @@ test_that("lm standardize: t-statistic invariant under linear rescaling", {
   }
 })
 
-test_that("lm standardize: CR* yields t-distribution inference with df.residual", {
+test_that("lm standardize: CR* tests the beta on the Satterthwaite df of its B row", {
   set.seed(1)
   n <- 100L
   d <- data.frame(
@@ -2936,8 +2936,11 @@ test_that("lm standardize: CR* yields t-distribution inference with df.residual"
     standardized = "posthoc"
   ))
   beta_rows <- td[td$estimate_type == "beta" & td$term == "x", ]
+  b_rows <- td[td$estimate_type == "B" & td$term == "x", ]
   expect_true(is.finite(beta_rows$df))
-  expect_equal(beta_rows$df, df.residual(fit))
+  expect_lt(beta_rows$df, 10)
+  expect_equal(beta_rows$df, b_rows$df)
+  expect_equal(beta_rows$p.value, b_rows$p.value)
 })
 
 test_that("lm standardize: refit fallback when formula has factor() wrapper", {
