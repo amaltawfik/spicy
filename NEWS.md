@@ -3,8 +3,9 @@
 This release adds five functions: `table_battery()` and
 `table_battery_svy()` for a battery of items rated on one scale,
 `table_outcome_svy()`, `table_regression_outcomes()` for one exposure
-across several outcomes, and `table_stack()` to stack tables as panels. `table_regression()` supports Firth logistic regression and models
-fitted on multiply imputed data, and gains a coefficient plot, a VIF
+across several outcomes, and `table_stack()` to stack tables as panels. `table_regression()` supports Firth logistic regression, the models of
+`VGAM::vglm()`, and models fitted on multiply imputed data, and gains a
+coefficient plot, a VIF
 column, and Kenward-Roger inference for `lmer()` models. Word
 and Excel outputs can add a table to an existing file. Some numbers
 change: `table_categorical_svy()` computes its percentages on the
@@ -684,6 +685,19 @@ output may still change.
 * `table_regression()` supports the multinomial logit models of
   `mclogit::mblogit()` without random effects, with the table of
   `nnet::multinom()`.
+
+* `table_regression()` supports the vector generalized linear models of
+  `VGAM::vglm()`. The ordinal families (`cumulative()`, `propodds()`,
+  `acat()`, `cratio()`, `sratio()`), `multinomial()`, the count and
+  binomial families (`poissonff()`, `negbinomial()`, `pospoisson()`,
+  `posnegbinomial()`, `binomialff()`, `betabinomial()`), and `tobit()`
+  take the table of their model. Any other family shows its rows grouped
+  by linear predictor. The note of an ordinal model says which
+  categories a positive coefficient makes more likely,
+  `ci_method = "profile"` gives profile-likelihood intervals, and
+  `nested = TRUE` compares models by likelihood ratio. A `VGAM::vgam()`
+  model with `sm.os()` or `sm.ps()` terms is supported as well. Robust
+  variances, AME, and standardized coefficients are refused.
 
 * `table_regression()` gains `partial_type`: `"III"` tests each term
   with every other term in the model, interactions included. The default
