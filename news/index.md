@@ -1960,16 +1960,23 @@ output may still change.
   term (`"age:wc"`). A name that matches nothing warns.
 
 - `labels` names a variable in every block of the table: the rows of a
-  model component, such as the zero-inflation part, and the
-  non-proportional effects of an ordinal model. It named the rows of the
-  main block only.
+  model component, such as the zero-inflation part, the non-proportional
+  effects of an ordinal model, the random slopes and the coefficients of
+  an [`mlogit()`](https://rdrr.io/pkg/mlogit/man/mlogit.html) model. It
+  named the rows of the main block only. A variable found only in an
+  interaction of a component no longer warns as unknown.
 
-- With `factor_layout = "flat"`, the reference level of a factor in a
-  model component is named as its other levels. Its name ran into that
-  of the component.
+- With `factor_layout = "flat"`, the rows of a model component name
+  their part (`Zero-inflation: (Intercept)`). They read as rows of the
+  main block, and the name of a reference level ran into that of the
+  component.
 
 - [`tidy()`](https://generics.r-lib.org/reference/tidy.html) gives the
   standardized rows the `test_type` of their coefficient. It was `NA`.
+
+- With `exponentiate = TRUE`, the column of the standardized
+  coefficients is headed `exp(β)`. It holds exponentiated values and was
+  headed `β`. The column of `output = "data.frame"` is renamed too.
 
 - A transformed term such as `I(x^2)` takes one row in a table of an
   [`lm()`](https://rdrr.io/r/stats/lm.html) and a `brm()` model. Each
@@ -2070,7 +2077,9 @@ output may still change.
 
 - Under `ci_method = "profile"`, the note of an ordinal model names the
   rows that keep a Wald interval: the thresholds, and the
-  non-proportional and scale effects of a `clm()` model.
+  non-proportional and scale effects of a `clm()` model. When
+  [`confint()`](https://rdrr.io/r/stats/confint.html) fails and the
+  intervals fall back to Wald, the note says Wald.
 
 - A [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html), `clm()`, or
   `clmm()` model whose weights sum to its number of rows shows that

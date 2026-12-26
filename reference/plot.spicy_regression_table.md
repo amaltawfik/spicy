@@ -174,6 +174,9 @@ inches, for
 [`ggplot2::ggsave()`](https://ggplot2.tidyverse.org/reference/ggsave.html)
 or the options of a chunk.
 
+An interval narrower than its point is hidden behind it. `values = TRUE`
+prints its limits.
+
 Save a PDF with
 [`grDevices::cairo_pdf()`](https://rdrr.io/r/grDevices/cairo.html), as
 in `ggsave("plot.pdf", p, device = cairo_pdf)`: it embeds the fonts,
@@ -196,6 +199,11 @@ does not reach them. The axis is set by `xlim` and `breaks`, not by
 [`scale_x_continuous()`](https://ggplot2.tidyverse.org/reference/scale_continuous.html)
 or
 [`coord_cartesian()`](https://ggplot2.tidyverse.org/reference/coord_cartesian.html).
+A complete theme such as
+[`theme_bw()`](https://ggplot2.tidyverse.org/reference/ggtheme.html)
+replaces the layout of the plot: it frames the panels and covers the
+rules between the variables. Change single settings with
+[`theme()`](https://ggplot2.tidyverse.org/reference/theme.html).
 
 The colors of the models are a near-black, then those of Okabe and Ito,
 which color-blind readers can tell apart.

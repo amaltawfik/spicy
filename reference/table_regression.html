@@ -361,6 +361,8 @@ model: <code>exponentiate = c(FALSE, TRUE)</code> shows the coefficients of the
 first model and the odds ratios of the second.
 <code><a href="table_regression_uv.html">table_regression_uv()</a></code> and <code><a href="table_regression_outcomes.html">table_regression_outcomes()</a></code> take a single
 value. The statistic and the p-value stay on the scale of the link.
+The standardized coefficients are exponentiated too, and their header
+says so, except those of a Bayesian model.
 What a model shows is on its family page (see
 <a href="#sec-pages-by-model-family">Pages by model family</a>)
 and in <code><a href="table_regression_models.html">table_regression_models()</a></code>. See
@@ -839,7 +841,7 @@ coefficient names (<code>"(Intercept)"</code>, <code>"sexMale"</code>). A name l
 rows of its variable or coefficient in every part of the table: the
 main block, the components (<code>Zero-inflation</code>, <code>Precision</code>), the
 non-proportional effects of an ordinal model, the linear predictors of
-a <code>vglm()</code> fit. The name <code>tidy()</code> gives a row of these parts
+a <code>vglm()</code> fit, the random slopes, the smooth terms. The name <code>tidy()</code> gives a row of these parts
 (<code>"Zero-inflation::sexMale"</code>) labels that row alone, and wins.
 A name that matches nothing in the table warns (class
 <code>spicy_unknown_name</code>), with the list of its terms, and is left out, so

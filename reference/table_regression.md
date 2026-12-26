@@ -292,8 +292,10 @@ table_regression(
   and
   [`table_regression_outcomes()`](https://amaltawfik.github.io/spicy/reference/table_regression_outcomes.md)
   take a single value. The statistic and the p-value stay on the scale
-  of the link. What a model shows is on its family page (see [Pages by
-  model family](#sec-pages-by-model-family)) and in
+  of the link. The standardized coefficients are exponentiated too, and
+  their header says so, except those of a Bayesian model. What a model
+  shows is on its family page (see [Pages by model
+  family](#sec-pages-by-model-family)) and in
   [`table_regression_models()`](https://amaltawfik.github.io/spicy/reference/table_regression_models.md).
   See [Exponentiated coefficients](#sec-exponentiated-coefficients).
 
@@ -857,12 +859,12 @@ table_regression(
   (`"(Intercept)"`, `"sexMale"`). A name labels the rows of its variable
   or coefficient in every part of the table: the main block, the
   components (`Zero-inflation`, `Precision`), the non-proportional
-  effects of an ordinal model, the linear predictors of a `vglm()` fit.
-  The name `tidy()` gives a row of these parts
-  (`"Zero-inflation::sexMale"`) labels that row alone, and wins. A name
-  that matches nothing in the table warns (class `spicy_unknown_name`),
-  with the list of its terms, and is left out, so one vector can still
-  serve every table of a project. See [Names of the
+  effects of an ordinal model, the linear predictors of a `vglm()` fit,
+  the random slopes, the smooth terms. The name `tidy()` gives a row of
+  these parts (`"Zero-inflation::sexMale"`) labels that row alone, and
+  wins. A name that matches nothing in the table warns (class
+  `spicy_unknown_name`), with the list of its terms, and is left out, so
+  one vector can still serve every table of a project. See [Names of the
   terms](#sec-names-of-the-terms) and [Interaction
   rows](#sec-interaction-rows).
 

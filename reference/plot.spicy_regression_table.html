@@ -245,6 +245,8 @@ The columns of text are as wide as their text and the plot takes the
 rest, so that a narrow figure leaves it little room. The attribute
 <code>"spicy_size"</code> of the result suggests a <code>width</code> and a <code>height</code> in inches,
 for <code><a href="https://ggplot2.tidyverse.org/reference/ggsave.html" class="external-link">ggplot2::ggsave()</a></code> or the options of a chunk.</p>
+<p>An interval narrower than its point is hidden behind it. <code>values = TRUE</code>
+prints its limits.</p>
 <p>Save a PDF with <code><a href="https://rdrr.io/r/grDevices/cairo.html" class="external-link">grDevices::cairo_pdf()</a></code>, as in
 <code>ggsave("plot.pdf", p, device = cairo_pdf)</code>: it embeds the fonts, whereas
 <code><a href="https://rdrr.io/r/grDevices/pdf.html" class="external-link">pdf()</a></code> can replace, with a warning, characters such as the dash of the
@@ -256,7 +258,9 @@ the ticks. <code>theme(geom = element_geom(family = ))</code> gives the font of 
 labels and of the values. These are drawn inside the figure: they are not
 the text of an axis, and <code>theme(axis.text.y = )</code> does not reach them. The
 axis is set by <code>xlim</code> and <code>breaks</code>, not by <code><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_continuous()</a></code> or
-<code><a href="https://ggplot2.tidyverse.org/reference/coord_cartesian.html" class="external-link">coord_cartesian()</a></code>.</p>
+<code><a href="https://ggplot2.tidyverse.org/reference/coord_cartesian.html" class="external-link">coord_cartesian()</a></code>. A complete theme such as <code><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_bw()</a></code> replaces the
+layout of the plot: it frames the panels and covers the rules between the
+variables. Change single settings with <code><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme()</a></code>.</p>
 <p>The colors of the models are a near-black, then those of Okabe and Ito,
 which color-blind readers can tell apart.</p>
     </div>
