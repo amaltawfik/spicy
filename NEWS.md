@@ -1472,6 +1472,21 @@ output may still change.
   coefficient would have (`sexMale = "Men"`) and an interaction by its
   term (`"age:wc"`). A name that matches nothing warns.
 
+* `labels` names a variable in every block of the table: the rows of a
+  model component, such as the zero-inflation part, and the
+  non-proportional effects of an ordinal model. It named the rows of
+  the main block only.
+
+* With `factor_layout = "flat"`, the reference level of a factor in a
+  model component is named as its other levels. Its name ran into that
+  of the component.
+
+* `tidy()` gives the standardized rows the `test_type` of their
+  coefficient. It was `NA`.
+
+* A transformed term such as `I(x^2)` takes one row in a table of an
+  `lm()` and a `brm()` model. Each model had its own row.
+
 * A zero-inflated and a hurdle model in one table show each zero part in
   its own block, where both were printed under both.
 
@@ -1535,6 +1550,17 @@ output may still change.
 * A `clm()` model with `scale` or `nominal` terms that refuses a `vcov`
   gives the reason of that value. Every refusal named the missing
   sandwich estimator.
+
+* A `clm()` model with every predictor in `nominal` shows its
+  non-proportional effects. The table had no coefficient row.
+
+* The note of a `clm()` model with `nominal` terms says how to read its
+  non-proportional effects: they act on the thresholds, and a positive
+  one makes the lower categories more likely.
+
+* Under `ci_method = "profile"`, the note of an ordinal model names the
+  rows that keep a Wald interval: the thresholds, and the
+  non-proportional and scale effects of a `clm()` model.
 
 * A `polr()`, `clm()`, or `clmm()` model whose weights sum to its number
   of rows shows that number as its n. When the sum fell short by a
