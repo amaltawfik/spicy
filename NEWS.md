@@ -560,9 +560,12 @@ output may still change.
 
 * `table_regression()` pools a model fitted on multiply imputed data.
   Give it what `with()` returns on the imputed data sets of mice or
-  mitml. Estimates, robust standard errors, and AME are combined by
-  Rubin's rules, with Barnard-Rubin degrees of freedom, and
-  `"partial_f"` gives the pooled Wald test of each term. Pooled:
+  mitml. Estimates, robust standard errors, AME, and standardized
+  coefficients are combined by Rubin's rules, with Barnard-Rubin
+  degrees of freedom. `"partial_f"` gives the pooled Wald test of each
+  term, and `nested = TRUE` that of the coefficients each model adds.
+  The R² of an `lm()` is pooled after standardization in each data set,
+  and a `coxph()` model pools its RMST and risk differences. Pooled:
   `lm()`, `glm()`, `glm.nb()`, `polr()`, `multinom()`, `coxph()`,
   `lmer()`, and `glmer()` models. The note says how many data sets were
   pooled.
