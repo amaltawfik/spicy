@@ -781,8 +781,8 @@
   # glmrob fit also gives in the space of the covariates.
   note_robust_estimator = "Estimator: %s.",
   # A vglm fit. The family, then the name of the one linear predictor.
-  note_vglm_predictors = "Fitted with the %s family of VGAM. The rows are grouped by linear predictor, under the names VGAM gives them.",
-  note_vglm_predictor = "Fitted with the %s family of VGAM. Its linear predictor, as VGAM names it, is %s.",
+  note_vglm_predictors = "Family: %s. The rows are grouped by linear predictor.",
+  note_vglm_predictor = "Family: %s. Linear predictor: %s.",
   note_vglm_not_exp = "The coefficients of %s stay on the scale of their linear predictor.",
   note_vglm_intercepts_gloss = "%s: the intercepts, one per pair of adjacent categories",
   # The scale, then the probability of an ordinal model.

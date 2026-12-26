@@ -203,14 +203,14 @@ test_that("each linear predictor has its rows, under the name VGAM gives it", {
   shown <- vg_stub(tbl)
   expect_true(all(c("mean:", "loglink(sd):") %in% shown))
   expect_lt(match("mean:", shown), match("loglink(sd):", shown))
-  expect_match(vg_note(tbl), "Fitted with the uninormal family of VGAM.")
+  expect_match(vg_note(tbl), "Family: uninormal.", fixed = TRUE)
   expect_match(vg_note(tbl), "grouped by linear predictor", fixed = TRUE)
 
   # One linear predictor: no group, and the note names it.
   one <- table_regression(vg_fit("exponential"))
   expect_match(
     vg_note(one),
-    "Its linear predictor, as VGAM names it, is loglink(rate)",
+    "Linear predictor: loglink(rate).",
     fixed = TRUE
   )
   expect_true("x" %in% broom::tidy(one)$term)
@@ -1157,6 +1157,6 @@ test_that("the titles and the notes in French", {
     "Mod\u00E8le lin\u00E9aire g\u00E9n\u00E9ralis\u00E9 vectoriel",
     fixed = TRUE
   )
-  expect_match(vg_note(tbl), "Famille uninormal de VGAM.", fixed = TRUE)
+  expect_match(vg_note(tbl), "Famille uninormal.", fixed = TRUE)
   expect_match(vg_note(tbl), "restent sur l", fixed = TRUE)
 })

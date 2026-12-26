@@ -202,7 +202,8 @@ test_that("a table note names the method, never a package", {
   # method with any software; the software belongs in the methods
   # section. Package names are read from DESCRIPTION (Imports and
   # Suggests), in the three forms that name software rather than an
-  # ordinary word: `(pkg)`, `pkg::` and `pkg` in backticks.
+  # ordinary word: `(pkg)`, `pkg::` and `pkg` in backticks. A name with a
+  # capital letter or a digit is no ordinary word: it is caught bare.
   desc <- read.dcf(
     system.file("DESCRIPTION", package = "spicy"),
     fields = c("Imports", "Suggests")
@@ -220,8 +221,12 @@ test_that("a table note names the method, never a package", {
     ")::",
     "|`(",
     paste(q, collapse = "|"),
-    ")`"
+    ")`",
+    "|(?<![A-Za-z0-9.])(",
+    paste(q[grepl("[A-Z0-9]", pkgs)], collapse = "|"),
+    ")(?![A-Za-z0-9])"
   )
+  expect_match("the %s family of VGAM.", pattern, perl = TRUE)
   for (lang in .SPICY_LANGUAGES) {
     set <- .spicy_language_table(lang) %||% .spicy_strings
     notes <- set[startsWith(names(set), "note_")]
