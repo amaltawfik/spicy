@@ -766,8 +766,12 @@ test_that("univariable and outcomes tables have their plot", {
   expect_identical(plot_text(p, "plot1", 2L)$label, "OR [95% CI]")
   expect_identical(
     trimws(plot_rows(p, 2L)),
-    c("smoking (OR)", "Female (ref.)", "Male")
+    c("smoking", "Female (ref.)", "Male")
   )
+  # The header has the measure; the table, whose column mixes them, has it
+  # in the label of the outcome.
+  expect_identical(plot_rows(p, 1L)[[1L]], "wellbeing_score")
+  expect_true("smoking (OR):" %in% tab$Variable)
   expect_true("0" %in% plot_ticks(p, block = 1L))
   expect_true("1" %in% plot_ticks(p, block = 2L))
   expect_error(
@@ -785,6 +789,18 @@ test_that("univariable and outcomes tables have their plot", {
     ""
   )
   expect_identical(heads, c("B [95% CI]", "OR [95% CI]"))
+  # The label the user gives keeps its own parentheses.
+  tab <- table_regression_outcomes(
+    d,
+    outcomes = c(wellbeing_score, smoking),
+    exposure = age,
+    family = list(smoking = binomial()),
+    exponentiate = TRUE,
+    labels = c(smoking = "Smoker (yes)")
+  )
+  p <- ggplot2::autoplot(tab)
+  expect_identical(plot_rows(p, 1L), "wellbeing_score")
+  expect_identical(plot_rows(p, 2L), "Smoker (yes)")
 })
 
 test_that("a per-category AME has one series per category", {

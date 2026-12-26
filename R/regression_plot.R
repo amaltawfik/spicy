@@ -175,7 +175,9 @@
   ob <- do.call(
     rbind,
     lapply(frames, function(f) {
-      f$info$extras$outcome_blocks[c("outcome", "measure", "mixed_scale")]
+      f$info$extras$outcome_blocks[
+        c("outcome", "measure", "mixed_scale", "display")
+      ]
     })
   )
   if (is.null(x)) {
@@ -188,6 +190,17 @@
   own <- ob$measure[match(x$estimates$outcome, ob$outcome)]
   is_b <- x$estimates$token == "b"
   x$estimates$measure[is_b] <- own[is_b]
+  # The header of its block names the measure of an outcome: its label does
+  # not repeat it, "smoking (OR)".
+  for (k in seq_len(nrow(ob))) {
+    own <- x$rows$variable == ob$outcome[[k]]
+    x$rows$label[own] <- sub(
+      spicy_fmt("label_outcome_measure", ob$display[[k]], ob$measure[[k]]),
+      ob$display[[k]],
+      x$rows$label[own],
+      fixed = TRUE
+    )
+  }
   x$stacked <- TRUE
   .reg_plot_texts(x, x$ci_label)
 }
