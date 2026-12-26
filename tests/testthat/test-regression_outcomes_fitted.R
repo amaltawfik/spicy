@@ -734,15 +734,19 @@ test_that("a variance one model of the list refuses names the models", {
 # the fixture's own table_regression(), cell by cell. The fixtures a table
 # of outcomes refuses are listed with the class of their refusal: one row
 # per outcome level (multinom, mblogit), alternatives (mlogit), terms that cannot
-# be read (selection), parameters (nls), and an exposure that is not a
-# term of the second stage (feols_iv, whose first term is instrumented).
+# be read (selection), parameters (nls), an exposure that is not a
+# term of the second stage (feols_iv, whose first term is instrumented),
+# one row per linear predictor (vglm) and one per category
+# (vglm_multinomial).
 .of_refused <- c(
   multinom = "spicy_unsupported",
   mblogit = "spicy_unsupported",
   mlogit = "spicy_unsupported",
   selection = "spicy_unsupported",
   nls = "spicy_unsupported",
-  feols_iv = "spicy_invalid_input"
+  feols_iv = "spicy_invalid_input",
+  vglm = "spicy_unsupported",
+  vglm_multinomial = "spicy_unsupported"
 )
 for (id in names(.CLASS_FIXTURES)) {
   local({
@@ -798,6 +802,17 @@ for (id in names(.CLASS_FIXTURES)) {
     })
   })
 }
+
+test_that("a vglm model of several linear predictors says why it is refused", {
+  skip_on_cran()
+  fit <- .class_fixture("vglm")
+  expect_error(
+    table_regression_outcomes(outcomes = list(a = fit, b = fit), exposure = x),
+    "The `vglm` model for `a` has one set of coefficients per linear predictor.",
+    fixed = TRUE,
+    class = "spicy_unsupported"
+  )
+})
 
 test_that("a zero-inflated model with the exposure in both parts is refused", {
   skip_on_cran()

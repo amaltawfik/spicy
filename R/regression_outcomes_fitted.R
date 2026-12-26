@@ -776,12 +776,21 @@
   if (!any(block$estimate_type == "B")) {
     spicy_abort(
       c(
-        sprintf(
-          "The `%s` model for `%s` has no coefficient row of the exposure `%s`.",
-          cls,
-          who,
-          bundle$exposure
-        ),
+        if (inherits(bundle$fits[[k]], "vglm")) {
+          # Its rows are grouped by linear predictor.
+          sprintf(
+            "The `%s` model for `%s` has one set of coefficients per linear predictor.",
+            cls,
+            who
+          )
+        } else {
+          sprintf(
+            "The `%s` model for `%s` has no coefficient row of the exposure `%s`.",
+            cls,
+            who,
+            bundle$exposure
+          )
+        },
         "i" = "Pass that model to `table_regression()`."
       ),
       class = "spicy_unsupported",

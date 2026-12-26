@@ -96,6 +96,8 @@
   multinom = "one set of coefficients per category",
   mblogit = "one set of coefficients per category",
   mlogit = "one coefficient per alternative",
+  vglm = "one coefficient per linear predictor",
+  pvgam = "one coefficient per linear predictor",
   svyglm = "not computed for a survey design",
   svyolr = "not computed for a survey design",
   svycoxph = "not computed for a survey design",

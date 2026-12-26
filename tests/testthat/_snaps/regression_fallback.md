@@ -6,7 +6,7 @@
       Error in `table_regression()`:
       ! Some `models` are not supported by `table_regression()`.
       Position 1: `spicy_fake_fit` – not a supported model class. If support would be useful, please open an issue: https://github.com/amaltawfik/spicy/issues
-      i Supported model classes: lm, lm_robust, rlm, lmrob, ols, glm, negbin, brglmFit, logistf, flic, flac, glmrob, Glm, lrm, lmerMod, glmerMod, glmmTMB, lme, gls, mmrm, geeglm, polr, clm, clmm, multinom, mblogit, mlogit, zeroinfl, hurdle, coxph, survreg, cph, flexsurvreg, ivreg, iv_robust, rq, fixest, plm, tobit, selection, gam, betareg, nls, svyglm, svyolr, svycoxph, stanreg, brmsfit. `table_regression_models()` lists them with their engines.
+      i Supported model classes: lm, lm_robust, rlm, lmrob, ols, glm, negbin, brglmFit, logistf, flic, flac, glmrob, Glm, lrm, lmerMod, glmerMod, glmmTMB, lme, gls, mmrm, geeglm, polr, clm, clmm, multinom, mblogit, mlogit, zeroinfl, hurdle, coxph, survreg, cph, flexsurvreg, ivreg, iv_robust, rq, fixest, plm, tobit, selection, gam, betareg, vglm, pvgam, nls, svyglm, svyolr, svycoxph, stanreg, brmsfit. `table_regression_models()` lists them with their engines.
       i `fallback = "broom"` or `fallback = "parameters"` builds the rows from what `broom::tidy()` or `parameters::model_parameters()` returns.
 
 # the rows are the tidier's, under its term names
