@@ -1248,3 +1248,22 @@ test_that("the titles and the notes in French", {
   expect_match(vg_note(tbl), "Famille uninormal.", fixed = TRUE)
   expect_match(vg_note(tbl), "restent sur l", fixed = TRUE)
 })
+
+test_that("a level under a linear predictor takes the French colon", {
+  skip_on_cran()
+  skip_if_not_installed("VGAM", "1.1-15")
+  withr::local_options(spicy.language = "fr")
+  fit <- VGAM::vglm(norm ~ x + g + x:g, VGAM::uninormal(zero = NULL), vg_d)
+  rows <- vg_stub(table_regression(fit))
+  want <- c("g\u00a0: a (r\u00e9f.)", "g\u00a0: b", "x \u00d7 g\u00a0: b")
+  expect_identical(sum(rows == want[1L]), 2L)
+  expect_true(all(want %in% rows))
+  # A label is shown as typed, its own colon included.
+  rows <- vg_stub(table_regression(fit, labels = c(g = "Group", x = "a: b")))
+  expect_true(all(c("Group\u00a0: b", "a: b \u00d7 Group\u00a0: b") %in% rows))
+  # The reference level in the header and in the note.
+  tbl <- table_regression(fit, reference_style = "annotation")
+  expect_true(any(grepl("g\u00a0: a]", vg_stub(tbl), fixed = TRUE)))
+  tbl <- table_regression(fit, reference_style = "footer")
+  expect_match(vg_note(tbl), "mean = g : a", fixed = TRUE)
+})

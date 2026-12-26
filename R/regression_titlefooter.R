@@ -6600,18 +6600,19 @@ build_reference_categories_footer_block_from_frames <- function(
       # as the table shows them, so a caption with "=" in it ("Zero
       # hurdle, Pr(y = 0)") never reads as the pair's equation. The label
       # takes the colon of the table language, as the Variable cell does.
+      shown <- .reg_component_level_display(lvl, ft, ref_rows$term[i])
       pairs <- c(
         pairs,
         if (.reg_is_block(ft)) {
           paste(
             spicy_fmt("label_block_header", .reg_block_label(ft)),
-            .reg_component_level_display(lvl, ft)
+            shown
           )
         } else {
           sprintf(
             "%s\u00A0=\u00A0%s",
             ft,
-            .reg_ref_level_label(ft, lvl, labels)
+            .reg_ref_level_label(ft, shown, labels)
           )
         }
       )

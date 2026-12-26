@@ -520,9 +520,10 @@
   part_text <- function(q, header, block) {
     if (!is.null(block)) {
       if (q$kind == "factor") {
-        return(.reg_component_level_display(
-          paste0(own(q$var, .reg_untick(q$var)), ": ", own(q$key, q$level)),
-          block
+        return(paste0(
+          own(q$var, .reg_untick(q$var)),
+          .reg_level_sep(),
+          own(q$key, q$level)
         ))
       }
       return(own(q$key, .reg_untick(q$key)))

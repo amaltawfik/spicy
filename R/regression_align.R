@@ -445,7 +445,13 @@ align_frames <- function(
     lvl_map <- ref_rows_all$factor_level
     nms <- ref_rows_all$factor_term
     keep <- !is.na(nms) & !duplicated(nms)
-    setNames(lvl_map[keep], nms[keep])
+    lvl_map <- mapply(
+      .reg_component_level_display,
+      lvl_map[keep],
+      nms[keep],
+      ref_rows_all$term[keep]
+    )
+    setNames(lvl_map, nms[keep])
   }
 
   if (!isTRUE(show_intercept)) {

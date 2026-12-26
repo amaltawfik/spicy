@@ -2645,7 +2645,7 @@ format_term_label <- function(
       # the bare factor_level string.
       lbl <- resolve_label(term, labels)
       if (identical(lbl, term)) {
-        lbl <- .reg_component_level_display(lvl, term_row$factor_term)
+        lbl <- .reg_component_level_display(lvl, term_row$factor_term, term)
       }
       return(paste0("  ", lbl, ref_sep, reference_label))
     }
@@ -2654,7 +2654,7 @@ format_term_label <- function(
     # component or of a linear predictor is named as its other levels.
     ft <- term_row$factor_term
     if (startsWith(term, paste0(ft, "::"))) {
-      lvl <- .reg_component_level_display(lvl, ft)
+      lvl <- .reg_component_level_display(lvl, ft, term)
       lbl <- resolve_label(term, labels)
       if (identical(lbl, term) && .reg_is_block(ft)) {
         lbl <- lvl
@@ -2686,7 +2686,7 @@ format_term_label <- function(
     if (is.na(lvl) || !nzchar(lvl)) {
       lvl <- term
     }
-    lvl <- .reg_component_level_display(lvl, term_row$factor_term)
+    lvl <- .reg_component_level_display(lvl, term_row$factor_term, term)
     return(paste0(if (isTRUE(group_factor_levels)) "  " else "", lvl))
   }
   if (!is.na(term_row$factor_term) && isTRUE(group_factor_levels)) {
@@ -2707,7 +2707,7 @@ format_term_label <- function(
     # bare factor level.
     lbl <- resolve_label(term, labels)
     if (identical(lbl, term)) {
-      lbl <- lvl
+      lbl <- .reg_component_level_display(lvl, term_row$factor_term, term)
     }
     return(paste0("  ", lbl))
   }
@@ -2745,23 +2745,24 @@ format_term_label <- function(
   if (is.na(key)) ol else spicy_str(key)
 }
 
-# The level of a component row ("mined: no") is an identifier, the same
-# in every language, which inline() and tidy() address. Its display takes
+# The level of a row of a component or of a linear predictor ("mined: no",
+# of the term "Zero-inflation::minedno") is an identifier, the same in
+# every language, which inline() and tidy() address. Its display takes
 # the colon of the table language, as the factor header of the main
-# block does ("mined\u00a0: no" in French): display only.
-.reg_component_level_display <- function(lvl, block) {
-  component <- c(
-    .REG_BLOCK_ZI,
-    .REG_BLOCK_HURDLE,
-    .REG_BLOCK_HURDLE_ZERO,
-    .REG_BLOCK_DISP,
-    .REG_BLOCK_PREC
-  )
-  if (!isTRUE(block %in% component)) {
+# block does ("mined\u00a0: no" in French): display only. A level of an
+# i() factor of fixest ("f::a: b") is what follows "::", data shown as is.
+.reg_component_level_display <- function(lvl, block, term) {
+  pre <- paste0(block, "::")
+  if (!startsWith(term, pre) || lvl == substring(term, nchar(pre) + 1L)) {
     return(lvl)
   }
-  sep <- paste0(spicy_fmt("label_block_header", ""), " ")
-  sub(": ", sep, lvl, fixed = TRUE)
+  sub(": ", .reg_level_sep(), lvl, fixed = TRUE)
+}
+
+# What stands between a variable and its level: ": ", in the table
+# language.
+.reg_level_sep <- function() {
+  paste0(spicy_fmt("label_block_header", ""), " ")
 }
 
 # Look up a user-provided label for a term name; fall back to the
@@ -2953,8 +2954,7 @@ resolve_label <- function(term, labels) {
   text <- shown(r$name, substring(r$name, nchar(r$var) + 1L))
   head <- shown(r$var, .reg_untick(r$var))
   pair <- r$var != r$name & (has(r$var) | !r$cut)
-  text[pair] <- paste0(head, ": ", text)[pair]
-  text <- mapply(.reg_component_level_display, text, r$parent_var)
+  text[pair] <- paste0(head, .reg_level_sep(), text)[pair]
   # A flat table has no header to name the linear predictor.
   bare <- grouped | .reg_is_block(r$parent_var)
   tail <- ifelse(r$cut, sub("^.*?( @ |$)", "\\1", r$label, perl = TRUE), "")
