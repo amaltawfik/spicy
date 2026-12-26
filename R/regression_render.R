@@ -3032,7 +3032,9 @@ resolve_label <- function(term, labels) {
 .reg_name_vars <- function(names, lev) {
   out <- names
   for (v in names(lev)) {
-    out[names %in% paste0(v, c(lev[[v]], seq_along(lev[[v]])))] <- v
+    k <- length(lev[[v]])
+    cols <- c(lev[[v]], seq_len(k), poly_suffix_names(k))
+    out[names %in% paste0(v, cols)] <- v
   }
   out
 }

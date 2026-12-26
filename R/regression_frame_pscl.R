@@ -559,13 +559,11 @@ as_regression_frame.zeroinfl <- function(
 
   # Factor metadata for the ZERO component: its terms live on
   # fit$terms$zero; fit$levels carries the xlevels union of both components.
-  zero_vars <- tryCatch(
-    all.vars(stats::delete.response(fit$terms$zero)),
-    error = function(e) character(0)
-  )
   xlev <- .reg_component_xlev(
-    fit$levels[names(fit$levels) %in% zero_vars],
-    nm
+    fit$levels,
+    nm,
+    stats::delete.response(fit$terms$zero),
+    attr(fit$terms$full, "dataClasses")
   )
   ft <- rep(NA_character_, length(nm))
   lvl <- rep(NA_character_, length(nm))
@@ -689,10 +687,20 @@ as_regression_frame.zeroinfl <- function(
 }
 
 
-# The levels of the factors of a component, named as its coefficients
-# `nm` name them: a non-syntactic variable takes its backticks, a term
-# such as `factor(g)` stays as it is.
-.reg_component_xlev <- function(xlev, nm) {
+# The levels of the factors of a component, among those of the fit
+# (`xlev`): the variables of its formula `form`, `factor(g)` as `g`, and
+# those its `classes` give as logical, which no fit keeps levels of. Named
+# as its coefficients `nm` name them: a non-syntactic variable takes its
+# backticks, a term such as `factor(g)` stays as it is.
+.reg_component_xlev <- function(xlev, nm, form, classes) {
+  vars <- vapply(
+    as.list(attr(stats::terms(form), "variables"))[-1L],
+    deparse1,
+    character(1)
+  )
+  xlev <- xlev[names(xlev) %in% vars]
+  lgl <- vars[classes[vars] %in% "logical"]
+  xlev[lgl] <- rep(list(c("FALSE", "TRUE")), length(lgl))
   ticked <- .reg_tick_names(names(xlev))
   hit <- vapply(ticked, function(v) any(startsWith(nm, v)), logical(1))
   names(xlev)[hit] <- ticked[hit]
@@ -707,7 +715,7 @@ as_regression_frame.zeroinfl <- function(
 # (block groups sort by position only).
 .order_component_rows <- function(rows, xlev) {
   ft_of <- function(lbl) {
-    hit <- regmatches(lbl, regexpr("^[^:]+(?=: )", lbl, perl = TRUE))
+    hit <- regmatches(lbl, regexpr("^.+?(?=: )", lbl, perl = TRUE))
     if (length(hit)) hit else NA_character_
   }
   fts <- vapply(rows$label, ft_of, character(1), USE.NAMES = FALSE)

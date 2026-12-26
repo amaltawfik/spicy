@@ -1126,3 +1126,86 @@ test_that("labels name the subjects a repeated-measures model counts", {
   ))
   expect_true("Groups (Patient)" %in% rows)
 })
+
+# ---- 18. A transformed term in a component --------------------------------
+
+test_that("a transformed factor of a component has its header and reference", {
+  skip_on_cran()
+  skip_if_not_installed("pscl")
+  d <- fu_blocks_data()
+  d$l <- d$x > 0
+  show <- function(...) {
+    fu_rows(expect_no_warning_except_deprecated(table_regression(...)))
+  }
+  fit <- pscl::zeroinfl(y ~ x | factor(h) + relevel(g, "b") + z, data = d)
+  rows <- show(fit)
+  at <- match("Zero-inflation:", rows)
+  expect_identical(
+    rows[at + 1:7],
+    c(
+      "(Intercept)",
+      "factor(h): u (ref.)",
+      "factor(h): v",
+      "relevel(g, \"b\"): b (ref.)",
+      "relevel(g, \"b\"): a",
+      "relevel(g, \"b\"): c",
+      "z"
+    )
+  )
+  rows <- show(fit, labels = c("factor(h)" = "Sex"))
+  expect_true(all(c("Sex: u (ref.)", "Sex: v") %in% rows))
+  # A name with a "::" in it, and a logical, which no fit keeps levels of.
+  fit <- pscl::hurdle(y ~ x | base::factor(g) + l + I(z > 0), data = d)
+  rows <- show(fit)
+  expect_identical(
+    rows[grepl("^(base::factor|l|I)\\b.*: ", rows)],
+    c(
+      "base::factor(g): a (ref.)",
+      "base::factor(g): b",
+      "base::factor(g): c",
+      "l: FALSE (ref.)",
+      "l: TRUE",
+      "I(z > 0): FALSE (ref.)",
+      "I(z > 0): TRUE"
+    )
+  )
+})
+
+test_that("a transformed factor of a glmmTMB or betareg part has its reference", {
+  skip_on_cran()
+  d <- fu_blocks_data()
+  d$s <- as.character(d$g)
+  d$l <- d$x > 0
+  skip_if_not_installed("betareg")
+  d$p <- stats::plogis(d$x / 2 + d$z / 2)
+  rows <- fu_rows(table_regression(betareg::betareg(p ~ x | l, data = d)))
+  expect_true(all(c("l: FALSE (ref.)", "l: TRUE") %in% rows))
+  skip_if_not_installed("glmmTMB")
+  fit <- glmmTMB::glmmTMB(
+    y ~ x,
+    ziformula = ~ factor(h),
+    family = stats::poisson(),
+    data = d
+  )
+  rows <- fu_rows(table_regression(fit))
+  expect_true(all(c("factor(h): u (ref.)", "factor(h): v") %in% rows))
+  # A character variable and a logical, as in the main block.
+  fit <- glmmTMB::glmmTMB(z ~ x, dispformula = ~ s + l, data = d)
+  rows <- fu_rows(table_regression(fit))
+  expect_true(all(
+    c("s: a (ref.)", "s: b", "s: c", "l: FALSE (ref.)", "l: TRUE") %in% rows
+  ))
+})
+
+test_that("a label reaches the trends of an ordered factor in a clm", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  d <- fu_blocks_data()
+  d$g <- factor(d$g, ordered = TRUE)
+  fit <- ordinal::clm(o ~ x, scale = ~g, data = d)
+  rows <- fu_rows(expect_no_warning(table_regression(
+    fit,
+    labels = c(g = "Dose")
+  )))
+  expect_true(all(c("Dose: .L", "Dose: .Q") %in% rows))
+})

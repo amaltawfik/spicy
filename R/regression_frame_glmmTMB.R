@@ -725,24 +725,14 @@ as_regression_frame.glmmTMB <- function(
 
   # Factor metadata for this component: variables come from the component's
   # own formula; factor levels from the (shared) model frame.
-  comp_form <- tryCatch(
-    stats::formula(
-      fit,
-      component = if (identical(component, "zi")) "zi" else "disp"
-    ),
-    error = function(e) NULL
+  mf <- as.list(stats::model.frame(fit))
+  cat <- Filter(function(x) is.factor(x) || is.character(x), mf)
+  xlev <- .reg_component_xlev(
+    lapply(cat, function(x) levels(as.factor(x))),
+    nm,
+    stats::formula(fit, component = component),
+    vapply(mf, stats::.MFclass, character(1))
   )
-  # nocov: formula() of a glmmTMB fit gives every component, so the
-  # character(0) arm is not reached.
-  comp_vars <- if (!is.null(comp_form)) all.vars(comp_form) else character(0) # nocov
-  mf <- tryCatch(stats::model.frame(fit), error = function(e) NULL)
-  xlev <- list()
-  if (!is.null(mf)) {
-    for (v in intersect(comp_vars, names(mf))) {
-      if (is.factor(mf[[v]])) xlev[[v]] <- levels(mf[[v]])
-    }
-  }
-  xlev <- .reg_component_xlev(xlev, nm)
   ft <- rep(NA_character_, length(nm))
   lvl <- rep(NA_character_, length(nm))
   pos <- rep(NA_integer_, length(nm))
