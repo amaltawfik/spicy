@@ -9,7 +9,9 @@
 #' rules of `glmmTMB` fits, random effects included, are in
 #' [table_regression_mixed]. Poisson and negative-binomial models fitted
 #' by `glm()` or `MASS::glm.nb()` are on [table_regression_glm];
-#' their dispersion rows are described below.
+#' their dispersion rows are described below. The zero-truncated,
+#' zero-inflated and hurdle families of `VGAM::vglm()` are on
+#' [table_regression_vglm].
 #'
 #' @section Usage:
 #' `r spicy:::.render_family_usage("Counts, two-part")`

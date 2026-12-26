@@ -14,7 +14,9 @@ compared across equations along its row. An \code{mlogit} fit renders
 per-alternative rows in two segments: the alternative-invariant
 coefficients, then one section per non-reference alternative. Under
 \code{exponentiate = TRUE} the three classes give odds ratios against the
-reference outcome or alternative.
+reference outcome or alternative. The \code{multinomial()} family of
+\code{VGAM::vglm()} has the table of \code{multinom()}; its rules are on
+\link{table_regression_vglm}.
 }
 \section{Usage}{
 

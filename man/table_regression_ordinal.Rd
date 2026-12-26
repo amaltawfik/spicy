@@ -15,7 +15,9 @@ the partial-proportional-odds terms of a \code{clm} fit as a
 \code{family = glmmTMB::ordinal()}, which follows the rules of this page
 for its thresholds. The ordinal fits of \code{survey::svyolr()} and
 \code{rms::lrm()} take the same \code{Thresholds} block; the other arguments of an
-\code{lrm} fit are on \link{table_regression_glm}.
+\code{lrm} fit are on \link{table_regression_glm}. The ordinal families of
+\code{VGAM::vglm()} have the same table; their rules are on
+\link{table_regression_vglm}.
 }
 \section{Usage}{
 

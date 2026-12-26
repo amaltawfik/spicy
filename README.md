@@ -159,19 +159,20 @@ family:
 | Family | Engines |
 |----|----|
 | Linear | `stats::lm()`, `estimatr::lm_robust()`, `MASS::rlm()`, `robustbase::lmrob()`, `rms::ols()` |
-| Generalized linear | `stats::glm()`, `MASS::glm.nb()`, `stats::glm(method = brglm2::brglmFit)`, `logistf::logistf()`, `logistf::flic()`, `logistf::flac()` (Firth logistic regression), `robustbase::glmrob()`, `rms::Glm()`, `rms::lrm()` |
+| Generalized linear | `stats::glm()`, `MASS::glm.nb()`, `stats::glm(method = brglm2::brglmFit)`, `logistf::logistf()`, `logistf::flic()`, `logistf::flac()` (Firth logistic regression), `robustbase::glmrob()`, `rms::Glm()`, `rms::lrm()`, `VGAM::vglm()` (binomialff, betabinomial, poissonff and negbinomial families) |
 | Mixed effects | `lme4::lmer()`, `lme4::glmer()`, `glmmTMB::glmmTMB()`, `nlme::lme()`, `nlme::gls()`, `mmrm::mmrm()` |
 | Population-averaged (GEE) | `geepack::geeglm()` (native sandwich SEs, working correlation disclosed) |
-| Ordinal | `MASS::polr()`, `ordinal::clm()` (incl. partial proportional odds), `ordinal::clmm()`, `glmmTMB::glmmTMB()` (ordinal family) |
-| Multinomial | `nnet::multinom()`, `mclogit::mblogit()`, `mlogit::mlogit()` |
-| Counts, two-part | `pscl::zeroinfl()`, `pscl::hurdle()`, `glmmTMB::glmmTMB()` (zero-inflation, hurdle and dispersion components) |
+| Ordinal | `MASS::polr()`, `ordinal::clm()` (incl. partial proportional odds), `ordinal::clmm()`, `glmmTMB::glmmTMB()` (ordinal family), `VGAM::vglm()` (cumulative, propodds, acat, cratio and sratio families) |
+| Multinomial | `nnet::multinom()`, `mclogit::mblogit()`, `mlogit::mlogit()`, `VGAM::vglm()` (multinomial family) |
+| Counts, two-part | `pscl::zeroinfl()`, `pscl::hurdle()`, `glmmTMB::glmmTMB()` (zero-inflation, hurdle and dispersion components), `VGAM::vglm()` (zero-truncated, zero-inflated and hurdle families) |
 | Survival | `survival::coxph()`, `survival::survreg()`, `rms::cph()`, `flexsurv::flexsurvreg()` |
 | Instrumental variables | `AER::ivreg()`, `estimatr::iv_robust()` |
 | Quantile | `quantreg::rq()` |
 | Panel, fixed effects | `fixest::feols()`, `fixest::feglm()`, `fixest::fepois()`, `fixest::femlm()`, `fixest::fenegbin()`, `plm::plm()` |
-| Tobit, selection | `AER::tobit()`, `sampleSelection::selection()`, `sampleSelection::heckit()`, `sampleSelection::treatReg()` |
+| Tobit, selection | `AER::tobit()`, `sampleSelection::selection()`, `sampleSelection::heckit()`, `sampleSelection::treatReg()`, `VGAM::vglm()` (tobit family) |
 | Additive | `mgcv::gam()`, `mgcv::bam()` |
 | Beta regression | `betareg::betareg()` |
+| Vector generalized linear | `VGAM::vglm()` (incl. partial proportional odds), `VGAM::vgam()` |
 | Nonlinear | `stats::nls()` |
 | Survey-weighted | `survey::svyglm()`, `survey::svyolr()`, `survey::svycoxph()` (design-based SEs) |
 | Bayesian | `rstanarm::stan_glm()`, `rstanarm::stan_glmer()`, `brms::brm()` (posterior median, MAD SD, credible intervals, probability of direction on request) |

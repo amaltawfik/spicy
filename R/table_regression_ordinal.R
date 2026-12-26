@@ -13,7 +13,9 @@
 #' `family = glmmTMB::ordinal()`, which follows the rules of this page
 #' for its thresholds. The ordinal fits of `survey::svyolr()` and
 #' `rms::lrm()` take the same `Thresholds` block; the other arguments of an
-#' `lrm` fit are on [table_regression_glm].
+#' `lrm` fit are on [table_regression_glm]. The ordinal families of
+#' `VGAM::vglm()` have the same table; their rules are on
+#' [table_regression_vglm].
 #'
 #' @section Usage:
 #' `r spicy:::.render_family_usage("Ordinal")`

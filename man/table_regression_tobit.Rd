@@ -9,6 +9,7 @@ and the sample-selection models of \code{sampleSelection::selection()},
 \code{heckit()} and \code{treatReg()}. A tobit has one row per coefficient. A
 selection model shows its two equations as column groups, \code{Outcome} then
 \code{Selection}, and the parameters of its errors in an \verb{Error terms} block.
+The \code{tobit()} family of \code{VGAM::vglm()} is on \link{table_regression_vglm}.
 }
 \section{Usage}{
 

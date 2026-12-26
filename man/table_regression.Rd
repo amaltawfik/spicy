@@ -900,7 +900,7 @@ instrumental-variable, quantile and fixed-effects estimators,
 mixed-effects and GEE models, ordinal, multinomial, count and
 two-part models, survival models, survey-design fits, additive,
 beta-regression and sample-selection models, and Bayesian fits,
-48
+50
 model classes listed by \code{\link[=table_regression_models]{table_regression_models()}}. Several fits,
 of one class or of several, go side by side in one table. For \code{lm}
 and \code{glm}, it supports standardized coefficients
@@ -934,6 +934,7 @@ is on the page of that family:
 \item \link{table_regression_tobit}: \code{tobit} and \code{selection} fits.
 \item \link{table_regression_gam}: \code{gam} fits.
 \item \link{table_regression_betareg}: \code{betareg} fits.
+\item \link{table_regression_vglm}: \code{vglm} and \code{pvgam} fits.
 \item \link{table_regression_nls}: \code{nls} fits.
 \item \link{table_regression_survey}: \code{svyglm}, \code{svyolr} and \code{svycoxph} fits.
 \item \link{table_regression_bayesian}: \code{stanreg} and \code{brmsfit} fits.
@@ -1465,6 +1466,8 @@ values each class accepts, the \code{vcov} column of
    Tobit, selection \tab \code{selection} \tab classical \cr
    Additive \tab \code{gam} \tab classical, CR1 (classical only for an mgcv extended family other than nb) \cr
    Beta regression \tab \code{betareg} \tab classical, CR1 \cr
+   Vector generalized linear \tab \code{vglm} \tab classical \cr
+   Vector generalized linear \tab \code{pvgam} \tab classical \cr
    Nonlinear \tab \code{nls} \tab classical \cr
    Survey-weighted \tab \code{svyglm} \tab classical (design-based) \cr
    Survey-weighted \tab \code{svyolr} \tab classical (design-based) \cr

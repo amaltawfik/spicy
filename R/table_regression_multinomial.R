@@ -11,7 +11,9 @@
 #' per-alternative rows in two segments: the alternative-invariant
 #' coefficients, then one section per non-reference alternative. Under
 #' `exponentiate = TRUE` the three classes give odds ratios against the
-#' reference outcome or alternative.
+#' reference outcome or alternative. The `multinomial()` family of
+#' `VGAM::vglm()` has the table of `multinom()`; its rules are on
+#' [table_regression_vglm].
 #'
 #' @section Usage:
 #' `r spicy:::.render_family_usage("Multinomial")`

@@ -225,6 +225,7 @@ reference:
       - table_regression_tobit
       - table_regression_gam
       - table_regression_betareg
+      - table_regression_vglm
       - table_regression_nls
       - table_regression_survey
       - table_regression_bayesian

@@ -1,3 +1,4 @@
+acat
 AEA
 AEJ
 AER
@@ -425,9 +426,11 @@ appliquée
 atanh
 autoscaled
 backtick
+betabinomial
 betar
 betareg
 biliary
+binomialff
 biserial
 bmi
 booktabs
@@ -448,6 +451,7 @@ computable
 contexte
 counterfactually
 coverages
+cratio
 crosstable
 d'un
 d'unités
@@ -572,6 +576,7 @@ natively
 nb
 nd
 ndf
+negbinomial
 nid
 nlme
 nlme's
@@ -596,12 +601,14 @@ pbkrtest
 pdflatex
 pkgdown
 poisson
+poissonff
 polychotomous
 pps
 pre
 precisions
 precompiled
 preprint
+propodds
 proportionnels
 précédé
 pscl
@@ -638,6 +645,7 @@ situe
 sociales
 socio
 spicy's
+sratio
 statistique
 stringr
 subpopulation
@@ -679,12 +687,15 @@ variational
 varlist
 vce
 vcov
+VGAM
+vglm
 von
 waic
 wellbeing
 wilson
 xTRUE
 xy
+Yee
 ziGamma
 ziformula
 zéro

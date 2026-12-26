@@ -65,6 +65,7 @@ renders whichever defensible model you fit.
 | Count | variance well above the mean | `MASS::glm.nb()` | models the overdispersion; `quasipoisson` merely widens the SEs |
 | Count | more zeros than the count part explains | `pscl::zeroinfl()` / `pscl::hurdle()` | both components render as labeled blocks |
 | Proportion in (0, 1) | rates, indices, shares | `betareg::betareg()` | |
+| Any of the above | several parameters of the distribution depend on predictors, or a family no other engine has | `VGAM::vglm()` | one group of rows per linear predictor |
 | Time-to-event | independent observations | `survival::coxph()` | HR, plus adjusted RMST and risk-difference columns |
 | Time-to-event | a parametric survival-time model | `survival::survreg()` | time ratios (TR) via `exponentiate` |
 | Any of the above | clustered or repeated measures | `lme4::lmer()` / `glmer()` **or** `geepack::geeglm()` | *the distinction below matters* |
@@ -221,6 +222,7 @@ refusal:
 [tobit and selection](../reference/table_regression_tobit.html),
 [additive](../reference/table_regression_gam.html),
 [beta regression](../reference/table_regression_betareg.html),
+[vector generalized linear](../reference/table_regression_vglm.html),
 [nonlinear](../reference/table_regression_nls.html),
 [survey designs](../reference/table_regression_survey.html) and
 [Bayesian](../reference/table_regression_bayesian.html)
@@ -405,6 +407,13 @@ link under `exponentiate`, a precision submodel as a `Precision` block, a
 constant precision as the `phi` row, shown by default. See
 [*Additive, beta and selection regression tables*](table-regression-additive.html).
 
+**Vector generalized linear.** `VGAM::vglm()`, every family, one group of
+rows per linear predictor. The ordinal, multinomial, count, binomial and
+tobit families have the table of their model. The coefficients keep the
+sign VGAM gives them, which for `cumulative()` is by default the opposite
+of `polr()`; the note says which categories a positive coefficient makes
+more likely. Of `VGAM::vgam()`, the fits with `sm.os()` or `sm.ps()` terms.
+
 **Nonlinear.** `stats::nls`, nonlinear least squares.
 
 **Survey-weighted.** `survey::svyglm()`, `svyolr()` and `svycoxph()`:
@@ -493,6 +502,7 @@ Each family has its help page, listed on `?table_regression_models`:
 `?table_regression_tobit`,
 `?table_regression_gam`,
 `?table_regression_betareg`,
+`?table_regression_vglm`,
 `?table_regression_nls`,
 `?table_regression_survey` and
 `?table_regression_bayesian`.

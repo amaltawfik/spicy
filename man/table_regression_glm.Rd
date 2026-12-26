@@ -21,8 +21,8 @@ models have their own pages: instrumental variables
 (\link{table_regression_iv}), quantile regression
 (\link{table_regression_quantile}), panel and fixed-effects models, the
 generalized linear models of \code{fixest} included
-(\link{table_regression_panel}), and tobit models
-(\link{table_regression_tobit}).
+(\link{table_regression_panel}), tobit models (\link{table_regression_tobit}) and
+the families of \code{VGAM::vglm()} (\link{table_regression_vglm}).
 }
 \section{Usage}{
 

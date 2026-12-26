@@ -1,0 +1,152 @@
+#' Vector generalized linear models in table_regression()
+#'
+#' @description
+#' [table_regression()] reads the models of `VGAM::vglm()`, whatever their
+#' family, and those of `VGAM::vgam()` whose smooth terms are `sm.os()` or
+#' `sm.ps()`. A family has one linear predictor per parameter: the mean and
+#' the standard deviation for `uninormal()`, the probability of an extra
+#' zero and the mean for `zipoisson()`. The rows are grouped by linear
+#' predictor. The families of a model that other packages also fit
+#' (ordinal, multinomial, count, binomial, tobit) take the table of that
+#' model.
+#'
+#' @section Usage:
+#' `r spicy:::.render_family_usage("Vector generalized linear")`
+#'
+#' The other arguments are documented in [table_regression()]; the values
+#' they take for these models are listed below.
+#'
+#' @section Arguments:
+#' \describe{
+#'   \item{`show_thresholds`}{For the ordinal families. `TRUE` (default)
+#'     shows the intercepts as a `Thresholds` block of rows, `FALSE` gives
+#'     them in the note.}
+#'   \item{`vcov`, `cluster`}{`r spicy:::.render_family_arg("Vector generalized linear", "vcov")`
+#'     See
+#'     `r spicy:::.sec_link("Standard errors, degrees of freedom and intervals")`.}
+#'   \item{`ci_method`}{`r spicy:::.render_family_arg("Vector generalized linear", "ci_method")`
+#'     `"profile"` refits the model along each coefficient.}
+#'   \item{`df`}{`r spicy:::.render_family_arg("Vector generalized linear", "df")`}
+#'   \item{`standardized`}{`r spicy:::.render_family_arg("Vector generalized linear", "standardized")`}
+#'   \item{`exponentiate`}{`r spicy:::.arg_anchor("exponentiate")`
+#'     `r spicy:::.render_family_arg("Vector generalized linear", "exponentiate")`
+#'     The families named in
+#'     `r spicy:::.sec_link("Families with the table of their model")` have
+#'     the ratio of their model. For every other family, the coefficients of
+#'     the linear predictors on a log or a logit scale are exponentiated
+#'     under the header `exp(B)`, the others stay on their scale, and the
+#'     note names them.}
+#'   \item{`show_columns`}{`r spicy:::.render_family_arg("Vector generalized linear", "show_columns")`}
+#'   \item{`show_fit_stats`}{`r spicy:::.render_family_arg("Vector generalized linear", "show_fit_stats")`
+#'     See `r spicy:::.sec_link("Fit statistics")`.}
+#'   \item{`nested`}{`r spicy:::.render_family_arg("Vector generalized linear", "nested")`}
+#' }
+#'
+#' @section Engines:
+#' `r spicy:::.render_supported_models_md("Vector generalized linear")`
+#'
+#' AME: whether the average-marginal-effects columns are available.
+#' Exponentiate: what `exponentiate = TRUE` gives. Blocks: the labeled
+#' blocks of rows the class adds. vcov: the values of `vcov` the class
+#' accepts. `pvgam` is the class of a `vgam()` fit with `sm.os()` or
+#' `sm.ps()` terms. The same rows are returned by
+#' `subset(table_regression_models(), family == "Vector generalized linear")`.
+#'
+#' @section What the table shows:
+#' `r spicy:::.sec_anchor("What the table shows")`
+#' **Groups of rows.** One group per linear predictor, headed by the name
+#' VGAM gives it, `mean` or `loglink(sd)`. An effect common to all the
+#' linear predictors (`parallel = TRUE`) is on one row, above the groups. An
+#' effect that other constraints share between some of them has a group of
+#' its own, headed by their names.
+#'
+#' **A linear predictor with an intercept only.** Many families model their
+#' second parameter by a constant. Its row, `(Intercept)`, is that constant
+#' on the scale of the link; `show_intercept = FALSE` leaves it in place.
+#'
+#' **Smooth terms.** The `sm.os()` and `sm.ps()` terms of a `vgam()` fit are
+#' in a block of their own, one row per term and linear predictor, with
+#' their effective degrees of freedom and their test.
+#'
+#' @section Families with the table of their model:
+#' `r spicy:::.sec_anchor("Families with the table of their model")`
+#' **Ordinal** (`cumulative()`, `propodds()`, `acat()`, `cratio()`,
+#' `sratio()`; see [table_regression_ordinal]). The predictors, a
+#' `Thresholds` block with the intercepts, and a `Non-proportional effects`
+#' block with the effects that are not parallel. The coefficients keep the
+#' sign VGAM gives them. The note says which probability they raise:
+#' \eqn{P(Y \le j)}{P(Y <= j)} for `cumulative()` by default, so that a
+#' positive coefficient goes towards the lower categories, the opposite of
+#' `MASS::polr()` and `ordinal::clm()`. `reverse = TRUE` and `propodds()`
+#' give the sign of `polr()`.
+#'
+#' **Multinomial** (`multinomial()`; see [table_regression_multinomial]).
+#' One column group per category. The reference is the last category unless
+#' `refLevel` says otherwise, where `nnet::multinom()` takes the first; the
+#' note names it.
+#'
+#' **Counts and binomial** (`poissonff()`, `negbinomial()`, `pospoisson()`,
+#' `posnegbinomial()`, `binomialff()`, `betabinomial()`; see
+#' [table_regression_glm]). One row per coefficient of the mean. The size of
+#' a negative binomial is the `theta` row of the fit statistics. The
+#' correlation \eqn{\rho}{rho} of `betabinomial()` is given as the precision
+#' \eqn{\phi = 1/\rho - 1}{phi = 1/rho - 1}, the `phi` row.
+#'
+#' **Tobit** (`tobit()`; see [table_regression_tobit]). One row per
+#' coefficient, and the standard deviation as the `sigma` row on request.
+#'
+#' A family of this list whose second parameter depends on predictors, or
+#' whose constraints share an effect between some equations only, has
+#' groups of rows instead.
+#'
+#' @section Standard errors, degrees of freedom and intervals:
+#' `r spicy:::.sec_anchor("Standard errors, degrees of freedom and intervals")`
+#' The estimates, standard errors, Wald z and p-values are those of
+#' `summary()`. VGAM computes the standard errors from the expected
+#' information, where `polr()`, `clm()`, `glmmTMB()` and `AER::tobit()` use
+#' the observed information: for the same model the two differ, by up
+#' to 3 percent on 400 observations. The families for which `summary()` gives no
+#' p-value (`laplace()`) have none in the table, with a warning.
+#'
+#' @section Fit statistics:
+#' `r spicy:::.sec_anchor("Fit statistics")`
+#' By default the table shows
+#' `r spicy:::.render_fit_stats_default("vglm")`, with `"theta"`, `"phi"` and
+#' `"pseudo_r2_mcfadden"` after `"nobs"` for the families that have them. The
+#' log-likelihood, AIC and BIC are those of VGAM. The BIC of a weighted fit takes the number of rows
+#' as sample size. McFadden's and Nagelkerke's pseudo-R-squared compare the
+#' fit with the model of its intercepts, and are given for the families of
+#' `r spicy:::.sec_link("Families with the table of their model")`. A
+#' `vgam()` fit with smooth terms has neither AIC nor BIC: VGAM counts every
+#' coefficient of the basis as a parameter, not the effective degrees of
+#' freedom. See [table_regression_tokens].
+#'
+#' @section What is refused, and why:
+#' \itemize{
+#'   \item The `HC*` and `CR*` values of `vcov`: the sandwich package has no
+#'     method for the score of a `vglm` fit. The resampling values are not
+#'     computed either.
+#'   \item The AME columns, `standardized`, `"partial_f"`, `"partial_chi2"`
+#'     and the variance inflation factors.
+#'   \item `df = "residual"`: VGAM counts the residual degrees of freedom
+#'     over the linear predictors, several per observation.
+#'   \item Fits on multiply imputed data.
+#'   \item `vgam()` with `s()` terms, whose `summary()` gives no standard
+#'     error for the parametric coefficients. Use `sm.os()` or `sm.ps()`.
+#'   \item `rrvglm()`: its coefficients are products of two estimated
+#'     matrices, and `summary()` gives no standard error for each effect.
+#'   \item `rcim()` and `grc()`, whose predictors are the rows and columns
+#'     of a table of counts, and the ordinations of `cqo()` and `cao()`.
+#' }
+#'
+#' @seealso [table_regression()] for the arguments shared by all classes;
+#'   [table_regression_models()] for the registry of supported classes and
+#'   the other families; [table_regression_gam] for the smooth terms of
+#'   `mgcv`.
+#'
+#' @references
+#' Yee, T. W. (2015). *Vector Generalized Linear and Additive Models: With
+#' an Implementation in R*. Springer. \doi{10.1007/978-1-4939-2818-7}
+#'
+#' @name table_regression_vglm
+NULL

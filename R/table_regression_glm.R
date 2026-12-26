@@ -18,8 +18,8 @@
 #' ([table_regression_iv]), quantile regression
 #' ([table_regression_quantile]), panel and fixed-effects models, the
 #' generalized linear models of `fixest` included
-#' ([table_regression_panel]), and tobit models
-#' ([table_regression_tobit]).
+#' ([table_regression_panel]), tobit models ([table_regression_tobit]) and
+#' the families of `VGAM::vglm()` ([table_regression_vglm]).
 #'
 #' @section Usage:
 #' `r spicy:::.render_family_usage("Generalized linear")`
