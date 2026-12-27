@@ -565,68 +565,21 @@ as_regression_frame.zeroinfl <- function(
     stats::delete.response(fit$terms$zero),
     attr(fit$terms$full, "dataClasses")
   )
-  ft <- rep(NA_character_, length(nm))
-  lvl <- rep(NA_character_, length(nm))
-  pos <- rep(NA_integer_, length(nm))
-  for (i in seq_along(nm)) {
-    meta <- match_coef_to_factor(nm[i], xlev)
-    if (!is.null(meta)) {
-      ft[i] <- meta$factor_term
-      lvl[i] <- meta$factor_level
-      pos[i] <- meta$factor_level_pos %||% NA_integer_
-    }
-  }
-
   label_chr <- if (is_hurdle) .REG_BLOCK_HURDLE else .REG_BLOCK_ZI
   # Terms are the coefficient names of the zero part, without pscl's
   # "zero_" prefix: .append_component_rows() keys them by block, so a
   # glmmTMB zero-inflation part with the same term shares the row.
-  rows <- data.frame(
-    term = nm,
-    # "factor: level" with an ASCII colon in every language: the label
-    # is also the row's level, which inline() and tidy() address, and
-    # an identifier never follows the table language.
-    label = ifelse(is.na(lvl), nm, paste0(ft, ": ", lvl)),
-    factor_level_pos = as.integer(pos),
-    is_ref = FALSE,
+  rows <- .reg_component_table(
+    nm,
+    xlev,
+    fit$model,
     estimate = est,
     std_error = se,
     statistic = stat,
     p_value = p,
     ci_lower = est - z * se,
-    ci_upper = est + z * se,
-    stringsAsFactors = FALSE
+    ci_upper = est + z * se
   )
-
-  # Reference rows for zero-component factors (independent of the count side).
-  for (v in names(xlev)) {
-    lvls <- xlev[[v]]
-    present <- lvls[paste0(v, lvls) %in% nm]
-    ref <- setdiff(lvls, present)
-    if (length(ref) == length(lvls)) {
-      next # nocov -- factor absent from zero coefs
-    }
-    if (length(ref) >= 1L) {
-      rows <- rbind(
-        rows,
-        data.frame(
-          term = paste0(v, ref[1L]),
-          label = paste0(v, ": ", ref[1L]),
-          factor_level_pos = as.integer(match(ref[1L], lvls)),
-          is_ref = TRUE,
-          estimate = NA_real_,
-          std_error = NA_real_,
-          statistic = NA_real_,
-          p_value = NA_real_,
-          ci_lower = NA_real_,
-          ci_upper = NA_real_,
-          stringsAsFactors = FALSE
-        )
-      )
-    }
-  }
-
-  rows <- .order_component_rows(rows, xlev)
 
   # "Log-odds" names the logit link only: under any other zero link
   # (probit, cloglog, cauchit, log) the gloss names the link instead.
@@ -708,12 +661,63 @@ as_regression_frame.zeroinfl <- function(
 }
 
 
+# The rows of a component, one per coefficient `nm` with its values `...`,
+# and one per reference level of its factors (`xlev`), independent of the
+# main part. A level reads "g: b", and a column of a term that has several,
+# in the model frame `mf`, "poly(x, 2): 1", with an ASCII colon in every
+# language: the label is also the row's level, which inline() and tidy()
+# address, and an identifier never follows the table language.
+.reg_component_table <- function(nm, xlev, mf, ...) {
+  label <- nm
+  pos <- rep(NA_integer_, length(nm))
+  for (i in seq_along(nm)) {
+    meta <- match_coef_to_factor(nm[i], xlev)
+    if (!is.null(meta)) {
+      label[i] <- paste0(meta$factor_term, ": ", meta$factor_level)
+      pos[i] <- as.integer(meta$factor_level_pos %||% NA_integer_)
+    }
+  }
+  for (tl in names(Filter(function(x) NCOL(x) > 1L, as.list(mf)))) {
+    suffix <- .spicy_column_suffixes(mf[[tl]])
+    j <- match(nm, paste0(tl, suffix))
+    if (sum(!is.na(j)) > 1L) {
+      label[!is.na(j)] <- paste0(tl, ": ", suffix[j[!is.na(j)]])
+      pos[!is.na(j)] <- j[!is.na(j)]
+    }
+  }
+  rows <- data.frame(
+    term = nm,
+    label = label,
+    factor_level_pos = pos,
+    is_ref = rep(FALSE, length(nm)),
+    ...,
+    stringsAsFactors = FALSE
+  )
+  for (v in names(xlev)) {
+    lvls <- xlev[[v]]
+    ref <- which(!paste0(v, lvls) %in% nm)
+    # No level is a coefficient under another coding (`poly()`, `C()`).
+    if (length(ref) == 0L || length(ref) == length(lvls)) {
+      next
+    }
+    row <- rows[1L, ]
+    row[names(list(...))] <- NA_real_
+    row$term <- paste0(v, lvls[ref[1L]])
+    row$label <- paste0(v, ": ", lvls[ref[1L]])
+    row$factor_level_pos <- ref[1L]
+    row$is_ref <- TRUE
+    rows <- rbind(rows, row)
+  }
+  .order_component_rows(rows)
+}
+
+
 # Display order for a component block's rows: intercept first, then each
 # factor's rows contiguous with the reference level in its natural `levels()`
 # position, then remaining numeric terms. The appender re-keys
 # factor_level_pos to this sequence and the align layer preserves it
 # (block groups sort by position only).
-.order_component_rows <- function(rows, xlev) {
+.order_component_rows <- function(rows) {
   ft_of <- function(lbl) {
     hit <- regmatches(lbl, regexpr("^.+?(?=: )", lbl, perl = TRUE))
     if (length(hit)) hit else NA_character_

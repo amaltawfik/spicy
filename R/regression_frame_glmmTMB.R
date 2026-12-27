@@ -733,64 +733,17 @@ as_regression_frame.glmmTMB <- function(
     stats::formula(fit, component = component),
     vapply(mf, stats::.MFclass, character(1))
   )
-  ft <- rep(NA_character_, length(nm))
-  lvl <- rep(NA_character_, length(nm))
-  pos <- rep(NA_integer_, length(nm))
-  for (i in seq_along(nm)) {
-    meta <- match_coef_to_factor(nm[i], xlev)
-    if (!is.null(meta)) {
-      ft[i] <- meta$factor_term
-      lvl[i] <- meta$factor_level
-      pos[i] <- meta$factor_level_pos %||% NA_integer_
-    }
-  }
-
-  rows <- data.frame(
-    term = nm,
-    # "factor: level" with an ASCII colon in every language: the label
-    # is also the row's level, which inline() and tidy() address, and
-    # an identifier never follows the table language.
-    label = ifelse(is.na(lvl), nm, paste0(ft, ": ", lvl)),
-    factor_level_pos = as.integer(pos),
-    is_ref = FALSE,
+  rows <- .reg_component_table(
+    nm,
+    xlev,
+    mf,
     estimate = est,
     std_error = se,
     statistic = stat,
     p_value = p,
     ci_lower = est - z * se,
-    ci_upper = est + z * se,
-    stringsAsFactors = FALSE
+    ci_upper = est + z * se
   )
-
-  # Reference rows for this component's factors.
-  for (v in names(xlev)) {
-    lvls <- xlev[[v]]
-    present <- lvls[paste0(v, lvls) %in% nm]
-    ref <- setdiff(lvls, present)
-    if (length(ref) == length(lvls)) {
-      next # nocov
-    }
-    if (length(ref) >= 1L) {
-      rows <- rbind(
-        rows,
-        data.frame(
-          term = paste0(v, ref[1L]),
-          label = paste0(v, ": ", ref[1L]),
-          factor_level_pos = as.integer(match(ref[1L], lvls)),
-          is_ref = TRUE,
-          estimate = NA_real_,
-          std_error = NA_real_,
-          statistic = NA_real_,
-          p_value = NA_real_,
-          ci_lower = NA_real_,
-          ci_upper = NA_real_,
-          stringsAsFactors = FALSE
-        )
-      )
-    }
-  }
-
-  rows <- .order_component_rows(rows, xlev)
 
   list(label = label, link = link, exp_ok = exp_ok, gloss = gloss, coefs = rows)
 }

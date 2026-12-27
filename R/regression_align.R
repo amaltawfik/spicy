@@ -926,14 +926,18 @@ group_factor_terms <- function(term_order, coefs_long) {
     # Subordinate BLOCKS (their rows all share the block label as
     # factor_term) keep their builder-supplied row order (factor_level_pos =
     # a sequence): the level-order rule below is a per-FACTOR convention and
-    # would reorder the rows of the whole block.
+    # would reorder the rows of the whole block. The rows of one factor
+    # stay together when two models give the block different terms.
     is_block <- .reg_is_block(ft)
     group_meta <- if (is_block) {
-      group_meta[
+      m <- group_meta[
         order(group_meta$factor_level_pos, na.last = TRUE),
         ,
         drop = FALSE
       ]
+      of <- .reg_row_factor(m$factor_term, m$factor_level, m$term)
+      of <- ifelse(of == ft, m$term, of)
+      m[order(match(of, of)), , drop = FALSE]
     } else {
       # A block's own intercept (a bundle keys one fit's rows under one
       # factor_term) opens it. The rows then follow the order of the

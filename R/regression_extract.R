@@ -1033,12 +1033,18 @@ detect_factor_term_meta <- function(fit) {
     if (!is.matrix(col) || ncol(col) < 2L) {
       next
     }
-    suffix <- colnames(col) %||% as.character(seq_len(ncol(col)))
+    suffix <- .spicy_column_suffixes(col)
     if (sum(paste0(t, suffix) %in% cf_names) >= 2L) {
       out[[t]] <- suffix
     }
   }
   out
+}
+
+# What model.matrix() adds to the label of a term for each column of its
+# matrix `x`.
+.spicy_column_suffixes <- function(x) {
+  colnames(x) %||% as.character(seq_len(ncol(x)))
 }
 
 

@@ -2902,7 +2902,15 @@ resolve_label <- function(term, labels) {
     character(0)
   }
   terms <- c(user, attrs[setdiff(names(attrs), names(user))])
-  sub <- .reg_subordinate_labels(frames, terms, grouped)
+  # In a component, a label given to the variable of poly(hp, 2) names it,
+  # as it heads its block in the main part.
+  heads <- unlist(lapply(unname(frames), .reg_component_heads))
+  heads <- heads[heads %in% names(user) & !names(heads) %in% names(user)]
+  sub <- .reg_subordinate_labels(
+    frames,
+    c(terms, stats::setNames(user[heads], names(heads))),
+    grouped
+  )
   if (length(terms) > 0L) {
     terms <- terms[
       names(terms) %in%
@@ -2975,6 +2983,23 @@ resolve_label <- function(term, labels) {
   cf$var <- sub(": .*$", "", cf$label)
   cf$name <- substring(cf$term, nchar(cf$parent_var) + 3L)
   cf
+}
+
+# The terms with several columns those rows belong to, named, with the
+# variable of each: c("poly(x, 2)" = "x"). A term on several variables is
+# left out, as in the main block (`.reg_matrix_term_vars()`).
+.reg_component_heads <- function(frame) {
+  tl <- unique(.reg_component_rows(frame)$var)
+  if (length(tl) == 0L) {
+    return(NULL)
+  }
+  mf <- tryCatch(
+    as.list(stats::model.frame(attr(frame, "fit"))),
+    error = function(e) NULL
+  )
+  tl <- tl[vapply(tl, function(t) NCOL(mf[[t]]) > 1L, NA)]
+  vars <- lapply(stats::setNames(nm = tl), function(t) all.vars(str2lang(t)))
+  unlist(vars[lengths(vars) == 1L])
 }
 
 # The rows whose label is a phrase around coefficient names: the
@@ -3167,6 +3192,7 @@ resolve_label <- function(term, labels) {
     parts,
     .reg_name_vars(parts, p$lev),
     crossed,
+    .reg_component_heads(frame),
     groups,
     .reg_group_parts(groups)
   )
