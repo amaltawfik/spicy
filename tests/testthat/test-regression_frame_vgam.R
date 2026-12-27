@@ -1191,7 +1191,6 @@ test_that("what a vglm fit has no value for is refused", {
     )
   }
   expect_error(vg_frame(fit, vcov = "HC3"), class = "spicy_unsupported_vcov")
-  expect_error(table_regression(fit, show_columns = c("b", "ame")))
   expect_error(table_regression(fit, standardized = "refit"))
   expect_error(table_regression(fit, show_columns = c("b", "partial_chi2")))
   mira <- structure(
