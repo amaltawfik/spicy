@@ -835,6 +835,10 @@ build_factor_ame_contrast <- function(fit, v, lvl, ref) {
     fit$weights
   } else if (inherits(fit, c("stanreg", "brmsfit"))) {
     .bayes_fit_weights(fit)$w
+  } else if (inherits(fit, "spicy_vglm")) {
+    # Times the trials of a binomial fit, or the number of answers of a row
+    # of category counts, as weights() of the same glm or multinom.
+    as.numeric(fit$s4@prior.weights)
   } else {
     .glmmTMB_binomial_trials(fit) %||%
       tryCatch(stats::weights(fit), error = function(e) NULL)
@@ -2489,6 +2493,12 @@ extract_ame_glm <- function(
   if (inherits(model, "rms") && !is.null(newdata)) {
     newdata <- as.data.frame(newdata)
   }
+  if (inherits(model, "spicy_vglm_ame")) {
+    return(tryCatch(
+      .vglm_ame_predict(model, newdata),
+      error = function(e) NULL
+    ))
+  }
   type <- if (inherits(model, c("polr", "multinom"))) "probs"
   p <- tryCatch(
     suppressWarnings(suppressMessages(
@@ -2542,6 +2552,10 @@ extract_ame_glm <- function(
 .ame_model_data <- function(model) {
   if (!is.null(attr(model, "marginaleffects_modeldata"))) {
     return(as.data.frame(attr(model, "marginaleffects_modeldata")))
+  }
+  # insight reads the S4 fit, not its view.
+  if (inherits(model, "spicy_vglm_ame")) {
+    model <- model$fit$s4
   }
   warned <- FALSE
   in_frame <- FALSE
@@ -2729,7 +2743,11 @@ extract_ame_glm <- function(
 # shorter than the data, and is left alone.
 .ame_formula_extracts <- function(fit) {
   trm <- tryCatch(stats::terms(fit), error = function(e) NULL)
-  n <- NROW(tryCatch(stats::fitted(fit), error = function(e) NULL))
+  n <- if (inherits(fit, "spicy_vglm")) {
+    stats::nobs(fit)
+  } else {
+    NROW(tryCatch(stats::fitted(fit), error = function(e) NULL))
+  }
   env <- .ame_formula_env(fit)
   read <- function(e) tryCatch(eval(e, env), error = function(e) NULL)
   look <- function(e) {
@@ -2956,7 +2974,7 @@ extract_ame_glm <- function(
   }
   spicy_warn(
     c(
-      sprintf("AME of this `%s` fit not computed: %s", class(fit)[1L], reason),
+      sprintf("AME of this `%s` fit not computed: %s", .fit_class(fit), reason),
       "i" = hint,
       "i" = "AME column will be en-dashed in the displayed table."
     ),
@@ -3111,13 +3129,25 @@ extract_ame_glm <- function(
         fit_ame <- marginaleffects::set_modeldata(fit, d_rows)
       }
     }
+    # marginaleffects reads no vglm fit: it differentiates an envelope that
+    # carries spicy's prediction (.vglm_ame_envelope()).
+    if (inherits(fit, "spicy_vglm")) {
+      fit_ame <- .vglm_ame_envelope(fit)
+      old <- options(
+        marginaleffects_model_classes = unique(c(
+          getOption("marginaleffects_model_classes"),
+          class(fit_ame)[1L]
+        ))
+      )
+      on.exit(options(old), add = TRUE)
+    }
     # NULL (marginaleffects' own data) but for a fixest fit whose i()
     # factors take another reference than their first level.
     newdata <- if (inherits(fit, "fixest")) .fixest_ame_newdata(fit)
     # A design fit: its glm twin or itself, the design's own data, its
     # variance aligned by name (.design_ame_inputs()). `vc_fit` stands
     # for the fit's own variance (`TRUE`) wherever it is not `vc`.
-    vc_fit <- TRUE
+    vc_fit <- if (inherits(fit, "spicy_vglm")) stats::vcov(fit) else TRUE
     design_in <- tryCatch(.design_ame_inputs(fit), error = function(e) e)
     if (inherits(design_in, "error")) {
       spicy_warn(
@@ -3205,7 +3235,7 @@ extract_ame_glm <- function(
         # unit-level slopes (Rd Weights section) -- the fit's prior
         # weights, or the sampling weights of a design fit.
         wts = .ame_wts_on(fit, newdata) %||% FALSE,
-        variables = .clm_nominal_ame_vars(fit)
+        variables = .vglm_ame_variables(fit) %||% .clm_nominal_ame_vars(fit)
       )
       suppressWarnings(suppressMessages(
         if (is.na(ame_re) || ame_re == "conditional") {

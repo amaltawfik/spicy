@@ -358,6 +358,7 @@ as_regression_frame.vglm <- function(
   ci_method = NULL,
   exponentiate = FALSE,
   model_id = "M1",
+  show_columns = character(0),
   ...
 ) {
   fit <- .as_vglm_view(fit)
@@ -418,6 +419,9 @@ as_regression_frame.vglm <- function(
     info <- out$info
   }
   rows$exp_link <- NULL
+  if (isTRUE(info$supports$ame)) {
+    rows <- .attach_ame_to_frame_coefs(rows, fit, ci_level, show_columns)
+  }
   new_regression_frame(rows, info, fit)
 }
 
@@ -756,6 +760,169 @@ as_regression_frame.pvgam <- as_regression_frame.vglm
   list(rows = rows, info = info)
 }
 
+# ---- Average marginal effects ---------------------------------------------
+
+# Why the AME of a fit are not computed, NULL when they are. The sentence
+# goes to the error or the warning of table_regression().
+.vglm_ame_refused <- function(fit, m) {
+  s4 <- fit$s4
+  if (.vglm_is_smooth(fit)) {
+    paste0(
+      "the AME of a `vgam()` fit with `sm.os()` or `sm.ps()` terms is not ",
+      "computed. `mgcv::gam()` fits such smooths and has the AME."
+    )
+  } else if (length(s4@control$xij) > 0L) {
+    paste0(
+      "with `xij`, a predictor is another variable in each linear ",
+      "predictor, and the effect of one variable is not defined."
+    )
+  } else if (!is.null(s4@misc$form2)) {
+    paste0(
+      "with `form2`, the variables of a second formula can enter the model, ",
+      "and the prediction the AME rests on does not read them."
+    )
+  } else if (m$family %in% names(.VGLM_MEAN_FAMILIES) && NCOL(s4@y) > 1L) {
+    "the fit has several responses. Fit one model per response."
+  } else if (!identical(m$kind, "generic")) {
+    NULL
+  } else if (
+    m$family %in% c(.VGLM_ORDINAL, "multinomial", names(.VGLM_MEAN_FAMILIES))
+  ) {
+    sprintf(
+      paste0(
+        "the rows of this `%s()` fit are grouped by linear predictor, and an ",
+        "effect on the outcome belongs to none of them. The AME is computed ",
+        "when the fit has the table of its model (see ?table_regression_vglm)."
+      ),
+      m$family
+    )
+  } else {
+    sprintf(
+      paste0(
+        "the fitted values of a family are not always a mean or a ",
+        "probability (`laplace()` gives a median, `gev()` quantiles). The ",
+        "AME is computed for the families with the table of their model (see ",
+        "?table_regression_vglm), and `%s()` is not one of them."
+      ),
+      m$family
+    )
+  }
+}
+
+# The predictors of the terms of a vglm fit, offsets left out; NULL for any
+# other fit.
+.vglm_ame_variables <- function(fit) {
+  if (!inherits(fit, "spicy_vglm")) {
+    return(NULL)
+  }
+  in_terms <- attr(fit$terms, "factors")
+  if (length(in_terms) == 0L) {
+    return(NULL)
+  }
+  v <- as.list(attr(fit$terms, "variables"))[-1L]
+  unique(unlist(lapply(v[rowSums(in_terms) > 0], all.vars)))
+}
+
+# The object marginaleffects differentiates in place of a vglm fit. Its
+# second class gives it the coefficient methods of the envelope of a mixed
+# model (R/regression_ame_marginal.R). The prediction is the probability of
+# each category or the mean, whatever `type.fitted` the fit was given: for a
+# zero-truncated count the mean of the positive counts, for a tobit that of
+# the latent outcome.
+.vglm_ame_envelope <- function(fit) {
+  s4 <- fit$s4
+  extra <- s4@extra
+  if (!is.null(extra$type.fitted)) {
+    extra$type.fitted <- if (s4@family@vfamily[1L] == "tobit") {
+      "uncensored"
+    } else {
+      "mean"
+    }
+  }
+  H <- VGAM::constraints(s4)
+  tt <- fit$terms
+  structure(
+    list(
+      fit = fit,
+      coef = stats::coef(fit),
+      terms = tt,
+      call = fit$call,
+      extra = extra,
+      # One column per coefficient, its loadings on the linear predictors,
+      # and the design column it multiplies.
+      load = do.call(cbind, H),
+      at = rep(seq_along(H), vapply(H, ncol, integer(1))),
+      offset = c(
+        as.list(attr(tt, "variables"))[-1L][attr(tt, "offset")],
+        fit$call$offset
+      )
+    ),
+    class = c("spicy_vglm_ame", .AME_RE_CLASS)
+  )
+}
+
+# The prediction of the envelope `e` on `newdata`, one column per category;
+# without `newdata`, on the linear predictors of the fit. Not by
+# predictvglm(), which leaves out or misplaces some offsets (VGAM 1.1-15).
+.vglm_ame_predict <- function(e, newdata = NULL) {
+  s4 <- e$fit$s4
+  if (is.null(newdata)) {
+    eta <- s4@predictors
+  } else {
+    # The knots of sm.ns(), the scale of sm.scale(): those of the fit.
+    if (length(s4@smart.prediction) > 0L) {
+      VGAM::setup.smart("read", smart.prediction = s4@smart.prediction)
+      on.exit(VGAM::wrapup.smart())
+    }
+    rhs <- stats::delete.response(e$terms)
+    X <- stats::model.matrix(
+      rhs,
+      stats::model.frame(
+        rhs,
+        newdata,
+        na.action = stats::na.pass,
+        xlev = s4@xlevels
+      ),
+      contrasts.arg = if (length(s4@contrasts)) s4@contrasts
+    )
+    eta <- X[, e$at, drop = FALSE] %*% (e$coef * t(e$load))
+    off <- lapply(e$offset, function(o) {
+      as.matrix(eval(o, newdata, environment(e$terms)))
+    })
+    if (all(vapply(off, nrow, integer(1)) %in% c(1L, nrow(eta)))) {
+      for (o in off) {
+        eta <- eta + as.vector(o)
+      }
+    } else {
+      # An `offset =` kept outside the data: that of the rows of the fit.
+      rows <- newdata[["rowid"]] %||% seq_len(nrow(eta))
+      eta <- eta + s4@offset[rows, , drop = FALSE]
+    }
+  }
+  # The first row twice: linkinv() of acat(reverse = TRUE) fails on one row.
+  i <- c(1L, seq_len(nrow(eta)))
+  P <- as.matrix(s4@family@linkinv(eta[i, , drop = FALSE], extra = e$extra))
+  P <- P[-1L, , drop = FALSE]
+  if (ncol(P) > 1L) {
+    colnames(P) <- .vglm_levels(e$fit)
+  }
+  P
+}
+
+#' @exportS3Method marginaleffects::get_predict
+#' @noRd
+get_predict.spicy_vglm_ame <- function(model, newdata, type = "response", ...) {
+  P <- .vglm_ame_predict(model, newdata)
+  out <- data.frame(
+    rowid = rep(newdata[["rowid"]] %||% seq_len(nrow(P)), ncol(P)),
+    estimate = as.vector(P)
+  )
+  if (ncol(P) > 1L) {
+    out$group <- factor(rep(colnames(P), each = nrow(P)), levels = colnames(P))
+  }
+  out
+}
+
 # ---- The information ------------------------------------------------------
 
 .vglm_info <- function(fit, m, ci_level, ci_method, vcov_label) {
@@ -794,6 +961,7 @@ as_regression_frame.pvgam <- as_regression_frame.vglm
     weighted_nobs = .weighted_n_or_na(fit$weights)
   )
   fit_stats[names(desc$aux)] <- desc$aux
+  no_ame <- .vglm_ame_refused(fit, m)
   list(
     class = .fit_class(fit),
     family = desc$family,
@@ -819,9 +987,11 @@ as_regression_frame.pvgam <- as_regression_frame.vglm
     ci_method = ci_method %||% "wald",
     supports = list(
       nested_lrt = is.finite(ll) && !.vglm_is_smooth(fit),
-      exponentiate = TRUE
+      exponentiate = TRUE,
+      ame = is.null(no_ame)
     ),
     extras = list(
+      ame_refused = no_ame,
       weighted_n = fit_stats$weighted_nobs,
       title_prefix = desc$title,
       vglm_note = desc$note,

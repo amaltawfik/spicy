@@ -95,7 +95,12 @@
         all(w == round(w))
     )
   }
-  fam <- tryCatch(stats::family(fit)$family, error = function(e) NULL)
+  fam <- if (inherits(fit, "spicy_vglm")) {
+    # "binomialff"
+    sub("ff$", "", fit$s4@family@vfamily)
+  } else {
+    tryCatch(stats::family(fit)$family, error = function(e) NULL)
+  }
   is.character(fam) &&
     fam[1L] %in% c("binomial", "quasibinomial") &&
     all(is.finite(w)) &&

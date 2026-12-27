@@ -4413,6 +4413,16 @@ table_regression <- function(
         },
         logical(1)
       )
+      # The reason a vglm frame gives (.vglm_ame_refused()).
+      told <- lapply(frames, function(fr) fr$info$extras$ame_refused)
+      has_told <- lengths(told) > 0L
+      hint_told <- vapply(
+        which(has_told),
+        function(k) {
+          named(seq_along(frames) == k, capitalize_first(told[[k]]))
+        },
+        character(1)
+      )
       headline <- if (all(reml)) {
         "AME columns are not available for a `glmmTMB` fit estimated by REML."
       } else if (all(iv)) {
@@ -4439,7 +4449,7 @@ table_regression <- function(
           "Refit with `REML = FALSE` to report the AME."
         )
       }
-      hint_main <- if (all(reml)) {
+      hint_main <- if (all(reml | has_told)) {
         NULL
       } else if (any(classes == "coxph")) {
         paste0(
@@ -4512,7 +4522,7 @@ table_regression <- function(
           "(see ?table_regression_models, column AME)."
         )
       }
-      hint_main <- c(hint_reml, hint_main)
+      hint_main <- c(hint_reml, hint_told, hint_main)
       spicy_abort(
         c(
           headline,
@@ -5719,6 +5729,8 @@ table_regression <- function(
         "with its slopes, which the standard error of the AME needs. ",
         "`logistf::flac()` has the AME."
       )
+    } else {
+      fr$info$extras$ame_refused
     }
   }
   who <- sprintf(
