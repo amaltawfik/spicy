@@ -81,3 +81,44 @@ n'a pas à réécrire son appel pour obtenir une AME.
   `glmmTMB::sandwich()` échoue (lot 26d).
 - Candidats amont, non signalés : `Glm()` ignore `offset = ` (rms),
   `predict()` d'un `multinom()` à offset (nnet).
+
+## Suite du 2026-12-28 (lot 26d)
+
+Trois des limites ci-dessus sont levées.
+
+- `lm()` sous `"CR2"` ou `"CR3"` : les variables présentes seulement dans
+  une interaction, les prédicteurs logiques et les prédicteurs caractères
+  ont leurs lignes d'AME. La 0.14.1 les perdait sans message (`y ~ x + x:g`
+  ne gardait que `x`, `y ~ x:g` aucune ligne). Étalon : le contraste écrit
+  à la main, sa variance par `clubSandwich::vcovCR()`, ses degrés de
+  liberté par `clubSandwich::Wald_test(test = "HTZ")`. Écart 0 sur
+  l'estimation et l'erreur type, 7e-15 sur les degrés de liberté, pour
+  cinq formules sous les deux variances.
+- `glmmTMB()` avec effets aléatoires et une constante dans l'offset
+  (`offset(k * lo)`) : les AME sont calculées. `predict()` sans les effets
+  aléatoires met à NA tout nom de la formule absent des données, donc la
+  constante est ajoutée aux données de la prédiction et tenue hors des
+  prédicteurs. Étalon : le jumeau `offset(lo2)`, écart 0, et le calcul à
+  la main aux effets aléatoires nuls.
+- `glmmTMB()` à coefficient aliasé sous `"CR0"` et `"CR1"` : la variance
+  est calculée. `glmmTMB::sandwich()` s'arrête sur un tel ajustement
+  (1.1.15.2), donc le produit pain, viande, pain est formé sur les
+  paramètres estimés, avec `vcov(full = TRUE)` et `glmmTMB::meatHC()`, et
+  le coefficient absent garde le NA de `vcov()`. Étalon : le même modèle
+  sans la colonne, écart 0 sur les coefficients, les AME et la matrice
+  (Poisson, binomiale négative, `dispformula`, partie zéro, sans effet
+  aléatoire, test de Wald de `nested = TRUE`).
+
+Pesée : 43 lignes nettes dans `R/`, dont 16 pour le sandwich. Le refus
+aurait coûté moins, mais la variance du modèle sans la colonne est celle
+que l'utilisateur attend, et elle s'obtient sans rien réécrire de
+glmmTMB.
+
+Laissé : `Glm(offset = rep(0, n))` reste sans AME. On n'y arrive qu'avec
+un offset constant, et l'offset écrit dans la formule donne l'AME.
+
+Restes pour le lot suivant : un prédicteur `Date` ou `difftime` d'un
+`lm()`, le nom de la ligne d'AME d'un glmmTMB sous `"CR0"` pour
+`I(x - k)`, l'ordre des lignes d'AME de `y ~ x:g + x:lg` entre `"HC3"`
+et `"CR2"`, le message de glmmTMB répété à chaque prédiction d'un
+ajustement à colonne aliasée.
