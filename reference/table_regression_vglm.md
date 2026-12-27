@@ -77,8 +77,14 @@ the values they take for these models are listed below.
 - `show_columns`:
 
   Every class of the page takes `"b"`, `"se"`, `"ci"`, `"t"`, `"p"` and
-  `"p_adj"`. Beyond them: no other token. A `df` given as a number fills
-  `"df"` where the tests are z tests.
+  `"p_adj"`. Beyond them:
+
+  - `vglm`: *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`,
+    `"ame_p"` (these 4: family with the table of its model).
+
+  - `pvgam`: no other token.
+
+  A `df` given as a number fills `"df"` where the tests are z tests.
 
 - `show_fit_stats`:
 
@@ -106,10 +112,11 @@ the values they take for these models are listed below.
 |  |  |  |  |  |  |
 |----|----|----|----|----|----|
 | Class | Engine | AME | Exponentiate | Blocks | vcov |
-| `vglm` | [`VGAM::vglm()`](https://rdrr.io/pkg/VGAM/man/vglm.html) | no | OR / IRR / HR (named family); exp(B) for a log or logit predictor | Thresholds (ordinal family); Non-proportional effects (effects not parallel); one group of rows per linear predictor | classical |
+| `vglm` | [`VGAM::vglm()`](https://rdrr.io/pkg/VGAM/man/vglm.html) | yes (no for a family without the table of its model; per category for an ordinal or multinomial one) | OR / IRR / HR (named family); exp(B) for a log or logit predictor | Thresholds (ordinal family); Non-proportional effects (effects not parallel); one group of rows per linear predictor | classical |
 | `pvgam` | [`VGAM::vgam()`](https://rdrr.io/pkg/VGAM/man/vgam.html) | no | as for vglm | Smooth terms | classical |
 
-AME: whether the average-marginal-effects columns are available.
+AME: whether the average-marginal-effects columns are available (see
+[Average marginal effects](#sec-average-marginal-effects)).
 Exponentiate: what `exponentiate = TRUE` gives. Blocks: the labeled
 blocks of rows the class adds. vcov: the values of `vcov` the class
 accepts. `pvgam` is the class of a `vgam()` fit with `sm.os()` or
@@ -174,6 +181,36 @@ A family of this list whose second parameter depends on predictors, or
 whose constraints share an effect between some equations only, has
 groups of rows instead.
 
+## Average marginal effects
+
+The AME columns are computed for the families of [Families with the
+table of their model](#sec-families-with-the-table-of-their-model),
+whatever the `type.fitted` of the family:
+
+- Ordinal and multinomial: the effect on the probability of each
+  category, as for `polr()`, `clm()` and `multinom()`. The `reverse` of
+  `cumulative()` and `acat()` and the `refLevel` of `multinomial()`
+  change the coefficients and leave these effects as they are.
+
+- `poissonff()` and `negbinomial()`: on the expected count.
+
+- `binomialff()` and `betabinomial()`: on the probability of a success,
+  each row of a `cbind(successes, failures)` outcome weighted by its
+  number of trials.
+
+- `pospoisson()` and `posnegbinomial()`: on the mean of the positive
+  counts, \\E(Y \| Y \> 0)\\, and the note says so.
+
+- `tobit()`: on the mean of the latent (uncensored) outcome, and the
+  note says so.
+
+Their standard errors rest on the covariance matrix of the fit, from the
+expected information (see [Standard errors, degrees of freedom and
+intervals](#sec-standard-errors-degrees-of-freedom-and-intervals)).
+Refused: every other family, whose fitted values are not always a mean
+or a probability; a table grouped by linear predictor; a fit with
+several responses, `xij` or `form2`; a `vgam()` fit with smooth terms.
+
 ## Standard errors, degrees of freedom and intervals
 
 The estimates, standard errors, Wald z and p-values are those of
@@ -197,7 +234,9 @@ with the table of their
 model](#sec-families-with-the-table-of-their-model) except `tobit()`,
 whose likelihood depends on the unit of the outcome. A `vgam()` fit with
 smooth terms has neither AIC nor BIC: VGAM counts every coefficient of
-the basis as a parameter, not the effective degrees of freedom. See
+the basis as a parameter, not the effective degrees of freedom. A
+`dirichlet()` fit has no log-likelihood, AIC, BIC or likelihood-ratio
+test: the log-likelihood VGAM returns for this family is wrong. See
 [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
 
 ## What is refused, and why
@@ -206,8 +245,11 @@ the basis as a parameter, not the effective degrees of freedom. See
   method for the score of a `vglm` fit. The resampling values are not
   computed either.
 
-- The AME columns, `standardized`, `"partial_f"`, `"partial_chi2"` and
-  the variance inflation factors.
+- The AME columns for some fits (see [Average marginal
+  effects](#sec-average-marginal-effects)).
+
+- `standardized`, `"partial_f"`, `"partial_chi2"` and the variance
+  inflation factors.
 
 - `df = "residual"`: VGAM counts the residual degrees of freedom over
   the linear predictors, several per observation.

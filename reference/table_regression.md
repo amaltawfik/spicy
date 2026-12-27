@@ -1249,6 +1249,7 @@ result of [`mice::pool()`](https://amices.org/mice/reference/pool.html)
 is refused, as it no longer holds the fits. The classes pooled are `lm`,
 `glm`, [`MASS::glm.nb`](https://rdrr.io/pkg/MASS/man/glm.nb.html),
 [`MASS::polr`](https://rdrr.io/pkg/MASS/man/polr.html),
+[`ordinal::clm`](https://rdrr.io/pkg/ordinal/man/clm.html),
 [`nnet::multinom`](https://rdrr.io/pkg/nnet/man/multinom.html),
 [`survival::coxph`](https://rdrr.io/pkg/survival/man/coxph.html),
 [`lme4::lmer`](https://rdrr.io/pkg/lme4/man/lmer.html),
@@ -1256,24 +1257,27 @@ is refused, as it no longer holds the fits. The classes pooled are `lm`,
 [`lme4::glmer`](https://rdrr.io/pkg/lme4/man/glmer.html). Another class
 is refused.
 
-The coefficients, the cut-points, the average marginal effects, the
-standardized coefficients and the survival estimands of a `coxph` are
-computed in each data set and combined by Rubin's rules (Rubin 1987),
-and so are their standard errors, robust ones included. `standardized`
-scales each data set by its own standard deviations. The horizon of
-`"rmst"` must be one number: `tau = "minmax"` is refused when it gives
-another time from one data set to another. With `cluster` as a formula
-or a column name, the clusters are read in each data set. Tests and
-intervals use the t distribution with the degrees of freedom of Barnard
-& Rubin (1999). They start from the complete-data df, those of the
-ordinary table of the same model: infinite where that table tests on z,
-which gives the df of Rubin (1987).
-[`mice::pool()`](https://amices.org/mice/reference/pool.html) starts
-from the residual df for every class: `df = "residual"` gives its
-results. Two classes need them as a number: a `coxph`, for which they
-are the events less the coefficients, and a mixed model, from which it
-also subtracts the variance parameters. `exponentiate = TRUE` applies to
-the pooled coefficient and its interval.
+The coefficients, the cut-points, the non-proportional and scale effects
+of a `clm`, the average marginal effects, the standardized coefficients
+and the survival estimands of a `coxph` are computed in each data set
+and combined by Rubin's rules (Rubin 1987), and so are their standard
+errors, robust ones included. `standardized` scales each data set by its
+own standard deviations. The horizon of `"rmst"` must be one number:
+`tau = "minmax"` is refused when it gives another time from one data set
+to another. With `cluster` as a formula or a column name, the clusters
+are read in each data set. Tests and intervals use the t distribution
+with the degrees of freedom of Barnard & Rubin (1999). They start from
+the complete-data df, those of the ordinary table of the same model:
+infinite where that table tests on z, which gives the df of Rubin
+(1987). [`mice::pool()`](https://amices.org/mice/reference/pool.html)
+starts from the residual df for every class: `df = "residual"` gives its
+results, but for a `clm` with a predictor both in its formula and in
+`scale =`, whose two effects
+[`mice::pool()`](https://amices.org/mice/reference/pool.html) averages
+as one. Two classes need them as a number: a `coxph`, for which they are
+the events less the coefficients, and a mixed model, from which it also
+subtracts the variance parameters. `exponentiate = TRUE` applies to the
+pooled coefficient and its interval.
 
 `"partial_f"` tests each term with the D1 statistic, an F for every
 class: the Wald test at the pooled estimates (van Buuren 2018, section
@@ -1283,7 +1287,9 @@ are finite. With finite df and `k (m - 1)` at most 4, for `k`
 coefficients and `m` data sets, they are `(k + 1) / 2` times the
 Barnard-Rubin df, never above the complete-data df. A term of one
 coefficient has the test of that coefficient. The cell is empty, and the
-note says so, when the complete-data df are too few.
+note says so, when the complete-data df are too few. A term of
+`nominal =` in a `clm` has one effect per cut-point: its cell is empty,
+and `nested = TRUE` tests it against the model without it.
 
 `nested = TRUE` tests the coefficients each model adds to the previous
 one with the same D1 statistic, whatever the class: an F-change for an
@@ -1291,8 +1297,10 @@ one with the same D1 statistic, whatever the class: an F-change for an
 the others. The changes of \\R^2\\, adjusted \\R^2\\ and \\f^2\\ are
 those of the pooled \\R^2\\. Both models must be fitted on the same
 imputed data sets, and the second must hold every coefficient of the
-first. Otherwise the statistics are empty and a warning gives the
-reason. The changes of AIC, BIC and deviance are refused.
+first. A `clm` that moves a predictor of the first to `nominal =` holds
+it too, and the test is that its effect is the same at every cut-point.
+Otherwise the statistics are empty and a warning gives the reason. The
+changes of AIC, BIC and deviance are refused.
 
 The \\R^2\\ of an `lm` is standardized before pooling (van Ginkel 2020):
 the sum, over the columns of the design, of the mean correlation with
@@ -1309,13 +1317,15 @@ information, and `tidy()` gives it with the other quantities of Rubin's
 rules.
 
 The fits must estimate the same parameters. The table is refused when a
-level of a factor, or its reference level, is not in every data set, and
-when the columns of a term are computed from an imputed variable, as
-those of `poly(x, 2)`, `splines::ns(x, 3)`, `scale(x)` or
-`I(x - mean(x))`. Use raw polynomials, fixed knots, or a fixed center
-and scale. The last form is not detected when the data of the fits are
-no longer found. A bootstrap or jackknife `vcov` is not available for
-these models.
+level of a factor, or its reference level, is not in every data set,
+when the levels of the outcome are not the same or not in the same
+order, when the link, the thresholds, `nominal =` or `scale =` of a
+`clm` differ, and when the columns of a term are computed from an
+imputed variable, as those of `poly(x, 2)`, `splines::ns(x, 3)`,
+`scale(x)` or `I(x - mean(x))`. Use raw polynomials, fixed knots, or a
+fixed center and scale. The last form is not detected when the data of
+the fits are no longer found. A bootstrap or jackknife `vcov` is not
+available for these models.
 
 ## Vocabulary tokens
 
@@ -1746,7 +1756,7 @@ accepts, the `vcov` column of
 | Survival | `survreg` | classical, CR1 |
 | Survival | `cph` | classical, CR0 (classical only without x = TRUE, y = TRUE) |
 | Survival | `flexsurvreg` | classical |
-| Instrumental variables | `ivreg` | classical, HC0, HC1, CR0-CR3, CR1S |
+| Instrumental variables | `ivreg` | classical, HC0-HC5, CR0-CR3, CR1S (no HC2-HC5 for an AER::ivreg fit) |
 | Instrumental variables | `rivreg` | classical |
 | Instrumental variables | `iv_robust` | classical (the fit's own) |
 | Quantile | `rq` | classical (= nid), nid, iid, ker, rank, bootstrap |
@@ -2114,8 +2124,9 @@ monotone transformation). Any other link than these and the identity
 [`Gamma()`](https://rdrr.io/r/stats/family.html) default), `1/mu^2`,
 sqrt, ordinal `loglog`, ...) raises `spicy_invalid_input`: the
 exponential of such a coefficient has no ratio interpretation, and
-reporting it would mislabel the estimate. Report response-scale effects
-for those models via the AME column instead.
+reporting it would mislabel the estimate (under ordinal `loglog`, it is
+a hazard ratio on the reversed response ordering). Report response-scale
+effects for those models via the AME column instead.
 
 The displayed CI is the link-scale CI with exponentiated endpoints (Wald
 or profile per `ci_method`), so it is asymmetric around the ratio and

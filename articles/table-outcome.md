@@ -704,7 +704,7 @@ table_outcome(
 [TABLE]
 
 Descriptive statistics of wellbeing_score
-{#tinytable_ixdw9d38knvcna2j4f2m .table .tinytable
+{#tinytable_s0k0dhpubi1y82ikurdc .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 

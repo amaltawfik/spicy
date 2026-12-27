@@ -159,8 +159,9 @@ under the header <code>exp(B)</code>, the others stay on their scale, and the
 note names them.</p></dd>
 
 <dt><code>show_columns</code></dt>
-<dd><p>Every class of the page takes <code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>. Beyond them: no other token.
-A <code>df</code> given as a number fills <code>"df"</code> where the tests are z tests.</p></dd>
+<dd><p>Every class of the page takes <code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>. Beyond them:</p><ul><li><p><code>vglm</code>: <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code> (these 4: family with the table of its model).</p></li>
+<li><p><code>pvgam</code>: no other token.</p></li>
+</ul><p>A <code>df</code> given as a number fills <code>"df"</code> where the tests are z tests.</p></dd>
 
 <dt><code>show_fit_stats</code></dt>
 <dd><p>The rows shown by default:</p><ul><li><p><code>vglm</code>: <code>"nobs"</code>, <code>"theta"</code> (negative binomial), <code>"phi"</code> (beta-binomial), <code>"sigma"</code> (tobit), <code>"pseudo_r2_mcfadden"</code> (named family, not tobit), <code>"aic"</code>.</p></li>
@@ -178,7 +179,8 @@ See <a href="#sec-fit-statistics">Fit statistics</a>.</p></dd>
     <div class="section level2">
     <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
 
-<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>vglm</code></td><td><code><a href="https://rdrr.io/pkg/VGAM/man/vglm.html" class="external-link">VGAM::vglm()</a></code></td><td>no</td><td>OR / IRR / HR (named family); exp(B) for a log or logit predictor</td><td>Thresholds (ordinal family); Non-proportional effects (effects not parallel); one group of rows per linear predictor</td><td>classical</td></tr><tr><td><code>pvgam</code></td><td><code><a href="https://rdrr.io/pkg/VGAM/man/vgam.html" class="external-link">VGAM::vgam()</a></code></td><td>no</td><td>as for vglm</td><td>Smooth terms</td><td>classical</td></tr></table><p>AME: whether the average-marginal-effects columns are available.
+<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>vglm</code></td><td><code><a href="https://rdrr.io/pkg/VGAM/man/vglm.html" class="external-link">VGAM::vglm()</a></code></td><td>yes (no for a family without the table of its model; per category for an ordinal or multinomial one)</td><td>OR / IRR / HR (named family); exp(B) for a log or logit predictor</td><td>Thresholds (ordinal family); Non-proportional effects (effects not parallel); one group of rows per linear predictor</td><td>classical</td></tr><tr><td><code>pvgam</code></td><td><code><a href="https://rdrr.io/pkg/VGAM/man/vgam.html" class="external-link">VGAM::vgam()</a></code></td><td>no</td><td>as for vglm</td><td>Smooth terms</td><td>classical</td></tr></table><p>AME: whether the average-marginal-effects columns are available (see
+<a href="#sec-average-marginal-effects">Average marginal effects</a>).
 Exponentiate: what <code>exponentiate = TRUE</code> gives. Blocks: the labeled
 blocks of rows the class adds. vcov: the values of <code>vcov</code> the class
 accepts. <code>pvgam</code> is the class of a <code>vgam()</code> fit with <code>sm.os()</code> or
@@ -238,6 +240,32 @@ whose constraints share an effect between some equations only, has
 groups of rows instead.</p>
     </div>
     <div class="section level2">
+    <h2 id="average-marginal-effects">Average marginal effects<a class="anchor" aria-label="anchor" href="#average-marginal-effects"></a></h2>
+
+
+<p><a id="sec-average-marginal-effects" style="scroll-margin-top: 5em"></a>
+The AME columns are computed for the families of
+<a href="#sec-families-with-the-table-of-their-model">Families with the table of their model</a>, whatever
+the <code>type.fitted</code> of the family:</p><ul><li><p>Ordinal and multinomial: the effect on the probability of each
+category, as for <code>polr()</code>, <code>clm()</code> and <code>multinom()</code>. The <code>reverse</code> of
+<code>cumulative()</code> and <code>acat()</code> and the <code>refLevel</code> of <code>multinomial()</code>
+change the coefficients and leave these effects as they are.</p></li>
+<li><p><code>poissonff()</code> and <code>negbinomial()</code>: on the expected count.</p></li>
+<li><p><code>binomialff()</code> and <code>betabinomial()</code>: on the probability of a
+success, each row of a <code>cbind(successes, failures)</code> outcome weighted
+by its number of trials.</p></li>
+<li><p><code>pospoisson()</code> and <code>posnegbinomial()</code>: on the mean of the positive
+counts, \(E(Y | Y &gt; 0)\), and the note says so.</p></li>
+<li><p><code>tobit()</code>: on the mean of the latent (uncensored) outcome, and the
+note says so.</p></li>
+</ul><p>Their standard errors rest on the covariance matrix of the fit, from the
+expected information (see
+<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>).
+Refused: every other family, whose fitted values are not always a mean or
+a probability; a table grouped by linear predictor; a fit with several
+responses, <code>xij</code> or <code>form2</code>; a <code>vgam()</code> fit with smooth terms.</p>
+    </div>
+    <div class="section level2">
     <h2 id="standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals<a class="anchor" aria-label="anchor" href="#standard-errors-degrees-of-freedom-and-intervals"></a></h2>
 
 
@@ -265,7 +293,9 @@ fit with the model of its intercepts, and are given for the families of
 <code>tobit()</code>, whose likelihood depends on the unit of the outcome. A
 <code>vgam()</code> fit with smooth terms has neither AIC nor BIC: VGAM counts every
 coefficient of the basis as a parameter, not the effective degrees of
-freedom. See <a href="table_regression_tokens.html">table_regression_tokens</a>.</p>
+freedom. A <code>dirichlet()</code> fit has no log-likelihood, AIC, BIC or
+likelihood-ratio test: the log-likelihood VGAM returns for this family is
+wrong. See <a href="table_regression_tokens.html">table_regression_tokens</a>.</p>
     </div>
     <div class="section level2">
     <h2 id="what-is-refused-and-why">What is refused, and why<a class="anchor" aria-label="anchor" href="#what-is-refused-and-why"></a></h2>
@@ -274,8 +304,10 @@ freedom. See <a href="table_regression_tokens.html">table_regression_tokens</a>.
 <ul><li><p>The <code>HC*</code> and <code>CR*</code> values of <code>vcov</code>: the sandwich package has no
 method for the score of a <code>vglm</code> fit. The resampling values are not
 computed either.</p></li>
-<li><p>The AME columns, <code>standardized</code>, <code>"partial_f"</code>, <code>"partial_chi2"</code>
-and the variance inflation factors.</p></li>
+<li><p>The AME columns for some fits (see
+<a href="#sec-average-marginal-effects">Average marginal effects</a>).</p></li>
+<li><p><code>standardized</code>, <code>"partial_f"</code>, <code>"partial_chi2"</code> and the variance
+inflation factors.</p></li>
 <li><p><code>df = "residual"</code>: VGAM counts the residual degrees of freedom
 over the linear predictors, several per observation.</p></li>
 <li><p>Fits on multiply imputed data.</p></li>

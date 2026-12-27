@@ -417,14 +417,14 @@ its interval (<code>columns</code>), what the AME of a mixed model does
 with its random effects (<code>ame_re</code>), and the fit statistics
 shown by default (<code>fit_stats_default</code>) and on request
 (<code>fit_stats</code>).</p>
-<table style="width:100%;" class="table">
+<table class="table">
 <colgroup>
-<col width="5%">
+<col width="4%">
 <col width="2%">
+<col width="18%">
 <col width="19%">
-<col width="15%">
 <col width="12%">
-<col width="44%">
+<col width="42%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Family</th>
@@ -805,7 +805,8 @@ without exogenous regressor)</td>
 <td align="left">Vector generalized linear</td>
 <td align="left"><code>vglm</code></td>
 <td align="left"><code><a href="https://rdrr.io/pkg/VGAM/man/vglm.html" class="external-link">VGAM::vglm()</a></code></td>
-<td align="left">no</td>
+<td align="left">yes (no for a family without the table of its model;
+per category for an ordinal or multinomial one)</td>
 <td align="left">OR / IRR / HR (named family); exp(B) for a log or logit
 predictor</td>
 <td align="left">Thresholds (ordinal family); Non-proportional effects
@@ -878,8 +879,9 @@ predictor</td>
 <strong>AME</strong>: what <code>show_columns = c("b", "ame")</code>
 adds. <code>yes</code> is an average marginal effect on the response
 scale (a probability or rate effect for GLM families, the slope itself
-under identity). <code>per category</code> (ordinal) is the effect on
-each P(Y = k); <code>per outcome</code> (multinomial) is one effect per
+under identity). <code>per category</code> (ordinal, and the ordinal and
+multinomial families of <code><a href="https://rdrr.io/pkg/VGAM/man/vglm.html" class="external-link">VGAM::vglm()</a></code>) is the effect on each
+P(Y = k); <code>per outcome</code> (multinomial) is one effect per
 non-reference outcome. <code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">survival::coxph</a></code> refuses AME, because
 the hazard scale has no marginal-probability effect. It provides
 covariate-adjusted <code>rmst</code> and <code>risk_diff</code> columns
@@ -1114,7 +1116,8 @@ TRUE)</td>
 <tr class="even">
 <td align="left">Instrumental variables</td>
 <td align="left"><code>ivreg</code></td>
-<td align="left">classical, HC0, HC1, CR0-CR3, CR1S</td>
+<td align="left">classical, HC0-HC5, CR0-CR3, CR1S (no HC2-HC5 for an
+AER::ivreg fit)</td>
 </tr>
 <tr class="odd">
 <td align="left"></td>
@@ -1421,8 +1424,9 @@ predictor. The ordinal, multinomial, count, binomial and tobit families
 have the table of their model. The coefficients keep the sign VGAM gives
 them, which for <code>cumulative()</code> is by default the opposite of
 <code><a href="https://rdrr.io/pkg/MASS/man/polr.html" class="external-link">polr()</a></code>; the note says which categories a positive
-coefficient makes more likely. Of <code><a href="https://rdrr.io/pkg/VGAM/man/vgam.html" class="external-link">VGAM::vgam()</a></code>, the fits
-with <code>sm.os()</code> or <code>sm.ps()</code> terms.</p>
+coefficient makes more likely. These families have the AME columns, the
+others do not. Of <code><a href="https://rdrr.io/pkg/VGAM/man/vgam.html" class="external-link">VGAM::vgam()</a></code>, the fits with
+<code>sm.os()</code> or <code>sm.ps()</code> terms.</p>
 <p><strong>Nonlinear.</strong> <code><a href="https://rdrr.io/r/stats/nls.html" class="external-link">stats::nls</a></code>, nonlinear least
 squares.</p>
 <p><strong>Survey-weighted.</strong> <code><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="external-link">survey::svyglm()</a></code>,
@@ -1467,12 +1471,12 @@ returns, from mice or mitml:</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression. Estimates pooled over 5 imputed data sets (Rubin's rules). R²: standardization before pooling (van Ginkel 2020). Std. errors: classical (OLS). P-values and CIs: t distribution with Barnard-Rubin df. CI = confidence interval; FMI = fraction of missing information.</span></span></span></code></pre></div>
 <p>The classes pooled are those of <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>,
 <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code>, <code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb()</a></code>,
-<code><a href="https://rdrr.io/pkg/MASS/man/polr.html" class="external-link">MASS::polr()</a></code>, <code><a href="https://rdrr.io/pkg/nnet/man/multinom.html" class="external-link">nnet::multinom()</a></code>,
-<code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">survival::coxph()</a></code>, <code><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lme4::lmer()</a></code>,
-<code><a href="https://rdrr.io/pkg/lmerTest/man/lmer.html" class="external-link">lmerTest::lmer()</a></code> and <code><a href="https://rdrr.io/pkg/lme4/man/glmer.html" class="external-link">lme4::glmer()</a></code>. <em>Models
-fitted on imputed data</em> in <code><a href="../reference/table_regression.html">?table_regression</a></code> gives the
-rules: the degrees of freedom, the test of a term, the R², and what is
-refused.</p>
+<code><a href="https://rdrr.io/pkg/MASS/man/polr.html" class="external-link">MASS::polr()</a></code>, <code><a href="https://rdrr.io/pkg/ordinal/man/clm.html" class="external-link">ordinal::clm()</a></code>,
+<code><a href="https://rdrr.io/pkg/nnet/man/multinom.html" class="external-link">nnet::multinom()</a></code>, <code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">survival::coxph()</a></code>,
+<code><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lme4::lmer()</a></code>, <code><a href="https://rdrr.io/pkg/lmerTest/man/lmer.html" class="external-link">lmerTest::lmer()</a></code> and
+<code><a href="https://rdrr.io/pkg/lme4/man/glmer.html" class="external-link">lme4::glmer()</a></code>. <em>Models fitted on imputed data</em> in
+<code><a href="../reference/table_regression.html">?table_regression</a></code> gives the rules: the degrees of freedom,
+the test of a term, the R², and what is refused.</p>
 </div>
 <div class="section level2">
 <h2 id="when-a-class-is-not-supported">When a class is not supported<a class="anchor" aria-label="anchor" href="#when-a-class-is-not-supported"></a>

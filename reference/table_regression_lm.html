@@ -367,7 +367,8 @@ errors, which did not converge, is refused.</p>
 of the <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code> of the same model. Its terms take the spelling of <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>,
 and a spline (<code>rcs()</code>) is grouped under a header. It has no term tests,
 no <code>standardized</code> and no <code>"adj_r2"</code>.</p>
-<p><code>"CR0"</code> comes from <code><a href="https://rdrr.io/pkg/rms/man/robcov.html" class="external-link">rms::robcov()</a></code>, which needs the fit's <code>x = TRUE, y = TRUE</code>: without them the fit takes <code>"classical"</code> only. That sandwich
+<p><code>"CR0"</code> comes from <code><a href="https://rdrr.io/pkg/rms/man/robcov.html" class="external-link">rms::robcov()</a></code>, which needs the fit's <code>x = TRUE, y = TRUE</code>: without them the fit takes <code>"classical"</code> only. The prior
+weights, which <code>robcov()</code> leaves out, are counted. That sandwich
 has no small-sample factor, so it is requested as <code>"CR0"</code>, and the other
 <code>CR*</code> tokens are refused rather than mapped. The tests stay t on the
 residual df. A fit already passed through <code>robcov()</code> or <code>bootcov()</code> keeps

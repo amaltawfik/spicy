@@ -442,7 +442,8 @@ the spelling of <code><a href="https://rdrr.io/r/stats/glm.html" class="external
 header. A <code>Glm</code> with an estimated dispersion keeps the z test rms gives
 it, where its <code>glm</code> twin is tested on t. The two classes have no term
 tests, no <code>standardized</code>, no <code>"n_events"</code> and no profile intervals.</p>
-<p><code>"CR0"</code> comes from <code><a href="https://rdrr.io/pkg/rms/man/robcov.html" class="external-link">rms::robcov()</a></code>, which needs the fit's <code>x = TRUE, y = TRUE</code>: without them the fit takes <code>"classical"</code> only. That sandwich
+<p><code>"CR0"</code> comes from <code><a href="https://rdrr.io/pkg/rms/man/robcov.html" class="external-link">rms::robcov()</a></code>, which needs the fit's <code>x = TRUE, y = TRUE</code>: without them the fit takes <code>"classical"</code> only. The prior
+weights of an <code>lrm</code>, which <code>robcov()</code> leaves out, are counted. That sandwich
 has no small-sample factor, so it is requested as <code>"CR0"</code>, and the other
 <code>CR*</code> tokens are refused rather than mapped. A fit already passed
 through <code>robcov()</code> or <code>bootcov()</code> keeps its variance, which the note

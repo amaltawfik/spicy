@@ -817,12 +817,13 @@ output may still change.
   [`lm()`](https://rdrr.io/r/stats/lm.html),
   [`glm()`](https://rdrr.io/r/stats/glm.html),
   [`glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html),
-  [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html),
+  [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html), `clm()`,
   [`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html),
   [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html),
   [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html), and
-  [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) models. The note
-  says how many data sets were pooled.
+  [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) models, a `clm()`
+  with its `nominal` and `scale` effects. The note says how many data
+  sets were pooled.
 
 - New [`plot()`](https://rdrr.io/r/graphics/plot.default.html) and
   [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
@@ -996,8 +997,10 @@ output may still change.
   profile-likelihood intervals, and `nested = TRUE` compares models by
   likelihood ratio. A
   [`VGAM::vgam()`](https://rdrr.io/pkg/VGAM/man/vgam.html) model with
-  `sm.os()` or `sm.ps()` terms is supported as well. Robust variances,
-  AME, and standardized coefficients are refused.
+  `sm.os()` or `sm.ps()` terms is supported as well. The families with
+  the table of their model have the AME, one per category for an ordinal
+  or multinomial one. Robust variances and standardized coefficients are
+  refused.
 
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
   gains `partial_type`: `"III"` tests each term with every other term in
@@ -1058,8 +1061,10 @@ output may still change.
   more classes.
 
 - `vcov` accepts `"HC0"`, `"HC1"`, `"CR0"` to `"CR3"`, and `"CR1S"` for
-  [`ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html) models, and
-  `"CR1"` for glmmTMB and
+  [`ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html) models, `"HC2"` to
+  `"HC5"` for those fitted by
+  [`ivreg::ivreg()`](https://zeileis.github.io/ivreg/reference/ivreg.html),
+  and `"CR1"` for glmmTMB and
   [`tobit()`](https://rdrr.io/pkg/AER/man/tobit.html) models.
 
 - A [`gam()`](https://rdrr.io/pkg/mgcv/man/gam.html) or
@@ -1561,7 +1566,25 @@ output may still change.
     not in the data.
   - A variable that enters the model only through
     [`offset()`](https://rdrr.io/r/stats/offset.html) no longer has an
-    AME row.
+    AME row. Nor does one whose term is taken out of the formula
+    (`y ~ x + z - z`).
+  - A model fitted with an `offset` argument kept outside the data, on a
+    `subset` or with missing values: the AME take the offset of the rows
+    of the fit. They took it from other rows and were wrong, for
+    [`glm()`](https://rdrr.io/r/stats/glm.html),
+    [`betareg()`](https://rdrr.io/pkg/betareg/man/betareg.html),
+    [`zeroinfl()`](https://rdrr.io/pkg/pscl/man/zeroinfl.html),
+    [`hurdle()`](https://rdrr.io/pkg/pscl/man/hurdle.html), `glmrob()`,
+    [`geeglm()`](https://rdrr.io/pkg/geepack/man/geeglm.html), and
+    [`svyglm()`](https://rdrr.io/pkg/survey/man/svyglm.html) models.
+  - A [`gam()`](https://rdrr.io/pkg/mgcv/man/gam.html) or
+    [`bam()`](https://rdrr.io/pkg/mgcv/man/bam.html) model with an
+    `offset` argument and a link other than the identity has no AME,
+    with a warning. Its predictions leave that offset out, and the AME
+    were wrong.
+  - An [`lm()`](https://rdrr.io/r/stats/lm.html) or
+    [`glm()`](https://rdrr.io/r/stats/glm.html) model with an aliased
+    coefficient keeps the standard errors of its AME. They were empty.
   - [`svyolr()`](https://rdrr.io/pkg/survey/man/svyolr.html): the
     standard errors were several times too large or too small, and are
     corrected.
@@ -1805,6 +1828,20 @@ output may still change.
   unused levels of a factor `cluster` made their standard errors
   slightly too small.
 
+- The cluster-robust standard errors of a
+  [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html), `clm()`,
+  [`lrm()`](https://rdrr.io/pkg/rms/man/lrm.html), or
+  [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) model with an
+  offset count the offset. They left it out and were wrong.
+
+- `vcov = "CR0"` counts the weights of an
+  [`ols()`](https://rdrr.io/pkg/rms/man/ols.html),
+  [`lrm()`](https://rdrr.io/pkg/rms/man/lrm.html), or
+  [`cph()`](https://rdrr.io/pkg/rms/man/cph.html) model, and gives a
+  [`Glm()`](https://rdrr.io/pkg/rms/man/Glm.html) model with an
+  estimated dispersion the standard errors of the same
+  [`glm()`](https://rdrr.io/r/stats/glm.html). Both were wrong.
+
 - `"sigma"` of a [`glm()`](https://rdrr.io/r/stats/glm.html) or a fixest
   GLM is the square root of the dispersion, not the dispersion. It is
   blank where a model has no residual scale:
@@ -2007,6 +2044,9 @@ output may still change.
   design and an ordered factor by their labels, as the rows do. `labels`
   and `note_labels` no longer warn for a name that only the note shows.
 
+- The note says that the AME of a zero-truncated count model are
+  computed on the mean of the positive counts.
+
 - [`tidy()`](https://generics.r-lib.org/reference/tidy.html) gives the
   standardized rows the `test_type` of their coefficient. It was `NA`.
 
@@ -2117,6 +2157,9 @@ output may still change.
   more likely or, with structured thresholds, lowers a threshold or
   narrows a spacing.
 
+- `exponentiate = TRUE` is accepted for a cloglog `clm()` model with
+  `nominal` terms. It was refused.
+
 - Under `ci_method = "profile"`, the note of an ordinal model names the
   rows that keep a Wald interval: the thresholds, and the
   non-proportional and scale effects of a `clm()` model. When
@@ -2211,8 +2254,8 @@ output may still change.
   error.
 
 - An [`ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html) model without
-  instruments is titled a linear regression. It was titled two-stage
-  least squares.
+  instruments is titled a linear regression and has its AME. It was
+  titled two-stage least squares, and its AME cells were empty.
 
 - The console draws the rules of a table whose rows were cut, as
   `tbl[2:5, ]`, above the rows they opened. A rule could fall inside a

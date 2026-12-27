@@ -490,7 +490,8 @@ intervals.
 `"CR0"` comes from
 [`rms::robcov()`](https://rdrr.io/pkg/rms/man/robcov.html), which needs
 the fit's `x = TRUE, y = TRUE`: without them the fit takes `"classical"`
-only. That sandwich has no small-sample factor, so it is requested as
+only. The prior weights of an `lrm`, which `robcov()` leaves out, are
+counted. That sandwich has no small-sample factor, so it is requested as
 `"CR0"`, and the other `CR*` tokens are refused rather than mapped. A
 fit already passed through `robcov()` or `bootcov()` keeps its variance,
 which the note names. A sequence that holds an `lrm` fit estimated with

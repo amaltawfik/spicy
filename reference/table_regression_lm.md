@@ -348,13 +348,14 @@ spline (`rcs()`) is grouped under a header. It has no term tests, no
 `"CR0"` comes from
 [`rms::robcov()`](https://rdrr.io/pkg/rms/man/robcov.html), which needs
 the fit's `x = TRUE, y = TRUE`: without them the fit takes `"classical"`
-only. That sandwich has no small-sample factor, so it is requested as
-`"CR0"`, and the other `CR*` tokens are refused rather than mapped. The
-tests stay t on the residual df. A fit already passed through `robcov()`
-or `bootcov()` keeps its variance, which the note names. After
-`robcov()` without clusters it says "sandwich" rather than "Huber",
-because an `ols` fit does not record whether `robcov()` used Huber's or
-Efron's method.
+only. The prior weights, which `robcov()` leaves out, are counted. That
+sandwich has no small-sample factor, so it is requested as `"CR0"`, and
+the other `CR*` tokens are refused rather than mapped. The tests stay t
+on the residual df. A fit already passed through `robcov()` or
+`bootcov()` keeps its variance, which the note names. After `robcov()`
+without clusters it says "sandwich" rather than "Huber", because an
+`ols` fit does not record whether `robcov()` used Huber's or Efron's
+method.
 
 A sequence that holds a fit estimated with `penalty =` is rendered side
 by side, without change statistics and with a warning: the partial F is

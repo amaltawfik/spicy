@@ -121,12 +121,12 @@ models:
   `cloglog P(Y <= j) = zeta_j - xB` places the hazard of the grouped
   event on `-B`, so `exp(B)` would be the reciprocal of the hazard
   ratio. The CI endpoints are negated and swapped accordingly, and the
-  note states the convention. A cloglog `clm` with `nominal =` terms
-  refuses `exponentiate`, because threshold-side coefficients have no
-  covariate-HR reading. Other links (probit, cauchit, loglog) refuse it.
-  A `clmm` fit with the cloglog link and a single random intercept
-  refuses it too: on the current `ordinal`, `clmm()` fits such a model
-  with the loglog link, and the reverse.
+  note states the convention. On a row of `nominal =`, `exp(-B)` is the
+  ratio of the cumulative hazards up to the cut-point of the row. Other
+  links (probit, cauchit, loglog) refuse it. A `clmm` fit with the
+  cloglog link and a single random intercept refuses it too: on the
+  current `ordinal`, `clmm()` fits such a model with the loglog link,
+  and the reverse.
 
 - `show_columns`:
 
@@ -217,8 +217,9 @@ one lowers a threshold or narrows a spacing. The covariate effects of
 `scale =` render as a `Scale effects` block (`show_components`).
 
 **AME.** Per category: the marginal effect of the predictor on each
-\\P(Y = k)\\, for `polr` and `clm` fits and an ordinal
-[`rms::lrm`](https://rdrr.io/pkg/rms/man/lrm.html).
+\\P(Y = k)\\, for `polr` and `clm` fits, an ordinal
+[`rms::lrm`](https://rdrr.io/pkg/rms/man/lrm.html) and the ordinal
+families of [`VGAM::vglm()`](https://rdrr.io/pkg/VGAM/man/vglm.html).
 
 **Fit statistics.** By default, `n`, McFadden's pseudo-R-squared and
 `AIC`. See [R-squared of glm and categorical

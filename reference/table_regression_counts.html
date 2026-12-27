@@ -194,9 +194,12 @@ The test is the likelihood-ratio test, or a Wald test under
 
 <table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>zeroinfl</code></td><td><code><a href="https://rdrr.io/pkg/pscl/man/zeroinfl.html" class="external-link">pscl::zeroinfl()</a></code></td><td>yes (combined response)</td><td>IRR (count) + OR (logit zero part)</td><td>Zero-inflation</td><td>classical, CR1 (classical only for a negative-binomial part)</td></tr><tr><td><code>hurdle</code></td><td><code><a href="https://rdrr.io/pkg/pscl/man/hurdle.html" class="external-link">pscl::hurdle()</a></code></td><td>yes (combined response)</td><td>IRR (count) + OR (logit zero part)</td><td>Zero hurdle</td><td>classical, CR1 (classical only for a negative-binomial part)</td></tr></table><p>AME: whether the average-marginal-effects columns are available; the
 AME of a two-part model is the effect on the overall expected count
-E(Y). Exponentiate: what <code>exponentiate = TRUE</code> gives. Blocks: the
-labeled blocks of rows the class adds below its coefficients. vcov: the
-values of <code>vcov</code> the class accepts. The same rows are returned by
+E(Y). That of a zero-truncated model without a zero component
+(<code>glmmTMB</code> with a <code>truncated_*</code> family, <code>pospoisson()</code> and
+<code>posnegbinomial()</code> of <code><a href="https://rdrr.io/pkg/VGAM/man/vglm.html" class="external-link">VGAM::vglm()</a></code>) is the effect on the mean of the
+positive counts, E(Y | Y &gt; 0), and the note says so. Exponentiate: what
+<code>exponentiate = TRUE</code> gives. Blocks: the labeled blocks of rows the class
+adds below its coefficients. vcov: the values of <code>vcov</code> the class accepts. The same rows are returned by
 <code>subset(table_regression_models(), family == "Counts, two-part")</code>.</p>
     </div>
     <div class="section level2">

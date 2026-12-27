@@ -163,7 +163,7 @@ default (`fit_stats_default`) and on request (`fit_stats`).
 |  | `selection` | [`sampleSelection::selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html), [`sampleSelection::heckit()`](https://rdrr.io/pkg/sampleSelection/man/selection.html), [`sampleSelection::treatReg()`](https://rdrr.io/pkg/sampleSelection/man/selection.html) | no | \- | Error terms |
 | Additive | `gam` | [`mgcv::gam()`](https://rdrr.io/pkg/mgcv/man/gam.html), [`mgcv::bam()`](https://rdrr.io/pkg/mgcv/man/bam.html) | yes | OR / IRR (link) | Smooth terms |
 | Beta regression | `betareg` | [`betareg::betareg()`](https://rdrr.io/pkg/betareg/man/betareg.html) | yes | OR (mean link) | Precision (y ~ x \| z) |
-| Vector generalized linear | `vglm` | [`VGAM::vglm()`](https://rdrr.io/pkg/VGAM/man/vglm.html) | no | OR / IRR / HR (named family); exp(B) for a log or logit predictor | Thresholds (ordinal family); Non-proportional effects (effects not parallel); one group of rows per linear predictor |
+| Vector generalized linear | `vglm` | [`VGAM::vglm()`](https://rdrr.io/pkg/VGAM/man/vglm.html) | yes (no for a family without the table of its model; per category for an ordinal or multinomial one) | OR / IRR / HR (named family); exp(B) for a log or logit predictor | Thresholds (ordinal family); Non-proportional effects (effects not parallel); one group of rows per linear predictor |
 |  | `pvgam` | [`VGAM::vgam()`](https://rdrr.io/pkg/VGAM/man/vgam.html) | no | as for vglm | Smooth terms |
 | Nonlinear | `nls` | [`stats::nls()`](https://rdrr.io/r/stats/nls.html) | no | \- | \- |
 | Survey-weighted | `svyglm` | [`survey::svyglm()`](https://rdrr.io/pkg/survey/man/svyglm.html) | yes (design-based) | OR / IRR | \- |
@@ -177,8 +177,10 @@ How to read the columns:
 - **AME**: what `show_columns = c("b", "ame")` adds. `yes` is an average
   marginal effect on the response scale (a probability or rate effect
   for GLM families, the slope itself under identity). `per category`
-  (ordinal) is the effect on each P(Y = k); `per outcome` (multinomial)
-  is one effect per non-reference outcome.
+  (ordinal, and the ordinal and multinomial families of
+  [`VGAM::vglm()`](https://rdrr.io/pkg/VGAM/man/vglm.html)) is the
+  effect on each P(Y = k); `per outcome` (multinomial) is one effect per
+  non-reference outcome.
   [`survival::coxph`](https://rdrr.io/pkg/survival/man/coxph.html)
   refuses AME, because the hazard scale has no marginal-probability
   effect. It provides covariate-adjusted `rmst` and `risk_diff` columns
@@ -253,7 +255,7 @@ values of `vcov` each class accepts come from the same registry:
 |  | `survreg` | classical, CR1 |
 |  | `cph` | classical, CR0 (classical only without x = TRUE, y = TRUE) |
 |  | `flexsurvreg` | classical |
-| Instrumental variables | `ivreg` | classical, HC0, HC1, CR0-CR3, CR1S |
+| Instrumental variables | `ivreg` | classical, HC0-HC5, CR0-CR3, CR1S (no HC2-HC5 for an AER::ivreg fit) |
 |  | `rivreg` | classical |
 |  | `iv_robust` | classical (the fit’s own) |
 | Quantile | `rq` | classical (= nid), nid, iid, ker, rank, bootstrap |
@@ -548,7 +550,8 @@ binomial and tobit families have the table of their model. The
 coefficients keep the sign VGAM gives them, which for `cumulative()` is
 by default the opposite of
 [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html); the note says which
-categories a positive coefficient makes more likely. Of
+categories a positive coefficient makes more likely. These families have
+the AME columns, the others do not. Of
 [`VGAM::vgam()`](https://rdrr.io/pkg/VGAM/man/vgam.html), the fits with
 `sm.os()` or `sm.ps()` terms.
 
@@ -606,6 +609,7 @@ The classes pooled are those of
 [`glm()`](https://rdrr.io/r/stats/glm.html),
 [`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html),
 [`MASS::polr()`](https://rdrr.io/pkg/MASS/man/polr.html),
+[`ordinal::clm()`](https://rdrr.io/pkg/ordinal/man/clm.html),
 [`nnet::multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html),
 [`survival::coxph()`](https://rdrr.io/pkg/survival/man/coxph.html),
 [`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html),

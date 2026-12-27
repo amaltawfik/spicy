@@ -53,8 +53,8 @@ in
 A model fitted on multiply imputed data
 ([`with()`](https://rdrr.io/r/base/with.html) of mice or mitml) is
 pooled when its fits are of one of these classes: `lm`, `glm`, `negbin`,
-`polr`, `multinom`, `coxph`, `lmerMod`, `lmerModLmerTest`, `glmerMod`.
-See [Models fitted on imputed
+`polr`, `clm`, `multinom`, `coxph`, `lmerMod`, `lmerModLmerTest`,
+`glmerMod`. See [Models fitted on imputed
 data](https://amaltawfik.github.io/spicy/reference/table_regression.html#sec-models-fitted-on-imputed-data)
 in
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
@@ -132,7 +132,7 @@ them for every class that takes one.
 | Survival | `survreg` | [`survival::survreg()`](https://rdrr.io/pkg/survival/man/survreg.html) | yes + RMST / risk diff | TR (log-scale distributions) | \- | classical, CR1 |
 | Survival | `cph` | [`rms::cph()`](https://rdrr.io/pkg/rms/man/cph.html) | no | HR | \- | classical, CR0 (classical only without x = TRUE, y = TRUE) |
 | Survival | `flexsurvreg` | [`flexsurv::flexsurvreg()`](https://chjackson.github.io/flexsurv/reference/flexsurvreg.html) | no | TR / HR (dist) | distribution parameters | classical |
-| Instrumental variables | `ivreg` | [`ivreg::ivreg()`](https://zeileis.github.io/ivreg/reference/ivreg.html), [`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html) | yes | \- | \- | classical, HC0, HC1, CR0-CR3, CR1S |
+| Instrumental variables | `ivreg` | [`ivreg::ivreg()`](https://zeileis.github.io/ivreg/reference/ivreg.html), [`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html) | yes | \- | \- | classical, HC0-HC5, CR0-CR3, CR1S (no HC2-HC5 for an AER::ivreg fit) |
 | Instrumental variables | `rivreg` | `ivreg::ivreg(method = "M")`, `ivreg::ivreg(method = "MM")` | yes | \- | \- | classical |
 | Instrumental variables | `iv_robust` | [`estimatr::iv_robust()`](https://declaredesign.org/r/estimatr/reference/iv_robust.html) | yes | \- | \- | classical (the fit's own) |
 | Quantile | `rq` | [`quantreg::rq()`](https://rdrr.io/pkg/quantreg/man/rq.html) | yes | \- | \- | classical (= nid), nid, iid, ker, rank, bootstrap |
@@ -142,7 +142,7 @@ them for every class that takes one.
 | Tobit, selection | `selection` | [`sampleSelection::selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html), [`sampleSelection::heckit()`](https://rdrr.io/pkg/sampleSelection/man/selection.html), [`sampleSelection::treatReg()`](https://rdrr.io/pkg/sampleSelection/man/selection.html) | no | \- | Error terms | classical |
 | Additive | `gam` | [`mgcv::gam()`](https://rdrr.io/pkg/mgcv/man/gam.html), [`mgcv::bam()`](https://rdrr.io/pkg/mgcv/man/bam.html) | yes | OR / IRR (link) | Smooth terms | classical, CR1 (classical only for an mgcv extended family other than nb) |
 | Beta regression | `betareg` | [`betareg::betareg()`](https://rdrr.io/pkg/betareg/man/betareg.html) | yes | OR (mean link) | Precision (y ~ x \| z) | classical, CR1 |
-| Vector generalized linear | `vglm` | [`VGAM::vglm()`](https://rdrr.io/pkg/VGAM/man/vglm.html) | no | OR / IRR / HR (named family); exp(B) for a log or logit predictor | Thresholds (ordinal family); Non-proportional effects (effects not parallel); one group of rows per linear predictor | classical |
+| Vector generalized linear | `vglm` | [`VGAM::vglm()`](https://rdrr.io/pkg/VGAM/man/vglm.html) | yes (no for a family without the table of its model; per category for an ordinal or multinomial one) | OR / IRR / HR (named family); exp(B) for a log or logit predictor | Thresholds (ordinal family); Non-proportional effects (effects not parallel); one group of rows per linear predictor | classical |
 | Vector generalized linear | `pvgam` | [`VGAM::vgam()`](https://rdrr.io/pkg/VGAM/man/vgam.html) | no | as for vglm | Smooth terms | classical |
 | Nonlinear | `nls` | [`stats::nls()`](https://rdrr.io/r/stats/nls.html) | no | \- | \- | classical |
 | Survey-weighted | `svyglm` | [`survey::svyglm()`](https://rdrr.io/pkg/survey/man/svyglm.html) | yes (design-based) | OR / IRR | \- | classical (design-based) |
@@ -368,58 +368,58 @@ table_regression_models()
 #> 49                                                                      survey::svycoxph()
 #> 50                                            rstanarm::stan_glm(), rstanarm::stan_glmer()
 #> 51                                                                             brms::brm()
-#>                                                                               ame
-#> 1                                                                             yes
-#> 2                                                                             yes
-#> 3                                                                             yes
-#> 4                                                                             yes
-#> 5                                                                             yes
-#> 6                                                                             yes
-#> 7                                                                             yes
-#> 8                                                                             yes
-#> 9                                                                             yes
-#> 10                                                                             no
-#> 11                                                                            yes
-#> 12                                            yes (no for the BY and WBY methods)
-#> 13                                                                            yes
-#> 14                                      yes (per category for an ordinal outcome)
-#> 15                                                                            yes
-#> 16                                                                            yes
-#> 17                                  yes (no for the ordinal family or a REML fit)
-#> 18                                                                            yes
-#> 19                                                                            yes
-#> 20                                                                            yes
-#> 21                                                                            yes
-#> 22                                                                   per category
-#> 23                                                                   per category
-#> 24                                                                             no
-#> 25                                                                    per outcome
-#> 26                                                                    per outcome
-#> 27                                                                             no
-#> 28                                                        yes (combined response)
-#> 29                                                        yes (combined response)
-#> 30                                                               RMST / risk diff
-#> 31                                                         yes + RMST / risk diff
-#> 32                                                                             no
-#> 33                                                                             no
-#> 34                                                                            yes
-#> 35                                                                            yes
-#> 36                                                                            yes
-#> 37                                                                            yes
-#> 38 yes (no for a GLM with fixed effects or an IV fit without exogenous regressor)
-#> 39                                                         yes (no for an IV fit)
-#> 40                                                           yes (latent outcome)
-#> 41                                                                             no
-#> 42                                                                            yes
-#> 43                                                                            yes
-#> 44                                                                             no
-#> 45                                                                             no
-#> 46                                                                             no
-#> 47                                                             yes (design-based)
-#> 48                                                    per category (design-based)
-#> 49                                                                             no
-#> 50                                                                    yes (draws)
-#> 51                                                                    yes (draws)
+#>                                                                                                     ame
+#> 1                                                                                                   yes
+#> 2                                                                                                   yes
+#> 3                                                                                                   yes
+#> 4                                                                                                   yes
+#> 5                                                                                                   yes
+#> 6                                                                                                   yes
+#> 7                                                                                                   yes
+#> 8                                                                                                   yes
+#> 9                                                                                                   yes
+#> 10                                                                                                   no
+#> 11                                                                                                  yes
+#> 12                                                                  yes (no for the BY and WBY methods)
+#> 13                                                                                                  yes
+#> 14                                                            yes (per category for an ordinal outcome)
+#> 15                                                                                                  yes
+#> 16                                                                                                  yes
+#> 17                                                        yes (no for the ordinal family or a REML fit)
+#> 18                                                                                                  yes
+#> 19                                                                                                  yes
+#> 20                                                                                                  yes
+#> 21                                                                                                  yes
+#> 22                                                                                         per category
+#> 23                                                                                         per category
+#> 24                                                                                                   no
+#> 25                                                                                          per outcome
+#> 26                                                                                          per outcome
+#> 27                                                                                                   no
+#> 28                                                                              yes (combined response)
+#> 29                                                                              yes (combined response)
+#> 30                                                                                     RMST / risk diff
+#> 31                                                                               yes + RMST / risk diff
+#> 32                                                                                                   no
+#> 33                                                                                                   no
+#> 34                                                                                                  yes
+#> 35                                                                                                  yes
+#> 36                                                                                                  yes
+#> 37                                                                                                  yes
+#> 38                       yes (no for a GLM with fixed effects or an IV fit without exogenous regressor)
+#> 39                                                                               yes (no for an IV fit)
+#> 40                                                                                 yes (latent outcome)
+#> 41                                                                                                   no
+#> 42                                                                                                  yes
+#> 43                                                                                                  yes
+#> 44 yes (no for a family without the table of its model; per category for an ordinal or multinomial one)
+#> 45                                                                                                   no
+#> 46                                                                                                   no
+#> 47                                                                                   yes (design-based)
+#> 48                                                                          per category (design-based)
+#> 49                                                                                                   no
+#> 50                                                                                          yes (draws)
+#> 51                                                                                          yes (draws)
 #>                                                         exponentiate
 #> 1                                                                  -
 #> 2                                                                  -
@@ -558,7 +558,7 @@ table_regression_models()
 #> 31                                                                                                                                                                                   classical, CR1
 #> 32                                                                                                                                       classical, CR0 (classical only without x = TRUE, y = TRUE)
 #> 33                                                                                                                                                                                        classical
-#> 34                                                                                                                                                               classical, HC0, HC1, CR0-CR3, CR1S
+#> 34                                                                                                                             classical, HC0-HC5, CR0-CR3, CR1S (no HC2-HC5 for an AER::ivreg fit)
 #> 35                                                                                                                                                                                        classical
 #> 36                                                                                                                                                                        classical (the fit's own)
 #> 37                                                                                                                                                classical (= nid), nid, iid, ker, rank, bootstrap
@@ -880,7 +880,7 @@ table_regression_models()
 #> 41                                                                                                                                                                                                                                                                                                                                                                                                                                   t, p, p_adj, df, vif (maximum likelihood)
 #> 42                                                                                                                                                                                                                                                                                                                                                                           t, p, p_adj, df (estimated dispersion), ame, ame_se, ame_ci, ame_p, ame_df (estimated dispersion)
 #> 43                                                                                                                                                                                                                                                                                                                                                                                                                                t, p, p_adj, ame, ame_se, ame_ci, ame_p, vif
-#> 44                                                                                                                                                                                                                                                                                                                                                                                                                                                                 t, p, p_adj
+#> 44                                                                                                                                                                                                                                                                                 t, p, p_adj, ame (family with the table of its model), ame_se (family with the table of its model), ame_ci (family with the table of its model), ame_p (family with the table of its model)
 #> 45                                                                                                                                                                                                                                                                                                                                                                                                                                                                 t, p, p_adj
 #> 46                                                                                                                                                                                                                                                                                                                                                                                                                                                             t, p, p_adj, df
 #> 47                                                                                                                                                                                                                                                                                                                                                                                                                         t, p, p_adj, df, ame, ame_se, ame_ci, ame_p, ame_df

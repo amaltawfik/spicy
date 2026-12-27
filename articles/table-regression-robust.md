@@ -1108,17 +1108,22 @@ table_regression(
 #> Note. ivreg(), HC1: IV regression (2SLS); iv_robust(), HC1: IV regression (robust SE). Std. errors: heteroskedasticity-robust (HC1).
 ```
 
-`"HC2"` to `"HC5"` are refused. They weight each residual by its
-leverage, which AER and estimatr do not define the same way for
-two-stage least squares, and the error says so.
+`"HC2"` to `"HC5"` weight each residual by its leverage, which AER and
+estimatr do not define the same way for two-stage least squares. They
+are refused for a fit of
+[`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html), and the error
+says so. A fit of
+[`ivreg::ivreg()`](https://zeileis.github.io/ivreg/reference/ivreg.html)
+takes them, with the leverage of
+[`iv_robust()`](https://declaredesign.org/r/estimatr/reference/iv_robust.html).
 
 ``` r
 
 table_regression(iv, vcov = "HC3")
 #> Error in `table_regression()`:
-#> ! `vcov = "HC3"` is not available for `ivreg` models.
-#> ℹ HC2-HC5 weight each residual by a leverage, which two-stage least squares does not define uniquely: `AER::ivreg()` does not use the hat values of `ivreg::ivreg()` and `estimatr::iv_robust()`. For those, refit with `estimatr::iv_robust(..., se_type = "HC2")` or `se_type = "HC3"`.
-#> ℹ This class supports: classical, HC0, HC1, CR0, CR1, CR2, CR3, CR1S. See ?table_regression_iv.
+#> ! `vcov = "HC3"` is not available for an `AER::ivreg()` fit.
+#> ℹ HC2-HC5 weight each residual by its leverage, which `ivreg::ivreg()` and `estimatr::iv_robust()` take from the second stage and `AER::ivreg()` from both (standard errors up to 6 percent apart). Refit with `ivreg::ivreg()`, which gives the same estimates.
+#> ℹ This fit supports: classical, HC0, HC1, CR0, CR1, CR2, CR3, CR1S. Its class also supports HC2, HC3, HC4, HC5 (no HC2-HC5 for an AER::ivreg fit). See ?table_regression_iv.
 ```
 
 ## Censored outcomes: tobit

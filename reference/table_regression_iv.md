@@ -43,8 +43,8 @@ the values they take for instrumental-variable models are listed below.
 
 - `vcov`, `cluster`:
 
-  - `ivreg`: `"classical"`, `"HC0"`, `"HC1"`, `"CR0"` to `"CR3"`,
-    `"CR1S"`.
+  - `ivreg`: `"classical"`, `"HC0"` to `"HC5"`, `"CR0"` to `"CR3"`,
+    `"CR1S"`; no HC2-HC5 for an AER::ivreg fit.
 
   - `rivreg`: `"classical"` only.
 
@@ -112,7 +112,7 @@ the values they take for instrumental-variable models are listed below.
 |  |  |  |  |  |  |
 |----|----|----|----|----|----|
 | Class | Engine | AME | Exponentiate | Blocks | vcov |
-| `ivreg` | [`ivreg::ivreg()`](https://zeileis.github.io/ivreg/reference/ivreg.html), [`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html) | yes | \- | \- | classical, HC0, HC1, CR0-CR3, CR1S |
+| `ivreg` | [`ivreg::ivreg()`](https://zeileis.github.io/ivreg/reference/ivreg.html), [`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html) | yes | \- | \- | classical, HC0-HC5, CR0-CR3, CR1S (no HC2-HC5 for an AER::ivreg fit) |
 | `rivreg` | `ivreg::ivreg(method = "M")`, `ivreg::ivreg(method = "MM")` | yes | \- | \- | classical |
 | `iv_robust` | [`estimatr::iv_robust()`](https://declaredesign.org/r/estimatr/reference/iv_robust.html) | yes | \- | \- | classical (the fit's own) |
 
@@ -133,9 +133,9 @@ and [`AER::ivreg`](https://rdrr.io/pkg/AER/man/ivreg.html).** The two
 functions give the same estimates and a fit of the same class. The table
 reads the package from the fit, and does not depend on which of the two
 was loaded last. They part on a model with an `offset`, which AER leaves
-out of its residuals: the standard errors are those of the
-[`summary()`](https://rdrr.io/r/base/summary.html) of each. With
-`method = "M"` or `"MM"`,
+out of its residuals: the classical standard errors are those of the
+[`summary()`](https://rdrr.io/r/base/summary.html) of each. The robust
+ones count the offset for both. With `method = "M"` or `"MM"`,
 [`ivreg::ivreg()`](https://zeileis.github.io/ivreg/reference/ivreg.html)
 fits both stages by a robust regression (class `rivreg`), which the
 title names. A formula without instruments is an ordinary regression,
@@ -155,14 +155,17 @@ models without the concept in a mixed table. The block is on by default
 
 **[`ivreg::ivreg`](https://zeileis.github.io/ivreg/reference/ivreg.html),
 [`AER::ivreg`](https://rdrr.io/pkg/AER/man/ivreg.html).** The sandwiches
-of an `lm`, where the engines agree on them: `"HC0"` and `"HC1"` from
+of an `lm`: `"HC0"` and `"HC1"` from
 [`sandwich::vcovHC()`](https://zeileis.codeberg.page/sandwich/reference/vcovHC.html),
 and with `cluster`, `"CR0"`-`"CR3"` from
 [`clubSandwich::vcovCR()`](http://jepusto.github.io/clubSandwich/reference/vcovCR.md)
 with Satterthwaite degrees of freedom, and `"CR1S"` with `t(G - 1)`. All
 match
 [`estimatr::iv_robust()`](https://declaredesign.org/r/estimatr/reference/iv_robust.html)
-on the same model (`"CR1S"` its `se_type = "stata"`).
+on the same model (`"CR1S"` its `se_type = "stata"`). A fit of
+[`ivreg::ivreg()`](https://zeileis.github.io/ivreg/reference/ivreg.html)
+also takes `"HC2"` to `"HC5"`, with the leverage of the second stage:
+`"HC2"` and `"HC3"` are those of `iv_robust()`.
 
 `df` of
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
@@ -203,15 +206,17 @@ effects.
 
 ## What is refused, and why
 
-- `"HC2"`-`"HC5"` for `ivreg`: they weight each residual by a leverage,
-  which two-stage least squares does not define uniquely.
+- `"HC2"`-`"HC5"` for
+  [`AER::ivreg`](https://rdrr.io/pkg/AER/man/ivreg.html): they weight
+  each residual by a leverage, which two-stage least squares does not
+  define uniquely.
   [`ivreg::ivreg()`](https://zeileis.github.io/ivreg/reference/ivreg.html)
   and
   [`estimatr::iv_robust()`](https://declaredesign.org/r/estimatr/reference/iv_robust.html)
   take it from the second stage,
   [`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html) from both
-  (standard errors 0.1 to 6 percent apart on two examples).
-  `iv_robust()` has HC2 and HC3, with its `se_type`.
+  (standard errors 0.1 to 6 percent apart on two examples). Refit with
+  [`ivreg::ivreg()`](https://zeileis.github.io/ivreg/reference/ivreg.html).
 
 - `"bootstrap"` and `"jackknife"` for `ivreg`: they refit an
   [`lm()`](https://rdrr.io/r/stats/lm.html).

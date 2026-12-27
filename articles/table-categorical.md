@@ -1005,7 +1005,7 @@ table_categorical(
 
 [TABLE]
 
-Categorical table by sex {#tinytable_est2bl4n1juguceckvaw .table
+Categorical table by sex {#tinytable_rtpizlek7cw3lbls131e .table
 .tinytable style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
