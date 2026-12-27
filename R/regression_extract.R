@@ -1418,9 +1418,7 @@ detect_factor_term_meta <- function(fit) {
   # Generic path (S4 merMod, others): reconstruct from terms + model frame.
   tryCatch(
     {
-      trms <- stats::terms(fit)
-      mf <- stats::model.frame(fit)
-      stats::.getXlevels(trms, mf)
+      stats::.getXlevels(.spicy_get_terms(fit), stats::model.frame(fit))
     },
     error = function(e) NULL
   )
@@ -1442,6 +1440,15 @@ detect_factor_term_meta <- function(fit) {
   trms <- tryCatch(stats::terms(fit), error = function(e) NULL)
   if (!is.null(trms)) {
     return(trms)
+  }
+  # terms() of an lme4 fit fails on a `.` in its formula, which stands for
+  # the variables of the model frame.
+  if (inherits(fit, "merMod")) {
+    mf <- stats::model.frame(fit)
+    return(stats::terms(
+      stats::formula(fit, fixed.only = TRUE),
+      data = mf[!startsWith(names(mf), "(")]
+    ))
   }
   # brmsfit-specific path: unwrap the brmsformula.
   if (inherits(fit, "brmsfit")) {

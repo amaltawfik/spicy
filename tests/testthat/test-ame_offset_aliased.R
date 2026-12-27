@@ -379,3 +379,54 @@ test_that("a variable of no term has no AME row", {
     "x + z - z"
   )
 })
+
+# ---- A formula with a `.` --------------------------------------------------
+
+test_that("the AME of a fit with a `.` are those of the formula written out", {
+  ao_skip("ordinal", "betareg", "geepack", "pscl")
+  set.seed(4)
+  d <- data.frame(
+    x = rnorm(300),
+    g = factor(rep(c("a", "b", "c"), 100)),
+    w = rnorm(300),
+    id = rep(1:60, 5)
+  )
+  d$ord <- cut(d$x + rlogis(300), c(-Inf, -1, 1, Inf), ordered_result = TRUE)
+  d$share <- plogis(0.3 * d$x + rnorm(300))
+  d$count <- rpois(300, exp(0.3 * d$x)) * rbinom(300, 1, 0.7)
+  same <- function(fun, y) {
+    # `w` and `id` are taken out: they have no effect and no AME.
+    dot <- stats::reformulate(". - w - id", y)
+    out <- stats::reformulate(c("x", "g"), y)
+    data <- d[c(y, "x", "g", "w", "id")]
+    a <- ao_ame(do.call(fun, list(dot, data = data)))
+    b <- ao_ame(do.call(fun, list(out, data = data)))
+    expect_setequal(b$term, c("x", "gb", "gc"))
+    expect_identical(a$term, b$term)
+    expect_equal(a$est, b$est, tolerance = 1e-6)
+    expect_equal(a$se, b$se, tolerance = 1e-3)
+  }
+  same(ordinal::clm, "ord")
+  same(betareg::betareg, "share")
+  same(pscl::zeroinfl, "count")
+  # The clusters of a GEE have no AME either.
+  gee <- geepack::geeglm(count ~ . - w - id - ord - share, id = id, data = d)
+  expect_setequal(ao_ame(gee)$term, c("x", "gb", "gc"))
+})
+
+test_that("a merMod fit with a `.` reads as the formula written out", {
+  ao_skip("lme4")
+  set.seed(5)
+  d <- data.frame(
+    x = rnorm(300),
+    g = factor(rep(c("a", "b", "c"), 100)),
+    id = rep(1:30, each = 10)
+  )
+  d$y <- d$x + rnorm(30)[d$id] + rnorm(300)
+  dot <- lme4::lmer(y ~ . - id + (1 | id), data = d)
+  out <- lme4::lmer(y ~ x + g + (1 | id), data = d)
+  shown <- function(fit) table_regression(fit, labels = c(g = "Group"))
+  expect_true(all(c("Group:", "a (ref.)") %in% trimws(shown(dot)$Variable)))
+  expect_identical(shown(dot)$Variable, shown(out)$Variable)
+  expect_identical(shown(dot)$B, shown(out)$B)
+})

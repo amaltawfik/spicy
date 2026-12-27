@@ -1458,16 +1458,45 @@ extract_ame_glm <- function(
 # zero-inflation, dispersion, ...). Neither has a fitted effect: strata() sets one scale (survreg) or
 # one baseline (coxph) per stratum.
 .offset_only_vars <- function(fit) {
+  v <- .formula_vars(fit, .ame_formulas(fit))
+  setdiff(v$off, v$rest)
+}
+
+# The variables with an effect in a fit that keeps the `.` of its formula
+# ("y ~ . - z", as clm, betareg and zeroinfl do), NULL for any other: insight
+# reads no predictor in it but `z`, so avg_slopes() is given their names.
+.dot_ame_vars <- function(fit) {
+  fo <- .ame_formulas(fit)
+  fo <- fo[!startsWith(as.character(names(fo)), "random")]
+  if (any(vapply(fo, function(f) "." %in% all.vars(f), NA))) {
+    .formula_vars(fit, fo)$rest
+  }
+}
+
+.ame_formulas <- function(fit) {
   fo <- tryCatch(
     insight::find_formula(fit, verbose = FALSE),
     error = function(e) NULL
   )
+  # The clusters of a GEE are no term of it.
+  if (inherits(fit, "geeglm")) {
+    fo$random <- NULL
+  }
+  Filter(function(x) inherits(x, "formula"), unlist(fo))
+}
+
+# The variables the formulas `fo` of a fit give an effect (`rest`), and those
+# in a term without one, or in no term (`off`).
+.formula_vars <- function(fit, fo) {
   off <- rest <- character(0)
-  for (f in Filter(function(x) inherits(x, "formula"), unlist(fo))) {
-    tt <- tryCatch(stats::terms(f), error = function(e) NULL)
-    # Defensive: find_formula() returns formulas already expanded (a
-    # `.` or a `~.` zero-inflation formula is spelled out), which
-    # terms() reads.
+  # A `.` some fits keep in their formula ("y ~ . - z") stands for the
+  # variables of the model frame.
+  mf <- tryCatch(stats::model.frame(fit), error = function(e) NULL)
+  for (f in fo) {
+    if (is.data.frame(mf)) {
+      mf[setdiff(all.vars(f), c(".", names(mf)))] <- 0
+    }
+    tt <- tryCatch(stats::terms(f, data = mf), error = function(e) NULL)
     if (is.null(tt)) {
       next # nocov
     }
@@ -1491,7 +1520,7 @@ extract_ame_glm <- function(
     off <- c(off, all.vars(as.call(c(quote(list), v[i]))))
     rest <- c(rest, all.vars(as.call(c(quote(list), v[keep]))))
   }
-  setdiff(off, rest)
+  list(off = off, rest = unique(rest))
 }
 
 # The predictors of a clm fit with nominal effects, NULL for any other
@@ -3286,7 +3315,9 @@ extract_ame_glm <- function(
         # unit-level slopes (Rd Weights section) -- the fit's prior
         # weights, or the sampling weights of a design fit.
         wts = .ame_wts_on(fit, newdata) %||% FALSE,
-        variables = .vglm_ame_variables(fit) %||% .clm_nominal_ame_vars(fit)
+        variables = .vglm_ame_variables(fit) %||%
+          .dot_ame_vars(fit) %||%
+          .clm_nominal_ame_vars(fit)
       )
       suppressWarnings(suppressMessages(
         if (is.na(ame_re) || ame_re == "conditional") {
