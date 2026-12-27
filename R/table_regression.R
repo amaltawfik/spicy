@@ -834,8 +834,9 @@
 #' cauchit, inverse (the `Gamma()` default), `1/mu^2`, sqrt, ordinal
 #' `loglog`, ...) raises `spicy_invalid_input`: the exponential of such a
 #' coefficient has no ratio interpretation, and reporting it would mislabel
-#' the estimate. Report response-scale effects for those models via the AME
-#' column instead.
+#' the estimate (under ordinal `loglog`, it is a hazard ratio on the
+#' reversed response ordering). Report response-scale effects for those
+#' models via the AME column instead.
 #'
 #' The displayed CI is the link-scale CI with exponentiated endpoints (Wald
 #' or profile per `ci_method`), so it is asymmetric around the ratio and

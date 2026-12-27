@@ -207,7 +207,8 @@ spicy_glm_exp_header <- function(family_name, link_name) {
   }
 
   why <- switch(
-    link_name,
+    # The reading of loglog is that of an ordinal model, not of a beta mean.
+    if (link_name == "loglog" && family_name != "cumulative") "" else link_name,
     "probit" = paste0(
       "Probit coefficients are shifts on a latent standard-normal ",
       "scale; their exponential has no interpretation."
@@ -226,9 +227,9 @@ spicy_glm_exp_header <- function(family_name, link_name) {
       family_name
     ),
     "loglog" = paste0(
-      "Ordinal loglog coefficients are not log hazard ratios (loglog ",
-      "equals cloglog on the reversed response ordering); their ",
-      "exponential has no interpretation."
+      "Ordinal loglog coefficients are not log hazard ratios of the ",
+      "response as ordered: `exp(B)` is the ratio of -log P(Y <= j), a ",
+      "hazard ratio on the reversed response ordering."
     ),
     "inverse" = sprintf(
       paste0(

@@ -84,9 +84,38 @@ test_that("gate errors: ordinal clm loglog (no misleading refit hint)", {
     "reversed response ordering",
     fixed = TRUE
   )
+  # What the exponential is, in place of "no interpretation".
+  expect_match(conditionMessage(err), "ratio of -log P(Y <= j)", fixed = TRUE)
+  expect_no_match(
+    conditionMessage(err),
+    "has no interpretation",
+    fixed = TRUE
+  )
+  p <- function(x) {
+    cumsum(stats::predict(fit, data.frame(x = x), type = "prob")$fit[1L, ])[1:2]
+  }
+  expect_equal(
+    unname(log(p(1)) / log(p(0))),
+    rep(exp(unname(stats::coef(fit)["x"])), 2L),
+    tolerance = 1e-6
+  )
   # No naive "refit with cloglog" advice (a different model, not a
   # relabel).
   expect_no_match(conditionMessage(err), "refit with", ignore.case = TRUE)
+})
+
+test_that("gate errors: a loglog beta regression is not told of an ordinal one", {
+  skip_if_not_installed("betareg")
+  data("GasolineYield", package = "betareg", envir = environment())
+  fit <- betareg::betareg(yield ~ temp, data = GasolineYield, link = "loglog")
+  err <- .gate_err(table_regression(fit, exponentiate = TRUE))
+  expect_s3_class(err, "spicy_invalid_input")
+  expect_match(
+    conditionMessage(err),
+    "The \"loglog\" link does not place coefficients on a log scale",
+    fixed = TRUE
+  )
+  expect_no_match(conditionMessage(err), "Ordinal", fixed = TRUE)
 })
 
 test_that("gate errors: glmer probit (mixed path)", {
