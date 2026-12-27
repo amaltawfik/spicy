@@ -896,15 +896,22 @@ build_ame_quantity_footer_block_from_frames <- function(
     }
   }))
   # A tobit AME is on the latent outcome (the prediction of a tobit fit
-  # is its linear predictor), for every predictor and every `ame_type`.
-  tobit <- any(vapply(
-    frames,
-    function(f) {
-      identical(f$info$class, "tobit") &&
-        any(f$coefs$estimate_type == "ame" & !is.na(f$coefs$estimate))
-    },
-    logical(1)
-  ))
+  # is its linear predictor), that of a zero-truncated count model on the
+  # mean of its positive counts, for every predictor and every `ame_type`.
+  # A truncated family with a `Zero hurdle` block is a hurdle model, whose
+  # prediction is the mean of all the counts.
+  quantity <- unlist(lapply(frames, function(f) {
+    if (any(f$coefs$estimate_type == "ame" & !is.na(f$coefs$estimate))) {
+      if (identical(f$info$class, "tobit")) {
+        "tobit"
+      } else if (
+        !.REG_BLOCK_HURDLE_ZERO %in%
+          vapply(f$info$extras$component_blocks, `[[`, "", "label")
+      ) {
+        f$info$family$family
+      }
+    }
+  }))
   out <- vapply(
     unique(types),
     function(t) {
@@ -924,8 +931,11 @@ build_ame_quantity_footer_block_from_frames <- function(
   if (any(log_types == "sd")) {
     out <- c(out, spicy_str("note_ame_transform_sd"))
   }
-  if (tobit) {
+  if ("tobit" %in% quantity) {
     out <- c(out, spicy_str("note_ame_tobit"))
+  }
+  if (any(startsWith(as.character(quantity), "truncated_"))) {
+    out <- c(out, spicy_str("note_ame_truncated"))
   }
   # A predictor whose prediction jumps has its AME cells empty
   # (.ame_step_check()).

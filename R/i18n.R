@@ -1115,6 +1115,9 @@
   # The scale of the AME of a tobit model: its prediction is the linear
   # predictor, the mean of the latent outcome.
   note_ame_tobit = "AME of a tobit model: computed on the latent (uncensored) outcome.",
+  # The prediction of a zero-truncated count model (glmmTMB, VGAM) is the
+  # mean of the counts above zero, the only ones it describes.
+  note_ame_truncated = "AME of a zero-truncated count model: computed on the mean of the positive counts, E(Y | Y > 0).",
   # Firth's penalty pulls the predicted probabilities toward 0.5; FLIC and
   # FLAC (Puhr et al. 2017) correct them.
   note_ame_firth = "AME of a Firth fit: its predicted probabilities are biased toward 0.5, which FLIC and FLAC correct.",
