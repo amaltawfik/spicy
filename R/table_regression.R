@@ -152,6 +152,7 @@
 #'
 #' The fits must estimate the same parameters. The table is refused when a
 #' level of a factor, or its reference level, is not in every data set,
+#' when the levels of the outcome are not the same or not in the same order,
 #' when the link, the thresholds, `nominal =` or `scale =` of a `clm`
 #' differ, and when the columns of a term are computed from an imputed
 #' variable, as those of `poly(x, 2)`, `splines::ns(x, 3)`, `scale(x)` or

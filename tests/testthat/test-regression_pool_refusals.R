@@ -113,6 +113,94 @@ test_that("a level that is not in every data set stops the table", {
   )
 })
 
+# The first data set of three keeps the outcome `v`, the second has its
+# levels in another order.
+outcome_moved <- function(v, sets = pool_sets(3L)) {
+  sets[[2L]][[v]] <- factor(sets[[2L]][[v]], rev(levels(sets[[2L]][[v]])))
+  sets
+}
+# The last level of `o` without observations in the data sets `k`.
+outcome_emptied <- function(k) {
+  sets <- pool_sets(3L)
+  for (i in k) {
+    sets[[i]]$o[sets[[i]]$o == "high"] <- "mid"
+  }
+  sets
+}
+binary_sets <- function() {
+  lapply(pool_sets(3L), transform, f = factor(z, 0:1, c("no", "yes")))
+}
+moved_outcome <- "Their order of the outcome levels differs."
+
+test_that("polr fits with other outcome levels in a data set are refused", {
+  skip_pool()
+  skip_if_not_installed("MASS")
+  cl <- quote(MASS::polr(o ~ x, Hess = TRUE))
+  expect_refused(
+    table_regression(pool_fits(cl, outcome_moved("o"))),
+    moved_outcome
+  )
+  # The frame of a polr keeps the level that lost its observations.
+  expect_refused(
+    table_regression(pool_fits(cl, outcome_emptied(2L))),
+    "Level \"high\" of the outcome `o` is absent from imputed data set 2."
+  )
+})
+
+test_that("multinom fits with other outcome levels in a data set are refused", {
+  skip_pool()
+  skip_if_not_installed("nnet")
+  cl <- quote(nnet::multinom(o ~ x, trace = FALSE))
+  expect_refused(
+    table_regression(pool_fits(cl, outcome_moved("o"))),
+    moved_outcome
+  )
+  expect_warning(fits <- pool_fits(cl, outcome_emptied(2L)), "high")
+  expect_refused(
+    table_regression(fits),
+    "Level \"high\" of the outcome `o` is absent from imputed data set 2."
+  )
+  # Without observations in any data set, it is one model again.
+  expect_warning(
+    expect_warning(
+      expect_warning(fits <- pool_fits(cl, outcome_emptied(1:3)), "high"),
+      "high"
+    ),
+    "high"
+  )
+  rows <- pool_rows(table_regression(fits))
+  expect_equal(unique(rows$outcome_level), "mid")
+  one <- vapply(fits$analyses, function(f) coef(f)[["x"]], 1)
+  expect_equal(rows$estimate[grepl("x$", rows$term)], mean(one))
+})
+
+test_that("binomial glm fits with the outcome levels moved are refused", {
+  skip_pool()
+  cl <- quote(glm(f ~ x, family = binomial))
+  expect_refused(
+    table_regression(pool_fits(cl, outcome_moved("f", binary_sets()))),
+    moved_outcome
+  )
+  # The same levels everywhere: the numbers of the 0/1 outcome.
+  rows <- pool_rows(table_regression(pool_fits(cl, binary_sets())))
+  ref <- pool_rows(table_regression(
+    pool_fits(quote(glm(z ~ x, family = binomial)), binary_sets())
+  ))
+  expect_equal(nrow(rows), 2L)
+  expect_equal(rows$estimate, ref$estimate)
+  expect_equal(rows$std.error, ref$std.error)
+})
+
+test_that("binomial glmer fits with the outcome levels moved are refused", {
+  skip_pool()
+  skip_if_not_installed("lme4")
+  cl <- quote(lme4::glmer(f ~ x + (1 | g), family = binomial))
+  expect_refused(
+    table_regression(pool_fits(cl, outcome_moved("f", binary_sets()))),
+    moved_outcome
+  )
+})
+
 test_that("a coefficient that some data sets lack stops the table", {
   skip_pool()
   sets <- lapply(pool_sets(3L), function(d) transform(d, x2 = w))

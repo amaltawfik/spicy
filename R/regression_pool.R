@@ -130,18 +130,25 @@
   )
 }
 
-# The levels of a categorical outcome, those the fit kept: a level drawn in
-# some data sets only changes what the model estimates.
+# The levels of a categorical outcome: a level drawn in some data sets only,
+# or another order, changes what the model estimates. The frame of a polr or
+# a multinom keeps a level without observations.
 .mi_check_outcome <- function(fits, call) {
-  lev <- lapply(fits, function(f) {
+  y <- lapply(fits, function(f) {
     # The outcome of a Cox model is no factor, and the fit keeps no frame.
     if (!inherits(f, "coxph")) {
-      levels(stats::model.response(stats::model.frame(f)))
+      stats::model.response(stats::model.frame(f))
     }
   })
+  lev <- lapply(y, levels)
+  lacks <- function(l, x) which(!vapply(x, function(v) l %in% v, NA))
   for (l in unique(unlist(lev))) {
-    out <- which(!vapply(lev, function(x) l %in% x, NA))
-    if (length(out)) {
+    out <- lacks(l, lev)
+    if (!length(out)) {
+      out <- lacks(l, y)
+    }
+    # A level empty everywhere is the same model in every data set.
+    if (length(out) %in% seq_len(length(fits) - 1L)) {
       .mi_abort_mismatch(
         sprintf(
           "Level \"%s\" of the outcome `%s` is absent from %s.",
@@ -154,6 +161,9 @@
         call
       )
     }
+  }
+  if (length(unique(lev)) > 1L) {
+    .mi_abort_not_one("order of the outcome levels", call)
   }
 }
 
@@ -171,7 +181,6 @@
   differs <- function(read) length(unique(lapply(fits, read))) > 1L
   parts <- list(
     "threshold structure" = function(f) f$threshold,
-    "order of the outcome levels" = function(f) f$y.levels,
     "`nominal` formula" = function(f) .mi_written(f$nom.terms),
     "`scale` formula" = function(f) .mi_written(f$S.terms)
   )

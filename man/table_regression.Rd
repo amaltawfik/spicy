@@ -1070,6 +1070,7 @@ pseudo-\eqn{R^2}{R^2} are not shown: no accepted rule combines them.
 
 The fits must estimate the same parameters. The table is refused when a
 level of a factor, or its reference level, is not in every data set,
+when the levels of the outcome are not the same or not in the same order,
 when the link, the thresholds, \verb{nominal =} or \verb{scale =} of a \code{clm}
 differ, and when the columns of a term are computed from an imputed
 variable, as those of \code{poly(x, 2)}, \code{splines::ns(x, 3)}, \code{scale(x)} or
