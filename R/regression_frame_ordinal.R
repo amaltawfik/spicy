@@ -1076,7 +1076,10 @@ as_regression_frame.clmm <- function(
 # every other row is a predictor with a SEPARATE coefficient per cut-point. Each
 # such coefficient becomes a "B" row in a "Non-proportional effects" block,
 # named `<cut>.<term>` (matching summary / vcov), with Wald inference
-# (confint.clm does not profile the nominal terms). These rows exponentiate
+# (confint.clm does not profile the nominal terms). clm fits
+# link(P(Y <= j)) = theta_j - x'beta + u'tau_j; the rows show gamma_j = -tau_j,
+# the sign of the other coefficients, so that a positive one makes the
+# categories above the cut-point more likely. These rows exponentiate
 # normally (an OR per cut-point). Returns NULL for PO / scale clm and for polr
 # (no `alpha.mat`) -- so it is a safe no-op on the shared coef-builder path.
 .ordinal_nonprop_rows <- function(fit, ci_level) {
@@ -1098,10 +1101,10 @@ as_regression_frame.clmm <- function(
   for (t in nom_terms) {
     for (cut in cuts) {
       cname <- paste0(cut, ".", t)
-      est <- unname(am[t, cut])
+      est <- -unname(am[t, cut])
       if (have_sm && cname %in% rownames(sm)) {
         se <- unname(sm[cname, "Std. Error"])
-        stat <- unname(sm[cname, "z value"])
+        stat <- -unname(sm[cname, "z value"])
         p <- unname(sm[cname, "Pr(>|z|)"])
       } else {
         # nocov start -- summary.clm names nominal rows `<cut>.<term>`

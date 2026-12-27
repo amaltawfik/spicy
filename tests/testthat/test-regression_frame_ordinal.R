@@ -924,7 +924,7 @@ test_that("a clm with all its predictors in `nominal =` keeps their effects", {
   expect_identical(nrow(own), 4L)
   expect_equal(
     own$estimate,
-    unname(coef(fit)[own$term]),
+    -unname(coef(fit)[own$term]),
     tolerance = 1e-10
   )
   expect_true("Non-proportional effects:" %in% table_regression(fit)$Variable)
