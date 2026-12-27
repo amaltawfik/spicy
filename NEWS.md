@@ -693,6 +693,12 @@ output may still change.
   estimator, and `show_fit_stats` gains `"r2_robust"`,
   `"adj_r2_robust"`, and `"n_outliers"` for an `lmrob()` model.
 
+* `table_regression()` supports the instrumental-variable models of
+  `ivreg::ivreg()`, with the table of `AER::ivreg()`. Its two-stage M-
+  and MM-estimators (`method = "M"`, `"MM"`) have their own titles and
+  take classical standard errors. The table of a fit no longer depends
+  on which of the two packages was loaded last.
+
 * `table_regression()` supports the multinomial logit models of
   `mclogit::mblogit()` without random effects, with the table of
   `nnet::multinom()`.
@@ -1672,7 +1678,11 @@ output may still change.
 * A model that converged with a negative variance gives one warning
   that names its coefficients, where R's "NaNs produced" came alone.
 
-* An `ivreg::ivreg()` model no longer asks for the AER package.
+* An `AER::ivreg()` model with an aliased coefficient shows it as
+  dropped. The table stopped with an error.
+
+* An `ivreg()` model without instruments is titled a linear regression.
+  It was titled two-stage least squares.
 
 * The console draws the rules of a table whose rows were cut, as
   `tbl[2:5, ]`, above the rows they opened. A rule could fall inside a
