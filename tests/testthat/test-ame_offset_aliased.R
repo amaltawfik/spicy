@@ -570,6 +570,20 @@ test_that("an aliased coefficient of a glmmTMB fit leaves the other AME", {
       paste("glmmTMB", re)
     )
   }
+  # glmmTMB::sandwich() stops on an aliased coefficient.
+  for (vc in c("CR0", "CR1")) {
+    ao_twin(
+      ame(mixed[[1L]], vcov = vc),
+      ame(mixed[[2L]], vcov = vc),
+      paste("glmmTMB", vc)
+    )
+  }
+  V <- .glmmTMB_sandwich(mixed[[1L]], ao_d$id)
+  twin <- glmmTMB::sandwich(mixed[[2L]], full = TRUE, cluster = ao_d$id)
+  gone <- which(is.na(diag(V)))
+  expect_length(gone, 1L)
+  expect_true(all(is.na(V[gone, ])))
+  expect_equal(unname(V[-gone, -gone]), unname(twin), tolerance = 1e-3)
   # The search of a negative variance reads a matrix, not the list of
   # matrices vcov() gives here.
   frame <- list(coefs = data.frame(std_error = NaN), info = list(dv = "cnt"))

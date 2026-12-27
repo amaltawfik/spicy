@@ -273,7 +273,7 @@
   not_nested <- FALSE
   V <- tryCatch(
     withCallingHandlers(
-      glmmTMB::sandwich(fit, full = TRUE, cluster = cl),
+      .glmmTMB_sandwich(fit, cl),
       warning = function(w) {
         msg <- conditionMessage(w)
         if (grepl("log-likelihoods of the clusters", msg, fixed = TRUE)) {
@@ -303,6 +303,22 @@
   if (identical(type, "CR1")) {
     V <- V * (G / (G - 1))
   }
+  V
+}
+
+# glmmTMB::sandwich(full = TRUE). With an aliased coefficient, glmmTMB
+# (1.1.15.2) names the scores of the estimated parameters after all of
+# them, and stops: the product is formed here on the estimated ones, and
+# the aliased one keeps the NA of vcov().
+.glmmTMB_sandwich <- function(fit, cl) {
+  if (!anyNA(unlist(glmmTMB::fixef(fit)))) {
+    return(glmmTMB::sandwich(fit, full = TRUE, cluster = cl))
+  }
+  V <- stats::vcov(fit, full = TRUE)
+  est <- !is.na(diag(V))
+  B <- V[est, est]
+  M <- glmmTMB::meatHC(fit, full = TRUE, cluster = cl, rawnames = TRUE)
+  V[est, est] <- B %*% M %*% B
   V
 }
 
