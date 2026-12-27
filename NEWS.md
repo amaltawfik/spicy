@@ -1195,10 +1195,20 @@ output may still change.
     `glm()`, `betareg()`, `zeroinfl()`, `hurdle()`, `glmrob()`,
     `geeglm()`, and `svyglm()` models.
   * A `gam()` or `bam()` model with an `offset` argument and a link
-    other than the identity has no AME, with a warning. Its predictions
-    leave that offset out, and the AME were wrong.
+    other than the identity: the AME count the offset. They left it
+    out and were wrong.
+  * An `rms::Glm()` model with an `offset` argument has no AME, with a
+    warning: `Glm()` leaves that argument out of its fit.
+  * A `multinom()` model with an offset has no AME, and the warning
+    gives the reason. Asking for them could stop R.
+  * A `glmmTMB()` or fixest model whose offset is not a column of its
+    data has no AME, and the warning says how to refit.
   * An `lm()` or `glm()` model with an aliased coefficient keeps the
     standard errors of its AME. They were empty.
+  * An aliased predictor of a `svyglm()`, `lmer()`, or `glmer()` model
+    has empty AME cells. It showed an AME of 0.
+  * A `survreg()` or `glmmTMB()` model with an aliased predictor keeps
+    the AME of its other predictors. They were empty.
   * `svyolr()`: the standard errors were several times too large or too
     small, and are corrected.
   * The AME use the fitted spline basis and offset of `svyglm()`, the
