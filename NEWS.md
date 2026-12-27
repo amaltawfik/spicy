@@ -716,8 +716,8 @@ output may still change.
   `nested = TRUE` compares models by likelihood ratio. A `VGAM::vgam()`
   model with `sm.os()` or `sm.ps()` terms is supported as well. The
   families with the table of their model have the AME, one per category
-  for an ordinal or multinomial one. Robust variances and standardized
-  coefficients are refused.
+  for an ordinal or multinomial one. `vcov` accepts `"HC0"`, `"CR0"`,
+  and `"CR1"`. Standardized coefficients are refused.
 
 * `table_regression()` gains `partial_type`: `"III"` tests each term
   with every other term in the model, interactions included. The default
