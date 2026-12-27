@@ -5,7 +5,7 @@ models: linear and generalized linear models, robust,
 instrumental-variable, quantile and fixed-effects estimators,
 mixed-effects and GEE models, ordinal, multinomial, count and two-part
 models, survival models, survey-design fits, additive, beta-regression
-and sample-selection models, and Bayesian fits, 50 model classes listed
+and sample-selection models, and Bayesian fits, 51 model classes listed
 by
 [`table_regression_models()`](https://amaltawfik.github.io/spicy/reference/table_regression_models.md).
 Several fits, of one class or of several, go side by side in one table.
@@ -121,7 +121,9 @@ table_regression(
   - `"CR0"` to `"CR3"`: cluster-robust, by the clusters of `cluster`.
 
   - `"CR1S"`: the cluster-robust convention of Stata's `regress`, for
-    `lm`, [`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html) and
+    `lm`,
+    [`ivreg::ivreg()`](https://zeileis.github.io/ivreg/reference/ivreg.html),
+    [`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html) and
     [`plm::plm()`](https://rdrr.io/pkg/plm/man/plm.html) fits.
 
   - `"bootstrap"`: resampling of the rows, or a cluster bootstrap with
@@ -873,7 +875,8 @@ table_regression(
   The default reads `options(spicy.var_labels)`, and a `TRUE` or `FALSE`
   typed in the call wins over it. Any other value, `NULL` included, is
   an error. `note_labels` gives the outcome a shorter label in the
-  title, and the weights column one in the note.
+  title, and the variables of the note (the weights, the clusters, the
+  offset) one there.
 
 - note_labels:
 
@@ -1142,7 +1145,7 @@ on the page of that family:
   risk-difference columns.
 
 - [table_regression_iv](https://amaltawfik.github.io/spicy/reference/table_regression_iv.md):
-  `ivreg` and `iv_robust` fits.
+  `ivreg`, `rivreg` and `iv_robust` fits.
 
 - [table_regression_quantile](https://amaltawfik.github.io/spicy/reference/table_regression_quantile.md):
   `rq` fits.
@@ -1744,6 +1747,7 @@ accepts, the `vcov` column of
 | Survival | `cph` | classical, CR0 (classical only without x = TRUE, y = TRUE) |
 | Survival | `flexsurvreg` | classical |
 | Instrumental variables | `ivreg` | classical, HC0, HC1, CR0-CR3, CR1S |
+| Instrumental variables | `rivreg` | classical |
 | Instrumental variables | `iv_robust` | classical (the fit's own) |
 | Quantile | `rq` | classical (= nid), nid, iid, ker, rank, bootstrap |
 | Panel, fixed effects | `fixest` | classical (the fit's own) |

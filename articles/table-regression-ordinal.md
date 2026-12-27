@@ -211,13 +211,13 @@ cut-point (`Poor | Fair`, `Fair | Good`, `Good | Very good`). It is
 detail is what the AME matrix below provides. For a location
 (proportional) coefficient, an OR above 1 raises the cumulative odds of
 being in a *higher* health category and an OR below 1 lowers them. The
-non-proportional block later in this article follows the opposite
-convention. Exact reading for the one borderline effect here: smoking’s
-OR of 0.76 means that, at every cut-point, smokers have about 24% lower
-odds of being in a higher health category rather than a lower one,
-adjusting for age, sex, and physical activity. The CI upper bound prints
-as 1.00 but is 0.997 before rounding; with p = .047 this is a borderline
-association, so treat the sentence as a wording template. The
+non-proportional block later in this article reads the same way, one
+cut-point at a time. Exact reading for the one borderline effect here:
+smoking’s OR of 0.76 means that, at every cut-point, smokers have about
+24% lower odds of being in a higher health category rather than a lower
+one, adjusting for age, sex, and physical activity. The CI upper bound
+prints as 1.00 but is 0.997 before rounding; with p = .047 this is a
+borderline association, so treat the sentence as a wording template. The
 `Thresholds` rows stay on the **log-odds scale** (a cut-point is not an
 odds ratio, so it is never exponentiated); only the predictor
 coefficients become ORs, and the footer flags this.
@@ -589,9 +589,9 @@ table_regression(clm_npo)
 #>  age                             │    0.00  0.00  [-0.01,  0.01]   .844 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  Non-proportional effects:       │                                      
-#>    smokingYes @ Poor | Fair      │    0.82  0.28  [ 0.28,  1.37]   .003 
-#>    smokingYes @ Fair | Good      │    0.22  0.16  [-0.09,  0.53]   .160 
-#>    smokingYes @ Good | Very good │    0.24  0.17  [-0.10,  0.58]   .165 
+#>    smokingYes @ Poor | Fair      │   -0.82  0.28  [-1.37, -0.28]   .003 
+#>    smokingYes @ Fair | Good      │   -0.22  0.16  [-0.53,  0.09]   .160 
+#>    smokingYes @ Good | Very good │   -0.24  0.17  [-0.58,  0.10]   .165 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  Thresholds:                     │                                      
 #>    Poor | Fair                   │   -3.17  0.25  [-3.65, -2.69]  <.001 
@@ -602,27 +602,26 @@ table_regression(clm_npo)
 #>  R² (McFadden)                   │    0.00                              
 #>  AIC                             │ 2756.1                               
 #> 
-#> Note. Cumulative logit regression (partial proportional odds). Non-proportional effects act on the thresholds: a positive one makes the lower categories more likely, where a positive coefficient of the other rows makes the higher ones more likely. Rows with missing values removed: 44. Std. errors: classical (Fisher information). Thresholds: latent-scale category cut-points. CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Cumulative logit regression (partial proportional odds). Non-proportional effects have the sign of the other coefficients, the opposite of the threshold shifts the model estimates: a positive one makes the higher categories more likely. Rows with missing values removed: 44. Std. errors: classical (Fisher information). Thresholds: latent-scale category cut-points. CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 The freed structure is read *within* the block: the smoking effect is
-concentrated at the lowest split (`Poor | Fair`: B = 0.82, p = .003) and
-near-null at the two higher splits (B = 0.22 and 0.24, p \> .16). That
-heterogeneity is what the shared slope averaged away, and what relaxing
-proportional odds buys.
+concentrated at the lowest split (`Poor | Fair`: B = -0.82, p = .003)
+and near-null at the two higher splits (B = -0.22 and -0.24, p \> .16).
+That heterogeneity is what the shared slope averaged away, and what
+relaxing proportional odds buys.
 
-One trap, and it matters: **nominal coefficients carry the opposite sign
-to location coefficients.** `clm` folds nominal terms into the threshold
-side of the model (they shift the cut-points \\\theta_j\\ rather than
-enter the slope), so a *positive* nominal coefficient raises the
-cumulative odds of being **at or below** that cut-point, pushing toward
-the *lower* categories there. Under `exponentiate = TRUE` the smoking
-row at `Poor | Fair` becomes OR = 2.28: a smoker’s odds of rating health
-*Poor* (rather than Fair or better) are 2.28 times a non-smoker’s. That
-is the same worsening of health the proportional fit expressed as OR =
-0.76 (\< 1) on the higher-category side, with reverse polarity because
-the nominal term enters the threshold, not the slope. Do not apply the
-earlier location-coefficient sign rules to this block.
+These rows have the **sign of the location coefficients**. The table
+writes the model as \\\log\[P(Y \le j)/P(Y \> j)\] = \theta_j -
+x^\top\beta - u^\top\gamma_j\\, where \\u\\ holds the nominal terms, and
+shows \\\gamma_j\\: a *negative* one makes the categories above
+cut-point \\j\\ less likely. `clm` itself adds the nominal terms to the
+thresholds, so `summary(clm_npo)` and `coef(clm_npo)` print the same
+values with the opposite sign. Under `exponentiate = TRUE` the smoking
+row at `Poor | Fair` becomes OR = 0.44: a smoker’s odds of rating health
+*Fair* or better (rather than *Poor*) are 0.44 times a non-smoker’s. The
+proportional fit expressed the same worsening of health as one OR of
+0.76 for every cut-point.
 
 Two caveats for the non-proportional terms. Robust / cluster SEs are
 **not available**: `sandwich` does ship an `estfun()` method for `clm`,

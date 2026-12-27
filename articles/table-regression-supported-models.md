@@ -54,7 +54,7 @@ whichever defensible model you fit.
 | Any of the above | a complex survey design | [`survey::svyglm()`](https://rdrr.io/pkg/survey/man/svyglm.html) | design-based SEs are the inference |
 | Any of the above | smooth non-linear terms | [`mgcv::gam()`](https://rdrr.io/pkg/mgcv/man/gam.html) / [`bam()`](https://rdrr.io/pkg/mgcv/man/bam.html) | smooth terms render as a labeled block (edf and test) |
 | Any of the above | a Bayesian analysis | [`rstanarm::stan_glm()`](https://mc-stan.org/rstanarm/reference/stan_glm.html) / [`brms::brm()`](https://paulbuerkner.com/brms/reference/brm.html) | posterior median, MAD SD, credible intervals, probability of direction on request |
-| Any of the above | an endogenous predictor, an instrument | [`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html) / [`estimatr::iv_robust()`](https://declaredesign.org/r/estimatr/reference/iv_robust.html) |  |
+| Any of the above | an endogenous predictor, an instrument | [`ivreg::ivreg()`](https://zeileis.github.io/ivreg/reference/ivreg.html) / [`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html) / [`estimatr::iv_robust()`](https://declaredesign.org/r/estimatr/reference/iv_robust.html) |  |
 
 Three distinctions the table cannot compress:
 
@@ -153,7 +153,8 @@ default (`fit_stats_default`) and on request (`fit_stats`).
 |  | `survreg` | [`survival::survreg()`](https://rdrr.io/pkg/survival/man/survreg.html) | yes + RMST / risk diff | TR (log-scale distributions) | \- |
 |  | `cph` | [`rms::cph()`](https://rdrr.io/pkg/rms/man/cph.html) | no | HR | \- |
 |  | `flexsurvreg` | [`flexsurv::flexsurvreg()`](https://chjackson.github.io/flexsurv/reference/flexsurvreg.html) | no | TR / HR (dist) | distribution parameters |
-| Instrumental variables | `ivreg` | [`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html) | yes | \- | \- |
+| Instrumental variables | `ivreg` | [`ivreg::ivreg()`](https://zeileis.github.io/ivreg/reference/ivreg.html), [`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html) | yes | \- | \- |
+|  | `rivreg` | `ivreg::ivreg(method = "M")`, `ivreg::ivreg(method = "MM")` | yes | \- | \- |
 |  | `iv_robust` | [`estimatr::iv_robust()`](https://declaredesign.org/r/estimatr/reference/iv_robust.html) | yes | \- | \- |
 | Quantile | `rq` | [`quantreg::rq()`](https://rdrr.io/pkg/quantreg/man/rq.html) | yes | \- | \- |
 | Panel, fixed effects | `fixest` | [`fixest::feols()`](https://lrberge.github.io/fixest/reference/feols.html), [`fixest::feglm()`](https://lrberge.github.io/fixest/reference/feglm.html), [`fixest::fepois()`](https://lrberge.github.io/fixest/reference/feglm.html), [`fixest::femlm()`](https://lrberge.github.io/fixest/reference/femlm.html), [`fixest::fenegbin()`](https://lrberge.github.io/fixest/reference/femlm.html) | yes (no for a GLM with fixed effects or an IV fit without exogenous regressor) | OR / IRR (link) | \- |
@@ -253,6 +254,7 @@ values of `vcov` each class accepts come from the same registry:
 |  | `cph` | classical, CR0 (classical only without x = TRUE, y = TRUE) |
 |  | `flexsurvreg` | classical |
 | Instrumental variables | `ivreg` | classical, HC0, HC1, CR0-CR3, CR1S |
+|  | `rivreg` | classical |
 |  | `iv_robust` | classical (the fit’s own) |
 | Quantile | `rq` | classical (= nid), nid, iid, ker, rank, bootstrap |
 | Panel, fixed effects | `fixest` | classical (the fit’s own) |
@@ -473,6 +475,7 @@ from the same likelihood. See [*Survival regression
 tables*](https://amaltawfik.github.io/spicy/articles/table-regression-survival.md).
 
 **Instrumental variables.**
+[`ivreg::ivreg()`](https://zeileis.github.io/ivreg/reference/ivreg.html),
 [`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html) and
 [`estimatr::iv_robust()`](https://declaredesign.org/r/estimatr/reference/iv_robust.html).
 `"sigma"` adds the residual standard error. An
@@ -625,7 +628,7 @@ table_regression(fit)
 #> Error in `table_regression()`:
 #> ! Some `models` are not supported by `table_regression()`.
 #> Position 1: `loess` – not a supported model class. If support would be useful, please open an issue: https://github.com/amaltawfik/spicy/issues
-#> ℹ Supported model classes: lm, lm_robust, rlm, lmrob, ols, glm, negbin, brglmFit, logistf, flic, flac, glmrob, Glm, lrm, lmerMod, glmerMod, glmmTMB, lme, gls, mmrm, geeglm, polr, clm, clmm, multinom, mblogit, mlogit, zeroinfl, hurdle, coxph, survreg, cph, flexsurvreg, ivreg, iv_robust, rq, fixest, plm, tobit, selection, gam, betareg, vglm, pvgam, nls, svyglm, svyolr, svycoxph, stanreg, brmsfit. `table_regression_models()` lists them with their engines.
+#> ℹ Supported model classes: lm, lm_robust, rlm, lmrob, ols, glm, negbin, brglmFit, logistf, flic, flac, glmrob, Glm, lrm, lmerMod, glmerMod, glmmTMB, lme, gls, mmrm, geeglm, polr, clm, clmm, multinom, mblogit, mlogit, zeroinfl, hurdle, coxph, survreg, cph, flexsurvreg, ivreg, rivreg, iv_robust, rq, fixest, plm, tobit, selection, gam, betareg, vglm, pvgam, nls, svyglm, svyolr, svycoxph, stanreg, brmsfit. `table_regression_models()` lists them with their engines.
 #> ℹ `fallback = "broom"` or `fallback = "parameters"` builds the rows from what `broom::tidy()` or `parameters::model_parameters()` returns.
 ```
 

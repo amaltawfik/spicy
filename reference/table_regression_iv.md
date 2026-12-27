@@ -2,8 +2,11 @@
 
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
 reads the two-stage least-squares fits of
+[`ivreg::ivreg()`](https://zeileis.github.io/ivreg/reference/ivreg.html),
 [`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html) and
-[`estimatr::iv_robust()`](https://declaredesign.org/r/estimatr/reference/iv_robust.html).
+[`estimatr::iv_robust()`](https://declaredesign.org/r/estimatr/reference/iv_robust.html),
+and the two-stage M- and MM-estimators of
+[`ivreg::ivreg()`](https://zeileis.github.io/ivreg/reference/ivreg.html).
 The coefficients of the structural equation fill the rows, tested by t.
 An `ivreg` fit takes the robust variances of `vcov`. An `iv_robust` fit
 carries the variance it was computed with, and the table reports it
@@ -43,6 +46,8 @@ the values they take for instrumental-variable models are listed below.
   - `ivreg`: `"classical"`, `"HC0"`, `"HC1"`, `"CR0"` to `"CR3"`,
     `"CR1S"`.
 
+  - `rivreg`: `"classical"` only.
+
   - `iv_robust`: `"classical"` only (the fit's own).
 
   See [Standard errors, degrees of freedom and
@@ -56,6 +61,8 @@ the values they take for instrumental-variable models are listed below.
 
   - `ivreg`: `Inf`, a number, `"residual"`, `"clusters"` (vcov by
     clusters).
+
+  - `rivreg`: `Inf`, a number, `"residual"`.
 
   - `iv_robust`: `Inf`, a number, `"residual"`, `"clusters"` (fit by
     clusters).
@@ -86,7 +93,7 @@ the values they take for instrumental-variable models are listed below.
 
   The rows shown by default:
 
-  - `ivreg`: `"nobs"`.
+  - `ivreg`, `rivreg`: `"nobs"`.
 
   - `iv_robust`: `"fixed_effects"` (with fixed_effects =), `"nobs"`.
 
@@ -105,7 +112,8 @@ the values they take for instrumental-variable models are listed below.
 |  |  |  |  |  |  |
 |----|----|----|----|----|----|
 | Class | Engine | AME | Exponentiate | Blocks | vcov |
-| `ivreg` | [`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html) | yes | \- | \- | classical, HC0, HC1, CR0-CR3, CR1S |
+| `ivreg` | [`ivreg::ivreg()`](https://zeileis.github.io/ivreg/reference/ivreg.html), [`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html) | yes | \- | \- | classical, HC0, HC1, CR0-CR3, CR1S |
+| `rivreg` | `ivreg::ivreg(method = "M")`, `ivreg::ivreg(method = "MM")` | yes | \- | \- | classical |
 | `iv_robust` | [`estimatr::iv_robust()`](https://declaredesign.org/r/estimatr/reference/iv_robust.html) | yes | \- | \- | classical (the fit's own) |
 
 AME: whether the average-marginal-effects columns are available.
@@ -120,6 +128,21 @@ of `vcov` the class accepts. The same rows are returned by
 an `iv_robust` fit carries or, for `ivreg`, those of the `vcov`
 requested. The note names the estimator.
 
+**[`ivreg::ivreg`](https://zeileis.github.io/ivreg/reference/ivreg.html)
+and [`AER::ivreg`](https://rdrr.io/pkg/AER/man/ivreg.html).** The two
+functions give the same estimates and a fit of the same class. The table
+reads the package from the fit, and does not depend on which of the two
+was loaded last. They part on a model with an `offset`, which AER leaves
+out of its residuals: the standard errors are those of the
+[`summary()`](https://rdrr.io/r/base/summary.html) of each. With
+`method = "M"` or `"MM"`,
+[`ivreg::ivreg()`](https://zeileis.github.io/ivreg/reference/ivreg.html)
+fits both stages by a robust regression (class `rivreg`), which the
+title names. A formula without instruments is an ordinary regression,
+and has the title of one. The diagnostic tests of
+[`summary()`](https://rdrr.io/r/base/summary.html) (weak instruments,
+Wu-Hausman, Sargan) are not in the table.
+
 **Fixed effects.** An `iv_robust` fit built with `fixed_effects =`
 discloses its absorbed fixed effects as a `Fixed effects:` block at the
 top of the fit statistics: one Yes / No row per factor, blank for the
@@ -130,9 +153,9 @@ models without the concept in a mixed table. The block is on by default
 
 ## Standard errors, degrees of freedom and intervals
 
-**[`AER::ivreg`](https://rdrr.io/pkg/AER/man/ivreg.html).** The
-sandwiches of an `lm`, where two engines agree on them: `"HC0"` and
-`"HC1"` from
+**[`ivreg::ivreg`](https://zeileis.github.io/ivreg/reference/ivreg.html),
+[`AER::ivreg`](https://rdrr.io/pkg/AER/man/ivreg.html).** The sandwiches
+of an `lm`, where the engines agree on them: `"HC0"` and `"HC1"` from
 [`sandwich::vcovHC()`](https://zeileis.codeberg.page/sandwich/reference/vcovHC.html),
 and with `cluster`, `"CR0"`-`"CR3"` from
 [`clubSandwich::vcovCR()`](http://jepusto.github.io/clubSandwich/reference/vcovCR.md)
@@ -145,9 +168,14 @@ on the same model (`"CR1S"` its `se_type = "stata"`).
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
 sets the reference distribution of the tests. `df = Inf` gives the z
 tests of Stata's `ivregress`, but not its standard errors: Stata's
-variance has no small-sample factor, so they are those of
-[`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html) times
-\\\sqrt{(N-k)/N}\\.
+variance has no small-sample factor, so they are those of `ivreg()`
+times \\\sqrt{(N-k)/N}\\.
+
+**`ivreg::ivreg(method = "M")`, `"MM"`.** The standard errors, the
+residual degrees of freedom and the t tests of
+[`summary()`](https://rdrr.io/r/base/summary.html), on a scale estimated
+by the median absolute residual. No sandwich is available (see [What is
+refused, and why](#sec-what-is-refused-and-why)).
 
 **[`estimatr::iv_robust`](https://declaredesign.org/r/estimatr/reference/iv_robust.html).**
 The fit carries the variance it was computed with, estimatr's
@@ -164,7 +192,7 @@ degrees of freedom the fit carries (`fit$df`), which
 `ivreg` defaults to `"nobs"` and `iv_robust` to `"nobs"`: the 2SLS
 R-squared is not the classical one. Asked for, it is the R-squared of
 `ivreg()`, on the structural residuals. `"sigma"` gives the residual
-standard error on request.
+standard error on request, a robust scale for the M- and MM-estimators.
 
 For an `iv_robust` fit with `fixed_effects =`, `"fixed_effects"` is on
 by default, and two tokens are given on request: `"within_r2"`, the
@@ -176,14 +204,21 @@ effects.
 ## What is refused, and why
 
 - `"HC2"`-`"HC5"` for `ivreg`: they weight each residual by a leverage,
-  which two-stage least squares does not define uniquely, and
-  [`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html) and
+  which two-stage least squares does not define uniquely.
+  [`ivreg::ivreg()`](https://zeileis.github.io/ivreg/reference/ivreg.html)
+  and
   [`estimatr::iv_robust()`](https://declaredesign.org/r/estimatr/reference/iv_robust.html)
-  use different hat values (standard errors about 0.1 to 0.3 percent
-  apart).
+  take it from the second stage,
+  [`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html) from both
+  (standard errors 0.1 to 6 percent apart on two examples).
+  `iv_robust()` has HC2 and HC3, with its `se_type`.
 
 - `"bootstrap"` and `"jackknife"` for `ivreg`: they refit an
   [`lm()`](https://rdrr.io/r/stats/lm.html).
+
+- Every `vcov` other than `"classical"` for the M- and MM-estimators:
+  the scores of the sandwich leave out the robustness weights of the
+  fit.
 
 - Every `vcov` other than `"classical"` for `iv_robust`: the variance is
   chosen at fit time (see [Standard errors, degrees of freedom and

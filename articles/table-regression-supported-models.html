@@ -351,7 +351,8 @@ direction on request</td>
 <td>Any of the above</td>
 <td>an endogenous predictor, an instrument</td>
 <td>
-<code><a href="https://rdrr.io/pkg/AER/man/ivreg.html" class="external-link">AER::ivreg()</a></code> / <code><a href="https://declaredesign.org/r/estimatr/reference/iv_robust.html" class="external-link">estimatr::iv_robust()</a></code>
+<code><a href="https://zeileis.github.io/ivreg/reference/ivreg.html" class="external-link">ivreg::ivreg()</a></code> / <code><a href="https://rdrr.io/pkg/AER/man/ivreg.html" class="external-link">AER::ivreg()</a></code> /
+<code><a href="https://declaredesign.org/r/estimatr/reference/iv_robust.html" class="external-link">estimatr::iv_robust()</a></code>
 </td>
 <td></td>
 </tr>
@@ -706,12 +707,26 @@ effects (scale =)</td>
 <tr class="even">
 <td align="left">Instrumental variables</td>
 <td align="left"><code>ivreg</code></td>
-<td align="left"><code><a href="https://rdrr.io/pkg/AER/man/ivreg.html" class="external-link">AER::ivreg()</a></code></td>
+<td align="left">
+<code><a href="https://zeileis.github.io/ivreg/reference/ivreg.html" class="external-link">ivreg::ivreg()</a></code>,
+<code><a href="https://rdrr.io/pkg/AER/man/ivreg.html" class="external-link">AER::ivreg()</a></code>
+</td>
 <td align="left">yes</td>
 <td align="left">-</td>
 <td align="left">-</td>
 </tr>
 <tr class="odd">
+<td align="left"></td>
+<td align="left"><code>rivreg</code></td>
+<td align="left">
+<code>ivreg::ivreg(method = "M")</code>,
+<code>ivreg::ivreg(method = "MM")</code>
+</td>
+<td align="left">yes</td>
+<td align="left">-</td>
+<td align="left">-</td>
+</tr>
+<tr class="even">
 <td align="left"></td>
 <td align="left"><code>iv_robust</code></td>
 <td align="left"><code><a href="https://declaredesign.org/r/estimatr/reference/iv_robust.html" class="external-link">estimatr::iv_robust()</a></code></td>
@@ -719,7 +734,7 @@ effects (scale =)</td>
 <td align="left">-</td>
 <td align="left">-</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left">Quantile</td>
 <td align="left"><code>rq</code></td>
 <td align="left"><code><a href="https://rdrr.io/pkg/quantreg/man/rq.html" class="external-link">quantreg::rq()</a></code></td>
@@ -727,7 +742,7 @@ effects (scale =)</td>
 <td align="left">-</td>
 <td align="left">-</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">Panel, fixed effects</td>
 <td align="left"><code>fixest</code></td>
 <td align="left">
@@ -740,7 +755,7 @@ without exogenous regressor)</td>
 <td align="left">OR / IRR (link)</td>
 <td align="left">-</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"></td>
 <td align="left"><code>plm</code></td>
 <td align="left"><code><a href="https://rdrr.io/pkg/plm/man/plm.html" class="external-link">plm::plm()</a></code></td>
@@ -748,7 +763,7 @@ without exogenous regressor)</td>
 <td align="left">-</td>
 <td align="left">Random effects (random-effects model)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">Tobit, selection</td>
 <td align="left"><code>tobit</code></td>
 <td align="left"><code><a href="https://rdrr.io/pkg/AER/man/tobit.html" class="external-link">AER::tobit()</a></code></td>
@@ -756,7 +771,7 @@ without exogenous regressor)</td>
 <td align="left">-</td>
 <td align="left">-</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"></td>
 <td align="left"><code>selection</code></td>
 <td align="left">
@@ -768,7 +783,7 @@ without exogenous regressor)</td>
 <td align="left">-</td>
 <td align="left">Error terms</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">Additive</td>
 <td align="left"><code>gam</code></td>
 <td align="left">
@@ -778,7 +793,7 @@ without exogenous regressor)</td>
 <td align="left">OR / IRR (link)</td>
 <td align="left">Smooth terms</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left">Beta regression</td>
 <td align="left"><code>betareg</code></td>
 <td align="left"><code><a href="https://rdrr.io/pkg/betareg/man/betareg.html" class="external-link">betareg::betareg()</a></code></td>
@@ -786,7 +801,7 @@ without exogenous regressor)</td>
 <td align="left">OR (mean link)</td>
 <td align="left">Precision (y ~ x | z)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">Vector generalized linear</td>
 <td align="left"><code>vglm</code></td>
 <td align="left"><code><a href="https://rdrr.io/pkg/VGAM/man/vglm.html" class="external-link">VGAM::vglm()</a></code></td>
@@ -796,7 +811,7 @@ predictor</td>
 <td align="left">Thresholds (ordinal family); Non-proportional effects
 (effects not parallel); one group of rows per linear predictor</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"></td>
 <td align="left"><code>pvgam</code></td>
 <td align="left"><code><a href="https://rdrr.io/pkg/VGAM/man/vgam.html" class="external-link">VGAM::vgam()</a></code></td>
@@ -804,7 +819,7 @@ predictor</td>
 <td align="left">as for vglm</td>
 <td align="left">Smooth terms</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">Nonlinear</td>
 <td align="left"><code>nls</code></td>
 <td align="left"><code><a href="https://rdrr.io/r/stats/nls.html" class="external-link">stats::nls()</a></code></td>
@@ -812,7 +827,7 @@ predictor</td>
 <td align="left">-</td>
 <td align="left">-</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left">Survey-weighted</td>
 <td align="left"><code>svyglm</code></td>
 <td align="left"><code><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="external-link">survey::svyglm()</a></code></td>
@@ -820,7 +835,7 @@ predictor</td>
 <td align="left">OR / IRR</td>
 <td align="left">-</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"></td>
 <td align="left"><code>svyolr</code></td>
 <td align="left"><code><a href="https://rdrr.io/pkg/survey/man/svyolr.html" class="external-link">survey::svyolr()</a></code></td>
@@ -828,7 +843,7 @@ predictor</td>
 <td align="left">OR (logit)</td>
 <td align="left">Thresholds</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"></td>
 <td align="left"><code>svycoxph</code></td>
 <td align="left"><code><a href="https://rdrr.io/pkg/survey/man/svycoxph.html" class="external-link">survey::svycoxph()</a></code></td>
@@ -836,7 +851,7 @@ predictor</td>
 <td align="left">HR</td>
 <td align="left">-</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">Bayesian</td>
 <td align="left"><code>stanreg</code></td>
 <td align="left">
@@ -847,7 +862,7 @@ predictor</td>
 <td align="left">link-dependent</td>
 <td align="left">Random effects (if multilevel)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"></td>
 <td align="left"><code>brmsfit</code></td>
 <td align="left"><code><a href="https://paulbuerkner.com/brms/reference/brm.html" class="external-link">brms::brm()</a></code></td>
@@ -1103,83 +1118,88 @@ TRUE)</td>
 </tr>
 <tr class="odd">
 <td align="left"></td>
+<td align="left"><code>rivreg</code></td>
+<td align="left">classical</td>
+</tr>
+<tr class="even">
+<td align="left"></td>
 <td align="left"><code>iv_robust</code></td>
 <td align="left">classical (the fit’s own)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left">Quantile</td>
 <td align="left"><code>rq</code></td>
 <td align="left">classical (= nid), nid, iid, ker, rank, bootstrap</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">Panel, fixed effects</td>
 <td align="left"><code>fixest</code></td>
 <td align="left">classical (the fit’s own)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"></td>
 <td align="left"><code>plm</code></td>
 <td align="left">classical, CR0-CR3, CR1S (classical only for a between
 model or a model with random individual and time effects, no CR2 or CR3
 for an IV fit, no CR0, CR1, CR2 or CR3 for a weighted within fit)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">Tobit, selection</td>
 <td align="left"><code>tobit</code></td>
 <td align="left">classical, CR1</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"></td>
 <td align="left"><code>selection</code></td>
 <td align="left">classical</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">Additive</td>
 <td align="left"><code>gam</code></td>
 <td align="left">classical, CR1 (classical only for an mgcv extended
 family other than nb)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left">Beta regression</td>
 <td align="left"><code>betareg</code></td>
 <td align="left">classical, CR1</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">Vector generalized linear</td>
 <td align="left"><code>vglm</code></td>
 <td align="left">classical</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"></td>
 <td align="left"><code>pvgam</code></td>
 <td align="left">classical</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">Nonlinear</td>
 <td align="left"><code>nls</code></td>
 <td align="left">classical</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left">Survey-weighted</td>
 <td align="left"><code>svyglm</code></td>
 <td align="left">classical (design-based)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"></td>
 <td align="left"><code>svyolr</code></td>
 <td align="left">classical (design-based)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"></td>
 <td align="left"><code>svycoxph</code></td>
 <td align="left">classical (design-based)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">Bayesian</td>
 <td align="left"><code>stanreg</code></td>
 <td align="left">classical (the posterior)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"></td>
 <td align="left"><code>brmsfit</code></td>
 <td align="left">classical (the posterior)</td>
@@ -1345,11 +1365,11 @@ estimands standardize follows the tie-handling convention of the fit, as
 Efron fit an Efron one. The hazard-ratio column and the
 <code>rmst</code> column thus come from the same likelihood. See <a href="table-regression-survival.html"><em>Survival regression
 tables</em></a>.</p>
-<p><strong>Instrumental variables.</strong> <code><a href="https://rdrr.io/pkg/AER/man/ivreg.html" class="external-link">AER::ivreg()</a></code>
-and <code><a href="https://declaredesign.org/r/estimatr/reference/iv_robust.html" class="external-link">estimatr::iv_robust()</a></code>. <code>"sigma"</code> adds the
-residual standard error. An <code><a href="https://declaredesign.org/r/estimatr/reference/iv_robust.html" class="external-link">iv_robust()</a></code> fit built with
-<code>fixed_effects =</code> renders them as the
-<code>Fixed effects:</code> block described under <a href="#panel-fixed-effects"><em>Panel, fixed effects</em></a>. See <a href="table-regression-robust.html"><em>Robust, IV, quantile and panel
+<p><strong>Instrumental variables.</strong> <code><a href="https://zeileis.github.io/ivreg/reference/ivreg.html" class="external-link">ivreg::ivreg()</a></code>,
+<code><a href="https://rdrr.io/pkg/AER/man/ivreg.html" class="external-link">AER::ivreg()</a></code> and <code><a href="https://declaredesign.org/r/estimatr/reference/iv_robust.html" class="external-link">estimatr::iv_robust()</a></code>.
+<code>"sigma"</code> adds the residual standard error. An
+<code><a href="https://declaredesign.org/r/estimatr/reference/iv_robust.html" class="external-link">iv_robust()</a></code> fit built with <code>fixed_effects =</code>
+renders them as the <code>Fixed effects:</code> block described under <a href="#panel-fixed-effects"><em>Panel, fixed effects</em></a>. See <a href="table-regression-robust.html"><em>Robust, IV, quantile and panel
 regression tables</em></a>.</p>
 <p><strong>Quantile.</strong> <code><a href="https://rdrr.io/pkg/quantreg/man/rq.html" class="external-link">quantreg::rq()</a></code>, defaulting to
 the heteroskedasticity-robust <code>nid</code> sandwich, quantreg’s own
@@ -1465,7 +1485,7 @@ refused.</p>
 <span><span class="co">#&gt; <span style="color: #BBBB00; font-weight: bold;">Error</span><span style="font-weight: bold;"> in `table_regression()`:</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> Some `models` are not supported by `table_regression()`.</span></span>
 <span><span class="co">#&gt; Position 1: `loess` – not a supported model class. If support would be useful, please open an issue: https://github.com/amaltawfik/spicy/issues</span></span>
-<span><span class="co">#&gt; <span style="color: #0000BB;">ℹ</span> Supported model classes: lm, lm_robust, rlm, lmrob, ols, glm, negbin, brglmFit, logistf, flic, flac, glmrob, Glm, lrm, lmerMod, glmerMod, glmmTMB, lme, gls, mmrm, geeglm, polr, clm, clmm, multinom, mblogit, mlogit, zeroinfl, hurdle, coxph, survreg, cph, flexsurvreg, ivreg, iv_robust, rq, fixest, plm, tobit, selection, gam, betareg, vglm, pvgam, nls, svyglm, svyolr, svycoxph, stanreg, brmsfit. `table_regression_models()` lists them with their engines.</span></span>
+<span><span class="co">#&gt; <span style="color: #0000BB;">ℹ</span> Supported model classes: lm, lm_robust, rlm, lmrob, ols, glm, negbin, brglmFit, logistf, flic, flac, glmrob, Glm, lrm, lmerMod, glmerMod, glmmTMB, lme, gls, mmrm, geeglm, polr, clm, clmm, multinom, mblogit, mlogit, zeroinfl, hurdle, coxph, survreg, cph, flexsurvreg, ivreg, rivreg, iv_robust, rq, fixest, plm, tobit, selection, gam, betareg, vglm, pvgam, nls, svyglm, svyolr, svycoxph, stanreg, brmsfit. `table_regression_models()` lists them with their engines.</span></span>
 <span><span class="co">#&gt; <span style="color: #0000BB;">ℹ</span> `fallback = "broom"` or `fallback = "parameters"` builds the rows from what `broom::tidy()` or `parameters::model_parameters()` returns.</span></span></code></pre></div>
 <p>The last line of the error gives the way out.
 <code>fallback = "broom"</code> or <code>fallback = "parameters"</code>

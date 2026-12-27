@@ -250,6 +250,7 @@ small-sample scaling (equal to
 with `type = "HC1"`) with `t(G - 1)` inference for the coefficients and
 the AME alike. Use it to reproduce Stata tables; `"CR2"` (Bell &
 McCaffrey 2002, Satterthwaite df) remains the recommended modern choice.
+[`ivreg::ivreg()`](https://zeileis.github.io/ivreg/reference/ivreg.html),
 [`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html) and
 [`plm::plm()`](https://rdrr.io/pkg/plm/man/plm.html) take it too (see
 [table_regression_iv](https://amaltawfik.github.io/spicy/reference/table_regression_iv.md)

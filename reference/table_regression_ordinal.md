@@ -204,11 +204,17 @@ reported on the log-odds scale and never exponentiated.
 **Non-proportional effects.** The terms of a `clm` fit given in
 `nominal =` render as a `Non-proportional effects` block, one
 coefficient per cut-point. The title says partial proportional odds, or
-non-proportional odds when every effect is in the block. They act on the
-thresholds: a positive one makes the lower categories more likely, where
-a positive coefficient of the other predictors makes the higher ones
-more likely. The note says so. The covariate effects of `scale =` render
-as a `Scale effects` block (`show_components`).
+non-proportional odds when every effect is in the block. The model reads
+`logit P(Y <= j) = theta_j - x'beta - u'gamma_j`, with `u` the terms of
+`nominal =`. The rows give `gamma_j`, the opposite of the nominal
+coefficients of [`summary()`](https://rdrr.io/r/base/summary.html) and
+[`coef()`](https://rdrr.io/r/stats/coef.html): like a positive
+coefficient of the other predictors, a positive `gamma_j` makes the
+categories above threshold `j` more likely. With
+`threshold = "symmetric"`, `"symmetric2"` or `"equidistant"`, the rows
+are the opposite of the effects on the threshold parameters: a positive
+one lowers a threshold or narrows a spacing. The covariate effects of
+`scale =` render as a `Scale effects` block (`show_components`).
 
 **AME.** Per category: the marginal effect of the predictor on each
 \\P(Y = k)\\, for `polr` and `clm` fits and an ordinal

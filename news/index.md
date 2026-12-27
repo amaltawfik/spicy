@@ -505,6 +505,14 @@ averaged over its random effects.
   cut-points sit in the “Thresholds” block, named and signed `"3|4"`,
   and its AME are effects on the probability of each category.
 
+- The non-proportional effects of a `clm()` model (`nominal`) have the
+  sign of its other coefficients: a positive one makes the higher
+  categories more likely. They are the opposite of the coefficients of
+  [`summary()`](https://rdrr.io/r/base/summary.html), their confidence
+  bounds swap, and their odds ratios are the inverse of those of 0.14.1.
+  Standard errors, p-values, thresholds, and marginal effects do not
+  change.
+
 - The rows of a fixest model are named as those of
   [`lm()`](https://rdrr.io/r/stats/lm.html) and
   [`ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html): `education`, not
@@ -958,6 +966,15 @@ output may still change.
   The note names the estimator, and `show_fit_stats` gains
   `"r2_robust"`, `"adj_r2_robust"`, and `"n_outliers"` for an `lmrob()`
   model.
+
+- [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
+  supports the instrumental-variable models of
+  [`ivreg::ivreg()`](https://zeileis.github.io/ivreg/reference/ivreg.html),
+  with the table of
+  [`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html). Its
+  two-stage M- and MM-estimators (`method = "M"`, `"MM"`) have their own
+  titles and take classical standard errors. The table of a fit no
+  longer depends on which of the two packages was loaded last.
 
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
   supports the multinomial logit models of
@@ -1951,6 +1968,10 @@ output may still change.
   backticks, and such a factor gets its header and reference row, in the
   main block and in the components of a model.
 
+- A factor written in the formula of a model component (`factor(g)`,
+  `cut(x, 3)`), a logical or a character variable there gets its header
+  and reference row, as in the main block.
+
 - Models with different reference levels of one factor share one row per
   level, and the note names each reference. A factor coded with
   [`contr.SAS()`](https://rdrr.io/r/stats/contrast.html) or
@@ -1978,7 +1999,13 @@ output may still change.
   factor of a model component. It named that of the first one.
 
 - The note of `reference_style = "footer"` names a factor by its label
-  where the table does. It gave the name of the variable.
+  where the table does, and gives the reference of a factor of a
+  multinomial model once. It gave the name of the variable, and repeated
+  the reference for each outcome category.
+
+- The note names the clusters, the offset, the variables of a survey
+  design and an ordered factor by their labels, as the rows do. `labels`
+  and `note_labels` no longer warn for a name that only the note shows.
 
 - [`tidy()`](https://generics.r-lib.org/reference/tidy.html) gives the
   standardized rows the `test_type` of their coefficient. It was `NA`.
@@ -2086,8 +2113,9 @@ output may still change.
   Both said partial proportional odds.
 
 - The note of a `clm()` model with `nominal` terms says how to read its
-  non-proportional effects: they act on the thresholds, and a positive
-  one makes the lower categories more likely.
+  non-proportional effects: a positive one makes the higher categories
+  more likely or, with structured thresholds, lowers a threshold or
+  narrows a spacing.
 
 - Under `ci_method = "profile"`, the note of an ordinal model names the
   rows that keep a Wald interval: the thresholds, and the
@@ -2178,7 +2206,13 @@ output may still change.
 - A model that converged with a negative variance gives one warning that
   names its coefficients, where R’s “NaNs produced” came alone.
 
-- An `ivreg::ivreg()` model no longer asks for the AER package.
+- An [`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html) model with
+  an aliased coefficient shows it as dropped. The table stopped with an
+  error.
+
+- An [`ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html) model without
+  instruments is titled a linear regression. It was titled two-stage
+  least squares.
 
 - The console draws the rules of a table whose rows were cut, as
   `tbl[2:5, ]`, above the rows they opened. A rule could fall inside a

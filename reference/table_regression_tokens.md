@@ -804,6 +804,9 @@ lists are the columns `fit_stats_default` and `fit_stats` of
 - `ivreg`. Default: `"nobs"`. Available: `"nobs"`, `"r2"`, `"adj_r2"`,
   `"sigma"`.
 
+- `rivreg`. Default: `"nobs"`. Available: `"nobs"`, `"r2"`, `"adj_r2"`,
+  `"sigma"`.
+
 - `iv_robust`. Default: `"fixed_effects"` (with fixed_effects =),
   `"nobs"`. Available: `"nobs"`, `"r2"`, `"adj_r2"`, `"fixed_effects"`
   (with fixed_effects =), `"within_r2"` (with fixed_effects =),

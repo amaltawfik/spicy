@@ -161,9 +161,8 @@ stay in the table.
 The effects of an ordinal model that differ by threshold are drawn, one
 row per threshold, under `Non-proportional effects` as in the table. In
 an [`ordinal::clm()`](https://rdrr.io/pkg/ordinal/man/clm.html) fit they
-are effects on the thresholds, with the opposite sign: a positive one
-makes the lower categories more likely, where a positive coefficient of
-the other predictors makes the higher ones more likely.
+have the sign of the other coefficients, as in the table: a positive one
+makes the higher categories more likely.
 
 ## Size and look
 
