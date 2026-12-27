@@ -229,6 +229,10 @@ effects.
     changed since the fit, or a `contrasts` argument. They were wrong
     without a message, twice too large for a sum-coded factor of two
     levels. A model fitted with `Hess = TRUE` keeps its own.
+  * An `lm()` model whose response is a factor: `lm()` fits it on the
+    integer codes of the levels, and the table showed coefficients
+    without standard errors. An `lm_robust()` or `iv_robust()` model
+    that such a response leaves without coefficients is refused too.
   * brms models with an ordinal, categorical, multinomial, or
     compositional family.
   * The AME of a REML `glmmTMB()` model, of an IV `feols()` model
