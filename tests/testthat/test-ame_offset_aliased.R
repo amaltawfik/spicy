@@ -16,6 +16,7 @@ ao_data <- function(n = 400L) {
     id = factor(rep(seq_len(n / 10), 10))
   )
   d$x2 <- 2 * d$x + 1
+  d$h <- d$g
   l <- 0.4 * d$x + 0.3 * (d$g == "b") + d$lo
   d$y <- l + rnorm(n)
   d$cnt <- rpois(n, exp(l))
@@ -70,6 +71,18 @@ ao_same <- function(a, b, label, est = 1e-8, se = 1e-3) {
     label = paste(label, "estimate")
   )
   expect_lt(max(abs(a$se / b$se - 1)), se, label = paste(label, "SE"))
+}
+# No AME, and a warning that holds each text of `...`.
+ao_empty <- function(fit, ...) {
+  said <- character()
+  a <- withCallingHandlers(ao_ame(fit), spicy_fallback = function(w) {
+    said <<- c(said, conditionMessage(w))
+    invokeRestart("muffleWarning")
+  })
+  expect_false(any(is.finite(a$est)))
+  for (text in c(...)) {
+    expect_match(paste(said, collapse = "\n"), text, fixed = TRUE)
+  }
 }
 ao_skip <- function(...) {
   skip_on_cran()
@@ -239,40 +252,160 @@ test_that("the other classes take the offset of their own rows", {
 
 test_that("an offset the predictions leave out empties the AME cells", {
   ao_skip("mgcv", "glmmTMB")
-  # predict() of a gam never reads the `offset` argument, a column included.
-  for (fit in list(
-    mgcv::gam(cnt ~ x + g, poisson, ao_d, offset = ao_off, subset = z > 1),
-    mgcv::gam(cnt ~ x + g, poisson, ao_d, offset = lo)
-  )) {
-    w <- expect_warning(a <- ao_ame(fit), class = "spicy_fallback")
-    expect_match(
-      conditionMessage(w),
-      "its offset, given as the `offset` argument, is left out",
-      fixed = TRUE
-    )
-    expect_false(any(is.finite(a$est)))
-  }
+  # predict() of a gam never reads the `offset` argument. It is put in the
+  # formula for the AME, but not beside an offset() term.
+  ao_empty(
+    mgcv::gam(cnt ~ x + g + offset(z), poisson, ao_d, offset = lo),
+    "its offset, given as the `offset` argument, is left out"
+  )
   # Under the identity link the slope does not depend on it.
   ao_same(
     ao_quiet(ao_ame(mgcv::gam(y ~ x + g, data = ao_d, offset = lo))),
     ao_quiet(ao_ame(mgcv::gam(y ~ x + g + offset(lo), data = ao_d))),
     "gam, identity"
   )
-  # A mixed glmmTMB fit, whose predict() fails on the vector: the table
-  # stands, without the AME.
-  fit <- glmmTMB::glmmTMB(
-    cnt ~ x + g + (1 | id),
-    ao_dn,
-    poisson,
-    offset = ao_off
+  # predict() of a glmmTMB fit fails on the vector, given as the argument
+  # or read by the formula.
+  why <- "its offset is not a column of its data"
+  ao_empty(
+    glmmTMB::glmmTMB(cnt ~ x + g + (1 | id), ao_dn, poisson, offset = ao_off),
+    why,
+    "refit with `+ offset(column)` in the formula"
   )
-  seen <- character()
-  a <- withCallingHandlers(ao_ame(fit), spicy_warning = function(w) {
-    seen <<- c(seen, class(w)[1L])
-    invokeRestart("muffleWarning")
-  })
-  expect_true("spicy_fallback" %in% seen)
-  expect_false(any(is.finite(a$est)))
+  ao_empty(glmmTMB::glmmTMB(cnt ~ x + g + offset(ao_off), ao_d, poisson), why)
+})
+
+test_that("a vector as the offset of a fixest fit empties the AME cells", {
+  ao_skip("fixest")
+  ao_empty(
+    fixest::fepois(cnt ~ x + g, ao_d, offset = ao_off),
+    "its offset is not a column of its data",
+    "refit with `offset = ~ column`"
+  )
+  # A number is an offset predict() reads.
+  ao_same(
+    ao_ame(fixest::fepois(cnt ~ x + g, ao_d, offset = 2)),
+    ao_ame(fixest::fepois(cnt ~ x + g, ao_d)),
+    "fepois, constant"
+  )
+})
+
+test_that("a constant in the offset of a glmmTMB fit leaves its AME", {
+  ao_skip("glmmTMB")
+  k <- 2
+  ao_same(
+    ao_ame(glmmTMB::glmmTMB(cnt ~ x + g + offset(k * lo), ao_d, poisson)),
+    ao_ame(glmmTMB::glmmTMB(cnt ~ x + g + offset(2 * lo), ao_d, poisson)),
+    "glmmTMB, constant"
+  )
+})
+
+test_that("the offset rms::Glm() left out of the fit empties the AME cells", {
+  ao_skip("rms")
+  for (fit in list(
+    rms::Glm(cnt ~ x + g, poisson, ao_d, offset = lo),
+    rms::Glm(cnt ~ x + g, poisson, ao_d, offset = ao_off, subset = z > 1),
+    rms::Glm(cnt ~ x + g, poisson, ao_dn, offset = ao_off)
+  )) {
+    ao_empty(fit, "`Glm()` left its `offset` argument out of the fit")
+  }
+  ao_same(
+    ao_ame(rms::Glm(cnt ~ x + g + offset(lo), poisson, ao_d)),
+    ao_ame(glm(cnt ~ x + g + offset(lo), poisson, ao_d)),
+    "Glm, formula"
+  )
+})
+
+test_that("the AME of a multinom fit with an offset are refused unpredicted", {
+  ao_skip("nnet")
+  d <- ao_d
+  d$m <- factor(rep_len(c("p", "q", "r", "q"), nrow(d)))
+  d$o <- cbind(0, d$lo, -d$lo)
+  fit <- nnet::multinom(m ~ x + g + offset(o), d, trace = FALSE)
+  # predict() on data reads past the end of the design: it is not called.
+  told <- 0L
+  inner <- .ame_data_predict
+  testthat::local_mocked_bindings(
+    .ame_data_predict = function(model, newdata = NULL) {
+      told <<- told + !is.null(newdata)
+      inner(model, newdata)
+    }
+  )
+  ao_empty(fit, "its predictions on data leave the offset out")
+  expect_identical(told, 0L)
+})
+
+test_that("the AME of a gam take its `offset` argument", {
+  ao_skip("mgcv")
+  gam <- mgcv::gam
+  fits <- list(
+    column = list(
+      gam(cnt ~ x + g, poisson, ao_d, offset = lo),
+      gam(cnt ~ x + g + offset(lo), poisson, ao_d)
+    ),
+    subset = list(
+      gam(cnt ~ x + g, poisson, ao_d, offset = ao_off, subset = z > 1),
+      gam(cnt ~ x + g + offset(lo), poisson, ao_d, subset = z > 1)
+    ),
+    missing = list(
+      gam(cnt ~ x + g, poisson, ao_dn, offset = ao_off),
+      gam(cnt ~ x + g + offset(lo), poisson, ao_dn)
+    ),
+    # Weights, a column of the model frame before the offset.
+    smooth = list(
+      gam(
+        cnt ~ s(z, by = g) + x + g,
+        poisson,
+        ao_d,
+        weights = w,
+        offset = lo
+      ),
+      gam(
+        cnt ~ s(z, by = g) + x + g + offset(lo),
+        poisson,
+        ao_d,
+        weights = w
+      )
+    ),
+    bam = list(
+      mgcv::bam(b ~ s(z) + x * g, binomial, ao_d, offset = lo),
+      mgcv::bam(b ~ s(z) + x * g + offset(lo), binomial, ao_d)
+    )
+  )
+  for (k in names(fits)) {
+    ao_same(
+      ao_quiet(ao_ame(fits[[k]][[1L]])),
+      ao_quiet(ao_ame(fits[[k]][[2L]])),
+      k
+    )
+  }
+  # Without a smooth, a gam is a glm.
+  ao_same(
+    ao_quiet(ao_ame(fits$column[[1L]])),
+    ao_ame(glm(cnt ~ x + g + offset(lo), poisson, ao_d)),
+    "gam and glm"
+  )
+  # `discrete = TRUE` rounds the covariates in one prediction and not in the
+  # other: 1.3e-4 on the SE.
+  ao_same(
+    ao_quiet(ao_ame(
+      mgcv::bam(cnt ~ s(z) + x + g, poisson, ao_d, offset = lo, discrete = TRUE)
+    )),
+    ao_quiet(ao_ame(
+      mgcv::bam(cnt ~ s(z) + x + g + offset(lo), poisson, ao_d, discrete = TRUE)
+    )),
+    "bam, discrete",
+    se = 5e-3
+  )
+})
+
+test_that("a gam that does not hold its offset is left as it is", {
+  ao_skip("mgcv")
+  fit <- mgcv::gam(cnt ~ x + g, poisson, ao_d, offset = lo)
+  expect_s3_class(.ame_gam_offset(fit), "gam")
+  fit$model[["(offset)"]] <- NULL
+  expect_null(.ame_gam_offset(fit))
+  expect_null(.ame_gam_offset(glm(cnt ~ x, poisson, ao_d, offset = lo)))
 })
 
 test_that("an error of predict() with a class of its own empties the AME cells", {
@@ -345,6 +478,85 @@ test_that("an aliased coefficient leaves the SE of the other AME", {
       }
     }
   }
+})
+
+# The rows of `a` for an aliased term are empty, the others those of `b`.
+ao_twin <- function(a, b, label, gone = "x2") {
+  hit <- a$term %in% gone
+  expect_identical(sum(hit), length(gone), label = label)
+  expect_true(all(is.na(a[hit, c("est", "se")])), label = label)
+  a <- a[!hit, ]
+  ao_same(a[match(b$term, a$term), ], b, label)
+}
+
+test_that("an aliased coefficient of a svyglm or lme4 fit has no AME", {
+  ao_skip("survey", "lme4")
+  des <- survey::svydesign(~id, weights = ~w, data = ao_d)
+  ao_twin(
+    ao_ame(survey::svyglm(y ~ x + x2 + g, des)),
+    ao_ame(survey::svyglm(y ~ x + g, des)),
+    "svyglm"
+  )
+  fit <- function(f) {
+    suppressMessages(lme4::glmer(f, ao_d, poisson))
+  }
+  ao_twin(
+    ao_ame(fit(cnt ~ x + x2 + g + (1 | id))),
+    ao_ame(fit(cnt ~ x + g + (1 | id))),
+    "glmer"
+  )
+  ao_twin(
+    ao_ame(fit(cnt ~ x + g + h + (1 | id))),
+    ao_ame(fit(cnt ~ x + g + (1 | id))),
+    "glmer, factor",
+    gone = c("hb", "hc")
+  )
+  # As for an lm, the warning says that another term carries the effect.
+  w <- expect_warning(
+    a <- ao_ame(survey::svyglm(y ~ I(x * 2) + x + g, des)),
+    class = "spicy_undefined_stat"
+  )
+  expect_match(conditionMessage(w), "No AME for `x`", fixed = TRUE)
+  expect_false(any(is.finite(a$est[a$term == "x"])))
+})
+
+test_that("an aliased coefficient of a survreg fit leaves the other AME", {
+  ao_skip("survival")
+  d <- transform(ao_d, time = exp(y), status = zero)
+  fit <- function(f) survival::survreg(f, d, dist = "lognormal")
+  alias <- fit(survival::Surv(time, status) ~ x + x2 + g)
+  sound <- fit(survival::Surv(time, status) ~ x + g)
+  ao_twin(ao_ame(alias), ao_ame(sound), "survreg")
+  ao_twin(
+    ao_ame(alias, vcov = "CR1", cluster = ao_d$id),
+    ao_ame(sound, vcov = "CR1", cluster = ao_d$id),
+    "survreg, CR1"
+  )
+})
+
+test_that("an aliased coefficient of a glmmTMB fit leaves the other AME", {
+  ao_skip("glmmTMB")
+  fit <- function(f, ...) {
+    suppressMessages(glmmTMB::glmmTMB(f, ao_d, poisson, ...))
+  }
+  ame <- function(...) suppressMessages(ao_ame(...))
+  ao_twin(
+    ame(fit(cnt ~ x + x2 + g, ziformula = ~z)),
+    ame(fit(cnt ~ x + g, ziformula = ~z)),
+    "glmmTMB"
+  )
+  mixed <- list(fit(cnt ~ x + x2 + g + (1 | id)), fit(cnt ~ x + g + (1 | id)))
+  for (re in c("marginal", "conditional")) {
+    ao_twin(
+      ame(mixed[[1L]], ame_re = re),
+      ame(mixed[[2L]], ame_re = re),
+      paste("glmmTMB", re)
+    )
+  }
+  # The search of a negative variance reads a matrix, not the list of
+  # matrices vcov() gives here.
+  frame <- list(coefs = data.frame(std_error = NaN), info = list(dv = "cnt"))
+  expect_false(.warn_negative_variance(frame, mixed[[2L]], TRUE))
 })
 
 # ---- A variable taken out of the formula -----------------------------------
