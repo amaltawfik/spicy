@@ -80,8 +80,8 @@
         `vcov = "CR0"` is not available for `clm` models.
         i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
         i This class supports: classical, HC0, CR1.
-      Received by 1:
-        vcov = "CR0": clm
+      Received by 3:
+        vcov = "CR0": clm, clm_nominal, clm_scale
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR0"` is not available for `clmm` models.
@@ -302,13 +302,6 @@
         i This class supports: classical, CR1.
       Received by 1:
         vcov = "CR0": zeroinfl
-      ----
-      error: spicy_unsupported_vcov, spicy_error
-        `vcov = "CR0"` is not available for a `clm` fit with a scale or nominal component.
-        i `ordinal` provides no estimating functions for the scale / nominal parts, so no sandwich can be built. A plain proportional-odds `clm` supports "CR1" with `cluster`.
-        i Use the model-based default, or refit without `scale` / `nominal`.
-      Received by 2:
-        vcov = "CR0": clm_nominal, clm_scale
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR0"` is not available for a negative-binomial `hurdle` fit.
@@ -584,13 +577,6 @@
         vcov = "CR1": svyolr
       ----
       error: spicy_unsupported_vcov, spicy_error
-        `vcov = "CR1"` is not available for a `clm` fit with a scale or nominal component.
-        i `ordinal` provides no estimating functions for the scale / nominal parts, so no sandwich can be built. A plain proportional-odds `clm` supports "CR1" with `cluster`.
-        i Use the model-based default, or refit without `scale` / `nominal`.
-      Received by 2:
-        vcov = "CR1": clm_nominal, clm_scale
-      ----
-      error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1"` is not available for a negative-binomial `hurdle` fit.
         i The sandwich of these fits leaves out the score of theta, so it is not the full sandwich of the fit.
         i Fit the model with glmmTMB, family `nbinom2` with `ziformula` (`truncated_nbinom2` for a hurdle), for which spicy computes the full sandwich with `vcov = "CR0"` or `"CR1"`.
@@ -670,8 +656,8 @@
         `vcov = "CR1S"` is not available for `clm` models.
         i "CR1S" is the scaling of a linear regression. For a model fitted by maximum likelihood, Stata's `vce(cluster)` is "CR1".
         i This class supports: classical, HC0, CR1.
-      Received by 1:
-        vcov = "CR1S": clm
+      Received by 3:
+        vcov = "CR1S": clm, clm_nominal, clm_scale
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `clmm` models.
@@ -975,13 +961,6 @@
         vcov = "CR1S": zeroinfl
       ----
       error: spicy_unsupported_vcov, spicy_error
-        `vcov = "CR1S"` is not available for a `clm` fit with a scale or nominal component.
-        i `ordinal` provides no estimating functions for the scale / nominal parts, so no sandwich can be built. A plain proportional-odds `clm` supports "CR1" with `cluster`.
-        i Use the model-based default, or refit without `scale` / `nominal`.
-      Received by 2:
-        vcov = "CR1S": clm_nominal, clm_scale
-      ----
-      error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for a negative-binomial `hurdle` fit.
         i The sandwich of these fits leaves out the score of theta, so it is not the full sandwich of the fit.
         i Fit the model with glmmTMB, family `nbinom2` with `ziformula` (`truncated_nbinom2` for a hurdle), for which spicy computes the full sandwich with `vcov = "CR0"` or `"CR1"`.
@@ -1059,8 +1038,8 @@
         `vcov = "CR2"` is not available for `clm` models.
         i This estimator corrects each residual by its leverage, which is not defined for a model with several linear predictors.
         i This class supports: classical, HC0, CR1.
-      Received by 1:
-        vcov = "CR2": clm
+      Received by 3:
+        vcov = "CR2": clm, clm_nominal, clm_scale
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `clmm` models.
@@ -1340,13 +1319,6 @@
         vcov = "CR2": zeroinfl
       ----
       error: spicy_unsupported_vcov, spicy_error
-        `vcov = "CR2"` is not available for a `clm` fit with a scale or nominal component.
-        i `ordinal` provides no estimating functions for the scale / nominal parts, so no sandwich can be built. A plain proportional-odds `clm` supports "CR1" with `cluster`.
-        i Use the model-based default, or refit without `scale` / `nominal`.
-      Received by 2:
-        vcov = "CR2": clm_nominal, clm_scale
-      ----
-      error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for a negative-binomial `hurdle` fit.
         i The sandwich of these fits leaves out the score of theta, so it is not the full sandwich of the fit.
         i Fit the model with glmmTMB, family `nbinom2` with `ziformula` (`truncated_nbinom2` for a hurdle), for which spicy computes the full sandwich with `vcov = "CR0"` or `"CR1"`.
@@ -1439,8 +1411,8 @@
         `vcov = "CR3"` is not available for `clm` models.
         i This estimator corrects each residual by its leverage, which is not defined for a model with several linear predictors.
         i This class supports: classical, HC0, CR1.
-      Received by 1:
-        vcov = "CR3": clm
+      Received by 3:
+        vcov = "CR3": clm, clm_nominal, clm_scale
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `clmm` models.
@@ -1718,13 +1690,6 @@
         i This class supports: classical, CR1.
       Received by 1:
         vcov = "CR3": zeroinfl
-      ----
-      error: spicy_unsupported_vcov, spicy_error
-        `vcov = "CR3"` is not available for a `clm` fit with a scale or nominal component.
-        i `ordinal` provides no estimating functions for the scale / nominal parts, so no sandwich can be built. A plain proportional-odds `clm` supports "CR1" with `cluster`.
-        i Use the model-based default, or refit without `scale` / `nominal`.
-      Received by 2:
-        vcov = "CR3": clm_nominal, clm_scale
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for a negative-binomial `hurdle` fit.
@@ -2079,13 +2044,6 @@
         vcov = "HC0": zeroinfl
       ----
       error: spicy_unsupported_vcov, spicy_error
-        `vcov = "HC0"` is not available for a `clm` fit with a scale or nominal component.
-        i `ordinal` provides no estimating functions for the scale / nominal parts, so no sandwich can be built. A plain proportional-odds `clm` supports "CR1" with `cluster`.
-        i Use the model-based default, or refit without `scale` / `nominal`.
-      Received by 2:
-        vcov = "HC0": clm_nominal, clm_scale
-      ----
-      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for a negative-binomial `hurdle` fit.
         i The sandwich of these fits leaves out the score of theta, so it is not the full sandwich of the fit.
         i Fit the model with glmmTMB, family `nbinom2` with `ziformula` (`truncated_nbinom2` for a hurdle), for which spicy computes the full sandwich with `vcov = "CR0"` or `"CR1"`.
@@ -2176,8 +2134,8 @@
         `vcov = "HC1"` is not available for `clm` models.
         i HC1 scales HC0 by n / (n - k), a factor defined for a model with one equation.
         i This class supports: classical, HC0, CR1.
-      Received by 1:
-        vcov = "HC1": clm
+      Received by 3:
+        vcov = "HC1": clm, clm_nominal, clm_scale
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `clmm` models.
@@ -2469,13 +2427,6 @@
         vcov = "HC1": zeroinfl
       ----
       error: spicy_unsupported_vcov, spicy_error
-        `vcov = "HC1"` is not available for a `clm` fit with a scale or nominal component.
-        i `ordinal` provides no estimating functions for the scale / nominal parts, so no sandwich can be built. A plain proportional-odds `clm` supports "CR1" with `cluster`.
-        i Use the model-based default, or refit without `scale` / `nominal`.
-      Received by 2:
-        vcov = "HC1": clm_nominal, clm_scale
-      ----
-      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for a negative-binomial `hurdle` fit.
         i The sandwich of these fits leaves out the score of theta, so it is not the full sandwich of the fit.
         i Fit the model with glmmTMB, family `nbinom2` with `ziformula` (`truncated_nbinom2` for a hurdle), for which spicy computes the full sandwich with `vcov = "CR0"` or `"CR1"`.
@@ -2566,8 +2517,8 @@
         `vcov = "HC2"` is not available for `clm` models.
         i This estimator corrects each residual by its leverage, which is not defined for a model with several linear predictors.
         i This class supports: classical, HC0, CR1.
-      Received by 1:
-        vcov = "HC2": clm
+      Received by 3:
+        vcov = "HC2": clm, clm_nominal, clm_scale
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `clmm` models.
@@ -2859,13 +2810,6 @@
         vcov = "HC2": zeroinfl
       ----
       error: spicy_unsupported_vcov, spicy_error
-        `vcov = "HC2"` is not available for a `clm` fit with a scale or nominal component.
-        i `ordinal` provides no estimating functions for the scale / nominal parts, so no sandwich can be built. A plain proportional-odds `clm` supports "CR1" with `cluster`.
-        i Use the model-based default, or refit without `scale` / `nominal`.
-      Received by 2:
-        vcov = "HC2": clm_nominal, clm_scale
-      ----
-      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for a negative-binomial `hurdle` fit.
         i The sandwich of these fits leaves out the score of theta, so it is not the full sandwich of the fit.
         i Fit the model with glmmTMB, family `nbinom2` with `ziformula` (`truncated_nbinom2` for a hurdle), for which spicy computes the full sandwich with `vcov = "CR0"` or `"CR1"`.
@@ -2963,8 +2907,8 @@
         `vcov = "HC3"` is not available for `clm` models.
         i This estimator corrects each residual by its leverage, which is not defined for a model with several linear predictors.
         i This class supports: classical, HC0, CR1.
-      Received by 1:
-        vcov = "HC3": clm
+      Received by 3:
+        vcov = "HC3": clm, clm_nominal, clm_scale
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `clmm` models.
@@ -3256,13 +3200,6 @@
         vcov = "HC3": zeroinfl
       ----
       error: spicy_unsupported_vcov, spicy_error
-        `vcov = "HC3"` is not available for a `clm` fit with a scale or nominal component.
-        i `ordinal` provides no estimating functions for the scale / nominal parts, so no sandwich can be built. A plain proportional-odds `clm` supports "CR1" with `cluster`.
-        i Use the model-based default, or refit without `scale` / `nominal`.
-      Received by 2:
-        vcov = "HC3": clm_nominal, clm_scale
-      ----
-      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for a negative-binomial `hurdle` fit.
         i The sandwich of these fits leaves out the score of theta, so it is not the full sandwich of the fit.
         i Fit the model with glmmTMB, family `nbinom2` with `ziformula` (`truncated_nbinom2` for a hurdle), for which spicy computes the full sandwich with `vcov = "CR0"` or `"CR1"`.
@@ -3360,8 +3297,8 @@
         `vcov = "HC4"` is not available for `clm` models.
         i This estimator corrects each residual by its leverage, which is not defined for a model with several linear predictors.
         i This class supports: classical, HC0, CR1.
-      Received by 1:
-        vcov = "HC4": clm
+      Received by 3:
+        vcov = "HC4": clm, clm_nominal, clm_scale
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `clmm` models.
@@ -3653,13 +3590,6 @@
         vcov = "HC4": zeroinfl
       ----
       error: spicy_unsupported_vcov, spicy_error
-        `vcov = "HC4"` is not available for a `clm` fit with a scale or nominal component.
-        i `ordinal` provides no estimating functions for the scale / nominal parts, so no sandwich can be built. A plain proportional-odds `clm` supports "CR1" with `cluster`.
-        i Use the model-based default, or refit without `scale` / `nominal`.
-      Received by 2:
-        vcov = "HC4": clm_nominal, clm_scale
-      ----
-      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for a negative-binomial `hurdle` fit.
         i The sandwich of these fits leaves out the score of theta, so it is not the full sandwich of the fit.
         i Fit the model with glmmTMB, family `nbinom2` with `ziformula` (`truncated_nbinom2` for a hurdle), for which spicy computes the full sandwich with `vcov = "CR0"` or `"CR1"`.
@@ -3757,8 +3687,8 @@
         `vcov = "HC5"` is not available for `clm` models.
         i This estimator corrects each residual by its leverage, which is not defined for a model with several linear predictors.
         i This class supports: classical, HC0, CR1.
-      Received by 1:
-        vcov = "HC5": clm
+      Received by 3:
+        vcov = "HC5": clm, clm_nominal, clm_scale
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `clmm` models.
@@ -4050,13 +3980,6 @@
         vcov = "HC5": zeroinfl
       ----
       error: spicy_unsupported_vcov, spicy_error
-        `vcov = "HC5"` is not available for a `clm` fit with a scale or nominal component.
-        i `ordinal` provides no estimating functions for the scale / nominal parts, so no sandwich can be built. A plain proportional-odds `clm` supports "CR1" with `cluster`.
-        i Use the model-based default, or refit without `scale` / `nominal`.
-      Received by 2:
-        vcov = "HC5": clm_nominal, clm_scale
-      ----
-      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for a negative-binomial `hurdle` fit.
         i The sandwich of these fits leaves out the score of theta, so it is not the full sandwich of the fit.
         i Fit the model with glmmTMB, family `nbinom2` with `ziformula` (`truncated_nbinom2` for a hurdle), for which spicy computes the full sandwich with `vcov = "CR0"` or `"CR1"`.
@@ -4153,14 +4076,8 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `clm` models.
         i This class supports: classical, HC0, CR1. See ?table_regression_ordinal.
-      Received by 1:
-        vcov = "bootstrap": clm
-      ----
-      error: spicy_unsupported_vcov, spicy_error
-        `vcov = "bootstrap"` is not available for `clm` models.
-        i This fit supports: classical. Its class also supports HC0, CR1 (classical only with scale or nominal terms). See ?table_regression_ordinal.
-      Received by 2:
-        vcov = "bootstrap": clm_nominal, clm_scale
+      Received by 3:
+        vcov = "bootstrap": clm, clm_nominal, clm_scale
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `clmm` models.
@@ -4550,14 +4467,8 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `clm` models.
         i This class supports: classical, HC0, CR1. See ?table_regression_ordinal.
-      Received by 1:
-        vcov = "iid": clm
-      ----
-      error: spicy_unsupported_vcov, spicy_error
-        `vcov = "iid"` is not available for `clm` models.
-        i This fit supports: classical. Its class also supports HC0, CR1 (classical only with scale or nominal terms). See ?table_regression_ordinal.
-      Received by 2:
-        vcov = "iid": clm_nominal, clm_scale
+      Received by 3:
+        vcov = "iid": clm, clm_nominal, clm_scale
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `clmm` models.
@@ -4952,14 +4863,8 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `clm` models.
         i This class supports: classical, HC0, CR1. See ?table_regression_ordinal.
-      Received by 1:
-        vcov = "jackknife": clm
-      ----
-      error: spicy_unsupported_vcov, spicy_error
-        `vcov = "jackknife"` is not available for `clm` models.
-        i This fit supports: classical. Its class also supports HC0, CR1 (classical only with scale or nominal terms). See ?table_regression_ordinal.
-      Received by 2:
-        vcov = "jackknife": clm_nominal, clm_scale
+      Received by 3:
+        vcov = "jackknife": clm, clm_nominal, clm_scale
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `clmm` models.
@@ -5362,15 +5267,8 @@
         `vcov = "kenward-roger"` is not available for `clm` models.
         i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
         i This class supports: classical, HC0, CR1. See ?table_regression_ordinal.
-      Received by 1:
-        vcov = "kenward-roger": clm
-      ----
-      error: spicy_unsupported_vcov, spicy_error
-        `vcov = "kenward-roger"` is not available for `clm` models.
-        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
-        i This fit supports: classical. Its class also supports HC0, CR1 (classical only with scale or nominal terms). See ?table_regression_ordinal.
-      Received by 2:
-        vcov = "kenward-roger": clm_nominal, clm_scale
+      Received by 3:
+        vcov = "kenward-roger": clm, clm_nominal, clm_scale
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "kenward-roger"` is not available for `clmm` models.
@@ -5796,14 +5694,8 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `clm` models.
         i This class supports: classical, HC0, CR1. See ?table_regression_ordinal.
-      Received by 1:
-        vcov = "ker": clm
-      ----
-      error: spicy_unsupported_vcov, spicy_error
-        `vcov = "ker"` is not available for `clm` models.
-        i This fit supports: classical. Its class also supports HC0, CR1 (classical only with scale or nominal terms). See ?table_regression_ordinal.
-      Received by 2:
-        vcov = "ker": clm_nominal, clm_scale
+      Received by 3:
+        vcov = "ker": clm, clm_nominal, clm_scale
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `clmm` models.
@@ -6198,14 +6090,8 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `clm` models.
         i This class supports: classical, HC0, CR1. See ?table_regression_ordinal.
-      Received by 1:
-        vcov = "nid": clm
-      ----
-      error: spicy_unsupported_vcov, spicy_error
-        `vcov = "nid"` is not available for `clm` models.
-        i This fit supports: classical. Its class also supports HC0, CR1 (classical only with scale or nominal terms). See ?table_regression_ordinal.
-      Received by 2:
-        vcov = "nid": clm_nominal, clm_scale
+      Received by 3:
+        vcov = "nid": clm, clm_nominal, clm_scale
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `clmm` models.
@@ -6600,14 +6486,8 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `clm` models.
         i This class supports: classical, HC0, CR1. See ?table_regression_ordinal.
-      Received by 1:
-        vcov = "rank": clm
-      ----
-      error: spicy_unsupported_vcov, spicy_error
-        `vcov = "rank"` is not available for `clm` models.
-        i This fit supports: classical. Its class also supports HC0, CR1 (classical only with scale or nominal terms). See ?table_regression_ordinal.
-      Received by 2:
-        vcov = "rank": clm_nominal, clm_scale
+      Received by 3:
+        vcov = "rank": clm, clm_nominal, clm_scale
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `clmm` models.
@@ -7280,14 +7160,8 @@
       error: spicy_invalid_input, spicy_error
         Unknown `vcov` type(s): "HC9".
         i Valid types for `clm`: "classical", "HC0", "CR1".
-      Received by 1:
-        vcov = "HC9": clm
-      ----
-      error: spicy_invalid_input, spicy_error
-        Unknown `vcov` type(s): "HC9".
-        i Valid types for `clm`: "classical". Its class also supports HC0, CR1 (classical only with scale or nominal terms).
-      Received by 2:
-        vcov = "HC9": clm_nominal, clm_scale
+      Received by 3:
+        vcov = "HC9": clm, clm_nominal, clm_scale
       ----
       error: spicy_invalid_input, spicy_error
         Unknown `vcov` type(s): "HC9".
@@ -7686,10 +7560,10 @@
       warning: spicy_ignored_arg, spicy_warning
         Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.
         i Set `vcov` to `"CR1"` to use the cluster vector for cluster-robust SE.
-      Received by 15:
-        cluster with vcov = "classical": bam, betareg, clm, gam, gam_logit,
-            gam_nb, hurdle, mlogit, multinom, polr, survreg, survreg_robust,
-            survreg_strata, tobit, zeroinfl
+      Received by 17:
+        cluster with vcov = "classical": bam, betareg, clm, clm_nominal,
+            clm_scale, gam, gam_logit, gam_nb, hurdle, mlogit, multinom, polr,
+            survreg, survreg_robust, survreg_strata, tobit, zeroinfl
       ----
       warning: spicy_ignored_arg, spicy_warning
         Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.
@@ -7728,12 +7602,6 @@
         i This fit has no cluster-robust `vcov`. Its class supports CR1 (classical only for an mgcv extended family other than nb).
       Received by 1:
         cluster with vcov = "classical": gam_betar
-      ----
-      warning: spicy_ignored_arg, spicy_warning
-        Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.
-        i This fit has no cluster-robust `vcov`. Its class supports HC0, CR1 (classical only with scale or nominal terms).
-      Received by 2:
-        cluster with vcov = "classical": clm_nominal, clm_scale
       ----
       warning: spicy_ignored_arg, spicy_warning
         Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.

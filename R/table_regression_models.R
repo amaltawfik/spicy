@@ -487,7 +487,7 @@
   mmrm = "classical (the fit's own)",
   geeglm = "classical (the fit's own)",
   polr = "classical, HC0, CR1",
-  clm = "classical, HC0, CR1 (classical only with scale or nominal terms)",
+  clm = "classical, HC0, CR1",
   clmm = "classical",
   multinom = "classical, HC0, CR1",
   mblogit = "classical",
@@ -519,7 +519,6 @@
 .REG_VCOV_CLASSICAL_ONLY <- list(
   glmmTMB = function(fit) .glmmTMB_no_sandwich(fit),
   lme = function(fit) .nlme_contrasts_differ(fit),
-  clm = function(fit) .clm_has_scale_or_nominal(fit),
   zeroinfl = function(fit) .pscl_is_negbin(fit),
   hurdle = function(fit) .pscl_is_negbin(fit),
   cph = function(fit) .rms_lacks_xy(fit),

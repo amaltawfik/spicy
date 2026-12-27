@@ -906,6 +906,10 @@ nested_wald_change <- function(fit_prev, fit_curr, frame, vcov, cluster, k) {
   if (inherits(fit_curr, "rms")) {
     nm <- .rms_normalise_names(nm)
   }
+  if (inherits(fit_curr, "clm")) {
+    # The same order, under the names of nested_wald_coefs().
+    nm <- names(cf_curr)[!is.na(cf_curr)]
+  }
   idx <- match(block, nm)
   b <- cf_curr[block]
   W <- if (q > 0L && !anyNA(idx)) {

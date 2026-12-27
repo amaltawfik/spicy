@@ -140,9 +140,9 @@
 #' \eqn{G/(G-1)}{G/(G-1)}, `G` the number of clusters, the one cluster
 #' estimator of these classes; `"CR0"`, `"CR2"` and `"CR3"` are refused
 #' rather than mapped. The thresholds take their uncertainty from the same
-#' matrix. A `clm` fit with a scale or nominal component has no
-#' estimating functions in `ordinal` for those parts, so no sandwich can be
-#' built for it.
+#' matrix, as do the scale and non-proportional rows of a `clm`. A `clm`
+#' with a threshold structure other than `"flexible"`, or an offset in its
+#' scale formula, takes `"classical"` only.
 #'
 #' Hierarchical comparison (`nested = TRUE`). Nested `polr` or `clm` fits
 #' are compared by likelihood-ratio test, `c("lrt_change", "p_change")`;
@@ -178,8 +178,7 @@
 #'     each residual by its leverage, which is not defined for a model with
 #'     several linear predictors.
 #'   \item `"CR0"`, `"CR1S"`, `"bootstrap"` and `"jackknife"`.
-#'   \item A robust `vcov` for a `clm` fit with a scale or nominal
-#'     component, and for the cumulative-link mixed models.
+#'   \item A robust `vcov` for the cumulative-link mixed models.
 #'   \item `exponentiate = TRUE` under a link whose exponential is not a
 #'     ratio, and in the cloglog cases above.
 #'   \item `standardized`, for every class of this family.

@@ -1905,40 +1905,6 @@ validate_vcov_arg <- function(vcov, models, call = rlang::caller_env()) {
           call = call
         )
       }
-      # clm with a scale / nominal component: the restriction is
-      # STRUCTURAL, not class-wide. The generic message below would
-      # read "clm supports: classical", wrongly implying every clm is
-      # classical-only when a plain proportional-odds clm takes CR*.
-      # Any value that is no sandwich has the generic message.
-      if (
-        grepl("^(CR|HC)", vt) &&
-          inherits(models[[i]], "clm") &&
-          .clm_has_scale_or_nominal(models[[i]])
-      ) {
-        spicy_abort(
-          c(
-            sprintf(
-              paste0(
-                "`vcov = \"%s\"` is not available for a `clm` fit ",
-                "with a scale or nominal component."
-              ),
-              vt
-            ),
-            "i" = paste0(
-              "`ordinal` provides no estimating functions for the ",
-              "scale / nominal parts, so no sandwich can be built. ",
-              "A plain proportional-odds `clm` supports ",
-              "\"CR1\" with `cluster`."
-            ),
-            "i" = paste0(
-              "Use the model-based default, or refit without ",
-              "`scale` / `nominal`."
-            )
-          ),
-          class = "spicy_unsupported_vcov",
-          call = call
-        )
-      }
       # Negative-binomial pscl fits: the sandwich has no score for theta
       # (R/vcov.R). Sandwich tokens only: the resamplers are refused
       # below for a reason of their own.

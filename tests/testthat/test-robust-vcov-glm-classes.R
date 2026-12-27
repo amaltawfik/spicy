@@ -185,40 +185,29 @@ test_that("clm CR1 matches sandwich::vcovCL (thresholds before slopes)", {
   expect_false(isTRUE(all.equal(thr$std_error, thr0$std_error)))
 })
 
-# C2 audit finding #3 (minor): clm with a scale (scale = ~) or nominal
-# (nominal = ~, partial-PO) component has no sandwich::estfun method, so vcovCL
-# cannot be formed. .robust_vcov_support() is structure-aware and refuses CR*
-# for those fits up front (spicy_unsupported_vcov), instead of crashing deep in
-# estfun with a bare base-R error. Plain proportional-odds clm keeps CR*.
-test_that("clm with scale/nominal component refuses CR* cleanly", {
+# The scores of a clm with a scale (scale = ~) or nominal (nominal = ~,
+# partial-PO) part are formed in .clm_parts_estfun(); their values are checked
+# in test-robust_vcov_hc0.R.
+test_that("a clm with a scale or nominal part takes HC0 and CR1", {
   skip_if_not_installed("ordinal")
   set.seed(13)
   d <- data.frame(
     y = factor(sample(1:3, 200, TRUE), ordered = TRUE),
     x = rnorm(200),
-    g = factor(sample(10, 200, TRUE))
+    g = factor(sample(3, 200, TRUE)),
+    id = rep(1:40, 5)
   )
   m_scale <- ordinal::clm(y ~ x, scale = ~g, data = d)
   m_nom <- ordinal::clm(y ~ x, nominal = ~g, data = d)
   m_plain <- ordinal::clm(y ~ x, data = d)
 
-  expect_identical(spicy:::.robust_vcov_support(m_scale), "classical")
-  expect_identical(spicy:::.robust_vcov_support(m_nom), "classical")
-  expect_identical(spicy:::.robust_vcov_support(m_plain), c("classical", "HC0", "CR1"))
-
-  expect_error(
-    table_regression(
-      m_scale,
-      vcov = "CR1",
-      cluster = d$g,
-      output = "data.frame"
-    ),
-    class = "spicy_unsupported_vcov"
-  )
-  expect_error(
-    table_regression(m_nom, vcov = "CR1", cluster = d$g, output = "data.frame"),
-    class = "spicy_unsupported_vcov"
-  )
+  for (m in list(m_scale, m_nom, m_plain)) {
+    expect_identical(.robust_vcov_support(m), c("classical", "HC0", "CR1"))
+    expect_s3_class(
+      table_regression(m, vcov = "CR1", cluster = d$id, output = "data.frame"),
+      "data.frame"
+    )
+  }
   # The classical/default path still works for a SCALE fit (location
   # coefficients remain a single shared block).
   expect_s3_class(
@@ -227,8 +216,7 @@ test_that("clm with scale/nominal component refuses CR* cleanly", {
   )
   # A NOMINAL (partial-proportional-odds) fit IS tabulated: its non-proportional
   # terms render as a "Non-proportional effects" block (one coefficient per
-  # cut-point). Only a robust vcov is refused (no estfun); the classical path
-  # works.
+  # cut-point).
   np <- table_regression(m_nom, output = "data.frame")
   expect_s3_class(np, "data.frame")
   expect_true(any(grepl("Non-proportional", np$variable)))
@@ -844,31 +832,8 @@ test_that("glmmTMB and svyglm refuse HC*, CR2 and the resamplers", {
   }
 })
 
-test_that("structure-aware refusal messages: clm scale/nominal, multinom/mlogit HC*", {
-  skip_if_not_installed("ordinal")
+test_that("structure-aware refusal messages: multinom HC3", {
   skip_if_not_installed("nnet")
-  # clm with nominal: the message names the structural reason and does
-  # NOT imply the whole class is classical-only.
-  f_ppo <- ordinal::clm(
-    self_rated_health ~ age,
-    nominal = ~smoking,
-    data = sochealth
-  )
-  err <- expect_error(
-    table_regression(f_ppo, vcov = "CR1", cluster = ~region),
-    class = "spicy_unsupported_vcov"
-  )
-  expect_match(conditionMessage(err), "scale or nominal", fixed = TRUE)
-  expect_match(conditionMessage(err), "proportional-odds", fixed = TRUE)
-  # Plain PO clm still computes CR1 (the restriction is structural).
-  f_po <- ordinal::clm(self_rated_health ~ age, data = sochealth)
-  out <- table_regression(
-    f_po,
-    vcov = "CR1",
-    cluster = ~region,
-    output = "data.frame"
-  )
-  expect_s3_class(out, "data.frame")
   # multinom HC3: the reason is named.
   f_mn <- nnet::multinom(
     employment_status ~ age,

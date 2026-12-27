@@ -144,7 +144,7 @@ test_that("p_adjust counts and adjusts the location slopes, not the scale effect
   )
 })
 
-test_that("a refused vcov of a clm with scale or nominal gives its own reason", {
+test_that("a clm with scale or nominal refuses what a plain clm refuses", {
   skip_on_cran()
   skip_if_not_installed("ordinal")
   w <- ordinal::wine
@@ -159,10 +159,10 @@ test_that("a refused vcov of a clm with scale or nominal gives its own reason", 
       )
       conditionMessage(err)
     }
-    expect_match(said("HC3"), "no sandwich can be built", fixed = TRUE)
+    expect_match(said("HC3"), "by its leverage", fixed = TRUE)
     kr <- said("kenward-roger")
     expect_match(kr, "linear mixed models of `lme4::lmer()`", fixed = TRUE)
-    expect_match(kr, "This fit supports: classical.", fixed = TRUE)
+    expect_match(kr, "This class supports: classical, HC0, CR1.", fixed = TRUE)
     expect_no_match(kr, "sandwich", fixed = TRUE)
     expect_no_match(said("bootstrap"), "sandwich", fixed = TRUE)
   }

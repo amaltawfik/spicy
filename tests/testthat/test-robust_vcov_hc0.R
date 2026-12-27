@@ -283,3 +283,165 @@ test_that("HC0 is not replaced where the scores do not exist", {
     class = "spicy_unsupported_vcov"
   )
 })
+
+test_that("the robust variance of a clm counts its nominal and scale terms", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  skip_if_not_installed("numDeriv")
+  d <- hc0_data()
+  X <- cbind(d$x)
+  one <- matrix(1, nrow(d), 1L)
+  none <- matrix(0, nrow(d), 0L)
+  N <- stats::model.matrix(~f, d)
+  y <- as.integer(d$y)
+  i <- seq_along(y)
+  # sandwich has scores for neither part, and gives none silently.
+  hand <- function(fit, nom, scale, w, o) {
+    a <- 3L * ncol(nom)
+    ll <- function(t) {
+      cuts <- nom %*% matrix(t[seq_len(a)], ncol(nom), 3L, byrow = TRUE)
+      sigma <- if (ncol(scale)) exp(drop(scale %*% t[-seq_len(a + 1L)])) else 1
+      u <- cbind(-Inf, (cuts - drop(X * t[a + 1L]) - o) / sigma, Inf)
+      cdf <- hc0_cdf[[fit$link]]
+      w * log(cdf(u[cbind(i, y + 1L)]) - cdf(u[cbind(i, y)]))
+    }
+    hc0_hand(ll, unname(c(fit$alpha, fit$beta[!is.na(fit$beta)], fit$zeta)))
+  }
+  for (link in names(hc0_cdf)) {
+    # A location and a scale effect of one name, `x`.
+    nominal <- ordinal::clm(y ~ x, nominal = ~f, data = d, link = link)
+    expect_hc0(nominal, hand(nominal, N, none, 1, 0), 1e-3)
+    both <- ordinal::clm(
+      y ~ x + offset(o),
+      nominal = ~f,
+      scale = ~x,
+      data = d,
+      weights = w,
+      link = link
+    )
+    expect_hc0(both, hand(both, N, X, d$w, d$o), 1e-3)
+    scale <- ordinal::clm(y ~ x, scale = ~x, data = d, link = link)
+    expect_hc0(scale, hand(scale, one, X, 1, 0), 1e-3)
+    n <- nrow(d)
+    cr1 <- compute_model_vcov(both, "CR1", i)
+    expect_hc0(both, sqrt(diag(cr1) * (n - 1) / n), 1e-8)
+  }
+  # An effect in both formulas is freed, and NA in the location part.
+  freed <- ordinal::clm(y ~ x + f, nominal = ~f, data = d)
+  expect_true(anyNA(freed$beta))
+  expect_hc0(
+    freed,
+    hc0_se(ordinal::clm(y ~ x, nominal = ~f, data = d)),
+    1e-6
+  )
+  # Without either part, the scores are those of sandwich.
+  plain <- ordinal::clm(y ~ x + f, data = d)
+  expect_equal(
+    .clm_parts_estfun(plain),
+    unname(sandwich::estfun(plain)),
+    tolerance = 1e-10
+  )
+})
+
+test_that("every row of a clm with nominal and scale terms is robust", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  skip_if_not_installed("marginaleffects")
+  d <- hc0_data()
+  fit <- ordinal::clm(y ~ x, nominal = ~f, scale = ~x, data = d)
+  for (v in c("HC0", "CR1")) {
+    cluster <- if (v == "CR1") d$id
+    V <- compute_model_vcov(fit, v, cluster)
+    se <- unname(sqrt(diag(V)))
+    fr <- as_regression_frame(
+      fit,
+      vcov = v,
+      cluster = cluster,
+      show_columns = "ame"
+    )
+    b <- fr$coefs[fr$coefs$estimate_type == "B", ]
+    b <- b[!(b$is_ref %in% TRUE), ]
+    # Location, non-proportional rows, cut-points, scale.
+    at <- match(b$term, rownames(V))
+    expect_identical(sort(at), 4:10)
+    expect_equal(b$std_error, se[at], tolerance = 1e-10)
+    expect_equal(b$statistic, b$estimate / b$std_error, tolerance = 1e-10)
+    npo <- b[b$term != "x", ]
+    expect_equal(
+      npo$estimate,
+      -unname(fit$alpha[npo$term]),
+      tolerance = 1e-10
+    )
+    expect_equal(
+      (npo$ci_lower + npo$ci_upper) / 2,
+      npo$estimate,
+      tolerance = 1e-8
+    )
+    ex <- fr$info$extras
+    expect_equal(ex$thresholds$std_error, se[1:3], tolerance = 1e-10)
+    expect_equal(ex$scale_effects$std_error, se[11L], tolerance = 1e-10)
+    expect_equal(
+      ex$scale_effects$ci_upper,
+      unname(fit$zeta) + stats::qnorm(0.975) * se[11L],
+      tolerance = 1e-10
+    )
+    ame <- fr$coefs[fr$coefs$estimate_type == "ame", ]
+    ame <- ame[is.finite(ame$std_error), ]
+    ref <- as.data.frame(
+      marginaleffects::avg_slopes(fit, vcov = V, variables = c("x", "f"))
+    )
+    expect_identical(nrow(ame), 12L)
+    expect_equal(sort(ame$std_error), sort(ref$std.error), tolerance = 1e-6)
+  }
+})
+
+test_that("the Wald change test of an added scale effect reads its own row", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  d <- hc0_data()
+  small <- ordinal::clm(y ~ x, data = d)
+  # The added effect has the name of a location one.
+  large <- ordinal::clm(y ~ x, scale = ~x, data = d)
+  V <- compute_model_vcov(large, "HC0")
+  tab <- table_regression(list(small, large), vcov = "HC0", nested = TRUE)
+  chi <- unname(large$zeta^2 / diag(V)[5L])
+  txt <- paste(utils::capture.output(print(tab)), collapse = "\n")
+  expect_match(txt, sprintf("%.2f (1)", chi), fixed = TRUE)
+})
+
+test_that("a clm whose scores are not formed here is refused", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  d <- hc0_data()
+  expect_error(
+    table_regression(
+      ordinal::clm(y ~ x, scale = ~ f + offset(o), data = d),
+      vcov = "HC0"
+    ),
+    "the fitted probabilities are not those of its formulas",
+    class = "spicy_unsupported_vcov"
+  )
+  expect_error(
+    table_regression(
+      ordinal::clm(y ~ x, scale = ~f, data = d, threshold = "symmetric"),
+      vcov = "HC0"
+    ),
+    "only flexible thresholds",
+    class = "spicy_unsupported_vcov"
+  )
+})
+
+test_that("an aliased scale effect leaves the others robust", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  d <- hc0_data()
+  d$x2 <- 2 * d$x
+  fit <- ordinal::clm(y ~ f, scale = ~ x + x2, data = d)
+  expect_true(is.na(fit$zeta[["x2"]]))
+  sc <- as_regression_frame(fit, vcov = "HC0")$info$extras$scale_effects
+  expect_equal(
+    sc$std_error,
+    c(utils::tail(unname(hc0_se(fit)), 1L), NA),
+    tolerance = 1e-10
+  )
+})

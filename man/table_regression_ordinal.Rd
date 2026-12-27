@@ -72,8 +72,7 @@ The arguments shared with other classes take these values for ordinal
 models:
 \describe{
 \item{\code{vcov}, \code{cluster}}{\itemize{
-\item \code{polr}: \code{"classical"}, \code{"HC0"}, \code{"CR1"}.
-\item \code{clm}: \code{"classical"}, \code{"HC0"}, \code{"CR1"}; \code{"classical"} only with scale or nominal terms.
+\item \code{polr}, \code{clm}: \code{"classical"}, \code{"HC0"}, \code{"CR1"}.
 \item \code{clmm}: \code{"classical"} only.
 }
 See
@@ -145,7 +144,7 @@ The values for \code{glmmTMB} fits with the ordinal family are on
 \tabular{llllll}{
    Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
    \code{polr} \tab \code{MASS::polr()} \tab per category \tab OR (logit) \tab Thresholds \tab classical, HC0, CR1 \cr
-   \code{clm} \tab \code{ordinal::clm()} \tab per category \tab OR (logit) \tab Thresholds; Non-proportional effects (nominal =); Scale effects (scale =) \tab classical, HC0, CR1 (classical only with scale or nominal terms) \cr
+   \code{clm} \tab \code{ordinal::clm()} \tab per category \tab OR (logit) \tab Thresholds; Non-proportional effects (nominal =); Scale effects (scale =) \tab classical, HC0, CR1 \cr
    \code{clmm} \tab \code{ordinal::clmm()} \tab no \tab OR (logit) \tab Thresholds; Random effects \tab classical \cr
 }
 
@@ -205,9 +204,9 @@ factor. Cluster-robust variance is \code{"CR1"}, from
 \eqn{G/(G-1)}{G/(G-1)}, \code{G} the number of clusters, the one cluster
 estimator of these classes; \code{"CR0"}, \code{"CR2"} and \code{"CR3"} are refused
 rather than mapped. The thresholds take their uncertainty from the same
-matrix. A \code{clm} fit with a scale or nominal component has no
-estimating functions in \code{ordinal} for those parts, so no sandwich can be
-built for it.
+matrix, as do the scale and non-proportional rows of a \code{clm}. A \code{clm}
+with a threshold structure other than \code{"flexible"}, or an offset in its
+scale formula, takes \code{"classical"} only.
 
 Hierarchical comparison (\code{nested = TRUE}). Nested \code{polr} or \code{clm} fits
 are compared by likelihood-ratio test, \code{c("lrt_change", "p_change")};
@@ -249,8 +248,7 @@ factor defined for a model with one equation, and the others correct
 each residual by its leverage, which is not defined for a model with
 several linear predictors.
 \item \code{"CR0"}, \code{"CR1S"}, \code{"bootstrap"} and \code{"jackknife"}.
-\item A robust \code{vcov} for a \code{clm} fit with a scale or nominal
-component, and for the cumulative-link mixed models.
+\item A robust \code{vcov} for the cumulative-link mixed models.
 \item \code{exponentiate = TRUE} under a link whose exponential is not a
 ratio, and in the cloglog cases above.
 \item \code{standardized}, for every class of this family.

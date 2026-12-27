@@ -1465,7 +1465,7 @@ values each class accepts, the \code{vcov} column of
    Mixed effects \tab \code{mmrm} \tab classical (the fit's own) \cr
    Population-averaged (GEE) \tab \code{geeglm} \tab classical (the fit's own) \cr
    Ordinal \tab \code{polr} \tab classical, HC0, CR1 \cr
-   Ordinal \tab \code{clm} \tab classical, HC0, CR1 (classical only with scale or nominal terms) \cr
+   Ordinal \tab \code{clm} \tab classical, HC0, CR1 \cr
    Ordinal \tab \code{clmm} \tab classical \cr
    Multinomial \tab \code{multinom} \tab classical, HC0, CR1 \cr
    Multinomial \tab \code{mblogit} \tab classical \cr

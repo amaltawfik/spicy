@@ -870,7 +870,8 @@ compute_model_vcov <- function(
       }
       .refuse_cr_multinom_counts(fit, type)
       # A polr whose weights do not sum to its rows, or a fit with zero
-      # weights, or a polr or a clm with an offset: the form D M D
+      # weights, or a polr or a clm with an offset, or a clm with scale or
+      # nominal terms: the form D M D
       # (.weighted_cluster_vcov()).
       vc_w <- tryCatch(
         .weighted_cluster_vcov(fit, cluster),
@@ -1953,14 +1954,10 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
 }
 
 
-# clm with a scale (scale = ~) or nominal (nominal = ~, partial-PO) component has
-# no sandwich::estfun method ("estimating functions for scale regression not
-# implemented yet"), so vcovCL / CR* cannot be formed. CR* is refused up front
-# for those fits (the validate gate then emits a clear spicy_unsupported_vcov)
-# rather than crashing deep inside estfun. Plain proportional-odds clm keeps
-# CR1. The predicate of the clm cell of .REG_VCOV.
+# A clm with a scale (scale = ~) or nominal (nominal = ~) part, whose scores
+# are .clm_parts_estfun().
 .clm_has_scale_or_nominal <- function(fit) {
-  !is.null(fit$S.terms) || !is.null(fit$nom.terms)
+  inherits(fit, "clm") && (!is.null(fit$S.terms) || !is.null(fit$nom.terms))
 }
 
 # pscl fits with a negative-binomial part: zeroinfl(dist = "negbin"), and a
@@ -2433,8 +2430,9 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
         keep
       ))
     }
-    offset <- .cumulative_has_offset(fit)
-    if (!inherits(fit, "polr") && !offset) {
+    # The scores are formed here, not by sandwich.
+    own <- .cumulative_has_offset(fit) || .clm_has_scale_or_nominal(fit)
+    if (!inherits(fit, "polr") && !own) {
       return(NULL)
     }
     n_rows <- NROW(fit$fitted.values)
@@ -2442,7 +2440,7 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
     whole <- !is.finite(n_w) ||
       n_rows == 0L ||
       abs(n_w - n_rows) < 1e-8 * n_rows
-    if (whole && !offset) {
+    if (whole && !own) {
       return(NULL)
     }
     keep <- rep.int(TRUE, length(cluster))
@@ -2465,6 +2463,8 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
 .score_rows <- function(fit) {
   if (inherits(fit, "multinom")) {
     .multinom_weighted_estfun(fit)
+  } else if (.clm_has_scale_or_nominal(fit)) {
+    .clm_parts_estfun(fit)
   } else if (.cumulative_has_offset(fit)) {
     .cumulative_offset_estfun(fit)
   } else {
@@ -2489,6 +2489,51 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
     d <- d[nm, nm, drop = FALSE]
   }
   d %*% crossprod(u) %*% d
+}
+
+# The scores of a clm with scale or nominal terms, which sandwich does not
+# form ("not implemented yet", 3.1-2), in the order of vcov(). With
+# u = (cut - eta) / sigma, sigma = exp(S zeta), and a cut-point linear in the
+# nominal terms, dp/du is the density at each end of the category. No column
+# names: the location and the scale can give one name to their terms.
+.clm_parts_estfun <- function(fit) {
+  if (!identical(fit$threshold, "flexible")) {
+    stop("only flexible thresholds have scores here")
+  }
+  mf <- stats::model.frame(fit)
+  mm <- stats::model.matrix(fit)
+  zero <- function(b) ifelse(is.na(b), 0, b)
+  X <- mm$X[, -1L, drop = FALSE]
+  S <- (mm$S %||% matrix(1, nrow(X), 1L))[, -1L, drop = FALSE]
+  nom <- mm$NOM %||% matrix(1, nrow(X), 1L)
+  y <- as.integer(stats::model.response(mf))
+  sigma <- exp(drop(S %*% zero(as.numeric(fit$zeta))))
+  eta <- drop(X %*% zero(as.numeric(fit$beta))) +
+    (stats::model.offset(mf) %||% 0)
+  k <- length(fit$y.levels) - 1L
+  cuts <- nom %*% matrix(zero(fit$alpha), ncol(nom), k, byrow = TRUE)
+  link <- stats::make.link(fit$link)
+  u <- cbind(-Inf, (cuts - eta) / sigma, Inf)
+  i <- seq_along(y)
+  hi <- u[cbind(i, y + 1L)]
+  lo <- u[cbind(i, y)]
+  p <- link$linkinv(hi) - link$linkinv(lo)
+  # A part of the predictor not read here (an offset of the scale).
+  if (max(abs(p - fit$fitted.values)) > 1e-6) {
+    stop("the fitted probabilities are not those of its formulas")
+  }
+  w <- (stats::model.weights(mf) %||% 1) / p
+  hi_d <- w * ifelse(y > k, 0, link$mu.eta(hi))
+  lo_d <- w * ifelse(y == 1L, 0, link$mu.eta(lo))
+  j <- seq_len(k)
+  s_cut <- (hi_d * outer(y, j, `==`) - lo_d * outer(y - 1L, j, `==`)) / sigma
+  s_u <- ifelse(y == 1L, 0, lo * lo_d) - ifelse(y > k, 0, hi * hi_d)
+  ef <- cbind(
+    do.call(cbind, lapply(seq_len(ncol(nom)), function(q) s_cut * nom[, q])),
+    (lo_d - hi_d) / sigma * X,
+    s_u * S
+  )
+  unname(ef[, !is.na(c(fit$alpha, fit$beta, fit$zeta)), drop = FALSE])
 }
 
 # The scores of a polr or a clm with an offset. sandwich's estfun() methods

@@ -441,14 +441,11 @@ standard deviations, not an odds ratio:
 table_regression(clm_scale)
 ```
 
-Cluster-robust SEs are not available for scale fits: `sandwich`'s
-`estfun()` method for `clm` does not (yet) implement the scale and
-nominal parts (it stops with "estimating functions for scale
-regression not implemented yet"), so no cluster sandwich can be
-formed and `CR*` is refused up front with a
-`spicy_unsupported_vcov` error:
+`vcov = "HC0"` and `"CR1"` apply to scale and nominal fits too, and the
+scale rows, the non-proportional rows and the thresholds take their
+standard errors from the same matrix:
 
-```{r clm-scale-refuse, eval = have_ordinal, error = TRUE}
+```{r clm-scale-cluster, eval = have_ordinal}
 table_regression(clm_scale, vcov = "CR1", cluster = ~region)
 ```
 

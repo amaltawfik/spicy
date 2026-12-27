@@ -558,7 +558,7 @@ test_that("an ordinal fit without its model frame is refused by name", {
   }
 })
 
-test_that("a pooled clm refuses the robust variance of an ordinary one", {
+test_that("a pooled clm takes the robust variance of an ordinary one", {
   skip_pool("sandwich")
   sets <- pool_sets(3L)
   fits <- pool_fits(quote(ordinal::clm(o ~ x + g)), sets)
@@ -578,12 +578,24 @@ test_that("a pooled clm refuses the robust variance of an ordinary one", {
   ref <- rubin(q, se)
   at <- match(rows$term, colnames(q))
   expect_equal(rows$std.error, ref$std.error[at], tolerance = 1e-8)
-  expect_error(
-    table_regression(
-      pool_fits(quote(ordinal::clm(o ~ x, scale = ~g)), sets),
-      vcov = "CR1",
-      cluster = ~id
-    ),
-    class = "spicy_unsupported_vcov"
+  # The rows of the scale part follow.
+  fits <- pool_fits(quote(ordinal::clm(o ~ x, scale = ~g)), sets)
+  rows <- pool_rows(table_regression(fits, vcov = "CR1", cluster = ~id))
+  se <- t(vapply(
+    seq_along(sets),
+    function(k) {
+      V <- compute_model_vcov(fits$analyses[[k]], "CR1", sets[[k]]$id)
+      sqrt(diag(V))
+    },
+    numeric(length(stats::coef(fits$analyses[[1L]])))
+  ))
+  q <- t(vapply(fits$analyses, stats::coef, numeric(ncol(se))))
+  ref <- rubin(q, se)
+  scale <- grep("^scale_", rows$term)
+  expect_gt(length(scale), 0L)
+  expect_equal(
+    rows$std.error[scale],
+    utils::tail(ref$std.error, length(scale)),
+    tolerance = 1e-8
   )
 })

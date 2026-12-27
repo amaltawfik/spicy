@@ -38,20 +38,17 @@
 
 # ---- 1. Frame-level PPO robust-vcov refusal -------------------------------
 
-test_that("as_regression_frame.clm refuses a robust vcov for a PPO fit", {
+test_that("as_regression_frame.clm refuses CR2 for a PPO fit", {
   skip_if_not_installed("ordinal")
   data(wine, package = "ordinal", envir = environment())
   fit <- ordinal::clm(rating ~ temp, nominal = ~contact, data = wine)
-  # Direct frame call: bypasses table_regression()'s validate gate, so the
-  # method's own PPO-specific guard is the one that fires -- its message
-  # names the PPO structure, unlike the generic validate-layer message.
+  # Direct frame call: bypasses table_regression()'s validate gate.
   err <- expect_error(
-    as_regression_frame(fit, vcov = "CR2"),
+    as_regression_frame(fit, vcov = "CR2", cluster = wine$judge),
     class = "spicy_unsupported_vcov"
   )
-  expect_match(conditionMessage(err), "partial-proportional-odds", fixed = TRUE)
   expect_match(conditionMessage(err), "CR2", fixed = TRUE)
-  expect_match(conditionMessage(err), "nominal", fixed = TRUE)
+  expect_match(conditionMessage(err), "by its leverage", fixed = TRUE)
   # The same fit under the model-based "classical" vcov stays available.
   fr <- as_regression_frame(fit, vcov = "classical")
   expect_identical(fr$info$class, "clm")

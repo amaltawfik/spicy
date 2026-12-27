@@ -149,35 +149,6 @@ as_regression_frame.clm <- function(
   .check_ordinal_available()
   .refuse_no_model_frame(fit)
 
-  # Partial-proportional-odds clm fits (nominal = ~ ...) ARE supported: the
-  # non-proportional terms render as a labeled "Non-proportional effects" block
-  # (one coefficient per cut-point). But robust / cluster SEs are NOT available
-  # for them -- `ordinal` provides no estimating functions (estfun) for the
-  # nominal part, so `sandwich` / `clubSandwich` cannot build the sandwich.
-  # Refuse a robust `vcov` cleanly (classical is available) rather than erroring
-  # deep inside sandwich.
-  is_ppo <- !is.null(fit$nom.terms)
-  if (is_ppo && !.is_model_vcov(vcov)) {
-    spicy_abort(
-      c(
-        sprintf(
-          paste0(
-            "A robust `vcov` (\"%s\") is not available for a ",
-            "partial-proportional-odds `clm` fit (`nominal = ~ ...`)."
-          ),
-          vcov
-        ),
-        "i" = paste0(
-          "`sandwich` / `clubSandwich` have no estimating functions ",
-          "for the non-proportional (nominal) terms. Use the default ",
-          "model-based SEs, or drop `nominal` for a proportional-odds ",
-          "fit."
-        )
-      ),
-      class = "spicy_unsupported_vcov"
-    )
-  }
-
   # Profile CIs are model-based (confint.clm); a robust vcov takes precedence,
   # so only profile under a model-based vcov.
   eff_ci_method <- if (.is_model_vcov(vcov)) {
@@ -190,13 +161,16 @@ as_regression_frame.clm <- function(
   # CR* -> sandwich::vcovCL cluster sandwich (Wald z); a no-op for the default.
   # coef(clm) orders thresholds before slopes; only the slope rows live in
   # coefs, and `match` selects their (offset) positions in the full vcovCL.
+  # The non-proportional rows show the opposite of the cut-point shifts
+  # (.ordinal_nonprop_rows()).
   coefs <- .apply_robust_vcov_to_coefs(
     coefs,
     fit,
     vcov,
     cluster,
     ci_level,
-    test = "z"
+    test = "z",
+    estimates = c(-fit$alpha, fit$beta, fit$zeta)
   )
   # Per-category AME on P(Y = k): one row per (predictor, category).
   coefs <- .attach_ame_to_frame_coefs(
@@ -221,15 +195,17 @@ as_regression_frame.clm <- function(
       vcov,
       cluster_name %||% NA_character_
     )
-    # Thresholds follow the same estimator (see the polr method): PPO
-    # fits never reach here (scale / nominal components are gated to
-    # classical), so thr$term always matches the vcovCL rownames.
-    info$extras$thresholds <- .reweight_thresholds_robust(
-      info$extras$thresholds,
-      fit,
-      vcov,
-      cluster
-    )
+    # The cut-points and the scale rows follow the same estimator (see the
+    # polr method).
+    for (k in c("thresholds", "scale_effects")) {
+      info$extras[[k]] <- .reweight_thresholds_robust(
+        info$extras[[k]],
+        fit,
+        vcov,
+        cluster,
+        ci_level
+      )
+    }
   }
 
   new_regression_frame(coefs, info, fit)
@@ -758,9 +734,15 @@ as_regression_frame.clmm <- function(
 # the whole table cluster-robust (a partial mislabel). The z / p / CI
 # of the rendered Thresholds block all flow from this df's std_error,
 # so reweighting here propagates everywhere.
-.reweight_thresholds_robust <- function(thr, fit, vcov_type, cluster) {
+.reweight_thresholds_robust <- function(
+  thr,
+  fit,
+  vcov_type,
+  cluster,
+  ci_level = 0.95
+) {
   if (is.null(thr) || !is.data.frame(thr) || nrow(thr) == 0L) {
-    return(thr) # nocov
+    return(thr)
   }
   vc <- tryCatch(
     compute_model_vcov(fit, type = vcov_type, cluster = cluster),
@@ -770,16 +752,26 @@ as_regression_frame.clmm <- function(
     return(thr) # nocov
   }
   vc <- as.matrix(vc)
-  idx <- match(thr$term, rownames(vc))
-  if (anyNA(idx)) {
-    return(thr) # nocov
+  # The rows of a clm: the baseline cut-points under nominal terms, and the
+  # scale effects, last, which can repeat the names of the location ones.
+  nm <- sub("\\.\\(Intercept\\)$", "", rownames(vc))
+  if (inherits(fit, "clm") && length(fit$zeta) > 0L) {
+    z <- names(fit$zeta)[!is.na(fit$zeta)]
+    nm[length(nm) - rev(seq_along(z)) + 1L] <- paste0("scale_", z)
   }
+  # An aliased scale effect has no row: its standard error is NA.
+  idx <- match(thr$term, nm)
   thr$std_error <- unname(sqrt(diag(vc)[idx]))
   # Same law as the frame the thresholds arrived in: recomputing the p in
   # `pnorm` here would put a normal p on a row whose interval is a t.
   df <- thr$df %||% rep(Inf, nrow(thr))
   thr$statistic <- thr$estimate / thr$std_error
   thr$p_value <- 2 * stats::pt(-abs(thr$statistic), df = df)
+  if (!is.null(thr$ci_lower)) {
+    half <- stats::qt(0.5 + ci_level / 2, df) * thr$std_error
+    thr$ci_lower <- thr$estimate - half
+    thr$ci_upper <- thr$estimate + half
+  }
   thr
 }
 

@@ -11,8 +11,6 @@ nl_refused <- list(
   glmmTMB_reml = c("CR0", "CR1"),
   glmmTMB_ordinal = c("CR0", "CR1"),
   lme_contrasts = c("CR0", "CR1", "CR2", "CR3"),
-  clm_scale = c("HC0", "CR1"),
-  clm_nominal = c("HC0", "CR1"),
   zeroinfl_negbin = "CR1",
   hurdle_negbin = "CR1",
   cph = "CR0",
