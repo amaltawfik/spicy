@@ -1316,9 +1316,16 @@ test_that("a dirichlet fit shows no statistic of VGAM's log-likelihood", {
     d,
     criterion = "coefficients"
   )
-  expect_error(
+  err <- expect_error(
     table_regression(list(fit, larger), nested = TRUE),
-    "`nested = TRUE` is not available for `vglm`.",
+    "`nested = TRUE` is not available for `vglm` fits of the `dirichlet` family.",
+    fixed = TRUE,
+    class = "spicy_invalid_input"
+  )
+  expect_match(
+    conditionMessage(err),
+    "VGAM has no usable log-likelihood for this family.",
     fixed = TRUE
   )
+  expect_no_match(conditionMessage(err), "this class", fixed = TRUE)
 })

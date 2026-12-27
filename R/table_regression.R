@@ -4635,16 +4635,30 @@ table_regression <- function(
     )
     if (!all(nested_ok)) {
       classes <- .frame_class_labels(frames[!nested_ok])
+      # A vglm fit is refused for its family, not for its class.
+      no_ll <- unique(unlist(lapply(frames[!nested_ok], function(fr) {
+        if (identical(fr$info$class, "vglm")) fr$info$family$family
+      })))
+      others <- setdiff(classes, if (length(no_ll)) "vglm")
       spicy_abort(
         c(
           sprintf(
             "`nested = TRUE` is not available for %s.",
-            .fmt_and(paste0("`", classes, "`"))
+            .fmt_and(c(
+              sprintf("`%s`", others),
+              sprintf("`vglm` fits of the `%s` family", no_ll)
+            ))
           ),
+          "x" = if (length(no_ll)) {
+            "VGAM has no usable log-likelihood for this family."
+          },
           "i" = paste0(
             "The change statistics compare each model with the one before ",
-            "it, and this class has no test of two nested fits here. One ",
-            "model that cannot be compared removes the comparison for the ",
+            "it",
+            if (length(others)) {
+              ", and this class has no test of two nested fits here"
+            },
+            ". One model that cannot be compared removes the comparison for the ",
             "whole table."
           ),
           "i" = "Render the models side by side with `nested = FALSE`.",
