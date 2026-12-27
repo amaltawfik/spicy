@@ -995,3 +995,69 @@ test_that("the check of the FLIC intercept reads a factor outcome", {
   fit <- logistf::flic(logistf::logistf(y ~ x, data = d))
   expect_silent(.logistf_check_flic_intercept(fit, .logistf_design(fit)))
 })
+
+test_that("the coefficients without a profile interval have their labels", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  set.seed(11)
+  d <- data.frame(x = rnorm(200), g = factor(rep(c("a", "b", "c", "d"), 50)))
+  d$y <- rbinom(200, 1, plogis(d$x))
+  said <- function(fit, ...) {
+    note <- gsub("\u00a0", " ", attr(table_regression(fit, ...), "note"))
+    expect_match(note, "not computed for", fixed = TRUE)
+    sub("^.*not computed for (.*?)\\. .*$", "\\1", note, perl = TRUE)
+  }
+  fit <- logistf::logistf(y ~ x + g, data = d, plconf = 2)
+  # "gb" is the name of a coefficient, the level b of `g`.
+  expect_identical(said(fit), "(Intercept), gb, gc, gd")
+  expect_identical(
+    said(fit, labels = c(g = "Group")),
+    "(Intercept), Group: b, Group: c, Group: d"
+  )
+  expect_identical(
+    said(fit, labels = c(g = "Group", gb = "Beta")),
+    "(Intercept), Group: Beta, Group: c, Group: d"
+  )
+  expect_identical(
+    said(fit, labels = c(gb = "Beta")),
+    "(Intercept), Beta, gc, gd"
+  )
+  # A flat table has no header that shows the label of `g`.
+  expect_identical(
+    said(fit, labels = c(g = "Group"), factor_layout = "flat"),
+    "(Intercept), gb, gc, gd"
+  )
+
+  crossed <- logistf::logistf(y ~ x * g, data = d, plconf = 2:5)
+  expect_identical(
+    said(crossed, labels = c(g = "Group", x = "Dose", "x:gd" = "Slope in d")),
+    "(Intercept), Dose \u00d7 Group: b, Dose \u00d7 Group: c, Slope in d"
+  )
+  # A ":" in a level is no interaction.
+  levels(d$g) <- c("a", "b:1", "c", "d")
+  fit <- logistf::logistf(y ~ x + g, data = d, plconf = 2)
+  expect_identical(
+    said(fit, labels = c(g = "Group")),
+    "(Intercept), Group: b:1, Group: c, Group: d"
+  )
+})
+
+test_that("a level a panel model drops has the label of its factor", {
+  skip_on_cran()
+  skip_if_not_installed("plm")
+  set.seed(12)
+  d <- data.frame(id = rep(1:30, each = 5), t = rep(1:5, 30), x = rnorm(150))
+  d$k <- factor(c("p", "q")[1 + d$id %% 2])
+  d$inv <- d$id %% 7
+  d$y <- d$x + rnorm(150)
+  fit <- plm::plm(y ~ x + k + inv, d, index = c("id", "t"), model = "within")
+  labs <- c(k = "Kind", inv = "Rank", id = "Person")
+  expect_warning(
+    tab <- table_regression(fit, labels = labs),
+    "no variation within"
+  )
+  note <- gsub("\u00a0", " ", attr(tab, "note"))
+  expect_match(note, "Kind: q, Rank", fixed = TRUE)
+  expect_match(note, "Person", fixed = TRUE)
+  expect_no_match(note, "kq", fixed = TRUE)
+})

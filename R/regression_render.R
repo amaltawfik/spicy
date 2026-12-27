@@ -3129,15 +3129,16 @@ resolve_label <- function(term, labels) {
 # strata and clusters of a design, the coefficients a logistf fit gives no
 # interval, those a panel model drops, the random effects of a table of
 # outcomes. The one place that knows where they are held: read for their
-# names (above), written for their labels (the note).
-.reg_map_note_vars <- function(frame, show) {
+# names (above), written for their labels (the note). `coef()` is applied to
+# the names of coefficients.
+.reg_map_note_vars <- function(frame, show, coef = show) {
   info <- frame$info
   x <- info$extras
   named <- function(v) {
     if (length(v) == 1L && !is.na(v) && nzchar(v)) show(v) else v
   }
-  each <- function(v) {
-    if (length(v)) vapply(v, show, character(1), USE.NAMES = FALSE) else v
+  each <- function(v, name = show) {
+    if (length(v)) vapply(v, name, character(1), USE.NAMES = FALSE) else v
   }
   # An expression, `log(t)`, is no variable: it stays as the call wrote it.
   column <- function(v) {
@@ -3164,9 +3165,11 @@ resolve_label <- function(term, labels) {
     x$design_meta[[k]] <- named(x$design_meta[[k]])
   }
   for (k in c("wald_terms", "none_terms")) {
-    x$logistf_inference[[k]] <- each(x$logistf_inference[[k]])
+    x$logistf_inference[[k]] <- each(x$logistf_inference[[k]], coef)
   }
+  dropped <- each(x$panel_vars$dropped, coef)
   x$panel_vars <- lapply(x$panel_vars, each)
+  x$panel_vars$dropped <- dropped
   x$outcomes_groups <- lapply(x$outcomes_groups, each)
   x$outcomes_vars <- each(x$outcomes_vars)
   # The models of a table of outcomes, one by one.
@@ -3218,20 +3221,44 @@ resolve_label <- function(term, labels) {
   )
 }
 
+# A coefficient outside the block of its variable, whose level it names:
+# "Group: Beta"; without a label of the variable, "gb" as in the main block
+# or, in a component under its header, "g: b" (`split`).
+.reg_level_text <- function(name, var, labels, split = FALSE) {
+  has <- function(k) k %in% names(labels)
+  shown <- function(k, other) ifelse(has(k), labels[k], other)
+  level <- shown(name, substring(name, nchar(var) + 1L))
+  ifelse(
+    var != name & (has(var) | split),
+    paste0(shown(var, .reg_untick(var)), .reg_level_sep(), level),
+    shown(name, .reg_untick(name))
+  )
+}
+
+# A coefficient of `fit` as a sentence of the note names it: its label, else
+# that of its variable with its level, "Group: b", else its name.
+.reg_coef_label <- function(name, labels, fit) {
+  lev <- .reg_fit_levels(fit)
+  # A ":" in a level would be read as an interaction.
+  cut <- if (any(grepl(":", unlist(lev), fixed = TRUE))) "$" else ":"
+  parts <- strsplit(name, cut)[[1L]]
+  var <- .reg_name_vars(parts, lev)
+  if (length(parts) > 1L && name %in% names(labels)) {
+    return(labels[[name]])
+  }
+  if (!any(c(parts, var) %in% names(labels))) {
+    return(.reg_untick(name))
+  }
+  paste(
+    .reg_level_text(parts, var, labels),
+    collapse = spicy_str("label_interaction_sep")
+  )
+}
+
 # Their labels: that of the variable, then that of the coefficient.
 .reg_subordinate_labels <- function(frames, labels, grouped) {
   has <- function(k) k %in% names(labels)
-  shown <- function(k, other) ifelse(has(k), labels[k], other)
-  # "Group: Beta"; without a label of the variable, "gb" as in the main
-  # block or, in a component under its header, "g: b" (`split`).
-  text <- function(name, var, split) {
-    level <- shown(name, substring(name, nchar(var) + 1L))
-    ifelse(
-      var != name & (has(var) | split),
-      paste0(shown(var, .reg_untick(var)), .reg_level_sep(), level),
-      shown(name, .reg_untick(name))
-    )
-  }
+  text <- function(name, var, split) .reg_level_text(name, var, labels, split)
   one <- function(frame) {
     r <- .reg_component_rows(frame)
     r <- r[has(r$name) | has(r$var), ]

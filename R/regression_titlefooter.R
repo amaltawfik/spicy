@@ -390,11 +390,19 @@ build_regression_footer_from_frames <- function(
   # else by the one they have in the rows.
   labs <- c(.reg_ticked(unclass(note_labels)), term_labels)
   if (length(labs) && is.list(frames)) {
-    frames <- lapply(
-      frames,
-      .reg_map_note_vars,
-      show = function(v) .reg_group_label(v, labs)
-    )
+    show <- function(v) .reg_group_label(v, labs)
+    # A flat table names a level "gb": no header has the label of `g`.
+    frames <- lapply(frames, function(f) {
+      .reg_map_note_vars(
+        f,
+        show,
+        coef = if (identical(factor_layout, "grouped")) {
+          function(v) .reg_coef_label(v, labs, attr(f, "fit"))
+        } else {
+          show
+        }
+      )
+    })
   }
   # `fit_only` (`show_columns = "none"`): the table shows fit statistics
   # alone, so the note keeps what describes the models and their fit and
