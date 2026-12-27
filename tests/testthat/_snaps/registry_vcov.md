@@ -352,14 +352,14 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1"` is not available for `Glm` models.
-        i spicy computes the cluster-robust variance of an rms fit with `rms::robcov()`, whose Huber estimator is CR0.
+        i An rms fit has one cluster-robust estimator here: CR0, the sandwich without a small-sample factor.
         i This class supports: classical, CR0.
       Received by 1:
         vcov = "CR1": rms_Glm_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1"` is not available for `Glm` models.
-        i spicy computes the cluster-robust variance of an rms fit with `rms::robcov()`, whose Huber estimator is CR0.
+        i An rms fit has one cluster-robust estimator here: CR0, the sandwich without a small-sample factor.
         i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE).
       Received by 2:
         vcov = "CR1": rms_Glm, rms_Glm_logit
@@ -385,14 +385,14 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1"` is not available for `cph` models.
-        i spicy computes the cluster-robust variance of an rms fit with `rms::robcov()`, whose Huber estimator is CR0.
+        i An rms fit has one cluster-robust estimator here: CR0, the sandwich without a small-sample factor.
         i This class supports: classical, CR0.
       Received by 1:
         vcov = "CR1": cph_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1"` is not available for `cph` models.
-        i spicy computes the cluster-robust variance of an rms fit with `rms::robcov()`, whose Huber estimator is CR0.
+        i An rms fit has one cluster-robust estimator here: CR0, the sandwich without a small-sample factor.
         i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE).
       Received by 1:
         vcov = "CR1": cph
@@ -483,14 +483,14 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1"` is not available for `lrm` models.
-        i spicy computes the cluster-robust variance of an rms fit with `rms::robcov()`, whose Huber estimator is CR0.
+        i An rms fit has one cluster-robust estimator here: CR0, the sandwich without a small-sample factor.
         i This class supports: classical, CR0.
       Received by 2:
         vcov = "CR1": lrm_robcov, lrm_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1"` is not available for `lrm` models.
-        i spicy computes the cluster-robust variance of an rms fit with `rms::robcov()`, whose Huber estimator is CR0.
+        i An rms fit has one cluster-robust estimator here: CR0, the sandwich without a small-sample factor.
         i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE).
       Received by 2:
         vcov = "CR1": lrm, lrm_ordinal
@@ -516,14 +516,14 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1"` is not available for `ols` models.
-        i spicy computes the cluster-robust variance of an rms fit with `rms::robcov()`, whose Huber estimator is CR0.
+        i An rms fit has one cluster-robust estimator here: CR0, the sandwich without a small-sample factor.
         i This class supports: classical, CR0.
       Received by 1:
         vcov = "CR1": ols_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1"` is not available for `ols` models.
-        i spicy computes the cluster-robust variance of an rms fit with `rms::robcov()`, whose Huber estimator is CR0.
+        i An rms fit has one cluster-robust estimator here: CR0, the sandwich without a small-sample factor.
         i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE).
       Received by 1:
         vcov = "CR1": ols
@@ -640,14 +640,14 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `Glm` models.
-        i spicy computes the cluster-robust variance of an rms fit with `rms::robcov()`, whose Huber estimator is CR0.
+        i An rms fit has one cluster-robust estimator here: CR0, the sandwich without a small-sample factor.
         i This class supports: classical, CR0.
       Received by 1:
         vcov = "CR1S": rms_Glm_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `Glm` models.
-        i spicy computes the cluster-robust variance of an rms fit with `rms::robcov()`, whose Huber estimator is CR0.
+        i An rms fit has one cluster-robust estimator here: CR0, the sandwich without a small-sample factor.
         i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE).
       Received by 2:
         vcov = "CR1S": rms_Glm, rms_Glm_logit
@@ -688,14 +688,14 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `cph` models.
-        i spicy computes the cluster-robust variance of an rms fit with `rms::robcov()`, whose Huber estimator is CR0.
+        i An rms fit has one cluster-robust estimator here: CR0, the sandwich without a small-sample factor.
         i This class supports: classical, CR0.
       Received by 1:
         vcov = "CR1S": cph_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `cph` models.
-        i spicy computes the cluster-robust variance of an rms fit with `rms::robcov()`, whose Huber estimator is CR0.
+        i An rms fit has one cluster-robust estimator here: CR0, the sandwich without a small-sample factor.
         i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE).
       Received by 1:
         vcov = "CR1S": cph
@@ -824,14 +824,14 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `lrm` models.
-        i spicy computes the cluster-robust variance of an rms fit with `rms::robcov()`, whose Huber estimator is CR0.
+        i An rms fit has one cluster-robust estimator here: CR0, the sandwich without a small-sample factor.
         i This class supports: classical, CR0.
       Received by 2:
         vcov = "CR1S": lrm_robcov, lrm_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `lrm` models.
-        i spicy computes the cluster-robust variance of an rms fit with `rms::robcov()`, whose Huber estimator is CR0.
+        i An rms fit has one cluster-robust estimator here: CR0, the sandwich without a small-sample factor.
         i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE).
       Received by 2:
         vcov = "CR1S": lrm, lrm_ordinal
@@ -871,14 +871,14 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `ols` models.
-        i spicy computes the cluster-robust variance of an rms fit with `rms::robcov()`, whose Huber estimator is CR0.
+        i An rms fit has one cluster-robust estimator here: CR0, the sandwich without a small-sample factor.
         i This class supports: classical, CR0.
       Received by 1:
         vcov = "CR1S": ols_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `ols` models.
-        i spicy computes the cluster-robust variance of an rms fit with `rms::robcov()`, whose Huber estimator is CR0.
+        i An rms fit has one cluster-robust estimator here: CR0, the sandwich without a small-sample factor.
         i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE).
       Received by 1:
         vcov = "CR1S": ols
@@ -1023,14 +1023,14 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `Glm` models.
-        i spicy computes the cluster-robust variance of an rms fit with `rms::robcov()`, whose Huber estimator is CR0.
+        i An rms fit has one cluster-robust estimator here: CR0, the sandwich without a small-sample factor.
         i This class supports: classical, CR0.
       Received by 1:
         vcov = "CR2": rms_Glm_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `Glm` models.
-        i spicy computes the cluster-robust variance of an rms fit with `rms::robcov()`, whose Huber estimator is CR0.
+        i An rms fit has one cluster-robust estimator here: CR0, the sandwich without a small-sample factor.
         i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE).
       Received by 2:
         vcov = "CR2": rms_Glm, rms_Glm_logit
@@ -1077,14 +1077,14 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `cph` models.
-        i spicy computes the cluster-robust variance of an rms fit with `rms::robcov()`, whose Huber estimator is CR0.
+        i An rms fit has one cluster-robust estimator here: CR0, the sandwich without a small-sample factor.
         i This class supports: classical, CR0.
       Received by 1:
         vcov = "CR2": cph_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `cph` models.
-        i spicy computes the cluster-robust variance of an rms fit with `rms::robcov()`, whose Huber estimator is CR0.
+        i An rms fit has one cluster-robust estimator here: CR0, the sandwich without a small-sample factor.
         i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE).
       Received by 1:
         vcov = "CR2": cph
@@ -1189,14 +1189,14 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `lrm` models.
-        i spicy computes the cluster-robust variance of an rms fit with `rms::robcov()`, whose Huber estimator is CR0.
+        i An rms fit has one cluster-robust estimator here: CR0, the sandwich without a small-sample factor.
         i This class supports: classical, CR0.
       Received by 2:
         vcov = "CR2": lrm_robcov, lrm_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `lrm` models.
-        i spicy computes the cluster-robust variance of an rms fit with `rms::robcov()`, whose Huber estimator is CR0.
+        i An rms fit has one cluster-robust estimator here: CR0, the sandwich without a small-sample factor.
         i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE).
       Received by 2:
         vcov = "CR2": lrm, lrm_ordinal
@@ -1236,14 +1236,14 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `ols` models.
-        i spicy computes the cluster-robust variance of an rms fit with `rms::robcov()`, whose Huber estimator is CR0.
+        i An rms fit has one cluster-robust estimator here: CR0, the sandwich without a small-sample factor.
         i This class supports: classical, CR0.
       Received by 1:
         vcov = "CR2": ols_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `ols` models.
-        i spicy computes the cluster-robust variance of an rms fit with `rms::robcov()`, whose Huber estimator is CR0.
+        i An rms fit has one cluster-robust estimator here: CR0, the sandwich without a small-sample factor.
         i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE).
       Received by 1:
         vcov = "CR2": ols
@@ -1403,14 +1403,14 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `Glm` models.
-        i spicy computes the cluster-robust variance of an rms fit with `rms::robcov()`, whose Huber estimator is CR0.
+        i An rms fit has one cluster-robust estimator here: CR0, the sandwich without a small-sample factor.
         i This class supports: classical, CR0.
       Received by 1:
         vcov = "CR3": rms_Glm_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `Glm` models.
-        i spicy computes the cluster-robust variance of an rms fit with `rms::robcov()`, whose Huber estimator is CR0.
+        i An rms fit has one cluster-robust estimator here: CR0, the sandwich without a small-sample factor.
         i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE).
       Received by 2:
         vcov = "CR3": rms_Glm, rms_Glm_logit
@@ -1457,14 +1457,14 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `cph` models.
-        i spicy computes the cluster-robust variance of an rms fit with `rms::robcov()`, whose Huber estimator is CR0.
+        i An rms fit has one cluster-robust estimator here: CR0, the sandwich without a small-sample factor.
         i This class supports: classical, CR0.
       Received by 1:
         vcov = "CR3": cph_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `cph` models.
-        i spicy computes the cluster-robust variance of an rms fit with `rms::robcov()`, whose Huber estimator is CR0.
+        i An rms fit has one cluster-robust estimator here: CR0, the sandwich without a small-sample factor.
         i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE).
       Received by 1:
         vcov = "CR3": cph
@@ -1569,14 +1569,14 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `lrm` models.
-        i spicy computes the cluster-robust variance of an rms fit with `rms::robcov()`, whose Huber estimator is CR0.
+        i An rms fit has one cluster-robust estimator here: CR0, the sandwich without a small-sample factor.
         i This class supports: classical, CR0.
       Received by 2:
         vcov = "CR3": lrm_robcov, lrm_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `lrm` models.
-        i spicy computes the cluster-robust variance of an rms fit with `rms::robcov()`, whose Huber estimator is CR0.
+        i An rms fit has one cluster-robust estimator here: CR0, the sandwich without a small-sample factor.
         i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE).
       Received by 2:
         vcov = "CR3": lrm, lrm_ordinal
@@ -1616,14 +1616,14 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `ols` models.
-        i spicy computes the cluster-robust variance of an rms fit with `rms::robcov()`, whose Huber estimator is CR0.
+        i An rms fit has one cluster-robust estimator here: CR0, the sandwich without a small-sample factor.
         i This class supports: classical, CR0.
       Received by 1:
         vcov = "CR3": ols_xy
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `ols` models.
-        i spicy computes the cluster-robust variance of an rms fit with `rms::robcov()`, whose Huber estimator is CR0.
+        i An rms fit has one cluster-robust estimator here: CR0, the sandwich without a small-sample factor.
         i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE).
       Received by 1:
         vcov = "CR3": ols

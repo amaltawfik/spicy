@@ -80,7 +80,7 @@ test_that("an lrm passed through robcov() keeps Huber's name", {
   )
 })
 
-test_that("the refusal of CR1 for an rms fit says where its CR0 comes from", {
+test_that("the refusal of CR1 for an rms fit names its one estimator", {
   skip_if_not_installed("rms")
   d <- robcov_data()
   f <- rms::lrm(yb ~ x1 + x2, data = d, x = TRUE, y = TRUE)
@@ -91,8 +91,8 @@ test_that("the refusal of CR1 for an rms fit says where its CR0 comes from", {
   expect_match(
     conditionMessage(err),
     paste0(
-      "spicy computes the cluster-robust variance of an rms fit with ",
-      "`rms::robcov()`, whose Huber estimator is CR0."
+      "An rms fit has one cluster-robust estimator here: CR0, the ",
+      "sandwich without a small-sample factor."
     ),
     fixed = TRUE
   )
