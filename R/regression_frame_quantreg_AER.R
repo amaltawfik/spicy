@@ -473,7 +473,7 @@ as_regression_frame.ivreg <- function(
   # robust vcov is recomputed inside and honored.
   coefs <- .attach_ame_to_frame_coefs(
     coefs,
-    if ("ame" %in% show_columns) .ivreg_ame_fit(fit) else fit,
+    .ivreg_ame_fit(fit),
     ci_level,
     show_columns,
     vcov_type = vcov,
