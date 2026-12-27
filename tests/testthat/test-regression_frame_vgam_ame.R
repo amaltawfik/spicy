@@ -515,6 +515,131 @@ test_that("the AME read a formula with transformations as the fit does", {
   )
 })
 
+# The envelope of a fit, and its prediction on a data set.
+va_env <- function(fit) .vglm_ame_envelope(.as_vglm_view(fit))
+
+test_that("the envelope gives the fitted values back, whatever the terms", {
+  skip_if_no_va()
+  rhs <- list(
+    quote(x * g),
+    quote(poly(x, 2) + z),
+    quote(splines::ns(x, 3) + z),
+    quote(splines::bs(z, 4)),
+    quote(scale(x) + z),
+    quote(x + I(x^2) + z),
+    quote(log(ex) + g + z),
+    quote(VGAM::sm.poly(x, 2) + z)
+  )
+  fams <- list(
+    list("o", "cumulative", list(parallel = TRUE)),
+    list("o", "acat", list(parallel = FALSE ~ z)),
+    list("nb", "negbinomial", list(zero = "size")),
+    list("nom", "multinomial", list())
+  )
+  for (r in rhs) {
+    for (k in fams) {
+      if (k[[2]] == "acat" && !"z" %in% all.vars(r)) {
+        next
+      }
+      f <- eval(call("~", as.name(k[[1]]), r))
+      lab <- paste(deparse1(f), k[[2]])
+      fit <- va_fit(f, k[[2]], .fam = k[[3]])
+      e <- va_env(fit)
+      # A term of H has one coefficient per column of its constraint matrix,
+      # in the order of coef().
+      H <- VGAM::constraints(fit, type = "lm")
+      expect_identical(
+        sub(":[0-9]+$", "", names(e$coef)),
+        rep(names(H), vapply(H, ncol, integer(1))),
+        label = lab
+      )
+      expect_identical(names(e$coef), colnames(VGAM::vcov(fit)), label = lab)
+      fv <- VGAM::fitted(fit)
+      expect_equal(
+        unname(.vglm_ame_predict(e, va_d)),
+        unname(as.matrix(fv)),
+        tolerance = 1e-8,
+        label = lab
+      )
+      # A few rows alone: the basis is that of the fit.
+      expect_equal(
+        unname(.vglm_ame_predict(e, va_d[50:60, ])),
+        unname(as.matrix(fv)[50:60, , drop = FALSE]),
+        tolerance = 1e-8,
+        label = lab
+      )
+    }
+  }
+})
+
+test_that("the envelope predicts on shifted data as glm() does", {
+  skip_if_no_va()
+  moved <- va_d
+  moved$x <- pmin(moved$x + 0.4, max(va_d$x))
+  moved$z <- moved$z * 0.9 + 0.1
+  for (f in list(
+    pois ~ poly(x, 2) + g,
+    pois ~ splines::ns(x, 3),
+    pois ~ splines::bs(z, 4),
+    pois ~ scale(x)
+  )) {
+    gl <- glm(f, poisson, va_d, control = glm.control(1e-14, 100))
+    expect_equal(
+      drop(.vglm_ame_predict(va_env(va_tight(f, "poissonff")), moved)),
+      unname(stats::predict(gl, moved, type = "response")),
+      tolerance = 1e-9,
+      ignore_attr = TRUE,
+      label = deparse1(f)
+    )
+  }
+})
+
+test_that("the categories keep their names, on one row too", {
+  skip_if_no_va()
+  fits <- c(
+    unlist(
+      lapply(c("cumulative", "acat", "cratio", "sratio"), function(k) {
+        lapply(c(FALSE, TRUE), function(r) {
+          va_fit(o ~ x + g, k, .fam = list(parallel = TRUE, reverse = r))
+        })
+      }),
+      recursive = FALSE
+    ),
+    lapply(c("1", "2", "3"), function(r) {
+      va_fit(nom ~ x + g, "multinomial", .fam = list(refLevel = as.numeric(r)))
+    })
+  )
+  expect_length(fits, 11L)
+  for (fit in fits) {
+    P <- .vglm_ame_predict(va_env(fit), va_d[7, ])
+    expect_identical(colnames(P), va_cats)
+    fv <- VGAM::fitted(fit)[7, ]
+    expect_equal(unname(P[1, ]), unname(fv), tolerance = 1e-8)
+  }
+})
+
+test_that("a prediction that misses the fitted values gives no AME", {
+  skip_if_no_va()
+  fit <- va_fit(pois ~ x + g, "poissonff")
+  ok <- .vglm_ame_predict
+  local_mocked_bindings(
+    .vglm_ame_predict = function(e, newdata = NULL) {
+      P <- ok(e, newdata)
+      if (is.null(newdata)) P else P * 1.01
+    }
+  )
+  w <- expect_warning(
+    lo <- as.data.frame(table_regression(
+      fit,
+      show_columns = c("b", "ame"),
+      output = "long"
+    )),
+    class = "spicy_warning"
+  )
+  expect_match(conditionMessage(w), "AME of this `vglm` fit", fixed = TRUE)
+  expect_false(any(is.finite(lo$estimate[lo$estimate_type == "ame"])))
+})
+
 test_that("a fit without predictor has no AME row", {
   skip_if_no_va()
   expect_null(.vglm_ame_variables(.as_vglm_view(va_fit(pois ~ 1, "poissonff"))))
@@ -719,4 +844,33 @@ test_that("the AME of a vglm fit stand beside those of polr() and a ratio", {
   or <- td[td$estimate_type != "ame" & td$term == "x", ]
   expect_equal(prod(or$estimate[is.finite(or$estimate)]), 1, tolerance = 1e-3)
   expect_s3_class(plot(tab), "ggplot")
+})
+
+test_that("a hierarchy of vglm fits is compared with their AME shown", {
+  skip_if_no_va()
+  small <- va_fit(o ~ x, "cumulative", .fam = list(parallel = TRUE))
+  large <- va_fit(o ~ x + g, "cumulative", .fam = list(parallel = TRUE))
+  cols <- c("b", "ame")
+  lo <- as.data.frame(table_regression(
+    list(small, large),
+    nested = TRUE,
+    show_columns = cols,
+    output = "long"
+  ))
+  ame <- lo[lo$estimate_type == "ame" & is.finite(lo$estimate), ]
+  expect_equal(as.vector(table(ame$model_id)), c(3L, 9L))
+  txt <- va_text(list(small, large), nested = TRUE, show_columns = cols)
+  expect_match(txt, "\u0394", fixed = TRUE)
+})
+
+test_that("a matrix of ordered counts has the AME of its rows one by one", {
+  skip_if_no_va()
+  long <- va_d
+  long$x <- round(long$x)
+  wide <- as.data.frame.matrix(table(long$x, long$o))
+  wide$x <- as.numeric(rownames(wide))
+  par <- list(parallel = TRUE)
+  a <- va_tight(cbind(lo, mid, hi) ~ x, "cumulative", .fam = par, data = wide)
+  b <- va_tight(o ~ x, "cumulative", .fam = par, data = long)
+  va_expect_same(ame_spicy(a), ame_spicy(b), 1e-3, 0.05, "ordered counts")
 })
