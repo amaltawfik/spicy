@@ -434,3 +434,62 @@ test_that("the AME of a non-proportional effect is that of the probabilities", {
     tolerance = 1e-6
   )
 })
+
+test_that("structured thresholds have their own sentence on the sign", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  data(wine, package = "ordinal", envir = environment())
+  note <- function(...) attr(table_regression(...), "note")
+  sentence <- paste(
+    "on-proportional effects have the opposite sign of the effects on the",
+    "threshold parameters the model estimates: a positive one lowers a",
+    "threshold or narrows a spacing."
+  )
+  higher <- "makes the higher categories more likely"
+  for (threshold in c("symmetric", "symmetric2", "equidistant")) {
+    fit <- ordinal::clm(
+      rating ~ temp,
+      nominal = ~contact,
+      data = wine,
+      threshold = threshold
+    )
+    own <- npo_rows(fit)
+    spacing <- grepl("^spacing", own$term)
+    expect_gt(sum(spacing), 0L)
+    expect_equal(own$estimate, -unname(coef(fit)[own$term]), tolerance = 1e-10)
+    # What the sentence says, on the thresholds a unit of each parameter
+    # moves: minus its column of the Jacobian for a positive row.
+    moved <- -fit$tJac
+    at <- grepl("^spacing", colnames(moved))
+    expect_true(all(moved[, !at] <= 0))
+    expect_true(all(moved[nrow(moved), at] <= moved[1L, at]))
+    gaps <- diff(moved[, at, drop = FALSE])
+    expect_true(all(apply(gaps, 2L, min) < 0))
+    expect_match(note(fit), paste0("N", sentence), fixed = TRUE)
+    expect_no_match(note(fit), higher, fixed = TRUE)
+    # The same without another coefficient.
+    alone <- update(fit, rating ~ 1)
+    expect_match(note(alone), paste0("N", sentence), fixed = TRUE)
+    expect_no_match(note(alone), higher, fixed = TRUE)
+    withr::with_options(list(spicy.language = "fr"), {
+      expect_match(
+        note(fit),
+        paste0(
+          "Les effets non proportionnels ont le signe oppos\u00E9 aux effets ",
+          "sur les param\u00E8tres de seuil que le mod\u00E8le estime\u00A0: ",
+          "un effet positif abaisse un seuil ou r\u00E9duit un espacement."
+        ),
+        fixed = TRUE
+      )
+    })
+  }
+  # Beside a model with free thresholds, each has its sentence.
+  both <- note(list(ppo_fit(), fit))
+  expect_match(both, paste0("Model 2: n", sentence), fixed = TRUE)
+  expect_match(
+    both,
+    "Model 1: non-proportional effects have the sign of the other coefficients",
+    fixed = TRUE
+  )
+  expect_no_match(note(ppo_fit()), "narrows a spacing", fixed = TRUE)
+})

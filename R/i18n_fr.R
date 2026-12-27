@@ -253,6 +253,7 @@
   note_thresholds_compact = "%s\u00A0: %s.",
   note_npo_direction = "Les effets non proportionnels ont le signe des autres coefficients, \u00E0 l'oppos\u00E9 des d\u00E9placements de seuil que le mod\u00E8le estime\u00A0: un effet positif rend les cat\u00E9gories sup\u00E9rieures plus probables.",
   note_npo_direction_alone = "Les effets non proportionnels ont le signe oppos\u00E9 aux d\u00E9placements de seuil que le mod\u00E8le estime\u00A0: un effet positif rend les cat\u00E9gories sup\u00E9rieures plus probables.",
+  note_npo_direction_structured = "Les effets non proportionnels ont le signe oppos\u00E9 aux effets sur les param\u00E8tres de seuil que le mod\u00E8le estime\u00A0: un effet positif abaisse un seuil ou r\u00E9duit un espacement.",
   note_scale_effects_gloss = "%s\u00A0: effets des covariables sur le logarithme de l'\u00E9cart-type de la r\u00E9ponse latente",
   note_scale_effects_not_exp = " (\u00E9chelle logarithmique, non exponenti\u00E9s\u00A0: leur exponentielle est un rapport d'\u00E9carts-types latents, pas un rapport de cotes)",
   note_error_terms_gloss = "%s\u00A0: %s.",

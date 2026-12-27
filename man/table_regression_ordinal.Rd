@@ -180,7 +180,10 @@ non-proportional odds when every effect is in the block. The model reads
 \verb{nominal =}. The rows give \code{gamma_j}, the opposite of the nominal
 coefficients of \code{summary()} and \code{coef()}: like a positive coefficient of
 the other predictors, a positive \code{gamma_j} makes the categories above
-threshold \code{j} more likely. The covariate effects of \verb{scale =} render as a
+threshold \code{j} more likely. With \code{threshold = "symmetric"},
+\code{"symmetric2"} or \code{"equidistant"}, the rows are the opposite of the
+effects on the threshold parameters: a positive one lowers a threshold
+or narrows a spacing. The covariate effects of \verb{scale =} render as a
 \verb{Scale effects} block (\code{show_components}).
 
 \strong{AME.} Per category: the marginal effect of the predictor on each

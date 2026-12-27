@@ -6753,7 +6753,9 @@ build_npo_direction_footer_block_from_frames <- function(frames) {
       }
       # Every predictor can be in `nominal =`: no other row to compare with.
       spicy_str(
-        if (all(.reg_is_block(v))) {
+        if (isTRUE(f$info$extras$structured_thresholds)) {
+          "note_npo_direction_structured"
+        } else if (all(.reg_is_block(v))) {
           "note_npo_direction_alone"
         } else {
           "note_npo_direction"

@@ -117,7 +117,10 @@
 #' `nominal =`. The rows give `gamma_j`, the opposite of the nominal
 #' coefficients of `summary()` and `coef()`: like a positive coefficient of
 #' the other predictors, a positive `gamma_j` makes the categories above
-#' threshold `j` more likely. The covariate effects of `scale =` render as a
+#' threshold `j` more likely. With `threshold = "symmetric"`,
+#' `"symmetric2"` or `"equidistant"`, the rows are the opposite of the
+#' effects on the threshold parameters: a positive one lowers a threshold
+#' or narrows a spacing. The covariate effects of `scale =` render as a
 #' `Scale effects` block (`show_components`).
 #'
 #' **AME.** Per category: the marginal effect of the predictor on each

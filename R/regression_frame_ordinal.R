@@ -1210,6 +1210,9 @@ as_regression_frame.clmm <- function(
     exp_header = NA_character_,
     response_levels = as.character(fit$y.levels %||% character(0)),
     thresholds = thresholds,
+    # Thresholds built from fewer parameters ("symmetric", "symmetric2",
+    # "equidistant"): an effect on a spacing does not move them all one way.
+    structured_thresholds = !identical(fit$threshold, "flexible"),
     # Scale (dispersion) coefficients of a `scale = ~` clm. Stashed here --
     # like the thresholds -- so the orchestrator materializes them AFTER
     # exponentiation and p_adjust: they act on log(sigma) of the latent

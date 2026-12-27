@@ -509,9 +509,11 @@
   note_thresholds_compact = "%s: %s.",
   # The sign of the `nominal =` effects of a clm() fit, shown as that of its
   # other coefficients, the reverse of its summary(); then the same for a
-  # model that has no other coefficient.
+  # model that has no other coefficient, and for thresholds built from
+  # central points and spacings (`threshold =` other than "flexible").
   note_npo_direction = "Non-proportional effects have the sign of the other coefficients, the opposite of the threshold shifts the model estimates: a positive one makes the higher categories more likely.",
   note_npo_direction_alone = "Non-proportional effects have the opposite sign of the threshold shifts the model estimates: a positive one makes the higher categories more likely.",
+  note_npo_direction_structured = "Non-proportional effects have the opposite sign of the effects on the threshold parameters the model estimates: a positive one lowers a threshold or narrows a spacing.",
   note_scale_effects_gloss = "%s: covariate effects on the log standard deviation of the latent response",
   # Appended to the gloss above under exponentiate, hence the leading
   # space.
