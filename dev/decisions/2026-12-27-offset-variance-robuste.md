@@ -81,9 +81,41 @@ Signalement prêt pour sandwich (`dev/upstream`, non posté). À vérifier
 par appel minimal avant de rédiger : les prédicteurs linéaires de `lrm`
 lus par `robcov()`, les résidus d'un `lmer` avec offset dans clubSandwich.
 
+## Poids et dispersion dans le CR0 de rms
+
+Second défaut publié, vu par le balayage et corrigé dans la même
+livraison. `rms::robcov()` (rms 8.3.0) laisse les poids hors des scores
+d'un `ols`, d'un `lrm` et d'un `cph`. Pour un `Glm` à dispersion estimée,
+ses scores et son « pain » ne prennent pas la même dispersion, avec ou
+sans poids.
+
+spicy forme le sandwich lui-même dans ces cas, sur des scores pondérés.
+Pour `ols` et `Glm`, le pain est pris sans dispersion. Un `ols`, un `lrm`
+ou un `cph` sans poids garde le calcul de `robcov()`, dont le résultat ne
+change pas.
+
+Rejoué le 27.12, 600 lignes, 40 grappes, poids entre 0,5 et 1,5, contre
+le jumeau de chaque classe (`sandwich::vcovCL(type = "HC0",
+cadjust = FALSE)` d'un `lm` ou d'un `glm`, variance de
+`coxph(cluster = )`) :
+
+- `ols` et `Glm` (Gamma log et inverse, binomial) : l'erreur type du
+  jumeau à 1e-15, pondéré ou non.
+- `lrm` : 1e-7. `cph` : 4e-7 pondéré, 8e-7 sans poids.
+- Ce que `robcov()` rendait pour la constante d'un modèle pondéré :
+  0,1609 au lieu de 0,1599 (`ols`), 0,0899 au lieu de 0,0868 (`lrm`).
+  Pour la pente d'un `cph` : 0,0407 au lieu de 0,0431.
+- `Glm` Gamma sans poids : 0,0266 rendu par `robcov()` pour 0,0254 en lien
+  inverse. Ce nombre change par rapport à la 0.14.1.
+- Poids et offset ensemble sur un `lrm` : le jumeau à 2e-7. Les AME sous
+  CR0 suivent (erreurs types du `glm` à cinq chiffres).
+
+29 lignes nettes. Refuser le CR0 des ajustements pondérés aurait retiré
+une réponse que la 0.14.1 donnait.
+
 ## Limites
 
-- Le CR0 des ajustements rms pondérés ignore les poids (défaut publié, vu
-  par ce lot). Traité au lot suivant.
+- Un ajustement pondéré déjà passé par `rms::robcov()` garde, sous le
+  `vcov` par défaut, la variance que rms lui a donnée.
 - Les erreurs types classiques d'un ajustement d'AER avec offset sont
   celles de son `summary()`, que l'aide signale.

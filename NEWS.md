@@ -1354,6 +1354,10 @@ output may still change.
   `lmer()` model with an offset count the offset. They left it out and
   were wrong.
 
+* `vcov = "CR0"` counts the weights of an `ols()`, `lrm()`, or `cph()`
+  model, and gives a `Glm()` model with an estimated dispersion the
+  standard errors of the same `glm()`. Both were wrong.
+
 * `"sigma"` of a `glm()` or a fixest GLM is the square root of the
   dispersion, not the dispersion. It is blank where a model has no
   residual scale: `glm.nb()`, `glmer.nb()`, mgcv `nb()` and `betar()`,
