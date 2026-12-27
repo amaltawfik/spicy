@@ -72,7 +72,7 @@ vglm_oracle_mean <- function(family, eta, size, cdf) {
 }
 
 # `rhs` the right-hand side with its offsets, `lev` the categories, NULL for
-# a model of a mean.
+# a model of a mean, `V` the covariance matrix of the coefficients.
 vglm_ame_oracle <- function(
   fit,
   d,
@@ -82,7 +82,8 @@ vglm_ame_oracle <- function(
   w = NULL,
   cdf = stats::plogis,
   reverse = FALSE,
-  ref = length(lev)
+  ref = length(lev),
+  V = VGAM::vcov(fit)
 ) {
   family <- fit@family@vfamily[1L]
   pf <- function(b, D) {
@@ -100,7 +101,7 @@ vglm_ame_oracle <- function(
     ame_prep_rhs(rhs, d),
     pf,
     VGAM::coef(fit),
-    VGAM::vcov(fit),
+    V,
     d,
     vars,
     w
