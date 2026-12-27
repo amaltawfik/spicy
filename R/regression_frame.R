@@ -423,6 +423,7 @@ as_regression_frame_validated <- function(
     validate_regression_frame(frame)
     return(.unestimated_coefs(frame))
   }
+  .warn_factor_codes(fit)
   # A fit that did not converge, by its own verdict
   # (R/regression_convergence.R): the note, the warning, and its
   # anonymous "NaNs produced" muted.

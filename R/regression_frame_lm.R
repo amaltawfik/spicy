@@ -109,7 +109,7 @@ as_regression_frame.glm <- function(fit, ...) {
 
 # A linear model of a factor: lm() only warns, and fits the integer codes
 # without residuals; estimatr fits the labels when they are numbers only.
-.refuse_factor_response <- function(fit) {
+.refuse_factor_response <- function(fit, call = rlang::caller_env()) {
   cls <- class(fit)[1L]
   empty <- cls %in% c("lm_robust", "iv_robust") && all(is.na(fit$coefficients))
   y <- if (cls == "lm" || empty) attr(fit$terms, "dataClasses")[1L]
@@ -128,8 +128,31 @@ as_regression_frame.glm <- function(fit, ...) {
           "For a factor with two levels, fit `glm(family = binomial)`. For more levels, fit `MASS::polr()` or `nnet::multinom()`."
         }
       ),
-      class = "spicy_unsupported"
+      class = "spicy_unsupported",
+      call = call
     )
+  }
+}
+
+# The other linear models that fit a factor on its codes, with standard
+# errors. glmmTMB counts from 0: two levels are a linear probability model.
+.warn_factor_codes <- function(fit) {
+  cls <- class(fit)[1L]
+  if (cls %in% c("ols", "gls", "rq", "lmrob", "mmrm", "glmmTMB")) {
+    y <- tryCatch(stats::model.frame(fit)[[1L]], error = function(e) NULL)
+    kind <- c(class(y), attr(fit$terms, "dataClasses")[1L])
+    binary <- cls == "glmmTMB" &&
+      (nlevels(y) == 2L || grepl("binomial$", stats::family(fit)$family))
+    if (any(kind %in% c("factor", "ordered")) && !binary) {
+      spicy_warn(
+        c(
+          sprintf("The response of this `%s` model is a factor.", cls),
+          "i" = "The model was fitted on the integer codes of its levels: the coefficients are in units of those codes.",
+          "i" = "For a factor with two levels, fit a linear model of a 0/1 variable or `glm(family = binomial)`. For more levels, fit `MASS::polr()` or `nnet::multinom()`."
+        ),
+        class = "spicy_caveat"
+      )
+    }
   }
 }
 

@@ -680,3 +680,144 @@ test_that("a logical response is a linear probability model", {
   got <- rows(estimatr::lm_robust(l ~ wt, data = d))
   expect_equal(got$estimate, unname(coef(lm(am ~ wt, data = d))))
 })
+
+# Two and three ordered categories cut from the same numeric outcome.
+coded_data <- function() {
+  withr::local_seed(20261228)
+  d <- data.frame(
+    x = stats::rnorm(120L),
+    id = factor(rep(1:30, each = 4L)),
+    t = factor(rep(1:4, 30L))
+  )
+  y <- d$x + stats::rnorm(120L)
+  d$two <- factor(y > 0, labels = c("no", "yes"))
+  d$three <- cut(y, c(-Inf, -1, 1, Inf), labels = c("lo", "mid", "hi"))
+  d
+}
+
+# The table of `fit`, which warns once that its response is a factor.
+expect_codes_warned <- function(fit, cls) {
+  said <- list()
+  tab <- withCallingHandlers(
+    table_regression(fit),
+    spicy_caveat = function(w) {
+      said <<- c(said, list(w))
+      invokeRestart("muffleWarning")
+    }
+  )
+  text <- vapply(said, conditionMessage, "")
+  text <- grep("is a factor", text, value = TRUE)
+  expect_length(text, 1L)
+  for (part in c(
+    sprintf("The response of this `%s` model is a factor.", cls),
+    "on the integer codes of its levels",
+    "a linear model of a 0/1 variable or `glm(family = binomial)`",
+    "`MASS::polr()` or `nnet::multinom()`"
+  )) {
+    expect_match(text, part, fixed = TRUE)
+  }
+  as.data.frame(broom::tidy(tab))
+}
+
+test_that("an ols or a gls of a factor warns that it is fitted on the codes", {
+  skip_on_cran()
+  skip_if_not_installed("broom")
+  d <- coded_data()
+  for (v in c("two", "three")) {
+    ref <- unname(coef(lm(as.integer(d[[v]]) ~ d$x)))
+    form <- stats::reformulate("x", v)
+    if (requireNamespace("rms", quietly = TRUE)) {
+      fit <- suppressWarnings(rms::ols(form, data = d))
+      expect_equal(expect_codes_warned(fit, "ols")$estimate, ref)
+    }
+    skip_if_not_installed("nlme")
+    fit <- suppressWarnings(eval(bquote(nlme::gls(.(form), data = d))))
+    # gls() keeps no residuals of a factor: its rows cannot be checked.
+    expect_warning(td <- expect_codes_warned(fit, "gls"), "cannot be found")
+    expect_equal(td$estimate, ref)
+  }
+})
+
+test_that("an rq of a factor warns that it is fitted on the codes", {
+  skip_on_cran()
+  skip_if_not_installed("broom")
+  skip_if_not_installed("quantreg")
+  d <- coded_data()
+  d$code <- as.integer(d$three)
+  fit <- suppressWarnings(quantreg::rq(three ~ x, data = d))
+  # rq() subtracts from the factor, and R warns of it in the table too.
+  expect_warning(td <- expect_codes_warned(fit, "rq"), "factor")
+  ref <- quantreg::rq(code ~ x, data = d)
+  expect_equal(td$estimate, unname(coef(ref)))
+})
+
+test_that("an lmrob of a factor warns that it is fitted on the codes", {
+  skip_on_cran()
+  skip_if_not_installed("broom")
+  skip_if_not_installed("robustbase")
+  d <- coded_data()
+  d$code <- as.integer(d$three)
+  withr::local_seed(1)
+  fit <- suppressWarnings(robustbase::lmrob(three ~ x, data = d))
+  td <- expect_codes_warned(fit, "lmrob")
+  expect_equal(td$estimate, unname(coef(fit)))
+})
+
+test_that("an mmrm of a factor warns that it is fitted on the codes", {
+  skip_on_cran()
+  skip_if_not_installed("broom")
+  skip_if_not_installed("mmrm")
+  d <- coded_data()
+  fit <- mmrm::mmrm(three ~ x + cs(t | id), data = d)
+  td <- expect_codes_warned(fit, "mmrm")
+  d$code <- as.integer(d$three)
+  ref <- mmrm::mmrm(code ~ x + cs(t | id), data = d)
+  expect_equal(td$estimate, unname(coef(ref)), tolerance = 1e-3)
+})
+
+test_that("a glmmTMB warns of a factor of three levels, not of two", {
+  skip_on_cran()
+  skip_if_not_installed("broom")
+  skip_if_not_installed("glmmTMB")
+  d <- coded_data()
+  fit <- glmmTMB::glmmTMB(three ~ x, data = d)
+  td <- expect_codes_warned(fit, "glmmTMB")
+  # The codes of glmmTMB start at 0.
+  ref <- unname(coef(lm(as.integer(d$three) - 1 ~ d$x)))
+  expect_equal(td$estimate, ref, tolerance = 1e-3)
+  expect_no_warning(
+    td <- broom::tidy(table_regression(glmmTMB::glmmTMB(two ~ x, data = d)))
+  )
+  ref <- unname(coef(lm(as.integer(d$two) - 1 ~ d$x)))
+  expect_equal(td$estimate, ref, tolerance = 1e-3)
+  # A binomial model reads the factor: the first level against the others.
+  expect_no_warning(table_regression(
+    glmmTMB::glmmTMB(three ~ x, data = d, family = binomial)
+  ))
+})
+
+test_that("each model of a factor warns, in a table of outcomes too", {
+  skip_on_cran()
+  skip_if_not_installed("rms")
+  d <- coded_data()
+  d$num <- as.integer(d$two)
+  fits <- suppressWarnings(list(
+    a = rms::ols(two ~ x, data = d),
+    b = rms::ols(num ~ x, data = d)
+  ))
+  for (one in list(
+    function() table_regression(fits),
+    function() table_regression_outcomes(outcomes = fits, exposure = x)
+  )) {
+    n <- 0L
+    withCallingHandlers(
+      one(),
+      spicy_caveat = function(w) {
+        n <<- n + 1L
+        expect_match(conditionMessage(w), "of this `ols` model is a factor")
+        invokeRestart("muffleWarning")
+      }
+    )
+    expect_equal(n, 1L)
+  }
+})
