@@ -1179,7 +1179,18 @@ output may still change.
     of `ns(x, knots = k)`: the AME no longer come with a warning that it
     is not in the data.
   * A variable that enters the model only through `offset()` no longer
-    has an AME row.
+    has an AME row. Nor does one whose term is taken out of the formula
+    (`y ~ x + z - z`).
+  * A model fitted with an `offset` argument kept outside the data, on a
+    `subset` or with missing values: the AME take the offset of the rows
+    of the fit. They took it from other rows and were wrong, for
+    `glm()`, `betareg()`, `zeroinfl()`, `hurdle()`, `glmrob()`,
+    `geeglm()`, and `svyglm()` models.
+  * A `gam()` or `bam()` model with an `offset` argument and a link
+    other than the identity has no AME, with a warning. Its predictions
+    leave that offset out, and the AME were wrong.
+  * An `lm()` or `glm()` model with an aliased coefficient keeps the
+    standard errors of its AME. They were empty.
   * `svyolr()`: the standard errors were several times too large or too
     small, and are corrected.
   * The AME use the fitted spline basis and offset of `svyglm()`, the
