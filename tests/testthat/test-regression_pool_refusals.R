@@ -202,6 +202,10 @@ test_that("lm fits of a factor on imputed data are refused, as one alone", {
     ))
   }
   expect_equal(msg(fits), msg(fits$analyses[[1L]]))
+  # Said before the order of the levels, which is no way out.
+  moved <- outcome_moved("f", binary_sets())
+  moved <- suppressWarnings(pool_fits(quote(lm(f ~ x)), moved))
+  expect_equal(msg(moved), msg(fits))
 })
 
 test_that("binomial glmer fits with the outcome levels moved are refused", {

@@ -88,6 +88,7 @@
       if (inherits(f[[1L]], c("polr", "clm"))) {
         lapply(f, .refuse_no_model_frame)
       }
+      .refuse_factor_response(f[[1L]], call)
       .mi_check_outcome(f, call)
       .mi_check_clm(f, call)
       .mi_check_bases(f, call)
