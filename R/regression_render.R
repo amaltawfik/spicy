@@ -2647,7 +2647,7 @@ format_term_label <- function(
     # coef-name convention used for non-reference dummies). A row of a
     # component or of a linear predictor is named as its other levels.
     ft <- term_row$factor_term
-    if (startsWith(term, paste0(ft, "::"))) {
+    if (startsWith(term, .reg_block_prefix(ft))) {
       lvl <- .reg_component_level_display(lvl, ft, term, grouped = FALSE)
       lbl <- resolve_label(term, labels)
       if (identical(lbl, term)) {
@@ -2758,7 +2758,7 @@ format_term_label <- function(
 # backticks of a non-syntactic variable are dropped, as in that block. A
 # level of an i() factor of fixest ("f::a: b") is what follows "::".
 .reg_component_level_display <- function(lvl, block, term, grouped = TRUE) {
-  pre <- paste0(block, "::")
+  pre <- .reg_block_prefix(block)
   name <- substring(term, nchar(pre) + 1L)
   if (!startsWith(term, pre)) {
     return(lvl)
@@ -2979,9 +2979,12 @@ resolve_label <- function(term, labels) {
 # ("Zero-inflation::gb", shown "g: b").
 .reg_component_rows <- function(frame) {
   cf <- frame$coefs[c("term", "parent_var", "label")]
-  cf <- cf[startsWith(cf$term, paste0(cf$parent_var, "::")), ]
+  pre <- .reg_block_prefix(cf$parent_var)
+  cf$name <- substring(cf$term, nchar(pre) + 1L)
+  # An interaction of the scale effects is a phrase (.reg_phrase_rows()).
+  phrase <- cf$parent_var %in% .REG_BLOCK_SCALE & cf$label == cf$name
+  cf <- cf[startsWith(cf$term, pre) & !phrase, ]
   cf$var <- sub(": .*$", "", cf$label)
-  cf$name <- substring(cf$term, nchar(cf$parent_var) + 3L)
   cf
 }
 
@@ -3042,6 +3045,7 @@ resolve_label <- function(term, labels) {
   lev <- tryCatch(.spicy_get_xlevels(fit), error = function(e) NULL)
   if (inherits(fit, "clm")) {
     lev <- c(lev, fit$nom.xlevels, fit$S.xlevels)
+    lev <- lev[!duplicated(names(lev))]
   }
   mf <- tryCatch(stats::model.frame(fit), error = function(e) NULL)
   cat <- Filter(function(x) is.factor(x) || is.character(x), as.list(mf))

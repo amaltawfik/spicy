@@ -167,3 +167,73 @@ test_that("a clm with scale or nominal refuses what a plain clm refuses", {
     expect_no_match(said("bootstrap"), "sandwich", fixed = TRUE)
   }
 })
+
+# ---- The reference of a factor on the scale --------------------------------
+
+test_that("a factor of the scale part has its reference row", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  set.seed(8)
+  d <- data.frame(x = rnorm(300), g = factor(rep(c("a", "b", "c"), 100)))
+  d$y <- cut(
+    d$x + rlogis(300),
+    c(-Inf, -1, 1, Inf),
+    c("lo", "mid", "hi"),
+    ordered_result = TRUE
+  )
+  d$num <- as.integer(d$g)
+  d$lg <- d$num > 1
+  d$ch <- as.character(d$g)
+  d$o <- factor(d$g, ordered = TRUE)
+  fits <- lapply(
+    list(~g, ~ factor(num), ~lg, ~ch, ~o, ~ x + g),
+    function(s) ordinal::clm(y ~ x, scale = s, data = d)
+  )
+  rows <- function(fit, ...) {
+    v <- table_regression(fit, ...)$Variable
+    from <- match("Scale effects:", v)
+    to <- match("Thresholds:", v)
+    expect_false(anyNA(c(from, to)))
+    trimws(v[seq(from + 1L, to - 1L)])
+  }
+  g_rows <- c("g: a (ref.)", "g: b", "g: c")
+  expect_identical(rows(fits[[1L]]), g_rows)
+  expect_identical(
+    rows(fits[[2L]]),
+    paste0("factor(num): ", c("1 (ref.)", "2", "3"))
+  )
+  expect_identical(rows(fits[[3L]]), c("lg: FALSE (ref.)", "lg: TRUE"))
+  expect_identical(rows(fits[[4L]]), c("ch: a (ref.)", "ch: b", "ch: c"))
+  # Polynomial contrasts have no reference.
+  expect_identical(rows(fits[[5L]]), c("o: .L", "o: .Q"))
+  # The rows of a factor stay together beside a model that lacks it.
+  other <- ordinal::clm(y ~ x, scale = ~x, data = d)
+  expect_identical(rows(list(fits[[1L]], other)), c(g_rows, "x"))
+
+  expect_identical(
+    rows(fits[[1L]], labels = c(g = "Group", ga = "Alpha", gb = "Beta")),
+    c("Group: Alpha (ref.)", "Group: Beta", "Group: c")
+  )
+  expect_identical(
+    table_regression(fits[[1L]], factor_layout = "flat")$Variable[2:3],
+    c("Scale effects: ga (ref.)", "Scale effects: gb")
+  )
+  expect_identical(rows(fits[[1L]], reference_style = "footer"), g_rows[-1L])
+  expect_match(
+    attr(table_regression(fits[[1L]], reference_style = "footer"), "note"),
+    "Scale effects: g",
+    fixed = TRUE
+  )
+
+  # Each row keeps the numbers of its coefficient, the reference has none.
+  fit <- fits[[6L]]
+  td <- as.data.frame(table_regression(fit, output = "long"))
+  i <- match(paste0("scale_", names(fit$zeta)), td$term)
+  expect_false(anyNA(i))
+  expect_equal(td$estimate[i], unname(fit$zeta), tolerance = 1e-10)
+  sm <- utils::tail(summary(fit)$coefficients, 3L)
+  expect_equal(td$std.error[i], unname(sm[, 2L]), tolerance = 1e-10)
+  ref <- td[td$term %in% "scale_ga", ]
+  expect_identical(nrow(ref), 1L)
+  expect_true(all(is.na(ref[c("estimate", "std.error", "p.value")])))
+})

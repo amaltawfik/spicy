@@ -847,15 +847,24 @@ align_frames <- function(
 # "Zero-inflation::mined". A level of an i() factor of fixest is what
 # follows "::" in its term, whatever it holds.
 .reg_row_factor <- function(factor_term, level, term) {
-  pre <- paste0(factor_term, "::")
+  pre <- .reg_block_prefix(factor_term)
   in_block <- startsWith(term, pre) &
     grepl(": ", level, fixed = TRUE) &
     level != substring(term, nchar(pre) + 1L)
   ifelse(
     in_block %in% TRUE,
-    paste0(pre, sub(": .*$", "", level)),
+    paste0(factor_term, "::", sub(": .*$", "", level)),
     factor_term
   )
+}
+
+# What the term of a row of a component or of a linear predictor opens on,
+# before the name of its coefficient: "Zero-inflation::" of the term
+# "Zero-inflation::minedno", "scale_" of the scale effects of a clm.
+.reg_block_prefix <- function(block) {
+  pre <- paste0(block, "::")
+  pre[block %in% .REG_BLOCK_SCALE] <- "scale_"
+  pre
 }
 
 # The factors whose reference the models do not share: one of their

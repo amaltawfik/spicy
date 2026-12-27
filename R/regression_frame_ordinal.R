@@ -1016,49 +1016,35 @@ as_regression_frame.clmm <- function(
   if (is.null(zeta) || length(zeta) == 0L) {
     return(NULL)
   }
-  sm <- tryCatch(summary(fit)$coefficients, error = function(e) NULL)
-  z_crit <- stats::qnorm(0.5 + ci_level / 2)
   # summary.clm stacks thresholds, location, then scale rows: the scale block
   # is the LAST length(zeta) rows (its names repeat the location ones).
-  sm_scale <- if (!is.null(sm) && nrow(sm) >= length(zeta)) {
-    sm[seq.int(nrow(sm) - length(zeta) + 1L, nrow(sm)), , drop = FALSE]
-  } else {
-    NULL # nocov
-  }
-  out <- list()
-  for (i in seq_along(zeta)) {
-    est <- unname(zeta[i])
-    if (!is.null(sm_scale) && "Std. Error" %in% colnames(sm_scale)) {
-      se <- unname(sm_scale[i, "Std. Error"])
-      stat <- unname(sm_scale[i, "z value"])
-      p <- unname(sm_scale[i, "Pr(>|z|)"])
-    } else {
-      # nocov start -- summary.clm always reports Std. Error for the
-      # scale block (sm_scale is NULL only via the unreachable arm above)
-      se <- NA_real_
-      stat <- NA_real_
-      p <- NA_real_
-      # nocov end
-    }
-    out[[length(out) + 1L]] <- data.frame(
-      term = paste0("scale_", names(zeta)[i]),
-      parent_var = .REG_BLOCK_SCALE,
-      label = names(zeta)[i],
-      factor_level_pos = i,
-      is_ref = FALSE,
-      estimate_type = "B",
-      estimate = est,
-      std_error = se,
-      df = Inf,
-      statistic = stat,
-      p_value = p,
-      ci_lower = est - z_crit * se,
-      ci_upper = est + z_crit * se,
-      test_type = "z",
-      stringsAsFactors = FALSE
-    )
-  }
-  do.call(rbind, out)
+  sm <- utils::tail(summary(fit)$coefficients, length(zeta))
+  se <- unname(sm[, "Std. Error"])
+  z <- stats::qnorm(0.5 + ci_level / 2)
+  tt <- fit$S.terms
+  rows <- .reg_component_table(
+    names(zeta),
+    .reg_component_xlev(
+      .reg_fit_levels(fit),
+      names(zeta),
+      stats::formula(tt),
+      attr(tt, "dataClasses")
+    ),
+    fit$model,
+    estimate = unname(zeta),
+    std_error = se,
+    df = Inf,
+    statistic = unname(sm[, "z value"]),
+    p_value = unname(sm[, "Pr(>|z|)"]),
+    ci_lower = unname(zeta) - z * se,
+    ci_upper = unname(zeta) + z * se
+  )
+  rows$term <- paste0("scale_", rows$term)
+  rows$parent_var <- .REG_BLOCK_SCALE
+  rows$factor_level_pos <- seq_len(nrow(rows))
+  rows$estimate_type <- "B"
+  rows$test_type <- ifelse(rows$is_ref, NA_character_, "z")
+  rows
 }
 
 
