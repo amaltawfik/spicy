@@ -728,6 +728,11 @@ compute_model_vcov <- function(
     return(.kr_vcov(fit))
   }
 
+  if (inherits(fit, "ivreg") && !is.null(fit$offset)) {
+    # A fit without its model frame fails below, with its message.
+    fit <- tryCatch(.ivreg_offset_residuals(fit), error = function(e) fit)
+  }
+
   if (startsWith(type, "HC")) {
     .refuse_zero_weights_robust(fit, type)
     # mgcv fits: spicy supplies the score, the bread and the hat values
@@ -824,8 +829,12 @@ compute_model_vcov <- function(
       }
       .refuse_cr_multinom_counts(fit, type)
       # A polr whose weights do not sum to its rows, or a fit with zero
-      # weights: the form D M D (.weighted_cluster_vcov()).
-      vc_w <- .weighted_cluster_vcov(fit, cluster)
+      # weights, or a polr or a clm with an offset: the form D M D
+      # (.weighted_cluster_vcov()).
+      vc_w <- tryCatch(
+        .weighted_cluster_vcov(fit, cluster),
+        error = function(e) .abort_vcov_failed(type, e, "sandwich::estfun()")
+      )
       if (!is.null(vc_w)) {
         return(vc_w)
       }
@@ -853,7 +862,7 @@ compute_model_vcov <- function(
     .refuse_cr_nlme_contrasts(fit, type)
     return(tryCatch(
       clubSandwich::vcovCR(
-        fit,
+        .lmer_offset_in_response(fit),
         type = type,
         cluster = .cluster_on_positive_rows(cluster, fit)
       ),
@@ -886,6 +895,32 @@ compute_model_vcov <- function(
     ),
     class = "spicy_unsupported_vcov"
   )
+}
+
+# The residuals of an ivreg fit with an offset. AER's ivreg() takes them as
+# y - X b and leaves the offset out (AER 1.2-17, 2026-12-27), ivreg's as
+# y - X b - offset: the second, whichever package fitted.
+.ivreg_offset_residuals <- function(fit) {
+  X <- stats::model.matrix(fit, component = "regressors")
+  b <- fit$coefficients
+  ok <- !is.na(b)
+  y <- fit$fitted.values + fit$residuals
+  fit$residuals <- y - drop(X[, ok, drop = FALSE] %*% b[ok]) - fit$offset
+  fit
+}
+
+# An lmer fit with an offset, for clubSandwich, whose residuals are
+# y - X b (0.7.1, 2026-12-27): the offset is taken off the response, which
+# leaves the estimates and the model variance as they are. `resp` is a
+# reference object, copied so that the user's fit is not changed.
+.lmer_offset_in_response <- function(fit) {
+  off <- if (inherits(fit, "lmerMod")) .fit_cond_offset(fit)
+  if (!is.null(off)) {
+    resp <- fit@resp$copy()
+    resp$y <- resp$y - off
+    fit@resp <- resp
+  }
+  fit
 }
 
 # Internal: nonparametric / cluster bootstrap variance-covariance
@@ -2302,7 +2337,9 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
 #     where the expanded data give 0.17 to 0.92 (sandwich 3.1-3, nnet
 #     7.3-20, 2026-12-18). The scores are weighted here
 #     (.multinom_weighted_estfun()), and D M D is the variance of the
-#     expanded data, as for the polr above.
+#     expanded data, as for the polr above;
+#   * a polr or a clm with an offset, whose scores are formed here
+#     (.cumulative_offset_estfun()).
 # NULL for any other fit, which takes vcovCL().
 .weighted_cluster_vcov <- function(fit, cluster) {
   zw <- .zero_weight_rows(fit)
@@ -2320,12 +2357,16 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
         keep
       ))
     }
-    if (!inherits(fit, "polr")) {
+    offset <- .cumulative_has_offset(fit)
+    if (!inherits(fit, "polr") && !offset) {
       return(NULL)
     }
     n_rows <- NROW(fit$fitted.values)
     n_w <- suppressWarnings(tryCatch(stats::nobs(fit), error = function(e) NA))
-    if (!is.finite(n_w) || n_rows == 0L || abs(n_w - n_rows) < 1e-8 * n_rows) {
+    whole <- !is.finite(n_w) ||
+      n_rows == 0L ||
+      abs(n_w - n_rows) < 1e-8 * n_rows
+    if (whole && !offset) {
       return(NULL)
     }
     keep <- rep.int(TRUE, length(cluster))
@@ -2342,6 +2383,8 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
   }
   ef <- if (inherits(fit, "multinom")) {
     .multinom_weighted_estfun(fit)
+  } else if (.cumulative_has_offset(fit)) {
+    .cumulative_offset_estfun(fit)
   } else {
     sandwich::estfun(fit)
   }
@@ -2359,6 +2402,43 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
     d <- d[nm, nm, drop = FALSE]
   }
   d %*% (g / (g - 1) * crossprod(u)) %*% d
+}
+
+# The scores of a polr or a clm with an offset. sandwich's estfun() methods
+# take X beta as the linear predictor and leave the offset out: the scores
+# do not sum to 0, and the CR1 standard error of a slope was 1.04 (cloglog)
+# to 4.1 (probit) times that of the sandwich written by hand (600 rows, 40
+# clusters, an offset uniform on 0 to 3; sandwich 3.1-3, 2026-12-27). Same
+# formulas here, on X beta + offset.
+.cumulative_has_offset <- function(fit) {
+  inherits(fit, c("polr", "clm")) &&
+    !is.null(stats::model.offset(stats::model.frame(fit)))
+}
+
+.cumulative_offset_estfun <- function(fit) {
+  # Its dimnames and column order, and its error for the links and the
+  # thresholds it does not take.
+  ef <- sandwich::estfun(fit)
+  clm <- inherits(fit, "clm")
+  mf <- stats::model.frame(fit)
+  X <- stats::model.matrix(fit)
+  X <- (if (clm) X$X else X)[, -1L, drop = FALSE]
+  zeta <- if (clm) fit$alpha else fit$zeta
+  link <- if (clm) fit$link else sub("logistic", "logit", fit$method)
+  y <- as.integer(stats::model.response(mf))
+  i <- seq_along(y)
+  p <- if (clm) fit$fitted.values else fit$fitted.values[cbind(i, y)]
+  w <- (stats::model.weights(mf) %||% 1) / p
+  beta <- if (clm) fit$beta else fit$coefficients
+  eta <- drop(X %*% as.numeric(beta)) + stats::model.offset(mf)
+  dens <- cbind(0, stats::make.link(link)$mu.eta(outer(-eta, zeta, `+`)), 0)
+  above <- w * dens[cbind(i, y + 1L)]
+  below <- w * dens[cbind(i, y)]
+  j <- seq_along(zeta)
+  s_zeta <- above * outer(y, j, `==`) - below * outer(y - 1L, j, `==`)
+  s_beta <- (below - above) * X
+  ef[] <- if (clm) cbind(s_zeta, s_beta) else cbind(s_beta, s_zeta)
+  ef
 }
 
 # The scores of a multinom, each row weighted by its case weight.
@@ -2586,6 +2666,20 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
     full <- cluster[rep.int(1L, length(cluster) + length(omit))]
     full[-as.integer(omit)] <- cluster
     cluster <- full
+  }
+  # The scores of an lrm are taken at its linear predictors, which rms
+  # stores without the offset (rms 8.3.0, 2026-12-27: they did not sum to
+  # 0, and the standard error of an intercept was twice that of the glm).
+  if (inherits(fit, "lrm") && !is.null(attr(fit$terms, "offset"))) {
+    lp <- fit$linear.predictors
+    fit$linear.predictors <- tryCatch(
+      {
+        off <- stats::model.offset(stats::model.frame(fit))
+        stopifnot(length(off) == length(lp))
+        lp + off
+      },
+      error = function(e) .abort_vcov_failed("CR0", e, "stats::model.frame()")
+    )
   }
   V <- as.matrix(rms::robcov(fit, cluster = cluster)$var)
   nm <- .rms_normalise_names(names(stats::coef(fit)))
