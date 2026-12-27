@@ -288,7 +288,15 @@ extract_ame_rows <- function(
     .warn_ame_data_check(fit, why)
     return(empty_coefs_long())
   }
+  # vcov() of an lm is NA for an aliased coefficient, which gave NA to the
+  # SE of every AME.
+  if (anyNA(diag(vc))) {
+    vc <- vc[!is.na(diag(vc)), !is.na(diag(vc)), drop = FALSE]
+  }
   newdata <- .ame_drop_empty_levels(fit, md)
+  offset_in <- .ame_offset_in_data(fit, newdata %||% md)
+  fit <- offset_in$fit %||% fit
+  newdata <- offset_in$data %||% newdata
   # The rows of zero weight are not observations of the model
   # (.ame_positive_data()).
   newdata <- .ame_positive_data(fit, newdata %||% md) %||% newdata
@@ -433,6 +441,9 @@ extract_ame_satterthwaite <- function(
   # Stack contrasts into a matrix and pass once to linear_contrast()
   contrast_mat <- do.call(rbind, lapply(contrast_set, `[[`, "vector"))
   rownames(contrast_mat) <- vapply(contrast_set, `[[`, character(1), "term_id")
+  # A predictor that moves an aliased coefficient alone has no AME.
+  known <- contrast_mat[, !is.na(stats::coef(fit)), drop = FALSE]
+  lost <- rowSums(known != 0) == 0
 
   # `clubSandwich::linear_contrast()` returns one row of inference
   # per contrast row. Output columns: Coef, Est, SE, df, CI_L, CI_U
@@ -446,10 +457,12 @@ extract_ame_satterthwaite <- function(
     fit,
     vcov = vcov_type,
     cluster = .cluster_on_positive_rows(cluster, fit),
-    contrasts = contrast_mat,
+    contrasts = known,
     test = test,
     level = ci_level
   )
+
+  test_result[lost, c("Est", "SE", "df", "CI_L", "CI_U")] <- NA_real_
 
   # Build long-format rows. We compute t and p from Est/SE/df.
   factor_meta <- detect_factor_term_meta(fit)
@@ -1437,8 +1450,8 @@ extract_ame_glm <- function(
 
 
 # The variables of a fit that appear only inside offset() or strata()
-# terms, in any of its formulas (conditional, zero-inflation, dispersion,
-# ...). Neither has a fitted effect: strata() sets one scale (survreg) or
+# terms, or in no term, in any of its formulas (conditional,
+# zero-inflation, dispersion, ...). Neither has a fitted effect: strata() sets one scale (survreg) or
 # one baseline (coxph) per stratum.
 .offset_only_vars <- function(fit) {
   fo <- tryCatch(
@@ -1464,8 +1477,13 @@ extract_ame_glm <- function(
       },
       logical(1)
     )
-    i <- c(attr(tt, "offset"), which(is_strata))
-    keep <- setdiff(seq_along(v), c(i, attr(tt, "response")))
+    # Nor has a variable whose term was taken out (`x + z - z`).
+    used <- if (length(labels(tt))) which(rowSums(attr(tt, "factors")) > 0)
+    i <- setdiff(
+      seq_along(v),
+      c(setdiff(used, which(is_strata)), attr(tt, "response"))
+    )
+    keep <- setdiff(used, which(is_strata))
     off <- c(off, all.vars(as.call(c(quote(list), v[i]))))
     rest <- c(rest, all.vars(as.call(c(quote(list), v[keep]))))
   }
@@ -2341,9 +2359,15 @@ extract_ame_glm <- function(
   ) {
     return(NULL)
   }
-  # predict() of lme4 leaves an `offset =` argument out of a prediction
-  # on data, not an offset() term of the formula.
-  if (inherits(model, "merMod") && !is.null(model@call$offset)) {
+  # predict() of lme4 and of mgcv leaves an `offset =` argument out of a
+  # prediction on data, not an offset() term of the formula. Under the
+  # identity link of a gam, the offset does not count in a slope.
+  if (
+    (inherits(model, "merMod") && !is.null(model@call$offset)) ||
+      (inherits(model, "gam") &&
+        !is.null(model$call$offset) &&
+        !identical(stats::family(model)$link, "identity"))
+  ) {
     return(structure(
       paste0(
         "its offset, given as the `offset` argument, is left out of ",
@@ -2734,6 +2758,27 @@ extract_ame_glm <- function(
   }
   (fun %in% c(.ONE_TO_ONE, "(", "+", "-", "*", "/") && given(1L)) ||
     (fun %in% c("+", "-", "*") && length(args) == 2L && given(2L))
+}
+
+# The fit and its data with the `offset =` argument as a column, read off
+# the model frame. predict() evaluates the argument again, and recycled a
+# vector kept outside the data over the rows of the fit (`subset`, missing
+# values). NULL when the argument reads the data alone, or when the fit
+# does not hold it.
+.ame_offset_in_data <- function(fit, data) {
+  arg <- if (is.list(fit)) fit$call$offset
+  vars <- all.vars(arg)
+  if (is.null(arg) || (length(vars) && all(vars %in% names(data)))) {
+    return(NULL)
+  }
+  mf <- tryCatch(stats::model.frame(fit), error = function(e) NULL)
+  if (is.null(mf[["(offset)"]]) || !identical(nrow(mf), nrow(data))) {
+    return(NULL)
+  }
+  data$.spicy_offset <- mf[["(offset)"]]
+  fit$call$offset <- quote(.spicy_offset)
+  fit$model <- fit$model %||% mf
+  list(fit = fit, data = data)
 }
 
 # Why no AME is taken when a predictor or an offset of the formula is a
@@ -3188,6 +3233,9 @@ extract_ame_glm <- function(
       }
       newdata <- .ame_drop_empty_levels(fit_ame, md) %||% newdata
     }
+    offset_in <- .ame_offset_in_data(fit_ame, newdata %||% md)
+    fit_ame <- offset_in$fit %||% fit_ame
+    newdata <- offset_in$data %||% newdata
     # The predictions the AME rests on must reproduce the fit
     # (.ame_prediction_check()).
     if (.ame_guarded(fit)) {
@@ -3224,7 +3272,6 @@ extract_ame_glm <- function(
     step_data <- newdata %||% if (is.null(design_in)) md
     # The parts of the marginal prediction, with the joint covariance of
     # the fixed effects and the variance parameters (`vc` when robust).
-    re_parts <- if (identical(ame_re, "marginal")) .ame_re_parts(fit, vc)
     do_slopes <- function(vcarg) {
       args <- list(
         newdata = newdata,
@@ -3293,6 +3340,14 @@ extract_ame_glm <- function(
         class = "spicy_fallback"
       )
       NULL
+    }
+    re_parts <- NULL
+    # predict() fails on a glmmTMB fit whose `offset =` is outside the data.
+    if (identical(ame_re, "marginal")) {
+      re_parts <- tryCatch(.ame_re_parts(fit, vc), simpleError = fail_warn)
+      if (is.null(re_parts)) {
+        return(NULL)
+      }
     }
     ame_table <- tryCatch(
       if (inherits(fit, "glmmTMB") && !is.null(vc) && !ame_re %in% "marginal") {
