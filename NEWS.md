@@ -336,6 +336,13 @@ effects.
   the "Thresholds" block, named and signed `"3|4"`, and its AME are
   effects on the probability of each category.
 
+* The non-proportional effects of a `clm()` model (`nominal`) have the
+  sign of its other coefficients: a positive one makes the higher
+  categories more likely. They are the opposite of the coefficients of
+  `summary()`, their confidence bounds swap, and their odds ratios are
+  the inverse of those of 0.14.1. Standard errors, p-values, thresholds,
+  and marginal effects do not change.
+
 * The rows of a fixest model are named as those of `lm()` and `ivreg()`:
   `education`, not `fit_education`, for the endogenous regressor of an
   IV model. A logical predictor gets its header and its reference row,
@@ -1585,8 +1592,9 @@ output may still change.
   Both said partial proportional odds.
 
 * The note of a `clm()` model with `nominal` terms says how to read its
-  non-proportional effects: they act on the thresholds, and a positive
-  one makes the lower categories more likely.
+  non-proportional effects: a positive one makes the higher categories
+  more likely or, with structured thresholds, lowers a threshold or
+  narrows a spacing.
 
 * Under `ci_method = "profile"`, the note of an ordinal model names the
   rows that keep a Wald interval: the thresholds, and the
