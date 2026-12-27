@@ -444,7 +444,10 @@ align_frames <- function(
     coefs_long$factor_level,
     coefs_long$term
   )
-  factor_refs <- coefs_long[
+  # Named as every model names them: a row of a multinomial model beside
+  # another model ("b: Men") has the reference of all its categories, "Men".
+  bare <- .reg_bare_outcome_rows(coefs_long, c("term", "factor_level"))
+  factor_refs <- bare[
     coefs_long$is_reference &
       !is.na(coefs_long$factor_term) &
       !coefs_long$factor_level %in% c(NA, ""),
@@ -507,7 +510,7 @@ align_frames <- function(
   # rows stay in every style, where the cell of each model says which
   # level is its own (`.reg_term_meta()`).
   ref_mixed <- .reg_ref_mixed_factors(
-    coefs_long$term,
+    .reg_bare_outcome_rows(coefs_long, "term")$term,
     coefs_long$is_reference,
     coefs_long$factor
   )

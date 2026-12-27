@@ -340,3 +340,37 @@ test_that("the design check passes the fits nnet reads back as they were fitted"
     )
   }
 })
+
+# ---- Beside another model --------------------------------------------------
+
+# The first column of a multinom() beside a binary model.
+mn_beside <- function(..., ref = levels(sochealth$sex)[1L]) {
+  d <- sochealth
+  d$edu <- factor(d$education, ordered = FALSE)
+  d$smoker <- as.integer(d$smoking == "Yes")
+  m <- nnet::multinom(edu ~ sex + age, data = d, trace = FALSE)
+  other <- transform(d, sex = stats::relevel(sex, ref))
+  g <- stats::glm(smoker ~ sex + age, data = other, family = stats::binomial)
+  table_regression(list(m, g), ...)$Variable
+}
+
+test_that("the reference of a multinom header names the level alone", {
+  skip_on_cran()
+  skip_if_not_installed("nnet")
+  rows <- mn_beside(reference_style = "annotation")
+  expect_true("sex: [ref: Female]" %in% trimws(rows))
+  expect_length(grep("ref", rows, fixed = TRUE), 1L)
+  expect_true(all(
+    c("Upper secondary: Male", "Tertiary: Male", "Male") %in% trimws(rows)
+  ))
+  # The level has the label of its coefficient.
+  rows <- mn_beside(
+    reference_style = "annotation",
+    labels = c(sexFemale = "Women")
+  )
+  expect_true("sex: [ref: Women]" %in% trimws(rows))
+  # Two references: each cell says its own, the header none.
+  rows <- mn_beside(reference_style = "annotation", ref = "Male")
+  expect_true("sex:" %in% trimws(rows))
+  expect_false(any(grepl("[ref: ", rows, fixed = TRUE)))
+})
