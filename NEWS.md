@@ -713,8 +713,10 @@ output may still change.
   categories a positive coefficient makes more likely,
   `ci_method = "profile"` gives profile-likelihood intervals, and
   `nested = TRUE` compares models by likelihood ratio. A `VGAM::vgam()`
-  model with `sm.os()` or `sm.ps()` terms is supported as well. Robust
-  variances, AME, and standardized coefficients are refused.
+  model with `sm.os()` or `sm.ps()` terms is supported as well. The
+  families with the table of their model have the AME, one per category
+  for an ordinal or multinomial one. Robust variances and standardized
+  coefficients are refused.
 
 * `table_regression()` gains `partial_type`: `"III"` tests each term
   with every other term in the model, interactions included. The default
@@ -765,7 +767,8 @@ output may still change.
   `nbinom1`). `"theta"`, `"alpha"`, and `"phi"` cover more classes.
 
 * `vcov` accepts `"HC0"`, `"HC1"`, `"CR0"` to `"CR3"`, and `"CR1S"` for
-  `ivreg()` models, and `"CR1"` for glmmTMB and `tobit()` models.
+  `ivreg()` models, `"HC2"` to `"HC5"` for those fitted by
+  `ivreg::ivreg()`, and `"CR1"` for glmmTMB and `tobit()` models.
 
 * A `gam()` or `bam()` model shows its smooth terms in a
   "Smooth terms (edf)" block, a `betareg()` model its precision submodel
@@ -1347,6 +1350,10 @@ output may still change.
   `multinom()`, `zeroinfl()`, and `hurdle()` models. The unused levels
   of a factor `cluster` made their standard errors slightly too small.
 
+* The cluster-robust standard errors of a `polr()`, `clm()`, `lrm()`, or
+  `lmer()` model with an offset count the offset. They left it out and
+  were wrong.
+
 * `"sigma"` of a `glm()` or a fixest GLM is the square root of the
   dispersion, not the dispersion. It is blank where a model has no
   residual scale: `glm.nb()`, `glmer.nb()`, mgcv `nb()` and `betar()`,
@@ -1515,6 +1522,9 @@ output may still change.
   design and an ordered factor by their labels, as the rows do. `labels`
   and `note_labels` no longer warn for a name that only the note shows.
 
+* The note says that the AME of a zero-truncated count model are
+  computed on the mean of the positive counts.
+
 * `tidy()` gives the standardized rows the `test_type` of their
   coefficient. It was `NA`.
 
@@ -1602,6 +1612,9 @@ output may still change.
   more likely or, with structured thresholds, lowers a threshold or
   narrows a spacing.
 
+* `exponentiate = TRUE` is accepted for a cloglog `clm()` model with
+  `nominal` terms. It was refused.
+
 * Under `ci_method = "profile"`, the note of an ordinal model names the
   rows that keep a Wald interval: the thresholds, and the
   non-proportional and scale effects of a `clm()` model. When
@@ -1681,8 +1694,9 @@ output may still change.
 * An `AER::ivreg()` model with an aliased coefficient shows it as
   dropped. The table stopped with an error.
 
-* An `ivreg()` model without instruments is titled a linear regression.
-  It was titled two-stage least squares.
+* An `ivreg()` model without instruments is titled a linear regression
+  and has its AME. It was titled two-stage least squares, and its AME
+  cells were empty.
 
 * The console draws the rules of a table whose rows were cut, as
   `tbl[2:5, ]`, above the rows they opened. A rule could fall inside a
