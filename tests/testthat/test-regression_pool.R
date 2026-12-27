@@ -3,7 +3,7 @@
 
 skip_pool <- function() {
   skip_on_cran()
-  for (p in c("mice", "broom", "MASS", "nnet", "survival")) {
+  for (p in c("mice", "broom", "MASS", "ordinal", "nnet", "survival")) {
     skip_if_not_installed(p)
   }
 }

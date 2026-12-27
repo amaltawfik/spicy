@@ -43,6 +43,7 @@ pool_calls <- function() {
     glm = quote(glm(z ~ x + g, family = binomial)),
     negbin = quote(MASS::glm.nb(count ~ x + g)),
     polr = quote(MASS::polr(o ~ x + g, Hess = TRUE)),
+    clm = quote(ordinal::clm(o ~ x + g)),
     multinom = quote(nnet::multinom(o ~ x + g, trace = FALSE, reltol = 1e-12)),
     coxph = quote(survival::coxph(survival::Surv(time, event) ~ x + g))
   )

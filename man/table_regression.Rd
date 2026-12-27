@@ -1007,15 +1007,16 @@ estimates. Pass what \code{with()} returns: a \code{mira} object of mice,
 beside other models in a list. For any other list of fits, one per data
 set, use \code{mice::as.mira()}. The result of \code{mice::pool()} is refused, as
 it no longer holds the fits. The classes pooled are \code{lm}, \code{glm},
-\code{MASS::glm.nb}, \code{MASS::polr}, \code{nnet::multinom}, \code{survival::coxph},
-\code{lme4::lmer}, \code{lmerTest::lmer} and \code{lme4::glmer}. Another class is
-refused.
+\code{MASS::glm.nb}, \code{MASS::polr}, \code{ordinal::clm}, \code{nnet::multinom},
+\code{survival::coxph}, \code{lme4::lmer}, \code{lmerTest::lmer} and \code{lme4::glmer}.
+Another class is refused.
 
-The coefficients, the cut-points, the average marginal effects, the
-standardized coefficients and the survival estimands of a \code{coxph} are
-computed in each data set and combined by Rubin's rules (Rubin 1987),
-and so are their standard errors, robust ones included. \code{standardized}
-scales each data set by its own standard deviations. The horizon of
+The coefficients, the cut-points, the non-proportional and scale effects
+of a \code{clm}, the average marginal effects, the standardized coefficients
+and the survival estimands of a \code{coxph} are computed in each data set and
+combined by Rubin's rules (Rubin 1987), and so are their standard errors,
+robust ones included. \code{standardized} scales each data set by its own
+standard deviations. The horizon of
 \code{"rmst"} must be one number: \code{tau = "minmax"} is refused when it gives
 another time from one data set to another. With \code{cluster}
 as a formula or a column name, the clusters are read in each data set.
@@ -1024,7 +1025,9 @@ of Barnard & Rubin (1999). They start from the complete-data df, those
 of the ordinary table of the same model: infinite where that table
 tests on z, which gives the df of Rubin (1987). \code{mice::pool()} starts
 from the residual df for every class: \code{df = "residual"} gives its
-results. Two classes need them as a number: a \code{coxph}, for which they are
+results, but for a \code{clm} with a predictor both in its formula and in
+\verb{scale =}, whose two effects \code{mice::pool()} averages as one. Two classes
+need them as a number: a \code{coxph}, for which they are
 the events less the coefficients, and a mixed model, from which it also
 subtracts the variance parameters. \code{exponentiate = TRUE} applies to the
 pooled coefficient and its interval.
@@ -1037,7 +1040,9 @@ are finite. With finite df and \code{k (m - 1)} at most 4, for \code{k}
 coefficients and \code{m} data sets, they are \code{(k + 1) / 2} times the
 Barnard-Rubin df, never above the complete-data df. A term of one
 coefficient has the test of that coefficient. The cell is empty, and
-the note says so, when the complete-data df are too few.
+the note says so, when the complete-data df are too few. A term of
+\verb{nominal =} in a \code{clm} has one effect per cut-point: its cell is empty,
+and \code{nested = TRUE} tests it against the model without it.
 
 \code{nested = TRUE} tests the coefficients each model adds to the previous
 one with the same D1 statistic, whatever the class: an F-change for an
@@ -1045,7 +1050,9 @@ one with the same D1 statistic, whatever the class: an F-change for an
 others. The changes of \eqn{R^2}{R^2}, adjusted \eqn{R^2}{R^2} and
 \eqn{f^2}{f^2} are those of the pooled \eqn{R^2}{R^2}. Both models must be
 fitted on the same imputed data sets, and the second must hold every
-coefficient of the first. Otherwise the statistics are empty and a
+coefficient of the first. A \code{clm} that moves a predictor of the first
+to \verb{nominal =} holds it too, and the test is that its effect is the same
+at every cut-point. Otherwise the statistics are empty and a
 warning gives the reason. The changes of AIC, BIC and deviance are refused.
 
 The \eqn{R^2}{R^2} of an \code{lm} is standardized before pooling (van Ginkel
@@ -1062,9 +1069,10 @@ pseudo-\eqn{R^2}{R^2} are not shown: no accepted rule combines them.
 \code{tidy()} gives it with the other quantities of Rubin's rules.
 
 The fits must estimate the same parameters. The table is refused when a
-level of a factor, or its reference level, is not in every data set, and
-when the columns of a term are computed from an imputed variable, as
-those of \code{poly(x, 2)}, \code{splines::ns(x, 3)}, \code{scale(x)} or
+level of a factor, or its reference level, is not in every data set,
+when the link, the thresholds, \verb{nominal =} or \verb{scale =} of a \code{clm}
+differ, and when the columns of a term are computed from an imputed
+variable, as those of \code{poly(x, 2)}, \code{splines::ns(x, 3)}, \code{scale(x)} or
 \code{I(x - mean(x))}. Use raw polynomials, fixed knots, or a fixed center and
 scale. The last form is not detected when the data of the fits are no
 longer found. A bootstrap or jackknife \code{vcov} is not available for these

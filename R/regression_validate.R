@@ -2799,9 +2799,10 @@ absorbs_fixed_effects <- function(model) {
     character(1)
   )
   pooled <- rep_len(pooled, length(models))[owner]
+  clm <- vapply(eff_models, inherits, logical(1), "clm")
   kr <- rep_len(unlist(vcov), length(models))[owner] %in% .KR_VCOV
   list(
-    carries_f = disp | lm_fit | (chi2 & (pooled | kr)),
+    carries_f = disp | lm_fit | (chi2 & (pooled | kr)) | (clm & pooled),
     carries_chi2 = chi2 & !pooled,
     lm = lm_fit,
     bias_reduced = vapply(eff_models, .is_bias_reduced, logical(1)),
@@ -2930,6 +2931,7 @@ absorbs_fixed_effects <- function(model) {
   show_columns,
   partial_type,
   panel = NULL,
+  pooled = FALSE,
   call = rlang::caller_env()
 ) {
   if (
@@ -2939,7 +2941,7 @@ absorbs_fixed_effects <- function(model) {
     return(invisible(NULL))
   }
   eff_models <- .unwrap_screen_bundles(models)
-  facts <- .term_test_facts(models, eff_models)
+  facts <- .term_test_facts(models, eff_models, pooled)
   tested <- facts$carries_f | facts$carries_chi2
   label <- facts$label
   if (!is.null(panel$name)) {
@@ -3063,7 +3065,7 @@ absorbs_fixed_effects <- function(model) {
     td <- .type3_terms_data(fit)
     x_fit <- stats::model.matrix(td$terms, td$data, contrasts.arg = ctr)
   } else {
-    x_fit <- stats::model.matrix(fit)
+    x_fit <- .location_design(fit)
     ctr <- fit$contrasts
   }
   short <- vapply(

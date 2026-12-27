@@ -85,7 +85,11 @@
   })
   for (f in fits) {
     if (!is.null(f)) {
+      if (inherits(f[[1L]], c("polr", "clm"))) {
+        lapply(f, .refuse_no_model_frame)
+      }
       .mi_check_outcome(f, call)
+      .mi_check_clm(f, call)
       .mi_check_bases(f, call)
     }
   }
@@ -153,17 +157,50 @@
   }
 }
 
+# What the terms `trm` of a formula say, their environment left out.
+.mi_written <- function(trm) {
+  attributes(trm)[c("variables", "term.labels", "intercept", "offset")]
+}
+
+# The parts of a clm its location formula does not show. Their rows have no
+# reference level: the levels of their factors are compared here.
+.mi_check_clm <- function(fits, call) {
+  if (!inherits(fits[[1L]], "clm")) {
+    return(invisible(NULL))
+  }
+  differs <- function(read) length(unique(lapply(fits, read))) > 1L
+  parts <- list(
+    "threshold structure" = function(f) f$threshold,
+    "order of the outcome levels" = function(f) f$y.levels,
+    "`nominal` formula" = function(f) .mi_written(f$nom.terms),
+    "`scale` formula" = function(f) .mi_written(f$S.terms)
+  )
+  for (p in names(parts)) {
+    if (differs(parts[[p]])) {
+      .mi_abort_not_one(p, call)
+    }
+  }
+  if (differs(function(f) f[c("nom.xlevels", "S.xlevels")])) {
+    .mi_abort_mismatch(
+      "The levels of a factor of `nominal` or `scale` are not the same in every imputed data set.",
+      "Its coefficients then compare other groups from one data set to another, and they cannot be pooled.",
+      "Give the factor the same levels, in the same order, in every data set.",
+      call
+    )
+  }
+}
+
 # A term whose columns are computed from the data (`poly()`, `ns()`, `bs()`,
 # `scale()`) has the coefficients of another basis in each data set when its
 # variable is imputed. The `predvars` of the terms hold the basis of each
 # fit: knots, centers, coefficients of the polynomials.
 .mi_check_bases <- function(fits, call) {
   trm <- lapply(fits, function(f) {
-    if (isS4(f)) attr(stats::model.frame(f), "terms") else stats::terms(f)
+    # The frame of a clm has the terms of its three formulas.
+    whole <- isS4(f) || inherits(f, "clm")
+    if (whole) attr(stats::model.frame(f), "terms") else stats::terms(f)
   })
-  written <- lapply(trm, function(t) {
-    attributes(t)[c("variables", "term.labels", "intercept", "offset")]
-  })
+  written <- lapply(trm, .mi_written)
   if (length(unique(written)) > 1L) {
     .mi_abort_not_one("formula", call)
   }
@@ -299,14 +336,19 @@
       NULL
     )
   }
-  # A coefficient a fit could not estimate (an aliased column) in some data
-  # sets only.
+  .mi_check_estimated(coefs)
+  coefs
+}
+
+# A coefficient a fit could not estimate (an aliased column) in some data
+# sets only; `coefs`, the matched rows of each.
+.mi_check_estimated <- function(coefs) {
   est <- vapply(coefs, function(co) co$estimate, numeric(nrow(coefs[[1L]])))
-  gone <- is.na(matrix(est, ncol = length(frames)))
+  gone <- is.na(matrix(est, ncol = length(coefs)))
   part <- which(
     coefs[[1L]]$estimate_type == "B" &
       rowSums(gone) > 0 &
-      rowSums(gone) < length(frames)
+      rowSums(gone) < length(coefs)
   )
   if (length(part)) {
     .mi_abort_mismatch(
@@ -320,7 +362,6 @@
       NULL
     )
   }
-  coefs
 }
 
 # ---- Rubin's rules ---------------------------------------------------------
@@ -368,8 +409,10 @@
   between <- apply(q, 1L, stats::var)
   total <- within + (1 + 1 / m) * between
   lambda <- (1 + 1 / m) * between / total
-  df_com <- ifelse(out$test_type %in% "t", rowMeans(get("df")), Inf)
-  df <- .mi_df(m, lambda, df_com)
+  df_com <- rowMeans(get("df"))
+  df_com[!out$test_type %in% "t"] <- Inf
+  # A logical for a model without coefficients, `y ~ 1`.
+  df <- as.numeric(.mi_df(m, lambda, df_com))
   # Without an estimate or a standard error there is no test.
   off <- !is.finite(total) | !is.finite(rowMeans(q)) | total <= 0
   est <- rowMeans(q)
@@ -467,7 +510,23 @@
     stats::vcov(fit)
   }
   b <- b[!is.na(b)]
+  if (inherits(fit, "clm")) {
+    # Two parts of a clm can give one name to their coefficients.
+    dimnames(V) <- list(names(b), names(b))
+  }
   list(b = b, V = as.matrix(V)[names(b), names(b), drop = FALSE])
+}
+
+# The hypothesis `L` on the coefficients `nm`: 0 for those it leaves out, and
+# without the intercept of a design whose model has none.
+.mi_widen <- function(L, nm) {
+  if (is.null(L)) {
+    return(NULL)
+  }
+  out <- matrix(0, nrow(L), length(nm), dimnames = list(NULL, nm))
+  on <- intersect(colnames(L), nm)
+  out[, on] <- L[, on]
+  out
 }
 
 # The hypothesis of the term `k` of `fit`, on its coefficients: that of
@@ -477,7 +536,7 @@
   type <- .partial_type_in_force()
   if (!inherits(fit, "merMod")) {
     label <- attr(stats::terms(fit), "term.labels")[k]
-    return(.term_wald_test(fit, label, V, type)$L[, names(b), drop = FALSE])
+    return(.mi_widen(.term_wald_test(fit, label, V, type)$L, names(b)))
   }
   ref <- .merMod_vcov(fit)
   x <- lme4::getME(fit, "X")
@@ -524,7 +583,12 @@
   }
   tests <- list()
   few <- FALSE
-  for (k in setdiff(unique(asgn), 0L)) {
+  free <- .clm_free_terms(fit)
+  for (term in free) {
+    .warn_partial_undefined("partial F", term, .clm_free_reason, model_id)
+  }
+  # NA for the cut-points of a clm, and its other effects.
+  for (k in setdiff(unique(asgn), c(0L, NA, match(free, labels)))) {
     test <- tryCatch(
       {
         # The mean of singular matrices is not one: each data set must
@@ -571,7 +635,8 @@
 # ---- The change test of a nested pair --------------------------------------
 
 # What makes two fits the same model but for their coefficients: the class,
-# the family and the link, the random part, the strata, the offsets.
+# the family and the link, the thresholds of a clm, the random part, the
+# strata, the offsets.
 .mi_model_key <- function(fit) {
   fam <- tryCatch(stats::family(fit), error = function(e) NULL)
   tl <- attr(stats::terms(fit), "term.labels")
@@ -581,9 +646,10 @@
       sub("ModLmerTest$", "Mod", class(fit)[1L]),
       sub("[(].*", "", fam$family %||% ""),
       fam$link %||% "",
-      # The link of a polr, the ties of a coxph.
-      if (!isS4(fit)) fit$method
+      # The link of a polr or a clm, the ties of a coxph.
+      if (!isS4(fit)) fit$method %||% fit$link
     ),
+    thresholds = if (inherits(fit, "clm")) fit$threshold,
     random = if (isS4(fit)) lme4::getME(fit, "cnms"),
     strata = grep("^(survival::)?strata\\(", tl, value = TRUE),
     offset = grep("^\\(?offset\\(?", names(mf), value = TRUE)
@@ -610,6 +676,7 @@
   b <- .mi_model_key(curr[[1L]])
   parts <- c(
     kind = "class, family or link",
+    thresholds = "threshold structure",
     random = "random effects",
     strata = "strata",
     offset = "offset"
@@ -631,10 +698,8 @@
       ))
     }
   }
-  lost <- setdiff(
-    names(nested_wald_coefs(prev[[1L]])),
-    names(nested_wald_coefs(curr[[1L]]))
-  )
+  lost <- setdiff(.mi_coef_names(prev[[1L]]), .mi_coef_names(curr[[1L]]))
+  lost <- setdiff(lost, names(.clm_freed(lost, curr[[1L]])))
   if (length(lost)) {
     return(structure(
       sprintf(
@@ -647,6 +712,13 @@
   NULL
 }
 
+# The names of the coefficients of a fit, without those a clm leaves
+# undetermined: an effect given in its formula and in `nominal` too.
+.mi_coef_names <- function(fit) {
+  b <- nested_wald_coefs(fit)
+  names(if (inherits(fit, "clm")) b[!is.na(b)] else b)
+}
+
 # The D1 test of the coefficients the model `curr` adds to `prev`, or the
 # reason why there is none. The complete-data df are those of the
 # coefficients in `frame`, the pooled frame of `curr`; the residual df for
@@ -657,15 +729,22 @@
     .mi_moments(f, vcov, resolve_cluster(cluster, f))
   })
   b <- names(mom[[1L]]$b)
-  added <- setdiff(b, names(nested_wald_coefs(prev[[1L]])))
+  was <- .mi_coef_names(prev[[1L]])
+  freed <- .clm_freed(setdiff(was, b), curr[[1L]])
+  added <- setdiff(b, c(was, unlist(lapply(freed, colnames))))
+  L <- rbind(
+    diag(length(b))[match(added, b), , drop = FALSE],
+    do.call(rbind, lapply(freed, .mi_widen, b))
+  )
   if (classical_lm) {
     df_com <- mean(vapply(curr, stats::df.residual, 1))
   } else {
     rows <- frame$coefs[frame$coefs$estimate_type == "B", ]
-    if (length(added) == 1L && added %in% rows$term) {
+    if (nrow(L) == 1L && all(added %in% rows$term)) {
       rows <- rows[rows$term == added, ]
     }
-    df_com <- tryCatch(.mi_one_df_com(rows$df_com), error = function(e) NULL)
+    df_com <- c(rows$df_com, frame$info$extras$thresholds$df_com)
+    df_com <- tryCatch(.mi_one_df_com(df_com), error = function(e) NULL)
     if (is.null(df_com)) {
       return(structure(
         "The pooled Wald test needs one number of complete-data df, and the tests of the added coefficients have one each.",
@@ -678,8 +757,8 @@
   full <- vapply(
     mom,
     function(x) {
-      V <- x$V[added, added, drop = FALSE]
-      all(is.finite(V)) && qr(V)$rank == length(added)
+      V <- L %*% x$V %*% t(L)
+      all(is.finite(V)) && qr(V)$rank == nrow(L)
     },
     NA
   )
@@ -689,7 +768,7 @@
       hint = "Use another `vcov`, or add fewer coefficients from one model to the next."
     ))
   }
-  test <- .mi_d1(diag(length(b))[match(added, b), , drop = FALSE], mom, df_com)
+  test <- .mi_d1(L, mom, df_com)
   if (is.na(test$w)) {
     return("The complete-data df are too few for the pooled Wald test.")
   }
@@ -805,7 +884,8 @@
   "cluster_name",
   "no_coefficients",
   "standardized_used",
-  "standardized_outcome"
+  "standardized_outcome",
+  "structured_thresholds"
 )
 
 # The estimates Rubin's rules combine.
@@ -975,6 +1055,11 @@
   thr <- pick(function(f) f$info$extras$thresholds)
   if (NROW(thr[[1L]]) > 0L) {
     extras$thresholds <- .mi_pool_rows(thr, ci_level)
+  }
+  scl <- pick(function(f) f$info$extras$scale_effects)
+  if (NROW(scl[[1L]]) > 0L) {
+    .mi_check_estimated(scl)
+    extras$scale_effects <- .mi_pool_rows(scl, ci_level)
   }
   # A coefficient no data set can estimate: the note of the ordinary table.
   # A mixed model says it of its rows (build_singular_footer_block...()).

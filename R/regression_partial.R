@@ -319,7 +319,7 @@
 # without intercept (coxph) gets one: neither changes the test of a term.
 # NULL when the term has no estimable column or the test fails.
 .term_wald_test <- function(fit, term_label, V, type = "II") {
-  b <- stats::coef(fit)
+  b <- if (inherits(fit, "clm")) fit$beta else stats::coef(fit)
   V <- as.matrix(V)
   # A sandwich of survreg or polr comes without names: its rows are the
   # coefficients, then the scale or the cut-points.
@@ -328,7 +328,7 @@
     dimnames(V) <- list(nm, nm)
   }
   if (identical(type, "III")) {
-    x <- stats::model.matrix(fit)
+    x <- .location_design(fit)
     td <- .type3_terms_data(fit)
     k <- match(term_label, attr(td$terms, "term.labels"))
     # Defensive: .check_partial_type() refuses a fit with an aliased
@@ -446,8 +446,56 @@
     }
     return(asgn)
   }
-  x <- stats::model.matrix(fit)
+  x <- .location_design(fit)
   attr(x, "assign")[match(names(b), colnames(x))]
+}
+
+# The design of the coefficients of a fit, the location part of a clm.
+.location_design <- function(fit) {
+  x <- stats::model.matrix(fit)
+  if (inherits(fit, "clm")) x$X else x
+}
+
+# The terms of a clm without one effect for all its cut-points: those of
+# `nominal`, and those a term of `nominal` interacts with something else.
+.clm_free_terms <- function(fit) {
+  if (!inherits(fit, "clm")) {
+    return(NULL)
+  }
+  nominal <- as.character(attr(fit$nom.terms, "term.labels"))
+  parts <- function(x) strsplit(x, ":", fixed = TRUE)
+  held <- Filter(
+    function(l) {
+      any(vapply(parts(nominal), function(p) all(parts(l)[[1L]] %in% p), NA))
+    },
+    attr(fit$terms, "term.labels")
+  )
+  union(nominal, held)
+}
+
+.clm_free_reason <- paste0(
+  "its effect is not the same at every cut-point. `nested = TRUE` tests it, ",
+  "beside the model without it"
+)
+
+# The effects `lost` of a model that the clm `fit` moves to `nominal`, one
+# list element each: the hypothesis that the effect is the same at every
+# cut-point, on the coefficients of `fit`. None under "symmetric2", whose
+# thresholds cannot all shift alike.
+.clm_freed <- function(lost, fit) {
+  if (!inherits(fit, "clm")) {
+    return(NULL)
+  }
+  jac <- fit$tJac
+  own <- lapply(rlang::set_names(lost), function(v) {
+    paste0(colnames(jac), ".", v)
+  })
+  own <- own[vapply(own, function(x) all(x %in% names(fit$alpha)), NA)]
+  shift <- qr.coef(qr(jac), rep(1, nrow(jac)))
+  same <- t(qr.Q(qr(shift), complete = TRUE)[, -1L, drop = FALSE])
+  if (max(abs(jac %*% shift - 1)) < 1e-8) {
+    lapply(own, function(x) `colnames<-`(same, x))
+  }
 }
 
 # How these warnings name the model `model_id`: by its display name in a

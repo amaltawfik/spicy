@@ -89,15 +89,16 @@
 #' beside other models in a list. For any other list of fits, one per data
 #' set, use `mice::as.mira()`. The result of `mice::pool()` is refused, as
 #' it no longer holds the fits. The classes pooled are `lm`, `glm`,
-#' `MASS::glm.nb`, `MASS::polr`, `nnet::multinom`, `survival::coxph`,
-#' `lme4::lmer`, `lmerTest::lmer` and `lme4::glmer`. Another class is
-#' refused.
+#' `MASS::glm.nb`, `MASS::polr`, `ordinal::clm`, `nnet::multinom`,
+#' `survival::coxph`, `lme4::lmer`, `lmerTest::lmer` and `lme4::glmer`.
+#' Another class is refused.
 #'
-#' The coefficients, the cut-points, the average marginal effects, the
-#' standardized coefficients and the survival estimands of a `coxph` are
-#' computed in each data set and combined by Rubin's rules (Rubin 1987),
-#' and so are their standard errors, robust ones included. `standardized`
-#' scales each data set by its own standard deviations. The horizon of
+#' The coefficients, the cut-points, the non-proportional and scale effects
+#' of a `clm`, the average marginal effects, the standardized coefficients
+#' and the survival estimands of a `coxph` are computed in each data set and
+#' combined by Rubin's rules (Rubin 1987), and so are their standard errors,
+#' robust ones included. `standardized` scales each data set by its own
+#' standard deviations. The horizon of
 #' `"rmst"` must be one number: `tau = "minmax"` is refused when it gives
 #' another time from one data set to another. With `cluster`
 #' as a formula or a column name, the clusters are read in each data set.
@@ -106,7 +107,9 @@
 #' of the ordinary table of the same model: infinite where that table
 #' tests on z, which gives the df of Rubin (1987). `mice::pool()` starts
 #' from the residual df for every class: `df = "residual"` gives its
-#' results. Two classes need them as a number: a `coxph`, for which they are
+#' results, but for a `clm` with a predictor both in its formula and in
+#' `scale =`, whose two effects `mice::pool()` averages as one. Two classes
+#' need them as a number: a `coxph`, for which they are
 #' the events less the coefficients, and a mixed model, from which it also
 #' subtracts the variance parameters. `exponentiate = TRUE` applies to the
 #' pooled coefficient and its interval.
@@ -119,7 +122,9 @@
 #' coefficients and `m` data sets, they are `(k + 1) / 2` times the
 #' Barnard-Rubin df, never above the complete-data df. A term of one
 #' coefficient has the test of that coefficient. The cell is empty, and
-#' the note says so, when the complete-data df are too few.
+#' the note says so, when the complete-data df are too few. A term of
+#' `nominal =` in a `clm` has one effect per cut-point: its cell is empty,
+#' and `nested = TRUE` tests it against the model without it.
 #'
 #' `nested = TRUE` tests the coefficients each model adds to the previous
 #' one with the same D1 statistic, whatever the class: an F-change for an
@@ -127,7 +132,9 @@
 #' others. The changes of \eqn{R^2}{R^2}, adjusted \eqn{R^2}{R^2} and
 #' \eqn{f^2}{f^2} are those of the pooled \eqn{R^2}{R^2}. Both models must be
 #' fitted on the same imputed data sets, and the second must hold every
-#' coefficient of the first. Otherwise the statistics are empty and a
+#' coefficient of the first. A `clm` that moves a predictor of the first
+#' to `nominal =` holds it too, and the test is that its effect is the same
+#' at every cut-point. Otherwise the statistics are empty and a
 #' warning gives the reason. The changes of AIC, BIC and deviance are refused.
 #'
 #' The \eqn{R^2}{R^2} of an `lm` is standardized before pooling (van Ginkel
@@ -144,9 +151,10 @@
 #' `tidy()` gives it with the other quantities of Rubin's rules.
 #'
 #' The fits must estimate the same parameters. The table is refused when a
-#' level of a factor, or its reference level, is not in every data set, and
-#' when the columns of a term are computed from an imputed variable, as
-#' those of `poly(x, 2)`, `splines::ns(x, 3)`, `scale(x)` or
+#' level of a factor, or its reference level, is not in every data set,
+#' when the link, the thresholds, `nominal =` or `scale =` of a `clm`
+#' differ, and when the columns of a term are computed from an imputed
+#' variable, as those of `poly(x, 2)`, `splines::ns(x, 3)`, `scale(x)` or
 #' `I(x - mean(x))`. Use raw polynomials, fixed knots, or a fixed center and
 #' scale. The last form is not detected when the data of the fits are no
 #' longer found. A bootstrap or jackknife `vcov` is not available for these
@@ -3157,7 +3165,7 @@ table_regression <- function(
   # `partial_type = "III"`: a model with an aliased coefficient is refused,
   # and a factor that interacts with a numeric covariate is said to be
   # tested where the covariate is 0.
-  .check_partial_type(models, show_columns, partial_type, panel_req)
+  .check_partial_type(models, show_columns, partial_type, panel_req, mi$pooled)
 
   # Bayesian fits and ci_method. The posterior interval is the only
   # interval a posterior has: `"hdi"` is the Bayesian-only opt-in

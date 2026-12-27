@@ -1038,6 +1038,15 @@ nested_wald_coefs <- function(fit) {
     nm <- outer(rownames(cf), colnames(cf), paste, sep = ":")
     cf <- stats::setNames(as.vector(t(cf)), as.vector(t(nm)))
   }
+  if (inherits(fit, "clm")) {
+    # The cut-points under one name with or without nominal effects, and the
+    # scale effects apart from the location ones, whose names they repeat.
+    names(cf) <- c(
+      sub("\\.\\(Intercept\\)$", "", names(fit$alpha)),
+      names(fit$beta),
+      sprintf("%s (scale)", names(fit$zeta))
+    )
+  }
   cf
 }
 

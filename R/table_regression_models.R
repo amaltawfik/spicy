@@ -430,6 +430,7 @@
   "glm",
   "negbin",
   "polr",
+  "clm",
   "multinom",
   "coxph",
   "lmerMod",
