@@ -4147,7 +4147,11 @@ extract_ame_glm <- function(
       identical(vcov_type, "CR2") ||
       identical(vcov_type, "CR3")
   ) {
-    if (inherits(fit, c("lmerMod", "lme", "ivreg"))) {
+    # An lm comes here in place of an ivreg fit (.ivreg_ame_fit()).
+    if (
+      inherits(fit, c("lmerMod", "lme", "ivreg")) ||
+        identical(class(fit), "lm")
+    ) {
       "clubSandwich"
     } else if (inherits(fit, "plm")) {
       "plm"

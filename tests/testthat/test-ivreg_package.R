@@ -257,6 +257,51 @@ test_that("the table does not depend on the package loaded last", {
   }
 })
 
+test_that("the AME of an ivreg fit without instruments are those of its lm", {
+  skip_on_cran()
+  skip_if_not_installed("AER")
+  skip_if_not_installed("ivreg")
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("sandwich")
+  skip_if_not_installed("clubSandwich")
+  d <- .ip_data()
+  f <- mpg ~ log(wt) * cyl
+  read <- function(fit, a) {
+    expect_no_warning(
+      lo <- do.call(
+        .ip_long,
+        c(list(fit, show_columns = c("b", "ame", "ame_se", "ame_p")), a)
+      )
+    )
+    lo <- lo[lo$estimate_type == "ame", ]
+    lo[order(lo$term), ]
+  }
+  for (own in c("AER", "ivreg")) {
+    fit <- getExportedValue(own, "ivreg")(f, data = d, weights = w)
+    twin <- stats::lm(f, data = d, weights = w)
+    for (a in list(
+      list(),
+      list(vcov = "HC1"),
+      list(vcov = "CR2", cluster = ~grp)
+    )) {
+      r <- read(fit, a)
+      l <- read(twin, a)
+      expect_equal(sum(!is.na(r$estimate)), 3L, info = own)
+      expect_identical(r$term, l$term)
+      for (v in c("estimate", "std.error", "df", "p.value", "conf.low")) {
+        expect_equal(r[[v]], l[[v]], tolerance = 1e-10, info = paste(own, v))
+      }
+    }
+  }
+  # Data changed since the fit give another lm, which is not taken, and a
+  # call that no longer runs none: the fit itself is kept.
+  fit <- ivreg::ivreg(f, data = d)
+  d$wt <- d$wt + 1
+  expect_s3_class(.ivreg_ame_fit(fit), "ivreg")
+  rm(d)
+  expect_s3_class(.ivreg_ame_fit(fit), "ivreg")
+})
+
 test_that("a leverage of 1 is that of the second stage", {
   skip_on_cran()
   skip_if_not_installed("AER")

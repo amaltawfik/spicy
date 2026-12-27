@@ -473,7 +473,7 @@ as_regression_frame.ivreg <- function(
   # robust vcov is recomputed inside and honored.
   coefs <- .attach_ame_to_frame_coefs(
     coefs,
-    fit,
+    if ("ame" %in% show_columns) .ivreg_ame_fit(fit) else fit,
     ci_level,
     show_columns,
     vcov_type = vcov,
@@ -547,6 +547,28 @@ as_regression_frame.rivreg <- as_regression_frame.ivreg
       }
     )
   )
+}
+
+
+# The fit the AME are computed on. insight finds no predictor in an ivreg fit
+# without instruments (1.8.0, 2026-12-27): by least squares, it is the lm of
+# the same call, when that lm has its estimates and its residuals.
+.ivreg_ame_fit <- function(fit) {
+  if (inherits(fit, "rivreg") || !is.null(fit$terms$instruments)) {
+    return(fit)
+  }
+  cl <- fit$call[!names(fit$call) %in% c("instruments", "method")]
+  cl[[1L]] <- quote(stats::lm)
+  twin <- tryCatch(
+    eval(cl, environment(fit$formula)),
+    error = function(e) NULL
+  )
+  parts <- c("coefficients", "residuals")
+  if (isTRUE(all.equal(unclass(twin)[parts], unclass(fit)[parts]))) {
+    twin
+  } else {
+    fit
+  }
 }
 
 
