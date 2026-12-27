@@ -1264,7 +1264,7 @@ as_regression_frame.gls <- function(
     error = function(e) NULL
   )
   if (
-    !is.numeric(y) ||
+    !(is.numeric(y) || is.logical(y)) ||
       !isTRUE(all.equal(
         as.numeric(y),
         as.numeric(y_fit),

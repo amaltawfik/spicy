@@ -417,3 +417,18 @@ test_that("a tibble with subset and NA gives the rows of the model", {
     .rows_frame(m_ref, standardized = "refit")
   )
 })
+
+test_that("the data of a gls with a logical response are found", {
+  skip_on_cran()
+  skip_if_not_installed("broom")
+  skip_if_not_installed("nlme")
+  d <- transform(mtcars, l = am == 1, g = factor(gear))
+  rows <- function(fit) {
+    expect_no_warning(tab <- table_regression(fit))
+    td <- as.data.frame(broom::tidy(tab))
+    td[setdiff(names(td), "outcome")]
+  }
+  td <- rows(nlme::gls(l ~ wt + g, data = d))
+  expect_true("g" %in% td$factor_term)
+  expect_equal(td, rows(nlme::gls(am ~ wt + g, data = d)))
+})
