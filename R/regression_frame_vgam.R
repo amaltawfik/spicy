@@ -20,8 +20,9 @@
 #
 # The numbers are those of `summary(fit)`: the estimates as estimated (no
 # sign is flipped, the note says what is modelled), the standard errors of
-# the expected information, the z tests. `df.residual()` counts n * M - p
-# and is never read.
+# the expected information, the z tests. A robust or a cluster-robust `vcov`
+# replaces the standard errors (.vglm_robust_vcov()). `df.residual()` counts
+# n * M - p and is never read.
 #
 # The common code reads fits as S3 lists (`fit$call`, `stats::nobs(fit)`),
 # so the fit goes through it as a view, `spicy_vglm`: a list with the call,
@@ -354,6 +355,7 @@ as_regression_frame.vglm <- function(
   vcov = "classical",
   vcov_label = NULL,
   cluster = NULL,
+  cluster_name = NULL,
   ci_level = 0.95,
   ci_method = NULL,
   exponentiate = FALSE,
@@ -362,14 +364,18 @@ as_regression_frame.vglm <- function(
   ...
 ) {
   fit <- .as_vglm_view(fit)
-  # The public validator refuses these first; the guards cover a direct
-  # frame call. `cluster` without a `vcov` that uses it is ignored, with the
-  # warning of validate_vcov_arg().
+  # The robust matrix of the coefficients: every row, the thresholds and the
+  # AME take their standard errors from it.
+  vc <- NULL
   if (!.is_model_vcov(vcov)) {
-    .vglm_refuse_vcov(vcov, fit)
+    vc <- compute_model_vcov(fit, type = vcov, cluster = cluster)
+    vcov_label <- .robust_vcov_label(vcov, cluster_name %||% NA_character_)
+    # A profile interval rests on the likelihood: the robust one is Wald's
+    # (table_regression() says so).
+    ci_method <- "wald"
   }
   m <- .vglm_model(fit)
-  est <- .vglm_estimates(fit, m, ci_level, ci_method)
+  est <- .vglm_estimates(fit, m, ci_level, ci_method, vc)
   rows <- switch(
     m$kind,
     ordinal = .vglm_ordinal_rows(fit, m, est),
@@ -396,6 +402,8 @@ as_regression_frame.vglm <- function(
     )
   }
   info <- .vglm_info(fit, m, ci_level, ci_method, vcov_label)
+  info$vcov_kind <- vcov
+  info$vcov_matrix <- vc
   if (identical(m$kind, "ordinal")) {
     cut <- est$col == "(Intercept)"
     lev <- .vglm_levels(fit)
@@ -420,7 +428,13 @@ as_regression_frame.vglm <- function(
   }
   rows$exp_link <- NULL
   if (isTRUE(info$supports$ame)) {
-    rows <- .attach_ame_to_frame_coefs(rows, fit, ci_level, show_columns)
+    rows <- .attach_ame_to_frame_coefs(
+      rows,
+      fit,
+      ci_level,
+      show_columns,
+      vcov_matrix = vc
+    )
   }
   new_regression_frame(rows, info, fit)
 }
@@ -434,11 +448,16 @@ as_regression_frame.vglm <- function(
 as_regression_frame.pvgam <- as_regression_frame.vglm
 
 # The estimates, one row per coefficient in the order of coef(): those of
-# summary(). `block` is the linear predictor the coefficient belongs to, NA
-# for an effect common to all, and `exp_link` TRUE where each equation it
-# enters is on a log or a logit scale.
-.vglm_estimates <- function(fit, m, ci_level, ci_method) {
+# summary(), or the z tests on the robust matrix `vc`. `block` is the linear
+# predictor the coefficient belongs to, NA for an effect common to all, and
+# `exp_link` TRUE where each equation it enters is on a log or a logit scale.
+.vglm_estimates <- function(fit, m, ci_level, ci_method, vc = NULL) {
   tab <- .vglm_summary(fit)@coef3
+  if (!is.null(vc)) {
+    tab[, "Std. Error"] <- sqrt(diag(vc))
+    tab[, "z value"] <- tab[, "Estimate"] / tab[, "Std. Error"]
+    tab[, "Pr(>|z|)"] <- 2 * stats::pnorm(-abs(tab[, "z value"]))
+  }
   se <- unname(tab[, "Std. Error"])
   b <- unname(tab[, "Estimate"])
   ci <- if (identical(ci_method, "profile")) {
@@ -523,12 +542,6 @@ as_regression_frame.pvgam <- as_regression_frame.vglm
 # holds, so the data of the user are not read.
 .vglm_profile_ci <- function(fit, ci_level) {
   s4 <- fit$s4
-  yw <- .vglm_response(fit)
-  mf <- data.frame(y = seq_len(stats::nobs(fit)))
-  mf$y <- yw$y
-  mf[["(weights)"]] <- yw$w
-  attr(mf, "terms") <- stats::terms(y ~ 1)
-  s4@model <- mf
   fail <- function(why) {
     spicy_abort(
       c(
@@ -539,9 +552,18 @@ as_regression_frame.pvgam <- as_regression_frame.vglm
       class = "spicy_unsupported"
     )
   }
+  if (length(s4@y) == 0L) {
+    fail("The fit does not hold its response (`y.arg = FALSE`).")
+  }
   if (is.na(stats::logLik(fit))) {
     fail("VGAM has no usable log-likelihood for its family.")
   }
+  yw <- .vglm_response(fit)
+  mf <- data.frame(y = seq_len(stats::nobs(fit)))
+  mf$y <- yw$y
+  mf[["(weights)"]] <- yw$w
+  attr(mf, "terms") <- stats::terms(y ~ 1)
+  s4@model <- mf
   tryCatch(
     suppressWarnings(as.matrix(
       VGAM::confintvglm(s4, level = ci_level, method = "profile")
@@ -758,6 +780,171 @@ as_regression_frame.pvgam <- as_regression_frame.vglm
   # The rows left on their scale (read by .reg_rows_exponentiated()).
   rows$exponentiated <- on & !(rows$is_ref %in% TRUE)
   list(rows = rows, info = info)
+}
+
+# ---- The robust variance --------------------------------------------------
+#
+# B M B, with B the inverse of the observed information of the coefficients
+# and M the cross-product of the scores, by row (HC0) or summed by cluster
+# (CR0; CR1 scales it by G/(G-1), Stata's `vce(cluster)` for a maximum
+# likelihood). sandwich has no method for a vglm fit: both come from the
+# derivatives of the log-likelihood with respect to the linear predictors,
+# which each family of VGAM holds. The observed information, that of polr(),
+# clm(), AER::tobit() and glmmTMB. With the expected one, which vcov() takes,
+# the cluster-robust standard errors were up to 11 percent away for the
+# named families outside the canonical links, and 38 percent for zipoisson()
+# (600 rows, 60 clusters, VGAM 1.1-15, 2026-12-27).
+
+# The derivative of the log-likelihood of each row with respect to each
+# linear predictor, prior weights included, at the linear predictors `eta`
+# (those of the fit by default).
+.vglm_deriv <- function(s4, eta = NULL) {
+  if (!is.null(eta)) {
+    s4@predictors <- eta
+    s4@fitted.values <- as.matrix(s4@family@linkinv(eta, extra = s4@extra))
+  }
+  # With a value in this slot, VGAM leaves the expected information out.
+  s4@weights <- matrix(1)
+  as.matrix(VGAM::weights(s4, type = "working", deriv.arg = TRUE)$deriv)
+}
+
+# The scores, one row per observation and one column per coefficient. `X` is
+# the design of the coefficients, M successive rows per observation.
+.vglm_scores <- function(s4, X) {
+  U <- .vglm_deriv(s4)
+  row <- rep(seq_len(nrow(U)), each = ncol(U))
+  unname(rowsum(X * as.vector(t(U)), row, reorder = FALSE))
+}
+
+# The observed information X'WX, W from central differences of the
+# derivative above in each linear predictor.
+.vglm_information <- function(s4, X) {
+  eta <- as.matrix(s4@predictors)
+  n <- nrow(eta)
+  M <- ncol(eta)
+  at <- lapply(seq_len(M), seq.int, by = M, length.out = n)
+  WX <- matrix(0, nrow(X), ncol(X))
+  for (m in seq_len(M)) {
+    h <- 1e-5 * pmax(1, abs(eta[, m]))
+    up <- low <- eta
+    up[, m] <- up[, m] + h
+    low[, m] <- low[, m] - h
+    W <- (.vglm_deriv(s4, low) - .vglm_deriv(s4, up)) / (2 * h)
+    for (k in seq_len(M)) {
+      WX[at[[k]], ] <- WX[at[[k]], ] + W[, k] * X[at[[m]], ]
+    }
+  }
+  unname(crossprod(X, WX))
+}
+
+.vglm_robust_vcov <- function(fit, type, cluster = NULL) {
+  if (!type %in% .robust_vcov_support(fit)) {
+    .vglm_refuse_vcov(type, fit)
+  }
+  s4 <- fit$s4
+  if (length(s4@y) == 0L || length(s4@x) == 0L) {
+    .vglm_no_sandwich(
+      type,
+      "The fit does not hold its response or its design matrix.",
+      "Refit without `y.arg = FALSE` and `x.arg = FALSE`."
+    )
+  }
+  if (!"Pr(>|z|)" %in% colnames(.vglm_summary(fit)@coef3)) {
+    .vglm_no_sandwich(
+      type,
+      sprintf(
+        paste0(
+          "The likelihood of the `%s` family is not regular: `summary()` of ",
+          "VGAM gives no p-value for it, and its score has no derivative at ",
+          "some observations."
+        ),
+        s4@family@vfamily[1L]
+      )
+    )
+  }
+  X <- unname(VGAM::model.matrixvlm(s4, type = "vlm", label.it = FALSE))
+  S <- .vglm_scores(s4, X)
+  g <- seq_len(nrow(S))
+  if (startsWith(type, "CR")) {
+    if (is.null(cluster)) {
+      spicy_abort(
+        sprintf("`vcov = \"%s\"` requires `cluster` to be specified.", type),
+        class = "spicy_invalid_input"
+      )
+    }
+    .check_cluster_length(fit, cluster)
+    .check_cluster_no_na(fit, cluster)
+    g <- match(cluster, unique(cluster))
+    if (max(g) < 2L) {
+      .abort_single_cluster(type)
+    }
+  }
+  B <- .vglm_bread(s4, X, S, type)
+  U <- rowsum(S, g, reorder = FALSE)
+  V <- crossprod(U %*% B)
+  if (identical(type, "CR1")) {
+    V <- V * nrow(U) / (nrow(U) - 1)
+  }
+  nm <- names(VGAM::coef(s4))
+  dimnames(V) <- list(nm, nm)
+  V
+}
+
+# The inverse of the observed information, under the two conditions of the
+# sandwich: the estimates solve the score equations, and the information is
+# that of a maximum. Measured on 49 fits of 33 families (600 rows,
+# 2026-12-27): the sum of the scores over the root of their sum of squares
+# reaches 1.3e-3 at the default tolerance of vglm(), against 0.4 for a
+# zinegbinomial() on data without extra zeros, whose iterations do not
+# settle; the asymmetry of the information of unit diagonal reaches 8e-9.
+.VGLM_SCORE_TOL <- 1e-2
+.vglm_bread <- function(s4, X, S, type) {
+  away <- max(abs(colSums(S)) / sqrt(colSums(S^2)))
+  if (!isTRUE(away < .VGLM_SCORE_TOL)) {
+    .vglm_no_sandwich(
+      type,
+      paste0(
+        "The scores of the fit do not sum to 0: the estimates are not at the ",
+        "maximum of the likelihood."
+      ),
+      paste0(
+        "Refit with a smaller `epsilon` and a larger `maxit`, or with other ",
+        "starting values. A parameter the data do not identify gives this too."
+      )
+    )
+  }
+  info <- .vglm_information(s4, X)
+  # On a unit diagonal, so that the units of the predictors do not matter.
+  d <- suppressWarnings(1 / sqrt(diag(info)))
+  R <- d * t(d * t(info))
+  ok <- all(is.finite(R)) &&
+    max(abs(R - t(R))) < 1e-4 &&
+    rcond(R) > .Machine$double.eps
+  R <- if (ok) tryCatch(chol((R + t(R)) / 2), error = function(e) NULL)
+  if (is.null(R)) {
+    .vglm_no_sandwich(
+      type,
+      paste0(
+        "The observed information of the coefficients is not positive ",
+        "definite: a parameter is not identified, or the fit is not at a ",
+        "maximum of the likelihood."
+      ),
+      "Fit a model with fewer parameters, or keep the classical variance."
+    )
+  }
+  d * t(d * t(chol2inv(R)))
+}
+
+# The refusal of a robust variance for a fit whose sandwich is not one.
+.vglm_no_sandwich <- function(type, why, remedy = NULL) {
+  spicy_abort(
+    c(
+      sprintf("`vcov = \"%s\"` is not available for this `vglm` fit.", type),
+      "x" = why,
+      "i" = remedy
+    ),
+    class = "spicy_unsupported_vcov"
+  )
 }
 
 # ---- Average marginal effects ---------------------------------------------
@@ -1140,14 +1327,42 @@ get_predict.spicy_vglm_ame <- function(model, newdata, type = "response", ...) {
   .spicy_require("VGAM", "A vglm fit")
 }
 
-# Classed refusal of a robust `vcov` (or of `cluster`) on a vglm fit.
+# Classed refusal of a `vcov` value on a vglm fit, with its reason.
 .vglm_refuse_vcov <- function(vt, fit, call = rlang::caller_env()) {
+  why <- if (vt %in% c("bootstrap", "jackknife")) {
+    "The resamplers refit `lm()` and `glm()` models only."
+  } else if (!grepl("^(HC|CR)", vt)) {
+    NULL
+  } else if (.vglm_is_smooth(fit)) {
+    paste0(
+      "The smooth terms of `vgam()` are penalized: the scores of the fit do ",
+      "not sum to 0 at its estimates. `mgcv::gam()` fits such smooths and ",
+      "has \"CR1\"."
+    )
+  } else if (identical(vt, "HC1")) {
+    paste0(
+      "HC1 scales HC0 by n / (n - k), a factor defined for a model with ",
+      "one equation."
+    )
+  } else if (identical(vt, "CR1S")) {
+    paste0(
+      "\"CR1S\" is the scaling of a linear regression. For a model fitted by ",
+      "maximum likelihood, Stata's `vce(cluster)` is \"CR1\"."
+    )
+  } else {
+    paste0(
+      "This estimator corrects each residual by its leverage, which is not ",
+      "defined for a model with several linear predictors."
+    )
+  }
   spicy_abort(
     c(
-      sprintf("`vcov = \"%s\"` is not available for `vglm` models.", vt),
-      "i" = if (grepl("^(HC|CR)", vt)) {
-        "The sandwich package has no method for the score of a `vglm` fit."
-      },
+      sprintf(
+        "`vcov = \"%s\"` is not available for `%s` models.",
+        vt,
+        .reg_vcov_class(fit)
+      ),
+      "i" = why,
       "i" = .vcov_supports_sentence(fit)
     ),
     class = "spicy_unsupported_vcov",

@@ -554,7 +554,8 @@
 #' [table_regression_lm] for `ols`, [table_regression_glm] for `Glm` and
 #' `lrm`, and [table_regression_survival] for `cph`. `glmmTMB`
 #' fits use
-#' `glmmTMB::sandwich()` (see [table_regression_mixed]). `cluster` length is one
+#' `glmmTMB::sandwich()` (see [table_regression_mixed]), and `vglm` fits the
+#' scores of their family (see [table_regression_vglm]). `cluster` length is one
 #' entry per observation, except `mlogit` (one per choice situation)
 #' and censored `coxph` (one per subject).
 #'

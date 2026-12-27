@@ -508,7 +508,7 @@
   lrm = "classical, CR0 (classical only without x = TRUE, y = TRUE)",
   Glm = "classical, CR0 (classical only without x = TRUE, y = TRUE)",
   stanreg = "classical (the posterior)",
-  vglm = "classical",
+  vglm = "classical, HC0, CR0, CR1",
   pvgam = "classical",
   brmsfit = "classical (the posterior)"
 )
@@ -634,7 +634,7 @@
   lrm = .REG_DF_NO_RESIDUAL,
   Glm = .REG_DF_OPEN,
   stanreg = "none (a posterior has no Wald test)",
-  vglm = .REG_DF_NUMBER,
+  vglm = .REG_DF_NO_RESIDUAL,
   pvgam = .REG_DF_NUMBER,
   brmsfit = "none (a posterior has no Wald test)"
 )

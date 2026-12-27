@@ -413,8 +413,10 @@ rows per linear predictor. The ordinal, multinomial, count, binomial and
 tobit families have the table of their model. The coefficients keep the
 sign VGAM gives them, which for `cumulative()` is by default the opposite
 of `polr()`; the note says which categories a positive coefficient makes
-more likely. These families have the AME columns, the others do not. Of
-`VGAM::vgam()`, the fits with `sm.os()` or `sm.ps()` terms.
+more likely. These families have the AME columns, the others do not.
+`vcov` takes `"HC0"`, `"CR0"` and `"CR1"`, computed from the scores and the
+observed information of the family. Of `VGAM::vgam()`, the fits with
+`sm.os()` or `sm.ps()` terms, under the classical variance only.
 
 **Nonlinear.** `stats::nls`, nonlinear least squares.
 

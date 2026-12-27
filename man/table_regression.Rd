@@ -1486,7 +1486,7 @@ values each class accepts, the \code{vcov} column of
    Tobit, selection \tab \code{selection} \tab classical \cr
    Additive \tab \code{gam} \tab classical, CR1 (classical only for an mgcv extended family other than nb) \cr
    Beta regression \tab \code{betareg} \tab classical, CR1 \cr
-   Vector generalized linear \tab \code{vglm} \tab classical \cr
+   Vector generalized linear \tab \code{vglm} \tab classical, HC0, CR0, CR1 \cr
    Vector generalized linear \tab \code{pvgam} \tab classical \cr
    Nonlinear \tab \code{nls} \tab classical \cr
    Survey-weighted \tab \code{svyglm} \tab classical (design-based) \cr
@@ -1527,7 +1527,8 @@ refused rather than mapped. \code{rms} fits use \code{\link[rms:robcov]{rms::rob
 \link{table_regression_lm} for \code{ols}, \link{table_regression_glm} for \code{Glm} and
 \code{lrm}, and \link{table_regression_survival} for \code{cph}. \code{glmmTMB}
 fits use
-\code{glmmTMB::sandwich()} (see \link{table_regression_mixed}). \code{cluster} length is one
+\code{glmmTMB::sandwich()} (see \link{table_regression_mixed}), and \code{vglm} fits the
+scores of their family (see \link{table_regression_vglm}). \code{cluster} length is one
 entry per observation, except \code{mlogit} (one per choice situation)
 and censored \code{coxph} (one per subject).
 }

@@ -630,6 +630,11 @@ compute_model_vcov <- function(
     }
     return(.plm_robust_vcov(fit, type, cluster)$V)
   }
+  # A vglm fit: spicy's own scores and observed information
+  # (R/regression_frame_vgam.R).
+  if (inherits(fit, "spicy_vglm") && !identical(type, "classical")) {
+    return(.vglm_robust_vcov(fit, type, cluster))
+  }
   # Survey-design guard: for a design fit the DESIGN is the variance
   # authority, so every estimator that re-derives a variance from the
   # working model is refused here -- BEFORE the branches below, which all
@@ -1720,6 +1725,10 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
 #   * svyglm, svyolr, svycoxph: the design-based variance is the robust
 #     one, and clustering belongs in svydesign(ids = ). clubSandwich has no
 #     vcovCR.svyglm, and vcovCR.glm would ignore the design.
+#   * vglm: HC0, CR0 and CR1 from the scores and the observed information of
+#     the family (.vglm_robust_vcov()). No HC1, whose n/(n-k) is that of one
+#     equation, and no estimator with a leverage. pvgam: none, a penalized
+#     score does not sum to 0.
 #   * rq: quantreg's own family. "classical" is nid (Hendricks-Koenker),
 #     "bootstrap" boot.rq (with `cluster`, Hagemann's wild gradient). The
 #     jackknife is inconsistent for non-smooth estimators.

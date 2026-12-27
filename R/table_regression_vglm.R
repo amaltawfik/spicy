@@ -124,8 +124,9 @@
 #'   \item `tobit()`: on the mean of the latent (uncensored) outcome, and the
 #'     note says so.
 #' }
-#' Their standard errors rest on the covariance matrix of the fit, from the
-#' expected information (see
+#' Their standard errors rest on the covariance matrix of the coefficients:
+#' that of the fit, from the expected information, or the robust one when
+#' `vcov` asks for it (see
 #' `r spicy:::.sec_link("Standard errors, degrees of freedom and intervals")`).
 #' Refused: every other family, whose fitted values are not always a mean or
 #' a probability; a table grouped by linear predictor; a fit with several
@@ -139,6 +140,30 @@
 #' the observed information: for the same model the two differ, by up
 #' to 3 percent on 400 observations. The families for which `summary()` gives no
 #' p-value (`laplace()`) have none in the table, with a warning.
+#'
+#' **Robust and cluster-robust variance.** `vcov = "HC0"` is the sandwich
+#' over the observations. `"CR0"` sums the scores by `cluster`, and `"CR1"`
+#' multiplies it by \eqn{G/(G-1)}{G/(G-1)}, `G` the number of clusters:
+#' Stata's `vce(cluster)` for a model fitted by maximum likelihood. spicy
+#' computes them from the scores of the family and from the observed
+#' information. The standard errors are therefore those of
+#' [sandwich::vcovCL()] for the same model fitted by `polr()`, `clm()`,
+#' `multinom()` or `AER::tobit()`, and those of `glmmTMB::sandwich()` for a
+#' negative binomial or a beta-binomial. The thresholds, the parameters of
+#' the other linear predictors and the AME take theirs from the same matrix.
+#'
+#' The tests stay on z. A `glm()` takes a Satterthwaite t under `"CR1"`, so
+#' that a `poissonff()` or a `binomialff()` fit has its standard errors under
+#' the canonical link, and other p-values. `df = "clusters"` tests on t with
+#' \eqn{G - 1}{G - 1} degrees of freedom. A likelihood-ratio test does not
+#' hold under a robust variance: with `nested = TRUE`, the change test is the
+#' Wald test of the coefficients the larger model adds.
+#'
+#' The robust variance is refused when it would not be one: for a family
+#' whose likelihood is not regular (`laplace()`), for a fit whose scores do
+#' not sum to 0, for a fit whose observed information is not positive
+#' definite (a parameter the data do not identify), and for a fit made with
+#' `y.arg = FALSE` or `x.arg = FALSE`.
 #'
 #' @section Fit statistics:
 #' `r spicy:::.sec_anchor("Fit statistics")`
@@ -159,9 +184,13 @@
 #'
 #' @section What is refused, and why:
 #' \itemize{
-#'   \item The `HC*` and `CR*` values of `vcov`: the sandwich package has no
-#'     method for the score of a `vglm` fit. The resampling values are not
-#'     computed either.
+#'   \item `"HC1"`, whose factor n / (n - k) is defined for a model with one
+#'     equation; `"HC2"` to `"HC5"`, `"CR2"` and `"CR3"`, which need a
+#'     leverage; `"CR1S"`, the scaling of a linear regression; the bootstrap
+#'     and the jackknife. `glm()` has them, `"CR1S"` aside, for the models of
+#'     `poissonff()` and `binomialff()`.
+#'   \item Every robust `vcov` of a `vgam()` fit with smooth terms: its
+#'     scores are penalized and do not sum to 0. `mgcv::gam()` has `"CR1"`.
 #'   \item The AME columns for some fits (see
 #'     `r spicy:::.sec_link("Average marginal effects")`).
 #'   \item `standardized`, `"partial_f"`, `"partial_chi2"` and the variance

@@ -41,7 +41,10 @@ they take for these models are listed below.
 \item{\code{show_thresholds}}{For the ordinal families. \code{TRUE} (default)
 shows the intercepts as a \code{Thresholds} block of rows, \code{FALSE} gives
 them in the note.}
-\item{\code{vcov}, \code{cluster}}{\code{"classical"} only.
+\item{\code{vcov}, \code{cluster}}{\itemize{
+\item \code{vglm}: \code{"classical"}, \code{"HC0"}, \code{"CR0"}, \code{"CR1"}.
+\item \code{pvgam}: \code{"classical"} only.
+}
 See
 \ifelse{html}{\out{<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>}}{\emph{Standard errors, degrees of freedom and intervals}}.}
 \item{\code{ci_method}}{\itemize{
@@ -49,7 +52,10 @@ See
 \item \code{pvgam}: \code{"wald"} only.
 }
 \code{"profile"} refits the model along each coefficient.}
-\item{\code{df}}{\code{Inf}, a number.}
+\item{\code{df}}{\itemize{
+\item \code{vglm}: \code{Inf}, a number, \code{"clusters"} (vcov by clusters).
+\item \code{pvgam}: \code{Inf}, a number.
+}}
 \item{\code{standardized}}{Refused.}
 \item{\code{exponentiate}}{\if{html}{\out{<a id="par-exponentiate" style="scroll-margin-top: 5em"></a>}}
 \itemize{
@@ -85,7 +91,7 @@ See \ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{
 \section{Engines}{
 \tabular{llllll}{
    Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
-   \code{vglm} \tab \code{VGAM::vglm()} \tab yes (no for a family without the table of its model; per category for an ordinal or multinomial one) \tab OR / IRR / HR (named family); exp(B) for a log or logit predictor \tab Thresholds (ordinal family); Non-proportional effects (effects not parallel); one group of rows per linear predictor \tab classical \cr
+   \code{vglm} \tab \code{VGAM::vglm()} \tab yes (no for a family without the table of its model; per category for an ordinal or multinomial one) \tab OR / IRR / HR (named family); exp(B) for a log or logit predictor \tab Thresholds (ordinal family); Non-proportional effects (effects not parallel); one group of rows per linear predictor \tab classical, HC0, CR0, CR1 \cr
    \code{pvgam} \tab \code{VGAM::vgam()} \tab no \tab as for vglm \tab Smooth terms \tab classical \cr
 }
 
@@ -175,8 +181,9 @@ counts, \eqn{E(Y | Y > 0)}{E(Y | Y > 0)}, and the note says so.
 \item \code{tobit()}: on the mean of the latent (uncensored) outcome, and the
 note says so.
 }
-Their standard errors rest on the covariance matrix of the fit, from the
-expected information (see
+Their standard errors rest on the covariance matrix of the coefficients:
+that of the fit, from the expected information, or the robust one when
+\code{vcov} asks for it (see
 \ifelse{html}{\out{<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>}}{\emph{Standard errors, degrees of freedom and intervals}}).
 Refused: every other family, whose fitted values are not always a mean or
 a probability; a table grouped by linear predictor; a fit with several
@@ -192,6 +199,30 @@ information, where \code{polr()}, \code{clm()}, \code{glmmTMB()} and \code{AER::
 the observed information: for the same model the two differ, by up
 to 3 percent on 400 observations. The families for which \code{summary()} gives no
 p-value (\code{laplace()}) have none in the table, with a warning.
+
+\strong{Robust and cluster-robust variance.} \code{vcov = "HC0"} is the sandwich
+over the observations. \code{"CR0"} sums the scores by \code{cluster}, and \code{"CR1"}
+multiplies it by \eqn{G/(G-1)}{G/(G-1)}, \code{G} the number of clusters:
+Stata's \code{vce(cluster)} for a model fitted by maximum likelihood. spicy
+computes them from the scores of the family and from the observed
+information. The standard errors are therefore those of
+\code{\link[sandwich:vcovCL]{sandwich::vcovCL()}} for the same model fitted by \code{polr()}, \code{clm()},
+\code{multinom()} or \code{AER::tobit()}, and those of \code{glmmTMB::sandwich()} for a
+negative binomial or a beta-binomial. The thresholds, the parameters of
+the other linear predictors and the AME take theirs from the same matrix.
+
+The tests stay on z. A \code{glm()} takes a Satterthwaite t under \code{"CR1"}, so
+that a \code{poissonff()} or a \code{binomialff()} fit has its standard errors under
+the canonical link, and other p-values. \code{df = "clusters"} tests on t with
+\eqn{G - 1}{G - 1} degrees of freedom. A likelihood-ratio test does not
+hold under a robust variance: with \code{nested = TRUE}, the change test is the
+Wald test of the coefficients the larger model adds.
+
+The robust variance is refused when it would not be one: for a family
+whose likelihood is not regular (\code{laplace()}), for a fit whose scores do
+not sum to 0, for a fit whose observed information is not positive
+definite (a parameter the data do not identify), and for a fit made with
+\code{y.arg = FALSE} or \code{x.arg = FALSE}.
 }
 
 \section{Fit statistics}{
@@ -216,9 +247,13 @@ wrong. See \link{table_regression_tokens}.
 \section{What is refused, and why}{
 
 \itemize{
-\item The \verb{HC*} and \verb{CR*} values of \code{vcov}: the sandwich package has no
-method for the score of a \code{vglm} fit. The resampling values are not
-computed either.
+\item \code{"HC1"}, whose factor n / (n - k) is defined for a model with one
+equation; \code{"HC2"} to \code{"HC5"}, \code{"CR2"} and \code{"CR3"}, which need a
+leverage; \code{"CR1S"}, the scaling of a linear regression; the bootstrap
+and the jackknife. \code{glm()} has them, \code{"CR1S"} aside, for the models of
+\code{poissonff()} and \code{binomialff()}.
+\item Every robust \code{vcov} of a \code{vgam()} fit with smooth terms: its
+scores are penalized and do not sum to 0. \code{mgcv::gam()} has \code{"CR1"}.
 \item The AME columns for some fits (see
 \ifelse{html}{\out{<a href="#sec-average-marginal-effects">Average marginal effects</a>}}{\emph{Average marginal effects}}).
 \item \code{standardized}, \code{"partial_f"}, \code{"partial_chi2"} and the variance

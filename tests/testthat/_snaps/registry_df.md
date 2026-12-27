@@ -207,15 +207,6 @@
         `df = "clusters"`: svyolr
       ----
       error: spicy_unsupported, spicy_error
-        `df = "clusters"` is not available for this model class (`vglm`).
-        i This class has no variance computed by clusters, so G is unknown: give the df as a number.
-        i `table_regression_models()` lists the values of `df` each class takes.
-        i Leave `df` at NULL for this model (in a list, NULL in its place).
-      Received by 6:
-        `df = "clusters"`: vglm, vglm_betabinomial, vglm_multinomial,
-            vglm_negbinomial, vglm_ordinal, vglm_tobit
-      ----
-      error: spicy_unsupported, spicy_error
         `df = "clusters"` needs a variance computed by clusters, and this model class (`Glm`) has `vcov = "classical"` without `cluster`.
         i G, the number of clusters, is known for a variance computed by clusters, with `cluster`: "CR0".
         i Pass `cluster` with one of these `vcov`, or give the df as a number.
@@ -461,6 +452,14 @@
         `df = "clusters"`: tobit
       ----
       error: spicy_unsupported, spicy_error
+        `df = "clusters"` needs a variance computed by clusters, and this model class (`vglm`) has `vcov = "classical"` without `cluster`.
+        i G, the number of clusters, is known for a variance computed by clusters, with `cluster`: "CR0" or "CR1".
+        i Pass `cluster` with one of these `vcov`, or give the df as a number.
+      Received by 6:
+        `df = "clusters"`: vglm, vglm_betabinomial, vglm_multinomial,
+            vglm_negbinomial, vglm_ordinal, vglm_tobit
+      ----
+      error: spicy_unsupported, spicy_error
         `df = "clusters"` needs a variance computed by clusters, and this model class (`zeroinfl`) has `vcov = "classical"` without `cluster`.
         i G, the number of clusters, is known for a variance computed by clusters, with `cluster`: "CR1".
         i Pass `cluster` with one of these `vcov`, or give the df as a number.
@@ -647,9 +646,11 @@
         i This class has no residual df to test on: give the df as a number.
         i `table_regression_models()` lists the values of `df` each class takes.
         i Leave `df` at NULL for this model (in a list, NULL in its place).
-      Received by 6:
+      Received by 12:
         `df = "residual"`: vglm, vglm_betabinomial, vglm_multinomial,
             vglm_negbinomial, vglm_ordinal, vglm_tobit
+        `df = "residual"` with vcov = "CR1": vglm, vglm_betabinomial,
+            vglm_multinomial, vglm_negbinomial, vglm_ordinal, vglm_tobit
       ----
       error: spicy_unsupported, spicy_error
         `df = "residual"` is not available for this model class (`zeroinfl`).

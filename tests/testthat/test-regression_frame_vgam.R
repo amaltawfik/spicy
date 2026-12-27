@@ -1184,7 +1184,7 @@ test_that("what a vglm fit has no value for is refused", {
         vcov = v,
         cluster = if (v == "CR2") rep(1:100, 4)
       ),
-      "The sandwich package has no method for the score of a `vglm` fit",
+      "This estimator corrects each residual by its leverage",
       fixed = TRUE,
       class = "spicy_unsupported_vcov",
       label = v
