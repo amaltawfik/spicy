@@ -144,10 +144,11 @@
     function(x) is.atomic(x) && !length(x) %in% c(0L, nrow(fit$frame)),
     values
   )
-  attr(tt, "predvars") <- do.call(
-    substitute,
-    list(attr(tt, "predvars"), values)
-  )
+  pv <- do.call(substitute, list(attr(tt, "predvars"), values))
+  # predict() finds the column of an offset by its text: it stays as written.
+  off <- attr(tt, "offset") + 1L
+  pv[off] <- attr(tt, "predvars")[off]
+  attr(tt, "predvars") <- pv
   attr(fit$frame, "terms") <- tt
   fit
 }
@@ -2413,6 +2414,23 @@ extract_ame_glm <- function(
       nrow(p0)
     ))
   }
+  # rms::Glm() evaluates its `offset` argument and leaves it out of the fit
+  # (rms 8.3-0): without it, the predictions are the fitted values.
+  if (
+    inherits(model, "glm") &&
+      !is.null(model[["Design"]]) &&
+      !is.null(model$call$offset)
+  ) {
+    bare <- model
+    bare$call$offset <- NULL
+    p1 <- .ame_data_predict(bare, data)
+    if (isTRUE(all.equal(unname(p1), unname(p0), tolerance = 1e-7))) {
+      return(structure(
+        "`Glm()` left its `offset` argument out of the fit.",
+        hint = "Write the offset in the formula, `+ offset(...)`, and refit."
+      ))
+    }
+  }
   if (
     (inherits(model, "fixest") && .fixest_is_iv_second_stage(model)) ||
       .ame_offset_left_out(model)
@@ -2438,13 +2456,32 @@ extract_ame_glm <- function(
   }
   # predict() of a logistf, flic or flac fit leaves the offset out of a
   # prediction on data (logistf 1.26.1), and an AME taken on those
-  # predictions would be wrong.
+  # predictions would be wrong. predict() of a multinom fit reads past the
+  # end of its design in its place (nnet 7.3-20), which can stop R.
   if (
-    inherits(model, c("logistf", "flic", "flac")) && .logistf_has_offset(model)
+    (inherits(model, c("logistf", "flic", "flac")) &&
+      .logistf_has_offset(model)) ||
+      (inherits(model, "multinom") && !is.null(attr(model$terms, "offset")))
   ) {
     return(structure(
       "its predictions on data leave the offset out, which the AME needs.",
       hint = "Fit the model without an offset to obtain its AME."
+    ))
+  }
+  if (.ame_offset_outside(model, data)) {
+    return(structure(
+      paste0(
+        "its offset is not a column of its data, so the model cannot ",
+        "predict on them."
+      ),
+      hint = paste0(
+        "Add the offset to the data and refit with ",
+        if (inherits(model, "fixest")) {
+          "`offset = ~ column`."
+        } else {
+          "`+ offset(column)` in the formula."
+        }
+      )
     ))
   }
   p1 <- .ame_data_predict(model, data)
@@ -2471,6 +2508,20 @@ extract_ame_glm <- function(
     ))
   }
   "the predictions on the data of the fit no longer match its fitted values."
+}
+
+# TRUE for a glmmTMB or fixest fit whose offset reads a vector that is not
+# in the data: predict() stops on other rows than those of the fit. A
+# constant of the formula is no such vector.
+.ame_offset_outside <- function(model, data) {
+  offset <- if (inherits(model, "glmmTMB")) {
+    str2expression(grep("^offset\\(", names(model$frame), value = TRUE))
+  } else if (inherits(model, "fixest")) {
+    model$call$offset
+  }
+  env <- .ame_formula_env(model) %||% globalenv()
+  out <- setdiff(all.vars(offset), names(data))
+  any(vapply(out, function(v) NROW(get0(v, envir = env)) != 1L, NA))
 }
 
 # A factor predictor with a level no row holds (an empty level kept
@@ -2841,6 +2892,56 @@ extract_ame_glm <- function(
   list(fit = fit, data = data)
 }
 
+# predict() of mgcv leaves an `offset =` argument out of a prediction on
+# data, not an offset() term: the gam with its offset, read off the model
+# frame, as a term of its formula and a column of its data. NULL for any
+# other fit, a gam with several linear predictors, and under the identity
+# link, where the offset does not count in a slope.
+.ame_gam_offset <- function(fit) {
+  if (
+    !inherits(fit, "gam") ||
+      is.null(fit$call$offset) ||
+      is.list(fit$formula) ||
+      !is.null(attr(fit$pterms, "offset")) ||
+      identical(stats::family(fit)$link, "identity") ||
+      utils::packageVersion("marginaleffects") < "1.0.0"
+  ) {
+    return(NULL)
+  }
+  data <- .ame_model_data(fit)
+  off <- fit$model[["(offset)"]]
+  if (is.null(off) || !identical(nrow(data), length(off))) {
+    return(NULL)
+  }
+  plus <- function(f, term = quote(offset(.spicy_offset))) {
+    f[[length(f)]] <- call("+", f[[length(f)]], term)
+    f
+  }
+  for (part in c("terms", "pterms")) {
+    old <- attributes(fit[[part]])
+    tt <- stats::terms(plus(stats::formula(fit[[part]])))
+    pv <- as.list(old$predvars)
+    attr(tt, "predvars") <- as.call(c(pv, quote(offset(.spicy_offset))))
+    attr(tt, "dataClasses") <- c(
+      old$dataClasses[seq_along(pv[-1L])],
+      "offset(.spicy_offset)" = "numeric"
+    )
+    fit[[part]] <- tt
+  }
+  fit$formula <- plus(fit$formula)
+  fit$pred.formula <- plus(fit$pred.formula, quote(.spicy_offset))
+  fit$call$offset <- NULL
+  # A bam(discrete = TRUE) reads its variables off this record.
+  fit$dinfo <- NULL
+  fit$model[["(offset)"]] <- NULL
+  fit$model[c("offset(.spicy_offset)", ".spicy_offset")] <- list(off, off)
+  # model.offset() finds the column by its place: "(weights)" goes last.
+  fit$model <- fit$model[order(startsWith(names(fit$model), "("))]
+  attr(fit$model, "terms") <- fit$terms
+  data$.spicy_offset <- off
+  marginaleffects::set_modeldata(fit, data)
+}
+
 # Why no AME is taken when a predictor or an offset of the formula is a
 # column extracted from a data frame (`d$x`, `d[["x"]]`, `d[, "x"]`): the
 # prediction on moved data reads the same column again, whatever `x` is
@@ -3174,7 +3275,7 @@ extract_ame_glm <- function(
     # none. The model frame, the fit's own data, is then attached with
     # set_modeldata() (marginaleffects 1.0.0). Not when the data found are
     # those of the fit: the frame holds `I(x^2)`, not `x`.
-    fit_ame <- fit
+    fit_ame <- .ame_gam_offset(fit) %||% fit
     # predict() of a survreg fit is NA with an aliased coefficient.
     if (inherits(fit, "survreg")) {
       fit_ame$coefficients[is.na(fit$coefficients)] <- 0
@@ -3182,17 +3283,18 @@ extract_ame_glm <- function(
     if (
       inherits(fit, "gam") &&
         utils::packageVersion("marginaleffects") >= "1.0.0" &&
-        !is.null(.ame_data_check(fit, .ame_model_data(fit)))
+        !is.null(.ame_data_check(fit_ame, .ame_model_data(fit_ame)))
     ) {
       mf_gam <- tryCatch(
         insight::get_data(fit, source = "frame", verbose = FALSE),
         error = function(e) NULL
       )
       if (is.data.frame(mf_gam)) {
+        mf_gam$.spicy_offset <- fit_ame$model$.spicy_offset
         attr(mf_gam, "spicy_from_frame") <- TRUE
         attr(mf_gam, "spicy_model_frame") <- TRUE
         mf_gam <- .ame_frame_own_columns(fit, mf_gam) %||% mf_gam
-        fit_ame <- marginaleffects::set_modeldata(fit, mf_gam)
+        fit_ame <- marginaleffects::set_modeldata(fit_ame, mf_gam)
       }
     }
     # A panel model fitted on data local to a function: insight looks for
@@ -3542,7 +3644,10 @@ extract_ame_glm <- function(
       return(NULL)
     }
   }
-  ame_table <- .drop_offset_ame_rows(ame_table, fit)
+  ame_table <- .drop_offset_ame_rows(
+    ame_table,
+    if (inherits(fit, "gam")) step_fit else fit
+  )
   if (nrow(ame_table) == 0L) {
     return(NULL)
   }
