@@ -1732,3 +1732,38 @@ test_that("symmetric2 thresholds do not hold a term moved to `nominal =`", {
   expect_gt(ll(free[[2L]]) - ll(free[[1L]]), 0)
   expect_lt(ll(zero[[2L]]) - ll(zero[[1L]]), 0)
 })
+
+test_that("a term of `nominal =` or `scale =` that the next clm drops is warned about", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  w <- ordinal::wine
+  m <- function(f, ...) ordinal::clm(f, data = w, ...)
+  nominal <- m(rating ~ temp, nominal = ~contact)
+  scaled <- m(rating ~ temp, scale = ~contact)
+  warned <- function(m1, m2, terms) {
+    expect_warning(
+      check_nested_terms(list(m1, m2), call = NULL),
+      paste0("Model 2 does not contain the term(s) ", terms, " of Model 1."),
+      fixed = TRUE,
+      class = "spicy_caveat"
+    )
+  }
+  # One effect per threshold in Model 1, a single one in Model 2.
+  warned(
+    nominal,
+    m(rating ~ temp + contact + judge),
+    "`contact` of `nominal =`"
+  )
+  warned(nominal, m(rating ~ judge), "`temp`, `contact` of `nominal =`")
+  warned(scaled, m(rating ~ temp + judge), "`contact` of `scale =`")
+  expect_no_warning({
+    check_nested_terms(
+      list(nominal, m(rating ~ temp + judge, nominal = ~contact)),
+      call = NULL
+    )
+    check_nested_terms(
+      list(scaled, m(rating ~ temp + judge, scale = ~contact)),
+      call = NULL
+    )
+  })
+})

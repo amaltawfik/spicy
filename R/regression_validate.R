@@ -1484,6 +1484,15 @@ check_nested_terms <- function(models, call, first = 1L) {
       labels(curr$nom.terms)
     }
     lost <- setdiff(labels(models[[k]]), c(labels(curr), held))
+    # The terms of `nominal =` and `scale =` are held by those of the next
+    # model only.
+    part <- function(fit, name) {
+      if (inherits(fit, "clm")) labels(fit[[name]])
+    }
+    lost_part <- lapply(
+      c(nominal = "nom.terms", scale = "S.terms"),
+      function(name) setdiff(part(models[[k]], name), part(curr, name))
+    )
     # fixest writes `I(x^2)` as `I(I(x^2))`.
     quoted <- function(x) {
       ii <- grepl("I(I(", x, fixed = TRUE)
@@ -1516,13 +1525,21 @@ check_nested_terms <- function(models, call, first = 1L) {
       )
       lost <- setdiff(lost, endo)
     }
+    lost <- c(
+      if (length(lost) > 0L) quoted(lost),
+      sprintf(
+        "`%s` of `%s =`",
+        unlist(lost_part),
+        rep(names(lost_part), lengths(lost_part))
+      )
+    )
     if (length(lost) > 0L) {
       spicy_warn(
         c(
           sprintf(
             "`nested = TRUE`: Model %d does not contain the term(s) %s of Model %d.",
             k + first,
-            quoted(lost),
+            paste(lost, collapse = ", "),
             k + first - 1L
           ),
           "i" = paste0(
