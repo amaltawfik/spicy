@@ -311,7 +311,6 @@ test_that("every argument gives the multinom table or the multinom refusal", {
     list(standardized = "refit"),
     list(standardized = "basic"),
     list(standardized = "pseudo"),
-    list(vcov = "HC0"),
     list(vcov = "HC3"),
     list(vcov = "bootstrap"),
     list(vcov = "jackknife"),
@@ -338,6 +337,18 @@ test_that("every argument gives the multinom table or the multinom refusal", {
     expect_s3_class(em, "spicy_error")
     expect_identical(class(eb), class(em), label = lab)
   }
+  # multinom takes `vcov = "HC0"` and `"CR1"` on scores of its own; an
+  # mblogit fit has none, and its refusal names the multinom fit.
+  expect_s3_class(run(m1, list(vcov = "HC0"))$value, "spicy_table")
+  expect_error(
+    table_regression(f1, vcov = "HC0"),
+    class = "spicy_unsupported_vcov"
+  )
+  expect_error(
+    as_regression_frame(f1, vcov = "HC0"),
+    "nnet::multinom\\(\\)` for `vcov = \"HC0\"` or `\"CR1\"`",
+    class = "spicy_unsupported_vcov"
+  )
   # inline() reads the table as it reads that of multinom.
   expect_identical(
     tryCatch(inline(table_regression(f1), "hincome"), error = conditionMessage),

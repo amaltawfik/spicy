@@ -59,7 +59,8 @@ as_regression_frame.mblogit <- function(
         sprintf("`vcov = \"%s\"` is not available for `mblogit` models.", vcov),
         "i" = paste0(
           "`sandwich` has no estimating functions for an mblogit fit. Fit ",
-          "the same model with `nnet::multinom()` for `vcov = \"CR1\"`."
+          "the same model with `nnet::multinom()` for `vcov = \"HC0\"` or ",
+          "`\"CR1\"`."
         )
       ),
       class = "spicy_unsupported_vcov"
