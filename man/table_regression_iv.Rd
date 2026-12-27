@@ -41,7 +41,7 @@ instrumental-variable models are listed below.
 
 \describe{
 \item{\code{vcov}, \code{cluster}}{\itemize{
-\item \code{ivreg}: \code{"classical"}, \code{"HC0"}, \code{"HC1"}, \code{"CR0"} to \code{"CR3"}, \code{"CR1S"}.
+\item \code{ivreg}: \code{"classical"}, \code{"HC0"} to \code{"HC5"}, \code{"CR0"} to \code{"CR3"}, \code{"CR1S"}; no HC2-HC5 for an AER::ivreg fit.
 \item \code{rivreg}: \code{"classical"} only.
 \item \code{iv_robust}: \code{"classical"} only (the fit's own).
 }
@@ -79,7 +79,7 @@ See \ifelse{html}{\out{<a href="#sec-what-is-refused-and-why">What is refused, a
 \section{Engines}{
 \tabular{llllll}{
    Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
-   \code{ivreg} \tab \code{ivreg::ivreg()}, \code{AER::ivreg()} \tab yes \tab - \tab - \tab classical, HC0, HC1, CR0-CR3, CR1S \cr
+   \code{ivreg} \tab \code{ivreg::ivreg()}, \code{AER::ivreg()} \tab yes \tab - \tab - \tab classical, HC0-HC5, CR0-CR3, CR1S (no HC2-HC5 for an AER::ivreg fit) \cr
    \code{rivreg} \tab \code{ivreg::ivreg(method = "M")}, \code{ivreg::ivreg(method = "MM")} \tab yes \tab - \tab - \tab classical \cr
    \code{iv_robust} \tab \code{estimatr::iv_robust()} \tab yes \tab - \tab - \tab classical (the fit's own) \cr
 }
@@ -102,7 +102,8 @@ requested. The note names the estimator.
 estimates and a fit of the same class. The table reads the package from
 the fit, and does not depend on which of the two was loaded last. They
 part on a model with an \code{offset}, which AER leaves out of its residuals: the
-standard errors are those of the \code{summary()} of each. With
+classical standard errors are those of the \code{summary()} of each. The
+robust ones count the offset for both. With
 \code{method = "M"} or \code{"MM"}, \code{ivreg::ivreg()} fits both stages by a robust
 regression (class \code{rivreg}), which the title names. A formula without
 instruments is an ordinary regression, and has the title of one. The
@@ -121,12 +122,14 @@ models without the concept in a mixed table. The block is on by default
 \section{Standard errors, degrees of freedom and intervals}{
 
 \if{html}{\out{<a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>}}
-\strong{\code{ivreg::ivreg}, \code{AER::ivreg}.} The sandwiches of an \code{lm}, where the
-engines agree on them: \code{"HC0"} and \code{"HC1"} from \code{\link[sandwich:vcovHC]{sandwich::vcovHC()}}, and with
+\strong{\code{ivreg::ivreg}, \code{AER::ivreg}.} The sandwiches of an \code{lm}: \code{"HC0"} and
+\code{"HC1"} from \code{\link[sandwich:vcovHC]{sandwich::vcovHC()}}, and with
 \code{cluster}, \code{"CR0"}-\code{"CR3"} from \code{\link[clubSandwich:vcovCR]{clubSandwich::vcovCR()}} with
 Satterthwaite degrees of freedom, and \code{"CR1S"} with \code{t(G - 1)}. All
 match \code{estimatr::iv_robust()} on the same model (\code{"CR1S"} its
-\code{se_type = "stata"}).
+\code{se_type = "stata"}). A fit of \code{ivreg::ivreg()} also takes \code{"HC2"} to
+\code{"HC5"}, with the leverage of the second stage: \code{"HC2"} and \code{"HC3"} are
+those of \code{iv_robust()}.
 
 \code{df} of \code{\link[=table_regression]{table_regression()}} sets the reference distribution of the
 tests. \code{df = Inf} gives the z tests of Stata's \code{ivregress}, but not its
@@ -172,12 +175,11 @@ effects.
 \if{html}{\out{<a id="sec-what-is-refused-and-why" style="scroll-margin-top: 5em"></a>}}
 
 \itemize{
-\item \code{"HC2"}-\code{"HC5"} for \code{ivreg}: they weight each residual by a
+\item \code{"HC2"}-\code{"HC5"} for \code{AER::ivreg}: they weight each residual by a
 leverage, which two-stage least squares does not define uniquely.
 \code{ivreg::ivreg()} and \code{estimatr::iv_robust()} take it from the second
 stage, \code{AER::ivreg()} from both (standard errors 0.1 to 6 percent
-apart on two examples). \code{iv_robust()} has HC2 and HC3, with its
-\code{se_type}.
+apart on two examples). Refit with \code{ivreg::ivreg()}.
 \item \code{"bootstrap"} and \code{"jackknife"} for \code{ivreg}: they refit an
 \code{lm()}.
 \item Every \code{vcov} other than \code{"classical"} for the M- and

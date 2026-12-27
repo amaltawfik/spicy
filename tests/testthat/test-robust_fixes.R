@@ -265,16 +265,13 @@ test_that("the refusal of HC3 on an ivreg fit names the route", {
     class = "spicy_unsupported_vcov"
   )
   msg <- conditionMessage(err)
+  expect_match(msg, "Refit with `ivreg::ivreg()`", fixed = TRUE)
   expect_match(
     msg,
-    "estimatr::iv_robust(..., se_type = \"HC2\")",
+    "This fit supports: classical, HC0, HC1, CR0, CR1, CR2, CR3, CR1S.",
     fixed = TRUE
   )
-  expect_match(
-    msg,
-    "CR0, CR1, CR2, CR3, CR1S. See ?table_regression_iv.",
-    fixed = TRUE
-  )
+  expect_match(msg, "See ?table_regression_iv.", fixed = TRUE)
 })
 
 test_that("the routes the ivreg refusal names give a table", {

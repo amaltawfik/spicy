@@ -55,7 +55,8 @@
 #' estimates and a fit of the same class. The table reads the package from
 #' the fit, and does not depend on which of the two was loaded last. They
 #' part on a model with an `offset`, which AER leaves out of its residuals: the
-#' standard errors are those of the `summary()` of each. With
+#' classical standard errors are those of the `summary()` of each. The
+#' robust ones count the offset for both. With
 #' `method = "M"` or `"MM"`, `ivreg::ivreg()` fits both stages by a robust
 #' regression (class `rivreg`), which the title names. A formula without
 #' instruments is an ordinary regression, and has the title of one. The
@@ -72,12 +73,14 @@
 #'
 #' @section Standard errors, degrees of freedom and intervals:
 #' `r spicy:::.sec_anchor("Standard errors, degrees of freedom and intervals")`
-#' **`ivreg::ivreg`, `AER::ivreg`.** The sandwiches of an `lm`, where the
-#' engines agree on them: `"HC0"` and `"HC1"` from [sandwich::vcovHC()], and with
+#' **`ivreg::ivreg`, `AER::ivreg`.** The sandwiches of an `lm`: `"HC0"` and
+#' `"HC1"` from [sandwich::vcovHC()], and with
 #' `cluster`, `"CR0"`-`"CR3"` from [clubSandwich::vcovCR()] with
 #' Satterthwaite degrees of freedom, and `"CR1S"` with `t(G - 1)`. All
 #' match `estimatr::iv_robust()` on the same model (`"CR1S"` its
-#' `se_type = "stata"`).
+#' `se_type = "stata"`). A fit of `ivreg::ivreg()` also takes `"HC2"` to
+#' `"HC5"`, with the leverage of the second stage: `"HC2"` and `"HC3"` are
+#' those of `iv_robust()`.
 #'
 #' `df` of [table_regression()] sets the reference distribution of the
 #' tests. `df = Inf` gives the z tests of Stata's `ivregress`, but not its
@@ -119,12 +122,11 @@
 #' `r spicy:::.sec_anchor("What is refused, and why")`
 #'
 #' \itemize{
-#'   \item `"HC2"`-`"HC5"` for `ivreg`: they weight each residual by a
+#'   \item `"HC2"`-`"HC5"` for `AER::ivreg`: they weight each residual by a
 #'     leverage, which two-stage least squares does not define uniquely.
 #'     `ivreg::ivreg()` and `estimatr::iv_robust()` take it from the second
 #'     stage, `AER::ivreg()` from both (standard errors 0.1 to 6 percent
-#'     apart on two examples). `iv_robust()` has HC2 and HC3, with its
-#'     `se_type`.
+#'     apart on two examples). Refit with `ivreg::ivreg()`.
 #'   \item `"bootstrap"` and `"jackknife"` for `ivreg`: they refit an
 #'     `lm()`.
 #'   \item Every `vcov` other than `"classical"` for the M- and

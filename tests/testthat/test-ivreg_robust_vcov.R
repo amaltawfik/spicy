@@ -189,7 +189,7 @@ test_that("CR1 and CR3 and the CR0 df agree with a hand computation", {
   expect_equal(r1$df, df_hand("CR0"), tolerance = 1e-8)
 })
 
-test_that("HC2-HC5 and the resamplers stay refused, with their reason", {
+test_that("HC2-HC5 of an AER fit and the resamplers are refused, with their reason", {
   skip_if_not_installed("AER")
   fit <- .ivrv_fit()
   for (ty in paste0("HC", 2:5)) {
@@ -199,7 +199,13 @@ test_that("HC2-HC5 and the resamplers stay refused, with their reason", {
     )
     msg <- conditionMessage(err)
     expect_match(msg, "leverage", fixed = TRUE, info = ty)
-    expect_match(msg, "classical, HC0, HC1", fixed = TRUE, info = ty)
+    expect_match(msg, "Refit with `ivreg::ivreg()`", fixed = TRUE, info = ty)
+    expect_match(
+      msg,
+      "supports: classical, HC0, HC1, CR0",
+      fixed = TRUE,
+      info = ty
+    )
   }
   for (ty in c("bootstrap", "jackknife")) {
     err <- expect_error(

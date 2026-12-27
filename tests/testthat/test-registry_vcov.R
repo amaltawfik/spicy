@@ -6,6 +6,10 @@
 # The values a fixture refuses although its class cell lists them, each
 # with its reason: the parenthesis of the cell, for the fits it names.
 vc_refused <- list(
+  ivreg_AER = list(
+    vcov = c("HC2", "HC3", "HC4", "HC5"),
+    why = "AER takes a leverage other than that of the second stage"
+  ),
   plm_between = list(
     vcov = c("CR0", "CR1", "CR2", "CR3", "CR1S"),
     why = "a between model has one row per individual"

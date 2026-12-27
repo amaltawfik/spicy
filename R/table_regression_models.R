@@ -465,7 +465,7 @@
   nls = "classical",
   lm_robust = "classical (the fit's own)",
   iv_robust = "classical (the fit's own)",
-  ivreg = "classical, HC0, HC1, CR0-CR3, CR1S",
+  ivreg = "classical, HC0-HC5, CR0-CR3, CR1S (no HC2-HC5 for an AER::ivreg fit)",
   rivreg = "classical",
   tobit = "classical, CR1",
   rq = "classical (= nid), nid, iid, ker, rank, bootstrap",
@@ -548,6 +548,7 @@
 # The values of a class cell that some of its fits refuse while keeping
 # the others, as a function of the fit: the parenthesis of the cell.
 .REG_VCOV_FIT_REFUSED <- list(
+  ivreg = function(fit) if (!.is_ivreg_pkg_fit(fit)) paste0("HC", 2:5),
   lmerMod = function(fit) {
     if (!is.null(.kr_refusal_reason(fit))) .KR_VCOV
   },

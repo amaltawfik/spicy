@@ -2661,13 +2661,6 @@
         vcov = "HC2": iv_robust
       ----
       error: spicy_unsupported_vcov, spicy_error
-        `vcov = "HC2"` is not available for `ivreg` models.
-        i HC2-HC5 weight each residual by a leverage, which two-stage least squares does not define uniquely: `AER::ivreg()` does not use the hat values of `ivreg::ivreg()` and `estimatr::iv_robust()`. For those, refit with `estimatr::iv_robust(..., se_type = "HC2")` or `se_type = "HC3"`.
-        i This class supports: classical, HC0, HC1, CR0, CR1, CR2, CR3, CR1S. See ?table_regression_iv.
-      Received by 2:
-        vcov = "HC2": ivreg, ivreg_AER
-      ----
-      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `lm_robust` models.
         i estimatr fixes the variance estimator at fit time and spicy reports the fit's own standard errors unchanged.
         i Refit with the standard errors you want: `estimatr::lm_robust(..., se_type = "HC3")`, or `se_type = "CR2"` with `clusters =`.
@@ -2870,6 +2863,13 @@
         vcov = "HC2": zeroinfl_negbin
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC2"` is not available for an `AER::ivreg()` fit.
+        i HC2-HC5 weight each residual by its leverage, which `ivreg::ivreg()` and `estimatr::iv_robust()` take from the second stage and `AER::ivreg()` from both (standard errors up to 6 percent apart). Refit with `ivreg::ivreg()`, which gives the same estimates.
+        i This fit supports: classical, HC0, HC1, CR0, CR1, CR2, CR3, CR1S. Its class also supports HC2, HC3, HC4, HC5 (no HC2-HC5 for an AER::ivreg fit). See ?table_regression_iv.
+      Received by 1:
+        vcov = "HC2": ivreg_AER
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for this `glmmTMB` fit.
         i Observations that share random effects have no scores of their own, so there is no per-observation (HC) sandwich.
         i Use `vcov = "CR0"` or `"CR1"`, clustered by default on the top-level grouping factor.
@@ -3047,13 +3047,6 @@
         i Refit with the standard errors you want: `estimatr::iv_robust(..., se_type = "HC3")`, or `se_type = "CR2"` with `clusters =`.
       Received by 1:
         vcov = "HC3": iv_robust
-      ----
-      error: spicy_unsupported_vcov, spicy_error
-        `vcov = "HC3"` is not available for `ivreg` models.
-        i HC2-HC5 weight each residual by a leverage, which two-stage least squares does not define uniquely: `AER::ivreg()` does not use the hat values of `ivreg::ivreg()` and `estimatr::iv_robust()`. For those, refit with `estimatr::iv_robust(..., se_type = "HC2")` or `se_type = "HC3"`.
-        i This class supports: classical, HC0, HC1, CR0, CR1, CR2, CR3, CR1S. See ?table_regression_iv.
-      Received by 2:
-        vcov = "HC3": ivreg, ivreg_AER
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `lm_robust` models.
@@ -3258,6 +3251,13 @@
         vcov = "HC3": zeroinfl_negbin
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC3"` is not available for an `AER::ivreg()` fit.
+        i HC2-HC5 weight each residual by its leverage, which `ivreg::ivreg()` and `estimatr::iv_robust()` take from the second stage and `AER::ivreg()` from both (standard errors up to 6 percent apart). Refit with `ivreg::ivreg()`, which gives the same estimates.
+        i This fit supports: classical, HC0, HC1, CR0, CR1, CR2, CR3, CR1S. Its class also supports HC2, HC3, HC4, HC5 (no HC2-HC5 for an AER::ivreg fit). See ?table_regression_iv.
+      Received by 1:
+        vcov = "HC3": ivreg_AER
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for this `glmmTMB` fit.
         i Observations that share random effects have no scores of their own, so there is no per-observation (HC) sandwich.
         i Use `vcov = "CR0"` or `"CR1"`, clustered by default on the top-level grouping factor.
@@ -3435,13 +3435,6 @@
         i Refit with the standard errors you want: `estimatr::iv_robust(..., se_type = "HC3")`, or `se_type = "CR2"` with `clusters =`.
       Received by 1:
         vcov = "HC4": iv_robust
-      ----
-      error: spicy_unsupported_vcov, spicy_error
-        `vcov = "HC4"` is not available for `ivreg` models.
-        i HC2-HC5 weight each residual by a leverage, which two-stage least squares does not define uniquely: `AER::ivreg()` does not use the hat values of `ivreg::ivreg()` and `estimatr::iv_robust()`. For those, refit with `estimatr::iv_robust(..., se_type = "HC2")` or `se_type = "HC3"`.
-        i This class supports: classical, HC0, HC1, CR0, CR1, CR2, CR3, CR1S. See ?table_regression_iv.
-      Received by 2:
-        vcov = "HC4": ivreg, ivreg_AER
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `lm_robust` models.
@@ -3646,6 +3639,13 @@
         vcov = "HC4": zeroinfl_negbin
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC4"` is not available for an `AER::ivreg()` fit.
+        i HC2-HC5 weight each residual by its leverage, which `ivreg::ivreg()` and `estimatr::iv_robust()` take from the second stage and `AER::ivreg()` from both (standard errors up to 6 percent apart). Refit with `ivreg::ivreg()`, which gives the same estimates.
+        i This fit supports: classical, HC0, HC1, CR0, CR1, CR2, CR3, CR1S. Its class also supports HC2, HC3, HC4, HC5 (no HC2-HC5 for an AER::ivreg fit). See ?table_regression_iv.
+      Received by 1:
+        vcov = "HC4": ivreg_AER
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for this `glmmTMB` fit.
         i Observations that share random effects have no scores of their own, so there is no per-observation (HC) sandwich.
         i Use `vcov = "CR0"` or `"CR1"`, clustered by default on the top-level grouping factor.
@@ -3823,13 +3823,6 @@
         i Refit with the standard errors you want: `estimatr::iv_robust(..., se_type = "HC3")`, or `se_type = "CR2"` with `clusters =`.
       Received by 1:
         vcov = "HC5": iv_robust
-      ----
-      error: spicy_unsupported_vcov, spicy_error
-        `vcov = "HC5"` is not available for `ivreg` models.
-        i HC2-HC5 weight each residual by a leverage, which two-stage least squares does not define uniquely: `AER::ivreg()` does not use the hat values of `ivreg::ivreg()` and `estimatr::iv_robust()`. For those, refit with `estimatr::iv_robust(..., se_type = "HC2")` or `se_type = "HC3"`.
-        i This class supports: classical, HC0, HC1, CR0, CR1, CR2, CR3, CR1S. See ?table_regression_iv.
-      Received by 2:
-        vcov = "HC5": ivreg, ivreg_AER
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `lm_robust` models.
@@ -4034,6 +4027,13 @@
         vcov = "HC5": zeroinfl_negbin
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC5"` is not available for an `AER::ivreg()` fit.
+        i HC2-HC5 weight each residual by its leverage, which `ivreg::ivreg()` and `estimatr::iv_robust()` take from the second stage and `AER::ivreg()` from both (standard errors up to 6 percent apart). Refit with `ivreg::ivreg()`, which gives the same estimates.
+        i This fit supports: classical, HC0, HC1, CR0, CR1, CR2, CR3, CR1S. Its class also supports HC2, HC3, HC4, HC5 (no HC2-HC5 for an AER::ivreg fit). See ?table_regression_iv.
+      Received by 1:
+        vcov = "HC5": ivreg_AER
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for this `glmmTMB` fit.
         i Observations that share random effects have no scores of their own, so there is no per-observation (HC) sandwich.
         i Use `vcov = "CR0"` or `"CR1"`, clustered by default on the top-level grouping factor.
@@ -4228,9 +4228,16 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `ivreg` models.
         i The resamplers refit an `lm()`, not the two-stage least-squares model.
-        i This class supports: classical, HC0, HC1, CR0, CR1, CR2, CR3, CR1S. See ?table_regression_iv.
-      Received by 2:
-        vcov = "bootstrap": ivreg, ivreg_AER
+        i This class supports: classical, HC0, HC1, HC2, HC3, HC4, HC5, CR0, CR1, CR2, CR3, CR1S. See ?table_regression_iv.
+      Received by 1:
+        vcov = "bootstrap": ivreg
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "bootstrap"` is not available for `ivreg` models.
+        i The resamplers refit an `lm()`, not the two-stage least-squares model.
+        i This fit supports: classical, HC0, HC1, CR0, CR1, CR2, CR3, CR1S. Its class also supports HC2, HC3, HC4, HC5 (no HC2-HC5 for an AER::ivreg fit). See ?table_regression_iv.
+      Received by 1:
+        vcov = "bootstrap": ivreg_AER
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `lm_robust` models.
@@ -4614,9 +4621,15 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `ivreg` models.
-        i This class supports: classical, HC0, HC1, CR0, CR1, CR2, CR3, CR1S. See ?table_regression_iv.
-      Received by 2:
-        vcov = "iid": ivreg, ivreg_AER
+        i This class supports: classical, HC0, HC1, HC2, HC3, HC4, HC5, CR0, CR1, CR2, CR3, CR1S. See ?table_regression_iv.
+      Received by 1:
+        vcov = "iid": ivreg
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "iid"` is not available for `ivreg` models.
+        i This fit supports: classical, HC0, HC1, CR0, CR1, CR2, CR3, CR1S. Its class also supports HC2, HC3, HC4, HC5 (no HC2-HC5 for an AER::ivreg fit). See ?table_regression_iv.
+      Received by 1:
+        vcov = "iid": ivreg_AER
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `lm_robust` models.
@@ -5000,9 +5013,16 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `ivreg` models.
         i The resamplers refit an `lm()`, not the two-stage least-squares model.
-        i This class supports: classical, HC0, HC1, CR0, CR1, CR2, CR3, CR1S. See ?table_regression_iv.
-      Received by 2:
-        vcov = "jackknife": ivreg, ivreg_AER
+        i This class supports: classical, HC0, HC1, HC2, HC3, HC4, HC5, CR0, CR1, CR2, CR3, CR1S. See ?table_regression_iv.
+      Received by 1:
+        vcov = "jackknife": ivreg
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "jackknife"` is not available for `ivreg` models.
+        i The resamplers refit an `lm()`, not the two-stage least-squares model.
+        i This fit supports: classical, HC0, HC1, CR0, CR1, CR2, CR3, CR1S. Its class also supports HC2, HC3, HC4, HC5 (no HC2-HC5 for an AER::ivreg fit). See ?table_regression_iv.
+      Received by 1:
+        vcov = "jackknife": ivreg_AER
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `lm_robust` models.
@@ -5417,9 +5437,16 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "kenward-roger"` is not available for `ivreg` models.
         i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
-        i This class supports: classical, HC0, HC1, CR0, CR1, CR2, CR3, CR1S. See ?table_regression_iv.
-      Received by 2:
-        vcov = "kenward-roger": ivreg, ivreg_AER
+        i This class supports: classical, HC0, HC1, HC2, HC3, HC4, HC5, CR0, CR1, CR2, CR3, CR1S. See ?table_regression_iv.
+      Received by 1:
+        vcov = "kenward-roger": ivreg
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `ivreg` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This fit supports: classical, HC0, HC1, CR0, CR1, CR2, CR3, CR1S. Its class also supports HC2, HC3, HC4, HC5 (no HC2-HC5 for an AER::ivreg fit). See ?table_regression_iv.
+      Received by 1:
+        vcov = "kenward-roger": ivreg_AER
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "kenward-roger"` is not available for `lm_robust` models.
@@ -5820,9 +5847,15 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `ivreg` models.
-        i This class supports: classical, HC0, HC1, CR0, CR1, CR2, CR3, CR1S. See ?table_regression_iv.
-      Received by 2:
-        vcov = "ker": ivreg, ivreg_AER
+        i This class supports: classical, HC0, HC1, HC2, HC3, HC4, HC5, CR0, CR1, CR2, CR3, CR1S. See ?table_regression_iv.
+      Received by 1:
+        vcov = "ker": ivreg
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "ker"` is not available for `ivreg` models.
+        i This fit supports: classical, HC0, HC1, CR0, CR1, CR2, CR3, CR1S. Its class also supports HC2, HC3, HC4, HC5 (no HC2-HC5 for an AER::ivreg fit). See ?table_regression_iv.
+      Received by 1:
+        vcov = "ker": ivreg_AER
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `lm_robust` models.
@@ -6210,9 +6243,15 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `ivreg` models.
-        i This class supports: classical, HC0, HC1, CR0, CR1, CR2, CR3, CR1S. See ?table_regression_iv.
-      Received by 2:
-        vcov = "nid": ivreg, ivreg_AER
+        i This class supports: classical, HC0, HC1, HC2, HC3, HC4, HC5, CR0, CR1, CR2, CR3, CR1S. See ?table_regression_iv.
+      Received by 1:
+        vcov = "nid": ivreg
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "nid"` is not available for `ivreg` models.
+        i This fit supports: classical, HC0, HC1, CR0, CR1, CR2, CR3, CR1S. Its class also supports HC2, HC3, HC4, HC5 (no HC2-HC5 for an AER::ivreg fit). See ?table_regression_iv.
+      Received by 1:
+        vcov = "nid": ivreg_AER
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `lm_robust` models.
@@ -6600,9 +6639,15 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `ivreg` models.
-        i This class supports: classical, HC0, HC1, CR0, CR1, CR2, CR3, CR1S. See ?table_regression_iv.
-      Received by 2:
-        vcov = "rank": ivreg, ivreg_AER
+        i This class supports: classical, HC0, HC1, HC2, HC3, HC4, HC5, CR0, CR1, CR2, CR3, CR1S. See ?table_regression_iv.
+      Received by 1:
+        vcov = "rank": ivreg
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "rank"` is not available for `ivreg` models.
+        i This fit supports: classical, HC0, HC1, CR0, CR1, CR2, CR3, CR1S. Its class also supports HC2, HC3, HC4, HC5 (no HC2-HC5 for an AER::ivreg fit). See ?table_regression_iv.
+      Received by 1:
+        vcov = "rank": ivreg_AER
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `lm_robust` models.
@@ -7278,9 +7323,15 @@
       ----
       error: spicy_invalid_input, spicy_error
         Unknown `vcov` type(s): "HC9".
-        i Valid types for `ivreg`: "classical", "HC0", "HC1", "CR0", "CR1", "CR2", "CR3", "CR1S".
-      Received by 2:
-        vcov = "HC9": ivreg, ivreg_AER
+        i Valid types for `ivreg`: "classical", "HC0", "HC1", "CR0", "CR1", "CR2", "CR3", "CR1S". Its class also supports HC2, HC3, HC4, HC5 (no HC2-HC5 for an AER::ivreg fit).
+      Received by 1:
+        vcov = "HC9": ivreg_AER
+      ----
+      error: spicy_invalid_input, spicy_error
+        Unknown `vcov` type(s): "HC9".
+        i Valid types for `ivreg`: "classical", "HC0", "HC1", "HC2", "HC3", "HC4", "HC5", "CR0", "CR1", "CR2", "CR3", "CR1S".
+      Received by 1:
+        vcov = "HC9": ivreg
       ----
       error: spicy_invalid_input, spicy_error
         Unknown `vcov` type(s): "HC9".

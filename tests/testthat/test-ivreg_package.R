@@ -133,6 +133,70 @@ test_that("an ivreg::ivreg() fit takes HC0, HC1 and the CR* of estimatr", {
   }
 })
 
+test_that("an ivreg::ivreg() fit takes HC2 to HC5 on its second stage", {
+  skip_on_cran()
+  skip_if_not_installed("AER")
+  skip_if_not_installed("ivreg")
+  skip_if_not_installed("sandwich")
+  skip_if_not_installed("estimatr")
+  loadNamespace("AER")
+  d <- .ip_data()
+  f <- mpg ~ wt + cyl | qsec + hp + cyl
+  al <- mpg ~ wt + wt2 + cyl | qsec + hp + drat + cyl
+  dn <- d
+  dn$hp[c(3L, 20L)] <- NA
+  fits <- list(
+    plain = ivreg::ivreg(f, data = d),
+    weights = ivreg::ivreg(f, data = d, weights = w),
+    aliased = ivreg::ivreg(al, data = d),
+    excluded = ivreg::ivreg(f, data = dn, na.action = na.exclude)
+  )
+  for (k in names(fits)) {
+    fit <- fits[[k]]
+    # The hat values and the matrices of ivreg's own methods.
+    .ip_methods_of("ivreg")
+    hats <- fit$hatvalues[, "stage_2"]
+    expect_equal(
+      unname(hatvalues.spicy_ivreg(fit)),
+      unname(hats),
+      tolerance = 1e-10,
+      info = k
+    )
+    ref <- lapply(paste0("HC", 2:5), function(ty) {
+      sqrt(diag(sandwich::vcovHC(fit, type = ty)))
+    })
+    names(ref) <- paste0("HC", 2:5)
+    for (pkg in c("ivreg", "AER")) {
+      .ip_methods_of(pkg)
+      for (ty in names(ref)) {
+        r <- .ip_b(fit, vcov = ty)
+        r <- r[!is.na(r$std.error), ]
+        expect_equal(nrow(r), length(ref[[ty]]), info = paste(k, pkg, ty))
+        expect_equal(
+          r$std.error,
+          unname(ref[[ty]][r$term]),
+          tolerance = 1e-8,
+          info = paste(k, pkg, ty)
+        )
+      }
+    }
+  }
+  for (ty in c("HC2", "HC3")) {
+    er <- estimatr::iv_robust(f, data = d, se_type = ty)
+    ew <- estimatr::iv_robust(f, data = d, weights = w, se_type = ty)
+    r <- .ip_b(fits$plain, vcov = ty)
+    rw <- .ip_b(fits$weights, vcov = ty)
+    expect_equal(r$std.error, unname(er$std.error), tolerance = 1e-8)
+    expect_equal(rw$std.error, unname(ew$std.error), tolerance = 1e-8)
+    expect_equal(r$df, unname(er$df), tolerance = 1e-8)
+  }
+  expect_match(
+    .ip_note(table_regression(fits$plain, vcov = "HC3")),
+    "heteroskedasticity-robust (HC3)",
+    fixed = TRUE
+  )
+})
+
 test_that("the table does not depend on the package loaded last", {
   skip_on_cran()
   skip_if_not_installed("AER")

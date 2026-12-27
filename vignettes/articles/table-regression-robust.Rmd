@@ -702,9 +702,10 @@ table_regression(
 )
 ```
 
-`"HC2"` to `"HC5"` are refused. They weight each residual by its
-leverage, which AER and estimatr do not define the same way for
-two-stage least squares, and the error says so.
+`"HC2"` to `"HC5"` weight each residual by its leverage, which AER and
+estimatr do not define the same way for two-stage least squares. They
+are refused for a fit of `AER::ivreg()`, and the error says so. A fit of
+`ivreg::ivreg()` takes them, with the leverage of `iv_robust()`.
 
 ```{r iv-refusal, error = TRUE}
 table_regression(iv, vcov = "HC3")

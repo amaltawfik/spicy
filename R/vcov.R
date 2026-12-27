@@ -124,17 +124,33 @@
   )
 }
 
+# An ivreg fit as vcovHC.default() reads it, in the class "spicy_ivreg" put
+# in front of its own: the regressors and the hat values of the second
+# stage, those of ivreg::ivreg() and estimatr::iv_robust(). The methods of
+# the class "ivreg" are those of the package loaded last. AER's hat values
+# are others, and 1 for every row when a coefficient is aliased.
+#' @exportS3Method stats::model.matrix
+#' @noRd
+model.matrix.spicy_ivreg <- function(object, ...) {
+  class(object) <- setdiff(class(object), "spicy_ivreg")
+  stats::model.matrix(object, component = "projected")
+}
+
+#' @exportS3Method stats::hatvalues
+#' @noRd
+hatvalues.spicy_ivreg <- function(model, ...) {
+  X <- stats::model.matrix(model, component = "projected")
+  q <- qr(X * sqrt(model$weights %||% 1))
+  Q <- qr.Q(q)[, seq_len(q$rank), drop = FALSE]
+  stats::setNames(rowSums(Q^2), rownames(X))
+}
+
 # The names of the observations of leverage 1 of a fit, none for a class
 # without hatvalues(), and the sentence that gives them.
 .leverage_one <- function(fit) {
   h <- tryCatch(
     if (inherits(fit, "ivreg")) {
-      # Those of the second stage. AER's hatvalues() gives others, and 1
-      # to every row when a coefficient is aliased.
-      X <- stats::model.matrix(fit, component = "projected")
-      q <- qr(X)
-      Q <- qr.Q(q)[, seq_len(q$rank), drop = FALSE]
-      stats::setNames(rowSums(Q^2), rownames(X))
+      hatvalues.spicy_ivreg(fit)
     } else {
       stats::hatvalues(fit)
     },
@@ -738,13 +754,18 @@ compute_model_vcov <- function(
     # mgcv fits: spicy supplies the score, the bread and the hat values
     # (R/vcov_mgcv.R); sandwich's own route is wrong for them.
     hc_fit <- if (inherits(fit, "gam")) .mgcv_sandwich_wrap(fit) else fit
+    hc_engine <- sandwich::vcovHC
+    if (inherits(fit, "ivreg")) {
+      class(hc_fit) <- c("spicy_ivreg", class(fit))
+      hc_engine <- sandwich::vcovHC.default
+    }
     # sandwich's warnings are held: a variance that is not finite is
     # refused with its cause (.abort_hc_not_finite()), and its warning
     # would only repeat it. They are given as they are otherwise.
     held <- list()
     vc <- withCallingHandlers(
       tryCatch(
-        sandwich::vcovHC(hc_fit, type = type),
+        hc_engine(hc_fit, type = type),
         error = function(e) .abort_vcov_failed(type, e, "sandwich::vcovHC()")
       ),
       warning = function(w) {
@@ -1674,12 +1695,13 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
 #   * lm alone takes "CR1S", Stata's `regress, vce(cluster)` (CR1S
 #     scaling, t(G-1)): Stata's ML commands scale by G/(G-1) and report z,
 #     so a glm "CR1S" would carry a false Stata label.
-#   * ivreg takes what every engine agrees on: HC0 / HC1 and CR0-CR3 /
-#     CR1S. HC2-HC5 hang on a leverage 2SLS does not define uniquely:
-#     ivreg and estimatr give the same HC2 and HC3, AER others, and the
-#     matrix of either fit follows the package loaded last. The resamplers
-#     refit an lm. rivreg: none, sandwich's scores leave its robustness
-#     weights out.
+#   * ivreg: HC0 / HC1 and CR0-CR3 / CR1S, on which every engine agrees.
+#     HC2-HC5 hang on a leverage 2SLS does not define uniquely: ivreg and
+#     estimatr take that of the second stage, AER another, up to 6 percent
+#     apart. A fit of ivreg::ivreg() has them on the second stage
+#     (hatvalues.spicy_ivreg()), a fit of AER::ivreg() refuses them.
+#     The resamplers refit an lm. rivreg: none, sandwich's scores leave
+#     its robustness weights out.
 #   * lmer and lme: clubSandwich CR*, with Satterthwaite df; lmer also the
 #     Kenward-Roger variance (R/vcov_kenward_roger.R). glmer: none,
 #     clubSandwich has no vcovCR method for glmerMod. glmmTMB: CR0 from its

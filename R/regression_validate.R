@@ -2099,7 +2099,7 @@ validate_vcov_arg <- function(vcov, models, call = rlang::caller_env()) {
           call = call
         )
       }
-      # ivreg: HC2-HC5 and the resamplers, each with its reason
+      # ivreg: HC2-HC5 of an AER fit and the resamplers, each with its reason
       # (.robust_vcov_support()). The quantreg tokens take the generic
       # message below.
       if (
@@ -2109,16 +2109,21 @@ validate_vcov_arg <- function(vcov, models, call = rlang::caller_env()) {
         spicy_abort(
           c(
             sprintf(
-              "`vcov = \"%s\"` is not available for `ivreg` models.",
-              vt
+              "`vcov = \"%s\"` is not available for %s.",
+              vt,
+              if (startsWith(vt, "HC")) {
+                "an `AER::ivreg()` fit"
+              } else {
+                "`ivreg` models"
+              }
             ),
             "i" = if (startsWith(vt, "HC")) {
               paste0(
-                "HC2-HC5 weight each residual by a leverage, which ",
-                "two-stage least squares does not define uniquely: ",
-                "`AER::ivreg()` does not use the hat values of ",
-                "`ivreg::ivreg()` and `estimatr::iv_robust()`. For those, refit with ",
-                "`estimatr::iv_robust(..., se_type = \"HC2\")` or `se_type = \"HC3\"`."
+                "HC2-HC5 weight each residual by its leverage, which ",
+                "`ivreg::ivreg()` and `estimatr::iv_robust()` take from the ",
+                "second stage and `AER::ivreg()` from both (standard errors ",
+                "up to 6 percent apart). Refit with `ivreg::ivreg()`, which ",
+                "gives the same estimates."
               )
             } else {
               paste0(
