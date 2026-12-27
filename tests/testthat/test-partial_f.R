@@ -69,8 +69,11 @@
 # dispersion (error.estimate = "dispersion"), which is exact on every
 # platform; the tight control only keeps the Pearson gap small for the
 # eye. The Gamma log fit needs no control: its working weights are 1.
+# Not 1e-20, which only a deviance that no longer moves by one bit
+# satisfies: a Linux run of R 4.5 ended there on "algorithm did not
+# converge" after 100 iterations (2026-12-27).
 .pf_families <- function() {
-  tight <- glm.control(epsilon = 1e-20, maxit = 100)
+  tight <- glm.control(epsilon = 1e-12, maxit = 100)
   fams <- list(
     Gamma = list(Gamma("log"), "mpg", glm.control()),
     inverse.gaussian = list(inverse.gaussian("1/mu^2"), "mpg", tight),
