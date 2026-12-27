@@ -477,7 +477,16 @@ as_regression_frame.ivreg <- function(
     ci_level,
     show_columns,
     vcov_type = vcov,
-    cluster = cluster
+    cluster = cluster,
+    # The variance of the coefficient rows: that of the fit, which for AER
+    # is not that of the lm with an offset.
+    vcov_matrix = if (
+      .is_model_vcov(vcov) &&
+        !is.null(fit$offset) &&
+        is.null(fit$terms$instruments)
+    ) {
+      fit$sigma^2 * fit$cov.unscaled
+    }
   )
   info <- .ivreg_info(
     fit,
@@ -563,6 +572,10 @@ as_regression_frame.rivreg <- as_regression_frame.ivreg
     eval(cl, environment(fit$formula)),
     error = function(e) NULL
   )
+  # AER leaves the offset out of the residuals (.ivreg_offset_residuals()).
+  if (!is.null(fit$offset)) {
+    fit <- tryCatch(.ivreg_offset_residuals(fit), error = function(e) fit)
+  }
   parts <- c("coefficients", "residuals")
   if (isTRUE(all.equal(unclass(twin)[parts], unclass(fit)[parts]))) {
     twin

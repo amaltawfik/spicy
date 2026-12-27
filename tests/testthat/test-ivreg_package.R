@@ -304,6 +304,47 @@ test_that("the AME of an ivreg fit without instruments are those of its lm", {
   expect_s3_class(.ivreg_ame_fit(fit), "ivreg")
 })
 
+test_that("the AME of an ivreg fit without instruments count its offset", {
+  skip_on_cran()
+  skip_if_not_installed("AER")
+  skip_if_not_installed("ivreg")
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("sandwich")
+  d <- .ip_data()
+  d$o <- d$qsec / 4
+  f <- mpg ~ wt + cyl + offset(o)
+  twin <- stats::lm(f, data = d, weights = w)
+  read <- function(fit, type, a) {
+    lo <- do.call(
+      .ip_long,
+      c(list(fit, show_columns = c("b", "se", "ame", "ame_se")), a)
+    )
+    lo <- lo[lo$estimate_type == type & lo$term != "(Intercept)", ]
+    lo <- lo[!is.na(lo$std.error), ]
+    expect_identical(sort(lo$term), c("cyl6", "cyl8", "wt"))
+    lo[order(lo$term), ]
+  }
+  for (own in c("AER", "ivreg")) {
+    fit <- getExportedValue(own, "ivreg")(f, data = d, weights = w)
+    for (a in list(list(), list(vcov = "HC1"))) {
+      ame <- read(fit, "ame", a)
+      expect_no_warning(b <- read(fit, "B", a))
+      # The model is linear: the AME is the coefficient, and its standard
+      # error that of the coefficient, the package's own under "classical".
+      expect_equal(ame$estimate, b$estimate, tolerance = 1e-6)
+      expect_lt(max(abs(ame$std.error / b$std.error - 1)), 1e-2)
+      if (length(a)) {
+        ref <- read(twin, "ame", a)
+        expect_lt(max(abs(ame$std.error / ref$std.error - 1)), 1e-6)
+      }
+    }
+  }
+  # Without its model frame, the residuals of an AER fit stay as they are:
+  # the lm is not taken.
+  bare <- AER::ivreg(f, data = d, weights = w, model = FALSE)
+  expect_s3_class(.ivreg_ame_fit(bare), "ivreg")
+})
+
 test_that("a leverage of 1 is that of the second stage", {
   skip_on_cran()
   skip_if_not_installed("AER")
