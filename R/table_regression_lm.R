@@ -191,7 +191,8 @@
 #' no `standardized` and no `"adj_r2"`.
 #'
 #' `"CR0"` comes from [rms::robcov()], which needs the fit's `x = TRUE,
-#' y = TRUE`: without them the fit takes `"classical"` only. That sandwich
+#' y = TRUE`: without them the fit takes `"classical"` only. The prior
+#' weights, which `robcov()` leaves out, are counted. That sandwich
 #' has no small-sample factor, so it is requested as `"CR0"`, and the other
 #' `CR*` tokens are refused rather than mapped. The tests stay t on the
 #' residual df. A fit already passed through `robcov()` or `bootcov()` keeps

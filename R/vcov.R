@@ -308,7 +308,8 @@ hatvalues.spicy_ivreg <- function(model, ...) {
 #   * exact: clubSandwich::vcovCR() of an lm or an ivreg, CR0 to CR3 and
 #     CR1S (difference 0); the form D M D of .weighted_cluster_vcov() on
 #     the rows of positive weight for polr, multinom, betareg, zeroinfl and
-#     hurdle (1e-14); glmmTMB (R/vcov_glmmTMB.R); rms::robcov() of a Glm;
+#     hurdle (1e-14); glmmTMB (R/vcov_glmmTMB.R); .rms_cluster_sandwich()
+#     of a Glm;
 #   * wrong: sandwich::vcovHC() of an lm, glm or ivreg (HC0 and HC1 scaled
 #     by 184/189, HC2 to HC5 recycled against shorter hat values);
 #     sandwich::vcovCL() of the vcovCL classes (184/189, and 7 % for
@@ -2679,8 +2680,9 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
   # refuses an NA there. Equal to robcov() on the fit without those rows
   # (2026-12-17, difference 0).
   omit <- .fit_na_action(fit)
+  own <- inherits(fit, "Glm") || any(fit$weights != 1)
   if (
-    !inherits(fit, "Glm") &&
+    !own &&
       is.numeric(omit) &&
       length(omit) > 0L &&
       length(cluster) == NROW(fit[["x"]])
@@ -2703,12 +2705,36 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
       error = function(e) .abort_vcov_failed("CR0", e, "stats::model.frame()")
     )
   }
-  V <- as.matrix(rms::robcov(fit, cluster = cluster)$var)
+  V <- if (own) {
+    .rms_cluster_sandwich(fit, cluster)
+  } else {
+    as.matrix(rms::robcov(fit, cluster = cluster)$var)
+  }
   nm <- .rms_normalise_names(names(stats::coef(fit)))
   if (length(nm) == nrow(V)) {
     dimnames(V) <- list(nm, nm)
   }
   V
+}
+
+# The sandwich of robcov() where its own is wrong (rms 8.3.0, 2026-12-27):
+# it leaves the prior weights of an ols, an lrm and a cph out of their
+# scores, and takes one dispersion in the scores of a Glm and another in
+# their bread. Weighted scores here, and for the two families with a
+# dispersion a bread without it. `cluster` has one value per row kept.
+.rms_cluster_sandwich <- function(fit, cluster) {
+  if (inherits(fit, "Glm")) {
+    bread <- summary(.rms_as_glm(fit))$cov.unscaled
+    u <- cbind(1, fit$x) * fit$residuals * fit$weights
+  } else {
+    bread <- stats::vcov(fit, intercepts = "all")
+    if (inherits(fit, "ols")) {
+      bread <- bread / fit$stats[["Sigma"]]^2
+    }
+    fit$na.action <- NULL
+    u <- as.matrix(stats::residuals(fit, type = "score")) * fit$weights
+  }
+  bread %*% crossprod(rowsum(u, as.character(cluster))) %*% bread
 }
 
 # rms names its intercept "Intercept"; the coefs frame uses "(Intercept)".

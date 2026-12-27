@@ -381,7 +381,8 @@ header. A \code{Glm} with an estimated dispersion keeps the z test rms gives
 it, where its \code{glm} twin is tested on t. The two classes have no term
 tests, no \code{standardized}, no \code{"n_events"} and no profile intervals.
 
-\code{"CR0"} comes from \code{\link[rms:robcov]{rms::robcov()}}, which needs the fit's \verb{x = TRUE, y = TRUE}: without them the fit takes \code{"classical"} only. That sandwich
+\code{"CR0"} comes from \code{\link[rms:robcov]{rms::robcov()}}, which needs the fit's \verb{x = TRUE, y = TRUE}: without them the fit takes \code{"classical"} only. The prior
+weights of an \code{lrm}, which \code{robcov()} leaves out, are counted. That sandwich
 has no small-sample factor, so it is requested as \code{"CR0"}, and the other
 \verb{CR*} tokens are refused rather than mapped. A fit already passed
 through \code{robcov()} or \code{bootcov()} keeps its variance, which the note

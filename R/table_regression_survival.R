@@ -128,7 +128,8 @@
 #'   \item `coxph`: `"CR0"`, the Lin-Wei grouped-dfbeta sandwich, the
 #'     variance of `coxph(cluster = )`.
 #'   \item `cph`: `"CR0"`, from [rms::robcov()], which needs the fit's
-#'     `x = TRUE, y = TRUE`.
+#'     `x = TRUE, y = TRUE`. The weights, which `robcov()` leaves out, are
+#'     counted.
 #'   \item `survreg`: `"CR1"`, from [sandwich::vcovCL()]: the CR0 sandwich
 #'     scaled by \eqn{G/(G-1)}{G/(G-1)}, `G` the number of clusters.
 #' }

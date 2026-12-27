@@ -196,7 +196,8 @@ cluster estimator of each class:
 \item \code{coxph}: \code{"CR0"}, the Lin-Wei grouped-dfbeta sandwich, the
 variance of \code{coxph(cluster = )}.
 \item \code{cph}: \code{"CR0"}, from \code{\link[rms:robcov]{rms::robcov()}}, which needs the fit's
-\verb{x = TRUE, y = TRUE}.
+\verb{x = TRUE, y = TRUE}. The weights, which \code{robcov()} leaves out, are
+counted.
 \item \code{survreg}: \code{"CR1"}, from \code{\link[sandwich:vcovCL]{sandwich::vcovCL()}}: the CR0 sandwich
 scaled by \eqn{G/(G-1)}{G/(G-1)}, \code{G} the number of clusters.
 }

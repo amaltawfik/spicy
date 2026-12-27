@@ -244,7 +244,8 @@
 #' tests, no `standardized`, no `"n_events"` and no profile intervals.
 #'
 #' `"CR0"` comes from [rms::robcov()], which needs the fit's `x = TRUE,
-#' y = TRUE`: without them the fit takes `"classical"` only. That sandwich
+#' y = TRUE`: without them the fit takes `"classical"` only. The prior
+#' weights of an `lrm`, which `robcov()` leaves out, are counted. That sandwich
 #' has no small-sample factor, so it is requested as `"CR0"`, and the other
 #' `CR*` tokens are refused rather than mapped. A fit already passed
 #' through `robcov()` or `bootcov()` keeps its variance, which the note

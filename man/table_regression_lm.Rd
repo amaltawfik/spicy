@@ -282,7 +282,8 @@ of the \code{lm()} of the same model. Its terms take the spelling of \code{lm()}
 and a spline (\code{rcs()}) is grouped under a header. It has no term tests,
 no \code{standardized} and no \code{"adj_r2"}.
 
-\code{"CR0"} comes from \code{\link[rms:robcov]{rms::robcov()}}, which needs the fit's \verb{x = TRUE, y = TRUE}: without them the fit takes \code{"classical"} only. That sandwich
+\code{"CR0"} comes from \code{\link[rms:robcov]{rms::robcov()}}, which needs the fit's \verb{x = TRUE, y = TRUE}: without them the fit takes \code{"classical"} only. The prior
+weights, which \code{robcov()} leaves out, are counted. That sandwich
 has no small-sample factor, so it is requested as \code{"CR0"}, and the other
 \verb{CR*} tokens are refused rather than mapped. The tests stay t on the
 residual df. A fit already passed through \code{robcov()} or \code{bootcov()} keeps
