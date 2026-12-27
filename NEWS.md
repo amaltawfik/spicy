@@ -771,6 +771,11 @@ output may still change.
   `ivreg()` models, `"HC2"` to `"HC5"` for those fitted by
   `ivreg::ivreg()`, and `"CR1"` for glmmTMB and `tobit()` models.
 
+* `vcov` accepts `"HC0"` for `polr()`, `clm()`, and `multinom()` models,
+  weights and offset counted. A `clm()` model with `scale` or `nominal`
+  terms takes `"HC0"` and `"CR1"`. The refusal of `"HC1"` to `"HC5"`
+  gives the reason.
+
 * A `gam()` or `bam()` model shows its smooth terms in a
   "Smooth terms (edf)" block, a `betareg()` model its precision submodel
   (`y ~ x | z`) in a "Precision" block, and a sample-selection model its
@@ -1369,6 +1374,10 @@ output may still change.
 * `vcov = "CR0"` counts the weights of an `ols()`, `lrm()`, or `cph()`
   model, and gives a `Glm()` model with an estimated dispersion the
   standard errors of the same `glm()`. Both were wrong.
+
+* A weighted `ols()`, `lrm()`, or `cph()` model that went through
+  `robcov()` gets a warning: the variance it carries leaves the weights
+  out, and `vcov = "CR0"` with `cluster` counts them.
 
 * `"sigma"` of a `glm()` or a fixest GLM is the square root of the
   dispersion, not the dispersion. It is blank where a model has no
