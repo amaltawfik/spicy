@@ -98,6 +98,7 @@ as_regression_frame.iv_robust <- function(
   model_id,
   is_iv
 ) {
+  .refuse_factor_response(fit)
   coefs <- .estimatr_coefs(fit, ci_level = ci_level)
   .estimatr_leverage_warning(fit)
   # AME rows when requested (finding M2): response-scale avg_slopes(); a

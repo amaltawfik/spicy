@@ -605,3 +605,78 @@ test_that("a model without its model frame or its data is refused", {
     class = "spicy_invalid_data"
   )
 })
+
+test_that("a linear model whose response is a factor is refused", {
+  skip_on_cran()
+  d <- transform(
+    mtcars,
+    f = factor(am),
+    o = factor(gear, ordered = TRUE)
+  )
+  refused <- function(object, message) {
+    err <- expect_error(object, class = "spicy_unsupported")
+    for (text in message) {
+      expect_match(conditionMessage(err), text, fixed = TRUE)
+    }
+  }
+  why <- c(
+    "The response of this `lm` model is a factor.",
+    "fitted it on the integer codes of its levels",
+    "fit `glm(family = binomial)`"
+  )
+  # lm() itself warns of the factor.
+  two <- suppressWarnings(lm(f ~ wt, data = d))
+  bare <- suppressWarnings(lm(o ~ wt, data = d, model = FALSE))
+  num <- lm(mpg ~ wt, data = d)
+  refused(table_regression(two), why)
+  refused(table_regression(bare), why)
+  refused(table_regression(list(num, two)), why)
+  refused(as_regression_frame(two), why)
+  refused(
+    table_regression_outcomes(
+      outcomes = list(am = two, mpg = num),
+      exposure = wt
+    ),
+    why
+  )
+  skip_if_not_installed("estimatr")
+  # Labels that are not numbers leave estimatr without a coefficient.
+  d$g <- factor(d$am, labels = c("auto", "manual"))
+  for (cls in c("lm_robust", "iv_robust")) {
+    fit <- suppressWarnings(suppressMessages(switch(
+      cls,
+      lm_robust = estimatr::lm_robust(g ~ wt, data = d),
+      iv_robust = estimatr::iv_robust(g ~ wt | hp, data = d)
+    )))
+    msg <- c(
+      sprintf("The response of this `%s` model is a factor.", cls),
+      sprintf("`%s()` estimated no coefficient from its labels.", cls),
+      "Code a factor with two levels 0/1"
+    )
+    refused(table_regression(fit), msg)
+    refused(as_regression_frame(fit), msg)
+  }
+  # Labels 0 and 1 are read as numbers: the model of the 0/1 variable.
+  fit <- suppressWarnings(estimatr::lm_robust(f ~ wt, data = d))
+  td <- as.data.frame(broom::tidy(table_regression(fit)))
+  expect_equal(td$estimate, unname(coef(lm(am ~ wt, data = d))))
+  expect_true(all(td$std.error > 0))
+})
+
+test_that("a logical response is a linear probability model", {
+  skip_on_cran()
+  d <- transform(mtcars, l = am == 1)
+  rows <- function(fit) {
+    td <- as.data.frame(broom::tidy(table_regression(fit)))
+    td[, c("term", "estimate", "std.error", "p.value")]
+  }
+  expect_no_warning(got <- rows(lm(l ~ wt, data = d)))
+  expect_equal(nrow(got), 2L)
+  expect_equal(got, rows(lm(am ~ wt, data = d)))
+  # A factor response stays with the models that read it.
+  bin <- glm(factor(am) ~ wt, data = d, family = binomial)
+  expect_equal(rows(bin)$estimate, unname(coef(bin)))
+  skip_if_not_installed("estimatr")
+  got <- rows(estimatr::lm_robust(l ~ wt, data = d))
+  expect_equal(got$estimate, unname(coef(lm(am ~ wt, data = d))))
+})

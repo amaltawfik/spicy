@@ -137,6 +137,8 @@
 #'     `r spicy:::.sec_link("Standard errors, degrees of freedom and intervals")`).
 #'   \item The term tests (`"partial_f"`, `"partial_chi2"`),
 #'     `standardized` and `nested = TRUE`.
+#'   \item An `iv_robust()` of a factor whose labels are not numbers:
+#'     `estimatr` estimates no coefficient from it.
 #' }
 #'
 #' @seealso [table_regression()] for the arguments shared by all classes;

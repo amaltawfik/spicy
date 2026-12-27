@@ -314,6 +314,10 @@ the \code{lm()} fits if the hierarchy itself is the question.
 tests and \code{standardized}.
 \item \code{"partial_chi2"}: the term test of an \code{lm} is an F.
 \item An \code{lm()} with a matrix response, and \code{aov()} fits.
+\item An \code{lm()} whose response is a factor, which has no standard
+errors, and an \code{lm_robust()} of a factor whose labels are not numbers,
+which has no coefficients. A logical or 0/1 response is accepted: the
+model is a linear probability model.
 }
 }
 

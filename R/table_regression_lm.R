@@ -221,6 +221,10 @@
 #'     tests and `standardized`.
 #'   \item `"partial_chi2"`: the term test of an `lm` is an F.
 #'   \item An `lm()` with a matrix response, and `aov()` fits.
+#'   \item An `lm()` whose response is a factor, which has no standard
+#'     errors, and an `lm_robust()` of a factor whose labels are not numbers,
+#'     which has no coefficients. A logical or 0/1 response is accepted: the
+#'     model is a linear probability model.
 #' }
 #'
 #' @seealso [table_regression()] for the arguments shared by all classes;

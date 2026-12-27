@@ -191,6 +191,19 @@ test_that("binomial glm fits with the outcome levels moved are refused", {
   expect_equal(rows$std.error, ref$std.error)
 })
 
+test_that("lm fits of a factor on imputed data are refused, as one alone", {
+  skip_pool()
+  fits <- suppressWarnings(pool_fits(quote(lm(f ~ x)), binary_sets()))
+  msg <- function(m) {
+    conditionMessage(expect_error(
+      table_regression(m),
+      "The response of this `lm` model is a factor.",
+      class = "spicy_unsupported"
+    ))
+  }
+  expect_equal(msg(fits), msg(fits$analyses[[1L]]))
+})
+
 test_that("binomial glmer fits with the outcome levels moved are refused", {
   skip_pool()
   skip_if_not_installed("lme4")

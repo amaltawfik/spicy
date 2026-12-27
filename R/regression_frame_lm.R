@@ -40,6 +40,7 @@ as_regression_frame.lm <- function(
   ...
 ) {
   .refuse_inherited_subclass(fit)
+  .refuse_factor_response(fit)
   .require_lm_model_frame(fit)
   # Profile CIs are model-based likelihood quantities (MASS::confint.glm);
   # a robust / resampling vcov takes precedence -- its Wald CIs are used --
@@ -104,6 +105,32 @@ as_regression_frame.lm <- function(
 #' @export
 as_regression_frame.glm <- function(fit, ...) {
   as_regression_frame.lm(fit, ...)
+}
+
+# A linear model of a factor: lm() only warns, and fits the integer codes
+# without residuals; estimatr fits the labels when they are numbers only.
+.refuse_factor_response <- function(fit) {
+  cls <- class(fit)[1L]
+  empty <- cls %in% c("lm_robust", "iv_robust") && all(is.na(fit$coefficients))
+  y <- if (cls == "lm" || empty) attr(fit$terms, "dataClasses")[1L]
+  if (any(y %in% c("factor", "ordered"))) {
+    spicy_abort(
+      c(
+        sprintf("The response of this `%s` model is a factor.", cls),
+        "x" = if (empty) {
+          sprintf("`%s()` estimated no coefficient from its labels.", cls)
+        } else {
+          "`lm()` fitted it on the integer codes of its levels: no standard error, test, or R-squared is defined."
+        },
+        "i" = if (empty) {
+          "Code a factor with two levels 0/1 for a linear probability model."
+        } else {
+          "For a factor with two levels, fit `glm(family = binomial)`. For more levels, fit `MASS::polr()` or `nnet::multinom()`."
+        }
+      ),
+      class = "spicy_unsupported"
+    )
+  }
 }
 
 # A fit without its model frame (`lm(..., model = FALSE)`) rebuilds it

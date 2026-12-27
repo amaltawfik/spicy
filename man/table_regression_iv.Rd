@@ -190,6 +190,8 @@ variance is chosen at fit time (see
 \ifelse{html}{\out{<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>}}{\emph{Standard errors, degrees of freedom and intervals}}).
 \item The term tests (\code{"partial_f"}, \code{"partial_chi2"}),
 \code{standardized} and \code{nested = TRUE}.
+\item An \code{iv_robust()} of a factor whose labels are not numbers:
+\code{estimatr} estimates no coefficient from it.
 }
 }
 

@@ -451,7 +451,8 @@ validate_models_input <- function(
 # weights it ignores (.fixest_refuse_ignored_weights()), a multinom
 # fitted on grouped rows (.refuse_multinom_summ()) and one whose design
 # matrix nnet rebuilds on other data or other contrasts
-# (.refuse_multinom_design()). Run later, the
+# (.refuse_multinom_design()), a linear model of a factor
+# (.refuse_factor_response()). Run later, the
 # refusal of an ordinal stan_polr fit was hidden by the Bayesian
 # fit-statistics gate, which refused the ordinal defaults the user never
 # asked for. Each frame method runs its own as well, so
@@ -478,6 +479,7 @@ validate_models_input <- function(
     .refuse_multinom_summ(fit)
     .refuse_multinom_design(fit)
   }
+  .refuse_factor_response(fit)
   invisible(NULL)
 }
 
