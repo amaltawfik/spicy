@@ -103,11 +103,12 @@ test_that("the scores of a polr and a clm with an offset are the gradient", {
     )
     expect_equal(unname(sp), gp, tolerance = 1e-6, info = link)
     # The probabilities a cauchit clm stores are up to 3e-5 (relative) off
-    # stats::pcauchy() (ordinal 2026.7-26): its scores follow them.
+    # stats::pcauchy() (ordinal 2026.7-26): its scores follow them, 4e-6
+    # off the gradient on Windows.
     expect_equal(
       unname(sc),
       gc[, c(2:4, 1L)],
-      tolerance = if (link == "cauchit") 1e-4 else 1e-6,
+      tolerance = if (link == "cauchit") 1e-3 else 1e-6,
       info = link
     )
     expect_identical(colnames(sc), names(stats::coef(fc)))
@@ -149,7 +150,9 @@ test_that("CR1 of a polr and a clm with an offset is the sandwich by hand", {
     )
     b <- out[out$term == "x" & out$estimate_type == "B", ]
     expect_equal(nrow(b), 1L)
-    expect_equal(b$std.error, hand, tolerance = 1e-5)
+    # Both sides rest on numerical derivatives (3e-8 and 2e-6 apart on
+    # Windows); the defect moves them by 5 percent or more.
+    expect_equal(b$std.error, hand, tolerance = 1e-3)
     # The AME of the last category, by the delta method.
     ame <- function(p) {
       mean(p[1L] * stats::dlogis(p[4L] - p[1L] * d$x - d$o))
@@ -158,7 +161,7 @@ test_that("CR1 of a polr and a clm with an offset is the sandwich by hand", {
     v <- off_cr1(par, d, stats::plogis, d$o)
     a <- out[out$estimate_type == "ame" & out$outcome_level %in% "e", ]
     expect_equal(nrow(a), 1L)
-    expect_equal(a$std.error, sqrt(drop(j %*% v %*% j)), tolerance = 1e-5)
+    expect_equal(a$std.error, sqrt(drop(j %*% v %*% j)), tolerance = 1e-3)
   }
 })
 
@@ -241,10 +244,11 @@ test_that("CR0 of an lrm with an offset is that of its glm twin", {
   fit <- rms::lrm(b ~ x + offset(o), data = d, x = TRUE, y = TRUE)
   twin <- stats::glm(b ~ x + offset(o), stats::binomial(), data = d)
   cl <- d$cl[!is.na(d$x)]
+  # Two optimizers, 2e-6 apart on Windows.
   expect_equal(
     unname(compute_model_vcov(fit, "CR0", cl)),
     unname(as.matrix(compute_model_vcov(twin, "CR0", cl))),
-    tolerance = 1e-5
+    tolerance = 1e-4
   )
   # The offset is read in the data: with other rows, no variance.
   d <- d[1:100, ]

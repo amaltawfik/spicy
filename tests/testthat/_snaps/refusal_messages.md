@@ -3610,8 +3610,15 @@
         `ci_method = "profile"` is not available for `ivreg` fits.
         x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
         i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "HC0", "HC1", "CR0", "CR1", "CR2", "CR3" or "CR1S".
-      Received by 2:
-        ci_method = "profile": ivreg, ivreg_AER
+      Received by 1:
+        ci_method = "profile": ivreg_AER
+      ----
+      error: spicy_invalid_input, spicy_error
+        `ci_method = "profile"` is not available for `ivreg` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "HC0", "HC1", "HC2", "HC3", "HC4", "HC5", "CR0", "CR1", "CR2", "CR3" or "CR1S".
+      Received by 1:
+        ci_method = "profile": ivreg
       ----
       error: spicy_invalid_input, spicy_error
         `ci_method = "profile"` is not available for `lm_robust` fits.

@@ -22,6 +22,7 @@ nl_refused <- list(
   rms_Glm = "CR0",
   rms_Glm_logit = "CR0",
   gam_betar = "CR1",
+  ivreg_AER = paste0("HC", 2:5),
   plm_between = c("CR0", "CR1", "CR2", "CR3", "CR1S"),
   plm_iv = c("CR2", "CR3"),
   plm_weighted = c("CR0", "CR1", "CR2", "CR3")
