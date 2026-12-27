@@ -275,6 +275,41 @@ test_that("an offset the predictions leave out empties the AME cells", {
   expect_false(any(is.finite(a$est)))
 })
 
+test_that("an error of predict() with a class of its own empties the AME cells", {
+  ao_skip("glmmTMB")
+  # R 4.7 signals a missing object with the class objectNotFoundError, which
+  # is not a simpleError. The table stands on any error but spicy's own.
+  fit <- glmmTMB::glmmTMB(cnt ~ x + g + (1 | id), ao_d, poisson)
+  typed <- structure(
+    class = c("objectNotFoundError", "error", "condition"),
+    list(message = "object 'offset(ao_off)' not found", call = NULL)
+  )
+  testthat::local_mocked_bindings(.ame_re_parts = function(...) stop(typed))
+  seen <- character()
+  lo <- withCallingHandlers(
+    as.data.frame(table_regression(
+      fit,
+      show_columns = c("b", "ame"),
+      output = "long"
+    )),
+    spicy_warning = function(w) {
+      seen <<- c(seen, class(w)[1L])
+      invokeRestart("muffleWarning")
+    }
+  )
+  expect_true("spicy_fallback" %in% seen)
+  # The table stands, without the AME.
+  expect_gt(sum(lo$estimate_type == "B"), 0L)
+  expect_false(any(lo$estimate_type == "ame" & is.finite(lo$estimate)))
+  # A refusal of spicy still stops the table.
+  testthat::local_mocked_bindings(
+    .ame_re_parts = function(...) {
+      spicy_abort("Refused.", class = "spicy_unsupported")
+    }
+  )
+  expect_error(ao_ame(fit), class = "spicy_unsupported")
+})
+
 # ---- An aliased coefficient ------------------------------------------------
 
 test_that("an aliased coefficient leaves the SE of the other AME", {

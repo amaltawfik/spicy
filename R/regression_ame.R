@@ -3347,8 +3347,19 @@ extract_ame_glm <- function(
     }
     re_parts <- NULL
     # predict() fails on a glmmTMB fit whose `offset =` is outside the data.
+    # A refusal of spicy goes through. Any other error empties the cells,
+    # whatever its class: R 4.7 gives the error of a missing object a
+    # class of its own, which is not a simpleError.
     if (identical(ame_re, "marginal")) {
-      re_parts <- tryCatch(.ame_re_parts(fit, vc), simpleError = fail_warn)
+      re_parts <- tryCatch(
+        .ame_re_parts(fit, vc),
+        error = function(e) {
+          if (inherits(e, "spicy_error")) {
+            rlang::cnd_signal(e)
+          }
+          fail_warn(e)
+        }
+      )
       if (is.null(re_parts)) {
         return(NULL)
       }
