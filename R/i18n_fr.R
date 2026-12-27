@@ -246,6 +246,7 @@
 
   # -- table_regression(): subordinate block footers ------------------------
   note_thresholds_rows_gloss = "%s\u00A0: points de coupure entre les modalit\u00E9s de r\u00E9ponse sur l'\u00E9chelle latente",
+  note_thresholds_opposite_gloss = "%s\u00A0: points de coupure entre les modalit\u00E9s de r\u00E9ponse sur l'\u00E9chelle latente, de signe oppos\u00E9",
   note_thresholds_scale_suffix = " (%s, non exponenti\u00E9s)",
   note_scale_log_odds = "\u00E9chelle logit",
   note_scale_log_cumhazard = "\u00E9chelle du log-risque cumul\u00E9",

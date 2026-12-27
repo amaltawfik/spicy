@@ -3423,6 +3423,34 @@ format_p_threshold <- function(p, decimal_mark = ".") {
 }
 
 
+# What the rows of a Thresholds block are (`key`), with their scale when a
+# model of `frames` is exponentiated: they stay on the link scale, which is
+# log-odds for a logit link and the log cumulative hazard for a cumulative
+# cloglog.
+.thresholds_gloss <- function(key, frames) {
+  gloss <- spicy_fmt(key, spicy_str("label_block_thresholds"))
+  exp <- Filter(function(f) isTRUE(f$info$extras$exp_applied), frames)
+  if (length(exp) > 0L) {
+    links <- unique(vapply(
+      exp,
+      function(f) f$info$family$link %||% "",
+      character(1)
+    ))
+    scale <- if (identical(links, "logit")) {
+      "note_scale_log_odds"
+    } else if (identical(links, "cloglog")) {
+      "note_scale_log_cumhazard"
+    } else {
+      "note_scale_link"
+    }
+    gloss <- paste0(
+      gloss,
+      spicy_fmt("note_thresholds_scale_suffix", spicy_str(scale))
+    )
+  }
+  paste0(gloss, ".")
+}
+
 # Frame-aware sibling of build_singular_footer_block().
 # Reads frame$info$extras$has_singular instead of extract$has_singular.
 # Phase 7c3: ordinal-thresholds footer block for cumulative-link
@@ -3435,6 +3463,9 @@ format_p_threshold <- function(p, decimal_mark = ".") {
 #
 # Multi-model: "Model k:" prefix only when more than one frame
 # contributes content.
+#
+# With the rows in the table, the gloss of the block instead, one per model
+# when the models do not have the same.
 build_ordinal_thresholds_footer_block_from_frames <- function(
   frames,
   decimal_mark = "."
@@ -3448,50 +3479,32 @@ build_ordinal_thresholds_footer_block_from_frames <- function(
   # coefs). The compact per-model line would then double-report them, so emit a
   # single one-line gloss instead. Under exponentiate, flag that the rows stay
   # on the log-odds scale (cut-points are never exponentiated).
-  rows_mode <- any(vapply(
+  rows_in <- which(vapply(
     frames,
-    function(f) {
-      isTRUE(any(f$coefs$is_threshold))
-    },
+    function(f) any(f$coefs$is_threshold %in% TRUE),
     logical(1)
   ))
-  if (isTRUE(rows_mode)) {
-    exp_frames <- Filter(
-      function(f) isTRUE(f$info$extras$exp_applied),
-      frames
-    )
-    # No latent scale behind a sequential or adjacent-category model.
-    own <- lapply(frames, function(f) f$info$extras$threshold_gloss)
-    gloss <- spicy_fmt(
-      if (length(unique(own)) == 1L) {
-        own[[1L]] %||% "note_thresholds_rows_gloss"
-      } else {
-        "note_thresholds_rows_gloss"
+  if (length(rows_in) > 0L) {
+    # The intercepts of a vglm fit are no cut-points, or their opposite.
+    keys <- vapply(
+      frames[rows_in],
+      function(f) {
+        f$info$extras$threshold_gloss %||% "note_thresholds_rows_gloss"
       },
-      spicy_str("label_block_thresholds")
+      character(1)
     )
-    if (length(exp_frames) > 0L) {
-      # The cut-point scale is the LINK scale, which is not log-odds
-      # for every exponentiating link: cumulative cloglog thresholds
-      # are baseline log cumulative hazards.
-      links <- unique(vapply(
-        exp_frames,
-        function(f) f$info$family$link %||% "",
-        character(1)
-      ))
-      scale_lbl <- if (identical(links, "logit")) {
-        spicy_str("note_scale_log_odds")
-      } else if (identical(links, "cloglog")) {
-        spicy_str("note_scale_log_cumhazard")
-      } else {
-        spicy_str("note_scale_link")
-      }
-      gloss <- paste0(
-        gloss,
-        spicy_fmt("note_thresholds_scale_suffix", scale_lbl)
-      )
+    if (length(unique(keys)) == 1L) {
+      return(.thresholds_gloss(keys[[1L]], frames))
     }
-    return(paste0(gloss, "."))
+    lines <- vapply(
+      seq_along(keys),
+      function(k) {
+        i <- rows_in[[k]]
+        .model_line(frames, i, .thresholds_gloss(keys[[k]], frames[i]))
+      },
+      character(1)
+    )
+    return(paste(lines, collapse = "\n"))
   }
 
   # Footer mode (show_thresholds = FALSE): the compact per-model line.

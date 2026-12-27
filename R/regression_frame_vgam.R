@@ -409,6 +409,9 @@ as_regression_frame.vglm <- function(
     lev <- .vglm_levels(fit)
     if (!identical(m$family, "cumulative")) {
       info$extras$threshold_gloss <- "note_vglm_intercepts_gloss"
+    } else if (isTRUE(fit$s4@misc$reverse)) {
+      # The intercepts of P(Y >= j).
+      info$extras$threshold_gloss <- "note_thresholds_opposite_gloss"
     }
     info$extras$thresholds <- .threshold_frame(
       paste0(lev[-length(lev)], "|", lev[-1L]),

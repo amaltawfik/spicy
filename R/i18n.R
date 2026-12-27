@@ -499,6 +499,8 @@
   # `label_block_*`, so a translated block header can never leave its
   # own footer quoting the English word.
   note_thresholds_rows_gloss = "%s: latent-scale category cut-points",
+  # The same for a cumulative vglm fit that models P(Y >= j).
+  note_thresholds_opposite_gloss = "%s: latent-scale category cut-points, with the opposite sign",
   # Appended to the gloss above under exponentiate: the cut-points keep
   # the link scale. One hole: one of the three scale labels below.
   note_thresholds_scale_suffix = " (%s, not exponentiated)",

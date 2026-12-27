@@ -1370,3 +1370,88 @@ test_that("the note gives the reference of a factor once per vglm fit", {
   disp <- glmmTMB::glmmTMB(num ~ x + g, dispformula = ~g, data = d)
   expect_match(said(disp), "Dispersion", fixed = TRUE)
 })
+
+test_that("the note says when the intercepts are the opposite of cut-points", {
+  skip_on_cran()
+  skip_if_not_installed("VGAM")
+  d <- .vg_note_data()
+  up <- VGAM::vglm(
+    ord ~ x,
+    VGAM::cumulative(parallel = TRUE, reverse = TRUE),
+    data = d
+  )
+  down <- VGAM::vglm(ord ~ x, VGAM::cumulative(parallel = TRUE), data = d)
+  po <- MASS::polr(ord ~ x, data = d, Hess = TRUE)
+  # VGAM and MASS maximise the same likelihood, to their own tolerance.
+  cut <- function(fit) {
+    td <- broom::tidy(table_regression(fit))
+    out <- td$estimate[match(c("lo|mid", "mid|hi"), td$term)]
+    expect_false(anyNA(out))
+    out
+  }
+  expect_equal(cut(up), -unname(po$zeta), tolerance = 1e-3)
+  expect_equal(cut(down), unname(po$zeta), tolerance = 1e-3)
+
+  plain <- "latent-scale category cut-points"
+  opposite <- paste0("Thresholds: ", plain, ", with the opposite sign")
+  expect_match(vg_said(up), paste0(opposite, "."), fixed = TRUE)
+  expect_match(
+    vg_said(VGAM::vglm(ord ~ x, VGAM::propodds, data = d)),
+    paste0(opposite, "."),
+    fixed = TRUE
+  )
+  expect_match(
+    vg_said(down),
+    paste0("Thresholds: ", plain, "."),
+    fixed = TRUE
+  )
+  expect_match(
+    vg_said(up, exponentiate = TRUE),
+    paste0(opposite, " (log-odds scale, not exponentiated)."),
+    fixed = TRUE
+  )
+  # One gloss for the models that share it, else one per model.
+  same <- vg_said(list(down, po))
+  expect_match(same, paste0("Thresholds: ", plain, "."), fixed = TRUE)
+  expect_no_match(same, "thresholds: ", fixed = TRUE)
+  two <- vg_said(list(up, po))
+  expect_match(
+    two,
+    paste0(
+      "Model 1: thresholds: ",
+      plain,
+      ", with the opposite sign. Model 2: thresholds: ",
+      plain,
+      "."
+    ),
+    fixed = TRUE
+  )
+  withr::local_options(spicy.language = "fr")
+  expect_match(
+    vg_said(up),
+    "sur l'\u00e9chelle latente, de signe oppos\u00e9.",
+    fixed = TRUE
+  )
+})
+
+test_that("the gloss of the thresholds names the scale of the link", {
+  skip_on_cran()
+  frame <- function(link) {
+    list(
+      info = list(
+        family = list(link = link),
+        extras = list(exp_applied = TRUE)
+      )
+    )
+  }
+  scale <- function(...) {
+    out <- spicy:::.thresholds_gloss(
+      "note_thresholds_rows_gloss",
+      lapply(c(...), frame)
+    )
+    sub("^.*\\((.*), not exponentiated\\)\\.$", "\\1", out)
+  }
+  expect_identical(scale("logit"), "log-odds scale")
+  expect_identical(scale("cloglog"), "log-cumulative-hazard scale")
+  expect_identical(scale("logit", "cloglog"), "link scale")
+})
