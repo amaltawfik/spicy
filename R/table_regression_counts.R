@@ -61,9 +61,12 @@
 #'
 #' AME: whether the average-marginal-effects columns are available; the
 #' AME of a two-part model is the effect on the overall expected count
-#' E(Y). Exponentiate: what `exponentiate = TRUE` gives. Blocks: the
-#' labeled blocks of rows the class adds below its coefficients. vcov: the
-#' values of `vcov` the class accepts. The same rows are returned by
+#' E(Y). That of a zero-truncated model without a zero component
+#' (`glmmTMB` with a `truncated_*` family, `pospoisson()` and
+#' `posnegbinomial()` of `VGAM::vglm()`) is the effect on the mean of the
+#' positive counts, E(Y | Y > 0), and the note says so. Exponentiate: what
+#' `exponentiate = TRUE` gives. Blocks: the labeled blocks of rows the class
+#' adds below its coefficients. vcov: the values of `vcov` the class accepts. The same rows are returned by
 #' `subset(table_regression_models(), family == "Counts, two-part")`.
 #'
 #' @section What the table shows:

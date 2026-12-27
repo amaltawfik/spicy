@@ -157,7 +157,8 @@ How to read the columns:
 * **AME**: what `show_columns = c("b", "ame")` adds. `yes` is an
   average marginal effect on the response scale (a probability or
   rate effect for GLM families, the slope itself under identity).
-  `per category` (ordinal) is the effect on each P(Y = k);
+  `per category` (ordinal, and the ordinal and multinomial families of
+  `VGAM::vglm()`) is the effect on each P(Y = k);
   `per outcome` (multinomial) is one effect per non-reference
   outcome. `survival::coxph` refuses AME, because the hazard scale has
   no marginal-probability effect. It provides covariate-adjusted
@@ -412,7 +413,8 @@ rows per linear predictor. The ordinal, multinomial, count, binomial and
 tobit families have the table of their model. The coefficients keep the
 sign VGAM gives them, which for `cumulative()` is by default the opposite
 of `polr()`; the note says which categories a positive coefficient makes
-more likely. Of `VGAM::vgam()`, the fits with `sm.os()` or `sm.ps()` terms.
+more likely. These families have the AME columns, the others do not. Of
+`VGAM::vgam()`, the fits with `sm.os()` or `sm.ps()` terms.
 
 **Nonlinear.** `stats::nls`, nonlinear least squares.
 

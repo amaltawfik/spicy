@@ -123,8 +123,8 @@
 #' `Scale effects` block (`show_components`).
 #'
 #' **AME.** Per category: the marginal effect of the predictor on each
-#' \eqn{P(Y = k)}{P(Y = k)}, for `polr` and `clm` fits and an ordinal
-#' `rms::lrm`.
+#' \eqn{P(Y = k)}{P(Y = k)}, for `polr` and `clm` fits, an ordinal
+#' `rms::lrm` and the ordinal families of `VGAM::vglm()`.
 #'
 #' **Fit statistics.** By default, `n`, McFadden's pseudo-R-squared and
 #' `AIC`. See

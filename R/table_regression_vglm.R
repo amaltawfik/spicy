@@ -45,7 +45,8 @@
 #' @section Engines:
 #' `r spicy:::.render_supported_models_md("Vector generalized linear")`
 #'
-#' AME: whether the average-marginal-effects columns are available.
+#' AME: whether the average-marginal-effects columns are available (see
+#' `r spicy:::.sec_link("Average marginal effects")`).
 #' Exponentiate: what `exponentiate = TRUE` gives. Blocks: the labeled
 #' blocks of rows the class adds. vcov: the values of `vcov` the class
 #' accepts. `pvgam` is the class of a `vgam()` fit with `sm.os()` or
@@ -104,6 +105,32 @@
 #' whose constraints share an effect between some equations only, has
 #' groups of rows instead.
 #'
+#' @section Average marginal effects:
+#' `r spicy:::.sec_anchor("Average marginal effects")`
+#' The AME columns are computed for the families of
+#' `r spicy:::.sec_link("Families with the table of their model")`, whatever
+#' the `type.fitted` of the family:
+#' \itemize{
+#'   \item Ordinal and multinomial: the effect on the probability of each
+#'     category, as for `polr()`, `clm()` and `multinom()`. The `reverse` of
+#'     `cumulative()` and `acat()` and the `refLevel` of `multinomial()`
+#'     change the coefficients and leave these effects as they are.
+#'   \item `poissonff()` and `negbinomial()`: on the expected count.
+#'   \item `binomialff()` and `betabinomial()`: on the probability of a
+#'     success, each row of a `cbind(successes, failures)` outcome weighted
+#'     by its number of trials.
+#'   \item `pospoisson()` and `posnegbinomial()`: on the mean of the positive
+#'     counts, \eqn{E(Y | Y > 0)}{E(Y | Y > 0)}, and the note says so.
+#'   \item `tobit()`: on the mean of the latent (uncensored) outcome, and the
+#'     note says so.
+#' }
+#' Their standard errors rest on the covariance matrix of the fit, from the
+#' expected information (see
+#' `r spicy:::.sec_link("Standard errors, degrees of freedom and intervals")`).
+#' Refused: every other family, whose fitted values are not always a mean or
+#' a probability; a table grouped by linear predictor; a fit with several
+#' responses, `xij` or `form2`; a `vgam()` fit with smooth terms.
+#'
 #' @section Standard errors, degrees of freedom and intervals:
 #' `r spicy:::.sec_anchor("Standard errors, degrees of freedom and intervals")`
 #' The estimates, standard errors, Wald z and p-values are those of
@@ -135,8 +162,10 @@
 #'   \item The `HC*` and `CR*` values of `vcov`: the sandwich package has no
 #'     method for the score of a `vglm` fit. The resampling values are not
 #'     computed either.
-#'   \item The AME columns, `standardized`, `"partial_f"`, `"partial_chi2"`
-#'     and the variance inflation factors.
+#'   \item The AME columns for some fits (see
+#'     `r spicy:::.sec_link("Average marginal effects")`).
+#'   \item `standardized`, `"partial_f"`, `"partial_chi2"` and the variance
+#'     inflation factors.
 #'   \item `df = "residual"`: VGAM counts the residual degrees of freedom
 #'     over the linear predictors, several per observation.
 #'   \item Fits on multiply imputed data.

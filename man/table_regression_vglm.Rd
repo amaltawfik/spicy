@@ -62,7 +62,11 @@ the ratio of their model. For every other family, the coefficients of
 the linear predictors on a log or a logit scale are exponentiated
 under the header \code{exp(B)}, the others stay on their scale, and the
 note names them.}
-\item{\code{show_columns}}{Every class of the page takes \code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}. Beyond them: no other token.
+\item{\code{show_columns}}{Every class of the page takes \code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}. Beyond them:
+\itemize{
+\item \code{vglm}: \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"} (these 4: family with the table of its model).
+\item \code{pvgam}: no other token.
+}
 A \code{df} given as a number fills \code{"df"} where the tests are z tests.}
 \item{\code{show_fit_stats}}{The rows shown by default:
 \itemize{
@@ -81,12 +85,13 @@ See \ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{
 \section{Engines}{
 \tabular{llllll}{
    Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
-   \code{vglm} \tab \code{VGAM::vglm()} \tab no \tab OR / IRR / HR (named family); exp(B) for a log or logit predictor \tab Thresholds (ordinal family); Non-proportional effects (effects not parallel); one group of rows per linear predictor \tab classical \cr
+   \code{vglm} \tab \code{VGAM::vglm()} \tab yes (no for a family without the table of its model; per category for an ordinal or multinomial one) \tab OR / IRR / HR (named family); exp(B) for a log or logit predictor \tab Thresholds (ordinal family); Non-proportional effects (effects not parallel); one group of rows per linear predictor \tab classical \cr
    \code{pvgam} \tab \code{VGAM::vgam()} \tab no \tab as for vglm \tab Smooth terms \tab classical \cr
 }
 
 
-AME: whether the average-marginal-effects columns are available.
+AME: whether the average-marginal-effects columns are available (see
+\ifelse{html}{\out{<a href="#sec-average-marginal-effects">Average marginal effects</a>}}{\emph{Average marginal effects}}).
 Exponentiate: what \code{exponentiate = TRUE} gives. Blocks: the labeled
 blocks of rows the class adds. vcov: the values of \code{vcov} the class
 accepts. \code{pvgam} is the class of a \code{vgam()} fit with \code{sm.os()} or
@@ -150,6 +155,34 @@ whose constraints share an effect between some equations only, has
 groups of rows instead.
 }
 
+\section{Average marginal effects}{
+
+\if{html}{\out{<a id="sec-average-marginal-effects" style="scroll-margin-top: 5em"></a>}}
+The AME columns are computed for the families of
+\ifelse{html}{\out{<a href="#sec-families-with-the-table-of-their-model">Families with the table of their model</a>}}{\emph{Families with the table of their model}}, whatever
+the \code{type.fitted} of the family:
+\itemize{
+\item Ordinal and multinomial: the effect on the probability of each
+category, as for \code{polr()}, \code{clm()} and \code{multinom()}. The \code{reverse} of
+\code{cumulative()} and \code{acat()} and the \code{refLevel} of \code{multinomial()}
+change the coefficients and leave these effects as they are.
+\item \code{poissonff()} and \code{negbinomial()}: on the expected count.
+\item \code{binomialff()} and \code{betabinomial()}: on the probability of a
+success, each row of a \code{cbind(successes, failures)} outcome weighted
+by its number of trials.
+\item \code{pospoisson()} and \code{posnegbinomial()}: on the mean of the positive
+counts, \eqn{E(Y | Y > 0)}{E(Y | Y > 0)}, and the note says so.
+\item \code{tobit()}: on the mean of the latent (uncensored) outcome, and the
+note says so.
+}
+Their standard errors rest on the covariance matrix of the fit, from the
+expected information (see
+\ifelse{html}{\out{<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>}}{\emph{Standard errors, degrees of freedom and intervals}}).
+Refused: every other family, whose fitted values are not always a mean or
+a probability; a table grouped by linear predictor; a fit with several
+responses, \code{xij} or \code{form2}; a \code{vgam()} fit with smooth terms.
+}
+
 \section{Standard errors, degrees of freedom and intervals}{
 
 \if{html}{\out{<a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>}}
@@ -186,8 +219,10 @@ wrong. See \link{table_regression_tokens}.
 \item The \verb{HC*} and \verb{CR*} values of \code{vcov}: the sandwich package has no
 method for the score of a \code{vglm} fit. The resampling values are not
 computed either.
-\item The AME columns, \code{standardized}, \code{"partial_f"}, \code{"partial_chi2"}
-and the variance inflation factors.
+\item The AME columns for some fits (see
+\ifelse{html}{\out{<a href="#sec-average-marginal-effects">Average marginal effects</a>}}{\emph{Average marginal effects}}).
+\item \code{standardized}, \code{"partial_f"}, \code{"partial_chi2"} and the variance
+inflation factors.
 \item \code{df = "residual"}: VGAM counts the residual degrees of freedom
 over the linear predictors, several per observation.
 \item Fits on multiply imputed data.

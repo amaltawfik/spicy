@@ -186,8 +186,8 @@ or narrows a spacing. The covariate effects of \verb{scale =} render as a
 \verb{Scale effects} block (\code{show_components}).
 
 \strong{AME.} Per category: the marginal effect of the predictor on each
-\eqn{P(Y = k)}{P(Y = k)}, for \code{polr} and \code{clm} fits and an ordinal
-\code{rms::lrm}.
+\eqn{P(Y = k)}{P(Y = k)}, for \code{polr} and \code{clm} fits, an ordinal
+\code{rms::lrm} and the ordinal families of \code{VGAM::vglm()}.
 
 \strong{Fit statistics.} By default, \code{n}, McFadden's pseudo-R-squared and
 \code{AIC}. See
