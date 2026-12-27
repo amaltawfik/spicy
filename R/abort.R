@@ -1510,7 +1510,9 @@ resolve_cluster <- function(
 .cluster_data_with <- function(fit, vars, global = FALSE) {
   f <- stats::formula(fit)
   env <- environment(f)
-  need <- unique(c(all.vars(f), vars))
+  # A clm has a formula for its scale and one for its nominal effects.
+  parts <- if (inherits(fit, "clm")) unlist(lapply(fit$formulas, all.vars))
+  need <- unique(c(all.vars(f), parts, vars))
   if (
     is.null(env) ||
       (!global && identical(env, globalenv())) ||
