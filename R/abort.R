@@ -783,6 +783,36 @@ extract_arg_column_name <- function(arg_expr) {
 }
 
 
+# The name the note gives the clusters of each of `n` models, NA without
+# one. `cluster` is the argument as given, one per model when it is a list,
+# and `expr` the expression typed for it. A formula or a column name says it
+# itself, wherever it was typed. A vector is named by the stamp a wrapper put
+# on it (`spicy_cluster_name`), else by the expression typed for it: a list
+# held in a variable gives its vectors none.
+.cluster_names <- function(cluster, expr, n) {
+  per_model <- is.list(cluster) && !inherits(cluster, "formula")
+  exprs <- if (!per_model) {
+    rep(list(expr), n)
+  } else if (is.call(expr) && identical(expr[[1L]], quote(list))) {
+    as.list(expr)[-1L]
+  }
+  vapply(
+    seq_len(n),
+    function(k) {
+      cl <- if (per_model) cluster[[k]] else cluster
+      stamp <- attr(cl, "spicy_cluster_name", exact = TRUE)
+      if (!is.null(stamp)) {
+        return(stamp)
+      }
+      by_value <- inherits(cl, "formula") ||
+        (is.character(cl) && length(cl) == 1L)
+      extract_arg_column_name(if (by_value) cl else exprs[[k]])
+    },
+    character(1)
+  )
+}
+
+
 # A `cluster` formula is one term: a variable, or variables joined by `:`
 # (their cells). `~a + b` is refused: sandwich::vcovCL() and fixest read it
 # as two-way clustering, another variance, which is not computed here.

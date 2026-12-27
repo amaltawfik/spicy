@@ -2623,7 +2623,10 @@ table_regression <- function(
   } else {
     rep(list(cluster), n_models)
   }
-  cluster <- .engine_warnings_once(resolve_cluster_arg(cluster, models))
+  resolved <- .engine_warnings_once(resolve_cluster_arg(cluster, models))
+  # As the note names them ("clusters by clinic_id").
+  cluster_names <- .cluster_names(cluster, cluster_expr, n_models)
+  cluster <- resolved
 
   # Phase B -- multi-model alignment (steps 4-8). The driver of a stacked
   # table checks the `vcov` and `cluster` of every model, and warns about
@@ -3682,50 +3685,6 @@ table_regression <- function(
     rep(list(cluster), n_models)
   }
 
-  # Friendly cluster-column names per model for the footer. When the
-  # user passed `cluster = df$col`, we extract "col"; when a list of
-  # clusters was passed, we walk the captured expression element by
-  # element. Falls back to NA -> footer renders "cluster vector
-  # supplied" the way it did before.
-  cluster_name_list <- if (
-    is.call(cluster_expr) &&
-      identical(as.character(cluster_expr[[1]]), "list")
-  ) {
-    elems <- as.list(cluster_expr)[-1L]
-    if (length(elems) == n_models) {
-      vapply(elems, extract_arg_column_name, character(1))
-    } else {
-      rep(NA_character_, n_models) # nocov -- validate_vcov_cluster_lists() Step 7 aborts on length mismatch
-    }
-  } else {
-    rep(extract_arg_column_name(cluster_expr), n_models)
-  }
-  # Wrappers (table_regression_uv) pass an already-evaluated cluster
-  # through do.call, so the expression walk above yields NA. They stamp
-  # the user-facing column name as an attribute instead; it wins.
-  attr_names <- if (is.list(cluster) && !is.atomic(cluster)) {
-    vapply(
-      cluster,
-      function(x) {
-        attr(x, "spicy_cluster_name", exact = TRUE) %||% NA_character_
-      },
-      character(1)
-    )
-  } else {
-    rep(
-      attr(cluster, "spicy_cluster_name", exact = TRUE) %||%
-        NA_character_,
-      n_models
-    )
-  }
-  if (length(attr_names) == n_models) {
-    cluster_name_list <- ifelse(
-      is.na(attr_names),
-      cluster_name_list,
-      attr_names
-    )
-  }
-
   # Detect AME-Satterthwaite path activation (Q14b)
   any_cr <- any(vapply(
     vcov_list,
@@ -3827,7 +3786,7 @@ table_regression <- function(
           show_columns = show_columns,
           show_fit_stats = show_fit_stats,
           use_ame_satterthwaite = use_ame_satt,
-          cluster_name = cluster_name_list[i],
+          cluster_name = cluster_names[i],
           re_ci = re_ci_val,
           show_re = isTRUE(show_re),
           tau = tau,

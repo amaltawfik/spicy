@@ -182,15 +182,7 @@
   # the note gives it ("clusters by clinic_id"): the name is read off the
   # expression here and stamped on the vector, as table_regression_uv()
   # does (the stamp wins in table_regression()).
-  cluster_names <- if (
-    is.call(cluster_expr) &&
-      identical(as.character(cluster_expr[[1L]]), "list") &&
-      length(cluster_expr) - 1L == n
-  ) {
-    vapply(as.list(cluster_expr)[-1L], extract_arg_column_name, character(1))
-  } else {
-    rep(extract_arg_column_name(cluster_expr), n)
-  }
+  cluster_names <- .cluster_names(cluster, cluster_expr, n)
   panel_args <- function(k) {
     a <- args
     if (is.list(vcov)) {

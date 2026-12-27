@@ -472,3 +472,51 @@ test_that("model names that hold a comma are joined by a semicolon", {
     fixed = TRUE
   )
 })
+
+# ---- The clusters of each model --------------------------------------------
+
+test_that("the note names the clusters of each model, however `cluster` is held", {
+  skip_on_cran()
+  skip_if_not_installed("sandwich")
+  d <- sochealth[!is.na(sochealth$bmi), ]
+  d$site <- rep(1:40, length.out = nrow(d))
+  attr(d$region, "label") <- "Canton"
+  m <- lm(bmi ~ sex + age, data = d)
+  se_note <- function(cluster, ...) {
+    note <- attr(
+      table_regression(list(m, m), vcov = "CR1", cluster = cluster, ...),
+      "note"
+    )
+    expect_match(note, "cluster-robust (CR1)", fixed = TRUE)
+    gsub("\u00a0", " ", note)
+  }
+  both <- function(note, a, b) {
+    expect_match(note, paste0("Model 1: .*clusters by ", a, "[;.]"))
+    expect_match(note, paste0("Model 2: .*clusters by ", b, "[;.]"))
+  }
+  # Held in a variable, formulas and names say the column themselves.
+  cl <- list(~site, ~region)
+  both(se_note(cl), "site", "region")
+  both(se_note(cl, labels = TRUE), "site", "Canton")
+  cl <- list("site", "region")
+  both(se_note(cl), "site", "region")
+  cl <- ~site
+  expect_match(se_note(cl), "clusters by site.", fixed = TRUE)
+  expect_match(
+    attr(table_regression(m, vcov = "CR1", cluster = cl), "note"),
+    "clusters by site.",
+    fixed = TRUE
+  )
+  # Vectors have the names typed for them, or none.
+  tab <- table_regression(
+    list(m, m),
+    vcov = "CR1",
+    cluster = list(d$site, d$region),
+    labels = TRUE
+  )
+  both(gsub("\u00a0", " ", attr(tab, "note")), "site", "Canton")
+  cl <- list(d$site, d$region)
+  note <- se_note(cl)
+  expect_match(note, "cluster vector supplied", fixed = TRUE)
+  expect_no_match(note, "clusters by", fixed = TRUE)
+})
