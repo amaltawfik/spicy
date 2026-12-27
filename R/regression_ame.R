@@ -4036,6 +4036,7 @@ extract_ame_glm <- function(
     gone
   )
   held <- Filter(function(v) v %in% unlist(lapply(labels, .ame_row_vars)), gone)
+  kept <- Filter(function(l) any(.ame_row_vars(l) %in% held), labels)
   if (length(held) == 0L) {
     return(invisible(NULL))
   }
@@ -4046,7 +4047,10 @@ extract_ame_glm <- function(
         paste0("`", held, "`", collapse = ", "),
         .partial_model(coefs$model_id[1L])
       ),
-      "x" = "Its column is a linear combination of the other terms, which carry the effect.",
+      "x" = sprintf(
+        "Its column is a linear combination of the other terms. The effect is in %s.",
+        paste0("`", kept, "`", collapse = ", ")
+      ),
       "i" = "Keep one term for the predictor and refit."
     ),
     class = "spicy_undefined_stat"

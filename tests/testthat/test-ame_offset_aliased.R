@@ -534,7 +534,14 @@ test_that("an aliased coefficient of a svyglm or lme4 fit has no AME", {
     class = "spicy_undefined_stat"
   )
   expect_match(conditionMessage(w), "No AME for `x`", fixed = TRUE)
+  expect_match(conditionMessage(w), "effect is in `I(x * 2)`.", fixed = TRUE)
   expect_false(any(is.finite(a$est[a$term == "x"])))
+  # The text of the lm of the same formula.
+  l <- expect_warning(
+    ao_ame(lm(y ~ I(x * 2) + x + g, ao_d)),
+    class = "spicy_undefined_stat"
+  )
+  expect_identical(conditionMessage(w), conditionMessage(l))
 })
 
 test_that("an aliased coefficient of a survreg fit leaves the other AME", {
