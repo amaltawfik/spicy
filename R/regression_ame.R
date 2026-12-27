@@ -441,9 +441,13 @@ extract_ame_satterthwaite <- function(
   # Stack contrasts into a matrix and pass once to linear_contrast()
   contrast_mat <- do.call(rbind, lapply(contrast_set, `[[`, "vector"))
   rownames(contrast_mat) <- vapply(contrast_set, `[[`, character(1), "term_id")
-  # A predictor that moves an aliased coefficient alone has no AME.
-  known <- contrast_mat[, !is.na(stats::coef(fit)), drop = FALSE]
-  lost <- rowSums(known != 0) == 0
+  # A predictor that moves an aliased coefficient alone has no AME. One
+  # that moves no coefficient keeps its AME of 0 (a level that a
+  # comparison such as `I(g == "b")` does not tell from the reference).
+  aliased <- is.na(stats::coef(fit))
+  known <- contrast_mat[, !aliased, drop = FALSE]
+  lost <- rowSums(known != 0) == 0 &
+    rowSums(contrast_mat[, aliased, drop = FALSE] != 0) > 0
 
   # `clubSandwich::linear_contrast()` returns one row of inference
   # per contrast row. Output columns: Coef, Est, SE, df, CI_L, CI_U
