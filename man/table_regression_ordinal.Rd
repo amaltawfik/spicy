@@ -101,10 +101,9 @@ Under the cloglog link, the displayed \code{HR} is \code{exp(-B)}, not
 \verb{cloglog P(Y <= j) = zeta_j - xB} places the hazard of the grouped
 event on \code{-B}, so \code{exp(B)} would be the reciprocal of the hazard
 ratio. The CI endpoints are negated and swapped accordingly, and the
-note states the convention. A cloglog \code{clm} with \verb{nominal =} terms
-refuses \code{exponentiate}, because threshold-side coefficients have no
-covariate-HR reading. Other links (probit, cauchit, loglog) refuse
-it. A \code{clmm} fit with the cloglog link and a single random intercept
+note states the convention. On a row of \verb{nominal =}, \code{exp(-B)} is the
+ratio of the cumulative hazards up to the cut-point of the row. Other
+links (probit, cauchit, loglog) refuse it. A \code{clmm} fit with the cloglog link and a single random intercept
 refuses it too: on the current \code{ordinal}, \code{clmm()} fits such a model
 with the loglog link, and the reverse.}
 \item{\code{show_columns}}{Every class of the page takes \code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}. Beyond them:

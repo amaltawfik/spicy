@@ -946,38 +946,11 @@ apply_exponentiate_to_frame_coefs <- function(coefs, negate = FALSE) {
   )
   # Cumulative cloglog: the HR of the grouped-time proportional-hazards
   # reading is exp(-B) under the zeta_j - xB parametrization (see
-  # apply_exponentiate_to_frame_coefs); the footer discloses the sign.
+  # apply_exponentiate_to_frame_coefs); the footer discloses the sign. The
+  # rows of `nominal =` have the sign of the others: exp(-B) is there the
+  # ratio of the cumulative hazards up to the cut-point of the row.
   negate_hr <- identical(info$family$family, "cumulative") &&
     identical(info$family$link, "cloglog")
-  if (negate_hr) {
-    # Nominal (partial-PO) rows sit on the THRESHOLD side of the
-    # parametrization: their exponential is a cut-specific baseline
-    # cumulative-hazard ratio, not a covariate hazard ratio. One column
-    # cannot honestly mix exp(-B) HRs with exp(+a) baseline ratios, so
-    # the exotic combination is refused rather than mislabeled.
-    pv <- coefs$parent_var %||% rep(NA_character_, nrow(coefs))
-    # Deliberately the ONE block, not `.reg_is_block()`: the refusal is
-    # about the threshold-side parametrization of partial-PO terms.
-    if (any(pv %in% .REG_BLOCK_NPO)) {
-      spicy_abort(
-        c(
-          paste0(
-            "`exponentiate = TRUE` is not available for a cloglog ",
-            "cumulative model with `nominal =` terms."
-          ),
-          "i" = paste0(
-            "Proportional coefficients exponentiate to hazard ",
-            "ratios as exp(-B), but nominal (threshold-side) ",
-            "coefficients would exponentiate to cut-specific ",
-            "baseline ratios -- one column cannot mix the two."
-          ),
-          "i" = "Report the link-scale coefficients instead."
-        ),
-        class = "spicy_invalid_input",
-        call = call
-      )
-    }
-  }
   coefs <- apply_exponentiate_to_frame_coefs(coefs, negate = negate_hr)
   info$extras$exp_applied <- TRUE
   if (negate_hr) {

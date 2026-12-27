@@ -422,7 +422,7 @@ test_that("clm cloglog negates too; logit and binomial cloglog stay exp(+B)", {
   expect_false(grepl("exp(\u2212B)", no_note, fixed = TRUE))
 })
 
-test_that("cloglog clm with nominal terms refuses exponentiate", {
+test_that("cloglog clm with nominal terms shows hazard ratios on every row", {
   skip_if_not_installed("ordinal")
   fit <- ordinal::clm(
     self_rated_health ~ age,
@@ -430,9 +430,25 @@ test_that("cloglog clm with nominal terms refuses exponentiate", {
     data = sochealth,
     link = "cloglog"
   )
-  err <- .gate_err(table_regression(fit, exponentiate = TRUE))
-  expect_s3_class(err, "spicy_invalid_input")
-  expect_match(conditionMessage(err), "nominal", fixed = TRUE)
+  out <- as.data.frame(table_regression(
+    fit,
+    exponentiate = TRUE,
+    output = "long"
+  ))
+  cf <- stats::coef(fit)
+  nom <- grep("smoking", names(cf), value = TRUE)
+  expect_gt(length(nom), 0L)
+  # `nominal =` rows: exp(tau_j), tau_j the coefficient of the fit.
+  expect_equal(
+    out$estimate[match(nom, out$term)],
+    unname(exp(cf[nom])),
+    tolerance = 1e-10
+  )
+  expect_equal(
+    out$estimate[out$term == "age"],
+    unname(exp(-cf["age"])),
+    tolerance = 1e-10
+  )
 })
 
 # ---- exponentiate, one value per model ----------------------------------

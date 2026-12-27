@@ -70,10 +70,9 @@
 #'     `cloglog P(Y <= j) = zeta_j - xB` places the hazard of the grouped
 #'     event on `-B`, so `exp(B)` would be the reciprocal of the hazard
 #'     ratio. The CI endpoints are negated and swapped accordingly, and the
-#'     note states the convention. A cloglog `clm` with `nominal =` terms
-#'     refuses `exponentiate`, because threshold-side coefficients have no
-#'     covariate-HR reading. Other links (probit, cauchit, loglog) refuse
-#'     it. A `clmm` fit with the cloglog link and a single random intercept
+#'     note states the convention. On a row of `nominal =`, `exp(-B)` is the
+#'     ratio of the cumulative hazards up to the cut-point of the row. Other
+#'     links (probit, cauchit, loglog) refuse it. A `clmm` fit with the cloglog link and a single random intercept
 #'     refuses it too: on the current `ordinal`, `clmm()` fits such a model
 #'     with the loglog link, and the reverse.}
 #'   \item{`show_columns`}{`r spicy:::.render_family_arg("Ordinal", "show_columns")`

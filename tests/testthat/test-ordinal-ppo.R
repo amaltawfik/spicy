@@ -493,3 +493,65 @@ test_that("structured thresholds have their own sentence on the sign", {
   )
   expect_no_match(note(ppo_fit()), "narrows a spacing", fixed = TRUE)
 })
+
+# cloglog P(Y <= j) = theta_j - x'beta - u'gamma_j: exp(-gamma_j) is the
+# ratio of the cumulative hazards -log P(Y > j) of two values of u, as
+# exp(-beta) is that of x at every cut-point.
+test_that("a cloglog clm exponentiates its non-proportional effects", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  d <- withr::with_seed(4L, {
+    n <- 600L
+    d <- data.frame(x = stats::rnorm(n), u = stats::rbinom(n, 1L, 0.5))
+    d$y <- cut(
+      0.6 * d$x + 0.5 * d$u - log(stats::rexp(n)),
+      c(-Inf, -0.5, 0.4, 1.5, Inf),
+      labels = 1:4,
+      ordered_result = TRUE
+    )
+    d
+  })
+  fit <- ordinal::clm(y ~ x, nominal = ~u, data = d, link = "cloglog")
+  cum_hazard <- function(x, u) {
+    p <- stats::predict(fit, data.frame(x = x, u = u), type = "prob")$fit
+    -log1p(-cumsum(p[1L, ])[1:3])
+  }
+  tb <- table_regression(fit, exponentiate = TRUE)
+  out <- as.data.frame(table_regression(
+    fit,
+    exponentiate = TRUE,
+    output = "long"
+  ))
+  raw <- as.data.frame(table_regression(fit, output = "long"))
+  npo <- out$term %in% paste0(c("1|2", "2|3", "3|4"), ".u")
+  expect_equal(sum(npo), 3L)
+  expect_equal(
+    out$estimate[npo],
+    unname(cum_hazard(0.3, 1) / cum_hazard(0.3, 0)),
+    tolerance = 1e-6
+  )
+  expect_equal(
+    rep(out$estimate[out$term == "x"], 3L),
+    unname(cum_hazard(1, 1) / cum_hazard(0, 1)),
+    tolerance = 1e-6
+  )
+  # The bounds are those of the link scale, exponentiated and exchanged.
+  expect_equal(out$conf.low[npo], exp(-raw$conf.high[npo]), tolerance = 1e-10)
+  expect_equal(out$p.value[npo], raw$p.value[npo], tolerance = 1e-10)
+  expect_match(
+    attr(tb, "note"),
+    "grouped-time hazard ratio exp",
+    fixed = TRUE
+  )
+  skip_if_not_installed("VGAM")
+  v <- VGAM::vglm(
+    y ~ x + u,
+    VGAM::cumulative(link = "clogloglink", parallel = FALSE ~ u),
+    data = d
+  )
+  expect_equal(
+    out$estimate[npo],
+    unname(exp(VGAM::coef(v)[paste0("u:", 1:3)])),
+    tolerance = 1e-4
+  )
+})
