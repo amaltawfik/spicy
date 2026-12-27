@@ -1,8 +1,8 @@
 # sandwich : bread.gam() omet la dispersion (sandwich d'un gam déflaté de φ²)
 
 - **Cible** : sandwich 3.1-3 (CRAN), mgcv 1.9-4, R 4.6.1
-- **Canal** : courriel au mainteneur, Achim Zeileis <Achim.Zeileis@R-project.org>
-  (champ Maintainer de la DESCRIPTION), plutôt que l'issue Codeberg
+- **Canal** : courriel au mainteneur, Achim Zeileis, à l'adresse de sa page
+  personnelle, plutôt que l'issue Codeberg
   (BugReports) : Codeberg restreint les contenus produits par LLM (billet
   du 2026-07-23) ; le courriel le dit en une phrase de transparence.
 - **Envoyé** : 2026-10-10, par Amal depuis sa boîte, texte ci-dessous tel quel
