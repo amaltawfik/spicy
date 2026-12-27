@@ -27,6 +27,8 @@
 #   * rms::lrm: a failed lrm.fit() returns list(fail = TRUE), no fit.
 #   * logistf's profile-likelihood limits: the cap they are compared
 #     against (plcontrol$maxit) is not stored on the object.
+#   * ivreg::ivreg(method = "M" / "MM"): MASS::rlm() warns in either
+#     stage, and the fit keeps neither verdict.
 #   * The closed-form fits (lm, ols, ivreg, rq, lm_robust, iv_robust).
 # ---------------------------------------------------------------------------
 

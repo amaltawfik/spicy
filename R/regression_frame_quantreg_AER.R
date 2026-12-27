@@ -497,6 +497,14 @@ as_regression_frame.ivreg <- function(
   new_regression_frame(coefs, info, fit)
 }
 
+#' `as_regression_frame()` method for `rivreg` fits, the two-stage M- and
+#' MM-estimators of ivreg::ivreg().
+#'
+#' @keywords internal
+#' @noRd
+#' @export
+as_regression_frame.rivreg <- as_regression_frame.ivreg
+
 
 .check_AER_available <- function() {
   .spicy_require("AER", "An AER fit")
@@ -508,6 +516,37 @@ as_regression_frame.ivreg <- function(
 # the components, which AER's fits do not have.
 .is_ivreg_pkg_fit <- function(fit) {
   "residuals1" %in% names(fit)
+}
+
+# The title and the key of the standard-error label of an ivreg fit: two
+# stages of least squares, or of the M- or MM-estimators of the class
+# "rivreg". A formula without instruments has one stage.
+.ivreg_words <- function(fit) {
+  method <- if (inherits(fit, "rivreg")) fit$method else "OLS"
+  iv <- !is.null(fit$terms$instruments)
+  list(
+    title = switch(
+      paste(method, iv),
+      "OLS TRUE" = "IV regression (2SLS)",
+      "M TRUE" = "IV regression (two-stage M-estimator)",
+      "MM TRUE" = "IV regression (two-stage MM-estimator)",
+      "OLS FALSE" = "Linear regression",
+      "M FALSE" = "Robust linear regression (M-estimator)",
+      "MM FALSE" = "Robust linear regression (MM-estimator)"
+    ),
+    vcov = paste0(
+      "note_vcov_classical_",
+      if (method != "OLS") {
+        tolower(method)
+      } else if (iv) {
+        "2sls"
+      } else if (!is.null(fit$weights)) {
+        "wls"
+      } else {
+        "lm"
+      }
+    )
+  )
 }
 
 
@@ -589,6 +628,7 @@ as_regression_frame.ivreg <- function(
     ci_method <- "wald"
   }
 
+  words <- .ivreg_words(fit)
   # Without the diagnostic tests, which the table does not show.
   sm <- summary(fit, diagnostics = FALSE)
   adj_r2 <- as.numeric(sm$adj.r.squared %||% NA_real_)
@@ -631,13 +671,13 @@ as_regression_frame.ivreg <- function(
     has_singular = FALSE,
     singular_terms = character(0),
     weighted_n = NA_real_,
-    title_prefix = "IV regression (2SLS)",
+    title_prefix = words$title,
     exp_applied = FALSE,
     exp_header = NA_character_
   )
 
   list(
-    class = "ivreg",
+    class = class(fit)[1L],
     family = fam,
     dv = dv,
     dv_label = dv_label,
@@ -647,7 +687,7 @@ as_regression_frame.ivreg <- function(
     random_effects = empty_random_effects(),
     fit_stats = fit_stats,
     vcov_kind = vcov_kind,
-    vcov_label = vcov_label %||% spicy_str("note_vcov_classical_2sls"),
+    vcov_label = vcov_label %||% spicy_str(words$vcov),
     ci_level = as.numeric(ci_level),
     ci_method = ci_method,
     supports = supports,

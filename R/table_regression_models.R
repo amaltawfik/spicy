@@ -233,7 +233,22 @@
       "TR / HR (dist)",
       "distribution parameters"
     ),
-    c("Instrumental variables", "ivreg", "AER::ivreg()", "yes", "-", "-"),
+    c(
+      "Instrumental variables",
+      "ivreg",
+      "ivreg::ivreg(), AER::ivreg()",
+      "yes",
+      "-",
+      "-"
+    ),
+    c(
+      "Instrumental variables",
+      "rivreg",
+      "ivreg::ivreg(method = \"M\"), ivreg::ivreg(method = \"MM\")",
+      "yes",
+      "-",
+      "-"
+    ),
     c(
       "Instrumental variables",
       "iv_robust",
@@ -451,6 +466,7 @@
   lm_robust = "classical (the fit's own)",
   iv_robust = "classical (the fit's own)",
   ivreg = "classical, HC0, HC1, CR0-CR3, CR1S",
+  rivreg = "classical",
   tobit = "classical, CR1",
   rq = "classical (= nid), nid, iid, ker, rank, bootstrap",
   fixest = "classical (the fit's own)",
@@ -579,6 +595,7 @@
   lm_robust = .REG_DF_OWN,
   iv_robust = .REG_DF_OWN,
   ivreg = .REG_DF_OPEN,
+  rivreg = "Inf, number, residual",
   tobit = .REG_DF_NO_RESIDUAL,
   rq = paste(
     "Inf (vcov other than rank), number (vcov other than rank),",
@@ -736,6 +753,7 @@
   lm_robust = "-",
   iv_robust = "-",
   ivreg = "-",
+  rivreg = "-",
   tobit = "-",
   rq = "-",
   fixest = "-",
@@ -838,6 +856,7 @@
   lm_robust = "yes",
   iv_robust = "yes",
   ivreg = "yes",
+  rivreg = "yes",
   tobit = "yes",
   rq = "yes",
   fixest = "yes",
@@ -902,6 +921,7 @@
   lm_robust = "wald",
   iv_robust = "wald",
   ivreg = "wald",
+  rivreg = "wald",
   tobit = "wald",
   rq = .REG_CI_METHOD_BOOT,
   fixest = "wald",
@@ -968,6 +988,7 @@
   lm_robust = "-",
   iv_robust = "-",
   ivreg = "-",
+  rivreg = "-",
   tobit = "-",
   rq = "-",
   fixest = "-",
@@ -1032,6 +1053,7 @@
   lm_robust = "-",
   iv_robust = "-",
   ivreg = "-",
+  rivreg = "-",
   tobit = "yes",
   rq = "yes",
   fixest = "yes (change rows empty for an IV fit without a robust variance)",
@@ -1211,6 +1233,7 @@
     lm_robust = t_class,
     iv_robust = t_class,
     ivreg = t_class,
+    rivreg = t_class,
     tobit = cell(wald, ame, term_chi2, "vif"),
     rq = cell(
       wald,
@@ -1353,6 +1376,7 @@
   lm_robust = "fixed_effects (with fixed_effects =), nobs, r2, adj_r2",
   iv_robust = "fixed_effects (with fixed_effects =), nobs",
   ivreg = "nobs",
+  rivreg = "nobs",
   tobit = "nobs, sigma (Gaussian), aic",
   rq = "nobs, aic",
   fixest = paste(
@@ -1474,6 +1498,7 @@
     "sigma"
   ),
   ivreg = "nobs, r2, adj_r2, sigma",
+  rivreg = "nobs, r2, adj_r2, sigma",
   tobit = "nobs, sigma, aic, aicc, bic, log_lik",
   rq = "nobs, aic, aicc, log_lik",
   fixest = paste(

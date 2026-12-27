@@ -139,6 +139,8 @@ test_that("the fixed titles are bridged", {
     "Robust linear regression (M-estimator)",
     # AER::ivreg / ivreg::ivreg, AER::tobit.
     "IV regression (2SLS)",
+    "IV regression (two-stage M-estimator)",
+    "IV regression (two-stage MM-estimator)",
     "Tobit regression",
     # stats::nls, betareg, nnet::multinom, mlogit, sampleSelection.
     "Non-linear least squares regression",

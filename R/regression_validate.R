@@ -2103,7 +2103,7 @@ validate_vcov_arg <- function(vcov, models, call = rlang::caller_env()) {
       # (.robust_vcov_support()). The quantreg tokens take the generic
       # message below.
       if (
-        inherits(models[[i]], "ivreg") &&
+        identical(.fit_class(models[[i]]), "ivreg") &&
           (startsWith(vt, "HC") || vt %in% c("bootstrap", "jackknife"))
       ) {
         spicy_abort(
@@ -2116,8 +2116,8 @@ validate_vcov_arg <- function(vcov, models, call = rlang::caller_env()) {
               paste0(
                 "HC2-HC5 weight each residual by a leverage, which ",
                 "two-stage least squares does not define uniquely: ",
-                "`AER::ivreg()` and `estimatr::iv_robust()` use ",
-                "different hat values. For the second, refit with ",
+                "`AER::ivreg()` does not use the hat values of ",
+                "`ivreg::ivreg()` and `estimatr::iv_robust()`. For those, refit with ",
                 "`estimatr::iv_robust(..., se_type = \"HC2\")` or `se_type = \"HC3\"`."
               )
             } else {
@@ -2156,6 +2156,20 @@ validate_vcov_arg <- function(vcov, models, call = rlang::caller_env()) {
           paste0(
             "The bootstrap and the jackknife refit by least squares, not ",
             "by the M-estimator."
+          )
+        }
+      } else if (inherits(models[[i]], "rivreg")) {
+        # estfun.ivreg() multiplies the residuals by the prior weights
+        # alone: its scores do not sum to 0 for these fits.
+        if (grepl("^(HC|CR)", vt)) {
+          paste0(
+            "The scores sandwich reads for this fit leave out its ",
+            "robustness weights: they are those of two-stage least squares."
+          )
+        } else if (vt %in% c("bootstrap", "jackknife")) {
+          paste0(
+            "The bootstrap and the jackknife refit an `lm()`, not the ",
+            "two-stage M-estimator."
           )
         }
       } else if (inherits(models[[i]], c("lmrob", "glmrob"))) {

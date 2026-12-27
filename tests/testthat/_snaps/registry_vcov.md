@@ -228,6 +228,13 @@
         vcov = "CR0": polr
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR0"` is not available for `rivreg` models.
+        i The scores sandwich reads for this fit leave out its robustness weights: they are those of two-stage least squares.
+        i This class supports: classical. See ?table_regression_iv.
+      Received by 1:
+        vcov = "CR0": rivreg
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR0"` is not available for `rlm` models.
         i clubSandwich has no `rlm` method: it would compute the cluster-robust variance of a least-squares fit.
         i This class supports: classical. See ?table_regression_lm.
@@ -521,6 +528,13 @@
         i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE).
       Received by 1:
         vcov = "CR1": ols
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR1"` is not available for `rivreg` models.
+        i The scores sandwich reads for this fit leave out its robustness weights: they are those of two-stage least squares.
+        i This class supports: classical. See ?table_regression_iv.
+      Received by 1:
+        vcov = "CR1": rivreg
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1"` is not available for `rlm` models.
@@ -879,6 +893,13 @@
         vcov = "CR1S": polr
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR1S"` is not available for `rivreg` models.
+        i The scores sandwich reads for this fit leave out its robustness weights: they are those of two-stage least squares.
+        i This class supports: classical. See ?table_regression_iv.
+      Received by 1:
+        vcov = "CR1S": rivreg
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `rlm` models.
         i clubSandwich has no `rlm` method: it would compute the cluster-robust variance of a least-squares fit.
         i This class supports: classical. See ?table_regression_lm.
@@ -1228,6 +1249,13 @@
         i This class supports: classical, CR1.
       Received by 1:
         vcov = "CR2": polr
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR2"` is not available for `rivreg` models.
+        i The scores sandwich reads for this fit leave out its robustness weights: they are those of two-stage least squares.
+        i This class supports: classical. See ?table_regression_iv.
+      Received by 1:
+        vcov = "CR2": rivreg
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `rlm` models.
@@ -1594,6 +1622,13 @@
         i This class supports: classical, CR1.
       Received by 1:
         vcov = "CR3": polr
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR3"` is not available for `rivreg` models.
+        i The scores sandwich reads for this fit leave out its robustness weights: they are those of two-stage least squares.
+        i This class supports: classical. See ?table_regression_iv.
+      Received by 1:
+        vcov = "CR3": rivreg
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `rlm` models.
@@ -1971,6 +2006,13 @@
         vcov = "HC0": polr
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC0"` is not available for `rivreg` models.
+        i The scores sandwich reads for this fit leave out its robustness weights: they are those of two-stage least squares.
+        i This class supports: classical. See ?table_regression_iv.
+      Received by 1:
+        vcov = "HC0": rivreg
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `rlm` models.
         i sandwich builds these estimators for `rlm` from its psi function and takes the leverages of HC2-HC5 from the last reweighted least-squares step. spicy has not validated them for an M-estimator.
         i This class supports: classical. See ?table_regression_lm.
@@ -2345,6 +2387,13 @@
         vcov = "HC1": polr
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC1"` is not available for `rivreg` models.
+        i The scores sandwich reads for this fit leave out its robustness weights: they are those of two-stage least squares.
+        i This class supports: classical. See ?table_regression_iv.
+      Received by 1:
+        vcov = "HC1": rivreg
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `rlm` models.
         i sandwich builds these estimators for `rlm` from its psi function and takes the leverages of HC2-HC5 from the last reweighted least-squares step. spicy has not validated them for an M-estimator.
         i This class supports: classical. See ?table_regression_lm.
@@ -2613,10 +2662,10 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `ivreg` models.
-        i HC2-HC5 weight each residual by a leverage, which two-stage least squares does not define uniquely: `AER::ivreg()` and `estimatr::iv_robust()` use different hat values. For the second, refit with `estimatr::iv_robust(..., se_type = "HC2")` or `se_type = "HC3"`.
+        i HC2-HC5 weight each residual by a leverage, which two-stage least squares does not define uniquely: `AER::ivreg()` does not use the hat values of `ivreg::ivreg()` and `estimatr::iv_robust()`. For those, refit with `estimatr::iv_robust(..., se_type = "HC2")` or `se_type = "HC3"`.
         i This class supports: classical, HC0, HC1, CR0, CR1, CR2, CR3, CR1S. See ?table_regression_iv.
-      Received by 1:
-        vcov = "HC2": ivreg
+      Received by 2:
+        vcov = "HC2": ivreg, ivreg_AER
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `lm_robust` models.
@@ -2724,6 +2773,13 @@
         i This class supports: classical, CR1. See ?table_regression_ordinal.
       Received by 1:
         vcov = "HC2": polr
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC2"` is not available for `rivreg` models.
+        i The scores sandwich reads for this fit leave out its robustness weights: they are those of two-stage least squares.
+        i This class supports: classical. See ?table_regression_iv.
+      Received by 1:
+        vcov = "HC2": rivreg
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `rlm` models.
@@ -2994,10 +3050,10 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `ivreg` models.
-        i HC2-HC5 weight each residual by a leverage, which two-stage least squares does not define uniquely: `AER::ivreg()` and `estimatr::iv_robust()` use different hat values. For the second, refit with `estimatr::iv_robust(..., se_type = "HC2")` or `se_type = "HC3"`.
+        i HC2-HC5 weight each residual by a leverage, which two-stage least squares does not define uniquely: `AER::ivreg()` does not use the hat values of `ivreg::ivreg()` and `estimatr::iv_robust()`. For those, refit with `estimatr::iv_robust(..., se_type = "HC2")` or `se_type = "HC3"`.
         i This class supports: classical, HC0, HC1, CR0, CR1, CR2, CR3, CR1S. See ?table_regression_iv.
-      Received by 1:
-        vcov = "HC3": ivreg
+      Received by 2:
+        vcov = "HC3": ivreg, ivreg_AER
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `lm_robust` models.
@@ -3105,6 +3161,13 @@
         i This class supports: classical, CR1. See ?table_regression_ordinal.
       Received by 1:
         vcov = "HC3": polr
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC3"` is not available for `rivreg` models.
+        i The scores sandwich reads for this fit leave out its robustness weights: they are those of two-stage least squares.
+        i This class supports: classical. See ?table_regression_iv.
+      Received by 1:
+        vcov = "HC3": rivreg
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `rlm` models.
@@ -3375,10 +3438,10 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `ivreg` models.
-        i HC2-HC5 weight each residual by a leverage, which two-stage least squares does not define uniquely: `AER::ivreg()` and `estimatr::iv_robust()` use different hat values. For the second, refit with `estimatr::iv_robust(..., se_type = "HC2")` or `se_type = "HC3"`.
+        i HC2-HC5 weight each residual by a leverage, which two-stage least squares does not define uniquely: `AER::ivreg()` does not use the hat values of `ivreg::ivreg()` and `estimatr::iv_robust()`. For those, refit with `estimatr::iv_robust(..., se_type = "HC2")` or `se_type = "HC3"`.
         i This class supports: classical, HC0, HC1, CR0, CR1, CR2, CR3, CR1S. See ?table_regression_iv.
-      Received by 1:
-        vcov = "HC4": ivreg
+      Received by 2:
+        vcov = "HC4": ivreg, ivreg_AER
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `lm_robust` models.
@@ -3486,6 +3549,13 @@
         i This class supports: classical, CR1. See ?table_regression_ordinal.
       Received by 1:
         vcov = "HC4": polr
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC4"` is not available for `rivreg` models.
+        i The scores sandwich reads for this fit leave out its robustness weights: they are those of two-stage least squares.
+        i This class supports: classical. See ?table_regression_iv.
+      Received by 1:
+        vcov = "HC4": rivreg
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `rlm` models.
@@ -3756,10 +3826,10 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `ivreg` models.
-        i HC2-HC5 weight each residual by a leverage, which two-stage least squares does not define uniquely: `AER::ivreg()` and `estimatr::iv_robust()` use different hat values. For the second, refit with `estimatr::iv_robust(..., se_type = "HC2")` or `se_type = "HC3"`.
+        i HC2-HC5 weight each residual by a leverage, which two-stage least squares does not define uniquely: `AER::ivreg()` does not use the hat values of `ivreg::ivreg()` and `estimatr::iv_robust()`. For those, refit with `estimatr::iv_robust(..., se_type = "HC2")` or `se_type = "HC3"`.
         i This class supports: classical, HC0, HC1, CR0, CR1, CR2, CR3, CR1S. See ?table_regression_iv.
-      Received by 1:
-        vcov = "HC5": ivreg
+      Received by 2:
+        vcov = "HC5": ivreg, ivreg_AER
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `lm_robust` models.
@@ -3867,6 +3937,13 @@
         i This class supports: classical, CR1. See ?table_regression_ordinal.
       Received by 1:
         vcov = "HC5": polr
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC5"` is not available for `rivreg` models.
+        i The scores sandwich reads for this fit leave out its robustness weights: they are those of two-stage least squares.
+        i This class supports: classical. See ?table_regression_iv.
+      Received by 1:
+        vcov = "HC5": rivreg
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `rlm` models.
@@ -4152,8 +4229,8 @@
         `vcov = "bootstrap"` is not available for `ivreg` models.
         i The resamplers refit an `lm()`, not the two-stage least-squares model.
         i This class supports: classical, HC0, HC1, CR0, CR1, CR2, CR3, CR1S. See ?table_regression_iv.
-      Received by 1:
-        vcov = "bootstrap": ivreg
+      Received by 2:
+        vcov = "bootstrap": ivreg, ivreg_AER
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `lm_robust` models.
@@ -4259,6 +4336,13 @@
         i This class supports: classical, CR1. See ?table_regression_ordinal.
       Received by 1:
         vcov = "bootstrap": polr
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "bootstrap"` is not available for `rivreg` models.
+        i The bootstrap and the jackknife refit an `lm()`, not the two-stage M-estimator.
+        i This class supports: classical. See ?table_regression_iv.
+      Received by 1:
+        vcov = "bootstrap": rivreg
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `rlm` models.
@@ -4531,8 +4615,8 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `ivreg` models.
         i This class supports: classical, HC0, HC1, CR0, CR1, CR2, CR3, CR1S. See ?table_regression_iv.
-      Received by 1:
-        vcov = "iid": ivreg
+      Received by 2:
+        vcov = "iid": ivreg, ivreg_AER
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `lm_robust` models.
@@ -4649,6 +4733,12 @@
         i This class supports: classical, CR1. See ?table_regression_ordinal.
       Received by 1:
         vcov = "iid": polr
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "iid"` is not available for `rivreg` models.
+        i This class supports: classical. See ?table_regression_iv.
+      Received by 1:
+        vcov = "iid": rivreg
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `rlm` models.
@@ -4911,8 +5001,8 @@
         `vcov = "jackknife"` is not available for `ivreg` models.
         i The resamplers refit an `lm()`, not the two-stage least-squares model.
         i This class supports: classical, HC0, HC1, CR0, CR1, CR2, CR3, CR1S. See ?table_regression_iv.
-      Received by 1:
-        vcov = "jackknife": ivreg
+      Received by 2:
+        vcov = "jackknife": ivreg, ivreg_AER
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `lm_robust` models.
@@ -5018,6 +5108,13 @@
         i This class supports: classical, CR1. See ?table_regression_ordinal.
       Received by 1:
         vcov = "jackknife": polr
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "jackknife"` is not available for `rivreg` models.
+        i The bootstrap and the jackknife refit an `lm()`, not the two-stage M-estimator.
+        i This class supports: classical. See ?table_regression_iv.
+      Received by 1:
+        vcov = "jackknife": rivreg
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `rlm` models.
@@ -5321,8 +5418,8 @@
         `vcov = "kenward-roger"` is not available for `ivreg` models.
         i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
         i This class supports: classical, HC0, HC1, CR0, CR1, CR2, CR3, CR1S. See ?table_regression_iv.
-      Received by 1:
-        vcov = "kenward-roger": ivreg
+      Received by 2:
+        vcov = "kenward-roger": ivreg, ivreg_AER
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "kenward-roger"` is not available for `lm_robust` models.
@@ -5442,6 +5539,13 @@
         i This class supports: classical, CR1. See ?table_regression_ordinal.
       Received by 1:
         vcov = "kenward-roger": polr
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "kenward-roger"` is not available for `rivreg` models.
+        i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
+        i This class supports: classical. See ?table_regression_iv.
+      Received by 1:
+        vcov = "kenward-roger": rivreg
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "kenward-roger"` is not available for `rlm` models.
@@ -5717,8 +5821,8 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `ivreg` models.
         i This class supports: classical, HC0, HC1, CR0, CR1, CR2, CR3, CR1S. See ?table_regression_iv.
-      Received by 1:
-        vcov = "ker": ivreg
+      Received by 2:
+        vcov = "ker": ivreg, ivreg_AER
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `lm_robust` models.
@@ -5835,6 +5939,12 @@
         i This class supports: classical, CR1. See ?table_regression_ordinal.
       Received by 1:
         vcov = "ker": polr
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "ker"` is not available for `rivreg` models.
+        i This class supports: classical. See ?table_regression_iv.
+      Received by 1:
+        vcov = "ker": rivreg
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `rlm` models.
@@ -6101,8 +6211,8 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `ivreg` models.
         i This class supports: classical, HC0, HC1, CR0, CR1, CR2, CR3, CR1S. See ?table_regression_iv.
-      Received by 1:
-        vcov = "nid": ivreg
+      Received by 2:
+        vcov = "nid": ivreg, ivreg_AER
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `lm_robust` models.
@@ -6219,6 +6329,12 @@
         i This class supports: classical, CR1. See ?table_regression_ordinal.
       Received by 1:
         vcov = "nid": polr
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "nid"` is not available for `rivreg` models.
+        i This class supports: classical. See ?table_regression_iv.
+      Received by 1:
+        vcov = "nid": rivreg
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `rlm` models.
@@ -6485,8 +6601,8 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `ivreg` models.
         i This class supports: classical, HC0, HC1, CR0, CR1, CR2, CR3, CR1S. See ?table_regression_iv.
-      Received by 1:
-        vcov = "rank": ivreg
+      Received by 2:
+        vcov = "rank": ivreg, ivreg_AER
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `lm_robust` models.
@@ -6603,6 +6719,12 @@
         i This class supports: classical, CR1. See ?table_regression_ordinal.
       Received by 1:
         vcov = "rank": polr
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "rank"` is not available for `rivreg` models.
+        i This class supports: classical. See ?table_regression_iv.
+      Received by 1:
+        vcov = "rank": rivreg
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `rlm` models.
@@ -7157,8 +7279,8 @@
       error: spicy_invalid_input, spicy_error
         Unknown `vcov` type(s): "HC9".
         i Valid types for `ivreg`: "classical", "HC0", "HC1", "CR0", "CR1", "CR2", "CR3", "CR1S".
-      Received by 1:
-        vcov = "HC9": ivreg
+      Received by 2:
+        vcov = "HC9": ivreg, ivreg_AER
       ----
       error: spicy_invalid_input, spicy_error
         Unknown `vcov` type(s): "HC9".
@@ -7306,6 +7428,12 @@
       ----
       error: spicy_invalid_input, spicy_error
         Unknown `vcov` type(s): "HC9".
+        i Valid types for `rivreg`: "classical".
+      Received by 1:
+        vcov = "HC9": rivreg
+      ----
+      error: spicy_invalid_input, spicy_error
+        Unknown `vcov` type(s): "HC9".
         i Valid types for `rlm`: "classical".
       Received by 1:
         vcov = "HC9": rlm
@@ -7406,9 +7534,9 @@
       warning: spicy_ignored_arg, spicy_warning
         Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.
         i Set `vcov` to `"CR0"`, `"CR1"`, `"CR2"`, or `"CR3"` to use the cluster vector for cluster-robust SE.
-      Received by 17:
+      Received by 18:
         cluster with vcov = "classical": glm.nb, glm_gamma, glm_gaussian,
-            glm_logit, glm_poisson, glm_probit, glm_quasi, ivreg, lm,
+            glm_logit, glm_poisson, glm_probit, glm_quasi, ivreg, ivreg_AER, lm,
             lm_weighted, lme, lmer, lmer_ml, plm_pooling, plm_random,
             plm_twoways, plm_within
       ----
@@ -7547,6 +7675,12 @@
         i `pvgam` models have no cluster-robust `vcov`.
       Received by 1:
         cluster with vcov = "classical": pvgam
+      ----
+      warning: spicy_ignored_arg, spicy_warning
+        Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.
+        i `rivreg` models have no cluster-robust `vcov`.
+      Received by 1:
+        cluster with vcov = "classical": rivreg
       ----
       warning: spicy_ignored_arg, spicy_warning
         Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.

@@ -166,7 +166,7 @@ family:
 | Multinomial | `nnet::multinom()`, `mclogit::mblogit()`, `mlogit::mlogit()`, `VGAM::vglm()` (multinomial family) |
 | Counts, two-part | `pscl::zeroinfl()`, `pscl::hurdle()`, `glmmTMB::glmmTMB()` (zero-inflation, hurdle and dispersion components), `VGAM::vglm()` (zero-truncated, zero-inflated and hurdle families) |
 | Survival | `survival::coxph()`, `survival::survreg()`, `rms::cph()`, `flexsurv::flexsurvreg()` |
-| Instrumental variables | `AER::ivreg()`, `estimatr::iv_robust()` |
+| Instrumental variables | `ivreg::ivreg()`, `AER::ivreg()`, `ivreg::ivreg(method = "M")`, `ivreg::ivreg(method = "MM")`, `estimatr::iv_robust()` |
 | Quantile | `quantreg::rq()` |
 | Panel, fixed effects | `fixest::feols()`, `fixest::feglm()`, `fixest::fepois()`, `fixest::femlm()`, `fixest::fenegbin()`, `plm::plm()` |
 | Tobit, selection | `AER::tobit()`, `sampleSelection::selection()`, `sampleSelection::heckit()`, `sampleSelection::treatReg()`, `VGAM::vglm()` (tobit family) |

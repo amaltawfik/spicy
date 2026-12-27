@@ -148,8 +148,18 @@ if (isNamespaceLoaded("formula.tools")) {
   ),
   ivreg = .cf(
     "ivreg",
+    function(d) ivreg::ivreg(yiv ~ xen | inst, data = d),
+    "ivreg"
+  ),
+  ivreg_AER = .cf(
+    "ivreg",
     function(d) AER::ivreg(yiv ~ xen | inst, data = d),
     "AER"
+  ),
+  rivreg = .cf(
+    "rivreg",
+    function(d) ivreg::ivreg(yiv ~ xen | inst, data = d, method = "M"),
+    "ivreg"
   ),
   tobit = .cf(
     "tobit",

@@ -97,7 +97,7 @@ every model, or a list with one string per model. Default
 \item \code{"HC0"} to \code{"HC5"}: heteroskedasticity-consistent.
 \item \code{"CR0"} to \code{"CR3"}: cluster-robust, by the clusters of \code{cluster}.
 \item \code{"CR1S"}: the cluster-robust convention of Stata's \code{regress}, for
-\code{lm}, \code{AER::ivreg()} and \code{plm::plm()} fits.
+\code{lm}, \code{ivreg::ivreg()}, \code{AER::ivreg()} and \code{plm::plm()} fits.
 \item \code{"bootstrap"}: resampling of the rows, or a cluster bootstrap with
 \code{cluster} (\code{boot_n} replicates).
 \item \code{"jackknife"}: leave-one-out, or leave-one-cluster-out with
@@ -910,7 +910,7 @@ instrumental-variable, quantile and fixed-effects estimators,
 mixed-effects and GEE models, ordinal, multinomial, count and
 two-part models, survival models, survey-design fits, additive,
 beta-regression and sample-selection models, and Bayesian fits,
-50
+51
 model classes listed by \code{\link[=table_regression_models]{table_regression_models()}}. Several fits,
 of one class or of several, go side by side in one table. For \code{lm}
 and \code{glm}, it supports standardized coefficients
@@ -938,7 +938,7 @@ is on the page of that family:
 \item \link{table_regression_multinomial}: \code{multinom}, \code{mblogit} and \code{mlogit} fits.
 \item \link{table_regression_counts}: \code{zeroinfl} and \code{hurdle} fits, and the zero-inflation, hurdle and dispersion blocks of \code{glmmTMB}.
 \item \link{table_regression_survival}: \code{coxph}, \code{survreg}, \code{cph} and \code{flexsurvreg} fits, and the RMST and risk-difference columns.
-\item \link{table_regression_iv}: \code{ivreg} and \code{iv_robust} fits.
+\item \link{table_regression_iv}: \code{ivreg}, \code{rivreg} and \code{iv_robust} fits.
 \item \link{table_regression_quantile}: \code{rq} fits.
 \item \link{table_regression_panel}: \code{fixest} and \code{plm} fits.
 \item \link{table_regression_tobit}: \code{tobit} and \code{selection} fits.
@@ -1468,6 +1468,7 @@ values each class accepts, the \code{vcov} column of
    Survival \tab \code{cph} \tab classical, CR0 (classical only without x = TRUE, y = TRUE) \cr
    Survival \tab \code{flexsurvreg} \tab classical \cr
    Instrumental variables \tab \code{ivreg} \tab classical, HC0, HC1, CR0-CR3, CR1S \cr
+   Instrumental variables \tab \code{rivreg} \tab classical \cr
    Instrumental variables \tab \code{iv_robust} \tab classical (the fit's own) \cr
    Quantile \tab \code{rq} \tab classical (= nid), nid, iid, ker, rank, bootstrap \cr
    Panel, fixed effects \tab \code{fixest} \tab classical (the fit's own) \cr

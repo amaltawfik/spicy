@@ -633,6 +633,19 @@
         show_columns = "rmst_se": pvgam
       ----
       error: spicy_invalid_input, spicy_error
+        RMST / risk-difference columns are not available for this model class (`rivreg`).
+        i They are computed by g-computation from a `survival::coxph` fit on right-censored single-record data, or a `survival::survreg` fit.
+      Received by 8:
+        show_columns = "risk_diff": rivreg
+        show_columns = "risk_diff_ci": rivreg
+        show_columns = "risk_diff_p": rivreg
+        show_columns = "risk_diff_se": rivreg
+        show_columns = "rmst": rivreg
+        show_columns = "rmst_ci": rivreg
+        show_columns = "rmst_p": rivreg
+        show_columns = "rmst_se": rivreg
+      ----
+      error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`rlm`).
         i They are computed by g-computation from a `survival::coxph` fit on right-censored single-record data, or a `survival::survreg` fit.
       Received by 8:
@@ -1071,6 +1084,21 @@
         show_columns = "partial_p": pvgam
       ----
       error: spicy_invalid_input, spicy_error
+        Term-level columns (`partial_*`) are not available for `rivreg`.
+        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm`, `logistf`, `coxph`, `survreg`, `polr` and the mixed-effects families. This class has neither (see ?table_regression_models).
+        i Drop the `partial_*` token(s) from `show_columns`.
+      Received by 9:
+        show_columns = "partial_chi2": rivreg
+        show_columns = "partial_eta2": rivreg
+        show_columns = "partial_eta2_ci": rivreg
+        show_columns = "partial_f": rivreg
+        show_columns = "partial_f2": rivreg
+        show_columns = "partial_f2_ci": rivreg
+        show_columns = "partial_omega2": rivreg
+        show_columns = "partial_omega2_ci": rivreg
+        show_columns = "partial_p": rivreg
+      ----
+      error: spicy_invalid_input, spicy_error
         Term-level columns (`partial_*`) are not available for `rlm`.
         i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm`, `logistf`, `coxph`, `survreg`, `polr` and the mixed-effects families. This class has neither (see ?table_regression_models).
         i Drop the `partial_*` token(s) from `show_columns`.
@@ -1467,6 +1495,13 @@
         show_columns = "adj_r2": pvgam
       ----
       error: spicy_invalid_input, spicy_error
+        Token `"adj_r2"` in `show_columns` is not defined for `rivreg` models.
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i Name the R<U+00B2> you want as a fit-statistics row in `show_fit_stats`: `"r2"` or `"adj_r2"`.
+      Received by 1:
+        show_columns = "adj_r2": rivreg
+      ----
+      error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_columns` is not defined for `rq` models.
         i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
         i This class has no R<U+00B2> in spicy (see ?table_regression_models). Drop the token.
@@ -1682,52 +1717,52 @@
         Token `"ess_bulk"` in `show_columns` is shown only when every model is Bayesian.
         i R-hat, ESS and MCSE are sampler diagnostics of the posterior draws; frequentist fits have none.
         i In a mixed table the automatic convergence guard already reports sampler problems per model in the footer.
-      Received by 52:
+      Received by 53:
         show_columns = "ess_bulk": bam, betareg, brglm_mean, clm, clmm, coxph,
             cph, feols, flac, flexsurvreg, flic, gam, gam_betar, gam_logit,
             gam_nb, geeglm, glm.nb, glm_gaussian, glmer, glmmTMB, glmrob, gls,
             hurdle, iv_robust, ivreg, lm, lm_robust, lme, lmer, lmrob, logistf,
             lrm, mblogit, mlogit, mmrm, multinom, nls, ols, plm_within, polr,
-            pvgam, rlm, rms_Glm, rq, selection, survreg, svycoxph, svyglm,
-            svyolr, tobit, vglm, zeroinfl
+            pvgam, rivreg, rlm, rms_Glm, rq, selection, survreg, svycoxph,
+            svyglm, svyolr, tobit, vglm, zeroinfl
       ----
       error: spicy_invalid_input, spicy_error
         Token `"ess_tail"` in `show_columns` is shown only when every model is Bayesian.
         i R-hat, ESS and MCSE are sampler diagnostics of the posterior draws; frequentist fits have none.
         i In a mixed table the automatic convergence guard already reports sampler problems per model in the footer.
-      Received by 52:
+      Received by 53:
         show_columns = "ess_tail": bam, betareg, brglm_mean, clm, clmm, coxph,
             cph, feols, flac, flexsurvreg, flic, gam, gam_betar, gam_logit,
             gam_nb, geeglm, glm.nb, glm_gaussian, glmer, glmmTMB, glmrob, gls,
             hurdle, iv_robust, ivreg, lm, lm_robust, lme, lmer, lmrob, logistf,
             lrm, mblogit, mlogit, mmrm, multinom, nls, ols, plm_within, polr,
-            pvgam, rlm, rms_Glm, rq, selection, survreg, svycoxph, svyglm,
-            svyolr, tobit, vglm, zeroinfl
+            pvgam, rivreg, rlm, rms_Glm, rq, selection, survreg, svycoxph,
+            svyglm, svyolr, tobit, vglm, zeroinfl
       ----
       error: spicy_invalid_input, spicy_error
         Token `"mcse"` in `show_columns` is shown only when every model is Bayesian.
         i R-hat, ESS and MCSE are sampler diagnostics of the posterior draws; frequentist fits have none.
         i In a mixed table the automatic convergence guard already reports sampler problems per model in the footer.
-      Received by 52:
+      Received by 53:
         show_columns = "mcse": bam, betareg, brglm_mean, clm, clmm, coxph, cph,
             feols, flac, flexsurvreg, flic, gam, gam_betar, gam_logit, gam_nb,
             geeglm, glm.nb, glm_gaussian, glmer, glmmTMB, glmrob, gls, hurdle,
             iv_robust, ivreg, lm, lm_robust, lme, lmer, lmrob, logistf, lrm,
             mblogit, mlogit, mmrm, multinom, nls, ols, plm_within, polr, pvgam,
-            rlm, rms_Glm, rq, selection, survreg, svycoxph, svyglm, svyolr,
-            tobit, vglm, zeroinfl
+            rivreg, rlm, rms_Glm, rq, selection, survreg, svycoxph, svyglm,
+            svyolr, tobit, vglm, zeroinfl
       ----
       error: spicy_invalid_input, spicy_error
         Token `"n"` in `show_columns` has no value for any model in the table: the column gives the sample size of each univariable model of `table_regression_uv()`.
         i The sample size of a model is the fit statistic `"nobs"` of `show_fit_stats`, its number of events `"n_events"` there (Cox) or in `show_columns` (binary outcome).
-      Received by 52:
+      Received by 53:
         show_columns = "n": bam, betareg, brglm_mean, clm, clmm, coxph, cph,
             feols, flac, flexsurvreg, flic, gam, gam_betar, gam_logit, gam_nb,
             geeglm, glm.nb, glm_gaussian, glmer, glmmTMB, glmrob, gls, hurdle,
             iv_robust, ivreg, lm, lm_robust, lme, lmer, lmrob, logistf, lrm,
             mblogit, mlogit, mmrm, multinom, nls, ols, plm_within, polr, pvgam,
-            rlm, rms_Glm, rq, selection, survreg, svycoxph, svyglm, svyolr,
-            tobit, vglm, zeroinfl
+            rivreg, rlm, rms_Glm, rq, selection, survreg, svycoxph, svyglm,
+            svyolr, tobit, vglm, zeroinfl
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_chi2"` in `show_columns` is not defined for GEE fits (`geeglm`).
@@ -2615,14 +2650,14 @@
       error: spicy_invalid_input, spicy_error
         Token `"pd"` in `show_columns` is defined only for Bayesian fits.
         i The probability of direction is a posterior-draw summary (share of draws on the dominant side of zero); frequentist fits have none.
-      Received by 52:
+      Received by 53:
         show_columns = "pd": bam, betareg, brglm_mean, clm, clmm, coxph, cph,
             feols, flac, flexsurvreg, flic, gam, gam_betar, gam_logit, gam_nb,
             geeglm, glm.nb, glm_gaussian, glmer, glmmTMB, glmrob, gls, hurdle,
             iv_robust, ivreg, lm, lm_robust, lme, lmer, lmrob, logistf, lrm,
             mblogit, mlogit, mmrm, multinom, nls, ols, plm_within, polr, pvgam,
-            rlm, rms_Glm, rq, selection, survreg, svycoxph, svyglm, svyolr,
-            tobit, vglm, zeroinfl
+            rivreg, rlm, rms_Glm, rq, selection, survreg, svycoxph, svyglm,
+            svyolr, tobit, vglm, zeroinfl
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_columns` has no value for any model in the table: the column gives the R<U+00B2> of each univariable model of `table_regression_uv()`.
@@ -2904,6 +2939,13 @@
         show_columns = "r2": pvgam
       ----
       error: spicy_invalid_input, spicy_error
+        Token `"r2"` in `show_columns` is not defined for `rivreg` models.
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i Name the R<U+00B2> you want as a fit-statistics row in `show_fit_stats`: `"r2"` or `"adj_r2"`.
+      Received by 1:
+        show_columns = "r2": rivreg
+      ----
+      error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_columns` is not defined for `rq` models.
         i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
         i This class has no R<U+00B2> in spicy (see ?table_regression_models). Drop the token.
@@ -2970,14 +3012,14 @@
         Token `"rhat"` in `show_columns` is shown only when every model is Bayesian.
         i R-hat, ESS and MCSE are sampler diagnostics of the posterior draws; frequentist fits have none.
         i In a mixed table the automatic convergence guard already reports sampler problems per model in the footer.
-      Received by 52:
+      Received by 53:
         show_columns = "rhat": bam, betareg, brglm_mean, clm, clmm, coxph, cph,
             feols, flac, flexsurvreg, flic, gam, gam_betar, gam_logit, gam_nb,
             geeglm, glm.nb, glm_gaussian, glmer, glmmTMB, glmrob, gls, hurdle,
             iv_robust, ivreg, lm, lm_robust, lme, lmer, lmrob, logistf, lrm,
             mblogit, mlogit, mmrm, multinom, nls, ols, plm_within, polr, pvgam,
-            rlm, rms_Glm, rq, selection, survreg, svycoxph, svyglm, svyolr,
-            tobit, vglm, zeroinfl
+            rivreg, rlm, rms_Glm, rq, selection, survreg, svycoxph, svyglm,
+            svyolr, tobit, vglm, zeroinfl
       ----
       error: spicy_invalid_input, spicy_error
         Tokens `"lrt_change"` and `"p_change"` in `show_fit_stats` are not defined for `glmrob` models.
@@ -3004,20 +3046,20 @@
         `"beta"` is in `show_columns` but `standardized = "none"`.
         i Set `standardized` to one of: "refit", "posthoc", "basic", "smart", "pseudo" ("pseudo" is `glm` only).
         i Or remove `"beta"` from `show_columns`.
-      Received by 52:
+      Received by 53:
         show_columns = "beta": bam, betareg, brglm_mean, clm, clmm, coxph, cph,
             feols, flac, flexsurvreg, flic, gam, gam_betar, gam_logit, gam_nb,
             geeglm, glm.nb, glm_gaussian, glmer, glmmTMB, glmrob, gls, hurdle,
             iv_robust, ivreg, lm, lm_robust, lme, lmer, lmrob, logistf, lrm,
             mblogit, mlogit, mmrm, multinom, nls, ols, plm_within, polr, pvgam,
-            rlm, rms_Glm, rq, selection, survreg, svycoxph, svyglm, svyolr,
-            tobit, vglm, zeroinfl
+            rivreg, rlm, rms_Glm, rq, selection, survreg, svycoxph, svyglm,
+            svyolr, tobit, vglm, zeroinfl
       ----
       error: spicy_invalid_input, spicy_error
         `ci_method = "boot_percentile"` requires `vcov = "bootstrap"` for every model.
         i Percentile CIs are quantiles of the bootstrap replicates; they reuse the same resamples as the bootstrap SEs (no second resampling pass).
         i Set `vcov = "bootstrap"` (tune with `boot_n`), or drop `ci_method = "boot_percentile"`.
-      Received by 107:
+      Received by 109:
         ci_method = "boot_percentile": bam, betareg, brglm_mean, brglm_ml, clm,
             clm_nominal, clm_scale, clmm, coxph, coxph_cluster, coxph_strata,
             cph, cph_xy, fenegbin, feols, feols_iv, feols_nofe, fepois,
@@ -3026,16 +3068,17 @@
             glm_poisson, glm_probit, glm_quasi, glmer, glmer_nb, glmmTMB,
             glmmTMB_beta, glmmTMB_disp, glmmTMB_hurdle, glmmTMB_nbinom1,
             glmmTMB_nbinom2, glmmTMB_ordinal, glmmTMB_reml, glmmTMB_zi, glmrob,
-            gls, hurdle, hurdle_negbin, iv_robust, ivreg, lm, lm_robust,
-            lm_robust_fe, lm_weighted, lme, lme_contrasts, lmer, lmer_ml, lmrob,
-            logistf, logistf_wald, lrm, lrm_ordinal, lrm_robcov, lrm_xy, mblogit,
-            mlogit, mmrm, mmrm_empirical, multinom, nls, ols, ols_xy,
-            plm_between, plm_fd, plm_iv, plm_pooling, plm_random, plm_twoways,
-            plm_weighted, plm_within, polr, pvgam, rlm, rms_Glm, rms_Glm_logit,
-            rms_Glm_xy, rq, selection, survreg, survreg_robust, survreg_strata,
-            svycoxph, svyglm, svyglm_binomial, svyglm_quasibinomial, svyolr,
-            tobit, vglm, vglm_betabinomial, vglm_multinomial, vglm_negbinomial,
-            vglm_ordinal, vglm_tobit, zeroinfl, zeroinfl_negbin
+            gls, hurdle, hurdle_negbin, iv_robust, ivreg, ivreg_AER, lm,
+            lm_robust, lm_robust_fe, lm_weighted, lme, lme_contrasts, lmer,
+            lmer_ml, lmrob, logistf, logistf_wald, lrm, lrm_ordinal, lrm_robcov,
+            lrm_xy, mblogit, mlogit, mmrm, mmrm_empirical, multinom, nls, ols,
+            ols_xy, plm_between, plm_fd, plm_iv, plm_pooling, plm_random,
+            plm_twoways, plm_weighted, plm_within, polr, pvgam, rivreg, rlm,
+            rms_Glm, rms_Glm_logit, rms_Glm_xy, rq, selection, survreg,
+            survreg_robust, survreg_strata, svycoxph, svyglm, svyglm_binomial,
+            svyglm_quasibinomial, svyolr, tobit, vglm, vglm_betabinomial,
+            vglm_multinomial, vglm_negbinomial, vglm_ordinal, vglm_tobit,
+            zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         `ci_method = "hdi"` is defined only for Bayesian fits (`stanreg` / `brmsfit`).
@@ -3192,8 +3235,8 @@
         `ci_method = "hdi"` is defined only for Bayesian fits (`stanreg` / `brmsfit`).
         x `ivreg` has no posterior draws to take a highest-density interval of.
         i Frequentist fits use `ci_method = "wald"` (default), `"profile"`, or `"boot_percentile"`.
-      Received by 1:
-        ci_method = "hdi": ivreg
+      Received by 2:
+        ci_method = "hdi": ivreg, ivreg_AER
       ----
       error: spicy_invalid_input, spicy_error
         `ci_method = "hdi"` is defined only for Bayesian fits (`stanreg` / `brmsfit`).
@@ -3314,6 +3357,13 @@
         i Frequentist fits use `ci_method = "wald"` (default), `"profile"`, or `"boot_percentile"`.
       Received by 1:
         ci_method = "hdi": pvgam
+      ----
+      error: spicy_invalid_input, spicy_error
+        `ci_method = "hdi"` is defined only for Bayesian fits (`stanreg` / `brmsfit`).
+        x `rivreg` has no posterior draws to take a highest-density interval of.
+        i Frequentist fits use `ci_method = "wald"` (default), `"profile"`, or `"boot_percentile"`.
+      Received by 1:
+        ci_method = "hdi": rivreg
       ----
       error: spicy_invalid_input, spicy_error
         `ci_method = "hdi"` is defined only for Bayesian fits (`stanreg` / `brmsfit`).
@@ -3560,8 +3610,8 @@
         `ci_method = "profile"` is not available for `ivreg` fits.
         x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
         i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "HC0", "HC1", "CR0", "CR1", "CR2", "CR3" or "CR1S".
-      Received by 1:
-        ci_method = "profile": ivreg
+      Received by 2:
+        ci_method = "profile": ivreg, ivreg_AER
       ----
       error: spicy_invalid_input, spicy_error
         `ci_method = "profile"` is not available for `lm_robust` fits.
@@ -3726,6 +3776,13 @@
         ci_method = "profile": pvgam
       ----
       error: spicy_invalid_input, spicy_error
+        `ci_method = "profile"` is not available for `rivreg` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default).
+      Received by 1:
+        ci_method = "profile": rivreg
+      ----
+      error: spicy_invalid_input, spicy_error
         `ci_method = "profile"` is not available for `rlm` fits.
         x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
         i Use `ci_method = "wald"` (default).
@@ -3866,8 +3923,8 @@
         `nested = TRUE` is not available for `ivreg`.
         i The change statistics compare each model with the one before it, and this class has no test of two nested fits here. One model that cannot be compared removes the comparison for the whole table.
         i Render the models side by side with `nested = FALSE`.
-      Received by 1:
-        nested = TRUE: ivreg
+      Received by 2:
+        nested = TRUE: ivreg, ivreg_AER
       ----
       error: spicy_invalid_input, spicy_error
         `nested = TRUE` is not available for `lm_robust`.
@@ -3896,6 +3953,13 @@
         i Render the models side by side with `nested = FALSE`.
       Received by 1:
         nested = TRUE: pvgam
+      ----
+      error: spicy_invalid_input, spicy_error
+        `nested = TRUE` is not available for `rivreg`.
+        i The change statistics compare each model with the one before it, and this class has no test of two nested fits here. One model that cannot be compared removes the comparison for the whole table.
+        i Render the models side by side with `nested = FALSE`.
+      Received by 1:
+        nested = TRUE: rivreg
       ----
       error: spicy_invalid_input, spicy_error
         `nested = TRUE` is not available for `svycoxph`.
@@ -4208,6 +4272,13 @@
         show_columns = "n_events": pvgam
       ----
       error: spicy_invalid_input, spicy_error
+        `show_columns = "n_events"` is not available for this model class (`rivreg`).
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
+        i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
+      Received by 1:
+        show_columns = "n_events": rivreg
+      ----
+      error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`rlm`).
         i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph or svycoxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
@@ -4512,6 +4583,13 @@
         standardized = "basic" (with beta): pvgam
       ----
       error: spicy_unsupported_standardized, spicy_error
+        `standardized = "basic"` is not supported for this model class (`rivreg`).
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
+      Received by 1:
+        standardized = "basic" (with beta): rivreg
+      ----
+      error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not supported for this model class (`rlm`).
         i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
@@ -4794,6 +4872,13 @@
         standardized = "posthoc" (with beta): pvgam
       ----
       error: spicy_unsupported_standardized, spicy_error
+        `standardized = "posthoc"` is not supported for this model class (`rivreg`).
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
+      Received by 1:
+        standardized = "posthoc" (with beta): rivreg
+      ----
+      error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not supported for this model class (`rlm`).
         i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
@@ -5069,6 +5154,13 @@
         standardized = "pseudo" (with beta): pvgam
       ----
       error: spicy_unsupported_standardized, spicy_error
+        `standardized = "pseudo"` is not supported for this model class (`rivreg`).
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
+      Received by 1:
+        standardized = "pseudo" (with beta): rivreg
+      ----
+      error: spicy_unsupported_standardized, spicy_error
         `standardized = "pseudo"` is not supported for this model class (`rq`).
         i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
@@ -5342,6 +5434,13 @@
         i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "refit" (with beta): pvgam
+      ----
+      error: spicy_unsupported_standardized, spicy_error
+        `standardized = "refit"` is not supported for this model class (`rivreg`).
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
+      Received by 1:
+        standardized = "refit" (with beta): rivreg
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not supported for this model class (`rlm`).
@@ -5626,6 +5725,13 @@
         standardized = "smart" (with beta): pvgam
       ----
       error: spicy_unsupported_standardized, spicy_error
+        `standardized = "smart"` is not supported for this model class (`rivreg`).
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
+      Received by 1:
+        standardized = "smart" (with beta): rivreg
+      ----
+      error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not supported for this model class (`rlm`).
         i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
@@ -5786,43 +5892,43 @@
       warning: spicy_ignored_arg, spicy_warning
         `exponentiate = TRUE` has no effect on identity-link fits.
         i exp() is only applied to fits whose coefficients are on a log / logit scale (odds, rate, risk, hazard, or time ratios). Drop the argument for identity-link (gaussian) fits.
-      Received by 20:
+      Received by 21:
         exponentiate = TRUE: feols, gam, glm_gaussian, glmmTMB, gls, iv_robust,
             ivreg, lm, lm_robust, lme, lmer, lmrob, mmrm, nls, ols, plm_within,
-            rlm, rq, svyglm, tobit
+            rivreg, rlm, rq, svyglm, tobit
       ----
       warning: spicy_ignored_arg, spicy_warning
         `re_ci = "profile"` has no effect: no model in the table has random effects.
         i The `re_*` arguments act on the random-effects rows of mixed models. Drop it for this table.
-      Received by 46:
+      Received by 47:
         re_ci = "profile": bam, betareg, brglm_mean, clm, coxph, cph, feols,
             flac, flexsurvreg, flic, gam, gam_betar, gam_logit, gam_nb, geeglm,
             glm.nb, glm_gaussian, glmrob, gls, hurdle, iv_robust, ivreg, lm,
             lm_robust, lmrob, logistf, lrm, mblogit, mlogit, mmrm, multinom, nls,
-            ols, polr, pvgam, rlm, rms_Glm, rq, selection, survreg, svycoxph,
-            svyglm, svyolr, tobit, vglm, zeroinfl
+            ols, polr, pvgam, rivreg, rlm, rms_Glm, rq, selection, survreg,
+            svycoxph, svyglm, svyolr, tobit, vglm, zeroinfl
       ----
       warning: spicy_ignored_arg, spicy_warning
         `re_test = "lrt"` has no effect: no model in the table has random effects.
         i The `re_*` arguments act on the random-effects rows of mixed models. Drop it for this table.
-      Received by 46:
+      Received by 47:
         re_test = "lrt": bam, betareg, brglm_mean, clm, coxph, cph, feols, flac,
             flexsurvreg, flic, gam, gam_betar, gam_logit, gam_nb, geeglm, glm.nb,
             glm_gaussian, glmrob, gls, hurdle, iv_robust, ivreg, lm, lm_robust,
             lmrob, logistf, lrm, mblogit, mlogit, mmrm, multinom, nls, ols, polr,
-            pvgam, rlm, rms_Glm, rq, selection, survreg, svycoxph, svyglm,
-            svyolr, tobit, vglm, zeroinfl
+            pvgam, rivreg, rlm, rms_Glm, rq, selection, survreg, svycoxph,
+            svyglm, svyolr, tobit, vglm, zeroinfl
       ----
       warning: spicy_ignored_arg, spicy_warning
         `re_test = "rlrt"` has no effect: no model in the table has random effects.
         i The `re_*` arguments act on the random-effects rows of mixed models. Drop it for this table.
-      Received by 46:
+      Received by 47:
         re_test = "rlrt": bam, betareg, brglm_mean, clm, coxph, cph, feols, flac,
             flexsurvreg, flic, gam, gam_betar, gam_logit, gam_nb, geeglm, glm.nb,
             glm_gaussian, glmrob, gls, hurdle, iv_robust, ivreg, lm, lm_robust,
             lmrob, logistf, lrm, mblogit, mlogit, mmrm, multinom, nls, ols, polr,
-            pvgam, rlm, rms_Glm, rq, selection, survreg, svycoxph, svyglm,
-            svyolr, tobit, vglm, zeroinfl
+            pvgam, rivreg, rlm, rms_Glm, rq, selection, survreg, svycoxph,
+            svyglm, svyolr, tobit, vglm, zeroinfl
       ----
       warning: spicy_undefined_stat, spicy_warning
         `nested = TRUE` has no change test of Model 2 against Model 1; its statistic and p are left empty.

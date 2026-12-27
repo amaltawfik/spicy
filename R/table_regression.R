@@ -1408,7 +1408,7 @@
 #'   * `"HC0"` to `"HC5"`: heteroskedasticity-consistent.
 #'   * `"CR0"` to `"CR3"`: cluster-robust, by the clusters of `cluster`.
 #'   * `"CR1S"`: the cluster-robust convention of Stata's `regress`, for
-#'     `lm`, `AER::ivreg()` and `plm::plm()` fits.
+#'     `lm`, `ivreg::ivreg()`, `AER::ivreg()` and `plm::plm()` fits.
 #'   * `"bootstrap"`: resampling of the rows, or a cluster bootstrap with
 #'     `cluster` (`boot_n` replicates).
 #'   * `"jackknife"`: leave-one-out, or leave-one-cluster-out with
@@ -4462,8 +4462,9 @@ table_regression <- function(
               ),
               paste0(
                 "In a linear IV model the AME of a regressor that enters ",
-                "linearly is its coefficient. `AER::ivreg()` and ",
-                "`estimatr::iv_robust()` fits have the AME columns."
+                "linearly is its coefficient. `ivreg::ivreg()`, ",
+                "`AER::ivreg()` and `estimatr::iv_robust()` fits have the ",
+                "AME columns."
               )
             )
           },
@@ -6454,8 +6455,8 @@ table_regression <- function(
 # empty, why, and the warning of a requested one that other models fill.
 .IV_EMPTY_STATS <- "^(aic|aicc|bic)(_change)?$|^log_lik$"
 .IV_NO_LIKELIHOOD <- paste0(
-  "An instrumental-variable fit (two-stage least squares) maximizes no ",
-  "likelihood: it has no log-likelihood and no information criterion."
+  "An instrumental-variable fit maximizes no likelihood: it has no ",
+  "log-likelihood and no information criterion."
 )
 .reg_warn_iv_no_likelihood <- function(models, requested) {
   tokens <- grep(.IV_EMPTY_STATS, unique(requested), value = TRUE)

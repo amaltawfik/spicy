@@ -1565,6 +1565,8 @@
   "IV regression (no SE computed, fixed effects)" = "R\u00E9gression par variables instrumentales (sans ES, effets fixes)",
   "IV regression (2SLS)" = "R\u00E9gression par variables instrumentales (doubles moindres carr\u00E9s)",
   "IV regression (2SLS, fixed effects)" = "R\u00E9gression par variables instrumentales (doubles moindres carr\u00E9s, effets fixes)",
+  "IV regression (two-stage M-estimator)" = "R\u00E9gression par variables instrumentales (estimateur M en deux \u00E9tapes)",
+  "IV regression (two-stage MM-estimator)" = "R\u00E9gression par variables instrumentales (estimateur MM en deux \u00E9tapes)",
   # Les mod\u00E8les de panel de plm.
   "Linear regression (random effects)" = "R\u00E9gression lin\u00E9aire (effets al\u00E9atoires)",
   "Linear regression (first differences)" = "R\u00E9gression lin\u00E9aire (premi\u00E8res diff\u00E9rences)",

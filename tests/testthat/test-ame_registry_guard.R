@@ -92,6 +92,8 @@ ag_refusal <- c(
 ag_terms <- list(
   iv_robust = "xen",
   ivreg = "xen",
+  ivreg_AER = "xen",
+  rivreg = "xen",
   lme_contrasts = c("x", "mnB", "mnC"),
   clm_scale = c("x", "z"),
   flac = c("x", "z"),
@@ -343,6 +345,8 @@ ag_oracles <- list(
   lm_robust_fe = ag_identity(~ x - 1),
   iv_robust = ag_identity(~xen),
   ivreg = ag_identity(~xen),
+  ivreg_AER = ag_identity(~xen),
+  rivreg = ag_identity(~xen),
   tobit = ag_identity(~x),
   rq = ag_identity(~x, V = function(fit) {
     V <- summary(fit, se = "nid", covariance = TRUE)$cov
@@ -819,7 +823,7 @@ test_that("an IV fixest fit refuses the AME only without an exogenous regressor"
   m <- conditionMessage(e)
   expect_match(m, "instrumental-variables `fixest` fit without", fixed = TRUE)
   expect_match(m, "leaves the endogenous regressors", fixed = TRUE)
-  expect_match(m, "`AER::ivreg()`", fixed = TRUE)
+  expect_match(m, "`ivreg::ivreg()`", fixed = TRUE)
   # With an exogenous regressor, fixest predicts from the second-stage
   # coefficients: the AME of each regressor is its coefficient.
   d <- .class_fixture_data()

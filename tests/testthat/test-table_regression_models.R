@@ -647,7 +647,7 @@ test_that("each family of the registry holds the classes of one model", {
     "Multinomial" = c("multinom", "mblogit", "mlogit"),
     "Counts, two-part" = c("zeroinfl", "hurdle"),
     "Survival" = c("coxph", "survreg", "cph", "flexsurvreg"),
-    "Instrumental variables" = c("ivreg", "iv_robust"),
+    "Instrumental variables" = c("ivreg", "rivreg", "iv_robust"),
     "Quantile" = "rq",
     "Panel, fixed effects" = c("fixest", "plm"),
     "Tobit, selection" = c("tobit", "selection"),

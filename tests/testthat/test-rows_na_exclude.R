@@ -135,6 +135,8 @@ ne_ids <- c(
   "lmrob",
   "glmrob",
   "ivreg",
+  "ivreg_AER",
+  "rivreg",
   "tobit",
   "rq",
   "plm_within",

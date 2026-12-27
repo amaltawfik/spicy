@@ -71,6 +71,7 @@
   "rq",
   "glmrob",
   "ivreg",
+  "rivreg",
   "iv_robust",
   "fixest",
   "plm",

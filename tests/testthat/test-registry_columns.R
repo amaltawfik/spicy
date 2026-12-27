@@ -105,7 +105,11 @@ rc_larger_own <- list(
       start = list(a = 3, b = 0.4, c = 0)
     )
   },
-  ivreg = function(d) AER::ivreg(yiv ~ xen + z | inst + z, data = d),
+  ivreg = function(d) ivreg::ivreg(yiv ~ xen + z | inst + z, data = d),
+  ivreg_AER = function(d) AER::ivreg(yiv ~ xen + z | inst + z, data = d),
+  rivreg = function(d) {
+    ivreg::ivreg(yiv ~ xen + z | inst + z, data = d, method = "M")
+  },
   iv_robust = function(d) {
     estimatr::iv_robust(yiv ~ xen + z | inst + z, data = d)
   },

@@ -626,6 +626,7 @@ tokens need
 \strong{Instrumental variables}
 \itemize{
 \item \code{ivreg}. Default: \code{"nobs"}. Available: \code{"nobs"}, \code{"r2"}, \code{"adj_r2"}, \code{"sigma"}.
+\item \code{rivreg}. Default: \code{"nobs"}. Available: \code{"nobs"}, \code{"r2"}, \code{"adj_r2"}, \code{"sigma"}.
 \item \code{iv_robust}. Default: \code{"fixed_effects"} (with fixed_effects =), \code{"nobs"}. Available: \code{"nobs"}, \code{"r2"}, \code{"adj_r2"}, \code{"fixed_effects"} (with fixed_effects =), \code{"within_r2"} (with fixed_effects =), \code{"n_groups"} (with fixed_effects =), \code{"sigma"}.
 }
 
