@@ -158,7 +158,9 @@
 #' variable, as those of `poly(x, 2)`, `splines::ns(x, 3)`, `scale(x)` or
 #' `I(x - mean(x))`. Use raw polynomials, fixed knots, or a fixed center and
 #' scale. The last form is not detected when the data of the fits are no
-#' longer found. A bootstrap or jackknife `vcov` is not available for these
+#' longer found. Nor is a numeric 0/1 outcome coded the other way round in
+#' one data set, as it has no levels to compare: check its coding before
+#' fitting. A bootstrap or jackknife `vcov` is not available for these
 #' models.
 #'
 #' # Vocabulary tokens
