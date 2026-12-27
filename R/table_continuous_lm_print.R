@@ -246,7 +246,7 @@ print.spicy_continuous_lm_table <- function(x, ...) {
 ) {
   adjustment <- attr(x, "adjustment") %||% NA_character_
   vcov_type <- attr(x, "vcov_type") %||% "classical"
-  cluster_name <- attr(x, "cluster_name") %||% NA_character_
+  cluster_name <- attr(x, "cluster_label") %||% NA_character_
   # Valid bootstrap replicate counts, one lm fit per table variable:
   # a single shared count when every fit kept the same number, a
   # range otherwise (failed replicates are dropped per fit).

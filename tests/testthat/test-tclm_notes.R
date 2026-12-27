@@ -673,3 +673,45 @@ test_that(".tclm_vcov_label ranges heterogeneous replicate counts", {
     "bootstrap non param\u00E9trique (198-200 r\u00E9plications)"
   )
 })
+
+test_that("the note names the cluster column by its label", {
+  skip_on_cran()
+  skip_if_not_installed("sandwich")
+  d <- sochealth
+  attr(d$region, "label") <- "Canton"
+  se_note <- function(...) {
+    tbl <- table_continuous_lm(
+      d,
+      select = bmi,
+      by = sex,
+      vcov = "CR1",
+      ...
+    )
+    note <- attr(tbl, "note")
+    expect_match(note, "cluster-robust (CR1)", fixed = TRUE)
+    note
+  }
+  has <- function(note, name) {
+    expect_match(note, paste0("clusters by ", name, "."), fixed = TRUE)
+  }
+  has(se_note(cluster = region), "region")
+  has(se_note(cluster = region, labels = TRUE), "Canton")
+  has(se_note(cluster = ~region, labels = TRUE), "Canton")
+  has(se_note(cluster = "region", labels = FALSE), "region")
+  # A name of `labels` that is the cluster column is known.
+  expect_no_warning(
+    note <- se_note(cluster = region, labels = c(region = "Place")),
+    class = "spicy_unknown_name"
+  )
+  has(note, "Place")
+  has(
+    se_note(cluster = region, labels = TRUE, note_labels = c(region = "Site")),
+    "Site"
+  )
+  # A vector is no column: no name to label.
+  expect_no_match(
+    se_note(cluster = d$region, labels = TRUE),
+    "clusters by",
+    fixed = TRUE
+  )
+})

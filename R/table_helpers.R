@@ -238,8 +238,9 @@ resolve_variable_labels <- function(data, cols, labels) {
   out
 }
 
-# Internal: how the note names the weights column, under the same labels
-# as the variables of the table. NULL when the weights are no column.
+# Internal: how the note names the weights column, or the cluster column,
+# under the same labels as the variables of the table. NULL when it is no
+# column.
 .weights_note_label <- function(weights_name, data, labels, note_labels) {
   if (is.null(weights_name)) {
     return(NULL)

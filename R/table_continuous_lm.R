@@ -256,7 +256,8 @@
 #'   position, is an error. At least two distinct non-missing cluster values are
 #'   required. Multi-way clustering (a list / data.frame of multiple
 #'   cluster vectors) is not supported; use [sandwich::vcovCL()] directly
-#'   on the fitted model for that case.
+#'   on the fitted model for that case. The note names the column by the
+#'   label `labels` or `note_labels` gives it.
 #' @param boot_n Number of bootstrap replicates used when
 #'   `vcov = "bootstrap"`: a positive whole number, as in
 #'   [table_regression()] and [table_multiresponse()] (a fraction is an
@@ -1666,11 +1667,18 @@ table_continuous_lm <- function(
   # A name of `labels` or `note_labels` that is no variable of the table
   # warns, and is left out.
   .warn_unknown_label_names(
-    c(numeric_outcomes, by_name, covariates_names, weights_name),
+    c(
+      numeric_outcomes,
+      by_name,
+      covariates_names,
+      weights_name,
+      cluster_name
+    ),
     labels,
     note_labels
   )
   weights_note <- .weights_note_label(weights_name, data, labels, note_labels)
+  cluster_note <- .weights_note_label(cluster_name, data, labels, note_labels)
   outcome_labels <- resolve_variable_labels(data, numeric_outcomes, labels)
   by_label <- resolve_variable_labels(data, by_name, labels)
   # A covariate takes the label `labels` gives it, as an outcome does: the
@@ -1778,9 +1786,11 @@ table_continuous_lm <- function(
   # has no data show the undefined mark (NULL for a numeric `by`).
   attr(result, "no_data_levels") <- no_data_levels
   attr(result, "vcov_type") <- vcov
-  # Cluster variable NAME (for the SE-estimator note); NA when the
-  # cluster was supplied as a raw vector with no recoverable name.
+  # Cluster variable NAME and the label the SE-estimator note gives it;
+  # NA when the cluster was supplied as a raw vector with no recoverable
+  # name.
   attr(result, "cluster_name") <- cluster_name %||% NA_character_
+  attr(result, "cluster_label") <- cluster_note %||% NA_character_
   attr(result, "contrast") <- contrast
   attr(result, "covariates") <- covariates_names
   attr(result, "adjustment") <- if (length(covariates_names) > 0L) {

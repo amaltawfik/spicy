@@ -301,7 +301,8 @@ for each outcome (alongside rows with \code{NA} in \code{y}, \code{by}, or
 position, is an error. At least two distinct non-missing cluster values are
 required. Multi-way clustering (a list / data.frame of multiple
 cluster vectors) is not supported; use \code{\link[sandwich:vcovCL]{sandwich::vcovCL()}} directly
-on the fitted model for that case.}
+on the fitted model for that case. The note names the column by the
+label \code{labels} or \code{note_labels} gives it.}
 
 \item{boot_n}{Number of bootstrap replicates used when
 \code{vcov = "bootstrap"}: a positive whole number, as in
