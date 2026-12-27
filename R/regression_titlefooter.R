@@ -6739,9 +6739,9 @@ build_nested_footer_block <- function(nested) {
 }
 
 
-# The sign of the non-proportional effects of a clm fit, which act on the
-# thresholds: link(P(Y <= j)) = theta_j + gamma_j x - beta z. A vglm fit has
-# the same block with one sign for all its rows, which its own note gives.
+# The sign of the non-proportional effects of a clm fit, the opposite of that
+# of its summary(): link(P(Y <= j)) = theta_j - x'beta - u'gamma_j. A vglm fit
+# has the same block with one sign for all its rows, which its own note gives.
 build_npo_direction_footer_block_from_frames <- function(frames) {
   texts <- vapply(
     frames,
