@@ -1011,6 +1011,9 @@ output may still change.
 * The note of a weighted descriptive table names the weights by the
   label that `labels` or `note_labels` gives their column.
 
+* The note of `table_continuous_lm()` names the cluster column by the
+  label that `labels` or `note_labels` gives it.
+
 * `inline()` accepts `model = "All"` under a renamed margin, and its
   error lists the label the header shows.
 
@@ -1514,6 +1517,21 @@ output may still change.
   `cut(x, 3)`), a logical or a character variable there gets its header
   and reference row, as in the main block.
 
+* A `poly()` or `ns()` term in a model component is named after its
+  term (`poly(x, 2): 1`) and takes `labels`. The rows of one factor stay
+  together when a second model adds a variable.
+
+* The scale effects of a `clm()` model get the reference row of their
+  factors.
+
+* Beside another model, a `multinom()` model names a factor alone in its
+  header, and `labels` reach the rows of every outcome category.
+
+* With `y ~ . - w`, the AME of a `clm()`, `betareg()`, or `zeroinfl()`
+  model are those of its predictors. They came for `w` alone, at 0. An
+  `lmer()` model with a `.` keeps its factor headers, reference rows,
+  and labels.
+
 * Models with different reference levels of one factor share one row per
   level, and the note names each reference. A factor coded with
   `contr.SAS()` or `contr.treatment(base = )` gets its reference row.
@@ -1546,6 +1564,9 @@ output may still change.
 * The note names the clusters, the offset, the variables of a survey
   design and an ordered factor by their labels, as the rows do. `labels`
   and `note_labels` no longer warn for a name that only the note shows.
+
+* The note names the clusters when `cluster` is a formula or a column
+  name held in a variable. It gave the name of that variable.
 
 * The note says that the AME of a zero-truncated count model are
   computed on the mean of the positive counts.
