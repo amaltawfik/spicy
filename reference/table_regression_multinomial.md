@@ -44,9 +44,11 @@ the values they take for multinomial models are listed below.
 
 - `vcov`, `cluster`:
 
-  - `multinom`, `mlogit`: `"classical"`, `"CR1"`.
+  - `multinom`: `"classical"`, `"HC0"`, `"CR1"`.
 
   - `mblogit`: `"classical"` only.
+
+  - `mlogit`: `"classical"`, `"CR1"`.
 
   `cluster` has one entry per observation for `multinom` and one per
   choice situation for `mlogit`. See [Standard errors, degrees of
@@ -133,7 +135,7 @@ the values they take for multinomial models are listed below.
 |  |  |  |  |  |  |
 |----|----|----|----|----|----|
 | Class | Engine | AME | Exponentiate | Blocks | vcov |
-| `multinom` | [`nnet::multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html) | per outcome | OR | per-outcome blocks | classical, CR1 |
+| `multinom` | [`nnet::multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html) | per outcome | OR | per-outcome blocks | classical, HC0, CR1 |
 | `mblogit` | [`mclogit::mblogit()`](https://melff.github.io/mclogit/reference/mblogit.html) | per outcome | OR | per-outcome blocks | classical |
 | `mlogit` | [`mlogit::mlogit()`](https://rdrr.io/pkg/mlogit/man/mlogit.html) | no | OR | per-alternative rows | classical, CR1 |
 
@@ -178,13 +180,15 @@ choice situations, not the rows of the long-format data.
 
 ## Standard errors, degrees of freedom and intervals
 
-The coefficients are tested by Wald z. Cluster-robust `"CR1"` comes from
+The coefficients are tested by Wald z. For `multinom`, `"HC0"` is the
+sandwich of the scores of the observations, without a small-sample
+factor. Cluster-robust `"CR1"` comes from
 [`sandwich::vcovCL()`](https://zeileis.codeberg.page/sandwich/reference/vcovCL.html):
 the CR0 sandwich scaled by \\G/(G-1)\\, `G` the number of clusters. For
-`multinom` it needs sandwich \>= 3.1-2, which added its `estfun()`
-method, and the AME columns follow it. Under `"CR1"`, a nested hierarchy
-is tested by the Wald chi-square of the added coefficients on the robust
-matrix.
+`multinom` both need sandwich \>= 3.1-2, which added its `estfun()`
+method, and the AME columns follow them. Under `"HC0"` and `"CR1"`, a
+nested hierarchy is tested by the Wald chi-square of the added
+coefficients on the robust matrix.
 
 ## Fit statistics
 
@@ -198,8 +202,10 @@ in
 
 ## What is refused, and why
 
-- `HC*` for `multinom`: a multi-equation model has no working residuals
-  or hat values, so the HC meat cannot be formed.
+- `"HC1"` to `"HC5"` for `multinom`: HC1 scales HC0 by a factor defined
+  for a model with one equation, and the others correct each residual by
+  its leverage, which is not defined for a model with several linear
+  predictors.
 
 - `HC*` for `mlogit`:
   [`sandwich::vcovHC()`](https://zeileis.codeberg.page/sandwich/reference/vcovHC.html)
@@ -207,12 +213,12 @@ in
   score structure.
 
 - `"CR0"`, `"CR2"`, `"CR3"`, `"bootstrap"` and `"jackknife"`: `"CR1"` is
-  the one robust estimator of `multinom` and `mlogit`.
+  the one cluster-robust estimator of `multinom` and `mlogit`.
 
 - Every `vcov` other than `"classical"` for `mblogit`, for which
   sandwich has no estimating functions.
   [`nnet::multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html) fits
-  the same model and takes `"CR1"`.
+  the same model and takes `"HC0"` and `"CR1"`.
 
 - An `mblogit()` fit with random effects or with an estimated dispersion
   (`dispersion =`), and the conditional logit models of

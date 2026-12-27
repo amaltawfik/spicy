@@ -36,7 +36,8 @@ block described below and add the *Random effects* block of
 tables*](https://amaltawfik.github.io/spicy/articles/table-regression-mixed.md).
 They take the model-based variance only, without average marginal
 effects: `vcov = "CR0"` or `"CR1"` and the AME columns are refused for
-both, so the [cluster-robust](#cluster-robust-standard-errors) and
+both, so the
+[cluster-robust](#robust-and-cluster-robust-standard-errors) and
 [marginal-effects](#average-marginal-effects-a-probability-matrix)
 sections below apply to `polr` and `clm`.
 
@@ -348,10 +349,11 @@ single-outcome model (binary `glm`, `lm`, mixed) the AME stays a single
 column: the per-category matrix appears only when the response has more
 than two categories.
 
-## Cluster-robust standard errors
+## Robust and cluster-robust standard errors
 
-The `polr` and `clm` fits accept one cluster-robust estimator,
-`vcov = "CR1"`, computed by
+`vcov = "HC0"` is the sandwich of the scores of the observations,
+without a small-sample factor. The `polr` and `clm` fits accept one
+cluster-robust estimator, `vcov = "CR1"`, computed by
 [`sandwich::vcovCL()`](https://zeileis.codeberg.page/sandwich/reference/vcovCL.html):
 the CR0 sandwich scaled by G/(G − 1) for G clusters. The CR2 / CR3
 small-sample bias-reduction adjustments are defined for (generalized)
@@ -402,11 +404,11 @@ The footer switches to name the estimator and the clustering variable.
 The clustering is applied *consistently*: the `Thresholds` rows and the
 AME columns are reweighted from the same `vcovCL` matrix as the slopes,
 so no row of the table quietly keeps model-based standard errors under a
-cluster-robust footer. Heteroskedasticity-consistent (`HC*`) estimators
-are refused: `HC2` / `HC3` need hat values that an ordinal MLE does not
-have, and the plain `HC0`-type sandwich is deliberately not offered
-without clustering. The `bootstrap` / `jackknife` resamplers are not yet
-wired for ordinal fits. Both refusals raise a clear
+cluster-robust footer. `"HC1"` to `"HC5"` are refused: HC1 scales HC0 by
+a factor defined for a model with one equation, and the others correct
+each residual by its leverage, which is not defined for a model with
+several linear predictors. The `bootstrap` / `jackknife` resamplers are
+not yet wired for ordinal fits. Both refusals raise a clear
 `spicy_unsupported_vcov` error rather than a silent fallback.
 
 ## Standard errors and confidence intervals
@@ -676,41 +678,59 @@ deviations, not an odds ratio:
 table_regression(clm_scale)
 #> Cumulative logit regression (proportional odds): self_rated_health
 #> 
-#>  Variable           │    B      SE       95% CI        p   
-#> ────────────────────┼──────────────────────────────────────
-#>  age                │    0.00  0.00  [-0.01,  0.01]   .884 
-#>  smoking:           │                                      
-#>    No (ref.)        │     –     –          –          –    
-#>    Yes              │   -0.27  0.14  [-0.55,  0.01]   .060 
-#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
-#>  Scale effects:     │                                      
-#>    smokingYes       │    0.09  0.08  [-0.06,  0.24]   .224 
-#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
-#>  Thresholds:        │                                      
-#>    Poor | Fair      │   -3.06  0.24  [-3.53, -2.60]  <.001 
-#>    Fair | Good      │   -1.05  0.20  [-1.44, -0.66]  <.001 
-#>    Good | Very good │    1.05  0.20  [ 0.66,  1.45]  <.001 
-#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
-#>  n                  │ 1156                                 
-#>  R² (McFadden)      │    0.00                              
-#>  AIC                │ 2757.8                               
+#>  Variable             │    B      SE       95% CI        p   
+#> ──────────────────────┼──────────────────────────────────────
+#>  age                  │    0.00  0.00  [-0.01,  0.01]   .884 
+#>  smoking:             │                                      
+#>    No (ref.)          │     –     –          –          –    
+#>    Yes                │   -0.27  0.14  [-0.55,  0.01]   .060 
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  Scale effects:       │                                      
+#>    smoking: No (ref.) │     –     –          –          –    
+#>    smoking: Yes       │    0.09  0.08  [-0.06,  0.24]   .224 
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  Thresholds:          │                                      
+#>    Poor | Fair        │   -3.06  0.24  [-3.53, -2.60]  <.001 
+#>    Fair | Good        │   -1.05  0.20  [-1.44, -0.66]  <.001 
+#>    Good | Very good   │    1.05  0.20  [ 0.66,  1.45]  <.001 
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  n                    │ 1156                                 
+#>  R² (McFadden)        │    0.00                              
+#>  AIC                  │ 2757.8                               
 #> 
 #> Note. Cumulative logit regression (proportional odds). Rows with missing values removed: 44. Std. errors: classical (Fisher information). Thresholds: latent-scale category cut-points. Scale effects: covariate effects on the log standard deviation of the latent response. CI = confidence interval; AIC = Akaike information criterion.
 ```
 
-Cluster-robust SEs are not available for scale fits: `sandwich`’s
-`estfun()` method for `clm` does not (yet) implement the scale and
-nominal parts (it stops with “estimating functions for scale regression
-not implemented yet”), so no cluster sandwich can be formed and `CR*` is
-refused up front with a `spicy_unsupported_vcov` error:
+`vcov = "HC0"` and `"CR1"` apply to scale and nominal fits too, and the
+scale rows, the non-proportional rows and the thresholds take their
+standard errors from the same matrix:
 
 ``` r
 
 table_regression(clm_scale, vcov = "CR1", cluster = ~region)
-#> Error in `table_regression()`:
-#> ! `vcov = "CR1"` is not available for a `clm` fit with a scale or nominal component.
-#> ℹ `ordinal` provides no estimating functions for the scale / nominal parts, so no sandwich can be built. A plain proportional-odds `clm` supports "CR1" with `cluster`.
-#> ℹ Use the model-based default, or refit without `scale` / `nominal`.
+#> Cumulative logit regression (proportional odds): self_rated_health
+#> 
+#>  Variable             │    B      SE       95% CI        p   
+#> ──────────────────────┼──────────────────────────────────────
+#>  age                  │    0.00  0.00  [-0.01,  0.01]   .887 
+#>  smoking:             │                                      
+#>    No (ref.)          │     –     –          –          –    
+#>    Yes                │   -0.27  0.17  [-0.61,  0.07]   .120 
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  Scale effects:       │                                      
+#>    smoking: No (ref.) │     –     –          –          –    
+#>    smoking: Yes       │    0.09  0.11  [-0.13,  0.31]   .412 
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  Thresholds:          │                                      
+#>    Poor | Fair        │   -3.06  0.17  [-3.39, -2.74]  <.001 
+#>    Fair | Good        │   -1.05  0.21  [-1.45, -0.64]  <.001 
+#>    Good | Very good   │    1.05  0.19  [ 0.67,  1.44]  <.001 
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  n                    │ 1156                                 
+#>  R² (McFadden)        │    0.00                              
+#>  AIC                  │ 2757.8                               
+#> 
+#> Note. Cumulative logit regression (proportional odds). Rows with missing values removed: 44. Std. errors: cluster-robust (CR1), clusters by region. Thresholds: latent-scale category cut-points. Scale effects: covariate effects on the log standard deviation of the latent response. CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 ### Choosing an ordinal specification

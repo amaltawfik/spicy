@@ -243,10 +243,10 @@ values of `vcov` each class accepts come from the same registry:
 |  | `gls` | classical |
 |  | `mmrm` | classical (the fit’s own) |
 | Population-averaged (GEE) | `geeglm` | classical (the fit’s own) |
-| Ordinal | `polr` | classical, CR1 |
-|  | `clm` | classical, CR1 (classical only with scale or nominal terms) |
+| Ordinal | `polr` | classical, HC0, CR1 |
+|  | `clm` | classical, HC0, CR1 |
 |  | `clmm` | classical |
-| Multinomial | `multinom` | classical, CR1 |
+| Multinomial | `multinom` | classical, HC0, CR1 |
 |  | `mblogit` | classical |
 |  | `mlogit` | classical, CR1 |
 | Counts, two-part | `zeroinfl` | classical, CR1 (classical only for a negative-binomial part) |
@@ -265,7 +265,7 @@ values of `vcov` each class accepts come from the same registry:
 |  | `selection` | classical |
 | Additive | `gam` | classical, CR1 (classical only for an mgcv extended family other than nb) |
 | Beta regression | `betareg` | classical, CR1 |
-| Vector generalized linear | `vglm` | classical |
+| Vector generalized linear | `vglm` | classical, HC0, CR0, CR1 |
 |  | `pvgam` | classical |
 | Nonlinear | `nls` | classical |
 | Survey-weighted | `svyglm` | classical (design-based) |
@@ -551,9 +551,11 @@ coefficients keep the sign VGAM gives them, which for `cumulative()` is
 by default the opposite of
 [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html); the note says which
 categories a positive coefficient makes more likely. These families have
-the AME columns, the others do not. Of
-[`VGAM::vgam()`](https://rdrr.io/pkg/VGAM/man/vgam.html), the fits with
-`sm.os()` or `sm.ps()` terms.
+the AME columns, the others do not. `vcov` takes `"HC0"`, `"CR0"` and
+`"CR1"`, computed from the scores and the observed information of the
+family. Of [`VGAM::vgam()`](https://rdrr.io/pkg/VGAM/man/vgam.html), the
+fits with `sm.os()` or `sm.ps()` terms, under the classical variance
+only.
 
 **Nonlinear.** [`stats::nls`](https://rdrr.io/r/stats/nls.html),
 nonlinear least squares.
@@ -669,7 +671,7 @@ robust variance, the AME, `standardized`, `nested = TRUE` and
 `exponentiate`.
 
 The same contract applies inside a family. A request a class cannot
-honor, such as `HC*` for `multinom`, AME for `mlogit`, `exponentiate` on
+honor, such as `HC3` for `multinom`, AME for `mlogit`, `exponentiate` on
 a probit link or `p_adjust` on a Bayesian table, is refused with the
 reason and the supported alternative.
 

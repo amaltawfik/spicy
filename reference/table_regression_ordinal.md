@@ -81,10 +81,7 @@ models:
 
 - `vcov`, `cluster`:
 
-  - `polr`: `"classical"`, `"CR1"`.
-
-  - `clm`: `"classical"`, `"CR1"`; `"classical"` only with scale or
-    nominal terms.
+  - `polr`, `clm`: `"classical"`, `"HC0"`, `"CR1"`.
 
   - `clmm`: `"classical"` only.
 
@@ -179,8 +176,8 @@ The values for `glmmTMB` fits with the ordinal family are on
 |  |  |  |  |  |  |
 |----|----|----|----|----|----|
 | Class | Engine | AME | Exponentiate | Blocks | vcov |
-| `polr` | [`MASS::polr()`](https://rdrr.io/pkg/MASS/man/polr.html) | per category | OR (logit) | Thresholds | classical, CR1 |
-| `clm` | [`ordinal::clm()`](https://rdrr.io/pkg/ordinal/man/clm.html) | per category | OR (logit) | Thresholds; Non-proportional effects (nominal =); Scale effects (scale =) | classical, CR1 (classical only with scale or nominal terms) |
+| `polr` | [`MASS::polr()`](https://rdrr.io/pkg/MASS/man/polr.html) | per category | OR (logit) | Thresholds | classical, HC0, CR1 |
+| `clm` | [`ordinal::clm()`](https://rdrr.io/pkg/ordinal/man/clm.html) | per category | OR (logit) | Thresholds; Non-proportional effects (nominal =); Scale effects (scale =) | classical, HC0, CR1 |
 | `clmm` | [`ordinal::clmm()`](https://rdrr.io/pkg/ordinal/man/clmm.html) | no | OR (logit) | Thresholds; Random effects | classical |
 
 AME: whether the average-marginal-effects columns are available;
@@ -229,20 +226,22 @@ in
 
 ## Standard errors, degrees of freedom and intervals
 
-The coefficients and thresholds are tested by Wald z. Cluster-robust
-variance is `"CR1"`, from
+The coefficients and thresholds are tested by Wald z. `"HC0"` is the
+sandwich of the scores of the observations, without a small-sample
+factor. Cluster-robust variance is `"CR1"`, from
 [`sandwich::vcovCL()`](https://zeileis.codeberg.page/sandwich/reference/vcovCL.html):
 the CR0 sandwich scaled by \\G/(G-1)\\, `G` the number of clusters, the
 one cluster estimator of these classes; `"CR0"`, `"CR2"` and `"CR3"` are
 refused rather than mapped. The thresholds take their uncertainty from
-the same clustered matrix. A `clm` fit with a scale or nominal component
-has no estimating functions in `ordinal` for those parts, so no sandwich
-can be built for it.
+the same matrix, as do the scale and non-proportional rows of a `clm`. A
+`clm` with a threshold structure other than `"flexible"`, or an offset
+in its scale formula, takes `"classical"` only.
 
 Hierarchical comparison (`nested = TRUE`). Nested `polr` or `clm` fits
 are compared by likelihood-ratio test, `c("lrt_change", "p_change")`;
-under `"CR1"` the change test is the Wald chi-square of the added
-coefficients on the robust matrix. See [Hierarchical (nested) model
+under `"HC0"` and `"CR1"` the change test is the Wald chi-square of the
+added coefficients on the robust matrix. See [Hierarchical (nested)
+model
 comparison](https://amaltawfik.github.io/spicy/reference/table_regression.html#sec-hierarchical-nested-model-comparison)
 in
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
@@ -273,11 +272,14 @@ the note refits its null model with the link actually fitted.
 
 ## What is refused, and why
 
-- `HC*`, `"bootstrap"`, `"jackknife"`, and the `CR*` tokens other than
-  `"CR1"`: `"CR1"` is the one robust estimator of these classes.
+- `"HC1"` to `"HC5"`, `"CR2"` and `"CR3"`: HC1 scales HC0 by a factor
+  defined for a model with one equation, and the others correct each
+  residual by its leverage, which is not defined for a model with
+  several linear predictors.
 
-- A robust `vcov` for a `clm` fit with a scale or nominal component, and
-  for the cumulative-link mixed models.
+- `"CR0"`, `"CR1S"`, `"bootstrap"` and `"jackknife"`.
+
+- A robust `vcov` for the cumulative-link mixed models.
 
 - `exponentiate = TRUE` under a link whose exponential is not a ratio,
   and in the cloglog cases above.

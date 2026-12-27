@@ -188,11 +188,10 @@ One scope note on inference: alongside the classical Wald-z default,
 (`vcov = "CR1"` with `cluster = ~id`, one cluster value per observation;
 requires sandwich ≥ 3.1-2, whose new `estfun()` method unlocked the
 cluster sandwich), and the AME columns honor the same estimator.
-Heteroskedasticity-robust `HC*` remains refused: a multi-equation model
-has no working residuals, so no HC sandwich exists to compute; the error
-lists the estimators this class does support, and the rationale is
-documented in
-[`?table_regression`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
+`vcov = "HC0"` is the same sandwich without clusters. `"HC1"` to `"HC5"`
+are refused: HC1 scales HC0 by a factor defined for a model with one
+equation, and the others correct each residual by its leverage, which is
+not defined for a model with several linear predictors.
 
 ## Odds ratios: `exponentiate = TRUE`
 

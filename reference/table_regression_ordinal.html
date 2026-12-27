@@ -174,8 +174,7 @@ hurdle blocks of the count models (<a href="table_regression_counts.html">table_
 
 </dl><p>The arguments shared with other classes take these values for ordinal
 models:</p><dl><dt><code>vcov</code>, <code>cluster</code></dt>
-<dd><ul><li><p><code>polr</code>: <code>"classical"</code>, <code>"CR1"</code>.</p></li>
-<li><p><code>clm</code>: <code>"classical"</code>, <code>"CR1"</code>; <code>"classical"</code> only with scale or nominal terms.</p></li>
+<dd><ul><li><p><code>polr</code>, <code>clm</code>: <code>"classical"</code>, <code>"HC0"</code>, <code>"CR1"</code>.</p></li>
 <li><p><code>clmm</code>: <code>"classical"</code> only.</p></li>
 </ul><p>See
 <a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>.</p></dd>
@@ -244,7 +243,7 @@ See <a href="#sec-fit-statistics">Fit statistics</a>.</p></dd>
     <div class="section level2">
     <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
 
-<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>polr</code></td><td><code><a href="https://rdrr.io/pkg/MASS/man/polr.html" class="external-link">MASS::polr()</a></code></td><td>per category</td><td>OR (logit)</td><td>Thresholds</td><td>classical, CR1</td></tr><tr><td><code>clm</code></td><td><code><a href="https://rdrr.io/pkg/ordinal/man/clm.html" class="external-link">ordinal::clm()</a></code></td><td>per category</td><td>OR (logit)</td><td>Thresholds; Non-proportional effects (nominal =); Scale effects (scale =)</td><td>classical, CR1 (classical only with scale or nominal terms)</td></tr><tr><td><code>clmm</code></td><td><code><a href="https://rdrr.io/pkg/ordinal/man/clmm.html" class="external-link">ordinal::clmm()</a></code></td><td>no</td><td>OR (logit)</td><td>Thresholds; Random effects</td><td>classical</td></tr></table><p>AME: whether the average-marginal-effects columns are available;
+<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>polr</code></td><td><code><a href="https://rdrr.io/pkg/MASS/man/polr.html" class="external-link">MASS::polr()</a></code></td><td>per category</td><td>OR (logit)</td><td>Thresholds</td><td>classical, HC0, CR1</td></tr><tr><td><code>clm</code></td><td><code><a href="https://rdrr.io/pkg/ordinal/man/clm.html" class="external-link">ordinal::clm()</a></code></td><td>per category</td><td>OR (logit)</td><td>Thresholds; Non-proportional effects (nominal =); Scale effects (scale =)</td><td>classical, HC0, CR1</td></tr><tr><td><code>clmm</code></td><td><code><a href="https://rdrr.io/pkg/ordinal/man/clmm.html" class="external-link">ordinal::clmm()</a></code></td><td>no</td><td>OR (logit)</td><td>Thresholds; Random effects</td><td>classical</td></tr></table><p>AME: whether the average-marginal-effects columns are available;
 <code>per category</code> is the marginal effect on each probability
 \(P(Y = k)\). Exponentiate: what <code>exponentiate = TRUE</code>
 gives. Blocks: the labeled blocks of rows the class adds below its
@@ -290,18 +289,20 @@ in <code><a href="table_regression.html">table_regression()</a></code>.</p>
 
 
 <p><a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>
-The coefficients and thresholds are tested by Wald z. Cluster-robust
-variance is <code>"CR1"</code>, from <code><a href="https://zeileis.codeberg.page/sandwich/reference/vcovCL.html" class="external-link">sandwich::vcovCL()</a></code>: the CR0 sandwich scaled
-by \(G/(G-1)\), <code>G</code> the number of clusters, the one cluster
+The coefficients and thresholds are tested by Wald z. <code>"HC0"</code> is the
+sandwich of the scores of the observations, without a small-sample
+factor. Cluster-robust variance is <code>"CR1"</code>, from
+<code><a href="https://zeileis.codeberg.page/sandwich/reference/vcovCL.html" class="external-link">sandwich::vcovCL()</a></code>: the CR0 sandwich scaled by
+\(G/(G-1)\), <code>G</code> the number of clusters, the one cluster
 estimator of these classes; <code>"CR0"</code>, <code>"CR2"</code> and <code>"CR3"</code> are refused
 rather than mapped. The thresholds take their uncertainty from the same
-clustered matrix. A <code>clm</code> fit with a scale or nominal component has no
-estimating functions in <code>ordinal</code> for those parts, so no sandwich can be
-built for it.</p>
+matrix, as do the scale and non-proportional rows of a <code>clm</code>. A <code>clm</code>
+with a threshold structure other than <code>"flexible"</code>, or an offset in its
+scale formula, takes <code>"classical"</code> only.</p>
 <p>Hierarchical comparison (<code>nested = TRUE</code>). Nested <code>polr</code> or <code>clm</code> fits
 are compared by likelihood-ratio test, <code>c("lrt_change", "p_change")</code>;
-under <code>"CR1"</code> the change test is the Wald chi-square of the added
-coefficients on the robust matrix. See
+under <code>"HC0"</code> and <code>"CR1"</code> the change test is the Wald chi-square of the
+added coefficients on the robust matrix. See
 <a href="table_regression.html#sec-hierarchical-nested-model-comparison">Hierarchical (nested) model comparison</a>
 in <code><a href="table_regression.html">table_regression()</a></code>.</p>
     </div>
@@ -335,11 +336,12 @@ the note refits its null model with the link actually fitted.</p>
     <h2 id="what-is-refused-and-why">What is refused, and why<a class="anchor" aria-label="anchor" href="#what-is-refused-and-why"></a></h2>
 
 
-<ul><li><p><code>HC*</code>, <code>"bootstrap"</code>, <code>"jackknife"</code>, and the <code>CR*</code> tokens
-other than <code>"CR1"</code>: <code>"CR1"</code> is the one robust estimator of these
-classes.</p></li>
-<li><p>A robust <code>vcov</code> for a <code>clm</code> fit with a scale or nominal
-component, and for the cumulative-link mixed models.</p></li>
+<ul><li><p><code>"HC1"</code> to <code>"HC5"</code>, <code>"CR2"</code> and <code>"CR3"</code>: HC1 scales HC0 by a
+factor defined for a model with one equation, and the others correct
+each residual by its leverage, which is not defined for a model with
+several linear predictors.</p></li>
+<li><p><code>"CR0"</code>, <code>"CR1S"</code>, <code>"bootstrap"</code> and <code>"jackknife"</code>.</p></li>
+<li><p>A robust <code>vcov</code> for the cumulative-link mixed models.</p></li>
 <li><p><code>exponentiate = TRUE</code> under a link whose exponential is not a
 ratio, and in the cloglog cases above.</p></li>
 <li><p><code>standardized</code>, for every class of this family.</p></li>

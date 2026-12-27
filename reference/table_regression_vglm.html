@@ -133,8 +133,9 @@ shows the intercepts as a <code>Thresholds</code> block of rows, <code>FALSE</co
 them in the note.</p></dd>
 
 <dt><code>vcov</code>, <code>cluster</code></dt>
-<dd><p><code>"classical"</code> only.
-See
+<dd><ul><li><p><code>vglm</code>: <code>"classical"</code>, <code>"HC0"</code>, <code>"CR0"</code>, <code>"CR1"</code>.</p></li>
+<li><p><code>pvgam</code>: <code>"classical"</code> only.</p></li>
+</ul><p>See
 <a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>.</p></dd>
 
 <dt><code>ci_method</code></dt>
@@ -143,7 +144,9 @@ See
 </ul><p><code>"profile"</code> refits the model along each coefficient.</p></dd>
 
 <dt><code>df</code></dt>
-<dd><p><code>Inf</code>, a number.</p></dd>
+<dd><ul><li><p><code>vglm</code>: <code>Inf</code>, a number, <code>"clusters"</code> (vcov by clusters).</p></li>
+<li><p><code>pvgam</code>: <code>Inf</code>, a number.</p></li>
+</ul></dd>
 
 <dt><code>standardized</code></dt>
 <dd><p>Refused.</p></dd>
@@ -179,7 +182,7 @@ See <a href="#sec-fit-statistics">Fit statistics</a>.</p></dd>
     <div class="section level2">
     <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
 
-<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>vglm</code></td><td><code><a href="https://rdrr.io/pkg/VGAM/man/vglm.html" class="external-link">VGAM::vglm()</a></code></td><td>yes (no for a family without the table of its model; per category for an ordinal or multinomial one)</td><td>OR / IRR / HR (named family); exp(B) for a log or logit predictor</td><td>Thresholds (ordinal family); Non-proportional effects (effects not parallel); one group of rows per linear predictor</td><td>classical</td></tr><tr><td><code>pvgam</code></td><td><code><a href="https://rdrr.io/pkg/VGAM/man/vgam.html" class="external-link">VGAM::vgam()</a></code></td><td>no</td><td>as for vglm</td><td>Smooth terms</td><td>classical</td></tr></table><p>AME: whether the average-marginal-effects columns are available (see
+<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>vglm</code></td><td><code><a href="https://rdrr.io/pkg/VGAM/man/vglm.html" class="external-link">VGAM::vglm()</a></code></td><td>yes (no for a family without the table of its model; per category for an ordinal or multinomial one)</td><td>OR / IRR / HR (named family); exp(B) for a log or logit predictor</td><td>Thresholds (ordinal family); Non-proportional effects (effects not parallel); one group of rows per linear predictor</td><td>classical, HC0, CR0, CR1</td></tr><tr><td><code>pvgam</code></td><td><code><a href="https://rdrr.io/pkg/VGAM/man/vgam.html" class="external-link">VGAM::vgam()</a></code></td><td>no</td><td>as for vglm</td><td>Smooth terms</td><td>classical</td></tr></table><p>AME: whether the average-marginal-effects columns are available (see
 <a href="#sec-average-marginal-effects">Average marginal effects</a>).
 Exponentiate: what <code>exponentiate = TRUE</code> gives. Blocks: the labeled
 blocks of rows the class adds. vcov: the values of <code>vcov</code> the class
@@ -258,8 +261,9 @@ by its number of trials.</p></li>
 counts, \(E(Y | Y &gt; 0)\), and the note says so.</p></li>
 <li><p><code>tobit()</code>: on the mean of the latent (uncensored) outcome, and the
 note says so.</p></li>
-</ul><p>Their standard errors rest on the covariance matrix of the fit, from the
-expected information (see
+</ul><p>Their standard errors rest on the covariance matrix of the coefficients:
+that of the fit, from the expected information, or the robust one when
+<code>vcov</code> asks for it (see
 <a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>).
 Refused: every other family, whose fitted values are not always a mean or
 a probability; a table grouped by linear predictor; a fit with several
@@ -276,6 +280,27 @@ information, where <code>polr()</code>, <code>clm()</code>, <code>glmmTMB()</cod
 the observed information: for the same model the two differ, by up
 to 3 percent on 400 observations. The families for which <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> gives no
 p-value (<code>laplace()</code>) have none in the table, with a warning.</p>
+<p><strong>Robust and cluster-robust variance.</strong> <code>vcov = "HC0"</code> is the sandwich
+over the observations. <code>"CR0"</code> sums the scores by <code>cluster</code>, and <code>"CR1"</code>
+multiplies it by \(G/(G-1)\), <code>G</code> the number of clusters:
+Stata's <code>vce(cluster)</code> for a model fitted by maximum likelihood. spicy
+computes them from the scores of the family and from the observed
+information. The standard errors are therefore those of
+<code><a href="https://zeileis.codeberg.page/sandwich/reference/vcovCL.html" class="external-link">sandwich::vcovCL()</a></code> for the same model fitted by <code>polr()</code>, <code>clm()</code>,
+<code>multinom()</code> or <code><a href="https://rdrr.io/pkg/AER/man/tobit.html" class="external-link">AER::tobit()</a></code>, and those of <code><a href="https://rdrr.io/pkg/glmmTMB/man/sandwich.html" class="external-link">glmmTMB::sandwich()</a></code> for a
+negative binomial or a beta-binomial. The thresholds, the parameters of
+the other linear predictors and the AME take theirs from the same matrix.</p>
+<p>The tests stay on z. A <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> takes a Satterthwaite t under <code>"CR1"</code>, so
+that a <code>poissonff()</code> or a <code>binomialff()</code> fit has its standard errors under
+the canonical link, and other p-values. <code>df = "clusters"</code> tests on t with
+\(G - 1\) degrees of freedom. A likelihood-ratio test does not
+hold under a robust variance: with <code>nested = TRUE</code>, the change test is the
+Wald test of the coefficients the larger model adds.</p>
+<p>The robust variance is refused when it would not be one: for a family
+whose likelihood is not regular (<code>laplace()</code>), for a fit whose scores do
+not sum to 0, for a fit whose observed information is not positive
+definite (a parameter the data do not identify), and for a fit made with
+<code>y.arg = FALSE</code> or <code>x.arg = FALSE</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="fit-statistics">Fit statistics<a class="anchor" aria-label="anchor" href="#fit-statistics"></a></h2>
@@ -301,9 +326,13 @@ wrong. See <a href="table_regression_tokens.html">table_regression_tokens</a>.</
     <h2 id="what-is-refused-and-why">What is refused, and why<a class="anchor" aria-label="anchor" href="#what-is-refused-and-why"></a></h2>
 
 
-<ul><li><p>The <code>HC*</code> and <code>CR*</code> values of <code>vcov</code>: the sandwich package has no
-method for the score of a <code>vglm</code> fit. The resampling values are not
-computed either.</p></li>
+<ul><li><p><code>"HC1"</code>, whose factor n / (n - k) is defined for a model with one
+equation; <code>"HC2"</code> to <code>"HC5"</code>, <code>"CR2"</code> and <code>"CR3"</code>, which need a
+leverage; <code>"CR1S"</code>, the scaling of a linear regression; the bootstrap
+and the jackknife. <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> has them, <code>"CR1S"</code> aside, for the models of
+<code>poissonff()</code> and <code>binomialff()</code>.</p></li>
+<li><p>Every robust <code>vcov</code> of a <code>vgam()</code> fit with smooth terms: its
+scores are penalized and do not sum to 0. <code><a href="https://rdrr.io/pkg/mgcv/man/gam.html" class="external-link">mgcv::gam()</a></code> has <code>"CR1"</code>.</p></li>
 <li><p>The AME columns for some fits (see
 <a href="#sec-average-marginal-effects">Average marginal effects</a>).</p></li>
 <li><p><code>standardized</code>, <code>"partial_f"</code>, <code>"partial_chi2"</code> and the variance

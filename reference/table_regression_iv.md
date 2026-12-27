@@ -232,6 +232,9 @@ effects.
 - The term tests (`"partial_f"`, `"partial_chi2"`), `standardized` and
   `nested = TRUE`.
 
+- An `iv_robust()` of a factor whose labels are not numbers: `estimatr`
+  estimates no coefficient from it.
+
 ## See also
 
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)

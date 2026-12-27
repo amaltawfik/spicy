@@ -120,10 +120,10 @@ them for every class that takes one.
 | Mixed effects | `gls` | [`nlme::gls()`](https://rdrr.io/pkg/nlme/man/gls.html) | yes | \- | \- | classical |
 | Mixed effects | `mmrm` | [`mmrm::mmrm()`](https://openpharma.github.io/mmrm/latest-tag/reference/mmrm.html) | yes | \- | \- | classical (the fit's own) |
 | Population-averaged (GEE) | `geeglm` | [`geepack::geeglm()`](https://rdrr.io/pkg/geepack/man/geeglm.html) | yes | OR / IRR / RR / MR / HR (link) | \- | classical (the fit's own) |
-| Ordinal | `polr` | [`MASS::polr()`](https://rdrr.io/pkg/MASS/man/polr.html) | per category | OR (logit) | Thresholds | classical, CR1 |
-| Ordinal | `clm` | [`ordinal::clm()`](https://rdrr.io/pkg/ordinal/man/clm.html) | per category | OR (logit) | Thresholds; Non-proportional effects (nominal =); Scale effects (scale =) | classical, CR1 (classical only with scale or nominal terms) |
+| Ordinal | `polr` | [`MASS::polr()`](https://rdrr.io/pkg/MASS/man/polr.html) | per category | OR (logit) | Thresholds | classical, HC0, CR1 |
+| Ordinal | `clm` | [`ordinal::clm()`](https://rdrr.io/pkg/ordinal/man/clm.html) | per category | OR (logit) | Thresholds; Non-proportional effects (nominal =); Scale effects (scale =) | classical, HC0, CR1 |
 | Ordinal | `clmm` | [`ordinal::clmm()`](https://rdrr.io/pkg/ordinal/man/clmm.html) | no | OR (logit) | Thresholds; Random effects | classical |
-| Multinomial | `multinom` | [`nnet::multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html) | per outcome | OR | per-outcome blocks | classical, CR1 |
+| Multinomial | `multinom` | [`nnet::multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html) | per outcome | OR | per-outcome blocks | classical, HC0, CR1 |
 | Multinomial | `mblogit` | [`mclogit::mblogit()`](https://melff.github.io/mclogit/reference/mblogit.html) | per outcome | OR | per-outcome blocks | classical |
 | Multinomial | `mlogit` | [`mlogit::mlogit()`](https://rdrr.io/pkg/mlogit/man/mlogit.html) | no | OR | per-alternative rows | classical, CR1 |
 | Counts, two-part | `zeroinfl` | [`pscl::zeroinfl()`](https://rdrr.io/pkg/pscl/man/zeroinfl.html) | yes (combined response) | IRR (count) + OR (logit zero part) | Zero-inflation | classical, CR1 (classical only for a negative-binomial part) |
@@ -142,7 +142,7 @@ them for every class that takes one.
 | Tobit, selection | `selection` | [`sampleSelection::selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html), [`sampleSelection::heckit()`](https://rdrr.io/pkg/sampleSelection/man/selection.html), [`sampleSelection::treatReg()`](https://rdrr.io/pkg/sampleSelection/man/selection.html) | no | \- | Error terms | classical |
 | Additive | `gam` | [`mgcv::gam()`](https://rdrr.io/pkg/mgcv/man/gam.html), [`mgcv::bam()`](https://rdrr.io/pkg/mgcv/man/bam.html) | yes | OR / IRR (link) | Smooth terms | classical, CR1 (classical only for an mgcv extended family other than nb) |
 | Beta regression | `betareg` | [`betareg::betareg()`](https://rdrr.io/pkg/betareg/man/betareg.html) | yes | OR (mean link) | Precision (y ~ x \| z) | classical, CR1 |
-| Vector generalized linear | `vglm` | [`VGAM::vglm()`](https://rdrr.io/pkg/VGAM/man/vglm.html) | yes (no for a family without the table of its model; per category for an ordinal or multinomial one) | OR / IRR / HR (named family); exp(B) for a log or logit predictor | Thresholds (ordinal family); Non-proportional effects (effects not parallel); one group of rows per linear predictor | classical |
+| Vector generalized linear | `vglm` | [`VGAM::vglm()`](https://rdrr.io/pkg/VGAM/man/vglm.html) | yes (no for a family without the table of its model; per category for an ordinal or multinomial one) | OR / IRR / HR (named family); exp(B) for a log or logit predictor | Thresholds (ordinal family); Non-proportional effects (effects not parallel); one group of rows per linear predictor | classical, HC0, CR0, CR1 |
 | Vector generalized linear | `pvgam` | [`VGAM::vgam()`](https://rdrr.io/pkg/VGAM/man/vgam.html) | no | as for vglm | Smooth terms | classical |
 | Nonlinear | `nls` | [`stats::nls()`](https://rdrr.io/r/stats/nls.html) | no | \- | \- | classical |
 | Survey-weighted | `svyglm` | [`survey::svyglm()`](https://rdrr.io/pkg/survey/man/svyglm.html) | yes (design-based) | OR / IRR | \- | classical (design-based) |
@@ -546,10 +546,10 @@ table_regression_models()
 #> 19                                                                                                                                                                                        classical
 #> 20                                                                                                                                                                        classical (the fit's own)
 #> 21                                                                                                                                                                        classical (the fit's own)
-#> 22                                                                                                                                                                                   classical, CR1
-#> 23                                                                                                                                      classical, CR1 (classical only with scale or nominal terms)
+#> 22                                                                                                                                                                              classical, HC0, CR1
+#> 23                                                                                                                                                                              classical, HC0, CR1
 #> 24                                                                                                                                                                                        classical
-#> 25                                                                                                                                                                                   classical, CR1
+#> 25                                                                                                                                                                              classical, HC0, CR1
 #> 26                                                                                                                                                                                        classical
 #> 27                                                                                                                                                                                   classical, CR1
 #> 28                                                                                                                                     classical, CR1 (classical only for a negative-binomial part)
@@ -568,7 +568,7 @@ table_regression_models()
 #> 41                                                                                                                                                                                        classical
 #> 42                                                                                                                        classical, CR1 (classical only for an mgcv extended family other than nb)
 #> 43                                                                                                                                                                                   classical, CR1
-#> 44                                                                                                                                                                                        classical
+#> 44                                                                                                                                                                         classical, HC0, CR0, CR1
 #> 45                                                                                                                                                                                        classical
 #> 46                                                                                                                                                                                        classical
 #> 47                                                                                                                                                                         classical (design-based)
@@ -620,7 +620,7 @@ table_regression_models()
 #> 41                                                                                                   Inf, number, residual
 #> 42                                                                      Inf, number, residual, clusters (vcov by clusters)
 #> 43                                                                                Inf, number, clusters (vcov by clusters)
-#> 44                                                                                                             Inf, number
+#> 44                                                                                Inf, number, clusters (vcov by clusters)
 #> 45                                                                                                             Inf, number
 #> 46                                                                                                   Inf, number, residual
 #> 47                                                                                                   Inf, number, residual

@@ -377,7 +377,8 @@ table_continuous_lm(
   clustering (a list / data.frame of multiple cluster vectors) is not
   supported; use
   [`sandwich::vcovCL()`](https://zeileis.codeberg.page/sandwich/reference/vcovCL.html)
-  directly on the fitted model for that case.
+  directly on the fitted model for that case. The note names the column
+  by the label `labels` or `note_labels` gives it.
 
 - boot_n:
 

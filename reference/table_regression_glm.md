@@ -491,13 +491,16 @@ intervals.
 [`rms::robcov()`](https://rdrr.io/pkg/rms/man/robcov.html), which needs
 the fit's `x = TRUE, y = TRUE`: without them the fit takes `"classical"`
 only. The prior weights of an `lrm`, which `robcov()` leaves out, are
-counted. That sandwich has no small-sample factor, so it is requested as
-`"CR0"`, and the other `CR*` tokens are refused rather than mapped. A
-fit already passed through `robcov()` or `bootcov()` keeps its variance,
-which the note names. A sequence that holds an `lrm` fit estimated with
-`penalty =` is rendered side by side, without change statistics and with
-a warning: the likelihood-ratio test is not valid for penalized
-estimates.
+counted. For a `Glm` with an estimated dispersion, `"CR0"` is that of
+its `glm` twin, which `robcov()` alone does not give. That sandwich has
+no small-sample factor, so it is requested as `"CR0"`, and the other
+`CR*` tokens are refused rather than mapped. A fit already passed
+through `robcov()` or `bootcov()` keeps its variance, which the note
+names. For a weighted `lrm`, the variance `robcov()` gave leaves the
+weights out, and a warning says so. A sequence that holds an `lrm` fit
+estimated with `penalty =` is rendered side by side, without change
+statistics and with a warning: the likelihood-ratio test is not valid
+for penalized estimates.
 
 An `lrm` fit with more than two outcome levels is a proportional-odds
 model. Its `Thresholds` block and its AME per category are described on

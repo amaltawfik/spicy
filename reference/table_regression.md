@@ -1324,7 +1324,9 @@ order, when the link, the thresholds, `nominal =` or `scale =` of a
 imputed variable, as those of `poly(x, 2)`, `splines::ns(x, 3)`,
 `scale(x)` or `I(x - mean(x))`. Use raw polynomials, fixed knots, or a
 fixed center and scale. The last form is not detected when the data of
-the fits are no longer found. A bootstrap or jackknife `vcov` is not
+the fits are no longer found. Nor is a numeric 0/1 outcome coded the
+other way round in one data set, as it has no levels to compare: check
+its coding before fitting. A bootstrap or jackknife `vcov` is not
 available for these models.
 
 ## Vocabulary tokens
@@ -1744,10 +1746,10 @@ accepts, the `vcov` column of
 | Mixed effects | `gls` | classical |
 | Mixed effects | `mmrm` | classical (the fit's own) |
 | Population-averaged (GEE) | `geeglm` | classical (the fit's own) |
-| Ordinal | `polr` | classical, CR1 |
-| Ordinal | `clm` | classical, CR1 (classical only with scale or nominal terms) |
+| Ordinal | `polr` | classical, HC0, CR1 |
+| Ordinal | `clm` | classical, HC0, CR1 |
 | Ordinal | `clmm` | classical |
-| Multinomial | `multinom` | classical, CR1 |
+| Multinomial | `multinom` | classical, HC0, CR1 |
 | Multinomial | `mblogit` | classical |
 | Multinomial | `mlogit` | classical, CR1 |
 | Counts, two-part | `zeroinfl` | classical, CR1 (classical only for a negative-binomial part) |
@@ -1766,7 +1768,7 @@ accepts, the `vcov` column of
 | Tobit, selection | `selection` | classical |
 | Additive | `gam` | classical, CR1 (classical only for an mgcv extended family other than nb) |
 | Beta regression | `betareg` | classical, CR1 |
-| Vector generalized linear | `vglm` | classical |
+| Vector generalized linear | `vglm` | classical, HC0, CR0, CR1 |
 | Vector generalized linear | `pvgam` | classical |
 | Nonlinear | `nls` | classical |
 | Survey-weighted | `svyglm` | classical (design-based) |
@@ -1816,7 +1818,9 @@ for `Glm` and `lrm`, and
 for `cph`. `glmmTMB` fits use
 [`glmmTMB::sandwich()`](https://rdrr.io/pkg/glmmTMB/man/sandwich.html)
 (see
-[table_regression_mixed](https://amaltawfik.github.io/spicy/reference/table_regression_mixed.md)).
+[table_regression_mixed](https://amaltawfik.github.io/spicy/reference/table_regression_mixed.md)),
+and `vglm` fits the scores of their family (see
+[table_regression_vglm](https://amaltawfik.github.io/spicy/reference/table_regression_vglm.md)).
 `cluster` length is one entry per observation, except `mlogit` (one per
 choice situation) and censored `coxph` (one per subject).
 

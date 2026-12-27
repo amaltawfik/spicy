@@ -281,7 +281,8 @@ cluster estimator of each class:</p><ul><li><p><code>coxph</code>: <code>"CR0"</
 variance of <code>coxph(cluster = )</code>.</p></li>
 <li><p><code>cph</code>: <code>"CR0"</code>, from <code><a href="https://rdrr.io/pkg/rms/man/robcov.html" class="external-link">rms::robcov()</a></code>, which needs the fit's
 <code>x = TRUE, y = TRUE</code>. The weights, which <code>robcov()</code> leaves out, are
-counted.</p></li>
+counted. A weighted fit already passed through <code>robcov()</code> keeps the
+variance without them, and a warning says so.</p></li>
 <li><p><code>survreg</code>: <code>"CR1"</code>, from <code><a href="https://zeileis.codeberg.page/sandwich/reference/vcovCL.html" class="external-link">sandwich::vcovCL()</a></code>: the CR0 sandwich
 scaled by \(G/(G-1)\), <code>G</code> the number of clusters.</p></li>
 </ul><p>The Lin-Wei and <code>robcov()</code> sandwiches have no small-sample factor,

@@ -443,11 +443,14 @@ header. A <code>Glm</code> with an estimated dispersion keeps the z test rms giv
 it, where its <code>glm</code> twin is tested on t. The two classes have no term
 tests, no <code>standardized</code>, no <code>"n_events"</code> and no profile intervals.</p>
 <p><code>"CR0"</code> comes from <code><a href="https://rdrr.io/pkg/rms/man/robcov.html" class="external-link">rms::robcov()</a></code>, which needs the fit's <code>x = TRUE, y = TRUE</code>: without them the fit takes <code>"classical"</code> only. The prior
-weights of an <code>lrm</code>, which <code>robcov()</code> leaves out, are counted. That sandwich
-has no small-sample factor, so it is requested as <code>"CR0"</code>, and the other
-<code>CR*</code> tokens are refused rather than mapped. A fit already passed
-through <code>robcov()</code> or <code>bootcov()</code> keeps its variance, which the note
-names. A sequence that holds an <code>lrm</code> fit estimated with <code>penalty =</code> is
+weights of an <code>lrm</code>, which <code>robcov()</code> leaves out, are counted. For a <code>Glm</code>
+with an estimated dispersion, <code>"CR0"</code> is that of its <code>glm</code> twin, which
+<code>robcov()</code> alone does not give. That sandwich has no small-sample factor,
+so it is requested as <code>"CR0"</code>, and the other <code>CR*</code> tokens are refused
+rather than mapped. A fit already passed through <code>robcov()</code> or
+<code>bootcov()</code> keeps its variance, which the note names. For a weighted
+<code>lrm</code>, the variance <code>robcov()</code> gave leaves the weights out, and a warning
+says so. A sequence that holds an <code>lrm</code> fit estimated with <code>penalty =</code> is
 rendered side by side, without change statistics and with a warning: the
 likelihood-ratio test is not valid for penalized estimates.</p>
 <p>An <code>lrm</code> fit with more than two outcome levels is a proportional-odds

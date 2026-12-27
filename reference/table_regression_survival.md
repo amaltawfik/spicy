@@ -242,7 +242,8 @@ cluster estimator of each class:
 - `cph`: `"CR0"`, from
   [`rms::robcov()`](https://rdrr.io/pkg/rms/man/robcov.html), which
   needs the fit's `x = TRUE, y = TRUE`. The weights, which `robcov()`
-  leaves out, are counted.
+  leaves out, are counted. A weighted fit already passed through
+  `robcov()` keeps the variance without them, and a warning says so.
 
 - `survreg`: `"CR1"`, from
   [`sandwich::vcovCL()`](https://zeileis.codeberg.page/sandwich/reference/vcovCL.html):

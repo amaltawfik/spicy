@@ -349,6 +349,15 @@ averaged over its random effects.
     `contrasts` argument. They were wrong without a message, twice too
     large for a sum-coded factor of two levels. A model fitted with
     `Hess = TRUE` keeps its own.
+  - An [`lm()`](https://rdrr.io/r/stats/lm.html) model whose response is
+    a factor: [`lm()`](https://rdrr.io/r/stats/lm.html) fits it on the
+    integer codes of the levels, and the table showed coefficients
+    without standard errors. An
+    [`lm_robust()`](https://declaredesign.org/r/estimatr/reference/lm_robust.html)
+    or
+    [`iv_robust()`](https://declaredesign.org/r/estimatr/reference/iv_robust.html)
+    model that such a response leaves without coefficients is refused
+    too.
   - brms models with an ordinal, categorical, multinomial, or
     compositional family.
   - The AME of a REML `glmmTMB()` model, of an IV
@@ -999,8 +1008,8 @@ output may still change.
   [`VGAM::vgam()`](https://rdrr.io/pkg/VGAM/man/vgam.html) model with
   `sm.os()` or `sm.ps()` terms is supported as well. The families with
   the table of their model have the AME, one per category for an ordinal
-  or multinomial one. Robust variances and standardized coefficients are
-  refused.
+  or multinomial one. `vcov` accepts `"HC0"`, `"CR0"`, and `"CR1"`.
+  Standardized coefficients are refused.
 
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
   gains `partial_type`: `"III"` tests each term with every other term in
@@ -1066,6 +1075,13 @@ output may still change.
   [`ivreg::ivreg()`](https://zeileis.github.io/ivreg/reference/ivreg.html),
   and `"CR1"` for glmmTMB and
   [`tobit()`](https://rdrr.io/pkg/AER/man/tobit.html) models.
+
+- `vcov` accepts `"HC0"` for
+  [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html), `clm()`, and
+  [`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html) models,
+  weights and offset counted. A `clm()` model with `scale` or `nominal`
+  terms takes `"HC0"` and `"CR1"`. The refusal of `"HC1"` to `"HC5"`
+  gives the reason.
 
 - A [`gam()`](https://rdrr.io/pkg/mgcv/man/gam.html) or
   [`bam()`](https://rdrr.io/pkg/mgcv/man/bam.html) model shows its
@@ -1342,6 +1358,11 @@ output may still change.
 - The note of a weighted descriptive table names the weights by the
   label that `labels` or `note_labels` gives their column.
 
+- The note of
+  [`table_continuous_lm()`](https://amaltawfik.github.io/spicy/reference/table_continuous_lm.md)
+  names the cluster column by the label that `labels` or `note_labels`
+  gives it.
+
 - [`inline()`](https://amaltawfik.github.io/spicy/reference/inline.md)
   accepts `model = "All"` under a renamed margin, and its error lists
   the label the header shows.
@@ -1579,12 +1600,28 @@ output may still change.
     [`svyglm()`](https://rdrr.io/pkg/survey/man/svyglm.html) models.
   - A [`gam()`](https://rdrr.io/pkg/mgcv/man/gam.html) or
     [`bam()`](https://rdrr.io/pkg/mgcv/man/bam.html) model with an
-    `offset` argument and a link other than the identity has no AME,
-    with a warning. Its predictions leave that offset out, and the AME
-    were wrong.
+    `offset` argument and a link other than the identity: the AME count
+    the offset. They left it out and were wrong.
+  - An [`rms::Glm()`](https://rdrr.io/pkg/rms/man/Glm.html) model with
+    an `offset` argument has no AME, with a warning:
+    [`Glm()`](https://rdrr.io/pkg/rms/man/Glm.html) leaves that argument
+    out of its fit.
+  - A [`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html) model
+    with an offset has no AME, and the warning gives the reason. Asking
+    for them could stop R.
+  - A `glmmTMB()` or fixest model whose offset is not a column of its
+    data has no AME, and the warning says how to refit.
   - An [`lm()`](https://rdrr.io/r/stats/lm.html) or
     [`glm()`](https://rdrr.io/r/stats/glm.html) model with an aliased
     coefficient keeps the standard errors of its AME. They were empty.
+  - An aliased predictor of a
+    [`svyglm()`](https://rdrr.io/pkg/survey/man/svyglm.html),
+    [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html), or
+    [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) model has empty
+    AME cells. It showed an AME of 0.
+  - A [`survreg()`](https://rdrr.io/pkg/survival/man/survreg.html) or
+    `glmmTMB()` model with an aliased predictor keeps the AME of its
+    other predictors. They were empty.
   - [`svyolr()`](https://rdrr.io/pkg/survey/man/svyolr.html): the
     standard errors were several times too large or too small, and are
     corrected.
@@ -1842,6 +1879,13 @@ output may still change.
   estimated dispersion the standard errors of the same
   [`glm()`](https://rdrr.io/r/stats/glm.html). Both were wrong.
 
+- A weighted [`ols()`](https://rdrr.io/pkg/rms/man/ols.html),
+  [`lrm()`](https://rdrr.io/pkg/rms/man/lrm.html), or
+  [`cph()`](https://rdrr.io/pkg/rms/man/cph.html) model that went
+  through [`robcov()`](https://rdrr.io/pkg/rms/man/robcov.html) gets a
+  warning: the variance it carries leaves the weights out, and
+  `vcov = "CR0"` with `cluster` counts them.
+
 - `"sigma"` of a [`glm()`](https://rdrr.io/r/stats/glm.html) or a fixest
   GLM is the square root of the dispersion, not the dispersion. It is
   blank where a model has no residual scale:
@@ -2009,6 +2053,26 @@ output may still change.
   `cut(x, 3)`), a logical or a character variable there gets its header
   and reference row, as in the main block.
 
+- A [`poly()`](https://rdrr.io/r/stats/poly.html) or `ns()` term in a
+  model component is named after its term (`poly(x, 2): 1`) and takes
+  `labels`. The rows of one factor stay together when a second model
+  adds a variable.
+
+- The scale effects of a `clm()` model get the reference row of their
+  factors.
+
+- Beside another model, a
+  [`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html) model names
+  a factor alone in its header, and `labels` reach the rows of every
+  outcome category.
+
+- With `y ~ . - w`, the AME of a `clm()`,
+  [`betareg()`](https://rdrr.io/pkg/betareg/man/betareg.html), or
+  [`zeroinfl()`](https://rdrr.io/pkg/pscl/man/zeroinfl.html) model are
+  those of its predictors. They came for `w` alone, at 0. An
+  [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) model with a `.`
+  keeps its factor headers, reference rows, and labels.
+
 - Models with different reference levels of one factor share one row per
   level, and the note names each reference. A factor coded with
   [`contr.SAS()`](https://rdrr.io/r/stats/contrast.html) or
@@ -2043,6 +2107,9 @@ output may still change.
 - The note names the clusters, the offset, the variables of a survey
   design and an ordered factor by their labels, as the rows do. `labels`
   and `note_labels` no longer warn for a name that only the note shows.
+
+- The note names the clusters when `cluster` is a formula or a column
+  name held in a variable. It gave the name of that variable.
 
 - The note says that the AME of a zero-truncated count model are
   computed on the mean of the positive counts.

@@ -637,7 +637,7 @@ refused, and the error says why.
 table_regression(fit_rcs, vcov = "CR2", cluster = ~id)
 #> Error in `table_regression()`:
 #> ! `vcov = "CR2"` is not available for `lrm` models.
-#> ℹ spicy computes the cluster-robust variance of an rms fit with `rms::robcov()`, whose Huber estimator is CR0.
+#> ℹ An rms fit has one cluster-robust estimator here: CR0, the sandwich without a small-sample factor.
 #> ℹ This class supports: classical, CR0.
 ```
 

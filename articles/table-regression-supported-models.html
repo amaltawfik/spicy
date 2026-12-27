@@ -1052,13 +1052,12 @@ than the session’s)</td>
 <tr class="even">
 <td align="left">Ordinal</td>
 <td align="left"><code>polr</code></td>
-<td align="left">classical, CR1</td>
+<td align="left">classical, HC0, CR1</td>
 </tr>
 <tr class="odd">
 <td align="left"></td>
 <td align="left"><code>clm</code></td>
-<td align="left">classical, CR1 (classical only with scale or nominal
-terms)</td>
+<td align="left">classical, HC0, CR1</td>
 </tr>
 <tr class="even">
 <td align="left"></td>
@@ -1068,7 +1067,7 @@ terms)</td>
 <tr class="odd">
 <td align="left">Multinomial</td>
 <td align="left"><code>multinom</code></td>
-<td align="left">classical, CR1</td>
+<td align="left">classical, HC0, CR1</td>
 </tr>
 <tr class="even">
 <td align="left"></td>
@@ -1170,7 +1169,7 @@ family other than nb)</td>
 <tr class="even">
 <td align="left">Vector generalized linear</td>
 <td align="left"><code>vglm</code></td>
-<td align="left">classical</td>
+<td align="left">classical, HC0, CR0, CR1</td>
 </tr>
 <tr class="odd">
 <td align="left"></td>
@@ -1425,8 +1424,11 @@ have the table of their model. The coefficients keep the sign VGAM gives
 them, which for <code>cumulative()</code> is by default the opposite of
 <code><a href="https://rdrr.io/pkg/MASS/man/polr.html" class="external-link">polr()</a></code>; the note says which categories a positive
 coefficient makes more likely. These families have the AME columns, the
-others do not. Of <code><a href="https://rdrr.io/pkg/VGAM/man/vgam.html" class="external-link">VGAM::vgam()</a></code>, the fits with
-<code>sm.os()</code> or <code>sm.ps()</code> terms.</p>
+others do not. <code>vcov</code> takes <code>"HC0"</code>,
+<code>"CR0"</code> and <code>"CR1"</code>, computed from the scores and
+the observed information of the family. Of <code><a href="https://rdrr.io/pkg/VGAM/man/vgam.html" class="external-link">VGAM::vgam()</a></code>,
+the fits with <code>sm.os()</code> or <code>sm.ps()</code> terms, under
+the classical variance only.</p>
 <p><strong>Nonlinear.</strong> <code><a href="https://rdrr.io/r/stats/nls.html" class="external-link">stats::nls</a></code>, nonlinear least
 squares.</p>
 <p><strong>Survey-weighted.</strong> <code><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="external-link">survey::svyglm()</a></code>,
@@ -1517,7 +1519,7 @@ model was fitted, so it refuses for it what needs that knowledge: a
 robust variance, the AME, <code>standardized</code>,
 <code>nested = TRUE</code> and <code>exponentiate</code>.</p>
 <p>The same contract applies inside a family. A request a class cannot
-honor, such as <code>HC*</code> for <code>multinom</code>, AME for
+honor, such as <code>HC3</code> for <code>multinom</code>, AME for
 <code>mlogit</code>, <code>exponentiate</code> on a probit link or
 <code>p_adjust</code> on a Bayesian table, is refused with the reason
 and the supported alternative.</p>

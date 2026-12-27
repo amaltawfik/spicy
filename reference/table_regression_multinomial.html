@@ -144,8 +144,9 @@ multinomial models are listed below.</p>
 
 
 <dl><dt><code>vcov</code>, <code>cluster</code></dt>
-<dd><ul><li><p><code>multinom</code>, <code>mlogit</code>: <code>"classical"</code>, <code>"CR1"</code>.</p></li>
+<dd><ul><li><p><code>multinom</code>: <code>"classical"</code>, <code>"HC0"</code>, <code>"CR1"</code>.</p></li>
 <li><p><code>mblogit</code>: <code>"classical"</code> only.</p></li>
+<li><p><code>mlogit</code>: <code>"classical"</code>, <code>"CR1"</code>.</p></li>
 </ul><p><code>cluster</code> has one entry per observation for <code>multinom</code> and one per
 choice situation for <code>mlogit</code>. See
 <a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>.</p></dd>
@@ -210,7 +211,7 @@ column groups are outcome categories, relabeled by <code>outcome_labels</code>.<
     <div class="section level2">
     <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
 
-<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>multinom</code></td><td><code><a href="https://rdrr.io/pkg/nnet/man/multinom.html" class="external-link">nnet::multinom()</a></code></td><td>per outcome</td><td>OR</td><td>per-outcome blocks</td><td>classical, CR1</td></tr><tr><td><code>mblogit</code></td><td><code><a href="https://melff.github.io/mclogit/reference/mblogit.html" class="external-link">mclogit::mblogit()</a></code></td><td>per outcome</td><td>OR</td><td>per-outcome blocks</td><td>classical</td></tr><tr><td><code>mlogit</code></td><td><code><a href="https://rdrr.io/pkg/mlogit/man/mlogit.html" class="external-link">mlogit::mlogit()</a></code></td><td>no</td><td>OR</td><td>per-alternative rows</td><td>classical, CR1</td></tr></table><p>AME: whether the average-marginal-effects columns are available;
+<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>multinom</code></td><td><code><a href="https://rdrr.io/pkg/nnet/man/multinom.html" class="external-link">nnet::multinom()</a></code></td><td>per outcome</td><td>OR</td><td>per-outcome blocks</td><td>classical, HC0, CR1</td></tr><tr><td><code>mblogit</code></td><td><code><a href="https://melff.github.io/mclogit/reference/mblogit.html" class="external-link">mclogit::mblogit()</a></code></td><td>per outcome</td><td>OR</td><td>per-outcome blocks</td><td>classical</td></tr><tr><td><code>mlogit</code></td><td><code><a href="https://rdrr.io/pkg/mlogit/man/mlogit.html" class="external-link">mlogit::mlogit()</a></code></td><td>no</td><td>OR</td><td>per-alternative rows</td><td>classical, CR1</td></tr></table><p>AME: whether the average-marginal-effects columns are available;
 <code>per outcome</code> is one effect per outcome category. Exponentiate: what
 <code>exponentiate = TRUE</code> gives. Blocks: how the class lays out its
 coefficient rows. vcov: the values of <code>vcov</code> the class accepts. The same
@@ -251,11 +252,12 @@ reference that the note names (<code>Reference alternative: &lt;level&gt;.</code
 
 
 <p><a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>
-The coefficients are tested by Wald z. Cluster-robust <code>"CR1"</code> comes
-from <code><a href="https://zeileis.codeberg.page/sandwich/reference/vcovCL.html" class="external-link">sandwich::vcovCL()</a></code>: the CR0 sandwich scaled by
-\(G/(G-1)\), <code>G</code> the number of clusters. For <code>multinom</code> it
-needs <span class="pkg">sandwich</span> &gt;= 3.1-2, which added its <code>estfun()</code> method, and
-the AME columns follow it. Under <code>"CR1"</code>, a nested hierarchy is tested
+The coefficients are tested by Wald z. For <code>multinom</code>, <code>"HC0"</code> is the
+sandwich of the scores of the observations, without a small-sample
+factor. Cluster-robust <code>"CR1"</code> comes from <code><a href="https://zeileis.codeberg.page/sandwich/reference/vcovCL.html" class="external-link">sandwich::vcovCL()</a></code>: the CR0 sandwich scaled by
+\(G/(G-1)\), <code>G</code> the number of clusters. For <code>multinom</code> both
+need <span class="pkg">sandwich</span> &gt;= 3.1-2, which added its <code>estfun()</code> method, and
+the AME columns follow them. Under <code>"HC0"</code> and <code>"CR1"</code>, a nested hierarchy is tested
 by the Wald chi-square of the added coefficients on the robust matrix.</p>
     </div>
     <div class="section level2">
@@ -274,15 +276,18 @@ in <code><a href="table_regression.html">table_regression()</a></code>.</p>
     <h2 id="what-is-refused-and-why">What is refused, and why<a class="anchor" aria-label="anchor" href="#what-is-refused-and-why"></a></h2>
 
 
-<ul><li><p><code>HC*</code> for <code>multinom</code>: a multi-equation model has no working
-residuals or hat values, so the HC meat cannot be formed.</p></li>
+<ul><li><p><code>"HC1"</code> to <code>"HC5"</code> for <code>multinom</code>: HC1 scales HC0 by a factor
+defined for a model with one equation, and the others correct each
+residual by its leverage, which is not defined for a model with
+several linear predictors.</p></li>
 <li><p><code>HC*</code> for <code>mlogit</code>: <code><a href="https://zeileis.codeberg.page/sandwich/reference/vcovHC.html" class="external-link">sandwich::vcovHC()</a></code> computes a result for
 it but mis-scales the meat for its per-chooser score structure.</p></li>
 <li><p><code>"CR0"</code>, <code>"CR2"</code>, <code>"CR3"</code>, <code>"bootstrap"</code> and <code>"jackknife"</code>:
-<code>"CR1"</code> is the one robust estimator of <code>multinom</code> and <code>mlogit</code>.</p></li>
+<code>"CR1"</code> is the one cluster-robust estimator of <code>multinom</code> and
+<code>mlogit</code>.</p></li>
 <li><p>Every <code>vcov</code> other than <code>"classical"</code> for <code>mblogit</code>, for which
 sandwich has no estimating functions. <code><a href="https://rdrr.io/pkg/nnet/man/multinom.html" class="external-link">nnet::multinom()</a></code> fits the
-same model and takes <code>"CR1"</code>.</p></li>
+same model and takes <code>"HC0"</code> and <code>"CR1"</code>.</p></li>
 <li><p>An <code>mblogit()</code> fit with random effects or with an estimated
 dispersion (<code>dispersion =</code>), and the conditional logit models of
 <code><a href="https://melff.github.io/mclogit/reference/mclogit.html" class="external-link">mclogit::mclogit()</a></code>.</p></li>
