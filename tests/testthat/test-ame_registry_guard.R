@@ -303,7 +303,12 @@ ag_gam <- function(fit, d, vars) {
 }
 
 ag_fixef_merMod <- function(fit) lme4::fixef(fit)
-ag_vcov_merMod <- function(fit) as.matrix(stats::vcov(fit))
+# lme4's own vcov(), by name: once merDeriv is loaded, dispatch finds its
+# method, which refuses the negative binomial of glmer.nb().
+ag_vcov_merMod <- function(fit) {
+  vc <- utils::getS3method("vcov", "merMod", envir = asNamespace("lme4"))
+  as.matrix(vc(fit))
+}
 ag_fixef_tmb <- function(fit) glmmTMB::fixef(fit)$cond
 ag_vcov_tmb <- function(fit) stats::vcov(fit)$cond
 
