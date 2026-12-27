@@ -79,7 +79,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR0"` is not available for `clm` models.
         i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
+        i This class supports: classical, HC0, CR1.
       Received by 1:
         vcov = "CR0": clm
       ----
@@ -210,7 +210,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR0"` is not available for `multinom` models.
         i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
+        i This class supports: classical, HC0, CR1.
       Received by 1:
         vcov = "CR0": multinom
       ----
@@ -223,7 +223,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR0"` is not available for `polr` models.
         i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
+        i This class supports: classical, HC0, CR1.
       Received by 1:
         vcov = "CR0": polr
       ----
@@ -668,8 +668,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `clm` models.
-        i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
+        i "CR1S" is the scaling of a linear regression. For a model fitted by maximum likelihood, Stata's `vce(cluster)` is "CR1".
+        i This class supports: classical, HC0, CR1.
       Received by 1:
         vcov = "CR1S": clm
       ----
@@ -858,8 +858,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `multinom` models.
-        i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
+        i "CR1S" is the scaling of a linear regression. For a model fitted by maximum likelihood, Stata's `vce(cluster)` is "CR1".
+        i This class supports: classical, HC0, CR1.
       Received by 1:
         vcov = "CR1S": multinom
       ----
@@ -885,8 +885,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `polr` models.
-        i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
+        i "CR1S" is the scaling of a linear regression. For a model fitted by maximum likelihood, Stata's `vce(cluster)` is "CR1".
+        i This class supports: classical, HC0, CR1.
       Received by 1:
         vcov = "CR1S": polr
       ----
@@ -1057,8 +1057,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `clm` models.
-        i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
+        i This estimator corrects each residual by its leverage, which is not defined for a model with several linear predictors.
+        i This class supports: classical, HC0, CR1.
       Received by 1:
         vcov = "CR2": clm
       ----
@@ -1223,8 +1223,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `multinom` models.
-        i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
+        i This estimator corrects each residual by its leverage, which is not defined for a model with several linear predictors.
+        i This class supports: classical, HC0, CR1.
       Received by 1:
         vcov = "CR2": multinom
       ----
@@ -1250,8 +1250,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `polr` models.
-        i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
+        i This estimator corrects each residual by its leverage, which is not defined for a model with several linear predictors.
+        i This class supports: classical, HC0, CR1.
       Received by 1:
         vcov = "CR2": polr
       ----
@@ -1437,8 +1437,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `clm` models.
-        i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
+        i This estimator corrects each residual by its leverage, which is not defined for a model with several linear predictors.
+        i This class supports: classical, HC0, CR1.
       Received by 1:
         vcov = "CR3": clm
       ----
@@ -1603,8 +1603,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `multinom` models.
-        i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
+        i This estimator corrects each residual by its leverage, which is not defined for a model with several linear predictors.
+        i This class supports: classical, HC0, CR1.
       Received by 1:
         vcov = "CR3": multinom
       ----
@@ -1630,8 +1630,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `polr` models.
-        i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
+        i This estimator corrects each residual by its leverage, which is not defined for a model with several linear predictors.
+        i This class supports: classical, HC0, CR1.
       Received by 1:
         vcov = "CR3": polr
       ----
@@ -1812,12 +1812,6 @@
         vcov = "HC0": brglm_mean, brglm_ml
       ----
       error: spicy_unsupported_vcov, spicy_error
-        `vcov = "HC0"` is not available for `clm` models.
-        i This class supports: classical, CR1. See ?table_regression_ordinal.
-      Received by 1:
-        vcov = "HC0": clm
-      ----
-      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `clmm` models.
         i This class supports: classical. See ?table_regression_ordinal.
       Received by 1:
@@ -1994,13 +1988,6 @@
         vcov = "HC0": mmrm, mmrm_empirical
       ----
       error: spicy_unsupported_vcov, spicy_error
-        `vcov = "HC0"` is not available for `multinom` models.
-        i A multi-equation model has no working residuals or hat values, so the HC* meat cannot be formed.
-        i Cluster-robust "CR1" with `cluster` is supported for this class.
-      Received by 1:
-        vcov = "HC0": multinom
-      ----
-      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `nls` models.
         i This class supports: classical. See ?table_regression_nls.
       Received by 1:
@@ -2017,12 +2004,6 @@
         i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression_lm.
       Received by 1:
         vcov = "HC0": ols
-      ----
-      error: spicy_unsupported_vcov, spicy_error
-        `vcov = "HC0"` is not available for `polr` models.
-        i This class supports: classical, CR1. See ?table_regression_ordinal.
-      Received by 1:
-        vcov = "HC0": polr
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `pvgam` models.
@@ -2193,7 +2174,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `clm` models.
-        i This class supports: classical, CR1. See ?table_regression_ordinal.
+        i HC1 scales HC0 by n / (n - k), a factor defined for a model with one equation.
+        i This class supports: classical, HC0, CR1.
       Received by 1:
         vcov = "HC1": clm
       ----
@@ -2375,8 +2357,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `multinom` models.
-        i A multi-equation model has no working residuals or hat values, so the HC* meat cannot be formed.
-        i Cluster-robust "CR1" with `cluster` is supported for this class.
+        i HC1 scales HC0 by n / (n - k), a factor defined for a model with one equation.
+        i This class supports: classical, HC0, CR1.
       Received by 1:
         vcov = "HC1": multinom
       ----
@@ -2400,7 +2382,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `polr` models.
-        i This class supports: classical, CR1. See ?table_regression_ordinal.
+        i HC1 scales HC0 by n / (n - k), a factor defined for a model with one equation.
+        i This class supports: classical, HC0, CR1.
       Received by 1:
         vcov = "HC1": polr
       ----
@@ -2581,7 +2564,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `clm` models.
-        i This class supports: classical, CR1. See ?table_regression_ordinal.
+        i This estimator corrects each residual by its leverage, which is not defined for a model with several linear predictors.
+        i This class supports: classical, HC0, CR1.
       Received by 1:
         vcov = "HC2": clm
       ----
@@ -2763,8 +2747,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `multinom` models.
-        i A multi-equation model has no working residuals or hat values, so the HC* meat cannot be formed.
-        i Cluster-robust "CR1" with `cluster` is supported for this class.
+        i This estimator corrects each residual by its leverage, which is not defined for a model with several linear predictors.
+        i This class supports: classical, HC0, CR1.
       Received by 1:
         vcov = "HC2": multinom
       ----
@@ -2788,7 +2772,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `polr` models.
-        i This class supports: classical, CR1. See ?table_regression_ordinal.
+        i This estimator corrects each residual by its leverage, which is not defined for a model with several linear predictors.
+        i This class supports: classical, HC0, CR1.
       Received by 1:
         vcov = "HC2": polr
       ----
@@ -2976,7 +2961,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `clm` models.
-        i This class supports: classical, CR1. See ?table_regression_ordinal.
+        i This estimator corrects each residual by its leverage, which is not defined for a model with several linear predictors.
+        i This class supports: classical, HC0, CR1.
       Received by 1:
         vcov = "HC3": clm
       ----
@@ -3158,8 +3144,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `multinom` models.
-        i A multi-equation model has no working residuals or hat values, so the HC* meat cannot be formed.
-        i Cluster-robust "CR1" with `cluster` is supported for this class.
+        i This estimator corrects each residual by its leverage, which is not defined for a model with several linear predictors.
+        i This class supports: classical, HC0, CR1.
       Received by 1:
         vcov = "HC3": multinom
       ----
@@ -3183,7 +3169,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `polr` models.
-        i This class supports: classical, CR1. See ?table_regression_ordinal.
+        i This estimator corrects each residual by its leverage, which is not defined for a model with several linear predictors.
+        i This class supports: classical, HC0, CR1.
       Received by 1:
         vcov = "HC3": polr
       ----
@@ -3371,7 +3358,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `clm` models.
-        i This class supports: classical, CR1. See ?table_regression_ordinal.
+        i This estimator corrects each residual by its leverage, which is not defined for a model with several linear predictors.
+        i This class supports: classical, HC0, CR1.
       Received by 1:
         vcov = "HC4": clm
       ----
@@ -3553,8 +3541,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `multinom` models.
-        i A multi-equation model has no working residuals or hat values, so the HC* meat cannot be formed.
-        i Cluster-robust "CR1" with `cluster` is supported for this class.
+        i This estimator corrects each residual by its leverage, which is not defined for a model with several linear predictors.
+        i This class supports: classical, HC0, CR1.
       Received by 1:
         vcov = "HC4": multinom
       ----
@@ -3578,7 +3566,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `polr` models.
-        i This class supports: classical, CR1. See ?table_regression_ordinal.
+        i This estimator corrects each residual by its leverage, which is not defined for a model with several linear predictors.
+        i This class supports: classical, HC0, CR1.
       Received by 1:
         vcov = "HC4": polr
       ----
@@ -3766,7 +3755,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `clm` models.
-        i This class supports: classical, CR1. See ?table_regression_ordinal.
+        i This estimator corrects each residual by its leverage, which is not defined for a model with several linear predictors.
+        i This class supports: classical, HC0, CR1.
       Received by 1:
         vcov = "HC5": clm
       ----
@@ -3948,8 +3938,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `multinom` models.
-        i A multi-equation model has no working residuals or hat values, so the HC* meat cannot be formed.
-        i Cluster-robust "CR1" with `cluster` is supported for this class.
+        i This estimator corrects each residual by its leverage, which is not defined for a model with several linear predictors.
+        i This class supports: classical, HC0, CR1.
       Received by 1:
         vcov = "HC5": multinom
       ----
@@ -3973,7 +3963,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `polr` models.
-        i This class supports: classical, CR1. See ?table_regression_ordinal.
+        i This estimator corrects each residual by its leverage, which is not defined for a model with several linear predictors.
+        i This class supports: classical, HC0, CR1.
       Received by 1:
         vcov = "HC5": polr
       ----
@@ -4161,13 +4152,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `clm` models.
-        i This class supports: classical, CR1. See ?table_regression_ordinal.
+        i This class supports: classical, HC0, CR1. See ?table_regression_ordinal.
       Received by 1:
         vcov = "bootstrap": clm
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `clm` models.
-        i This fit supports: classical. Its class also supports CR1 (classical only with scale or nominal terms). See ?table_regression_ordinal.
+        i This fit supports: classical. Its class also supports HC0, CR1 (classical only with scale or nominal terms). See ?table_regression_ordinal.
       Received by 2:
         vcov = "bootstrap": clm_nominal, clm_scale
       ----
@@ -4369,7 +4360,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `multinom` models.
-        i This class supports: classical, CR1. See ?table_regression_multinomial.
+        i This class supports: classical, HC0, CR1. See ?table_regression_multinomial.
       Received by 1:
         vcov = "bootstrap": multinom
       ----
@@ -4393,7 +4384,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `polr` models.
-        i This class supports: classical, CR1. See ?table_regression_ordinal.
+        i This class supports: classical, HC0, CR1. See ?table_regression_ordinal.
       Received by 1:
         vcov = "bootstrap": polr
       ----
@@ -4558,13 +4549,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `clm` models.
-        i This class supports: classical, CR1. See ?table_regression_ordinal.
+        i This class supports: classical, HC0, CR1. See ?table_regression_ordinal.
       Received by 1:
         vcov = "iid": clm
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `clm` models.
-        i This fit supports: classical. Its class also supports CR1 (classical only with scale or nominal terms). See ?table_regression_ordinal.
+        i This fit supports: classical. Its class also supports HC0, CR1 (classical only with scale or nominal terms). See ?table_regression_ordinal.
       Received by 2:
         vcov = "iid": clm_nominal, clm_scale
       ----
@@ -4774,7 +4765,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `multinom` models.
-        i This class supports: classical, CR1. See ?table_regression_multinomial.
+        i This class supports: classical, HC0, CR1. See ?table_regression_multinomial.
       Received by 1:
         vcov = "iid": multinom
       ----
@@ -4804,7 +4795,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `polr` models.
-        i This class supports: classical, CR1. See ?table_regression_ordinal.
+        i This class supports: classical, HC0, CR1. See ?table_regression_ordinal.
       Received by 1:
         vcov = "iid": polr
       ----
@@ -4960,13 +4951,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `clm` models.
-        i This class supports: classical, CR1. See ?table_regression_ordinal.
+        i This class supports: classical, HC0, CR1. See ?table_regression_ordinal.
       Received by 1:
         vcov = "jackknife": clm
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `clm` models.
-        i This fit supports: classical. Its class also supports CR1 (classical only with scale or nominal terms). See ?table_regression_ordinal.
+        i This fit supports: classical. Its class also supports HC0, CR1 (classical only with scale or nominal terms). See ?table_regression_ordinal.
       Received by 2:
         vcov = "jackknife": clm_nominal, clm_scale
       ----
@@ -5168,7 +5159,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `multinom` models.
-        i This class supports: classical, CR1. See ?table_regression_multinomial.
+        i This class supports: classical, HC0, CR1. See ?table_regression_multinomial.
       Received by 1:
         vcov = "jackknife": multinom
       ----
@@ -5192,7 +5183,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `polr` models.
-        i This class supports: classical, CR1. See ?table_regression_ordinal.
+        i This class supports: classical, HC0, CR1. See ?table_regression_ordinal.
       Received by 1:
         vcov = "jackknife": polr
       ----
@@ -5370,14 +5361,14 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "kenward-roger"` is not available for `clm` models.
         i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
-        i This class supports: classical, CR1. See ?table_regression_ordinal.
+        i This class supports: classical, HC0, CR1. See ?table_regression_ordinal.
       Received by 1:
         vcov = "kenward-roger": clm
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "kenward-roger"` is not available for `clm` models.
         i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
-        i This fit supports: classical. Its class also supports CR1 (classical only with scale or nominal terms). See ?table_regression_ordinal.
+        i This fit supports: classical. Its class also supports HC0, CR1 (classical only with scale or nominal terms). See ?table_regression_ordinal.
       Received by 2:
         vcov = "kenward-roger": clm_nominal, clm_scale
       ----
@@ -5603,7 +5594,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "kenward-roger"` is not available for `multinom` models.
         i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
-        i This class supports: classical, CR1. See ?table_regression_multinomial.
+        i This class supports: classical, HC0, CR1. See ?table_regression_multinomial.
       Received by 1:
         vcov = "kenward-roger": multinom
       ----
@@ -5638,7 +5629,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "kenward-roger"` is not available for `polr` models.
         i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
-        i This class supports: classical, CR1. See ?table_regression_ordinal.
+        i This class supports: classical, HC0, CR1. See ?table_regression_ordinal.
       Received by 1:
         vcov = "kenward-roger": polr
       ----
@@ -5804,13 +5795,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `clm` models.
-        i This class supports: classical, CR1. See ?table_regression_ordinal.
+        i This class supports: classical, HC0, CR1. See ?table_regression_ordinal.
       Received by 1:
         vcov = "ker": clm
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `clm` models.
-        i This fit supports: classical. Its class also supports CR1 (classical only with scale or nominal terms). See ?table_regression_ordinal.
+        i This fit supports: classical. Its class also supports HC0, CR1 (classical only with scale or nominal terms). See ?table_regression_ordinal.
       Received by 2:
         vcov = "ker": clm_nominal, clm_scale
       ----
@@ -6020,7 +6011,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `multinom` models.
-        i This class supports: classical, CR1. See ?table_regression_multinomial.
+        i This class supports: classical, HC0, CR1. See ?table_regression_multinomial.
       Received by 1:
         vcov = "ker": multinom
       ----
@@ -6050,7 +6041,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `polr` models.
-        i This class supports: classical, CR1. See ?table_regression_ordinal.
+        i This class supports: classical, HC0, CR1. See ?table_regression_ordinal.
       Received by 1:
         vcov = "ker": polr
       ----
@@ -6206,13 +6197,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `clm` models.
-        i This class supports: classical, CR1. See ?table_regression_ordinal.
+        i This class supports: classical, HC0, CR1. See ?table_regression_ordinal.
       Received by 1:
         vcov = "nid": clm
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `clm` models.
-        i This fit supports: classical. Its class also supports CR1 (classical only with scale or nominal terms). See ?table_regression_ordinal.
+        i This fit supports: classical. Its class also supports HC0, CR1 (classical only with scale or nominal terms). See ?table_regression_ordinal.
       Received by 2:
         vcov = "nid": clm_nominal, clm_scale
       ----
@@ -6422,7 +6413,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `multinom` models.
-        i This class supports: classical, CR1. See ?table_regression_multinomial.
+        i This class supports: classical, HC0, CR1. See ?table_regression_multinomial.
       Received by 1:
         vcov = "nid": multinom
       ----
@@ -6452,7 +6443,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `polr` models.
-        i This class supports: classical, CR1. See ?table_regression_ordinal.
+        i This class supports: classical, HC0, CR1. See ?table_regression_ordinal.
       Received by 1:
         vcov = "nid": polr
       ----
@@ -6608,13 +6599,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `clm` models.
-        i This class supports: classical, CR1. See ?table_regression_ordinal.
+        i This class supports: classical, HC0, CR1. See ?table_regression_ordinal.
       Received by 1:
         vcov = "rank": clm
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `clm` models.
-        i This fit supports: classical. Its class also supports CR1 (classical only with scale or nominal terms). See ?table_regression_ordinal.
+        i This fit supports: classical. Its class also supports HC0, CR1 (classical only with scale or nominal terms). See ?table_regression_ordinal.
       Received by 2:
         vcov = "rank": clm_nominal, clm_scale
       ----
@@ -6824,7 +6815,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `multinom` models.
-        i This class supports: classical, CR1. See ?table_regression_multinomial.
+        i This class supports: classical, HC0, CR1. See ?table_regression_multinomial.
       Received by 1:
         vcov = "rank": multinom
       ----
@@ -6854,7 +6845,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `polr` models.
-        i This class supports: classical, CR1. See ?table_regression_ordinal.
+        i This class supports: classical, HC0, CR1. See ?table_regression_ordinal.
       Received by 1:
         vcov = "rank": polr
       ----
@@ -7288,13 +7279,13 @@
       ----
       error: spicy_invalid_input, spicy_error
         Unknown `vcov` type(s): "HC9".
-        i Valid types for `clm`: "classical", "CR1".
+        i Valid types for `clm`: "classical", "HC0", "CR1".
       Received by 1:
         vcov = "HC9": clm
       ----
       error: spicy_invalid_input, spicy_error
         Unknown `vcov` type(s): "HC9".
-        i Valid types for `clm`: "classical". Its class also supports CR1 (classical only with scale or nominal terms).
+        i Valid types for `clm`: "classical". Its class also supports HC0, CR1 (classical only with scale or nominal terms).
       Received by 2:
         vcov = "HC9": clm_nominal, clm_scale
       ----
@@ -7512,7 +7503,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Unknown `vcov` type(s): "HC9".
-        i Valid types for `multinom`: "classical", "CR1".
+        i Valid types for `multinom`: "classical", "HC0", "CR1".
       Received by 1:
         vcov = "HC9": multinom
       ----
@@ -7566,7 +7557,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Unknown `vcov` type(s): "HC9".
-        i Valid types for `polr`: "classical", "CR1".
+        i Valid types for `polr`: "classical", "HC0", "CR1".
       Received by 1:
         vcov = "HC9": polr
       ----
@@ -7740,7 +7731,7 @@
       ----
       warning: spicy_ignored_arg, spicy_warning
         Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.
-        i This fit has no cluster-robust `vcov`. Its class supports CR1 (classical only with scale or nominal terms).
+        i This fit has no cluster-robust `vcov`. Its class supports HC0, CR1 (classical only with scale or nominal terms).
       Received by 2:
         cluster with vcov = "classical": clm_nominal, clm_scale
       ----

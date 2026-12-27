@@ -101,11 +101,12 @@
 #'
 #' @section Standard errors, degrees of freedom and intervals:
 #' `r spicy:::.sec_anchor("Standard errors, degrees of freedom and intervals")`
-#' The coefficients are tested by Wald z. Cluster-robust `"CR1"` comes
-#' from [sandwich::vcovCL()]: the CR0 sandwich scaled by
-#' \eqn{G/(G-1)}{G/(G-1)}, `G` the number of clusters. For `multinom` it
-#' needs \pkg{sandwich} >= 3.1-2, which added its `estfun()` method, and
-#' the AME columns follow it. Under `"CR1"`, a nested hierarchy is tested
+#' The coefficients are tested by Wald z. For `multinom`, `"HC0"` is the
+#' sandwich of the scores of the observations, without a small-sample
+#' factor. Cluster-robust `"CR1"` comes from [sandwich::vcovCL()]: the CR0 sandwich scaled by
+#' \eqn{G/(G-1)}{G/(G-1)}, `G` the number of clusters. For `multinom` both
+#' need \pkg{sandwich} >= 3.1-2, which added its `estfun()` method, and
+#' the AME columns follow them. Under `"HC0"` and `"CR1"`, a nested hierarchy is tested
 #' by the Wald chi-square of the added coefficients on the robust matrix.
 #'
 #' @section Fit statistics:
@@ -119,15 +120,18 @@
 #'
 #' @section What is refused, and why:
 #' \itemize{
-#'   \item `HC*` for `multinom`: a multi-equation model has no working
-#'     residuals or hat values, so the HC meat cannot be formed.
+#'   \item `"HC1"` to `"HC5"` for `multinom`: HC1 scales HC0 by a factor
+#'     defined for a model with one equation, and the others correct each
+#'     residual by its leverage, which is not defined for a model with
+#'     several linear predictors.
 #'   \item `HC*` for `mlogit`: [sandwich::vcovHC()] computes a result for
 #'     it but mis-scales the meat for its per-chooser score structure.
 #'   \item `"CR0"`, `"CR2"`, `"CR3"`, `"bootstrap"` and `"jackknife"`:
-#'     `"CR1"` is the one robust estimator of `multinom` and `mlogit`.
+#'     `"CR1"` is the one cluster-robust estimator of `multinom` and
+#'     `mlogit`.
 #'   \item Every `vcov` other than `"classical"` for `mblogit`, for which
 #'     sandwich has no estimating functions. `nnet::multinom()` fits the
-#'     same model and takes `"CR1"`.
+#'     same model and takes `"HC0"` and `"CR1"`.
 #'   \item An `mblogit()` fit with random effects or with an estimated
 #'     dispersion (`dispersion =`), and the conditional logit models of
 #'     `mclogit::mclogit()`.

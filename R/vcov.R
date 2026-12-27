@@ -284,8 +284,8 @@ hatvalues.spicy_ivreg <- function(model, ...) {
         type
       ),
       "x" = paste0(
-        "Its response is a matrix of counts, and the cluster-robust ",
-        "variance needs one category per row."
+        "Its response is a matrix of counts, and the robust variance ",
+        "needs one category per row."
       ),
       "i" = paste0(
         "Refit the model on one row per observation and category of ",
@@ -409,7 +409,9 @@ hatvalues.spicy_ivreg <- function(model, ...) {
     return(invisible(NULL))
   }
   if (
-    startsWith(type, "CR") && .reg_vcov_class(fit) %in% .ZERO_WEIGHT_CR_EXACT
+    (startsWith(type, "CR") &&
+      .reg_vcov_class(fit) %in% .ZERO_WEIGHT_CR_EXACT) ||
+      (identical(type, "HC0") && inherits(fit, c("polr", "multinom")))
   ) {
     return(invisible(NULL))
   }
@@ -757,6 +759,18 @@ compute_model_vcov <- function(
 
   if (startsWith(type, "HC")) {
     .refuse_zero_weights_robust(fit, type)
+    if (inherits(fit, .SCORE_HC0_CLASSES)) {
+      if (!identical(type, "HC0")) {
+        .single_cluster_refuse_vcov(fit, type)
+      }
+      .refuse_cr_multinom_counts(fit, type)
+      # The scores, one per row, and D M D: no matrix of sandwich, whose
+      # bread counts a weighted polr by the sum of its weights.
+      return(tryCatch(
+        .dmd_vcov(fit, .score_rows(fit)),
+        error = function(e) .abort_vcov_failed(type, e, "sandwich::estfun()")
+      ))
+    }
     # mgcv fits: spicy supplies the score, the bread and the hat values
     # (R/vcov_mgcv.R); sandwich's own route is wrong for them.
     hc_fit <- if (inherits(fit, "gam")) .mgcv_sandwich_wrap(fit) else fit
@@ -1717,8 +1731,9 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
 #   * coxph: the Lin-Wei sandwich, CR0. rms fits: rms::robcov(), CR0,
 #     which needs the fit's x = TRUE, y = TRUE.
 #   * survreg, tobit, gam / bam, polr, clm, betareg, mlogit, multinom and
-#     the pscl fits: sandwich::vcovCL(), CR1. No HC*: no hat values (pscl,
-#     multinom), or a meat vcovHC() mis-scales (mlogit: nobs() counts the
+#     the pscl fits: sandwich::vcovCL(), CR1. polr, clm and multinom have HC0
+#     from the same scores. No other HC*: no hat values (pscl, multinom), or
+#     a meat vcovHC() mis-scales (mlogit: nobs() counts the
 #     long-format rows, deflating SEs by ~sqrt(J)). A clm with scale or
 #     nominal terms, and a negative-binomial pscl fit, have no complete
 #     estimating functions.
@@ -2038,6 +2053,31 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
   "hurdle"
 )
 
+# Those that have HC0 too, from the same scores (.score_rows()).
+.SCORE_HC0_CLASSES <- c("polr", "clm", "multinom")
+
+# Why a model fitted by maximum likelihood with several equations or
+# cut-points has no other estimator than HC0 and the plain cluster
+# sandwich; NULL for a value refused for another reason.
+.ml_vcov_reason <- function(type) {
+  if (identical(type, "HC1")) {
+    paste0(
+      "HC1 scales HC0 by n / (n - k), a factor defined for a model with ",
+      "one equation."
+    )
+  } else if (identical(type, "CR1S")) {
+    paste0(
+      "\"CR1S\" is the scaling of a linear regression. For a model fitted by ",
+      "maximum likelihood, Stata's `vce(cluster)` is \"CR1\"."
+    )
+  } else if (type %in% c(paste0("HC", 2:5), "CR2", "CR3")) {
+    paste0(
+      "This estimator corrects each residual by its leverage, which is not ",
+      "defined for a model with several linear predictors."
+    )
+  }
+}
+
 # The rms classes whose cluster-robust matrix is rms::robcov().
 .RMS_CR_CLASSES <- c("ols", "lrm", "cph", "Glm")
 
@@ -2063,11 +2103,15 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
 }
 
 # The refusal of a CR* token other than the one a single-estimator class
-# computes (.single_cluster_token()). Shared by the public gate and the
+# computes (.single_cluster_token()), and of HC1 to HC5 for the
+# .SCORE_HC0_CLASSES. Shared by the public gate and the
 # compute path; `call` is the function the user called, so the error
 # names it.
 .single_cluster_refuse_vcov <- function(fit, type, call = rlang::caller_env()) {
-  why <- if (inherits(fit, .RMS_CR_CLASSES)) {
+  ml <- if (inherits(fit, .SCORE_HC0_CLASSES)) .ml_vcov_reason(type)
+  why <- if (!is.null(ml)) {
+    ml
+  } else if (inherits(fit, .RMS_CR_CLASSES)) {
     paste0(
       "An rms fit has one cluster-robust estimator here: CR0, the sandwich ",
       "without a small-sample factor."
@@ -2413,14 +2457,19 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
     }
     keep <- !zw
   }
-  ef <- if (inherits(fit, "multinom")) {
+  .dmd_cluster_vcov(fit, .score_rows(fit), cluster, keep)
+}
+
+# The scores of a fit, one row per row of the fit, weights and offset
+# counted.
+.score_rows <- function(fit) {
+  if (inherits(fit, "multinom")) {
     .multinom_weighted_estfun(fit)
   } else if (.cumulative_has_offset(fit)) {
     .cumulative_offset_estfun(fit)
   } else {
     sandwich::estfun(fit)
   }
-  .dmd_cluster_vcov(fit, ef, cluster, keep)
 }
 
 # D M D from the scores `ef`, on the rows `keep`.
@@ -2428,12 +2477,18 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
   ef <- ef[keep, , drop = FALSE]
   u <- rowsum(ef, as.character(cluster[keep]), reorder = FALSE)
   g <- nrow(u)
+  g / (g - 1) * .dmd_vcov(fit, u)
+}
+
+# D M D, M the cross-product of `u`: the scores for HC0, their sums by
+# cluster for CR0.
+.dmd_vcov <- function(fit, u) {
   d <- stats::vcov(fit)
-  nm <- colnames(ef)
+  nm <- colnames(u)
   if (!is.null(nm) && all(nm %in% rownames(d))) {
     d <- d[nm, nm, drop = FALSE]
   }
-  d %*% (g / (g - 1) * crossprod(u)) %*% d
+  d %*% crossprod(u) %*% d
 }
 
 # The scores of a polr or a clm with an offset. sandwich's estfun() methods

@@ -163,7 +163,7 @@ test_that("a cluster-robust variance needs the design matrix, with or without th
   expect_s3_class(err, "spicy_unsupported")
   expect_match(
     conditionMessage(err),
-    "The cluster-robust variance is built on a design matrix",
+    "The robust variance is built on a design matrix",
     fixed = TRUE
   )
   expect_match(conditionMessage(err), "contrasts(data$f) <-", fixed = TRUE)

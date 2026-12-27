@@ -11,8 +11,8 @@ nl_refused <- list(
   glmmTMB_reml = c("CR0", "CR1"),
   glmmTMB_ordinal = c("CR0", "CR1"),
   lme_contrasts = c("CR0", "CR1", "CR2", "CR3"),
-  clm_scale = "CR1",
-  clm_nominal = "CR1",
+  clm_scale = c("HC0", "CR1"),
+  clm_nominal = c("HC0", "CR1"),
   zeroinfl_negbin = "CR1",
   hurdle_negbin = "CR1",
   cph = "CR0",
@@ -28,10 +28,11 @@ nl_refused <- list(
   plm_weighted = c("CR0", "CR1", "CR2", "CR3")
 )
 
-# One robust value per family keeps the sweep short: HC1 and HC3 stand for
-# HC0 to HC5, which share their template, and CR1 and CR2 for CR0 to CR3.
+# Few robust values keep the sweep short: HC0, which some classes take
+# alone, HC1 and HC3 stand for HC0 to HC5, which share their template, and CR1 and CR2 for CR0 to CR3.
 nl_modes <- c(
   "classical",
+  "HC0",
   "HC1",
   "HC3",
   "CR1",

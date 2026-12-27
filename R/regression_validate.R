@@ -1861,12 +1861,15 @@ validate_vcov_arg <- function(vcov, models, call = rlang::caller_env()) {
       }
       # A class that computes one cluster estimator (CR1 for the
       # sandwich::vcovCL() classes, CR0 for coxph and the rms fits) refuses
-      # any other CR* token with that reason, before the glm "CR1S" branch
+      # any other CR* token with that reason (polr, clm and multinom any HC*
+      # but HC0 too), before the glm "CR1S" branch
       # below, which a gam or an rms Glm (they inherit "glm") would reach
       # with advice that does not apply to them.
       one_token <- .single_cluster_token(models[[i]])
       if (
-        startsWith(vt, "CR") &&
+        (startsWith(vt, "CR") ||
+          (startsWith(vt, "HC") &&
+            inherits(models[[i]], .SCORE_HC0_CLASSES))) &&
           !is.null(one_token) &&
           one_token %in% supported
       ) {
@@ -1942,25 +1945,9 @@ validate_vcov_arg <- function(vcov, models, call = rlang::caller_env()) {
       if (.pscl_is_negbin(models[[i]]) && grepl("^(HC|CR)", vt)) {
         .pscl_negbin_refuse_vcov(models[[i]], vt, call = call)
       }
-      # multinom / mlogit HC*: name the reason instead of a bare
-      # supported-types list -- the refusal is statistical, not a
-      # not-yet-wired gap.
-      if (
-        inherits(models[[i]], c("multinom", "mlogit")) &&
-          grepl("^HC", vt)
-      ) {
-        why_hc <- if (inherits(models[[i]], "multinom")) {
-          paste0(
-            "A multi-equation model has no working residuals or ",
-            "hat values, so the HC* meat cannot be formed."
-          )
-        } else {
-          paste0(
-            "sandwich::vcovHC() computes a result for mlogit but ",
-            "silently mis-scales the meat for its per-chooser ",
-            "score structure."
-          )
-        }
+      # mlogit HC*: name the reason instead of a bare supported-types
+      # list -- the refusal is statistical, not a not-yet-wired gap.
+      if (inherits(models[[i]], "mlogit") && grepl("^HC", vt)) {
         spicy_abort(
           c(
             sprintf(
@@ -1968,7 +1955,11 @@ validate_vcov_arg <- function(vcov, models, call = rlang::caller_env()) {
               vt,
               .fit_class(models[[i]])
             ),
-            "i" = why_hc,
+            "i" = paste0(
+              "sandwich::vcovHC() computes a result for mlogit but ",
+              "silently mis-scales the meat for its per-chooser ",
+              "score structure."
+            ),
             "i" = paste0(
               "Cluster-robust \"CR1\" with `cluster` is ",
               "supported for this class."

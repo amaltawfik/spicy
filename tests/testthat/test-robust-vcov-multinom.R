@@ -1,7 +1,6 @@
 # Cluster-robust SEs for nnet::multinom via sandwich::vcovCL (Wald z),
-# unlocked by sandwich 3.1-2's estfun.multinom(). HC* stays refused: a
-# multi-equation model has no working residuals or hatvalues, so
-# sandwich::meatHC() cannot be formed. Oracle: sandwich::vcovCL to
+# unlocked by sandwich 3.1-2's estfun.multinom(). HC1 to HC5 stay refused
+# (HC0: test-robust_vcov_hc0.R). Oracle: sandwich::vcovCL to
 # machine precision, plus cross-package triangulation against
 # mlogit::mlogit on identical data (dev/multinom_robust_vcov_spec.md:
 # coefficients and cluster SEs agree to ~4 decimals).
@@ -162,10 +161,11 @@ test_that("multinom HC* and resamplers are refused; bad cluster length errors", 
     table_regression(m, vcov = "bootstrap", output = "data.frame"),
     class = "spicy_unsupported_vcov"
   )
-  # Direct frame call: same classed refusal, multi-equation rationale.
+  # Direct frame call: same classed refusal, same reason.
   expect_error(
     as_regression_frame(m, vcov = "HC1"),
-    "no working residuals",
+    "HC1 scales HC0 by n / (n - k)",
+    fixed = TRUE,
     class = "spicy_unsupported_vcov"
   )
   # Cluster length is one entry per OBSERVATION.

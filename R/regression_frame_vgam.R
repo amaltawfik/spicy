@@ -1339,21 +1339,8 @@ get_predict.spicy_vglm_ame <- function(model, newdata, type = "response", ...) {
       "not sum to 0 at its estimates. `mgcv::gam()` fits such smooths and ",
       "has \"CR1\"."
     )
-  } else if (identical(vt, "HC1")) {
-    paste0(
-      "HC1 scales HC0 by n / (n - k), a factor defined for a model with ",
-      "one equation."
-    )
-  } else if (identical(vt, "CR1S")) {
-    paste0(
-      "\"CR1S\" is the scaling of a linear regression. For a model fitted by ",
-      "maximum likelihood, Stata's `vce(cluster)` is \"CR1\"."
-    )
   } else {
-    paste0(
-      "This estimator corrects each residual by its leverage, which is not ",
-      "defined for a model with several linear predictors."
-    )
+    .ml_vcov_reason(vt)
   }
   spicy_abort(
     c(

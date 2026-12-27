@@ -479,7 +479,7 @@ robust variance, the AME, `standardized`, `nested = TRUE` and
 `exponentiate`.
 
 The same contract applies inside a family. A request a class cannot
-honor, such as `HC*` for `multinom`, AME for `mlogit`, `exponentiate`
+honor, such as `HC3` for `multinom`, AME for `mlogit`, `exponentiate`
 on a probit link or `p_adjust` on a Bayesian table, is refused with
 the reason and the supported alternative.
 

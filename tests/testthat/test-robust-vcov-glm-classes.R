@@ -145,7 +145,7 @@ test_that("polr and clm refuse HC* and the resamplers with spicy_unsupported_vco
   skip_if_not_installed("ordinal")
   mc <- ordinal::clm(y ~ x1, data = d)
   expect_error(
-    table_regression(mc, vcov = "HC0", output = "data.frame"),
+    table_regression(mc, vcov = "HC1", output = "data.frame"),
     class = "spicy_unsupported_vcov"
   )
   expect_error(
@@ -204,7 +204,7 @@ test_that("clm with scale/nominal component refuses CR* cleanly", {
 
   expect_identical(spicy:::.robust_vcov_support(m_scale), "classical")
   expect_identical(spicy:::.robust_vcov_support(m_nom), "classical")
-  expect_identical(spicy:::.robust_vcov_support(m_plain), c("classical", "CR1"))
+  expect_identical(spicy:::.robust_vcov_support(m_plain), c("classical", "HC0", "CR1"))
 
   expect_error(
     table_regression(
@@ -411,7 +411,7 @@ test_that("multinom CR1 computes identically for all three cluster forms", {
     expect_true(all(vc_key %in% names(orc)))
     expect_equal(unname(bb$std.error), unname(orc[vc_key]), tolerance = 1e-8)
   }
-  # HC* stays refused (no working residuals for a multi-equation model).
+  # HC3 stays refused (no leverage for several linear predictors).
   expect_error(
     table_regression(fit, vcov = "HC3"),
     class = "spicy_unsupported_vcov"
@@ -869,7 +869,7 @@ test_that("structure-aware refusal messages: clm scale/nominal, multinom/mlogit 
     output = "data.frame"
   )
   expect_s3_class(out, "data.frame")
-  # multinom HC*: the reason is named (no working residuals).
+  # multinom HC3: the reason is named.
   f_mn <- nnet::multinom(
     employment_status ~ age,
     data = sochealth,
@@ -879,7 +879,7 @@ test_that("structure-aware refusal messages: clm scale/nominal, multinom/mlogit 
     table_regression(f_mn, vcov = "HC3"),
     class = "spicy_unsupported_vcov"
   )
-  expect_match(conditionMessage(err2), "working residuals", fixed = TRUE)
+  expect_match(conditionMessage(err2), "by its leverage", fixed = TRUE)
 })
 
 test_that("CR1S reproduces Stata regress vce(cluster): vcovCL(HC1) SE + t(G-1)", {

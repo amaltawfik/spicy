@@ -53,33 +53,8 @@ as_regression_frame.multinom <- function(
   .refuse_multinom_summ(fit)
   .refuse_multinom_design(fit, vcov)
 
-  # HC* is undefined for multinom: a multi-equation model has no
-  # working residuals or hatvalues, so sandwich::meatHC() errors
-  # ("cannot match dimension of model.matrix and estfun"). The
-  # orchestrator gate already refuses HC*; guard here too so a direct
-  # frame call gets the same classed refusal instead of the raw
-  # sandwich error.
-  if (startsWith(vcov %||% "model", "HC")) {
-    spicy_abort(
-      c(
-        sprintf(
-          "`vcov = \"%s\"` is not available for `multinom` models.",
-          vcov
-        ),
-        "i" = paste0(
-          "A multi-equation model has no working residuals ",
-          "or hat values, so `sandwich::vcovHC()` is not ",
-          "defined for it. Use the cluster-robust ",
-          "`vcov = \"CR1\"` with `cluster`, or the ",
-          "model-based default."
-        )
-      ),
-      class = "spicy_unsupported_vcov"
-    )
-  }
-
   coefs <- .multinom_coefs(fit, ci_level = ci_level)
-  # CR* -> sandwich::vcovCL cluster sandwich (Wald z), unlocked by
+  # HC0 -> the scores (.score_rows()); CR1 -> sandwich::vcovCL cluster sandwich (Wald z), unlocked by
   # sandwich 3.1-2's estfun.multinom(); a no-op for the default.
   # The robust matrix is keyed "<outcome>:<term>" for a >= 3-category
   # response, but PLAIN "<term>" for a binary one (nnet collapses
@@ -686,7 +661,7 @@ as_regression_frame.multinom <- function(
         "This `multinom` fit uses other contrasts than the session default.",
         "x" = if (robust) {
           paste0(
-            "The cluster-robust variance is built on a design matrix ",
+            "The robust variance is built on a design matrix ",
             "rebuilt with the default contrasts: it would not match the ",
             "coefficients."
           )

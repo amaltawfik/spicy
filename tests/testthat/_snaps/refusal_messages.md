@@ -3714,7 +3714,7 @@
       error: spicy_invalid_input, spicy_error
         `ci_method = "profile"` is not available for `multinom` fits.
         x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "CR1".
+        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "HC0" or "CR1".
       Received by 1:
         ci_method = "profile": multinom
       ----

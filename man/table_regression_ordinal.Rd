@@ -72,8 +72,8 @@ The arguments shared with other classes take these values for ordinal
 models:
 \describe{
 \item{\code{vcov}, \code{cluster}}{\itemize{
-\item \code{polr}: \code{"classical"}, \code{"CR1"}.
-\item \code{clm}: \code{"classical"}, \code{"CR1"}; \code{"classical"} only with scale or nominal terms.
+\item \code{polr}: \code{"classical"}, \code{"HC0"}, \code{"CR1"}.
+\item \code{clm}: \code{"classical"}, \code{"HC0"}, \code{"CR1"}; \code{"classical"} only with scale or nominal terms.
 \item \code{clmm}: \code{"classical"} only.
 }
 See
@@ -144,8 +144,8 @@ The values for \code{glmmTMB} fits with the ordinal family are on
 \section{Engines}{
 \tabular{llllll}{
    Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
-   \code{polr} \tab \code{MASS::polr()} \tab per category \tab OR (logit) \tab Thresholds \tab classical, CR1 \cr
-   \code{clm} \tab \code{ordinal::clm()} \tab per category \tab OR (logit) \tab Thresholds; Non-proportional effects (nominal =); Scale effects (scale =) \tab classical, CR1 (classical only with scale or nominal terms) \cr
+   \code{polr} \tab \code{MASS::polr()} \tab per category \tab OR (logit) \tab Thresholds \tab classical, HC0, CR1 \cr
+   \code{clm} \tab \code{ordinal::clm()} \tab per category \tab OR (logit) \tab Thresholds; Non-proportional effects (nominal =); Scale effects (scale =) \tab classical, HC0, CR1 (classical only with scale or nominal terms) \cr
    \code{clmm} \tab \code{ordinal::clmm()} \tab no \tab OR (logit) \tab Thresholds; Random effects \tab classical \cr
 }
 
@@ -198,19 +198,21 @@ in \code{\link[=table_regression]{table_regression()}}.
 \section{Standard errors, degrees of freedom and intervals}{
 
 \if{html}{\out{<a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>}}
-The coefficients and thresholds are tested by Wald z. Cluster-robust
-variance is \code{"CR1"}, from \code{\link[sandwich:vcovCL]{sandwich::vcovCL()}}: the CR0 sandwich scaled
-by \eqn{G/(G-1)}{G/(G-1)}, \code{G} the number of clusters, the one cluster
+The coefficients and thresholds are tested by Wald z. \code{"HC0"} is the
+sandwich of the scores of the observations, without a small-sample
+factor. Cluster-robust variance is \code{"CR1"}, from
+\code{\link[sandwich:vcovCL]{sandwich::vcovCL()}}: the CR0 sandwich scaled by
+\eqn{G/(G-1)}{G/(G-1)}, \code{G} the number of clusters, the one cluster
 estimator of these classes; \code{"CR0"}, \code{"CR2"} and \code{"CR3"} are refused
 rather than mapped. The thresholds take their uncertainty from the same
-clustered matrix. A \code{clm} fit with a scale or nominal component has no
+matrix. A \code{clm} fit with a scale or nominal component has no
 estimating functions in \code{ordinal} for those parts, so no sandwich can be
 built for it.
 
 Hierarchical comparison (\code{nested = TRUE}). Nested \code{polr} or \code{clm} fits
 are compared by likelihood-ratio test, \code{c("lrt_change", "p_change")};
-under \code{"CR1"} the change test is the Wald chi-square of the added
-coefficients on the robust matrix. See
+under \code{"HC0"} and \code{"CR1"} the change test is the Wald chi-square of the
+added coefficients on the robust matrix. See
 \ifelse{html}{\out{<a href="table_regression.html#sec-hierarchical-nested-model-comparison">Hierarchical (nested) model comparison</a>}}{\emph{Hierarchical (nested) model comparison}}
 in \code{\link[=table_regression]{table_regression()}}.
 }
@@ -242,9 +244,11 @@ the note refits its null model with the link actually fitted.
 \section{What is refused, and why}{
 
 \itemize{
-\item \verb{HC*}, \code{"bootstrap"}, \code{"jackknife"}, and the \verb{CR*} tokens
-other than \code{"CR1"}: \code{"CR1"} is the one robust estimator of these
-classes.
+\item \code{"HC1"} to \code{"HC5"}, \code{"CR2"} and \code{"CR3"}: HC1 scales HC0 by a
+factor defined for a model with one equation, and the others correct
+each residual by its leverage, which is not defined for a model with
+several linear predictors.
+\item \code{"CR0"}, \code{"CR1S"}, \code{"bootstrap"} and \code{"jackknife"}.
 \item A robust \code{vcov} for a \code{clm} fit with a scale or nominal
 component, and for the cumulative-link mixed models.
 \item \code{exponentiate = TRUE} under a link whose exponential is not a

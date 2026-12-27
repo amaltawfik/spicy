@@ -39,11 +39,11 @@ vc_refused <- list(
     why = "clubSandwich rebuilds the design with the session contrasts"
   ),
   clm_scale = list(
-    vcov = "CR1",
+    vcov = c("HC0", "CR1"),
     why = "ordinal has no estimating functions for the scale part"
   ),
   clm_nominal = list(
-    vcov = "CR1",
+    vcov = c("HC0", "CR1"),
     why = "ordinal has no estimating functions for the nominal part"
   ),
   zeroinfl_negbin = list(

@@ -133,19 +133,21 @@
 #'
 #' @section Standard errors, degrees of freedom and intervals:
 #' `r spicy:::.sec_anchor("Standard errors, degrees of freedom and intervals")`
-#' The coefficients and thresholds are tested by Wald z. Cluster-robust
-#' variance is `"CR1"`, from [sandwich::vcovCL()]: the CR0 sandwich scaled
-#' by \eqn{G/(G-1)}{G/(G-1)}, `G` the number of clusters, the one cluster
+#' The coefficients and thresholds are tested by Wald z. `"HC0"` is the
+#' sandwich of the scores of the observations, without a small-sample
+#' factor. Cluster-robust variance is `"CR1"`, from
+#' [sandwich::vcovCL()]: the CR0 sandwich scaled by
+#' \eqn{G/(G-1)}{G/(G-1)}, `G` the number of clusters, the one cluster
 #' estimator of these classes; `"CR0"`, `"CR2"` and `"CR3"` are refused
 #' rather than mapped. The thresholds take their uncertainty from the same
-#' clustered matrix. A `clm` fit with a scale or nominal component has no
+#' matrix. A `clm` fit with a scale or nominal component has no
 #' estimating functions in `ordinal` for those parts, so no sandwich can be
 #' built for it.
 #'
 #' Hierarchical comparison (`nested = TRUE`). Nested `polr` or `clm` fits
 #' are compared by likelihood-ratio test, `c("lrt_change", "p_change")`;
-#' under `"CR1"` the change test is the Wald chi-square of the added
-#' coefficients on the robust matrix. See
+#' under `"HC0"` and `"CR1"` the change test is the Wald chi-square of the
+#' added coefficients on the robust matrix. See
 #' `r spicy:::.sec_link("Hierarchical (nested) model comparison", "table_regression")`
 #' in [table_regression()].
 #'
@@ -171,9 +173,11 @@
 #'
 #' @section What is refused, and why:
 #' \itemize{
-#'   \item `HC*`, `"bootstrap"`, `"jackknife"`, and the `CR*` tokens
-#'     other than `"CR1"`: `"CR1"` is the one robust estimator of these
-#'     classes.
+#'   \item `"HC1"` to `"HC5"`, `"CR2"` and `"CR3"`: HC1 scales HC0 by a
+#'     factor defined for a model with one equation, and the others correct
+#'     each residual by its leverage, which is not defined for a model with
+#'     several linear predictors.
+#'   \item `"CR0"`, `"CR1S"`, `"bootstrap"` and `"jackknife"`.
 #'   \item A robust `vcov` for a `clm` fit with a scale or nominal
 #'     component, and for the cumulative-link mixed models.
 #'   \item `exponentiate = TRUE` under a link whose exponential is not a

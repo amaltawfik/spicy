@@ -53,7 +53,7 @@ described below and add the *Random effects* block of [*Mixed-effects
 regression tables*](table-regression-mixed.html). They take the
 model-based variance only, without average marginal effects:
 `vcov = "CR0"` or `"CR1"` and the AME columns are refused for both, so the
-[cluster-robust](#cluster-robust-standard-errors) and
+[cluster-robust](#robust-and-cluster-robust-standard-errors) and
 [marginal-effects](#average-marginal-effects-a-probability-matrix)
 sections below apply to `polr` and
 `clm`.
@@ -248,9 +248,10 @@ single-outcome model (binary `glm`, `lm`, mixed) the AME stays a single
 column: the per-category matrix appears only when the response has
 more than two categories.
 
-## Cluster-robust standard errors
+## Robust and cluster-robust standard errors
 
-The `polr` and `clm` fits accept one cluster-robust estimator,
+`vcov = "HC0"` is the sandwich of the scores of the observations, without
+a small-sample factor. The `polr` and `clm` fits accept one cluster-robust estimator,
 `vcov = "CR1"`, computed by `sandwich::vcovCL()`: the CR0 sandwich
 scaled by G/(G − 1) for G clusters. The CR2 / CR3 small-sample
 bias-reduction adjustments are defined for (generalized) linear
@@ -272,10 +273,10 @@ The clustering is applied *consistently*: the `Thresholds` rows and
 the AME columns are reweighted from the same `vcovCL` matrix as the
 slopes, so no row of the table quietly keeps model-based standard
 errors under a cluster-robust footer.
-Heteroskedasticity-consistent (`HC*`) estimators are refused:
-`HC2` / `HC3` need hat values that an ordinal MLE does not have, and
-the plain `HC0`-type sandwich is deliberately not offered without
-clustering. The `bootstrap` / `jackknife` resamplers are not yet
+`"HC1"` to `"HC5"` are refused: HC1 scales HC0 by a factor defined for a
+model with one equation, and the others correct each residual by its
+leverage, which is not defined for a model with several linear
+predictors. The `bootstrap` / `jackknife` resamplers are not yet
 wired for ordinal fits. Both refusals raise a clear
 `spicy_unsupported_vcov` error rather than a silent fallback.
 
