@@ -127,7 +127,19 @@
 # The names of the observations of leverage 1 of a fit, none for a class
 # without hatvalues(), and the sentence that gives them.
 .leverage_one <- function(fit) {
-  h <- tryCatch(stats::hatvalues(fit), error = function(e) NULL) # nocov
+  h <- tryCatch(
+    if (inherits(fit, "ivreg")) {
+      # Those of the second stage. AER's hatvalues() gives others, and 1
+      # to every row when a coefficient is aliased.
+      X <- stats::model.matrix(fit, component = "projected")
+      q <- qr(X)
+      Q <- qr.Q(q)[, seq_len(q$rank), drop = FALSE]
+      stats::setNames(rowSums(Q^2), rownames(X))
+    } else {
+      stats::hatvalues(fit)
+    },
+    error = function(e) NULL # nocov
+  )
   one <- which(h > 1 - 1e-8)
   names(one) %||% as.character(one)
 }
@@ -743,6 +755,8 @@ compute_model_vcov <- function(
     one <- if (length(held)) .leverage_one(fit)
     if (length(one) > 0L) {
       .warn_leverage_one_small(one, type)
+    }
+    if (length(one) > 0L || inherits(fit, "ivreg")) {
       held <- list()
     }
     for (w in held) {
@@ -1625,9 +1639,12 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
 #   * lm alone takes "CR1S", Stata's `regress, vce(cluster)` (CR1S
 #     scaling, t(G-1)): Stata's ML commands scale by G/(G-1) and report z,
 #     so a glm "CR1S" would carry a false Stata label.
-#   * ivreg takes what two engines agree on with estimatr::iv_robust():
-#     HC0 / HC1 and CR0-CR3 / CR1S. HC2-HC5 hang on a leverage 2SLS does
-#     not define uniquely, and the resamplers refit an lm.
+#   * ivreg takes what every engine agrees on: HC0 / HC1 and CR0-CR3 /
+#     CR1S. HC2-HC5 hang on a leverage 2SLS does not define uniquely:
+#     ivreg and estimatr give the same HC2 and HC3, AER others, and the
+#     matrix of either fit follows the package loaded last. The resamplers
+#     refit an lm. rivreg: none, sandwich's scores leave its robustness
+#     weights out.
 #   * lmer and lme: clubSandwich CR*, with Satterthwaite df; lmer also the
 #     Kenward-Roger variance (R/vcov_kenward_roger.R). glmer: none,
 #     clubSandwich has no vcovCR method for glmerMod. glmmTMB: CR0 from its

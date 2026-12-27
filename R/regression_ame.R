@@ -2499,7 +2499,12 @@ extract_ame_glm <- function(
         # predict() of a weighted lmrob without data returns the fitted
         # values times sqrt(weights), read off its weighted QR
         # (robustbase 0.99-7); fitted() holds the predictions.
-        if (inherits(model, c("mmrm", "lmrob"))) {
+        # The fitted values of an ivreg::ivreg() fit, which AER's
+        # predict() returns without data, hold its `offset`; predict() on
+        # data never does.
+        if (inherits(model, "ivreg") && .is_ivreg_pkg_fit(model)) {
+          model$fitted.values - (model$offset %||% 0)
+        } else if (inherits(model, c("mmrm", "lmrob"))) {
           stats::fitted(model)
         } else if (is.null(type)) {
           stats::predict(model)

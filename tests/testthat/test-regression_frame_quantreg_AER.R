@@ -443,12 +443,25 @@ test_that("ivreg and tobit AME match marginaleffects::avg_slopes", {
   }
 })
 
-test_that("a fit of ivreg::ivreg() does not need AER", {
+test_that("a fit of ivreg::ivreg() needs ivreg, a fit of AER::ivreg() AER", {
   skip_on_cran()
   skip_if_not_installed("AER")
-  fit <- AER::ivreg(mpg ~ wt | hp, data = mtcars)
-  local_mocked_bindings(spicy_pkg_available = function(pkg) pkg != "AER")
-  expect_error(table_regression(fit), class = "spicy_missing_pkg")
-  local_mocked_bindings(spicy_ns_loaded = function(pkg) pkg == "ivreg")
-  expect_no_error(table_regression(fit))
+  skip_if_not_installed("ivreg")
+  fits <- list(
+    AER = AER::ivreg(mpg ~ wt | hp, data = mtcars),
+    ivreg = ivreg::ivreg(mpg ~ wt | hp, data = mtcars)
+  )
+  for (own in names(fits)) {
+    local_mocked_bindings(spicy_pkg_available = function(pkg) pkg != own)
+    e <- expect_error(
+      table_regression(fits[[own]]),
+      class = "spicy_missing_pkg"
+    )
+    expect_match(
+      conditionMessage(e),
+      sprintf("requires the '%s' package", own),
+      fixed = TRUE
+    )
+    expect_no_error(table_regression(fits[[setdiff(names(fits), own)]]))
+  }
 })

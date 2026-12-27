@@ -4,9 +4,10 @@
 # Three model classes:
 #   * rq    -- quantreg::rq() single-quantile quantile regression.
 #              (Multi-tau "rqs" returns matrix coefs; deferred.)
-#   * ivreg -- AER::ivreg() 2SLS instrumental variables. Distinct from
-#              estimatr::iv_robust (Phase 6a) -- AER's variant is the
-#              classical econometrics IV.
+#   * ivreg -- ivreg::ivreg() and AER::ivreg(), the older version of it:
+#              2SLS instrumental variables. Distinct from
+#              estimatr::iv_robust (Phase 6a). The "rivreg" fits of
+#              ivreg::ivreg(method = "M" / "MM") come here too.
 #   * tobit -- AER::tobit() censored regression. Inherits from survreg
 #              but needs an override so the title says "Tobit" instead
 #              of "Weibull AFT" and the censoring fields surface.
@@ -437,10 +438,11 @@ as_regression_frame.rq <- function(
 
 
 # ============================================================================
-# AER::ivreg
+# ivreg::ivreg, AER::ivreg
 # ============================================================================
 
-#' `as_regression_frame()` method for `ivreg` fits (AER::ivreg()).
+#' `as_regression_frame()` method for `ivreg` fits (ivreg::ivreg(),
+#' AER::ivreg()).
 #'
 #' @keywords internal
 #' @noRd
@@ -457,8 +459,9 @@ as_regression_frame.ivreg <- function(
   model_id = "M1",
   ...
 ) {
-  # ivreg::ivreg() gives the same class: its own package has the methods.
-  if (!spicy_ns_loaded("ivreg")) {
+  if (.is_ivreg_pkg_fit(fit)) {
+    .spicy_require("ivreg", "An `ivreg::ivreg()` fit")
+  } else {
     .check_AER_available()
   }
 
@@ -500,29 +503,25 @@ as_regression_frame.ivreg <- function(
 }
 
 
-.ivreg_coefs <- function(fit, ci_level) {
-  cf <- stats::coef(fit)
-  V <- as.matrix(stats::vcov(fit))
-  est <- unname(cf)
-  se <- sqrt(diag(V))
-  nm <- names(cf)
+# AER and ivreg give their fits the same class, and each registers its
+# methods over those of the other: the package that fitted is read from
+# the components, which AER's fits do not have.
+.is_ivreg_pkg_fit <- function(fit) {
+  "residuals1" %in% names(fit)
+}
 
-  sm <- summary(fit)$coefficients
-  if (!is.null(sm) && all(c("t value", "Pr(>|t|)") %in% colnames(sm))) {
-    stat <- unname(sm[nm, "t value"])
-    p_value <- unname(sm[nm, "Pr(>|t|)"])
-  } else {
-    stat <- est / se # nocov
-    p_value <- 2 * stats::pnorm(-abs(stat)) # nocov
-  }
-  dfr <- tryCatch(stats::df.residual(fit), error = function(e) Inf)
-  # nocov start: defensive; df.residual(ivreg) always returns a finite
-  # n - p for a valid 2SLS fit, so this NULL/non-finite fallback is dead
-  # for real fits (only the errored tryCatch above could yield Inf).
-  if (is.null(dfr) || !is.finite(dfr)) {
-    dfr <- Inf
-  }
-  # nocov end
+
+.ivreg_coefs <- function(fit, ci_level) {
+  # vcov() and summary() of the fit, from its components: those methods
+  # are the ones of the package loaded last, and AER's leave out an
+  # aliased coefficient, which is NA here.
+  cf <- fit$coefficients
+  est <- unname(cf)
+  nm <- names(cf)
+  se <- unname((fit$sigma * sqrt(diag(as.matrix(fit$cov.unscaled))))[nm])
+  dfr <- fit$df.residual
+  stat <- est / se
+  p_value <- 2 * stats::pt(-abs(stat), dfr)
   df <- rep(as.numeric(dfr), length(est))
   t_crit <- stats::qt(0.5 + ci_level / 2, df = dfr)
   ci_lower <- est - t_crit * se
@@ -590,7 +589,8 @@ as_regression_frame.ivreg <- function(
     ci_method <- "wald"
   }
 
-  sm <- summary(fit)
+  # Without the diagnostic tests, which the table does not show.
+  sm <- summary(fit, diagnostics = FALSE)
   adj_r2 <- as.numeric(sm$adj.r.squared %||% NA_real_)
   # summary.ivreg() takes n = NROW(residuals), the rows of prior weight 0
   # included; nobs() and df.residual leave them out. The adjusted R^2 is
