@@ -126,7 +126,9 @@
 #' `tobit()`, whose likelihood depends on the unit of the outcome. A
 #' `vgam()` fit with smooth terms has neither AIC nor BIC: VGAM counts every
 #' coefficient of the basis as a parameter, not the effective degrees of
-#' freedom. See [table_regression_tokens].
+#' freedom. A `dirichlet()` fit has no log-likelihood, AIC, BIC or
+#' likelihood-ratio test: the log-likelihood VGAM returns for this family is
+#' wrong. See [table_regression_tokens].
 #'
 #' @section What is refused, and why:
 #' \itemize{

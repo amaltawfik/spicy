@@ -142,10 +142,16 @@ deviance.spicy_vglm <- function(object, ...) {
 # AIC() and BIC() of this object are those of VGAM. A family without a
 # log-likelihood has none. With penalized smooths VGAM counts every
 # coefficient of the basis as a parameter, whatever the penalty leaves of
-# it: no number of parameters, no information criterion.
+# it: no number of parameters, no information criterion. That of dirichlet()
+# adds lgamma(sum of the shapes) once per column of the response, not once
+# per row (VGAM 1.1-15): it is read as absent.
 #' @exportS3Method stats::logLik
 logLik.spicy_vglm <- function(object, ...) {
-  ll <- if (length(body(object$s4@family@loglikelihood)) > 1L) {
+  family <- object$s4@family
+  ll <- if (
+    length(body(family@loglikelihood)) > 1L &&
+      family@vfamily[1L] != "dirichlet"
+  ) {
     tryCatch(as.numeric(VGAM::logLik(object$s4)), error = function(e) NULL)
   }
   structure(
@@ -530,7 +536,7 @@ as_regression_frame.pvgam <- as_regression_frame.vglm
     )
   }
   if (is.na(stats::logLik(fit))) {
-    fail("Its family has no log-likelihood in VGAM.")
+    fail("VGAM has no usable log-likelihood for its family.")
   }
   tryCatch(
     suppressWarnings(as.matrix(

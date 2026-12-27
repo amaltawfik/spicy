@@ -953,7 +953,7 @@ test_that("profile intervals are those of confint() on the glm()", {
   )
   expect_error(
     table_regression(vg_fit("amlpoisson", pois ~ x), ci_method = "profile"),
-    "Its family has no log-likelihood in VGAM.",
+    "VGAM has no usable log-likelihood for its family.",
     fixed = TRUE,
     class = "spicy_unsupported"
   )
@@ -1268,4 +1268,58 @@ test_that("a level under a linear predictor takes the French colon", {
   expect_true(any(grepl("g\u00a0: a]", vg_stub(tbl), fixed = TRUE)))
   tbl <- table_regression(fit, reference_style = "footer")
   expect_match(vg_note(tbl), "mean : g : a", fixed = TRUE)
+})
+
+test_that("a dirichlet fit shows no statistic of VGAM's log-likelihood", {
+  skip_on_cran()
+  skip_if_not_installed("VGAM")
+  set.seed(1)
+  d <- data.frame(x = rnorm(300), z = rnorm(300))
+  shapes <- exp(cbind(1, 2 + 0.3 * d$x, 3 + 0.6 * d$x))
+  g <- matrix(rgamma(900, shapes), 300)
+  d$Y <- g / rowSums(g)
+  # With the default criterion, the wrong log-likelihood, VGAM stops the
+  # iterations early on this sample, with a warning.
+  fit <- VGAM::vglm(Y ~ x, VGAM::dirichlet, d, criterion = "coefficients")
+  fs <- vg_frame(fit)$info$fit_stats
+  expect_identical(fs$nobs, 300L)
+  expect_true(all(is.na(c(fs$log_lik, fs$aic, fs$bic))))
+  # The estimates are those of the maximum likelihood.
+  ll <- function(b) {
+    a <- exp(cbind(1, d$x) %*% matrix(b, 2, byrow = TRUE))
+    sum(lgamma(rowSums(a)) - rowSums(lgamma(a)) + rowSums((a - 1) * log(d$Y)))
+  }
+  b <- VGAM::coef(fit)
+  slope <- vapply(
+    seq_along(b),
+    function(j) {
+      h <- replace(numeric(length(b)), j, 1e-4)
+      (ll(b + h) - ll(b - h)) / 2e-4
+    },
+    numeric(1)
+  )
+  expect_length(slope, 6L)
+  expect_true(all(abs(slope) < 1e-2))
+  expect_error(
+    table_regression(fit, show_fit_stats = c("nobs", "aic")),
+    "Token `\"aic\"` in `show_fit_stats` has no value",
+    fixed = TRUE
+  )
+  expect_error(
+    table_regression(fit, ci_method = "profile"),
+    "VGAM has no usable log-likelihood for its family.",
+    fixed = TRUE,
+    class = "spicy_unsupported"
+  )
+  larger <- VGAM::vglm(
+    Y ~ x + z,
+    VGAM::dirichlet,
+    d,
+    criterion = "coefficients"
+  )
+  expect_error(
+    table_regression(list(fit, larger), nested = TRUE),
+    "`nested = TRUE` is not available for `vglm`.",
+    fixed = TRUE
+  )
 })

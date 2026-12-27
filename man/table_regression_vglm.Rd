@@ -175,7 +175,9 @@ fit with the model of its intercepts, and are given for the families of
 \code{tobit()}, whose likelihood depends on the unit of the outcome. A
 \code{vgam()} fit with smooth terms has neither AIC nor BIC: VGAM counts every
 coefficient of the basis as a parameter, not the effective degrees of
-freedom. See \link{table_regression_tokens}.
+freedom. A \code{dirichlet()} fit has no log-likelihood, AIC, BIC or
+likelihood-ratio test: the log-likelihood VGAM returns for this family is
+wrong. See \link{table_regression_tokens}.
 }
 
 \section{What is refused, and why}{
