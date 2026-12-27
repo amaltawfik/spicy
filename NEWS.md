@@ -1224,6 +1224,9 @@ output may still change.
     freedom hold whatever the formula (`I()`, `poly()`, splines, a
     constant kept outside the data), and for `"ame_p"` or `"ame_ci"`
     shown without `"ame"`.
+  * `lm()` under `vcov = "CR2"` or `"CR3"`: a predictor found only in an
+    interaction (`y ~ x:g`), a logical predictor, and a character
+    predictor have their AME rows. They were missing.
   * `lrm()`, `ols()`, and `Glm()` under `vcov = "CR0"`: the AME take the
     cluster-robust standard errors of their coefficients, and a
     `robcov()` or `bootcov()` fit starts from its model-based variance.
@@ -1753,6 +1756,9 @@ output may still change.
 
 * An `AER::ivreg()` model with an aliased coefficient shows it as
   dropped. The table stopped with an error.
+
+* A `glmmTMB()` model with an aliased coefficient takes `vcov = "CR0"`.
+  The table stopped with an error.
 
 * An `ivreg()` model without instruments is titled a linear regression
   and has its AME. It was titled two-stage least squares, and its AME
