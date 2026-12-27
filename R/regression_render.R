@@ -2645,8 +2645,13 @@ format_term_label <- function(
     }
     # Flat: no factor header \u2192 render as <var><level> (matching the
     # coef-name convention used for non-reference dummies). A row of a
-    # component or of a linear predictor is named as its other levels.
+    # component or of a linear predictor is named as its other levels, and
+    # so is one of an outcome category ("b: sexMen").
     ft <- term_row$factor_term
+    if (!is.na(term_row$outcome_prefix %||% NA_character_)) {
+      lbl <- .reg_untick(resolve_label(term, labels))
+      return(paste0(lbl, ref_sep, reference_label))
+    }
     if (startsWith(term, .reg_block_prefix(ft))) {
       lvl <- .reg_component_level_display(lvl, ft, term, grouped = FALSE)
       lbl <- resolve_label(term, labels)
@@ -2931,6 +2936,17 @@ resolve_label <- function(term, labels) {
     if (length(row) == 1L && !row %in% names(user)) {
       terms[row] <- user[[k]]
     }
+  }
+  # A row given per outcome category ("b: sexMen") takes the label of its
+  # coefficient, "sexMen", behind the category.
+  for (f in frames) {
+    bare <- .reg_bare_outcome_rows(f$coefs, "term")$term
+    i <- which(bare != f$coefs$term & bare %in% names(terms))
+    terms[f$coefs$term[i]] <- paste0(
+      f$coefs$outcome_level[i],
+      ": ",
+      terms[bare[i]]
+    )
   }
   # A term with several columns is a block: poly(hp, 2) and
   # ns(hp, df = 3), and the splines and polynomials of rms (rcs(), pol(),

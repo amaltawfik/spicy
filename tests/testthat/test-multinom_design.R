@@ -374,3 +374,31 @@ test_that("the reference of a multinom header names the level alone", {
   expect_true("sex:" %in% trimws(rows))
   expect_false(any(grepl("[ref: ", rows, fixed = TRUE)))
 })
+
+test_that("a coefficient label reaches the rows of every multinom category", {
+  skip_on_cran()
+  skip_if_not_installed("nnet")
+  labs <- c(sexMale = "Men", sexFemale = "Women")
+  rows <- trimws(mn_beside(labels = labs))
+  expect_true(all(
+    c(
+      "Upper secondary: Women (ref.)",
+      "Tertiary: Women (ref.)",
+      "Upper secondary: Men",
+      "Tertiary: Men",
+      "Women (ref.)",
+      "Men"
+    ) %in%
+      rows
+  ))
+  expect_false(any(grepl("Male|Female", rows)))
+  flat <- trimws(mn_beside(labels = labs, factor_layout = "flat"))
+  expect_true(all(
+    c("Upper secondary: Women (ref.)", "Upper secondary: Men") %in% flat
+  ))
+  # Without a label a flat reference row is named as its other level.
+  flat <- trimws(mn_beside(factor_layout = "flat"))
+  expect_true(all(
+    c("Tertiary: sexFemale (ref.)", "Tertiary: sexMale") %in% flat
+  ))
+})

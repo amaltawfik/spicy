@@ -834,14 +834,14 @@ test_that("labels - the reference level across model classes", {
     )
     expect_true("  Men (ref.)" %in% out$Variable, label = nm)
   }
-  # Multinomial in rows (with another model): the reference row of the
-  # other model takes the label; the category rows are not named.
+  # Multinomial in rows (with another model): the label reaches the row of
+  # the other model and those of the categories.
   out <- table_regression(
     list(fits$multinom, lm(y ~ sex + x, data = d)),
     labels = c(sexMale = "Men")
   )
   expect_true("  Men (ref.)" %in% out$Variable)
-  expect_true("  B: Male (ref.)" %in% out$Variable)
+  expect_true("  B: Men (ref.)" %in% out$Variable)
   expect_warning(
     table_regression(fits$multinom, labels = c("B: sexMale" = "X")),
     class = "spicy_unknown_name"
