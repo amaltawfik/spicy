@@ -298,6 +298,23 @@ test_that("a constant in the offset of a glmmTMB fit leaves its AME", {
     ao_ame(glmmTMB::glmmTMB(cnt ~ x + g + offset(2 * lo), ao_d, poisson)),
     "glmmTMB, constant"
   )
+  # With random effects, the marginal AME predict without them.
+  mixed <- function(f) glmmTMB::glmmTMB(f, ao_d, poisson)
+  by_name <- mixed(cnt ~ x + g + offset(k * lo) + (1 | id))
+  by_value <- mixed(cnt ~ x + g + offset(2 * lo) + (1 | id))
+  for (re in c("marginal", "zero", "conditional")) {
+    ao_same(
+      ao_ame(by_name, ame_re = re),
+      ao_ame(by_value, ame_re = re),
+      paste("glmmTMB, constant,", re)
+    )
+  }
+  # A constant of the offset stays out of the predictors.
+  centred <- ao_ame(mixed(cnt ~ I(x - k) + g + offset(k * lo) + (1 | id)))
+  plain <- ao_ame(by_value)
+  i <- match(plain$term, centred$term)
+  expect_identical(nrow(centred), nrow(plain))
+  ao_same(centred[i, ], plain, "glmmTMB, constant in a term", est = 1e-4)
 })
 
 test_that("the offset rms::Glm() left out of the fit empties the AME cells", {

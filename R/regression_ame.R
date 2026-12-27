@@ -125,7 +125,8 @@
     size <- max(vapply(found, NROW, 1L))
     is.data.frame(data) && size > 0L && size != nrow(data)
   }
-  gone <- Filter(is_constant, setdiff(vars, names(data)))
+  own <- setdiff(names(data), attr(data, "spicy_constants"))
+  gone <- Filter(is_constant, setdiff(vars, own))
   if (length(gone) > 0L) setdiff(vars, gone) else variables
 }
 
@@ -2514,13 +2515,35 @@ extract_ame_glm <- function(
 # constant of the formula is no such vector.
 .ame_offset_outside <- function(model, data) {
   offset <- if (inherits(model, "glmmTMB")) {
-    str2expression(grep("^offset\\(", names(model$frame), value = TRUE))
+    .glmmTMB_offsets(model)
   } else if (inherits(model, "fixest")) {
     model$call$offset
   }
   env <- .ame_formula_env(model) %||% globalenv()
   out <- setdiff(all.vars(offset), names(data))
   any(vapply(out, function(v) NROW(get0(v, envir = env)) != 1L, NA))
+}
+
+# The offsets of a glmmTMB fit, those of its formula and its argument.
+.glmmTMB_offsets <- function(fit) {
+  str2expression(grep("^offset\\(", names(fit$frame), value = TRUE))
+}
+
+# The data of a glmmTMB fit with the constants of its offsets (`k` of
+# `offset(k * lo)`) as columns: predict() without the random effects sets
+# to NA every name of the formula the data lack. NULL without a constant.
+.glmmTMB_offset_constants <- function(fit, data) {
+  if (!inherits(fit, "glmmTMB") || !is.data.frame(data)) {
+    return(NULL)
+  }
+  out <- setdiff(all.vars(.glmmTMB_offsets(fit)), names(data))
+  if (length(out) == 0L) {
+    return(NULL)
+  }
+  env <- .ame_formula_env(fit) %||% globalenv()
+  data[out] <- lapply(out, get0, envir = env)
+  attr(data, "spicy_constants") <- out
+  data
 }
 
 # A factor predictor with a level no row holds (an empty level kept
@@ -3432,6 +3455,7 @@ extract_ame_glm <- function(
         fit_ame <- marginaleffects::set_modeldata(fit_ame, newdata)
       }
     }
+    newdata <- .glmmTMB_offset_constants(fit, newdata %||% md) %||% newdata
     # The model and the data a jump of the prediction is sought on.
     step_fit <- fit_ame
     step_data <- newdata %||% if (is.null(design_in)) md
