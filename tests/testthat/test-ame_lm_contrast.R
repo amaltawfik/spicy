@@ -333,3 +333,72 @@ test_that("an rlm fit gets its AME rows, on the fit's own variance", {
   )
   expect_true(all(a$test_type == "z"))
 })
+
+test_that("a variable only in an interaction, a logical and a character have their AME under CR2 and CR3", {
+  skip_on_cran()
+  skip_if_not_installed("clubSandwich")
+  d <- .ame_lm_data()
+  d$lg <- d$z > 3
+  d$ch <- as.character(d$g)
+  d$o <- factor(d$g, ordered = TRUE)
+  # The design of `fit` with a variable moved, and the mean change of its
+  # rows: x by one unit (every formula here is linear in x and z), a
+  # category from the first to each of the others.
+  moved <- function(fit, v, value) {
+    nd <- d
+    nd[[v]] <- if (is.factor(d[[v]])) {
+      factor(value, levels(d[[v]]), ordered = is.ordered(d[[v]]))
+    } else {
+      value
+    }
+    tt <- delete.response(terms(fit))
+    mf <- model.frame(tt, nd, xlev = fit$xlevels)
+    colMeans(model.matrix(tt, mf, contrasts.arg = fit$contrasts))
+  }
+  rows_of <- function(fit, v) {
+    if (is.numeric(d[[v]])) {
+      return(rbind(moved(fit, v, d[[v]] + 1) - moved(fit, v, d[[v]])))
+    }
+    lv <- sort(unique(d[[v]]))
+    t(sapply(as.list(lv[-1L]), function(l) {
+      moved(fit, v, l) - moved(fit, v, lv[1L])
+    }))
+  }
+  abc <- function(v) paste0(v, c("b", "c"))
+  cases <- list(
+    list(y ~ x + x:g, c("x", abc("g"))),
+    list(y ~ x:g, c("x", abc("g"))),
+    list(y ~ x + g:z, c("x", abc("g"), "z")),
+    list(y ~ x + lg, c("x", "lgTRUE")),
+    list(y ~ x:lg, c("x", "lgTRUE")),
+    list(y ~ x + ch, c("x", abc("ch"))),
+    list(y ~ x:ch, c("x", abc("ch"))),
+    list(y ~ x:o, c("x", abc("o")))
+  )
+  for (case in cases) {
+    fit <- lm(case[[1L]], d)
+    C <- do.call(rbind, lapply(all.vars(case[[1L]])[-1L], rows_of, fit = fit))
+    for (type in c("CR2", "CR3")) {
+      label <- paste(deparse(case[[1L]]), type)
+      ref <- clubSandwich::linear_contrast(
+        fit,
+        vcov = clubSandwich::vcovCR(fit, cluster = d$cl, type = type),
+        contrasts = C,
+        test = "Satterthwaite"
+      )
+      out <- as.data.frame(table_regression(
+        fit,
+        vcov = type,
+        cluster = d$cl,
+        show_columns = c("b", "ame", "ame_se"),
+        output = "long"
+      ))
+      out <- out[out$estimate_type == "ame" & !(out$is_reference %in% TRUE), ]
+      expect_setequal(out$term, case[[2L]])
+      out <- out[match(case[[2L]], out$term), ]
+      expect_equal(out$estimate, ref$Est, tolerance = 1e-8, label = label)
+      expect_equal(out$std.error, ref$SE, tolerance = 1e-8, label = label)
+      expect_equal(out$df, ref$df, tolerance = 1e-8, label = label)
+    }
+  }
+})

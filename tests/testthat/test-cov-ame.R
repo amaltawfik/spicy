@@ -18,9 +18,9 @@ skip_if_no_cs <- function() testthat::skip_if_not_installed("clubSandwich")
 
 # ---- Satterthwaite path: empty-contrast guards --------------------------
 
-test_that("extract_ame_satterthwaite returns empty when the only predictor is logical", {
-  # A logical predictor is a model term (in term.labels, in the model
-  # frame, no function-call wrapper) but is neither numeric nor factor,
+test_that("extract_ame_satterthwaite returns empty when the only predictor is a date", {
+  # A date is a model term (in term.labels, in the model frame, no
+  # function-call wrapper) but is neither numeric nor categorical,
   # so build_ame_contrasts_for_predictor() yields no contrasts and the
   # `length(contrast_set) == 0L` guard returns an empty long frame.
   skip_if_no_cs()
@@ -28,10 +28,10 @@ test_that("extract_ame_satterthwaite returns empty when the only predictor is lo
   n <- 120L
   df <- data.frame(
     y = rnorm(n),
-    lg = sample(c(TRUE, FALSE), n, replace = TRUE),
+    day = as.Date("2020-01-01") + seq_len(n),
     cluster = factor(sample(1:8, n, replace = TRUE))
   )
-  fit <- lm(y ~ lg, data = df)
+  fit <- lm(y ~ day, data = df)
   rows <- spicy:::extract_ame_satterthwaite(
     fit,
     vcov_type = "CR2",
@@ -55,18 +55,17 @@ test_that("build_ame_contrasts_for_predictor returns list() for an absent predic
   expect_length(out, 0L)
 })
 
-test_that("build_ame_contrasts_for_predictor returns list() for a logical predictor", {
+test_that("build_ame_contrasts_for_predictor gives a logical predictor one contrast", {
   set.seed(2)
   df <- data.frame(
     y = rnorm(60),
     lg = sample(c(TRUE, FALSE), 60, replace = TRUE)
   )
   fit <- lm(y ~ lg, data = df)
-  # Logical predictor: present in the model frame, neither numeric nor
-  # factor -> falls through to the trailing `list()`.
   out <- spicy:::build_ame_contrasts_for_predictor(fit, "lg")
-  expect_type(out, "list")
-  expect_length(out, 0L)
+  expect_length(out, 1L)
+  expect_identical(out[[1L]]$term_id, "lgTRUE")
+  expect_equal(unname(out[[1L]]$vector), c(0, 1))
 })
 
 

@@ -148,10 +148,10 @@ test_that("extract_ame_satterthwaite – matches direct clubSandwich call (oracl
   expect_equal(ours$ci_high, oracle$CI_U, tolerance = 1e-12)
 })
 
-test_that("extract_ame_satterthwaite – empty when formula has no main-effect predictors", {
+test_that("extract_ame_satterthwaite – a variable held only in an interaction has its rows", {
   skip_if_no_clubsandwich()
   df <- mk_clustered_data()
-  # Pure interaction term only – no main effects to compute AME for
+  # The values are checked in test-ame_lm_contrast.R.
   fit <- lm(y ~ x:g, data = df)
   rows <- spicy:::extract_ame_satterthwaite(
     fit,
@@ -161,7 +161,8 @@ test_that("extract_ame_satterthwaite – empty when formula has no main-effect p
     model_id = "M1",
     outcome = "y"
   )
-  expect_equal(nrow(rows), 0L)
+  expect_identical(rows$term, c("x", paste0("g", levels(df$g)[-1L])))
+  expect_true(all(is.finite(rows$std_error)))
 })
 
 test_that("extract_ame_satterthwaite – a function-call predictor gets its contrast", {

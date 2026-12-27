@@ -444,11 +444,11 @@ extract_ame_satterthwaite <- function(
 ) {
   .spicy_require("clubSandwich", "AME-Satterthwaite under CR*")
 
-  # The predictors: the variables of the terms that are not pure
-  # interactions, a transform included (`I(x^2)`, `log(x)`, `poly(x, 2)`,
-  # `ns(x, 3)` name the variable x). The AME of an lm is linear in the
-  # coefficients whatever the formula, so every one of them has its
-  # contrast (`build_ame_contrasts_for_predictor()`).
+  # The predictors: the variables of the terms, those of an interaction
+  # alone (`x:g`) and of a transform included (`I(x^2)`, `log(x)`,
+  # `poly(x, 2)`, `ns(x, 3)` name the variable x). The AME of an lm is
+  # linear in the coefficients whatever the formula, so every one of
+  # them has its contrast (`build_ame_contrasts_for_predictor()`).
   preds <- .ame_lm_predictor_vars(fit)
   if (length(preds) == 0L) {
     return(empty_coefs_long())
@@ -554,11 +554,10 @@ extract_ame_satterthwaite <- function(
 # keep the basis of `poly()` / `ns()` / `scale()` as fitted (a formula
 # re-evaluated on the moved data would compute another basis).
 
-# The variables of the non-interaction terms that the data hold (a
-# global constant inside `I(x - m)` is not a predictor), offsets apart.
+# The variables of the terms, interactions included, that the data hold
+# (a global constant inside `I(x - m)` is not a predictor), offsets apart.
 .ame_lm_predictor_vars <- function(fit) {
   trms <- attr(stats::terms(fit), "term.labels")
-  trms <- trms[!grepl(":", trms, fixed = TRUE)]
   vars <- unique(unlist(lapply(trms, function(t) {
     all.vars(str2lang(t))
   })))
@@ -681,10 +680,10 @@ build_ame_contrasts_for_predictor <- function(fit, v, ame_type = "slope") {
       )
     )))
   }
-  # A categorical variable held only in a term (`I(g == "b")`) has its
-  # levels in the data.
+  # A logical, or a categorical variable held only in a term
+  # (`I(g == "b")`), has its levels in the data.
   x <- mf[[col]]
-  if (is.null(x) && .spicy_is_categorical(data[[v]])) {
+  if (!is.factor(x) && .spicy_is_categorical(data[[v]])) {
     x <- factor(data[[v]])
   }
   if (is.factor(x)) {
@@ -767,7 +766,7 @@ build_factor_ame_contrast <- function(fit, v, lvl, ref) {
   mf <- .ame_lm_frame(fit, data)
   col <- .ame_lm_column(v, names(mf))
   design_at <- function(level) {
-    if (!col %in% names(mf)) {
+    if (!is.factor(mf[[col]])) {
       data[[v]][] <- if (is.logical(data[[v]])) as.logical(level) else level
       return(.ame_lm_design(fit, .ame_lm_frame(fit, data)))
     }
