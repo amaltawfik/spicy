@@ -175,10 +175,12 @@ reported on the log-odds scale and never exponentiated.
 \strong{Non-proportional effects.} The terms of a \code{clm} fit given in
 \verb{nominal =} render as a \verb{Non-proportional effects} block, one
 coefficient per cut-point. The title says partial proportional odds, or
-non-proportional odds when every effect is in the block. They act on the
-thresholds: a positive one makes the lower categories more likely, where
-a positive coefficient of the other predictors makes the higher ones more
-likely. The note says so. The covariate effects of \verb{scale =} render as a
+non-proportional odds when every effect is in the block. The model reads
+\verb{logit P(Y <= j) = theta_j - x'beta - u'gamma_j}, with \code{u} the terms of
+\verb{nominal =}. The rows give \code{gamma_j}, the opposite of the nominal
+coefficients of \code{summary()} and \code{coef()}: like a positive coefficient of
+the other predictors, a positive \code{gamma_j} makes the categories above
+threshold \code{j} more likely. The covariate effects of \verb{scale =} render as a
 \verb{Scale effects} block (\code{show_components}).
 
 \strong{AME.} Per category: the marginal effect of the predictor on each

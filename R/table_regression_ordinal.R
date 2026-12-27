@@ -112,10 +112,12 @@
 #' **Non-proportional effects.** The terms of a `clm` fit given in
 #' `nominal =` render as a `Non-proportional effects` block, one
 #' coefficient per cut-point. The title says partial proportional odds, or
-#' non-proportional odds when every effect is in the block. They act on the
-#' thresholds: a positive one makes the lower categories more likely, where
-#' a positive coefficient of the other predictors makes the higher ones more
-#' likely. The note says so. The covariate effects of `scale =` render as a
+#' non-proportional odds when every effect is in the block. The model reads
+#' `logit P(Y <= j) = theta_j - x'beta - u'gamma_j`, with `u` the terms of
+#' `nominal =`. The rows give `gamma_j`, the opposite of the nominal
+#' coefficients of `summary()` and `coef()`: like a positive coefficient of
+#' the other predictors, a positive `gamma_j` makes the categories above
+#' threshold `j` more likely. The covariate effects of `scale =` render as a
 #' `Scale effects` block (`show_components`).
 #'
 #' **AME.** Per category: the marginal effect of the predictor on each

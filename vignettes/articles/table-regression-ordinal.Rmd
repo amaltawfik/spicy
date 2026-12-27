@@ -172,8 +172,8 @@ is *not* the odds of landing in one specific category; that
 per-category detail is what the AME matrix below provides. For a
 location (proportional) coefficient, an OR above 1 raises the
 cumulative odds of being in a *higher* health category and an OR below
-1 lowers them. The non-proportional block later in this article
-follows the opposite convention. Exact reading for the one borderline
+1 lowers them. The non-proportional block later in this article reads
+the same way, one cut-point at a time. Exact reading for the one borderline
 effect here: smoking's OR of 0.76 means that, at every cut-point,
 smokers have about 24% lower odds of being in a higher health category
 rather than a lower one, adjusting for age, sex, and physical activity.
@@ -381,24 +381,22 @@ table_regression(clm_npo)
 ```
 
 The freed structure is read *within* the block: the smoking effect is
-concentrated at the lowest split (`Poor | Fair`: B = 0.82, p = .003)
-and near-null at the two higher splits (B = 0.22 and 0.24, p &gt; .16).
+concentrated at the lowest split (`Poor | Fair`: B = -0.82, p = .003)
+and near-null at the two higher splits (B = -0.22 and -0.24, p &gt; .16).
 That heterogeneity is what the shared slope averaged away, and what
 relaxing proportional odds buys.
 
-One trap, and it matters: **nominal coefficients carry the opposite
-sign to location coefficients.** `clm` folds nominal terms into the
-threshold side of the model (they shift the cut-points $\theta_j$
-rather than enter the slope), so a *positive* nominal coefficient
-raises the cumulative odds of being **at or below** that cut-point,
-pushing toward the *lower* categories there. Under
-`exponentiate = TRUE` the smoking row at `Poor | Fair` becomes
-OR = 2.28: a smoker's odds of rating health *Poor* (rather than Fair or
-better) are 2.28 times a non-smoker's. That is the same worsening of
-health the proportional fit expressed as OR = 0.76 (&lt; 1) on the
-higher-category side, with reverse polarity because the nominal term
-enters the threshold, not the slope. Do not apply the earlier
-location-coefficient sign rules to this block.
+These rows have the **sign of the location coefficients**. The table
+writes the model as $\operatorname{logit} P(Y \le j) = \theta_j -
+x'\beta - u'\gamma_j$, where $u$ holds the nominal terms, and shows
+$\gamma_j$: a *negative* one makes the categories above cut-point $j$ less
+likely. `clm` itself adds the nominal terms to the thresholds, so
+`summary(clm_npo)` and `coef(clm_npo)` print the same values with the
+opposite sign. Under `exponentiate = TRUE` the smoking row at
+`Poor | Fair` becomes OR = 0.44: a smoker's odds of rating health *Fair*
+or better (rather than *Poor*) are 0.44 times a non-smoker's. The
+proportional fit expressed the same worsening of health as one OR of 0.76
+for every cut-point.
 
 Two caveats for the non-proportional terms. Robust / cluster SEs are
 **not available**: `sandwich` does ship an `estfun()` method for
