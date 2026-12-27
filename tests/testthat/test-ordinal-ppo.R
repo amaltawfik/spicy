@@ -11,6 +11,12 @@ ppo_fit <- function() {
 }
 b_rows <- function(fr) fr$coefs[fr$coefs$estimate_type == "B", , drop = FALSE]
 
+# The rows of the block, with the names of the coefficients of clm().
+npo_rows <- function(...) {
+  long <- table_regression(..., output = "long")
+  long[long$factor_term %in% "Non-proportional effects", ]
+}
+
 test_that("PPO clm is tabulated with a Non-proportional effects block", {
   fit <- ppo_fit()
   df <- table_regression(fit)
@@ -31,7 +37,8 @@ test_that("non-proportional coefficients match summary.clm to machine precision"
   np <- fr$coefs[fr$coefs$parent_var == "Non-proportional effects", ]
   sm <- summary(fit)$coefficients
   expect_gt(nrow(np), 0L)
-  expect_equal(np$estimate, unname(sm[np$term, "Estimate"]), tolerance = 1e-9)
+  # With the opposite sign, that of the other coefficients.
+  expect_equal(np$estimate, -unname(sm[np$term, "Estimate"]), tolerance = 1e-9)
   expect_equal(
     np$std_error,
     unname(sm[np$term, "Std. Error"]),
@@ -173,13 +180,13 @@ test_that("the note gives the sign of the non-proportional effects", {
   data(wine, package = "ordinal", envir = environment())
   note <- function(...) attr(table_regression(...), "note")
   sentence <- paste(
-    "Non-proportional effects act on the thresholds: a positive one makes",
-    "the lower categories more likely, where a positive coefficient of the",
-    "other rows makes the higher ones more likely."
+    "Non-proportional effects have the sign of the other coefficients, the",
+    "opposite of the threshold shifts the model estimates: a positive one",
+    "makes the higher categories more likely."
   )
   # What the sentence says, on the predicted probabilities, for each link:
-  # with every effect of `contact` negative and that of `temp` positive, both
-  # move the response to the higher categories.
+  # with every row of `contact` and that of `temp` positive, both move the
+  # response to the higher categories.
   new <- data.frame(
     temp = factor(c("cold", "warm", "cold"), levels(wine$temp)),
     contact = factor(c("no", "no", "yes"), levels(wine$contact))
@@ -192,7 +199,9 @@ test_that("the note gives the sign of the non-proportional effects", {
       link = link
     )
     expect_gt(fit$beta[["tempwarm"]], 0)
-    expect_true(all(fit$alpha.mat["contactyes", ] < 0))
+    own <- npo_rows(fit)
+    expect_identical(nrow(own), 4L)
+    expect_true(all(own$estimate > 0))
     cum <- predict(fit, newdata = new, type = "cum.prob")$cprob1[, 1:4]
     expect_true(all(cum[2L, ] < cum[1L, ]))
     expect_true(all(cum[3L, ] < cum[1L, ]))
@@ -202,32 +211,46 @@ test_that("the note gives the sign of the non-proportional effects", {
   expect_match(note(fit, exponentiate = TRUE), sentence, fixed = TRUE)
   # Said of its model only, and not where no coefficient is shown.
   po <- ordinal::clm(rating ~ temp + contact, data = wine)
-  expect_no_match(note(po), "act on the thresholds", fixed = TRUE)
+  expect_no_match(note(po), "threshold shifts", fixed = TRUE)
   expect_match(
     note(list(po, fit)),
-    "Model 2: non-proportional effects act on the thresholds",
+    "Model 2: non-proportional effects have the sign of the other coefficients",
     fixed = TRUE
   )
   expect_no_match(
     note(fit, show_columns = "p"),
-    "act on the thresholds",
+    "threshold shifts",
     fixed = TRUE
   )
   # No other coefficient to compare with.
   all_np <- ordinal::clm(rating ~ 1, nominal = ~contact, data = wine)
   expect_match(
     note(all_np),
-    "a positive one makes the lower categories more likely.",
+    paste(
+      "Non-proportional effects have the opposite sign of the threshold",
+      "shifts the model estimates: a positive one makes the higher",
+      "categories more likely."
+    ),
     fixed = TRUE
   )
   withr::with_options(list(spicy.language = "fr"), {
     expect_match(
       note(fit),
       paste0(
-        "Les effets non proportionnels portent sur les seuils\u00A0: un effet ",
-        "positif rend les cat\u00E9gories inf\u00E9rieures plus probables, ",
-        "l\u00E0 o\u00F9 un coefficient positif des autres lignes rend les ",
+        "Les effets non proportionnels ont le signe des autres coefficients, ",
+        "\u00E0 l'oppos\u00E9 des d\u00E9placements de seuil que le ",
+        "mod\u00E8le estime\u00A0: un effet positif rend les ",
         "cat\u00E9gories sup\u00E9rieures plus probables."
+      ),
+      fixed = TRUE
+    )
+    expect_match(
+      note(all_np),
+      paste0(
+        "Les effets non proportionnels ont le signe oppos\u00E9 aux ",
+        "d\u00E9placements de seuil que le mod\u00E8le estime\u00A0: un ",
+        "effet positif rend les cat\u00E9gories sup\u00E9rieures plus ",
+        "probables."
       ),
       fixed = TRUE
     )
@@ -246,5 +269,168 @@ test_that("a non-parallel vglm fit keeps its own sentence on the sign", {
   )
   tab <- table_regression(fit)
   expect_true("Non-proportional effects:" %in% tab$Variable)
-  expect_no_match(attr(tab, "note"), "act on the thresholds", fixed = TRUE)
+  expect_no_match(attr(tab, "note"), "threshold shifts", fixed = TRUE)
+})
+
+
+# ---- the sign of the non-proportional effects -------------------------------
+
+# A four-category response, a three-level factor and a numeric predictor that
+# do not have the same effect at every cut-point.
+npo_data <- function() {
+  set.seed(42)
+  n <- 1500L
+  d <- data.frame(
+    x = rnorm(n),
+    v = rnorm(n),
+    f = factor(sample(c("a", "b", "c"), n, TRUE))
+  )
+  eta <- 0.5 * d$x + 0.4 * d$v + 0.6 * (d$f == "b") - 0.5 * (d$f == "c")
+  latent <- eta + stats::rlogis(n) * (1 + 0.25 * (d$f == "b"))
+  d$y <- cut(
+    latent,
+    c(-Inf, -1, 0.3, 1.6, Inf),
+    labels = c("p", "q", "r", "s"),
+    ordered_result = TRUE
+  )
+  d
+}
+
+test_that("non-proportional effects are minus the shifts of VGAM", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  skip_if_not_installed("VGAM")
+  data(wine, package = "ordinal", envir = environment())
+  d <- npo_data()
+  # VGAM writes link P(Y <= j) = alpha_j + b x + g_j u: its g_j are the
+  # threshold shifts of clm(), and the rows are their opposite.
+  check <- function(fit, oracle) {
+    own <- npo_rows(fit)
+    cut <- match(sub("\\..*$", "", own$term), colnames(fit$alpha.mat))
+    g <- VGAM::coef(VGAM::summaryvglm(oracle))
+    g <- g[paste0(sub("^[^.]*\\.", "", own$term), ":", cut), ]
+    expect_equal(own$estimate, -unname(g[, "Estimate"]), tolerance = 1e-3)
+    # The expected information there, the observed one in clm().
+    expect_equal(own$std.error, unname(g[, "Std. Error"]), tolerance = 0.04)
+    nrow(own)
+  }
+  n <- check(
+    ordinal::clm(rating ~ temp, nominal = ~contact, data = wine),
+    VGAM::vglm(
+      rating ~ temp + contact,
+      VGAM::cumulative(parallel = FALSE ~ contact),
+      data = wine,
+      epsilon = 1e-10
+    )
+  )
+  expect_identical(n, 4L)
+  n <- check(
+    ordinal::clm(y ~ x, nominal = ~ f + v, data = d, link = "cloglog"),
+    VGAM::vglm(
+      y ~ x + f + v,
+      VGAM::cumulative(link = "clogloglink", parallel = FALSE ~ f + v),
+      data = d,
+      epsilon = 1e-10
+    )
+  )
+  expect_identical(n, 9L)
+})
+
+test_that("non-proportional effects are minus those of coef(), bounds swapped", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  d <- npo_data()
+  z <- stats::qnorm(0.975)
+  for (link in c("logit", "probit", "cloglog")) {
+    fit <- ordinal::clm(y ~ x, nominal = ~ f + v, data = d, link = link)
+    own <- npo_rows(fit)
+    expect_identical(nrow(own), 9L)
+    sm <- summary(fit)$coefficients[own$term, ]
+    tau <- unname(sm[, "Estimate"])
+    se <- unname(sm[, "Std. Error"])
+    # Both signs are in the data.
+    expect_true(any(tau > 0) && any(tau < 0))
+    expect_equal(own$estimate, -tau, tolerance = 1e-10)
+    expect_equal(own$std.error, se, tolerance = 1e-10)
+    expect_equal(own$statistic, -unname(sm[, "z value"]), tolerance = 1e-10)
+    expect_equal(own$p.value, unname(sm[, "Pr(>|z|)"]), tolerance = 1e-10)
+    expect_equal(own$conf.low, -(tau + z * se), tolerance = 1e-10)
+    expect_equal(own$conf.high, -(tau - z * se), tolerance = 1e-10)
+    expect_true(all(own$conf.low < own$conf.high))
+  }
+  # The thresholds keep the sign of the fit.
+  long <- table_regression(fit, output = "long")
+  thr <- long[long$factor_term %in% "Thresholds", ]
+  expect_identical(nrow(thr), 3L)
+  expect_equal(
+    thr$estimate,
+    unname(coef(fit)[paste0(thr$term, ".(Intercept)")]),
+    tolerance = 1e-10
+  )
+})
+
+test_that("the odds ratios and tidy() have the sign of the table", {
+  skip_on_cran()
+  fit <- ppo_fit()
+  td <- broom::tidy(table_regression(fit), conf.int = TRUE)
+  td <- td[grepl("contactyes", td$term, fixed = TRUE), ]
+  expect_identical(nrow(td), 4L)
+  gamma <- -unname(coef(fit)[td$term])
+  expect_equal(td$estimate, gamma, tolerance = 1e-10)
+  or <- broom::tidy(table_regression(fit, exponentiate = TRUE), conf.int = TRUE)
+  or <- or[grepl("contactyes", or$term, fixed = TRUE), ]
+  expect_equal(or$estimate, exp(gamma), tolerance = 1e-10)
+  expect_equal(or$conf.low, exp(td$conf.low), tolerance = 1e-10)
+  expect_equal(or$conf.high, exp(td$conf.high), tolerance = 1e-10)
+  # What the ratio says: the odds of a category above the cut-point.
+  data(wine, package = "ordinal", envir = environment())
+  new <- data.frame(
+    temp = factor("cold", levels(wine$temp)),
+    contact = factor(c("no", "yes"), levels(wine$contact))
+  )
+  cum <- predict(fit, newdata = new, type = "cum.prob")$cprob1[, 1:4]
+  odds <- (1 - cum) / cum
+  expect_equal(or$estimate, unname(odds[2L, ] / odds[1L, ]), tolerance = 1e-6)
+})
+
+test_that("a predictor has one sign beside the proportional model", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  skip_if_not_installed("MASS")
+  data(wine, package = "ordinal", envir = environment())
+  fit <- ppo_fit()
+  common <- list(
+    clm = ordinal::clm(rating ~ temp + contact, data = wine),
+    polr = MASS::polr(rating ~ temp + contact, data = wine, Hess = TRUE)
+  )
+  for (k in names(common)) {
+    td <- broom::tidy(table_regression(list(common[[k]], fit)))
+    b <- td$estimate[grepl("contactyes", td$term, fixed = TRUE)]
+    expect_length(b, 5L)
+    expect_true(all(b > 0), label = k)
+  }
+})
+
+test_that("the AME of a non-proportional effect is that of the probabilities", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  fit <- ppo_fit()
+  data(wine, package = "ordinal", envir = environment())
+  long <- table_regression(
+    fit,
+    show_columns = c("b", "ame"),
+    output = "long"
+  )
+  own <- long[long$estimate_type %in% "ame" & long$term == "contactyes", ]
+  expect_identical(nrow(own), 5L)
+  at <- function(level) {
+    new <- wine["temp"]
+    new$contact <- factor(level, levels(wine$contact))
+    predict(fit, newdata = new)$fit
+  }
+  expect_equal(
+    own$estimate,
+    unname(colMeans(at("yes") - at("no"))),
+    tolerance = 1e-6
+  )
 })
