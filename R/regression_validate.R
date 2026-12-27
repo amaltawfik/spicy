@@ -1475,7 +1475,15 @@ check_nested_terms <- function(models, call, first = 1L) {
         call = call
       )
     }
-    lost <- setdiff(labels(models[[k]]), labels(models[[k + 1L]]))
+    # A clm holds a term it moves from the formula to `nominal =`: one
+    # effect per threshold, equal in the previous model. Not under
+    # "symmetric2", whose thresholds cannot all shift. A term moved to
+    # `scale =` leaves the formula, and the pair is not nested.
+    curr <- models[[k + 1L]]
+    held <- if (inherits(curr, "clm") && curr$threshold != "symmetric2") {
+      labels(curr$nom.terms)
+    }
+    lost <- setdiff(labels(models[[k]]), c(labels(curr), held))
     # fixest writes `I(x^2)` as `I(I(x^2))`.
     quoted <- function(x) {
       ii <- grepl("I(I(", x, fixed = TRUE)

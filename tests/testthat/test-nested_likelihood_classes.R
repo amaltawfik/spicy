@@ -1662,3 +1662,73 @@ test_that("a feols pair instrumented in one model has no test under any variance
   expect_match(m[1L], "that Model 2 instruments: `e2`.", fixed = TRUE)
   expect_no_match(m[2L], "Wald test", fixed = TRUE)
 })
+
+# A term moved from the formula of a clm to `nominal =` is still in the
+# model, with one effect per threshold: the pair is nested, and its test is
+# that of anova(). Moved to `scale =`, it leaves the location part.
+test_that("a clm term moved to `nominal =` keeps the pair nested", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  w <- ordinal::wine
+  m1 <- ordinal::clm(rating ~ temp + contact, data = w)
+  m2 <- ordinal::clm(rating ~ temp, nominal = ~contact, data = w)
+  expect_no_warning(
+    tb <- table_regression(
+      list(m1, m2),
+      nested = TRUE,
+      output = "data.frame"
+    )
+  )
+  av <- stats::anova(m1, m2)
+  cell <- function(v) tb[["Model 2: B"]][tb$variable == v]
+  expect_equal(cell("lrt_change"), av$LR.stat[2L], tolerance = 1e-8)
+  expect_equal(cell("p_change"), av[["Pr(>Chisq)"]][2L], tolerance = 1e-8)
+
+  # Its scale effects cannot stand for a location effect.
+  moved <- ordinal::clm(
+    rating ~ temp,
+    scale = ~ contact + bottle,
+    data = w,
+    control = ordinal::clm.control(maxIter = 50L, convergence = "silent")
+  )
+  expect_warning(
+    check_nested_terms(list(m1, moved), call = NULL),
+    "does not contain the term(s) `contact` of Model 1",
+    fixed = TRUE,
+    class = "spicy_caveat"
+  )
+})
+
+test_that("symmetric2 thresholds do not hold a term moved to `nominal =`", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  d <- withr::with_seed(3L, {
+    u <- stats::rbinom(400L, 1L, 0.5)
+    data.frame(
+      u = u,
+      y = cut(
+        3 * u - 1.5 + stats::rlogis(400L),
+        c(-Inf, -2, -0.7, 0.7, 2, Inf),
+        ordered_result = TRUE
+      )
+    )
+  })
+  fits <- function(threshold) {
+    list(
+      ordinal::clm(y ~ u, data = d, threshold = threshold),
+      ordinal::clm(y ~ 1, nominal = ~u, data = d, threshold = threshold)
+    )
+  }
+  free <- fits("symmetric")
+  expect_no_warning(check_nested_terms(free, call = NULL))
+  zero <- fits("symmetric2")
+  expect_warning(
+    check_nested_terms(zero, call = NULL),
+    "does not contain the term(s) `u` of Model 1",
+    fixed = TRUE,
+    class = "spicy_caveat"
+  )
+  ll <- function(m) as.numeric(stats::logLik(m))
+  expect_gt(ll(free[[2L]]) - ll(free[[1L]]), 0)
+  expect_lt(ll(zero[[2L]]) - ll(zero[[1L]]), 0)
+})
