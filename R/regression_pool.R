@@ -401,8 +401,8 @@
 # standard error in some data set stays empty, but for an effect of 0 in
 # every one: a level the formula does not tell from the reference, as in
 # `I(g == "b")`, has no standard error. An estimate without a standard
-# error in any of them (an `lm()` of a factor, which has no residuals) stays
-# alone in its row, as in the ordinary table. A test on z has infinite
+# error in any of them (an `lm()` without residual df) stays alone in its
+# row, as in the ordinary table. A test on z has infinite
 # complete-data df; when they differ between the data sets (Satterthwaite),
 # their mean is taken, as Pustejovsky does with clubSandwich.
 .mi_pool_rows <- function(rows, ci_level) {
@@ -1184,12 +1184,7 @@
   if (!identical(class(fits[[1L]])[1L], "lm")) {
     return(out)
   }
-  mf <- stats::model.frame(fits[[1L]])
-  # The lm() of a factor has no residuals, so no R-squared.
-  if (is.factor(stats::model.response(mf))) {
-    return(out)
-  }
-  if (!is.null(stats::model.offset(mf))) {
+  if (!is.null(stats::model.offset(stats::model.frame(fits[[1L]])))) {
     out$blank <- c(r2 = "note_mi_no_r2", adj_r2 = "note_mi_no_r2")
     return(out)
   }

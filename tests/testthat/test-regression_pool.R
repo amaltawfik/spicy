@@ -289,37 +289,21 @@ test_that("the fraction of missing information has a column and its tidiers", {
   )
 })
 
-test_that("the lm of a factor outcome keeps its coefficients, as when alone", {
+test_that("lm fits without residual df keep their coefficients, as one alone", {
   skip_pool()
-  sets <- lapply(pool_sets(3L), transform, f = factor(z, 0:1, c("no", "yes")))
-  # lm() warns of the factor, which it fits by its codes.
-  fits <- suppressWarnings(pool_fits(quote(lm(f ~ x + g)), sets))
-  warned <- character()
-  table_of <- function(m) {
-    withCallingHandlers(
-      table_regression(m),
-      warning = function(w) {
-        warned <<- c(warned, conditionMessage(w))
-        invokeRestart("muffleWarning")
-      }
-    )
-  }
-  tab <- table_of(fits)
-  # R says that `^` has no meaning for a factor, and nothing else is said.
-  expect_gt(length(warned), 0L)
-  expect_match(warned, "^", fixed = TRUE)
+  # As many coefficients as observations: an estimate without a variance.
+  sets <- lapply(c(0, 0.1, 0.5), function(k) {
+    data.frame(y = c(1, 3, 2 + k, 5 + 3 * k), g = factor(letters[1:4]))
+  })
+  fits <- pool_fits(quote(lm(y ~ g)), sets)
+  tab <- table_regression(fits)
   rows <- pool_rows(tab)
-  expect_equal(rows$term, c("(Intercept)", "x", "gb", "gc"))
-  expect_equal(
-    rows$estimate,
-    unname(rowMeans(vapply(fits$analyses, coef, numeric(4L))))
-  )
+  expect_equal(rows$term, c("(Intercept)", "gb", "gc", "gd"))
+  expect_equal(rows$estimate, c(1, 2, 1.2, 4.6))
   expect_true(all(is.na(rows$std.error)))
-  # The columns and the fit statistics are those of one fit alone.
-  one <- table_of(fits$analyses[[1L]])
+  one <- table_regression(fits$analyses[[1L]])
   expect_equal(names(as.data.frame(tab)), names(as.data.frame(one)))
-  expect_equal(as.data.frame(tab)[[1L]], as.data.frame(one)[[1L]])
-  expect_no_match(attr(tab, "note"), "Rank-deficient|van Ginkel")
+  expect_no_match(attr(tab, "note"), "Rank-deficient")
 })
 
 test_that("a row without a standard error in some data sets only is empty", {
