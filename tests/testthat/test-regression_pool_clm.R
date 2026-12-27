@@ -408,10 +408,14 @@ test_that("clm that are not nested have no change test, with the reason", {
     quote(ordinal::clm(o4 ~ x + g)),
     "differ by their threshold structure"
   )
-  refuse(
-    quote(ordinal::clm(o4 ~ x, scale = ~x)),
-    quote(ordinal::clm(o4 ~ x + g)),
-    "lacks the coefficient(s) `x (scale)`"
+  expect_warning(
+    refuse(
+      quote(ordinal::clm(o4 ~ x, scale = ~x)),
+      quote(ordinal::clm(o4 ~ x + g)),
+      "lacks the coefficient(s) `x (scale)`"
+    ),
+    "does not contain the term(s) `x` of `scale =`",
+    fixed = TRUE
   )
   # The thresholds of "symmetric2" cannot all shift.
   sets <- lapply(sets, transform, o4 = cut(y, c(-Inf, -1:2, Inf)))
