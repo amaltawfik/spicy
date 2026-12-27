@@ -806,7 +806,7 @@ test_that("the reference note labels the levels of a component", {
   )
 })
 
-test_that("the references of a generic vglm read as those of a component", {
+test_that("the note gives the references of a generic vglm once", {
   skip_on_cran()
   skip_if_not_installed("VGAM", "1.1-15")
   d <- fu_blocks_data()
@@ -814,10 +814,7 @@ test_that("the references of a generic vglm read as those of a component", {
   tb <- table_regression(fit, reference_style = "footer")
   expect_match(
     gsub("\u00a0", " ", attr(tb, "note")),
-    paste0(
-      "Reference categories: mean: g: a; mean: h: u; ",
-      "loglink(sd): g: a; loglink(sd): h: u."
-    ),
+    "Reference categories: g = a; h = u.",
     fixed = TRUE
   )
   rows <- fu_stub(table_regression(

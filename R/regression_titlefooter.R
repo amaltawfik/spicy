@@ -6591,7 +6591,8 @@ build_reference_categories_footer_block_from_frames <- function(
   pairs <- character(0)
   seen <- character(0)
   frames <- lapply(frames, function(f) {
-    f$coefs <- .reg_bare_outcome_rows(f$coefs, c("term", "label"))
+    f$coefs <- .reg_bare_outcome_rows(f$coefs, c("term", "label")) |>
+      .reg_bare_predictor_rows()
     f
   })
   ref_mixed <- .reg_ref_mixed_factors_from_frames(frames)
@@ -6667,6 +6668,26 @@ build_reference_categories_footer_block_from_frames <- function(
       i <- which(cf$outcome_level == o & startsWith(cf[[col]], pre))
       cf[[col]][i] <- substring(cf[[col]][i], nchar(pre) + 1L)
     }
+  }
+  cf
+}
+
+
+# The same for the rows of a linear predictor of a vglm fit ("mean::gb",
+# shown "g: b" under "mean:"): the coding of a factor is that of the fit,
+# so its reference is one. A component has its own model and stays apart.
+.reg_bare_predictor_rows <- function(cf) {
+  if (length(cf$term) == 0L) {
+    return(cf)
+  }
+  fct <- .reg_row_factor(cf$parent_var, cf$label, cf$term)
+  i <- which(fct != cf$parent_var & !.reg_is_block(cf$parent_var))
+  if (length(i)) {
+    at <- nchar(cf$parent_var[i]) + 3L
+    var <- substring(fct[i], at)
+    cf$term[i] <- substring(cf$term[i], at)
+    cf$label[i] <- substring(cf$label[i], nchar(var) + 3L)
+    cf$parent_var[i] <- var
   }
   cf
 }

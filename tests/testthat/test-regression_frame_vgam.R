@@ -1266,7 +1266,7 @@ test_that("a level under a linear predictor takes the French colon", {
   tbl <- table_regression(fit, reference_style = "annotation")
   expect_true(any(grepl("g\u00a0: a]", vg_stub(tbl), fixed = TRUE)))
   tbl <- table_regression(fit, reference_style = "footer")
-  expect_match(vg_note(tbl), "mean : g : a", fixed = TRUE)
+  expect_match(vg_note(tbl), "r\u00e9f\u00e9rence : g = a.", fixed = TRUE)
 })
 
 test_that("a dirichlet fit shows no statistic of VGAM's log-likelihood", {
@@ -1328,4 +1328,45 @@ test_that("a dirichlet fit shows no statistic of VGAM's log-likelihood", {
     fixed = TRUE
   )
   expect_no_match(conditionMessage(err), "this class", fixed = TRUE)
+})
+
+# ---- The note on references and on the intercepts --------------------------
+
+.vg_note_data <- function() {
+  set.seed(6)
+  d <- data.frame(x = rnorm(300), g = factor(rep(c("a", "b", "c"), 100)))
+  z <- d$x + rlogis(300)
+  d$cat <- cut(z, c(-Inf, -1, 1, Inf), c("lo", "mid", "hi"))
+  d$ord <- factor(d$cat, ordered = TRUE)
+  d$num <- z
+  d
+}
+
+vg_said <- function(...) {
+  gsub("\u00a0", " ", attr(table_regression(...), "note"))
+}
+
+test_that("the note gives the reference of a factor once per vglm fit", {
+  skip_on_cran()
+  skip_if_not_installed("VGAM")
+  d <- .vg_note_data()
+  part <- VGAM::vglm(
+    cat ~ x + g,
+    VGAM::multinomial(parallel = TRUE ~ x - 1, refLevel = 1),
+    data = d
+  )
+  said <- function(...) vg_said(..., reference_style = "footer")
+  expect_match(said(part), "Reference categories: g = a.", fixed = TRUE)
+  expect_match(
+    said(part, labels = c(g = "Group", ga = "Alpha")),
+    "Reference categories: Group = Alpha.",
+    fixed = TRUE
+  )
+  norm <- VGAM::vglm(num ~ x + g, VGAM::uninormal(zero = NULL), data = d)
+  expect_match(said(norm), "Reference categories: g = a.", fixed = TRUE)
+  # A factor of a component stays named with it: the component is a model of
+  # its own.
+  skip_if_not_installed("glmmTMB")
+  disp <- glmmTMB::glmmTMB(num ~ x + g, dispformula = ~g, data = d)
+  expect_match(said(disp), "Dispersion", fixed = TRUE)
 })
