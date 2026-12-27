@@ -122,6 +122,26 @@ privée. Ses valeurs sont épinglées.
   l'exemple du lot). Un `coxph()` les prend en nombre : mice compte les
   événements moins les coefficients.
 
+## Complément du 27.12 : `ordinal::clm()`
+
+Regroupement validé par Amal le 27.12. Un `clm` suit en tout la voie de
+`polr` : seuils, effets non proportionnels et effets d'échelle sont
+regroupés ligne par ligne, l'exponentielle est prise après. Les effets
+non proportionnels portent le signe du tableau, opposé à celui de
+`summary()` (fiche du 27.12 sur ce signe). Test en z, donc ddl de Rubin
+(1987) à ddl complets infinis, comme pour `polr`. `nested = TRUE` teste
+aussi le passage d'un prédicteur vers `nominal`. Un terme de `nominal`
+n'a pas de test partiel : la cellule reste vide, avec un avertissement.
+
+Rejoué le 27.12 sur 400 lignes simulées, m = 5 : estimations et erreurs
+types de `mice::pool()` à six chiffres pour un `clm` simple, avec
+`nominal` et avec `scale`. Moyenne et variance totale refaites à la main
+pour un coefficient (0,9853423 et 0,1233099). `polr` regroupé à côté :
+7e-7 sur les estimations, 4e-7 sur les erreurs types. 147 lignes nettes.
+
+`clmm` reste refusé : la partie aléatoire du regroupement ne lit que des
+objets lme4.
+
 ## Références
 
 Les pages de Grund et al. (2016) sont celles du manuscrit des auteurs,

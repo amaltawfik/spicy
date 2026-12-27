@@ -583,8 +583,9 @@ output may still change.
   term, and `nested = TRUE` that of the coefficients each model adds.
   The R² of an `lm()` is pooled after standardization in each data set,
   and a `coxph()` model pools its RMST and risk differences. Pooled:
-  `lm()`, `glm()`, `glm.nb()`, `polr()`, `multinom()`, `coxph()`,
-  `lmer()`, and `glmer()` models. The note says how many data sets were
+  `lm()`, `glm()`, `glm.nb()`, `polr()`, `clm()`, `multinom()`,
+  `coxph()`, `lmer()`, and `glmer()` models, a `clm()` with its
+  `nominal` and `scale` effects. The note says how many data sets were
   pooled.
 
 * New `plot()` and `autoplot()` methods draw the coefficients of a
