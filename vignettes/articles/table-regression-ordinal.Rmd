@@ -387,8 +387,8 @@ That heterogeneity is what the shared slope averaged away, and what
 relaxing proportional odds buys.
 
 These rows have the **sign of the location coefficients**. The table
-writes the model as $\operatorname{logit} P(Y \le j) = \theta_j -
-x'\beta - u'\gamma_j$, where $u$ holds the nominal terms, and shows
+writes the model as $\log[P(Y \le j)/P(Y > j)] = \theta_j -
+x^\top\beta - u^\top\gamma_j$, where $u$ holds the nominal terms, and shows
 $\gamma_j$: a *negative* one makes the categories above cut-point $j$ less
 likely. `clm` itself adds the nominal terms to the thresholds, so
 `summary(clm_npo)` and `coef(clm_npo)` print the same values with the
