@@ -310,7 +310,7 @@
       "Vector generalized linear",
       "vglm",
       "VGAM::vglm()",
-      "no",
+      "yes (no for a family without the table of its model; per category for an ordinal or multinomial one)",
       "OR / IRR / HR (named family); exp(B) for a log or logit predictor",
       paste(
         c(
@@ -1322,7 +1322,7 @@
     ols = t_class,
     lrm = z_class,
     Glm = z_class,
-    vglm = cell(wald),
+    vglm = cell(wald, if_ame("family with the table of its model")),
     pvgam = cell(wald),
     stanreg = cell(
       c(beta = "fixed-effects fit"),

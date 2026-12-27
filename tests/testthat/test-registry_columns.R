@@ -233,6 +233,9 @@ rc_conditions <- list(
   "family with a log-likelihood" = function(fit) {
     has_usable_loglik(.as_vglm_view(fit))
   },
+  "family with the table of its model" = function(fit) {
+    fit@family@vfamily[1L] != "uninormal"
+  },
   "maximum likelihood, or the same fixed effects" = rc_is_ml,
   "model-based variance, by maximum likelihood or with the same fixed effects" = function(
     fit

@@ -52,6 +52,21 @@ ag_conditional <- list(
     expect = "per",
     cell = "per category for an ordinal outcome",
     why = "an lrm of an ordinal outcome gives one AME per category"
+  ),
+  vglm = list(
+    expect = "refused",
+    cell = "no for a family without the table of its model",
+    why = "the fitted values of a vglm family are not always a mean"
+  ),
+  vglm_ordinal = list(
+    expect = "per",
+    cell = "per category for an ordinal or multinomial one",
+    why = "a cumulative() fit gives one AME per category"
+  ),
+  vglm_multinomial = list(
+    expect = "per",
+    cell = "per category for an ordinal or multinomial one",
+    why = "a multinomial() fit gives one AME per category"
   )
 )
 
@@ -80,11 +95,6 @@ ag_refusal <- c(
   feols_iv = "error",
   plm_iv = "error",
   vglm = "error",
-  vglm_ordinal = "error",
-  vglm_multinomial = "error",
-  vglm_negbinomial = "error",
-  vglm_betabinomial = "error",
-  vglm_tobit = "error",
   pvgam = "error"
 )
 
@@ -103,6 +113,7 @@ ag_terms <- list(
   gam_nb = c("x", "z"),
   gam_betar = c("x", "z"),
   clm_nominal = c("x", "z"),
+  vglm_ordinal = c("x", paste0("g", letters[2:6])),
   stanreg = "Days",
   brmsfit = "Days"
 )
@@ -553,7 +564,18 @@ ag_oracles <- list(
   },
   rms_Glm = function(fit, d, v) ag_link(~x, exp)(fit, d, v),
   rms_Glm_xy = function(fit, d, v) ag_link(~x, exp)(fit, d, v),
-  rms_Glm_logit = function(fit, d, v) ag_link(~x, stats::plogis)(fit, d, v)
+  rms_Glm_logit = function(fit, d, v) ag_link(~x, stats::plogis)(fit, d, v),
+  # The formulas of the VGAM families: helper-vglm-oracle.R. The beta-binomial
+  # fixture has five trials in every row, so no weight.
+  vglm_ordinal = function(fit, d, v) {
+    vglm_ame_oracle(fit, d, ~ x + g, v, levels(d$ord))
+  },
+  vglm_multinomial = function(fit, d, v) {
+    vglm_ame_oracle(fit, d, ~x, v, levels(d$ord), w = d$w)
+  },
+  vglm_negbinomial = function(fit, d, v) vglm_ame_oracle(fit, d, ~x, v),
+  vglm_betabinomial = function(fit, d, v) vglm_ame_oracle(fit, d, ~x, v),
+  vglm_tobit = function(fit, d, v) vglm_ame_oracle(fit, d, ~x, v)
 )
 
 # The fixtures of a "yes" or "per" cell checked for presence only.
@@ -748,7 +770,7 @@ for (id in names(.CLASS_FIXTURES)) {
         return(invisible())
       }
       d <- .class_fixture_data()
-      vars <- unique(sub("^(mn).*$", "\\1", ag_terms[[id]] %||% "x"))
+      vars <- unique(sub("^(mn|g).*$", "\\1", ag_terms[[id]] %||% "x"))
       or <- ag_oracles[[id]](fit, d, vars)
       kv <- ag_known_values[[id]]
       i <- match(or$key, sp$key)

@@ -80,7 +80,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         AME columns are not available for `pvgam`.
-        i No average-marginal-effects backend exists for this class (see ?table_regression_models, column AME).
+        i The AME of a `vgam()` fit with `sm.os()` or `sm.ps()` terms is not computed. `mgcv::gam()` fits such smooths and has the AME.
         i Drop the AME token(s) from `show_columns`.
       Received by 5:
         show_columns = "ame": pvgam
@@ -102,7 +102,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         AME columns are not available for `vglm`.
-        i No average-marginal-effects backend exists for this class (see ?table_regression_models, column AME).
+        i The fitted values of a family are not always a mean or a probability (`laplace()` gives a median, `gev()` quantiles). The AME is computed for the families with the table of their model (see ?table_regression_vglm), and `uninormal()` is not one of them.
         i Drop the AME token(s) from `show_columns`.
       Received by 5:
         show_columns = "ame": vglm
