@@ -288,3 +288,47 @@ test_that("the fraction of missing information has a column and its tidiers", {
     class = "spicy_invalid_input"
   )
 })
+
+test_that("the lm of a factor outcome keeps its coefficients, as when alone", {
+  skip_pool()
+  sets <- lapply(pool_sets(3L), transform, f = factor(z, 0:1, c("no", "yes")))
+  # lm() warns of the factor, which it fits by its codes.
+  fits <- suppressWarnings(pool_fits(quote(lm(f ~ x + g)), sets))
+  warned <- character()
+  table_of <- function(m) {
+    withCallingHandlers(
+      table_regression(m),
+      warning = function(w) {
+        warned <<- c(warned, conditionMessage(w))
+        invokeRestart("muffleWarning")
+      }
+    )
+  }
+  tab <- table_of(fits)
+  # R says that `^` has no meaning for a factor, and nothing else is said.
+  expect_gt(length(warned), 0L)
+  expect_match(warned, "^", fixed = TRUE)
+  rows <- pool_rows(tab)
+  expect_equal(rows$term, c("(Intercept)", "x", "gb", "gc"))
+  expect_equal(
+    rows$estimate,
+    unname(rowMeans(vapply(fits$analyses, coef, numeric(4L))))
+  )
+  expect_true(all(is.na(rows$std.error)))
+  # The columns and the fit statistics are those of one fit alone.
+  one <- table_of(fits$analyses[[1L]])
+  expect_equal(names(as.data.frame(tab)), names(as.data.frame(one)))
+  expect_equal(as.data.frame(tab)[[1L]], as.data.frame(one)[[1L]])
+  expect_no_match(attr(tab, "note"), "Rank-deficient|van Ginkel")
+})
+
+test_that("a row without a standard error in some data sets only is empty", {
+  skip_on_cran()
+  row <- function(se) {
+    data.frame(estimate = c(1, 2), std_error = se, df = Inf, test_type = "z")
+  }
+  out <- .mi_pool_rows(list(row(c(NA, NA)), row(c(1, NA))), 0.95)
+  expect_equal(out$estimate, c(NA, 2))
+  expect_true(all(is.na(out$std_error)))
+  expect_true(all(is.na(out$p_value)))
+})
