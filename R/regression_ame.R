@@ -173,6 +173,19 @@
       env$last.par <- env$last.par.best
       on.exit(env$last.par <- old, add = TRUE)
     }
+    # An aliased coefficient is NA in fixef(), and marginaleffects hands it
+    # to predict() as a parameter the fit does not have: this class has a
+    # get_coef() and a get_vcov() that leave it out.
+    if (anyNA(unlist(glmmTMB::fixef(model)))) {
+      class(model) <- c("spicy_glmmTMB_aliased", class(model))
+      old_classes <- options(
+        marginaleffects_model_classes = unique(c(
+          getOption("marginaleffects_model_classes"),
+          class(model)[1L]
+        ))
+      )
+      on.exit(options(old_classes), add = TRUE)
+    }
   }
   args <- list(...)
   bare <- .ame_without_matrix_response(model, args$newdata)
@@ -235,6 +248,20 @@
   trials <- is.numeric(w) && .reg_trials_weights(fit, w)
   variables[cont] <- list(.ame_gap(ame_type, w, trials))
   run(quote(marginaleffects::avg_comparisons), list(variables = variables))
+}
+
+#' @exportS3Method marginaleffects::get_coef
+#' @noRd
+get_coef.spicy_glmmTMB_aliased <- function(model, ...) {
+  b <- NextMethod()
+  b[!is.na(b)]
+}
+
+#' @exportS3Method marginaleffects::get_vcov
+#' @noRd
+get_vcov.spicy_glmmTMB_aliased <- function(model, ...) {
+  V <- NextMethod()
+  V[!is.na(diag(V)), !is.na(diag(V)), drop = FALSE]
 }
 
 # The marginaleffects function an AME failure names.
@@ -3148,6 +3175,10 @@ extract_ame_glm <- function(
     # set_modeldata() (marginaleffects 1.0.0). Not when the data found are
     # those of the fit: the frame holds `I(x^2)`, not `x`.
     fit_ame <- fit
+    # predict() of a survreg fit is NA with an aliased coefficient.
+    if (inherits(fit, "survreg")) {
+      fit_ame$coefficients[is.na(fit$coefficients)] <- 0
+    }
     if (
       inherits(fit, "gam") &&
         utils::packageVersion("marginaleffects") >= "1.0.0" &&
@@ -3853,11 +3884,25 @@ extract_ame_glm <- function(
 }
 
 
+# The aliased coefficients of a fit, by name: those of its frame, and those
+# a svyglm, lme4 or glmmTMB fit leaves out of its summary, so of the frame.
+.aliased_terms <- function(coefs, fit) {
+  b <- if (inherits(fit, "merMod")) {
+    lme4::fixef(fit, add.dropped = TRUE)
+  } else if (inherits(fit, "glmmTMB")) {
+    glmmTMB::fixef(fit)$cond
+  } else if (inherits(fit, "svyglm")) {
+    fit$coefficients
+  }
+  union(.aliased_coef_terms(coefs), names(b)[is.na(b)])
+}
+
+
 # The AME of a predictor whose own coefficient is aliased while another of
 # its terms is estimated (`I(w * 2) + w`): its cells are empty like those of
 # the coefficient, though the predictor has an effect. The warning says why.
 .warn_ame_aliased <- function(coefs, fit) {
-  gone <- .aliased_coef_terms(coefs)
+  gone <- .aliased_terms(coefs, fit)
   labels <- setdiff(
     tryCatch(attr(stats::terms(fit), "term.labels"), error = function(e) NULL),
     gone
@@ -3993,7 +4038,7 @@ extract_ame_glm <- function(
   # finite 0 (not NA), which would render a misleading "0.00". Mirror the B-row
   # NA on the matching AME rows so the cell en-dashes identically (the renderer
   # en-dashes on is.na()). Match on the BARE term, before any per-outcome prefix.
-  aliased <- .aliased_coef_terms(coefs)
+  aliased <- .aliased_terms(coefs, fit)
   if (length(aliased)) {
     hit <- ame_rows$term %in% aliased
     if (any(hit)) {

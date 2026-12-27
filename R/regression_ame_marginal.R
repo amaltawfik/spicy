@@ -439,7 +439,9 @@
 }
 
 .ame_re_parts_tmb <- function(fit, vc = NULL) {
+  # Without the aliased coefficients, which the fit does not hold.
   beta <- glmmTMB::fixef(fit)$cond
+  beta <- beta[!is.na(beta)]
   par <- fit$fit$par
   rs <- fit$modelInfo$reStruc$condReStruc
   # Structures not checked against an exact oracle: no fit of `mat()`

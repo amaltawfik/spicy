@@ -410,6 +410,8 @@
     return(FALSE)
   }
   v <- tryCatch(diag(as.matrix(stats::vcov(fit))), error = function(e) NULL)
+  # vcov() of a glmmTMB fit is a list of matrices, whose diag() is a list.
+  v <- if (is.numeric(v)) v
   gone <- names(v)[which(v < 0)]
   if (length(gone) == 0L) {
     return(FALSE)
