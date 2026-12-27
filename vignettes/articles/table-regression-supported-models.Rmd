@@ -74,7 +74,7 @@ renders whichever defensible model you fit.
 | Any of the above | a complex survey design | `survey::svyglm()` | design-based SEs are the inference |
 | Any of the above | smooth non-linear terms | `mgcv::gam()` / `bam()` | smooth terms render as a labeled block (edf and test) |
 | Any of the above | a Bayesian analysis | `rstanarm::stan_glm()` / `brms::brm()` | posterior median, MAD SD, credible intervals, probability of direction on request |
-| Any of the above | an endogenous predictor, an instrument | `AER::ivreg()` / `estimatr::iv_robust()` | |
+| Any of the above | an endogenous predictor, an instrument | `ivreg::ivreg()` / `AER::ivreg()` / `estimatr::iv_robust()` | |
 
 Three distinctions the table cannot compress:
 
@@ -358,7 +358,7 @@ Breslow baseline, the default Efron fit an Efron one. The
 hazard-ratio column and the `rmst` column thus come from the same
 likelihood. See [*Survival regression tables*](table-regression-survival.html).
 
-**Instrumental variables.** `AER::ivreg()` and `estimatr::iv_robust()`.
+**Instrumental variables.** `ivreg::ivreg()`, `AER::ivreg()` and `estimatr::iv_robust()`.
 `"sigma"` adds the residual standard error. An `iv_robust()` fit built
 with `fixed_effects =` renders them as the `Fixed effects:` block
 described under [*Panel, fixed effects*](#panel-fixed-effects). See

@@ -192,7 +192,7 @@ small-sample scaling (equal to \code{\link[sandwich:vcovCL]{sandwich::vcovCL()}}
 \code{type = "HC1"}) with \code{t(G - 1)} inference for the coefficients and the
 AME alike. Use it to reproduce Stata tables; \code{"CR2"} (Bell & McCaffrey
 2002, Satterthwaite df) remains the recommended modern choice.
-\code{AER::ivreg()} and \code{plm::plm()} take it too (see \link{table_regression_iv}
+\code{ivreg::ivreg()}, \code{AER::ivreg()} and \code{plm::plm()} take it too (see \link{table_regression_iv}
 and \link{table_regression_panel}).
 }
 

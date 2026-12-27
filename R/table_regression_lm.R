@@ -110,7 +110,7 @@
 #' `type = "HC1"`) with `t(G - 1)` inference for the coefficients and the
 #' AME alike. Use it to reproduce Stata tables; `"CR2"` (Bell & McCaffrey
 #' 2002, Satterthwaite df) remains the recommended modern choice.
-#' `AER::ivreg()` and `plm::plm()` take it too (see [table_regression_iv]
+#' `ivreg::ivreg()`, `AER::ivreg()` and `plm::plm()` take it too (see [table_regression_iv]
 #' and [table_regression_panel]).
 #'
 #' @section Hierarchical comparison:
