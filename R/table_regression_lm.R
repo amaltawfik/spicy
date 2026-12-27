@@ -196,7 +196,8 @@
 #' has no small-sample factor, so it is requested as `"CR0"`, and the other
 #' `CR*` tokens are refused rather than mapped. The tests stay t on the
 #' residual df. A fit already passed through `robcov()` or `bootcov()` keeps
-#' its variance, which the note names. After `robcov()` without clusters it
+#' its variance, which the note names. If the fit is weighted, the variance
+#' `robcov()` gave leaves the weights out, and a warning says so. After `robcov()` without clusters it
 #' says "sandwich" rather than "Huber", because an `ols` fit does not
 #' record whether `robcov()` used Huber's or Efron's method.
 #'

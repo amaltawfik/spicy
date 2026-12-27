@@ -209,3 +209,65 @@ test_that("the table and the AME of a weighted lrm take that variance", {
     tolerance = 1e-10
   )
 })
+
+test_that("a weighted fit passed through robcov() is shown with a warning", {
+  skip_on_cran()
+  skip_if_not_installed("rms")
+  d <- rw_data()
+  d <- d[!is.na(d$x), ]
+  Surv <- survival::Surv
+  fits <- list(
+    ols = rms::ols(y ~ x, data = d, weights = w, x = TRUE, y = TRUE),
+    cph = rms::cph(Surv(t, e) ~ x, data = d, weights = w, x = TRUE, y = TRUE)
+  )
+  # rms warns that its bootstrap ignores the weights of an lrm.
+  expect_warning(
+    fits$lrm <- rms::lrm(b ~ x, data = d, weights = w, x = TRUE, y = TRUE),
+    "weights are ignored"
+  )
+  for (cls in names(fits)) {
+    fit <- rms::robcov(fits[[cls]], d$cl)
+    wrn <- testthat::capture_warnings(
+      td <- broom::tidy(table_regression(fit))
+    )
+    expect_length(wrn, 1L)
+    expect_match(
+      wrn,
+      sprintf(
+        "The variance `rms::robcov()` gave this `%s` fit leaves the weights out.",
+        cls
+      ),
+      fixed = TRUE
+    )
+    # The table keeps that variance; CR0 on the same fit counts the weights.
+    se <- function(v) unname(sqrt(diag(as.matrix(v)))["x"])
+    x_row <- which(td$term == "x" & td$estimate_type == "B")
+    expect_length(x_row, 1L)
+    expect_equal(td$std.error[x_row], se(fit$var), tolerance = 1e-8)
+    expect_no_warning(cr0 <- as_regression_frame(fit, "CR0", cluster = d$cl))
+    expect_equal(
+      cr0$coefs$std_error[cr0$coefs$term == "x"],
+      se(compute_model_vcov(fits[[cls]], "CR0", d$cl)),
+      tolerance = 1e-8
+    )
+  }
+})
+
+test_that("robcov() without weights, and on a Glm, gives no warning", {
+  skip_on_cran()
+  skip_if_not_installed("rms")
+  d <- rw_data()
+  d <- d[!is.na(d$x), ]
+  o <- rms::ols(y ~ x, data = d, x = TRUE, y = TRUE)
+  expect_no_warning(as_regression_frame(rms::robcov(o, d$cl)))
+  # robcov() counts the weights of a Glm.
+  g <- rms::Glm(
+    b ~ x,
+    data = d,
+    family = stats::poisson(),
+    weights = w,
+    x = TRUE,
+    y = TRUE
+  )
+  expect_no_warning(as_regression_frame(rms::robcov(g, d$cl)))
+})

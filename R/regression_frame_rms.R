@@ -217,6 +217,7 @@ as_regression_frame.cph <- function(
   coefs <- .rms_coefs(fit, ci_level = ci_level, is_glm = TRUE)
   # CR* -> rms::robcov() == the Lin-Wei grouped-dfbeta sandwich (= coxph
   # cluster=); Wald z. No intercept row, so no rename needed. No-op by default.
+  vc <- .rms_frame_vcov(fit, vcov, cluster)
   coefs <- .apply_robust_vcov_to_coefs(
     coefs,
     fit,
@@ -225,7 +226,8 @@ as_regression_frame.cph <- function(
     ci_level,
     test = "z",
     estimates = .rms_coef_named(fit),
-    term_keys = .rms_term_keys(coefs, fit)
+    term_keys = .rms_term_keys(coefs, fit),
+    vc = vc
   )
   info <- .rms_info(
     fit,
@@ -1023,9 +1025,36 @@ as_regression_frame.Glm <- function(
 # model-based default.
 .rms_frame_vcov <- function(fit, vcov, cluster) {
   if (.is_model_vcov(vcov)) {
+    .rms_warn_robcov_weights(fit)
     return(NULL)
   }
   compute_model_vcov(fit, type = vcov, cluster = cluster)
+}
+
+
+# rms::robcov() leaves the prior weights out of the scores of an ols, an lrm
+# and a cph (rms 8.3.0): the variance such a fit carries is shown as it is,
+# with a warning.
+.rms_warn_robcov_weights <- function(fit) {
+  if (
+    inherits(fit, "Glm") ||
+      !any(fit$weights != 1) ||
+      is.null(fit[["orig.var"]]) ||
+      !is.null(fit[["B"]])
+  ) {
+    return(invisible(NULL))
+  }
+  spicy_warn(
+    c(
+      sprintf(
+        "The variance `rms::robcov()` gave this `%s` fit leaves the weights out.",
+        class(fit)[1L]
+      ),
+      "i" = "The standard errors shown are the ones the fit carries.",
+      "i" = "`vcov = \"CR0\"` with `cluster` counts the weights."
+    ),
+    class = "spicy_caveat"
+  )
 }
 
 
