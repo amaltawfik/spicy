@@ -96,6 +96,10 @@
 #' its intercept and its case-specific coefficients, each against the
 #' reference that the note names (`Reference alternative: <level>.`). The
 #' `n` row counts choice situations, not the rows of the long-format data.
+#' `keep`, `drop`, `labels` and `output = "long"` name a coefficient after
+#' its term and its alternative, `"income:boat"`. An interaction carries its
+#' whole term, `"income:age:boat"`, where mlogit writes `"income:boat"` a
+#' second time.
 #'
 #' **Fit statistics.** See `r spicy:::.sec_link("Fit statistics")` below.
 #'

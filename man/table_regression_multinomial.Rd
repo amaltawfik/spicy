@@ -141,6 +141,10 @@ alternatives. Then one section per non-reference alternative collects
 its intercept and its case-specific coefficients, each against the
 reference that the note names (\verb{Reference alternative: <level>.}). The
 \code{n} row counts choice situations, not the rows of the long-format data.
+\code{keep}, \code{drop}, \code{labels} and \code{output = "long"} name a coefficient after
+its term and its alternative, \code{"income:boat"}. An interaction carries its
+whole term, \code{"income:age:boat"}, where mlogit writes \code{"income:boat"} a
+second time.
 
 \strong{Fit statistics.} See \ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{Fit statistics}} below.
 }

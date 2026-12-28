@@ -7,8 +7,8 @@
 #     alternative-specific intercepts and alternative-invariant
 #     predictors via `<term>:<alt>` naming. Coef extraction is direct
 #     (summary(fit)$CoefTable carries Estimate / SE / z / Pr(>|z|));
-#     .mlogit_coefs() parses the term-alternative syntax into
-#     outcome_level and groups rows into the two-segment layout
+#     .mlogit_name_coefs() names the coefficients from the formula, and
+#     .mlogit_coefs() groups the rows into the two-segment layout
 #     (alternative-invariant block, then one section per alternative).
 #   * betareg::betareg -- beta regression for response in (0, 1).
 #     Two components: mean (the regression coefs) + precision (φ).
@@ -39,6 +39,8 @@ as_regression_frame.mlogit <- function(
 ) {
   .check_mlogit_available()
   .refuse_mlogit_zero_weights(fit)
+  named <- .mlogit_name_coefs(fit)
+  fit <- named$fit
 
   # HC* is NUMERICALLY WRONG for mlogit via sandwich::vcovHC (see
   # .robust_vcov_support): the meat is scaled by nobs() long-format rows
@@ -61,7 +63,7 @@ as_regression_frame.mlogit <- function(
     )
   }
 
-  coefs <- .mlogit_coefs(fit, ci_level = ci_level)
+  coefs <- .mlogit_coefs(fit, named$alt, ci_level = ci_level)
   # CR* -> sandwich::vcovCL cluster sandwich, sized off the per-choice-
   # situation estfun rows (matches sandwich::sandwich()). Wald z throughout
   # (mlogit is ML-estimated); a no-op for the default.
@@ -294,12 +296,130 @@ as_regression_frame.mlogit <- function(
 }
 
 
+# Name the coefficients of an mlogit fit after the columns of its design.
+#
+# mlogit's own names (2.0-0, model.matrix.dfidx_mlogit()) keep two pieces
+# of each column name. An interaction of two variables of the chooser,
+# `| x * z`, is named "x:boat" like the main effect of `x`, and
+# `price:inc:catch` is named "price:inc". The names are rebuilt here from
+# the formula ("x:z:boat"), and put on every part of the fit read by name
+# (stats::vcov(), summary(), the scores of the cluster-robust variance).
+#
+# Returns the renamed fit and `alt`, named by coefficient: the alternative
+# a coefficient belongs to, NA for one shared by every alternative. The
+# parameters that follow the covariates (the "iv:" of a nest, the "chol."
+# and "sd." of a random coefficient) keep their name; only the standard
+# deviation of the coefficient of an alternative belongs to it.
+.mlogit_name_coefs <- function(fit, call = rlang::caller_env()) {
+  native <- names(fit$coefficients)
+  is_cov <- seq_along(native) <= fit$npar[["covariates"]]
+  # The frame of a fit whose contrasts changed since gives other columns:
+  # mlogit's names are kept, and read by the alternative they end with.
+  cols <- tryCatch(.mlogit_design_columns(fit), error = function(e) NULL)
+  if (!identical(cols$native, native[is_cov])) {
+    cols <- .mlogit_parse_names(native[is_cov], names(fit$freq))
+  }
+  alt <- c(
+    cols$alt,
+    cols$alt[match(sub("^sd\\.", "", native[!is_cov]), cols$native)]
+  )
+  names(alt) <- c(cols$name, native[!is_cov])
+  if (anyDuplicated(names(alt)) > 0L) {
+    spicy_abort(
+      c(
+        "Several coefficients of this `mlogit` fit have the same name.",
+        "x" = paste0(
+          "mlogit names an interaction after one of its variables, and the ",
+          "terms could not be told apart from the formula."
+        ),
+        "i" = paste0(
+          "Set `options(contrasts = )` as it was when the model was fitted, ",
+          "or compute the product as a column of the data and refit."
+        )
+      ),
+      class = "spicy_unsupported",
+      call = call
+    )
+  }
+  names(fit$coefficients) <- names(alt)
+  if (!is.null(fit$hessian)) {
+    dimnames(fit$hessian) <- list(names(alt), names(alt))
+  }
+  colnames(fit$gradient) <- names(alt)
+  list(fit = fit, alt = alt)
+}
+
+
+# The columns of the design of an mlogit fit, in the order of its
+# coefficients: the name mlogit gives them, the full name, and the
+# alternative (NA for a column shared by all). The formula is assembled and
+# the columns of the reference dropped as in model.matrix.dfidx_mlogit().
+.mlogit_design_columns <- function(fit) {
+  ix <- fit$model[["idx"]]
+  alt <- names(ix)[c(which(attr(ix, "ids") == 2L), 2L)[1L]]
+  lev <- levels(ix[[alt]])
+  dummy <- paste0(alt, lev)
+  d <- .mlogit_with_index(fit$model)
+  # The columns are read as they are, "log(price)" included.
+  attr(d, "terms") <- fit$terms
+
+  parts <- lapply(
+    seq_len(min(length(fit$formula)[2L], 3L)),
+    function(k) stats::terms(stats::formula(fit$formula, lhs = 0, rhs = k))
+  )
+  labs <- lapply(parts, attr, "term.labels")
+  by_alt <- unlist(labs[-1L])
+  full <- stats::reformulate(
+    c(alt, labs[[1L]], if (length(by_alt)) paste0(by_alt, ":", alt)),
+    intercept = FALSE
+  )
+  raw <- colnames(stats::model.matrix(full, d))
+  intercept <- attr(parts[[min(length(parts), 2L)]], "intercept") == 1L
+  drop <- if (intercept) dummy[1L] else dummy
+  if (length(parts) > 1L && length(labs[[2L]])) {
+    own <- stats::model.matrix(stats::reformulate(labs[[2L]]), d)
+    drop <- c(drop, paste0(dummy[1L], ":", colnames(own)[-1L]))
+  }
+  raw <- setdiff(raw, drop)
+  raw[raw %in% dummy] <- paste0(raw[raw %in% dummy], ":(Intercept)")
+
+  native <- vapply(
+    strsplit(raw, ":", fixed = TRUE),
+    function(x) {
+      x <- x[seq_len(min(length(x), 2L))]
+      paste(if (x[1L] %in% dummy) rev(x) else x, collapse = ":")
+    },
+    character(1)
+  )
+  name <- raw
+  level <- rep(NA_character_, length(raw))
+  for (i in seq_along(lev)) {
+    native <- gsub(dummy[i], lev[i], native)
+    on <- startsWith(raw, paste0(dummy[i], ":"))
+    level[on] <- lev[i]
+    name[on] <- paste0(substring(raw[on], nchar(dummy[i]) + 2L), ":", lev[i])
+  }
+  list(native = native, name = name, alt = level)
+}
+
+
+# The same read from mlogit's names alone: a name ending with ":" and an
+# alternative is the coefficient of that alternative.
+.mlogit_parse_names <- function(native, alternatives) {
+  alt <- rep(NA_character_, length(native))
+  for (a in alternatives) {
+    alt[endsWith(native, paste0(":", a))] <- a
+  }
+  list(native = native, name = native, alt = alt)
+}
+
+
 # Build the coefs tibble for mlogit. Reads from summary(fit)$CoefTable
-# which carries Estimate / Std. Error / z-value / Pr(>|z|). Coef names
-# like "(Intercept):boat" are alternative-specific intercepts; plain
-# names like "price" are alternative-invariant. We parse the colon
-# syntax to split into term + outcome_level for downstream renderers.
-.mlogit_coefs <- function(fit, ci_level) {
+# which carries Estimate / Std. Error / z-value / Pr(>|z|). `fit` and `alt`
+# come from .mlogit_name_coefs(), which gives each coefficient its own
+# name: "(Intercept):boat" and "income:boat" belong to an alternative,
+# "price" is shared by all.
+.mlogit_coefs <- function(fit, alt, ci_level) {
   cf <- stats::coef(fit)
   est <- unname(cf)
   nm <- names(cf)
@@ -319,9 +439,6 @@ as_regression_frame.mlogit <- function(
   ci_lower <- est - z_crit * se
   ci_upper <- est + z_crit * se
 
-  # Parse "<term>:<alternative>" into term + outcome_level. Plain
-  # (alternative-invariant) coefs get outcome_level = NA.
-  #
   # Two-segment publication layout (Stata asclogit presentation,
   # user-validated 2026-07-04; dev/mlogit_two_segment_spec.md): a
   # row's GROUP is its alternative, not its predictor. The generic
@@ -332,13 +449,13 @@ as_regression_frame.mlogit <- function(
   # row labels, so the reader scans within an alternative. Terms keep
   # mlogit's native "<term>:<alt>" names: uniqueness, tidy(), and
   # keep / drop regexes are untouched (display-only regrouping).
-  parsed <- .mlogit_parse_terms(nm)
-  parent_var <- ifelse(
-    is.na(parsed$alt),
-    .REG_SECTION_ALT_INVARIANT,
-    parsed$alt
+  alt <- unname(alt[nm])
+  parent_var <- ifelse(is.na(alt), .REG_SECTION_ALT_INVARIANT, alt)
+  label <- ifelse(
+    is.na(alt),
+    nm,
+    substring(nm, 1L, nchar(nm) - nchar(alt) - 1L)
   )
-  label <- parsed$term
 
   out <- data.frame(
     term = nm,
@@ -355,39 +472,21 @@ as_regression_frame.mlogit <- function(
     ci_lower = ci_lower,
     ci_upper = ci_upper,
     test_type = rep("z", length(nm)),
-    outcome_level = parsed$alt,
+    outcome_level = alt,
     stringsAsFactors = FALSE
   )
   # Segment order: generic block first, then one section per
   # alternative in the model's own alternative order; rows keep their
   # original relative order within each section (ASCs before
   # case-specific covariates, as mlogit emits them).
-  alt_order <- unique(parsed$alt[!is.na(parsed$alt)])
+  alt_order <- unique(alt[!is.na(alt)])
   out <- out[
-    order(!is.na(parsed$alt), match(parsed$alt, alt_order), seq_along(nm)),
+    order(!is.na(alt), match(alt, alt_order), seq_along(nm)),
     ,
     drop = FALSE
   ]
   rownames(out) <- NULL
   out
-}
-
-
-.mlogit_parse_terms <- function(nm) {
-  has_colon <- grepl(":", nm, fixed = TRUE)
-  term <- character(length(nm))
-  alt <- character(length(nm))
-  for (i in seq_along(nm)) {
-    if (has_colon[i]) {
-      parts <- strsplit(nm[i], ":", fixed = TRUE)[[1L]]
-      term[i] <- parts[1L]
-      alt[i] <- paste(parts[-1L], collapse = ":")
-    } else {
-      term[i] <- nm[i]
-      alt[i] <- NA_character_
-    }
-  }
-  list(term = term, alt = alt)
 }
 
 

@@ -3211,6 +3211,7 @@ resolve_label <- function(term, labels) {
   r <- .reg_component_rows(frame)
   p <- .reg_phrase_rows(frame)
   parts <- unlist(p$rows$parts)
+  alt <- p$rows[p$rows$alt, ]
   comps <- tryCatch(
     .reg_interaction_component_parts(attr(frame, "fit")),
     error = function(e) NULL
@@ -3225,6 +3226,8 @@ resolve_label <- function(term, labels) {
     r$var,
     parts,
     .reg_name_vars(parts, p$lev),
+    alt$term,
+    alt$name,
     crossed,
     .reg_component_heads(frame),
     groups,
@@ -3292,7 +3295,8 @@ resolve_label <- function(term, labels) {
           g <- paste0(" ", c(g, .reg_group_label(g, labels)), " ")
           head <- sub(g[1L], g[2L], head, fixed = TRUE)
         }
-        crossed <- x$parent_var %in% .REG_BLOCK_NPO && length(part) > 1L
+        crossed <- (x$alt || x$parent_var %in% .REG_BLOCK_NPO) &&
+          length(part) > 1L
         if (
           !any(has(part) | has(var)) &&
             head == substr(x$label, 1L, x$at) &&
@@ -3301,7 +3305,11 @@ resolve_label <- function(term, labels) {
           return(NA_character_)
         }
         cuts <- sub(":", spicy_str("label_interaction_sep"), x$cuts[[1L]])
-        names <- paste0(text(part, var, FALSE), c(cuts, ""), collapse = "")
+        names <- if (x$alt && has(x$name)) {
+          labels[[x$name]]
+        } else {
+          paste0(text(part, var, FALSE), c(cuts, ""), collapse = "")
+        }
         paste0(
           if (!x$alt) pre(x$parent_var),
           head,
