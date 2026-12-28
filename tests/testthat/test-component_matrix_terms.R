@@ -119,3 +119,25 @@ test_that("the rows of one factor stay together in a component of two models", {
     c("(Intercept)", "g: a (ref.)", "g: b", "w")
   )
 })
+
+test_that("a label reaches a term with several columns in the NPO block", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  d <- cm_data()
+  d$o <- cut(d$y, c(-Inf, -1, 1, Inf), c("lo", "mid", "hi"))
+  d$o <- factor(d$o, ordered = TRUE)
+  fit <- ordinal::clm(o ~ x, nominal = ~ poly(w, 2), data = d)
+  rows <- function(...) trimws(table_regression(fit, ...)$Variable)
+  expect_true("poly(w, 2)1 @ lo | mid" %in% rows())
+  expect_true(all(
+    c("Weight: 1 @ lo | mid", "Weight: 2 @ mid | hi") %in%
+      rows(labels = c(w = "Weight"))
+  ))
+  expect_true(
+    "Curve: 1 @ lo | mid" %in% rows(labels = c("poly(w, 2)" = "Curve"))
+  )
+  one <- rows(labels = c(w = "Weight", "poly(w, 2)1" = "Linear"))
+  expect_true(all(
+    c("Weight: Linear @ lo | mid", "Weight: 2 @ lo | mid") %in% one
+  ))
+})

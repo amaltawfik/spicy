@@ -3001,11 +3001,15 @@ resolve_label <- function(term, labels) {
   cf
 }
 
-# The terms with several columns those rows belong to, named, with the
-# variable of each: c("poly(x, 2)" = "x"). A term on several variables is
-# left out, as in the main block (`.reg_matrix_term_vars()`).
+# The terms with several columns those rows and the phrases belong to, named,
+# with the variable of each: c("poly(x, 2)" = "x"). A term on several
+# variables is left out, as in the main block (`.reg_matrix_term_vars()`).
 .reg_component_heads <- function(frame) {
-  tl <- unique(.reg_component_rows(frame)$var)
+  p <- .reg_phrase_rows(frame)
+  tl <- unique(c(
+    .reg_component_rows(frame)$var,
+    .reg_name_vars(unlist(p$rows$parts), p$lev)
+  ))
   if (length(tl) == 0L) {
     return(NULL)
   }
@@ -3041,10 +3045,12 @@ resolve_label <- function(term, labels) {
     (re | smooth | alt | block %in% .REG_BLOCK_NPO) &
       substring(cf$label, cf$at + 1L, cf$at + nchar(cf$name)) == cf$name,
   ]
-  lev <- if (nrow(cf) > 0L) .reg_fit_levels(attr(frame, "fit"))
+  lev <- if (nrow(cf) > 0L) .reg_fit_columns(attr(frame, "fit"))
   # A ":" in a level would be read as an interaction.
-  marks <- c(", ", if (!any(grepl(":", unlist(lev), fixed = TRUE))) ":")
-  cut <- gregexpr(paste(marks, collapse = "|"), cf$name)
+  mark <- if (any(grepl(":", unlist(lev), fixed = TRUE))) "$^" else ":"
+  re <- cf$parent_var %in% .REG_BLOCK_RE
+  cut <- gregexpr(mark, cf$name)
+  cut[re] <- gregexpr(paste0(", |", mark), cf$name[re])
   smooth <- cf$parent_var %in% .REG_BLOCK_SMOOTH
   cut[smooth] <- gregexpr("^[^(]+\\(|,|\\)(:|$)", cf$name[smooth])
   cf$cuts <- regmatches(cf$name, cut)
@@ -3068,6 +3074,14 @@ resolve_label <- function(term, labels) {
       levels(as.factor(x))
     })
   )
+}
+
+# The same with the columns of its terms that have several, "1" and "2" of
+# poly(x, 2).
+.reg_fit_columns <- function(fit) {
+  mf <- tryCatch(as.list(stats::model.frame(fit)), error = function(e) NULL)
+  cols <- lapply(Filter(function(x) NCOL(x) > 1L, mf), .spicy_column_suffixes)
+  c(.reg_fit_levels(fit), cols)
 }
 
 # The variable of each coefficient name, itself for a numeric one.
@@ -3235,7 +3249,7 @@ resolve_label <- function(term, labels) {
 # A coefficient of `fit` as a sentence of the note names it: its label, else
 # that of its variable with its level, "Group: b", else its name.
 .reg_coef_label <- function(name, labels, fit) {
-  lev <- .reg_fit_levels(fit)
+  lev <- .reg_fit_columns(fit)
   # A ":" in a level would be read as an interaction.
   cut <- if (any(grepl(":", unlist(lev), fixed = TRUE))) "$" else ":"
   parts <- strsplit(name, cut)[[1L]]
