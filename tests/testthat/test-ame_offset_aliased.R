@@ -815,6 +815,25 @@ test_that("an offset stays in a lme4 fit with a `.`", {
   expect_equal(predict(bare, newdata = d), fitted(dot), tolerance = 1e-8)
 })
 
+test_that("weights a `.` takes as a predictor: no betas, and it is said", {
+  ao_skip("lme4")
+  d <- ao_dot()
+  w <- ao_d$w
+  fit <- lme4::lmer(y ~ . - id + (1 | id), data = d, weights = w)
+  expect_true("`(weights)`" %in% names(lme4::fixef(fit)))
+  expect_warning(
+    tab <- table_regression(
+      fit,
+      show_columns = c("b", "beta"),
+      standardized = "refit"
+    ),
+    "takes the weights as a predictor",
+    class = "spicy_fallback"
+  )
+  expect_true(all(c("g:", "a (ref.)") %in% trimws(tab$Variable)))
+  expect_no_match(attr(tab, "note"), "p = 1.000", fixed = TRUE)
+})
+
 test_that("a plm with a `.` has the rows and the AME of its twin", {
   ao_skip("plm")
   d <- ao_dot()

@@ -860,6 +860,10 @@ extract_beta_rows <- function(
   if (is.null(data)) {
     return(.refit_declined("data")) # the data of the fit cannot be found
   }
+  if ("(weights)" %in% all.vars(stats::formula(fit))) {
+    what <- "the `.` of the formula takes the weights as a predictor"
+    return(.refit_declined("engine", what))
+  }
 
   # The response is z-scored with the predictors for a linear model only
   # (Cohen et al. 2003 / Gelman 2008): under another family y is bounded
