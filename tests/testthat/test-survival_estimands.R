@@ -910,6 +910,75 @@ test_that("an interaction without a main effect has the columns, equal to a hand
   expect_length(fr$info$extras$survival_estimands$skipped_terms, 0L)
 })
 
+test_that("the coding set on a factor changes neither the curves nor the warnings", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  d <- survival::lung[!is.na(survival::lung$ph.ecog), ]
+  d$ecog <- factor(pmin(d$ph.ecog, 2), labels = c("a", "b", "c"))
+  d$g <- rep(1:38, length.out = nrow(d))
+  coded <- d
+  stats::contrasts(coded$ecog) <- "contr.sum"
+  Surv <- survival::Surv
+  strata <- survival::strata
+  formulas <- list(
+    plain = Surv(time, status) ~ age + ecog,
+    # survival codes this design by the option, not by the fit (3.8.13).
+    strata = Surv(time, status) ~ age + ecog + strata(sex)
+  )
+  frame <- function(fit) {
+    set.seed(1)
+    fr <- as_regression_frame(
+      fit,
+      show_columns = c("b", "rmst", "risk_diff"),
+      tau = 365,
+      at_time = 365,
+      boot_n = 4
+    )
+    fr$coefs[fr$coefs$estimate_type != "B", ]
+  }
+  numbers <- c("estimate", "std_error")
+  for (nm in names(formulas)) {
+    f <- formulas[[nm]]
+    fit <- survival::coxph(f, coded)
+    expect_identical(fit$contrasts$ecog, "contr.sum")
+    got <- expect_no_warning(frame(fit))
+    want <- frame(survival::coxph(f, d))
+    expect_gt(nrow(want), 6L)
+    expect_equal(got[numbers], want[numbers], tolerance = 1e-6, info = nm)
+    # The cluster-robust variance reads the same design.
+    tab <- expect_no_warning(as_regression_frame(
+      fit,
+      vcov = "CR0",
+      cluster = d$g
+    ))
+    own <- survival::coxph(f, coded, cluster = g)
+    expect_equal(
+      tab$coefs$std_error,
+      unname(sqrt(diag(stats::vcov(own)))),
+      tolerance = 1e-6,
+      info = nm
+    )
+    expect_no_warning(
+      table_regression(fit, vcov = "CR0", cluster = d$g)
+    )
+  }
+  # Set by the option when the model was fitted, and no longer.
+  by_option <- withr::with_options(
+    list(contrasts = c("contr.sum", "contr.poly")),
+    survival::coxph(formulas$strata, d)
+  )
+  expect_equal(
+    frame(by_option)$estimate,
+    frame(survival::coxph(formulas$strata, d))$estimate,
+    tolerance = 1e-6
+  )
+  weibull <- survival::survreg(formulas$plain, coded)
+  got <- expect_no_warning(frame(weibull))
+  want <- frame(survival::survreg(formulas$plain, d))
+  expect_equal(got[numbers], want[numbers], tolerance = 1e-5)
+  expect_no_warning(table_regression(weibull))
+})
+
 test_that("the level an estimand is contrasted against has its row", {
   skip_on_cran()
   skip_if_not_installed("survival")

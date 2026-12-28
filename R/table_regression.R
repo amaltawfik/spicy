@@ -2532,6 +2532,7 @@ table_regression <- function(
   exponentiate <- .reg_exponentiate_by_name(exponentiate, names(models))
   validate_add_rows(add_rows, n_models)
   models <- lapply(models, .as_tidied_fit, fallback = fallback)
+  models <- lapply(models, .keep_fit_contrasts)
   # A model outside the scope of its frame (an ordinal or categorical
   # Bayesian fit, a GAM with several linear predictors) is refused before
   # any argument is resolved against it.

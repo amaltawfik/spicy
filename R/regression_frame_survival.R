@@ -68,6 +68,7 @@ as_regression_frame.coxph <- function(
 ) {
   .check_survival_available()
   .refuse_inherited_subclass(fit)
+  fit <- .keep_fit_contrasts(fit)
 
   coefs <- .coxph_coefs(fit, ci_level = ci_level)
   # The robust matrix, computed once when the term tests read it too.
@@ -172,6 +173,7 @@ as_regression_frame.survreg <- function(
 ) {
   .check_survival_available()
   .refuse_inherited_subclass(fit)
+  fit <- .keep_fit_contrasts(fit)
 
   coefs <- .survreg_coefs(fit, ci_level = ci_level)
   # The robust matrix, computed once when the term tests read it too.
@@ -572,6 +574,57 @@ as_regression_frame.survreg <- function(
     supports = supports,
     extras = extras
   )
+}
+
+
+# A coxph or survreg fit whose factors have another coding than the one
+# model.matrix() gives them now (contrasts set on the factor, or by an
+# option changed since), with the model frame of the fit in its place,
+# coded as the fit was. survival keeps no frame and evaluates it again at
+# each use, without the contrasts of the factors: a warning each time, and
+# in model.matrix() of a coxph with strata() or cluster() the coding of the
+# option instead of the one in `fit$contrasts` (survival 3.8.13), so that
+# its residuals and its baseline hazard are of another model.
+.keep_fit_contrasts <- function(fit) {
+  if (
+    !inherits(fit, c("coxph", "survreg")) ||
+      inherits(fit, c("svycoxph", "svysurvreg")) ||
+      length(fit$contrasts) == 0L
+  ) {
+    return(fit)
+  }
+  usual <- getOption("contrasts")
+  classes <- attr(stats::terms(fit), "dataClasses")
+  own <- Filter(
+    function(v) {
+      kind <- if (identical(classes[[v]], "ordered")) 2L else 1L
+      !identical(fit$contrasts[[v]], usual[[kind]])
+    },
+    names(fit$contrasts)
+  )
+  if (length(own) == 0L) {
+    return(fit)
+  }
+  mf <- tryCatch(
+    withCallingHandlers(stats::model.frame(fit), warning = function(w) {
+      said <- gettextf(
+        "contrasts dropped from factor %s",
+        own,
+        domain = "R-stats"
+      )
+      if (conditionMessage(w) %in% said) {
+        invokeRestart("muffleWarning")
+      }
+    }),
+    error = function(e) NULL
+  )
+  for (v in own) {
+    if (is.factor(mf[[v]])) {
+      stats::contrasts(mf[[v]]) <- fit$contrasts[[v]]
+    }
+  }
+  fit$model <- mf
+  fit
 }
 
 

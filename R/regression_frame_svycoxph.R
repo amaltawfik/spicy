@@ -149,7 +149,10 @@ as_regression_frame.svycoxph <- function(
       ties = fit$method
     )
   }
-  twin <- tryCatch(refit(fit, data), error = function(e) e)
+  twin <- tryCatch(
+    .keep_fit_contrasts(refit(fit, data)),
+    error = function(e) e
+  )
   same <- !inherits(twin, "error") &&
     isTRUE(all.equal(
       unname(stats::coef(twin)),
@@ -172,7 +175,7 @@ as_regression_frame.svycoxph <- function(
     boot_n,
     df = survey::degf(des),
     gates_fn = .coxph_estimand_gates,
-    data_fn = function(fit) data,
+    data_fn = function(fit) .drop_contrasts(data),
     points_fn = .coxph_estimand_points,
     refit_fn = refit,
     replicates_fn = function() {

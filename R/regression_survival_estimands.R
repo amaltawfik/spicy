@@ -290,7 +290,20 @@
   if (!is.null(w) && !all(w[used] == 1)) {
     out[[.ESTIMAND_W]] <- as.numeric(w[used])
   }
-  out
+  .drop_contrasts(out)
+}
+
+# `data` without the contrasts set on its factors: the curves are coded by
+# `fit$contrasts`, and the refit of a replicate gives the same curves under
+# any coding. model.frame() warns of each such factor.
+.drop_contrasts <- function(data) {
+  data[] <- lapply(data, function(x) {
+    if (is.factor(x)) {
+      attr(x, "contrasts") <- NULL
+    }
+    x
+  })
+  data
 }
 
 # The rows of `data` that the row names of a model frame name. A row a
