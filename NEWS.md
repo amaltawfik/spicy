@@ -1165,6 +1165,18 @@ output may still change.
   * The AME cells stay empty, with a warning, when the data changed
     after the fit (rows dropped, values recoded). The AME were averaged
     over the new data.
+  * A factor of the data put in another order after the fit, with
+    `relevel()` or `factor(levels = )`: the table reads the levels of
+    the fit. The AME took the new first level for their reference
+    without a word, as did the RMST and risk-difference columns, and a
+    `gls()` or fixest model lost its reference row.
+  * A factor put in another order in the formula, `relevel(g, "b")` or
+    `factor(g, levels = )`: the AME sit on the rows of the term, against
+    its reference. They sat on rows of their own, against the first
+    level of the data, and those of `relevel(factor(g), "b")` took the
+    wrong reference.
+  * A `gls()` or `lme()` model fitted without `data` gets its AME. The
+    cells were empty.
   * They also stay empty when the data of the model are no longer found
     and a predictor enters it only through a term such as `I(abs(x))` or
     `I(x == 1)`. The AME were computed on the values of the term. So was
