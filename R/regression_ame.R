@@ -4330,13 +4330,9 @@ extract_ame_glm <- function(
     error = function(e) NULL
   )
   vars <- unlist(lapply(labs, .ame_row_vars))
-  by <- rows$parent_var %||%
-    ifelse(
-      is.na(rows$factor_term),
-      rows$term,
-      rows$factor_term
-    )
-  at <- vapply(by, function(t) min(match(.ame_row_vars(t), vars, 1e6L)), 1)
+  by <- rows$parent_var %||% rows$factor_term
+  by <- ifelse(is.na(by), rows$term, by)
+  at <- vapply(by, function(t) min(1e6, match(.ame_row_vars(t), vars, 1e6L)), 1)
   # Column by column: the rows keep their attributes.
   rows[] <- lapply(rows, function(x) x[order(at)])
   rows

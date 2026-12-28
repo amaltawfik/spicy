@@ -447,6 +447,18 @@ test_that("the AME rows follow the formula and keep one name", {
   }
 })
 
+test_that("an AME row of no variable, or without a parent, keeps its place last", {
+  fit <- lm(y ~ z + x, .ame_lm_data())
+  rows <- data.frame(term = c("1", "x", "z", "other"))
+  sorted <- function(parent) {
+    .ame_in_formula_order(cbind(rows, parent_var = parent), fit)$term
+  }
+  expect_no_warning(a <- sorted(rows$term))
+  expect_identical(a, c("z", "x", "1", "other"))
+  # The term stands in for a missing parent.
+  expect_identical(sorted(c(NA, "x", NA, NA)), a)
+})
+
 test_that("a variable only in an interaction, a logical and a character have their AME under CR2 and CR3", {
   skip_on_cran()
   skip_if_not_installed("clubSandwich")
