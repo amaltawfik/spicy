@@ -201,8 +201,26 @@
   # The fit itself, out of the envelope of a marginal AME of a mixed fit
   # (.ame_re_envelope()).
   fit <- if (inherits(model, .AME_RE_CLASS)) model$fit else model
-  timed <- .ame_timed(model, data, unique(vars %||% .ame_predictors(fit)))
-  if (!is.null(timed)) {
+  time <- Filter(
+    function(v) .ame_is_time(data[[v]]),
+    unique(vars %||% .ame_predictors(fit))
+  )
+  if (length(time) > 0L) {
+    timed <- .ame_timed(model, data, time)
+    if (is.null(timed)) {
+      stop(
+        sprintf(
+          paste0(
+            "marginaleffects computes no slope for `%s`, of class `%s`. ",
+            "Put it in the data as a number (`as.numeric()`) or as a ",
+            "factor, and refit the model."
+          ),
+          time[1L],
+          class(data[[time[1L]]])[1L]
+        ),
+        call. = FALSE
+      )
+    }
     model <- timed[[1L]]
     args$newdata <- timed[[2L]]
   }
@@ -261,10 +279,10 @@
 
 # marginaleffects fails on a date, a date-time or a difftime: the model on
 # their numbers, when it predicts as the fit does. NULL otherwise.
-.ame_timed <- function(model, data, vars) {
-  time <- Filter(function(v) .ame_is_time(data[[v]]), vars)
-  if (length(time) == 0L) {
-    return(NULL)
+.ame_timed <- function(model, data, time) {
+  # set_modeldata() came with marginaleffects 1.0.0.
+  if (utils::packageVersion("marginaleffects") < "1.0.0") {
+    return(NULL) # nocov
   }
   at <- function(m, d) marginaleffects::predictions(m, d, vcov = FALSE)$estimate
   nd <- replace(data, time, lapply(data[time], as.numeric))
@@ -746,7 +764,7 @@ build_ame_contrasts_for_predictor <- function(fit, v, ame_type = "slope") {
     }
     return(out)
   }
-  list()
+  list() # nocov -- no other class enters the design of an lm
 }
 
 # Numeric predictor: c = average over the observations of the change of

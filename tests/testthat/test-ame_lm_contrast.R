@@ -401,6 +401,27 @@ test_that("a date, a date-time and a difftime have the AME of their number", {
   expect_identical(nrow(a), 0L)
 })
 
+test_that("a date without an AME is named, with what to do", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("clubSandwich")
+  d <- .ame_lm_data()
+  d$when <- as.Date("2020-01-01") + seq_len(nrow(d))
+  # As under marginaleffects before 1.0.0.
+  local_mocked_bindings(.ame_timed = function(...) NULL)
+  w <- expect_warning(
+    a <- .ame_long(glm(b ~ x + when, binomial, d)),
+    class = "spicy_fallback"
+  )
+  expect_identical(nrow(a), 0L)
+  expect_match(conditionMessage(w), "`when`, of class `Date`", fixed = TRUE)
+  expect_match(conditionMessage(w), "as.numeric()", fixed = TRUE)
+  # The AME of an lm under CR2 does not go through marginaleffects.
+  a <- .ame_long(lm(y ~ x + when, d), vcov = "CR2", cluster = d[["cl"]])
+  expect_identical(a$term, c("x", "when"))
+  expect_true(all(is.finite(a$std.error)))
+})
+
 test_that("a difftime has its AME in a mixed model", {
   skip_on_cran()
   skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")

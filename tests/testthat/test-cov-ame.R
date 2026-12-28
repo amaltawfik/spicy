@@ -18,9 +18,8 @@ skip_if_no_cs <- function() testthat::skip_if_not_installed("clubSandwich")
 
 # ---- Satterthwaite path: empty-contrast guards --------------------------
 
-test_that("extract_ame_satterthwaite returns empty when the only predictor is a date", {
-  # A date is a model term (in term.labels, in the model frame, no
-  # function-call wrapper) but is neither numeric nor categorical,
+test_that("extract_ame_satterthwaite returns empty without a contrast", {
+  # Every predictor of an lm has its contrast; without one,
   # so build_ame_contrasts_for_predictor() yields no contrasts and the
   # `length(contrast_set) == 0L` guard returns an empty long frame.
   skip_if_no_cs()
@@ -28,10 +27,13 @@ test_that("extract_ame_satterthwaite returns empty when the only predictor is a 
   n <- 120L
   df <- data.frame(
     y = rnorm(n),
-    day = as.Date("2020-01-01") + seq_len(n),
+    x = rnorm(n),
     cluster = factor(sample(1:8, n, replace = TRUE))
   )
-  fit <- lm(y ~ day, data = df)
+  fit <- lm(y ~ x, data = df)
+  local_mocked_bindings(
+    build_ame_contrasts_for_predictor = function(...) list()
+  )
   rows <- spicy:::extract_ame_satterthwaite(
     fit,
     vcov_type = "CR2",
