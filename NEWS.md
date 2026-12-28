@@ -1563,15 +1563,18 @@ output may still change.
   together when a second model adds a variable.
 
 * The scale effects of a `clm()` model get the reference row of their
-  factors.
+  factors. An interaction in the scale or the non-proportional effects
+  is written with "×" and takes `labels`, and so does a `poly()` term of
+  the non-proportional effects.
 
 * Beside another model, a `multinom()` model names a factor alone in its
-  header, and `labels` reach the rows of every outcome category.
+  header, and `labels` reach the rows of every outcome category. With
+  `factor_layout = "flat"` they reach its interactions too.
 
 * With `y ~ . - w`, the AME of a `clm()`, `betareg()`, or `zeroinfl()`
   model are those of its predictors. They came for `w` alone, at 0. An
-  `lmer()` model with a `.` keeps its factor headers, reference rows,
-  and labels.
+  `lmer()` or `glmer()` model with a `.` keeps its factor headers,
+  reference rows, and labels, and has its AME. The AME column was empty.
 
 * Models with different reference levels of one factor share one row per
   level, and the note names each reference. A factor coded with
