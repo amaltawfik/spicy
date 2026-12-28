@@ -63,3 +63,43 @@ l'avertissement rms, hors aide. Un fichier de tests neuf pour HC0.
 - Quand les scores sont ceux de spicy, le message d'échec nomme encore
   `sandwich::estfun()`.
 - L'avertissement rms ne couvre pas un `bootcov()` pondéré (non mesuré).
+
+## Suite du 2026-12-28 (lot 28e)
+
+- Une seule fonction, `.cumulative_estfun()`, forme les scores de tout
+  `polr()` et de tout `clm()` : seuils `flexible`, `symmetric`,
+  `symmetric2`, `equidistant` (par le jacobien `tJac` de l'ajustement),
+  liens logit, probit, cloglog, loglog et cauchit, poids, offset, termes
+  `scale` et `nominal`. Elle remplace les deux fonctions du lot 28d et
+  l'appel à `sandwich::estfun()`, qui s'arrêtait sur les seuils
+  structurés et le lien loglog et laissait l'offset hors des scores. La
+  0.14.1 refusait ces ajustements sous `"CR1"`.
+- `mclogit::mblogit()` prend `"HC0"` et `"CR1"` sur ses propres scores,
+  (y - n p) x par ligne de données. Une ligne de comptages compte pour
+  une observation.
+- Les liens Aranda-Ordaz et log-gamma d'un `clm()` estiment un paramètre
+  de plus : seule la variance classique leur est ouverte, et le refus le
+  dit. Restent refusés au calcul un offset dans `scale` et
+  `sign.location = "positive"`.
+- Le message d'échec ne nomme plus `sandwich::estfun()` quand les scores
+  sont ceux de spicy, et un `bootcov()` pondéré reçoit l'avertissement.
+
+Étalons, par exécution : la log-vraisemblance par ligne écrite à la
+main, égale à `logLik()`, dérivée par `numDeriv::jacobian()`, et la
+forme D M D avec D = `vcov()`. Écart à l'erreur type du tableau : 1e-11
+au plus sur douze `clm()` (quatre seuils, cinq liens, poids, offset), sur
+un `polr()` loglog et sur un `mblogit()` avec et sans poids. Le jumeau
+`multinom()` d'un `mblogit()` est à 2e-6. Sur les ajustements que
+sandwich sait traiter (logit, probit, cloglog, sans poids ni offset), le
+tableau reste égal à `sandwich::vcovCL()` et à `sandwich::sandwich()` à
+1e-16.
+
+Un `clm()` cauchit s'écarte de sandwich de 1e-6 : ordinal borne les
+seuils extrêmes à plus ou moins 1e5, et la loi de Cauchy y laisse 3,2e-6
+de probabilité, alors que les scores de spicy prennent l'infini. Le
+contrôle des probabilités ajustées tolère donc 1e-5.
+
+Pesée : 70 lignes nettes dans `R/` pour le lot, dont 27 pour les scores
+(une fonction en remplace deux). Ne plus dépendre de sandwich pour ces
+classes retire aussi le contournement de l'offset, qui devait tomber à
+la correction amont.
