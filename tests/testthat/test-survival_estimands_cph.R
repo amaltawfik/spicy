@@ -183,6 +183,41 @@ test_that("the table of a cph has the columns, the headers and the note", {
 })
 
 
+test_that("a cph that left rms::strat() out of its fit says so", {
+  skip_on_cran()
+  skip_if_not_installed("rms")
+  skip_if_not_installed("survival")
+  Surv <- survival::Surv
+  strat <- rms::strat
+  d <- cph_lung()
+  fit <- rms::cph(Surv(time, status) ~ age + rms::strat(sex), d)
+  # The model is the one without the term.
+  expect_equal(
+    fit$loglik,
+    rms::cph(Surv(time, status) ~ age, d)$loglik,
+    tolerance = 1e-10
+  )
+  expect_warning(
+    tab <- table_regression(fit),
+    "left `rms::strat()` out of the fit: the model is not stratified.",
+    fixed = TRUE,
+    class = "spicy_caveat"
+  )
+  expect_s3_class(tab, "spicy_regression_table")
+  # The estimands say it in their refusal, and there only.
+  expect_no_warning(expect_error(
+    table_regression(fit, show_columns = c("b", "rmst"), tau = 365),
+    "left `rms::strat()` out of the fit",
+    fixed = TRUE,
+    class = "spicy_invalid_input"
+  ))
+  # Without the prefix the strata are in the fit.
+  expect_no_warning(
+    table_regression(rms::cph(Surv(time, status) ~ age + strat(sex), d))
+  )
+})
+
+
 test_that("what the columns of a cph refuse", {
   skip_on_cran()
   skip_if_not_installed("rms")
@@ -219,6 +254,16 @@ test_that("what the columns of a cph refuse", {
   expect_error(
     ask(rms::cph(
       survival::Surv(time, status) ~ age + strat(sex) + strat(ecog),
+      data = d
+    )),
+    "need a single `strat()` term.",
+    fixed = TRUE,
+    class = "spicy_invalid_input"
+  )
+  # Two strata again, one of them written with its prefix.
+  expect_error(
+    ask(rms::cph(
+      survival::Surv(time, status) ~ age + strat(sex) + rms::strat(ecog),
       data = d
     )),
     "need a single `strat()` term.",

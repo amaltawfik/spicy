@@ -248,6 +248,15 @@ as_regression_frame.cph <- function(
     cluster = cluster
   )
   coefs <- rbind(coefs, estimands$rows)
+  if (.cph_strat_left_out(fit)) {
+    spicy_warn(
+      c(
+        "`cph()` left `rms::strat()` out of the fit: the model is not stratified.",
+        "i" = .CPH_STRAT_HINT
+      ),
+      class = "spicy_caveat"
+    )
+  }
   info <- .rms_info(
     fit,
     vcov_kind = vcov,
@@ -1119,6 +1128,18 @@ as_regression_frame.Glm <- function(
   kept <- stats::model.offset(fit$model) %||% 0
   isTRUE(all.equal(as.numeric(fit$offset), as.numeric(kept)))
 }
+
+
+# TRUE for a cph() whose only strata are written with the prefix of the
+# package, `rms::strat(g)`: cph() finds the term by the name `strat` (rms
+# 8.3.0). The design of the fit declares strata, which the likelihood
+# leaves out, with the log-likelihood and coefficients of the model without
+# the term.
+.cph_strat_left_out <- function(fit) {
+  "strata" %in% fit$Design$assume && is.null(fit[["strata"]])
+}
+
+.CPH_STRAT_HINT <- "Load rms, write `strat()` without its prefix, and refit."
 
 
 # That matrix under rms's own names ("Intercept", where the coefs table

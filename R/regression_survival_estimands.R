@@ -1417,7 +1417,23 @@
       class = "spicy_invalid_input"
     )
   }
-  if (length(attr(fit$terms, "specials")$strat) > 1L) {
+  if (.cph_strat_left_out(fit)) {
+    spicy_abort(
+      c(
+        sprintf(
+          "RMST / risk-difference columns need the strata of the formula in the fit%s.",
+          .estimand_model_suffix(model_id)
+        ),
+        "x" = paste0(
+          "`cph()` left `rms::strat()` out of the fit: the model is not ",
+          "stratified."
+        ),
+        "i" = .CPH_STRAT_HINT
+      ),
+      class = "spicy_invalid_input"
+    )
+  }
+  if (sum(fit$Design$assume == "strata") > 1L) {
     spicy_abort(
       c(
         sprintf(
