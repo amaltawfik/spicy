@@ -4329,7 +4329,10 @@ extract_ame_glm <- function(
     attr(stats::terms(fit), "term.labels"),
     error = function(e) NULL
   )
+  # Without the constants of the formula, `k` of `I(x - k)`.
   vars <- lapply(labs, .ame_row_vars)
+  held <- .ame_without_constants(fit, unlist(vars), .ame_model_data(fit))
+  vars <- lapply(vars, intersect, held)
   bare_call <- grepl("^[[:alnum:]._:]+\\([[:alnum:]._, ]+\\)$", labs)
   rows <- coefs$term
   if (!is.null(coefs$outcome_level)) {

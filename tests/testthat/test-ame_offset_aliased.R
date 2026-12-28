@@ -312,7 +312,10 @@ test_that("a constant in the offset of a glmmTMB fit leaves its AME", {
   # A constant of the offset stays out of the predictors.
   centred <- ao_ame(mixed(cnt ~ I(x - k) + g + offset(k * lo) + (1 | id)))
   plain <- ao_ame(by_value)
-  i <- match(plain$term, centred$term)
+  # The row of the coefficient, as for a constant written in the formula.
+  expect_identical(centred$term, c("I(x - k)", "gb", "gc"))
+  i <- match(plain$term, sub("I(x - k)", "x", centred$term, fixed = TRUE))
+  centred$term <- sub("I(x - k)", "x", centred$term, fixed = TRUE)
   expect_identical(nrow(centred), nrow(plain))
   ao_same(centred[i, ], plain, "glmmTMB, constant in a term", est = 1e-4)
 })
