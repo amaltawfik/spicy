@@ -2997,9 +2997,7 @@ resolve_label <- function(term, labels) {
   cf <- frame$coefs[c("term", "parent_var", "label")]
   pre <- .reg_block_prefix(cf$parent_var)
   cf$name <- substring(cf$term, nchar(pre) + 1L)
-  # An interaction of the scale effects is a phrase (.reg_phrase_rows()).
-  phrase <- cf$parent_var %in% .REG_BLOCK_SCALE & cf$label == cf$name
-  cf <- cf[startsWith(cf$term, pre) & !phrase, ]
+  cf <- cf[startsWith(cf$term, pre), ]
   cf$var <- sub(": .*$", "", cf$label)
   cf
 }
@@ -3022,7 +3020,7 @@ resolve_label <- function(term, labels) {
 }
 
 # The rows whose label is a phrase around coefficient names: the
-# non-proportional and the scale effects ("gb @ lo | mi"), the random
+# non-proportional effects ("gb @ lo | mi"), the random
 # effects ("\u03C3 id x", whose head names the grouping factor, `group`),
 # the smooth terms ("s(x):gb"), the coefficients
 # of an alternative of mlogit ("income", of "income:boat"). `at`: where
@@ -3041,7 +3039,7 @@ resolve_label <- function(term, labels) {
   cf$at <- ifelse(re, nchar(cf$label) - nchar(cf$name) - cor, 0L)
   cf$alt <- alt
   cf <- cf[
-    (re | smooth | alt | block %in% c(.REG_BLOCK_NPO, .REG_BLOCK_SCALE)) &
+    (re | smooth | alt | block %in% .REG_BLOCK_NPO) &
       substring(cf$label, cf$at + 1L, cf$at + nchar(cf$name)) == cf$name,
   ]
   lev <- if (nrow(cf) > 0L) .reg_fit_levels(attr(frame, "fit"))
@@ -3281,7 +3279,12 @@ resolve_label <- function(term, labels) {
           g <- paste0(" ", c(g, .reg_group_label(g, labels)), " ")
           head <- sub(g[1L], g[2L], head, fixed = TRUE)
         }
-        if (!any(has(part) | has(var)) && head == substr(x$label, 1L, x$at)) {
+        crossed <- x$parent_var %in% .REG_BLOCK_NPO && length(part) > 1L
+        if (
+          !any(has(part) | has(var)) &&
+            head == substr(x$label, 1L, x$at) &&
+            !crossed
+        ) {
           return(NA_character_)
         }
         cuts <- sub(":", spicy_str("label_interaction_sep"), x$cuts[[1L]])

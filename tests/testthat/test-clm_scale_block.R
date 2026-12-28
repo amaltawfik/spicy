@@ -237,3 +237,24 @@ test_that("a factor of the scale part has its reference row", {
   expect_identical(nrow(ref), 1L)
   expect_true(all(is.na(ref[c("estimate", "std.error", "p.value")])))
 })
+
+test_that("an interaction of the scale part is composed as in a zero part", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  set.seed(8)
+  n <- 600
+  d <- data.frame(
+    x = rnorm(n),
+    w = rnorm(n),
+    g = factor(sample(c("a", "b", "c"), n, TRUE))
+  )
+  d$o <- cut(d$x + rlogis(n), c(-Inf, -1, 1, Inf), ordered_result = TRUE)
+  fit <- ordinal::clm(o ~ x, scale = ~ g * w, data = d)
+  rows <- function(...) trimws(table_regression(fit, ...)$Variable)
+  expect_true(all(c("g: b \u00d7 w", "g: c \u00d7 w") %in% rows()))
+  labelled <- rows(labels = c(w = "Weight", g = "Group"))
+  expect_true("Group: b \u00d7 Weight" %in% labelled)
+  flat <- rows(factor_layout = "flat")
+  expect_true("Scale effects: gb \u00d7 w" %in% flat)
+  expect_false(any(grepl("gb:w", c(rows(), labelled, flat), fixed = TRUE)))
+})

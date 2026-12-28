@@ -1077,11 +1077,11 @@ detect_factor_term_meta <- function(fit) {
 }
 
 # The contrast specification of each factor of a fit, by variable: what
-# the fit stores (`fit$contrasts`, a matrix or a function name), else
-# the `contrasts` attribute of its model matrix. NULL when neither is
-# found.
+# the fit stores (`fit$contrasts`, a matrix or a function name; a clm keeps
+# those of its scale part apart), else the `contrasts` attribute of its
+# model matrix. NULL when neither is found.
 .spicy_contrast_specs <- function(fit) {
-  specs <- tryCatch(fit$contrasts, error = function(e) NULL)
+  specs <- tryCatch(c(fit$contrasts, fit$S.contrasts), error = function(e) NULL)
   if (is.null(specs)) {
     specs <- tryCatch(
       attr(stats::model.matrix(fit), "contrasts"),

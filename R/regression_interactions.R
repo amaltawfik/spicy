@@ -91,8 +91,9 @@
 # The parts of each interaction coefficient of the components of `fit`
 # that the table shows as blocks of their own: the zero-inflation or
 # hurdle part (`zero`) and the dispersion or precision part (`disp`) of
-# glmmTMB, the precision part of betareg, the zero part of pscl. A list by
-# component, each as `.reg_interaction_parts_of()` returns it.
+# glmmTMB, the precision part of betareg, the zero part of pscl, the scale
+# effects of clm. A list by component, each as `.reg_interaction_parts_of()`
+# returns it.
 .reg_interaction_component_parts <- function(fit) {
   comps <- tryCatch(
     if (inherits(fit, "glmmTMB")) {
@@ -116,6 +117,8 @@
           cf = names(stats::coef(fit, model = "zero"))
         )
       )
+    } else if (inherits(fit, "clm")) {
+      list(scale = list(tt = fit$S.terms, cf = names(fit$zeta)))
     },
     error = function(e) NULL
   )
@@ -127,7 +130,8 @@
 .reg_interaction_component_blocks <- function() {
   list(
     zero = c(.REG_BLOCK_ZI, .REG_BLOCK_HURDLE, .REG_BLOCK_HURDLE_ZERO),
-    disp = c(.REG_BLOCK_DISP, .REG_BLOCK_PREC)
+    disp = c(.REG_BLOCK_DISP, .REG_BLOCK_PREC),
+    scale = .REG_BLOCK_SCALE
   )
 }
 
@@ -452,12 +456,12 @@
       .reg_interaction_component_parts(fit),
       error = function(e) list()
     )
-    under <- startsWith(cl$term, paste0(cl$factor_term, "::"))
+    under <- startsWith(cl$term, .reg_block_prefix(cl$factor_term))
     for (r in which(in_m & under & !cl$term %in% names(parts))) {
       blk <- cl$factor_term[[r]]
       k <- vapply(.reg_interaction_component_blocks(), `%in%`, NA, x = blk)
       from <- if (any(k)) comps[[names(which(k))]] else p
-      q <- from[[substring(cl$term[[r]], nchar(blk) + 3L)]]
+      q <- from[[substring(cl$term[[r]], nchar(.reg_block_prefix(blk)) + 1L)]]
       if (!is.null(q)) parts[[cl$term[[r]]]] <- c(q, list(block = blk))
     }
   }

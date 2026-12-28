@@ -679,7 +679,8 @@ test_that("labels reach the interactions of the nominal and scale effects", {
       rows
   ))
   expect_true(all(
-    c("x:gb @ lo | mi", "x:hv") %in% fu_rows(table_regression(fit))
+    c("x \u00d7 gb @ lo | mi", "x \u00d7 h: v") %in%
+      fu_rows(table_regression(fit))
   ))
   # A ":" in a level: the names are not cut.
   levels(d$g)[2L] <- "b:1"
