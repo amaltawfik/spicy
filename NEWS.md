@@ -1687,6 +1687,22 @@ output may still change.
   choice situation, and for a model whose `subset` repeats rows. Both
   were refused for the length of the column.
 
+* An `mlogit()` model with an interaction shows it on a row of its own,
+  "x × z". An interaction between individual-specific variables was
+  missing from the table, `output = "long"` gave it the standard error
+  and p-value of the main effect, and its cluster-robust standard errors
+  were wrong. An interaction such as `price:income` opened a section
+  named after one of its variables.
+
+* A `selection()` model fitted by maximum likelihood on a factor
+  outcome whose levels are not 0 and 1 is refused: sampleSelection
+  compares the levels with 0 and 1, and the table showed that fit
+  without a word. A two-step fit of a factor outcome gets a warning.
+
+* The note on polynomial trends is kept for the suffixes of
+  `contr.poly()`. An `nls()` model fitted with `algorithm = "plinear"`,
+  whose linear parameter is named `.lin`, got the note.
+
 * A cluster-robust `vcov` for a `coxph()` model with `tt()` terms is
   refused with its cause and its remedy. It stopped on "subscript out
   of bounds".
