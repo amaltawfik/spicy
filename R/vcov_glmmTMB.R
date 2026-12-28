@@ -306,19 +306,22 @@
   V
 }
 
-# glmmTMB::sandwich(full = TRUE). With an aliased coefficient, glmmTMB
-# (1.1.15.2) names the scores of the estimated parameters after all of
-# them, and stops: the product is formed here on the estimated ones, and
-# the aliased one keeps the NA of vcov().
+# glmmTMB::sandwich(full = TRUE), with the NA of vcov() for an aliased
+# coefficient. glmmTMB up to 1.1.15.2 names the scores of the estimated
+# parameters after all of them, and stops on such a fit: the product is
+# then formed here. Later versions leave the aliased coefficient out.
 .glmmTMB_sandwich <- function(fit, cl) {
+  own <- function() glmmTMB::sandwich(fit, full = TRUE, cluster = cl)
   if (!anyNA(unlist(glmmTMB::fixef(fit)))) {
-    return(glmmTMB::sandwich(fit, full = TRUE, cluster = cl))
+    return(own())
   }
   V <- stats::vcov(fit, full = TRUE)
   est <- !is.na(diag(V))
-  B <- V[est, est]
-  M <- glmmTMB::meatHC(fit, full = TRUE, cluster = cl, rawnames = TRUE)
-  V[est, est] <- B %*% M %*% B
+  V[est, est] <- tryCatch(own(), error = function(e) {
+    B <- V[est, est]
+    M <- glmmTMB::meatHC(fit, full = TRUE, cluster = cl, rawnames = TRUE)
+    B %*% M %*% B
+  })
   V
 }
 

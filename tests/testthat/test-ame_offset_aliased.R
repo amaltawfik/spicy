@@ -597,6 +597,36 @@ test_that("an aliased coefficient of a glmmTMB fit leaves the other AME", {
   expect_false(.warn_negative_variance(frame, mixed[[2L]], TRUE))
 })
 
+test_that("the sandwich of an aliased glmmTMB fit holds with a dispersion model", {
+  ao_skip("glmmTMB")
+  fit <- function(f) {
+    suppressMessages(glmmTMB::glmmTMB(
+      f,
+      ao_d,
+      glmmTMB::nbinom2,
+      dispformula = ~g
+    ))
+  }
+  alias <- fit(cnt ~ x + x2 + g + (1 | id))
+  sound <- fit(cnt ~ x + g + (1 | id))
+  ame <- function(m) suppressMessages(ao_ame(m, vcov = "CR0"))
+  ao_twin(ame(alias), ame(sound), "glmmTMB, dispersion")
+  # The Wald test of the change of a nested pair.
+  change <- function(base, full) {
+    m <- list(base, full)
+    compute_nested_comparisons(
+      m,
+      frames = lapply(m, as_regression_frame, vcov = "CR0"),
+      vcov_list = list("CR0", "CR0"),
+      cluster_list = list(NULL, NULL)
+    )$wald_chi2_change
+  }
+  a <- change(fit(cnt ~ x + x2 + (1 | id)), alias)
+  b <- change(fit(cnt ~ x + (1 | id)), sound)
+  expect_true(is.finite(b))
+  expect_equal(a, b, tolerance = 1e-3)
+})
+
 test_that("the table of an aliased glmmTMB fit does not repeat its message", {
   ao_skip("glmmTMB")
   fit <- suppressMessages(glmmTMB::glmmTMB(
