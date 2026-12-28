@@ -396,9 +396,11 @@ as_regression_frame.selection <- function(
 ) {
   .check_sampleSelection_available()
   .refuse_inherited_subclass(fit)
+  .selection_refuse_factor_outcome(fit)
   .selection_refuse_ignored_weights(fit)
   .selection_refuse_zero_weights(fit)
   .selection_refuse_two_step_without_lm(fit)
+  .selection_warn_factor_outcome(fit)
   .selection_warn_ignored_subset(fit)
   fit <- .selection_fill_names(fit)
 
@@ -626,6 +628,80 @@ as_regression_frame.selection <- function(
       "i" = "Refit the model without `weights`."
     ),
     class = "spicy_unsupported"
+  )
+}
+
+
+# A fit by maximum likelihood takes a factor with two levels as a binary
+# outcome, and tobit2Bfit() (sampleSelection 1.2.16) compares it with 0 and
+# 1: a selected row of any other level enters no term of the likelihood.
+# With the levels "1" and "2" the "2" are left out, with "no" and "yes"
+# every selected row (a fit given `start =`). Refused. The rows left out
+# are read in the gradient by observation, where they are 0, as are those
+# of weight 0: the data may have changed since the fit.
+.selection_refuse_factor_outcome <- function(fit) {
+  if (
+    !identical(fit$outcomeVar, "binary") ||
+      !attr(fit$termsO, "dataClasses")[[1L]] %in% c("factor", "ordered")
+  ) {
+    return(invisible(NULL))
+  }
+  # A fit given `start =` keeps no weights.
+  w <- fit$twoStep$weights %||%
+    tryCatch(
+      eval(fit$call$weights, environment(fit$termsS)),
+      error = function(e) NULL
+    )
+  if (sum(rowSums(abs(fit$gradientObs)) == 0, na.rm = TRUE) <= .zw_count(w)) {
+    return(invisible(NULL))
+  }
+  spicy_abort(
+    c(
+      paste0(
+        "The outcome of this `selection` fit is a factor whose levels are ",
+        "not 0 and 1."
+      ),
+      "x" = paste0(
+        "The likelihood compares the levels with 0 and 1 and leaves out ",
+        "the others."
+      ),
+      "i" = "Refit the model with a logical outcome, such as `y == \"yes\"`."
+    ),
+    class = "spicy_unsupported"
+  )
+}
+
+
+# A two-step fit is a linear model of its outcome, and heckit2fit()
+# (sampleSelection 1.2.16) reads a factor as the numbers its labels hold;
+# a label that is no number is a missing value, and its row is dropped.
+# With the labels "0" and "1" it is the fit of the 0/1 variable. The model
+# frame is the one the fitting function worked on.
+.selection_warn_factor_outcome <- function(fit) {
+  if (!identical(fit$method, "2step")) {
+    return(invisible(NULL))
+  }
+  mf <- get0("mfO", environment(fit$lm$terms), inherits = FALSE)
+  lev <- levels(stats::model.response(mf))
+  if (all(lev %in% c("0", "1"))) {
+    return(invisible(NULL))
+  }
+  spicy_warn(
+    c(
+      "The outcome of this two-step `selection` fit is a factor.",
+      "i" = paste0(
+        "The model was fitted on the numbers its labels hold: the ",
+        "coefficients are in units of those numbers."
+      ),
+      "i" = if (anyNA(suppressWarnings(as.numeric(lev)))) {
+        "The rows whose label is not a number were left out."
+      },
+      "i" = paste0(
+        "For a factor with two levels, refit with a logical outcome by ",
+        "maximum likelihood (`method = \"ml\"`)."
+      )
+    ),
+    class = "spicy_caveat"
   )
 }
 

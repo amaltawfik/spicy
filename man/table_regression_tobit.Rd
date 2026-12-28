@@ -184,6 +184,10 @@ and the AME columns.
 \item \code{nested = TRUE} for a two-step fit, which has no likelihood, and
 for a selection model with a model of another class.
 \item A tobit-5 (switching regression) fit.
+\item A selection model fitted by maximum likelihood to a factor whose
+levels are not 0 and 1: the likelihood leaves out the other levels.
+Fit a logical outcome. A two-step fit of such a factor is a linear
+model of the numbers its labels hold, and warns.
 \item \code{standardized}, \code{"partial_f"}, and for a selection model
 \code{"partial_chi2"}.
 }

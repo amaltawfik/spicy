@@ -467,3 +467,121 @@ test_that("exponentiate = TRUE on a selection model says why it does nothing", {
   td1 <- .sel_tidy(suppressWarnings(table_regression(fit, exponentiate = TRUE)))
   expect_equal(td1$estimate, td0$estimate, tolerance = 1e-12)
 })
+
+
+# ---- An outcome given as a factor ------------------------------------------
+
+.binary_selection_data <- function(n = 600) {
+  skip_if_not_installed("sampleSelection")
+  set.seed(2)
+  d <- data.frame(x = rnorm(n), z = rnorm(n))
+  v <- rnorm(n)
+  u <- 0.5 * v + sqrt(0.75) * rnorm(n)
+  d$s <- as.integer(0.3 + 0.5 * d$x + 0.8 * d$z + v > 0)
+  y <- ifelse(d$s == 1L, as.integer(-0.2 + 0.7 * d$x + u > 0), NA)
+  d$num <- y
+  d$lgl <- y == 1L
+  d$f01 <- factor(y)
+  d$f12 <- factor(y, 0:1, c("1", "2"))
+  d$fyn <- factor(y, 0:1, c("no", "yes"))
+  d$fna <- factor(ifelse(d$x > 1.5 & !is.na(y), "unknown", y))
+  # Weights of 0 on selected rows only.
+  d$w <- ifelse(d$s == 1L & seq_len(n) %% 5L == 0L, 0, 1)
+  d
+}
+
+.binary_selection <- function(d, outcome, ...) {
+  eval(bquote(sampleSelection::selection(
+    s ~ x + z,
+    .(stats::reformulate("x", outcome)),
+    data = d,
+    ...
+  )))
+}
+
+.selection_long <- function(fit) {
+  as.data.frame(table_regression(fit, output = "long"))
+}
+
+test_that("a factor outcome with levels 0 and 1 is the logical one", {
+  skip_on_cran()
+  d <- .binary_selection_data()
+  cols <- c("term", "estimate", "std.error", "p.value")
+
+  expect_no_warning(f01 <- .selection_long(.binary_selection(d, "f01")))
+  expect_no_warning(lgl <- .selection_long(.binary_selection(d, "lgl")))
+  expect_gt(nrow(lgl), 0L)
+  expect_equal(f01[cols], lgl[cols], tolerance = 1e-8)
+
+  # In two steps the three are the linear model of the 0/1 variable.
+  two <- function(outcome) {
+    .selection_long(.binary_selection(d, outcome, method = "2step"))
+  }
+  expect_no_warning(num <- two("num"))
+  expect_no_warning(f01 <- two("f01"))
+  expect_no_warning(lgl <- two("lgl"))
+  expect_equal(f01[cols], num[cols], tolerance = 1e-8)
+  expect_equal(lgl[cols], num[cols], tolerance = 1e-8)
+
+  # Rows of weight 0 are not rows of another level, whether the fit keeps
+  # its weights or not.
+  weighted <- .binary_selection(d, "f01", weights = d$w)
+  expect_no_error(table_regression(weighted))
+  started <- .binary_selection(
+    d,
+    "f01",
+    weights = d$w,
+    start = unname(stats::coef(weighted))
+  )
+  expect_null(started$twoStep)
+  expect_no_error(table_regression(started))
+})
+
+test_that("an ML fit of a factor with other levels is refused", {
+  skip_on_cran()
+  d <- .binary_selection_data()
+  refused <- function(fit) {
+    err <- expect_error(table_regression(fit), class = "spicy_unsupported")
+    expect_match(
+      conditionMessage(err),
+      "is a factor whose levels are not 0 and 1",
+      fixed = TRUE
+    )
+  }
+  fit <- .binary_selection(d, "f12")
+  refused(fit)
+  refused(.binary_selection(d, "f12", weights = d$w))
+  # selection() stops on these levels unless it is given starting values.
+  refused(.binary_selection(d, "fyn", start = c(0.3, 0.5, 0.7, -0.3, 0.7, 0.5)))
+  # The rows left out are read in the fit, whatever the data became.
+  d$f12 <- d$f01
+  refused(fit)
+})
+
+test_that("a two-step fit of a factor warns of its units", {
+  skip_on_cran()
+  d <- .binary_selection_data()
+  fit <- .binary_selection(d, "f12", method = "2step")
+  expect_warning(
+    long <- .selection_long(fit),
+    "fitted on the numbers its labels hold",
+    class = "spicy_caveat"
+  )
+  # The fit of the variable coded 1 and 2.
+  d$code <- d$num + 1
+  twin <- .selection_long(.binary_selection(d, "code", method = "2step"))
+  expect_gt(nrow(twin), 0L)
+  expect_equal(long$estimate, twin$estimate, tolerance = 1e-8)
+
+  # A label that is no number is a missing value.
+  expect_warning(
+    fit <- .binary_selection(d, "fna", method = "2step"),
+    "NAs introduced by coercion"
+  )
+  expect_lt(fit$param$nObs, nrow(d))
+  expect_warning(
+    table_regression(fit),
+    "The rows whose label is not a number were left out",
+    class = "spicy_caveat"
+  )
+})
