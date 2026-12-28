@@ -1464,6 +1464,16 @@ detect_factor_term_meta <- function(fit) {
   held
 }
 
+# The categories of a factor response, named by it: those an ordinal or a
+# multinomial fit lists, or those of the model frame.
+.response_levels <- function(fit) {
+  held <- if (!isS4(fit)) fit[["lev"]] %||% fit[["y.levels"]]
+  held <- held %||% levels(stats::model.response(stats::model.frame(fit)))
+  if (length(held) > 0L) {
+    stats::setNames(list(held), deparse1(stats::formula(fit)[[2L]]))
+  }
+}
+
 # Where the names of the call of a fit are found.
 .fit_env <- function(fit) {
   env <- if (inherits(fit, "fixest")) fit$call_env else .ame_formula_env(fit)
@@ -1569,7 +1579,9 @@ detect_factor_term_meta <- function(fit) {
   cl <- quiet(stats::getCall(fit))
   # A design holds its data itself, out of reach of a change.
   d <- if (is.call(cl) && !.is_design_fit(fit)) .fit_data(own)
-  held <- if (!is.null(d)) quiet(.levels_held(own, d))
+  held <- if (!is.null(d)) {
+    c(quiet(.levels_held(own, d)), quiet(.response_levels(own)))
+  }
   tt <- quiet(stats::terms(own))
   cf <- as.character(names(quiet(stats::coef(fit))))
   for (term in names(held)) {

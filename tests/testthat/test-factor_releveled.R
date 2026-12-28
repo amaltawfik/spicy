@@ -667,3 +667,25 @@ test_that("a gls or an lme without `data` has the table of one with it", {
     y <- d$y
   }
 })
+
+test_that("a response put in another order keeps the categories of the fit", {
+  skip_unless("MASS", "ordinal", "nnet", "lme4")
+  whole <- releveled_data()
+  whole$yes <- factor(ifelse(whole$z == 1L, "yes", "no"))
+  for (call in list(
+    quote(MASS::polr(level ~ x + g, data = d, Hess = TRUE)),
+    quote(ordinal::clm(level ~ x + g, data = d)),
+    quote(nnet::multinom(level ~ x + g, data = d, trace = FALSE)),
+    quote(glm(yes ~ x + g, family = binomial, data = d)),
+    quote(lme4::glmer(yes ~ x + g + (1 | id), family = binomial, data = d))
+  )) {
+    d <- whole
+    fit <- suppressMessages(eval(call))
+    before <- said_table(fit, show_columns = with_ame)
+    expect_true("ame" %in% before$rows$estimate_type)
+    d$level <- factor(d$level, rev(levels(d$level)), ordered = TRUE)
+    d$yes <- factor(d$yes, c("yes", "no"))
+    after <- said_table(fit, show_columns = with_ame)
+    expect_same_table(after, before, deparse1(call[[1L]]))
+  }
+})
