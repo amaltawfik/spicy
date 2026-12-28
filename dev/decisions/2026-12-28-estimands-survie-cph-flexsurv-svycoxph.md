@@ -150,3 +150,20 @@ là où le codage de traitement donne -24,30 et -69,27, et sous
 une covariable, `ols()` et `lrm()` écartent `cluster(g)` sans le dire.
 Dans les trois cas la variance n'est pas groupée, et le tableau
 avertit.
+
+Prédicteur transformé (quatrième passe, 2026-12-29). La 0.14.1 ne
+donnait aucune ligne RMST ni différence de risque à `log(x)`,
+`I(x/10)`, `poly()` ou `ns()`, et le disait en note. Ces termes ont
+maintenant leur ligne, à la place et sous le nom que prend leur AME,
+par les mêmes fonctions. Le contraste est celui d'une variable
+numérique : une unité de plus de la variable des données. Sur `lung`,
+`coxph(~ log(age) + sex)` à 365 jours : -1,2498 jour et 0,0058 de
+risque par année d'âge, égaux au calcul à la main. Un terme dont la
+valeur dépend des autres lignes (`cut(x, 3)`, `I(x - mean(x))`) reste
+sans ligne, et la note le nomme.
+
+Codage posé par option. Un modèle ajusté sous
+`options(contrasts = c("contr.sum", "contr.poly"))` puis mis en tableau
+sous l'option par défaut donne les colonnes de son propre codage
+(écart de 6e-14 avec le codage de traitement). La 0.14.1 décalait le
+RMST d'un Cox stratifié jusqu'à 5,8 jours.

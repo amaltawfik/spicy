@@ -760,6 +760,11 @@ output may still change.
   `flexsurvspline()`, and `svycoxph()` models. A survey Cox model takes
   their standard errors from the replicate weights of its design.
 
+* The `"rmst"` and `"risk_diff"` columns have a row for a transformed
+  predictor, such as `log(x)`, `poly(x, 2)`, or `ns(x, 3)`: the
+  difference for one more unit of the variable itself, on the row of
+  its AME. `factor(x)` and a logical predictor get their rows too.
+
 * Under a robust `vcov`, `"partial_f"` is the Wald F of that variance,
   on the degrees of freedom of the coefficient tests. Under `"CR0"` to
   `"CR3"` without `df`, it is the approximate Hotelling T² test (HTZ)
@@ -1781,11 +1786,16 @@ output may still change.
   They stopped with an error of survival. A `survreg()` model gets the
   row of the variable found only in the interaction.
 
-* A `coxph()` model with a `strata()` or `cluster()` term and a factor
-  that carries its own contrasts, such as `contr.sum()`, gets the RMST
-  and risk-difference columns and the cluster-robust standard errors of
-  its own coding. They were computed under another coding, with a
-  "contrasts dropped from factor" warning at each replicate.
+* A `coxph()` model with a `strata()` or `cluster()` term whose factors
+  are not in treatment coding, by `contrasts()` or by the `contrasts`
+  option at the fit, gets the RMST and risk-difference columns and the
+  cluster-robust standard errors of its own coding. They were computed
+  under another coding, with a "contrasts dropped from factor" warning
+  at each replicate.
+
+* The note of an estimatr model names its clusters, "clusters by g",
+  and a clustered fit with `se_type = "stata"` is named cluster-robust.
+  It was named "Robust (Stata HC1)".
 
 * A `svyglm()` model whose design leaves no residual degrees of freedom
   is refused with the reason. It stopped with an internal error.
