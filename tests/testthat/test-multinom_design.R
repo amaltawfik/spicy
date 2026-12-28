@@ -402,3 +402,53 @@ test_that("a coefficient label reaches the rows of every multinom category", {
     c("Tertiary: sexFemale (ref.)", "Tertiary: sexMale") %in% flat
   ))
 })
+
+test_that("a flat interaction of a multinom category has the labels", {
+  skip_on_cran()
+  skip_if_not_installed("nnet")
+  d <- sochealth
+  d$edu <- factor(d$education, ordered = FALSE)
+  m <- nnet::multinom(edu ~ age * smoking, data = d, trace = FALSE)
+  g <- stats::glm(sex ~ age * smoking, data = d, family = stats::binomial)
+  rows <- function(...) {
+    trimws(table_regression(list(m, g), factor_layout = "flat", ...)$Variable)
+  }
+  plain <- rows()
+  expect_true(all(
+    c("Tertiary: age \u00d7 smokingYes", "age \u00d7 smokingYes") %in% plain
+  ))
+  flat <- rows(labels = c(age = "Age (y)", smokingYes = "Smokes"))
+  expect_true(all(
+    c(
+      "Upper secondary: Age (y) \u00d7 Smokes",
+      "Tertiary: Age (y) \u00d7 Smokes",
+      "Age (y) \u00d7 Smokes"
+    ) %in%
+      flat
+  ))
+  expect_false(any(grepl("age", flat, fixed = TRUE)))
+})
+
+test_that("a flat label keeps the equation of a selection model translated", {
+  skip_on_cran()
+  skip_if_not_installed("sampleSelection")
+  set.seed(9)
+  d <- data.frame(x = rnorm(400), z = rnorm(400))
+  e <- rnorm(400)
+  d$s <- d$x + d$z + e > 0
+  d$y <- ifelse(d$s, 1 + d$x + 0.5 * e + rnorm(400), NA)
+  one <- sampleSelection::selection(s ~ x + z, y ~ x, data = d)
+  two <- sampleSelection::selection(s ~ x, y ~ x + z, data = d)
+  withr::local_options(spicy.language = "fr")
+  rows <- function(...) {
+    tb <- table_regression(list(one, two), factor_layout = "flat", ...)
+    trimws(tb$Variable)
+  }
+  plain <- rows()
+  at <- endsWith(plain, " x")
+  expect_equal(sum(at), 2L)
+  expect_identical(
+    rows(labels = c(x = "Revenu"))[at],
+    sub("x$", "Revenu", plain[at])
+  )
+})

@@ -560,6 +560,15 @@
     function(t) compose(parts[[match(t, terms)]], header = TRUE),
     character(1)
   )
+  # Flat, a row given per outcome category ("b: age:smkYes") composes the
+  # name it has behind its category.
+  if (!grouped) {
+    cf <- unique(aligned$coefs_aligned[c("term", "outcome_level")])
+    bare <- .reg_bare_outcome_rows(cf, "term")$term
+    i <- which(bare != cf$term & bare %in% names(out))
+    pre <- vapply(cf$outcome_level[i], .reg_equation_prefix, "")
+    out[cf$term[i]] <- paste0(pre, out[bare[i]])
+  }
   c(out, heads)
 }
 

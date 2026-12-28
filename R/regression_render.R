@@ -2728,14 +2728,7 @@ format_term_label <- function(
   # age"), in the table language as under the grouped header.
   ol <- term_row$outcome_prefix %||% NA_character_
   if (identical(lbl, term) && !is.na(ol)) {
-    disp <- .reg_equation_display(ol)
-    if (!identical(disp, ol)) {
-      lbl <- paste0(
-        spicy_fmt("label_block_header", disp),
-        " ",
-        substring(term, nchar(ol) + 3L)
-      )
-    }
+    lbl <- paste0(.reg_equation_prefix(ol), substring(term, nchar(ol) + 3L))
   }
   lbl
 }
@@ -2752,6 +2745,15 @@ format_term_label <- function(
     outcome = "label_equation_outcome"
   )[ol]
   if (is.na(key)) ol else spicy_str(key)
+}
+
+# What it is before the name of a row in a flat table: "selection: ".
+.reg_equation_prefix <- function(ol) {
+  disp <- .reg_equation_display(ol)
+  if (identical(disp, ol)) {
+    return(paste0(ol, ": "))
+  }
+  paste0(spicy_fmt("label_block_header", disp), " ")
 }
 
 # The level of a row of a component or of a linear predictor ("mined: no",
@@ -2942,11 +2944,8 @@ resolve_label <- function(term, labels) {
   for (f in frames) {
     bare <- .reg_bare_outcome_rows(f$coefs, "term")$term
     i <- which(bare != f$coefs$term & bare %in% names(terms))
-    terms[f$coefs$term[i]] <- paste0(
-      f$coefs$outcome_level[i],
-      ": ",
-      terms[bare[i]]
-    )
+    pre <- vapply(f$coefs$outcome_level[i], .reg_equation_prefix, "")
+    terms[f$coefs$term[i]] <- paste0(pre, terms[bare[i]])
   }
   # A term with several columns is a block: poly(hp, 2) and
   # ns(hp, df = 3), and the splines and polynomials of rms (rcs(), pol(),
