@@ -81,7 +81,9 @@
 # a stacked table hands them to its panels.
 .mi_unwrap <- function(models, call = rlang::caller_env()) {
   fits <- lapply(models, function(m) {
-    if (inherits(m, .MI_FIT_OBJECTS)) lapply(.mi_fits(m), .fit_as_omit)
+    if (inherits(m, .MI_FIT_OBJECTS)) {
+      lapply(.mi_fits(m), function(f) .fit_without_dot(.fit_as_omit(f)))
+    }
   })
   for (f in fits) {
     if (!is.null(f)) {
@@ -95,7 +97,7 @@
     }
   }
   first <- Map(
-    function(m, f) if (is.null(f)) m else f[[1L]],
+    function(m, f) if (is.null(f)) .fit_without_dot(m) else f[[1L]],
     models,
     fits
   )

@@ -1431,6 +1431,56 @@ detect_factor_term_meta <- function(fit) {
 }
 
 
+# An lme4 or plm fit whose formula has a `.`, with the terms written out:
+# both keep the formula as typed, and terms(), predict() and the refits fail
+# on it or read it on other data, where the `.` can take the weights
+# ("(weights)") or the grouping factor as a predictor. A plm formula in two
+# parts is left as it is.
+.fit_without_dot <- function(fit) {
+  mer <- inherits(fit, "merMod")
+  if (!mer && !inherits(fit, "plm")) {
+    return(fit)
+  }
+  f <- structure(stats::formula(fit), class = "formula")
+  if (!"." %in% all.names(f) || (!mer && "|" %in% all.names(f))) {
+    return(fit)
+  }
+  mf <- stats::model.frame(fit)
+  tt <- if (mer) {
+    stats::terms(stats::formula(fit, fixed.only = TRUE), data = mf)
+  } else {
+    attr(mf, "terms")
+  }
+  vars <- function(t) vapply(as.list(attr(t, "variables")), deparse1, "")
+  out <- stats::reformulate(
+    c("1", labels(tt), vars(tt)[-1L][attr(tt, "offset")]),
+    f[[2L]],
+    attr(tt, "intercept") == 1L,
+    environment(f)
+  )
+  if (!mer) {
+    fit$call$formula <- out
+    # As Formula::as.Formula() makes it.
+    parts <- list(lhs = list(out[[2L]]), rhs = list(out[[3L]]))
+    class(out) <- c("Formula", "formula")
+    attributes(out)[names(parts)] <- parts
+    fit$formula <- out
+    attr(fit$model, "formula") <- out
+    return(fit)
+  }
+  # What a prediction evaluates, one call per variable of the formula.
+  at <- attr(fit@frame, "terms")
+  attr(at, "predvars.fixed") <-
+    attr(at, "predvars.fixed")[match(vars(stats::terms(out)), vars(tt))]
+  attr(fit@frame, "terms") <- at
+  re <- stats::formula(fit, random.only = TRUE)[[3L]]
+  out[[3L]] <- call("+", out[[3L]], re)
+  attr(fit@frame, "formula") <- out
+  fit@call$formula <- out
+  fit
+}
+
+
 # Return the terms object for a fitted model. Falls back to a class-
 # specific path for brmsfit (formula(fit) returns a brmsformula wrapper
 # whose $formula slot is the actual formula) and for any S4 fit where
@@ -1446,15 +1496,6 @@ detect_factor_term_meta <- function(fit) {
   trms <- tryCatch(stats::terms(fit), error = function(e) NULL)
   if (!is.null(trms)) {
     return(trms)
-  }
-  # terms() of an lme4 fit fails on a `.` in its formula, which stands for
-  # the variables of the model frame.
-  if (inherits(fit, "merMod")) {
-    mf <- stats::model.frame(fit)
-    return(stats::terms(
-      stats::formula(fit, fixed.only = TRUE),
-      data = mf[!startsWith(names(mf), "(")]
-    ))
   }
   # brmsfit-specific path: unwrap the brmsformula.
   if (inherits(fit, "brmsfit")) {

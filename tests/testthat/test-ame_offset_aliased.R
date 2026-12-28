@@ -740,3 +740,104 @@ test_that("a merMod fit with a `.` reads as the formula written out", {
   expect_identical(shown(dot)$Variable, shown(out)$Variable)
   expect_identical(shown(dot)$B, shown(out)$B)
 })
+
+# ---- A `.` in the formula of an lme4 or plm fit ----------------------------
+
+# The columns of the model alone: `.` stands for x, z, g and id.
+ao_dot <- function() {
+  d <- ao_d[c("x", "z", "g", "id")]
+  set.seed(6)
+  u <- rnorm(40)[d$id] + 0.8 * rnorm(40)[d$id] * d$z
+  d$y <- d$x + 0.4 * (d$g == "b") + u + rnorm(nrow(d))
+  d
+}
+
+# The two tables print the same rows and hold the same numbers.
+ao_same <- function(dot, out, ...) {
+  a <- table_regression(dot, ...)
+  b <- table_regression(out, ...)
+  expect_identical(a$Variable, b$Variable)
+  expect_identical(attr(a, "note"), attr(b, "note"))
+  expect_equal(
+    as.data.frame(a, stringsAsFactors = FALSE),
+    as.data.frame(b, stringsAsFactors = FALSE),
+    tolerance = 1e-6
+  )
+  a
+}
+
+test_that("a lmer with a `.` has the AME, the betas and the test of its twin", {
+  ao_skip("lme4")
+  d <- ao_dot()
+  dot <- lme4::lmer(y ~ . - id + (1 | id), data = d)
+  out <- lme4::lmer(y ~ x + z + g + (1 | id), data = d)
+  tab <- ao_same(
+    dot,
+    out,
+    show_columns = c("b", "se", "beta", "ame", "ame_se"),
+    standardized = "refit"
+  )
+  # The test of the random part: a linear regression on the same predictors
+  # is the reference, by hand.
+  lr <- as.numeric(
+    2 * (logLik(lme4::refitML(dot)) - logLik(lm(y ~ x + z + g, data = d)))
+  )
+  expect_gt(lr, 10)
+  expect_no_match(attr(tab, "note"), "p = 1.000", fixed = TRUE)
+  expect_setequal(ao_ame(dot)$term, c("x", "z", "gb", "gc"))
+  # No intercept, no fixed effect left, a random slope.
+  ao_same(
+    lme4::lmer(y ~ 0 + . - id + (1 | id), data = d),
+    lme4::lmer(y ~ 0 + x + z + g + (1 | id), data = d),
+    show_columns = c("b", "ame")
+  )
+  ao_same(
+    lme4::lmer(y ~ . - x - z - g - id + (1 | id), data = d),
+    lme4::lmer(y ~ 1 + (1 | id), data = d)
+  )
+  ao_same(
+    lme4::lmer(y ~ . - id + (z || id), data = d),
+    lme4::lmer(y ~ x + z + g + (z || id), data = d),
+    show_columns = c("b", "ame"),
+    show_re = FALSE
+  )
+})
+
+test_that("an offset stays in a lme4 fit with a `.`", {
+  ao_skip("lme4")
+  d <- ao_dot()
+  d$id <- as.integer(d$id)
+  # lme4 takes the offset as a predictor too, which is taken out here.
+  dot <- lme4::lmer(y ~ . - id - offset(z) + offset(z) + (1 | id), data = d)
+  bare <- .fit_without_dot(dot)
+  expect_false("." %in% all.names(formula(bare)))
+  expect_true("offset" %in% all.names(formula(bare)))
+  expect_equal(predict(bare, newdata = d), fitted(dot), tolerance = 1e-8)
+})
+
+test_that("a plm with a `.` has the rows and the AME of its twin", {
+  ao_skip("plm")
+  d <- ao_dot()
+  d$time <- factor(rep(1:10, each = 40))
+  # plm itself warns when it fits a `.`.
+  fit <- function(f, ...) {
+    suppressWarnings(
+      plm::plm(f, data = d, index = c("id", "time"), ...)
+    )
+  }
+  tab <- ao_same(
+    fit(y ~ . - id - time),
+    fit(y ~ x + z + g),
+    show_columns = c("b", "ame"),
+    labels = c(g = "Group")
+  )
+  expect_true(all(c("Group:", "a (ref.)") %in% trimws(tab$Variable)))
+  ao_same(
+    fit(y ~ . - id - time, model = "random"),
+    fit(y ~ x + z + g, model = "random"),
+    show_columns = c("b", "ame")
+  )
+  # A formula in two parts has its `.` read by plm, and is left as it is.
+  iv <- fit(y ~ x + z | . - z + g)
+  expect_identical(.fit_without_dot(iv), iv)
+})
