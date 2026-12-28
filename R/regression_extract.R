@@ -1431,6 +1431,45 @@ detect_factor_term_meta <- function(fit) {
 }
 
 
+# `fit` with the data of its call on the levels of the fit. A factor
+# reordered since moved the reference of what is computed on these data
+# (AME, refits), not that of the coefficients. A renamed level is left.
+.fit_on_own_levels <- function(fit) {
+  quiet <- function(e) tryCatch(e, error = function(e) NULL)
+  own <- .as_vglm_view(fit)
+  d <- quiet(eval(stats::getCall(fit)$data, .ame_formula_env(own))) %||%
+    quiet(.cluster_data_with(own, NULL, global = TRUE))
+  held <- if (!is.data.frame(d) || inherits(fit, "fixest")) {
+    NULL
+  } else if (inherits(fit, "rms")) {
+    fit$Design$parms
+  } else if (inherits(fit, c("lme", "gls"))) {
+    Filter(length, lapply(fit$contrasts, rownames))
+  } else {
+    quiet(.spicy_get_xlevels(own))
+  }
+  tt <- quiet(stats::terms(own))
+  cf <- as.character(names(quiet(stats::coef(fit))))
+  for (v in names(held)) {
+    g <- sub("^(as\\.)?(factor|ordered)\\((.*)\\)$", "\\3", gsub("`", "", v))
+    x <- d[[g]]
+    now <- setdiff(as.character(x), NA)
+    lv <- union(held[[v]], now)
+    # Terms of plm and ivreg have no classes, their coefficients tell.
+    ord <- "ordered" %in%
+      attr(tt, "dataClasses")[v] ||
+      any(endsWith(cf, paste0(v, ".L")))
+    moved <- !identical(levels(x), lv) || is.ordered(x) != ord
+    same <- all(now %in% held[[v]]) || all(held[[v]] %in% now)
+    if (moved && same && (is.factor(x) || is.character(x))) {
+      d[[g]] <- factor(x, lv, ordered = ord)
+      attr(d[[g]], "label") <- attr(x, "label", exact = TRUE)
+      if (isS4(fit)) fit@call$data <- d else fit$call$data <- d
+    }
+  }
+  fit
+}
+
 # An lme4 or plm fit whose formula has a `.`, with the terms written out:
 # both keep the formula as typed, and terms(), predict() and the refits fail
 # on it or read it on other data, where the `.` can take the weights
