@@ -647,9 +647,11 @@ as_regression_frame.survreg <- function(
 }
 
 # The name of the clusters written `cl` in the call of a fit: the variable,
-# or the expression as it is written (`paste(g)`). NA for NULL.
+# or the expression as it is written (`paste(g)`). NA for NULL, for a call
+# that holds the values themselves (do.call()), and for the `..1` of a
+# function that passed its dots on.
 .own_cluster_name <- function(cl) {
-  if (is.null(cl)) {
+  if (!is.language(cl) || grepl("^\\.\\.[0-9]+$", deparse1(cl))) {
     return(NA_character_)
   }
   nm <- extract_arg_column_name(cl)

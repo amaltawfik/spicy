@@ -160,12 +160,41 @@ test_that("lm_robust clustered: the label names the cluster variable", {
   fit <- .fit_lm_robust_cluster()
   fr <- as_regression_frame(fit, model_id = "M1")
   expect_identical(fr$info$vcov_label, "cluster-robust (CR2), clusters by cyl")
-  # A cluster passed as an expression has no name to give.
-  fit2 <- estimatr::lm_robust(mpg ~ wt, data = mtcars, clusters = mtcars$cyl)
+  # An expression is named as the call writes it, a column by its name.
+  label <- function(fit) as_regression_frame(fit)$info$vcov_label
   expect_identical(
-    as_regression_frame(fit2, model_id = "M1")$info$vcov_label,
-    "cluster-robust (CR2)"
+    label(estimatr::lm_robust(mpg ~ wt, mtcars, clusters = mtcars$cyl)),
+    "cluster-robust (CR2), clusters by cyl"
   )
+  expect_identical(
+    label(estimatr::lm_robust(
+      mpg ~ wt,
+      mtcars,
+      clusters = paste(cyl, gear),
+      se_type = "CR0"
+    )),
+    "cluster-robust (CR0), clusters by paste(cyl, gear)"
+  )
+  iv <- estimatr::iv_robust(
+    mpg ~ wt | hp,
+    data = mtcars,
+    clusters = paste(cyl),
+    se_type = "stata"
+  )
+  expect_match(
+    label(iv),
+    "clusters by paste(cyl)",
+    fixed = TRUE
+  )
+  # The values themselves in the call, or the dots of a function: nothing
+  # to name.
+  through <- function(...) estimatr::lm_robust(mpg ~ wt, mtcars, ...)
+  expect_identical(label(through(clusters = cyl)), "cluster-robust (CR2)")
+  by_value <- do.call(
+    estimatr::lm_robust,
+    list(mpg ~ wt, data = mtcars, clusters = mtcars$cyl)
+  )
+  expect_identical(label(by_value), "cluster-robust (CR2)")
   expect_true(fr$info$extras$clustered)
 })
 
@@ -809,12 +838,10 @@ test_that("se_type = 'stata' with clusters is labeled as vcov = 'CR1S'", {
     expect_equal(broom::tidy(iv_est)$df, broom::tidy(iv_cr1s)$df)
     expect_identical(se_line(iv_est), se_line(iv_cr1s))
   }
-  # A cluster passed as a vector: the label of an lm given one.
-  fit_v <- estimatr::lm_robust(
-    mpg ~ wt,
-    data = mtcars,
-    clusters = mtcars$cyl,
-    se_type = "stata"
+  # The values themselves in the call: the label of an lm given a vector.
+  fit_v <- do.call(
+    estimatr::lm_robust,
+    list(mpg ~ wt, data = mtcars, clusters = mtcars$cyl, se_type = "stata")
   )
   expect_match(
     attr(table_regression(fit_v), "note"),

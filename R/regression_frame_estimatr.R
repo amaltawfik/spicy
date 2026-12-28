@@ -348,9 +348,7 @@ as_regression_frame.iv_robust <- function(
     se_type,
     is_iv = is_iv,
     weighted = isTRUE(fit$weighted),
-    cluster_name = if (is.name(fit$call$clusters)) {
-      as.character(fit$call$clusters)
-    }
+    cluster_name = .own_cluster_name(fit$call$clusters)
   )
 
   supports <- list(
@@ -438,8 +436,8 @@ as_regression_frame.iv_robust <- function(
 
 # Map estimatr's se_type slot to a vcov_label, in the table language and
 # under the names the lm and glm fits use for the same estimators. The
-# cluster-robust labels name the cluster variable when the call names it
-# (`clusters = state`), not when it passes an expression. se_type =
+# cluster-robust labels name the clusters as the call writes them
+# (.own_cluster_name()): `state`, `paste(state, year)`. se_type =
 # "stata" is Stata's vce(cluster), the CR1S of `vcov = "CR1S"` (same
 # SEs, same t(G - 1)), and takes its label: estimatr stores an
 # unclustered "stata" fit as "HC1".
@@ -447,9 +445,9 @@ as_regression_frame.iv_robust <- function(
   se_type,
   is_iv = FALSE,
   weighted = FALSE,
-  cluster_name = NULL
+  cluster_name = NA_character_
 ) {
-  named <- length(cluster_name) == 1L && nzchar(cluster_name)
+  named <- !is.na(cluster_name)
   if (identical(se_type, "stata")) {
     return(spicy_fmt(
       "note_vcov_cr1s",
