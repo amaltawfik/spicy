@@ -706,7 +706,7 @@ output may still change.
 
 * `table_regression()` supports the multinomial logit models of
   `mclogit::mblogit()` without random effects, with the table of
-  `nnet::multinom()`.
+  `nnet::multinom()`. `vcov` accepts `"HC0"` and `"CR1"`.
 
 * `table_regression()` supports the vector generalized linear models of
   `VGAM::vglm()`. The ordinal families (`cumulative()`, `propodds()`,
@@ -777,8 +777,9 @@ output may still change.
 
 * `vcov` accepts `"HC0"` for `polr()`, `clm()`, and `multinom()` models,
   weights and offset counted. A `clm()` model with `scale` or `nominal`
-  terms takes `"HC0"` and `"CR1"`. The refusal of `"HC1"` to `"HC5"`
-  gives the reason.
+  terms, with `"symmetric"` or `"equidistant"` thresholds, or with the
+  log-log link takes `"HC0"` and `"CR1"`, as does a log-log `polr()`
+  model. The refusal of `"HC1"` to `"HC5"` gives the reason.
 
 * A `gam()` or `bam()` model shows its smooth terms in a
   "Smooth terms (edf)" block, a `betareg()` model its precision submodel
@@ -1397,7 +1398,15 @@ output may still change.
 
 * A weighted `ols()`, `lrm()`, or `cph()` model that went through
   `robcov()` gets a warning: the variance it carries leaves the weights
-  out, and `vcov = "CR0"` with `cluster` counts them.
+  out, and `vcov = "CR0"` with `cluster` counts them. So does a weighted
+  model that went through `bootcov()`.
+
+* A `Glm()` model with an estimated dispersion that went through
+  `robcov()` gets a warning: `vcov = "CR0"` with `cluster` gives the
+  standard errors of the same `glm()`.
+
+* An `rms::Glm()` model with an `offset` argument gets a warning:
+  `Glm()` leaves that argument out of its fit.
 
 * `"sigma"` of a `glm()` or a fixest GLM is the square root of the
   dispersion, not the dispersion. It is blank where a model has no
