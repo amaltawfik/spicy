@@ -284,10 +284,12 @@ test_that("data changed since the fit are data not found", {
   # The name of the data now holds something else than a data frame.
   expect_null(.nlme_get_data(.rows_after(function(dd) 1)))
   # A call without `data`: the variables are vectors where the model was
-  # fitted.
+  # fitted, read as long as they are those of the fit.
   yv <- c(5.1, 4.2, 6.3, 5.8, 7.0, 6.1, 5.5, 6.9)
   xv <- c(1, 2, 3, 4, 5, 6, 7, 8)
   g_nodata <- nlme::gls(yv ~ xv)
+  expect_equal(.nlme_get_data(g_nodata), data.frame(yv = yv, xv = xv))
+  yv <- yv + 1
   expect_null(.nlme_get_data(g_nodata))
 })
 

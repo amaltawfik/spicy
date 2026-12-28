@@ -300,7 +300,7 @@ test_that("lrt refits a model whose data exists only inside a function", {
   }
 })
 
-test_that("the data of an lme is NULL where neither the fit nor its call holds it", {
+test_that("the data of an lme is NULL where they are gone or changed", {
   skip_if_not_installed("nlme")
   d <- as.data.frame(nlme::Orthodont)
   # No `data` argument: the variables are those of the calling frame.
@@ -308,6 +308,11 @@ test_that("the data of an lme is NULL where neither the fit nor its call holds i
   age <- d$age
   Subject <- factor(d$Subject, ordered = FALSE)
   no_arg <- nlme::lme(distance ~ age, random = ~ 1 | Subject, keep.data = FALSE)
+  expect_equal(
+    .nlme_get_data(no_arg),
+    data.frame(distance = distance, age = age, Subject = Subject)
+  )
+  age <- age + 1
   expect_null(.nlme_get_data(no_arg))
   # A `data` that no longer exists where the formula was made.
   gone <- local({
