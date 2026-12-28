@@ -339,6 +339,7 @@ extract_ame_rows <- function(
   step_data <- newdata %||% md
   done <- function(rows) {
     .warn_ame_on_frame(md, rows$estimate)
+    rows <- .ame_in_formula_order(rows, fit)
     .ame_guard_step(rows, fit, step_data, ame_type)
   }
   if (inherits(fit, "glm")) {
@@ -4161,6 +4162,7 @@ extract_ame_glm <- function(
       )
     }
   }
+  ame_rows <- .ame_in_formula_order(ame_rows, fit)
   own <- which(is.na(ame_rows$factor_level_pos))
   ame_rows <- .ame_on_coef_rows(ame_rows, own, fit, coefs)
   # Read before the rows are bound: the frame passes it to the note.
@@ -4289,6 +4291,26 @@ extract_ame_glm <- function(
   out
 }
 
+
+# The AME rows in the order the terms of the fit first name their variable:
+# marginaleffects sorts them by name. Rows of no term come last.
+.ame_in_formula_order <- function(rows, fit) {
+  labs <- tryCatch(
+    attr(stats::terms(fit), "term.labels"),
+    error = function(e) NULL
+  )
+  vars <- unlist(lapply(labs, .ame_row_vars))
+  by <- rows$parent_var %||%
+    ifelse(
+      is.na(rows$factor_term),
+      rows$term,
+      rows$factor_term
+    )
+  at <- vapply(by, function(t) min(match(.ame_row_vars(t), vars, 1e6L)), 1)
+  # Column by column: the rows keep their attributes.
+  rows[] <- lapply(rows, function(x) x[order(at)])
+  rows
+}
 
 # The numeric AME rows `own` of `ame_rows`, moved to the coefficient rows
 # .ame_coef_terms() finds for them, whose label and block they take.

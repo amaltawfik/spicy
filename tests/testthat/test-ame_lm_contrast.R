@@ -334,6 +334,46 @@ test_that("an rlm fit gets its AME rows, on the fit's own variance", {
   expect_true(all(a$test_type == "z"))
 })
 
+.ame_long <- function(fit, ...) {
+  out <- as.data.frame(table_regression(
+    fit,
+    show_columns = c("b", "ame", "ame_se"),
+    output = "long",
+    ...
+  ))
+  out[out$estimate_type == "ame" & !(out$is_reference %in% TRUE), ]
+}
+
+test_that("the AME rows follow the formula and keep one name", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("clubSandwich")
+  d <- .ame_lm_data()
+  d$lg <- d$z > 3
+  mid <- 2
+  for (vc in c("classical", "HC3", "CR2")) {
+    terms_of <- function(f, fun = lm, ...) {
+      cl <- if (vc == "CR2") d$cl
+      .ame_long(fun(f, data = d, ...), vcov = vc, cluster = (cl))$term
+    }
+    expect_identical(
+      terms_of(y ~ x:g + x:lg),
+      c("x", "gb", "gc", "lgTRUE"),
+      label = vc
+    )
+    expect_identical(terms_of(y ~ z + x:g), c("z", "x", "gb", "gc"))
+    # A constant of the formula is no variable of the term.
+    expect_identical(terms_of(y ~ I(x - mid) + g), c("I(x - mid)", "gb", "gc"))
+    expect_identical(terms_of(y ~ I(x - 2) + g), c("I(x - 2)", "gb", "gc"))
+    if (vc != "HC3") {
+      expect_identical(
+        terms_of(b ~ z:g + I(x - mid), glm, family = binomial),
+        c("I(x - mid)", "z", "gb", "gc")
+      )
+    }
+  }
+})
+
 test_that("a variable only in an interaction, a logical and a character have their AME under CR2 and CR3", {
   skip_on_cran()
   skip_if_not_installed("clubSandwich")
