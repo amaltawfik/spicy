@@ -6806,10 +6806,13 @@ build_npo_direction_footer_block_from_frames <- function(frames) {
         return(NA_character_)
       }
       # Every predictor can be in `nominal =`: no other row to compare with.
+      # Under `sign.location = "positive"`, the other rows have the other sign.
       spicy_str(
         if (isTRUE(f$info$extras$structured_thresholds)) {
           "note_npo_direction_structured"
-        } else if (all(.reg_is_block(v))) {
+        } else if (
+          all(.reg_is_block(v)) || .clm_sign(attr(f, "fit"), "location") > 0
+        ) {
           "note_npo_direction_alone"
         } else {
           "note_npo_direction"

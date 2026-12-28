@@ -555,3 +555,43 @@ test_that("a cloglog clm exponentiates its non-proportional effects", {
     tolerance = 1e-4
   )
 })
+
+test_that("non-proportional effects keep their sense under the other signs", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  fit <- function(...) {
+    ordinal::clm(
+      rating ~ temp,
+      nominal = ~contact,
+      data = ordinal::wine,
+      control = list(...)
+    )
+  }
+  npo <- function(f, vcov = "model") {
+    b <- as_regression_frame(f, vcov = vcov)$coefs
+    b <- b[grepl("contactyes$", b$term), ]
+    b[c("term", "estimate", "std_error", "statistic", "ci_lower", "ci_upper")]
+  }
+  ref <- fit()
+  expect_equal(nrow(npo(ref)), 4L)
+  expect_true(all(npo(ref)$estimate > 0))
+  # `sign.nominal` changes the sign of the coefficients, not of the rows.
+  neg <- fit(sign.nominal = "negative")
+  expect_equal(neg$alpha[["1|2.contactyes"]], -ref$alpha[["1|2.contactyes"]])
+  for (v in c("model", "HC0")) {
+    expect_equal(npo(neg, v), npo(ref, v), tolerance = 1e-5)
+  }
+  # With `sign.location = "positive"` the other rows have the other sign.
+  pos <- fit(sign.location = "positive")
+  expect_equal(npo(pos), npo(ref), tolerance = 1e-5)
+  expect_match(
+    attr(table_regression(pos), "note"),
+    "Non-proportional effects have the opposite sign of the threshold shifts",
+    fixed = TRUE
+  )
+  expect_match(
+    attr(table_regression(ref), "note"),
+    "Non-proportional effects have the sign of the other coefficients",
+    fixed = TRUE
+  )
+})

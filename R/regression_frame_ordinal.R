@@ -170,7 +170,7 @@ as_regression_frame.clm <- function(
     cluster,
     ci_level,
     test = "z",
-    estimates = c(-fit$alpha, fit$beta, fit$zeta)
+    estimates = c(-.clm_sign(fit, "nominal") * fit$alpha, fit$beta, fit$zeta)
   )
   # Per-category AME on P(Y = k): one row per (predictor, category).
   coefs <- .attach_ame_to_frame_coefs(
@@ -1055,11 +1055,13 @@ as_regression_frame.clmm <- function(
 # such coefficient becomes a "B" row in a "Non-proportional effects" block,
 # named `<cut>.<term>` (matching summary / vcov), with Wald inference
 # (confint.clm does not profile the nominal terms). clm fits
-# link(P(Y <= j)) = theta_j - x'beta + u'tau_j; the rows show gamma_j = -tau_j,
-# the sign of the other coefficients, so that a positive one makes the
-# categories above the cut-point more likely. These rows exponentiate
-# normally (an OR per cut-point). Returns NULL for PO / scale clm and for polr
-# (no `alpha.mat`) -- so it is a safe no-op on the shared coef-builder path.
+# link(P(Y <= j)) = theta_j - x'beta + u'tau_j (- u'tau_j under
+# `sign.nominal = "negative"`); the rows show gamma_j, the opposite of the
+# threshold shift and the sign of the other coefficients, so that a positive
+# one makes the categories above the cut-point more likely. These rows
+# exponentiate normally (an OR per cut-point). Returns NULL for PO / scale clm
+# and for polr (no `alpha.mat`) -- so it is a safe no-op on the shared
+# coef-builder path.
 .ordinal_nonprop_rows <- function(fit, ci_level) {
   am <- fit$alpha.mat
   if (is.null(am)) {
@@ -1070,6 +1072,7 @@ as_regression_frame.clmm <- function(
     return(NULL)
   }
   cuts <- colnames(am)
+  sign <- .clm_sign(fit, "nominal")
   sm <- tryCatch(summary(fit)$coefficients, error = function(e) NULL)
   have_sm <- !is.null(sm) &&
     all(c("Std. Error", "z value", "Pr(>|z|)") %in% colnames(sm))
@@ -1079,10 +1082,10 @@ as_regression_frame.clmm <- function(
   for (t in nom_terms) {
     for (cut in cuts) {
       cname <- paste0(cut, ".", t)
-      est <- -unname(am[t, cut])
+      est <- -sign * unname(am[t, cut])
       if (have_sm && cname %in% rownames(sm)) {
         se <- unname(sm[cname, "Std. Error"])
-        stat <- -unname(sm[cname, "z value"])
+        stat <- -sign * unname(sm[cname, "z value"])
         p <- unname(sm[cname, "Pr(>|z|)"])
       } else {
         # nocov start -- summary.clm names nominal rows `<cut>.<term>`

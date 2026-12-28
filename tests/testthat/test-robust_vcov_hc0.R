@@ -275,11 +275,10 @@ test_that("HC0 is not replaced where the scores do not exist", {
   skip_if_not_installed("ordinal")
   d <- hc0_data()
   # The message names no function that was not called.
+  broken <- ordinal::clm(y ~ x, data = d)
+  broken$fitted.values <- broken$fitted.values * 0.99
   expect_error(
-    table_regression(
-      ordinal::clm(y ~ x, scale = ~ offset(o), data = d),
-      vcov = "HC0"
-    ),
+    table_regression(broken, vcov = "HC0"),
     "The computation of the scores failed: the fitted probabilities",
     class = "spicy_unsupported_vcov"
   )
@@ -414,14 +413,6 @@ test_that("a clm whose scores are not formed here is refused", {
   skip_on_cran()
   skip_if_not_installed("ordinal")
   d <- hc0_data()
-  expect_error(
-    table_regression(
-      ordinal::clm(y ~ x, scale = ~ f + offset(o), data = d),
-      vcov = "HC0"
-    ),
-    "the fitted probabilities are not those of its formulas",
-    class = "spicy_unsupported_vcov"
-  )
   # The parameter of these links is estimated with the coefficients.
   for (link in c("Aranda-Ordaz", "log-gamma")) {
     # ordinal warns of its gradient on these data.
@@ -441,6 +432,55 @@ test_that("a clm whose scores are not formed here is refused", {
       fixed = TRUE
     )
   }
+})
+
+test_that("a clm is robust with an offset in its scale and other signs", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  skip_if_not_installed("numDeriv")
+  d <- hc0_data()
+  y <- as.integer(d$y)
+  i <- seq_along(y)
+  # A cauchit clm feels the outer cut-points of ordinal, 1e5 and not Inf.
+  cdf <- list(logit = stats::plogis, cauchit = stats::pcauchy)
+  signs <- c("negative", "positive")
+  for (link in names(cdf)) {
+    for (sx in signs) {
+      for (sn in signs) {
+        fit <- ordinal::clm(
+          y ~ x + offset(o),
+          scale = ~ x + offset(o + w / 4),
+          nominal = ~o,
+          data = d,
+          weights = w,
+          link = link,
+          control = list(sign.location = sx, sign.nominal = sn)
+        )
+        ll <- function(t) {
+          cut <- outer(rep(1, length(y)), t[1:3])
+          cut <- cut + (if (sn == "negative") -1 else 1) * outer(d$o, t[4:6])
+          add <- (if (sx == "negative") -1 else 1) * d$x * t[7L] - d$o
+          sigma <- exp(d$x * t[8L] + d$o + d$w / 4)
+          u <- (cbind(-1e5, cut, 1e5) + add) / sigma
+          p <- cdf[[link]](u[cbind(i, y + 1L)]) - cdf[[link]](u[cbind(i, y)])
+          d$w * log(p)
+        }
+        b <- unname(coef(fit))
+        expect_equal(sum(ll(b)), as.numeric(logLik(fit)), tolerance = 1e-10)
+        # The gap is 7e-8 at most over the links (Windows).
+        J <- numDeriv::jacobian(ll, b)
+        D <- vcov(fit)
+        expect_hc0(fit, sqrt(diag(D %*% crossprod(J) %*% D)), 1e-3)
+        cr <- sqrt(diag(compute_model_vcov(fit, "CR1", d$id)))
+        ref <- D %*% crossprod(rowsum(J, d$id)) %*% D * 60 / 59
+        expect_lt(max(abs(cr / sqrt(diag(ref)) - 1)), 1e-3)
+      }
+    }
+  }
+  # sandwich reads the probabilities ordinal stores: 1e-10 apart, where
+  # infinite cut-points gave 1e-6.
+  plain <- ordinal::clm(y ~ x + f, data = d, link = "cauchit")
+  expect_hc0(plain, sqrt(diag(sandwich::sandwich(plain))), 1e-8)
 })
 
 test_that("a clm with structured thresholds or a loglog link is robust", {

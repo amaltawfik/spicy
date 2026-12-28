@@ -26,9 +26,10 @@ off_data <- function(seed = 1L, n = 300L, g = 25L) {
 }
 
 # The cumulative model of `y` on `x` with `offset`, by observation:
-# parameters c(beta, zeta).
-off_loglik <- function(par, d, cdf, offset, w = 1) {
-  z <- c(-Inf, par[-1L], Inf)
+# parameters c(beta, zeta). clm() maximises with outer cut-points at
+# -1e5 and 1e5, which the tails of a cauchit link show.
+off_loglik <- function(par, d, cdf, offset, w = 1, end = Inf) {
+  z <- c(-end, par[-1L], end)
   eta <- par[1L] * d$x + offset
   k <- as.integer(d$y)
   w * log(cdf(z[k + 1L] - eta) - cdf(z[k] - eta))
@@ -99,7 +100,8 @@ test_that("the scores of a polr and a clm with an offset are the gradient", {
       d = d,
       cdf = off_cdf[[link]],
       offset = d$o,
-      w = d$w
+      w = d$w,
+      end = 1e5
     )
     expect_equal(sp, gp, tolerance = 1e-6, info = link)
     expect_equal(sc, gc[, c(2:4, 1L)], tolerance = 1e-6, info = link)

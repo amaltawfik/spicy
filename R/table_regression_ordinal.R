@@ -141,8 +141,7 @@
 #' rather than mapped. The thresholds take their uncertainty from the same
 #' matrix, as do the scale and non-proportional rows of a `clm`. A `clm`
 #' with an Aranda-Ordaz or log-gamma link, whose parameter is estimated with
-#' the coefficients, or with an offset in its scale formula, takes
-#' `"classical"` only.
+#' the coefficients, takes `"classical"` only.
 #'
 #' Hierarchical comparison (`nested = TRUE`). Nested `polr` or `clm` fits
 #' are compared by likelihood-ratio test, `c("lrt_change", "p_change")`;

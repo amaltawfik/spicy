@@ -2506,26 +2506,42 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
   )
 )
 
+# The sign with which ordinal adds the `location` (X beta) or the `nominal`
+# effects of a clm to its cut-points: clm.control().
+.clm_sign <- function(fit, part) {
+  default <- c(location = "negative", nominal = "positive")[[part]]
+  sign <- fit$control[[paste0("sign.", part)]] %||% default
+  if (identical(sign, "negative")) -1 else 1
+}
+
+# The offset of the terms `tt`, read in the model frame `mf`: that of a clm
+# holds the offsets of its location and scale formulas.
+.terms_offset <- function(tt, mf) {
+  vars <- as.list(attr(tt, "variables"))[attr(tt, "offset") + 1L]
+  Reduce(`+`, lapply(vars, function(v) mf[[deparse1(v)]]), 0)
+}
+
 # The scores of a polr or a clm, in the order of vcov(). sandwich's own
 # (3.1-3) leave the offset out (the CR1 standard error of a slope was 1.04 to
 # 4.1 times that of the sandwich written by hand, 2026-12-27) and stop on a
 # loglog link, on scale or nominal terms and on structured thresholds. With
-# u = (cut - eta) / sigma, sigma = exp(S zeta), and cuts linear in the nominal
-# terms and in the threshold parameters (the Jacobian fit$tJac), dp/du is the
-# density at each end of the category. No column names: the location and the
+# u = (cut - eta) / sigma, sigma = exp(S zeta + offset), and cuts linear in
+# the nominal terms and in the threshold parameters (the Jacobian fit$tJac),
+# dp/du is the density at each end of the category. No column names: the location and the
 # scale can give one name to their terms.
 .cumulative_estfun <- function(fit) {
   clm <- inherits(fit, "clm")
   mf <- stats::model.frame(fit)
   mm <- stats::model.matrix(fit)
   X <- if (clm) {
-    mm$X[, -1L, drop = FALSE]
+    -.clm_sign(fit, "location") * mm$X[, -1L, drop = FALSE]
   } else {
     mm[, names(fit$coefficients), drop = FALSE]
   }
   one <- matrix(1, nrow(X), 1L)
   S <- ((if (clm) mm$S) %||% one)[, -1L, drop = FALSE]
   nom <- (if (clm) mm$NOM) %||% one
+  nom[, -1L] <- .clm_sign(fit, "nominal") * nom[, -1L]
   alpha <- if (clm) fit$alpha else fit$zeta
   beta <- if (clm) fit$beta else fit$coefficients
   zeta <- if (clm) fit$zeta
@@ -2540,25 +2556,28 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
   y <- as.integer(stats::model.response(mf))
   i <- seq_along(y)
   k <- nrow(jac)
-  sigma <- exp(drop(S %*% zero(as.numeric(zeta))))
-  eta <- drop(X %*% zero(as.numeric(beta))) + (stats::model.offset(mf) %||% 0)
+  sigma <- exp(
+    drop(S %*% zero(as.numeric(zeta))) + .terms_offset(fit$S.terms, mf)
+  )
+  eta <- drop(X %*% zero(as.numeric(beta))) + .terms_offset(fit$terms, mf)
   cuts <- nom %*%
     matrix(zero(alpha), ncol(nom), ncol(jac), byrow = TRUE) %*%
     t(jac)
-  u <- cbind(-Inf, (cuts - eta) / sigma, Inf)
+  # The outer cut-points of ordinal (2026.7-26) are not infinite, which the
+  # likelihood of a cauchit clm feels: pcauchy(1e5) is 1 - 3.2e-6.
+  end <- if (clm) 1e5 else .Machine$double.xmax
+  u <- (cbind(-end, cuts, end) - eta) / sigma
   hi <- u[cbind(i, y + 1L)]
   lo <- u[cbind(i, y)]
   p <- link$p(hi) - link$p(lo)
-  # A part of the predictor not read here (an offset of the scale). The
-  # probabilities of a cauchit clm are 3.2e-6 off pcauchy() (ordinal
-  # 2026.7-26).
+  # A part of the predictor not read here.
   fitted <- if (clm) fit$fitted.values else fit$fitted.values[cbind(i, y)]
-  if (max(abs(p - fitted)) > 1e-5) {
+  if (max(abs(p - fitted)) > 1e-6) {
     stop("the fitted probabilities are not those of its formulas")
   }
   w <- (stats::model.weights(mf) %||% 1) / p
-  hi_d <- w * ifelse(y > k, 0, link$d(hi))
-  lo_d <- w * ifelse(y == 1L, 0, link$d(lo))
+  hi_d <- w * link$d(hi)
+  lo_d <- w * link$d(lo)
   j <- seq_len(k)
   s_cut <- (hi_d * outer(y, j, `==`) - lo_d * outer(y - 1L, j, `==`)) / sigma
   s_cut <- s_cut %*% jac
@@ -2567,7 +2586,7 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
     lapply(seq_len(ncol(nom)), function(q) s_cut * nom[, q])
   )
   s_beta <- (lo_d - hi_d) / sigma * X
-  s_u <- ifelse(y == 1L, 0, lo * lo_d) - ifelse(y > k, 0, hi * hi_d)
+  s_u <- lo * lo_d - hi * hi_d
   if (!clm) {
     return(unname(cbind(s_beta, s_alpha)))
   }

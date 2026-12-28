@@ -206,8 +206,7 @@ estimator of these classes; \code{"CR0"}, \code{"CR2"} and \code{"CR3"} are refu
 rather than mapped. The thresholds take their uncertainty from the same
 matrix, as do the scale and non-proportional rows of a \code{clm}. A \code{clm}
 with an Aranda-Ordaz or log-gamma link, whose parameter is estimated with
-the coefficients, or with an offset in its scale formula, takes
-\code{"classical"} only.
+the coefficients, takes \code{"classical"} only.
 
 Hierarchical comparison (\code{nested = TRUE}). Nested \code{polr} or \code{clm} fits
 are compared by likelihood-ratio test, \code{c("lrt_change", "p_change")};
