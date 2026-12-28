@@ -138,8 +138,8 @@ test_that("AME request on an incapable class is refused, not an empty column", {
     "Token .{2}ame.{2} in `show_columns` is not defined for Cox models\\."
   )
 
-  # Classes without a specific refusal hit the universal supports$ame
-  # guard, which points at the registry (was: silently empty column).
+  # The other classes hit the universal supports$ame guard, which gives the
+  # reason of the class (was: silently empty column).
   skip_if_not_installed("flexsurv")
   fs <- flexsurv::flexsurvreg(
     survival::Surv(futime, fustat) ~ age,
@@ -154,8 +154,8 @@ test_that("AME request on an incapable class is refused, not an empty column", {
   expect_match(
     conditionMessage(err_fs),
     paste0(
-      "No average-marginal-effects backend exists for this class ",
-      "(see ?table_regression_models, column AME)."
+      "The mean survival time of a parametric model extrapolates beyond ",
+      "the follow-up and can be infinite."
     ),
     fixed = TRUE
   )

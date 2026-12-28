@@ -424,18 +424,22 @@
     error = function(e) .estimand_abort_frame(fit, e)
   )
   if (!inherits(y, "Surv") || ncol(y) != 2L) {
-    spicy_abort(
-      c(
-        sprintf(
-          "RMST / risk-difference columns need right-censored single-record data%s.",
-          .estimand_model_suffix(model_id)
-        ),
-        "i" = "Counting-process (start-stop) responses have no per-subject curve."
-      ),
-      class = "spicy_invalid_input"
-    )
+    .estimand_abort_start_stop(model_id)
   }
   invisible(NULL)
+}
+
+.estimand_abort_start_stop <- function(model_id) {
+  spicy_abort(
+    c(
+      sprintf(
+        "RMST / risk-difference columns need right-censored single-record data%s.",
+        .estimand_model_suffix(model_id)
+      ),
+      "i" = "Counting-process (start-stop) responses have no per-subject curve."
+    ),
+    class = "spicy_invalid_input"
+  )
 }
 
 
@@ -925,6 +929,254 @@
     dist = .(fit$dist),
     weights = .(as.name(.ESTIMAND_W))
   )))
+}
+
+
+# ---- flexsurvreg engine ----------------------------------------------------
+
+# The survreg engine on the curves of a flexsurvreg or flexsurvspline fit:
+# the parameters of the distribution for each subject, then the
+# distribution function the fit holds. flexsurv::standsurv() gives the
+# same estimates (test-survival_estimands_flexsurv.R) but takes no
+# weights.
+#
+# The fit with what the engine reads of any fit: its formula (that of
+# every covariate, ancillary ones included, in the environment it was
+# written in), its terms and its number of rows.
+.flexsurv_estimand_view <- function(fit) {
+  tt <- attr(fit$data$m, "terms")
+  f <- stats::formula(tt)
+  environment(f) <- environment(fit$all.formulae[[fit$dlist$location]])
+  fit$formula <- f
+  fit$terms <- tt
+  fit$n <- fit$N
+  fit
+}
+
+.flexsurv_estimand_gates <- function(fit, model_id) {
+  refuse <- function(what, why) {
+    spicy_abort(
+      c(
+        sprintf(
+          "RMST / risk-difference columns are not available for a `flexsurvreg` fit with %s%s.",
+          what,
+          .estimand_model_suffix(model_id)
+        ),
+        "i" = why
+      ),
+      class = "spicy_invalid_input"
+    )
+  }
+  if (!is.null(fit$call$bhazard)) {
+    refuse(
+      "background hazards (`bhazard`)",
+      paste0(
+        "The model is one of the excess hazard: its curves are of relative ",
+        "survival, not of the survival of the subjects."
+      )
+    )
+  }
+  if (!is.null(fit$call$rtrunc)) {
+    refuse(
+      "right truncation (`rtrunc`)",
+      paste0(
+        "Subjects are in the data because their event was observed: the ",
+        "curves would be averaged over them, not over the population at risk."
+      )
+    )
+  }
+  dist <- sub("\\.quiet$", "", fit$dlist$name)
+  if (!dist %in% c("survspline", names(flexsurv::flexsurv.dists))) {
+    refuse(
+      "a user-defined distribution",
+      "Fit one of the distributions of `flexsurvreg()`, or `flexsurvspline()`."
+    )
+  }
+  if (identical(attr(fit$data$m[[1L]], "type"), "counting")) {
+    .estimand_abort_start_stop(model_id)
+  }
+  # The bootstrap refits the call: checked once on the rows of the fit.
+  data <- .flexsurv_estimand_data(fit)
+  again <- tryCatch(
+    suppressWarnings(.flexsurv_refit_on(fit, data)),
+    error = function(e) e
+  )
+  why <- if (inherits(again, "error")) {
+    conditionMessage(again)
+  } else if (abs(again$loglik - fit$loglik) > 1e-6 * max(1, abs(fit$loglik))) {
+    "The model refitted on the same rows has another log-likelihood."
+  }
+  if (!is.null(why)) {
+    spicy_abort(
+      c(
+        sprintf(
+          "RMST / risk-difference columns need to refit the `flexsurvreg` model, which its call does not allow here%s.",
+          .estimand_model_suffix(model_id)
+        ),
+        "x" = why,
+        "i" = paste0(
+          "Fit the model with the values of its arguments in the call, not ",
+          "variables of a function."
+        )
+      ),
+      class = "spicy_invalid_input"
+    )
+  }
+  invisible(NULL)
+}
+
+.flexsurv_estimand_data <- function(fit) {
+  data <- .coxph_estimand_data(fit)
+  mf <- fit$data$m
+  changed <- .cluster_rows_mismatch(mf, data)
+  if (!is.null(changed)) {
+    .estimand_abort_rows(sprintf(
+      "`%s` is not the one the model was fitted on.",
+      changed
+    ))
+  }
+  # flexsurvreg() drops the levels no row of the fit has.
+  for (v in intersect(names(data), names(mf))) {
+    if (is.factor(data[[v]])) {
+      data[[v]] <- droplevels(data[[v]])
+    }
+  }
+  data
+}
+
+# The parameters of the distribution for each row of `newdata`, on their
+# natural scale: a list, by the names of the distribution's parameters.
+.flexsurv_row_pars <- function(fit, newdata) {
+  mf <- fit$data$m
+  nd <- stats::model.frame(
+    stats::delete.response(fit$terms),
+    newdata,
+    na.action = stats::na.pass,
+    xlev = stats::.getXlevels(fit$terms, mf)
+  )
+  pars <- fit$dlist$pars
+  est <- fit$res.t[, "est"]
+  out <- lapply(seq_along(pars), function(i) {
+    p <- pars[i]
+    eta <- rep(est[[i]], nrow(newdata))
+    j <- fit$mx[[p]]
+    if (length(j) > 0L) {
+      X <- stats::model.matrix(
+        stats::delete.response(stats::terms(fit$all.formulae[[p]])),
+        nd,
+        contrasts.arg = attr(fit$data$mml[[p]], "contrasts")
+      )
+      eta <- eta + drop(X[, -1L, drop = FALSE] %*% est[length(pars) + j])
+    }
+    fit$dlist$inv.transforms[[i]](eta)
+  })
+  stats::setNames(out, pars)
+}
+
+.flexsurv_estimand_points <- function(
+  fit,
+  data,
+  want_rmst,
+  want_risk,
+  tau,
+  at_time
+) {
+  w <- data[[.ESTIMAND_W]] %||% rep(1, nrow(data))
+  curve_stats <- function(newdata) {
+    pars <- .flexsurv_row_pars(fit, newdata)
+    S <- function(tt) {
+      p <- do.call(
+        fit$dfns$p,
+        c(
+          list(rep(tt, each = length(w))),
+          lapply(pars, rep, times = length(tt)),
+          fit$aux
+        )
+      )
+      1 - colSums(matrix(p, nrow = length(w)) * w) / sum(w)
+    }
+    c(
+      rmst = if (want_rmst) {
+        stats::integrate(S, 0, tau, rel.tol = 1e-8, subdivisions = 400L)$value
+      } else {
+        NA_real_
+      },
+      risk = if (want_risk) 1 - S(at_time) else NA_real_
+    )
+  }
+  rhs_vars <- setdiff(
+    all.vars(stats::formula(fit)),
+    all.vars(stats::formula(fit)[[2L]])
+  )
+  bv <- .estimand_bare_vars(fit, rhs_vars)
+  rows <- .estimand_contrast_rows(data, bv$keep, curve_stats) %||% data.frame()
+  attr(rows, "skipped_terms") <- bv$skipped
+  rows
+}
+
+# The call of the fit on the rows `dboot`, without its hessian. The
+# formulas and the distribution are those the fit holds; the other
+# arguments are read where the formula was written.
+.flexsurv_refit_on <- function(fit, dboot) {
+  env <- new.env(parent = environment(stats::formula(fit)))
+  env$.spicy_boot_data. <- dboot
+  spline <- identical(fit$dlist$name, "survspline")
+  cl <- fit$call
+  cl[[1L]] <- if (spline) {
+    quote(flexsurv::flexsurvspline)
+  } else {
+    quote(flexsurv::flexsurvreg)
+  }
+  loc <- fit$dlist$location
+  f <- fit$all.formulae[[loc]]
+  environment(f) <- env
+  cl$formula <- f
+  cl$anc <- NULL
+  anc <- fit$all.formulae[setdiff(names(fit$all.formulae), loc)]
+  if (length(anc) > 0L) {
+    cl$anc <- anc
+  }
+  if (!spline) {
+    cl$dist <- sub("\\.quiet$", "", fit$dlist$name)
+  }
+  cl$data <- quote(.spicy_boot_data.)
+  cl$subset <- NULL
+  cl$na.action <- NULL
+  cl$weights <- if (!is.null(dboot[[.ESTIMAND_W]])) as.name(.ESTIMAND_W)
+  # An argument of flexsurvreg() in recent versions.
+  if ("hessian" %in% names(formals(flexsurv::flexsurvreg))) {
+    cl$hessian <- FALSE
+  }
+  eval(cl, env)
+}
+
+.flexsurv_estimand_rows <- function(
+  fit,
+  model_id,
+  show_columns,
+  tau,
+  at_time,
+  ci_level,
+  boot_n
+) {
+  if (!any(.ESTIMAND_TOKENS %in% show_columns)) {
+    return(NULL)
+  }
+  .survival_estimand_rows(
+    .flexsurv_estimand_view(fit),
+    model_id,
+    show_columns,
+    tau,
+    at_time,
+    ci_level,
+    boot_n,
+    gates_fn = .flexsurv_estimand_gates,
+    data_fn = .flexsurv_estimand_data,
+    points_fn = function(fit, ...) {
+      .flexsurv_estimand_points(.flexsurv_estimand_view(fit), ...)
+    },
+    refit_fn = .flexsurv_refit_on
+  )
 }
 
 

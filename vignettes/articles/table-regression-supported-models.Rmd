@@ -109,10 +109,9 @@ is an average whose weights depend on censoring and follow-up.
 spicy's `rmst` and `risk_diff` columns give covariate-adjusted
 differences in restricted mean survival time (RMST) and in cumulative
 incidence, by g-computation. A reader can act on these absolute,
-time-anchored quantities. They are available for `coxph()`, `rms::cph()`
-and `survreg()` fits in a single table, and for `coxph()` in the
-univariable screen of `table_regression_uv()`. `flexsurvreg()` fits
-refuse them.
+time-anchored quantities. They are available for `coxph()`, `rms::cph()`,
+`survreg()` and `flexsurvreg()` fits in a single table, and for `coxph()`
+in the univariable screen of `table_regression_uv()`.
 
 And when you fit something the guide does not cover: if the class is
 supported, the registry below renders it; if it is not, spicy
@@ -162,8 +161,8 @@ How to read the columns:
   `per outcome` (multinomial) is one effect per non-reference
   outcome. `survival::coxph` refuses AME, because the hazard scale has
   no marginal-probability effect. It provides covariate-adjusted
-  `rmst` and `risk_diff` columns instead, as do `rms::cph` and `survreg`.
-  `flexsurvreg` supports neither AME nor these columns.
+  `rmst` and `risk_diff` columns instead, as do `rms::cph` and
+  `flexsurvreg`. `survreg` has both.
   `yes (draws)` means the effect is computed per posterior draw and
   summarized as a posterior median with MAD SD and credible interval.
   Under every entry, the AME of a continuous predictor is the average
@@ -350,9 +349,8 @@ combined-response AME. See [*Count and two-part regression tables*](table-regres
 **Survival.** `survival::coxph` and `rms::cph` (hazard ratios,
 `strata()` supported), `survival::survreg` (time ratios) and
 `flexsurv::flexsurvreg`. Absolute effects come as covariate-adjusted
-RMST and risk differences by g-computation for `coxph`, `cph` and
-`survreg` fits. `flexsurvreg` refuses them. The baseline hazard those
-estimands standardize follows the tie-handling convention of the fit,
+RMST and risk differences by g-computation. The baseline hazard those
+estimands standardize for a Cox fit follows its tie-handling convention,
 as `survfit()` and `basehaz()` do. A `ties = "breslow"` fit gives a
 Breslow baseline, the default Efron fit an Efron one. The
 hazard-ratio column and the `rmst` column thus come from the same

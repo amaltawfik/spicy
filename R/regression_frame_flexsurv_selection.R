@@ -30,7 +30,11 @@ as_regression_frame.flexsurvreg <- function(
   ci_level = 0.95,
   ci_method = NULL,
   exponentiate = FALSE,
+  show_columns = character(0),
   model_id = "M1",
+  tau = NULL,
+  at_time = NULL,
+  boot_n = 1000L,
   ...
 ) {
   .check_flexsurv_available()
@@ -59,6 +63,18 @@ as_regression_frame.flexsurvreg <- function(
   }
 
   coefs <- .flexsurv_coefs(fit, ci_level = ci_level)
+  # RMST / risk-difference rows (R/regression_survival_estimands.R), NULL
+  # when none is requested.
+  estimands <- .flexsurv_estimand_rows(
+    fit,
+    model_id,
+    show_columns,
+    tau,
+    at_time,
+    ci_level,
+    boot_n
+  )
+  coefs <- rbind(coefs, estimands$rows)
   info <- .flexsurv_info(
     fit,
     vcov_kind = vcov,
@@ -67,6 +83,9 @@ as_regression_frame.flexsurvreg <- function(
     ci_method = ci_method,
     model_id = model_id
   )
+  if (!is.null(estimands)) {
+    info$extras$survival_estimands <- .estimand_extras(estimands)
+  }
 
   new_regression_frame(coefs, info, fit)
 }
@@ -243,10 +262,9 @@ as_regression_frame.flexsurvreg <- function(
   ci_method,
   model_id
 ) {
-  dv <- tryCatch(.fit_dv(fit), error = function(e) {
-    # nocov: .fit_dv() reads the formula this fallback reads.
-    all.vars(stats::formula(fit))[1L] # nocov
-  })
+  # The formula the fit holds: formula() evaluates the one of the call,
+  # out of reach when a function built it.
+  dv <- .fit_dv(fit, fit$all.formulae[[fit$dlist$location]])
   dv_label <- dv
 
   dist <- fit$dlist$name %||% "weibull"
@@ -279,10 +297,9 @@ as_regression_frame.flexsurvreg <- function(
   )
 
   supports <- list(
-    # avg_slopes() on flexsurvreg returns per-time rows, not one AME per
-    # predictor -- declaring TRUE without attaching rendered an EMPTY
-    # column (finding M2). Refused until a survival-AME estimand is
-    # designed (see the causal-survival roadmap: RMST / risk differences).
+    # The mean survival time of a parametric model extrapolates beyond the
+    # follow-up and can be infinite (log-logistic, shape <= 1), so its AME
+    # is refused; the RMST and risk differences stand in its place.
     ame = FALSE,
     partial_effect_size = FALSE,
     classical_r2 = FALSE,

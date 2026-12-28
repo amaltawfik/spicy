@@ -4431,6 +4431,17 @@ table_regression <- function(
           "and risk differences: `show_columns = c(\"b\", \"rmst\")` ",
           "with `tau = `, or `\"risk_diff\"` with `at_time = `."
         )
+      } else if (any(classes == "flexsurvreg")) {
+        c(
+          paste0(
+            "The mean survival time of a parametric model extrapolates ",
+            "beyond the follow-up and can be infinite."
+          ),
+          paste0(
+            "Use `\"rmst\"` with `tau = `, or `\"risk_diff\"` with ",
+            "`at_time = `."
+          )
+        )
       } else if (any(is_fixest)) {
         c(
           if (any(iv)) {
@@ -5687,6 +5698,12 @@ table_regression <- function(
         "a Cox model has the RMST and risk-difference columns instead ",
         "(`\"rmst\"` with `tau = `, `\"risk_diff\"` with `at_time = `)."
       )
+    } else if (identical(cls, "flexsurvreg")) {
+      paste0(
+        "the mean survival time of a parametric model extrapolates beyond ",
+        "the follow-up and can be infinite. Use `\"rmst\"` with `tau = `, or ",
+        "`\"risk_diff\"` with `at_time = `."
+      )
     } else if (is_reml_glmmTMB_fit(fit)) {
       paste0(
         "under REML the delta method of the AME cannot perturb the fixed ",
@@ -5919,8 +5936,8 @@ table_regression <- function(
   }
 }
 
-# The RMST / risk-difference columns are computed for a `coxph`, a `cph`
-# and a `survreg` fit (R/regression_survival_estimands.R). Every other class
+# The RMST / risk-difference columns are computed for a `coxph`, a `cph`,
+# a `survreg` and a `flexsurvreg` fit (R/regression_survival_estimands.R). Every other class
 # refuses them whatever the horizon, so the refusal comes before the
 # request for `tau` or `at_time`: asking for a horizon the table then
 # refuses sent the user round twice. A design-based Cox fit has its own
@@ -5955,7 +5972,7 @@ table_regression <- function(
       )
     }
     if (
-      !inherits(m, c("coxph", "survreg")) ||
+      !inherits(m, c("coxph", "survreg", "flexsurvreg")) ||
         (inherits(m, "rms") && !inherits(m, "cph"))
     ) {
       .reg_abort_estimand_class(models, i, panel)
@@ -5986,7 +6003,7 @@ table_regression <- function(
 .ESTIMAND_ENGINES_HINT <- paste0(
   "They are computed by g-computation from a `survival::coxph` or ",
   "`rms::cph` fit on right-censored single-record data, or a ",
-  "`survival::survreg` fit."
+  "`survival::survreg` or `flexsurv::flexsurvreg` fit."
 )
 
 # `model_labels` beside a fully named list: the labels win (Q1), and the

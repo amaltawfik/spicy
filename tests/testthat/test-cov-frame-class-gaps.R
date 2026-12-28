@@ -302,11 +302,13 @@ test_that(".survreg_info falls back to all.vars() when the LHS cannot be deparse
 }
 
 
-# ---- 10. .flexsurv_info(): dv fallback -----------------------------------
+# ---- 10. .flexsurv_info(): the outcome of a formula built by a function --
 
-test_that(".flexsurv_info falls back to all.vars() when the LHS cannot be deparsed", {
+test_that("a flexsurvreg whose formula a function built keeps its outcome", {
   fit <- .cov_flexsurv_gap_fit()
-  fit$formula <- quote(quote(time))
+  # formula() evaluates the symbol of the call, out of reach here.
+  fit$call$formula <- quote(.no_such_formula)
+  expect_error(stats::formula(fit), ".no_such_formula", fixed = TRUE)
 
   info <- spicy:::.flexsurv_info(
     fit,
@@ -316,8 +318,8 @@ test_that(".flexsurv_info falls back to all.vars() when the LHS cannot be depars
     ci_method = NULL,
     model_id = "M1"
   )
-  expect_identical(info$dv, "time")
-  expect_identical(info$dv_label, "time")
+  expect_identical(info$dv, "Surv(time, status)")
+  expect_identical(info$dv_label, "Surv(time, status)")
 })
 
 

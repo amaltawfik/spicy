@@ -232,8 +232,8 @@
 #'     classes whose `columns` cell names it in
 #'     [table_regression_models()]. Other models raise
 #'     `spicy_invalid_input`.
-#'   \item Survival estimands (`coxph`, `cph` and `survreg`): `"rmst"`,
-#'     `"rmst_se"`, `"rmst_ci"`, `"rmst_p"` (restricted-mean-
+#'   \item Survival estimands (`coxph`, `cph`, `survreg` and
+#'     `flexsurvreg`): `"rmst"`, `"rmst_se"`, `"rmst_ci"`, `"rmst_p"` (restricted-mean-
 #'     survival-time difference over `[0, tau]`) and
 #'     `"risk_diff"`, `"risk_diff_se"`, `"risk_diff_ci"`,
 #'     `"risk_diff_p"` (cumulative-incidence difference at

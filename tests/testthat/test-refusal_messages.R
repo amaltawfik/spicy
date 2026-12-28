@@ -103,7 +103,13 @@ rm_variant_reps <- list(
 
 # The survival estimands are computed on these fixtures, by g-computation
 # that takes 30 to 200 seconds a call; test-survival_estimands.R holds them.
-rm_estimands_computed <- c("coxph", "coxph_strata", "cph", "survreg")
+rm_estimands_computed <- c(
+  "coxph",
+  "coxph_strata",
+  "cph",
+  "flexsurvreg",
+  "survreg"
+)
 
 rm_swept <- function(id, key) {
   fx <- .CLASS_FIXTURES[[id]]

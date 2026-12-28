@@ -229,7 +229,7 @@
       "Survival",
       "flexsurvreg",
       "flexsurv::flexsurvreg()",
-      "no",
+      "RMST / risk diff",
       "TR / HR (dist)",
       "distribution parameters"
     ),
@@ -1316,7 +1316,11 @@
       "vif",
       c("Survival estimands" = "right-censored without entry time")
     ),
-    flexsurvreg = cell(wald, "vif"),
+    flexsurvreg = cell(
+      wald,
+      "vif",
+      c("Survival estimands" = "right-censored without entry time")
+    ),
     svyglm = cell(wald, "df", "Marginal effects"),
     svyolr = cell(wald, "df", "Marginal effects"),
     svycoxph = cell(wald, "df", "n_events"),

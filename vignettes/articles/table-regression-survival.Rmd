@@ -446,6 +446,17 @@ fs <- flexsurv::flexsurvreg(Surv(time, status) ~ age + sex,
 table_regression(fs, exponentiate = TRUE)
 ```
 
+The RMST and risk-difference columns read the curves of the fitted
+distribution, covariates on ancillary parameters included. The model is
+refitted for each bootstrap replicate, which takes longer than for a
+Cox model:
+
+```{r flexsurv-rmst, eval = have_flexsurv}
+set.seed(1)
+table_regression(fs, show_columns = c("b", "rmst", "rmst_ci"),
+                 tau = 365, boot_n = 100)
+```
+
 Two guardrails apply. A spline model on the `"normal"` scale places
 its coefficients on a probit-like scale whose exponential has no
 meaning, so `exponentiate = TRUE` is refused there; and covariates on

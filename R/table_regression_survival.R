@@ -5,8 +5,8 @@
 #' `rms::cph()`, the parametric accelerated failure time models of
 #' `survival::survreg()`, and the parametric models of
 #' `flexsurv::flexsurvreg()`. The coefficients fill the rows, as hazard
-#' ratios or time ratios under `exponentiate = TRUE`. For `coxph`, `cph` and
-#' `survreg` fits, two families of columns give absolute effects: the
+#' ratios or time ratios under `exponentiate = TRUE`. For every class, two
+#' families of columns give absolute effects: the
 #' difference in restricted mean survival time (RMST) over `[0, tau]` and
 #' the difference in cumulative incidence at `at_time`, by g-computation
 #' from the fitted model. The Cox model of a survey design,
@@ -71,8 +71,8 @@
 #' `r spicy:::.render_supported_models_md("Survival")`
 #'
 #' AME: whether the average-marginal-effects columns are available; for
-#' `coxph` and `cph`, the RMST and risk-difference columns stand in their
-#' place.
+#' `coxph`, `cph` and `flexsurvreg`, the RMST and risk-difference columns
+#' stand in their place.
 #' Exponentiate: what `exponentiate = TRUE` gives. Blocks: the labeled
 #' blocks of rows the class adds below its coefficients. vcov: the values
 #' of `vcov` the class accepts. The same rows are
@@ -81,8 +81,9 @@
 #' The AME of a Cox model, `coxph` or `cph`, is refused: average marginal
 #' effects on a proportional-hazards fit are on an ambiguous survival or
 #' hazard scale, with unreliable standard errors. A `flexsurvreg` fit has
-#' no AME either: marginaleffects returns one row per time for it, not one
-#' effect per predictor, and no RMST and risk-difference columns.
+#' no AME either: the mean survival time of a parametric model extrapolates
+#' beyond the follow-up, and can be infinite (a log-logistic with a shape
+#' of 1 or less). The RMST stops at `tau`.
 #'
 #' @section What the table shows:
 #' **Coefficient rows.** One row per coefficient, on the log-hazard scale
@@ -117,8 +118,12 @@
 #' the `coxph()` of the same call at its own coefficients, `strat()` read
 #' as `strata()` and the knots of `rcs()` held at those of the fit; `cph()`
 #' stops its iterations earlier than `coxph()` (`eps = 1e-4`), so the two
-#' may differ in the last digits. For `survreg`, the closed-form
-#' curves of the AFT model are standardized directly.
+#' may differ in the last digits. For `survreg`, `flexsurvreg` and
+#' `flexsurvspline`, the curves of the fitted distribution are standardized
+#' directly, covariates on ancillary parameters (`anc`) included. A
+#' `flexsurvreg` fit is refitted for each replicate from its call, which
+#' takes minutes for 1000 replicates of a distribution with three
+#' parameters or more: lower `boot_n` while the table is being prepared.
 #'
 #' **Fit statistics.** By default, `n`, the number of events and `AIC` for
 #' Cox fits; see `r spicy:::.sec_link("Fit statistics")` below.
@@ -200,8 +205,10 @@
 #' \itemize{
 #'   \item The AME columns for `coxph` and `cph` (see
 #'     `r spicy:::.sec_link("Engines")`), and for `flexsurvreg`.
-#'   \item The RMST and risk-difference columns for `flexsurvreg`, for a
-#'     `cph` fit with the variance of `robcov()`, `bootcov()` or
+#'   \item The RMST and risk-difference columns for a `flexsurvreg` fit with
+#'     background hazards (`bhazard`), whose curves are of relative
+#'     survival, with right truncation (`rtrunc`) or with a user-defined
+#'     distribution, for a `cph` fit with the variance of `robcov()`, `bootcov()` or
 #'     `cluster()`, which the bootstrap would not follow (give the fit
 #'     without it, with `vcov = "CR0"` and `cluster`), for a `coxph` fit
 #'     with time-transform `tt()` terms, for a stratified `survreg` fit, whose per-stratum scale

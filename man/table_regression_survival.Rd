@@ -8,8 +8,8 @@
 \code{rms::cph()}, the parametric accelerated failure time models of
 \code{survival::survreg()}, and the parametric models of
 \code{flexsurv::flexsurvreg()}. The coefficients fill the rows, as hazard
-ratios or time ratios under \code{exponentiate = TRUE}. For \code{coxph}, \code{cph} and
-\code{survreg} fits, two families of columns give absolute effects: the
+ratios or time ratios under \code{exponentiate = TRUE}. For every class, two
+families of columns give absolute effects: the
 difference in restricted mean survival time (RMST) over \verb{[0, tau]} and
 the difference in cumulative incidence at \code{at_time}, by g-computation
 from the fitted model. The Cox model of a survey design,
@@ -95,12 +95,11 @@ estimates.}
 \item \emph{Collinearity}: \code{"vif"}.
 \item \emph{Survival estimands}: \code{"rmst"}, \code{"rmst_se"}, \code{"rmst_ci"}, \code{"rmst_p"}, \code{"risk_diff"}, \code{"risk_diff_se"}, \code{"risk_diff_ci"}, \code{"risk_diff_p"} (these 8: no strata).
 }
-\item \code{cph}:
+\item \code{cph}, \code{flexsurvreg}:
 \itemize{
 \item \emph{Collinearity}: \code{"vif"}.
 \item \emph{Survival estimands}: \code{"rmst"}, \code{"rmst_se"}, \code{"rmst_ci"}, \code{"rmst_p"}, \code{"risk_diff"}, \code{"risk_diff_se"}, \code{"risk_diff_ci"}, \code{"risk_diff_p"} (these 8: right-censored without entry time).
 }
-\item \code{flexsurvreg}: \emph{Collinearity}: \code{"vif"}.
 }
 A \code{df} given as a number fills \code{"df"} where the tests are z tests.
 The tokens of this family:
@@ -135,13 +134,13 @@ risk-difference columns, \code{1000L} by default.}
    \code{coxph} \tab \code{survival::coxph()} \tab RMST / risk diff \tab HR \tab - \tab classical, CR0 \cr
    \code{survreg} \tab \code{survival::survreg()} \tab yes + RMST / risk diff \tab TR (log-scale distributions) \tab - \tab classical, CR1 \cr
    \code{cph} \tab \code{rms::cph()} \tab RMST / risk diff \tab HR \tab - \tab classical, CR0 (classical only without x = TRUE, y = TRUE) \cr
-   \code{flexsurvreg} \tab \code{flexsurv::flexsurvreg()} \tab no \tab TR / HR (dist) \tab distribution parameters \tab classical \cr
+   \code{flexsurvreg} \tab \code{flexsurv::flexsurvreg()} \tab RMST / risk diff \tab TR / HR (dist) \tab distribution parameters \tab classical \cr
 }
 
 
 AME: whether the average-marginal-effects columns are available; for
-\code{coxph} and \code{cph}, the RMST and risk-difference columns stand in their
-place.
+\code{coxph}, \code{cph} and \code{flexsurvreg}, the RMST and risk-difference columns
+stand in their place.
 Exponentiate: what \code{exponentiate = TRUE} gives. Blocks: the labeled
 blocks of rows the class adds below its coefficients. vcov: the values
 of \code{vcov} the class accepts. The same rows are
@@ -150,8 +149,9 @@ returned by \code{subset(table_regression_models(), family == "Survival")}.
 The AME of a Cox model, \code{coxph} or \code{cph}, is refused: average marginal
 effects on a proportional-hazards fit are on an ambiguous survival or
 hazard scale, with unreliable standard errors. A \code{flexsurvreg} fit has
-no AME either: marginaleffects returns one row per time for it, not one
-effect per predictor, and no RMST and risk-difference columns.
+no AME either: the mean survival time of a parametric model extrapolates
+beyond the follow-up, and can be infinite (a log-logistic with a shape
+of 1 or less). The RMST stops at \code{tau}.
 }
 
 \section{What the table shows}{
@@ -188,8 +188,12 @@ stratum baseline, and the note says so. A \code{cph} fit has the columns of
 the \code{coxph()} of the same call at its own coefficients, \code{strat()} read
 as \code{strata()} and the knots of \code{rcs()} held at those of the fit; \code{cph()}
 stops its iterations earlier than \code{coxph()} (\code{eps = 1e-4}), so the two
-may differ in the last digits. For \code{survreg}, the closed-form
-curves of the AFT model are standardized directly.
+may differ in the last digits. For \code{survreg}, \code{flexsurvreg} and
+\code{flexsurvspline}, the curves of the fitted distribution are standardized
+directly, covariates on ancillary parameters (\code{anc}) included. A
+\code{flexsurvreg} fit is refitted for each replicate from its call, which
+takes minutes for 1000 replicates of a distribution with three
+parameters or more: lower \code{boot_n} while the table is being prepared.
 
 \strong{Fit statistics.} By default, \code{n}, the number of events and \code{AIC} for
 Cox fits; see \ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{Fit statistics}} below.
@@ -279,8 +283,10 @@ practice.
 \itemize{
 \item The AME columns for \code{coxph} and \code{cph} (see
 \ifelse{html}{\out{<a href="#sec-engines">Engines</a>}}{\emph{Engines}}), and for \code{flexsurvreg}.
-\item The RMST and risk-difference columns for \code{flexsurvreg}, for a
-\code{cph} fit with the variance of \code{robcov()}, \code{bootcov()} or
+\item The RMST and risk-difference columns for a \code{flexsurvreg} fit with
+background hazards (\code{bhazard}), whose curves are of relative
+survival, with right truncation (\code{rtrunc}) or with a user-defined
+distribution, for a \code{cph} fit with the variance of \code{robcov()}, \code{bootcov()} or
 \code{cluster()}, which the bootstrap would not follow (give the fit
 without it, with \code{vcov = "CR0"} and \code{cluster}), for a \code{coxph} fit
 with time-transform \code{tt()} terms, for a stratified \code{survreg} fit, whose per-stratum scale

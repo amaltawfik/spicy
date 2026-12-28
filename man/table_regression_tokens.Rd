@@ -231,8 +231,8 @@ For binary (binomial) outcomes and right-censored Cox fits, of the
 classes whose \code{columns} cell names it in
 \code{\link[=table_regression_models]{table_regression_models()}}. Other models raise
 \code{spicy_invalid_input}.
-\item Survival estimands (\code{coxph}, \code{cph} and \code{survreg}): \code{"rmst"},
-\code{"rmst_se"}, \code{"rmst_ci"}, \code{"rmst_p"} (restricted-mean-
+\item Survival estimands (\code{coxph}, \code{cph}, \code{survreg} and
+\code{flexsurvreg}): \code{"rmst"}, \code{"rmst_se"}, \code{"rmst_ci"}, \code{"rmst_p"} (restricted-mean-
 survival-time difference over \verb{[0, tau]}) and
 \code{"risk_diff"}, \code{"risk_diff_se"}, \code{"risk_diff_ci"},
 \code{"risk_diff_p"} (cumulative-incidence difference at
