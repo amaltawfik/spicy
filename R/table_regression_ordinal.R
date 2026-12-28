@@ -135,14 +135,14 @@
 #' `r spicy:::.sec_anchor("Standard errors, degrees of freedom and intervals")`
 #' The coefficients and thresholds are tested by Wald z. `"HC0"` is the
 #' sandwich of the scores of the observations, without a small-sample
-#' factor. Cluster-robust variance is `"CR1"`, from
-#' [sandwich::vcovCL()]: the CR0 sandwich scaled by
+#' factor. Cluster-robust variance is `"CR1"`: the CR0 sandwich scaled by
 #' \eqn{G/(G-1)}{G/(G-1)}, `G` the number of clusters, the one cluster
 #' estimator of these classes; `"CR0"`, `"CR2"` and `"CR3"` are refused
 #' rather than mapped. The thresholds take their uncertainty from the same
 #' matrix, as do the scale and non-proportional rows of a `clm`. A `clm`
-#' with a threshold structure other than `"flexible"`, or an offset in its
-#' scale formula, takes `"classical"` only.
+#' with an Aranda-Ordaz or log-gamma link, whose parameter is estimated with
+#' the coefficients, or with an offset in its scale formula, takes
+#' `"classical"` only.
 #'
 #' Hierarchical comparison (`nested = TRUE`). Nested `polr` or `clm` fits
 #' are compared by likelihood-ratio test, `c("lrt_change", "p_change")`;

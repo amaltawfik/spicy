@@ -487,10 +487,13 @@
   mmrm = "classical (the fit's own)",
   geeglm = "classical (the fit's own)",
   polr = "classical, HC0, CR1",
-  clm = "classical, HC0, CR1",
+  clm = paste0(
+    "classical, HC0, CR1 (classical only for the Aranda-Ordaz and log-gamma ",
+    "links)"
+  ),
   clmm = "classical",
   multinom = "classical, HC0, CR1",
-  mblogit = "classical",
+  mblogit = "classical, HC0, CR1",
   mlogit = "classical, CR1",
   zeroinfl = "classical, CR1 (classical only for a negative-binomial part)",
   hurdle = "classical, CR1 (classical only for a negative-binomial part)",
@@ -517,6 +520,7 @@
 # fit is in the state its parenthesis names. The computation of the
 # variance calls the same functions.
 .REG_VCOV_CLASSICAL_ONLY <- list(
+  clm = function(fit) .clm_link_estimated(fit),
   glmmTMB = function(fit) .glmmTMB_no_sandwich(fit),
   lme = function(fit) .nlme_contrasts_differ(fit),
   zeroinfl = function(fit) .pscl_is_negbin(fit),
@@ -615,7 +619,7 @@
   clm = .REG_DF_OPEN,
   clmm = .REG_DF_NUMBER,
   multinom = .REG_DF_OPEN,
-  mblogit = .REG_DF_NUMBER,
+  mblogit = .REG_DF_NO_RESIDUAL,
   mlogit = .REG_DF_NO_RESIDUAL,
   zeroinfl = .REG_DF_NO_RESIDUAL,
   hurdle = .REG_DF_NO_RESIDUAL,

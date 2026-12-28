@@ -65,7 +65,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR0"` is not available for `betareg` models.
-        i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
+        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
         i This class supports: classical, CR1.
       Received by 1:
         vcov = "CR0": betareg
@@ -78,7 +78,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR0"` is not available for `clm` models.
-        i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
+        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
         i This class supports: classical, HC0, CR1.
       Received by 3:
         vcov = "CR0": clm, clm_nominal, clm_scale
@@ -155,7 +155,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR0"` is not available for `hurdle` models.
-        i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
+        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
         i This class supports: classical, CR1.
       Received by 1:
         vcov = "CR0": hurdle
@@ -189,13 +189,14 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR0"` is not available for `mblogit` models.
-        i This class supports: classical. See ?table_regression_multinomial.
+        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
+        i This class supports: classical, HC0, CR1.
       Received by 1:
         vcov = "CR0": mblogit
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR0"` is not available for `mlogit` models.
-        i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
+        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
         i This class supports: classical, CR1.
       Received by 1:
         vcov = "CR0": mlogit
@@ -209,7 +210,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR0"` is not available for `multinom` models.
-        i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
+        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
         i This class supports: classical, HC0, CR1.
       Received by 1:
         vcov = "CR0": multinom
@@ -222,7 +223,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR0"` is not available for `polr` models.
-        i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
+        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
         i This class supports: classical, HC0, CR1.
       Received by 1:
         vcov = "CR0": polr
@@ -263,7 +264,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR0"` is not available for `survreg` models.
-        i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
+        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
         i This class supports: classical, CR1.
       Received by 3:
         vcov = "CR0": survreg, survreg_robust, survreg_strata
@@ -291,14 +292,14 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR0"` is not available for `tobit` models.
-        i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
+        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
         i This class supports: classical, CR1.
       Received by 1:
         vcov = "CR0": tobit
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR0"` is not available for `zeroinfl` models.
-        i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
+        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
         i This class supports: classical, CR1.
       Received by 1:
         vcov = "CR0": zeroinfl
@@ -489,12 +490,6 @@
         vcov = "CR1": lrm, lrm_ordinal
       ----
       error: spicy_unsupported_vcov, spicy_error
-        `vcov = "CR1"` is not available for `mblogit` models.
-        i This class supports: classical. See ?table_regression_multinomial.
-      Received by 1:
-        vcov = "CR1": mblogit
-      ----
-      error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1"` is not available for `mmrm` models.
         i The variance of an mmrm fit is chosen when the model is fitted, and the table shows the one the fit carries.
         i Refit the model: `mmrm(..., vcov = "Empirical")`, `"Empirical-Bias-Reduced"` or `"Empirical-Jackknife"` give the CR0, CR2 or CR3 sandwich by subject; `method = "Kenward-Roger"` gives the Kenward-Roger adjustment.
@@ -647,7 +642,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `betareg` models.
-        i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
+        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
         i This class supports: classical, CR1.
       Received by 1:
         vcov = "CR1S": betareg
@@ -752,7 +747,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `hurdle` models.
-        i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
+        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
         i This class supports: classical, CR1.
       Received by 1:
         vcov = "CR1S": hurdle
@@ -824,13 +819,14 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `mblogit` models.
-        i This class supports: classical. See ?table_regression_multinomial.
+        i "CR1S" is the scaling of a linear regression. For a model fitted by maximum likelihood, Stata's `vce(cluster)` is "CR1".
+        i This class supports: classical, HC0, CR1.
       Received by 1:
         vcov = "CR1S": mblogit
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `mlogit` models.
-        i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
+        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
         i This class supports: classical, CR1.
       Received by 1:
         vcov = "CR1S": mlogit
@@ -912,7 +908,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `survreg` models.
-        i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
+        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
         i This class supports: classical, CR1.
       Received by 3:
         vcov = "CR1S": survreg, survreg_robust, survreg_strata
@@ -940,7 +936,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `tobit` models.
-        i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
+        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
         i This class supports: classical, CR1.
       Received by 1:
         vcov = "CR1S": tobit
@@ -955,7 +951,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `zeroinfl` models.
-        i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
+        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
         i This class supports: classical, CR1.
       Received by 1:
         vcov = "CR1S": zeroinfl
@@ -1023,7 +1019,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `betareg` models.
-        i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
+        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
         i This class supports: classical, CR1.
       Received by 1:
         vcov = "CR2": betareg
@@ -1134,7 +1130,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `hurdle` models.
-        i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
+        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
         i This class supports: classical, CR1.
       Received by 1:
         vcov = "CR2": hurdle
@@ -1182,13 +1178,14 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `mblogit` models.
-        i This class supports: classical. See ?table_regression_multinomial.
+        i This estimator corrects each residual by its leverage, which is not defined for a model with several linear predictors.
+        i This class supports: classical, HC0, CR1.
       Received by 1:
         vcov = "CR2": mblogit
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `mlogit` models.
-        i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
+        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
         i This class supports: classical, CR1.
       Received by 1:
         vcov = "CR2": mlogit
@@ -1270,7 +1267,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `survreg` models.
-        i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
+        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
         i This class supports: classical, CR1.
       Received by 3:
         vcov = "CR2": survreg, survreg_robust, survreg_strata
@@ -1298,7 +1295,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `tobit` models.
-        i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
+        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
         i This class supports: classical, CR1.
       Received by 1:
         vcov = "CR2": tobit
@@ -1313,7 +1310,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `zeroinfl` models.
-        i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
+        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
         i This class supports: classical, CR1.
       Received by 1:
         vcov = "CR2": zeroinfl
@@ -1396,7 +1393,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `betareg` models.
-        i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
+        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
         i This class supports: classical, CR1.
       Received by 1:
         vcov = "CR3": betareg
@@ -1507,7 +1504,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `hurdle` models.
-        i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
+        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
         i This class supports: classical, CR1.
       Received by 1:
         vcov = "CR3": hurdle
@@ -1555,13 +1552,14 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `mblogit` models.
-        i This class supports: classical. See ?table_regression_multinomial.
+        i This estimator corrects each residual by its leverage, which is not defined for a model with several linear predictors.
+        i This class supports: classical, HC0, CR1.
       Received by 1:
         vcov = "CR3": mblogit
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `mlogit` models.
-        i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
+        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
         i This class supports: classical, CR1.
       Received by 1:
         vcov = "CR3": mlogit
@@ -1643,7 +1641,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `survreg` models.
-        i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
+        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
         i This class supports: classical, CR1.
       Received by 3:
         vcov = "CR3": survreg, survreg_robust, survreg_strata
@@ -1671,7 +1669,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `tobit` models.
-        i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
+        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
         i This class supports: classical, CR1.
       Received by 1:
         vcov = "CR3": tobit
@@ -1686,7 +1684,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `zeroinfl` models.
-        i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
+        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
         i This class supports: classical, CR1.
       Received by 1:
         vcov = "CR3": zeroinfl
@@ -1931,12 +1929,6 @@
         i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression_glm.
       Received by 2:
         vcov = "HC0": lrm, lrm_ordinal
-      ----
-      error: spicy_unsupported_vcov, spicy_error
-        `vcov = "HC0"` is not available for `mblogit` models.
-        i This class supports: classical. See ?table_regression_multinomial.
-      Received by 1:
-        vcov = "HC0": mblogit
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `mlogit` models.
@@ -2295,7 +2287,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `mblogit` models.
-        i This class supports: classical. See ?table_regression_multinomial.
+        i HC1 scales HC0 by n / (n - k), a factor defined for a model with one equation.
+        i This class supports: classical, HC0, CR1.
       Received by 1:
         vcov = "HC1": mblogit
       ----
@@ -2678,7 +2671,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `mblogit` models.
-        i This class supports: classical. See ?table_regression_multinomial.
+        i This estimator corrects each residual by its leverage, which is not defined for a model with several linear predictors.
+        i This class supports: classical, HC0, CR1.
       Received by 1:
         vcov = "HC2": mblogit
       ----
@@ -3068,7 +3062,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `mblogit` models.
-        i This class supports: classical. See ?table_regression_multinomial.
+        i This estimator corrects each residual by its leverage, which is not defined for a model with several linear predictors.
+        i This class supports: classical, HC0, CR1.
       Received by 1:
         vcov = "HC3": mblogit
       ----
@@ -3458,7 +3453,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `mblogit` models.
-        i This class supports: classical. See ?table_regression_multinomial.
+        i This estimator corrects each residual by its leverage, which is not defined for a model with several linear predictors.
+        i This class supports: classical, HC0, CR1.
       Received by 1:
         vcov = "HC4": mblogit
       ----
@@ -3848,7 +3844,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `mblogit` models.
-        i This class supports: classical. See ?table_regression_multinomial.
+        i This estimator corrects each residual by its leverage, which is not defined for a model with several linear predictors.
+        i This class supports: classical, HC0, CR1.
       Received by 1:
         vcov = "HC5": mblogit
       ----
@@ -4258,7 +4255,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `mblogit` models.
-        i This class supports: classical. See ?table_regression_multinomial.
+        i This class supports: classical, HC0, CR1. See ?table_regression_multinomial.
       Received by 1:
         vcov = "bootstrap": mblogit
       ----
@@ -4657,7 +4654,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `mblogit` models.
-        i This class supports: classical. See ?table_regression_multinomial.
+        i This class supports: classical, HC0, CR1. See ?table_regression_multinomial.
       Received by 1:
         vcov = "iid": mblogit
       ----
@@ -5045,7 +5042,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `mblogit` models.
-        i This class supports: classical. See ?table_regression_multinomial.
+        i This class supports: classical, HC0, CR1. See ?table_regression_multinomial.
       Received by 1:
         vcov = "jackknife": mblogit
       ----
@@ -5471,7 +5468,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "kenward-roger"` is not available for `mblogit` models.
         i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
-        i This class supports: classical. See ?table_regression_multinomial.
+        i This class supports: classical, HC0, CR1. See ?table_regression_multinomial.
       Received by 1:
         vcov = "kenward-roger": mblogit
       ----
@@ -5884,7 +5881,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `mblogit` models.
-        i This class supports: classical. See ?table_regression_multinomial.
+        i This class supports: classical, HC0, CR1. See ?table_regression_multinomial.
       Received by 1:
         vcov = "ker": mblogit
       ----
@@ -6280,7 +6277,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `mblogit` models.
-        i This class supports: classical. See ?table_regression_multinomial.
+        i This class supports: classical, HC0, CR1. See ?table_regression_multinomial.
       Received by 1:
         vcov = "nid": mblogit
       ----
@@ -6676,7 +6673,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `mblogit` models.
-        i This class supports: classical. See ?table_regression_multinomial.
+        i This class supports: classical, HC0, CR1. See ?table_regression_multinomial.
       Received by 1:
         vcov = "rank": mblogit
       ----
@@ -7359,7 +7356,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Unknown `vcov` type(s): "HC9".
-        i Valid types for `mblogit`: "classical".
+        i Valid types for `mblogit`: "classical", "HC0", "CR1".
       Received by 1:
         vcov = "HC9": mblogit
       ----
@@ -7560,10 +7557,10 @@
       warning: spicy_ignored_arg, spicy_warning
         Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.
         i Set `vcov` to `"CR1"` to use the cluster vector for cluster-robust SE.
-      Received by 17:
+      Received by 18:
         cluster with vcov = "classical": bam, betareg, clm, clm_nominal,
-            clm_scale, gam, gam_logit, gam_nb, hurdle, mlogit, multinom, polr,
-            survreg, survreg_robust, survreg_strata, tobit, zeroinfl
+            clm_scale, gam, gam_logit, gam_nb, hurdle, mblogit, mlogit, multinom,
+            polr, survreg, survreg_robust, survreg_strata, tobit, zeroinfl
       ----
       warning: spicy_ignored_arg, spicy_warning
         Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.
@@ -7668,12 +7665,6 @@
         i `logistf` models have no cluster-robust `vcov`.
       Received by 2:
         cluster with vcov = "classical": logistf, logistf_wald
-      ----
-      warning: spicy_ignored_arg, spicy_warning
-        Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.
-        i `mblogit` models have no cluster-robust `vcov`.
-      Received by 1:
-        cluster with vcov = "classical": mblogit
       ----
       warning: spicy_ignored_arg, spicy_warning
         Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.

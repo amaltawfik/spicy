@@ -338,9 +338,8 @@ the `Thresholds` block; they are Wald only, without AME. See
 
 **Multinomial.** `nnet::multinom` renders outcome categories as
 columns with per-outcome AME, and so does `mclogit::mblogit`, the same
-model, without random effects and with the classical variance only;
-`mlogit::mlogit` renders
-per-alternative rows for discrete-choice designs. See
+model, without random effects; `mlogit::mlogit` renders per-alternative
+rows for discrete-choice designs. See
 [*Multinomial regression tables*](table-regression-multinomial.html).
 
 **Counts and two-part.** Poisson and negative binomial through

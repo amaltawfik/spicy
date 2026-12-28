@@ -72,7 +72,8 @@ The arguments shared with other classes take these values for ordinal
 models:
 \describe{
 \item{\code{vcov}, \code{cluster}}{\itemize{
-\item \code{polr}, \code{clm}: \code{"classical"}, \code{"HC0"}, \code{"CR1"}.
+\item \code{polr}: \code{"classical"}, \code{"HC0"}, \code{"CR1"}.
+\item \code{clm}: \code{"classical"}, \code{"HC0"}, \code{"CR1"}; \code{"classical"} only for the Aranda-Ordaz and log-gamma links.
 \item \code{clmm}: \code{"classical"} only.
 }
 See
@@ -144,7 +145,7 @@ The values for \code{glmmTMB} fits with the ordinal family are on
 \tabular{llllll}{
    Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
    \code{polr} \tab \code{MASS::polr()} \tab per category \tab OR (logit) \tab Thresholds \tab classical, HC0, CR1 \cr
-   \code{clm} \tab \code{ordinal::clm()} \tab per category \tab OR (logit) \tab Thresholds; Non-proportional effects (nominal =); Scale effects (scale =) \tab classical, HC0, CR1 \cr
+   \code{clm} \tab \code{ordinal::clm()} \tab per category \tab OR (logit) \tab Thresholds; Non-proportional effects (nominal =); Scale effects (scale =) \tab classical, HC0, CR1 (classical only for the Aranda-Ordaz and log-gamma links) \cr
    \code{clmm} \tab \code{ordinal::clmm()} \tab no \tab OR (logit) \tab Thresholds; Random effects \tab classical \cr
 }
 
@@ -199,14 +200,14 @@ in \code{\link[=table_regression]{table_regression()}}.
 \if{html}{\out{<a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>}}
 The coefficients and thresholds are tested by Wald z. \code{"HC0"} is the
 sandwich of the scores of the observations, without a small-sample
-factor. Cluster-robust variance is \code{"CR1"}, from
-\code{\link[sandwich:vcovCL]{sandwich::vcovCL()}}: the CR0 sandwich scaled by
+factor. Cluster-robust variance is \code{"CR1"}: the CR0 sandwich scaled by
 \eqn{G/(G-1)}{G/(G-1)}, \code{G} the number of clusters, the one cluster
 estimator of these classes; \code{"CR0"}, \code{"CR2"} and \code{"CR3"} are refused
 rather than mapped. The thresholds take their uncertainty from the same
 matrix, as do the scale and non-proportional rows of a \code{clm}. A \code{clm}
-with a threshold structure other than \code{"flexible"}, or an offset in its
-scale formula, takes \code{"classical"} only.
+with an Aranda-Ordaz or log-gamma link, whose parameter is estimated with
+the coefficients, or with an offset in its scale formula, takes
+\code{"classical"} only.
 
 Hierarchical comparison (\code{nested = TRUE}). Nested \code{polr} or \code{clm} fits
 are compared by likelihood-ratio test, \code{c("lrt_change", "p_change")};

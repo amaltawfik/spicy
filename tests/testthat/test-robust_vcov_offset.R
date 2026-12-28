@@ -83,8 +83,8 @@ test_that("the scores of a polr and a clm with an offset are the gradient", {
       weights = w,
       link = link
     )
-    sp <- .cumulative_offset_estfun(fp)
-    sc <- .cumulative_offset_estfun(fc)
+    sp <- .cumulative_estfun(fp)
+    sc <- .cumulative_estfun(fc)
     gp <- numDeriv::jacobian(
       off_loglik,
       c(fp$coefficients, fp$zeta),
@@ -101,17 +101,8 @@ test_that("the scores of a polr and a clm with an offset are the gradient", {
       offset = d$o,
       w = d$w
     )
-    expect_equal(unname(sp), gp, tolerance = 1e-6, info = link)
-    # The probabilities a cauchit clm stores are up to 3e-5 (relative) off
-    # stats::pcauchy() (ordinal 2026.7-26): its scores follow them, 4e-6
-    # off the gradient on Windows.
-    expect_equal(
-      unname(sc),
-      gc[, c(2:4, 1L)],
-      tolerance = if (link == "cauchit") 1e-3 else 1e-6,
-      info = link
-    )
-    expect_identical(colnames(sc), names(stats::coef(fc)))
+    expect_equal(sp, gp, tolerance = 1e-6, info = link)
+    expect_equal(sc, gc[, c(2:4, 1L)], tolerance = 1e-6, info = link)
     expect_lt(max(abs(colSums(sc)) / apply(sc, 2L, stats::sd)), 1e-3)
   }
 })
@@ -180,8 +171,8 @@ test_that("the offset scores are those of sandwich when the offset is 0", {
   )
   for (fit in fits) {
     expect_equal(
-      .cumulative_offset_estfun(fit),
-      sandwich::estfun(fit),
+      .cumulative_estfun(fit),
+      unname(sandwich::estfun(fit)),
       tolerance = 1e-12
     )
     expect_equal(
@@ -192,23 +183,33 @@ test_that("the offset scores are those of sandwich when the offset is 0", {
   }
 })
 
-test_that("a link without scores is refused in spicy's words", {
+test_that("a polr with a loglog link takes CR1", {
   skip_on_cran()
   skip_if_not_installed("MASS")
-  skip_if_not_installed("sandwich")
+  skip_if_not_installed("numDeriv")
   d <- off_data()
   fit <- MASS::polr(
     y ~ x + offset(o),
     data = d,
     method = "loglog",
-    Hess = TRUE
+    Hess = TRUE,
+    control = list(reltol = 1e-14)
   )
-  expect_error(
-    compute_model_vcov(fit, "CR1", d$cl),
-    "sandwich::estfun() failed",
-    fixed = TRUE,
-    class = "spicy_unsupported_vcov"
-  )
+  y <- as.integer(d$y)
+  i <- seq_along(y)
+  ll <- function(t) {
+    u <- cbind(-Inf, outer(-t[1L] * d$x - d$o, t[-1L], `+`), Inf)
+    p <- exp(-exp(-u))
+    log(p[cbind(i, y + 1L)] - p[cbind(i, y)])
+  }
+  b <- unname(c(fit$coefficients, fit$zeta))
+  expect_equal(sum(ll(b)), as.numeric(logLik(fit)), tolerance = 1e-10)
+  J <- rowsum(numDeriv::jacobian(ll, b), d$cl)
+  D <- vcov(fit)
+  g <- nrow(J)
+  ref <- sqrt(diag(D %*% crossprod(J) %*% D) * g / (g - 1))
+  se <- sqrt(diag(compute_model_vcov(fit, "CR1", d$cl)))
+  expect_lt(max(abs(se / ref - 1)), 1e-3)
 })
 
 test_that("CR* of an lmer with an offset is that of the model on y - offset", {

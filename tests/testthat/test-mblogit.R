@@ -311,6 +311,7 @@ test_that("every argument gives the multinom table or the multinom refusal", {
     list(standardized = "refit"),
     list(standardized = "basic"),
     list(standardized = "pseudo"),
+    list(vcov = "HC1"),
     list(vcov = "HC3"),
     list(vcov = "bootstrap"),
     list(vcov = "jackknife"),
@@ -337,22 +338,170 @@ test_that("every argument gives the multinom table or the multinom refusal", {
     expect_s3_class(em, "spicy_error")
     expect_identical(class(eb), class(em), label = lab)
   }
-  # multinom takes `vcov = "HC0"` and `"CR1"` on scores of its own; an
-  # mblogit fit has none, and its refusal names the multinom fit.
-  expect_s3_class(run(m1, list(vcov = "HC0"))$value, "spicy_table")
-  expect_error(
-    table_regression(f1, vcov = "HC0"),
-    class = "spicy_unsupported_vcov"
-  )
-  expect_error(
-    as_regression_frame(f1, vcov = "HC0"),
-    "nnet::multinom\\(\\)` for `vcov = \"HC0\"` or `\"CR1\"`",
-    class = "spicy_unsupported_vcov"
-  )
   # inline() reads the table as it reads that of multinom.
   expect_identical(
     tryCatch(inline(table_regression(f1), "hincome"), error = conditionMessage),
     tryCatch(inline(table_regression(m1), "hincome"), error = conditionMessage)
+  )
+})
+
+# The scores of the fit against those of the log-likelihood of `Y` (a matrix
+# of weighted counts) written here, and HC0 and CR1 with vcov(fit) as bread.
+.mb_expect_robust <- function(fit, Y, X, id, offset = 0) {
+  b <- coef(fit)
+  key <- do.call(rbind, strsplit(names(b), "~", fixed = TRUE))
+  at <- match(key[, 1L], colnames(Y))
+  ll <- function(t) {
+    eta <- matrix(0, nrow(Y), ncol(Y)) + offset
+    for (j in seq_along(t)) {
+      eta[, at[j]] <- eta[, at[j]] + t[j] * X[, key[j, 2L]]
+    }
+    rowSums(Y * (eta - log(rowSums(exp(eta)))))
+  }
+  J <- numDeriv::jacobian(ll, unname(b))
+  ef <- .mblogit_estfun(fit)
+  expect_identical(colnames(ef), names(b))
+  expect_lt(max(abs(colSums(ef))), 1e-6)
+  expect_lt(max(abs(unname(ef) - J)), 1e-3)
+  D <- vcov(fit)
+  se <- function(M) unname(sqrt(diag(as.matrix(M))))
+  hc <- compute_model_vcov(fit, "HC0")
+  expect_identical(rownames(hc), names(b))
+  expect_lt(max(abs(se(hc) / se(D %*% crossprod(J) %*% D) - 1)), 1e-3)
+  g <- length(unique(id[rowSums(Y) > 0]))
+  ref <- D %*% crossprod(rowsum(J, id)) %*% D * g / (g - 1)
+  cr <- compute_model_vcov(fit, "CR1", id)
+  expect_lt(max(abs(se(cr) / se(ref) - 1)), 1e-3)
+}
+
+.mb_sim <- function(n = 240L) {
+  withr::with_seed(5L, {
+    d <- data.frame(
+      x = stats::rnorm(n),
+      g = factor(sample(c("a", "b"), n, TRUE)),
+      id = sample(30L, n, TRUE),
+      w = sample(0:3, n, TRUE),
+      o = stats::runif(n)
+    )
+    p <- exp(cbind(0, 0.5 * d$x, -0.4 + 0.6 * (d$g == "b")))
+    d$y <- factor(apply(p, 1L, function(q) {
+      sample(c("p", "q", "r"), 1L, prob = q)
+    }))
+    d$M <- t(apply(p, 1L, function(q) stats::rmultinom(1L, sample(5L, 1L), q)))
+    colnames(d$M) <- c("p", "q", "r")
+    d
+  })
+}
+
+test_that("HC0 and CR1 of an mblogit are the sandwich of its scores", {
+  skip_on_cran()
+  skip_if_not_installed("mclogit")
+  skip_if_not_installed("numDeriv")
+  d <- .mb_sim()
+  X <- stats::model.matrix(~ x + g, d)
+  Y <- stats::model.matrix(~ y - 1, d)
+  colnames(Y) <- levels(d$y)
+  mb <- function(...) {
+    do.call(mclogit::mblogit, list(..., data = d, trace = FALSE))
+  }
+  fit <- mb(y ~ x + g)
+  .mb_expect_robust(fit, Y, X, d$id)
+  .mb_expect_robust(mclogit::rebase(fit, to = "q"), Y, X, d$id)
+  # Weights, some of them zero, and a matrix of counts.
+  .mb_expect_robust(mb(y ~ x + g, weights = d$w), Y * d$w, X, d$id)
+  .mb_expect_robust(mb(M ~ x + g), d$M, X, d$id)
+  O <- cbind(0, d$o, 0)
+  .mb_expect_robust(mb(y ~ x + g, offset = O), Y, X, d$id, offset = O)
+  Xs <- stats::model.matrix(~ x + g, d, contrasts = list(g = "contr.sum"))
+  .mb_expect_robust(
+    mb(y ~ x + g, contrasts = list(g = "contr.sum")),
+    Y,
+    Xs,
+    d$id
+  )
+  # An offset kept by group of identical rows does not go with the scores.
+  bad <- mb(y ~ x + g, offset = O)
+  bad$offset <- O[1:10, ]
+  expect_error(
+    compute_model_vcov(bad, "HC0"),
+    "the offset has one row per group of identical rows",
+    fixed = TRUE,
+    class = "spicy_unsupported_vcov"
+  )
+})
+
+test_that("the robust mblogit table is the multinom table", {
+  skip_on_cran()
+  skip_if_not_installed("mclogit")
+  skip_if_not_installed("nnet")
+  skip_if_not_installed("sandwich", "3.1-2")
+  skip_if_not_installed("marginaleffects")
+  d <- .mb_sim()
+  d$w <- d$w + 1
+  f0 <- mclogit::mblogit(y ~ x, data = d, weights = w, trace = FALSE)
+  f1 <- mclogit::mblogit(y ~ x + g, data = d, weights = w, trace = FALSE)
+  m1 <- nnet::multinom(
+    y ~ x + g,
+    data = d,
+    weights = w,
+    trace = FALSE,
+    reltol = 1e-14,
+    maxit = 1000
+  )
+  for (v in c("HC0", "CR1")) {
+    tab <- function(fit) {
+      table_regression(
+        fit,
+        vcov = v,
+        cluster = if (v == "CR1") d$id,
+        show_columns = c("b", "se", "ame", "ame_se")
+      )
+    }
+    tb <- tab(f1)
+    tm <- tab(m1)
+    db <- broom::tidy(tb)
+    dm <- broom::tidy(tm)
+    expect_identical(db$term, dm$term)
+    expect_identical(db$estimate_type, dm$estimate_type)
+    expect_identical(attr(tb, "note"), attr(tm, "note"))
+    # Two optimizers and, for the AME, numerical derivatives.
+    for (type in c("B", "ame")) {
+      at <- db$estimate_type == type & is.finite(db$std.error)
+      expect_gte(sum(at), 6L)
+      expect_lt(max(abs(db$std.error[at] / dm$std.error[at] - 1)), 3e-3)
+    }
+    # The variance is not the classical one.
+    expect_gt(
+      max(
+        abs(
+          db$std.error /
+            broom::tidy(table_regression(
+              f1,
+              show_columns = c("b", "se", "ame", "ame_se")
+            ))$std.error -
+            1
+        ),
+        na.rm = TRUE
+      ),
+      0.01
+    )
+  }
+  # A nested sequence: the Wald test of the added coefficients.
+  run <- function(a, b) {
+    capture.output(print(table_regression(
+      list(a, b),
+      vcov = "HC0",
+      nested = TRUE
+    )))
+  }
+  out <- run(f0, f1)
+  V <- compute_model_vcov(f1, "HC0")
+  k <- grep("~gb$", names(coef(f1)))
+  chi <- drop(coef(f1)[k] %*% solve(V[k, k], coef(f1)[k]))
+  expect_match(
+    paste(out, collapse = "\n"),
+    sprintf("%.2f (2)", chi),
+    fixed = TRUE
   )
 })
 
@@ -505,20 +654,16 @@ test_that("what an mblogit table does not offer is refused", {
   skip_if_not_installed("MASS")
   f1 <- .mb_women(partic ~ hincome + children)
   data("Womenlf", package = "carData", envir = environment())
-  # Robust variances: sandwich has no estimating functions for the class.
+  # HC0 and CR1 are the two robust variances of the class.
   expect_error(
-    table_regression(f1, vcov = "CR1", cluster = ~region),
-    "`vcov = \"CR1\"` is not available for `mblogit` models",
+    table_regression(f1, vcov = "CR2", cluster = ~region),
+    "`vcov = \"CR2\"` is not available for `mblogit` models",
     fixed = TRUE,
     class = "spicy_unsupported_vcov"
   )
   expect_error(
     table_regression(f1, vcov = "HC1"),
-    class = "spicy_unsupported_vcov"
-  )
-  expect_error(
-    as_regression_frame(f1, vcov = "CR1"),
-    "`nnet::multinom()`",
+    "a factor defined for a model with one equation",
     fixed = TRUE,
     class = "spicy_unsupported_vcov"
   )

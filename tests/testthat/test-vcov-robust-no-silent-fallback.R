@@ -118,18 +118,16 @@ test_that("a polr whose weights do not sum to its rows takes the variance of the
     table_regression(fit, vcov = "CR1", cluster = rep(hs$cl, hs$Freq)),
     class = "spicy_invalid_input"
   )
-  # Weights that sum to the number of rows, and no weights, still take
-  # vcovCL(), which the formula equals there.
+  # Weights that sum to the number of rows: the formula equals vcovCL().
   # (Non-integer weights: the start of polr() warns through glm.)
   hs$w <- hs$Freq / mean(hs$Freq)
   f_n <- suppressWarnings(
     MASS::polr(Sat ~ Infl + Type + Cont, data = hs, weights = w, Hess = TRUE)
   )
-  expect_null(spicy:::.weighted_cluster_vcov(f_n, hs$cl))
   expect_equal(
     compute_model_vcov(f_n, type = "CR1", cluster = hs$cl),
     sandwich::vcovCL(f_n, cluster = hs$cl, type = "HC0", cadjust = TRUE),
-    tolerance = 1e-12
+    tolerance = 1e-10
   )
   expect_null(spicy:::.weighted_cluster_vcov(stats::lm(mpg ~ wt, mtcars)))
 })

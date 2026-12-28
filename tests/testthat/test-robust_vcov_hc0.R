@@ -227,7 +227,7 @@ test_that("HC1 to HC5, CR1S, CR2 and CR3 are refused with their reason", {
     CR1S = "is the scaling of a linear regression",
     CR2 = "by its leverage",
     CR3 = "by its leverage",
-    CR0 = "one cluster-robust estimator for this class: CR1"
+    CR0 = "one cluster-robust estimator here: CR1"
   )
   for (fit in fits) {
     for (v in names(why)) {
@@ -274,12 +274,13 @@ test_that("HC0 is not replaced where the scores do not exist", {
   skip_on_cran()
   skip_if_not_installed("ordinal")
   d <- hc0_data()
+  # The message names no function that was not called.
   expect_error(
     table_regression(
-      ordinal::clm(y ~ x, data = d, threshold = "symmetric"),
+      ordinal::clm(y ~ x, scale = ~ offset(o), data = d),
       vcov = "HC0"
     ),
-    "could not be computed for this fit",
+    "The computation of the scores failed: the fitted probabilities",
     class = "spicy_unsupported_vcov"
   )
 })
@@ -337,7 +338,7 @@ test_that("the robust variance of a clm counts its nominal and scale terms", {
   # Without either part, the scores are those of sandwich.
   plain <- ordinal::clm(y ~ x + f, data = d)
   expect_equal(
-    .clm_parts_estfun(plain),
+    .cumulative_estfun(plain),
     unname(sandwich::estfun(plain)),
     tolerance = 1e-10
   )
@@ -421,13 +422,84 @@ test_that("a clm whose scores are not formed here is refused", {
     "the fitted probabilities are not those of its formulas",
     class = "spicy_unsupported_vcov"
   )
-  expect_error(
-    table_regression(
-      ordinal::clm(y ~ x, scale = ~f, data = d, threshold = "symmetric"),
-      vcov = "HC0"
-    ),
-    "only flexible thresholds",
-    class = "spicy_unsupported_vcov"
+  # The parameter of these links is estimated with the coefficients.
+  for (link in c("Aranda-Ordaz", "log-gamma")) {
+    # ordinal warns of its gradient on these data.
+    fit <- suppressWarnings(ordinal::clm(y ~ x, data = d, link = link))
+    expect_true("lambda" %in% colnames(vcov(fit)))
+    for (v in c("HC0", "CR1")) {
+      expect_error(
+        table_regression(fit, vcov = v, cluster = if (v == "CR1") d$id),
+        "This fit supports: classical.",
+        fixed = TRUE,
+        class = "spicy_unsupported_vcov"
+      )
+    }
+    expect_error(
+      .cumulative_estfun(fit),
+      "the link has a parameter of its own",
+      fixed = TRUE
+    )
+  }
+})
+
+test_that("a clm with structured thresholds or a loglog link is robust", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  skip_if_not_installed("numDeriv")
+  d <- hc0_data()
+  y <- as.integer(d$y)
+  i <- seq_along(y)
+  cdf <- list(logit = stats::plogis, loglog = function(q) exp(-exp(-q)))
+  # The three cut-points in the parameters of each structure.
+  cuts <- list(
+    flexible = function(a) a,
+    symmetric = function(a) a[1L] + c(-a[2L], 0, a[2L]),
+    symmetric2 = function(a) c(-a, 0, a),
+    equidistant = function(a) a[1L] + a[2L] * 0:2
+  )
+  for (thr in names(cuts)) {
+    for (link in names(cdf)) {
+      # A weighted fit with an offset, nominal and scale terms, and a plain.
+      for (full in c(FALSE, TRUE)) {
+        d$W <- if (full) d$w else 1
+        d$O <- if (full) d$o else 0
+        args <- list(y ~ x + offset(O), data = d, link = link, threshold = thr)
+        args$weights <- d$W
+        if (full) {
+          args <- c(args, list(nominal = ~o, scale = ~x))
+        }
+        fit <- do.call(ordinal::clm, args)
+        k <- length(fit$alpha) / (1L + full)
+        ll <- function(t) {
+          cut <- outer(rep(1, length(y)), cuts[[thr]](t[seq_len(k)]))
+          sigma <- 1
+          if (full) {
+            cut <- cut + outer(d$o, cuts[[thr]](t[k + seq_len(k)]))
+            sigma <- exp(d$x * t[2L * k + 2L])
+          }
+          eta <- d$x * t[k * (1L + full) + 1L] + d$O
+          u <- cbind(-Inf, (cut - eta) / sigma, Inf)
+          p <- cdf[[link]]
+          d$W * log(p(u[cbind(i, y + 1L)]) - p(u[cbind(i, y)]))
+        }
+        b <- unname(coef(fit))
+        expect_equal(sum(ll(b)), as.numeric(logLik(fit)), tolerance = 1e-10)
+        # The bread is the variance of the fit; the gap is 8e-9 at most.
+        J <- numDeriv::jacobian(ll, b)
+        D <- vcov(fit)
+        expect_hc0(fit, sqrt(diag(D %*% crossprod(J) %*% D)), 1e-3)
+        cr <- sqrt(diag(compute_model_vcov(fit, "CR1", d$id)))
+        ref <- D %*% crossprod(rowsum(J, d$id)) %*% D * 60 / 59
+        expect_lt(max(abs(cr / sqrt(diag(ref)) - 1)), 1e-3)
+      }
+    }
+  }
+  tab <- table_regression(fit, vcov = "HC0")
+  expect_match(
+    attr(tab, "note"),
+    "heteroskedasticity-robust (HC0)",
+    fixed = TRUE
   )
 })
 

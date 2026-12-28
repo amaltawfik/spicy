@@ -26,8 +26,7 @@
 #
 # The random-effect classes (mmblogit) and mclogit() are refused by name
 # before the frame (.inherited_subclass_reason()). A fit with an estimated
-# dispersion is refused here. Robust variances are not offered (registry:
-# classical only), as sandwich has no estimating functions for the class.
+# dispersion is refused here.
 # ---------------------------------------------------------------------------
 
 #' `as_regression_frame()` method for `mblogit` fits (mclogit::mblogit()).
@@ -51,24 +50,26 @@ as_regression_frame.mblogit <- function(
   .refuse_inherited_subclass(fit)
   .spicy_require("mclogit", "An mblogit fit")
   .mblogit_refuse_unsupported(fit)
-  # The orchestrator refuses any other variance through the registry; a
-  # direct frame call gets the same refusal.
-  if (!.is_model_vcov(vcov)) {
-    spicy_abort(
-      c(
-        sprintf("`vcov = \"%s\"` is not available for `mblogit` models.", vcov),
-        "i" = paste0(
-          "`sandwich` has no estimating functions for an mblogit fit. Fit ",
-          "the same model with `nnet::multinom()` for `vcov = \"HC0\"` or ",
-          "`\"CR1\"`."
-        )
-      ),
-      class = "spicy_unsupported_vcov"
-    )
-  }
-
   coefs <- .mblogit_coefs(fit, ci_level = ci_level)
-  coefs <- .attach_ame_to_frame_coefs(coefs, fit, ci_level, show_columns)
+  # HC0 and CR1 from the scores (.mblogit_estfun()), under the names of
+  # coef(); the AME take the same matrix.
+  coefs <- .apply_robust_vcov_to_coefs(
+    coefs,
+    fit,
+    vcov,
+    cluster,
+    ci_level,
+    test = "z",
+    term_keys = sub(": ", "~", coefs$term, fixed = TRUE)
+  )
+  coefs <- .attach_ame_to_frame_coefs(
+    coefs,
+    fit,
+    ci_level,
+    show_columns,
+    vcov_type = vcov,
+    cluster = cluster
+  )
   info <- .mblogit_info(
     fit,
     vcov_kind = vcov,
@@ -77,6 +78,9 @@ as_regression_frame.mblogit <- function(
     ci_method = ci_method,
     model_id = model_id
   )
+  if (!.is_model_vcov(vcov)) {
+    info$vcov_label <- .robust_vcov_label(vcov, cluster_name %||% NA_character_)
+  }
   frame <- new_regression_frame(coefs, info, fit)
   # mblogit() warns "algorithm did not converge" and keeps fit$converged,
   # FALSE when its IWLS reaches `maxit`. The note and the warning of the
@@ -227,6 +231,26 @@ as_regression_frame.mblogit <- function(
     Y <- Y * w
   }
   Y
+}
+
+# The scores of the fit, one row per row of its data, under the names of
+# coef(): (y_ij - n_i p_ij) x_i, y the weighted counts and n_i their sum.
+# fit$D gives the linear predictor of each category, whatever the reference.
+.mblogit_estfun <- function(fit) {
+  X <- stats::model.matrix(fit$terms, fit$model, fit$contrasts)
+  Y <- .mblogit_counts(fit)
+  eta <- X %*% t(fit$D %*% fit$coefmat)
+  if (!is.null(fit$offset)) {
+    if (nrow(fit$offset) != nrow(eta)) {
+      stop("the offset has one row per group of identical rows")
+    }
+    eta <- eta + fit$offset
+  }
+  P <- exp(eta - apply(eta, 1L, max))
+  res <- (Y - rowSums(Y) * P / rowSums(P)) %*% fit$D
+  ef <- do.call(cbind, lapply(seq_len(ncol(X)), function(k) res * X[, k]))
+  colnames(ef) <- names(fit$coefficients)
+  ef
 }
 
 # The info list of an mblogit fit: that of .multinom_info(), from the

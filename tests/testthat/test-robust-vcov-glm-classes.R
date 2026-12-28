@@ -186,7 +186,7 @@ test_that("clm CR1 matches sandwich::vcovCL (thresholds before slopes)", {
 })
 
 # The scores of a clm with a scale (scale = ~) or nominal (nominal = ~,
-# partial-PO) part are formed in .clm_parts_estfun(); their values are checked
+# partial-PO) part are formed in .cumulative_estfun(); their values are checked
 # in test-robust_vcov_hc0.R.
 test_that("a clm with a scale or nominal part takes HC0 and CR1", {
   skip_if_not_installed("ordinal")

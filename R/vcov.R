@@ -332,6 +332,7 @@ hatvalues.spicy_ivreg <- function(model, ...) {
   "ivreg",
   "polr",
   "multinom",
+  "mblogit",
   "betareg",
   "zeroinfl",
   "hurdle",
@@ -366,7 +367,7 @@ hatvalues.spicy_ivreg <- function(model, ...) {
     fit$weights
   } else if (inherits(fit, "glm")) {
     fit$prior.weights
-  } else if (cls %in% c("polr", "clm", "mlogit", "glmmTMB")) {
+  } else if (cls %in% c("polr", "clm", "mblogit", "mlogit", "glmmTMB")) {
     mf <- if (inherits(fit, "glmmTMB")) fit$frame else fit$model
     if (is.data.frame(mf)) {
       w <- mf[["(weights)"]]
@@ -411,7 +412,8 @@ hatvalues.spicy_ivreg <- function(model, ...) {
   if (
     (startsWith(type, "CR") &&
       .reg_vcov_class(fit) %in% .ZERO_WEIGHT_CR_EXACT) ||
-      (identical(type, "HC0") && inherits(fit, c("polr", "multinom")))
+      (identical(type, "HC0") &&
+        inherits(fit, c("polr", "multinom", "mblogit")))
   ) {
     return(invisible(NULL))
   }
@@ -768,7 +770,9 @@ compute_model_vcov <- function(
       # bread counts a weighted polr by the sum of its weights.
       return(tryCatch(
         .dmd_vcov(fit, .score_rows(fit)),
-        error = function(e) .abort_vcov_failed(type, e, "sandwich::estfun()")
+        error = function(e) {
+          .abort_vcov_failed(type, e, "The computation of the scores")
+        }
       ))
     }
     # mgcv fits: spicy supplies the score, the bread and the hat values
@@ -869,13 +873,13 @@ compute_model_vcov <- function(
         .abort_single_cluster(type)
       }
       .refuse_cr_multinom_counts(fit, type)
-      # A polr whose weights do not sum to its rows, or a fit with zero
-      # weights, or a polr or a clm with an offset, or a clm with scale or
-      # nominal terms: the form D M D
-      # (.weighted_cluster_vcov()).
+      # A polr, a clm, an mblogit, a weighted multinom or a fit with zero
+      # weights: the form D M D (.weighted_cluster_vcov()).
       vc_w <- tryCatch(
         .weighted_cluster_vcov(fit, cluster),
-        error = function(e) .abort_vcov_failed(type, e, "sandwich::estfun()")
+        error = function(e) {
+          .abort_vcov_failed(type, e, "The computation of the scores")
+        }
       )
       if (!is.null(vc_w)) {
         return(vc_w)
@@ -1731,13 +1735,13 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
 #     Poisson random-intercept check (2026-08-05).
 #   * coxph: the Lin-Wei sandwich, CR0. rms fits: rms::robcov(), CR0,
 #     which needs the fit's x = TRUE, y = TRUE.
-#   * survreg, tobit, gam / bam, polr, clm, betareg, mlogit, multinom and
-#     the pscl fits: sandwich::vcovCL(), CR1. polr, clm and multinom have HC0
-#     from the same scores. No other HC*: no hat values (pscl, multinom), or
+#   * survreg, tobit, gam / bam, betareg, mlogit, multinom and the pscl
+#     fits: sandwich::vcovCL(), CR1. polr, clm and mblogit: CR1 from scores
+#     formed here. These three and multinom have HC0 from the same scores. No other HC*: no hat values (pscl, multinom), or
 #     a meat vcovHC() mis-scales (mlogit: nobs() counts the
-#     long-format rows, deflating SEs by ~sqrt(J)). A clm with scale or
-#     nominal terms, and a negative-binomial pscl fit, have no complete
-#     estimating functions.
+#     long-format rows, deflating SEs by ~sqrt(J)). A clm whose
+#     link has an estimated parameter, and a negative-binomial pscl fit, have
+#     no complete estimating functions.
 #   * svyglm, svyolr, svycoxph: the design-based variance is the robust
 #     one, and clustering belongs in svydesign(ids = ). clubSandwich has no
 #     vcovCR.svyglm, and vcovCR.glm would ignore the design.
@@ -1954,10 +1958,11 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
 }
 
 
-# A clm with a scale (scale = ~) or nominal (nominal = ~) part, whose scores
-# are .clm_parts_estfun().
-.clm_has_scale_or_nominal <- function(fit) {
-  inherits(fit, "clm") && (!is.null(fit$S.terms) || !is.null(fit$nom.terms))
+# A clm whose link has a parameter of its own, estimated with the
+# coefficients: its scores have no term for it here. The predicate of the clm
+# cell of .REG_VCOV.
+.clm_link_estimated <- function(fit) {
+  fit$link %in% c("Aranda-Ordaz", "log-gamma")
 }
 
 # pscl fits with a negative-binomial part: zeroinfl(dist = "negbin"), and a
@@ -2032,8 +2037,9 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
   )
 }
 
-# The classes whose cluster-robust matrix is sandwich::vcovCL(). spicy calls
-# it with type = "HC0" and cadjust = TRUE: the meat of CR0 scaled by G/(G-1),
+# The classes whose cluster-robust matrix is sandwich::vcovCL(), or that same
+# matrix from scores formed here (.weighted_cluster_vcov()). spicy calls
+# vcovCL() with type = "HC0" and cadjust = TRUE: the meat of CR0 scaled by G/(G-1),
 # G the number of clusters, with no (n-1)/(n-k) factor. That is clubSandwich's
 # CR1 (type = "HC1" would add the factor and give CR1S). vcovCL() has no
 # bias-reduced variant for these classes, so CR1 is the one estimator
@@ -2046,12 +2052,13 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
   "betareg",
   "mlogit",
   "multinom",
+  "mblogit",
   "zeroinfl",
   "hurdle"
 )
 
 # Those that have HC0 too, from the same scores (.score_rows()).
-.SCORE_HC0_CLASSES <- c("polr", "clm", "multinom")
+.SCORE_HC0_CLASSES <- c("polr", "clm", "multinom", "mblogit")
 
 # Why a model fitted by maximum likelihood with several equations or
 # cut-points has no other estimator than HC0 and the plain cluster
@@ -2129,8 +2136,8 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
     )
   } else {
     paste0(
-      "sandwich::vcovCL() computes one cluster-robust estimator for this ",
-      "class: CR1, the CR0 sandwich scaled by G/(G-1)."
+      "This class has one cluster-robust estimator here: CR1, the CR0 ",
+      "sandwich scaled by G/(G-1)."
     )
   }
   spicy_abort(
@@ -2294,7 +2301,11 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
   }
   # nnet::multinom: stats::nobs() has no method (returns NA); estfun()
   # has one row per OBSERVATION, matching fit$fitted.values. A polr or a
-  # clm: nobs() is the sum of its weights, and the clusters go by row.
+  # clm: nobs() is the sum of its weights, and the clusters go by row, as
+  # they do for an mblogit, which has one fitted value per category.
+  if (inherits(fit, "mblogit")) {
+    return(NROW(fit$model))
+  }
   if (inherits(fit, c("multinom", "polr", "clm"))) {
     n <- NROW(fit$fitted.values)
     if (is.finite(n) && n > 0L) return(as.integer(n))
@@ -2384,13 +2395,13 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
 # and M = G/(G-1) times the cross-product of the cluster sums of the
 # scores, each row's score weighted by its weight (sandwich::estfun()).
 # It is the matrix sandwich::vcovCL() forms on an unweighted fit, for a
-# class whose bread is n times its variance, and it counts no rows. Two
+# class whose bread is n times its variance, and it counts no rows. These
 # fits take it:
-#   * a polr whose weights do not sum to its number of rows. MASS counts
-#     such a fit by the sum of its weights (nobs()), and vcovCL() pairs a
-#     bread scaled by that sum with one score per row: on MASS::housing
-#     (72 rows, weights summing to 1681) it gave standard errors of 12.7
-#     to 16.9 where the expanded data give 0.096 to 0.153 (2026-12-09).
+#   * a polr or a clm, whose scores are formed here (.cumulative_estfun()).
+#     MASS counts a weighted polr by the sum of its weights (nobs()), and
+#     vcovCL() pairs a bread scaled by that sum with one score per row: on
+#     MASS::housing (72 rows, weights summing to 1681) it gave standard
+#     errors of 12.7 to 16.9 where the expanded data give 0.096 to 0.153 (2026-12-09).
 #     D M D is the variance of the expanded data, Stata's rule for
 #     frequency weights under vce(cluster): "the same results as
 #     unweighted observations duplicated the appropriate number of times"
@@ -2411,8 +2422,7 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
 #     7.3-20, 2026-12-18). The scores are weighted here
 #     (.multinom_weighted_estfun()), and D M D is the variance of the
 #     expanded data, as for the polr above;
-#   * a polr or a clm with an offset, whose scores are formed here
-#     (.cumulative_offset_estfun()).
+#   * an mblogit, whose scores are .mblogit_estfun().
 # NULL for any other fit, which takes vcovCL().
 .weighted_cluster_vcov <- function(fit, cluster) {
   zw <- .zero_weight_rows(fit)
@@ -2430,24 +2440,14 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
         keep
       ))
     }
-    # The scores are formed here, not by sandwich.
-    own <- .cumulative_has_offset(fit) || .clm_has_scale_or_nominal(fit)
-    if (!inherits(fit, "polr") && !own) {
-      return(NULL)
-    }
-    n_rows <- NROW(fit$fitted.values)
-    n_w <- suppressWarnings(tryCatch(stats::nobs(fit), error = function(e) NA))
-    whole <- !is.finite(n_w) ||
-      n_rows == 0L ||
-      abs(n_w - n_rows) < 1e-8 * n_rows
-    if (whole && !own) {
+    if (!inherits(fit, c("polr", "clm", "mblogit"))) {
       return(NULL)
     }
     keep <- rep.int(TRUE, length(cluster))
   } else {
     if (
       !.reg_vcov_class(fit) %in%
-        c("polr", "multinom", "betareg", "zeroinfl", "hurdle")
+        c("polr", "multinom", "mblogit", "betareg", "zeroinfl", "hurdle")
     ) {
       # The other classes are refused under zero weights before any
       # computation (.refuse_zero_weights_robust()).
@@ -2463,10 +2463,10 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
 .score_rows <- function(fit) {
   if (inherits(fit, "multinom")) {
     .multinom_weighted_estfun(fit)
-  } else if (.clm_has_scale_or_nominal(fit)) {
-    .clm_parts_estfun(fit)
-  } else if (.cumulative_has_offset(fit)) {
-    .cumulative_offset_estfun(fit)
+  } else if (inherits(fit, c("polr", "clm"))) {
+    .cumulative_estfun(fit)
+  } else if (inherits(fit, "mblogit")) {
+    .mblogit_estfun(fit)
   } else {
     sandwich::estfun(fit)
   }
@@ -2491,86 +2491,88 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
   d %*% crossprod(u) %*% d
 }
 
-# The scores of a clm with scale or nominal terms, which sandwich does not
-# form ("not implemented yet", 3.1-2), in the order of vcov(). With
-# u = (cut - eta) / sigma, sigma = exp(S zeta), and a cut-point linear in the
-# nominal terms, dp/du is the density at each end of the category. No column
-# names: the location and the scale can give one name to their terms.
-.clm_parts_estfun <- function(fit) {
-  if (!identical(fit$threshold, "flexible")) {
-    stop("only flexible thresholds have scores here")
-  }
+# The distribution and the density of the latent variable, by link.
+.CUMULATIVE_LINKS <- list(
+  logit = list(p = stats::plogis, d = stats::dlogis),
+  probit = list(p = stats::pnorm, d = stats::dnorm),
+  cauchit = list(p = stats::pcauchy, d = stats::dcauchy),
+  cloglog = list(
+    p = function(q) -expm1(-exp(q)),
+    d = function(q) exp(q - exp(q))
+  ),
+  loglog = list(
+    p = function(q) exp(-exp(-q)),
+    d = function(q) exp(-q - exp(-q))
+  )
+)
+
+# The scores of a polr or a clm, in the order of vcov(). sandwich's own
+# (3.1-3) leave the offset out (the CR1 standard error of a slope was 1.04 to
+# 4.1 times that of the sandwich written by hand, 2026-12-27) and stop on a
+# loglog link, on scale or nominal terms and on structured thresholds. With
+# u = (cut - eta) / sigma, sigma = exp(S zeta), and cuts linear in the nominal
+# terms and in the threshold parameters (the Jacobian fit$tJac), dp/du is the
+# density at each end of the category. No column names: the location and the
+# scale can give one name to their terms.
+.cumulative_estfun <- function(fit) {
+  clm <- inherits(fit, "clm")
   mf <- stats::model.frame(fit)
   mm <- stats::model.matrix(fit)
+  X <- if (clm) {
+    mm$X[, -1L, drop = FALSE]
+  } else {
+    mm[, names(fit$coefficients), drop = FALSE]
+  }
+  one <- matrix(1, nrow(X), 1L)
+  S <- ((if (clm) mm$S) %||% one)[, -1L, drop = FALSE]
+  nom <- (if (clm) mm$NOM) %||% one
+  alpha <- if (clm) fit$alpha else fit$zeta
+  beta <- if (clm) fit$beta else fit$coefficients
+  zeta <- if (clm) fit$zeta
+  jac <- if (clm) fit$tJac else diag(length(alpha))
+  link <- .CUMULATIVE_LINKS[[
+    if (clm) fit$link else sub("logistic", "logit", fit$method)
+  ]]
+  if (is.null(link)) {
+    stop("the link has a parameter of its own, estimated by the fit")
+  }
   zero <- function(b) ifelse(is.na(b), 0, b)
-  X <- mm$X[, -1L, drop = FALSE]
-  S <- (mm$S %||% matrix(1, nrow(X), 1L))[, -1L, drop = FALSE]
-  nom <- mm$NOM %||% matrix(1, nrow(X), 1L)
   y <- as.integer(stats::model.response(mf))
-  sigma <- exp(drop(S %*% zero(as.numeric(fit$zeta))))
-  eta <- drop(X %*% zero(as.numeric(fit$beta))) +
-    (stats::model.offset(mf) %||% 0)
-  k <- length(fit$y.levels) - 1L
-  cuts <- nom %*% matrix(zero(fit$alpha), ncol(nom), k, byrow = TRUE)
-  link <- stats::make.link(fit$link)
-  u <- cbind(-Inf, (cuts - eta) / sigma, Inf)
   i <- seq_along(y)
+  k <- nrow(jac)
+  sigma <- exp(drop(S %*% zero(as.numeric(zeta))))
+  eta <- drop(X %*% zero(as.numeric(beta))) + (stats::model.offset(mf) %||% 0)
+  cuts <- nom %*%
+    matrix(zero(alpha), ncol(nom), ncol(jac), byrow = TRUE) %*%
+    t(jac)
+  u <- cbind(-Inf, (cuts - eta) / sigma, Inf)
   hi <- u[cbind(i, y + 1L)]
   lo <- u[cbind(i, y)]
-  p <- link$linkinv(hi) - link$linkinv(lo)
-  # A part of the predictor not read here (an offset of the scale).
-  if (max(abs(p - fit$fitted.values)) > 1e-6) {
+  p <- link$p(hi) - link$p(lo)
+  # A part of the predictor not read here (an offset of the scale). The
+  # probabilities of a cauchit clm are 3.2e-6 off pcauchy() (ordinal
+  # 2026.7-26).
+  fitted <- if (clm) fit$fitted.values else fit$fitted.values[cbind(i, y)]
+  if (max(abs(p - fitted)) > 1e-5) {
     stop("the fitted probabilities are not those of its formulas")
   }
   w <- (stats::model.weights(mf) %||% 1) / p
-  hi_d <- w * ifelse(y > k, 0, link$mu.eta(hi))
-  lo_d <- w * ifelse(y == 1L, 0, link$mu.eta(lo))
+  hi_d <- w * ifelse(y > k, 0, link$d(hi))
+  lo_d <- w * ifelse(y == 1L, 0, link$d(lo))
   j <- seq_len(k)
   s_cut <- (hi_d * outer(y, j, `==`) - lo_d * outer(y - 1L, j, `==`)) / sigma
-  s_u <- ifelse(y == 1L, 0, lo * lo_d) - ifelse(y > k, 0, hi * hi_d)
-  ef <- cbind(
-    do.call(cbind, lapply(seq_len(ncol(nom)), function(q) s_cut * nom[, q])),
-    (lo_d - hi_d) / sigma * X,
-    s_u * S
+  s_cut <- s_cut %*% jac
+  s_alpha <- do.call(
+    cbind,
+    lapply(seq_len(ncol(nom)), function(q) s_cut * nom[, q])
   )
-  unname(ef[, !is.na(c(fit$alpha, fit$beta, fit$zeta)), drop = FALSE])
-}
-
-# The scores of a polr or a clm with an offset. sandwich's estfun() methods
-# take X beta as the linear predictor and leave the offset out: the scores
-# do not sum to 0, and the CR1 standard error of a slope was 1.04 (cloglog)
-# to 4.1 (probit) times that of the sandwich written by hand (600 rows, 40
-# clusters, an offset uniform on 0 to 3; sandwich 3.1-3, 2026-12-27). Same
-# formulas here, on X beta + offset.
-.cumulative_has_offset <- function(fit) {
-  inherits(fit, c("polr", "clm")) &&
-    !is.null(stats::model.offset(stats::model.frame(fit)))
-}
-
-.cumulative_offset_estfun <- function(fit) {
-  # Its dimnames and column order, and its error for the links and the
-  # thresholds it does not take.
-  ef <- sandwich::estfun(fit)
-  clm <- inherits(fit, "clm")
-  mf <- stats::model.frame(fit)
-  X <- stats::model.matrix(fit)
-  X <- (if (clm) X$X else X)[, -1L, drop = FALSE]
-  zeta <- if (clm) fit$alpha else fit$zeta
-  link <- if (clm) fit$link else sub("logistic", "logit", fit$method)
-  y <- as.integer(stats::model.response(mf))
-  i <- seq_along(y)
-  p <- if (clm) fit$fitted.values else fit$fitted.values[cbind(i, y)]
-  w <- (stats::model.weights(mf) %||% 1) / p
-  beta <- if (clm) fit$beta else fit$coefficients
-  eta <- drop(X %*% as.numeric(beta)) + stats::model.offset(mf)
-  dens <- cbind(0, stats::make.link(link)$mu.eta(outer(-eta, zeta, `+`)), 0)
-  above <- w * dens[cbind(i, y + 1L)]
-  below <- w * dens[cbind(i, y)]
-  j <- seq_along(zeta)
-  s_zeta <- above * outer(y, j, `==`) - below * outer(y - 1L, j, `==`)
-  s_beta <- (below - above) * X
-  ef[] <- if (clm) cbind(s_zeta, s_beta) else cbind(s_beta, s_zeta)
-  ef
+  s_beta <- (lo_d - hi_d) / sigma * X
+  s_u <- ifelse(y == 1L, 0, lo * lo_d) - ifelse(y > k, 0, hi * hi_d)
+  if (!clm) {
+    return(unname(cbind(s_beta, s_alpha)))
+  }
+  ef <- cbind(s_alpha, s_beta, s_u * S)
+  unname(ef[, !is.na(c(alpha, beta, zeta)), drop = FALSE])
 }
 
 # The scores of a multinom, each row weighted by its case weight.
