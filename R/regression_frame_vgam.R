@@ -956,12 +956,7 @@ as_regression_frame.pvgam <- as_regression_frame.vglm
 # goes to the error or the warning of table_regression().
 .vglm_ame_refused <- function(fit, m) {
   s4 <- fit$s4
-  if (.vglm_is_smooth(fit)) {
-    paste0(
-      "the AME of a `vgam()` fit with `sm.os()` or `sm.ps()` terms is not ",
-      "computed. `mgcv::gam()` fits such smooths and has the AME."
-    )
-  } else if (length(s4@control$xij) > 0L) {
+  if (length(s4@control$xij) > 0L) {
     paste0(
       "with `xij`, a predictor is another variable in each linear ",
       "predictor, and the effect of one variable is not defined."
@@ -1059,7 +1054,8 @@ as_regression_frame.pvgam <- as_regression_frame.vglm
   if (is.null(newdata)) {
     eta <- s4@predictors
   } else {
-    # The knots of sm.ns(), the scale of sm.scale(): those of the fit.
+    # The knots of sm.ns() and sm.os(), the scale of sm.scale(): those of
+    # the fit.
     if (length(s4@smart.prediction) > 0L) {
       VGAM::setup.smart("read", smart.prediction = s4@smart.prediction)
       on.exit(VGAM::wrapup.smart())
@@ -1414,8 +1410,9 @@ get_predict.spicy_vglm_ame <- function(model, newdata, type = "response", ...) {
   } else if (is_a("vgam")) {
     c(
       paste0(
-        "`summary()` of a `vgam()` fit with `s()` terms gives no standard ",
-        "error and no test for the parametric coefficients."
+        "VGAM gives the covariance of the linear part of a `vgam()` fit ",
+        "with `s()` terms only, not that of the smooths, and its ",
+        "`summary()` has no standard error and no test for the coefficients."
       ),
       paste0(
         "Use `sm.os()` or `sm.ps()` in place of `s()`: the fit then has ",

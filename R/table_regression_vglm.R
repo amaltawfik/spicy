@@ -130,7 +130,12 @@
 #' `r spicy:::.sec_link("Standard errors, degrees of freedom and intervals")`).
 #' Refused: every other family, whose fitted values are not always a mean or
 #' a probability; a table grouped by linear predictor; a fit with several
-#' responses, `xij` or `form2`; a `vgam()` fit with smooth terms.
+#' responses, `xij` or `form2`.
+#'
+#' The variable of an `sm.os()` or `sm.ps()` term has the average slope of
+#' its curve, on a row of its own under the name of the variable. As for
+#' `mgcv::gam()`, the standard error comes from the posterior covariance of
+#' the coefficients and takes the estimated smoothing parameters as known.
 #'
 #' @section Standard errors, degrees of freedom and intervals:
 #' `r spicy:::.sec_anchor("Standard errors, degrees of freedom and intervals")`
@@ -198,8 +203,9 @@
 #'   \item `df = "residual"`: VGAM counts the residual degrees of freedom
 #'     over the linear predictors, several per observation.
 #'   \item Fits on multiply imputed data.
-#'   \item `vgam()` with `s()` terms, whose `summary()` gives no standard
-#'     error for the parametric coefficients. Use `sm.os()` or `sm.ps()`.
+#'   \item `vgam()` with `s()` terms: VGAM gives the covariance of the linear
+#'     part only, not that of the smooths, and `summary()` has no standard
+#'     error for the coefficients. Use `sm.os()` or `sm.ps()`.
 #'     A `vgam()` fit without a smooth term is the fit `vglm()` gives, and
 #'     a smooth written with the `VGAM::` prefix is not read as one.
 #'   \item `rrvglm()`: its coefficients are products of two estimated

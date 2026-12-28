@@ -460,6 +460,77 @@ test_that("a matrix of category counts weights its rows by their answers", {
   )
 })
 
+# ---- Smooth terms -----------------------------------------------------------
+
+# VGAM::vgam() with one penalized smooth, called `sm` as VGAM reads it.
+va_smooth <- function(response, family, sm = "sm.os", .fam = list()) {
+  sm.os <- VGAM::sm.os
+  sm.ps <- VGAM::sm.ps
+  f <- stats::as.formula(sprintf("%s ~ %s(x) + g", response, sm))
+  VGAM::vgam(f, do.call(getExportedValue("VGAM", family), .fam), data = va_d)
+}
+va_par <- list(parallel = TRUE)
+va_smooths <- list(
+  list("pois", "poissonff"),
+  list("pois", "poissonff", "sm.ps"),
+  list("nb", "negbinomial"),
+  list("ppos", "pospoisson"),
+  list("pnb", "posnegbinomial"),
+  list("cbind(s, f)", "binomialff"),
+  list("cbind(s, f)", "betabinomial"),
+  list("tob", "tobit"),
+  list("o", "propodds"),
+  list("o", "propodds", "sm.ps"),
+  list("o", "cumulative", "sm.os", va_par),
+  list("o", "acat", "sm.os", va_par),
+  list("o", "sratio", "sm.os", va_par),
+  list("o", "cratio", "sm.os", va_par),
+  list("nom", "multinomial")
+)
+
+for (k in va_smooths) {
+  local({
+    k <- k
+    id <- paste(k[[2]], if (length(k) > 2L) k[[3]] else "sm.os")
+    test_that(paste("the AME of a penalized smooth meet the oracle:", id), {
+      skip_if_no_va()
+      fit <- do.call(va_smooth, unname(k))
+      expect_s4_class(fit, "pvgam")
+      w <- if (startsWith(k[[1]], "cbind")) va_d$nt
+      sp <- ame_spicy(fit)
+      va_expect_same(sp, pvgam_ame_oracle(fit, va_d, c("x", "g"), w))
+      # The smooth has a slope to find: not a row of zeros.
+      expect_gt(max(abs(sp$est[startsWith(sp$key, "x|")])), 0.01)
+    })
+  })
+}
+
+test_that("the AME of a smooth has the row of its variable, as in a gam()", {
+  skip_if_no_va("mgcv")
+  fit <- va_smooth("pois", "poissonff", "sm.ps")
+  s <- mgcv::s
+  gam <- mgcv::gam(
+    pois ~ s(x, bs = "ps") + g,
+    poisson,
+    data = va_d,
+    method = "REML"
+  )
+  gam <- marginaleffects::set_modeldata(gam, va_d)
+  a <- ame_spicy(fit)
+  b <- ame_spicy(gam)
+  expect_setequal(a$key, c("x|NA", "gb|NA", "gc|NA"))
+  expect_setequal(b$key, a$key)
+  # The two choose their knots and their penalty each in their own way: the
+  # estimates stay well within the sampling error of each other.
+  i <- match(a$key, b$key)
+  expect_lt(max(abs(a$est - b$est[i]) / b$se[i]), 0.5)
+  for (m in list(fit, gam)) {
+    out <- va_squash(va_text(m, show_columns = c("b", "ame")))
+    expect_match(out, "AME of a continuous predictor: average slope")
+    expect_no_match(out, "transformed predictor", fixed = TRUE)
+  }
+})
+
 # ---- What the AME are taken on ----------------------------------------------
 
 test_that("the `type.fitted` of the family leaves the AME as they are", {
@@ -706,12 +777,12 @@ va_refused <- list(
     fit = function(d) VGAM::vglm(cbind(pois, nb) ~ x, VGAM::poissonff, d),
     says = "The fit has several responses. Fit one model per response."
   ),
-  "smooth terms" = list(
+  "smooth terms of another family" = list(
     fit = function(d) {
       sm.os <- VGAM::sm.os
-      VGAM::vgam(pois ~ sm.os(x) + g, VGAM::poissonff, d)
+      VGAM::vgam(tob ~ sm.os(x) + g, VGAM::uninormal, d)
     },
-    says = c("`mgcv::gam()` fits such smooths and has the AME.")
+    says = "and `uninormal()` is not one of them."
   ),
   xij = list(
     fit = function(d) {

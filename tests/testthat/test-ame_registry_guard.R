@@ -94,8 +94,7 @@ ag_refusal <- c(
   glmmTMB_reml = "error",
   feols_iv = "error",
   plm_iv = "error",
-  vglm = "error",
-  pvgam = "error"
+  vglm = "error"
 )
 
 # The predictors of a fixture when they are not `x` alone.
@@ -114,6 +113,7 @@ ag_terms <- list(
   gam_betar = c("x", "z"),
   clm_nominal = c("x", "z"),
   vglm_ordinal = c("x", paste0("g", letters[2:6])),
+  pvgam = c("x", "z"),
   stanreg = "Days",
   brmsfit = "Days"
 )
@@ -580,7 +580,8 @@ ag_oracles <- list(
   },
   vglm_negbinomial = function(fit, d, v) vglm_ame_oracle(fit, d, ~x, v),
   vglm_betabinomial = function(fit, d, v) vglm_ame_oracle(fit, d, ~x, v),
-  vglm_tobit = function(fit, d, v) vglm_ame_oracle(fit, d, ~x, v)
+  vglm_tobit = function(fit, d, v) vglm_ame_oracle(fit, d, ~x, v),
+  pvgam = function(fit, d, v) pvgam_ame_oracle(fit, d, v)
 )
 
 # The fixtures of a "yes" or "per" cell checked for presence only.

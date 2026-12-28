@@ -107,3 +107,20 @@ vglm_ame_oracle <- function(
     w
   )
 }
+
+# The oracle of a vgam() fit with sm.os() or sm.ps() terms: the predictions
+# of VGAM itself at other coefficients, on the knots of the fit.
+pvgam_ame_oracle <- function(fit, d, vars, w = NULL) {
+  ame_oracle(
+    identity,
+    function(b, nd) {
+      fit@coefficients <- b
+      as.matrix(VGAM::predict(fit, nd, type = "response"))
+    },
+    VGAM::coef(fit),
+    VGAM::vcov(fit),
+    d,
+    vars,
+    w
+  )
+}

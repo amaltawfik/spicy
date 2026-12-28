@@ -15,6 +15,12 @@
 # block rendered from the signature of table_regression().
 # ---------------------------------------------------------------------------
 
+# The AME cell of vglm() and vgam(), which one method reads.
+.REG_AME_VGLM <- paste(
+  "yes (no for a family without the table of its model;",
+  "per category for an ordinal or multinomial one)"
+)
+
 # The registry. One row per supported engine call. Kept internal; exposed
 # through table_regression_models().
 .supported_models_registry <- function() {
@@ -310,7 +316,7 @@
       "Vector generalized linear",
       "vglm",
       "VGAM::vglm()",
-      "yes (no for a family without the table of its model; per category for an ordinal or multinomial one)",
+      .REG_AME_VGLM,
       "OR / IRR / HR (named family); exp(B) for a log or logit predictor",
       paste(
         c(
@@ -325,7 +331,7 @@
       "Vector generalized linear",
       "pvgam",
       "VGAM::vgam()",
-      "no",
+      .REG_AME_VGLM,
       "as for vglm",
       .REG_BLOCK_SMOOTH
     ),
@@ -1341,7 +1347,7 @@
     lrm = z_class,
     Glm = z_class,
     vglm = cell(wald, if_ame("family with the table of its model")),
-    pvgam = cell(wald),
+    pvgam = cell(wald, if_ame("family with the table of its model")),
     stanreg = cell(
       c(beta = "fixed-effects fit"),
       "ame",

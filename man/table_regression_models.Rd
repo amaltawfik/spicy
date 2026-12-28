@@ -124,7 +124,7 @@ in \code{\link[=table_regression]{table_regression()}}.
    Additive \tab \code{gam} \tab \code{mgcv::gam()}, \code{mgcv::bam()} \tab yes \tab OR / IRR (link) \tab Smooth terms \tab classical, CR1 (classical only for an mgcv extended family other than nb) \cr
    Beta regression \tab \code{betareg} \tab \code{betareg::betareg()} \tab yes \tab OR (mean link) \tab Precision (y ~ x | z) \tab classical, CR1 \cr
    Vector generalized linear \tab \code{vglm} \tab \code{VGAM::vglm()} \tab yes (no for a family without the table of its model; per category for an ordinal or multinomial one) \tab OR / IRR / HR (named family); exp(B) for a log or logit predictor \tab Thresholds (ordinal family); Non-proportional effects (effects not parallel); one group of rows per linear predictor \tab classical, HC0, CR0, CR1 \cr
-   Vector generalized linear \tab \code{pvgam} \tab \code{VGAM::vgam()} \tab no \tab as for vglm \tab Smooth terms \tab classical \cr
+   Vector generalized linear \tab \code{pvgam} \tab \code{VGAM::vgam()} \tab yes (no for a family without the table of its model; per category for an ordinal or multinomial one) \tab as for vglm \tab Smooth terms \tab classical \cr
    Nonlinear \tab \code{nls} \tab \code{stats::nls()} \tab no \tab - \tab - \tab classical \cr
    Survey-weighted \tab \code{svyglm} \tab \code{survey::svyglm()} \tab yes (design-based) \tab OR / IRR \tab - \tab classical (design-based) \cr
    Survey-weighted \tab \code{svyolr} \tab \code{survey::svyolr()} \tab per category (design-based) \tab OR (logit) \tab Thresholds \tab classical (design-based) \cr

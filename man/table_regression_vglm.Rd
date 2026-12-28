@@ -68,11 +68,7 @@ the ratio of their model. For every other family, the coefficients of
 the linear predictors on a log or a logit scale are exponentiated
 under the header \code{exp(B)}, the others stay on their scale, and the
 note names them.}
-\item{\code{show_columns}}{Every class of the page takes \code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}. Beyond them:
-\itemize{
-\item \code{vglm}: \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"} (these 4: family with the table of its model).
-\item \code{pvgam}: no other token.
-}
+\item{\code{show_columns}}{Every class of the page takes \code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}. Beyond them: \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"} (these 4: family with the table of its model).
 A \code{df} given as a number fills \code{"df"} where the tests are z tests.}
 \item{\code{show_fit_stats}}{The rows shown by default:
 \itemize{
@@ -92,7 +88,7 @@ See \ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{
 \tabular{llllll}{
    Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
    \code{vglm} \tab \code{VGAM::vglm()} \tab yes (no for a family without the table of its model; per category for an ordinal or multinomial one) \tab OR / IRR / HR (named family); exp(B) for a log or logit predictor \tab Thresholds (ordinal family); Non-proportional effects (effects not parallel); one group of rows per linear predictor \tab classical, HC0, CR0, CR1 \cr
-   \code{pvgam} \tab \code{VGAM::vgam()} \tab no \tab as for vglm \tab Smooth terms \tab classical \cr
+   \code{pvgam} \tab \code{VGAM::vgam()} \tab yes (no for a family without the table of its model; per category for an ordinal or multinomial one) \tab as for vglm \tab Smooth terms \tab classical \cr
 }
 
 
@@ -187,7 +183,12 @@ that of the fit, from the expected information, or the robust one when
 \ifelse{html}{\out{<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>}}{\emph{Standard errors, degrees of freedom and intervals}}).
 Refused: every other family, whose fitted values are not always a mean or
 a probability; a table grouped by linear predictor; a fit with several
-responses, \code{xij} or \code{form2}; a \code{vgam()} fit with smooth terms.
+responses, \code{xij} or \code{form2}.
+
+The variable of an \code{sm.os()} or \code{sm.ps()} term has the average slope of
+its curve, on a row of its own under the name of the variable. As for
+\code{mgcv::gam()}, the standard error comes from the posterior covariance of
+the coefficients and takes the estimated smoothing parameters as known.
 }
 
 \section{Standard errors, degrees of freedom and intervals}{
@@ -261,8 +262,9 @@ inflation factors.
 \item \code{df = "residual"}: VGAM counts the residual degrees of freedom
 over the linear predictors, several per observation.
 \item Fits on multiply imputed data.
-\item \code{vgam()} with \code{s()} terms, whose \code{summary()} gives no standard
-error for the parametric coefficients. Use \code{sm.os()} or \code{sm.ps()}.
+\item \code{vgam()} with \code{s()} terms: VGAM gives the covariance of the linear
+part only, not that of the smooths, and \code{summary()} has no standard
+error for the coefficients. Use \code{sm.os()} or \code{sm.ps()}.
 A \code{vgam()} fit without a smooth term is the fit \code{vglm()} gives, and
 a smooth written with the \verb{VGAM::} prefix is not read as one.
 \item \code{rrvglm()}: its coefficients are products of two estimated

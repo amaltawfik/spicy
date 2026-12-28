@@ -1125,6 +1125,10 @@ test_that("the classes that inherit from vglm are refused by name", {
     VGAM::vgam(pois ~ s(x) + g, VGAM::poissonff, vg_d),
     "Use `sm.os()` or `sm.ps()` in place of `s()`"
   )
+  refused(
+    VGAM::vgam(pois ~ s(x) + g, VGAM::poissonff, vg_d),
+    "of the linear part of a `vgam()` fit with `s()` terms only, not that"
+  )
   # Without a smooth term vgam() reads, prefix included: the vglm() fit.
   for (f in list(pois ~ x + g, pois ~ VGAM::sm.ps(x) + g, pois ~ VGAM::s(x))) {
     fit <- VGAM::vgam(f, VGAM::poissonff, vg_d)

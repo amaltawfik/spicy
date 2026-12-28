@@ -80,17 +80,6 @@
         show_columns = "ame_se": nls
       ----
       error: spicy_invalid_input, spicy_error
-        AME columns are not available for `pvgam`.
-        i The AME of a `vgam()` fit with `sm.os()` or `sm.ps()` terms is not computed. `mgcv::gam()` fits such smooths and has the AME.
-        i Drop the AME token(s) from `show_columns`.
-      Received by 5:
-        show_columns = "ame": pvgam
-        show_columns = "ame_ci": pvgam
-        show_columns = "ame_df": pvgam
-        show_columns = "ame_p": pvgam
-        show_columns = "ame_se": pvgam
-      ----
-      error: spicy_invalid_input, spicy_error
         AME columns are not available for `selection`.
         i No average-marginal-effects backend exists for this class (see ?table_regression_models, column AME).
         i Drop the AME token(s) from `show_columns`.
@@ -1568,11 +1557,12 @@
       error: spicy_invalid_input, spicy_error
         Token `"ame_df"` in `show_columns` has no value for any model in the table: its tests are z tests, which have no degrees of freedom.
         i The column gives the degrees of freedom of the t tests of the AME, those of a model whose coefficients are tested on a t distribution.
-      Received by 28:
+      Received by 29:
         show_columns = "ame_df": bam, betareg, brglm_mean, clm, flac, gam_betar,
             gam_logit, gam_nb, geeglm, glm.nb, glm_logit, glm_poisson,
             glm_probit, glmer, glmmTMB, glmrob, hurdle, lmer, logistf, lrm,
-            mblogit, multinom, polr, rlm, rms_Glm, survreg, tobit, zeroinfl
+            mblogit, multinom, polr, pvgam, rlm, rms_Glm, survreg, tobit,
+            zeroinfl
       ----
       error: spicy_invalid_input, spicy_error
         Token `"ame_df"` in `show_columns` is not available for `mlogit` models.
@@ -4482,6 +4472,7 @@
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not supported for this model class (`pvgam`).
         i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "basic" (with beta): pvgam
       ----
@@ -4771,6 +4762,7 @@
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not supported for this model class (`pvgam`).
         i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "posthoc" (with beta): pvgam
       ----
@@ -5053,6 +5045,7 @@
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "pseudo"` is not supported for this model class (`pvgam`).
         i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "pseudo" (with beta): pvgam
       ----
@@ -5335,6 +5328,7 @@
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not supported for this model class (`pvgam`).
         i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "refit" (with beta): pvgam
       ----
@@ -5624,6 +5618,7 @@
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not supported for this model class (`pvgam`).
         i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "smart" (with beta): pvgam
       ----
