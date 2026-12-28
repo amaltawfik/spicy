@@ -503,10 +503,12 @@ test_that("gls AME columns are populated (registry: AME yes)", {
   # The registry and man/table_regression_models.Rd promise AME for
   # nlme::gls (.gls_info() advertises supports$ame = TRUE):
   # as_regression_frame.gls() attaches the AME rows the way lme does.
+  # The oracle reads the data by name in the workspace first: a name no
+  # object of a session has.
   set.seed(7)
-  d <- data.frame(x1 = rnorm(150), x2 = rnorm(150))
-  d$y <- 1 + 0.5 * d$x1 - 0.2 * d$x2 + rnorm(150)
-  fit <- nlme::gls(y ~ x1 + x2, data = d)
+  gls_ame_data <- data.frame(x1 = rnorm(150), x2 = rnorm(150))
+  gls_ame_data$y <- with(gls_ame_data, 1 + 0.5 * x1 - 0.2 * x2 + rnorm(150))
+  fit <- nlme::gls(y ~ x1 + x2, data = gls_ame_data)
   fr <- as_regression_frame(fit, show_columns = c("b", "ame"))
   expect_true(isTRUE(fr$info$supports$ame))
   a <- fr$coefs[fr$coefs$estimate_type == "ame", , drop = FALSE]

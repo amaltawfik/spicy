@@ -251,9 +251,12 @@ test_that("brglmFit and gls: the VIF of car and of performance", {
   d <- .vc_data()
   br <- glm(bin ~ x + z + g, binomial, d, method = brglm2::brglmFit)
   expect_equal(.vc_at(br), .vc_car(br), tolerance = 1e-8)
+  # performance reads the data of a gls fit by name, in the workspace first:
+  # a name no object of a session has.
+  vif_gls_data <- d
   gls <- nlme::gls(
     y ~ x + z + g,
-    d,
+    vif_gls_data,
     correlation = nlme::corCompSymm(form = ~ 1 | id)
   )
   expect_equal(.vc_at(gls), .vc_performance(gls), tolerance = 1e-8)

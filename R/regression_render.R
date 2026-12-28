@@ -3385,9 +3385,11 @@ resolve_label <- function(term, labels) {
 
 # The `label` attribute of each variable of one fit, named by variable.
 # Read off the model frame first. A variable whose label the model frame
-# lacks is then looked up in the data the fit was given: through
-# `insight::get_data()` when insight is installed, then through the
-# `data` of the fit's call. model.frame() rebuilds a factor from its
+# lacks is then looked up in the data the fit was given: through the
+# `data` of the fit's call, then through `insight::get_data()` when insight
+# is installed. The call first: insight evaluates it in the workspace, where
+# another object can have the name of the data of a fit made inside a
+# function. model.frame() rebuilds a factor from its
 # levels and drops its attributes (coxph, survreg), and some classes keep
 # no model frame a label can be read off (nlme, fixest, geepack). Silent
 # throughout: a variable no source labels keeps its name. `groups`: the
@@ -3414,7 +3416,7 @@ resolve_label <- function(term, labels) {
     found <- character(0)
     wanted <- NULL
   }
-  for (fit_data in list(.reg_insight_data, .reg_call_data)) {
+  for (fit_data in list(.reg_call_data, .reg_insight_data)) {
     dat <- fit_data(fit)
     if (is.null(dat)) {
       next
@@ -3473,12 +3475,12 @@ resolve_label <- function(term, labels) {
   if (.is_design_fit(fit)) {
     return(fit$survey.design$variables)
   }
-  # A sampleSelection fit keeps the environment of its call on the terms
-  # of its equations, a fixest fit beside its call.
+  # A fixest fit keeps the environment of its call beside it, a
+  # sampleSelection fit on the terms of its equations.
   envs <- list(
+    if (inherits(fit, "fixest")) fit$call_env,
     tryCatch(environment(stats::formula(fit)), error = function(e) NULL),
-    if (inherits(fit, "selection")) environment(fit$termsS),
-    if (inherits(fit, "fixest")) fit$call_env
+    if (inherits(fit, "selection")) environment(fit$termsS)
   )
   for (env in Filter(is.environment, envs)) {
     dat <- tryCatch(

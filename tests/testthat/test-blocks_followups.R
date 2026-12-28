@@ -1335,6 +1335,48 @@ test_that("the clusters of a fixest fit take their labels", {
   expect_match(note(~ id^g, labels = TRUE), "by Person^Group.", fixed = TRUE)
 })
 
+test_that("the labels are those of the data of the fit, not of a namesake", {
+  skip_on_cran()
+  skip_if_not_installed("fixest")
+  skip_if_not_installed("nlme")
+  nm <- "fu_labels_shadow"
+  skip_if(exists(nm, envir = globalenv(), inherits = FALSE))
+  d <- fu_blocks_data()
+  d$id <- rep(1:40, each = 10L)
+  d$z <- d$z + sin(d$id)
+  attr(d$x, "label") <- "Exposure"
+  attr(d$id, "label") <- "Person"
+  other <- d
+  attr(other$x, "label") <- "Wrong"
+  attr(other$id, "label") <- "Wrong"
+  assign(nm, other, envir = globalenv())
+  withr::defer(rm(list = nm, envir = globalenv()))
+  inside <- function(fu_labels_shadow, kind) {
+    switch(
+      kind,
+      feols = fixest::feols(
+        z ~ x | h,
+        fu_labels_shadow,
+        cluster = ~id,
+        notes = FALSE
+      ),
+      gls = nlme::gls(z ~ x, fu_labels_shadow),
+      lme = nlme::lme(z ~ x, fu_labels_shadow, random = ~ 1 | id)
+    )
+  }
+  for (kind in c("feols", "gls", "lme")) {
+    out <- paste(
+      capture.output(print(table_regression(inside(d, kind), labels = TRUE))),
+      collapse = " "
+    )
+    expect_match(out, "Exposure", fixed = TRUE, label = kind)
+    expect_no_match(out, "Wrong", fixed = TRUE, label = kind)
+    if (kind != "gls") {
+      expect_match(out, "Person", fixed = TRUE, label = kind)
+    }
+  }
+})
+
 test_that("the notes of a repeated-measures or design-based fit take labels", {
   skip_on_cran()
   d <- fu_blocks_data()
