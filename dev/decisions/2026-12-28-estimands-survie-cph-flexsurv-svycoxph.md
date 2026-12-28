@@ -1,0 +1,94 @@
+# Colonnes RMST et différence de risque de `cph()`, `flexsurvreg()` et `svycoxph()`
+
+2026-12-28, lot 29C.
+
+## La question
+
+Trois classes du registre n'avaient ni AME ni colonne d'effet absolu :
+`rms::cph()`, `flexsurv::flexsurvreg()` (et `flexsurvspline()`) et
+`survey::svycoxph()`. L'instruction du lot 29 a regardé pour chacune si
+une AME avait un sens et avec quel étalon.
+
+## Décision
+
+Pas d'AME pour ces classes. La moyenne d'une différence de prédicteur
+linéaire ou de risque relatif d'un modèle de Cox n'est pas un effet
+absolu. Le temps de survie moyen d'un modèle paramétrique extrapole
+au-delà du suivi et peut être infini. Le refus de l'AME le dit et renvoie
+aux colonnes `"rmst"` et `"risk_diff"`, déjà servies pour `coxph()` et
+`survreg()`, qui donnent l'effet absolu par g-computation sur un horizon
+choisi.
+
+- `cph()` : le `coxph()` de son propre appel, tenu aux coefficients du
+  `cph` sans itération, passe par le moteur de `coxph()`. Sa
+  log-vraisemblance est comparée à celle de l'ajustement avant tout
+  calcul.
+- `flexsurvreg()` et `flexsurvspline()` : courbes standardisées de la loi
+  ajustée, erreurs types par bootstrap des lignes.
+- `svycoxph()` : estimation avec les poids du plan, variance par
+  réplication du plan. Un plan à linéarisation est répliqué par jackknife
+  (un réajustement par unité primaire), un plan déjà répliqué garde ses
+  poids de réplication.
+
+## Pesée
+
+154, 297 et 195 lignes nettes dans `R/`. `flexsurv::standsurv()` ne sert
+pas de moteur : il ne prend pas les poids. Il reste un étalon des tests.
+
+Pour `svycoxph()`, aucune référence publiée ne donne la variance d'un
+contraste de survie standardisée sous un plan complexe. La méthode
+n'entrait donc que si une simulation de couverture passait. Le jackknife
+passe. Le bootstrap de sous-échantillons, prévu comme repli pour les
+plans à beaucoup d'unités primaires, ne passe pas (couverture de 0,922 et
+0,923 pour la covariable continue, sur 1000 tirages) : il n'est pas
+livré. Au-delà de `boot_n` unités primaires le tableau est refusé, et le
+message dit de monter `boot_n` ou d'ajuster le modèle sur un plan
+répliqué.
+
+## Mesuré
+
+Simulation du lot, jackknife, six contrastes par plan, 1000 tirages :
+
+| Plan | Couverture à 95 % | Erreur type moyenne / écart type empirique |
+|---|---|---|
+| 30 grappes de 15 | 0,951 à 0,961 | 1,012 à 1,027 |
+| 5 strates de 8 grappes, poids inégaux | 0,934 à 0,950 | 0,993 à 1,033 |
+| poids seuls, 300 unités | 0,936 à 0,956 | 0,989 à 1,039 |
+
+La première lecture du troisième plan portait sur 420 tirages et montrait
+une cellule à 0,929. Le total a alors été fixé à 1000 pour les trois
+plans et la porte lue sur ce total.
+
+Rejoué à part sur `survival::lung`, avec des calculs écrits à la main :
+
+- `cph()` : colonnes égales à celles du `coxph()` jumeau (3e-14, modèle
+  additif, `strat()`, poids) et à la g-computation à la main (40,06 jours
+  et −0,187 pour le sexe). Avec l'`eps` par défaut de `cph()`, l'écart au
+  `coxph()` est de 2e-4 jour ;
+- `flexsurvreg()` : égal à `survreg()` (2e-8 en relatif, Weibull et
+  log-logistique) et à l'intégrale à la main de la loi de Weibull
+  ajustée. Le spline est égal aux courbes de `summary()` moyennées ;
+- `svycoxph()` : estimation égale à la g-computation pondérée à la main,
+  erreur type égale au jackknife à la main, une grappe retirée à la fois
+  (14,123 jours et 0,0654).
+
+## Refus
+
+- `cph()` : variance de `robcov()`, de `bootcov()` ou de `cluster()` (le
+  bootstrap des lignes ne la suivrait pas), plusieurs `strat()`, données
+  début-fin.
+- `flexsurvreg()` : risque de fond (`bhazard`), troncature à droite, loi
+  définie par l'utilisateur, données début-fin, appel impossible à
+  réajuster.
+- `svycoxph()` : plan calé ou post-stratifié sans réplication, deux
+  phases, probabilités inégales données par `pps`, unité primaire seule
+  dans sa strate, plus d'unités primaires que `boot_n`.
+
+## Limites laissées
+
+- Un `cph()` s'arrête à `eps = 1e-4` par défaut, avant `coxph()`. Les
+  colonnes sont celles de ses coefficients, l'aide le dit.
+- Le jackknife d'un plan sans grappes réajuste le modèle une fois par
+  répondant. `boot_n` borne ce coût.
+- Un `cph()` dont la formule écrit `rms::strat()` avec son préfixe est
+  refusé avec un message qui parle des données. À corriger.

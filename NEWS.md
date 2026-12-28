@@ -755,6 +755,10 @@ output may still change.
   models: the likelihood-ratio test of each term, or its Wald test under
   a robust variance or `partial_type = "III"`.
 
+* The `"rmst"` and `"risk_diff"` columns cover `cph()`, `flexsurvreg()`,
+  `flexsurvspline()`, and `svycoxph()` models. A survey Cox model takes
+  their standard errors from the replicate weights of its design.
+
 * Under a robust `vcov`, `"partial_f"` is the Wald F of that variance,
   on the degrees of freedom of the coefficient tests. Under `"CR0"` to
   `"CR3"` without `df`, it is the approximate Hotelling T² test (HTZ)
@@ -1722,6 +1726,13 @@ output may still change.
 * The RMST and risk-difference columns work for a `coxph()` or
   `survreg()` model fitted with `subset =`, or that dropped rows for a
   missing `cluster()` variable. They were refused.
+
+* The RMST and risk-difference columns of a `coxph()` model with an
+  interaction no longer warn that "the model contains interactions".
+
+* A `flexsurvreg()` model fitted inside a function, with its formula
+  held in a variable, gets its table. It stopped with "object not
+  found".
 
 * A `polr()` model with frequency weights gets the cluster-robust
   variance of the expanded data, one row per observation, where the
