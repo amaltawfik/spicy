@@ -122,3 +122,86 @@ Restes pour le lot suivant : un prédicteur `Date` ou `difftime` d'un
 `I(x - k)`, l'ordre des lignes d'AME de `y ~ x:g + x:lg` entre `"HC3"`
 et `"CR2"`, le message de glmmTMB répété à chaque prédiction d'un
 ajustement à colonne aliasée.
+
+## Suite du 2026-12-28 (lot 26e)
+
+Les quatre restes du lot 26d sont traités.
+
+### AME d'une date, d'une date-heure, d'un `difftime`
+
+marginaleffects ne calcule aucune pente pour ces classes et fait échouer
+toutes les AME du modèle. La 0.14.1 laissait la colonne vide avec le
+message brut de marginaleffects, et sous `"CR2"` perdait la ligne sans
+message (vérifié sur son arbre).
+
+Méthode : le même ajustement lu sur le nombre de la variable (jours pour
+une date, secondes pour une date-heure, unité propre d'un `difftime`),
+passé à marginaleffects par `set_modeldata()`. Il n'est retenu que si ses
+prédictions sont celles de l'ajustement. L'aide dit l'unité. Un `lm()`
+passe par les contrastes du package et ne dépend pas de marginaleffects.
+
+Rejoué par moi : `lm()` en classique, HC3 et CR2, `glm()` binomial en
+classique, HC3 et CR1. Estimations, erreurs types et degrés de liberté
+égaux à ceux du modèle ajusté sur `as.numeric()`, écart 0. Pour le
+`glm()`, l'AME écrite à la main (moyenne de β p (1 − p)) redonne la
+table.
+
+`set_modeldata()` date de marginaleffects 1.0.0 et le plancher déclaré
+est 0.29.0. Sous une version plus ancienne, et quand le modèle ne prédit
+pas pareil sur le nombre (`cut(date, "year")` dans la formule), la
+colonne reste vide avec la raison et la marche à suivre :
+
+> marginaleffects computes no slope for `when`, of class `Date`. Put it
+> in the data as a number (`as.numeric()`) or as a factor, and refit the
+> model.
+
+Le plancher n'est pas relevé : rien n'y oblige, et ce serait une
+décision d'Amal.
+
+Non retenu : un repli qui garde les AME des autres prédicteurs quand la
+date ne se lit pas comme un nombre. Il coûte environ 40 lignes et touche
+les deux enveloppes qui taisent les avertissements de marginaleffects
+pour toutes les classes. Le réajustement que le message demande donne la
+table complète, AME de la variable découpée comprises, là où le repli
+n'en donnerait qu'une partie.
+
+### Nom et ordre des lignes d'AME
+
+- L'AME de `x` dans `y ~ I(x - k)` est sur la ligne de son coefficient,
+  `I(x - k)`, sous toute variance. La constante `k` ne compte plus comme
+  une variable du terme.
+- Les variables sans coefficient propre (`a` et `b` dans
+  `y ~ b:g + a:g`) suivaient l'ordre alphabétique de marginaleffects en
+  classique et en HC3, et l'ordre de la formule sous CR2. Elles suivent
+  l'ordre de la formule partout. Changement visible par rapport à la
+  0.14.1, dit dans NEWS.
+
+### glmmTMB à coefficient aliasé
+
+- La table ne répète plus le message « dropping columns from
+  rank-deficient conditional model » que glmmTMB émet à chaque matrice
+  qu'il reconstruit (deux fois par table en 0.14.1, jusqu'à quatre sur
+  la branche). Le message de l'ajustement et l'avertissement de la table
+  restent.
+- `.glmmTMB_sandwich()` appelle d'abord `glmmTMB::sandwich()` et ne forme
+  le produit que si cet appel échoue. La version de développement de
+  glmmTMB corrige l'échec. Elle n'a pas été exécutée ici : son
+  installation dans une bibliothèque privée a été refusée par le contrôle
+  des permissions de la session. Son code a été lu (la matrice rendue ne
+  porte que les paramètres estimés), et un faux `sandwich()` de cette
+  forme redonne notre matrice. Non vérifié : un ajustement à paramètres
+  fixés par `map`.
+
+### Pesée
+
+83 lignes nettes dans `R/`, dont 48 pour les dates (seuil de 30 dépassé :
+18 lignes pour le message qui nomme la variable, demandé à la relecture).
+
+### Restes
+
+- Le repli décrit plus haut, non retenu.
+- À surveiller : la version de développement de glmmTMB change `vcov()`
+  quand la matrice contient des NA (lu dans son NEWS).
+- Candidat amont, brouillon écrit et non posté : `predict(newdata = ,
+  re.form = NA)` de glmmTMB rend NA quand l'offset porte une constante
+  absente de `newdata`.
