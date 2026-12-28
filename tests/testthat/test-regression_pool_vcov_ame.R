@@ -248,6 +248,50 @@ test_that("the AME of the outcome levels are pooled one by one", {
   expect_equal(sort(rows$std.error), sort(ref$std.error), tolerance = 1e-4)
 })
 
+test_that("mblogit fits are pooled as multinom fits, robust variance too", {
+  skip_pool("marginaleffects", "nnet", "mclogit", "sandwich")
+  skip_if_not_installed("sandwich", "3.1-2")
+  sets <- pool_sets(3L)
+  mb <- pool_fits(pool_calls()$mblogit, sets)
+  mn <- pool_fits(
+    quote(nnet::multinom(
+      o ~ x + g,
+      trace = FALSE,
+      reltol = 1e-14,
+      maxit = 1000,
+      Hess = TRUE
+    )),
+    sets
+  )
+  se <- list()
+  for (v in c("classical", "HC0", "CR1")) {
+    tab <- function(fits) {
+      table_regression(
+        fits,
+        vcov = v,
+        cluster = if (v == "CR1") sets[[1L]]$id,
+        show_columns = c("b", "se", "ame", "ame_se")
+      )
+    }
+    a <- tab(mb)
+    b <- tab(mn)
+    expect_identical(attr(a, "note"), attr(b, "note"))
+    ta <- as.data.frame(broom::tidy(a))
+    tb <- as.data.frame(broom::tidy(b))
+    expect_identical(ta$term, tb$term)
+    for (type in c("B", "ame")) {
+      on <- ta$estimate_type == type & !is.na(ta$estimate)
+      expect_gte(sum(on), 8L)
+      # Two optimizers, 1e-5 apart on the standard errors of the AME.
+      expect_equal(ta$estimate[on], tb$estimate[on], tolerance = 1e-3)
+      expect_lt(max(abs(ta$std.error[on] / tb$std.error[on] - 1)), 3e-3)
+    }
+    se[[v]] <- ta$std.error[!is.na(ta$std.error)]
+  }
+  expect_gt(max(abs(se$HC0 / se$classical - 1)), 0.01)
+  expect_gt(max(abs(se$CR1 / se$HC0 - 1)), 0.01)
+})
+
 test_that("the AME of a transformed predictor are pooled, on the row of its term", {
   skip_pool("marginaleffects")
   # with() leaves no `data` in the call of the fits: x cannot be read back

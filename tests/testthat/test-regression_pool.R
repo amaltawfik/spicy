@@ -3,15 +3,24 @@
 
 skip_pool <- function() {
   skip_on_cran()
-  for (p in c("mice", "broom", "MASS", "ordinal", "nnet", "survival")) {
+  for (p in c(
+    "mice",
+    "broom",
+    "MASS",
+    "ordinal",
+    "nnet",
+    "survival",
+    "mclogit"
+  )) {
     skip_if_not_installed(p)
   }
 }
 
 # The rows of mice::pool(), under the names of tidy().
 mice_rows <- function(fit) {
-  p <- mice::pool(fit)$pooled
-  p$term <- as.character(p$term)
+  # broom warns, once per session, that it reads an mblogit as an lm.
+  p <- suppressWarnings(mice::pool(fit)$pooled)
+  p$term <- sub("~", ": ", as.character(p$term), fixed = TRUE)
   if (!is.null(p$y.level)) {
     p$term <- paste0(p$y.level, ": ", p$term)
   }
@@ -27,10 +36,11 @@ test_that("every pooled class matches mice::pool()", {
     ref <- mice_rows(fit)
     # The complete-data df mice takes for every class are the residual df,
     # those of a Cox model its events less its coefficients; spicy tests
-    # some classes on the normal distribution, `df` sets the df of mice.
+    # some classes on the normal distribution, `df` sets the df of mice. An
+    # mblogit takes them as a number.
     got <- pool_rows(table_regression(
       fit,
-      df = if (cl == "coxph") ref$dfcom[1L] else "residual"
+      df = if (cl %in% c("coxph", "mblogit")) ref$dfcom[1L] else "residual"
     ))
     ref <- ref[match(got$term, ref$term), ]
     expect_equal(got$estimate, ref$estimate, tolerance = 1e-10, info = cl)

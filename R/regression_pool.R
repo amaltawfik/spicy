@@ -1119,7 +1119,10 @@
   )
   supports <- first$supports
   # No term test for a multinomial model, pooled or not.
-  supports$partial_effect_size <- !inherits(fits[[1L]], "multinom")
+  supports$partial_effect_size <- !inherits(
+    fits[[1L]],
+    c("multinom", "mblogit")
+  )
   list(
     class = first$class,
     family = fam,

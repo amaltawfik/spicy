@@ -1008,7 +1008,8 @@ beside other models in a list. For any other list of fits, one per data
 set, use \code{mice::as.mira()}. The result of \code{mice::pool()} is refused, as
 it no longer holds the fits. The classes pooled are \code{lm}, \code{glm},
 \code{MASS::glm.nb}, \code{MASS::polr}, \code{ordinal::clm}, \code{nnet::multinom},
-\code{survival::coxph}, \code{lme4::lmer}, \code{lmerTest::lmer} and \code{lme4::glmer}.
+\code{mclogit::mblogit}, \code{survival::coxph}, \code{lme4::lmer}, \code{lmerTest::lmer} and
+\code{lme4::glmer}.
 Another class is refused.
 
 The coefficients, the cut-points, the non-proportional and scale effects
@@ -1026,8 +1027,8 @@ of the ordinary table of the same model: infinite where that table
 tests on z, which gives the df of Rubin (1987). \code{mice::pool()} starts
 from the residual df for every class: \code{df = "residual"} gives its
 results, but for a \code{clm} with a predictor both in its formula and in
-\verb{scale =}, whose two effects \code{mice::pool()} averages as one. Two classes
-need them as a number: a \code{coxph}, for which they are
+\verb{scale =}, whose two effects \code{mice::pool()} averages as one. Three classes
+need them as a number: an \code{mblogit}, a \code{coxph}, for which they are
 the events less the coefficients, and a mixed model, from which it also
 subtracts the variance parameters. \code{exponentiate = TRUE} applies to the
 pooled coefficient and its interval.

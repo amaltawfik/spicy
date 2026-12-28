@@ -90,7 +90,8 @@
 #' set, use `mice::as.mira()`. The result of `mice::pool()` is refused, as
 #' it no longer holds the fits. The classes pooled are `lm`, `glm`,
 #' `MASS::glm.nb`, `MASS::polr`, `ordinal::clm`, `nnet::multinom`,
-#' `survival::coxph`, `lme4::lmer`, `lmerTest::lmer` and `lme4::glmer`.
+#' `mclogit::mblogit`, `survival::coxph`, `lme4::lmer`, `lmerTest::lmer` and
+#' `lme4::glmer`.
 #' Another class is refused.
 #'
 #' The coefficients, the cut-points, the non-proportional and scale effects
@@ -108,8 +109,8 @@
 #' tests on z, which gives the df of Rubin (1987). `mice::pool()` starts
 #' from the residual df for every class: `df = "residual"` gives its
 #' results, but for a `clm` with a predictor both in its formula and in
-#' `scale =`, whose two effects `mice::pool()` averages as one. Two classes
-#' need them as a number: a `coxph`, for which they are
+#' `scale =`, whose two effects `mice::pool()` averages as one. Three classes
+#' need them as a number: an `mblogit`, a `coxph`, for which they are
 #' the events less the coefficients, and a mixed model, from which it also
 #' subtracts the variance parameters. `exponentiate = TRUE` applies to the
 #' pooled coefficient and its interval.

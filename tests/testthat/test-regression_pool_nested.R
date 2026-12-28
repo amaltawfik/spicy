@@ -103,6 +103,12 @@ test_that("the change test of the other classes is their pooled Wald test", {
     drop(est %*% solve(V, est)) / (4 * (1 + r)),
     tolerance = 1e-8
   )
+  # The same model by mblogit(): another optimizer.
+  skip_if_not_installed("mclogit")
+  small <- quote(mclogit::mblogit(o ~ x, trace = FALSE))
+  mb <- change(pool_fits(small, sets), pool_fits(calls$mblogit, sets))
+  expect_equal(mb$wald.df1.change, 4)
+  expect_equal(mb$wald.F.change, got$wald.F.change, tolerance = 1e-3)
 })
 
 test_that("data sets that agree give the ordinary change test", {

@@ -45,6 +45,7 @@ pool_calls <- function() {
     polr = quote(MASS::polr(o ~ x + g, Hess = TRUE)),
     clm = quote(ordinal::clm(o ~ x + g)),
     multinom = quote(nnet::multinom(o ~ x + g, trace = FALSE, reltol = 1e-12)),
+    mblogit = quote(mclogit::mblogit(o ~ x + g, trace = FALSE)),
     coxph = quote(survival::coxph(survival::Surv(time, event) ~ x + g))
   )
 }

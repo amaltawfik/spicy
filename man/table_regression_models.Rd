@@ -73,7 +73,7 @@ in \code{\link[=table_regression]{table_regression()}}.
 
 A model fitted on multiply imputed data (\code{with()} of mice or mitml) is
 pooled when its fits are of one of these classes:
-\code{lm}, \code{glm}, \code{negbin}, \code{polr}, \code{clm}, \code{multinom}, \code{coxph}, \code{lmerMod}, \code{lmerModLmerTest}, \code{glmerMod}. See
+\code{lm}, \code{glm}, \code{negbin}, \code{polr}, \code{clm}, \code{multinom}, \code{mblogit}, \code{coxph}, \code{lmerMod}, \code{lmerModLmerTest}, \code{glmerMod}. See
 \ifelse{html}{\out{<a href="table_regression.html#sec-models-fitted-on-imputed-data">Models fitted on imputed data</a>}}{\emph{Models fitted on imputed data}}
 in \code{\link[=table_regression]{table_regression()}}.
 }

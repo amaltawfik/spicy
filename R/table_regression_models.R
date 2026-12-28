@@ -432,6 +432,7 @@
   "polr",
   "clm",
   "multinom",
+  "mblogit",
   "coxph",
   "lmerMod",
   "lmerModLmerTest",
