@@ -876,7 +876,8 @@
 #' (under weights, the weighted one that `standardized` uses). `"unit"` and
 #' `"sd"` are the uncentered unit and standard-deviation changes of Long and
 #' Freese (2014), averaged over the observations as in Mize, Doan and Long
-#' (2019).
+#' (2019). A date counts in days, a date-time in seconds and a `difftime`
+#' in its own unit.
 #'
 #' The step is taken on the variable as it is in the data, before any
 #' transformation the formula applies (`log(x)`, `poly(x, 2)`). For the

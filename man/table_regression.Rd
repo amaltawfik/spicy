@@ -1851,7 +1851,8 @@ deviation of \code{"sd"} is that of the predictor in the estimation sample
 (under weights, the weighted one that \code{standardized} uses). \code{"unit"} and
 \code{"sd"} are the uncentered unit and standard-deviation changes of Long and
 Freese (2014), averaged over the observations as in Mize, Doan and Long
-(2019).
+(2019). A date counts in days, a date-time in seconds and a \code{difftime}
+in its own unit.
 
 The step is taken on the variable as it is in the data, before any
 transformation the formula applies (\code{log(x)}, \code{poly(x, 2)}). For the
