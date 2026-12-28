@@ -1435,6 +1435,10 @@ output may still change.
   gets a warning: `robcov()` builds its sandwich on the robust variance
   of that term.
 
+* A `cph()`, `ols()`, or `lrm()` model whose `cluster()` term rms does
+  not read as clusters gets a warning: `cph()` takes `rms::cluster()`
+  for a covariate, and `ols()` and `lrm()` leave the term out.
+
 * An `ols()`, `gls()`, or `rq()` model whose response is a factor gets
   a warning: it was fitted on the integer codes of the levels. So do
   the `lmrob()` and `mmrm()` models, and a Gaussian `glmmTMB()` model
@@ -1703,6 +1707,10 @@ output may still change.
   `contr.poly()`. An `nls()` model fitted with `algorithm = "plinear"`,
   whose linear parameter is named `.lin`, got the note.
 
+* The variable labels of a `gls()` or `lme()` model fitted inside a
+  function come from its own data. A data frame of the same name in the
+  workspace gave its labels.
+
 * A cluster-robust `vcov` for a `coxph()` model with `tt()` terms is
   refused with its cause and its remedy. It stopped on "subscript out
   of bounds".
@@ -1767,6 +1775,17 @@ output may still change.
 * The RMST and risk-difference columns have their own reference row.
   An ordered factor, or a factor under `contr.sum()`, had none, and the
   reference row of the other factors was blank under these columns.
+
+* The RMST and risk-difference columns work for a `coxph()` model with
+  an interaction whose main effect is absent (`y ~ age + age:sex`).
+  They stopped with an error of survival. A `survreg()` model gets the
+  row of the variable found only in the interaction.
+
+* A `coxph()` model with a `strata()` or `cluster()` term and a factor
+  that carries its own contrasts, such as `contr.sum()`, gets the RMST
+  and risk-difference columns and the cluster-robust standard errors of
+  its own coding. They were computed under another coding, with a
+  "contrasts dropped from factor" warning at each replicate.
 
 * A `svyglm()` model whose design leaves no residual degrees of freedom
   is refused with the reason. It stopped with an internal error.

@@ -125,3 +125,28 @@ avait pas, et la case des autres facteurs restait vide.
 Plan de sondage sans degré de liberté résiduel. Un `svyglm` ou un
 `svrepcoxph` qui a autant de coefficients que le plan a de degrés de
 liberté est refusé avec la raison. L'erreur était interne.
+
+Trois points de plus, vus en passant par la reprise.
+
+Interaction sans effet principal. `survfit()` refuse
+`coxph(~ age + age:sex)`, alors que la g-computation y est définie : on
+prédit avec `sex` fixé à chaque niveau. Les colonnes sortent maintenant.
+Sur `lung` à 365 jours, f contre m : 37,9352 jours et -0,1801 de risque,
+égaux à un calcul à la main (risque de base d'Efron écrit sans
+survival). Un `survreg()` reçoit la ligne de la variable, absente en
+0.14.1 (38,7106 et -0,1788, égaux à l'intégrale faite à la main).
+
+Contrastes portés par le facteur. Dans survival 3.8.13,
+`model.matrix.coxph()` passe `constrasts.arg` à `model.matrix()` quand
+le modèle a un terme `strata()` ou `cluster()` : les contrastes du
+facteur sont perdus, avec l'avertissement « contrasts dropped from
+factor ». La 0.14.1 affichait alors des chiffres d'un autre codage :
+pour un Cox stratifié à facteur `contr.sum()`, -26,96 et -75,04 jours
+là où le codage de traitement donne -24,30 et -69,27, et sous
+`vcov = "CR0"` 0,145 et 0,109 là où `coxph(cluster = )` donne 0,118 et
+0,117. Le tableau garde maintenant le codage de l'ajustement.
+
+`cluster()` dans un modèle rms. `cph()` prend `rms::cluster(g)` pour
+une covariable, `ols()` et `lrm()` écartent `cluster(g)` sans le dire.
+Dans les trois cas la variance n'est pas groupée, et le tableau
+avertit.
