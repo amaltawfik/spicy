@@ -1263,6 +1263,13 @@ as_regression_frame.gls <- function(
     eval(form[[2L]], rows, environment(form)),
     error = function(e) NULL
   )
+  # gls() has no residuals of a factor, and keeps its contrasts, of which
+  # predict() warns: the predictions alone decide.
+  coded <- is.factor(y) && all(is.na(y_fit))
+  if (coded) {
+    y <- y_fit <- as.numeric(y)
+    fit$contrasts[[deparse1(form[[2L]])]] <- NULL
+  }
   if (
     !(is.numeric(y) || is.logical(y)) ||
       !isTRUE(all.equal(
@@ -1287,7 +1294,7 @@ as_regression_frame.gls <- function(
   # and their response already match the fit. A variable that is gone is
   # data that changed.
   if (is.null(pred)) {
-    return(all(all.vars(form) %in% names(rows)))
+    return(!coded && all(all.vars(form) %in% names(rows)))
   }
   isTRUE(all.equal(
     as.numeric(pred),
