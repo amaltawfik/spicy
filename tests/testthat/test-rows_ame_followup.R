@@ -622,12 +622,13 @@ test_that("a model fitted on vectors of the workspace, without `data`, has its A
       expect_length(got, 2L)
       expect_equal(got, ame(eval(with_data, ws)), tolerance = 1e-6)
     }
-    # A constant of the formula is no column of the data.
+    # A constant of the formula is no column of the data: the AME is on the
+    # row of the coefficient.
     expect_no_warning(
       got <- ame(eval(quote(lm(raf_y ~ I(raf_x - raf_m) + raf_z)), ws))
     )
     expect_equal(
-      got[["raf_x"]],
+      got[["I(raf_x - raf_m)"]],
       coef(lm(raf_y ~ raf_x + raf_z, data = dd))[["raf_x"]],
       tolerance = 1e-6
     )
