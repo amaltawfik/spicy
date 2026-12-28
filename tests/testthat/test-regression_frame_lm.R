@@ -732,9 +732,7 @@ test_that("an ols or a gls of a factor warns that it is fitted on the codes", {
     }
     skip_if_not_installed("nlme")
     fit <- suppressWarnings(eval(bquote(nlme::gls(.(form), data = d))))
-    # gls() keeps no residuals of a factor: its rows cannot be checked.
-    expect_warning(td <- expect_codes_warned(fit, "gls"), "cannot be found")
-    expect_equal(td$estimate, ref)
+    expect_equal(expect_codes_warned(fit, "gls")$estimate, ref)
   }
 })
 
@@ -745,8 +743,7 @@ test_that("an rq of a factor warns that it is fitted on the codes", {
   d <- coded_data()
   d$code <- as.integer(d$three)
   fit <- suppressWarnings(quantreg::rq(three ~ x, data = d))
-  # rq() subtracts from the factor, and R warns of it in the table too.
-  expect_warning(td <- expect_codes_warned(fit, "rq"), "factor")
+  td <- expect_codes_warned(fit, "rq")
   ref <- quantreg::rq(code ~ x, data = d)
   expect_equal(td$estimate, unname(coef(ref)))
 })
@@ -823,5 +820,132 @@ test_that("each model of a factor warns, in a table of outcomes too", {
       }
     )
     expect_equal(n, 1L)
+  }
+})
+
+# The rows of the table of `fit`, whose one warning, of any class, is that
+# its response is a factor. The outcome is left out: a twin has another.
+coded_rows <- function(fit, ...) {
+  said <- list()
+  tab <- withCallingHandlers(
+    table_regression(fit, ...),
+    warning = function(w) {
+      said <<- c(said, list(w))
+      invokeRestart("muffleWarning")
+    }
+  )
+  expect_length(said, 1L)
+  expect_s3_class(said[[1L]], "spicy_caveat")
+  expect_match(conditionMessage(said[[1L]]), "is a factor", fixed = TRUE)
+  td <- as.data.frame(broom::tidy(tab))
+  td[setdiff(names(td), "outcome")]
+}
+twin_rows <- function(fit, ...) {
+  td <- as.data.frame(broom::tidy(table_regression(fit, ...)))
+  td[setdiff(names(td), "outcome")]
+}
+coded_twins <- function() {
+  d <- coded_data()
+  d$g <- factor(rep(c("a", "b", "c"), length.out = nrow(d)))
+  d$code <- as.integer(d$three)
+  d$ord <- factor(d$three, ordered = TRUE)
+  d
+}
+with_ame <- c("b", "se", "ame", "ame_se")
+
+test_that("an rq of a factor has one warning and the rows of its codes", {
+  skip_on_cran()
+  skip_if_not_installed("broom")
+  skip_if_not_installed("quantreg")
+  skip_if_not_installed("marginaleffects")
+  d <- coded_twins()
+  # On so few values, rq() warns that its solution may be nonunique.
+  ref <- suppressWarnings(quantreg::rq(code ~ x + g, data = d))
+  for (v in c("three", "ord")) {
+    form <- stats::reformulate(c("x", "g"), v)
+    fit <- suppressWarnings(quantreg::rq(form, data = d))
+    expect_equal(coded_rows(fit), twin_rows(ref))
+    expect_equal(
+      coded_rows(fit, show_columns = with_ame),
+      twin_rows(ref, show_columns = with_ame)
+    )
+  }
+  # The one estimator that reads the residuals of the fit.
+  expect_equal(coded_rows(fit, vcov = "iid"), twin_rows(ref, vcov = "iid"))
+})
+
+test_that("an ols of a factor has the AME of its codes, still checked", {
+  skip_on_cran()
+  skip_if_not_installed("broom")
+  skip_if_not_installed("rms")
+  skip_if_not_installed("marginaleffects")
+  d <- coded_twins()
+  fit <- suppressWarnings(rms::ols(three ~ x + g, data = d))
+  ref <- rms::ols(code ~ x + g, data = d)
+  td <- coded_rows(fit, show_columns = with_ame)
+  expect_equal(sum(td$estimate_type == "ame"), 3L)
+  expect_equal(td, twin_rows(ref, show_columns = with_ame))
+  # A basis rebuilt from the data it is evaluated on is still seen.
+  fit <- suppressWarnings(rms::ols(three ~ scale(x) + g, data = d))
+  expect_type(.ame_prediction_check(fit, d), "character")
+})
+
+test_that("the data of a gls of a factor are found by its predictions", {
+  skip_on_cran()
+  skip_if_not_installed("broom")
+  skip_if_not_installed("nlme")
+  skip_if_not_installed("marginaleffects")
+  d <- coded_twins()
+  ref <- nlme::gls(code ~ x + g, data = d)
+  for (v in c("three", "ord")) {
+    form <- stats::reformulate(c("x", "g"), v)
+    fit <- suppressWarnings(eval(bquote(nlme::gls(.(form), data = d))))
+    td <- coded_rows(fit, show_columns = with_ame)
+    expect_true("g" %in% td$factor_term)
+    expect_equal(td, twin_rows(ref, show_columns = with_ame), tolerance = 1e-6)
+  }
+  # A predictor changed since the fit, or gone: these are not its data.
+  expect_true(.nlme_rows_match_fit(fit, d))
+  expect_false(.nlme_rows_match_fit(fit, transform(d, x = x + 1)))
+  expect_false(.nlme_rows_match_fit(fit, d[setdiff(names(d), "x")]))
+})
+
+test_that("the AME of an lmrob, mmrm or glmmTMB of a factor are its codes'", {
+  skip_on_cran()
+  skip_if_not_installed("broom")
+  skip_if_not_installed("marginaleffects")
+  d <- coded_twins()
+  same <- function(fit, ref, tolerance) {
+    ame <- function(td) {
+      td <- td[td$estimate_type == "ame", ]
+      expect_equal(nrow(td), 3L)
+      td[c("term", "estimate", "std.error")]
+    }
+    expect_equal(
+      ame(coded_rows(fit, show_columns = with_ame)),
+      ame(twin_rows(ref, show_columns = with_ame)),
+      tolerance = tolerance
+    )
+  }
+  if (requireNamespace("robustbase", quietly = TRUE)) {
+    lmrob <- function(form) {
+      withr::local_seed(1)
+      suppressWarnings(robustbase::lmrob(form, data = d))
+    }
+    same(lmrob(three ~ x + g), lmrob(code ~ x + g), 1e-3)
+  }
+  if (requireNamespace("mmrm", quietly = TRUE)) {
+    same(
+      mmrm::mmrm(three ~ x + g + cs(t | id), data = d),
+      mmrm::mmrm(code ~ x + g + cs(t | id), data = d),
+      1e-3
+    )
+  }
+  if (requireNamespace("glmmTMB", quietly = TRUE)) {
+    same(
+      glmmTMB::glmmTMB(three ~ x + g, data = d),
+      glmmTMB::glmmTMB(code ~ x + g, data = d),
+      1e-3
+    )
   }
 })
