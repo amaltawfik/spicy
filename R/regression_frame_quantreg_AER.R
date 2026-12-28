@@ -40,6 +40,14 @@ as_regression_frame.rq <- function(
   .refuse_inherited_subclass(fit)
   .check_rq_method_supported(fit)
   .refuse_rq_zero_weights(fit)
+  # summary.rq() reads the response, or the residuals: codes for a factor.
+  mf <- tryCatch(stats::model.frame(fit), error = function(e) NULL)
+  if (is.factor(mf[[1L]])) {
+    mf[[1L]] <- as.numeric(mf[[1L]])
+    fit$model <- mf
+    x <- stats::model.matrix(stats::terms(fit), mf, fit$contrasts)
+    fit$residuals <- mf[[1L]] - drop(x %*% stats::coef(fit))
+  }
 
   # `se` is the internal method-level override (tests, direct callers);
   # user-facing requests arrive as `vcov` tokens and resolve through
