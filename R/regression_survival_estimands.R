@@ -709,6 +709,7 @@
           parent_var = v,
           label = lvls[j],
           factor_level_pos = as.integer(j),
+          ref_level = lvls[1L],
           rmst = unname(d["rmst"]),
           risk = unname(d["risk"]),
           stringsAsFactors = FALSE
@@ -723,6 +724,7 @@
         parent_var = v,
         label = v,
         factor_level_pos = NA_integer_,
+        ref_level = NA_character_,
         rmst = unname(d["rmst"]),
         risk = unname(d["risk"]),
         stringsAsFactors = FALSE
@@ -1732,7 +1734,7 @@
       )
     }
     stat <- est / se
-    data.frame(
+    rows <- data.frame(
       term = pts$term,
       parent_var = pts$parent_var,
       label = pts$label,
@@ -1750,6 +1752,21 @@
       test_type = test_type,
       stringsAsFactors = FALSE
     )
+    # The level each factor is contrasted against has its own row for each
+    # estimand, as for the AME: the B rows have none for a covariate of an
+    # ancillary parameter, nor for a factor without treatment coding.
+    refs <- which(pts$factor_level_pos == 2L)
+    if (length(refs) == 0L) {
+      return(rows)
+    }
+    ref_rows <- rows[rep(NA_integer_, length(refs)), , drop = FALSE]
+    ref_rows$parent_var <- pts$parent_var[refs]
+    ref_rows$label <- pts$ref_level[refs]
+    ref_rows$term <- paste0(ref_rows$parent_var, ref_rows$label)
+    ref_rows$factor_level_pos <- 1L
+    ref_rows$is_ref <- TRUE
+    ref_rows$estimate_type <- estimate_type
+    rbind(rows, ref_rows)
   }
 
   out <- list()

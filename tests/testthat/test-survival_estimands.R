@@ -200,7 +200,7 @@ test_that("the estimand rows' df parameter is inert at its Inf default", {
     ci_level = 0.9,
     boot_n = 25
   )
-  r <- res$rows
+  r <- res$rows[!res$rows$is_ref, ]
   z <- stats::qnorm(0.5 + 0.9 / 2)
   expect_identical(r$ci_lower, r$estimate - z * r$std_error)
   expect_identical(r$ci_upper, r$estimate + z * r$std_error)
@@ -222,9 +222,11 @@ test_that("a finite df turns the estimand rows into a Wald-t", {
       spicy:::.coxph_refit_on(stats::formula(fit), dboot)
     }
   )
+  # Without the rows of the reference levels, which have no test.
+  tested <- function(rows) rows[!rows$is_ref, ]
   run <- function(df) {
     set.seed(11)
-    do.call(
+    out <- do.call(
       spicy:::.survival_estimand_rows,
       c(
         list(
@@ -239,7 +241,8 @@ test_that("a finite df turns the estimand rows into a Wald-t", {
         ),
         hooks
       )
-    )$rows
+    )
+    tested(out$rows)
   }
   inf_rows <- run(Inf)
   t_rows <- run(12)
@@ -267,7 +270,7 @@ test_that("a finite df turns the estimand rows into a Wald-t", {
   # And the default is the Inf branch: the harness called through the
   # coxph entry point lands on the same rows.
   set.seed(11)
-  via_coxph <- spicy:::.coxph_estimand_rows(
+  via_coxph <- .coxph_estimand_rows(
     fit,
     model_id = "M1",
     outcome = NA_character_,
@@ -277,7 +280,7 @@ test_that("a finite df turns the estimand rows into a Wald-t", {
     ci_level = 0.9,
     boot_n = 25
   )$rows
-  expect_identical(via_coxph, inf_rows)
+  expect_identical(tested(via_coxph), inf_rows)
 })
 
 
@@ -793,6 +796,75 @@ test_that("transformed terms get no orphan estimand row; note + caveat fire", {
 # estimate_type values like any other -- and the schema validator's
 # allowed_types vocabulary has to know them. It did not, so a coxph frame
 # carrying estimands failed its own schema check.
+test_that("the level an estimand is contrasted against has its row", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  d <- survival::lung[!is.na(survival::lung$ph.ecog), ]
+  d$ecog <- factor(pmin(d$ph.ecog, 2), labels = c("a", "b", "c"))
+  d$ranked <- factor(d$ecog, ordered = TRUE)
+  d$arm <- ifelse(d$sex == 1, "m", "f")
+  Surv <- survival::Surv
+  fits <- list(
+    ecog = survival::coxph(Surv(time, status) ~ age + ecog, d),
+    # Coefficients that are not differences from a level.
+    ranked = survival::coxph(Surv(time, status) ~ age + ranked, d),
+    sums = withr::with_options(
+      list(contrasts = c("contr.sum", "contr.poly")),
+      survival::coxph(Surv(time, status) ~ age + ecog, d)
+    )
+  )
+  first <- c(ecog = "a", ranked = "a", sums = "a")
+  if (requireNamespace("flexsurv", quietly = TRUE)) {
+    # A covariate of an ancillary parameter only: a factor, a character.
+    fits$ecog2 <- flexsurv::flexsurvreg(
+      Surv(time, status) ~ age,
+      anc = list(shape = ~ecog),
+      data = d,
+      dist = "weibull"
+    )
+    fits$arm <- flexsurv::flexsurvreg(
+      Surv(time, status) ~ age,
+      anc = list(shape = ~arm),
+      data = d,
+      dist = "weibull"
+    )
+    first <- c(first, ecog2 = "a", arm = "f")
+  }
+  for (nm in names(fits)) {
+    set.seed(1)
+    fr <- as_regression_frame(
+      fits[[nm]],
+      show_columns = c("b", "rmst", "risk_diff"),
+      tau = 365,
+      at_time = 365,
+      boot_n = 3
+    )
+    rows <- fr$coefs[fr$coefs$estimate_type != "B", ]
+    refs <- rows[rows$is_ref, ]
+    expect_identical(refs$estimate_type, c("rmst", "risk_diff"), info = nm)
+    expect_identical(unique(refs$label), first[[nm]], info = nm)
+    expect_true(all(is.na(refs$estimate)), info = nm)
+    # The factor and the numeric covariate have their contrasts beside it.
+    expect_gt(sum(!rows$is_ref), 3L)
+    expect_false(anyNA(rows$estimate[!rows$is_ref]), info = nm)
+  }
+  set.seed(1)
+  tab <- table_regression(
+    fits$ranked,
+    show_columns = c("b", "rmst"),
+    tau = 365,
+    boot_n = 3
+  )
+  shown <- grep(
+    "a (ref.)",
+    capture.output(print(tab)),
+    fixed = TRUE,
+    value = TRUE
+  )
+  expect_length(shown, 1L)
+  expect_match(shown, "\u2013", fixed = TRUE)
+})
+
 test_that("a frame carrying estimand rows passes the schema validator", {
   skip_if_not_installed("survival")
   d <- .est_lung()
