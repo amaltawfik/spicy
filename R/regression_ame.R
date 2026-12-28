@@ -3176,6 +3176,34 @@ extract_ame_glm <- function(
   out
 }
 
+# Why no AME is taken on data that .ame_data_check() cannot compare with
+# the fit: those of the call of an lme or gls, found and refused by
+# .nlme_get_data(), and those of a plm fit, whose predictions are not its
+# fitted values, when a variable of its model frame has other values
+# there. NULL otherwise.
+.ame_data_refused <- function(fit, data) {
+  refused <- if (inherits(fit, c("lme", "gls"))) {
+    is.null(.nlme_get_data(fit)) && length(.nlme_call_data(fit))
+  } else if (inherits(fit, "plm") && is.data.frame(data)) {
+    mf <- stats::model.frame(fit)
+    values <- function(x) sort(if (is.factor(x)) as.character(x) else c(x))
+    !all(vapply(
+      intersect(names(mf), names(data)),
+      function(v) {
+        isTRUE(all.equal(
+          values(mf[[v]]),
+          values(data[[v]]),
+          check.attributes = FALSE
+        ))
+      },
+      NA
+    ))
+  }
+  if (isTRUE(refused)) {
+    "the data of the fit are no longer those it was fitted on."
+  }
+}
+
 # The name of the `data` of the call of a fit when that object is found
 # neither where its formula was written nor in the workspace: the model
 # was fitted inside a function, on data local to it, with a formula
@@ -3463,7 +3491,8 @@ extract_ame_glm <- function(
       why <- .ame_formula_extracts(fit) %||%
         why %||%
         .ame_frame_lacks(fit_ame, md) %||%
-        .ame_wts_unaligned(fit, if (is.data.frame(md)) nrow(md))
+        .ame_wts_unaligned(fit, if (is.data.frame(md)) nrow(md)) %||%
+        .ame_data_refused(fit, md)
       if (!is.null(why)) {
         .warn_ame_data_check(fit, why)
         return(NULL)
