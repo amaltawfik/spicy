@@ -125,12 +125,15 @@
 }
 
 # The fit itself, whether or not .as_tidied_fit() wrapped it, and the class
-# the messages name it by.
+# the messages name it by: Glm for an rms::Glm() demoted to its glm.
 .untidied_fit <- function(fit) {
   if (inherits(fit, "spicy_tidied_fit")) fit$fit else fit
 }
 
 .fit_class <- function(fit) {
+  if (identical(class(fit), c("glm", "lm")) && !is.null(fit[["Design"]])) {
+    return("Glm")
+  }
   setdiff(class(.untidied_fit(fit)), "spicy_vglm")[1L]
 }
 

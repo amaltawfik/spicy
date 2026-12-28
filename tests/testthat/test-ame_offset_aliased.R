@@ -327,7 +327,10 @@ test_that("the offset rms::Glm() left out of the fit empties the AME cells", {
     rms::Glm(cnt ~ x + g, poisson, ao_d, offset = ao_off, subset = z > 1),
     rms::Glm(cnt ~ x + g, poisson, ao_dn, offset = ao_off)
   )) {
-    ao_empty(fit, "`Glm()` left its `offset` argument out of the fit")
+    ao_empty(
+      fit,
+      "AME of this `Glm` fit not computed: `Glm()` left its `offset` argument"
+    )
   }
   ao_same(
     ao_ame(rms::Glm(cnt ~ x + g + offset(lo), poisson, ao_d)),

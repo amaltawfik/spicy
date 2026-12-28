@@ -4624,7 +4624,7 @@ extract_ame_glm <- function(
       c(
         sprintf(
           "The df of the AME contrasts of this `%s` fit could not be computed.",
-          class(fit)[1L]
+          .fit_class(fit)
         ),
         "x" = paste0("Reason: ", conditionMessage(d)),
         "i" = "Each AME takes the smallest df among the coefficients it depends on."
