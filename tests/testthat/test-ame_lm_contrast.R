@@ -344,6 +344,79 @@ test_that("an rlm fit gets its AME rows, on the fit's own variance", {
   out[out$estimate_type == "ame" & !(out$is_reference %in% TRUE), ]
 }
 
+test_that("a date, a date-time and a difftime have the AME of their number", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  skip_if_not_installed("clubSandwich")
+  d <- .ame_lm_data()
+  set.seed(5)
+  s <- sample(nrow(d))
+  d$bin <- as.integer(d$y > median(d$y))
+  same <- function(a, b, label) {
+    expect_identical(nrow(a), 2L, label = label)
+    expect_equal(a$estimate, b$estimate, tolerance = 1e-6, label = label)
+    expect_equal(a$std.error, b$std.error, tolerance = 1e-3, label = label)
+    expect_equal(a$df, b$df, tolerance = 1e-6, label = label)
+  }
+  times <- list(
+    as.Date("2020-01-01") + s,
+    as.POSIXct("2020-01-01", tz = "UTC") + 3600 * s,
+    as.difftime(s + 0, units = "weeks")
+  )
+  for (when in times) {
+    d$when <- when
+    d$num <- as.numeric(when)
+    for (vc in c("classical", "HC3", "CR2")) {
+      cl <- if (vc == "CR2") d$cl else NULL
+      same(
+        .ame_long(lm(y ~ x + when, d), vcov = vc, cluster = (cl)),
+        .ame_long(lm(y ~ x + num, d), vcov = vc, cluster = (cl)),
+        paste(class(when)[1L], vc)
+      )
+    }
+    same(
+      .ame_long(lm(y ~ x + when, d), ame_type = "sd"),
+      .ame_long(lm(y ~ x + num, d), ame_type = "sd"),
+      paste(class(when)[1L], "sd")
+    )
+    same(
+      .ame_long(glm(bin ~ x + when, binomial, d)),
+      .ame_long(glm(bin ~ x + num, binomial, d)),
+      paste(class(when)[1L], "glm")
+    )
+  }
+  # A comparison of a date is a threshold, as that of a number.
+  d$when <- times[[1L]]
+  expect_warning(
+    a <- .ame_long(lm(y ~ x + I(when > as.Date("2020-03-01")), d)),
+    "jumps at a threshold",
+    class = "spicy_undefined_stat"
+  )
+  expect_identical(a$term, "x")
+  # A comparison with a text is not that of the number: no wrong AME.
+  expect_warning(
+    a <- .ame_long(lm(y ~ x + I(when > "2020-03-01"), d)),
+    class = "spicy_fallback"
+  )
+  expect_identical(nrow(a), 0L)
+})
+
+test_that("a difftime has its AME in a mixed model", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  skip_if_not_installed("lme4")
+  d <- .ame_lm_data()
+  d$grp <- rep(1:30, 4)
+  d$y <- d$y + rep(rnorm(30, 0, 2), 4)
+  d$when <- as.difftime(rep(1:40, 3) + 0, units = "days")
+  d$num <- as.numeric(d$when)
+  a <- .ame_long(lme4::lmer(y ~ x + when + (1 | grp), d))
+  b <- .ame_long(lme4::lmer(y ~ x + num + (1 | grp), d))
+  expect_identical(a$term, c("x", "when"))
+  expect_equal(a$estimate, b$estimate, tolerance = 1e-6)
+  expect_equal(a$std.error, b$std.error, tolerance = 1e-3)
+})
+
 test_that("the AME rows follow the formula and keep one name", {
   skip_on_cran()
   skip_if_not_installed("marginaleffects")

@@ -198,6 +198,14 @@
   data <- args$newdata %||% .ame_model_data(model)
   vars <- .ame_without_constants(model, args$variables, data)
   args["variables"] <- list(vars)
+  # The fit itself, out of the envelope of a marginal AME of a mixed fit
+  # (.ame_re_envelope()).
+  fit <- if (inherits(model, .AME_RE_CLASS)) model$fit else model
+  timed <- .ame_timed(model, data, unique(vars %||% .ame_predictors(fit)))
+  if (!is.null(timed)) {
+    model <- timed[[1L]]
+    args$newdata <- timed[[2L]]
+  }
   # marginaleffects rebuilds its call from the expressions it is given
   # and evaluates them in its caller, so each argument is bound to its
   # own name where the call runs.
@@ -237,9 +245,6 @@
     return(slopes)
   }
   variables <- stats::setNames(rep(list(NULL), length(terms)), terms)
-  # The fit itself for the trials, out of the envelope of a marginal AME
-  # of a mixed fit (.ame_re_envelope()).
-  fit <- if (inherits(model, .AME_RE_CLASS)) model$fit else model
   w <- gap_wts %||% args$wts
   # The same number of trials in every row weights nothing in the average,
   # and counts in the standard deviation.
@@ -250,6 +255,29 @@
   trials <- is.numeric(w) && .reg_trials_weights(fit, w)
   variables[cont] <- list(.ame_gap(ame_type, w, trials))
   run(quote(marginaleffects::avg_comparisons), list(variables = variables))
+}
+
+.ame_is_time <- function(x) inherits(x, c("Date", "POSIXct", "difftime"))
+
+# marginaleffects fails on a date, a date-time or a difftime: the model on
+# their numbers, when it predicts as the fit does. NULL otherwise.
+.ame_timed <- function(model, data, vars) {
+  time <- Filter(function(v) .ame_is_time(data[[v]]), vars)
+  if (length(time) == 0L) {
+    return(NULL)
+  }
+  at <- function(m, d) marginaleffects::predictions(m, d, vcov = FALSE)$estimate
+  nd <- replace(data, time, lapply(data[time], as.numeric))
+  tryCatch(
+    {
+      m <- marginaleffects::set_modeldata(model, nd)
+      if (!isS4(m) && !is.null(attr(m[["terms"]], "dataClasses"))) {
+        attr(m$terms, "dataClasses")[time] <- "numeric"
+      }
+      if (isTRUE(all.equal(at(model, data), at(m, nd)))) list(m, nd)
+    },
+    error = function(e) NULL
+  )
 }
 
 #' @exportS3Method marginaleffects::get_coef
@@ -663,8 +691,9 @@ build_ame_contrasts_for_predictor <- function(fit, v, ame_type = "slope") {
   col <- .ame_lm_column(v, names(stats::model.frame(fit)))
   mf <- .ame_lm_frame(fit, data)
 
-  if (is.numeric(data[[v]]) && !is.factor(mf[[col]])) {
-    x <- data[[v]]
+  timed <- .ame_is_time(data[[v]])
+  if ((is.numeric(data[[v]]) || timed) && !is.factor(mf[[col]])) {
+    x <- as.numeric(data[[v]])
     # A 0/1 predictor is a contrast of its two values under every
     # `ame_type`, as marginaleffects reports it.
     binary <- all(x %in% c(0, 1))
@@ -747,7 +776,7 @@ build_numeric_ame_contrast <- function(
   if (binary) {
     d <- design_at(rep(1, length(x))) - design_at(rep(0, length(x)))
   } else if (slope && !.ame_lm_enters_linearly(fit, v)) {
-    h <- 1e-4 * diff(range(x))
+    h <- 1e-4 * diff(range(as.numeric(x)))
     if (h == 0) {
       h <- 1e-4 # nocov
     }
@@ -1782,7 +1811,8 @@ extract_ame_glm <- function(
   step <- Filter(
     function(v) {
       x <- data[[v]]
-      if (!is.numeric(x) || all(x[!is.na(x)] %in% 0:1)) {
+      number <- is.numeric(x) || .ame_is_time(x)
+      if (!number || all(x[!is.na(x)] %in% 0:1)) {
         return(FALSE)
       }
       by_formula <- any(vapply(holds(v), .ame_step_in, logical(1), v = v))
