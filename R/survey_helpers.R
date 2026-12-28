@@ -682,7 +682,9 @@
 # cases are under test.
 #
 # Never a silent fall back to `Inf`: that would publish normal p-values
-# and intervals under a footer declaring a t.
+# and intervals under a footer declaring a t. A design with fewer degrees
+# of freedom than the model has coefficients leaves 0 or a negative number,
+# at which there is no t.
 .design_model_df <- function(fit) {
   df <- fit[["degf.resid"]]
   if (is.null(df)) {
@@ -691,7 +693,30 @@
   if (is.null(df)) {
     df <- tryCatch(stats::df.residual(fit), error = function(e) NULL)
   }
-  if (is.null(df) || length(df) != 1L || !is.finite(df) || df <= 0) {
+  if (length(df) == 1L && is.finite(df) && df <= 0) {
+    spicy_abort(
+      c(
+        sprintf(
+          "The design of this `%s` fit has too few degrees of freedom for its number of coefficients.",
+          class(fit)[1L]
+        ),
+        "x" = sprintf(
+          paste0(
+            "It leaves %s residual degrees of freedom, and the tests and ",
+            "intervals of the table are those of a t distribution at that ",
+            "number."
+          ),
+          format(df)
+        ),
+        "i" = paste0(
+          "Refit with fewer coefficients, or on a design with more primary ",
+          "sampling units or replicates."
+        )
+      ),
+      class = "spicy_unsupported"
+    )
+  }
+  if (is.null(df) || length(df) != 1L || !is.finite(df)) {
     spicy_abort(
       c(
         sprintf(

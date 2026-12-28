@@ -134,7 +134,8 @@ survey do not share one expression (a Cox fit carries
 \code{degf(design) - p + 1} although it has no intercept for the \code{+ 1} to
 cancel, so it ends one above the two other classes). The value is read
 off the object, and the note prints it. The interval uses the same
-distribution, and so do the average marginal effects.
+distribution, and so do the average marginal effects. A fit whose
+design leaves no degree of freedom for its coefficients is refused.
 }
 
 \section{RMST and risk differences}{

@@ -125,3 +125,38 @@ test_that(".design_model_df reads the slot survey wrote, and refuses none", {
   broken$df.residual <- Inf
   expect_error(.design_model_df(broken), class = "spicy_internal")
 })
+
+test_that("a design with fewer df than coefficients is refused as such", {
+  skip_on_cran()
+  skip_if_not_installed("survey")
+  skip_if_not_installed("survival")
+  set.seed(12)
+  d <- data.frame(
+    psu = rep(1:4, each = 30),
+    h = rep(1:2, each = 60),
+    w = 1,
+    z = rnorm(120),
+    x = rnorm(120),
+    a = rnorm(120)
+  )
+  d$time <- rexp(120, exp(0.5 * d$x))
+  d$status <- rbinom(120, 1, 0.8)
+  des <- survey::svydesign(~psu, strata = ~h, weights = ~w, data = d)
+  brr <- survey::as.svrepdesign(des, type = "BRR")
+  fits <- list(
+    survey::svyglm(status ~ z + x + a, design = des),
+    survey::svycoxph(survival::Surv(time, status) ~ z + x + a, brr)
+  )
+  for (fit in fits) {
+    err <- expect_error(table_regression(fit), class = "spicy_unsupported")
+    expect_match(
+      conditionMessage(err),
+      sprintf(
+        "The design of this `%s` fit has too few degrees of freedom",
+        class(fit)[1L]
+      ),
+      fixed = TRUE
+    )
+    expect_match(conditionMessage(err), "fewer coefficients", fixed = TRUE)
+  }
+})
