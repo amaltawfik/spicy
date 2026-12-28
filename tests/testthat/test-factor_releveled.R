@@ -43,7 +43,7 @@ said_table <- function(fit, ...) {
 
 expect_same_table <- function(after, before, info) {
   expect_equal(after$said, before$said, info = info)
-  p <- intersect("p_value", names(before$rows))
+  p <- intersect("p.value", names(before$rows))
   numbers <- setdiff(names(before$rows), p)
   expect_equal(
     after$rows[numbers],
@@ -493,4 +493,139 @@ test_that("a message names the data, never their content", {
   expect_true(any(grepl("subset(d, ", before, fixed = TRUE)))
   d$g <- changed_orders$reversed(d$g)
   expect_equal(said_table(fit)$said, before)
+})
+
+rev_levels <- function(g) factor(g, levels = rev(levels(g)))
+
+# The table of `call`, whose TERM holds `g` or `k` on the levels `own`, is the
+# table of a fit on data put on these levels first, and stays so when
+# `g` is reordered after the fit.
+expect_ame_on_term <- function(call, term, own, ...) {
+  d <- releveled_data()
+  d$k <- as.integer(d$g)
+  whole <- d
+  v <- all.vars(str2lang(term))
+  with_term <- function(term) {
+    do.call(substitute, list(call, list(TERM = str2lang(term))))
+  }
+  quiet <- function(e) suppressMessages(suppressWarnings(e))
+  fit <- quiet(eval(with_term(term)))
+  d[[v]] <- factor(d[[v]], levels = own)
+  first <- suppressMessages(said_table(quiet(eval(with_term(v))), ...))
+  ame <- first$rows[first$rows$estimate_type == "ame", ]
+  # The terms of a multinom table start with the category of its response.
+  level <- sub("^.*: ", "", ame$term)
+  expect_equal(unique(level[ame$is_reference]), paste0(v, own[1L]))
+  expect_true(all(paste0(v, own[-1L]) %in% level[!is.na(ame$estimate)]))
+  for (how in c("as fitted", "reordered")) {
+    d <- whole
+    if (how == "reordered") {
+      d$g <- changed_orders$reversed(d$g)
+    }
+    after <- suppressMessages(said_table(fit, ...))
+    for (col in intersect(c("term", "factor_term"), names(after$rows))) {
+      after$rows[[col]] <- sub(term, v, after$rows[[col]], fixed = TRUE)
+    }
+    expect_same_table(after, first, paste(deparse1(call[[1L]]), term, how))
+  }
+}
+
+own_terms <- list(
+  'relevel(g, "b")' = c("b", "a", "c"),
+  'factor(g, levels = c("c", "a", "b"))' = c("c", "a", "b"),
+  'relevel(factor(k), "2")' = c("2", "1", "3")
+)
+
+test_that("AME of a factor reordered in the formula are on its rows", {
+  skip_unless("clubSandwich", "MASS")
+  terms <- c(own_terms, list("rev_levels(g)" = c("c", "b", "a")))
+  for (term in names(terms)) {
+    own <- terms[[term]]
+    linear <- quote(lm(y ~ x + TERM, data = d))
+    expect_ame_on_term(linear, term, own, show_columns = with_ame)
+    expect_ame_on_term(
+      linear,
+      term,
+      own,
+      show_columns = with_ame,
+      vcov = "CR2",
+      cluster = ~id
+    )
+    expect_ame_on_term(
+      quote(glm(z ~ x * TERM, family = binomial, data = d)),
+      term,
+      own,
+      show_columns = with_ame
+    )
+    expect_ame_on_term(
+      quote(MASS::polr(level ~ x + TERM, data = d, Hess = TRUE)),
+      term,
+      own,
+      show_columns = with_ame
+    )
+  }
+})
+
+test_that("AME of a factor reordered in a mixed or survey fit: same rows", {
+  skip_unless("lme4", "nlme", "survey")
+  for (term in names(own_terms)) {
+    for (call in list(
+      quote(lme4::glmer(z ~ x + TERM + (1 | id), family = binomial, data = d)),
+      quote(nlme::gls(y ~ x + TERM, data = d)),
+      quote(nlme::lme(y ~ x + TERM, random = ~ 1 | id, data = d)),
+      quote(survey::svyglm(
+        z ~ x + TERM,
+        design = survey::svydesign(~1, data = d, weights = ~1),
+        family = quasibinomial
+      ))
+    )) {
+      expect_ame_on_term(call, term, own_terms[[term]], show_columns = with_ame)
+    }
+  }
+})
+
+test_that("AME of a factor reordered in a fixest, nnet or plm fit: same rows", {
+  skip_unless("fixest", "nnet", "plm")
+  for (term in names(own_terms)) {
+    for (call in list(
+      quote(fixest::feols(y ~ x + TERM | id, data = d)),
+      quote(nnet::multinom(level ~ x + TERM, data = d, trace = FALSE)),
+      quote(plm::plm(y ~ x + TERM, data = d, index = c("id", "t")))
+    )) {
+      expect_ame_on_term(call, term, own_terms[[term]], show_columns = with_ame)
+    }
+  }
+})
+
+# The AME rows of a table, "term = estimate" for each level of `g`.
+ame_rows_of <- function(fit) {
+  rows <- said_table(fit, show_columns = with_ame)$rows
+  rows <- rows[rows$estimate_type == "ame" & !is.na(rows$estimate), ]
+  stats::setNames(rows$estimate, rows$term)
+}
+
+test_that("AME stay on the levels of the data where the term cannot tell", {
+  skip_unless("nlme", "plm")
+  d <- releveled_data()
+  plain <- ame_rows_of(lm(y ~ x + g, data = d))
+  expect_equal(names(plain), c("x", "gb", "gc"))
+  # predict() of these two classes does not hold the levels of the fit.
+  for (fit in list(
+    nlme::lme(y ~ x + rev_levels(g), random = ~ 1 | id, data = d),
+    plm::plm(y ~ x + rev_levels(g), data = d, index = c("id", "t"))
+  )) {
+    got <- ame_rows_of(fit)
+    expect_equal(names(got), c("x", "gb", "gc"))
+    expect_gt(got[["gb"]], 0)
+  }
+  # A term that recodes the variable, or a variable in two terms.
+  for (fit in list(
+    lm(y ~ x + factor(toupper(g)), data = d),
+    lm(y ~ x + factor(g, levels = c("b", "a", "c"), labels = 1:3), data = d),
+    lm(y ~ x + g + relevel(g, "b"):x, data = d)
+  )) {
+    got <- ame_rows_of(fit)
+    expect_equal(names(got), c("x", "gb", "gc"))
+    expect_equal(got[["gb"]], plain[["gb"]], tolerance = 0.05)
+  }
 })

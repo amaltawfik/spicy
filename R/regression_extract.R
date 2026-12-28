@@ -1417,7 +1417,8 @@ detect_factor_term_meta <- function(fit) {
         if (is.null(d)) {
           return(NULL)
         }
-        stats::.getXlevels(stats::terms(fit), d)
+        tt <- stats::delete.response(stats::terms(fit))
+        stats::.getXlevels(tt, stats::model.frame(tt, d))
       },
       error = function(e) NULL
     ))
@@ -1446,21 +1447,96 @@ detect_factor_term_meta <- function(fit) {
   held <- Filter(length, lapply(fit$contrasts, rownames))
   cf <- fit$coefficients
   cf <- names(if (is.list(cf)) cf$fixed else cf)
-  cf <- unlist(strsplit(c(cf, fit[["collin.var"]]), ":", fixed = TRUE))
+  cf <- c(cf, fit[["collin.var"]])
+  cf <- unlist(strsplit(cf, "(?<!:):(?!:)", perl = TRUE))
   vars <- rownames(attr(stats::terms(fit), "factors"))
-  for (v in setdiff(vars, names(held))) {
-    lv <- setdiff(as.character(d[[.bare_variable(v)]]), NA)
-    named <- lv[order(match(paste0(v, lv), cf), na.last = NA)]
+  for (term in setdiff(vars, names(held))) {
+    x <- .term_values(term, d, fit)
+    if (!is.factor(x) && !is.character(x)) {
+      next
+    }
+    lv <- setdiff(as.character(x), NA)
+    named <- lv[order(match(paste0(term, lv), cf), na.last = NA)]
     if (length(named) > 0L && length(lv) - length(named) < 2L) {
-      held[[v]] <- union(setdiff(lv, named), named)
+      held[[term]] <- union(setdiff(lv, named), named)
     }
   }
   held
 }
 
-# The variable of a term that writes it as it is or in `factor()`.
-.bare_variable <- function(term) {
-  sub("^(as\\.)?(factor|ordered)\\((.*)\\)$", "\\3", gsub("`", "", term))
+# Where the names of the call of a fit are found.
+.fit_env <- function(fit) {
+  env <- if (inherits(fit, "fixest")) fit$call_env else .ame_formula_env(fit)
+  env %||% globalenv()
+}
+
+# A term, as its label writes it, on the data `d`; the column of that name
+# when it is not code (`statut pro`). NULL when there is none.
+.term_values <- function(term, d, fit) {
+  suppressWarnings(tryCatch(
+    eval(str2lang(term), d, .fit_env(fit)),
+    error = function(e) d[[term]]
+  ))
+}
+
+# The variable of the data `d` whose values a term keeps, whatever it does
+# to their order: `g` itself, `factor(g)`, `relevel(g, "b")`, `fct_rev(g)`.
+# NA for a term of several variables, or that recodes one (`cut()`,
+# `fct_collapse()`).
+.term_variable <- function(term, d, fit) {
+  v <- intersect(.ame_row_vars(term), names(d))
+  if (length(v) != 1L) {
+    return(intersect(term, names(d))[1L])
+  }
+  x <- .term_values(term, d, fit)
+  if (identical(as.character(x), as.character(d[[v]]))) v else NA_character_
+}
+
+# Are the values `x` on the levels `held`? A level more or less, not one that
+# took another name.
+.levels_known <- function(x, held) {
+  now <- setdiff(as.character(x), NA)
+  all(now %in% held) || all(held %in% now)
+}
+
+# Does a fit predict the same on two data frames?
+.same_predictions <- function(fit, d1, d2) {
+  at <- function(d) suppressWarnings(stats::predict(fit, newdata = d))
+  tryCatch(isTRUE(all.equal(at(d1), at(d2))), error = function(e) FALSE)
+}
+
+# The terms of a fit that hold one variable of the data `d` on levels of
+# their own, when no other term reads it: by term, the variable, and its
+# values on the levels the coefficients compare.
+.terms_on_own_levels <- function(fit, d) {
+  held <- tryCatch(.levels_held(fit, d), error = function(e) NULL)
+  tt <- tryCatch(stats::terms(fit), error = function(e) NULL)
+  used <- unlist(lapply(as.list(attr(tt, "variables"))[-1L], function(e) {
+    unique(all.vars(e))
+  }))
+  out <- list()
+  for (term in names(held)) {
+    v <- .term_variable(term, d, fit)
+    if (is.na(v) || v == gsub("`", "", term) || sum(used == v) > 1L) {
+      next
+    }
+    x <- .term_values(term, d, fit)
+    if (!.levels_known(x, held[[term]])) {
+      next
+    }
+    x <- factor(x, held[[term]], ordered = is.ordered(x))
+    # `fct_rev(g)` takes other levels from a variable put on its own, and
+    # predict() of an lme or a plm then predicts something else.
+    moved <- d
+    moved[[v]] <- x
+    if (
+      identical(levels(.term_values(term, moved, fit)), levels(x)) ||
+        .same_predictions(fit, d, moved)
+    ) {
+      out[[term]] <- list(variable = v, values = x)
+    }
+  }
+  out
 }
 
 # The data of a call as it names them, those .fit_on_own_levels() puts in
@@ -1470,48 +1546,59 @@ detect_factor_term_meta <- function(fit) {
   deparse1(attr(data, "spicy_expr") %||% data)
 }
 
+# The data of a fit (.reg_call_data()), or its variables in the workspace for
+# a call without `data`. NULL when there is none.
+.fit_data <- function(fit) {
+  d <- suppressWarnings(tryCatch(
+    .reg_call_data(fit) %||%
+      if (is.null(stats::getCall(fit)$data) && !.is_design_fit(fit)) {
+        .cluster_data_with(fit, NULL, global = TRUE)
+      },
+    error = function(e) NULL
+  ))
+  if (is.data.frame(d)) d
+}
+
 # `fit` with the data of its call on the levels of the fit. A factor
 # reordered since moved the reference of what is computed on these data
 # (AME, refits), not that of the coefficients. A renamed level is left, and
 # so is the call when no level moved.
 .fit_on_own_levels <- function(fit) {
   quiet <- function(e) suppressWarnings(tryCatch(e, error = function(e) NULL))
-  cl <- quiet(stats::getCall(fit))
-  # A design holds its data itself.
-  if (!is.call(cl) || .is_design_fit(fit)) {
-    return(fit)
-  }
   own <- .as_vglm_view(fit)
-  env <- if (inherits(fit, "fixest")) fit$call_env else .ame_formula_env(own)
-  d <- quiet(
-    if (is.null(cl$data)) {
-      .cluster_data_with(own, NULL, global = TRUE)
-    } else {
-      eval(cl$data, env)
-    }
-  )
-  held <- if (is.data.frame(d)) quiet(.levels_held(own, d))
+  cl <- quiet(stats::getCall(fit))
+  # A design holds its data itself, out of reach of a change.
+  d <- if (is.call(cl) && !.is_design_fit(fit)) .fit_data(own)
+  held <- if (!is.null(d)) quiet(.levels_held(own, d))
   tt <- quiet(stats::terms(own))
   cf <- as.character(names(quiet(stats::coef(fit))))
-  for (v in names(held)) {
-    g <- .bare_variable(v)
-    x <- d[[g]]
-    if (!is.factor(x) && !is.character(x)) {
+  for (term in names(held)) {
+    v <- .term_variable(term, d, own)
+    x <- if (!is.na(v)) d[[v]]
+    if (!(is.factor(x) || is.character(x)) || !.levels_known(x, held[[term]])) {
       next
     }
-    now <- setdiff(as.character(x), NA)
-    lv <- union(held[[v]], now)
+    lv <- union(held[[term]], setdiff(as.character(x), NA))
     # Terms of plm and ivreg have no classes, their coefficients tell.
     ord <- "ordered" %in%
-      attr(tt, "dataClasses")[v] ||
-      any(endsWith(cf, paste0(v, ".L")))
-    moved <- !identical(levels(as.factor(x)), lv) || is.ordered(x) != ord
-    if (moved && (all(now %in% held[[v]]) || all(held[[v]] %in% now))) {
-      d[[g]] <- factor(x, lv, ordered = ord)
-      attr(d[[g]], "label") <- attr(x, "label", exact = TRUE)
-      attr(d, "spicy_expr") <- cl$data %||% quote(data)
-      if (isS4(fit)) fit@call$data <- d else fit$call$data <- d
+      attr(tt, "dataClasses")[term] ||
+      any(endsWith(cf, paste0(term, ".L")))
+    # The variable as it is, on the levels of the term, or on these
+    # reversed (`fct_rev(g)`): the first that gives the term its levels.
+    as_fitted <- function(x) {
+      nd <- d
+      nd[[v]] <- x
+      y <- .term_values(term, nd, own)
+      identical(levels(as.factor(y)), lv) && is.ordered(y) == ord
     }
+    moved <- lapply(list(lv, rev(lv)), factor, x = x, ordered = ord)
+    if (as_fitted(x) || is.null(x <- Find(as_fitted, moved))) {
+      next
+    }
+    attr(x, "label") <- attr(d[[v]], "label", exact = TRUE)
+    d[[v]] <- x
+    attr(d, "spicy_expr") <- cl$data %||% quote(data)
+    if (isS4(fit)) fit@call$data <- d else fit$call$data <- d
   }
   fit
 }

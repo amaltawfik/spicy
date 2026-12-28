@@ -201,6 +201,15 @@
   # The fit itself, out of the envelope of a marginal AME of a mixed fit
   # (.ame_re_envelope()).
   fit <- if (inherits(model, .AME_RE_CLASS)) model$fit else model
+  # Each level is compared with the reference of the term that holds the
+  # variable, `relevel(g, "b")`, not with the first level of the data.
+  for (own in .terms_on_own_levels(fit, data)) {
+    data[[own$variable]] <- own$values
+    args$newdata <- data
+    if (utils::packageVersion("marginaleffects") >= "1.0.0") {
+      model <- marginaleffects::set_modeldata(model, data)
+    }
+  }
   time <- Filter(
     function(v) .ame_is_time(data[[v]]),
     unique(vars %||% .ame_predictors(fit))
@@ -678,9 +687,15 @@ extract_ame_satterthwaite <- function(
 # The model-frame column that carries the variable `v`, as the AME rows
 # of marginaleffects name it (extract_ame_marginaleffects()): `v` itself,
 # or the wrapped column (`factor(cyl)`, `log(x)`) when `v` is not bare.
-.ame_lm_column <- function(v, mf_names) {
+# `own`, the terms on levels of their own (.terms_on_own_levels()).
+.ame_lm_column <- function(v, mf_names, own = NULL) {
   if (v %in% mf_names) {
     return(v)
+  }
+  for (term in names(own)) {
+    if (own[[term]]$variable == v) {
+      return(term)
+    }
   }
   cand <- grep(paste0("(^|\\()", v, "(\\)|$)"), mf_names, value = TRUE)
   if (length(cand) > 0L) cand[1L] else v
@@ -706,7 +721,8 @@ build_ame_contrasts_for_predictor <- function(fit, v, ame_type = "slope") {
   if (!v %in% names(data)) {
     return(list())
   }
-  col <- .ame_lm_column(v, names(stats::model.frame(fit)))
+  own <- .terms_on_own_levels(fit, data)
+  col <- .ame_lm_column(v, names(stats::model.frame(fit)), own)
   mf <- .ame_lm_frame(fit, data)
 
   timed <- .ame_is_time(data[[v]])
@@ -813,7 +829,7 @@ build_numeric_ame_contrast <- function(
 build_factor_ame_contrast <- function(fit, v, lvl, ref) {
   data <- .ame_lm_raw_data(fit)
   mf <- .ame_lm_frame(fit, data)
-  col <- .ame_lm_column(v, names(mf))
+  col <- .ame_lm_column(v, names(mf), .terms_on_own_levels(fit, data))
   design_at <- function(level) {
     if (!is.factor(mf[[col]])) {
       data[[v]][] <- if (is.logical(data[[v]])) as.logical(level) else level
@@ -1038,21 +1054,35 @@ build_factor_ame_contrast <- function(fit, v, lvl, ref) {
 
 
 # The columns the AME rows `terms` are named on: those of the model frame
-# `mf` and, for a predictor it holds only in a term (`I(g %in% lv)`), its
-# categorical column of the data the AME were taken on. Without it, every
-# level of `g` had its AME on one row `g`, and the pooling over imputed
-# data sets read the first one for all.
+# `mf` and, for a predictor it holds only in a term, its categorical column
+# of the data the AME were taken on (`I(g %in% lv)`), or its values on the
+# levels of that term (`relevel(g, "b")`). Without it, every level of `g` had
+# its AME on one row `g`, and the pooling over imputed data sets read the
+# first one for all.
 .ame_row_columns <- function(mf, fit, data, terms) {
-  held <- names(mf)
+  if (is.null(mf)) {
+    return(NULL)
+  }
+  mf <- as.list(mf)
+  data <- data %||% .ame_model_data(fit)
+  own <- .terms_on_own_levels(fit, data)
+  for (term in names(own)) {
+    v <- own[[term]]$variable
+    if (.ame_lm_column(v, names(mf)) != term) {
+      mf[[v]] <- own[[term]]$values
+    }
+  }
+  # A term on other levels than its variable does not take its rows.
   lone <- Filter(
-    function(v) !v %in% held && identical(.ame_lm_column(v, held), v),
+    function(v) {
+      on <- .ame_lm_column(v, names(mf))
+      !v %in% names(mf) &&
+        (on == v ||
+          !identical(.spicy_cat_levels(mf[[on]]), .spicy_cat_levels(data[[v]])))
+    },
     unique(as.character(terms))
   )
-  if (is.null(mf) || length(lone) == 0L) {
-    return(mf)
-  }
-  data <- data %||% .ame_model_data(fit)
-  c(as.list(mf), Filter(.spicy_is_categorical, as.list(data)[lone]))
+  c(mf, Filter(.spicy_is_categorical, as.list(data)[lone]))
 }
 
 
@@ -4385,8 +4415,10 @@ extract_ame_glm <- function(
   rows
 }
 
-# The numeric AME rows `own` of `ame_rows`, moved to the coefficient rows
-# .ame_coef_terms() finds for them, whose label and block they take.
+# The AME rows moved to the coefficient rows of their term. The numeric ones,
+# `own`, go where .ame_coef_terms() finds, and take the label and the block of
+# the coefficient. The levels of a variable go to the term that
+# reorders it (.terms_on_own_levels()).
 .ame_on_coef_rows <- function(ame_rows, own, fit, coefs) {
   on_row <- .ame_coef_terms(ame_rows$term[own], fit, coefs)
   hit <- on_row != ame_rows$term[own]
@@ -4407,6 +4439,16 @@ extract_ame_glm <- function(
     ame_rows[[col]][own[hit]] <- (if (col == "label") bare(value) else value)[
       at
     ]
+  }
+  block <- intersect(c("parent_var", "factor_term"), names(ame_rows))
+  level <- intersect(c("label", "factor_level"), names(ame_rows))[1L]
+  held <- .terms_on_own_levels(fit, .fit_data(fit) %||% .ame_model_data(fit))
+  for (term in names(held)) {
+    i <- which(ame_rows[[block]] == held[[term]]$variable)
+    lv <- as.character(ame_rows[[level]][i])
+    ame_rows$term[i] <- paste0(term, lv)
+    ame_rows[[block]][i] <- term
+    ame_rows$factor_level_pos[i] <- match(lv, levels(held[[term]]$values))
   }
   ame_rows
 }
