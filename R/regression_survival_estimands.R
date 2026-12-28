@@ -458,7 +458,7 @@
   # At covariates zero, whatever the interactions: survfit()'s warning on
   # the curve at the means of the design matrix is not about this one.
   bh <- withCallingHandlers(
-    survival::basehaz(fit, centered = FALSE),
+    survival::basehaz(.coxph_design_twin(fit), centered = FALSE),
     warning = function(w) {
       if (grepl("the model contains interactions", conditionMessage(w))) {
         invokeRestart("muffleWarning")
@@ -485,14 +485,7 @@
     numeric(length(grid))
   )
   H0 <- matrix(H0, nrow = length(grid), dimnames = list(NULL, lv))
-  mf <- stats::model.frame(fit)
-  sp <- survival::untangle.specials(stats::terms(fit), "strata")
-  s_subj <- if (length(sp$vars) == 1L) {
-    mf[[sp$vars]]
-  } else {
-    survival::strata(mf[, sp$vars, drop = FALSE], shortlabel = FALSE)
-  }
-  s_chr <- as.character(s_subj)
+  s_chr <- as.character(.coxph_strata(fit, stats::model.frame(fit)))
   if (!all(s_chr %in% lv)) {
     # Reachable with several separate strata() terms: survfit's basehaz
     # labels ("sex=male, agegrp=old") differ from the labels
@@ -509,6 +502,57 @@
     )
   }
   list(times = grid, H0 = H0, s_idx = match(s_chr, lv))
+}
+
+
+# The stratum of each row of the model frame `mf` of a stratified coxph.
+.coxph_strata <- function(fit, mf) {
+  sp <- survival::untangle.specials(stats::terms(fit), "strata")
+  if (length(sp$vars) == 1L) {
+    return(mf[[sp$vars]])
+  }
+  survival::strata(mf[, sp$vars, drop = FALSE], shortlabel = FALSE)
+}
+
+# A coxph with an interaction without one of its main effects
+# (`age + age:sex`), for survfit(), which refuses it: its default curve is
+# at the mean of each column of the design, which no subject has. The curve
+# at covariates zero does not depend on the terms, and the same design
+# given as one matrix, at the coefficients of the fit, has it. Any other
+# fit is returned as it is.
+.coxph_design_twin <- function(fit) {
+  tt <- stats::terms(fit)
+  fac <- attr(tt, "factors")
+  st <- attr(tt, "specials")$strata
+  if (length(st) > 0L) {
+    fac <- fac[, colSums(fac[st, , drop = FALSE]) == 0, drop = FALSE]
+  }
+  if (!any(fac > 1)) {
+    return(fit)
+  }
+  mf <- stats::model.frame(fit)
+  X <- stats::model.matrix(fit)
+  env <- new.env(parent = asNamespace("survival"))
+  env$y <- stats::model.response(mf)
+  env$X <- matrix(X, nrow(X))
+  env$w <- stats::model.weights(mf) %||% rep(1, nrow(X))
+  env$o <- stats::model.offset(mf) %||% rep(0, nrow(X))
+  f <- y ~ X + offset(o)
+  if (length(st) > 0L) {
+    env$s <- .coxph_strata(fit, mf)
+    f <- y ~ X + offset(o) + strata(s)
+  }
+  environment(f) <- env
+  do.call(
+    survival::coxph,
+    list(
+      f,
+      weights = quote(w),
+      ties = fit$method,
+      init = unname(stats::coef(fit)),
+      control = survival::coxph.control(iter.max = 0, timefix = FALSE)
+    )
+  )
 }
 
 
@@ -649,18 +693,20 @@
 
 # Estimand contrasts are defined per RAW variable (+1 unit, or level
 # vs reference), so a variable entering the formula ONLY inside a
-# transformed term (I(age/10), log(x), poly(x, 2), a bare a:b) has no
-# coefficient row for its contrast to sit next to. The old behavior
+# transformed term (I(age/10), log(x), poly(x, 2)) has no coefficient
+# on its own scale for its contrast to sit next to. The old behavior
 # appended an ORPHAN row (term = the raw variable) whose +1-unit
 # contrast silently mismatched the displayed transformed coefficient
 # (wave-2 vignette review, dev/registre_rendu_estimands_spec.md).
-# Restrict to variables present as a bare term label; the transformed
-# term labels are reported for the footer note. A variable that is
-# both bare AND inside an interaction keeps its row: the g-computation
-# contrast is the total effect, which is the estimand.
+# Restrict to variables written as they are, alone or in an interaction;
+# the transformed term labels are reported for the footer note. The
+# contrast of a variable in an interaction is its total effect, which is
+# the estimand; one without a main effect (`sex` in `age + age:sex`) has
+# its row too, as in the AME columns.
 .estimand_bare_vars <- function(fit, rhs_vars) {
-  tl <- attr(stats::terms(fit), "term.labels")
-  keep <- intersect(rhs_vars, tl)
+  tt <- stats::terms(fit)
+  tl <- attr(tt, "term.labels")
+  keep <- intersect(rhs_vars, rownames(attr(tt, "factors")))
   dropped <- setdiff(rhs_vars, keep)
   skipped <- tl[vapply(
     tl,

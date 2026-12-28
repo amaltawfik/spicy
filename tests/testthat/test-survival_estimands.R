@@ -791,11 +791,125 @@ test_that("transformed terms get no orphan estimand row; note + caveat fire", {
 })
 
 
-# The estimand rows are rbind()ed onto coefs BEFORE new_regression_frame()
-# runs (regression_frame_survival.R), so "rmst" / "risk_diff" are frame
-# estimate_type values like any other -- and the schema validator's
-# allowed_types vocabulary has to know them. It did not, so a coxph frame
-# carrying estimands failed its own schema check.
+# The contrast of the level `to` with the level `from` of `sex`, by hand:
+# the baseline hazard of each stratum from the event times, the weights and
+# the linear predictors (Efron or Breslow), then the curves averaged.
+est_by_hand <- function(fit, d, design, horizon, w, off, stratum, ties) {
+  b <- stats::coef(fit)
+  lp <- function(x) drop(design(x) %*% b) + off
+  risk <- w * exp(lp(d))
+  times <- sort(unique(d$time[d$status == 2 & d$time <= horizon]))
+  cumhaz <- vapply(
+    seq_along(levels(stratum)),
+    function(k) {
+      here <- as.integer(stratum) == k
+      cumsum(vapply(
+        times,
+        function(s) {
+          dead <- here & d$time == s & d$status == 2
+          n <- sum(dead)
+          part <- if (ties == "efron") (seq_len(n) - 1) / n else rep(0, n)
+          at_risk <- sum(risk[here & d$time >= s])
+          sum(mean(w[dead]) / (at_risk - part * sum(risk[dead])))
+        },
+        numeric(1)
+      ))
+    },
+    numeric(length(times))
+  )
+  at_level <- function(level) {
+    x <- d
+    x$sex <- factor(rep(level, nrow(d)), levels = levels(d$sex))
+    s <- exp(-t(cumhaz[, as.integer(stratum)]) * exp(lp(x)))
+    s <- colSums(w * s) / sum(w)
+    c(
+      rmst = sum(diff(c(0, times, horizon)) * c(1, s)),
+      risk = 1 - s[[length(s)]]
+    )
+  }
+  at_level("f") - at_level("m")
+}
+
+test_that("an interaction without a main effect has the columns, equal to a hand computation", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  d <- survival::lung[!is.na(survival::lung$ph.ecog), ]
+  d$sex <- factor(d$sex, labels = c("m", "f"))
+  d$st <- factor(pmin(d$ph.ecog, 2))
+  d$w <- rep(c(0.5, 2, 1.5), length.out = nrow(d))
+  Surv <- survival::Surv
+  strata <- survival::strata
+  coxph <- survival::coxph
+  one <- rep(1, nrow(d))
+  whole <- factor(one)
+  f <- Surv(time, status) ~ age + age:sex
+  x <- function(rhs) {
+    function(d) stats::model.matrix(rhs, d)[, -1L, drop = FALSE]
+  }
+  cases <- list(
+    plain = list(coxph(f, d)),
+    weighted = list(coxph(f, d, weights = w), w = d$w),
+    breslow = list(coxph(f, d, ties = "breslow"), ties = "breslow"),
+    strata = list(coxph(update(f, . ~ . + strata(st)), d), stratum = d$st),
+    offset = list(
+      coxph(update(f, . ~ . + offset(ph.ecog / 10)), d),
+      off = d$ph.ecog / 10
+    ),
+    other = list(
+      coxph(Surv(time, status) ~ sex + age:sex, d),
+      design = x(~ sex + age:sex)
+    ),
+    neither = list(
+      coxph(Surv(time, status) ~ age:sex, d),
+      design = x(~ age:sex)
+    )
+  )
+  for (nm in names(cases)) {
+    fit <- cases[[nm]][[1L]]
+    got <- .coxph_estimand_points(
+      fit,
+      .coxph_estimand_data(fit),
+      TRUE,
+      TRUE,
+      365,
+      365
+    )
+    got <- got[got$term == "sexf", ]
+    expect_identical(nrow(got), 1L, info = nm)
+    args <- utils::modifyList(
+      list(
+        fit = fit,
+        d = d,
+        design = x(~ age + age:sex),
+        horizon = 365,
+        w = one,
+        off = 0,
+        stratum = whole,
+        ties = "efron"
+      ),
+      cases[[nm]][-1L]
+    )
+    expect_equal(
+      c(rmst = got$rmst, risk = got$risk),
+      do.call(est_by_hand, args),
+      tolerance = 1e-8,
+      info = nm
+    )
+  }
+  # The table: the variable without a main effect has its rows.
+  set.seed(1)
+  fr <- as_regression_frame(
+    cases$plain[[1L]],
+    show_columns = c("b", "rmst"),
+    tau = 365,
+    boot_n = 5
+  )
+  rows <- fr$coefs[fr$coefs$estimate_type == "rmst", ]
+  expect_setequal(rows$term, c("age", "sexm", "sexf"))
+  expect_true(all(rows$std_error[!rows$is_ref] > 0))
+  expect_length(fr$info$extras$survival_estimands$skipped_terms, 0L)
+})
+
 test_that("the level an estimand is contrasted against has its row", {
   skip_on_cran()
   skip_if_not_installed("survival")
@@ -865,6 +979,11 @@ test_that("the level an estimand is contrasted against has its row", {
   expect_match(shown, "\u2013", fixed = TRUE)
 })
 
+# The estimand rows are rbind()ed onto coefs BEFORE new_regression_frame()
+# runs (regression_frame_survival.R), so "rmst" / "risk_diff" are frame
+# estimate_type values like any other -- and the schema validator's
+# allowed_types vocabulary has to know them. It did not, so a coxph frame
+# carrying estimands failed its own schema check.
 test_that("a frame carrying estimand rows passes the schema validator", {
   skip_if_not_installed("survival")
   d <- .est_lung()

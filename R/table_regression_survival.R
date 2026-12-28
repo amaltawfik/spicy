@@ -99,8 +99,11 @@
 #' curve of every subject is predicted under each level of the predictor,
 #' the other covariates kept as observed, the curves are averaged, and the
 #' two standardized curves are integrated up to `tau` (RMST) or read at
-#' `at_time` and complemented (risk). Their standard errors and intervals
-#' come from a nonparametric bootstrap of `boot_n` replicates, and a
+#' `at_time` and complemented (risk). A variable written as it is in the
+#' formula has its rows, also when only an interaction has it (`sex` in
+#' `age + age:sex`). One the formula transforms (`log(age)`,
+#' `I(age / 10)`) has none, and the note says so. The standard errors and
+#' intervals come from a nonparametric bootstrap of `boot_n` replicates, and a
 #' weighted fit averages the curves with its weights. What a replicate
 #' draws follows the inference of the table. When it is grouped (a
 #' `cluster` with a robust `vcov`, or the fit's own `cluster`), whole
