@@ -1222,7 +1222,8 @@ as_regression_frame.gls <- function(
 # the copy an lme keeps (keep.data = TRUE), `data` evaluated in the
 # environment of the formula (where the fit was made, inside a function
 # too), then from nlme's namespace and the search path, as
-# nlme::getData() does. A list of list(data, kept).
+# nlme::getData() does. Without `data`, the variables themselves. A list of
+# list(data, kept).
 .nlme_call_data <- function(fit) {
   out <- list()
   if (is.data.frame(fit$data)) {
@@ -1230,6 +1231,11 @@ as_regression_frame.gls <- function(
   }
   expr <- fit$call$data
   if (is.null(expr)) {
+    # `gls(y ~ x)`: the variables of the workspace.
+    d <- .cluster_data_with(fit, names(fit$groups), global = TRUE)
+    if (is.data.frame(d)) {
+      out[[length(out) + 1L]] <- list(data = d, kept = FALSE)
+    }
     return(out)
   }
   # A call with `data = data` finds utils::data() from the namespace.

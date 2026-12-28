@@ -629,3 +629,41 @@ test_that("AME stay on the levels of the data where the term cannot tell", {
     expect_equal(got[["gb"]], plain[["gb"]], tolerance = 0.05)
   }
 })
+
+test_that("a gls or an lme without `data` has the table of one with it", {
+  skip_unless("nlme")
+  d <- releveled_data()
+  y <- d$y
+  x <- d$x
+  g <- d$g
+  id <- d$id
+  pairs <- list(
+    list(nlme::gls(y ~ x + g), nlme::gls(y ~ x + g, data = d)),
+    list(
+      nlme::lme(y ~ x + g, random = ~ 1 | id),
+      nlme::lme(y ~ x + g, random = ~ 1 | id, data = d)
+    )
+  )
+  for (pair in pairs) {
+    with_data <- said_table(pair[[2L]], show_columns = with_ame)
+    expect_true(all(c("ga", "gb", "gc") %in% with_data$rows$term))
+    g <- d$g
+    expect_same_table(
+      said_table(pair[[1L]], show_columns = with_ame),
+      with_data,
+      "no data"
+    )
+    g <- changed_orders$reversed(d$g)
+    expect_same_table(
+      said_table(pair[[1L]], show_columns = with_ame),
+      with_data,
+      "no data, reordered"
+    )
+    # Variables that changed are not the data of the fit.
+    y <- d$y + 1
+    changed <- said_table(pair[[1L]], show_columns = with_ame)
+    expect_true(any(grepl("cannot be found", changed$said, fixed = TRUE)))
+    expect_false("ga" %in% changed$rows$term)
+    y <- d$y
+  }
+})
