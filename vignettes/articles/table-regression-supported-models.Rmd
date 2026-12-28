@@ -110,8 +110,8 @@ spicy's `rmst` and `risk_diff` columns give covariate-adjusted
 differences in restricted mean survival time (RMST) and in cumulative
 incidence, by g-computation. A reader can act on these absolute,
 time-anchored quantities. They are available for `coxph()`, `rms::cph()`,
-`survreg()` and `flexsurvreg()` fits in a single table, and for `coxph()`
-in the univariable screen of `table_regression_uv()`.
+`survreg()`, `flexsurvreg()` and `svycoxph()` fits in a single table, and
+for `coxph()` in the univariable screen of `table_regression_uv()`.
 
 And when you fit something the guide does not cover: if the class is
 supported, the registry below renders it; if it is not, spicy
@@ -161,8 +161,8 @@ How to read the columns:
   `per outcome` (multinomial) is one effect per non-reference
   outcome. `survival::coxph` refuses AME, because the hazard scale has
   no marginal-probability effect. It provides covariate-adjusted
-  `rmst` and `risk_diff` columns instead, as do `rms::cph` and
-  `flexsurvreg`. `survreg` has both.
+  `rmst` and `risk_diff` columns instead, as do `rms::cph`,
+  `survey::svycoxph` and `flexsurvreg`. `survreg` has both.
   `yes (draws)` means the effect is computed per posterior draw and
   summarized as a posterior median with MAD SD and credible interval.
   Under every entry, the AME of a continuous predictor is the average

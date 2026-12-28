@@ -142,7 +142,7 @@ test_that("the nested refusal for a design fit names regTermTest() and anova()",
   expect_s3_class(anova(m$fit0, m$fit), "regTermTestLRT")
 })
 
-# ---- RMST on a svycoxph: the design refusal comes first --------------------
+# ---- svycoxph -------------------------------------------------------------
 
 .scox_fixture <- function() {
   skip_if_not_installed("survey")
@@ -178,35 +178,11 @@ test_that("survey 4.5 still has no AIC for svycoxph, which keeps the token refus
   )
 })
 
-test_that("RMST on a svycoxph is refused for the design before tau is asked", {
-  fit <- .scox_fixture()
-  head_line <- "RMST / risk-difference columns are not available for a design-based Cox fit."
-  for (args in list(list(), list(tau = 1000))) {
-    err <- expect_error(
-      do.call(
-        table_regression,
-        c(list(fit, show_columns = c("b", "rmst")), args)
-      ),
-      class = "spicy_unsupported"
-    )
-    msg <- conditionMessage(err)
-    expect_match(msg, head_line, fixed = TRUE)
-    expect_no_match(msg, "explicit horizon", fixed = TRUE)
-    expect_no_match(msg, "(M1)", fixed = TRUE)
-  }
-  # Among several models, the design fit is named as its column is.
-  data(pbc, package = "survival", envir = environment())
-  plain <- survival::coxph(
-    survival::Surv(time, status > 0) ~ log(bili),
-    data = pbc
+test_that("RMST on a svycoxph asks for tau as on any Cox model", {
+  expect_error(
+    table_regression(.scox_fixture(), show_columns = c("b", "rmst")),
+    "explicit horizon",
+    fixed = TRUE,
+    class = "spicy_invalid_input"
   )
-  err <- expect_error(
-    table_regression(
-      list(Plain = plain, Design = fit),
-      show_columns = c("b", "risk_diff"),
-      at_time = 1000
-    ),
-    class = "spicy_unsupported"
-  )
-  expect_match(conditionMessage(err), "Cox fit (Design).", fixed = TRUE)
 })

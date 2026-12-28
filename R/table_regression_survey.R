@@ -12,7 +12,9 @@
 #' @section Usage:
 #' `r spicy:::.render_family_usage("Survey-weighted")`
 #'
-#' This family has no argument of its own. The other arguments are
+#' `tau` and `at_time`, the horizons of the RMST and risk-difference
+#' columns, serve `svycoxph` fits and are described in
+#' [table_regression_survival]. The other arguments are
 #' documented in [table_regression()]; the values they take for
 #' survey-design models are listed below.
 #'
@@ -34,12 +36,16 @@
 #'     `r spicy:::.sec_link("Fit statistics")`.}
 #'   \item{`nested`}{`r spicy:::.render_family_arg("Survey-weighted", "nested")`
 #'     See `r spicy:::.sec_link("What is refused, and why")`.}
+#'   \item{`boot_n`}{For the RMST and risk-difference columns of
+#'     `svycoxph`, the largest number of refits of the jackknife; see
+#'     `r spicy:::.sec_link("RMST and risk differences")`.}
 #' }
 #'
 #' @section Engines:
 #' `r spicy:::.render_supported_models_md("Survey-weighted")`
 #'
-#' AME: whether the average-marginal-effects columns are available.
+#' AME: whether the average-marginal-effects columns are available; for
+#' `svycoxph`, the RMST and risk-difference columns stand in their place.
 #' Exponentiate: what `exponentiate = TRUE` gives. Blocks: the labeled
 #' blocks of rows the class adds below its coefficients. vcov: the values
 #' of `vcov` the class accepts. The same rows are
@@ -72,6 +78,30 @@
 #' cancel, so it ends one above the two other classes). The value is read
 #' off the object, and the note prints it. The interval uses the same
 #' distribution, and so do the average marginal effects.
+#'
+#' @section RMST and risk differences:
+#' `r spicy:::.sec_anchor("RMST and risk differences")`
+#'
+#' The columns of a `svycoxph` fit are those of a Cox model without a
+#' design ([table_regression_survival]): the difference in restricted mean
+#' survival time over `[0, tau]` and in cumulative incidence at `at_time`,
+#' by g-computation, the curves averaged with the weights of the fit.
+#'
+#' Their variance is that of the design, by replication: the model is
+#' estimated and the curves are standardized again under each column of
+#' replicate weights. A replicate design brings its own. For the others,
+#' [survey::as.svrepdesign()] builds the jackknife that drops one primary
+#' sampling unit at a time (`JK1`, or `JKn` with strata). It takes one refit
+#' per unit, so a design with more than `boot_n` units is refused: raise
+#' `boot_n`, or fit the model on a replicate design. The
+#' note names the scheme and the number of replicates. The tests are Wald t
+#' at `survey::degf(design)` degrees of freedom.
+#'
+#' A calibrated, post-stratified or raked design is refused unless it is a
+#' replicate design, since each replicate has to be calibrated in turn:
+#' `survey::calibrate(survey::as.svrepdesign(design), ...)`, then the fit.
+#' Two-phase designs and designs with `pps` are refused, and so is a
+#' stratum with a single primary sampling unit.
 #'
 #' @section Fit statistics:
 #' `r spicy:::.sec_anchor("Fit statistics")`
@@ -111,10 +141,9 @@
 #'     and test a term under the design with [survey::regTermTest()].
 #'   \item The AME for `svycoxph`, on the same ground as for a Cox model
 #'     without a design ([table_regression_survival]).
-#'   \item The `"rmst"` and `"risk_diff"` columns for `svycoxph`: their
-#'     uncertainty comes from resampling subjects, which ignores the strata
-#'     and clusters the design declares. Use [survey::svykm()] for a
-#'     marginal curve.
+#'   \item The `"rmst"` and `"risk_diff"` columns of a `svycoxph` fit on a
+#'     design whose replicate weights cannot be built; see
+#'     `r spicy:::.sec_link("RMST and risk differences")`.
 #'   \item `standardized`.
 #' }
 #'

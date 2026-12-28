@@ -350,7 +350,7 @@
       "Survey-weighted",
       "svycoxph",
       "survey::svycoxph()",
-      "no",
+      "RMST / risk diff",
       "HR",
       "-"
     ),
@@ -1323,7 +1323,12 @@
     ),
     svyglm = cell(wald, "df", "Marginal effects"),
     svyolr = cell(wald, "df", "Marginal effects"),
-    svycoxph = cell(wald, "df", "n_events"),
+    svycoxph = cell(
+      wald,
+      "df",
+      "n_events",
+      c("Survival estimands" = "right-censored without entry time")
+    ),
     gam = cell(
       wald,
       c(df = "estimated dispersion"),

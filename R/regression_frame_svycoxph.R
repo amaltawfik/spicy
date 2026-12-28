@@ -56,11 +56,6 @@ as_regression_frame.svycoxph <- function(
   ...
 ) {
   .check_survey_available()
-  # Before anything is built: the estimand rows would otherwise be
-  # constructed and only then meet a validator that does not know their
-  # estimate_type.
-  .svycoxph_refuse_estimands(show_columns, model_id)
-
   df <- .design_model_df(fit)
   coefs <- .svycoxph_coefs(fit, ci_level = ci_level, df = df)
   coefs <- .apply_robust_vcov_to_coefs(
@@ -71,6 +66,17 @@ as_regression_frame.svycoxph <- function(
     ci_level,
     test = "t"
   )
+  # RMST / risk-difference rows, NULL when none is requested.
+  estimands <- .svycoxph_estimand_rows(
+    fit,
+    model_id,
+    show_columns,
+    tau,
+    at_time,
+    ci_level,
+    boot_n
+  )
+  coefs <- rbind(coefs, estimands$rows)
   info <- .svycoxph_info(
     fit,
     vcov_kind = vcov,
@@ -80,6 +86,9 @@ as_regression_frame.svycoxph <- function(
     model_id = model_id,
     df = df
   )
+  if (!is.null(estimands)) {
+    info$extras$survival_estimands <- .estimand_extras(estimands)
+  }
 
   ex <- .apply_exp_to_survival_frame(coefs, info, exponentiate)
   frame <- new_regression_frame(ex$coefs, ex$info, fit)
@@ -103,73 +112,173 @@ as_regression_frame.svycoxph <- function(
 # ---- Internal helpers -----------------------------------------------------
 
 # Absolute survival estimands (RMST difference, risk difference) under a
-# sampling design: refused, with the cause named and a route out.
-#
-# The estimand is not what is wrong -- the RMST and risk-difference
-# columns were validated against exact adjustedCurves /
-# riskRegression oracles. Two OTHER things break, and only the second
-# is about inference.
-#
-# 1. The g-computation does not run on this class at all.
-#    `.coxph_baseline()` calls survival::basehaz(), basehaz() goes
-#    through survfit(), and survey's method for the class is
-#
-#      survfit.svycoxph <- function(formula, ...)
-#        stop("No survfit method for survey models")
-#
-#    so the baseline step stops before computing anything (measured on
-#    survey 4.5: "No survfit method for survey models"). The route out
-#    is to declass the fit to plain `coxph` for the baseline, which
-#    does run -- a path of its own, not a component swap.
-#
-# 2. The inference breaks separately. `.survival_estimand_rows()`
-#    resamples SUBJECTS, and a row bootstrap ignores the strata and
-#    clusters the design declares. What that costs is
-#    design-dependent, not a constant: over five designs and three
-#    data seeds, a between-cluster contrast is understated by roughly
-#    1.5x to 6x, ordered by cluster count and cluster size, while a
-#    within-cluster contrast and a zero-ICC control both sit at ~1x.
-#    And it is not specific to these columns: the estimand-level
-#    ratios track the coefficient-level ones design by design. This is
-#    the ordinary Cox design effect transported onto the estimand.
-#
-# The design's own replication (as.svrepdesign() / withReplicates())
-# is what replaces the row bootstrap.
-.svycoxph_refuse_estimands <- function(show_columns, model_id) {
-  tokens <- c(
-    "rmst",
-    "rmst_se",
-    "rmst_ci",
-    "rmst_p",
-    "risk_diff",
-    "risk_diff_se",
-    "risk_diff_ci",
-    "risk_diff_p"
-  )
-  asked <- intersect(tokens, show_columns)
-  if (length(asked) == 0L) {
-    return(invisible(NULL))
+# sampling design. The estimates are those of a coxph with the weights of
+# the design: the g-computation runs on that coxph, because survey has no
+# survfit() method for a svycoxph. The bootstrap of a coxph draws rows and
+# ignores the strata and clusters of the design (a contrast between
+# clusters had half its standard error in a simulation of 2026-12-28), so
+# the variance is the design's own replication: the replicate weights the
+# design has, or the jackknife of the primary sampling units of
+# survey::as.svrepdesign(), one refit per unit and `boot_n` of them at
+# most. The rescaled bootstrap is not offered beyond: with 200 replicates
+# of 300 units, the intervals of a continuous covariate covered 92 % in
+# the simulation where the jackknife was within 93-97 %. Tests on t, at
+# survey::degf().
+.svycoxph_estimand_rows <- function(
+  fit,
+  model_id,
+  show_columns,
+  tau,
+  at_time,
+  ci_level,
+  boot_n
+) {
+  if (!any(.ESTIMAND_TOKENS %in% show_columns)) {
+    return(NULL)
   }
-  # The model is named only where there is a choice: table_regression()
-  # passes NULL for a table of one model, its display name otherwise.
+  des <- .svycoxph_estimand_design(fit, model_id)
+  # One row of `data` per row of the fit, with the weights the fit used.
+  data <- des$variables
+  w <- as.numeric(fit$weights %||% rep(1, nrow(data)))
+  data[[.ESTIMAND_W]] <- w
+  refit <- function(fit, d) {
+    .coxph_refit_on(
+      stats::formula(fit),
+      d,
+      d[[.ESTIMAND_W]],
+      ties = fit$method
+    )
+  }
+  twin <- tryCatch(refit(fit, data), error = function(e) e)
+  same <- !inherits(twin, "error") &&
+    isTRUE(all.equal(
+      unname(stats::coef(twin)),
+      unname(stats::coef(fit)),
+      tolerance = 1e-6
+    ))
+  if (!same) {
+    .estimand_abort_rows(paste0(
+      "The Cox model of the rows of the design does not have the ",
+      "coefficients of the fit."
+    ))
+  }
+  .survival_estimand_rows(
+    twin,
+    model_id,
+    show_columns,
+    tau,
+    at_time,
+    ci_level,
+    boot_n,
+    df = survey::degf(des),
+    gates_fn = .coxph_estimand_gates,
+    data_fn = function(fit) data,
+    points_fn = .coxph_estimand_points,
+    refit_fn = refit,
+    replicates_fn = function() {
+      .svycoxph_replicates(fit, w, boot_n, model_id)
+    }
+  )
+}
+
+# The design on the rows of the fit, or the refusal of one whose variance
+# has no replication here.
+.svycoxph_estimand_design <- function(fit, model_id) {
+  des <- fit$survey.design
+  if (inherits(des, c("twophase", "twophase2", "pps"))) {
+    .svycoxph_abort_estimands(
+      model_id,
+      if (inherits(des, "pps")) {
+        "a design with unequal probabilities given by `pps`"
+      } else {
+        "a two-phase design"
+      },
+      "survey has no replicate weights for such a design."
+    )
+  }
+  if (!inherits(des, "svyrep.design") && !is.null(des$postStrata)) {
+    .svycoxph_abort_estimands(
+      model_id,
+      "a calibrated or post-stratified design",
+      paste0(
+        "Replicate weights must be calibrated themselves: build the ",
+        "replicate design first, calibrate it, and refit."
+      )
+    )
+  }
+  n <- .design_fit_n_obs(fit)
+  out <- .design_analytic(fit, n)
+  if (is.null(out) || !identical(nrow(out$variables), n)) {
+    .estimand_abort_rows("The rows of the design are not those of the fit.")
+  }
+  out
+}
+
+.svycoxph_abort_estimands <- function(model_id, what, why) {
   spicy_abort(
     c(
       sprintf(
-        "RMST / risk-difference columns are not available for a design-based Cox fit%s.",
-        if (is.null(model_id)) "" else sprintf(" (%s)", model_id)
+        "RMST / risk-difference columns are not available for a `svycoxph` fit on %s%s.",
+        what,
+        .estimand_model_suffix(model_id)
       ),
-      "x" = paste0(
-        "Their standard errors come from a bootstrap of the rows, which ",
-        "ignores the strata and clusters of the design. For a contrast ",
-        "between clusters, it understates the standard error."
-      ),
-      "i" = paste0(
-        "For a marginal survival curve under the design, use ",
-        "`survey::svykm()`; for a design-based test of a term, ",
-        "`survey::regTermTest(fit, ~term)`."
-      )
+      "i" = why
     ),
     class = "spicy_unsupported"
+  )
+}
+
+# The replicate weights of the design of a fit, on the scale of the weights
+# `w` of the fit, with what the variance of a replicated estimate needs.
+# The design is replicated before the rows with a missing value are
+# dropped, so that a primary sampling unit without a complete row still
+# counts as one.
+.svycoxph_replicates <- function(fit, w, boot_n, model_id) {
+  des <- fit$survey.design
+  keep <- if (nrow(des) == length(w)) {
+    seq_along(w)
+  } else {
+    -as.integer(stats::na.action(fit))
+  }
+  if (!inherits(des, "svyrep.design")) {
+    n_psu <- length(unique(des$cluster[[1L]]))
+    if (n_psu > boot_n) {
+      .svycoxph_abort_estimands(
+        model_id,
+        sprintf(
+          "a design with %d primary sampling units, more than `boot_n` (%d)",
+          n_psu,
+          as.integer(boot_n)
+        ),
+        sprintf(
+          paste0(
+            "Their variance refits the model without each unit in turn: ",
+            "set `boot_n = %d` or more, or fit the model on a replicate ",
+            "design (`survey::as.svrepdesign()`)."
+          ),
+          n_psu
+        )
+      )
+    }
+    des <- tryCatch(
+      survey::as.svrepdesign(des),
+      error = function(e) {
+        .svycoxph_abort_estimands(
+          model_id,
+          "a design that cannot be replicated",
+          conditionMessage(e)
+        )
+      }
+    )
+  }
+  ratio <- stats::weights(des, "analysis") / stats::weights(des, "sampling")
+  list(
+    weights = as.matrix(ratio)[keep, , drop = FALSE] * w,
+    type = des$type,
+    bootstrap = grepl("bootstrap", des$type %||% ""),
+    scale = des$scale,
+    rscales = des$rscales,
+    mse = des$mse
   )
 }
 
@@ -291,9 +400,8 @@ as_regression_frame.svycoxph <- function(
   # proportional-hazards model has no natural response scale to average a
   # marginal effect on. (marginaleffects also recurses without end on
   # this class, which is a separate matter -- the refusal stands even
-  # once that is fixed.) The absolute-effect estimands that replace it
-  # for coxph are themselves refused here; see
-  # .svycoxph_refuse_estimands().
+  # once that is fixed.) The RMST and risk differences replace it, as for
+  # coxph; see .svycoxph_estimand_rows().
   supports <- list(
     ame = FALSE,
     partial_effect_size = FALSE,

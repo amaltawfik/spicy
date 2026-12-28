@@ -108,7 +108,8 @@ rm_estimands_computed <- c(
   "coxph_strata",
   "cph",
   "flexsurvreg",
-  "survreg"
+  "survreg",
+  "svycoxph"
 )
 
 rm_swept <- function(id, key) {

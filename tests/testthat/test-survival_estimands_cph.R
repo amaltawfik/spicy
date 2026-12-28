@@ -243,7 +243,8 @@ test_that("what the columns of a cph refuse", {
   # The other rms fits have no such columns.
   expect_error(
     ask(rms::ols(mpg ~ wt, data = mtcars)),
-    "`rms::cph` fit",
+    "not available for this model class (`ols`)",
+    fixed = TRUE,
     class = "spicy_invalid_input"
   )
 })

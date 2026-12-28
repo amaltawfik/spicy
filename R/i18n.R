@@ -911,6 +911,10 @@
   # hole in each: the replicate count. DATA.
   note_estimand_method = "; adjusted by g-computation from the fitted model, SEs by nonparametric bootstrap (%s replicates).",
   note_estimand_method_stratified = "; adjusted by g-computation from the fitted model (within-stratum baselines), SEs by nonparametric bootstrap (%s replicates).",
+  # The same two for a survey design. One hole: the replication scheme as
+  # survey names it and the replicate count ("JKn, 40"). DATA.
+  note_estimand_method_design = "; adjusted by g-computation from the fitted model, SEs from replicate weights of the survey design (%s replicates).",
+  note_estimand_method_design_stratified = "; adjusted by g-computation from the fitted model (within-stratum baselines), SEs from replicate weights of the survey design (%s replicates).",
   # The separator of a range of numbers, closed up: the en dash Chicago
   # sets ("280\u2013300"). `.fmt_range()` composes the range, and the
   # templates that carry one (`note_uv_varying_n`,

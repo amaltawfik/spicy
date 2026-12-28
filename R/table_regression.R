@@ -1453,7 +1453,8 @@
 #'   AME, partial effect sizes). Default `0.95`.
 #' @param boot_n Number of bootstrap replicates when
 #'   `vcov = "bootstrap"`, and of the bootstrap of the RMST and
-#'   risk-difference columns: a positive whole number, as in
+#'   risk-difference columns (for a survey design, see
+#'   [table_regression_survey]): a positive whole number, as in
 #'   [table_continuous_lm()] and [table_multiresponse()]. Default
 #'   `1000L`, the default of [table_continuous_lm()], which computes the
 #'   same bootstrap variance. That variance, of a `lm` or `glm` fit, needs
@@ -2723,20 +2724,6 @@ table_regression <- function(
     validate_show_columns(show_columns, standardized)
   }
   validate_show_fit_stats(show_fit_stats)
-  # A design-based Cox fit refuses the RMST / risk-difference columns
-  # whatever the horizon, so that refusal comes before the request for
-  # `tau`: asking for a horizon the table then refuses sent the user
-  # round twice.
-  is_svycox <- vapply(models, inherits, logical(1), "svycoxph")
-  if (any(is_svycox)) {
-    i_svycox <- which(is_svycox)[1L]
-    .svycoxph_refuse_estimands(
-      show_columns,
-      if (.reg_model_count(length(models), panel_req) > 1L) {
-        .model_display_names(models, panel_req)[i_svycox]
-      }
-    )
-  }
   .reg_refuse_estimand_class(models, show_columns, panel_req)
   # Survival estimand horizons: the horizon defines the estimand, so
   # it is explicit and mandatory -- and refused when unused.
@@ -5937,12 +5924,11 @@ table_regression <- function(
 }
 
 # The RMST / risk-difference columns are computed for a `coxph`, a `cph`,
-# a `survreg` and a `flexsurvreg` fit (R/regression_survival_estimands.R). Every other class
+# a `svycoxph`, a `survreg` and a `flexsurvreg` fit (R/regression_survival_estimands.R). Every other class
 # refuses them whatever the horizon, so the refusal comes before the
 # request for `tau` or `at_time`: asking for a horizon the table then
-# refuses sent the user round twice. A design-based Cox fit has its own
-# refusal (.svycoxph_refuse_estimands()); a univariable screen answers
-# for its fits later. The condition of a fit (a frailty term, strata of a
+# refuses sent the user round twice. A univariable screen answers for its
+# fits later. The condition of a fit (a frailty term, strata of a
 # survreg) is read with the fit, once the horizon is known.
 .reg_refuse_estimand_class <- function(models, show_columns, panel = NULL) {
   if (!any(.ESTIMAND_TOKENS %in% show_columns)) {
@@ -5950,7 +5936,7 @@ table_regression <- function(
   }
   for (i in seq_along(models)) {
     m <- models[[i]]
-    if (inherits(m, c("spicy_screen", "svycoxph"))) {
+    if (inherits(m, "spicy_screen")) {
       next
     }
     if (inherits(m, "tobit")) {
@@ -6001,8 +5987,9 @@ table_regression <- function(
 
 # The classes that have the RMST / risk-difference columns.
 .ESTIMAND_ENGINES_HINT <- paste0(
-  "They are computed by g-computation from a `survival::coxph` or ",
-  "`rms::cph` fit on right-censored single-record data, or a ",
+  "They are computed by g-computation from a `survival::coxph`, ",
+  "`rms::cph` or `survey::svycoxph` fit on right-censored single-record ",
+  "data, or a ",
   "`survival::survreg` or `flexsurv::flexsurvreg` fit."
 )
 

@@ -30,7 +30,9 @@ units and the residual degrees of freedom.
 )
 }\if{html}{\out{</div>}}
 
-This family has no argument of its own. The other arguments are
+\code{tau} and \code{at_time}, the horizons of the RMST and risk-difference
+columns, serve \code{svycoxph} fits and are described in
+\link{table_regression_survival}. The other arguments are
 documented in \code{\link[=table_regression]{table_regression()}}; the values they take for
 survey-design models are listed below.
 }
@@ -66,6 +68,7 @@ the log link.}
 \itemize{
 \item \emph{Coefficient}: \code{"df"}.
 \item \emph{Sample}: \code{"n_events"}.
+\item \emph{Survival estimands}: \code{"rmst"}, \code{"rmst_se"}, \code{"rmst_ci"}, \code{"rmst_p"}, \code{"risk_diff"}, \code{"risk_diff_se"}, \code{"risk_diff_ci"}, \code{"risk_diff_p"} (these 8: right-censored without entry time).
 }
 }}
 \item{\code{show_fit_stats}}{The rows shown by default:
@@ -79,6 +82,9 @@ On request, \code{"eff_p"} and \code{"concordance"}; see
 \ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{Fit statistics}}.}
 \item{\code{nested}}{Refused.
 See \ifelse{html}{\out{<a href="#sec-what-is-refused-and-why">What is refused, and why</a>}}{\emph{What is refused, and why}}.}
+\item{\code{boot_n}}{For the RMST and risk-difference columns of
+\code{svycoxph}, the largest number of refits of the jackknife; see
+\ifelse{html}{\out{<a href="#sec-rmst-and-risk-differences">RMST and risk differences</a>}}{\emph{RMST and risk differences}}.}
 }
 }
 
@@ -87,11 +93,12 @@ See \ifelse{html}{\out{<a href="#sec-what-is-refused-and-why">What is refused, a
    Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
    \code{svyglm} \tab \code{survey::svyglm()} \tab yes (design-based) \tab OR / IRR \tab - \tab classical (design-based) \cr
    \code{svyolr} \tab \code{survey::svyolr()} \tab per category (design-based) \tab OR (logit) \tab Thresholds \tab classical (design-based) \cr
-   \code{svycoxph} \tab \code{survey::svycoxph()} \tab no \tab HR \tab - \tab classical (design-based) \cr
+   \code{svycoxph} \tab \code{survey::svycoxph()} \tab RMST / risk diff \tab HR \tab - \tab classical (design-based) \cr
 }
 
 
-AME: whether the average-marginal-effects columns are available.
+AME: whether the average-marginal-effects columns are available; for
+\code{svycoxph}, the RMST and risk-difference columns stand in their place.
 Exponentiate: what \code{exponentiate = TRUE} gives. Blocks: the labeled
 blocks of rows the class adds below its coefficients. vcov: the values
 of \code{vcov} the class accepts. The same rows are
@@ -128,6 +135,32 @@ survey do not share one expression (a Cox fit carries
 cancel, so it ends one above the two other classes). The value is read
 off the object, and the note prints it. The interval uses the same
 distribution, and so do the average marginal effects.
+}
+
+\section{RMST and risk differences}{
+
+\if{html}{\out{<a id="sec-rmst-and-risk-differences" style="scroll-margin-top: 5em"></a>}}
+
+The columns of a \code{svycoxph} fit are those of a Cox model without a
+design (\link{table_regression_survival}): the difference in restricted mean
+survival time over \verb{[0, tau]} and in cumulative incidence at \code{at_time},
+by g-computation, the curves averaged with the weights of the fit.
+
+Their variance is that of the design, by replication: the model is
+estimated and the curves are standardized again under each column of
+replicate weights. A replicate design brings its own. For the others,
+\code{\link[survey:as.svrepdesign]{survey::as.svrepdesign()}} builds the jackknife that drops one primary
+sampling unit at a time (\code{JK1}, or \code{JKn} with strata). It takes one refit
+per unit, so a design with more than \code{boot_n} units is refused: raise
+\code{boot_n}, or fit the model on a replicate design. The
+note names the scheme and the number of replicates. The tests are Wald t
+at \code{survey::degf(design)} degrees of freedom.
+
+A calibrated, post-stratified or raked design is refused unless it is a
+replicate design, since each replicate has to be calibrated in turn:
+\code{survey::calibrate(survey::as.svrepdesign(design), ...)}, then the fit.
+Two-phase designs and designs with \code{pps} are refused, and so is a
+stratum with a single primary sampling unit.
 }
 
 \section{Fit statistics}{
@@ -171,10 +204,9 @@ like an answer. Put the models side by side with \code{nested = FALSE},
 and test a term under the design with \code{\link[survey:regTermTest]{survey::regTermTest()}}.
 \item The AME for \code{svycoxph}, on the same ground as for a Cox model
 without a design (\link{table_regression_survival}).
-\item The \code{"rmst"} and \code{"risk_diff"} columns for \code{svycoxph}: their
-uncertainty comes from resampling subjects, which ignores the strata
-and clusters the design declares. Use \code{\link[survey:svykm]{survey::svykm()}} for a
-marginal curve.
+\item The \code{"rmst"} and \code{"risk_diff"} columns of a \code{svycoxph} fit on a
+design whose replicate weights cannot be built; see
+\ifelse{html}{\out{<a href="#sec-rmst-and-risk-differences">RMST and risk differences</a>}}{\emph{RMST and risk differences}}.
 \item \code{standardized}.
 }
 }

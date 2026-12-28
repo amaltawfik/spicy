@@ -41,7 +41,8 @@
     "boot_n",
     "boot_valid",
     "stratified",
-    "skipped_terms"
+    "skipped_terms",
+    "replicate_type"
   )]
 }
 
@@ -1526,6 +1527,10 @@
 # (pinned by a witness, since it is arithmetic and not an API promise).
 # A finite value gives a Wald-t instead, and the rows say so through
 # `test_type`.
+#
+# `replicates_fn` gives the replicate weights of a sampling design
+# (.svycoxph_replicates()): each replicate is then the rows of the fit
+# under one column of weights, and the variance is that of the design.
 .survival_estimand_rows <- function(
   fit,
   model_id,
@@ -1540,7 +1545,8 @@
   gates_fn,
   data_fn,
   points_fn,
-  refit_fn
+  refit_fn,
+  replicates_fn = NULL
 ) {
   want_rmst <- any(
     c("rmst", "rmst_se", "rmst_ci", "rmst_p") %in%
@@ -1630,14 +1636,25 @@
   # Bootstrap: resample, refit, recompute every contrast. A replicate
   # draws clusters, subjects or rows (.estimand_boot_mode()).
   n <- nrow(data)
-  bm <- .estimand_boot_mode(fit, data, vcov, cluster)
+  reps_design <- if (is.null(replicates_fn)) NULL else replicates_fn()
+  if (is.null(reps_design)) {
+    bm <- .estimand_boot_mode(fit, data, vcov, cluster)
+  } else {
+    bm <- list(mode = "design")
+    boot_n <- ncol(reps_design$weights)
+  }
   boot_est <- array(
     NA_real_,
     dim = c(boot_n, nrow(pts), 2L),
     dimnames = list(NULL, pts$term, c("rmst", "risk"))
   )
   for (b in seq_len(boot_n)) {
-    dboot <- if (identical(bm$mode, "clusters")) {
+    dboot <- if (identical(bm$mode, "design")) {
+      wb <- reps_design$weights[, b]
+      d <- data
+      d[[.ESTIMAND_W]] <- wb
+      d[wb > 0, , drop = FALSE]
+    } else if (identical(bm$mode, "clusters")) {
       .estimand_draw_clusters(data, bm$groups)
     } else if (identical(bm$mode, "subjects")) {
       .estimand_draw_subjects(data)
@@ -1682,8 +1699,12 @@
   build <- function(estimand_key, estimate_type) {
     est <- pts[[estimand_key]]
     reps <- matrix(boot_est[,, estimand_key], nrow = boot_n)
-    se <- apply(reps, 2L, stats::sd, na.rm = TRUE)
     n_valid <- apply(reps, 2L, function(x) sum(is.finite(x)))
+    se <- if (is.null(reps_design)) {
+      apply(reps, 2L, stats::sd, na.rm = TRUE)
+    } else {
+      .estimand_design_se(reps, reps_design, est, model_id)
+    }
     if (any(n_valid < boot_n * 0.5)) {
       spicy_abort(
         sprintf(
@@ -1737,8 +1758,44 @@
     boot_n = boot_n,
     boot_valid = as.integer(boot_valid),
     stratified = !is.null(attr(fit$terms, "specials")$strata),
-    skipped_terms = skipped_terms
+    skipped_terms = skipped_terms,
+    replicate_type = if (!is.null(reps_design)) reps_design$type %||% ""
   )
+}
+
+# The standard errors of the estimates `est` from their values `reps` under
+# the replicate weights of a design, one row per replicate. A bootstrap
+# loses a replicate that could not be estimated; a jackknife or a balanced
+# scheme would lose the share of the variance that replicate carries.
+.estimand_design_se <- function(reps, design, est, model_id) {
+  ok <- stats::complete.cases(reps)
+  if (!all(ok) && !design$bootstrap) {
+    spicy_abort(
+      c(
+        sprintf(
+          "RMST / risk-difference columns need the Cox model estimated under every replicate weight of the design%s.",
+          .estimand_model_suffix(model_id)
+        ),
+        "x" = sprintf("%d of %d replicates failed.", sum(!ok), length(ok)),
+        "i" = paste0(
+          "A level observed in one primary sampling unit only has no ",
+          "estimate without it: merge it with another level and refit."
+        )
+      ),
+      class = "spicy_resampling_failed"
+    )
+  }
+  if (!any(ok)) {
+    return(rep(NA_real_, ncol(reps)))
+  }
+  v <- survey::svrVar(
+    reps[ok, , drop = FALSE],
+    scale = design$scale * length(ok) / sum(ok),
+    rscales = design$rscales[ok],
+    mse = design$mse,
+    coef = est
+  )
+  sqrt(diag(as.matrix(v)))
 }
 
 
@@ -1858,14 +1915,29 @@ build_survival_estimand_footer_block_from_frames <- function(
       }
       paste0(
         paste(parts, collapse = spicy_str("note_estimand_sep")),
-        spicy_fmt(
-          if (isTRUE(es$stratified)) {
-            "note_estimand_method_stratified"
-          } else {
-            "note_estimand_method"
-          },
-          replicates
-        ),
+        if (is.null(es$replicate_type)) {
+          spicy_fmt(
+            if (isTRUE(es$stratified)) {
+              "note_estimand_method_stratified"
+            } else {
+              "note_estimand_method"
+            },
+            replicates
+          )
+        } else {
+          # The scheme as the note on the standard errors writes it.
+          spicy_fmt(
+            if (isTRUE(es$stratified)) {
+              "note_estimand_method_design_stratified"
+            } else {
+              "note_estimand_method_design"
+            },
+            paste(
+              c(intersect(es$replicate_type, .SVYREP_TYPES), replicates),
+              collapse = ", "
+            )
+          )
+        },
         skipped_note
       )
     },

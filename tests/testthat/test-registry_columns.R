@@ -341,6 +341,17 @@ rc_with <- function(token, bayes) {
   )
 }
 
+# The estimand columns of a svycoxph refit it once per primary sampling
+# unit, `boot_n` times at most: 20 clusters, not the 240 rows of the fixture.
+rc_svycoxph_clusters <- function() {
+  d <- .class_fixture_data()
+  d$block <- rep(1:20, each = 12)
+  survey::svycoxph(
+    survival::Surv(time, status) ~ x,
+    design = survey::svydesign(id = ~block, weights = ~w, data = d)
+  )
+}
+
 rc_is_bayes <- function(id) isTRUE(rc_fixtures[[id]]$stan)
 rc_row <- function(id) {
   reg <- table_regression_models()
@@ -455,7 +466,13 @@ for (id in names(rc_fixtures)) {
         c(.REG_COLUMNS_BASE, .reg_cell_tokens(row$columns))
       }
       for (tk in setdiff(sweep, c("b", .REG_COLUMNS_INPUT))) {
-        models <- if (tk == "vif" && row$vif) rc_larger(id) else fit
+        models <- if (tk == "vif" && row$vif) {
+          rc_larger(id)
+        } else if (id == "svycoxph" && tk %in% .ESTIMAND_TOKENS) {
+          rc_svycoxph_clusters()
+        } else {
+          fit
+        }
         got <- rc_outcome(
           models,
           c(list(show_columns = c("b", tk)), rc_with(tk, rc_is_bayes(id))),

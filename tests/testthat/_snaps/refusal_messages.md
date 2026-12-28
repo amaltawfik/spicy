@@ -128,7 +128,7 @@
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for a tobit fit.
         i A tobit models a censored response, not a time to event.
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": tobit
         show_columns = "risk_diff_ci": tobit
@@ -141,7 +141,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`Glm`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": rms_Glm
         show_columns = "risk_diff_ci": rms_Glm
@@ -154,7 +154,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`bam`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": bam
         show_columns = "risk_diff_ci": bam
@@ -167,7 +167,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`betareg`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": betareg
         show_columns = "risk_diff_ci": betareg
@@ -180,7 +180,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`brglmFit`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": brglm_mean
         show_columns = "risk_diff_ci": brglm_mean
@@ -193,7 +193,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`clm`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": clm
         show_columns = "risk_diff_ci": clm
@@ -206,7 +206,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`clmm`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": clmm
         show_columns = "risk_diff_ci": clmm
@@ -219,7 +219,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`fixest`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": feols
         show_columns = "risk_diff_ci": feols
@@ -232,7 +232,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`flac`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": flac
         show_columns = "risk_diff_ci": flac
@@ -245,7 +245,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`flic`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": flic
         show_columns = "risk_diff_ci": flic
@@ -258,7 +258,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`gam`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 32:
         show_columns = "risk_diff": gam, gam_betar, gam_logit, gam_nb
         show_columns = "risk_diff_ci": gam, gam_betar, gam_logit, gam_nb
@@ -271,7 +271,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`geeglm`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": geeglm
         show_columns = "risk_diff_ci": geeglm
@@ -284,7 +284,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`glm`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": glm_gaussian
         show_columns = "risk_diff_ci": glm_gaussian
@@ -297,7 +297,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`glmerMod`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": glmer
         show_columns = "risk_diff_ci": glmer
@@ -310,7 +310,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`glmmTMB`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": glmmTMB
         show_columns = "risk_diff_ci": glmmTMB
@@ -323,7 +323,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`glmrob`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": glmrob
         show_columns = "risk_diff_ci": glmrob
@@ -336,7 +336,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`gls`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": gls
         show_columns = "risk_diff_ci": gls
@@ -349,7 +349,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`hurdle`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": hurdle
         show_columns = "risk_diff_ci": hurdle
@@ -362,7 +362,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`iv_robust`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": iv_robust
         show_columns = "risk_diff_ci": iv_robust
@@ -375,7 +375,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`ivreg`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": ivreg
         show_columns = "risk_diff_ci": ivreg
@@ -388,7 +388,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`lm_robust`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": lm_robust
         show_columns = "risk_diff_ci": lm_robust
@@ -401,7 +401,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`lm`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": lm
         show_columns = "risk_diff_ci": lm
@@ -414,7 +414,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`lme`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": lme
         show_columns = "risk_diff_ci": lme
@@ -427,7 +427,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`lmerMod`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": lmer
         show_columns = "risk_diff_ci": lmer
@@ -440,7 +440,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`lmrob`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": lmrob
         show_columns = "risk_diff_ci": lmrob
@@ -453,7 +453,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`logistf`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": logistf
         show_columns = "risk_diff_ci": logistf
@@ -466,7 +466,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`lrm`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": lrm
         show_columns = "risk_diff_ci": lrm
@@ -479,7 +479,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`mblogit`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": mblogit
         show_columns = "risk_diff_ci": mblogit
@@ -492,7 +492,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`mlogit`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": mlogit
         show_columns = "risk_diff_ci": mlogit
@@ -505,7 +505,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`mmrm`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": mmrm
         show_columns = "risk_diff_ci": mmrm
@@ -518,7 +518,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`multinom`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": multinom
         show_columns = "risk_diff_ci": multinom
@@ -531,7 +531,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`negbin`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": glm.nb
         show_columns = "risk_diff_ci": glm.nb
@@ -544,7 +544,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`nls`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": nls
         show_columns = "risk_diff_ci": nls
@@ -557,7 +557,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`ols`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": ols
         show_columns = "risk_diff_ci": ols
@@ -570,7 +570,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`plm`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": plm_within
         show_columns = "risk_diff_ci": plm_within
@@ -583,7 +583,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`polr`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": polr
         show_columns = "risk_diff_ci": polr
@@ -596,7 +596,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`pvgam`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": pvgam
         show_columns = "risk_diff_ci": pvgam
@@ -609,7 +609,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`rivreg`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": rivreg
         show_columns = "risk_diff_ci": rivreg
@@ -622,7 +622,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`rlm`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": rlm
         show_columns = "risk_diff_ci": rlm
@@ -635,7 +635,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`rq`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": rq
         show_columns = "risk_diff_ci": rq
@@ -648,7 +648,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`selection`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": selection
         show_columns = "risk_diff_ci": selection
@@ -661,7 +661,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`svyglm`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": svyglm
         show_columns = "risk_diff_ci": svyglm
@@ -674,7 +674,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`svyolr`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": svyolr
         show_columns = "risk_diff_ci": svyolr
@@ -687,7 +687,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`vglm`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": vglm
         show_columns = "risk_diff_ci": vglm
@@ -700,7 +700,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`zeroinfl`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": zeroinfl
         show_columns = "risk_diff_ci": zeroinfl
@@ -1548,16 +1548,9 @@
       error: spicy_invalid_input, spicy_error
         Token `"ame"` in `show_columns` is not defined for Cox models.
         i Average marginal effects on a Cox proportional-hazards fit are on an ambiguous survival / hazard scale with unreliable standard errors. Report hazard ratios instead with `exponentiate = TRUE`.
-        i For a design-based Cox model, test a term with `survey::regTermTest(fit, ~term)` and read a marginal survival curve with `survey::svykm()`.
-      Received by 1:
-        show_columns = "ame": svycoxph
-      ----
-      error: spicy_invalid_input, spicy_error
-        Token `"ame"` in `show_columns` is not defined for Cox models.
-        i Average marginal effects on a Cox proportional-hazards fit are on an ambiguous survival / hazard scale with unreliable standard errors. Report hazard ratios instead with `exponentiate = TRUE`.
         i For absolute effects, use the survival estimand columns: `show_columns = c("b", "rmst")` with `tau = `, or `"risk_diff"` with `at_time = `.
-      Received by 2:
-        show_columns = "ame": coxph, cph
+      Received by 3:
+        show_columns = "ame": coxph, cph, svycoxph
       ----
       error: spicy_invalid_input, spicy_error
         Token `"ame_ci"` in `show_columns` is not available for `mlogit` models.
@@ -1568,16 +1561,9 @@
       error: spicy_invalid_input, spicy_error
         Token `"ame_ci"` in `show_columns` is not defined for Cox models.
         i Average marginal effects on a Cox proportional-hazards fit are on an ambiguous survival / hazard scale with unreliable standard errors. Report hazard ratios instead with `exponentiate = TRUE`.
-        i For a design-based Cox model, test a term with `survey::regTermTest(fit, ~term)` and read a marginal survival curve with `survey::svykm()`.
-      Received by 1:
-        show_columns = "ame_ci": svycoxph
-      ----
-      error: spicy_invalid_input, spicy_error
-        Token `"ame_ci"` in `show_columns` is not defined for Cox models.
-        i Average marginal effects on a Cox proportional-hazards fit are on an ambiguous survival / hazard scale with unreliable standard errors. Report hazard ratios instead with `exponentiate = TRUE`.
         i For absolute effects, use the survival estimand columns: `show_columns = c("b", "rmst")` with `tau = `, or `"risk_diff"` with `at_time = `.
-      Received by 2:
-        show_columns = "ame_ci": coxph, cph
+      Received by 3:
+        show_columns = "ame_ci": coxph, cph, svycoxph
       ----
       error: spicy_invalid_input, spicy_error
         Token `"ame_df"` in `show_columns` has no value for any model in the table: its tests are z tests, which have no degrees of freedom.
@@ -1597,16 +1583,9 @@
       error: spicy_invalid_input, spicy_error
         Token `"ame_df"` in `show_columns` is not defined for Cox models.
         i Average marginal effects on a Cox proportional-hazards fit are on an ambiguous survival / hazard scale with unreliable standard errors. Report hazard ratios instead with `exponentiate = TRUE`.
-        i For a design-based Cox model, test a term with `survey::regTermTest(fit, ~term)` and read a marginal survival curve with `survey::svykm()`.
-      Received by 1:
-        show_columns = "ame_df": svycoxph
-      ----
-      error: spicy_invalid_input, spicy_error
-        Token `"ame_df"` in `show_columns` is not defined for Cox models.
-        i Average marginal effects on a Cox proportional-hazards fit are on an ambiguous survival / hazard scale with unreliable standard errors. Report hazard ratios instead with `exponentiate = TRUE`.
         i For absolute effects, use the survival estimand columns: `show_columns = c("b", "rmst")` with `tau = `, or `"risk_diff"` with `at_time = `.
-      Received by 2:
-        show_columns = "ame_df": coxph, cph
+      Received by 3:
+        show_columns = "ame_df": coxph, cph, svycoxph
       ----
       error: spicy_invalid_input, spicy_error
         Token `"ame_p"` in `show_columns` is not available for `mlogit` models.
@@ -1617,16 +1596,9 @@
       error: spicy_invalid_input, spicy_error
         Token `"ame_p"` in `show_columns` is not defined for Cox models.
         i Average marginal effects on a Cox proportional-hazards fit are on an ambiguous survival / hazard scale with unreliable standard errors. Report hazard ratios instead with `exponentiate = TRUE`.
-        i For a design-based Cox model, test a term with `survey::regTermTest(fit, ~term)` and read a marginal survival curve with `survey::svykm()`.
-      Received by 1:
-        show_columns = "ame_p": svycoxph
-      ----
-      error: spicy_invalid_input, spicy_error
-        Token `"ame_p"` in `show_columns` is not defined for Cox models.
-        i Average marginal effects on a Cox proportional-hazards fit are on an ambiguous survival / hazard scale with unreliable standard errors. Report hazard ratios instead with `exponentiate = TRUE`.
         i For absolute effects, use the survival estimand columns: `show_columns = c("b", "rmst")` with `tau = `, or `"risk_diff"` with `at_time = `.
-      Received by 2:
-        show_columns = "ame_p": coxph, cph
+      Received by 3:
+        show_columns = "ame_p": coxph, cph, svycoxph
       ----
       error: spicy_invalid_input, spicy_error
         Token `"ame_se"` in `show_columns` is not available for `mlogit` models.
@@ -1637,16 +1609,9 @@
       error: spicy_invalid_input, spicy_error
         Token `"ame_se"` in `show_columns` is not defined for Cox models.
         i Average marginal effects on a Cox proportional-hazards fit are on an ambiguous survival / hazard scale with unreliable standard errors. Report hazard ratios instead with `exponentiate = TRUE`.
-        i For a design-based Cox model, test a term with `survey::regTermTest(fit, ~term)` and read a marginal survival curve with `survey::svykm()`.
-      Received by 1:
-        show_columns = "ame_se": svycoxph
-      ----
-      error: spicy_invalid_input, spicy_error
-        Token `"ame_se"` in `show_columns` is not defined for Cox models.
-        i Average marginal effects on a Cox proportional-hazards fit are on an ambiguous survival / hazard scale with unreliable standard errors. Report hazard ratios instead with `exponentiate = TRUE`.
         i For absolute effects, use the survival estimand columns: `show_columns = c("b", "rmst")` with `tau = `, or `"risk_diff"` with `at_time = `.
-      Received by 2:
-        show_columns = "ame_se": coxph, cph
+      Received by 3:
+        show_columns = "ame_se": coxph, cph, svycoxph
       ----
       error: spicy_invalid_input, spicy_error
         Token `"df"` in `show_columns` has no value for any model in the table: its tests are z tests, which have no degrees of freedom.
@@ -4300,20 +4265,6 @@
         standardized = "pseudo" (with beta): lm, ols, rlm
       ----
       error: spicy_unsupported, spicy_error
-        RMST / risk-difference columns are not available for a design-based Cox fit.
-        x Their standard errors come from a bootstrap of the rows, which ignores the strata and clusters of the design. For a contrast between clusters, it understates the standard error.
-        i For a marginal survival curve under the design, use `survey::svykm()`; for a design-based test of a term, `survey::regTermTest(fit, ~term)`.
-      Received by 8:
-        show_columns = "risk_diff": svycoxph
-        show_columns = "risk_diff_ci": svycoxph
-        show_columns = "risk_diff_p": svycoxph
-        show_columns = "risk_diff_se": svycoxph
-        show_columns = "rmst": svycoxph
-        show_columns = "rmst_ci": svycoxph
-        show_columns = "rmst_p": svycoxph
-        show_columns = "rmst_se": svycoxph
-      ----
-      error: spicy_unsupported, spicy_error
         `re_test = "rlrt"` (exact restricted LRT) is only defined for a Gaussian `lmer` / `lme` fit with a single variance component.
         i Use `re_test = "lrt"` (chi-bar-squared LR test) for richer random structures.
       Received by 3:
@@ -5897,7 +5848,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`brmsfit`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": brmsfit
         show_columns = "risk_diff_ci": brmsfit
@@ -5910,7 +5861,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`stanreg`).
-        i They are computed by g-computation from a `survival::coxph` or `rms::cph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
+        i They are computed by g-computation from a `survival::coxph`, `rms::cph` or `survey::svycoxph` fit on right-censored single-record data, or a `survival::survreg` or `flexsurv::flexsurvreg` fit.
       Received by 8:
         show_columns = "risk_diff": stanreg
         show_columns = "risk_diff_ci": stanreg

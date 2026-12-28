@@ -400,70 +400,15 @@ test_that("the n_events column is available like it is for a plain Cox fit", {
 
 # ---- 7. What a design-based Cox refuses ----------------------------------
 
-test_that("the survival estimands are refused before any row is built", {
+test_that("AME is refused, and the hint names the estimand columns", {
   fit <- .scox_fit()
-  for (args in list(
-    list(show_columns = c("b", "rmst"), tau = 1000),
-    list(show_columns = c("b", "risk_diff"), at_time = 1000),
-    list(show_columns = c("b", "rmst_ci"), tau = 1000)
-  )) {
-    err <- expect_error(
-      do.call(table_regression, c(list(fit), args)),
-      class = "spicy_unsupported"
-    )
-    msg <- conditionMessage(err)
-    # The message names the CAUSE, not just the refusal,
-    expect_match(msg, "bootstrap of the rows", fixed = TRUE)
-    expect_match(msg, "strata and clusters", fixed = TRUE)
-    expect_match(msg, "between clusters", fixed = TRUE)
-    # and it hands over a route.
-    expect_match(msg, "survey::svykm()", fixed = TRUE)
-    expect_match(msg, "survey::regTermTest", fixed = TRUE)
-    # The measured range (1.5x-6x, by design and contrast) stays in the
-    # code comment and the survey article, not in the message.
-    expect_false(grepl("1.5x", msg, fixed = TRUE))
-    # A refusal carries no roadmap promise -- the survey vignette does.
-    expect_false(grepl("is planned", msg, fixed = TRUE))
-  }
-  # A plain Cox fit still gets its estimand columns.
-  plain <- survival::coxph(
-    survival::Surv(time, status) ~ age + sex,
-    data = survival::lung
-  )
-  expect_s3_class(
-    suppressWarnings(table_regression(
-      plain,
-      show_columns = c("b", "rmst"),
-      tau = 500,
-      boot_n = 20L,
-      output = "data.frame"
-    )),
-    "data.frame"
-  )
-})
-
-test_that("AME is refused, and the hint points at survey rather than at estimands", {
-  fit <- .scox_fit()
-  err <- expect_error(
+  expect_error(
     table_regression(fit, show_columns = c("b", "ame")),
+    "with `tau = `",
+    fixed = TRUE,
     class = "spicy_invalid_input"
   )
-  msg <- conditionMessage(err)
-  expect_match(msg, "survey::regTermTest", fixed = TRUE)
-  expect_match(msg, "survey::svykm()", fixed = TRUE)
-  # NOT the plain-Cox hint, which offers columns this class also refuses.
-  expect_false(grepl("with `tau = `", msg, fixed = TRUE))
   expect_false(as_regression_frame(fit)$info$supports$ame)
-  # A plain Cox fit keeps the estimand hint.
-  plain <- survival::coxph(
-    survival::Surv(time, status) ~ age,
-    data = survival::lung
-  )
-  err2 <- expect_error(
-    table_regression(plain, show_columns = c("b", "ame")),
-    class = "spicy_invalid_input"
-  )
-  expect_match(conditionMessage(err2), "with `tau = `", fixed = TRUE)
 })
 
 test_that("marginaleffects still cannot compute an AME for this class", {
@@ -526,7 +471,7 @@ test_that("svycoxph appears in the supported-models registry", {
   row <- tb[tb[[2L]] == "svycoxph", ]
   expect_identical(row[[1L]], "Survey-weighted")
   # No AME column, hazard ratios on exponentiate.
-  expect_identical(row[[4L]], "no")
+  expect_identical(row[[4L]], "RMST / risk diff")
   expect_match(row[[5L]], "HR", fixed = TRUE)
 })
 

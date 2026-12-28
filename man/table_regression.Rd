@@ -173,7 +173,8 @@ and in \code{\link[=table_regression_models]{table_regression_models()}}. See
 
 \item{boot_n}{Number of bootstrap replicates when
 \code{vcov = "bootstrap"}, and of the bootstrap of the RMST and
-risk-difference columns: a positive whole number, as in
+risk-difference columns (for a survey design, see
+\link{table_regression_survey}): a positive whole number, as in
 \code{\link[=table_continuous_lm]{table_continuous_lm()}} and \code{\link[=table_multiresponse]{table_multiresponse()}}. Default
 \code{1000L}, the default of \code{\link[=table_continuous_lm]{table_continuous_lm()}}, which computes the
 same bootstrap variance. That variance, of a \code{lm} or \code{glm} fit, needs
