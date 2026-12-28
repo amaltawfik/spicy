@@ -143,6 +143,142 @@ test_that("vcov = 'CR0' on an lrm bootstrap fit, which lost the model's variance
 })
 
 
+# ---- F3: a cph() with a cluster() term carries the sandwich of that term ----
+
+rmsfx_cph_cluster <- function() {
+  Surv <- survival::Surv
+  cluster <- rms::cluster
+  d <- rmsfx_data()
+  d$w <- rep(c(0.5, 2, 1.5), length.out = nrow(d))
+  cph <- rms::cph
+  # Each call written out: the note reads the cluster in it.
+  list(
+    d = d,
+    plain = cph(Surv(time, status) ~ x1 + x2, d, x = TRUE, y = TRUE),
+    small = cph(Surv(time, status) ~ x1 + cluster(g), d, x = TRUE, y = TRUE),
+    term = cph(
+      Surv(time, status) ~ x1 + x2 + cluster(g),
+      d,
+      x = TRUE,
+      y = TRUE,
+      eps = 1e-8
+    ),
+    weighted = cph(
+      Surv(time, status) ~ x1 + x2 + cluster(g),
+      d,
+      weights = w,
+      x = TRUE,
+      y = TRUE,
+      eps = 1e-8
+    )
+  )
+}
+
+test_that("the note of a cph() with cluster() names the sandwich it carries", {
+  skip_on_cran()
+  skip_if_not_installed("rms")
+  skip_if_not_installed("survival")
+  m <- rmsfx_cph_cluster()
+  Surv <- survival::Surv
+  twins <- list(
+    term = survival::coxph(Surv(time, status) ~ x1 + x2, m$d, cluster = g),
+    weighted = survival::coxph(
+      Surv(time, status) ~ x1 + x2,
+      m$d,
+      weights = w,
+      cluster = g
+    )
+  )
+  for (nm in names(twins)) {
+    fr <- expect_no_warning(as_regression_frame(m[[nm]]))
+    expect_equal(
+      fr$coefs$std_error,
+      unname(sqrt(diag(stats::vcov(twins[[nm]])))),
+      tolerance = 1e-5,
+      info = nm
+    )
+    # Not the variance of the model.
+    expect_false(isTRUE(all.equal(
+      fr$coefs$std_error,
+      unname(sqrt(diag(twins[[nm]]$naive.var))),
+      tolerance = 1e-3
+    )))
+  }
+  label <- "cluster-robust (Lin-Wei), clusters by g"
+  expect_match(attr(table_regression(m$term), "note"), label, fixed = TRUE)
+  expect_match(attr(table_regression(m$weighted), "note"), label, fixed = TRUE)
+  # The formula given by a name: read, unless the name now holds another
+  # formula, whose clusters are not those of the fit.
+  f <- Surv(time, status) ~ x1 + cluster(g)
+  environment(f) <- list2env(list(cluster = rms::cluster), environment())
+  by_name <- rms::cph(f, m$d)
+  said <- function() as_regression_frame(by_name)$info$vcov_label
+  expect_identical(said(), label)
+  f <- Surv(time, status) ~ x2 + cluster(sex)
+  expect_identical(said(), "cluster-robust (Lin-Wei), cluster vector supplied")
+  f <- NULL
+  expect_identical(said(), "cluster-robust (Lin-Wei), cluster vector supplied")
+  expect_match(
+    as_regression_frame(m$plain)$info$vcov_label,
+    "classical",
+    fixed = TRUE
+  )
+})
+
+test_that("vcov = 'CR0' on a cph() with cluster() starts from the model's variance", {
+  skip_on_cran()
+  skip_if_not_installed("rms")
+  skip_if_not_installed("survival")
+  m <- rmsfx_cph_cluster()
+  g <- m$d$g
+  se <- function(fit, ...) as_regression_frame(fit, ...)$coefs$std_error
+  cr0 <- function(fit) se(fit, vcov = "CR0", cluster = g)
+  own <- se(m$term)
+  expect_equal(cr0(m$term), own, tolerance = 1e-8)
+  expect_equal(cr0(m$weighted), se(m$weighted), tolerance = 1e-8)
+  # robcov() starts from the sandwich of the term: another variance, which
+  # the table shows with a warning.
+  twice <- rms::robcov(m$term, g)
+  expect_equal(cr0(twice), own, tolerance = 1e-8)
+  expect_warning(
+    shown <- se(twice),
+    "starts from the robust variance of its `cluster()` term.",
+    fixed = TRUE,
+    class = "spicy_caveat"
+  )
+  expect_equal(shown, unname(sqrt(diag(twice$var))), tolerance = 1e-10)
+  expect_false(isTRUE(all.equal(shown, own, tolerance = 0.01)))
+  # bootcov() refits the model: nothing to warn of.
+  set.seed(3)
+  boot <- rms::bootcov(m$term, g, B = 10)
+  fr <- expect_no_warning(as_regression_frame(boot))
+  expect_match(fr$info$vcov_label, "bootstrap", fixed = TRUE)
+  expect_equal(cr0(boot), own, tolerance = 1e-8)
+})
+
+test_that("the VIF and the nested test of a cph() with cluster()", {
+  skip_on_cran()
+  skip_if_not_installed("rms")
+  skip_if_not_installed("survival")
+  m <- rmsfx_cph_cluster()
+  # The variance the VIF are computed from is the model's.
+  bread <- function(fit) unname(diag(.vif_mean_model(fit)$V))
+  want <- bread(m$plain)
+  expect_length(want, 2L)
+  expect_false(anyNA(want))
+  expect_equal(bread(m$term), want, tolerance = 1e-3)
+  expect_equal(bread(rms::robcov(m$term, m$d$g)), want, tolerance = 1e-3)
+  # Its hierarchy is tested with the variance of its rows.
+  expect_true(nested_own_robust_vcov(m$term))
+  expect_false(nested_own_robust_vcov(m$plain))
+  out <- capture.output(print(table_regression(
+    list(m$small, m$term),
+    nested = TRUE
+  )))
+  expect_match(paste(out, collapse = "\n"), "Wald", fixed = TRUE)
+})
+
+
 # ---- F4: an ols hierarchy is compared as its lm twin ------------------------
 
 test_that("nested ols fits give the change rows of their lm twin", {

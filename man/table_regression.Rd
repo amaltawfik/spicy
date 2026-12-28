@@ -1711,7 +1711,8 @@ and under \code{"CR1"} to \code{survreg}, \code{mgcv::gam} and \code{bam}, \code
 \code{survreg(robust = TRUE)}, a fixest fit with a non-iid vcov whose
 coefficient tests are z (\code{fepois}, \code{femlm}, \code{fenegbin}, and
 \code{feglm} with the binomial or Poisson family), and an \code{rms} fit of
-these classes passed through \code{robcov()}.
+these classes passed through \code{robcov()} or a \code{cph} fit with a
+\code{cluster()} term.
 }
 \eqn{\Delta R^2}{Delta R^2}, the information criteria and the
 deviance change do not depend on the vcov and are unchanged, and a

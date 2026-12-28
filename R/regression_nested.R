@@ -994,7 +994,7 @@ nested_wald_change <- function(fit_prev, fit_curr, frame, vcov, cluster, k) {
 # coefficient rows report under the classical `vcov` token: a fixest
 # fit estimated with a non-iid vcov, a coxph or survreg fit with
 # `robust = TRUE` or clusters, an rms fit passed through robcov() or
-# bootcov().
+# bootcov() or a cph fit with a cluster() term.
 nested_own_robust_vcov <- function(fit) {
   if (inherits(fit, "fixest")) {
     vt <- attr(fit$cov.scaled, "vcov_type")

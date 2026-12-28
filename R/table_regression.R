@@ -736,7 +736,8 @@
 #'     `survreg(robust = TRUE)`, a fixest fit with a non-iid vcov whose
 #'     coefficient tests are z (`fepois`, `femlm`, `fenegbin`, and
 #'     `feglm` with the binomial or Poisson family), and an `rms` fit of
-#'     these classes passed through `robcov()`.
+#'     these classes passed through `robcov()` or a `cph` fit with a
+#'     `cluster()` term.
 #' }
 #' \eqn{\Delta R^2}{Delta R^2}, the information criteria and the
 #' deviance change do not depend on the vcov and are unchanged, and a

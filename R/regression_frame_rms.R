@@ -785,23 +785,42 @@ as_regression_frame.Glm <- function(
 
 
 # TRUE for a fit passed through rms::robcov() or rms::bootcov(), whose
-# variance replaces the model's. robcov() keeps the model's in
+# variance replaces the one of the fit. robcov() keeps that one in
 # fit$orig.var; bootcov() copies fit$var there, which an lrm or a Glm
 # does not hold (their variance comes from the information matrix, which
 # bootcov() drops), but always stores the number of resamples that
 # converged in fit$B. `[[` and not `$`, which would match "B" partially.
-.rms_has_own_vcov <- function(fit) {
+.rms_vcov_replaced <- function(fit) {
   !is.null(fit[["orig.var"]]) || !is.null(fit[["B"]])
 }
 
+# TRUE for a fit whose vcov() is not the model's: one of those, or a cph()
+# with a cluster() term, which carries the Lin-Wei sandwich of
+# coxph(cluster = ) and keeps the model's variance in fit$naive.var.
+.rms_has_own_vcov <- function(fit) {
+  .rms_vcov_replaced(fit) || !is.null(fit[["naive.var"]])
+}
 
-# The label of that variance; NULL for a fit that kept the model's. Both
-# functions store the cluster in fit$clusterInfo (NULL when each
-# observation is its own). The sandwich is named as `vcov = "CR0"` names
-# it on the same class.
+# The model's variance of such a fit; NULL after bootcov() on an lrm or a
+# Glm. After robcov() or bootcov() on a cph() with a cluster() term,
+# fit$orig.var is the sandwich of that term.
+.rms_model_vcov <- function(fit) {
+  fit[["naive.var"]] %||% fit[["orig.var"]]
+}
+
+
+# The label of the variance a fit carries itself; NULL for a fit that kept
+# the model's. robcov() and bootcov() store the cluster in fit$clusterInfo
+# (NULL when each observation is its own). The sandwich is named as
+# `vcov = "CR0"` names it on the same class.
 .rms_own_vcov_label <- function(fit, rms_class) {
   if (!.rms_has_own_vcov(fit)) {
     return(NULL)
+  }
+  if (!.rms_vcov_replaced(fit)) {
+    cl <- .cph_own_cluster_expr(fit)
+    nm <- if (is.null(cl)) NA_character_ else extract_arg_column_name(cl)
+    return(.robust_vcov_label("CR0", nm, "Lin-Wei"))
   }
   cl <- fit$clusterInfo$name
   if (!is.null(cl)) {
@@ -827,6 +846,21 @@ as_regression_frame.Glm <- function(
     return(spicy_fmt("note_vcov_robust_plain", est))
   }
   spicy_fmt("note_vcov_cr", est, spicy_fmt("note_vcov_cluster_named", cl))
+}
+
+
+# The clusters of a cph() with a cluster() term, as written. cph() takes the
+# term out of its formula and of its terms: only the call has it, as the
+# formula or as a name for one. NULL when that name now holds the formula of
+# another model, or nothing.
+.cph_own_cluster_expr <- function(fit) {
+  own <- stats::formula(fit)
+  f <- tryCatch(
+    eval(fit$call$formula, environment(own)),
+    error = function(e) NULL
+  )
+  cl <- .cluster_term_expr(f)
+  if (setequal(all.vars(f), c(all.vars(own), all.vars(cl)))) cl
 }
 
 
@@ -1077,10 +1111,11 @@ as_regression_frame.Glm <- function(
 # and a cph, and rms::bootcov() out of the refits of every class. The scores
 # of a Glm with an estimated dispersion are divided by the sum of their
 # squares over that of the weights, not by the dispersion of its variance
-# (rms 8.3.0). The variance such a fit carries is shown as it is, with a
-# warning.
+# (rms 8.3.0). On a cph() with a cluster() term, robcov() builds its
+# sandwich on the one of that term. The variance such a fit carries is
+# shown as it is, with a warning.
 .rms_warn_own_vcov <- function(fit) {
-  if (!.rms_has_own_vcov(fit)) {
+  if (!.rms_vcov_replaced(fit)) {
     return(invisible(NULL))
   }
   glm <- inherits(fit, "Glm")
@@ -1092,6 +1127,8 @@ as_regression_frame.Glm <- function(
     "leaves the weights out"
   } else if (glm && !boot && !known) {
     "takes two different values for its dispersion"
+  } else if (!boot && !is.null(fit[["naive.var"]])) {
+    "starts from the robust variance of its `cluster()` term"
   } else {
     return(invisible(NULL))
   }
@@ -1111,6 +1148,8 @@ as_regression_frame.Glm <- function(
         )
       } else if (glm) {
         "`vcov = \"CR0\"` with `cluster` gives the variance of the same `glm()`."
+      } else if (!weighted) {
+        "`vcov = \"CR0\"` with `cluster` starts from the variance of the model."
       } else {
         "`vcov = \"CR0\"` with `cluster` counts the weights."
       }

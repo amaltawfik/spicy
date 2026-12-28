@@ -598,27 +598,29 @@ as_regression_frame.survreg <- function(
 # without. Read by the label above and by the bootstrap of the survival
 # estimands (.estimand_cluster()).
 .survival_own_cluster_expr <- function(fit) {
-  cl <- fit$call$cluster
-  if (is.null(cl)) {
-    find <- function(e) {
-      if (!is.call(e)) {
-        return(NULL)
-      }
-      head <- e[[1L]]
-      named <- identical(head, quote(cluster)) ||
-        identical(head, quote(survival::cluster))
-      if (named && length(e) == 2L) {
-        return(e[[2L]])
-      }
-      for (a in as.list(e)[-1L]) {
-        if (!is.null(r <- find(a))) return(r)
-      }
-      NULL
-    }
-    cl <- find(tryCatch(stats::formula(fit), error = function(e) NULL)) %||%
-      fit$call$id
+  fit$call$cluster %||%
+    .cluster_term_expr(tryCatch(
+      stats::formula(fit),
+      error = function(e) NULL
+    )) %||%
+    fit$call$id
+}
+
+# The argument of the cluster() term of the formula `e`; NULL without one.
+.cluster_term_expr <- function(e) {
+  if (!is.call(e)) {
+    return(NULL)
   }
-  cl
+  head <- e[[1L]]
+  named <- identical(head, quote(cluster)) ||
+    identical(head, quote(survival::cluster))
+  if (named && length(e) == 2L) {
+    return(e[[2L]])
+  }
+  for (a in as.list(e)[-1L]) {
+    if (!is.null(r <- .cluster_term_expr(a))) return(r)
+  }
+  NULL
 }
 
 

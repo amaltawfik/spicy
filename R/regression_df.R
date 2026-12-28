@@ -361,8 +361,8 @@ validate_df_arg <- function(
 }
 
 # Whether a fit carries a robust variance it computed itself: survival's
-# `naive.var` (coxph, survreg with `cluster` or `robust = TRUE`), rms's
-# `clusterInfo` (robcov()).
+# `naive.var` (coxph, survreg with `cluster` or `robust = TRUE`), which a
+# cph() with a cluster() term also has, and rms's `clusterInfo` (robcov()).
 .fit_own_robust_vcov <- function(f) {
   !isS4(f) &&
     is.list(f) &&

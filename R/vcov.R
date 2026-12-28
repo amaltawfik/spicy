@@ -2768,14 +2768,15 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
     )
   }
   # robcov() takes vcov(fit) as the bread of its sandwich. On a fit already
-  # passed through robcov() or bootcov() that is their variance, and the
-  # sandwich would be built on a sandwich: the bread is the model's
-  # variance, which they keep in fit$orig.var. bootcov() keeps none on an
-  # lrm or a Glm (.rms_has_own_vcov()). robcov() stores the bread of an
+  # passed through robcov() or bootcov(), or a cph() with a cluster() term,
+  # that is a robust variance, and the sandwich would be built on a
+  # sandwich: the bread is the model's variance (.rms_model_vcov()), which
+  # bootcov() does not keep on an lrm or a Glm. robcov() stores the bread of an
   # ols divided by the residual variance, (X'X)^-1, and divides vcov(fit)
   # by it again: the model's variance is that matrix times RSS / df.
   if (.rms_has_own_vcov(fit)) {
-    if (is.null(fit[["orig.var"]])) {
+    bread <- .rms_model_vcov(fit)
+    if (is.null(bread)) {
       spicy_abort(
         c(
           sprintf(
@@ -2793,7 +2794,7 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
         class = "spicy_unsupported_vcov"
       )
     }
-    fit$var <- fit[["orig.var"]]
+    fit$var[] <- bread
     if (inherits(fit, "ols") && is.null(fit[["B"]])) {
       fit$var <- fit$var * sum(fit$residuals^2) / fit$df.residual
     }

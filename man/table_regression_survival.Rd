@@ -211,6 +211,8 @@ variance of \code{coxph(cluster = )}.
 \verb{x = TRUE, y = TRUE}. The weights, which \code{robcov()} leaves out, are
 counted. A weighted fit already passed through \code{robcov()} or
 \code{bootcov()} keeps the variance without them, and a warning says so.
+A \code{cph} fit with a \code{cluster()} term already has this sandwich, which
+the default \code{vcov} reports and the note names.
 \item \code{survreg}: \code{"CR1"}, from \code{\link[sandwich:vcovCL]{sandwich::vcovCL()}}: the CR0 sandwich
 scaled by \eqn{G/(G-1)}{G/(G-1)}, \code{G} the number of clusters.
 }

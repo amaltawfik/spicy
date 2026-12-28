@@ -139,6 +139,8 @@
 #'     `x = TRUE, y = TRUE`. The weights, which `robcov()` leaves out, are
 #'     counted. A weighted fit already passed through `robcov()` or
 #'     `bootcov()` keeps the variance without them, and a warning says so.
+#'     A `cph` fit with a `cluster()` term already has this sandwich, which
+#'     the default `vcov` reports and the note names.
 #'   \item `survreg`: `"CR1"`, from [sandwich::vcovCL()]: the CR0 sandwich
 #'     scaled by \eqn{G/(G-1)}{G/(G-1)}, `G` the number of clusters.
 #' }

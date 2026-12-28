@@ -1398,7 +1398,7 @@
 # at `eps = 1e-4`, short of coxph(). The twin has to give the
 # log-likelihood of the fit back, or the data have changed.
 .cph_estimand_twin <- function(fit, model_id) {
-  if (.rms_has_own_vcov(fit) || !is.null(fit$naive.var)) {
+  if (.rms_has_own_vcov(fit)) {
     spicy_abort(
       c(
         sprintf(

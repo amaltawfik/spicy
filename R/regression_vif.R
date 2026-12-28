@@ -197,7 +197,7 @@
     b <- stats::coef(fit)
     names(b)[names(b) == "Intercept"] <- "(Intercept)"
     V <- if (.rms_has_own_vcov(fit)) {
-      fit[["orig.var"]]
+      .rms_model_vcov(fit)
     } else {
       .model_own_vcov(fit, names(stats::coef(fit)))
     }
