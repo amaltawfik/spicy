@@ -141,6 +141,39 @@ test_that("two models, one weighted: the sentence names its model", {
   )
 })
 
+test_that("the offset argument rms::Glm() left out is not in the note", {
+  skip_on_cran()
+  skip_if_not_installed("rms")
+  d <- wo_data()
+  said <- "`Glm()` left its `offset` argument out of the fit."
+  fits <- list(
+    rms::Glm(cnt ~ x, stats::poisson(), d, offset = log(t)),
+    rms::Glm(cnt ~ x + offset(log(w)), stats::poisson(), d, offset = log(t))
+  )
+  for (fit in fits) {
+    wrn <- testthat::capture_warnings(tab <- table_regression(fit))
+    expect_length(wrn, 1L)
+    expect_match(wrn, said, fixed = TRUE)
+    expect_no_match(attr(tab, "note"), "log(t)", fixed = TRUE)
+  }
+  # The offset of the formula is in the fit, and stays in the note.
+  expect_match(attr(tab, "note"), "Offset: log(w).", fixed = TRUE)
+  expect_equal(
+    unname(stats::coef(fits[[2L]])),
+    unname(stats::coef(stats::glm(cnt ~ x + offset(log(w)), poisson, d))),
+    tolerance = 1e-6
+  )
+  skip_if_not_installed("marginaleffects")
+  # The AME say it: once in all.
+  wrn <- testthat::capture_warnings(
+    table_regression(fits[[1L]], show_columns = c("b", "ame"))
+  )
+  expect_length(grep(said, wrn, fixed = TRUE), 1L)
+  own <- rms::Glm(cnt ~ x + offset(log(t)), stats::poisson(), d)
+  expect_no_warning(tab <- table_regression(own))
+  expect_match(attr(tab, "note"), "Offset: log(t).", fixed = TRUE)
+})
+
 test_that("the count part's offset of a zero-inflated model", {
   skip_if_not_installed("pscl")
   d <- wo_data()

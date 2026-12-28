@@ -250,9 +250,11 @@
 #' `robcov()` alone does not give. That sandwich has no small-sample factor,
 #' so it is requested as `"CR0"`, and the other `CR*` tokens are refused
 #' rather than mapped. A fit already passed through `robcov()` or
-#' `bootcov()` keeps its variance, which the note names. For a weighted
-#' `lrm`, the variance `robcov()` gave leaves the weights out, and a warning
-#' says so. A sequence that holds an `lrm` fit estimated with `penalty =` is
+#' `bootcov()` keeps its variance, which the note names. A warning says
+#' what is wrong with that variance. `robcov()` leaves out the weights of an
+#' `lrm`, `bootcov()` those of an `lrm` or a `Glm`. For a `Glm` with an
+#' estimated dispersion, `robcov()` takes two different values for it. A `Glm` whose offset was given as the `offset` argument is
+#' fitted without it by \pkg{rms}, and a warning says so. A sequence that holds an `lrm` fit estimated with `penalty =` is
 #' rendered side by side, without change statistics and with a warning: the
 #' likelihood-ratio test is not valid for penalized estimates.
 #'

@@ -253,7 +253,94 @@ test_that("a weighted fit passed through robcov() is shown with a warning", {
   }
 })
 
-test_that("robcov() without weights, and on a Glm, gives no warning", {
+test_that("a weighted fit passed through bootcov() is shown with a warning", {
+  skip_on_cran()
+  skip_if_not_installed("rms")
+  d <- rw_data()
+  d <- d[!is.na(d$x), ]
+  Surv <- survival::Surv
+  # rms warns that its bootstrap ignores the weights of an lrm.
+  expect_warning(
+    l <- rms::lrm(b ~ x, data = d, weights = w, x = TRUE, y = TRUE),
+    "weights are ignored"
+  )
+  fits <- list(
+    ols = rms::ols(y ~ x, data = d, weights = w, x = TRUE, y = TRUE),
+    cph = rms::cph(Surv(t, e) ~ x, data = d, weights = w, x = TRUE, y = TRUE),
+    Glm = rms::Glm(
+      round(t) ~ x,
+      data = d,
+      family = stats::poisson(),
+      weights = w,
+      x = TRUE,
+      y = TRUE
+    ),
+    lrm = l
+  )
+  for (cls in names(fits)) {
+    withr::with_seed(1L, bo <- rms::bootcov(fits[[cls]], d$cl, B = 10))
+    wrn <- testthat::capture_warnings(td <- broom::tidy(table_regression(bo)))
+    expect_length(wrn, 1L)
+    expect_match(
+      wrn,
+      sprintf(
+        "The variance `rms::bootcov()` gave this `%s` fit leaves the weights out.",
+        cls
+      ),
+      fixed = TRUE
+    )
+    expect_match(wrn, "give the fit as it was before `bootcov()`", fixed = TRUE)
+    x_row <- which(td$term == "x" & td$estimate_type == "B")
+    expect_length(x_row, 1L)
+    expect_equal(
+      td$std.error[x_row],
+      unname(sqrt(diag(as.matrix(bo$var)))["x"]),
+      tolerance = 1e-8
+    )
+    # The advice of the warning.
+    expect_no_warning(as_regression_frame(fits[[cls]], "CR0", cluster = d$cl))
+  }
+  # Without weights, nothing to say.
+  o <- rms::ols(y ~ x, data = d, x = TRUE, y = TRUE)
+  withr::with_seed(1L, bo <- rms::bootcov(o, d$cl, B = 10))
+  expect_no_warning(as_regression_frame(bo))
+})
+
+test_that("a Glm with an estimated dispersion after robcov(): a warning", {
+  skip_on_cran()
+  skip_if_not_installed("rms")
+  skip_if_not_installed("sandwich")
+  d <- rw_data()
+  for (w in list(rep(1, nrow(d)), d$w)) {
+    d$w <- w
+    fit <- rms::Glm(
+      t ~ x,
+      data = d,
+      family = stats::Gamma("log"),
+      weights = w,
+      x = TRUE,
+      y = TRUE
+    )
+    cl <- d$cl[!is.na(d$x)]
+    rc <- rms::robcov(fit, cl)
+    wrn <- testthat::capture_warnings(table_regression(rc))
+    expect_length(wrn, 1L)
+    expect_match(
+      wrn,
+      paste0(
+        "The variance `rms::robcov()` gave this `Glm` fit takes two different ",
+        "values for its dispersion."
+      ),
+      fixed = TRUE
+    )
+    # The advice of the warning, on the fit that carries that variance.
+    g <- stats::glm(t ~ x, stats::Gamma("log"), d, weights = w)
+    expect_lt(rw_gap(rc, rw_hc0(g, d), d), 1e-8)
+    expect_no_warning(as_regression_frame(rc, "CR0", cluster = cl))
+  }
+})
+
+test_that("robcov() without weights, and on a Poisson Glm, is not warned of", {
   skip_on_cran()
   skip_if_not_installed("rms")
   d <- rw_data()

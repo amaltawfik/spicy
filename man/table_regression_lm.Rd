@@ -288,8 +288,8 @@ has no small-sample factor, so it is requested as \code{"CR0"}, and the other
 \verb{CR*} tokens are refused rather than mapped. The tests stay t on the
 residual df. A fit already passed through \code{robcov()} or \code{bootcov()} keeps
 its variance, which the note names. If the fit is weighted, the variance
-\code{robcov()} gave leaves the weights out, and a warning says so. After \code{robcov()} without clusters it
-says "sandwich" rather than "Huber", because an \code{ols} fit does not
+that either gave leaves the weights out, and a warning says so. After
+\code{robcov()} without clusters the note says "sandwich" rather than "Huber", because an \code{ols} fit does not
 record whether \code{robcov()} used Huber's or Efron's method.
 
 A sequence that holds a fit estimated with \verb{penalty =} is rendered side

@@ -269,6 +269,16 @@ as_regression_frame.Glm <- function(
 ) {
   .check_rms_available()
 
+  # The AME say it themselves, in the same words.
+  if (.rms_offset_left_out(fit) && !any(.AME_COLUMN_TOKENS %in% show_columns)) {
+    spicy_warn(
+      c(
+        "`Glm()` left its `offset` argument out of the fit.",
+        "i" = "Write the offset in the formula, `+ offset(...)`, and refit."
+      ),
+      class = "spicy_caveat"
+    )
+  }
   coefs <- .rms_coefs(fit, ci_level = ci_level, is_glm = TRUE)
   # CR* -> rms::robcov() cluster sandwich (Wald z); a no-op for the default.
   # One sandwich serves the coefficient rows and the AME.
@@ -1025,7 +1035,7 @@ as_regression_frame.Glm <- function(
 # model-based default.
 .rms_frame_vcov <- function(fit, vcov, cluster) {
   if (.is_model_vcov(vcov)) {
-    .rms_warn_robcov_weights(fit)
+    .rms_warn_own_vcov(fit)
     return(NULL)
   }
   compute_model_vcov(fit, type = vcov, cluster = cluster)
@@ -1033,28 +1043,59 @@ as_regression_frame.Glm <- function(
 
 
 # rms::robcov() leaves the prior weights out of the scores of an ols, an lrm
-# and a cph (rms 8.3.0): the variance such a fit carries is shown as it is,
-# with a warning.
-.rms_warn_robcov_weights <- function(fit) {
-  if (
-    inherits(fit, "Glm") ||
-      !any(fit$weights != 1) ||
-      is.null(fit[["orig.var"]]) ||
-      !is.null(fit[["B"]])
-  ) {
+# and a cph, and rms::bootcov() out of the refits of every class. The scores
+# of a Glm with an estimated dispersion are divided by the sum of their
+# squares over that of the weights, not by the dispersion of its variance
+# (rms 8.3.0). The variance such a fit carries is shown as it is, with a
+# warning.
+.rms_warn_own_vcov <- function(fit) {
+  if (!.rms_has_own_vcov(fit)) {
+    return(invisible(NULL))
+  }
+  glm <- inherits(fit, "Glm")
+  boot <- !is.null(fit[["B"]])
+  weighted <- any((if (glm) fit$prior.weights else fit$weights) != 1)
+  known <- glm &&
+    grepl("^(poisson|binomial|Negative Binomial)", fit$family$family)
+  what <- if (weighted && (boot || !glm)) {
+    "leaves the weights out"
+  } else if (glm && !boot && !known) {
+    "takes two different values for its dispersion"
+  } else {
     return(invisible(NULL))
   }
   spicy_warn(
     c(
       sprintf(
-        "The variance `rms::robcov()` gave this `%s` fit leaves the weights out.",
-        class(fit)[1L]
+        "The variance `rms::%s()` gave this `%s` fit %s.",
+        if (boot) "bootcov" else "robcov",
+        class(fit)[1L],
+        what
       ),
       "i" = "The standard errors shown are the ones the fit carries.",
-      "i" = "`vcov = \"CR0\"` with `cluster` counts the weights."
+      "i" = if (boot) {
+        paste0(
+          "To count the weights, give the fit as it was before `bootcov()`, ",
+          "with `vcov = \"CR0\"` and `cluster`."
+        )
+      } else if (glm) {
+        "`vcov = \"CR0\"` with `cluster` gives the variance of the same `glm()`."
+      } else {
+        "`vcov = \"CR0\"` with `cluster` counts the weights."
+      }
     ),
     class = "spicy_caveat"
   )
+}
+
+# TRUE for a Glm() given an `offset` argument, which it evaluates and leaves
+# out of the fit (rms 8.3.0): the offset it kept is that of its formula.
+.rms_offset_left_out <- function(fit) {
+  if (!inherits(fit, "Glm") || is.null(fit$call$offset)) {
+    return(FALSE)
+  }
+  kept <- stats::model.offset(fit$model) %||% 0
+  isTRUE(all.equal(as.numeric(fit$offset), as.numeric(kept)))
 }
 
 

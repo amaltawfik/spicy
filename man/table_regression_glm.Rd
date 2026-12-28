@@ -387,9 +387,11 @@ with an estimated dispersion, \code{"CR0"} is that of its \code{glm} twin, which
 \code{robcov()} alone does not give. That sandwich has no small-sample factor,
 so it is requested as \code{"CR0"}, and the other \verb{CR*} tokens are refused
 rather than mapped. A fit already passed through \code{robcov()} or
-\code{bootcov()} keeps its variance, which the note names. For a weighted
-\code{lrm}, the variance \code{robcov()} gave leaves the weights out, and a warning
-says so. A sequence that holds an \code{lrm} fit estimated with \verb{penalty =} is
+\code{bootcov()} keeps its variance, which the note names. A warning says
+what is wrong with that variance. \code{robcov()} leaves out the weights of an
+\code{lrm}, \code{bootcov()} those of an \code{lrm} or a \code{Glm}. For a \code{Glm} with an
+estimated dispersion, \code{robcov()} takes two different values for it. A \code{Glm} whose offset was given as the \code{offset} argument is
+fitted without it by \pkg{rms}, and a warning says so. A sequence that holds an \code{lrm} fit estimated with \verb{penalty =} is
 rendered side by side, without change statistics and with a warning: the
 likelihood-ratio test is not valid for penalized estimates.
 

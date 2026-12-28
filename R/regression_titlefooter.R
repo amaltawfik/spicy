@@ -2192,7 +2192,7 @@ build_weights_offset_footer_block_from_frames <- function(frames) {
     )
   }
   cl <- tryCatch(stats::getCall(fit), error = function(e) NULL)
-  if (is.call(cl) && !is.null(cl$offset)) {
+  if (is.call(cl) && !is.null(cl$offset) && !.rms_offset_left_out(fit)) {
     out <- c(out, .reg_call_expr_text(cl$offset))
   }
   # An offset held as values gives the sentence without an expression ("").

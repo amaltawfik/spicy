@@ -197,8 +197,8 @@ cluster estimator of each class:
 variance of \code{coxph(cluster = )}.
 \item \code{cph}: \code{"CR0"}, from \code{\link[rms:robcov]{rms::robcov()}}, which needs the fit's
 \verb{x = TRUE, y = TRUE}. The weights, which \code{robcov()} leaves out, are
-counted. A weighted fit already passed through \code{robcov()} keeps the
-variance without them, and a warning says so.
+counted. A weighted fit already passed through \code{robcov()} or
+\code{bootcov()} keeps the variance without them, and a warning says so.
 \item \code{survreg}: \code{"CR1"}, from \code{\link[sandwich:vcovCL]{sandwich::vcovCL()}}: the CR0 sandwich
 scaled by \eqn{G/(G-1)}{G/(G-1)}, \code{G} the number of clusters.
 }
