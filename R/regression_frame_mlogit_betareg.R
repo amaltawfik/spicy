@@ -447,8 +447,7 @@ as_regression_frame.mlogit <- function(
   # "Alternative-invariant" section; each alternative then gets its
   # own labeled section (ASC + case-specific covariates) with bare
   # row labels, so the reader scans within an alternative. Terms keep
-  # mlogit's native "<term>:<alt>" names: uniqueness, tidy(), and
-  # keep / drop regexes are untouched (display-only regrouping).
+  # the "<term>:<alt>" names, which tidy() and keep / drop read.
   alt <- unname(alt[nm])
   parent_var <- ifelse(is.na(alt), .REG_SECTION_ALT_INVARIANT, alt)
   label <- ifelse(
