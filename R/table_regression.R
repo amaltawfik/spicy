@@ -2524,7 +2524,7 @@ table_regression <- function(
   # (R/regression_pool.R).
   mi <- .mi_unwrap(models)
   # A vglm fit (S4) goes on as a list (R/regression_frame_vgam.R).
-  models <- lapply(lapply(mi$first, .fit_on_own_levels), .as_vglm_view)
+  models <- lapply(mi$first, .as_vglm_view)
   # One value for the table or one per model, checked before a stack
   # gives each panel its own.
   validate_exponentiate_arg(exponentiate, n_models)

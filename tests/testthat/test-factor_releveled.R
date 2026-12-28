@@ -689,3 +689,25 @@ test_that("a response put in another order keeps the categories of the fit", {
     expect_same_table(after, before, deparse1(call[[1L]]))
   }
 })
+
+test_that("each fit on imputed data keeps its levels", {
+  skip_unless("mice")
+  d <- releveled_data()
+  sets <- lapply(1:3, function(i) {
+    d$x[1:20] <- d$x[1:20] + i / 10
+    d
+  })
+  fits <- mice::as.mira(lapply(1:3, function(i) {
+    eval(bquote(lm(y ~ x + g, data = sets[[.(i)]])))
+  }))
+  before <- said_table(fits, show_columns = with_ame)
+  expect_true(all(
+    c("gb", "gc") %in% before$rows$term[before$rows$estimate_type == "ame"]
+  ))
+  sets <- lapply(sets, function(d) {
+    d$g <- changed_orders$reversed(d$g)
+    d
+  })
+  after <- said_table(fits, show_columns = with_ame)
+  expect_same_table(after, before, "imputed data")
+})
