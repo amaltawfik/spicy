@@ -597,6 +597,30 @@ test_that("an aliased coefficient of a glmmTMB fit leaves the other AME", {
   expect_false(.warn_negative_variance(frame, mixed[[2L]], TRUE))
 })
 
+test_that("the table of an aliased glmmTMB fit does not repeat its message", {
+  ao_skip("glmmTMB")
+  fit <- suppressMessages(glmmTMB::glmmTMB(
+    cnt ~ x + x2 + g + (1 | id),
+    ao_d,
+    poisson
+  ))
+  for (vc in c("classical", "CR0")) {
+    expect_no_message(table_regression(
+      fit,
+      vcov = vc,
+      show_columns = c("b", "ame")
+    ))
+  }
+  # That message alone.
+  local_mocked_bindings(.glmmTMB_frame = function(fit, ...) {
+    message("dropping columns from rank-deficient conditional model: x2")
+    message("another")
+  })
+  expect_message(as_regression_frame.glmmTMB(fit), "another")
+  said <- testthat::capture_messages(as_regression_frame.glmmTMB(fit))
+  expect_length(said, 1L)
+})
+
 # ---- A variable taken out of the formula -----------------------------------
 
 test_that("a variable of no term has no AME row", {

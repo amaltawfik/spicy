@@ -39,7 +39,17 @@
 #' @keywords internal
 #' @noRd
 #' @export
-as_regression_frame.glmmTMB <- function(
+as_regression_frame.glmmTMB <- function(fit, ...) {
+  # Each design glmmTMB builds again says which aliased columns it drops, as
+  # the fit did and as the note of the table does.
+  withCallingHandlers(.glmmTMB_frame(fit, ...), message = function(m) {
+    if (startsWith(conditionMessage(m), "dropping columns from rank-def")) {
+      invokeRestart("muffleMessage")
+    }
+  })
+}
+
+.glmmTMB_frame <- function(
   fit,
   vcov = "model",
   vcov_label = NULL,
