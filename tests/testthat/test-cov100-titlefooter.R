@@ -330,11 +330,11 @@ test_that("multi-family exponentiate note lists OR / IRR without SE clause", {
 })
 
 
-# ---- Polynomial legend: passthrough arms for non-canonical suffixes -------
+# ---- Polynomial legend: the suffixes of contr.poly() alone ----------------
 # "^x" (caret with a non-integer degree) and ".b" (dot-prefixed label that is
-# not .L/.Q/.C) fall through suffix_label() unchanged.
+# not .L/.Q/.C) are levels, not trends.
 
-test_that("polynomial legend passes non-canonical suffixes through as-is", {
+test_that("polynomial legend leaves out the labels that are no trend", {
   coefs <- data.frame(
     term = c("g^4", "g^x", "g.b"),
     label = c("^4", "^x", ".b"),
@@ -348,8 +348,8 @@ test_that("polynomial legend passes non-canonical suffixes through as-is", {
   )
   expect_match(out, "Ordered factor g", fixed = TRUE)
   expect_match(out, nb("^4 = quartic"), fixed = TRUE) # integer degree -> word
-  expect_match(out, nb("^x = ^x"), fixed = TRUE) # non-integer caret arm
-  expect_match(out, nb(".b = .b"), fixed = TRUE) # non-poly dot suffix arm
+  expect_no_match(out, "^x", fixed = TRUE)
+  expect_no_match(out, ".b", fixed = TRUE)
 })
 
 test_that("beta abbreviation names the standardization method and dummy convention", {

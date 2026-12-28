@@ -6433,9 +6433,9 @@ build_term_p_adjust_footer_block_from_frames <- function(
 # Column mapping:
 #   coefs$factor_level -> coefs$label   (renamed; never NA in frame --
 #                                        fallback to term for non-factor
-#                                        predictors). The startsWith
-#                                        check on "." or "^" still
-#                                        correctly identifies poly rows.
+#                                        predictors: a coefficient named
+#                                        ".lin" or a variable named ".x"
+#                                        is no trend).
 #   coefs$factor_term  -> coefs$parent_var
 build_polynomial_contrasts_footer_block_from_frames <- function(
   frames,
@@ -6452,9 +6452,8 @@ build_polynomial_contrasts_footer_block_from_frames <- function(
     if (is.null(coefs) || nrow(coefs) == 0L) {
       next
     }
-    is_poly <- !is.na(coefs$label) &
-      (startsWith(coefs$label, ".") |
-        startsWith(coefs$label, "^"))
+    is_poly <- .is_poly_suffix(coefs$label) &
+      !coefs$label %in% coefs$parent_var
     if (any(is_poly)) {
       poly_vars <- union(poly_vars, unique(coefs$parent_var[is_poly]))
       poly_suffixes <- union(poly_suffixes, unique(coefs$label[is_poly]))
@@ -6481,38 +6480,17 @@ build_polynomial_contrasts_footer_block_from_frames <- function(
   )
   plural <- length(poly_vars) > 1L
 
-  suffix_rank <- function(s) {
-    if (s == ".L") {
-      return(1)
-    }
-    if (s == ".Q") {
-      return(2)
-    }
-    if (s == ".C") {
-      return(3)
-    }
-    if (startsWith(s, "^")) {
-      n <- suppressWarnings(as.integer(substring(s, 2L)))
-      if (!is.na(n)) return(as.numeric(n))
-    }
-    NA_real_
-  }
   suffix_label <- function(s) {
     switch(
       s,
       ".L" = spicy_str("note_poly_degree_linear"),
       ".Q" = spicy_str("note_poly_degree_quadratic"),
       ".C" = spicy_str("note_poly_degree_cubic"),
-      if (startsWith(s, "^")) {
-        n <- suppressWarnings(as.integer(substring(s, 2L)))
-        if (!is.na(n)) ordinal_label(n) else s
-      } else {
-        s
-      }
+      ordinal_label(poly_suffix_degree(s))
     )
   }
-  suff_ord <- order(vapply(poly_suffixes, suffix_rank, numeric(1)))
-  poly_suffixes <- poly_suffixes[suff_ord]
+  degree <- vapply(poly_suffixes, poly_suffix_degree, integer(1))
+  poly_suffixes <- poly_suffixes[order(degree)]
   legend <- paste(
     vapply(
       poly_suffixes,

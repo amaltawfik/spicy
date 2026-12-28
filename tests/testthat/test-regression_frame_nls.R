@@ -240,3 +240,57 @@ test_that("nls accepts `labels =` keyed on parameter names", {
   )
   expect_identical(out2$Variable, out$Variable)
 })
+
+
+# ---- A coefficient whose name starts with a dot ---------------------------
+
+test_that("the linear parameter of a plinear fit is no polynomial trend", {
+  skip_on_cran()
+  rlang::reset_message_verbosity("spicy_polynomial_contrasts_info")
+  fit <- nls(
+    rate ~ conc / (K + conc),
+    data = datasets::Puromycin,
+    subset = state == "treated",
+    start = c(K = 0.05),
+    algorithm = "plinear"
+  )
+  expect_identical(names(stats::coef(fit)), c("K", ".lin"))
+  expect_no_message(tab <- table_regression(fit))
+  expect_true(".lin" %in% trimws(tab$Variable))
+  expect_no_match(attr(tab, "note"), "Ordered factor", fixed = TRUE)
+
+  # The same model by the default algorithm.
+  twin <- nls(
+    rate ~ V * conc / (K + conc),
+    data = datasets::Puromycin,
+    subset = state == "treated",
+    start = c(K = 0.05, V = 200)
+  )
+  long <- as.data.frame(table_regression(fit, output = "long"))
+  expected <- as.data.frame(table_regression(twin, output = "long"))
+  expect_equal(long$estimate, expected$estimate, tolerance = 1e-4)
+  expect_equal(long$std.error, expected$std.error, tolerance = 1e-3)
+})
+
+test_that("a variable or a level that starts with a dot is no trend", {
+  skip_on_cran()
+  d <- datasets::mtcars
+  d$.x <- d$wt
+  d$dose <- factor(d$gear, labels = c("0", ".5", "^a"))
+  d$grade <- factor(d$gear, ordered = TRUE)
+  note <- function(...) attr(table_regression(...), "note")
+  expect_no_match(note(lm(mpg ~ .x, d)), "Ordered factor", fixed = TRUE)
+  expect_no_match(note(lm(mpg ~ dose, d)), "Ordered factor", fixed = TRUE)
+  expect_match(
+    note(lm(mpg ~ grade, d)),
+    "Ordered factor grade: polynomial trends (.L",
+    fixed = TRUE
+  )
+  # The first level row carries its reference in a flat table.
+  flat <- table_regression(
+    lm(mpg ~ dose, d),
+    factor_layout = "flat",
+    reference_style = "annotation"
+  )
+  expect_match(flat$Variable[2L], "dose.5 [vs 0]", fixed = TRUE)
+})

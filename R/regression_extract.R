@@ -1703,6 +1703,12 @@ match_coef_to_factor <- function(
   NULL
 }
 
+# TRUE where `x` is a polynomial-contrast suffix (".L", "^4"), FALSE on NA:
+# a factor level may start with a "." too (".5").
+.is_poly_suffix <- function(x) {
+  grepl("^(\\.[LQC]|\\^[0-9]+)$", x)
+}
+
 # Map a polynomial-contrast suffix (".L", ".Q", ".C", "^4", ...) to its
 # polynomial degree (1, 2, 3, 4, ...). Used by `match_coef_to_factor` to
 # attach a sortable position to poly-coded coefficient rows.

@@ -411,14 +411,11 @@ render_regression_table <- function(
     # them would mislead the reader. The annotation will fall
     # through to the next non-poly row of the same factor (the
     # first level-named row when AME columns are requested).
-    is_poly_suffix <- !is.na(rt$factor_level) &&
-      (startsWith(rt$factor_level, ".") ||
-        startsWith(rt$factor_level, "^"))
     if (
       identical(reference_style, "annotation") &&
         !isTRUE(group_factor_levels) &&
         !isTRUE(rt$is_reference) &&
-        !is_poly_suffix
+        !.is_poly_suffix(rt$factor_level)
     ) {
       ref <- .reg_flat_ref(aligned$factor_refs, rt, labels)
       if (!is.na(ref) && !names(ref) %in% annotation_lifted_for) {
