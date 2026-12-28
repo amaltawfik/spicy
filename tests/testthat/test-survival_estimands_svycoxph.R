@@ -290,8 +290,8 @@ test_that("the columns of a svycoxph refuse a design without replicates", {
   refused(other, "a two-phase design")
   # A fit and a design that no longer go together.
   other <- fit
-  other$coefficients <- 2 * fit$coefficients
-  refused(other, "does not have the coefficients", "spicy_invalid_input")
+  other$linear.predictors <- 2 * fit$linear.predictors
+  refused(other, "does not have the linear predictors", "spicy_invalid_input")
   other <- fit
   other$survey.design <- des[-(1:3), ]
   refused(other, "are not those of the fit", "spicy_invalid_input")

@@ -1533,10 +1533,17 @@
       control = quote(survival::coxph.control(iter.max = 0))
     )
   ))
+  # rms codes a factor against its first level whatever the option, and the
+  # coefficients of the fit go by that coding.
+  old <- options(
+    contrasts = c("contr.treatment", getOption("contrasts")[[2L]])
+  )
   twin <- tryCatch(
     suppressWarnings(eval(cl, env)),
-    error = function(e) .estimand_abort_frame(fit, e)
+    error = function(e) .estimand_abort_frame(fit, e),
+    finally = options(old)
   )
+  twin <- .keep_fit_contrasts(twin)
   ll <- fit$loglik[length(fit$loglik)]
   gap <- abs(twin$loglik[length(twin$loglik)] - ll)
   if (!isTRUE(gap <= 1e-8 * max(1, abs(ll)))) {

@@ -153,16 +153,20 @@ as_regression_frame.svycoxph <- function(
     .keep_fit_contrasts(refit(fit, data)),
     error = function(e) e
   )
+  # The linear predictors, up to the constant they are centered by, and not
+  # the coefficients: those go by the coding of the factors, which an option
+  # changed since the fit gives the twin otherwise.
+  centered <- function(f) f$linear.predictors - mean(f$linear.predictors)
   same <- !inherits(twin, "error") &&
     isTRUE(all.equal(
-      unname(stats::coef(twin)),
-      unname(stats::coef(fit)),
+      unname(centered(twin)),
+      unname(centered(fit)),
       tolerance = 1e-6
     ))
   if (!same) {
     .estimand_abort_rows(paste0(
       "The Cox model of the rows of the design does not have the ",
-      "coefficients of the fit."
+      "linear predictors of the fit."
     ))
   }
   .survival_estimand_rows(
