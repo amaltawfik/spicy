@@ -4367,15 +4367,11 @@ validate_class_appropriate_tokens <- function(
               "`survey::regTermTest(fit, ~term)` and read a marginal ",
               "survival curve with `survey::svykm()`."
             )
-          } else if (any(vapply(models, inherits, logical(1), "rms"))) {
-            # rms::cph has no estimand columns either: no remedy it would
-            # refuse.
-            NULL
           } else {
             paste0(
               "For absolute effects, use the survival estimand columns: ",
               "`show_columns = c(\"b\", \"rmst\")` with `tau = `, or ",
-              "`\"risk_diff\"` with `at_time = ` (coxph)."
+              "`\"risk_diff\"` with `at_time = `."
             )
           }
         ),

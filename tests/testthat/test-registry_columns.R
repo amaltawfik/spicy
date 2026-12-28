@@ -175,7 +175,10 @@ rc_iv_bare <- function(fit) {
     length(fit$iv_endo_names) >=
       length(setdiff(names(coef(fit)), "(Intercept)"))
 }
-rc_no_entry <- function(fit) identical(attr(fit$y, "type"), "right")
+rc_no_entry <- function(fit) {
+  y <- fit$y %||% stats::model.frame(fit)[[1L]]
+  identical(attr(y, "type"), "right")
+}
 rc_is_ml <- function(fit) {
   if (inherits(fit, "brglmFit")) {
     !.is_bias_reduced(fit)
@@ -408,7 +411,7 @@ test_that("`columns` agrees with `ame`, `vif`, `standardized` and `df`", {
     )
   }
   # A cell of `ame` that opens with "yes" or "per" has the AME tokens; "no"
-  # and the survival estimands of coxph do not.
+  # and the survival estimands of a Cox model do not.
   expect_identical(has("ame"), grepl("^(yes|per)", reg$ame))
   # What limits the AME is a parenthesis of both cells, or of neither.
   cond <- vapply(

@@ -21,6 +21,30 @@
 # per replicate); SE = sd of replicates, Wald z / CI / p -- the
 # package's bootstrap layering.
 
+# The tokens of `show_columns` that ask for them.
+.ESTIMAND_TOKENS <- c(
+  "rmst",
+  "rmst_se",
+  "rmst_ci",
+  "rmst_p",
+  "risk_diff",
+  "risk_diff_se",
+  "risk_diff_ci",
+  "risk_diff_p"
+)
+
+# What the frame keeps of the estimand rows, for the headers and the note.
+.estimand_extras <- function(estimands) {
+  estimands[c(
+    "tau",
+    "at_time",
+    "boot_n",
+    "boot_valid",
+    "stratified",
+    "skipped_terms"
+  )]
+}
+
 # ---- Data recovery ---------------------------------------------------------
 
 # The counterfactual push needs the fit's ORIGINAL data (raw columns,
@@ -426,7 +450,16 @@
 # validated against adjustedCurves::adjusted_rmst (direct method) on
 # a stratified lung fit: exact.
 .coxph_baseline <- function(fit) {
-  bh <- survival::basehaz(fit, centered = FALSE)
+  # At covariates zero, whatever the interactions: survfit()'s warning on
+  # the curve at the means of the design matrix is not about this one.
+  bh <- withCallingHandlers(
+    survival::basehaz(fit, centered = FALSE),
+    warning = function(w) {
+      if (grepl("the model contains interactions", conditionMessage(w))) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
   if (is.null(bh$strata)) {
     return(list(
       times = bh$time,
@@ -1098,6 +1131,103 @@
         ties = fit$method
       )
     }
+  )
+}
+
+
+# ---- rms::cph --------------------------------------------------------------
+
+# A cph fit as the coxph() of its own call, for the engine above: rms's
+# model.frame() and predict() do not serve new data here. `strat()` is
+# written `strata()`, each rcs() takes the knots of the fit (placed again
+# on the rows of a replicate or of a counterfactual, they would give
+# another basis), and the coefficients are those of the cph: cph() stops
+# at `eps = 1e-4`, short of coxph(). The twin has to give the
+# log-likelihood of the fit back, or the data have changed.
+.cph_estimand_twin <- function(fit, model_id) {
+  if (.rms_has_own_vcov(fit) || !is.null(fit$naive.var)) {
+    spicy_abort(
+      c(
+        sprintf(
+          "RMST / risk-difference columns are not available for a `cph` fit with the variance of `robcov()`, `bootcov()` or `cluster()`%s.",
+          .estimand_model_suffix(model_id)
+        ),
+        "x" = paste0(
+          "Their standard errors come from a bootstrap of the rows, which ",
+          "would not follow that variance."
+        ),
+        "i" = paste0(
+          "Give the fit without it. For clusters, set `vcov = \"CR0\"` and ",
+          "`cluster`: the bootstrap then draws them."
+        )
+      ),
+      class = "spicy_invalid_input"
+    )
+  }
+  if (length(attr(fit$terms, "specials")$strat) > 1L) {
+    spicy_abort(
+      c(
+        sprintf(
+          "RMST / risk-difference columns need a single `strat()` term%s.",
+          .estimand_model_suffix(model_id)
+        ),
+        "i" = "Write `strat(interaction(a, b))` for two variables, and refit."
+      ),
+      class = "spicy_invalid_input"
+    )
+  }
+  f <- stats::formula(fit)
+  env <- new.env(parent = environment(f) %||% globalenv())
+  env$strata <- survival::strata
+  rewrite <- function(e) {
+    if (!is.call(e)) {
+      return(e)
+    }
+    e <- .rms_knots_call(e, fit$Design$parms)
+    if (deparse1(e[[1L]]) %in% c("strat", "rms::strat")) {
+      e[[1L]] <- quote(strata)
+    }
+    as.call(c(e[[1L]], lapply(as.list(e)[-1L], rewrite)))
+  }
+  f[[3L]] <- rewrite(f[[3L]])
+  environment(f) <- env
+  cl <- as.list(fit$call)
+  cl <- as.call(c(
+    quote(survival::coxph),
+    list(formula = f),
+    cl[intersect(names(cl), c("data", "weights", "subset"))],
+    list(
+      na.action = quote(stats::na.omit),
+      ties = fit$method,
+      init = unname(stats::coef(fit)),
+      control = quote(survival::coxph.control(iter.max = 0))
+    )
+  ))
+  twin <- tryCatch(
+    suppressWarnings(eval(cl, env)),
+    error = function(e) .estimand_abort_frame(fit, e)
+  )
+  ll <- fit$loglik[length(fit$loglik)]
+  gap <- abs(twin$loglik[length(twin$loglik)] - ll)
+  if (!isTRUE(gap <= 1e-8 * max(1, abs(ll)))) {
+    .estimand_abort_rows(paste0(
+      "The Cox model of the recovered rows does not have the ",
+      "log-likelihood of the fit."
+    ))
+  }
+  twin
+}
+
+.cph_estimand_rows <- function(fit, model_id, outcome, show_columns, ...) {
+  if (!any(.ESTIMAND_TOKENS %in% show_columns)) {
+    return(NULL)
+  }
+  .coxph_estimand_rows(
+    .cph_estimand_twin(fit, model_id),
+    model_id,
+    outcome,
+    show_columns,
+    ...
   )
 }
 

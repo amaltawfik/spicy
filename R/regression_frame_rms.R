@@ -209,7 +209,11 @@ as_regression_frame.cph <- function(
   cluster_name = NULL,
   ci_level = 0.95,
   ci_method = NULL,
+  show_columns = character(0),
   model_id = "M1",
+  tau = NULL,
+  at_time = NULL,
+  boot_n = 1000L,
   ...
 ) {
   .check_rms_available()
@@ -229,6 +233,21 @@ as_regression_frame.cph <- function(
     term_keys = .rms_term_keys(coefs, fit),
     vc = vc
   )
+  # RMST / risk-difference rows, by the coxph engine on the coxph() of the
+  # same call (.cph_estimand_twin()); NULL when none is requested.
+  estimands <- .cph_estimand_rows(
+    fit,
+    model_id = model_id,
+    outcome = NA_character_,
+    show_columns = show_columns,
+    tau = tau,
+    at_time = at_time,
+    ci_level = ci_level,
+    boot_n = boot_n,
+    vcov = vcov,
+    cluster = cluster
+  )
+  coefs <- rbind(coefs, estimands$rows)
   info <- .rms_info(
     fit,
     vcov_kind = vcov,
@@ -238,6 +257,9 @@ as_regression_frame.cph <- function(
     model_id = model_id,
     rms_class = "cph"
   )
+  if (!is.null(estimands)) {
+    info$extras$survival_estimands <- .estimand_extras(estimands)
+  }
   if (!.is_model_vcov(vcov)) {
     info$vcov_label <- .robust_vcov_label(
       vcov,
@@ -1127,20 +1149,27 @@ as_regression_frame.Glm <- function(
   if (!is.null(tt) && is.null(attr(tt, "predvars")) && length(parms)) {
     vars <- attr(tt, "variables")
     for (i in seq_along(vars)[-1L]) {
-      v <- vars[[i]]
-      fun <- if (is.call(v)) paste(deparse(v[[1L]]), collapse = "")
-      if (!isTRUE(fun %in% c("rcs", "rms::rcs")) || length(v) < 2L) {
-        next
-      }
-      knots <- parms[[paste(deparse(v[[2L]]), collapse = "")]]
-      if (is.numeric(knots) && length(knots) >= 3L) {
-        vars[[i]] <- as.call(list(quote(rms::rcs), v[[2L]], knots))
-      }
+      vars[[i]] <- .rms_knots_call(vars[[i]], parms)
     }
     attr(tt, "predvars") <- vars
     fit$terms <- tt
   }
   fit
+}
+
+
+# An rcs() call of an rms formula given the knots of the fit, `parms` its
+# `Design$parms`; any other call as it is.
+.rms_knots_call <- function(v, parms) {
+  fun <- if (is.call(v)) paste(deparse(v[[1L]]), collapse = "")
+  if (!isTRUE(fun %in% c("rcs", "rms::rcs")) || length(v) < 2L) {
+    return(v)
+  }
+  knots <- parms[[paste(deparse(v[[2L]]), collapse = "")]]
+  if (is.numeric(knots) && length(knots) >= 3L) {
+    v <- as.call(list(quote(rms::rcs), v[[2L]], knots))
+  }
+  v
 }
 
 

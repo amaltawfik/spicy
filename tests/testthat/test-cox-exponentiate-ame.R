@@ -127,4 +127,6 @@ test_that("rms::cph gets the same AME refusal as coxph", {
   )
   expect_s3_class(err, "spicy_invalid_input")
   expect_match(conditionMessage(err), "Cox", fixed = TRUE)
+  # It has the absolute-effect columns that stand in its place.
+  expect_match(conditionMessage(err), "`\"risk_diff\"`", fixed = TRUE)
 })

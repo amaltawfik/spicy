@@ -111,7 +111,7 @@ in \code{\link[=table_regression]{table_regression()}}.
    Counts, two-part \tab \code{hurdle} \tab \code{pscl::hurdle()} \tab yes (combined response) \tab IRR (count) + OR (logit zero part) \tab Zero hurdle \tab classical, CR1 (classical only for a negative-binomial part) \cr
    Survival \tab \code{coxph} \tab \code{survival::coxph()} \tab RMST / risk diff \tab HR \tab - \tab classical, CR0 \cr
    Survival \tab \code{survreg} \tab \code{survival::survreg()} \tab yes + RMST / risk diff \tab TR (log-scale distributions) \tab - \tab classical, CR1 \cr
-   Survival \tab \code{cph} \tab \code{rms::cph()} \tab no \tab HR \tab - \tab classical, CR0 (classical only without x = TRUE, y = TRUE) \cr
+   Survival \tab \code{cph} \tab \code{rms::cph()} \tab RMST / risk diff \tab HR \tab - \tab classical, CR0 (classical only without x = TRUE, y = TRUE) \cr
    Survival \tab \code{flexsurvreg} \tab \code{flexsurv::flexsurvreg()} \tab no \tab TR / HR (dist) \tab distribution parameters \tab classical \cr
    Instrumental variables \tab \code{ivreg} \tab \code{ivreg::ivreg()}, \code{AER::ivreg()} \tab yes \tab - \tab - \tab classical, HC0-HC5, CR0-CR3, CR1S (no HC2-HC5 for an AER::ivreg fit) \cr
    Instrumental variables \tab \code{rivreg} \tab \code{ivreg::ivreg(method = "M")}, \code{ivreg::ivreg(method = "MM")} \tab yes \tab - \tab - \tab classical \cr

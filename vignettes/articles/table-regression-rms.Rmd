@@ -469,8 +469,8 @@ A request the fit cannot honor is an explained error.
   above, or through `anova()` of rms.
 * `"concordance"` in `show_fit_stats`, defined for `coxph()` fits.
   The indexes of an rms fit are in `fit$stats`.
-* The RMST and risk-difference columns of a Cox model, and average
-  marginal effects for `cph()`.
+* Average marginal effects for `cph()`, which has the RMST and
+  risk-difference columns instead.
 * `standardized`. Average marginal effects compare predictors on a
   common scale for `lrm()`, `ols()` and `Glm()`.
 * Every `vcov` but `"classical"` and `"CR0"`.

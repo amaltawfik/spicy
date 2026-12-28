@@ -4425,7 +4425,7 @@ table_regression <- function(
       }
       hint_main <- if (all(reml | has_told)) {
         NULL
-      } else if (any(classes == "coxph")) {
+      } else if (any(classes %in% c("coxph", "cph"))) {
         paste0(
           "For a Cox model, the absolute-effect columns are the RMST ",
           "and risk differences: `show_columns = c(\"b\", \"rmst\")` ",
@@ -5682,7 +5682,7 @@ table_regression <- function(
   reason <- function(fr) {
     fit <- attr(fr, "fit")
     cls <- fr$info$class %||% ""
-    if (identical(cls, "coxph")) {
+    if (cls %in% c("coxph", "cph")) {
       paste0(
         "a Cox model has the RMST and risk-difference columns instead ",
         "(`\"rmst\"` with `tau = `, `\"risk_diff\"` with `at_time = `)."
@@ -5919,8 +5919,8 @@ table_regression <- function(
   }
 }
 
-# The RMST / risk-difference columns are computed for a `coxph` and a
-# `survreg` fit (R/regression_survival_estimands.R). Every other class
+# The RMST / risk-difference columns are computed for a `coxph`, a `cph`
+# and a `survreg` fit (R/regression_survival_estimands.R). Every other class
 # refuses them whatever the horizon, so the refusal comes before the
 # request for `tau` or `at_time`: asking for a horizon the table then
 # refuses sent the user round twice. A design-based Cox fit has its own
@@ -5928,21 +5928,7 @@ table_regression <- function(
 # for its fits later. The condition of a fit (a frailty term, strata of a
 # survreg) is read with the fit, once the horizon is known.
 .reg_refuse_estimand_class <- function(models, show_columns, panel = NULL) {
-  if (
-    !any(
-      c(
-        "rmst",
-        "rmst_se",
-        "rmst_ci",
-        "rmst_p",
-        "risk_diff",
-        "risk_diff_se",
-        "risk_diff_ci",
-        "risk_diff_p"
-      ) %in%
-        show_columns
-    )
-  ) {
+  if (!any(.ESTIMAND_TOKENS %in% show_columns)) {
     return(invisible(NULL))
   }
   for (i in seq_along(models)) {
@@ -5968,7 +5954,10 @@ table_regression <- function(
         class = "spicy_invalid_input"
       )
     }
-    if (!inherits(m, c("coxph", "survreg")) || inherits(m, "rms")) {
+    if (
+      !inherits(m, c("coxph", "survreg")) ||
+        (inherits(m, "rms") && !inherits(m, "cph"))
+    ) {
       .reg_abort_estimand_class(models, i, panel)
     }
   }
@@ -5995,8 +5984,9 @@ table_regression <- function(
 
 # The classes that have the RMST / risk-difference columns.
 .ESTIMAND_ENGINES_HINT <- paste0(
-  "They are computed by g-computation from a `survival::coxph` fit on ",
-  "right-censored single-record data, or a `survival::survreg` fit."
+  "They are computed by g-computation from a `survival::coxph` or ",
+  "`rms::cph` fit on right-censored single-record data, or a ",
+  "`survival::survreg` fit."
 )
 
 # `model_labels` beside a fully named list: the labels win (Q1), and the

@@ -224,7 +224,7 @@
       "TR (log-scale distributions)",
       "-"
     ),
-    c("Survival", "cph", "rms::cph()", "no", "HR", "-"),
+    c("Survival", "cph", "rms::cph()", "RMST / risk diff", "HR", "-"),
     c(
       "Survival",
       "flexsurvreg",
@@ -1311,7 +1311,11 @@
       "vif",
       c("Survival estimands" = "no strata")
     ),
-    cph = cell(wald, "vif"),
+    cph = cell(
+      wald,
+      "vif",
+      c("Survival estimands" = "right-censored without entry time")
+    ),
     flexsurvreg = cell(wald, "vif"),
     svyglm = cell(wald, "df", "Marginal effects"),
     svyolr = cell(wald, "df", "Marginal effects"),
