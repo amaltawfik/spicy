@@ -1408,6 +1408,11 @@ output may still change.
 * An `rms::Glm()` model with an `offset` argument gets a warning:
   `Glm()` leaves that argument out of its fit.
 
+* An `ols()`, `gls()`, or `rq()` model whose response is a factor gets
+  a warning: it was fitted on the integer codes of the levels. So do
+  the `lmrob()` and `mmrm()` models, and a Gaussian `glmmTMB()` model
+  for a factor of three levels or more.
+
 * `"sigma"` of a `glm()` or a fixest GLM is the square root of the
   dispersion, not the dispersion. It is blank where a model has no
   residual scale: `glm.nb()`, `glmer.nb()`, mgcv `nb()` and `betar()`,
