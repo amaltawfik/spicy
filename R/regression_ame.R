@@ -2303,10 +2303,9 @@ extract_ame_glm <- function(
 # (whose linear predictor includes the offset, as predict.glm() does).
 # predict() of an ols or lrm leaves the offset out, and so does the
 # linear.predictors of an lrm, but an ols stores it with the offset
-# counted twice (rms 8.2-1): with an offset, the values to reproduce
-# are the prediction on the whole model data, the offset of these two
-# classes being handled elsewhere (.ordinal_offset_ame(); an ols is
-# linear).
+# counted twice (rms 8.2-1), and an ols of a factor stores NA: the values
+# to reproduce are then predicted on the whole model data, the offset being
+# handled elsewhere (.ordinal_offset_ame(); an ols is linear).
 .ame_fitted_and_predict <- function(model, data) {
   if (inherits(model, "svyolr")) {
     return(list(
@@ -2319,7 +2318,8 @@ extract_ame_glm <- function(
       return(NULL)
     }
     fitted <- model$linear.predictors
-    if (!is.null(attr(stats::terms(model), "offset"))) {
+    offset <- attr(stats::terms(model), "offset")
+    if (!is.null(offset) || all(is.na(fitted))) {
       fitted <- stats::predict(model, data)
     }
     return(list(
