@@ -407,9 +407,10 @@ effects.
 
 * The note names a standard-error estimator the same way for every
   class: "classical (Fisher information)", "classical (OLS)",
-  "cluster-robust". "Wald asymptotic (z)" is gone, and a `coxph()` or
-  `survreg()` model fitted with `cluster` or `robust = TRUE` names its
-  robust variance: "cluster-robust (Lin-Wei)", "robust (Huber)".
+  "cluster-robust". "Wald asymptotic (z)" is gone, and a `coxph()`,
+  `survreg()`, or `cph()` model fitted with clusters or `robust = TRUE`
+  names its robust variance: "cluster-robust (Lin-Wei)",
+  "robust (Huber)".
 
 * The note of a `gls()` model names its correlation structure in words,
   "compound symmetry correlation", where it gave the nlme class,
@@ -1421,6 +1422,19 @@ output may still change.
 * An `rms::Glm()` model with an `offset` argument gets a warning:
   `Glm()` leaves that argument out of its fit.
 
+* A `cph()` model written with `rms::strat()` gets a warning: `cph()`
+  leaves the prefixed term out of its fit, and the model is not
+  stratified.
+
+* A `cph()` model with a `cluster()` term keeps the standard errors of
+  its fit under `vcov = "CR0"`, and its `nested = TRUE` comparison is a
+  Wald test on that variance, as for `coxph()`. The standard errors
+  were wrong and the comparison was a likelihood-ratio test.
+
+* A `cph()` model with a `cluster()` term that went through `robcov()`
+  gets a warning: `robcov()` builds its sandwich on the robust variance
+  of that term.
+
 * An `ols()`, `gls()`, or `rq()` model whose response is a factor gets
   a warning: it was fitted on the integer codes of the levels. So do
   the `lmrob()` and `mmrm()` models, and a Gaussian `glmmTMB()` model
@@ -1733,6 +1747,13 @@ output may still change.
 * A `flexsurvreg()` model fitted inside a function, with its formula
   held in a variable, gets its table. It stopped with "object not
   found".
+
+* The RMST and risk-difference columns have their own reference row.
+  An ordered factor, or a factor under `contr.sum()`, had none, and the
+  reference row of the other factors was blank under these columns.
+
+* A `svyglm()` model whose design leaves no residual degrees of freedom
+  is refused with the reason. It stopped with an internal error.
 
 * A `polr()` model with frequency weights gets the cluster-robust
   variance of the expanded data, one row per observation, where the

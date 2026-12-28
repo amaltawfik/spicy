@@ -90,5 +90,38 @@ Rejoué à part sur `survival::lung`, avec des calculs écrits à la main :
   colonnes sont celles de ses coefficients, l'aide le dit.
 - Le jackknife d'un plan sans grappes réajuste le modèle une fois par
   répondant. `boot_n` borne ce coût.
-- Un `cph()` dont la formule écrit `rms::strat()` avec son préfixe est
-  refusé avec un message qui parle des données. À corriger.
+
+## Suite du même jour
+
+Quatre points repris après l'entrée du lot.
+
+`rms::strat()` écrit avec son préfixe. rms 8.3.0 cherche le terme par le
+nom `strat` et laisse tomber le terme préfixé sans le dire. Sur `lung`,
+`cph(~ age + rms::strat(sex))` a la log-vraisemblance et le coefficient
+de `cph(~ age)` (-742,3175 et 0,01897), alors que `strat(sex)` donne
+ceux de `coxph(~ age + strata(sex))` (-636,8774 et 0,01648). Le modèle
+n'est donc pas stratifié et le refus des colonnes était fondé. Seul son
+message, qui parlait des données, était faux. Le tableau avertit
+maintenant que le terme est resté hors de l'ajustement, et le refus des
+colonnes donne cette raison.
+
+`cph()` à terme `cluster()`. `vcov()` rend la variance de Lin et Wei,
+celle de `coxph(cluster = )`, et garde la variance du modèle dans
+`naive.var`. La note la nomme. Sous `vcov = "CR0"`, la 0.14.1
+bâtissait un second sandwich sur le premier : 0,2113 pour `sex` là où
+l'ajustement et `coxph` donnent 0,1733 (38 grappes). Le tableau garde
+maintenant l'erreur type de l'ajustement. La comparaison de
+`nested = TRUE` devient un test de Wald sur cette variance (8,51 à
+1 ddl, recalculé à la main), comme pour `coxph`. La 0.14.1 montrait un
+rapport de vraisemblance (9,55) sous des erreurs types robustes. Un
+`robcov()` appliqué à un tel ajustement fait lui-même le double
+sandwich : le tableau montre cette variance telle quelle, avec un
+avertissement.
+
+Lignes de référence. Chaque colonne d'estimand crée sa ligne de
+référence, comme l'AME. Un facteur ordonné ou sous `contr.sum()` n'en
+avait pas, et la case des autres facteurs restait vide.
+
+Plan de sondage sans degré de liberté résiduel. Un `svyglm` ou un
+`svrepcoxph` qui a autant de coefficients que le plan a de degrés de
+liberté est refusé avec la raison. L'erreur était interne.
