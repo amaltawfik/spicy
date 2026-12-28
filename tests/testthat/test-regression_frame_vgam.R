@@ -1455,3 +1455,34 @@ test_that("the gloss of the thresholds names the scale of the link", {
   expect_identical(scale("cloglog"), "log-cumulative-hazard scale")
   expect_identical(scale("logit", "cloglog"), "link scale")
 })
+
+test_that("the thresholds in the note say when they are no cut-points", {
+  skip_on_cran()
+  skip_if_not_installed("VGAM")
+  d <- .vg_note_data()
+  fit <- function(fam) VGAM::vglm(ord ~ x, fam, data = d)
+  up <- fit(VGAM::cumulative(parallel = TRUE, reverse = TRUE))
+  down <- fit(VGAM::cumulative(parallel = TRUE))
+  said <- function(...) vg_said(..., show_thresholds = FALSE)
+  plain <- "latent-scale category cut-points, with the opposite sign"
+  expect_match(
+    said(up),
+    paste0("Thresholds: lo\\|mid = [^:]*[0-9]\\. Thresholds: ", plain, "\\.")
+  )
+  expect_match(
+    said(up, exponentiate = TRUE),
+    paste0(plain, " (log-odds scale, not exponentiated)."),
+    fixed = TRUE
+  )
+  expect_no_match(said(down), "opposite", fixed = TRUE)
+  expect_match(
+    said(fit(VGAM::sratio(parallel = TRUE))),
+    "Thresholds: the intercepts, one per pair of adjacent categories.",
+    fixed = TRUE
+  )
+  # Several models: each sentence names its model.
+  two <- said(list(up, down))
+  expect_match(two, paste0("Model 1: thresholds: ", plain, "."), fixed = TRUE)
+  expect_match(two, "Model 2: thresholds: lo|mid = ", fixed = TRUE)
+  expect_no_match(two, paste0("Model 2: thresholds: ", plain), fixed = TRUE)
+})

@@ -3519,15 +3519,11 @@ build_ordinal_thresholds_footer_block_from_frames <- function(
   }
 
   if (length(per_model) == 1L) {
-    return(per_model[[1L]]$text)
+    return(paste(per_model[[1L]]$text, collapse = " "))
   }
-  lines <- vapply(
-    per_model,
-    function(pm) {
-      .model_line(frames, pm$idx, pm$text)
-    },
-    character(1)
-  )
+  lines <- unlist(lapply(per_model, function(pm) {
+    vapply(pm$text, function(txt) .model_line(frames, pm$idx, txt), "")
+  }))
   paste(lines, collapse = "\n")
 }
 
@@ -3783,11 +3779,14 @@ build_robust_estimator_footer_block_from_frames <- function(
   )
   # Under a decimal comma each item holds one ("Poor|Fair = -0,89"), and
   # `.join_note_vars()` separates the items with a semicolon.
-  spicy_fmt(
+  line <- spicy_fmt(
     "note_thresholds_compact",
     spicy_str("label_block_thresholds"),
     .join_note_vars(parts)
   )
+  # The intercepts of a vglm fit are no cut-points, or their opposite.
+  key <- frame$info$extras$threshold_gloss
+  c(line, if (length(key)) .thresholds_gloss(key, list(frame)))
 }
 
 
