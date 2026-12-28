@@ -141,9 +141,9 @@ as_regression_frame.glm <- function(fit, ...) {
   if (cls %in% c("ols", "gls", "rq", "lmrob", "mmrm", "glmmTMB")) {
     y <- tryCatch(stats::model.frame(fit)[[1L]], error = function(e) NULL)
     kind <- c(class(y), attr(fit$terms, "dataClasses")[1L])
-    binary <- cls == "glmmTMB" &&
-      (nlevels(y) == 2L || grepl("binomial$", stats::family(fit)$family))
-    if (any(kind %in% c("factor", "ordered")) && !binary) {
+    read <- cls == "glmmTMB" &&
+      (nlevels(y) == 2L || grepl("nomial|ordinal", stats::family(fit)$family))
+    if (any(kind %in% c("factor", "ordered")) && !read) {
       spicy_warn(
         c(
           sprintf("The response of this `%s` model is a factor.", cls),

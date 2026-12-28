@@ -790,10 +790,14 @@ test_that("a glmmTMB warns of a factor of three levels, not of two", {
   )
   ref <- unname(coef(lm(as.integer(d$two) - 1 ~ d$x)))
   expect_equal(td$estimate, ref, tolerance = 1e-3)
-  # A binomial model reads the factor: the first level against the others.
+  # A binomial or an ordinal model reads the factor.
   expect_no_warning(table_regression(
     glmmTMB::glmmTMB(three ~ x, data = d, family = binomial)
   ))
+  skip_if_not("ordinal" %in% getNamespaceExports("glmmTMB"))
+  d$three <- factor(d$three, ordered = TRUE)
+  fit <- glmmTMB::glmmTMB(three ~ x, data = d, family = glmmTMB::ordinal())
+  expect_no_warning(table_regression(fit))
 })
 
 test_that("each model of a factor warns, in a table of outcomes too", {
