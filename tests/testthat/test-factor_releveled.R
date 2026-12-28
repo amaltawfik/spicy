@@ -1,0 +1,418 @@
+# The table of a fit does not depend on the order the levels of a factor
+# have in its data at the time of the table.
+
+releveled_data <- function() {
+  withr::local_seed(30)
+  n <- 240L
+  d <- data.frame(
+    x = stats::rnorm(n),
+    g = factor(rep(c("a", "b", "c"), length.out = n)),
+    id = factor(rep(1:24, each = 10L)),
+    t = factor(rep(1:10, 24L))
+  )
+  eta <- 0.5 * d$x + (d$g == "b") - 0.3 * (d$g == "c")
+  d$y <- eta + 0.7 * stats::rnorm(24L)[d$id] + stats::rnorm(n)
+  d$z <- as.integer(eta + stats::rlogis(n) > 0)
+  d$count <- stats::rpois(n, exp(0.3 * eta))
+  d$prop <- stats::plogis(d$y)
+  d$level <- cut(
+    eta + stats::rlogis(n),
+    c(-Inf, -0.5, 1, Inf),
+    labels = c("low", "mid", "high"),
+    ordered_result = TRUE
+  )
+  d$time <- stats::rexp(n, exp(eta))
+  d$event <- rep(c(1, 1, 1, 0), length.out = n)
+  d
+}
+
+# The rows of a table and the messages of its warnings.
+said_table <- function(fit, ...) {
+  said <- character()
+  tab <- withCallingHandlers(
+    table_regression(fit, ..., output = "long"),
+    warning = function(w) {
+      said <<- c(said, conditionMessage(w))
+      invokeRestart("muffleWarning")
+    }
+  )
+  tab <- as.data.frame(tab)
+  attributes(tab) <- attributes(tab)[c("names", "row.names", "class")]
+  list(rows = tab, said = said)
+}
+
+expect_same_table <- function(after, before, info) {
+  expect_equal(after$said, before$said, info = info)
+  p <- intersect("p_value", names(before$rows))
+  numbers <- setdiff(names(before$rows), p)
+  expect_equal(
+    after$rows[numbers],
+    before$rows[numbers],
+    tolerance = 1e-3,
+    info = info
+  )
+  for (v in p) {
+    expect_equal(is.na(after$rows[[v]]), is.na(before$rows[[v]]), info = info)
+    gap <- abs(after$rows[[v]] - before$rows[[v]])
+    expect_lt(max(c(0, gap), na.rm = TRUE), 1e-3)
+  }
+}
+
+changed_orders <- list(
+  reversed = function(g) factor(as.character(g), levels = c("c", "b", "a")),
+  moved = function(g) stats::relevel(factor(as.character(g)), ref = "b"),
+  ordered = function(g) factor(g, levels = c("c", "a", "b"), ordered = TRUE),
+  character = as.character
+)
+with_ame <- c("b", "se", "p", "ame", "ame_se", "ame_p")
+
+# The tables of the fit `call`, made on `d`, before and after each change
+# of `g`. `call` is evaluated here, so its data are the `d` of this frame.
+expect_releveled <- function(
+  call,
+  ...,
+  d = releveled_data(),
+  changes = changed_orders
+) {
+  whole <- d
+  fit <- suppressMessages(suppressWarnings(eval(call)))
+  before <- suppressMessages(said_table(fit, ...))
+  expect_true(any(!is.na(before$rows$estimate)))
+  if ("ame" %in% list(...)$show_columns) {
+    ame <- before$rows[before$rows$estimate_type == "ame", ]
+    terms <- sub("^.*: ", "", ame$term[!is.na(ame$estimate)])
+    expect_true(all(c("gb", "gc") %in% terms))
+  }
+  for (how in names(changes)) {
+    d$g <- changes[[how]](whole$g)
+    after <- suppressMessages(said_table(fit, ...))
+    expect_same_table(after, before, paste(deparse1(call[[1L]]), how))
+  }
+}
+
+skip_unless <- function(...) {
+  skip_on_cran()
+  for (pkg in c("marginaleffects", ...)) {
+    skip_if_not_installed(pkg)
+  }
+}
+
+test_that("lm and glm tables keep the levels of the fit", {
+  skip_unless("MASS", "clubSandwich")
+  expect_releveled(quote(lm(y ~ x + g, data = d)), show_columns = with_ame)
+  expect_releveled(quote(lm(y ~ x * g, data = d)), show_columns = with_ame)
+  expect_releveled(
+    quote(lm(y ~ x * g, data = d)),
+    show_columns = with_ame,
+    vcov = "CR2",
+    cluster = ~id
+  )
+  expect_releveled(
+    quote(glm(z ~ x + g, family = binomial, data = d)),
+    show_columns = with_ame
+  )
+  expect_releveled(
+    quote(MASS::glm.nb(count ~ x + g, data = d)),
+    show_columns = with_ame
+  )
+  # The factor written in the formula, a subset, a tibble.
+  before <- changed_orders[c("reversed", "moved", "ordered")]
+  fit_in <- quote(lm(y ~ x + factor(g), data = d, subset = x > -1))
+  d <- releveled_data()
+  whole <- d
+  fit <- eval(fit_in)
+  tab <- said_table(fit, show_columns = with_ame)
+  expect_true("factor(g)b" %in% tab$rows$term)
+  for (how in names(before)) {
+    d$g <- before[[how]](whole$g)
+    expect_same_table(said_table(fit, show_columns = with_ame), tab, how)
+  }
+})
+
+test_that("a fit without `data` keeps the levels of the fit", {
+  skip_unless()
+  d <- releveled_data()
+  y <- d$y
+  x <- d$x
+  g <- d$g
+  fit <- lm(y ~ x + g)
+  before <- said_table(fit, show_columns = with_ame)
+  g <- changed_orders$reversed(g)
+  after <- said_table(fit, show_columns = with_ame)
+  expect_same_table(after, before, "no data")
+})
+
+test_that("a labelled factor put in another order keeps its label", {
+  skip_unless("nlme")
+  d <- releveled_data()
+  attr(d$g, "label") <- "Group"
+  fit <- nlme::gls(y ~ x + g, data = d)
+  printed <- function() {
+    capture.output(print(table_regression(fit, labels = TRUE)))
+  }
+  before <- printed()
+  expect_true(any(grepl("Group", before, fixed = TRUE)))
+  d$g <- structure(changed_orders$reversed(d$g), label = "Group")
+  expect_equal(printed(), before)
+})
+
+test_that("mixed and gls tables keep the levels of the fit", {
+  skip_unless("nlme", "lme4", "glmmTMB")
+  expect_releveled(
+    quote(nlme::gls(y ~ x + g, data = d)),
+    show_columns = with_ame
+  )
+  expect_releveled(quote(nlme::gls(y ~ x * g, data = d)))
+  # Without its copy of the data, an lme reads those of the call.
+  lme <- quote(nlme::lme(y ~ x + g, random = ~ 1 | id, data = d))
+  expect_releveled(lme, show_columns = with_ame)
+  lme$keep.data <- FALSE
+  expect_releveled(lme, show_columns = with_ame)
+  expect_releveled(lme, standardized = "refit")
+  expect_releveled(
+    quote(lme4::lmer(y ~ x + g + (1 | id), data = d)),
+    show_columns = with_ame
+  )
+  expect_releveled(
+    quote(lme4::glmer(z ~ x + g + (1 | id), family = binomial, data = d)),
+    show_columns = with_ame
+  )
+  expect_releveled(
+    quote(glmmTMB::glmmTMB(
+      count ~ x + g + (1 | id),
+      family = poisson,
+      data = d
+    )),
+    show_columns = with_ame
+  )
+})
+
+test_that("mmrm and lmerTest tables keep the levels of the fit", {
+  skip_unless("mmrm", "lmerTest", "lme4")
+  expect_releveled(
+    quote(mmrm::mmrm(y ~ x + g + ar1(t | id), data = d)),
+    show_columns = with_ame
+  )
+  expect_releveled(
+    quote(lmerTest::lmer(y ~ x + g + (1 | id), data = d)),
+    show_columns = with_ame
+  )
+})
+
+test_that("ordinal and multinomial tables keep the levels of the fit", {
+  skip_unless("MASS", "ordinal", "nnet")
+  expect_releveled(
+    quote(MASS::polr(level ~ x + g, data = d, Hess = TRUE)),
+    show_columns = with_ame
+  )
+  expect_releveled(
+    quote(ordinal::clm(level ~ x + g, data = d)),
+    show_columns = with_ame
+  )
+  expect_releveled(
+    quote(nnet::multinom(level ~ x + g, data = d, trace = FALSE)),
+    show_columns = with_ame
+  )
+  # A predictor whose values changed is still refused.
+  d <- releveled_data()
+  fit <- nnet::multinom(level ~ x + g, data = d, trace = FALSE)
+  d$x <- d$x + 1
+  expect_error(table_regression(fit), class = "spicy_invalid_input")
+})
+
+test_that("rq, lmrob, betareg and gam tables keep the levels of the fit", {
+  skip_unless("quantreg", "robustbase", "betareg", "mgcv")
+  expect_releveled(
+    quote(quantreg::rq(y ~ x + g, data = d)),
+    show_columns = with_ame
+  )
+  expect_releveled(
+    quote(robustbase::lmrob(y ~ x + g, data = d)),
+    show_columns = with_ame
+  )
+  expect_releveled(
+    quote(betareg::betareg(prop ~ x + g, data = d)),
+    show_columns = with_ame
+  )
+  expect_releveled(
+    quote(mgcv::gam(z ~ x + g, family = binomial, data = d)),
+    show_columns = with_ame
+  )
+})
+
+test_that("ols, lrm, geeglm and vglm tables keep the levels of the fit", {
+  skip_unless("rms", "geepack", "VGAM")
+  expect_releveled(
+    quote(rms::ols(y ~ x + g, data = d, x = TRUE, y = TRUE)),
+    show_columns = with_ame
+  )
+  expect_releveled(
+    quote(rms::lrm(z ~ x + g, data = d, x = TRUE, y = TRUE)),
+    show_columns = with_ame
+  )
+  expect_releveled(
+    quote(geepack::geeglm(z ~ x + g, id = id, family = binomial, data = d)),
+    show_columns = with_ame
+  )
+  expect_releveled(
+    quote(VGAM::vglm(count ~ x + g, VGAM::poissonff, data = d)),
+    show_columns = with_ame
+  )
+})
+
+test_that("ivreg, plm, tobit and zeroinfl tables keep the levels of the fit", {
+  skip_unless("ivreg", "plm", "AER", "pscl")
+  iv <- quote(ivreg::ivreg(y ~ x + g, data = d))
+  expect_releveled(iv, show_columns = with_ame)
+  panel <- quote(plm::plm(y ~ x + g, data = d, index = c("id", "t")))
+  expect_releveled(panel, show_columns = with_ame)
+  # An ordered factor, which the terms of these two classes do not say.
+  d <- releveled_data()
+  d$g <- factor(d$g, ordered = TRUE)
+  expect_releveled(iv, show_columns = with_ame, d = d)
+  expect_releveled(panel, show_columns = with_ame, d = d)
+  expect_releveled(
+    quote(AER::tobit(y ~ x + g, data = d)),
+    show_columns = c(with_ame, "vif")
+  )
+  expect_releveled(
+    quote(pscl::zeroinfl(count ~ x + g | 1, data = d)),
+    show_columns = with_ame
+  )
+})
+
+test_that("a survey table, which keeps its data, does not change", {
+  skip_unless("survey")
+  expect_releveled(
+    quote(survey::svyglm(
+      z ~ x + g,
+      design = survey::svydesign(~1, data = d, weights = ~1),
+      family = quasibinomial
+    )),
+    show_columns = with_ame
+  )
+})
+
+test_that("the estimands of coxph and survreg keep the levels of the fit", {
+  skip_unless("survival")
+  expect_releveled(
+    quote(survival::survreg(survival::Surv(time, event) ~ x + g, data = d)),
+    show_columns = with_ame
+  )
+  for (call in list(
+    quote(survival::coxph(survival::Surv(time, event) ~ x + g, data = d)),
+    quote(survival::survreg(survival::Surv(time, event) ~ x + g, data = d))
+  )) {
+    d <- releveled_data()
+    whole <- d
+    fit <- eval(call)
+    tab <- function() {
+      withr::local_seed(1)
+      said_table(
+        fit,
+        show_columns = c("b", "rmst", "risk_diff"),
+        tau = 2,
+        at_time = 1,
+        boot_n = 10
+      )
+    }
+    before <- tab()
+    expect_true(all(
+      c("rmst", "risk_diff") %in%
+        before$rows$estimate_type[!is.na(before$rows$estimate)]
+    ))
+    for (how in names(changed_orders)) {
+      d$g <- changed_orders[[how]](whole$g)
+      expect_same_table(tab(), before, how)
+    }
+  }
+})
+
+test_that("an unused level more or less does not change the table", {
+  skip_unless("nlme")
+  added <- list(
+    added = function(g) factor(as.character(g), levels = c("z", "a", "b", "c"))
+  )
+  d <- releveled_data()
+  unused <- d
+  unused$g <- added$added(d$g)
+  for (call in list(
+    quote(lm(y ~ x + g, data = d)),
+    quote(glm(z ~ x + g, family = binomial, data = d)),
+    quote(nlme::gls(y ~ x + g, data = d))
+  )) {
+    expect_releveled(call, show_columns = with_ame, changes = added)
+    if (!identical(call[[1L]], quote(nlme::gls))) {
+      expect_releveled(
+        call,
+        show_columns = with_ame,
+        d = unused,
+        changes = list(dropped = droplevels)
+      )
+    }
+  }
+})
+
+# The AME of `fit` are not computed: one warning on the data, or on the
+# prediction that fails on them, and no number.
+expect_no_ame <- function(fit, said) {
+  tab <- said_table(fit, show_columns = with_ame)
+  expect_equal(sum(grepl(said, tab$said, fixed = TRUE)), 1L)
+  ame <- tab$rows[tab$rows$estimate_type == "ame", ]
+  expect_true(all(is.na(ame$estimate)))
+  expect_true(any(tab$rows$estimate_type == "B"))
+}
+
+test_that("a renamed level is data that changed: no AME, the table stands", {
+  skip_unless("plm", "nlme")
+  whole <- releveled_data()
+  renamed <- whole
+  levels(renamed$g)[2L] <- "z"
+  d <- whole
+  fits <- list(
+    lm(y ~ x + g, data = d),
+    glm(z ~ x + g, family = binomial, data = d),
+    plm::plm(y ~ x + g, data = d, index = c("id", "t")),
+    plm::plm(y ~ x + g, data = d, index = c("id", "t"), model = "random"),
+    nlme::gls(y ~ x + g, data = d)
+  )
+  d <- renamed
+  expect_no_ame(fits[[1L]], "Unable to compute predicted values")
+  expect_no_ame(fits[[2L]], "Unable to compute predicted values")
+  changed <- "the data of the fit are no longer those it was fitted on."
+  expect_no_ame(fits[[3L]], changed)
+  expect_no_ame(fits[[4L]], changed)
+  expect_no_ame(fits[[5L]], "AME")
+})
+
+test_that("a plm whose predictor changed has no AME, one reordered has", {
+  skip_unless("plm")
+  whole <- releveled_data()
+  d <- whole
+  fit <- plm::plm(y ~ x * g, data = d, index = c("id", "t"))
+  before <- said_table(fit, show_columns = with_ame)
+  d$x <- 2 * d$x
+  changed <- "the data of the fit are no longer those it was fitted on."
+  expect_no_ame(fit, changed)
+  d <- whole[rev(seq_len(nrow(whole))), ]
+  expect_same_table(said_table(fit, show_columns = with_ame), before, "rows")
+})
+
+test_that("data refused for a gls or an lme serve no AME", {
+  skip_unless("nlme")
+  whole <- releveled_data()
+  d <- whole
+  fits <- list(
+    nlme::gls(y ~ x + g, data = d),
+    nlme::lme(y ~ x + g, random = ~ 1 | id, data = d, keep.data = FALSE)
+  )
+  d$y <- d$y + 1
+  changed <- "the data of the fit are no longer those it was fitted on."
+  for (fit in fits) {
+    expect_no_ame(fit, changed)
+    expect_no_ame(fit, "cannot be found")
+  }
+  d <- whole
+  d$x <- d$x + 1
+  expect_no_ame(fits[[1L]], "no longer match its fitted values")
+})
