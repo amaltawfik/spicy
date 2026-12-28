@@ -88,17 +88,21 @@ test_that("the risk difference of a cph is that of rms::survest()", {
   )
   expect_gt(sum(is.na(d$ecog)), 0L)
   pts <- cph_points(.cph_estimand_twin(fit, "M1"))
-  expect_identical(pts$term, c("sexf", "ecog1", "ecog2"))
+  expect_identical(pts$term, c("age", "sexf", "ecog1", "ecog2"))
   used <- d[!is.na(d$ecog), ]
   risk <- function(v, level) {
     nd <- used
     nd[[v]][] <- level
+    risk_of(nd)
+  }
+  risk_of <- function(nd) {
     s <- rms::survest(fit, nd, times = 365, se.fit = FALSE, conf.int = FALSE)
     1 - mean(s$surv)
   }
   expect_equal(
     pts$risk,
     c(
+      risk("age", used$age + 1) - risk_of(used),
       risk("sex", "f") - risk("sex", "m"),
       risk("ecog", "1") - risk("ecog", "0"),
       risk("ecog", "2") - risk("ecog", "0")
@@ -114,7 +118,7 @@ test_that("the risk difference of a cph is that of rms::survest()", {
     s <- rowMeans(rbind(1, as.matrix(sf$surv)[k, ]))
     sum(s * diff(c(0, sf$time[k], 365)))
   }
-  expect_equal(pts$rmst[1L], rmst("f") - rmst("m"), tolerance = 1e-6)
+  expect_equal(pts$rmst[2L], rmst("f") - rmst("m"), tolerance = 1e-6)
 })
 
 

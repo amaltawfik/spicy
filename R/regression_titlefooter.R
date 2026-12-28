@@ -1000,11 +1000,13 @@ build_ame_quantity_footer_block_from_frames <- function(
 # `poly()`) shows no second number to read it against. A multinom term
 # starts with its outcome, "b: log(x)". `cbind(x)` transforms nothing: its
 # one column carries the name of its one argument, and its values.
-.ame_beside_transform <- function(cf, fit = NULL) {
+# `types`: the contrasts read, the AME or the survival estimands.
+.ame_beside_transform <- function(cf, fit = NULL, types = "ame") {
   if (is.null(cf) || is.null(cf$factor_level_pos)) {
     return(FALSE)
   }
-  ame <- cf$estimate_type == "ame" &
+  ame <- cf$estimate_type %in%
+    types &
     !is.na(cf$estimate) &
     is.na(cf$factor_level_pos)
   mf <- tryCatch(stats::model.frame(fit), error = function(e) NULL)
@@ -1026,7 +1028,7 @@ build_ame_quantity_footer_block_from_frames <- function(
   }
   any(
     grepl("(^|: )[[:alpha:].][[:alnum:]._:]*\\(.*\\)$", cf$term[ame]) &
-      cf$term[ame] %in% cf$term[!cf$estimate_type %in% "ame"] &
+      cf$term[ame] %in% cf$term[!cf$estimate_type %in% .CONTRAST_TYPES] &
       !vapply(sub("^.*?: ", "", cf$term[ame]), untouched, NA)
   )
 }

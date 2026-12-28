@@ -103,7 +103,8 @@ test_that("truncating the baseline grid at the horizon changes nothing", {
         risk = 1 - spicy:::.step_surv_at(bl$times, s, at_time)
       )
     }
-    spicy:::.estimand_contrast_rows(dat, c("age", "sex"), curve_stats)
+    vars <- spicy:::.estimand_vars(fit, dat)$vars
+    spicy:::.estimand_contrast_rows(dat, vars, curve_stats)
   }
   shipped <- function(tau, at_time) {
     got <- spicy:::.coxph_estimand_points(
@@ -733,63 +734,6 @@ test_that("the shown horizon takes the decimal mark, the column key the point", 
   expect_true(all(shown %in% cells))
   expect_false(any(keys %in% cells))
 })
-
-test_that("transformed terms get no orphan estimand row; note + caveat fire", {
-  # Spec dev/registre_rendu_estimands_spec.md (phase 4, option a): the
-  # g-computation contrast is defined per RAW variable, so I(age/10)
-  # used to spawn an orphan `age` row with a +1-YEAR contrast next to a
-  # per-decade coefficient. Transformed-only variables are now skipped,
-  # the footer discloses them, and an all-transformed fit warns.
-  skip_if_not_installed("survival")
-  lung2 <- na.omit(survival::lung[, c(
-    "time",
-    "status",
-    "age",
-    "sex",
-    "ph.ecog"
-  )])
-  lung2$sex <- factor(lung2$sex, labels = c("Male", "Female"))
-  fit <- survival::coxph(
-    survival::Surv(time, status) ~ I(age / 10) + sex + ph.ecog,
-    data = lung2
-  )
-  set.seed(7)
-  out <- table_regression(
-    fit,
-    show_columns = c("b", "rmst"),
-    tau = 365,
-    exponentiate = TRUE,
-    boot_n = 20
-  )
-  df <- structure(out, class = "data.frame")
-  expect_false(any(trimws(df$Variable) == "age"))
-  expect_true(any(trimws(df$Variable) == "I(age/10)"))
-  expect_match(
-    paste(attr(out, "note"), collapse = " "),
-    "Transformed terms (I(age/10))",
-    fixed = TRUE
-  )
-  # Untransformed predictors keep their estimand rows.
-  s <- as_structured(out)
-  expect_true("dRMST (365)" %in% names(s$body))
-  expect_false(all(is.na(s$body[["dRMST (365)"]])))
-  # All-transformed fit: classed caveat, no estimand rows, no crash.
-  fit2 <- survival::coxph(
-    survival::Surv(time, status) ~ I(age / 10),
-    data = lung2
-  )
-  set.seed(7)
-  expect_warning(
-    table_regression(
-      fit2,
-      show_columns = c("b", "rmst"),
-      tau = 365,
-      boot_n = 20
-    ),
-    class = "spicy_caveat"
-  )
-})
-
 
 # The contrast of the level `to` with the level `from` of `sex`, by hand:
 # the baseline hazard of each stratum from the event times, the weights and

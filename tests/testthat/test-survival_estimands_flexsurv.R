@@ -204,7 +204,7 @@ test_that("a spline and an ancillary covariate are refitted by the bootstrap", {
 })
 
 
-test_that("levels the fit dropped and transformed terms", {
+test_that("levels the fit dropped, and a transformed term", {
   skip_on_cran()
   skip_if_not_installed("flexsurv")
   skip_if_not_installed("survival")
@@ -218,8 +218,8 @@ test_that("levels the fit dropped and transformed terms", {
     dist = "weibull"
   ))
   pts <- fs_points(fit)
-  expect_identical(pts$term, "sexf")
-  expect_identical(attr(pts, "skipped_terms"), "stats::poly(age, 2)")
+  expect_identical(pts$term, c("age", "sexf"))
+  expect_identical(attr(pts, "skipped_terms"), character(0))
   # The basis of poly() is that of the fit, on any rows.
   v <- .flexsurv_estimand_view(fit)
   all_rows <- .flexsurv_row_pars(v, d)

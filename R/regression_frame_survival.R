@@ -98,9 +98,7 @@ as_regression_frame.coxph <- function(
     vcov = vcov,
     cluster = cluster
   )
-  if (!is.null(estimands)) {
-    coefs <- rbind(coefs, estimands$rows)
-  }
+  coefs <- .estimand_bind(coefs, estimands, fit)
   info <- .coxph_info(
     fit,
     vcov_kind = vcov,
@@ -212,9 +210,7 @@ as_regression_frame.survreg <- function(
     vcov = vcov,
     cluster = cluster
   )
-  if (!is.null(estimands)) {
-    coefs <- rbind(coefs, estimands$rows)
-  }
+  coefs <- .estimand_bind(coefs, estimands, fit)
   info <- .survreg_info(
     fit,
     vcov_kind = vcov,

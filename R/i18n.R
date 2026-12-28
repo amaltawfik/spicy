@@ -923,9 +923,11 @@
   # In place of the en dash between the bounds of an interval when one is
   # negative (`spicy_style("lancet")`).
   ci_sep_word = " to ",
-  # One hole: the transformed term labels that got no estimand row.
-  # Appended to the sentence above, hence the leading space.
-  note_estimand_skipped_terms = " Transformed terms (%s) have no absolute-effect row: the contrast is defined per raw variable; rescale the variable in the data instead of the formula.",
+  # Appended to the sentence above, hence the leading spaces. The first is
+  # the counterpart of `note_ame_transform`; the hole of the second takes
+  # the terms that got no estimand row.
+  note_estimand_transform = " Difference for a transformed predictor: per one-unit increase of the variable itself.",
+  note_estimand_skipped_terms = " No difference for %s: the effect of one more unit of the variable is not defined.",
 
   # -- the abbreviations of a table note ------------------------------------
   # The ADR of 2026-10-20 (dev/decisions/2026-10-20-note-abbreviations.md).

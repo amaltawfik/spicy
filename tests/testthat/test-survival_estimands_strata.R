@@ -114,7 +114,8 @@ test_that("the horizon truncation subsets H0 rows, not its cells", {
         risk = 1 - spicy:::.step_surv_at(bl$times, s, at_time)
       )
     }
-    spicy:::.estimand_contrast_rows(d, c("age", "group"), curve_stats)
+    vars <- spicy:::.estimand_vars(fit, d)$vars
+    spicy:::.estimand_contrast_rows(d, vars, curve_stats)
   }
   shipped <- function(tau, at_time) {
     got <- spicy:::.coxph_estimand_points(

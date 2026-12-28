@@ -694,7 +694,7 @@ align_frames <- function(
 # path contrasts each level with the FIRST level, as marginaleffects
 # does, so the AME and the coefficients of such a factor have two
 # references. Display only, the estimates untouched:
-#   * an AME row whose term no coefficient of its model carries (an
+#   * an AME row (a survival estimand, the same) whose term no coefficient of its model carries (an
 #     unnamed coding names the coefficient of level A "g1", the AME row
 #     "gA") moves to the row of the coefficient of its level;
 #   * an AME reference placeholder, copied from the coefficients'
@@ -705,20 +705,24 @@ align_frames <- function(
 # arises and nothing moves.
 .reg_ame_on_coef_levels <- function(cl) {
   is_ame <- cl$estimate_type %in%
-    "ame" &
+    .CONTRAST_TYPES &
     !is.na(cl$factor_term) &
     !.reg_is_block(cl$factor_term)
   if (!any(is_ame)) {
     return(cl)
   }
-  keys <- unique(cl[is_ame, c("model_id", "factor_term"), drop = FALSE])
+  keys <- unique(cl[
+    is_ame,
+    c("model_id", "factor_term", "estimate_type"),
+    drop = FALSE
+  ])
   for (k in seq_len(nrow(keys))) {
     in_f <- cl$model_id == keys$model_id[[k]] &
       cl$factor_term %in% keys$factor_term[[k]]
     b <- which(in_f & cl$estimate_type %in% "B" & !is.na(cl$factor_level))
-    a <- which(in_f & cl$estimate_type %in% "ame")
+    a <- which(in_f & cl$estimate_type %in% keys$estimate_type[[k]])
     con <- a[!(cl$is_reference[a] %in% TRUE)]
-    for (i in con[!(cl$term[con] %in% cl$term[b])]) {
+    for (i in a[!(cl$term[a] %in% cl$term[b])]) {
       j <- b[cl$factor_level[b] %in% cl$factor_level[[i]]]
       if (length(j) == 1L) {
         cl$term[[i]] <- cl$term[[j]]
@@ -749,6 +753,7 @@ align_frames <- function(
 #     heads its block (`heads`): the bodies show it on the header. It
 #     used to fall on a row of its own below the predictors, or on the
 #     first column of an rms spline, which rms names after the variable.
+#     So do its RMST and risk differences (`.CONTRAST_TYPES`).
 #   * a row of a block whose name a row of another role carries (the
 #     first column of rcs(hp, 4) is "hp", as is the slope of a linear fit
 #     beside it) is keyed by its block, "rcs(hp, 4)hp". Its level still
@@ -761,7 +766,7 @@ align_frames <- function(
 .reg_key_rows <- function(cl, frames, model_ids, display = FALSE) {
   k_model <- k_key <- k_name <- heads <- character(0)
   blk <- !is.na(cl$factor_term) & !.reg_is_block(cl$factor_term)
-  lone_ame <- cl$estimate_type %in% "ame" & is.na(cl$factor_term)
+  lone_ame <- cl$estimate_type %in% .CONTRAST_TYPES & is.na(cl$factor_term)
   for (i in seq_along(frames)) {
     in_m <- cl$model_id == model_ids[[i]]
     a <- which(in_m & lone_ame)

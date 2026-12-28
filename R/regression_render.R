@@ -2954,7 +2954,9 @@ resolve_label <- function(term, labels) {
   heads <- .reg_matrix_term_vars(models)
   plain <- unlist(lapply(frames, function(f) {
     cf <- f$coefs
-    cf$term[which(cf$parent_var == cf$term & !cf$estimate_type %in% "ame")]
+    cf$term[which(
+      cf$parent_var == cf$term & !cf$estimate_type %in% .CONTRAST_TYPES
+    )]
   }))
   for (v in intersect(names(heads), names(user))) {
     for (tl in setdiff(heads[[v]], names(user))) {

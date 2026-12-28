@@ -76,7 +76,7 @@ as_regression_frame.svycoxph <- function(
     ci_level,
     boot_n
   )
-  coefs <- rbind(coefs, estimands$rows)
+  coefs <- .estimand_bind(coefs, estimands, fit)
   info <- .svycoxph_info(
     fit,
     vcov_kind = vcov,

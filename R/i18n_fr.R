@@ -430,7 +430,8 @@
   note_estimand_method_stratified = "\u00A0; ajust\u00E9e par g-computation \u00E0 partir du mod\u00E8le estim\u00E9 (risques de base par strate), erreurs standards par bootstrap non param\u00E9trique (%s r\u00E9plications).",
   note_estimand_method_design = "\u00A0; ajust\u00E9e par g-computation \u00E0 partir du mod\u00E8le estim\u00E9, erreurs standards par poids de r\u00E9plication du plan de sondage (%s r\u00E9plications).",
   note_estimand_method_design_stratified = "\u00A0; ajust\u00E9e par g-computation \u00E0 partir du mod\u00E8le estim\u00E9 (risques de base par strate), erreurs standards par poids de r\u00E9plication du plan de sondage (%s r\u00E9plications).",
-  note_estimand_skipped_terms = " Les termes transform\u00E9s (%s) n'ont pas de ligne d'effet absolu\u00A0: le contraste est d\u00E9fini par variable brute\u00A0; remettez la variable \u00E0 l'\u00E9chelle dans les donn\u00E9es plut\u00F4t que dans la formule.",
+  note_estimand_transform = " Diff\u00E9rence pour un pr\u00E9dicteur transform\u00E9\u00A0: pour une unit\u00E9 de plus de la variable elle-m\u00EAme.",
+  note_estimand_skipped_terms = " Pas de diff\u00E9rence pour %s\u00A0: l'effet d'une unit\u00E9 de plus de la variable n'est pas d\u00E9fini.",
 
   # -- the abbreviations of a table note ------------------------------------
   # "hazard ratio" is absent: a term of art the field reads in English

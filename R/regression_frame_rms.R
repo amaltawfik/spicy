@@ -247,7 +247,7 @@ as_regression_frame.cph <- function(
     vcov = vcov,
     cluster = cluster
   )
-  coefs <- rbind(coefs, estimands$rows)
+  coefs <- .estimand_bind(coefs, estimands, fit)
   if (.cph_strat_left_out(fit)) {
     spicy_warn(
       c(

@@ -46,6 +46,24 @@
   )]
 }
 
+# The estimates that are a contrast of a variable of the data: a row of
+# theirs is named, placed and annotated by one rule, whatever the type.
+.CONTRAST_TYPES <- c("ame", "rmst", "risk_diff")
+
+# The coefficient rows `coefs` with the rows of the estimands. The contrast
+# of a numeric variable goes to the coefficient row its AME would go to, by
+# the functions of the AME: .ame_lm_column() names it (.estimand_vars()),
+# .ame_on_coef_rows() moves it here, and .reg_key_rows() puts that of a
+# term of several columns on its header.
+.estimand_bind <- function(coefs, estimands, fit) {
+  rows <- estimands$rows
+  if (is.null(rows)) {
+    return(coefs)
+  }
+  own <- which(is.na(rows$factor_level_pos))
+  rbind(coefs, .ame_on_coef_rows(rows, own, fit, coefs))
+}
+
 # ---- Data recovery ---------------------------------------------------------
 
 # The counterfactual push needs the fit's ORIGINAL data (raw columns,
@@ -81,7 +99,12 @@
     )
   }
   fvars <- all.vars(stats::formula(fit))
-  missing_vars <- setdiff(fvars, names(data))
+  # A constant of the formula (`k` of `I(x - k)`) stands around it.
+  missing_vars <- .ame_without_constants(
+    fit,
+    setdiff(fvars, names(data)),
+    data
+  )
   if (length(missing_vars) > 0L) {
     spicy_abort(
       sprintf(
@@ -686,113 +709,214 @@
     )
   }
 
-  rhs_vars <- setdiff(
-    all.vars(stats::formula(fit)),
-    all.vars(stats::formula(fit)[[2L]])
-  )
-  # Strata variables get no contrast row: they carry no coefficient
-  # (the table has no HR row for them either), and standardization
-  # deliberately holds each subject's stratum fixed.
-  rhs_vars <- setdiff(rhs_vars, .coxph_strata_vars(fit))
-  bv <- .estimand_bare_vars(fit, rhs_vars)
-  rows <- .estimand_contrast_rows(data, bv$keep, curve_stats)
-  if (is.null(rows)) {
-    rows <- data.frame()
-  }
-  attr(rows, "skipped_terms") <- bv$skipped
-  rows
+  # The variables of strata() get no row: they have no coefficient, and
+  # standardization holds the stratum of each subject.
+  .estimand_points(fit, data, curve_stats)
 }
 
 
-# Estimand contrasts are defined per RAW variable (+1 unit, or level
-# vs reference), so a variable entering the formula ONLY inside a
-# transformed term (I(age/10), log(x), poly(x, 2)) has no coefficient
-# on its own scale for its contrast to sit next to. The old behavior
-# appended an ORPHAN row (term = the raw variable) whose +1-unit
-# contrast silently mismatched the displayed transformed coefficient
-# (wave-2 vignette review, dev/registre_rendu_estimands_spec.md).
-# Restrict to variables written as they are, alone or in an interaction;
-# the transformed term labels are reported for the footer note. The
-# contrast of a variable in an interaction is its total effect, which is
-# the estimand; one without a main effect (`sex` in `age + age:sex`) has
-# its row too, as in the AME columns.
-.estimand_bare_vars <- function(fit, rhs_vars) {
+# The variables of the data whose contrast the estimand columns give: those
+# the terms of the fit are written on, transformed (`log(x)`, `poly(x, 2)`)
+# or not, alone or in an interaction, as for the AME. Those of strata() and
+# of a frailty have none, nor a constant of the formula (`k` of `I(x - k)`)
+# or a variable the offset alone holds. The contrast is that of the
+# variable of the data: each level against the first, or one more unit.
+# Each of `vars` is a list:
+#   * `var`: the column of the data that moves;
+#   * `values`, `levels`: the values it takes and the names of the levels
+#     they are, the first one the reference; NULL for one more unit;
+#   * `term`: what its rows are named after: the column of the model frame
+#     its AME is named after (.ame_lm_column()), `log(x)` or `factor(x)`,
+#     or the variable;
+#   * `through`: the terms that transform a variable moved by one unit.
+# `skipped` holds the terms of a variable that one more unit cannot move:
+# their value depends on the other rows (`cut(x, 3)`, `I(x - mean(x))`).
+.estimand_vars <- function(fit, data) {
   tt <- stats::terms(fit)
-  tl <- attr(tt, "term.labels")
-  keep <- intersect(rhs_vars, rownames(attr(tt, "factors")))
-  dropped <- setdiff(rhs_vars, keep)
-  skipped <- tl[vapply(
-    tl,
-    function(t) {
-      any(all.vars(str2lang(t)) %in% dropped)
-    },
-    logical(1)
-  )]
-  if (length(dropped) > 0L && length(keep) == 0L) {
+  env <- environment(stats::formula(fit))
+  fac <- attr(tt, "factors")
+  # The columns of the model frame the terms are made of, in the order of
+  # the variables of the terms object.
+  used <- if (length(fac) > 0L) rowSums(fac) > 0 else logical(0)
+  used <- which(
+    used &
+      !grepl(
+        "^(survival::)?(strata|cluster|frailty[.a-z]*)\\(",
+        rownames(fac)
+      )
+  )
+  cols <- rownames(fac)[used]
+  exprs <- as.list(attr(tt, "variables"))[-1L][used]
+  # As predict() evaluates them: `poly(x, 2)` with the basis of the fit.
+  pv <- as.list(attr(tt, "predvars") %||% attr(tt, "variables"))[-1L][used]
+  inside <- lapply(exprs, all.vars)
+  vars <- setdiff(unique(unlist(inside)), .coxph_strata_vars(fit))
+  vars <- intersect(vars, names(data))
+  on_rows <- function(i, d) {
+    x <- eval(pv[[i]], d, env)
+    if (.spicy_is_categorical(x)) {
+      as.character(x)
+    } else {
+      matrix(as.numeric(x), nrow = nrow(d))
+    }
+  }
+  # Whether a column gives the smallest and the largest values of `v`
+  # alone what it gives them among the other rows.
+  row_by_row <- function(i, v) {
+    tryCatch(
+      {
+        all_rows <- as.matrix(on_rows(i, data))
+        ends <- c(which.min(data[[v]]), which.max(data[[v]]))
+        all(vapply(
+          ends,
+          function(r) {
+            one <- as.matrix(on_rows(i, data[r, , drop = FALSE]))
+            isTRUE(all.equal(one, all_rows[r, , drop = FALSE]))
+          },
+          logical(1)
+        ))
+      },
+      error = function(e) FALSE
+    )
+  }
+  out <- list(vars = list(), skipped = character(0))
+  for (v in vars) {
+    x <- data[[v]]
+    at <- which(vapply(inside, function(w) v %in% w, logical(1)))
+    bare <- vapply(exprs[at], identical, logical(1), as.name(v))
+    # The column itself, in backticks when its name asks for them.
+    named <- if (any(bare)) cols[at[bare]] else .ame_lm_column(v, cols)
+    leveled <- named %in%
+      cols &&
+      .spicy_is_categorical(
+        tryCatch(eval(pv[[match(named, cols)]], data, env), error = identity)
+      )
+    spec <- list(
+      var = v,
+      term = if (leveled == .spicy_is_categorical(x)) named else v
+    )
+    if (.spicy_is_categorical(x)) {
+      spec$levels <- .spicy_cat_levels(x)
+      spec$values <- if (is.logical(x)) c(FALSE, TRUE) else spec$levels
+    } else if (is.numeric(x) || .ame_is_time(x)) {
+      levels <- if (!any(bare) && length(at) == 1L) {
+        .estimand_levels_of(fit, cols[at], pv[[at]], x, data, env)
+      }
+      if (!is.null(levels)) {
+        spec$term <- cols[at]
+        spec$levels <- names(levels)
+        spec$values <- unname(levels)
+      } else if (!all(vapply(at[!bare], row_by_row, logical(1), v = v))) {
+        out$skipped <- c(out$skipped, cols[at[!bare]])
+        next
+      } else {
+        spec$through <- cols[at[!bare]]
+      }
+    } else {
+      next
+    }
+    out$vars <- c(out$vars, list(spec))
+  }
+  out
+}
+
+# The value of the numeric variable `x` that each level of the column
+# `col` of the fit stands for, named by the levels, when the column gives
+# one level per value (`factor(x)`); NULL otherwise.
+.estimand_levels_of <- function(fit, col, expr, x, data, env) {
+  f <- tryCatch(eval(expr, data, env), error = identity)
+  if (!is.factor(f)) {
+    return(NULL)
+  }
+  pairs <- unique(data.frame(x = x, f = as.character(f)))
+  if (anyDuplicated(pairs$x) || anyDuplicated(pairs$f)) {
+    return(NULL)
+  }
+  lv <- intersect(fit$xlevels[[col]] %||% levels(f), pairs$f)
+  stats::setNames(pairs$x[match(lv, pairs$f)], lv)
+}
+
+
+# The contrast rows of `fit` on `data`, from the engine's `curve_stats()`.
+# What .estimand_vars() skipped, and a transformed variable whose terms
+# have no value one unit further (`cut(x, breaks)` past the last break),
+# are in the attribute "skipped_terms", for the note.
+.estimand_points <- function(fit, data, curve_stats) {
+  ev <- .estimand_vars(fit, data)
+  rows <- .estimand_contrast_rows(data, ev$vars, curve_stats)
+  skipped <- c(ev$skipped, attr(rows, "undefined"))
+  attr(rows, "undefined") <- NULL
+  if (length(skipped) > 0L && nrow(rows) == 0L) {
     spicy_warn(
       c(
-        paste0(
-          "RMST / risk-difference columns: no untransformed ",
-          "predictor to contrast."
-        ),
+        "RMST / risk-difference columns: no predictor to contrast.",
         "i" = sprintf(
-          "Transformed terms (%s) get no absolute-effect row; rescale the variable in the data instead of the formula.",
-          paste(skipped, collapse = ", ")
+          "The effect of one more unit is not defined for %s: compute the variable in the data and refit.",
+          paste0("`", skipped, "`", collapse = ", ")
         )
       ),
       class = "spicy_caveat"
     )
   }
-  list(keep = keep, skipped = skipped)
+  attr(rows, "skipped_terms") <- unique(skipped)
+  rows
 }
 
 
-# The counterfactual contrast loop shared by the coxph and survreg
-# engines: factor levels contrast against the reference, numeric
-# predictors take the +1-unit contrast (the AME convention).
-.estimand_contrast_rows <- function(data, rhs_vars, curve_stats) {
+# The counterfactual contrast loop shared by the engines, over the
+# variables of .estimand_vars(): levels contrast against the reference,
+# numeric predictors take the +1-unit contrast (the AME convention). A data
+# frame without rows when there is none; the terms without a value one unit
+# further are in its attribute "undefined".
+.estimand_contrast_rows <- function(data, vars, curve_stats) {
   rows <- list()
-  for (v in rhs_vars) {
-    col <- data[[v]]
-    if (is.factor(col) || is.character(col)) {
-      lvls <- if (is.factor(col)) levels(col) else sort(unique(col))
-      base <- data
-      base[[v]] <- .replace_level(col, lvls[1L])
-      ref_stats <- curve_stats(base)
-      for (j in seq_along(lvls)[-1L]) {
+  undefined <- NULL
+  row <- function(spec, d, j = NA_integer_) {
+    data.frame(
+      term = paste0(spec$term, spec$levels[j]),
+      parent_var = spec$term,
+      label = spec$levels[j] %||% spec$term,
+      factor_level_pos = as.integer(j),
+      ref_level = spec$levels[1L] %||% NA_character_,
+      rmst = unname(d["rmst"]),
+      risk = unname(d["risk"]),
+      stringsAsFactors = FALSE
+    )
+  }
+  for (spec in vars) {
+    col <- data[[spec$var]]
+    if (!is.null(spec$levels)) {
+      at_level <- function(j) {
         alt <- data
-        alt[[v]] <- .replace_level(col, lvls[j])
-        d <- curve_stats(alt) - ref_stats
-        rows[[length(rows) + 1L]] <- data.frame(
-          term = paste0(v, lvls[j]),
-          parent_var = v,
-          label = lvls[j],
-          factor_level_pos = as.integer(j),
-          ref_level = lvls[1L],
-          rmst = unname(d["rmst"]),
-          risk = unname(d["risk"]),
-          stringsAsFactors = FALSE
+        alt[[spec$var]] <- .replace_level(col, spec$values[[j]])
+        curve_stats(alt)
+      }
+      ref_stats <- at_level(1L)
+      for (j in seq_along(spec$levels)[-1L]) {
+        rows[[length(rows) + 1L]] <- row(spec, at_level(j) - ref_stats, j)
+      }
+    } else {
+      plus <- data
+      plus[[spec$var]] <- col + 1
+      moved <- if (is.null(spec$through)) {
+        curve_stats(plus)
+      } else {
+        # bs() warns of the largest value, now past its last knot.
+        tryCatch(
+          suppressWarnings(curve_stats(plus)),
+          error = function(e) NA_real_
         )
       }
-    } else if (is.numeric(col)) {
-      plus <- data
-      plus[[v]] <- col + 1
-      d <- curve_stats(plus) - curve_stats(data)
-      rows[[length(rows) + 1L]] <- data.frame(
-        term = v,
-        parent_var = v,
-        label = v,
-        factor_level_pos = NA_integer_,
-        ref_level = NA_character_,
-        rmst = unname(d["rmst"]),
-        risk = unname(d["risk"]),
-        stringsAsFactors = FALSE
-      )
+      if (!is.null(spec$through) && !any(is.finite(moved))) {
+        undefined <- c(undefined, spec$through)
+        next
+      }
+      rows[[length(rows) + 1L]] <- row(spec, moved - curve_stats(data))
     }
-    # Other column types (logical enters as numeric contrast via the
-    # model matrix but cannot take +1): skipped -- no estimand row.
   }
-  do.call(rbind, rows)
+  out <- do.call(rbind, rows) %||% data.frame()
+  attr(out, "undefined") <- undefined
+  out
 }
 
 
@@ -960,17 +1084,7 @@
       risk = if (want_risk) 1 - S(at_time) else NA_real_
     )
   }
-  rhs_vars <- setdiff(
-    all.vars(stats::formula(fit)),
-    all.vars(stats::formula(fit)[[2L]])
-  )
-  bv <- .estimand_bare_vars(fit, rhs_vars)
-  rows <- .estimand_contrast_rows(data, bv$keep, curve_stats)
-  if (is.null(rows)) {
-    rows <- data.frame()
-  }
-  attr(rows, "skipped_terms") <- bv$skipped
-  rows
+  .estimand_points(fit, data, curve_stats)
 }
 
 
@@ -1166,14 +1280,7 @@
       risk = if (want_risk) 1 - S(at_time) else NA_real_
     )
   }
-  rhs_vars <- setdiff(
-    all.vars(stats::formula(fit)),
-    all.vars(stats::formula(fit)[[2L]])
-  )
-  bv <- .estimand_bare_vars(fit, rhs_vars)
-  rows <- .estimand_contrast_rows(data, bv$keep, curve_stats) %||% data.frame()
-  attr(rows, "skipped_terms") <- bv$skipped
-  rows
+  .estimand_points(fit, data, curve_stats)
 }
 
 # The call of the fit on the rows `dboot`, without its hessian. The
@@ -1677,18 +1784,14 @@
     mf <- stats::model.frame(fit)
     y <- stats::model.response(mf)
     obs_time <- as.numeric(y[.estimand_used_rows(fit, mf), 1L])
-    rhs_vars <- setdiff(
-      all.vars(stats::formula(fit)),
-      all.vars(stats::formula(fit)[[2L]])
-    )
-    rhs_vars <- setdiff(rhs_vars, .coxph_strata_vars(fit))
-    level_max <- numeric(0)
-    for (v in rhs_vars) {
-      col <- data[[v]]
-      if (is.factor(col) || is.character(col)) {
-        level_max <- c(level_max, tapply(obs_time, as.character(col), max))
+    level_max <- unlist(lapply(
+      .estimand_vars(fit, data)$vars,
+      function(spec) {
+        if (!is.null(spec$levels)) {
+          tapply(obs_time, match(data[[spec$var]], spec$values), max)
+        }
       }
-    }
+    ))
     tau_resolved <- if (length(level_max)) {
       min(level_max)
     } else {
@@ -1699,10 +1802,9 @@
   pts <- points_fn(fit, data, want_rmst, want_risk, tau_resolved, at_time)
   skipped_terms <- attr(pts, "skipped_terms") %||% character(0)
   if (is.null(pts) || nrow(pts) == 0L) {
-    # Supported class, but every predictor was transformed-only: no
-    # contrast row exists. Return a marker (not bare NULL) so the
-    # orchestrator's availability gate can tell this apart from an
-    # unsupported class; .estimand_bare_vars() already warned.
+    # Supported class, but no predictor has a contrast. Return a marker
+    # (not bare NULL) so the orchestrator's availability gate can tell this
+    # apart from an unsupported class; .estimand_points() already warned.
     if (length(skipped_terms) > 0L) {
       return(list(
         rows = NULL,
@@ -1771,7 +1873,12 @@
     if (is.null(rep_pts)) {
       next
     }
-    m <- match(pts$term, rep_pts$term)
+    # A replicate that lost the reference level of a character or a
+    # `factor(x)` contrasts its levels against another one: not matched.
+    m <- match(
+      paste(pts$term, pts$ref_level, sep = "\r"),
+      paste(rep_pts$term, rep_pts$ref_level, sep = "\r")
+    )
     boot_est[b, , "rmst"] <- rep_pts$rmst[m]
     boot_est[b, , "risk"] <- rep_pts$risk[m]
   }
@@ -2036,6 +2143,11 @@ build_survival_estimand_footer_block_from_frames <- function(
               collapse = ", "
             )
           )
+        },
+        if (
+          .ame_beside_transform(f$coefs, attr(f, "fit"), .CONTRAST_TYPES[-1L])
+        ) {
+          spicy_str("note_estimand_transform")
         },
         skipped_note
       )

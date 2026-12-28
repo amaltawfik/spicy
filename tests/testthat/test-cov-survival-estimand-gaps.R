@@ -121,10 +121,8 @@ test_that("table_regression() surfaces the survreg distribution-name refusal", {
 
 # ---- 2. survreg points: no contrastable predictor -> zero rows -----------
 
-# A logical predictor enters the model matrix as a numeric contrast but
-# .estimand_contrast_rows() can neither level-contrast nor +1 it, so the
-# row list stays empty and rbind() returns NULL: the caller substitutes an
-# empty data.frame() so the "skipped_terms" attribute still has a carrier.
+# A complex column is neither levels nor a number one unit can be added
+# to: a data frame without rows carries the "skipped_terms" attribute.
 
 test_that(".survreg_estimand_points returns an empty frame when no contrast row exists", {
   skip_if_not_installed("survival")
@@ -134,9 +132,11 @@ test_that(".survreg_estimand_points returns an empty frame when no contrast row 
     data = d,
     dist = "weibull"
   )
+  data <- spicy:::.survreg_estimand_data(fit)
+  data$old <- as.complex(data$old)
   pts <- spicy:::.survreg_estimand_points(
     fit,
-    spicy:::.survreg_estimand_data(fit),
+    data,
     want_rmst = TRUE,
     want_risk = FALSE,
     tau = 500,
@@ -145,8 +145,7 @@ test_that(".survreg_estimand_points returns an empty frame when no contrast row 
   expect_true(is.data.frame(pts))
   expect_identical(nrow(pts), 0L)
   expect_identical(ncol(pts), 0L)
-  # `old` is a bare term label, so nothing was skipped as transformed:
-  # the empty result comes from the column TYPE, not from the formula.
+  # The empty result comes from the column TYPE, not from the formula.
   expect_identical(attr(pts, "skipped_terms"), character(0))
 })
 
@@ -264,24 +263,22 @@ test_that("the estimand footnote reads word for word off the registry", {
       "(480\u2013500 replicates)."
     )
   )
-  # The transformed-term note, appended and standing alone.
+  # The note of the terms without a row, appended and standing alone.
   expect_identical(
-    one(tau = 365, skipped_terms = "I(age/10)"),
+    one(tau = 365, skipped_terms = "cut(age, 3)"),
     paste0(
       nb("dRMST = difference in restricted mean survival time over "),
       "[0, 365]; adjusted by g-computation from the fitted model, ",
-      "SEs by nonparametric bootstrap (500 replicates). Transformed ",
-      "terms (I(age/10)) have no absolute-effect row: the contrast ",
-      "is defined per raw variable; rescale the variable in the data ",
-      "instead of the formula."
+      "SEs by nonparametric bootstrap (500 replicates). No difference ",
+      "for cut(age, 3): the effect of one more unit of the variable is ",
+      "not defined."
     )
   )
   expect_identical(
-    one(skipped_terms = c("I(age/10)", "log(x)")),
+    one(skipped_terms = c("cut(age, 3)", "f(x)")),
     paste0(
-      "Transformed terms (I(age/10), log(x)) have no absolute-effect ",
-      "row: the contrast is defined per raw variable; rescale the ",
-      "variable in the data instead of the formula."
+      "No difference for cut(age, 3), f(x): the effect of one more unit ",
+      "of the variable is not defined."
     )
   )
 

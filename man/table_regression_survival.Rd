@@ -169,10 +169,13 @@ computed by g-computation (regression standardization): the survival
 curve of every subject is predicted under each level of the predictor,
 the other covariates kept as observed, the curves are averaged, and the
 two standardized curves are integrated up to \code{tau} (RMST) or read at
-\code{at_time} and complemented (risk). A variable written as it is in the
-formula has its rows, also when only an interaction has it (\code{sex} in
-\code{age + age:sex}). One the formula transforms (\code{log(age)},
-\code{I(age / 10)}) has none, and the note says so. The standard errors and
+\code{at_time} and complemented (risk). A variable has its rows also when
+only an interaction has it (\code{sex} in \code{age + age:sex}). For a numeric
+predictor, the difference is that of one more unit of the variable
+itself, also when the formula transforms it (\code{log(age)},
+\code{poly(age, 2)}): it stands where the AME of such a term does. A term
+whose value depends on the other rows (\code{cut(age, 3)},
+\code{I(age - mean(age))}) has none, and the note says so. The standard errors and
 intervals come from a nonparametric bootstrap of \code{boot_n} replicates, and a
 weighted fit averages the curves with its weights. What a replicate
 draws follows the inference of the table. When it is grouped (a

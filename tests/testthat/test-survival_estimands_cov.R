@@ -46,8 +46,7 @@ test_that("tt() terms are refused", {
 })
 
 
-test_that("character predictors contrast like factors; logical-only
-           fits have no estimand rows", {
+test_that("character and logical predictors contrast like factors", {
   skip_if_not_installed("survival")
   d <- .est_lung2()
   d$sex_chr <- as.character(d$sex)
@@ -75,14 +74,19 @@ test_that("character predictors contrast like factors; logical-only
   )
   expect_equal(pts$rmst, -pts_f$rmst, tolerance = 1e-10)
 
-  # A logical predictor is neither factor/character nor numeric for
-  # the contrast builder: no estimand rows -> the class gate fires.
-  d$flag <- d$age > 63
-  fit_lgl <- survival::coxph(survival::Surv(time, status) ~ flag, data = d)
-  expect_error(
-    table_regression(fit_lgl, show_columns = c("b", "rmst"), tau = 365),
-    class = "spicy_invalid_input"
+  # A logical predictor: TRUE against FALSE.
+  d$female <- d$sex == "Female"
+  fit_lgl <- survival::coxph(survival::Surv(time, status) ~ female, data = d)
+  pts_l <- spicy:::.coxph_estimand_points(
+    fit_lgl,
+    spicy:::.coxph_estimand_data(fit_lgl),
+    want_rmst = TRUE,
+    want_risk = FALSE,
+    tau = 365,
+    at_time = NULL
   )
+  expect_identical(pts_l$term, "femaleTRUE")
+  expect_equal(pts_l$rmst, pts_f$rmst, tolerance = 1e-10)
 })
 
 

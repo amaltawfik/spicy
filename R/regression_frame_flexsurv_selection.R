@@ -74,7 +74,7 @@ as_regression_frame.flexsurvreg <- function(
     ci_level,
     boot_n
   )
-  coefs <- rbind(coefs, estimands$rows)
+  coefs <- .estimand_bind(coefs, estimands, .flexsurv_estimand_view(fit))
   info <- .flexsurv_info(
     fit,
     vcov_kind = vcov,
