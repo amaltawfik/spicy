@@ -588,9 +588,9 @@ output may still change.
   The R² of an `lm()` is pooled after standardization in each data set,
   and a `coxph()` model pools its RMST and risk differences. Pooled:
   `lm()`, `glm()`, `glm.nb()`, `polr()`, `clm()`, `multinom()`,
-  `coxph()`, `lmer()`, and `glmer()` models, a `clm()` with its
-  `nominal` and `scale` effects. The note says how many data sets were
-  pooled.
+  `mblogit()`, `coxph()`, `lmer()`, and `glmer()` models, a `clm()`
+  with its `nominal` and `scale` effects. The note says how many data
+  sets were pooled.
 
 * New `plot()` and `autoplot()` methods draw the coefficients of a
   regression table with their confidence intervals, laid out as the
@@ -1401,6 +1401,9 @@ output may still change.
 * `vcov = "CR0"` counts the weights of an `ols()`, `lrm()`, or `cph()`
   model, and gives a `Glm()` model with an estimated dispersion the
   standard errors of the same `glm()`. Both were wrong.
+
+* A `clm()` model fitted with `sign.location = "positive"` has the
+  standard errors of its fit under `vcov = "CR1"`. They were wrong.
 
 * A weighted `ols()`, `lrm()`, or `cph()` model that went through
   `robcov()` gets a warning: the variance it carries leaves the weights

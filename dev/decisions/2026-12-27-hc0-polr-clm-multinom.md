@@ -103,3 +103,41 @@ Pesée : 70 lignes nettes dans `R/` pour le lot, dont 27 pour les scores
 (une fonction en remplace deux). Ne plus dépendre de sandwich pour ces
 classes retire aussi le contournement de l'offset, qui devait tomber à
 la correction amont.
+
+## Suite du 2026-12-28 (lot 28g)
+
+Trois cas de `clm()` laissés par le lot 28e entrent dans la fonction de
+scores, et `mblogit()` se combine sur données imputées.
+
+- Offset dans `scale` : calculé sous `"HC0"` et `"CR1"`. La 0.14.1 le
+  refusait.
+- `sign.location = "positive"` : calculé. Défaut publié : la 0.14.1
+  rendait sous `"CR1"` des erreurs types fausses, sans message (0,108
+  pour 0,070 sur mon exemple). `sign.nominal = "negative"` : calculé, et
+  les lignes non proportionnelles ont le signe que dit leur note.
+- Lien cauchit : les scores prennent les bornes ±1e5 qu'ordinal donne à
+  ses seuils extrêmes. L'écart avec `sandwich::sandwich()` passe de
+  1e-6 à 8e-12, et le contrôle des probabilités revient à 1e-6.
+- `mblogit()` sur un `mira` : estimations, variances robustes et AME
+  combinées par les règles de Rubin. `df.residual()` d'un `mblogit`
+  compte autrement que celui d'un `multinom` : les degrés de liberté se
+  donnent en nombre par `df`, et l'aide le dit.
+- Les messages d'AME d'un `rms::Glm()` nomment `Glm`, où ils disaient
+  « this `glm` fit ».
+
+Rejoué par moi. Pour les trois `clm` (signe positif, offset dans
+`scale`, `sign.nominal = "negative"`) : log-vraisemblance écrite à la
+main égale à `logLik()`, scores par dérivée numérique, sandwich D M D
+avec D = `vcov()`. Erreurs types de la table à 9e-12 au plus de ce
+calcul sous HC0 et CR1. `mblogit` sur cinq imputations : erreurs types
+égales à celles des règles de Rubin écrites à la main (3e-17), jumeau
+`multinom` à 1e-6.
+
+Pesée : 32 lignes nettes dans `R/`.
+
+Restes : la note « Offset: » ne nomme pas l'offset du `scale` d'un
+`clm`. `MASS::polr()` au lien cauchit borne sa vraisemblance à ±100, et
+son `logLik()` s'écarte de celui de ses probabilités ajustées : l'AIC
+affiché est celui de MASS. Brouillons amont écrits, non postés : poids
+de `robcov()` et de `bootcov()`, dispersion d'un `Glm` sous `robcov()`,
+bornes cauchit d'ordinal, signe positif dans sandwich, cauchit de MASS.
