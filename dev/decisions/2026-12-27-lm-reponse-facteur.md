@@ -126,3 +126,50 @@ au plus pour `lmrob`). En 0.14.1 les tableaux de `ols`, `gls` et
   lignes ne se vérifient pas par la réponse.
 - `ols` dont les données ont disparu : l'objet ne dit pas que la réponse
   était un facteur, pas d'avertissement.
+
+## Suite du 2026-12-28 (lot 25f)
+
+Les trois premiers restes du lot 25e sont traités, 15 lignes nettes dans
+`R/`.
+
+- `rq` : `summary.rq()` soustrait de la réponse et lit les résidus, qui
+  sont NA pour un facteur. La copie de l'ajustement reçoit les codes dans
+  son cadre de modèle et les résidus recalculés. Il ne reste que notre
+  avertissement. En 0.14.1 le tableau sortait avec quatre avertissements
+  anonymes sous `nid` et s'arrêtait sur une erreur anonyme sous
+  `vcov = "iid"` et `"ker"` (vérifié) : défaut publié, au NEWS.
+- `ols` avec les AME : les valeurs ajustées qu'un `ols` garde d'un
+  facteur sont NA. La vérification des prédictions compare alors à la
+  prédiction sur les données du modèle, comme elle le fait avec un
+  offset. Elle signale toujours une base reconstruite (`scale(x)`).
+- `gls` : les lignes se reconnaissent par les prédictions, comparées aux
+  valeurs ajustées. Le faux message disparaît et les lignes de référence
+  reviennent. Un prédicteur modifié depuis l'ajustement donne toujours le
+  message.
+
+Rejoué par moi : `rq` sous `nid`, `iid`, `ker`, `bootstrap` et `rank`,
+`ols` et `gls` avec et sans AME, pour un facteur à deux niveaux, à trois
+niveaux et ordonné, puis les AME de `lmrob`, `mmrm` et `glmmTMB`. Partout
+un seul avertissement de notre main, les mêmes lignes que le modèle
+ajusté sur les codes et un écart de 0 sur les estimations, les erreurs
+types, les bornes et les valeurs p (1,7e-7 au plus pour `lmrob`). Les
+avertissements propres à quantreg (« Solution may be nonunique »,
+« non-positive fis ») sortent pour le facteur comme pour son jumeau.
+
+### Ce qui reste absent, par décision
+
+Une statistique d'ajustement que le package d'origine n'a pas pu calculer
+pour un facteur reste absente du tableau : la ligne AIC d'un `rq` (la
+perte rangée dans l'objet est NA), le R² d'un `ols` (en 0.14.1 aussi) et
+le R² robuste d'un `lmrob` à deux niveaux. Les refaire reviendrait à
+réécrire le calcul de chaque package pour un modèle que le tableau
+déconseille. Une ligne absente ne trompe pas, et l'avertissement dit quel
+modèle ajuster.
+
+### Limites
+
+- Un `gls` de facteur ne garde pas sa réponse. Une réponse modifiée
+  depuis l'ajustement, les prédicteurs restant les mêmes, ne se voit donc
+  pas (exécuté : le tableau sort avec le seul avertissement du facteur).
+- `rq()` avec `weights` échoue dans quantreg sur une réponse facteur,
+  avant tout tableau.

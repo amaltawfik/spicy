@@ -1420,7 +1420,8 @@ output may still change.
 * An `ols()`, `gls()`, or `rq()` model whose response is a factor gets
   a warning: it was fitted on the integer codes of the levels. So do
   the `lmrob()` and `mmrm()` models, and a Gaussian `glmmTMB()` model
-  for a factor of three levels or more.
+  for a factor of three levels or more. The table of such an `rq()`
+  model stopped with an error under `vcov = "iid"` and `"ker"`.
 
 * `"sigma"` of a `glm()` or a fixest GLM is the square root of the
   dispersion, not the dispersion. It is blank where a model has no
