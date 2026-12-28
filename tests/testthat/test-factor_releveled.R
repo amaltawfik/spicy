@@ -416,3 +416,81 @@ test_that("data refused for a gls or an lme serve no AME", {
   d$x <- d$x + 1
   expect_no_ame(fits[[1L]], "no longer match its fitted values")
 })
+
+test_that("fixest tables keep the levels of the fit", {
+  skip_unless("fixest")
+  orders <- changed_orders[c("reversed", "moved", "ordered", "character")]
+  for (call in list(
+    quote(fixest::feols(y ~ x + g, data = d)),
+    quote(fixest::feols(y ~ x * g, data = d)),
+    quote(fixest::feglm(z ~ x + g, family = binomial, data = d)),
+    quote(fixest::fenegbin(count ~ x + g, data = d))
+  )) {
+    d <- releveled_data()
+    fit <- suppressMessages(eval(call))
+    before <- said_table(fit, show_columns = c(with_ame, "vif"))
+    rows <- before$rows
+    # A model with an interaction has no VIF.
+    plain <- !"x:gb" %in% rows$term
+    expect_equal("vif" %in% rows$estimate_type, plain)
+    expect_true("ga" %in% rows$term[rows$is_reference])
+    expect_releveled(call, show_columns = c(with_ame, "vif"), changes = orders)
+  }
+})
+
+test_that("a factor ordered at a fixest fit, then reordered, has no AME", {
+  skip_unless("fixest")
+  # The fit names `g.L` and `g.Q`, which say nothing of the order.
+  d <- releveled_data()
+  d$g <- factor(d$g, ordered = TRUE)
+  fit <- fixest::feols(y ~ x + g, data = d)
+  before <- said_table(fit, show_columns = with_ame)$rows
+  expect_true(all(
+    c("gb", "gc") %in% before$term[before$estimate_type == "ame"]
+  ))
+  d$g <- factor(d$g, levels = c("c", "b", "a"), ordered = TRUE)
+  expect_no_ame(fit, "no longer match its fitted values")
+})
+
+test_that("a character variable made a factor keeps the levels of the fit", {
+  skip_unless("nlme")
+  d <- releveled_data()
+  d$g <- as.character(d$g)
+  for (call in list(
+    quote(nlme::gls(y ~ x + g, data = d)),
+    quote(nlme::lme(y ~ x + g, random = ~ 1 | id, data = d, keep.data = FALSE))
+  )) {
+    expect_releveled(
+      call,
+      show_columns = with_ame,
+      d = d,
+      changes = changed_orders[c("reversed", "moved", "ordered")]
+    )
+  }
+})
+
+test_that("the call of a fit is rewritten only when a level moved", {
+  skip_on_cran()
+  d <- releveled_data()
+  d$s <- as.character(d$g)
+  fit <- lm(y ~ x + s + g, data = d)
+  expect_identical(.fit_on_own_levels(fit)$call, fit$call)
+  d$g <- changed_orders$reversed(d$g)
+  own <- .fit_on_own_levels(fit)$call
+  expect_equal(levels(own$data$g), c("a", "b", "c"))
+  expect_equal(.call_data_text(own), "d")
+  expect_equal(.call_data_text(quote(lm(y ~ x))), "data")
+  # A fit without a call is left as it is.
+  fit$call <- NULL
+  expect_null(.fit_on_own_levels(fit)$call)
+})
+
+test_that("a message names the data, never their content", {
+  skip_unless("logistf")
+  d <- releveled_data()
+  fit <- logistf::logistf(z ~ x + g, data = d, subset = d$x > 0)
+  before <- said_table(fit)$said
+  expect_true(any(grepl("subset(d, ", before, fixed = TRUE)))
+  d$g <- changed_orders$reversed(d$g)
+  expect_equal(said_table(fit)$said, before)
+})

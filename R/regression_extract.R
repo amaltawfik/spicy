@@ -233,15 +233,16 @@
       as.integer(n_used)
     )
   }
+  named <- .call_data_text(cl)
   remedy <- if (is.null(cl$data)) {
     "Fit the model on the rows `subset` keeps, without `subset`."
   } else if (read) {
     sprintf(
       "Filter the data before fitting, without `subset`: `data = %s`.",
       if (sr$logical) {
-        sprintf("subset(%s, %s)", deparse1(cl$data), s)
+        sprintf("subset(%s, %s)", named, s)
       } else {
-        sprintf("%s[%s, ]", deparse1(cl$data), s)
+        sprintf("%s[%s, ]", named, s)
       }
     )
   } else {
@@ -1431,39 +1432,84 @@ detect_factor_term_meta <- function(fit) {
 }
 
 
+# The levels of the categorical terms of a fit, read in the fit, which `d`,
+# the data found for it, may no longer have. A fixest fit, or an lme or gls
+# for a character variable, holds the names of its coefficients only: the
+# reference is the one level of the data they do not name.
+.levels_held <- function(fit, d) {
+  if (inherits(fit, "rms")) {
+    return(fit$Design$parms)
+  }
+  if (!inherits(fit, c("lme", "gls", "fixest"))) {
+    return(.spicy_get_xlevels(fit))
+  }
+  held <- Filter(length, lapply(fit$contrasts, rownames))
+  cf <- fit$coefficients
+  cf <- names(if (is.list(cf)) cf$fixed else cf)
+  cf <- unlist(strsplit(c(cf, fit[["collin.var"]]), ":", fixed = TRUE))
+  vars <- rownames(attr(stats::terms(fit), "factors"))
+  for (v in setdiff(vars, names(held))) {
+    lv <- setdiff(as.character(d[[.bare_variable(v)]]), NA)
+    named <- lv[order(match(paste0(v, lv), cf), na.last = NA)]
+    if (length(named) > 0L && length(lv) - length(named) < 2L) {
+      held[[v]] <- union(setdiff(lv, named), named)
+    }
+  }
+  held
+}
+
+# The variable of a term that writes it as it is or in `factor()`.
+.bare_variable <- function(term) {
+  sub("^(as\\.)?(factor|ordered)\\((.*)\\)$", "\\3", gsub("`", "", term))
+}
+
+# The data of a call as it names them, those .fit_on_own_levels() puts in
+# their place included.
+.call_data_text <- function(cl) {
+  data <- cl$data %||% quote(data)
+  deparse1(attr(data, "spicy_expr") %||% data)
+}
+
 # `fit` with the data of its call on the levels of the fit. A factor
 # reordered since moved the reference of what is computed on these data
-# (AME, refits), not that of the coefficients. A renamed level is left.
+# (AME, refits), not that of the coefficients. A renamed level is left, and
+# so is the call when no level moved.
 .fit_on_own_levels <- function(fit) {
-  quiet <- function(e) tryCatch(e, error = function(e) NULL)
-  own <- .as_vglm_view(fit)
-  d <- quiet(eval(stats::getCall(fit)$data, .ame_formula_env(own))) %||%
-    quiet(.cluster_data_with(own, NULL, global = TRUE))
-  held <- if (!is.data.frame(d) || inherits(fit, "fixest")) {
-    NULL
-  } else if (inherits(fit, "rms")) {
-    fit$Design$parms
-  } else if (inherits(fit, c("lme", "gls"))) {
-    Filter(length, lapply(fit$contrasts, rownames))
-  } else {
-    quiet(.spicy_get_xlevels(own))
+  quiet <- function(e) suppressWarnings(tryCatch(e, error = function(e) NULL))
+  cl <- quiet(stats::getCall(fit))
+  # A design holds its data itself.
+  if (!is.call(cl) || .is_design_fit(fit)) {
+    return(fit)
   }
+  own <- .as_vglm_view(fit)
+  env <- if (inherits(fit, "fixest")) fit$call_env else .ame_formula_env(own)
+  d <- quiet(
+    if (is.null(cl$data)) {
+      .cluster_data_with(own, NULL, global = TRUE)
+    } else {
+      eval(cl$data, env)
+    }
+  )
+  held <- if (is.data.frame(d)) quiet(.levels_held(own, d))
   tt <- quiet(stats::terms(own))
   cf <- as.character(names(quiet(stats::coef(fit))))
   for (v in names(held)) {
-    g <- sub("^(as\\.)?(factor|ordered)\\((.*)\\)$", "\\3", gsub("`", "", v))
+    g <- .bare_variable(v)
     x <- d[[g]]
+    if (!is.factor(x) && !is.character(x)) {
+      next
+    }
     now <- setdiff(as.character(x), NA)
     lv <- union(held[[v]], now)
     # Terms of plm and ivreg have no classes, their coefficients tell.
     ord <- "ordered" %in%
       attr(tt, "dataClasses")[v] ||
       any(endsWith(cf, paste0(v, ".L")))
-    moved <- !identical(levels(x), lv) || is.ordered(x) != ord
-    same <- all(now %in% held[[v]]) || all(held[[v]] %in% now)
-    if (moved && same && (is.factor(x) || is.character(x))) {
+    moved <- !identical(levels(as.factor(x)), lv) || is.ordered(x) != ord
+    if (moved && (all(now %in% held[[v]]) || all(held[[v]] %in% now))) {
       d[[g]] <- factor(x, lv, ordered = ord)
       attr(d[[g]], "label") <- attr(x, "label", exact = TRUE)
+      attr(d, "spicy_expr") <- cl$data %||% quote(data)
       if (isS4(fit)) fit@call$data <- d else fit$call$data <- d
     }
   }

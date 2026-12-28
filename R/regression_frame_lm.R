@@ -173,7 +173,7 @@ as_regression_frame.glm <- function(fit, ...) {
   if (isTRUE(ok)) {
     return(invisible(NULL))
   }
-  data_name <- deparse1(stats::getCall(fit)$data %||% quote(data))
+  data_name <- .call_data_text(stats::getCall(fit))
   spicy_abort(
     c(
       sprintf(
