@@ -215,7 +215,9 @@ variance of \code{coxph(cluster = )}.
 counted. A weighted fit already passed through \code{robcov()} or
 \code{bootcov()} keeps the variance without them, and a warning says so.
 A \code{cph} fit with a \code{cluster()} term already has this sandwich, which
-the default \code{vcov} reports and the note names.
+the default \code{vcov} reports and the note names. Load rms for it:
+\code{cph()} does not recognize \code{strat()} or \code{cluster()} written with a
+prefix (\code{rms::strat()}), and a warning says so.
 \item \code{survreg}: \code{"CR1"}, from \code{\link[sandwich:vcovCL]{sandwich::vcovCL()}}: the CR0 sandwich
 scaled by \eqn{G/(G-1)}{G/(G-1)}, \code{G} the number of clusters.
 }

@@ -818,19 +818,14 @@ as_regression_frame.Glm <- function(
     return(NULL)
   }
   if (!.rms_vcov_replaced(fit)) {
-    cl <- .cph_own_cluster_expr(fit)
-    nm <- if (is.null(cl)) NA_character_ else extract_arg_column_name(cl)
+    nm <- .own_cluster_name(.rms_cluster_term_expr(fit))
     return(.robust_vcov_label("CR0", nm, "Lin-Wei"))
   }
   cl <- fit$clusterInfo$name
   if (!is.null(cl)) {
     # robcov() deparses its argument: "d$id" is named "id", as the
     # `cluster` of table_regression() is.
-    nm <- tryCatch(
-      extract_arg_column_name(str2lang(cl)),
-      error = function(e) NA_character_
-    )
-    cl <- if (is.na(nm)) cl else nm
+    cl <- tryCatch(.own_cluster_name(str2lang(cl)), error = function(e) cl)
   }
   if (!is.null(fit[["B"]])) {
     reps <- spicy_fmt("note_vcov_bootstrap_reps", as.integer(fit[["B"]]))
@@ -849,11 +844,11 @@ as_regression_frame.Glm <- function(
 }
 
 
-# The clusters of a cph() with a cluster() term, as written. cph() takes the
-# term out of its formula and of its terms: only the call has it, as the
-# formula or as a name for one. NULL when that name now holds the formula of
-# another model, or nothing.
-.cph_own_cluster_expr <- function(fit) {
+# The clusters of an rms fit with a cluster() term, as written. rms takes the
+# term out of the formula and the terms of the fit: only the call has it, as
+# the formula or as a name for one. NULL without one, and when that name now
+# holds the formula of another model, or nothing.
+.rms_cluster_term_expr <- function(fit) {
   own <- stats::formula(fit)
   f <- tryCatch(
     eval(fit$call$formula, environment(own)),
@@ -1099,6 +1094,7 @@ as_regression_frame.Glm <- function(
 # the coefficient rows, the AME and the cut-points; NULL under the
 # model-based default.
 .rms_frame_vcov <- function(fit, vcov, cluster) {
+  .rms_warn_cluster_term(fit, model_vcov = .is_model_vcov(vcov))
   if (.is_model_vcov(vcov)) {
     .rms_warn_own_vcov(fit)
     return(NULL)
@@ -1166,6 +1162,53 @@ as_regression_frame.Glm <- function(
   }
   kept <- stats::model.offset(fit$model) %||% 0
   isTRUE(all.equal(as.numeric(fit$offset), as.numeric(kept)))
+}
+
+
+# rms reads the clusters of a cph() in a term named `cluster` (rms 8.3.0).
+# Written with the prefix of a package, `rms::cluster(g)`, the term is a
+# covariate of any rms fit. An ols and an lrm leave `cluster(g)` out, and
+# group nothing by it: said when no `cluster` is given with `vcov`.
+.rms_warn_cluster_term <- function(fit, model_vcov) {
+  fn <- class(fit)[1L]
+  covariate <- grep(
+    "^(rms|survival)::cluster\\(",
+    attr(stats::terms(fit), "term.labels"),
+    value = TRUE
+  )
+  said <- if (length(covariate) > 0L) {
+    sprintf(
+      "`%s()` took `%s` for a covariate: the variance is not grouped by it.",
+      fn,
+      covariate[1L]
+    )
+  } else if (model_vcov && fn != "cph" && !.rms_vcov_replaced(fit)) {
+    cl <- .rms_cluster_term_expr(fit)
+    if (!is.null(cl)) {
+      sprintf(
+        "`%s()` left `cluster(%s)` out of the fit: the variance is not grouped by it.",
+        fn,
+        deparse1(cl)
+      )
+    }
+  }
+  if (is.null(said)) {
+    return(invisible(NULL))
+  }
+  spicy_warn(
+    c(
+      said,
+      "i" = if (fn == "cph") {
+        "Load rms, write `cluster()` without its prefix, and refit."
+      } else {
+        paste0(
+          "Refit without the term, with `x = TRUE, y = TRUE`, and give ",
+          "`vcov = \"CR0\"` with `cluster`."
+        )
+      }
+    ),
+    class = "spicy_caveat"
+  )
 }
 
 

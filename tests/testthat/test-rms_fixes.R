@@ -279,6 +279,92 @@ test_that("the VIF and the nested test of a cph() with cluster()", {
 })
 
 
+test_that("a cluster() term that rms does not read as clusters is said", {
+  skip_on_cran()
+  skip_if_not_installed("rms")
+  skip_if_not_installed("survival")
+  d <- rmsfx_data()
+  d$id <- as.integer(d$g)
+  Surv <- survival::Surv
+  cluster <- rms::cluster
+  taken <- list(
+    "rms::cluster(id)" = rms::cph(
+      Surv(time, status) ~ x1 + rms::cluster(id),
+      d
+    ),
+    "survival::cluster(id)" = rms::cph(
+      Surv(time, status) ~ x1 + survival::cluster(id),
+      d
+    )
+  )
+  for (term in names(taken)) {
+    # A numeric covariate, and the variance of the model.
+    expect_length(stats::coef(taken[[term]]), 2L)
+    expect_null(taken[[term]]$naive.var)
+    expect_warning(
+      table_regression(taken[[term]]),
+      sprintf("`cph()` took `%s` for a covariate", term),
+      fixed = TRUE,
+      class = "spicy_caveat"
+    )
+  }
+  expect_warning(
+    table_regression(rms::ols(y ~ x1 + rms::cluster(id), d)),
+    "`ols()` took `rms::cluster(id)` for a covariate",
+    fixed = TRUE,
+    class = "spicy_caveat"
+  )
+  # An ols and an lrm drop the term, whoever writes it.
+  o <- rms::ols(y ~ x1 + cluster(g), d, x = TRUE, y = TRUE)
+  expect_equal(
+    stats::vcov(o),
+    stats::vcov(rms::ols(y ~ x1, d)),
+    tolerance = 1e-8
+  )
+  expect_warning(
+    table_regression(o),
+    "`ols()` left `cluster(g)` out of the fit",
+    fixed = TRUE,
+    class = "spicy_caveat"
+  )
+  expect_warning(
+    table_regression(rms::lrm(yb ~ x1 + cluster(g), d)),
+    "`lrm()` left `cluster(g)` out of the fit",
+    fixed = TRUE,
+    class = "spicy_caveat"
+  )
+  # Nothing to say of a variance grouped otherwise, nor of a cph's term.
+  expect_no_warning(table_regression(o, vcov = "CR0", cluster = d$g))
+  expect_no_warning(table_regression(rms::robcov(o, d$g)))
+  expect_no_warning(
+    table_regression(rms::cph(Surv(time, status) ~ x1 + cluster(g), d))
+  )
+})
+
+test_that("clusters written as an expression are named by it in the note", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  d <- rmsfx_data()
+  Surv <- survival::Surv
+  cluster <- survival::cluster
+  fits <- list(
+    survival::coxph(Surv(time, status) ~ x1 + cluster(paste(g)), d),
+    survival::coxph(Surv(time, status) ~ x1, d, cluster = paste(g)),
+    survival::survreg(Surv(time, status) ~ x1 + cluster(paste(g)), d)
+  )
+  if (requireNamespace("rms", quietly = TRUE)) {
+    fits$cph <- rms::cph(Surv(time, status) ~ x1 + cluster(paste(g)), d)
+  }
+  for (fit in fits) {
+    expect_match(
+      as_regression_frame(fit)$info$vcov_label,
+      "clusters by paste(g)",
+      fixed = TRUE
+    )
+  }
+})
+
+
 # ---- F4: an ols hierarchy is compared as its lm twin ------------------------
 
 test_that("nested ols fits give the change rows of their lm twin", {

@@ -143,7 +143,9 @@
 #'     counted. A weighted fit already passed through `robcov()` or
 #'     `bootcov()` keeps the variance without them, and a warning says so.
 #'     A `cph` fit with a `cluster()` term already has this sandwich, which
-#'     the default `vcov` reports and the note names.
+#'     the default `vcov` reports and the note names. Load rms for it:
+#'     `cph()` does not recognize `strat()` or `cluster()` written with a
+#'     prefix (`rms::strat()`), and a warning says so.
 #'   \item `survreg`: `"CR1"`, from [sandwich::vcovCL()]: the CR0 sandwich
 #'     scaled by \eqn{G/(G-1)}{G/(G-1)}, `G` the number of clusters.
 #' }

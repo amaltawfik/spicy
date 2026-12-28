@@ -643,7 +643,17 @@ as_regression_frame.survreg <- function(
   if (is.null(cl)) {
     return(spicy_fmt("note_vcov_robust_plain", estimator))
   }
-  .robust_vcov_label("CR0", extract_arg_column_name(cl), estimator)
+  .robust_vcov_label("CR0", .own_cluster_name(cl), estimator)
+}
+
+# The name of the clusters written `cl` in the call of a fit: the variable,
+# or the expression as it is written (`paste(g)`). NA for NULL.
+.own_cluster_name <- function(cl) {
+  if (is.null(cl)) {
+    return(NA_character_)
+  }
+  nm <- extract_arg_column_name(cl)
+  if (is.na(nm)) deparse1(cl) else nm
 }
 
 # The clusters of a coxph or survreg fit's own robust variance, as its call
