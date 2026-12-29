@@ -1170,13 +1170,19 @@ output may still change.
     the fit. The AME took the new first level for their reference
     without a word, as did the RMST and risk-difference columns, and a
     `gls()` or fixest model lost its reference row.
-  * A factor put in another order in the formula, `relevel(g, "b")` or
-    `factor(g, levels = )`: the AME sit on the rows of the term, against
-    its reference. They sat on rows of their own, against the first
-    level of the data, and those of `relevel(factor(g), "b")` took the
-    wrong reference.
+  * A factor put in another order in the formula, `relevel(g, "b")`,
+    `factor(g, levels = )`, or `fct_rev(g)`: the AME sit on the rows of
+    the term, against its reference. They sat on rows of their own,
+    against the first level of the data, and those of
+    `relevel(factor(g), "b")` took the wrong reference.
   * A `gls()` or `lme()` model fitted without `data` gets its AME. The
     cells were empty.
+  * A fixest model fitted with `lean = TRUE` on data named like a
+    function, `d` for one, gets its AME. The cells were empty, with a
+    warning.
+  * A fixest model fitted on a factor that carries its own contrasts:
+    the AME cells are empty, with a warning that gives the reason. The
+    AME of the factor read 0.
   * A term computed on the data, such as `I(x - mean(x))`,
     `I(x / sd(x))`, or `log(x / mean(x))`: the AME are those of the
     model fitted on the column computed beforehand. The AME of `x` was
@@ -1632,6 +1638,10 @@ output may still change.
   level, and the note names each reference. A factor coded with
   `contr.SAS()` or `contr.treatment(base = )` gets its reference row.
 
+* A `gls()` or `lme()` model whose data are gone keeps the reference
+  rows of its factors. A fixest model does not keep their levels: a
+  warning says that these rows are left out.
+
 * `labels` names the reference level of a factor by the name its
   coefficient would have (`sexMale = "Men"`) and an interaction by its
   term (`"age:wc"`). A name that matches nothing warns.
@@ -1841,6 +1851,10 @@ output may still change.
 * A `polr()`, `clm()`, or `clmm()` model fitted with `model = FALSE` is
   refused: its data would be read again, and the AME rows of a factor
   did not name their level.
+
+* An `lm()` or `glm()` model fitted with `model = FALSE` is refused
+  when its data changed since the fit. Its AME were averaged over the
+  new data.
 
 * `vcov = "HC0"` and `"HC1"` warn in spicy's words when an observation
   has a leverage of 1: the standard error of a term that only it defines
