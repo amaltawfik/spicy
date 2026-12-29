@@ -19,8 +19,9 @@
 #     nls (the RHS has parameter names mixed with data names, so the
 #     terms machinery cannot parse it). The frame does not need them
 #     because there are no factor predictors to detect.
-#   * No supports$ame (marginaleffects support for nls is partial),
-#     no supports$exponentiate (not meaningful), no supports$
+#   * The AME are those of the variables the formula reads, on rows of
+#     their own under the parameters (R/regression_ame_nls.R).
+#   * No supports$exponentiate (not meaningful), no supports$
 #     classical_r2 (no canonical R^2 for non-linear fits).
 # ---------------------------------------------------------------------------
 
@@ -35,11 +36,19 @@ as_regression_frame.nls <- function(
   vcov_label = NULL,
   ci_level = 0.95,
   ci_method = NULL,
+  show_columns = character(0),
   model_id = "M1",
   ...
 ) {
   .refuse_inherited_subclass(fit)
   coefs <- .nls_coefs(fit, ci_level = ci_level)
+  no_ame <- .nls_ame_refused(fit)
+  ame <- if (is.null(no_ame) && any(.AME_COLUMN_TOKENS %in% show_columns)) {
+    .nls_ame_rows(fit, ci_level, df = coefs$df[1L])
+  }
+  if (!is.null(ame)) {
+    coefs <- rbind(coefs, ame)
+  }
   info <- .nls_info(
     fit,
     vcov_kind = vcov,
@@ -48,6 +57,8 @@ as_regression_frame.nls <- function(
     ci_method = ci_method,
     model_id = model_id
   )
+  info$supports$ame <- is.null(no_ame)
+  info$extras$ame_refused <- no_ame
 
   new_regression_frame(coefs, info, fit)
 }

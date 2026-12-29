@@ -74,7 +74,6 @@ ag_conditional <- list(
 # observed: "error" is a spicy_invalid_input error, "empty" would be blank
 # AME cells with a classed warning. All refusals are errors today.
 ag_refusal <- c(
-  nls = "error",
   # The covariance of the corrected intercept with the slopes is unknown.
   flic = "error",
   coxph = "error",
@@ -106,6 +105,7 @@ ag_terms <- list(
   lme_contrasts = c("x", "mnB", "mnC"),
   clm_scale = c("x", "z"),
   flac = c("x", "z"),
+  nls = "xnl",
   gam = c("x", "z"),
   gam_logit = c("x", "z"),
   bam = c("x", "z"),
@@ -532,6 +532,16 @@ ag_oracles <- list(
   },
   svyglm_quasibinomial = function(fit, d, v) {
     ag_link(~x, stats::plogis, w = d$w)(fit, d, v)
+  },
+  nls = function(fit, d, vars) {
+    ame_oracle(
+      identity,
+      function(b, D) b[["a"]] * exp(-b[["b"]] * D$xnl),
+      stats::coef(fit),
+      stats::vcov(fit),
+      d,
+      vars
+    )
   },
   svyolr = ag_ord(function(fit) c(fit$coefficients, fit$zeta), weighted = TRUE),
   geeglm = function(fit, d, v) ag_link(~x, exp)(fit, d, v),

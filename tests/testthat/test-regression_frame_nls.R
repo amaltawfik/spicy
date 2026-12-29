@@ -143,7 +143,7 @@ test_that("nls: supports flags reflect non-parametric inference family", {
   fit <- .fit_nls_mm()
   fr <- as_regression_frame(fit, model_id = "M1")
   sp <- fr$info$supports
-  expect_false(sp$ame)
+  expect_true(sp$ame)
   expect_false(sp$classical_r2)
   expect_false(sp$exponentiate)
   expect_true(sp$nested_lrt)

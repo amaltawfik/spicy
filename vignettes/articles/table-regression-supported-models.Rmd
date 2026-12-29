@@ -415,7 +415,9 @@ more likely. These families have the AME columns, the others do not.
 observed information of the family. Of `VGAM::vgam()`, the fits with
 `sm.os()` or `sm.ps()` terms, under the classical variance only.
 
-**Nonlinear.** `stats::nls`, nonlinear least squares.
+**Nonlinear.** `stats::nls`, nonlinear least squares. The rows are the
+parameters of the formula, and the AME of its variables have rows of
+their own below them.
 
 **Survey-weighted.** `survey::svyglm()`, `svyolr()` and `svycoxph()`:
 design-based inference, with the unweighted n and the sum of the

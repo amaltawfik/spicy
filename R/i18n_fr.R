@@ -545,6 +545,7 @@
   note_ame_tobit = "AME d'un mod\u00E8le tobit\u00A0: calcul\u00E9 sur la variable latente (non censur\u00E9e).",
   note_ame_truncated = "AME d'un mod\u00E8le de comptage tronqu\u00E9 en z\u00E9ro\u00A0: calcul\u00E9 sur la moyenne des comptages positifs, E(Y | Y > 0).",
   note_ame_firth = "AME d'un mod\u00E8le de Firth\u00A0: ses probabilit\u00E9s pr\u00E9dites sont biais\u00E9es vers 0,5. FLIC et FLAC corrigent ce biais.",
+  note_ame_nls = "AME d'un mod\u00E8le non lin\u00E9aire\u00A0: moyenne sur les valeurs observ\u00E9es des pr\u00E9dicteurs. Elle change avec ces valeurs.",
   note_vif = "%s d'un terme \u00E0 plusieurs coefficients\u00A0: facteur d'inflation de la variance g\u00E9n\u00E9ralis\u00E9 (Fox et Monette 1992) \u00E9lev\u00E9 \u00E0 la puissance 1/ddl, o\u00F9 ddl est le nombre de coefficients.",
   note_vif_interaction = "%s non rapport\u00E9 pour les termes qui entrent dans une interaction.",
   note_vif_selection = "%s d'un mod\u00E8le de s\u00E9lection\u00A0: calcul\u00E9 pour l'\u00E9quation de r\u00E9sultat seulement.",

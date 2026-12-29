@@ -1129,6 +1129,8 @@
   # Firth's penalty pulls the predicted probabilities toward 0.5; FLIC and
   # FLAC (Puhr et al. 2017) correct them.
   note_ame_firth = "AME of a Firth fit: its predicted probabilities are biased toward 0.5, which FLIC and FLAC correct.",
+  # The slope of a nonlinear model changes with the values it is taken at.
+  note_ame_nls = "AME of a nonlinear model: average over the observed values of the predictors. It changes with these values.",
   # The AME of a fit whose coefficients carry profile tests.
   # The `vif` column: what the value of a term with several coefficients
   # is (that of one coefficient is the ordinary VIF, which the abbreviation

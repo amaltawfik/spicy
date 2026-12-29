@@ -396,7 +396,9 @@ test_that("the values of an argument are written from the registry", {
     .render_family_arg("Nonlinear", "show_columns"),
     paste0(
       "`\"b\"`, `\"se\"`, `\"ci\"`, `\"t\"`, `\"p\"` and `\"p_adj\"`, ",
-      "and beyond them: *Coefficient*: `\"df\"`."
+      "and beyond them:\n\\itemize{\n  \\item *Coefficient*: `\"df\"`.\n",
+      "  \\item *Marginal effects*: `\"ame\"`, `\"ame_se\"`, `\"ame_ci\"`, ",
+      "`\"ame_p\"`, `\"ame_df\"` (these 5: not the plinear algorithm).\n}"
     )
   )
   # Default fit statistics that differ by class are a list.

@@ -409,14 +409,19 @@ test_that("a Cox model later in a mixed list is still named by position", {
 # ---- 6. AME refusal: the Cox-specific hint ------------------------------
 
 # validate_class_appropriate_tokens() refuses AME upfront only when ALL
-# models are Cox. A mixed set of AME-incapable classes (coxph + nls)
+# models are Cox. A mixed set of AME-incapable fits (coxph + nls by plinear)
 # passes that gate and reaches the frame-level capability guard, whose
 # hint points a Cox reader at the absolute-effect estimands instead.
 
 .gap_nls <- function() {
   dn <- data.frame(x = seq(1, 5, length.out = 40))
   dn$y <- 2 * exp(0.3 * dn$x) + rep(c(-0.05, 0.05), length.out = 40)
-  stats::nls(y ~ a * exp(b * x), data = dn, start = list(a = 2, b = 0.3))
+  stats::nls(
+    y ~ exp(b * x),
+    data = dn,
+    start = list(b = 0.3),
+    algorithm = "plinear"
+  )
 }
 
 test_that("AME refusal on a coxph + nls table points at the RMST columns", {
@@ -447,7 +452,7 @@ test_that("AME refusal on a coxph + nls table points at the RMST columns", {
   expect_match(msg, "Drop the AME token(s) from `show_columns`.", fixed = TRUE)
 })
 
-test_that("the same refusal without a Cox model uses the generic hint", {
+test_that("the same refusal without a Cox model gives the reason of the fit", {
   # Contrast case: no coxph in the set, so the Cox branch must NOT fire.
   err <- tryCatch(
     table_regression(.gap_nls(), show_columns = c("b", "ame")),
@@ -458,7 +463,7 @@ test_that("the same refusal without a Cox model uses the generic hint", {
   expect_match(msg, "AME columns are not available for `nls`.", fixed = TRUE)
   expect_match(
     msg,
-    "No average-marginal-effects backend exists for this class",
+    "With `algorithm = \"plinear\"`, the linear parameter is solved again",
     fixed = TRUE
   )
   expect_false(grepl("For a Cox model", msg, fixed = TRUE))

@@ -178,7 +178,8 @@ apply_p_adjust_to_frame_coefs <- function(
 # subordinate blocks ("s(age)", "rho", "Precision::persons") and the
 # reference rows of the factors ("sexMale", the name the level's
 # coefficient would take; a multinomial row drops its category, as its
-# coefficient rows do). `labels` renames each row under that name
+# coefficient rows do), and the variables of the AME of an nls fit, whose
+# coefficients are its parameters. `labels` renames each row under that name
 # (`format_term_label()`).
 .reg_frame_label_keys <- function(frames) {
   unique(unlist(lapply(frames, function(f) {
@@ -195,6 +196,10 @@ apply_p_adjust_to_frame_coefs <- function(
         factor_term = cf$parent_var[blk]
       )),
       ref,
+      if (identical(f$info$class, "nls")) {
+        ame <- cf[cf$estimate_type == "ame", ]
+        c(ame$term, ame$parent_var)
+      },
       unlist(.reg_subordinate_keys(f))
     )
   })))

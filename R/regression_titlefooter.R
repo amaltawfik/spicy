@@ -906,12 +906,15 @@ build_ame_quantity_footer_block_from_frames <- function(
   # A tobit AME is on the latent outcome (the prediction of a tobit fit
   # is its linear predictor), that of a zero-truncated count model on the
   # mean of its positive counts, for every predictor and every `ame_type`.
+  # The AME of an nls fit depends on the values it is averaged over.
   # A truncated family with a `Zero hurdle` block is a hurdle model, whose
   # prediction is the mean of all the counts.
   quantity <- unlist(lapply(frames, function(f) {
     if (any(f$coefs$estimate_type == "ame" & !is.na(f$coefs$estimate))) {
       if (identical(f$info$class, "tobit")) {
         "tobit"
+      } else if (identical(f$info$class, "nls")) {
+        "nls"
       } else if (
         !.REG_BLOCK_HURDLE_ZERO %in%
           vapply(f$info$extras$component_blocks, `[[`, "", "label")
@@ -944,6 +947,9 @@ build_ame_quantity_footer_block_from_frames <- function(
   }
   if (any(startsWith(as.character(quantity), "truncated_"))) {
     out <- c(out, spicy_str("note_ame_truncated"))
+  }
+  if ("nls" %in% quantity) {
+    out <- c(out, spicy_str("note_ame_nls"))
   }
   # A predictor whose prediction jumps has its AME cells empty
   # (.ame_step_check()).

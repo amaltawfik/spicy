@@ -4326,7 +4326,7 @@ table_regression <- function(
 
   # AME capability guard (finding M2): a class with no
   # average-marginal-effects backend (supports$ame = FALSE: mlogit, coxph,
-  # flexsurv, selection, nls, Bayesian) must REFUSE the request rather
+  # flexsurv, selection) must REFUSE the request rather
   # than render an entirely empty column. In mixed tables where at least
   # one model can produce AME, the capable models populate their columns
   # and the incapable ones en-dash -- so only the all-incapable case
@@ -4393,7 +4393,8 @@ table_regression <- function(
         },
         logical(1)
       )
-      # The reason a vglm frame gives (.vglm_ame_refused()).
+      # The reason a vglm or an nls frame gives (.vglm_ame_refused(),
+      # .nls_ame_refused()).
       told <- lapply(frames, function(fr) fr$info$extras$ame_refused)
       has_told <- lengths(told) > 0L
       hint_told <- vapply(

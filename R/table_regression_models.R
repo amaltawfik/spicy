@@ -335,7 +335,14 @@
       "as for vglm",
       .REG_BLOCK_SMOOTH
     ),
-    c("Nonlinear", "nls", "stats::nls()", "no", "-", "-"),
+    c(
+      "Nonlinear",
+      "nls",
+      "stats::nls()",
+      "yes (no for the plinear algorithm)",
+      "-",
+      "-"
+    ),
     c(
       "Survey-weighted",
       "svyglm",
@@ -1241,7 +1248,12 @@
     rlm = z_class,
     lmrob = t_class,
     glmrob = cell(wald, if_ame("not the BY and WBY methods"), "vif"),
-    nls = cell(wald, "df"),
+    nls = cell(
+      wald,
+      "df",
+      if_ame("not the plinear algorithm"),
+      c(ame_df = "not the plinear algorithm")
+    ),
     lm_robust = t_class,
     iv_robust = t_class,
     ivreg = t_class,

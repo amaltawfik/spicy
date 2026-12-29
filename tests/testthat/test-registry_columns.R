@@ -58,6 +58,9 @@ rc_variants <- list(
     c(mmrm = "0.3.18"),
     NULL
   ),
+  nls_plinear = .cf("nls", function(d) {
+    nls(ynl ~ exp(-b * xnl), d, start = list(b = 0.4), algorithm = "plinear")
+  }),
   coxph_entry = .cf(
     "coxph",
     function(d) {
@@ -103,6 +106,14 @@ rc_larger_own <- list(
       ynl ~ a * exp(-b * xnl) + c,
       d,
       start = list(a = 3, b = 0.4, c = 0)
+    )
+  },
+  nls_plinear = function(d) {
+    nls(
+      ynl ~ cbind(exp(-b * xnl), 1),
+      d,
+      start = list(b = 0.4),
+      algorithm = "plinear"
     )
   },
   ivreg = function(d) ivreg::ivreg(yiv ~ xen + z | inst + z, data = d),
@@ -210,6 +221,9 @@ rc_conditions <- list(
   "profile tests" = function(fit) all(fit$method.ci != "Wald"),
   "not the BY and WBY methods" = function(fit) {
     !fit$method %in% c("BY", "WBY")
+  },
+  "not the plinear algorithm" = function(fit) {
+    fit$call$algorithm != "plinear"
   },
   "feols" = function(fit) is.null(fit$family),
   "feols, not IV without exogenous regressor" = function(fit) {
