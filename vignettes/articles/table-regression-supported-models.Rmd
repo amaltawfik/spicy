@@ -72,7 +72,7 @@ renders whichever defensible model you fit.
 | Any of the above | many absorbed fixed effects (panel) | `fixest::feols()` / `feglm()` | the absorbed factors render as a Yes/No block |
 | Continuous | a panel: fixed or random effects, first differences, between | `plm::plm()` | the within effects render as a Yes/No block, random effects as variance components |
 | Any of the above | a complex survey design | `survey::svyglm()` | design-based SEs are the inference |
-| Any of the above | smooth non-linear terms | `mgcv::gam()` / `bam()` | smooth terms render as a labeled block (edf and test) |
+| Any of the above | smooth nonlinear terms | `mgcv::gam()` / `bam()` | smooth terms render as a labeled block (edf and test) |
 | Any of the above | a Bayesian analysis | `rstanarm::stan_glm()` / `brms::brm()` | posterior median, MAD SD, credible intervals, probability of direction on request |
 | Any of the above | an endogenous predictor, an instrument | `ivreg::ivreg()` / `AER::ivreg()` / `estimatr::iv_robust()` | |
 

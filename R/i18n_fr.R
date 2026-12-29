@@ -1592,7 +1592,7 @@
   "Log-link beta regression" = "R\u00E9gression b\u00EAta \u00E0 lien log",
   "Tobit regression" = "R\u00E9gression tobit",
   "Quantile regression" = "R\u00E9gression quantile",
-  "Non-linear least squares regression" = "R\u00E9gression par moindres carr\u00E9s non lin\u00E9aires",
+  "Nonlinear least squares regression" = "R\u00E9gression par moindres carr\u00E9s non lin\u00E9aires",
   "Heckman selection model" = "Mod\u00E8le de s\u00E9lection de Heckman",
   "Heckman selection model (binary outcome)" = "Mod\u00E8le de s\u00E9lection de Heckman (r\u00E9sultat binaire)",
   "Treatment-effects model" = "Mod\u00E8le \u00E0 effet de traitement",

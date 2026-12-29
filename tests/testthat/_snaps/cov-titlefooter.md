@@ -109,8 +109,8 @@
       en | N | N
       en | Negative-binomial | negative-binomial
       en | No | no
-      en | Non-linear | non-linear
       en | Non-proportional | non-proportional
+      en | Nonlinear | nonlinear
       en | Not | not
       en | Note. | note.
       en | Note: | note:

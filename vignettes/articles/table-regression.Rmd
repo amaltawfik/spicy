@@ -337,7 +337,7 @@ Reading conventions:
 * Placing `"ame"` after `"p"` keeps the attribution of each
   p-value unambiguous: the B-block (`B / SE / p`) is closed
   before the AME-block opens.
-* For non-linear models the AME is reported on the **response
+* For nonlinear models the AME is reported on the **response
   scale**, not the link scale. The
   [*Generalized linear models*](#generalized-linear-models-glm) section below works out a logistic-regression example.
 * The note names what the AME of a continuous predictor measures:

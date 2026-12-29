@@ -1,10 +1,10 @@
 # ---------------------------------------------------------------------------
 # Phase 6j: as_regression_frame() method for stats::nls.
 #
-# stats::nls -- non-linear least squares. Class = "nls". Used in
+# stats::nls -- nonlinear least squares. Class = "nls". Used in
 # pharmacokinetics (Michaelis-Menten), dose-response (Hill), growth
 # curves (3- / 4-parameter logistic / Gompertz), and other contexts
-# where the response is a known non-linear function of the predictors
+# where the response is a known nonlinear function of the predictors
 # with parameters to be estimated.
 #
 # Key design choices:
@@ -22,7 +22,7 @@
 #   * The AME are those of the variables the formula reads, on rows of
 #     their own under the parameters (R/regression_ame_nls.R).
 #   * No supports$exponentiate (not meaningful), no supports$
-#     classical_r2 (no canonical R^2 for non-linear fits).
+#     classical_r2 (no canonical R^2 for nonlinear fits).
 # ---------------------------------------------------------------------------
 
 #' `as_regression_frame()` method for `nls` fits (stats::nls()).
@@ -178,7 +178,7 @@ as_regression_frame.nls <- function(
     # of ones is what `nls()` fits with when nobody asked for weights,
     # and reporting it as weighted would be reporting the default.
     weighted_n = NA_real_,
-    title_prefix = "Non-linear least squares regression",
+    title_prefix = "Nonlinear least squares regression",
     exp_applied = FALSE,
     exp_header = NA_character_,
     nls_formula = formula_string,

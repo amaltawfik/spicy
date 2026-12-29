@@ -483,7 +483,7 @@ extract_ame_rows <- function(
   # Class-aware dispatch (Phase 3 Step 5).
   #
   # For `glm`, AME is on the response scale (E[Y|X] = link^-1(eta)) and
-  # therefore non-linear in beta -- the closed-form `clubSandwich::linear_-
+  # therefore nonlinear in beta -- the closed-form `clubSandwich::linear_-
   # contrast()` (Path A) does NOT apply, since its contrast would
   # represent the link-scale AME (= beta for numeric, no link-derivative
   # weighting), not the response-scale AME users expect.
@@ -1430,7 +1430,7 @@ extract_ame_marginaleffects <- function(
 # ---- glm path: marginaleffects + optional Satterthwaite-df under CR* -----
 
 # AME extraction for glm. Always uses marginaleffects::avg_slopes()
-# (response-scale AME = E[link^-1(eta)] is non-linear in beta). Inference
+# (response-scale AME = E[link^-1(eta)] is nonlinear in beta). Inference
 # regime by vcov:
 #
 #   * classical / HC*

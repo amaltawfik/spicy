@@ -353,7 +353,7 @@ it is a difference in probability; for a continuous predictor such as
 odds. Note the two
 `p` columns: the first tests the coefficient (the log odds ratio),
 `ame_p` tests the average marginal effect itself. The two can differ
-under non-linear links or interactions, which is why
+under nonlinear links or interactions, which is why
 `table_regression()` warns if you request `ame` alongside `p` without
 also requesting `ame_p`.
 

@@ -45,12 +45,12 @@ test_that("nls: info$family is gaussian/identity", {
   expect_identical(fr$info$family$link, "identity")
 })
 
-test_that("nls: title_prefix = 'Non-linear least squares regression'", {
+test_that("nls: title_prefix = 'Nonlinear least squares regression'", {
   fit <- .fit_nls_mm()
   fr <- as_regression_frame(fit, model_id = "M1")
   expect_identical(
     fr$info$extras$title_prefix,
-    "Non-linear least squares regression"
+    "Nonlinear least squares regression"
   )
 })
 
@@ -74,7 +74,7 @@ test_that("nls: nls_formula string in extras", {
 
 # ---- 2. No intercept / factor / reference rows ---------------------------
 
-test_that("nls: coefs has no (Intercept) row (non-linear params only)", {
+test_that("nls: coefs has no (Intercept) row (nonlinear params only)", {
   fit <- .fit_nls_mm()
   fr <- as_regression_frame(fit, model_id = "M1")
   expect_false("(Intercept)" %in% fr$coefs$term)

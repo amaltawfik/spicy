@@ -143,7 +143,7 @@ test_that("the fixed titles are bridged", {
     "IV regression (two-stage MM-estimator)",
     "Tobit regression",
     # stats::nls, betareg, nnet::multinom, mlogit, sampleSelection.
-    "Non-linear least squares regression",
+    "Nonlinear least squares regression",
     "Beta regression",
     "Multinomial logistic regression",
     "Discrete-choice multinomial logit",

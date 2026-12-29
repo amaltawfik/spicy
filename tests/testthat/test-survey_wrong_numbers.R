@@ -172,7 +172,7 @@ test_that("the design-weighted AME reproduces an independent HT oracle", {
 test_that("the AME standard error reproduces the replicate variance", {
   skip_if_not_installed("marginaleffects")
   data(api, package = "survey", envir = environment())
-  # The design-based variance oracle for a non-linear statistic is
+  # The design-based variance oracle for a nonlinear statistic is
   # survey's own: replicate the WHOLE estimator -- refit plus weighted
   # average -- on every replicate weight. Both sides use the same JKn
   # design, because as.svrepdesign() drops the finite population

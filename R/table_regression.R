@@ -3594,7 +3594,7 @@ table_regression <- function(
   # `ame_p` is not, the rendered `p` column is the B (or beta) p-
   # value, not the AME p-value. The two are **mathematically
   # identical** for `lm` with main effects only (no interactions,
-  # no non-linear transforms), so emitting the caveat in that case
+  # no nonlinear transforms), so emitting the caveat in that case
   # is a false alarm. Fire only when divergence is plausible:
   # any glm in the set, or any model with a non-additive term
   # (interaction / transform) detected by detect_non_additive_terms().
@@ -3616,7 +3616,7 @@ table_regression <- function(
           paste0(
             "`\"ame\"` and `\"p\"` shown without `\"ame_p\"`: the ",
             "`p` column is for B (or beta), not the AME. They can ",
-            "differ under non-linear links or interactions."
+            "differ under nonlinear links or interactions."
           ),
           "i" = "Add `\"ame_p\"` to display the AME-specific p-value."
         ),

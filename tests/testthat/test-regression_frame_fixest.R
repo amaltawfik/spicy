@@ -384,7 +384,7 @@ test_that("a fixest GLM with fixed effects has no AME, and the refusal says why"
     "uncertainty of the\\s+fixed\\s+effects"
   )
   # A gaussian GLM is refused all the same, and the reason holds for it:
-  # it names the GLM, not a non-linear model.
+  # it names the GLM, not a nonlinear model.
   gaussian_fits <- list(
     fixest::feglm(mpg ~ wt | cyl_f, data = d, family = stats::gaussian()),
     fixest::femlm(mpg ~ wt | cyl_f, data = d, family = "gaussian")
@@ -396,7 +396,7 @@ test_that("a fixest GLM with fixed effects has no AME, and the refusal says why"
       class = "spicy_invalid_input"
     )
     expect_match(conditionMessage(err), "GLM\\s+with\\s+fixed\\s+effects")
-    expect_false(grepl("non-linear", conditionMessage(err), fixed = TRUE))
+    expect_no_match(conditionMessage(err), "non-?linear")
   }
   # Beside a model that has an AME, its AME cells stay blank and one
   # warning gives the reason.
