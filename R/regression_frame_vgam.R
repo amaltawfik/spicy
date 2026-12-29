@@ -577,21 +577,22 @@ as_regression_frame.pvgam <- as_regression_frame.vglm
   )
 }
 
-# The response and the weights a refit takes, read in the fit. The binomial
-# families hold proportions, and as weights the trials times the weights of
-# the user, kept in `extra$orig.w`: the refit takes the two apart, as the
-# log-likelihood of a row of 5 trials with a weight of 2 is not that of 10
-# trials.
+# The response and the weights a refit takes, read in the fit. The binomial,
+# ordinal and multinomial families hold proportions, and as weights the
+# trials or the cases of the row times the weights of the user, kept in
+# `extra$orig.w`: the refit takes the two apart, as the log-likelihood of a
+# row of 5 trials with a weight of 2 is not that of 10 trials.
 .vglm_response <- function(fit) {
   y <- fit$s4@y
   w <- if (length(fit$s4@prior.weights)) as.numeric(fit$s4@prior.weights)
-  if (
-    fit$s4@family@vfamily[1L] %in%
-      c("binomialff", "betabinomial") &&
-      !is.null(w)
-  ) {
+  binomial <- fit$s4@family@vfamily[1L] %in% c("binomialff", "betabinomial")
+  categorical <- .vglm_model(fit)$kind %in% c("ordinal", "multinomial")
+  if ((binomial || categorical) && !is.null(w)) {
     own <- as.numeric(fit$s4@extra$orig.w)
-    y <- cbind(y, 1 - y) * if (length(own)) w / own else w
+    counts <- (if (binomial) cbind(y, 1 - y) else y) *
+      if (length(own)) w / own else w
+    # The categorical families take whole numbers only.
+    y <- if (binomial) counts else round(counts)
     w <- if (length(own)) own
   }
   list(y = y, w = w)
@@ -1128,7 +1129,7 @@ get_predict.spicy_vglm_ame <- function(model, newdata, type = "response", ...) {
       (.fit_stat_shown("pseudo_r2_mcfadden") ||
         .fit_stat_shown("pseudo_r2_nagelkerke"))
   ) {
-    .lr_pseudo_r2(as.numeric(ll), .vglm_null_loglik(fit, m), n)
+    .vglm_pseudo_r2(fit, m)
   } else {
     list(mcfadden = NA_real_, nagelkerke = NA_real_)
   }
@@ -1351,11 +1352,43 @@ get_predict.spicy_vglm_ame <- function(model, newdata, type = "response", ...) {
   )
 }
 
-# The log-likelihood of the model with intercepts only, on the response, the
-# weights and the offset the fit holds. A fit made with `y.arg = FALSE` holds
-# no response: that of its data serves, when the model has on it the
-# log-likelihood it had when it was fitted. NA otherwise.
-.vglm_null_loglik <- function(fit, m) {
+# McFadden's and Nagelkerke's R^2, against the model with intercepts only.
+# As for a glm and a multinom fit, a row of counts is read as its units, one
+# trial or one case each, whatever the grouping: the coefficients that VGAM
+# adds to the log-likelihood for the order of the units are left out, and n
+# is the sum of the weights, the number of units.
+.vglm_pseudo_r2 <- function(fit, m) {
+  null <- .vglm_null_fit(fit, m)
+  if (is.null(null)) {
+    return(.lr_pseudo_r2(NA_real_, NA_real_, NA_real_))
+  }
+  y <- null@y
+  w <- if (length(null@prior.weights)) {
+    as.numeric(null@prior.weights)
+  } else {
+    rep(1, nrow(y))
+  }
+  loglik <- function(s4) as.numeric(VGAM::logLik(s4))
+  if (identical(m$family, "binomialff")) {
+    loglik <- function(s4) .bernoulli_loglik(y, w, s4@fitted.values)
+  } else if (m$kind %in% c("ordinal", "multinomial")) {
+    loglik <- function(s4) {
+      sum(w * ifelse(y > 0, y * log(s4@fitted.values), 0))
+    }
+  } else if (identical(m$family, "betabinomial")) {
+    own <- if (length(null@extra$orig.w)) as.numeric(null@extra$orig.w) else 1
+    trials <- w / own
+    order <- sum(own * lchoose(trials, trials * y))
+    loglik <- function(s4) as.numeric(VGAM::logLik(s4)) - order
+  }
+  .lr_pseudo_r2(loglik(fit$s4), loglik(null), sum(w))
+}
+
+# The model with intercepts only, on the response, the weights and the
+# offset the fit holds. A fit made with `y.arg = FALSE` holds no response:
+# that of its data serves, when the model has on it the log-likelihood it
+# had when it was fitted. NULL otherwise.
+.vglm_null_fit <- function(fit, m) {
   s4 <- fit$s4
   kept <- length(s4@y) > 0L
   yw <- if (kept) {
@@ -1367,7 +1400,7 @@ get_predict.spicy_vglm_ame <- function(model, newdata, type = "response", ...) {
     )
   }
   if (is.null(yw$y)) {
-    return(NA_real_)
+    return(NULL)
   }
   y <- yw$y
   w <- yw$w
@@ -1381,9 +1414,9 @@ get_predict.spicy_vglm_ame <- function(model, newdata, type = "response", ...) {
     error = function(e) NULL
   )
   if (is.null(null) || !(kept || .vglm_fits_response(s4, null))) {
-    return(NA_real_)
+    return(NULL)
   }
-  as.numeric(VGAM::logLik(null))
+  null
 }
 
 # TRUE when the fit `s4` has its own log-likelihood on the response and the

@@ -192,7 +192,9 @@
 #' as sample size. McFadden's and Nagelkerke's pseudo-R-squared compare the
 #' fit with the model of its intercepts, and are given for the families of
 #' `r spicy:::.sec_link("Families with the table of their model")` except
-#' `tobit()`, whose likelihood depends on the unit of the outcome. A fit
+#' `tobit()`, whose likelihood depends on the unit of the outcome. A grouped
+#' outcome is read as its trials or its cases, so that both are those of
+#' the same data with one row each, as for a `glm()`. A fit
 #' made with `y.arg = FALSE` takes the outcome in its data, and has neither
 #' when they are gone or have changed. A
 #' `vgam()` fit with smooth terms has neither AIC nor BIC: VGAM counts every

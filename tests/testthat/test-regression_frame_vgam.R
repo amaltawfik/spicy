@@ -636,14 +636,11 @@ test_that("poissonff() and binomialff() are glm()", {
     expect_equal(co$estimate, unname(want[, 1]), tolerance = 1e-6)
     expect_equal(co$std_error, unname(want[, 2]), tolerance = 1e-4)
     expect_equal(fr$info$fit_stats$deviance, ref$deviance, tolerance = 1e-6)
-    tbl <- table_regression(fit, show_fit_stats = "pseudo_r2_mcfadden")
-    expect_equal(
-      broom::glance(tbl)$pseudo.r.squared.mcfadden,
-      1 -
-        as.numeric(stats::logLik(ref)) /
-          as.numeric(stats::logLik(stats::update(ref, . ~ 1))),
-      tolerance = 1e-6
-    )
+    r2 <- function(fit) {
+      tbl <- table_regression(fit, show_fit_stats = "pseudo_r2_mcfadden")
+      broom::glance(tbl)$pseudo.r.squared.mcfadden
+    }
+    expect_equal(r2(fit), r2(ref), tolerance = 1e-6)
   }
 })
 
@@ -1705,13 +1702,89 @@ test_that("McFadden's R-squared with an offset in several predictors", {
 test_that("McFadden's R-squared of grouped outcomes with weights", {
   skip_on_cran()
   skip_if_not_installed("VGAM", "1.1-15")
-  for (fam in list(VGAM::binomialff(), VGAM::betabinomial())) {
-    fit <- suppressWarnings(VGAM::vglm(cbind(s, f) ~ x, fam, vo_d, weights = w))
-    null <- suppressWarnings(
-      VGAM::vglm(cbind(s, f) ~ 1, fam, vo_d, weights = w)
-    )
-    expect_equal(vo_r2(fit), vo_ratio(fit, null), tolerance = 1e-6)
+  # A grouped binomial has the R-squared of its trials, as a glm().
+  bin <- VGAM::vglm(cbind(s, f) ~ x, VGAM::binomialff(), vo_d, weights = w)
+  ref <- stats::glm(cbind(s, f) ~ x, stats::binomial(), vo_d, weights = w)
+  want <- vo_r2(ref)
+  expect_gt(want, 0)
+  expect_equal(vo_r2(bin), want, tolerance = 1e-6)
+  # A beta-binomial too: the likelihood of a sequence of trials.
+  fits <- lapply(list(cbind(s, f) ~ x, cbind(s, f) ~ 1), function(f) {
+    suppressWarnings(VGAM::vglm(f, VGAM::betabinomial(), vo_d, weights = w))
+  })
+  ll <- vapply(
+    fits,
+    function(fit) {
+      p <- fit@fitted.values[, 1L]
+      k <- exp(-fit@coefficients[["(Intercept):2"]])
+      sum(
+        vo_d$w *
+          (lbeta(vo_d$s + p * k, vo_d$f + (1 - p) * k) -
+            lbeta(p * k, (1 - p) * k))
+      )
+    },
+    numeric(1)
+  )
+  expect_equal(vo_r2(fits[[1L]]), 1 - ll[[1L]] / ll[[2L]], tolerance = 1e-6)
+})
+
+test_that("the pseudo-R-squared of a grouped outcome are those of its units", {
+  skip_on_cran()
+  skip_if_not_installed("VGAM", "1.1-15")
+  set.seed(8)
+  d <- data.frame(x = rep(0:4, each = 40L))
+  d$y <- ordered(
+    1L +
+      (stats::rlogis(200L) + 0.5 * d$x > 0) +
+      (stats::rlogis(200L) + 0.4 * d$x > 2)
+  )
+  d$u <- factor(d$y, ordered = FALSE)
+  d$b <- as.integer(d$y != "1")
+  long <- as.data.frame(cbind(x = 0:4, unclass(table(d$x, d$y))))
+  names(long)[-1L] <- c("a", "b", "c")
+  r2 <- function(fit) {
+    tokens <- c("pseudo_r2_mcfadden", "pseudo_r2_nagelkerke")
+    lo <- table_regression(fit, show_fit_stats = tokens, output = "data.frame")
+    fr <- as_regression_frame(fit, model_id = "M1")$info$fit_stats
+    expect_true(all(tokens %in% lo$variable))
+    c(fr$pseudo_r2_mcfadden, fr$pseudo_r2_nagelkerke)
   }
+  fams <- list(
+    VGAM::cumulative(parallel = TRUE),
+    VGAM::acat(parallel = TRUE),
+    VGAM::multinomial()
+  )
+  for (i in 1:3) {
+    fam <- fams[[i]]
+    f <- if (i == 3L) u ~ x else y ~ x
+    rows <- r2(VGAM::vglm(f, fam, d))
+    expect_true(all(rows > 0.01))
+    grouped <- VGAM::vglm(cbind(a, b, c) ~ x, fam, long)
+    expect_equal(r2(grouped), rows, tolerance = 1e-6)
+    # With weights, each row as many times.
+    twice <- VGAM::vglm(cbind(a, b, c) ~ x, fam, long, weights = 1:5)
+    many <- VGAM::vglm(f, fam, d[rep(seq_len(200L), 1L + d$x), ])
+    expect_equal(r2(twice), r2(many), tolerance = 1e-6)
+  }
+  # The refits of the profile intervals read the same counts.
+  ci <- function(fit) {
+    td <- broom::tidy(table_regression(fit, ci_method = "profile"))
+    td <- td[td$term == "x", ]
+    c(td$conf.low, td$conf.high)
+  }
+  fam <- VGAM::cumulative(parallel = TRUE)
+  rows <- ci(VGAM::vglm(y ~ x, fam, d))
+  expect_length(rows, 2L)
+  grouped <- VGAM::vglm(cbind(a, b, c) ~ x, fam, long)
+  expect_equal(ci(grouped), rows, tolerance = 1e-3)
+  rows <- r2(VGAM::vglm(b ~ x, VGAM::binomialff, d))
+  expect_equal(
+    rows,
+    r2(stats::glm(b ~ x, stats::binomial(), d)),
+    tolerance = 1e-6
+  )
+  grouped <- VGAM::vglm(cbind(b + c, a) ~ x, VGAM::binomialff, long)
+  expect_equal(r2(grouped), rows, tolerance = 1e-6)
 })
 
 test_that("a fit without its response takes McFadden's R-squared in its data", {
