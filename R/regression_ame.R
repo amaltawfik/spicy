@@ -3393,11 +3393,19 @@ extract_ame_glm <- function(
 # made with a formula written in it were evaluated (R evaluates them in
 # the frame that called the model function). The formula the fit stores
 # comes first: the terms of a zeroinfl or hurdle fit take the frame of
-# the fitting function. NULL when the fit has neither.
+# the fitting function. NULL when the fit has neither. mgcv gives the
+# formula of a gam the workspace for environment: that where its data are
+# found stands for it (.gam_data_env()).
 .ame_formula_env <- function(fit) {
   # formula() of a fit with fixed effects gives the global environment.
   if (inherits(fit, "fixest") && is.environment(fit$call_env)) {
     return(fit$call_env)
+  }
+  if (inherits(fit, "gam")) {
+    env <- .gam_data_env(fit)
+    if (!is.null(env)) {
+      return(env)
+    }
   }
   f <- if (is.list(fit) && inherits(fit$formula, "formula")) {
     fit$formula
@@ -3405,6 +3413,39 @@ extract_ame_glm <- function(
     tryCatch(stats::terms(fit), error = function(e) NULL)
   }
   environment(f)
+}
+
+# Where the `data` of the call of a gam are those of the fit: the workspace,
+# or the innermost of the calls that led to spicy. They are when they hold
+# the rows of its model frame, with the values of the variables that stand
+# there as they are; an object of the same name does not. NULL when none
+# does. What spicy itself calls is left out: its own `data` is no user's.
+.gam_data_env <- function(fit) {
+  inside <- vapply(
+    seq_len(sys.nframe()),
+    function(i) identical(environment(sys.function(i)), topenv()),
+    NA
+  )
+  callers <- sys.frames()[seq_len(which(inside)[1L] - 1L)]
+  mf <- fit$model
+  values <- function(x) if (is.factor(x)) as.character(x) else as.vector(x)
+  for (env in c(list(globalenv()), rev(callers))) {
+    d <- tryCatch(eval(fit$call$data, env), error = function(e) NULL)
+    rows <- if (is.data.frame(d)) match(rownames(mf), rownames(d))
+    if (is.null(rows) || anyNA(rows)) {
+      next
+    }
+    # Rows of the data frame: a column can be a matrix.
+    d <- d[rows, , drop = FALSE]
+    same <- vapply(
+      intersect(names(mf), names(d)),
+      function(v) identical(values(mf[[v]]), values(d[[v]])),
+      NA
+    )
+    if (all(same)) {
+      return(env)
+    }
+  }
 }
 
 # Whether a dynlm fit has as many rows as its series, `L(x, 0)` for one:
@@ -3529,6 +3570,53 @@ extract_ame_glm <- function(
   fit$call$offset <- quote(.spicy_offset)
   fit$model <- fit$model %||% mf
   list(fit = fit, data = data)
+}
+
+# A gam with its data attached, any other fit as it is. mgcv gives the
+# formula of a gam the workspace for environment, where marginaleffects
+# evaluates the `data` of the call: a gam fitted on a local `d` met the `d`
+# of the workspace, another data set, or none. The data are then read where
+# the table is called (.ame_formula_env()), else in the model frame of the
+# fit, which holds `I(x^2)` and not `x`.
+.ame_gam_on_data <- function(fit) {
+  out <- .ame_gam_offset(fit) %||% fit
+  if (
+    !inherits(fit, "gam") ||
+      utils::packageVersion("marginaleffects") < "1.0.0"
+  ) {
+    return(out)
+  }
+  data <- .ame_model_data(out)
+  why <- .ame_data_check(out, data)
+  if (
+    is.null(why) &&
+      is.data.frame(data) &&
+      !isTRUE(attr(data, "spicy_from_frame"))
+  ) {
+    return(out)
+  }
+  d_env <- .ame_formula_env_data(fit)
+  if (is.data.frame(d_env)) {
+    own <- marginaleffects::set_modeldata(fit, d_env)
+    own <- .ame_gam_offset(own) %||% own
+    if (is.null(.ame_data_check(own, .ame_model_data(own)))) {
+      return(own)
+    }
+  }
+  mf <- if (!is.null(why)) {
+    tryCatch(
+      insight::get_data(fit, source = "frame", verbose = FALSE),
+      error = function(e) NULL
+    )
+  }
+  if (!is.data.frame(mf)) {
+    return(out)
+  }
+  mf$.spicy_offset <- out$model$.spicy_offset
+  attr(mf, "spicy_from_frame") <- TRUE
+  attr(mf, "spicy_model_frame") <- TRUE
+  mf <- .ame_frame_own_columns(fit, mf) %||% mf
+  marginaleffects::set_modeldata(out, mf)
 }
 
 # predict() of mgcv leaves an `offset =` argument out of a prediction on
@@ -3700,6 +3788,14 @@ extract_ame_glm <- function(
   data
 }
 
+# For a gam, which found its data neither in the workspace nor in the calls
+# that led to the table (.gam_data_env()).
+.HINT_GAM_DATA <- paste0(
+  "mgcv does not keep the environment of the formula. Build the table in ",
+  "the function that fits the model, keep the data in the workspace, or ",
+  "attach them to the model: `marginaleffects::set_modeldata(model, data)`."
+)
+
 .HINT_REFIT_WITH_DATA <-
   "Refit the model with its variables in a data frame, `data =`."
 
@@ -3851,6 +3947,8 @@ extract_ame_glm <- function(
 .warn_ame_data_check <- function(fit, reason) {
   hint <- if (!is.null(attr(reason, "hint"))) {
     attr(reason, "hint")
+  } else if (isTRUE(attr(reason, "from_frame")) && inherits(fit, "gam")) {
+    .HINT_GAM_DATA
   } else if (isTRUE(attr(reason, "from_frame"))) {
     paste0(
       "The data frame was probably removed or renamed after the model ",
@@ -3964,13 +4062,7 @@ extract_ame_glm <- function(
     # uses the fit's own vcov (the model-based one, or the design-based estimator
     # for svyglm).
     #
-    # mgcv gives a gam's formula the global environment, where
-    # marginaleffects evaluates the call's `data` to recover the data: a
-    # gam fitted on a local `d` met the global `d`, another data set or
-    # none. The model frame, the fit's own data, is then attached with
-    # set_modeldata() (marginaleffects 1.0.0). Not when the data found are
-    # those of the fit: the frame holds `I(x^2)`, not `x`.
-    fit_ame <- .ame_gam_offset(fit) %||% fit
+    fit_ame <- .ame_gam_on_data(fit)
     # A survreg fit predicts its median (.survreg_ame_fit()).
     if (inherits(fit, "survreg")) {
       fit_ame <- .survreg_ame_fit(fit)
@@ -3982,23 +4074,6 @@ extract_ame_glm <- function(
     if (inherits(fit, "tobit") && !is.null(vc)) {
       b <- seq_along(fit$coefficients)
       vc <- vc[b, b, drop = FALSE]
-    }
-    if (
-      inherits(fit, "gam") &&
-        utils::packageVersion("marginaleffects") >= "1.0.0" &&
-        !is.null(.ame_data_check(fit_ame, .ame_model_data(fit_ame)))
-    ) {
-      mf_gam <- tryCatch(
-        insight::get_data(fit, source = "frame", verbose = FALSE),
-        error = function(e) NULL
-      )
-      if (is.data.frame(mf_gam)) {
-        mf_gam$.spicy_offset <- fit_ame$model$.spicy_offset
-        attr(mf_gam, "spicy_from_frame") <- TRUE
-        attr(mf_gam, "spicy_model_frame") <- TRUE
-        mf_gam <- .ame_frame_own_columns(fit, mf_gam) %||% mf_gam
-        fit_ame <- marginaleffects::set_modeldata(fit_ame, mf_gam)
-      }
     }
     # A panel model fitted on data local to a function: insight looks for
     # the data in the workspace, then falls back on the model frame, from
@@ -4218,7 +4293,9 @@ extract_ame_glm <- function(
         c(
           sprintf("AME computation via %s failed.", .ame_me_fun(ame_type)),
           "x" = paste0("Reason: ", reason),
-          "i" = if (!is.null(lost)) {
+          "i" = if (!is.null(lost) && inherits(fit, "gam")) {
+            .HINT_GAM_DATA
+          } else if (!is.null(lost)) {
             paste0(
               "The data were removed after the fit, or the model was ",
               "fitted inside a function, on data local to it, with a ",

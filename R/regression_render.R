@@ -3530,8 +3530,9 @@ resolve_label <- function(term, labels) {
     return(fit$survey.design$variables)
   }
   # A fixest fit keeps the environment of its call beside it, a
-  # sampleSelection fit on the terms of its equations.
+  # sampleSelection fit on the terms of its equations, a gam nowhere.
   envs <- list(
+    if (inherits(fit, "gam")) .gam_data_env(fit),
     if (inherits(fit, "fixest")) fit$call_env,
     tryCatch(environment(stats::formula(fit)), error = function(e) NULL),
     if (inherits(fit, "selection")) environment(fit$termsS)

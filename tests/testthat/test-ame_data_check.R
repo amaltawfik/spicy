@@ -1034,3 +1034,58 @@ test_that("a Bayesian fit whose data were replaced keeps its AME", {
   d$z <- d$z + 50
   expect_equal(adc_run(fit)$ame, before, tolerance = 1e-10)
 })
+
+test_that("a gam finds its data where the table is called", {
+  skip_on_cran()
+  skip_if_no_adc()
+  skip_if_not_installed("mgcv")
+  s <- mgcv::s
+  d <- adc_data()
+  local_run <- function(make) {
+    d_in <- adc_data()
+    d_in$m <- cbind(d_in$x, d_in$z)
+    fit <- make(d_in)
+    c(adc_run(fit), list(b_x = coef(fit)[["I(x^2)"]]))
+  }
+  # I(x^2) and C(g, contr.sum) do not give x and g back from a model frame.
+  for (fitter in list(mgcv::gam, mgcv::bam)) {
+    r <- local_run(function(d_in) {
+      fitter(y ~ s(z) + I(x^2) + C(g, contr.sum), data = d_in)
+    })
+    expect_length(r$warnings, 0L)
+    expect_equal(r$ame[["I(x^2) NA"]], 2 * r$b_x * mean(d$x), tolerance = 1e-5)
+    # Two levels of g, x and z.
+    expect_equal(sum(is.finite(r$ame)), 4L)
+  }
+  # A column of the data can be a matrix.
+  r <- local_run(function(d_in) {
+    mgcv::gam(y ~ s(m) + I(x^2) + C(g, contr.sum), data = d_in)
+  })
+  expect_length(r$warnings, 0L)
+  expect_equal(sum(is.finite(r$ame)), 3L)
+  # An `offset =` argument, which predict() of mgcv leaves out: the same
+  # model by glm(), its offset in the formula.
+  arg <- local_run(function(d_in) {
+    mgcv::gam(cnt ~ I(x^2) + g, poisson, data = d_in, offset = log(e))
+  })
+  twin <- glm(cnt ~ I(x^2) + g + offset(log(e)), family = poisson, data = d)
+  expect_length(arg$warnings, 0L)
+  expect_equal(arg$ame, adc_run(twin)$ame, tolerance = 1e-5)
+  # Out of the function, the data are gone: the model frame does for x, not
+  # for what it does not give back, and the warning says what to do.
+  held <- (function() {
+    d_in <- adc_data()
+    list(
+      mgcv::gam(y ~ x + z, data = d_in),
+      mgcv::gam(y ~ x + C(g, contr.sum), data = d_in)
+    )
+  })()
+  r <- adc_run(held[[1L]])
+  expect_match(adc_message(held[[1L]]), "computed on the model frame")
+  expect_equal(r$ame[["x NA"]], coef(held[[1L]])[["x"]], tolerance = 1e-6)
+  expect_match(
+    adc_message(held[[2L]]),
+    "Build the table in the function that fits the model",
+    fixed = TRUE
+  )
+})
