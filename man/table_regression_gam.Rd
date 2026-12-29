@@ -97,7 +97,10 @@ mgcv's test rests on its own covariance matrix, and the note says so.
 \code{statistic} and \code{p.value}.
 
 \strong{AME.} The AME columns give one effect for a variable that enters
-through a smooth term, on a row of its own.
+through a smooth term, on a row of its own: the average slope of its
+curve. That slope carries the bias of the smoothing, and its interval
+covers less than its nominal level when the curve bends sharply for
+the sample size.
 
 \strong{Fit statistics.} See \ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{Fit statistics}} below.
 }

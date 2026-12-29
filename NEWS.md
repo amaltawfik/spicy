@@ -324,7 +324,9 @@ effects.
   a header, then one row per column. A label given to its variable or to
   the term names the header, which carries the test of the term and the
   AME of the variable. `inline()` reaches a column as a level:
-  `inline(x, "poly(hp, 2)", "1")`.
+  `inline(x, "poly(hp, 2)", "1")`. `tidy()` names that AME after the
+  variable, `hp`, and `keep` and `drop` find it under that name or the
+  name of the term. The AME of `bs(hp)` was named `bs(hp)`.
 
 * An interaction row is named from its parts, joined by "×":
   "hp × manual", or "Horsepower × manual" under `labels = TRUE`, where
@@ -721,7 +723,8 @@ output may still change.
   `nested = TRUE` compares models by likelihood ratio. A `VGAM::vgam()`
   model with `sm.os()` or `sm.ps()` terms is supported as well. The
   families with the table of their model have the AME, one per category
-  for an ordinal or multinomial one. `vcov` accepts `"HC0"`, `"CR0"`,
+  for an ordinal or multinomial one, with or without smooth terms. `vcov`
+  accepts `"HC0"`, `"CR0"`,
   and `"CR1"`. Standardized coefficients are refused.
 
 * `table_regression()` gains `partial_type`: `"III"` tests each term

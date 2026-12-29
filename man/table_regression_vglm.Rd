@@ -189,6 +189,9 @@ The variable of an \code{sm.os()} or \code{sm.ps()} term has the average slope o
 its curve, on a row of its own under the name of the variable. As for
 \code{mgcv::gam()}, the standard error comes from the posterior covariance of
 the coefficients and takes the estimated smoothing parameters as known.
+The slope carries the bias of the smoothing, as it does for
+\code{mgcv::gam()}: its interval covers less than its nominal level when the
+curve bends sharply for the sample size.
 }
 
 \section{Standard errors, degrees of freedom and intervals}{

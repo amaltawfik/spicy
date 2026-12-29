@@ -64,7 +64,10 @@
 #' `statistic` and `p.value`.
 #'
 #' **AME.** The AME columns give one effect for a variable that enters
-#' through a smooth term, on a row of its own.
+#' through a smooth term, on a row of its own: the average slope of its
+#' curve. That slope carries the bias of the smoothing, and its interval
+#' covers less than its nominal level when the curve bends sharply for
+#' the sample size.
 #'
 #' **Fit statistics.** See `r spicy:::.sec_link("Fit statistics")` below.
 #'
