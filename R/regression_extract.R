@@ -1925,6 +1925,11 @@ detect_factor_term_meta <- function(fit) {
 # on it or read it on other data, where the `.` can take the weights
 # ("(weights)") or the grouping factor as a predictor. A plm formula in two
 # parts is left as it is.
+#
+# Both read the `.` on the model frame, where a function of a variable
+# written beside it, `poly(x, 2)`, is a column too. The fit has the term
+# twice: as that column, which has the coefficients, named in backticks, and
+# as the call, dropped as collinear. It is kept once, as the call.
 .fit_without_dot <- function(fit) {
   mer <- inherits(fit, "merMod")
   if (!mer && !inherits(fit, "plm")) {
@@ -1941,13 +1946,26 @@ detect_factor_term_meta <- function(fit) {
     attr(mf, "terms")
   }
   vars <- function(t) vapply(as.list(attr(t, "variables")), deparse1, "")
+  offsets <- vars(tt)[-1L][attr(tt, "offset")]
+  # The first element is `list`, the second the response.
+  column <- vapply(as.list(attr(tt, "variables")), is.name, NA)[-(1:2)]
+  predictors <- vars(tt)[-(1:2)]
+  twice <- setdiff(predictors[!column], offsets)
+  as_call <- function(x) {
+    for (v in twice) {
+      x <- gsub(deparse1(as.name(v), backtick = TRUE), v, x, fixed = TRUE)
+    }
+    x
+  }
   out <- stats::reformulate(
-    c("1", labels(tt), vars(tt)[-1L][attr(tt, "offset")]),
+    c("1", unique(as_call(labels(tt))), offsets),
     f[[2L]],
     attr(tt, "intercept") == 1L,
     environment(f)
   )
   if (!mer) {
+    names(fit$coefficients) <- as_call(names(fit$coefficients))
+    dimnames(fit$vcov) <- lapply(dimnames(fit$vcov), as_call)
     fit$call$formula <- out
     # As Formula::as.Formula() makes it.
     parts <- list(lhs = list(out[[2L]]), rhs = list(out[[3L]]))
@@ -1959,13 +1977,47 @@ detect_factor_term_meta <- function(fit) {
   }
   # What a prediction evaluates, one call per variable of the formula.
   at <- attr(fit@frame, "terms")
-  attr(at, "predvars.fixed") <-
-    attr(at, "predvars.fixed")[match(vars(stats::terms(out)), vars(tt))]
+  used <- vars(stats::terms(out))
+  copies <- 2L + which(column & predictors %in% twice)
+  own <- vars(tt)[setdiff(seq_along(vars(tt)), copies)]
+  attr(at, "predvars.fixed") <- attr(at, "predvars.fixed")[match(used, own)]
   attr(fit@frame, "terms") <- at
   re <- stats::formula(fit, random.only = TRUE)[[3L]]
   out[[3L]] <- call("+", out[[3L]], re)
   attr(fit@frame, "formula") <- out
   fit@call$formula <- out
+  if (length(twice)) {
+    fit <- .rename_design(fit, as_call, labels(tt), used)
+  }
+  fit
+}
+
+# A merMod fit with the columns of its design matrix renamed by `rename`,
+# which gives two of its terms, `labels`, one name: the one lme4 dropped is
+# forgotten, as are the contrasts of a factor out of `variables`. The matrix
+# is a read-only field of the `pp` slot, made again as its copy() method does.
+.rename_design <- function(fit, rename, labels, variables) {
+  fields <- setdiff(names(lme4::merPredD$fields()), "Ptr")
+  pp <- mget(fields, envir = as.environment(fit@pp$copy()))
+  X <- pp$X
+  colnames(X) <- rename(colnames(X))
+  # The place of each dropped column in the matrix that had them all.
+  dropped <- attr(X, "col.dropped")
+  names(dropped) <- rename(names(dropped))
+  again <- names(dropped) %in% colnames(X) | duplicated(names(dropped))
+  before <- function(i) sum(dropped[again] < i)
+  dropped <- dropped[!again] - vapply(dropped[!again], before, 1L)
+  attr(X, "col.dropped") <- if (length(dropped)) dropped
+  # 0 for the intercept.
+  term <- c(0L, match(rename(labels), unique(rename(labels))))
+  attr(X, "assign") <- term[attr(X, "assign") + 1L]
+  coded <- attr(X, "contrasts")
+  attr(X, "contrasts") <- coded[names(coded) %in% variables]
+  pp$X <- X
+  fit@pp <- do.call(lme4::merPredD$new, c(pp, n = nrow(pp$V)))
+  if (inherits(fit, "lmerModLmerTest")) {
+    dimnames(fit@vcov_beta) <- lapply(dimnames(fit@vcov_beta), rename)
+  }
   fit
 }
 

@@ -856,6 +856,29 @@ test_that("a plm with a `.` has the rows and the AME of its twin", {
     fit(y ~ x + z + g, model = "random"),
     show_columns = c("b", "ame")
   )
+  # A function of a variable beside the `.` is one term, not two.
+  dots <- list(
+    y ~ . - id - time - x + I(x^2),
+    y ~ . - id - time - g + factor(g),
+    y ~ . - id - time - x + poly(x, 2)
+  )
+  outs <- list(
+    y ~ z + g + I(x^2),
+    y ~ x + z + factor(g),
+    y ~ z + g + poly(x, 2)
+  )
+  for (k in seq_along(dots)) {
+    for (model in c("pooling", "within", "random")) {
+      dot <- fit(dots[[k]], model = model)
+      expect_true(any(startsWith(names(coef(dot)), "`")))
+      ao_same(
+        dot,
+        fit(outs[[k]], model = model),
+        show_columns = c("b", "se", if (k < 3L) "ame"),
+        vcov = if (model == "within") "CR1" else "classical"
+      )
+    }
+  }
   # A formula in two parts has its `.` read by plm, and is left as it is.
   iv <- fit(y ~ x + z | . - z + g)
   expect_identical(.fit_without_dot(iv), iv)
@@ -904,4 +927,89 @@ test_that("no AME when a `.` takes the weights or the response, said once", {
   said <- reasons(fit)
   expect_length(said, 1L)
   expect_match(said, "takes the response as a predictor", fixed = TRUE)
+})
+
+test_that("a function of a variable beside the `.` of a lme4 fit is one term", {
+  ao_skip("lme4")
+  d <- ao_dot()
+  fit <- function(f) suppressMessages(lme4::lmer(f, data = d))
+  same <- function(dot, out, term) {
+    # lme4 has the term twice: the column of its model frame, named with
+    # backticks, has the coefficients.
+    named <- names(lme4::fixef(dot))
+    expect_true(any(startsWith(named, paste0("`", term, "`"))))
+    expect_no_warning(
+      tab <- ao_same(dot, out, show_columns = c("b", "se", "ame", "ame_se"))
+    )
+    # The fit of the user is left as it is.
+    expect_identical(names(lme4::fixef(dot)), named)
+    typed <- lapply(list(dot, out), function(fit) {
+      table_regression(fit, show_columns = c("b", "ame"), output = "long")
+    })
+    expect_identical(typed[[1L]]$term, typed[[2L]]$term)
+    expect_identical(typed[[1L]]$factor_term, typed[[2L]]$factor_term)
+    tab
+  }
+  tab <- same(
+    fit(y ~ . - x - id + poly(x, 2) + (1 | id)),
+    fit(y ~ z + g + poly(x, 2) + (1 | id)),
+    "poly(x, 2)"
+  )
+  expect_match(inline(tab, x, column = "ame"), "[0-9]")
+  same(
+    fit(y ~ . - x - id + I(x^2) + (1 | id)),
+    fit(y ~ z + g + I(x^2) + (1 | id)),
+    "I(x^2)"
+  )
+  tab <- same(
+    fit(y ~ . - g - id + factor(g) + (1 | id)),
+    fit(y ~ x + z + factor(g) + (1 | id)),
+    "factor(g)"
+  )
+  expect_true(all(c("factor(g):", "a (ref.)") %in% trimws(tab$Variable)))
+  # An interaction holds the column.
+  same(
+    fit(y ~ (. - g - x - id) * z + I(x^2) + (1 | id)),
+    fit(y ~ z + I(x^2) + z:I(x^2) + (1 | id)),
+    "I(x^2)"
+  )
+  # The call comes first, and has the coefficient.
+  dot <- fit(y ~ I(x^2) + . - x - id + (1 | id))
+  expect_true("I(x^2)" %in% names(lme4::fixef(dot)))
+  expect_no_warning(ao_same(
+    dot,
+    fit(y ~ I(x^2) + z + g + (1 | id)),
+    show_columns = c("b", "ame")
+  ))
+})
+
+test_that("a lme4 fit whose term is there once keeps its numbers", {
+  ao_skip("lme4", "lmerTest")
+  d <- ao_dot()
+  # A column of the data is dropped as well.
+  d$twin <- 2 * d$z
+  f <- y ~ . - x - id + I(x^2) + (1 | id)
+  sign <- transform(d, y = as.integer(y > 0))
+  fits <- suppressMessages(list(
+    lmerTest::lmer(f, data = d),
+    lme4::glmer(f, data = sign, family = binomial)
+  ))
+  for (fit in fits) {
+    one <- .fit_without_dot(fit)
+    bare <- function(x) gsub("`", "", x, fixed = TRUE)
+    b <- lme4::fixef(fit)
+    expect_true("`I(x^2)`" %in% names(b))
+    expect_equal(lme4::fixef(one), stats::setNames(b, bare(names(b))))
+    all_b <- lme4::fixef(one, add.dropped = TRUE)
+    expect_identical(names(all_b)[is.na(all_b)], "twin")
+    expect_equal(all_b[names(lme4::fixef(one))], lme4::fixef(one))
+    expect_equal(as.matrix(vcov(one)), as.matrix(vcov(fit)), ignore_attr = TRUE)
+    expect_equal(coef(summary(one)), coef(summary(fit)), ignore_attr = TRUE)
+    expect_equal(predict(one, newdata = d), predict(fit))
+    expect_equal(lme4::ranef(one), lme4::ranef(fit))
+    expect_equal(logLik(one), logLik(fit))
+    # Each column with its term.
+    assign <- attr(lme4::getME(one, "X"), "assign")
+    expect_identical(assign, c(0L, 1L, 2L, 2L, 4L))
+  }
 })
