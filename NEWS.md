@@ -1164,6 +1164,13 @@ output may still change.
   no longer takes a predictor named `w` for the weights of its null
   model.
 
+* The likelihood-ratio test of the random effects is reported for a
+  mixed model fitted with an offset, where the note left it out.
+
+* For a `glmer()` model fitted with `offset =`, the null model of this
+  test keeps the offset. The test compared the model with one fitted
+  without the offset.
+
 * Average marginal effects:
   * The AME cells stay empty, with a warning, when the data changed
     after the fit (rows dropped, values recoded). The AME were averaged
