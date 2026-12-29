@@ -1288,11 +1288,13 @@ as_regression_frame.gls <- function(
     return(FALSE)
   }
   pred <- tryCatch(
-    if (inherits(fit, "lme")) {
-      stats::predict(fit, newdata = rows, level = 0)
-    } else {
-      stats::predict(fit, newdata = rows)
-    },
+    .without_contrasts_dropped(
+      if (inherits(fit, "lme")) {
+        stats::predict(fit, newdata = rows, level = 0)
+      } else {
+        stats::predict(fit, newdata = rows)
+      }
+    ),
     error = function(e) NULL
   )
   # A prediction that cannot be computed keeps the rows when every

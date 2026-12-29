@@ -597,6 +597,38 @@ test_that("AME of a factor reordered in a fixest, nnet or plm fit: same rows", {
   }
 })
 
+# The levels in the order the data end with: another order on the data of a
+# prediction, all at one level.
+last_first <- function(g) factor(g, levels = unique(rev(as.character(g))))
+
+test_that("a term that orders the levels itself is not evaluated again", {
+  skip_unless("nlme", "plm", "logistf", "mclogit", "VGAM")
+  for (call in list(
+    quote(nlme::lme(y ~ x + TERM, random = ~ 1 | id, data = d)),
+    quote(plm::plm(y ~ x + TERM, data = d, index = c("id", "t"))),
+    quote(logistf::logistf(z ~ x + TERM, data = d)),
+    quote(mclogit::mblogit(level ~ x + TERM, data = d, trace = FALSE)),
+    quote(VGAM::vglm(count ~ x + TERM, VGAM::poissonff, data = d))
+  )) {
+    for (term in c("rev_levels(g)", "last_first(g)")) {
+      own <- c("c", "b", "a")
+      expect_ame_on_term(call, term, own, show_columns = with_ame)
+    }
+  }
+})
+
+test_that("a polr with an offset has the AME of a factor of the formula", {
+  skip_unless("MASS")
+  call <- quote(MASS::polr(
+    level ~ x + TERM + offset(x / 9),
+    data = d,
+    Hess = TRUE
+  ))
+  for (term in names(own_terms)) {
+    expect_ame_on_term(call, term, own_terms[[term]], show_columns = with_ame)
+  }
+})
+
 # The AME rows of a table, "term = estimate" for each level of `g`.
 ame_rows_of <- function(fit) {
   rows <- said_table(fit, show_columns = with_ame)$rows
@@ -605,19 +637,10 @@ ame_rows_of <- function(fit) {
 }
 
 test_that("AME stay on the levels of the data where the term cannot tell", {
-  skip_unless("nlme", "plm")
+  skip_unless()
   d <- releveled_data()
   plain <- ame_rows_of(lm(y ~ x + g, data = d))
   expect_equal(names(plain), c("x", "gb", "gc"))
-  # predict() of these two classes does not hold the levels of the fit.
-  for (fit in list(
-    nlme::lme(y ~ x + rev_levels(g), random = ~ 1 | id, data = d),
-    plm::plm(y ~ x + rev_levels(g), data = d, index = c("id", "t"))
-  )) {
-    got <- ame_rows_of(fit)
-    expect_equal(names(got), c("x", "gb", "gc"))
-    expect_gt(got[["gb"]], 0)
-  }
   # A term that recodes the variable, or a variable in two terms.
   for (fit in list(
     lm(y ~ x + factor(toupper(g)), data = d),

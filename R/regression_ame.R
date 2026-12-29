@@ -114,7 +114,8 @@
 
 # The predictors of an AME, `variables` or those marginaleffects takes, but
 # for the constants of the formula (`m` of `I(x - m)`), which it warns are
-# not in the data: they stand around the formula, of another length.
+# not in the data: they stand around the formula, of another length. So is
+# the coding of `C(g, contr.sum)`, a function.
 .ame_without_constants <- function(model, variables, data) {
   fit <- if (inherits(model, .AME_RE_CLASS)) model$fit else model
   vars <- variables %||% .ame_predictors(fit)
@@ -126,13 +127,36 @@
     is.data.frame(data) && size > 0L && size != nrow(data)
   }
   own <- setdiff(names(data), attr(data, "spicy_constants"))
-  gone <- Filter(is_constant, setdiff(vars, own))
+  gone <- setdiff(vars, own)
+  gone <- c(
+    Filter(is_constant, gone),
+    intersect(
+      gone,
+      .ame_coding_names(tryCatch(
+        stats::formula(fit),
+        error = function(e) NULL
+      ))
+    )
+  )
   if (length(gone) > 0L) setdiff(vars, gone) else variables
+}
+
+# The names given as the coding of a `C()` term in the expression `e`.
+.ame_coding_names <- function(e) {
+  if (!is.call(e)) {
+    return(NULL)
+  }
+  if (deparse1(e[[1L]]) %in% c("C", "stats::C")) {
+    return(all.vars(match.call(stats::C, e)$contr))
+  }
+  unlist(lapply(as.list(e)[-1L], .ame_coding_names))
 }
 
 # A glmmTMB fit whose model frame holds the constants of its formula by
 # value (`k` of `cut(x, breaks = k)`): predict() without the random effects
-# sets every name of the formula the data lack to NA, a constant included.
+# sets every name of the formula the data lack to NA, a constant included,
+# and the coding of `C(g, contr.sum)`. It also loses the contrasts of such a
+# term, unless the fit was given them as its `contrasts`.
 .glmmTMB_constants_by_value <- function(fit) {
   if (!inherits(fit, "glmmTMB")) {
     return(fit)
@@ -140,9 +164,14 @@
   tt <- attr(fit$frame, "terms")
   vars <- setdiff(all.vars(attr(tt, "predvars")), names(.ame_model_data(fit)))
   env <- .ame_formula_env(fit) %||% emptyenv()
+  # `C(g, sum)` reads the name, not the function.
+  vars <- setdiff(vars, c("poly", "helmert", "sum", "treatment", "SAS"))
   values <- lapply(stats::setNames(vars, vars), get0, envir = env)
   values <- Filter(
-    function(x) is.atomic(x) && !length(x) %in% c(0L, nrow(fit$frame)),
+    function(x) {
+      is.function(x) ||
+        is.atomic(x) && !length(x) %in% c(0L, nrow(fit$frame))
+    },
     values
   )
   pv <- do.call(substitute, list(attr(tt, "predvars"), values))
@@ -151,6 +180,11 @@
   pv[off] <- attr(tt, "predvars")[off]
   attr(tt, "predvars") <- pv
   attr(fit$frame, "terms") <- tt
+  coded <- lapply(fit$frame, attr, "contrasts")
+  coded <- Filter(length, coded[grepl("^(stats::)?C\\(", names(coded))])
+  for (term in setdiff(names(coded), names(fit$modelInfo$contrasts))) {
+    fit$modelInfo$contrasts[[term]] <- coded[[term]]
+  }
   fit
 }
 
@@ -205,9 +239,10 @@
   fit <- if (inherits(model, .AME_RE_CLASS)) model$fit else model
   # Each level is compared with the reference of the term that holds the
   # variable, `relevel(g, "b")`, not with the first level of the data.
-  for (own in .terms_on_own_levels(fit, data)) {
-    data[[own$variable]] <- own$values
-    args$newdata <- data
+  own <- .on_own_levels(model, data, fit)
+  if (own$moved) {
+    model <- own$fit
+    args$newdata <- data <- own$data
     if (utils::packageVersion("marginaleffects") >= "1.0.0") {
       model <- marginaleffects::set_modeldata(model, data)
     }
@@ -260,7 +295,7 @@
     # frame is said for every table by .warn_ame_on_frame(), and the note
     # of the table says that coefficients were dropped.
     withCallingHandlers(
-      eval(cl, list2env(c(list(model = model), a))),
+      .without_contrasts_dropped(eval(cl, list2env(c(list(model = model), a)))),
       warning = function(w) {
         if (
           any(grepl("setDT", deparse(conditionCall(w)), fixed = TRUE)) ||
@@ -775,12 +810,12 @@ extract_ame_satterthwaite <- function(
 # The model frame of the predictors on `nd`, with the levels and the
 # transforms of the fit.
 .ame_lm_frame <- function(fit, nd) {
-  stats::model.frame(
+  .without_contrasts_dropped(stats::model.frame(
     stats::delete.response(stats::terms(fit)),
     nd,
     xlev = fit$xlevels,
     na.action = stats::na.pass
-  )
+  ))
 }
 
 # The design matrix of a model frame built by `.ame_lm_frame()`.
@@ -2122,14 +2157,16 @@ extract_ame_glm <- function(
   ame_type = "slope",
   data = NULL
 ) {
-  tt <- stats::terms(fit)
   # The data avg_slopes() was given: those of the fit, checked against
   # it (.ame_data_check()), without the rows of zero weight
   # (.ame_positive_data()).
   if (!is.data.frame(data)) {
     stop("the data of the fit are not found.") # nocov
   }
-  dat <- data
+  own <- .on_own_levels(fit, data)
+  fit <- own$fit
+  tt <- stats::terms(fit)
+  dat <- own$data
   off_terms <- as.character(attr(tt, "variables"))[-1L][attr(tt, "offset")]
   is_polr <- inherits(fit, "polr")
   if (is_polr) {
@@ -2154,12 +2191,12 @@ extract_ame_glm <- function(
   design <- function(nd) {
     X <- if (is_polr) {
       Terms <- stats::delete.response(tt)
-      m <- stats::model.frame(
+      m <- .without_contrasts_dropped(stats::model.frame(
         Terms,
         nd,
         na.action = stats::na.pass,
         xlev = fit$xlevels
-      )
+      ))
       X <- stats::model.matrix(Terms, m, contrasts.arg = fit$contrasts)
       X[, colnames(X) != "(Intercept)", drop = FALSE]
     } else {
@@ -2417,7 +2454,9 @@ extract_ame_glm <- function(
     return(NULL)
   }
   p <- tryCatch(
-    as.matrix(pf$predict(data[pos[keep], , drop = FALSE])),
+    as.matrix(.without_contrasts_dropped(
+      pf$predict(data[pos[keep], , drop = FALSE])
+    )),
     error = function(e) NULL
   )
   f <- fitted[keep, , drop = FALSE]
@@ -3071,6 +3110,8 @@ extract_ame_glm <- function(
   "as.factor",
   "ordered",
   "as.ordered",
+  "relevel",
+  "C",
   "as.numeric",
   "as.double"
 )
@@ -3284,11 +3325,14 @@ extract_ame_glm <- function(
 # data of the call do not agree with the fit.
 .ame_formula_env_rescue <- function(fit, data, why) {
   out <- list(fit = fit, data = data, why = why)
+  # insight finds no `g` for an mmrm of `C(g, contr.sum)`.
+  whole <- is.data.frame(data) &&
+    all(
+      .ame_without_constants(fit, .ame_predictors(fit), data) %in% names(data)
+    )
   if (
     !is.null(attr(fit, "marginaleffects_modeldata")) ||
-      (is.null(why) &&
-        is.data.frame(data) &&
-        !isTRUE(attr(data, "spicy_from_frame"))) ||
+      (is.null(why) && whole && !isTRUE(attr(data, "spicy_from_frame"))) ||
       utils::packageVersion("marginaleffects") < "1.0.0"
   ) {
     return(out)

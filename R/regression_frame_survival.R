@@ -602,16 +602,7 @@ as_regression_frame.survreg <- function(
     return(fit)
   }
   mf <- tryCatch(
-    withCallingHandlers(stats::model.frame(fit), warning = function(w) {
-      said <- gettextf(
-        "contrasts dropped from factor %s",
-        own,
-        domain = "R-stats"
-      )
-      if (conditionMessage(w) %in% said) {
-        invokeRestart("muffleWarning")
-      }
-    }),
+    .without_contrasts_dropped(stats::model.frame(fit)),
     error = function(e) NULL
   )
   for (v in own) {

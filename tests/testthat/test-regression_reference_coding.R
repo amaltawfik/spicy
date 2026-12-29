@@ -157,3 +157,214 @@ test_that("B and AME each mark their own reference, one row per level", {
     }
   }
 })
+
+# The AME of a table by level (and outcome): estimates and standard errors.
+.coding_ame <- function(fit, ...) {
+  said <- character()
+  long <- withCallingHandlers(
+    as.data.frame(table_regression(
+      fit,
+      show_columns = c("b", "ame", "ame_se"),
+      output = "long",
+      ...
+    )),
+    warning = function(w) {
+      said <<- c(said, conditionMessage(w))
+      invokeRestart("muffleWarning")
+    }
+  )
+  long <- long[long$estimate_type == "ame" & !is.na(long$estimate), ]
+  key <- paste(long$outcome_level, long$factor_level)
+  long <- long[order(key), c("estimate", "std.error")]
+  rownames(long) <- sort(key)
+  list(ame = as.matrix(long), said = said)
+}
+
+# `call`, a fit of the term G on `d`, has the AME of its treatment coding
+# whatever the coding of `g`, set on the variable or by `C()`.
+.expect_coding_ame <- function(call, by_c = TRUE, ...) {
+  whole <- releveled_like()
+  d <- whole
+  fit <- function(term = quote(g)) {
+    call <- do.call(substitute, list(call, list(G = term)))
+    suppressMessages(eval(call))
+  }
+  plain <- .coding_ame(fit(), ...)
+  levels <- sub("^.*[ ]", "", rownames(plain$ame))
+  expect_true(all(c("B", "C") %in% levels))
+  expect_false("A" %in% levels)
+  same <- function(got, what) {
+    expect_equal(got$ame, plain$ame, tolerance = 1e-3, info = what)
+    expect_equal(got$said, plain$said, info = what)
+  }
+  for (coding in list(stats::contr.treatment(3, base = 2), "contr.sum")) {
+    stats::contrasts(d$g) <- coding
+    same(.coding_ame(fit(), ...), deparse1(call[[1L]]))
+  }
+  d <- whole
+  if (by_c) {
+    for (term in list(quote(C(g, contr.sum)), quote(C(g, base = 2)))) {
+      same(.coding_ame(fit(term), ...), deparse1(c(call[[1L]], term)))
+    }
+  }
+}
+
+releveled_like <- function() {
+  d <- .coding_data()
+  eta <- 0.5 * d$x + (d$g == "B") - 0.3 * (d$g == "C")
+  d$y <- eta + d$y + rep(stats::rnorm(24L), each = 10L)
+  d$yb <- as.integer(eta + stats::rlogis(240L) > 0)
+  d$n <- stats::rpois(240L, exp(0.3 * eta))
+  d$t <- factor(rep(1:10, 24L))
+  d$level <- cut(
+    eta + stats::rlogis(240L),
+    c(-Inf, -0.5, 1, Inf),
+    labels = c("low", "mid", "high"),
+    ordered_result = TRUE
+  )
+  d
+}
+
+test_that("the coding of a factor leaves its AME: lm, glm", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("clubSandwich")
+  .expect_coding_ame(quote(lm(y ~ x + G, data = d)))
+  .expect_coding_ame(
+    quote(lm(y ~ x + G, data = d)),
+    vcov = "CR2",
+    cluster = ~id
+  )
+  .expect_coding_ame(quote(glm(yb ~ x + G, family = binomial, data = d)))
+})
+
+test_that("the coding of a factor leaves its AME: plm, logistf", {
+  skip_on_cran()
+  for (pkg in c("marginaleffects", "plm", "logistf")) {
+    skip_if_not_installed(pkg)
+  }
+  .expect_coding_ame(
+    quote(plm::plm(y ~ x + G, data = d, index = c("id", "t")))
+  )
+  .expect_coding_ame(quote(logistf::logistf(yb ~ x + G, data = d)))
+})
+
+test_that("the coding of a factor leaves its AME: gam, glmmTMB, mmrm, nlme", {
+  skip_on_cran()
+  for (pkg in c("marginaleffects", "mgcv", "glmmTMB", "mmrm", "nlme")) {
+    skip_if_not_installed(pkg)
+  }
+  .expect_coding_ame(
+    quote(mgcv::gam(yb ~ x + G, family = binomial, data = d)),
+    by_c = FALSE
+  )
+  # mgcv drops the environment of the formula: the data are attached, or
+  # `g` is read back from its term in the model frame.
+  d <- releveled_like()
+  gam_ame <- function(formula, data = d) {
+    fit <- mgcv::gam(formula, family = binomial, data = d)
+    if (!is.null(data)) {
+      fit <- marginaleffects::set_modeldata(fit, data)
+    }
+    .coding_ame(fit)$ame
+  }
+  plain <- gam_ame(yb ~ x + g)
+  expect_length(plain, 6L)
+  for (f in c(yb ~ x + C(g, contr.sum), yb ~ x + C(g, base = 2))) {
+    expect_equal(gam_ame(f), plain, tolerance = 1e-3, info = deparse1(f))
+  }
+  releveled <- gam_ame(yb ~ x + relevel(g, "B"), NULL)
+  expect_equal(releveled["NA A", 1], -plain["NA B", 1], tolerance = 1e-3)
+  .expect_coding_ame(quote(glmmTMB::glmmTMB(
+    n ~ x + G + (1 | id),
+    family = poisson,
+    data = d
+  )))
+  .expect_coding_ame(quote(mmrm::mmrm(y ~ x + G + ar1(t | id), data = d)))
+  # nlme does not fit `C(g, contr.sum)`.
+  .expect_coding_ame(quote(nlme::gls(y ~ x + G, data = d)), by_c = FALSE)
+  random <- ~ 1 | id
+  expect_equal(
+    .coding_ame(nlme::lme(y ~ x + C(g, base = 2), random = random, data = d)),
+    .coding_ame(nlme::lme(y ~ x + g, random = random, data = d)),
+    tolerance = 1e-3
+  )
+  # `C(g, sum)` names the coding, `sum` is no variable.
+  expect_equal(
+    .coding_ame(glmmTMB::glmmTMB(y ~ x + C(g, sum) + (1 | id), data = d)),
+    .coding_ame(glmmTMB::glmmTMB(y ~ x + g + (1 | id), data = d)),
+    tolerance = 1e-3
+  )
+})
+
+test_that("the coding of a factor leaves its AME: polr, vglm, svyglm", {
+  skip_on_cran()
+  for (pkg in c("marginaleffects", "MASS", "VGAM", "survey")) {
+    skip_if_not_installed(pkg)
+  }
+  .expect_coding_ame(quote(MASS::polr(
+    level ~ x + G + offset(x / 9),
+    data = d,
+    Hess = TRUE
+  )))
+  .expect_coding_ame(quote(VGAM::vglm(n ~ x + G, VGAM::poissonff, data = d)))
+  .expect_coding_ame(
+    quote(survey::svyglm(
+      yb ~ x + G,
+      design = survey::svydesign(~1, data = d, weights = ~1),
+      family = quasibinomial
+    )),
+    by_c = FALSE
+  )
+})
+
+test_that("a logistf, hurdle or betareg fit marks its own reference", {
+  skip_on_cran()
+  for (pkg in c("logistf", "pscl", "betareg")) {
+    skip_if_not_installed(pkg)
+  }
+  d <- .coding_unnamed(releveled_like())
+  d$prop <- stats::plogis(d$y)
+  .expect_coding(logistf::logistf(yb ~ g + x, data = d), "B", c("A", "C"))
+  .expect_coding(pscl::hurdle(n ~ g + x | 1, data = d), "B", c("A", "C"))
+  .expect_coding(betareg::betareg(prop ~ g + x, data = d), "B", c("A", "C"))
+})
+
+test_that("a coded factor has one row per level for every outcome", {
+  skip_on_cran()
+  for (pkg in c("marginaleffects", "MASS", "nnet")) {
+    skip_if_not_installed(pkg)
+  }
+  withr::local_options(spicy.language = "en")
+  d <- .coding_unnamed(releveled_like())
+  shown <- function(fit) {
+    s <- as_structured(table_regression(fit, show_columns = c("b", "ame")))
+    rows <- which(s$body$.variable %in% "g" & !is.na(s$body$.level))
+    tok <- vapply(s$col_meta, function(m) m$token %||% "", character(1))
+    list(
+      level = s$body$.level[rows],
+      status = vapply(
+        names(tok)[tok %in% c("b", "ame")],
+        function(col) .struct_cell_status(s, col)[rows] %in% "reference",
+        logical(length(rows))
+      )
+    )
+  }
+  # Columns: B of the one equation, the AME of three outcomes.
+  polr <- shown(MASS::polr(level ~ x + g, data = d, Hess = TRUE))
+  expect_equal(polr$level, c("A", "B", "C"))
+  expect_equal(unname(polr$status[1L, ]), c(FALSE, TRUE, TRUE, TRUE))
+  expect_equal(unname(polr$status[2L, ]), c(TRUE, FALSE, FALSE, FALSE))
+  # B and AME of "mid", of "high", and of "low", which has no B.
+  multi <- shown(nnet::multinom(level ~ x + g, data = d, trace = FALSE))
+  expect_equal(multi$level, c("A", "B", "C"))
+  expect_equal(unname(multi$status[1L, 1:4]), c(FALSE, TRUE, FALSE, TRUE))
+  expect_equal(unname(multi$status[2L, 1:4]), c(TRUE, FALSE, TRUE, FALSE))
+})
+
+test_that("the names of the coding of a `C()` term are read", {
+  expect_equal(.ame_coding_names(quote(y ~ x + C(g, contr.sum))), "contr.sum")
+  expect_equal(.ame_coding_names(quote(stats::C(g, how, 1))), "how")
+  expect_length(.ame_coding_names(quote(y ~ C(g, base = 2) + log(x))), 0L)
+})
+

@@ -1067,12 +1067,12 @@ as_regression_frame.pvgam <- as_regression_frame.vglm
     rhs <- stats::delete.response(e$terms)
     X <- stats::model.matrix(
       rhs,
-      stats::model.frame(
+      .without_contrasts_dropped(stats::model.frame(
         rhs,
         newdata,
         na.action = stats::na.pass,
         xlev = s4@xlevels
-      ),
+      )),
       contrasts.arg = if (length(s4@contrasts)) s4@contrasts
     )
     eta <- X[, e$at, drop = FALSE] %*% (e$coef * t(e$load))

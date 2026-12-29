@@ -1097,20 +1097,40 @@ detect_factor_term_meta <- function(fit) {
 # The contrast specification of each factor of a fit, by variable: what
 # the fit stores (`fit$contrasts`, a matrix or a function name; a clm keeps
 # those of its scale part apart), else the `contrasts` attribute of its
-# model matrix. NULL when neither is found.
+# model matrix. A hurdle, zeroinfl or betareg fit stores them by part. A logistf has
+# no model.matrix() method and keeps its model frame. NULL when none is found.
 .spicy_contrast_specs <- function(fit) {
   specs <- tryCatch(c(fit$contrasts, fit$S.contrasts), error = function(e) NULL)
+  if (inherits(fit, c("hurdle", "zeroinfl", "betareg"))) {
+    specs <- unlist(unname(specs), recursive = FALSE)
+    specs <- specs[!duplicated(names(specs))]
+  }
   if (is.null(specs)) {
-    specs <- tryCatch(
-      attr(stats::model.matrix(fit), "contrasts"),
-      error = function(e) NULL
-    )
+    X <- function() {
+      if (inherits(fit, c("logistf", "flic", "flac"))) {
+        stats::model.matrix(.spicy_get_terms(fit), fit$model)
+      } else {
+        stats::model.matrix(fit)
+      }
+    }
+    specs <- tryCatch(attr(X(), "contrasts"), error = function(e) NULL)
+  }
+  # The design of a fixest fit with fixed effects keeps no contrasts.
+  if (is.null(specs) && inherits(fit, "fixest")) {
+    specs <- .fixest_own_contrasts(fit, .fixest_model_data(fit, "original"))
   }
   # Under the names of `.spicy_get_xlevels()`, `my f` with its backticks.
   if (length(specs) > 0L && !is.null(names(specs))) {
     names(specs) <- .reg_tick_as_terms(names(specs), fit)
   }
   specs
+}
+
+# The contrasts set on the factors of `data` that a fixest fit reads.
+.fixest_own_contrasts <- function(fit, data) {
+  used <- data[intersect(all.vars(fit$fml[[3L]]), names(data))]
+  specs <- lapply(used, attr, "contrasts", exact = TRUE)
+  if (any(lengths(specs) > 0L)) Filter(length, specs)
 }
 
 # The contrast matrix of one factor from its specification: a matrix as
@@ -1651,10 +1671,65 @@ detect_factor_term_meta <- function(fit) {
   all(now %in% held) || all(held %in% now)
 }
 
-# Does a fit predict the same on two data frames?
-.same_predictions <- function(fit, d1, d2) {
-  at <- function(d) suppressWarnings(stats::predict(fit, newdata = d))
-  tryCatch(isTRUE(all.equal(at(d1), at(d2))), error = function(e) FALSE)
+# `fit` whose predictions read the variable `v` in place of a term that puts
+# it on other levels or codes it itself. predict() of an lme, a plm, a
+# logistf or an mblogit evaluates the term again without the levels of the
+# fit: `fct_rev(g)` reverses a `g` already reversed, `fct_infreq(g)` counts
+# the levels of other data. That of a gam wants the function of
+# `C(g, contr.sum)` in the data. The model frame keeps the name of the term.
+# The terms stand where predict() of each class reads them. The variable
+# takes the contrasts `coding`, when there are some.
+.reading_variable <- function(fit, term, v, coding = NULL) {
+  read <- function(tt) {
+    at <- match(term, vapply(attr(tt, "variables"), deparse1, ""))
+    if (!is.na(at)) {
+      vars <- attr(tt, "predvars") %||% attr(tt, "variables")
+      v <- as.name(v)
+      vars[[at]] <- if (is.null(coding)) v else call("C", v, coding)
+      attr(tt, "predvars") <- vars
+    }
+    tt
+  }
+  if (inherits(fit, "plm")) {
+    fit$formula <- read(stats::terms(fit))
+  } else if (inherits(fit, c("logistf", "flic", "flac"))) {
+    attr(fit$model, "terms") <- read(attr(fit$model, "terms"))
+  } else if (!isS4(fit)) {
+    parts <- intersect(c("terms", "pterms"), names(fit))
+    fit[parts] <- lapply(fit[parts], read)
+    if (!is.null(fit$pred.formula)) {
+      # The names predict.gam() requires.
+      coding <- .ame_coding_names(str2lang(term))
+      vars <- setdiff(all.vars(fit$pred.formula), coding)
+      fit$pred.formula <- stats::reformulate(sprintf("`%s`", vars))
+    }
+  }
+  fit
+}
+
+# `expr` without the warning model.frame() gives for a term that sets its
+# contrasts, `C(g, base = 2)`: the design takes those the fit keeps.
+.without_contrasts_dropped <- function(expr) {
+  said <- gettext("contrasts dropped from factor %s", domain = "R-stats")
+  withCallingHandlers(expr, warning = function(w) {
+    if (startsWith(conditionMessage(w), sub("%s.*", "", said))) {
+      invokeRestart("muffleWarning")
+    }
+  })
+}
+
+# Do two fits, each on its data, predict the same?
+.same_predictions <- function(fit1, d1, fit2, d2) {
+  at <- function(fit, d) {
+    if (inherits(fit, "spicy_vglm")) {
+      return(.vglm_ame_predict(.vglm_ame_envelope(fit), d))
+    }
+    suppressWarnings(stats::predict(fit, newdata = d))
+  }
+  tryCatch(
+    isTRUE(all.equal(at(fit1, d1), at(fit2, d2))),
+    error = function(e) FALSE
+  )
 }
 
 # The terms of a fit that hold one variable of the data `d` on levels of
@@ -1677,18 +1752,47 @@ detect_factor_term_meta <- function(fit) {
       next
     }
     x <- factor(x, held[[term]], ordered = is.ordered(x))
-    # `fct_rev(g)` takes other levels from a variable put on its own, and
-    # predict() of an lme or a plm then predicts something else.
+    # `fct_rev(g)` takes other levels from a variable put on its own.
     moved <- d
     moved[[v]] <- x
     if (
       identical(levels(.term_values(term, moved, fit)), levels(x)) ||
-        .same_predictions(fit, d, moved)
+        .same_predictions(fit, d, .reading_variable(fit, term, v), moved)
     ) {
       out[[term]] <- list(variable = v, values = x)
     }
   }
   out
+}
+
+# A model and its data with each term on levels of its own put in the data
+# as the variable it holds (.terms_on_own_levels()), and read there. `fit`
+# is the model out of its envelope.
+.on_own_levels <- function(model, data, fit = model) {
+  held <- .terms_on_own_levels(fit, data)
+  coding <- function(x) attr(x, "contrasts", exact = TRUE)
+  for (term in names(held)) {
+    v <- held[[term]]$variable
+    own <- coding(.term_values(term, data, fit))
+    model <- .reading_variable(model, term, v, own)
+    data[[v]] <- held[[term]]$values
+  }
+  # predict() of a plm or a logistf codes a factor as the data do, where the
+  # AME puts it at one level without its contrasts.
+  frame <- if (inherits(fit, c("plm", "logistf", "flic", "flac"))) {
+    Filter(
+      length,
+      lapply(fit$model[intersect(names(fit$model), names(data))], coding)
+    )
+  }
+  for (v in names(frame)) {
+    model <- .reading_variable(model, v, v, frame[[v]])
+  }
+  list(
+    fit = model,
+    data = data,
+    moved = length(held) > 0L || length(frame) > 0L
+  )
 }
 
 # The data of a call as it names them, those .fit_on_own_levels() puts in
