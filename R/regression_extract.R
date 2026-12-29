@@ -1364,12 +1364,13 @@ detect_factor_term_meta <- function(fit) {
         # the data, one by one, so an i() term (a matrix, or an error
         # when fixest is not attached) is left out, not the whole list.
         tt <- stats::terms(fit)
-        vars <- vapply(as.list(attr(tt, "variables"))[-1L], deparse1, "")
+        vars <- as.list(attr(tt, "variables"))[-1L]
         if (attr(tt, "response") > 0L) {
           vars <- vars[-attr(tt, "response")]
         }
-        mf <- lapply(stats::setNames(nm = vars), function(v) {
-          tryCatch(eval(str2lang(v), d, environment(tt)), error = function(e) {
+        names(vars) <- vapply(vars, deparse1, "")
+        mf <- lapply(vars, function(v) {
+          tryCatch(eval(v, d, environment(tt)), error = function(e) {
             # nocov: the variables evaluated here are those feols() has
             # just evaluated, i() included (found from fixest's own
             # environment even when fixest is detached).

@@ -937,7 +937,7 @@ as_regression_frame.fixest <- function(
     one <- vapply(
       pre,
       function(p) {
-        grepl(paste0("(", v, ")"), p, fixed = TRUE) &&
+        grepl(paste0("(", .reg_tick_names(v), ")"), p, fixed = TRUE) &&
           identical(
             tryCatch(all.vars(str2lang(p)), error = function(e) NULL),
             v

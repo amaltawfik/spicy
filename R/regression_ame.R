@@ -175,21 +175,23 @@
       env$last.par <- env$last.par.best
       on.exit(env$last.par <- old, add = TRUE)
     }
-    # An aliased coefficient is NA in fixef(), and marginaleffects hands it
-    # to predict() as a parameter the fit does not have: this class has a
-    # get_coef() and a get_vcov() that leave it out.
-    if (anyNA(unlist(glmmTMB::fixef(model)))) {
-      class(model) <- c("spicy_glmmTMB_aliased", class(model))
-      old_classes <- options(
-        marginaleffects_model_classes = unique(c(
-          getOption("marginaleffects_model_classes"),
-          class(model)[1L]
-        ))
-      )
-      on.exit(options(old_classes), add = TRUE)
-    }
+  }
+  own <- .ame_coef_class(model)
+  if (!is.null(own)) {
+    class(model) <- c(own, class(model))
+    old_classes <- options(
+      marginaleffects_model_classes = unique(c(
+        getOption("marginaleffects_model_classes"),
+        own
+      ))
+    )
+    on.exit(options(old_classes), add = TRUE)
   }
   args <- list(...)
+  # The default scale goes by the first class of the fit.
+  if (!is.null(own) && inherits(model, "polr")) {
+    args$type <- "probs"
+  }
   bare <- .ame_without_matrix_response(model, args$newdata)
   if (!is.null(bare)) {
     model <- marginaleffects::set_modeldata(model, bare)
@@ -209,6 +211,16 @@
     if (utils::packageVersion("marginaleffects") >= "1.0.0") {
       model <- marginaleffects::set_modeldata(model, data)
     }
+  }
+  # marginaleffects sees that `factor(k)` holds a number, but not in
+  # backticks, and moved it by a fraction: the levels are put in the data.
+  held <- .ame_ticked_factors(fit, data)
+  if (
+    length(held) > 0L && utils::packageVersion("marginaleffects") >= "1.0.0"
+  ) {
+    data[held] <- lapply(data[held], factor)
+    model <- marginaleffects::set_modeldata(model, data)
+    args["newdata"] <- list(if (!is.null(args$newdata)) data)
   }
   time <- Filter(
     function(v) .ame_is_time(data[[v]]),
@@ -253,7 +265,11 @@
         if (
           any(grepl("setDT", deparse(conditionCall(w)), fixed = TRUE)) ||
             grepl(
-              "^(The training data could not be|Some coefficients are `NA`)",
+              paste0(
+                "^(The training data could not be|",
+                "Some coefficients are `NA`|",
+                "Looks like you are using syntactically invalid)"
+              ),
               conditionMessage(w)
             )
         ) {
@@ -284,6 +300,30 @@
   run(quote(marginaleffects::avg_comparisons), list(variables = variables))
 }
 
+# The numbers whose name is not syntactic that the terms of `fit` hold as
+# factors alone, ``factor(`my k`)``.
+.ame_ticked_factors <- function(fit, data) {
+  tt <- tryCatch(stats::terms(fit), error = function(e) NULL)
+  calls <- as.list(attr(tt, "variables"))[-1L]
+  ticked <- names(data)[.reg_tick_names(names(data)) != names(data)]
+  Filter(
+    function(v) {
+      on <- Filter(function(e) v %in% all.vars(e), calls)
+      as_factor <- vapply(
+        on,
+        function(e) {
+          is.call(e) &&
+            .call_name(e) %in% c("factor", "as.factor") &&
+            identical(e[[2L]], as.name(v))
+        },
+        NA
+      )
+      is.numeric(data[[v]]) && length(on) > 0L && all(as_factor)
+    },
+    ticked
+  )
+}
+
 .ame_is_time <- function(x) inherits(x, c("Date", "POSIXct", "difftime"))
 
 # marginaleffects fails on a date, a date-time or a difftime: the model on
@@ -305,6 +345,67 @@
     },
     error = function(e) NULL
   )
+}
+
+# The classes of a fit whose coefficients marginaleffects reads wrong, for
+# the methods below; NULL for any other fit.
+#   * An aliased coefficient of a glmmTMB fit is NA in fixef(), and is handed
+#     to predict() as a parameter the fit does not have: it is left out.
+#   * insight takes the backticks off a coefficient (`` `my sex`m ``). The
+#     variance no longer matched it by name, and a moved coefficient was
+#     lost or added to the fit beside its own: no AME, or one without its
+#     standard error. They keep the names of the fit.
+.ame_coef_class <- function(model) {
+  if (isS4(model) || inherits(model, "clm")) {
+    return(NULL)
+  }
+  b <- if (inherits(model, "glmmTMB")) {
+    unlist(glmmTMB::fixef(model))
+  } else {
+    .ame_own_coefs(model)
+  }
+  c(
+    if (inherits(model, "glmmTMB") && anyNA(b)) "spicy_glmmTMB_aliased",
+    if (any(grepl("`", names(b), fixed = TRUE))) "spicy_ticked_coefs"
+  )
+}
+
+# The coefficients as the fit names them, those of the two parts of a
+# zero-inflated or hurdle model in one vector.
+.ame_own_coefs <- function(model) {
+  if (inherits(model, c("zeroinfl", "hurdle"))) {
+    stats::coef(model)
+  } else {
+    model[["coefficients"]]
+  }
+}
+
+#' @exportS3Method marginaleffects::get_coef
+#' @noRd
+get_coef.spicy_ticked_coefs <- function(model, ...) {
+  b <- NextMethod()
+  own <- names(.ame_own_coefs(model))
+  at <- match(names(b), gsub("`", "", own, fixed = TRUE))
+  names(b)[!is.na(at)] <- own[at[!is.na(at)]]
+  b
+}
+
+#' @exportS3Method marginaleffects::get_vcov
+#' @noRd
+get_vcov.spicy_ticked_coefs <- function(model, ...) {
+  V <- NextMethod()
+  own <- names(marginaleffects::get_coef(model))
+  # As insight writes them, a component of glmmTMB ahead or not.
+  bare <- function(x) {
+    x <- sub("^disp~", "d~", sub("^cond~", "", x))
+    gsub("`", "", x, fixed = TRUE)
+  }
+  at <- match(bare(own), bare(rownames(V)))
+  if (!anyNA(at)) {
+    V <- V[at, at, drop = FALSE]
+    dimnames(V) <- list(own, own)
+  }
+  V
 }
 
 #' @exportS3Method marginaleffects::get_coef
@@ -642,7 +743,11 @@ extract_ame_satterthwaite <- function(
   if (length(extra) == 0L) {
     return(mf)
   }
-  raw <- stats::expand.model.frame(fit, extra, na.expand = FALSE)
+  raw <- stats::expand.model.frame(
+    fit,
+    .reg_tick_names(extra),
+    na.expand = FALSE
+  )
   rn <- rownames(mf)
   if (all(rn %in% rownames(raw))) {
     return(raw[rn, , drop = FALSE])
@@ -700,7 +805,11 @@ extract_ame_satterthwaite <- function(
       return(term)
     }
   }
-  cand <- grep(paste0("(^|\\()", v, "(\\)|$)"), mf_names, value = TRUE)
+  # A name that is not syntactic stands in backticks inside a call.
+  at <- lapply(unique(c(v, .reg_tick_names(v))), function(w) {
+    grep(paste0("(^|\\()\\Q", w, "\\E(\\)|$)"), mf_names, perl = TRUE)
+  })
+  cand <- mf_names[sort(unlist(at))]
   if (length(cand) > 0L) cand[1L] else v
 }
 
@@ -741,6 +850,7 @@ build_ame_contrasts_for_predictor <- function(fit, v, ame_type = "slope") {
     by_value <- unique(data.frame(x = data[[v]], f = mf[[col]]))
     if (anyDuplicated(by_value$f)) col <- v
   }
+  named <- .reg_tick_as_terms(col, fit)
 
   timed <- .ame_is_time(data[[v]])
   if ((is.numeric(data[[v]]) || timed) && !is.factor(mf[[col]])) {
@@ -752,7 +862,7 @@ build_ame_contrasts_for_predictor <- function(fit, v, ame_type = "slope") {
     trials <- is.numeric(w) && .reg_trials_weights(fit, w)
     gap <- if (binary) 1 else .ame_gap_size(x, ame_type, w, trials)
     return(list(list(
-      term_id = col,
+      term_id = named,
       vector = build_numeric_ame_contrast(
         fit,
         v,
@@ -781,7 +891,7 @@ build_ame_contrasts_for_predictor <- function(fit, v, ame_type = "slope") {
     out <- list()
     for (lvl in lvls[-1]) {
       out[[length(out) + 1L]] <- list(
-        term_id = paste0(col, lvl), # match the lm coef naming convention
+        term_id = paste0(named, lvl), # match the lm coef naming convention
         vector = build_factor_ame_contrast(fit, v, lvl, ref),
         # Carry factor metadata so extract_ame_satterthwaite() can
         # populate the row's factor_term / factor_level /
@@ -790,7 +900,7 @@ build_ame_contrasts_for_predictor <- function(fit, v, ame_type = "slope") {
         # factors (where coef names are .L / .Q and the AME term_id
         # is `paste0(v, lvl)`), causing the renderer to drop the
         # AME row out of its factor group header.
-        factor_term = col,
+        factor_term = named,
         factor_level = lvl,
         factor_level_pos = match(lvl, lvls)
       )
@@ -1185,17 +1295,9 @@ extract_ame_marginaleffects <- function(
     # Without this normalization the AME row term_id would be
     # "cyl6" and de-align with the B coefficient row named
     # "factor(cyl)6".
-    col_name <- if (var_name %in% mf_names) {
-      var_name
-    } else {
-      cand <- grep(
-        paste0("(^|\\()", var_name, "(\\)|$)"),
-        mf_names,
-        value = TRUE
-      )
-      if (length(cand) > 0L) cand[1L] else var_name
-    }
+    col_name <- .ame_lm_column(var_name, mf_names)
     col_name <- .ame_moved_column(col_name, var_name, contrast_str, mf)
+    named <- .reg_tick_as_terms(col_name, fit)
 
     # Reconstruct coef-style term_id ONLY for true categorical
     # (factor / ordered / character / logical) variables.
@@ -1212,9 +1314,9 @@ extract_ame_marginaleffects <- function(
         grepl(" - ", contrast_str)
     ) {
       lvl <- sub(" - .*$", "", contrast_str)
-      paste0(col_name, lvl)
+      paste0(named, lvl)
     } else {
-      col_name
+      named
     }
     fmeta <- factor_meta[[term_id]]
     # For ordered factors fit with the default `contr.poly`, the lm
@@ -1238,7 +1340,7 @@ extract_ame_marginaleffects <- function(
         lvl_pos <- match(lvl_str, .spicy_cat_levels(mf[[col_name]]))
       }
     }
-    ft_fallback <- if (is_factor_var) col_name else NA_character_
+    ft_fallback <- if (is_factor_var) named else NA_character_
     fl_fallback <- if (is_factor_var && !is.na(lvl_str)) {
       lvl_str
     } else {
@@ -1396,20 +1498,9 @@ extract_ame_glm <- function(
     # actual model.frame column. Same logic as the lm helper --
     # marginaleffects strips inline transforms like `factor(cyl)`
     # and reports the bare variable.
-    col_name <- if (var_name %in% mf_names) {
-      var_name
-    } else {
-      cand <- grep(
-        paste0("(^|\\()", var_name, "(\\)|$)"),
-        mf_names,
-        value = TRUE
-      )
-      # The `var_name` fallback is unreachable from a valid fit: a term
-      # marginaleffects reports either is a bare model-frame column (the
-      # `if` branch above) or matches a wrapped column via the grep.
-      if (length(cand) > 0L) cand[1L] else var_name # nocov
-    }
+    col_name <- .ame_lm_column(var_name, mf_names)
     col_name <- .ame_moved_column(col_name, var_name, contrast_str, mf)
+    named <- .reg_tick_as_terms(col_name, fit)
 
     # Reconstruct coef-style term_id only for true categorical
     # (factor / ordered / character / logical) variables.
@@ -1422,9 +1513,9 @@ extract_ame_glm <- function(
         grepl(" - ", contrast_str)
     ) {
       lvl <- sub(" - .*$", "", contrast_str)
-      paste0(col_name, lvl)
+      paste0(named, lvl)
     } else {
-      col_name
+      named
     }
     fmeta <- factor_meta[[term_id]]
 
@@ -1470,7 +1561,7 @@ extract_ame_glm <- function(
         lvl_pos <- match(lvl_str, .spicy_cat_levels(mf[[col_name]]))
       }
     }
-    ft_fallback <- if (is_factor_var) col_name else NA_character_
+    ft_fallback <- if (is_factor_var) named else NA_character_
     fl_fallback <- if (is_factor_var && !is.na(lvl_str)) {
       lvl_str
     } else {
@@ -3860,20 +3951,9 @@ extract_ame_glm <- function(
     # marginaleffects strips inline transforms like `factor(cyl)` and
     # reports the bare variable; resolve back to the model-frame
     # column name so factor metadata maps correctly.
-    col_name <- if (var_name %in% mf_names) {
-      var_name
-    } else {
-      cand <- grep(
-        paste0("(^|\\()", var_name, "(\\)|$)"),
-        mf_names,
-        value = TRUE
-      )
-      # The `var_name` fallback is unreachable from a valid fit (see the
-      # equivalent guard in extract_ame_glm()): a reported term is either
-      # a bare model-frame column or matches a wrapped one via the grep.
-      if (length(cand) > 0L) cand[1L] else var_name # nocov
-    }
+    col_name <- .ame_lm_column(var_name, mf_names)
     col_name <- .ame_moved_column(col_name, var_name, contrast_str, mf)
+    named <- .reg_tick_as_terms(col_name, fit)
     is_factor_var <- col_name %in%
       mf_names &&
       .spicy_is_categorical(mf[[col_name]])
@@ -3886,9 +3966,9 @@ extract_ame_glm <- function(
       is_factor_var && !is.na(contrast_str) && grepl(" - ", contrast_str)
     ) {
       lvl <- sub(" - .*$", "", contrast_str)
-      paste0(col_name, lvl)
+      paste0(named, lvl)
     } else {
-      col_name
+      named
     }
 
     fmeta <- factor_meta[[term_id]]
@@ -3919,7 +3999,7 @@ extract_ame_glm <- function(
     }
 
     parent_var <- fmeta$factor_term %||%
-      (if (is_factor_var) col_name else term_id)
+      (if (is_factor_var) named else term_id)
     label <- fmeta$factor_level %||%
       (if (!is.na(lvl_str)) lvl_str else term_id)
     pos <- fmeta$factor_level_pos %||% lvl_pos
