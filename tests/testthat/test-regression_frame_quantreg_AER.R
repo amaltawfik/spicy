@@ -367,6 +367,79 @@ test_that("tobit takes CR1 as its survreg twin does (oracle sandwich::vcovCL)", 
   )
 })
 
+test_that("CR1 of a tobit counts its strata and its weights", {
+  skip_on_cran()
+  skip_if_not_installed("AER")
+  skip_if_not_installed("numDeriv")
+  d <- withr::with_seed(2L, {
+    n <- 300L
+    d <- data.frame(
+      x = stats::rnorm(n),
+      g = factor(sample(c("a", "b"), n, TRUE)),
+      id = sample(25L, n, TRUE)
+    )
+    noise <- stats::rnorm(n) * ifelse(d$g == "a", 1, 2)
+    d$y <- d$x + stats::rnorm(25L, sd = 0.6)[d$id] + noise
+    d$y <- pmin(pmax(d$y, -1), 2)
+    d$w <- rep(1:3, length.out = n)
+    d$two <- 2
+    d
+  })
+  strata <- survival::strata
+  tobit <- AER::tobit
+  # `at`: the column of the scale of each row.
+  loglik <- function(at, w) {
+    function(t) {
+      mu <- t[1L] + t[2L] * d$x
+      s <- exp(t[2L + at])
+      w *
+        ifelse(
+          d$y <= -1,
+          stats::pnorm(-1, mu, s, log.p = TRUE),
+          ifelse(
+            d$y >= 2,
+            stats::pnorm(2, mu, s, FALSE, log.p = TRUE),
+            stats::dnorm(d$y, mu, s, log = TRUE)
+          )
+        )
+    }
+  }
+  one <- rep(1L, nrow(d))
+  plain <- tobit(y ~ x, left = -1, right = 2, data = d)
+  cases <- list(
+    strata = list(
+      tobit(y ~ x + strata(g), left = -1, right = 2, data = d),
+      loglik(as.integer(d$g), 1)
+    ),
+    weights = list(
+      tobit(y ~ x, left = -1, right = 2, data = d, weights = w),
+      loglik(one, d$w)
+    )
+  )
+  for (nm in names(cases)) {
+    fit <- cases[[nm]][[1L]]
+    ll <- cases[[nm]][[2L]]
+    theta <- unname(c(stats::coef(fit), log(fit$scale)))
+    expect_equal(sum(ll(theta)), as.numeric(logLik(fit)), tolerance = 1e-10)
+    J <- rowsum(numDeriv::jacobian(ll, theta), d$id)
+    D <- solve(-numDeriv::hessian(function(t) sum(ll(t)), theta))
+    hand <- D %*% crossprod(J) %*% D * 25 / 24
+    V <- compute_model_vcov(fit, "CR1", d$id)
+    expect_identical(dim(V), dim(hand))
+    expect_lt(max(abs(sqrt(diag(V) / diag(hand)) - 1)), 1e-3, label = nm)
+  }
+  # Equal weights of 2 leave the standard errors of the unweighted fit.
+  expect_equal(
+    compute_model_vcov(
+      tobit(y ~ x, left = -1, right = 2, data = d, weights = two),
+      "CR1",
+      d$id
+    ),
+    compute_model_vcov(plain, "CR1", d$id),
+    tolerance = 1e-6
+  )
+})
+
 test_that("rq coefficients match parameters::model_parameters() (oracle, point estimates only)", {
   skip_if_not_installed("parameters")
   fit <- .fit_rq_median()

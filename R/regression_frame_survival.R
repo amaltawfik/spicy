@@ -176,7 +176,7 @@ as_regression_frame.survreg <- function(
   coefs <- .survreg_coefs(fit, ci_level = ci_level)
   # The robust matrix, computed once when the term tests read it too.
   vc <- .partial_chi2_vcov(fit, vcov, cluster, show_columns)
-  # CR* -> sandwich::vcovCL cluster sandwich (Wald z); a no-op for the default.
+  # CR* -> the cluster sandwich (Wald z); a no-op for the default.
   coefs <- .apply_robust_vcov_to_coefs(
     coefs,
     fit,

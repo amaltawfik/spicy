@@ -874,8 +874,8 @@ compute_model_vcov <- function(
         .abort_single_cluster(type)
       }
       .refuse_cr_multinom_counts(fit, type)
-      # A polr, a clm, an mblogit, a weighted multinom or a fit with zero
-      # weights: the form D M D (.weighted_cluster_vcov()).
+      # A polr, a clm, an mblogit, a survreg, a weighted multinom or a fit
+      # with zero weights: the form D M D (.weighted_cluster_vcov()).
       vc_w <- tryCatch(
         .weighted_cluster_vcov(fit, cluster, type),
         error = function(e) {
@@ -1736,8 +1736,8 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
 #     Poisson random-intercept check (2026-08-05).
 #   * coxph: the Lin-Wei sandwich, CR0. rms fits: rms::robcov(), CR0,
 #     which needs the fit's x = TRUE, y = TRUE.
-#   * survreg, tobit, gam / bam, betareg, mlogit and the pscl fits:
-#     sandwich::vcovCL(), CR1. multinom: the same, with CR0. polr, clm and
+#   * survreg, tobit: CR1 from survival's scores. gam / bam, betareg, mlogit
+#     and the pscl fits: sandwich::vcovCL(), CR1. multinom: the same, with CR0. polr, clm and
 #     mblogit: CR0 and CR1 from scores formed here. These three and multinom
 #     have HC0 from the same scores. No other HC*: no hat values (pscl,
 #     multinom), or a meat vcovHC() mis-scales (mlogit: nobs() counts the
@@ -2428,9 +2428,13 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
 #     7.3-20, 2026-12-18). The scores are weighted here
 #     (.multinom_weighted_estfun()), and D M D is the variance of the
 #     expanded data, as for the polr above;
-#   * an mblogit, whose scores are .mblogit_estfun().
+#   * an mblogit, whose scores are .mblogit_estfun();
+#   * a survreg or a tobit (.survreg_cluster_vcov()).
 # NULL for any other fit, which takes vcovCL().
 .weighted_cluster_vcov <- function(fit, cluster, type) {
+  if (inherits(fit, "survreg")) {
+    return(.survreg_cluster_vcov(fit, cluster, type))
+  }
   zw <- .zero_weight_rows(fit)
   if (is.null(zw)) {
     if (inherits(fit, "multinom")) {
@@ -2479,12 +2483,33 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
   }
 }
 
+# The cluster-robust variance of a survreg, from survival's own dfbeta: the
+# weighted scores times the model variance, `naive.var` for a fit that
+# carries a robust one. Without the G/(G-1) of CR1, it is the variance of
+# `survreg(cluster = , robust = TRUE)`. sandwich::estfun.survreg() (3.1-3)
+# keeps the indicators of strata() in the design, has one column for the
+# scales of all the strata and leaves the weights out of that column. On
+# survival::lung (2026-12-29), the standard errors were up to 35 percent
+# away with `strata(sex)`, and 6 percent with weights.
+.survreg_cluster_vcov <- function(fit, cluster, type) {
+  # One row per row of the fit under na.exclude too.
+  fit$na.action <- NULL
+  d <- stats::residuals(fit, type = "dfbeta", weighted = TRUE)
+  .cluster_factor(cluster, type) *
+    crossprod(rowsum(d, as.character(cluster), reorder = FALSE))
+}
+
+# The factor of CR1 on the cluster sandwich, 1 for CR0.
+.cluster_factor <- function(cluster, type) {
+  g <- length(unique(cluster))
+  if (identical(type, "CR1")) g / (g - 1) else 1
+}
+
 # D M D from the scores `ef`, on the rows `keep`: CR0, or CR1.
 .dmd_cluster_vcov <- function(fit, ef, cluster, keep, type) {
-  ef <- ef[keep, , drop = FALSE]
-  u <- rowsum(ef, as.character(cluster[keep]), reorder = FALSE)
-  g <- nrow(u)
-  (if (identical(type, "CR1")) g / (g - 1) else 1) * .dmd_vcov(fit, u)
+  cluster <- as.character(cluster[keep])
+  u <- rowsum(ef[keep, , drop = FALSE], cluster, reorder = FALSE)
+  .cluster_factor(cluster, type) * .dmd_vcov(fit, u)
 }
 
 # D M D, M the cross-product of `u`: the scores for HC0, their sums by

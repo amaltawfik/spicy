@@ -1,6 +1,6 @@
 # C2 increment 3: cluster-robust SEs for survival fits.
 #   * coxph -> Lin & Wei grouped-dfbeta (= coxph(cluster=)); field standard.
-#   * survreg -> sandwich::vcovCL cluster sandwich.
+#   * survreg -> the cluster sandwich of its scores, survival's robust variance.
 
 test_that("coxph CR* matches the native Lin-Wei robust SE exactly", {
   skip_if_not_installed("survival")
@@ -92,6 +92,159 @@ test_that("survreg CR* matches sandwich::vcovCL", {
   ))]
   expect_equal(unname(b$std_error), unname(oracle), tolerance = 1e-6)
   expect_identical(fr$info$vcov_label, "cluster-robust (CR1), clusters by inst")
+})
+
+# survival's own robust variance, times G / (G - 1), and a sandwich whose
+# scores and information are the derivatives of the log-likelihood by
+# subject written here.
+test_that("CR1 of a survreg counts its strata, its weights and its own robust variance", {
+  skip_on_cran()
+  skip_if_not_installed("numDeriv")
+  d <- stats::na.omit(survival::lung[, c(
+    "time",
+    "status",
+    "age",
+    "sex",
+    "inst"
+  )])
+  d$sexf <- factor(d$sex)
+  d$h <- factor(rep(c("a", "b", "c"), length.out = nrow(d)))
+  d$w <- rep(1:3, length.out = nrow(d))
+  d$o <- seq(-0.3, 0.3, length.out = nrow(d))
+  G <- length(unique(d$inst))
+  Surv <- survival::Surv
+  dead <- d$status == 2
+  # `at`: the column of the scale of each row, NULL for a fixed scale.
+  loglik <- function(X, at, w = 1, o = 0, fixed = NULL) {
+    p <- ncol(X)
+    function(t) {
+      sigma <- if (is.null(at)) fixed else exp(t[p + at])
+      b <- exp(drop(X %*% t[seq_len(p)]) + o)
+      w *
+        ifelse(
+          dead,
+          stats::dweibull(d$time, 1 / sigma, b, log = TRUE),
+          stats::pweibull(d$time, 1 / sigma, b, FALSE, log.p = TRUE)
+        )
+    }
+  }
+  one <- rep(1L, nrow(d))
+  X2 <- stats::model.matrix(~ age + sexf, d)
+  X1 <- X2[, 1:2]
+  strata <- survival::strata
+  cases <- list(
+    plain = list(quote(Surv(time, status) ~ age + sexf), loglik(X2, one)),
+    weights = list(
+      quote(Surv(time, status) ~ age + sexf + offset(o)),
+      loglik(X2, one, d$w, d$o),
+      weights = quote(w)
+    ),
+    strata_and_effect = list(
+      quote(Surv(time, status) ~ age + sexf + strata(sexf)),
+      loglik(X2, as.integer(d$sexf))
+    ),
+    strata_alone = list(
+      quote(Surv(time, status) ~ age + strata(sexf)),
+      loglik(X1, as.integer(d$sexf))
+    ),
+    three_strata_weights = list(
+      quote(Surv(time, status) ~ age + strata(h) + sexf),
+      loglik(X2, as.integer(d$h), d$w),
+      weights = quote(w)
+    ),
+    fixed_scale = list(
+      quote(Surv(time, status) ~ age),
+      loglik(X1, NULL, fixed = 1),
+      scale = 1
+    )
+  )
+  for (nm in names(cases)) {
+    case <- cases[[nm]]
+    args <- c(list(case[[1L]], data = quote(d)), case[-(1:2)])
+    fit <- eval(as.call(c(quote(survival::survreg), args)))
+    own <- eval(as.call(c(
+      quote(survival::survreg),
+      args,
+      list(cluster = quote(inst), robust = TRUE)
+    )))
+    theta <- unname(stats::coef(fit))
+    if (nm != "fixed_scale") {
+      theta <- c(theta, unname(log(fit$scale)))
+    }
+    ll <- case[[2L]]
+    expect_equal(sum(ll(theta)), as.numeric(logLik(fit)), tolerance = 1e-10)
+    J <- rowsum(numDeriv::jacobian(ll, theta), d$inst)
+    D <- solve(-numDeriv::hessian(function(t) sum(ll(t)), theta))
+    hand <- D %*% crossprod(J) %*% D * G / (G - 1)
+    V <- compute_model_vcov(fit, "CR1", d$inst)
+    expect_equal(unname(V), own$var * G / (G - 1), tolerance = 1e-8, label = nm)
+    # A numerical derivative: 1e-9 apart on Windows.
+    expect_lt(max(abs(sqrt(diag(V) / diag(hand)) - 1)), 1e-3, label = nm)
+    # A fit with a robust variance of its own gives the same matrix.
+    expect_equal(
+      compute_model_vcov(own, "CR1", d$inst),
+      V,
+      tolerance = 1e-10,
+      label = nm
+    )
+    # The rows of the table.
+    b <- table_regression(fit, vcov = "CR1", cluster = d$inst, output = "long")
+    b <- b[b$estimate_type == "B" & !is.na(b$std.error), ]
+    p <- length(stats::coef(fit))
+    expect_equal(b$std.error, sqrt(diag(V))[seq_len(p)], tolerance = 1e-10)
+  }
+})
+
+# Doubling every weight doubles the scores and halves the model variance.
+test_that("CR1 of a survreg does not depend on the scale of its weights", {
+  skip_on_cran()
+  d <- stats::na.omit(survival::lung[, c(
+    "time",
+    "status",
+    "age",
+    "sex",
+    "inst"
+  )])
+  two <- rep(2, nrow(d))
+  one <- rep(1:3, length.out = nrow(d))
+  double <- 2 * one
+  se <- function(fit) {
+    sqrt(diag(compute_model_vcov(fit, "CR1", d$inst)))
+  }
+  f <- survival::Surv(time, status) ~ age + sex
+  plain <- survival::survreg(f, d)
+  expect_equal(
+    se(survival::survreg(f, d, weights = two)),
+    se(plain),
+    tolerance = 1e-6
+  )
+  weighted <- survival::survreg(f, d, weights = one)
+  expect_equal(
+    se(survival::survreg(f, d, weights = double)),
+    se(weighted),
+    tolerance = 1e-6
+  )
+  expect_gt(max(abs(se(weighted) / se(plain) - 1)), 0.05)
+})
+
+test_that("CR1 of a survreg fitted with na.exclude is that of na.omit", {
+  skip_on_cran()
+  fit <- function(na) {
+    survival::survreg(
+      survival::Surv(time, status) ~ age + ph.karno,
+      survival::lung,
+      na.action = na
+    )
+  }
+  omitted <- fit(stats::na.omit)
+  excluded <- fit(stats::na.exclude)
+  expect_gt(length(omitted$na.action), 0L)
+  id <- rep_len(1:20, stats::nobs(omitted))
+  expect_equal(
+    compute_model_vcov(excluded, "CR1", id),
+    compute_model_vcov(omitted, "CR1", id),
+    tolerance = 1e-12
+  )
 })
 
 test_that("survival HC* / bootstrap are refused", {
