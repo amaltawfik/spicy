@@ -1233,6 +1233,9 @@ inline <- function(
 # header instead of refusing; without the first, a block whose test did
 # not run would return the header's empty cell instead of saying so.
 #
+# Filled for one of the columns of the token is filled: in a table of
+# several models, `.inline_cell()` then asks for `model`.
+#
 # A token the table does not carry is not this rule's business: it
 # falls through, and the caller gets the message they got before.
 .inline_header_row <- function(
@@ -1264,7 +1267,7 @@ inline <- function(
         character(1)
       ))
     }
-    on_header[[k]] <- all(nzchar(cells(hdr)))
+    on_header[[k]] <- any(nzchar(cells(hdr)))
     off_levels[[k]] <- all(vapply(
       level_rows,
       function(i) !any(nzchar(cells(i))),

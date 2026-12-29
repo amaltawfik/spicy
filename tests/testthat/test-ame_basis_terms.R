@@ -279,6 +279,35 @@ test_that("inline() cites the AME of a basis under both names", {
   )
 })
 
+test_that("inline() asks for the model whose basis it is to cite", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects", "1.0.0")
+  set.seed(2)
+  d <- data.frame(age = runif(300, 20, 70), z = rnorm(300))
+  d$y <- sin(d$age / 9) + rnorm(300)
+  bs <- splines::bs
+  models <- list(lm(y ~ bs(age), data = d), lm(y ~ log(age), data = d))
+  tab <- table_regression(models, show_columns = c("b", "ame", "ame_ci"))
+  # Each term has the AME of one model, on its own row.
+  for (v in c("age", "bs(age)", "log(age)")) {
+    for (column in c("ame", "ame_ci", "{ame} ({ame_ci})")) {
+      expect_error(
+        inline(tab, !!v, column = column),
+        "with `model`|pick a `model`",
+        class = "spicy_invalid_input"
+      )
+    }
+  }
+  expect_match(inline(tab, age, column = "ame", model = 1), "[0-9]")
+  expect_match(inline(tab, age, column = "ame", model = 2), "[0-9]")
+  # Without the AME in any model, no model is the answer.
+  expect_error(
+    inline(tab, "bs(age)", column = "ame", model = 2),
+    "cell is empty",
+    fixed = TRUE
+  )
+})
+
 test_that("inline() cites the AME of a transformed variable under both names", {
   skip_on_cran()
   skip_if_not_installed("marginaleffects", "1.0.0")
