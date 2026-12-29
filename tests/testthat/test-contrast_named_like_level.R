@@ -247,7 +247,7 @@ test_that("the note of a sum-to-zero coding says what each column compares", {
   got <- note(one)
   says(
     got,
-    "g: each row compares its level with the mean of the levels ",
+    "g: each coefficient compares its level with the mean of the levels ",
     "(sum-to-zero coding). The level c has no coefficient."
   )
   expect_no_match(got, "AME of g")
@@ -265,21 +265,29 @@ test_that("the note of a sum-to-zero coding says what each column compares", {
   logit <- stats::glm(b ~ g + age, stats::binomial, d, contrasts = sum_g)
   says(
     note(logit, exponentiate = TRUE),
-    "g: each row compares its level with the geometric mean of the levels"
+    "g: each coefficient compares its level with the geometric mean of the levels"
+  )
+  # Each model on its own scale.
+  scales <- list(stats::lm(y ~ g + age, d, contrasts = sum_g), logit)
+  got <- note(scales, exponentiate = TRUE)
+  says(got, "Model 1: g: each coefficient compares its level with the mean of")
+  says(
+    got,
+    "Model 2: g: each coefficient compares its level with the geometric"
   )
   both <- list(g = "contr.sum", h = "contr.sum")
   two <- stats::lm(y ~ g + h + age, d, contrasts = both)
   got <- note(two, show_columns = c("b", "ame"))
   says(
     got,
-    "g, h: each row compares its level with the mean of the levels of its ",
+    "g, h: each coefficient compares its level with the mean of the levels of its ",
     "factor (sum-to-zero coding). Levels without a coefficient: c (g), z (h). ",
     "AME of g, h: against a (g), x (h)."
   )
   # A factor its models code alike is said for the table, whatever the
   # models without it. One they code otherwise is said by model.
-  says(note(list(stats::lm(y ~ age, d), one)), ". g: each row")
-  says(note(list(stats::lm(y ~ g, d), one)), "Model 2: g: each row")
+  says(note(list(stats::lm(y ~ age, d), one)), ". g: each coefficient")
+  says(note(list(stats::lm(y ~ g, d), one)), "Model 2: g: each coefficient")
   # Univariable models, whose rows are those of several fits.
   options <- list(contrasts = c("contr.sum", "contr.poly"))
   uv <- withr::with_options(
@@ -295,10 +303,10 @@ test_that("the note of a sum-to-zero coding says what each column compares", {
     trimws(uv$Variable)[1:8],
     c("g:", "a", "b", "c", "h:", "x", "y", "z")
   )
-  says(attr(uv, "note"), "g, h: each row compares")
+  says(attr(uv, "note"), "g, h: each coefficient compares")
   # A factor that only an interaction shows.
   crossed <- stats::lm(y ~ g * age, d, contrasts = sum_g)
-  says(note(crossed, keep = ":"), "g: each row compares")
+  says(note(crossed, keep = ":"), "g: each coefficient compares")
   coded <- d
   stats::contrasts(coded$g) <- stats::contr.sum(3)
   cox <- survival::coxph(survival::Surv(time, ev) ~ g + age, coded)
@@ -314,7 +322,7 @@ test_that("the note of a sum-to-zero coding says what each column compares", {
   got <- gsub("\u00A0", " ", note(two, show_columns = c("b", "ame")))
   says(
     got,
-    "g, h : chaque ligne compare sa modalit\u00E9 \u00E0 la moyenne des ",
+    "g, h : chaque coefficient compare sa modalit\u00E9 \u00E0 la moyenne des ",
     "modalit\u00E9s de son facteur (codage \u00E0 somme nulle). ",
     "Modalit\u00E9s sans coefficient : c (g), z (h). ",
     "AME pour g, h : par rapport \u00E0 a (g), x (h)."
@@ -326,7 +334,7 @@ test_that("the outcomes and the components of a sum-to-zero coding", {
   d <- cn_data()
   levels(d$g) <- c("a", "b", "c")
   stats::contrasts(d$g) <- stats::contr.sum(3)
-  note <- "g: each row compares its level with the mean of the levels"
+  note <- "g: each coefficient compares its level with the mean of the levels"
   # The outcome that has AME without coefficients.
   if (
     requireNamespace("nnet", quietly = TRUE) &&
@@ -368,7 +376,7 @@ test_that("the note says the rows of the other codings are contrasts", {
   note <- function(...) {
     gsub("\u00A0", " ", attr(table_regression(...), "note"))
   }
-  is <- ": each row is a contrast of the coding set on this factor"
+  is <- ": each coefficient is a contrast of the coding set on this factor"
   helmert <- paste0("g", is, " (contr.helmert).")
   set <- function(coding) {
     stats::contrasts(d$g) <- coding
@@ -414,7 +422,7 @@ test_that("the note says the rows of the other codings are contrasts", {
   # Two factors of one coding share a sentence, one of another has its own.
   both <- list(g = "contr.helmert", h = "contr.helmert")
   two <- stats::lm(y ~ g + h + age, d, contrasts = both)
-  many <- ": each row is a contrast of the coding set on its factor"
+  many <- ": each coefficient is a contrast of the coding set on its factor"
   expect_match(
     note(two, labels = c(g = "Group")),
     paste0("Group, h", many, " (contr.helmert)."),
@@ -445,7 +453,7 @@ test_that("the note says the rows of the other codings are contrasts", {
   crossed <- stats::lm(y ~ g * age, d, contrasts = both["g"])
   expect_match(note(crossed, keep = ":"), helmert, fixed = TRUE)
   withr::local_options(spicy.language = "fr")
-  row <- " : chaque ligne est un contraste du codage pos\u00E9 sur "
+  row <- " : chaque coefficient est un contraste du codage pos\u00E9 sur "
   expect_match(
     note(one),
     paste0("g", row, "ce facteur (contr.helmert)."),
@@ -471,7 +479,7 @@ test_that("a factor with one coefficient per level has no coding to note", {
     withr::local_options(contrasts = c(coding, "contr.poly"))
     for (f in c(y ~ 0 + g, y ~ age:g)) {
       x <- table_regression(stats::lm(f, d))
-      expect_no_match(attr(x, "note"), "each row", info = deparse1(f))
+      expect_no_match(attr(x, "note"), "each coefficient", info = deparse1(f))
     }
   }
 })

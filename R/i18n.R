@@ -473,8 +473,8 @@
   # name of the factor, or of several (joined), the kind of mean, then the
   # level without a coefficient, or one per factor ("c (g), z (h)", each a
   # `note_reference_categories_item`).
-  note_sum_coding_one = "%s: each row compares its level with the %s of the levels (sum-to-zero coding). The level %s has no coefficient.",
-  note_sum_coding_many = "%s: each row compares its level with the %s of the levels of its factor (sum-to-zero coding). Levels without a coefficient: %s.",
+  note_sum_coding_one = "%s: each coefficient compares its level with the %s of the levels (sum-to-zero coding). The level %s has no coefficient.",
+  note_sum_coding_many = "%s: each coefficient compares its level with the %s of the levels of its factor (sum-to-zero coding). Levels without a coefficient: %s.",
   # The kind of mean, that of the coefficients or that of the exponentiated
   # ones.
   note_sum_coding_mean = "mean",
@@ -485,10 +485,10 @@
   # A factor under another coding of contrasts, `contr.helmert()` or a matrix
   # of the user: the name of the factor, or of several (joined), then that of
   # the coding when it has one, code, as the fit keeps it.
-  note_contrasts_one = "%s: each row is a contrast of the coding set on this factor.",
-  note_contrasts_one_named = "%s: each row is a contrast of the coding set on this factor (%s).",
-  note_contrasts_many = "%s: each row is a contrast of the coding set on its factor.",
-  note_contrasts_many_named = "%s: each row is a contrast of the coding set on its factor (%s).",
+  note_contrasts_one = "%s: each coefficient is a contrast of the coding set on this factor.",
+  note_contrasts_one_named = "%s: each coefficient is a contrast of the coding set on this factor (%s).",
+  note_contrasts_many = "%s: each coefficient is a contrast of the coding set on its factor.",
+  note_contrasts_many_named = "%s: each coefficient is a contrast of the coding set on its factor (%s).",
   note_poly_degree_linear = "linear",
   note_poly_degree_quadratic = "quadratic",
   note_poly_degree_cubic = "cubic",
