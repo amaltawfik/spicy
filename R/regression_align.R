@@ -711,21 +711,40 @@ align_frames <- function(
   if (!any(is_ame)) {
     return(cl)
   }
-  keys <- unique(cl[
-    is_ame,
-    c("model_id", "factor_term", "estimate_type"),
-    drop = FALSE
-  ])
+  outcome <- cl[["outcome_level"]] %||% rep(NA_character_, nrow(cl))
+  keys <- unique(data.frame(
+    cl[c("model_id", "factor_term", "estimate_type")],
+    outcome = outcome
+  )[is_ame, ])
+  # The rows of a multinom fit are named after their outcome, "mid: gb".
+  prefix <- ifelse(is.na(outcome), "", paste0(outcome, ": "))
+  prefix[!startsWith(cl$term, prefix)] <- ""
+  bare <- function(x) substring(x, 1L + startsWith(x, prefix) * nchar(prefix))
+  name <- bare(cl$term)
+  level <- bare(as.character(cl$factor_level))
+  coded <- cl$estimate_type %in% "B" & !is.na(cl$factor_level)
   for (k in seq_len(nrow(keys))) {
     in_f <- cl$model_id == keys$model_id[[k]] &
       cl$factor_term %in% keys$factor_term[[k]]
-    b <- which(in_f & cl$estimate_type %in% "B" & !is.na(cl$factor_level))
-    a <- which(in_f & cl$estimate_type %in% keys$estimate_type[[k]])
+    # The coefficients of a polr fit are those of all its outcomes.
+    b <- which(in_f & coded & outcome %in% c(NA, keys$outcome[[k]]))
+    a <- which(
+      in_f &
+        cl$estimate_type %in% keys$estimate_type[[k]] &
+        outcome %in% keys$outcome[[k]]
+    )
     con <- a[!(cl$is_reference[a] %in% TRUE)]
-    for (i in a[!(cl$term[a] %in% cl$term[b])]) {
-      j <- b[cl$factor_level[b] %in% cl$factor_level[[i]]]
-      if (length(j) == 1L) {
-        cl$term[[i]] <- cl$term[[j]]
+    # The reference outcome of a multinom fit has no coefficient: its rows
+    # take the names of the other outcomes.
+    named <- if (length(b) > 0L) {
+      b
+    } else {
+      which(coded & cl$factor_term %in% keys$factor_term[[k]])
+    }
+    for (i in a[!(name[a] %in% name[named])]) {
+      own <- unique(name[named][level[named] %in% level[[i]]])
+      if (length(own) == 1L) {
+        cl$term[[i]] <- paste0(prefix[[i]], own)
       }
     }
     ref <- a[cl$is_reference[a] %in% TRUE]
