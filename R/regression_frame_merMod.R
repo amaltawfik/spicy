@@ -1729,12 +1729,17 @@ inform_lmertest_hint <- function() {
 # The residual term of the adjusted ICC of a glmer or glmmTMB fit (Nakagawa
 # et al. 2017): the distribution variance of its R^2 (.nakagawa_var_d()),
 # given for the binomial family and for the Poisson with a log link. NA for
-# the others.
+# the others, and when the table does not show the ICC: a Poisson refits the
+# null model for it.
 .merMod_link_distribution_variance <- function(fit) {
   fam <- if (inherits(fit, c("merMod", "glmmTMB"))) stats::family(fit)
   covered <- identical(fam$family, "binomial") ||
     (identical(fam$family, "poisson") && identical(fam$link, "log"))
-  if (covered) .nakagawa_var_d(fit) else NA_real_
+  if (covered && .fit_stat_shown("icc")) {
+    .nakagawa_var_d(fit, stat = "icc")
+  } else {
+    NA_real_
+  }
 }
 
 

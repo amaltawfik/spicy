@@ -336,12 +336,117 @@ test_that("a held variance parameter is refused for what it is", {
 
 # ---- The null models -------------------------------------------------------
 
+test_that("the R-squared of Nakagawa of a fit with `map`", {
+  gm_skip()
+  # The marginal and the conditional R-squared, then the ICC of a Poisson.
+  r2 <- function(fit) {
+    poisson <- stats::family(fit)$family == "poisson"
+    gl <- broom::glance(table_regression(
+      fit,
+      show_fit_stats = c("r2_marginal", "r2_conditional", if (poisson) "icc")
+    ))
+    c(gl$r.squared.marginal, gl$r.squared.conditional, if (poisson) gl$icc)
+  }
+  # From the estimated part of the predictor, the SD of the intercepts and
+  # the null model; `size` = Inf for a Poisson.
+  by_hand <- function(fit, null, size) {
+    held <- 3L %in% which(is.na(fit$modelInfo$map$beta))
+    lp <- stats::predict(fit, re.form = NA) - held * gm_d$o
+    s2 <- exp(2 * fit$fit$par[["theta"]])
+    lambda <- exp(
+      glmmTMB::fixef(null)$cond[[1L]] + exp(2 * null$fit$par[["theta"]]) / 2
+    )
+    f <- stats::var(lp)
+    d <- log1p(1 / lambda + 1 / size)
+    c(c(f, f + s2) / (f + s2 + d), s2 / (s2 + d))
+  }
+  null <- glmmTMB::glmmTMB(po ~ 1 + (1 | g), gm_d, family = stats::poisson())
+  held <- gm_held(po ~ x1 + x2 + (1 | g), family = stats::poisson())
+  tied <- gm_tied(po ~ x1 + x2 + (1 | g), family = stats::poisson())
+  for (fit in list(held, tied)) {
+    expect_no_warning(got <- r2(fit))
+    expect_equal(got, by_hand(fit, null, Inf), tolerance = 1e-5)
+  }
+  # The dispersion stays held in the null model, with a coefficient or alone.
+  null <- gm_size(nb ~ 1 + (1 | g))
+  both <- glmmTMB::glmmTMB(
+    nb ~ x1 + x2 + (1 | g),
+    gm_d,
+    family = glmmTMB::nbinom2(),
+    map = list(beta = factor(c(1, 2, NA)), betadisp = factor(NA)),
+    start = list(beta = c(0, 0, 0.3), betadisp = log(2))
+  )
+  for (fit in list(gm_size(nb ~ x1 + x2 + (1 | g)), both)) {
+    expect_no_warning(got <- r2(fit))
+    expect_equal(got[1:2], by_hand(fit, null, 2)[1:2], tolerance = 1e-5)
+    frame <- .nakagawa_r2(fit)
+    # The same null model from the data of the call.
+    local({
+      local_mocked_bindings(.nakagawa_null_on_frame = function(...) NULL)
+      expect_equal(.nakagawa_r2(fit), frame, tolerance = 1e-5)
+    })
+  }
+  # Without random effects, as the same model without `map`.
+  plain <- glmmTMB::glmmTMB(po ~ x1 + x2, gm_d, family = stats::poisson())
+  shown <- function(fit) table_regression(fit, output = "data.frame")$variable
+  for (fit in list(
+    gm_held(po ~ x1 + x2, family = stats::poisson()),
+    gm_tied(po ~ x1 + x2, family = stats::poisson())
+  )) {
+    expect_no_warning(rows <- shown(fit))
+    expect_true("r2_marginal" %in% rows)
+    expect_identical(rows, shown(plain))
+  }
+})
+
 # The LR test of the random intercept.
 gm_chi2 <- function(fit) {
   lrt <- as_regression_frame(fit, model_id = "M1")$info$random_effects$null_lrt
   testthat::expect_identical(lrt$df, 1L)
   lrt$chi2
 }
+
+test_that("a held coefficient is an offset", {
+  gm_skip()
+  stats_of <- function(fit) {
+    tokens <- c("r2_marginal", "r2_conditional", "aic", "icc")
+    n <- if (stats::family(fit)$family == "poisson") 4L else 3L
+    gl <- broom::glance(
+      table_regression(fit, show_fit_stats = tokens[seq_len(n)])
+    )
+    ame <- gm_ame(fit)
+    c(
+      r2m = gl$r.squared.marginal,
+      r2c = gl$r.squared.conditional,
+      aic = gl$AIC,
+      icc = if (n == 4L) gl$icc,
+      chi2 = gm_chi2(fit),
+      ame = ame$est[[1L]],
+      se = ame$se[[1L]]
+    )
+  }
+  held <- list(
+    gm_held(po ~ x1 + x2 + (1 | g), family = stats::poisson()),
+    gm_held(nb ~ x1 + x2 + (1 | g), family = glmmTMB::nbinom2())
+  )
+  twin <- list(
+    glmmTMB::glmmTMB(
+      po ~ x1 + offset(0.3 * x2) + (1 | g),
+      gm_d,
+      family = stats::poisson()
+    ),
+    glmmTMB::glmmTMB(
+      nb ~ x1 + offset(0.3 * x2) + (1 | g),
+      gm_d,
+      family = glmmTMB::nbinom2()
+    )
+  )
+  for (i in 1:2) {
+    want <- stats_of(twin[[i]])
+    expect_true(all(is.finite(want)))
+    expect_equal(stats_of(held[[i]]), want, tolerance = 1e-3)
+  }
+})
 
 test_that("the LR test of the random effects holds what `map` holds", {
   gm_skip()

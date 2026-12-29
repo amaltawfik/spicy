@@ -853,9 +853,56 @@ test_that("an R^2 left empty for want of a null is said once per table", {
       }
     )
     expect_length(msgs, 1L)
-    expect_match(msgs, "left empty for Model 1, Model 2:", fixed = TRUE)
-    expect_match(msgs, "could not be fitted", fixed = TRUE)
+    expect_match(
+      msgs,
+      paste(
+        "The R-squared of Nakagawa and the ICC are left empty",
+        "for Model 1, Model 2: the null model of a model could not be fitted."
+      ),
+      fixed = TRUE
+    )
   }
+  said <- function(...) {
+    w <- expect_warning(table_regression(...), class = "spicy_fallback")
+    strsplit(conditionMessage(w), "\n", fixed = TRUE)[[1L]]
+  }
+  # One model, then beside a model that has its values, whose table can show
+  # one of the two alone.
+  one <- said(m1)
+  expect_identical(
+    one[1L],
+    paste(
+      "The R-squared of Nakagawa and the ICC are left empty:",
+      "the null model of this model could not be fitted."
+    )
+  )
+  expect_match(one[2L], "gives the mean count that they need.", fixed = TRUE)
+  lmm <- lme4::lmer(NegPerChick ~ ArrivalTime + (1 | Nest), d)
+  one <- said(list(m1, lmm), show_fit_stats = c("nobs", "icc"))
+  expect_match(one[1L], "^The ICC is left empty for Model 1: the null model")
+  expect_match(one[2L], "mean count that the ICC needs.", fixed = TRUE)
+  one <- said(list(m1, lmm), show_fit_stats = c("nobs", "r2_marginal"))
+  expect_match(one[1L], "^The R-squared of Nakagawa is left empty for Model 1:")
+  expect_match(
+    one[2L],
+    "mean count that the R-squared of Nakagawa needs.",
+    fixed = TRUE
+  )
+  expect_no_warning(table_regression(m1, show_fit_stats = "nobs"))
+  # A model with a random slope has no ICC to leave empty.
+  slope <- glmmTMB::glmmTMB(
+    SiblingNegotiation ~ ArrivalTime + (0 + ArrivalTime | Nest),
+    d,
+    family = stats::poisson()
+  )
+  expect_match(
+    said(list(m1, slope))[1L],
+    paste(
+      "The R-squared of Nakagawa is left empty for Model 1, Model 2,",
+      "the ICC for Model 1: the null model of a model"
+    ),
+    fixed = TRUE
+  )
 })
 
 test_that("the null model falls back to the call when the frame fails", {

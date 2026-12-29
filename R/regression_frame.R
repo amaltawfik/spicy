@@ -1351,16 +1351,20 @@ validate_regression_frame <- function(frame) {
   )
 }
 
+# " for Model 1, Model 2", or nothing for a table of one model.
+.once_models <- function(names) {
+  if (is.null(names)) {
+    return("")
+  }
+  paste0(" for ", paste(unique(names), collapse = ", "))
+}
+
 # The text of a warning that table_regression() gives once per table
 # (`spicy_once`). `names`, the labels of the models it concerns, NULL for
 # a table of one model; `details`, the error of each of those models,
 # each distinct one said once with the models it came from.
 .once_message <- function(key, names = NULL, details = NULL) {
-  which_models <- if (is.null(names)) {
-    ""
-  } else {
-    paste0(" for ", paste(unique(names), collapse = ", "))
-  }
+  which_models <- .once_models(names)
   switch(
     key,
     null_lrt_failed = {
@@ -1382,16 +1386,45 @@ validate_regression_frame <- function(frame) {
       )
       c(head, stats::setNames(by_err, rep("x", length(by_err))))
     },
-    nakagawa_null_failed = c(
-      paste0(
-        "The R-squared of Nakagawa is left empty",
-        which_models,
-        ": the null model of ",
-        if (is.null(names)) "this model" else "a model",
-        " could not be fitted."
-      ),
-      "i" = "The null model gives the mean count that the R-squared needs."
-    ),
+    nakagawa_null_failed = {
+      # `details`: "r2" or "icc", the statistic of each entry of `names`.
+      what <- c(r2 = "the R-squared of Nakagawa", icc = "the ICC")
+      what <- what[names(what) %in% details]
+      of <- vapply(
+        names(what),
+        function(s) .once_models(names[details == s]),
+        character(1)
+      )
+      left <- if (length(unique(of)) == 1L) {
+        paste0(
+          paste(what, collapse = " and "),
+          if (length(what) == 1L) " is" else " are",
+          " left empty",
+          of[[1L]]
+        )
+      } else {
+        paste0(
+          what[[1L]],
+          " is left empty",
+          of[[1L]],
+          ", ",
+          what[[2L]],
+          of[[2L]]
+        )
+      }
+      c(
+        paste0(
+          sub("^t", "T", left),
+          ": the null model of ",
+          if (is.null(names)) "this model" else "a model",
+          " could not be fitted."
+        ),
+        "i" = sprintf(
+          "The null model gives the mean count that %s.",
+          if (length(what) == 1L) paste(what, "needs") else "they need"
+        )
+      )
+    },
     ame_on_frame = c(
       paste0(
         "The AME",
@@ -2121,12 +2154,26 @@ validate_regression_frame <- function(frame) {
   if (is.null(off) || !any(off != 0, na.rm = TRUE)) NULL else as.numeric(off)
 }
 
+# What the coefficients that `map` holds add to the linear predictor of a
+# glmmTMB fit, one value a fitted row, NULL without one: such a model is the
+# one with that sum as its offset.
+.glmmTMB_held_part <- function(fit) {
+  if (!inherits(fit, "glmmTMB") || is.null(fit$modelInfo$map$beta)) {
+    return(NULL)
+  }
+  b <- glmmTMB::fixef(fit)$cond
+  held <- !is.na(b) & is.na(.glmmTMB_coef_parameter(fit)[seq_along(b)])
+  X <- glmmTMB::getME(fit, "X")[, names(b)[held], drop = FALSE]
+  as.numeric(X %*% b[held])
+}
+
 # The fixed part of the linear predictor without the offset: sigma^2_f is
 # var(sum_h b_h x_hij) over the k fixed-effect predictors (Nakagawa et al.
 # 2017, eq. 2.6), and the offset has no coefficient. predict(re.form = NA)
 # adds the offset back, so it is subtracted, which keeps predict()'s
-# handling of the columns dropped as rank-deficient. NULL when the offset
-# does not have one value per row of `lp`.
+# handling of the columns dropped as rank-deficient. So is the part of the
+# coefficients held by `map`, an offset under another name. NULL when the
+# offset does not have one value per row of `lp`.
 .nakagawa_drop_offset <- function(lp, fit) {
   off <- .fit_cond_offset(fit)
   if (is.null(off)) {
@@ -2184,7 +2231,8 @@ validate_regression_frame <- function(frame) {
 #     (0.044 for y and 0.0005 for 10 y with gaussian("log")).
 #   * a weighted glmer() fit of a family with a scale: its sigma changes
 #     with the scale of the weights, its random variances with it.
-.nakagawa_var_d <- function(fit) {
+# `stat`: the statistic that needs it, "r2" or "icc", for the warning.
+.nakagawa_var_d <- function(fit, stat = "r2") {
   fam <- tryCatch(stats::family(fit), error = function(e) NULL)
   if (is.null(fam$family) || .nakagawa_dispersion_modelled(fit)) {
     return(NA_real_)
@@ -2255,9 +2303,10 @@ validate_regression_frame <- function(frame) {
   null <- .nakagawa_null_fit(fit)
   if (is.null(null)) {
     spicy_warn(
-      .once_message("nakagawa_null_failed"),
+      .once_message("nakagawa_null_failed", details = stat),
       class = "spicy_fallback",
-      spicy_once = "nakagawa_null_failed"
+      spicy_once = "nakagawa_null_failed",
+      spicy_detail = stat
     )
     return(NA_real_)
   }
@@ -2442,6 +2491,7 @@ validate_regression_frame <- function(frame) {
 .nakagawa_parts <- function(fit, pos = NULL) {
   fix_lp <- stats::predict(fit, re.form = NA, type = "link")
   fix_lp <- .nakagawa_drop_offset(fix_lp[!is.na(fix_lp)], fit)
+  fix_lp <- fix_lp - (.glmmTMB_held_part(fit) %||% 0)
   w <- .nakagawa_row_weights(fit, pos)
   re <- .re_mean_variances(fit, w)
   list(
@@ -2537,19 +2587,32 @@ validate_regression_frame <- function(frame) {
     suppressWarnings(suppressMessages({
       cl <- stats::update(fit, null_formula, offset = NULL, evaluate = FALSE)
       cl$formula <- null_formula
-      cl <- .own_family(cl, fit)
+      cl <- .null_call_map(.own_family(cl, fit), fit)
       .eval_null_call(cl, environment(stats::formula(fit)) %||% parent.frame())
     })),
     error = function(e) NULL
   )
 }
 
+# The call `cl` of the null model of a glmmTMB fit made with `map`, whose
+# conditional part is an intercept: the entry of the coefficients is left
+# out, and the other parameters are held as in the fit.
+.null_call_map <- function(cl, fit) {
+  if (inherits(fit, "glmmTMB") && !is.null(cl$map)) {
+    held <- .glmmTMB_null_held(fit, gone = "beta")
+    cl$map <- held$map
+    cl$start <- held$start
+  }
+  cl
+}
+
 # The call of a null model, evaluated as written and, when that fails,
 # without its `start`: starting values given for the coefficients of the
-# model have the wrong length for those of its null.
+# model have the wrong length for those of its null. With a `map`, they are
+# the values it holds (.null_call_map()).
 .eval_null_call <- function(cl, env) {
   force(env)
-  if (is.null(cl$start)) {
+  if (is.null(cl$start) || !is.null(cl$map)) {
     return(eval(cl, env))
   }
   tryCatch(eval(cl, env), error = function(e) {
@@ -2585,7 +2648,7 @@ validate_regression_frame <- function(frame) {
       cl$weights <- stats::model.weights(data)
       cl$offset <- NULL
       cl$subset <- NULL
-      cl <- .own_family(cl, fit)
+      cl <- .null_call_map(.own_family(cl, fit), fit)
       if (inherits(fit, "glmmTMB")) {
         on_frame <- function(f) {
           f[[length(f)]] <- .rhs_on_frame(f[[length(f)]], data)

@@ -4100,7 +4100,15 @@ table_regression <- function(
   for (key in names(once)) {
     held <- once[[key]]
     if (is.null(panel_req) && n_models == 1L) {
-      warning(held$cnd)
+      if (length(unique(held$details)) > 1L) {
+        # Two statistics of the model, in one warning.
+        spicy_warn(
+          .once_message(key, details = held$details),
+          class = "spicy_fallback"
+        )
+      } else {
+        warning(held$cnd)
+      }
     } else {
       # The key is bound now: a stacked table builds the text later.
       once_build <- local({
