@@ -1049,7 +1049,9 @@
 #' coefficient (`"poly(age, 2)1"`, `"age'"`). The reference level of a factor
 #' takes the name its coefficient would have: `c(sexFemale = "Women")`
 #' renames the row `Female (ref.)` to `Women (ref.)` when `Female` is the
-#' reference, the mark of `reference_label` kept.
+#' reference, the mark of `reference_label` kept. So does the row of a level
+#' whose coefficient has another name (`g1` under `contr.sum()`), which
+#' `labels` renames under either name, `g1` or `ga`.
 #'
 #' With several models, a name is looked up in the terms of all of them and
 #' lands on the rows where it exists. The headers of the subordinate blocks
@@ -1135,8 +1137,9 @@
 #' Under a sum-to-zero coding (`contr.sum()`), each coefficient compares a
 #' level with the mean of the levels and takes the row of that level. The AME
 #' and the survival differences share these rows and stay against the first
-#' level. The note says so and names the level without a coefficient. `keep`,
-#' `drop` and the `term` of `tidy()` go by the name of the coefficient, `g1`.
+#' level. The note says so and names the level without a coefficient. `keep`
+#' and `drop` go by the name of the coefficient, `g1`, which is also its
+#' `term` in `tidy()`; the AME of the level `a` have the term `ga`.
 #' Otherwise (`contr.helmert()`) each coefficient is a contrast on a row of its
 #' own, which the note says with the name of the coding. The AME and the
 #' survival differences are on the rows of the levels, against the first one.

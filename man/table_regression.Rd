@@ -2025,7 +2025,9 @@ column (\code{1}, \code{2}; rms's \code{age}, \verb{age'}, \verb{age''}) unless 
 coefficient (\code{"poly(age, 2)1"}, \code{"age'"}). The reference level of a factor
 takes the name its coefficient would have: \code{c(sexFemale = "Women")}
 renames the row \code{Female (ref.)} to \code{Women (ref.)} when \code{Female} is the
-reference, the mark of \code{reference_label} kept.
+reference, the mark of \code{reference_label} kept. So does the row of a level
+whose coefficient has another name (\code{g1} under \code{contr.sum()}), which
+\code{labels} renames under either name, \code{g1} or \code{ga}.
 
 With several models, a name is looked up in the terms of all of them and
 lands on the rows where it exists. The headers of the subordinate blocks
@@ -2114,8 +2116,9 @@ levels, and the AME and the survival differences take that reference.
 Under a sum-to-zero coding (\code{contr.sum()}), each coefficient compares a
 level with the mean of the levels and takes the row of that level. The AME
 and the survival differences share these rows and stay against the first
-level. The note says so and names the level without a coefficient. \code{keep},
-\code{drop} and the \code{term} of \code{tidy()} go by the name of the coefficient, \code{g1}.
+level. The note says so and names the level without a coefficient. \code{keep}
+and \code{drop} go by the name of the coefficient, \code{g1}, which is also its
+\code{term} in \code{tidy()}; the AME of the level \code{a} have the term \code{ga}.
 Otherwise (\code{contr.helmert()}) each coefficient is a contrast on a row of its
 own, which the note says with the name of the coding. The AME and the
 survival differences are on the rows of the levels, against the first one.

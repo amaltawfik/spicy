@@ -827,7 +827,8 @@ detect_factor_terms <- function(fit) {
       )
       next
     }
-    # First try treatment-contrast detection: at least one coef must
+    # Without a coding: a factor with a coefficient per level, or a fit whose
+    # contrasts are not found. By the names then: at least one coef must
     # follow the canonical `<var><level>` pattern.
     candidate_level_coefs <- paste0(var, lvls)
     is_treatment <- any(candidate_level_coefs %in% cf_names)
