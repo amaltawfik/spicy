@@ -596,6 +596,7 @@ as_regression_frame.fixest <- function(
     # excluded) -- drives the "Fixed effects" Yes/No disclosure block.
     fixef_intercept = .fixest_intercept_fixefs(fit),
     vcov_type = vt,
+    data_not_found = .fixest_factors_unread(fit),
     # fenegbin dispersion: theta is stored as a length-1 (named ".theta")
     # numeric on the fit; NA for non-negbin families. Mirrors the
     # extras$theta surfaced by as_regression_frame.negbin() (MASS path).
@@ -1132,6 +1133,17 @@ as_regression_frame.fixest <- function(
     )
   }
   if (is.data.frame(d)) d
+}
+
+
+# Are the data of a fixest fit gone while it has coefficients that are not
+# whole terms, those of a factor? Only the data tell its reference level.
+.fixest_factors_unread <- function(fit) {
+  terms <- c("(Intercept)", labels(stats::terms(fit)))
+  cf <- setdiff(names(stats::coef(fit)), terms)
+  # An i() term names its levels, a basis has none.
+  !all(grepl("::|\\b(poly|ns|bs)\\(", cf)) &&
+    is.null(.fixest_model_data(fit, "original"))
 }
 
 

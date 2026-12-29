@@ -873,7 +873,7 @@ test_that("an lme whose data are gone keeps its coefficients, without partial te
   w <- fallbacks(list(gone, ok, gone))
   expect_length(w, 1L)
   expect_match(w, "The data of Model 1, Model 3 cannot be found", fixed = TRUE)
-  expect_match(w, "reference rows of the factors", fixed = TRUE)
+  expect_match(w, "reference rows of the character variables", fixed = TRUE)
   # None when the data are found.
   expect_length(fallbacks(ok), 0L)
   # The note names the test of the class, though the cells are empty.

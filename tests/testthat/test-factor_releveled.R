@@ -686,7 +686,8 @@ test_that("a gls or an lme without `data` has the table of one with it", {
     y <- d$y + 1
     changed <- said_table(pair[[1L]], show_columns = with_ame)
     expect_true(any(grepl("cannot be found", changed$said, fixed = TRUE)))
-    expect_false("ga" %in% changed$rows$term)
+    # The fit holds the levels of the factor.
+    expect_true("ga" %in% changed$rows$term[changed$rows$is_reference])
     y <- d$y
   }
 })
@@ -734,3 +735,56 @@ test_that("each fit on imputed data keeps its levels", {
   after <- said_table(fits, show_columns = with_ame)
   expect_same_table(after, before, "imputed data")
 })
+
+test_that("a gls or an lme whose data are gone keeps its reference row", {
+  skip_unless("nlme")
+  whole <- releveled_data()
+  whole$s <- as.character(whole$g)
+  for (call in list(
+    quote(nlme::gls(y ~ x + VAR, data = d)),
+    quote(nlme::lme(
+      y ~ x + VAR,
+      random = ~ 1 | id,
+      data = d,
+      keep.data = FALSE
+    ))
+  )) {
+    d <- whole
+    of <- function(v) eval(do.call(substitute, list(call, list(VAR = v))))
+    fit <- of(quote(g))
+    wrapped <- of(quote(relevel(g, "b")))
+    character <- of(quote(s))
+    rows <- said_table(fit)$rows
+    expect_equal(rows$term[rows$is_reference], "ga")
+    d <- whole[1:50, ]
+    changed <- said_table(fit)
+    expect_equal(changed$rows, rows)
+    expect_true(any(grepl(
+      "reference rows of the character variables",
+      changed$said,
+      fixed = TRUE
+    )))
+    rows <- said_table(wrapped)$rows
+    expect_equal(rows$term[rows$is_reference], 'relevel(g, "b")b')
+    # A fit keeps no level of a character variable.
+    rows <- said_table(character)$rows
+    expect_true(all(c("sb", "sc") %in% rows$term))
+    expect_false(any(rows$is_reference))
+  }
+})
+
+test_that("a fixest fit whose data are gone says it has no reference row", {
+  skip_unless("fixest")
+  d <- releveled_data()
+  fit <- fixest::feols(y ~ x + g, data = d)
+  alone <- fixest::feols(y ~ x, data = d)
+  rows <- said_table(fit)$rows
+  expect_equal(rows$term[rows$is_reference], "ga")
+  d <- NULL
+  gone <- said_table(fit)
+  expect_equal(gone$rows$term, c("(Intercept)", "x", "gb", "gc"))
+  expect_length(gone$said, 1L)
+  expect_match(gone$said, "no reference row for the factors", fixed = TRUE)
+  expect_length(said_table(alone)$said, 0L)
+})
+

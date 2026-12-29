@@ -1577,12 +1577,13 @@ detect_factor_term_meta <- function(fit) {
       {
         d <- .nlme_get_data(fit)
         if (is.null(d)) {
-          return(NULL)
+          return(.nlme_factor_levels(fit))
         }
         tt <- stats::delete.response(stats::terms(fit))
         stats::.getXlevels(tt, stats::model.frame(tt, d))
       },
-      error = function(e) NULL
+      # `relevel(g, "b")` on data whose level "b" took another name.
+      error = function(e) .nlme_factor_levels(fit)
     ))
   }
   # Generic path (S4 merMod, others): reconstruct from terms + model frame.
@@ -1595,6 +1596,12 @@ detect_factor_term_meta <- function(fit) {
 }
 
 
+# The levels of the factors of an lme or gls, which it keeps with their
+# contrasts; not those of a character variable.
+.nlme_factor_levels <- function(fit) {
+  Filter(length, lapply(fit$contrasts, rownames))
+}
+
 # The levels of the categorical terms of a fit, read in the fit, which `d`,
 # the data found for it, may no longer have. A fixest fit, or an lme or gls
 # for a character variable, holds the names of its coefficients only: the
@@ -1606,7 +1613,7 @@ detect_factor_term_meta <- function(fit) {
   if (!inherits(fit, c("lme", "gls", "fixest"))) {
     return(.spicy_get_xlevels(fit))
   }
-  held <- Filter(length, lapply(fit$contrasts, rownames))
+  held <- .nlme_factor_levels(fit)
   cf <- fit$coefficients
   cf <- names(if (is.list(cf)) cf$fixed else cf)
   cf <- c(cf, fit[["collin.var"]])

@@ -4280,7 +4280,8 @@ table_regression <- function(
   # An lme or gls whose data cannot be found (fitted without `data`, or
   # that object no longer exists where the model was fitted, or no longer
   # holds the rows of the fit, .nlme_get_data()): what is
-  # computed from the data is left out, once per table.
+  # computed from the data is left out, once per table. So is the reference
+  # row of a factor for a fixest fit (.fixest_factors_unread()).
   no_data <- vapply(
     frames,
     function(fr) isTRUE(fr$info$extras$data_not_found),
@@ -4294,16 +4295,28 @@ table_regression <- function(
           "The data of %s cannot be found: the call has no `data`, or that object has changed or no longer exists where the model was fitted.",
           paste(it$names, collapse = ", ")
         ),
-        "i" = paste0(
-          "The table leaves out what is computed from the data: the ",
-          "reference rows of the factors, the conditional R\u00B2, the test of ",
-          "the random effects, the partial tests and the standardized ",
-          "coefficients."
-        ),
+        "i" = if (!all(it$fixest)) {
+          paste0(
+            "The table leaves out what is computed from the data: the ",
+            "reference rows of the character variables, the conditional ",
+            "R\u00B2, the test of the random effects, the partial tests and ",
+            "the standardized coefficients."
+          )
+        },
+        "i" = if (any(it$fixest)) {
+          "The table has no reference row for the factors of a `fixest` fit, which does not keep their levels."
+        },
         "i" = "Refit the model where its data exist."
       )
     }
-    items <- list(names = mod_labels[no_data])
+    items <- list(
+      names = mod_labels[no_data],
+      fixest = vapply(
+        frames[no_data],
+        function(fr) identical(fr$info$class, "fixest"),
+        logical(1)
+      )
+    )
     spicy_warn(
       msg(items),
       class = "spicy_fallback",
