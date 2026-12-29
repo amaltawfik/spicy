@@ -1039,6 +1039,12 @@ detect_factor_term_meta <- function(fit) {
   if (is.null(specs) && inherits(fit, "fixest")) {
     specs <- .fixest_own_contrasts(fit, .fixest_model_data(fit, "original"))
   }
+  # Nor does brms, whose data keep those set on a factor.
+  if (is.null(specs) && inherits(fit, "brmsfit")) {
+    # nocov start
+    specs <- Filter(length, lapply(fit$data, attr, "contrasts", exact = TRUE))
+    # nocov end
+  }
   # Under the names of `.spicy_get_xlevels()`, `my f` with its backticks.
   if (length(specs) > 0L && !is.null(names(specs))) {
     names(specs) <- .reg_tick_as_terms(names(specs), fit)
@@ -1672,7 +1678,15 @@ detect_factor_term_meta <- function(fit) {
     if (inherits(fit, "spicy_vglm")) {
       return(.vglm_ame_predict(.vglm_ame_envelope(fit), d))
     }
-    suppressWarnings(stats::predict(fit, newdata = d))
+    # nocov start
+    if (inherits(fit, "brmsfit")) {
+      return(brms::posterior_epred(fit, newdata = d))
+    }
+    if (inherits(fit, "stanreg")) {
+      return(rstanarm::posterior_epred(fit, newdata = d))
+    }
+    # nocov end (Stan fits are tested locally)
+    stats::predict(fit, newdata = d)
   }
   tryCatch(
     suppressWarnings(isTRUE(all.equal(at(fit1, d1), at(fit2, d2)))),

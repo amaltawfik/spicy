@@ -2068,13 +2068,7 @@ extract_ame_glm <- function(
   if (!identical(ame_type, "slope")) {
     return(character())
   }
-  tt <- tryCatch(
-    stats::delete.response(stats::terms(fit)),
-    error = function(e) NULL # nocov: the AME classes have terms
-  )
-  if (is.null(tt)) {
-    return(character()) # nocov
-  }
+  tt <- stats::delete.response(.spicy_get_terms(fit))
   calls <- as.list(attr(tt, "variables"))[-1L]
   vars <- Filter(
     function(v) !all(vapply(calls, .ame_smooth_in, logical(1), v = v)),
@@ -2184,10 +2178,7 @@ extract_ame_glm <- function(
     rows$term[.ame_number_rows(rows)],
     .ame_row_vars
   )))
-  tt <- tryCatch(
-    stats::delete.response(stats::terms(fit)),
-    error = function(e) NULL # nocov: the AME classes have terms
-  )
+  tt <- stats::delete.response(.spicy_get_terms(fit))
   written <- as.list(attr(tt, "variables"))[-1L]
   calls <- as.list(attr(tt, "predvars") %||% attr(tt, "variables"))[-1L]
   held <- vapply(calls, is.call, NA)
@@ -2263,7 +2254,8 @@ extract_ame_glm <- function(
   unmoved <- .ame_number_rows(rows) &
     rows$estimate %in% 0 &
     (rows$std.error %||% rows$se) %in% c(0, NA) &
-    !rows$term %in% gsub("`", "", labels(stats::terms(fit)))
+    !rows$term %in%
+      gsub("`", "", attr(.spicy_get_terms(fit), "term.labels"))
   if (inherits(fit, "fixest")) {
     calls <- lapply(.ame_formulas(fit), function(f) {
       as.list(attr(stats::terms(f), "variables"))[-1L]

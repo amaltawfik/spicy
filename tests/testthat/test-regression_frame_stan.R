@@ -1015,3 +1015,74 @@ test_that("lm() and brms share the row of a transformed term", {
   expect_false("IwtE2" %in% trimws(wide$variable))
   expect_true("IwtE2" %in% broom::tidy(tab)$term)
 })
+
+# A factor whose coefficients are measured against its second level.
+.base2_data <- function() {
+  set.seed(8)
+  d <- data.frame(g = factor(rep(c("a", "b", "c"), 40)), x = stats::rnorm(120))
+  d$y <- c(0, 1, 2.5)[d$g] + d$x / 3 + stats::rnorm(120)
+  stats::contrasts(d$g) <- stats::contr.treatment(3, base = 2)
+  d
+}
+
+test_that("the AME of a Stan fit take the reference of its coefficients", {
+  skip_on_cran()
+  .skip_unless_local_stan()
+  skip_if_not_installed("posterior")
+  skip_if_not_installed("marginaleffects")
+  fits <- list(
+    brms = function() {
+      .stan_cached_fit("brms_base2", .STAN_CACHE_PKGS_BRMS, function() {
+        brms::brm(
+          y ~ g + x,
+          data = .base2_data(),
+          chains = 1,
+          iter = 600,
+          seed = 8,
+          refresh = 0,
+          silent = 2,
+          backend = "rstan"
+        )
+      })
+    },
+    rstanarm = function() {
+      .stan_cached_fit("rstanarm_base2", .STAN_CACHE_PKGS_RSTANARM, function() {
+        rstanarm::stan_glm(
+          y ~ g + x,
+          data = .base2_data(),
+          chains = 1,
+          iter = 600,
+          seed = 8,
+          refresh = 0
+        )
+      })
+    }
+  )
+  for (pkg in names(fits)) {
+    if (!requireNamespace(pkg, quietly = TRUE)) {
+      next
+    }
+    # One chain of 600 draws may raise the note on its diagnostics.
+    long <- withCallingHandlers(
+      as.data.frame(table_regression(
+        fits[[pkg]](),
+        show_columns = c("b", "ame"),
+        output = "long"
+      )),
+      spicy_bayes_diagnostics = function(w) invokeRestart("muffleWarning")
+    )
+    rows <- function(type) {
+      x <- long[long$estimate_type == type & long$factor_term %in% "g", ]
+      x[order(x$factor_level), ]
+    }
+    b <- rows("B")
+    ame <- rows("ame")
+    expect_equal(ame$factor_level, c("a", "b", "c"), info = pkg)
+    expect_equal(ame$is_reference, c(FALSE, TRUE, FALSE), info = pkg)
+    expect_equal(b$is_reference, ame$is_reference, info = pkg)
+    # In a linear model without interaction, the AME is the coefficient.
+    expect_equal(ame$estimate, b$estimate, tolerance = 1e-6, info = pkg)
+    expect_lt(ame$estimate[1L], 0)
+    expect_gt(ame$estimate[3L], 0)
+  }
+})
