@@ -949,3 +949,27 @@ test_that("the AME of an lmrob, mmrm or glmmTMB of a factor are its codes'", {
     )
   }
 })
+
+test_that("a fit without its model frame is refused on data that changed", {
+  skip_on_cran()
+  whole <- transform(mtcars, heavy = wt > 3)
+  d <- whole
+  fits <- list(
+    lm(mpg ~ hp + offset(wt), data = d, model = FALSE),
+    glm(am ~ hp, family = binomial, data = d, model = FALSE),
+    glm(am ~ hp, family = binomial, data = d, model = FALSE, y = FALSE),
+    glm(heavy ~ hp, family = binomial, data = d, model = FALSE)
+  )
+  refused <- "has no model frame, and its data `d` are no longer those"
+  for (fit in fits) {
+    d <- whole
+    expect_s3_class(table_regression(fit), "spicy_table")
+    d <- transform(whole, hp = rev(hp))
+    expect_error(table_regression(fit), refused, class = "spicy_error")
+    d <- whole[1:20, ]
+    expect_error(table_regression(fit), refused, class = "spicy_error")
+  }
+  # The response changed.
+  d <- transform(whole, mpg = rev(mpg))
+  expect_error(table_regression(fits[[1L]]), refused, class = "spicy_error")
+})

@@ -157,8 +157,9 @@ as_regression_frame.glm <- function(fit, ...) {
 }
 
 # A fit without its model frame (`lm(..., model = FALSE)`) rebuilds it
-# from the data its call names: data that no longer exists is refused
-# here, with what to do, instead of the base error of model.frame().
+# from the data its call names: data that no longer exists, or that no
+# longer gives the fit back, is refused here, with what to do, instead of
+# the base error of model.frame().
 .require_lm_model_frame <- function(fit, call = rlang::caller_env()) {
   if (!is.null(fit$model)) {
     return(invisible(NULL))
@@ -170,18 +171,22 @@ as_regression_frame.glm <- function(fit, ...) {
     },
     error = function(e) conditionMessage(e)
   )
-  if (isTRUE(ok)) {
+  if (isTRUE(ok) && .lm_frame_gives_fit(fit)) {
     return(invisible(NULL))
   }
   data_name <- .call_data_text(stats::getCall(fit))
   spicy_abort(
     c(
       sprintf(
-        "The `%s` model has no model frame, and its data `%s` cannot be read.",
+        if (isTRUE(ok)) {
+          "The `%s` model has no model frame, and its data `%s` are no longer those it was fitted on."
+        } else {
+          "The `%s` model has no model frame, and its data `%s` cannot be read."
+        },
         class(fit)[1L],
         data_name
       ),
-      "x" = ok,
+      "x" = if (!isTRUE(ok)) ok,
       "i" = paste0(
         "Refit it with its model frame (`model = TRUE`, the default), or ",
         "keep its data where the model was fitted."
@@ -189,6 +194,37 @@ as_regression_frame.glm <- function(fit, ...) {
     ),
     class = "spicy_invalid_data",
     call = call
+  )
+}
+
+
+# Does the model frame an lm or a glm rebuilds hold the response and the
+# predictors of the fit?
+.lm_frame_gives_fit <- function(fit) {
+  same <- function(a, b) {
+    isTRUE(all.equal(
+      as.numeric(a),
+      as.numeric(b),
+      tolerance = 1e-6
+    ))
+  }
+  tryCatch(
+    {
+      mf <- stats::model.frame(fit)
+      b <- stats::coef(fit)
+      b <- b[!is.na(b)]
+      eta <- stats::model.matrix(fit)[, names(b), drop = FALSE] %*% b
+      eta <- eta + (stats::model.offset(mf) %||% 0)
+      y <- stats::model.response(mf)
+      held <- if (inherits(fit, "glm")) {
+        fit$y %||% y
+      } else {
+        fit$fitted.values + fit$residuals
+      }
+      same(eta, fit$linear.predictors %||% fit$fitted.values) &&
+        (!is.numeric(y) || is.matrix(y) || same(y, held))
+    },
+    error = function(e) TRUE
   )
 }
 
