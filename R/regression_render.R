@@ -2827,7 +2827,11 @@ format_term_label <- function(
     return(labels)
   }
   f <- ca$factor_term
-  whole <- ca$term %in% keys$key & startsWith(ca$factor_level, f)
+  # The contrast "g1" reads by its name; a level may be named so too.
+  whole <- ca$term %in%
+    keys$key[!keys$of_coef] &
+    ca$factor_level == .reg_coef_terms(ca, keys)
+  whole <- whole %in% TRUE
   text <- .reg_untick(ca$factor_level)
   level <- f %in% f[whole] & !whole
   text[level] <- paste0(.reg_untick(f), .reg_level_sep(), text)[level]

@@ -685,7 +685,9 @@ as_regression_frame.Glm <- function(
   .rms_design_specs(fit)
 }
 
-# The coding whose rows are those of the columns "g=1", "g=2" of `fit$x`.
+# The coding whose rows are those of the columns "g=1", "g=2" of `fit$x`. On
+# two levels, those of `contr.sum` and `contr.helmert` are the same, of
+# opposite signs: the option in force goes first.
 .rms_design_specs <- function(fit) {
   D <- fit$Design
   vars <- D$name[D$assume %in% "category"]
@@ -693,7 +695,9 @@ as_regression_frame.Glm <- function(
     return(NULL)
   }
   rows <- function(m) sort(unique(apply(unname(m), 1L, paste, collapse = " ")))
-  for (coding in c("contr.treatment", "contr.sum", "contr.helmert")) {
+  now <- getOption("contrasts")[[1L]]
+  known <- c("contr.treatment", "contr.sum", "contr.helmert")
+  for (coding in union(intersect(now, known), known)) {
     same <- vapply(
       vars,
       function(v) {

@@ -875,7 +875,10 @@ test_that("the rows of an interaction and of a component follow the coding", {
     stats::lm(y ~ g, d, contrasts = helmert),
     factor_layout = "flat"
   ))
-  expect_equal(anyDuplicated(got), 0L)
+  expect_equal(
+    grep("g", got, value = TRUE),
+    c("g1", "g2", "g: 0 (ref.)", "g: 1", "g: 2")
+  )
   skip_if_not_installed("pscl")
   zero <- function(m) {
     stats::contrasts(d$g) <- m
@@ -969,6 +972,18 @@ test_that("the rows of a sum-coded rms fit are those of its lm or glm", {
   expect_equal(cn_rows(ols)$factor_level, c("0", "1"))
   ols$x[1, 1] <- 7
   expect_null(.rms_contrast_specs(ols))
+  # On two levels that of `contr.sum()` is that of `contr.helmert()` with the
+  # other sign: the option says which.
+  two <- cn_data()
+  two$g <- factor(as.integer(two$k == 2))
+  for (coding in c("contr.helmert", "contr.sum")) {
+    withr::local_options(contrasts = c(coding, "contr.poly"))
+    fit <- rms::ols(y ~ g + age, two, x = TRUE, y = TRUE)
+    with_data <- cn_rows(fit)
+    fit$call$data <- quote(no_such_data)
+    expect_equal(.rms_contrast_specs(fit)$g, coding)
+    expect_equal(cn_rows(fit)$factor_level, with_data$factor_level)
+  }
 })
 
 test_that("a sum-coded cph has the survival differences of its coxph", {
@@ -1184,6 +1199,24 @@ test_that("a feols fit has the rows of its lm under every coding", {
   )
   want <- cn_effects(stats::lm(y ~ s + age, d), variable = "s")
   expect_same_effects(got, want)
+})
+
+test_that("a level named by an empty string keeps its row and its AME", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  d <- cn_data()
+  levels(d$g) <- c("a", "", "c")
+  coded <- twin <- d
+  stats::contrasts(coded$g) <- stats::contr.treatment(3, base = 2)
+  twin$g <- stats::relevel(d$g, "")
+  fit <- stats::lm(y ~ g + age, coded)
+  expect_same_effects(cn_effects(fit), cn_effects(stats::lm(y ~ g + age, twin)))
+  got <- cn_rows(fit)
+  expect_equal(got$factor_level[got$is_reference], "")
+  # Not the reference, its coefficient "g" is a row of the block all the same.
+  got <- cn_rows(stats::lm(y ~ g + age, d))
+  expect_equal(got$factor_level, c("a", "", "c"))
+  expect_equal(got$estimate[2L], stats::coef(stats::lm(y ~ g + age, d))[["g"]])
 })
 
 test_that("pooled fits keep the reference apart from the coefficient it names", {

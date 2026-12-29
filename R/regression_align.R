@@ -142,7 +142,8 @@
 #                            term); derived term == "(Intercept)"
 #                            otherwise
 #        is_singular      <- derived: term %in% info$extras$singular_terms
-#        factor_term      <- NA when parent_var == term, else parent_var
+#        factor_term      <- NA when parent_var == term, unless the level
+#                            is named "", else parent_var
 #        factor_level     <- NA when label      == term, else label
 #        test_type        <- coefs$test_type (preserved per row)
 #        model_id         <- model_ids[i]   (injected)
@@ -295,8 +296,9 @@ align_frames <- function(
           cf$term == "(Intercept)"
         },
         is_reference = cf$is_ref,
+        # A level named "" is a row "g" of the block of `g`.
         factor_term = ifelse(
-          cf$parent_var == cf$term,
+          cf$parent_var == cf$term & !cf$label %in% "",
           NA_character_,
           cf$parent_var
         ),
