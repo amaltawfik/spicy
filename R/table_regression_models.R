@@ -1439,15 +1439,16 @@
     "icc (binomial or Poisson family), r2_marginal, r2_conditional, aic, bic"
   ),
   glmmTMB = paste(
-    "nobs, n_groups, theta (NB2 family, no dispersion formula),",
+    "nobs, n_groups (with a random effect),",
+    "theta (NB2 family, no dispersion formula),",
     "delta (NB1 family, no dispersion formula),",
     "phi (beta family, no dispersion formula),",
-    "icc (Gaussian, binomial or Poisson family, no zero-inflation or",
-    "dispersion formula),",
-    "r2_marginal (no ordinal or beta family, zero-inflation or dispersion",
-    "formula),",
-    "r2_conditional (no ordinal, beta or truncated family, zero-inflation",
-    "or dispersion formula), aic, bic"
+    "icc (with a random effect, Gaussian, binomial or Poisson family, no",
+    "zero-inflation or dispersion formula),",
+    "r2_marginal (with a random effect, no ordinal or beta family,",
+    "zero-inflation or dispersion formula),",
+    "r2_conditional (with a random effect, no ordinal, beta or truncated",
+    "family, zero-inflation or dispersion formula), aic, bic"
   ),
   lme = "nobs, n_groups, icc, r2_marginal, r2_conditional, aic, bic",
   gls = "nobs, aic",
@@ -1572,12 +1573,12 @@
     "alpha (NB2 family, no dispersion formula),",
     "delta (NB1 family, no dispersion formula),",
     "phi (beta family, no dispersion formula),",
-    "r2_marginal (no ordinal or beta family, zero-inflation or dispersion",
-    "formula),",
-    "r2_conditional (no ordinal, beta or truncated family, zero-inflation",
-    "or dispersion formula),",
-    "n_groups, icc (Gaussian, binomial or Poisson family, no",
+    "r2_marginal (with a random effect, no ordinal or beta family,",
     "zero-inflation or dispersion formula),",
+    "r2_conditional (with a random effect, no ordinal, beta or truncated",
+    "family, zero-inflation or dispersion formula),",
+    "n_groups (with a random effect), icc (with a random effect, Gaussian,",
+    "binomial or Poisson family, no zero-inflation or dispersion formula),",
     "sigma (Gaussian, Gamma, Poisson, binomial or Tweedie family, no",
     "dispersion formula), aic, aicc, bic,",
     "deviance (no ordinal, truncated or beta family), log_lik"
@@ -1794,22 +1795,24 @@
   ) {
     is.finite(.glmmTMB_dispersion_stats(fit, stats::family(fit))$sigma)
   },
-  "Gaussian, binomial or Poisson family, no zero-inflation or dispersion formula" = function(
+  "with a random effect" = function(fit) !.no_random_effect(fit),
+  "with a random effect, Gaussian, binomial or Poisson family, no zero-inflation or dispersion formula" = function(
     fit
   ) {
     fam <- stats::family(fit)
-    !.has_zero_inflation(fit) &&
+    !.no_random_effect(fit) &&
+      !.has_zero_inflation(fit) &&
       (is.finite(.merMod_link_distribution_variance(fit)) ||
         (identical(fam$family, "gaussian") &&
           identical(fam$link, "identity") &&
           .glmmTMB_constant_dispersion(fit)))
   },
-  "no ordinal or beta family, zero-inflation or dispersion formula" = function(
+  "with a random effect, no ordinal or beta family, zero-inflation or dispersion formula" = function(
     fit
   ) {
     !.glmmTMB_is_ordinal(fit) && is.finite(.nakagawa_r2(fit)$marginal)
   },
-  "no ordinal, beta or truncated family, zero-inflation or dispersion formula" = function(
+  "with a random effect, no ordinal, beta or truncated family, zero-inflation or dispersion formula" = function(
     fit
   ) {
     !.glmmTMB_is_ordinal(fit) && is.finite(.nakagawa_r2(fit)$conditional)

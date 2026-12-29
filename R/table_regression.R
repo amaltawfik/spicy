@@ -6572,6 +6572,13 @@ table_regression <- function(
       "Victoria-Feser instead: `\"r2_robust\"` and `\"adj_r2_robust\"`."
     ))
   }
+  # A glmmTMB fit without a random effect among the mixed models.
+  no_random <- if (all(vapply(models, .no_random_effect, NA))) {
+    sprintf(
+      "`\"%s\"` is computed for a model with a random effect, and no model in the table has one.",
+      tk
+    )
+  }
   switch(
     tk,
     log_lik = paste0(
@@ -6646,6 +6653,8 @@ table_regression <- function(
         "`\"icc\"` is computed for the mixed models of lme4, glmmTMB and ",
         "nlme, and for a panel model with one random effect."
       )
+    } else if (!any_of("plm")) {
+      no_random
     },
     r2_marginal = ,
     r2_conditional = if (!any_of(mixed)) {
@@ -6653,6 +6662,8 @@ table_regression <- function(
         "`\"%s\"` is computed for the mixed models of lme4, glmmTMB and nlme.",
         tk
       )
+    } else {
+      no_random
     },
     n_groups = if (
       !any_of(c(mixed, "clmm", "geeglm", "fixest", "mmrm", "plm"))

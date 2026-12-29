@@ -1927,3 +1927,45 @@ test_that("a zero-inflated Gaussian glmmTMB fit has no ICC and no R-squared", {
     class = "spicy_invalid_input"
   )
 })
+
+test_that("a glmmTMB fit without a random effect has no R-squared of Nakagawa", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  owls <- glmmTMB::Owls
+  bare <- glmmTMB::glmmTMB(
+    SiblingNegotiation ~ FoodTreatment,
+    data = owls,
+    family = poisson
+  )
+  re <- glmmTMB::glmmTMB(
+    SiblingNegotiation ~ FoodTreatment + (1 | Nest),
+    data = owls,
+    family = poisson
+  )
+  stats_of <- function(...) {
+    tab <- table_regression(..., output = "data.frame")
+    tab[tab$.row_role == "fit_stat", ]
+  }
+  r2 <- c("r2_marginal", "r2_conditional")
+  expect_false(any(c(r2, "icc") %in% stats_of(bare)$variable))
+  expect_true(all(c(r2, "icc") %in% stats_of(re)$variable))
+  # Beside a mixed model, its cells are empty.
+  both <- stats_of(list(bare, re))
+  both <- both[both$variable %in% r2, ]
+  expect_equal(nrow(both), 2L)
+  expect_true(all(is.na(both[["Model 1: B"]])))
+  expect_true(all(is.finite(both[["Model 2: B"]])))
+  # The registry offers what the table shows, and the refusal says why.
+  for (tk in c(r2, "icc", "n_groups")) {
+    expect_false(.reg_offers(bare, tk), info = tk)
+    expect_true(.reg_offers(re, tk), info = tk)
+  }
+  for (tk in c(r2, "icc")) {
+    expect_error(
+      table_regression(bare, show_fit_stats = c("nobs", tk)),
+      "is computed for a model with a random effect",
+      fixed = TRUE,
+      class = "spicy_invalid_input"
+    )
+  }
+})

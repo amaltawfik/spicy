@@ -452,7 +452,8 @@
 #'     grouping factors there is no single ICC, and the note says so.
 #'   \item `"r2_marginal"`, `"r2_conditional"`: the R-squared of Nakagawa &
 #'     Schielzeth (2013), the variance explained by the fixed effects
-#'     alone and by the fixed and random effects together. The total is
+#'     alone and by the fixed and random effects together. A [glmmTMB::glmmTMB()]
+#'     fit without a random effect has neither. The total is
 #'     the sum of three variances (Nakagawa, Johnson & Schielzeth 2017):
 #'     \itemize{
 #'       \item that of the fixed effects, \eqn{X\beta}{X b}, without the

@@ -1983,6 +1983,9 @@ validate_regression_frame <- function(frame) {
 # model, a second each on sound data and minutes on a glmmTMB Tweedie fit
 # whose variance collapses.
 #
+# A glmmTMB fit without a random effect has none: the two R^2, those of a
+# mixed model, would be one number.
+#
 # `pos`: the rows of positive prior weight (.positive_weight_rows()), NULL
 # when no weight is 0. The variances then run over these rows only, so
 # that the R^2 is that of the fit without the rows of weight 0
@@ -1990,6 +1993,9 @@ validate_regression_frame <- function(frame) {
 .nakagawa_r2 <- function(fit, pos = NULL) {
   if (.nakagawa_needs_positive_refit(fit, pos)) {
     return(.nakagawa_r2_positive_refit(fit, pos))
+  }
+  if (inherits(fit, "glmmTMB") && .no_random_effect(fit)) {
+    return(.nakagawa_na())
   }
   v <- tryCatch(.nakagawa_components(fit, pos), error = function(e) NULL)
   total <- if (is.null(v)) NA_real_ else v$var_f + v$var_g + v$var_o + v$var_d
@@ -2000,6 +2006,16 @@ validate_regression_frame <- function(frame) {
     marginal = v$var_f / total,
     conditional = (v$var_f + v$var_g) / total
   )
+}
+
+# A glmmTMB fit whose conditional part has no random effect, which lme4 and
+# nlme refuse to fit, or a fit of another class.
+.no_random_effect <- function(fit) {
+  if (inherits(fit, "glmmTMB")) {
+    length(fit$modelInfo$reTrms$cond$flist) == 0L
+  } else {
+    !inherits(fit, c("merMod", "lme"))
+  }
 }
 
 .nakagawa_na <- function() list(marginal = NA_real_, conditional = NA_real_)

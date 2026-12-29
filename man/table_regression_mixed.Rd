@@ -296,7 +296,7 @@ ordinal family.}
 \itemize{
 \item \code{lmerMod}, \code{lme}: \code{"nobs"}, \code{"n_groups"}, \code{"icc"}, \code{"r2_marginal"}, \code{"r2_conditional"}, \code{"aic"}, \code{"bic"}.
 \item \code{glmerMod}: \code{"nobs"}, \code{"n_groups"}, \code{"theta"} (negative binomial), \code{"icc"} (binomial or Poisson family), \code{"r2_marginal"}, \code{"r2_conditional"}, \code{"aic"}, \code{"bic"}.
-\item \code{glmmTMB}: \code{"nobs"}, \code{"n_groups"}, \code{"theta"} (NB2 family, no dispersion formula), \code{"delta"} (NB1 family, no dispersion formula), \code{"phi"} (beta family, no dispersion formula), \code{"icc"} (Gaussian, binomial or Poisson family, no zero-inflation or dispersion formula), \code{"r2_marginal"} (no ordinal or beta family, zero-inflation or dispersion formula), \code{"r2_conditional"} (no ordinal, beta or truncated family, zero-inflation or dispersion formula), \code{"aic"}, \code{"bic"}.
+\item \code{glmmTMB}: \code{"nobs"}, \code{"n_groups"} (with a random effect), \code{"theta"} (NB2 family, no dispersion formula), \code{"delta"} (NB1 family, no dispersion formula), \code{"phi"} (beta family, no dispersion formula), \code{"icc"} (with a random effect, Gaussian, binomial or Poisson family, no zero-inflation or dispersion formula), \code{"r2_marginal"} (with a random effect, no ordinal or beta family, zero-inflation or dispersion formula), \code{"r2_conditional"} (with a random effect, no ordinal, beta or truncated family, zero-inflation or dispersion formula), \code{"aic"}, \code{"bic"}.
 \item \code{gls}: \code{"nobs"}, \code{"aic"}.
 \item \code{mmrm}: \code{"nobs"}, \code{"n_groups"}, \code{"aic"}, \code{"bic"}.
 }
@@ -570,7 +570,8 @@ no ICC: its cell is empty. With several
 grouping factors there is no single ICC, and the note says so.
 \item \code{"r2_marginal"}, \code{"r2_conditional"}: the R-squared of Nakagawa &
 Schielzeth (2013), the variance explained by the fixed effects
-alone and by the fixed and random effects together. The total is
+alone and by the fixed and random effects together. A \code{\link[glmmTMB:glmmTMB]{glmmTMB::glmmTMB()}}
+fit without a random effect has neither. The total is
 the sum of three variances (Nakagawa, Johnson & Schielzeth 2017):
 \itemize{
 \item that of the fixed effects, \eqn{X\beta}{X b}, without the

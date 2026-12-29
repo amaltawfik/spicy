@@ -37,7 +37,7 @@ harmless.
 | survey: `svyglm` | `nobs, weighted_nobs, aic` | ✅ EXCLUDED from `any_glm` (2026-08, survey P2): no likelihood, so no pseudo-R²; the `aic` is the design-based AIC of Lumley & Scott (2015), read by name from survey's three-element `extractAIC`. `eff_p` opt-in. |
 | survey: `svyolr` | `nobs, weighted_nobs` | ✅ no likelihood at all: AIC / BIC / logLik / deviance are NA in the frame, so an explicit token cannot republish them |
 | survey: `svycoxph` | `nobs, weighted_nobs, n_events` | ✅ EXCLUDED from `any_coxph`; concordance in the footer; `deviance()` is a sign-flipped LRT on one engine and 0 on the other |
-| mixed: `lmer`/`glmer`, `glmmTMB`, `lme` | `nobs, r2_marginal, r2_conditional, AIC, BIC` | ✅ Nakagawa R² |
+| mixed: `lmer`/`glmer`, `glmmTMB`, `lme` | `nobs, r2_marginal, r2_conditional, AIC, BIC` | ✅ Nakagawa R²; none for a `glmmTMB` without a random effect in its conditional part, as in 0.14.1 (marginal and conditional would be one number) |
 | mixed, ICC row | `icc` in the default, after `n_groups` | one random intercept; `lmer`, `lme` and Gaussian `glmmTMB`, and since 0.15 the same families for `glmmTMB` as for `glmer`: binomial (logit, probit, cloglog) and Poisson log, on the link scale (`.nakagawa_var_d()`). None for the other families, a zero-inflated fit, a random slope (a lone `(0 + x | g)` included), a dispersion formula, the ordinal family; several grouping factors: none, and the note says why |
 | ordinal: `polr`, `clm` | `nobs, pseudo_r2_mcfadden, aic` | ✅ McFadden = Stata `ologit`; Nagelkerke (SPSS PLUM) opt-in since 2026-11-14; closed-form null LL |
 | `multinom`, `rms::lrm` (binary and ordinal) | `nobs, pseudo_r2_mcfadden, aic` | ✅ 2026-11-14; n of Nagelkerke = sum of the weights |
