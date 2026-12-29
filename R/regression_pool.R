@@ -297,7 +297,8 @@
 }
 
 # The rows of the frames of the fits, those of one key in each frame, in the
-# order of the first; a row absent from some data sets, or a reference that
+# order of the first (the label tells the reference level "1" from the
+# coefficient "g1" of another level); a row absent from some data sets, or a reference that
 # changes, stops the table. `mice::pool()` averages the coefficients that
 # are left, or those read against another reference, without a word.
 .mi_match_rows <- function(frames) {
@@ -307,6 +308,7 @@
       co$estimate_type,
       co$parent_var,
       co$term,
+      co$label,
       co$outcome_level %||% "",
       sep = "\r"
     )

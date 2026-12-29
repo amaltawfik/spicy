@@ -1156,3 +1156,28 @@ test_that("a feols fit has the rows of its lm under every coding", {
   expect_same_effects(got, want)
 })
 
+test_that("pooled fits keep the reference apart from the coefficient it names", {
+  skip_on_cran()
+  skip_if_not_installed("mice")
+  skip_if_not_installed("marginaleffects")
+  d <- cn_data()
+  d$age[1:9] <- NA
+  pooled <- function(d) {
+    imp <- mice::mice(
+      d[c("y", "g", "age")],
+      m = 2,
+      maxit = 1,
+      printFlag = FALSE,
+      seed = 1
+    )
+    cn_effects(with(imp, stats::lm(y ~ g + age)), c("B", "ame"))
+  }
+  coded <- twin <- d
+  # The coefficient of the level "0" is named "g1", as the reference "1" is.
+  stats::contrasts(coded$g) <- stats::contr.treatment(3, base = 2)
+  twin$g <- stats::relevel(twin$g, "1")
+  got <- pooled(coded)
+  expect_equal(got$factor_level, rep(c("0", "1", "2"), 2L))
+  expect_equal(got$is_reference, rep(c(FALSE, TRUE, FALSE), 2L))
+  expect_same_effects(got, pooled(twin))
+})
