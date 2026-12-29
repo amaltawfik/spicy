@@ -2769,7 +2769,8 @@ format_term_label <- function(
   name <- substring(term, nchar(pre) + 1L)
   if (!startsWith(term, pre)) {
     # A contrast named by its whole coefficient (.spicy_factor_codings()).
-    return(if (startsWith(lvl, block)) .reg_untick(lvl) else lvl)
+    whole <- startsWith(lvl, block) %in% TRUE
+    return(if (whole) .reg_untick(lvl) else lvl)
   }
   if (!grouped || lvl == name) {
     return(.reg_untick(name))
