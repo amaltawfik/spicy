@@ -221,7 +221,7 @@
   label_error_lambda = "inverse du ratio de Mills",
   label_equation_selection = "s\u00E9lection",
   label_equation_outcome = "r\u00E9sultat",
-  label_block_alternative_invariant = "Invariant entre alternatives",
+  label_block_alternative_invariant = "Toutes les alternatives",
   label_block_header = "%s\u00A0:",
   label_interaction_sep = " \u00D7 ",
   label_ref_annotation = "%s [r\u00E9f.\u00A0: %s]",

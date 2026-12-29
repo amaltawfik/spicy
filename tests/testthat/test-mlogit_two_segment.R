@@ -30,7 +30,7 @@ test_that("two segments: generic block first, then per-alternative sections", {
   v <- trimws(df$Variable)
   # Section headers present, in order: generic block leads.
   idx <- vapply(
-    c("Alternative-invariant:", "boat:", "charter:", "pier:"),
+    c("All alternatives:", "boat:", "charter:", "pier:"),
     function(h) which(v == h)[1L],
     integer(1)
   )
@@ -38,7 +38,7 @@ test_that("two segments: generic block first, then per-alternative sections", {
   expect_true(all(diff(idx) > 0))
   # Bare row labels inside sections; generic rows sit under the
   # leading block.
-  expect_lt(idx["Alternative-invariant:"], which(v == "price"))
+  expect_lt(idx["All alternatives:"], which(v == "price"))
   expect_identical(sum(v == "(Intercept)"), 3L)
   expect_identical(sum(v == "income_k"), 3L)
   # No predictor-grouped prefixed rows remain.
@@ -78,7 +78,7 @@ test_that("'Reference alternative:' footer note names the base", {
 test_that("generic-only model: single block, no reference note", {
   fit <- .fit_mlogit_fishing_2s(mode ~ price + catch | 0)
   v <- trimws(table_regression(fit)$Variable)
-  expect_true("Alternative-invariant:" %in% v)
+  expect_true("All alternatives:" %in% v)
   expect_true(all(c("price", "catch") %in% v))
   out <- paste(capture.output(print(table_regression(fit))), collapse = "\n")
   # No alternative-specific rows -> the base cannot be identified from
@@ -104,7 +104,7 @@ test_that("multi-model mlogit keeps the sectioned layout side by side", {
   fit0 <- .fit_mlogit_fishing_2s(mode ~ price | 0)
   out <- capture.output(print(table_regression(list(fit0, fit))))
   txt <- paste(out, collapse = "\n")
-  expect_match(txt, "Alternative-invariant:", fixed = TRUE)
+  expect_match(txt, "All alternatives:", fixed = TRUE)
   expect_match(txt, "charter:", fixed = TRUE)
   # One reference note, single line: only Model 2 has the
   # alternative-specific constants the reference applies to.
@@ -115,12 +115,12 @@ test_that("multi-model mlogit keeps the sectioned layout side by side", {
 })
 
 
-test_that("the alternative-invariant caption follows the language", {
+test_that("the caption of the shared coefficients follows the language", {
   fit <- .fit_mlogit_fishing_2s()
   withr::local_options(spicy.language = "fr")
   v <- trimws(table_regression(fit)$Variable)
-  expect_true("Invariant entre alternatives\u00A0:" %in% v)
-  expect_false(any(grepl("Alternative-invariant", v, fixed = TRUE)))
+  expect_true("Toutes les alternatives\u00A0:" %in% v)
+  expect_false(any(grepl("All alternatives", v, fixed = TRUE)))
   # The identity the frame publishes stays English.
   expect_true(
     "Alternative-invariant" %in% as_regression_frame(fit)$coefs$parent_var

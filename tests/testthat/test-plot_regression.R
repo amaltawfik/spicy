@@ -1235,7 +1235,7 @@ test_that("`intercept` holds for the constant of each group of rows", {
   expect_identical(
     trimws(plot_rows(p)),
     c(
-      "Alternative-invariant",
+      "All alternatives",
       "price",
       "boat",
       "income",

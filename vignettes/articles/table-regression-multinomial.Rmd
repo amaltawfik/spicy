@@ -448,7 +448,7 @@ table_regression(fit_choice, exponentiate = TRUE,
 ```
 
 The table comes in **two segments**, the presentation Stata's
-`asclogit` prints. The `Alternative-invariant` section holds the
+`asclogit` prints. The `All alternatives` section holds the
 model's centerpiece: the attribute coefficients (`price`, `catch`),
 one row each, shared across alternatives. One more dollar on a mode's
 own price multiplies the odds of choosing that mode over any other

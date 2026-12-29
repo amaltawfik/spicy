@@ -436,7 +436,7 @@
   # (mlogit) table, the coefficients shared by every alternative. Same
   # split between a frozen identity and a translated caption, resolved
   # by the same `.reg_block_label()`.
-  label_block_alternative_invariant = "Alternative-invariant",
+  label_block_alternative_invariant = "All alternatives",
   # One hole: the block's (or the factor variable's) caption. The colon
   # is typography, not a word, and it belongs to the template because
   # its spacing is language-dependent -- it closes up against the word

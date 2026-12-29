@@ -8,8 +8,8 @@
 #' `multinom` or `mblogit` fit sets predictors as rows and one column group
 #' per non-reference outcome category, so the effect of a predictor can be
 #' compared across equations along its row. An `mlogit` fit renders
-#' per-alternative rows in two segments: the alternative-invariant
-#' coefficients, then one section per non-reference alternative. Under
+#' per-alternative rows in two segments: the coefficients shared by all the
+#' alternatives, then one section per non-reference alternative. Under
 #' `exponentiate = TRUE` the three classes give odds ratios against the
 #' reference outcome or alternative. The `multinomial()` family of
 #' `VGAM::vglm()` has the table of `multinom()`; its rules are on
@@ -91,7 +91,7 @@
 #' table (one column set per category), as they do for every other layout.
 #'
 #' **An `mlogit` model.** Two segments, the presentation of Stata's
-#' `asclogit`. The `Alternative-invariant` section holds the coefficients
+#' `asclogit`. The `All alternatives` section holds the coefficients
 #' of the alternative attributes, one row each, shared across
 #' alternatives. Then one section per non-reference alternative collects
 #' its intercept and its case-specific coefficients, each against the

@@ -740,7 +740,7 @@ test_that("the block identity stays English while its caption translates", {
   # The mlogit section takes the same split without being a block.
   expect_identical(
     .reg_block_label(.REG_SECTION_ALT_INVARIANT),
-    "Invariant entre alternatives"
+    "Toutes les alternatives"
   )
   expect_false(.reg_is_block(.REG_SECTION_ALT_INVARIANT))
   # The fixed-effects token the typed body encodes back to 1 / 0.

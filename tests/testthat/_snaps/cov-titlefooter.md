@@ -11,7 +11,6 @@
       en | Adjacent-category | adjacent-category
       en | Adjusted | adjusted
       en | All | all
-      en | Alternative-invariant | alternative-invariant
       en | Answers | answers
       en | Base: | base:
       en | Bayesian | Bayesian
@@ -256,7 +255,6 @@
       fr | IC%s | IC%s
       fr | Inflation | inflation
       fr | Inférence | inférence
-      fr | Invariant | invariant
       fr | Korn-Graubard | Korn-Graubard
       fr | L'IC | l'IC
       fr | L'ICC | l'ICC
@@ -304,6 +302,7 @@
       fr | Tests | tests
       fr | Tests%s | tests%s
       fr | Tous | tous
+      fr | Toutes | toutes
       fr | Un | un
       fr | V | V
       fr | Valeur | valeur

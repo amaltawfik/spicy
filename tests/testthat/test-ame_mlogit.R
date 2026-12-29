@@ -719,11 +719,11 @@ test_that("each effect stands in the section of its alternative", {
   r <- table_regression(fit, show_columns = c("b", "ame"))
   v <- trimws(r$Variable)
   section <- c("inc", "price", "catch")
-  i <- match("Alternative-invariant:", v)
+  i <- match("All alternatives:", v)
   expect_identical(
     v[seq(i, length.out = 22L)],
     c(
-      "Alternative-invariant:",
+      "All alternatives:",
       "price",
       "catch",
       as.vector(vapply(
