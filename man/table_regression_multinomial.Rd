@@ -67,12 +67,12 @@ ratio).}
 Every class of the page takes \code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}. Beyond them:
 \itemize{
 \item \code{multinom}, \code{mblogit}: \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}.
-\item \code{mlogit}: no other token.
+\item \code{mlogit}: \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"} (these 4: multinomial logit alone).
 }
 A \code{df} given as a number fills \code{"df"} where the tests are z tests.
-The AME tokens give one effect per outcome category. They are refused
-for \code{mlogit}: marginaleffects computes predictions but not slopes for
-its one-row-per-choice data structure.}
+The AME tokens give one effect per outcome category, or per
+alternative (see
+\ifelse{html}{\out{<a href="#sec-average-marginal-effects-of-an-mlogit-model">Average marginal effects of an mlogit model</a>}}{\emph{Average marginal effects of an mlogit model}}).}
 \item{\code{show_fit_stats}}{The rows shown by default:
 \itemize{
 \item \code{multinom}, \code{mblogit}: \code{"nobs"}, \code{"pseudo_r2_mcfadden"}, \code{"aic"}.
@@ -102,12 +102,13 @@ column groups are outcome categories, relabeled by \code{outcome_labels}.}
    Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
    \code{multinom} \tab \code{nnet::multinom()} \tab per outcome \tab OR \tab per-outcome blocks \tab classical, HC0, CR0, CR1 \cr
    \code{mblogit} \tab \code{mclogit::mblogit()} \tab per outcome \tab OR \tab per-outcome blocks \tab classical, HC0, CR0, CR1 \cr
-   \code{mlogit} \tab \code{mlogit::mlogit()} \tab no \tab OR \tab per-alternative rows \tab classical, CR0, CR1 \cr
+   \code{mlogit} \tab \code{mlogit::mlogit()} \tab per alternative (no for a model other than the multinomial logit) \tab OR \tab per-alternative rows \tab classical, CR0, CR1 \cr
 }
 
 
 AME: whether the average-marginal-effects columns are available;
-\verb{per outcome} is one effect per outcome category. Exponentiate: what
+\verb{per outcome} is one effect per outcome category, \verb{per alternative} one
+per alternative of the choice. Exponentiate: what
 \code{exponentiate = TRUE} gives. Blocks: how the class lays out its
 coefficient rows. vcov: the values of \code{vcov} the class accepts. The same
 rows are returned by
@@ -147,6 +148,30 @@ whole term, \code{"income:age:boat"}, where mlogit writes \code{"income:boat"} a
 second time.
 
 \strong{Fit statistics.} See \ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{Fit statistics}} below.
+}
+
+\section{Average marginal effects of an mlogit model}{
+
+\if{html}{\out{<a id="sec-average-marginal-effects-of-an-mlogit-model" style="scroll-margin-top: 5em"></a>}}
+Each effect stands in the section of the alternative whose probability it
+changes, on the row of its coefficient when there is one. The reference
+alternative has no coefficient: its section comes last and holds AMEs
+only.
+
+A predictor of the chooser (\code{income}, one value per choice situation) has
+one effect per alternative, and these effects sum to zero, as for
+\code{multinom}. A predictor that varies across the alternatives (\code{price}) has
+its own effects only: that of the price of an alternative on the
+probability of the same alternative. The effects on the probabilities of
+the other alternatives are not shown, and the note says so.
+
+The effects are averaged over the choice situations, with the weights of
+the fit. A situation from which an alternative is absent counts with a
+probability and an effect of 0 for it. The standard errors come from the
+delta method on the covariance matrix of the coefficients. Under
+\code{ame_type = "sd"}, the standard deviation of a predictor that varies
+across the alternatives is taken over all the rows of the long data, and
+that of a predictor of the chooser over the choice situations.
 }
 
 \section{Standard errors, degrees of freedom and intervals}{
@@ -191,8 +216,11 @@ it but mis-scales the meat for its per-chooser score structure.
 \item An \code{mblogit()} fit with random effects or with an estimated
 dispersion (\verb{dispersion =}), and the conditional logit models of
 \code{mclogit::mclogit()}.
-\item The AME columns for \code{mlogit} (see
-\ifelse{html}{\out{<a href="#par-show_columns"><code>show_columns</code></a>}}{\code{show_columns}} above).
+\item The AME columns for an \code{mlogit} fit that is not a multinomial
+logit (\code{nests}, \code{rpar}, \code{heterosc}, \code{probit}): its probabilities do
+not have the closed form the standard error is derived from. They are
+refused too for a fit with a coefficient held at a value
+(\code{constPar}).
 \item \code{model_labels} for a single \code{multinom} or \code{mblogit} model,
 \code{ci_method = "profile"} and \code{standardized}.
 }

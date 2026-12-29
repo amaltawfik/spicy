@@ -39,9 +39,9 @@
 #'     ratio).}
 #'   \item{`show_columns`}{`r spicy:::.arg_anchor("show_columns")`
 #'     `r spicy:::.render_family_arg("Multinomial", "show_columns")`
-#'     The AME tokens give one effect per outcome category. They are refused
-#'     for `mlogit`: marginaleffects computes predictions but not slopes for
-#'     its one-row-per-choice data structure.}
+#'     The AME tokens give one effect per outcome category, or per
+#'     alternative (see
+#'     `r spicy:::.sec_link("Average marginal effects of an mlogit model")`).}
 #'   \item{`show_fit_stats`}{`r spicy:::.render_family_arg("Multinomial", "show_fit_stats")`
 #'     See `r spicy:::.sec_link("Fit statistics")`.}
 #'   \item{`nested`}{`r spicy:::.render_family_arg("Multinomial", "nested")`
@@ -64,7 +64,8 @@
 #' `r spicy:::.render_supported_models_md("Multinomial")`
 #'
 #' AME: whether the average-marginal-effects columns are available;
-#' `per outcome` is one effect per outcome category. Exponentiate: what
+#' `per outcome` is one effect per outcome category, `per alternative` one
+#' per alternative of the choice. Exponentiate: what
 #' `exponentiate = TRUE` gives. Blocks: how the class lays out its
 #' coefficient rows. vcov: the values of `vcov` the class accepts. The same
 #' rows are returned by
@@ -103,6 +104,28 @@
 #'
 #' **Fit statistics.** See `r spicy:::.sec_link("Fit statistics")` below.
 #'
+#' @section Average marginal effects of an mlogit model:
+#' `r spicy:::.sec_anchor("Average marginal effects of an mlogit model")`
+#' Each effect stands in the section of the alternative whose probability it
+#' changes, on the row of its coefficient when there is one. The reference
+#' alternative has no coefficient: its section comes last and holds AMEs
+#' only.
+#'
+#' A predictor of the chooser (`income`, one value per choice situation) has
+#' one effect per alternative, and these effects sum to zero, as for
+#' `multinom`. A predictor that varies across the alternatives (`price`) has
+#' its own effects only: that of the price of an alternative on the
+#' probability of the same alternative. The effects on the probabilities of
+#' the other alternatives are not shown, and the note says so.
+#'
+#' The effects are averaged over the choice situations, with the weights of
+#' the fit. A situation from which an alternative is absent counts with a
+#' probability and an effect of 0 for it. The standard errors come from the
+#' delta method on the covariance matrix of the coefficients. Under
+#' `ame_type = "sd"`, the standard deviation of a predictor that varies
+#' across the alternatives is taken over all the rows of the long data, and
+#' that of a predictor of the chooser over the choice situations.
+#'
 #' @section Standard errors, degrees of freedom and intervals:
 #' `r spicy:::.sec_anchor("Standard errors, degrees of freedom and intervals")`
 #' The coefficients are tested by Wald z. For `multinom` and
@@ -140,8 +163,11 @@
 #'   \item An `mblogit()` fit with random effects or with an estimated
 #'     dispersion (`dispersion =`), and the conditional logit models of
 #'     `mclogit::mclogit()`.
-#'   \item The AME columns for `mlogit` (see
-#'     `r spicy:::.arg_link("show_columns")` above).
+#'   \item The AME columns for an `mlogit` fit that is not a multinomial
+#'     logit (`nests`, `rpar`, `heterosc`, `probit`): its probabilities do
+#'     not have the closed form the standard error is derived from. They are
+#'     refused too for a fit with a coefficient held at a value
+#'     (`constPar`).
 #'   \item `model_labels` for a single `multinom` or `mblogit` model,
 #'     `ci_method = "profile"` and `standardized`.
 #' }

@@ -917,8 +917,13 @@ build_ame_quantity_footer_block_from_frames <- function(
         !(cf$is_ref %in% TRUE) &
         !is.na(cf$estimate)
     )
-    numeric_ame <- anyNA(cf$factor_level_pos[shown]) ||
-      any(cf$parent_var[shown] %in% names(.spicy_matrix_terms(attr(f, "fit"))))
+    # The rows of an mlogit fit keep the order of their section, and have no
+    # position: its frame says whether one of them is that of a number.
+    numeric_ame <- f$info$extras$ame_numeric %||%
+      (anyNA(cf$factor_level_pos[shown]) ||
+        any(
+          cf$parent_var[shown] %in% names(.spicy_matrix_terms(attr(f, "fit")))
+        ))
     if (numeric_ame) f$info$extras$ame_type %||% "slope"
   }))
   # A transformed predictor whose AME shares the row of its coefficient.
@@ -973,6 +978,10 @@ build_ame_quantity_footer_block_from_frames <- function(
   }
   if (any(log_types == "sd")) {
     out <- c(out, spicy_str("note_ame_transform_sd"))
+  }
+  # The AME of `price` in an mlogit fit is its own effect alone.
+  if (any(vapply(frames, function(f) isTRUE(f$info$extras$ame_own), NA))) {
+    out <- c(out, spicy_str("note_ame_own_alternative"))
   }
   if ("tobit" %in% quantity) {
     out <- c(out, spicy_str("note_ame_tobit"))
@@ -1075,6 +1084,12 @@ build_ame_quantity_footer_block_from_frames <- function(
     types &
     !is.na(cf$estimate) &
     is.na(cf$factor_level_pos)
+  # A row of an alternative of mlogit ends with it, "log(income):boat".
+  term <- ifelse(
+    cf$term == paste0(cf$label, ":", cf$parent_var),
+    cf$label,
+    cf$term
+  )
   mf <- tryCatch(stats::model.frame(fit), error = function(e) NULL)
   untouched <- function(term) {
     column <- if (is.data.frame(mf)) colnames(mf[[term]])
@@ -1093,9 +1108,9 @@ build_ame_quantity_footer_block_from_frames <- function(
     isTRUE(all.equal(as.numeric(y), x))
   }
   any(
-    grepl("(^|: )[[:alpha:].][[:alnum:]._:]*\\(.*\\)$", cf$term[ame]) &
+    grepl("(^|: )[[:alpha:].][[:alnum:]._:]*\\(.*\\)$", term[ame]) &
       cf$term[ame] %in% cf$term[!cf$estimate_type %in% .CONTRAST_TYPES] &
-      !vapply(sub("^.*?: ", "", cf$term[ame]), untouched, NA)
+      !vapply(sub("^.*?: ", "", term[ame]), untouched, NA)
   )
 }
 

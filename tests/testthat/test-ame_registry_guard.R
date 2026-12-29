@@ -79,7 +79,6 @@ ag_refusal <- c(
   # A robust variance does not lift the refusal of a Cox model.
   coxph_cluster = "error",
   clmm = "error",
-  mlogit = "error",
   cph = "error",
   cph_xy = "error",
   flexsurvreg = "error",
@@ -112,6 +111,7 @@ ag_terms <- list(
   clm_nominal = c("x", "z"),
   vglm_ordinal = c("x", paste0("g", letters[2:6])),
   pvgam = c("x", "z"),
+  mlogit = c("price", "catch"),
   stanreg = "Days",
   brmsfit = "Days"
 )
@@ -515,6 +515,36 @@ ag_oracles <- list(
     V <- stats::vcov(fit)[names(beta), names(beta)]
     ame_oracle(ame_prep_rhs(~x, d), pf, beta, V, d, vars)
   },
+  # The own effect of an attribute of coefficient g on the probability of its
+  # alternative: g mean(P (1 - P)), P from the wide data of the fixture.
+  mlogit = function(fit, d, vars) {
+    e <- new.env()
+    utils::data("Fishing", package = "mlogit", envir = e)
+    alts <- colnames(fit$probabilities)
+    beta <- stats::coef(fit)
+    ame <- function(b) {
+      eta <- vapply(
+        alts,
+        function(a) {
+          asc <- if (a == alts[1L]) 0 else b[[paste0("(Intercept):", a)]]
+          x <- e$Fishing[paste0(c("price.", "catch."), a)]
+          asc + drop(as.matrix(x) %*% b[c("price", "catch")])
+        },
+        numeric(nrow(e$Fishing))
+      )
+      P <- exp(eta) / rowSums(exp(eta))
+      as.vector(outer(colMeans(P * (1 - P)), b[vars]))
+    }
+    J <- numDeriv::jacobian(
+      function(b) ame(stats::setNames(b, names(beta))),
+      beta
+    )
+    data.frame(
+      key = as.vector(outer(alts, vars, function(a, v) paste(v, a, sep = "|"))),
+      est = ame(beta),
+      se = sqrt(rowSums((J %*% stats::vcov(fit)) * J))
+    )
+  },
   zeroinfl = ag_pscl(hurdle = FALSE),
   zeroinfl_negbin = ag_pscl(hurdle = FALSE),
   hurdle = ag_pscl(hurdle = TRUE),
@@ -645,6 +675,13 @@ ag_run <- function(fit) {
   term <- a$term
   pre <- !is.na(grp) & startsWith(term, paste0(grp, ": "))
   term[pre] <- substring(term[pre], nchar(grp[pre]) + 3L)
+  # mlogit names its rows "<term>:<alternative>".
+  post <- !is.na(grp) & endsWith(term, paste0(":", grp))
+  term[post] <- substring(
+    term[post],
+    1L,
+    nchar(term[post]) - nchar(grp[post]) - 1L
+  )
   list(
     rows = data.frame(
       key = paste(term, grp, sep = "|"),
@@ -680,6 +717,8 @@ ag_keys <- function(id, fit) {
       fit$lev
     } else if (inherits(fit, "mblogit")) {
       rownames(fit$D)
+    } else if (inherits(fit, "mlogit")) {
+      colnames(fit$probabilities)
     } else {
       c("lo", "mid", "hi")
     }

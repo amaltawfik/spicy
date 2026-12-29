@@ -201,7 +201,7 @@
       "Multinomial",
       "mlogit",
       "mlogit::mlogit()",
-      "no",
+      "per alternative (no for a model other than the multinomial logit)",
       "OR",
       "per-alternative rows"
     ),
@@ -1313,7 +1313,7 @@
     clmm = cell(wald, "vif"),
     multinom = cell(wald, ame),
     mblogit = cell(wald, ame),
-    mlogit = cell(wald),
+    mlogit = cell(wald, if_ame("multinomial logit alone")),
     zeroinfl = z_class,
     hurdle = z_class,
     coxph = cell(
@@ -2651,8 +2651,9 @@
 #'
 #' AME: whether the average-marginal-effects columns are available, and
 #' what they estimate (`per category` for ordinal models, `per outcome`
-#' for multinomial models, `yes (draws)` for Bayesian fits). Exponentiate:
-#' what `exponentiate = TRUE` gives. Blocks: the labeled blocks of rows the
+#' for multinomial models, `per alternative` for discrete-choice models,
+#' `yes (draws)` for Bayesian fits). Exponentiate: what
+#' `exponentiate = TRUE` gives. Blocks: the labeled blocks of rows the
 #' class adds below its coefficients. vcov: the values of `vcov` the class
 #' accepts; see
 #' `r spicy:::.sec_link("Robust SE availability by model class", "table_regression")`

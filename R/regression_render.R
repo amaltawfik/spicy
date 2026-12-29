@@ -218,9 +218,13 @@ render_regression_table <- function(
       if (any(mb$estimate_type == "B" & !is.na(mb$outcome_level))) {
         return(character(0))
       }
-      unique(mb$outcome_level[
-        mb$estimate_type == "ame" & !is.na(mb$outcome_level)
-      ])
+      ame <- mb[mb$estimate_type == "ame" & !is.na(mb$outcome_level), ]
+      # An mlogit fit whose coefficients are shared by the alternatives: its
+      # AME rows are already named after them ("price:boat").
+      if (all(endsWith(ame$term, paste0(":", ame$outcome_level)))) {
+        return(character(0))
+      }
+      unique(ame$outcome_level)
     }),
     model_ids
   )

@@ -34,6 +34,7 @@ as_regression_frame.mlogit <- function(
   cluster_name = NULL,
   ci_level = 0.95,
   ci_method = NULL,
+  show_columns = character(0),
   model_id = "M1",
   ...
 ) {
@@ -66,14 +67,19 @@ as_regression_frame.mlogit <- function(
   coefs <- .mlogit_coefs(fit, named$alt, ci_level = ci_level)
   # CR* -> sandwich::vcovCL cluster sandwich, sized off the per-choice-
   # situation estfun rows (matches sandwich::sandwich()). Wald z throughout
-  # (mlogit is ML-estimated); a no-op for the default.
+  # (mlogit is ML-estimated); a no-op for the default. The AME take the
+  # same matrix.
+  vc <- if (!.is_model_vcov(vcov)) {
+    compute_model_vcov(fit, type = vcov, cluster = cluster)
+  }
   coefs <- .apply_robust_vcov_to_coefs(
     coefs,
     fit,
     vcov,
     cluster,
     ci_level,
-    test = "z"
+    test = "z",
+    vc = vc
   )
   info <- .mlogit_info(
     fit,
@@ -93,6 +99,16 @@ as_regression_frame.mlogit <- function(
   info$extras$reference_alternative <-
     if (length(ref_alt) == 1L) ref_alt else NA_character_
   info$extras$choice_alternatives <- as.character(names(fit$freq))
+  # The average marginal effects (R/regression_ame_mlogit.R).
+  coefs <- .mlogit_attach_ame(
+    coefs,
+    fit,
+    vc %||% stats::vcov(fit),
+    ci_level,
+    show_columns
+  )
+  info$extras$ame_numeric <- attr(coefs, "ame_numeric")
+  info$extras$ame_own <- attr(coefs, "ame_own")
   if (!.is_model_vcov(vcov)) {
     info$vcov_label <- .robust_vcov_label(
       vcov,
@@ -135,14 +151,7 @@ as_regression_frame.mlogit <- function(
     .mlogit_check_wide_rows(df, fit, what, call)
     return(vec)
   }
-  # A row is a choice situation, the first column of the index, and an
-  # alternative, the first column of its second dimension (`ids`): the
-  # index of a panel holds the individual between the two.
-  key <- function(ix) {
-    alt <- c(which(attr(ix, "ids") == 2L), 2L)[1L]
-    paste(ix[[1L]], ix[[alt]], sep = "\r")
-  }
-  pos <- match(key(idx_fit), key(idx_df))
+  pos <- match(.mlogit_row_key(idx_fit), .mlogit_row_key(idx_df))
   changed <- if (anyNA(pos)) {
     "idx"
   } else {
@@ -185,6 +194,17 @@ as_regression_frame.mlogit <- function(
     )
   }
   if (is.factor(per)) droplevels(per) else per
+}
+
+# The rows of the long data of an mlogit fit, by their index `ix`: a choice
+# situation, the first column, and an alternative, the first column of the
+# second dimension (`ids`). The index of a panel holds the individual between
+# the two.
+.mlogit_alt_column <- function(ix) {
+  c(which(attr(ix, "ids") == 2L), 2L)[1L]
+}
+.mlogit_row_key <- function(ix) {
+  paste(ix[[1L]], ix[[.mlogit_alt_column(ix)]], sep = "\r")
 }
 
 # The long data of an mlogit fit, the columns of their index (the choice
@@ -354,12 +374,12 @@ as_regression_frame.mlogit <- function(
 # coefficients: the name mlogit gives them, the full name, and the
 # alternative (NA for a column shared by all). The formula is assembled and
 # the columns of the reference dropped as in model.matrix.dfidx_mlogit().
-.mlogit_design_columns <- function(fit) {
+# `d`: the columns of the model frame; `X`: the design on them.
+.mlogit_design_columns <- function(fit, d = .mlogit_with_index(fit$model)) {
   ix <- fit$model[["idx"]]
-  alt <- names(ix)[c(which(attr(ix, "ids") == 2L), 2L)[1L]]
+  alt <- names(ix)[.mlogit_alt_column(ix)]
   lev <- levels(ix[[alt]])
   dummy <- paste0(alt, lev)
-  d <- .mlogit_with_index(fit$model)
   # The columns are read as they are, "log(price)" included.
   attr(d, "terms") <- fit$terms
 
@@ -373,14 +393,16 @@ as_regression_frame.mlogit <- function(
     c(alt, labs[[1L]], if (length(by_alt)) paste0(by_alt, ":", alt)),
     intercept = FALSE
   )
-  raw <- colnames(stats::model.matrix(full, d))
+  X <- stats::model.matrix(full, d)
+  raw <- colnames(X)
   intercept <- attr(parts[[min(length(parts), 2L)]], "intercept") == 1L
   drop <- if (intercept) dummy[1L] else dummy
   if (length(parts) > 1L && length(labs[[2L]])) {
     own <- stats::model.matrix(stats::reformulate(labs[[2L]]), d)
     drop <- c(drop, paste0(dummy[1L], ":", colnames(own)[-1L]))
   }
-  raw <- setdiff(raw, drop)
+  X <- X[, !raw %in% drop, drop = FALSE]
+  raw <- colnames(X)
   raw[raw %in% dummy] <- paste0(raw[raw %in% dummy], ":(Intercept)")
 
   native <- vapply(
@@ -399,7 +421,7 @@ as_regression_frame.mlogit <- function(
     level[on] <- lev[i]
     name[on] <- paste0(substring(raw[on], nchar(dummy[i]) + 2L), ":", lev[i])
   }
-  list(native = native, name = name, alt = level)
+  list(native = native, name = name, alt = level, X = X)
 }
 
 
@@ -531,12 +553,10 @@ as_regression_frame.mlogit <- function(
     nobs = n_choice
   )
 
+  no_ame <- .mlogit_ame_refused(fit)
   supports <- list(
-    # marginaleffects supports predictions() for mlogit but NOT slopes() (the
-    # one-row-per-choice data structure is unhandled), so AME cannot be computed
-    # -- advertise it as unavailable (requesting "ame" then errors cleanly,
-    # like Cox) rather than rendering a blank column.
-    ame = FALSE,
+    # The multinomial logit alone (.mlogit_ame_refused()).
+    ame = is.null(no_ame),
     partial_effect_size = FALSE,
     classical_r2 = FALSE,
     nested_lrt = TRUE,
@@ -553,6 +573,7 @@ as_regression_frame.mlogit <- function(
     title_prefix = "Discrete-choice multinomial logit",
     exp_applied = FALSE,
     exp_header = NA_character_,
+    ame_refused = no_ame,
     # Read by build_panel_footer_block_from_frames(), the note of the rows
     # of any model that sets it.
     panel_note = .mlogit_weights_note(fit)

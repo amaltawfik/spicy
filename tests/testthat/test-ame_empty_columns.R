@@ -71,17 +71,10 @@ test_that("models without a reason of their own are named with the class, once p
   skip_on_cran()
   skip_if_not_installed("MASS")
   skip_if_not_installed("survival")
-  skip_if_not_installed("mlogit")
+  skip_if_not_installed("ordinal")
   skip_if_not_installed("fixest")
   skip_if_not_installed("marginaleffects")
-  data("Fishing", package = "mlogit", envir = environment())
-  fd <- mlogit::mlogit.data(
-    Fishing,
-    varying = 2:9,
-    shape = "wide",
-    choice = "mode"
-  )
-  ml <- mlogit::mlogit(mode ~ price + catch, data = fd)
+  cm <- ordinal::clmm(rating ~ temp + (1 | judge), data = ordinal::wine)
   fe <- fixest::feglm(
     low ~ age + lwt | race,
     data = MASS::birthwt,
@@ -89,7 +82,7 @@ test_that("models without a reason of their own are named with the class, once p
     notes = FALSE
   )
   r <- ae_warnings(table_regression(
-    list(ae_glm(), ae_cox(), ml, fe),
+    list(ae_glm(), ae_cox(), cm, fe),
     show_columns = ae_sc,
     output = "data.frame"
   ))
@@ -98,7 +91,7 @@ test_that("models without a reason of their own are named with the class, once p
   msg <- conditionMessage(hit[[1]])
   expect_match(
     msg,
-    "Model 2 (`coxph`), Model 3 (`mlogit`) and Model 4 (`fixest`) have no average marginal effects: their AME cells are left empty.",
+    "Model 2 (`coxph`), Model 3 (`clmm`) and Model 4 (`fixest`) have no average marginal effects: their AME cells are left empty.",
     fixed = TRUE
   )
   expect_match(
@@ -108,18 +101,18 @@ test_that("models without a reason of their own are named with the class, once p
   )
   expect_match(
     msg,
-    "No average-marginal-effects backend exists for `mlogit`",
+    "No average-marginal-effects backend exists for `clmm`",
     fixed = TRUE
   )
   # A named list names its models.
   r2 <- ae_warnings(table_regression(
-    list(Logit = ae_glm(), Choice = ml),
+    list(Logit = ae_glm(), Rating = cm),
     show_columns = ae_sc,
     output = "data.frame"
   ))
   expect_match(
     conditionMessage(ae_empty(r2$warnings)[[1]]),
-    "Choice (`mlogit`) has no average",
+    "Rating (`clmm`) has no average",
     fixed = TRUE
   )
 })

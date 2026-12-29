@@ -106,7 +106,7 @@ in \code{\link[=table_regression]{table_regression()}}.
    Ordinal \tab \code{clmm} \tab \code{ordinal::clmm()} \tab no \tab OR (logit) \tab Thresholds; Random effects \tab classical \cr
    Multinomial \tab \code{multinom} \tab \code{nnet::multinom()} \tab per outcome \tab OR \tab per-outcome blocks \tab classical, HC0, CR0, CR1 \cr
    Multinomial \tab \code{mblogit} \tab \code{mclogit::mblogit()} \tab per outcome \tab OR \tab per-outcome blocks \tab classical, HC0, CR0, CR1 \cr
-   Multinomial \tab \code{mlogit} \tab \code{mlogit::mlogit()} \tab no \tab OR \tab per-alternative rows \tab classical, CR0, CR1 \cr
+   Multinomial \tab \code{mlogit} \tab \code{mlogit::mlogit()} \tab per alternative (no for a model other than the multinomial logit) \tab OR \tab per-alternative rows \tab classical, CR0, CR1 \cr
    Counts, two-part \tab \code{zeroinfl} \tab \code{pscl::zeroinfl()} \tab yes (combined response) \tab IRR (count) + OR (logit zero part) \tab Zero-inflation \tab classical, CR0, CR1 (classical only for a negative-binomial part) \cr
    Counts, two-part \tab \code{hurdle} \tab \code{pscl::hurdle()} \tab yes (combined response) \tab IRR (count) + OR (logit zero part) \tab Zero hurdle \tab classical, CR0, CR1 (classical only for a negative-binomial part) \cr
    Survival \tab \code{coxph} \tab \code{survival::coxph()} \tab RMST / risk diff \tab HR \tab - \tab classical, CR0 \cr
@@ -136,8 +136,9 @@ in \code{\link[=table_regression]{table_regression()}}.
 
 AME: whether the average-marginal-effects columns are available, and
 what they estimate (\verb{per category} for ordinal models, \verb{per outcome}
-for multinomial models, \code{yes (draws)} for Bayesian fits). Exponentiate:
-what \code{exponentiate = TRUE} gives. Blocks: the labeled blocks of rows the
+for multinomial models, \verb{per alternative} for discrete-choice models,
+\code{yes (draws)} for Bayesian fits). Exponentiate: what
+\code{exponentiate = TRUE} gives. Blocks: the labeled blocks of rows the
 class adds below its coefficients. vcov: the values of \code{vcov} the class
 accepts; see
 \ifelse{html}{\out{<a href="table_regression.html#sec-robust-se-availability-by-model-class">Robust SE availability by model class</a>}}{\emph{Robust SE availability by model class}}

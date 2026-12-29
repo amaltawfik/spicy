@@ -1,0 +1,786 @@
+# ---------------------------------------------------------------------------
+# The average marginal effects of an mlogit fit (R/regression_ame_mlogit.R).
+#
+# Three oracles, none of them spicy's own code:
+#   * the closed form of the multinomial logit: g mean(P_j (1 - P_j)) for the
+#     own effect of an attribute of coefficient g, mean(P_j (b_j - sum_k P_k
+#     b_k)) for a variable of the chooser, with the delta method on a numDeriv
+#     Jacobian;
+#   * mlogit's effects(), one choice situation at a time;
+#   * the multinom fit of the same model, for the variables of the chooser.
+# ---------------------------------------------------------------------------
+
+.aml_skip <- function() {
+  skip_on_cran()
+  skip_if_not_installed("mlogit")
+}
+
+.aml_alts <- c("beach", "boat", "charter", "pier")
+
+.aml_wide <- function() {
+  data("Fishing", package = "mlogit", envir = environment())
+  Fishing$inc <- Fishing$income / 1000
+  Fishing$wt <- rep_len(c(1, 1, 2, 4, 3), nrow(Fishing))
+  Fishing
+}
+
+.aml_long <- function(data = .aml_wide()) {
+  mlogit::dfidx(data, varying = 2:9, choice = "mode", shape = "wide")
+}
+
+# The AME rows of the table, one per effect.
+.aml_rows <- function(fit, ...) {
+  lg <- as.data.frame(table_regression(
+    fit,
+    show_columns = c("b", "ame", "ame_se", "ame_p"),
+    output = "long",
+    ...
+  ))
+  a <- lg[lg$estimate_type == "ame" & !(lg$is_reference %in% TRUE), ]
+  expect_gt(nrow(a), 0L)
+  a
+}
+
+# The rows of one variable, in the order of `alts`.
+.aml_of <- function(a, name, alts = .aml_alts) {
+  r <- a[match(paste0(name, ":", alts), a$term), ]
+  expect_false(anyNA(r$term), label = name)
+  expect_identical(r$outcome_level, alts)
+  r
+}
+
+# mean over the situations of f(P), its delta-method SE by numDeriv, for the
+# model `mode ~ price + catch | inc` on the columns of the wide data `d`. `f`
+# reads the coefficients and the probabilities; `w` weighs the situations.
+.aml_oracle <- function(fit, d, f, V = stats::vcov(fit), w = NULL) {
+  w <- if (is.null(w)) rep(1, nrow(d)) else w
+  X <- lapply(.aml_alts, function(a) {
+    asc <- as.numeric(.aml_alts[-1L] == a)
+    out <- cbind(
+      matrix(asc, nrow(d), 3L, byrow = TRUE),
+      d[[paste0("price.", a)]],
+      d[[paste0("catch.", a)]],
+      outer(d$inc, asc)
+    )
+    colnames(out) <- c(
+      paste0("(Intercept):", .aml_alts[-1L]),
+      "price",
+      "catch",
+      paste0("inc:", .aml_alts[-1L])
+    )
+    out[, names(stats::coef(fit))]
+  })
+  value <- function(b) {
+    eta <- vapply(X, function(x) drop(x %*% b), numeric(nrow(d)))
+    P <- exp(eta) / rowSums(exp(eta))
+    colnames(P) <- .aml_alts
+    colSums(w * f(b, P)) / sum(w)
+  }
+  b <- stats::coef(fit)
+  J <- numDeriv::jacobian(function(p) value(stats::setNames(p, names(b))), b)
+  list(est = unname(value(b)), se = sqrt(rowSums((J %*% V) * J)))
+}
+
+.aml_own <- function(v) function(b, P) b[[v]] * P * (1 - P)
+.aml_inc <- function(b, P) {
+  bj <- c(0, b[paste0("inc:", .aml_alts[-1L])])
+  P * (matrix(bj, nrow(P), 4L, byrow = TRUE) - drop(P %*% bj))
+}
+
+.aml_expect <- function(r, or) {
+  expect_equal(r$estimate, or$est, tolerance = 1e-6)
+  expect_equal(r$std.error, or$se, tolerance = 1e-5)
+}
+
+
+# ---- Against the closed form ------------------------------------------------
+
+test_that("own effects and effects of the chooser meet the closed form", {
+  .aml_skip()
+  skip_if_not_installed("numDeriv")
+  d <- .aml_wide()
+  fit <- mlogit::mlogit(mode ~ price + catch | inc, data = .aml_long(d))
+  a <- .aml_rows(fit)
+  expect_identical(nrow(a), 12L)
+  .aml_expect(.aml_of(a, "price"), .aml_oracle(fit, d, .aml_own("price")))
+  .aml_expect(.aml_of(a, "catch"), .aml_oracle(fit, d, .aml_own("catch")))
+  .aml_expect(.aml_of(a, "inc"), .aml_oracle(fit, d, .aml_inc))
+  # The effects of a variable of the chooser sum to zero.
+  expect_equal(sum(.aml_of(a, "inc")$estimate), 0, tolerance = 1e-9)
+  expect_equal(a$statistic, a$estimate / a$std.error, tolerance = 1e-10)
+  # The reference alternative takes no part in the choice of the effects.
+  long <- .aml_long(d)
+  b <- .aml_rows(
+    mlogit::mlogit(mode ~ price + catch | inc, long, reflevel = "pier")
+  )
+  for (v in c("price", "catch", "inc")) {
+    x <- .aml_of(a, v)
+    y <- .aml_of(b, v)
+    expect_equal(y$estimate, x$estimate, tolerance = 1e-5)
+    expect_equal(y$std.error, x$std.error, tolerance = 1e-5)
+  }
+})
+
+test_that("the effects are the mean of mlogit's effects() over the situations", {
+  .aml_skip()
+  d <- .aml_wide()[1:150, ]
+  long <- .aml_long(d)
+  fit <- mlogit::mlogit(mode ~ price + catch | inc, data = long)
+  a <- .aml_rows(fit)
+  # The attributes of one situation, a row per alternative.
+  attribute <- function(v, i) unlist(d[i, paste0(v, ".", .aml_alts)])
+  mean_of <- function(v) {
+    e <- lapply(seq_len(nrow(d)), function(i) {
+      one <- data.frame(
+        price = attribute("price", i),
+        catch = attribute("catch", i),
+        inc = d$inc[i]
+      )
+      stats::effects(fit, covariate = v, data = one)
+    })
+    Reduce(`+`, e) / length(e)
+  }
+  own <- mean_of("price")
+  expect_identical(dim(own), c(4L, 4L))
+  expect_equal(
+    .aml_of(a, "price")$estimate,
+    unname(diag(own)),
+    tolerance = 1e-5
+  )
+  expect_equal(
+    .aml_of(a, "inc")$estimate,
+    as.vector(mean_of("inc")),
+    tolerance = 1e-5
+  )
+})
+
+test_that("weights enter the average, and the SE takes the shown variance", {
+  .aml_skip()
+  skip_if_not_installed("numDeriv")
+  skip_if_not_installed("sandwich")
+  d <- .aml_wide()
+  d$cl <- rep_len(1:200, nrow(d))
+  long <- .aml_long(d)
+  fw <- mlogit::mlogit(mode ~ price + catch | inc, long, weights = wt)
+  a <- .aml_rows(fw)
+  or <- .aml_oracle(fw, d, .aml_own("price"), w = d$wt)
+  .aml_expect(.aml_of(a, "price"), or)
+  .aml_expect(.aml_of(a, "inc"), .aml_oracle(fw, d, .aml_inc, w = d$wt))
+  # Without them, the average of the same fit is another one.
+  flat <- .aml_oracle(fw, d, .aml_own("price"))
+  expect_gt(max(abs(flat$est / or$est - 1)), 1e-3)
+
+  fit <- mlogit::mlogit(mode ~ price + catch | inc, long)
+  V <- sandwich::vcovCL(fit, cluster = d$cl)
+  a <- .aml_rows(fit, vcov = "CR1", cluster = ~cl)
+  or <- .aml_oracle(fit, d, .aml_own("catch"), V = V)
+  .aml_expect(.aml_of(a, "catch"), or)
+  model <- .aml_oracle(fit, d, .aml_own("catch"))
+  expect_gt(max(abs(model$se / or$se - 1)), 1e-3)
+})
+
+test_that("a situation without an alternative counts for 0 in its effect", {
+  .aml_skip()
+  d <- .aml_wide()
+  long <- .aml_long(d)
+  i <- as.integer(mlogit::idx(long, 1))
+  gone <- mlogit::idx(long, 2) == "pier" & i %% 5L == 0L & !long$mode
+  expect_gt(sum(gone), 100L)
+  fit <- mlogit::mlogit(mode ~ price | inc, data = long[!gone, ])
+  P <- fit$probabilities[, .aml_alts]
+  expect_identical(sum(P == 0), sum(gone))
+  g <- stats::coef(fit)[["price"]]
+  a <- .aml_rows(fit)
+  expect_equal(
+    .aml_of(a, "price")$estimate,
+    unname(colMeans(g * P * (1 - P))),
+    tolerance = 1e-6
+  )
+  expect_equal(sum(.aml_of(a, "inc")$estimate), 0, tolerance = 1e-9)
+  # The weight of a situation is read on the rows it has.
+  first <- mlogit::idx(long, 2) == "beach" & i %% 5L == 0L & !long$mode
+  expect_gt(sum(first), 100L)
+  part <- long[!first, ]
+  fw <- mlogit::mlogit(mode ~ price | inc, data = part, weights = wt)
+  expect_equal(.fit_prior_weights(fw), d$wt)
+  P <- fw$probabilities[, .aml_alts]
+  g <- stats::coef(fw)[["price"]]
+  expect_equal(
+    .aml_of(.aml_rows(fw), "price")$estimate,
+    unname(colSums(d$wt * g * P * (1 - P)) / sum(d$wt)),
+    tolerance = 1e-6
+  )
+})
+
+
+# ---- The terms that hold the variable ----------------------------------------
+
+test_that("a transformed attribute has its effect per unit of the variable", {
+  .aml_skip()
+  long <- .aml_long()
+  fit <- mlogit::mlogit(
+    mode ~ log(price) + catch:inc | log(inc),
+    data = long
+  )
+  P <- fit$probabilities
+  by_alt <- function(v) matrix(long[[v]], ncol = 4L, byrow = TRUE)
+  b <- stats::coef(fit)
+  a <- .aml_rows(fit)
+  expect_equal(
+    .aml_of(a, "price")$estimate,
+    unname(colMeans(b[["log(price)"]] * P * (1 - P) / by_alt("price"))),
+    tolerance = 1e-5
+  )
+  expect_equal(
+    .aml_of(a, "catch")$estimate,
+    unname(colMeans(b[["catch:inc"]] * P * (1 - P) * by_alt("inc"))),
+    tolerance = 1e-5
+  )
+  # `inc` enters two terms: its effect counts both, on a row of its own.
+  bj <- c(0, b[paste0("log(inc):", .aml_alts[-1L])])
+  slope <- outer(1 / by_alt("inc")[, 1L], bj) +
+    b[["catch:inc"]] * by_alt("catch")
+  expect_equal(
+    .aml_of(a, "inc")$estimate,
+    unname(colMeans(P * (slope - rowSums(P * slope)))),
+    tolerance = 1e-5
+  )
+  # Alone in its term, it takes the row of its coefficient, and the note says
+  # that the two are not per the same unit.
+  own <- mlogit::mlogit(mode ~ price | log(inc), data = long)
+  .aml_of(.aml_rows(own), "log(inc)")
+  sentence <- "AME of a transformed predictor: per unit of the variable itself."
+  note <- function(fit) {
+    attr(table_regression(fit, show_columns = c("b", "ame")), "note")
+  }
+  expect_match(note(own), sentence, fixed = TRUE)
+  plain <- mlogit::mlogit(mode ~ price | inc, data = long)
+  expect_no_match(note(plain), sentence, fixed = TRUE)
+})
+
+test_that("a categorical attribute moves in one alternative at a time", {
+  .aml_skip()
+  long <- .aml_long()
+  long$dear <- factor(ifelse(long$price > 60, "yes", "no"))
+  fit <- mlogit::mlogit(mode ~ dear + catch, data = long)
+  eta <- unname(fit$linpred)
+  now <- matrix(long$dear == "yes", ncol = 4L, byrow = TRUE)
+  b <- stats::coef(fit)[["dearyes"]]
+  own <- vapply(
+    1:4,
+    function(j) {
+      p <- function(to) {
+        e <- eta
+        e[, j] <- e[, j] + b * (to - now[, j])
+        exp(e[, j]) / rowSums(exp(e))
+      }
+      mean(p(1) - p(0))
+    },
+    numeric(1)
+  )
+  a <- .aml_rows(fit)
+  expect_equal(.aml_of(a, "dearyes")$estimate, own, tolerance = 1e-6)
+  # An attribute whose coefficient goes by alternative shares its rows.
+  fit <- mlogit::mlogit(mode ~ price | inc | catch, data = long)
+  P <- fit$probabilities
+  b <- stats::coef(fit)[paste0("catch:", .aml_alts)]
+  a <- .aml_rows(fit)
+  expect_equal(
+    .aml_of(a, "catch")$estimate,
+    unname(b * colMeans(P * (1 - P))),
+    tolerance = 1e-6
+  )
+})
+
+# A simulated choice whose predictors are those of the chooser, and the two
+# fits of one model of it.
+.aml_twin_data <- function(n = 900) {
+  set.seed(20261229)
+  d <- data.frame(
+    x = stats::rnorm(n),
+    z = stats::runif(n, 0.1, 1.1),
+    g = factor(sample(c("a", "b", "c"), n, TRUE)),
+    s = sample(c("p", "q"), n, TRUE),
+    l = stats::runif(n) > 0.5,
+    o = stats::rbinom(n, 1, 0.4),
+    k = sample(3:5, n, TRUE),
+    wt = sample(1:3, n, TRUE)
+  )
+  eta <- cbind(
+    0,
+    0.3 + 0.6 * d$x - 0.4 * (d$g == "b"),
+    -0.2 - 0.5 * d$x + 0.7 * (d$g == "c") + 0.4 * d$x * d$z
+  )
+  u <- eta - log(-log(matrix(stats::runif(3 * n), n)))
+  d$y <- factor(c("u", "v", "w")[max.col(u)])
+  d$x[c(3, 50, 77)] <- NA
+  d$g[10] <- NA
+  d
+}
+
+.aml_twins <- function(d, rhs, ...) {
+  long <- mlogit::dfidx(d, shape = "wide", choice = "y")
+  dots <- as.list(substitute(list(...)))[-1L]
+  both <- list(
+    c(
+      list(quote(mlogit::mlogit), str2lang(paste("y ~ 0 |", rhs))),
+      list(data = quote(long), tol = 1e-12),
+      dots
+    ),
+    c(
+      list(quote(nnet::multinom), str2lang(paste("y ~", rhs))),
+      list(data = quote(d), trace = FALSE, reltol = 1e-14, maxit = 1000),
+      dots
+    )
+  )
+  lapply(both, function(cl) eval(as.call(cl)))
+}
+
+# The AME of the mlogit fit against those of its multinom twin.
+.aml_expect_twins <- function(fits, names, se = TRUE, ...) {
+  a <- .aml_rows(fits[[1L]], ...)
+  b <- .aml_rows(fits[[2L]], ...)
+  b$term <- sub("^(.*?): (.*)$", "\\2:\\1", b$term, perl = TRUE)
+  lev <- c("u", "v", "w")
+  expect_setequal(a$term, as.vector(outer(names, lev, paste, sep = ":")))
+  for (v in names) {
+    x <- .aml_of(a, v, lev)
+    y <- .aml_of(b, v, lev)
+    expect_equal(x$estimate, y$estimate, tolerance = 1e-4, label = v)
+    if (se) {
+      expect_equal(x$std.error, y$std.error, tolerance = 1e-3, label = v)
+    }
+  }
+}
+
+test_that("the effects of the chooser are those of the multinom twin", {
+  .aml_skip()
+  skip_if_not_installed("nnet")
+  skip_if_not_installed("marginaleffects")
+  d <- .aml_twin_data()
+  # Missing values, a factor, an interaction, a subset.
+  .aml_expect_twins(.aml_twins(d, "x * z + g"), c("x", "z", "gb", "gc"))
+  .aml_expect_twins(
+    .aml_twins(d, "x + g", subset = z > 0.3),
+    c("x", "gb", "gc")
+  )
+  # A 0/1 number, a character, a logical, factor() of a number.
+  .aml_expect_twins(
+    .aml_twins(d, "log(z) + s + l + o + factor(k)"),
+    c("log(z)", "sq", "lTRUE", "o", "factor(k)4", "factor(k)5")
+  )
+  # Terms that read the other rows are held at the values of the fit.
+  .aml_expect_twins(
+    .aml_twins(d, "poly(z, 2) + I(k - mean(k))"),
+    c("z", "I(k - mean(k))")
+  )
+  # The weights: mlogit divides them by their mean, so the SE differ.
+  .aml_expect_twins(
+    .aml_twins(d, "x + g", weights = wt),
+    c("x", "gb", "gc"),
+    se = FALSE
+  )
+})
+
+test_that("`ame_type` moves the predictor by one unit or one SD", {
+  .aml_skip()
+  skip_if_not_installed("nnet")
+  skip_if_not_installed("marginaleffects")
+  d <- .aml_twin_data()
+  fits <- .aml_twins(d, "x + z")
+  .aml_expect_twins(fits, c("x", "z"), ame_type = "unit")
+  .aml_expect_twins(fits, c("x", "z"), ame_type = "sd")
+  .aml_expect_twins(
+    .aml_twins(d, "x + z", weights = wt),
+    c("x", "z"),
+    se = FALSE,
+    ame_type = "sd"
+  )
+  # The SD of an attribute is that of all its rows.
+  long <- .aml_long()
+  fit <- mlogit::mlogit(mode ~ price, data = long)
+  eta <- unname(fit$linpred)
+  step <- stats::coef(fit)[["price"]] * stats::sd(long$price)
+  own <- vapply(
+    1:4,
+    function(j) {
+      e <- eta
+      e[, j] <- e[, j] + step
+      mean(exp(e[, j]) / rowSums(exp(e)) - fit$probabilities[, j])
+    },
+    numeric(1)
+  )
+  a <- .aml_rows(fit, ame_type = "sd")
+  expect_equal(.aml_of(a, "price")$estimate, own, tolerance = 1e-6)
+})
+
+test_that("a factor reordered in the formula is compared with its reference", {
+  .aml_skip()
+  d <- .aml_twin_data()
+  d$g2 <- stats::relevel(d$g, "b")
+  long <- mlogit::dfidx(d, shape = "wide", choice = "y")
+  a <- .aml_rows(mlogit::mlogit(y ~ 0 | relevel(g, "b") + x, data = long))
+  b <- .aml_rows(mlogit::mlogit(y ~ 0 | g2 + x, data = long))
+  lev <- c("u", "v", "w")
+  for (l in c("a", "c")) {
+    x <- .aml_of(a, paste0("relevel(g, \"b\")", l), lev)
+    y <- .aml_of(b, paste0("g2", l), lev)
+    expect_equal(x$estimate, y$estimate, tolerance = 1e-8)
+    expect_equal(x$std.error, y$std.error, tolerance = 1e-8)
+  }
+  # A term that joins levels has the effect of each level of the variable.
+  a <- .aml_rows(mlogit::mlogit(y ~ 0 | I(g == "c") + x, data = long))
+  expect_equal(.aml_of(a, "gb", lev)$estimate, rep(0, 3L))
+  expect_gt(abs(.aml_of(a, "gc", lev)$estimate[3L]), 0.05)
+  # So has a factor() of a number that joins some of its values.
+  d$k2 <- as.numeric(d$k == 5)
+  long <- mlogit::dfidx(d, shape = "wide", choice = "y")
+  a <- .aml_rows(mlogit::mlogit(
+    y ~ 0 | factor(k, 3:5, c("low", "low", "high")) + x,
+    data = long
+  ))
+  b <- .aml_rows(mlogit::mlogit(y ~ 0 | k2 + x, data = long))
+  expect_equal(.aml_of(a, "k4", lev)$estimate, rep(0, 3L))
+  expect_equal(
+    .aml_of(a, "k5", lev)$estimate,
+    .aml_of(b, "k2", lev)$estimate,
+    tolerance = 1e-8
+  )
+})
+
+test_that("a column of one value takes part in the terms that hold it", {
+  .aml_skip()
+  long <- .aml_long()
+  long$top <- max(long$price) + 1
+  long$only <- factor("a")
+  fit <- mlogit::mlogit(
+    mode ~ log(top - price) + I((only == "a") * catch) | 0,
+    data = long
+  )
+  expect_no_warning(a <- .aml_rows(fit))
+  expect_setequal(sub(":.*$", "", a$term), c("price", "top", "catch"))
+  # d log(top - price) / d top, the same in every alternative but by price.
+  P <- fit$probabilities
+  slope <- stats::coef(fit)[["log(top - price)"]] /
+    matrix(long$top - long$price, ncol = 4L, byrow = TRUE)
+  expect_equal(
+    .aml_of(a, "top")$estimate,
+    unname(colMeans(P * (slope - rowSums(P * slope)))),
+    tolerance = 1e-5
+  )
+  expect_equal(
+    .aml_of(a, "price")$estimate,
+    unname(colMeans(-slope * P * (1 - P))),
+    tolerance = 1e-5
+  )
+})
+
+
+# ---- The data ----------------------------------------------------------------
+
+test_that("the data are read as mlogit() reads them", {
+  .aml_skip()
+  wide <- .aml_wide()
+  long <- .aml_long(wide)
+  a <- .aml_rows(mlogit::mlogit(mode ~ price | inc, data = long))
+  same <- function(fit) {
+    b <- .aml_rows(fit)
+    expect_identical(b$term, a$term)
+    expect_equal(b$estimate, a$estimate, tolerance = 1e-8)
+    expect_equal(b$std.error, a$std.error, tolerance = 1e-8)
+  }
+  # In the wide shape, inside a function, with a constant of the workspace.
+  same(mlogit::mlogit(
+    mode ~ price | inc,
+    data = wide,
+    shape = "wide",
+    varying = 2:9
+  ))
+  inside <- function() {
+    own <- long
+    mlogit::mlogit(mode ~ price | inc, data = own)
+  }
+  same(inside())
+  shift <- 50
+  same(mlogit::mlogit(mode ~ I(price - shift) | inc, data = long))
+  # A choice set reduced to some alternatives.
+  three <- c("beach", "boat", "pier")
+  fit <- mlogit::mlogit(mode ~ price | inc, long, alt.subset = three)
+  P <- fit$probabilities
+  g <- stats::coef(fit)[["price"]]
+  expect_equal(
+    .aml_of(.aml_rows(fit), "price", three)$estimate,
+    unname(colMeans(g * P * (1 - P))),
+    tolerance = 1e-6
+  )
+  # No predictor, no effect, no warning.
+  empty <- mlogit::mlogit(mode ~ 1, data = long)
+  expect_no_warning(
+    lg <- as.data.frame(table_regression(
+      empty,
+      show_columns = c("b", "ame"),
+      output = "long"
+    ))
+  )
+  expect_identical(unique(lg$estimate_type), "B")
+})
+
+# The table of `fit` with an AME column, its AME refused with a warning that
+# matches `why`.
+.aml_expect_empty <- function(fit, why) {
+  w <- expect_warning(
+    r <- table_regression(
+      fit,
+      show_columns = c("b", "ame"),
+      output = "long"
+    ),
+    class = "spicy_fallback"
+  )
+  expect_match(conditionMessage(w), why, fixed = TRUE)
+  lg <- as.data.frame(r)
+  expect_true("B" %in% lg$estimate_type)
+  expect_false("ame" %in% lg$estimate_type)
+}
+
+test_that("data that are not those of the fit give no AME, with the reason", {
+  .aml_skip()
+  long <- .aml_long()
+  fit <- mlogit::mlogit(mode ~ price | inc, data = long)
+  whole <- long
+  long$price <- long$price + long$catch
+  .aml_expect_empty(
+    fit,
+    "the predictions on the data of the fit no longer match its fitted values."
+  )
+  long <- whole[-(1:8), ]
+  .aml_expect_empty(fit, "the rows of the fit are no longer found in its data.")
+  long <- whole
+  outside <- function(f) {
+    held <- long
+    mlogit::mlogit(f, data = held)
+  }
+  .aml_expect_empty(
+    outside(mode ~ price | inc),
+    "its data, `held`, are not found."
+  )
+  .aml_expect_empty(
+    mlogit::mlogit(mode ~ price | rank(inc), data = long),
+    "the value of `rank(inc)` depends on the other rows of the data"
+  )
+})
+
+test_that("a value without prediction beside it empties the cells", {
+  .aml_skip()
+  long <- .aml_long()
+  long$over <- pmax(long$price - 20, 0)
+  expect_gt(sum(long$over == 0), 100L)
+  # The AME of a table that empties those of `over`, with its reason.
+  others <- function(fit, why, ...) {
+    w <- expect_warning(
+      a <- .aml_rows(fit, ...),
+      class = "spicy_undefined_stat"
+    )
+    expect_match(conditionMessage(w), why, fixed = TRUE)
+    expect_false(any(grepl("over", a$term, fixed = TRUE)))
+    a
+  }
+  # The square root has no slope at 0; x^1.5 has one, 0, but no prediction
+  # below. The other predictor keeps its effects, those of the closed form.
+  below <- "No AME for `over`: the model has no prediction just below or just"
+  for (f in c(
+    mode ~ sqrt(over) + catch | inc,
+    mode ~ I(over^1.5) + catch | inc
+  )) {
+    fit <- eval(bquote(mlogit::mlogit(.(f), data = long)))
+    a <- others(fit, below)
+    P <- fit$probabilities
+    expect_equal(
+      .aml_of(a, "catch")$estimate,
+      unname(stats::coef(fit)[["catch"]] * colMeans(P * (1 - P))),
+      tolerance = 1e-6
+    )
+    # The change for one unit is defined.
+    a <- .aml_rows(fit, ame_type = "unit")
+    expect_true(all(is.finite(.aml_of(a, "over")$estimate)))
+  }
+  # One unit above the largest value of a bounded term.
+  long$top <- max(long$price)
+  fit <- mlogit::mlogit(mode ~ sqrt(top - price) + catch | 0, data = long)
+  w <- expect_warning(
+    a <- .aml_rows(fit, ame_type = "unit"),
+    class = "spicy_undefined_stat"
+  )
+  expect_match(
+    conditionMessage(w),
+    "No AME for `price`: the model has no prediction one unit above some",
+    fixed = TRUE
+  )
+  expect_warning(
+    .aml_rows(fit, ame_type = "sd"),
+    "no prediction one standard deviation above some",
+    fixed = TRUE,
+    class = "spicy_undefined_stat"
+  )
+  # Nothing is left when the only predictor is that one.
+  alone <- mlogit::mlogit(mode ~ sqrt(over) | 0, data = long)
+  expect_warning(
+    lg <- as.data.frame(table_regression(
+      alone,
+      show_columns = c("b", "ame"),
+      output = "long"
+    )),
+    class = "spicy_undefined_stat"
+  )
+  expect_false("ame" %in% lg$estimate_type)
+})
+
+test_that("a predictor whose prediction jumps has no slope", {
+  .aml_skip()
+  skip_if_not_installed("marginaleffects")
+  long <- .aml_long()
+  slope <- function(fit) {
+    w <- expect_warning(
+      r <- table_regression(fit, show_columns = c("b", "ame")),
+      class = "spicy_undefined_stat"
+    )
+    expect_match(conditionMessage(w), "No AME for `inc`", fixed = TRUE)
+    expect_match(attr(r, "note"), "modeled with a threshold", fixed = TRUE)
+    expect_warning(a <- .aml_rows(fit), class = "spicy_undefined_stat")
+    a
+  }
+  # By the formula alone, then by the values of the term.
+  a <- slope(mlogit::mlogit(mode ~ price | cut(inc, 3), data = long))
+  expect_true(all(is.finite(.aml_of(a, "price")$estimate)))
+  expect_false(any(grepl("inc", a$term) & !is.na(a$estimate)))
+  step <- mlogit::mlogit(mode ~ price | ifelse(inc > 3, inc, 0), data = long)
+  a <- slope(step)
+  expect_false(any(grepl("inc", a$term) & !is.na(a$estimate)))
+  # The change for one unit is defined.
+  a <- .aml_rows(step, ame_type = "unit")
+  expect_true(all(is.finite(a$estimate)))
+})
+
+
+# ---- The refusals -------------------------------------------------------------
+
+test_that("another model than the multinomial logit has no AME, and says why", {
+  .aml_skip()
+  long <- .aml_long()
+  closed <- "The AME is computed for the multinomial logit alone."
+  refused <- function(fit, why) {
+    e <- expect_error(
+      table_regression(fit, show_columns = c("b", "ame")),
+      class = "spicy_invalid_input"
+    )
+    expect_match(conditionMessage(e), why, fixed = TRUE)
+  }
+  het <- mlogit::mlogit(mode ~ price | 0, data = long, heterosc = TRUE)
+  refused(het, closed)
+  mixed <- mlogit::mlogit(
+    mode ~ price + catch | 0,
+    data = long,
+    rpar = c(catch = "n"),
+    R = 5
+  )
+  refused(mixed, closed)
+  # Beside a multinomial logit, its cells stay empty.
+  ml <- mlogit::mlogit(mode ~ price | 0, data = long)
+  w <- expect_warning(
+    r <- table_regression(
+      list(ml, het),
+      show_columns = c("b", "ame"),
+      output = "long"
+    ),
+    class = "spicy_fallback"
+  )
+  expect_match(
+    conditionMessage(w),
+    "Model 2 (`mlogit`): the AME is computed for the multinomial logit alone.",
+    fixed = TRUE
+  )
+  lg <- as.data.frame(r)
+  expect_identical(unique(lg$model_id[lg$estimate_type == "ame"]), "M1")
+  # A coefficient held at a value.
+  held <- mlogit::mlogit(
+    mode ~ price + catch | 0,
+    data = long,
+    constPar = c(catch = 0.4)
+  )
+  expect_match(.mlogit_ame_refused(held), "`constPar`", fixed = TRUE)
+})
+
+
+# ---- The table ----------------------------------------------------------------
+
+test_that("each effect stands in the section of its alternative", {
+  .aml_skip()
+  long <- .aml_long()
+  fit <- mlogit::mlogit(mode ~ price + catch | inc, data = long)
+  r <- table_regression(fit, show_columns = c("b", "ame"))
+  v <- trimws(r$Variable)
+  section <- c("inc", "price", "catch")
+  i <- match("Alternative-invariant:", v)
+  expect_identical(
+    v[seq(i, length.out = 22L)],
+    c(
+      "Alternative-invariant:",
+      "price",
+      "catch",
+      as.vector(vapply(
+        c("boat:", "charter:", "pier:"),
+        function(h) c(h, "(Intercept)", section),
+        character(5)
+      )),
+      "beach:",
+      section
+    )
+  )
+  note <- attr(r, "note")
+  expect_match(note, "Reference alternative: beach.", fixed = TRUE)
+  expect_match(
+    note,
+    paste(
+      "AME of a predictor that varies across alternatives: effect of its value",
+      "for an alternative on the probability of that alternative (own effect);",
+      "cross effects are not shown."
+    ),
+    fixed = TRUE
+  )
+  withr::local_options(spicy.language = "fr")
+  expect_match(
+    attr(table_regression(fit, show_columns = c("b", "ame")), "note"),
+    "effet de sa valeur pour une alternative sur la probabilit\u00E9 de cette",
+    fixed = TRUE
+  )
+})
+
+test_that("the note says what the table shows", {
+  .aml_skip()
+  long <- .aml_long()
+  long$rich <- factor(ifelse(long$inc > 4, "yes", "no"))
+  note <- function(fit) {
+    attr(table_regression(fit, show_columns = c("b", "ame")), "note")
+  }
+  own <- "varies across alternatives"
+  slope <- "AME of a continuous predictor"
+  n <- note(mlogit::mlogit(mode ~ 0 | rich, data = long))
+  expect_no_match(n, own, fixed = TRUE)
+  expect_no_match(n, slope, fixed = TRUE)
+  n <- note(mlogit::mlogit(mode ~ 0 | inc, data = long))
+  expect_no_match(n, own, fixed = TRUE)
+  expect_match(n, slope, fixed = TRUE)
+})
+
+test_that("coefficients shared by all the alternatives keep one AME column", {
+  .aml_skip()
+  long <- .aml_long()
+  fit <- mlogit::mlogit(mode ~ price + catch | 0, data = long)
+  r <- table_regression(fit, show_columns = c("b", "ame"))
+  expect_identical(ncol(r), 3L)
+  v <- trimws(r$Variable)
+  expect_identical(sum(v == "price"), 5L)
+  # Beside another fit, each model has its own column.
+  fit2 <- mlogit::mlogit(mode ~ price + catch | inc, data = long)
+  r2 <- table_regression(list(fit, fit2), show_columns = c("b", "ame"))
+  expect_identical(ncol(r2), 5L)
+})

@@ -1529,23 +1529,11 @@
         show_columns = "adj_r2": zeroinfl
       ----
       error: spicy_invalid_input, spicy_error
-        Token `"ame"` in `show_columns` is not available for `mlogit` models.
-        i marginaleffects computes predictions but not slopes (average marginal effects) for mlogit's one-row-per-choice data structure.
-      Received by 1:
-        show_columns = "ame": mlogit
-      ----
-      error: spicy_invalid_input, spicy_error
         Token `"ame"` in `show_columns` is not defined for Cox models.
         i Average marginal effects on a Cox proportional-hazards fit are on an ambiguous survival / hazard scale with unreliable standard errors. Report hazard ratios instead with `exponentiate = TRUE`.
         i For absolute effects, use the survival estimand columns: `show_columns = c("b", "rmst")` with `tau = `, or `"risk_diff"` with `at_time = `.
       Received by 3:
         show_columns = "ame": coxph, cph, svycoxph
-      ----
-      error: spicy_invalid_input, spicy_error
-        Token `"ame_ci"` in `show_columns` is not available for `mlogit` models.
-        i marginaleffects computes predictions but not slopes (average marginal effects) for mlogit's one-row-per-choice data structure.
-      Received by 1:
-        show_columns = "ame_ci": mlogit
       ----
       error: spicy_invalid_input, spicy_error
         Token `"ame_ci"` in `show_columns` is not defined for Cox models.
@@ -1557,18 +1545,12 @@
       error: spicy_invalid_input, spicy_error
         Token `"ame_df"` in `show_columns` has no value for any model in the table: its tests are z tests, which have no degrees of freedom.
         i The column gives the degrees of freedom of the t tests of the AME, those of a model whose coefficients are tested on a t distribution.
-      Received by 29:
+      Received by 30:
         show_columns = "ame_df": bam, betareg, brglm_mean, clm, flac, gam_betar,
             gam_logit, gam_nb, geeglm, glm.nb, glm_logit, glm_poisson,
             glm_probit, glmer, glmmTMB, glmrob, hurdle, lmer, logistf, lrm,
-            mblogit, multinom, polr, pvgam, rlm, rms_Glm, survreg, tobit,
+            mblogit, mlogit, multinom, polr, pvgam, rlm, rms_Glm, survreg, tobit,
             zeroinfl
-      ----
-      error: spicy_invalid_input, spicy_error
-        Token `"ame_df"` in `show_columns` is not available for `mlogit` models.
-        i marginaleffects computes predictions but not slopes (average marginal effects) for mlogit's one-row-per-choice data structure.
-      Received by 1:
-        show_columns = "ame_df": mlogit
       ----
       error: spicy_invalid_input, spicy_error
         Token `"ame_df"` in `show_columns` is not defined for Cox models.
@@ -1578,23 +1560,11 @@
         show_columns = "ame_df": coxph, cph, svycoxph
       ----
       error: spicy_invalid_input, spicy_error
-        Token `"ame_p"` in `show_columns` is not available for `mlogit` models.
-        i marginaleffects computes predictions but not slopes (average marginal effects) for mlogit's one-row-per-choice data structure.
-      Received by 1:
-        show_columns = "ame_p": mlogit
-      ----
-      error: spicy_invalid_input, spicy_error
         Token `"ame_p"` in `show_columns` is not defined for Cox models.
         i Average marginal effects on a Cox proportional-hazards fit are on an ambiguous survival / hazard scale with unreliable standard errors. Report hazard ratios instead with `exponentiate = TRUE`.
         i For absolute effects, use the survival estimand columns: `show_columns = c("b", "rmst")` with `tau = `, or `"risk_diff"` with `at_time = `.
       Received by 3:
         show_columns = "ame_p": coxph, cph, svycoxph
-      ----
-      error: spicy_invalid_input, spicy_error
-        Token `"ame_se"` in `show_columns` is not available for `mlogit` models.
-        i marginaleffects computes predictions but not slopes (average marginal effects) for mlogit's one-row-per-choice data structure.
-      Received by 1:
-        show_columns = "ame_se": mlogit
       ----
       error: spicy_invalid_input, spicy_error
         Token `"ame_se"` in `show_columns` is not defined for Cox models.
@@ -4432,6 +4402,7 @@
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not supported for this model class (`mlogit`).
         i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "basic" (with beta): mlogit
       ----
@@ -4722,6 +4693,7 @@
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not supported for this model class (`mlogit`).
         i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "posthoc" (with beta): mlogit
       ----
@@ -5012,6 +4984,7 @@
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "pseudo"` is not supported for this model class (`mlogit`).
         i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "pseudo" (with beta): mlogit
       ----
@@ -5288,6 +5261,7 @@
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not supported for this model class (`mlogit`).
         i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "refit" (with beta): mlogit
       ----
@@ -5578,6 +5552,7 @@
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not supported for this model class (`mlogit`).
         i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "smart" (with beta): mlogit
       ----

@@ -1159,6 +1159,9 @@
   note_ame_domain = "AME not shown for a predictor with values at the edge of the domain of its transformation: the prediction does not exist just beside them, and no average slope can be computed.",
   note_ame_gap = "AME not shown for a predictor whose increase takes some values out of the domain of its transformation, where the prediction does not exist.",
   note_ame_unsettled = "AME not shown for a predictor whose average slope does not settle as the step of the numerical derivative decreases.",
+  # A variable of the alternatives of an mlogit fit, `price`: its effect on
+  # the probability of the alternative it is that of.
+  note_ame_own_alternative = "AME of a predictor that varies across alternatives: effect of its value for an alternative on the probability of that alternative (own effect); cross effects are not shown.",
   # The scale of the AME of a tobit model: its prediction is the linear
   # predictor, the mean of the latent outcome.
   note_ame_tobit = "AME of a tobit model: computed on the latent (uncensored) outcome.",

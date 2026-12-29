@@ -339,7 +339,7 @@ the `Thresholds` block; they are Wald only, without AME. See
 **Multinomial.** `nnet::multinom` renders outcome categories as
 columns with per-outcome AME, and so does `mclogit::mblogit`, the same
 model, without random effects; `mlogit::mlogit` renders per-alternative
-rows for discrete-choice designs. See
+rows for discrete-choice designs, with one AME per alternative. See
 [*Multinomial regression tables*](table-regression-multinomial.html).
 
 **Counts and two-part.** Poisson and negative binomial through
@@ -479,7 +479,7 @@ robust variance, the AME, `standardized`, `nested = TRUE` and
 `exponentiate`.
 
 The same contract applies inside a family. A request a class cannot
-honor, such as `HC3` for `multinom`, AME for `mlogit`, `exponentiate`
+honor, such as `HC3` for `multinom`, AME for `clmm`, `exponentiate`
 on a probit link or `p_adjust` on a Bayesian table, is refused with
 the reason and the supported alternative.
 

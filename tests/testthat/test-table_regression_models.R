@@ -344,9 +344,10 @@ test_that("the values of an argument are written from the registry", {
   expect_match(cols, "given as a number fills", fixed = TRUE)
   expect_match(
     .render_family_arg("Multinomial", "show_columns"),
-    "`mlogit`: no other token.",
+    "`\"ame_p\"` (these 4: multinomial logit alone).",
     fixed = TRUE
   )
+  expect_identical(.md_columns_cell("t, p", c("t", "p")), "no other token")
   # A class with several themes has a list under its name, one theme a
   # line; a class with one theme stays on its line.
   ord <- .render_family_arg("Ordinal", "show_columns")

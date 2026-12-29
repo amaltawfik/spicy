@@ -354,22 +354,6 @@ test_that("frame AME honors the requested robust vcov (SE), estimate invariant",
   expect_equal(ar$p_value, orc$p.value[idx], tolerance = 1e-10)
 })
 
-test_that("mlogit advertises no AME (marginaleffects has no slopes() for it)", {
-  skip_if_not_installed("mlogit")
-  data("Fishing", package = "mlogit", envir = environment())
-  fd <- mlogit::mlogit.data(
-    Fishing,
-    varying = 2:9,
-    shape = "wide",
-    choice = "mode"
-  )
-  mm <- mlogit::mlogit(mode ~ price + catch, data = fd)
-  expect_false(isTRUE(as_regression_frame(mm)$info$supports$ame))
-  expect_error(
-    table_regression(mm, show_columns = c("b", "ame"), output = "data.frame")
-  )
-})
-
 test_that("glmmTMB AME is model-based and pinned; CR2 is refused up front", {
   skip_if_not_installed("glmmTMB")
   skip_if_not_installed("marginaleffects")

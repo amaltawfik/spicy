@@ -245,6 +245,9 @@ rc_conditions <- list(
     !.glmmTMB_is_ordinal(fit) && rc_is_ml(fit)
   },
   "right-censored without entry time" = rc_no_entry,
+  "multinomial logit alone" = function(fit) {
+    sum(fit$npar) == fit$npar[["covariates"]]
+  },
   "no strata" = function(fit) length(fit$scale) == 1L,
   "maximum likelihood" = rc_is_ml,
   "family with a log-likelihood" = function(fit) {

@@ -463,9 +463,24 @@ situations** (1182 anglers), not the 4728 rows of the long-format
 data: each angler contributes one choice, and that is the model's
 sample size.
 
-Three guardrails: average marginal effects are refused for `mlogit`
-(`marginaleffects` has no slopes method for its one-row-per-choice
-structure); the robust `vcov` are `"CR0"` and `"CR1"`, with one
+The average marginal effects put both kinds of covariate on the
+probability scale:
+
+```{r mlogit-ame, eval = have_mlogit}
+table_regression(fit_choice, show_columns = c("b", "ame", "ame_se", "p"))
+```
+
+`income_k` has one effect per mode, on the probability of choosing it,
+and the four effects sum to zero, as with `multinom()`. `price` and
+`catch` have their **own** effect: how the probability of a mode moves
+with the price of that same mode. A dearer mode also sends anglers to
+the other three. These cross effects are not shown, and the note says
+so. The reference alternative has no coefficient, but it has effects:
+its section closes the table.
+
+Three guardrails: these effects are computed for the multinomial logit
+alone, and refused with nests, random coefficients, unequal variances
+or probit errors; the robust `vcov` are `"CR0"` and `"CR1"`, with one
 cluster value per choice situation, not per long-format row; and
 `HC*` is refused outright, because `sandwich::vcovHC()` mis-scales the
 sandwich for mlogit's per-choice-situation scores.
