@@ -254,6 +254,7 @@ test_that("a step computed on the data empties its own cells alone", {
 
 test_that("a term no expression can hold empties the AME of its variables", {
   skip_on_cran()
+  skip_if_not_installed("survival")
   skip_if_not_installed("marginaleffects")
   skip_if_not_installed("broom")
   d <- rt_data()
@@ -312,17 +313,19 @@ test_that("a term no expression can hold empties the AME of its variables", {
     )
     rt_expect_twin(got, others(cr(stats::lm(y ~ r * sex, d))), 1)
   }
-  # A class that evaluates the term again, and a matrix, whose columns have
-  # one mean: no AME at all.
+  # Two classes that evaluate the term again, and a matrix, whose columns
+  # have one mean: no AME at all.
   d$m <- cbind(d$age, d$z)
   fits <- list(`I(m - mean(m))` = stats::lm(y ~ I(m - mean(m)) + sex, d))
   if (requireNamespace("nlme", quietly = TRUE)) {
     fits$`rank(age)` <- nlme::gls(y ~ rank(age) + sex, d)
   }
+  Surv <- survival::Surv
+  fits$` rank(age)` <- survival::survreg(Surv(time, ev) ~ rank(age) + sex, d)
   for (term in names(fits)) {
     expect_warning(
       rows <- rt_ame(fits[[term]]),
-      paste0("the value of `", term, "` depends on the other rows"),
+      paste0("the value of `", trimws(term), "` depends on the other rows"),
       fixed = TRUE,
       class = "spicy_fallback"
     )
@@ -353,6 +356,8 @@ test_that("a term on the levels of the fit is no term of the other rows", {
     quote(reorder(g, age))
   )
   for (e in free) {
+    # An expression that fails is by row as well.
+    expect_length(eval(e, d, env), nrow(d))
     expect_true(.by_row(e, d, env), info = deparse1(e))
   }
   bound <- list(

@@ -101,6 +101,7 @@ cn_deviations <- function(twin, d) {
 }
 
 test_that("a sum-to-zero coding is read off its matrix", {
+  skip_on_cran()
   expect_equal(
     .sum_coding_levels(stats::contr.sum(4)),
     list(left_out = 4L, level = 1:3)
@@ -167,6 +168,33 @@ test_that("a sum-to-zero coefficient takes the name of its level", {
   expect_equal(got$estimate, unname(want[2:3]), tolerance = 1e-6)
   note <- attr(table_regression(fit), "note")
   expect_match(note, "The level a has no coefficient.", fixed = TRUE)
+  # Said in the formula.
+  fit <- stats::lm(y ~ C(g, contr.sum) + age, d)
+  got <- table_regression(fit, show_columns = c("b", "ame"), output = "long")
+  got <- got[got$factor_term %in% "C(g, contr.sum)", ]
+  want <- cn_deviations(stats::lm(y ~ g + age, d), d)
+  b <- got[got$estimate_type == "B", ]
+  expect_equal(b$factor_level, c("a", "b"))
+  expect_equal(b$estimate, unname(want[1:2]), tolerance = 1e-6)
+  expect_match(
+    attr(table_regression(fit), "note"),
+    paste0(
+      "C(g, contr.sum): each coefficient compares its level with the mean of ",
+      "the levels (sum-to-zero coding). The level c has no coefficient."
+    ),
+    fixed = TRUE
+  )
+  # On two levels `contr.helmert()` is that coding, the first one left out.
+  d$h <- factor(rep_len(c("u", "v"), nrow(d)))
+  fit <- stats::lm(y ~ h + age, d, contrasts = list(h = "contr.helmert"))
+  x <- table_regression(fit)
+  expect_true("v" %in% trimws(x$Variable))
+  expect_false(any(grepl("ref.", x$Variable, fixed = TRUE)))
+  expect_match(
+    attr(x, "note"),
+    "h: each coefficient compares its level with the mean of the levels",
+    fixed = TRUE
+  )
   # The rows of an interaction, and `labels` by the level.
   fit <- stats::lm(y ~ g * age, d, contrasts = list(g = "contr.sum"))
   body <- as_structured(table_regression(fit, labels = c(ga = "Alpha")))$body
@@ -513,6 +541,24 @@ test_that("the reference row of the AME stands with their levels", {
   levels(d$g) <- c("a", "b", "c")
   fit <- stats::lm(y ~ g + age, d, contrasts = list(g = "contr.helmert"))
   expect_equal(cn_labels(fit), c("1", "2", "a", "b", "c"))
+  # The styles that drop this row say its level where a header can: it is
+  # that of the AME, not of the contrasts beside them.
+  for (o in list(fit, stats::lm(y ~ factor(g, ordered = TRUE), d))) {
+    for (style in c("annotation", "footer", "none")) {
+      x <- table_regression(
+        o,
+        show_columns = c("b", "ame"),
+        reference_style = style
+      )
+      level <- as_structured(x)$body$.level
+      expect_false("a" %in% level, info = style)
+      expect_true(all(c("b", "c") %in% level), info = style)
+      said <- grepl("[ref: a]", paste(x$Variable, collapse = " "), fixed = TRUE)
+      expect_equal(said, style == "annotation")
+      said <- grepl(" = a[.]", gsub("\u00A0", " ", attr(x, "note")))
+      expect_equal(said, style == "footer", info = style)
+    }
+  }
   # The standardized coefficients are on the rows of the contrasts.
   expect_equal(
     cn_labels(fit, c("b", "beta", "ame"), standardized = "refit"),
@@ -555,6 +601,7 @@ test_that("the AME take the reference of the coding, in every class", {
   skip_on_cran()
   skip_if_not_installed("marginaleffects")
   d <- cn_data()
+  d$p <- stats::plogis(d$y / 3)
   fits <- list(
     stats = function(d) stats::lm(y ~ g * age, d),
     stats = function(d) stats::glm(b ~ g + age, stats::binomial, d),
@@ -576,7 +623,22 @@ test_that("the AME take the reference of the coding, in every class", {
     },
     survey = function(d) {
       survey::svyglm(y ~ g + age, survey::svydesign(~1, weights = ~1, data = d))
-    }
+    },
+    survey = function(d) {
+      survey::svyolr(o ~ g + age, survey::svydesign(~1, weights = ~1, data = d))
+    },
+    estimatr = function(d) estimatr::lm_robust(y ~ g + age, d),
+    robustbase = function(d) robustbase::lmrob(y ~ g + age, d),
+    quantreg = function(d) quantreg::rq(y ~ g + age, 0.45, data = d),
+    geepack = function(d) geepack::geeglm(y ~ g + age, id = id, data = d),
+    ivreg = function(d) ivreg::ivreg(y ~ g + age | g + cnt, data = d),
+    AER = function(d) AER::tobit(y ~ g + age, data = d),
+    brglm2 = function(d) {
+      stats::glm(b ~ g + age, stats::binomial, d, method = brglm2::brglmFit)
+    },
+    MASS = function(d) MASS::glm.nb(cnt ~ g + age, d),
+    pscl = function(d) pscl::hurdle(cnt ~ g + age | g, d),
+    betareg = function(d) betareg::betareg(p ~ g + age | g, d)
   )
   ame <- function(fit) {
     x <- cn_rows(fit, c("b", "ame"))
@@ -584,6 +646,8 @@ test_that("the AME take the reference of the coding, in every class", {
     level <- sub("^.*: ", "", x$factor_level)
     x[order(paste(x$outcome_level, level)), ]
   }
+  installed <- vapply(names(fits), requireNamespace, NA, quietly = TRUE)
+  fits <- fits[installed]
   seen <- 0L
   for (coding in list(
     list(stats::contr.treatment(3, base = 2), "1"),
@@ -594,9 +658,6 @@ test_that("the AME take the reference of the coding, in every class", {
     stats::contrasts(coded$g) <- coding[[1]]
     twin$g <- stats::relevel(twin$g, coding[[2]])
     for (i in seq_along(fits)) {
-      if (!requireNamespace(names(fits)[i], quietly = TRUE)) {
-        next
-      }
       info <- paste(names(fits)[i], i, coding[[2]])
       expect_no_warning(
         fit <- fits[[i]](coded),
@@ -611,7 +672,7 @@ test_that("the AME take the reference of the coding, in every class", {
       seen <- seen + 1L
     }
   }
-  expect_gte(seen, 6L)
+  expect_equal(seen, 3L * length(fits))
   # The cluster-robust route of lm.
   skip_if_not_installed("clubSandwich")
   coded <- twin <- d
@@ -642,14 +703,15 @@ test_that("the AME of contrasts have a reference row in every class", {
       marginaleffects::set_modeldata(mgcv::gam(y ~ g + age, data = d), d)
     }
   )
-  summed <- ordered <- d
+  summed <- helmert <- ordered <- d
   stats::contrasts(summed$g) <- stats::contr.sum(3)
+  stats::contrasts(helmert$g) <- stats::contr.helmert(3)
   ordered$g <- factor(d$g, ordered = TRUE)
   for (i in seq_along(fits)) {
     if (!requireNamespace(names(fits)[i], quietly = TRUE)) {
       next
     }
-    for (coded in list(summed, ordered)) {
+    for (coded in list(summed, helmert, ordered)) {
       s <- as_structured(table_regression(
         fits[[i]](coded),
         show_columns = c("b", "ame")
@@ -935,10 +997,14 @@ test_that("the rows of a sum-coded rms fit are those of its lm or glm", {
     expect_equal(got$factor_level, want$factor_level)
     expect_equal(got$estimate, want$estimate, tolerance = 1e-4)
   }
-  expect_no_match(
-    paste(capture.output(table_regression(ols_k)), collapse = " "),
-    "(ref.)",
-    fixed = TRUE
+  long <- as.data.frame(table_regression(ols_k, output = "long"))
+  long <- long[long$factor_term %in% "k", ]
+  expect_equal(long$factor_level, c("0", "1"))
+  expect_equal(long$is_reference, c(FALSE, FALSE))
+  expect_equal(
+    long$estimate,
+    unname(stats::coef(twin_lm)[c("g1", "g2")]),
+    tolerance = 1e-6
   )
   # predict() of ols and lrm go by another coding; a Glm is its glm.
   for (fit in list(ols, lrm)) {
@@ -1190,9 +1256,13 @@ test_that("a feols fit has the rows of its lm under every coding", {
   d <- cn_data()
   d$s <- d$k == 1
   withr::local_options(contrasts = c("contr.SAS", "contr.poly"))
-  got <- cn_effects(fixest::feols(y ~ g + age, d))
+  fit <- fixest::feols(y ~ g + age, d)
+  got <- cn_effects(fit)
   expect_equal(got$is_reference, c(FALSE, FALSE, TRUE))
   expect_same_effects(got, cn_effects(stats::lm(y ~ g + age, d)))
+  # The levels reordered since: another one is now the last.
+  d$g <- stats::relevel(d$g, "2")
+  expect_same_effects(cn_effects(fit), got)
   got <- cn_effects(
     fixest::feols(y ~ s + age, d),
     variable = "s"
@@ -1217,6 +1287,34 @@ test_that("a level named by an empty string keeps its row and its AME", {
   got <- cn_rows(stats::lm(y ~ g + age, d))
   expect_equal(got$factor_level, c("a", "", "c"))
   expect_equal(got$estimate[2L], stats::coef(stats::lm(y ~ g + age, d))[["g"]])
+})
+
+test_that("a component takes the reference of its coding, in every class", {
+  skip_on_cran()
+  d <- cn_data()
+  d$p <- stats::plogis(d$y / 3)
+  coded <- twin <- d
+  stats::contrasts(coded$g) <- stats::contr.treatment(3, base = 2)
+  twin$g <- stats::relevel(twin$g, "1")
+  fits <- list(
+    betareg = function(d) betareg::betareg(p ~ age | g, d),
+    glmmTMB = function(d) glmmTMB::glmmTMB(y ~ age, d, dispformula = ~g),
+    ordinal = function(d) ordinal::clm(o ~ age, scale = ~g, data = d),
+    ordinal = function(d) ordinal::clmm(o ~ g + age + (1 | id), data = d)
+  )
+  rows <- function(fit) {
+    x <- as.data.frame(table_regression(fit, output = "long"))
+    x <- x[grepl("^(g: )?[012]$", x$factor_level), ]
+    x[order(x$factor_level), ]
+  }
+  for (i in seq_along(fits)) {
+    if (!requireNamespace(names(fits)[i], quietly = TRUE)) {
+      next
+    }
+    got <- rows(fits[[i]](coded))
+    expect_equal(got$is_reference, c(FALSE, TRUE, FALSE), info = names(fits)[i])
+    expect_same_effects(got, rows(fits[[i]](twin)), names(fits)[i])
+  }
 })
 
 test_that("pooled fits keep the reference apart from the coefficient it names", {

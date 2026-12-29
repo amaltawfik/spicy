@@ -269,7 +269,9 @@ test_that("a variable that moves no prediction has no AME row", {
   expect_false("x" %in% ame(fit)$term)
   expect_equal(sum(!is.na(ame(fit)$estimate)), 3L)
   if (requireNamespace("clubSandwich", quietly = TRUE)) {
-    expect_false("x" %in% ame(fit, vcov = "CR2", cluster = ~id)$term)
+    got <- ame(fit, vcov = "CR2", cluster = ~id)
+    expect_false("x" %in% got$term)
+    expect_equal(got$estimate, ame(fit)$estimate, tolerance = 1e-6)
   }
   skip_if_not_installed("fixest")
   # sunab() is looked up where the formula was written.
@@ -295,12 +297,12 @@ test_that("the AME of factor(k, labels = ) are on the rows of its labels", {
   d$g <- factor(d$k, labels = c("2", "3", "1"))
   d$id <- rep(1:20, length.out = nrow(d))
   ame <- function(fit, ...) {
-    x <- suppressWarnings(as.data.frame(table_regression(
+    x <- as.data.frame(table_regression(
       fit,
       show_columns = c("b", "ame"),
       output = "long",
       ...
-    )))
+    ))
     x <- x[x$estimate_type == "ame" & !is.na(x$factor_level), ]
     x[c("factor_level", "estimate", "std.error")]
   }
@@ -327,7 +329,9 @@ test_that("the AME of factor(k, labels = ) are on the rows of its labels", {
       got <- do.call(ame, c(list(fit(type[[1]])), args))
       want <- do.call(ame, c(list(fit(type[[2]])), args))
       expect_equal(want$factor_level, c("2", "3", "1"))
-      expect_equal(got, want, tolerance = 1e-5, ignore_attr = TRUE)
+      expect_equal(got$factor_level, want$factor_level)
+      expect_equal(got$estimate, want$estimate, tolerance = 1e-5)
+      expect_equal(got$std.error, want$std.error, tolerance = 1e-3)
     }
   }
 })

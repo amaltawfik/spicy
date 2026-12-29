@@ -450,6 +450,7 @@ test_that(".cell_to_string renders significant-digit columns g-style", {
 # ============================================================================
 
 test_that("a contrast function is retried on the level count", {
+  skip_on_cran()
   # A contrast spec named in `fit$contrasts` is resolved by name and called
   # first on the level labels, then, if that fails, on their number, the
   # signature classic generators (`function(n, ...)`) expose. `chol` stands

@@ -295,6 +295,7 @@ test_that("fixest fits with missing values, zero weights and fixed effects", {
 
 test_that("a fixest fit with fixed effects, made in a function, has its AME", {
   skip_on_cran()
+  skip_if_not_installed("marginaleffects")
   skip_if_not_installed("fixest")
   local_rows <- rad_birthwt()
   fit <- fixest::feols(bwt ~ age + lwt | race, data = local_rows)

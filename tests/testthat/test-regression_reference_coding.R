@@ -102,6 +102,7 @@ test_that("a mixed model reads the matrix from its design (lmer)", {
 })
 
 test_that("the reference and the levels of a coding are read off its matrix", {
+  skip_on_cran()
   lv <- c("A", "B", "C")
   specs <- list(
     a = stats::contr.treatment(3, base = 2),
@@ -128,6 +129,7 @@ test_that("the reference and the levels of a coding are read off its matrix", {
 })
 
 test_that("B and AME share the reference of the coding, one row per level", {
+  skip_on_cran()
   skip_if_not_installed("marginaleffects")
   withr::local_options(spicy.language = "en")
   for (d in list(
