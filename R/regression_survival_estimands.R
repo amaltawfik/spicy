@@ -750,6 +750,10 @@
   exprs <- as.list(attr(tt, "variables"))[-1L][used]
   # As predict() evaluates them: `poly(x, 2)` with the basis of the fit.
   pv <- as.list(attr(tt, "predvars") %||% attr(tt, "variables"))[-1L][used]
+  held <- lapply(pv, function(e) {
+    tryCatch(eval(e, data, env), error = function(e) NULL)
+  })
+  names(held) <- cols
   inside <- lapply(exprs, all.vars)
   vars <- setdiff(unique(unlist(inside)), .coxph_strata_vars(fit))
   vars <- intersect(vars, names(data))
@@ -759,12 +763,8 @@
     at <- which(vapply(inside, function(w) v %in% w, logical(1)))
     bare <- vapply(exprs[at], identical, logical(1), as.name(v))
     # The column itself, in backticks when its name asks for them.
-    named <- if (any(bare)) cols[at[bare]] else .ame_lm_column(v, cols)
-    leveled <- named %in%
-      cols &&
-      .spicy_is_categorical(
-        tryCatch(eval(pv[[match(named, cols)]], data, env), error = identity)
-      )
+    named <- if (any(bare)) cols[at[bare]] else .ame_lm_column(v, held)
+    leveled <- .spicy_is_categorical(held[[named]])
     spec <- list(
       var = v,
       term = if (leveled == .spicy_is_categorical(x)) named else v

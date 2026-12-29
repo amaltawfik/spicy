@@ -159,6 +159,20 @@ apply_p_adjust_to_frame_coefs <- function(
   terms
 }
 
+# Which rows are the AME of a variable at the head of the block of its term
+# (`.reg_key_rows()`). Named "x", it is shown on the line "bs(x)": `keep`
+# and `drop` find it under both names, and `order` moves it with the block.
+.reg_is_ame_head <- function(aligned) {
+  ca <- aligned$coefs_aligned
+  if (length(aligned$ame_heads) == 0L) {
+    return(rep(FALSE, nrow(ca)))
+  }
+  ca$estimate_type %in%
+    "ame" &
+    is.na(ca$factor_term) &
+    ca$term %in% aligned$ame_heads
+}
+
 # The keys of `labels` that the frames name and the fits do not
 # (`.reg_label_keys()`), as `keep` and `drop` list them: the rows of the
 # subordinate blocks ("s(age)", "rho", "Precision::persons") and the
@@ -239,11 +253,15 @@ apply_keep_drop_filter <- function(
   # The error terms of a selection model follow `keep` / `drop`; the
   # other blocks are exempt (below).
   err <- aligned$coefs_aligned$factor_term %in% .REG_BLOCK_ERROR
-  matches_any <- function(term, patterns) {
+  heads <- .reg_is_ame_head(aligned)
+  block <- ifelse(heads, aligned$coefs_aligned$term, terms)
+  matches_any <- function(patterns) {
     Reduce(
       `|`,
-      lapply(patterns, .reg_pattern_hits, terms = term),
-      rep(FALSE, length(term))
+      lapply(patterns, function(p) {
+        .reg_pattern_hits(p, terms) | .reg_pattern_hits(p, block)
+      }),
+      rep(FALSE, length(terms))
     )
   }
 
@@ -252,7 +270,7 @@ apply_keep_drop_filter <- function(
     # told so, with the argument that governs those rows.
     exempt <- .reg_exempt_names(aligned)
     .reg_warn_dead_patterns(
-      setdiff(terms, unlist(exempt, use.names = FALSE)),
+      setdiff(c(terms, block), unlist(exempt, use.names = FALSE)),
       keep,
       drop,
       call = call,
@@ -261,12 +279,12 @@ apply_keep_drop_filter <- function(
   }
 
   keep_mask <- if (!is.null(keep)) {
-    matches_any(terms, keep)
+    matches_any(keep)
   } else {
     rep(TRUE, length(terms))
   }
   drop_mask <- if (!is.null(drop)) {
-    matches_any(terms, drop)
+    matches_any(drop)
   } else {
     rep(FALSE, length(terms))
   }
@@ -473,7 +491,9 @@ apply_keep_drop_filter <- function(
 .reg_order_rows <- function(aligned) {
   ca <- aligned$coefs_aligned
   name <- .reg_filter_terms(ca, aligned$coef_terms)
+  heads <- .reg_is_ame_head(aligned)
   ft <- ca$factor_term
+  ft[heads] <- ca$term[heads]
   blk <- .reg_is_block(ft)
   fixed <- (blk & ft %in% .REG_ORDER_FIXED_BLOCKS) |
     (ca$estimate_type %in% "vc")

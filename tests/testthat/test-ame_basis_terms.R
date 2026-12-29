@@ -1,0 +1,239 @@
+# ---------------------------------------------------------------------------
+# The AME of a variable that enters through a basis: bs(age), ns(age, 3),
+# poly(age, 2), s(age). A basis of several columns has no coefficient of its
+# own: the AME keeps the name of the variable, however the call is written,
+# and is shown on the header of the block. A term of one column, log(age),
+# shares the row of its coefficient.
+# ---------------------------------------------------------------------------
+
+ab_data <- function() {
+  set.seed(3)
+  d <- data.frame(age = runif(300, 20, 70), z = rnorm(300))
+  eta <- 0.5 + sin(d$age / 10) / 2 + 0.2 * d$z
+  d$y <- exp(eta) + rnorm(300)
+  d$n <- rpois(300, exp(eta))
+  d
+}
+# The name of a data set no workspace holds: the oracle looks for it there.
+ab_basis_data <- ab_data()
+
+ab_fit <- function(class, term) {
+  bs <- splines::bs
+  ns <- splines::ns
+  s <- mgcv::s
+  f <- stats::as.formula(sprintf(
+    "%s ~ %s + z",
+    if (class == "lm") "y" else "n",
+    term
+  ))
+  fit <- switch(
+    class,
+    lm = eval(bquote(lm(.(f), ab_basis_data))),
+    glm = eval(bquote(glm(.(f), poisson, ab_basis_data))),
+    gam = eval(bquote(mgcv::gam(.(f), poisson, ab_basis_data)))
+  )
+  if (class == "gam") {
+    fit <- marginaleffects::set_modeldata(fit, ab_basis_data)
+  }
+  fit
+}
+
+ab_several <- c("bs(age)", "bs(age, df = 4)", "ns(age, 3)", "poly(age, 2)")
+ab_one <- c("ns(age)", "poly(age)", "log(age)")
+
+skip_if_no_ab <- function(...) {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  for (p in c(...)) {
+    skip_if_not_installed(p)
+  }
+}
+
+test_that("the AME of a basis is named after its variable, its value intact", {
+  skip_if_no_ab("mgcv", "broom")
+  cases <- rbind(
+    expand.grid(
+      class = c("lm", "glm"),
+      term = c(ab_several, ab_one),
+      stringsAsFactors = FALSE
+    ),
+    data.frame(class = "gam", term = "s(age)")
+  )
+  for (i in seq_len(nrow(cases))) {
+    k <- cases[i, ]
+    id <- paste(k$class, k$term)
+    fit <- ab_fit(k$class, k$term)
+    td <- broom::tidy(table_regression(
+      fit,
+      show_columns = c("b", "ame", "ame_se")
+    ))
+    a <- td[td$estimate_type == "ame" & td$term != "z", ]
+    expect_identical(
+      a$term,
+      if (k$term %in% ab_one) k$term else "age",
+      label = id
+    )
+    or <- marginaleffects::avg_slopes(fit, variables = "age")
+    expect_equal(a$estimate, or$estimate, tolerance = 1e-5, label = id)
+    expect_equal(a$std.error, or$std.error, tolerance = 1e-3, label = id)
+  }
+})
+
+test_that("every output shows the AME of a basis on the header of its block", {
+  skip_if_no_ab("tinytable", "gt", "flextable", "openxlsx2")
+  for (term in ab_several) {
+    tab <- function(...) {
+      table_regression(
+        ab_fit("lm", term),
+        show_columns = c("b", "ame"),
+        show_fit_stats = FALSE,
+        digits = 5,
+        ...
+      )
+    }
+    out <- tab(output = "data.frame")
+    at <- which(out$variable == term & out$.row_role == "factor_header")
+    expect_length(at, 1L)
+    ame <- out$AME[[at]]
+    expect_true(is.finite(ame), label = term)
+    # No second row for it: the block and z hold every AME.
+    expect_identical(sum(!is.na(out$AME)), 2L, label = term)
+    shown <- formatC(abs(ame), format = "f", digits = 5)
+    cells <- function(html) {
+      rows <- strsplit(gsub("\n", "", html), "<tr", fixed = TRUE)[[1L]]
+      rows <- gsub("<[^>]*>", " ", rows)
+      rows[
+        grepl(paste0(term, ":"), rows, fixed = TRUE) &
+          !grepl("Note", rows, fixed = TRUE)
+      ]
+    }
+    tt <- cells(tinytable::save_tt(tab(output = "tinytable"), "html"))
+    expect_length(tt, 1L)
+    expect_match(tt, shown, fixed = TRUE)
+    gt <- cells(gt::as_raw_html(tab(output = "gt")))
+    expect_length(gt, 1L)
+    expect_match(gt, shown, fixed = TRUE)
+    # A merged header would show its first cell alone.
+    ft <- tab(output = "flextable")$body
+    row <- which(ft$dataset[[1L]] == paste0(term, ":"))
+    expect_length(row, 1L)
+    expect_true(all(ft$spans$rows[row, ] == 1L), label = term)
+    file <- withr::local_tempfile(fileext = ".xlsx")
+    tab(output = "excel", excel_path = file)
+    wb <- openxlsx2::wb_load(file)
+    merged <- unlist(wb$worksheets[[1L]]$mergeCells)
+    xl <- openxlsx2::wb_to_df(wb, col_names = FALSE)
+    row <- which(xl[[1L]] == paste0(term, ":"))
+    expect_length(row, 1L)
+    expect_true(
+      any(
+        abs(suppressWarnings(as.numeric(unlist(xl[row, ]))) - ame) < 1e-9,
+        na.rm = TRUE
+      ),
+      label = term
+    )
+    line <- rownames(xl)[[row]]
+    expect_false(any(grepl(paste0("[A-Z]", line, "\\b"), merged)))
+  }
+})
+
+test_that("keep, drop, order and labels find the AME at the head of a basis", {
+  skip_if_no_ab()
+  for (term in c("bs(age)", "bs(age, df = 4)")) {
+    fit <- ab_fit("lm", term)
+    rows <- function(...) {
+      out <- table_regression(
+        fit,
+        show_columns = c("b", "ame"),
+        show_fit_stats = FALSE,
+        output = "data.frame",
+        ...
+      )
+      # One entry per row, "bs(age)" for a header, "bs(age) 1" for a level.
+      row <- ifelse(is.na(out$level), out$label, paste(out$label, out$level))
+      list(all = row, ame = row[!is.na(out$AME)])
+    }
+    basis <- setdiff(rows()$all, c("(Intercept)", "z"))
+    # By the name of the term: the block and its AME, together.
+    kept <- rows(keep = "^bs\\(")
+    expect_setequal(kept$all, c("(Intercept)", basis))
+    expect_identical(kept$ame, term)
+    dropped <- rows(drop = "^bs\\(")
+    expect_identical(dropped$all, c("(Intercept)", "z"))
+    # By the name of the variable: its AME alone, or left out alone.
+    expect_identical(rows(keep = "^age$")$ame, term)
+    alone <- rows(drop = "^age$")
+    expect_true(all(basis %in% alone$all))
+    expect_identical(alone$ame, "z")
+    # The block moves with its AME.
+    expect_identical(
+      rows(order = c("^z$", "^bs\\("))$all,
+      c("(Intercept)", "z", basis)
+    )
+    for (p in c("^age$", "^bs\\(")) {
+      expect_identical(
+        rows(order = p)$all,
+        c("(Intercept)", basis, "z"),
+        label = p
+      )
+    }
+    # A label of the variable or of the term names the header.
+    for (nm in c("age", term)) {
+      lab <- rows(labels = stats::setNames("Years", nm))
+      expect_identical(lab$ame, c("Years", "z"), label = nm)
+    }
+  }
+})
+
+test_that("inline(), the plot and p_adjust read the AME of a basis", {
+  skip_if_no_ab("ggplot2")
+  p_of <- function(...) {
+    td <- as.data.frame(table_regression(
+      ab_fit("lm", "bs(age)"),
+      show_columns = c("b", "ame", "ame_p"),
+      output = "long",
+      ...
+    ))
+    td <- td[td$estimate_type == "ame", ]
+    stats::setNames(td$p.value, td$term)
+  }
+  raw <- p_of()
+  expect_setequal(names(raw), c("age", "z"))
+  expect_equal(
+    p_of(p_adjust = "holm")[names(raw)],
+    stats::setNames(stats::p.adjust(raw, "holm"), names(raw)),
+    tolerance = 1e-10
+  )
+  for (term in c("bs(age)", "bs(age, df = 4)")) {
+    tab <- table_regression(
+      ab_fit("lm", term),
+      show_columns = c("b", "ame", "ame_ci"),
+      digits = 5
+    )
+    long <- broom::tidy(tab)
+    ame <- long$estimate[long$estimate_type == "ame" & long$term == "age"]
+    cell <- eval(bquote(inline(tab, .(term), column = "ame")))
+    expect_equal(
+      as.numeric(sub("\u2212", "-", cell)),
+      ame,
+      tolerance = 1e-2,
+      label = term
+    )
+    x <- attr(tab, "spicy_plot")
+    drawn <- .reg_plot_rows(x, "ame", FALSE, TRUE)$estimates
+    expect_equal(
+      sort(drawn$estimate),
+      sort(c(
+        ame,
+        long$estimate[long$estimate_type == "ame" & long$term == "z"]
+      )),
+      tolerance = 1e-10
+    )
+    expect_identical(
+      sort(trimws(x$rows$label[drawn$row])),
+      sort(c(paste0(term, ":"), "z")),
+      label = term
+    )
+    expect_s3_class(ggplot2::autoplot(tab, estimate = "ame"), "ggplot")
+  }
+})

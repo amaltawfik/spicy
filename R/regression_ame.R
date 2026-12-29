@@ -827,12 +827,14 @@ extract_ame_satterthwaite <- function(
   )
 }
 
-# The model-frame column that carries the variable `v`, as the AME rows
-# of marginaleffects name it (extract_ame_marginaleffects()): `v` itself,
-# or the wrapped column (`factor(cyl)`, `log(x)`) when `v` is not bare.
+# The column of the model frame `mf` the effect of the variable `v` is named
+# on: `v` itself, or the column that wraps it (`factor(cyl)`, `log(x)`),
+# which marginaleffects strips. Not a basis of several columns, `bs(x)` or
+# `sm.os(x)`: no coefficient is that of the term, and the effect keeps the
+# name of its variable. The survival estimands are named by it too.
 # `own`, the terms on levels of their own (.terms_on_own_levels()).
-.ame_lm_column <- function(v, mf_names, own = NULL) {
-  if (v %in% mf_names) {
+.ame_lm_column <- function(v, mf, own = NULL) {
+  if (v %in% names(mf)) {
     return(v)
   }
   for (term in names(own)) {
@@ -842,10 +844,10 @@ extract_ame_satterthwaite <- function(
   }
   # A name that is not syntactic stands in backticks inside a call.
   at <- lapply(unique(c(v, .reg_tick_names(v))), function(w) {
-    grep(paste0("(^|\\()\\Q", w, "\\E(\\)|$)"), mf_names, perl = TRUE)
+    grep(paste0("(^|\\()\\Q", w, "\\E(\\)|$)"), names(mf), perl = TRUE)
   })
-  cand <- mf_names[sort(unlist(at))]
-  if (length(cand) > 0L) cand[1L] else v
+  at <- Filter(function(i) !isTRUE(ncol(mf[[i]]) > 1L), sort(unlist(at)))
+  c(names(mf)[at], v)[[1L]]
 }
 
 # The column an AME row is named after: `col`, unless its contrast moves the
@@ -877,7 +879,7 @@ build_ame_contrasts_for_predictor <- function(fit, v, ame_type = "slope") {
     return(list())
   }
   own <- .terms_on_own_levels(fit, data)
-  col <- .ame_lm_column(v, names(stats::model.frame(fit)), own)
+  col <- .ame_lm_column(v, stats::model.frame(fit), own)
   mf <- .ame_lm_frame(fit, data)
   # Classes of a numeric variable, `cut(v, quantile(v))`: the AME is that of
   # the variable. `factor(v)` has one level per value.
@@ -991,7 +993,7 @@ build_numeric_ame_contrast <- function(
 build_factor_ame_contrast <- function(fit, v, lvl, ref) {
   data <- .ame_lm_raw_data(fit)
   mf <- .ame_lm_frame(fit, data)
-  col <- .ame_lm_column(v, names(mf), .terms_on_own_levels(fit, data))
+  col <- .ame_lm_column(v, mf, .terms_on_own_levels(fit, data))
   design_at <- function(level) {
     if (!is.factor(mf[[col]])) {
       data[[v]][] <- if (is.logical(data[[v]])) as.logical(level) else level
@@ -1230,14 +1232,14 @@ build_factor_ame_contrast <- function(fit, v, lvl, ref) {
   own <- .terms_on_own_levels(fit, data)
   for (term in names(own)) {
     v <- own[[term]]$variable
-    if (.ame_lm_column(v, names(mf)) != term) {
+    if (.ame_lm_column(v, mf) != term) {
       mf[[v]] <- own[[term]]$values
     }
   }
   # A term on other levels than its variable does not take its rows.
   lone <- Filter(
     function(v) {
-      on <- .ame_lm_column(v, names(mf))
+      on <- .ame_lm_column(v, mf)
       !v %in% names(mf) &&
         (on == v ||
           !identical(.spicy_cat_levels(mf[[on]]), .spicy_cat_levels(data[[v]])))
@@ -1315,7 +1317,6 @@ extract_ame_marginaleffects <- function(
     newdata,
     ame_table$term
   )
-  mf_names <- names(mf)
 
   rows <- lapply(seq_len(nrow(ame_table)), function(i) {
     var_name <- ame_table$term[i]
@@ -1330,7 +1331,7 @@ extract_ame_marginaleffects <- function(
     # Without this normalization the AME row term_id would be
     # "cyl6" and de-align with the B coefficient row named
     # "factor(cyl)6".
-    col_name <- .ame_lm_column(var_name, mf_names)
+    col_name <- .ame_lm_column(var_name, mf)
     col_name <- .ame_moved_column(col_name, var_name, contrast_str, mf)
     named <- .reg_tick_as_terms(col_name, fit)
 
@@ -1340,9 +1341,7 @@ extract_ame_marginaleffects <- function(
     # for binary numerics like am in {0, 1} (it returns "1 - 0"),
     # which would produce `am1` and de-align with the B coef row
     # named `am`. Anchor on the model-frame class to disambiguate.
-    is_factor_var <- col_name %in%
-      mf_names &&
-      .spicy_is_categorical(mf[[col_name]])
+    is_factor_var <- .spicy_is_categorical(mf[[col_name]])
     term_id <- if (
       is_factor_var &&
         !is.na(contrast_str) &&
@@ -1523,7 +1522,6 @@ extract_ame_glm <- function(
     newdata,
     ame_table$term
   )
-  mf_names <- names(mf)
 
   rows <- lapply(seq_len(nrow(ame_table)), function(i) {
     var_name <- ame_table$term[i]
@@ -1533,15 +1531,13 @@ extract_ame_glm <- function(
     # actual model.frame column. Same logic as the lm helper --
     # marginaleffects strips inline transforms like `factor(cyl)`
     # and reports the bare variable.
-    col_name <- .ame_lm_column(var_name, mf_names)
+    col_name <- .ame_lm_column(var_name, mf)
     col_name <- .ame_moved_column(col_name, var_name, contrast_str, mf)
     named <- .reg_tick_as_terms(col_name, fit)
 
     # Reconstruct coef-style term_id only for true categorical
     # (factor / ordered / character / logical) variables.
-    is_factor_var <- col_name %in%
-      mf_names &&
-      .spicy_is_categorical(mf[[col_name]])
+    is_factor_var <- .spicy_is_categorical(mf[[col_name]])
     term_id <- if (
       is_factor_var &&
         !is.na(contrast_str) &&
@@ -4053,9 +4049,6 @@ extract_ame_glm <- function(
       design_in$newdata
   }
   mf <- .ame_row_columns(mf, step_fit, step_data, ame_table$term)
-  # The data avg_slopes() was computed on are found: an empty frame is
-  # defensive, as the fallback of `col_name` below.
-  mf_names <- if (!is.null(mf)) names(mf) else character(0) # nocov
 
   # Per-category models (ordinal polr/clm, multinomial multinom) report one AME
   # row per (predictor, outcome category) via a `group` column; single-outcome
@@ -4072,12 +4065,10 @@ extract_ame_glm <- function(
     # marginaleffects strips inline transforms like `factor(cyl)` and
     # reports the bare variable; resolve back to the model-frame
     # column name so factor metadata maps correctly.
-    col_name <- .ame_lm_column(var_name, mf_names)
+    col_name <- .ame_lm_column(var_name, mf)
     col_name <- .ame_moved_column(col_name, var_name, contrast_str, mf)
     named <- .reg_tick_as_terms(col_name, fit)
-    is_factor_var <- col_name %in%
-      mf_names &&
-      .spicy_is_categorical(mf[[col_name]])
+    is_factor_var <- .spicy_is_categorical(mf[[col_name]])
 
     # Reconstruct a coef-style term id for factor / character / logical
     # rows so the renderer groups them under the parent header (a

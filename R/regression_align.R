@@ -800,12 +800,6 @@ align_frames <- function(
     plain <- cl$term[in_m & is.na(cl$factor_term) & !lone_ame]
     for (r in a) {
       v <- cl$term[[r]]
-      # An AME the marginal-effects path already names after the term
-      # (the model-frame column "bs(hp)") heads it as it is.
-      if (v %in% own && v %in% unlist(vars)) {
-        heads <- union(heads, v)
-        next
-      }
       ft <- intersect(vars[[v]], own)
       if (length(ft) != 1L || v %in% plain) {
         next

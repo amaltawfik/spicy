@@ -195,6 +195,7 @@ test_that("a difference stands on the row of the AME, term for term", {
   rhs <- c(
     "log(age) + sex",
     "poly(age, 2)",
+    "bs(age)",
     "bs(age, df = 4)",
     "age + I(age^2)",
     "sex * log(age)",
@@ -223,15 +224,23 @@ test_that("a difference stands on the row of the AME, term for term", {
     expect_equal(where("rmst"), where("ame"), info = r)
   }
   # In the table: on the header of a term of several columns.
-  set.seed(1)
-  shown <- capture.output(print(table_regression(
-    survival::coxph(Surv(time, status) ~ poly(age, 2), d),
-    show_columns = c("b", "rmst"),
-    tau = 365,
-    boot_n = 2
-  )))
-  expect_length(grep("^ *poly\\(age, 2\\): .*[0-9]", shown), 1L)
-  expect_length(grep("^ *age ", shown), 0L)
+  for (term in c("poly(age, 2)", "bs(age)")) {
+    set.seed(1)
+    shown <- capture.output(print(table_regression(
+      survival::coxph(
+        stats::as.formula(paste("Surv(time, status) ~", term)),
+        d
+      ),
+      show_columns = c("b", "rmst", "risk_diff"),
+      tau = 365,
+      at_time = 365,
+      boot_n = 2
+    )))
+    head <- startsWith(trimws(shown), paste0(term, ":"))
+    expect_identical(sum(head), 1L, info = term)
+    expect_length(gregexpr("[0-9][.][0-9]", shown[head])[[1L]], 2L)
+    expect_length(grep("^ *(age|bs\\(age\\)) ", shown), 0L)
+  }
 })
 
 test_that("the note says what the difference of a transformed predictor is", {
