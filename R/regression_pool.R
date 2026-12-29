@@ -80,7 +80,7 @@
 # fits of each (NULL for an ordinary model). `wrapped` keeps the objects:
 # a stacked table hands them to its panels.
 .mi_unwrap <- function(models, call = rlang::caller_env()) {
-  own <- function(f) .fit_on_own_levels(.fit_without_dot(f))
+  own <- function(f) .fit_on_own_levels(.fixest_with_env(.fit_without_dot(f)))
   fits <- lapply(models, function(m) {
     if (inherits(m, .MI_FIT_OBJECTS)) {
       lapply(.mi_fits(m), function(f) own(.fit_as_omit(f)))

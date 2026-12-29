@@ -1868,6 +1868,16 @@ detect_factor_term_meta <- function(fit) {
   fit
 }
 
+# A `lean = TRUE` fixest fit with the environment of its call, which it does
+# not keep: fixest looks for its data in its own namespace, where `d`, `l`
+# and `f` are functions, and predict() fails.
+.fixest_with_env <- function(fit) {
+  if (inherits(fit, "fixest")) {
+    fit$call_env <- fit$call_env %||% environment(fit$fml)
+  }
+  fit
+}
+
 # An lme4 or plm fit whose formula has a `.`, with the terms written out:
 # both keep the formula as typed, and terms(), predict() and the refits fail
 # on it or read it on other data, where the `.` can take the weights

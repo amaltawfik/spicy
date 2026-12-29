@@ -2624,6 +2624,9 @@ extract_ame_glm <- function(
   if (!is.data.frame(data) || inherits(model, c("mlogit", "plm"))) {
     return(NULL)
   }
+  if (inherits(model, "fixest") && isTRUE(model$lean)) {
+    return(.ame_lean_check(model, data))
+  }
   p0 <- .ame_data_predict(model)
   if (is.null(p0)) {
     return(NULL)
@@ -2633,14 +2636,7 @@ extract_ame_glm <- function(
   # nothing in the AME. The predictions are compared on the others.
   pos <- if (nrow(data) != nrow(p0)) .ame_positive_rows(model, nrow(data))
   if (nrow(data) != nrow(p0) && sum(pos) != nrow(p0)) {
-    return(sprintf(
-      paste0(
-        "the data of the fit are no longer those it was fitted on ",
-        "(%d rows now, %d when fitted)."
-      ),
-      nrow(data),
-      nrow(p0)
-    ))
+    return(.ame_rows_changed(nrow(data), nrow(p0)))
   }
   # rms::Glm() evaluates its `offset` argument and leaves it out of the fit
   # (rms 8.3-0): without it, the predictions are the fitted values.
@@ -2746,7 +2742,66 @@ extract_ame_glm <- function(
       from_frame = TRUE
     ))
   }
-  "the predictions on the data of the fit no longer match its fitted values."
+  .ame_coding_lost(model, data) %||%
+    "the predictions on the data of the fit no longer match its fitted values."
+}
+
+# Why the predictions of a fixest fit are not its fitted values: predict()
+# codes the factors of its data without the contrasts set on them (fixest
+# 0.14.2).
+.ame_coding_lost <- function(model, data) {
+  if (!inherits(model, "fixest")) {
+    return(NULL)
+  }
+  coded <- names(.fixest_own_contrasts(model, data))
+  if (length(coded) > 0L) {
+    structure(
+      sprintf(
+        "its predictions on data leave out the contrasts set on `%s`.",
+        coded[1L]
+      ),
+      hint = "Fit the model on the factor without its contrasts."
+    )
+  }
+}
+
+# Why no AME is taken on the data of a `lean = TRUE` fixest fit: other rows,
+# or another sum of squared residuals, which the fit keeps in place of its
+# fitted values (weighted for a weighted feols). NULL when they agree.
+.ame_lean_check <- function(model, data) {
+  if (nrow(data) != model$nobs) {
+    return(.ame_rows_changed(nrow(data), model$nobs))
+  }
+  if (!is.null(model$call$weights) || .fixest_is_iv_second_stage(model)) {
+    return(NULL)
+  }
+  ssr <- tryCatch(
+    {
+      y <- eval(model$fml[[2L]], data, .fit_env(model))
+      sum((as.numeric(y) - .ame_data_predict(model, data))^2)
+    },
+    error = function(e) NULL,
+    warning = function(w) NULL
+  )
+  if (
+    !is.null(ssr) &&
+      !is.factor(y) &&
+      !isTRUE(all.equal(ssr, model$ssr, tolerance = 1e-6))
+  ) {
+    .ame_coding_lost(model, data) %||%
+      "the data of the fit are no longer those it was fitted on."
+  }
+}
+
+.ame_rows_changed <- function(now, fitted) {
+  sprintf(
+    paste0(
+      "the data of the fit are no longer those it was fitted on ",
+      "(%d rows now, %d when fitted)."
+    ),
+    now,
+    fitted
+  )
 }
 
 # TRUE for a glmmTMB or fixest fit whose offset reads a vector that is not
@@ -2988,7 +3043,12 @@ extract_ame_glm <- function(
     fixest::fixest_data(fit, sample = "original"),
     error = function(e) NULL
   )
-  rows <- tryCatch(fixest::obs(fit), error = function(e) NULL)
+  # obs() refuses a `lean = TRUE` fit, which keeps its selections of rows.
+  rows <- if (isTRUE(fit$lean)) {
+    Reduce(`[`, fit$obs_selection, seq_len(fit$nobs_origin))
+  } else {
+    tryCatch(fixest::obs(fit), error = function(e) NULL)
+  }
   if (
     !is.data.frame(d) ||
       length(rows) == 0L ||
@@ -3077,7 +3137,11 @@ extract_ame_glm <- function(
     rownames(frame)
   } else {
     # One column per outcome category for a multinom.
-    p <- tryCatch(stats::fitted(fit), error = function(e) NULL)
+    # The fitted values of a lean fixest fit are predictions on its data.
+    p <- tryCatch(
+      .without_contrasts_dropped(stats::fitted(fit)),
+      error = function(e) NULL
+    )
     if (is.matrix(p)) rownames(p) else names(p)
   }
   if (!is.data.frame(d) || is.null(rn)) {
@@ -3212,7 +3276,7 @@ extract_ame_glm <- function(
 # shorter than the data, and is left alone.
 .ame_formula_extracts <- function(fit) {
   trm <- tryCatch(stats::terms(fit), error = function(e) NULL)
-  n <- if (inherits(fit, "spicy_vglm")) {
+  n <- if (inherits(fit, c("spicy_vglm", "fixest"))) {
     stats::nobs(fit)
   } else {
     NROW(tryCatch(stats::fitted(fit), error = function(e) NULL))

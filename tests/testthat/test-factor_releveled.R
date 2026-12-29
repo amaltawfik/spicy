@@ -788,3 +788,40 @@ test_that("a fixest fit whose data are gone says it has no reference row", {
   expect_length(said_table(alone)$said, 0L)
 })
 
+test_that("a lean fixest fit has the AME of a whole one", {
+  skip_unless("fixest")
+  # A lean fit keeps no environment. fixest has functions `d`, `l`, `f`.
+  put <- function(d) assign("d", d, envir = globalenv())
+  withr::defer(rm(list = "d", envir = globalenv()))
+  whole <- releveled_data()
+  holed <- whole
+  holed$x[1:20] <- NA
+  same <- function(lean, fit) {
+    after <- said_table(lean, show_columns = with_ame)
+    before <- said_table(fit, show_columns = with_ame)
+    expect_true("ame" %in% before$rows$estimate_type)
+    expect_same_table(after, before, deparse1(lean$call))
+  }
+  put(whole)
+  same(
+    fixest::feols(y ~ x * g, data = d, lean = TRUE),
+    fixest::feols(y ~ x * g, data = d)
+  )
+  some <- fixest::feols(y ~ x * g, data = d, subset = ~ x > 0, lean = TRUE)
+  same(some, fixest::feols(y ~ x * g, data = d, subset = ~ x > 0))
+  put(holed)
+  same(
+    fixest::feols(y ~ x * g, data = d, lean = TRUE),
+    fixest::feols(y ~ x * g, data = d)
+  )
+  put(whole)
+  fit <- fixest::feols(y ~ x * g, data = d, lean = TRUE)
+  put(whole[1:100, ])
+  lost <- said_table(fit, show_columns = with_ame)
+  expect_false("ame" %in% lost$rows$estimate_type)
+  expect_match(lost$said, "(100 rows now, 240 when fitted)", fixed = TRUE)
+  put(transform(whole, x = rev(x)))
+  changed <- said_table(fit, show_columns = with_ame)
+  expect_false("ame" %in% changed$rows$estimate_type)
+  expect_match(changed$said, "no longer those it was fitted on", fixed = TRUE)
+})

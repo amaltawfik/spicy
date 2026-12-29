@@ -368,3 +368,30 @@ test_that("the names of the coding of a `C()` term are read", {
   expect_length(.ame_coding_names(quote(y ~ C(g, base = 2) + log(x))), 0L)
 })
 
+local_global_data <- function(d, env = parent.frame()) {
+  assign("d", d, envir = globalenv())
+  withr::defer(rm(list = "d", envir = globalenv()), envir = env)
+}
+
+test_that("a fixest fit of a factor with its own contrasts", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("fixest")
+  d <- releveled_like()
+  stats::contrasts(d$g) <- stats::contr.treatment(3, base = 2)
+  # The design of a fit with fixed effects does not say its coding.
+  fit <- fixest::feols(y ~ x + g | id, data = d)
+  b <- as.data.frame(table_regression(fit, show_columns = "b", output = "long"))
+  expect_equal(b$factor_level[b$is_reference], "B")
+  expect_equal(b$factor_level[!is.na(b$factor_level)], c("A", "B", "C"))
+  # predict() of fixest codes the factor without them. A lean fit has its
+  # data in the global environment.
+  local_global_data(d)
+  for (lean in c(FALSE, TRUE)) {
+    fit <- fixest::feols(y ~ x + g, data = d, lean = lean)
+    expect_warning(
+      table_regression(fit, show_columns = c("b", "ame")),
+      "leave out the contrasts set on `g`"
+    )
+  }
+})
