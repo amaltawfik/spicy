@@ -80,7 +80,7 @@
       "Generalized linear",
       "flic",
       "logistf::flic()",
-      "no",
+      "yes",
       "OR",
       "-"
     ),
@@ -1243,7 +1243,7 @@
       term_chi2,
       "vif"
     ),
-    flic = cell(wald, "df", "vif"),
+    flic = cell(wald, "df", ame, "vif"),
     flac = cell(wald, "df", ame, "vif"),
     rlm = z_class,
     lmrob = t_class,

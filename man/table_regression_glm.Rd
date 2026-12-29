@@ -125,12 +125,7 @@ See \ifelse{html}{\out{<a href="#sec-exponentiated-coefficients">Exponentiated c
 \item \emph{Test of each term}: \code{"partial_chi2"}, \code{"partial_p"}.
 \item \emph{Collinearity}: \code{"vif"}.
 }
-\item \code{flic}:
-\itemize{
-\item \emph{Coefficient}: \code{"df"}.
-\item \emph{Collinearity}: \code{"vif"}.
-}
-\item \code{flac}:
+\item \code{flic}, \code{flac}:
 \itemize{
 \item \emph{Coefficient}: \code{"df"}.
 \item \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}.
@@ -179,7 +174,7 @@ in \code{\link[=table_regression]{table_regression()}}.}
    \code{negbin} \tab \code{MASS::glm.nb()} \tab yes \tab IRR \tab - \tab classical, HC0-HC5, CR0-CR3, bootstrap, jackknife \cr
    \code{brglmFit} \tab \code{stats::glm(method = brglm2::brglmFit)} \tab yes \tab OR / IRR / RR / MR / HR (link) \tab - \tab classical \cr
    \code{logistf} \tab \code{logistf::logistf()} \tab yes \tab OR \tab - \tab classical \cr
-   \code{flic} \tab \code{logistf::flic()} \tab no \tab OR \tab - \tab classical \cr
+   \code{flic} \tab \code{logistf::flic()} \tab yes \tab OR \tab - \tab classical \cr
    \code{flac} \tab \code{logistf::flac()} \tab yes \tab OR \tab - \tab classical \cr
    \code{glmrob} \tab \code{robustbase::glmrob()} \tab yes (no for the BY and WBY methods) \tab OR / IRR / MR (link) \tab - \tab classical \cr
    \code{Glm} \tab \code{rms::Glm()} \tab yes \tab link-dependent \tab - \tab classical, CR0 (classical only without x = TRUE, y = TRUE) \cr
@@ -325,10 +320,9 @@ fit, or of \code{logistf(flic = TRUE)}, are those of the Firth fit, row for
 row. Its intercept has the standard error of the information at the
 corrected predictions (Puhr et al. 2017, section 2) and is tested by Wald
 on it: its standard error and p-value differ from those \code{summary()} of
-the fit prints. A \code{flic()} fit has no AME, since the covariance of its
-intercept with the slopes is not known (section 5). It is refused when
-its mean predicted probability is not the proportion observed, as with
-\code{flic()} and an offset, or with \code{logistf(flic = TRUE)} and case weights
+the fit prints. A \code{flic()} fit is refused when its mean predicted
+probability is not the proportion observed, as with \code{flic()} and an
+offset, or with \code{logistf(flic = TRUE)} and case weights
 (logistf 1.26.1). \code{"partial_chi2"} is the penalized likelihood-ratio test
 of each term (\code{logistf::logistftest()}, as \code{drop1()}): Type II tests a
 term in the model without its interactions, Type III with them kept,
@@ -353,7 +347,14 @@ those of the same \code{glm()}. Every coefficient is tested by \code{z}.
 
 Under Firth's penalty the predicted probabilities are biased toward
 0.5, and so is the AME: the note says so. FLIC and FLAC correct them.
-Firth (1993) and Heinze & Schemper (2002) give the method.
+A \code{flic()} fit does not give the covariance of its intercept with its
+slopes (Puhr et al. 2017, section 5): the standard errors of its AME take
+the one of a maximum-likelihood logistic regression, at the corrected
+predictions. With about ten events or fewer, the interval of the AME of a
+FLIC or FLAC fit contains the true value less often than its level says:
+for a continuous predictor, 89 to 92\% of the time in simulations at the
+95\% level, against 94\% for the Firth fit. Firth (1993) and Heinze &
+Schemper (2002) give the method.
 }
 
 \section{Robust regression}{

@@ -346,33 +346,149 @@ test_that("the AME of a Firth fit is noted as biased toward 0.5", {
   expect_no_match(note, "biased toward 0.5", fixed = TRUE)
 })
 
-test_that("the AME of a FLIC fit is refused with its reason", {
+# Data with a factor, a predictor logged in the formula, weights and
+# missing values.
+lf_flic_data <- function(n = 160) {
+  set.seed(29)
+  d <- data.frame(
+    x = stats::rexp(n) + 0.2,
+    z = stats::rnorm(n),
+    g = factor(sample(c("a", "b", "c"), n, TRUE)),
+    w = sample(1:3, n, TRUE)
+  )
+  eta <- -1.6 + 0.6 * log(d$x) + 0.5 * d$z + 0.7 * (d$g == "b")
+  d$y <- stats::rbinom(n, 1, stats::plogis(eta))
+  d$z[c(4, 50)] <- NA
+  d
+}
+
+test_that("the AME of a FLIC fit is that of a delta method by hand", {
   skip_on_cran()
   skip_if_not_installed("logistf")
-  fit <- logistf::flic(
-    case ~ age + oc + vic + vicl + vis + dia,
-    data = logistf::sex2
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  skip_if_not_installed("numDeriv")
+  d <- lf_flic_data()
+  used <- d[stats::complete.cases(d), ]
+  rhs <- ~ g * log(x) + z
+  f <- stats::update(rhs, y ~ .)
+  firth <- list(
+    plain = logistf::logistf(f, data = d, pl = FALSE),
+    weighted = logistf::logistf(f, data = d, weights = w, pl = FALSE)
   )
-  expect_error(
-    table_regression(fit, show_columns = c("b", "ame")),
-    "Puhr et al. 2017, section 5",
-    class = "spicy_invalid_input"
-  )
-  # Beside a model with an AME, its column is empty, and one warning
-  # names the model and the reason.
-  expect_warning(
-    out <- table_regression(
-      list(logistf::logistf(case ~ age + oc, data = logistf::sex2), fit),
-      show_columns = c("b", "ame"),
-      output = "data.frame"
-    ),
-    "Model 2 (`flic`) has no average marginal effects",
-    fixed = TRUE,
-    class = "spicy_fallback"
-  )
-  expect_true(all(is.na(out[["Model 2: AME"]])))
+  for (nm in names(firth)) {
+    m <- firth[[nm]]
+    fit <- logistf::flic(m)
+    V <- ame_flic_V(fit, m)
+    expect_equal(
+      .flic_ame_vcov(fit, .logistf_vcov(fit)),
+      V,
+      tolerance = 1e-5,
+      label = nm
+    )
+    # The AME of `x` stands on the row of log(x).
+    sp <- ame_spicy(fit)
+    sp$key <- sub("log(x)", "x", sp$key, fixed = TRUE)
+    expect_ame_matches(
+      sp,
+      ame_oracle(
+        ame_prep_rhs(rhs, used),
+        ame_pf_link(stats::plogis),
+        stats::coef(fit),
+        V,
+        used,
+        c("g", "x", "z"),
+        w = if (nm == "weighted") used$w
+      ),
+      tol = 1e-5
+    )
+  }
 })
 
+test_that("the AME of a FLIC fit on many rows is that of the glm", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  set.seed(30)
+  n <- 4000
+  d <- data.frame(x = stats::rnorm(n), g = factor(rep(c("a", "b"), n / 2)))
+  d$y <- stats::rbinom(n, 1, stats::plogis(-2 + 0.7 * d$x + 0.8 * (d$g == "b")))
+  fl <- ame_spicy(logistf::flic(logistf::logistf(y ~ x + g, d, pl = FALSE)))
+  gl <- ame_spicy(stats::glm(y ~ x + g, stats::binomial, d))
+  expect_identical(fl$key, gl$key)
+  expect_gt(nrow(fl), 1L)
+  # The penalty is of order 1 / n: with 700 events, under half a percent.
+  expect_equal(fl$est, gl$est, tolerance = 0.01)
+  expect_equal(fl$se, gl$se, tolerance = 0.01)
+})
+
+test_that("the note says where the variance of a FLIC AME comes from", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  text <- "AME of a FLIC fit: the covariance of the corrected intercept"
+  sc <- c("b", "se", "ame", "ame_se")
+  m <- logistf::logistf(case ~ age + oc + vic, data = logistf::sex2)
+  fit <- logistf::flic(m)
+  note <- lf_note(fit, show_columns = sc)
+  expect_match(note, text, fixed = TRUE)
+  expect_match(note, "AME inference: Wald (delta method).", fixed = TRUE)
+  expect_no_match(note, "biased toward 0.5", fixed = TRUE)
+  expect_no_match(lf_note(fit), text, fixed = TRUE)
+  expect_no_match(lf_note(m, show_columns = sc), text, fixed = TRUE)
+  # logistf(flic = TRUE) is the same model: same AME, same note.
+  own <- logistf::logistf(
+    case ~ age + oc + vic,
+    data = logistf::sex2,
+    flic = TRUE
+  )
+  note <- lf_note(own, show_columns = sc)
+  expect_match(note, text, fixed = TRUE)
+  expect_no_match(note, "biased toward 0.5", fixed = TRUE)
+  expect_equal(ame_spicy(own), ame_spicy(fit), tolerance = 1e-6)
+  # The B columns are those of a table without the AME: the matrix built
+  # for the AME leaves the standard error of the intercept as it is.
+  b <- as_regression_frame(fit)$coefs
+  with_ame <- as_regression_frame(fit, show_columns = sc)$coefs
+  expect_equal(
+    with_ame[with_ame$estimate_type == "B", names(b)],
+    b,
+    tolerance = 1e-12,
+    ignore_attr = TRUE
+  )
+})
+
+test_that("the AME of flic(fit) reads the data of `fit`, or its model frame", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  d <- lf_flic_data()
+  m <- logistf::logistf(y ~ x + z, data = d, pl = FALSE)
+  fit <- logistf::flic(m)
+  ref <- ame_spicy(fit)
+  expect_identical(ref$key, c("x|NA", "z|NA"))
+  inline <- logistf::flic(logistf::logistf(y ~ x + z, data = d, pl = FALSE))
+  expect_equal(ame_spicy(inline), ref, tolerance = 1e-10)
+  # Another fit under the same name, on other data.
+  other <- d[1:80, ]
+  m <- logistf::logistf(y ~ x + z, data = other, pl = FALSE)
+  expect_null(.flic_with_data(fit)$call$data)
+  expect_warning(
+    sp <- ame_spicy(fit),
+    "computed on the model frame",
+    class = "spicy_fallback"
+  )
+  expect_equal(sp, ref, tolerance = 1e-6)
+  # An object that is no logistf fit, then none.
+  m <- 1
+  expect_null(.flic_with_data(fit)$call$data)
+  rm(m)
+  expect_warning(
+    sp <- ame_spicy(fit),
+    "computed on the model frame",
+    class = "spicy_fallback"
+  )
+  expect_equal(sp, ref, tolerance = 1e-6)
+})
 
 test_that("a fit with an offset refuses its AME with the reason", {
   skip_on_cran()
@@ -387,6 +503,14 @@ test_that("a fit with an offset refuses its AME with the reason", {
     "leave the offset out",
     class = "spicy_fallback"
   )
+  # So does a FLIC fit, whose intercept logistf(flic = TRUE) corrects.
+  fit <- logistf::logistf(y ~ x + offset(off), data = d, flic = TRUE)
+  expect_warning(
+    out <- as_regression_frame(fit, show_columns = c("b", "ame"))$coefs,
+    "leave the offset out",
+    class = "spicy_fallback"
+  )
+  expect_false("ame" %in% out$estimate_type)
 })
 
 # ---- partial_chi2: the penalized likelihood-ratio test of each term ---------
@@ -902,18 +1026,13 @@ test_that("logistf(flic = TRUE) is tabulated as the fit of flic()", {
   expect_equal(fb$coefs[num], fa$coefs[num], tolerance = 1e-6)
   expect_identical(fb$info$extras$title_prefix, fa$info$extras$title_prefix)
   expect_identical(fb$info$vcov_label, fa$info$vcov_label)
-  expect_false(fb$info$supports$ame)
+  expect_true(fb$info$supports$ame)
   # The slope keeps the standard error of the Firth fit.
   firth <- logistf::logistf(y ~ x, data = d)
   expect_equal(
     fb$coefs$std_error[fb$coefs$term == "x"],
     sqrt(diag(firth$var))[[2L]],
     tolerance = 1e-6
-  )
-  expect_error(
-    table_regression(b, show_columns = c("b", "ame")),
-    "FLIC",
-    class = "spicy_invalid_input"
   )
   # Its penalized likelihood-ratio tests are those of the Firth fit.
   t2 <- function(m) {

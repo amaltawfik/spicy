@@ -74,8 +74,6 @@ ag_conditional <- list(
 # observed: "error" is a spicy_invalid_input error, "empty" would be blank
 # AME cells with a classed warning. All refusals are errors today.
 ag_refusal <- c(
-  # The covariance of the corrected intercept with the slopes is unknown.
-  flic = "error",
   coxph = "error",
   coxph_strata = "error",
   # A robust variance does not lift the refusal of a Cox model.
@@ -350,6 +348,10 @@ ag_oracles <- list(
   },
   logistf_wald = function(fit, d, v) {
     ag_link(~x, stats::plogis, V = ag_logistf_V(fit))(fit, d, v)
+  },
+  flic = function(fit, d, v) {
+    V <- ame_flic_V(fit, logistf::logistf(yb ~ x, d, pl = FALSE))
+    ag_link(~x, stats::plogis, V = V)(fit, d, v)
   },
   flac = function(fit, d, v) {
     ag_link(~ x + z, stats::plogis, V = ag_logistf_V(fit))(fit, d, v)

@@ -83,6 +83,25 @@ ame_pf_link <- function(linkinv) {
   function(b, D) linkinv(drop(D$X %*% b[colnames(D$X)]) + D$off)
 }
 
+# The covariance matrix of a flic fit, `firth` the logistf fit it corrects:
+# the inverse of the information of a logistic regression at the FLIC
+# predictions, the block of the slopes such that their covariance is the
+# one of the Firth fit.
+ame_flic_V <- function(fit, firth) {
+  X <- stats::model.matrix(attr(firth$model, "terms"), firth$model)
+  w <- firth$model[["(weights)"]] %||% rep(1, nrow(X))
+  p <- stats::plogis(drop(X %*% stats::coef(fit)))
+  s <- sum(w * p * (1 - p))
+  m <- colSums(X[, -1L, drop = FALSE] * (w * p * (1 - p)))
+  info <- rbind(
+    c(s, m),
+    cbind(m, solve(firth$var[-1L, -1L, drop = FALSE]) + tcrossprod(m) / s)
+  )
+  V <- solve(unname(info))
+  dimnames(V) <- list(colnames(X), colnames(X))
+  V
+}
+
 # spicy's AME rows, keyed as ame_oracle() keys them. marginaleffects'
 # default Jacobian is a forward difference whose rounding error reaches
 # 1e-4 of an SE in a nonlinear model: Richardson's (numDeriv) brings it

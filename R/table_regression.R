@@ -4496,18 +4496,6 @@ table_regression <- function(
           "marginaleffects, which computes it, fails on an instrumented ",
           "`plm` fit."
         )
-      } else if (all(classes == "flic")) {
-        c(
-          paste0(
-            "The covariance of the corrected intercept of a FLIC fit with ",
-            "its slopes is not given by the fit (Puhr et al. 2017, ",
-            "section 5), and the standard error of the AME needs it."
-          ),
-          paste0(
-            "`logistf::flac()` also corrects the predicted probabilities, ",
-            "and its AME is available."
-          )
-        )
       } else {
         paste0(
           "No average-marginal-effects backend exists for this class ",
@@ -5735,12 +5723,6 @@ table_regression <- function(
       )
     } else if (identical(cls, "plm")) {
       "the AME of a panel model with instruments is not computed."
-    } else if (identical(cls, "flic")) {
-      paste0(
-        "the fit does not give the covariance of its corrected intercept ",
-        "with its slopes, which the standard error of the AME needs. ",
-        "`logistf::flac()` has the AME."
-      )
     } else {
       fr$info$extras$ame_refused
     }

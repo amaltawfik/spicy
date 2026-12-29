@@ -146,11 +146,10 @@ test_that("a glmmTMB fit estimated by REML beside a glm: the remedy is named", {
   )
 })
 
-test_that("the reasons of fixest, plm and flic fits are named", {
+test_that("the reasons of fixest and plm fits are named", {
   skip_on_cran()
   skip_if_not_installed("fixest")
   skip_if_not_installed("plm")
-  skip_if_not_installed("logistf")
   skip_if_not_installed("marginaleffects")
   d <- mtcars
   ols <- lm(mpg ~ wt + hp, data = d)
@@ -183,14 +182,6 @@ test_that("the reasons of fixest, plm and flic fits are named", {
   expect_match(
     reason(list(lm(inv ~ value, data = G), piv)),
     "panel model with instruments",
-    fixed = TRUE
-  )
-  sx <- logistf::sex2
-  # flic() refits in the global environment: the data are named there.
-  fl <- logistf::flic(case ~ age + oc, data = logistf::sex2)
-  expect_match(
-    reason(list(glm(case ~ age + oc, data = sx, family = binomial), fl)),
-    "`logistf::flac()` has the AME",
     fixed = TRUE
   )
 })

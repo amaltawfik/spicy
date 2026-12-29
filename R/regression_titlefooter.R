@@ -981,17 +981,24 @@ build_ame_quantity_footer_block_from_frames <- function(
     )
   }
   # The predicted probabilities of a Firth fit are pulled toward 0.5, and
-  # its AME with them; FLIC and FLAC correct them (Puhr et al. 2017).
-  firth <- any(vapply(
-    frames,
-    function(f) {
-      isTRUE(f$info$extras$firth_predictions) &&
-        any(f$coefs$estimate_type == "ame" & !is.na(f$coefs$estimate))
-    },
-    logical(1)
-  ))
-  if (firth) {
+  # its AME with them; FLIC and FLAC correct them (Puhr et al. 2017). The
+  # variance of the AME of a FLIC fit rests on a covariance its fit does
+  # not give (.flic_ame_vcov()).
+  ame_of <- function(extra) {
+    any(vapply(
+      frames,
+      function(f) {
+        isTRUE(f$info$extras[[extra]]) &&
+          any(f$coefs$estimate_type == "ame" & !is.na(f$coefs$estimate))
+      },
+      logical(1)
+    ))
+  }
+  if (ame_of("firth_predictions")) {
     out <- c(out, spicy_str("note_ame_firth"))
+  }
+  if (ame_of("flic_ame")) {
+    out <- c(out, spicy_str("note_ame_flic"))
   }
   if (length(out) == 0L) {
     return(NULL)
