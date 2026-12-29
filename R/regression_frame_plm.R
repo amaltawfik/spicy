@@ -382,6 +382,7 @@ as_regression_frame.plm <- function(
 ) {
   .check_plm_available()
   .plm_scope_refusal(fit)
+  .plm_warn_offset(fit)
 
   coefs <- .plm_coefs(fit, ci_level = ci_level)
   V <- as.matrix(stats::vcov(fit))
@@ -680,6 +681,23 @@ as_regression_frame.plm <- function(
     ),
     class = "spicy_caveat"
   )
+}
+
+# plm takes an offset, as an argument or as a term of the formula, and
+# leaves it out of the fit without a word (plm 2.6-7).
+.plm_warn_offset <- function(fit) {
+  if (
+    !is.null(fit$call[["offset"]]) ||
+      !is.null(attr(stats::terms(fit), "offset"))
+  ) {
+    spicy_warn(
+      c(
+        "`plm()` left the offset out of the fit.",
+        "i" = "Subtract it from the response, `I(y - offset)`, and refit."
+      ),
+      class = "spicy_caveat"
+    )
+  }
 }
 
 # TRUE for a first-difference fit on a panel with gaps in time: plm

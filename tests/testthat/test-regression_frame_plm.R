@@ -1614,3 +1614,36 @@ test_that("the AME fall back to the model variance with a warning only when a ro
     expect_no_match(none$said, "Robust-vcov", fixed = TRUE)
   }
 })
+
+test_that("plm: an offset is said to be left out, and the note names none", {
+  skip_on_cran()
+  skip_if_not_installed("plm", "2.6-6")
+  utils::data("Grunfeld", package = "plm", envir = environment())
+  o <- Grunfeld$o <- rep(c(0, 10, 30, 70), 50)
+  at <- c("firm", "year")
+  fit <- function(f) plm::plm(f, Grunfeld, index = at, model = "pooling")
+  f <- inv ~ value + capital
+  without <- fit(f)
+  offsets <- list(
+    argument = plm::plm(f, Grunfeld, index = at, model = "pooling", offset = o),
+    term = fit(inv ~ value + capital + offset(o))
+  )
+  for (form in names(offsets)) {
+    # The day plm counts it, the warning has to go.
+    expect_equal(coef(offsets[[form]]), coef(without), tolerance = 1e-10)
+    expect_warning(
+      tab <- table_regression(offsets[[form]]),
+      "`plm()` left the offset out of the fit.",
+      fixed = TRUE,
+      class = "spicy_caveat"
+    )
+    expect_no_match(attr(tab, "note"), "Offset", fixed = TRUE)
+  }
+  # The remedy gives the model lm() fits with the offset.
+  expect_equal(
+    coef(fit(I(inv - o) ~ value + capital)),
+    coef(lm(inv ~ value + capital + offset(o), Grunfeld)),
+    tolerance = 1e-8
+  )
+  expect_no_warning(table_regression(without))
+})

@@ -188,6 +188,8 @@
 #'     dash and named in the note, with a warning. A first-difference
 #'     model on a panel with gaps in time is said to difference across
 #'     the gaps.
+#'   \item An offset, which `plm()` leaves out of the fit, is not in the
+#'     note, and a warning says that it does not count.
 #'   \item The AME uses the variance matrix of the table. Under `"CR0"`
 #'     to `"CR3"` it is tested on the Satterthwaite df of its own
 #'     contrast, as each coefficient is on its own. It is refused for a
