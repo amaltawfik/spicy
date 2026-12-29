@@ -830,12 +830,14 @@
   note_reg_weights = "Weights: %s.",
   note_reg_offset = "Offset: %s.",
   # The same, saying where the offset enters: the linear predictors of a
-  # model that has several, the scale of an ordinal model (holes: the
-  # expression, one of the phrases below).
+  # model that has several, the scale of an ordinal model, a component of
+  # the model by the header of its rows (holes: the expression, one of the
+  # phrases below).
   note_reg_offset_in = "Offset: %s, in %s.",
   note_offset_predictor = "the linear predictor %s",
   note_offset_predictors = "the linear predictors %s",
   note_offset_scale = "the log standard deviation of the latent response",
+  note_offset_component = "the %s component",
   # The row of a parameter whose linear predictor receives the offset (one
   # hole: the labels of the rows).
   note_offset_parameter = "The value of %s is for an offset of 0.",

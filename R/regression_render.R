@@ -3193,13 +3193,16 @@ resolve_label <- function(term, labels) {
       unname(fit$fits)
     )
   }
-  noted <- list(
-    weights = .reg_weights_text,
-    offset = .reg_offset_text,
-    scale_offset = .reg_scale_offset_text
+  components <- names(.reg_interaction_component_blocks())
+  noted <- c(
+    list(weights = .reg_weights_text(fit), offset = .reg_offset_text(fit)),
+    stats::setNames(
+      lapply(components, .reg_component_offset_text, fit = fit),
+      paste0(components, "_offset")
+    )
   )
   for (k in names(noted)) {
-    txt <- noted[[k]](fit)
+    txt <- noted[[k]]
     if (!is.na(txt) && nzchar(txt)) {
       info[[paste0(k, "_note")]] <- column(txt)
     }

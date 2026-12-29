@@ -479,7 +479,7 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
       .glmmTMB_component_block(
         fit,
         component = "zi",
-        label = if (is_hurdle) .REG_BLOCK_HURDLE_ZERO else .REG_BLOCK_ZI,
+        label = .glmmTMB_component_label(fit, "zi"),
         link = "logit",
         exp_ok = TRUE,
         gloss = if (is_hurdle) {
@@ -522,7 +522,7 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
       .glmmTMB_component_block(
         fit,
         component = "disp",
-        label = if (is_beta) .REG_BLOCK_PREC else .REG_BLOCK_DISP,
+        label = .glmmTMB_component_label(fit, "disp"),
         link = "log",
         exp_ok = FALSE,
         gloss = if (is_beta) {
@@ -655,6 +655,20 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
     out$phi <- s
   }
   out
+}
+
+# The block that holds the rows of a component of a glmmTMB fit: "zi" or
+# "disp". The zero part of a hurdle model has its own, and the dispersion of
+# beta_family() is the precision phi.
+.glmmTMB_component_label <- function(fit, component) {
+  fam <- .glmmTMB_family_info(fit)
+  if (component == "disp") {
+    if (identical(fam$family, "beta")) .REG_BLOCK_PREC else .REG_BLOCK_DISP
+  } else if (.glmmTMB_is_hurdle(fam, TRUE)) {
+    .REG_BLOCK_HURDLE_ZERO
+  } else {
+    .REG_BLOCK_ZI
+  }
 }
 
 # TRUE when the dispersion is a single parameter: dispformula `~ 1` (or a

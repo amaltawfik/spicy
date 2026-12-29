@@ -419,6 +419,7 @@
   note_offset_predictor = "le pr\u00E9dicteur lin\u00E9aire %s",
   note_offset_predictors = "les pr\u00E9dicteurs lin\u00E9aires %s",
   note_offset_scale = "le logarithme de l'\u00E9cart-type de la r\u00E9ponse latente",
+  note_offset_component = "la composante \u00AB\u00A0%s\u00A0\u00BB",
   note_offset_parameter = "La valeur de %s est donn\u00E9e pour un d\u00E9calage (offset) de 0.",
   note_reg_weights_unnamed = "Ajustement pond\u00E9r\u00E9.",
   note_reg_offset_unnamed = "Ajustement avec d\u00E9calage (offset).",

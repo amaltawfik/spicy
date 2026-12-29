@@ -351,3 +351,160 @@ test_that("weights all equal to a value other than 1 are said", {
     fixed = TRUE
   )
 })
+
+# A model with an offset in its second component: the note names the
+# component, and the likelihood of the fit is the one written with the
+# offset there. `u` is an offset of the count or the mean, `v` of the other.
+wo_parts <- function() {
+  set.seed(3)
+  n <- 400
+  d <- data.frame(
+    x = rnorm(n),
+    z = rnorm(n),
+    u = runif(n, -0.5, 0.5),
+    v = runif(n, -1, 1)
+  )
+  mu <- exp(0.6 + 0.4 * d$x + d$u)
+  d$cnt <- rpois(n, mu) * rbinom(n, 1, stats::plogis(0.8 - 0.3 * d$z - d$v))
+  d$nb <- rnbinom(n, size = exp(0.7 + d$v), mu = exp(0.6 + 0.4 * d$x))
+  m <- stats::plogis(0.3 * d$x)
+  phi <- 8 * exp(d$v)
+  d$b <- rbeta(n, m * phi, (1 - m) * phi)
+  d
+}
+wo_eta <- function(b, x, offset) drop(b[[1L]] + b[[2L]] * x + offset)
+# `ll` without the offset `v` is far from the one of the fit.
+wo_expect_loglik <- function(fit, ll) {
+  own <- as.numeric(stats::logLik(fit))
+  expect_equal(ll(1), own, tolerance = 1e-6)
+  expect_gt(abs(ll(0) - own), 1)
+}
+wo_zi <- function(y, mu, p) {
+  sum(log(ifelse(y == 0, p, 0) + (1 - p) * stats::dpois(y, mu)))
+}
+
+test_that("the offset of a zero part is in the note", {
+  skip_on_cran()
+  skip_if_not_installed("pscl")
+  d <- wo_parts()
+  fit <- pscl::zeroinfl(cnt ~ x + offset(u) | z + offset(v), data = d)
+  mu <- exp(wo_eta(coef(fit, "count"), d$x, d$u))
+  g <- coef(fit, "zero")
+  wo_expect_loglik(fit, function(k) {
+    wo_zi(d$cnt, mu, stats::plogis(wo_eta(g, d$z, k * d$v)))
+  })
+  both <- "Offset: u. Offset: v, in the Zero-inflation component. Std."
+  expect_match(wo_note(fit), both, fixed = TRUE)
+  # One formula for the two parts: its offset enters both.
+  one <- pscl::zeroinfl(cnt ~ x + offset(v), data = d)
+  g <- coef(one, "zero")
+  mu <- exp(wo_eta(coef(one, "count"), d$x, d$v))
+  wo_expect_loglik(one, function(k) {
+    wo_zi(d$cnt, mu, stats::plogis(wo_eta(g, d$x, k * d$v)))
+  })
+  expect_match(
+    wo_note(one),
+    "Offset: v. Offset: v, in the Zero-inflation component.",
+    fixed = TRUE
+  )
+  # The `offset` argument is that of the count part alone.
+  arg <- pscl::zeroinfl(cnt ~ x | z, data = d, offset = v)
+  expect_match(wo_note(arg), "Offset: v. Std.", fixed = TRUE)
+
+  hur <- pscl::hurdle(cnt ~ x | z + offset(v), data = d)
+  mu <- exp(wo_eta(coef(hur, "count"), d$x, 0))
+  g <- coef(hur, "zero")
+  up <- d$cnt > 0
+  wo_expect_loglik(hur, function(k) {
+    p <- stats::plogis(wo_eta(g, d$z, k * d$v))
+    pos <- stats::dpois(d$cnt, mu, log = TRUE) - log1p(-exp(-mu))
+    sum(ifelse(up, log(p) + pos, log1p(-p)))
+  })
+  expect_match(
+    gsub("\u00a0", " ", wo_note(hur)),
+    "Offset: v, in the Zero hurdle, Pr(y > 0) component.",
+    fixed = TRUE
+  )
+  # `labels` names the variable there too, and the French note its component.
+  withr::local_options(spicy.language = "fr")
+  expect_match(
+    gsub("\u00a0", " ", wo_note(fit, labels = c(v = "Effort"))),
+    paste0(
+      "D\u00e9calage (offset) : u. D\u00e9calage (offset) : Effort, dans la ",
+      "composante \u00ab ",
+      spicy_str("label_block_zero_inflation"),
+      " \u00bb."
+    ),
+    fixed = TRUE
+  )
+})
+
+test_that("the offsets of the other parts of a glmmTMB fit are in the note", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  d <- wo_parts()
+  zip <- glmmTMB::glmmTMB(
+    cnt ~ x + offset(u),
+    d,
+    family = stats::poisson(),
+    ziformula = ~ z + offset(v)
+  )
+  b <- glmmTMB::fixef(zip)
+  mu <- exp(wo_eta(b$cond, d$x, d$u))
+  wo_expect_loglik(zip, function(k) {
+    wo_zi(d$cnt, mu, stats::plogis(wo_eta(b$zi, d$z, k * d$v)))
+  })
+  expect_match(
+    wo_note(zip),
+    "Offset: u. Offset: v, in the Zero-inflation component. Std.",
+    fixed = TRUE
+  )
+  hur <- glmmTMB::glmmTMB(
+    cnt ~ x,
+    d,
+    family = glmmTMB::truncated_poisson(),
+    ziformula = ~ z + offset(v)
+  )
+  expect_match(
+    gsub("\u00a0", " ", wo_note(hur)),
+    "Offset: v, in the Zero hurdle, Pr(y = 0) component.",
+    fixed = TRUE
+  )
+  size <- glmmTMB::glmmTMB(
+    nb ~ x,
+    d,
+    family = glmmTMB::nbinom2(),
+    dispformula = ~ z + offset(v)
+  )
+  b <- glmmTMB::fixef(size)
+  mu <- exp(wo_eta(b$cond, d$x, 0))
+  wo_expect_loglik(size, function(k) {
+    theta <- exp(wo_eta(b$disp, d$z, k * d$v))
+    sum(stats::dnbinom(d$nb, size = theta, mu = mu, log = TRUE))
+  })
+  expect_match(
+    wo_note(size),
+    "Offset: v, in the Dispersion component.",
+    fixed = TRUE
+  )
+})
+
+test_that("the offset of the precision of a betareg fit is in the note", {
+  skip_on_cran()
+  skip_if_not_installed("betareg")
+  d <- wo_parts()
+  fit <- betareg::betareg(b ~ x | z + offset(v), data = d)
+  m <- stats::plogis(wo_eta(coef(fit, "mean"), d$x, 0))
+  g <- coef(fit, "precision")
+  wo_expect_loglik(fit, function(k) {
+    phi <- exp(wo_eta(g, d$z, k * d$v))
+    sum(stats::dbeta(d$b, m * phi, (1 - m) * phi, log = TRUE))
+  })
+  expect_match(
+    wo_note(fit),
+    "Offset: v, in the Precision component.",
+    fixed = TRUE
+  )
+  mean_only <- betareg::betareg(b ~ x | z, data = d, offset = u)
+  expect_match(wo_note(mean_only), "Offset: u. Std.", fixed = TRUE)
+})

@@ -2052,8 +2052,9 @@ build_design_footer_block_from_frames <- function(frames) {
 # but they scale the information of a glm or a Cox model. The
 # offset is that of the conditional (count, mean) part of the model; for a
 # vglm fit, the sentence names the linear predictors it enters
-# (.vglm_offset_in()). The offset
-# of the scale of a clm has its own sentence. Weights
+# (.vglm_offset_in()). The offset of another component of the model, the
+# scale of a clm, the zero part, the dispersion or the precision, has its
+# own sentence. Weights
 # or an offset the call holds as values, not as an expression (do.call(),
 # rlang::inject()), are said without one ("Weighted fit."), so that a
 # model beside a "Weights: w." one is not read as unweighted.
@@ -2074,13 +2075,6 @@ build_weights_offset_footer_block_from_frames <- function(
   o <- vapply(
     frames,
     function(f) f$info$offset_note %||% .reg_offset_text(attr(f, "fit")),
-    character(1)
-  )
-  s <- vapply(
-    frames,
-    function(f) {
-      f$info$scale_offset_note %||% .reg_scale_offset_text(attr(f, "fit"))
-    },
     character(1)
   )
   # The predictors an offset enters, NA when the sentence need not say it.
@@ -2121,8 +2115,37 @@ build_weights_offset_footer_block_from_frames <- function(
     lines(w, c("note_reg_weights", "note_reg_weights_unnamed")),
     lines(o, offset_keys, o_in),
     .offset_parameter_lines(frames, show_fit_stats),
-    lines(s, offset_keys, rep(spicy_str("note_offset_scale"), length(s)))
+    unlist(lapply(names(.reg_interaction_component_blocks()), function(k) {
+      txt <- vapply(
+        frames,
+        function(f) {
+          f$info[[paste0(k, "_offset_note")]] %||%
+            .reg_component_offset_text(attr(f, "fit"), k)
+        },
+        character(1)
+      )
+      where <- vapply(
+        frames,
+        function(f) .reg_offset_component(attr(f, "fit"), k),
+        character(1)
+      )
+      lines(txt, offset_keys, where)
+    }))
   )
+}
+
+# The component `k` of a fit as the sentence of its offset names it: the
+# scale of a clm in words, the others by the header of their block. NA for
+# a fit without the component.
+.reg_offset_component <- function(fit, k) {
+  if (k == "scale") {
+    return(spicy_str("note_offset_scale"))
+  }
+  block <- .reg_component_parts(fit)[[k]]$block
+  if (is.null(block)) {
+    return(NA_character_)
+  }
+  spicy_fmt("note_offset_component", .reg_block_label(block))
 }
 
 # The rows of the second parameter of a vglm fit (theta, alpha, phi, sigma)
@@ -2278,12 +2301,10 @@ build_weights_offset_footer_block_from_frames <- function(
   .join_offset_exprs(out)
 }
 
-# The offset() terms of the scale formula of a clm fit, NA without one.
-.reg_scale_offset_text <- function(fit) {
-  if (!inherits(fit, "clm")) {
-    return(NA_character_)
-  }
-  .join_offset_exprs(.terms_offset_exprs(fit$S.terms))
+# The offset() terms of the component `k` of a fit (.reg_component_parts()),
+# NA without one.
+.reg_component_offset_text <- function(fit, k) {
+  .join_offset_exprs(.terms_offset_exprs(.reg_component_parts(fit)[[k]]$tt))
 }
 
 # The expressions of the offset() terms of `tt`.

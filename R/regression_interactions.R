@@ -88,41 +88,76 @@
   out
 }
 
-# The parts of each interaction coefficient of the components of `fit`
-# that the table shows as blocks of their own: the zero-inflation or
-# hurdle part (`zero`) and the dispersion or precision part (`disp`) of
-# glmmTMB, the precision part of betareg, the zero part of pscl, the scale
-# effects of clm. A list by component, each as `.reg_interaction_parts_of()`
-# returns it.
-.reg_interaction_component_parts <- function(fit) {
-  comps <- tryCatch(
+# The components of `fit` that the table shows as blocks of their own: the
+# zero-inflation or hurdle part (`zero`) and the dispersion or precision
+# part (`disp`) of glmmTMB, the precision part of betareg, the zero part of
+# pscl, the scale effects of clm. A list by component: its terms (`tt`), the
+# names of its coefficients (`cf`) and the block of its rows (`block`).
+.reg_component_parts <- function(fit) {
+  tryCatch(
     if (inherits(fit, "glmmTMB")) {
       fe <- glmmTMB::fixef(fit)
       forms <- fit$modelInfo$allForm
+      disp <- stats::terms(forms$dispformula)
       list(
-        zero = list(tt = stats::terms(forms$ziformula), cf = names(fe$zi)),
-        disp = list(tt = stats::terms(forms$dispformula), cf = names(fe$disp))
+        # No zero part without a coefficient: glmmTMB then leaves out its
+        # offset too (`~ 0 + offset(v)`).
+        zero = if (length(fe$zi)) {
+          list(
+            tt = stats::terms(forms$ziformula),
+            cf = names(fe$zi),
+            block = .glmmTMB_component_label(fit, "zi")
+          )
+        },
+        # `~ 0 + offset(v)` gives the dispersion without a coefficient. A
+        # family that has none leaves the whole formula out.
+        disp = if (length(fe$disp) || attr(disp, "intercept") == 0L) {
+          list(
+            tt = disp,
+            cf = names(fe$disp),
+            block = .glmmTMB_component_label(fit, "disp")
+          )
+        }
       )
     } else if (inherits(fit, "betareg")) {
       list(
         disp = list(
           tt = fit$terms$precision,
-          cf = names(stats::coef(fit, model = "precision"))
+          cf = names(stats::coef(fit, model = "precision")),
+          block = .REG_BLOCK_PREC
         )
       )
     } else if (inherits(fit, c("zeroinfl", "hurdle"))) {
       list(
         zero = list(
           tt = fit$terms$zero,
-          cf = names(stats::coef(fit, model = "zero"))
+          cf = names(stats::coef(fit, model = "zero")),
+          block = if (inherits(fit, "hurdle")) {
+            .REG_BLOCK_HURDLE
+          } else {
+            .REG_BLOCK_ZI
+          }
         )
       )
     } else if (inherits(fit, "clm")) {
-      list(scale = list(tt = fit$S.terms, cf = names(fit$zeta)))
+      list(
+        scale = list(
+          tt = fit$S.terms,
+          cf = names(fit$zeta),
+          block = .REG_BLOCK_SCALE
+        )
+      )
     },
     error = function(e) NULL
   )
-  lapply(comps, function(cp) .reg_interaction_parts_of(fit, cp$tt, cp$cf))
+}
+
+# The parts of each interaction coefficient of these components. A list by
+# component, each as `.reg_interaction_parts_of()` returns it.
+.reg_interaction_component_parts <- function(fit) {
+  lapply(.reg_component_parts(fit), function(cp) {
+    .reg_interaction_parts_of(fit, cp$tt, cp$cf)
+  })
 }
 
 # The blocks of the table that hold the rows of each component
