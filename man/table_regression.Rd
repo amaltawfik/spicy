@@ -1897,14 +1897,15 @@ the environment of the fit when the table is built: when they have changed
 since (rows dropped, values recoded), the AME cells of that model stay
 empty, with a warning. A mean or another statistic computed in the
 formula (\code{I(age - mean(age))}, \code{cut(age, 3)}) is held at its value in the
-data of the fit. A term that has no such value, \code{rank(age)} or
-\code{ave(age, g)}, leaves the AME cells of the model empty, with a warning:
-compute the column in the data before the fit. When a numeric predictor enters the formula through
-a step (\code{I(x <= c)}, \code{x > c}, \code{\link[=cut]{cut()}}, \code{\link[=findInterval]{findInterval()}}, \code{\link[=ifelse]{ifelse()}}), the
-prediction jumps at the threshold, where the slope is not defined: under
-\code{"slope"} its AME cells stay empty, with a warning and a note. \code{"unit"}
-gives the effect of one more unit, which is defined, and coding the
-predictor in classes before the fit is the other remedy.
+data of the fit. The variable of a term that has no such value,
+\code{rank(age)} or \code{ave(age, g)}, has no AME, with a warning: compute the
+column in the data before the fit. When a numeric predictor enters the
+formula through a step (\code{I(x <= c)}, \code{x > c}, \code{\link[=cut]{cut()}}, \code{\link[=findInterval]{findInterval()}},
+\code{\link[=ifelse]{ifelse()}}), the prediction jumps at the threshold, where the slope is not
+defined: under \code{"slope"} its AME cells stay empty, with a warning and a
+note. \code{"unit"} gives the effect of one more unit, which is defined unless
+it takes a row past the last break of \code{cut()}, and coding the predictor in
+classes before the fit is the other remedy.
 }
 
 \section{Term-level tests}{
@@ -2105,6 +2106,15 @@ row anchored on \code{levels()[1]} is therefore emitted so the reader sees the
 AME baseline explicitly, with the same \code{reference_style} handling as plain
 treatment-coded factors. The \verb{[vs <ref>]} annotation in \code{"annotation"}
 mode is attached to the first AME row, not to the polynomial-trend rows.
+
+The other codings follow what their coefficients measure. When each one
+compares a level with the same reference, whichever level it is
+(\code{contr.treatment(k, base = 2)}, \code{contr.SAS()}), the rows are those of the
+levels, and the AME and the survival differences take that reference.
+Otherwise (\code{contr.sum()}, \code{contr.helmert()}) each coefficient is a contrast
+on a row of its own, and the AME and the survival differences are on the
+rows of the levels, against the first one. So are those of a factor that
+its term recodes (\code{interaction(g, h)}), in a block of the factor.
 }
 
 \section{Title and note}{

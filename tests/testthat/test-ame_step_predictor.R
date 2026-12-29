@@ -190,6 +190,148 @@ test_that("ame_type = \"unit\" keeps the comparison of avg_comparisons()", {
   expect_no_match(res$note, "modeled with a threshold", fixed = TRUE)
 })
 
+test_that("an increase out of the classes of cut() has no AME, and says so", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  d <- step_data()
+  d$id <- rep(1:20, length.out = nrow(d))
+  top <- max(d$x)
+  tab <- function(fit, ...) {
+    x <- as.data.frame(table_regression(
+      fit,
+      show_columns = c("b", "ame"),
+      output = "long",
+      ...
+    ))
+    x[x$estimate_type == "ame" & !x$is_reference, ]
+  }
+  routes <- list(list())
+  if (requireNamespace("clubSandwich", quietly = TRUE)) {
+    routes <- c(routes, list(list(vcov = "CR2", cluster = ~id)))
+  }
+  ends <- c(top + 0.1, Inf)
+  fit <- lm(y ~ cut(x, c(-20, 5, ends[1])) + z, data = d)
+  open <- lm(y ~ cut(x, c(-20, 5, ends[2])) + z, data = d)
+  for (args in routes) {
+    for (type in c("unit", "sd")) {
+      with_type <- function(fit) {
+        do.call(tab, c(list(fit, ame_type = type), args))
+      }
+      expect_warning(
+        got <- with_type(fit),
+        "No AME for `x`: the increase takes some rows out of the range",
+        fixed = TRUE,
+        class = "spicy_undefined_stat"
+      )
+      expect_equal(got$term, "z")
+      expect_false(anyNA(got$estimate))
+      expect_no_warning(got <- with_type(open))
+      expect_setequal(got$term, c("x", "z"))
+      expect_false(anyNA(got$estimate))
+    }
+  }
+  # With a term of its own, `x` keeps its row, empty.
+  both <- glm(
+    yb ~ x + cut(x, c(-20, 5, ends[1])) + z,
+    family = binomial,
+    data = d
+  )
+  expect_warning(got <- tab(both, ame_type = "unit"), "No AME for `x`")
+  expect_equal(
+    is.na(got$estimate[match(c("x", "z"), got$term)]),
+    c(TRUE, FALSE)
+  )
+  # A 0/1 predictor goes from 0 to 1, within the classes.
+  d$h <- rep(0:1, length.out = nrow(d))
+  expect_no_warning(
+    got <- tab(lm(y ~ cut(h, c(-1, 0, 1)) + z, data = d), ame_type = "unit")
+  )
+  expect_setequal(got$term, c("h", "z"))
+  expect_false(anyNA(got$estimate))
+})
+
+test_that("a variable that moves no prediction has no AME row", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  d <- step_data()
+  d$g <- factor(rep(c("a", "b", "c"), length.out = nrow(d)))
+  d$id <- rep(1:20, length.out = nrow(d))
+  ame <- function(fit, ...) {
+    x <- as.data.frame(table_regression(
+      fit,
+      show_columns = c("b", "ame"),
+      output = "long",
+      ...
+    ))
+    x[x$estimate_type == "ame" & !x$is_reference, ]
+  }
+  fit <- lm(y ~ reorder(g, x) + z, data = d)
+  expect_false("x" %in% ame(fit)$term)
+  expect_equal(sum(!is.na(ame(fit)$estimate)), 3L)
+  if (requireNamespace("clubSandwich", quietly = TRUE)) {
+    expect_false("x" %in% ame(fit, vcov = "CR2", cluster = ~id)$term)
+  }
+  skip_if_not_installed("fixest")
+  # sunab() is looked up where the formula was written.
+  withr::local_package("fixest")
+  b <- fixest::base_stagg
+  b$g <- factor(rep_len(c("u", "v"), nrow(b)))
+  # Without another factor, predict() of a sunab() fit fails.
+  fit <- fixest::feols(
+    y ~ x1 + g + sunab(year_treated, year) | id + year,
+    b,
+    notes = FALSE
+  )
+  for (type in c("slope", "unit")) {
+    expect_equal(unique(ame(fit, ame_type = type)$term), c("x1", "gv"))
+  }
+})
+
+test_that("the AME of factor(k, labels = ) are on the rows of its labels", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  d <- step_data()
+  d$k <- rep(1:3, length.out = nrow(d))
+  d$g <- factor(d$k, labels = c("2", "3", "1"))
+  d$id <- rep(1:20, length.out = nrow(d))
+  ame <- function(fit, ...) {
+    x <- suppressWarnings(as.data.frame(table_regression(
+      fit,
+      show_columns = c("b", "ame"),
+      output = "long",
+      ...
+    )))
+    x <- x[x$estimate_type == "ame" & !is.na(x$factor_level), ]
+    x[c("factor_level", "estimate", "std.error")]
+  }
+  routes <- list(list())
+  if (requireNamespace("clubSandwich", quietly = TRUE)) {
+    routes <- c(routes, list(list(vcov = "CR2", cluster = ~id)))
+  }
+  for (args in routes) {
+    for (type in list(
+      list(y ~ factor(k, labels = c("2", "3", "1")) + z, y ~ g + z, gaussian),
+      list(
+        yb ~ factor(k, labels = c("2", "3", "1")) + z,
+        yb ~ g + z,
+        binomial
+      )
+    )) {
+      fit <- function(f) {
+        if (identical(type[[3]], binomial)) {
+          glm(f, binomial, d)
+        } else {
+          lm(f, d)
+        }
+      }
+      got <- do.call(ame, c(list(fit(type[[1]])), args))
+      want <- do.call(ame, c(list(fit(type[[2]])), args))
+      expect_equal(want$factor_level, c("2", "3", "1"))
+      expect_equal(got, want, tolerance = 1e-5, ignore_attr = TRUE)
+    }
+  }
+})
+
 test_that("the mixed, ordinal, multinomial and survey routes", {
   skip_on_cran()
   skip_if_not_installed("marginaleffects")

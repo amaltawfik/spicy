@@ -715,6 +715,7 @@ as_regression_frame.betareg <- function(
   rows <- .reg_component_table(
     nm,
     xlev,
+    fit$contrasts$precision,
     fit$model,
     estimate = est,
     std_error = se,

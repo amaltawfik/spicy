@@ -404,7 +404,17 @@ extract_lm_phase1 <- function(
     if (nrow(ame_rows) > 0L) {
       own <- which(is.na(ame_rows$factor_term))
       ame_rows <- .ame_on_coef_rows(ame_rows, own, fit, coefs_long)
-      coefs_long <- rbind(coefs_long, ame_rows)
+      lone_refs <- build_reference_rows(
+        fit = fit,
+        model_id = model_id,
+        outcome = outcome,
+        ame_requested = TRUE,
+        factor_terms = .ame_lone_blocks(ame_rows$factor_term, fit)
+      )
+      # The AME of a factor that its term recodes are not in its block.
+      no_ame <- coefs_long$estimate_type == "ame" &
+        !coefs_long$factor_term %in% ame_rows$factor_term
+      coefs_long <- rbind(coefs_long[!no_ame, ], ame_rows, lone_refs)
     }
   }
 
@@ -736,9 +746,9 @@ build_reference_rows <- function(
   model_id,
   outcome,
   ame_requested = FALSE,
-  beta_requested = FALSE
+  beta_requested = FALSE,
+  factor_terms = detect_factor_terms(fit)
 ) {
-  factor_terms <- detect_factor_terms(fit)
   if (length(factor_terms) == 0L) {
     return(empty_coefs_long())
   }
@@ -844,9 +854,7 @@ detect_factor_terms <- function(fit) {
     return(list())
   }
   cf_names <- .spicy_column_names(fit, .spicy_fixed_coef_names(fit), xlevels)
-  specs <- .spicy_contrast_specs(fit)
-  indicator <- .spicy_indicator_codings(xlevels, specs)
-  misnamed <- .spicy_misnamed_contrasts(xlevels, specs, cf_names)
+  codings <- .spicy_codings(fit, xlevels, cf_names)
 
   out <- list()
   for (var in names(xlevels)) {
@@ -857,36 +865,24 @@ detect_factor_terms <- function(fit) {
       next
     }
     lvls <- xlevels[[var]]
-    # An indicator coding names its reference in its contrast matrix
-    # (`.spicy_indicator_codings()`), whichever level it is: the row of
-    # zeros, when its columns are the fit's coefficients and the
-    # reference has none (a fit without an intercept codes every level).
-    ind <- indicator[[var]]
-    if (
-      !is.null(ind) &&
-        any(paste0(var, ind$suffix) %in% cf_names) &&
-        !(paste0(var, ind$reference) %in% cf_names)
-    ) {
+    # The contrast matrix names the reference, whichever level it is, or
+    # says that the coefficients are contrasts without one.
+    cd <- codings[[var]]
+    poly <- intersect(cd$suffix, poly_suffix_names(length(lvls)))
+    if (!is.null(cd) && any(paste0(var, cd$suffix) %in% cf_names)) {
       out[[length(out) + 1L]] <- list(
         factor_term = var,
-        reference_level = ind$reference,
-        reference_dropped = TRUE,
-        contrast_type = "treatment",
+        reference_level = cd$reference,
+        reference_dropped = !is.na(cd$reference),
+        contrast_type = if (!is.na(cd$reference)) {
+          "treatment"
+        } else if (length(poly) > 0L) {
+          "polynomial"
+        } else {
+          "contrast"
+        },
         levels = lvls,
-        poly_suffixes = character(0)
-      )
-      next
-    }
-    # The columns of a sum or Helmert coding bear the numbers 1, 2, ...,
-    # which are levels of a factor coded 0, 1, 2: no reference there.
-    if (var %in% names(misnamed)) {
-      out[[length(out) + 1L]] <- list(
-        factor_term = var,
-        reference_level = NA_character_,
-        reference_dropped = FALSE,
-        contrast_type = "contrast",
-        levels = lvls,
-        poly_suffixes = character(0)
+        poly_suffixes = if (is.na(cd$reference)) poly else character(0)
       )
       next
     }
@@ -927,9 +923,6 @@ detect_factor_terms <- function(fit) {
       )
       next
     }
-    # Any other coding (Helmert, sum-to-zero, custom) is left
-    # ungrouped -- we don't know how to name the contrasts in a
-    # way that's universally meaningful.
   }
   out
 }
@@ -977,16 +970,13 @@ detect_factor_term_meta <- function(fit) {
   out <- vector("list", length(cf_names))
   names(out) <- cf_names
   if (!is.null(xlevels) && length(xlevels) > 0L) {
-    specs <- .spicy_contrast_specs(fit)
-    contrast_suffixes <- .spicy_contrast_suffixes(fit, xlevels, specs)
-    indicator <- .spicy_indicator_codings(xlevels, specs)
     columns <- .spicy_column_names(fit, cf_names, xlevels)
+    codings <- .spicy_codings(fit, xlevels, columns)
     for (i in seq_along(cf_names)) {
       out[[cf_names[[i]]]] <- match_coef_to_factor(
         columns[[i]],
         xlevels,
-        contrast_suffixes,
-        indicator = indicator
+        codings
       )
     }
   }
@@ -1066,42 +1056,21 @@ detect_factor_term_meta <- function(fit) {
 }
 
 
-# Contrast-column suffixes for factors under NON-default codings
-# (successive differences, sum-to-zero, Helmert, custom matrices).
-# R names such coefficients `paste0(var, colnames(contrast_matrix))`,
-# falling back to the column index when the matrix has no colnames --
-# so the suffix vector below reproduces exactly the names
-# model.matrix() emits, and the matcher can group the rows under
-# their parent variable the way it already does for treatment and
-# polynomial codings. Returns a named list (possibly empty); every
-# step is guarded, and an unmatched suffix simply never fires.
-.spicy_contrast_suffixes <- function(
-  fit,
-  xlevels,
-  specs = .spicy_contrast_specs(fit)
-) {
-  if (is.null(specs) || length(specs) == 0L) {
-    return(list())
-  }
-  out <- list()
-  for (var in intersect(names(specs), names(xlevels))) {
-    m <- .spicy_contrast_matrix(specs[[var]], xlevels[[var]], default = FALSE)
-    if (is.null(m) || !is.matrix(m) || ncol(m) == 0L) {
-      next
-    }
-    out[[var]] <- colnames(m) %||% as.character(seq_len(ncol(m)))
-  }
-  out
-}
-
 # The contrast specification of each factor of a fit, by variable: what
 # the fit stores (`fit$contrasts`, a matrix or a function name; a clm keeps
-# those of its scale part apart), else the `contrasts` attribute of its
-# model matrix. A hurdle, zeroinfl or betareg fit stores them by part. A logistf has
-# no model.matrix() method and keeps its model frame. NULL when none is found.
+# those of its scale part apart, a pscl, betareg or ivreg fit one list per
+# part), else the `contrasts` attribute of its model matrix. A logistf has no
+# model.matrix() method and keeps its model frame. NULL when none is found.
 .spicy_contrast_specs <- function(fit) {
-  specs <- tryCatch(c(fit$contrasts, fit$S.contrasts), error = function(e) NULL)
-  if (inherits(fit, c("hurdle", "zeroinfl", "betareg"))) {
+  if (inherits(fit, "rms")) {
+    return(.rms_contrast_specs(fit))
+  }
+  specs <- if (inherits(fit, "flexsurvreg")) {
+    fit$all.contrasts[[fit$dlist$location]]
+  } else {
+    tryCatch(c(fit$contrasts, fit$S.contrasts), error = function(e) NULL)
+  }
+  if (any(vapply(specs, is.list, NA))) {
     specs <- unlist(unname(specs), recursive = FALSE)
     specs <- specs[!duplicated(names(specs))]
   }
@@ -1135,17 +1104,12 @@ detect_factor_term_meta <- function(fit) {
 
 # The contrast matrix of one factor from its specification: a matrix as
 # stored, or the function a name gives, applied to the levels (or to
-# their number). `default = FALSE` leaves out R's two defaults, whose
-# coefficient names the matchers read without the matrix. NULL when no
-# matrix comes out.
-.spicy_contrast_matrix <- function(spec, lvls, default = TRUE) {
+# their number). NULL when no matrix comes out.
+.spicy_contrast_matrix <- function(spec, lvls) {
   if (is.matrix(spec)) {
     return(spec)
   }
   if (!is.character(spec) || length(spec) != 1L) {
-    return(NULL)
-  }
-  if (!default && spec %in% c("contr.treatment", "contr.poly")) {
     return(NULL)
   }
   fn <- tryCatch(match.fun(spec), error = function(e) NULL)
@@ -1157,166 +1121,94 @@ detect_factor_term_meta <- function(fit) {
   })
 }
 
-# The factors under an INDICATOR coding, read off their contrast matrix
-# and not off the coefficient names: every column is 0 / 1 with a single
-# 1, and a single row is all zeros. That row is the reference; each
-# column belongs to the level of its 1. Covers R's default
-# (`contr.treatment`, first level), `contr.treatment(k, base = j)` with
-# or without names, and `contr.SAS` (last level). Per variable:
-# `reference`, the level; `suffix`, the column names R appends to the
-# variable to name the coefficients; `level`, the level of each column.
-# Sum, Helmert and polynomial codings are not indicator codings.
-.spicy_indicator_codings <- function(xlevels, specs) {
-  out <- list()
-  if (is.null(specs) || length(specs) == 0L) {
-    return(out)
+# What the columns of a contrast matrix `m` measure, when each of them is
+# one level against the same reference: the rows of `reference` and of the
+# `level` of each column. Read off the inverse of the coding, whose rows
+# give each coefficient as a combination of the levels, so that
+# `contr.treatment(k, base = j)`, `contr.SAS` and a centered treatment
+# coding answer alike. NULL for contrasts: sum, Helmert, successive
+# differences, polynomials, or a matrix without an inverse.
+.coding_levels <- function(m) {
+  measured <- tryCatch(
+    solve(cbind(1, m))[-1L, , drop = FALSE],
+    error = function(e) NULL
+  )
+  if (length(measured) == 0L) {
+    return(NULL)
   }
+  level <- apply(measured, 1L, which.max)
+  reference <- unique(apply(measured, 1L, which.min))
+  of <- diag(ncol(measured))
+  if (
+    length(reference) != 1L ||
+      !isTRUE(all.equal(
+        measured,
+        of[level, , drop = FALSE] - of[rep(reference, length(level)), ],
+        check.attributes = FALSE
+      ))
+  ) {
+    return(NULL)
+  }
+  list(reference = reference, level = level)
+}
+
+# The coding of each factor of `xlevels` whose specification is in `specs`,
+# for the coefficients `cf_names`. By variable:
+#   * `reference`: the level the coefficients are measured against, or NA
+#     when they are contrasts;
+#   * `suffix`: the names of the columns, which R appends to the variable
+#     to name the coefficients: their number when the matrix has none;
+#   * `level`: what the row of each coefficient is named in its block. The
+#     level it measures, or the suffix of a contrast. When a level bears the
+#     name of a contrast (the first column of `contr.sum(3)`, "1", for the
+#     levels "0", "1", "2"), the whole name of the coefficient, "g1";
+#   * `pos`: the rank of the level, or of the contrast;
+#   * `matrix`: the contrast matrix, its rows named by the levels.
+# A factor with a coefficient per level (no intercept) is left out.
+.spicy_factor_codings <- function(xlevels, specs, cf_names) {
+  out <- list()
   for (var in intersect(names(specs), names(xlevels))) {
     lvls <- xlevels[[var]]
     m <- .spicy_contrast_matrix(specs[[var]], lvls)
     if (
-      !is.matrix(m) ||
-        !is.numeric(m) ||
-        nrow(m) != length(lvls) ||
-        ncol(m) == 0L
+      !is.matrix(m) || ncol(m) == 0L || all(paste0(var, lvls) %in% cf_names)
     ) {
       next
     }
-    ones <- m == 1
-    if (!all(ones | m == 0) || !all(colSums(ones) == 1L)) {
-      next
-    }
-    zero <- which(rowSums(ones) == 0L)
-    if (length(zero) != 1L) {
-      next
+    suffix <- .spicy_column_suffixes(m)
+    is <- NULL
+    if (nrow(m) == length(lvls)) {
+      is <- .coding_levels(m)
+      rownames(m) <- lvls
     }
     out[[var]] <- list(
-      reference = lvls[[zero]],
-      suffix = colnames(m) %||% as.character(seq_len(ncol(m))),
-      level = lvls[apply(ones, 2L, which)]
-    )
-  }
-  out
-}
-
-# The factors whose coefficients are named like levels they do not
-# measure: `z1` is the first column of `contr.sum(3)`, and also the level
-# "1" of a factor with the levels "0", "1", "2". A coefficient measures its
-# level when its row of the inverse of the coding is that level minus the
-# first one, whatever the columns (`contr.treatment(3) - 1 / 3`). Per
-# variable: `suffix`, the names of the columns; `coding`, the function that
-# gives them, or NA. A fit without an intercept has a coefficient per level.
-.spicy_misnamed_contrasts <- function(xlevels, specs, cf_names) {
-  out <- list()
-  indicator <- .spicy_indicator_codings(xlevels, specs)
-  for (var in setdiff(
-    intersect(names(specs), names(xlevels)),
-    names(indicator)
-  )) {
-    lvls <- xlevels[[var]]
-    m <- .spicy_contrast_matrix(specs[[var]], lvls, default = FALSE)
-    if (!is.matrix(m) || nrow(m) != length(lvls)) {
-      next
-    }
-    suffix <- colnames(m) %||% as.character(seq_len(ncol(m)))
-    at <- match(suffix, lvls)
-    if (
-      all(is.na(at)) ||
-        !all(paste0(var, suffix) %in% cf_names) ||
-        any(paste0(var, setdiff(lvls, suffix)) %in% cf_names)
-    ) {
-      next
-    }
-    is_level <- tryCatch(
-      {
-        measured <- solve(cbind(1, m))[-1L, , drop = FALSE]
-        of_level <- diag(length(lvls))[at, , drop = FALSE]
-        of_level[, 1L] <- of_level[, 1L] - 1
-        isTRUE(all.equal(measured, of_level, check.attributes = FALSE))
+      reference = if (is.null(is)) NA_character_ else lvls[[is$reference]],
+      suffix = suffix,
+      level = if (!is.null(is)) {
+        lvls[is$level]
+      } else if (any(suffix %in% lvls)) {
+        paste0(var, suffix)
+      } else {
+        suffix
       },
-      # nocov start -- the coding of an estimated factor has an inverse
-      error = function(e) FALSE
-      # nocov end
+      pos = if (is.null(is)) seq_along(suffix) else is$level,
+      matrix = m
     )
-    if (!is_level) {
-      spec <- specs[[var]]
-      out[[var]] <- list(
-        suffix = suffix,
-        coding = if (is.character(spec)) spec else NA_character_
-      )
-    }
   }
   out
 }
 
-# Contrasts named like levels (`.spicy_misnamed_contrasts()`): their rows
-# keep the name of the coefficient, and the warning says what they measure.
-.warn_misnamed_contrasts <- function(fit, show_columns = character(0)) {
-  found <- tryCatch(
-    if (inherits(fit, "rms")) {
-      .rms_misnamed_contrasts(fit)
-    } else {
-      xlevels <- .spicy_get_xlevels(fit)
-      .spicy_misnamed_contrasts(
-        xlevels,
-        .spicy_contrast_specs(fit),
-        .spicy_column_names(fit, .spicy_fixed_coef_names(fit), xlevels)
-      )
-    },
-    error = function(e) NULL
-  )
-  tick <- function(x) paste0("`", x, "`")
-  others <- c(
-    if (any(.AME_COLUMN_TOKENS %in% show_columns)) "AME",
-    if (any(.ESTIMAND_TOKENS %in% show_columns)) "survival differences"
-  )
-  for (var in names(found)) {
-    f <- found[[var]]
-    row <- tick(f$suffix)
-    name <- tick(gsub("`", "", var, fixed = TRUE))
-    spicy_warn(
-      c(
-        paste0(
-          "The coefficients of ",
-          name,
-          " are contrasts",
-          if (!is.na(f$coding)) paste0(" of `", f$coding, "`"),
-          ", and their names are also levels of ",
-          name,
-          "."
-        ),
-        "i" = if (identical(f$coding, "contr.sum")) {
-          paste0(
-            "The row ",
-            row[[1L]],
-            " is the first level against the mean of the levels",
-            if (length(row) > 1L) {
-              paste0(", the row ", row[[2L]], " the second level")
-            },
-            if (length(row) > 2L) ", and so on",
-            "."
-          )
-        } else {
-          paste0(
-            "The row ",
-            row[[1L]],
-            " is the first column of the contrast matrix, not the level ",
-            row[[1L]],
-            "."
-          )
-        },
-        "i" = if (length(others) > 0L) {
-          sprintf(
-            "The %s compare the levels themselves with the first level.",
-            paste(others, collapse = " and the ")
-          )
-        },
-        "i" = "For the difference of each level with the first one, fit the model with `contr.treatment`."
-      ),
-      class = "spicy_caveat"
-    )
+# The codings of the factors of a fit (`.spicy_factor_codings()`).
+.spicy_codings <- function(
+  fit,
+  xlevels = .spicy_get_xlevels(fit),
+  cf_names = .spicy_column_names(fit, .spicy_fixed_coef_names(fit), xlevels)
+) {
+  if (inherits(fit, "rms")) {
+    return(.rms_codings(fit))
   }
-  invisible(NULL)
+  specs <- tryCatch(.spicy_contrast_specs(fit), error = function(e) NULL)
+  .spicy_factor_codings(xlevels, specs, cf_names)
 }
 
 
@@ -1685,14 +1577,20 @@ detect_factor_term_meta <- function(fit) {
 # the levels of other data. That of a gam wants the function of
 # `C(g, contr.sum)` in the data. The model frame keeps the name of the term.
 # The terms stand where predict() of each class reads them. The variable
-# takes the contrasts `coding`, when there are some.
-.reading_variable <- function(fit, term, v, coding = NULL) {
+# takes the contrasts `coding`, when there are some, or the order `levels`.
+.reading_variable <- function(fit, term, v, coding = NULL, levels = NULL) {
   read <- function(tt) {
     at <- match(term, vapply(attr(tt, "variables"), deparse1, ""))
     if (!is.na(at)) {
       vars <- attr(tt, "predvars") %||% attr(tt, "variables")
       v <- as.name(v)
-      vars[[at]] <- if (is.null(coding)) v else call("C", v, coding)
+      vars[[at]] <- if (!is.null(coding)) {
+        call("C", v, coding)
+      } else if (!is.null(levels)) {
+        call("factor", v, levels)
+      } else {
+        v
+      }
       attr(tt, "predvars") <- vars
     }
     tt
@@ -1739,11 +1637,15 @@ detect_factor_term_meta <- function(fit) {
   )
 }
 
-# The terms of a fit that hold one variable of the data `d` on levels of
-# their own, when no other term reads it: by term, the variable, and its
-# values on the levels the coefficients compare.
+# The terms of a fit that compare the levels of one variable of the data `d`
+# with another one than its first, or hold it on levels of their own, when
+# no other term reads it: `relevel(g, "b")`, or `g` under `contr.SAS`. By
+# term, the variable, the `levels` of the term, and the `values` of the
+# variable with the reference of the coefficients as first level, which is
+# what marginaleffects compares with.
 .terms_on_own_levels <- function(fit, d) {
   held <- tryCatch(.levels_held(fit, d), error = function(e) NULL)
+  codings <- .spicy_codings(fit, held)
   tt <- tryCatch(stats::terms(fit), error = function(e) NULL)
   used <- unlist(lapply(as.list(attr(tt, "variables"))[-1L], function(e) {
     unique(all.vars(e))
@@ -1751,22 +1653,38 @@ detect_factor_term_meta <- function(fit) {
   out <- list()
   for (term in names(held)) {
     v <- .term_variable(term, d, fit)
-    if (is.na(v) || v == gsub("`", "", term) || sum(used == v) > 1L) {
+    lv <- held[[term]]
+    ref <- c(stats::na.omit(codings[[term]]$reference), lv)[1L]
+    first <- ref == lv[1L]
+    if (is.na(v) || sum(used == v) > 1L) {
       next
     }
     x <- .term_values(term, d, fit)
-    if (!.levels_known(x, held[[term]])) {
+    # `g` itself, unless its levels are in another order in `d`.
+    if (
+      first &&
+        v == gsub("`", "", term) &&
+        intersect(.spicy_cat_levels(as.factor(x)), lv)[1L] %in% c(ref, NA)
+    ) {
       next
     }
-    x <- factor(x, held[[term]], ordered = is.ordered(x))
+    if (!.levels_known(x, lv)) {
+      next
+    }
+    x <- factor(x, union(ref, lv), ordered = is.ordered(x))
+    # predict() of glmmTMB reads the contrasts set on the data.
+    if (!first && !is.null(attr(d[[v]], "contrasts"))) {
+      attr(x, "contrasts") <- codings[[term]]$matrix[levels(x), , drop = FALSE]
+    }
     # `fct_rev(g)` takes other levels from a variable put on its own.
     moved <- d
     moved[[v]] <- x
+    own <- list(variable = v, values = x, levels = lv)
     if (
-      identical(levels(.term_values(term, moved, fit)), levels(x)) ||
-        .same_predictions(fit, d, .reading_variable(fit, term, v), moved)
+      (first && identical(levels(.term_values(term, moved, fit)), lv)) ||
+        .same_predictions(fit, d, .reading_own(fit, term, own, d, fit), moved)
     ) {
-      out[[term]] <- list(variable = v, values = x)
+      out[[term]] <- own
     }
   }
   out
@@ -1777,29 +1695,55 @@ detect_factor_term_meta <- function(fit) {
 # is the model out of its envelope.
 .on_own_levels <- function(model, data, fit = model) {
   held <- .terms_on_own_levels(fit, data)
-  coding <- function(x) attr(x, "contrasts", exact = TRUE)
-  for (term in names(held)) {
-    v <- held[[term]]$variable
-    own <- coding(.term_values(term, data, fit))
-    model <- .reading_variable(model, term, v, own)
-    data[[v]] <- held[[term]]$values
-  }
   # predict() of a plm or a logistf codes a factor as the data do, where the
   # AME puts it at one level without its contrasts.
-  frame <- if (inherits(fit, c("plm", "logistf", "flic", "flac"))) {
-    Filter(
-      length,
-      lapply(fit$model[intersect(names(fit$model), names(data))], coding)
-    )
+  coded <- if (.codes_as_data(fit)) {
+    frame <- fit$model[intersect(names(fit$model), names(data))]
+    names(Filter(length, lapply(frame, attr, "contrasts", exact = TRUE)))
   }
-  for (v in names(frame)) {
-    model <- .reading_variable(model, v, v, frame[[v]])
+  for (v in setdiff(coded, names(held))) {
+    own <- attr(fit$model[[v]], "contrasts", exact = TRUE)
+    model <- .reading_variable(model, v, v, own)
+  }
+  values <- data
+  for (term in names(held)) {
+    model <- .reading_own(model, term, held[[term]], values, fit)
+    data[[held[[term]]$variable]] <- held[[term]]$values
   }
   list(
     fit = model,
     data = data,
-    moved = length(held) > 0L || length(frame) > 0L
+    moved = length(held) > 0L || length(coded) > 0L
   )
+}
+
+.codes_as_data <- function(fit) {
+  inherits(fit, c("plm", "logistf", "flic", "flac"))
+}
+
+# `model` reading the term `own` (.terms_on_own_levels()) off its variable,
+# with the contrasts the term has on the data `d`, or in the model frame, in
+# the order of the levels of the variable.
+.reading_own <- function(model, term, own, d, fit) {
+  bare <- gsub("`", "", term) == own$variable
+  if (bare && inherits(fit, "mblogit")) {
+    # Its predict() gives the contrasts of the fit to the levels in order.
+    return(.reading_variable(model, term, own$variable, NULL, own$levels))
+  }
+  if (bare && !.codes_as_data(fit)) {
+    return(model)
+  }
+  coding <- if (bare) {
+    attr(fit$model[[own$variable]], "contrasts", exact = TRUE)
+  } else {
+    attr(.term_values(term, d, fit), "contrasts", exact = TRUE)
+  }
+  if (!is.null(coding)) {
+    coding <- .spicy_contrast_matrix(coding, own$levels)
+    rownames(coding) <- own$levels
+    coding <- coding[levels(own$values), , drop = FALSE]
+  }
+  .reading_variable(model, term, own$variable, coding)
 }
 
 # The data of a call as it names them, those .fit_on_own_levels() puts in
@@ -2071,8 +2015,7 @@ detect_factor_term_meta <- function(fit) {
 match_coef_to_factor <- function(
   coef_name,
   xlevels,
-  contrast_suffixes = NULL,
-  indicator = NULL
+  codings = NULL
 ) {
   if (coef_name == "(Intercept)") {
     return(NULL)
@@ -2095,17 +2038,16 @@ match_coef_to_factor <- function(
     }
     suffix <- substring(coef_name, nchar(var) + 1L)
     lvls <- xlevels[[var]]
-    # Indicator coding (`.spicy_indicator_codings()`): the column is the
-    # level of its 1, whatever its name -- `contr.treatment(3, base = 2)`
-    # names its columns "1" and "3", the levels A and C. Under R's default
-    # the column name is the level, and the match below gives the same.
-    ind <- indicator[[var]]
-    if (!is.null(ind) && suffix %in% ind$suffix) {
-      lvl <- ind$level[[match(suffix, ind$suffix)]]
+    # The coding first (`.spicy_factor_codings()`): the column "1" of
+    # `contr.treatment(3, base = 2)` is the level A, that of `contr.sum(3)`
+    # is no level, whatever the names of the levels.
+    cd <- codings[[var]]
+    j <- match(suffix, cd$suffix)
+    if (!is.na(j)) {
       return(list(
         factor_term = var,
-        factor_level = lvl,
-        factor_level_pos = match(lvl, lvls)
+        factor_level = cd$level[[j]],
+        factor_level_pos = cd$pos[[j]]
       ))
     }
     # Treatment-contrast match: suffix equals one of the actual levels.
@@ -2131,19 +2073,6 @@ match_coef_to_factor <- function(
         factor_term = var,
         factor_level = suffix,
         factor_level_pos = poly_suffix_degree(suffix)
-      ))
-    }
-    # Custom-coding match (successive differences, sum-to-zero,
-    # Helmert, user matrices): the suffix is one of the contrast
-    # matrix's column names -- see .spicy_contrast_suffixes(). No
-    # reference row exists under these codings; the rows group under
-    # the parent variable in contrast-column order.
-    cs <- contrast_suffixes[[var]]
-    if (!is.null(cs) && suffix %in% cs) {
-      return(list(
-        factor_term = var,
-        factor_level = suffix,
-        factor_level_pos = match(suffix, cs)
       ))
     }
   }

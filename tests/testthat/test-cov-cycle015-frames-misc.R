@@ -149,24 +149,23 @@ test_that("a refusal names the classes a univariable screen stands for", {
   )
 })
 
-test_that("only an indicator coding gives a factor its reference level", {
+test_that("only a coding by level gives a factor its reference level", {
   skip_on_cran()
   lv <- c("a", "b", "c")
-  codings <- function(spec) {
-    spicy:::.spicy_indicator_codings(list(g = lv), list(g = spec))
+  reference <- function(spec) {
+    .spicy_factor_codings(list(g = lv), list(g = spec), "g1")$g$reference
   }
   # A function, not a name or a matrix: no matrix to read.
-  expect_null(spicy:::.spicy_contrast_matrix(stats::contr.sum, lv))
-  expect_identical(codings(stats::contr.sum), list())
-  # Sum coding: not 0 / 1.
-  expect_identical(codings(stats::contr.sum(3)), list())
+  expect_null(.spicy_contrast_matrix(stats::contr.sum, lv))
+  expect_null(reference(stats::contr.sum))
+  expect_equal(reference(stats::contr.sum(3)), NA_character_)
   # One indicator column for three levels: two rows of zeros, no reference.
-  expect_identical(
-    codings(stats::contr.treatment(3)[, 2L, drop = FALSE]),
-    list()
+  expect_equal(
+    reference(stats::contr.treatment(3)[, 2L, drop = FALSE]),
+    NA_character_
   )
   # contr.SAS: the last level is the reference.
-  expect_identical(codings("contr.SAS")$g$reference, "c")
+  expect_equal(reference("contr.SAS"), "c")
 })
 
 test_that("the factor levels of a fixest fit leave an i() term out", {

@@ -293,6 +293,20 @@ test_that("fixest fits with missing values, zero weights and fixed effects", {
   )
 })
 
+test_that("a fixest fit with fixed effects, made in a function, has its AME", {
+  skip_on_cran()
+  skip_if_not_installed("fixest")
+  local_rows <- rad_birthwt()
+  fit <- fixest::feols(bwt ~ age + lwt | race, data = local_rows)
+  # formula() gives it the global environment, which has no such data.
+  got <- rad_long(fit)
+  expect_equal(
+    c(rad_ame(got, "age"), rad_ame(got, "lwt")),
+    unname(stats::coef(fit)),
+    tolerance = 1e-6
+  )
+})
+
 test_that("a fixest fit that dropped no row keeps the data insight reads", {
   skip_on_cran()
   skip_if_not_installed("fixest")

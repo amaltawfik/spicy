@@ -2765,7 +2765,8 @@ format_term_label <- function(
   pre <- .reg_block_prefix(block)
   name <- substring(term, nchar(pre) + 1L)
   if (!startsWith(term, pre)) {
-    return(lvl)
+    # A contrast named by its whole coefficient (.spicy_factor_codings()).
+    return(if (startsWith(lvl, block)) .reg_untick(lvl) else lvl)
   }
   if (!grouped || lvl == name) {
     return(.reg_untick(name))
@@ -2799,6 +2800,35 @@ format_term_label <- function(
 # language.
 .reg_level_sep <- function() {
   paste0(spicy_fmt("label_block_header", ""), " ")
+}
+
+# The labels of the rows by the key of the row: `labels` names a
+# coefficient as its model does, and the aligner may have keyed its row
+# otherwise (`.reg_key_rows()`). The row that then bears that name, a level
+# of a factor whose coefficients are other contrasts, is not that
+# coefficient and keeps its own. A `flat` table has no header to tell the
+# contrast "g1" from the level "1" of `g`: the levels read "g: 1" there.
+.reg_labels_on_rows <- function(labels, aligned, flat = FALSE) {
+  keys <- aligned$coef_terms
+  ca <- aligned$coefs_aligned
+  named <- keys[keys$name %in% names(labels), , drop = FALSE]
+  if (NROW(named) > 0L) {
+    own <- ca$term[!ca$is_reference & !ca$estimate_type %in% .CONTRAST_TYPES]
+    on_key <- stats::setNames(labels[named$name], named$key)
+    labels <- labels[!names(labels) %in% setdiff(named$name, own)]
+    labels <- c(labels, on_key[!names(on_key) %in% names(labels)])
+  }
+  if (!flat) {
+    return(labels)
+  }
+  f <- ca$factor_term
+  whole <- ca$term %in% keys$key & startsWith(ca$factor_level, f)
+  text <- .reg_untick(ca$factor_level)
+  level <- f %in% f[whole] & !whole
+  text[level] <- paste0(.reg_untick(f), .reg_level_sep(), text)[level]
+  own <- stats::setNames(text, ca$term)[which(whole | level)]
+  own <- own[!duplicated(names(own)) & !names(own) %in% names(labels)]
+  c(labels, own)
 }
 
 # Look up a user-provided label for a term name; fall back to the

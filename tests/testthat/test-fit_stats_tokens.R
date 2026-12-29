@@ -360,7 +360,9 @@ test_that("rms::cph carries no concordance", {
   skip_if_not_installed("rms")
   skip_if_not_installed("survival")
   d <- tok_data()
-  cp <- rms::cph(survival::Surv(time, status) ~ x + rms::strat(s), d)
+  # cph() reads `strat()` by its bare name: `rms::strat()` is left out.
+  strat <- rms::strat
+  cp <- rms::cph(survival::Surv(time, status) ~ x + strat(s), d)
   expect_error(
     table_regression(cp, show_fit_stats = c("nobs", "concordance")),
     class = "spicy_invalid_input"

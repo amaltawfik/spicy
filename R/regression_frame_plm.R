@@ -589,16 +589,9 @@ as_regression_frame.plm <- function(
   if (is.null(xlevels) || length(xlevels) == 0L) {
     return(coefs)
   }
-  specs <- .spicy_contrast_specs(fit)
-  suffixes <- .spicy_contrast_suffixes(fit, xlevels, specs)
-  indicator <- .spicy_indicator_codings(xlevels, specs)
+  codings <- .spicy_codings(fit, xlevels, coefs$term[!coefs$is_ref])
   for (r in which(coefs$estimate_type == "B" & !coefs$is_ref)) {
-    m <- match_coef_to_factor(
-      coefs$term[r],
-      xlevels,
-      suffixes,
-      indicator = indicator
-    )
+    m <- match_coef_to_factor(coefs$term[r], xlevels, codings)
     if (!is.null(m$factor_term)) {
       coefs$parent_var[r] <- m$factor_term
       coefs$label[r] <- m$factor_level

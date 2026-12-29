@@ -764,11 +764,13 @@
     bare <- vapply(exprs[at], identical, logical(1), as.name(v))
     # The column itself, in backticks when its name asks for them.
     named <- if (any(bare)) cols[at[bare]] else .ame_lm_column(v, held)
-    leveled <- .spicy_is_categorical(held[[named]])
-    spec <- list(
-      var = v,
-      term = if (leveled == .spicy_is_categorical(x)) named else v
-    )
+    # Levels go under a term that keeps them, not one that recodes them.
+    kept <- if (.spicy_is_categorical(x)) {
+      identical(as.character(held[[named]]), as.character(x))
+    } else {
+      !.spicy_is_categorical(held[[named]])
+    }
+    spec <- list(var = v, term = if (kept) named else v)
     if (!all(vapply(pv[at[!bare]], .by_row, NA, data, env))) {
       out$skipped <- c(out$skipped, cols[at[!bare]])
       next
@@ -1751,6 +1753,11 @@
     )
   }
   data <- data_fn(fit)
+  # Each factor with the reference of its coefficients as first level, which
+  # the replicates, refitted without the contrasts of the fit, keep.
+  for (own in .terms_on_own_levels(fit, data)) {
+    data[[own$variable]] <- own$values
+  }
 
   # tau = "minmax": the smallest, across the levels of every factor
   # predictor, of that level's largest observed time -- so the RMST

@@ -66,7 +66,8 @@
 # and among the others: seen on the row of the smallest and of the largest
 # value of each variable, and on one row in two. TRUE as well when that
 # cannot be asked: `e` fails on the whole data, or reads a vector outside
-# them.
+# them. Rows it fails on tell nothing either: `relevel(g, "b")` wants a row
+# of "b", and fails in a prediction as well, where it says so.
 .by_row <- function(e, data, env) {
   value <- function(rows) {
     d <- data[rows, , drop = FALSE]
@@ -93,7 +94,10 @@
   parts <- c(as.list(unique(c(1L, ends))), list(seq(1L, n, by = 2L)))
   for (rows in parts) {
     alone <- value(rows)
-    if (!is.null(alone) && nrow(alone) == n) {
+    if (is.null(alone)) {
+      next
+    }
+    if (nrow(alone) == n) {
       return(TRUE)
     }
     if (!isTRUE(all.equal(alone, all_rows[rows, , drop = FALSE]))) {
@@ -290,6 +294,88 @@
   out
 }
 
+# The fit and its data with the terms no expression can hold (`rank(age)`,
+# `ave(age, g)`, `frozen$held`) as columns of values, read off the model
+# frame: the prediction reads them there, and the AME of the other
+# predictors is that of a model on the computed column. The variables of
+# these terms (`variables`) have no AME. The terms are then among those
+# whose predictions .freeze_refusal() checks. NULL when the model frame does
+# not hold them on the rows of `data`.
+.ame_held_in_data <- function(frozen, fit, data) {
+  if (length(frozen$held) == 0L || inherits(fit, "fixest")) {
+    return(NULL)
+  }
+  mf <- tryCatch(stats::model.frame(fit), error = function(e) NULL)
+  if (
+    !is.data.frame(mf) ||
+      !is.data.frame(data) ||
+      !all(frozen$held %in% names(mf)) ||
+      nrow(mf) != nrow(data)
+  ) {
+    return(NULL)
+  }
+  cols <- stats::setNames(
+    frozen$held,
+    paste0(".spicy_held", seq_along(frozen$held))
+  )
+  data[names(cols)] <- lapply(cols, function(term) mf[[term]])
+  fit <- .map_terms(fit, function(tt) {
+    .set_predvars(tt, lapply(cols, str2lang), lapply(names(cols), as.name))
+  })
+  attr(fit, "spicy_held") <- cols
+  frozen$variables <- intersect(
+    unlist(lapply(cols, function(term) all.vars(str2lang(term)))),
+    names(data)
+  )
+  frozen$found <- union(frozen$held, frozen$found)
+  frozen$terms <- frozen$held
+  frozen$held <- character()
+  list(fit = fit, data = data, frozen = frozen)
+}
+
+# The AME rows without those of the variables of a term held as a column
+# (.ame_held_in_data()), whose reason is given: moving one row changes the
+# term on the others.
+.ame_drop_held <- function(rows, frozen) {
+  if (length(frozen$variables) == 0L) {
+    return(rows)
+  }
+  # A marginaleffects table as a plain data frame.
+  if (!identical(class(rows), "data.frame")) {
+    rows <- as.data.frame(rows)
+  }
+  about <- if (is.null(rows$factor_term)) {
+    rows$term
+  } else {
+    ifelse(is.na(rows$factor_term), rows$term, rows$factor_term)
+  }
+  hit <- vapply(
+    about,
+    function(term) any(.ame_row_vars(term) %in% frozen$variables),
+    NA
+  )
+  quoted <- function(x) paste0("`", x, "`", collapse = ", ")
+  spicy_warn(
+    c(
+      sprintf(
+        paste0(
+          "No AME for %s: the value of %s depends on the other rows of the ",
+          "data."
+        ),
+        quoted(frozen$variables),
+        quoted(frozen$terms)
+      ),
+      "i" = paste0(
+        "The AME of the other predictors are computed at its values in the ",
+        "fit. For its own AME, compute the column in the data before ",
+        "fitting the model."
+      )
+    ),
+    class = "spicy_undefined_stat"
+  )
+  .ame_rows_at(rows, !hit)
+}
+
 # The terms object `tt` with the expressions `new` in place of `old` in its
 # "predvars". lme4 has one more set for each part of its formula.
 .set_predvars <- function(tt, old, new) {
@@ -350,7 +436,7 @@
       paste0("`", terms, "`", collapse = ", ")
     ),
     hint = paste0(
-      if (inherits(fit, "rms") || !is.null(fit[["Design"]])) {
+      if (inherits(fit, "rms") || (is.list(fit) && !is.null(fit$Design))) {
         paste0(
           "Use the transformations of rms, `rcs()` or `pol()`, in place of ",
           "those of stats or splines. "

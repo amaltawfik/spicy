@@ -537,9 +537,19 @@ extract_ame_rows <- function(
   frozen <- .freeze_terms(fit)
   fit <- frozen$fit
   md <- .ame_model_data(fit)
+  # Held before the check, which predicts on the rows of the fit alone.
+  held <- .ame_held_in_data(frozen, fit, md)
+  fit <- held$fit %||% fit
+  md <- held$data %||% md
   rescue <- .ame_formula_env_rescue(fit, md, .ame_data_check(fit, md))
   fit <- rescue$fit
   md <- rescue$data
+  held <- .ame_held_in_data(frozen, fit, md)
+  if (!is.null(held)) {
+    fit <- held$fit
+    md <- held$data
+    frozen <- held$frozen
+  }
   why <- .ame_formula_extracts(fit) %||%
     rescue$why %||%
     .ame_frame_lacks(fit, md) %||%
@@ -554,7 +564,7 @@ extract_ame_rows <- function(
   if (anyNA(diag(vc))) {
     vc <- vc[!is.na(diag(vc)), !is.na(diag(vc)), drop = FALSE]
   }
-  newdata <- .ame_drop_empty_levels(fit, md)
+  newdata <- .ame_drop_empty_levels(fit, md) %||% held$data
   offset_in <- .ame_offset_in_data(fit, newdata %||% md)
   fit <- offset_in$fit %||% fit
   newdata <- offset_in$data %||% newdata
@@ -571,7 +581,7 @@ extract_ame_rows <- function(
   step_data <- newdata %||% md
   done <- function(rows) {
     .warn_ame_on_frame(md, rows$estimate)
-    rows <- .ame_in_formula_order(rows, fit)
+    rows <- .ame_drop_held(.ame_in_formula_order(rows, fit), frozen)
     .ame_guard_step(rows, fit, step_data, ame_type)
   }
   if (inherits(fit, "glm")) {
@@ -734,7 +744,7 @@ extract_ame_satterthwaite <- function(
   factor_meta <- detect_factor_term_meta(fit)
   rows <- lapply(seq_along(contrast_set), function(i) {
     spec <- contrast_set[[i]]
-    fmeta <- factor_meta[[spec$term_id]]
+    fmeta <- if (is.null(spec$factor_level)) factor_meta[[spec$term_id]]
     est_i <- test_result$Est[i]
     se_i <- test_result$SE[i]
     df_i <- test_result$df[i]
@@ -760,10 +770,9 @@ extract_ame_satterthwaite <- function(
       is_singular = FALSE,
       is_intercept = FALSE,
       is_reference = FALSE,
-      # fmeta is keyed by coef name (e.g. "education.L" for poly-coded
-      # ordered factors). When spec$term_id uses the level-based naming
-      # convention (`paste0(v, lvl)` -> "educationUpper secondary"), the
-      # lookup misses; fall back to the factor metadata carried in spec.
+      # A contrast of levels carries its own metadata: a coefficient of the
+      # same name may measure another level, or none
+      # (.spicy_factor_codings()).
       factor_term = fmeta$factor_term %||%
         spec$factor_term %||%
         NA_character_,
@@ -804,6 +813,13 @@ extract_ame_satterthwaite <- function(
 # its columns, the fit's data with the raw variables otherwise (the
 # model frame of `I(x^2)` holds x^2, not x).
 .ame_lm_raw_data <- function(fit) {
+  data <- .ame_lm_raw_rows(fit)
+  held <- attr(fit, "spicy_held")
+  data[names(held)] <- lapply(held, function(x) stats::model.frame(fit)[[x]])
+  data
+}
+
+.ame_lm_raw_rows <- function(fit) {
   mf <- stats::model.frame(fit)
   tt <- stats::delete.response(stats::terms(fit))
   vars <- all.vars(tt)
@@ -880,12 +896,54 @@ extract_ame_satterthwaite <- function(
       return(term)
     }
   }
-  # A name that is not syntactic stands in backticks inside a call.
+  # A name that is not syntactic stands in backticks inside a call. The
+  # labels of `factor(k, labels = )` rename the values of `k`.
   at <- lapply(unique(c(v, .reg_tick_names(v))), function(w) {
-    grep(paste0("(^|\\()\\Q", w, "\\E(\\)|$)"), names(mf), perl = TRUE)
+    grep(
+      paste0("(^|\\()\\Q", w, "\\E(\\)|$)|^factor\\(\\Q", w, "\\E, labels = "),
+      names(mf),
+      perl = TRUE
+    )
   })
   at <- Filter(function(i) !isTRUE(ncol(mf[[i]]) > 1L), sort(unlist(at)))
   c(names(mf)[at], v)[[1L]]
+}
+
+# The column of the frame `mf` with the levels of `v` that the AME compares:
+# `v` itself, in the data, for a categorical variable that its term recodes
+# (`fct_collapse(g)`).
+.ame_level_column <- function(v, mf, data, own) {
+  col <- .ame_lm_column(v, mf, own)
+  kept <- col %in%
+    names(own) ||
+    !.spicy_is_categorical(data[[v]]) ||
+    identical(as.character(mf[[col]]), as.character(data[[v]]))
+  if (kept) col else v
+}
+
+# The contrasts of `factor(k, labels = c("a", "b"))`, which marginaleffects
+# names after the values of `k` ("2 - 1"), under the labels of its levels.
+.ame_label_contrasts <- function(ame_table, fit, mf, data) {
+  for (v in unique(as.character(ame_table$term))) {
+    col <- .ame_lm_column(v, mf)
+    if (!grepl(", labels = ", col, fixed = TRUE)) {
+      next
+    }
+    data <- data %||% .ame_model_data(fit)
+    if (nrow(data) != length(mf[[col]])) {
+      next # nocov: the model frame holds the rows of the data checked
+    }
+    i <- which(ame_table$term == v)
+    ame_table$contrast[i] <- vapply(
+      strsplit(ame_table$contrast[i], " - ", fixed = TRUE),
+      function(x) {
+        at <- match(x, as.character(data[[v]]))
+        paste(as.character(mf[[col]])[at], collapse = " - ")
+      },
+      ""
+    )
+  }
+  ame_table
 }
 
 # The column an AME row is named after: `col`, unless its contrast moves the
@@ -917,8 +975,8 @@ build_ame_contrasts_for_predictor <- function(fit, v, ame_type = "slope") {
     return(list())
   }
   own <- .terms_on_own_levels(fit, data)
-  col <- .ame_lm_column(v, stats::model.frame(fit), own)
   mf <- .ame_lm_frame(fit, data)
+  col <- .ame_level_column(v, mf, data, own)
   # Classes of a numeric variable, `cut(v, quantile(v))`: the AME is that of
   # the variable. `factor(v)` has one level per value.
   if (is.numeric(data[[v]]) && .spicy_is_categorical(mf[[col]])) {
@@ -962,9 +1020,9 @@ build_ame_contrasts_for_predictor <- function(fit, v, ame_type = "slope") {
     if (length(lvls) < 2L) {
       return(list()) # nocov
     }
-    ref <- lvls[1]
+    ref <- levels(own[[col]]$values)[1L] %||% lvls[1L]
     out <- list()
-    for (lvl in lvls[-1]) {
+    for (lvl in setdiff(lvls, ref)) {
       out[[length(out) + 1L]] <- list(
         term_id = paste0(named, lvl), # match the lm coef naming convention
         vector = build_factor_ame_contrast(fit, v, lvl, ref),
@@ -1031,7 +1089,7 @@ build_numeric_ame_contrast <- function(
 build_factor_ame_contrast <- function(fit, v, lvl, ref) {
   data <- .ame_lm_raw_data(fit)
   mf <- .ame_lm_frame(fit, data)
-  col <- .ame_lm_column(v, mf, .terms_on_own_levels(fit, data))
+  col <- .ame_level_column(v, mf, data, .terms_on_own_levels(fit, data))
   design_at <- function(level) {
     if (!is.factor(mf[[col]])) {
       data[[v]][] <- if (is.logical(data[[v]])) as.logical(level) else level
@@ -1355,6 +1413,7 @@ extract_ame_marginaleffects <- function(
     newdata,
     ame_table$term
   )
+  ame_table <- .ame_label_contrasts(ame_table, fit, mf, newdata)
 
   rows <- lapply(seq_len(nrow(ame_table)), function(i) {
     var_name <- ame_table$term[i]
@@ -1390,7 +1449,9 @@ extract_ame_marginaleffects <- function(
     } else {
       named
     }
-    fmeta <- factor_meta[[term_id]]
+    # The level of a contrast is known: a coefficient of the same name may
+    # measure another one, or none (.spicy_factor_codings()).
+    fmeta <- if (term_id == named) factor_meta[[term_id]]
     # For ordered factors fit with the default `contr.poly`, the lm
     # coef names are `<var>.L` / `<var>.Q` / ... while marginaleffects
     # emits one AME row per contrast LEVEL (named `<var><level>`).
@@ -1560,6 +1621,7 @@ extract_ame_glm <- function(
     newdata,
     ame_table$term
   )
+  ame_table <- .ame_label_contrasts(ame_table, fit, mf, newdata)
 
   rows <- lapply(seq_len(nrow(ame_table)), function(i) {
     var_name <- ame_table$term[i]
@@ -1586,7 +1648,9 @@ extract_ame_glm <- function(
     } else {
       named
     }
-    fmeta <- factor_meta[[term_id]]
+    # The level of a contrast is known: a coefficient of the same name may
+    # measure another one, or none (.spicy_factor_codings()).
+    fmeta <- if (term_id == named) factor_meta[[term_id]]
 
     est_i <- ame_table$estimate[i]
     se_i <- ame_table$std.error[i]
@@ -2061,11 +2125,7 @@ extract_ame_glm <- function(
   # would carry nothing, is dropped, and the warning and the note give the
   # reason of the empty cells of its terms. One that also enters bare or
   # smoothly keeps its row, empty.
-  drop <- Filter(
-    function(v) !any(vapply(holds(v), .ame_smooth_in, logical(1), v = v)),
-    step
-  )
-  out <- structure(step, drop = drop)
+  out <- structure(step, drop = .ame_only_in_steps(step, calls))
   if (!is.null(.ame_state$step)) {
     .ame_state$step <- union(.ame_state$step, step)
   }
@@ -2101,7 +2161,135 @@ extract_ame_glm <- function(
     is.na(rows$factor_term %||% NA)
   }
   among <- unique(unlist(lapply(rows$term[slope], .ame_row_vars)))
-  .ame_blank_step(rows, .ame_step_check(fit, data, ame_type, among))
+  rows <- .ame_blank_step(rows, .ame_step_check(fit, data, ame_type, among))
+  rows <- .ame_blank_step(rows, .ame_outside_check(rows, fit, data, ame_type))
+  .ame_drop_unmoved(rows, fit)
+}
+
+# The AME rows about a number, not about the levels of a factor.
+.ame_number_rows <- function(rows) {
+  if (is.null(rows$contrast)) {
+    is.na(rows$factor_term %||% NA)
+  } else {
+    !grepl(" - ", rows$contrast)
+  }
+}
+
+# The predictors of `fit` that `ame_type = "unit"` or `"sd"` takes out of the
+# classes of a term on some rows, past the last break of `cut(age, 3)`,
+# where the model gives no prediction: their average over all the rows does
+# not exist. Named in a warning; for .ame_blank_step().
+.ame_outside_check <- function(rows, fit, data, ame_type) {
+  vars <- unique(unlist(lapply(
+    rows$term[.ame_number_rows(rows)],
+    .ame_row_vars
+  )))
+  tt <- tryCatch(
+    stats::delete.response(stats::terms(fit)),
+    error = function(e) NULL # nocov: the AME classes have terms
+  )
+  written <- as.list(attr(tt, "variables"))[-1L]
+  calls <- as.list(attr(tt, "predvars") %||% attr(tt, "variables"))[-1L]
+  held <- vapply(calls, is.call, NA)
+  vars <- intersect(vars, unlist(lapply(calls[held], all.vars)))
+  if (identical(ame_type, "slope") || length(vars) == 0L) {
+    return(character())
+  }
+  data <- data %||% .ame_model_data(fit)
+  w <- .ame_wts_on(fit, data)
+  trials <- is.numeric(w) && .reg_trials_weights(fit, w)
+  lost <- function(v) {
+    x <- as.numeric(data[[v]])
+    if (all(x %in% c(0, 1))) {
+      return(character())
+    }
+    moved <- data
+    moved[[v]] <- data[[v]] + .ame_gap_size(x, ame_type, w, trials)
+    out <- vapply(
+      calls,
+      function(e) {
+        at <- function(d) is.na(suppressWarnings(eval(e, d, environment(tt))))
+        is.call(e) &&
+          v %in% all.vars(e) &&
+          tryCatch(any(at(moved) & !at(data)), error = function(e) FALSE)
+      },
+      NA
+    )
+    vapply(written[out], deparse1, "")
+  }
+  lost <- Filter(
+    length,
+    sapply(intersect(vars, names(data)), lost, simplify = FALSE)
+  )
+  for (v in names(lost)) {
+    spicy_warn(
+      c(
+        sprintf(
+          paste0(
+            "No AME for `%s`: the increase takes some rows out of the ",
+            "range of %s, where the model gives no prediction."
+          ),
+          v,
+          paste0("`", lost[[v]], "`", collapse = ", ")
+        ),
+        "i" = paste0(
+          "Leave the last class open (a last break of `Inf`), or cut the ",
+          "predictor into classes before fitting the model."
+        )
+      ),
+      class = "spicy_undefined_stat"
+    )
+  }
+  structure(names(lost), drop = .ame_only_in_steps(names(lost), written))
+}
+
+# The variables of `vars` that no term of `calls` holds bare or smoothly:
+# they have no row of their own.
+.ame_only_in_steps <- function(vars, calls) {
+  Filter(
+    function(v) {
+      of_v <- Filter(function(e) v %in% all.vars(e), calls)
+      !any(vapply(of_v, .ame_smooth_in, logical(1), v = v))
+    },
+    vars
+  )
+}
+
+# The AME rows without those that measure nothing: a variable whose values
+# order the levels of a factor (`reorder(g, age)`), which moves no
+# prediction, or define the cohorts of `sunab()`. Neither is a term, as an
+# aliased variable is.
+.ame_drop_unmoved <- function(rows, fit) {
+  unmoved <- .ame_number_rows(rows) &
+    rows$estimate %in% 0 &
+    (rows$std.error %||% rows$se) %in% c(0, NA) &
+    !rows$term %in% gsub("`", "", labels(stats::terms(fit)))
+  if (inherits(fit, "fixest")) {
+    calls <- lapply(.ame_formulas(fit), function(f) {
+      as.list(attr(stats::terms(f), "variables"))[-1L]
+    })
+    cohort <- vapply(unlist(calls), .call_is, NA, name = "sunab")
+    unmoved <- unmoved |
+      rows$term %in%
+        setdiff(
+          unlist(lapply(unlist(calls)[cohort], all.vars)),
+          unlist(lapply(unlist(calls)[!cohort], all.vars))
+        )
+  }
+  if (any(unmoved)) .ame_rows_at(rows, !unmoved) else rows
+}
+
+.call_is <- function(e, name) is.call(e) && .call_name(e) == name
+
+# The rows `keep` of an AME table with its attributes (`ame_satterthwaite`).
+.ame_rows_at <- function(rows, keep) {
+  held <- attributes(rows)[setdiff(
+    names(attributes(rows)),
+    c("names", "row.names")
+  )]
+  rows <- rows[keep, , drop = FALSE]
+  attributes(rows)[names(held)] <- held
+  rows
 }
 
 # The variables an AME row is about: its term, or the variable of a
@@ -2112,7 +2300,7 @@ extract_ame_glm <- function(
   tryCatch(all.vars(str2lang(term)), error = function(e) term)
 }
 
-# The AME rows of the predictors `step` emptied: the dY/dX rows of an
+# The AME rows of the predictors `step` emptied: the numeric rows of an
 # avg_slopes() table, or the numeric rows of the lm and glm route. The
 # rows of the predictors of attr(step, "drop") are removed instead.
 .ame_blank_step <- function(rows, step) {
@@ -2127,13 +2315,7 @@ extract_ame_glm <- function(
   on <- function(set) {
     vapply(rows$term, function(t) any(.ame_row_vars(t) %in% set), logical(1))
   }
-  hit <- on(step)
-  if (!is.null(rows$contrast)) {
-    hit <- hit & rows$contrast %in% "dY/dX"
-  }
-  if (!is.null(rows$factor_term)) {
-    hit <- hit & is.na(rows$factor_term)
-  }
+  hit <- on(step) & .ame_number_rows(rows)
   cols <- intersect(
     names(rows),
     c(
@@ -2151,16 +2333,7 @@ extract_ame_glm <- function(
   )
   rows[hit, cols] <- NA_real_
   gone <- hit & on(attr(step, "drop"))
-  if (any(gone)) {
-    # The subset keeps the attributes of the rows (`ame_satterthwaite`).
-    keep <- attributes(rows)[setdiff(
-      names(attributes(rows)),
-      c("names", "row.names")
-    )]
-    rows <- rows[!gone, , drop = FALSE]
-    attributes(rows)[names(keep)] <- keep
-  }
-  rows
+  if (any(gone)) .ame_rows_at(rows, !gone) else rows
 }
 
 
@@ -2757,12 +2930,14 @@ extract_ame_glm <- function(
     return(NULL)
   }
   # predict() of an rms fit codes every factor by `contr.treatment`.
-  coded <- if (inherits(model, "rms")) .rms_misnamed_contrasts(model)
+  coded <- if (inherits(model, "rms")) {
+    .rms_contrast_factors(.rms_codings(model))
+  }
   if (length(coded) > 0L) {
     return(structure(
       sprintf(
         "its `predict()` codes %s by `contr.treatment`, and the model was fitted with other contrasts.",
-        paste0("`", names(coded), "`", collapse = ", ")
+        paste0("`", coded, "`", collapse = ", ")
       ),
       hint = "Fit the model again under `options(contrasts = c(\"contr.treatment\", \"contr.poly\"))`."
     ))
@@ -3070,8 +3245,10 @@ extract_ame_glm <- function(
 # The rows of its data a fixest fit used, `fixest::obs(fit)`: fixest
 # applies `subset` and drops the rows with a missing value and those of
 # zero weight, which insight::get_data() keeps. NULL when no row was
-# dropped, or when the data no longer have the rows of the fit (then
-# .ame_data_check() refuses the AME, the data having changed).
+# dropped from data that insight finds (not those of a fit with fixed
+# effects made inside a function), or when the data no longer have the rows
+# of the fit (then .ame_data_check() refuses the AME, the data having
+# changed).
 .fixest_ame_rows <- function(fit) {
   d <- tryCatch(
     fixest::fixest_data(fit, sample = "original"),
@@ -3087,7 +3264,7 @@ extract_ame_glm <- function(
     !is.data.frame(d) ||
       length(rows) == 0L ||
       !identical(nrow(d), as.integer(fit$nobs_origin)) ||
-      length(rows) == nrow(d)
+      (length(rows) == nrow(d) && is.data.frame(.ame_model_data(fit)))
   ) {
     return(NULL)
   }
@@ -3121,6 +3298,10 @@ extract_ame_glm <- function(
 # comes first: the terms of a zeroinfl or hurdle fit take the frame of
 # the fitting function. NULL when the fit has neither.
 .ame_formula_env <- function(fit) {
+  # formula() of a fit with fixed effects gives the global environment.
+  if (inherits(fit, "fixest") && is.environment(fit$call_env)) {
+    return(fit$call_env)
+  }
   f <- if (is.list(fit) && inherits(fit$formula, "formula")) {
     fit$formula
   } else {
@@ -3785,6 +3966,10 @@ extract_ame_glm <- function(
     # (.ame_data_check()); a design fit carries its own.
     if (is.null(design_in)) {
       md <- newdata %||% .ame_model_data(fit_ame)
+      # Held before the check, which predicts on the rows of the fit alone.
+      held <- .ame_held_in_data(frozen, fit_ame, md)
+      fit_ame <- held$fit %||% fit_ame
+      md <- held$data %||% md
       why <- .ame_data_check(fit_ame, md)
       if (is.null(newdata)) {
         rescue <- .ame_formula_env_rescue(fit_ame, md, why)
@@ -3808,6 +3993,12 @@ extract_ame_glm <- function(
     offset_in <- .ame_offset_in_data(fit_ame, newdata %||% md)
     fit_ame <- offset_in$fit %||% fit_ame
     newdata <- offset_in$data %||% newdata
+    held <- .ame_held_in_data(frozen, fit_ame, newdata %||% md)
+    if (!is.null(held)) {
+      fit_ame <- held$fit
+      newdata <- held$data
+      frozen <- held$frozen
+    }
     # A term that reads the other rows, and that the class does not hold.
     why <- .freeze_refusal(frozen, fit_ame, newdata %||% md)
     if (!is.null(why)) {
@@ -4066,6 +4257,7 @@ extract_ame_glm <- function(
     return(NULL)
   }
   # A predictor whose prediction jumps has no slope (.ame_guard_step()).
+  ame_table <- .ame_drop_held(ame_table, frozen)
   ame_table <- .ame_guard_step(ame_table, step_fit, step_data, ame_type)
   ame_table <- .survreg_ame_no_stratum(ame_table, step_fit, step_data)
 
@@ -4092,6 +4284,7 @@ extract_ame_glm <- function(
       design_in$newdata
   }
   mf <- .ame_row_columns(mf, step_fit, step_data, ame_table$term)
+  ame_table <- .ame_label_contrasts(ame_table, step_fit, mf, step_data)
 
   # Per-category models (ordinal polr/clm, multinomial multinom) report one AME
   # row per (predictor, outcome category) via a `group` column; single-outcome
@@ -4126,7 +4319,9 @@ extract_ame_glm <- function(
       named
     }
 
-    fmeta <- factor_meta[[term_id]]
+    # The level of a contrast is known: a coefficient of the same name may
+    # measure another one, or none (.spicy_factor_codings()).
+    fmeta <- if (term_id == named) factor_meta[[term_id]]
     # Fallbacks when the coef-name lookup misses (ordered factors,
     # inline factor() calls): rebuild from the model-frame column.
     lvl_str <- NA_character_
@@ -4595,12 +4790,9 @@ extract_ame_glm <- function(
   # reference row render BLANK (value absent) instead of the semantic
   # en-dash every legacy-path table shows. Per-category AME (ordinal:
   # shared B rows, one AME per outcome) gets one placeholder per
-  # outcome category so every pivoted column dashes. Known corner: in
-  # the multinom outcome-as-columns layout the REFERENCE OUTCOME's
-  # group shows AME without B rows; its reference cell has no B
-  # anchor here and stays blank -- synthesizing one would mean
-  # rewriting per-outcome term prefixes against the explode layout
-  # for a single cell of an already-special column.
+  # outcome category so every pivoted column dashes. The reference
+  # outcome of a multinomial fit has AME without B rows:
+  # .ame_contrast_references() marks its reference.
   ref_i <- which(coefs$estimate_type == "B" & (coefs$is_ref %in% TRUE))
   if (length(ref_i) > 0L && nrow(ame_rows) > 0L) {
     ame_parents <- unique(ame_rows$parent_var)
@@ -4646,6 +4838,7 @@ extract_ame_glm <- function(
       ame_rows <- rbind(ame_rows, add)
     }
   }
+  ame_rows <- .ame_contrast_references(ame_rows, fit)
   # Defensive no-op: a structurally-incompatible AME frame (no shared columns)
   # is never produced by .compute_ame_rows_for_frame, but guard so a future /
   # mocked caller cannot inject garbage rows into the coefs frame.
@@ -4668,6 +4861,74 @@ extract_ame_glm <- function(
 }
 
 
+# The variables among `blocks`, the blocks of the AME rows, that the formula
+# recodes, `fct_collapse(g)` or `interaction(g, h)`: no coefficient bears
+# their levels, those of the data. As detect_factor_terms() gives a term
+# coded by contrasts.
+.ame_lone_blocks <- function(blocks, fit) {
+  known <- vapply(detect_factor_terms(fit), `[[`, "", "factor_term")
+  blocks <- setdiff(blocks, c(known, NA))
+  data <- if (length(blocks) > 0L) .fit_data(fit) %||% .ame_model_data(fit)
+  Filter(
+    length,
+    lapply(blocks, function(v) {
+      x <- data[[gsub("`", "", v)]]
+      if (.spicy_is_categorical(x)) {
+        list(
+          factor_term = v,
+          reference_dropped = FALSE,
+          contrast_type = "contrast",
+          levels = intersect(.spicy_cat_levels(x), x)
+        )
+      }
+    })
+  )
+}
+
+
+# The AME rows with the reference row of each factor that has none from the
+# coefficients: they are contrasts, polynomials included, or those of a term
+# that recodes the factor, or of the other outcomes. It is the level none of
+# the rows is for. One per outcome, as the rows of the levels
+# (build_reference_rows() does it for lm and glm).
+.ame_contrast_references <- function(rows, fit) {
+  terms <- Filter(
+    function(ft) ft$reference_dropped || ft$contrast_type != "treatment",
+    c(detect_factor_terms(fit), .ame_lone_blocks(rows$parent_var, fit))
+  )
+  names(terms) <- vapply(terms, `[[`, "", "factor_term")
+  outcome <- rows[["outcome_level"]] %||% rep(NA_character_, nrow(rows))
+  # A multinomial row starts with its outcome, "b: ".
+  pre <- paste0(outcome, ": ")
+  pre[is.na(outcome) | !startsWith(rows$term, pre)] <- ""
+  label <- substring(rows$label, nchar(pre) + 1L)
+  add <- lapply(unique(rows$parent_var), function(block) {
+    of <- which(rows$parent_var %in% block)
+    marked <- of[rows$is_ref[of]]
+    one <- of[!outcome[of] %in% outcome[marked]]
+    one <- one[!duplicated(outcome[one])]
+    # The reference of the other outcomes, for one without coefficients.
+    levels <- terms[[block]]$levels %||% character()
+    ref <- c(label[marked], setdiff(levels, label[of]), NA)[1L]
+    if (length(one) == 0L || is.na(ref)) {
+      return(NULL)
+    }
+    out <- rows[one, , drop = FALSE]
+    keep <- c("parent_var", "estimate_type", "outcome_level")
+    out[setdiff(names(out), keep)] <- NA
+    out$factor_level_pos <- c(
+      rows$factor_level_pos[marked],
+      match(ref, levels)
+    )[1L]
+    out$term <- paste0(pre[one], block, ref)
+    out$label <- paste0(pre[one], ref)
+    out$is_ref <- TRUE
+    out
+  })
+  do.call(rbind, c(list(rows), add))
+}
+
+
 # The AME rows in the order the terms of the fit first name their variable:
 # marginaleffects sorts them by name. Rows of no term come last.
 .ame_in_formula_order <- function(rows, fit) {
@@ -4686,8 +4947,8 @@ extract_ame_glm <- function(
 
 # The AME rows moved to the coefficient rows of their term. The numeric ones,
 # `own`, go where .ame_coef_terms() finds, and take the label and the block of
-# the coefficient. The levels of a variable go to the term that
-# reorders it (.terms_on_own_levels()).
+# the coefficient. The levels of a variable go to the term that reorders it
+# (.terms_on_own_levels()), in its order.
 .ame_on_coef_rows <- function(ame_rows, own, fit, coefs) {
   on_row <- .ame_coef_terms(ame_rows$term[own], fit, coefs)
   hit <- on_row != ame_rows$term[own]
@@ -4711,13 +4972,16 @@ extract_ame_glm <- function(
   }
   block <- intersect(c("parent_var", "factor_term"), names(ame_rows))
   level <- intersect(c("label", "factor_level"), names(ame_rows))[1L]
-  held <- .terms_on_own_levels(fit, .fit_data(fit) %||% .ame_model_data(fit))
+  held <- .terms_on_own_levels(
+    .glmmTMB_constants_by_value(fit),
+    .fit_data(fit) %||% .ame_model_data(fit)
+  )
   for (term in names(held)) {
     i <- which(ame_rows[[block]] == held[[term]]$variable)
     lv <- as.character(ame_rows[[level]][i])
     ame_rows$term[i] <- paste0(term, lv)
     ame_rows[[block]][i] <- term
-    ame_rows$factor_level_pos[i] <- match(lv, levels(held[[term]]$values))
+    ame_rows$factor_level_pos[i] <- match(lv, held[[term]]$levels)
   }
   ame_rows
 }

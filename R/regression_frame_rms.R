@@ -482,7 +482,8 @@ as_regression_frame.Glm <- function(
   # Factor-meta from rms's "varname=level" naming convention; a logical
   # predictor is the factor FALSE / TRUE of lm's design matrix.
   lgl <- .rms_logical_vars(fit)
-  factor_meta <- .rms_factor_meta(fit, nm_raw, lgl)
+  codings <- .rms_codings(fit)
+  factor_meta <- .rms_factor_meta(fit, nm_raw, lgl, codings)
   ft <- vapply(
     nm_raw,
     function(n) factor_meta[[n]]$factor_term %||% NA_character_,
@@ -524,7 +525,7 @@ as_regression_frame.Glm <- function(
     stringsAsFactors = FALSE
   )
 
-  ref_rows <- .rms_reference_rows(fit, factor_meta, lgl)
+  ref_rows <- .rms_reference_rows(fit, factor_meta, lgl, codings)
   if (nrow(ref_rows) > 0L) {
     coefs <- rbind(coefs, ref_rows)
   }
@@ -537,7 +538,13 @@ as_regression_frame.Glm <- function(
 # interactions ("wt * cyl=6", a flat row as in lm) the corresponding list
 # entry has NA factor_term. A logical predictor `lgl` is level TRUE of
 # the factor FALSE / TRUE.
-.rms_factor_meta <- function(fit, nm_raw, lgl = character(0)) {
+# A contrast (`codings`, `.rms_codings()`) is named by its coefficient.
+.rms_factor_meta <- function(
+  fit,
+  nm_raw,
+  lgl = character(0),
+  codings = .rms_codings(fit)
+) {
   out <- list()
   for (nm in nm_raw) {
     if (nm %in% lgl) {
@@ -568,6 +575,12 @@ as_regression_frame.Glm <- function(
     # ordering of coef-names sharing the same prefix.
     levels_vec <- .rms_factor_levels(fit, var_name)
     pos <- match(lvl_name, levels_vec, nomatch = NA_integer_)
+    cd <- codings[[var_name]]
+    j <- match(lvl_name, cd$suffix)
+    if (!is.na(j)) {
+      lvl_name <- cd$level[[j]]
+      pos <- cd$pos[[j]]
+    }
     out[[nm]] <- list(
       factor_term = var_name,
       factor_level = lvl_name,
@@ -618,14 +631,15 @@ as_regression_frame.Glm <- function(
 # level ("g=1") and predicts as under `contr.treatment` whatever the coding
 # (rms 8.3.0): a sum-coded factor with the levels 0, 1, 2 is fitted, its
 # columns g1 and g2 taken for these levels. The fit keeps no contrasts; its
-# coding is the one whose design gives its linear predictors back. NULL when
-# none does, or without a model frame.
+# coding is the one whose design gives its linear predictors back, or, once
+# the data are gone, the one of the design a fit with `x = TRUE` holds. NULL
+# when none does.
 .rms_contrast_specs <- function(fit) {
   D <- fit$Design
   mf <- if (any(D$assume %in% "category")) .rms_model_frame(fit)
   lp <- as.numeric(stats::na.omit(fit$linear.predictors))
   if (!is.data.frame(mf) || length(lp) != nrow(mf)) {
-    return(NULL)
+    return(.rms_design_specs(fit))
   }
   off <- stats::model.offset(mf) %||% 0
   b <- stats::coef(fit)
@@ -658,39 +672,74 @@ as_regression_frame.Glm <- function(
       logical(1)
     )
     if (any(same)) {
-      return(structure(attr(X, "contrasts"), option = coding))
+      specs <- attr(X, "contrasts")
+      # rms names `catg(k)` by its variable.
+      names(specs) <- vapply(
+        names(specs),
+        function(v) all.vars(str2lang(v))[1L],
+        character(1)
+      )
+      return(structure(specs, option = coding))
+    }
+  }
+  .rms_design_specs(fit)
+}
+
+# The coding whose rows are those of the columns "g=1", "g=2" of `fit$x`.
+.rms_design_specs <- function(fit) {
+  D <- fit$Design
+  vars <- D$name[D$assume %in% "category"]
+  if (!is.matrix(fit$x) || length(vars) == 0L) {
+    return(NULL)
+  }
+  rows <- function(m) sort(unique(apply(unname(m), 1L, paste, collapse = " ")))
+  for (coding in c("contr.treatment", "contr.sum", "contr.helmert")) {
+    same <- vapply(
+      vars,
+      function(v) {
+        lvls <- D$parms[[v]]
+        cols <- match(paste0(v, "=", lvls[-1L]), colnames(fit$x))
+        m <- do.call(coding, list(length(lvls)))
+        !anyNA(cols) && identical(rows(fit$x[, cols, drop = FALSE]), rows(m))
+      },
+      NA
+    )
+    if (all(same)) {
+      specs <- stats::setNames(rep(list(coding), length(vars)), vars)
+      return(structure(specs, option = coding))
     }
   }
   NULL
 }
 
-# The factors of an rms fit whose coefficients are contrasts named like
-# levels (`.spicy_misnamed_contrasts()`).
-.rms_misnamed_contrasts <- function(fit) {
+# The codings of the factors of an rms fit (`.spicy_factor_codings()`).
+.rms_codings <- function(fit) {
   specs <- .rms_contrast_specs(fit)
-  if (length(specs) == 0L) {
-    return(list())
-  }
-  # rms names `catg(k)` by its variable.
-  names(specs) <- vapply(
-    names(specs),
-    function(v) all.vars(str2lang(v))[1L],
-    character(1)
-  )
   xlevels <- lapply(names(specs), function(v) .rms_factor_levels(fit, v))
   names(xlevels) <- names(specs)
-  .spicy_misnamed_contrasts(
+  .spicy_factor_codings(
     xlevels,
     specs,
     .rms_row_terms(names(stats::coef(fit)))
   )
 }
 
+# The factors of an rms fit whose coefficients are contrasts.
+.rms_contrast_factors <- function(codings) {
+  names(Filter(function(cd) is.na(cd$reference), codings))
+}
+
 
 # Synthesize reference rows for factor predictors. For each factor
 # variable that appears in factor_meta, find its reference level (the
 # one not represented in coefs) and add a row: FALSE for a logical `lgl`.
-.rms_reference_rows <- function(fit, factor_meta, lgl = character(0)) {
+# None for a contrast.
+.rms_reference_rows <- function(
+  fit,
+  factor_meta,
+  lgl = character(0),
+  codings = .rms_codings(fit)
+) {
   factor_terms_present <- unique(unlist(lapply(
     factor_meta,
     `[[`,
@@ -698,7 +747,7 @@ as_regression_frame.Glm <- function(
   )))
   factor_terms_present <- setdiff(
     factor_terms_present[!is.na(factor_terms_present)],
-    names(.rms_misnamed_contrasts(fit))
+    .rms_contrast_factors(codings)
   )
   if (length(factor_terms_present) == 0L) {
     return(.empty_coefs_frame())

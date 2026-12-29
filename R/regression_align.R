@@ -397,9 +397,10 @@ align_frames <- function(
   }
 
   # A column that rms names as a term ("a'") is a level of its block, as
-  # the "1" of poly() is: inline() and the machine outputs reach it so.
-  # Only the blocks of terms of several columns: the equations of a
-  # selection model keep their own sub-row labels.
+  # the "1" of poly() is: inline() and the machine outputs reach it so. So
+  # is a contrast named by its whole coefficient (.spicy_factor_codings()).
+  # Only these blocks: the equations of a selection model keep their own
+  # sub-row labels.
   for (i in seq_along(frames)) {
     lv <- coefs_long$model_id == model_ids[[i]] &
       is.na(coefs_long$factor_level) &
@@ -407,8 +408,9 @@ align_frames <- function(
     if (!any(lv)) {
       next
     }
+    fit <- attr(frames[[i]], "fit")
     mt <- unlist(tryCatch(
-      .reg_matrix_term_vars(list(attr(frames[[i]], "fit"))),
+      c(.reg_matrix_term_vars(list(fit)), names(.spicy_codings(fit))),
       error = function(e) list()
     ))
     lv <- lv & coefs_long$factor_term %in% mt
@@ -419,8 +421,6 @@ align_frames <- function(
   coefs_long <- keyed$coefs
   # The order of first appearance, model after model.
   term_order <- unique(coefs_long$term)
-
-  coefs_long <- .reg_ame_on_coef_levels(coefs_long)
 
   # The display groups the rows of an interaction with a factor under a
   # header, as a factor's levels (`.reg_interaction_blocks()`); the machine
@@ -433,7 +433,7 @@ align_frames <- function(
   coefs_long <- inter$coefs
   if (nrow(inter$keys %||% keyed$keys[0L, ]) > 0L) {
     keyed$keys <- rbind(keyed$keys, inter$keys)
-    term_order <- intersect(term_order, coefs_long$term)
+    term_order <- unique(coefs_long$term)
   }
 
   # ---- Everything below carried over from the legacy aligner ------------
@@ -689,78 +689,6 @@ align_frames <- function(
   meta
 }
 
-# The AME of a factor whose coefficients take another reference than its
-# first level (`contr.treatment(k, base = j)`, `contr.SAS`). Every AME
-# path contrasts each level with the FIRST level, as marginaleffects
-# does, so the AME and the coefficients of such a factor have two
-# references. Display only, the estimates untouched:
-#   * an AME row (a survival estimand, the same) whose term no coefficient of its model carries (an
-#     unnamed coding names the coefficient of level A "g1", the AME row
-#     "gA") moves to the row of the coefficient of its level;
-#   * an AME reference placeholder, copied from the coefficients'
-#     reference, that lands on a level the AME has a contrast for moves
-#     to the one level without an AME contrast, the AME's own reference.
-# The two references are then each marked in their own column by the
-# cell rule of `.reg_term_meta()`. Under R's default coding neither case
-# arises and nothing moves.
-.reg_ame_on_coef_levels <- function(cl) {
-  is_ame <- cl$estimate_type %in%
-    .CONTRAST_TYPES &
-    !is.na(cl$factor_term) &
-    !.reg_is_block(cl$factor_term)
-  if (!any(is_ame)) {
-    return(cl)
-  }
-  outcome <- cl[["outcome_level"]] %||% rep(NA_character_, nrow(cl))
-  keys <- unique(data.frame(
-    cl[c("model_id", "factor_term", "estimate_type")],
-    outcome = outcome
-  )[is_ame, ])
-  # The rows of a multinom fit are named after their outcome, "mid: gb".
-  prefix <- ifelse(is.na(outcome), "", paste0(outcome, ": "))
-  prefix[!startsWith(cl$term, prefix)] <- ""
-  bare <- function(x) substring(x, 1L + startsWith(x, prefix) * nchar(prefix))
-  name <- bare(cl$term)
-  level <- bare(as.character(cl$factor_level))
-  coded <- cl$estimate_type %in% "B" & !is.na(cl$factor_level)
-  for (k in seq_len(nrow(keys))) {
-    in_f <- cl$model_id == keys$model_id[[k]] &
-      cl$factor_term %in% keys$factor_term[[k]]
-    # The coefficients of a polr fit are those of all its outcomes.
-    b <- which(in_f & coded & outcome %in% c(NA, keys$outcome[[k]]))
-    a <- which(
-      in_f &
-        cl$estimate_type %in% keys$estimate_type[[k]] &
-        outcome %in% keys$outcome[[k]]
-    )
-    con <- a[!(cl$is_reference[a] %in% TRUE)]
-    # The reference outcome of a multinom fit has no coefficient: its rows
-    # take the names of the other outcomes.
-    named <- if (length(b) > 0L) {
-      b
-    } else {
-      which(coded & cl$factor_term %in% keys$factor_term[[k]])
-    }
-    for (i in a[!(name[a] %in% name[named])]) {
-      own <- unique(name[named][level[named] %in% level[[i]]])
-      if (length(own) == 1L) {
-        cl$term[[i]] <- paste0(prefix[[i]], own)
-      }
-    }
-    ref <- a[cl$is_reference[a] %in% TRUE]
-    clash <- ref[cl$term[ref] %in% cl$term[con]]
-    free <- b[!(cl$factor_level[b] %in% cl$factor_level[con])]
-    if (length(clash) == 0L || length(unique(cl$term[free])) != 1L) {
-      next
-    }
-    j <- free[[1L]]
-    cl$term[clash] <- cl$term[[j]]
-    cl$factor_level[clash] <- cl$factor_level[[j]]
-    cl$factor_level_pos[clash] <- cl$factor_level_pos[[j]]
-  }
-  cl
-}
-
 # The table has one row per term, the name of a coefficient. Two rows of
 # the models that share a name without sharing a role would fall on one
 # row; the aligner keys them apart, for the display only
@@ -777,6 +705,12 @@ align_frames <- function(
 #     first column of rcs(hp, 4) is "hp", as is the slope of a linear fit
 #     beside it) is keyed by its block, "rcs(hp, 4)hp". Its level still
 #     reads "hp".
+#   * a coefficient whose name is not that of its level (`contr.treatment(3,
+#     base = 2)` names those of the levels "0" and "2" "g1" and "g3") is
+#     keyed as R's default coding names that level, "g0", "g2": the AME of
+#     the level, and the level in another model, are on its row.
+#   * a contrast that bears the name of a level (the "g1" of `contr.sum()`,
+#     and that of the level "1") is keyed by its block too, "gg1".
 #   * for the display, a level or a term whose name brms rewrites
 #     ("doselowdose", "IxE2") is keyed as another class names it ("doselow
 #     dose", "I(x^2)"): one row. Interactions: .reg_interaction_blocks().
@@ -812,9 +746,20 @@ align_frames <- function(
     }
   }
   blk <- !is.na(cl$factor_term) & !.reg_is_block(cl$factor_term)
+  named <- .reg_level_terms(cl, frames, model_ids)
+  new <- named != cl$term
+  k_model <- c(k_model, cl$model_id[new])
+  k_key <- c(k_key, named[new])
+  k_name <- c(k_name, cl$term[new])
+  cl$term <- named
   role <- ifelse(is.na(cl$factor_term), "", cl$factor_term)
   roles <- tapply(role, cl$term, function(x) length(unique(x)))
   clash <- blk & cl$term %in% names(roles)[roles > 1L]
+  # A row named by its coefficient, beside a level of the same name.
+  whole <- !is.na(cl$factor_term) &
+    cl$factor_level == sub("^.*::", "", cl$term)
+  clash <- clash |
+    (whole %in% TRUE & cl$term %in% cl$term[whole %in% FALSE])
   if (any(clash)) {
     key <- paste0(cl$factor_term[clash], cl$term[clash])
     k_model <- c(k_model, cl$model_id[clash])
@@ -845,6 +790,40 @@ align_frames <- function(
     stringsAsFactors = FALSE
   ))
   list(coefs = cl, keys = keys, heads = heads)
+}
+
+# The term of each row of `cl`, a coefficient that measures a level under
+# the name R's default coding gives it, whatever the contrasts of its model.
+.reg_level_terms <- function(cl, frames, model_ids) {
+  out <- cl$term
+  coded <- !is.na(cl$factor_term) & !cl$is_reference %in% TRUE
+  # A multinomial row starts with its outcome: "b: g1", of the level "b: A".
+  pre <- paste0(cl$outcome_level, ": ")
+  pre[!startsWith(cl$term, pre)] <- ""
+  name <- substring(cl$term, nchar(pre) + 1L)
+  level <- substring(cl$factor_level, nchar(pre) + 1L)
+  for (i in seq_along(frames)) {
+    codings <- tryCatch(
+      .spicy_codings(attr(frames[[i]], "fit")),
+      error = function(e) list()
+    )
+    for (v in names(codings)) {
+      cd <- codings[[v]]
+      on <- which(coded & cl$model_id == model_ids[[i]] & cl$factor_term == v)
+      j <- match(name[on], paste0(v, cd$suffix))
+      on <- on[level[on] == cd$level[j] & !is.na(cd$reference) & !is.na(j)]
+      out[on] <- paste0(pre[on], v, level[on])
+    }
+  }
+  # The row of a component names its factor in its level, "g: A" of the term
+  # "Zero-inflation::g1".
+  factor <- .reg_row_factor(cl$factor_term, cl$factor_level, cl$term)
+  on <- which(coded & factor != cl$factor_term)
+  v <- substring(factor[on], nchar(cl$factor_term[on]) + 3L)
+  pre <- paste0(.reg_block_prefix(cl$factor_term[on]), v)
+  own <- startsWith(cl$term[on], pre)
+  out[on[own]] <- paste0(pre, sub("^.*?: ", "", cl$factor_level[on]))[own]
+  out
 }
 
 # The name each row of the aligned coefficients takes in the model:
@@ -990,8 +969,18 @@ group_factor_terms <- function(term_order, coefs_long) {
         function(r) {
           pos <- r$factor_level_pos
           pos[is.na(pos) & r$is_reference %in% TRUE] <- 0L
+          # Contrasts have no reference of their own. The one of the AME or
+          # of the estimands comes first, then the contrasts, then the
+          # levels.
+          b <- r$estimate_type %in% "B"
+          after <- if (any(r$is_reference[b])) {
+            rep(0L, nrow(r))
+          } else {
+            ifelse(r$is_reference, 0L, 2L - r$term %in% r$term[b])
+          }
           unique(r$term[order(
             !r$is_intercept,
+            after,
             pos,
             !r$is_reference,
             na.last = TRUE

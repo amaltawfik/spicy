@@ -1030,6 +1030,7 @@ as_regression_frame.clmm <- function(
       stats::formula(tt),
       attr(tt, "dataClasses")
     ),
+    fit$S.contrasts,
     fit$model,
     estimate = unname(zeta),
     std_error = se,

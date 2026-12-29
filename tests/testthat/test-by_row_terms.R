@@ -238,50 +238,169 @@ test_that("a step computed on the data empties its own cells alone", {
   expect_equal(got$term, "sexm")
   # One more unit is defined, but past the last break.
   rt_expect_twin(
-    rt_ame(fits[[1]][[1]], ame_type = "unit"),
-    rt_ame(fits[[1]][[2]], ame_type = "unit"),
+    rt_ame(fits[[2]][[1]], ame_type = "unit"),
+    rt_ame(fits[[2]][[2]], ame_type = "unit"),
     2
   )
+  for (fit in fits[[1]]) {
+    expect_warning(
+      got <- rt_ame(fit, ame_type = "unit"),
+      "takes some rows out of the range",
+      class = "spicy_undefined_stat"
+    )
+    expect_equal(got$term, "sexm")
+  }
 })
 
-test_that("a term that cannot be written free of the other rows has no AME", {
+test_that("a term no expression can hold empties the AME of its variables", {
   skip_on_cran()
   skip_if_not_installed("marginaleffects")
   skip_if_not_installed("broom")
   d <- rt_data()
+  d$r <- rank(d$age)
+  d$a <- stats::ave(d$age, d$g)
+  d$y <- d$y + seq(-1, 1, length.out = 8)[d$g]
+  # The fit, and its twin on the computed column.
   fits <- list(
-    `rank(age)` = stats::lm(y ~ rank(age) + sex, d),
-    `ave(age, g)` = stats::glm(b ~ ave(age, g) + sex, stats::binomial, d)
-  )
-  for (term in names(fits)) {
-    for (type in c("slope", "unit")) {
-      expect_warning(
-        rows <- rt_ame(fits[[term]], ame_type = type),
-        paste0("the value of `", term, "` depends on the other rows"),
-        fixed = TRUE,
-        class = "spicy_fallback"
+    "`age`: the value of `rank(age)`" = function(x) {
+      stats::lm(stats::reformulate(c(x[[1]], "age", "sex"), "y"), d)
+    },
+    "`age`, `g`: the value of `ave(age, g)`" = function(x) {
+      stats::glm(
+        stats::reformulate(c(x[[2]], "z", "sex"), "b"),
+        stats::binomial,
+        d,
+        subset = age > 25
       )
-      expect_equal(nrow(rows), 0L)
+    }
+  )
+  if (requireNamespace("lme4", quietly = TRUE)) {
+    fits[["`age`: the value of `rank(age)` "]] <- function(x) {
+      f <- paste("y ~", x[[1]], "+ sex + (1 | g)")
+      lme4::lmer(stats::as.formula(f), d)
     }
   }
-  # Nor a matrix, whose columns have one mean.
+  if (requireNamespace("MASS", quietly = TRUE)) {
+    fits[["`age`: the value of `rank(age)`  "]] <- function(x) {
+      MASS::polr(stats::reformulate(c(x[[1]], "sex"), "o"), d, Hess = TRUE)
+    }
+  }
+  others <- function(x) x[x$term %in% c("sexm", "z"), ]
+  for (what in names(fits)) {
+    for (type in c("slope", "unit")) {
+      expect_warning(
+        got <- rt_ame(
+          fits[[what]](c("rank(age)", "ave(age, g)")),
+          ame_type = type
+        ),
+        paste("No AME for", trimws(what), "depends on the other rows"),
+        fixed = TRUE,
+        class = "spicy_undefined_stat"
+      )
+      want <- rt_ame(fits[[what]](c("r", "a")), ame_type = type)
+      expect_equal(nrow(got), nrow(others(want)))
+      rt_expect_twin(got, others(want), 1)
+    }
+  }
+  # The cluster-robust route of lm.
+  if (requireNamespace("clubSandwich", quietly = TRUE)) {
+    cr <- function(fit) rt_ame(fit, vcov = "CR2", cluster = ~g)
+    expect_warning(
+      got <- cr(stats::lm(y ~ rank(age) * sex, d)),
+      "No AME for `age`",
+      class = "spicy_undefined_stat"
+    )
+    rt_expect_twin(got, others(cr(stats::lm(y ~ r * sex, d))), 1)
+  }
+  # A class that evaluates the term again, and a matrix, whose columns have
+  # one mean: no AME at all.
   d$m <- cbind(d$age, d$z)
-  expect_warning(
-    rows <- rt_ame(stats::lm(y ~ I(m - mean(m)) + sex, d)),
-    "the value of `I(m - mean(m))` depends on the other rows",
-    fixed = TRUE,
-    class = "spicy_fallback"
+  fits <- list(`I(m - mean(m))` = stats::lm(y ~ I(m - mean(m)) + sex, d))
+  if (requireNamespace("nlme", quietly = TRUE)) {
+    fits$`rank(age)` <- nlme::gls(y ~ rank(age) + sex, d)
+  }
+  for (term in names(fits)) {
+    expect_warning(
+      rows <- rt_ame(fits[[term]]),
+      paste0("the value of `", term, "` depends on the other rows"),
+      fixed = TRUE,
+      class = "spicy_fallback"
+    )
+    expect_equal(nrow(rows), 0L)
+  }
+})
+
+test_that("a term on the levels of the fit is no term of the other rows", {
+  skip_on_cran()
+  d <- rt_data()
+  env <- environment()
+  # The levels in reverse, by frequency (as fct_rev(), fct_infreq()), and the
+  # rare ones in one (fct_lump()).
+  turned <- function(x) factor(x, rev(levels(x)))
+  by_count <- function(x) factor(x, names(sort(-table(x))))
+  lumped <- function(x) {
+    x <- as.character(x)
+    factor(ifelse(table(x)[x] < length(x) / 8, "other", x))
+  }
+  free <- list(
+    quote(factor(k)),
+    quote(as.factor(k)),
+    quote(relevel(g, "b")),
+    quote(factor(g, levels = c("c", "a", "b", "d", "e", "f", "g", "h"))),
+    quote(turned(g)),
+    quote(by_count(g)),
+    quote(C(g, contr.sum)),
+    quote(reorder(g, age))
   )
-  expect_equal(nrow(rows), 0L)
-  # A Cox model takes no AME; survreg goes through the frames.
-  skip_if_not_installed("survival")
-  Surv <- survival::Surv
-  expect_warning(
-    rows <- rt_ame(survival::survreg(Surv(time, ev) ~ rank(age) + sex, d)),
-    "`rank(age)` depends on the other rows",
-    fixed = TRUE
+  for (e in free) {
+    expect_true(.by_row(e, d, env), info = deparse1(e))
+  }
+  bound <- list(
+    quote(lumped(g)),
+    quote(cut(age, 3)),
+    quote(I(age > median(age))),
+    quote(rank(age)),
+    quote(ave(age, g))
   )
-  expect_equal(nrow(rows), 0L)
+  for (e in bound) {
+    expect_false(.by_row(e, d, env), info = deparse1(e))
+  }
+})
+
+test_that("a name in backticks inside a reordered factor keeps its AME", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("broom")
+  d <- rt_data()
+  d$g <- factor(rep(c("a", "b", "c", "a"), 40))
+  d[["my g"]] <- d$g
+  d$age_c <- d$age - mean(d$age)
+  twin <- d
+  twin$g <- stats::relevel(twin$g, "b")
+  fits <- list(
+    y ~ relevel(`my g`, "b") + I(age - mean(age)) + sex,
+    y ~ factor(`my g`, levels = c("b", "a", "c")) + age + sex
+  )
+  routes <- list(list())
+  if (requireNamespace("clubSandwich", quietly = TRUE)) {
+    routes <- c(routes, list(list(vcov = "CR2", cluster = ~id)))
+  }
+  d$id <- twin$id <- rep(1:20, 8)
+  for (args in routes) {
+    ame <- function(fit) {
+      x <- do.call(rt_ame, c(list(fit), args))
+      x[order(x$factor_level, x$term), ]
+    }
+    want <- ame(stats::lm(y ~ g + age + sex, twin))
+    expect_equal(want$factor_level[1:3], c("a", "c", "m"))
+    for (f in fits) {
+      got <- ame(stats::lm(f, d))
+      expect_equal(got$factor_level, want$factor_level)
+      rt_expect_twin(got, want, 4)
+      # Each level on the row of its coefficient.
+      expect_true(all(got$term[1:2] %in% names(stats::coef(stats::lm(f, d)))))
+    }
+  }
 })
 
 test_that("a class that evaluates its terms again gives no AME", {

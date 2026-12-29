@@ -572,6 +572,7 @@ as_regression_frame.zeroinfl <- function(
   rows <- .reg_component_table(
     nm,
     xlev,
+    fit$contrasts$zero,
     fit$model,
     estimate = est,
     std_error = se,
@@ -662,16 +663,19 @@ as_regression_frame.zeroinfl <- function(
 
 
 # The rows of a component, one per coefficient `nm` with its values `...`,
-# and one per reference level of its factors (`xlev`), independent of the
-# main part. A level reads "g: b", and a column of a term that has several,
-# in the model frame `mf`, "poly(x, 2): 1", with an ASCII colon in every
+# and one per reference level of its factors (`xlev`), whose contrasts are
+# in `specs`, independent of the main part. A level reads "g: b", a contrast
+# "g: .L", and a column of a term that has several, in the model frame `mf`,
+# "poly(x, 2): 1", with an ASCII colon in every
 # language: the label is also the row's level, which inline() and tidy()
 # address, and an identifier never follows the table language.
-.reg_component_table <- function(nm, xlev, mf, ...) {
+.reg_component_table <- function(nm, xlev, specs, mf, ...) {
   label <- nm
   pos <- rep(NA_integer_, length(nm))
+  codings <- .spicy_factor_codings(xlev, specs, nm)
+  contrasts <- names(Filter(function(cd) is.na(cd$reference), codings))
   for (i in seq_along(nm)) {
-    meta <- match_coef_to_factor(nm[i], xlev)
+    meta <- match_coef_to_factor(nm[i], xlev, codings)
     if (!is.null(meta)) {
       label[i] <- paste0(meta$factor_term, ": ", meta$factor_level)
       pos[i] <- as.integer(meta$factor_level_pos %||% NA_integer_)
@@ -693,9 +697,12 @@ as_regression_frame.zeroinfl <- function(
     ...,
     stringsAsFactors = FALSE
   )
-  for (v in names(xlev)) {
+  for (v in setdiff(names(xlev), contrasts)) {
     lvls <- xlev[[v]]
     ref <- which(!paste0(v, lvls) %in% nm)
+    if (any(paste0(v, codings[[v]]$suffix) %in% nm)) {
+      ref <- match(codings[[v]]$reference, lvls)
+    }
     # No level is a coefficient under another coding (`poly()`, `C()`).
     if (length(ref) == 0L || length(ref) == length(lvls)) {
       next

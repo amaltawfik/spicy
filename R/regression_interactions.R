@@ -417,22 +417,18 @@
     if (!is.matrix(m) || nrow(m) != length(lvls) || ncol(m) == 0L) {
       return(NULL)
     }
-    suffix <- colnames(m) %||% as.character(seq_len(ncol(m)))
-    # An indicator column is its level (the level of its single 1);
-    # another coding has no level per column, and its column is named by
-    # its suffix, as the main effect's row is.
-    ones <- m == 1
-    indicator <- is.numeric(m) &&
-      all(ones | m == 0) &&
-      all(colSums(ones) == 1L)
-    at <- if (indicator) apply(ones, 2L, which) else seq_along(suffix)
+    cd <- .spicy_factor_codings(
+      stats::setNames(list(lvls), v),
+      stats::setNames(list(m), v),
+      character(0)
+    )[[v]]
     return(list(
       kind = "factor",
-      suffix = suffix,
-      level = if (indicator) lvls[at] else suffix,
-      key = paste0(v, suffix),
-      index = at,
-      n = if (indicator) length(lvls) else length(suffix)
+      suffix = cd$suffix,
+      level = cd$level,
+      key = paste0(v, cd$suffix),
+      index = cd$pos,
+      n = if (is.na(cd$reference)) length(cd$suffix) else length(lvls)
     ))
   }
   if (is.matrix(col) && ncol(col) >= 2L) {
@@ -473,6 +469,7 @@
   pos <- rep(NA_integer_, nrow(cl))
   with_factor <- rep(FALSE, nrow(cl))
   plain <- is.na(cl$factor_term)
+  given <- cl$term
   for (i in seq_along(frames)) {
     fit <- attr(frames[[i]], "fit")
     in_m <- cl$model_id == model_ids[[i]]
@@ -482,8 +479,11 @@
       owner[[r]] <- q$term
       pos[[r]] <- q$pos
       with_factor[[r]] <- .reg_interaction_has_factor(q)
+      key <- .reg_interaction_key(q)
+      cl$term[[r]] <- key
+      parts[[key]] <- parts[[key]] %||% q
     }
-    named <- intersect(c(cl$term[in_m], cl$factor_term[in_m]), names(p))
+    named <- intersect(c(given[in_m & !plain], cl$factor_term[in_m]), names(p))
     named <- setdiff(named, names(parts))
     parts[named] <- p[named]
     # The rows of a component or a linear predictor: "loglink(sd)::x:gb".
@@ -497,7 +497,14 @@
       k <- vapply(.reg_interaction_component_blocks(), `%in%`, NA, x = blk)
       from <- if (any(k)) comps[[names(which(k))]] else p
       q <- from[[substring(cl$term[[r]], nchar(.reg_block_prefix(blk)) + 1L)]]
-      if (!is.null(q)) parts[[cl$term[[r]]]] <- c(q, list(block = blk))
+      if (!is.null(q)) {
+        key <- paste0(.reg_block_prefix(blk), .reg_interaction_key(q))
+        if (key != cl$term[[r]]) {
+          cl$term[[r]] <- key
+          cl$factor_level[[r]] <- .reg_interaction_key(q)
+        }
+        parts[[key]] <- parts[[key]] %||% c(q, list(block = blk))
+      }
     }
   }
   # A row that its own fit does not decompose (a selection model) follows
@@ -518,12 +525,13 @@
     paste(owner, .brms_coef_names(cl$term))[others]
   )]
   new <- !is.na(named) & named != cl$term[brms]
-  keys <- unique(data.frame(
-    model_id = cl$model_id[brms][new],
-    key = named[new],
-    name = cl$term[brms][new]
-  ))
   cl$term[brms][new] <- named[new]
+  new <- cl$term != given
+  keys <- unique(data.frame(
+    model_id = cl$model_id[new],
+    key = cl$term[new],
+    name = given[new]
+  ))
   blocks <- .reg_interaction_heads(owner, cl$term, with_factor)
   blk <- owner %in% blocks
   cl$factor_term[blk] <- owner[blk]
@@ -535,6 +543,23 @@
     parts = parts,
     keys = keys
   )
+}
+
+# The name of an interaction coefficient on the levels its factors measure,
+# as `.reg_key_rows()` keys those of the main effects: "g0:age" for the
+# "g1:age" of `contr.treatment(3, base = 2)`, "gg1:age" for that of
+# `contr.sum()` when "1" is a level of `g`, its own name otherwise.
+.reg_interaction_key <- function(q) {
+  paste(vapply(q$parts, .reg_part_name, "", whole = TRUE), collapse = ":")
+}
+
+# The name of one part of it. `whole`: a contrast named by its whole
+# coefficient, "g1", is told from the level "1" by its block, "gg1".
+.reg_part_name <- function(p, whole = FALSE) {
+  on_level <- p$kind == "factor" &&
+    p$key == paste0(p$var, p$suffix) &&
+    (whole || p$level != p$key)
+  if (on_level) paste0(p$var, p$level) else p$key
 }
 
 # The labels of the interaction rows and headers, to add to the labels
@@ -558,7 +583,11 @@
   own <- function(k, other) if (k %in% names(labels)) labels[[k]] else other
   part_text <- function(q, header, block) {
     if (!is.null(block)) {
-      if (q$kind == "factor" && (grouped || q$var %in% names(labels))) {
+      if (
+        q$kind == "factor" &&
+          !identical(q$level, q$key) &&
+          (grouped || q$var %in% names(labels))
+      ) {
         return(paste0(
           own(q$var, .reg_untick(q$var)),
           .reg_level_sep(),
@@ -572,9 +601,9 @@
       return(labels[[key]])
     }
     if (q$kind == "factor" && !header && isTRUE(grouped)) {
-      return(q$level)
+      return(.reg_untick(q$level))
     }
-    .reg_untick(key)
+    .reg_untick(if (key == q$key) .reg_part_name(q) else key)
   }
   compose <- function(p, header) {
     txt <- vapply(

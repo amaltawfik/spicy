@@ -747,6 +747,7 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
   rows <- .reg_component_table(
     nm,
     xlev,
+    attr(stats::model.matrix(fit, component = component), "contrasts"),
     mf,
     estimate = est,
     std_error = se,

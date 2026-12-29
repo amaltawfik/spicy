@@ -921,14 +921,15 @@
 #' since (rows dropped, values recoded), the AME cells of that model stay
 #' empty, with a warning. A mean or another statistic computed in the
 #' formula (`I(age - mean(age))`, `cut(age, 3)`) is held at its value in the
-#' data of the fit. A term that has no such value, `rank(age)` or
-#' `ave(age, g)`, leaves the AME cells of the model empty, with a warning:
-#' compute the column in the data before the fit. When a numeric predictor enters the formula through
-#' a step (`I(x <= c)`, `x > c`, [cut()], [findInterval()], [ifelse()]), the
-#' prediction jumps at the threshold, where the slope is not defined: under
-#' `"slope"` its AME cells stay empty, with a warning and a note. `"unit"`
-#' gives the effect of one more unit, which is defined, and coding the
-#' predictor in classes before the fit is the other remedy.
+#' data of the fit. The variable of a term that has no such value,
+#' `rank(age)` or `ave(age, g)`, has no AME, with a warning: compute the
+#' column in the data before the fit. When a numeric predictor enters the
+#' formula through a step (`I(x <= c)`, `x > c`, [cut()], [findInterval()],
+#' [ifelse()]), the prediction jumps at the threshold, where the slope is not
+#' defined: under `"slope"` its AME cells stay empty, with a warning and a
+#' note. `"unit"` gives the effect of one more unit, which is defined unless
+#' it takes a row past the last break of `cut()`, and coding the predictor in
+#' classes before the fit is the other remedy.
 #'
 #' # Term-level tests
 #'
@@ -1126,6 +1127,15 @@
 #' AME baseline explicitly, with the same `reference_style` handling as plain
 #' treatment-coded factors. The `[vs <ref>]` annotation in `"annotation"`
 #' mode is attached to the first AME row, not to the polynomial-trend rows.
+#'
+#' The other codings follow what their coefficients measure. When each one
+#' compares a level with the same reference, whichever level it is
+#' (`contr.treatment(k, base = 2)`, `contr.SAS()`), the rows are those of the
+#' levels, and the AME and the survival differences take that reference.
+#' Otherwise (`contr.sum()`, `contr.helmert()`) each coefficient is a contrast
+#' on a row of its own, and the AME and the survival differences are on the
+#' rows of the levels, against the first one. So are those of a factor that
+#' its term recodes (`interaction(g, h)`), in a block of the factor.
 #'
 #' # Title and note
 #'
@@ -5318,9 +5328,14 @@ table_regression <- function(
     var_labs$terms,
     grouped = identical(factor_layout, "grouped")
   )
-  row_labs <- c(
+  row_labs <- .reg_labels_on_rows(
     var_labs$terms,
-    inter_labs[!names(inter_labs) %in% names(var_labs$terms)]
+    aligned,
+    flat = identical(factor_layout, "flat")
+  )
+  row_labs <- c(
+    row_labs,
+    inter_labs[!names(inter_labs) %in% names(row_labs)]
   )
   if (length(row_labs) == 0L) {
     row_labs <- NULL

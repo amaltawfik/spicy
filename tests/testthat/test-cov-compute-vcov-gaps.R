@@ -449,35 +449,25 @@ test_that(".cell_to_string renders significant-digit columns g-style", {
 # R/regression_extract.R
 # ============================================================================
 
-test_that(".spicy_contrast_suffixes retries a contrast function on the level count", {
-  # A contrast spec named in `fit$contrasts` is resolved by name and
-  # called first on the level LABELS, then -- if that fails -- on the
-  # number of levels, which is the signature classic generators
-  # (`function(n, ...)`) expose. `chol` stands in for such a generator:
-  # it rejects a character vector and accepts a count, and returns a
-  # matrix, which is all the branch requires. With no colnames on the
-  # returned matrix the suffixes fall back to the column indices.
-  fake <- structure(list(contrasts = list(g = "chol")), class = "lm")
-  out <- suppressWarnings(
-    spicy:::.spicy_contrast_suffixes(fake, list(g = c("a", "b", "c")))
-  )
-  # The retried call returned a matrix with no colnames, so the single
-  # suffix is the column index. Reaching this value at all proves the
-  # label call failed and the count call succeeded.
-  expect_identical(out, list(g = "1"))
-  # `chol` is only the stand-in generator, and its own behavior
-  # belongs to base R: it is not re-asserted here. What this test owns
-  # is the helper's output -- the line above, and the line below.
-  #
-  # An unresolvable spec is skipped entirely (no entry, no error).
-  bad <- structure(
-    list(contrasts = list(g = "no_such_contrast_fn")),
+test_that("a contrast function is retried on the level count", {
+  # A contrast spec named in `fit$contrasts` is resolved by name and called
+  # first on the level labels, then, if that fails, on their number, the
+  # signature classic generators (`function(n, ...)`) expose. `chol` stands
+  # in for such a generator: it rejects a character vector, accepts a count
+  # and returns a matrix without column names.
+  fake <- structure(
+    list(contrasts = list(g = "chol", h = "no_such_contrast_fn")),
     class = "lm"
   )
-  expect_identical(
-    spicy:::.spicy_contrast_suffixes(bad, list(g = c("a", "b"))),
-    list()
-  )
+  got <- suppressWarnings(.spicy_codings(
+    fake,
+    list(g = c("a", "b", "c"), h = c("a", "b")),
+    character()
+  ))
+  # A function that is not found is skipped, without an error.
+  expect_equal(names(got), "g")
+  expect_equal(got$g$suffix, "1")
+  expect_equal(got$g$reference, NA_character_)
 })
 
 test_that(".spicy_get_xlevels_base returns NULL for a brmsfit with no factor predictor", {
