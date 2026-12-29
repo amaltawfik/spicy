@@ -75,6 +75,19 @@
 #' logical predictor has a header, its levels and a reference row. The
 #' `Error terms` block follows, then n and AIC, under the first group.
 #'
+#' **The AME of a selection model.** Each equation has the AME of its own
+#' quantity, and the note says which. That of the selection equation is on
+#' the probability of being observed, averaged over the rows of the fit.
+#' That of the outcome equation is on the expected outcome in the whole
+#' population, observed or not: the linear predictor, or for a binary
+#' outcome its probability, `pnorm()` of the linear predictor. For a
+#' continuous outcome, the AME of a variable that enters linearly is its
+#' coefficient. The average is over the rows of the fit whose outcome
+#' regressors are known, as a row not selected may lack them. A variable in
+#' both equations has two AME. The effects on the outcome of the observed
+#' cases, which combine the two equations, are not shown, and the error
+#' terms have no AME.
+#'
 #' **A selection model beside a model of another class.** It keeps its two
 #' groups, headed `<model>: Outcome` and `<model>: Selection`
 #' (`Heckman: Outcome`), and its rows align by term with the other models
@@ -120,8 +133,9 @@
 #'     `"CR1"`.
 #'   \item For `tobit`: the RMST and risk-difference columns of `survreg`. A
 #'     tobit models a censored response, not a time to event.
-#'   \item For a selection model: every `vcov` other than `"classical"`,
-#'     and the AME columns.
+#'   \item For a selection model: every `vcov` other than `"classical"`.
+#'   \item The AME columns for a two-step fit, for a `treatReg()` fit and for a
+#'     selection model whose outcome is observed in intervals (`boundaries`).
 #'   \item `nested = TRUE` for a two-step fit, which has no likelihood, and
 #'     for a selection model with a model of another class.
 #'   \item A tobit-5 (switching regression) fit.

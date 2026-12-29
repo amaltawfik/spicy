@@ -1,0 +1,510 @@
+# The AME of a sample-selection fit (sampleSelection::selection(), by maximum
+# likelihood): the selection equation on the probability of being observed,
+# the outcome equation on the expected outcome in the whole population.
+#
+# The oracles are the closed forms, the predictions of sampleSelection, the
+# probit and linear twins of a fit whose correlation is held at 0, and the
+# hand oracle of helper-ame-oracle.R, which takes the block of the covariance
+# of one equation alone.
+
+skip_if_no_sa <- function() {
+  skip_on_cran()
+  skip_if_not_installed("sampleSelection")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+}
+
+# Mroz87 with a factor in each equation. With `gaps`, a regressor of the
+# outcome is unknown on 20 rows not selected, which stay in the fit and out
+# of the average of the outcome equation, and `age` on one row, which leaves
+# the fit.
+sa_data <- function(gaps = FALSE) {
+  e <- new.env()
+  utils::data("Mroz87", package = "sampleSelection", envir = e)
+  d <- e$Mroz87
+  d$kids <- factor(ifelse(d$kids5 + d$kids618 > 0, "yes", "no"))
+  d$city <- factor(d$city, labels = c("no", "yes"))
+  d$w <- rep(c(1, 2, 1, 3), length.out = nrow(d))
+  d$high <- ifelse(d$lfp == 1, d$wage > 4, NA)
+  if (gaps) {
+    d$exper[which(d$lfp == 0)[1:20]] <- NA
+    d$age[5] <- NA
+  }
+  d
+}
+
+# The equations, in the frame of the test: a fit reads its data, `start`,
+# `weights` and `subset` again where its formulas were written.
+sa_formulas <- function(env = parent.frame()) {
+  evalq(
+    {
+      sa_s <- lfp ~ age + faminc + kids + educ
+      sa_o <- wage ~ exper + educ + city
+      sa_o2 <- wage ~ exper * educ + I(exper^2) + city
+    },
+    env
+  )
+}
+
+# The hand oracle of both equations. `d`: the rows of the fit.
+sa_oracle <- function(fit, d, fs, fo, w = NULL) {
+  one <- function(eq, f, linkinv, d, w) {
+    rhs <- stats::delete.response(stats::terms(f))
+    prep <- ame_prep_rhs(rhs, d)
+    at <- fit$param$index[[eq]]
+    nm <- colnames(prep(d)$X)
+    V <- unname(stats::vcov(fit))[at, at]
+    dimnames(V) <- list(nm, nm)
+    b <- stats::setNames(unname(stats::coef(fit))[at], nm)
+    ame_oracle(prep, ame_pf_link(linkinv), b, V, d, all.vars(rhs), w)
+  }
+  s <- one("betaS", fs, stats::pnorm, d, w)
+  known <- stats::complete.cases(d[all.vars(fo)[-1L]])
+  binary <- identical(fit$outcomeVar, "binary")
+  o <- one(
+    "betaO",
+    fo,
+    if (binary) stats::pnorm else identity,
+    d[known, ],
+    w[known]
+  )
+  s$key <- sub("NA$", "selection", s$key)
+  o$key <- sub("NA$", "outcome", o$key)
+  rbind(s, o)
+}
+
+sa_long <- function(fit, eq = NULL, ...) {
+  lo <- as.data.frame(table_regression(
+    fit,
+    show_columns = c("b", "se", "ame", "ame_se"),
+    output = "long",
+    ...
+  ))
+  lo <- lo[!(lo$is_reference %in% TRUE), ]
+  if (is.null(eq)) lo else lo[lo$outcome_level %in% eq, ]
+}
+sa_row <- function(lo, term, type) {
+  r <- lo[lo$term == term & lo$estimate_type == type, ]
+  expect_identical(nrow(r), 1L, label = paste(term, type))
+  r
+}
+
+sa_text <- function(...) {
+  x <- paste(capture.output(print(table_regression(...))), collapse = " ")
+  gsub("[\\s\u00a0\u202f]+", " ", x, perl = TRUE)
+}
+
+# ---- Maximum likelihood -----------------------------------------------------
+
+test_that("the AME of a fit by maximum likelihood meet the oracle", {
+  skip_if_no_sa()
+  sa_formulas()
+  d <- sa_data(gaps = TRUE)
+  fs <- lfp ~ age + I(age^2) + faminc + kids + educ
+  fit <- sampleSelection::selection(fs, sa_o2, d)
+  used <- d[!is.na(d$age), ]
+  expect_identical(nrow(used), as.integer(fit$param$nObs))
+  expect_ame_matches(ame_spicy(fit), sa_oracle(fit, used, fs, sa_o2))
+})
+
+test_that("the AME are the derivatives of the predictions of the fit", {
+  skip_if_no_sa()
+  d <- sa_data()
+  # predict() evaluates the formulas of the call again, in its own frame.
+  fit <- sampleSelection::selection(
+    lfp ~ age + faminc + kids + educ,
+    wage ~ exper * educ + I(exper^2) + city,
+    d
+  )
+  slope <- function(v, ...) {
+    h <- 1e-4 * diff(range(d[[v]]))
+    at <- function(x) {
+      nd <- d
+      nd[[v]] <- x
+      mean(stats::predict(fit, newdata = nd, ...))
+    }
+    (at(d[[v]] + h) - at(d[[v]] - h)) / (2 * h)
+  }
+  lo <- sa_long(fit)
+  expect_equal(
+    sa_row(lo, "outcome: educ", "ame")$estimate,
+    slope("educ", type = "unconditional"),
+    tolerance = 1e-7
+  )
+  expect_equal(
+    sa_row(lo, "selection: educ", "ame")$estimate,
+    slope("educ", part = "selection", type = "response"),
+    tolerance = 1e-6
+  )
+})
+
+test_that("without correlation, each equation is its probit or linear twin", {
+  skip_if_no_sa()
+  sa_formulas()
+  d <- sa_data()
+  probit <- stats::glm(sa_s, stats::binomial("probit"), d, epsilon = 1e-14)
+  ols <- stats::lm(sa_o, d, subset = lfp == 1)
+  # rho held at 0: the likelihood splits into those of the two twins, and
+  # sigma is the maximum-likelihood one.
+  fit <- sampleSelection::selection(
+    sa_s,
+    sa_o,
+    d,
+    start = c(
+      stats::coef(probit),
+      stats::coef(ols),
+      sigma = sqrt(mean(stats::residuals(ols)^2)),
+      rho = 0
+    ),
+    fixed = "rho"
+  )
+  # The fit has the observed information, glm() the expected one.
+  X <- stats::model.matrix(probit)
+  eta <- probit$linear.predictors
+  q <- 2 * d$lfp - 1
+  m <- q * stats::dnorm(eta) / stats::pnorm(q * eta)
+  V <- solve(crossprod(X, m * (m + eta) * X), tol = 0)
+  dimnames(V) <- list(colnames(X), colnames(X))
+  twin <- as.data.frame(marginaleffects::avg_slopes(probit, vcov = V))
+  lo <- sa_long(fit)
+  for (v in c("age", "faminc", "educ", "kids")) {
+    r <- sa_row(lo, paste0("selection: ", v, if (v == "kids") "yes"), "ame")
+    t <- twin[twin$term == v, ]
+    expect_equal(r$estimate, t$estimate, tolerance = 1e-5, label = v)
+    expect_equal(r$std.error, t$std.error, tolerance = 1e-3, label = v)
+  }
+  s_ml <- sqrt(stats::df.residual(ols) / stats::nobs(ols))
+  for (v in c("exper", "educ", "cityyes")) {
+    r <- sa_row(lo, paste0("outcome: ", v), "ame")
+    expect_equal(r$estimate, stats::coef(ols)[[v]], tolerance = 1e-6)
+    expect_equal(
+      r$std.error,
+      sqrt(diag(stats::vcov(ols)))[[v]] * s_ml,
+      tolerance = 1e-3
+    )
+  }
+})
+
+test_that("a binary outcome has its AME on its probability", {
+  skip_if_no_sa()
+  sa_formulas()
+  d <- sa_data()
+  fo <- high ~ educ + city + exper
+  fit <- sampleSelection::selection(sa_s, fo, d)
+  expect_identical(fit$outcomeVar, "binary")
+  expect_ame_matches(ame_spicy(fit), sa_oracle(fit, d, sa_s, fo))
+  b <- stats::coef(fit)[fit$param$index$betaO]
+  eta <- drop(stats::model.matrix(~ educ + city + exper, d) %*% b)
+  expect_equal(
+    sa_row(sa_long(fit), "outcome: educ", "ame")$estimate,
+    mean(stats::dnorm(eta)) * b[["educ"]],
+    tolerance = 1e-6
+  )
+})
+
+test_that("weights, a subset and starting values give the rows of the fit", {
+  skip_if_no_sa()
+  sa_formulas()
+  d <- sa_data(gaps = TRUE)
+  used <- d[!is.na(d$age), ]
+  weighted <- sampleSelection::selection(sa_s, sa_o, d, weights = d$w)
+  expect_ame_matches(
+    ame_spicy(weighted),
+    sa_oracle(weighted, used, sa_s, sa_o, used$w)
+  )
+  # A fit given `start` keeps neither its weights nor the frame of the
+  # two-step start: its rows are checked on its gradient.
+  started <- sampleSelection::selection(
+    sa_s,
+    sa_o,
+    d,
+    weights = d$w,
+    start = stats::coef(weighted)
+  )
+  expect_ame_matches(
+    ame_spicy(started),
+    sa_oracle(started, used, sa_s, sa_o, used$w)
+  )
+  part <- sampleSelection::selection(sa_s, sa_o, d, subset = age > 35)
+  older <- used[used$age > 35, ]
+  expect_identical(nrow(older), as.integer(part$param$nObs))
+  expect_ame_matches(ame_spicy(part), sa_oracle(part, older, sa_s, sa_o))
+  rows <- which(d$age > 35)
+  by_row <- sampleSelection::selection(sa_s, sa_o, d, subset = rows)
+  expect_ame_matches(ame_spicy(by_row), sa_oracle(part, older, sa_s, sa_o))
+})
+
+test_that("rows of weight 0 are out of the average", {
+  skip_if_no_sa()
+  sa_formulas()
+  d <- sa_data()
+  d$w0 <- rep(0:2, length.out = nrow(d))
+  kept <- d[d$w0 > 0, ]
+  fit <- sampleSelection::selection(sa_s, sa_o, d, weights = d$w0)
+  expect_ame_matches(ame_spicy(fit), sa_oracle(fit, kept, sa_s, sa_o, kept$w0))
+})
+
+# ---- The data ---------------------------------------------------------------
+
+test_that("the data are those of the fit, whatever they became since", {
+  skip_if_no_sa()
+  sa_formulas()
+  d <- sa_data()
+  ml <- sampleSelection::selection(sa_s, sa_o, d)
+  before <- ame_spicy(ml)
+  d$educ <- 2 * d$educ
+  d <- d[nrow(d):1, ]
+  expect_equal(ame_spicy(ml), before)
+  # Gone: the factors keep their levels, and their AME.
+  rm(d)
+  expect_equal(ame_spicy(ml), before)
+})
+
+test_that("a fit without the frame of its data is checked or left empty", {
+  skip_if_no_sa()
+  sa_formulas()
+  own <- sa_data()
+  d <- own
+  start <- stats::coef(sampleSelection::selection(sa_s, sa_o, d))
+  fit <- sampleSelection::selection(sa_s, sa_o, d, start = start)
+  sp <- ame_spicy(fit)
+  expect_ame_matches(sp, sa_oracle(fit, own, sa_s, sa_o))
+  empty <- function(why) {
+    expect_warning(lo <- sa_long(fit), why, class = "spicy_fallback")
+    expect_false(any(lo$estimate_type == "ame"))
+  }
+  changed <- "no longer those it was fitted on"
+  # Another scale, another order, other rows.
+  d$educ <- 2 * own$educ
+  empty(changed)
+  d <- own[nrow(own):1, ]
+  empty(changed)
+  d <- own[1:700, ]
+  empty(changed)
+  rm(d)
+  empty("no longer found")
+})
+
+test_that("a regressor alone, rescaled since the fit, is seen", {
+  skip_if_no_sa()
+  own <- sa_data()
+  d <- own
+  # Without intercept, the score of a row keeps its direction.
+  fit <- sampleSelection::selection(
+    lfp ~ educ - 1,
+    wage ~ exper + educ,
+    d,
+    start = c(0.03, 0, 0, 0.5, 4, 0.1)
+  )
+  expect_gt(nrow(ame_spicy(fit)), 0L)
+  d$educ <- 2 * own$educ
+  expect_warning(sa_long(fit), "no longer those", class = "spicy_fallback")
+})
+
+test_that("an outcome equation without a regressor has no AME", {
+  skip_if_no_sa()
+  d <- sa_data()
+  fit <- sampleSelection::selection(lfp ~ age + educ, wage ~ 1, d)
+  again <- sampleSelection::selection(
+    lfp ~ age + educ,
+    wage ~ 1,
+    d,
+    start = stats::coef(fit)
+  )
+  for (f in list(fit, again)) {
+    a <- ame_spicy(f)
+    expect_setequal(a$key, c("age|selection", "educ|selection"))
+  }
+})
+
+test_that("a fit made without `data` has its AME", {
+  skip_if_no_sa()
+  d <- sa_data()
+  # The default of `data` finds the variables of the workspace alone.
+  vars <- c("lfp", "age", "educ", "wage", "exper")
+  list2env(d[vars], globalenv())
+  withr::defer(rm(list = vars, envir = globalenv()))
+  fit <- sampleSelection::selection(lfp ~ age + educ, wage ~ exper)
+  twin <- sampleSelection::selection(lfp ~ age + educ, wage ~ exper, d)
+  expect_equal(ame_spicy(fit), ame_spicy(twin), tolerance = 1e-8)
+  # The same, given its starting values.
+  start <- stats::coef(twin)
+  started <- sampleSelection::selection(
+    lfp ~ age + educ,
+    wage ~ exper,
+    start = start
+  )
+  expect_equal(ame_spicy(started), ame_spicy(twin), tolerance = 1e-4)
+})
+
+test_that("a term that reads the other rows is held at what the fit read", {
+  skip_if_no_sa()
+  d <- sa_data(gaps = TRUE)
+  d$centered <- d$educ - mean(d$educ)
+  fit <- sampleSelection::selection(
+    lfp ~ poly(kids618, 2) + educ,
+    wage ~ I((educ - mean(educ))^2) + exper,
+    d
+  )
+  twin <- sampleSelection::selection(
+    lfp ~ poly(kids618, 2) + educ,
+    wage ~ I(centered^2) + exper,
+    d
+  )
+  a <- sa_long(fit)
+  b <- sa_long(twin)
+  expect_equal(
+    a$estimate[a$estimate_type == "ame"],
+    b$estimate[b$estimate_type == "ame"],
+    tolerance = 1e-6
+  )
+})
+
+# ---- The table --------------------------------------------------------------
+
+test_that("each AME stands in the group of its equation", {
+  skip_if_no_sa()
+  sa_formulas()
+  d <- sa_data()
+  fit <- sampleSelection::selection(sa_s, sa_o, d)
+  df <- stats::df.residual(fit)
+  lo <- sa_long(fit)
+  a <- lo[lo$estimate_type == "ame", ]
+  expect_setequal(
+    a$term,
+    c(
+      paste0("selection: ", c("age", "faminc", "kidsyes", "educ")),
+      paste0("outcome: ", c("exper", "educ", "cityyes"))
+    )
+  )
+  expect_true(all(a$df == df))
+  tab <- table_regression(
+    fit,
+    show_columns = c("b", "ame"),
+    output = "data.frame"
+  )
+  # B and AME of the outcome equation, then of the selection equation.
+  row <- function(x) {
+    unname(unlist(utils::tail(as.list(x[trimws(x[[1L]]) == "educ", ]), 4L)))
+  }
+  expect_true(all(nzchar(row(tab))))
+  # Beside a model of another class.
+  ols <- stats::lm(sa_o, d, subset = lfp == 1)
+  both <- table_regression(
+    list(OLS = ols, Heckman = fit),
+    show_columns = c("b", "ame"),
+    output = "data.frame"
+  )
+  expect_identical(ncol(both), ncol(tab) + 2L)
+  expect_equal(as.numeric(row(both)), as.numeric(row(tab)))
+})
+
+test_that("`ame_type` moves the predictors of the outcome equation", {
+  skip_if_no_sa()
+  sa_formulas()
+  d <- sa_data(gaps = TRUE)
+  fit <- sampleSelection::selection(sa_s, sa_o, d)
+  b <- stats::coef(fit)[fit$param$index$betaO][["exper"]]
+  known <- !is.na(d$exper) & !is.na(d$age)
+  unit <- sa_row(sa_long(fit, ame_type = "unit"), "outcome: exper", "ame")
+  expect_equal(unit$estimate, b, tolerance = 1e-7)
+  by_sd <- sa_row(sa_long(fit, ame_type = "sd"), "outcome: exper", "ame")
+  expect_equal(by_sd$estimate, b * stats::sd(d$exper[known]), tolerance = 1e-7)
+})
+
+test_that("the note says what the AME of each equation is", {
+  skip_if_no_sa()
+  sa_formulas()
+  d <- sa_data()
+  ml <- sampleSelection::selection(sa_s, sa_o, d)
+  en <- paste(
+    "AME of the outcome equation: computed on the expected outcome in the",
+    "whole population, observed or not. AME of the selection equation:",
+    "computed on the probability of being observed."
+  )
+  cols <- c("b", "ame")
+  expect_match(sa_text(ml, show_columns = cols), en, fixed = TRUE)
+  expect_no_match(sa_text(ml), "being observed", fixed = TRUE)
+  # The equations share the column of a response category, and the AME are on
+  # none.
+  expect_match(
+    sa_text(ml, show_columns = cols),
+    "AME = average marginal effect;",
+    fixed = TRUE
+  )
+  withr::local_options(spicy.language = "fr")
+  expect_match(
+    sa_text(ml, show_columns = cols),
+    paste0(
+      "AME de l'\u00e9quation de r\u00e9sultat : calcul\u00e9 sur ",
+      "l'esp\u00e9rance du r\u00e9sultat dans toute la population, ",
+      "observ\u00e9 ou non."
+    ),
+    fixed = TRUE
+  )
+})
+
+test_that("a warning on one equation names the fit, not its stand-in", {
+  skip_if_no_sa()
+  d <- sa_data()
+  fit <- sampleSelection::selection(lfp ~ age + d$educ, wage ~ exper, d)
+  expect_warning(
+    lo <- sa_long(fit),
+    "AME of this `selection` fit not computed: its formula reads `d$educ`",
+    fixed = TRUE
+  )
+  # The other equation keeps its AME.
+  a <- lo[lo$estimate_type == "ame", ]
+  expect_identical(a$term, "outcome: exper")
+})
+
+# ---- What is refused --------------------------------------------------------
+
+test_that("a treatment-effects model has no AME, and the reason is given", {
+  skip_if_no_sa()
+  sa_formulas()
+  d <- sa_data()
+  fit <- sampleSelection::treatReg(lfp ~ age + educ, faminc ~ lfp + educ, d)
+  cols <- c("b", "ame")
+  e <- expect_error(
+    table_regression(fit, show_columns = cols),
+    class = "spicy_invalid_input"
+  )
+  expect_match(conditionMessage(e), "treatment-effects model", fixed = TRUE)
+  ml <- sampleSelection::selection(sa_s, sa_o, d)
+  expect_warning(
+    table_regression(list(ml, fit), show_columns = cols),
+    "not for a treatment-effects model",
+    class = "spicy_fallback"
+  )
+})
+
+test_that("a two-step fit has no AME", {
+  skip_if_no_sa()
+  sa_formulas()
+  fit <- sampleSelection::heckit(sa_s, sa_o, sa_data())
+  e <- expect_error(
+    table_regression(fit, show_columns = c("b", "ame")),
+    class = "spicy_invalid_input"
+  )
+  expect_match(conditionMessage(e), "not for a two-step fit", fixed = TRUE)
+})
+
+test_that("an outcome observed in intervals has no AME", {
+  skip_if_no_sa()
+  d <- sa_data()
+  cuts <- c(0, 2, 4, 6, 30)
+  d$band <- cut(d$wage, cuts)
+  d$band[d$lfp == 0] <- NA
+  fit <- sampleSelection::selection(
+    lfp ~ age + faminc + educ,
+    band ~ exper + educ,
+    d,
+    boundaries = cuts
+  )
+  expect_identical(fit$outcomeVar, "interval")
+  e <- expect_error(
+    table_regression(fit, show_columns = c("b", "ame")),
+    class = "spicy_invalid_input"
+  )
+  expect_match(conditionMessage(e), "observed in intervals", fixed = TRUE)
+})

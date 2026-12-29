@@ -4378,7 +4378,7 @@ table_regression <- function(
 
   # AME capability guard (finding M2): a class with no
   # average-marginal-effects backend (supports$ame = FALSE: coxph,
-  # flexsurv, selection) must REFUSE the request rather
+  # flexsurv) must REFUSE the request rather
   # than render an entirely empty column. In mixed tables where at least
   # one model can produce AME, the capable models populate their columns
   # and the incapable ones en-dash -- so only the all-incapable case

@@ -281,20 +281,6 @@ test_that("a flexsurv rate below 0.01 keeps two significant digits in the footer
 })
 
 # Phase 3 matrix: rd-vcov-classes:registry-selection
-test_that("selection advertises no AME and refuses the ame column", {
-  skip_if_not_installed("sampleSelection")
-  set.seed(11)
-  d <- data.frame(z = rnorm(300), x = rnorm(300))
-  d$sel <- rbinom(300, 1, plogis(0.5 + d$z)) == 1
-  d$w <- ifelse(d$sel, 1 + 0.5 * d$x + rnorm(300), NA)
-  fit <- sampleSelection::selection(sel ~ z, w ~ x, data = d)
-  expect_false(isTRUE(as_regression_frame(fit)$info$supports$ame))
-  expect_error(
-    table_regression(fit, show_columns = c("b", "ame"), output = "data.frame"),
-    class = "spicy_invalid_input"
-  )
-})
-
 test_that("selection refuses a robust vcov before it looks up `cluster`", {
   # Even a variable of the data: the cluster lookup does not find it
   # through a selection fit, and used to answer first.

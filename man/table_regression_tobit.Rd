@@ -64,6 +64,7 @@ The error terms of a selection model keep their own test.}
 \item \code{selection}:
 \itemize{
 \item \emph{Coefficient}: \code{"df"}.
+\item \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}, \code{"ame_df"} (these 5: not a two-step fit, a treatment-effects model or an outcome in intervals).
 \item \emph{Collinearity}: \code{"vif"} (maximum likelihood).
 }
 }
@@ -132,6 +133,19 @@ terms, on request.
 logical predictor has a header, its levels and a reference row. The
 \verb{Error terms} block follows, then n and AIC, under the first group.
 
+\strong{The AME of a selection model.} Each equation has the AME of its own
+quantity, and the note says which. That of the selection equation is on
+the probability of being observed, averaged over the rows of the fit.
+That of the outcome equation is on the expected outcome in the whole
+population, observed or not: the linear predictor, or for a binary
+outcome its probability, \code{pnorm()} of the linear predictor. For a
+continuous outcome, the AME of a variable that enters linearly is its
+coefficient. The average is over the rows of the fit whose outcome
+regressors are known, as a row not selected may lack them. A variable in
+both equations has two AME. The effects on the outcome of the observed
+cases, which combine the two equations, are not shown, and the error
+terms have no AME.
+
 \strong{A selection model beside a model of another class.} It keeps its two
 groups, headed \verb{<model>: Outcome} and \verb{<model>: Selection}
 (\code{Heckman: Outcome}), and its rows align by term with the other models
@@ -183,8 +197,9 @@ likelihood and shows n alone.
 \code{"CR1"}.
 \item For \code{tobit}: the RMST and risk-difference columns of \code{survreg}. A
 tobit models a censored response, not a time to event.
-\item For a selection model: every \code{vcov} other than \code{"classical"},
-and the AME columns.
+\item For a selection model: every \code{vcov} other than \code{"classical"}.
+\item The AME columns for a two-step fit, for a \code{treatReg()} fit and for a
+selection model whose outcome is observed in intervals (\code{boundaries}).
 \item \code{nested = TRUE} for a two-step fit, which has no likelihood, and
 for a selection model with a model of another class.
 \item A tobit-5 (switching regression) fit.

@@ -134,6 +134,10 @@
   if (identical(class(fit), c("glm", "lm")) && !is.null(fit[["Design"]])) {
     return("Glm")
   }
+  # One equation of a selection fit (.selection_ame_view()).
+  if (inherits(fit, "spicy_selection_equation")) {
+    return("selection")
+  }
   setdiff(class(.untidied_fit(fit)), "spicy_vglm")[1L]
 }
 

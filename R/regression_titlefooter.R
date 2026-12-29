@@ -935,7 +935,8 @@ build_ame_quantity_footer_block_from_frames <- function(
   # A tobit AME is on the latent outcome (the prediction of a tobit fit
   # is its linear predictor), that of a survreg fit on the median of its
   # distribution (.survreg_ame_fit()), that of a zero-truncated count on the
-  # mean of its positive counts, for every predictor and every `ame_type`.
+  # mean of its positive counts, that of a selection model on the quantity of
+  # each equation, for every predictor and every `ame_type`.
   # The AME of an nls fit depends on the values it is averaged over.
   # A truncated family with a `Zero hurdle` block is a hurdle model, whose
   # prediction is the mean of all the counts.
@@ -946,8 +947,8 @@ build_ame_quantity_footer_block_from_frames <- function(
         symmetric <- c("gaussian", "logistic", "t")
         law <- f$info$extras$distribution %||% "gaussian"
         if (law %in% symmetric) "tobit" else "median"
-      } else if (identical(f$info$class, "nls")) {
-        "nls"
+      } else if (f$info$class %in% c("nls", "selection")) {
+        f$info$class
       } else if (identical(f$info$class, "survreg")) {
         # A distribution fitted on log T has a survival time; the others
         # model the response itself.
@@ -991,6 +992,9 @@ build_ame_quantity_footer_block_from_frames <- function(
   }
   if ("median" %in% quantity) {
     out <- c(out, spicy_str("note_ame_median"))
+  }
+  if ("selection" %in% quantity) {
+    out <- c(out, spicy_str("note_ame_selection"))
   }
   if (any(startsWith(as.character(quantity), "truncated_"))) {
     out <- c(out, spicy_str("note_ame_truncated"))
@@ -2767,12 +2771,16 @@ build_abbreviations_footer_block_from_frames <- function(
   # probability of one response category: its definition names that scale
   # and nothing more. The interpretation guidance -- the sum-to-zero
   # property, the percentage-points reading -- lives in the "Ordinal
-  # regression tables" article.
+  # regression tables" article. The two equations of a selection model
+  # share the column that carries the response category, and their AME is
+  # on no category.
   per_category <- any(vapply(
     frames,
     function(f) {
       ol <- f$coefs$outcome_level
-      !is.null(ol) && any(!is.na(ol) & f$coefs$estimate_type == "ame")
+      !is.null(ol) &&
+        !identical(f$info$class, "selection") &&
+        any(!is.na(ol) & f$coefs$estimate_type == "ame")
     },
     logical(1)
   ))

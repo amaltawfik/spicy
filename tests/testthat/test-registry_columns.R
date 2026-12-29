@@ -219,6 +219,13 @@ rc_conditions <- list(
     inherits(fit, "lmerModLmerTest")
   },
   "profile tests" = function(fit) all(fit$method.ci != "Wald"),
+  "not a two-step fit, a treatment-effects model or an outcome in intervals" = function(
+    fit
+  ) {
+    identical(as.character(fit$tobitType), "2") &&
+      identical(fit$method, "ml") &&
+      !identical(fit$outcomeVar, "interval")
+  },
   "not the BY and WBY methods" = function(fit) {
     !fit$method %in% c("BY", "WBY")
   },

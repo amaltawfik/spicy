@@ -83,7 +83,6 @@ ag_refusal <- c(
   cph_xy = "error",
   flexsurvreg = "error",
   svycoxph = "error",
-  selection = "error",
   fepois = "error",
   fenegbin = "error",
   glmmTMB_ordinal = "error",
@@ -112,6 +111,7 @@ ag_terms <- list(
   vglm_ordinal = c("x", paste0("g", letters[2:6])),
   pvgam = c("x", "z"),
   mlogit = c("price", "catch"),
+  selection = c("z", "x"),
   stanreg = "Days",
   brmsfit = "Days"
 )
@@ -626,7 +626,24 @@ ag_oracles <- list(
   vglm_negbinomial = function(fit, d, v) vglm_ame_oracle(fit, d, ~x, v),
   vglm_betabinomial = function(fit, d, v) vglm_ame_oracle(fit, d, ~x, v),
   vglm_tobit = function(fit, d, v) vglm_ame_oracle(fit, d, ~x, v),
-  pvgam = function(fit, d, v) pvgam_ame_oracle(fit, d, v)
+  pvgam = function(fit, d, v) pvgam_ame_oracle(fit, d, v),
+  # Each equation on its own coefficients: a probit, then a linear model.
+  # Every row of the fixture has the regressors of both.
+  selection = function(fit, d, v) {
+    one <- function(eq, rhs, linkinv) {
+      at <- fit$param$index[[eq]]
+      nm <- sub("^[SO]:", "", names(stats::coef(fit)))[at]
+      V <- unname(stats::vcov(fit))[at, at]
+      dimnames(V) <- list(nm, nm)
+      b <- stats::setNames(stats::coef(fit)[at], nm)
+      ag_link(rhs, linkinv, b, V)(fit, d, all.vars(rhs))
+    }
+    s <- one("betaS", ~z, stats::pnorm)
+    o <- one("betaO", ~x, identity)
+    s$key <- sub("NA$", "selection", s$key)
+    o$key <- sub("NA$", "outcome", o$key)
+    rbind(s, o)
+  }
 )
 
 # The fixtures of a "yes" or "per" cell checked for presence only.
@@ -712,6 +729,10 @@ ag_expect <- function(id) {
 # the cell says so.
 ag_keys <- function(id, fit) {
   terms <- ag_terms[[id]] %||% "x"
+  if (inherits(fit, "selection")) {
+    # One predictor per equation.
+    return(paste(terms, c("selection", "outcome"), sep = "|"))
+  }
   grp <- if (ag_expect(id) == "per") {
     if (inherits(fit, "multinom")) {
       fit$lev

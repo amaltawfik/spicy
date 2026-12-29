@@ -292,7 +292,7 @@
       "Tobit, selection",
       "selection",
       "sampleSelection::selection(), sampleSelection::heckit(), sampleSelection::treatReg()",
-      "no",
+      "yes (no for a two-step fit, a treatment-effects model or an outcome in intervals)",
       "-",
       .REG_BLOCK_ERROR
     ),
@@ -1357,7 +1357,17 @@
       c(ame_df = "estimated dispersion")
     ),
     betareg = z_class,
-    selection = cell(wald, "df", c(vif = "maximum likelihood")),
+    selection = cell(
+      wald,
+      "df",
+      if_ame(
+        "not a two-step fit, a treatment-effects model or an outcome in intervals"
+      ),
+      c(
+        ame_df = "not a two-step fit, a treatment-effects model or an outcome in intervals",
+        vif = "maximum likelihood"
+      )
+    ),
     ols = t_class,
     lrm = z_class,
     Glm = z_class,

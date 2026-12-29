@@ -1173,6 +1173,9 @@
   # (gaussian, logistic, extreme, t), which may be no time.
   note_ame_median_time = "AME of a parametric survival model: computed on the median survival time.",
   note_ame_median = "AME of a censored regression: computed on the median of the latent (uncensored) outcome.",
+  # What each equation of a sample-selection model has the AME of. The
+  # expected outcome of a binary outcome is its probability.
+  note_ame_selection = "AME of the outcome equation: computed on the expected outcome in the whole population, observed or not. AME of the selection equation: computed on the probability of being observed.",
   # The prediction of a zero-truncated count model (glmmTMB, VGAM) is the
   # mean of the counts above zero, the only ones it describes.
   note_ame_truncated = "AME of a zero-truncated count model: computed on the mean of the positive counts, E(Y | Y > 0).",

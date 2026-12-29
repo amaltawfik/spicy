@@ -392,6 +392,7 @@ as_regression_frame.selection <- function(
   ci_level = 0.95,
   ci_method = NULL,
   model_id = "M1",
+  show_columns = character(0),
   ...
 ) {
   .check_sampleSelection_available()
@@ -422,6 +423,9 @@ as_regression_frame.selection <- function(
     ci_method = ci_method,
     model_id = model_id
   )
+  if (info$supports$ame) {
+    coefs <- .selection_attach_ame(coefs, fit, ci_level, show_columns)
+  }
 
   new_regression_frame(coefs, info, fit)
 }
@@ -864,7 +868,8 @@ as_regression_frame.selection <- function(
 # mfo), its call naming the data of its own frame. A two-step fit keeps
 # its formulas in the call only, and the model frame of each equation in
 # the frame of heckit(), the environment of the terms of its second-step
-# lm() (mfS, mfO). Else the data are those the AME guard finds
+# lm() (mfS, mfO), as does the two-step start of a fit by maximum
+# likelihood whose data are gone. Else the data are those the AME guard finds
 # (.ame_model_data()). Kept only when the design rebuilt from them gives
 # back the coefficient names of the equation exactly, the blank ones aside
 # (.selection_fill_names()); NULL otherwise, and the rows keep their
@@ -880,7 +885,7 @@ as_regression_frame.selection <- function(
     function() {
       get(
         c(selection = "mfS", outcome = "mfO")[[eq]],
-        envir = environment(fit$lm$terms),
+        envir = environment((fit$twoStep %||% fit)$lm$terms),
         inherits = FALSE
       )
     },
@@ -1077,10 +1082,10 @@ as_regression_frame.selection <- function(
     nobs = n_obs
   )
 
+  # Why the fit has no AME, NULL when it has.
+  no_ame <- .selection_ame_refused(fit)
   supports <- list(
-    # No avg_slopes() method handles the two-equation selection model
-    # (finding M2: TRUE here rendered an empty column). Refused.
-    ame = FALSE,
+    ame = is.null(no_ame),
     partial_effect_size = FALSE,
     classical_r2 = FALSE,
     nested_lrt = TRUE,
@@ -1119,6 +1124,7 @@ as_regression_frame.selection <- function(
 
   extras <- list(
     cluster_name = NULL,
+    ame_refused = no_ame,
     use_ame_satterthwaite = FALSE,
     has_singular = FALSE,
     singular_terms = character(0),

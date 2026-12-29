@@ -2862,7 +2862,8 @@ extract_ame_glm <- function(
 #   for a within model;
 # * any fit whose predict() fails on its data or returns no numeric
 #   prediction per row (.ame_data_predict()): iv_robust, clmm,
-#   flexsurvreg and selection among the fits of the registry.
+#   flexsurvreg among the fits of the registry.
+# A selection fit has its rows checked before (.selection_rows_are_own()).
 # Two fits have their rows counted but their predictions left
 # uncompared. The second stage of an IV fixest fit: its fitted values
 # take the fitted endogenous regressors, a prediction on data the
