@@ -59,12 +59,14 @@
 }
 
 # The data the fit was called on, NULL when it cannot be found (a fit made
-# inside a function whose data no longer exists).
+# inside a function whose data no longer exists). The columns of a
+# `pdata.frame` lose the class and the index plm gives them ("pseries"),
+# which predict() and marginaleffects do not read.
 .plm_data <- function(fit) {
   env <- environment(stats::formula(fit)) %||% globalenv()
   d <- tryCatch(eval(fit$call$data, env), error = function(e) NULL)
   if (inherits(d, "pdata.frame")) {
-    d <- as.data.frame(d)
+    d <- as.data.frame(d, keep.attributes = FALSE)
   }
   if (is.data.frame(d)) d
 }

@@ -3894,8 +3894,11 @@ extract_ame_glm <- function(
   hdi = FALSE,
   df = Inf,
   ame_type = .ame_type_in_force(),
-  jacobian = FALSE
+  jacobian = FALSE,
+  robust = !is.null(vc)
 ) {
+  # `robust` says whether `vc` is a variance the user asked for: a frame
+  # also passes the fit's own.
   # `jacobian = TRUE` attaches to the rows the Jacobian of each AME in the
   # coefficients, row for row ("ame_jacobian"), for the df of its
   # contrast (.ame_rows_contrast_df()).
@@ -4253,8 +4256,13 @@ extract_ame_glm <- function(
         # the glmmTMB route needs marginaleffects::components(). Fall back to
         # the model-based AME so the estimates still appear -- they are
         # vcov-independent; only the SE / CI / p revert to model-based --
-        # with a clear warning.
-        if (!is.null(vc)) {
+        # with a clear warning when a robust variance was asked for. When
+        # that fails too, there is no AME, and its reason is the one given.
+        if (is.null(vc)) {
+          return(fail_warn(e))
+        }
+        own <- tryCatch(do_slopes(vc_fit), error = fail_warn)
+        if (isTRUE(robust) && !is.null(own)) {
           spicy_warn(
             c(
               paste0(
@@ -4266,10 +4274,8 @@ extract_ame_glm <- function(
             ),
             class = "spicy_fallback"
           )
-          tryCatch(do_slopes(vc_fit), error = fail_warn)
-        } else {
-          fail_warn(e)
         }
+        own
       }
     )
   }
@@ -4815,7 +4821,8 @@ extract_ame_glm <- function(
     hdi = hdi,
     df = df,
     ame_type = ame_type,
-    jacobian = !is.null(contrast)
+    jacobian = !is.null(contrast),
+    robust = !is.null(vcov_type) && !.is_model_vcov(vcov_type)
   )
   if (is.null(ame_rows) || nrow(ame_rows) == 0L) {
     return(coefs)

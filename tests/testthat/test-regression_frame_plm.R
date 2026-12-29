@@ -1539,3 +1539,78 @@ test_that("plm: a refused variance names as remedy the variances the fit takes",
     fixed = TRUE
   )
 })
+
+.plm_ame_rows <- function(fit, ...) {
+  long <- as.data.frame(table_regression(
+    fit,
+    show_columns = c("b", "ame", "ame_se"),
+    output = "long",
+    ...
+  ))
+  long[long$estimate_type == "ame", c("term", "estimate", "std.error", "df")]
+}
+
+test_that("plm: a fit on a pdata.frame has the AME of the fit on its data", {
+  skip_on_cran()
+  skip_if_not_installed("plm", "2.6-6")
+  skip_if_not_installed("marginaleffects", "1.0.0")
+  G <- .plm_grunfeld()
+  G$size <- factor(rep(c("s", "m", "l"), length.out = nrow(G)))
+  # The first and the last year of a firm: a gap in the periods has a
+  # warning of its own.
+  G$value[c(1, 60)] <- NA
+  pd <- plm::pdata.frame(G, index = c("firm", "year"))
+  bare <- plm::pdata.frame(G, index = c("firm", "year"), drop.index = TRUE)
+  f <- inv ~ value + capital + size
+  for (m in c("pooling", "within", "random", "fd")) {
+    ref <- .plm_ame_rows(
+      plm::plm(f, data = G, index = c("firm", "year"), model = m)
+    )
+    expect_equal(sum(is.finite(ref$estimate)), 4L, info = m)
+    expect_no_warning(got <- .plm_ame_rows(plm::plm(f, data = pd, model = m)))
+    expect_equal(got, ref, tolerance = 1e-6, info = m)
+    expect_no_warning(got <- .plm_ame_rows(plm::plm(f, data = bare, model = m)))
+    expect_equal(got, ref, tolerance = 1e-6, info = m)
+  }
+})
+
+test_that("the AME fall back to the model variance with a warning only when a robust one is asked", {
+  skip_on_cran()
+  skip_if_not_installed("plm", "2.6-6")
+  skip_if_not_installed("marginaleffects", "1.0.0")
+  fit <- .plm_fit("within")
+  warned <- function(...) {
+    said <- character()
+    rows <- withCallingHandlers(
+      .plm_ame_rows(fit, ...),
+      spicy_fallback = function(w) {
+        said <<- c(said, conditionMessage(w))
+        invokeRestart("muffleWarning")
+      }
+    )
+    list(rows = rows, said = said)
+  }
+  ref <- warned()
+  expect_equal(nrow(ref$rows), 2L)
+  expect_length(ref$said, 0L)
+  # A class whose AME takes no matrix for its variance.
+  real <- .spicy_avg_ame
+  local_mocked_bindings(.spicy_avg_ame = function(..., vcov) {
+    if (is.matrix(vcov)) stop("no matrix") else real(..., vcov = vcov)
+  })
+  own <- warned()
+  expect_length(own$said, 0L)
+  expect_equal(own$rows, ref$rows, tolerance = 1e-6)
+  robust <- warned(vcov = "CR1")
+  expect_length(robust$said, 1L)
+  expect_match(robust$said, "Robust-vcov AME is not available", fixed = TRUE)
+  expect_equal(robust$rows$estimate, ref$rows$estimate, tolerance = 1e-6)
+  # No AME at all: its reason, once.
+  local_mocked_bindings(.spicy_avg_ame = function(...) stop("nothing works"))
+  for (v in c("classical", "CR1")) {
+    none <- warned(vcov = v)
+    expect_length(none$said, 1L)
+    expect_match(none$said, "Reason: nothing works", fixed = TRUE)
+    expect_no_match(none$said, "Robust-vcov", fixed = TRUE)
+  }
+})
