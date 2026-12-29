@@ -860,3 +860,48 @@ test_that("a plm with a `.` has the rows and the AME of its twin", {
   iv <- fit(y ~ x + z | . - z + g)
   expect_identical(.fit_without_dot(iv), iv)
 })
+
+test_that("no AME when a `.` takes the weights or the response, said once", {
+  ao_skip("lme4", "plm")
+  d <- ao_dot()
+  w <- ao_d$w
+  reasons <- function(fit) {
+    said <- character()
+    a <- withCallingHandlers(ao_ame(fit), spicy_fallback = function(w) {
+      said <<- c(said, conditionMessage(w))
+      invokeRestart("muffleWarning")
+    })
+    expect_false(any(is.finite(a$est)))
+    said
+  }
+  said <- reasons(lme4::lmer(y ~ . - id + (1 | id), data = d, weights = w))
+  expect_length(said, 1L)
+  expect_match(
+    said,
+    "not computed: the `.` of the formula takes the weights as a predictor.",
+    fixed = TRUE
+  )
+  expect_match(said, "Write the predictors in the formula", fixed = TRUE)
+  p <- d
+  p$time <- factor(rep(1:10, each = 40))
+  p$w <- w
+  # plm itself warns when it fits a `.`.
+  fit <- suppressWarnings(plm::plm(
+    y ~ . - id - time - w,
+    data = p,
+    index = c("id", "time"),
+    weights = w,
+    model = "pooling"
+  ))
+  expect_true("`(weights)`" %in% names(coef(fit)))
+  said <- reasons(fit)
+  expect_length(said, 1L)
+  expect_match(said, "takes the weights as a predictor", fixed = TRUE)
+  # lme4 reads the `.` on its model frame, where `log(y)` is a column.
+  d$y <- exp(d$y / 3)
+  fit <- suppressWarnings(lme4::lmer(log(y) ~ . - id + (1 | id), data = d))
+  expect_true("`log(y)`" %in% names(lme4::fixef(fit)))
+  said <- reasons(fit)
+  expect_length(said, 1L)
+  expect_match(said, "takes the response as a predictor", fixed = TRUE)
+})

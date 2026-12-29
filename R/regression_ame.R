@@ -3626,6 +3626,18 @@ extract_ame_glm <- function(
   }
 }
 
+# Why no AME is taken when the `.` of the formula has the weights or the
+# response among the predictors (.dot_takes()): the data have no such column.
+.ame_dot_refused <- function(fit) {
+  taken <- .dot_takes(fit)
+  if (!is.null(taken)) {
+    structure(
+      paste0(taken, "."),
+      hint = "Write the predictors in the formula and refit."
+    )
+  }
+}
+
 # Why the AME are not taken on data read in the model frame of `fit`: a
 # predictor stands there only in terms that do not give it back
 # (`I(abs(x))`, `I(x > 1)`). insight names such a column after the
@@ -4089,7 +4101,8 @@ extract_ame_glm <- function(
       }
       # The AME is weighted by the weights of the fit, one per row of
       # these data, or not computed (.ame_wts_unaligned()).
-      why <- .ame_formula_extracts(fit) %||%
+      why <- .ame_dot_refused(fit) %||%
+        .ame_formula_extracts(fit) %||%
         why %||%
         .ame_frame_lacks(fit_ame, md) %||%
         .ame_wts_unaligned(fit, if (is.data.frame(md)) nrow(md)) %||%

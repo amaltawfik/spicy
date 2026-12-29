@@ -1969,6 +1969,31 @@ detect_factor_term_meta <- function(fit) {
   fit
 }
 
+# What the `.` of the formula of a lme4 or plm fit takes as a predictor
+# beside those of the data: it is read on the model frame, which also holds
+# the weights and, under its own name, a transformed response (`log(y)`).
+# No data has such a column. NULL when there is none.
+.dot_takes <- function(fit) {
+  if (!inherits(fit, c("merMod", "plm"))) {
+    return(NULL)
+  }
+  # The formula with its terms written out (.fit_without_dot()); plm keeps
+  # the weights in its coefficients alone.
+  f <- structure(stats::formula(fit), class = "formula")
+  vars <- union(
+    all.vars(f[[3L]]),
+    gsub("`", "", .spicy_fixed_coef_names(fit), fixed = TRUE)
+  )
+  taken <- c(
+    if (is.call(f[[2L]])) stats::setNames(deparse1(f[[2L]]), "response"),
+    weights = "(weights)"
+  )
+  taken <- names(taken)[taken %in% vars]
+  if (length(taken)) {
+    sprintf("the `.` of the formula takes the %s as a predictor", taken[1L])
+  }
+}
+
 
 # Return the terms object for a fitted model. Falls back to a class-
 # specific path for brmsfit (formula(fit) returns a brmsformula wrapper
