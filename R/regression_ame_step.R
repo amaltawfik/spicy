@@ -242,11 +242,13 @@
   if (!"rowid" %in% names(data)) {
     data$rowid <- seq_len(nrow(data))
   }
-  function(delta, rows) {
+  predicted <- function(nd) {
     # Some predict() methods drop a dimension on one row.
-    one <- length(rows) == 1L
-    nd <- data[if (one) c(rows, rows) else rows, , drop = FALSE]
-    nd[[v]] <- nd[[v]] + delta
+    one <- nrow(nd) == 1L
+    n <- nrow(nd)
+    if (one) {
+      nd <- nd[c(1L, 1L), , drop = FALSE]
+    }
     p <- suppressWarnings(suppressMessages(do.call(
       marginaleffects::get_predict,
       c(list(quote(model), newdata = quote(nd)), dots)
@@ -262,11 +264,50 @@
       }
       est[i]
     })
+    if (any(lengths(by_group) != nrow(nd))) {
+      stop("a prediction by row is expected.")
+    }
     out <- do.call(cbind, by_group)
     # cbind() leaves out the name of a sole category, "".
     colnames(out) <- unique(g)
-    if (one) out[1L, , drop = FALSE] else out
+    out[seq_len(n), , drop = FALSE]
   }
+  function(delta, rows) {
+    nd <- data[rows, , drop = FALSE]
+    nd[[v]] <- nd[[v]] + delta
+    tryCatch(predicted(nd), error = function(e) {
+      # A predict() method that stops on a missing term (rstanarm), or
+      # leaves its row out: the other rows are asked alone.
+      lost <- .ame_lost_rows(model, nd)
+      if (!any(lost)) {
+        stop(e)
+      }
+      some <- predicted(if (all(lost)) data[rows, ] else nd[!lost, ])
+      out <- matrix(NA_real_, length(rows), ncol(some))
+      colnames(out) <- colnames(some)
+      out[!lost, ] <- if (!all(lost)) some
+      out
+    })
+  }
+}
+
+# The rows of `nd` where a variable of the formulas of `fit`, evaluated as
+# they write it, is not a finite number.
+.ame_lost_rows <- function(fit, nd) {
+  lost <- logical(nrow(nd))
+  for (f in .ame_formulas(fit)) {
+    f <- stats::terms(f[c(1L, length(f))])
+    for (e in as.list(attr(f, "variables"))[-1L]) {
+      x <- tryCatch(
+        suppressWarnings(eval(e, nd, environment(f))),
+        error = function(e) NULL
+      )
+      if (is.numeric(x) && NROW(x) == nrow(nd)) {
+        lost <- lost | rowSums(!is.finite(as.matrix(x))) > 0
+      }
+    }
+  }
+  lost
 }
 
 # What .ame_step_for() says of each predictor of `vars`, those alone the

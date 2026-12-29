@@ -575,3 +575,107 @@ test_that("imputed data give one warning, whatever the counts", {
   res <- slope_tab(mice::as.mira(fits))
   expect_emptied(res, "sqrt(x)", "does not exist just beside", edge_note)
 })
+
+test_that("a predict() method that stops on a missing term is asked by row", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  d <- slope_data()
+  fits <- list(
+    sqrt = glm(yb ~ sqrt(x) + z, family = binomial, data = d),
+    log = glm(yb ~ log(inc) + z, family = binomial, data = d),
+    edge = glm(yb ~ qlogis(p), family = binomial, data = d)
+  )
+  asked <- function() {
+    of <- function(fit, v, ...) {
+      .ame_step_for(.ame_moved_predictions(fit, d, v), d[[v]], ...)
+    }
+    list(
+      of(fits$sqrt, "x"),
+      of(fits$log, "inc"),
+      of(fits$edge, "p"),
+      # No row has its prediction.
+      of(fits$edge, "p", gap = 1)
+    )
+  }
+  whole <- asked()
+  expect_identical(whole[[1L]]$reason, "domain")
+  expect_true(whole[[2L]]$reduced)
+  expect_identical(whole[[4L]]$k, 300L)
+  # rstanarm stops, and others leave the row out.
+  own <- marginaleffects::get_predict
+  stops <- 0
+  local_mocked_bindings(
+    get_predict = function(model, newdata, ...) {
+      p <- own(model, newdata = newdata, ...)
+      if (anyNA(p$estimate)) {
+        stops <<- stops + 1
+        stop("length of 'dimnames' [2] not equal to array extent")
+      }
+      p
+    },
+    .package = "marginaleffects"
+  )
+  expect_equal(asked(), whole)
+  expect_gt(stops, 0)
+  stops <- 0
+  local_mocked_bindings(
+    get_predict = function(model, newdata, ...) {
+      p <- own(model, newdata = newdata, ...)
+      stops <<- stops + anyNA(p$estimate)
+      p[!is.na(p$estimate), ]
+    },
+    .package = "marginaleffects"
+  )
+  expect_equal(asked(), whole)
+  expect_gt(stops, 0)
+  # An error of its own reaches the caller, which keeps the default step.
+  local_mocked_bindings(
+    get_predict = function(...) stop("no prediction"),
+    .package = "marginaleffects"
+  )
+  at <- .ame_moved_predictions(fits$log, d, "inc")
+  expect_error(at(0, 1:3), "no prediction")
+  expect_length(.ame_find_steps("inc", fits$log, d, list()), 0L)
+})
+
+test_that("the draws of a Bayesian slope are those of its step (Stan)", {
+  .skip_unless_local_stan()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("rstanarm")
+  fit <- .stan_cached_fit(
+    "rstanarm_slope_step",
+    .STAN_CACHE_PKGS_RSTANARM,
+    function() {
+      set.seed(4)
+      d <- data.frame(
+        x = c(rep(0, 40), stats::runif(160, 0.2, 4)),
+        inc = exp(stats::runif(200, log(10), log(5e5)))
+      )
+      d$yb <- stats::rbinom(200, 1, stats::plogis(-1 + 0.2 * log(d$inc)))
+      suppressWarnings(rstanarm::stan_glm(
+        yb ~ log(inc) + sqrt(x),
+        data = d,
+        family = stats::binomial(),
+        chains = 2,
+        iter = 1000,
+        refresh = 0,
+        seed = 1
+      ))
+    }
+  )
+  res <- slope_tab(fit)
+  d <- fit$data
+  b <- as.matrix(fit)
+  eta <- b[, 1L] + outer(b[, 2L], log(d$inc)) + outer(b[, 3L], sqrt(d$x))
+  slope <- colMeans(t(stats::dlogis(eta) * b[, 2L]) / d$inc)
+  row <- slope_row(res, "log(inc)")
+  expect_equal(row$estimate, stats::median(slope), tolerance = 1e-6)
+  expect_equal(row$se, stats::mad(slope), tolerance = 1e-6)
+  # rstanarm stops on a row without a prediction.
+  expect_emptied(
+    res,
+    "sqrt(x)",
+    "just beside 40 of its 200 observed values",
+    edge_note
+  )
+})
