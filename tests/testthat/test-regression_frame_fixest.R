@@ -2103,3 +2103,45 @@ test_that("the change of an information criterion is empty for an IV pair", {
   expect_true(all(is.finite(rows[["Model 2: B"]])))
   expect_true(all(is.na(rows[["Model 3: B"]])))
 })
+
+test_that("a fixest fit whose data changed has no reference row, and says so", {
+  skip_on_cran()
+  skip_if_not_installed("fixest")
+  set.seed(8)
+  full <- data.frame(
+    x = rnorm(200),
+    g = factor(rep(c("a", "b", "c", "d"), 50)),
+    id = rep(1:20, each = 10)
+  )
+  full$z <- full$x + rnorm(200)
+  full$y <- full$x + rnorm(200)
+  full$x[7] <- NA
+  # A lean fit keeps no environment: `d` is in the workspace.
+  put <- function(d) assign("d", d, envir = globalenv())
+  withr::defer(rm(list = "d", envir = globalenv()))
+  put(full)
+  refs <- function(fit) {
+    long <- as.data.frame(table_regression(fit, output = "long"))
+    long$term[long$is_reference %in% TRUE]
+  }
+  fits <- list(
+    fixest::feols(y ~ x + g | id, data = d, notes = FALSE),
+    fixest::feols(y ~ x + g, data = d, notes = FALSE, lean = TRUE),
+    fixest::feols(y ~ x + g, data = d, notes = FALSE, subset = ~ x > 0),
+    fixest::feols(y ~ g | x ~ z, data = d, notes = FALSE)
+  )
+  relevel_g <- full
+  levels(relevel_g$g) <- c("d", "c", "b", "a")
+  for (k in seq_along(fits)) {
+    put(full)
+    expect_no_warning(ref <- refs(fits[[k]]))
+    expect_identical(ref, "ga", info = paste("fit", k))
+    # Rows lost, then the same rows with other values.
+    put(full[-(1:50), ])
+    expect_warning(ref <- refs(fits[[k]]), "has changed", fixed = TRUE)
+    expect_length(ref, 0L)
+    put(relevel_g)
+    expect_warning(ref <- refs(fits[[k]]), "has changed", fixed = TRUE)
+    expect_length(ref, 0L)
+  }
+})

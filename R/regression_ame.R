@@ -3350,10 +3350,7 @@ extract_ame_glm <- function(
 # of the fit (then .ame_data_check() refuses the AME, the data having
 # changed).
 .fixest_ame_rows <- function(fit) {
-  d <- tryCatch(
-    fixest::fixest_data(fit, sample = "original"),
-    error = function(e) NULL
-  )
+  d <- .fixest_call_data(fit)
   # obs() refuses a `lean = TRUE` fit, which keeps its selections of rows.
   rows <- if (isTRUE(fit$lean)) {
     Reduce(`[`, fit$obs_selection, seq_len(fit$nobs_origin))

@@ -1110,22 +1110,34 @@ as_regression_frame.fixest <- function(
 # where fixest_data()'s estimation sample errors). `sample = "original"`
 # reads the original data directly, for a caller that needs only the
 # column types: subsetting a large panel to its sample copies it. NULL
-# when the data cannot be found at all. fixest looks the data of a lean
-# fit up from its own namespace, where `d`, `l` and `f` are functions:
-# the call's data is then read as .spicy_get_xlevels_base() reads it.
+# when the data cannot be found, or are no longer those of the fit
+# (.fixest_data_changed()): their factors may have other levels.
 .fixest_model_data <- function(fit, sample = c("estimation", "original")) {
-  d <- if (identical(match.arg(sample), "estimation")) {
-    tryCatch(
+  d <- .fixest_call_data(fit)
+  changed <- fit$spicy_data_changed %||% .fixest_data_changed(fit)
+  if (is.null(d) || changed) {
+    return(NULL)
+  }
+  if (identical(match.arg(sample), "estimation")) {
+    used <- tryCatch(
       fixest::fixest_data(fit, sample = "estimation"),
       error = function(e) NULL
     )
+    if (is.data.frame(used)) {
+      d <- used
+    }
   }
-  if (!is.data.frame(d)) {
-    d <- tryCatch(
-      fixest::fixest_data(fit, sample = "original"),
-      error = function(e) NULL
-    )
-  }
+  d
+}
+
+# The data found under the name in the call of a fixest fit, NULL for none.
+# fixest looks the data of a lean fit up from its own namespace, where `d`,
+# `l` and `f` are functions: the call's data is then evaluated here.
+.fixest_call_data <- function(fit) {
+  d <- tryCatch(
+    fixest::fixest_data(fit, sample = "original"),
+    error = function(e) NULL
+  )
   if (!is.data.frame(d)) {
     d <- tryCatch(
       eval(fit$call$data, envir = fit$call_env %||% globalenv()),
@@ -1133,6 +1145,27 @@ as_regression_frame.fixest <- function(
     )
   }
   if (is.data.frame(d)) d
+}
+
+# Whether the data of a fixest fit are no longer those it was fitted on:
+# another number of rows, or predictions that are not its fitted values
+# (.ame_data_check(); those of the first stage of an IV fit, whose second
+# stage is fitted on other values than the data). That check also gives,
+# with a hint of its own, what predict() leaves out of data that did not
+# change. FALSE without data.
+.fixest_data_changed <- function(fit) {
+  fit <- .fixest_with_env(fit)
+  data <- .fixest_call_data(fit)
+  if (is.null(data)) {
+    return(FALSE)
+  }
+  n <- as.integer(fit$nobs_origin)
+  if (length(n) == 1L && nrow(data) != n) {
+    return(TRUE)
+  }
+  one <- if (.fixest_is_iv_second_stage(fit)) fit$iv_first_stage[[1L]] else fit
+  why <- .ame_data_check(one, .fixest_ame_rows(fit) %||% data)
+  !is.null(why) && is.null(attr(why, "hint"))
 }
 
 

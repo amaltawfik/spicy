@@ -819,9 +819,17 @@ test_that("a lean fixest fit has the AME of a whole one", {
   put(whole[1:100, ])
   lost <- said_table(fit, show_columns = with_ame)
   expect_false("ame" %in% lost$rows$estimate_type)
-  expect_match(lost$said, "(100 rows now, 240 when fitted)", fixed = TRUE)
+  # The other warning is about the reference row of `g`, gone with the data.
+  gone <- "The table has no reference row"
+  expect_length(lost$said, 2L)
+  expect_match(lost$said, gone, fixed = TRUE, all = FALSE)
+  now <- "(100 rows now, 240 when fitted)"
+  expect_match(lost$said, now, fixed = TRUE, all = FALSE)
   put(transform(whole, x = rev(x)))
   changed <- said_table(fit, show_columns = with_ame)
   expect_false("ame" %in% changed$rows$estimate_type)
-  expect_match(changed$said, "no longer those it was fitted on", fixed = TRUE)
+  expect_length(changed$said, 2L)
+  expect_match(changed$said, gone, fixed = TRUE, all = FALSE)
+  now <- "no longer those it was fitted on"
+  expect_match(changed$said, now, fixed = TRUE, all = FALSE)
 })

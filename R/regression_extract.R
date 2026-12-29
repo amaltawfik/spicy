@@ -1452,15 +1452,14 @@ detect_factor_term_meta <- function(fit) {
       error = function(e) NULL
     ))
   }
-  # fixest: stats::model.frame(fit) returns an empty list. Reconstruct
-  # the modeling data frame by evaluating fit$call$data in
-  # fit$call_env (the call's lexical environment that fixest preserves).
+  # fixest: stats::model.frame(fit) returns an empty list. The data of
+  # its call stand for it, as long as they are those of the fit.
   if (inherits(fit, "fixest")) {
     return(tryCatch(
       {
-        d <- eval(fit$call$data, envir = fit$call_env %||% parent.frame())
+        d <- .fixest_model_data(fit, "original")
         if (is.null(d)) {
-          return(NULL) # nocov: feols() requires `data`; eval() yields a df or errors (caught below)
+          return(NULL)
         }
         # .getXlevels() reads a model frame, whose columns are the
         # variables as written ("factor(Month)"): each is evaluated in
