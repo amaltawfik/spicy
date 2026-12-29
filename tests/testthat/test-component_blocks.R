@@ -284,7 +284,7 @@ test_that("glmmTMB nbinom2 exp header reads IRR", {
 
 test_that("p_adjust footer m matches the family actually adjusted (component intercepts excluded)", {
   skip_if_not_installed("pscl")
-  data("bioChemists", package = "pscl")
+  utils::data("bioChemists", package = "pscl", envir = environment())
   fit <- pscl::zeroinfl(
     art ~ fem + mar + kid5 + ment | ment,
     data = bioChemists

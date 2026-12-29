@@ -612,7 +612,7 @@ test_that("Pareto-k and p_waic diagnostics are surfaced, not silenced", {
   skip_if_not_installed("posterior")
   skip_if_not_installed("loo")
   skip_if_not_installed("lme4")
-  data(sleepstudy, package = "lme4")
+  utils::data(sleepstudy, package = "lme4", envir = environment())
   # stan_glmer, not stan_lmer: stan_lmer() rewrites its call to
   # stan_glmer() and evaluates it in the CALLER's environment, which
   # fails when rstanarm is not attached (namespace-qualified calls).

@@ -423,7 +423,7 @@ test_that("the theta of a negbin zero hurdle is not the count dispersion", {
 test_that("the pscl zero hurdle keeps its published identity, 'Zero hurdle'", {
   skip_if_not_installed("pscl")
   skip_if_not_installed("broom")
-  data("bioChemists", package = "pscl")
+  utils::data("bioChemists", package = "pscl", envir = environment())
   hu <- pscl::hurdle(art ~ fem + ment | fem + ment, data = bioChemists)
   tab <- table_regression(hu)
   # inline() addresses the block by the identity published in 0.14.1; the

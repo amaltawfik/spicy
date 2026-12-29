@@ -182,7 +182,7 @@ test_that("survreg data recovery fails loudly when the data is gone or stale", {
     spicy:::.survreg_estimand_data(fit_gone),
     class = "spicy_invalid_input"
   )
-  d_half <<- d[seq_len(100), ]
+  d_half <- d[seq_len(100), ]
   fit_stale <- fit
   fit_stale$call$data <- quote(d_half)
   environment(fit_stale$terms) <- environment()

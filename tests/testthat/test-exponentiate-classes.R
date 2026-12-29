@@ -20,7 +20,7 @@
 
 test_that("exponentiate: polr (ordinal logit) -> OR, exp applied", {
   skip_if_not_installed("MASS")
-  data(housing, package = "MASS")
+  utils::data(housing, package = "MASS", envir = environment())
   fit <- MASS::polr(
     Sat ~ Infl + Type,
     weights = Freq,
@@ -90,7 +90,7 @@ test_that("exponentiate: fixest fepois (Poisson log) -> IRR", {
 
 test_that("exponentiate: betareg (logit mean link) -> OR", {
   skip_if_not_installed("betareg")
-  data(GasolineYield, package = "betareg")
+  utils::data(GasolineYield, package = "betareg", envir = environment())
   fit <- betareg::betareg(yield ~ batch + temp, data = GasolineYield)
   e <- .exp_frame(fit)
   expect_true(isTRUE(e$info$extras$exp_applied))

@@ -4,7 +4,7 @@
 # Oracle: coef(fit, model = "precision") itself.
 
 .br_fit <- function() {
-  data("GasolineYield", package = "betareg")
+  utils::data("GasolineYield", package = "betareg", envir = environment())
   betareg::betareg(yield ~ batch + temp, data = GasolineYield)
 }
 
@@ -125,7 +125,7 @@ test_that("betareg beside lm: phi in the beta column, sigma in the lm one", {
 
 test_that("phi is back-transformed from the precision link", {
   skip_if_not_installed("betareg")
-  data("GasolineYield", package = "betareg")
+  utils::data("GasolineYield", package = "betareg", envir = environment())
   # One-part formula: identity link, coef IS phi.
   fid <- betareg::betareg(yield ~ temp, data = GasolineYield)
   phi_id <- unname(stats::coef(fid, model = "precision"))
@@ -161,7 +161,7 @@ test_that("phi is back-transformed from the precision link", {
 
 test_that("phi is refused when the precision has covariates", {
   skip_if_not_installed("betareg")
-  data("GasolineYield", package = "betareg")
+  utils::data("GasolineYield", package = "betareg", envir = environment())
   fitv <- betareg::betareg(yield ~ temp | gravity, data = GasolineYield)
   expect_error(
     table_regression(fitv, show_fit_stats = c("nobs", "phi")),

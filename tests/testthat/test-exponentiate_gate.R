@@ -63,7 +63,7 @@ test_that("gate is family-aware for cloglog: betareg cloglog errors", {
   # A beta-mean cloglog coefficient is NOT a log hazard ratio -- the
   # grouped-time PH reading exists only for binomial-type families. At
   # HEAD this silently exponentiated to exp(B).
-  data("GasolineYield", package = "betareg")
+  utils::data("GasolineYield", package = "betareg", envir = environment())
   fit <- betareg::betareg(yield ~ temp, data = GasolineYield, link = "cloglog")
   err <- .gate_err(table_regression(fit, exponentiate = TRUE))
   expect_s3_class(err, "spicy_invalid_input")
@@ -208,7 +208,7 @@ test_that("component blocks stay stricter than the main gate (zeroinfl probit ze
   # The count part (log link) exponentiates to IRR; the probit ZERO part
   # stays on the link scale via the component-level logit-only gate --
   # the main G1 gate must not fire (count link is log).
-  data("bioChemists", package = "pscl")
+  utils::data("bioChemists", package = "pscl", envir = environment())
   fit <- pscl::zeroinfl(art ~ fem | ment, data = bioChemists, link = "probit")
   out <- table_regression(fit, exponentiate = TRUE)
   expect_true("IRR" %in% names(out))

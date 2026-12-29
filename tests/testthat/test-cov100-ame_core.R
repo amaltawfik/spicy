@@ -172,7 +172,7 @@ test_that("compute_one_pair_lrt returns the all-NA contract when anova fails", {
 
 test_that("compute_one_pair_mixed returns the all-NA contract when anova fails", {
   skip_if_not_installed("lme4")
-  data(sleepstudy, package = "lme4")
+  utils::data(sleepstudy, package = "lme4", envir = environment())
   l_a <- lme4::lmer(Reaction ~ Days + (1 | Subject), data = sleepstudy[1:100, ])
   l_b <- lme4::lmer(Reaction ~ Days + (1 | Subject), data = sleepstudy)
   expect_error(suppressMessages(stats::anova(l_a, l_b))) # sanity: trigger

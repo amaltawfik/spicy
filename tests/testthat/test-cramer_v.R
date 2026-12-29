@@ -1,5 +1,5 @@
 test_that("cramer_v returns scalar by default", {
-  data(mtcars)
+  utils::data(mtcars, envir = environment())
 
   mtcars$gear <- as.factor(mtcars$gear)
   mtcars$cyl <- as.factor(mtcars$cyl)
@@ -16,7 +16,7 @@ test_that("cramer_v returns scalar by default", {
 })
 
 test_that("cramer_v with detail = TRUE returns 4-element vector", {
-  data(mtcars)
+  utils::data(mtcars, envir = environment())
   tab <- table(factor(mtcars$gear), factor(mtcars$cyl))
   result <- suppressWarnings(cramer_v(tab, detail = TRUE))
   expect_length(result, 5)
@@ -24,7 +24,7 @@ test_that("cramer_v with detail = TRUE returns 4-element vector", {
 })
 
 test_that("cramer_v with detail = TRUE, conf_level = NULL returns 2 elements", {
-  data(mtcars)
+  utils::data(mtcars, envir = environment())
   tab <- table(factor(mtcars$gear), factor(mtcars$cyl))
   result <- suppressWarnings(cramer_v(tab, detail = TRUE, conf_level = NULL))
   expect_length(result, 3)

@@ -5,7 +5,7 @@
 # jackknife refused).
 
 .rq_engel <- function(tau = 0.5) {
-  data("engel", package = "quantreg")
+  utils::data("engel", package = "quantreg", envir = environment())
   quantreg::rq(foodexp ~ income, data = engel, tau = tau)
 }
 
@@ -173,7 +173,7 @@ test_that("rq internal vcov backend refuses what the gate refuses", {
 
 test_that("weighted rq fits: disclosed, bootstrap refused", {
   skip_if_not_installed("quantreg")
-  data("engel", package = "quantreg")
+  utils::data("engel", package = "quantreg", envir = environment())
   set.seed(1)
   w <- runif(nrow(engel), 0.5, 2)
   fit <- quantreg::rq(foodexp ~ income, data = engel, tau = 0.5, weights = w)
@@ -189,7 +189,7 @@ test_that("weighted rq fits: disclosed, bootstrap refused", {
 
 test_that("rq cluster formula survives NA-dropped rows; nested refused", {
   skip_if_not_installed("quantreg")
-  data("engel", package = "quantreg")
+  utils::data("engel", package = "quantreg", envir = environment())
   eng2 <- engel
   eng2$foodexp[c(3, 7)] <- NA
   eng2$cl <- rep(seq_len(47), each = 5)
@@ -211,7 +211,7 @@ test_that("rq cluster formula survives NA-dropped rows; nested refused", {
 
 test_that("nested rq pairs ride anova.rq's Wald-type F", {
   skip_if_not_installed("quantreg")
-  data("engel", package = "quantreg")
+  utils::data("engel", package = "quantreg", envir = environment())
   f0 <- quantreg::rq(foodexp ~ 1, data = engel, tau = 0.5)
   f1 <- .rq_engel()
   o <- suppressWarnings(stats::anova(f0, f1))$table
@@ -254,7 +254,7 @@ test_that("nested rq pairs ride anova.rq's Wald-type F", {
 
 test_that("rq cluster works only through the wild gradient bootstrap", {
   skip_if_not_installed("quantreg")
-  data("engel", package = "quantreg")
+  utils::data("engel", package = "quantreg", envir = environment())
   engel$cl <- rep(seq_len(47), each = 5)
   fit <- quantreg::rq(foodexp ~ income, data = engel, tau = 0.5)
   tb <- table_regression(
@@ -440,7 +440,7 @@ test_that("rq with a factor predictor at a non-central tau stays exact", {
 
 test_that("penalized / external-method rq fits are refused", {
   skip_if_not_installed("quantreg")
-  data("engel", package = "quantreg")
+  utils::data("engel", package = "quantreg", envir = environment())
   fl <- quantreg::rq(foodexp ~ income, data = engel, method = "lasso")
   expect_error(
     as_regression_frame(fl),

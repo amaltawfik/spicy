@@ -3,7 +3,7 @@
 # nbreg convention), on request. Oracle: fit$theta itself.
 
 .nb_fit <- function() {
-  data(bioChemists, package = "pscl")
+  utils::data(bioChemists, package = "pscl", envir = environment())
   MASS::glm.nb(art ~ fem + mar + kid5 + ment, data = bioChemists)
 }
 
@@ -58,7 +58,7 @@ test_that("theta is a row of the default negbin block, after n; alpha is not", {
 test_that("a theta fixed in the call gives no default row", {
   skip_if_not_installed("MASS")
   skip_if_not_installed("pscl")
-  data(bioChemists, package = "pscl")
+  utils::data(bioChemists, package = "pscl", envir = environment())
   fit <- stats::glm(
     art ~ fem + ment,
     data = bioChemists,
