@@ -44,7 +44,7 @@ test_that("labels = TRUE reads an outcome label its frame builder does not read"
   )
 })
 
-test_that("labels = TRUE reads the data of the call when insight is not installed", {
+test_that("labels = TRUE reads the data of the call without asking insight", {
   skip_if_not_installed("survival")
   sh <- as.data.frame(sochealth[!is.na(sochealth$bmi), ])
   sh$time <- sh$bmi
@@ -64,10 +64,13 @@ test_that("labels = TRUE reads the data of the call when insight is not installe
     .package = "base"
   )
   without <- table_regression(fit, labels = TRUE)$Variable
-  expect_gt(asked, 0L)
+  expect_identical(asked, 0L)
   # model.frame() rebuilt `sex` without its label; the call's data has it.
   expect_true(all(c("Age (years)", "Sex:", "  Male") %in% without))
   expect_identical(without, with_insight)
+  # Asked for the variables the call does not give, and not installed.
+  expect_null(spicy:::.reg_insight_data(fit))
+  expect_identical(asked, 1L)
 })
 
 test_that("the data of the call of a fit whose formula has no environment is NULL", {
