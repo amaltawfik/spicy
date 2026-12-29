@@ -67,6 +67,15 @@
 #' second parameter by a constant. Its row, `(Intercept)`, is that constant
 #' on the scale of the link; `show_intercept = FALSE` leaves it in place.
 #'
+#' **Offsets.** VGAM adds an offset given as a vector to every linear
+#' predictor. In a `negbinomial()` fit it enters \eqn{\log(\theta)}{log(theta)}
+#' as well as the log of the mean: the size then varies with the offset, and
+#' the `theta` row gives its value for an offset of 0. The offset of
+#' an exposure, as in `MASS::glm.nb()`, is a matrix with one column per
+#' predictor, `offset = cbind(log(time), 0)`. The note names the predictors
+#' an offset enters, except for an ordinal or a multinomial model whose
+#' predictors all receive it.
+#'
 #' **Smooth terms.** The `sm.os()` and `sm.ps()` terms of a `vgam()` fit are
 #' in a block of their own, one row per term and linear predictor, with
 #' their effective degrees of freedom and their test.

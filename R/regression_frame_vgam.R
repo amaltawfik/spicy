@@ -1253,6 +1253,50 @@ get_predict.spicy_vglm_ame <- function(model, newdata, type = "response", ...) {
   )
 }
 
+# The linear predictors the offset of a fit enters, as the note names them:
+# NA for another class, without an offset, with one predictor, and for an
+# ordinal or a multinomial model whose predictors, one per category, all
+# receive it. An offset given as a vector is one column of `@offset`, which
+# VGAM adds to every predictor, that of a second parameter included; a
+# matrix has one column per predictor.
+.vglm_offset_in <- function(fit) {
+  fit <- .as_vglm_view(fit)
+  if (!inherits(fit, "spicy_vglm")) {
+    return(NA_character_)
+  }
+  m <- .vglm_model(fit)
+  on <- .vglm_offset_on(fit, m)
+  if (
+    m$M == 1L ||
+      !any(on) ||
+      (all(on) && m$kind %in% c("ordinal", "multinomial"))
+  ) {
+    return(NA_character_)
+  }
+  spicy_fmt(
+    if (sum(on) == 1L) "note_offset_predictor" else "note_offset_predictors",
+    .join_and(m$eq[on])
+  )
+}
+
+# One logical per linear predictor: does an offset other than 0 enter it?
+.vglm_offset_on <- function(fit, m) {
+  rep_len(colSums(fit$s4@offset != 0) > 0, m$M)
+}
+
+# The statistics of the second parameter whose linear predictor receives the
+# offset, NULL for any other fit.
+.vglm_offset_parameters <- function(fit) {
+  fit <- .as_vglm_view(fit)
+  if (!inherits(fit, "spicy_vglm")) {
+    return(NULL)
+  }
+  m <- .vglm_model(fit)
+  if (m$M == 2L && .vglm_offset_on(fit, m)[2L]) {
+    names(.vglm_describe(fit, m)$aux)
+  }
+}
+
 # What each ordinal family models, and towards which categories a positive
 # coefficient goes. `reverse = TRUE` turns the comparison round.
 .vglm_describe_ordinal <- function(fit, m) {

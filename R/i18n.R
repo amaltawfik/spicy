@@ -829,10 +829,21 @@
   # joined by " + ").
   note_reg_weights = "Weights: %s.",
   note_reg_offset = "Offset: %s.",
+  # The same, saying where the offset enters: the linear predictors of a
+  # model that has several, the scale of an ordinal model (holes: the
+  # expression, one of the phrases below).
+  note_reg_offset_in = "Offset: %s, in %s.",
+  note_offset_predictor = "the linear predictor %s",
+  note_offset_predictors = "the linear predictors %s",
+  note_offset_scale = "the log standard deviation of the latent response",
+  # The row of a parameter whose linear predictor receives the offset (one
+  # hole: the labels of the rows).
+  note_offset_parameter = "The value of %s is for an offset of 0.",
   # The same, when the call holds the values rather than an expression
   # (a fit built by do.call() or rlang::inject()).
   note_reg_weights_unnamed = "Weighted fit.",
   note_reg_offset_unnamed = "Fit with an offset.",
+  note_reg_offset_unnamed_in = "Fit with an offset in %s.",
   # A weighted discrete-choice logit: its weights rescaled to a mean of 1,
   # and, when they vary, standard errors from an unweighted information.
   note_choice_weights_rescaled = "The weights are rescaled to a mean of 1.",

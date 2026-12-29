@@ -537,7 +537,10 @@ build_regression_footer_from_frames <- function(
       # design is" then "where the standard errors come from" -- the
       # order the descriptive twins use.
       build_design_footer_block_from_frames(each_frames),
-      build_weights_offset_footer_block_from_frames(each_frames),
+      build_weights_offset_footer_block_from_frames(
+        each_frames,
+        show_fit_stats
+      ),
       build_design_aic_footer_block_from_frames(frames, show_fit_stats),
       build_gee_footer_block_from_frames(
         each_frames,
@@ -2047,11 +2050,17 @@ build_design_footer_block_from_frames <- function(frames) {
 # their values can be read, give no sentence. Weights all equal to another
 # value do: they leave a linear model's estimates and errors unchanged,
 # but they scale the information of a glm or a Cox model. The
-# offset is that of the conditional (count, mean) part of the model. Weights
+# offset is that of the conditional (count, mean) part of the model; for a
+# vglm fit, the sentence names the linear predictors it enters
+# (.vglm_offset_in()). The offset
+# of the scale of a clm has its own sentence. Weights
 # or an offset the call holds as values, not as an expression (do.call(),
 # rlang::inject()), are said without one ("Weighted fit."), so that a
 # model beside a "Weights: w." one is not read as unweighted.
-build_weights_offset_footer_block_from_frames <- function(frames) {
+build_weights_offset_footer_block_from_frames <- function(
+  frames,
+  show_fit_stats = NULL
+) {
   if (!is.list(frames) || length(frames) == 0L) {
     return(NULL)
   }
@@ -2067,28 +2076,78 @@ build_weights_offset_footer_block_from_frames <- function(frames) {
     function(f) f$info$offset_note %||% .reg_offset_text(attr(f, "fit")),
     character(1)
   )
-  lines <- function(txt, key, key_unnamed) {
+  s <- vapply(
+    frames,
+    function(f) {
+      f$info$scale_offset_note %||% .reg_scale_offset_text(attr(f, "fit"))
+    },
+    character(1)
+  )
+  # The predictors an offset enters, NA when the sentence need not say it.
+  o_in <- vapply(
+    frames,
+    function(f) .vglm_offset_in(attr(f, "fit")),
+    character(1)
+  )
+  # `keys`: the sentence with the expression, then the one without; with
+  # `where`, the same two saying where the offset enters.
+  lines <- function(txt, keys, where = rep(NA_character_, length(txt))) {
     idx <- which(!is.na(txt))
     if (length(idx) == 0L) {
       return(NULL)
     }
     texts <- vapply(
-      txt[idx],
-      function(t) {
-        if (nzchar(t)) {
-          spicy_fmt(key, t)
+      idx,
+      function(i) {
+        holes <- c(txt[[i]][nzchar(txt[[i]])], where[[i]][!is.na(where[[i]])])
+        k <- keys[[1L + (txt[[i]] == "") + 2L * (!is.na(where[[i]]))]]
+        if (length(holes)) {
+          do.call(spicy_fmt, c(list(k), as.list(holes)))
         } else {
-          spicy_str(key_unnamed)
+          spicy_str(k)
         }
       },
       character(1)
     )
-    .note_lines_by_model(frames, idx, unname(texts))
+    .note_lines_by_model(frames, idx, texts)
   }
-  c(
-    lines(w, "note_reg_weights", "note_reg_weights_unnamed"),
-    lines(o, "note_reg_offset", "note_reg_offset_unnamed")
+  offset_keys <- c(
+    "note_reg_offset",
+    "note_reg_offset_unnamed",
+    "note_reg_offset_in",
+    "note_reg_offset_unnamed_in"
   )
+  c(
+    lines(w, c("note_reg_weights", "note_reg_weights_unnamed")),
+    lines(o, offset_keys, o_in),
+    .offset_parameter_lines(frames, show_fit_stats),
+    lines(s, offset_keys, rep(spicy_str("note_offset_scale"), length(s)))
+  )
+}
+
+# The rows of the second parameter of a vglm fit (theta, alpha, phi, sigma)
+# whose linear predictor receives the offset: the parameter then varies with
+# the offset, and the row gives its value where the offset is 0.
+.offset_parameter_lines <- function(frames, show_fit_stats) {
+  texts <- vapply(
+    frames,
+    function(f) {
+      rows <- intersect(
+        show_fit_stats,
+        .vglm_offset_parameters(attr(f, "fit"))
+      )
+      if (length(rows) == 0L) {
+        return(NA_character_)
+      }
+      spicy_fmt(
+        "note_offset_parameter",
+        .join_and(vapply(rows, fit_stat_label, character(1)))
+      )
+    },
+    character(1)
+  )
+  idx <- which(!is.na(texts))
+  if (length(idx)) .note_lines_by_model(frames, idx, texts[idx])
 }
 
 # An expression of a call as the note prints it: `d$w` and `d[["w"]]` read
@@ -2211,20 +2270,37 @@ build_weights_offset_footer_block_from_frames <- function(frames) {
   } else {
     tryCatch(suppressWarnings(stats::terms(fit)), error = function(e) NULL)
   }
-  out <- character(0)
-  if (inherits(tt, "terms") && length(attr(tt, "offset"))) {
-    v <- as.list(attr(tt, "variables"))[-1L]
-    out <- vapply(
-      v[attr(tt, "offset")],
-      function(e) .reg_call_expr_text(e[[2L]]),
-      character(1)
-    )
-  }
+  out <- .terms_offset_exprs(tt)
   cl <- tryCatch(stats::getCall(fit), error = function(e) NULL)
   if (is.call(cl) && !is.null(cl$offset) && !.rms_offset_left_out(fit)) {
     out <- c(out, .reg_call_expr_text(cl$offset))
   }
-  # An offset held as values gives the sentence without an expression ("").
+  .join_offset_exprs(out)
+}
+
+# The offset() terms of the scale formula of a clm fit, NA without one.
+.reg_scale_offset_text <- function(fit) {
+  if (!inherits(fit, "clm")) {
+    return(NA_character_)
+  }
+  .join_offset_exprs(.terms_offset_exprs(fit$S.terms))
+}
+
+# The expressions of the offset() terms of `tt`.
+.terms_offset_exprs <- function(tt) {
+  if (!inherits(tt, "terms") || !length(attr(tt, "offset"))) {
+    return(character(0))
+  }
+  v <- as.list(attr(tt, "variables"))[-1L]
+  vapply(
+    v[attr(tt, "offset")],
+    function(e) .reg_call_expr_text(e[[2L]]),
+    character(1)
+  )
+}
+
+# An offset held as values gives the sentence without an expression ("").
+.join_offset_exprs <- function(out) {
   if (length(out) == 0L) {
     return(NA_character_)
   }

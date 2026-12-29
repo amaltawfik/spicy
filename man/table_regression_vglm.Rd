@@ -116,6 +116,15 @@ row.
 second parameter by a constant. Its row, \code{(Intercept)}, is that constant
 on the scale of the link; \code{show_intercept = FALSE} leaves it in place.
 
+\strong{Offsets.} VGAM adds an offset given as a vector to every linear
+predictor. In a \code{negbinomial()} fit it enters \eqn{\log(\theta)}{log(theta)}
+as well as the log of the mean: the size then varies with the offset, and
+the \code{theta} row gives its value for an offset of 0. The offset of
+an exposure, as in \code{MASS::glm.nb()}, is a matrix with one column per
+predictor, \code{offset = cbind(log(time), 0)}. The note names the predictors
+an offset enters, except for an ordinal or a multinomial model whose
+predictors all receive it.
+
 \strong{Smooth terms.} The \code{sm.os()} and \code{sm.ps()} terms of a \code{vgam()} fit are
 in a block of their own, one row per term and linear predictor, with
 their effective degrees of freedom and their test.

@@ -292,6 +292,36 @@ test_that("an expression that is not one prints nothing", {
   expect_null(build_weights_offset_footer_block_from_frames(list()))
 })
 
+test_that("the offset of the scale of a clm() has its own sentence", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  d <- wo_data()
+  d$o3 <- cut(d$y, 3, labels = c("lo", "mid", "hi"), ordered_result = TRUE)
+  own <- "Offset: w, in the log standard deviation of the latent response."
+  fit <- ordinal::clm(o3 ~ x, scale = ~ t + offset(w), data = d)
+  expect_match(wo_note(fit), paste("odds).", own, "Std."), fixed = TRUE)
+  both <- ordinal::clm(o3 ~ x + offset(log(t)), scale = ~ offset(w), data = d)
+  expect_match(wo_note(both), paste("Offset: log(t).", own), fixed = TRUE)
+  loc <- ordinal::clm(o3 ~ x + offset(log(t)), data = d)
+  expect_no_match(wo_note(loc), "deviation", fixed = TRUE)
+  # Beside a model without it, the sentence names its model.
+  expect_match(
+    wo_note(list(loc, fit)),
+    "Model 2: offset: w, in the log standard deviation",
+    fixed = TRUE
+  )
+  # `labels` names the variable there too.
+  withr::local_options(spicy.language = "fr")
+  expect_match(
+    wo_note(fit, labels = c(w = "Poids")),
+    paste0(
+      "D\u00e9calage (offset)\u00a0: Poids, dans le logarithme de ",
+      "l'\u00e9cart-type de la r\u00e9ponse latente."
+    ),
+    fixed = TRUE
+  )
+})
+
 test_that("weights all equal to a value other than 1 are said", {
   skip_on_cran()
   d <- wo_data()

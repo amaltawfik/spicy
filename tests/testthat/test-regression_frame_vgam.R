@@ -1491,6 +1491,8 @@ test_that("the thresholds in the note say when they are no cut-points", {
   expect_no_match(two, paste0("Model 2: thresholds: ", plain), fixed = TRUE)
 })
 
+# ---- The offset of a model with several linear predictors --------------------
+
 vo_data <- function(n = 300L) {
   set.seed(3)
   d <- data.frame(x = rnorm(n), o = runif(n, -0.5, 0.5), w = 1:3)
@@ -1508,6 +1510,169 @@ vo_data <- function(n = 300L) {
   d
 }
 vo_d <- vo_data()
+
+# The note on one line, its no-break spaces as spaces.
+vo_note <- function(fit, ...) {
+  tbl <- table_regression(fit, ...)
+  gsub("[\u00a0\u202f\n]", " ", paste(attr(tbl, "note"), collapse = " "))
+}
+
+test_that("a vector offset enters every linear predictor of a fit", {
+  skip_on_cran()
+  skip_if_not_installed("VGAM", "1.1-15")
+  skip_if_not_installed("MASS")
+  ctrl <- VGAM::vglm.control(epsilon = 1e-10)
+  vec <- VGAM::vglm(nb ~ x, VGAM::negbinomial, vo_d, offset = o, control = ctrl)
+  ll <- function(fit, on) {
+    b <- VGAM::coef(fit)
+    sum(dnbinom(
+      vo_d$nb,
+      size = exp(b[2L] + on * vo_d$o),
+      mu = exp(b[1L] + b[3L] * vo_d$x + vo_d$o),
+      log = TRUE
+    ))
+  }
+  expect_equal(ll(vec, 1), as.numeric(VGAM::logLik(vec)), tolerance = 1e-8)
+  # The model of glm.nb(): a second column of 0.
+  mat <- VGAM::vglm(
+    nb ~ x,
+    VGAM::negbinomial,
+    vo_d,
+    offset = cbind(o, 0),
+    control = ctrl
+  )
+  expect_equal(ll(mat, 0), as.numeric(VGAM::logLik(mat)), tolerance = 1e-8)
+  ref <- MASS::glm.nb(nb ~ x + offset(o), vo_d)
+  expect_equal(
+    as.numeric(VGAM::logLik(mat)),
+    as.numeric(stats::logLik(ref)),
+    tolerance = 1e-6
+  )
+  expect_match(
+    vo_note(vec),
+    paste(
+      "Offset: o, in the linear predictors loglink(mu) and loglink(size).",
+      "The value of \u03b8 (dispersion) is for an offset of 0. Std."
+    ),
+    fixed = TRUE
+  )
+  expect_match(
+    vo_note(mat),
+    "Offset: cbind(o, 0), in the linear predictor loglink(mu). Std.",
+    fixed = TRUE
+  )
+  # The value of the row, and the sentence only when the row is shown.
+  gl <- broom::glance(table_regression(
+    vec,
+    show_fit_stats = c("nobs", "theta", "alpha")
+  ))
+  expect_equal(gl$theta, exp(VGAM::coef(vec)[[2L]]))
+  expect_match(
+    vo_note(vec, show_fit_stats = c("theta", "alpha")),
+    "The value of \u03b8 (dispersion) and \u03b1 (= 1/\u03b8) is for an offset of 0.",
+    fixed = TRUE
+  )
+  expect_no_match(
+    vo_note(vec, show_fit_stats = "nobs"),
+    "The value of",
+    fixed = TRUE
+  )
+  # Several models: each sentence names its own.
+  note <- vo_note(list(a = vec, b = mat, c = ref))
+  expect_match(note, "a: offset: o, in the linear predictors", fixed = TRUE)
+  expect_match(note, "c: offset: o. a: the value of \u03b8", fixed = TRUE)
+  withr::local_options(spicy.language = "fr")
+  expect_match(
+    vo_note(vec),
+    paste(
+      "D\u00e9calage (offset) : o, dans les pr\u00e9dicteurs lin\u00e9aires",
+      "loglink(mu) et loglink(size). La valeur de \u03b8 (dispersion) est",
+      "donn\u00e9e pour un d\u00e9calage (offset) de 0."
+    ),
+    fixed = TRUE
+  )
+  expect_match(
+    vo_note(mat),
+    "dans le pr\u00e9dicteur lin\u00e9aire loglink(mu).",
+    fixed = TRUE
+  )
+})
+
+test_that("the predictors are named by what the fit holds, family by family", {
+  skip_on_cran()
+  skip_if_not_installed("VGAM", "1.1-15")
+  part <- function(...) {
+    cl <- match.call()
+    cl[[1L]] <- quote(VGAM::vglm)
+    cl$data <- quote(vo_d)
+    note <- vo_note(suppressWarnings(eval(cl, parent.frame())))
+    regmatches(note, regexpr("Offset.*?[.](?= )", note, perl = TRUE))
+  }
+  both <- function(a, b) {
+    sprintf("Offset: o, in the linear predictors %s and %s.", a, b)
+  }
+  expect_identical(
+    part(nb ~ x, VGAM::uninormal, offset = o),
+    both("mean", "loglink(sd)")
+  )
+  expect_identical(
+    part(nb ~ x + offset(o), VGAM::zipoisson),
+    both("logitlink(pstr0)", "loglink(lambda)")
+  )
+  # The second predictor alone.
+  expect_identical(
+    part(nb ~ x, VGAM::zipoisson, offset = cbind(0 * o, o)),
+    "Offset: cbind(0 * o, o), in the linear predictor loglink(lambda)."
+  )
+  # The categories of one outcome, which all receive it: as polr() has it.
+  for (par in c(TRUE, FALSE)) {
+    fam <- VGAM::cumulative(parallel = par)
+    expect_identical(part(ord ~ x, fam, offset = o), "Offset: o.")
+  }
+  expect_identical(part(nom ~ x, VGAM::multinomial, offset = o), "Offset: o.")
+  expect_identical(
+    part(ord ~ x, VGAM::cumulative, offset = cbind(o, 0)),
+    "Offset: cbind(o, 0), in the linear predictor logitlink(P[Y<=1])."
+  )
+  # One predictor; an offset of 0; none.
+  expect_identical(part(nb ~ x, VGAM::poissonff, offset = o), "Offset: o.")
+  expect_identical(
+    part(nb ~ x, VGAM::negbinomial, offset = 0 * o),
+    "Offset: 0 * o."
+  )
+  expect_length(part(nb ~ x, VGAM::negbinomial), 0L)
+  # The values in the call: no expression to name.
+  fit <- do.call(
+    VGAM::vglm,
+    list(nb ~ x, VGAM::negbinomial, vo_d, offset = vo_d$o)
+  )
+  said <- paste(
+    "Fit with an offset in the linear predictors loglink(mu) and",
+    "loglink(size)."
+  )
+  expect_match(vo_note(fit), said, fixed = TRUE)
+  withr::with_options(
+    list(spicy.language = "fr"),
+    expect_match(
+      vo_note(fit),
+      "Ajustement avec d\u00e9calage (offset) dans les pr\u00e9dicteurs",
+      fixed = TRUE
+    )
+  )
+  # A table of outcomes, model by model.
+  tbl <- table_regression_outcomes(
+    outcomes = list(
+      a = VGAM::vglm(s ~ x, VGAM::poissonff, vo_d, offset = o),
+      b = VGAM::vglm(nb ~ x, VGAM::negbinomial, vo_d, offset = o)
+    ),
+    exposure = "x"
+  )
+  expect_match(
+    paste(attr(tbl, "note"), collapse = " "),
+    "b: offset: o, in the linear predictors loglink(mu)",
+    fixed = TRUE
+  )
+})
 
 # ---- The null model of McFadden's R-squared ----------------------------------
 
