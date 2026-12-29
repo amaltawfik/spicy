@@ -346,6 +346,28 @@ test_that("the outcomes and the components of a sum-to-zero coding", {
     expect_equal(sum(trimws(row) == "\u2013"), nlevels(d$o))
     expect_match(attr(x, "note"), note, fixed = TRUE)
   }
+  # The models of a table of outcomes: once when they agree, by outcome when
+  # one is exponentiated.
+  outcomes <- function(...) {
+    attr(table_regression_outcomes(..., exposure = g), "note")
+  }
+  got <- outcomes(d, outcomes = c(y, cnt))
+  expect_match(got, note, fixed = TRUE)
+  expect_equal(lengths(gregexpr("each coefficient", got, fixed = TRUE)), 1L)
+  fits <- list(
+    One = stats::lm(y ~ g, d),
+    Two = stats::glm(b ~ g, stats::binomial, d)
+  )
+  got <- outcomes(outcomes = fits, exponentiate = TRUE)
+  expect_match(got, paste0("One: ", note), fixed = TRUE)
+  expect_match(got, "Two: g: each coefficient compares its level with the geom")
+  helmert <- d
+  stats::contrasts(helmert$g) <- stats::contr.helmert(3)
+  expect_match(
+    outcomes(helmert, outcomes = c(y, cnt)),
+    "g: each coefficient is a contrast of the coding set on this factor",
+    fixed = TRUE
+  )
   # A factor of the zero-inflation alone.
   fits <- list(
     pscl = function() pscl::zeroinfl(cnt ~ age | g * age, d),

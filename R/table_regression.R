@@ -5154,7 +5154,7 @@ table_regression <- function(
     re_columns = re_columns_val,
     re_test = re_test_val,
     displayed_parent_vars = displayed_parent_vars,
-    coded = .reg_coded_factors(aligned),
+    coded = .reg_coded_factors(.reg_dekey_aligned(aligned, frames)),
     decimal_mark = decimal_mark,
     model_labels = named_model_labels,
     note_add = note_add,

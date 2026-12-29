@@ -387,9 +387,11 @@ build_regression_footer_from_frames <- function(
   column_labels = NULL,
   note_labels = NULL
 ) {
-  # Before the labels of the frames: the codings are found by the names.
-  summed <- .reg_sum_coded(frames, coded)
-  contrasted <- .reg_contrast_coded(frames, coded)
+  # Before the labels of the frames: the codings are found by the names. By
+  # model, those of a table of outcomes included.
+  named <- .reg_expand_blocks(.reg_dekey_frames(frames))
+  summed <- .reg_sum_coded(named, coded)
+  contrasted <- .reg_contrast_coded(named, coded)
   # The variables a sentence names, by the label `note_labels` gives them,
   # else by the one they have in the rows.
   labs <- c(.reg_ticked(unclass(note_labels)), term_labels)
@@ -727,7 +729,7 @@ build_regression_footer_from_frames <- function(
           labels = if (identical(factor_layout, "grouped")) term_labels
         ),
         build_sum_coding_footer_block_from_frames(
-          frames,
+          model_frames,
           summed,
           show_columns,
           labels = term_labels,
@@ -735,7 +737,7 @@ build_regression_footer_from_frames <- function(
           column_labels = column_labels
         ),
         .coding_notes(
-          frames,
+          model_frames,
           contrasted,
           .note_contrast_coding,
           labels = if (identical(factor_layout, "grouped")) term_labels
