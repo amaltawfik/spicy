@@ -273,3 +273,60 @@ test_that("multinom coefs match parameters::model_parameters() (oracle)", {
   }
   expect_oracle_covered(n_checked, nrow(non_ref))
 })
+
+test_that("the row of another model follows the categories of its term", {
+  skip_on_cran()
+  skip_if_not_installed("nnet")
+  set.seed(8)
+  d <- data.frame(
+    x = rnorm(300),
+    w = rnorm(300),
+    g = factor(sample(c("a", "b", "c"), 300, TRUE)),
+    y = factor(sample(c("t", "u", "v"), 300, TRUE)),
+    b = rbinom(300, 1, 0.5)
+  )
+  mm <- nnet::multinom(y ~ x * g, data = d, trace = FALSE)
+  gl <- glm(b ~ x * g, binomial, data = d)
+  li <- lm(w ~ x * g, data = d)
+  terms_of <- function(models, ...) {
+    tab <- table_regression(models, show_columns = "b", ...)
+    rows <- trimws(tab$Variable)
+    rows[!rows %in% c("n", "AIC") & !grepl("R\u00b2", rows)]
+  }
+  grouped <- c(
+    c("(Intercept):", "u", "v", "(Intercept)"),
+    c("x:", "u", "v", "x"),
+    c("g:", "u: a (ref.)", "v: a (ref.)", "u: b", "v: b", "u: c", "v: c"),
+    c("a (ref.)", "b", "c"),
+    c("x \u00d7 b:", "u", "v", "x \u00d7 c:", "u", "v"),
+    c("x \u00d7 g:", "x \u00d7 b", "x \u00d7 c")
+  )
+  expect_identical(terms_of(list(mm, gl)), grouped)
+  expect_identical(terms_of(list(mm, gl, li)), grouped)
+  flat <- c(
+    c("u: (Intercept)", "v: (Intercept)", "(Intercept)", "u: x", "v: x", "x"),
+    c("u: ga (ref.)", "v: ga (ref.)", "u: gb", "v: gb", "u: gc", "v: gc"),
+    c("ga (ref.)", "gb", "gc"),
+    c("u: x \u00d7 gb", "v: x \u00d7 gb", "u: x \u00d7 gc", "v: x \u00d7 gc"),
+    c("x \u00d7 gb", "x \u00d7 gc")
+  )
+  expect_identical(terms_of(list(mm, gl), factor_layout = "flat"), flat)
+  # The other model first: its row, then the categories.
+  expect_identical(
+    terms_of(list(gl, mm))[1:8],
+    c("(Intercept)", "(Intercept):", "u", "v", "x", "x:", "u", "v")
+  )
+  # Every constant goes last.
+  last <- terms_of(list(mm, gl), intercept_position = "last")
+  expect_identical(last, c(grouped[-(1:4)], grouped[1:4]))
+  # The rows of the machine output are in the same order.
+  long <- as.data.frame(table_regression(
+    list(mm, gl),
+    show_columns = "b",
+    output = "long"
+  ))
+  expect_identical(
+    unique(long$term)[1:6],
+    c("u: (Intercept)", "v: (Intercept)", "(Intercept)", "u: x", "v: x", "x")
+  )
+})

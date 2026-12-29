@@ -470,14 +470,14 @@ align_frames <- function(
     intercept_terms <- unique(coefs_long$term[coefs_long$is_intercept])
     term_order <- setdiff(term_order, intercept_terms)
     coefs_long <- coefs_long[!coefs_long$is_intercept, , drop = FALSE]
-  } else if (
-    identical(intercept_position, "last") &&
-      "(Intercept)" %in% term_order
-  ) {
-    term_order <- c(setdiff(term_order, "(Intercept)"), "(Intercept)")
+  } else if (identical(intercept_position, "last")) {
+    # The constants of a multinomial model beside another model too.
+    last <- intersect(term_order, coefs_long$term[bare$term == "(Intercept)"])
+    term_order <- c(setdiff(term_order, last), last)
   }
 
   term_order <- group_factor_terms(term_order, coefs_long)
+  term_order <- .reg_group_outcome_terms(term_order, coefs_long)
   # The AME that heads the block of its term comes just before the
   # block's first row: the header of the block in the grouped layout, the
   # row above its columns in the flat one.
@@ -931,6 +931,25 @@ align_frames <- function(
   }
 }
 
+
+# Reorder a term sequence so that the rows a term has for each category of
+# a multinomial model ("b: x", "c: x") and its row in another model ("x")
+# stand together, where the first of them stands. The rows of a factor
+# are together already; those of an interaction that one model shows
+# under a header ("x × g") join it.
+.reg_group_outcome_terms <- function(term_order, coefs_long) {
+  cl <- coefs_long[!duplicated(coefs_long$term), , drop = FALSE]
+  bare <- .reg_bare_outcome_rows(cl, "term")$term
+  if (identical(bare, cl$term)) {
+    return(term_order)
+  }
+  key <- cl$factor_term
+  lone <- is.na(key)
+  key[lone] <- key[!lone][match(bare[lone], cl$term[!lone])]
+  key[is.na(key)] <- bare[is.na(key)]
+  key <- key[match(term_order, cl$term)]
+  term_order[order(match(key, key))]
+}
 
 # Reorder a term sequence so that coefs sharing the same `factor_term`
 # stay contiguous (in factor-level order). Non-factor terms keep their
