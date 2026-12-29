@@ -4872,7 +4872,7 @@ extract_ame_glm <- function(
   Filter(
     length,
     lapply(blocks, function(v) {
-      x <- data[[gsub("`", "", v)]]
+      x <- data[[gsub("`", "", v)]] %||% .term_values(v, data, fit)
       if (.spicy_is_categorical(x)) {
         list(
           factor_term = v,
@@ -4886,43 +4886,57 @@ extract_ame_glm <- function(
 }
 
 
-# The AME rows with the reference row of each factor that has none from the
-# coefficients: they are contrasts, polynomials included, or those of a term
-# that recodes the factor, or of the other outcomes. It is the level none of
-# the rows is for. One per outcome, as the rows of the levels
-# (build_reference_rows() does it for lm and glm).
+# The AME rows, of a frame or of the lm and glm route, with the reference row
+# of each factor that has none among them: the reference of the coefficients,
+# and, for contrasts, polynomials included, a term that recodes the factor, or
+# the other outcomes, the level none of the rows is for. One per outcome, as
+# the rows of the levels.
 .ame_contrast_references <- function(rows, fit) {
+  col <- if (is.null(rows$parent_var)) {
+    c(block = "factor_term", level = "factor_level", ref = "is_reference")
+  } else {
+    c(block = "parent_var", level = "label", ref = "is_ref")
+  }
+  blocks <- rows[[col[["block"]]]]
+  is_ref <- rows[[col[["ref"]]]] %in% TRUE
   terms <- Filter(
     function(ft) ft$reference_dropped || ft$contrast_type != "treatment",
-    c(detect_factor_terms(fit), .ame_lone_blocks(rows$parent_var, fit))
+    c(detect_factor_terms(fit), .ame_lone_blocks(blocks, fit))
   )
   names(terms) <- vapply(terms, `[[`, "", "factor_term")
   outcome <- rows[["outcome_level"]] %||% rep(NA_character_, nrow(rows))
   # A multinomial row starts with its outcome, "b: ".
   pre <- paste0(outcome, ": ")
   pre[is.na(outcome) | !startsWith(rows$term, pre)] <- ""
-  label <- substring(rows$label, nchar(pre) + 1L)
-  add <- lapply(unique(rows$parent_var), function(block) {
-    of <- which(rows$parent_var %in% block)
-    marked <- of[rows$is_ref[of]]
+  label <- substring(rows[[col[["level"]]]], nchar(pre) + 1L)
+  add <- lapply(unique(blocks), function(block) {
+    of <- which(blocks %in% block)
+    marked <- of[is_ref[of]]
     one <- of[!outcome[of] %in% outcome[marked]]
     one <- one[!duplicated(outcome[one])]
     # The reference of the other outcomes, for one without coefficients.
     levels <- terms[[block]]$levels %||% character()
-    ref <- c(label[marked], setdiff(levels, label[of]), NA)[1L]
+    free <- setdiff(levels, label[of])
+    ref <- c(
+      label[marked],
+      intersect(terms[[block]]$reference_level, free),
+      free,
+      NA
+    )[1L]
     if (length(one) == 0L || is.na(ref)) {
       return(NULL)
     }
     out <- rows[one, , drop = FALSE]
-    keep <- c("parent_var", "estimate_type", "outcome_level")
+    keep <- c(col[["block"]], "estimate_type", "outcome_level")
+    keep <- c(keep, "model_id", "outcome", "is_singular", "is_intercept")
     out[setdiff(names(out), keep)] <- NA
     out$factor_level_pos <- c(
       rows$factor_level_pos[marked],
       match(ref, levels)
     )[1L]
     out$term <- paste0(pre[one], block, ref)
-    out$label <- paste0(pre[one], ref)
-    out$is_ref <- TRUE
+    out[[col[["level"]]]] <- paste0(pre[one], ref)
+    out[[col[["ref"]]]] <- TRUE
     out
   })
   do.call(rbind, c(list(rows), add))
@@ -4972,10 +4986,9 @@ extract_ame_glm <- function(
   }
   block <- intersect(c("parent_var", "factor_term"), names(ame_rows))
   level <- intersect(c("label", "factor_level"), names(ame_rows))[1L]
-  held <- .terms_on_own_levels(
-    .glmmTMB_constants_by_value(fit),
-    .fit_data(fit) %||% .ame_model_data(fit)
-  )
+  read <- .glmmTMB_constants_by_value(fit)
+  data <- .fit_data(fit) %||% .ame_model_data(fit)
+  held <- .terms_on_own_levels(read, data)
   for (term in names(held)) {
     i <- which(ame_rows[[block]] == held[[term]]$variable)
     lv <- as.character(ame_rows[[level]][i])
@@ -4983,7 +4996,66 @@ extract_ame_glm <- function(
     ame_rows[[block]][i] <- term
     ame_rows$factor_level_pos[i] <- match(lv, held[[term]]$levels)
   }
-  ame_rows
+  .ame_on_reference(ame_rows, .term_references(read, data), block, level)
+}
+
+# The rows of the levels against the reference of the coefficients, `terms`
+# (.term_references()), when marginaleffects took them against another level:
+# a logical variable is always FALSE then TRUE. The one difference between
+# two levels changes its sign. Between more levels there is none to take,
+# and the reason is given.
+.ame_on_reference <- function(rows, terms, block, level) {
+  for (term in names(terms)) {
+    ref <- terms[[term]]$reference
+    i <- which(rows[[block]] == term)
+    is_ref <- (rows[["is_ref"]] %||% rows[["is_reference"]])[i] %in% TRUE
+    lv <- as.character(rows[[level]][i])
+    if (!any(lv == ref & !is_ref)) {
+      next
+    }
+    pair <- terms[[term]]$levels
+    if (length(pair) == 2L) {
+      lv <- rev(pair)[match(lv, pair)]
+      rows[[level]][i] <- lv
+      rows$term[i] <- paste0(term, lv)
+      rows$factor_level_pos[i] <- match(lv, pair)
+      for (col in intersect(c("estimate", "statistic"), names(rows))) {
+        rows[[col]][i] <- -rows[[col]][i]
+      }
+      ci <- if ("ci_low" %in% names(rows)) {
+        c("ci_low", "ci_high")
+      } else {
+        c("ci_lower", "ci_upper")
+      }
+      rows[i, ci] <- -rows[i, rev(ci)]
+      next
+    }
+    spicy_warn(
+      c(
+        sprintf(
+          paste0(
+            "No %s for `%s`: another term reads the order of its levels, and ",
+            "they cannot be compared with \"%s\", the reference of its ",
+            "coefficients."
+          ),
+          if (all(rows$estimate_type[i] == "ame")) {
+            "AME"
+          } else {
+            "RMST or risk difference"
+          },
+          terms[[term]]$variable,
+          ref
+        ),
+        "i" = sprintf(
+          "Refit the model on data where \"%s\" is the first level.",
+          ref
+        )
+      ),
+      class = "spicy_undefined_stat"
+    )
+    rows <- .ame_rows_at(rows, !seq_len(nrow(rows)) %in% i)
+  }
+  rows
 }
 
 

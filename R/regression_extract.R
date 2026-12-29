@@ -314,22 +314,11 @@ extract_lm_phase1 <- function(
   )
 
   # ---- Reference-level placeholder rows (Q5 en-dash) ----------------------
-  # `ame_requested` controls whether ordered (polynomial-coded) factors
-  # also get a synthetic reference row. The poly contrasts (`.L`, `.Q`)
-  # have no concept of a reference level on their own, but the AME
-  # block emitted alongside them IS a per-level contrast against the
-  # first level. Surfacing the reference explicitly closes the
-  # asymmetry with plain factors (where `Female (ref.)` is already
-  # shown) and makes the AME baseline visible to the reader.
-  ame_requested <- any(
-    .AME_COLUMN_TOKENS %in% show_columns
-  )
   beta_requested <- !identical(standardized, "none")
   ref_rows <- build_reference_rows(
     fit = fit,
     model_id = model_id,
     outcome = outcome,
-    ame_requested = ame_requested,
     beta_requested = beta_requested
   )
   coefs_long <- rbind(coefs_B, ref_rows)
@@ -404,17 +393,10 @@ extract_lm_phase1 <- function(
     if (nrow(ame_rows) > 0L) {
       own <- which(is.na(ame_rows$factor_term))
       ame_rows <- .ame_on_coef_rows(ame_rows, own, fit, coefs_long)
-      lone_refs <- build_reference_rows(
-        fit = fit,
-        model_id = model_id,
-        outcome = outcome,
-        ame_requested = TRUE,
-        factor_terms = .ame_lone_blocks(ame_rows$factor_term, fit)
+      coefs_long <- rbind(
+        coefs_long,
+        .ame_contrast_references(ame_rows, fit)
       )
-      # The AME of a factor that its term recodes are not in its block.
-      no_ame <- coefs_long$estimate_type == "ame" &
-        !coefs_long$factor_term %in% ame_rows$factor_term
-      coefs_long <- rbind(coefs_long[!no_ame, ], ame_rows, lone_refs)
     }
   }
 
@@ -745,38 +727,14 @@ build_reference_rows <- function(
   fit,
   model_id,
   outcome,
-  ame_requested = FALSE,
-  beta_requested = FALSE,
-  factor_terms = detect_factor_terms(fit)
+  beta_requested = FALSE
 ) {
-  if (length(factor_terms) == 0L) {
-    return(empty_coefs_long())
-  }
-
   rows <- list()
-  for (ft in factor_terms) {
-    is_treatment_dropped <- isTRUE(ft$reference_dropped)
-    # Polynomial-coded factors (R's contr.poly for `ordered()`) have no
-    # natural reference -- the `.L` / `.Q` / `.C` contrasts are
-    # orthogonal trends, not comparisons against a baseline level. But
-    # when AME columns are requested, marginaleffects emits one row per
-    # per-level contrast against `levels()[1]`, and the reader needs
-    # to see which level is the baseline. Emit a synthetic reference
-    # row anchored on `levels()[1]` in that case.
-    # The same for the other contrasts ("contrast").
-    is_poly_with_ame <- ft$contrast_type %in%
-      c("polynomial", "contrast") &&
-      isTRUE(ame_requested)
-    if (!is_treatment_dropped && !is_poly_with_ame) {
+  for (ft in detect_factor_terms(fit)) {
+    if (!isTRUE(ft$reference_dropped)) {
       next
     }
-
-    ref_lvl <- if (is_treatment_dropped) {
-      ft$reference_level
-    } else {
-      # Polynomial case: marginaleffects baselines on the first level.
-      ft$levels[1L]
-    }
+    ref_lvl <- ft$reference_level
     term_name <- paste0(ft$factor_term, ref_lvl)
     # Reference row's position = position of `ref_lvl` in the factor's
     # `levels()`. With the standard contr.treatment convention this is 1
@@ -784,26 +742,9 @@ build_reference_rows <- function(
     # remain robust under user-overridden contrasts.
     ref_pos <- match(ref_lvl, ft$levels) %||% NA_integer_
 
-    # Determine which estimate_types this factor has a reference for.
-    # The en-dash on the rendered cell is a semantic signal -- it
-    # appears under columns where the row IS the reference. For a
-    # treatment-coded factor, the same level is the reference for B,
-    # for `beta` (standardized refit), AND for AME (since
-    # marginaleffects contrasts against `levels()[1]`). For a
-    # polynomial-coded ordered factor, the `.L` / `.Q` trends have NO
-    # per-level reference, so we only emit an AME ref-row.
-    est_types <- character()
-    if (is_treatment_dropped) {
-      est_types <- c(est_types, "B")
-      if (isTRUE(beta_requested)) {
-        est_types <- c(est_types, "beta")
-      }
-      if (isTRUE(ame_requested)) est_types <- c(est_types, "ame")
-    } else if (is_poly_with_ame) {
-      est_types <- "ame"
-    }
-
-    for (et in est_types) {
+    # The reference of the AME follows their rows
+    # (.ame_contrast_references()).
+    for (et in c("B", if (isTRUE(beta_requested)) "beta")) {
       rows[[length(rows) + 1L]] <- build_one_b_row(
         nm = term_name,
         model_id = model_id,
@@ -891,11 +832,18 @@ detect_factor_terms <- function(fit) {
     candidate_level_coefs <- paste0(var, lvls)
     is_treatment <- any(candidate_level_coefs %in% cf_names)
     if (is_treatment) {
-      first_level_coef <- candidate_level_coefs[1L]
-      dropped <- !(first_level_coef %in% cf_names)
+      # The first level, else the one without a coefficient: a gls keeps no
+      # coding of a logical, `sFALSE` under `contr.SAS`. The "g1", "g2" of
+      # `contr.sum()` are not those of the levels 1, 2, 3.
+      without <- which(!candidate_level_coefs %in% cf_names)
+      if (!1L %in% without) {
+        numbered <- identical(lvls, as.character(seq_along(lvls)))
+        without <- if (length(without) == 1L && !numbered) without
+      }
+      dropped <- length(without) > 0L
       out[[length(out) + 1L]] <- list(
         factor_term = var,
-        reference_level = if (dropped) lvls[1L] else NA_character_,
+        reference_level = if (dropped) lvls[without[1L]] else NA_character_,
         reference_dropped = dropped,
         contrast_type = "treatment",
         levels = lvls,
@@ -1210,6 +1158,13 @@ detect_factor_term_meta <- function(fit) {
     if (nrow(m) == length(lvls)) {
       is <- .coding_levels(m) %||% .sum_coding_levels(m)
       rownames(m) <- lvls
+    }
+    # plm drops the column of one level: the others all have theirs.
+    if (
+      identical(suffix, lvls[is$level]) &&
+        any(paste0(var, lvls[is$reference]) %in% cf_names)
+    ) {
+      next
     }
     out[[var]] <- list(
       reference = lvls[is$reference %||% NA_integer_],
@@ -1601,7 +1556,7 @@ detect_factor_term_meta <- function(fit) {
   vars <- rownames(attr(stats::terms(fit), "factors"))
   for (term in setdiff(vars, names(held))) {
     x <- .term_values(term, d, fit)
-    if (!is.factor(x) && !is.character(x)) {
+    if (!is.factor(x) && !is.character(x) && !is.logical(x)) {
       next
     }
     lv <- setdiff(as.character(x), NA)
@@ -1720,31 +1675,48 @@ detect_factor_term_meta <- function(fit) {
     suppressWarnings(stats::predict(fit, newdata = d))
   }
   tryCatch(
-    isTRUE(all.equal(at(fit1, d1), at(fit2, d2))),
+    suppressWarnings(isTRUE(all.equal(at(fit1, d1), at(fit2, d2)))),
     error = function(e) FALSE
   )
 }
 
-# The terms of a fit that compare the levels of one variable of the data `d`
-# with another one than its first, or hold it on levels of their own, when
-# no other term reads it: `relevel(g, "b")`, or `g` under `contr.SAS`. By
+# The terms of a fit that hold the levels of one variable of the data `d`. By
+# term, the variable, the `levels` of the term, the `reference` of its
+# coefficients, the first level for contrasts, and its contrast `matrix`.
+.term_references <- function(fit, d) {
+  held <- tryCatch(.levels_held(fit, d), error = function(e) NULL)
+  held <- Filter(is.character, held)
+  codings <- .spicy_codings(fit, held)
+  out <- lapply(stats::setNames(nm = names(held)), function(term) {
+    lv <- held[[term]]
+    cd <- codings[[term]]
+    list(
+      variable = .term_variable(term, d, fit),
+      levels = lv,
+      reference = c(stats::na.omit(cd$reference), lv)[1L],
+      matrix = cd$matrix
+    )
+  })
+  Filter(function(x) !is.na(x$variable), out)
+}
+
+# Those of .term_references() that compare the levels of their variable with
+# another one than its first in `d`, or hold it on levels of their own, when
+# no other term holds it: `relevel(g, "b")`, or `g` under `contr.SAS`. By
 # term, the variable, the `levels` of the term, and the `values` of the
 # variable with the reference of the coefficients as first level, which is
-# what marginaleffects compares with.
+# what marginaleffects compares with. A term that reads the order of the
+# levels otherwise is left out: .ame_on_reference() has the last word.
 .terms_on_own_levels <- function(fit, d) {
-  held <- tryCatch(.levels_held(fit, d), error = function(e) NULL)
-  codings <- .spicy_codings(fit, held)
-  tt <- tryCatch(stats::terms(fit), error = function(e) NULL)
-  used <- unlist(lapply(as.list(attr(tt, "variables"))[-1L], function(e) {
-    unique(all.vars(e))
-  }))
+  terms <- .term_references(fit, d)
+  variables <- vapply(terms, `[[`, "", "variable")
   out <- list()
-  for (term in names(held)) {
-    v <- .term_variable(term, d, fit)
-    lv <- held[[term]]
-    ref <- c(stats::na.omit(codings[[term]]$reference), lv)[1L]
+  for (term in names(terms)) {
+    v <- terms[[term]]$variable
+    lv <- terms[[term]]$levels
+    ref <- terms[[term]]$reference
     first <- ref == lv[1L]
-    if (is.na(v) || sum(used == v) > 1L) {
+    if (sum(variables == v) > 1L) {
       next
     }
     x <- .term_values(term, d, fit)
@@ -1756,13 +1728,14 @@ detect_factor_term_meta <- function(fit) {
     ) {
       next
     }
-    if (!.levels_known(x, lv)) {
+    # A logical has no other order: .ame_on_reference() turns its AME round.
+    if (is.logical(x) || !.levels_known(x, lv)) {
       next
     }
     x <- factor(x, union(ref, lv), ordered = is.ordered(x))
     # predict() of glmmTMB reads the contrasts set on the data.
     if (!first && !is.null(attr(d[[v]], "contrasts"))) {
-      attr(x, "contrasts") <- codings[[term]]$matrix[levels(x), , drop = FALSE]
+      attr(x, "contrasts") <- .rows_of_levels(terms[[term]]$matrix, levels(x))
     }
     # `fct_rev(g)` takes other levels from a variable put on its own.
     moved <- d
@@ -1776,6 +1749,12 @@ detect_factor_term_meta <- function(fit) {
     }
   }
   out
+}
+
+# The rows of a contrast matrix for the levels `lv`, by position: a level may
+# be named "".
+.rows_of_levels <- function(m, lv) {
+  m[match(lv, rownames(m)), , drop = FALSE]
 }
 
 # A model and its data with each term on levels of its own put in the data
@@ -1829,7 +1808,7 @@ detect_factor_term_meta <- function(fit) {
   if (!is.null(coding)) {
     coding <- .spicy_contrast_matrix(coding, own$levels)
     rownames(coding) <- own$levels
-    coding <- coding[levels(own$values), , drop = FALSE]
+    coding <- .rows_of_levels(coding, levels(own$values))
   }
   .reading_variable(model, term, own$variable, coding)
 }

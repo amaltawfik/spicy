@@ -964,3 +964,159 @@ test_that("a sum-coded cph has the survival differences of its coxph", {
     expect_equal(got$std.error, want$std.error, tolerance = 1e-3)
   }
 })
+
+# The rows of one kind of a factor, by level: what they are and measure.
+cn_effects <- function(fit, type = "ame", variable = "g", ...) {
+  x <- as.data.frame(table_regression(
+    fit,
+    show_columns = union("b", tolower(type)),
+    output = "long",
+    ...
+  ))
+  x <- x[x$factor_term %in% variable & x$estimate_type %in% type, ]
+  key <- paste(x$estimate_type, x$outcome_level, x$factor_level)
+  x[order(key), c("factor_level", "is_reference", "estimate", "std.error")]
+}
+
+expect_same_effects <- function(got, want, info = NULL) {
+  expect_true(any(!is.na(want$estimate)), info = info)
+  expect_equal(got$factor_level, want$factor_level, info = info)
+  expect_equal(got$is_reference, want$is_reference, info = info)
+  expect_equal(got$estimate, want$estimate, tolerance = 1e-3, info = info)
+  expect_equal(got$std.error, want$std.error, tolerance = 1e-3, info = info)
+}
+
+test_that("a logical predictor takes the reference of the coding in force", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  d <- cn_data()
+  d$s <- rep(c(TRUE, FALSE, FALSE), length.out = nrow(d))
+  # The twin: the same levels as a factor, TRUE first.
+  twin <- transform(d, s = factor(s, c("TRUE", "FALSE")))
+  surv <- list(type = c("rmst", "risk_diff"), tau = 1, at_time = 1, boot_n = 4)
+  cases <- list(
+    stats = list(function(d) stats::lm(y ~ s + age, d)),
+    stats = list(function(d) stats::glm(b ~ s + age, stats::binomial, d)),
+    clubSandwich = list(
+      function(d) stats::lm(y ~ s + age, d),
+      vcov = "CR2",
+      cluster = ~id
+    ),
+    nlme = list(function(d) nlme::gls(y ~ s + age, d)),
+    MASS = list(function(d) MASS::polr(o ~ s + age, d, Hess = TRUE)),
+    nnet = list(function(d) nnet::multinom(o ~ s + age, d, trace = FALSE)),
+    survival = c(
+      function(d) survival::coxph(survival::Surv(time, ev) ~ s + age, d),
+      surv
+    ),
+    survival = c(
+      function(d) survival::survreg(survival::Surv(time, ev) ~ s + age, d),
+      surv
+    )
+  )
+  effects <- function(case, d) {
+    withr::local_seed(4)
+    fit <- case[[1L]](d)
+    do.call(cn_effects, c(list(fit, variable = "s"), case[-1L]))
+  }
+  for (i in seq_along(cases)) {
+    if (!requireNamespace(names(cases)[i], quietly = TRUE)) {
+      next
+    }
+    want <- effects(cases[[i]], twin)
+    got <- withr::with_options(
+      list(contrasts = c("contr.SAS", "contr.poly")),
+      effects(cases[[i]], d)
+    )
+    # An ordinal or a multinomial fit has one per outcome category.
+    reference <- sub("^.*: ", "", got$factor_level[got$is_reference])
+    info <- paste(names(cases)[i], i)
+    expect_equal(unique(reference), "TRUE", info = info)
+    expect_same_effects(got, want, info)
+  }
+})
+
+test_that("a second term reading the variable keeps the reference", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  d <- cn_data()
+  coded <- twin <- d
+  stats::contrasts(coded$g) <- stats::contr.treatment(3, base = 2)
+  twin$g <- stats::relevel(twin$g, "1")
+  second <- y ~ g + I(g == "2"):age
+  fits <- list(
+    stats = function(d) stats::lm(second, d),
+    stats = function(d) {
+      stats::glm(stats::update(second, b ~ .), stats::binomial, d)
+    },
+    nlme = function(d) {
+      nlme::gls(y ~ g + I((g == "2") * age), d)
+    }
+  )
+  for (i in seq_along(fits)) {
+    if (!requireNamespace(names(fits)[i], quietly = TRUE)) {
+      next
+    }
+    got <- cn_effects(fits[[i]](coded))
+    expect_equal(got$is_reference, c(FALSE, TRUE, FALSE))
+    expect_same_effects(got, cn_effects(fits[[i]](twin)), names(fits)[i])
+  }
+  # A term that reads the rank of the levels holds them where they are: no
+  # AME rather than one against another reference.
+  rank <- function(y) {
+    f <- paste(y, "~ g + I(age * as.integer(g))")
+    stats::as.formula(f, env = parent.frame())
+  }
+  refused <- function(fit, says, ...) {
+    expect_warning(
+      got <- cn_effects(fit, ...),
+      says,
+      fixed = TRUE,
+      class = "spicy_undefined_stat"
+    )
+    expect_false(any(!is.na(got$estimate)))
+  }
+  same <- "for `g`: another term reads the order of its levels"
+  refused(stats::lm(rank("y"), coded), paste("No AME", same))
+  refused(
+    survival::coxph(rank("survival::Surv(time, ev)"), coded),
+    paste("No RMST or risk difference", same),
+    type = "rmst",
+    tau = 1,
+    boot_n = 4
+  )
+  # In its order the variable keeps its AME.
+  expect_equal(sum(!is.na(cn_effects(stats::lm(rank("y"), d))$estimate)), 2L)
+})
+
+test_that("a factor of an interaction alone has one reference row", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  d <- cn_data()
+  levels(d$g) <- c("a", "b", "c")
+  last <- d
+  stats::contrasts(last$g) <- stats::contr.SAS(levels(d$g))
+  twin <- d
+  twin$g <- stats::relevel(d$g, "c")
+  cases <- list(
+    list(function(d) stats::lm(y ~ age + age:g, d)),
+    list(function(d) stats::glm(b ~ age + age:g, stats::binomial, d))
+  )
+  if (requireNamespace("clubSandwich", quietly = TRUE)) {
+    cases <- c(cases, list(c(cases[[1L]], vcov = "CR2", cluster = ~id)))
+  }
+  for (case in cases) {
+    effects <- function(d) {
+      do.call(cn_effects, c(list(case[[1L]](d)), case[-1L]))
+    }
+    got <- effects(last)
+    expect_equal(got$factor_level, c("a", "b", "c"))
+    expect_equal(got$is_reference, c(FALSE, FALSE, TRUE))
+    expect_same_effects(got, effects(twin))
+  }
+  # So has one the interaction puts on levels of its own.
+  fit <- stats::lm(y ~ age + age:relevel(g, "c"), d)
+  got <- cn_effects(fit, variable = 'relevel(g, "c")')
+  expect_same_effects(got, cn_effects(cases[[1L]][[1L]](twin)))
+})
+
