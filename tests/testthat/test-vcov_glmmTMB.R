@@ -847,3 +847,128 @@ test_that("nested = TRUE under CR0 / CR1 tests the added block on that matrix", 
   expect_equal(got1$wald_chi2_change, w1, tolerance = 1e-8)
   expect_identical(got1$wald_df2, Inf)
 })
+
+# ---- Parameters that `map` holds or shares -----------------------------------
+
+# glmmTMB's sandwich() stops on such a fit (1.1.15.2). The references: the
+# likelihood of the rows written by hand, its scores summed by cluster and
+# its Hessian by numDeriv; with random effects, the same model with the held
+# coefficient as an offset. Gaps measured on Windows: 2e-6 and 2e-11.
+test_that("a parameter held or shared by `map` leaves the variance of the others", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB", "1.1.15")
+  skip_if_not_installed("numDeriv")
+  set.seed(11)
+  n <- 480
+  d <- data.frame(
+    g = factor(rep(1:40, each = 12)),
+    x = stats::rnorm(n),
+    z = stats::rnorm(n)
+  )
+  lin <- 0.4 + 0.5 * d$x + 0.2 * d$z + stats::rnorm(40, 0, 0.4)[d$g]
+  d$p <- stats::rpois(n, exp(lin))
+  d$nb <- stats::rnbinom(n, size = 2, mu = exp(lin))
+  d$ga <- lin + stats::rnorm(n, 0, exp(0.2 * d$z))
+  X <- cbind(1, d$x, d$z)
+  held <- factor(c(1, 2, NA))
+  coef_fit <- function(f) {
+    glmmTMB::glmmTMB(
+      f,
+      d,
+      family = stats::poisson(),
+      start = list(beta = c(0, 0, 0.2)),
+      map = list(beta = held)
+    )
+  }
+  gap <- function(V, R) {
+    s <- sqrt(diag(R))
+    max(abs(unname(V) - unname(R)) / outer(s, s))
+  }
+  # `est`: which of the parameters are estimated.
+  against <- function(fit, est, ll, label) {
+    V <- .glmmTMB_cluster_robust_vcov(fit, "CR0", d$g)
+    expect_identical(unname(!is.na(diag(V))), est, label = label)
+    b <- unname(fit$fit$par)
+    expect_equal(sum(ll(b)), as.numeric(stats::logLik(fit)), tolerance = 1e-8)
+    U <- rowsum(numDeriv::jacobian(ll, b), d$g)
+    B <- solve(-numDeriv::hessian(function(b) sum(ll(b)), b))
+    expect_lt(gap(V[est, est], B %*% crossprod(U) %*% B), 1e-3, label = label)
+    expect_equal(
+      .glmmTMB_cluster_robust_vcov(fit, "CR1", d$g),
+      V * 40 / 39,
+      tolerance = 1e-10
+    )
+    V
+  }
+  fit <- coef_fit(p ~ x + z)
+  V <- against(
+    fit,
+    c(TRUE, TRUE, FALSE),
+    function(b) {
+      stats::dpois(d$p, exp(b[1L] + b[2L] * d$x + 0.2 * d$z), log = TRUE)
+    },
+    "a coefficient"
+  )
+  td <- broom::tidy(table_regression(
+    fit,
+    vcov = "CR0",
+    cluster = ~g,
+    show_fit_stats = "nobs"
+  ))
+  expect_equal(td$std.error[td$term == "x"], sqrt(V["x", "x"]))
+  expect_true(is.na(td$std.error[td$term == "z"]))
+  against(
+    glmmTMB::glmmTMB(
+      nb ~ x + z,
+      d,
+      family = glmmTMB::nbinom2(),
+      start = list(betadisp = log(2)),
+      map = list(betadisp = factor(NA))
+    ),
+    c(TRUE, TRUE, TRUE, FALSE),
+    function(b) {
+      stats::dnbinom(d$nb, size = 2, mu = exp(drop(X %*% b)), log = TRUE)
+    },
+    "the dispersion"
+  )
+  against(
+    glmmTMB::glmmTMB(
+      ga ~ x + z,
+      d,
+      dispformula = ~z,
+      start = list(betadisp = c(0, 0.2)),
+      map = list(betadisp = factor(c(1, NA)))
+    ),
+    c(TRUE, TRUE, TRUE, TRUE, FALSE),
+    function(b) {
+      s <- exp(b[4L] + 0.2 * d$z)
+      stats::dnorm(d$ga, drop(X %*% b[1:3]), s, log = TRUE)
+    },
+    "a dispersion coefficient"
+  )
+
+  # Random effects: the held coefficient is an offset.
+  V <- .glmmTMB_cluster_robust_vcov(coef_fit(p ~ x + z + (1 | g)), "CR0")
+  twin <- glmmTMB::glmmTMB(
+    p ~ x + offset(0.2 * z) + (1 | g),
+    d,
+    family = stats::poisson()
+  )
+  R <- .glmmTMB_cluster_robust_vcov(twin, "CR0")
+  expect_lt(gap(V[-3L, -3L], R), 1e-3)
+
+  # Two coefficients made equal are one parameter: that of x + z.
+  shared <- glmmTMB::glmmTMB(
+    p ~ x + z,
+    d,
+    family = stats::poisson(),
+    map = list(beta = factor(c(1, 2, 2)))
+  )
+  V <- .glmmTMB_cluster_robust_vcov(shared, "CR0", d$g)
+  one <- glmmTMB::glmmTMB(p ~ I(x + z), d, family = stats::poisson())
+  R <- .glmmTMB_cluster_robust_vcov(one, "CR0", d$g)
+  expect_identical(unname(rownames(V)), c("(Intercept)", "x", "z"))
+  expect_lt(gap(V[-3L, -3L], R), 1e-3)
+  expect_equal(unname(V["z", ]), unname(V["x", ]))
+  expect_equal(V["z", "z"], V["x", "x"])
+})

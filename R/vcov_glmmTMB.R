@@ -306,23 +306,34 @@
   V
 }
 
-# glmmTMB::sandwich(full = TRUE), with the NA of vcov() for an aliased
-# coefficient. glmmTMB up to 1.1.15.2 names the scores of the estimated
+# glmmTMB::sandwich(full = TRUE), with the NA of vcov() for a parameter that
+# is not estimated: an aliased coefficient, or one that `map` holds at its
+# starting value. glmmTMB up to 1.1.15.2 names the scores of the estimated
 # parameters after all of them, and stops on such a fit: the product is
 # then formed here. Later versions leave the aliased coefficient out.
 .glmmTMB_sandwich <- function(fit, cl) {
   own <- function() glmmTMB::sandwich(fit, full = TRUE, cluster = cl)
-  if (!anyNA(unlist(glmmTMB::fixef(fit)))) {
-    return(own())
-  }
   V <- stats::vcov(fit, full = TRUE)
   est <- !is.na(diag(V))
+  if (all(est) || !any(est)) {
+    return(own())
+  }
   V[est, est] <- tryCatch(own(), error = function(e) {
     B <- V[est, est]
     M <- glmmTMB::meatHC(fit, full = TRUE, cluster = cl, rawnames = TRUE)
     B %*% M %*% B
   })
-  V
+  # Coefficients `map` makes equal are one parameter: glmmTMB gives its
+  # variance to the first of them, and it is that of the others.
+  n <- lengths(glmmTMB::fixef(fit))[c("cond", "zi", "disp")]
+  before <- cumsum(c(0L, n))
+  at <- seq_len(nrow(V))
+  for (k in seq_along(n)) {
+    m <- fit$modelInfo$map[[c("beta", "betazi", "betadisp")[k]]]
+    j <- which(!is.na(m))
+    at[before[k] + j] <- before[k] + match(m[j], m)
+  }
+  structure(V[at, at], dimnames = dimnames(V))
 }
 
 # The AME table of a glmmTMB fit under the robust matrix `vc`.
