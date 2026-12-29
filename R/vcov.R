@@ -371,10 +371,12 @@ hatvalues.spicy_ivreg <- function(model, ...) {
     mf <- if (inherits(fit, "glmmTMB")) fit$frame else fit$model
     if (is.data.frame(mf)) {
       w <- mf[["(weights)"]]
-      # mlogit: one weight per choice situation, repeated on the rows of
-      # its alternatives in the long format.
+      # mlogit: one weight per choice situation, the smallest of its rows,
+      # as mlogit() reads it. The row of an absent alternative has none.
       if (inherits(fit, "mlogit") && !is.null(w)) {
-        w <- w[!duplicated(mlogit::idx(mf)[[1L]])]
+        chid <- as.character(mlogit::idx(mf)[[1L]])
+        w <- tapply(w, factor(chid, unique(chid)), min, na.rm = TRUE)
+        w <- as.vector(w)
       }
       w
     }

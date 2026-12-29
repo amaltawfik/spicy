@@ -109,3 +109,24 @@ test_that("constant weights: rescaled only; weights of 1 or none: no sentence", 
   note <- attr(table_regression(list(fw, f0)), "note")
   expect_match(note, "Model 1: the weights are rescaled", fixed = TRUE)
 })
+
+test_that("the weight of a situation is read on the rows it has", {
+  skip_on_cran()
+  d <- .mlogit_fishing_w()
+  # The first alternative is absent from a fifth of the situations: its row
+  # has no weight in the model frame.
+  i <- as.integer(mlogit::idx(d$Fd, 1))
+  beach <- mlogit::idx(d$Fd, 2) == "beach"
+  gone <- beach & i %% 5L == 0L & !d$Fd$mode
+  expect_gt(sum(gone), 100L)
+  part <- d$Fd[!gone, ]
+  fw <- mlogit::mlogit(mode ~ price, data = part, weights = w)
+  expect_equal(.fit_prior_weights(fw), d$Fi$w)
+  # Constant weights stay constant.
+  f2 <- mlogit::mlogit(mode ~ price, data = part, weights = w2)
+  note <- attr(table_regression(f2), "note")
+  expect_match(note, "The weights are rescaled to a mean of 1.", fixed = TRUE)
+  expect_no_match(note, "approximate", fixed = TRUE)
+  f1 <- mlogit::mlogit(mode ~ price, data = part, weights = w1)
+  expect_no_match(attr(table_regression(f1), "note"), "rescaled", fixed = TRUE)
+})
