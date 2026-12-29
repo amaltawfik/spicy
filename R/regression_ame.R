@@ -360,6 +360,8 @@ extract_ame_rows <- function(
   # Both paths read the data again from the environment of the fit
   # (marginaleffects, or expand.model.frame() for a transformed
   # predictor of Path A): they must still be those of the fit.
+  frozen <- .freeze_terms(fit)
+  fit <- frozen$fit
   md <- .ame_model_data(fit)
   rescue <- .ame_formula_env_rescue(fit, md, .ame_data_check(fit, md))
   fit <- rescue$fit
@@ -367,7 +369,8 @@ extract_ame_rows <- function(
   why <- .ame_formula_extracts(fit) %||%
     rescue$why %||%
     .ame_frame_lacks(fit, md) %||%
-    .ame_wts_unaligned(fit, if (is.data.frame(md)) nrow(md))
+    .ame_wts_unaligned(fit, if (is.data.frame(md)) nrow(md)) %||%
+    .freeze_refusal(frozen, fit, md)
   if (!is.null(why)) {
     .warn_ame_data_check(fit, why)
     return(empty_coefs_long())
@@ -701,6 +704,14 @@ extract_ame_satterthwaite <- function(
   if (length(cand) > 0L) cand[1L] else v
 }
 
+# The column an AME row is named after: `col`, unless its contrast moves the
+# variable `v` by a number (no "level - reference") and the column holds
+# classes of it, `I(v > median(v))`: the row is then that of `v`.
+.ame_moved_column <- function(col, v, contrast, mf) {
+  leveled <- col %in% names(mf) && .spicy_is_categorical(mf[[col]])
+  if (leveled && !grepl(" - ", contrast)) v else col
+}
+
 # Does `v` enter the design only as a bare column? Then the design is
 # linear in v, and one step of any size gives the exact slope.
 .ame_lm_enters_linearly <- function(fit, v) {
@@ -724,6 +735,12 @@ build_ame_contrasts_for_predictor <- function(fit, v, ame_type = "slope") {
   own <- .terms_on_own_levels(fit, data)
   col <- .ame_lm_column(v, names(stats::model.frame(fit)), own)
   mf <- .ame_lm_frame(fit, data)
+  # Classes of a numeric variable, `cut(v, quantile(v))`: the AME is that of
+  # the variable. `factor(v)` has one level per value.
+  if (is.numeric(data[[v]]) && .spicy_is_categorical(mf[[col]])) {
+    by_value <- unique(data.frame(x = data[[v]], f = mf[[col]]))
+    if (anyDuplicated(by_value$f)) col <- v
+  }
 
   timed <- .ame_is_time(data[[v]])
   if ((is.numeric(data[[v]]) || timed) && !is.factor(mf[[col]])) {
@@ -1178,6 +1195,7 @@ extract_ame_marginaleffects <- function(
       )
       if (length(cand) > 0L) cand[1L] else var_name
     }
+    col_name <- .ame_moved_column(col_name, var_name, contrast_str, mf)
 
     # Reconstruct coef-style term_id ONLY for true categorical
     # (factor / ordered / character / logical) variables.
@@ -1391,6 +1409,7 @@ extract_ame_glm <- function(
       # `if` branch above) or matches a wrapped column via the grep.
       if (length(cand) > 0L) cand[1L] else var_name # nocov
     }
+    col_name <- .ame_moved_column(col_name, var_name, contrast_str, mf)
 
     # Reconstruct coef-style term_id only for true categorical
     # (factor / ordered / character / logical) variables.
@@ -3371,7 +3390,10 @@ extract_ame_glm <- function(
   # insight reads the data, the formula and the design of the fit for
   # the AME (marginaleffects imports it, so it is installed).
   .spicy_require("insight", "The AME column")
-  fit <- .glmmTMB_constants_by_value(fit)
+  # The terms that read the other rows (`age - mean(age)`) are held at what
+  # the fit read (.freeze_terms()).
+  frozen <- .freeze_terms(fit)
+  fit <- .glmmTMB_constants_by_value(frozen$fit)
   # The quantity of a mixed model (`ame_re`, R/regression_ame_marginal.R),
   # resolved before the computation so that a refusal is an error.
   ame_re <- .ame_re_effective(fit, .ame_re_resolve(fit))
@@ -3382,6 +3404,11 @@ extract_ame_glm <- function(
     # conventions (median / MAD SD / ETI-or-HDI; no statistic, no p).
     # The shared row-mapping below consumes the same column shape.
     fit <- .bayes_on_own_data(fit)
+    why <- .freeze_refusal(frozen, fit, .ame_model_data(fit))
+    if (!is.null(why)) {
+      .warn_ame_data_check(fit, why)
+      return(NULL)
+    }
     ame_table <- .compute_bayes_ame_table(
       fit,
       ci_level,
@@ -3532,6 +3559,12 @@ extract_ame_glm <- function(
     offset_in <- .ame_offset_in_data(fit_ame, newdata %||% md)
     fit_ame <- offset_in$fit %||% fit_ame
     newdata <- offset_in$data %||% newdata
+    # A term that reads the other rows, and that the class does not hold.
+    why <- .freeze_refusal(frozen, fit_ame, newdata %||% md)
+    if (!is.null(why)) {
+      .warn_ame_data_check(fit, why)
+      return(NULL)
+    }
     # The predictions the AME rests on must reproduce the fit
     # (.ame_prediction_check()).
     if (.ame_guarded(fit)) {
@@ -3840,6 +3873,7 @@ extract_ame_glm <- function(
       # a bare model-frame column or matches a wrapped one via the grep.
       if (length(cand) > 0L) cand[1L] else var_name # nocov
     }
+    col_name <- .ame_moved_column(col_name, var_name, contrast_str, mf)
     is_factor_var <- col_name %in%
       mf_names &&
       .spicy_is_categorical(mf[[col_name]])

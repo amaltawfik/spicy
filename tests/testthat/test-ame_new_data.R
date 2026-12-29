@@ -163,9 +163,10 @@ test_that("a design fit whose prediction does not reproduce the fit gets no AME"
   skip_if_no_ame_survey()
   d <- ame_test_data()
   des <- survey::svydesign(id = ~id, weights = ~sw, data = d)
-  # I(z - mean(z)) is centred again on the data it is evaluated on: a
-  # predict() at z + h returns the prediction at z, and the AME of z is 0.
-  f <- survey::svyglm(y ~ x + grp + I(z - mean(z)), design = des)
+  # A prediction that leaves part of the model out, as predict() does for
+  # some offsets, is seen on the fitted values.
+  f <- survey::svyglm(y ~ x + grp, design = des)
+  f$linear.predictors <- f$linear.predictors + d$z
   expect_warning(
     sp <- ame_spicy(f),
     "does not give back its fitted values",
@@ -177,6 +178,22 @@ test_that("a design fit whose prediction does not reproduce the fit gets no AME"
     "Build the column in the design with `update()`",
     fixed = TRUE
   )
+})
+
+test_that("a design fit with a centered term has the AME of its slope", {
+  skip_on_cran()
+  skip_if_no_ame_survey()
+  d <- ame_test_data()
+  des <- survey::svydesign(id = ~id, weights = ~sw, data = d)
+  zbar <- mean(d$z)
+  sp <- ame_spicy(
+    survey::svyglm(y ~ x + grp + I(z - mean(z)), design = des)
+  )
+  expect_gt(nrow(sp), 2L)
+  f <- stats::as.formula(bquote(y ~ x + grp + I(z - .(zbar))))
+  twin <- ame_spicy(survey::svyglm(f, design = des))
+  twin$key[startsWith(twin$key, "I(z")] <- "I(z - mean(z))|NA"
+  expect_ame_matches(sp, twin)
 })
 
 
@@ -224,7 +241,8 @@ test_that("an lrm or ols with a basis of stats gets no AME", {
   f <- rms::lrm(yb ~ x + grp + poly(z, 2), data = d)
   expect_warning(
     sp <- ame_spicy(f),
-    "does not give back its fitted values",
+    "the value of `poly(z, 2)` depends on the other rows",
+    fixed = TRUE,
     class = "spicy_fallback"
   )
   expect_identical(nrow(sp), 0L)
@@ -319,7 +337,8 @@ test_that("an lrm with an indicator and ns() of a tied integer gets no AME", {
   f <- rms::lrm(yb ~ d01 + splines::ns(age, 3), data = d)
   expect_warning(
     sp <- ame_spicy(f),
-    "does not give back its fitted values",
+    "the value of `splines::ns(age, 3)` depends on the other rows",
+    fixed = TRUE,
     class = "spicy_fallback"
   )
   expect_identical(nrow(sp), 0L)

@@ -730,7 +730,8 @@
 #     or the variable;
 #   * `through`: the terms that transform a variable moved by one unit.
 # `skipped` holds the terms of a variable that one more unit cannot move:
-# their value depends on the other rows (`cut(x, 3)`, `I(x - mean(x))`).
+# their value depends on the other rows (`rank(x)`, `ave(x, g)`), whatever
+# .freeze_terms() did.
 .estimand_vars <- function(fit, data) {
   tt <- stats::terms(fit)
   env <- environment(stats::formula(fit))
@@ -752,33 +753,6 @@
   inside <- lapply(exprs, all.vars)
   vars <- setdiff(unique(unlist(inside)), .coxph_strata_vars(fit))
   vars <- intersect(vars, names(data))
-  on_rows <- function(i, d) {
-    x <- eval(pv[[i]], d, env)
-    if (.spicy_is_categorical(x)) {
-      as.character(x)
-    } else {
-      matrix(as.numeric(x), nrow = nrow(d))
-    }
-  }
-  # Whether a column gives the smallest and the largest values of `v`
-  # alone what it gives them among the other rows.
-  row_by_row <- function(i, v) {
-    tryCatch(
-      {
-        all_rows <- as.matrix(on_rows(i, data))
-        ends <- c(which.min(data[[v]]), which.max(data[[v]]))
-        all(vapply(
-          ends,
-          function(r) {
-            one <- as.matrix(on_rows(i, data[r, , drop = FALSE]))
-            isTRUE(all.equal(one, all_rows[r, , drop = FALSE]))
-          },
-          logical(1)
-        ))
-      },
-      error = function(e) FALSE
-    )
-  }
   out <- list(vars = list(), skipped = character(0))
   for (v in vars) {
     x <- data[[v]]
@@ -795,6 +769,10 @@
       var = v,
       term = if (leveled == .spicy_is_categorical(x)) named else v
     )
+    if (!all(vapply(pv[at[!bare]], .by_row, NA, data, env))) {
+      out$skipped <- c(out$skipped, cols[at[!bare]])
+      next
+    }
     if (.spicy_is_categorical(x)) {
       spec$levels <- .spicy_cat_levels(x)
       spec$values <- if (is.logical(x)) c(FALSE, TRUE) else spec$levels
@@ -806,9 +784,6 @@
         spec$term <- cols[at]
         spec$levels <- names(levels)
         spec$values <- unname(levels)
-      } else if (!all(vapply(at[!bare], row_by_row, logical(1), v = v))) {
-        out$skipped <- c(out$skipped, cols[at[!bare]])
-        next
       } else {
         spec$through <- cols[at[!bare]]
       }
@@ -1750,6 +1725,10 @@
   if (!want_rmst && !want_risk) {
     return(NULL)
   }
+  # The terms that read the other rows (`age - mean(age)`) are held at what
+  # the fit read, and those of a replicate at what its own fit read.
+  frozen <- .freeze_terms(fit)
+  fit <- frozen$fit
   gates_fn(fit, model_id)
   # A coefficient the fit could not estimate is read as 0 by predict():
   # the contrast would be a phantom, and every replicate is refused below.
@@ -1861,7 +1840,11 @@
     }
     rep_pts <- tryCatch(
       suppressWarnings(points_fn(
-        rep_fit,
+        if (length(frozen$found) > 0L) {
+          .freeze_terms(rep_fit, dboot)$fit
+        } else {
+          rep_fit
+        },
         dboot,
         want_rmst,
         want_risk,

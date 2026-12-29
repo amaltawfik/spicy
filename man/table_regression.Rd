@@ -1894,7 +1894,11 @@ at the fifth digit.
 The AME is averaged over the data the model was fitted on, read again from
 the environment of the fit when the table is built: when they have changed
 since (rows dropped, values recoded), the AME cells of that model stay
-empty, with a warning. When a numeric predictor enters the formula through
+empty, with a warning. A mean or another statistic computed in the
+formula (\code{I(age - mean(age))}, \code{cut(age, 3)}) is held at its value in the
+data of the fit. A term that has no such value, \code{rank(age)} or
+\code{ave(age, g)}, leaves the AME cells of the model empty, with a warning:
+compute the column in the data before the fit. When a numeric predictor enters the formula through
 a step (\code{I(x <= c)}, \code{x > c}, \code{\link[=cut]{cut()}}, \code{\link[=findInterval]{findInterval()}}, \code{\link[=ifelse]{ifelse()}}), the
 prediction jumps at the threshold, where the slope is not defined: under
 \code{"slope"} its AME cells stay empty, with a warning and a note. \code{"unit"}

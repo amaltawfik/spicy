@@ -267,7 +267,7 @@ test_that("a term one more unit does not move has no row, and the note names it"
   d <- tf_lung()
   Surv <- survival::Surv
   # Computed on all the rows, or without a value past the last break.
-  undefined <- c("cut(age, 3)", "I(age - mean(age))", "cut(age, c(0, 60, 82))")
+  undefined <- c("cut(age, 3)", "rank(age)", "cut(age, c(0, 60, 82))")
   for (r in undefined) {
     f <- stats::as.formula(paste("Surv(time, status) ~ sex +", r))
     fit <- survival::coxph(f, d)

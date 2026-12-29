@@ -1,0 +1,417 @@
+# A term whose value depends on the other rows of the data (`I(age -
+# mean(age))`, `cut(age, 3)`, `rank(age)`). The reference is the twin model,
+# fitted on the same column written with numbers: same coefficients, so the
+# same AME and the same survival differences.
+
+rt_data <- function(n = 160) {
+  withr::local_seed(41)
+  d <- data.frame(
+    age = round(stats::runif(n, 20, 80)),
+    sex = factor(rep(c("m", "f"), length.out = n)),
+    g = factor(sample(letters[1:8], n, TRUE)),
+    z = stats::rnorm(n)
+  )
+  eta <- 0.02 * (d$age - 50) + 0.6 * (d$sex == "f")
+  d$y <- eta + stats::rnorm(n)
+  d$b <- stats::rbinom(n, 1, stats::plogis(eta))
+  d$k <- stats::rpois(n, exp(eta / 2)) * stats::rbinom(n, 1, 0.7)
+  d$p <- stats::plogis(eta + stats::rnorm(n))
+  d$o <- cut(
+    eta + stats::rlogis(n),
+    c(-Inf, -0.5, 1, Inf),
+    labels = c("lo", "mi", "hi")
+  )
+  d$time <- stats::rexp(n, exp(-eta - 1))
+  d$ev <- stats::rbinom(n, 1, 0.8)
+  d
+}
+
+# The AME rows of a fit, by term.
+rt_ame <- function(fit, ...) {
+  tab <- suppressMessages(table_regression(
+    fit,
+    show_columns = c("b", "ame"),
+    ...
+  ))
+  x <- as.data.frame(broom::tidy(tab))
+  x <- x[x$estimate_type == "ame" & !is.na(x$estimate), ]
+  x[order(grepl("sex", x$term)), ]
+}
+
+# The breaks of `cut(x, 3)`.
+rt_breaks <- function(x) {
+  r <- range(x)
+  at <- seq(r[1], r[2], length.out = 4)
+  at[c(1, 4)] <- r + c(-1, 1) * diff(r) / 1000
+  at
+}
+
+rt_expect_twin <- function(got, want, rows) {
+  expect_gte(nrow(want), rows)
+  expect_equal(nrow(got), nrow(want))
+  expect_equal(got$estimate, want$estimate, tolerance = 1e-5)
+  expect_equal(got$std.error, want$std.error, tolerance = 1e-3)
+}
+
+test_that("the AME of a lm or glm with a centered term are those of the twin", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("broom")
+  d <- rt_data()
+  m <- mean(d$age)
+  s <- stats::sd(d$age)
+  pairs <- list(
+    list(~ I(age - mean(age)) + sex, ~ I(age - m) + sex),
+    list(~ I(age / sd(age)) + sex, ~ I(age / s) + sex),
+    list(~ log(age / mean(age)) + sex, ~ log(age / m) + sex),
+    list(~ I(scale(age)^2) + sex, ~ I(((age - m) / s)^2) + sex),
+    list(~ poly(age, 2) + sex, ~ age + I(age^2) + sex)
+  )
+  for (p in pairs) {
+    fit <- function(f, y) {
+      f <- stats::update(f, stats::reformulate(".", y))
+      environment(f) <- environment()
+      if (y == "y") {
+        stats::lm(f, d)
+      } else {
+        stats::glm(f, stats::binomial, d)
+      }
+    }
+    for (y in c("y", "b")) {
+      rt_expect_twin(rt_ame(fit(p[[1]], y)), rt_ame(fit(p[[2]], y)), 2)
+    }
+  }
+  # One more unit, the design of the cluster-robust route, an offset.
+  for (type in c("unit", "sd")) {
+    rt_expect_twin(
+      rt_ame(fit(pairs[[3]][[1]], "b"), ame_type = type),
+      rt_ame(fit(pairs[[3]][[2]], "b"), ame_type = type),
+      2
+    )
+  }
+  rt_expect_twin(
+    rt_ame(stats::glm(k ~ offset(log(age / mean(age))) + z + sex, poisson, d)),
+    rt_ame(stats::glm(k ~ offset(log(age / m)) + z + sex, poisson, d)),
+    2
+  )
+  skip_if_not_installed("clubSandwich")
+  rt_expect_twin(
+    rt_ame(
+      stats::lm(y ~ I((age - mean(age))^2) + sex, d),
+      vcov = "CR2",
+      cluster = ~g
+    ),
+    rt_ame(stats::lm(y ~ I((age - m)^2) + sex, d), vcov = "CR2", cluster = ~g),
+    2
+  )
+})
+
+test_that("the mean is that of the rows the model evaluated it on", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("broom")
+  d <- rt_data()
+  d$age[c(5, 9)] <- NA
+  d$z[20:40] <- NA
+  m <- mean(d$age, na.rm = TRUE)
+  rt_expect_twin(
+    rt_ame(stats::lm(
+      y ~ I((age - mean(age, na.rm = TRUE))^2) + z + sex,
+      d,
+      subset = z < 1
+    )),
+    rt_ame(stats::lm(y ~ I((age - m)^2) + z + sex, d, subset = z < 1)),
+    3
+  )
+  # Data changed since the fit are refused as for any model.
+  d <- rt_data()
+  fit <- stats::lm(y ~ I(age - mean(age)) + sex, d)
+  d$age[1:9] <- 99
+  expect_warning(
+    rows <- rt_ame(fit),
+    "no longer match its fitted values",
+    class = "spicy_fallback"
+  )
+  expect_equal(nrow(rows), 0L)
+})
+
+test_that("the AME of the other classes are those of the twin", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("broom")
+  d <- rt_data()
+  d$y <- d$y + seq(-1, 1, length.out = 8)[d$g]
+  m <- mean(d$age)
+  held <- ~ I(age - mean(age)) + sex
+  # The number itself: a design takes no name from outside its data.
+  twin <- stats::as.formula(bquote(~ I(age - .(m)) + sex))
+  on <- function(f, y) stats::update(f, stats::as.formula(paste(y, "~ .")))
+  Surv <- survival::Surv
+  fits <- list(
+    survival = function(f) survival::survreg(on(f, "Surv(time, ev)"), d),
+    MASS = function(f) MASS::polr(on(f, "o"), d, Hess = TRUE),
+    ordinal = function(f) ordinal::clm(on(f, "o"), data = d),
+    nnet = function(f) {
+      nnet::multinom(on(f, "o"), d, Hess = TRUE, trace = FALSE, reltol = 1e-14)
+    },
+    lme4 = function(f) {
+      lme4::lmer(stats::update(on(f, "y"), . ~ . + (1 | g)), d)
+    },
+    glmmTMB = function(f) {
+      glmmTMB::glmmTMB(stats::update(on(f, "y"), . ~ . + (1 | g)), d)
+    },
+    nlme = function(f) nlme::gls(on(f, "y"), data = d),
+    # gam() does not keep the environment of its formula.
+    mgcv = function(f) {
+      f <- stats::update(on(f, "y"), . ~ . + s(z))
+      marginaleffects::set_modeldata(mgcv::gam(f, data = d), d)
+    },
+    VGAM = function(f) VGAM::vglm(on(f, "k"), VGAM::poissonff, data = d),
+    betareg = function(f) betareg::betareg(on(f, "p"), data = d),
+    pscl = function(f) pscl::zeroinfl(on(f, "k"), data = d),
+    estimatr = function(f) estimatr::lm_robust(on(f, "y"), d),
+    survey = function(f) {
+      survey::svyglm(
+        on(f, "y"),
+        survey::svydesign(~1, weights = ~1, data = d)
+      )
+    }
+  )
+  for (pkg in names(fits)) {
+    if (!requireNamespace(pkg, quietly = TRUE)) {
+      next
+    }
+    got <- rt_ame(suppressMessages(fits[[pkg]](held)))
+    want <- rt_ame(suppressMessages(fits[[pkg]](twin)))
+    expect_gte(nrow(want), 2L)
+    expect_equal(got$estimate, want$estimate, tolerance = 1e-4, info = pkg)
+  }
+})
+
+test_that("a step computed on the data empties its own cells alone", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("broom")
+  d <- rt_data()
+  at <- rt_breaks(d$age)
+  half <- stats::median(d$age)
+  fits <- list(
+    list(
+      stats::lm(y ~ cut(age, 3) + sex, d),
+      stats::lm(y ~ cut(age, at) + sex, d)
+    ),
+    list(
+      stats::lm(y ~ I(age > median(age)) + sex, d),
+      stats::lm(y ~ I(age > half) + sex, d)
+    ),
+    list(
+      stats::glm(b ~ I(age > median(age)) + sex, stats::binomial, d),
+      stats::glm(b ~ I(age > half) + sex, stats::binomial, d)
+    ),
+    list(
+      stats::lm(y ~ cut(age, quantile(age), include.lowest = TRUE) + sex, d),
+      stats::lm(
+        y ~
+          I(findInterval(age, quantile(d$age)[2:4], left.open = TRUE) == 1) +
+            I(findInterval(age, quantile(d$age)[2:4], left.open = TRUE) == 2) +
+            I(findInterval(age, quantile(d$age)[2:4], left.open = TRUE) == 3) +
+            sex,
+        d
+      )
+    )
+  )
+  for (f in fits[1:3]) {
+    expect_warning(got <- rt_ame(f[[1]]), "jumps at a threshold")
+    expect_warning(want <- rt_ame(f[[2]]), "jumps at a threshold")
+    expect_equal(got$term, "sexm")
+    rt_expect_twin(got, want, 1)
+  }
+  # In classes of its quartiles, also on the cluster-robust route.
+  expect_warning(got <- rt_ame(fits[[4]][[1]]), "jumps at a threshold")
+  expect_equal(got$term, "sexm")
+  expect_equal(got$estimate, unname(stats::coef(fits[[4]][[1]])["sexm"]))
+  skip_if_not_installed("clubSandwich")
+  expect_warning(
+    got <- rt_ame(fits[[4]][[1]], vcov = "CR2", cluster = ~g),
+    "jumps at a threshold"
+  )
+  expect_equal(got$term, "sexm")
+  # One more unit is defined, but past the last break.
+  rt_expect_twin(
+    rt_ame(fits[[1]][[1]], ame_type = "unit"),
+    rt_ame(fits[[1]][[2]], ame_type = "unit"),
+    2
+  )
+})
+
+test_that("a term that cannot be written free of the other rows has no AME", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("broom")
+  d <- rt_data()
+  fits <- list(
+    `rank(age)` = stats::lm(y ~ rank(age) + sex, d),
+    `ave(age, g)` = stats::glm(b ~ ave(age, g) + sex, stats::binomial, d)
+  )
+  for (term in names(fits)) {
+    for (type in c("slope", "unit")) {
+      expect_warning(
+        rows <- rt_ame(fits[[term]], ame_type = type),
+        paste0("the value of `", term, "` depends on the other rows"),
+        fixed = TRUE,
+        class = "spicy_fallback"
+      )
+      expect_equal(nrow(rows), 0L)
+    }
+  }
+  # Nor a matrix, whose columns have one mean.
+  d$m <- cbind(d$age, d$z)
+  expect_warning(
+    rows <- rt_ame(stats::lm(y ~ I(m - mean(m)) + sex, d)),
+    "the value of `I(m - mean(m))` depends on the other rows",
+    fixed = TRUE,
+    class = "spicy_fallback"
+  )
+  expect_equal(nrow(rows), 0L)
+  # A Cox model takes no AME; survreg goes through the frames.
+  skip_if_not_installed("survival")
+  Surv <- survival::Surv
+  expect_warning(
+    rows <- rt_ame(survival::survreg(Surv(time, ev) ~ rank(age) + sex, d)),
+    "`rank(age)` depends on the other rows",
+    fixed = TRUE
+  )
+  expect_equal(nrow(rows), 0L)
+})
+
+test_that("a class that evaluates its terms again gives no AME", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("broom")
+  d <- rt_data()
+  said <- "depends on the other rows of the data"
+  if (requireNamespace("fixest", quietly = TRUE)) {
+    fit <- fixest::feols(y ~ I(age - mean(age)) + sex, d, notes = FALSE)
+    expect_warning(rows <- rt_ame(fit), said, class = "spicy_fallback")
+    expect_equal(nrow(rows), 0L)
+    # Its own functions keep their levels, not the bounds of `bin::`.
+    withr::local_package("fixest")
+    fit <- fixest::feols(y ~ age + i(g, ref = "b") + sex, d, notes = FALSE)
+    rows <- rt_ame(fit)
+    expect_equal(
+      rows$estimate[rows$term %in% c("age", "sexm")],
+      unname(stats::coef(fit)[c("age", "sexm")]),
+      tolerance = 1e-6
+    )
+    expect_gte(nrow(rows), 9L)
+    d$w <- as.integer(d$age / 10)
+    fit <- fixest::feols(y ~ z + bin(w, "bin::2"), d, notes = FALSE)
+    expect_warning(rows <- rt_ame(fit), said, class = "spicy_fallback")
+    expect_equal(nrow(rows), 0L)
+  }
+  if (requireNamespace("plm", quietly = TRUE)) {
+    fit <- plm::plm(
+      y ~ poly(age, 2) + sex,
+      d[setdiff(names(d), "time")],
+      model = "pooling",
+      index = "g"
+    )
+    expect_warning(rows <- rt_ame(fit), said, class = "spicy_fallback")
+    expect_equal(nrow(rows), 0L)
+  }
+  skip_if_not_installed("rms")
+  fit <- rms::ols(y ~ I(age - mean(age)) + sex, d, x = TRUE, y = TRUE)
+  expect_warning(rows <- rt_ame(fit), said, class = "spicy_fallback")
+  expect_equal(nrow(rows), 0L)
+})
+
+test_that("the survival differences of a centered term are those of the twin", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  skip_if_not_installed("broom")
+  d <- rt_data()
+  m <- mean(d$age)
+  Surv <- survival::Surv
+  rows <- function(fit) {
+    withr::local_seed(7)
+    tab <- table_regression(
+      fit,
+      show_columns = c("b", "rmst", "risk_diff"),
+      tau = 2,
+      at_time = 2,
+      boot_n = 4
+    )
+    x <- as.data.frame(broom::tidy(tab))
+    x[x$estimate_type != "B" & !is.na(x$estimate), ]
+  }
+  fits <- list(
+    survival::coxph,
+    survival::survreg
+  )
+  for (f in fits) {
+    # The replicates estimate their own mean, which moves no curve.
+    got <- rows(f(Surv(time, ev) ~ I(age - mean(age)) + sex, d))
+    want <- rows(f(Surv(time, ev) ~ I(age - m) + sex, d))
+    expect_equal(nrow(want), 4L)
+    expect_equal(got$estimate, want$estimate, tolerance = 1e-6)
+    expect_equal(got$std.error, want$std.error, tolerance = 1e-4)
+  }
+  # The mean is that of every row of the data, those outside `subset` too.
+  got <- rows(survival::coxph(
+    Surv(time, ev) ~ I((age - mean(age))^2) + sex,
+    d,
+    subset = z < 1
+  ))
+  want <- rows(survival::coxph(
+    Surv(time, ev) ~ I((age - m)^2) + sex,
+    d,
+    subset = z < 1
+  ))
+  expect_equal(nrow(want), 4L)
+  expect_equal(got$estimate, want$estimate, tolerance = 1e-6)
+  # Neither the variable nor the group of ave() has a difference.
+  d$r <- stats::ave(d$age, d$g)
+  got <- rows(survival::coxph(Surv(time, ev) ~ ave(age, g) + sex, d))
+  want <- rows(survival::coxph(Surv(time, ev) ~ r + sex, d))
+  expect_equal(got$term, c("sexm", "sexm"))
+  expect_equal(
+    got$estimate,
+    want$estimate[want$term == "sexm"],
+    tolerance = 1e-6
+  )
+})
+
+test_that(".freeze_call() writes what a term reads off all the rows", {
+  skip_on_cran()
+  d <- data.frame(x = c(1, 2, 3, 6), g = c("a", "b", "a", "b"))
+  env <- environment()
+  freeze <- function(e) .freeze_call(e, d, env)
+  expect_equal(freeze(quote(I(x - mean(x)))), quote(I(x - 3)))
+  expect_equal(freeze(quote(x / x[1])), quote(x / 1))
+  expect_equal(freeze(quote(log(x))), quote(log(x)))
+  # Without a value, or without a variable of the data, nothing changes.
+  expect_equal(freeze(quote(nowhere(x))), quote(nowhere(x)))
+  expect_equal(freeze(quote(sum(1:3))), quote(sum(1:3)))
+  f <- function(x) x - mean(x)
+  expect_equal(freeze(quote(f(x))), quote(f(x)))
+  expect_equal(
+    eval(freeze(quote(cut(x, 2))), d[1:2, ]),
+    cut(d$x, 2)[1:2]
+  )
+  expect_equal(
+    eval(freeze(quote(cut(x, 2, labels = FALSE))), d[4, ]),
+    2L
+  )
+  expect_equal(freeze(quote(cut(x, c(0, 3, 9)))), quote(cut(x, c(0, 3, 9))))
+  expect_false(.by_row(quote(f(x)), d, env))
+  expect_false(.by_row(quote(cut(x, quantile(x))), d, env))
+  expect_true(.by_row(quote(factor(g)), d, env))
+  expect_true(.by_row(quote(nowhere(x)), d, env))
+  # A matrix is a column too.
+  d$m <- cbind(d$x, -9:-6)
+  expect_true(.by_row(quote(m), d, env))
+  expect_false(.by_row(quote(m[, 1] - mean(m)), d, env))
+  # A vector of the workspace is no column of the data.
+  out <- c(4, 5, 6, 7)
+  expect_true(.by_row(quote(x - out), d, env))
+})
