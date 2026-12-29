@@ -1120,3 +1120,39 @@ test_that("a factor of an interaction alone has one reference row", {
   expect_same_effects(got, cn_effects(cases[[1L]][[1L]](twin)))
 })
 
+test_that("a feols fit has the rows of its lm under every coding", {
+  skip_on_cran()
+  skip_if_not_installed("fixest")
+  skip_if_not_installed("marginaleffects")
+  # The levels 1 and 2 bear the names of the columns of `contr.sum()`. The
+  # coefficients alone: feols() predicts without contrasts set on the data.
+  for (levels in list(c("1", "2", "3"), c("a", "b", "c"))) {
+    d <- cn_data()
+    levels(d$g) <- levels
+    for (coding in list(
+      stats::contr.sum(3),
+      stats::contr.treatment(3, base = 2),
+      stats::contr.SAS(3),
+      stats::contr.SAS(levels)
+    )) {
+      stats::contrasts(d$g) <- coding
+      got <- cn_effects(fixest::feols(y ~ g + age, d), "B")
+      want <- cn_effects(stats::lm(y ~ g + age, d), "B")
+      expect_same_effects(got, want)
+    }
+  }
+  # The coding of the option, by which it predicts.
+  d <- cn_data()
+  d$s <- d$k == 1
+  withr::local_options(contrasts = c("contr.SAS", "contr.poly"))
+  got <- cn_effects(fixest::feols(y ~ g + age, d))
+  expect_equal(got$is_reference, c(FALSE, FALSE, TRUE))
+  expect_same_effects(got, cn_effects(stats::lm(y ~ g + age, d)))
+  got <- cn_effects(
+    fixest::feols(y ~ s + age, d),
+    variable = "s"
+  )
+  want <- cn_effects(stats::lm(y ~ s + age, d), variable = "s")
+  expect_same_effects(got, want)
+})
+

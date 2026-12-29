@@ -1544,8 +1544,8 @@ detect_factor_term_meta <- function(fit) {
 }
 
 # The levels of the categorical terms of a fit, read in the fit, which `d`,
-# the data found for it, may no longer have. A fixest fit, or an lme or gls
-# for a character variable, holds the names of its coefficients only: the
+# the data found for it, may no longer have. A fixest fit, or an lme or gls for
+# a character or a logical variable, holds the names of its coefficients only: the
 # reference is the one level of the data they do not name.
 .levels_held <- function(fit, d) {
   if (inherits(fit, "rms")) {
@@ -1560,7 +1560,15 @@ detect_factor_term_meta <- function(fit) {
   cf <- c(cf, fit[["collin.var"]])
   cf <- unlist(strsplit(cf, "(?<!:):(?!:)", perl = TRUE))
   vars <- rownames(attr(stats::terms(fit), "factors"))
+  codings <- if (inherits(fit, "fixest")) .spicy_codings(fit)
   for (term in setdiff(vars, names(held))) {
+    # The order of the data, when it gives the coefficients their names. The
+    # "g1" of `contr.sum()` is not that of the level "1".
+    cd <- codings[[term]]
+    if (!is.null(cd) && all(paste0(term, cd$suffix) %in% cf)) {
+      held[[term]] <- rownames(cd$matrix)
+      next
+    }
     x <- .term_values(term, d, fit)
     if (!is.factor(x) && !is.character(x) && !is.logical(x)) {
       next
@@ -1568,7 +1576,15 @@ detect_factor_term_meta <- function(fit) {
     lv <- setdiff(as.character(x), NA)
     named <- lv[order(match(paste0(term, lv), cf), na.last = NA)]
     if (length(named) > 0L && length(lv) - length(named) < 2L) {
-      held[[term]] <- union(setdiff(lv, named), named)
+      ref <- setdiff(lv, named)
+      # `contr.SAS()` takes the last level.
+      last <- .spicy_contrast_matrix(cd$name, lv)
+      last <- if (!is.null(last)) .coding_levels(last)$reference
+      held[[term]] <- if (identical(last, length(lv))) {
+        c(named, ref)
+      } else {
+        c(ref, named)
+      }
     }
   }
   held
