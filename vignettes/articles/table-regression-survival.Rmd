@@ -406,6 +406,18 @@ exponential, lognormal, loglogistic); for an identity-scale
 distribution (`dist = "gaussian"`) the request is skipped with a
 warning, since the coefficients already act on the time scale.
 
+A time ratio says by how much time is multiplied. The average marginal
+effect says how many days that makes, on the **median survival time**
+predicted for each patient:
+
+```{r survreg-ame, eval = have_survival && requireNamespace("marginaleffects", quietly = TRUE)}
+table_regression(sr, show_columns = c("b", "ame", "ame_ci", "ame_p"))
+```
+
+The note names the quantity. The median depends on the scale parameter of
+the Weibull as well as on the coefficients, and the standard errors count
+the uncertainty of both.
+
 The RMST and risk-difference columns work here exactly as for the Cox
 model (same tokens, same `tau` / `at_time`, same bootstrap), with one
 advantage: the AFT curves are closed-form, so the standardized

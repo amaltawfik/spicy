@@ -162,7 +162,8 @@ How to read the columns:
   outcome. `survival::coxph` refuses AME, because the hazard scale has
   no marginal-probability effect. It provides covariate-adjusted
   `rmst` and `risk_diff` columns instead, as do `rms::cph`,
-  `survey::svycoxph` and `flexsurvreg`. `survreg` has both.
+  `survey::svycoxph` and `flexsurvreg`. `survreg` has both, with its AME on
+  the median survival time.
   `yes (draws)` means the effect is computed per posterior draw and
   summarized as a posterior median with MAD SD and credible interval.
   Under every entry, the AME of a continuous predictor is the average
