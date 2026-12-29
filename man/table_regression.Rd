@@ -2114,12 +2114,13 @@ levels, and the AME and the survival differences take that reference.
 Under a sum-to-zero coding (\code{contr.sum()}), each coefficient compares a
 level with the mean of the levels and takes the row of that level. The AME
 and the survival differences share these rows and stay against the first
-level. The note says so and names the level without a coefficient. \code{keep}, \code{drop} and the \code{term} of \code{tidy()} go by the
-name of the coefficient, \code{g1}.
+level. The note says so and names the level without a coefficient. \code{keep},
+\code{drop} and the \code{term} of \code{tidy()} go by the name of the coefficient, \code{g1}.
 Otherwise (\code{contr.helmert()}) each coefficient is a contrast on a row of its
-own, and the AME and the survival differences are on the rows of the levels,
-against the first one. So are those of a factor that
-its term recodes (\code{interaction(g, h)}), in a block of the factor.
+own, which the note says with the name of the coding. The AME and the
+survival differences are on the rows of the levels, against the first one.
+So are those of a factor that its term recodes (\code{interaction(g, h)}), in a
+block of the factor.
 }
 
 \section{Title and note}{

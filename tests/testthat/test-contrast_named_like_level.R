@@ -359,6 +359,123 @@ test_that("the outcomes and the components of a sum-to-zero coding", {
   }
 })
 
+test_that("the note says the rows of the other codings are contrasts", {
+  skip_on_cran()
+  d <- cn_data()
+  levels(d$g) <- c("a", "b", "c")
+  d$h <- factor(rep(c("x", "y", "z"), length.out = nrow(d)))
+  own <- matrix(c(1, -1, 0, 1, 1, -2), 3)
+  note <- function(...) {
+    gsub("\u00A0", " ", attr(table_regression(...), "note"))
+  }
+  is <- ": each row is a contrast of the coding set on this factor"
+  helmert <- paste0("g", is, " (contr.helmert).")
+  set <- function(coding) {
+    stats::contrasts(d$g) <- coding
+    d
+  }
+  # By name, by a matrix set on the data, by `C()`; a matrix of the user has
+  # no name.
+  fits <- list(
+    lm = function(...) stats::lm(y ~ g + age, ...),
+    glm = function(...) stats::glm(b ~ g + age, stats::binomial, ...),
+    lme4 = function(...) lme4::lmer(y ~ g + age + (1 | id), ...)
+  )
+  for (pkg in names(fits)) {
+    if (pkg == "lme4" && !requireNamespace(pkg, quietly = TRUE)) {
+      next
+    }
+    fit <- function(...) suppressMessages(fits[[pkg]](...))
+    says <- function(x, text) {
+      expect_match(note(x), text, fixed = TRUE, info = pkg)
+    }
+    says(fit(data = d, contrasts = list(g = "contr.helmert")), helmert)
+    says(fit(data = set(stats::contr.helmert(3))), helmert)
+    says(fit(data = set(own)), paste0("g", is, "."))
+    # Neither a reference, nor the mean, nor a trend.
+    for (coding in list(
+      "contr.treatment",
+      stats::contr.treatment(3, base = 2),
+      "contr.sum",
+      "contr.poly"
+    )) {
+      expect_no_match(note(fit(data = set(coding))), is, fixed = TRUE)
+    }
+    says(fit(data = set("contr.poly")), "Ordered factor g: polynomial trends")
+  }
+  for (term in c("C(g, contr.helmert)", 'C(g, "contr.helmert")')) {
+    fit <- stats::lm(stats::reformulate(c(term, "age"), "y"), d)
+    expect_match(
+      note(fit),
+      paste0(term, is, " (contr.helmert)."),
+      fixed = TRUE
+    )
+  }
+  # Two factors of one coding share a sentence, one of another has its own.
+  both <- list(g = "contr.helmert", h = "contr.helmert")
+  two <- stats::lm(y ~ g + h + age, d, contrasts = both)
+  many <- ": each row is a contrast of the coding set on its factor"
+  expect_match(
+    note(two, labels = c(g = "Group")),
+    paste0("Group, h", many, " (contr.helmert)."),
+    fixed = TRUE
+  )
+  mixed <- stats::lm(y ~ g + h, set(own), contrasts = both["h"])
+  expect_match(
+    note(mixed),
+    paste0("g", is, ". h", is, " (contr.helmert)."),
+    fixed = TRUE
+  )
+  unnamed <- set(own)
+  stats::contrasts(unnamed$h) <- own
+  expect_match(
+    note(stats::lm(y ~ g + h, unnamed)),
+    paste0("g, h", many, "."),
+    fixed = TRUE
+  )
+  # By model when another codes the factor otherwise, and only for the rows
+  # shown.
+  one <- stats::lm(y ~ g + age, d, contrasts = both["g"])
+  expect_match(
+    note(list(stats::lm(y ~ g, d), one)),
+    paste0("Model 2: ", helmert),
+    fixed = TRUE
+  )
+  expect_no_match(note(one, drop = "^g"), is, fixed = TRUE)
+  crossed <- stats::lm(y ~ g * age, d, contrasts = both["g"])
+  expect_match(note(crossed, keep = ":"), helmert, fixed = TRUE)
+  withr::local_options(spicy.language = "fr")
+  row <- " : chaque ligne est un contraste du codage pos\u00E9 sur "
+  expect_match(
+    note(one),
+    paste0("g", row, "ce facteur (contr.helmert)."),
+    fixed = TRUE
+  )
+  expect_match(
+    note(stats::lm(y ~ g, set(own))),
+    paste0("g", row, "ce facteur."),
+    fixed = TRUE
+  )
+  expect_match(
+    note(two),
+    paste0("g, h", row, "son facteur (contr.helmert)."),
+    fixed = TRUE
+  )
+})
+
+test_that("a factor with one coefficient per level has no coding to note", {
+  skip_on_cran()
+  d <- cn_data()
+  levels(d$g) <- c("a", "b", "c")
+  for (coding in c("contr.sum", "contr.helmert")) {
+    withr::local_options(contrasts = c(coding, "contr.poly"))
+    for (f in c(y ~ 0 + g, y ~ age:g)) {
+      x <- table_regression(stats::lm(f, d))
+      expect_no_match(attr(x, "note"), "each row", info = deparse1(f))
+    }
+  }
+})
+
 test_that("the reference row of the AME stands with their levels", {
   skip_on_cran()
   skip_if_not_installed("marginaleffects")

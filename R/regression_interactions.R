@@ -186,7 +186,7 @@
 #   term  = the term label ("hp:am"),
 #   pos   = the rank of the column by the levels it crosses,
 #   parts = one entry per variable: list(var, kind ("numeric", "factor"
-#           or "matrix"), summed (a factor under a sum-to-zero coding),
+#           or "matrix"), coded (a factor under its contrasts),
 #           suffix (the column name model.matrix() appends,
 #           "" for a numeric vector), level (the level of a factor column,
 #           the suffix itself under a coding without one level per
@@ -278,7 +278,7 @@
             list(
               var = vars[[k]],
               kind = cols[[k]]$kind,
-              summed = isTRUE(cols[[k]]$summed)
+              coded = isTRUE(cols[[k]]$coded)
             ),
             lapply(cols[[k]][c("suffix", "level", "key")], `[[`, grid[j, k])
           )
@@ -434,7 +434,7 @@
       key = paste0(v, cd$suffix),
       index = cd$pos,
       n = max(length(cd$suffix), cd$pos),
-      summed = !is.na(cd$left_out)
+      coded = TRUE
     ))
   }
   if (is.matrix(col) && ncol(col) >= 2L) {

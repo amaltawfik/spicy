@@ -1138,9 +1138,10 @@
 #' level. The note says so and names the level without a coefficient. `keep`,
 #' `drop` and the `term` of `tidy()` go by the name of the coefficient, `g1`.
 #' Otherwise (`contr.helmert()`) each coefficient is a contrast on a row of its
-#' own, and the AME and the survival differences are on the rows of the levels,
-#' against the first one. So are those of a factor that
-#' its term recodes (`interaction(g, h)`), in a block of the factor.
+#' own, which the note says with the name of the coding. The AME and the
+#' survival differences are on the rows of the levels, against the first one.
+#' So are those of a factor that its term recodes (`interaction(g, h)`), in a
+#' block of the factor.
 #'
 #' # Title and note
 #'
@@ -5153,7 +5154,7 @@ table_regression <- function(
     re_columns = re_columns_val,
     re_test = re_test_val,
     displayed_parent_vars = displayed_parent_vars,
-    summed = .reg_sum_coded(frames, aligned),
+    coded = .reg_coded_factors(aligned),
     decimal_mark = decimal_mark,
     model_labels = named_model_labels,
     note_add = note_add,

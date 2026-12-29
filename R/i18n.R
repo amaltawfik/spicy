@@ -482,6 +482,13 @@
   # The level the AME of such a factor are against: the header of the
   # columns ("AME", "dRMST and dRisk"), the factor or factors, the levels.
   note_sum_coding_reference = "%s of %s: against %s.",
+  # A factor under another coding of contrasts, `contr.helmert()` or a matrix
+  # of the user: the name of the factor, or of several (joined), then that of
+  # the coding when it has one, code, as the fit keeps it.
+  note_contrasts_one = "%s: each row is a contrast of the coding set on this factor.",
+  note_contrasts_one_named = "%s: each row is a contrast of the coding set on this factor (%s).",
+  note_contrasts_many = "%s: each row is a contrast of the coding set on its factor.",
+  note_contrasts_many_named = "%s: each row is a contrast of the coding set on its factor (%s).",
   note_poly_degree_linear = "linear",
   note_poly_degree_quadratic = "quadratic",
   note_poly_degree_cubic = "cubic",

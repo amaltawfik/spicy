@@ -1191,6 +1191,8 @@ detect_factor_term_meta <- function(fit) {
 #     name of a contrast (the first column of `contr.helmert(3)`, "1", for the
 #     levels "0", "1", "2"), the whole name of the coefficient, "g1";
 #   * `pos`: the rank of the level, or of the contrast;
+#   * `name`: the name of the coding, NA for a matrix, `contr.helmert()`
+#     excepted;
 #   * `matrix`: the contrast matrix, its rows named by the levels.
 # A factor with a coefficient per level (no intercept) is left out.
 .spicy_factor_codings <- function(xlevels, specs, cf_names) {
@@ -1221,10 +1223,22 @@ detect_factor_term_meta <- function(fit) {
         suffix
       },
       pos = if (is.null(is)) seq_along(suffix) else is$level,
+      name = .contrast_coding_name(specs[[var]], m),
       matrix = m
     )
   }
   out
+}
+
+# The name a contrast specification is given by, or that of the matrix `m`
+# of `contr.helmert()`, which `C(g, contr.helmert)` leaves; else NA.
+.contrast_coding_name <- function(spec, m) {
+  if (is.character(spec)) {
+    return(spec)
+  }
+  helmert <- stats::contr.helmert(nrow(m))
+  same <- isTRUE(all.equal(m, helmert, check.attributes = FALSE))
+  if (same) "contr.helmert" else NA_character_
 }
 
 # The codings of the factors of a fit (`.spicy_factor_codings()`), or of
@@ -1245,14 +1259,38 @@ detect_factor_term_meta <- function(fit) {
   .spicy_factor_codings(xlevels, specs, cf_names)
 }
 
-# The factors of a fit under a sum-to-zero coding, those of its components
-# included: by variable, the level without a coefficient.
-.sum_left_out <- function(fit) {
+# The codings of the factors of a fit or of a screen, those of the
+# components of a model included.
+.reg_fit_codings <- function(fit) {
   codings <- lapply(.screen_fits(fit), function(f) {
     tryCatch(.spicy_codings(f, .reg_fit_levels(f)), error = function(e) NULL)
   })
-  out <- unlist(lapply(unlist(codings, recursive = FALSE), `[[`, "left_out"))
-  out[!is.na(out) & !duplicated(names(out))]
+  out <- unlist(codings, recursive = FALSE)
+  out[!duplicated(names(out))]
+}
+
+# The factors of a fit under a sum-to-zero coding: by variable, the level
+# without a coefficient.
+.sum_left_out <- function(fit) {
+  out <- unlist(lapply(.reg_fit_codings(fit), `[[`, "left_out"))
+  out[!is.na(out)]
+}
+
+# Those whose coefficients are contrasts, polynomials excepted: by variable,
+# the name of the coding, or NA.
+.contrast_coding_names <- function(fit) {
+  unlist(lapply(
+    Filter(
+      function(cd) {
+        is.na(cd$reference) &&
+          is.na(cd$left_out) &&
+          !all(.is_poly_suffix(cd$suffix))
+      },
+      .reg_fit_codings(fit)
+    ),
+    `[[`,
+    "name"
+  ))
 }
 
 # The fits of a screen of univariable models or of outcomes, unnamed, or the
