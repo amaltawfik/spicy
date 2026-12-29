@@ -823,6 +823,69 @@ for (id in names(.CLASS_FIXTURES)) {
   })
 }
 
+# ---- The probe of the step --------------------------------------------------
+
+# .ame_step_for() reads predictions of its own (.ame_moved_predictions()).
+# In every class, their mean slope over the step of marginaleffects is the
+# AME avg_slopes() gives: same scale, same weights, same categories.
+for (id in names(.CLASS_FIXTURES)) {
+  local({
+    id <- id
+    if (ag_expect(id) == "refused") {
+      return()
+    }
+    test_that(paste0("the step of the AME is checked on its scale: ", id), {
+      skip_if_no_ame_guard()
+      fit <- .class_fixture(id)
+      if (inherits(fit, "gam")) {
+        fit <- marginaleffects::set_modeldata(fit, .class_fixture_data())
+      }
+      moved <- .ame_moved_predictions
+      stack <- .ame_stack
+      now <- NULL
+      probed <- list()
+      compared <- 0L
+      local_mocked_bindings(
+        # Every number is checked.
+        .ame_irregular = function(fit, vars) vars,
+        .ame_moved_predictions = function(model, data, v, dots) {
+          now <<- v
+          moved(model, data, v, dots)
+        },
+        .ame_step_for = function(at, x, w = NULL, gap = NULL, step = NULL) {
+          expect_false(is.null(step), label = paste(id, now, "step"))
+          w <- w %||% rep(1, length(x))
+          rows <- which(is.finite(x) & w > 0)
+          s <- (at(step / 2, rows) - at(-step / 2, rows)) / step
+          probed[[now]] <<- colSums(s * w[rows]) / sum(w[rows])
+          list(step = step, reduced = FALSE)
+        },
+        .ame_stack = function(tab, parts) {
+          for (v in names(probed)) {
+            row <- tab[tab$term == v, ]
+            own <- probed[[v]]
+            if (length(own) > 1L) {
+              expect_setequal(names(own), as.character(row$group))
+              own <- own[as.character(row$group)]
+            }
+            expect_equal(
+              unname(own),
+              row$estimate,
+              tolerance = 1e-6,
+              label = paste(id, v)
+            )
+            compared <<- compared + 1L
+          }
+          probed <<- list()
+          stack(tab, parts)
+        }
+      )
+      ag_run(fit)
+      expect_gt(compared, 0L, label = id)
+    })
+  })
+}
+
 # ---- The refusals of a class that otherwise has the AME ---------------------
 
 test_that("a glmmTMB fit estimated by REML refuses the AME with its reason", {

@@ -120,7 +120,8 @@
 # `at(delta, rows)`: the predictions of the rows `rows` with the predictor
 # moved by `delta` from its observed values, a column per outcome category,
 # on the scale of the AME. `x`: the observed values; `w`: the weights the
-# AME is averaged with.
+# AME is averaged with; `step`: the default step, when it is not 1e-4 times
+# the range of these values (.ame_engine_step()).
 #
 # A step e is good when every row has its prediction on both sides, and
 # when the slopes of the rows at e and at e / 10 agree: the mean of their
@@ -143,7 +144,7 @@
 .AME_ROUNDING <- 4
 .AME_LAST_STEP <- 1e-9
 
-.ame_step_for <- function(at, x, w = NULL, gap = NULL) {
+.ame_step_for <- function(at, x, w = NULL, gap = NULL, step = NULL) {
   w <- w %||% rep(1, length(x))
   rows <- which(is.finite(x) & w > 0)
   gone_at <- function(delta, rows) {
@@ -194,9 +195,7 @@
       rounding = .AME_ROUNDING * .Machine$double.eps * colSums(wr * size) / e
     )
   }
-  e <- 1e-4 * diff(range(x[rows]))
-  e <- if (e == 0) 1e-4 else e
-  default <- e
+  e <- default <- step %||% .ame_default_step(x[rows])
   now <- slopes_at(e)
   if (length(now$gone) > 0L) {
     out <- gone_at(0, now$gone)
@@ -230,6 +229,23 @@
       return(refuse("unsettled"))
     }
   }
+}
+
+# The step of marginaleffects over the values `x`.
+.ame_default_step <- function(x) {
+  h <- 1e-4 * diff(range(x, finite = TRUE))
+  if (h == 0) 1e-4 else h
+}
+
+# The step marginaleffects takes for `v`: over the data it holds as those of
+# the model, which are not always the rows the AME is averaged over. NULL
+# when it finds none.
+.ame_engine_step <- function(model, v) {
+  x <- tryCatch(
+    suppressWarnings(marginaleffects::get_modeldata(model))[[v]],
+    error = function(e) NULL
+  )
+  if (is.numeric(x) && any(is.finite(x))) .ame_default_step(as.numeric(x))
 }
 
 # `at()` of .ame_step_for() for a fit marginaleffects predicts: the
@@ -327,13 +343,46 @@
         .ame_moved_predictions(model, data, v, dots),
         x,
         if (is.numeric(w) && length(w) == length(x)) w,
-        gap = if (!is.null(gap)) gap(x)
+        gap = if (!is.null(gap)) gap(x),
+        step = .ame_engine_step(model, v)
       ),
-      # A check that fails leaves the AME as it is, as that of a jump does.
-      error = function(e) list(reduced = FALSE)
+      # The AME is computed all the same, and the user knows.
+      error = function(e) {
+        .warn_ame_unchecked(v, e, !is.null(gap))
+        list(reduced = FALSE)
+      }
     )
   })
   Filter(function(f) !is.null(f$reason) || f$reduced, found)
+}
+
+.warn_ame_unchecked <- function(v, e, moved) {
+  spicy_warn(
+    c(
+      sprintf(
+        if (moved) {
+          "The increase of `%s` could not be checked for its AME."
+        } else {
+          "The step of the AME of `%s` could not be checked."
+        },
+        v
+      ),
+      "x" = paste("Reason:", gsub("\\s+", " ", conditionMessage(e))),
+      "i" = if (moved) {
+        paste0(
+          "Its AME leaves out the observations without a prediction after ",
+          "the increase, if there are any."
+        )
+      } else {
+        paste0(
+          "Its AME is computed with the default step, 1e-4 times the range ",
+          "of the predictor, which may not suit its transformation."
+        )
+      }
+    ),
+    class = "spicy_caveat",
+    spicy_key = paste("ame_unchecked", v)
+  )
 }
 
 # The part of the AME table of each predictor of `found`

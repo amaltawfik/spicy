@@ -628,14 +628,13 @@ test_that("a predict() method that stops on a missing term is asked by row", {
   )
   expect_equal(asked(), whole)
   expect_gt(stops, 0)
-  # An error of its own reaches the caller, which keeps the default step.
+  # An error of its own reaches the caller.
   local_mocked_bindings(
     get_predict = function(...) stop("no prediction"),
     .package = "marginaleffects"
   )
   at <- .ame_moved_predictions(fits$log, d, "inc")
   expect_error(at(0, 1:3), "no prediction")
-  expect_length(.ame_find_steps("inc", fits$log, d, list()), 0L)
 })
 
 test_that("the draws of a Bayesian slope are those of its step (Stan)", {
@@ -678,4 +677,65 @@ test_that("the draws of a Bayesian slope are those of its step (Stan)", {
     "just beside 40 of its 200 observed values",
     edge_note
   )
+})
+
+test_that("a check that fails is said, and the AME computed all the same", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("mice")
+  d <- slope_data()
+  fit <- glm(yb ~ log(age) + z, family = binomial, data = d)
+  me <- marginaleffects::avg_slopes(fit, variables = "age")
+  local_mocked_bindings(
+    .ame_moved_predictions = function(...) {
+      function(delta, rows) stop("no prediction\nof this model")
+    }
+  )
+  said <- capture_warnings(res <- slope_tab(fit))
+  expect_length(said, 1L)
+  expect_match(said, "The step of the AME of `age` could not be checked.")
+  expect_match(said, "Reason: no prediction of this model")
+  expect_match(said, "default step, 1e-4 times the range")
+  expect_equal(
+    slope_row(res, "log(age)")$estimate,
+    me$estimate,
+    tolerance = 1e-12
+  )
+  expect_warning(
+    slope_tab(fit, ame_type = "unit"),
+    "increase of `age` could not be checked",
+    class = "spicy_caveat"
+  )
+  # Once for imputed data.
+  fits <- lapply(1:3, function(k) {
+    glm(yb ~ log(age), family = binomial, data = slope_data(seed = k))
+  })
+  said <- capture_warnings(slope_tab(mice::as.mira(fits)))
+  expect_length(grep("could not be checked", said), 1L)
+})
+
+test_that("the step checked is the one marginaleffects takes", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  d <- slope_data()
+  fit <- lm(yi ~ log(inc) + z, data = d)
+  # Over these rows alone a step of 0.01 would do. That of the model, 50,
+  # loses those below 25.
+  some <- d
+  some$inc <- stats::runif(nrow(d), 20, 100)
+  tab <- .spicy_avg_ame(fit, newdata = some)
+  expect_equal(
+    tab$estimate[tab$term == "inc"],
+    stats::coef(fit)[["log(inc)"]] * mean(1 / some$inc),
+    tolerance = 1e-6
+  )
+  expect_equal(.ame_engine_step(fit, "inc"), 1e-4 * diff(range(d$inc)))
+  # The data attached to the fit come first.
+  expect_equal(
+    .ame_engine_step(marginaleffects::set_modeldata(fit, some), "inc"),
+    1e-4 * diff(range(some$inc))
+  )
+  expect_null(.ame_engine_step(fit, "absent"))
+  expect_null(.ame_engine_step(list(), "inc"))
+  expect_identical(.ame_default_step(c(3, NA, 3)), 1e-4)
 })
