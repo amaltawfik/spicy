@@ -613,6 +613,80 @@ as_regression_frame.Glm <- function(
 }
 
 
+# The coding of the factors of an rms fit, by variable, with the option in
+# force at the fit in the attribute "option". rms names a coefficient by a
+# level ("g=1") and predicts as under `contr.treatment` whatever the coding
+# (rms 8.3.0): a sum-coded factor with the levels 0, 1, 2 is fitted, its
+# columns g1 and g2 taken for these levels. The fit keeps no contrasts; its
+# coding is the one whose design gives its linear predictors back. NULL when
+# none does, or without a model frame.
+.rms_contrast_specs <- function(fit) {
+  D <- fit$Design
+  mf <- if (any(D$assume %in% "category")) .rms_model_frame(fit)
+  lp <- as.numeric(stats::na.omit(fit$linear.predictors))
+  if (!is.data.frame(mf) || length(lp) != nrow(mf)) {
+    return(NULL)
+  }
+  off <- stats::model.offset(mf) %||% 0
+  b <- stats::coef(fit)
+  b <- b[seq(to = length(b), length.out = length(D$mmcolnames))]
+  now <- getOption("contrasts")
+  for (coding in unique(c(
+    "contr.treatment",
+    now[[1L]],
+    "contr.sum",
+    "contr.helmert"
+  ))) {
+    old <- options(contrasts = c(coding, now[[2L]]))
+    X <- tryCatch(
+      stats::model.matrix(stats::terms(fit), mf),
+      error = function(e) NULL,
+      finally = options(old)
+    )
+    cols <- D$mmcolnames
+    if (!all(cols %in% colnames(X))) {
+      cols <- attr(cols, "alt")
+    }
+    if (is.null(cols) || !all(cols %in% colnames(X))) {
+      next
+    }
+    gap <- lp - drop(X[, cols, drop = FALSE] %*% b)
+    # Up to a constant: the intercepts, or the mean a cph takes off.
+    same <- vapply(
+      list(gap, gap - off),
+      function(g) diff(range(g)) <= 1e-7 * (1 + max(abs(lp))),
+      logical(1)
+    )
+    if (any(same)) {
+      return(structure(attr(X, "contrasts"), option = coding))
+    }
+  }
+  NULL
+}
+
+# The factors of an rms fit whose coefficients are contrasts named like
+# levels (`.spicy_misnamed_contrasts()`).
+.rms_misnamed_contrasts <- function(fit) {
+  specs <- .rms_contrast_specs(fit)
+  if (length(specs) == 0L) {
+    return(list())
+  }
+  # rms names `catg(k)` by its variable.
+  names(specs) <- vapply(
+    names(specs),
+    function(v) all.vars(str2lang(v))[1L],
+    character(1)
+  )
+  xlevels <- lapply(names(specs), function(v) .rms_factor_levels(fit, v))
+  names(xlevels) <- names(specs)
+  .spicy_misnamed_contrasts(
+    xlevels,
+    specs,
+    .rms_row_terms(names(stats::coef(fit)))
+  )
+}
+
+
 # Synthesize reference rows for factor predictors. For each factor
 # variable that appears in factor_meta, find its reference level (the
 # one not represented in coefs) and add a row: FALSE for a logical `lgl`.
@@ -622,7 +696,10 @@ as_regression_frame.Glm <- function(
     `[[`,
     "factor_term"
   )))
-  factor_terms_present <- factor_terms_present[!is.na(factor_terms_present)]
+  factor_terms_present <- setdiff(
+    factor_terms_present[!is.na(factor_terms_present)],
+    names(.rms_misnamed_contrasts(fit))
+  )
   if (length(factor_terms_present) == 0L) {
     return(.empty_coefs_frame())
   }
@@ -1246,6 +1323,11 @@ as_regression_frame.Glm <- function(
 # basis than the fit's. The twin's terms get the predvars stats would
 # have written, each rcs() call given its fitted knots.
 .rms_as_glm <- function(fit) {
+  # glm() keeps the coding of its factors, Glm() does not.
+  specs <- .rms_contrast_specs(fit)
+  if (length(specs) > 0L) {
+    fit$contrasts <- specs
+  }
   class(fit) <- setdiff(class(fit), c("Glm", "rms"))
   tt <- fit$terms
   parms <- fit$Design$parms

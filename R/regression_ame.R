@@ -2687,6 +2687,17 @@ extract_ame_glm <- function(
   ) {
     return(NULL)
   }
+  # predict() of an rms fit codes every factor by `contr.treatment`.
+  coded <- if (inherits(model, "rms")) .rms_misnamed_contrasts(model)
+  if (length(coded) > 0L) {
+    return(structure(
+      sprintf(
+        "its `predict()` codes %s by `contr.treatment`, and the model was fitted with other contrasts.",
+        paste0("`", names(coded), "`", collapse = ", ")
+      ),
+      hint = "Fit the model again under `options(contrasts = c(\"contr.treatment\", \"contr.poly\"))`."
+    ))
+  }
   if (isTRUE(attr(data, "spicy_from_frame"))) {
     return(structure(
       paste0(
@@ -3497,8 +3508,10 @@ extract_ame_glm <- function(
     fit <- .bayes_on_own_data(fit)
     why <- .freeze_refusal(frozen, fit, .ame_model_data(fit))
     if (!is.null(why)) {
+      # nocov start -- a Stan fit, which the coverage job does not run
       .warn_ame_data_check(fit, why)
       return(NULL)
+      # nocov end
     }
     ame_table <- .compute_bayes_ame_table(
       fit,

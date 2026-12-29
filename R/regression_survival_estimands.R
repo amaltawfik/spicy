@@ -1615,11 +1615,9 @@
       control = quote(survival::coxph.control(iter.max = 0))
     )
   ))
-  # rms codes a factor against its first level whatever the option, and the
-  # coefficients of the fit go by that coding.
-  old <- options(
-    contrasts = c("contr.treatment", getOption("contrasts")[[2L]])
-  )
+  # The coefficients go by the coding of the fit, not by today's option.
+  coding <- attr(.rms_contrast_specs(fit), "option") %||% "contr.treatment"
+  old <- options(contrasts = c(coding, getOption("contrasts")[[2L]]))
   twin <- tryCatch(
     suppressWarnings(eval(cl, env)),
     error = function(e) .estimand_abort_frame(fit, e),

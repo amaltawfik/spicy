@@ -753,7 +753,9 @@ build_reference_rows <- function(
     # per-level contrast against `levels()[1]`, and the reader needs
     # to see which level is the baseline. Emit a synthetic reference
     # row anchored on `levels()[1]` in that case.
-    is_poly_with_ame <- identical(ft$contrast_type, "polynomial") &&
+    # The same for contrasts named like levels ("contrast").
+    is_poly_with_ame <- ft$contrast_type %in%
+      c("polynomial", "contrast") &&
       isTRUE(ame_requested)
     if (!is_treatment_dropped && !is_poly_with_ame) {
       next
@@ -842,7 +844,9 @@ detect_factor_terms <- function(fit) {
     return(list())
   }
   cf_names <- .spicy_column_names(fit, .spicy_fixed_coef_names(fit), xlevels)
-  indicator <- .spicy_indicator_codings(xlevels, .spicy_contrast_specs(fit))
+  specs <- .spicy_contrast_specs(fit)
+  indicator <- .spicy_indicator_codings(xlevels, specs)
+  misnamed <- .spicy_misnamed_contrasts(xlevels, specs, cf_names)
 
   out <- list()
   for (var in names(xlevels)) {
@@ -868,6 +872,19 @@ detect_factor_terms <- function(fit) {
         reference_level = ind$reference,
         reference_dropped = TRUE,
         contrast_type = "treatment",
+        levels = lvls,
+        poly_suffixes = character(0)
+      )
+      next
+    }
+    # The columns of a sum or Helmert coding bear the numbers 1, 2, ...,
+    # which are levels of a factor coded 0, 1, 2: no reference there.
+    if (var %in% names(misnamed)) {
+      out[[length(out) + 1L]] <- list(
+        factor_term = var,
+        reference_level = NA_character_,
+        reference_dropped = FALSE,
+        contrast_type = "contrast",
         levels = lvls,
         poly_suffixes = character(0)
       )
@@ -1089,6 +1106,10 @@ detect_factor_term_meta <- function(fit) {
       error = function(e) NULL
     )
   }
+  # Under the names of `.spicy_get_xlevels()`, `my f` with its backticks.
+  if (length(specs) > 0L && !is.null(names(specs))) {
+    names(specs) <- .reg_tick_as_terms(names(specs), fit)
+  }
   specs
 }
 
@@ -1156,6 +1177,126 @@ detect_factor_term_meta <- function(fit) {
     )
   }
   out
+}
+
+# The factors whose coefficients are named like levels they do not
+# measure: `z1` is the first column of `contr.sum(3)`, and also the level
+# "1" of a factor with the levels "0", "1", "2". A coefficient measures its
+# level when its row of the inverse of the coding is that level minus the
+# first one, whatever the columns (`contr.treatment(3) - 1 / 3`). Per
+# variable: `suffix`, the names of the columns; `coding`, the function that
+# gives them, or NA. A fit without an intercept has a coefficient per level.
+.spicy_misnamed_contrasts <- function(xlevels, specs, cf_names) {
+  out <- list()
+  indicator <- .spicy_indicator_codings(xlevels, specs)
+  for (var in setdiff(
+    intersect(names(specs), names(xlevels)),
+    names(indicator)
+  )) {
+    lvls <- xlevels[[var]]
+    m <- .spicy_contrast_matrix(specs[[var]], lvls, default = FALSE)
+    if (!is.matrix(m) || nrow(m) != length(lvls)) {
+      next
+    }
+    suffix <- colnames(m) %||% as.character(seq_len(ncol(m)))
+    at <- match(suffix, lvls)
+    if (
+      all(is.na(at)) ||
+        !all(paste0(var, suffix) %in% cf_names) ||
+        any(paste0(var, setdiff(lvls, suffix)) %in% cf_names)
+    ) {
+      next
+    }
+    is_level <- tryCatch(
+      {
+        measured <- solve(cbind(1, m))[-1L, , drop = FALSE]
+        of_level <- diag(length(lvls))[at, , drop = FALSE]
+        of_level[, 1L] <- of_level[, 1L] - 1
+        isTRUE(all.equal(measured, of_level, check.attributes = FALSE))
+      },
+      # nocov start -- the coding of an estimated factor has an inverse
+      error = function(e) FALSE
+      # nocov end
+    )
+    if (!is_level) {
+      spec <- specs[[var]]
+      out[[var]] <- list(
+        suffix = suffix,
+        coding = if (is.character(spec)) spec else NA_character_
+      )
+    }
+  }
+  out
+}
+
+# Contrasts named like levels (`.spicy_misnamed_contrasts()`): their rows
+# keep the name of the coefficient, and the warning says what they measure.
+.warn_misnamed_contrasts <- function(fit, show_columns = character(0)) {
+  found <- tryCatch(
+    if (inherits(fit, "rms")) {
+      .rms_misnamed_contrasts(fit)
+    } else {
+      xlevels <- .spicy_get_xlevels(fit)
+      .spicy_misnamed_contrasts(
+        xlevels,
+        .spicy_contrast_specs(fit),
+        .spicy_column_names(fit, .spicy_fixed_coef_names(fit), xlevels)
+      )
+    },
+    error = function(e) NULL
+  )
+  tick <- function(x) paste0("`", x, "`")
+  others <- c(
+    if (any(.AME_COLUMN_TOKENS %in% show_columns)) "AME",
+    if (any(.ESTIMAND_TOKENS %in% show_columns)) "survival differences"
+  )
+  for (var in names(found)) {
+    f <- found[[var]]
+    row <- tick(f$suffix)
+    name <- tick(gsub("`", "", var, fixed = TRUE))
+    spicy_warn(
+      c(
+        paste0(
+          "The coefficients of ",
+          name,
+          " are contrasts",
+          if (!is.na(f$coding)) paste0(" of `", f$coding, "`"),
+          ", and their names are also levels of ",
+          name,
+          "."
+        ),
+        "i" = if (identical(f$coding, "contr.sum")) {
+          paste0(
+            "The row ",
+            row[[1L]],
+            " is the first level against the mean of the levels",
+            if (length(row) > 1L) {
+              paste0(", the row ", row[[2L]], " the second level")
+            },
+            if (length(row) > 2L) ", and so on",
+            "."
+          )
+        } else {
+          paste0(
+            "The row ",
+            row[[1L]],
+            " is the first column of the contrast matrix, not the level ",
+            row[[1L]],
+            "."
+          )
+        },
+        "i" = if (length(others) > 0L) {
+          sprintf(
+            "The %s compare the levels themselves with the first level.",
+            paste(others, collapse = " and the ")
+          )
+        },
+        "i" = "For the difference of each level with the first one, fit the model with `contr.treatment`."
+      ),
+      class = "spicy_caveat"
+    )
+  }
+  invisible(NULL)
 }
 
 
