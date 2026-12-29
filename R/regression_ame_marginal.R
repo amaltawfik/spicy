@@ -439,9 +439,12 @@
 }
 
 .ame_re_parts_tmb <- function(fit, vc = NULL) {
-  # Without the aliased coefficients, which the fit does not hold.
+  # The coefficients the fit estimates: neither an aliased one, nor one that
+  # `map` holds, a constant here, and one of those it makes equal. eta()
+  # writes them in the parameters of the fit, from which predict() gives
+  # each coefficient its value.
   beta <- glmmTMB::fixef(fit)$cond
-  beta <- beta[!is.na(beta)]
+  beta <- beta[intersect(.glmmTMB_free_coefs(fit), seq_along(beta))]
   par <- fit$fit$par
   rs <- fit$modelInfo$reStruc$condReStruc
   # Structures not checked against an exact oracle: no fit of `mat()`
@@ -466,7 +469,7 @@
   if (anyNA(c(ith, ifull, vt, vb))) {
     .ame_re_abort_design(
       fit,
-      "Some fixed effects or variance parameters are not estimated (`map`)."
+      "Some of its variance parameters are not estimated (`map`)."
     )
   }
   ib <- which(names(par) == "beta")[seq_along(beta)]

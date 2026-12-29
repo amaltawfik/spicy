@@ -325,15 +325,30 @@
   })
   # Coefficients `map` makes equal are one parameter: glmmTMB gives its
   # variance to the first of them, and it is that of the others.
-  n <- lengths(glmmTMB::fixef(fit))[c("cond", "zi", "disp")]
-  before <- cumsum(c(0L, n))
+  first <- .glmmTMB_coef_parameter(fit)
   at <- seq_len(nrow(V))
-  for (k in seq_along(n)) {
-    m <- fit$modelInfo$map[[c("beta", "betazi", "betadisp")[k]]]
-    j <- which(!is.na(m))
-    at[before[k] + j] <- before[k] + match(m[j], m)
-  }
+  at[which(!is.na(first))] <- first[!is.na(first)]
   structure(V[at, at], dimnames = dimnames(V))
+}
+
+# For each coefficient of unlist(fixef(fit)), the conditional, the
+# zero-inflation and the dispersion ones, the position there of the first
+# coefficient that is the same parameter: its own, or that of the first of
+# those `map` makes equal. NA for a coefficient the fit does not estimate,
+# aliased or held by `map`. Its distinct values are, in order, the "beta",
+# "betazi" and "betadisp" of `fit$fit$par`.
+.glmmTMB_coef_parameter <- function(fit) {
+  b <- glmmTMB::fixef(fit)[c("cond", "zi", "disp")]
+  before <- cumsum(c(0L, lengths(b)))
+  unlist(lapply(seq_along(b), function(k) {
+    # `map` has one entry per column of the design, which has lost the
+    # aliased ones.
+    own <- which(!is.na(b[[k]]))
+    m <- fit$modelInfo$map[[c("beta", "betazi", "betadisp")[k]]]
+    at <- rep(NA_integer_, length(b[[k]]))
+    at[own] <- if (is.null(m)) own else own[match(m, m, incomparables = NA)]
+    before[k] + at
+  }))
 }
 
 # The AME table of a glmmTMB fit under the robust matrix `vc`.

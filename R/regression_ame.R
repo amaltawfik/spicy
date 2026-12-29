@@ -280,6 +280,12 @@
     model <- timed[[1L]]
     args$newdata <- timed[[2L]]
   }
+  if (inherits(model, "spicy_glmmTMB_free") && is.data.frame(data)) {
+    do.call(
+      .check_glmmTMB_free,
+      c(list(model, args$newdata %||% data), args[names(args) == "re.form"])
+    )
+  }
   # marginaleffects rebuilds its call from the expressions it is given
   # and evaluates them in its caller, so each argument is bound to its
   # own name where the call runs.
@@ -384,8 +390,13 @@
 
 # The classes of a fit whose coefficients marginaleffects reads wrong, for
 # the methods below; NULL for any other fit.
-#   * An aliased coefficient of a glmmTMB fit is NA in fixef(), and is handed
-#     to predict() as a parameter the fit does not have: it is left out.
+#   * marginaleffects takes the coefficients of a glmmTMB fit from fixef(),
+#     and writes them by position at the head of `fit$fit$par`, which holds
+#     the estimated parameters: beta, betazi, betadisp, then the others.
+#     With an aliased coefficient (NA in fixef()), or one that `map` holds
+#     or makes equal to another, there are too many, and the last ones fell
+#     on other parameters or beyond them: one coefficient per parameter is
+#     kept (.glmmTMB_coef_parameter()).
 #   * insight takes the backticks off a coefficient (`` `my sex`m ``). The
 #     variance no longer matched it by name, and a moved coefficient was
 #     lost or added to the fit beside its own: no AME, or one without its
@@ -394,13 +405,12 @@
   if (isS4(model) || inherits(model, "clm")) {
     return(NULL)
   }
-  b <- if (inherits(model, "glmmTMB")) {
-    unlist(glmmTMB::fixef(model))
-  } else {
-    .ame_own_coefs(model)
-  }
+  tmb <- inherits(model, "glmmTMB")
+  b <- if (tmb) unlist(glmmTMB::fixef(model)) else .ame_own_coefs(model)
   c(
-    if (inherits(model, "glmmTMB") && anyNA(b)) "spicy_glmmTMB_aliased",
+    if (tmb && length(.glmmTMB_free_coefs(model)) < length(b)) {
+      "spicy_glmmTMB_free"
+    },
     if (any(grepl("`", names(b), fixed = TRUE))) "spicy_ticked_coefs"
   )
 }
@@ -443,18 +453,46 @@ get_vcov.spicy_ticked_coefs <- function(model, ...) {
   V
 }
 
+# The positions in unlist(fixef()) of one coefficient per estimated
+# parameter, in the order of `fit$fit$par`.
+.glmmTMB_free_coefs <- function(fit) {
+  first <- .glmmTMB_coef_parameter(fit)
+  unique(first[!is.na(first)])
+}
+
 #' @exportS3Method marginaleffects::get_coef
 #' @noRd
-get_coef.spicy_glmmTMB_aliased <- function(model, ...) {
-  b <- NextMethod()
-  b[!is.na(b)]
+get_coef.spicy_glmmTMB_free <- function(model, ...) {
+  NextMethod()[.glmmTMB_free_coefs(model)]
 }
 
 #' @exportS3Method marginaleffects::get_vcov
 #' @noRd
-get_vcov.spicy_glmmTMB_aliased <- function(model, ...) {
+get_vcov.spicy_glmmTMB_free <- function(model, ...) {
+  # NA for a coefficient the fit does not estimate, and for all but the
+  # first of those `map` makes equal.
   V <- NextMethod()
   V[!is.na(diag(V)), !is.na(diag(V)), drop = FALSE]
+}
+
+# The error when such a fit, its coefficients written back in its parameters
+# as marginaleffects does it, no longer predicts what it predicts: they
+# would stand for other parameters.
+.check_glmmTMB_free <- function(model, data, ...) {
+  p <- marginaleffects::get_predict(
+    model,
+    newdata = data,
+    newparams = marginaleffects::get_coef(model),
+    type = "response",
+    ...
+  )
+  own <- stats::predict(model, newdata = data, type = "response", ...)
+  if (!isTRUE(all.equal(p$estimate, as.numeric(own), tolerance = 1e-8))) {
+    stop(
+      "the coefficients of the model do not match its estimated parameters.",
+      call. = FALSE
+    )
+  }
 }
 
 # The marginaleffects function an AME failure names.
