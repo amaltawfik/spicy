@@ -6781,16 +6781,25 @@ build_sum_coding_footer_block_from_frames <- function(
   grouped = TRUE,
   column_labels = NULL
 ) {
-  contrasts <- c(
-    if (any(.AME_COLUMN_TOKENS %in% show_columns)) {
-      column_labels[["ame"]] %||% spicy_str("header_ame")
+  tokens <- c(
+    if (any(.AME_COLUMN_TOKENS %in% show_columns)) "ame",
+    intersect(c("rmst", "risk_diff"), show_columns)
+  )
+  keys <- c(
+    ame = "header_ame",
+    rmst = "header_rmst_no_horizon",
+    risk_diff = "header_risk_diff_no_horizon"
+  )
+  contrasts <- vapply(
+    tokens,
+    function(tk) {
+      if (tk %in% names(column_labels)) {
+        column_labels[[tk]]
+      } else {
+        spicy_str(keys[[tk]])
+      }
     },
-    if ("rmst" %in% show_columns) {
-      column_labels[["rmst"]] %||% spicy_str("header_rmst_no_horizon")
-    },
-    if ("risk_diff" %in% show_columns) {
-      column_labels[["risk_diff"]] %||% spicy_str("header_risk_diff_no_horizon")
-    }
+    ""
   )
   name <- function(v) .reg_factor_display(v, if (grouped) labels)
   # "c", or "c (g), z (h)" for several factors.

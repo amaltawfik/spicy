@@ -289,6 +289,15 @@ test_that("the note of a sum-to-zero coding says what each column compares", {
     ),
     "Effect of Group: against Alpha."
   )
+  # The label of another column.
+  says(
+    note(
+      one,
+      show_columns = c("b", "se", "ame"),
+      column_labels = c(se = "SE*")
+    ),
+    "AME of g: against a."
+  )
   expect_no_match(note(one, drop = "^g"), "sum-to-zero")
   logit <- stats::glm(b ~ g + age, stats::binomial, d, contrasts = sum_g)
   says(
