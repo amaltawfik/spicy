@@ -937,7 +937,7 @@
 
 # The offset of a survreg fit evaluated on `data`, 0 when the fit has none.
 .survreg_offset <- function(fit, data) {
-  tt <- stats::terms(fit)
+  tt <- stats::delete.response(stats::terms(fit))
   if (is.null(attr(tt, "offset"))) {
     return(0)
   }

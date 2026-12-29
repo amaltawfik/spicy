@@ -543,6 +543,8 @@
   note_ame_transform_sd = "AME d'un pr\u00E9dicteur transform\u00E9\u00A0: par \u00E9cart-type de la variable elle-m\u00EAme.",
   note_ame_step = "AME non rapport\u00E9 pour un pr\u00E9dicteur mod\u00E9lis\u00E9 avec un seuil\u00A0: la pr\u00E9diction y fait un saut, qu'une pente moyenne ne r\u00E9sume pas.",
   note_ame_tobit = "AME d'un mod\u00E8le tobit\u00A0: calcul\u00E9 sur la variable latente (non censur\u00E9e).",
+  note_ame_median_time = "AME d'un mod\u00E8le de survie param\u00E9trique\u00A0: calcul\u00E9 sur le temps de survie m\u00E9dian.",
+  note_ame_median = "AME d'une r\u00E9gression censur\u00E9e\u00A0: calcul\u00E9 sur la m\u00E9diane de la variable latente (non censur\u00E9e).",
   note_ame_truncated = "AME d'un mod\u00E8le de comptage tronqu\u00E9 en z\u00E9ro\u00A0: calcul\u00E9 sur la moyenne des comptages positifs, E(Y | Y > 0).",
   note_ame_firth = "AME d'un mod\u00E8le de Firth\u00A0: ses probabilit\u00E9s pr\u00E9dites sont biais\u00E9es vers 0,5. FLIC et FLAC corrigent ce biais.",
   note_ame_nls = "AME d'un mod\u00E8le non lin\u00E9aire\u00A0: moyenne sur les valeurs observ\u00E9es des pr\u00E9dicteurs. Elle change avec ces valeurs.",

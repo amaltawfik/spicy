@@ -908,7 +908,8 @@
 #' per-category models (ordinal, multinomial) report the quantity for each
 #' category probability, and Bayesian fits summarize its draws. What the AME
 #' of a mixed model does with the random effects (`ame_re`) is described in
-#' [table_regression_mixed].
+#' [table_regression_mixed]. The AME of a `survreg()` fit is on the median
+#' survival time ([table_regression_survival]).
 #'
 #' For most classes, the standard error of an AME rests on numerical
 #' derivatives, exact to about 1e-4 of its value: the one of a linear term

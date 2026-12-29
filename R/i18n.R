@@ -1123,6 +1123,11 @@
   # The scale of the AME of a tobit model: its prediction is the linear
   # predictor, the mean of the latent outcome.
   note_ame_tobit = "AME of a tobit model: computed on the latent (uncensored) outcome.",
+  # The AME of a survreg fit is on the median of its distribution: of the
+  # survival time, or of the response for a distribution without a log
+  # (gaussian, logistic, extreme, t), which may be no time.
+  note_ame_median_time = "AME of a parametric survival model: computed on the median survival time.",
+  note_ame_median = "AME of a censored regression: computed on the median of the latent (uncensored) outcome.",
   # The prediction of a zero-truncated count model (glmmTMB, VGAM) is the
   # mean of the counts above zero, the only ones it describes.
   note_ame_truncated = "AME of a zero-truncated count model: computed on the mean of the positive counts, E(Y | Y > 0).",

@@ -102,6 +102,37 @@ ame_flic_V <- function(fit, firth) {
   V
 }
 
+# The AME of a survreg fit on its median, inv(X b + offset + q * scale) with q
+# the median of the standard distribution, as a function of the coefficients
+# and of the logarithm of the scale. `stratum` gives the row of a data set its
+# scale, among those of the fit.
+ame_survreg_oracle <- function(
+  fit,
+  rhs,
+  d,
+  vars,
+  V = stats::vcov(fit),
+  w = NULL,
+  stratum = function(nd) rep(1L, nrow(nd))
+) {
+  min_extreme <- c("weibull", "exponential", "rayleigh", "extreme")
+  q <- if (fit$dist %in% min_extreme) log(log(2)) else 0
+  raw_time <- fit$dist %in% c("gaussian", "logistic", "t", "extreme")
+  inv <- if (raw_time) identity else exp
+  nm <- rownames(stats::vcov(fit))
+  dimnames(V) <- list(nm, nm)
+  p <- seq_along(stats::coef(fit))
+  free <- length(nm) > length(p)
+  beta <- c(stats::coef(fit), if (free) log(fit$scale))
+  design <- ame_prep_rhs(rhs, d)
+  prep <- function(nd) c(design(nd), list(s = stratum(nd)))
+  pf <- function(b, D) {
+    scale <- if (free) exp(b[-p]) else fit$scale
+    inv(drop(D$X %*% b[p]) + D$off + q * unname(scale)[D$s])
+  }
+  ame_oracle(prep, pf, stats::setNames(beta, nm), V, d, vars, w)
+}
+
 # spicy's AME rows, keyed as ame_oracle() keys them. marginaleffects'
 # default Jacobian is a forward difference whose rounding error reaches
 # 1e-4 of an SE in a nonlinear model: Richardson's (numDeriv) brings it

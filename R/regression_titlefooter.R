@@ -904,7 +904,8 @@ build_ame_quantity_footer_block_from_frames <- function(
     }
   }))
   # A tobit AME is on the latent outcome (the prediction of a tobit fit
-  # is its linear predictor), that of a zero-truncated count model on the
+  # is its linear predictor), that of a survreg fit on the median of its
+  # distribution (.survreg_ame_fit()), that of a zero-truncated count on the
   # mean of its positive counts, for every predictor and every `ame_type`.
   # The AME of an nls fit depends on the values it is averaged over.
   # A truncated family with a `Zero hurdle` block is a hurdle model, whose
@@ -915,6 +916,10 @@ build_ame_quantity_footer_block_from_frames <- function(
         "tobit"
       } else if (identical(f$info$class, "nls")) {
         "nls"
+      } else if (identical(f$info$class, "survreg")) {
+        # A distribution fitted on log T has a survival time; the others
+        # model the response itself.
+        if (identical(f$info$family$link, "log")) "median_time" else "median"
       } else if (
         !.REG_BLOCK_HURDLE_ZERO %in%
           vapply(f$info$extras$component_blocks, `[[`, "", "label")
@@ -944,6 +949,12 @@ build_ame_quantity_footer_block_from_frames <- function(
   }
   if ("tobit" %in% quantity) {
     out <- c(out, spicy_str("note_ame_tobit"))
+  }
+  if ("median_time" %in% quantity) {
+    out <- c(out, spicy_str("note_ame_median_time"))
+  }
+  if ("median" %in% quantity) {
+    out <- c(out, spicy_str("note_ame_median"))
   }
   if (any(startsWith(as.character(quantity), "truncated_"))) {
     out <- c(out, spicy_str("note_ame_truncated"))

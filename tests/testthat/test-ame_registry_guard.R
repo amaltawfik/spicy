@@ -519,15 +519,18 @@ ag_oracles <- list(
   zeroinfl_negbin = ag_pscl(hurdle = FALSE),
   hurdle = ag_pscl(hurdle = TRUE),
   hurdle_negbin = ag_pscl(hurdle = TRUE),
-  # The response scale of a survreg is exp(lp) for its Weibull default.
-  survreg = function(fit, d, v) ag_link(~x, exp)(fit, d, v),
-  # strata() sets one scale per stratum; the mean exp(lp) does not
-  # depend on it.
-  survreg_strata = function(fit, d, v) ag_link(~x, exp)(fit, d, v),
+  # The AME of a survreg is on its median survival time.
+  survreg = function(fit, d, v) ame_survreg_oracle(fit, ~x, d, v),
+  # strata() sets one scale per stratum, and each row has that of its own.
+  survreg_strata = function(fit, d, v) {
+    ame_survreg_oracle(fit, ~x, d, v, stratum = function(nd) {
+      as.integer(factor(nd$mn))
+    })
+  },
   # The robust variance the fit carries, which vcov() returns and the
   # coefficient rows show, not the model's (fit$naive.var): the AME SE
   # is 0.1036 on it, 0.1082 on the model's.
-  survreg_robust = function(fit, d, v) ag_link(~x, exp)(fit, d, v),
+  survreg_robust = function(fit, d, v) ame_survreg_oracle(fit, ~x, d, v),
   svyglm = function(fit, d, v) ag_link(~x, identity, w = d$w)(fit, d, v),
   svyglm_binomial = function(fit, d, v) {
     ag_link(~x, stats::plogis, w = d$w)(fit, d, v)
@@ -968,7 +971,12 @@ ag_factor_cases <- list(
     fit = function(d) {
       survival::survreg(survival::Surv(time, status) ~ x + mn, d)
     },
-    pf = ame_pf_link(exp)
+    beta = function(fit) {
+      c(stats::coef(fit), "Log(scale)" = log(fit$scale))
+    },
+    pf = function(b, D) {
+      exp(drop(D$X %*% b[colnames(D$X)]) + log(log(2)) * exp(b["Log(scale)"]))
+    }
   )
 )
 
@@ -1008,7 +1016,6 @@ test_that("the AME of a fit with its own robust variance rests on that variance"
   d <- .class_fixture_data()
   for (id in c("survreg_robust", "lrm_robcov")) {
     fit <- .class_fixture(id)
-    link <- if (inherits(fit, "lrm")) stats::plogis else exp
     V_model <- as.matrix(
       if (inherits(fit, "lrm")) fit$orig.var else fit$naive.var
     )
@@ -1019,7 +1026,11 @@ test_that("the AME of a fit with its own robust variance rests on that variance"
     b <- lo[lo$term == "x" & lo$estimate_type == "B", ]
     expect_equal(b$std.error, sqrt(diag(stats::vcov(fit)))[["x"]], label = id)
     # The AME SE is not the one of the model's variance.
-    or_model <- ag_link(~x, link, V = V_model)(fit, d, "x")
+    or_model <- if (inherits(fit, "lrm")) {
+      ag_link(~x, stats::plogis, V = V_model)(fit, d, "x")
+    } else {
+      ame_survreg_oracle(fit, ~x, d, "x", V = V_model)
+    }
     expect_gt(abs(sp$se[1L] / or_model$se - 1), 0.01, label = id)
   }
 })

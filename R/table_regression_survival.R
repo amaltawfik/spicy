@@ -85,7 +85,11 @@
 #' beyond the follow-up, and can be infinite (a log-logistic with a shape
 #' of 1 or less). The RMST stops at `tau`.
 #'
+#' The AME of a `survreg` fit is described in
+#' `r spicy:::.sec_link("What the table shows")`.
+#'
 #' @section What the table shows:
+#' `r spicy:::.sec_anchor("What the table shows")`
 #' **Coefficient rows.** One row per coefficient, on the log-hazard scale
 #' for a Cox model and on the scale of the survival time (its log for the
 #' log-scale distributions) for `survreg`. Under `exponentiate = TRUE`,
@@ -93,6 +97,33 @@
 #' `survreg` give time ratios. Identity-scale distributions are left
 #' untouched. The distribution parameters of a `flexsurvreg` fit render
 #' as a block of their own.
+#'
+#' **Average marginal effects of a `survreg` fit.** They are taken on the
+#' predicted median survival time, in the unit of the outcome, and the note
+#' says so. Stata's `margins` takes the same quantity by default after
+#' `streg`. The median exists for every distribution, where the mean can be
+#' infinite. With \eqn{\eta}{eta} the linear predictor and
+#' \eqn{\sigma}{sigma} the scale, it is \eqn{\exp(\eta)}{exp(eta)} for a
+#' log-normal or a log-logistic distribution and
+#' \eqn{\exp(\eta) (\ln 2)^\sigma}{exp(eta) * log(2)^sigma} for a Weibull,
+#' an exponential or a Rayleigh one. spicy 0.14.1 and earlier took the AME on
+#' `predict(type = "response")`, which is \eqn{\exp(\eta)}{exp(eta)} for all
+#' of them: the median of a log-normal or a log-logistic distribution only,
+#' and the 63rd percentile of a Weibull, neither its mean nor its median (its
+#' mean when the scale is 1, the exponential). The AME of a linear term of
+#' these three distributions was therefore larger by
+#' \eqn{(\ln 2)^{-\sigma}}{log(2)^(-sigma)}.
+#' A distribution of the outcome itself (`"gaussian"`,
+#' `"logistic"`, `"t"`, `"extreme"`) has its AME on the median of the latent
+#' (uncensored) outcome. The standard errors use the delta method on the
+#' coefficients and the logarithm of the scale, with the variance the table
+#' reports. With `strata()`, each observation has the scale of its stratum. The
+#' AME of a factor that is also the stratum (`sex + strata(sex)`) is its total
+#' effect on the median, through the linear predictor and the scale. A
+#' variable that only `strata()` holds has no row. A number in `strata()` has
+#' no slope, since the values around those observed have no stratum: its AME
+#' cells stay empty, with a warning. Write it as `factor(sex)`. An offset is
+#' counted.
 #'
 #' **Absolute effects.** The RMST difference and the risk difference are
 #' computed by g-computation (regression standardization): the survival

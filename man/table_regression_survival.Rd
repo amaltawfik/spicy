@@ -132,7 +132,7 @@ risk-difference columns, \code{1000L} by default.}
 \if{html}{\out{<a id="sec-engines" style="scroll-margin-top: 5em"></a>}}\tabular{llllll}{
    Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
    \code{coxph} \tab \code{survival::coxph()} \tab RMST / risk diff \tab HR \tab - \tab classical, CR0 \cr
-   \code{survreg} \tab \code{survival::survreg()} \tab yes + RMST / risk diff \tab TR (log-scale distributions) \tab - \tab classical, CR1 \cr
+   \code{survreg} \tab \code{survival::survreg()} \tab yes (median survival time) + RMST / risk diff \tab TR (log-scale distributions) \tab - \tab classical, CR1 \cr
    \code{cph} \tab \code{rms::cph()} \tab RMST / risk diff \tab HR \tab - \tab classical, CR0 (classical only without x = TRUE, y = TRUE) \cr
    \code{flexsurvreg} \tab \code{flexsurv::flexsurvreg()} \tab RMST / risk diff \tab TR / HR (dist) \tab distribution parameters \tab classical \cr
 }
@@ -152,10 +152,14 @@ hazard scale, with unreliable standard errors. A \code{flexsurvreg} fit has
 no AME either: the mean survival time of a parametric model extrapolates
 beyond the follow-up, and can be infinite (a log-logistic with a shape
 of 1 or less). The RMST stops at \code{tau}.
+
+The AME of a \code{survreg} fit is described in
+\ifelse{html}{\out{<a href="#sec-what-the-table-shows">What the table shows</a>}}{\emph{What the table shows}}.
 }
 
 \section{What the table shows}{
 
+\if{html}{\out{<a id="sec-what-the-table-shows" style="scroll-margin-top: 5em"></a>}}
 \strong{Coefficient rows.} One row per coefficient, on the log-hazard scale
 for a Cox model and on the scale of the survival time (its log for the
 log-scale distributions) for \code{survreg}. Under \code{exponentiate = TRUE},
@@ -163,6 +167,33 @@ Cox models give hazard ratios and the log-scale distributions of
 \code{survreg} give time ratios. Identity-scale distributions are left
 untouched. The distribution parameters of a \code{flexsurvreg} fit render
 as a block of their own.
+
+\strong{Average marginal effects of a \code{survreg} fit.} They are taken on the
+predicted median survival time, in the unit of the outcome, and the note
+says so. Stata's \code{margins} takes the same quantity by default after
+\code{streg}. The median exists for every distribution, where the mean can be
+infinite. With \eqn{\eta}{eta} the linear predictor and
+\eqn{\sigma}{sigma} the scale, it is \eqn{\exp(\eta)}{exp(eta)} for a
+log-normal or a log-logistic distribution and
+\eqn{\exp(\eta) (\ln 2)^\sigma}{exp(eta) * log(2)^sigma} for a Weibull,
+an exponential or a Rayleigh one. spicy 0.14.1 and earlier took the AME on
+\code{predict(type = "response")}, which is \eqn{\exp(\eta)}{exp(eta)} for all
+of them: the median of a log-normal or a log-logistic distribution only,
+and the 63rd percentile of a Weibull, neither its mean nor its median (its
+mean when the scale is 1, the exponential). The AME of a linear term of
+these three distributions was therefore larger by
+\eqn{(\ln 2)^{-\sigma}}{log(2)^(-sigma)}.
+A distribution of the outcome itself (\code{"gaussian"},
+\code{"logistic"}, \code{"t"}, \code{"extreme"}) has its AME on the median of the latent
+(uncensored) outcome. The standard errors use the delta method on the
+coefficients and the logarithm of the scale, with the variance the table
+reports. With \code{strata()}, each observation has the scale of its stratum. The
+AME of a factor that is also the stratum (\code{sex + strata(sex)}) is its total
+effect on the median, through the linear predictor and the scale. A
+variable that only \code{strata()} holds has no row. A number in \code{strata()} has
+no slope, since the values around those observed have no stratum: its AME
+cells stay empty, with a warning. Write it as \code{factor(sex)}. An offset is
+counted.
 
 \strong{Absolute effects.} The RMST difference and the risk difference are
 computed by g-computation (regression standardization): the survival

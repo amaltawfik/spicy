@@ -3640,9 +3640,10 @@ extract_ame_glm <- function(
     # set_modeldata() (marginaleffects 1.0.0). Not when the data found are
     # those of the fit: the frame holds `I(x^2)`, not `x`.
     fit_ame <- .ame_gam_offset(fit) %||% fit
-    # predict() of a survreg fit is NA with an aliased coefficient.
+    # A survreg fit predicts its median (.survreg_ame_fit()).
     if (inherits(fit, "survreg")) {
-      fit_ame$coefficients[is.na(fit$coefficients)] <- 0
+      fit_ame <- .survreg_ame_fit(fit)
+      vc <- .survreg_ame_vcov(fit_ame, vc)
     }
     if (
       inherits(fit, "gam") &&
@@ -3708,6 +3709,8 @@ extract_ame_glm <- function(
     # carries spicy's prediction (.vglm_ame_envelope()).
     if (inherits(fit, "spicy_vglm")) {
       fit_ame <- .vglm_ame_envelope(fit)
+    }
+    if (inherits(fit_ame, c("spicy_vglm_ame", .SURVREG_AME_CLASS))) {
       old <- options(
         marginaleffects_model_classes = unique(c(
           getOption("marginaleffects_model_classes"),
@@ -3822,6 +3825,7 @@ extract_ame_glm <- function(
         wts = .ame_wts_on(fit, newdata) %||% FALSE,
         variables = .vglm_ame_variables(fit) %||%
           .dot_ame_vars(fit) %||%
+          .survreg_ame_variables(fit) %||%
           .clm_nominal_ame_vars(fit)
       )
       suppressWarnings(suppressMessages(
@@ -4025,6 +4029,7 @@ extract_ame_glm <- function(
   }
   # A predictor whose prediction jumps has no slope (.ame_guard_step()).
   ame_table <- .ame_guard_step(ame_table, step_fit, step_data, ame_type)
+  ame_table <- .survreg_ame_no_stratum(ame_table, step_fit, step_data)
 
   factor_meta <- tryCatch(detect_factor_term_meta(fit), error = function(e) {
     list()

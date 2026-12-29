@@ -168,7 +168,13 @@ test_that("survreg AME matches avg_slopes (single-outcome)", {
   d <- make_d()
   d$time <- rexp(nrow(d), exp(-0.2 * d$x1))
   d$status <- rbinom(nrow(d), 1, 0.7)
-  fit <- survival::survreg(survival::Surv(time, status) ~ x1 + f, data = d)
+  # The median of a log-normal is exp(lp), the prediction avg_slopes()
+  # differentiates; the other distributions are in test-ame_survreg_median.R.
+  fit <- survival::survreg(
+    survival::Surv(time, status) ~ x1 + f,
+    data = d,
+    dist = "lognormal"
+  )
   xval_single(as_regression_frame(fit, show_columns = c("b", "ame")), fit)
 })
 

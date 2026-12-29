@@ -186,7 +186,7 @@ as_regression_frame.survreg <- function(
     test = "z",
     vc = vc
   )
-  # Response-scale (predicted survival time) AME via marginaleffects.
+  # AME on the median survival time (.survreg_ame_fit()).
   coefs <- .attach_ame_to_frame_coefs(
     coefs,
     fit,
@@ -828,6 +828,162 @@ as_regression_frame.survreg <- function(
   # regression_titlefooter.R) -- this used to be a second, diverging
   # copy.
   .surv_title_dist(dist)
+}
+
+
+# ---- The AME: on the median survival time ---------------------------------
+
+# predict() of a survreg fit gives exp(lp) for a log-time distribution: the
+# median of a log-normal or a log-logistic, but the 63rd percentile of a
+# Weibull, which is neither its mean nor its median. The AME is taken on the
+# median of every distribution, which depends on the scale of the fit
+# (lp + q * scale, q the median of the standard distribution, then the
+# inverse transform). The fit marginaleffects differentiates therefore has
+# the class below: its predictions are medians, and the logarithm of its
+# scale, one per stratum, is a parameter beside the coefficients.
+.SURVREG_AME_CLASS <- "spicy_survreg_ame"
+
+# The fit the AME of a survreg fit are taken on. An AER::tobit() fit keeps its
+# own prediction, the mean of the latent outcome.
+.survreg_ame_fit <- function(fit) {
+  # predict() of a survreg fit is NA with an aliased coefficient.
+  fit$coefficients[is.na(fit$coefficients)] <- 0
+  if (!inherits(fit, "tobit")) {
+    # The model frame, which survival does not keep: its row names find the
+    # rows of the fit in its data when insight leaves some out (the missing
+    # upper bound of an interval), and predict() reads its strata.
+    if (is.null(fit$model)) {
+      fit$model <- tryCatch(
+        .without_contrasts_dropped(stats::model.frame(fit)),
+        error = function(e) NULL
+      )
+    }
+    class(fit) <- c(.SURVREG_AME_CLASS, class(fit))
+  }
+  fit
+}
+
+# The variance of the parameters of `fit` (.survreg_ame_fit()), scale
+# included, under their names: `V`, a robust matrix, which sandwich returns
+# without names. NULL without `V`: the variance is then that of the fit.
+.survreg_ame_vcov <- function(fit, V) {
+  if (!is.null(V) && inherits(fit, .SURVREG_AME_CLASS)) {
+    dimnames(V) <- dimnames(stats::vcov(fit))
+  }
+  V
+}
+
+# The predictors of a stratified survreg fit, without those that only
+# strata() holds; NULL for any other fit, or when none is left.
+.survreg_ame_variables <- function(fit) {
+  if (
+    inherits(fit, "survreg") &&
+      !is.null(attr(fit$terms, "specials")$strata)
+  ) {
+    vars <- .formula_vars(fit, .ame_formulas(fit))$rest
+    if (length(vars) > 0L) vars
+  }
+}
+
+# The AME table with the rows of the numbers strata() holds emptied, and a
+# warning: `strata(sex)` with sex 1 or 2 has no stratum, hence no scale and no
+# median, around the values observed, and the median has no slope there.
+# marginaleffects takes such a variable for a categorical one and gives the
+# contrasts of its values, which the row of a number does not say. A 0/1
+# number keeps its contrast, as in every AME; one inside a call,
+# `strata(age > 60)`, is the case of .ame_step_check().
+.survreg_ame_no_stratum <- function(ame_table, fit, data) {
+  if (!inherits(fit, .SURVREG_AME_CLASS)) {
+    return(ame_table)
+  }
+  calls <- as.list(attr(fit$terms, "variables"))[-1L]
+  classes <- attr(fit$terms, "dataClasses")
+  held <- lapply(calls[attr(fit$terms, "specials")$strata], function(e) {
+    Filter(is.name, as.list(e)[-1L])
+  })
+  # A term reads the variable as a number, not as `factor(sex)`.
+  read_as_number <- function(v) {
+    on <- vapply(calls, function(e) v %in% all.vars(e), NA)
+    any(startsWith(classes[vapply(calls[on], deparse1, "")], "n"), na.rm = TRUE)
+  }
+  held <- Filter(
+    function(v) read_as_number(v) && !all(data[[v]] %in% 0:1),
+    vapply(unlist(held), as.character, "")
+  )
+  lost <- intersect(held, ame_table$term)
+  if (length(lost) == 0L) {
+    return(ame_table)
+  }
+  spicy_warn(
+    c(
+      sprintf(
+        paste0(
+          "No AME for %s: a number in `strata()` has no stratum around the ",
+          "values observed, where the slope dY/dX is not defined."
+        ),
+        paste0("`", lost, "`", collapse = ", ")
+      ),
+      "i" = sprintf(
+        "Write it as `factor(%s)` in the formula, and refit the model.",
+        lost[1L]
+      ),
+      "i" = "The AME cells are left empty."
+    ),
+    class = "spicy_undefined_stat"
+  )
+  hit <- ame_table$term %in% lost
+  ame_table <- ame_table[!(hit & duplicated(ame_table$term)), , drop = FALSE]
+  ame_table$contrast[ame_table$term %in% lost] <- "dY/dX"
+  .ame_blank_step(ame_table, lost)
+}
+
+#' @exportS3Method marginaleffects::get_coef
+#' @noRd
+get_coef.spicy_survreg_ame <- function(model, ...) {
+  nm <- rownames(stats::vcov(model))
+  b <- model$coefficients
+  # A fixed scale (`scale = 1`, an exponential) is no parameter.
+  if (length(nm) > length(b)) {
+    b <- c(b, log(model$scale))
+  }
+  stats::setNames(b, nm)
+}
+
+#' @exportS3Method marginaleffects::set_coef
+#' @noRd
+set_coef.spicy_survreg_ame <- function(model, coefs, ...) {
+  b <- get_coef.spicy_survreg_ame(model)
+  b[names(coefs)] <- coefs
+  p <- seq_along(model$coefficients)
+  model$coefficients[] <- b[p]
+  if (length(b) > length(p)) {
+    model$scale[] <- exp(b[-p])
+  }
+  model
+}
+
+# The median of each row: that of the fit without `newdata`. predict() leaves
+# the offset out of a prediction on new data (.survreg_lp()): it is taken out
+# of the terms and added here.
+#' @exportS3Method stats::predict
+#' @noRd
+predict.spicy_survreg_ame <- function(object, newdata = NULL, ...) {
+  class(object) <- setdiff(class(object), .SURVREG_AME_CLASS)
+  median_at <- function(...) {
+    stats::predict(object, ..., type = "uquantile", p = 0.5)
+  }
+  if (is.null(newdata)) {
+    q <- median_at()
+  } else {
+    offset <- .survreg_offset(object, newdata)
+    attr(object$terms, "offset") <- NULL
+    q <- median_at(newdata = newdata) + offset
+  }
+  dist <- object$dist
+  if (is.character(dist)) {
+    dist <- survival::survreg.distributions[[dist]]
+  }
+  if (is.null(dist$itrans)) q else dist$itrans(q)
 }
 
 

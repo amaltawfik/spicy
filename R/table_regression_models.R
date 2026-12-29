@@ -226,7 +226,7 @@
       "Survival",
       "survreg",
       "survival::survreg()",
-      "yes + RMST / risk diff",
+      "yes (median survival time) + RMST / risk diff",
       "TR (log-scale distributions)",
       "-"
     ),
