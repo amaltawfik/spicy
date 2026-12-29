@@ -439,6 +439,137 @@ test_that("the offset of a zero part is in the note", {
   )
 })
 
+test_that("a part with an offset alone has its block, and no single value", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  skip_if_not_installed("pscl")
+  skip_if_not_installed("betareg")
+  d <- wo_parts()
+  # The intercept of the block, its SE, and the sentence of the offset, which
+  # names the block by its header.
+  expect_block <- function(fit, block, b, se, header = block) {
+    tab <- table_regression(fit)
+    got <- broom::tidy(tab)
+    got <- got[startsWith(got$term, block), ]
+    expect_identical(got$term, paste0(block, "::(Intercept)"))
+    expect_equal(got$estimate, b, tolerance = 1e-6, label = block)
+    expect_equal(got$std.error, se, tolerance = 1e-6, label = block)
+    rows <- table_regression(fit, output = "data.frame")$variable
+    expect_true("nobs" %in% rows)
+    expect_false(any(c("theta", "phi") %in% rows), label = block)
+    expect_match(
+      gsub("\u00a0", " ", wo_note(fit)),
+      paste0("regression. Offset: v, in the ", header, " component. Std."),
+      fixed = TRUE
+    )
+  }
+  size <- glmmTMB::glmmTMB(
+    nb ~ x,
+    d,
+    family = glmmTMB::nbinom2(),
+    dispformula = ~ offset(v)
+  )
+  b <- glmmTMB::fixef(size)
+  se <- sqrt(diag(stats::vcov(size, full = TRUE)))
+  expect_block(size, "Dispersion", b$disp[[1L]], se[[3L]])
+  expect_error(
+    table_regression(size, show_fit_stats = c("nobs", "theta")),
+    "a model has covariates or an offset in its `dispformula`",
+    fixed = TRUE,
+    class = "spicy_invalid_input"
+  )
+  # That intercept is the log of theta for an offset of 0.
+  mu <- exp(wo_eta(b$cond, d$x, 0))
+  wo_expect_loglik(size, function(k) {
+    theta <- exp(b$disp[[1L]] + k * d$v)
+    sum(stats::dnbinom(d$nb, size = theta, mu = mu, log = TRUE))
+  })
+
+  beta <- glmmTMB::glmmTMB(
+    b ~ x,
+    d,
+    family = glmmTMB::beta_family(),
+    dispformula = ~ offset(v)
+  )
+  expect_block(
+    beta,
+    "Precision",
+    glmmTMB::fixef(beta)$disp[[1L]],
+    sqrt(diag(stats::vcov(beta, full = TRUE)))[[3L]]
+  )
+  same <- betareg::betareg(b ~ x | offset(v), data = d)
+  prec <- summary(same)$coefficients$precision
+  expect_block(same, "Precision", prec[[1L, 1L]], prec[[1L, 2L]])
+  expect_equal(
+    prec[[1L, 1L]],
+    glmmTMB::fixef(beta)$disp[[1L]],
+    tolerance = 1e-4
+  )
+  for (fit in list(beta, same)) {
+    expect_error(
+      table_regression(fit, show_fit_stats = c("nobs", "phi")),
+      "needs a constant precision",
+      class = "spicy_invalid_input"
+    )
+  }
+
+  zero <- list(
+    glmmTMB::glmmTMB(
+      cnt ~ x,
+      d,
+      family = stats::poisson(),
+      ziformula = ~ offset(v)
+    ),
+    pscl::zeroinfl(cnt ~ x | offset(v), data = d),
+    pscl::hurdle(cnt ~ x | offset(v), data = d)
+  )
+  block <- c("Zero-inflation", "Zero-inflation", "Zero hurdle")
+  header <- c(block[1:2], "Zero hurdle, Pr(y > 0)")
+  for (i in 1:3) {
+    s <- summary(zero[[i]])$coefficients
+    s <- if (i == 1L) s$zi else s$zero
+    expect_block(zero[[i]], block[i], s[[1L, 1L]], s[[1L, 2L]], header[i])
+  }
+})
+
+test_that("a dispersion given by an offset, without a coefficient", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  d <- wo_parts()
+  d$y <- d$x + rnorm(nrow(d), 0, exp(d$v))
+  fit <- glmmTMB::glmmTMB(y ~ x, d, dispformula = ~ 0 + offset(v))
+  mu <- wo_eta(glmmTMB::fixef(fit)$cond, d$x, 0)
+  wo_expect_loglik(fit, function(k) {
+    sum(stats::dnorm(d$y, mu, exp(k * d$v), log = TRUE))
+  })
+  tab <- table_regression(fit, output = "data.frame")
+  expect_false(any(c("Dispersion", "sigma") %in% tab$variable))
+  expect_match(
+    wo_note(fit),
+    "Offset: v, in the Dispersion component.",
+    fixed = TRUE
+  )
+  # glmmTMB leaves out a zero part without a coefficient, offset included.
+  none <- glmmTMB::glmmTMB(
+    cnt ~ x,
+    d,
+    family = stats::poisson(),
+    ziformula = ~ 0 + offset(v)
+  )
+  plain <- glmmTMB::glmmTMB(cnt ~ x, d, family = stats::poisson())
+  expect_equal(stats::logLik(none), stats::logLik(plain))
+  expect_no_match(wo_note(none), "Offset", fixed = TRUE)
+  # And the dispersion of a family that has none.
+  none <- glmmTMB::glmmTMB(
+    cnt ~ x,
+    d,
+    family = stats::poisson(),
+    dispformula = ~ offset(v)
+  )
+  expect_equal(stats::logLik(none), stats::logLik(plain))
+  expect_no_match(wo_note(none), "Offset", fixed = TRUE)
+})
+
 test_that("the offsets of the other parts of a glmmTMB fit are in the note", {
   skip_on_cran()
   skip_if_not_installed("glmmTMB")

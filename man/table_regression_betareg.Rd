@@ -83,7 +83,8 @@ of \code{vcov} the class accepts. The same row is returned by
 \strong{Precision.} A constant precision is the \code{phi} row of the fit
 statistics. The coefficients of a precision model are the rows of a
 \code{Precision} block, on the scale of its link (log by default), and the
-note names the scale.
+note names the scale. An offset alone, \code{y ~ x | offset(z)}, is a
+precision model too: its intercept is the precision for an offset of 0.
 
 \strong{AME.} On the scale of the outcome: a change in the expected
 proportion.

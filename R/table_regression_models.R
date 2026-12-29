@@ -1772,7 +1772,7 @@
   "no strata" = function(fit) .survreg_single_scale(fit),
   "Gaussian" = function(fit) identical(fit$dist, "gaussian"),
   "constant precision" = function(fit) {
-    length(stats::coef(fit, model = "precision")) == 1L
+    .betareg_constant_precision(fit)
   },
   # glmmTMB: the dispersion parameters and the scale, as
   # .glmmTMB_dispersion_stats() gives them, and the rows the frame takes

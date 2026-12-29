@@ -423,10 +423,10 @@
 #'     maximum-likelihood values of `glm.nb()`, betareg or `glmmTMB`.
 #'     `method = "ML"` gives those.
 #'     A token is refused only when no model in the table has the
-#'     parameter, or when a model of that family has dispersion
-#'     covariates (a `glmmTMB` `dispformula`, or a betareg `y ~ x | z`),
-#'     so the parameter is not a single number. Those covariates are
-#'     shown as a block of rows instead (`show_components`): `Precision`
+#'     parameter, or when a model of that family has covariates or an
+#'     offset on the dispersion (a `glmmTMB` `dispformula`, or a betareg
+#'     `y ~ x | z`), so the parameter is not a single number. Its
+#'     coefficients are a block of rows instead (`show_components`): `Precision`
 #'     for a betareg `y ~ x | z` and a `beta_family()` `dispformula`,
 #'     `Dispersion` for the other `glmmTMB` families.
 #'   \item GEE (`geepack::geeglm` only): `"qic"` and `"qicu"`, the

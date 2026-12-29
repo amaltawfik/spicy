@@ -2640,8 +2640,8 @@ validate_show_columns <- function(
 }
 
 # A dispersion token on a glmmTMB fit of the token's family whose
-# dispersion has covariates: not one number, refused as betareg's phi
-# is. `models` holds the fits of that family only, so a gaussian
+# dispersion has covariates or an offset: not one number, refused as
+# betareg's phi is. `models` holds the fits of that family only, so a gaussian
 # glmmTMB with a `dispformula` beside an NB2 fit leaves theta defined.
 .abort_modeled_dispersion <- function(models, tokens, param, call) {
   modeled <- vapply(
@@ -2653,14 +2653,14 @@ validate_show_columns <- function(
     spicy_abort(
       c(
         .token_msg(
-          "{Tokens} in `show_fit_stats` {need} a constant dispersion, but a model has covariates in its `dispformula`.",
+          "{Tokens} in `show_fit_stats` {need} a constant dispersion, but a model has covariates or an offset in its `dispformula`.",
           tokens
         ),
         "i" = paste0(
-          "With dispersion covariates, ",
+          "With a modeled dispersion, ",
           param,
-          " is not a single number; ",
-          "inspect the dispersion coefficients with `summary(fit)` instead."
+          " is not a single number: the table shows the coefficients of ",
+          "the dispersion as rows (`show_components`)."
         )
       ),
       class = "spicy_invalid_input",
@@ -4050,11 +4050,7 @@ validate_class_appropriate_tokens <- function(
         if (inherits(m, "gam")) {
           return(FALSE)
         }
-        length(tryCatch(
-          stats::coef(m, model = "precision"),
-          error = function(e) numeric(0)
-        )) !=
-          1L
+        !.betareg_constant_precision(m)
       },
       logical(1)
     )
@@ -4063,13 +4059,13 @@ validate_class_appropriate_tokens <- function(
         c(
           paste0(
             "Token `\"phi\"` needs a constant precision, but a ",
-            "model has covariates on the precision ",
+            "model has covariates on the precision, or an offset ",
             "(`y ~ x | z`, or a glmmTMB `dispformula`)."
           ),
           "i" = paste0(
-            "With precision covariates, phi is not a single number; ",
-            "inspect the precision coefficients with ",
-            "`summary(fit)` instead."
+            "With a modeled precision, phi is not a single number: the ",
+            "table shows the coefficients of the precision as rows ",
+            "(`show_components`)."
           )
         ),
         class = "spicy_invalid_input",

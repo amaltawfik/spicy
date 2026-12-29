@@ -972,3 +972,26 @@ test_that("a parameter held or shared by `map` leaves the variance of the others
   expect_equal(unname(V["z", ]), unname(V["x", ]))
   expect_equal(V["z", "z"], V["x", "x"])
 })
+
+test_that("the Dispersion block of an offset alone has its robust SE", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB", "1.1.15")
+  set.seed(3)
+  d <- data.frame(x = rnorm(300), v = runif(300, -1, 1), g = gl(30, 10))
+  d$y <- rnbinom(300, size = exp(0.7 + d$v), mu = exp(0.6 + 0.4 * d$x))
+  fit <- glmmTMB::glmmTMB(
+    y ~ x,
+    d,
+    family = glmmTMB::nbinom2(),
+    dispformula = ~ offset(v)
+  )
+  se <- function(...) {
+    td <- broom::tidy(table_regression(fit, ...))
+    expect_true("Dispersion::(Intercept)" %in% td$term)
+    td$std.error[td$term == "Dispersion::(Intercept)"]
+  }
+  V <- stats::vcov(fit, full = TRUE, sandwich = TRUE, cluster = d$g)
+  want <- sqrt(diag(V))[["disp~(Intercept)"]]
+  expect_equal(se(vcov = "CR0", cluster = ~g), want, tolerance = 1e-5)
+  expect_gt(abs(se() / want - 1), 0.01)
+})

@@ -88,7 +88,7 @@
 #'   \item A `glmmTMB` hurdle model (a zero-truncated family, `ziGamma()`,
 #'     `lognormal()` or `beta_family()` with `ziformula`): a
 #'     `Zero hurdle, Pr(y = 0)` block, the probability of a zero.
-#'   \item `glmmTMB` with covariates in `dispformula`: a `Dispersion`
+#'   \item `glmmTMB` with covariates or an offset in `dispformula`: a `Dispersion`
 #'     block, on the log scale, never exponentiated. Under `beta_family()`
 #'     the dispersion parameter is the precision phi, and the block is a
 #'     `Precision` block, as for a `betareg` `y ~ x | z`.

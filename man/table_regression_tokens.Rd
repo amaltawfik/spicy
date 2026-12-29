@@ -420,10 +420,10 @@ smoothing parameters (REML by default), so they differ from the
 maximum-likelihood values of \code{glm.nb()}, betareg or \code{glmmTMB}.
 \code{method = "ML"} gives those.
 A token is refused only when no model in the table has the
-parameter, or when a model of that family has dispersion
-covariates (a \code{glmmTMB} \code{dispformula}, or a betareg \code{y ~ x | z}),
-so the parameter is not a single number. Those covariates are
-shown as a block of rows instead (\code{show_components}): \code{Precision}
+parameter, or when a model of that family has covariates or an
+offset on the dispersion (a \code{glmmTMB} \code{dispformula}, or a betareg
+\code{y ~ x | z}), so the parameter is not a single number. Its
+coefficients are a block of rows instead (\code{show_components}): \code{Precision}
 for a betareg \code{y ~ x | z} and a \code{beta_family()} \code{dispformula},
 \code{Dispersion} for the other \code{glmmTMB} families.
 \item GEE (\code{geepack::geeglm} only): \code{"qic"} and \code{"qicu"}, the

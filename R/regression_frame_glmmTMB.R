@@ -506,14 +506,9 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
   # The Dispersion block appears only when the user MODELED dispersion:
   # fixef()$disp is non-empty for any family with a free dispersion parameter
   # even at the default `dispformula = ~ 1` (a bare log-dispersion intercept,
-  # not a model worth a block). Gate on the formula having variables -- the
-  # .nakagawa_components_glmmTMB() precedent.
-  disp_form <- tryCatch(
-    stats::formula(fit, component = "disp"),
-    error = function(e) NULL
-  )
-  has_disp_model <- !is.null(disp_form) && length(all.vars(disp_form)) > 0L
-  if (has_disp_model && length(ff_all$disp) > 0L) {
+  # not a model worth a block). An offset alone, `~ offset(v)`, is a model
+  # too: the dispersion then varies from row to row.
+  if (!.glmmTMB_constant_dispersion(fit) && length(ff_all$disp) > 0L) {
     # The dispersion parameter of beta_family() is the precision phi
     # (Var = mu (1 - mu) / (1 + phi)): its model is betareg's precision
     # sub-model, and takes the same block.
@@ -728,23 +723,15 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
   ci_level,
   vc = NULL
 ) {
-  sm <- tryCatch(summary(fit)$coefficients[[component]], error = function(e) {
-    NULL
-  })
-  if (is.null(sm) || nrow(sm) == 0L) {
-    return(NULL)
-  }
-
-  nm <- rownames(sm)
-  est <- unname(sm[, "Estimate"])
-  se <- unname(sm[, "Std. Error"])
-  stat <- unname(sm[, "z value"])
-  p <- unname(sm[, "Pr(>|z|)"])
-  if (!is.null(vc)) {
-    se <- unname(sqrt(diag(vc)[paste0(component, "~", nm)]))
-    stat <- est / se
-    p <- 2 * stats::pnorm(-abs(stat))
-  }
+  # Not from summary(), which leaves out a dispersion part whose only
+  # coefficient is its intercept, `~ offset(v)` included.
+  est <- glmmTMB::fixef(fit)[[component]]
+  nm <- names(est)
+  est <- unname(est)
+  v <- diag(vc %||% stats::vcov(fit)[[component]])
+  se <- unname(sqrt(v[paste0(component, "~", nm)]))
+  stat <- est / se
+  p <- 2 * stats::pnorm(-abs(stat))
   z <- stats::qnorm(0.5 + ci_level / 2)
 
   # Factor metadata for this component: variables come from the component's

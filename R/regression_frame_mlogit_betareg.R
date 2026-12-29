@@ -662,6 +662,14 @@ as_regression_frame.betareg <- function(
 }
 
 
+# TRUE when the precision is one number: no covariate and no offset in the
+# precision part of the formula.
+.betareg_constant_precision <- function(fit) {
+  tt <- fit$terms$precision
+  is.null(tt) || length(all.vars(stats::delete.response(tt))) == 0L
+}
+
+
 # The precision sub-model of a betareg fit as a component block (label /
 # link / exp_ok / gloss / coefs), which the orchestrator promotes to a
 # labeled `Precision` block of rows. NULL for a constant precision (`y ~ x`
@@ -677,11 +685,7 @@ as_regression_frame.betareg <- function(
   vcov_type = "model",
   cluster = NULL
 ) {
-  prec_vars <- tryCatch(
-    all.vars(stats::delete.response(fit$terms$precision)),
-    error = function(e) character(0)
-  )
-  if (length(prec_vars) == 0L) {
+  if (.betareg_constant_precision(fit)) {
     return(NULL)
   }
   smp <- summary(fit)$coefficients$precision
@@ -896,7 +900,7 @@ as_regression_frame.betareg <- function(
 
   # Precision (phi) and dispersion-component coefs. The single
   # dispersion phi only exists for constant precision (y ~ x); with a
-  # precision sub-model (y ~ x | z) there is no scalar phi --
+  # precision sub-model (y ~ x | z, y ~ x | offset(z)) there is no scalar phi --
   # precision_coefs carries the full breakdown. Keep precision_phi a
   # true scalar (NA when precision varies) to match its documented
   # contract.
@@ -906,7 +910,9 @@ as_regression_frame.betareg <- function(
   } else {
     NULL
   }
-  precision_phi <- if (length(precision_coefs) == 1L) {
+  precision_phi <- if (
+    .betareg_constant_precision(fit) && length(precision_coefs) == 1L
+  ) {
     # The constant-precision coefficient is reported on the precision
     # LINK scale: identity for a one-part formula, but log for ANY
     # two-part formula (including the intercept-only `y ~ x | 1`), or
