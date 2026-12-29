@@ -62,8 +62,10 @@
 #' @section What the table shows:
 #' **A `tobit` model.** One row per coefficient, with the standard errors
 #' of the `vcov` requested. The note names the estimator. The AME is
-#' computed on the latent (uncensored) outcome, whose mean is the linear
-#' predictor, and the note says so.
+#' computed on the latent (uncensored) outcome, and the note says so: on its
+#' mean, the linear predictor, for the gaussian, logistic and t distributions,
+#' and on its median for the others (`dist = "weibull"`, `"lognormal"`), as
+#' for a `survreg()` fit ([table_regression_survival]).
 #'
 #' `"partial_chi2"` gives the likelihood-ratio chi-square of each of its
 #' terms, on request.

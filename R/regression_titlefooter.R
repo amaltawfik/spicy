@@ -913,7 +913,10 @@ build_ame_quantity_footer_block_from_frames <- function(
   quantity <- unlist(lapply(frames, function(f) {
     if (any(f$coefs$estimate_type == "ame" & !is.na(f$coefs$estimate))) {
       if (identical(f$info$class, "tobit")) {
-        "tobit"
+        # The median of a symmetric distribution is its mean.
+        symmetric <- c("gaussian", "logistic", "t")
+        law <- f$info$extras$distribution %||% "gaussian"
+        if (law %in% symmetric) "tobit" else "median"
       } else if (identical(f$info$class, "nls")) {
         "nls"
       } else if (identical(f$info$class, "survreg")) {

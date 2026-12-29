@@ -176,14 +176,9 @@ infinite. With \eqn{\eta}{eta} the linear predictor and
 \eqn{\sigma}{sigma} the scale, it is \eqn{\exp(\eta)}{exp(eta)} for a
 log-normal or a log-logistic distribution and
 \eqn{\exp(\eta) (\ln 2)^\sigma}{exp(eta) * log(2)^sigma} for a Weibull,
-an exponential or a Rayleigh one. spicy 0.14.1 and earlier took the AME on
-\code{predict(type = "response")}, which is \eqn{\exp(\eta)}{exp(eta)} for all
-of them: the median of a log-normal or a log-logistic distribution only,
-and the 63rd percentile of a Weibull, neither its mean nor its median (its
-mean when the scale is 1, the exponential). The AME of a linear term of
-these three distributions was therefore larger by
-\eqn{(\ln 2)^{-\sigma}}{log(2)^(-sigma)}.
-A distribution of the outcome itself (\code{"gaussian"},
+an exponential or a Rayleigh one. \code{predict(type = "response")} gives
+\eqn{\exp(\eta)}{exp(eta)} for all of them, which for a Weibull is the 63rd
+percentile. A distribution of the outcome itself (\code{"gaussian"},
 \code{"logistic"}, \code{"t"}, \code{"extreme"}) has its AME on the median of the latent
 (uncensored) outcome. The standard errors use the delta method on the
 coefficients and the logarithm of the scale, with the variance the table

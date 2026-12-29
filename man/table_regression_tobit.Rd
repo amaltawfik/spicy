@@ -119,8 +119,10 @@ rows are returned by
 
 \strong{A \code{tobit} model.} One row per coefficient, with the standard errors
 of the \code{vcov} requested. The note names the estimator. The AME is
-computed on the latent (uncensored) outcome, whose mean is the linear
-predictor, and the note says so.
+computed on the latent (uncensored) outcome, and the note says so: on its
+mean, the linear predictor, for the gaussian, logistic and t distributions,
+and on its median for the others (\code{dist = "weibull"}, \code{"lognormal"}), as
+for a \code{survreg()} fit (\link{table_regression_survival}).
 
 \code{"partial_chi2"} gives the likelihood-ratio chi-square of each of its
 terms, on request.

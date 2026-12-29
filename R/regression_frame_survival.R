@@ -843,23 +843,22 @@ as_regression_frame.survreg <- function(
 # scale, one per stratum, is a parameter beside the coefficients.
 .SURVREG_AME_CLASS <- "spicy_survreg_ame"
 
-# The fit the AME of a survreg fit are taken on. An AER::tobit() fit keeps its
-# own prediction, the mean of the latent outcome.
+# The fit the AME of a survreg fit are taken on, an AER::tobit() fit included:
+# the median of its latent outcome is the linear predictor for the gaussian,
+# logistic and t distributions.
 .survreg_ame_fit <- function(fit) {
   # predict() of a survreg fit is NA with an aliased coefficient.
   fit$coefficients[is.na(fit$coefficients)] <- 0
-  if (!inherits(fit, "tobit")) {
-    # The model frame, which survival does not keep: its row names find the
-    # rows of the fit in its data when insight leaves some out (the missing
-    # upper bound of an interval), and predict() reads its strata.
-    if (is.null(fit$model)) {
-      fit$model <- tryCatch(
-        .without_contrasts_dropped(stats::model.frame(fit)),
-        error = function(e) NULL
-      )
-    }
-    class(fit) <- c(.SURVREG_AME_CLASS, class(fit))
+  # The model frame, which survival does not keep: its row names find the
+  # rows of the fit in its data when insight leaves some out (the missing
+  # upper bound of an interval), and predict() reads its strata.
+  if (is.null(fit$model)) {
+    fit$model <- tryCatch(
+      .without_contrasts_dropped(stats::model.frame(fit)),
+      error = function(e) NULL
+    )
   }
+  class(fit) <- c(.SURVREG_AME_CLASS, class(fit))
   fit
 }
 
@@ -867,7 +866,7 @@ as_regression_frame.survreg <- function(
 # included, under their names: `V`, a robust matrix, which sandwich returns
 # without names. NULL without `V`: the variance is then that of the fit.
 .survreg_ame_vcov <- function(fit, V) {
-  if (!is.null(V) && inherits(fit, .SURVREG_AME_CLASS)) {
+  if (!is.null(V)) {
     dimnames(V) <- dimnames(stats::vcov(fit))
   }
   V

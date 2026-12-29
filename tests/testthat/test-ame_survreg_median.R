@@ -410,6 +410,49 @@ test_that("a stratified fit on data local to a function keeps its AME", {
   expect_false(anyNA(sp$estimate))
 })
 
+test_that("a fit whose data are gone is left without its model frame", {
+  sm_skip()
+  make <- function() {
+    Surv <- survival::Surv
+    sm_gone <- sm_lung()
+    fit <- survival::survreg(Surv(time, ev) ~ age, sm_gone)
+    rm(sm_gone)
+    fit
+  }
+  expect_null(spicy:::.survreg_ame_fit(make())$model)
+})
+
+test_that("the AME of a tobit is on the median of its latent outcome", {
+  sm_skip("AER")
+  d <- sm_lung()
+  d$y <- pmax(d$time, 100)
+  vars <- c("age", "sexf")
+  note <- function(fit) {
+    x <- table_regression(fit, show_columns = c("b", "ame"))
+    gsub("\\s+", " ", paste(attr(x, "note"), collapse = " "))
+  }
+  on_median <- spicy:::spicy_str("note_ame_median")
+  on_latent <- spicy:::spicy_str("note_ame_tobit")
+  for (dist in c("weibull", "exponential", "lognormal", "loglogistic")) {
+    fit <- AER::tobit(y ~ age + sexf, left = 100, dist = dist, data = d)
+    sm_expect(sm_ame(fit), ame_survreg_oracle(fit, ~ age + sexf, d, vars))
+    expect_match(note(fit), on_median, fixed = TRUE)
+    expect_no_match(note(fit), on_latent, fixed = TRUE)
+  }
+  # The median of a symmetric distribution is the linear predictor.
+  for (dist in c("gaussian", "logistic", "t")) {
+    fit <- AER::tobit(y ~ age + sexf, left = 100, dist = dist, data = d)
+    sp <- sm_ame(fit)
+    i <- match(c("age", "sexfFemale"), sp$term)
+    b <- c("age", "sexfFemale")
+    expect_equal(sp$estimate[i], unname(stats::coef(fit)[b]), tolerance = 1e-6)
+    se <- sqrt(diag(stats::vcov(fit)))[b]
+    expect_equal(sp$std.error[i], unname(se), tolerance = 1e-3)
+    expect_match(note(fit), on_latent, fixed = TRUE)
+    expect_no_match(note(fit), on_median, fixed = TRUE)
+  }
+})
+
 test_that("the note names the median", {
   sm_skip()
   d <- sm_lung()
