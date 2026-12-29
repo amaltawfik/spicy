@@ -183,7 +183,9 @@
 #' as sample size. McFadden's and Nagelkerke's pseudo-R-squared compare the
 #' fit with the model of its intercepts, and are given for the families of
 #' `r spicy:::.sec_link("Families with the table of their model")` except
-#' `tobit()`, whose likelihood depends on the unit of the outcome. A
+#' `tobit()`, whose likelihood depends on the unit of the outcome. A fit
+#' made with `y.arg = FALSE` takes the outcome in its data, and has neither
+#' when they are gone or have changed. A
 #' `vgam()` fit with smooth terms has neither AIC nor BIC: VGAM counts every
 #' coefficient of the basis as a parameter, not the effective degrees of
 #' freedom. A `dirichlet()` fit has no log-likelihood, AIC, BIC or

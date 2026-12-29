@@ -578,7 +578,10 @@ as_regression_frame.pvgam <- as_regression_frame.vglm
 }
 
 # The response and the weights a refit takes, read in the fit. The binomial
-# families hold proportions, and their trials as weights.
+# families hold proportions, and as weights the trials times the weights of
+# the user, kept in `extra$orig.w`: the refit takes the two apart, as the
+# log-likelihood of a row of 5 trials with a weight of 2 is not that of 10
+# trials.
 .vglm_response <- function(fit) {
   y <- fit$s4@y
   w <- if (length(fit$s4@prior.weights)) as.numeric(fit$s4@prior.weights)
@@ -587,8 +590,9 @@ as_regression_frame.pvgam <- as_regression_frame.vglm
       c("binomialff", "betabinomial") &&
       !is.null(w)
   ) {
-    y <- cbind(y, 1 - y) * w
-    w <- NULL
+    own <- as.numeric(fit$s4@extra$orig.w)
+    y <- cbind(y, 1 - y) * if (length(own)) w / own else w
+    w <- if (length(own)) own
   }
   list(y = y, w = w)
 }
@@ -1304,20 +1308,53 @@ get_predict.spicy_vglm_ame <- function(model, newdata, type = "response", ...) {
 }
 
 # The log-likelihood of the model with intercepts only, on the response, the
-# weights and the offset the fit holds.
+# weights and the offset the fit holds. A fit made with `y.arg = FALSE` holds
+# no response: that of its data serves, when the model has on it the
+# log-likelihood it had when it was fitted. NA otherwise.
 .vglm_null_loglik <- function(fit, m) {
   s4 <- fit$s4
-  yw <- .vglm_response(fit)
+  kept <- length(s4@y) > 0L
+  yw <- if (kept) {
+    .vglm_response(fit)
+  } else if (!is.null(fit$model)) {
+    list(
+      y = stats::model.response(fit$model),
+      w = stats::model.weights(fit$model)
+    )
+  }
+  if (is.null(yw$y)) {
+    return(NA_real_)
+  }
   y <- yw$y
   w <- yw$w
-  off <- if (nrow(s4@offset) == nrow(y)) s4@offset else matrix(0, nrow(y), m$M)
+  n <- NROW(y)
+  # One column per predictor: a vector enters them all.
+  off <- matrix(if (nrow(s4@offset) == n) s4@offset else 0, n, m$M)
   args <- list(y ~ 1, family = s4@family, offset = quote(off))
   args$weights <- if (!is.null(w)) quote(w)
   null <- tryCatch(
     suppressWarnings(do.call(VGAM::vglm, args)),
     error = function(e) NULL
   )
-  if (is.null(null)) NA_real_ else as.numeric(VGAM::logLik(null))
+  if (is.null(null) || !(kept || .vglm_fits_response(s4, null))) {
+    return(NA_real_)
+  }
+  as.numeric(VGAM::logLik(null))
+}
+
+# TRUE when the fit `s4` has its own log-likelihood on the response and the
+# weights of `null`, a fit made from the data.
+.vglm_fits_response <- function(s4, null) {
+  w <- null@prior.weights
+  ll <- s4@family@loglikelihood(
+    mu = s4@fitted.values,
+    y = null@y,
+    w = if (length(w)) as.numeric(w) else 1,
+    residuals = FALSE,
+    eta = s4@predictors,
+    extra = s4@extra
+  )
+  isTRUE(all.equal(ll, as.numeric(VGAM::logLik(s4)), tolerance = 1e-8))
 }
 
 # ---- Refusals -------------------------------------------------------------

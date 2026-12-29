@@ -1490,3 +1490,103 @@ test_that("the thresholds in the note say when they are no cut-points", {
   expect_match(two, "Model 2: thresholds: lo|mid = ", fixed = TRUE)
   expect_no_match(two, paste0("Model 2: thresholds: ", plain), fixed = TRUE)
 })
+
+vo_data <- function(n = 300L) {
+  set.seed(3)
+  d <- data.frame(x = rnorm(n), o = runif(n, -0.5, 0.5), w = 1:3)
+  lin <- 0.3 * d$x + d$o
+  d$nb <- rnbinom(n, size = 2, mu = exp(0.5 + lin))
+  d$s <- rbinom(n, 5, plogis(lin))
+  d$f <- 5 - d$s
+  d$ord <- cut(
+    lin + rlogis(n),
+    c(-Inf, -0.5, 0.8, Inf),
+    labels = c("lo", "mid", "hi"),
+    ordered_result = TRUE
+  )
+  d$nom <- factor(d$ord, ordered = FALSE)
+  d
+}
+vo_d <- vo_data()
+
+# ---- The null model of McFadden's R-squared ----------------------------------
+
+vo_r2 <- function(fit) {
+  gl <- broom::glance(table_regression(
+    fit,
+    show_fit_stats = c("nobs", "pseudo_r2_mcfadden")
+  ))
+  gl$pseudo.r.squared.mcfadden
+}
+vo_ratio <- function(fit, null) {
+  1 - as.numeric(VGAM::logLik(fit)) / as.numeric(VGAM::logLik(null))
+}
+
+test_that("McFadden's R-squared with an offset in several predictors", {
+  skip_on_cran()
+  skip_if_not_installed("VGAM", "1.1-15")
+  cases <- list(
+    list(nb ~ x, nb ~ 1, VGAM::negbinomial()),
+    list(ord ~ x, ord ~ 1, VGAM::cumulative(parallel = TRUE)),
+    list(nom ~ x, nom ~ 1, VGAM::multinomial())
+  )
+  for (k in cases) {
+    fit <- VGAM::vglm(k[[1L]], k[[3L]], vo_d, offset = o)
+    null <- VGAM::vglm(k[[2L]], k[[3L]], vo_d, offset = o)
+    expect_equal(vo_r2(fit), vo_ratio(fit, null), tolerance = 1e-8)
+  }
+})
+
+test_that("McFadden's R-squared of grouped outcomes with weights", {
+  skip_on_cran()
+  skip_if_not_installed("VGAM", "1.1-15")
+  for (fam in list(VGAM::binomialff(), VGAM::betabinomial())) {
+    fit <- suppressWarnings(VGAM::vglm(cbind(s, f) ~ x, fam, vo_d, weights = w))
+    null <- suppressWarnings(
+      VGAM::vglm(cbind(s, f) ~ 1, fam, vo_d, weights = w)
+    )
+    expect_equal(vo_r2(fit), vo_ratio(fit, null), tolerance = 1e-6)
+  }
+})
+
+test_that("a fit without its response takes McFadden's R-squared in its data", {
+  skip_on_cran()
+  skip_if_not_installed("VGAM", "1.1-15")
+  d <- vo_d
+  d$x[c(4L, 9L)] <- NA
+  cases <- list(
+    list(nb ~ x + offset(o), VGAM::negbinomial()),
+    list(cbind(s, f) ~ x, VGAM::binomialff()),
+    list(ord ~ x, VGAM::cumulative(parallel = TRUE)),
+    list(nom ~ x, VGAM::multinomial())
+  )
+  for (k in cases) {
+    kept <- VGAM::vglm(k[[1L]], k[[2L]], d, weights = w, subset = o > -0.4)
+    lean <- VGAM::vglm(
+      k[[1L]],
+      k[[2L]],
+      d,
+      weights = w,
+      subset = o > -0.4,
+      y.arg = FALSE
+    )
+    expect_length(lean@y, 0L)
+    expect_equal(vo_r2(lean), vo_r2(kept), tolerance = 1e-8)
+  }
+  # Without weights.
+  lean <- VGAM::vglm(nb ~ x, VGAM::poissonff, d, y.arg = FALSE)
+  kept <- VGAM::vglm(nb ~ x, VGAM::poissonff, d)
+  expect_equal(vo_r2(lean), vo_r2(kept), tolerance = 1e-8)
+  row <- "pseudo_r2_mcfadden"
+  shown <- function() {
+    table_regression(lean, output = "data.frame")$variable
+  }
+  expect_true(row %in% shown())
+  # The outcome has changed since, then the data are gone: as any default
+  # statistic without a value, the row is left out, and refused by name.
+  d$nb <- rev(d$nb)
+  expect_false(row %in% shown())
+  expect_error(vo_r2(lean), "has no value", class = "spicy_invalid_input")
+  d <- NULL
+  expect_false(row %in% shown())
+})

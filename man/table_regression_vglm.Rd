@@ -240,7 +240,9 @@ log-likelihood, AIC and BIC are those of VGAM. The BIC of a weighted fit takes t
 as sample size. McFadden's and Nagelkerke's pseudo-R-squared compare the
 fit with the model of its intercepts, and are given for the families of
 \ifelse{html}{\out{<a href="#sec-families-with-the-table-of-their-model">Families with the table of their model</a>}}{\emph{Families with the table of their model}} except
-\code{tobit()}, whose likelihood depends on the unit of the outcome. A
+\code{tobit()}, whose likelihood depends on the unit of the outcome. A fit
+made with \code{y.arg = FALSE} takes the outcome in its data, and has neither
+when they are gone or have changed. A
 \code{vgam()} fit with smooth terms has neither AIC nor BIC: VGAM counts every
 coefficient of the basis as a parameter, not the effective degrees of
 freedom. A \code{dirichlet()} fit has no log-likelihood, AIC, BIC or
