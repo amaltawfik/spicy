@@ -2020,13 +2020,15 @@ detect_factor_term_meta <- function(fit) {
   fit
 }
 
-# What the `.` of the formula of a lme4 or plm fit takes as a predictor
+# What the `.` of the formula of a lme4, plm or lme fit takes as a predictor
 # beside those of the data: it is read on the model frame, which also holds
-# the weights and, under its own name, a transformed response (`log(y)`).
-# No data has such a column. NULL when there is none.
+# the weights, the offset and, under its own name, a transformed response
+# (`log(y)`). Named by the column, which no data has. Empty when there is
+# none. The other engines read the `.` on the data, less the variables of
+# the response.
 .dot_takes <- function(fit) {
-  if (!inherits(fit, c("merMod", "plm"))) {
-    return(NULL)
+  if (!inherits(fit, c("merMod", "plm", "lme"))) {
+    return(character())
   }
   # The formula with its terms written out (.fit_without_dot()); plm keeps
   # the weights in its coefficients alone.
@@ -2035,13 +2037,67 @@ detect_factor_term_meta <- function(fit) {
     all.vars(f[[3L]]),
     gsub("`", "", .spicy_fixed_coef_names(fit), fixed = TRUE)
   )
+  y <- deparse1(f[[2L]])
+  offsets <- grep("^offset[(]", vars, value = TRUE)
+  cl <- stats::getCall(fit)
+  argument <- function(what) {
+    given <- cl[[what]]
+    paste0(
+      "the ",
+      what,
+      if (is.language(given)) sprintf(" `%s`", deparse1(given))
+    )
+  }
   taken <- c(
-    if (is.call(f[[2L]])) stats::setNames(deparse1(f[[2L]]), "response"),
-    weights = "(weights)"
+    if (is.call(f[[2L]])) stats::setNames(sprintf("the response `%s`", y), y),
+    "(weights)" = argument("weights"),
+    # plm names that column as a variable of the data could be.
+    if (!is.null(cl[["offset"]])) {
+      stats::setNames(
+        argument("offset"),
+        if (inherits(fit, "plm")) "offset" else "(offset)"
+      )
+    },
+    stats::setNames(
+      sub("^offset[(](.*)[)]$", "the offset `\\1`", offsets),
+      offsets
+    )
   )
-  taken <- names(taken)[taken %in% vars]
+  taken[names(taken) %in% vars]
+}
+
+# Said once per model, whatever its columns.
+.warn_dot_takes <- function(fit) {
+  taken <- .dot_takes(fit)
   if (length(taken)) {
-    sprintf("the `.` of the formula takes the %s as a predictor", taken[1L])
+    one <- length(taken) == 1L
+    spicy_warn(
+      c(
+        sprintf(
+          "In this `%s` model, the `.` of the formula takes %s as %s.",
+          .fit_class(fit),
+          .fmt_and(taken),
+          if (one) "a predictor" else "predictors"
+        ),
+        "i" = sprintf(
+          "To leave %s out, write the other predictors in the formula and refit.",
+          if (one) "it" else "them"
+        )
+      ),
+      class = "spicy_caveat"
+    )
+  }
+}
+
+# Why such a fit has no AME and no refit on z-scored data. NULL for the
+# others.
+.dot_no_data <- function(fit) {
+  taken <- names(.dot_takes(fit))
+  if (length(taken)) {
+    sprintf(
+      "the data have no variable `%s`, a predictor of the model",
+      taken[1L]
+    )
   }
 }
 

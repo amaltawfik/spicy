@@ -2088,6 +2088,12 @@
 #' `spicy_ignored_subset` warning, under `spicy_caveat`, is raised once
 #' per model. Filter the data before fitting instead.
 #'
+#' With a `.` in the formula, lme4, plm and `nlme::lme()` also take as
+#' predictors the columns of the model frame that the data do not have: a
+#' transformed response (`log(y)`), the weights, the offset. A
+#' `spicy_caveat` warning names them, once per model. Write the predictors
+#' in the formula instead.
+#'
 #' @seealso
 #' [table_regression_models()] for the registry of supported model
 #' classes; the pages of the model families listed under

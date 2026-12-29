@@ -803,6 +803,23 @@ test_that("a lmer with a `.` has the AME, the betas and the test of its twin", {
   )
 })
 
+# The table and what it says, by class of warning.
+ao_said <- function(...) {
+  out <- list(caveat = character(), fallback = character())
+  out$tab <- withCallingHandlers(
+    table_regression(...),
+    spicy_caveat = function(w) {
+      out$caveat <<- c(out$caveat, conditionMessage(w))
+      invokeRestart("muffleWarning")
+    },
+    spicy_fallback = function(w) {
+      out$fallback <<- c(out$fallback, conditionMessage(w))
+      invokeRestart("muffleWarning")
+    }
+  )
+  out
+}
+
 test_that("an offset stays in a lme4 fit with a `.`", {
   ao_skip("lme4")
   d <- ao_dot()
@@ -815,23 +832,93 @@ test_that("an offset stays in a lme4 fit with a `.`", {
   expect_equal(predict(bare, newdata = d), fitted(dot), tolerance = 1e-8)
 })
 
-test_that("weights a `.` takes as a predictor: no betas, and it is said", {
+test_that("what a `.` takes beside the data is said once per model", {
+  ao_skip("lme4", "nlme")
+  d <- ao_dot()
+  d$y <- exp(d$y / 3)
+  w <- ao_d$w
+  o <- ao_d$lo
+  f <- y ~ . - id + (1 | id)
+  # lme4 does not converge on a response that is its own predictor.
+  fits <- suppressMessages(suppressWarnings(list(
+    "the response `log(y)` as a predictor" = lme4::lmer(
+      log(y) ~ . - id + (1 | id),
+      data = d
+    ),
+    "the weights `w` as a predictor" = lme4::lmer(f, data = d, weights = w),
+    "the offset `o` as a predictor" = lme4::lmer(f, data = d, offset = o),
+    "the offset `x/2` as a predictor" = lme4::lmer(
+      y ~ . - id + offset(x / 2) + (1 | id),
+      data = d
+    ),
+    # The weights of this call are numbers, without a name.
+    "the response `log(y)` and the weights as predictors" = do.call(
+      lme4::lmer,
+      list(log(y) ~ . - id + (1 | id), data = d, weights = w)
+    )
+  )))
+  for (what in names(fits)) {
+    for (columns in list(c("b", "se"), c("b", "ame"), c("b", "beta"))) {
+      said <- ao_said(
+        fits[[what]],
+        show_columns = columns,
+        standardized = if ("beta" %in% columns) "refit" else "none"
+      )
+      expect_length(said$caveat, 1L)
+      expect_match(
+        said$caveat,
+        paste("In this `lmerMod` model, the `.` of the formula takes", what),
+        fixed = TRUE
+      )
+      # The empty column has its own reason, and does not say it again.
+      expect_length(said$fallback, sum(c("ame", "beta") %in% columns))
+      for (reason in said$fallback) {
+        expect_match(reason, "the data have no variable `", fixed = TRUE)
+      }
+    }
+  }
+  # lme() of nlme takes the response the same way.
+  fit <- nlme::lme(
+    log(y) ~ . - id,
+    random = ~ 1 | id,
+    data = d,
+    control = nlme::lmeControl(opt = "optim", returnObject = TRUE)
+  )
+  said <- ao_said(fit, show_columns = c("b", "ame"))
+  expect_match(
+    said$caveat,
+    "In this `lme` model, the `.` of the formula takes the response `log(y)`",
+    fixed = TRUE,
+    all = FALSE
+  )
+  expect_match(
+    said$fallback,
+    "the data have no variable `log(y)`",
+    fixed = TRUE,
+    all = FALSE
+  )
+  # Each model of the table is asked, in a table of fit statistics too.
+  said <- ao_said(unname(fits[1:2]), show_columns = "none")
+  expect_length(grep("the `.` of the formula", said$caveat, fixed = TRUE), 2L)
+  # The `.` of the other engines leaves the variables of the response out.
+  expect_no_warning(tab <- table_regression(lm(log(y) ~ . - id, d)))
+  expect_false(any(grepl("y", trimws(tab$Variable)[2:7], fixed = TRUE)))
+})
+
+test_that("weights a `.` takes as a predictor leave no betas", {
   ao_skip("lme4")
   d <- ao_dot()
   w <- ao_d$w
   fit <- lme4::lmer(y ~ . - id + (1 | id), data = d, weights = w)
   expect_true("`(weights)`" %in% names(lme4::fixef(fit)))
-  expect_warning(
-    tab <- table_regression(
-      fit,
-      show_columns = c("b", "beta"),
-      standardized = "refit"
-    ),
-    "takes the weights as a predictor",
-    class = "spicy_fallback"
+  said <- ao_said(fit, show_columns = c("b", "beta"), standardized = "refit")
+  expect_match(
+    said$fallback,
+    "stopped with: the data have no variable `(weights)`, a predictor",
+    fixed = TRUE
   )
-  expect_true(all(c("g:", "a (ref.)") %in% trimws(tab$Variable)))
-  expect_no_match(attr(tab, "note"), "p = 1.000", fixed = TRUE)
+  expect_true(all(c("g:", "a (ref.)") %in% trimws(said$tab$Variable)))
+  expect_no_match(attr(said$tab, "note"), "p = 1.000", fixed = TRUE)
 })
 
 test_that("a plm with a `.` has the rows and the AME of its twin", {
@@ -888,45 +975,62 @@ test_that("no AME when a `.` takes the weights or the response, said once", {
   ao_skip("lme4", "plm")
   d <- ao_dot()
   w <- ao_d$w
-  reasons <- function(fit) {
-    said <- character()
-    a <- withCallingHandlers(ao_ame(fit), spicy_fallback = function(w) {
-      said <<- c(said, conditionMessage(w))
-      invokeRestart("muffleWarning")
-    })
-    expect_false(any(is.finite(a$est)))
-    said
+  none <- function(fit, column, takes) {
+    said <- ao_said(fit, show_columns = c("b", "ame"), output = "long")
+    lo <- said$tab
+    expect_false(any(is.finite(lo$estimate[lo$estimate_type == "ame"])))
+    dot <- grep("the `.` of", said$caveat, fixed = TRUE, value = TRUE)
+    expect_length(dot, 1L)
+    expect_match(dot, takes, fixed = TRUE)
+    expect_length(said$fallback, 1L)
+    expect_match(
+      said$fallback,
+      sprintf(
+        "not computed: the data have no variable `%s`, a predictor of the model.",
+        column
+      ),
+      fixed = TRUE
+    )
+    expect_match(
+      said$fallback,
+      "Write the predictors in the formula",
+      fixed = TRUE
+    )
   }
-  said <- reasons(lme4::lmer(y ~ . - id + (1 | id), data = d, weights = w))
-  expect_length(said, 1L)
-  expect_match(
-    said,
-    "not computed: the `.` of the formula takes the weights as a predictor.",
-    fixed = TRUE
+  none(
+    lme4::lmer(y ~ . - id + (1 | id), data = d, weights = w),
+    "(weights)",
+    "takes the weights `w` as a predictor"
   )
-  expect_match(said, "Write the predictors in the formula", fixed = TRUE)
   p <- d
   p$time <- factor(rep(1:10, each = 40))
   p$w <- w
+  at <- c("id", "time")
   # plm itself warns when it fits a `.`.
-  fit <- suppressWarnings(plm::plm(
+  weighted <- suppressWarnings(plm::plm(
     y ~ . - id - time - w,
     data = p,
-    index = c("id", "time"),
+    index = at,
     weights = w,
     model = "pooling"
   ))
-  expect_true("`(weights)`" %in% names(coef(fit)))
-  said <- reasons(fit)
-  expect_length(said, 1L)
-  expect_match(said, "takes the weights as a predictor", fixed = TRUE)
-  # lme4 reads the `.` on its model frame, where `log(y)` is a column.
-  d$y <- exp(d$y / 3)
-  fit <- suppressWarnings(lme4::lmer(log(y) ~ . - id + (1 | id), data = d))
-  expect_true("`log(y)`" %in% names(lme4::fixef(fit)))
-  said <- reasons(fit)
-  expect_length(said, 1L)
-  expect_match(said, "takes the response as a predictor", fixed = TRUE)
+  expect_true("`(weights)`" %in% names(coef(weighted)))
+  none(weighted, "(weights)", "takes the weights `w` as a predictor")
+  # plm leaves an offset out of the fit, and its `.` takes it.
+  shifted <- suppressWarnings(
+    plm::plm(y ~ . - id - time - w, p, index = at, offset = w)
+  )
+  none(shifted, "offset", "takes the offset `w` as a predictor")
+  # Both read the `.` on their model frame, where `log(y)` is a column.
+  d$y <- p$y <- exp(d$y / 3)
+  mixed <- suppressWarnings(lme4::lmer(log(y) ~ . - id + (1 | id), data = d))
+  expect_true("`log(y)`" %in% names(lme4::fixef(mixed)))
+  none(mixed, "log(y)", "takes the response `log(y)` as a predictor")
+  panel <- suppressWarnings(
+    plm::plm(log(y) ~ . - id - time - w, p, index = at, model = "pooling")
+  )
+  expect_true("`log(y)`" %in% names(coef(panel)))
+  none(panel, "log(y)", "takes the response `log(y)` as a predictor")
 })
 
 test_that("a function of a variable beside the `.` of a lme4 fit is one term", {

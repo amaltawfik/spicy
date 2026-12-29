@@ -3711,13 +3711,13 @@ extract_ame_glm <- function(
   }
 }
 
-# Why no AME is taken when the `.` of the formula has the weights or the
-# response among the predictors (.dot_takes()): the data have no such column.
+# Why no AME is taken when the `.` of the formula takes a column of the
+# model frame that the data do not have (.dot_takes()).
 .ame_dot_refused <- function(fit) {
-  taken <- .dot_takes(fit)
-  if (!is.null(taken)) {
+  why <- .dot_no_data(fit)
+  if (!is.null(why)) {
     structure(
-      paste0(taken, "."),
+      paste0(why, "."),
       hint = "Write the predictors in the formula and refit."
     )
   }

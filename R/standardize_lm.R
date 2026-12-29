@@ -860,9 +860,9 @@ extract_beta_rows <- function(
   if (is.null(data)) {
     return(.refit_declined("data")) # the data of the fit cannot be found
   }
-  taken <- .dot_takes(fit)
-  if (!is.null(taken)) {
-    return(.refit_declined("engine", taken))
+  why <- .dot_no_data(fit)
+  if (!is.null(why)) {
+    return(.refit_declined("engine", why))
   }
 
   # The response is z-scored with the predictors for a linear model only

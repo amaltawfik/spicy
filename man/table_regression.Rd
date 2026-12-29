@@ -2454,6 +2454,12 @@ logistf and the two-step fits of sampleSelection (\code{heckit()}). Such a
 fit is tabulated as it was fitted, on every row, and a
 \code{spicy_ignored_subset} warning, under \code{spicy_caveat}, is raised once
 per model. Filter the data before fitting instead.
+
+With a \code{.} in the formula, lme4, plm and \code{nlme::lme()} also take as
+predictors the columns of the model frame that the data do not have: a
+transformed response (\code{log(y)}), the weights, the offset. A
+\code{spicy_caveat} warning names them, once per model. Write the predictors
+in the formula instead.
 }
 
 \section{Rounding}{
