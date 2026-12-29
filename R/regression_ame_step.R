@@ -1,0 +1,526 @@
+# The step of the average slope of a numeric predictor.
+#
+# The AME of a numeric predictor is the average of dY/dX over the rows of
+# the model, a centered difference between x - h/2 and x + h/2. The step of
+# marginaleffects, 1e-4 times the range of x for every row, fails a predictor
+# read through a transform in two ways. A row whose prediction does not exist
+# on one side (`sqrt(x)` at 0, `log(x)` for x < h/2) leaves the average
+# without a word, and a transform that bends within the step near its small
+# values (`log(x)` over several orders of magnitude, `1/x`) gives another
+# slope. One function chooses the step for every route, .ame_step_for(): the
+# default step when it is good, the first tenth of it that is otherwise, or
+# no AME, with its reason. It is asked before marginaleffects is, so that no
+# result rests on what marginaleffects does with a missing prediction.
+
+# The calls a slope can cross with the default step: defined and smooth on
+# the whole line, and the operators of a formula. `^` and `/` depend on
+# their arguments (.ame_regular_in()).
+.AME_REGULAR_CALLS <- strsplit(
+  paste(
+    "+ - * ( I poly ns bs scale offset rcs lsp pol s te ti t2 exp abs",
+    "pmin pmax : | || %in%"
+  ),
+  " ",
+  fixed = TRUE
+)[[1L]]
+
+# TRUE when every occurrence of `v` in the expression `e` sits bare or
+# inside such calls.
+.ame_regular_in <- function(e, v) {
+  if (!v %in% all.vars(e) || is.name(e)) {
+    return(TRUE)
+  }
+  fn <- e[[1L]]
+  if (is.call(fn) && identical(fn[[1L]], as.name("::"))) {
+    fn <- fn[[3L]]
+  }
+  if (!is.name(fn)) {
+    return(FALSE)
+  }
+  fn <- as.character(fn)
+  if (fn == "^") {
+    k <- e[[3L]]
+    return(
+      is.numeric(k) && k >= 1 && k == round(k) && .ame_regular_in(e[[2L]], v)
+    )
+  }
+  if (fn == "/") {
+    return(!v %in% all.vars(e[[3L]]) && .ame_regular_in(e[[2L]], v))
+  }
+  fn %in%
+    .AME_REGULAR_CALLS &&
+    all(vapply(as.list(e)[-1L], .ame_regular_in, logical(1), v = v))
+}
+
+# The numbers among `vars` whose slope may need another step: neither a 0/1
+# variable nor one a term holds as classes, both compared by level, and read
+# through another call than those above.
+.ame_step_vars <- function(fit, vars, data) {
+  by_class <- c(
+    "factor as.factor ordered as.ordered as.character C strata cluster",
+    "interaction i mo"
+  )
+  by_class <- unlist(strsplit(by_class, " ", fixed = TRUE))
+  classes <- function(e) {
+    if (!is.call(e)) {
+      return(NULL)
+    }
+    if (sub("^.*::", "", deparse1(e[[1L]])) %in% by_class) {
+      return(all.vars(e))
+    }
+    unlist(lapply(as.list(e)[-1L], classes))
+  }
+  numbers <- Filter(
+    function(v) {
+      x <- data[[v]]
+      is.numeric(x) && is.null(dim(x)) && !all(x[!is.na(x)] %in% 0:1)
+    },
+    intersect(vars, names(data))
+  )
+  numbers <- .ame_irregular(fit, numbers)
+  if (length(numbers) > 0L) {
+    numbers <- setdiff(numbers, unlist(lapply(.ame_held(fit), classes)))
+  }
+  numbers
+}
+
+# The expressions the formulas of `fit` read their variables in, NULL for a
+# fit without terms.
+.ame_held <- function(fit) {
+  tt <- tryCatch(stats::terms(fit), error = function(e) NULL)
+  if (!is.null(tt)) {
+    c(
+      as.list(attr(stats::delete.response(tt), "variables"))[-1L],
+      lapply(.ame_formulas(fit), function(f) f[[length(f)]])
+    )
+  }
+}
+
+# Those of the variables `vars` that a formula of `fit` reads through
+# another call: their step is checked. A variable no formula names, or a fit
+# without terms (its formula is then no sum of terms), is checked too.
+.ame_irregular <- function(fit, vars) {
+  held <- if (length(vars) > 0L) .ame_held(fit)
+  if (is.null(held)) {
+    return(vars)
+  }
+  named <- unlist(lapply(held, all.vars))
+  Filter(
+    function(v) {
+      !all(vapply(held, .ame_regular_in, logical(1), v = v)) ||
+        !any(c(v, ".") %in% named)
+    },
+    vars
+  )
+}
+
+# The step of the average slope of a predictor (`ame_type = "slope"`), or
+# whether its comparison exists ("unit", "sd": `gap`, the increase).
+#
+# `at(delta, rows)`: the predictions of the rows `rows` with the predictor
+# moved by `delta` from its observed values, a column per outcome category,
+# on the scale of the AME. `x`: the observed values; `w`: the weights the
+# AME is averaged with.
+#
+# A step e is good when every row has its prediction on both sides, and
+# when the slopes of the rows at e and at e / 10 agree: the mean of their
+# absolute differences, weighted as the AME, is at most 1e-6 of the mean
+# absolute slope, beyond the rounding of a slope at e / 10. The error of a
+# centered difference falls as the square of its step, so that difference is
+# the error at e. The rounding is .AME_ROUNDING units of the machine
+# precision, on the prediction and on the moved value of x. The steps tried
+# are the default one and its tenths, until the rounding passes 1e-4 of the
+# slopes, or down to .AME_LAST_STEP of the default. A row without a
+# prediction at its observed value is no row of the AME. Every quantity is
+# relative to the values of x, to the predictions or to the machine
+# precision: the decision does not depend on the unit of x.
+#
+# The value: `step`, and `reduced` when it is not the default one; without a
+# good step, `reason`: "domain" (the prediction does not exist just beside
+# `k` of the `n` values), "gap" (not after the increase), "unsettled" (the
+# slopes of no step agree). `unit`: whether the comparison of
+# `ame_type = "unit"` exists. `groups`: the outcome categories.
+.AME_ROUNDING <- 4
+.AME_LAST_STEP <- 1e-9
+
+.ame_step_for <- function(at, x, w = NULL, gap = NULL) {
+  w <- w %||% rep(1, length(x))
+  rows <- which(is.finite(x) & w > 0)
+  gone_at <- function(delta, rows) {
+    if (length(rows) == 0L) {
+      return(rows)
+    }
+    rows[rowSums(!is.finite(at(delta, rows))) > 0]
+  }
+  # The rows without a prediction after an increase, among those that have
+  # one before it.
+  lost_by <- function(gap) {
+    gone <- gone_at(gap, rows)
+    setdiff(gone, gone_at(0, gone))
+  }
+  if (!is.null(gap)) {
+    gone <- lost_by(gap)
+    return(
+      if (length(gone) > 0L) {
+        list(
+          reason = "gap",
+          k = length(gone),
+          n = length(rows),
+          groups = colnames(at(0, rows[1L]))
+        )
+      } else {
+        list(reduced = FALSE)
+      }
+    )
+  }
+  refuse <- function(reason, ...) {
+    list(
+      reason = reason,
+      unit = length(lost_by(1)) == 0L,
+      groups = colnames(now$s),
+      ...
+    )
+  }
+  slopes_at <- function(e) {
+    lo <- at(-e / 2, rows)
+    hi <- at(e / 2, rows)
+    s <- (hi - lo) / e
+    wr <- w[rows] / sum(w[rows])
+    size <- (abs(lo) + abs(hi)) / 2 + abs(s) * abs(x[rows])
+    list(
+      s = s,
+      gone = rows[rowSums(!is.finite(s)) > 0],
+      mean = function(m) colSums(wr * abs(m)),
+      rounding = .AME_ROUNDING * .Machine$double.eps * colSums(wr * size) / e
+    )
+  }
+  e <- 1e-4 * diff(range(x[rows]))
+  e <- if (e == 0) 1e-4 else e
+  default <- e
+  now <- slopes_at(e)
+  if (length(now$gone) > 0L) {
+    out <- gone_at(0, now$gone)
+    rows <- setdiff(rows, out)
+    gone <- setdiff(now$gone, out)
+    # The smallest move, or the smallest the values can tell.
+    tiny <- pmax(.AME_LAST_STEP * e, 4 * .Machine$double.eps * abs(x))[gone]
+    never <- union(gone_at(-tiny / 2, gone), gone_at(tiny / 2, gone))
+    if (length(never) > 0L) {
+      return(refuse("domain", k = length(never), n = length(rows)))
+    }
+    if (length(out) > 0L) {
+      now <- slopes_at(e)
+    }
+  }
+  repeat {
+    finer <- slopes_at(e / 10)
+    scale <- finer$mean(finer$s)
+    if (length(now$gone) == 0L) {
+      open <- finer$mean(finer$s - now$s) > 1e-6 * scale + finer$rounding
+      if (!any(open)) {
+        return(list(step = e, reduced = e < default))
+      }
+      if (any(open & finer$rounding > 1e-4 * scale)) {
+        return(refuse("unsettled"))
+      }
+    }
+    e <- e / 10
+    now <- finer
+    if (e < .AME_LAST_STEP * default) {
+      return(refuse("unsettled"))
+    }
+  }
+}
+
+# `at()` of .ame_step_for() for a fit marginaleffects predicts: the
+# predictions of `model` with the arguments of its AME (`dots`), on the scale
+# of an AME (the default one of get_predict()), `v` moved in `data`. A
+# Bayesian fit gives the mean of its draws, whose slope is the mean slope of
+# the draws.
+.ame_moved_predictions <- function(model, data, v, dots = list()) {
+  data <- as.data.frame(data)
+  if (!"rowid" %in% names(data)) {
+    data$rowid <- seq_len(nrow(data))
+  }
+  function(delta, rows) {
+    # Some predict() methods drop a dimension on one row.
+    one <- length(rows) == 1L
+    nd <- data[if (one) c(rows, rows) else rows, , drop = FALSE]
+    nd[[v]] <- nd[[v]] + delta
+    p <- suppressWarnings(suppressMessages(do.call(
+      marginaleffects::get_predict,
+      c(list(quote(model), newdata = quote(nd)), dots)
+    )))
+    draws <- attr(p, "posterior_draws")
+    est <- if (is.null(draws)) p$estimate else rowMeans(draws)
+    g <- as.character(p$group %||% rep("", length(est)))
+    # By category, as the rows were given.
+    by_group <- lapply(stats::setNames(nm = unique(g)), function(lv) {
+      i <- which(g == lv)
+      if (!is.null(p$rowid)) {
+        i <- i[order(match(p$rowid[i], nd$rowid))]
+      }
+      est[i]
+    })
+    out <- do.call(cbind, by_group)
+    # cbind() leaves out the name of a sole category, "".
+    colnames(out) <- unique(g)
+    if (one) out[1L, , drop = FALSE] else out
+  }
+}
+
+# What .ame_step_for() says of each predictor of `vars`, those alone the
+# default call is no good for: a smaller step, or no AME. `gap`, a function
+# of the values, asks for the existence of a comparison.
+.ame_find_steps <- function(vars, model, data, args, gap = NULL) {
+  # What the call passes on to predict().
+  dots <- args[setdiff(
+    names(args),
+    c("newdata", "variables", "vcov", "conf_level", "wts", "df")
+  )]
+  found <- lapply(stats::setNames(nm = vars), function(v) {
+    x <- as.numeric(data[[v]])
+    w <- args$wts
+    tryCatch(
+      .ame_step_for(
+        .ame_moved_predictions(model, data, v, dots),
+        x,
+        if (is.numeric(w) && length(w) == length(x)) w,
+        gap = if (!is.null(gap)) gap(x)
+      ),
+      # A check that fails leaves the AME as it is, as that of a jump does.
+      error = function(e) list(reduced = FALSE)
+    )
+  })
+  Filter(function(f) !is.null(f$reason) || f$reduced, found)
+}
+
+# The part of the AME table of each predictor of `found`
+# (.ame_find_steps()): its slope over its step, the change of the prediction
+# between x - step / 2 and x + step / 2 (avg_comparisons()) over the step,
+# or the rows of a predictor without AME, recorded for .ame_guard_step().
+# `run(fun, more)` calls marginaleffects with the arguments `args`.
+.ame_parts_of_steps <- function(found, model, args, run) {
+  lapply(names(found), function(v) {
+    f <- found[[v]]
+    if (!is.null(f$reason)) {
+      .ame_refuse(v, f)
+      return(.ame_part_refused(v, f$groups, model))
+    }
+    around <- function(x) data.frame(lo = x - f$step / 2, hi = x + f$step / 2)
+    more <- list(variables = stats::setNames(list(around), v))
+    if (!inherits(model, c("stanreg", "brmsfit")) && !isFALSE(args$vcov)) {
+      more$numderiv <- .ame_reduced_numderiv(
+        marginaleffects::get_coef(model),
+        if (is.matrix(args$vcov)) {
+          args$vcov
+        } else {
+          marginaleffects::get_vcov(model, vcov = TRUE)
+        }
+      )
+    }
+    .ame_part(run(quote(marginaleffects::avg_comparisons), more), by = f$step)
+  })
+}
+
+# The `numderiv` of a slope over a reduced step: Richardson's extrapolation,
+# with a step of 0.01 standard error for each coefficient. The forward
+# difference marginaleffects takes by default moves a coefficient by 1.5e-8
+# of its value, and the rounding of a slope over a small step, divided by
+# that, gave standard errors off by 1e-3 (polr). The steps of numDeriv are
+# absolute for a coefficient near 1e-6, that of a predictor in large units.
+# `V`, the variance of the AME; a coefficient without a variance takes a
+# step of its own size.
+.ame_reduced_numderiv <- function(b, V) {
+  list(
+    "richardson",
+    d = 0,
+    eps = .ame_coef_steps(b, V),
+    zero_tol = Inf,
+    r = 2
+  )
+}
+
+.ame_coef_steps <- function(b, V) {
+  se <- suppressWarnings(sqrt(diag(as.matrix(V))))
+  if (!is.null(names(b)) && all(names(b) %in% names(se))) {
+    se <- se[names(b)]
+  }
+  if (length(se) != length(b)) {
+    se <- rep(NA_real_, length(b))
+  }
+  own <- 1e-4 * pmax(abs(b), 1e-4, na.rm = TRUE)
+  unname(ifelse(is.finite(se) & se > 0, 1e-2 * se, own))
+}
+
+# ---- An AME table made of several ------------------------------------------
+
+.ame_row_key <- function(tab) {
+  paste(tab$term, tab$contrast %||% "", tab$group %||% "", sep = "\r")
+}
+
+# A table of marginaleffects as a part of an AME table. `by`: the step the
+# differences of the predictions are divided by, for the slope over that
+# step. What marginaleffects reads in its table is read when it is asked.
+.ame_part <- function(tab, by = NULL) {
+  rows <- as.data.frame(tab)
+  if (!is.null(by)) {
+    rows$contrast <- "dY/dX"
+    on <- intersect(
+      names(rows),
+      c("estimate", "std.error", "conf.low", "conf.high")
+    )
+    rows[on] <- lapply(rows[on], `/`, by)
+  }
+  list(
+    rows = rows,
+    jacobian = function() {
+      marginaleffects::components(tab, "jacobian") / (by %||% 1)
+    },
+    draws = function() {
+      d <- as.data.frame(marginaleffects::posterior_draws(tab))
+      if (!is.null(by)) {
+        d$contrast <- "dY/dX"
+        d$draw <- d$draw / by
+      }
+      d[intersect(c("term", "group", "contrast", "draw"), names(d))]
+    }
+  )
+}
+
+# The rows of a predictor without a good step, one per outcome category of
+# `groups`, emptied by .ame_guard_step(). Zeros until then: a table that
+# combines the categories (an ordinal lrm) multiplies them by other rows.
+.ame_part_refused <- function(v, groups, model) {
+  rows <- data.frame(
+    term = v,
+    contrast = "dY/dX",
+    estimate = rep(0, length(groups)),
+    std.error = NA_real_,
+    statistic = NA_real_,
+    p.value = NA_real_,
+    conf.low = NA_real_,
+    conf.high = NA_real_
+  )
+  if (length(groups) > 1L) {
+    rows$group <- groups
+  }
+  list(
+    rows = rows,
+    jacobian = function() {
+      b <- names(marginaleffects::get_coef(model))
+      matrix(0, nrow(rows), length(b), dimnames = list(NULL, b))
+    },
+    draws = function() NULL
+  )
+}
+
+# `tab`, a table of marginaleffects or NULL, with the rows of `parts`.
+.ame_stack <- function(tab, parts) {
+  if (length(parts) == 0L) {
+    return(tab)
+  }
+  parts <- c(if (!is.null(tab)) list(.ame_part(tab)), parts)
+  tabs <- lapply(parts, `[[`, "rows")
+  out <- Reduce(
+    .rbind_union,
+    lapply(tabs, function(t) {
+      if (!is.null(t$group)) {
+        t$group <- as.character(t$group)
+      }
+      t
+    })
+  )
+  attr(out, "spicy_parts") <- parts
+  out
+}
+
+# The Jacobian of an AME table in the coefficients, row for row, and the
+# draws of a Bayesian one.
+.ame_jacobian <- function(tab) {
+  parts <- attr(tab, "spicy_parts")
+  if (is.null(parts)) {
+    return(marginaleffects::components(tab, "jacobian"))
+  }
+  do.call(rbind, lapply(parts, function(p) p$jacobian()))
+}
+
+.ame_draws <- function(tab) {
+  parts <- attr(tab, "spicy_parts")
+  if (is.null(parts)) {
+    return(marginaleffects::posterior_draws(tab))
+  }
+  do.call(rbind, lapply(parts, function(p) p$draws()))
+}
+
+# ---- The predictors without a good step ------------------------------------
+
+# `found` (.ame_step_for()) held for the predictor `v`, until
+# .ame_guard_step() has looked for a jump of its prediction, which is said
+# in place of it. NULL forgets it.
+.ame_refuse <- function(v, found) {
+  refused <- .ame_state$refused %||% list()
+  refused[[v]] <- found
+  .ame_state$refused <- refused
+}
+
+# The predictors held whose rows are among those of `vars`, but for those of
+# `jump`: each named in a warning, its reason recorded for the note of the
+# table (`.ame_state$undefined`).
+.ame_refused_steps <- function(vars, jump, ame_type) {
+  refused <- .ame_state$refused
+  .ame_state$refused <- NULL
+  refused <- refused[setdiff(intersect(names(refused), vars), jump)]
+  for (v in names(refused)) {
+    .warn_ame_no_step(v, refused[[v]], ame_type)
+  }
+  if (!is.null(.ame_state$undefined)) {
+    .ame_state$undefined <- unique(c(
+      .ame_state$undefined,
+      vapply(refused, `[[`, character(1), "reason", USE.NAMES = FALSE)
+    ))
+  }
+  names(refused)
+}
+
+.warn_ame_no_step <- function(v, found, ame_type) {
+  why <- switch(
+    found$reason,
+    domain = sprintf(
+      paste0(
+        "the prediction of the model does not exist just beside %d of its ",
+        "%d observed values, and a slope needs it on both sides."
+      ),
+      found$k,
+      found$n
+    ),
+    gap = sprintf(
+      paste0(
+        "the prediction of the model does not exist one %s above %d of its ",
+        "%d observed values."
+      ),
+      if (identical(ame_type, "sd")) "standard deviation" else "unit",
+      found$k,
+      found$n
+    ),
+    unsettled = paste0(
+      "its average slope does not settle as the step of the numerical ",
+      "derivative decreases."
+    )
+  )
+  spicy_warn(
+    c(
+      sprintf("No AME for `%s`: %s", v, why),
+      "i" = if (isTRUE(found$unit)) {
+        paste0(
+          "Use `ame_type = \"unit\"` for the average effect of a one-unit ",
+          "increase, which is defined."
+        )
+      },
+      "i" = "The AME cells are left empty."
+    ),
+    class = "spicy_undefined_stat",
+    # Imputed data: one warning, whatever the count of each data set.
+    spicy_key = paste("ame_no_step", v, found$reason)
+  )
+}

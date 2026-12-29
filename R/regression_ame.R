@@ -222,6 +222,7 @@
     on.exit(options(old_classes), add = TRUE)
   }
   args <- list(...)
+  .ame_state$refused <- NULL
   # The default scale goes by the first class of the fit.
   if (!is.null(own) && inherits(model, "polr")) {
     args$type <- "probs"
@@ -319,26 +320,72 @@
       }
     )
   }
-  slopes <- run(quote(marginaleffects::avg_slopes))
-  if (identical(ame_type, "slope")) {
-    return(slopes)
-  }
-  terms <- unique(as.character(slopes$term))
-  cont <- unique(as.character(slopes$term[slopes$contrast %in% "dY/dX"]))
-  if (length(cont) == 0L) {
-    return(slopes)
-  }
-  variables <- stats::setNames(rep(list(NULL), length(terms)), terms)
-  w <- gap_wts %||% args$wts
+  slope <- identical(ame_type, "slope")
+  data <- args$newdata %||% data
+  w <- if (!slope) gap_wts %||% args$wts
   # The same number of trials in every row weights nothing in the average,
   # and counts in the standard deviation.
-  if (!is.numeric(w) && !.is_design_fit(fit)) {
+  if (!slope && !is.numeric(w) && !.is_design_fit(fit)) {
     w <- .ame_row_wts(fit)
     if (!is.null(w) && !.reg_trials_weights(fit, w)) w <- NULL
   }
   trials <- is.numeric(w) && .reg_trials_weights(fit, w)
+  # The predictors read through a transform: is the default step good for
+  # their slope, or does their comparison exist (.ame_step_for())? One that
+  # fails is left out of the call, and has a table of its own (`parts`): its
+  # slope over a smaller step, or rows .ame_guard_step() empties.
+  all_vars <- unique(vars %||% .ame_predictors(fit))
+  checked <- .ame_step_vars(fit, all_vars, data)
+  found <- .ame_find_steps(
+    checked,
+    model,
+    data,
+    args,
+    gap = if (!slope) function(x) .ame_gap_size(x, ame_type, w, trials)
+  )
+  apart <- names(found)
+  parts <- .ame_parts_of_steps(
+    # A variable of an offset alone has no row.
+    if (length(found) > 0L) {
+      found[setdiff(apart, .offset_only_vars(fit))]
+    },
+    model,
+    args,
+    run
+  )
+  # avg_slopes() of the variables but `out`, called as it is without them.
+  slopes_without <- function(out) {
+    if (length(out) == 0L) {
+      return(run(quote(marginaleffects::avg_slopes)))
+    }
+    left <- setdiff(intersect(all_vars, names(data)), out)
+    if (length(left) > 0L) {
+      run(quote(marginaleffects::avg_slopes), list(variables = left))
+    }
+  }
+  if (slope) {
+    return(.ame_stack(slopes_without(apart), parts))
+  }
+  # The slopes say which variables are continuous. Those checked are known
+  # to be, and their slope may not exist where their comparison does.
+  slopes <- slopes_without(checked)
+  cont <- c(
+    unique(as.character(slopes$term[slopes$contrast %in% "dY/dX"])),
+    setdiff(checked, apart)
+  )
+  if (length(cont) == 0L) {
+    return(.ame_stack(slopes, parts))
+  }
+  terms <- unique(c(as.character(slopes$term), cont))
+  variables <- stats::setNames(rep(list(NULL), length(terms)), terms)
   variables[cont] <- list(.ame_gap(ame_type, w, trials))
-  run(quote(marginaleffects::avg_comparisons), list(variables = variables))
+  .ame_stack(
+    run(
+      quote(marginaleffects::avg_comparisons),
+      list(variables = variables)
+    ),
+    parts
+  )
 }
 
 # The numbers whose name is not syntactic that the terms of `fit` hold as
@@ -693,6 +740,7 @@ extract_ame_satterthwaite <- function(
   # `poly(x, 2)`, `ns(x, 3)` name the variable x). The AME of an lm is
   # linear in the coefficients whatever the formula, so every one of
   # them has its contrast (`build_ame_contrasts_for_predictor()`).
+  .ame_state$refused <- NULL
   preds <- .ame_lm_predictor_vars(fit)
   if (length(preds) == 0L) {
     return(empty_coefs_long())
@@ -1050,7 +1098,9 @@ build_ame_contrasts_for_predictor <- function(fit, v, ame_type = "slope") {
 #   linearly (one step of any size is then the exact derivative).
 # * `slope = TRUE` and v inside a transform: the derivative, by the
 #   centered difference with the step of marginaleffects' avg_slopes()
-#   (1e-4 times the range of v), exact for a polynomial of degree 2.
+#   (1e-4 times the range of v), exact for a polynomial of degree 2, or
+#   the step .ame_step_for() chooses, as the other route does. A
+#   contrast of zeros when there is none: .ame_guard_step() empties it.
 # * `binary = TRUE`: the change from v = 0 to v = 1, the contrast
 #   marginaleffects reports for a 0/1 predictor.
 build_numeric_ame_contrast <- function(
@@ -1062,15 +1112,33 @@ build_numeric_ame_contrast <- function(
 ) {
   data <- .ame_lm_raw_data(fit)
   x <- data[[v]]
-  design_at <- function(val) {
-    nd <- data
+  design_at <- function(val, rows = seq_along(val)) {
+    nd <- data[rows, , drop = FALSE]
     nd[[v]] <- val
     .ame_lm_design(fit, .ame_lm_frame(fit, nd))
+  }
+  found <- NULL
+  if (!binary && length(.ame_irregular(fit, v)) > 0L) {
+    b <- stats::coef(fit)
+    known <- !is.na(b)
+    found <- .ame_step_for(
+      function(delta, rows) {
+        X <- suppressWarnings(design_at(x[rows] + delta, rows))
+        X[, known, drop = FALSE] %*% b[known]
+      },
+      as.numeric(x),
+      .spicy_ame_fit_wts(fit),
+      gap = if (!slope) gap
+    )
+    if (!is.null(found$reason)) {
+      .ame_refuse(v, found)
+      return(0 * b)
+    }
   }
   if (binary) {
     d <- design_at(rep(1, length(x))) - design_at(rep(0, length(x)))
   } else if (slope && !.ame_lm_enters_linearly(fit, v)) {
-    h <- 1e-4 * diff(range(as.numeric(x)))
+    h <- found$step %||% (1e-4 * diff(range(as.numeric(x))))
     if (h == 0) {
       h <- 1e-4 # nocov
     }
@@ -1601,7 +1669,7 @@ extract_ame_glm <- function(
   # The Jacobian is read before the offset rows go, row for row.
   jac <- if (use_satt) {
     tryCatch(
-      marginaleffects::components(ame_table, "jacobian"),
+      .ame_jacobian(ame_table),
       error = function(e) e
     )
   }
@@ -2147,7 +2215,8 @@ extract_ame_glm <- function(
 
 # The guard, on AME rows of either shape: the predictors that have a
 # slope row are tested (.ame_step_check()), and the cells of those whose
-# prediction jumps are emptied (.ame_blank_step()).
+# prediction jumps are emptied (.ame_blank_step()), then those of the
+# predictors without a good step (.ame_step_for()), a jump said once.
 .ame_guard_step <- function(rows, fit, data, ame_type) {
   slope <- if (!is.null(rows$contrast)) {
     rows$contrast %in% "dY/dX"
@@ -2155,7 +2224,9 @@ extract_ame_glm <- function(
     is.na(rows$factor_term %||% NA)
   }
   among <- unique(unlist(lapply(rows$term[slope], .ame_row_vars)))
-  rows <- .ame_blank_step(rows, .ame_step_check(fit, data, ame_type, among))
+  jump <- .ame_step_check(fit, data, ame_type, among)
+  rows <- .ame_blank_step(rows, jump)
+  rows <- .ame_blank_step(rows, .ame_refused_steps(among, jump, ame_type))
   rows <- .ame_blank_step(rows, .ame_outside_check(rows, fit, data, ame_type))
   .ame_drop_unmoved(rows, fit)
 }
@@ -2335,11 +2406,12 @@ extract_ame_glm <- function(
 # category) is computed again as avg_slopes() computes it, on
 # probabilities whose linear predictor keeps the offset: the slope of a
 # numeric predictor is the centered difference over 1e-4 times its
-# range, the effect of a categorical one the difference between two of
-# its levels, each averaged over the fit's data with its weights. The
-# probabilities are those of each outcome category (an ordinal lrm's
-# tails P(Y >= j) differenced, as in .lrm_category_ame()), or P(Y = 1)
-# for a binary lrm. The SE are the delta method sqrt(diag(J V J')), J
+# range (or the step .ame_step_for() chooses on these probabilities), the
+# effect of a categorical one the difference between two of its levels,
+# each averaged over the fit's data with its weights. The probabilities
+# are those of each outcome category (an ordinal lrm's tails P(Y >= j)
+# differenced, as in .lrm_category_ame()), or P(Y = 1) for a binary lrm.
+# The SE are the delta method sqrt(diag(J V J')), J
 # the Jacobian of the AME in the coefficients (centered differences) and
 # V their variance, `vc` or the model's. Errors when a row cannot be
 # rebuilt (a contrast not found, a design that does not match the
@@ -2430,19 +2502,42 @@ extract_ame_glm <- function(
     stop("the weights do not match the data.") # nocov
   }
   block <- unique(as.data.frame(ame_table)[c("term", "contrast")])
+  .ame_state$refused <- NULL
+  checked <- .ame_irregular(fit, unique(block$term))
   setups <- lapply(seq_len(nrow(block)), function(i) {
     v <- block$term[i]
     x <- dat[[v]]
     lo <- hi <- dat
+    found <- NULL
     if (is.numeric(x) && !grepl(" - ", block$contrast[i], fixed = TRUE)) {
-      if (identical(ame_type, "slope")) {
-        h <- 1e-4 * diff(range(x, finite = TRUE))
+      slope <- identical(ame_type, "slope")
+      gap <- if (!slope) .ame_gap_size(x, ame_type, w)
+      found <- if (v %in% checked) {
+        .ame_step_for(
+          function(delta, rows) {
+            nd <- dat[rows, , drop = FALSE]
+            nd[[v]] <- nd[[v]] + delta
+            as.matrix(suppressWarnings(probs(theta, design(nd))))
+          },
+          x,
+          w,
+          gap = gap
+        )
+      }
+      if (!is.null(found$reason)) {
+        .ame_refuse(v, found)
+        # The rows without an effect, emptied by .ame_guard_step().
+        slope <- FALSE
+        gap <- 0
+      }
+      if (slope) {
+        h <- found$step %||% (1e-4 * diff(range(x, finite = TRUE)))
         h <- if (h == 0) 1e-4 else h
         lo[[v]] <- x - h / 2
         hi[[v]] <- x + h / 2
       } else {
         h <- 1
-        hi[[v]] <- x + .ame_gap_size(x, ame_type, w)
+        hi[[v]] <- x + gap
       }
     } else {
       lv <- if (is.factor(x)) {
@@ -2471,7 +2566,12 @@ extract_ame_glm <- function(
       lo[[v]] <- at(pair$b[hit])
       h <- 1
     }
-    list(lo = design(lo), hi = design(hi), h = h)
+    list(
+      lo = design(lo),
+      hi = design(hi),
+      h = h,
+      reduced = isTRUE(found$reduced)
+    )
   })
   ame_at <- function(b) {
     unlist(lapply(setups, function(s) {
@@ -2479,19 +2579,27 @@ extract_ame_glm <- function(
     }))
   }
   est <- ame_at(theta)
-  J <- vapply(
-    seq_along(theta),
-    function(j) {
-      e <- 1e-6 * max(1, abs(theta[[j]]))
-      up <- dn <- theta
-      up[j] <- up[j] + e
-      dn[j] <- dn[j] - e
-      (ame_at(up) - ame_at(dn)) / (2 * e)
-    },
-    numeric(length(est))
-  )
-  J <- matrix(J, nrow = length(est))
   V <- as.matrix(vc %||% suppressMessages(stats::vcov(fit)))
+  # The centered differences of the AME over a move `h` of each coefficient.
+  moved <- function(h) {
+    J <- vapply(
+      seq_along(theta),
+      function(j) {
+        up <- dn <- theta
+        up[j] <- up[j] + h[[j]]
+        dn[j] <- dn[j] - h[[j]]
+        (ame_at(up) - ame_at(dn)) / (2 * h[[j]])
+      },
+      numeric(length(est))
+    )
+    matrix(J, nrow = length(est))
+  }
+  J <- if (any(vapply(setups, `[[`, NA, "reduced"))) {
+    h <- .ame_coef_steps(theta, V)
+    (4 * moved(h / 2) - moved(h)) / 3
+  } else {
+    moved(1e-6 * pmax(1, abs(theta)))
+  }
   if (all(names(theta) %in% rownames(V))) {
     V <- V[names(theta), names(theta), drop = FALSE]
   } else if (nrow(V) != length(theta)) {
@@ -4164,15 +4272,9 @@ extract_ame_glm <- function(
   .warn_ame_on_frame(md, ame_table$estimate)
   # One key per row: the term, the contrast and, for a class with
   # categories, the group.
-  jac_key <- function(t) {
-    paste(t$term, t$contrast %||% "", t$group %||% "", sep = "\r")
-  }
   if (isTRUE(jacobian)) {
-    jac <- tryCatch(
-      marginaleffects::components(ame_table, "jacobian"),
-      error = function(e) e
-    )
-    key0 <- jac_key(ame_table)
+    jac <- tryCatch(.ame_jacobian(ame_table), error = function(e) e)
+    key0 <- .ame_row_key(ame_table)
     if (anyDuplicated(key0)) {
       # nocov start -- a guard: no class with a contrast has two rows of one key
       jac <- simpleError("the rows of the AME table have no unique key.")
@@ -4283,7 +4385,7 @@ extract_ame_glm <- function(
   # models have no such column.
   has_group <- "group" %in% names(ame_table)
   if (isTRUE(jacobian) && !inherits(jac, "error")) {
-    jac <- jac[match(jac_key(ame_table), key0), , drop = FALSE]
+    jac <- jac[match(.ame_row_key(ame_table), key0), , drop = FALSE]
   }
 
   rows <- lapply(seq_len(nrow(ame_table)), function(i) {
@@ -4505,7 +4607,7 @@ extract_ame_glm <- function(
     out$group <- as.character(base$group)
   }
 
-  dr <- tryCatch(marginaleffects::posterior_draws(s), error = function(e) NULL)
+  dr <- tryCatch(.ame_draws(s), error = function(e) NULL)
   if (!is.null(dr) && all(c("draw", "term") %in% names(dr))) {
     lo_pr <- (1 - ci_level) / 2
     hi_pr <- 1 - lo_pr

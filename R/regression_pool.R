@@ -994,7 +994,7 @@
         key <- if (inherits(w, "spicy_nonconvergence")) {
           "nonconvergence"
         } else {
-          paste0("w", w$spicy_once %||% conditionMessage(w))
+          paste0("w", w$spicy_once %||% w$spicy_key %||% conditionMessage(w))
         }
         held[[key]]$cnd <<- held[[key]]$cnd %||% w
         held[[key]]$k <<- unique(c(held[[key]]$k, k))

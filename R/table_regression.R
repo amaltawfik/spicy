@@ -931,6 +931,17 @@
 #' it takes a row past the last break of `cut()`, and coding the predictor in
 #' classes before the fit is the other remedy.
 #'
+#' A slope is the change of the prediction over a small step around each
+#' observed value, 1e-4 times the range of the predictor. For a predictor the
+#' formula transforms (`log(x)`, `sqrt(x)`, `1/x`), the step is reduced until
+#' the slope no longer depends on it. The AME cells stay empty, with a
+#' warning and a note, when the prediction does not exist on both sides of
+#' an observed value (`sqrt(x)` at 0) or when no step gives a stable slope.
+#' They do so at the edge of a domain even when the derivative exists there
+#' from one side, as for `I(x^1.5)` at 0. Under `"unit"` and `"sd"`, they stay
+#' empty when the increase takes an observation out of the domain
+#' (`qlogis(p)` for a proportion).
+#'
 #' # Term-level tests
 #'
 #' `r spicy:::.sec_anchor("Term-level tests")`
@@ -3752,6 +3763,9 @@ table_regression <- function(
   # (.ame_step_check()), gathered frame by frame for the note.
   ame_step_before <- .ame_state$step
   on.exit(.ame_state$step <- ame_step_before, add = TRUE)
+  # The reasons the AME of others is left empty (.ame_step_for()), likewise.
+  ame_undefined_before <- .ame_state$undefined
+  on.exit(.ame_state$undefined <- ame_undefined_before, add = TRUE)
   # The hypothesis of the term-level tests (`.partial_type_in_force()`,
   # R/regression_partial.R), likewise.
   partial_type_before <- .partial_state$type
@@ -3778,6 +3792,7 @@ table_regression <- function(
   }
   for (i in seq_len(n_models)) {
     .ame_state$step <- character()
+    .ame_state$undefined <- character()
     # The frame computes the variances (`R/vcov.R`): an estimator that
     # fails there is refused in the name of this function. The warnings
     # `hold_once` counts by model reach it first.
@@ -3816,6 +3831,7 @@ table_regression <- function(
     # What the note names the AME of a continuous predictor by.
     frames[[i]]$info$extras$ame_type <- ame_type
     frames[[i]]$info$extras$ame_step <- unique(.ame_state$step)
+    frames[[i]]$info$extras$ame_undefined <- .ame_state$undefined
     # The AME of a mixed model the note names (`ame_re`, resolved). A
     # table without an AME column names none: whether the fit has random
     # effects is not asked, and insight is not read.

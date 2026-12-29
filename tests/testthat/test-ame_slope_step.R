@@ -1,0 +1,577 @@
+# The step of the average slope of a transformed predictor (.ame_step_for(),
+# R/regression_ame_step.R). marginaleffects takes 1e-4 times the range of the
+# predictor for every row: a row without a prediction on both sides left the
+# average without a word, and `log(x)` over several orders of magnitude had
+# another slope. The exact values are the averages of the analytic
+# derivatives, never those of marginaleffects.
+
+slope_data <- function(n = 300L, seed = 77L) {
+  set.seed(seed)
+  spread <- function(from, to) exp(stats::runif(n, log(from), log(to)))
+  d <- data.frame(
+    x = c(rep(0, 60), stats::runif(n - 60, 0.2, 4)),
+    z = stats::rnorm(n),
+    inc = spread(10, 5e5),
+    inc30 = spread(30, 5e5),
+    inc1k = spread(1000, 1e5),
+    emp = pmax(1, round(spread(1, 5e4))),
+    tiny = c(1e-6, 1e-5, 1e-4, stats::runif(n - 3, 0.2, 4)),
+    pos = c(1e-5, stats::runif(n - 1, 0.2, 4)),
+    conc = spread(1e-9, 1e-5),
+    age = stats::runif(n, 20, 80),
+    p = stats::runif(n, 0.02, 0.98),
+    big = 1e6 + 3e5 * stats::rnorm(n),
+    w = stats::runif(n, 0.5, 2),
+    g = factor(rep(1:30, length.out = n))
+  )
+  d$k <- stats::rpois(n, 1.5)
+  lp <- 0.4 * d$z + stats::rnorm(n)
+  d$y <- 1 + 0.7 * sqrt(d$x) + lp
+  d$yi <- 2 + 0.5 * log(d$inc) + lp
+  d$yb <- stats::rbinom(n, 1, stats::plogis(-2 + 0.25 * log(d$inc)))
+  d$cnt <- stats::rnbinom(n, mu = exp(0.3 + 0.1 * log(d$inc)), size = 2)
+  d$yo <- cut(
+    0.3 * log(d$inc) + 0.4 * d$z + stats::rlogis(n),
+    c(-Inf, 2, 4, Inf),
+    labels = c("lo", "mid", "hi"),
+    ordered_result = TRUE
+  )
+  d
+}
+
+# The AME rows of the table of `fit`, its note, and the warnings of a
+# predictor without an AME (muffled; any other warning leaks).
+slope_tab <- function(fit, ...) {
+  said <- character()
+  tab <- withCallingHandlers(
+    table_regression(fit, show_columns = c("b", "ame", "ame_se"), ...),
+    spicy_undefined_stat = function(w) {
+      said <<- c(said, conditionMessage(w))
+      invokeRestart("muffleWarning")
+    }
+  )
+  long <- attr(tab, "spicy_long")
+  list(
+    ame = long[long$estimate_type == "ame", , drop = FALSE],
+    note = gsub("[\u00a0\n ]+", " ", paste(attr(tab, "note"), collapse = " ")),
+    said = said
+  )
+}
+
+slope_row <- function(res, term) {
+  row <- res$ame[sub("^.*: ", "", res$ame$term) == term, , drop = FALSE]
+  expect_gt(nrow(row), 0L)
+  row
+}
+
+expect_exact <- function(fit, term, exact, ..., tol = 1e-6) {
+  res <- slope_tab(fit, ...)
+  row <- slope_row(res, term)
+  expect_length(row$estimate, length(exact))
+  expect_lt(max(abs(row$estimate / exact - 1)), tol)
+  expect_true(all(is.finite(row$se) & row$se > 0))
+  expect_identical(res$said, character())
+  invisible(row)
+}
+
+expect_emptied <- function(res, term, said, noted) {
+  row <- slope_row(res, term)
+  expect_true(all(is.na(row$estimate) & is.na(row$se) & is.na(row$p_value)))
+  expect_length(res$said, 1L)
+  expect_match(res$said, said, fixed = TRUE)
+  expect_match(res$note, noted, fixed = TRUE)
+}
+
+edge_note <- "values at the edge of the domain of its transformation"
+gap_note <- "increase takes some values out of the domain"
+
+test_that("the average slope of a transformed predictor is exact (lm)", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("clubSandwich")
+  d <- slope_data()
+  cases <- list(
+    list(yi ~ log(inc) + z, "log(inc)", 1 / d$inc),
+    list(yi ~ log(inc30) + z, "log(inc30)", 1 / d$inc30),
+    list(yi ~ log(inc1k) + z, "log(inc1k)", 1 / d$inc1k),
+    list(yi ~ log(emp) + z, "log(emp)", 1 / d$emp),
+    list(y ~ sqrt(tiny) + z, "sqrt(tiny)", 0.5 / sqrt(d$tiny)),
+    list(y ~ I(1 / pos) + z, "I(1/pos)", -1 / d$pos^2),
+    list(y ~ log(conc) + z, "log(conc)", 1 / d$conc)
+  )
+  for (case in cases) {
+    fit <- lm(case[[1L]], data = d)
+    b <- stats::coef(fit)[[2L]]
+    row <- expect_exact(fit, case[[2L]], b * mean(case[[3L]]))
+    # The slope is b times a number of the data: so is its standard error.
+    se <- sqrt(diag(stats::vcov(fit)))[[2L]] * abs(mean(case[[3L]]))
+    expect_equal(row$se, se, tolerance = 1e-5)
+    # The closed-form contrast under a cluster-robust matrix.
+    cr <- expect_exact(
+      fit,
+      case[[2L]],
+      b * mean(case[[3L]]),
+      vcov = "CR2",
+      cluster = d$g
+    )
+    expect_equal(cr$estimate, row$estimate, tolerance = 1e-7)
+  }
+})
+
+test_that("the average slope is exact on the response scale, weights included", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("nnet")
+  d <- slope_data()
+  fit <- MASS::glm.nb(cnt ~ log(inc) + z, data = d)
+  expect_exact(
+    fit,
+    "log(inc)",
+    mean(stats::fitted(fit) * stats::coef(fit)[[2L]] / d$inc)
+  )
+  wls <- lm(yi ~ log(inc) + z, data = d, weights = w)
+  expect_exact(
+    wls,
+    "log(inc)",
+    stats::coef(wls)[[2L]] * stats::weighted.mean(1 / d$inc, d$w)
+  )
+  # Per category.
+  fit <- MASS::polr(yo ~ log(inc) + z, data = d, Hess = TRUE)
+  dens <- sapply(fit$zeta, function(cut) stats::dlogis(cut - fit$lp))
+  by_cat <- cbind(-dens[, 1L], dens[, 1L] - dens[, 2L], dens[, 2L])
+  expect_exact(
+    fit,
+    "log(inc)",
+    unname(colMeans(by_cat / d$inc)) * stats::coef(fit)[[1L]]
+  )
+  fit <- nnet::multinom(
+    yo ~ log(inc) + z,
+    data = d,
+    trace = FALSE,
+    reltol = 1e-12
+  )
+  p <- stats::fitted(fit)
+  b <- c(0, stats::coef(fit)[, 2L])
+  exact <- colMeans(p * (rep(b, each = nrow(p)) - drop(p %*% b)) / d$inc)
+  row <- slope_row(slope_tab(fit), "log(inc)")
+  expect_setequal(row$outcome_level, names(exact))
+  expect_equal(
+    row$estimate,
+    unname(exact[row$outcome_level]),
+    tolerance = 1e-6
+  )
+})
+
+test_that("the offset of a polr is kept over a step of its own", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("MASS")
+  d <- slope_data()
+  d$off <- d$z / 2
+  fit <- MASS::polr(yo ~ log(inc) + offset(off), data = d, Hess = TRUE)
+  b <- stats::coef(fit)[[1L]]
+  zeta <- fit$zeta
+  lp <- b * log(d$inc) + d$off
+  F1 <- sapply(zeta, function(cut) stats::dlogis(cut - lp))
+  exact <- b *
+    c(
+      mean(-F1[, 1L] / d$inc),
+      mean((F1[, 1L] - F1[, 2L]) / d$inc),
+      mean(F1[, 2L] / d$inc)
+    )
+  row <- expect_exact(fit, "log(inc)", exact)
+  # The delta method by hand for the first category, -b mean(f(z1 - lp) / x).
+  u <- stats::plogis(zeta[[1L]] - lp)
+  f <- u * (1 - u)
+  f1 <- f * (1 - 2 * u)
+  J <- c(
+    -mean(f / d$inc) + b * mean(f1 * log(d$inc) / d$inc),
+    -b * mean(f1 / d$inc),
+    0
+  )
+  se <- sqrt(drop(J %*% stats::vcov(fit) %*% J))
+  expect_equal(row$se[1L], se, tolerance = 1e-4)
+  # Without a slope, and under "unit".
+  zero <- MASS::polr(yo ~ sqrt(k) + offset(off), data = d, Hess = TRUE)
+  expect_emptied(
+    slope_tab(zero),
+    "sqrt(k)",
+    "does not exist just beside",
+    edge_note
+  )
+  prop <- MASS::polr(yo ~ qlogis(p) + offset(off), data = d, Hess = TRUE)
+  res <- slope_tab(prop, ame_type = "unit")
+  expect_emptied(res, "qlogis(p)", "one unit above 300 of its 300", gap_note)
+})
+
+test_that("the standard error holds beside a predictor in large units", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("ordinal")
+  d <- slope_data()
+  # A glm, whose Jacobian is analytic, and a clm, whose is numerical.
+  fit <- glm(yb ~ log(inc) + big, family = binomial, data = d)
+  p <- stats::fitted(fit)
+  v <- p * (1 - p)
+  b <- stats::coef(fit)[[2L]]
+  J <- colMeans(b * v * (1 - 2 * p) * stats::model.matrix(fit) / d$inc)
+  J[2L] <- J[2L] + mean(v / d$inc)
+  se <- sqrt(drop(J %*% stats::vcov(fit) %*% J))
+  row <- expect_exact(fit, "log(inc)", b * mean(v / d$inc))
+  expect_equal(row$se, se, tolerance = 1e-4)
+
+  # clm() warns of the scale of `big`, and its estimates are those of glm().
+  d$yb2 <- factor(d$yb)
+  fit <- suppressWarnings(ordinal::clm(yb2 ~ log(inc) + big, data = d))
+  row <- slope_row(slope_tab(fit), "log(inc)")
+  expect_equal(
+    abs(row$estimate),
+    rep(b * mean(v / d$inc), 2L),
+    tolerance = 1e-4
+  )
+  expect_equal(row$se, rep(se, 2L), tolerance = 1e-3)
+})
+
+test_that("a good default step leaves the AME of avg_slopes() as it is", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  d <- slope_data()
+  far <- d[d$x > 0, ]
+  fits <- list(
+    lm(y ~ log1p(x) + z, data = d),
+    lm(y ~ sqrt(x) + z, data = far),
+    lm(y ~ log(age) + z, data = d),
+    glm(yb ~ poly(z, 3), family = binomial, data = d),
+    glm(yb ~ qlogis(p), family = binomial, data = d)
+  )
+  vars <- c("x", "x", "age", "z", "p")
+  for (i in seq_along(fits)) {
+    res <- slope_tab(fits[[i]])
+    me <- marginaleffects::avg_slopes(fits[[i]], variables = vars[i])
+    row <- res$ame[grepl(vars[i], res$ame$term, fixed = TRUE), ]
+    expect_identical(nrow(row), 1L)
+    expect_equal(row$estimate, me$estimate, tolerance = 1e-12)
+    expect_equal(row$se, me$std.error, tolerance = 1e-12)
+    expect_identical(res$said, character())
+  }
+  # An effect of nearly nothing beside a large prediction: rounding is all
+  # its slopes differ by, and the default step stays.
+  x <- far$x
+  at <- function(delta, rows) cbind(5 + 1e-9 * sqrt(x[rows] + delta))
+  expect_false(.ame_step_for(at, x)$reduced)
+})
+
+test_that("the other predictors keep their AME when one is computed apart", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  d <- slope_data()
+  d$f <- factor(d$k > 1, labels = c("low", "high"))
+  for (rhs in c("log(inc)", "sqrt(x)")) {
+    fit <- glm(
+      stats::reformulate(c(rhs, "z", "f"), "yb"),
+      family = binomial,
+      data = d
+    )
+    me <- marginaleffects::avg_slopes(fit, variables = c("z", "f"))
+    for (type in c("slope", "unit")) {
+      res <- slope_tab(fit, ame_type = type)
+      expect_equal(
+        slope_row(res, "fhigh")$estimate,
+        me$estimate[me$term == "f"],
+        tolerance = 1e-12
+      )
+    }
+    res <- slope_tab(fit)
+    expect_equal(
+      slope_row(res, "z")$estimate,
+      me$estimate[me$term == "z"],
+      tolerance = 1e-12
+    )
+    expect_equal(
+      slope_row(res, "z")$se,
+      me$std.error[me$term == "z"],
+      tolerance = 1e-12
+    )
+  }
+})
+
+test_that("the slope over a step is that of avg_slopes(eps = )", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  d <- slope_data()
+  fit <- glm(yb ~ log(inc) + z, family = binomial, data = d)
+  tab <- .spicy_avg_ame(fit, vcov = stats::vcov(fit))
+  at <- .ame_moved_predictions(fit, d, "inc")
+  found <- .ame_step_for(at, d$inc)
+  expect_true(found$reduced)
+  me <- marginaleffects::avg_slopes(fit, variables = "inc", eps = found$step)
+  own <- as.data.frame(tab)[tab$term == "inc", ]
+  cols <- c("estimate", "std.error", "conf.low", "conf.high", "statistic")
+  expect_equal(
+    unlist(own[cols]),
+    unlist(as.data.frame(me)[cols]),
+    tolerance = 1e-10
+  )
+  expect_equal(
+    unname(.ame_jacobian(tab)[tab$term == "inc", ]),
+    unname(marginaleffects::components(me, "jacobian")[1L, ]),
+    tolerance = 1e-10
+  )
+})
+
+test_that("the decision does not depend on the unit of the predictor", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  d <- slope_data()
+  small <- d
+  small[c("inc", "x")] <- d[c("inc", "x")] * 1e-9
+  ame_of <- function(rhs, data) {
+    slope_tab(glm(
+      stats::reformulate(c(rhs, "z"), "yb"),
+      family = binomial,
+      data = data
+    ))
+  }
+  row <- slope_row(ame_of("log(inc)", d), "log(inc)")
+  mole <- slope_row(ame_of("log(inc)", small), "log(inc)")
+  expect_equal(mole$estimate * 1e-9, row$estimate, tolerance = 1e-7)
+  expect_equal(mole$se * 1e-9, row$se, tolerance = 1e-4)
+  expect_emptied(
+    ame_of("sqrt(x)", small),
+    "sqrt(x)",
+    "just beside 60 of its 300 observed values",
+    edge_note
+  )
+})
+
+test_that("a value at the edge of the domain empties the AME, and says so", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("clubSandwich")
+  skip_if_not_installed("MASS")
+  d <- slope_data()
+  said <- "just beside 60 of its 300 observed values"
+  unit <- "Use `ame_type = \"unit\"`"
+  for (rhs in c("sqrt(x)", "I(x^1.5)")) {
+    res <- slope_tab(glm(
+      stats::reformulate(c(rhs, "z"), "yb"),
+      family = binomial,
+      data = d
+    ))
+    expect_emptied(res, rhs, said, edge_note)
+    expect_match(res$said, unit, fixed = TRUE)
+    expect_true(is.finite(slope_row(res, "z")$estimate))
+    # Both routes of an lm, without the warning of sqrt() itself.
+    fit <- lm(stats::reformulate(c(rhs, "z"), "y"), data = d)
+    expect_emptied(slope_tab(fit), rhs, said, edge_note)
+    res <- slope_tab(fit, vcov = "CR2", cluster = d$g)
+    expect_emptied(res, rhs, said, edge_note)
+    expect_true(is.finite(slope_row(res, "z")$estimate))
+    # The comparison exists.
+    res <- slope_tab(fit, ame_type = "unit")
+    expect_true(is.finite(slope_row(res, rhs)$estimate))
+    expect_identical(res$said, character())
+  }
+  # A predictor alone in its model, per category and cluster-robust.
+  fit <- MASS::polr(yo ~ sqrt(x), data = d, Hess = TRUE)
+  res <- slope_tab(fit)
+  expect_emptied(res, "sqrt(x)", said, edge_note)
+  expect_identical(nrow(slope_row(res, "sqrt(x)")), 3L)
+  fit <- glm(yb ~ sqrt(x), family = binomial, data = d)
+  res <- slope_tab(fit, vcov = "CR2", cluster = d$g)
+  expect_emptied(res, "sqrt(x)", said, edge_note)
+  # No unit increase to advise for a proportion observed at 0 and 1.
+  d$p[1:4] <- c(0, 0, 1, 1)
+  fit <- lm(y ~ asin(sqrt(p)) + z, data = d)
+  res <- slope_tab(fit)
+  expect_emptied(res, "asin(sqrt(p))", "just beside 4 of its 300", edge_note)
+  expect_no_match(res$said, unit, fixed = TRUE)
+})
+
+test_that("an increase out of the domain empties the AME of \"unit\" and \"sd\"", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("clubSandwich")
+  d <- slope_data()
+  above <- sum(d$p + stats::sd(d$p) >= 1)
+  fits <- list(
+    lm(y ~ qlogis(p) + z, data = d),
+    glm(yb ~ qlogis(p), family = binomial, data = d)
+  )
+  for (fit in fits) {
+    for (vcov in c("classical", "CR2")) {
+      run <- function(type) {
+        slope_tab(
+          fit,
+          ame_type = type,
+          vcov = vcov,
+          cluster = if (vcov == "CR2") d$g
+        )
+      }
+      said <- "one unit above 300 of its 300 observed values"
+      expect_emptied(run("unit"), "qlogis(p)", said, gap_note)
+      said <- sprintf(
+        "one standard deviation above %d of its 300 observed values",
+        above
+      )
+      res <- run("sd")
+      expect_emptied(res, "qlogis(p)", said, gap_note)
+      expect_no_match(res$said, "ame_type", fixed = TRUE)
+    }
+  }
+})
+
+test_that("a slope that depends on every step is not reported", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  # The slope at 1 grows without end as the step falls.
+  x <- c(1, 2, 3, 5)
+  at <- function(delta, rows) {
+    u <- x[rows] + delta - 1
+    cbind(a = sign(u) * abs(u)^(1 / 3))
+  }
+  found <- .ame_step_for(at, x)
+  expect_identical(found$reason, "unsettled")
+  expect_true(found$unit)
+  expect_identical(found$groups, "a")
+  # In a table.
+  d <- slope_data()
+  root3 <- function(u) sign(u) * abs(u)^(1 / 3)
+  fit <- lm(y ~ root3(x) + z, data = d)
+  expect_emptied(
+    slope_tab(fit),
+    "root3(x)",
+    "does not settle as the step of the numerical derivative decreases",
+    "average slope does not settle"
+  )
+})
+
+test_that("a row without a prediction at its own value is no row of the AME", {
+  skip_on_cran()
+  x <- c(-1, 1, 4, 100)
+  at <- function(delta, rows) {
+    cbind(suppressWarnings(sqrt(x[rows] + delta)))
+  }
+  found <- .ame_step_for(at, x)
+  expect_null(found$reason)
+  expect_equal(found$step, 1e-4 * 101, tolerance = 1)
+  # Nor is a row of zero weight, or without a value.
+  x <- c(0, 1, 4, NA)
+  expect_identical(.ame_step_for(at, x)$k, 1L)
+  expect_null(.ame_step_for(at, x, w = c(0, 1, 1, 1))$reason)
+  expect_false(.ame_step_for(at, x, gap = 1)$reduced)
+  expect_identical(.ame_step_for(at, x, gap = -2)$k, 2L)
+})
+
+test_that("the transforms that are checked", {
+  skip_on_cran()
+  e <- function(text) .ame_regular_in(str2lang(text), "x")
+  for (ok in c(
+    "x",
+    "log(z)",
+    "I((x - m)^2) / 3",
+    "splines::ns(x, 3)",
+    "poly(x, 2)",
+    "exp(x) * z"
+  )) {
+    expect_true(e(ok), label = ok)
+  }
+  for (no in c(
+    "log(x)",
+    "x^1.5",
+    "x^-1",
+    "x^k",
+    "2^x",
+    "1 / x",
+    "f(x)",
+    "base::log(x)",
+    "poly(sqrt(x), 2)",
+    "(function(u) u)(x)"
+  )) {
+    expect_false(e(no), label = no)
+  }
+  # A variable held as classes or a 0/1 one is compared by level, and a fit
+  # without terms has every number checked.
+  d <- slope_data()
+  d$b <- rep(0:1, 150)
+  fit <- lm(y ~ factor(k) + sqrt(b) + log(inc) + z, data = d)
+  vars <- c("k", "b", "inc", "z")
+  expect_identical(.ame_step_vars(fit, vars, d), "inc")
+  expect_identical(.ame_irregular(list(), "z"), "z")
+  expect_identical(.ame_irregular(fit, "other"), "other")
+})
+
+test_that("a jump of the prediction is said once", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  d <- slope_data()
+  fit <- lm(y ~ sqrt(x) + I(x <= 1) + z, data = d)
+  res <- slope_tab(fit)
+  expect_length(res$said, 1L)
+  expect_match(res$said, "jumps at a threshold", fixed = TRUE)
+  expect_no_match(res$note, edge_note, fixed = TRUE)
+})
+
+test_that("a variable of an offset alone is neither checked aloud nor shown", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  d <- slope_data()
+  fit <- glm(cnt ~ z + offset(log(inc)), family = poisson, data = d)
+  res <- slope_tab(fit)
+  expect_identical(res$said, character())
+  expect_identical(res$ame$term, "z")
+  expect_equal(
+    res$ame$estimate,
+    mean(stats::fitted(fit)) * stats::coef(fit)[["z"]],
+    tolerance = 1e-6
+  )
+})
+
+test_that("the coefficients without a variance do not stop the table", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("MASS")
+  V <- diag(c(4, 0, NA))
+  expect_equal(.ame_coef_steps(c(2, 3, 0), V), c(0.02, 3e-4, 1e-8))
+  dimnames(V) <- list(c("c", "b", "a"), c("c", "b", "a"))
+  expect_equal(.ame_coef_steps(c(b = 3, c = 2), V), c(3e-4, 0.02))
+  expect_equal(.ame_coef_steps(c(u = 3, v = 2), V), c(3e-4, 2e-4))
+  d <- slope_data()
+  fit <- MASS::polr(yo ~ log(inc) + z, data = d, Hess = TRUE)
+  V <- stats::vcov(fit)
+  V["z", ] <- V[, "z"] <- 0
+  tab <- .spicy_avg_ame(fit, vcov = V)
+  own <- tab[tab$term == "inc", ]
+  expect_identical(nrow(own), 3L)
+  expect_true(all(is.finite(own$std.error)))
+})
+
+test_that("the notes are French in a French table", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  withr::local_options(spicy.language = "fr")
+  d <- slope_data()
+  root3 <- function(u) sign(u) * abs(u)^(1 / 3)
+  notes <- list(
+    slope_tab(lm(y ~ sqrt(x), data = d))$note,
+    slope_tab(lm(y ~ qlogis(p), data = d), ame_type = "unit")$note,
+    slope_tab(lm(y ~ root3(x), data = d))$note
+  )
+  expect_match(notes[[1L]], "sont au bord du domaine de sa transformation")
+  expect_match(notes[[2L]], "fait sortir certaines valeurs du domaine")
+  expect_match(notes[[3L]], "la pente moyenne ne se stabilise pas")
+})
+
+test_that("imputed data give one warning, whatever the counts", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("mice")
+  fits <- lapply(1:3, function(k) {
+    d <- slope_data()
+    d$x[60 + seq_len(k)] <- 0
+    lm(y ~ sqrt(x) + z, data = d)
+  })
+  res <- slope_tab(mice::as.mira(fits))
+  expect_emptied(res, "sqrt(x)", "does not exist just beside", edge_note)
+})

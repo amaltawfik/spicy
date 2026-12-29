@@ -1000,6 +1000,21 @@ build_ame_quantity_footer_block_from_frames <- function(
   ) {
     out <- c(out, spicy_str("note_ame_step"))
   }
+  # So has one without a good step (.ame_step_for()).
+  why <- unique(unlist(lapply(frames, function(f) {
+    f$info$extras$ame_undefined
+  })))
+  for (reason in intersect(c("domain", "gap", "unsettled"), why)) {
+    out <- c(
+      out,
+      spicy_str(switch(
+        reason,
+        domain = "note_ame_domain",
+        gap = "note_ame_gap",
+        unsettled = "note_ame_unsettled"
+      ))
+    )
+  }
   # The quantity the AME of a mixed model is (`ame_re`, .ame_mixed_kind()):
   # said once for the table when its mixed models agree, by model
   # otherwise, and by model as well when a mixed model of the table has

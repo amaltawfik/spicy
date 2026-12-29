@@ -359,7 +359,7 @@
 # columns are "cond~<term>", "zi~<term>", "disp~<term>"; the sandwich
 # names the conditional ones without the prefix.
 .glmmTMB_ame_robust <- function(ame_table, vc, ci_level) {
-  J <- marginaleffects::components(ame_table, "jacobian")
+  J <- .ame_jacobian(ame_table)
   key <- sub("^cond~", "", colnames(J))
   se <- sqrt(rowSums((J %*% vc[key, key, drop = FALSE]) * J))
   crit <- stats::qnorm(1 - (1 - ci_level) / 2)

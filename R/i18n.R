@@ -1153,6 +1153,12 @@
   # A predictor whose prediction jumps at a threshold (a step in the
   # formula) has its AME cells empty under `ame_type = "slope"`.
   note_ame_step = "AME not shown for a predictor modeled with a threshold: the prediction jumps there, and an average slope does not summarize a jump.",
+  # A transformed predictor without an average slope or comparison
+  # (.ame_step_for()): its prediction does not exist beside some values, or
+  # after the increase of "unit" and "sd", or its slope depends on the step.
+  note_ame_domain = "AME not shown for a predictor with values at the edge of the domain of its transformation: the prediction does not exist just beside them, and no average slope can be computed.",
+  note_ame_gap = "AME not shown for a predictor whose increase takes some values out of the domain of its transformation, where the prediction does not exist.",
+  note_ame_unsettled = "AME not shown for a predictor whose average slope does not settle as the step of the numerical derivative decreases.",
   # The scale of the AME of a tobit model: its prediction is the linear
   # predictor, the mean of the latent outcome.
   note_ame_tobit = "AME of a tobit model: computed on the latent (uncensored) outcome.",

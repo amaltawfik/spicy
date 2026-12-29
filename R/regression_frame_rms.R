@@ -1475,7 +1475,7 @@ as_regression_frame.Glm <- function(
     }
     L[(b - 1L) * k + seq_len(k), tails] <- D
   }
-  J <- marginaleffects::components(ame_table, "jacobian")
+  J <- .ame_jacobian(ame_table)
   V <- as.matrix(vc %||% stats::vcov(fit))
   V <- V[colnames(J), colnames(J), drop = FALSE]
   LJ <- L %*% J

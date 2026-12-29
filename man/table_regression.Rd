@@ -1906,6 +1906,17 @@ defined: under \code{"slope"} its AME cells stay empty, with a warning and a
 note. \code{"unit"} gives the effect of one more unit, which is defined unless
 it takes a row past the last break of \code{cut()}, and coding the predictor in
 classes before the fit is the other remedy.
+
+A slope is the change of the prediction over a small step around each
+observed value, 1e-4 times the range of the predictor. For a predictor the
+formula transforms (\code{log(x)}, \code{sqrt(x)}, \code{1/x}), the step is reduced until
+the slope no longer depends on it. The AME cells stay empty, with a
+warning and a note, when the prediction does not exist on both sides of
+an observed value (\code{sqrt(x)} at 0) or when no step gives a stable slope.
+They do so at the edge of a domain even when the derivative exists there
+from one side, as for \code{I(x^1.5)} at 0. Under \code{"unit"} and \code{"sd"}, they stay
+empty when the increase takes an observation out of the domain
+(\code{qlogis(p)} for a proportion).
 }
 
 \section{Term-level tests}{
