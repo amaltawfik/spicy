@@ -333,3 +333,35 @@ test_that("a held variance parameter is refused for what it is", {
   got <- gm_ame(fit, ame_re = "conditional")
   expect_equal(got$est, b[2:3] * mean(stats::fitted(fit)), tolerance = 1e-5)
 })
+
+# ---- The null models -------------------------------------------------------
+
+# The LR test of the random intercept.
+gm_chi2 <- function(fit) {
+  lrt <- as_regression_frame(fit, model_id = "M1")$info$random_effects$null_lrt
+  testthat::expect_identical(lrt$df, 1L)
+  lrt$chi2
+}
+
+test_that("the LR test of the random effects holds what `map` holds", {
+  gm_skip()
+  skip_if_not_installed("MASS")
+  against <- function(fit, null) {
+    ref <- 2 * (as.numeric(stats::logLik(fit)) - as.numeric(null))
+    expect_gt(ref, 1)
+    expect_equal(gm_chi2(fit), ref, tolerance = 1e-5)
+  }
+  against(
+    gm_held(po ~ x1 + x2 + (1 | g), family = stats::poisson()),
+    stats::logLik(stats::glm(po ~ x1 + offset(o), stats::poisson(), gm_d))
+  )
+  against(
+    gm_tied(po ~ x1 + x2 + (1 | g), family = stats::poisson()),
+    stats::logLik(stats::glm(po ~ s, stats::poisson(), gm_d))
+  )
+  null <- stats::glm(nb ~ x1 + x2, MASS::negative.binomial(2), gm_d)
+  against(
+    gm_size(nb ~ x1 + x2 + (1 | g)),
+    sum(stats::dnbinom(gm_d$nb, size = 2, mu = stats::fitted(null), log = TRUE))
+  )
+})

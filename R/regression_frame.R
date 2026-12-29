@@ -1239,6 +1239,20 @@ validate_regression_frame <- function(frame) {
 }
 
 
+# The `map` and the `start` of a null model of the glmmTMB fit `fit`: what
+# `map` holds or makes equal in the fit stays so in its null, at the values
+# of the fit, but for the parameters `gone`, which the null does not have.
+# An empty list when nothing is left to hold.
+.glmmTMB_null_held <- function(fit, gone) {
+  held <- fit$modelInfo$map
+  held <- held[setdiff(names(held), gone)]
+  if (length(held) == 0L) {
+    return(list())
+  }
+  list(map = held, start = fit$obj$env$parList(fit$fit$par)[names(held)])
+}
+
+
 # The number of parameters of the random part of a lme4 fit: those logLik()
 # counts, without the fixed effects, sigma and the theta of glmer.nb(). The
 # size of a covariance block does not give it: `diag(x | g)` has no
@@ -1651,6 +1665,7 @@ validate_regression_frame <- function(frame) {
   if (!is.null(dif)) {
     args$dispformula <- on_frame(dif)
   }
+  args <- c(args, .glmmTMB_null_held(fit, gone = "theta"))
   fit_null <- tryCatch(
     suppressWarnings(do.call(glmmTMB::glmmTMB, args)),
     error = function(e) e
@@ -1659,7 +1674,7 @@ validate_regression_frame <- function(frame) {
     # From beta = 0, a log-binomial or inverse-link null can start outside
     # its parameter space (NaN likelihood): retry from the fitted fixed
     # effects, which the null shares column for column.
-    args$start <- list(beta = unname(glmmTMB::fixef(fit)$cond))
+    args$start$beta <- unname(glmmTMB::fixef(fit)$cond)
     fit_null <- tryCatch(
       suppressWarnings(do.call(glmmTMB::glmmTMB, args)),
       error = function(e) e
