@@ -1177,6 +1177,19 @@ output may still change.
     wrong reference.
   * A `gls()` or `lme()` model fitted without `data` gets its AME. The
     cells were empty.
+  * A term computed on the data, such as `I(x - mean(x))`,
+    `I(x / sd(x))`, or `log(x / mean(x))`: the AME are those of the
+    model fitted on the column computed beforehand. The AME of `x` was
+    halved and those of the other predictors were shifted, without a
+    word.
+  * `rank(x)` or `ave(x, g)` in the formula: the AME cells are empty,
+    with a warning that names the term. With `cut(x, 3)` or
+    `x > median(x)`, only the AME of `x` is empty. The table showed
+    numbers that measured nothing, a 0 among them.
+  * A predictor whose name is not syntactic, `` `my age` ``, has its AME
+    on the row of its coefficient. The AME column of an `lm()`,
+    `glm()`, or `glm.nb()` model was empty, with a warning. Other
+    models put the AME on rows of their own.
   * They also stay empty when the data of the model are no longer found
     and a predictor enters it only through a term such as `I(abs(x))` or
     `I(x == 1)`. The AME were computed on the values of the term. So was
