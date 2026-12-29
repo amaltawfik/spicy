@@ -346,7 +346,8 @@ test_that("every argument gives the multinom table or the multinom refusal", {
 })
 
 # The scores of the fit against those of the log-likelihood of `Y` (a matrix
-# of weighted counts) written here, and HC0 and CR1 with vcov(fit) as bread.
+# of weighted counts) written here, and HC0, CR0 and CR1 with vcov(fit) as
+# bread.
 .mb_expect_robust <- function(fit, Y, X, id, offset = 0) {
   b <- coef(fit)
   key <- do.call(rbind, strsplit(names(b), "~", fixed = TRUE))
@@ -369,9 +370,15 @@ test_that("every argument gives the multinom table or the multinom refusal", {
   expect_identical(rownames(hc), names(b))
   expect_lt(max(abs(se(hc) / se(D %*% crossprod(J) %*% D) - 1)), 1e-3)
   g <- length(unique(id[rowSums(Y) > 0]))
-  ref <- D %*% crossprod(rowsum(J, id)) %*% D * g / (g - 1)
-  cr <- compute_model_vcov(fit, "CR1", id)
+  ref <- D %*% crossprod(rowsum(J, id)) %*% D
+  cr <- compute_model_vcov(fit, "CR0", id)
+  expect_identical(rownames(cr), names(b))
   expect_lt(max(abs(se(cr) / se(ref) - 1)), 1e-3)
+  expect_equal(
+    compute_model_vcov(fit, "CR1", id),
+    cr * g / (g - 1),
+    tolerance = 1e-12
+  )
 }
 
 .mb_sim <- function(n = 240L) {
@@ -393,7 +400,7 @@ test_that("every argument gives the multinom table or the multinom refusal", {
   })
 }
 
-test_that("HC0 and CR1 of an mblogit are the sandwich of its scores", {
+test_that("HC0, CR0 and CR1 of an mblogit are the sandwich of its scores", {
   skip_on_cran()
   skip_if_not_installed("mclogit")
   skip_if_not_installed("numDeriv")
@@ -448,12 +455,12 @@ test_that("the robust mblogit table is the multinom table", {
     reltol = 1e-14,
     maxit = 1000
   )
-  for (v in c("HC0", "CR1")) {
+  for (v in c("HC0", "CR0", "CR1")) {
     tab <- function(fit) {
       table_regression(
         fit,
         vcov = v,
-        cluster = if (v == "CR1") d$id,
+        cluster = if (v != "HC0") d$id,
         show_columns = c("b", "se", "ame", "ame_se")
       )
     }
@@ -654,7 +661,7 @@ test_that("what an mblogit table does not offer is refused", {
   skip_if_not_installed("MASS")
   f1 <- .mb_women(partic ~ hincome + children)
   data("Womenlf", package = "carData", envir = environment())
-  # HC0 and CR1 are the two robust variances of the class.
+  # HC0, CR0 and CR1 are the robust variances of the class.
   expect_error(
     table_regression(f1, vcov = "CR2", cluster = ~region),
     "`vcov = \"CR2\"` is not available for `mblogit` models",

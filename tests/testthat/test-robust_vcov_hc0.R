@@ -1,5 +1,6 @@
-# HC0 of a polr, a clm and a multinom: the scores of the observations and
-# the inverse information. The oracle is the log-likelihood of each
+# HC0, CR0 and CR1 of a polr, a clm and a multinom: the scores of the
+# observations, or their sums by cluster, and the inverse information. The
+# oracle is the log-likelihood of each
 # observation, written here and differentiated numerically; sandwich is one
 # where it counts the weights and the offset.
 
@@ -125,6 +126,86 @@ test_that("HC0 of a multinom counts its weights and its offset", {
   expect_hc0(shifted, hand(shifted, o = OFF), 1e-3)
 })
 
+# CR0 against `D M D`, D the variance of the fit and M from the scores of
+# `ll` summed by cluster, and CR1 = G / (G - 1) CR0, every cell.
+expect_cr0 <- function(fit, ll, cluster) {
+  u <- rowsum(numDeriv::jacobian(ll, hc0_theta(fit)), cluster)
+  D <- unname(stats::vcov(fit))
+  ref <- D %*% crossprod(u) %*% D
+  V <- compute_model_vcov(fit, "CR0", cluster)
+  scale <- sqrt(outer(diag(ref), diag(ref)))
+  # The gap is 2e-6 at most (Windows): a numerical derivative.
+  expect_lt(max(abs(unname(V) - ref) / scale), 1e-3)
+  G <- length(unique(cluster))
+  expect_equal(
+    compute_model_vcov(fit, "CR1", cluster),
+    V * G / (G - 1),
+    tolerance = 1e-12
+  )
+}
+
+# The coefficients in the order of vcov().
+hc0_theta <- function(fit) {
+  if (inherits(fit, "polr")) {
+    unname(c(fit$coefficients, fit$zeta))
+  } else {
+    as.vector(t(stats::coef(fit)))
+  }
+}
+
+test_that("CR0 of a polr, a clm and a multinom sums the scores by cluster", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  skip_if_not_installed("nnet")
+  skip_if_not_installed("numDeriv")
+  skip_if_not_installed("sandwich", "3.1-2")
+  d <- hc0_data()
+  X <- stats::model.matrix(~ x + f, d)
+  y <- as.integer(d$y)
+  m <- as.integer(d$m)
+  i <- seq_along(y)
+  plain <- function(fit) {
+    sandwich::vcovCL(fit, cluster = d$id, type = "HC0", cadjust = FALSE)
+  }
+  for (case in c("plain", "offset", "weights and offset")) {
+    d$W <- if (case == "weights and offset") d$w else 1
+    d$O <- if (case == "plain") 0 else d$o
+    fo <- if (case == "plain") y ~ x + f else y ~ x + f + offset(O)
+    cumulative <- function(beta, cut) {
+      eta <- drop(X[, -1L] %*% beta) + d$O
+      cuts <- cbind(-Inf, outer(rep(1, length(y)), cut), Inf)
+      p <- stats::plogis(cuts[cbind(i, y + 1L)] - eta) -
+        stats::plogis(cuts[cbind(i, y)] - eta)
+      d$W * log(p)
+    }
+    po <- MASS::polr(fo, data = d, weights = W, Hess = TRUE)
+    expect_cr0(po, function(t) cumulative(t[1:3], t[4:6]), d$id)
+    cl <- ordinal::clm(fo, data = d, weights = W)
+    expect_cr0(cl, function(t) cumulative(t[4:6], t[1:3]), d$id)
+    OFF <- cbind(0, d$O, -d$O)
+    mn <- nnet::multinom(
+      if (case == "plain") m ~ x + f else m ~ x + f + offset(OFF),
+      data = d,
+      weights = W,
+      trace = FALSE
+    )
+    baseline <- function(t) {
+      eta <- cbind(0, X %*% t[1:4], X %*% t[5:8]) + OFF
+      d$W * (eta[cbind(i, m)] - log(rowSums(exp(eta))))
+    }
+    expect_cr0(mn, baseline, d$id)
+    if (case == "plain") {
+      for (fit in list(po, cl, mn)) {
+        expect_equal(
+          compute_model_vcov(fit, "CR0", d$id),
+          plain(fit),
+          tolerance = 1e-10
+        )
+      }
+    }
+  }
+})
+
 test_that("a row of zero weight does not move the HC0 of a polr or a multinom", {
   skip_on_cran()
   skip_if_not_installed("ordinal")
@@ -149,7 +230,7 @@ test_that("a row of zero weight does not move the HC0 of a polr or a multinom", 
   )
 })
 
-test_that("the rows, the AME, the change test and the note follow HC0", {
+test_that("the rows, the AME, the change test and the note follow HC0 and CR0", {
   skip_on_cran()
   skip_if_not_installed("ordinal")
   skip_if_not_installed("nnet")
@@ -166,46 +247,134 @@ test_that("the rows, the AME, the change test and the note follow HC0", {
     clm = ordinal::clm(y ~ x, data = d),
     multinom = nnet::multinom(m ~ x, data = d, trace = FALSE)
   )
-  for (cls in names(fits)) {
-    fit <- fits[[cls]]
-    V <- compute_model_vcov(fit, "HC0")
-    tab <- table_regression(
-      fit,
-      vcov = "HC0",
-      show_columns = c("b", "se", "ame")
+  notes <- c(
+    HC0 = "Std. errors: heteroskedasticity-robust (HC0).",
+    CR0 = "Std. errors: cluster-robust (CR0), clusters by id."
+  )
+  for (v in names(notes)) {
+    cluster <- if (v == "CR0") ~id
+    ids <- if (v == "CR0") d$id
+    for (cls in names(fits)) {
+      fit <- fits[[cls]]
+      V <- compute_model_vcov(fit, v, ids)
+      tab <- table_regression(
+        fit,
+        vcov = v,
+        cluster = cluster,
+        show_columns = c("b", "se", "p", "ame", "ame_p")
+      )
+      expect_match(attr(tab, "note"), notes[[v]], fixed = TRUE)
+      expect_no_match(attr(tab, "note"), "Satterthwaite", fixed = TRUE)
+      td <- broom::tidy(tab)
+      b <- td[td$estimate_type == "B" & is.finite(td$std.error), ]
+      keys <- sub(": ", ":", b$term, fixed = TRUE)
+      expect_true(length(keys) > 0L && all(keys %in% rownames(V)))
+      expect_equal(b$std.error, unname(sqrt(diag(V))[keys]), tolerance = 1e-10)
+      ame <- td[td$estimate_type == "ame" & is.finite(td$std.error), ]
+      ref <- as.data.frame(marginaleffects::avg_slopes(fit, vcov = V))
+      expect_gt(nrow(ame), 0L)
+      expect_equal(sort(ame$std.error), sort(ref$std.error), tolerance = 1e-6)
+      # Both are tested on z.
+      for (rows in list(b, ame)) {
+        expect_true(all(rows$df == Inf))
+        expect_equal(
+          rows$p.value,
+          2 * stats::pnorm(-abs(rows$estimate / rows$std.error)),
+          tolerance = 1e-10
+        )
+      }
+      # The Wald chi-square of the added coefficients.
+      nested <- table_regression(
+        list(smaller[[cls]], fit),
+        vcov = v,
+        cluster = cluster,
+        nested = TRUE
+      )
+      added <- grep("(^|:)f[bc]$", rownames(V), value = TRUE)
+      est <- nested_wald_coefs(fit)[added]
+      expect_length(added, if (cls == "multinom") 4L else 2L)
+      chi <- drop(est %*% solve(V[added, added], est))
+      txt <- paste(utils::capture.output(print(nested)), collapse = "\n")
+      expect_match(
+        txt,
+        sprintf("%.2f (%d)", chi, length(added)),
+        fixed = TRUE
+      )
+    }
+    # The cut-points too, on the frame.
+    po <- fits$polr
+    thr <- as_regression_frame(po, vcov = v, cluster = ids)
+    thr <- thr$info$extras$thresholds
+    expect_identical(nrow(thr), 3L)
+    expect_equal(
+      thr$std_error,
+      unname(sqrt(diag(compute_model_vcov(po, v, ids)))[thr$term]),
+      tolerance = 1e-10
     )
-    expect_match(
-      attr(tab, "note"),
-      "Std. errors: heteroskedasticity-robust (HC0).",
-      fixed = TRUE
-    )
-    td <- broom::tidy(tab)
-    b <- td[td$estimate_type == "B" & is.finite(td$std.error), ]
-    keys <- sub(": ", ":", b$term, fixed = TRUE)
-    expect_true(length(keys) > 0L && all(keys %in% rownames(V)))
-    expect_equal(b$std.error, unname(sqrt(diag(V))[keys]), tolerance = 1e-10)
-    ame <- td[td$estimate_type == "ame" & is.finite(td$std.error), ]
-    ref <- as.data.frame(marginaleffects::avg_slopes(fit, vcov = V))
-    expect_gt(nrow(ame), 0L)
-    expect_equal(sort(ame$std.error), sort(ref$std.error), tolerance = 1e-6)
-    # The Wald chi-square of the added coefficients.
-    long <- table_regression(
-      list(smaller[[cls]], fit),
-      vcov = "HC0",
-      nested = TRUE
-    )
-    added <- grep("(^|:)f[bc]$", rownames(V), value = TRUE)
-    est <- nested_wald_coefs(fit)[added]
-    expect_length(added, if (cls == "multinom") 4L else 2L)
-    chi <- drop(est %*% solve(V[added, added], est))
-    txt <- paste(utils::capture.output(print(long)), collapse = "\n")
-    expect_match(txt, sprintf("%.2f (%d)", chi, length(added)), fixed = TRUE)
   }
-  # The cut-points too, on the frame.
-  po <- fits$polr
-  thr <- as_regression_frame(po, vcov = "HC0")$info$extras$thresholds
-  expect_identical(nrow(thr), 3L)
-  expect_equal(thr$std_error, unname(hc0_se(po)[thr$term]), tolerance = 1e-10)
+})
+
+test_that("the AME under CR0 are the delta method on its matrix", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  skip_if_not_installed("nnet")
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("numDeriv")
+  skip_if_not_installed("sandwich", "3.1-2")
+  d <- hc0_data()
+  fits <- list(
+    MASS::polr(y ~ x, data = d, Hess = TRUE),
+    ordinal::clm(y ~ x, data = d),
+    nnet::multinom(m ~ x, data = d, trace = FALSE)
+  )
+  ame <- function(fit, v) {
+    out <- table_regression(
+      fit,
+      vcov = v,
+      cluster = d$id,
+      show_columns = c("b", "ame", "ame_se"),
+      output = "long"
+    )
+    out[out$estimate_type == "ame", ]
+  }
+  for (fit in fits) {
+    a0 <- ame(fit, "CR0")
+    a1 <- ame(fit, "CR1")
+    expect_gte(nrow(a0), 3L)
+    expect_equal(a0$std.error, a1$std.error * sqrt(59 / 60), tolerance = 1e-10)
+  }
+  # P(y = 4) of the polr, by hand.
+  fit <- fits[[1L]]
+  last <- function(t) mean(t[1L] * stats::dlogis(t[4L] - t[1L] * d$x))
+  j <- numDeriv::grad(last, hc0_theta(fit))
+  V <- compute_model_vcov(fit, "CR0", d$id)
+  a <- ame(fit, "CR0")
+  a <- a[a$outcome_level == "4", ]
+  expect_identical(nrow(a), 1L)
+  expect_equal(a$std.error, sqrt(drop(j %*% V %*% j)), tolerance = 1e-3)
+})
+
+test_that("CR0 without a cluster is refused as CR1 is", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  skip_if_not_installed("nnet")
+  d <- hc0_data()
+  fits <- list(
+    MASS::polr(y ~ x, data = d, Hess = TRUE),
+    ordinal::clm(y ~ x, data = d),
+    nnet::multinom(m ~ x, data = d, trace = FALSE)
+  )
+  for (fit in fits) {
+    said <- lapply(c("CR0", "CR1"), function(v) {
+      err <- expect_error(
+        table_regression(fit, vcov = v),
+        class = "spicy_invalid_input"
+      )
+      conditionMessage(err)
+    })
+    expect_match(said[[1L]], "no cluster is supplied", fixed = TRUE)
+    expect_identical(gsub("CR0", "CR1", said[[1L]], fixed = TRUE), said[[2L]])
+  }
 })
 
 test_that("HC1 to HC5, CR1S, CR2 and CR3 are refused with their reason", {
@@ -226,18 +395,22 @@ test_that("HC1 to HC5, CR1S, CR2 and CR3 are refused with their reason", {
     HC5 = "by its leverage",
     CR1S = "is the scaling of a linear regression",
     CR2 = "by its leverage",
-    CR3 = "by its leverage",
-    CR0 = "one cluster-robust estimator here: CR1"
+    CR3 = "by its leverage"
   )
   for (fit in fits) {
     for (v in names(why)) {
       cluster <- if (startsWith(v, "CR")) d$id
       for (f in list(table_regression, as_regression_frame)) {
-        expect_error(
+        err <- expect_error(
           f(fit, vcov = v, cluster = cluster),
           why[[v]],
           fixed = TRUE,
           class = "spicy_unsupported_vcov"
+        )
+        expect_match(
+          conditionMessage(err),
+          "This class supports: classical, HC0, CR0, CR1.",
+          fixed = TRUE
         )
       }
     }
@@ -349,8 +522,8 @@ test_that("every row of a clm with nominal and scale terms is robust", {
   skip_if_not_installed("marginaleffects")
   d <- hc0_data()
   fit <- ordinal::clm(y ~ x, nominal = ~f, scale = ~x, data = d)
-  for (v in c("HC0", "CR1")) {
-    cluster <- if (v == "CR1") d$id
+  for (v in c("HC0", "CR0", "CR1")) {
+    cluster <- if (v != "HC0") d$id
     V <- compute_model_vcov(fit, v, cluster)
     se <- unname(sqrt(diag(V)))
     fr <- as_regression_frame(
@@ -418,9 +591,9 @@ test_that("a clm whose scores are not formed here is refused", {
     # ordinal warns of its gradient on these data.
     fit <- suppressWarnings(ordinal::clm(y ~ x, data = d, link = link))
     expect_true("lambda" %in% colnames(vcov(fit)))
-    for (v in c("HC0", "CR1")) {
+    for (v in c("HC0", "CR0", "CR1")) {
       expect_error(
-        table_regression(fit, vcov = v, cluster = if (v == "CR1") d$id),
+        table_regression(fit, vcov = v, cluster = if (v != "HC0") d$id),
         "This fit supports: classical.",
         fixed = TRUE,
         class = "spicy_unsupported_vcov"
@@ -471,9 +644,12 @@ test_that("a clm is robust with an offset in its scale and other signs", {
         J <- numDeriv::jacobian(ll, b)
         D <- vcov(fit)
         expect_hc0(fit, sqrt(diag(D %*% crossprod(J) %*% D)), 1e-3)
-        cr <- sqrt(diag(compute_model_vcov(fit, "CR1", d$id)))
-        ref <- D %*% crossprod(rowsum(J, d$id)) %*% D * 60 / 59
-        expect_lt(max(abs(cr / sqrt(diag(ref)) - 1)), 1e-3)
+        ref <- sqrt(diag(D %*% crossprod(rowsum(J, d$id)) %*% D))
+        for (v in c("CR0", "CR1")) {
+          cr <- sqrt(diag(compute_model_vcov(fit, v, d$id)))
+          scale <- if (v == "CR1") sqrt(60 / 59) else 1
+          expect_lt(max(abs(cr / (scale * ref) - 1)), 1e-3)
+        }
       }
     }
   }
@@ -529,9 +705,12 @@ test_that("a clm with structured thresholds or a loglog link is robust", {
         J <- numDeriv::jacobian(ll, b)
         D <- vcov(fit)
         expect_hc0(fit, sqrt(diag(D %*% crossprod(J) %*% D)), 1e-3)
-        cr <- sqrt(diag(compute_model_vcov(fit, "CR1", d$id)))
-        ref <- D %*% crossprod(rowsum(J, d$id)) %*% D * 60 / 59
-        expect_lt(max(abs(cr / sqrt(diag(ref)) - 1)), 1e-3)
+        ref <- sqrt(diag(D %*% crossprod(rowsum(J, d$id)) %*% D))
+        for (v in c("CR0", "CR1")) {
+          cr <- sqrt(diag(compute_model_vcov(fit, v, d$id)))
+          scale <- if (v == "CR1") sqrt(60 / 59) else 1
+          expect_lt(max(abs(cr / (scale * ref) - 1)), 1e-3)
+        }
       }
     }
   }

@@ -45,7 +45,7 @@ multinomial models are listed below.
 
 \describe{
 \item{\code{vcov}, \code{cluster}}{\itemize{
-\item \code{multinom}, \code{mblogit}: \code{"classical"}, \code{"HC0"}, \code{"CR1"}.
+\item \code{multinom}, \code{mblogit}: \code{"classical"}, \code{"HC0"}, \code{"CR0"}, \code{"CR1"}.
 \item \code{mlogit}: \code{"classical"}, \code{"CR1"}.
 }
 \code{cluster} has one entry per observation for \code{multinom} and one per
@@ -100,8 +100,8 @@ column groups are outcome categories, relabeled by \code{outcome_labels}.}
 \section{Engines}{
 \tabular{llllll}{
    Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
-   \code{multinom} \tab \code{nnet::multinom()} \tab per outcome \tab OR \tab per-outcome blocks \tab classical, HC0, CR1 \cr
-   \code{mblogit} \tab \code{mclogit::mblogit()} \tab per outcome \tab OR \tab per-outcome blocks \tab classical, HC0, CR1 \cr
+   \code{multinom} \tab \code{nnet::multinom()} \tab per outcome \tab OR \tab per-outcome blocks \tab classical, HC0, CR0, CR1 \cr
+   \code{mblogit} \tab \code{mclogit::mblogit()} \tab per outcome \tab OR \tab per-outcome blocks \tab classical, HC0, CR0, CR1 \cr
    \code{mlogit} \tab \code{mlogit::mlogit()} \tab no \tab OR \tab per-alternative rows \tab classical, CR1 \cr
 }
 
@@ -154,12 +154,14 @@ second time.
 \if{html}{\out{<a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>}}
 The coefficients are tested by Wald z. For \code{multinom} and
 \code{mblogit}, \code{"HC0"} is the sandwich of the scores of the observations,
-without a small-sample factor. Cluster-robust \code{"CR1"} is the CR0 sandwich
-scaled by \eqn{G/(G-1)}{G/(G-1)}, \code{G} the number of clusters. A row of a
-matrix of counts is one observation. For \code{multinom} both
+without a small-sample factor, and \code{"CR0"} the same with the scores
+summed by cluster. \code{"CR1"}, which \code{mlogit} takes too, scales the CR0
+sandwich by \eqn{G/(G-1)}{G/(G-1)}, \code{G} the number of clusters. A row of a
+matrix of counts is one observation. For \code{multinom} the three
 need \pkg{sandwich} >= 3.1-2, which added its \code{estfun()} method.
-The AME columns follow the variance. Under \code{"HC0"} and \code{"CR1"}, a nested hierarchy is tested
-by the Wald chi-square of the added coefficients on the robust matrix.
+The AME columns follow the variance. Under a robust \code{vcov}, a nested
+hierarchy is tested by the Wald chi-square of the added coefficients on
+the robust matrix.
 }
 
 \section{Fit statistics}{
@@ -182,8 +184,9 @@ each residual by its leverage, which is not defined for a model with
 several linear predictors.
 \item \verb{HC*} for \code{mlogit}: \code{\link[sandwich:vcovHC]{sandwich::vcovHC()}} computes a result for
 it but mis-scales the meat for its per-chooser score structure.
-\item \code{"CR0"}, \code{"CR2"}, \code{"CR3"}, \code{"bootstrap"} and \code{"jackknife"}:
-\code{"CR1"} is the one cluster-robust estimator of these classes.
+\item \code{"CR2"} and \code{"CR3"}, which correct each residual by its leverage,
+\code{"CR1S"}, the scaling of a linear regression, \code{"bootstrap"} and
+\code{"jackknife"}; for \code{mlogit}, \code{"CR0"} too.
 \item An \code{mblogit()} fit with random effects or with an estimated
 dispersion (\verb{dispersion =}), and the conditional logit models of
 \code{mclogit::mclogit()}.

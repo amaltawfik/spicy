@@ -178,7 +178,9 @@ One scope note on inference: alongside the classical Wald-z default,
 (`vcov = "CR1"` with `cluster = ~id`, one cluster value per
 observation; requires sandwich ≥ 3.1-2, whose new `estfun()` method
 unlocked the cluster sandwich), and the AME columns honor the same
-estimator. `vcov = "HC0"` is the same sandwich without clusters. `"HC1"`
+estimator. `vcov = "CR0"` leaves out the factor G/(G − 1) of `"CR1"`, G
+the number of clusters, and `vcov = "HC0"` is the sandwich without
+clusters. `"HC1"`
 to `"HC5"` are refused: HC1 scales HC0 by a factor defined for a model
 with one equation, and the others correct each residual by its leverage,
 which is not defined for a model with several linear predictors.

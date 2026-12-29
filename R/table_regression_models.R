@@ -500,14 +500,14 @@
   gls = "classical",
   mmrm = "classical (the fit's own)",
   geeglm = "classical (the fit's own)",
-  polr = "classical, HC0, CR1",
+  polr = "classical, HC0, CR0, CR1",
   clm = paste0(
-    "classical, HC0, CR1 (classical only for the Aranda-Ordaz and log-gamma ",
-    "links)"
+    "classical, HC0, CR0, CR1 (classical only for the Aranda-Ordaz and ",
+    "log-gamma links)"
   ),
   clmm = "classical",
-  multinom = "classical, HC0, CR1",
-  mblogit = "classical, HC0, CR1",
+  multinom = "classical, HC0, CR0, CR1",
+  mblogit = "classical, HC0, CR0, CR1",
   mlogit = "classical, CR1",
   zeroinfl = "classical, CR1 (classical only for a negative-binomial part)",
   hurdle = "classical, CR1 (classical only for a negative-binomial part)",

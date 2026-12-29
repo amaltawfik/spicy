@@ -376,7 +376,7 @@ test_that("glm.nb bootstrap SEs equal a manual held-theta resampler; re-estimate
 
 ## ---- Phase 3 matrix: rd-vcov-classes:cr-token-maps-single-estimator --------
 
-test_that("a single cluster sandwich takes its one token: CR0 for coxph / ols, CR1 for polr", {
+test_that("a plain cluster sandwich takes its tokens: CR0 for coxph / ols, CR0 and CR1 for polr", {
   skip_if_not_installed("survival")
   skip_if_not_installed("sandwich")
   lung2 <- stats::na.omit(survival::lung[, c(
@@ -388,8 +388,8 @@ test_that("a single cluster sandwich takes its one token: CR0 for coxph / ols, C
   )])
   fcox <- survival::coxph(survival::Surv(time, status) ~ age + sex, lung2)
   # The other tokens are refused rather than mapped onto the estimator.
-  expect_one_token <- function(fit, cluster, token) {
-    for (tk in setdiff(paste0("CR", 0:3), token)) {
+  expect_tokens <- function(fit, cluster, token, tokens = token) {
+    for (tk in setdiff(paste0("CR", 0:3), tokens)) {
       expect_error(
         as_regression_frame(fit, vcov = tk, cluster = cluster),
         class = "spicy_unsupported_vcov"
@@ -398,7 +398,7 @@ test_that("a single cluster sandwich takes its one token: CR0 for coxph / ols, C
     b <- b_rows_p3(as_regression_frame(fit, vcov = token, cluster = cluster))
     b$std_error[order(b$term)]
   }
-  se_cox <- expect_one_token(fcox, lung2$inst, "CR0")
+  se_cox <- expect_tokens(fcox, lung2$inst, "CR0")
   # ... and that single estimator is the native Lin-Wei sandwich.
   native <- survival::coxph(
     survival::Surv(time, status) ~ age + sex + survival::cluster(inst),
@@ -416,7 +416,7 @@ test_that("a single cluster sandwich takes its one token: CR0 for coxph / ols, C
     g = factor(sample(15, 240, TRUE))
   )
   fp <- MASS::polr(y ~ x1 + x2, data = dp, Hess = TRUE)
-  se_p <- expect_one_token(fp, dp$g, "CR1")
+  se_p <- expect_tokens(fp, dp$g, "CR1", c("CR0", "CR1"))
   orc_p <- sqrt(diag(sandwich::vcovCL(fp, cluster = dp$g)))
   expect_equal(
     se_p,
@@ -429,7 +429,7 @@ test_that("a single cluster sandwich takes its one token: CR0 for coxph / ols, C
   dr <- data.frame(x1 = rnorm(150), g = factor(sample(12, 150, TRUE)))
   dr$y <- 1 + 0.5 * dr$x1 + rnorm(150)
   fo <- rms::ols(y ~ x1, data = dr, x = TRUE, y = TRUE)
-  se_o <- expect_one_token(fo, dr$g, "CR0")
+  se_o <- expect_tokens(fo, dr$g, "CR0")
   expect_equal(
     se_o,
     unname(sqrt(diag(rms::robcov(fo, dr$g)$var)))[order(c(

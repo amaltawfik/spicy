@@ -264,12 +264,12 @@ test_that("mblogit fits are pooled as multinom fits, robust variance too", {
     sets
   )
   se <- list()
-  for (v in c("classical", "HC0", "CR1")) {
+  for (v in c("classical", "HC0", "CR0", "CR1")) {
     tab <- function(fits) {
       table_regression(
         fits,
         vcov = v,
-        cluster = if (v == "CR1") sets[[1L]]$id,
+        cluster = if (startsWith(v, "CR")) sets[[1L]]$id,
         show_columns = c("b", "se", "ame", "ame_se")
       )
     }
@@ -290,6 +290,7 @@ test_that("mblogit fits are pooled as multinom fits, robust variance too", {
   }
   expect_gt(max(abs(se$HC0 / se$classical - 1)), 0.01)
   expect_gt(max(abs(se$CR1 / se$HC0 - 1)), 0.01)
+  expect_true(all(se$CR0 < se$CR1))
 })
 
 test_that("the AME of a transformed predictor are pooled, on the row of its term", {

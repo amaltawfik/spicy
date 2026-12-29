@@ -107,12 +107,14 @@
 #' `r spicy:::.sec_anchor("Standard errors, degrees of freedom and intervals")`
 #' The coefficients are tested by Wald z. For `multinom` and
 #' `mblogit`, `"HC0"` is the sandwich of the scores of the observations,
-#' without a small-sample factor. Cluster-robust `"CR1"` is the CR0 sandwich
-#' scaled by \eqn{G/(G-1)}{G/(G-1)}, `G` the number of clusters. A row of a
-#' matrix of counts is one observation. For `multinom` both
+#' without a small-sample factor, and `"CR0"` the same with the scores
+#' summed by cluster. `"CR1"`, which `mlogit` takes too, scales the CR0
+#' sandwich by \eqn{G/(G-1)}{G/(G-1)}, `G` the number of clusters. A row of a
+#' matrix of counts is one observation. For `multinom` the three
 #' need \pkg{sandwich} >= 3.1-2, which added its `estfun()` method.
-#' The AME columns follow the variance. Under `"HC0"` and `"CR1"`, a nested hierarchy is tested
-#' by the Wald chi-square of the added coefficients on the robust matrix.
+#' The AME columns follow the variance. Under a robust `vcov`, a nested
+#' hierarchy is tested by the Wald chi-square of the added coefficients on
+#' the robust matrix.
 #'
 #' @section Fit statistics:
 #' `r spicy:::.sec_anchor("Fit statistics")`
@@ -131,8 +133,9 @@
 #'     several linear predictors.
 #'   \item `HC*` for `mlogit`: [sandwich::vcovHC()] computes a result for
 #'     it but mis-scales the meat for its per-chooser score structure.
-#'   \item `"CR0"`, `"CR2"`, `"CR3"`, `"bootstrap"` and `"jackknife"`:
-#'     `"CR1"` is the one cluster-robust estimator of these classes.
+#'   \item `"CR2"` and `"CR3"`, which correct each residual by its leverage,
+#'     `"CR1S"`, the scaling of a linear regression, `"bootstrap"` and
+#'     `"jackknife"`; for `mlogit`, `"CR0"` too.
 #'   \item An `mblogit()` fit with random effects or with an estimated
 #'     dispersion (`dispersion =`), and the conditional logit models of
 #'     `mclogit::mclogit()`.

@@ -227,7 +227,7 @@
       ----
       error: spicy_unsupported, spicy_error
         `df = "clusters"` needs a variance computed by clusters, and this model class (`clm`) has `vcov = "classical"` without `cluster`.
-        i G, the number of clusters, is known for a variance computed by clusters, with `cluster`: "CR1".
+        i G, the number of clusters, is known for a variance computed by clusters, with `cluster`: "CR0" or "CR1".
         i Pass `cluster` with one of these `vcov`, or give the df as a number.
       Received by 3:
         `df = "clusters"`: clm, clm_nominal, clm_scale
@@ -349,7 +349,7 @@
       ----
       error: spicy_unsupported, spicy_error
         `df = "clusters"` needs a variance computed by clusters, and this model class (`mblogit`) has `vcov = "classical"` without `cluster`.
-        i G, the number of clusters, is known for a variance computed by clusters, with `cluster`: "CR1".
+        i G, the number of clusters, is known for a variance computed by clusters, with `cluster`: "CR0" or "CR1".
         i Pass `cluster` with one of these `vcov`, or give the df as a number.
       Received by 1:
         `df = "clusters"`: mblogit
@@ -363,7 +363,7 @@
       ----
       error: spicy_unsupported, spicy_error
         `df = "clusters"` needs a variance computed by clusters, and this model class (`multinom`) has `vcov = "classical"` without `cluster`.
-        i G, the number of clusters, is known for a variance computed by clusters, with `cluster`: "CR1".
+        i G, the number of clusters, is known for a variance computed by clusters, with `cluster`: "CR0" or "CR1".
         i Pass `cluster` with one of these `vcov`, or give the df as a number.
       Received by 1:
         `df = "clusters"`: multinom
@@ -418,7 +418,7 @@
       ----
       error: spicy_unsupported, spicy_error
         `df = "clusters"` needs a variance computed by clusters, and this model class (`polr`) has `vcov = "classical"` without `cluster`.
-        i G, the number of clusters, is known for a variance computed by clusters, with `cluster`: "CR1".
+        i G, the number of clusters, is known for a variance computed by clusters, with `cluster`: "CR0" or "CR1".
         i Pass `cluster` with one of these `vcov`, or give the df as a number.
       Received by 1:
         `df = "clusters"`: polr

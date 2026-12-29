@@ -251,13 +251,11 @@ more than two categories.
 ## Robust and cluster-robust standard errors
 
 `vcov = "HC0"` is the sandwich of the scores of the observations, without
-a small-sample factor. The `polr` and `clm` fits accept one cluster-robust estimator,
-`vcov = "CR1"`, computed by `sandwich::vcovCL()`: the CR0 sandwich
-scaled by G/(G − 1) for G clusters. The CR2 / CR3 small-sample
-bias-reduction adjustments are defined for (generalized) linear
-models (`clubSandwich` has no method for an ordinal MLE), so
-`"CR0"`, `"CR2"` and `"CR3"` are refused rather than mapped onto
-CR1. Pass the cluster as a formula, a column name, or a vector (the
+a small-sample factor. `"CR0"` is the same sandwich with the scores
+summed by cluster, and `"CR1"` scales it by G/(G − 1) for G clusters.
+The CR2 / CR3 small-sample bias-reduction adjustments are defined for
+(generalized) linear models (`clubSandwich` has no method for an ordinal
+MLE), and they are refused. Pass the cluster as a formula, a column name, or a vector (the
 three accepted forms are detailed in the main article's
 [*Cluster-robust (CR)*](table-regression.html#cluster-robust-cr) section):
 
@@ -270,7 +268,7 @@ table_regression(
 
 The footer switches to name the estimator and the clustering variable.
 The clustering is applied *consistently*: the `Thresholds` rows and
-the AME columns are reweighted from the same `vcovCL` matrix as the
+the AME columns are reweighted from the same matrix as the
 slopes, so no row of the table quietly keeps model-based standard
 errors under a cluster-robust footer.
 `"HC1"` to `"HC5"` are refused: HC1 scales HC0 by a factor defined for a
@@ -441,7 +439,7 @@ standard deviations, not an odds ratio:
 table_regression(clm_scale)
 ```
 
-`vcov = "HC0"` and `"CR1"` apply to scale and nominal fits too, and the
+`vcov = "HC0"`, `"CR0"` and `"CR1"` apply to scale and nominal fits too, and the
 scale rows, the non-proportional rows and the thresholds take their
 standard errors from the same matrix:
 

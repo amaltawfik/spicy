@@ -72,8 +72,8 @@ The arguments shared with other classes take these values for ordinal
 models:
 \describe{
 \item{\code{vcov}, \code{cluster}}{\itemize{
-\item \code{polr}: \code{"classical"}, \code{"HC0"}, \code{"CR1"}.
-\item \code{clm}: \code{"classical"}, \code{"HC0"}, \code{"CR1"}; \code{"classical"} only for the Aranda-Ordaz and log-gamma links.
+\item \code{polr}: \code{"classical"}, \code{"HC0"}, \code{"CR0"}, \code{"CR1"}.
+\item \code{clm}: \code{"classical"}, \code{"HC0"}, \code{"CR0"}, \code{"CR1"}; \code{"classical"} only for the Aranda-Ordaz and log-gamma links.
 \item \code{clmm}: \code{"classical"} only.
 }
 See
@@ -144,8 +144,8 @@ The values for \code{glmmTMB} fits with the ordinal family are on
 \section{Engines}{
 \tabular{llllll}{
    Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
-   \code{polr} \tab \code{MASS::polr()} \tab per category \tab OR (logit) \tab Thresholds \tab classical, HC0, CR1 \cr
-   \code{clm} \tab \code{ordinal::clm()} \tab per category \tab OR (logit) \tab Thresholds; Non-proportional effects (nominal =); Scale effects (scale =) \tab classical, HC0, CR1 (classical only for the Aranda-Ordaz and log-gamma links) \cr
+   \code{polr} \tab \code{MASS::polr()} \tab per category \tab OR (logit) \tab Thresholds \tab classical, HC0, CR0, CR1 \cr
+   \code{clm} \tab \code{ordinal::clm()} \tab per category \tab OR (logit) \tab Thresholds; Non-proportional effects (nominal =); Scale effects (scale =) \tab classical, HC0, CR0, CR1 (classical only for the Aranda-Ordaz and log-gamma links) \cr
    \code{clmm} \tab \code{ordinal::clmm()} \tab no \tab OR (logit) \tab Thresholds; Random effects \tab classical \cr
 }
 
@@ -200,17 +200,16 @@ in \code{\link[=table_regression]{table_regression()}}.
 \if{html}{\out{<a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>}}
 The coefficients and thresholds are tested by Wald z. \code{"HC0"} is the
 sandwich of the scores of the observations, without a small-sample
-factor. Cluster-robust variance is \code{"CR1"}: the CR0 sandwich scaled by
-\eqn{G/(G-1)}{G/(G-1)}, \code{G} the number of clusters, the one cluster
-estimator of these classes; \code{"CR0"}, \code{"CR2"} and \code{"CR3"} are refused
-rather than mapped. The thresholds take their uncertainty from the same
+factor. \code{"CR0"} is the same sandwich with the scores summed by cluster,
+and \code{"CR1"} scales it by \eqn{G/(G-1)}{G/(G-1)}, \code{G} the number of
+clusters. The thresholds take their uncertainty from the same
 matrix, as do the scale and non-proportional rows of a \code{clm}. A \code{clm}
 with an Aranda-Ordaz or log-gamma link, whose parameter is estimated with
 the coefficients, takes \code{"classical"} only.
 
 Hierarchical comparison (\code{nested = TRUE}). Nested \code{polr} or \code{clm} fits
 are compared by likelihood-ratio test, \code{c("lrt_change", "p_change")};
-under \code{"HC0"} and \code{"CR1"} the change test is the Wald chi-square of the
+under \code{"HC0"}, \code{"CR0"} and \code{"CR1"} the change test is the Wald chi-square of the
 added coefficients on the robust matrix. See
 \ifelse{html}{\out{<a href="table_regression.html#sec-hierarchical-nested-model-comparison">Hierarchical (nested) model comparison</a>}}{\emph{Hierarchical (nested) model comparison}}
 in \code{\link[=table_regression]{table_regression()}}.
@@ -247,7 +246,8 @@ the note refits its null model with the link actually fitted.
 factor defined for a model with one equation, and the others correct
 each residual by its leverage, which is not defined for a model with
 several linear predictors.
-\item \code{"CR0"}, \code{"CR1S"}, \code{"bootstrap"} and \code{"jackknife"}.
+\item \code{"CR1S"}, the scaling of a linear regression, \code{"bootstrap"} and
+\code{"jackknife"}.
 \item A robust \code{vcov} for the cumulative-link mixed models.
 \item \code{exponentiate = TRUE} under a link whose exponential is not a
 ratio, and in the cloglog cases above.

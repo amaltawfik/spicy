@@ -1861,21 +1861,18 @@ validate_vcov_arg <- function(vcov, models, call = rlang::caller_env()) {
           call = call
         )
       }
-      # A class that computes one cluster estimator (CR1 for the
-      # sandwich::vcovCL() classes, CR0 for coxph and the rms fits) refuses
-      # any other CR* token with that reason (polr, clm and multinom any HC*
-      # but HC0 too), before the glm "CR1S" branch
+      # A class that computes the plain cluster sandwich (.cluster_tokens())
+      # refuses any other CR* token with its reason (polr, clm, multinom and
+      # mblogit any HC* but HC0 too), before the glm "CR1S" branch
       # below, which a gam or an rms Glm (they inherit "glm") would reach
       # with advice that does not apply to them.
-      one_token <- .single_cluster_token(models[[i]])
       if (
         (startsWith(vt, "CR") ||
           (startsWith(vt, "HC") &&
             inherits(models[[i]], .SCORE_HC0_CLASSES))) &&
-          !is.null(one_token) &&
-          one_token %in% supported
+          any(.cluster_tokens(models[[i]]) %in% supported)
       ) {
-        .single_cluster_refuse_vcov(models[[i]], vt, call = call)
+        .cluster_refuse_vcov(models[[i]], vt, call = call)
       }
       # glm + "CR1S": refuse with the reason. Stata's ML commands
       # (logit, poisson, ...) use a DIFFERENT vce(cluster) convention

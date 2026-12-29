@@ -188,7 +188,7 @@ test_that("clm CR1 matches sandwich::vcovCL (thresholds before slopes)", {
 # The scores of a clm with a scale (scale = ~) or nominal (nominal = ~,
 # partial-PO) part are formed in .cumulative_estfun(); their values are checked
 # in test-robust_vcov_hc0.R.
-test_that("a clm with a scale or nominal part takes HC0 and CR1", {
+test_that("a clm with a scale or nominal part takes HC0, CR0 and CR1", {
   skip_if_not_installed("ordinal")
   set.seed(13)
   d <- data.frame(
@@ -202,7 +202,10 @@ test_that("a clm with a scale or nominal part takes HC0 and CR1", {
   m_plain <- ordinal::clm(y ~ x, data = d)
 
   for (m in list(m_scale, m_nom, m_plain)) {
-    expect_identical(.robust_vcov_support(m), c("classical", "HC0", "CR1"))
+    expect_identical(
+      .robust_vcov_support(m),
+      c("classical", "HC0", "CR0", "CR1")
+    )
     expect_s3_class(
       table_regression(m, vcov = "CR1", cluster = d$id, output = "data.frame"),
       "data.frame"

@@ -135,17 +135,16 @@
 #' `r spicy:::.sec_anchor("Standard errors, degrees of freedom and intervals")`
 #' The coefficients and thresholds are tested by Wald z. `"HC0"` is the
 #' sandwich of the scores of the observations, without a small-sample
-#' factor. Cluster-robust variance is `"CR1"`: the CR0 sandwich scaled by
-#' \eqn{G/(G-1)}{G/(G-1)}, `G` the number of clusters, the one cluster
-#' estimator of these classes; `"CR0"`, `"CR2"` and `"CR3"` are refused
-#' rather than mapped. The thresholds take their uncertainty from the same
+#' factor. `"CR0"` is the same sandwich with the scores summed by cluster,
+#' and `"CR1"` scales it by \eqn{G/(G-1)}{G/(G-1)}, `G` the number of
+#' clusters. The thresholds take their uncertainty from the same
 #' matrix, as do the scale and non-proportional rows of a `clm`. A `clm`
 #' with an Aranda-Ordaz or log-gamma link, whose parameter is estimated with
 #' the coefficients, takes `"classical"` only.
 #'
 #' Hierarchical comparison (`nested = TRUE`). Nested `polr` or `clm` fits
 #' are compared by likelihood-ratio test, `c("lrt_change", "p_change")`;
-#' under `"HC0"` and `"CR1"` the change test is the Wald chi-square of the
+#' under `"HC0"`, `"CR0"` and `"CR1"` the change test is the Wald chi-square of the
 #' added coefficients on the robust matrix. See
 #' `r spicy:::.sec_link("Hierarchical (nested) model comparison", "table_regression")`
 #' in [table_regression()].
@@ -176,7 +175,8 @@
 #'     factor defined for a model with one equation, and the others correct
 #'     each residual by its leverage, which is not defined for a model with
 #'     several linear predictors.
-#'   \item `"CR0"`, `"CR1S"`, `"bootstrap"` and `"jackknife"`.
+#'   \item `"CR1S"`, the scaling of a linear regression, `"bootstrap"` and
+#'     `"jackknife"`.
 #'   \item A robust `vcov` for the cumulative-link mixed models.
 #'   \item `exponentiate = TRUE` under a link whose exponential is not a
 #'     ratio, and in the cloglog cases above.

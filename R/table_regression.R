@@ -551,9 +551,10 @@
 #' `survreg`/`tobit`/`gam`/`polr`/`clm`/`betareg`/`mlogit`/`multinom` and the
 #' Poisson and geometric `pscl` two-part fits use
 #' [sandwich::vcovCL()]. The sandwich of a GAM is described in
-#' [table_regression_gam]. For all of these `vcovCL()` classes, the one
-#' estimator is CR1, requested as `"CR1"`; the other `CR*` tokens are
-#' refused rather than mapped. `rms` fits use [rms::robcov()]; see
+#' [table_regression_gam]. These classes take `"CR1"`, the sandwich scaled
+#' by \eqn{G/(G-1)}{G/(G-1)}, `G` the number of clusters, and `polr`, `clm`
+#' and `multinom` fits also `"CR0"`, the sandwich without that factor. The
+#' other `CR*` tokens are refused rather than mapped. `rms` fits use [rms::robcov()]; see
 #' [table_regression_lm] for `ols`, [table_regression_glm] for `Glm` and
 #' `lrm`, and [table_regression_survival] for `cph`. `glmmTMB`
 #' fits use

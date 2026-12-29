@@ -1468,11 +1468,11 @@ values each class accepts, the \code{vcov} column of
    Mixed effects \tab \code{gls} \tab classical \cr
    Mixed effects \tab \code{mmrm} \tab classical (the fit's own) \cr
    Population-averaged (GEE) \tab \code{geeglm} \tab classical (the fit's own) \cr
-   Ordinal \tab \code{polr} \tab classical, HC0, CR1 \cr
-   Ordinal \tab \code{clm} \tab classical, HC0, CR1 (classical only for the Aranda-Ordaz and log-gamma links) \cr
+   Ordinal \tab \code{polr} \tab classical, HC0, CR0, CR1 \cr
+   Ordinal \tab \code{clm} \tab classical, HC0, CR0, CR1 (classical only for the Aranda-Ordaz and log-gamma links) \cr
    Ordinal \tab \code{clmm} \tab classical \cr
-   Multinomial \tab \code{multinom} \tab classical, HC0, CR1 \cr
-   Multinomial \tab \code{mblogit} \tab classical, HC0, CR1 \cr
+   Multinomial \tab \code{multinom} \tab classical, HC0, CR0, CR1 \cr
+   Multinomial \tab \code{mblogit} \tab classical, HC0, CR0, CR1 \cr
    Multinomial \tab \code{mlogit} \tab classical, CR1 \cr
    Counts, two-part \tab \code{zeroinfl} \tab classical, CR1 (classical only for a negative-binomial part) \cr
    Counts, two-part \tab \code{hurdle} \tab classical, CR1 (classical only for a negative-binomial part) \cr
@@ -1525,9 +1525,10 @@ sandwich (identical to \code{coxph(..., cluster=)});
 \code{survreg}/\code{tobit}/\code{gam}/\code{polr}/\code{clm}/\code{betareg}/\code{mlogit}/\code{multinom} and the
 Poisson and geometric \code{pscl} two-part fits use
 \code{\link[sandwich:vcovCL]{sandwich::vcovCL()}}. The sandwich of a GAM is described in
-\link{table_regression_gam}. For all of these \code{vcovCL()} classes, the one
-estimator is CR1, requested as \code{"CR1"}; the other \verb{CR*} tokens are
-refused rather than mapped. \code{rms} fits use \code{\link[rms:robcov]{rms::robcov()}}; see
+\link{table_regression_gam}. These classes take \code{"CR1"}, the sandwich scaled
+by \eqn{G/(G-1)}{G/(G-1)}, \code{G} the number of clusters, and \code{polr}, \code{clm}
+and \code{multinom} fits also \code{"CR0"}, the sandwich without that factor. The
+other \verb{CR*} tokens are refused rather than mapped. \code{rms} fits use \code{\link[rms:robcov]{rms::robcov()}}; see
 \link{table_regression_lm} for \code{ols}, \link{table_regression_glm} for \code{Glm} and
 \code{lrm}, and \link{table_regression_survival} for \code{cph}. \code{glmmTMB}
 fits use
