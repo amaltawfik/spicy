@@ -161,6 +161,12 @@ for each of them: \code{"<token>_df"} for one (\code{"partial_chi2_df"}),
 denominator of an F. They are formatted as the table prints them:
 \code{inline(tbl, sex, column = "F({partial_f_df_num}, {partial_f_df_den}) = {partial_f}")}
 quotes the whole test.
+
+The AME of a variable that enters a model through a function of it,
+\code{log(age)} or \code{splines::bs(age)}, is on the row or the header of the term. It is
+cited under both names: \code{inline(tbl, "log(age)", column = "ame")} or
+\code{inline(tbl, age, column = "ame")}. So are the RMST and risk differences
+of a survival model.
 }
 
 \section{Patterns}{

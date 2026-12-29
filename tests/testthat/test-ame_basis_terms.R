@@ -237,3 +237,115 @@ test_that("inline(), the plot and p_adjust read the AME of a basis", {
     expect_s3_class(ggplot2::autoplot(tab, estimate = "ame"), "ggplot")
   }
 })
+
+test_that("inline() cites the AME of a basis under both names", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects", "1.0.0")
+  set.seed(2)
+  d <- data.frame(age = runif(300, 20, 70), z = rnorm(300))
+  d$y <- sin(d$age / 9) + rnorm(300)
+  bs <- splines::bs
+  ns <- splines::ns
+  basis <- lm(y ~ bs(age) + z, data = d)
+  tab <- table_regression(basis, show_columns = c("b", "ame", "ame_ci"))
+  shown <- trimws(tab$AME[trimws(tab$Variable) == "bs(age):"])
+  expect_match(shown, "[0-9]")
+  expect_identical(inline(tab, "bs(age)", column = "ame"), shown)
+  expect_identical(inline(tab, age, column = "ame"), shown)
+  expect_identical(
+    inline(tab, age, column = "{ame} ({ci_label} {ame_ci})"),
+    inline(tab, "bs(age)", column = "{ame} ({ci_label} {ame_ci})")
+  )
+  # The term has several coefficients, and none is that of the variable.
+  expect_error(inline(tab, age, column = "b"), class = "spicy_invalid_input")
+  expect_error(inline(tab, age), class = "spicy_invalid_input")
+  # Each model by the way it enters the variable.
+  models <- list(basis, lm(y ~ age, data = d), lm(y ~ ns(age, 3), data = d))
+  tab <- table_regression(models, show_columns = c("b", "ame"))
+  for (k in seq_along(models)) {
+    one <- table_regression(models[[k]], show_columns = c("b", "ame"))
+    expect_identical(
+      inline(tab, age, column = "ame", model = k),
+      inline(one, age, column = "ame")
+    )
+  }
+  expect_identical(
+    inline(tab, age, column = "b", model = 2),
+    inline(table_regression(models[[2L]]), age, column = "b")
+  )
+  expect_error(
+    inline(tab, age, column = "ame", model = 9),
+    class = "spicy_invalid_input"
+  )
+})
+
+test_that("inline() cites the AME of a transformed variable under both names", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects", "1.0.0")
+  set.seed(2)
+  d <- data.frame(age = runif(300, 20, 70), z = rnorm(300))
+  d$y <- log(d$age) + rnorm(300)
+  one <- table_regression(
+    lm(y ~ log(age) + z, data = d),
+    show_columns = c("b", "ame")
+  )
+  expect_match(inline(one, age, column = "ame"), "[0-9]")
+  expect_identical(
+    inline(one, age, column = "ame"),
+    inline(one, "log(age)", column = "ame")
+  )
+  # The variable has a row of its own, which carries its AME.
+  own <- table_regression(
+    lm(y ~ I(age^2) + age, data = d),
+    show_columns = c("b", "ame")
+  )
+  expect_identical(
+    inline(own, age, column = "ame"),
+    trimws(own$AME[trimws(own$Variable) == "age"])
+  )
+  expect_error(
+    inline(one, nothing, column = "ame"),
+    "No variable \"nothing\"",
+    class = "spicy_invalid_input"
+  )
+})
+
+test_that("inline() cites the RMST and risk differences of a basis under both names", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  set.seed(5)
+  d <- data.frame(age = runif(200, 20, 70))
+  d$time <- rexp(200, exp(d$age / 40 - 2))
+  d$event <- rbinom(200, 1, 0.8)
+  ns <- splines::ns
+  fits <- list(
+    survival::coxph(survival::Surv(time, event) ~ ns(age, 2), data = d),
+    survival::survreg(survival::Surv(time, event) ~ ns(age, 2), data = d)
+  )
+  for (fit in fits) {
+    tab <- table_regression(
+      fit,
+      show_columns = c("b", "rmst", "risk_diff"),
+      tau = 1,
+      at_time = 1,
+      boot_n = 25
+    )
+    for (tk in c("rmst", "risk_diff")) {
+      shown <- inline(tab, "ns(age, 2)", column = tk)
+      expect_match(shown, "[0-9]")
+      expect_identical(inline(tab, age, column = tk), shown)
+      # `keep` finds the row under both names too.
+      for (nm in c("^age$", "^ns\\(age, 2\\)$")) {
+        kept <- table_regression(
+          fit,
+          show_columns = c("rmst", "risk_diff"),
+          tau = 1,
+          at_time = 1,
+          boot_n = 25,
+          keep = nm
+        )
+        expect_match(inline(kept, age, column = tk), "[0-9]")
+      }
+    }
+  }
+})

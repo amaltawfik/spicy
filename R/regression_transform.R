@@ -159,16 +159,17 @@ apply_p_adjust_to_frame_coefs <- function(
   terms
 }
 
-# Which rows are the AME of a variable at the head of the block of its term
-# (`.reg_key_rows()`). Named "x", it is shown on the line "bs(x)": `keep`
-# and `drop` find it under both names, and `order` moves it with the block.
+# Which rows are the AME, or a contrast of a survival model, of a variable at
+# the head of the block of its term (`.reg_key_rows()`). Named "x", it is
+# shown on the line "bs(x)": `keep` and `drop` find it under both names, and
+# `order` moves it with the block.
 .reg_is_ame_head <- function(aligned) {
   ca <- aligned$coefs_aligned
   if (length(aligned$ame_heads) == 0L) {
     return(rep(FALSE, nrow(ca)))
   }
   ca$estimate_type %in%
-    "ame" &
+    .CONTRAST_TYPES &
     is.na(ca$factor_term) &
     ca$term %in% aligned$ame_heads
 }

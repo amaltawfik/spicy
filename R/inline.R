@@ -133,6 +133,12 @@
 #' `inline(tbl, sex, column = "F({partial_f_df_num}, {partial_f_df_den}) = {partial_f}")`
 #' quotes the whole test.
 #'
+#' The AME of a variable that enters a model through a function of it,
+#' `log(age)` or `splines::bs(age)`, is on the row or the header of the term. It is
+#' cited under both names: `inline(tbl, "log(age)", column = "ame")` or
+#' `inline(tbl, age, column = "ame")`. So are the RMST and risk differences
+#' of a survival model.
+#'
 #' # Patterns
 #'
 #' A `column` containing `{` is a pattern: each `{token}` is replaced
@@ -302,6 +308,9 @@ inline <- function(
   # resolved last, because on a block table which row answers depends
   # on the column asked for (a `p` sits on the block header, a mean on
   # a level), and `column` is only known once its default is filled in.
+  if (inherits(x, "spicy_regression_table")) {
+    var_chr <- .inline_contrast_variable(s, formatted, var_chr, column, model)
+  }
   rows <- .inline_variable_rows(s, var_chr)
   # `model` selects a group of `by` in every table, whether the table
   # sets its groups out as columns (the spanners of a categorical table,
@@ -388,6 +397,52 @@ inline <- function(
   # A level row is unique in its block: the term is found once whenever
   # the long frame names the coefficient, and NULL is defensive.
   if (length(term) == 1L) term else NULL # nocov
+}
+
+# The variable of the table to read the AME, the RMST difference or the
+# risk difference of `var` from. The table shows it on the row or the
+# header of the term `var` enters through, "log(age)" or "bs(age)": both
+# names cite it, as in `keep`. When several rows are possible (`age` in one
+# model and `bs(age)` in another), the first whose cell is filled in the
+# columns of `model`. `var` when `column` asks for anything else.
+.inline_contrast_variable <- function(
+  s,
+  formatted,
+  var,
+  column,
+  model,
+  call = rlang::caller_env()
+) {
+  tokens <- if (!is.null(column)) .inline_requested_tokens(column)
+  if (
+    length(tokens) == 0L ||
+      !all(tokens %in% c(.AME_COLUMN_TOKENS, .ESTIMAND_TOKENS))
+  ) {
+    return(var)
+  }
+  shown <- unique(s$body$.variable)
+  of_var <- vapply(
+    shown,
+    function(v) {
+      e <- tryCatch(str2lang(v), error = function(e) NULL)
+      is.call(e) && identical(unique(all.vars(e)), var)
+    },
+    NA
+  )
+  terms <- c(intersect(var, shown), shown[of_var])
+  if (length(terms) > 1L) {
+    cols <- .inline_model_cols(s, model, call = call)
+    filled <- vapply(
+      terms,
+      function(v) {
+        rows <- which(s$body$.variable %in% v)
+        length(.inline_rows_carrying(s, formatted, rows, tokens, cols)) > 0L
+      },
+      NA
+    )
+    terms <- c(terms[filled], terms)
+  }
+  c(terms, var)[1L]
 }
 
 # A regression table shows a term-level value (a term's test, its partial
