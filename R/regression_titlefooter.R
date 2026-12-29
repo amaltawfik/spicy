@@ -372,6 +372,7 @@ build_regression_footer_from_frames <- function(
   re_columns = c("est", "se", "ci"),
   re_test = "none",
   displayed_parent_vars = NULL,
+  summed = list(),
   frames_display = frames,
   decimal_mark = ".",
   model_labels = NULL,
@@ -601,7 +602,8 @@ build_regression_footer_from_frames <- function(
         frames_display,
         reference_style,
         term_labels,
-        grouped = identical(factor_layout, "grouped")
+        grouped = identical(factor_layout, "grouped"),
+        summed = unlist(lapply(summed, names))
       )
     ),
     # (b) The missing data: the cases the univariable models are fit on,
@@ -720,6 +722,14 @@ build_regression_footer_from_frames <- function(
           frames_display,
           displayed_parent_vars = displayed_parent_vars,
           labels = if (identical(factor_layout, "grouped")) term_labels
+        ),
+        build_sum_coding_footer_block_from_frames(
+          frames,
+          summed,
+          show_columns,
+          labels = term_labels,
+          grouped = identical(factor_layout, "grouped"),
+          column_labels = column_labels
         )
       )
     },
@@ -6634,6 +6644,139 @@ build_polynomial_contrasts_footer_block_from_frames <- function(
 }
 
 
+# The factors shown under a sum-to-zero coding, by model: the level without
+# a coefficient (`left_out`), and the one its AME or its survival differences
+# are against (`ref`, NA without). Read once `keep` and `drop` have run. None
+# in a table without a column of coefficients.
+.reg_sum_coded <- function(frames, aligned) {
+  if (!aligned$b_shown) {
+    return(list())
+  }
+  ca <- aligned$coefs_aligned
+  b <- ca[ca$estimate_type %in% "B" & !ca$is_reference, ]
+  # A row of a component names its factor behind its block.
+  block <- .reg_block_prefix(b$factor_term)
+  of <- .reg_row_factor(b$factor_term, b$factor_level, b$term)
+  within <- !is.na(of) & startsWith(of, paste0(b$factor_term, "::"))
+  of[within] <- substring(of, nchar(b$factor_term) + 3L)[within]
+  parts <- lapply(aligned$interaction_parts[unique(b$term)], `[[`, "parts")
+  crossed <- unlist(lapply(unlist(parts, recursive = FALSE), function(p) {
+    if (isTRUE(p$summed)) p$var
+  }))
+  lapply(frames, function(f) {
+    left_out <- .sum_left_out(attr(f, "fit"))
+    cf <- .reg_bare_outcome_rows(f$coefs, "label")
+    ref <- cf[cf$is_ref %in% TRUE & cf$estimate_type %in% .CONTRAST_TYPES, ]
+    shown <- intersect(names(left_out), c(of, crossed))
+    lapply(stats::setNames(nm = shown), function(v) {
+      list(
+        left_out = left_out[[v]],
+        ref = ref$label[match(v, ref$parent_var)]
+      )
+    })
+  })
+}
+
+# What the rows of a sum-to-zero coding compare, and the level without one;
+# with AME or survival differences beside them, the level these are against.
+# Exponentiated, a coefficient compares with the geometric mean. A factor
+# that its models code and show alike is said once for the table, any other
+# by model.
+build_sum_coding_footer_block_from_frames <- function(
+  frames,
+  summed,
+  show_columns,
+  labels = NULL,
+  grouped = TRUE,
+  column_labels = NULL
+) {
+  vars <- unique(unlist(lapply(summed, names)))
+  if (length(vars) == 0L) {
+    return(NULL)
+  }
+  contrasts <- c(
+    if (any(.AME_COLUMN_TOKENS %in% show_columns)) {
+      column_labels[["ame"]] %||% spicy_str("header_ame")
+    },
+    if ("rmst" %in% show_columns) {
+      column_labels[["rmst"]] %||% spicy_str("header_rmst_no_horizon")
+    },
+    if ("risk_diff" %in% show_columns) {
+      column_labels[["risk_diff"]] %||% spicy_str("header_risk_diff_no_horizon")
+    }
+  )
+  exp <- vapply(frames, function(f) isTRUE(f$info$extras$exp_applied), NA)
+  text <- function(factors, exp) {
+    name <- function(v) .reg_factor_display(v, if (grouped) labels)
+    factors <- factors[order(match(names(factors), vars))]
+    # "c", or "c (g), z (h)" for several factors.
+    level <- function(factors, what) {
+      lv <- vapply(factors, `[[`, "", what)
+      lv <- mapply(.reg_ref_level_label, names(factors), lv, list(labels))
+      if (length(factors) > 1L) {
+        lv <- mapply(
+          spicy_fmt,
+          "note_reference_categories_item",
+          lv,
+          vapply(names(factors), name, "")
+        )
+      }
+      .join_note_vars(lv)
+    }
+    many <- length(factors) > 1L
+    said <- spicy_fmt(
+      if (many) "note_sum_coding_many" else "note_sum_coding_one",
+      .join_note_vars(vapply(names(factors), name, "")),
+      spicy_str(
+        if (exp) "note_sum_coding_geometric_mean" else "note_sum_coding_mean"
+      ),
+      level(factors, "left_out")
+    )
+    factors <- Filter(function(x) !is.na(x$ref), factors)
+    if (length(contrasts) > 0L && length(factors) > 0L) {
+      said <- paste(
+        said,
+        spicy_fmt(
+          "note_sum_coding_reference",
+          .join_and(contrasts),
+          .join_note_vars(vapply(names(factors), name, "")),
+          level(factors, "ref")
+        )
+      )
+    }
+    said
+  }
+  # What each model with factor `v` says of it, NULL when it codes it
+  # otherwise.
+  said_by <- function(v) {
+    has <- vapply(
+      frames,
+      function(f) {
+        levels <- lapply(.screen_fits(attr(f, "fit")), .reg_fit_levels)
+        v %in% unlist(lapply(levels, names))
+      },
+      NA
+    )
+    unique(Map(list, lapply(summed[has], `[[`, v), exp[has]))
+  }
+  says <- lapply(stats::setNames(nm = vars), said_by)
+  common <- Filter(function(x) length(x) == 1L, says)
+  scale <- vapply(common, function(x) x[[1L]][[2L]], NA)
+  out <- vapply(
+    unique(scale),
+    function(e) text(lapply(common[scale == e], function(x) x[[1L]][[1L]]), e),
+    ""
+  )
+  own <- lapply(summed, function(x) x[setdiff(names(x), names(common))])
+  idx <- which(lengths(own) > 0L)
+  if (length(idx) > 0L) {
+    texts <- unlist(Map(text, own[idx], exp[idx]))
+    out <- c(out, .note_lines_by_model(frames, idx, texts))
+  }
+  out
+}
+
+
 # Ordinal labels for polynomial degrees >= 4 (.L .Q .C are
 # special-cased in suffix_label). "^4" -> "quartic", "^5" -> "quintic",
 # "^k" for k > 6 falls back to "degree-k".
@@ -6696,7 +6839,8 @@ build_reference_categories_footer_block_from_frames <- function(
   frames,
   reference_style,
   labels = NULL,
-  grouped = TRUE
+  grouped = TRUE,
+  summed = character(0)
 ) {
   if (!identical(reference_style, "footer")) {
     return(NULL)
@@ -6709,6 +6853,10 @@ build_reference_categories_footer_block_from_frames <- function(
   frames <- lapply(frames, function(f) {
     f$coefs <- .reg_bare_outcome_rows(f$coefs, c("term", "label")) |>
       .reg_bare_predictor_rows()
+    # The reference of the AME of a factor under a sum-to-zero coding,
+    # which has a note of its own.
+    ame <- f$coefs$estimate_type %in% .CONTRAST_TYPES
+    f$coefs <- f$coefs[!(ame & f$coefs$parent_var %in% summed), ]
     f
   })
   ref_mixed <- .reg_ref_mixed_factors_from_frames(frames)

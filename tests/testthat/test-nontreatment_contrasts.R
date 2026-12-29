@@ -30,18 +30,23 @@ test_that("successive-difference contrasts group with named suffixes", {
 })
 
 
-test_that("unnamed contrast columns fall back to the column index", {
+test_that("sum-to-zero contrasts take the names of their levels", {
   d <- .ntc_data()
   d$srh_sum <- d$srh
   contrasts(d$srh_sum) <- stats::contr.sum(4)
   fit <- lm(wellbeing_score ~ age + srh_sum, data = d)
   td <- broom::tidy(table_regression(fit))
   rows <- td[td$factor_term %in% "srh_sum", ]
-  expect_identical(as.character(rows$factor_level), c("1", "2", "3"))
+  # The coefficients of contr.sum() are the deviations of the levels.
+  expect_identical(
+    as.character(rows$factor_level),
+    c("Poor", "Fair", "Good")
+  )
+  expect_identical(rows$term, c("srh_sum1", "srh_sum2", "srh_sum3"))
 })
 
 
-test_that("a string contrast spec resolves through match.fun", {
+test_that("unnamed contrast columns fall back to the column index", {
   d <- .ntc_data()
   fit <- lm(
     wellbeing_score ~ age + srh,

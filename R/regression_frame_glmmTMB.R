@@ -761,6 +761,19 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
 }
 
 
+# The contrasts of the factors that only the zero-inflation or the dispersion
+# part has, `known` those of the conditional part.
+.glmmTMB_component_contrasts <- function(fit, known) {
+  specs <- unlist(
+    lapply(c("zi", "disp"), function(part) {
+      attr(stats::model.matrix(fit, component = part), "contrasts")
+    }),
+    recursive = FALSE
+  )
+  specs[!duplicated(names(specs)) & !names(specs) %in% known]
+}
+
+
 # Title-case family label for the footer prefix. Mirrors the merMod
 # convention. A two-part model reads as pscl names it, "Negative-binomial
 # hurdle regression" and "Zero-inflated Poisson regression", so the same

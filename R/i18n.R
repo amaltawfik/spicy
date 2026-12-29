@@ -469,6 +469,19 @@
   # ("<suffix> = <degree>", joined), each degree one of the keys below.
   note_poly_trends_singular = "Ordered factor %s: polynomial trends (%s).",
   note_poly_trends_plural = "Ordered factors %s: polynomial trends (%s).",
+  # A factor under a sum-to-zero coding (`contr.sum()`). Three holes: the
+  # name of the factor, or of several (joined), the kind of mean, then the
+  # level without a coefficient, or one per factor ("c (g), z (h)", each a
+  # `note_reference_categories_item`).
+  note_sum_coding_one = "%s: each row compares its level with the %s of the levels (sum-to-zero coding). The level %s has no coefficient.",
+  note_sum_coding_many = "%s: each row compares its level with the %s of the levels of its factor (sum-to-zero coding). Levels without a coefficient: %s.",
+  # The kind of mean, that of the coefficients or that of the exponentiated
+  # ones.
+  note_sum_coding_mean = "mean",
+  note_sum_coding_geometric_mean = "geometric mean",
+  # The level the AME of such a factor are against: the header of the
+  # columns ("AME", "dRMST and dRisk"), the factor or factors, the levels.
+  note_sum_coding_reference = "%s of %s: against %s.",
   note_poly_degree_linear = "linear",
   note_poly_degree_quadratic = "quadratic",
   note_poly_degree_cubic = "cubic",

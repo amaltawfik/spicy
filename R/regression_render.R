@@ -281,7 +281,7 @@ render_regression_table <- function(
   .reg_check_column_label_clash(col_spec, call = call)
 
   # One render row per unique term (in canonical order).
-  term_meta <- .reg_term_meta(coefs)
+  term_meta <- .reg_term_meta(coefs, aligned$b_shown %||% TRUE)
   term_meta$outcome_prefix <- .reg_term_outcome_prefix(term_meta$term, coefs)
 
   # An intercept with no value in any displayed column of any model (a
@@ -309,7 +309,8 @@ render_regression_table <- function(
       fit_digits = fit_digits,
       decimal_mark = decimal_mark,
       labels = labels,
-      re_columns = re_columns
+      re_columns = re_columns,
+      summed = aligned$summed
     )
   }
   in_head <- term_meta$factor_term %in% aligned$ame_heads
@@ -2122,7 +2123,8 @@ build_body_row <- function(
   fit_digits = 2L,
   decimal_mark,
   labels,
-  re_columns = c("est", "se", "ci")
+  re_columns = c("est", "se", "ci"),
+  summed = NULL
 ) {
   cells <- list(
     Variable = format_term_label(
@@ -2194,10 +2196,11 @@ build_body_row <- function(
     ) {
       # A row the models disagree on is unmarked; this model's cell says
       # the level is its reference (`.reg_term_meta()`).
-      cells[[cs$col_name]] <- if (isTRUE(term_row$is_reference)) {
+      mark <- .reg_ref_cell_mark(cs, reference_label, term_row, summed)
+      cells[[cs$col_name]] <- if (is.na(mark)) {
         spicy_str("cell_undefined")
       } else {
-        .reg_ref_cell_mark(cs, reference_label)
+        mark
       }
       next
     }
@@ -2806,14 +2809,16 @@ format_term_label <- function(
 # coefficient as its model does, and the aligner may have keyed its row
 # otherwise (`.reg_key_rows()`). The row that then bears that name, a level
 # of a factor whose coefficients are other contrasts, is not that
-# coefficient and keeps its own. A `flat` table has no header to tell the
+# coefficient and keeps its own. A level is named by its own name too, "ga",
+# where no coefficient bears it. A `flat` table has no header to tell the
 # contrast "g1" from the level "1" of `g`: the levels read "g: 1" there.
 .reg_labels_on_rows <- function(labels, aligned, flat = FALSE) {
   keys <- aligned$coef_terms
   ca <- aligned$coefs_aligned
   named <- keys[keys$name %in% names(labels), , drop = FALSE]
   if (NROW(named) > 0L) {
-    own <- ca$term[!ca$is_reference & !ca$estimate_type %in% .CONTRAST_TYPES]
+    own <- !ca$is_reference & !ca$estimate_type %in% .CONTRAST_TYPES
+    own <- ca$term[own & .reg_coef_terms(ca, keys) == ca$term]
     on_key <- stats::setNames(labels[named$name], named$key)
     labels <- labels[!names(labels) %in% setdiff(named$name, own)]
     labels <- c(labels, on_key[!names(on_key) %in% names(labels)])

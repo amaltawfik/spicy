@@ -927,7 +927,7 @@ build_structured_body <- function(
   }
 
   # --- Body rows (per term) ---
-  term_meta <- .reg_term_meta(coefs)
+  term_meta <- .reg_term_meta(coefs, aligned$b_shown %||% TRUE)
   term_meta$outcome_prefix <- .reg_term_outcome_prefix(term_meta$term, coefs)
 
   current_factor <- NA_character_
@@ -1022,7 +1022,8 @@ build_structured_body <- function(
       empty_row = empty_row,
       stars_map = stars_map,
       show_columns = show_columns,
-      re_columns = re_columns
+      re_columns = re_columns,
+      summed = aligned$summed
     )
     new_row <- built$row
     display_by_row[[as.character(length(rows) + 1L)]] <- built$display
@@ -1805,7 +1806,8 @@ build_structured_body <- function(
   empty_row,
   stars_map = NULL,
   show_columns = character(0),
-  re_columns = c("est", "se", "ci")
+  re_columns = c("est", "se", "ci"),
+  summed = NULL
 ) {
   # Variable label: identical to char body's format_term_label().
   row <- empty_row
@@ -1875,11 +1877,7 @@ build_structured_body <- function(
       # A row the models disagree on is unmarked: this model's estimate
       # cell carries the mark, its other cells stay blank, as in
       # build_body_row().
-      mark <- if (isTRUE(rt$is_reference)) {
-        NA_character_
-      } else {
-        .reg_ref_cell_mark(cs, reference_label)
-      }
+      mark <- .reg_ref_cell_mark(cs, reference_label, rt, summed)
       if (is.na(mark)) {
         status[[e$name]] <- "reference"
       } else if (nzchar(mark) && identical(e$source, "estimate")) {

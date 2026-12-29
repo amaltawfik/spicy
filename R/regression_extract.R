@@ -763,7 +763,7 @@ build_reference_rows <- function(
     # per-level contrast against `levels()[1]`, and the reader needs
     # to see which level is the baseline. Emit a synthetic reference
     # row anchored on `levels()[1]` in that case.
-    # The same for contrasts named like levels ("contrast").
+    # The same for the other contrasts ("contrast").
     is_poly_with_ame <- ft$contrast_type %in%
       c("polynomial", "contrast") &&
       isTRUE(ame_requested)
@@ -1083,6 +1083,9 @@ detect_factor_term_meta <- function(fit) {
       }
     }
     specs <- tryCatch(attr(X(), "contrasts"), error = function(e) NULL)
+    if (inherits(fit, "glmmTMB")) {
+      specs <- c(specs, .glmmTMB_component_contrasts(fit, names(specs)))
+    }
   }
   # The design of a fixest fit with fixed effects keeps no contrasts.
   if (is.null(specs) && inherits(fit, "fixest")) {
@@ -1152,15 +1155,40 @@ detect_factor_term_meta <- function(fit) {
   list(reference = reference, level = level)
 }
 
+# The rows of a sum-to-zero coding, read as those of `.coding_levels()`:
+# each column of `m` is 1 on a level of its own, -1 on the one level they
+# share (`left_out`) and 0 elsewhere, `contr.sum()` whatever its columns are
+# named. The coefficient is that level against the mean of the levels.
+.sum_coding_levels <- function(m) {
+  of <- diag(nrow(m))
+  level <- apply(m, 2L, which.max)
+  left_out <- setdiff(seq_len(nrow(m)), level)
+  if (
+    ncol(m) != nrow(m) - 1L ||
+      length(left_out) != 1L ||
+      !isTRUE(all.equal(
+        m,
+        of[, level, drop = FALSE] - of[, rep(left_out, length(level))],
+        check.attributes = FALSE
+      ))
+  ) {
+    return(NULL)
+  }
+  list(left_out = left_out, level = level)
+}
+
 # The coding of each factor of `xlevels` whose specification is in `specs`,
 # for the coefficients `cf_names`. By variable:
 #   * `reference`: the level the coefficients are measured against, or NA
 #     when they are contrasts;
+#   * `left_out`: under a sum-to-zero coding, the level without a
+#     coefficient, NA under any other. The coefficients then have no
+#     reference, and each is that of a level all the same;
 #   * `suffix`: the names of the columns, which R appends to the variable
 #     to name the coefficients: their number when the matrix has none;
 #   * `level`: what the row of each coefficient is named in its block. The
-#     level it measures, or the suffix of a contrast. When a level bears the
-#     name of a contrast (the first column of `contr.sum(3)`, "1", for the
+#     level it is for, or the suffix of a contrast. When a level bears the
+#     name of a contrast (the first column of `contr.helmert(3)`, "1", for the
 #     levels "0", "1", "2"), the whole name of the coefficient, "g1";
 #   * `pos`: the rank of the level, or of the contrast;
 #   * `matrix`: the contrast matrix, its rows named by the levels.
@@ -1178,11 +1206,12 @@ detect_factor_term_meta <- function(fit) {
     suffix <- .spicy_column_suffixes(m)
     is <- NULL
     if (nrow(m) == length(lvls)) {
-      is <- .coding_levels(m)
+      is <- .coding_levels(m) %||% .sum_coding_levels(m)
       rownames(m) <- lvls
     }
     out[[var]] <- list(
-      reference = if (is.null(is)) NA_character_ else lvls[[is$reference]],
+      reference = lvls[is$reference %||% NA_integer_],
+      left_out = lvls[is$left_out %||% NA_integer_],
       suffix = suffix,
       level = if (!is.null(is)) {
         lvls[is$level]
@@ -1198,7 +1227,8 @@ detect_factor_term_meta <- function(fit) {
   out
 }
 
-# The codings of the factors of a fit (`.spicy_factor_codings()`).
+# The codings of the factors of a fit (`.spicy_factor_codings()`), or of
+# those of a screen.
 .spicy_codings <- function(
   fit,
   xlevels = .spicy_get_xlevels(fit),
@@ -1207,8 +1237,28 @@ detect_factor_term_meta <- function(fit) {
   if (inherits(fit, "rms")) {
     return(.rms_codings(fit))
   }
+  if (inherits(fit, "spicy_screen")) {
+    out <- unlist(lapply(.screen_fits(fit), .spicy_codings), recursive = FALSE)
+    return(out[!duplicated(names(out))])
+  }
   specs <- tryCatch(.spicy_contrast_specs(fit), error = function(e) NULL)
   .spicy_factor_codings(xlevels, specs, cf_names)
+}
+
+# The factors of a fit under a sum-to-zero coding, those of its components
+# included: by variable, the level without a coefficient.
+.sum_left_out <- function(fit) {
+  codings <- lapply(.screen_fits(fit), function(f) {
+    tryCatch(.spicy_codings(f, .reg_fit_levels(f)), error = function(e) NULL)
+  })
+  out <- unlist(lapply(unlist(codings, recursive = FALSE), `[[`, "left_out"))
+  out[!is.na(out) & !duplicated(names(out))]
+}
+
+# The fits of a screen of univariable models or of outcomes, unnamed, or the
+# one fit.
+.screen_fits <- function(fit) {
+  if (inherits(fit, "spicy_screen")) unname(fit$fits) else list(fit)
 }
 
 
@@ -2039,7 +2089,7 @@ match_coef_to_factor <- function(
     suffix <- substring(coef_name, nchar(var) + 1L)
     lvls <- xlevels[[var]]
     # The coding first (`.spicy_factor_codings()`): the column "1" of
-    # `contr.treatment(3, base = 2)` is the level A, that of `contr.sum(3)`
+    # `contr.treatment(3, base = 2)` is the level A, that of `contr.helmert(3)`
     # is no level, whatever the names of the levels.
     cd <- codings[[var]]
     j <- match(suffix, cd$suffix)

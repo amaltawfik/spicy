@@ -1132,9 +1132,14 @@
 #' compares a level with the same reference, whichever level it is
 #' (`contr.treatment(k, base = 2)`, `contr.SAS()`), the rows are those of the
 #' levels, and the AME and the survival differences take that reference.
-#' Otherwise (`contr.sum()`, `contr.helmert()`) each coefficient is a contrast
-#' on a row of its own, and the AME and the survival differences are on the
-#' rows of the levels, against the first one. So are those of a factor that
+#' Under a sum-to-zero coding (`contr.sum()`), each coefficient compares a
+#' level with the mean of the levels and takes the row of that level. The AME
+#' and the survival differences share these rows and stay against the first
+#' level. The note says so and names the level without a coefficient. `keep`,
+#' `drop` and the `term` of `tidy()` go by the name of the coefficient, `g1`.
+#' Otherwise (`contr.helmert()`) each coefficient is a contrast on a row of its
+#' own, and the AME and the survival differences are on the rows of the levels,
+#' against the first one. So are those of a factor that
 #' its term recodes (`interaction(g, h)`), in a block of the factor.
 #'
 #' # Title and note
@@ -4905,7 +4910,8 @@ table_regression <- function(
     show_intercept = show_intercept,
     intercept_position = intercept_position,
     reference_style = reference_style,
-    interactions = TRUE
+    interactions = TRUE,
+    b_shown = any(c("b", "beta") %in% show_columns)
   )
 
   # `keep` / `drop` filter -- runs AFTER alignment (so canonical term
@@ -5147,6 +5153,7 @@ table_regression <- function(
     re_columns = re_columns_val,
     re_test = re_test_val,
     displayed_parent_vars = displayed_parent_vars,
+    summed = .reg_sum_coded(frames, aligned),
     decimal_mark = decimal_mark,
     model_labels = named_model_labels,
     note_add = note_add,

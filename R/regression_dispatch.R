@@ -118,7 +118,7 @@ dispatch_regression_output <- function(
 .reg_long_coef_terms <- function(aligned) {
   long <- aligned$coefs_aligned
   if (!is.null(long)) {
-    long$term <- .reg_coef_terms(long, aligned$coef_terms)
+    long$term <- .reg_coef_terms(long, aligned$coef_terms, by_type = TRUE)
   }
   long
 }

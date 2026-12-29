@@ -122,7 +122,9 @@ test_that("the reference and the levels of a coding are read off its matrix", {
   expect_equal(got$a$suffix, c("1", "3"))
   expect_equal(got$a$level, c("A", "C"))
   expect_equal(got$f$suffix, c("B", "C"))
-  expect_equal(got$c$level, c("1", "2"))
+  expect_equal(got$c$level, c("A", "B"))
+  expect_equal(got$c$left_out, "C")
+  expect_equal(got$d$level, c("1", "2"))
 })
 
 test_that("B and AME share the reference of the coding, one row per level", {

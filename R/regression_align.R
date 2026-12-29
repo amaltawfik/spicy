@@ -155,6 +155,9 @@
 #   3b. Under `interactions = TRUE` (the display of table_regression()),
 #      group the rows of an interaction with a factor under its term
 #      (`.reg_interaction_blocks()`); the machine outputs align without.
+#   3c. `b_shown`: whether the table has a column of coefficients. The row
+#      of a level that is the reference of the AME, and has a coefficient of
+#      its own under a sum-to-zero coding, is a reference row without one.
 #   4. The remaining alignment logic (factor_refs capture,
 #      group_factor_terms,
 #      reference-style filter, order_idx assignment, outcome_labels
@@ -169,7 +172,8 @@ align_frames <- function(
   show_intercept = TRUE,
   intercept_position = c("first", "last"),
   reference_style = c("row", "annotation", "footer", "none"),
-  interactions = FALSE
+  interactions = FALSE,
+  b_shown = TRUE
 ) {
   intercept_position <- match.arg(intercept_position)
   reference_style <- match.arg(reference_style)
@@ -514,6 +518,12 @@ align_frames <- function(
     coefs_long$is_reference,
     coefs_long$factor
   )
+  # Nor for a factor under a sum-to-zero coding: its coefficients have no
+  # reference, and the note names that of the AME.
+  summed <- lapply(stats::setNames(frames, model_ids), function(f) {
+    if (b_shown) names(.sum_left_out(attr(f, "fit")))
+  })
+  ref_mixed <- union(ref_mixed, unlist(summed))
   factor_refs <- factor_refs[!factor_refs$factor %in% ref_mixed, ]
 
   if (!identical(reference_style, "row")) {
@@ -659,7 +669,9 @@ align_frames <- function(
     coef_terms = keyed$keys,
     ame_heads = keyed$heads,
     interaction_blocks = inter$blocks,
-    interaction_parts = inter$parts
+    interaction_parts = inter$parts,
+    b_shown = b_shown,
+    summed = summed
   )
 }
 
@@ -670,8 +682,10 @@ align_frames <- function(
 # disagree on the reference of a factor) is ONE row, and an unmarked one:
 # the mark is true of some columns only, so the cell of each model that
 # takes the level as its reference carries it instead
-# (`.reg_ref_cell_mark()`). When the models agree, nothing changes.
-.reg_term_meta <- function(coefs) {
+# (`.reg_ref_cell_mark()`). When the models agree, nothing changes. The
+# level the AME of a sum-to-zero coding are against, which has a coefficient,
+# is such a row too, unless the table shows no coefficient (`b_shown`).
+.reg_term_meta <- function(coefs, b_shown = TRUE) {
   meta <- coefs[, c(
     "term",
     "order_idx",
@@ -681,7 +695,11 @@ align_frames <- function(
     "factor_level"
   )]
   is_ref <- meta$is_reference %in% TRUE
-  mixed <- meta$term %in% meta$term[is_ref] & meta$term %in% meta$term[!is_ref]
+  own <- !is_ref & (b_shown | coefs$estimate_type %in% .CONTRAST_TYPES)
+  mixed <- meta$term %in% meta$term[is_ref] & meta$term %in% meta$term[own]
+  if (!b_shown) {
+    meta$is_reference <- meta$term %in% meta$term[is_ref]
+  }
   meta$is_reference[mixed] <- FALSE
   meta <- unique(meta)
   meta <- meta[order(meta$order_idx), , drop = FALSE]
@@ -708,14 +726,17 @@ align_frames <- function(
 #   * a coefficient whose name is not that of its level (`contr.treatment(3,
 #     base = 2)` names those of the levels "0" and "2" "g1" and "g3") is
 #     keyed as R's default coding names that level, "g0", "g2": the AME of
-#     the level, and the level in another model, are on its row.
-#   * a contrast that bears the name of a level (the "g1" of `contr.sum()`,
+#     the level, and the level in another model, are on its row. So are the
+#     "g1" and "g2" of `contr.sum(3)`, the levels "0" and "1".
+#   * a contrast that bears the name of a level (the "g1" of `contr.helmert()`,
 #     and that of the level "1") is keyed by its block too, "gg1".
 #   * for the display, a level or a term whose name brms rewrites
 #     ("doselowdose", "IxE2") is keyed as another class names it ("doselow
 #     dose", "I(x^2)"): one row. Interactions: .reg_interaction_blocks().
 # Returns the coefficients, the keys given (model_id, key, the name the
-# model gives) and the terms whose block an AME heads.
+# model gives, and `of_coef` when it is that of the coefficient alone, the
+# AME of the level bearing the key as its name) and the terms whose block an AME
+# heads.
 .reg_key_rows <- function(cl, frames, model_ids, display = FALSE) {
   k_model <- k_key <- k_name <- heads <- character(0)
   blk <- !is.na(cl$factor_term) & !.reg_is_block(cl$factor_term)
@@ -747,10 +768,11 @@ align_frames <- function(
   }
   blk <- !is.na(cl$factor_term) & !.reg_is_block(cl$factor_term)
   named <- .reg_level_terms(cl, frames, model_ids)
-  new <- named != cl$term
+  given <- cl$term
+  new <- named != given
   k_model <- c(k_model, cl$model_id[new])
   k_key <- c(k_key, named[new])
-  k_name <- c(k_name, cl$term[new])
+  k_name <- c(k_name, given[new])
   cl$term <- named
   role <- ifelse(is.na(cl$factor_term), "", cl$factor_term)
   roles <- tapply(role, cl$term, function(x) length(unique(x)))
@@ -787,12 +809,13 @@ align_frames <- function(
     model_id = k_model,
     key = k_key,
     name = k_name,
+    of_coef = k_key %in% named[named != given],
     stringsAsFactors = FALSE
   ))
   list(coefs = cl, keys = keys, heads = heads)
 }
 
-# The term of each row of `cl`, a coefficient that measures a level under
+# The term of each row of `cl`, a coefficient that is that of a level under
 # the name R's default coding gives it, whatever the contrasts of its model.
 .reg_level_terms <- function(cl, frames, model_ids) {
   out <- cl$term
@@ -811,7 +834,8 @@ align_frames <- function(
       cd <- codings[[v]]
       on <- which(coded & cl$model_id == model_ids[[i]] & cl$factor_term == v)
       j <- match(name[on], paste0(v, cd$suffix))
-      on <- on[level[on] == cd$level[j] & !is.na(cd$reference) & !is.na(j)]
+      by_level <- !is.na(cd$reference) || !is.na(cd$left_out)
+      on <- on[level[on] == cd$level[j] & by_level & !is.na(j)]
       out[on] <- paste0(pre[on], v, level[on])
     }
   }
@@ -827,8 +851,10 @@ align_frames <- function(
 }
 
 # The name each row of the aligned coefficients takes in the model:
-# the key `.reg_key_rows()` gave a row, its coefficient's own name.
-.reg_coef_terms <- function(ca, keys = NULL) {
+# the key `.reg_key_rows()` gave a row, its coefficient's own name. `keep`
+# and `drop` read one name by row, that of the coefficient. The machine
+# outputs (`by_type`) name the AME of a level by it.
+.reg_coef_terms <- function(ca, keys = NULL, by_type = FALSE) {
   out <- ca$term
   if (is.null(keys) || nrow(keys) == 0L || length(out) == 0L) {
     return(out)
@@ -837,6 +863,9 @@ align_frames <- function(
     paste(ca$model_id, out, sep = "\r"),
     paste(keys$model_id, keys$key, sep = "\r")
   )
+  if (by_type) {
+    i[ca$estimate_type %in% .CONTRAST_TYPES & keys$of_coef[i]] <- NA
+  }
   out[!is.na(i)] <- keys$name[i[!is.na(i)]]
   out
 }
@@ -879,13 +908,21 @@ align_frames <- function(
   out[!.reg_is_block(out)]
 }
 
-# The cell of a model whose reference is a level the row leaves unmarked
-# (`.reg_term_meta()`): the estimate cell carries the reference mark of
-# the table, the others stay blank. The mark is `reference_label`, so it
-# follows the language and the user's wording; a suffix that opens on
-# punctuation (", ref.") loses it, as it no longer follows a level.
-.reg_ref_cell_mark <- function(cs, reference_label) {
-  if (identical(cs$fields, "estimate")) {
+# The cell of a model whose reference is the level of row `rt`: NA, an
+# undefined value. On a row left unmarked (`.reg_term_meta()`) the estimate
+# cell carries the reference mark of the table, the others stay blank. The
+# mark is `reference_label`, so it follows the language and the user's
+# wording; a suffix that opens on punctuation (", ref.") loses it, as it no
+# longer follows a level. The AME of a sum-to-zero coding (`summed`, the
+# factors under one by model) are against a level that is no reference of the
+# coefficients, which the note says: undefined too.
+.reg_ref_cell_mark <- function(cs, reference_label, rt, summed) {
+  ame_alone <- cs$estimate_type %in%
+    .CONTRAST_TYPES &&
+    rt$factor_term %in% summed[[cs$model_id]]
+  if (isTRUE(rt$is_reference) || ame_alone) {
+    NA_character_
+  } else if (identical(cs$fields, "estimate")) {
     sub("^[,;:]\\s*", "", reference_label)
   } else {
     ""
@@ -969,15 +1006,13 @@ group_factor_terms <- function(term_order, coefs_long) {
         function(r) {
           pos <- r$factor_level_pos
           pos[is.na(pos) & r$is_reference %in% TRUE] <- 0L
-          # Contrasts have no reference of their own. The one of the AME or
-          # of the estimands comes first, then the contrasts, then the
-          # levels.
-          b <- r$estimate_type %in% "B"
-          after <- if (any(r$is_reference[b])) {
-            rep(0L, nrow(r))
-          } else {
-            ifelse(r$is_reference, 0L, 2L - r$term %in% r$term[b])
-          }
+          # Contrasts come first, then the levels of the AME or of the
+          # estimands, their reference with them. Coefficients that are
+          # those of levels share the rows of the AME.
+          of_level <- r$estimate_type %in% .CONTRAST_TYPES
+          b <- r[!of_level, ]
+          shared <- any(b$is_reference | b$term %in% r$term[of_level])
+          after <- of_level & !shared
           unique(r$term[order(
             !r$is_intercept,
             after,

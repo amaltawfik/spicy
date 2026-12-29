@@ -2449,10 +2449,9 @@ test_that("AUDIT round 6: family x link matrix -- 14 combos all run cleanly", {
 })
 
 test_that("AUDIT: Helmert and sum contrasts render without bogus ref row", {
-  # Since the non-default-contrasts lot, these rows GROUP under the
-  # parent variable (labeled by contrast-matrix column index) instead
-  # of rendering flat -- still with no reference row, since none
-  # exists under these codings.
+  # These rows group under the parent variable, those of Helmert by the
+  # index of the contrast, those of contr.sum() by the level. No coding
+  # has a reference row.
   d <- mtcars
   d$cyl_h <- factor(d$cyl)
   contrasts(d$cyl_h) <- contr.helmert(3)
@@ -2468,7 +2467,7 @@ test_that("AUDIT: Helmert and sum contrasts render without bogus ref row", {
   vars_s <- table_regression(fit_s)$Variable
   expect_false(any(grepl("ref", vars_s)))
   expect_true("cyl_s:" %in% vars_s)
-  expect_true(any(trimws(vars_s) == "2"))
+  expect_identical(trimws(vars_s)[3:4], c("4", "6"))
 })
 
 test_that("AUDIT: long predictor names render correctly", {

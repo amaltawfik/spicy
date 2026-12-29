@@ -199,7 +199,7 @@ test_that("higher orders, two factors, contrasts and odd levels", {
   out <- .ix_rows(table_regression(
     lm(mpg ~ hp * cyl, data = d, contrasts = list(cyl = "contr.sum"))
   ))
-  expect_true(all(c(.ix("hp", "1"), .ix("hp", "2")) %in% out))
+  expect_true(all(c(.ix("hp", "4"), .ix("hp", "6")) %in% out))
   # A matrix term: the column name stands for the part.
   out <- .ix_rows(table_regression(lm(mpg ~ poly(hp, 2) * am, data = d)))
   expect_true(all(

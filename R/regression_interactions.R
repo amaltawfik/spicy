@@ -186,7 +186,8 @@
 #   term  = the term label ("hp:am"),
 #   pos   = the rank of the column by the levels it crosses,
 #   parts = one entry per variable: list(var, kind ("numeric", "factor"
-#           or "matrix"), suffix (the column name model.matrix() appends,
+#           or "matrix"), summed (a factor under a sum-to-zero coding),
+#           suffix (the column name model.matrix() appends,
 #           "" for a numeric vector), level (the level of a factor column,
 #           the suffix itself under a coding without one level per
 #           column), key (the name of the same column as a main effect,
@@ -274,7 +275,11 @@
         pos = as.integer(1 + sum((rank - 1) * stride)),
         parts = lapply(seq_along(vars), function(k) {
           c(
-            list(var = vars[[k]], kind = cols[[k]]$kind),
+            list(
+              var = vars[[k]],
+              kind = cols[[k]]$kind,
+              summed = isTRUE(cols[[k]]$summed)
+            ),
             lapply(cols[[k]][c("suffix", "level", "key")], `[[`, grid[j, k])
           )
         })
@@ -428,7 +433,8 @@
       level = cd$level,
       key = paste0(v, cd$suffix),
       index = cd$pos,
-      n = if (is.na(cd$reference)) length(cd$suffix) else length(lvls)
+      n = max(length(cd$suffix), cd$pos),
+      summed = !is.na(cd$left_out)
     ))
   }
   if (is.matrix(col) && ncol(col) >= 2L) {
@@ -530,7 +536,8 @@
   keys <- unique(data.frame(
     model_id = cl$model_id[new],
     key = cl$term[new],
-    name = given[new]
+    name = given[new],
+    of_coef = rep(FALSE, sum(new))
   ))
   blocks <- .reg_interaction_heads(owner, cl$term, with_factor)
   blk <- owner %in% blocks
@@ -548,7 +555,7 @@
 # The name of an interaction coefficient on the levels its factors measure,
 # as `.reg_key_rows()` keys those of the main effects: "g0:age" for the
 # "g1:age" of `contr.treatment(3, base = 2)`, "gg1:age" for that of
-# `contr.sum()` when "1" is a level of `g`, its own name otherwise.
+# `contr.helmert()` when "1" is a level of `g`, its own name otherwise.
 .reg_interaction_key <- function(q) {
   paste(vapply(q$parts, .reg_part_name, "", whole = TRUE), collapse = ":")
 }
@@ -580,7 +587,14 @@
     return(character(0))
   }
   sep <- spicy_str("label_interaction_sep")
-  own <- function(k, other) if (k %in% names(labels)) labels[[k]] else other
+  own <- function(k, other) {
+    k <- intersect(k, names(labels))
+    if (length(k) > 0L) labels[[k[[1L]]]] else other
+  }
+  # A level under the name of its coefficient, "g1", or its own, "ga", when no
+  # coefficient bears it.
+  coefs <- unlist(lapply(parts, function(p) lapply(p$parts, `[[`, "key")))
+  keys_of <- function(q) c(q$key, setdiff(.reg_part_name(q), coefs))
   part_text <- function(q, header, block) {
     if (!is.null(block)) {
       if (
@@ -591,19 +605,16 @@
         return(paste0(
           own(q$var, .reg_untick(q$var)),
           .reg_level_sep(),
-          own(q$key, q$level)
+          own(keys_of(q), q$level)
         ))
       }
-      return(own(q$key, .reg_untick(q$key)))
+      return(own(keys_of(q), .reg_untick(.reg_part_name(q))))
     }
-    key <- if (header || q$kind == "numeric") q$var else q$key
-    if (!is.null(labels) && key %in% names(labels)) {
-      return(labels[[key]])
+    if (header || q$kind == "numeric") {
+      return(own(q$var, .reg_untick(q$var)))
     }
-    if (q$kind == "factor" && !header && isTRUE(grouped)) {
-      return(.reg_untick(q$level))
-    }
-    .reg_untick(if (key == q$key) .reg_part_name(q) else key)
+    by_level <- q$kind == "factor" && isTRUE(grouped)
+    own(keys_of(q), .reg_untick(if (by_level) q$level else .reg_part_name(q)))
   }
   compose <- function(p, header) {
     txt <- vapply(

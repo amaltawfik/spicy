@@ -40,9 +40,9 @@ cn_labels <- function(fit, columns = c("b", "ame"), ...) {
   b$.level[b$.variable %in% "g" & !is.na(b$.level)]
 }
 
-test_that("a sum-coded factor 0, 1, 2 has its contrasts and its levels apart", {
+test_that("a factor 0, 1, 2 has its contrasts and its levels apart", {
   skip_on_cran()
-  withr::local_options(contrasts = c("contr.sum", "contr.poly"))
+  withr::local_options(contrasts = c("contr.helmert", "contr.poly"))
   d <- cn_data()
   fits <- list(
     stats::lm(y ~ g + age, d),
@@ -66,7 +66,7 @@ test_that("a sum-coded factor 0, 1, 2 has its contrasts and its levels apart", {
   expect_equal(ame$factor_level, c("0", "1", "2"))
   expect_equal(ame$role, c("reference", "estimate", "estimate"))
   expect_equal(ame$estimate, unname(c(NA, level[2:3] - level[1])))
-  labels <- c("0", "g1", "g2", "1", "2")
+  labels <- c("g1", "g2", "0", "1", "2")
   expect_equal(cn_labels(fits[[1]]), labels)
   expect_equal(
     cn_labels(fits[[3]], c("b", "rmst"), tau = 1, boot_n = 2),
@@ -82,8 +82,298 @@ test_that("a sum-coded factor 0, 1, 2 has its contrasts and its levels apart", {
   ))$body
   expect_equal(
     trimws(body$Variable[body$.variable %in% "g"])[-1L],
-    c("0 (ref.)", "First contrast", "g2", "1", "2")
+    c("First contrast", "g2", "0 (ref.)", "1", "2")
   )
+})
+
+# What a sum-to-zero coefficient is, from the twin under treatment coding:
+# the prediction at each level minus their unweighted mean.
+cn_deviations <- function(twin, d) {
+  at <- vapply(
+    levels(d$g),
+    function(l) {
+      new <- transform(d[1L, ], g = factor(l, levels(d$g)), age = 50)
+      stats::predict(twin, new)
+    },
+    numeric(1)
+  )
+  at - mean(at)
+}
+
+test_that("a sum-to-zero coding is read off its matrix", {
+  expect_equal(
+    .sum_coding_levels(stats::contr.sum(4)),
+    list(left_out = 4L, level = 1:3)
+  )
+  # Any level can be left out, the columns in any order.
+  own <- rbind(c(-1, -1), c(0, 1), c(1, 0))
+  expect_equal(.sum_coding_levels(own), list(left_out = 1L, level = 3:2))
+  expect_equal(.sum_coding_levels(stats::contr.sum(2))$left_out, 2L)
+  for (m in list(
+    stats::contr.helmert(3),
+    stats::contr.poly(3),
+    stats::contr.treatment(3),
+    stats::contr.sum(3) / 2,
+    stats::contr.sum(3)[, 1L, drop = FALSE],
+    cbind(c(1, 0, -1), c(1, 0, -1))
+  )) {
+    expect_null(.sum_coding_levels(m))
+  }
+})
+
+test_that("a sum-to-zero coefficient takes the name of its level", {
+  skip_on_cran()
+  for (levels in list(c("a", "b", "c"), c("0", "1", "2"))) {
+    d <- cn_data()
+    levels(d$g) <- levels
+    summed <- list(g = "contr.sum")
+    lm_fit <- stats::lm(y ~ g + age, d, contrasts = summed)
+    glm_fit <- stats::glm(
+      b ~ g + age,
+      stats::binomial,
+      d,
+      contrasts = summed
+    )
+    twins <- list(
+      stats::lm(y ~ g + age, d),
+      stats::glm(b ~ g + age, stats::binomial, d)
+    )
+    for (i in 1:2) {
+      want <- cn_deviations(twins[[i]], d)
+      got <- cn_rows(list(lm_fit, glm_fit)[[i]])
+      expect_equal(got$term, c("g1", "g2"))
+      expect_equal(got$factor_level, levels[1:2])
+      expect_equal(got$factor_level_pos, 1:2)
+      expect_equal(got$role, c("estimate", "estimate"))
+      expect_equal(got$estimate, unname(want[1:2]), tolerance = 1e-6)
+    }
+    # `keep` reads the name of the coefficient.
+    kept <- cn_rows(lm_fit, keep = "^g1$")
+    expect_equal(kept$factor_level, levels[1])
+    expect_equal(kept$estimate, unname(stats::coef(lm_fit)["g1"]))
+    # So does `labels`, "g1" being a level as well under 0, 1, 2.
+    named <- table_regression(lm_fit, labels = c(g1 = "First"))
+    expect_equal(sum(trimws(named$Variable) == "First"), 1L)
+    expect_false(levels[1] %in% trimws(named$Variable))
+  }
+  # Another level left out by the user's matrix.
+  d <- cn_data()
+  levels(d$g) <- c("a", "b", "c")
+  own <- rbind(c(-1, -1), diag(2))
+  fit <- stats::lm(y ~ g + age, d, contrasts = list(g = own))
+  got <- cn_rows(fit)
+  want <- cn_deviations(stats::lm(y ~ g + age, d), d)
+  expect_equal(got$factor_level, c("b", "c"))
+  expect_equal(got$estimate, unname(want[2:3]), tolerance = 1e-6)
+  note <- attr(table_regression(fit), "note")
+  expect_match(note, "The level a has no coefficient.", fixed = TRUE)
+  # The rows of an interaction, and `labels` by the level.
+  fit <- stats::lm(y ~ g * age, d, contrasts = list(g = "contr.sum"))
+  body <- as_structured(table_regression(fit, labels = c(ga = "Alpha")))$body
+  text <- trimws(body$Variable)
+  expect_true(all(c("Alpha", "b") %in% text))
+  crossed <- text[body$.variable %in% "g:age"][-1L]
+  expect_equal(sub(" . age$", "", crossed), c("Alpha", "b"))
+})
+
+test_that("the AME of a sum-to-zero coding share the rows of its levels", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  d <- cn_data()
+  levels(d$g) <- c("a", "b", "c")
+  fit <- stats::lm(y ~ g + age, d, contrasts = list(g = "contr.sum"))
+  cells <- function(...) {
+    x <- table_regression(fit, digits = 2, ...)
+    x[trimws(x$Variable) %in% c("a", "b", "c", "a (ref.)"), ]
+  }
+  long <- cn_rows(fit, c("b", "ame"))
+  ame <- long[long$estimate_type == "ame", ]
+  at <- stats::coef(stats::lm(y ~ 0 + g + age, d))[1:3]
+  expect_equal(ame$term, c("ga", "gb", "gc"))
+  expect_equal(ame$role, c("reference", "estimate", "estimate"))
+  expect_equal(ame$estimate, unname(c(NA, at[2:3] - at[1])))
+  got <- cells(show_columns = c("b", "ame"))
+  expect_equal(trimws(got$Variable), c("a", "b", "c"))
+  two <- function(x) unname(formatC(x, format = "f", digits = 2))
+  expect_equal(trimws(got$B), c(two(stats::coef(fit)[c("g1", "g2")]), ""))
+  expect_equal(trimws(got$AME), c("\u2013", two(at[2:3] - at[1])))
+  # No style names a reference for the coefficients.
+  for (style in c("annotation", "footer", "none")) {
+    styled <- table_regression(
+      fit,
+      show_columns = c("b", "ame"),
+      reference_style = style
+    )
+    expect_equal(
+      styled$AME[trimws(styled$Variable) %in% c("a", "b", "c")],
+      got$AME
+    )
+    expect_false(any(grepl("ref", styled$Variable)))
+    expect_no_match(attr(styled, "note"), "Reference categories")
+  }
+  # Without coefficients, the AME have their reference row.
+  only <- cells(show_columns = "ame")
+  expect_equal(trimws(only$Variable), c("a (ref.)", "b", "c"))
+  only <- attr(table_regression(fit, show_columns = "ame"), "note")
+  expect_no_match(only, "sum-to-zero")
+  # Beside a treatment coding: one row per level.
+  plain <- stats::lm(y ~ g + age, d)
+  expect_equal(cn_labels(list(plain, fit)), c("a", "b", "c"))
+  # The typed view: undefined, not blank.
+  s <- as_structured(table_regression(fit, show_columns = c("b", "ame")))
+  token <- vapply(s$col_meta, function(m) m$token %||% "", "")
+  status <- .struct_cell_status(s, names(token)[token %in% "ame"])
+  expect_equal(s$body$.level[which(status %in% "reference")], "a")
+  expect_equal(
+    s$body$.row_role[s$body$.level %in% c("a", "b", "c")],
+    rep("level", 3L)
+  )
+})
+
+test_that("the note of a sum-to-zero coding says what each column compares", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  d <- cn_data()
+  levels(d$g) <- c("a", "b", "c")
+  d$h <- factor(rep(c("x", "y", "z"), length.out = nrow(d)))
+  note <- function(x, ...) attr(table_regression(x, ...), "note")
+  # Each sentence once.
+  says <- function(note, ...) {
+    at <- gregexpr(paste0(...), note, fixed = TRUE)
+    expect_equal(lengths(regmatches(note, at)), 1L)
+  }
+  sum_g <- list(g = "contr.sum")
+  one <- stats::lm(y ~ g + age, d, contrasts = sum_g)
+  got <- note(one)
+  says(
+    got,
+    "g: each row compares its level with the mean of the levels ",
+    "(sum-to-zero coding). The level c has no coefficient."
+  )
+  expect_no_match(got, "AME of g")
+  says(note(one, show_columns = c("b", "ame")), "AME of g: against a.")
+  says(
+    note(
+      one,
+      show_columns = c("b", "ame"),
+      labels = c(g = "Group", ga = "Alpha"),
+      column_labels = c(ame = "Effect")
+    ),
+    "Effect of Group: against Alpha."
+  )
+  expect_no_match(note(one, drop = "^g"), "sum-to-zero")
+  logit <- stats::glm(b ~ g + age, stats::binomial, d, contrasts = sum_g)
+  says(
+    note(logit, exponentiate = TRUE),
+    "g: each row compares its level with the geometric mean of the levels"
+  )
+  both <- list(g = "contr.sum", h = "contr.sum")
+  two <- stats::lm(y ~ g + h + age, d, contrasts = both)
+  got <- note(two, show_columns = c("b", "ame"))
+  says(
+    got,
+    "g, h: each row compares its level with the mean of the levels of its ",
+    "factor (sum-to-zero coding). Levels without a coefficient: c (g), z (h). ",
+    "AME of g, h: against a (g), x (h)."
+  )
+  # A factor its models code alike is said for the table, whatever the
+  # models without it. One they code otherwise is said by model.
+  says(note(list(stats::lm(y ~ age, d), one)), ". g: each row")
+  says(note(list(stats::lm(y ~ g, d), one)), "Model 2: g: each row")
+  # Univariable models, whose rows are those of several fits.
+  options <- list(contrasts = c("contr.sum", "contr.poly"))
+  uv <- withr::with_options(
+    options,
+    table_regression_uv(
+      d,
+      outcome = y,
+      predictors = c(g, h),
+      show_columns = c("b", "ame")
+    )
+  )
+  expect_equal(
+    trimws(uv$Variable)[1:8],
+    c("g:", "a", "b", "c", "h:", "x", "y", "z")
+  )
+  says(attr(uv, "note"), "g, h: each row compares")
+  # A factor that only an interaction shows.
+  crossed <- stats::lm(y ~ g * age, d, contrasts = sum_g)
+  says(note(crossed, keep = ":"), "g: each row compares")
+  coded <- d
+  stats::contrasts(coded$g) <- stats::contr.sum(3)
+  cox <- survival::coxph(survival::Surv(time, ev) ~ g + age, coded)
+  got <- note(
+    cox,
+    show_columns = c("b", "rmst", "risk_diff"),
+    tau = 1,
+    at_time = 1,
+    boot_n = 2
+  )
+  says(got, "dRMST and dRisk of g: against a.")
+  withr::local_options(spicy.language = "fr")
+  got <- gsub("\u00A0", " ", note(two, show_columns = c("b", "ame")))
+  says(
+    got,
+    "g, h : chaque ligne compare sa modalit\u00E9 \u00E0 la moyenne des ",
+    "modalit\u00E9s de son facteur (codage \u00E0 somme nulle). ",
+    "Modalit\u00E9s sans coefficient : c (g), z (h). ",
+    "AME pour g, h : par rapport \u00E0 a (g), x (h)."
+  )
+})
+
+test_that("the outcomes and the components of a sum-to-zero coding", {
+  skip_on_cran()
+  d <- cn_data()
+  levels(d$g) <- c("a", "b", "c")
+  stats::contrasts(d$g) <- stats::contr.sum(3)
+  note <- "g: each row compares its level with the mean of the levels"
+  # The outcome that has AME without coefficients.
+  if (
+    requireNamespace("nnet", quietly = TRUE) &&
+      requireNamespace("marginaleffects", quietly = TRUE)
+  ) {
+    fit <- nnet::multinom(o ~ g + age, d, trace = FALSE)
+    x <- table_regression(fit, show_columns = c("b", "ame"))
+    row <- unlist(x[trimws(x$Variable) == "a", -1L])
+    expect_equal(sum(trimws(row) == "\u2013"), nlevels(d$o))
+    expect_match(attr(x, "note"), note, fixed = TRUE)
+  }
+  # A factor of the zero-inflation alone.
+  fits <- list(
+    pscl = function() pscl::zeroinfl(cnt ~ age | g * age, d),
+    glmmTMB = function() {
+      glmmTMB::glmmTMB(cnt ~ age, d, stats::poisson, ziformula = ~ g * age)
+    }
+  )
+  for (pkg in names(fits)) {
+    if (!requireNamespace(pkg, quietly = TRUE)) {
+      next
+    }
+    fit <- suppressWarnings(fits[[pkg]]())
+    expect_equal(.sum_left_out(fit), c(g = "c"), info = pkg)
+    x <- table_regression(fit)
+    expect_true(all(c("g: a", "g: b") %in% trimws(x$Variable)), info = pkg)
+    expect_match(attr(x, "note"), note, fixed = TRUE)
+    flat <- trimws(table_regression(fit, factor_layout = "flat")$Variable)
+    expect_length(grep("Zero-inflation: g[ab]( . age)?$", flat), 4L)
+  }
+})
+
+test_that("the reference row of the AME stands with their levels", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  d <- cn_data()
+  levels(d$g) <- c("a", "b", "c")
+  fit <- stats::lm(y ~ g + age, d, contrasts = list(g = "contr.helmert"))
+  expect_equal(cn_labels(fit), c("1", "2", "a", "b", "c"))
+  # The standardized coefficients are on the rows of the contrasts.
+  expect_equal(
+    cn_labels(fit, c("b", "beta", "ame"), standardized = "refit"),
+    c("1", "2", "a", "b", "c")
+  )
+  d$g <- factor(d$g, ordered = TRUE)
+  fit <- stats::lm(y ~ g + age, d)
+  expect_equal(cn_labels(fit), c(".L", ".Q", "a", "b", "c"))
 })
 
 test_that("a coding is read off what its coefficients measure", {
@@ -101,7 +391,7 @@ test_that("a coding is read off what its coefficients measure", {
   expect_equal(got$factor_level, c("0", "1", "2"))
   # Contrasts: Helmert, a matrix of the user, a spaced name.
   own <- coded(cbind(c(-1, 0.5, 0.5), c(0, -1, 1)), c("1", "2"))
-  for (m in list(stats::contr.helmert(3), own, "contr.sum")) {
+  for (m in list(stats::contr.helmert(3), own, "contr.helmert")) {
     got <- cn_rows(stats::lm(y ~ `my g` + age, d, contrasts = list(`my g` = m)))
     expect_equal(got$factor_level, c("`my g`1", "`my g`2"))
     expect_equal(got$role, c("estimate", "estimate"))
@@ -421,12 +711,13 @@ test_that("the rows of an interaction and of a component follow the coding", {
   got <- level_rows(stats::lm(y ~ g * age, d, contrasts = base2))
   expect_equal(sum(grepl("0", got, fixed = TRUE)), 2L)
   expect_equal(anyDuplicated(grep("^ *[012]", got, value = TRUE)), 0L)
-  sum_fit <- stats::lm(y ~ g * age, d, contrasts = list(g = "contr.sum"))
-  got <- trimws(level_rows(sum_fit))
+  helmert <- list(g = "contr.helmert")
+  helmert_fit <- stats::lm(y ~ g * age, d, contrasts = helmert)
+  got <- trimws(level_rows(helmert_fit))
   expect_true(all(c("g1", "g2", "1", "2") %in% got))
   # Two codings side by side: one row per level, one per contrast.
   got <- cn_labels(list(
-    sum_fit,
+    helmert_fit,
     stats::lm(y ~ g * age, d, contrasts = base2),
     stats::lm(y ~ g * age, d)
   ))
@@ -434,7 +725,7 @@ test_that("the rows of an interaction and of a component follow the coding", {
   expect_equal(anyDuplicated(got), 0L)
   # Flat, a level is told from the contrast of its name.
   got <- trimws(level_rows(
-    stats::lm(y ~ g, d, contrasts = list(g = "contr.sum")),
+    stats::lm(y ~ g, d, contrasts = helmert),
     factor_layout = "flat"
   ))
   expect_equal(anyDuplicated(got), 0L)
@@ -453,9 +744,12 @@ test_that("the rows of an interaction and of a component follow the coding", {
     got$x$estimate[!got$x$is_reference],
     unname(got$coef[c("g1", "g3")])
   )
-  got <- zero(stats::contr.sum(3))
+  got <- zero(stats::contr.helmert(3))
   expect_false(any(got$x$is_reference))
   expect_equal(got$x$factor_level, c("g: g1", "g: g2"))
+  got <- zero(stats::contr.sum(3))
+  expect_false(any(got$x$is_reference))
+  expect_equal(got$x$factor_level, c("g: 0", "g: 1"))
   # An interaction of the component, by the levels its rows measure.
   stats::contrasts(d$g) <- stats::contr.treatment(3, base = 2)
   fit <- pscl::zeroinfl(cnt ~ g + age | g * age, d)
@@ -525,7 +819,7 @@ test_that("the rows of a sum-coded rms fit are those of its lm or glm", {
   expect_null(.rms_contrast_specs(fit))
   # The design a fit keeps still tells its coding.
   expect_equal(.rms_contrast_specs(ols)$g, "contr.sum")
-  expect_equal(cn_rows(ols)$factor_level, c("g1", "g2"))
+  expect_equal(cn_rows(ols)$factor_level, c("0", "1"))
   ols$x[1, 1] <- 7
   expect_null(.rms_contrast_specs(ols))
 })

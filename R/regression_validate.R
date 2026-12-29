@@ -5789,12 +5789,23 @@ validate_predictor_labels <- function(labels, call = rlang::caller_env()) {
     all_terms,
     all_coefs,
     names(.reg_matrix_term_vars(models)),
+    unlist(lapply(models, .reg_level_keys)),
     unlist(lapply(models, .reg_interaction_vars)),
     unlist(lapply(models, function(fit) {
       parts <- tryCatch(.reg_interaction_parts(fit), error = function(e) NULL)
       lapply(parts, function(q) lapply(q$parts, `[[`, "key"))
     }))
   ))
+}
+
+# The names of the levels that have a coefficient under another name: "ga"
+# for the "g1" of `contr.sum()`.
+.reg_level_keys <- function(fit) {
+  codings <- tryCatch(.spicy_codings(fit), error = function(e) list())
+  lapply(names(codings), function(v) {
+    cd <- codings[[v]]
+    if (!is.na(cd$reference) || !is.na(cd$left_out)) paste0(v, cd$level)
+  })
 }
 
 # The variable of each term with several columns, over every model: a
