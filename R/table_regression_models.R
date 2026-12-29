@@ -292,7 +292,7 @@
       "Tobit, selection",
       "selection",
       "sampleSelection::selection(), sampleSelection::heckit(), sampleSelection::treatReg()",
-      "yes (no for a two-step fit, a treatment-effects model or an outcome in intervals)",
+      "yes (no for a treatment-effects model or an outcome in intervals)",
       "-",
       .REG_BLOCK_ERROR
     ),
@@ -1360,11 +1360,9 @@
     selection = cell(
       wald,
       "df",
-      if_ame(
-        "not a two-step fit, a treatment-effects model or an outcome in intervals"
-      ),
+      if_ame("not a treatment-effects model or an outcome in intervals"),
       c(
-        ame_df = "not a two-step fit, a treatment-effects model or an outcome in intervals",
+        ame_df = "not a treatment-effects model or an outcome in intervals",
         vif = "maximum likelihood"
       )
     ),

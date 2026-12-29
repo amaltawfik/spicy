@@ -134,8 +134,8 @@
 #'   \item For `tobit`: the RMST and risk-difference columns of `survreg`. A
 #'     tobit models a censored response, not a time to event.
 #'   \item For a selection model: every `vcov` other than `"classical"`.
-#'   \item The AME columns for a two-step fit, for a `treatReg()` fit and for a
-#'     selection model whose outcome is observed in intervals (`boundaries`).
+#'   \item The AME columns for a `treatReg()` fit, and for a selection model
+#'     whose outcome is observed in intervals (`boundaries`).
 #'   \item `nested = TRUE` for a two-step fit, which has no likelihood, and
 #'     for a selection model with a model of another class.
 #'   \item A tobit-5 (switching regression) fit.

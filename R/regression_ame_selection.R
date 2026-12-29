@@ -1,6 +1,6 @@
 # ---------------------------------------------------------------------------
 # Average marginal effects of a sample-selection fit
-# (sampleSelection::selection(), by maximum likelihood).
+# (sampleSelection::selection() and heckit()).
 #
 # Each equation has the AME of its own quantity:
 #   * the selection equation, a probit: the probability of being observed,
@@ -27,11 +27,6 @@
       "the AME is computed for a sample-selection model, whose outcome is ",
       "observed on the selected rows only, and not for a treatment-effects ",
       "model."
-    )
-  } else if (identical(fit$method, "2step")) {
-    paste0(
-      "the AME is computed for a fit by maximum likelihood, and not for a ",
-      "two-step fit (`heckit()`)."
     )
   } else if (identical(fit$outcomeVar, "interval")) {
     paste0(
@@ -80,15 +75,16 @@
 # designs, used, weights), the last four by row of `data` and `used` by
 # equation, or the reason no data give the fit back.
 #
-# The data are those of the two-step start of the fit, kept in the frame of
-# heckit(), then those of the call, for a fit given `start`.
+# The data are those heckit() worked on, kept in its frame, that of the
+# second step of a two-step fit or of the start of a fit by maximum
+# likelihood, then those of the call, for a fit given `start`.
 .selection_ame_rows <- function(fit) {
   trms <- lapply(
     c(selection = "selection", outcome = "outcome"),
     .selection_equation_terms,
     fit = fit
   )
-  two <- fit$twoStep
+  two <- if (identical(fit$method, "2step")) fit else fit$twoStep
   own <- if (!is.null(two)) environment(two$lm$terms)
   env <- environment(trms$selection)
   sources <- list(
@@ -120,12 +116,12 @@
 }
 
 # `data` read as selection() reads them (sampleSelection 1.2.16): `subset`
-# applied, then a row dropped when its selection
+# applied, by maximum likelihood only, then a row dropped when its selection
 # response, a selection regressor or its weight is missing, or, for a
 # selected row, its outcome or an outcome regressor.
 .selection_read_rows <- function(fit, trms, data, weights) {
   env <- environment(trms$selection)
-  if (!is.null(fit$call[["subset"]])) {
+  if (identical(fit$method, "ml") && !is.null(fit$call[["subset"]])) {
     kept <- eval(fit$call[["subset"]], data, env)
     data <- data[if (is.logical(kept)) which(kept) else kept, , drop = FALSE]
   }
@@ -177,8 +173,10 @@
     return(FALSE)
   }
   index <- fit$param$index
-  if (is.environment(own) && is.null(fit$call[["subset"]])) {
-    return(near(X$selection, own$XS) && near(X$outcome, own$XO))
+  if (identical(fit$method, "2step") || is.null(fit$call[["subset"]])) {
+    if (is.environment(own)) {
+      return(near(X$selection, own$XS) && near(X$outcome, own$XO))
+    }
   }
   scored <- function(X, G) {
     s <- rowSums(G * X) / rowSums(X^2)

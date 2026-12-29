@@ -1,5 +1,5 @@
-# The AME of a sample-selection fit (sampleSelection::selection(), by maximum
-# likelihood): the selection equation on the probability of being observed,
+# The AME of a sample-selection fit (sampleSelection::selection() and
+# heckit()): the selection equation on the probability of being observed,
 # the outcome equation on the expected outcome in the whole population.
 #
 # The oracles are the closed forms, the predictions of sampleSelection, the
@@ -243,6 +243,52 @@ test_that("rows of weight 0 are out of the average", {
   expect_ame_matches(ame_spicy(fit), sa_oracle(fit, kept, sa_s, sa_o, kept$w0))
 })
 
+# ---- Two steps --------------------------------------------------------------
+
+test_that("the AME of a two-step fit meet the oracle, in both equations", {
+  skip_if_no_sa()
+  sa_formulas()
+  d <- sa_data(gaps = TRUE)
+  used <- d[!is.na(d$age), ]
+  fit <- sampleSelection::heckit(sa_s, sa_o2, d)
+  sp <- ame_spicy(fit)
+  expect_ame_matches(sp, sa_oracle(fit, used, sa_s, sa_o2))
+  # The error terms have none.
+  expect_false(any(grepl("Mills|sigma|rho", sp$key)))
+  # Weighted.
+  wfit <- sampleSelection::heckit(sa_s, sa_o, d, weights = d$w)
+  expect_ame_matches(
+    ame_spicy(wfit),
+    sa_oracle(wfit, used, sa_s, sa_o, used$w)
+  )
+})
+
+test_that("the first step is the probit twin, the second gives its own rows", {
+  skip_if_no_sa()
+  sa_formulas()
+  d <- sa_data()
+  fit <- sampleSelection::heckit(sa_s, sa_o, d)
+  probit <- stats::glm(sa_s, stats::binomial("probit"), d, epsilon = 1e-14)
+  V <- unname(stats::vcov(fit))[1:5, 1:5]
+  dimnames(V) <- dimnames(stats::vcov(probit))
+  twin <- as.data.frame(marginaleffects::avg_slopes(probit, vcov = V))
+  lo <- sa_long(fit)
+  for (v in c("age", "faminc", "educ", "kids")) {
+    r <- sa_row(lo, paste0("selection: ", v, if (v == "kids") "yes"), "ame")
+    t <- twin[twin$term == v, ]
+    expect_equal(r$estimate, t$estimate, tolerance = 1e-5, label = v)
+    expect_equal(r$std.error, t$std.error, tolerance = 1e-3, label = v)
+  }
+  # A term linear in the outcome equation: the coefficient and its standard
+  # error, Heckman's corrected one.
+  for (v in paste0("outcome: ", c("exper", "educ", "cityyes"))) {
+    a <- sa_row(lo, v, "ame")
+    b <- sa_row(lo, v, "B")
+    expect_equal(a$estimate, b$estimate, tolerance = 1e-8, label = v)
+    expect_equal(a$std.error, b$std.error, tolerance = 1e-3, label = v)
+  }
+})
+
 # ---- The data ---------------------------------------------------------------
 
 test_that("the data are those of the fit, whatever they became since", {
@@ -250,13 +296,16 @@ test_that("the data are those of the fit, whatever they became since", {
   sa_formulas()
   d <- sa_data()
   ml <- sampleSelection::selection(sa_s, sa_o, d)
-  before <- ame_spicy(ml)
+  two <- sampleSelection::heckit(sa_s, sa_o, d)
+  before <- list(ame_spicy(ml), ame_spicy(two))
   d$educ <- 2 * d$educ
   d <- d[nrow(d):1, ]
-  expect_equal(ame_spicy(ml), before)
+  expect_equal(ame_spicy(ml), before[[1L]])
+  expect_equal(ame_spicy(two), before[[2L]])
   # Gone: the factors keep their levels, and their AME.
   rm(d)
-  expect_equal(ame_spicy(ml), before)
+  expect_equal(ame_spicy(ml), before[[1L]])
+  expect_equal(ame_spicy(two), before[[2L]])
 })
 
 test_that("a fit without the frame of its data is checked or left empty", {
@@ -416,6 +465,7 @@ test_that("the note says what the AME of each equation is", {
   sa_formulas()
   d <- sa_data()
   ml <- sampleSelection::selection(sa_s, sa_o, d)
+  two <- sampleSelection::heckit(sa_s, sa_o, d)
   en <- paste(
     "AME of the outcome equation: computed on the expected outcome in the",
     "whole population, observed or not. AME of the selection equation:",
@@ -423,6 +473,7 @@ test_that("the note says what the AME of each equation is", {
   )
   cols <- c("b", "ame")
   expect_match(sa_text(ml, show_columns = cols), en, fixed = TRUE)
+  expect_match(sa_text(two, show_columns = cols), en, fixed = TRUE)
   expect_no_match(sa_text(ml), "being observed", fixed = TRUE)
   # The equations share the column of a response category, and the AME are on
   # none.
@@ -476,17 +527,6 @@ test_that("a treatment-effects model has no AME, and the reason is given", {
     "not for a treatment-effects model",
     class = "spicy_fallback"
   )
-})
-
-test_that("a two-step fit has no AME", {
-  skip_if_no_sa()
-  sa_formulas()
-  fit <- sampleSelection::heckit(sa_s, sa_o, sa_data())
-  e <- expect_error(
-    table_regression(fit, show_columns = c("b", "ame")),
-    class = "spicy_invalid_input"
-  )
-  expect_match(conditionMessage(e), "not for a two-step fit", fixed = TRUE)
 })
 
 test_that("an outcome observed in intervals has no AME", {
