@@ -35,7 +35,7 @@ models are listed below.
 \section{Arguments}{
 
 \describe{
-\item{\code{vcov}, \code{cluster}}{\code{"classical"}, \code{"CR1"}; \code{"classical"} only for an mgcv extended family other than nb.
+\item{\code{vcov}, \code{cluster}}{\code{"classical"}, \code{"CR0"}, \code{"CR1"}; \code{"classical"} only for an mgcv extended family other than nb.
 \code{"classical"} is the Bayesian posterior covariance mgcv reports. See
 \ifelse{html}{\out{<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>}}{\emph{Standard errors, degrees of freedom and intervals}}.}
 \item{\code{ci_method}}{\code{"wald"} only.}
@@ -55,7 +55,7 @@ The other tokens are on \link{table_regression_tokens}.
 See \ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{Fit statistics}}.}
 \item{\code{nested}}{\code{TRUE} accepted (change rows empty when the effective df grow by less than 1).
 The test is the likelihood-ratio test, or a Wald test under
-\code{vcov = "CR1"}. The note says that the likelihood-ratio test is
+a robust \code{vcov}. The note says that the likelihood-ratio test is
 approximate, on the difference in effective degrees of freedom.}
 \item{\code{keep}, \code{drop}}{The smooth terms are predictors and are not
 exempt: they match by their mgcv label (\code{"s(age)"}, \code{"te(bmi,ped)"}),
@@ -68,7 +68,7 @@ the coefficients.}
 \section{Engines}{
 \tabular{llllll}{
    Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
-   \code{gam} \tab \code{mgcv::gam()}, \code{mgcv::bam()} \tab yes \tab OR / IRR (link) \tab Smooth terms \tab classical, CR1 (classical only for an mgcv extended family other than nb) \cr
+   \code{gam} \tab \code{mgcv::gam()}, \code{mgcv::bam()} \tab yes \tab OR / IRR (link) \tab Smooth terms \tab classical, CR0, CR1 (classical only for an mgcv extended family other than nb) \cr
 }
 
 
@@ -112,11 +112,12 @@ The coefficients are tested by t on the residual df when the dispersion
 is estimated (gaussian, Gamma) and by z when it is fixed (binomial,
 Poisson).
 
-\code{"CR1"} is the one robust estimator. spicy forms the sandwich itself,
-from the GLM score and the penalized covariance of the fit, and lets
-\code{\link[sandwich:vcovCL]{sandwich::vcovCL()}} do only the clustering arithmetic: the sandwich
-methods for these fits are wrong for a free dispersion, a non-canonical
-link and a non-Gaussian \code{bam()}. The coefficients and the AME are then
+\code{"CR0"} is the cluster sandwich, and \code{"CR1"} scales it by
+\eqn{G/(G-1)}{G/(G-1)}, \code{G} the number of clusters. spicy forms the
+sandwich itself, from the GLM score and the penalized covariance of the
+fit, and lets \code{\link[sandwich:vcovCL]{sandwich::vcovCL()}} do only the clustering arithmetic: the
+sandwich methods for these fits are wrong for a free dispersion, a
+non-canonical link and a non-Gaussian \code{bam()}. The coefficients and the AME are then
 tested by z, and a nested hierarchy by the Wald chi-square of the added
 coefficients.
 }
@@ -155,10 +156,10 @@ in \code{\link[=table_regression]{table_regression()}}.
 \section{What is refused, and why}{
 
 \itemize{
-\item \verb{HC*}, and the \verb{CR*} tokens other than \code{"CR1"}, rather than
-mapped to it.
-\item \code{"CR1"} for an extended family other than \code{nb()} (\code{betar},
-\code{ocat}, \code{scat}, \code{tw}, ...), which has another score.
+\item \verb{HC*}, and the \verb{CR*} tokens other than \code{"CR0"} and \code{"CR1"},
+rather than mapped to them.
+\item \code{"CR0"} and \code{"CR1"} for an extended family other than \code{nb()}
+(\code{betar}, \code{ocat}, \code{scat}, \code{tw}, ...), which has another score.
 \item A smooth term added under a robust \code{vcov} with \code{nested = TRUE}.
 A Wald test on penalized spline coefficients is not a test of the
 smooth term.

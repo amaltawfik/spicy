@@ -3353,14 +3353,14 @@
       error: spicy_invalid_input, spicy_error
         `ci_method = "profile"` is not available for `bam` fits.
         x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "CR1".
+        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "CR0" or "CR1".
       Received by 1:
         ci_method = "profile": bam
       ----
       error: spicy_invalid_input, spicy_error
         `ci_method = "profile"` is not available for `betareg` fits.
         x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "CR1".
+        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "CR0" or "CR1".
       Received by 1:
         ci_method = "profile": betareg
       ----
@@ -3431,7 +3431,7 @@
       error: spicy_invalid_input, spicy_error
         `ci_method = "profile"` is not available for `gam` fits.
         x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "CR1".
+        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "CR0" or "CR1".
       Received by 3:
         ci_method = "profile": gam, gam_logit, gam_nb
       ----
@@ -3488,7 +3488,7 @@
       error: spicy_invalid_input, spicy_error
         `ci_method = "profile"` is not available for `hurdle` fits.
         x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "CR1".
+        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "CR0" or "CR1".
       Received by 1:
         ci_method = "profile": hurdle
       ----
@@ -3600,7 +3600,7 @@
       error: spicy_invalid_input, spicy_error
         `ci_method = "profile"` is not available for `mlogit` fits.
         x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "CR1".
+        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "CR0" or "CR1".
       Received by 1:
         ci_method = "profile": mlogit
       ----
@@ -3713,7 +3713,7 @@
       error: spicy_invalid_input, spicy_error
         `ci_method = "profile"` is not available for `survreg` fits.
         x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "CR1".
+        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "CR0" or "CR1".
       Received by 3:
         ci_method = "profile": survreg, survreg_robust, survreg_strata
       ----
@@ -3741,14 +3741,14 @@
       error: spicy_invalid_input, spicy_error
         `ci_method = "profile"` is not available for `tobit` fits.
         x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "CR1".
+        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "CR0" or "CR1".
       Received by 1:
         ci_method = "profile": tobit
       ----
       error: spicy_invalid_input, spicy_error
         `ci_method = "profile"` is not available for `zeroinfl` fits.
         x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "CR1".
+        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "CR0" or "CR1".
       Received by 1:
         ci_method = "profile": zeroinfl
       ----

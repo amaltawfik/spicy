@@ -211,7 +211,8 @@
 #'     and the jackknife. `glm()` has them, `"CR1S"` aside, for the models of
 #'     `poissonff()` and `binomialff()`.
 #'   \item Every robust `vcov` of a `vgam()` fit with smooth terms: its
-#'     scores are penalized and do not sum to 0. `mgcv::gam()` has `"CR1"`.
+#'     scores are penalized and do not sum to 0. `mgcv::gam()` has `"CR0"`
+#'     and `"CR1"`.
 #'   \item The AME columns for some fits (see
 #'     `r spicy:::.sec_link("Average marginal effects")`).
 #'   \item `standardized`, `"partial_f"`, `"partial_chi2"` and the variance

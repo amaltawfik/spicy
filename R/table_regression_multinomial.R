@@ -108,8 +108,9 @@
 #' The coefficients are tested by Wald z. For `multinom` and
 #' `mblogit`, `"HC0"` is the sandwich of the scores of the observations,
 #' without a small-sample factor, and `"CR0"` the same with the scores
-#' summed by cluster. `"CR1"`, which `mlogit` takes too, scales the CR0
-#' sandwich by \eqn{G/(G-1)}{G/(G-1)}, `G` the number of clusters. A row of a
+#' summed by cluster. `"CR1"` scales the CR0 sandwich by
+#' \eqn{G/(G-1)}{G/(G-1)}, `G` the number of clusters. `mlogit` takes
+#' `"CR0"` and `"CR1"`, by clusters of choice situations. A row of a
 #' matrix of counts is one observation. For `multinom` the three
 #' need \pkg{sandwich} >= 3.1-2, which added its `estfun()` method.
 #' The AME columns follow the variance. Under a robust `vcov`, a nested
@@ -135,7 +136,7 @@
 #'     it but mis-scales the meat for its per-chooser score structure.
 #'   \item `"CR2"` and `"CR3"`, which correct each residual by its leverage,
 #'     `"CR1S"`, the scaling of a linear regression, `"bootstrap"` and
-#'     `"jackknife"`; for `mlogit`, `"CR0"` too.
+#'     `"jackknife"`.
 #'   \item An `mblogit()` fit with random effects or with an estimated
 #'     dispersion (`dispersion =`), and the conditional logit models of
 #'     `mclogit::mclogit()`.

@@ -40,7 +40,7 @@ they take for these models are listed below.
 \item{\code{show_components}}{\code{FALSE} omits the \verb{Error terms} block of a
 selection model.}
 \item{\code{vcov}, \code{cluster}}{\itemize{
-\item \code{tobit}: \code{"classical"}, \code{"CR1"}.
+\item \code{tobit}: \code{"classical"}, \code{"CR0"}, \code{"CR1"}.
 \item \code{selection}: \code{"classical"} only.
 }
 The variances of a \code{tobit} are those of a \code{survreg}. See
@@ -80,7 +80,7 @@ See \ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{
 \item \code{selection}: \code{TRUE} accepted (maximum likelihood).
 }
 The test is the likelihood-ratio test, or a Wald test for \code{tobit}
-under \code{vcov = "CR1"}.}
+under a robust \code{vcov}.}
 \item{\code{keep}, \code{drop}}{The error terms are matched by their names in
 \code{coef()}: \code{"sigma"}, \code{"rho"}, \code{"invMillsRatio"}. In column groups the
 terms are matched without a prefix (\code{"educ"}), in rows with it
@@ -102,7 +102,7 @@ coefficient names.}
 \section{Engines}{
 \tabular{llllll}{
    Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
-   \code{tobit} \tab \code{AER::tobit()} \tab yes (latent outcome) \tab - \tab - \tab classical, CR1 \cr
+   \code{tobit} \tab \code{AER::tobit()} \tab yes (latent outcome) \tab - \tab - \tab classical, CR0, CR1 \cr
    \code{selection} \tab \code{sampleSelection::selection()}, \code{sampleSelection::heckit()}, \code{sampleSelection::treatReg()} \tab no \tab - \tab Error terms \tab classical \cr
 }
 
@@ -154,10 +154,11 @@ two-step fit.
 
 \if{html}{\out{<a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>}}
 \strong{\code{AER::tobit}.} A \code{tobit} fit is a \code{survreg} model, and takes the
-same estimator: \code{"CR1"} from \code{\link[sandwich:vcovCL]{sandwich::vcovCL()}}, the CR0 sandwich
-scaled by \eqn{G/(G-1)}{G/(G-1)}, \code{G} the number of clusters. Under
-\code{"CR1"}, a nested hierarchy is tested by the Wald chi-square of the
-added coefficients on the robust matrix. The tests are z.
+same estimators: \code{"CR0"}, the robust variance of \code{\link[survival:survreg]{survival::survreg()}}
+with \verb{cluster =}, and \code{"CR1"}, which scales it by
+\eqn{G/(G-1)}{G/(G-1)}, \code{G} the number of clusters. Under both, a nested
+hierarchy is tested by the Wald chi-square of the added coefficients on
+the robust matrix. The tests are z.
 
 \strong{Selection models.} Tests and intervals use the t distribution with
 the residual df that \code{summary()} uses. The note names the standard
@@ -178,7 +179,8 @@ likelihood and shows n alone.
 \section{What is refused, and why}{
 
 \itemize{
-\item For \code{tobit}: \verb{HC*} and the \verb{CR*} tokens other than \code{"CR1"}.
+\item For \code{tobit}: \verb{HC*} and the \verb{CR*} tokens other than \code{"CR0"} and
+\code{"CR1"}.
 \item For \code{tobit}: the RMST and risk-difference columns of \code{survreg}. A
 tobit models a censored response, not a time to event.
 \item For a selection model: every \code{vcov} other than \code{"classical"},

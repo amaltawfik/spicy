@@ -548,16 +548,17 @@
 #' \pkg{clubSandwich} (CR2 = Bell-McCaffrey, with Satterthwaite df);
 #' `coxph`/`cph` use the Lin-Wei grouped-dfbeta
 #' sandwich (identical to `coxph(..., cluster=)`);
-#' `survreg`/`tobit`/`gam`/`polr`/`clm`/`betareg`/`mlogit`/`multinom` and the
-#' Poisson and geometric `pscl` two-part fits use
-#' [sandwich::vcovCL()]. The sandwich of a GAM is described in
-#' [table_regression_gam]. These classes take `"CR1"`, the sandwich scaled
-#' by \eqn{G/(G-1)}{G/(G-1)}, `G` the number of clusters, and `polr`, `clm`
-#' and `multinom` fits also `"CR0"`, the sandwich without that factor. The
-#' other `CR*` tokens are refused rather than mapped. `rms` fits use [rms::robcov()]; see
+#' `survreg` and `tobit` the robust variance of
+#' `survreg(cluster = , robust = TRUE)`; `betareg`, `mlogit`, `multinom` and
+#' the Poisson and geometric `pscl` two-part fits [sandwich::vcovCL()];
+#' `polr`, `clm` and `mblogit` the same sandwich, from the scores of their
+#' likelihood. The sandwich of a GAM is described in
+#' [table_regression_gam]. These classes, from `survreg` on, take `"CR0"`,
+#' the sandwich without a small-sample factor, and `"CR1"`, which scales it
+#' by \eqn{G/(G-1)}{G/(G-1)}, `G` the number of clusters. The other `CR*`
+#' tokens are refused rather than mapped. `rms` fits use [rms::robcov()]; see
 #' [table_regression_lm] for `ols`, [table_regression_glm] for `Glm` and
-#' `lrm`, and [table_regression_survival] for `cph`. `glmmTMB`
-#' fits use
+#' `lrm`, and [table_regression_survival] for `cph`. `glmmTMB` fits use
 #' `glmmTMB::sandwich()` (see [table_regression_mixed]), and `vglm` fits the
 #' scores of their family (see [table_regression_vglm]). `cluster` length is one
 #' entry per observation, except `mlogit` (one per choice situation)
@@ -729,10 +730,10 @@
 #'     fixed dispersion and `glm.nb` under `"HC0"`-`"HC5"`, `lm` and
 #'     `glm` under
 #'     `"bootstrap"` and `"jackknife"`, `rq` under `"bootstrap"`,
-#'     `glmmTMB` under `"CR0"` and `"CR1"`,
 #'     under `"CR0"` to `coxph` and `rms::lrm` / `cph` / `Glm`,
-#'     and under `"CR1"` to `survreg`, `mgcv::gam` and `bam`, `polr`,
-#'     `clm`, `betareg`, `multinom`, `mlogit`, `zeroinfl` and
+#'     and under `"CR0"` and `"CR1"` to `glmmTMB`, `survreg`, `tobit`,
+#'     `mgcv::gam` and `bam`, `polr`, `clm`, `betareg`, `multinom`,
+#'     `mblogit`, `mlogit`, `zeroinfl` and
 #'     `hurdle` (not negative binomial); also to
 #'     `survreg(robust = TRUE)`, a fixest fit with a non-iid vcov whose
 #'     coefficient tests are z (`fepois`, `femlm`, `fenegbin`, and

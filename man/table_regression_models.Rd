@@ -106,11 +106,11 @@ in \code{\link[=table_regression]{table_regression()}}.
    Ordinal \tab \code{clmm} \tab \code{ordinal::clmm()} \tab no \tab OR (logit) \tab Thresholds; Random effects \tab classical \cr
    Multinomial \tab \code{multinom} \tab \code{nnet::multinom()} \tab per outcome \tab OR \tab per-outcome blocks \tab classical, HC0, CR0, CR1 \cr
    Multinomial \tab \code{mblogit} \tab \code{mclogit::mblogit()} \tab per outcome \tab OR \tab per-outcome blocks \tab classical, HC0, CR0, CR1 \cr
-   Multinomial \tab \code{mlogit} \tab \code{mlogit::mlogit()} \tab no \tab OR \tab per-alternative rows \tab classical, CR1 \cr
-   Counts, two-part \tab \code{zeroinfl} \tab \code{pscl::zeroinfl()} \tab yes (combined response) \tab IRR (count) + OR (logit zero part) \tab Zero-inflation \tab classical, CR1 (classical only for a negative-binomial part) \cr
-   Counts, two-part \tab \code{hurdle} \tab \code{pscl::hurdle()} \tab yes (combined response) \tab IRR (count) + OR (logit zero part) \tab Zero hurdle \tab classical, CR1 (classical only for a negative-binomial part) \cr
+   Multinomial \tab \code{mlogit} \tab \code{mlogit::mlogit()} \tab no \tab OR \tab per-alternative rows \tab classical, CR0, CR1 \cr
+   Counts, two-part \tab \code{zeroinfl} \tab \code{pscl::zeroinfl()} \tab yes (combined response) \tab IRR (count) + OR (logit zero part) \tab Zero-inflation \tab classical, CR0, CR1 (classical only for a negative-binomial part) \cr
+   Counts, two-part \tab \code{hurdle} \tab \code{pscl::hurdle()} \tab yes (combined response) \tab IRR (count) + OR (logit zero part) \tab Zero hurdle \tab classical, CR0, CR1 (classical only for a negative-binomial part) \cr
    Survival \tab \code{coxph} \tab \code{survival::coxph()} \tab RMST / risk diff \tab HR \tab - \tab classical, CR0 \cr
-   Survival \tab \code{survreg} \tab \code{survival::survreg()} \tab yes (median survival time) + RMST / risk diff \tab TR (log-scale distributions) \tab - \tab classical, CR1 \cr
+   Survival \tab \code{survreg} \tab \code{survival::survreg()} \tab yes (median survival time) + RMST / risk diff \tab TR (log-scale distributions) \tab - \tab classical, CR0, CR1 \cr
    Survival \tab \code{cph} \tab \code{rms::cph()} \tab RMST / risk diff \tab HR \tab - \tab classical, CR0 (classical only without x = TRUE, y = TRUE) \cr
    Survival \tab \code{flexsurvreg} \tab \code{flexsurv::flexsurvreg()} \tab RMST / risk diff \tab TR / HR (dist) \tab distribution parameters \tab classical \cr
    Instrumental variables \tab \code{ivreg} \tab \code{ivreg::ivreg()}, \code{AER::ivreg()} \tab yes \tab - \tab - \tab classical, HC0-HC5, CR0-CR3, CR1S (no HC2-HC5 for an AER::ivreg fit) \cr
@@ -119,10 +119,10 @@ in \code{\link[=table_regression]{table_regression()}}.
    Quantile \tab \code{rq} \tab \code{quantreg::rq()} \tab yes \tab - \tab - \tab classical (= nid), nid, iid, ker, rank, bootstrap \cr
    Panel, fixed effects \tab \code{fixest} \tab \code{fixest::feols()}, \code{fixest::feglm()}, \code{fixest::fepois()}, \code{fixest::femlm()}, \code{fixest::fenegbin()} \tab yes (no for a GLM with fixed effects or an IV fit without exogenous regressor) \tab OR / IRR (link) \tab - \tab classical (the fit's own) \cr
    Panel, fixed effects \tab \code{plm} \tab \code{plm::plm()} \tab yes (no for an IV fit) \tab - \tab Random effects (random-effects model) \tab classical, CR0-CR3, CR1S (classical only for a between model or a model with random individual and time effects, no CR2 or CR3 for an IV fit, no CR0, CR1, CR2 or CR3 for a weighted within fit) \cr
-   Tobit, selection \tab \code{tobit} \tab \code{AER::tobit()} \tab yes (latent outcome) \tab - \tab - \tab classical, CR1 \cr
+   Tobit, selection \tab \code{tobit} \tab \code{AER::tobit()} \tab yes (latent outcome) \tab - \tab - \tab classical, CR0, CR1 \cr
    Tobit, selection \tab \code{selection} \tab \code{sampleSelection::selection()}, \code{sampleSelection::heckit()}, \code{sampleSelection::treatReg()} \tab no \tab - \tab Error terms \tab classical \cr
-   Additive \tab \code{gam} \tab \code{mgcv::gam()}, \code{mgcv::bam()} \tab yes \tab OR / IRR (link) \tab Smooth terms \tab classical, CR1 (classical only for an mgcv extended family other than nb) \cr
-   Beta regression \tab \code{betareg} \tab \code{betareg::betareg()} \tab yes \tab OR (mean link) \tab Precision (y ~ x | z) \tab classical, CR1 \cr
+   Additive \tab \code{gam} \tab \code{mgcv::gam()}, \code{mgcv::bam()} \tab yes \tab OR / IRR (link) \tab Smooth terms \tab classical, CR0, CR1 (classical only for an mgcv extended family other than nb) \cr
+   Beta regression \tab \code{betareg} \tab \code{betareg::betareg()} \tab yes \tab OR (mean link) \tab Precision (y ~ x | z) \tab classical, CR0, CR1 \cr
    Vector generalized linear \tab \code{vglm} \tab \code{VGAM::vglm()} \tab yes (no for a family without the table of its model; per category for an ordinal or multinomial one) \tab OR / IRR / HR (named family); exp(B) for a log or logit predictor \tab Thresholds (ordinal family); Non-proportional effects (effects not parallel); one group of rows per linear predictor \tab classical, HC0, CR0, CR1 \cr
    Vector generalized linear \tab \code{pvgam} \tab \code{VGAM::vgam()} \tab yes (no for a family without the table of its model; per category for an ordinal or multinomial one) \tab as for vglm \tab Smooth terms \tab classical \cr
    Nonlinear \tab \code{nls} \tab \code{stats::nls()} \tab yes (no for the plinear algorithm) \tab - \tab - \tab classical \cr

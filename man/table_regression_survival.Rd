@@ -59,7 +59,7 @@ models:
 \describe{
 \item{\code{vcov}, \code{cluster}}{\itemize{
 \item \code{coxph}: \code{"classical"}, \code{"CR0"}.
-\item \code{survreg}: \code{"classical"}, \code{"CR1"}.
+\item \code{survreg}: \code{"classical"}, \code{"CR0"}, \code{"CR1"}.
 \item \code{cph}: \code{"classical"}, \code{"CR0"}; \code{"classical"} only without x = TRUE, y = TRUE.
 \item \code{flexsurvreg}: \code{"classical"} only.
 }
@@ -132,7 +132,7 @@ risk-difference columns, \code{1000L} by default.}
 \if{html}{\out{<a id="sec-engines" style="scroll-margin-top: 5em"></a>}}\tabular{llllll}{
    Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
    \code{coxph} \tab \code{survival::coxph()} \tab RMST / risk diff \tab HR \tab - \tab classical, CR0 \cr
-   \code{survreg} \tab \code{survival::survreg()} \tab yes (median survival time) + RMST / risk diff \tab TR (log-scale distributions) \tab - \tab classical, CR1 \cr
+   \code{survreg} \tab \code{survival::survreg()} \tab yes (median survival time) + RMST / risk diff \tab TR (log-scale distributions) \tab - \tab classical, CR0, CR1 \cr
    \code{cph} \tab \code{rms::cph()} \tab RMST / risk diff \tab HR \tab - \tab classical, CR0 (classical only without x = TRUE, y = TRUE) \cr
    \code{flexsurvreg} \tab \code{flexsurv::flexsurvreg()} \tab RMST / risk diff \tab TR / HR (dist) \tab distribution parameters \tab classical \cr
 }
@@ -235,8 +235,8 @@ Cox fits; see \ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a
 \section{Standard errors, degrees of freedom and intervals}{
 
 \if{html}{\out{<a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>}}
-The coefficients are tested by Wald z. A robust \code{vcov} is the one
-cluster estimator of each class:
+The coefficients are tested by Wald z. A robust \code{vcov} is the cluster
+sandwich of each class:
 \itemize{
 \item \code{coxph}: \code{"CR0"}, the Lin-Wei grouped-dfbeta sandwich, the
 variance of \code{coxph(cluster = )}.
@@ -248,17 +248,19 @@ A \code{cph} fit with a \code{cluster()} term already has this sandwich, which
 the default \code{vcov} reports and the note names. Load rms for it:
 \code{cph()} does not recognize \code{strat()} or \code{cluster()} written with a
 prefix (\code{rms::strat()}), and a warning says so.
-\item \code{survreg}: \code{"CR1"}, from \code{\link[sandwich:vcovCL]{sandwich::vcovCL()}}: the CR0 sandwich
-scaled by \eqn{G/(G-1)}{G/(G-1)}, \code{G} the number of clusters.
+\item \code{survreg}: \code{"CR0"}, the variance of
+\code{survreg(cluster = , robust = TRUE)}, and \code{"CR1"}, which scales it
+by \eqn{G/(G-1)}{G/(G-1)}, \code{G} the number of clusters.
 }
 The Lin-Wei and \code{robcov()} sandwiches have no small-sample factor,
-hence \code{"CR0"}; the other \verb{CR*} tokens are refused rather than mapped.
+hence \code{"CR0"} alone; the other \verb{CR*} tokens are refused rather than
+mapped.
 For a censored \code{coxph} fit, \code{cluster} has one entry per subject.
 
 Hierarchical comparison (\code{nested = TRUE}). Nested Cox fits, and nested
 \code{survreg} fits, are compared by likelihood-ratio test,
-\code{c("lrt_change", "p_change")}. Under \code{"CR0"} (\code{coxph}, \code{cph}) or
-\code{"CR1"} (\code{survreg}), and for \code{survreg(robust = TRUE)}, the change test
+\code{c("lrt_change", "p_change")}. Under \code{"CR0"} or, for \code{survreg},
+\code{"CR1"}, and for \code{survreg(robust = TRUE)}, the change test
 is the Wald chi-square of the added coefficients on the robust matrix.
 A Cox model without a coefficient (\code{~ 1}, or \code{strata()} alone) can be
 the first model of the hierarchy: its column shows the fit statistics,

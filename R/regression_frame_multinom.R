@@ -54,8 +54,9 @@ as_regression_frame.multinom <- function(
   .refuse_multinom_design(fit, vcov)
 
   coefs <- .multinom_coefs(fit, ci_level = ci_level)
-  # HC0 -> the scores (.score_rows()); CR1 -> sandwich::vcovCL cluster sandwich (Wald z), unlocked by
-  # sandwich 3.1-2's estfun.multinom(); a no-op for the default.
+  # HC0 -> the scores (.score_rows()); CR0, CR1 -> the cluster sandwich
+  # (Wald z), from sandwich 3.1-2's estfun.multinom(); a no-op for the
+  # default.
   # The robust matrix is keyed "<outcome>:<term>" for a >= 3-category
   # response, but PLAIN "<term>" for a binary one (nnet collapses
   # coef() to a vector; the estimate order still matches the vcov

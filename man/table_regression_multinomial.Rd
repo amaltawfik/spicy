@@ -46,7 +46,7 @@ multinomial models are listed below.
 \describe{
 \item{\code{vcov}, \code{cluster}}{\itemize{
 \item \code{multinom}, \code{mblogit}: \code{"classical"}, \code{"HC0"}, \code{"CR0"}, \code{"CR1"}.
-\item \code{mlogit}: \code{"classical"}, \code{"CR1"}.
+\item \code{mlogit}: \code{"classical"}, \code{"CR0"}, \code{"CR1"}.
 }
 \code{cluster} has one entry per observation for \code{multinom} and one per
 choice situation for \code{mlogit}. See
@@ -102,7 +102,7 @@ column groups are outcome categories, relabeled by \code{outcome_labels}.}
    Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
    \code{multinom} \tab \code{nnet::multinom()} \tab per outcome \tab OR \tab per-outcome blocks \tab classical, HC0, CR0, CR1 \cr
    \code{mblogit} \tab \code{mclogit::mblogit()} \tab per outcome \tab OR \tab per-outcome blocks \tab classical, HC0, CR0, CR1 \cr
-   \code{mlogit} \tab \code{mlogit::mlogit()} \tab no \tab OR \tab per-alternative rows \tab classical, CR1 \cr
+   \code{mlogit} \tab \code{mlogit::mlogit()} \tab no \tab OR \tab per-alternative rows \tab classical, CR0, CR1 \cr
 }
 
 
@@ -155,8 +155,9 @@ second time.
 The coefficients are tested by Wald z. For \code{multinom} and
 \code{mblogit}, \code{"HC0"} is the sandwich of the scores of the observations,
 without a small-sample factor, and \code{"CR0"} the same with the scores
-summed by cluster. \code{"CR1"}, which \code{mlogit} takes too, scales the CR0
-sandwich by \eqn{G/(G-1)}{G/(G-1)}, \code{G} the number of clusters. A row of a
+summed by cluster. \code{"CR1"} scales the CR0 sandwich by
+\eqn{G/(G-1)}{G/(G-1)}, \code{G} the number of clusters. \code{mlogit} takes
+\code{"CR0"} and \code{"CR1"}, by clusters of choice situations. A row of a
 matrix of counts is one observation. For \code{multinom} the three
 need \pkg{sandwich} >= 3.1-2, which added its \code{estfun()} method.
 The AME columns follow the variance. Under a robust \code{vcov}, a nested
@@ -186,7 +187,7 @@ several linear predictors.
 it but mis-scales the meat for its per-chooser score structure.
 \item \code{"CR2"} and \code{"CR3"}, which correct each residual by its leverage,
 \code{"CR1S"}, the scaling of a linear regression, \code{"bootstrap"} and
-\code{"jackknife"}; for \code{mlogit}, \code{"CR0"} too.
+\code{"jackknife"}.
 \item An \code{mblogit()} fit with random effects or with an estimated
 dispersion (\verb{dispersion =}), and the conditional logit models of
 \code{mclogit::mclogit()}.

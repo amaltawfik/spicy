@@ -51,7 +51,7 @@
 #'     `r spicy:::.sec_link("Fit statistics")`.}
 #'   \item{`nested`}{`r spicy:::.render_family_arg("Counts, two-part", "nested")`
 #'     The test is the likelihood-ratio test, or a Wald test under
-#'     `vcov = "CR1"`.}
+#'     a robust `vcov`.}
 #' }
 #'
 #' The values for `glmmTMB` fits are on [table_regression_mixed].
@@ -105,10 +105,10 @@
 #' `r spicy:::.sec_anchor("Standard errors, degrees of freedom and intervals")`
 #' The coefficients of both components are tested by Wald z.
 #'
-#' `"CR1"` for Poisson and geometric `pscl` fits comes from
-#' [sandwich::vcovCL()], which covers both components at once: the CR0
-#' sandwich scaled by \eqn{G/(G-1)}{G/(G-1)}, `G` the number of clusters,
-#' the one cluster estimator of these classes. A negative-binomial
+#' `"CR0"` for Poisson and geometric `pscl` fits is the cluster sandwich of
+#' [sandwich::vcovCL()], which covers both components at once. `"CR1"`
+#' scales it by \eqn{G/(G-1)}{G/(G-1)}, `G` the number of clusters. A
+#' negative-binomial
 #' `zeroinfl` or `hurdle` keeps its model-based standard errors: the
 #' sandwich of these fits leaves out the score of theta. When the count
 #' part is negative binomial, fit the model with `glmmTMB` instead (family
@@ -116,7 +116,7 @@
 #' sandwich includes it; glmmTMB's zero hurdle is binomial, as with
 #' `zero.dist = "binomial"`. A `hurdle` whose zero part alone is negative
 #' binomial (`zero.dist = "negbin"`) is refused too; refit it with the
-#' default `zero.dist = "binomial"`, which keeps `"CR1"`.
+#' default `zero.dist = "binomial"`, which keeps `"CR0"` and `"CR1"`.
 #'
 #' `"CR0"` and `"CR1"` for `glmmTMB` fits come from glmmTMB's own sandwich
 #' and cover the zero-inflation and dispersion blocks; see
@@ -139,8 +139,8 @@
 #'   \item A robust `vcov` for a `pscl` fit with a negative-binomial part
 #'     (see
 #'     `r spicy:::.sec_link("Standard errors, degrees of freedom and intervals")`).
-#'   \item `"CR0"`, `"CR2"`, `"CR3"`, `"bootstrap"` and `"jackknife"` for
-#'     the `pscl` fits: `"CR1"` is their one robust estimator.
+#'   \item `"CR2"`, `"CR3"`, `"CR1S"`, `"bootstrap"` and `"jackknife"` for
+#'     the `pscl` fits.
 #'   \item `standardized`, for `zeroinfl` and `hurdle`.
 #' }
 #'

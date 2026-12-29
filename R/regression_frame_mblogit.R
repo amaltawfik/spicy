@@ -51,8 +51,8 @@ as_regression_frame.mblogit <- function(
   .spicy_require("mclogit", "An mblogit fit")
   .mblogit_refuse_unsupported(fit)
   coefs <- .mblogit_coefs(fit, ci_level = ci_level)
-  # HC0 and CR1 from the scores (.mblogit_estfun()), under the names of
-  # coef(); the AME take the same matrix.
+  # HC0, CR0 and CR1 from the scores (.mblogit_estfun()), under the names
+  # of coef(); the AME take the same matrix.
   coefs <- .apply_robust_vcov_to_coefs(
     coefs,
     fit,

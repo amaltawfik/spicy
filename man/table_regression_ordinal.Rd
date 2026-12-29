@@ -202,15 +202,14 @@ The coefficients and thresholds are tested by Wald z. \code{"HC0"} is the
 sandwich of the scores of the observations, without a small-sample
 factor. \code{"CR0"} is the same sandwich with the scores summed by cluster,
 and \code{"CR1"} scales it by \eqn{G/(G-1)}{G/(G-1)}, \code{G} the number of
-clusters. The thresholds take their uncertainty from the same
-matrix, as do the scale and non-proportional rows of a \code{clm}. A \code{clm}
-with an Aranda-Ordaz or log-gamma link, whose parameter is estimated with
+clusters. The thresholds take their uncertainty from the same matrix,
+as do the scale and non-proportional rows of a \code{clm}. A \code{clm} with an Aranda-Ordaz or log-gamma link, whose parameter is estimated with
 the coefficients, takes \code{"classical"} only.
 
 Hierarchical comparison (\code{nested = TRUE}). Nested \code{polr} or \code{clm} fits
 are compared by likelihood-ratio test, \code{c("lrt_change", "p_change")};
-under \code{"HC0"}, \code{"CR0"} and \code{"CR1"} the change test is the Wald chi-square of the
-added coefficients on the robust matrix. See
+under \code{"HC0"}, \code{"CR0"} and \code{"CR1"} the change test is the Wald
+chi-square of the added coefficients on the robust matrix. See
 \ifelse{html}{\out{<a href="table_regression.html#sec-hierarchical-nested-model-comparison">Hierarchical (nested) model comparison</a>}}{\emph{Hierarchical (nested) model comparison}}
 in \code{\link[=table_regression]{table_regression()}}.
 }

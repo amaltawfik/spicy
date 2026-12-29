@@ -1473,11 +1473,11 @@ values each class accepts, the \code{vcov} column of
    Ordinal \tab \code{clmm} \tab classical \cr
    Multinomial \tab \code{multinom} \tab classical, HC0, CR0, CR1 \cr
    Multinomial \tab \code{mblogit} \tab classical, HC0, CR0, CR1 \cr
-   Multinomial \tab \code{mlogit} \tab classical, CR1 \cr
-   Counts, two-part \tab \code{zeroinfl} \tab classical, CR1 (classical only for a negative-binomial part) \cr
-   Counts, two-part \tab \code{hurdle} \tab classical, CR1 (classical only for a negative-binomial part) \cr
+   Multinomial \tab \code{mlogit} \tab classical, CR0, CR1 \cr
+   Counts, two-part \tab \code{zeroinfl} \tab classical, CR0, CR1 (classical only for a negative-binomial part) \cr
+   Counts, two-part \tab \code{hurdle} \tab classical, CR0, CR1 (classical only for a negative-binomial part) \cr
    Survival \tab \code{coxph} \tab classical, CR0 \cr
-   Survival \tab \code{survreg} \tab classical, CR1 \cr
+   Survival \tab \code{survreg} \tab classical, CR0, CR1 \cr
    Survival \tab \code{cph} \tab classical, CR0 (classical only without x = TRUE, y = TRUE) \cr
    Survival \tab \code{flexsurvreg} \tab classical \cr
    Instrumental variables \tab \code{ivreg} \tab classical, HC0-HC5, CR0-CR3, CR1S (no HC2-HC5 for an AER::ivreg fit) \cr
@@ -1486,10 +1486,10 @@ values each class accepts, the \code{vcov} column of
    Quantile \tab \code{rq} \tab classical (= nid), nid, iid, ker, rank, bootstrap \cr
    Panel, fixed effects \tab \code{fixest} \tab classical (the fit's own) \cr
    Panel, fixed effects \tab \code{plm} \tab classical, CR0-CR3, CR1S (classical only for a between model or a model with random individual and time effects, no CR2 or CR3 for an IV fit, no CR0, CR1, CR2 or CR3 for a weighted within fit) \cr
-   Tobit, selection \tab \code{tobit} \tab classical, CR1 \cr
+   Tobit, selection \tab \code{tobit} \tab classical, CR0, CR1 \cr
    Tobit, selection \tab \code{selection} \tab classical \cr
-   Additive \tab \code{gam} \tab classical, CR1 (classical only for an mgcv extended family other than nb) \cr
-   Beta regression \tab \code{betareg} \tab classical, CR1 \cr
+   Additive \tab \code{gam} \tab classical, CR0, CR1 (classical only for an mgcv extended family other than nb) \cr
+   Beta regression \tab \code{betareg} \tab classical, CR0, CR1 \cr
    Vector generalized linear \tab \code{vglm} \tab classical, HC0, CR0, CR1 \cr
    Vector generalized linear \tab \code{pvgam} \tab classical \cr
    Nonlinear \tab \code{nls} \tab classical \cr
@@ -1522,16 +1522,17 @@ to the field-standard oracle: \code{lm}/\code{glm}/\code{lmer}/\code{lme}/\code{
 \pkg{clubSandwich} (CR2 = Bell-McCaffrey, with Satterthwaite df);
 \code{coxph}/\code{cph} use the Lin-Wei grouped-dfbeta
 sandwich (identical to \code{coxph(..., cluster=)});
-\code{survreg}/\code{tobit}/\code{gam}/\code{polr}/\code{clm}/\code{betareg}/\code{mlogit}/\code{multinom} and the
-Poisson and geometric \code{pscl} two-part fits use
-\code{\link[sandwich:vcovCL]{sandwich::vcovCL()}}. The sandwich of a GAM is described in
-\link{table_regression_gam}. These classes take \code{"CR1"}, the sandwich scaled
-by \eqn{G/(G-1)}{G/(G-1)}, \code{G} the number of clusters, and \code{polr}, \code{clm}
-and \code{multinom} fits also \code{"CR0"}, the sandwich without that factor. The
-other \verb{CR*} tokens are refused rather than mapped. \code{rms} fits use \code{\link[rms:robcov]{rms::robcov()}}; see
+\code{survreg} and \code{tobit} the robust variance of
+\code{survreg(cluster = , robust = TRUE)}; \code{betareg}, \code{mlogit}, \code{multinom} and
+the Poisson and geometric \code{pscl} two-part fits \code{\link[sandwich:vcovCL]{sandwich::vcovCL()}};
+\code{polr}, \code{clm} and \code{mblogit} the same sandwich, from the scores of their
+likelihood. The sandwich of a GAM is described in
+\link{table_regression_gam}. These classes, from \code{survreg} on, take \code{"CR0"},
+the sandwich without a small-sample factor, and \code{"CR1"}, which scales it
+by \eqn{G/(G-1)}{G/(G-1)}, \code{G} the number of clusters. The other \verb{CR*}
+tokens are refused rather than mapped. \code{rms} fits use \code{\link[rms:robcov]{rms::robcov()}}; see
 \link{table_regression_lm} for \code{ols}, \link{table_regression_glm} for \code{Glm} and
-\code{lrm}, and \link{table_regression_survival} for \code{cph}. \code{glmmTMB}
-fits use
+\code{lrm}, and \link{table_regression_survival} for \code{cph}. \code{glmmTMB} fits use
 \code{glmmTMB::sandwich()} (see \link{table_regression_mixed}), and \code{vglm} fits the
 scores of their family (see \link{table_regression_vglm}). \code{cluster} length is one
 entry per observation, except \code{mlogit} (one per choice situation)
@@ -1704,10 +1705,10 @@ the scaled F of \code{pbkrtest::KRmodcomp()}, on its own denominator df.
 fixed dispersion and \code{glm.nb} under \code{"HC0"}-\code{"HC5"}, \code{lm} and
 \code{glm} under
 \code{"bootstrap"} and \code{"jackknife"}, \code{rq} under \code{"bootstrap"},
-\code{glmmTMB} under \code{"CR0"} and \code{"CR1"},
 under \code{"CR0"} to \code{coxph} and \code{rms::lrm} / \code{cph} / \code{Glm},
-and under \code{"CR1"} to \code{survreg}, \code{mgcv::gam} and \code{bam}, \code{polr},
-\code{clm}, \code{betareg}, \code{multinom}, \code{mlogit}, \code{zeroinfl} and
+and under \code{"CR0"} and \code{"CR1"} to \code{glmmTMB}, \code{survreg}, \code{tobit},
+\code{mgcv::gam} and \code{bam}, \code{polr}, \code{clm}, \code{betareg}, \code{multinom},
+\code{mblogit}, \code{mlogit}, \code{zeroinfl} and
 \code{hurdle} (not negative binomial); also to
 \code{survreg(robust = TRUE)}, a fixest fit with a non-iid vcov whose
 coefficient tests are z (\code{fepois}, \code{femlm}, \code{fenegbin}, and

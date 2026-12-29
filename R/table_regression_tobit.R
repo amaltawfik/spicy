@@ -31,7 +31,7 @@
 #'     See `r spicy:::.sec_link("Fit statistics")`.}
 #'   \item{`nested`}{`r spicy:::.render_family_arg("Tobit, selection", "nested")`
 #'     The test is the likelihood-ratio test, or a Wald test for `tobit`
-#'     under `vcov = "CR1"`.}
+#'     under a robust `vcov`.}
 #'   \item{`keep`, `drop`}{The error terms are matched by their names in
 #'     `coef()`: `"sigma"`, `"rho"`, `"invMillsRatio"`. In column groups the
 #'     terms are matched without a prefix (`"educ"`), in rows with it
@@ -95,10 +95,11 @@
 #' @section Standard errors, degrees of freedom and intervals:
 #' `r spicy:::.sec_anchor("Standard errors, degrees of freedom and intervals")`
 #' **`AER::tobit`.** A `tobit` fit is a `survreg` model, and takes the
-#' same estimator: `"CR1"` from [sandwich::vcovCL()], the CR0 sandwich
-#' scaled by \eqn{G/(G-1)}{G/(G-1)}, `G` the number of clusters. Under
-#' `"CR1"`, a nested hierarchy is tested by the Wald chi-square of the
-#' added coefficients on the robust matrix. The tests are z.
+#' same estimators: `"CR0"`, the robust variance of [survival::survreg()]
+#' with `cluster =`, and `"CR1"`, which scales it by
+#' \eqn{G/(G-1)}{G/(G-1)}, `G` the number of clusters. Under both, a nested
+#' hierarchy is tested by the Wald chi-square of the added coefficients on
+#' the robust matrix. The tests are z.
 #'
 #' **Selection models.** Tests and intervals use the t distribution with
 #' the residual df that `summary()` uses. The note names the standard
@@ -115,7 +116,8 @@
 #'
 #' @section What is refused, and why:
 #' \itemize{
-#'   \item For `tobit`: `HC*` and the `CR*` tokens other than `"CR1"`.
+#'   \item For `tobit`: `HC*` and the `CR*` tokens other than `"CR0"` and
+#'     `"CR1"`.
 #'   \item For `tobit`: the RMST and risk-difference columns of `survreg`. A
 #'     tobit models a censored response, not a time to event.
 #'   \item For a selection model: every `vcov` other than `"classical"`,

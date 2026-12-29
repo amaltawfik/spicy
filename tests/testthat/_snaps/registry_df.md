@@ -20,7 +20,7 @@
       ----
       error: spicy_unsupported, spicy_error
         `df = "clusters"` cannot count the clusters of the robust variance this model class (`survreg`) computes itself.
-        i G, the number of clusters, is known for a variance computed by clusters, with `cluster`: "CR1".
+        i G, the number of clusters, is known for a variance computed by clusters, with `cluster`: "CR0" or "CR1".
         i Pass `cluster` with one of these `vcov`, or give the df as a number.
       Received by 1:
         `df = "clusters"`: survreg_robust
@@ -213,14 +213,14 @@
       ----
       error: spicy_unsupported, spicy_error
         `df = "clusters"` needs a variance computed by clusters, and this model class (`bam`) has `vcov = "classical"` without `cluster`.
-        i G, the number of clusters, is known for a variance computed by clusters, with `cluster`: "CR1".
+        i G, the number of clusters, is known for a variance computed by clusters, with `cluster`: "CR0" or "CR1".
         i Pass `cluster` with one of these `vcov`, or give the df as a number.
       Received by 1:
         `df = "clusters"`: bam
       ----
       error: spicy_unsupported, spicy_error
         `df = "clusters"` needs a variance computed by clusters, and this model class (`betareg`) has `vcov = "classical"` without `cluster`.
-        i G, the number of clusters, is known for a variance computed by clusters, with `cluster`: "CR1".
+        i G, the number of clusters, is known for a variance computed by clusters, with `cluster`: "CR0" or "CR1".
         i Pass `cluster` with one of these `vcov`, or give the df as a number.
       Received by 1:
         `df = "clusters"`: betareg
@@ -254,7 +254,7 @@
       ----
       error: spicy_unsupported, spicy_error
         `df = "clusters"` needs a variance computed by clusters, and this model class (`gam`) has `vcov = "classical"` without `cluster`.
-        i G, the number of clusters, is known for a variance computed by clusters, with `cluster`: "CR1".
+        i G, the number of clusters, is known for a variance computed by clusters, with `cluster`: "CR0" or "CR1".
         i Pass `cluster` with one of these `vcov`, or give the df as a number.
       Received by 3:
         `df = "clusters"`: gam, gam_logit, gam_nb
@@ -289,7 +289,7 @@
       ----
       error: spicy_unsupported, spicy_error
         `df = "clusters"` needs a variance computed by clusters, and this model class (`hurdle`) has `vcov = "classical"` without `cluster`.
-        i G, the number of clusters, is known for a variance computed by clusters, with `cluster`: "CR1".
+        i G, the number of clusters, is known for a variance computed by clusters, with `cluster`: "CR0" or "CR1".
         i Pass `cluster` with one of these `vcov`, or give the df as a number.
       Received by 1:
         `df = "clusters"`: hurdle
@@ -356,7 +356,7 @@
       ----
       error: spicy_unsupported, spicy_error
         `df = "clusters"` needs a variance computed by clusters, and this model class (`mlogit`) has `vcov = "classical"` without `cluster`.
-        i G, the number of clusters, is known for a variance computed by clusters, with `cluster`: "CR1".
+        i G, the number of clusters, is known for a variance computed by clusters, with `cluster`: "CR0" or "CR1".
         i Pass `cluster` with one of these `vcov`, or give the df as a number.
       Received by 1:
         `df = "clusters"`: mlogit
@@ -432,14 +432,14 @@
       ----
       error: spicy_unsupported, spicy_error
         `df = "clusters"` needs a variance computed by clusters, and this model class (`survreg`) has `vcov = "classical"` without `cluster`.
-        i G, the number of clusters, is known for a variance computed by clusters, with `cluster`: "CR1".
+        i G, the number of clusters, is known for a variance computed by clusters, with `cluster`: "CR0" or "CR1".
         i Pass `cluster` with one of these `vcov`, or give the df as a number.
       Received by 2:
         `df = "clusters"`: survreg, survreg_strata
       ----
       error: spicy_unsupported, spicy_error
         `df = "clusters"` needs a variance computed by clusters, and this model class (`tobit`) has `vcov = "classical"` without `cluster`.
-        i G, the number of clusters, is known for a variance computed by clusters, with `cluster`: "CR1".
+        i G, the number of clusters, is known for a variance computed by clusters, with `cluster`: "CR0" or "CR1".
         i Pass `cluster` with one of these `vcov`, or give the df as a number.
       Received by 1:
         `df = "clusters"`: tobit
@@ -454,7 +454,7 @@
       ----
       error: spicy_unsupported, spicy_error
         `df = "clusters"` needs a variance computed by clusters, and this model class (`zeroinfl`) has `vcov = "classical"` without `cluster`.
-        i G, the number of clusters, is known for a variance computed by clusters, with `cluster`: "CR1".
+        i G, the number of clusters, is known for a variance computed by clusters, with `cluster`: "CR0" or "CR1".
         i Pass `cluster` with one of these `vcov`, or give the df as a number.
       Received by 1:
         `df = "clusters"`: zeroinfl

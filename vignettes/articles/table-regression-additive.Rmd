@@ -145,7 +145,8 @@ row is left, the block and its sentence in the note are left out.
 ### Cluster-robust variance
 
 `vcov = "CR1"` with a `cluster` gives the parametric rows a sandwich
-variance. These data have no cluster, and the number of pregnancies
+variance, and `"CR0"` the same without the factor G/(G − 1), G the
+number of clusters. These data have no cluster, and the number of pregnancies
 stands in for one here, only to show what the table does.
 
 ```{r gam-robust}

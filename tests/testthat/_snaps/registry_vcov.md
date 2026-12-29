@@ -57,20 +57,6 @@
         vcov = "CR3": lme_contrasts
       ----
       error: spicy_unsupported_vcov, spicy_error
-        `vcov = "CR0"` is not available for `bam` models.
-        i spicy computes one cluster-robust estimator for mgcv fits, from their GLM score and penalized covariance: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
-      Received by 1:
-        vcov = "CR0": bam
-      ----
-      error: spicy_unsupported_vcov, spicy_error
-        `vcov = "CR0"` is not available for `betareg` models.
-        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
-      Received by 1:
-        vcov = "CR0": betareg
-      ----
-      error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR0"` is not available for `brglmFit` models.
         i This class supports: classical. See ?table_regression_glm.
       Received by 2:
@@ -109,16 +95,9 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR0"` is not available for `gam` models.
-        i This fit supports: classical. Its class also supports CR1 (classical only for an mgcv extended family other than nb). See ?table_regression_gam.
+        i This fit supports: classical. Its class also supports CR0, CR1 (classical only for an mgcv extended family other than nb). See ?table_regression_gam.
       Received by 1:
         vcov = "CR0": gam_betar
-      ----
-      error: spicy_unsupported_vcov, spicy_error
-        `vcov = "CR0"` is not available for `gam` models.
-        i spicy computes one cluster-robust estimator for mgcv fits, from their GLM score and penalized covariance: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
-      Received by 3:
-        vcov = "CR0": gam, gam_logit, gam_nb
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR0"` is not available for `geeglm` models.
@@ -145,13 +124,6 @@
         i This class supports: classical. See ?table_regression_mixed.
       Received by 1:
         vcov = "CR0": gls
-      ----
-      error: spicy_unsupported_vcov, spicy_error
-        `vcov = "CR0"` is not available for `hurdle` models.
-        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
-      Received by 1:
-        vcov = "CR0": hurdle
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR0"` is not available for `iv_robust` models.
@@ -181,13 +153,6 @@
         vcov = "CR0": logistf, logistf_wald
       ----
       error: spicy_unsupported_vcov, spicy_error
-        `vcov = "CR0"` is not available for `mlogit` models.
-        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
-      Received by 1:
-        vcov = "CR0": mlogit
-      ----
-      error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR0"` is not available for `mmrm` models.
         i The variance of an mmrm fit is chosen when the model is fitted, and the table shows the one the fit carries.
         i Refit the model: `mmrm(..., vcov = "Empirical")` gives CR0; `method = "Kenward-Roger"` gives the Kenward-Roger adjustment.
@@ -202,7 +167,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR0"` is not available for `pvgam` models.
-        i The smooth terms of `vgam()` are penalized: the scores of the fit do not sum to 0 at its estimates. `mgcv::gam()` fits such smooths and has "CR1".
+        i The smooth terms of `vgam()` are penalized: the scores of the fit do not sum to 0 at its estimates. `mgcv::gam()` fits such smooths and has "CR0" and "CR1".
         i This class supports: classical.
       Received by 1:
         vcov = "CR0": pvgam
@@ -235,13 +200,6 @@
         vcov = "CR0": selection
       ----
       error: spicy_unsupported_vcov, spicy_error
-        `vcov = "CR0"` is not available for `survreg` models.
-        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
-      Received by 3:
-        vcov = "CR0": survreg, survreg_robust, survreg_strata
-      ----
-      error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR0"` is not available for `svycoxph` models.
         i The fit's own design-based (Taylor / replicate) variance is already the robust variance for the declared design.
         i To account for clustering, declare it in the design: survey::svydesign(ids = ~cluster, ...), then refit.
@@ -261,20 +219,6 @@
         i To account for clustering, declare it in the design: survey::svydesign(ids = ~cluster, ...), then refit.
       Received by 1:
         vcov = "CR0": svyolr
-      ----
-      error: spicy_unsupported_vcov, spicy_error
-        `vcov = "CR0"` is not available for `tobit` models.
-        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
-      Received by 1:
-        vcov = "CR0": tobit
-      ----
-      error: spicy_unsupported_vcov, spicy_error
-        `vcov = "CR0"` is not available for `zeroinfl` models.
-        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
-      Received by 1:
-        vcov = "CR0": zeroinfl
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR0"` is not available for a negative-binomial `hurdle` fit.
@@ -390,7 +334,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1"` is not available for `gam` models.
-        i This fit supports: classical. Its class also supports CR1 (classical only for an mgcv extended family other than nb). See ?table_regression_gam.
+        i This fit supports: classical. Its class also supports CR0, CR1 (classical only for an mgcv extended family other than nb). See ?table_regression_gam.
       Received by 1:
         vcov = "CR1": gam_betar
       ----
@@ -490,7 +434,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1"` is not available for `pvgam` models.
-        i The smooth terms of `vgam()` are penalized: the scores of the fit do not sum to 0 at its estimates. `mgcv::gam()` fits such smooths and has "CR1".
+        i The smooth terms of `vgam()` are penalized: the scores of the fit do not sum to 0 at its estimates. `mgcv::gam()` fits such smooths and has "CR0" and "CR1".
         i This class supports: classical.
       Received by 1:
         vcov = "CR1": pvgam
@@ -607,15 +551,15 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `bam` models.
-        i spicy computes one cluster-robust estimator for mgcv fits, from their GLM score and penalized covariance: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
+        i This small-sample correction is defined for a fit without a penalty. The sandwich of a GAM rests on its penalized covariance: CR0, and CR1, which scales it by G/(G-1).
+        i This class supports: classical, CR0, CR1.
       Received by 1:
         vcov = "CR1S": bam
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `betareg` models.
-        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
+        i "CR1S" is the scaling of a linear regression. For a model fitted by maximum likelihood, Stata's `vce(cluster)` is "CR1".
+        i This class supports: classical, CR0, CR1.
       Received by 1:
         vcov = "CR1S": betareg
       ----
@@ -680,14 +624,14 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `gam` models.
-        i This fit supports: classical. Its class also supports CR1 (classical only for an mgcv extended family other than nb). See ?table_regression_gam.
+        i This fit supports: classical. Its class also supports CR0, CR1 (classical only for an mgcv extended family other than nb). See ?table_regression_gam.
       Received by 1:
         vcov = "CR1S": gam_betar
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `gam` models.
-        i spicy computes one cluster-robust estimator for mgcv fits, from their GLM score and penalized covariance: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
+        i This small-sample correction is defined for a fit without a penalty. The sandwich of a GAM rests on its penalized covariance: CR0, and CR1, which scales it by G/(G-1).
+        i This class supports: classical, CR0, CR1.
       Received by 3:
         vcov = "CR1S": gam, gam_logit, gam_nb
       ----
@@ -719,8 +663,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `hurdle` models.
-        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
+        i "CR1S" is the scaling of a linear regression. For a model fitted by maximum likelihood, Stata's `vce(cluster)` is "CR1".
+        i This class supports: classical, CR0, CR1.
       Received by 1:
         vcov = "CR1S": hurdle
       ----
@@ -798,8 +742,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `mlogit` models.
-        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
+        i "CR1S" is the scaling of a linear regression. For a model fitted by maximum likelihood, Stata's `vce(cluster)` is "CR1".
+        i This class supports: classical, CR0, CR1.
       Received by 1:
         vcov = "CR1S": mlogit
       ----
@@ -846,7 +790,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `pvgam` models.
-        i The smooth terms of `vgam()` are penalized: the scores of the fit do not sum to 0 at its estimates. `mgcv::gam()` fits such smooths and has "CR1".
+        i The smooth terms of `vgam()` are penalized: the scores of the fit do not sum to 0 at its estimates. `mgcv::gam()` fits such smooths and has "CR0" and "CR1".
         i This class supports: classical.
       Received by 1:
         vcov = "CR1S": pvgam
@@ -880,8 +824,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `survreg` models.
-        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
+        i "CR1S" is the scaling of a linear regression. For a model fitted by maximum likelihood, Stata's `vce(cluster)` is "CR1".
+        i This class supports: classical, CR0, CR1.
       Received by 3:
         vcov = "CR1S": survreg, survreg_robust, survreg_strata
       ----
@@ -908,8 +852,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `tobit` models.
-        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
+        i "CR1S" is the scaling of a linear regression. For a model fitted by maximum likelihood, Stata's `vce(cluster)` is "CR1".
+        i This class supports: classical, CR0, CR1.
       Received by 1:
         vcov = "CR1S": tobit
       ----
@@ -923,8 +867,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `zeroinfl` models.
-        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
+        i "CR1S" is the scaling of a linear regression. For a model fitted by maximum likelihood, Stata's `vce(cluster)` is "CR1".
+        i This class supports: classical, CR0, CR1.
       Received by 1:
         vcov = "CR1S": zeroinfl
       ----
@@ -984,15 +928,15 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `bam` models.
-        i spicy computes one cluster-robust estimator for mgcv fits, from their GLM score and penalized covariance: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
+        i This small-sample correction is defined for a fit without a penalty. The sandwich of a GAM rests on its penalized covariance: CR0, and CR1, which scales it by G/(G-1).
+        i This class supports: classical, CR0, CR1.
       Received by 1:
         vcov = "CR2": bam
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `betareg` models.
-        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
+        i This estimator corrects each residual by its leverage, which is not defined for a model with several linear predictors.
+        i This class supports: classical, CR0, CR1.
       Received by 1:
         vcov = "CR2": betareg
       ----
@@ -1063,14 +1007,14 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `gam` models.
-        i This fit supports: classical. Its class also supports CR1 (classical only for an mgcv extended family other than nb). See ?table_regression_gam.
+        i This fit supports: classical. Its class also supports CR0, CR1 (classical only for an mgcv extended family other than nb). See ?table_regression_gam.
       Received by 1:
         vcov = "CR2": gam_betar
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `gam` models.
-        i spicy computes one cluster-robust estimator for mgcv fits, from their GLM score and penalized covariance: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
+        i This small-sample correction is defined for a fit without a penalty. The sandwich of a GAM rests on its penalized covariance: CR0, and CR1, which scales it by G/(G-1).
+        i This class supports: classical, CR0, CR1.
       Received by 3:
         vcov = "CR2": gam, gam_logit, gam_nb
       ----
@@ -1102,8 +1046,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `hurdle` models.
-        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
+        i This estimator corrects each residual by its leverage, which is not defined for a model with several linear predictors.
+        i This class supports: classical, CR0, CR1.
       Received by 1:
         vcov = "CR2": hurdle
       ----
@@ -1157,8 +1101,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `mlogit` models.
-        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
+        i This estimator corrects each residual by its leverage, which is not defined for a model with several linear predictors.
+        i This class supports: classical, CR0, CR1.
       Received by 1:
         vcov = "CR2": mlogit
       ----
@@ -1205,7 +1149,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `pvgam` models.
-        i The smooth terms of `vgam()` are penalized: the scores of the fit do not sum to 0 at its estimates. `mgcv::gam()` fits such smooths and has "CR1".
+        i The smooth terms of `vgam()` are penalized: the scores of the fit do not sum to 0 at its estimates. `mgcv::gam()` fits such smooths and has "CR0" and "CR1".
         i This class supports: classical.
       Received by 1:
         vcov = "CR2": pvgam
@@ -1239,8 +1183,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `survreg` models.
-        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
+        i This estimator corrects each residual by its leverage, which is not defined for a censored response.
+        i This class supports: classical, CR0, CR1.
       Received by 3:
         vcov = "CR2": survreg, survreg_robust, survreg_strata
       ----
@@ -1267,8 +1211,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `tobit` models.
-        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
+        i This estimator corrects each residual by its leverage, which is not defined for a censored response.
+        i This class supports: classical, CR0, CR1.
       Received by 1:
         vcov = "CR2": tobit
       ----
@@ -1282,8 +1226,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `zeroinfl` models.
-        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
+        i This estimator corrects each residual by its leverage, which is not defined for a model with several linear predictors.
+        i This class supports: classical, CR0, CR1.
       Received by 1:
         vcov = "CR2": zeroinfl
       ----
@@ -1358,15 +1302,15 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `bam` models.
-        i spicy computes one cluster-robust estimator for mgcv fits, from their GLM score and penalized covariance: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
+        i This small-sample correction is defined for a fit without a penalty. The sandwich of a GAM rests on its penalized covariance: CR0, and CR1, which scales it by G/(G-1).
+        i This class supports: classical, CR0, CR1.
       Received by 1:
         vcov = "CR3": bam
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `betareg` models.
-        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
+        i This estimator corrects each residual by its leverage, which is not defined for a model with several linear predictors.
+        i This class supports: classical, CR0, CR1.
       Received by 1:
         vcov = "CR3": betareg
       ----
@@ -1437,14 +1381,14 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `gam` models.
-        i This fit supports: classical. Its class also supports CR1 (classical only for an mgcv extended family other than nb). See ?table_regression_gam.
+        i This fit supports: classical. Its class also supports CR0, CR1 (classical only for an mgcv extended family other than nb). See ?table_regression_gam.
       Received by 1:
         vcov = "CR3": gam_betar
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `gam` models.
-        i spicy computes one cluster-robust estimator for mgcv fits, from their GLM score and penalized covariance: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
+        i This small-sample correction is defined for a fit without a penalty. The sandwich of a GAM rests on its penalized covariance: CR0, and CR1, which scales it by G/(G-1).
+        i This class supports: classical, CR0, CR1.
       Received by 3:
         vcov = "CR3": gam, gam_logit, gam_nb
       ----
@@ -1476,8 +1420,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `hurdle` models.
-        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
+        i This estimator corrects each residual by its leverage, which is not defined for a model with several linear predictors.
+        i This class supports: classical, CR0, CR1.
       Received by 1:
         vcov = "CR3": hurdle
       ----
@@ -1531,8 +1475,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `mlogit` models.
-        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
+        i This estimator corrects each residual by its leverage, which is not defined for a model with several linear predictors.
+        i This class supports: classical, CR0, CR1.
       Received by 1:
         vcov = "CR3": mlogit
       ----
@@ -1579,7 +1523,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `pvgam` models.
-        i The smooth terms of `vgam()` are penalized: the scores of the fit do not sum to 0 at its estimates. `mgcv::gam()` fits such smooths and has "CR1".
+        i The smooth terms of `vgam()` are penalized: the scores of the fit do not sum to 0 at its estimates. `mgcv::gam()` fits such smooths and has "CR0" and "CR1".
         i This class supports: classical.
       Received by 1:
         vcov = "CR3": pvgam
@@ -1613,8 +1557,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `survreg` models.
-        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
+        i This estimator corrects each residual by its leverage, which is not defined for a censored response.
+        i This class supports: classical, CR0, CR1.
       Received by 3:
         vcov = "CR3": survreg, survreg_robust, survreg_strata
       ----
@@ -1641,8 +1585,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `tobit` models.
-        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
+        i This estimator corrects each residual by its leverage, which is not defined for a censored response.
+        i This class supports: classical, CR0, CR1.
       Received by 1:
         vcov = "CR3": tobit
       ----
@@ -1656,8 +1600,8 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `zeroinfl` models.
-        i This class has one cluster-robust estimator here: CR1, the CR0 sandwich scaled by G/(G-1).
-        i This class supports: classical, CR1.
+        i This estimator corrects each residual by its leverage, which is not defined for a model with several linear predictors.
+        i This class supports: classical, CR0, CR1.
       Received by 1:
         vcov = "CR3": zeroinfl
       ----
@@ -1730,13 +1674,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `bam` models.
-        i This class supports: classical, CR1. See ?table_regression_gam.
+        i This class supports: classical, CR0, CR1. See ?table_regression_gam.
       Received by 1:
         vcov = "HC0": bam
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `betareg` models.
-        i This class supports: classical, CR1. See ?table_regression_betareg.
+        i This class supports: classical, CR0, CR1. See ?table_regression_betareg.
       Received by 1:
         vcov = "HC0": betareg
       ----
@@ -1797,13 +1741,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `gam` models.
-        i This class supports: classical, CR1. See ?table_regression_gam.
+        i This class supports: classical, CR0, CR1. See ?table_regression_gam.
       Received by 3:
         vcov = "HC0": gam, gam_logit, gam_nb
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `gam` models.
-        i This fit supports: classical. Its class also supports CR1 (classical only for an mgcv extended family other than nb). See ?table_regression_gam.
+        i This fit supports: classical. Its class also supports CR0, CR1 (classical only for an mgcv extended family other than nb). See ?table_regression_gam.
       Received by 1:
         vcov = "HC0": gam_betar
       ----
@@ -1835,7 +1779,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `hurdle` models.
-        i This class supports: classical, CR1. See ?table_regression_counts.
+        i This class supports: classical, CR0, CR1. See ?table_regression_counts.
       Received by 1:
         vcov = "HC0": hurdle
       ----
@@ -1905,7 +1849,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `mlogit` models.
         i sandwich::vcovHC() computes a result for mlogit but silently mis-scales the meat for its per-chooser score structure.
-        i Cluster-robust "CR1" with `cluster` is supported for this class.
+        i Cluster-robust "CR0" and "CR1" with `cluster` are supported for this class.
       Received by 1:
         vcov = "HC0": mlogit
       ----
@@ -1936,7 +1880,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `pvgam` models.
-        i The smooth terms of `vgam()` are penalized: the scores of the fit do not sum to 0 at its estimates. `mgcv::gam()` fits such smooths and has "CR1".
+        i The smooth terms of `vgam()` are penalized: the scores of the fit do not sum to 0 at its estimates. `mgcv::gam()` fits such smooths and has "CR0" and "CR1".
         i This class supports: classical.
       Received by 1:
         vcov = "HC0": pvgam
@@ -1970,7 +1914,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `survreg` models.
-        i This class supports: classical, CR1. See ?table_regression_survival.
+        i This class supports: classical, CR0, CR1. See ?table_regression_survival.
       Received by 3:
         vcov = "HC0": survreg, survreg_robust, survreg_strata
       ----
@@ -1997,13 +1941,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `tobit` models.
-        i This class supports: classical, CR1. See ?table_regression_tobit.
+        i This class supports: classical, CR0, CR1. See ?table_regression_tobit.
       Received by 1:
         vcov = "HC0": tobit
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `zeroinfl` models.
-        i This class supports: classical, CR1. See ?table_regression_counts.
+        i This class supports: classical, CR0, CR1. See ?table_regression_counts.
       Received by 1:
         vcov = "HC0": zeroinfl
       ----
@@ -2078,13 +2022,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `bam` models.
-        i This class supports: classical, CR1. See ?table_regression_gam.
+        i This class supports: classical, CR0, CR1. See ?table_regression_gam.
       Received by 1:
         vcov = "HC1": bam
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `betareg` models.
-        i This class supports: classical, CR1. See ?table_regression_betareg.
+        i This class supports: classical, CR0, CR1. See ?table_regression_betareg.
       Received by 1:
         vcov = "HC1": betareg
       ----
@@ -2152,13 +2096,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `gam` models.
-        i This class supports: classical, CR1. See ?table_regression_gam.
+        i This class supports: classical, CR0, CR1. See ?table_regression_gam.
       Received by 3:
         vcov = "HC1": gam, gam_logit, gam_nb
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `gam` models.
-        i This fit supports: classical. Its class also supports CR1 (classical only for an mgcv extended family other than nb). See ?table_regression_gam.
+        i This fit supports: classical. Its class also supports CR0, CR1 (classical only for an mgcv extended family other than nb). See ?table_regression_gam.
       Received by 1:
         vcov = "HC1": gam_betar
       ----
@@ -2190,7 +2134,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `hurdle` models.
-        i This class supports: classical, CR1. See ?table_regression_counts.
+        i This class supports: classical, CR0, CR1. See ?table_regression_counts.
       Received by 1:
         vcov = "HC1": hurdle
       ----
@@ -2267,7 +2211,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `mlogit` models.
         i sandwich::vcovHC() computes a result for mlogit but silently mis-scales the meat for its per-chooser score structure.
-        i Cluster-robust "CR1" with `cluster` is supported for this class.
+        i Cluster-robust "CR0" and "CR1" with `cluster` are supported for this class.
       Received by 1:
         vcov = "HC1": mlogit
       ----
@@ -2312,7 +2256,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `pvgam` models.
-        i The smooth terms of `vgam()` are penalized: the scores of the fit do not sum to 0 at its estimates. `mgcv::gam()` fits such smooths and has "CR1".
+        i The smooth terms of `vgam()` are penalized: the scores of the fit do not sum to 0 at its estimates. `mgcv::gam()` fits such smooths and has "CR0" and "CR1".
         i This class supports: classical.
       Received by 1:
         vcov = "HC1": pvgam
@@ -2346,7 +2290,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `survreg` models.
-        i This class supports: classical, CR1. See ?table_regression_survival.
+        i This class supports: classical, CR0, CR1. See ?table_regression_survival.
       Received by 3:
         vcov = "HC1": survreg, survreg_robust, survreg_strata
       ----
@@ -2373,7 +2317,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `tobit` models.
-        i This class supports: classical, CR1. See ?table_regression_tobit.
+        i This class supports: classical, CR0, CR1. See ?table_regression_tobit.
       Received by 1:
         vcov = "HC1": tobit
       ----
@@ -2387,7 +2331,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `zeroinfl` models.
-        i This class supports: classical, CR1. See ?table_regression_counts.
+        i This class supports: classical, CR0, CR1. See ?table_regression_counts.
       Received by 1:
         vcov = "HC1": zeroinfl
       ----
@@ -2462,13 +2406,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `bam` models.
-        i This class supports: classical, CR1. See ?table_regression_gam.
+        i This class supports: classical, CR0, CR1. See ?table_regression_gam.
       Received by 1:
         vcov = "HC2": bam
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `betareg` models.
-        i This class supports: classical, CR1. See ?table_regression_betareg.
+        i This class supports: classical, CR0, CR1. See ?table_regression_betareg.
       Received by 1:
         vcov = "HC2": betareg
       ----
@@ -2536,13 +2480,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `gam` models.
-        i This class supports: classical, CR1. See ?table_regression_gam.
+        i This class supports: classical, CR0, CR1. See ?table_regression_gam.
       Received by 3:
         vcov = "HC2": gam, gam_logit, gam_nb
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `gam` models.
-        i This fit supports: classical. Its class also supports CR1 (classical only for an mgcv extended family other than nb). See ?table_regression_gam.
+        i This fit supports: classical. Its class also supports CR0, CR1 (classical only for an mgcv extended family other than nb). See ?table_regression_gam.
       Received by 1:
         vcov = "HC2": gam_betar
       ----
@@ -2574,7 +2518,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `hurdle` models.
-        i This class supports: classical, CR1. See ?table_regression_counts.
+        i This class supports: classical, CR0, CR1. See ?table_regression_counts.
       Received by 1:
         vcov = "HC2": hurdle
       ----
@@ -2651,7 +2595,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `mlogit` models.
         i sandwich::vcovHC() computes a result for mlogit but silently mis-scales the meat for its per-chooser score structure.
-        i Cluster-robust "CR1" with `cluster` is supported for this class.
+        i Cluster-robust "CR0" and "CR1" with `cluster` are supported for this class.
       Received by 1:
         vcov = "HC2": mlogit
       ----
@@ -2696,7 +2640,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `pvgam` models.
-        i The smooth terms of `vgam()` are penalized: the scores of the fit do not sum to 0 at its estimates. `mgcv::gam()` fits such smooths and has "CR1".
+        i The smooth terms of `vgam()` are penalized: the scores of the fit do not sum to 0 at its estimates. `mgcv::gam()` fits such smooths and has "CR0" and "CR1".
         i This class supports: classical.
       Received by 1:
         vcov = "HC2": pvgam
@@ -2730,7 +2674,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `survreg` models.
-        i This class supports: classical, CR1. See ?table_regression_survival.
+        i This class supports: classical, CR0, CR1. See ?table_regression_survival.
       Received by 3:
         vcov = "HC2": survreg, survreg_robust, survreg_strata
       ----
@@ -2757,7 +2701,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `tobit` models.
-        i This class supports: classical, CR1. See ?table_regression_tobit.
+        i This class supports: classical, CR0, CR1. See ?table_regression_tobit.
       Received by 1:
         vcov = "HC2": tobit
       ----
@@ -2771,7 +2715,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `zeroinfl` models.
-        i This class supports: classical, CR1. See ?table_regression_counts.
+        i This class supports: classical, CR0, CR1. See ?table_regression_counts.
       Received by 1:
         vcov = "HC2": zeroinfl
       ----
@@ -2853,13 +2797,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `bam` models.
-        i This class supports: classical, CR1. See ?table_regression_gam.
+        i This class supports: classical, CR0, CR1. See ?table_regression_gam.
       Received by 1:
         vcov = "HC3": bam
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `betareg` models.
-        i This class supports: classical, CR1. See ?table_regression_betareg.
+        i This class supports: classical, CR0, CR1. See ?table_regression_betareg.
       Received by 1:
         vcov = "HC3": betareg
       ----
@@ -2927,13 +2871,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `gam` models.
-        i This class supports: classical, CR1. See ?table_regression_gam.
+        i This class supports: classical, CR0, CR1. See ?table_regression_gam.
       Received by 3:
         vcov = "HC3": gam, gam_logit, gam_nb
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `gam` models.
-        i This fit supports: classical. Its class also supports CR1 (classical only for an mgcv extended family other than nb). See ?table_regression_gam.
+        i This fit supports: classical. Its class also supports CR0, CR1 (classical only for an mgcv extended family other than nb). See ?table_regression_gam.
       Received by 1:
         vcov = "HC3": gam_betar
       ----
@@ -2965,7 +2909,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `hurdle` models.
-        i This class supports: classical, CR1. See ?table_regression_counts.
+        i This class supports: classical, CR0, CR1. See ?table_regression_counts.
       Received by 1:
         vcov = "HC3": hurdle
       ----
@@ -3042,7 +2986,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `mlogit` models.
         i sandwich::vcovHC() computes a result for mlogit but silently mis-scales the meat for its per-chooser score structure.
-        i Cluster-robust "CR1" with `cluster` is supported for this class.
+        i Cluster-robust "CR0" and "CR1" with `cluster` are supported for this class.
       Received by 1:
         vcov = "HC3": mlogit
       ----
@@ -3087,7 +3031,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `pvgam` models.
-        i The smooth terms of `vgam()` are penalized: the scores of the fit do not sum to 0 at its estimates. `mgcv::gam()` fits such smooths and has "CR1".
+        i The smooth terms of `vgam()` are penalized: the scores of the fit do not sum to 0 at its estimates. `mgcv::gam()` fits such smooths and has "CR0" and "CR1".
         i This class supports: classical.
       Received by 1:
         vcov = "HC3": pvgam
@@ -3121,7 +3065,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `survreg` models.
-        i This class supports: classical, CR1. See ?table_regression_survival.
+        i This class supports: classical, CR0, CR1. See ?table_regression_survival.
       Received by 3:
         vcov = "HC3": survreg, survreg_robust, survreg_strata
       ----
@@ -3148,7 +3092,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `tobit` models.
-        i This class supports: classical, CR1. See ?table_regression_tobit.
+        i This class supports: classical, CR0, CR1. See ?table_regression_tobit.
       Received by 1:
         vcov = "HC3": tobit
       ----
@@ -3162,7 +3106,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `zeroinfl` models.
-        i This class supports: classical, CR1. See ?table_regression_counts.
+        i This class supports: classical, CR0, CR1. See ?table_regression_counts.
       Received by 1:
         vcov = "HC3": zeroinfl
       ----
@@ -3244,13 +3188,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `bam` models.
-        i This class supports: classical, CR1. See ?table_regression_gam.
+        i This class supports: classical, CR0, CR1. See ?table_regression_gam.
       Received by 1:
         vcov = "HC4": bam
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `betareg` models.
-        i This class supports: classical, CR1. See ?table_regression_betareg.
+        i This class supports: classical, CR0, CR1. See ?table_regression_betareg.
       Received by 1:
         vcov = "HC4": betareg
       ----
@@ -3318,13 +3262,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `gam` models.
-        i This class supports: classical, CR1. See ?table_regression_gam.
+        i This class supports: classical, CR0, CR1. See ?table_regression_gam.
       Received by 3:
         vcov = "HC4": gam, gam_logit, gam_nb
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `gam` models.
-        i This fit supports: classical. Its class also supports CR1 (classical only for an mgcv extended family other than nb). See ?table_regression_gam.
+        i This fit supports: classical. Its class also supports CR0, CR1 (classical only for an mgcv extended family other than nb). See ?table_regression_gam.
       Received by 1:
         vcov = "HC4": gam_betar
       ----
@@ -3356,7 +3300,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `hurdle` models.
-        i This class supports: classical, CR1. See ?table_regression_counts.
+        i This class supports: classical, CR0, CR1. See ?table_regression_counts.
       Received by 1:
         vcov = "HC4": hurdle
       ----
@@ -3433,7 +3377,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `mlogit` models.
         i sandwich::vcovHC() computes a result for mlogit but silently mis-scales the meat for its per-chooser score structure.
-        i Cluster-robust "CR1" with `cluster` is supported for this class.
+        i Cluster-robust "CR0" and "CR1" with `cluster` are supported for this class.
       Received by 1:
         vcov = "HC4": mlogit
       ----
@@ -3478,7 +3422,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `pvgam` models.
-        i The smooth terms of `vgam()` are penalized: the scores of the fit do not sum to 0 at its estimates. `mgcv::gam()` fits such smooths and has "CR1".
+        i The smooth terms of `vgam()` are penalized: the scores of the fit do not sum to 0 at its estimates. `mgcv::gam()` fits such smooths and has "CR0" and "CR1".
         i This class supports: classical.
       Received by 1:
         vcov = "HC4": pvgam
@@ -3512,7 +3456,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `survreg` models.
-        i This class supports: classical, CR1. See ?table_regression_survival.
+        i This class supports: classical, CR0, CR1. See ?table_regression_survival.
       Received by 3:
         vcov = "HC4": survreg, survreg_robust, survreg_strata
       ----
@@ -3539,7 +3483,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `tobit` models.
-        i This class supports: classical, CR1. See ?table_regression_tobit.
+        i This class supports: classical, CR0, CR1. See ?table_regression_tobit.
       Received by 1:
         vcov = "HC4": tobit
       ----
@@ -3553,7 +3497,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `zeroinfl` models.
-        i This class supports: classical, CR1. See ?table_regression_counts.
+        i This class supports: classical, CR0, CR1. See ?table_regression_counts.
       Received by 1:
         vcov = "HC4": zeroinfl
       ----
@@ -3635,13 +3579,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `bam` models.
-        i This class supports: classical, CR1. See ?table_regression_gam.
+        i This class supports: classical, CR0, CR1. See ?table_regression_gam.
       Received by 1:
         vcov = "HC5": bam
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `betareg` models.
-        i This class supports: classical, CR1. See ?table_regression_betareg.
+        i This class supports: classical, CR0, CR1. See ?table_regression_betareg.
       Received by 1:
         vcov = "HC5": betareg
       ----
@@ -3709,13 +3653,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `gam` models.
-        i This class supports: classical, CR1. See ?table_regression_gam.
+        i This class supports: classical, CR0, CR1. See ?table_regression_gam.
       Received by 3:
         vcov = "HC5": gam, gam_logit, gam_nb
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `gam` models.
-        i This fit supports: classical. Its class also supports CR1 (classical only for an mgcv extended family other than nb). See ?table_regression_gam.
+        i This fit supports: classical. Its class also supports CR0, CR1 (classical only for an mgcv extended family other than nb). See ?table_regression_gam.
       Received by 1:
         vcov = "HC5": gam_betar
       ----
@@ -3747,7 +3691,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `hurdle` models.
-        i This class supports: classical, CR1. See ?table_regression_counts.
+        i This class supports: classical, CR0, CR1. See ?table_regression_counts.
       Received by 1:
         vcov = "HC5": hurdle
       ----
@@ -3824,7 +3768,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `mlogit` models.
         i sandwich::vcovHC() computes a result for mlogit but silently mis-scales the meat for its per-chooser score structure.
-        i Cluster-robust "CR1" with `cluster` is supported for this class.
+        i Cluster-robust "CR0" and "CR1" with `cluster` are supported for this class.
       Received by 1:
         vcov = "HC5": mlogit
       ----
@@ -3869,7 +3813,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `pvgam` models.
-        i The smooth terms of `vgam()` are penalized: the scores of the fit do not sum to 0 at its estimates. `mgcv::gam()` fits such smooths and has "CR1".
+        i The smooth terms of `vgam()` are penalized: the scores of the fit do not sum to 0 at its estimates. `mgcv::gam()` fits such smooths and has "CR0" and "CR1".
         i This class supports: classical.
       Received by 1:
         vcov = "HC5": pvgam
@@ -3903,7 +3847,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `survreg` models.
-        i This class supports: classical, CR1. See ?table_regression_survival.
+        i This class supports: classical, CR0, CR1. See ?table_regression_survival.
       Received by 3:
         vcov = "HC5": survreg, survreg_robust, survreg_strata
       ----
@@ -3930,7 +3874,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `tobit` models.
-        i This class supports: classical, CR1. See ?table_regression_tobit.
+        i This class supports: classical, CR0, CR1. See ?table_regression_tobit.
       Received by 1:
         vcov = "HC5": tobit
       ----
@@ -3944,7 +3888,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `zeroinfl` models.
-        i This class supports: classical, CR1. See ?table_regression_counts.
+        i This class supports: classical, CR0, CR1. See ?table_regression_counts.
       Received by 1:
         vcov = "HC5": zeroinfl
       ----
@@ -4026,13 +3970,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `bam` models.
-        i This class supports: classical, CR1. See ?table_regression_gam.
+        i This class supports: classical, CR0, CR1. See ?table_regression_gam.
       Received by 1:
         vcov = "bootstrap": bam
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `betareg` models.
-        i This class supports: classical, CR1. See ?table_regression_betareg.
+        i This class supports: classical, CR0, CR1. See ?table_regression_betareg.
       Received by 1:
         vcov = "bootstrap": betareg
       ----
@@ -4100,13 +4044,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `gam` models.
-        i This class supports: classical, CR1. See ?table_regression_gam.
+        i This class supports: classical, CR0, CR1. See ?table_regression_gam.
       Received by 3:
         vcov = "bootstrap": gam, gam_logit, gam_nb
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `gam` models.
-        i This fit supports: classical. Its class also supports CR1 (classical only for an mgcv extended family other than nb). See ?table_regression_gam.
+        i This fit supports: classical. Its class also supports CR0, CR1 (classical only for an mgcv extended family other than nb). See ?table_regression_gam.
       Received by 1:
         vcov = "bootstrap": gam_betar
       ----
@@ -4138,13 +4082,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `hurdle` models.
-        i This class supports: classical, CR1. See ?table_regression_counts.
+        i This class supports: classical, CR0, CR1. See ?table_regression_counts.
       Received by 1:
         vcov = "bootstrap": hurdle
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `hurdle` models.
-        i This fit supports: classical. Its class also supports CR1 (classical only for a negative-binomial part). See ?table_regression_counts.
+        i This fit supports: classical. Its class also supports CR0, CR1 (classical only for a negative-binomial part). See ?table_regression_counts.
       Received by 1:
         vcov = "bootstrap": hurdle_negbin
       ----
@@ -4233,7 +4177,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `mlogit` models.
-        i This class supports: classical, CR1. See ?table_regression_multinomial.
+        i This class supports: classical, CR0, CR1. See ?table_regression_multinomial.
       Received by 1:
         vcov = "bootstrap": mlogit
       ----
@@ -4303,7 +4247,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `survreg` models.
-        i This class supports: classical, CR1. See ?table_regression_survival.
+        i This class supports: classical, CR0, CR1. See ?table_regression_survival.
       Received by 3:
         vcov = "bootstrap": survreg, survreg_robust, survreg_strata
       ----
@@ -4330,7 +4274,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `tobit` models.
-        i This class supports: classical, CR1. See ?table_regression_tobit.
+        i This class supports: classical, CR0, CR1. See ?table_regression_tobit.
       Received by 1:
         vcov = "bootstrap": tobit
       ----
@@ -4344,13 +4288,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `zeroinfl` models.
-        i This class supports: classical, CR1. See ?table_regression_counts.
+        i This class supports: classical, CR0, CR1. See ?table_regression_counts.
       Received by 1:
         vcov = "bootstrap": zeroinfl
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `zeroinfl` models.
-        i This fit supports: classical. Its class also supports CR1 (classical only for a negative-binomial part). See ?table_regression_counts.
+        i This fit supports: classical. Its class also supports CR0, CR1 (classical only for a negative-binomial part). See ?table_regression_counts.
       Received by 1:
         vcov = "bootstrap": zeroinfl_negbin
       ----
@@ -4417,13 +4361,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `bam` models.
-        i This class supports: classical, CR1. See ?table_regression_gam.
+        i This class supports: classical, CR0, CR1. See ?table_regression_gam.
       Received by 1:
         vcov = "iid": bam
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `betareg` models.
-        i This class supports: classical, CR1. See ?table_regression_betareg.
+        i This class supports: classical, CR0, CR1. See ?table_regression_betareg.
       Received by 1:
         vcov = "iid": betareg
       ----
@@ -4490,13 +4434,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `gam` models.
-        i This class supports: classical, CR1. See ?table_regression_gam.
+        i This class supports: classical, CR0, CR1. See ?table_regression_gam.
       Received by 3:
         vcov = "iid": gam, gam_logit, gam_nb
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `gam` models.
-        i This fit supports: classical. Its class also supports CR1 (classical only for an mgcv extended family other than nb). See ?table_regression_gam.
+        i This fit supports: classical. Its class also supports CR0, CR1 (classical only for an mgcv extended family other than nb). See ?table_regression_gam.
       Received by 1:
         vcov = "iid": gam_betar
       ----
@@ -4534,13 +4478,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `hurdle` models.
-        i This class supports: classical, CR1. See ?table_regression_counts.
+        i This class supports: classical, CR0, CR1. See ?table_regression_counts.
       Received by 1:
         vcov = "iid": hurdle
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `hurdle` models.
-        i This fit supports: classical. Its class also supports CR1 (classical only for a negative-binomial part). See ?table_regression_counts.
+        i This fit supports: classical. Its class also supports CR0, CR1 (classical only for a negative-binomial part). See ?table_regression_counts.
       Received by 1:
         vcov = "iid": hurdle_negbin
       ----
@@ -4632,7 +4576,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `mlogit` models.
-        i This class supports: classical, CR1. See ?table_regression_multinomial.
+        i This class supports: classical, CR0, CR1. See ?table_regression_multinomial.
       Received by 1:
         vcov = "iid": mlogit
       ----
@@ -4705,7 +4649,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `survreg` models.
-        i This class supports: classical, CR1. See ?table_regression_survival.
+        i This class supports: classical, CR0, CR1. See ?table_regression_survival.
       Received by 3:
         vcov = "iid": survreg, survreg_robust, survreg_strata
       ----
@@ -4732,7 +4676,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `tobit` models.
-        i This class supports: classical, CR1. See ?table_regression_tobit.
+        i This class supports: classical, CR0, CR1. See ?table_regression_tobit.
       Received by 1:
         vcov = "iid": tobit
       ----
@@ -4745,13 +4689,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `zeroinfl` models.
-        i This class supports: classical, CR1. See ?table_regression_counts.
+        i This class supports: classical, CR0, CR1. See ?table_regression_counts.
       Received by 1:
         vcov = "iid": zeroinfl
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `zeroinfl` models.
-        i This fit supports: classical. Its class also supports CR1 (classical only for a negative-binomial part). See ?table_regression_counts.
+        i This fit supports: classical. Its class also supports CR0, CR1 (classical only for a negative-binomial part). See ?table_regression_counts.
       Received by 1:
         vcov = "iid": zeroinfl_negbin
       ----
@@ -4813,13 +4757,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `bam` models.
-        i This class supports: classical, CR1. See ?table_regression_gam.
+        i This class supports: classical, CR0, CR1. See ?table_regression_gam.
       Received by 1:
         vcov = "jackknife": bam
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `betareg` models.
-        i This class supports: classical, CR1. See ?table_regression_betareg.
+        i This class supports: classical, CR0, CR1. See ?table_regression_betareg.
       Received by 1:
         vcov = "jackknife": betareg
       ----
@@ -4887,13 +4831,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `gam` models.
-        i This class supports: classical, CR1. See ?table_regression_gam.
+        i This class supports: classical, CR0, CR1. See ?table_regression_gam.
       Received by 3:
         vcov = "jackknife": gam, gam_logit, gam_nb
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `gam` models.
-        i This fit supports: classical. Its class also supports CR1 (classical only for an mgcv extended family other than nb). See ?table_regression_gam.
+        i This fit supports: classical. Its class also supports CR0, CR1 (classical only for an mgcv extended family other than nb). See ?table_regression_gam.
       Received by 1:
         vcov = "jackknife": gam_betar
       ----
@@ -4925,13 +4869,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `hurdle` models.
-        i This class supports: classical, CR1. See ?table_regression_counts.
+        i This class supports: classical, CR0, CR1. See ?table_regression_counts.
       Received by 1:
         vcov = "jackknife": hurdle
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `hurdle` models.
-        i This fit supports: classical. Its class also supports CR1 (classical only for a negative-binomial part). See ?table_regression_counts.
+        i This fit supports: classical. Its class also supports CR0, CR1 (classical only for a negative-binomial part). See ?table_regression_counts.
       Received by 1:
         vcov = "jackknife": hurdle_negbin
       ----
@@ -5020,7 +4964,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `mlogit` models.
-        i This class supports: classical, CR1. See ?table_regression_multinomial.
+        i This class supports: classical, CR0, CR1. See ?table_regression_multinomial.
       Received by 1:
         vcov = "jackknife": mlogit
       ----
@@ -5097,7 +5041,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `survreg` models.
-        i This class supports: classical, CR1. See ?table_regression_survival.
+        i This class supports: classical, CR0, CR1. See ?table_regression_survival.
       Received by 3:
         vcov = "jackknife": survreg, survreg_robust, survreg_strata
       ----
@@ -5124,7 +5068,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `tobit` models.
-        i This class supports: classical, CR1. See ?table_regression_tobit.
+        i This class supports: classical, CR0, CR1. See ?table_regression_tobit.
       Received by 1:
         vcov = "jackknife": tobit
       ----
@@ -5138,13 +5082,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `zeroinfl` models.
-        i This class supports: classical, CR1. See ?table_regression_counts.
+        i This class supports: classical, CR0, CR1. See ?table_regression_counts.
       Received by 1:
         vcov = "jackknife": zeroinfl
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `zeroinfl` models.
-        i This fit supports: classical. Its class also supports CR1 (classical only for a negative-binomial part). See ?table_regression_counts.
+        i This fit supports: classical. Its class also supports CR0, CR1 (classical only for a negative-binomial part). See ?table_regression_counts.
       Received by 1:
         vcov = "jackknife": zeroinfl_negbin
       ----
@@ -5214,14 +5158,14 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "kenward-roger"` is not available for `bam` models.
         i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
-        i This class supports: classical, CR1. See ?table_regression_gam.
+        i This class supports: classical, CR0, CR1. See ?table_regression_gam.
       Received by 1:
         vcov = "kenward-roger": bam
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "kenward-roger"` is not available for `betareg` models.
         i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
-        i This class supports: classical, CR1. See ?table_regression_betareg.
+        i This class supports: classical, CR0, CR1. See ?table_regression_betareg.
       Received by 1:
         vcov = "kenward-roger": betareg
       ----
@@ -5299,14 +5243,14 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "kenward-roger"` is not available for `gam` models.
         i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
-        i This class supports: classical, CR1. See ?table_regression_gam.
+        i This class supports: classical, CR0, CR1. See ?table_regression_gam.
       Received by 3:
         vcov = "kenward-roger": gam, gam_logit, gam_nb
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "kenward-roger"` is not available for `gam` models.
         i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
-        i This fit supports: classical. Its class also supports CR1 (classical only for an mgcv extended family other than nb). See ?table_regression_gam.
+        i This fit supports: classical. Its class also supports CR0, CR1 (classical only for an mgcv extended family other than nb). See ?table_regression_gam.
       Received by 1:
         vcov = "kenward-roger": gam_betar
       ----
@@ -5349,14 +5293,14 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "kenward-roger"` is not available for `hurdle` models.
         i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
-        i This class supports: classical, CR1. See ?table_regression_counts.
+        i This class supports: classical, CR0, CR1. See ?table_regression_counts.
       Received by 1:
         vcov = "kenward-roger": hurdle
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "kenward-roger"` is not available for `hurdle` models.
         i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
-        i This fit supports: classical. Its class also supports CR1 (classical only for a negative-binomial part). See ?table_regression_counts.
+        i This fit supports: classical. Its class also supports CR0, CR1 (classical only for a negative-binomial part). See ?table_regression_counts.
       Received by 1:
         vcov = "kenward-roger": hurdle_negbin
       ----
@@ -5447,7 +5391,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "kenward-roger"` is not available for `mlogit` models.
         i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
-        i This class supports: classical, CR1. See ?table_regression_multinomial.
+        i This class supports: classical, CR0, CR1. See ?table_regression_multinomial.
       Received by 1:
         vcov = "kenward-roger": mlogit
       ----
@@ -5537,7 +5481,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "kenward-roger"` is not available for `survreg` models.
         i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
-        i This class supports: classical, CR1. See ?table_regression_survival.
+        i This class supports: classical, CR0, CR1. See ?table_regression_survival.
       Received by 3:
         vcov = "kenward-roger": survreg, survreg_robust, survreg_strata
       ----
@@ -5565,7 +5509,7 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "kenward-roger"` is not available for `tobit` models.
         i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
-        i This class supports: classical, CR1. See ?table_regression_tobit.
+        i This class supports: classical, CR0, CR1. See ?table_regression_tobit.
       Received by 1:
         vcov = "kenward-roger": tobit
       ----
@@ -5579,14 +5523,14 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "kenward-roger"` is not available for `zeroinfl` models.
         i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
-        i This class supports: classical, CR1. See ?table_regression_counts.
+        i This class supports: classical, CR0, CR1. See ?table_regression_counts.
       Received by 1:
         vcov = "kenward-roger": zeroinfl
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "kenward-roger"` is not available for `zeroinfl` models.
         i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
-        i This fit supports: classical. Its class also supports CR1 (classical only for a negative-binomial part). See ?table_regression_counts.
+        i This fit supports: classical. Its class also supports CR0, CR1 (classical only for a negative-binomial part). See ?table_regression_counts.
       Received by 1:
         vcov = "kenward-roger": zeroinfl_negbin
       ----
@@ -5644,13 +5588,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `bam` models.
-        i This class supports: classical, CR1. See ?table_regression_gam.
+        i This class supports: classical, CR0, CR1. See ?table_regression_gam.
       Received by 1:
         vcov = "ker": bam
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `betareg` models.
-        i This class supports: classical, CR1. See ?table_regression_betareg.
+        i This class supports: classical, CR0, CR1. See ?table_regression_betareg.
       Received by 1:
         vcov = "ker": betareg
       ----
@@ -5717,13 +5661,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `gam` models.
-        i This class supports: classical, CR1. See ?table_regression_gam.
+        i This class supports: classical, CR0, CR1. See ?table_regression_gam.
       Received by 3:
         vcov = "ker": gam, gam_logit, gam_nb
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `gam` models.
-        i This fit supports: classical. Its class also supports CR1 (classical only for an mgcv extended family other than nb). See ?table_regression_gam.
+        i This fit supports: classical. Its class also supports CR0, CR1 (classical only for an mgcv extended family other than nb). See ?table_regression_gam.
       Received by 1:
         vcov = "ker": gam_betar
       ----
@@ -5761,13 +5705,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `hurdle` models.
-        i This class supports: classical, CR1. See ?table_regression_counts.
+        i This class supports: classical, CR0, CR1. See ?table_regression_counts.
       Received by 1:
         vcov = "ker": hurdle
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `hurdle` models.
-        i This fit supports: classical. Its class also supports CR1 (classical only for a negative-binomial part). See ?table_regression_counts.
+        i This fit supports: classical. Its class also supports CR0, CR1 (classical only for a negative-binomial part). See ?table_regression_counts.
       Received by 1:
         vcov = "ker": hurdle_negbin
       ----
@@ -5859,7 +5803,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `mlogit` models.
-        i This class supports: classical, CR1. See ?table_regression_multinomial.
+        i This class supports: classical, CR0, CR1. See ?table_regression_multinomial.
       Received by 1:
         vcov = "ker": mlogit
       ----
@@ -5932,7 +5876,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `survreg` models.
-        i This class supports: classical, CR1. See ?table_regression_survival.
+        i This class supports: classical, CR0, CR1. See ?table_regression_survival.
       Received by 3:
         vcov = "ker": survreg, survreg_robust, survreg_strata
       ----
@@ -5959,7 +5903,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `tobit` models.
-        i This class supports: classical, CR1. See ?table_regression_tobit.
+        i This class supports: classical, CR0, CR1. See ?table_regression_tobit.
       Received by 1:
         vcov = "ker": tobit
       ----
@@ -5972,13 +5916,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `zeroinfl` models.
-        i This class supports: classical, CR1. See ?table_regression_counts.
+        i This class supports: classical, CR0, CR1. See ?table_regression_counts.
       Received by 1:
         vcov = "ker": zeroinfl
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `zeroinfl` models.
-        i This fit supports: classical. Its class also supports CR1 (classical only for a negative-binomial part). See ?table_regression_counts.
+        i This fit supports: classical. Its class also supports CR0, CR1 (classical only for a negative-binomial part). See ?table_regression_counts.
       Received by 1:
         vcov = "ker": zeroinfl_negbin
       ----
@@ -6040,13 +5984,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `bam` models.
-        i This class supports: classical, CR1. See ?table_regression_gam.
+        i This class supports: classical, CR0, CR1. See ?table_regression_gam.
       Received by 1:
         vcov = "nid": bam
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `betareg` models.
-        i This class supports: classical, CR1. See ?table_regression_betareg.
+        i This class supports: classical, CR0, CR1. See ?table_regression_betareg.
       Received by 1:
         vcov = "nid": betareg
       ----
@@ -6113,13 +6057,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `gam` models.
-        i This class supports: classical, CR1. See ?table_regression_gam.
+        i This class supports: classical, CR0, CR1. See ?table_regression_gam.
       Received by 3:
         vcov = "nid": gam, gam_logit, gam_nb
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `gam` models.
-        i This fit supports: classical. Its class also supports CR1 (classical only for an mgcv extended family other than nb). See ?table_regression_gam.
+        i This fit supports: classical. Its class also supports CR0, CR1 (classical only for an mgcv extended family other than nb). See ?table_regression_gam.
       Received by 1:
         vcov = "nid": gam_betar
       ----
@@ -6157,13 +6101,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `hurdle` models.
-        i This class supports: classical, CR1. See ?table_regression_counts.
+        i This class supports: classical, CR0, CR1. See ?table_regression_counts.
       Received by 1:
         vcov = "nid": hurdle
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `hurdle` models.
-        i This fit supports: classical. Its class also supports CR1 (classical only for a negative-binomial part). See ?table_regression_counts.
+        i This fit supports: classical. Its class also supports CR0, CR1 (classical only for a negative-binomial part). See ?table_regression_counts.
       Received by 1:
         vcov = "nid": hurdle_negbin
       ----
@@ -6255,7 +6199,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `mlogit` models.
-        i This class supports: classical, CR1. See ?table_regression_multinomial.
+        i This class supports: classical, CR0, CR1. See ?table_regression_multinomial.
       Received by 1:
         vcov = "nid": mlogit
       ----
@@ -6328,7 +6272,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `survreg` models.
-        i This class supports: classical, CR1. See ?table_regression_survival.
+        i This class supports: classical, CR0, CR1. See ?table_regression_survival.
       Received by 3:
         vcov = "nid": survreg, survreg_robust, survreg_strata
       ----
@@ -6355,7 +6299,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `tobit` models.
-        i This class supports: classical, CR1. See ?table_regression_tobit.
+        i This class supports: classical, CR0, CR1. See ?table_regression_tobit.
       Received by 1:
         vcov = "nid": tobit
       ----
@@ -6368,13 +6312,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `zeroinfl` models.
-        i This class supports: classical, CR1. See ?table_regression_counts.
+        i This class supports: classical, CR0, CR1. See ?table_regression_counts.
       Received by 1:
         vcov = "nid": zeroinfl
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `zeroinfl` models.
-        i This fit supports: classical. Its class also supports CR1 (classical only for a negative-binomial part). See ?table_regression_counts.
+        i This fit supports: classical. Its class also supports CR0, CR1 (classical only for a negative-binomial part). See ?table_regression_counts.
       Received by 1:
         vcov = "nid": zeroinfl_negbin
       ----
@@ -6436,13 +6380,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `bam` models.
-        i This class supports: classical, CR1. See ?table_regression_gam.
+        i This class supports: classical, CR0, CR1. See ?table_regression_gam.
       Received by 1:
         vcov = "rank": bam
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `betareg` models.
-        i This class supports: classical, CR1. See ?table_regression_betareg.
+        i This class supports: classical, CR0, CR1. See ?table_regression_betareg.
       Received by 1:
         vcov = "rank": betareg
       ----
@@ -6509,13 +6453,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `gam` models.
-        i This class supports: classical, CR1. See ?table_regression_gam.
+        i This class supports: classical, CR0, CR1. See ?table_regression_gam.
       Received by 3:
         vcov = "rank": gam, gam_logit, gam_nb
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `gam` models.
-        i This fit supports: classical. Its class also supports CR1 (classical only for an mgcv extended family other than nb). See ?table_regression_gam.
+        i This fit supports: classical. Its class also supports CR0, CR1 (classical only for an mgcv extended family other than nb). See ?table_regression_gam.
       Received by 1:
         vcov = "rank": gam_betar
       ----
@@ -6553,13 +6497,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `hurdle` models.
-        i This class supports: classical, CR1. See ?table_regression_counts.
+        i This class supports: classical, CR0, CR1. See ?table_regression_counts.
       Received by 1:
         vcov = "rank": hurdle
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `hurdle` models.
-        i This fit supports: classical. Its class also supports CR1 (classical only for a negative-binomial part). See ?table_regression_counts.
+        i This fit supports: classical. Its class also supports CR0, CR1 (classical only for a negative-binomial part). See ?table_regression_counts.
       Received by 1:
         vcov = "rank": hurdle_negbin
       ----
@@ -6651,7 +6595,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `mlogit` models.
-        i This class supports: classical, CR1. See ?table_regression_multinomial.
+        i This class supports: classical, CR0, CR1. See ?table_regression_multinomial.
       Received by 1:
         vcov = "rank": mlogit
       ----
@@ -6724,7 +6668,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `survreg` models.
-        i This class supports: classical, CR1. See ?table_regression_survival.
+        i This class supports: classical, CR0, CR1. See ?table_regression_survival.
       Received by 3:
         vcov = "rank": survreg, survreg_robust, survreg_strata
       ----
@@ -6751,7 +6695,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `tobit` models.
-        i This class supports: classical, CR1. See ?table_regression_tobit.
+        i This class supports: classical, CR0, CR1. See ?table_regression_tobit.
       Received by 1:
         vcov = "rank": tobit
       ----
@@ -6764,13 +6708,13 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `zeroinfl` models.
-        i This class supports: classical, CR1. See ?table_regression_counts.
+        i This class supports: classical, CR0, CR1. See ?table_regression_counts.
       Received by 1:
         vcov = "rank": zeroinfl
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `zeroinfl` models.
-        i This fit supports: classical. Its class also supports CR1 (classical only for a negative-binomial part). See ?table_regression_counts.
+        i This fit supports: classical. Its class also supports CR0, CR1 (classical only for a negative-binomial part). See ?table_regression_counts.
       Received by 1:
         vcov = "rank": zeroinfl_negbin
       ----
@@ -7110,13 +7054,13 @@
       ----
       error: spicy_invalid_input, spicy_error
         Unknown `vcov` type(s): "HC9".
-        i Valid types for `bam`: "classical", "CR1".
+        i Valid types for `bam`: "classical", "CR0", "CR1".
       Received by 1:
         vcov = "HC9": bam
       ----
       error: spicy_invalid_input, spicy_error
         Unknown `vcov` type(s): "HC9".
-        i Valid types for `betareg`: "classical", "CR1".
+        i Valid types for `betareg`: "classical", "CR0", "CR1".
       Received by 1:
         vcov = "HC9": betareg
       ----
@@ -7182,13 +7126,13 @@
       ----
       error: spicy_invalid_input, spicy_error
         Unknown `vcov` type(s): "HC9".
-        i Valid types for `gam`: "classical", "CR1".
+        i Valid types for `gam`: "classical", "CR0", "CR1".
       Received by 3:
         vcov = "HC9": gam, gam_logit, gam_nb
       ----
       error: spicy_invalid_input, spicy_error
         Unknown `vcov` type(s): "HC9".
-        i Valid types for `gam`: "classical". Its class also supports CR1 (classical only for an mgcv extended family other than nb).
+        i Valid types for `gam`: "classical". Its class also supports CR0, CR1 (classical only for an mgcv extended family other than nb).
       Received by 1:
         vcov = "HC9": gam_betar
       ----
@@ -7238,13 +7182,13 @@
       ----
       error: spicy_invalid_input, spicy_error
         Unknown `vcov` type(s): "HC9".
-        i Valid types for `hurdle`: "classical", "CR1".
+        i Valid types for `hurdle`: "classical", "CR0", "CR1".
       Received by 1:
         vcov = "HC9": hurdle
       ----
       error: spicy_invalid_input, spicy_error
         Unknown `vcov` type(s): "HC9".
-        i Valid types for `hurdle`: "classical". Its class also supports CR1 (classical only for a negative-binomial part).
+        i Valid types for `hurdle`: "classical". Its class also supports CR0, CR1 (classical only for a negative-binomial part).
       Received by 1:
         vcov = "HC9": hurdle_negbin
       ----
@@ -7334,7 +7278,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Unknown `vcov` type(s): "HC9".
-        i Valid types for `mlogit`: "classical", "CR1".
+        i Valid types for `mlogit`: "classical", "CR0", "CR1".
       Received by 1:
         vcov = "HC9": mlogit
       ----
@@ -7436,7 +7380,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Unknown `vcov` type(s): "HC9".
-        i Valid types for `survreg`: "classical", "CR1".
+        i Valid types for `survreg`: "classical", "CR0", "CR1".
       Received by 3:
         vcov = "HC9": survreg, survreg_robust, survreg_strata
       ----
@@ -7460,7 +7404,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Unknown `vcov` type(s): "HC9".
-        i Valid types for `tobit`: "classical", "CR1".
+        i Valid types for `tobit`: "classical", "CR0", "CR1".
       Received by 1:
         vcov = "HC9": tobit
       ----
@@ -7473,13 +7417,13 @@
       ----
       error: spicy_invalid_input, spicy_error
         Unknown `vcov` type(s): "HC9".
-        i Valid types for `zeroinfl`: "classical", "CR1".
+        i Valid types for `zeroinfl`: "classical", "CR0", "CR1".
       Received by 1:
         vcov = "HC9": zeroinfl
       ----
       error: spicy_invalid_input, spicy_error
         Unknown `vcov` type(s): "HC9".
-        i Valid types for `zeroinfl`: "classical". Its class also supports CR1 (classical only for a negative-binomial part).
+        i Valid types for `zeroinfl`: "classical". Its class also supports CR0, CR1 (classical only for a negative-binomial part).
       Received by 1:
         vcov = "HC9": zeroinfl_negbin
       ----
@@ -7504,12 +7448,14 @@
       warning: spicy_ignored_arg, spicy_warning
         Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.
         i Set `vcov` to `"CR0"` or `"CR1"` to use the cluster vector for cluster-robust SE.
-      Received by 20:
-        cluster with vcov = "classical": clm, clm_nominal, clm_scale, glmmTMB,
-            glmmTMB_beta, glmmTMB_disp, glmmTMB_hurdle, glmmTMB_nbinom1,
-            glmmTMB_nbinom2, glmmTMB_zi, mblogit, multinom, plm_iv, polr, vglm,
-            vglm_betabinomial, vglm_multinomial, vglm_negbinomial, vglm_ordinal,
-            vglm_tobit
+      Received by 32:
+        cluster with vcov = "classical": bam, betareg, clm, clm_nominal,
+            clm_scale, gam, gam_logit, gam_nb, glmmTMB, glmmTMB_beta,
+            glmmTMB_disp, glmmTMB_hurdle, glmmTMB_nbinom1, glmmTMB_nbinom2,
+            glmmTMB_zi, hurdle, mblogit, mlogit, multinom, plm_iv, polr, survreg,
+            survreg_robust, survreg_strata, tobit, vglm, vglm_betabinomial,
+            vglm_multinomial, vglm_negbinomial, vglm_ordinal, vglm_tobit,
+            zeroinfl
       ----
       warning: spicy_ignored_arg, spicy_warning
         Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.
@@ -7526,14 +7472,6 @@
             glm_logit, glm_poisson, glm_probit, glm_quasi, ivreg, ivreg_AER, lm,
             lm_weighted, lme, lmer, lmer_ml, plm_pooling, plm_random,
             plm_twoways, plm_within
-      ----
-      warning: spicy_ignored_arg, spicy_warning
-        Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.
-        i Set `vcov` to `"CR1"` to use the cluster vector for cluster-robust SE.
-      Received by 12:
-        cluster with vcov = "classical": bam, betareg, gam, gam_logit, gam_nb,
-            hurdle, mlogit, survreg, survreg_robust, survreg_strata, tobit,
-            zeroinfl
       ----
       warning: spicy_ignored_arg, spicy_warning
         Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.
@@ -7557,6 +7495,12 @@
       ----
       warning: spicy_ignored_arg, spicy_warning
         Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.
+        i This fit has no cluster-robust `vcov`. Its class supports CR0, CR1 (classical only for an mgcv extended family other than nb).
+      Received by 1:
+        cluster with vcov = "classical": gam_betar
+      ----
+      warning: spicy_ignored_arg, spicy_warning
+        Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.
         i This fit has no cluster-robust `vcov`. Its class supports CR0, CR1, CR2, CR3 (classical only with contrasts other than the session's).
       Received by 1:
         cluster with vcov = "classical": lme_contrasts
@@ -7569,13 +7513,7 @@
       ----
       warning: spicy_ignored_arg, spicy_warning
         Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.
-        i This fit has no cluster-robust `vcov`. Its class supports CR1 (classical only for an mgcv extended family other than nb).
-      Received by 1:
-        cluster with vcov = "classical": gam_betar
-      ----
-      warning: spicy_ignored_arg, spicy_warning
-        Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.
-        i This negative-binomial fit has no cluster-robust `vcov`: fit it with glmmTMB to use `vcov = "CR1"` with the cluster vector.
+        i This negative-binomial fit has no cluster-robust `vcov`: fit it with glmmTMB to use `vcov = "CR0"` or `"CR1"` with the cluster vector.
       Received by 2:
         cluster with vcov = "classical": hurdle_negbin, zeroinfl_negbin
       ----

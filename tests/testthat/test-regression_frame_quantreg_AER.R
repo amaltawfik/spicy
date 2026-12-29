@@ -302,7 +302,8 @@ test_that("tobit: censoring boundaries surfaced (defaults: 0 / Inf)", {
 
 # ---- 4. Oracle: parameters::model_parameters() --------------------------
 
-test_that("tobit takes CR1 as its survreg twin does (oracle sandwich::vcovCL)", {
+test_that("tobit takes CR0 and CR1 as its survreg twin does (oracle sandwich::vcovCL)", {
+  skip_on_cran()
   skip_if_not_installed("AER")
   skip_if_not_installed("survival")
   data(Affairs, package = "AER", envir = environment())
@@ -335,9 +336,28 @@ test_that("tobit takes CR1 as its survreg twin does (oracle sandwich::vcovCL)", 
   k <- length(coef(t2))
   expect_equal(b$estimate, unname(coef(s2)), tolerance = 1e-12)
   expect_equal(b$std_error, sqrt(diag(v_s))[seq_len(k)], tolerance = 1e-10)
-  expect_s3_class(
-    table_regression(t2, vcov = "CR1", cluster = ~g),
-    "spicy_regression_table"
+  # CR0: the same rows and AME without the factor, tested on z.
+  rows <- function(v) {
+    out <- table_regression(
+      t2,
+      vcov = v,
+      cluster = ~g,
+      show_columns = c("b", "se", "ame", "ame_se"),
+      output = "long"
+    )
+    out[!is.na(out$std.error), ]
+  }
+  r0 <- rows("CR0")
+  r1 <- rows("CR1")
+  at <- r0$estimate_type == "B"
+  expect_equal(r0$std.error[at], sqrt(diag(v_0))[seq_len(k)], tolerance = 1e-10)
+  expect_identical(sum(r0$estimate_type == "ame"), 4L)
+  expect_equal(r0$std.error, r1$std.error * sqrt(39 / 40), tolerance = 1e-10)
+  expect_true(all(r0$df == Inf))
+  expect_match(
+    attr(table_regression(t2, vcov = "CR0", cluster = ~g), "note"),
+    "cluster-robust (CR0), clusters by g",
+    fixed = TRUE
   )
   # nested = TRUE under CR1: the Wald chi-square of the added block on
   # the robust matrix, as for survreg (65.99119 on this draw).
@@ -369,6 +389,7 @@ test_that("tobit takes CR1 as its survreg twin does (oracle sandwich::vcovCL)", 
 
 test_that("CR1 of a tobit counts its strata and its weights", {
   skip_on_cran()
+  skip_if_not_installed("survival")
   skip_if_not_installed("AER")
   skip_if_not_installed("numDeriv")
   d <- withr::with_seed(2L, {

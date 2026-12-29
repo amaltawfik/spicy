@@ -6,15 +6,62 @@
 #                                 Thresholds block, from the same
 #                                 full-model matrix)
 #   * betareg                 -> sandwich::vcovCL (mean component; phi in extras)
-#   * mlogit                  -> sandwich::vcovCL (CR1); HC* refused (vcovHC
+#   * mlogit                  -> sandwich::vcovCL; HC* refused (vcovHC
 #                                 mis-scales the per-choice-situation meat)
 #   * svyglm (survey)         -> classical only (design-native variance)
 # Each is cross-validated against its oracle to ~machine precision. vcovCL()
-# computes one estimator for these classes, CR1: CR0, CR2, CR3, HC* and the
-# lm/glm resamplers are refused.
+# computes the plain cluster sandwich for these classes, CR0 and CR1: CR2,
+# CR3, HC* and the lm/glm resamplers are refused.
 
 b_rows <- function(fr) {
   fr$coefs[fr$coefs$estimate_type == "B" & !(fr$coefs$is_ref %in% TRUE), ]
+}
+
+# One data set for the CR0 tests, 25 clusters.
+cr0_data <- function(n = 300L) {
+  withr::with_seed(4L, {
+    d <- data.frame(
+      x = stats::rnorm(n),
+      z = stats::rnorm(n),
+      f = factor(sample(c("a", "b", "c"), n, TRUE)),
+      o = stats::runif(n, -0.5, 0.5),
+      w = sample(1:3, n, TRUE),
+      id = sample(25L, n, TRUE)
+    )
+    u <- stats::rnorm(25L, sd = 0.7)[d$id]
+    mu <- stats::plogis(0.5 * d$x + u)
+    d$p <- pmin(pmax(stats::rbeta(n, 6 * mu, 6 * (1 - mu)), 1e-3), 1 - 1e-3)
+    d$cnt <- stats::rpois(n, exp(0.6 + 0.3 * d$x + u)) *
+      stats::rbinom(n, 1L, 0.7)
+    d$g <- d$x + sin(d$z) + u + stats::rnorm(n)
+    d$time <- stats::rweibull(n, 1.4, exp(1 + 0.3 * d$x + u))
+    d$ev <- stats::rbinom(n, 1L, 0.8)
+    d$m <- factor(ifelse(
+      stats::runif(n) < stats::plogis(d$x + u),
+      "A",
+      sample(c("B", "C"), n, TRUE)
+    ))
+    d
+  })
+}
+
+# CR0 against `D M D`, D the variance of the fit and M from the scores of the
+# log-likelihood `ll` by observation, differentiated numerically and summed
+# by cluster; CR1 = G / (G - 1) CR0. Every cell.
+expect_cr0_hand <- function(fit, ll, theta, cluster) {
+  expect_equal(sum(ll(theta)), as.numeric(logLik(fit)), tolerance = 1e-8)
+  u <- rowsum(numDeriv::jacobian(ll, theta), cluster)
+  D <- unname(as.matrix(stats::vcov(fit)))
+  ref <- D %*% crossprod(u) %*% D
+  V <- unname(compute_model_vcov(fit, "CR0", cluster))
+  scale <- sqrt(outer(diag(ref), diag(ref)))
+  expect_lt(max(abs(V - ref) / scale), 1e-3)
+  G <- length(unique(cluster))
+  expect_equal(
+    unname(compute_model_vcov(fit, "CR1", cluster)),
+    V * G / (G - 1),
+    tolerance = 1e-12
+  )
 }
 
 ## ---- gam ------------------------------------------------------------------
@@ -41,7 +88,7 @@ test_that("gam CR1 matches sandwich::vcovCL of the same glm (Wald z)", {
   expect_identical(fr$info$vcov_label, "cluster-robust (CR1), clusters by g")
 })
 
-test_that("gam's one cluster sandwich carries the small-sample factor of CR1", {
+test_that("the CR0 and CR1 of a gam are those of the same linear fit", {
   skip_if_not_installed("mgcv")
   skip_if_not_installed("sandwich")
   skip_if_not_installed("clubSandwich")
@@ -57,13 +104,12 @@ test_that("gam's one cluster sandwich carries the small-sample factor of CR1", {
   }
   m_gam <- mgcv::gam(y ~ x1, data = d)
   m_lm <- stats::lm(y ~ x1, data = d)
-  # CR1 is the one estimator: the other tokens are refused, not mapped.
-  for (v in c("CR0", "CR2", "CR3")) {
+  # The other tokens are refused, not mapped.
+  for (v in c("CR2", "CR3")) {
     expect_error(se(m_gam, v), class = "spicy_unsupported_vcov")
   }
-  # It is the CR1 of the same linear fit, G / (G - 1) included
-  # (sandwich::vcovCL(), type HC0 with its cluster adjustment), not the
-  # CR0, which leaves the factor out.
+  # CR1 has G / (G - 1), CR0 leaves the factor out.
+  expect_equal(se(m_gam, "CR0"), se(m_lm, "CR0"), tolerance = 1e-8)
   expect_equal(se(m_gam, "CR1"), se(m_lm, "CR1"), tolerance = 1e-8)
   n_g <- nlevels(d$g)
   expect_equal(
@@ -249,6 +295,22 @@ test_that("betareg CR1 matches sandwich::vcovCL on the mean block", {
   expect_identical(fr$info$vcov_label, "cluster-robust (CR1), clusters by g")
 })
 
+test_that("CR0 of a betareg is the sandwich of its scores by cluster", {
+  skip_on_cran()
+  skip_if_not_installed("betareg")
+  skip_if_not_installed("numDeriv")
+  d <- cr0_data()
+  fit <- betareg::betareg(p ~ x + f + offset(o) | z, data = d, weights = w)
+  X <- stats::model.matrix(~ x + f, d)
+  Z <- stats::model.matrix(~z, d)
+  ll <- function(t) {
+    mu <- stats::plogis(drop(X %*% t[1:4]) + d$o)
+    phi <- exp(drop(Z %*% t[5:6]))
+    d$w * stats::dbeta(d$p, mu * phi, (1 - mu) * phi, log = TRUE)
+  }
+  expect_cr0_hand(fit, ll, unname(stats::coef(fit)), d$id)
+})
+
 ## ---- mlogit ---------------------------------------------------------------
 
 test_that("mlogit CR1 (vcovCL) matches its oracle; HC* is refused", {
@@ -289,6 +351,8 @@ test_that("mlogit CR1 (vcovCL) matches its oracle; HC* is refused", {
   # orchestrator gate refuse rather than report wrong numbers.
   expect_error(
     as_regression_frame(m, vcov = "HC3"),
+    "`vcov = \"CR0\"` or `\"CR1\"`",
+    fixed = TRUE,
     class = "spicy_unsupported_vcov"
   )
   expect_error(
@@ -297,7 +361,28 @@ test_that("mlogit CR1 (vcovCL) matches its oracle; HC* is refused", {
   )
   err <- tryCatch(table_regression(m, vcov = "HC0"), error = function(e) e)
   expect_s3_class(err, "spicy_unsupported_vcov")
-  expect_match(conditionMessage(err), "CR1", fixed = TRUE)
+  expect_match(
+    conditionMessage(err),
+    "Cluster-robust \"CR0\" and \"CR1\" with `cluster` are supported",
+    fixed = TRUE
+  )
+})
+
+test_that("CR0 of an mlogit is the sandwich of its scores by cluster", {
+  skip_on_cran()
+  skip_if_not_installed("mlogit")
+  skip_if_not_installed("numDeriv")
+  d <- cr0_data()
+  long <- mlogit::dfidx(d, shape = "wide", choice = "m")
+  fit <- mlogit::mlogit(m ~ 0 | x + f, data = long)
+  X <- stats::model.matrix(~ x + f, d)
+  y <- as.integer(d$m)
+  # mlogit orders its coefficients by predictor, then alternative.
+  ll <- function(t) {
+    eta <- cbind(0, X %*% matrix(t, 4L, 2L, byrow = TRUE))
+    eta[cbind(seq_along(y), y)] - log(rowSums(exp(eta)))
+  }
+  expect_cr0_hand(fit, ll, unname(stats::coef(fit)), d$id)
 })
 
 test_that("mlogit n counts choice situations, not long-format rows", {
@@ -452,7 +537,7 @@ test_that("zeroinfl and hurdle accept a formula cluster outside the formula", {
 
 ## ---- zeroinfl / hurdle: negative-binomial fits ------------------------------
 
-test_that("negative-binomial pscl fits refuse the sandwich; the others keep CR1", {
+test_that("negative-binomial pscl fits refuse the sandwich; the others keep CR0 and CR1", {
   skip_if_not_installed("pscl")
   skip_if_not_installed("sandwich")
   skip_if_not_installed("numDeriv")
@@ -483,7 +568,7 @@ test_that("negative-binomial pscl fits refuse the sandwich; the others keep CR1"
     zero_only <- identical(nm, "hurdle_zero")
     hint <- if (zero_only) "zero.dist = \"binomial\"" else "glmmTMB"
     expect_identical(spicy:::.robust_vcov_support(m), "classical", info = nm)
-    for (v in c("CR1", "HC3")) {
+    for (v in c("CR0", "CR1", "HC3")) {
       err <- expect_error(
         table_regression(m, vcov = v, cluster = ~lab),
         class = "spicy_unsupported_vcov"
@@ -512,38 +597,37 @@ test_that("negative-binomial pscl fits refuse the sandwich; the others keep CR1"
       class = "spicy_unsupported_vcov"
     )
     # A cluster without a cluster-robust vcov: the hint does not send the
-    # user to the refused CR1.
+    # user to a refused token.
     w <- expect_warning(
       table_regression(m, cluster = ~lab),
       class = "spicy_ignored_arg"
     )
     expect_match(conditionMessage(w), hint, fixed = TRUE)
   }
-  # The suggested refit, a binomial zero hurdle, keeps CR1: vcovCL's
-  # cluster sandwich with G/(G-1).
+  # The suggested refit, a binomial zero hurdle, keeps CR0 and CR1: vcovCL's
+  # cluster sandwich, without and with G/(G-1).
   refit <- stats::update(negbin$hurdle_zero, zero.dist = "binomial")
-  expect_equal(
-    unname(spicy:::compute_model_vcov(refit, type = "CR1", cluster = d$lab)),
-    unname(sandwich::vcovCL(
-      refit,
-      cluster = d$lab,
-      type = "HC0",
-      cadjust = TRUE
-    )),
-    tolerance = 1e-12
-  )
+  for (v in c("CR0", "CR1")) {
+    expect_equal(
+      unname(spicy:::compute_model_vcov(refit, type = v, cluster = d$lab)),
+      unname(sandwich::vcovCL(
+        refit,
+        cluster = d$lab,
+        type = "HC0",
+        cadjust = v == "CR1"
+      )),
+      tolerance = 1e-12
+    )
+  }
 
-  # Poisson and geometric parts have no theta and keep CR1, which is the
-  # full sandwich: the fit's bread around the cluster sums of scores taken
-  # by numerical differentiation of a hand-written log-likelihood.
+  # Poisson and geometric parts have no theta and keep CR0 and CR1.
   X <- stats::model.matrix(~ fem + ment, d)
   Z <- stats::model.matrix(~ment, d)
-  G <- nlevels(d$lab)
   for (dist in c("poisson", "geometric")) {
     m <- pscl::zeroinfl(art ~ fem + ment | ment, data = d, dist = dist)
     expect_identical(
       spicy:::.robust_vcov_support(m),
-      c("classical", "CR1"),
+      c("classical", "CR0", "CR1"),
       info = dist
     )
     loglik_i <- function(p) {
@@ -562,22 +646,43 @@ test_that("negative-binomial pscl fits refuse the sandwich; the others keep CR1"
         log(1 - pz) + f(d$art, log = TRUE)
       )
     }
-    S <- rowsum(numDeriv::jacobian(loglik_i, stats::coef(m)), d$lab)
-    B <- stats::vcov(m)
-    expect_equal(
-      unname(spicy:::compute_model_vcov(m, type = "CR1", cluster = d$lab)),
-      unname(B %*% crossprod(S) %*% B) * G / (G - 1),
-      tolerance = 1e-8,
-      info = dist
-    )
+    expect_cr0_hand(m, loglik_i, unname(stats::coef(m)), d$lab)
   }
+  # The probability of a zero under each part of a hurdle, by its mean.
+  p0 <- list(
+    poisson = function(mu) exp(-mu),
+    geometric = function(mu) 1 / (1 + mu),
+    binomial = function(mu) 1 / (1 + mu)
+  )
   for (dist in c("poisson", "geometric")) {
-    m <- pscl::hurdle(art ~ fem + ment | ment, data = d, dist = dist)
-    expect_identical(
-      spicy:::.robust_vcov_support(m),
-      c("classical", "CR1"),
-      info = dist
-    )
+    for (zero in names(p0)) {
+      m <- pscl::hurdle(
+        art ~ fem + ment | ment,
+        data = d,
+        dist = dist,
+        zero.dist = zero
+      )
+      expect_identical(
+        spicy:::.robust_vcov_support(m),
+        c("classical", "CR0", "CR1"),
+        info = paste(dist, zero)
+      )
+      loglik_i <- function(p) {
+        mu <- exp(drop(X %*% p[seq_len(ncol(X))]))
+        none <- p0[[zero]](exp(drop(Z %*% p[ncol(X) + seq_len(ncol(Z))])))
+        f <- if (dist == "poisson") {
+          stats::dpois(d$art, mu, log = TRUE)
+        } else {
+          stats::dnbinom(d$art, size = 1, mu = mu, log = TRUE)
+        }
+        ifelse(
+          d$art == 0,
+          log(none),
+          log1p(-none) + f - log1p(-p0[[dist]](mu))
+        )
+      }
+      expect_cr0_hand(m, loglik_i, unname(stats::coef(m)), d$lab)
+    }
   }
 })
 
@@ -636,9 +741,156 @@ test_that("a hurdle negbin in both parts is told glmmTMB's zero hurdle is binomi
   expect_false(grepl(note, conditionMessage(w), fixed = TRUE))
 })
 
+## ---- CR0 wherever CR1 is served -------------------------------------------
+
+test_that("a table under CR0 is that of CR1 without G / (G - 1)", {
+  skip_on_cran()
+  skip_if_not_installed("mgcv")
+  skip_if_not_installed("betareg")
+  skip_if_not_installed("pscl")
+  skip_if_not_installed("mlogit")
+  skip_if_not_installed("sandwich")
+  skip_if_not_installed("survival")
+  skip_if_not_installed("marginaleffects")
+  d <- cr0_data()
+  long <- mlogit::dfidx(d, shape = "wide", choice = "m")
+  Surv <- survival::Surv
+  # A smaller and a larger model; the last six have a robust AME.
+  pairs <- list(
+    mlogit = list(
+      mlogit::mlogit(m ~ 0 | x, data = long),
+      mlogit::mlogit(m ~ 0 | x + f, data = long)
+    ),
+    survreg = list(
+      survival::survreg(Surv(time, ev) ~ x, d),
+      survival::survreg(Surv(time, ev) ~ x + f, d)
+    ),
+    gam = list(
+      mgcv::gam(g ~ x + s(z), data = d),
+      mgcv::gam(g ~ x + f + s(z), data = d)
+    ),
+    bam = list(
+      mgcv::bam(cnt ~ x + s(z), stats::poisson(), d),
+      mgcv::bam(cnt ~ x + f + s(z), stats::poisson(), d)
+    ),
+    betareg = list(
+      betareg::betareg(p ~ x | z, data = d),
+      betareg::betareg(p ~ x + f | z, data = d)
+    ),
+    zeroinfl = list(
+      pscl::zeroinfl(cnt ~ x | z, d),
+      pscl::zeroinfl(cnt ~ x + f | z, d)
+    ),
+    hurdle = list(
+      pscl::hurdle(cnt ~ x | z, d),
+      pscl::hurdle(cnt ~ x + f | z, d)
+    )
+  )
+  shrink <- 24 / 25
+  # mgcv gives a formula the global environment, where `d` is not.
+  for (nm in c("gam", "bam")) {
+    pairs[[nm]] <- lapply(pairs[[nm]], marginaleffects::set_modeldata, d)
+  }
+  for (nm in names(pairs)) {
+    fit <- pairs[[nm]][[2L]]
+    has_ame <- nm != "mlogit"
+    tab <- function(v, ...) table_regression(..., vcov = v, cluster = d$id)
+    long_of <- function(v) {
+      tab(
+        v,
+        fit,
+        show_columns = c("b", "se", if (has_ame) c("ame", "ame_se")),
+        output = "long"
+      )
+    }
+    a <- long_of("CR0")
+    b <- long_of("CR1")
+    expect_identical(a$term, b$term)
+    expect_equal(a$estimate, b$estimate, tolerance = 1e-12)
+    on <- !is.na(a$std.error)
+    expect_gte(sum(on & a$estimate_type == "B"), 4L)
+    if (has_ame) {
+      expect_gte(sum(on & a$estimate_type == "ame"), 3L)
+    }
+    # Every standard error, and the tests on z.
+    expect_lt(
+      max(abs(a$std.error[on] / b$std.error[on] / sqrt(shrink) - 1)),
+      1e-10
+    )
+    expect_true(all(a$df[on] == Inf))
+    note <- attr(tab("CR0", fit), "note")
+    expect_match(note, "cluster-robust (CR0)", fixed = TRUE)
+    expect_no_match(note, "Satterthwaite", fixed = TRUE)
+    # The change test: the Wald chi-square is G / (G - 1) times larger.
+    change <- function(v) {
+      out <- tab(v, pairs[[nm]], nested = TRUE, output = "data.frame")
+      at <- out$variable == "wald_chi2_change"
+      expect_identical(sum(at), 1L)
+      as.numeric(out[at, grep("Model 2.*B$", names(out))])
+    }
+    expect_equal(change("CR0") * shrink, change("CR1"), tolerance = 1e-10)
+  }
+})
+
+test_that("CR2, CR3 and CR1S are refused with the reason of the class", {
+  skip_on_cran()
+  skip_if_not_installed("AER")
+  skip_if_not_installed("mgcv")
+  skip_if_not_installed("betareg")
+  skip_if_not_installed("pscl")
+  skip_if_not_installed("mlogit")
+  skip_if_not_installed("survival")
+  d <- cr0_data()
+  long <- mlogit::dfidx(d, shape = "wide", choice = "m")
+  fits <- list(
+    survreg = survival::survreg(survival::Surv(time, ev) ~ x, d),
+    tobit = AER::tobit(pmax(g, 0) ~ x, data = d),
+    gam = mgcv::gam(g ~ x + s(z), data = d),
+    betareg = betareg::betareg(p ~ x, data = d),
+    mlogit = mlogit::mlogit(m ~ 0 | x, data = long),
+    zeroinfl = pscl::zeroinfl(cnt ~ x | 1, d),
+    hurdle = pscl::hurdle(cnt ~ x | 1, d)
+  )
+  several <- "not defined for a model with several linear predictors"
+  leverage <- c(
+    survreg = "not defined for a censored response",
+    tobit = "not defined for a censored response",
+    betareg = several,
+    mlogit = several,
+    zeroinfl = several,
+    hurdle = several
+  )
+  for (nm in names(fits)) {
+    for (v in c("CR2", "CR3", "CR1S")) {
+      why <- if (nm == "gam") {
+        "defined for a fit without a penalty"
+      } else if (v == "CR1S") {
+        "is the scaling of a linear regression"
+      } else {
+        leverage[[nm]]
+      }
+      # The public gate and the computation.
+      calls <- list(
+        function() table_regression(fits[[nm]], vcov = v, cluster = d$id),
+        function() compute_model_vcov(fits[[nm]], v, d$id)
+      )
+      for (f in calls) {
+        err <- expect_error(f(), class = "spicy_unsupported_vcov")
+        expect_match(conditionMessage(err), why, fixed = TRUE)
+        expect_match(
+          conditionMessage(err),
+          "This class supports: classical, CR0, CR1.",
+          fixed = TRUE
+        )
+      }
+    }
+  }
+})
+
 ## ---- vcovCL classes: a single cluster ---------------------------------------
 
 test_that("vcovCL classes refuse a single cluster with a classed error", {
+  skip_if_not_installed("survival")
   skip_if_not_installed("pscl")
   skip_if_not_installed("MASS")
   skip_if_not_installed("betareg")
@@ -680,6 +932,19 @@ test_that("vcovCL classes refuse a single cluster with a classed error", {
         class = "spicy_invalid_input",
         regexp = "at least two clusters",
         info = paste(nm, cn)
+      )
+    }
+  }
+  # CR0 has no G - 1, and one cluster gives it a null matrix: refused too.
+  # A survreg does not go by vcovCL().
+  fits$survreg <- survival::survreg(survival::Surv(ment + 1) ~ fem, d)
+  for (nm in names(fits)) {
+    for (v in c("CR0", "CR1")) {
+      expect_error(
+        spicy:::compute_model_vcov(fits[[nm]], v, clusters$one_used),
+        class = "spicy_invalid_input",
+        regexp = "at least two clusters",
+        info = paste(nm, v)
       )
     }
   }
@@ -743,7 +1008,7 @@ test_that("vcovCL classes count only the clusters the fit uses", {
 # The classes not yet covered by a per-class refusal test: lme, polr,
 # clm, betareg, survreg. Each supports classical + CR* ONLY: HC* and the
 # lm/glm-refitting resamplers are refused up front. lme computes CR2
-# (clubSandwich); the vcovCL() classes compute CR1 alone and refuse CR2.
+# (clubSandwich); the vcovCL() classes compute CR0 and CR1 and refuse CR2.
 # glmmTMB takes only CR0 and CR1, from its own sandwich (no valid
 # clubSandwich backend), and svyglm is classical-only (design-native
 # variance): HC*, CR2 and the resamplers are refused for both.

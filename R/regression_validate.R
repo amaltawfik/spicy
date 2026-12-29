@@ -1926,7 +1926,7 @@ validate_vcov_arg <- function(vcov, models, call = rlang::caller_env()) {
               "score structure."
             ),
             "i" = paste0(
-              "Cluster-robust \"CR1\" with `cluster` is ",
+              "Cluster-robust \"CR0\" and \"CR1\" with `cluster` are ",
               "supported for this class."
             )
           ),
@@ -2414,18 +2414,19 @@ validate_cluster_lists <- function(
           "`summary(fit, vcov = ~cluster_var)`."
         )
       } else if (.pscl_is_negbin(models[[i]])) {
-        # Its one cluster token, CR1, is refused (R/vcov.R).
+        # Its cluster tokens, CR0 and CR1, are refused (R/vcov.R).
         if (.pscl_count_is_negbin(models[[i]])) {
           paste0(
             "This negative-binomial fit has no cluster-robust `vcov`: fit ",
-            "it with glmmTMB to use `vcov = \"CR1\"` with the cluster vector.",
+            "it with glmmTMB to use `vcov = \"CR0\"` or `\"CR1\"` with the ",
+            "cluster vector.",
             .pscl_glmmTMB_zero_note(models[[i]])
           )
         } else {
           paste0(
             "This negative-binomial zero hurdle has no cluster-robust ",
             "`vcov`: refit with `zero.dist = \"binomial\"` to use ",
-            "`vcov = \"CR1\"` with the cluster vector."
+            "`vcov = \"CR0\"` or `\"CR1\"` with the cluster vector."
           )
         }
       } else {

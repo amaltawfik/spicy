@@ -28,9 +28,9 @@
 .mgcv_rel <- function(a, b) max(abs(a - b)) / max(abs(b))
 
 .mgcv_hc_types <- c("HC0", "HC1", "HC2", "HC3", "HC4", "HC4m", "HC5")
-# vcovCL() computes one cluster estimator for a gam, CR1 (G/(G-1) times
-# CR0); the other CR tokens are refused.
-.mgcv_cr_types <- "CR1"
+# vcovCL() computes the plain cluster sandwich of a gam, CR0 and CR1 (G/(G-1)
+# times CR0); the other CR tokens are refused.
+.mgcv_cr_types <- c("CR0", "CR1")
 
 # Fits converge tighter than their defaults so that the gam / glm
 # agreement is not limited by the stopping rule.
@@ -60,8 +60,13 @@
       label = paste(label, t)
     )
   }
-  oracle_cl <- sandwich::vcovCL(p$glm, cluster = cluster)
   for (t in .mgcv_cr_types) {
+    oracle_cl <- sandwich::vcovCL(
+      p$glm,
+      cluster = cluster,
+      type = "HC0",
+      cadjust = t == "CR1"
+    )
     expect_lt(
       .mgcv_rel(
         spicy:::compute_model_vcov(p$gam, type = t, cluster = cluster),
@@ -73,7 +78,7 @@
   }
 }
 
-test_that("gam without smooth terms: every HC type and CR1 equal the glm sandwich", {
+test_that("gam without smooth terms: every HC type, CR0 and CR1 equal the glm sandwich", {
   skip_if_not_installed("mgcv")
   skip_if_not_installed("sandwich")
   d <- .mgcv_oracle_data()
@@ -109,7 +114,7 @@ test_that("gam prior weights: binomial trials and gaussian case weights", {
   .expect_mgcv_matches_glm(p, d$g, "gaussian weights")
 })
 
-test_that("bam without smooth terms: every HC type and CR1 equal the glm sandwich", {
+test_that("bam without smooth terms: every HC type, CR0 and CR1 equal the glm sandwich", {
   skip_if_not_installed("mgcv")
   skip_if_not_installed("sandwich")
   d <- .mgcv_oracle_data()
@@ -187,7 +192,7 @@ test_that("smooth term, canonical link, fixed dispersion: equal to sandwich on t
     for (t in .mgcv_cr_types) {
       expect_equal(
         spicy:::compute_model_vcov(m, type = t, cluster = d$g),
-        sandwich::vcovCL(m, cluster = d$g),
+        sandwich::vcovCL(m, cluster = d$g, cadjust = t == "CR1"),
         tolerance = 1e-10,
         label = paste(nm, t)
       )
@@ -237,20 +242,22 @@ test_that("extended families other than nb() are refused", {
   d$yp01 <- stats::plogis(0.3 * d$x1 + stats::rnorm(nrow(d), sd = 0.5))
   m <- mgcv::gam(yp01 ~ x1, family = mgcv::betar(), data = d)
   expect_error(
-    spicy:::compute_model_vcov(m, type = "CR1", cluster = d$g),
-    class = "spicy_unsupported_vcov"
-  )
-  expect_error(
     spicy:::compute_model_vcov(m, type = "HC1"),
     class = "spicy_unsupported_vcov"
   )
-  expect_error(
-    table_regression(m, vcov = "CR1", cluster = d$g, output = "data.frame"),
-    class = "spicy_unsupported_vcov"
-  )
+  for (t in .mgcv_cr_types) {
+    expect_error(
+      spicy:::compute_model_vcov(m, type = t, cluster = d$g),
+      class = "spicy_unsupported_vcov"
+    )
+    expect_error(
+      table_regression(m, vcov = t, cluster = d$g, output = "data.frame"),
+      class = "spicy_unsupported_vcov"
+    )
+  }
 })
 
-test_that("a gam takes CR1 alone, and the note names it", {
+test_that("a gam takes CR0 and CR1, and the note names them", {
   skip_if_not_installed("mgcv")
   skip_if_not_installed("sandwich")
   d <- .mgcv_oracle_data()
@@ -264,37 +271,44 @@ test_that("a gam takes CR1 alone, and the note names it", {
     cadjust = FALSE
   )
   expect_equal(
+    unname(spicy:::compute_model_vcov(m, type = "CR0", cluster = d$g)),
+    unname(raw),
+    tolerance = 1e-10
+  )
+  expect_equal(
     unname(spicy:::compute_model_vcov(m, type = "CR1", cluster = d$g)),
     unname(raw * G / (G - 1)),
     tolerance = 1e-10
   )
-  for (t in c("CR0", "CR2", "CR3")) {
+  for (t in c("CR2", "CR3", "CR1S")) {
     expect_error(
       spicy:::compute_model_vcov(m, type = t, cluster = d$g),
       class = "spicy_unsupported_vcov"
     )
     err <- expect_error(
       table_regression(m, vcov = t, cluster = d$g),
-      "This class supports: classical, CR1.",
+      "This class supports: classical, CR0, CR1.",
       fixed = TRUE,
       class = "spicy_unsupported_vcov"
     )
-    # The reason is what spicy computes, not sandwich's own gam route.
+    # The reason is the penalty, which the glm of the same model has not.
     expect_match(
       conditionMessage(err),
-      "spicy computes one cluster-robust estimator for mgcv fits",
+      "This small-sample correction is defined for a fit without a penalty.",
       fixed = TRUE
     )
     expect_no_match(conditionMessage(err), "vcovCL", fixed = TRUE)
   }
-  tbl <- table_regression(m, vcov = "CR1", cluster = d$g)
-  expect_match(attr(tbl, "note"), "(CR1)", fixed = TRUE)
-  expect_no_match(attr(tbl, "note"), "(CL)", fixed = TRUE)
-  # A cluster under the model-based vcov points to the token it takes.
+  for (t in .mgcv_cr_types) {
+    note <- attr(table_regression(m, vcov = t, cluster = d$g), "note")
+    expect_match(note, sprintf("(%s)", t), fixed = TRUE)
+    expect_no_match(note, "(CL)", fixed = TRUE)
+  }
+  # A cluster under the model-based vcov points to the tokens it takes.
   w <- expect_warning(
     table_regression(m, cluster = d$g),
     class = "spicy_ignored_arg"
   )
-  expect_match(conditionMessage(w), "CR1", fixed = TRUE)
+  expect_match(conditionMessage(w), "`\"CR0\"` or `\"CR1\"`", fixed = TRUE)
   expect_no_match(conditionMessage(w), "CR2", fixed = TRUE)
 })

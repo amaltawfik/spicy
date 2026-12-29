@@ -898,7 +898,7 @@ nested_wald_change <- function(fit_prev, fit_curr, frame, vcov, cluster, k) {
   q <- length(block)
   nm <- rownames(V)
   if (is.null(nm)) {
-    # Unnamed matrix (sandwich::vcovCL on survreg): its leading rows are
+    # Unnamed matrix (a survreg): its leading rows are
     # the coefficients, the extra rows the scale parameters -- the
     # position fallback compute_coef_inference() applies.
     nm <- c(names(cf_curr), rep("", nrow(V)))[seq_len(nrow(V))]

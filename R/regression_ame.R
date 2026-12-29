@@ -3964,6 +3964,13 @@ extract_ame_glm <- function(
       fit_ame <- .survreg_ame_fit(fit)
       vc <- .survreg_ame_vcov(fit_ame, vc)
     }
+    # The coefficients of a tobit fit are read without its scales, which a
+    # robust matrix ends with: avg_slopes() then refused the matrix, and the
+    # AME kept the standard errors of the model under a cluster-robust note.
+    if (inherits(fit, "tobit") && !is.null(vc)) {
+      b <- seq_along(fit$coefficients)
+      vc <- vc[b, b, drop = FALSE]
+    }
     if (
       inherits(fit, "gam") &&
         utils::packageVersion("marginaleffects") >= "1.0.0" &&

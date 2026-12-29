@@ -55,8 +55,8 @@ as_regression_frame.mlogit <- function(
         "i" = paste0(
           "`sandwich::vcovHC()` mis-scales the sandwich for ",
           "mlogit's per-choice-situation scores. Use a ",
-          "cluster-robust `vcov = \"CR1\"` with one cluster ",
-          "value per choice situation, or the model-based default."
+          "cluster-robust `vcov = \"CR0\"` or `\"CR1\"` with one ",
+          "cluster value per choice situation, or the model-based default."
         )
       ),
       class = "spicy_unsupported_vcov"
@@ -675,7 +675,7 @@ as_regression_frame.betareg <- function(
 # labeled `Precision` block of rows. NULL for a constant precision (`y ~ x`
 # or `y ~ x | 1`): its single phi stays the `phi` fit-statistic token.
 # Wald inference straight from summary(fit)$coefficients$precision; under
-# CR1 the SEs come from the "(phi)_" rows of the same whole-model
+# CR0 or CR1 the SEs come from the "(phi)_" rows of the same whole-model
 # sandwich::vcovCL matrix as the mean rows. Never exponentiated: the
 # block is on the scale of the precision link (log by default), the rule
 # of the glmmTMB Dispersion block.

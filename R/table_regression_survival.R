@@ -163,8 +163,8 @@
 #'
 #' @section Standard errors, degrees of freedom and intervals:
 #' `r spicy:::.sec_anchor("Standard errors, degrees of freedom and intervals")`
-#' The coefficients are tested by Wald z. A robust `vcov` is the one
-#' cluster estimator of each class:
+#' The coefficients are tested by Wald z. A robust `vcov` is the cluster
+#' sandwich of each class:
 #' \itemize{
 #'   \item `coxph`: `"CR0"`, the Lin-Wei grouped-dfbeta sandwich, the
 #'     variance of `coxph(cluster = )`.
@@ -176,17 +176,19 @@
 #'     the default `vcov` reports and the note names. Load rms for it:
 #'     `cph()` does not recognize `strat()` or `cluster()` written with a
 #'     prefix (`rms::strat()`), and a warning says so.
-#'   \item `survreg`: `"CR1"`, from [sandwich::vcovCL()]: the CR0 sandwich
-#'     scaled by \eqn{G/(G-1)}{G/(G-1)}, `G` the number of clusters.
+#'   \item `survreg`: `"CR0"`, the variance of
+#'     `survreg(cluster = , robust = TRUE)`, and `"CR1"`, which scales it
+#'     by \eqn{G/(G-1)}{G/(G-1)}, `G` the number of clusters.
 #' }
 #' The Lin-Wei and `robcov()` sandwiches have no small-sample factor,
-#' hence `"CR0"`; the other `CR*` tokens are refused rather than mapped.
+#' hence `"CR0"` alone; the other `CR*` tokens are refused rather than
+#' mapped.
 #' For a censored `coxph` fit, `cluster` has one entry per subject.
 #'
 #' Hierarchical comparison (`nested = TRUE`). Nested Cox fits, and nested
 #' `survreg` fits, are compared by likelihood-ratio test,
-#' `c("lrt_change", "p_change")`. Under `"CR0"` (`coxph`, `cph`) or
-#' `"CR1"` (`survreg`), and for `survreg(robust = TRUE)`, the change test
+#' `c("lrt_change", "p_change")`. Under `"CR0"` or, for `survreg`,
+#' `"CR1"`, and for `survreg(robust = TRUE)`, the change test
 #' is the Wald chi-square of the added coefficients on the robust matrix.
 #' A Cox model without a coefficient (`~ 1`, or `strata()` alone) can be
 #' the first model of the hierarchy: its column shows the fit statistics,

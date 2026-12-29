@@ -29,7 +29,7 @@
 #'     See `r spicy:::.sec_link("Fit statistics")`.}
 #'   \item{`nested`}{`r spicy:::.render_family_arg("Additive", "nested")`
 #'     The test is the likelihood-ratio test, or a Wald test under
-#'     `vcov = "CR1"`. The note says that the likelihood-ratio test is
+#'     a robust `vcov`. The note says that the likelihood-ratio test is
 #'     approximate, on the difference in effective degrees of freedom.}
 #'   \item{`keep`, `drop`}{The smooth terms are predictors and are not
 #'     exempt: they match by their mgcv label (`"s(age)"`, `"te(bmi,ped)"`),
@@ -77,11 +77,12 @@
 #' is estimated (gaussian, Gamma) and by z when it is fixed (binomial,
 #' Poisson).
 #'
-#' `"CR1"` is the one robust estimator. spicy forms the sandwich itself,
-#' from the GLM score and the penalized covariance of the fit, and lets
-#' [sandwich::vcovCL()] do only the clustering arithmetic: the sandwich
-#' methods for these fits are wrong for a free dispersion, a non-canonical
-#' link and a non-Gaussian `bam()`. The coefficients and the AME are then
+#' `"CR0"` is the cluster sandwich, and `"CR1"` scales it by
+#' \eqn{G/(G-1)}{G/(G-1)}, `G` the number of clusters. spicy forms the
+#' sandwich itself, from the GLM score and the penalized covariance of the
+#' fit, and lets [sandwich::vcovCL()] do only the clustering arithmetic: the
+#' sandwich methods for these fits are wrong for a free dispersion, a
+#' non-canonical link and a non-Gaussian `bam()`. The coefficients and the AME are then
 #' tested by z, and a nested hierarchy by the Wald chi-square of the added
 #' coefficients.
 #'
@@ -116,10 +117,10 @@
 #'
 #' @section What is refused, and why:
 #' \itemize{
-#'   \item `HC*`, and the `CR*` tokens other than `"CR1"`, rather than
-#'     mapped to it.
-#'   \item `"CR1"` for an extended family other than `nb()` (`betar`,
-#'     `ocat`, `scat`, `tw`, ...), which has another score.
+#'   \item `HC*`, and the `CR*` tokens other than `"CR0"` and `"CR1"`,
+#'     rather than mapped to them.
+#'   \item `"CR0"` and `"CR1"` for an extended family other than `nb()`
+#'     (`betar`, `ocat`, `scat`, `tw`, ...), which has another score.
 #'   \item A smooth term added under a robust `vcov` with `nested = TRUE`.
 #'     A Wald test on penalized spline coefficients is not a test of the
 #'     smooth term.

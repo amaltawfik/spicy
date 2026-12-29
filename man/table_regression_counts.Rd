@@ -53,7 +53,7 @@ governs the \verb{Scale effects} block of an \code{ordinal::clm()} fit
 The arguments shared with other classes take these values for count
 models:
 \describe{
-\item{\code{vcov}, \code{cluster}}{\code{"classical"}, \code{"CR1"}; \code{"classical"} only for a negative-binomial part.
+\item{\code{vcov}, \code{cluster}}{\code{"classical"}, \code{"CR0"}, \code{"CR1"}; \code{"classical"} only for a negative-binomial part.
 See
 \ifelse{html}{\out{<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>}}{\emph{Standard errors, degrees of freedom and intervals}}.}
 \item{\code{ci_method}}{\code{"wald"} only.}
@@ -78,7 +78,7 @@ The dispersion rows are described under
 \ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{Fit statistics}}.}
 \item{\code{nested}}{\code{TRUE} accepted.
 The test is the likelihood-ratio test, or a Wald test under
-\code{vcov = "CR1"}.}
+a robust \code{vcov}.}
 }
 
 The values for \code{glmmTMB} fits are on \link{table_regression_mixed}.
@@ -87,8 +87,8 @@ The values for \code{glmmTMB} fits are on \link{table_regression_mixed}.
 \section{Engines}{
 \tabular{llllll}{
    Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
-   \code{zeroinfl} \tab \code{pscl::zeroinfl()} \tab yes (combined response) \tab IRR (count) + OR (logit zero part) \tab Zero-inflation \tab classical, CR1 (classical only for a negative-binomial part) \cr
-   \code{hurdle} \tab \code{pscl::hurdle()} \tab yes (combined response) \tab IRR (count) + OR (logit zero part) \tab Zero hurdle \tab classical, CR1 (classical only for a negative-binomial part) \cr
+   \code{zeroinfl} \tab \code{pscl::zeroinfl()} \tab yes (combined response) \tab IRR (count) + OR (logit zero part) \tab Zero-inflation \tab classical, CR0, CR1 (classical only for a negative-binomial part) \cr
+   \code{hurdle} \tab \code{pscl::hurdle()} \tab yes (combined response) \tab IRR (count) + OR (logit zero part) \tab Zero hurdle \tab classical, CR0, CR1 (classical only for a negative-binomial part) \cr
 }
 
 
@@ -142,10 +142,10 @@ since the combined effect includes them.
 \if{html}{\out{<a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>}}
 The coefficients of both components are tested by Wald z.
 
-\code{"CR1"} for Poisson and geometric \code{pscl} fits comes from
-\code{\link[sandwich:vcovCL]{sandwich::vcovCL()}}, which covers both components at once: the CR0
-sandwich scaled by \eqn{G/(G-1)}{G/(G-1)}, \code{G} the number of clusters,
-the one cluster estimator of these classes. A negative-binomial
+\code{"CR0"} for Poisson and geometric \code{pscl} fits is the cluster sandwich of
+\code{\link[sandwich:vcovCL]{sandwich::vcovCL()}}, which covers both components at once. \code{"CR1"}
+scales it by \eqn{G/(G-1)}{G/(G-1)}, \code{G} the number of clusters. A
+negative-binomial
 \code{zeroinfl} or \code{hurdle} keeps its model-based standard errors: the
 sandwich of these fits leaves out the score of theta. When the count
 part is negative binomial, fit the model with \code{glmmTMB} instead (family
@@ -153,7 +153,7 @@ part is negative binomial, fit the model with \code{glmmTMB} instead (family
 sandwich includes it; glmmTMB's zero hurdle is binomial, as with
 \code{zero.dist = "binomial"}. A \code{hurdle} whose zero part alone is negative
 binomial (\code{zero.dist = "negbin"}) is refused too; refit it with the
-default \code{zero.dist = "binomial"}, which keeps \code{"CR1"}.
+default \code{zero.dist = "binomial"}, which keeps \code{"CR0"} and \code{"CR1"}.
 
 \code{"CR0"} and \code{"CR1"} for \code{glmmTMB} fits come from glmmTMB's own sandwich
 and cover the zero-inflation and dispersion blocks; see
@@ -180,8 +180,8 @@ machinery of \pkg{sandwich} fails on them.
 \item A robust \code{vcov} for a \code{pscl} fit with a negative-binomial part
 (see
 \ifelse{html}{\out{<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>}}{\emph{Standard errors, degrees of freedom and intervals}}).
-\item \code{"CR0"}, \code{"CR2"}, \code{"CR3"}, \code{"bootstrap"} and \code{"jackknife"} for
-the \code{pscl} fits: \code{"CR1"} is their one robust estimator.
+\item \code{"CR2"}, \code{"CR3"}, \code{"CR1S"}, \code{"bootstrap"} and \code{"jackknife"} for
+the \code{pscl} fits.
 \item \code{standardized}, for \code{zeroinfl} and \code{hurdle}.
 }
 }

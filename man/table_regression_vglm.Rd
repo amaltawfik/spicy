@@ -270,7 +270,8 @@ leverage; \code{"CR1S"}, the scaling of a linear regression; the bootstrap
 and the jackknife. \code{glm()} has them, \code{"CR1S"} aside, for the models of
 \code{poissonff()} and \code{binomialff()}.
 \item Every robust \code{vcov} of a \code{vgam()} fit with smooth terms: its
-scores are penalized and do not sum to 0. \code{mgcv::gam()} has \code{"CR1"}.
+scores are penalized and do not sum to 0. \code{mgcv::gam()} has \code{"CR0"}
+and \code{"CR1"}.
 \item The AME columns for some fits (see
 \ifelse{html}{\out{<a href="#sec-average-marginal-effects">Average marginal effects</a>}}{\emph{Average marginal effects}}).
 \item \code{standardized}, \code{"partial_f"}, \code{"partial_chi2"} and the variance

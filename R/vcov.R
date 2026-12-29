@@ -844,9 +844,9 @@ compute_model_vcov <- function(
     #   * ols / lrm / cph / Glm (rms) -> rms::robcov() native cluster sandwich
     #     (Huber-White; Lin-Wei for cph). Requires the fit's x = TRUE, y = TRUE.
     #     No small-sample factor: CR0.
-    #   * the .VCOVCL_CLASSES -> sandwich::vcovCL (clubSandwich has no usable
-    #     method for these classes): CR1, and CR0 for the
-    #     .SCORE_HC0_CLASSES. gam / bam reach it through the
+    #   * the .VCOVCL_CLASSES -> sandwich::vcovCL, or the same sandwich by
+    #     .weighted_cluster_vcov() (clubSandwich has no usable method for
+    #     these classes): CR0 and CR1. gam / bam reach vcovCL() through the
     #     wrapper of R/vcov_mgcv.R, which supplies the score and mgcv's
     #     penalized bread. Negative-binomial pscl fits are refused above.
     #   * lm / glm / lmer / lme -> clubSandwich bias-reduced CR*.
@@ -1736,14 +1736,14 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
 #     Poisson random-intercept check (2026-08-05).
 #   * coxph: the Lin-Wei sandwich, CR0. rms fits: rms::robcov(), CR0,
 #     which needs the fit's x = TRUE, y = TRUE.
-#   * survreg, tobit: CR1 from survival's scores. gam / bam, betareg, mlogit
-#     and the pscl fits: sandwich::vcovCL(), CR1. multinom: the same, with CR0. polr, clm and
-#     mblogit: CR0 and CR1 from scores formed here. These three and multinom
-#     have HC0 from the same scores. No other HC*: no hat values (pscl,
-#     multinom), or a meat vcovHC() mis-scales (mlogit: nobs() counts the
-#     long-format rows, deflating SEs by ~sqrt(J)). A clm whose
-#     link has an estimated parameter, and a negative-binomial pscl fit, have
-#     no complete estimating functions.
+#   * survreg, tobit: CR0 and CR1 from survival's scores. gam / bam, betareg,
+#     mlogit, multinom and the pscl fits: CR0 and CR1 by sandwich::vcovCL().
+#     polr, clm and mblogit: CR0 and CR1 from scores formed here. These three
+#     and multinom have HC0 from the same scores. No other HC*: no hat values
+#     (pscl, multinom), or a meat vcovHC() mis-scales (mlogit: nobs() counts
+#     the long-format rows, deflating SEs by ~sqrt(J)). A clm whose link has
+#     an estimated parameter, and a negative-binomial pscl fit, have no
+#     complete estimating functions.
 #   * svyglm, svyolr, svycoxph: the design-based variance is the robust
 #     one, and clustering belongs in svydesign(ids = ). clubSandwich has no
 #     vcovCR.svyglm, and vcovCR.glm would ignore the design.
@@ -1976,7 +1976,7 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
 # clustered by site, the CR1 SE of the zero-inflation `minedno` row was
 # 2.56, against 1.19 for the full sandwich (glmmTMB's, which scores
 # theta; 2026-11-04). Poisson and geometric fits have no theta and keep
-# CR1.
+# CR0 and CR1.
 .pscl_is_negbin <- function(fit) {
   if (inherits(fit, "zeroinfl")) {
     return(identical(fit$dist, "negbin"))
@@ -2000,7 +2000,7 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
 .pscl_negbin_refuse_vcov <- function(fit, type, call = rlang::caller_env()) {
   # A hurdle whose zero hurdle alone is negbin: glmmTMB has no such zero
   # part (its zero model is a logit), but the default binomial zero hurdle
-  # keeps CR1.
+  # keeps CR0 and CR1.
   zero_only <- !.pscl_count_is_negbin(fit)
   spicy_abort(
     c(
@@ -2023,7 +2023,7 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
       "i" = if (zero_only) {
         paste0(
           "Refit with `zero.dist = \"binomial\"` (the default), which keeps ",
-          "`vcov = \"CR1\"`."
+          "`vcov = \"CR0\"` and `\"CR1\"`."
         )
       } else {
         paste0(
@@ -2094,8 +2094,7 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
 #     coxph(cluster = )$var) and the rms fits (rms::robcov(): the bread
 #     times the cross-product of the cluster score sums times the bread)
 #     apply no small-sample factor: CR0;
-#   * the .SCORE_HC0_CLASSES: CR0 and CR1, its G/(G-1) scaling;
-#   * the other .VCOVCL_CLASSES: CR1.
+#   * the .VCOVCL_CLASSES: CR0 and CR1, its G/(G-1) scaling.
 # The other CR* tokens are refused rather than mapped onto one of these
 # (the published 0.13.0 accepted all four and computed it under each).
 # cph inherits "coxph": both give CR0.
@@ -2103,11 +2102,8 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
   if (inherits(fit, c("coxph", .RMS_CR_CLASSES))) {
     return("CR0")
   }
-  if (inherits(fit, .SCORE_HC0_CLASSES)) {
-    return(c("CR0", "CR1"))
-  }
   if (inherits(fit, .VCOVCL_CLASSES)) {
-    return("CR1")
+    return(c("CR0", "CR1"))
   }
   NULL
 }
@@ -2118,10 +2114,7 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
 # compute path; `call` is the function the user called, so the error
 # names it.
 .cluster_refuse_vcov <- function(fit, type, call = rlang::caller_env()) {
-  ml <- if (inherits(fit, .SCORE_HC0_CLASSES)) .ml_vcov_reason(type)
-  why <- if (!is.null(ml)) {
-    ml
-  } else if (inherits(fit, .RMS_CR_CLASSES)) {
+  why <- if (inherits(fit, .RMS_CR_CLASSES)) {
     paste0(
       "An rms fit has one cluster-robust estimator here: CR0, the sandwich ",
       "without a small-sample factor."
@@ -2132,19 +2125,19 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
       "estimator, with no small-sample factor: CR0."
     )
   } else if (inherits(fit, "gam")) {
-    # spicy forms the score and the bread itself (R/vcov_mgcv.R);
-    # sandwich::vcovCL() only does the clustering arithmetic. `bam`
-    # inherits "gam".
+    # `bam` inherits "gam".
     paste0(
-      "spicy computes one cluster-robust estimator for mgcv fits, from ",
-      "their GLM score and penalized covariance: CR1, the CR0 sandwich ",
-      "scaled by G/(G-1)."
+      "This small-sample correction is defined for a fit without a penalty. ",
+      "The sandwich of a GAM rests on its penalized covariance: CR0, and ",
+      "CR1, which scales it by G/(G-1)."
+    )
+  } else if (inherits(fit, "survreg") && type %in% c("CR2", "CR3")) {
+    paste0(
+      "This estimator corrects each residual by its leverage, which is not ",
+      "defined for a censored response."
     )
   } else {
-    paste0(
-      "This class has one cluster-robust estimator here: CR1, the CR0 ",
-      "sandwich scaled by G/(G-1)."
-    )
+    .ml_vcov_reason(type)
   }
   spicy_abort(
     c(

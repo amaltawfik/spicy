@@ -31,7 +31,7 @@
 #'     See `r spicy:::.sec_link("Fit statistics")`.}
 #'   \item{`nested`}{`r spicy:::.render_family_arg("Beta regression", "nested")`
 #'     The test is the likelihood-ratio test, or a Wald test under
-#'     `vcov = "CR1"`.}
+#'     a robust `vcov`.}
 #' }
 #'
 #' @section Engines:
@@ -57,9 +57,9 @@
 #'
 #' @section Standard errors, degrees of freedom and intervals:
 #' `r spicy:::.sec_anchor("Standard errors, degrees of freedom and intervals")`
-#' The coefficients are tested by Wald z. `"CR1"` comes from
-#' [sandwich::vcovCL()]: the CR0 sandwich scaled by
-#' \eqn{G/(G-1)}{G/(G-1)}, `G` the number of clusters. Under `"CR1"`, a
+#' The coefficients are tested by Wald z. `"CR0"` is the cluster sandwich of
+#' [sandwich::vcovCL()], and `"CR1"` scales it by
+#' \eqn{G/(G-1)}{G/(G-1)}, `G` the number of clusters. Under both, a
 #' nested hierarchy is tested by the Wald chi-square of the added
 #' coefficients on the robust matrix.
 #'
@@ -73,8 +73,8 @@
 #'
 #' @section What is refused, and why:
 #' \itemize{
-#'   \item `HC*`, and the `CR*` tokens other than `"CR1"`, rather than
-#'     mapped to it.
+#'   \item `HC*`, and the `CR*` tokens other than `"CR0"` and `"CR1"`,
+#'     rather than mapped to them.
 #'   \item `df = "residual"`, `"partial_f"`, `"partial_chi2"` and
 #'     `standardized`.
 #' }

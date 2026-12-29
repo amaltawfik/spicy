@@ -36,7 +36,7 @@ they take for beta regressions are listed below.
 
 \describe{
 \item{\code{show_components}}{\code{FALSE} omits the \code{Precision} block.}
-\item{\code{vcov}, \code{cluster}}{\code{"classical"}, \code{"CR1"}.
+\item{\code{vcov}, \code{cluster}}{\code{"classical"}, \code{"CR0"}, \code{"CR1"}.
 See
 \ifelse{html}{\out{<a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>}}{\emph{Standard errors, degrees of freedom and intervals}}.}
 \item{\code{ci_method}}{\code{"wald"} only.}
@@ -58,14 +58,14 @@ The other tokens are on \link{table_regression_tokens}.
 See \ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{Fit statistics}}.}
 \item{\code{nested}}{\code{TRUE} accepted.
 The test is the likelihood-ratio test, or a Wald test under
-\code{vcov = "CR1"}.}
+a robust \code{vcov}.}
 }
 }
 
 \section{Engines}{
 \tabular{llllll}{
    Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
-   \code{betareg} \tab \code{betareg::betareg()} \tab yes \tab OR (mean link) \tab Precision (y ~ x | z) \tab classical, CR1 \cr
+   \code{betareg} \tab \code{betareg::betareg()} \tab yes \tab OR (mean link) \tab Precision (y ~ x | z) \tab classical, CR0, CR1 \cr
 }
 
 
@@ -93,9 +93,9 @@ proportion.
 \section{Standard errors, degrees of freedom and intervals}{
 
 \if{html}{\out{<a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>}}
-The coefficients are tested by Wald z. \code{"CR1"} comes from
-\code{\link[sandwich:vcovCL]{sandwich::vcovCL()}}: the CR0 sandwich scaled by
-\eqn{G/(G-1)}{G/(G-1)}, \code{G} the number of clusters. Under \code{"CR1"}, a
+The coefficients are tested by Wald z. \code{"CR0"} is the cluster sandwich of
+\code{\link[sandwich:vcovCL]{sandwich::vcovCL()}}, and \code{"CR1"} scales it by
+\eqn{G/(G-1)}{G/(G-1)}, \code{G} the number of clusters. Under both, a
 nested hierarchy is tested by the Wald chi-square of the added
 coefficients on the robust matrix.
 }
@@ -113,8 +113,8 @@ given on request. See \link{table_regression_tokens}.
 \section{What is refused, and why}{
 
 \itemize{
-\item \verb{HC*}, and the \verb{CR*} tokens other than \code{"CR1"}, rather than
-mapped to it.
+\item \verb{HC*}, and the \verb{CR*} tokens other than \code{"CR0"} and \code{"CR1"},
+rather than mapped to them.
 \item \code{df = "residual"}, \code{"partial_f"}, \code{"partial_chi2"} and
 \code{standardized}.
 }

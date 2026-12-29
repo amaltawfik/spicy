@@ -76,7 +76,8 @@ as_regression_frame.polr <- function(
   failed <- isTRUE(attr(coefs, "profile_failed"))
   # The robust matrix, computed once when the term tests read it too.
   vc <- .partial_chi2_vcov(fit, vcov, cluster, show_columns)
-  # CR* -> sandwich::vcovCL cluster sandwich (Wald z); a no-op for the default.
+  # HC0, CR0, CR1 -> the sandwich of the scores (Wald z); a no-op for the
+  # default.
   coefs <- .apply_robust_vcov_to_coefs(
     coefs,
     fit,
@@ -114,7 +115,7 @@ as_regression_frame.polr <- function(
       cluster_name %||% NA_character_
     )
     # The Thresholds block follows the same estimator: its SE / z / p /
-    # CI come from the same full vcovCL matrix as the slopes, so the
+    # CI come from the same full robust matrix as the slopes, so the
     # footer's "cluster-robust" claim covers every rendered row.
     info$extras$thresholds <- .reweight_thresholds_robust(
       info$extras$thresholds,
@@ -158,9 +159,10 @@ as_regression_frame.clm <- function(
   }
   coefs <- .clm_coefs(fit, ci_level = ci_level, ci_method = eff_ci_method)
   failed <- isTRUE(attr(coefs, "profile_failed"))
-  # CR* -> sandwich::vcovCL cluster sandwich (Wald z); a no-op for the default.
+  # HC0, CR0, CR1 -> the sandwich of the scores (Wald z); a no-op for the
+  # default.
   # coef(clm) orders thresholds before slopes; only the slope rows live in
-  # coefs, and `match` selects their (offset) positions in the full vcovCL.
+  # coefs, and `match` selects their (offset) positions in the full matrix.
   # The non-proportional rows show the opposite of the cut-point shifts
   # (.ordinal_nonprop_rows()).
   coefs <- .apply_robust_vcov_to_coefs(
@@ -727,7 +729,7 @@ as_regression_frame.clmm <- function(
 # with Wald-z inference. The threshold variances live in vcov(fit)
 # under names matching fit$zeta.
 # Under a cluster-robust vcov the slope rows are reweighted from the
-# sandwich::vcovCL matrix; the (k - 1) cut-point rows must follow --
+# robust matrix; the (k - 1) cut-point rows must follow --
 # the SAME full-model matrix carries their rows/columns (polr: zeta
 # after the slopes; clm: alpha before them), and leaving them on the
 # classical vcov would print model-based SEs under a footer declaring

@@ -341,7 +341,7 @@ test_that("a screen whose predictor has missing values keeps its clusters under 
   }
 })
 
-test_that("polr, multinom, betareg, zeroinfl and hurdle take CR1 by D M D on the rows of positive weight", {
+test_that("polr, multinom, betareg, zeroinfl and hurdle take CR0 and CR1 by D M D on the rows of positive weight", {
   skip_on_cran()
   skip_if_not_installed("sandwich")
   skip_if_not_installed("betareg")
@@ -375,27 +375,18 @@ test_that("polr, multinom, betareg, zeroinfl and hurdle take CR1 by D M D on the
   for (nm in names(pairs)) {
     f0 <- pairs[[nm]](d)
     f1 <- pairs[[nm]](dd)
-    ref <- zw_long(f1, vcov = "CR1", cluster = dd$id)
-    expect_equal(
-      zw_long(f0, vcov = "CR1", cluster = ~id),
-      ref,
-      tolerance = 1e-8
-    )
-    expect_equal(
-      zw_long(f0, vcov = "CR1", cluster = d$id),
-      ref,
-      tolerance = 1e-8
-    )
-    expect_equal(
-      zw_long(f0, vcov = "CR1", cluster = dd$id),
-      ref,
-      tolerance = 1e-8
-    )
-    expect_equal(
-      zw_long(f0, vcov = "CR1", cluster = d$id_extra),
-      ref,
-      tolerance = 1e-8
-    )
+    for (v in c("CR0", "CR1")) {
+      ref <- zw_long(f1, vcov = v, cluster = dd$id)
+      # The rows of zero weight in the clusters, out of them, or in more.
+      cl <- list(~id, d$id, dd$id, d$id_extra)
+      for (i in seq_along(cl)) {
+        expect_equal(
+          zw_long(f0, vcov = v, cluster = cl[[i]]),
+          ref,
+          tolerance = 1e-8
+        )
+      }
+    }
   }
   # The value computed apart: sandwich::vcovCL() on the rows of positive
   # weight repeated w times, each copy in the cluster of its row. vcovCL()

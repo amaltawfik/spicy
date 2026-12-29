@@ -377,9 +377,9 @@ newdata = ..., type = "prob")`, or `marginaleffects::predictions()` with
 Students cluster in labs, cohorts, mentor groups. `vcov = "CR1"` covers
 **both components with one estimator**, `sandwich::vcovCL()` on the
 full score matrix, so the count and zero rows shift together. It is
-the one cluster estimator `vcovCL()` computes here, the CR0 sandwich
-scaled by G/(G − 1) for G clusters, so `"CR0"`, `"CR2"` and `"CR3"`
-are refused:
+the sandwich of `"CR0"` scaled by G/(G − 1) for G clusters. `"CR2"` and
+`"CR3"` correct each residual by its leverage, which is not defined for a
+model with several linear predictors, and they are refused:
 
 ```{r cr, eval = have_sandwich, message = FALSE}
 set.seed(1)
@@ -414,7 +414,7 @@ count part is negative binomial, the glmmTMB fit (family `nbinom2`
 with `ziformula`, or `truncated_nbinom2` for a hurdle) has a sandwich
 that includes θ, with `vcov = "CR0"` or `"CR1"`. Its zero hurdle is
 binomial, as with `zero.dist = "binomial"`. A hurdle whose zero part
-alone is negative binomial keeps `"CR1"` with the default
+alone is negative binomial keeps `"CR0"` and `"CR1"` with the default
 `zero.dist = "binomial"`.
 
 ## Mixed counts: `glmmTMB`

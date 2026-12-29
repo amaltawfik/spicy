@@ -757,8 +757,8 @@ table_regression(
 ```
 
 For education the AME repeats the coefficient, and for experience it
-takes the squared term into account. `vcov = "CR1"` with a `cluster`
-is the one robust estimator of a tobit fit.
+takes the squared term into account. The robust estimators of a tobit
+fit are `vcov = "CR0"` and `"CR1"`, with a `cluster`.
 
 ## Quantile regression
 

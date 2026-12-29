@@ -39,11 +39,11 @@ vc_refused <- list(
     why = "clubSandwich rebuilds the design with the session contrasts"
   ),
   zeroinfl_negbin = list(
-    vcov = "CR1",
+    vcov = c("CR0", "CR1"),
     why = "the sandwich of pscl leaves out the score of theta"
   ),
   hurdle_negbin = list(
-    vcov = "CR1",
+    vcov = c("CR0", "CR1"),
     why = "the sandwich of pscl leaves out the score of theta"
   ),
   cph = list(
@@ -71,7 +71,7 @@ vc_refused <- list(
     why = "rms::robcov() needs a fit with x = TRUE, y = TRUE"
   ),
   gam_betar = list(
-    vcov = "CR1",
+    vcov = c("CR0", "CR1"),
     why = "the sandwich of an mgcv fit covers the glm families and nb() only"
   )
 )

@@ -94,11 +94,12 @@ test_that("survreg CR* matches sandwich::vcovCL", {
   expect_identical(fr$info$vcov_label, "cluster-robust (CR1), clusters by inst")
 })
 
-# survival's own robust variance, times G / (G - 1), and a sandwich whose
-# scores and information are the derivatives of the log-likelihood by
+# Against survival's own robust variance, which is CR0, and against a sandwich
+# whose scores and information are the derivatives of the log-likelihood by
 # subject written here.
-test_that("CR1 of a survreg counts its strata, its weights and its own robust variance", {
+test_that("CR0 and CR1 of a survreg count its strata, its weights and its own robust variance", {
   skip_on_cran()
+  skip_if_not_installed("survival")
   skip_if_not_installed("numDeriv")
   d <- stats::na.omit(survival::lung[, c(
     "time",
@@ -178,6 +179,8 @@ test_that("CR1 of a survreg counts its strata, its weights and its own robust va
     hand <- D %*% crossprod(J) %*% D * G / (G - 1)
     V <- compute_model_vcov(fit, "CR1", d$inst)
     expect_equal(unname(V), own$var * G / (G - 1), tolerance = 1e-8, label = nm)
+    V0 <- compute_model_vcov(fit, "CR0", d$inst)
+    expect_equal(unname(V0), own$var, tolerance = 1e-8, label = nm)
     # A numerical derivative: 1e-9 apart on Windows.
     expect_lt(max(abs(sqrt(diag(V) / diag(hand)) - 1)), 1e-3, label = nm)
     # A fit with a robust variance of its own gives the same matrix.
@@ -198,6 +201,7 @@ test_that("CR1 of a survreg counts its strata, its weights and its own robust va
 # Doubling every weight doubles the scores and halves the model variance.
 test_that("CR1 of a survreg does not depend on the scale of its weights", {
   skip_on_cran()
+  skip_if_not_installed("survival")
   d <- stats::na.omit(survival::lung[, c(
     "time",
     "status",
@@ -229,6 +233,7 @@ test_that("CR1 of a survreg does not depend on the scale of its weights", {
 
 test_that("CR1 of a survreg fitted with na.exclude is that of na.omit", {
   skip_on_cran()
+  skip_if_not_installed("survival")
   fit <- function(na) {
     survival::survreg(
       survival::Surv(time, status) ~ age + ph.karno,
@@ -245,6 +250,112 @@ test_that("CR1 of a survreg fitted with na.exclude is that of na.omit", {
     compute_model_vcov(omitted, "CR1", id),
     tolerance = 1e-12
   )
+  # In the table, the clusters of a formula follow the rows of the fit.
+  se <- function(fit) {
+    out <- table_regression(fit, vcov = "CR0", cluster = ~sex, output = "long")
+    out$std.error[out$estimate_type == "B"]
+  }
+  expect_true(all(is.finite(se(excluded))))
+  expect_equal(se(excluded), se(omitted), tolerance = 1e-12)
+})
+
+test_that("CR0 of a survreg follows its subset and its cluster() term", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  d <- stats::na.omit(survival::lung[, c("time", "status", "age", "inst")])
+  Surv <- survival::Surv
+  cluster <- survival::cluster
+  se <- function(fit) {
+    out <- table_regression(fit, vcov = "CR0", cluster = ~inst, output = "long")
+    out$std.error[out$estimate_type == "B"]
+  }
+  own <- function(data) {
+    fit <- survival::survreg(
+      Surv(time, status) ~ age,
+      data,
+      cluster = inst,
+      robust = TRUE
+    )
+    sqrt(diag(fit$var))[1:2]
+  }
+  old <- d[d$age > 60, ]
+  expect_lt(nrow(old), nrow(d))
+  subset_fit <- survival::survreg(
+    Surv(time, status) ~ age,
+    d,
+    subset = age > 60
+  )
+  expect_equal(se(subset_fit), own(old), tolerance = 1e-8)
+  term_fit <- survival::survreg(Surv(time, status) ~ age + cluster(inst), d)
+  expect_equal(se(term_fit), own(d), tolerance = 1e-8)
+})
+
+# The derivative of the AME with respect to the scales of the strata is 0:
+# the median of a log-normal is exp(lp), and a tobit AME is on the linear
+# predictor.
+test_that("the AME of a survreg and of a tobit with strata() take the robust matrix", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  skip_if_not_installed("AER")
+  skip_if_not_installed("marginaleffects")
+  d <- stats::na.omit(survival::lung[, c(
+    "time",
+    "status",
+    "age",
+    "ph.karno",
+    "sex",
+    "inst"
+  )])
+  d$sexf <- factor(d$sex)
+  Surv <- survival::Surv
+  strata <- survival::strata
+  fits <- list(
+    survreg = survival::survreg(
+      Surv(time, status) ~ age + ph.karno + strata(sexf),
+      d,
+      dist = "lognormal"
+    ),
+    tobit = AER::tobit(
+      time ~ age + ph.karno + strata(sexf),
+      right = 700,
+      data = d
+    )
+  )
+  X <- stats::model.matrix(~ age + ph.karno, d)
+  for (nm in names(fits)) {
+    fit <- fits[[nm]]
+    b <- stats::coef(fit)
+    # d AME / d b, one row per predictor.
+    J <- if (nm == "survreg") {
+      mu <- exp(drop(X %*% b))
+      rbind(
+        age = b[[2L]] * colMeans(mu * X),
+        ph.karno = b[[3L]] * colMeans(mu * X)
+      ) +
+        mean(mu) * diag(3L)[2:3, ]
+    } else {
+      diag(3L)[2:3, ]
+    }
+    for (v in c("CR0", "CR1")) {
+      V <- compute_model_vcov(fit, v, d$inst)
+      expect_identical(dim(V), c(5L, 5L))
+      out <- table_regression(
+        fit,
+        vcov = v,
+        cluster = ~inst,
+        show_columns = c("b", "se", "ame", "ame_se"),
+        output = "long"
+      )
+      ame <- out[out$estimate_type == "ame" & !is.na(out$std.error), ]
+      expect_identical(ame$term, c("age", "ph.karno"))
+      expect_equal(
+        ame$std.error,
+        unname(sqrt(diag(J %*% V[1:3, 1:3] %*% t(J)))),
+        tolerance = 1e-3,
+        label = paste(nm, v)
+      )
+    }
+  }
 })
 
 test_that("survival HC* / bootstrap are refused", {

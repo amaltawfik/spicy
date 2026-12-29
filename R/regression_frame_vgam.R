@@ -1450,7 +1450,7 @@ get_predict.spicy_vglm_ame <- function(model, newdata, type = "response", ...) {
     paste0(
       "The smooth terms of `vgam()` are penalized: the scores of the fit do ",
       "not sum to 0 at its estimates. `mgcv::gam()` fits such smooths and ",
-      "has \"CR1\"."
+      "has \"CR0\" and \"CR1\"."
     )
   } else {
     .ml_vcov_reason(vt)
