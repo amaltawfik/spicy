@@ -274,6 +274,11 @@
 #'     argument). The note names both. The empirical variances are the
 #'     `CR0`, `CR2` and `CR3` sandwiches by subject, and the note says so.
 #' }
+#' The standard errors of a `glmer` or `glmmTMB` fit do not depend on the
+#' units of the predictors. Those of `summary()` do: they can be wrong for
+#' a predictor that takes large values, such as an income in francs or a
+#' calendar year.
+#'
 #' `show_columns = "df"` prints the degrees of freedom of each t test in
 #' a column, blank for a z test.
 #' `df` of [table_regression()] replaces these tests: `df = Inf` for z,

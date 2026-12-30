@@ -1341,36 +1341,25 @@ inform_lmertest_hint <- function() {
 # optimum would move the fit itself, so it is built on copies.
 #
 # glmer: the Laplace / AGQ deviance in (theta, beta). lme4 stores its
-# Hessian at the optimum (fit@optinfo$derivs$Hessian, central
-# differences with an absolute step) unless calc.derivs = FALSE or n is
-# above check.conv.nobsmax; it is mapped to (SD, correlation) by the
-# Jacobian of theta. The deviance of a glmer goes through PIRLS, whose
-# noise swamps a step relative to a parameter close to 0, so the
-# fallback takes the same kind of step as lme4's: absolute, 1e-3 of a
-# floor scale (1 for an SD or a correlation, the larger of |beta| and
-# its SE for a fixed effect). nAGQ = 0 has a devfun of theta alone,
-# profiled over beta by PIRLS; its Hessian is taken in (SD, cor) only.
+# Hessian at the optimum (fit@optinfo$derivs$Hessian) unless
+# calc.derivs = FALSE or n is above check.conv.nobsmax, where it is
+# computed (.glmer_hessian()); it is mapped to (SD, correlation) by the
+# Jacobian of theta. nAGQ = 0 has a devfun of theta alone, profiled over
+# beta by PIRLS; its Hessian is taken in (SD, cor).
 #
-# Step: numDeriv's Richardson extrapolation from eps = 1e-3 of that
-# scale, two rounds (r = 2: half the deviance evaluations of the default
-# r = 4, the same SEs to 1e-6 against a dense likelihood and glmmTMB).
-# For lmer the scale is the larger of |SD| and sigma for an SD and
-# sigma, and the larger of |rho| and 1 for a correlation. A step of
-# 1e-4 of the parameter runs into the rounding of the deviance for an
-# lmer too (the SE of sleepstudy's random intercept moves in the 6th
-# digit).
+# Step: numDeriv's Richardson extrapolation from eps = 1e-3 of a scale,
+# two rounds (r = 2: half the deviance evaluations of the default r = 4,
+# the same SEs to 1e-6 against a dense likelihood and glmmTMB). The scale
+# is the larger of |SD| and s / m for an SD, s being sigma (1 for a glmer)
+# and m the root mean square of its predictor (1 for an intercept), sigma
+# for sigma and 1 for a correlation. A step relative to the parameter
+# alone is swamped by the noise of the deviance when it is close to 0,
+# and a step of 1e-4 of the parameter runs into its rounding for an lmer
+# too (the SE of sleepstudy's random intercept moves in the 6th digit).
 .merMod_re_sdcor_vcov <- function(fit) {
   is_glmm <- inherits(fit, "glmerMod")
   block_sizes <- lengths(fit@cnms)
-  if (
-    "getReCovs" %in%
-      getNamespaceExports("lme4") &&
-      !all(vapply(
-        lme4::getReCovs(fit),
-        function(x) inherits(x, "Covariance.us"),
-        logical(1)
-      ))
-  ) {
+  if (.merMod_structured(fit)) {
     return("structure")
   }
   theta_hat <- lme4::getME(fit, "theta")
@@ -1396,46 +1385,39 @@ inform_lmertest_hint <- function() {
     diag(M) <- FALSE
     M[lower.tri(M, diag = TRUE)]
   }))
-  n_re <- length(p0)
+  size <- .merMod_theta_size(fit)
 
-  if (is_glmm) {
-    n_agq <- fit@devcomp$dims[["nAGQ"]]
-    beta_hat <- lme4::fixef(fit)
+  if (is_glmm && fit@devcomp$dims[["nAGQ"]] > 0L) {
     H <- fit@optinfo$derivs$Hessian
     if (
-      n_agq > 0L &&
-        is.matrix(H) &&
-        nrow(H) == length(theta_hat) + length(beta_hat) &&
-        all(is.finite(H))
+      !is.matrix(H) ||
+        nrow(H) != length(theta_hat) + length(lme4::fixef(fit)) ||
+        !all(is.finite(H))
     ) {
-      V_tb <- .merMod_inverse_half_hessian(H)
-      if (is.null(V_tb)) {
-        return("hessian")
-      }
-      J <- numDeriv::jacobian(
-        function(th) .merMod_theta_to_sdcor(th, block_sizes),
-        theta_hat
-      )
-      i_th <- seq_along(theta_hat)
-      return(unname(J %*% V_tb[i_th, i_th, drop = FALSE] %*% t(J)))
+      H <- .glmer_hessian(fit)
     }
+    if (is.null(H)) {
+      return(NA_character_)
+    }
+    V_tb <- .merMod_inverse_half_hessian(H)
+    if (is.null(V_tb)) {
+      return("hessian")
+    }
+    # In theta times `size`, whose steps do not depend on the units.
+    J <- numDeriv::jacobian(
+      function(v) .merMod_theta_to_sdcor(v / size, block_sizes),
+      theta_hat * size
+    )
+    J <- J * rep(size, each = nrow(J))
+    i_th <- seq_along(theta_hat)
+    return(unname(J %*% V_tb[i_th, i_th, drop = FALSE] %*% t(J)))
+  }
+  if (is_glmm) {
     dfun <- lme4::getME(fit, "devfun")
     crit <- -2 * as.numeric(stats::logLik(fit))
-    if (n_agq == 0L) {
-      f <- function(par) dfun(.merMod_sdcor_to_theta(par, 1, block_sizes))
-      x0 <- p0
-      scale <- pmax(abs(p0), 1)
-    } else {
-      f <- function(par) {
-        dfun(c(
-          .merMod_sdcor_to_theta(par[seq_len(n_re)], 1, block_sizes),
-          par[-seq_len(n_re)]
-        ))
-      }
-      x0 <- c(p0, beta_hat)
-      se_beta <- sqrt(diag(.merMod_vcov(fit)))
-      scale <- c(pmax(abs(p0), 1), pmax(abs(beta_hat), se_beta))
-    }
+    f <- function(par) dfun(.merMod_sdcor_to_theta(par, 1, block_sizes))
+    x0 <- p0
+    scale <- ifelse(is_cor, 1, pmax(abs(p0), 1 / size))
   } else {
     fit_copy <- fit
     fit_copy@pp <- fit@pp$copy()
@@ -1457,7 +1439,7 @@ inform_lmertest_hint <- function() {
     sigma_hat <- stats::sigma(fit)
     x0 <- c(p0, sigma_hat)
     scale <- c(
-      ifelse(is_cor, pmax(abs(p0), 1), pmax(abs(p0), sigma_hat)),
+      ifelse(is_cor, 1, pmax(abs(p0), sigma_hat / size)),
       sigma_hat
     )
     crit <- if (reml) lme4::REMLcrit(fit) else stats::deviance(fit)
@@ -1482,9 +1464,20 @@ inform_lmertest_hint <- function() {
   if (is.null(V_u)) {
     return("hessian")
   }
-  V <- (scale %o% scale) * V_u
-  keep <- if (is_glmm) seq_len(n_re) else seq_along(x0)
-  unname(V[keep, keep, drop = FALSE])
+  unname((scale %o% scale) * V_u)
+}
+
+
+# TRUE for random effects with a covariance structure other than lme4's
+# unstructured one (lme4 2.0 on).
+.merMod_structured <- function(fit) {
+  "getReCovs" %in%
+    getNamespaceExports("lme4") &&
+    !all(vapply(
+      lme4::getReCovs(fit),
+      function(x) inherits(x, "Covariance.us"),
+      logical(1)
+    ))
 }
 
 
@@ -1493,13 +1486,13 @@ inform_lmertest_hint <- function() {
 .merMod_inverse_half_hessian <- function(H) {
   H <- (H + t(H)) / 2
   ev <- tryCatch(
-    eigen(H, symmetric = TRUE, only.values = TRUE)$values,
+    eigen(.unit_diagonal(H) * H, symmetric = TRUE, only.values = TRUE)$values,
     error = function(e) NA_real_
   )
   if (anyNA(ev) || min(ev) <= 0) {
     return(NULL)
   }
-  2 * solve(H)
+  2 * .inverse_information(H)
 }
 
 

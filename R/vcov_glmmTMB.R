@@ -253,23 +253,8 @@
     .abort_single_cluster(type)
   }
   env <- fit$obj$env
-  saved <- mget(
-    intersect(
-      c(
-        "par",
-        "parameters",
-        "last.par",
-        "last.par.best",
-        "last.par.ok",
-        "last.par1",
-        "last.par2",
-        "value.best"
-      ),
-      ls(env)
-    ),
-    envir = env
-  )
-  on.exit(list2env(saved, envir = env), add = TRUE)
+  state <- .glmmTMB_state(env)
+  on.exit(list2env(state, envir = env), add = TRUE)
   not_nested <- FALSE
   V <- tryCatch(
     withCallingHandlers(
@@ -304,6 +289,22 @@
     V <- V * (G / (G - 1))
   }
   V
+}
+
+# What the functions of the TMB object of a fit change when they are called,
+# to be put back: predict() reads it.
+.glmmTMB_state <- function(env) {
+  kept <- c(
+    "par",
+    "parameters",
+    "last.par",
+    "last.par.best",
+    "last.par.ok",
+    "last.par1",
+    "last.par2",
+    "value.best"
+  )
+  mget(intersect(kept, ls(env)), envir = env)
 }
 
 # glmmTMB::sandwich(full = TRUE), with the NA of vcov() for a parameter that

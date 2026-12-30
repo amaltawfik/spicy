@@ -437,6 +437,209 @@ test_that("svyolr: the same table in every unit", {
   )
 })
 
+# ---- glmmTMB, glmer and lmer -------------------------------------------------
+
+test_that("glmmTMB: the same table in every unit", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  skip_if_not_installed("broom")
+  d <- vu_data()
+  # The search of the maximum warns of points it cannot evaluate.
+  random <- function(d) {
+    suppressWarnings(glmmTMB::glmmTMB(
+      bin ~ income + x2 + (1 | id),
+      data = d,
+      family = stats::binomial()
+    ))
+  }
+  zeros <- function(d) {
+    suppressWarnings(glmmTMB::glmmTMB(
+      count ~ income + x2,
+      ziformula = ~income,
+      data = d,
+      family = stats::poisson(),
+      sparseX = c(cond = TRUE)
+    ))
+  }
+  # glmmTMB called these Hessians positive definite, with a standard error 84
+  # and 16 percent away.
+  expect_unit_free(random, d, 1000)
+  expect_unit_free(zeros, d, 300)
+  expect_unit_free(random, d, 1000, vcov = "CR1")
+  # By REML, vcov() reads the precision of all the parameters: 35 percent away
+  # at 300; at 1000 glmmTMB corrects its Hessian, not that precision.
+  spread <- function(d) {
+    suppressWarnings(glmmTMB::glmmTMB(
+      score ~ income + (1 | id),
+      dispformula = ~income,
+      data = d,
+      REML = TRUE
+    ))
+  }
+  expect_unit_free(spread, d, c(300, 1000))
+})
+
+test_that("the derivatives a glmmTMB fit keeps are used when they hold", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  d <- vu_data()
+  model <- function(u) {
+    suppressWarnings(glmmTMB::glmmTMB(
+      events ~ income + (1 | id),
+      data = vu_in(d, u),
+      family = stats::poisson()
+    ))
+  }
+  near <- model(1)
+  expect_identical(.fit_with_hessian(near)$sdr, near$sdr)
+  # The user's fit and its TMB object are left as they were.
+  far <- model(1000)
+  own <- far$sdr$cov.fixed
+  state <- .glmmTMB_state(far$obj$env)
+  fixed <- .fit_with_hessian(far)
+  expect_identical(far$sdr$cov.fixed, own)
+  expect_identical(.glmmTMB_state(far$obj$env), state)
+  expect_identical(dimnames(fixed$sdr$cov.fixed), dimnames(own))
+  s <- c(1, 1000, 1)
+  gap <- sqrt(diag(fixed$sdr$cov.fixed) / diag(near$sdr$cov.fixed)) * s - 1
+  expect_lt(max(abs(gap)), 1e-3)
+  # A fit read from a file.
+  again <- .fit_with_hessian(unserialize(serialize(far, NULL)))
+  expect_lt(
+    max(abs(again$sdr$cov.fixed / fixed$sdr$cov.fixed - 1)),
+    1e-6
+  )
+})
+
+test_that("a glmmTMB fit whose Hessian says nothing better is left alone", {
+  # What .fit_with_hessian() reads of a fit, for a quadratic criterion of
+  # Hessian `H` on two coefficients of design `X`.
+  fake <- function(H, V, pdHess, X = diag(2), gr = function(p) drop(H %*% p)) {
+    env <- list2env(list(
+      par = c(1, 1),
+      data = list(X = X),
+      parList = function(par) list(beta = unname(par))
+    ))
+    structure(
+      list(
+        modelInfo = list(REML = FALSE),
+        fit = list(par = c(beta = 1, beta = 1)),
+        sdr = list(cov.fixed = V, pdHess = pdHess),
+        obj = list(env = env, gr = gr)
+      ),
+      class = "glmmTMB"
+    )
+  }
+  H <- diag(c(1, 4))
+  V <- diag(c(1, 0.25))
+  sound <- fake(H, V, TRUE)
+  expect_identical(.fit_with_hessian(sound), sound)
+  # Not the inverse of H, or none at all with a clear maximum.
+  for (fit in list(fake(H, 2 * V, TRUE), fake(H, V * NA, FALSE))) {
+    fixed <- .fit_with_hessian(fit)$sdr
+    expect_lt(max(abs(fixed$cov.fixed - V)), 1e-6)
+    expect_true(fixed$pdHess)
+  }
+  # A flat likelihood, an aliased column, a gradient that cannot be evaluated.
+  for (fit in list(
+    fake(diag(c(1, 0)), V * NA, FALSE),
+    fake(H, 2 * V, TRUE, X = cbind(c(1, 1), 0)),
+    fake(H, 2 * V, TRUE, gr = function(p) stop("no longer"))
+  )) {
+    expect_identical(.fit_with_hessian(fit), fit)
+  }
+})
+
+test_that("glmer: the same table in every unit, and that of glmmTMB", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("numDeriv")
+  skip_if_not_installed("glmmTMB")
+  skip_if_not_installed("broom")
+  d <- vu_data()
+  f <- bin ~ income + x2 + (1 | id)
+  model <- function(d) {
+    suppressWarnings(
+      lme4::glmer(f, data = d, family = stats::binomial())
+    )
+  }
+  expect_unit_free(model, d, 1000)
+  # The same likelihood, by Laplace's approximation.
+  lme4 <- vu_rows(model(vu_in(d, 1000)), 1000)
+  tmb <- vu_rows(
+    glmmTMB::glmmTMB(f, data = vu_in(d, 1), family = stats::binomial()),
+    1
+  )
+  expect_identical(lme4$row, tmb$row)
+  expect_lt(max(abs(lme4$se / tmb$se - 1)), 5e-3)
+})
+
+test_that("the derivatives a glmer fit keeps are used when they hold", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("numDeriv")
+  d <- vu_data()
+  model <- function(income) {
+    d$income <- income
+    suppressWarnings(
+      lme4::glmer(bin ~ income + (1 | id), data = d, family = stats::binomial())
+    )
+  }
+  near <- model(3 * d$z)
+  expect_identical(.fit_with_hessian(near), near)
+  # A calendar year: lme4 gives a tenth of the standard error of its slope.
+  far <- model(2015 + 3 * d$z)
+  was <- list(lme4::fixef(far), lme4::getME(far, "theta"), stats::fitted(far))
+  se <- function(fit) sqrt(diag(as.matrix(.merMod_vcov(fit))))[[2L]]
+  expect_lt(abs(se(.fit_with_hessian(far)) / se(near) - 1), 5e-3)
+  # The user's fit is left as it was.
+  now <- list(lme4::fixef(far), lme4::getME(far, "theta"), stats::fitted(far))
+  expect_identical(now, was)
+  # Without numDeriv, the fit is one that did not keep its Hessian.
+  local({
+    local_mocked_bindings(spicy_pkg_available = function(pkg) FALSE)
+    expect_null(.fit_with_hessian(far)@optinfo$derivs$Hessian)
+  })
+  # A deviance that is not that of the fit says nothing of its Hessian.
+  other <- far
+  other@devcomp$cmp[["dev"]] <- 0
+  expect_identical(.fit_with_hessian(other), other)
+  other@optinfo$derivs <- NULL
+  expect_identical(.fit_with_hessian(other), other)
+  expect_identical(.merMod_re_sdcor_vcov(other), NA_character_)
+})
+
+test_that("lmer: the standard error of a random slope in every unit", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("numDeriv")
+  skip_if_not_installed("broom")
+  d <- vu_data()
+  # In large units lmer() stops before the maximum, with a warning: the fit is
+  # made at that of the units of 1, brought to those of the data.
+  theta <- lme4::getME(
+    lme4::lmer(score ~ income + (income | id), data = vu_in(d, 1)),
+    "theta"
+  )
+  stay <- function(fn, par, lower, upper, control) {
+    list(par = par, fval = fn(par), convergence = 0L, message = "")
+  }
+  slope <- function(d) {
+    u <- mean(d$income) / mean(3 + d$z)
+    lme4::lmer(
+      score ~ income + (income | id),
+      data = d,
+      start = theta / c(1, u, u),
+      control = lme4::lmerControl(optimizer = stay, calc.derivs = FALSE)
+    )
+  }
+  expect_unit_free(slope, d, c(1e-3, 1000))
+  # A structured covariance has parameters of its own.
+  skip_if_not("getReCovs" %in% getNamespaceExports("lme4"))
+  fit <- lme4::lmer(score ~ z + diag(z | id), data = d)
+  expect_identical(.merMod_theta_size(fit), rep(1, length(fit@theta)))
+})
+
 # ---- A singular information --------------------------------------------------
 
 test_that("a singular information has no inverse, and the table says so", {

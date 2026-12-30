@@ -288,8 +288,9 @@
   # definite (not so for a singular Hessian). Only the block of beta and
   # theta counts: glmmTMB's `pdHess` is false as well when a dispersion
   # parameter alone runs off (a negative binomial near the Poisson).
-  ev <- if (all(is.finite(p$V))) {
-    eigen(p$V, symmetric = TRUE, only.values = TRUE)$values
+  ev <- if (all(is.finite(p$V)) && all(diag(p$V) > 0)) {
+    s <- .unit_diagonal(p$V)
+    eigen(s * p$V, symmetric = TRUE, only.values = TRUE)$values
   }
   if (is.null(ev) || min(ev) <= 0) {
     .ame_re_abort_design(
@@ -342,9 +343,7 @@
   }
   # The Hessian of the deviance in (theta, beta): the covariance is twice
   # its inverse, whose beta block is vcov(fit).
-  V <- tryCatch(2 * solve(H), error = function(e) {
-    matrix(NA_real_, nrow(H), ncol(H))
-  })
+  V <- .inverse_information(H / 2)
   o <- c(nt + seq_along(beta), seq_len(nt))
   list(
     beta = beta,
@@ -383,10 +382,9 @@
   )
 }
 
-# The Hessian of the deviance of a glmer fit that did not store it,
-# computed numerically on its deviance function. When that fails, an
-# error that names the cause, the remedy of that cause, and the other
-# values of `ame_re`.
+# The Hessian of the deviance of a glmer fit that did not store it
+# (.glmer_hessian()). When that fails, an error that names the cause, the
+# remedy of that cause, and the other values of `ame_re`.
 .ame_re_lme4_hessian <- function(fit, par) {
   refuse <- function(why, remedy = NULL) {
     spicy_abort(
@@ -416,22 +414,7 @@
       "Or install numDeriv."
     )
   }
-  dd <- tryCatch(stats::update(fit, devFunOnly = TRUE), error = function(e) e)
-  if (inherits(dd, "error")) {
-    refuse(
-      paste0(
-        "its Hessian was not stored, and its deviance function cannot be ",
-        "rebuilt (",
-        conditionMessage(dd),
-        ")"
-      ),
-      paste0(
-        "Or make the data of the fit available again, or refit with ",
-        "`control = glmerControl(calc.derivs = TRUE)`."
-      )
-    )
-  }
-  H <- tryCatch(numDeriv::hessian(dd, unname(par)), error = function(e) NULL)
+  H <- .glmer_hessian(fit)
   if (is.null(H) || !all(is.finite(H)) || nrow(H) != length(par)) {
     refuse("its Hessian is not finite")
   }

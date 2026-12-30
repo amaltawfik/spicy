@@ -429,3 +429,232 @@
   }
   V
 }
+
+# ---- glmmTMB and glmer -------------------------------------------------------
+
+# A fit by glmmTMB() or glmer() keeps the second derivatives of its criterion
+# at the estimates, where its own functions read them (vcov(), summary(),
+# confint(), sandwich()), and through them those of other packages. They are
+# numerical, with steps of 1e-3 (glmmTMB) and 1e-4 (lme4) on each coefficient
+# whatever its predictor. In models with a random intercept (2026-12-30,
+# glmmTMB 1.1.15.2, lme4 2.1.0), the standard error of a slope was 1.8 times
+# the right one for an income of 3000 (glmmTMB, which called the Hessian
+# positive definite), and 0.07 to 0.4 times for a calendar year (lme4). The fit
+# gets derivatives that do not depend on the units, once, where it enters a
+# table (.fit_as_omit()); those of the engine are kept when they hold.
+.fit_with_hessian <- function(fit) {
+  if (inherits(fit, "glmmTMB")) {
+    .glmmTMB_with_hessian(fit)
+  } else if (inherits(fit, "glmerMod")) {
+    .glmer_with_hessian(fit)
+  } else {
+    fit
+  }
+}
+
+# The Cholesky factor R of X'X / n. Along a column of the inverse of R, a step
+# of 1 moves the linear predictor of the design `X` by 1, in root mean square,
+# whatever the units of its columns and however close to each other they are.
+.design_scale <- function(X) {
+  chol(as.matrix(crossprod(X)) / nrow(X))
+}
+
+# The gradient of a glmmTMB fit is exact: its slope along a direction d is H d.
+# A fit whose gradient cannot be evaluated any more is left as it is.
+.glmmTMB_with_hessian <- function(fit) {
+  V <- fit$sdr$cov.fixed
+  if (is.null(V) || is.null(fit$obj)) {
+    return(fit)
+  }
+  env <- fit$obj$env
+  state <- .glmmTMB_state(env)
+  on.exit(list2env(state, envir = env))
+  par <- fit$fit$par
+  k <- seq_along(par)
+  random <- env$random
+  # The gradient, then the random effects.
+  at <- function(d) c(fit$obj$gr(par + d), env$last.par[random])
+  slope <- function(d) {
+    tryCatch(
+      (at(d) - at(-d)) / 2,
+      error = function(e) rep(NA_real_, length(par) + length(random))
+    )
+  }
+  # By REML the coefficients of the mean are among the random effects u, and
+  # vcov() reads Q, the precision of all the parameters. Its block of the
+  # others is H - Qpu A, with A the slope of u and Qpu the block of the others
+  # and u. When glmmTMB corrects `cov.fixed`, it leaves its first H there.
+  Q <- fit$sdr$jointPrecision
+  Qpu <- if (!is.null(Q)) Q[-random, random, drop = FALSE]
+  # H V r is r when V is the inverse of H.
+  b <- names(par) %in% c("beta", "betazi", "betadisp")
+  if (isTRUE(all(diag(V)[b] > 0))) {
+    r <- ifelse(b, rep_len(c(0.01, -0.01), length(par)) / sqrt(abs(diag(V))), 0)
+    d <- drop(V %*% r)
+    s <- slope(d)
+    own <- if (is.null(Q)) {
+      r
+    } else {
+      drop(as.matrix(Q[-random, -random] %*% d + Qpu %*% s[-k]))
+    }
+    if (isTRUE(all(abs(s[k] - own)[b] < 5e-3 * abs(r[b])))) {
+      return(fit)
+    }
+  }
+  # Aliased columns: the Hessian is singular whatever the steps.
+  R <- tryCatch(.glmmTMB_scale(fit), error = function(e) NULL)
+  if (is.null(R)) {
+    return(fit)
+  }
+  step <- backsolve(R, diag(length(par)))
+  D <- do.call(cbind, lapply(k, function(j) slope(1e-3 * step[, j]))) / 1e-3
+  H <- crossprod(step, D[k, , drop = FALSE])
+  H <- (H + t(H)) / 2
+  if (!all(is.finite(H))) {
+    return(fit)
+  }
+  # A curvature of 1e-6: the likelihood is flat along a move of 1 of a linear
+  # predictor or of a log standard deviation.
+  peak <- min(eigen(H, symmetric = TRUE, only.values = TRUE)$values) > 1e-6
+  if (!peak && isFALSE(fit$sdr$pdHess)) {
+    return(fit)
+  }
+  if (!is.null(Q)) {
+    QA <- crossprod(step, as.matrix(Qpu %*% D[-k, , drop = FALSE]))
+    Q[-random, -random] <- crossprod(R, H - (QA + t(QA)) / 2) %*% R
+    fit$sdr$jointPrecision <- Q
+  }
+  H <- crossprod(R, H %*% R)
+  dimnames(H) <- dimnames(V)
+  fit$sdr$cov.fixed <- .inverse_information(H)
+  fit$sdr$pdHess <- peak || isTRUE(all(diag(fit$sdr$cov.fixed)[b] > 0))
+  fit
+}
+
+# .design_scale() of each part of a glmmTMB fit, on the coefficients it
+# estimated (`map` may hold some, or make some equal), and 1 for its other
+# parameters, which have no unit.
+.glmmTMB_scale <- function(fit) {
+  par <- fit$fit$par
+  env <- fit$obj$env
+  at <- env$parList(par)
+  R <- diag(length(par))
+  designs <- c(beta = "X", betazi = "Xzi", betadisp = "Xdisp")
+  for (k in intersect(names(designs), names(par))) {
+    X <- env$data[[designs[[k]]]]
+    if (length(X) == 0L) {
+      X <- env$data[[paste0(designs[[k]], "S")]]
+    }
+    i <- which(names(par) == k)
+    free <- vapply(
+      i,
+      function(j) {
+        par[j] <- par[j] + 1
+        env$parList(par)[[k]] - at[[k]]
+      },
+      at[[k]]
+    )
+    R[i, i] <- .design_scale(X %*% free)
+  }
+  R
+}
+
+# The deviance of a glmer fit is known, not its gradient. Where a coefficient
+# moves by a part h of its standard error and the others follow, it rises by
+# the square of h.
+.glmer_with_hessian <- function(fit) {
+  H <- fit@optinfo$derivs$Hessian
+  par <- c(lme4::getME(fit, "theta"), lme4::fixef(fit))
+  # Not kept (`calc.derivs = FALSE`, many rows): lme4 takes the variance at
+  # fixed variance parameters, and the note says so.
+  if (!is.matrix(H) || nrow(H) != length(par)) {
+    return(fit)
+  }
+  dev <- .glmer_deviance(fit)
+  if (is.null(dev)) {
+    return(fit)
+  }
+  V <- .inverse_information(H / 2)
+  b <- seq_along(par)[-seq_along(lme4::getME(fit, "theta"))]
+  if (isTRUE(all(diag(V)[b] > 0))) {
+    at <- dev(par)
+    rise <- vapply(
+      b,
+      function(j) {
+        d <- 0.03 * V[, j] / sqrt(V[j, j])
+        tryCatch(
+          (dev(par + d) + dev(par - d)) / 2 - at,
+          error = function(e) NA_real_
+        )
+      },
+      numeric(1)
+    )
+    if (isTRUE(all(abs(rise / 0.03^2 - 1) < 1e-3))) {
+      return(fit)
+    }
+  }
+  # Without numDeriv, the fit is read as one that did not keep its Hessian.
+  fit@optinfo$derivs$Hessian <- if (spicy_pkg_available("numDeriv")) {
+    .glmer_hessian(fit)
+  }
+  fit
+}
+
+# The deviance function of a glmer fit, in its variance parameters then its
+# coefficients, on the model frame it keeps. NULL when it does not give back
+# the deviance of the fit.
+.glmer_deviance <- function(fit) {
+  dev <- lme4::getME(fit, "devfun")
+  at <- dev(c(lme4::getME(fit, "theta"), lme4::fixef(fit)))
+  own <- fit@devcomp$cmp[["dev"]]
+  if (isTRUE(abs(at - own) <= 1e-6 * max(1, abs(own)))) dev
+}
+
+# The Hessian of that deviance, differentiated along the columns of the
+# designs of the fit made orthonormal (.design_scale()): a coefficient moves
+# the linear predictor by its predictor, an element of theta by the predictor
+# of its random slope. NULL when it cannot be computed.
+.glmer_hessian <- function(fit) {
+  dev <- .glmer_deviance(fit)
+  if (is.null(dev)) {
+    return(NULL)
+  }
+  theta <- lme4::getME(fit, "theta")
+  par <- c(theta, lme4::fixef(fit))
+  R <- diag(c(.merMod_theta_size(fit), numeric(length(par) - length(theta))))
+  b <- seq_along(par) > length(theta)
+  R[b, b] <- .design_scale(lme4::getME(fit, "X"))
+  step <- backsolve(R, diag(length(par)))
+  tryCatch(
+    crossprod(
+      R,
+      numDeriv::hessian(
+        function(u) dev(par + drop(step %*% u)),
+        numeric(length(par)),
+        method.args = list(eps = 1e-2, d = 0, zero.tol = Inf, r = 2)
+      ) %*%
+        R
+    ),
+    error = function(e) NULL
+  )
+}
+
+# The root mean square of the column of the random-effect design that each
+# element of theta multiplies: theta holds, by term, the lower triangle of a
+# Cholesky factor, whose row i goes with the column i of the term. 1 for a
+# structured covariance, which has parameters of its own.
+.merMod_theta_size <- function(fit) {
+  if (.merMod_structured(fit)) {
+    return(rep(1, length(fit@theta)))
+  }
+  Zt <- lme4::getME(fit, "Zt")
+  square <- as.numeric(Zt^2 %*% rep(1, ncol(Zt)))
+  unlist(lapply(seq_along(fit@cnms), function(i) {
+    k <- length(fit@cnms[[i]])
+    # The rows of Zt run over the levels of the term, and in each over its
+    # columns.
+    at <- seq(fit@Gp[i] + 1L, fit@Gp[i + 1L])
+    M <- matrix(sqrt(rowSums(matrix(square[at], k)) / ncol(Zt)), k, k)
+    M[lower.tri(M, diag = TRUE)]
+  }))
+}

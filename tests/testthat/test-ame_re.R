@@ -320,14 +320,11 @@ test_that("a stored Hessian and a recomputed one agree; nAGQ = 0 is refused", {
     "refit with `nAGQ = 1`",
     class = "spicy_invalid_input"
   )
-  # One remedy by cause, when the Hessian was not stored.
+  # The Hessian is computed on the frame the fit keeps.
   gone <- f2
   gone@call$data <- quote(a_data_frame_that_does_not_exist)
-  expect_error(
-    .ame_re_parts(gone),
-    "make the data of the fit available again, or refit with `control = glmerControl\\(calc.derivs = TRUE\\)`",
-    class = "spicy_invalid_input"
-  )
+  expect_equal(.ame_re_parts(gone)$V, .ame_re_parts(f2)$V, tolerance = 1e-8)
+  # One remedy by cause, when the Hessian was not stored.
   local({
     local_mocked_bindings(spicy_pkg_available = function(pkg) FALSE)
     expect_error(

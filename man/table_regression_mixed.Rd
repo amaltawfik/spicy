@@ -390,6 +390,11 @@ asymptotic, Kenward-Roger or empirical variance (its \code{vcov}
 argument). The note names both. The empirical variances are the
 \code{CR0}, \code{CR2} and \code{CR3} sandwiches by subject, and the note says so.
 }
+The standard errors of a \code{glmer} or \code{glmmTMB} fit do not depend on the
+units of the predictors. Those of \code{summary()} do: they can be wrong for
+a predictor that takes large values, such as an income in francs or a
+calendar year.
+
 \code{show_columns = "df"} prints the degrees of freedom of each t test in
 a column, blank for a z test.
 \code{df} of \code{\link[=table_regression]{table_regression()}} replaces these tests: \code{df = Inf} for z,
