@@ -295,6 +295,12 @@ test_that("a term no expression can hold empties the AME of its variables", {
     f <- paste("Surv(time, ev) ~", x[[1]], "+ sex")
     survival::survreg(stats::as.formula(f), d)
   }
+  if (requireNamespace("plm", quietly = TRUE)) {
+    fits[["`age`: the value of `rank(age)`    "]] <- function(x) {
+      f <- stats::reformulate(c(x[[1]], "sex"), "y")
+      plm::plm(f, d[setdiff(names(d), "time")], index = "g")
+    }
+  }
   others <- function(x) x[x$term %in% c("sexm", "z"), ]
   for (what in names(fits)) {
     for (type in c("slope", "unit")) {
@@ -572,13 +578,30 @@ test_that("a panel model keeps what its terms read off the data", {
   d <- rt_data()
   d$time <- NULL
   d$y <- d$y + seq(-1, 1, length.out = 8)[d$g] + ((d$age - 50) / 20)^2
+  m <- mean(d$age)
+  pairs <- list(
+    c("poly(age, 2)", "age + I(age^2)"),
+    c("I((age - mean(age))^2)", "I((age - m)^2)")
+  )
+  # plm sorts its data by the index, in no order here.
+  d$year <- stats::ave(d$z, d$g, FUN = rank)
+  panels <- list(
+    list(d, "g"),
+    list(d, c("g", "year")),
+    list(plm::pdata.frame(d, c("g", "year")), NULL)
+  )
   for (model in c("within", "pooling")) {
-    fit <- function(x) {
-      f <- stats::as.formula(paste("y ~ sex +", x))
-      plm::plm(f, d, index = "g", model = model)
+    for (panel in panels) {
+      fit <- function(x) {
+        f <- stats::as.formula(paste("y ~ sex +", x))
+        data <- panel[[1]]
+        plm::plm(f, data, index = panel[[2]], model = model)
+      }
+      for (p in pairs) {
+        expect_no_warning(got <- rt_ame(fit(p[1])))
+        rt_expect_twin(got, rt_ame(fit(p[2])), 2)
+      }
     }
-    expect_no_warning(got <- rt_ame(fit("poly(age, 2)")))
-    rt_expect_twin(got, rt_ame(fit("age + I(age^2)")), 2)
   }
 })
 

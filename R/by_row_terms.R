@@ -223,6 +223,9 @@
   if (inherits(fit, c("lme", "gls"))) {
     return(list(function() .nlme_get_data(fit)))
   }
+  if (inherits(fit, "plm")) {
+    return(list(function() .plm_sorted_data(fit)))
+  }
   if (.is_design_fit(fit)) {
     return(list(
       function() fit$survey.design$variables,

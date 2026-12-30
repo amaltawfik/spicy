@@ -933,6 +933,29 @@ as_regression_frame.plm <- function(
   match(key_m, key_d)
 }
 
+# The data plm evaluates the formula of a fit on: sorted by the index (the
+# group when there is one, the individual, the period), a predictor kept
+# outside them included. The periods it numbers itself, whatever the data hold
+# under that name, follow the order of the data. The names of the rows stay
+# where they were before the sort, as in the model frame. NULL when the data
+# cannot be found.
+.plm_sorted_data <- function(fit) {
+  dat <- .plm_data(fit)
+  if (is.null(dat)) {
+    return(NULL)
+  }
+  nm <- names(.plm_index(fit, group = TRUE))
+  period <- if (!anyNA(.plm_row_positions(fit, dat) %||% NA)) nm[2L]
+  keys <- intersect(c(nm[-(1:2)], nm[1L], period), names(dat))
+  if (length(keys) > 0L) {
+    keys <- lapply(dat[keys], as.factor)
+    sorted <- dat[do.call(order, unname(keys)), , drop = FALSE]
+    row.names(sorted) <- row.names(dat)
+    dat <- sorted
+  }
+  .ame_add_outside(dat, fit, environment(stats::formula(fit)))
+}
+
 # The data of the fit reduced to the rows it used, for its average
 # marginal effects: plm drops the rows with a missing value, and an
 # average over every row of the data would count them. The rows are those
@@ -942,22 +965,10 @@ as_regression_frame.plm <- function(
 # the rows cannot be told: the data cannot be found, or they changed after
 # the fit.
 .plm_used_data <- function(fit) {
-  dat <- .plm_data(fit)
+  dat <- .plm_sorted_data(fit)
   if (is.null(dat)) {
     return(NULL)
   }
-  # plm evaluates its formula on the data sorted by the index (the group when
-  # there is one, the individual, the period), a predictor kept outside them
-  # included. The periods it numbers itself, whatever the data hold under
-  # that name, follow the order of the data.
-  nm <- names(.plm_index(fit, group = TRUE))
-  period <- if (!anyNA(.plm_row_positions(fit, dat) %||% NA)) nm[2L]
-  keys <- intersect(c(nm[-(1:2)], nm[1L], period), names(dat))
-  if (length(keys) > 0L) {
-    keys <- lapply(dat[keys], as.factor)
-    dat <- dat[do.call(order, unname(keys)), , drop = FALSE]
-  }
-  dat <- .ame_add_outside(dat, fit, environment(stats::formula(fit)))
   pos <- .plm_row_positions(fit, dat)
   if (!is.null(pos) && !anyNA(pos) && anyDuplicated(pos) == 0L) {
     return(dat[pos, , drop = FALSE])
