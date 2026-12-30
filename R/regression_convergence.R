@@ -207,8 +207,19 @@
 # engine names it (read on 2026-12-16 in the installed versions; the
 # capped fits of tests/testthat/test-nonconvergence_note.R pass the same
 # arguments). One sentence a class, in the order of
-# .read_convergence_fields(); NULL for a class without one.
-.convergence_remedy <- function(fit) {
+# .read_convergence_fields(); NULL for a class without one. NULL too when
+# every one of the `problems` is a return code other than the iteration
+# limit and the sentence only raises that limit: more iterations do not
+# help a search that could not improve on its last step (code 3 of maxLik).
+.convergence_remedy <- function(fit, problems = NULL) {
+  kinds <- vapply(problems, function(p) p[["kind"]], character(1))
+  if (
+    length(kinds) > 0L &&
+      all(kinds == "code") &&
+      !inherits(fit, c("glmmTMB", "merMod"))
+  ) {
+    return(NULL)
+  }
   optim_maxit <- "Raise `maxit` in `control = list()`, passed to optim()."
   remedies <- list(
     glmmTMB = paste0(
@@ -356,7 +367,7 @@
   .warn_nonconvergence(
     problems,
     frame$info$dv,
-    remedy = .convergence_remedy(fit)
+    remedy = .convergence_remedy(fit, problems)
   )
   frame
 }

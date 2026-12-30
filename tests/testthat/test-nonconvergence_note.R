@@ -889,6 +889,9 @@ test_that("a selection fit stopped on code 3 gives one condition, no NaN", {
   w <- testthat::capture_warnings(tab <- table_regression(fit))
   expect_length(w, 1L)
   expect_match(w, "optimizer returned code 3", fixed = TRUE)
+  # The search could not improve on its last step: more iterations do not
+  # help, and the warning does not advise them.
+  expect_no_match(w, "iterlim", fixed = TRUE)
   expect_match(
     .nc_render(tab),
     spicy:::spicy_fmt(
@@ -1180,6 +1183,25 @@ test_that("the warning gives the argument that raises the budget of the class", 
   }
   expect_null(.convergence_remedy(stats::lm(mpg ~ wt, mtcars)))
   expect_null(.convergence_remedy(NULL))
+  # A budget is the remedy of a budget: none for another return code, but
+  # where the sentence also names the optimizer.
+  stopped <- list(.conv_problem("code", "3"))
+  capped <- list(.conv_problem("code", "3"), .conv_problem("iterations"))
+  for (k in c("selection", "mlogit", "polr", "zeroinfl")) {
+    fit <- structure(list(), class = k)
+    expect_null(.convergence_remedy(fit, stopped))
+    expect_identical(
+      .convergence_remedy(fit, capped),
+      .convergence_remedy(fit)
+    )
+  }
+  for (k in c("glmmTMB", "merMod")) {
+    fit <- structure(list(), class = k)
+    expect_identical(
+      .convergence_remedy(fit, stopped),
+      .convergence_remedy(fit)
+    )
+  }
   # The arguments the sentences name, in the installed engines.
   has <- function(pkg, fn, args) {
     if (requireNamespace(pkg, quietly = TRUE)) {
