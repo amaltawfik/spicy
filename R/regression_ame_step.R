@@ -317,20 +317,21 @@
 }
 
 # The rows of `nd` where a variable of the formulas of `fit`, evaluated as
-# they write it, is not a finite number.
+# they write it, is not a finite number. One that gives no number,
+# `s(log(x))`, is read in its arguments.
 .ame_lost_rows <- function(fit, nd) {
   lost <- logical(nrow(nd))
+  read <- function(e, env) {
+    x <- tryCatch(suppressWarnings(eval(e, nd, env)), error = function(e) NULL)
+    if (is.numeric(x) && NROW(x) == nrow(nd)) {
+      lost <<- lost | rowSums(!is.finite(as.matrix(x))) > 0
+    } else if (is.call(e)) {
+      lapply(.call_args(e), read, env)
+    }
+  }
   for (f in .ame_formulas(fit)) {
     f <- stats::terms(f[c(1L, length(f))])
-    for (e in as.list(attr(f, "variables"))[-1L]) {
-      x <- tryCatch(
-        suppressWarnings(eval(e, nd, environment(f))),
-        error = function(e) NULL
-      )
-      if (is.numeric(x) && NROW(x) == nrow(nd)) {
-        lost <- lost | rowSums(!is.finite(as.matrix(x))) > 0
-      }
-    }
+    lapply(as.list(attr(f, "variables"))[-1L], read, environment(f))
   }
   lost
 }

@@ -800,3 +800,21 @@ test_that("the step checked is the one marginaleffects takes", {
   expect_null(.ame_engine_step(list(), "inc"))
   expect_identical(.ame_default_step(c(3, NA, 3)), 1e-4)
 })
+
+test_that("the average slope through a smooth of a transform is exact (gam)", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("mgcv")
+  d <- slope_data()
+  fit <- mgcv::gam(yi ~ s(log(inc)) + z, data = d)
+  at <- function(by) stats::predict(fit, transform(d, inc = inc * by))
+  exact <- mean((at(1 + 1e-5) - at(1 - 1e-5)) / (2e-5 * d$inc))
+  expect_exact(fit, "log(inc)", exact)
+  # Where the rows without a prediction stop predict().
+  expect_emptied(
+    slope_tab(mgcv::gam(yi ~ s(sqrt(x)) + z, data = d)),
+    "sqrt(x)",
+    "just beside 60 of its 300 observed values",
+    edge_note
+  )
+})
