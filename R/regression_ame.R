@@ -4644,9 +4644,11 @@ extract_ame_glm <- function(
       }
     }
     # avg_slopes() takes only TRUE / FALSE / "HC0" as the vcov of a glmmTMB
-    # fit: a matrix goes through its Jacobian instead.
+    # fit: a matrix goes through its Jacobian instead. Under `map`, insight
+    # does not read the variance (get_vcov.spicy_glmmTMB_free()), and that of
+    # the fit, with its NA, is not one it would alter.
     tmb_vc <- if (inherits(fit, "glmmTMB") && !ame_re %in% "marginal") {
-      vc %||% .altered_by_insight(stats::vcov(fit, full = TRUE))
+      vc %||% .altered_by_insight(.fit_vcov(fit))
     }
     ame_table <- tryCatch(
       if (!is.null(tmb_vc)) {

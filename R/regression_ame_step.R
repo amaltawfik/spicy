@@ -563,14 +563,14 @@
   }
   b <- marginaleffects::get_coef(model)
   # That of the fit as insight gives it: .ame_fit_vcov() hands over a matrix
-  # when insight alters it, but for a glmmTMB fit.
+  # when insight alters it, but for a glmmTMB fit, read as the table reads it.
   V <- if (is.matrix(vcov)) {
     vcov
   } else {
     tryCatch(
       suppressWarnings(
         if (inherits(model, "glmmTMB")) {
-          stats::vcov(model, full = TRUE)
+          .fit_vcov(model)
         } else {
           marginaleffects::get_vcov(model, vcov = TRUE)
         }
