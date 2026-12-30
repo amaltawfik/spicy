@@ -936,7 +936,7 @@ as_regression_frame.fixest <- function(
   # `factor(Month)6`): its AME goes on the one coefficient that
   # transforms that variable alone, as lm() places it.
   b_terms <- coefs$term[is_b]
-  b_one <- b_terms[!grepl(":", b_terms, fixed = TRUE)]
+  b_one <- b_terms[!grepl(":", gsub("`[^`]*`", "", b_terms), fixed = TRUE)]
   for (i in which(is_ame & !coefs$term %in% b_terms)) {
     v <- coefs$parent_var[i]
     lvl <- if (isTRUE(coefs$label[i] != v)) coefs$label[i] else ""

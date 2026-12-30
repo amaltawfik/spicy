@@ -1379,10 +1379,8 @@ detect_factor_term_meta <- function(fit) {
 }
 
 .augment_xlevels_with_logicals <- function(fit, xlev) {
-  trms <- tryCatch(
-    attr(.spicy_get_terms(fit), "term.labels"),
-    error = function(e) NULL
-  )
+  tt <- tryCatch(.spicy_get_terms(fit), error = function(e) NULL)
+  trms <- attr(tt, "term.labels")
   if (is.null(trms) || length(trms) == 0L) {
     return(xlev)
   }
@@ -1407,7 +1405,7 @@ detect_factor_term_meta <- function(fit) {
   if (!is.data.frame(d) || ncol(d) == 0L) {
     return(xlev)
   }
-  main_trms <- trms[!grepl(":", trms, fixed = TRUE)]
+  main_trms <- trms[attr(tt, "order") == 1L]
   lgl_vars <- names(d)[
     names(d) %in% main_trms | .reg_tick_names(names(d)) %in% main_trms
   ]
@@ -1618,7 +1616,10 @@ detect_factor_term_meta <- function(fit) {
   cf <- fit$coefficients
   cf <- names(if (is.list(cf)) cf$fixed else cf)
   cf <- c(cf, fit[["collin.var"]])
-  cf <- unlist(strsplit(cf, "(?<!:):(?!:)", perl = TRUE))
+  # Whole, then cut at the ":" of an interaction: a level or a name, then in
+  # backticks, may hold one.
+  cut <- "(?<!:):(?!:)(?=([^`]*`[^`]*`)*[^`]*$)"
+  cf <- c(cf, unlist(strsplit(cf, cut, perl = TRUE)))
   vars <- rownames(attr(stats::terms(fit), "factors"))
   in_data <- if (inherits(fit, "fixest")) .spicy_data_xlevels(fit)
   codings <- if (!is.null(in_data)) .spicy_codings(fit, in_data)

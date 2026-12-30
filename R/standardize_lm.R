@@ -717,7 +717,8 @@ detect_factor_design_cols <- function(fit) {
   assign_vec <- attr(mm, "assign")
   term_labels <- attr(stats::terms(fit), "term.labels")
 
-  factor_terms <- names(xlevels)
+  # The terms write `Arm: group` in backticks, `xlevels` does not.
+  factor_terms <- .reg_tick_as_terms(names(xlevels), fit)
   out <- integer(0)
   for (i in seq_along(assign_vec)) {
     term_idx <- assign_vec[i]

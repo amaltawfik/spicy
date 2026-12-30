@@ -358,9 +358,10 @@ coefficient rows whose term name matches at least one pattern are kept.
 A term name is that of \code{\link[stats:coef]{stats::coef()}}, e.g. \code{"wt"}, \code{"cyl6"},
 \code{"factor(cyl)8"}. A pattern is a Perl regular expression, and one
 identical to a term name also selects that term as written, with no
-escaping (\code{"log(bili)"}). A pattern that selects no term is reported
-by a warning (\code{spicy_no_match}), which lists the names of the terms.
-The intercept, the thresholds and the
+escaping (\code{"log(bili)"}). A column whose name is not a syntactic one
+needs no backticks either (\code{"Weight (kg)"}). A pattern that selects no
+term is reported by a warning (\code{spicy_no_match}), which lists the names
+of the terms. The intercept, the thresholds and the
 random effects are exempt. Mutually exclusive with \code{drop}. Filtering is
 a display choice: \code{p_adjust} runs against the full coefficient family
 before filtering. Default \code{NULL} (no filter). See

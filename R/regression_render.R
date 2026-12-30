@@ -3596,8 +3596,8 @@ resolve_label <- function(term, labels) {
 # The variable a model-frame column name or a deparsed outcome names, or
 # NA when it is an expression: `log(income)`, `poly(age, 2)`, `I(age^2)`,
 # `cbind(s, f)`, `Surv(time, status)`, `(weights)`. A name that does not
-# parse is a variable too: model.frame() writes a non-syntactic one
-# without its backticks.
+# parse is a variable too, and so is one R would write otherwise, `Weight
+# (kg)`: model.frame() writes a non-syntactic one without its backticks.
 .reg_bare_var <- function(x) {
   vapply(
     x,
@@ -3606,10 +3606,10 @@ resolve_label <- function(term, labels) {
         return(NA_character_)
       }
       e <- tryCatch(str2lang(s), error = function(err) NULL)
-      if (is.null(e)) {
-        s
-      } else if (is.name(e)) {
+      if (is.name(e)) {
         as.character(e)
+      } else if (is.null(e) || deparse1(e) != s) {
+        s
       } else {
         NA_character_
       }

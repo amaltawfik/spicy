@@ -173,7 +173,8 @@
 # The predictors of an AME, `variables` or those marginaleffects takes, but
 # for the constants of the formula (`m` of `I(x - m)`), which it warns are
 # not in the data: they stand around the formula, of another length. So is
-# the coding of `C(g, contr.sum)`, a function.
+# the coding of `C(g, contr.sum)`, a function. They are named when the name of
+# one holds ":", which .ame_renamed() takes out.
 .ame_without_constants <- function(model, variables, data) {
   fit <- if (inherits(model, .AME_RE_CLASS)) model$fit else model
   vars <- variables %||% .ame_predictors(fit)
@@ -196,7 +197,8 @@
       ))
     )
   )
-  if (length(gone) > 0L) setdiff(vars, gone) else variables
+  name <- length(gone) > 0L || any(grepl(":", vars, fixed = TRUE))
+  if (name) setdiff(vars, gone) else variables
 }
 
 # The names given as the coding of a `C()` term in the expression `e`.
@@ -268,25 +270,24 @@
       on.exit(env$last.par <- old, add = TRUE)
     }
   }
+  args <- list(...)
+  .ame_state$refused <- NULL
+  scale <- .ame_scale(model)
   own <- .ame_coef_class(model)
   if (!is.null(own)) {
     class(model) <- c(own, class(model))
-    old_classes <- options(
-      marginaleffects_model_classes = unique(c(
-        getOption("marginaleffects_model_classes"),
-        own
-      ))
-    )
-    on.exit(options(old_classes), add = TRUE)
+    args$type <- args$type %||% scale
   }
-  args <- list(...)
+  old_classes <- options(
+    marginaleffects_model_classes = unique(c(
+      getOption("marginaleffects_model_classes"),
+      own,
+      "spicy_s4_fit"
+    ))
+  )
+  on.exit(options(old_classes), add = TRUE)
   if (isTRUE(args$vcov)) {
     args$vcov <- .ame_fit_vcov(model)
-  }
-  .ame_state$refused <- NULL
-  # The default scale goes by the first class of the fit.
-  if (!is.null(own) && inherits(model, c("polr", "svyolr", "multinom"))) {
-    args$type <- "probs"
   }
   data <- args$newdata %||% .ame_model_data(model)
   read <- .ame_without_wide(model, data)
@@ -409,9 +410,16 @@
   # `reduced`: the slope is taken over a reduced step.
   run <- function(fun, more = list(), reduced = FALSE) {
     a <- c(args[setdiff(names(args), names(more))], more)
-    tab <- ask(fun, model, a)
+    asked <- .ame_renamed(model, a, scale) %||% list(model = model, args = a)
+    tab <- ask(fun, asked$model, asked$args)
     axes <- .ame_axes(tab, model, reduced)
-    if (is.null(axes)) tab else .ame_on_axes(tab, model, axes, ask, fun, a)
+    if (!is.null(axes)) {
+      tab <- .ame_on_axes(tab, asked$model, axes, ask, fun, asked$args)
+    }
+    if (!is.null(asked$own)) {
+      tab$term <- .renamed(tab$term, asked$own)
+    }
+    tab
   }
   slope <- identical(ame_type, "slope")
   w <- if (!slope) gap_wts %||% args$wts
@@ -784,6 +792,113 @@ get_vcov.spicy_glmmTMB_free <- function(model, vcov = NULL, ...) {
       call. = FALSE
     )
   }
+}
+
+# The scale marginaleffects takes the AME on, by the first class of the fit,
+# when it is not the response: a class put before that one hides it.
+.ame_scale <- function(model) {
+  switch(
+    class(model)[1L],
+    clm = "prob",
+    multinom = ,
+    polr = ,
+    svyolr = "probs",
+    lrm = ,
+    orm = "fitted",
+    Gls = ,
+    ols = "lp"
+  )
+}
+
+# The names `x`, those `to` names replaced by its values.
+.renamed <- function(x, to) {
+  at <- match(x, names(to))
+  x[!is.na(at)] <- to[at[!is.na(at)]]
+  x
+}
+
+# A call of marginaleffects on `model`, its arguments `args`, with other names
+# for the predictors whose name holds ":" (`Age: years`). marginaleffects
+# takes such a name for an interaction, and leaves the predictor out. The fit
+# reads the data under its own names, `own`, by the method below. NULL without
+# such a name.
+.ame_renamed <- function(model, args, scale = NULL) {
+  vars <- args$variables
+  own <- if (is.list(vars)) names(vars) else vars
+  own <- grep(":", own, fixed = TRUE, value = TRUE)
+  if (length(own) == 0L) {
+    return(NULL)
+  }
+  # nocov start -- set_modeldata() came with marginaleffects 1.0.0
+  if (utils::packageVersion("marginaleffects") < "1.0.0") {
+    stop(
+      sprintf(
+        paste0(
+          "the AME of `%s`, whose name holds \":\", needs marginaleffects ",
+          "1.0.0 or later."
+        ),
+        own[1L]
+      ),
+      call. = FALSE
+    )
+  }
+  # nocov end
+  data <- marginaleffects::get_modeldata(model)
+  new <- make.unique(c(names(data), gsub(":", ".", own, fixed = TRUE)))
+  new <- utils::tail(new, length(own))
+  to <- stats::setNames(new, own)
+  names(data) <- .renamed(names(data), to)
+  if (is.list(vars)) {
+    names(args$variables) <- .renamed(names(vars), to)
+  } else {
+    args$variables <- .renamed(vars, to)
+  }
+  if (is.data.frame(args$newdata)) {
+    names(args$newdata) <- .renamed(names(args$newdata), to)
+  }
+  args$type <- args$type %||% scale
+  if (isS4(model)) {
+    model <- structure(list(fit = model), class = "spicy_s4_fit")
+  }
+  class(model) <- c("spicy_renamed", class(model))
+  own <- stats::setNames(own, new)
+  attr(model, "spicy_names") <- own
+  model <- marginaleffects::set_modeldata(model, data)
+  list(model = model, args = args, own = own)
+}
+
+#' @exportS3Method marginaleffects::get_predict
+#' @noRd
+get_predict.spicy_renamed <- function(model, newdata, ...) {
+  names(newdata) <- .renamed(names(newdata), attr(model, "spicy_names"))
+  NextMethod(newdata = newdata)
+}
+
+# An S4 fit (lme4) in a list, which takes the class above: marginaleffects
+# reads the fit.
+#' @exportS3Method marginaleffects::get_predict
+#' @noRd
+get_predict.spicy_s4_fit <- function(model, ...) {
+  marginaleffects::get_predict(model$fit, ...)
+}
+
+#' @exportS3Method marginaleffects::get_coef
+#' @noRd
+get_coef.spicy_s4_fit <- function(model, ...) {
+  marginaleffects::get_coef(model$fit, ...)
+}
+
+#' @exportS3Method marginaleffects::set_coef
+#' @noRd
+set_coef.spicy_s4_fit <- function(model, coefs, ...) {
+  model$fit <- marginaleffects::set_coef(model$fit, coefs, ...)
+  model
+}
+
+#' @exportS3Method marginaleffects::get_vcov
+#' @noRd
+get_vcov.spicy_s4_fit <- function(model, ...) {
+  marginaleffects::get_vcov(model$fit, ...)
 }
 
 # The title of the warning of an AME that marginaleffects failed to compute.
@@ -2618,8 +2733,7 @@ extract_ame_glm <- function(
 # is not defined are emptied (.ame_undefined()), and the rows that measure
 # nothing removed.
 .ame_guard_step <- function(rows, fit, data, ame_type) {
-  among <- rows$term[.ame_number_rows(rows)]
-  among <- unique(unlist(lapply(among, .ame_row_vars)))
+  among <- unique(unlist(.ame_rows_vars(rows)[.ame_number_rows(rows)]))
   rows <- .ame_blank_step(rows, .ame_undefined(fit, data, ame_type, among))
   .ame_drop_unmoved(rows, fit)
 }
@@ -2711,6 +2825,13 @@ extract_ame_glm <- function(
   tryCatch(all.vars(str2lang(term)), error = function(e) term)
 }
 
+# The same for each of the AME rows `rows`. A table of marginaleffects names
+# the variable as the data do: `Weight (kg)` is no call.
+.ame_rows_vars <- function(rows) {
+  read <- if (is.null(rows$contrast)) .ame_row_vars else as.character
+  lapply(rows$term, read)
+}
+
 # The AME rows of the predictors `step` emptied: the numeric rows of an
 # avg_slopes() table, or the numeric rows of the lm and glm route. The
 # rows of the predictors of attr(step, "drop") are removed instead.
@@ -2723,9 +2844,8 @@ extract_ame_glm <- function(
   if (!identical(class(rows), "data.frame")) {
     rows <- as.data.frame(rows)
   }
-  on <- function(set) {
-    vapply(rows$term, function(t) any(.ame_row_vars(t) %in% set), logical(1))
-  }
+  vars <- .ame_rows_vars(rows)
+  on <- function(set) vapply(vars, function(v) any(v %in% set), NA)
   hit <- on(step) & .ame_number_rows(rows)
   rows <- .ame_empty(rows, hit)
   gone <- hit & on(attr(step, "drop"))

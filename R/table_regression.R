@@ -1691,9 +1691,10 @@
 #'   A term name is that of [stats::coef()], e.g. `"wt"`, `"cyl6"`,
 #'   `"factor(cyl)8"`. A pattern is a Perl regular expression, and one
 #'   identical to a term name also selects that term as written, with no
-#'   escaping (`"log(bili)"`). A pattern that selects no term is reported
-#'   by a warning (`spicy_no_match`), which lists the names of the terms.
-#'   The intercept, the thresholds and the
+#'   escaping (`"log(bili)"`). A column whose name is not a syntactic one
+#'   needs no backticks either (`"Weight (kg)"`). A pattern that selects no
+#'   term is reported by a warning (`spicy_no_match`), which lists the names
+#'   of the terms. The intercept, the thresholds and the
 #'   random effects are exempt. Mutually exclusive with `drop`. Filtering is
 #'   a display choice: `p_adjust` runs against the full coefficient family
 #'   before filtering. Default `NULL` (no filter). See

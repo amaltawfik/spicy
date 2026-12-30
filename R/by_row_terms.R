@@ -367,14 +367,13 @@
   if (!identical(class(rows), "data.frame")) {
     rows <- as.data.frame(rows)
   }
-  about <- if (is.null(rows$factor_term)) {
-    rows$term
-  } else {
-    ifelse(is.na(rows$factor_term), rows$term, rows$factor_term)
+  about <- rows
+  if (!is.null(rows$factor_term)) {
+    about$term <- ifelse(is.na(rows$factor_term), rows$term, rows$factor_term)
   }
   hit <- vapply(
-    about,
-    function(term) any(.ame_row_vars(term) %in% frozen$variables),
+    .ame_rows_vars(about),
+    function(v) any(v %in% frozen$variables),
     NA
   )
   quoted <- function(x) paste0("`", x, "`", collapse = ", ")

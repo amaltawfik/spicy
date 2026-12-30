@@ -469,11 +469,13 @@ apply_keep_drop_filter <- function(
 
 # Which of `terms` a `keep` / `drop` pattern selects: the term it names
 # exactly, as written ("log(bili)", "I(age^2)", "s(age)", whose
-# parentheses and carets a regular expression reads otherwise), and the
-# terms it matches as a Perl regular expression. A pattern that is no
+# parentheses and carets a regular expression reads otherwise), those of the
+# column it names, when the terms write it in backticks ("Weight (kg)"), and
+# the terms it matches as a Perl regular expression. A pattern that is no
 # regular expression selects by name only.
 .reg_pattern_hits <- function(pattern, terms) {
-  hit <- terms %in% pattern
+  column <- paste0("`", pattern, "`")
+  hit <- terms %in% pattern | grepl(column, terms, fixed = TRUE)
   if (.is_valid_perl_regex(pattern)) {
     hit <- hit | grepl(pattern, terms, perl = TRUE)
   }

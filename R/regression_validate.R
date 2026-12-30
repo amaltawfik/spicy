@@ -6073,14 +6073,12 @@ emit_standardized_caveat_if_needed <- function(
 # flexsurvreg, sampleSelection's selection). When no term labels are
 # extractable, returns has_problem = FALSE.
 detect_non_additive_terms <- function(fit) {
-  trms <- tryCatch(attr(stats::terms(fit), "term.labels"), error = function(e) {
-    NULL
-  })
-  if (is.null(trms)) {
+  tt <- tryCatch(stats::terms(fit), error = function(e) NULL)
+  if (is.null(attr(tt, "term.labels"))) {
     # Fallback path: build a terms object from formula(fit)'s RHS.
     # For multi-equation fits (sampleSelection) and parameter-based
     # fits (nls), this may still error; in that case skip the check.
-    trms <- tryCatch(
+    tt <- tryCatch(
       {
         f <- stats::formula(fit)
         # The is.list() predicate below is reached (and FALSE) for every
@@ -6092,25 +6090,34 @@ detect_non_additive_terms <- function(fit) {
         if (is.list(f) && length(f) > 0L) {
           f <- f[[1L]] # nocov
         }
-        attr(stats::terms(f), "term.labels")
+        stats::terms(f)
       },
       error = function(e) NULL
     )
   }
-  if (is.null(trms)) {
-    return(list(
-      has_problem = FALSE,
-      interactions = character(0),
-      transforms = character(0)
-    ))
+  # Read in the terms, not off their labels: a column name may hold ":" or "("
+  # (`Weight (kg)`).
+  trms <- attr(tt, "term.labels")
+  interactions <- transforms <- character(0)
+  if (length(trms) > 0L) {
+    holds <- attr(tt, "factors")
+    is_call <- vapply(rownames(holds), .is_transform, NA)
+    interactions <- trms[attr(tt, "order") > 1L]
+    transforms <- trms[colSums(holds[is_call, , drop = FALSE]) > 0]
   }
-  interactions <- trms[grepl(":", trms, fixed = TRUE)]
-  transforms <- trms[grepl("(", trms, fixed = TRUE)]
   list(
     has_problem = length(interactions) > 0L || length(transforms) > 0L,
     interactions = interactions,
     transforms = transforms
   )
+}
+
+# Is the variable of a formula, as its terms write it, a transformed column?
+# The random effects `(1 | id)` a formula keeps are none, nor is a name that
+# does not parse.
+.is_transform <- function(label) {
+  e <- tryCatch(str2lang(label), error = function(e) NULL)
+  is.call(e) && !.call_name(e) %in% c("|", "||")
 }
 
 # Step 26: detect AME-Satterthwaite path activation. Returns TRUE iff
