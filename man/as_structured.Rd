@@ -72,7 +72,8 @@ enters or of several rows (an interaction block), the term
 otherwise, and the fit-statistic token (\code{"nobs"}, \code{"r2"},
 \code{"fixed_effects"}, ...) on a fit-statistic row.
 \item \code{body$.level}: the factor level as the model names it (or the
-coefficient name, \code{"hp:cyl8"}, on a row of an interaction block,
+coefficient name, on a row of an interaction block, \code{"hp:cyl8"}, and
+in a section of an \code{mlogit} model, \code{"price"},
 or the absorbed factor of a fixed-effects block, or the grouping
 factor of a \code{"Groups (...)"} row, or the outcome category of a
 multinomial model's row under the header of its term); \code{NA}

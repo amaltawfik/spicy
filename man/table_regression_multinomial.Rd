@@ -145,7 +145,9 @@ reference that the note names (\verb{Reference alternative: <level>.}). The
 \code{keep}, \code{drop}, \code{labels} and \code{output = "long"} name a coefficient after
 its term and its alternative, \code{"income:boat"}. An interaction carries its
 whole term, \code{"income:age:boat"}, where mlogit writes \code{"income:boat"} a
-second time.
+second time. \code{\link[=inline]{inline()}} takes the section, then the coefficient:
+\code{inline(tbl, "boat", "income", "b")}, and for a shared one
+\code{inline(tbl, "All alternatives", "price", "b")}.
 
 \strong{Fit statistics.} See \ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{Fit statistics}} below.
 }

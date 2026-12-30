@@ -220,7 +220,7 @@ test_that("the parameters after the covariates belong to no alternative", {
   cf <- as_regression_frame(m)$coefs
   iv <- cf[startsWith(cf$term, "iv:"), ]
   expect_identical(iv$term, c("iv:boat", "iv:shore"))
-  expect_identical(iv$parent_var, rep("Alternative-invariant", 2L))
+  expect_identical(iv$parent_var, rep("All alternatives", 2L))
 
   # The standard deviation of the coefficient of an alternative is its own.
   # A fit by simulation has no Hessian.

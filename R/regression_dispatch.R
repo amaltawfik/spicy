@@ -3492,7 +3492,8 @@ output_word <- function(
 #'   otherwise, and the fit-statistic token (`"nobs"`, `"r2"`,
 #'   `"fixed_effects"`, ...) on a fit-statistic row.
 #' * `body$.level`: the factor level as the model names it (or the
-#'   coefficient name, `"hp:cyl8"`, on a row of an interaction block,
+#'   coefficient name, on a row of an interaction block, `"hp:cyl8"`, and
+#'   in a section of an `mlogit` model, `"price"`,
 #'   or the absorbed factor of a fixed-effects block, or the grouping
 #'   factor of a `"Groups (...)"` row, or the outcome category of a
 #'   multinomial model's row under the header of its term); `NA`

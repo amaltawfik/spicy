@@ -123,7 +123,7 @@ test_that("the caption of the shared coefficients follows the language", {
   expect_false(any(grepl("All alternatives", v, fixed = TRUE)))
   # The identity the frame publishes stays English.
   expect_true(
-    "Alternative-invariant" %in% as_regression_frame(fit)$coefs$parent_var
+    "All alternatives" %in% as_regression_frame(fit)$coefs$parent_var
   )
 })
 

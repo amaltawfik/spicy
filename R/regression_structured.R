@@ -448,6 +448,16 @@
   out
 }
 
+# The level of a row of the typed view (`.level`): that of its factor, or the
+# term of a row whose label is its term, in a block (the smooth term
+# "s(age)") or among the coefficients that the alternatives of an mlogit fit
+# share ("price").
+.reg_struct_level <- function(level, factor_term, term) {
+  of_term <- (is.na(level) | !nzchar(level)) &
+    (.reg_is_block(factor_term) | factor_term %in% .REG_SECTION_ALT_INVARIANT)
+  ifelse(of_term, term, level)
+}
+
 # Record `p_adjust` in the typed view as the descriptive tables do
 # (`.struct_attach_p_adjust()`): on the `col_meta` of each column that
 # holds the adjusted p-values -- `p`, or `p_adj` when the table shows it
@@ -486,6 +496,7 @@
     # factor and level, as the body names them.
     lvl <- rows$factor_level %||% rep(NA_character_, nrow(rows))
     ft <- rows$factor_term %||% rep(NA_character_, nrow(rows))
+    lvl <- .reg_struct_level(lvl, ft, rows$term)
     key <- ifelse(
       is.na(lvl) | is.na(ft),
       rows$term,
@@ -1054,12 +1065,8 @@ build_structured_body <- function(
       variable = if (is.na(rt$factor_term)) rt$term else rt$factor_term,
       level = if (no_level && !is.na(rt$outcome_prefix)) {
         rt$outcome_prefix
-      } else if (no_level && .reg_is_block(rt$factor_term)) {
-        # A block row whose label is its term (the smooth term "s(age)"):
-        # the term names the row.
-        rt$term
       } else {
-        rt$factor_level
+        .reg_struct_level(rt$factor_level, rt$factor_term, rt$term)
       },
       role = .struct_term_role(
         rt,

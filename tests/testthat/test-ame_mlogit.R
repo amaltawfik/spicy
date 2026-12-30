@@ -980,6 +980,55 @@ test_that("each effect stands in the section of its alternative", {
   )
 })
 
+test_that("the section of the shared coefficients has one name in every output", {
+  .aml_skip()
+  skip_if_not_installed("broom")
+  fit <- mlogit::mlogit(mode ~ price + catch | inc, data = .aml_long())
+  one <- "All alternatives"
+  shared <- c("price", "catch")
+  in_every_output <- function() {
+    r <- table_regression(fit)
+    lg <- as.data.frame(table_regression(fit, output = "long"))
+    expect_identical(lg$factor_term[match(shared, lg$term)], rep(one, 2L))
+    td <- as.data.frame(broom::tidy(r))
+    expect_identical(td$factor_term[match(shared, td$term)], rep(one, 2L))
+    # The term names the row where the output has no column for it.
+    wide <- table_regression(fit, output = "data.frame")
+    expect_identical(wide$variable[match(shared, wide$level)], rep(one, 2L))
+    body <- as_structured(r)$body
+    expect_identical(body$.level[body$.variable %in% one], c(NA, shared))
+    b <- body$B[match("catch", body$.level)]
+    expect_equal(b, stats::coef(fit)[["catch"]], tolerance = 1e-10)
+    expect_equal(
+      as.numeric(sub(
+        ",",
+        ".",
+        inline(r, "All alternatives", level = "catch", column = "b"),
+        fixed = TRUE
+      )),
+      round(b, 2)
+    )
+  }
+  in_every_output()
+  withr::local_options(spicy.language = "fr")
+  in_every_output()
+})
+
+test_that("the raw p-values of the shared coefficients stay with their rows", {
+  .aml_skip()
+  fit <- mlogit::mlogit(mode ~ price + catch | inc, data = .aml_long())
+  raw <- as_structured(table_regression(fit))$body
+  s <- as_structured(table_regression(fit, p_adjust = "holm"))
+  expect_identical(s$body$.level, raw$.level)
+  p <- raw$p[raw$.row_role == "level"]
+  expect_gt(sum(!is.na(p)), 7L)
+  expect_equal(
+    s$col_meta$p$p_unadjusted[s$body$.row_role == "level"],
+    p,
+    tolerance = 1e-12
+  )
+})
+
 test_that("the note says what the table shows", {
   .aml_skip()
   long <- .aml_long()

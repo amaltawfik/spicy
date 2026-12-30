@@ -9,7 +9,7 @@
 #     (summary(fit)$CoefTable carries Estimate / SE / z / Pr(>|z|));
 #     .mlogit_name_coefs() names the coefficients from the formula, and
 #     .mlogit_coefs() groups the rows into the two-segment layout
-#     (alternative-invariant block, then one section per alternative).
+#     ("All alternatives", then one section per alternative).
 #   * betareg::betareg -- beta regression for response in (0, 1).
 #     Two components: mean (the regression coefs) + precision (φ).
 #     Mirroring the pscl / glmmTMB convention, the frame's coefs
@@ -465,11 +465,11 @@ as_regression_frame.mlogit <- function(
   # user-validated 2026-07-04; dev/mlogit_two_segment_spec.md): a
   # row's GROUP is its alternative, not its predictor. The generic
   # (alternative-invariant) coefficients -- the model's centerpiece,
-  # shared across alternatives -- form a leading
-  # "Alternative-invariant" section; each alternative then gets its
-  # own labeled section (ASC + case-specific covariates) with bare
-  # row labels, so the reader scans within an alternative. Terms keep
-  # the "<term>:<alt>" names, which tidy() and keep / drop read.
+  # shared across alternatives -- form a leading "All alternatives"
+  # section; each alternative then gets its own labeled section (ASC +
+  # case-specific covariates) with bare row labels, so the reader scans
+  # within an alternative. Terms keep the "<term>:<alt>" names, which
+  # tidy() and keep / drop read.
   alt <- unname(alt[nm])
   parent_var <- ifelse(is.na(alt), .REG_SECTION_ALT_INVARIANT, alt)
   label <- ifelse(

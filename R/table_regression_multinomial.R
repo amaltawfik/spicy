@@ -100,7 +100,9 @@
 #' `keep`, `drop`, `labels` and `output = "long"` name a coefficient after
 #' its term and its alternative, `"income:boat"`. An interaction carries its
 #' whole term, `"income:age:boat"`, where mlogit writes `"income:boat"` a
-#' second time.
+#' second time. [inline()] takes the section, then the coefficient:
+#' `inline(tbl, "boat", "income", "b")`, and for a shared one
+#' `inline(tbl, "All alternatives", "price", "b")`.
 #'
 #' **Fit statistics.** See `r spicy:::.sec_link("Fit statistics")` below.
 #'

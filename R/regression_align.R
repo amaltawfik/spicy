@@ -70,7 +70,7 @@
 # translated caption, like the blocks above, but NOT a subordinate
 # block -- it opens the table instead of closing it -- so it stays out
 # of `.REG_BLOCK_TERMS`, and `.reg_is_block()` is FALSE for it.
-.REG_SECTION_ALT_INVARIANT <- "Alternative-invariant"
+.REG_SECTION_ALT_INVARIANT <- "All alternatives"
 
 # TRUE where `x` names a subordinate block. Vectorized, and FALSE on NA:
 # `factor_term` is NA for every row that belongs to no factor group.
@@ -99,7 +99,7 @@
   "Non-proportional effects" = "label_block_non_proportional",
   "Thresholds" = "label_block_thresholds",
   "Random effects" = "label_block_random_effects",
-  "Alternative-invariant" = "label_block_alternative_invariant"
+  "All alternatives" = "label_block_alternative_invariant"
 )
 
 # The caption a reader sees for one `factor_term`. A block resolves

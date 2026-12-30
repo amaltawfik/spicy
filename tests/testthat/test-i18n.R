@@ -502,12 +502,10 @@ test_that("every frozen block identity equals its English caption", {
   # it models, as the glmmTMB zero hurdle's does.
   # A second: the caption of the smooth terms of a GAM says what its B
   # column carries, the edf. And a caption takes the no-break spaces
-  # around "=" and ">" that the identity, a key, does not. A third: the
-  # section of an mlogit table is headed as its neighbours "boat:", "pier:".
+  # around "=" and ">" that the identity, a key, does not.
   renamed <- c(
     "Zero hurdle" = "Zero hurdle, Pr(y > 0)",
-    "Smooth terms" = "Smooth terms (edf)",
-    "Alternative-invariant" = "All alternatives"
+    "Smooth terms" = "Smooth terms (edf)"
   )
   for (blk in names(.REG_BLOCK_STR_KEYS)) {
     expect_identical(
