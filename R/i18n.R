@@ -1194,6 +1194,8 @@
   # A predictor of the location that `strata()` holds too, in a survreg fit:
   # a stratum the data do not have has no scale, hence no median.
   note_ame_stratum = "AME not shown for a predictor that also defines the strata, when its change leads to a stratum absent from the data: the median is not defined there.",
+  # A matrix of the data read by calls alone, `log(M)` (.ame_refuse_matrices()).
+  note_ame_matrix = "AME not shown for a matrix that a function of the formula reads: the AME moves one variable at a time.",
   # A variable of the alternatives of an mlogit fit, `price`: its effect on
   # the probability of the alternative it is that of.
   note_ame_own_alternative = "AME of a predictor that varies across alternatives: effect of its value for an alternative on the probability of that alternative (own effect); cross effects are not shown.",

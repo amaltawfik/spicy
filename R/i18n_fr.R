@@ -578,6 +578,7 @@
   note_ame_gap = "AME non rapport\u00E9 pour un pr\u00E9dicteur dont l'augmentation fait sortir certaines valeurs du domaine de sa transformation, o\u00F9 la pr\u00E9diction n'existe pas.",
   note_ame_unsettled = "AME non rapport\u00E9 pour un pr\u00E9dicteur dont la pente moyenne ne se stabilise pas quand le pas de la d\u00E9riv\u00E9e num\u00E9rique diminue.",
   note_ame_stratum = "AME non rapport\u00E9 pour un pr\u00E9dicteur qui d\u00E9finit aussi les strates, quand sa variation m\u00E8ne \u00E0 une strate absente des donn\u00E9es\u00A0: la m\u00E9diane n'y est pas d\u00E9finie.",
+  note_ame_matrix = "AME non rapport\u00E9 pour une matrice que lit une fonction de la formule\u00A0: l'AME fait varier une seule variable \u00E0 la fois.",
   note_ame_own_alternative = "AME d'un pr\u00E9dicteur qui varie d'une alternative \u00E0 l'autre\u00A0: effet de sa valeur pour une alternative sur la probabilit\u00E9 de cette alternative (effet propre). Les effets crois\u00E9s ne sont pas affich\u00E9s.",
   note_ame_tobit = "AME d'un mod\u00E8le tobit\u00A0: calcul\u00E9 sur la variable latente (non censur\u00E9e).",
   note_ame_median_time = "AME d'un mod\u00E8le de survie param\u00E9trique\u00A0: calcul\u00E9 sur le temps de survie m\u00E9dian.",

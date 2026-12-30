@@ -155,16 +155,16 @@ standardize_refit_glm <- function(
   # Under weights, the weighted means and SDs of .std_weights().
   rows <- .std_obs_rows(fit)
   sw <- .std_weights(fit)
+  vars <- all.vars(off$formula)
   for (nm in names(mf)) {
     if (!scale_y && identical(nm, resp_name)) {
       next
     }
-    # Matrix-valued columns (`poly(x, 2)` / `splines::ns()` bases,
-    # `cbind()` responses) are left untouched: scaling them column-blind
-    # corrupts the frame; the refit then declines into the algebraic
-    # fallback instead of hard-crashing here. A matrix of one column,
-    # that of scale(), is a vector.
-    if (is.numeric(mf[[nm]]) && NCOL(mf[[nm]]) == 1L) {
+    # The bases of a call (`poly(x, 2)`, `splines::ns()`) and an inline
+    # `cbind()` response are left untouched: the refit then declines into
+    # the algebraic fallback. A matrix that is a variable of the formula
+    # has its columns z-scored.
+    if (is.numeric(mf[[nm]]) && (NCOL(mf[[nm]]) == 1L || nm %in% vars)) {
       mf[[nm]] <- .z_std(mf[[nm]], sw, rows)$z
     }
   }

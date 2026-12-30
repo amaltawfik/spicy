@@ -431,7 +431,7 @@
     data <- as.data.frame(data)
     at <- function(rows) {
       d <- data[rows, , drop = FALSE]
-      p <- marginaleffects::predictions(fit, newdata = d, vcov = FALSE)
+      p <- .ame_predictions(fit, d)
       g <- as.character(p[["group"]] %||% rep("", nrow(p)))
       matrix(p$estimate[order(g, p$rowid)], nrow = length(rows))
     }

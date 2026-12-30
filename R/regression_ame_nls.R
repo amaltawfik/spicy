@@ -117,7 +117,7 @@
   parts <- lapply(data, function(x) {
     if (.spicy_is_categorical(x)) {
       split(seq_along(x), as.character(x))
-    } else if (is.numeric(x) || .ame_is_time(x)) {
+    } else if (!is.matrix(x) && (is.numeric(x) || .ame_is_time(x))) {
       at <- order(x)
       half <- seq_len(ceiling(length(at) / 2))
       list(at[half], rev(at)[half])
@@ -146,6 +146,13 @@
   without <- character(0)
   for (v in vars) {
     x <- data[[v]]
+    if (is.matrix(x)) {
+      without[[v]] <- paste0(
+        "it is a matrix, and the AME moves one variable at a time. Put its ",
+        "columns in the data as variables, name them in the formula and refit."
+      )
+      next
+    }
     binary <- all(x %in% 0:1)
     if (is.numeric(x) && (v %in% index || (v %in% compared && !binary))) {
       moved <- replace(data, v, list(factor(x)))
@@ -211,19 +218,7 @@
 # .warn_ame_data_check(); NULL when it can. `data`: the rows of the fit,
 # `moved`: those the AME is taken on (.nls_ame_inputs()).
 .nls_prediction_refusal <- function(fit, predict, data, moved) {
-  matrices <- names(Filter(is.matrix, data))
-  if (length(matrices) > 0L) {
-    structure(
-      sprintf(
-        "%s is a matrix, and the AME moves one variable at a time.",
-        paste0("`", matrices[1L], "`")
-      ),
-      hint = paste0(
-        "Put its columns in the data as variables, name them in the formula ",
-        "and refit."
-      )
-    )
-  } else if (!isTRUE(all.equal(predict(data), as.numeric(fit$m$fitted())))) {
+  if (!isTRUE(all.equal(predict(data), as.numeric(fit$m$fitted())))) {
     structure(
       paste0(
         "predicted on its own data, the model does not give back its fitted ",

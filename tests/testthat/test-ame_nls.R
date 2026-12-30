@@ -764,17 +764,44 @@ test_that("a variable without an AME keeps its row, with the reason", {
   )
   expect_identical(a$term, c("cplx", "z"))
   expect_identical(is.na(a$estimate), c(TRUE, FALSE))
-  # A matrix of predictors, read by column.
+  # A matrix of predictors, read by column, in a formula terms() refuses.
   d$X <- cbind(d$x, d$z)
-  fit <- nls(y ~ a + X[, 1] * b1 + b2 * w, d, start = c(a = 0, b1 = 1, b2 = 1))
+  fit <- nls(
+    y ~ a + X[, 1] * b1 + b2 * w^0.5,
+    d,
+    start = c(a = 0, b1 = 1, b2 = 1)
+  )
+  slope <- mean(0.5 / sqrt(d$w))
   expect_warning(
     a <- nls_ame_long(fit),
-    "`X` is a matrix, and the AME moves one variable at a time",
+    "`X`: it is a matrix, and the AME moves one variable at a time",
     fixed = TRUE,
-    class = "spicy_fallback"
+    class = "spicy_undefined_stat"
   )
   expect_identical(a$term, c("X", "w"))
-  expect_true(all(is.na(a$estimate)))
+  expect_identical(is.na(a$estimate), c(TRUE, FALSE))
+  expect_equal(
+    a$estimate[2L],
+    stats::coef(fit)[["b2"]] * slope,
+    tolerance = 1e-6
+  )
+  expect_equal(
+    a$std.error[2L],
+    sqrt(stats::vcov(fit)["b2", "b2"]) * slope,
+    tolerance = 1e-3
+  )
+  # A matrix that selects a parameter.
+  d$K <- cbind(as.integer(d$g), 1L)
+  fit <- nls(y ~ a[K[, 1]] + b * x, d, start = list(a = c(0, 0, 0), b = 1))
+  expect_warning(
+    a <- nls_ame_long(fit),
+    "`K`: it is a matrix, and the AME moves one variable at a time",
+    fixed = TRUE,
+    class = "spicy_undefined_stat"
+  )
+  expect_identical(a$term, c("K", "x"))
+  expect_identical(is.na(a$estimate), c(TRUE, FALSE))
+  expect_equal(a$estimate[2L], stats::coef(fit)[["b"]], tolerance = 1e-6)
 })
 
 test_that("a slope or an increase that does not exist empties the cells", {

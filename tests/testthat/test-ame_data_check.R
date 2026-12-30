@@ -1259,11 +1259,13 @@ test_that("a gam finds its data where the table is called", {
     # Two levels of g, x and z.
     expect_equal(sum(is.finite(r$ame)), 4L)
   }
-  # A column of the data can be a matrix.
+  # A column of the data can be a matrix. Its smooth has no AME: that is the
+  # only warning.
   r <- local_run(function(d_in) {
     mgcv::gam(y ~ s(m) + I(x^2) + C(g, contr.sum), data = d_in)
   })
-  expect_length(r$warnings, 0L)
+  expect_identical(sum(r$warnings == "warning"), 1L)
+  expect_true("spicy_undefined_stat" %in% r$warnings)
   expect_equal(sum(is.finite(r$ame)), 3L)
   # An `offset =` argument, which predict() of mgcv leaves out: the same
   # model by glm(), its offset in the formula.

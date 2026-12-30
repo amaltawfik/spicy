@@ -986,7 +986,7 @@ detect_factor_term_meta <- function(fit) {
   }
   out <- list()
   for (t in tl) {
-    col <- mf[[t]]
+    col <- mf[[t]] %||% mf[[.reg_untick(t)]]
     if (!is.matrix(col) || ncol(col) < 2L) {
       next
     }
@@ -2303,6 +2303,10 @@ detect_factor_term_meta <- function(fit) {
     # reference outcome and columns = predictor names (incl. Intercept).
     # The UNIQUE predictor names are colnames(coef(fit)).
     return(colnames(stats::coef(fit)))
+  }
+  if (inherits(fit, "mblogit")) {
+    # The same, where coef() gives one name per equation, "B~x".
+    return(colnames(fit$coefmat))
   }
   if (inherits(fit, c("clm", "clmm"))) {
     # ordinal::clm: coef(fit) returns thresholds AND predictors mixed

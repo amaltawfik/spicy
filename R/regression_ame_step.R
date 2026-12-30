@@ -62,8 +62,9 @@
 # them for what they are (.ame_engine_01()), or `slope` rests on a step their
 # values make unsafe (.ame_unsafe_step()).
 # `strata()` has no coefficient, and compares no level: a number another term
-# reads is moved out of its stratum.
-.ame_step_vars <- function(fit, vars, data, slope = TRUE) {
+# reads is moved out of its stratum. `plain`: the columns of a matrix that
+# the formulas read as it stands (.ame_matrices()).
+.ame_step_vars <- function(fit, vars, data, slope = TRUE, plain = NULL) {
   by_class <- c(
     "factor as.factor ordered as.ordered as.character C cluster",
     "interaction i mo"
@@ -85,7 +86,7 @@
     },
     intersect(vars, names(data))
   )
-  irregular <- .ame_irregular(fit, numbers)
+  irregular <- .ame_irregular(fit, setdiff(numbers, plain))
   numbers <- Filter(
     function(v) {
       x <- data[[v]]

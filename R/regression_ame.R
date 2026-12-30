@@ -344,6 +344,19 @@
       c(list(model, args$newdata %||% data), args[names(args) == "re.form"])
     )
   }
+  data <- args$newdata %||% data
+  # A matrix of the data goes by its columns (R/regression_ame_matrix.R).
+  matrices <- .ame_on_columns(model, data, fit)
+  if (!is.null(matrices)) {
+    vars <- .ame_matrix_vars(vars %||% .ame_predictors(fit), matrices)
+    if (length(vars) == 0L) {
+      return(NULL)
+    }
+    model <- matrices$model
+    data <- matrices$data
+    args["variables"] <- list(vars)
+    args["newdata"] <- list(if (!is.null(args$newdata)) data)
+  }
   # marginaleffects rebuilds its call from the expressions it is given
   # and evaluates them in its caller, so each argument is bound to its
   # own name where the call runs.
@@ -390,7 +403,6 @@
     if (is.null(axes)) tab else .ame_on_axes(tab, model, axes, ask, fun, a)
   }
   slope <- identical(ame_type, "slope")
-  data <- args$newdata %||% data
   w <- if (!slope) gap_wts %||% args$wts
   # The same number of trials in every row weights nothing in the average,
   # and counts in the standard deviation.
@@ -405,7 +417,7 @@
   # table of its own (`parts`): its slope over another step, or rows
   # .ame_guard_step() empties.
   all_vars <- unique(vars %||% .ame_predictors(fit))
-  checked <- .ame_step_vars(fit, all_vars, data, slope)
+  checked <- .ame_step_vars(fit, all_vars, data, slope, matrices$plain)
   found <- .ame_find_steps(
     checked,
     model,
@@ -491,7 +503,7 @@
   if (utils::packageVersion("marginaleffects") < "1.0.0") {
     return(NULL) # nocov
   }
-  at <- function(m, d) marginaleffects::predictions(m, d, vcov = FALSE)$estimate
+  at <- function(m, d) .ame_predictions(m, d)$estimate
   nd <- replace(data, time, lapply(data[time], as.numeric))
   tryCatch(
     {
@@ -769,11 +781,13 @@ extract_ame_rows <- function(
     rescue$why %||%
     .ame_frame_lacks(fit, md) %||%
     .ame_wts_unaligned(fit, if (is.data.frame(md)) nrow(md)) %||%
+    .ame_matrix_homonym(fit, md) %||%
     .freeze_refusal(frozen, fit, md)
   if (!is.null(why)) {
     .warn_ame_data_check(fit, why)
     return(empty_coefs_long())
   }
+  .ame_refuse_matrices(fit, md)
   # vcov() of an lm is NA for an aliased coefficient, which gave NA to the
   # SE of every AME, and for all of them without a residual df: no SE. A
   # matrix without NA is left whole: `[` takes the class of a clubSandwich
@@ -913,6 +927,7 @@ extract_ame_satterthwaite <- function(
   # linear in the coefficients whatever the formula, so every one of
   # them has its contrast (`build_ame_contrasts_for_predictor()`).
   .ame_state$refused <- NULL
+  attr(fit, "spicy_matrices") <- .ame_matrices(fit, .ame_lm_raw_data(fit))
   preds <- .ame_lm_predictor_vars(fit)
   if (length(preds) == 0L) {
     return(empty_coefs_long())
@@ -1032,6 +1047,10 @@ extract_ame_satterthwaite <- function(
     all.vars(str2lang(t))
   })))
   vars <- setdiff(vars, .offset_only_vars(fit))
+  matrices <- attr(fit, "spicy_matrices")
+  if (!is.null(matrices)) {
+    vars <- .ame_matrix_vars(vars, matrices)
+  }
   vars[vars %in% names(.ame_lm_raw_data(fit))]
 }
 
@@ -1039,11 +1058,13 @@ extract_ame_satterthwaite <- function(
 # those of zero weight (.ame_positive_data()): the model frame itself when
 # every variable of the formula is one of its columns, the fit's data with
 # the raw variables otherwise (the model frame of `I(x^2)` holds x^2, not x).
+# A matrix goes by its columns (.ame_matrices()).
 .ame_lm_raw_data <- function(fit) {
   data <- .ame_lm_raw_rows(fit)
   held <- attr(fit, "spicy_held")
   data[names(held)] <- lapply(held, function(x) stats::model.frame(fit)[[x]])
-  .ame_positive_data(fit, data) %||% data
+  data <- .ame_positive_data(fit, data) %||% data
+  .split_matrices(data, attr(fit, "spicy_matrices")$columns)
 }
 
 .ame_lm_raw_rows <- function(fit) {
@@ -1101,6 +1122,7 @@ extract_ame_satterthwaite <- function(
 # The model frame of the predictors on `nd`, with the levels and the
 # transforms of the fit.
 .ame_lm_frame <- function(fit, nd) {
+  nd <- .bind_matrices(nd, attr(fit, "spicy_matrices")$columns)
   args <- list(
     stats::delete.response(stats::terms(fit)),
     nd,
@@ -1246,13 +1268,17 @@ extract_ame_satterthwaite <- function(
   c(as.list(attr(tt, "variables"))[-1L], .ame_lm_offset(fit))
 }
 
-# Does `v` enter the design only as a bare column, and no offset? Then the
-# design is linear in v, and one step of any size gives the exact slope.
+# Does `v`, or the matrix it is a column of, enter the design only as it
+# stands, and no offset? Then the design is linear in v, and one step of any
+# size gives the exact slope.
 .ame_lm_enters_linearly <- function(fit, v) {
+  if (v %in% attr(fit, "spicy_matrices")$plain) {
+    return(TRUE)
+  }
   expr <- .ame_lm_expressions(fit)
   uses <- vapply(expr, function(e) v %in% all.vars(e), logical(1))
   bare <- vapply(expr, function(e) identical(e, as.name(v)), logical(1))
-  !any(uses & !bare)
+  any(uses) && !any(uses & !bare)
 }
 
 # For one predictor `v`, return a list of contrast specs:
@@ -2359,7 +2385,7 @@ extract_ame_glm <- function(
   pred <- function(X) {
     nd <- data[rep(rows, times = ncol(X)), , drop = FALSE]
     nd[[v]] <- as.vector(X)
-    p <- marginaleffects::predictions(fit, newdata = nd, vcov = FALSE)
+    p <- .ame_predictions(fit, nd)
     g <- if ("group" %in% names(p)) as.character(p$group) else ""
     do.call(
       rbind,
@@ -2549,14 +2575,21 @@ extract_ame_glm <- function(
 
 # The AME rows without those that measure nothing: a variable whose values
 # order the levels of a factor (`reorder(g, age)`), which moves no
-# prediction, or define the cohorts of `sunab()`. Neither is a term, as an
-# aliased variable is.
+# prediction, or define the cohorts of `sunab()`. Neither has a term or a
+# coefficient of its name, as an aliased variable has.
 .ame_drop_unmoved <- function(rows, fit) {
   unmoved <- .ame_number_rows(rows) &
     rows$estimate %in% 0 &
     (rows$std.error %||% rows$se) %in% c(0, NA) &
     !rows$term %in%
-      gsub("`", "", attr(.spicy_get_terms(fit), "term.labels"))
+      gsub(
+        "`",
+        "",
+        c(
+          attr(.spicy_get_terms(fit), "term.labels"),
+          .spicy_fixed_coef_names(fit)
+        )
+      )
   if (inherits(fit, "fixest")) {
     calls <- lapply(.ame_formulas(fit), function(f) {
       as.list(attr(stats::terms(f), "variables"))[-1L]
@@ -2673,7 +2706,8 @@ extract_ame_glm <- function(
   own <- .on_own_levels(fit, data)
   fit <- own$fit
   tt <- stats::terms(fit)
-  dat <- own$data
+  matrices <- .ame_matrices(fit, own$data)
+  dat <- .split_matrices(own$data, matrices$columns)
   off_terms <- as.character(attr(tt, "variables"))[-1L][attr(tt, "offset")]
   is_polr <- inherits(fit, "polr")
   if (is_polr) {
@@ -2696,6 +2730,7 @@ extract_ame_glm <- function(
   n_slope <- length(theta) - n_cut
   # The design matrix (no intercept) and the offset of the data `nd`.
   design <- function(nd) {
+    nd <- .bind_matrices(nd, matrices$columns)
     X <- if (is_polr) {
       Terms <- stats::delete.response(tt)
       m <- .without_contrasts_dropped(stats::model.frame(
@@ -2743,7 +2778,8 @@ extract_ame_glm <- function(
     fit,
     unique(block$term),
     dat,
-    identical(ame_type, "slope")
+    identical(ame_type, "slope"),
+    matrices$plain
   )
   setups <- lapply(seq_len(nrow(block)), function(i) {
     v <- block$term[i]
@@ -4051,8 +4087,8 @@ extract_ame_glm <- function(
 # `data`, read by insight in the model frame of `fit`, with the columns
 # the frame holds under their own name. insight names the column of
 # `I(w > m)` after `w`: written before the term `w`, it took its place,
-# and the AME of `w` was the effect of the threshold. NULL when no column
-# was replaced.
+# and the AME of `w` was the effect of the threshold. It cuts a matrix into
+# its columns, and leaves no `M`. NULL when no column was replaced.
 .ame_frame_own_columns <- function(fit, data) {
   mf <- tryCatch(stats::model.frame(fit), error = function(e) NULL)
   if (
@@ -4066,7 +4102,7 @@ extract_ame_glm <- function(
     function(v) {
       !isTRUE(all.equal(data[[v]], mf[[v]], check.attributes = FALSE))
     },
-    intersect(names(data), names(mf))
+    intersect(c(names(data), .ame_predictors(fit)), names(mf))
   )
   if (length(taken) == 0L) {
     return(NULL)
@@ -4528,8 +4564,10 @@ extract_ame_glm <- function(
       newdata <- held$data
       frozen <- held$frozen
     }
-    # A term that reads the other rows, and that the class does not hold.
-    why <- .freeze_refusal(frozen, fit_ame, newdata %||% md)
+    # Two predictors of one name, or a term that reads the other rows and that
+    # the class does not hold.
+    why <- .ame_matrix_homonym(fit_ame, newdata %||% md) %||%
+      .freeze_refusal(frozen, fit_ame, newdata %||% md)
     if (!is.null(why)) {
       .warn_ame_data_check(fit, why)
       return(NULL)
@@ -4703,6 +4741,7 @@ extract_ame_glm <- function(
       }
     )
   }
+  .ame_refuse_matrices(fit, step_data %||% .ame_model_data(fit))
   if (is.null(ame_table) || nrow(ame_table) == 0L) {
     return(NULL)
   }
@@ -5497,9 +5536,12 @@ extract_ame_glm <- function(
     attr(stats::terms(fit), "term.labels"),
     error = function(e) NULL
   )
+  # The columns of a matrix, `Ma` of `M`, stand where it does.
+  columns <- .matrix_columns(fit)
   vars <- unlist(lapply(labs, .ame_row_vars))
+  vars <- unlist(lapply(vars, function(v) c(v, columns[[v]])))
   by <- rows$parent_var %||% rows$factor_term
-  by <- ifelse(is.na(by), rows$term, by)
+  by <- ifelse(is.na(by) | rows$term %in% unlist(columns), rows$term, by)
   at <- vapply(by, function(t) min(1e6, match(.ame_row_vars(t), vars, 1e6L)), 1)
   # Column by column: the rows keep their attributes.
   rows[] <- lapply(rows, function(x) x[order(at)])
@@ -5612,8 +5654,9 @@ extract_ame_glm <- function(
 # variable, `log(x + 1)` or `I(x^2)`, takes the row of that coefficient.
 # A variable that names a column of a matrix term called on bare
 # variables, `cbind(x1, x2)` or the `FO(x1, x2)` of rsm, takes the row of
-# that column. Any other keeps its name. The coefficients of a multinom
-# fit are named after their outcome, "b: log(x + 1)".
+# that column. The column of a matrix whose name has backticks,
+# `` `my M`a ``, takes them. Any other keeps its name. The coefficients of a
+# multinom fit are named after their outcome, "b: log(x + 1)".
 .ame_coef_terms <- function(ame_terms, fit, coefs) {
   labs <- tryCatch(
     attr(stats::terms(fit), "term.labels"),
@@ -5628,6 +5671,7 @@ extract_ame_glm <- function(
   if (!is.null(coefs$outcome_level)) {
     rows <- c(rows, sub("^.*?: ", "", rows[!is.na(coefs$outcome_level)]))
   }
+  unticked <- gsub("`", "", rows)
   vapply(
     ame_terms,
     function(v) {
@@ -5640,6 +5684,8 @@ extract_ame_glm <- function(
         labs[[i]]
       } else if (length(column) == 1L) {
         column
+      } else if (v %in% unticked) {
+        rows[[match(v, unticked)]]
       } else {
         v
       }
@@ -5704,11 +5750,15 @@ extract_ame_glm <- function(
     },
     error = function(e) NULL
   )
+  dep <- .ame_read_columns(dep, fit)
+  columns <- unlist(.matrix_columns(fit))
   for (i in which(!(ame_rows$is_ref %in% TRUE))) {
-    v <- tryCatch(
-      all.vars(str2lang(ame_rows$parent_var[i])),
-      error = function(e) NULL
-    )
+    # The column of a matrix is a variable of its own.
+    v <- if (ame_rows$term[i] %in% columns) {
+      ame_rows$term[i]
+    } else {
+      .ame_row_vars(ame_rows$parent_var[i])
+    }
     cf <- names(dep)[vapply(dep, function(u) any(v %in% u), logical(1))]
     cf <- intersect(cf, names(df_coef))
     df_i <- min(df_coef[if (length(cf)) cf else names(df_coef)])

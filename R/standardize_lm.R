@@ -69,8 +69,14 @@ strip_formula_env <- function(formula) {
 }
 
 # z-score `x` for a refit: with the weighted mean and SD of .std_weights()
-# when `sw` is given, by .z_on_rows() otherwise. Returns list(z, sd).
+# when `sw` is given, by .z_on_rows() otherwise. Returns list(z, sd). A matrix
+# is z-scored column by column, and has an SD for each.
 .z_std <- function(x, sw = NULL, rows = NULL) {
+  if (NCOL(x) > 1L) {
+    by_column <- lapply(seq_len(ncol(x)), function(j) .z_std(x[, j], sw, rows))
+    x[] <- unlist(lapply(by_column, `[[`, "z"))
+    return(list(z = x, sd = vapply(by_column, `[[`, numeric(1), "sd")))
+  }
   if (is.null(sw)) {
     return(.z_on_rows(x, rows))
   }
@@ -252,18 +258,18 @@ standardize_refit_lm <- function(
 
   # z-score numeric columns (response + numeric predictors). Factor
   # columns are kept as-is (their dummies stay 0/1 in the design
-  # matrix, matching effectsize convention). Matrix-valued columns
-  # (`poly(x, 2)`, `splines::ns(x, 3)` bases, `cbind()` responses) are
-  # left untouched: scaling them column-blind corrupts the frame, and
-  # the refit below then declines into the posthoc fallback instead of
-  # hard-crashing here. A matrix of one column, that of scale(), is a
-  # vector. Means and SDs are those of the rows of positive
-  # weight; the rows of weight 0 stay in the refit, where they weigh 0.
-  # Under weights, the weighted means and SDs of .std_weights().
+  # matrix, matching effectsize convention). The bases of a call
+  # (`poly(x, 2)`, `splines::ns(x, 3)`) are left untouched: the refit
+  # below then declines into the posthoc fallback. A matrix that is a
+  # variable of the formula has its columns z-scored. Means and SDs are
+  # those of the rows of positive weight; the rows of weight 0 stay in the
+  # refit, where they weigh 0. Under weights, the weighted means and SDs of
+  # .std_weights().
   rows <- .std_obs_rows(fit)
   sw <- .std_weights(fit)
+  vars <- all.vars(off$formula)
   for (nm in names(mf)) {
-    if (is.numeric(mf[[nm]]) && NCOL(mf[[nm]]) == 1L) {
+    if (is.numeric(mf[[nm]]) && (NCOL(mf[[nm]]) == 1L || nm %in% vars)) {
       z <- .z_std(mf[[nm]], sw, rows)
       if (nm == names(mf)[1L]) {
         y_sd <- z$sd # the response is the first column
@@ -910,34 +916,33 @@ extract_beta_rows <- function(
   sw <- if (length(w_fit) == nrow(data)) .std_weights(fit, w_fit)
   raw_data <- data
   z_done <- character(0)
-  sd_done <- numeric(0)
+  sd_done <- list()
+  # The names a formula gives them, those a `.` stands for among them.
+  vars <- if (inherits(fit, "lme")) {
+    z_vars
+  } else {
+    all.vars(stats::terms(stats::formula(fit), data = data))
+  }
   for (nm in names(data)) {
     if (
       !(nm %in% z_vars) ||
         !is.numeric(data[[nm]]) ||
-        NCOL(data[[nm]]) != 1L ||
+        (NCOL(data[[nm]]) != 1L && !nm %in% vars) ||
         startsWith(nm, "(")
     ) {
-      next # skip matrix columns (poly/ns bases, cbind() responses)
+      next # skip the bases of a call (poly(), ns())
     }
     if (!scale_y && identical(nm, response_var)) {
       next
     } # skip y on glmm
-    sd_x <- if (is.null(sw)) {
-      stats::sd(
-        if (is.null(rows)) data[[nm]] else data[[nm]][rows],
-        na.rm = TRUE
-      )
-    } else {
-      .sd_std(data[[nm]], sw)
-    }
-    if (is.finite(sd_x) && sd_x > 0) {
-      data[[nm]] <- .z_std(data[[nm]], sw, rows)$z
+    z <- .z_std(data[[nm]], sw, rows)
+    if (all(is.finite(z$sd) & z$sd > 0)) {
+      data[[nm]] <- z$z
       z_done <- c(z_done, nm)
-      sd_done[[nm]] <- sd_x
+      sd_done[[nm]] <- z$sd
       if (identical(nm, response_var)) {
-        y_sd <- sd_x
-        y_mean <- mean(raw_data[[nm]] - data[[nm]] * sd_x)
+        y_sd <- z$sd
+        y_mean <- mean(raw_data[[nm]] - data[[nm]] * z$sd)
       }
     }
   }
@@ -1361,7 +1366,8 @@ extract_beta_rows <- function(
     lme = !(inherits(value, "formula") && length(value) == 3L)
   )
   for (v in names(map)) {
-    data[[map[[v]]]] <- raw_data[[v]] / sd_done[[v]]
+    # Column by column in a matrix.
+    data[[map[[v]]]] <- raw_data[[v]] / rep(sd_done[[v]], each = nrow(data))
   }
   list(value = value, data = data)
 }

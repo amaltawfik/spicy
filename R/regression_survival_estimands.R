@@ -728,7 +728,9 @@
 #   * `term`: what its rows are named after: the column of the model frame
 #     its AME is named after (.ame_lm_column()), `log(x)` or `factor(x)`,
 #     or the variable;
-#   * `through`: the terms that transform a variable moved by one unit.
+#   * `through`: the terms that transform a variable moved by one unit;
+#   * `column`, `block`, `label`: for a matrix, which moves one column at a
+#     time, the column and where its coefficient stands.
 # `skipped` holds the terms of a variable that one more unit cannot move:
 # their value depends on the other rows (`rank(x)`, `ave(x, g)`), whatever
 # .freeze_terms() did.
@@ -767,6 +769,27 @@
     spec <- list(var = v, term = if (kept) named else v)
     if (!all(vapply(pv[at[!bare]], .by_row, NA, data, env))) {
       out$skipped <- c(out$skipped, cols[at[!bare]])
+      next
+    }
+    if (is.matrix(x) && ncol(x) > 1L) {
+      if (!any(bare)) {
+        out$skipped <- c(out$skipped, cols[at])
+        next
+      }
+      label <- .spicy_column_suffixes(x)
+      out$vars <- c(
+        out$vars,
+        lapply(seq_along(label), function(j) {
+          list(
+            var = v,
+            column = j,
+            term = paste0(named, label[j]),
+            block = named,
+            label = label[j],
+            through = cols[at[!bare]]
+          )
+        })
+      )
       next
     }
     if (.spicy_is_categorical(x)) {
@@ -858,8 +881,8 @@
   row <- function(spec, d, j = NA_integer_) {
     data.frame(
       term = paste0(spec$term, spec$levels[j]),
-      parent_var = spec$term,
-      label = spec$levels[j] %||% spec$term,
+      parent_var = spec$block %||% spec$term,
+      label = spec$levels[j] %||% spec$label %||% spec$term,
       factor_level_pos = as.integer(j),
       ref_level = spec$levels[1L] %||% NA_character_,
       rmst = unname(d["rmst"]),
@@ -881,7 +904,11 @@
       }
     } else {
       plus <- data
-      plus[[spec$var]] <- col + 1
+      if (is.null(spec$column)) {
+        plus[[spec$var]] <- col + 1
+      } else {
+        plus[[spec$var]][, spec$column] <- col[, spec$column] + 1
+      }
       moved <- if (is.null(spec$through)) {
         curve_stats(plus)
       } else {
