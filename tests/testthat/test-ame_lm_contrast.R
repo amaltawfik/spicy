@@ -663,3 +663,16 @@ test_that("bs() says nothing of the values the slope moves past its knots", {
   # Any other warning goes through.
   expect_warning(.without_beyond_knots(warning("another")), "another")
 })
+
+test_that("the AME of a bare predictor is its coefficient in any unit", {
+  skip_on_cran()
+  skip_if_not_installed("clubSandwich")
+  d <- .ame_lm_data()
+  for (unit in c(1e-17, 1, 1e17)) {
+    d$u <- d$x * unit
+    fit <- lm(y ~ u + z, data = d)
+    a <- .ame_long(fit, vcov = "CR2", cluster = d$cl)
+    b <- stats::coef(fit)[["u"]]
+    expect_equal(a$estimate[a$term == "u"] / b, 1, tolerance = 1e-12)
+  }
+})

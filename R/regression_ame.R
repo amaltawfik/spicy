@@ -1268,17 +1268,18 @@ build_ame_contrasts_for_predictor <- function(fit, v, ame_type = "slope") {
 }
 
 # Numeric predictor: c = average over the observations of the change of
-# the design row when v moves, so that c'b is the AME.
-# * `gap` (`slope = FALSE`): the change from v to v + gap, the "unit"
-#   and "sd" quantities, and the slope of a v that enters the design
-#   linearly (one step of any size is then the exact derivative).
-# * `slope = TRUE` and v inside a transform: the derivative, by the
-#   centered difference with the step of marginaleffects' avg_slopes()
+# the design row when v moves, so that c'b is the AME (b: the coefficients
+# and the 1 of the offset, .ame_lm_coefs()).
+# * v that enters the design linearly, or `binary`, the change from 0 to 1
+#   marginaleffects reports for a 0/1 predictor: `gap` times the difference
+#   of the design between v = 1 and v = 0, exact in any unit.
+# * `slope = TRUE` and v inside a transform or an offset: the derivative, by
+#   the centered difference with the step of marginaleffects' avg_slopes()
 #   (1e-4 times the range of v), exact for a polynomial of degree 2, or
 #   the step .ame_step_for() chooses, as the other route does. A
 #   contrast of zeros when there is none: .ame_guard_step() empties it.
-# * `binary = TRUE`: the change from v = 0 to v = 1, the contrast
-#   marginaleffects reports for a 0/1 predictor.
+# * `slope = FALSE`: the change from v to v + gap, the "unit" and "sd"
+#   quantities.
 build_numeric_ame_contrast <- function(
   fit,
   v,
@@ -1288,13 +1289,18 @@ build_numeric_ame_contrast <- function(
 ) {
   data <- .ame_lm_raw_data(fit)
   x <- data[[v]]
-  design_at <- function(val, rows = seq_along(val)) {
+  design_at <- function(val, rows = seq_len(nrow(data))) {
     nd <- data[rows, , drop = FALSE]
     nd[[v]] <- val
     .ame_lm_design(fit, .ame_lm_frame(fit, nd))
   }
+  if (binary || .ame_lm_enters_linearly(fit, v)) {
+    all_at <- function(val) replace(unclass(x), TRUE, val)
+    d <- gap * (design_at(all_at(1)) - design_at(all_at(0)))
+    return(.ame_contrast_row_average(d, fit))
+  }
   found <- NULL
-  if (!binary && length(.ame_irregular(fit, v)) > 0L) {
+  if (length(.ame_irregular(fit, v)) > 0L) {
     b <- .ame_lm_coefs(fit)
     known <- !is.na(b)
     found <- .ame_step_for(
@@ -1311,9 +1317,7 @@ build_numeric_ame_contrast <- function(
       return(replace(b, TRUE, 0))
     }
   }
-  if (binary) {
-    d <- design_at(rep(1, length(x))) - design_at(rep(0, length(x)))
-  } else if (slope && !.ame_lm_enters_linearly(fit, v)) {
+  if (slope) {
     h <- found$step %||% (1e-4 * diff(range(as.numeric(x))))
     if (h == 0) {
       h <- 1e-4 # nocov
