@@ -57,17 +57,6 @@
         show_columns = "ame_se": glmmTMB_ordinal
       ----
       error: spicy_invalid_input, spicy_error
-        AME columns are not available for `selection`.
-        i No average-marginal-effects backend exists for this class (see ?table_regression_models, column AME).
-        i Drop the AME token(s) from `show_columns`.
-      Received by 5:
-        show_columns = "ame": selection
-        show_columns = "ame_ci": selection
-        show_columns = "ame_df": selection
-        show_columns = "ame_p": selection
-        show_columns = "ame_se": selection
-      ----
-      error: spicy_invalid_input, spicy_error
         AME columns are not available for `vglm`.
         i The fitted values of a family are not always a mean or a probability (`laplace()` gives a median, `gev()` quantiles). The AME is computed for the families with the table of their model (see ?table_regression_vglm), and `uninormal()` is not one of them.
         i Drop the AME token(s) from `show_columns`.
@@ -2906,26 +2895,26 @@
         `ci_method = "boot_percentile"` requires `vcov = "bootstrap"` for every model.
         i Percentile CIs are quantiles of the bootstrap replicates; they reuse the same resamples as the bootstrap SEs (no second resampling pass).
         i Set `vcov = "bootstrap"` (tune with `boot_n`), or drop `ci_method = "boot_percentile"`.
-      Received by 109:
-        ci_method = "boot_percentile": bam, betareg, brglm_mean, brglm_ml, clm,
-            clm_nominal, clm_scale, clmm, coxph, coxph_cluster, coxph_strata,
-            cph, cph_xy, fenegbin, feols, feols_iv, feols_nofe, fepois,
-            fepois_nofe, flac, flexsurvreg, flic, gam, gam_betar, gam_logit,
-            gam_nb, geeglm, glm.nb, glm_gamma, glm_gaussian, glm_logit,
-            glm_poisson, glm_probit, glm_quasi, glmer, glmer_nb, glmmTMB,
-            glmmTMB_beta, glmmTMB_disp, glmmTMB_hurdle, glmmTMB_nbinom1,
-            glmmTMB_nbinom2, glmmTMB_ordinal, glmmTMB_reml, glmmTMB_zi, glmrob,
-            gls, hurdle, hurdle_negbin, iv_robust, ivreg, ivreg_AER, lm,
-            lm_robust, lm_robust_fe, lm_weighted, lme, lme_contrasts, lmer,
-            lmer_ml, lmrob, logistf, logistf_wald, lrm, lrm_ordinal, lrm_robcov,
-            lrm_xy, mblogit, mlogit, mmrm, mmrm_empirical, multinom, nls, ols,
-            ols_xy, plm_between, plm_fd, plm_iv, plm_pooling, plm_random,
-            plm_twoways, plm_weighted, plm_within, polr, pvgam, rivreg, rlm,
-            rms_Glm, rms_Glm_logit, rms_Glm_xy, rq, selection, survreg,
-            survreg_robust, survreg_strata, svycoxph, svyglm, svyglm_binomial,
-            svyglm_quasibinomial, svyolr, tobit, vglm, vglm_betabinomial,
-            vglm_multinomial, vglm_negbinomial, vglm_ordinal, vglm_tobit,
-            zeroinfl, zeroinfl_negbin
+      Received by 110:
+        ci_method = "boot_percentile": bam, betareg, betareg_extended,
+            brglm_mean, brglm_ml, clm, clm_nominal, clm_scale, clmm, coxph,
+            coxph_cluster, coxph_strata, cph, cph_xy, fenegbin, feols, feols_iv,
+            feols_nofe, fepois, fepois_nofe, flac, flexsurvreg, flic, gam,
+            gam_betar, gam_logit, gam_nb, geeglm, glm.nb, glm_gamma,
+            glm_gaussian, glm_logit, glm_poisson, glm_probit, glm_quasi, glmer,
+            glmer_nb, glmmTMB, glmmTMB_beta, glmmTMB_disp, glmmTMB_hurdle,
+            glmmTMB_nbinom1, glmmTMB_nbinom2, glmmTMB_ordinal, glmmTMB_reml,
+            glmmTMB_zi, glmrob, gls, hurdle, hurdle_negbin, iv_robust, ivreg,
+            ivreg_AER, lm, lm_robust, lm_robust_fe, lm_weighted, lme,
+            lme_contrasts, lmer, lmer_ml, lmrob, logistf, logistf_wald, lrm,
+            lrm_ordinal, lrm_robcov, lrm_xy, mblogit, mlogit, mmrm,
+            mmrm_empirical, multinom, nls, ols, ols_xy, plm_between, plm_fd,
+            plm_iv, plm_pooling, plm_random, plm_twoways, plm_weighted,
+            plm_within, polr, pvgam, rivreg, rlm, rms_Glm, rms_Glm_logit,
+            rms_Glm_xy, rq, selection, survreg, survreg_robust, survreg_strata,
+            svycoxph, svyglm, svyglm_binomial, svyglm_quasibinomial, svyolr,
+            tobit, vglm, vglm_betabinomial, vglm_multinomial, vglm_negbinomial,
+            vglm_ordinal, vglm_tobit, zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         `ci_method = "hdi"` is defined only for Bayesian fits (`stanreg` / `brmsfit`).
@@ -2945,8 +2934,8 @@
         `ci_method = "hdi"` is defined only for Bayesian fits (`stanreg` / `brmsfit`).
         x `betareg` has no posterior draws to take a highest-density interval of.
         i Frequentist fits use `ci_method = "wald"` (default), `"profile"`, or `"boot_percentile"`.
-      Received by 1:
-        ci_method = "hdi": betareg
+      Received by 2:
+        ci_method = "hdi": betareg, betareg_extended
       ----
       error: spicy_invalid_input, spicy_error
         `ci_method = "hdi"` is defined only for Bayesian fits (`stanreg` / `brmsfit`).
@@ -3308,8 +3297,8 @@
         `ci_method = "profile"` is not available for `betareg` fits.
         x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
         i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "CR0" or "CR1".
-      Received by 1:
-        ci_method = "profile": betareg
+      Received by 2:
+        ci_method = "profile": betareg, betareg_extended
       ----
       error: spicy_invalid_input, spicy_error
         `ci_method = "profile"` is not available for `brglmFit` fits.
@@ -4450,6 +4439,7 @@
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not supported for this model class (`selection`).
         i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "basic" (with beta): selection
       ----
@@ -4743,6 +4733,7 @@
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not supported for this model class (`selection`).
         i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "posthoc" (with beta): selection
       ----
@@ -5022,6 +5013,7 @@
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "pseudo"` is not supported for this model class (`selection`).
         i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "pseudo" (with beta): selection
       ----
@@ -5315,6 +5307,7 @@
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not supported for this model class (`selection`).
         i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "refit" (with beta): selection
       ----
@@ -5608,6 +5601,7 @@
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not supported for this model class (`selection`).
         i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "smart" (with beta): selection
       ----
