@@ -291,7 +291,9 @@ render_regression_table <- function(
   # An intercept with no value in any displayed column of any model (a
   # table of AME columns alone) leaves the display, typed view included,
   # as do the columns of a term whose AME heads them (`.reg_key_rows()`):
-  # the AME then stands on a row of its own, named after the term.
+  # the AME then stands on a row of its own, named after the term. So do the
+  # constants of the alternatives of an mlogit fit and the coefficients they
+  # share, whose AME are in the sections of the alternatives.
   # tidy() and the long output keep its row. A table it would empty keeps it.
   # One call for this pass and the loop below. It reads `coefs` when
   # called, so the loop sees the rows this pass leaves.
@@ -317,8 +319,11 @@ render_regression_table <- function(
       summed = aligned$summed
     )
   }
-  in_head <- term_meta$factor_term %in% aligned$ame_heads
-  icpt <- which(term_meta$is_intercept %in% TRUE | in_head)
+  block <- term_meta$factor_term
+  no_ame <- block %in%
+    c(aligned$ame_heads, .REG_SECTION_ALT_INVARIANT) |
+    term_meta$term == paste0("(Intercept):", block)
+  icpt <- which(term_meta$is_intercept %in% TRUE | no_ame)
   blank <- vapply(
     icpt,
     function(i) {
@@ -2772,8 +2777,11 @@ format_term_label <- function(
   pre <- .reg_block_prefix(block)
   name <- substring(term, nchar(pre) + 1L)
   if (!startsWith(term, pre)) {
-    # A contrast named by its whole coefficient (.spicy_factor_codings()).
-    whole <- startsWith(lvl, block) %in% TRUE
+    # A contrast named by its whole coefficient (.spicy_factor_codings()),
+    # or a coefficient of mlogit, shared by the alternatives ("price") or
+    # under one of them ("income" of "income:boat").
+    in_section <- term %in% c(lvl, paste0(lvl, ":", block))
+    whole <- in_section || startsWith(lvl, block) %in% TRUE
     return(if (whole) .reg_untick(lvl) else lvl)
   }
   if (!grouped || lvl == name) {

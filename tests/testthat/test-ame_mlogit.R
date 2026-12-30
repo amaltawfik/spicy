@@ -1029,6 +1029,50 @@ test_that("the raw p-values of the shared coefficients stay with their rows", {
   )
 })
 
+test_that("a name is shown without its backticks in every section", {
+  .aml_skip()
+  long <- .aml_long()
+  long[["the price"]] <- long$price
+  long[["my income"]] <- long$inc
+  fit <- mlogit::mlogit(mode ~ `the price` | `my income`, data = long)
+  shown <- function(...) trimws(table_regression(fit, ...)$Variable)
+  v <- shown(show_columns = c("b", "ame"))
+  expect_identical(sum(v == "the price"), 5L)
+  expect_identical(sum(v == "my income"), 4L)
+  expect_false(any(grepl("`", v, fixed = TRUE)))
+  # The term is the coefficient, and the AME on the same row bears its name.
+  a <- .aml_rows(fit)
+  expect_setequal(
+    a$term,
+    paste0(rep(c("`the price`:", "`my income`:"), each = 4L), .aml_alts)
+  )
+  expect_identical(sum(shown(keep = "^`the price`$") == "the price"), 1L)
+  v <- shown(labels = c("`the price`" = "Price (USD)"))
+  expect_identical(sum(v == "Price (USD)"), 1L)
+})
+
+# As the intercepts of a multinom fit.
+test_that("the rows without an AME leave a table of AME columns alone", {
+  .aml_skip()
+  fit <- mlogit::mlogit(mode ~ price + catch | inc, data = .aml_long())
+  section <- c("inc", "price", "catch")
+  rows <- unlist(lapply(
+    c("boat:", "charter:", "pier:", "beach:"),
+    function(h) c(h, section)
+  ))
+  r <- table_regression(fit, show_columns = c("ame", "ame_p"))
+  expect_identical(trimws(r$Variable), c(rows, "n", "AIC"))
+  body <- as_structured(r)$body
+  expect_identical(trimws(body$Variable), c(rows, "n", "AIC"))
+  # The long output keeps them.
+  lg <- as.data.frame(table_regression(
+    fit,
+    show_columns = c("ame", "ame_p"),
+    output = "long"
+  ))
+  expect_true(all(c("price", "(Intercept):boat") %in% lg$term))
+})
+
 test_that("the note says what the table shows", {
   .aml_skip()
   long <- .aml_long()

@@ -597,9 +597,9 @@
 }
 
 # The name of the AME rows of the number `v`: the term of its coefficients
-# when it enters the model through that term alone, `log(income)`, or `v`.
-# The rule of the other classes (.ame_coef_terms()). `vars`: the variables of
-# the formula, its constants apart.
+# when it enters the model through that term alone, `log(income)`, or `v` as
+# the terms write it. The rule of the other classes (.ame_coef_terms()).
+# `vars`: the variables of the formula, its constants apart.
 .mlogit_coef_label <- function(fit, v, terms, vars) {
   labs <- unlist(lapply(
     seq_len(length(fit$formula)[2L]),
@@ -612,7 +612,7 @@
   alone <- length(on) == 1L &&
     identical(intersect(.ame_row_vars(on), vars), v) &&
     any(paste0(on, ":", alts) %in% terms)
-  if (alone) on else v
+  if (alone) on else .reg_tick_as_terms(v, fit)
 }
 
 # The AME cells of a predictor whose prediction jumps at a threshold are
