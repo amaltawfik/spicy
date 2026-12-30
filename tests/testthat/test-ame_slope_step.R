@@ -809,6 +809,117 @@ test_that("the step checked is the one marginaleffects takes", {
   expect_null(.ame_engine_step(list(), "inc"))
 })
 
+# By class of model: its formula, `RHS` standing for the predictors, its
+# call, and the derivative of its prediction in its linear predictor, a
+# column per outcome category (none for a linear model, where it is 1).
+slope_classes <- list(
+  gam = list(
+    form = "yb ~ RHS",
+    fit = quote(mgcv::gam(f, family = binomial, data = d)),
+    rate = function(fit) stats::dlogis(fit$linear.predictors)
+  ),
+  gls = list(form = "yi ~ RHS", fit = quote(nlme::gls(f, data = d))),
+  lme = list(
+    form = "yg ~ RHS",
+    fit = quote(nlme::lme(f, data = d, random = ~ 1 | g))
+  ),
+  lmer = list(
+    form = "yg ~ RHS + (1 | g)",
+    fit = quote(lme4::lmer(f, data = d))
+  ),
+  glmmTMB = list(
+    form = "yg ~ RHS + (1 | g)",
+    fit = quote(glmmTMB::glmmTMB(f, data = d))
+  ),
+  plm = list(
+    form = "yg ~ RHS",
+    fit = quote(plm::plm(f, data = d, index = c("g", "wave")))
+  ),
+  ivreg = list(
+    form = "yi ~ RHS + age | RHS + log(age)",
+    fit = quote(ivreg::ivreg(f, data = d))
+  ),
+  svyglm = list(
+    form = "yi ~ RHS",
+    fit = quote(survey::svyglm(
+      f,
+      design = survey::svydesign(ids = ~1, weights = ~w, data = d)
+    ))
+  ),
+  betareg = list(
+    form = "p ~ RHS",
+    fit = quote(betareg::betareg(f, data = d)),
+    rate = function(fit) stats::fitted(fit) * (1 - stats::fitted(fit))
+  ),
+  zeroinfl = list(
+    form = "cnt ~ RHS | 1",
+    fit = quote(pscl::zeroinfl(f, data = d)),
+    rate = function(fit) stats::fitted(fit)
+  ),
+  # The mean of the positive counts is l / (1 - exp(-l)).
+  hurdle = list(
+    form = "cnt ~ RHS | 1",
+    fit = quote(pscl::hurdle(f, data = d)),
+    rate = function(fit) {
+      l <- stats::predict(fit, type = "count")
+      stats::fitted(fit) * (1 - l / expm1(l))
+    }
+  ),
+  # The AME is that of the median.
+  survreg = list(
+    form = "survival::Surv(time, event) ~ RHS",
+    fit = quote(survival::survreg(f, data = d, dist = "lognormal")),
+    rate = function(fit) exp(fit$linear.predictors)
+  ),
+  # P(Y <= j) grows with the linear predictor.
+  vglm = list(
+    form = "yo ~ RHS",
+    fit = quote(VGAM::vglm(f, VGAM::cumulative(parallel = TRUE), data = d)),
+    rate = function(fit) {
+      below <- t(apply(VGAM::fitted(fit), 1L, cumsum))[, 1:2]
+      cut <- below * (1 - below)
+      cbind(cut[, 1L], cut[, 2L] - cut[, 1L], -cut[, 2L])
+    }
+  )
+)
+
+for (id in names(slope_classes)) {
+  test_that(paste("the average slope is exact, or not given:", id), {
+    skip_on_cran()
+    skip_if_not_installed("marginaleffects")
+    case <- slope_classes[[id]]
+    skip_if_not_installed(as.character(case$fit[[1L]][[2L]]))
+    d <- slope_data()
+    w <- if (id == "svyglm") d$w else rep(1, nrow(d))
+    # The formula in the call, as a user writes it.
+    fit_of <- function(rhs) {
+      f <- stats::as.formula(gsub("RHS", rhs, case$form, fixed = TRUE))
+      eval(do.call(substitute, list(case$fit, list(f = f))))
+    }
+    # The mean of the coefficient of `term` times `by` and the rate.
+    average <- function(fit, res, term, by) {
+      b <- res$b$estimate[sub("^.*: ", "", res$b$term) == term][1L]
+      rate <- if (is.null(case$rate)) rep(1, nrow(d)) else case$rate(fit)
+      unname(b * colSums(as.matrix(rate) * by * w) / sum(w))
+    }
+    fit <- fit_of("log(inc) + z")
+    res <- slope_tab(fit)
+    exact <- average(fit, res, "log(inc)", 1 / d$inc)
+    row <- expect_exact_row(res, "log(inc)", exact)
+    if (is.null(case$rate)) {
+      se <- res$b$se[res$b$term == "log(inc)"]
+      expect_equal(row$se, se * sum(w / d$inc) / sum(w), tolerance = 1e-3)
+    }
+    # No slope at 0, and the other predictor keeps its own.
+    fit <- fit_of("sqrt(x) + z")
+    res <- slope_tab(fit)
+    said <- "just beside 60 of its 300 observed values"
+    expect_emptied(res, "sqrt(x)", said, edge_note)
+    exact <- average(fit, res, "z", 1)
+    expect_equal(slope_row(res, "z")$estimate, exact, tolerance = 1e-6)
+  })
+}
+
 test_that("a multinomial fit says the AME it cannot give", {
   skip_on_cran()
   skip_if_not_installed("marginaleffects")
