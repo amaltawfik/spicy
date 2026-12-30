@@ -74,7 +74,8 @@ spicy_abort <- function(
 # time spicy rebuilds that frame. `.engine_warnings_open()` starts the log
 # in the function the user called, for the tables it builds in turn, and
 # returns the function that closes it. `.engine_warnings_once()` lets each
-# message pass the first time. A spicy warning is never touched.
+# message pass the first time, and all of them outside a table. A spicy
+# warning is never touched.
 .engine_warnings <- new.env(parent = emptyenv())
 
 .engine_warnings_open <- function() {
@@ -89,12 +90,13 @@ spicy_abort <- function(
   withCallingHandlers(
     expr,
     warning = function(w) {
-      if (!inherits(w, "spicy_warning")) {
+      seen <- .engine_warnings$seen
+      if (!is.null(seen) && !inherits(w, "spicy_warning")) {
         msg <- conditionMessage(w)
-        if (msg %in% .engine_warnings$seen) {
+        if (msg %in% seen) {
           invokeRestart("muffleWarning")
         }
-        .engine_warnings$seen <- c(.engine_warnings$seen, msg)
+        .engine_warnings$seen <- c(seen, msg)
       }
     }
   )

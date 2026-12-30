@@ -679,4 +679,8 @@ test_that("a warning the model frame gives at each rebuild is said once", {
     )),
     1L
   )
+  # Outside a table each rebuild says it, and no log is left open.
+  expect_identical(said(.spicy_contrast_specs(fit)), 1L)
+  expect_identical(said(.spicy_contrast_specs(fit)), 1L)
+  expect_null(.engine_warnings$seen)
 })

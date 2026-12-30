@@ -1032,7 +1032,10 @@ detect_factor_term_meta <- function(fit) {
         stats::model.matrix(fit)
       }
     }
-    specs <- tryCatch(attr(X(), "contrasts"), error = function(e) NULL)
+    # The model frame is rebuilt, by each reader of the codings of a table.
+    specs <- .engine_warnings_once(
+      tryCatch(attr(X(), "contrasts"), error = function(e) NULL)
+    )
     if (inherits(fit, "glmmTMB")) {
       specs <- c(specs, .glmmTMB_component_contrasts(fit, names(specs)))
     }
