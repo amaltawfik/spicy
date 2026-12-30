@@ -112,7 +112,8 @@
     NA
   )
   inference <- c("std_error", "ci_lower", "ci_upper", "statistic", "p_value")
-  coefs[coefs$estimate_type == "ame" & constant, inference] <- NA_real_
+  cells <- c(inference, "df", "test_type")
+  coefs[coefs$estimate_type == "ame" & constant, cells] <- NA
   coefs
 }
 

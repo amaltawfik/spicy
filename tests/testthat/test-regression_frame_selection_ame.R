@@ -871,7 +871,7 @@ test_that("a variance that is not finite leaves the estimates alone", {
   d$cents <- 100 * d$cents
   start[["cents"]] <- start[["cents"]] / 100
   ml <- sampleSelection::selection(fs, fo, d, start = start)
-  cols <- c("b", "se", "p", "ame", "ame_se", "ame_p")
+  cols <- c("b", "se", "p", "df", "ame", "ame_se", "ame_p", "ame_df")
   for (fit in list(two, ml)) {
     V <- stats::vcov(fit)
     expect_false(any(is.finite(diag(V))[1:4]))
@@ -882,7 +882,7 @@ test_that("a variance that is not finite leaves the estimates alone", {
       "Infinite variance of .*\\(outcome: wage\\); SE, CI and p are left empty."
     )
     a <- got$value
-    expect_true(all(is.na(a[c("std.error", "df")])))
+    expect_true(all(is.na(a$std.error)))
     rows <- d
     if (identical(fit$method, "2step")) {
       rows$cents <- d$cents / 100

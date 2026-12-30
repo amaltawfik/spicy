@@ -877,8 +877,10 @@ as_regression_frame.selection <- function(
   outcome_idx <- seq_len(n_out) + n_sel
   # summary() tests every row against a t on the residual df of the fit
   # (coefTable(est, se, param$df)), in ML and in two-step alike; the
-  # intervals use the same distribution.
-  df <- .selection_df(fit)
+  # intervals use the same distribution. A coefficient held by `fixed` has
+  # none.
+  df <- rep(.selection_df(fit), nrow(est_mat))
+  df[fit$fixed] <- NA
 
   blocks <- list()
   if (length(selection_idx) > 0L) {
@@ -886,7 +888,7 @@ as_regression_frame.selection <- function(
       est_mat[selection_idx, , drop = FALSE],
       outcome_label = "selection",
       ci_level = ci_level,
-      df = df,
+      df = df[selection_idx],
       design = .selection_design(
         fit,
         "selection",
@@ -899,7 +901,7 @@ as_regression_frame.selection <- function(
       est_mat[outcome_idx, , drop = FALSE],
       outcome_label = "outcome",
       ci_level = ci_level,
-      df = df,
+      df = df[outcome_idx],
       design = .selection_design(fit, "outcome", rownames(est_mat)[outcome_idx])
     )
   }
@@ -1023,10 +1025,11 @@ as_regression_frame.selection <- function(
 
 
 # Helper: build a coefs block from a slice of summary$estimate. The test
-# is summary()'s own t on `df`, and the interval uses the same t. With the
-# design of the equation (.selection_design()), a factor level is named by
-# its level under the header of its factor, and the factor has its
-# reference row, as in a multinomial model.
+# is summary()'s own t on `df`, one per coefficient, NA for one without a
+# test, and the interval uses the same t. With the design of the equation
+# (.selection_design()), a factor level is named by its level under the
+# header of its factor, and the factor has its reference row, as in a
+# multinomial model.
 .selection_block <- function(mat, outcome_label, ci_level, df, design = NULL) {
   nm <- rownames(mat)
   parent <- nm
@@ -1047,9 +1050,6 @@ as_regression_frame.selection <- function(
   se <- unname(mat[, "Std. Error"])
   stat <- unname(mat[, "t value"])
   p_value <- unname(mat[, "Pr(>|t|)"])
-  # A coefficient held by `fixed` has no test type and no df either.
-  tested <- !is.na(se)
-  df <- ifelse(tested, df, NA_real_)
   t_crit <- stats::qt(0.5 + ci_level / 2, df)
   ci_lower <- est - t_crit * se
   ci_upper <- est + t_crit * se
@@ -1077,7 +1077,7 @@ as_regression_frame.selection <- function(
     p_value = p_value,
     ci_lower = ci_lower,
     ci_upper = ci_upper,
-    test_type = ifelse(tested, "t", NA_character_),
+    test_type = ifelse(is.na(df), NA_character_, "t"),
     outcome_level = rep(outcome_label, length(nm)),
     # The prefixed "selection: (Intercept)" and "outcome: (Intercept)"
     # rows are the intercepts of the two equations: `show_intercept` and
