@@ -1068,10 +1068,12 @@ test_that("ordinal and count models: the rows of the blocks take the df", {
   fp <- MASS::polr(ord ~ x1 + x2, data = d, Hess = TRUE)
   cf <- stats::coef(summary(fp))
   td <- dfa_rows(dfa_tidy(fp, df = 30))
-  # The slopes and the two cut-points.
+  # The slopes and the two cut-points, on the variance the table reads:
+  # that of MASS, from a numerical Hessian, is 1e-8 away.
   b <- cf[, 1L]
-  se <- cf[, 2L]
+  se <- sqrt(diag(.fit_vcov(fp)))[names(b)]
   expect_length(b, 4L)
+  expect_equal(unname(se), unname(cf[, 2L]), tolerance = 1e-3)
   dfa_oracle(td, b, se, 30, label = "polr")
   d$zc <- ifelse(stats::runif(nrow(d)) < 0.3, 0L, d$cnt)
   fz <- pscl::zeroinfl(zc ~ x1 | x2, data = d)
