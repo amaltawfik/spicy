@@ -848,6 +848,14 @@ test_that("LaTeX output sets the characters spicy writes in every engine", {
   expect_identical(map(cp(0x00B1)), "\\ensuremath{\\pm}")
   expect_identical(map(cp(0x03B6)), "\\ensuremath{\\zeta}")
   expect_identical(map(cp(0x03B3)), "\\ensuremath{\\gamma}")
+  # Every Greek letter of the strings is set, in a table and in the text of
+  # a console table knitted to LaTeX: the PDF would lose it.
+  codes <- function(s) unique(utf8ToInt(paste(s, collapse = "")))
+  lower_greek <- function(k) k[k >= 0x03B1 & k <= 0x03C9]
+  used <- lower_greek(codes(c(.spicy_strings, .spicy_language_table("fr"))))
+  expect_gt(length(used), 10L)
+  expect_length(lower_greek(codes(map(cp(used)))), 0L)
+  expect_length(lower_greek(codes(.ascii_latex_text(cp(used)))), 0L)
   # The en dash of a range or of an undefined cell is left to the engine,
   # which sets it under pdflatex, xelatex and lualatex alike. The no-break
   # space takes LaTeX's own tie.

@@ -1686,7 +1686,8 @@
 # and of Quarto) with the default Latin Modern font, the lowercase Greek
 # letters of the statistics (the chi-squared of a note, beta, eta,
 # omega, sigma, the gamma of an association header, the zeta of a
-# cut-point), the less-than-or-equal sign of a formula, the figure
+# cut-point, the lambda of a selection model, the nu of a spatial
+# covariance), the less-than-or-equal sign of a formula, the figure
 # space of the decimal alignment and the punctuation space that stands
 # for a missing thousands separator are not in the font: they vanished from
 # the PDF with no error. pdflatex refuses them, and Delta and the minus
@@ -1710,6 +1711,8 @@
     zeta = 0x03B6,
     eta = 0x03B7,
     theta = 0x03B8,
+    lambda = 0x03BB,
+    nu = 0x03BD,
     rho = 0x03C1,
     sigma = 0x03C3,
     tau = 0x03C4,

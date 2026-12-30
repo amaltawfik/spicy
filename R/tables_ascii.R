@@ -669,6 +669,7 @@ build_ascii_table <- function(
   "\u03b7" = "eta",
   "\u03b8" = "theta",
   "\u03bb" = "lambda",
+  "\u03bd" = "nu",
   "\u03c1" = "rho",
   "\u03c3" = "sigma",
   "\u03c4" = "tau",
