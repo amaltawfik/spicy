@@ -60,7 +60,8 @@
 #'     note says. Only the bounds change: the estimate, SE, statistic and
 #'     p-value remain Wald.
 #'     A robust `vcov` takes precedence: its Wald intervals are used, with a
-#'     warning.}
+#'     warning. So are those of a `clm` with an Aranda-Ordaz or log-gamma
+#'     link, which `confint.clm()` does not profile.}
 #'   \item{`df`}{`r spicy:::.render_family_arg("Ordinal", "df")`}
 #'   \item{`standardized`}{`r spicy:::.render_family_arg("Ordinal", "standardized")`
 #'     An ordinal outcome has no scale to standardize.}
@@ -73,7 +74,8 @@
 #'     ratio. The CI endpoints are negated and swapped accordingly, and the
 #'     note states the convention. On a row of `nominal =`, `exp(-B)` is the
 #'     ratio of the cumulative hazards up to the cut-point of the row. Other
-#'     links (probit, cauchit, loglog) refuse it. A `clmm` fit with the cloglog link and a single random intercept
+#'     links (probit, cauchit, loglog, Aranda-Ordaz, log-gamma) refuse it. A
+#'     `clmm` fit with the cloglog link and a single random intercept
 #'     refuses it too: on the current `ordinal`, `clmm()` fits such a model
 #'     with the loglog link, and the reverse.}
 #'   \item{`show_columns`}{`r spicy:::.render_family_arg("Ordinal", "show_columns")`
@@ -108,6 +110,11 @@
 #' **Thresholds.** The cut-points render as a `Thresholds` block, with B,
 #' SE, CI and p like the predictor rows (`show_thresholds`). They are
 #' reported on the log-odds scale and never exponentiated.
+#'
+#' **Link parameter.** A `clm` with an Aranda-Ordaz or log-gamma link
+#' estimates the parameter \eqn{\lambda}{lambda} of the link with the
+#' coefficients. The note gives it, with its standard error. The AME and its
+#' standard error count it too.
 #'
 #' **Non-proportional effects.** The terms of a `clm` fit given in
 #' `nominal =` render as a `Non-proportional effects` block, one

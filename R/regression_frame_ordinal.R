@@ -487,6 +487,20 @@ as_regression_frame.clmm <- function(
   if (length(prow) == 0L) {
     return(coefs)
   }
+  # confint() answers with the Wald intervals, and says so in a message.
+  if (!is.null(fit$lambda)) {
+    spicy_warn(
+      c(
+        sprintf(
+          "No profile-likelihood CI for a `clm` with the %s link; falling back to Wald CI.",
+          fit$link
+        ),
+        "i" = "`confint()` does not profile a model that estimates the parameter of its link."
+      ),
+      class = "spicy_fallback"
+    )
+    return(structure(coefs, profile_failed = TRUE))
+  }
 
   pci <- tryCatch(
     suppressMessages(suppressWarnings(
@@ -1133,6 +1147,7 @@ as_regression_frame.clmm <- function(
     exp_applied = FALSE,
     exp_header = NA_character_,
     response_levels = as.character(fit$y.levels %||% character(0)),
+    link_parameter = .clm_link_parameter(fit),
     thresholds = thresholds,
     # Thresholds built from fewer parameters ("symmetric", "symmetric2",
     # "equidistant"): an effect on a spacing does not move them all one way.
@@ -1210,6 +1225,23 @@ as_regression_frame.clmm <- function(
     df = rep(Inf, length(display)),
     test_type = rep("z", length(display)),
     stringsAsFactors = FALSE
+  )
+}
+
+
+# The parameter lambda that a clm estimates for the Aranda-Ordaz and the
+# log-gamma links, one more of its coefficients, for the note; NULL for a link
+# without one.
+.clm_link_parameter <- function(fit) {
+  if (is.null(fit$lambda)) {
+    return(NULL)
+  }
+  data.frame(
+    term = "lambda",
+    estimate = unname(fit$lambda),
+    std_error = unname(sqrt(diag(stats::vcov(fit))["lambda"])),
+    df = Inf,
+    test_type = "z"
   )
 }
 

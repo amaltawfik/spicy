@@ -538,6 +538,11 @@
   note_scale_link = "link scale",
   # Two holes: the block caption, then the rendered cut-point list.
   note_thresholds_compact = "%s: %s.",
+  # The parameter an ordinal model estimates for its link. Three holes: the
+  # name of the link ("Aranda-Ordaz", "log-gamma"), the estimate and its
+  # standard error, which the second does without.
+  note_link_parameter_se = "Link: %s, estimated parameter \u03BB\u00A0=\u00A0%s (SE\u00A0=\u00A0%s).",
+  note_link_parameter = "Link: %s, estimated parameter \u03BB\u00A0=\u00A0%s.",
   # The sign of the `nominal =` effects of a clm() fit, shown as that of its
   # other coefficients, the reverse of its summary(); then the same for a
   # model that has no other coefficient, and for thresholds built from

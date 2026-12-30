@@ -232,6 +232,12 @@ spicy_glm_exp_header <- function(family_name, link_name) {
       "response as ordered: `exp(B)` is the ratio of -log P(Y <= j), a ",
       "hazard ratio on the reversed response ordering."
     ),
+    "Aranda-Ordaz" = ,
+    "log-gamma" = paste0(
+      "The exponential of a coefficient is an odds ratio or a hazard ratio ",
+      "for single values of the parameter of this link, which the model ",
+      "estimates, and has no interpretation for the others."
+    ),
     "inverse" = sprintf(
       paste0(
         "The coefficient acts on the inverse-mean scale (1/mu); its ",

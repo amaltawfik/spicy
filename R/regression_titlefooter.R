@@ -557,6 +557,10 @@ build_regression_footer_from_frames <- function(
         each_frames,
         decimal_mark = decimal_mark
       ),
+      build_link_parameter_footer_block_from_frames(
+        each_frames,
+        decimal_mark = decimal_mark
+      ),
       if (coef_note && any(c("b", "ci", "t") %in% show_columns)) {
         build_npo_direction_footer_block_from_frames(each_frames)
       },
@@ -4180,10 +4184,10 @@ build_survival_footer_block_from_frames <- function(
 }
 
 
-# A parameter of a parametric survival distribution in its note: two
-# decimals, or as many as two significant digits need below 0.1, so a
-# rate or a scale on a long time axis ("rate = 0.0017") never prints as
-# zero. The mark is the table's.
+# A parameter of a parametric survival distribution, or of the link of an
+# ordinal model, in its note: two decimals, or as many as two significant
+# digits need below 0.1, so a rate or a scale on a long time axis ("rate =
+# 0.0017") never prints as zero. The mark is the table's.
 .surv_param_num <- function(x, decimal_mark = ".") {
   vapply(
     x,
@@ -7220,6 +7224,41 @@ isTRUE_vec <- function(x) {
 # without changing the dispatcher.
 build_nested_footer_block <- function(nested) {
   NULL
+}
+
+
+# The parameter a clm fit estimates for its link (.clm_link_parameter()), with
+# its standard error when the fit has one.
+build_link_parameter_footer_block_from_frames <- function(
+  frames,
+  decimal_mark = "."
+) {
+  texts <- vapply(
+    frames,
+    function(f) {
+      p <- f$info$extras$link_parameter
+      if (!isTRUE(is.finite(p$estimate))) {
+        return(NA_character_)
+      }
+      est <- .surv_param_num(p$estimate, decimal_mark)
+      if (is.finite(p$std_error)) {
+        spicy_fmt(
+          "note_link_parameter_se",
+          f$info$family$link,
+          est,
+          .surv_param_num(p$std_error, decimal_mark)
+        )
+      } else {
+        spicy_fmt("note_link_parameter", f$info$family$link, est)
+      }
+    },
+    character(1)
+  )
+  idx <- which(!is.na(texts))
+  if (length(idx) == 0L) {
+    return(NULL)
+  }
+  .note_lines_by_model(frames, idx, texts[idx])
 }
 
 

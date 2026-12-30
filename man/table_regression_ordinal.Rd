@@ -88,7 +88,8 @@ non-proportional and scale effects of a \code{clm} fit, stay Wald, as the
 note says. Only the bounds change: the estimate, SE, statistic and
 p-value remain Wald.
 A robust \code{vcov} takes precedence: its Wald intervals are used, with a
-warning.}
+warning. So are those of a \code{clm} with an Aranda-Ordaz or log-gamma
+link, which \code{confint.clm()} does not profile.}
 \item{\code{df}}{\itemize{
 \item \code{polr}, \code{clm}: \code{Inf}, a number, \code{"residual"}, \code{"clusters"} (vcov by clusters).
 \item \code{clmm}: \code{Inf}, a number.
@@ -104,7 +105,8 @@ event on \code{-B}, so \code{exp(B)} would be the reciprocal of the hazard
 ratio. The CI endpoints are negated and swapped accordingly, and the
 note states the convention. On a row of \verb{nominal =}, \code{exp(-B)} is the
 ratio of the cumulative hazards up to the cut-point of the row. Other
-links (probit, cauchit, loglog) refuse it. A \code{clmm} fit with the cloglog link and a single random intercept
+links (probit, cauchit, loglog, Aranda-Ordaz, log-gamma) refuse it. A
+\code{clmm} fit with the cloglog link and a single random intercept
 refuses it too: on the current \code{ordinal}, \code{clmm()} fits such a model
 with the loglog link, and the reverse.}
 \item{\code{show_columns}}{Every class of the page takes \code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"} and \code{"p_adj"}. Beyond them:
@@ -171,6 +173,11 @@ below).
 \strong{Thresholds.} The cut-points render as a \code{Thresholds} block, with B,
 SE, CI and p like the predictor rows (\code{show_thresholds}). They are
 reported on the log-odds scale and never exponentiated.
+
+\strong{Link parameter.} A \code{clm} with an Aranda-Ordaz or log-gamma link
+estimates the parameter \eqn{\lambda}{lambda} of the link with the
+coefficients. The note gives it, with its standard error. The AME and its
+standard error count it too.
 
 \strong{Non-proportional effects.} The terms of a \code{clm} fit given in
 \verb{nominal =} render as a \verb{Non-proportional effects} block, one

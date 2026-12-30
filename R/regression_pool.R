@@ -1101,6 +1101,10 @@
     .mi_check_estimated(scl)
     extras$scale_effects <- .mi_pool_rows(scl, ci_level)
   }
+  lnk <- pick(function(f) f$info$extras$link_parameter)
+  if (!is.null(lnk[[1L]])) {
+    extras$link_parameter <- .mi_pool_rows(lnk, ci_level)
+  }
   # A coefficient no data set can estimate: the note of the ordinary table.
   # A mixed model says it of its rows (build_singular_footer_block...()).
   mixed <- inherits(fits[[1L]], "merMod")

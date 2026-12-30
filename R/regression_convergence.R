@@ -244,7 +244,16 @@
       "`optCtrl` in `control = lmerControl()` (`glmerControl()` for a ",
       "glmer fit); see `?lme4::convergence`."
     ),
-    clm = "Raise `maxIter` in `control = clm.control()`.",
+    # clm() fits a link with a parameter by nlminb(), and passes it no limit.
+    clm = if (inherits(fit, "clm") && !is.null(fit[["lambda"]])) {
+      paste0(
+        "Raise `gradTol` in `control = clm.control()`, to 1e-3 for instance: ",
+        "the optimizer of this link stops at a larger gradient than the ",
+        "default."
+      )
+    } else {
+      "Raise `maxIter` in `control = clm.control()`."
+    },
     clmm = "Raise `iter.max` and `eval.max` in `control = clmm.control()`.",
     polr = optim_maxit,
     svyolr = optim_maxit,

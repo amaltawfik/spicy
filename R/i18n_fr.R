@@ -265,6 +265,8 @@
   note_scale_log_cumhazard = "\u00E9chelle du log-risque cumul\u00E9",
   note_scale_link = "\u00E9chelle du lien",
   note_thresholds_compact = "%s\u00A0: %s.",
+  note_link_parameter_se = "Lien\u00A0: %s, param\u00E8tre estim\u00E9 \u03BB\u00A0=\u00A0%s (erreur standard\u00A0=\u00A0%s).",
+  note_link_parameter = "Lien\u00A0: %s, param\u00E8tre estim\u00E9 \u03BB\u00A0=\u00A0%s.",
   note_npo_direction = "Les effets non proportionnels ont le signe des autres coefficients, \u00E0 l'oppos\u00E9 des d\u00E9placements de seuil que le mod\u00E8le estime\u00A0: un effet positif rend les cat\u00E9gories sup\u00E9rieures plus probables.",
   note_npo_direction_alone = "Les effets non proportionnels ont le signe oppos\u00E9 aux d\u00E9placements de seuil que le mod\u00E8le estime\u00A0: un effet positif rend les cat\u00E9gories sup\u00E9rieures plus probables.",
   note_npo_direction_structured = "Les effets non proportionnels ont le signe oppos\u00E9 aux effets sur les param\u00E8tres de seuil que le mod\u00E8le estime\u00A0: un effet positif abaisse un seuil ou r\u00E9duit un espacement.",
