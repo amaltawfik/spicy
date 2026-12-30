@@ -876,11 +876,12 @@ align_frames <- function(
   in_block <- startsWith(term, pre) &
     grepl(": ", level, fixed = TRUE) &
     level != substring(term, nchar(pre) + 1L)
-  ifelse(
+  # Of no row, ifelse() is a logical.
+  as.character(ifelse(
     in_block %in% TRUE,
     paste0(factor_term, "::", sub(": .*$", "", level)),
     factor_term
-  )
+  ))
 }
 
 # What the term of a row of a component or of a linear predictor opens on,

@@ -141,6 +141,20 @@ test_that("a model of smooth terms alone shows them, not only the constant", {
   )
 })
 
+test_that("a model of smooth terms without an intercept has their rows", {
+  skip_on_cran()
+  skip_if_not_installed("mgcv")
+  skip_if_not_installed("broom")
+  # Alone in a table, a fit without any coefficient stopped the note.
+  fit <- mgcv::gam(glu ~ s(age) - 1, data = gam_pima())
+  expect_length(summary(fit)$p.coeff, 0L)
+  expect_smooth_oracle(fit)
+  expect_identical(
+    row_names(table_regression(fit))[1:3],
+    c("Smooth terms (edf)", "s(age)", "n")
+  )
+})
+
 test_that("SE, CI and statistic cells are undefined, the edf is never starred or exponentiated", {
   skip_if_not_installed("mgcv")
   pima <- gam_pima()
