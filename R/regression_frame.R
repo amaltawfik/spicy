@@ -1766,9 +1766,13 @@ validate_regression_frame <- function(frame) {
   )
   if (inherits(fit_null, "error")) {
     # From beta = 0, a log-binomial or inverse-link null can start outside
-    # its parameter space (NaN likelihood): retry from the fitted fixed
-    # effects, which the null shares column for column.
-    args$start$beta <- unname(glmmTMB::fixef(fit)$cond)
+    # its parameter space (NaN likelihood), and the dispersion model of a
+    # predictor in large units leave it at the first step: retry from the
+    # fitted fixed effects of each part, which the null shares column for
+    # column.
+    fitted <- fit$obj$env$parList(fit$fit$par)
+    fitted <- fitted[names(fitted) %in% c("beta", "betazi", "betadisp")]
+    args$start[names(fitted)] <- fitted
     fit_null <- tryCatch(
       suppressWarnings(do.call(glmmTMB::glmmTMB, args)),
       error = function(e) e

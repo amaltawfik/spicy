@@ -530,6 +530,12 @@ test_that("glmmTMB: the same table in every unit", {
     ))
   }
   expect_unit_free(spread, d, c(300, 1000))
+  # The test of the random part: the model without it, from the estimates of
+  # the fit where glmmTMB cannot start from 0.
+  lrt <- function(u) .null_lrt_glmmTMB(spread(vu_in(d, u)))$chi2
+  one <- lrt(1)
+  expect_gt(one, 1)
+  expect_lt(abs(lrt(1000) / one - 1), 1e-3)
 })
 
 test_that("the derivatives a glmmTMB fit keeps are used when they hold", {
