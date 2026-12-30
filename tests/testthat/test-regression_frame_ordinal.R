@@ -100,17 +100,16 @@ test_that("polr: coefs estimates match stats::coef(fit)", {
 test_that("polr: SE matches sqrt(diag(vcov[pred, pred]))", {
   fit <- .fit_polr_basic()
   fr <- as_regression_frame(fit, model_id = "M1")
-  V <- as.matrix(stats::vcov(fit))
   preds <- names(stats::coef(fit))
-  expected_se <- sqrt(diag(V[preds, preds]))
   b_rows <- fr$coefs[fr$coefs$estimate_type == "B" & !fr$coefs$is_ref, ]
-  for (nm in preds) {
-    expect_equal(
-      b_rows$std_error[b_rows$term == nm],
-      unname(expected_se[nm]),
-      tolerance = 1e-10
-    )
-  }
+  se <- b_rows$std_error[match(preds, b_rows$term)]
+  expect_length(se, length(preds))
+  # The frame reads the exact information (.polr_vcov()). vcov() of MASS
+  # inverts a numerical Hessian, and agrees to the precision of that one.
+  own <- sqrt(diag(.fit_vcov(fit)[preds, preds]))
+  mass <- sqrt(diag(as.matrix(stats::vcov(fit))[preds, preds]))
+  expect_equal(se, unname(own), tolerance = 1e-10)
+  expect_equal(se, unname(mass), tolerance = 1e-3)
 })
 
 
