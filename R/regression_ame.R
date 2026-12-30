@@ -965,15 +965,15 @@ extract_ame_satterthwaite <- function(
   vars[vars %in% names(.ame_lm_raw_data(fit))]
 }
 
-# The data the design is rebuilt from, row-aligned with the model frame:
-# the model frame itself when every variable of the formula is one of
-# its columns, the fit's data with the raw variables otherwise (the
-# model frame of `I(x^2)` holds x^2, not x).
+# The data the design is rebuilt from, the rows of the model frame but
+# those of zero weight (.ame_positive_data()): the model frame itself when
+# every variable of the formula is one of its columns, the fit's data with
+# the raw variables otherwise (the model frame of `I(x^2)` holds x^2, not x).
 .ame_lm_raw_data <- function(fit) {
   data <- .ame_lm_raw_rows(fit)
   held <- attr(fit, "spicy_held")
   data[names(held)] <- lapply(held, function(x) stats::model.frame(fit)[[x]])
-  data
+  .ame_positive_data(fit, data) %||% data
 }
 
 .ame_lm_raw_rows <- function(fit) {
@@ -1170,7 +1170,7 @@ build_ame_contrasts_for_predictor <- function(fit, v, ame_type = "slope") {
     # A 0/1 predictor is a contrast of its two values under every
     # `ame_type`, as marginaleffects reports it.
     binary <- all(x %in% c(0, 1))
-    w <- .spicy_ame_fit_wts(fit)
+    w <- .ame_wts_on(fit, data)
     trials <- is.numeric(w) && .reg_trials_weights(fit, w)
     gap <- if (binary) 1 else .ame_gap_size(x, ame_type, w, trials)
     return(list(list(
@@ -1258,7 +1258,7 @@ build_numeric_ame_contrast <- function(
         X[, known, drop = FALSE] %*% b[known]
       },
       as.numeric(x),
-      .spicy_ame_fit_wts(fit),
+      .ame_wts_on(fit, data),
       gap = if (!slope) gap
     )
     if (!is.null(found$reason)) {
@@ -1315,6 +1315,8 @@ build_factor_ame_contrast <- function(fit, v, lvl, ref) {
   if (is.null(w)) {
     return(colMeans(m))
   }
+  # Those of the rows of `.ame_lm_raw_data()`.
+  w <- w[w > 0]
   # Defensive: the entry of the AME checks that the weights of the fit
   # cover the rows it is averaged over (.ame_wts_unaligned()). Never an
   # unweighted average in their place.

@@ -548,3 +548,37 @@ test_that("a variable only in an interaction, a logical and a character have the
     }
   }
 })
+
+test_that("the rows of zero weight are left out of the AME of an lm under CR2", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("clubSandwich")
+  d <- .ame_lm_data()
+  # Without a slope there: these rows are no observations of the fit.
+  d$z[1:20] <- 0
+  d$w[1:20] <- 0
+  fit <- lm(y ~ sqrt(z) + x, data = d, weights = w)
+  used <- d[d$w > 0, ]
+  slope <- stats::weighted.mean(0.5 / sqrt(used$z), used$w)
+  for (vc in c("classical", "CR2", "CR3", "CR1S")) {
+    cl <- if (vc != "classical") d$cl
+    expect_no_warning(a <- .ame_long(fit, vcov = vc, cluster = (cl)))
+    expect_equal(
+      a$estimate[a$term == "sqrt(z)"],
+      stats::coef(fit)[["sqrt(z)"]] * slope,
+      tolerance = 1e-6,
+      label = vc
+    )
+    expect_true(all(is.finite(a$std.error)))
+  }
+  # Nor does a value out of the domain after an increase empty the cell.
+  d$z[1:20] <- 5.5
+  fit <- lm(y ~ sqrt(6 - z) + x, data = d, weights = w)
+  a <- .ame_long(fit, vcov = "CR2", cluster = d$cl, ame_type = "unit")
+  expect_equal(
+    a$estimate[a$term == "sqrt(6 - z)"],
+    stats::coef(fit)[["sqrt(6 - z)"]] *
+      stats::weighted.mean(sqrt(5 - used$z) - sqrt(6 - used$z), used$w),
+    tolerance = 1e-6
+  )
+})
