@@ -81,6 +81,19 @@
   list(est = unname(value(b)), se = sqrt(rowSums((J %*% V) * J)))
 }
 
+# The linear predictors of the coefficients of `fit`, a row per situation, and
+# their probabilities: mlogit() may keep those of one more step.
+.aml_eta <- function(fit) {
+  eta <- drop(stats::model.matrix(fit) %*% stats::coef(fit))
+  eta[is.na(eta)] <- -Inf
+  matrix(eta, ncol = ncol(fit$probabilities), byrow = TRUE)
+}
+.aml_prob <- function(fit) {
+  eta <- .aml_eta(fit)
+  p <- exp(eta - apply(eta, 1L, max))
+  p / rowSums(p)
+}
+
 .aml_own <- function(v) function(b, P) b[[v]] * P * (1 - P)
 .aml_inc <- function(b, P) {
   bj <- c(0, b[paste0("inc:", .aml_alts[-1L])])
@@ -525,6 +538,38 @@ test_that("the data are read as mlogit() reads them", {
   expect_identical(unique(lg$estimate_type), "B")
 })
 
+# mlogit() evaluates a term on the rows of `subset`, those of the alternatives
+# that `alt.subset` leaves out included, and fills the absent alternatives
+# afterwards.
+test_that("a term that reads the other rows is held on the rows of the fit", {
+  .aml_skip()
+  long <- .aml_long()
+  i <- as.integer(mlogit::idx(long, 1))
+  gone <- mlogit::idx(long, 2) == "pier" & i %% 5L == 0L & !long$mode
+  expect_gt(sum(gone), 100L)
+  part <- long[!gone, ]
+  term <- "I(price - mean(price))"
+  f <- mode ~ I(price - mean(price)) | inc
+  three <- c("beach", "boat", "pier")
+  fits <- list(
+    mlogit::mlogit(f, data = part),
+    mlogit::mlogit(f, data = long, alt.subset = three),
+    mlogit::mlogit(f, data = part, subset = inc > 2, alt.subset = three)
+  )
+  # The mean is not that of the rows of the fit alone.
+  used <- fits[[2L]]$model
+  expect_gt(abs(mean(used[[term]])), 0.1)
+  for (fit in fits) {
+    P <- .aml_prob(fit)
+    expect_no_warning(a <- .aml_rows(fit))
+    expect_equal(
+      .aml_of(a, "price", colnames(fit$probabilities))$estimate,
+      stats::coef(fit)[[term]] * colMeans(P * (1 - P)),
+      tolerance = 1e-6
+    )
+  }
+})
+
 # The table of `fit` with an AME column, its AME refused with a warning that
 # matches `why`.
 .aml_expect_empty <- function(fit, why) {
@@ -545,13 +590,41 @@ test_that("the data are read as mlogit() reads them", {
 test_that("data that are not those of the fit give no AME, with the reason", {
   .aml_skip()
   long <- .aml_long()
-  fit <- mlogit::mlogit(mode ~ price | inc, data = long)
+  long$g <- factor(ifelse(long$inc > 4, "hi", ifelse(long$inc > 2, "mi", "lo")))
+  fit <- mlogit::mlogit(mode ~ price + log(catch) | inc + g, data = long)
   whole <- long
-  long$price <- long$price + long$catch
-  .aml_expect_empty(
-    fit,
-    "the predictions on the data of the fit no longer match its fitted values."
-  )
+  other <- function(v) {
+    sprintf(
+      "the data of the fit are no longer those it was fitted on (`%s` differs).",
+      v
+    )
+  }
+  # One value; the values in another order; one level.
+  long$price[10] <- long$price[10] + 0.01
+  .aml_expect_empty(fit, other("price"))
+  long <- whole
+  long$catch <- rev(long$catch)
+  .aml_expect_empty(fit, other("log(catch)"))
+  long <- whole
+  long$g[1:4] <- setdiff(levels(long$g), as.character(long$g[1]))[1]
+  .aml_expect_empty(fit, other("g"))
+  # A value added to every row leaves the probabilities as they are.
+  long <- whole
+  long$price <- long$price + 1
+  .aml_expect_empty(fit, other("price"))
+  # A column that is no longer a number.
+  long <- whole
+  long$price <- as.character(long$price)
+  .aml_expect_empty(fit, other("price"))
+  # The rows in another order are found by their index.
+  long <- whole
+  before <- .aml_rows(fit)
+  long <- whole[rev(seq_len(nrow(whole))), ]
+  after <- .aml_rows(fit)
+  expect_equal(after$estimate, before$estimate, tolerance = 1e-10)
+  expect_equal(after$std.error, before$std.error, tolerance = 1e-10)
+  long <- whole
+  fit <- mlogit::mlogit(mode ~ price | inc, data = long)
   long <- whole[-(1:8), ]
   .aml_expect_empty(fit, "the rows of the fit are no longer found in its data.")
   long <- whole
@@ -567,6 +640,62 @@ test_that("data that are not those of the fit give no AME, with the reason", {
     mlogit::mlogit(mode ~ price | rank(inc), data = long),
     "the value of `rank(inc)` depends on the other rows of the data"
   )
+})
+
+# mlogit() stops on `ftol` before it moves its coefficients, and keeps the
+# probabilities of the step it leaves out. The effects are those of the
+# coefficients.
+test_that("a fit whose probabilities are a step ahead has its AME", {
+  .aml_skip()
+  skip_if_not_installed("numDeriv")
+  d <- .aml_wide()
+  d$cat <- factor(cut(d$inc, c(0, 2, 5, 99), labels = c("lo", "mi", "hi")))
+  long <- .aml_long(d)
+  ahead <- function(fit) max(abs(.aml_prob(fit) - fit$probabilities))
+  fit <- mlogit::mlogit(mode ~ price + catch | inc, data = long, ftol = 1)
+  expect_gt(ahead(fit), 1e-4)
+  expect_no_warning(a <- .aml_rows(fit))
+  .aml_expect(.aml_of(a, "price"), .aml_oracle(fit, d, .aml_own("price")))
+  .aml_expect(.aml_of(a, "inc"), .aml_oracle(fit, d, .aml_inc))
+  # With weights, a factor, a basis and a term that reads the other rows.
+  fit <- mlogit::mlogit(
+    mode ~ poly(price, 2) + I(catch - mean(catch)) | cat,
+    data = long,
+    weights = wt,
+    ftol = 1
+  )
+  expect_gt(ahead(fit), 1e-4)
+  expect_no_warning(a <- .aml_rows(fit))
+  expect_true(all(is.finite(a$estimate) & a$std.error > 0))
+})
+
+test_that("contrasts changed since the fit give no AME, with the reason", {
+  .aml_skip()
+  long <- .aml_long()
+  long$cat <- factor(cut(
+    long$inc,
+    c(0, 2, 5, 99),
+    labels = c("lo", "mi", "hi")
+  ))
+  ame_of <- function(fit) {
+    a <- .aml_rows(fit)
+    a[order(a$term), c("term", "estimate", "std.error")]
+  }
+  ref <- ame_of(mlogit::mlogit(mode ~ price | cat, data = long))
+  fit <- withr::with_options(
+    list(contrasts = c("contr.sum", "contr.poly")),
+    {
+      fit <- mlogit::mlogit(mode ~ price | cat, data = long)
+      expect_equal(ame_of(fit), ref, tolerance = 1e-5, ignore_attr = TRUE)
+      fit
+    }
+  )
+  # The coefficients of `contr.helmert` bear the names of those of the fit.
+  withr::local_options(contrasts = c("contr.helmert", "contr.poly"))
+  why <- "the contrasts of its factors are no longer those it was fitted with."
+  .aml_expect_empty(fit, why)
+  withr::local_options(contrasts = c("contr.treatment", "contr.poly"))
+  .aml_expect_empty(fit, why)
 })
 
 test_that("a value without prediction beside it empties the cells", {

@@ -119,12 +119,19 @@
   }
   m <- .mlogit_ame_model(frozen$fit)
   data <- raw$rows
+  changed <- .mlogit_changed_term(m, data)
+  if (!is.null(changed)) {
+    return(sprintf(
+      "the data of the fit are no longer those it was fitted on (`%s` differs).",
+      changed
+    ))
+  }
   X <- m$design(data)
-  p <- .mlogit_probabilities(m, X)
-  if (!isTRUE(max(abs(p - as.vector(t(fit$probabilities)))) < 1e-5)) {
-    return(
-      "the predictions on the data of the fit no longer match its fitted values."
-    )
+  if (!.mlogit_same_design(m, X)) {
+    return(structure(
+      "the contrasts of its factors are no longer those it was fitted with.",
+      hint = "Set `options(contrasts = )` as it was when the model was fitted."
+    ))
   }
   type <- .ame_type_in_force()
   one <- function(v) {
@@ -176,17 +183,17 @@
 
 # The variables of the formula of an mlogit fit on the rows of its model
 # frame (`rows`: one per alternative of each situation, NA for one that is
-# absent), and on all the rows the terms were evaluated on (`all`). mlogit()
-# itself puts the data of the call in the long shape, applies `subset` and
-# drops alternatives: called with `estimate = FALSE` on the bare variables,
-# it returns them as they are. A name it finds in no column (`k` of
-# `I(price - k)`) is a constant, and has no effect. A character string when
-# the data are not found or are not those of the fit.
+# absent), and on all the rows the terms were evaluated on (`all`): those of
+# `subset`, before `alt.subset` and the missing values. mlogit() itself puts
+# the data of the call in the long shape: called with `estimate = FALSE` on
+# the bare variables, it returns them as they are. A name it finds in no
+# column (`k` of `I(price - k)`) is a constant, and has no effect. A
+# character string when the data are not found or are not those of the fit.
 .mlogit_raw_data <- function(fit) {
   env <- .ame_formula_env(fit)
   cl <- fit$call
   cl[[1L]] <- quote(mlogit::mlogit)
-  cl[c("weights", "start")] <- NULL
+  cl[c("weights", "start", "alt.subset")] <- NULL
   cl$estimate <- FALSE
   cl$na.action <- quote(stats::na.pass)
   read <- function(vars) {
@@ -231,13 +238,16 @@
       }
     )
   }
-  rows <- .mlogit_with_index(all)[pos, , drop = FALSE]
+  all <- .mlogit_with_index(all)
+  rows <- all[pos, , drop = FALSE]
   rownames(rows) <- NULL
   rows[!here, vars] <- NA
   # The index of the fit, whose reference comes first under `reflevel`.
   ix <- .mlogit_with_index(fit$model)
   rows[names(fit$model$idx)] <- ix[names(fit$model$idx)]
-  list(vars = vars, all = .mlogit_with_index(all), rows = rows)
+  # The rows mlogit() fills for an absent alternative are none of the data.
+  filled <- rowSums(!is.na(all[c(.fit_dv(fit), vars)])) == 0L
+  list(vars = vars, all = all[!filled, , drop = FALSE], rows = rows)
 }
 
 # The rows of the model frame that hold an alternative of the situation:
@@ -296,12 +306,73 @@
   )
 }
 
-# The variables of the terms `tt` (.mlogit_terms()) evaluated on `data`, the
-# response left out.
-.mlogit_term_values <- function(tt, data) {
+# The variables of the terms `tt` (.mlogit_terms()) as a prediction evaluates
+# them, the response left out; then their values on `data`.
+.mlogit_term_calls <- function(tt) {
   calls <- as.list(attr(tt, "predvars"))[-1L]
   names(calls) <- .mlogit_term_names(tt)
-  lapply(calls[-1L], eval, data, environment(tt))
+  calls[-1L]
+}
+.mlogit_term_values <- function(tt, data) {
+  lapply(.mlogit_term_calls(tt), eval, data, environment(tt))
+}
+
+# The first term whose values on `data`, the rows of the model frame read
+# again, are not those the frame holds; NULL when there is none. The
+# probabilities do not tell: mlogit() keeps them one step ahead of its
+# coefficients when it stops on `ftol` (2.0-0, mlogit.optim()), and they do
+# not move with a value added to every row of a situation.
+.mlogit_changed_term <- function(m, data) {
+  tt <- .mlogit_terms(m$fit)
+  calls <- .mlogit_term_calls(tt)
+  held <- .mlogit_with_index(m$fit$model)
+  Find(
+    function(nm) {
+      now <- tryCatch(
+        suppressWarnings(eval(calls[[nm]], data, environment(tt))),
+        error = function(e) NULL
+      )
+      !.mlogit_same_values(held[[nm]], now, m$here)
+    },
+    names(calls)
+  )
+}
+
+# Whether two columns hold the same values on the rows `here`: a number to a
+# millionth of the range of its column, more than the rounding of a basis
+# evaluated again (`poly(x, 2)`).
+.mlogit_same_values <- function(a, b, here) {
+  categorical <- .spicy_is_categorical(a)
+  if (categorical != .spicy_is_categorical(b)) {
+    return(FALSE)
+  }
+  if (categorical) {
+    return(identical(as.character(a)[here], as.character(b)[here]))
+  }
+  near <- function(a, b) {
+    size <- diff(range(a))
+    isTRUE(max(abs(a - b)) <= 1e-6 * if (size > 0) size else abs(a[1L]))
+  }
+  columns <- function(x) {
+    asplit(matrix(as.numeric(x), length(here))[here, , drop = FALSE], 2L)
+  }
+  length(a) == length(b) && all(mapply(near, columns(a), columns(b)))
+}
+
+# Whether the design `X` is that of the fit: its scores are the sums of
+# (y - P) x over the rows of each situation, P the probabilities it keeps,
+# whatever its convergence. Once the terms have their values, the coding of
+# the factors is what can differ, `options(contrasts = )` read again.
+.mlogit_same_design <- function(m, X) {
+  score <- m$fit$gradient
+  e <- numeric(nrow(X))
+  e[m$order] <- as.vector(t(m$fit$probabilities))
+  y <- as.logical(m$fit$model[[.fit_dv(m$fit)]])
+  e[m$here] <- y[m$here] - e[m$here]
+  now <- rowsum(X * e, m$chid) * m$w / mean(m$w)
+  widest <- function(x) apply(abs(x), 2L, max)
+  identical(dim(now), dim(score)) &&
+    all(widest(now - score) <= 1e-6 * widest(X))
 }
 
 # The model frame of an mlogit fit with its terms evaluated on `data`, whose
