@@ -279,7 +279,7 @@
     trm <- stats::terms(fit)
     x <- stats::model.matrix(fit)
     b <- fit$coefficients$count
-    V <- stats::vcov(fit)
+    V <- .fit_vcov(fit)
     dimnames(V) <- lapply(
       dimnames(V),
       sub,

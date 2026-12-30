@@ -23,8 +23,9 @@
 #   * stats::coef(fit) returns a flat vector with "count_" / "zero_"
 #     prefixes. We use coef(fit, model = "count") to get the
 #     unprefixed count-component coefficients.
-#   * summary(fit)$coefficients is a LIST with $count / $zero
-#     matrices (Estimate / Std. Error / z value / Pr(>|z|)).
+#   * The standard errors of both components are those of .pscl_vcov(),
+#     not of vcov() or summary(), which depend on the units of the
+#     predictors (R/vcov_fit.R).
 #   * stats::nobs(fit) is NOT defined; fit$n carries the sample size.
 #   * fit$dist is a list $count + $zero for hurdle (e.g. "poisson" /
 #     "binomial"); for zeroinfl it's a scalar (count dist) plus
@@ -138,12 +139,9 @@ as_regression_frame.zeroinfl <- function(
 }
 
 
-# A fit made with `model = FALSE` keeps no model frame. summary() of pscl
-# computes the residuals, which predict() cannot form without that frame
-# ("predicted probabilities cannot be computed with missing newdata", pscl
-# 1.5.9), so every table stopped on those words, the classical variance
-# included (0.14.1 and the base of 2026-12-18). The same model refitted
-# with its frame is tabulated.
+# A fit made with `model = FALSE` keeps no model frame, on which the variance
+# is computed (.pscl_vcov()). The same model refitted with its frame is
+# tabulated.
 .pscl_refuse_no_frame <- function(fit) {
   if (is.data.frame(fit[["model"]])) {
     return(invisible(NULL))
@@ -154,10 +152,7 @@ as_regression_frame.zeroinfl <- function(
         "This `%s` fit keeps no model frame (`model = FALSE`).",
         class(fit)[1L]
       ),
-      "x" = paste0(
-        "Its summary needs the residuals, which cannot be computed ",
-        "without the frame."
-      ),
+      "x" = "Its variance is computed on that frame.",
       "i" = "Refit the model with `model = TRUE`, the default."
     ),
     class = "spicy_unsupported"
@@ -240,22 +235,10 @@ as_regression_frame.zeroinfl <- function(
   est <- unname(cf)
   nm <- names(cf)
 
-  # vcov(fit) has "count_<term>" / "zero_<term>" names; subset to the
-  # count block.
-  V_full <- as.matrix(stats::vcov(fit))
-  prefixed <- paste0("count_", nm)
-  V <- V_full[prefixed, prefixed, drop = FALSE]
-  se <- sqrt(diag(V))
-
-  # summary(fit)$coefficients$count carries z + Pr(>|z|) directly.
-  smc <- summary(fit)$coefficients$count
-  if (!is.null(smc) && all(c("z value", "Pr(>|z|)") %in% colnames(smc))) {
-    stat <- unname(smc[nm, "z value"])
-    p_value <- unname(smc[nm, "Pr(>|z|)"])
-  } else {
-    stat <- est / se # nocov
-    p_value <- 2 * stats::pnorm(-abs(stat)) # nocov
-  }
+  # The variance has "count_<term>" / "zero_<term>" names.
+  se <- unname(sqrt(diag(.fit_vcov(fit))[paste0("count_", nm)]))
+  stat <- est / se
+  p_value <- 2 * stats::pnorm(-abs(stat))
   df <- rep(Inf, length(est))
   z_crit <- stats::qnorm(0.5 + ci_level / 2)
   ci_lower <- est - z_crit * se
@@ -518,10 +501,9 @@ as_regression_frame.zeroinfl <- function(
 
 # Build the zero-component block for a hurdle / zeroinfl fit: a standardized
 # `component block` (label / link / exp_ok / gloss / coefs) the orchestrator
-# promotes to a labeled subordinate rows block. Full Wald inference straight
-# from summary(fit)$coefficients$zero -- no refit. Under a CR* request the SEs
-# come from the zero_* rows of the same whole-model sandwich::vcovCL matrix
-# (estfun covers both components), so the whole table shares one estimator.
+# promotes to a labeled subordinate rows block. Its Wald inference reads the
+# zero_* rows of the variance the count rows read, that of the fit or the
+# cluster sandwich, so the whole table shares one estimator.
 #
 # The labels are per-SEMANTICS (dev/component_blocks_spec.md D1): zeroinfl
 # models P(structural zero) -> "Zero-inflation"; hurdle models P(y > 0) ->
@@ -537,22 +519,15 @@ as_regression_frame.zeroinfl <- function(
   vcov_type = "model",
   cluster = NULL
 ) {
-  smz <- summary(fit)$coefficients$zero
-  if (is.null(smz) || nrow(smz) == 0L) {
-    return(NULL) # nocov
+  cf <- stats::coef(fit, model = "zero")
+  nm <- names(cf)
+  est <- unname(cf)
+  V <- if (.is_model_vcov(vcov_type)) {
+    .fit_vcov(fit)
+  } else {
+    compute_model_vcov(fit, type = vcov_type, cluster = cluster)
   }
-
-  nm <- rownames(smz)
-  est <- unname(smz[, "Estimate"])
-  se <- unname(smz[, "Std. Error"])
-  # Robust: re-infer from the zero_* block of the whole-model cluster sandwich.
-  if (!.is_model_vcov(vcov_type)) {
-    vc_full <- compute_model_vcov(fit, type = vcov_type, cluster = cluster)
-    pref <- paste0("zero_", nm)
-    if (all(pref %in% rownames(vc_full))) {
-      se <- sqrt(diag(as.matrix(vc_full))[pref])
-    }
-  }
+  se <- unname(sqrt(diag(V)[paste0("zero_", nm)]))
   stat <- est / se
   p <- 2 * stats::pnorm(-abs(stat))
   z <- stats::qnorm(0.5 + ci_level / 2)

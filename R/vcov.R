@@ -2414,12 +2414,12 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
 #     7.3-20, 2026-12-18). The scores are weighted here
 #     (.multinom_weighted_estfun()), and D M D is the variance of the
 #     expanded data, as for the polr above;
-#   * a betareg, a zeroinfl or a hurdle with rows of zero weight, and any of
-#     the above with some. vcovCL() counts them in n, against a model
-#     variance that leaves them out (184/189 on the measure written above
-#     .ZERO_WEIGHT_CR_EXACT, 7 % for multinom); D M D on the rows of positive
-#     weight, the clusters counted there, equals the matrix of the fit
-#     without those rows (1e-14);
+#   * a zeroinfl or a hurdle, whose variance is .pscl_vcov();
+#   * a betareg with rows of zero weight, and any of the above with some.
+#     vcovCL() counts them in n, against a model variance that leaves them
+#     out (184/189 on the measure written above .ZERO_WEIGHT_CR_EXACT, 7 %
+#     for multinom); D M D on the rows of positive weight, the clusters
+#     counted there, equals the matrix of the fit without those rows (1e-14);
 #   * an mblogit, whose scores are .mblogit_estfun();
 #   * a survreg or a tobit (.survreg_cluster_vcov()).
 # NULL for any other fit, which takes vcovCL().
@@ -2429,7 +2429,8 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
   }
   zw <- .zero_weight_rows(fit)
   if (is.null(zw)) {
-    if (!inherits(fit, c("polr", "clm", "multinom", "mblogit"))) {
+    dmd <- c("polr", "clm", "multinom", "mblogit", "zeroinfl", "hurdle")
+    if (!inherits(fit, dmd)) {
       return(NULL)
     }
     keep <- rep.int(TRUE, length(cluster))

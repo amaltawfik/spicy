@@ -1212,10 +1212,10 @@ test_that("the warning gives the argument that raises the budget of the class", 
 
 test_that("a converged fit with a negative variance has one classed warning", {
   skip_on_cran()
-  skip_if_not_installed("pscl")
-  data("bioChemists", package = "pscl", envir = environment())
-  fit <- pscl::hurdle(art ~ fem + ment | fem, data = bioChemists)
-  diag(fit$vcov)[c(2L, 5L)] <- -1e-3
+  skip_if_not_installed("betareg")
+  data("GasolineYield", package = "betareg", envir = environment())
+  fit <- betareg::betareg(yield ~ gravity + temp, data = GasolineYield)
+  diag(fit$vcov)[c("gravity", "temp")] <- -1e-3
   seen <- list()
   tab <- withCallingHandlers(
     table_regression(fit, output = "long"),
@@ -1231,11 +1231,11 @@ test_that("a converged fit with a negative variance has one classed warning", {
   expect_s3_class(seen[[1L]], "spicy_undefined_stat")
   expect_match(
     conditionMessage(seen[[1L]]),
-    "Negative variance of `count_femWomen`, `zero_femWomen` (outcome: art)",
+    "Negative variance of `gravity`, `temp` (outcome: yield)",
     fixed = TRUE
   )
   tab <- as.data.frame(tab)
-  gone <- tab[grepl("femWomen", tab$term, fixed = TRUE), ]
+  gone <- tab[tab$term %in% c("gravity", "temp"), ]
   expect_identical(nrow(gone), 2L)
   expect_true(all(is.na(gone$std.error)) && all(is.na(gone$p.value)))
   # A missing standard error whose variance is not negative is not one.

@@ -27,6 +27,8 @@
     .svyolr_vcov(fit)
   } else if (inherits(fit, "multinom")) {
     .multinom_vcov(fit)
+  } else if (inherits(fit, c("zeroinfl", "hurdle"))) {
+    .pscl_vcov(fit)
   } else {
     stats::vcov(fit)
   }
@@ -34,7 +36,7 @@
 
 # The classes .fit_vcov() does not take from vcov(), for the functions of
 # other packages, which would call it.
-.OWN_VCOV_CLASSES <- c("polr", "multinom")
+.OWN_VCOV_CLASSES <- c("polr", "multinom", "zeroinfl", "hurdle")
 
 # The inverse of the information `H`, NA when it is singular. It is put at unit
 # diagonal first, where the units of the predictors leave the condition and the
@@ -48,6 +50,38 @@
 
 # What multiplies the matrix `H` to put it at unit diagonal.
 .unit_diagonal <- function(H) tcrossprod(1 / sqrt(abs(diag(H))))
+
+# The information of a model whose rows have a log-likelihood `loglik(at)` that
+# depends on the coefficients through linear predictors, `at`, a list. Each of
+# the `parts` holds the design `x` and the linear predictor `at` of one of them.
+# The log-likelihood is differentiated in the linear predictors, where a step
+# of 1e-3 is small whatever the units of the data, and the designs carry the
+# result to the coefficients. An error when the log-likelihood is not `fitted`,
+# that of the fit.
+.rowwise_information <- function(parts, loglik, w, fitted) {
+  at <- lapply(parts, `[[`, "at")
+  .check_criterion(sum(w * loglik(at)), fitted)
+  h <- 1e-3
+  moved <- function(i, a, j, b) {
+    at[[i]] <- at[[i]] + a
+    at[[j]] <- at[[j]] + b
+    loglik(at)
+  }
+  k <- names(parts)
+  block <- function(i, j) {
+    d <- moved(i, h, j, h) -
+      moved(i, h, j, -h) -
+      moved(i, -h, j, h) +
+      moved(i, -h, j, -h)
+    -crossprod(parts[[i]]$x, w * d / (4 * h^2) * parts[[j]]$x)
+  }
+  do.call(
+    rbind,
+    lapply(k, function(i) {
+      do.call(cbind, lapply(k, function(j) block(i, j)))
+    })
+  )
+}
 
 # An error unless `at`, the deviance or the log-likelihood computed at the
 # estimates on the model frame of a fit, is the one the fit kept (`fitted`): the
@@ -232,4 +266,70 @@
   nm <- c(names(fit$coefficients), names(fit$zeta))
   dimnames(H) <- list(nm, nm)
   H
+}
+
+# ---- zeroinfl and hurdle -----------------------------------------------------
+
+# The variance of a pscl fit, its count coefficients then its zero ones. The
+# log of theta is taken out once the information is inverted, as pscl does.
+.pscl_vcov <- function(fit) {
+  V <- .inverse_information(.on_model_frame(fit, .pscl_information(fit)))
+  nm <- names(stats::coef(fit))
+  V <- V[seq_along(nm), seq_along(nm), drop = FALSE]
+  dimnames(V) <- list(nm, nm)
+  V
+}
+
+# The observed information of a zeroinfl or hurdle fit at its estimates, in its
+# coefficients, then the log of theta: a row has two linear predictors, that of
+# the counts and that of the zeros.
+.pscl_information <- function(fit) {
+  hurdle <- inherits(fit, "hurdle")
+  dist <- if (hurdle) fit$dist else list(count = fit$dist, zero = "binomial")
+  y <- stats::model.response(fit$model)
+  w <- fit$weights %||% rep(1, length(y))
+  on <- w > 0
+  y <- y[on]
+  parts <- lapply(c(count = "count", zero = "zero"), function(k) {
+    x <- stats::model.matrix(fit, model = k)
+    eta <- drop(x %*% fit$coefficients[[k]]) + (fit$offset[[k]] %||% 0)
+    list(x = x[on, , drop = FALSE], at = eta[on])
+  })
+  for (k in names(dist)[unlist(dist) == "negbin"]) {
+    parts[[paste0("theta_", k)]] <- list(
+      x = matrix(1, length(y), 1L),
+      at = rep(log(if (hurdle) fit$theta[[k]] else fit$theta), length(y))
+    )
+  }
+  # log P(Y = n) under the count distribution of the part `k`.
+  log_p <- function(n, at, k) {
+    mu <- exp(at[[k]])
+    if (dist[[k]] == "poisson") {
+      return(stats::dpois(n, mu, log = TRUE))
+    }
+    size <- if (dist[[k]] == "negbin") exp(at[[paste0("theta_", k)]]) else 1
+    stats::dnbinom(n, size = size, mu = mu, log = TRUE)
+  }
+  loglik <- function(at) {
+    none <- log_p(0, at, "count")
+    if (!hurdle) {
+      p <- fit$linkinv(at$zero)
+      return(ifelse(
+        y == 0,
+        log(p + (1 - p) * exp(none)),
+        log(1 - p) + log_p(y, at, "count")
+      ))
+    }
+    zero <- if (dist$zero == "binomial") {
+      log(1 - fit$linkinv(at$zero))
+    } else {
+      log_p(0, at, "zero")
+    }
+    ifelse(
+      y == 0,
+      zero,
+      log(-expm1(zero)) + log_p(y, at, "count") - log(-expm1(none))
+    )
+  }
+  .rowwise_information(parts, loglik, w[on], fit$loglik)
 }

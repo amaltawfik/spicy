@@ -103,7 +103,10 @@
 #'
 #' @section Standard errors, degrees of freedom and intervals:
 #' `r spicy:::.sec_anchor("Standard errors, degrees of freedom and intervals")`
-#' The coefficients of both components are tested by Wald z.
+#' The coefficients of both components are tested by Wald z. The standard
+#' errors of a `zeroinfl` or `hurdle` fit do not depend on the units of the
+#' predictors. Those of `summary()` do: they are wrong for a predictor that
+#' takes large values, such as an income in francs.
 #'
 #' `"CR0"` for Poisson and geometric `pscl` fits is the cluster sandwich of
 #' [sandwich::vcovCL()], which covers both components at once. `"CR1"`

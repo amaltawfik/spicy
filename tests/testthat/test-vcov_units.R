@@ -259,6 +259,87 @@ test_that("multinom: aliased columns keep the variance of nnet, in every unit", 
   expect_lt(max(abs(own - nnet) / pmax(nnet, 1e-6)), 1e-2)
 })
 
+# ---- zeroinfl and hurdle -----------------------------------------------------
+
+test_that("zeroinfl and hurdle: the same table in every unit", {
+  skip_on_cran()
+  skip_if_not_installed("pscl")
+  skip_if_not_installed("broom")
+  skip_if_not_installed("marginaleffects")
+  d <- vu_data()
+  # vcov() of pscl at 1000: negative variances, and standard errors 10 to 70
+  # percent away.
+  for (model in list(
+    function(d) {
+      pscl::zeroinfl(count ~ income + x2 | income, data = d, weights = w)
+    },
+    function(d) {
+      pscl::hurdle(count ~ income + x2 | income, data = d, weights = w)
+    }
+  )) {
+    expect_unit_free(model, d, 1000, show_columns = VU_AME)
+    expect_unit_free(
+      model,
+      d,
+      1000,
+      vcov = "CR1",
+      cluster = d$id,
+      show_columns = VU_AME
+    )
+  }
+})
+
+test_that("zeroinfl and hurdle: the information of the likelihood by hand", {
+  skip_on_cran()
+  skip_if_not_installed("pscl")
+  skip_if_not_installed("numDeriv")
+  d <- vu_data()
+  u <- 1000
+  X <- cbind(1, 3 + d$z)
+  y <- d$count
+  s <- c(1, u, 1, u)
+  # Counts (mu, theta) and probability of the zero part at the parameters `b`.
+  parts <- function(b) {
+    mu <- exp(drop(X %*% b[1:2]))
+    list(
+      p = stats::plogis(drop(X %*% b[3:4])),
+      f = stats::dnbinom(y, size = exp(b[5]), mu = mu),
+      none = stats::dnbinom(0, size = exp(b[5]), mu = mu)
+    )
+  }
+  expect_by_hand <- function(model, loglik, ...) {
+    fit <- model(
+      count ~ income,
+      data = vu_in(d, u),
+      weights = w,
+      dist = "negbin",
+      ...
+    )
+    b <- unname(c(stats::coef(fit) * s, log(fit$theta)))
+    V <- solve(-numDeriv::hessian(loglik, b))
+    se <- sqrt(diag(.fit_vcov(fit))) * s
+    expect_lt(max(abs(se / sqrt(diag(V))[1:4] - 1)), 1e-3)
+  }
+  expect_by_hand(pscl::zeroinfl, function(b) {
+    m <- parts(b)
+    sum(d$w * log((y == 0) * m$p + (1 - m$p) * m$f))
+  })
+  expect_by_hand(pscl::hurdle, function(b) {
+    m <- parts(b)
+    sum(d$w * log(ifelse(y == 0, 1 - m$p, m$p * m$f / (1 - m$none))))
+  })
+  # A zero part of counts censored at 1: P(0) = exp(-mu).
+  expect_by_hand(
+    pscl::hurdle,
+    function(b) {
+      m <- parts(b)
+      p <- 1 - exp(-exp(drop(X %*% b[3:4])))
+      sum(d$w * log(ifelse(y == 0, 1 - p, p * m$f / (1 - m$none))))
+    },
+    zero.dist = "poisson"
+  )
+})
+
 # ---- svyolr ------------------------------------------------------------------
 
 test_that("svyolr: the same table in every unit", {

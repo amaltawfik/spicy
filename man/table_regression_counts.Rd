@@ -140,7 +140,10 @@ since the combined effect includes them.
 \section{Standard errors, degrees of freedom and intervals}{
 
 \if{html}{\out{<a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>}}
-The coefficients of both components are tested by Wald z.
+The coefficients of both components are tested by Wald z. The standard
+errors of a \code{zeroinfl} or \code{hurdle} fit do not depend on the units of the
+predictors. Those of \code{summary()} do: they are wrong for a predictor that
+takes large values, such as an income in francs.
 
 \code{"CR0"} for Poisson and geometric \code{pscl} fits is the cluster sandwich of
 \code{\link[sandwich:vcovCL]{sandwich::vcovCL()}}, which covers both components at once. \code{"CR1"}
