@@ -1322,8 +1322,9 @@ output may still change.
     warning: `Glm()` leaves that argument out of its fit.
   * A `multinom()` model with an offset has no AME, and the warning
     gives the reason. Asking for them could stop R.
-  * A `glmmTMB()` or fixest model whose offset is not a column of its
-    data has no AME, and the warning says how to refit.
+  * A `glmmTMB()` or fixest model whose `offset` argument is a vector
+    kept outside its data has no AME, and the warning says how to
+    refit.
   * An `lm()` or `glm()` model with an aliased coefficient keeps the
     standard errors of its AME. They were empty.
   * An aliased predictor of a `svyglm()`, `lmer()`, or `glmer()` model
