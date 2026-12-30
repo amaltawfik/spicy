@@ -765,9 +765,13 @@ extract_ame_rows <- function(
     return(empty_coefs_long())
   }
   # vcov() of an lm is NA for an aliased coefficient, which gave NA to the
-  # SE of every AME, and for all of them without a residual df: no SE.
+  # SE of every AME, and for all of them without a residual df: no SE. A
+  # matrix without NA is left whole: `[` takes the class of a clubSandwich
+  # one, which the Satterthwaite df of the AME read.
   known <- !is.na(diag(vc))
-  vc <- if (any(known)) vc[known, known, drop = FALSE] else FALSE
+  if (!all(known)) {
+    vc <- if (any(known)) vc[known, known, drop = FALSE] else FALSE
+  }
   newdata <- .ame_drop_empty_levels(fit, md) %||% held$data
   offset_in <- .ame_offset_in_data(fit, newdata %||% md)
   fit <- offset_in$fit %||% fit
