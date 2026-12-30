@@ -1241,6 +1241,29 @@ test_that("glmmTMB modeled dispersion: cells blank, theta and phi refused", {
   )
 })
 
+test_that("a residual SD that varies has no Residual row and no ICC", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  set.seed(8)
+  d <- data.frame(g = gl(20, 10), x = rnorm(200), v = runif(200, -1, 1))
+  d$y <- d$x + rnorm(20)[d$g] + rnorm(200, 0, exp(d$v))
+  re <- function(dispformula) {
+    fit <- glmmTMB::glmmTMB(y ~ x + (1 | g), d, dispformula = dispformula)
+    out <- as.data.frame(table_regression(fit, output = "long"))
+    expect_true("re::g::(Intercept)" %in% out$term)
+    as_regression_frame(fit)$info$random_effects
+  }
+  constant <- re(~1)
+  expect_identical(constant$variance_components$group, c("g", "Residual"))
+  expect_true(is.finite(constant$icc))
+  # sigma() is NA, then that of an offset of 0, then numeric(0).
+  for (dispformula in list(~v, ~ offset(v), ~ 0 + offset(v))) {
+    got <- re(dispformula)
+    expect_identical(got$variance_components$group, "g")
+    expect_true(is.na(got$icc))
+  }
+})
+
 test_that("dispersion covariates refuse a token only for its own family", {
   # A gaussian glmmTMB with a dispformula beside an NB2 fit: theta is
   # still one number for the NB2 column.

@@ -110,8 +110,8 @@
           )
         },
         # `~ 0 + offset(v)` gives the dispersion without a coefficient. A
-        # family that has none leaves the whole formula out.
-        disp = if (length(fe$disp) || attr(disp, "intercept") == 0L) {
+        # family that has none leaves the whole formula out: its offset is 0.
+        disp = if (length(fe$disp) || any(fit$obj$env$data$dispoffset != 0)) {
           list(
             tt = disp,
             cf = names(fe$disp),

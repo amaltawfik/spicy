@@ -572,14 +572,16 @@ test_that("a dispersion given by an offset, without a coefficient", {
   expect_equal(stats::logLik(none), stats::logLik(plain))
   expect_no_match(wo_note(none), "Offset", fixed = TRUE)
   # And the dispersion of a family that has none.
-  none <- glmmTMB::glmmTMB(
-    cnt ~ x,
-    d,
-    family = stats::poisson(),
-    dispformula = ~ offset(v)
-  )
-  expect_equal(stats::logLik(none), stats::logLik(plain))
-  expect_no_match(wo_note(none), "Offset", fixed = TRUE)
+  for (dispformula in list(~ offset(v), ~ 0 + offset(v))) {
+    none <- glmmTMB::glmmTMB(
+      cnt ~ x,
+      d,
+      family = stats::poisson(),
+      dispformula = dispformula
+    )
+    expect_equal(stats::logLik(none), stats::logLik(plain))
+    expect_no_match(wo_note(none), "Offset", fixed = TRUE)
+  }
 })
 
 test_that("the offsets of the other parts of a glmmTMB fit are in the note", {

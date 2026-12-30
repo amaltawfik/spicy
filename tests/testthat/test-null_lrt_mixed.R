@@ -435,6 +435,24 @@ test_that("glmmTMB null is engine-native: weighted, nbinom, unweighted pins", {
   )
 })
 
+test_that("a glmmTMB model without a residual variance has no LR test", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  # Under `dispformula = ~0` the random effects hold the whole variance: the
+  # null model has none, and chi2 was above 1e9.
+  set.seed(4)
+  d <- data.frame(g = gl(20, 4), obs = gl(80, 1), x = rnorm(80))
+  d$y <- d$x + rnorm(20)[d$g] + rnorm(80)
+  fit <- glmmTMB::glmmTMB(
+    y ~ x + (1 | g) + (1 | obs),
+    d,
+    dispformula = ~0
+  )
+  re <- as_regression_frame(fit)$info$random_effects
+  expect_true(all(c("g", "obs") %in% re$variance_components$group))
+  expect_null(re$null_lrt)
+})
+
 
 # ---- 8. Boundary: a zero (or negative-epsilon) statistic --------------
 

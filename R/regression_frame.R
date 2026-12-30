@@ -1680,6 +1680,14 @@ validate_regression_frame <- function(frame) {
     return(NULL)
   }
   fam <- tryCatch(stats::family(fit), error = function(e) NULL)
+  # A gaussian model with `dispformula = ~0` has no residual variance: its
+  # random effects hold the whole variance, and its null would have none.
+  if (
+    identical(fam$family, "gaussian") &&
+      identical(fit$modelInfo$allForm$dispformula[[2L]], 0)
+  ) {
+    return(NULL)
+  }
   # Names the null only: the refit below keeps the family and its link.
   is_linear <- !is.null(fam) &&
     identical(fam$family, "gaussian") &&
