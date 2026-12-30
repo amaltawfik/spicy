@@ -71,7 +71,9 @@ test_that("a svyolr whose variance names miss a coefficient gets no AME", {
   skip_if_no_ame_survey()
   d <- ame_test_data()
   des <- survey::svydesign(id = ~id, weights = ~sw, data = d)
-  f <- survey::svyolr(ord ~ x + grp + z, design = des)
+  # Over replicate weights: a linearized variance is read by position.
+  rd <- survey::as.svrepdesign(des, type = "JK1")
+  f <- survey::svyolr(ord ~ x + grp + z, design = rd)
   nm <- colnames(f$var)
   nm[nm == "lo|mid"] <- "cut1"
   dimnames(f$var) <- list(nm, nm)
