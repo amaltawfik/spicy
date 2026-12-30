@@ -137,3 +137,18 @@ test_that("an empty level of the outcome leaves the others in their order", {
 
 # predict() of a clm evaluated the outcome again, on data without its
 # variable: the AME were empty, or one number for every category.
+test_that("a clm whose formula computes the outcome has the AME of the column", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("ordinal")
+  expect_outcome_order(quote(ordinal::clm(OUTCOME ~ x + g, data = d)), by_cut)
+  expect_outcome_order(quote(ordinal::clm(OUTCOME ~ x, data = d)), by_factor)
+  expect_outcome_order(
+    quote(ordinal::clm(OUTCOME ~ x, nominal = ~g, data = d)),
+    by_cut
+  )
+  expect_outcome_order(
+    quote(ordinal::clm(OUTCOME ~ x, scale = ~w, data = d)),
+    by_factor
+  )
+})

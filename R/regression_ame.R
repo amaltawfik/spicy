@@ -544,6 +544,26 @@
   list(model = marginaleffects::set_modeldata(model, data), data = data)
 }
 
+# A clm fit with the outcome its formula computes, `cut(y, 3)`, read under
+# that name. predict() puts the categories in a column so named, then evaluated
+# the call again, on a `y` marginaleffects takes out of the data. The name of
+# its class is another one: marginaleffects refuses an outcome `factor(y)` by
+# that name.
+.ame_clm_outcome <- function(fit) {
+  tt <- if (inherits(fit, "clm")) fit$terms
+  at <- attr(tt, "response")
+  if (is.null(tt) || !is.call(attr(tt, "variables")[[at + 1L]])) {
+    return(fit)
+  }
+  named <- as.character(attr(tt, "variables"))[at + 1L]
+  read <- attr(tt, "predvars") %||% attr(tt, "variables")
+  read[[at + 1L]] <- as.name(named)
+  attr(tt, "predvars") <- read
+  names(attr(tt, "dataClasses"))[at] <- .reg_tick_names(named)
+  fit$terms <- tt
+  fit
+}
+
 # The numbers whose name is not syntactic that the terms of `fit` hold as
 # factors alone, ``factor(`my k`)``.
 .ame_ticked_factors <- function(fit, data) {
@@ -4788,6 +4808,7 @@ extract_ame_glm <- function(
       newdata <- held$data
       frozen <- held$frozen
     }
+    fit_ame <- .ame_clm_outcome(fit_ame)
     for (put in c(.ame_without_wide, .ame_naming_na)) {
       own <- put(fit_ame, newdata %||% md)
       if (!is.null(own)) {
