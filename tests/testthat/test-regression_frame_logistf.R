@@ -1173,6 +1173,40 @@ test_that("the AME of a FLAC fit sits on the rows of its coefficients", {
   )
 })
 
+test_that("the terms of a FLIC or FLAC fit are those of its formula", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  d <- lf_flic_data()
+  d$p <- exp(d$z)
+  flac <- function(f) do.call(logistf::flac, list(f, data = d, pl = FALSE))
+  rows <- function(fit) {
+    out <- as_regression_frame(fit, show_columns = c("b", "ame"))$coefs
+    out <- out[out$estimate_type == "ame" & !out$is_ref, ]
+    as.list(out[c("term", "parent_var", "label")])
+  }
+  # They place its AME as those of the logistf() fit do.
+  f <- y ~ x + log(p) + g + I(w^2)
+  m <- logistf::logistf(f, data = d, pl = FALSE)
+  ref <- rows(m)
+  expect_identical(ref$term, c("x", "log(p)", "gb", "gc", "I(w^2)"))
+  expect_identical(rows(logistf::flic(m)), ref)
+  expect_identical(rows(flac(f)), ref)
+  # Without the data, `z` is not read back from the column of its term.
+  f <- y ~ x + I(abs(z))
+  m <- logistf::logistf(f, data = d, pl = FALSE)
+  for (fit in list(logistf::flic(m), flac(f))) {
+    fit$call$data <- quote(gone)
+    expect_warning(
+      ame <- rows(fit),
+      "keeps `I(abs(z))`, from which `z` cannot be read back",
+      fixed = TRUE,
+      class = "spicy_fallback"
+    )
+    expect_length(ame$term, 0L)
+  }
+})
+
 # ---- The statistic column of the profile tests ---------------------------------
 
 test_that("the statistic of a profile row is headed and defined as LR chi2", {

@@ -119,6 +119,16 @@ as_regression_frame.flac <- function(
 }
 
 
+# A flic() or flac() fit with its terms where stats::terms() looks for them:
+# logistf puts the names of the coefficients there (.spicy_get_terms()).
+.logistf_with_terms <- function(fit) {
+  if (inherits(fit, c("flic", "flac")) && !inherits(fit, "logistf")) {
+    fit$terms <- .spicy_get_terms(fit) %||% fit$terms
+  }
+  fit
+}
+
+
 # Whether the fit has an offset, in its formula or by its `offset`
 # argument.
 .logistf_has_offset <- function(fit) {
@@ -590,6 +600,7 @@ as_regression_frame.flac <- function(
 
 .logistf_frame <- function(fit, ci_level, show_columns, model_id) {
   .check_logistf_available()
+  fit <- .logistf_with_terms(fit)
   .logistf_check_level(fit, ci_level)
   .logistf_warn_ignored_subset(fit)
   .logistf_check_intercept(fit)
