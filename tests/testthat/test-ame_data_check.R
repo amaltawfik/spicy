@@ -1318,3 +1318,40 @@ test_that("a fixest fit whose fixed effects are iterated keeps its AME", {
   d$x[5L] <- d$x[5L] + 0.5
   expect_ame_refused(adc_run(fit), b)
 })
+
+test_that("a gam is not averaged over another object of the same name", {
+  skip_on_cran()
+  skip_if_no_adc()
+  skip_if_not_installed("mgcv")
+  d <- adc_data()
+  # The workspace has a `dd` with the rows of the one the model is fitted
+  # on, in a function. A function of the formula alone reads the `x` that
+  # differs. The columns of poly() are the same for both, not its predictions.
+  withr::defer(rm(list = "dd", envir = globalenv()))
+  shifted <- transform(d, x = x + 1)
+  assign("dd", shifted, envir = globalenv())
+  for (f in c(cnt ~ I(x^2) + g, cnt ~ poly(x, 2) + g)) {
+    run <- function(dd) adc_run(mgcv::gam(f, poisson, data = dd))
+    twin <- function(d) {
+      environment(f) <- environment()
+      adc_run(glm(f, poisson, data = d))$ame
+    }
+    got <- run(d)
+    expect_length(got$warnings, 0L)
+    expect_equal(got$ame, twin(d), tolerance = 1e-5)
+    # The data of the workspace, when they are those of the fit.
+    expect_equal(run(shifted)$ame, twin(shifted), tolerance = 1e-5)
+  }
+  # The offset alone reads what differs.
+  assign("dd", transform(d, e = rev(e)), envir = globalenv())
+  got <- (function(dd) {
+    adc_run(mgcv::gam(cnt ~ I(x^2) + g, poisson, data = dd, offset = log(e)))
+  })(d)
+  f <- cnt ~ I(x^2) + g + offset(log(e))
+  expect_length(got$warnings, 0L)
+  expect_equal(
+    got$ame,
+    adc_run(glm(f, poisson, data = d))$ame,
+    tolerance = 1e-5
+  )
+})

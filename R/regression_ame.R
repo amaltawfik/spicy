@@ -4156,27 +4156,46 @@ extract_ame_glm <- function(
 
 # Where the `data` of the call of a gam are those of the fit: the workspace,
 # or the innermost of the calls that led to spicy. They are when they hold
-# the rows of its model frame, with the values of the variables that stand
-# there as they are; an object of the same name does not. NULL when none
-# does.
+# the rows of its model frame and every variable of that frame, the
+# functions of its formula (`I(x^2)`) as a prediction reads them, its weights
+# and its offset included, has its values on them; an object of the same name
+# does not. Failing that, when the variables that stand there as they are have
+# theirs: a function can read an object that is gone. NULL when none does.
 .gam_data_env <- function(fit) {
+  envs <- c(list(globalenv()), .calling_envs())
   mf <- fit$model
-  values <- function(x) if (is.factor(x)) as.character(x) else as.vector(x)
-  for (env in c(list(globalenv()), .calling_envs())) {
+  vars <- .terms_variables(attr(mf, "terms"), "predvars")
+  vars[c("(weights)", "(offset)")] <- list(fit$call$weights, fit$call$offset)
+  # A column can be a matrix.
+  values <- function(x, rows) {
+    x <- if (is.matrix(x)) x[rows, ] else x[rows]
+    if (is.factor(x)) as.character(x) else as.vector(x)
+  }
+  holds <- function(env, whole) {
     d <- tryCatch(eval(fit$call$data, env), error = function(e) NULL)
     rows <- if (is.data.frame(d)) match(rownames(mf), rownames(d))
     if (is.null(rows) || anyNA(rows)) {
-      next
+      return(FALSE)
     }
-    # Rows of the data frame: a column can be a matrix.
-    d <- d[rows, , drop = FALSE]
-    same <- vapply(
-      intersect(names(mf), names(d)),
-      function(v) identical(values(mf[[v]]), values(d[[v]])),
+    read <- names(vars)
+    if (!whole) {
+      read <- intersect(read, names(d))
+    }
+    # A function is evaluated on every row of the data, as in the fit.
+    all(vapply(
+      read,
+      function(v) {
+        x <- tryCatch(eval(vars[[v]], d, env), error = function(e) NULL)
+        isTRUE(all.equal(values(x, rows), values(mf[[v]], seq_along(rows))))
+      },
       NA
-    )
-    if (all(same)) {
-      return(env)
+    ))
+  }
+  for (whole in c(TRUE, FALSE)) {
+    for (env in envs) {
+      if (holds(env, whole)) {
+        return(env)
+      }
     }
   }
 }
