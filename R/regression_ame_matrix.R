@@ -42,12 +42,14 @@
       stats::terms(f, data = if (is.data.frame(mf)) mf),
       error = function(e) NULL
     )
-    if (is.null(tt) && inherits(f, "formula")) {
+    v <- if (is.null(tt) && inherits(f, "formula")) {
       # `a * x^b` of an nls() has no terms: its formula is one call.
       list(f[[length(f)]])
     } else {
       as.list(attr(tt, "variables"))[-c(1L, 1L + attr(tt, "response"))]
     }
+    # rms reads the matrix `M` as `M` or as `matrx(M)`.
+    lapply(v, function(e) if (.call_is(e, "matrx")) e[[2L]] else e)
   })
   taken <- unique(unlist(lapply(unlist(read), all.vars)))
   in_offset <- unlist(lapply(.ame_call_offset(fit), all.vars))

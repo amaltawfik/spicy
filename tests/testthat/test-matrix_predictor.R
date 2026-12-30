@@ -67,7 +67,10 @@ for (id in c(
   "lm_robust",
   "feols_nofe",
   "glmmTMB",
-  "selection"
+  "selection",
+  "ols",
+  "lrm_ordinal",
+  "rms_Glm_logit"
 )) {
   local({
     id <- id
@@ -219,7 +222,10 @@ for (id in c(
   "lm_robust",
   "feols_nofe",
   "lmer",
-  "glmmTMB"
+  "glmmTMB",
+  "ols",
+  "lrm",
+  "rms_Glm"
 )) {
   local({
     id <- id
@@ -560,4 +566,38 @@ test_that("the survival estimands of a matrix move one column at a time", {
     boot_n = 2
   )
   expect_match(attr(tab, "note"), "No difference for exp(x):", fixed = TRUE)
+})
+
+test_that("rms names the rows of a matrix as lm does", {
+  skip_on_cran()
+  skip_if_not_installed("rms")
+  skip_if_not_installed("survival")
+  one <- mp_scaled(.class_fixture_data())
+  two <- mp_two(.class_fixture_data())
+  Surv <- survival::Surv
+  b <- function(fit, twin) {
+    mp_expect_twin(fit, twin, type = "B", show = c("b", "se"))
+  }
+  b(
+    rms::cph(Surv(time, status) ~ x + g, one$matrix),
+    rms::cph(Surv(time, status) ~ x + g, one$vector)
+  )
+  b(
+    rms::cph(Surv(time, status) ~ x + g, two$matrix),
+    rms::cph(Surv(time, status) ~ xa + xb + g, two$vector)
+  )
+  b(rms::ols(y ~ x * z, one$matrix), rms::ols(y ~ x * z, one$vector))
+  # The function rms has for a matrix.
+  matrx <- rms::matrx
+  b(
+    rms::ols(y ~ matrx(x) + g, two$matrix),
+    rms::ols(y ~ xa + xb + g, two$vector)
+  )
+  # The label given to the matrix heads its columns.
+  body <- as_structured(table_regression(
+    rms::ols(y ~ x + g, two$matrix),
+    show_columns = "b",
+    labels = c(x = "Two scores")
+  ))$body
+  expect_match(paste(body$Variable, collapse = "\n"), "Two scores:\n *a\n *b")
 })

@@ -5832,15 +5832,19 @@ validate_predictor_labels <- function(labels, call = rlang::caller_env()) {
 
 # The variable of each term with several columns, over every model: a
 # named list, variable -> the term labels it enters through. The terms
-# are those of .spicy_matrix_terms() (poly(), ns(), bs()) and the
-# splines and polynomials of rms (.rms_expanded_rows()); a term on
-# several variables is left out. A label given to the variable heads the
-# block of each (.reg_variable_labels()).
+# are those of .spicy_matrix_terms() (poly(), ns(), bs()) and, for an rms
+# fit, its matrices (.rms_matrix_columns()) and its splines and polynomials
+# (.rms_expanded_rows()); a term on several variables is left out. A label
+# given to the variable heads the block of each (.reg_variable_labels()).
 .reg_matrix_term_vars <- function(models) {
   out <- list()
   for (fit in models) {
     tls <- if (inherits(fit, "rms")) {
-      intersect(names(.rms_expanded_rows(fit)), names(fit$assign))
+      columns <- .rms_matrix_columns(fit)
+      c(
+        unique(columns$term[nzchar(columns$suffix)]),
+        intersect(names(.rms_expanded_rows(fit)), names(fit$assign))
+      )
     } else {
       names(tryCatch(.spicy_matrix_terms(fit), error = function(e) list()))
     }

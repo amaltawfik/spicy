@@ -587,9 +587,18 @@ as_regression_frame.Glm <- function(
       factor_level_pos = as.integer(pos)
     )
   }
-  # The columns of a spline or polynomial of rms (rcs(), pol(), lsp())
-  # form a block under the term, as those of poly() and ns() do in lm.
-  # Each keeps the name rms gives it ("x", "x'", "x''", "x^2").
+  # The columns of a matrix form a block under the term, as in lm.
+  columns <- .rms_matrix_columns(fit)
+  for (i in which(nzchar(columns$suffix) & columns$name %in% nm_raw)) {
+    out[[columns$name[i]]] <- list(
+      factor_term = columns$term[i],
+      factor_level = columns$suffix[i],
+      factor_level_pos = columns$pos[i]
+    )
+  }
+  # So do those of a spline or polynomial of rms (rcs(), pol(), lsp()), as
+  # those of poly() and ns() do in lm. Each keeps the name rms gives it
+  # ("x", "x'", "x''", "x^2").
   ex <- .rms_expanded_rows(fit)
   for (tl in intersect(names(ex), names(fit$assign))) {
     cols <- ex[[tl]]
@@ -1095,7 +1104,8 @@ as_regression_frame.Glm <- function(
 # `trans` maps the rms name of a transformed term to its label in the
 # formula, "bili" to "log(bili)" (.rms_transformed_terms()): the row of
 # log(bili) reads "log(bili)", as in lm, and so does each part of an
-# interaction that names it ("log(bili):sexm").
+# interaction that names it ("log(bili):sexm"). The column of a matrix goes
+# the same way, "xs[1]" to "xs".
 .rms_row_terms <- function(nm, lgl = character(0), trans = character(0)) {
   nm <- .rms_normalise_names(nm)
   parts <- strsplit(nm, " * ", fixed = TRUE)
@@ -1152,8 +1162,9 @@ as_regression_frame.Glm <- function(
 # of each column in fit$Design$mmcolnames, parallel to the coefficient
 # names fit$Design$colnames. A named vector, rms name -> label, for the
 # terms rms takes as they are (assume "asis") whose label is a call on
-# that one variable. The transformations of rms itself (rcs, pol, lsp,
-# scored, catg, strat, matrx) keep rms's names, "age", "age'", "age''".
+# that one variable, and for the columns of a matrix. The transformations of
+# rms itself (rcs, pol, lsp, scored, catg, strat) keep rms's names, "age",
+# "age'", "age''".
 .rms_transformed_terms <- function(fit) {
   D <- fit$Design
   cn <- D$colnames
@@ -1169,7 +1180,41 @@ as_regression_frame.Glm <- function(
       out[[cn[i]]] <- mm[i]
     }
   }
+  columns <- .rms_matrix_columns(fit)
+  # The name of a column can be that of a variable of the model.
+  columns <- columns[!columns$name %in% cn[duplicated(cn)], ]
+  out[columns$name] <- paste0(columns$term, columns$suffix)
   out
+}
+
+# The coefficients of the matrices among the terms of an rms fit, a row each:
+#   * `name`, the one rms gives it: the name of the column, or "M[1]";
+#   * `term`, the matrix as the formula writes it, `M` for `matrx(M)`;
+#   * `suffix`, what lm() adds to the term: the name of the column or its
+#     number, nothing for the only column of a scale();
+#   * `pos`, its place in the matrix.
+.rms_matrix_columns <- function(fit) {
+  D <- fit$Design
+  # A strat() term has no coefficient, and no place in `fit$assign`.
+  kept <- D$assume != "strata"
+  i <- which(D$assume[kept] == "matrix")
+  out <- lapply(i, function(k) {
+    v <- D$name[kept][k]
+    name <- names(stats::coef(fit))[fit$assign[[k]]]
+    pos <- seq_along(name)
+    term <- names(fit$assign)[k]
+    data.frame(
+      name = name,
+      term = if (startsWith(term, "matrx(")) v else term,
+      suffix = if (length(name) == 1L) {
+        ""
+      } else {
+        ifelse(name == paste0(v, "[", pos, "]"), as.character(pos), name)
+      },
+      pos = pos
+    )
+  })
+  do.call(rbind, out)
 }
 
 

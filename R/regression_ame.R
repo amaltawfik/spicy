@@ -5544,11 +5544,13 @@ extract_ame_glm <- function(
 
 # The AME rows moved to the coefficient rows of their term. The numeric ones,
 # `own`, go where .ame_coef_terms() finds, and take the label and the block of
-# the coefficient. The levels of a variable go to the term that reorders it
+# the coefficient. So do the columns of a matrix, whose coefficients rms names
+# its own way. The levels of a variable go to the term that reorders it
 # (.terms_on_own_levels()), in its order.
 .ame_on_coef_rows <- function(ame_rows, own, fit, coefs) {
   on_row <- .ame_coef_terms(ame_rows$term[own], fit, coefs)
-  hit <- on_row != ame_rows$term[own]
+  hit <- on_row != ame_rows$term[own] |
+    on_row %in% intersect(unlist(.matrix_columns(fit)), coefs$term)
   # The rows of a multinom fit start with their outcome, "b: ".
   bare <- function(x) {
     if (is.null(coefs[["outcome_level"]])) {
