@@ -150,6 +150,8 @@ test_that("the tests of each term are left out for another structure, with a war
     class = "spicy_fallback"
   )
   expect_true(all(grepl("\u2013 *$", .res_rows(tab))))
+  # No row has a p-value, and the note describes none.
+  expect_no_match(attr(tab, "note"), "Random-effect p-values", fixed = TRUE)
   # `us()` is the structure of `(Days | Subject)`.
   us <- .res_tmb("us(Days | Subject)")
   expect_no_warning(tab <- table_regression(us, re_test = "lrt"))

@@ -4275,16 +4275,23 @@ build_random_effects_footer_block_from_frames <- function(
   }
 
   # Per-term test disclosure (re_test = "lrt" / "rlrt"): one sentence for the
-  # whole block, naming the test behind the vc rows' p column.
+  # whole block, naming the test behind the vc rows' p column, when a row has
+  # one: the terms of a structured covariance are not tested.
   # Method names only -- the literature (Self & Liang 1987; Stram & Lee
   # 1994; Crainiceanu & Ruppert 2004) and the computing package (RLRsim)
   # are cited in ?table_regression, not in a publication table note.
-  test_line <- switch(
-    re_test,
-    lrt = spicy_str("note_re_test_lrt"),
-    rlrt = spicy_str("note_re_test_rlrt"),
-    NULL
-  )
+  tested <- any(vapply(
+    frames,
+    function(f) any(f$coefs$test_type %in% c("chibar2", "rlrt")),
+    logical(1)
+  ))
+  test_line <- if (tested) {
+    switch(
+      re_test,
+      lrt = spicy_str("note_re_test_lrt"),
+      rlrt = spicy_str("note_re_test_rlrt")
+    )
+  }
 
   # The covariance of the structured blocks, said once for the models that
   # share it.

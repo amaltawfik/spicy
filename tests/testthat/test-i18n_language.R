@@ -1987,9 +1987,11 @@ test_that("the random-effects notes follow the language", {
       "r\u00E9f\u00E9rence \u03C7\u0304\u00B2 (m\u00E9lange de khi-deux)."
     )
   )
+  tested <- as_regression_frame(fit)
+  tested$coefs$test_type <- "rlrt"
   expect_match(
     spicy:::build_random_effects_footer_block_from_frames(
-      list(as_regression_frame(fit)),
+      list(tested),
       re_test = "rlrt"
     ),
     paste0(
