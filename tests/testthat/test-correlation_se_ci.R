@@ -3,9 +3,9 @@
 # random-effects panel. For lme4 (lmer / glmer) the SE comes from the
 # Hessian of the deviance in (SD, correlation) and the CI is the Wald
 # interval on atanh(rho); the oracle is glmmTMB on the same model.
-# glmmTMB and nlme::lme populate rho SE/CI via their native engines
-# (confint(method="Wald"), nlme::intervals()); the regression guards
-# verify that path still works.
+# For glmmTMB both come from its parameters, on rho / sqrt(1 - rho^2): the
+# oracles are confint() for two effects, numerical derivatives and lmer()
+# beyond. For nlme::lme they are those of nlme::intervals().
 #
 # Matches Stata `mixed` / SAS `PROC MIXED` panels which report
 # `corr(_cons, slope) Subject | SE | 95% CI`.
@@ -247,10 +247,10 @@ test_that("glmmTMB (Days | Subject): rho row has finite SE + CI", {
   expect_identical(nrow(rho_rows), 1L)
   expect_true(all(is.finite(rho_rows$std_error)))
 
-  # Oracle: glmmTMB's native Wald confint on the natural rho scale is
-  # spicy's CI verbatim. The SE is the delta-method one from the scale
-  # glmmTMB estimates a two-term correlation on, theta = rho / sqrt(1 -
-  # rho^2): SE(theta) of its sdreport times d rho / d theta.
+  # Oracle: with two terms, glmmTMB's native Wald confint on the natural rho
+  # scale is spicy's CI. The SE is the delta-method one from the scale
+  # glmmTMB estimates that correlation on, theta = rho / sqrt(1 - rho^2):
+  # SE(theta) of its sdreport times d rho / d theta.
   ci_sd <- as.matrix(stats::confint(fit, method = "Wald", parm = "theta_"))
   cor_rn <- grep("^Cor\\.", rownames(ci_sd), value = TRUE)
   expect_identical(length(cor_rn), 1L)
@@ -270,39 +270,244 @@ test_that("glmmTMB (Days | Subject): rho row has finite SE + CI", {
   expect_equal(
     rho_rows$std_error,
     unname(th[3L, "Std. Error"] * (1 + theta^2)^(-3 / 2)),
-    tolerance = 1e-5
+    tolerance = 1e-10
   )
   # No longer the half-width of the interval, which is skewed on rho.
   half_width <- unname((ci_sd[cor_rn, 2L] - ci_sd[cor_rn, 1L]) / (2 * z))
   expect_gt(abs(rho_rows$std_error - half_width), 1e-3)
 })
 
-test_that("a glmmTMB row has its SE + CI whatever the name of its term", {
+# The rows of the random effects of a glmmTMB fit but the residual, without
+# the refits that the rest of its frame needs, and those of its correlations.
+.tmb_rows <- function(fit) {
+  vc <- glmmTMB::VarCorr(fit)$cond
+  blocks <- .glmmTMB_re_blocks(fit, names(vc))
+  .glmmTMB_re_rows(fit, blocks, vc, sigma = numeric(0))
+}
+
+.RHO_NUMBERS <- c("corr", "std_error", "ci_lower", "ci_upper")
+
+.tmb_rho <- function(fit) {
+  rows <- .tmb_rows(fit)
+  rows[rows$is_correlation, c("term", .RHO_NUMBERS)]
+}
+
+test_that("a glmmTMB row has its SE + CI whatever the names in its term", {
   skip_on_cran()
   skip_if_not_installed("glmmTMB")
-  # "^" and "+" were read as a pattern, and a pair of names cut at every
-  # ", ": 0.14.1 leaves these rows empty. The oracle is the same model under
-  # plain names.
+  # 0.14.1 read "^" and "+" as a pattern and cut a pair of names at every
+  # ", ": the SD of `I(x^2)`, of `log(xp + 1)` and of the level "65+" had no
+  # SE, nor had the rho of `town`. The oracle is the same model under plain
+  # names.
   d <- data.frame(g = factor(rep(1:40, each = 12)), w = c("a", "b"))
+  d$id.2 <- d$g
   d$age <- factor(d$w, labels = c("18-64", "65+"))
+  d$town <- factor(d$w, labels = c("Bern, city", "Bern, land"))
   withr::with_seed(1, {
     d$x <- stats::rnorm(480)
-    u <- matrix(stats::rnorm(120), 40)[d$g, ]
-    d$z <- pmax(d$x, 0)^2
-    d$y <- u[, 1] + u[, 2] * d$z + u[, 3] * (d$w == "b") + stats::rnorm(480)
+    u <- matrix(stats::rnorm(160), 40)[d$g, ]
+    d$y <- u[, 1] +
+      u[, 2] * d$x +
+      u[, 3] * d$x^2 +
+      u[, 4] * (d$w == "b") +
+      stats::rnorm(480)
   })
-  uncertainty <- function(f) {
-    fit <- glmmTMB::glmmTMB(f, data = d)
-    vc <- as_regression_frame(fit)$info$random_effects$variance_components
-    as.matrix(vc[c("std_error", "ci_lower", "ci_upper")])
+  d$xp <- exp(d$x)
+  d$x2 <- d$x^2
+  d$lx <- log(d$xp + 1)
+  d[c("p1", "p2")] <- stats::poly(d$x, 2)
+  numbers <- function(bar) {
+    f <- stats::as.formula(sprintf("y ~ (%s)", bar))
+    rows <- .tmb_rows(glmmTMB::glmmTMB(f, data = d))
+    as.matrix(rows[c("std_error", "ci_lower", "ci_upper")])
   }
-  own <- uncertainty(y ~ (I(pmax(x, 0)^2) | g))
-  expect_identical(dim(own), c(4L, 3L))
-  expect_false(anyNA(own))
-  expect_equal(own, uncertainty(y ~ (z | g)))
-  own <- uncertainty(y ~ (0 + age | g))
-  expect_false(anyNA(own))
-  expect_equal(own, uncertainty(y ~ (0 + w | g)))
+  cases <- list(
+    c("I(x^2) | g", "x2 | g"),
+    c("log(xp + 1) | g", "lx | g"),
+    c("x2 | id.2", "x2 | g"),
+    c("0 + age | g", "0 + w | g"),
+    c("0 + town | g", "0 + w | g"),
+    c("poly(x, 2) | g", "p1 + p2 | g")
+  )
+  for (case in cases) {
+    own <- numbers(case[1L])
+    expect_false(anyNA(own), info = case[1L])
+    expect_equal(own, numbers(case[2L]), info = case[1L])
+  }
+})
+
+# Three random effects on 60 groups of 15 observations: a Gaussian response
+# `y`, one whose dispersion varies with the group too, `s`, and a
+# zero-inflated count, `n`.
+.re3_data <- function() {
+  S <- matrix(c(1, 0.4, -0.3, 0.4, 0.64, 0.2, -0.3, 0.2, 0.81), 3L)
+  d <- data.frame(g = factor(rep(1:60, each = 15L)))
+  k <- nrow(d)
+  withr::with_seed(38, {
+    d$x1 <- stats::rnorm(k)
+    d$x2 <- stats::rnorm(k)
+    d$w <- stats::runif(k, 0.5, 2)
+    effects <- function() {
+      u <- matrix(stats::rnorm(180L), 60L) %*% chol(S)
+      rowSums(u[d$g, ] * cbind(1, d$x1, d$x2))
+    }
+    a <- effects()
+    b <- effects()
+    d$y <- a + stats::rnorm(k)
+    d$s <- a + stats::rnorm(k, sd = exp(0.3 * b))
+    d$n <- stats::rpois(k, exp(1 + 0.5 * a)) *
+      stats::rbinom(k, 1L, stats::plogis(1 - b))
+  })
+  d
+}
+
+# The correlations of the block (x1 + x2 | g) of a glmmTMB fit by the delta
+# method on rho / sqrt(1 - rho^2), with numerical derivatives. `map`: that of
+# theta, where a parameter that is held is a constant.
+.re3_delta <- function(fit, map = 1:6) {
+  theta <- glmmTMB::getME(fit, "theta")
+  free <- seq_len(max(map, na.rm = TRUE))
+  on <- !is.na(map)
+  f <- function(v) {
+    theta[on] <- v[map[on]]
+    R <- glmmTMB::get_cor(theta[4:6], return_val = "mat")
+    rho <- R[lower.tri(R)]
+    rho / sqrt(1 - rho^2)
+  }
+  at <- theta[match(free, map)]
+  own <- which(rownames(fit$sdr$cov.fixed) == "theta")[free]
+  J <- numDeriv::jacobian(f, at)
+  s <- sqrt(diag(J %*% fit$sdr$cov.fixed[own, own] %*% t(J)))
+  half <- stats::qnorm(0.975) * s
+  rho <- function(x) x / sqrt(1 + x^2)
+  data.frame(
+    corr = rho(f(at)),
+    std_error = s * (1 + f(at)^2)^(-3 / 2),
+    ci_lower = rho(f(at) - half),
+    ci_upper = rho(f(at) + half)
+  )
+}
+
+test_that("glmmTMB (x1 + x2 | g): the SE + CI of each rho are its own", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  skip_if_not_installed("numDeriv")
+  skip_if_not_installed("lme4")
+  # Beyond two effects a rho depends on several parameters, and confint()
+  # moves them all at once: 0.14.1 showed its interval, and the half width
+  # of it for the SE.
+  d <- .re3_data()
+  f <- y ~ x1 + x2 + (x1 + x2 | g)
+  random <- ~ 1 + (x1 + x2 | g)
+  fits <- list(
+    ML = glmmTMB::glmmTMB(f, data = d),
+    REML = glmmTMB::glmmTMB(f, data = d, REML = TRUE),
+    weights = glmmTMB::glmmTMB(f, data = d, weights = w),
+    ziformula = glmmTMB::glmmTMB(
+      n ~ x1 + x2 + (x1 + x2 | g),
+      data = d,
+      ziformula = random,
+      family = stats::poisson()
+    ),
+    dispformula = glmmTMB::glmmTMB(
+      s ~ x1 + x2 + (x1 + x2 | g),
+      data = d,
+      dispformula = random
+    )
+  )
+  for (nm in names(fits)) {
+    rows <- .tmb_rho(fits[[nm]])
+    expect_identical(
+      rows$term,
+      c("(Intercept), x1", "(Intercept), x2", "x1, x2"),
+      info = nm
+    )
+    expect_equal(
+      rows[.RHO_NUMBERS],
+      .re3_delta(fits[[nm]]),
+      tolerance = 1e-3,
+      ignore_attr = "row.names",
+      info = nm
+    )
+    # A standard deviation depends on one parameter: confint() is right there.
+    sds <- .tmb_rows(fits[[nm]])[1:3, c("ci_lower", "ci_upper")]
+    ci <- stats::confint(fits[[nm]])
+    ci <- ci[grepl("^(cond\\.)?Std\\.Dev\\.", rownames(ci)), ]
+    expect_equal(
+      unname(as.matrix(sqrt(sds))),
+      unname(ci[, 1:2]),
+      tolerance = 1e-10,
+      info = nm
+    )
+  }
+  # In the table, beside lmer() for the same model: the same SE.
+  shown <- function(fit) {
+    td <- as.data.frame(broom::tidy(table_regression(fit)))
+    td[startsWith(td$term, "re::g::"), ]
+  }
+  tmb <- shown(fits$REML)
+  lmm <- shown(lme4::lmer(f, data = d))
+  expect_identical(tmb$term, lmm$term)
+  expect_length(tmb$term, 6L)
+  expect_equal(tmb$estimate, lmm$estimate, tolerance = 1e-3)
+  expect_equal(tmb$std.error, lmm$std.error, tolerance = 1e-3)
+})
+
+test_that("a rho has a row, without SE, when no parameter of it is estimated", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB", "1.1.15")
+  skip_if_not_installed("numDeriv")
+  d <- .re3_data()
+  mapped <- function(f, map, theta) {
+    glmmTMB::glmmTMB(
+      f,
+      data = d,
+      map = list(theta = factor(map)),
+      start = list(theta = theta)
+    )
+  }
+  # The first rho is held, the others depend on it and on two parameters.
+  f <- y ~ x1 + x2 + (x1 + x2 | g)
+  held <- c(1, 2, 3, NA, 4, 5)
+  fit <- mapped(f, held, c(0, 0, 0, 0.4, 0, 0))
+  rows <- .tmb_rho(fit)
+  expect_equal(rows$corr[1L], 0.4 / sqrt(1.16))
+  expect_identical(is.na(rows$std_error), c(TRUE, FALSE, FALSE))
+  expect_equal(
+    rows[2:3, .RHO_NUMBERS],
+    .re3_delta(fit, held)[2:3, ],
+    tolerance = 1e-3,
+    ignore_attr = "row.names"
+  )
+  # Parameters that are equal are one, with its SE.
+  tied <- c(1, 1, 1, 2, 2, 3)
+  fit <- mapped(f, tied, rep(0, 6L))
+  expect_equal(
+    .tmb_rho(fit)[.RHO_NUMBERS],
+    .re3_delta(fit, tied),
+    tolerance = 1e-3,
+    ignore_attr = "row.names"
+  )
+  # 0.14.1 had no row for the rho of these two.
+  f <- y ~ x1 + (x1 | g)
+  fits <- list(
+    mapped(f, c(1, 2, NA), c(0, 0, 0.5)),
+    glmmTMB::glmmTMB(f, data = d, se = FALSE)
+  )
+  for (fit in fits) {
+    rows <- .tmb_rho(fit)
+    R <- attr(glmmTMB::VarCorr(fit)$cond$g, "correlation")
+    expect_equal(rows$corr, R[2L, 1L])
+    expect_true(all(is.na(rows[.RHO_NUMBERS[-1L]])))
+  }
+})
+
+test_that("the SE of a rho keeps its digits near 1", {
+  skip_on_cran()
+  # With two effects, t = rho / sqrt(1 - rho^2) is the parameter.
+  b <- list(effects = c("(Intercept)", "x"), theta = c(0, 0, 1e6))
+  out <- .glmmTMB_pair_correlations(b, diag(c(1, 1, 4)))
+  expect_equal(out, list(t = 1e6, se = 2), tolerance = 1e-12)
 })
 
 test_that("nlme::lme (age | Subject): rho row has finite SE + CI", {

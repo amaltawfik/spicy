@@ -1,14 +1,14 @@
 # ---------------------------------------------------------------------------
-# The rows of a random-effect block with a structured covariance: `ar1()`,
+# The rows of a random-effect block, with a structured covariance (`ar1()`,
 # `cs()`, `diag()`, `toep()`, `ou()`, ... of glmmTMB, `ar1()`, `cs()` and
-# `diag()` of lme4 (>= 2.0).
+# `diag()` of lme4 >= 2.0) or without.
 #
-# Such a block has one row per parameter of its covariance: one standard
+# A structured block has one row per parameter of its covariance: one standard
 # deviation when it is common to all the effects, one correlation when they
 # all come from one parameter, one per lag for a Toeplitz matrix. An
-# unstructured block, `(x | g)`, keeps one row per effect and one per pair of
-# effects, built by the frame of its engine. So does a block with one
-# effect, which has no structure.
+# unstructured block, `(x | g)`, has one row per effect and one per pair of
+# effects. So does a block with one effect, which has no structure. Those of
+# lme4 are built by its frame.
 #
 # Both engines describe a block with .re_block(), list its rows with
 # .re_block_rows() and name it with .re_structure_text(): the same model has
@@ -31,7 +31,7 @@
 
 # Those with one per effect. A structure in neither list, equalto() aside,
 # is unknown here.
-.RE_EFFECT_SD <- c("diag", "cs", "hetar1", "toep", "rr")
+.RE_EFFECT_SD <- c("us", "diag", "cs", "hetar1", "toep", "rr")
 
 # The parameters that are neither a standard deviation nor a correlation:
 # those of a correlation that depends on a distance.
@@ -56,23 +56,24 @@
   )
 }
 
-# The rows of a structured block, its standard deviations first. `term` is
-# the effect, the pair of effects or, for a parameter of the whole block,
-# its variables. `param` says which parameter that is, "" for the standard
-# deviation and for a correlation that needs no name; it is NA for one
-# effect or one pair, as in an unstructured block. The loadings of a
-# reduced-rank block (rr()) and the correlations of a structure unknown here
-# have no row.
+# The rows of a block, its standard deviations first. `term` is the effect,
+# the pair of effects or, for a parameter of the whole block, its variables.
+# `param` says which parameter that is, "" for the standard deviation and for
+# a correlation that needs no name; it is NA for one effect or one pair, as in
+# an unstructured block. The loadings of a reduced-rank block (rr()) and the
+# correlations of a structure unknown here have no row.
 .re_block_rows <- function(b) {
   n <- length(b$effects)
+  type <- if (b$structured) b$type else "us"
   block <- paste(b$vars, collapse = ", ")
-  sd_term <- if (b$type %in% .RE_COMMON_SD) {
+  sd_term <- if (type %in% .RE_COMMON_SD) {
     block
-  } else if (b$type != "equalto") {
+  } else if (type != "equalto") {
     b$effects
   }
   rest <- switch(
-    b$type,
+    type,
+    us = rep("", choose(n, 2L)),
     cs = ,
     homcs = "",
     ar1 = ,
@@ -86,12 +87,15 @@
     character(0)
   )
   is_cor <- !rest %in% .RE_DISTANCE_PARAMS
-  # Two effects have one correlation, whose row is that of their pair.
-  pair <- is_cor & n == 2L
+  # A correlation of two effects has the row of their pair: each of those of
+  # an unstructured block, and that of a structure on two effects.
+  pair <- is_cor & (type == "us" | n == 2L)
   rest_term <- rep(block, length(rest))
-  rest_term[pair] <- paste(b$effects, collapse = ", ")
-  rest[pair] <- NA_character_
-  sd_param <- if (b$type %in% .RE_COMMON_SD) "" else NA_character_
+  if (any(pair)) {
+    rest_term[pair] <- utils::combn(b$effects, 2L, paste, collapse = ", ")
+    rest[pair] <- NA_character_
+  }
+  sd_param <- if (type %in% .RE_COMMON_SD) "" else NA_character_
   data.frame(
     group = rep(b$key, length(sd_term) + length(rest)),
     term = as.character(c(sd_term, rest_term)),
@@ -181,11 +185,11 @@
   )
 }
 
-# The rows of the structured blocks with their values, one data frame per
-# block: those `values(b, rows)` reads off the parameters of the fit or, for
-# a structure unknown here, the standard deviations of `vc`, its VarCorr(),
-# without a standard error.
-.re_structured_rows <- function(blocks, vc, values) {
+# The rows of `blocks` with their values, one data frame per block: those
+# `values(b, rows)` reads off the parameters of the fit or, for a structure
+# unknown here, the standard deviations of `vc`, its VarCorr(), without a
+# standard error.
+.re_valued_rows <- function(blocks, vc, values) {
   lapply(blocks, function(b) {
     rows <- .re_block_rows(b)
     if (b$type %in% c(.RE_COMMON_SD, .RE_EFFECT_SD, "equalto")) {
@@ -196,10 +200,10 @@
   })
 }
 
-# The table `vc_df` of the other blocks with the rows of the structured ones:
-# the standard deviations of all the blocks, in the order of `keys` (the
-# names of VarCorr()), then their other parameters, then the residual. A
-# table without a structured block has no `param` column.
+# The rows of some blocks, `rows`, with the table `vc_df` of the others and of
+# the residual: the standard deviations of all the blocks, in the order of
+# `keys` (the names of VarCorr()), then their other parameters, then the
+# residual. The table has a `param` column when a row needs one.
 .re_put_blocks <- function(vc_df, rows, keys) {
   if (length(rows) == 0L) {
     return(vc_df)
@@ -208,6 +212,9 @@
   block <- match(out$group, keys)
   out <- out[order(is.na(block), .re_row_kind(out) != "sd", block), ]
   rownames(out) <- NULL
+  if (all(is.na(out$param))) {
+    out$param <- NULL
+  }
   out
 }
 

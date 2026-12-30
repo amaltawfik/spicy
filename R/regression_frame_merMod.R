@@ -971,7 +971,7 @@ inform_lmertest_hint <- function() {
   }
   vc_df <- .re_put_blocks(
     vc_df,
-    .re_structured_rows(structured, vc, values),
+    .re_valued_rows(structured, vc, values),
     names(vc)
   )
 
@@ -1698,30 +1698,22 @@ inform_lmertest_hint <- function() {
 
 # Delta-method SE of a random-effect SD or correlation from an engine's
 # Wald interval, read on the scale the engine estimates on: `scale` is
-# "log" for an SD (nlme, glmmTMB), "atanh" for an nlme correlation (its
-# natural parametrization, log((1 + rho) / (1 - rho))), "theta" for a
-# glmmTMB correlation (theta = rho / sqrt(1 - rho^2)). The interval is
-# f(est) +/- z s on that scale, so s = (f(upper) - f(lower)) / (2 z) and
-# SE = s / f'(est), which is what lme4 gets from the Hessian of its
-# deviance on the same model. Halving the interval on the displayed scale instead overstates
-# the SE, because the back-transformed interval is skewed.
+# "log" for an SD (nlme, and the residual of glmmTMB), "atanh" for an nlme
+# correlation (its natural parametrization, log((1 + rho) / (1 - rho))).
+# The interval is f(est) +/- z s on that scale, so
+# s = (f(upper) - f(lower)) / (2 z) and SE = s / f'(est), which is what lme4
+# gets from the Hessian of its deviance on the same model. Halving the
+# interval on the displayed scale instead overstates the SE, because the
+# back-transformed interval is skewed.
 #
 # The scale is checked, not assumed: the interval must be centred on
-# f(est). When it is not (a glmmTMB correlation in a block of three or
-# more terms, whose bounds come from shifting every parameter at once),
-# the half-width on the displayed scale is returned, as before.
+# f(est). When it is not, the half-width on the displayed scale is returned.
 .re_delta_se <- function(est, lower, upper, z, scale = "log") {
-  f <- switch(
-    scale,
-    log = log,
-    atanh = atanh,
-    theta = function(r) r / sqrt(1 - r^2)
-  )
+  f <- switch(scale, log = log, atanh = atanh)
   f_prime <- switch(
     scale,
     log = function(x) 1 / x,
-    atanh = function(r) 1 / (1 - r^2),
-    theta = function(r) (1 - r^2)^(-3 / 2)
+    atanh = function(r) 1 / (1 - r^2)
   )
   fl <- suppressWarnings(f(lower))
   fu <- suppressWarnings(f(upper))

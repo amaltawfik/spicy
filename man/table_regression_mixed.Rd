@@ -80,22 +80,24 @@ For \code{lme}, \code{glmmTMB} and \code{clmm} the engine estimates \eqn{\log\si
 \eqn{\sigma \, SE(\log\sigma)}{sigma SE(log(sigma))}. The Wald CI of
 every engine is built on \eqn{\log\sigma}{log(sigma)},
 \eqn{\sigma \exp(\pm z \, SE(\log\sigma))}{sigma exp(+/- z SE(log(sigma)))},
-and squared for \eqn{\sigma^2}{sigma^2}: by spicy for \code{lmer} and
-\code{glmer}, by the engine otherwise (\code{nlme::intervals()},
-\code{glmmTMB::confint()}). The residual row of a Gaussian \code{glmmTMB} fit
-has its SE and CI too. Correlation rows (\eqn{\rho}{rho}) have no
-unit and are unchanged, as are the range and the smoothness of a
-spatial covariance.
+and squared for \eqn{\sigma^2}{sigma^2}. It is the interval of
+\code{nlme::intervals()} for \code{lme} and that of \code{confint()} for \code{glmmTMB}.
+The residual row of a Gaussian \code{glmmTMB} fit has its SE and CI too.
+Correlation rows (\eqn{\rho}{rho}) have no unit and are unchanged,
+as are the range and the smoothness of a spatial covariance.
 For \code{lmer} and \code{glmer} their SE comes from the same Hessian, and
 the CI is the Wald interval on
 \eqn{\mathrm{atanh}(\rho)}{atanh(rho)},
 \eqn{\tanh(\mathrm{atanh}(\rho) \pm z \, SE / (1 - \rho^2))}{tanh(atanh(rho) +/- z SE / (1 - rho^2))},
 which stays inside \eqn{(-1, 1)}{(-1, 1)}. For the other engines
-the SE is a delta-method one: from
-\eqn{\mathrm{atanh}(\rho)}{atanh(rho)} for \code{lme}, and from glmmTMB's
-\eqn{\rho / \sqrt{1 - \rho^2}}{rho / sqrt(1 - rho^2)} in a two-term
-block, with the engine's CI. In a \code{glmmTMB} block of three terms or
-more it is the width of glmmTMB's interval divided by \eqn{2z}{2z}.
+the SE is a delta-method one and the CI the Wald interval on the
+same scale: \eqn{\mathrm{atanh}(\rho)}{atanh(rho)} for \code{lme}, and
+\eqn{\rho / \sqrt{1 - \rho^2}}{rho / sqrt(1 - rho^2)} for \code{glmmTMB},
+which is its parameter in a two-term block. In a \code{glmmTMB} block of
+three terms or more, a correlation depends on several parameters, as
+does a standard deviation of an \code{rr()} block, and \code{confint()} moves
+them all at once: its intervals of these rows are not those of the
+table.
 In a \code{glmmTMB} block with a structured covariance, every row has the
 delta-method SE and the Wald CI of its parameter on the scale
 glmmTMB estimates it on, the logarithm for a standard deviation, a
@@ -184,9 +186,8 @@ intervals this way. lme4 does not profile a
 \code{glmer} whose scale is estimated (Gamma, inverse Gaussian): its
 rows keep no interval and a warning says so.
 }
-\code{glmmTMB}, \code{lme} and \code{clmm} fits keep the intervals of their own
-engine under \code{"wald"} (see \ifelse{html}{\out{<a href="#par-re_scale"><code>re_scale</code></a>}}{\code{re_scale}}) and refuse
-\code{"profile"}.}
+\code{glmmTMB}, \code{lme} and \code{clmm} fits have Wald intervals (see
+\ifelse{html}{\out{<a href="#par-re_scale"><code>re_scale</code></a>}}{\code{re_scale}}) and refuse \code{"profile"}.}
 }
 
 The arguments shared with other classes take these values for mixed

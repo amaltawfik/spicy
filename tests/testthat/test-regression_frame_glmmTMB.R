@@ -833,10 +833,6 @@ test_that("glmmTMB ordinal: the random SD and its Wald CI are glmmTMB's", {
   row <- "cond.Std.Dev.(Intercept)|judge"
   expect_equal(sqrt(vc$ci_lower), unname(ci[row, 1]), tolerance = 1e-10)
   expect_equal(sqrt(vc$ci_upper), unname(ci[row, 2]), tolerance = 1e-10)
-  expect_identical(
-    rownames(spicy:::.glmmTMB_theta_confint(fit)),
-    "Std.Dev.(Intercept)|judge"
-  )
   lrt <- as_regression_frame(fit)$info$random_effects$null_lrt
   expect_identical(lrt$family_label, "cumulative logit regression")
 })

@@ -54,22 +54,24 @@
 #'     \eqn{\sigma \, SE(\log\sigma)}{sigma SE(log(sigma))}. The Wald CI of
 #'     every engine is built on \eqn{\log\sigma}{log(sigma)},
 #'     \eqn{\sigma \exp(\pm z \, SE(\log\sigma))}{sigma exp(+/- z SE(log(sigma)))},
-#'     and squared for \eqn{\sigma^2}{sigma^2}: by spicy for `lmer` and
-#'     `glmer`, by the engine otherwise (`nlme::intervals()`,
-#'     `glmmTMB::confint()`). The residual row of a Gaussian `glmmTMB` fit
-#'     has its SE and CI too. Correlation rows (\eqn{\rho}{rho}) have no
-#'     unit and are unchanged, as are the range and the smoothness of a
-#'     spatial covariance.
+#'     and squared for \eqn{\sigma^2}{sigma^2}. It is the interval of
+#'     `nlme::intervals()` for `lme` and that of `confint()` for `glmmTMB`.
+#'     The residual row of a Gaussian `glmmTMB` fit has its SE and CI too.
+#'     Correlation rows (\eqn{\rho}{rho}) have no unit and are unchanged,
+#'     as are the range and the smoothness of a spatial covariance.
 #'     For `lmer` and `glmer` their SE comes from the same Hessian, and
 #'     the CI is the Wald interval on
 #'     \eqn{\mathrm{atanh}(\rho)}{atanh(rho)},
 #'     \eqn{\tanh(\mathrm{atanh}(\rho) \pm z \, SE / (1 - \rho^2))}{tanh(atanh(rho) +/- z SE / (1 - rho^2))},
 #'     which stays inside \eqn{(-1, 1)}{(-1, 1)}. For the other engines
-#'     the SE is a delta-method one: from
-#'     \eqn{\mathrm{atanh}(\rho)}{atanh(rho)} for `lme`, and from glmmTMB's
-#'     \eqn{\rho / \sqrt{1 - \rho^2}}{rho / sqrt(1 - rho^2)} in a two-term
-#'     block, with the engine's CI. In a `glmmTMB` block of three terms or
-#'     more it is the width of glmmTMB's interval divided by \eqn{2z}{2z}.
+#'     the SE is a delta-method one and the CI the Wald interval on the
+#'     same scale: \eqn{\mathrm{atanh}(\rho)}{atanh(rho)} for `lme`, and
+#'     \eqn{\rho / \sqrt{1 - \rho^2}}{rho / sqrt(1 - rho^2)} for `glmmTMB`,
+#'     which is its parameter in a two-term block. In a `glmmTMB` block of
+#'     three terms or more, a correlation depends on several parameters, as
+#'     does a standard deviation of an `rr()` block, and `confint()` moves
+#'     them all at once: its intervals of these rows are not those of the
+#'     table.
 #'     In a `glmmTMB` block with a structured covariance, every row has the
 #'     delta-method SE and the Wald CI of its parameter on the scale
 #'     glmmTMB estimates it on, the logarithm for a standard deviation, a
@@ -158,9 +160,8 @@
 #'         `glmer` whose scale is estimated (Gamma, inverse Gaussian): its
 #'         rows keep no interval and a warning says so.
 #'     }
-#'     `glmmTMB`, `lme` and `clmm` fits keep the intervals of their own
-#'     engine under `"wald"` (see `r spicy:::.arg_link("re_scale")`) and refuse
-#'     `"profile"`.}
+#'     `glmmTMB`, `lme` and `clmm` fits have Wald intervals (see
+#'     `r spicy:::.arg_link("re_scale")`) and refuse `"profile"`.}
 #' }
 #'
 #' The arguments shared with other classes take these values for mixed

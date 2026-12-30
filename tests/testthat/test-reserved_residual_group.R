@@ -59,6 +59,14 @@ test_that("an lmer grouping factor named Residual is refused too", {
   )
 })
 
+test_that("a glmmTMB grouping factor named Residual is refused too", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  d <- .orthodont_residual_named()
+  fit <- glmmTMB::glmmTMB(distance ~ age + (1 | Residual), data = d)
+  expect_error(as_regression_frame(fit), class = "spicy_unsupported")
+})
+
 
 # ---- 3. Controls: the residual row itself is not the collision ---------
 

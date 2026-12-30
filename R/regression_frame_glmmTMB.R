@@ -1137,30 +1137,12 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
   icc <- if (is_ordinal) NA_real_ else .merMod_icc(effects, fit = fit)
 
   blocks <- .glmmTMB_re_blocks(fit, names(vc))
-  structured <- Filter(function(b) b$structured, blocks)
-  keys <- vapply(structured, function(b) b$key, character(1))
-  vc_df <- vc_df[!vc_df$group %in% keys, , drop = FALSE]
-
-  # Phase 7c7b: append correlation rows. glmmTMB's confint output
-  # exposes them under rownames like "Cor.Days.(Intercept)|Subject".
-  vc_df <- .glmmTMB_append_correlation_rows(vc_df, fit)
-
-  # Phase 7c7a: extend with Wald SE + 95% CI on the variance scale.
-  # glmmTMB's confint(method = "Wald") returns intervals on the SD
-  # scale; we square to convert to variance scale and take the SE by
-  # the delta method on log(sd).
-  vc_df <- .glmmTMB_attach_wald_se_ci(vc_df, fit, ci_level = ci_level)
-
-  # A structured block has the rows of its parameters.
-  vc_df <- .re_put_blocks(
-    vc_df,
-    .glmmTMB_structured_rows(fit, structured, vc, ci_level),
-    names(vc)
-  )
+  sigma <- vc_df$sd[vc_df$group == "Residual" & vc_df$term == ""]
+  vc_df <- .glmmTMB_re_rows(fit, blocks, vc, sigma, ci_level)
 
   # Last, so every row above carries its final values: put each grouping
   # factor's rows back together (see .merMod_order_blocks). The
-  # correlation rows are appended in one lump above, which is right for a
+  # correlation rows come in one lump above, which is right for a
   # one-factor fit and wrong the moment there are two -- the same defect
   # eb367bb7 fixed in lme4 and 80802197 in nlme, fixed here by the same
   # helper so one structure renders row-for-row alike on all three
@@ -1187,14 +1169,13 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
 
 
 # The blocks of the conditional random effects (see .re_block()), named by
-# `keys` in VarCorr(). `theta` holds the parameters glmmTMB estimates for the
-# block and `free` the place of each among the estimated ones, NA for one
-# `map` holds. `map` can also make a structure homogeneous: cs() with one
-# standard deviation for all its effects is homcs(). `rank`: that of rr().
-# `scaled`: a propto() matrix whose diagonal varies, so that its parameter
-# is a scale and not the standard deviation of the effects. `silent`: a
-# structure the note leaves out, that of `(x || g)`, which glmmTMB fits as
-# diag(x | g) and lme4 as two independent bars.
+# `keys` in VarCorr(). `theta` holds the parameters of the block and `at` the
+# place of each among those of all the blocks. `map` can make a structure
+# homogeneous: cs() with one standard deviation for all its effects is
+# homcs(). `rank`: that of rr(). `scaled`: a propto() matrix whose diagonal
+# varies, so that its parameter is a scale and not the standard deviation of
+# the effects. `silent`: a structure the note leaves out, that of `(x || g)`,
+# which glmmTMB fits as diag(x | g) and lme4 as two independent bars.
 .glmmTMB_re_blocks <- function(fit, keys) {
   rs <- fit$modelInfo$reStruc$condReStruc
   cnms <- fit$modelInfo$reTrms$cond$cnms
@@ -1214,7 +1195,7 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
     bar <- str2lang(names(rs)[k])
     b <- .re_block(keys[k], type, cnms[[k]], bar)
     b$theta <- theta[j]
-    b$free <- free[j]
+    b$at <- j
     if (type == "rr") {
       # n * d - d (d - 1) / 2 loadings for n effects and a rank d.
       d <- seq_len(n)
@@ -1275,35 +1256,71 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
 }
 
 
-# The rows of the structured blocks, one data frame per block. The SE is the
-# delta-method one and the interval the Wald one, on the scale glmmTMB
-# estimates each parameter on: the scale and the covariance behind the
-# intervals of the unstructured blocks. They are read off the parameters by
-# position: confint(parm = "theta_") counts the parameters of a structured
-# block and labels them with its first effects. NA without a Hessian
-# (`se = FALSE`) and at the boundary, where the singular note says why.
-.glmmTMB_structured_rows <- function(fit, blocks, vc, ci_level = 0.95) {
-  if (length(blocks) == 0L) {
-    return(list())
-  }
-  V <- fit$sdr$cov.fixed
-  own <- rownames(V) == "theta"
-  V <- if (is.null(V) || .glmmTMB_is_singular(fit)) {
-    n <- max(0L, unlist(lapply(blocks, `[[`, "free")), na.rm = TRUE)
-    matrix(NA_real_, n, n)
-  } else {
-    V[own, own, drop = FALSE]
+# The rows of the random effects, those of each block (see .re_block_rows())
+# and that of the residual, whose standard deviation is `sigma`, empty for a
+# fit without one. The SE is the delta-method one and the interval the Wald
+# one, on the scale glmmTMB estimates each parameter on. They are read off the
+# parameters and their variance by position. confint() of glmmTMB 1.1.15.2
+# would not do. It moves all of them at once: a wrong interval for a row that
+# depends on several of them, as a correlation in a block of more than two
+# effects and a standard deviation of rr(). Its `parm = "theta_"` labels the
+# parameters of a structured block with the first effects of it. It stops
+# when the dispersion has no coefficient (`dispformula = ~ 0 + offset(v)`).
+# No SE without a Hessian (`se = FALSE`) nor at the boundary, where the
+# singular note says why.
+.glmmTMB_re_rows <- function(fit, blocks, vc, sigma, ci_level = 0.95) {
+  theta <- glmmTMB::getME(fit, "theta")
+  V <- matrix(NA_real_, length(theta), length(theta))
+  sigma_ci <- c(NA_real_, NA_real_)
+  if (!is.null(fit$sdr) && !.glmmTMB_is_singular(fit)) {
+    # The coefficients come before the variance parameters.
+    coefs <- glmmTMB::fixef(fit)[c("cond", "zi", "disp")]
+    at <- sum(lengths(coefs)) + seq_along(theta)
+    V <- .fit_vcov(fit)[at, at, drop = FALSE]
+    if (length(sigma) > 0L) {
+      sigma_ci <- .glmmTMB_sigma_ci(fit, ci_level)
+    }
   }
   z <- stats::qnorm(0.5 + ci_level / 2)
-  .re_structured_rows(blocks, vc, function(b, rows) {
-    .glmmTMB_blank_degenerate_vc(.glmmTMB_block_values(b, rows, V, z))
+  rows <- .re_valued_rows(blocks, vc, function(b, rows) {
+    .glmmTMB_block_values(b, rows, V, z)
   })
+  residual <- data.frame(
+    group = "Residual",
+    term = "",
+    param = NA_character_,
+    is_correlation = FALSE
+  )
+  residual <- .re_block_values(
+    residual[seq_along(sigma), ],
+    sigma,
+    .re_delta_se(sigma, sigma_ci[1L], sigma_ci[2L], z),
+    sigma_ci[1L],
+    sigma_ci[2L]
+  )
+  .glmmTMB_blank_degenerate_vc(.re_put_blocks(residual, rows, names(vc)))
+}
+
+# The Wald interval of the residual standard deviation, from confint(), which
+# knows the scale of the dispersion parameter of a Gaussian fit: the log of a
+# variance before glmmTMB 1.1.9, that of a standard deviation since. NA for
+# one that `map` holds, which has no row there.
+.glmmTMB_sigma_ci <- function(fit, ci_level) {
+  tryCatch(
+    # A degenerate Hessian has negative variances: confint() warns of the NaN
+    # of their square roots, and the row is left without an interval.
+    suppressWarnings(
+      stats::confint(fit, parm = "sigma", method = "Wald", level = ci_level)
+    )[1L, 1:2],
+    error = function(e) c(NA_real_, NA_real_)
+  )
 }
 
 .glmmTMB_block_values <- function(b, rows, V, z) {
   n <- length(b$effects)
   k <- length(b$theta)
-  se <- suppressWarnings(sqrt(diag(V)))[b$free]
+  V <- V[b$at, b$at, drop = FALSE]
+  se <- suppressWarnings(sqrt(diag(V)))
   n_sd <- sum(.re_row_kind(rows) == "sd")
   # The log of the standard deviations and its SE.
   if (b$type == "rr") {
@@ -1318,18 +1335,26 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
     u <- b$theta[seq_len(n_sd)]
     s <- se[seq_len(n_sd)]
   }
-  # The other parameters, the last of the block. The rate of ou() is the
-  # inverse of a range.
-  j <- k - rev(seq_len(nrow(rows) - n_sd)) + 1L
-  v <- if (b$type == "ou") -b$theta[j] else b$theta[j]
+  # The other parameters, `v`, and their SE.
+  if (b$structured) {
+    # The last of the block. The rate of ou() is the inverse of a range.
+    j <- k - rev(seq_len(nrow(rows) - n_sd)) + 1L
+    v <- if (b$type == "ou") -b$theta[j] else b$theta[j]
+    r <- se[j]
+  } else {
+    pairs <- .glmmTMB_pair_correlations(b, V)
+    v <- pairs$t
+    r <- pairs$se
+  }
   a <- 1 / (n - 1)
   link <- switch(
-    b$type,
+    if (b$structured) b$type else "us",
     cs = ,
     homcs = list(
       inv = function(t) (1 + a) * stats::plogis(t) - a,
       slope = function(t) (1 + a) * stats::dlogis(t)
     ),
+    us = ,
     ar1 = ,
     hetar1 = ,
     toep = ,
@@ -1342,10 +1367,58 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
   .re_block_values(
     rows,
     est = c(exp(u), link$inv(v)),
-    se = c(exp(u) * s, link$slope(v) * se[j]),
-    lower = c(exp(u - z * s), link$inv(v - z * se[j])),
-    upper = c(exp(u + z * s), link$inv(v + z * se[j]))
+    se = c(exp(u) * s, link$slope(v) * r),
+    lower = c(exp(u - z * s), link$inv(v - z * r)),
+    upper = c(exp(u + z * s), link$inv(v + z * r))
   )
+}
+
+# The correlations rho of an unstructured block, one per pair of effects, as
+# t = rho / sqrt(1 - rho^2), and their SE. After the log standard deviations,
+# the parameters are the rows of a lower triangular matrix L, but for its unit
+# diagonal, and the correlations are those of L L'. For the rows x and y of L,
+# t = x.y / sqrt(d) with d = |x|^2 |y|^2 - (x.y)^2, the sum of the squares of
+# their minors, which loses no digit near a correlation of 1. With two
+# effects, t is the parameter. With more, it depends on several of them.
+.glmmTMB_pair_correlations <- function(b, V) {
+  n <- length(b$effects)
+  at <- matrix(0L, n, n)
+  at[upper.tri(at)] <- n + seq_len(choose(n, 2L))
+  at <- t(at)
+  L <- diag(n)
+  L[at > 0L] <- b$theta[at[at > 0L]]
+  pairs <- which(lower.tri(at), arr.ind = TRUE)
+  out <- vapply(
+    seq_len(nrow(pairs)),
+    function(k) {
+      i <- pairs[k, ]
+      x <- L[i[1L], ]
+      y <- L[i[2L], ]
+      m <- outer(x, y) - outer(y, x)
+      d <- sum(m^2) / 2
+      xy <- sum(x * y)
+      g <- c(
+        y / sqrt(d) - xy / d^(3 / 2) * drop(m %*% y),
+        x / sqrt(d) + xy / d^(3 / 2) * drop(m %*% x)
+      )
+      own <- c(at[i[1L], ], at[i[2L], ])
+      c(xy / sqrt(d), .glmmTMB_delta_se(g[own > 0L], V[own, own, drop = FALSE]))
+    },
+    numeric(2)
+  )
+  list(t = out[1L, ], se = out[2L, ])
+}
+
+# The SE of a function of parameters of variance `V`, from its gradient `g`.
+# One that `map` holds is a constant, whose variance is NA: a function of such
+# parameters alone has no SE.
+.glmmTMB_delta_se <- function(g, V) {
+  free <- !is.na(diag(V))
+  if (!any(free)) {
+    return(NA_real_)
+  }
+  var <- drop(g[free] %*% V[free, free, drop = FALSE] %*% g[free])
+  suppressWarnings(sqrt(var))
 }
 
 # The standard deviations of the effects of a reduced-rank block and their
@@ -1361,231 +1434,9 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
     j <- at[i, at[i, ] > 0L]
     l <- b$theta[j]
     out$sd[i] <- sqrt(sum(l^2))
-    var_l <- drop(l %*% V[b$free[j], b$free[j], drop = FALSE] %*% l)
-    out$se[i] <- suppressWarnings(sqrt(var_l)) / out$sd[i]
+    out$se[i] <- .glmmTMB_delta_se(l / out$sd[i], V[j, j, drop = FALSE])
   }
   out
-}
-
-
-# Phase 7c7b: append correlation rows from glmmTMB's confint output.
-# Rows like "Cor.Days.(Intercept)|Subject" become correlation rows
-# tagged with `is_correlation = TRUE`, for the blocks `vc_df` has.
-.glmmTMB_append_correlation_rows <- function(vc_df, fit) {
-  if (!"is_correlation" %in% colnames(vc_df)) {
-    vc_df$is_correlation <- rep(FALSE, nrow(vc_df))
-  }
-  if (all(vc_df$group == "Residual")) {
-    return(vc_df)
-  }
-  ci_sd <- tryCatch(
-    # suppressWarnings on the merMod precedent (.merMod_attach_profile_ci):
-    # on a degenerate Hessian glmmTMB's confint takes the square root of a
-    # negative variance and warns "NaNs produced". The NaN itself is
-    # handled -- .glmmTMB_blank_degenerate_vc() drops the row -- and the
-    # fit's real problem is reported by its own convergence warning.
-    suppressWarnings(.glmmTMB_theta_confint(fit)),
-    error = function(e) NULL
-  )
-  if (is.null(ci_sd) || nrow(ci_sd) == 0L) {
-    return(vc_df)
-  }
-  ci_sd <- as.matrix(ci_sd)
-  cor_rows <- grep("^Cor\\.", rownames(ci_sd), value = TRUE)
-  cor_rows <- cor_rows[sub("^.*\\|", "", cor_rows) %in% vc_df$group]
-  if (length(cor_rows) == 0L) {
-    return(vc_df)
-  }
-
-  rows_extra <- list()
-  for (rn in cor_rows) {
-    # Format: "Cor.<term1>.<term2>|<group>"
-    # Parse: extract everything between "Cor." and "|", which becomes "<t1>.<t2>"
-    bare <- sub("^Cor\\.", "", rn)
-    parts <- strsplit(bare, "\\|", fixed = FALSE)[[1L]]
-    pair <- parts[1L]
-    group <- parts[2L]
-    # Normalize the pair to lme4's canonical "<t1>, <t2>" (terms in their
-    # VarCorr order) so identical random structures ALIGN across engines in a
-    # multi-model table (lme4 stores "(Intercept), Days"; the raw glmmTMB
-    # rowname is "Days.(Intercept)"). The "." separator is ambiguous when a
-    # term name itself contains a dot, so split by matching both sides
-    # against the group's KNOWN variance-row terms instead of blind regex.
-    known <- vc_df$term[
-      vc_df$group == group &
-        !(vc_df$is_correlation %in% TRUE)
-    ]
-    dots <- gregexpr(".", pair, fixed = TRUE)[[1L]]
-    for (pos in dots) {
-      lhs <- substr(pair, 1L, pos - 1L)
-      rhs <- substr(pair, pos + 1L, nchar(pair))
-      if (lhs %in% known && rhs %in% known) {
-        ord <- c(lhs, rhs)[order(match(c(lhs, rhs), known))]
-        pair <- paste(ord, collapse = ", ")
-        break
-      }
-    }
-    rows_extra[[length(rows_extra) + 1L]] <- data.frame(
-      group = group,
-      term = pair,
-      variance = NA_real_,
-      sd = NA_real_,
-      corr = ci_sd[rn, "Estimate"],
-      is_correlation = TRUE,
-      stringsAsFactors = FALSE
-    )
-  }
-  extra_df <- do.call(rbind, rows_extra)
-  is_resid <- vc_df$group == "Residual"
-  rbind(
-    vc_df[!is_resid, , drop = FALSE],
-    extra_df,
-    vc_df[is_resid, , drop = FALSE]
-  )
-}
-
-
-# Attach Wald SE + CI (at ci_level) on variance scale via glmmTMB's
-# native confint(method = "Wald"). The confint returns CIs on the SD
-# scale, which we square to obtain variance-scale CIs; the SE comes
-# from the delta method on the log scale glmmTMB estimates on
-# (SE(sd) = sd * SE(log sd), SE(sd^2) = 2 * sd * SE(sd)).
-.glmmTMB_attach_wald_se_ci <- function(vc_df, fit, ci_level = 0.95) {
-  na_block <- function(df) {
-    df$std_error <- rep(NA_real_, nrow(df))
-    df$ci_lower <- rep(NA_real_, nrow(df))
-    df$ci_upper <- rep(NA_real_, nrow(df))
-    df$ci_method <- rep(NA_character_, nrow(df))
-    df
-  }
-  if (nrow(vc_df) == 0L) {
-    return(na_block(vc_df))
-  }
-  if (!spicy_pkg_available("glmmTMB")) {
-    return(na_block(vc_df)) # nocov
-  }
-  # Boundary fit: the Wald machinery still answers, with a degenerate
-  # [0, Inf] interval and an infinite SE (the information matrix is
-  # singular there). Suppress both, on the merMod precedent -- the
-  # singular footer states the omission.
-  if (.glmmTMB_is_singular(fit)) {
-    return(na_block(vc_df))
-  }
-
-  # The residual has a row of its own below, without a random effect left
-  # to estimate too (`map`, a given matrix).
-  if (any(vc_df$group != "Residual")) {
-    ci_sd <- tryCatch(
-      # suppressWarnings: see the sibling call in
-      # .glmmTMB_append_correlation_rows().
-      suppressWarnings(.glmmTMB_theta_confint(fit, level = ci_level)),
-      error = function(e) NULL
-    )
-    if (is.null(ci_sd)) {
-      return(na_block(vc_df))
-    }
-  }
-
-  vc_df <- na_block(vc_df)
-
-  # confint rownames look like:
-  #   "Std.Dev.(Intercept)|Subject"  (variance term in group)
-  #   "Cor.Days.(Intercept)|Subject" (correlation -- not in vc_df rows)
-  # We need to match rownames to vc_df rows where group != "Residual"
-  # and term matches the parenthesized content. z at the SAME level as
-  # the confint call: the SE is read off the interval (.re_delta_se).
-  z <- stats::qnorm(0.5 + ci_level / 2)
-  is_corr <- if ("is_correlation" %in% colnames(vc_df)) {
-    vc_df$is_correlation %in% TRUE
-  } else {
-    rep(FALSE, nrow(vc_df)) # nocov
-  }
-  for (i in seq_len(nrow(vc_df))) {
-    g <- vc_df$group[i]
-    t <- vc_df$term[i]
-
-    if (isTRUE(is_corr[i])) {
-      # Correlation row: confint exposes "Cor.<t2>.<t1>|<g>" with CI on rho
-      # in (-1, 1), back-transformed from theta. vc_df stores the pair in
-      # the canonical "<t1>, <t2>" form (engine-aligned, see the appender):
-      # find the two terms among those of the block, since a name may hold
-      # ", " as that of poly(x, 2) does, and match BOTH orders exactly.
-      own <- vc_df$term[vc_df$group == g & !is_corr]
-      two <- expand.grid(a = own, b = own, stringsAsFactors = FALSE)
-      two <- two[paste(two$a, two$b, sep = ", ") == t, ]
-      cands <- paste0("Cor.", c(two$a, two$b), ".", c(two$b, two$a), "|", g)
-      idx <- which(rownames(ci_sd) %in% cands)
-      if (length(idx) != 1L) {
-        next # nocov
-      }
-      cor_lower <- ci_sd[idx, 1L]
-      cor_upper <- ci_sd[idx, 2L]
-      # Wald on glmmTMB's theta = rho / sqrt(1 - rho^2) in a two-term
-      # block: delta method there (see .re_delta_se for larger blocks).
-      vc_df$std_error[i] <- .re_delta_se(
-        ci_sd[idx, "Estimate"],
-        cor_lower,
-        cor_upper,
-        z,
-        scale = "theta"
-      )
-      vc_df$ci_lower[i] <- cor_lower
-      vc_df$ci_upper[i] <- cor_upper
-      vc_df$ci_method[i] <- "wald"
-      next
-    }
-
-    if (identical(g, "Residual")) {
-      # The residual SD is the dispersion parameter of a Gaussian fit:
-      # confint(parm = "sigma") gives its Wald interval, on the log scale
-      # glmmTMB estimates it on.
-      sig_ci <- tryCatch(
-        suppressWarnings(stats::confint(
-          fit,
-          parm = "sigma",
-          method = "Wald",
-          level = ci_level
-        )),
-        error = function(e) NULL
-      )
-      if (is.null(sig_ci) || nrow(sig_ci) != 1L || ncol(sig_ci) < 3L) {
-        next # nocov
-      }
-      sd_est <- sig_ci[1L, 3L]
-      sd_lower <- sig_ci[1L, 1L]
-      sd_upper <- sig_ci[1L, 2L]
-    } else {
-      idx <- which(rownames(ci_sd) == paste0("Std.Dev.", t, "|", g))
-      if (length(idx) != 1L) {
-        next # a standard deviation `map` holds
-      }
-      sd_est <- ci_sd[idx, "Estimate"]
-      sd_lower <- ci_sd[idx, 1L]
-      sd_upper <- ci_sd[idx, 2L]
-    }
-    # Wald on log(sd), glmmTMB's parameter: SE(sd) = sd * SE(log sd),
-    # and SE(sd^2) = 2 * sd * SE(sd).
-    se_sd <- .re_delta_se(sd_est, sd_lower, sd_upper, z, scale = "log")
-    vc_df$std_error[i] <- 2 * sd_est * se_sd
-    # Variance-scale CI from squaring SD-scale CI (monotonic for sd>=0)
-    vc_df$ci_lower[i] <- max(0, sd_lower)^2
-    vc_df$ci_upper[i] <- sd_upper^2
-    vc_df$ci_method[i] <- "wald"
-  }
-  .glmmTMB_blank_degenerate_vc(vc_df)
-}
-
-
-# glmmTMB's Wald table of the conditional random effects ("Std.Dev.<term>|
-# <group>", "Cor.<t1>.<t2>|<group>"), taken from its full table, whose
-# prefix "cond." is there or not. `parm = "theta_"` picks rows of that table
-# by the position of the parameters (glmmTMB 1.1.15.2): on an ordinal fit it
-# returns the first cut-point, "1|2", and beside a structured block, which
-# has fewer parameters than rows, the interval of another row.
-.glmmTMB_theta_confint <- function(fit, level = 0.95) {
-  ci <- as.matrix(stats::confint(fit, method = "Wald", level = level))
-  rownames(ci) <- sub("^cond\\.", "", rownames(ci))
-  ci[grepl("^(Std\\.Dev|Cor)\\.", rownames(ci)), , drop = FALSE]
 }
 
 
@@ -1593,9 +1444,9 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
 # quantity that came back non-finite says nothing and must not reach the
 # table. It happens without singularity -- a fit stopped before
 # convergence keeps its starting values, whose information matrix is
-# meaningless, and confint() then returns NaN (glmmTMB) or an open
-# [0, Inf] bound. Blanking the row renders it as the undefined glyph,
-# like any other unavailable cell, instead of printing NaN or Inf.
+# meaningless: the SE is then NaN, or the interval an open [0, Inf].
+# Blanking the row renders it as the undefined glyph, like any other
+# unavailable cell, instead of printing NaN or Inf.
 #
 # What this does NOT catch is a finite but absurd interval (an SE many
 # orders of magnitude above its estimate). No threshold separates those

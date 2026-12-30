@@ -1509,10 +1509,9 @@ as_regression_frame.clmm <- function(
 # Uncertainty: vcov.clmm carries one "ST<k>" row per random-effect
 # parameter (on wine its variance 0.12429 matches glmmTMB's for
 # theta = log(SD), 0.12433). The Wald interval is SD * exp(+/- z *
-# SE(log SD)), the interval glmmTMB's confint(method = "Wald") gives,
-# and the SE and the variance-scale CI are derived from it exactly as
-# .glmmTMB_attach_wald_se_ci() does -- the same random part renders alike
-# on both engines. The map from
+# SE(log SD)), and the SE and the variance-scale CI are derived from it, as
+# .glmmTMB_re_rows() does -- the same random part renders alike on both
+# engines. The map from
 # "ST<k>" to a block is only certain when every block is a scalar
 # random intercept and the Hessian kept every ST parameter (clmm drops
 # the ones it cannot estimate, e.g. at a boundary); otherwise, and on a

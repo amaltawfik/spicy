@@ -200,8 +200,8 @@ test_that(".re_delta_se falls back to the half-width off its scale", {
     ),
     (1 - 0.3^2) * s
   )
-  # Not centred on theta: half-width.
-  expect_equal(.re_delta_se(0.3, 0.0, 0.5, z, "theta"), 0.5 / (2 * z))
+  # Not centred on atanh(0.3): half-width.
+  expect_equal(.re_delta_se(0.3, 0.0, 0.5, z, "atanh"), 0.5 / (2 * z))
 })
 
 

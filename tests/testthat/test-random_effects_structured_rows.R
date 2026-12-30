@@ -167,6 +167,11 @@ test_that("a glmmTMB block has one row per parameter of its structure", {
         info = paste(s, i)
       )
     }
+    # That of a standard deviation is the interval of confint().
+    ci <- stats::confint(fit)
+    ci <- ci[startsWith(rownames(ci), "Std.Dev."), 1:2][seq_len(n_sd), ]
+    own <- rows[seq_len(n_sd), c("conf.low", "conf.high")]
+    expect_equal(unlist(own), c(ci), ignore_attr = "names", info = s)
     expect_match(
       .rs_note(tab),
       sprintf("Random-effect covariance (g ft): %s.", want[[3L]]),
@@ -542,6 +547,8 @@ test_that("the models of a table share the rows of a random-effect block", {
     fixed = TRUE
   )
   # The rows of a group stay together beside a model that has fewer.
+  u <- withr::with_seed(4, stats::rnorm(47L))
+  d$y <- d$y + u[1:40][d$g] * d$x + u[41:47][d$h]
   fits <- suppressMessages(lapply(
     c("(1 | g) + (1 | h)", "(x | g) + (1 | h)"),
     .rs_lmer,

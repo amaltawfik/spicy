@@ -194,7 +194,7 @@ test_that("glmer singular fit: SE/CI gracefully degrade to NA", {
 })
 
 
-# ---- 4. glmmTMB: SE/CI from native confint(method="Wald") ---------------
+# ---- 4. glmmTMB: SE/CI from its parameters, those of confint() ----------
 
 test_that("glmmTMB (random intercept): SE + CI populated for group row", {
   fit <- .fit_glmmTMB_int()
@@ -234,6 +234,90 @@ test_that("glmmTMB residual SE: delta method on its dispersion parameter", {
   expect_equal(resid_row$ci_lower, ci[1L, 1L]^2, tolerance = 1e-10)
   expect_equal(resid_row$ci_upper, ci[1L, 2L]^2, tolerance = 1e-10)
   expect_identical(resid_row$ci_method, "wald")
+})
+
+test_that("a glmmTMB residual that `map` holds has a row without SE", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB", "1.1.15")
+  fit <- glmmTMB::glmmTMB(
+    Reaction ~ Days + (1 | Subject),
+    data = lme4::sleepstudy,
+    map = list(betadisp = factor(NA)),
+    start = list(betadisp = log(30))
+  )
+  vc <- as_regression_frame(fit)$info$random_effects$variance_components
+  expect_identical(vc$group, c("Subject", "Residual"))
+  expect_equal(vc$sd[2L], 30)
+  expect_identical(is.na(vc$std_error), c(FALSE, TRUE))
+  expect_identical(is.na(vc$ci_lower), c(FALSE, TRUE))
+})
+
+# Two grouping factors and a residual whose log standard deviation is `v`.
+.two_groups <- function() {
+  withr::with_seed(8, {
+    d <- data.frame(
+      g = gl(20, 15),
+      h = factor(rep_len(1:12, 300)),
+      x = stats::rnorm(300),
+      v = stats::runif(300, -1, 1)
+    )
+    d$y <- d$x +
+      stats::rnorm(20)[d$g] +
+      stats::rnorm(12, sd = 0.5)[d$h] +
+      stats::rnorm(300, sd = exp(d$v))
+  })
+  d
+}
+
+.RE_SD_NUMBERS <- c("estimate", "std.error", "conf.low", "conf.high")
+
+# The rows of the two standard deviations, in the table of a fit.
+.group_sds <- function(...) {
+  fit <- glmmTMB::glmmTMB(y ~ x + (1 | g) + (1 | h), .two_groups(), ...)
+  rows <- as.data.frame(broom::tidy(table_regression(fit)))
+  rows <- rows[rows$term %in% paste0("re::", c("g", "h"), "::(Intercept)"), ]
+  list(fit = fit, rows = rows[.RE_SD_NUMBERS])
+}
+
+test_that("a dispersion given by an offset leaves the groups their SE", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  skip_if_not_installed("numDeriv")
+  # The second dispersion has no coefficient: vcov() has no names for the
+  # parameters, and confint() stops.
+  for (dispformula in list(~ offset(v), ~ 0 + offset(v))) {
+    got <- .group_sds(dispformula = dispformula)
+    # By hand, from the Hessian of the marginal likelihood.
+    par <- got$fit$fit$par
+    V <- solve(numDeriv::jacobian(got$fit$obj$gr, par))
+    own <- names(par) == "theta"
+    sds <- unname(exp(par[own]))
+    s <- sqrt(diag(V)[own])
+    half <- stats::qnorm(0.975) * s
+    want <- cbind(sds, sds * s, sds * exp(-half), sds * exp(half))
+    expect_equal(unname(as.matrix(got$rows)), unname(want), tolerance = 1e-3)
+  }
+})
+
+test_that("the SD rows of a glmmTMB fit under `map` have their own SE", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  free <- .group_sds()$rows
+  # Labels in another order move the parameters in the fit, not in the table.
+  moved <- .group_sds(map = list(theta = factor(c("b", "a"))))$rows
+  expect_equal(moved, free, tolerance = 1e-3)
+  # Two parameters `map` makes equal are one, with one SE.
+  got <- .group_sds(map = list(theta = factor(c(1, 1))))
+  se <- got$rows$estimate[1L] * sqrt(got$fit$sdr$cov.fixed["theta", "theta"])
+  expect_equal(got$rows$std.error, rep(se, 2L))
+  # One it holds has none.
+  got <- .group_sds(
+    map = list(theta = factor(c(NA, 1))),
+    start = list(theta = c(0, 0))
+  )
+  expect_equal(got$rows$estimate[1L], 1)
+  expect_identical(is.na(got$rows$std.error), c(TRUE, FALSE))
+  expect_identical(is.na(got$rows$conf.low), c(TRUE, FALSE))
 })
 
 test_that("glmmTMB CI on variance = (SD CI)^2 (Delta-method roundtrip)", {
