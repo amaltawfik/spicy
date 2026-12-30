@@ -23,6 +23,11 @@ have_sel     <- requireNamespace("sampleSelection", quietly = TRUE)
 have_me      <- requireNamespace("marginaleffects", quietly = TRUE)
 have_lmtest  <- requireNamespace("lmtest", quietly = TRUE)
 have_broom   <- requireNamespace("broom", quietly = TRUE)
+# betareg() estimates the exceedance with both packages.
+have_extended <- have_betareg && have_me &&
+  packageVersion("betareg") >= "3.2.0" &&
+  requireNamespace("numDeriv", quietly = TRUE) &&
+  requireNamespace("statmod", quietly = TRUE)
 knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>",
@@ -35,7 +40,7 @@ suppressPackageStartupMessages({
   if (have_betareg) library(betareg)
   if (have_sel) library(sampleSelection)
   # Loaded here so that their load-time messages stay out of the chunks.
-  for (pkg in c("sandwich", "clubSandwich", "marginaleffects")) {
+  for (pkg in c("sandwich", "clubSandwich", "marginaleffects", "numDeriv")) {
     if (requireNamespace(pkg, quietly = TRUE)) loadNamespace(pkg)
   }
 })
@@ -293,10 +298,10 @@ c(logit = fit_beta$pseudo.r.squared, probit = fit_probit$pseudo.r.squared)
 ```
 
 Two fit statistics are specific to these models. `"phi"` is the
-constant precision. `"pseudo_r2_ferrari"` is the pseudo-R² that
-`summary()` prints, the squared correlation between the linear
-predictor and the outcome on the scale of the link. Neither is in the
-default rows, which are the number of observations and the AIC.
+constant precision, a row of the default table. `"pseudo_r2_ferrari"` is
+the pseudo-R² that `summary()` prints, the squared correlation between
+the linear predictor and the outcome on the scale of the link. It is
+shown on request.
 
 ### Does the precision vary?
 
@@ -327,6 +332,33 @@ table_regression(fit_beta2, show_columns = c("b", "p", "ame", "ame_p"),
 One more person goes with an expected food share higher by 1.9
 percentage points on average. The precision block has no AME: the
 effects are those of the mean submodel.
+
+### A share of 0 or 1
+
+When the outcome takes the value 0 or 1, `betareg()` fits an
+extended-support beta regression (Kosmidis and Zeileis 2026). A latent
+variable extends beyond 0 and beyond 1, and the outcome is this variable
+censored at both.
+
+In the experiment of `betareg::LossAversion`, high-school students had
+tokens to invest in a lottery over nine rounds, alone or in a team of two.
+The outcome is the share they invested. In the upper grades, 8 of the 229
+players invested nothing and 25 everything.
+
+```{r beta-extended, eval = have_extended}
+data("LossAversion", package = "betareg")
+upper <- subset(LossAversion, grade == "10-12")
+fit_share <- betareg(invest ~ arrangement + age + male, data = upper)
+table_regression(fit_share, show_columns = c("b", "p", "ame", "ame_p"),
+                 digits = 3)
+```
+
+The coefficients act on the location of the latent variable, and the note
+says so. The AME are on the observed share, its values of 0 and 1
+included: a team invests a share higher by 22 percentage points on average
+than a single player. The exceedance ν, the mean length of the extension,
+is a row of the default table. The
+[help page](../reference/table_regression_betareg.html) has the details.
 
 ## Sample-selection models
 
@@ -511,3 +543,7 @@ pkgdown_dark_gt(table_regression(list(Linear = fit_glm, GAM = fit_gam),
 * Ferrari, S., & Cribari-Neto, F. (2004). Beta regression for modelling
   rates and proportions. *Journal of Applied Statistics*, 31(7),
   799--815. <https://doi.org/10.1080/0266476042000214501>
+* Kosmidis, I., & Zeileis, A. (2026). Extended-support beta regression
+  for [0, 1] responses. *Journal of the Royal Statistical Society Series
+  C: Applied Statistics*, 75(1), 139--157.
+  <https://doi.org/10.1093/jrsssc/qlaf039>
