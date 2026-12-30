@@ -1013,7 +1013,8 @@ test_that("each effect stands in the section of its alternative", {
 test_that("the section of the shared coefficients has one name in every output", {
   .aml_skip()
   skip_if_not_installed("broom")
-  fit <- mlogit::mlogit(mode ~ price + catch | inc, data = .aml_long())
+  long <- .aml_long(.aml_wide()[1:300, ])
+  fit <- mlogit::mlogit(mode ~ price + catch | inc, data = long)
   one <- "All alternatives"
   shared <- c("price", "catch")
   in_every_output <- function() {
@@ -1046,7 +1047,8 @@ test_that("the section of the shared coefficients has one name in every output",
 
 test_that("the raw p-values of the shared coefficients stay with their rows", {
   .aml_skip()
-  fit <- mlogit::mlogit(mode ~ price + catch | inc, data = .aml_long())
+  long <- .aml_long(.aml_wide()[1:300, ])
+  fit <- mlogit::mlogit(mode ~ price + catch | inc, data = long)
   raw <- as_structured(table_regression(fit))$body
   s <- as_structured(table_regression(fit, p_adjust = "holm"))
   expect_identical(s$body$.level, raw$.level)
@@ -1061,7 +1063,7 @@ test_that("the raw p-values of the shared coefficients stay with their rows", {
 
 test_that("a name is shown without its backticks in every section", {
   .aml_skip()
-  long <- .aml_long()
+  long <- .aml_long(.aml_wide()[1:300, ])
   long[["the price"]] <- long$price
   long[["my income"]] <- long$inc
   fit <- mlogit::mlogit(mode ~ `the price` | `my income`, data = long)
@@ -1084,7 +1086,8 @@ test_that("a name is shown without its backticks in every section", {
 # As the intercepts of a multinom fit.
 test_that("the rows without an AME leave a table of AME columns alone", {
   .aml_skip()
-  fit <- mlogit::mlogit(mode ~ price + catch | inc, data = .aml_long())
+  long <- .aml_long(.aml_wide()[1:300, ])
+  fit <- mlogit::mlogit(mode ~ price + catch | inc, data = long)
   section <- c("inc", "price", "catch")
   rows <- unlist(lapply(
     c("boat:", "charter:", "pier:", "beach:"),
