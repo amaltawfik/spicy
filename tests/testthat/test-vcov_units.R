@@ -570,6 +570,31 @@ test_that("the derivatives a glmmTMB fit keeps are used when they hold", {
   )
 })
 
+test_that("glmmTMB: the standard errors beside a variance at 0, in every unit", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  skip_if_not_installed("broom")
+  d <- vu_data()
+  # In units of 1e5, glmmTMB calls the Hessian not positive definite.
+  tables <- lapply(c(1, 1e5), function(u) {
+    fit <- suppressWarnings(glmmTMB::glmmTMB(
+      count ~ income + (1 | f),
+      data = vu_in(d, u),
+      family = glmmTMB::nbinom2()
+    ))
+    expect_warning(
+      rows <- vu_rows(fit, u),
+      "Singular fit (Model 1)",
+      fixed = TRUE
+    )
+    rows
+  })
+  one <- tables[[1L]]
+  expect_identical(one$term[is.na(one$se)], "re::f::(Intercept)")
+  expect_identical(is.na(tables[[2L]]$se), is.na(one$se))
+  expect_lt(max(abs(tables[[2L]]$se / one$se - 1), na.rm = TRUE), 1e-3)
+})
+
 test_that("a glmmTMB fit whose Hessian says nothing better is left alone", {
   # What .fit_with_hessian() reads of a fit, for a quadratic criterion of
   # Hessian `H` on two coefficients of design `X`.

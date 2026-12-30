@@ -531,8 +531,13 @@
     return(fit)
   }
   # A curvature of 1e-6: the likelihood is flat along a move of 1 of a linear
-  # predictor or of a log standard deviation.
-  peak <- min(eigen(H, symmetric = TRUE, only.values = TRUE)$values) > 1e-6
+  # predictor or of a log standard deviation. That of a variance at 0 is
+  # smaller, and positive: the coefficients still have their peak.
+  low <- min(eigen(H, symmetric = TRUE, only.values = TRUE)$values)
+  peak <- low > 1e-6 ||
+    (low > 0 &&
+      isTRUE(all(diag(.inverse_information(H))[b] < 1e6)) &&
+      .glmmTMB_is_singular(fit))
   if (!peak && isFALSE(fit$sdr$pdHess)) {
     return(fit)
   }
