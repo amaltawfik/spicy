@@ -383,7 +383,8 @@
   rank
 }
 
-# The AME table of a glmmTMB fit under the robust matrix `vc`.
+# The AME table of a glmmTMB fit under the matrix `vc`, a robust one or that
+# of the fit when insight would alter it (.altered_by_insight()).
 # marginaleffects takes only TRUE / FALSE / "HC0" as the `vcov` of a
 # glmmTMB fit (a matrix is refused), so the matrix goes through the
 # Jacobian avg_slopes() returns: se = sqrt(diag(J V J')), the delta
@@ -393,7 +394,7 @@
 .glmmTMB_ame_robust <- function(ame_table, vc, ci_level) {
   J <- .ame_jacobian(ame_table)
   key <- sub("^cond~", "", colnames(J))
-  se <- sqrt(rowSums((J %*% vc[key, key, drop = FALSE]) * J))
+  se <- suppressWarnings(sqrt(rowSums((J %*% vc[key, key, drop = FALSE]) * J)))
   crit <- stats::qnorm(1 - (1 - ci_level) / 2)
   ame_table$std.error <- se
   ame_table$statistic <- ame_table$estimate / se

@@ -634,24 +634,16 @@ get_vcov.spicy_glmmTMB_free <- function(model, vcov = NULL, ...) {
 }
 
 # The variance of the fit itself for marginaleffects: TRUE, which has it read
-# by insight, or that matrix when insight would give another one, the nearest
-# positive definite one, for an eigenvalue below -1e-8. Beside a predictor in
-# very small units, whose variance is 1e18, such an eigenvalue is a rounding
-# of the largest, and the other variances were lost: standard errors up to
-# 2,000 times too large.
+# by insight, or that matrix when insight would give another one
+# (.altered_by_insight()) and the class of the fit takes a matrix. That of a
+# glmmTMB fit, which takes none, goes through .glmmTMB_ame_robust().
 .ame_fit_vcov <- function(model) {
-  own <- tryCatch(
-    insight::get_varcov(model, component = "all", pd_tolerance = NULL),
-    error = function(e) NULL
-  )
-  rounded <- tryCatch(
-    {
-      ends <- range(eigen(own, only.values = TRUE)$values)
-      ends[1L] < -1e-8 && ends[1L] > -sqrt(.Machine$double.eps) * ends[2L]
-    },
-    error = function(e) FALSE
-  )
-  if (!rounded) {
+  own <- if (!inherits(model, "glmmTMB")) {
+    .altered_by_insight(
+      insight::get_varcov(model, component = "all", pd_tolerance = NULL)
+    )
+  }
+  if (is.null(own)) {
     return(TRUE)
   }
   # insight names the coefficients without their backticks.
@@ -665,6 +657,22 @@ get_vcov.spicy_glmmTMB_free <- function(model, vcov = NULL, ...) {
     error = function(e) NULL
   )
   if (is.null(taken)) TRUE else own
+}
+
+# The variance `V` when insight would give the nearest positive definite
+# matrix in its place, for an eigenvalue below -1e-8. NULL otherwise, and for
+# one that cannot be computed: `V` is evaluated here, without its warnings,
+# those of the coefficients. Beside a predictor in very small units, whose
+# variance is 1e18, such an eigenvalue is a rounding of the largest, and the
+# other variances were lost: standard errors up to 2,000 times too large. In a
+# fit that did not converge, the AME had a standard error and a p-value beside
+# a coefficient without any.
+.altered_by_insight <- function(V) {
+  least <- tryCatch(
+    suppressWarnings(min(eigen(V, only.values = TRUE)$values)),
+    error = function(e) 0
+  )
+  if (least < -1e-8) V
 }
 
 # The error when such a fit, its coefficients written back in its parameters
@@ -4621,11 +4629,14 @@ extract_ame_glm <- function(
         return(NULL)
       }
     }
+    # avg_slopes() takes only TRUE / FALSE / "HC0" as the vcov of a glmmTMB
+    # fit: a matrix goes through its Jacobian instead.
+    tmb_vc <- if (inherits(fit, "glmmTMB") && !ame_re %in% "marginal") {
+      vc %||% .altered_by_insight(stats::vcov(fit, full = TRUE))
+    }
     ame_table <- tryCatch(
-      if (inherits(fit, "glmmTMB") && !is.null(vc) && !ame_re %in% "marginal") {
-        # avg_slopes() takes only TRUE / FALSE / "HC0" as the vcov of a
-        # glmmTMB fit: the matrix goes through its Jacobian instead.
-        .glmmTMB_ame_robust(do_slopes(TRUE), vc, ci_level)
+      if (!is.null(tmb_vc)) {
+        .glmmTMB_ame_robust(do_slopes(TRUE), tmb_vc, ci_level)
       } else {
         do_slopes(if (!is.null(vc)) vc else vc_fit)
       },

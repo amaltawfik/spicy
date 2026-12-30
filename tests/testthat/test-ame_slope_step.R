@@ -1126,3 +1126,32 @@ test_that("the standard error does not depend on the unit of a predictor", {
   res <- slope_tab(mgcv::gam(hit ~ x, family = binomial, data = even))
   expect_equal(slope_row(res, "x")$se, res$b$se[2L] * 0.24, tolerance = 1e-3)
 })
+
+test_that("the AME rests on the variance the fit gives its coefficients", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("mgcv")
+  skip_if_not_installed("glmmTMB")
+  d <- slope_data()
+  # A correlation of 2, as a fit that did not converge may have: insight gives
+  # the nearest variance there is. The AME of a linear model is its
+  # coefficient, and so is the standard error.
+  tie <- function(V) {
+    V[2, 3] <- V[3, 2] <- 2 * sqrt(V[2, 2] * V[3, 3])
+    V
+  }
+  smooth <- mgcv::gam(yi ~ x + z, data = d)
+  smooth$Vp <- tie(smooth$Vp)
+  mixed <- glmmTMB::glmmTMB(yi ~ x + z, data = d)
+  mixed$sdr$cov.fixed <- tie(mixed$sdr$cov.fixed)
+  for (fit in list(smooth, mixed)) {
+    res <- slope_tab(fit)
+    b <- res$b[res$b$term %in% c("x", "z"), ]
+    expect_identical(res$ame$term, b$term)
+    expect_true(all(b$se > 0))
+    expect_equal(res$ame$se, b$se, tolerance = 1e-3)
+  }
+  se <- sqrt(diag(stats::vcov(mixed)$cond))
+  steps <- .ame_numderiv(mixed, TRUE, reduced = TRUE)$eps
+  expect_equal(steps[2:3], unname(se[2:3]) / 100)
+})

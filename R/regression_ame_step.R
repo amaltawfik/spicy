@@ -562,11 +562,19 @@
     return(NULL)
   }
   b <- marginaleffects::get_coef(model)
+  # That of the fit as insight gives it: .ame_fit_vcov() hands over a matrix
+  # when insight alters it, but for a glmmTMB fit.
   V <- if (is.matrix(vcov)) {
     vcov
   } else {
     tryCatch(
-      suppressWarnings(marginaleffects::get_vcov(model, vcov = TRUE)),
+      suppressWarnings(
+        if (inherits(model, "glmmTMB")) {
+          stats::vcov(model, full = TRUE)
+        } else {
+          marginaleffects::get_vcov(model, vcov = TRUE)
+        }
+      ),
       error = function(e) NULL
     )
   }
@@ -596,11 +604,13 @@
 }
 
 # The standard errors of the coefficients `b` in the variance `V`, by name
-# when it has their names; NA for a coefficient without one.
+# when it has their names (glmmTMB writes those of its conditional part
+# without the "cond~" of marginaleffects); NA for a coefficient without one.
 .ame_coef_se <- function(b, V) {
   se <- if (!is.null(V)) suppressWarnings(sqrt(diag(as.matrix(V))))
-  if (!is.null(names(b)) && all(names(b) %in% names(se))) {
-    se <- se[names(b)]
+  own <- sub("^cond~", "", names(b))
+  if (length(own) > 0L && all(own %in% names(se))) {
+    se <- se[own]
   }
   if (length(se) != length(b)) {
     se <- rep(NA_real_, length(b))
