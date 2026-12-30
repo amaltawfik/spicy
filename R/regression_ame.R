@@ -870,6 +870,11 @@ extract_ame_satterthwaite <- function(
   # Stack contrasts into a matrix and pass once to linear_contrast()
   contrast_mat <- do.call(rbind, lapply(contrast_set, `[[`, "vector"))
   rownames(contrast_mat) <- vapply(contrast_set, `[[`, character(1), "term_id")
+  # What an offset adds to the effect of a predictor it reads: a number,
+  # without variance (.ame_lm_coefs()).
+  of_fit <- seq_along(stats::coef(fit))
+  added <- rowSums(contrast_mat[, -of_fit, drop = FALSE])
+  contrast_mat <- contrast_mat[, of_fit, drop = FALSE]
   # A predictor that moves an aliased coefficient alone has no AME. One
   # that moves no coefficient keeps its AME of 0 (a level that a
   # comparison such as `I(g == "b")` does not tell from the reference).
@@ -895,6 +900,8 @@ extract_ame_satterthwaite <- function(
     level = ci_level
   )
 
+  moved <- c("Est", "CI_L", "CI_U")
+  test_result[moved] <- test_result[moved] + added
   test_result[lost, c("Est", "SE", "df", "CI_L", "CI_U")] <- NA_real_
 
   # Build long-format rows. We compute t and p from Est/SE/df.
@@ -979,7 +986,7 @@ extract_ame_satterthwaite <- function(
 .ame_lm_raw_rows <- function(fit) {
   mf <- stats::model.frame(fit)
   tt <- stats::delete.response(stats::terms(fit))
-  vars <- all.vars(tt)
+  vars <- unique(c(all.vars(tt), unlist(lapply(.ame_lm_offset(fit), all.vars))))
   if (all(vars %in% names(mf))) {
     return(mf)
   }
@@ -1018,24 +1025,48 @@ extract_ame_satterthwaite <- function(
   ) # nocov end
 }
 
+# The `offset` argument of an lm, in a list, when it reads a variable of the
+# terms: it counts in the effect of that variable, as offset() terms do.
+.ame_lm_offset <- function(fit) {
+  terms <- stats::delete.response(stats::terms(fit))
+  Filter(
+    function(e) any(all.vars(e) %in% all.vars(terms)),
+    .ame_call_offset(fit)
+  )
+}
+
 # The model frame of the predictors on `nd`, with the levels and the
 # transforms of the fit.
 .ame_lm_frame <- function(fit, nd) {
-  .without_contrasts_dropped(stats::model.frame(
+  args <- list(
     stats::delete.response(stats::terms(fit)),
     nd,
     xlev = fit$xlevels,
     na.action = stats::na.pass
+  )
+  .without_contrasts_dropped(do.call(
+    stats::model.frame,
+    c(args, offset = .ame_lm_offset(fit))
   ))
 }
 
-# The design matrix of a model frame built by `.ame_lm_frame()`.
+# The design matrix of a model frame built by `.ame_lm_frame()`, with the
+# offset as last column when there is one.
 .ame_lm_design <- function(fit, mf) {
-  stats::model.matrix(
+  X <- stats::model.matrix(
     stats::delete.response(stats::terms(fit)),
     mf,
     contrasts.arg = fit$contrasts
   )
+  cbind(X, "(offset)" = stats::model.offset(mf))
+}
+
+# The coefficients of the columns of `.ame_lm_design()`: those of the fit,
+# and 1 for its offset.
+.ame_lm_coefs <- function(fit) {
+  offset <- length(attr(stats::terms(fit), "offset")) > 0L ||
+    length(.ame_lm_offset(fit)) > 0L
+  c(stats::coef(fit), if (offset) c("(offset)" = 1))
 }
 
 # The column of the model frame `mf` the effect of the variable `v` is named
@@ -1132,11 +1163,11 @@ extract_ame_satterthwaite <- function(
   if (binary && !own) col else held
 }
 
-# Does `v` enter the design only as a bare column? Then the design is
-# linear in v, and one step of any size gives the exact slope.
+# Does `v` enter the design only as a bare column, and no offset? Then the
+# design is linear in v, and one step of any size gives the exact slope.
 .ame_lm_enters_linearly <- function(fit, v) {
   tt <- stats::delete.response(stats::terms(fit))
-  expr <- as.list(attr(tt, "variables"))[-1L]
+  expr <- c(as.list(attr(tt, "variables"))[-1L], .ame_lm_offset(fit))
   uses <- vapply(expr, function(e) v %in% all.vars(e), logical(1))
   bare <- vapply(expr, function(e) identical(e, as.name(v)), logical(1))
   !any(uses & !bare)
@@ -1250,7 +1281,7 @@ build_numeric_ame_contrast <- function(
   }
   found <- NULL
   if (!binary && length(.ame_irregular(fit, v)) > 0L) {
-    b <- stats::coef(fit)
+    b <- .ame_lm_coefs(fit)
     known <- !is.na(b)
     found <- .ame_step_for(
       function(delta, rows) {
@@ -1263,7 +1294,7 @@ build_numeric_ame_contrast <- function(
     )
     if (!is.null(found$reason)) {
       .ame_refuse(v, found)
-      return(0 * b)
+      return(replace(b, TRUE, 0))
     }
   }
   if (binary) {
@@ -1285,7 +1316,7 @@ build_numeric_ame_contrast <- function(
 # at v = ref). Captures average effect of switching v from ref to
 # lvl while keeping other variables at their observed values. The
 # factor is set in the model frame, where `factor(cyl)` is the column, and
-# its variable in the data, for the other terms that read it.
+# its variable in the data, for the other terms and the offset that read it.
 build_factor_ame_contrast <- function(fit, v, lvl, ref) {
   data <- .ame_lm_raw_data(fit)
   mf <- .ame_lm_frame(fit, data)

@@ -85,16 +85,24 @@
   numbers
 }
 
-# The expressions the formulas of `fit` read their variables in, NULL for a
-# fit without terms.
+# The expressions the formulas of `fit` read their variables in, with the
+# `offset` of its call, NULL for a fit without terms.
 .ame_held <- function(fit) {
   tt <- tryCatch(stats::terms(fit), error = function(e) NULL)
   if (!is.null(tt)) {
     c(
       as.list(attr(stats::delete.response(tt), "variables"))[-1L],
-      lapply(.ame_formulas(fit), function(f) f[[length(f)]])
+      lapply(.ame_formulas(fit), function(f) f[[length(f)]]),
+      .ame_call_offset(fit)
     )
   }
+}
+
+# The `offset` argument of a fit as its call writes it, in a list. NULL
+# without one, and when the call holds its values.
+.ame_call_offset <- function(fit) {
+  off <- tryCatch(stats::getCall(fit)$offset, error = function(e) NULL)
+  if (is.language(off)) list(off)
 }
 
 # Those of the variables `vars` that a formula of `fit` reads through

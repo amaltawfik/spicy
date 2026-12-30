@@ -549,6 +549,55 @@ test_that("a variable only in an interaction, a logical and a character have the
   }
 })
 
+test_that("an offset counts in the AME of a predictor it reads, without variance", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("clubSandwich")
+  d <- .ame_lm_data()
+  own_se <- function(fit, term, vc) {
+    V <- if (vc == "CR2") {
+      as.matrix(clubSandwich::vcovCR(fit, cluster = d$cl, type = "CR2"))
+    } else {
+      stats::vcov(fit)
+    }
+    sqrt(V[term, term])
+  }
+  both <- function(fit, term, estimate, by = 1) {
+    for (vc in c("classical", "CR2")) {
+      cl <- if (vc == "CR2") d$cl
+      a <- .ame_long(fit, vcov = vc, cluster = (cl))
+      a <- a[a$term == term, ]
+      expect_equal(a$estimate, estimate, tolerance = 1e-6, label = vc)
+      # Closed-form under CR2, a numerical derivative otherwise.
+      tol <- if (vc == "CR2") 1e-6 else 1e-3
+      expect_equal(a$std.error, own_se(fit, term, vc) * by, tolerance = tol)
+      # The test and the interval are those of this estimate.
+      expect_equal((a$conf.low + a$conf.high) / 2, a$estimate)
+      expect_equal(a$statistic, a$estimate / a$std.error)
+    }
+  }
+  # Through a transform, in the formula or as an argument.
+  fits <- list(
+    lm(y ~ log(z) + x + offset(log(z)), data = d),
+    lm(y ~ log(z) + x, data = d, offset = log(z))
+  )
+  for (fit in fits) {
+    b <- stats::coef(fit)[["log(z)"]]
+    both(fit, "log(z)", (b + 1) * mean(1 / d$z), by = mean(1 / d$z))
+  }
+  # Bare, a 0/1 predictor and a level of a factor.
+  fit <- lm(y ~ x + z + offset(2 * x), data = d)
+  both(fit, "x", stats::coef(fit)[["x"]] + 2)
+  fit <- lm(y ~ x + b + offset(3 * b), data = d)
+  both(fit, "b", stats::coef(fit)[["b"]] + 3)
+  fit <- lm(y ~ x + g + offset(ifelse(g == "b", 2, 0)), data = d)
+  both(fit, "gb", stats::coef(fit)[["gb"]] + 2)
+  both(fit, "gc", stats::coef(fit)[["gc"]])
+  # That of other variables adds nothing.
+  fit <- lm(y ~ x + g, data = d, offset = log(z))
+  both(fit, "x", stats::coef(fit)[["x"]])
+})
+
 test_that("a factor another term reads moves there too", {
   skip_on_cran()
   skip_if_not_installed("marginaleffects")
