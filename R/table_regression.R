@@ -4414,6 +4414,9 @@ table_regression <- function(
         "i" = if (any(it$fixest)) {
           "The table has no reference row for the factors of a `fixest` fit, which does not keep their levels."
         },
+        "i" = if (any(it$fixest)) {
+          "The option `contrasts` may have changed instead: a `fixest` fit does not keep the one it was made under."
+        },
         "i" = "Refit the model where its data exist."
       )
     }

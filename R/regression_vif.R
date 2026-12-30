@@ -397,7 +397,10 @@
     tl[tl == f$term] <- f$key
   }
   trm <- stats::terms(stats::reformulate(tl, env = environment(fit$fml)))
-  X <- stats::model.matrix(trm, .fixest_model_data(fit))
+  X <- .under_fit_contrasts(
+    fit,
+    stats::model.matrix(trm, .fixest_model_data(fit))
+  )
   assign <- attr(X, "assign")[match(rows, colnames(X))]
   for (f in fac) {
     assign[rows %in% paste0(f$key, f$levels)] <-

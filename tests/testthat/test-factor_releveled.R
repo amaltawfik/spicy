@@ -420,7 +420,8 @@ test_that("data refused for a gls or an lme serve no AME", {
 test_that("fixest tables keep the levels of the fit", {
   skip_unless("fixest")
   orders <- changed_orders[c("reversed", "moved", "ordered", "character")]
-  # The reference left where it is.
+  # The reference put last, as `contr.SAS()` takes it, or left where it is.
+  orders$last <- function(g) factor(g, levels = c("b", "c", "a"))
   orders$kept <- function(g) factor(g, levels = c("a", "c", "b"))
   for (call in list(
     quote(fixest::feols(y ~ x + g, data = d)),
@@ -454,7 +455,10 @@ test_that("a factor ordered at a fixest fit, then reordered, has no AME", {
     c("gb", "gc") %in% before$term[before$estimate_type == "ame"]
   ))
   d$g <- factor(d$g, levels = c("c", "b", "a"), ordered = TRUE)
-  expect_no_ame(fit, "no longer match its fitted values")
+  expect_no_ame(
+    fit,
+    "the data of the fit are no longer those it was fitted on."
+  )
 })
 
 test_that("a character variable made a factor keeps the levels of the fit", {

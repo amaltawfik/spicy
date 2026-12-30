@@ -1076,7 +1076,7 @@ detect_factor_term_meta <- function(fit) {
         d <- .logistf_design(fit)
         if (!isTRUE(d$coding_lost)) d$X
       } else {
-        stats::model.matrix(fit)
+        .under_fit_contrasts(fit, stats::model.matrix(fit))
       }
     }
     # The model frame is rebuilt, by each reader of the codings of a table.
@@ -1089,7 +1089,11 @@ detect_factor_term_meta <- function(fit) {
   }
   # The design of a fixest fit with fixed effects keeps no contrasts.
   if (is.null(specs) && inherits(fit, "fixest")) {
-    specs <- .fixest_own_contrasts(fit, .fixest_model_data(fit, "original"))
+    specs <- .fixest_term_contrasts(
+      fit,
+      .fixest_model_data(fit, "original"),
+      fit$spicy_contrasts %||% getOption("contrasts")
+    )
   }
   # Nor does brms, whose data keep those set on a factor.
   if (is.null(specs) && inherits(fit, "brmsfit")) {
@@ -1104,10 +1108,21 @@ detect_factor_term_meta <- function(fit) {
   specs
 }
 
-# The contrasts set on the factors of `data` that a fixest fit reads.
-.fixest_own_contrasts <- function(fit, data) {
-  used <- data[intersect(all.vars(fit$fml[[3L]]), names(data))]
-  specs <- lapply(used, attr, "contrasts", exact = TRUE)
+# The contrasts of the terms of a fixest fit on its data: those set on a
+# factor there, or in the formula, `C(g, "contr.sum")`, else those of the
+# option `usual`, when it is given.
+.fixest_term_contrasts <- function(fit, data, usual = NULL) {
+  if (is.null(data)) {
+    return(NULL)
+  }
+  terms <- rownames(attr(stats::terms(fit), "factors"))
+  specs <- lapply(stats::setNames(nm = terms), function(term) {
+    x <- .term_values(term, data, fit)
+    attr(x, "contrasts", exact = TRUE) %||%
+      if (is.factor(x) || is.character(x) || is.logical(x)) {
+        usual[[1L + is.ordered(x)]]
+      }
+  })
   if (any(lengths(specs) > 0L)) Filter(length, specs)
 }
 
@@ -2030,6 +2045,11 @@ detect_factor_term_meta <- function(fit) {
 .fit_on_own_levels <- function(fit) {
   quiet <- function(e) suppressWarnings(tryCatch(e, error = function(e) NULL))
   own <- .as_vglm_view(fit)
+  # The levels of a fixest fit are read on its data as they stand: whether
+  # they are those of the fit is asked once its levels are back.
+  if (inherits(own, "fixest")) {
+    own$spicy_data_changed <- FALSE
+  }
   cl <- quiet(stats::getCall(fit))
   # A design holds its data itself, out of reach of a change.
   d <- if (is.call(cl) && !.is_design_fit(fit)) .fit_data(own)

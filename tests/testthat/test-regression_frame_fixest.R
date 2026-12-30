@@ -2104,44 +2104,244 @@ test_that("the change of an information criterion is empty for an IV pair", {
   expect_true(all(is.na(rows[["Model 3: B"]])))
 })
 
+# ---- The data of the call: those of the fit, or changed since --------------
+
+# A lean fit keeps no environment: its data are `d`, in the workspace.
+fd_put <- function(d) assign("d", d, envir = globalenv())
+# The data of a test, put there until it ends, without the notes of fixest on
+# the rows it drops.
+fd_local <- function(env = parent.frame()) {
+  withr::local_options(fixest_notes = FALSE, .local_envir = env)
+  withr::defer(rm(list = "d", envir = globalenv()), envir = env)
+  withr::local_seed(8)
+  d <- data.frame(
+    x = rnorm(200),
+    g = factor(rep(c("a", "b", "c", "d"), 50)),
+    id = rep(1:20, each = 10),
+    t = rep_len(1:9, 200),
+    w = runif(200, 0.2, 4)
+  )
+  d$z <- d$x + rnorm(200)
+  d$y <- d$x + rnorm(200)
+  d$n <- rpois(200, exp(d$x / 3))
+  d$b <- rbinom(200, 1, plogis(d$x))
+  d$x[7] <- NA
+  fd_put(d)
+  d
+}
+# The levels of `g` in the rows of the B, the AME, the warnings and the whole.
+fd_table <- function(fit, columns = "b") {
+  said <- character()
+  long <- withCallingHandlers(
+    as.data.frame(table_regression(
+      fit,
+      show_columns = columns,
+      output = "long"
+    )),
+    warning = function(w) {
+      said <<- c(said, conditionMessage(w))
+      invokeRestart("muffleWarning")
+    }
+  )
+  of_g <- long[long$estimate_type == "B" & long$factor_term %in% "g", ]
+  ame <- long[long$estimate_type == "ame" & !(long$is_reference %in% TRUE), ]
+  list(
+    said = said,
+    ame = stats::setNames(ame$estimate, ame$term),
+    rows = stats::setNames(of_g$is_reference, of_g$factor_level),
+    long = long
+  )
+}
+
 test_that("a fixest fit whose data changed has no reference row, and says so", {
   skip_on_cran()
   skip_if_not_installed("fixest")
-  set.seed(8)
-  full <- data.frame(
-    x = rnorm(200),
-    g = factor(rep(c("a", "b", "c", "d"), 50)),
-    id = rep(1:20, each = 10)
+  full <- fd_local()
+  # sunab() is looked up where the formula is written.
+  withr::local_package("fixest")
+  # The time of the treatment, 99 without one.
+  full$k <- c(4, 6, 99)[1 + full$id %% 3]
+  fd_put(full)
+  whole <- list(
+    fixest::feols(y ~ x + g | id, d),
+    fixest::feols(y ~ x + g + sunab(k, t) | id + t, d),
+    fixest::feols(y ~ x + g, d, subset = ~ x > 0),
+    fixest::feols(y ~ g | x ~ z, d),
+    fixest::feNmlm(n ~ g, d, NL.fml = ~ a * x, NL.start = list(a = 0.3))
   )
-  full$z <- full$x + rnorm(200)
-  full$y <- full$x + rnorm(200)
-  full$x[7] <- NA
-  # A lean fit keeps no environment: `d` is in the workspace.
-  put <- function(d) assign("d", d, envir = globalenv())
-  withr::defer(rm(list = "d", envir = globalenv()))
-  put(full)
-  refs <- function(fit) {
-    long <- as.data.frame(table_regression(fit, output = "long"))
-    long$term[long$is_reference %in% TRUE]
+  lean <- list(
+    fixest::feols(y ~ x + g, d, weights = ~w, lean = TRUE),
+    fixest::feglm(b ~ x + g, d, family = binomial, lean = TRUE),
+    fixest::feols(y ~ g | x ~ z, d, lean = TRUE)
+  )
+  absorbed <- list(
+    fixest::feols(y ~ x + g | id + t, d, lean = TRUE),
+    fixest::feols(y ~ x + g | id[z], d, lean = TRUE),
+    fixest::fepois(n ~ x + g | id, d, lean = TRUE)
+  )
+  fits <- c(whole, lean, absorbed)
+  intact <- c(a = TRUE, b = FALSE, c = FALSE, d = FALSE)
+  changed <- function(fit, now, label) {
+    fd_put(now)
+    got <- fd_table(fit)
+    expect_length(got$said, 1L)
+    expect_match(got$said, "has changed", fixed = TRUE, label = label)
+    # The levels are not known: no row is that of a level.
+    expect_identical(length(got$rows), 0L, label = label)
   }
-  fits <- list(
-    fixest::feols(y ~ x + g | id, data = d, notes = FALSE),
-    fixest::feols(y ~ x + g, data = d, notes = FALSE, lean = TRUE),
-    fixest::feols(y ~ x + g, data = d, notes = FALSE, subset = ~ x > 0),
-    fixest::feols(y ~ g | x ~ z, data = d, notes = FALSE)
-  )
-  relevel_g <- full
-  levels(relevel_g$g) <- c("d", "c", "b", "a")
+  renamed <- full
+  levels(renamed$g)[4L] <- "e"
   for (k in seq_along(fits)) {
-    put(full)
-    expect_no_warning(ref <- refs(fits[[k]]))
-    expect_identical(ref, "ga", info = paste("fit", k))
-    # Rows lost, then the same rows with other values.
-    put(full[-(1:50), ])
-    expect_warning(ref <- refs(fits[[k]]), "has changed", fixed = TRUE)
-    expect_length(ref, 0L)
-    put(relevel_g)
-    expect_warning(ref <- refs(fits[[k]]), "has changed", fixed = TRUE)
-    expect_length(ref, 0L)
+    label <- paste("fit", k)
+    fd_put(full)
+    got <- fd_table(fits[[k]])
+    expect_length(got$said, 0L)
+    expect_identical(got$rows, intact, label = label)
+    changed(fits[[k]], full[-(1:50), ], paste(label, "without rows"))
+    changed(fits[[k]], full[names(full) != "g"], paste(label, "without `g`"))
+    changed(fits[[k]], renamed, paste(label, "with another level"))
   }
+  # Other values of the predictors show in the predictions, or in the sum of
+  # squared residuals a lean fit keeps. With fixed effects, which a lean fit
+  # does not keep, only other names of the coefficients do.
+  turned <- full
+  levels(turned$g) <- c("d", "c", "b", "a")
+  scaled <- transform(full, x = 2 * x)
+  for (fit in c(whole, lean)) {
+    changed(fit, turned, "other values of `g`")
+    changed(fit, scaled, "other values of `x`")
+  }
+  # A variable of the non-linear part, which no coefficient names.
+  changed(whole[[5L]], full[names(full) != "x"], "without `x`")
+  kept <- function(fits, now) {
+    fd_put(now)
+    for (fit in fits) {
+      got <- fd_table(fit)
+      expect_length(got$said, 0L)
+      expect_identical(got$rows, intact)
+    }
+  }
+  kept(absorbed, turned)
+  kept(absorbed, scaled)
+  # The levels in another order, the reference first or not.
+  kept(fits, transform(full, g = factor(g, levels = c("a", "d", "c", "b"))))
+  kept(fits, transform(full, g = factor(g, levels = c("d", "b", "a", "c"))))
+})
+
+test_that("a coding of its own is no change of the data of a fixest fit", {
+  skip_on_cran()
+  skip_if_not_installed("fixest")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  full <- fd_local()
+  # predict() of fixest leaves the coding out: no AME, for that reason.
+  coding <- "its predictions on data leave out the contrasts set on `g`."
+  refused <- function(fit, why) {
+    got <- fd_table(fit, c("b", "ame"))
+    expect_true(length(got$ame) == 0L || !any(is.finite(got$ame)))
+    expect_length(got$said, length(why))
+    for (text in why) {
+      expect_match(got$said, text, fixed = TRUE, all = FALSE)
+    }
+    got$rows
+  }
+  for (contrasts in list(
+    stats::contr.sum(4),
+    stats::contr.treatment(4, base = 2),
+    stats::contr.SAS(4)
+  )) {
+    coded <- full
+    stats::contrasts(coded$g) <- contrasts
+    fd_put(coded)
+    fits <- list(
+      fixest::feols(y ~ x + g, d),
+      fixest::feols(y ~ x + g | id, d),
+      # Effects that are small beside the mean of the response.
+      fixest::feols(I(1e5 + y) ~ x + g | id, d),
+      fixest::feols(y ~ g | x ~ z, d),
+      fixest::feglm(b ~ x + g, d, family = binomial),
+      fixest::fepois(n ~ x + g, d),
+      fixest::feols(y ~ x + g, d, lean = TRUE)
+    )
+    rows <- fd_table(stats::lm(y ~ x + g, coded))$rows
+    expect_gt(length(rows), 2L)
+    for (fit in fits) {
+      expect_identical(refused(fit, coding), rows)
+    }
+    # The data did change, under the same coding.
+    fd_put(transform(coded, x = 2 * x))
+    for (fit in fits) {
+      refused(fit, c("has changed", "are no longer those it was fitted on."))
+    }
+  }
+  fd_put(full)
+  # A coding of the formula, or of an instrument, which no coefficient has.
+  refused(fixest::feols(y ~ x + C(g, "contr.sum"), d), coding)
+  stats::contrasts(full$g) <- stats::contr.sum(4)
+  fd_put(full)
+  got <- fd_table(fixest::feols(y ~ z | x ~ g, d), c("b", "ame"))
+  expect_length(got$said, 0L)
+  expect_named(got$ame, c("x", "z"))
+})
+
+test_that("a fixest fit made under another option `contrasts` is read under it", {
+  skip_on_cran()
+  skip_if_not_installed("fixest")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  full <- fd_local()
+  # The fit keeps no trace of the option, back to the default when the table
+  # is built.
+  calls <- expression(
+    fixest::feols(y ~ x + g, d),
+    fixest::feols(y ~ x + g | id, d),
+    fixest::fepois(n ~ x + g, d),
+    fixest::feols(y ~ x + g, d, lean = TRUE)
+  )
+  for (coding in c("contr.sum", "contr.helmert", "contr.SAS")) {
+    option <- list(contrasts = c(coding, "contr.poly"))
+    under <- function(expr) withr::with_options(option, expr)
+    rows <- fd_table(under(stats::lm(y ~ x + g, full)))$rows
+    for (call in if (coding == "contr.sum") calls else calls[1L]) {
+      fit <- under(eval(call))
+      got <- fd_table(fit, c("b", "ame", "vif"))
+      want <- under(fd_table(fit, c("b", "ame", "vif")))
+      expect_length(got$said, 0L)
+      expect_identical(want$rows, rows)
+      expect_gt(sum(abs(want$ame) > 0, na.rm = TRUE), 3L)
+      if (coding == "contr.SAS") {
+        # The default on other levels, the last one put first, is the same
+        # model: the same rows, the reference first.
+        expect_identical(got$rows, rows[c("d", "a", "b", "c")])
+        expect_equal(got$ame[names(want$ame)], want$ame)
+      } else {
+        expect_equal(got, want)
+      }
+    }
+    # A lean fit with fixed effects is compared on the names of its
+    # coefficients. Numbers, those of "contr.sum" and of "contr.helmert" or
+    # levels, do not tell the option: the factor is then left unread, and the
+    # option named.
+    for (levels in list(letters[1:4], 1:4)) {
+      fd_put(transform(full, g = factor(g, labels = levels)))
+      fit <- under(fixest::feols(y ~ x + g | id, d, lean = TRUE))
+      twin <- fd_table(under(stats::lm(y ~ x + g, d)))
+      expect_identical(under(fd_table(fit))$rows, twin$rows)
+      got <- fd_table(fit)
+      told <- coding == "contr.SAS" && "a" %in% levels
+      expect_length(got$rows, if (told) 4L else 0L)
+      expect_identical(names(which(got$rows)), if (told) "d" else character())
+      why <- "The option `contrasts` may have changed instead"
+      expect_length(grep(why, got$said, fixed = TRUE), if (told) 0L else 1L)
+    }
+    fd_put(full)
+  }
+  # The data did change.
+  fit <- under(fixest::feols(y ~ x + g, d))
+  fd_put(transform(full, x = 2 * x))
+  expect_match(fd_table(fit)$said, "has changed", fixed = TRUE)
+  # An ordered factor has an option of its own.
+  withr::local_options(contrasts = c("contr.sum", "contr.treatment"))
+  fd_put(transform(full, g = factor(g, ordered = TRUE)))
+  got <- fd_table(fixest::feols(y ~ x + g, d))
+  expect_length(got$said, 0L)
+  expect_identical(got$rows, c(a = TRUE, b = FALSE, c = FALSE, d = FALSE))
 })

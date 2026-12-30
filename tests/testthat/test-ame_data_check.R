@@ -148,7 +148,9 @@ adc_classes <- list(
   ),
   feols = list(
     pkgs = "fixest",
-    fit = quote(fixest::feols(y ~ x + z | g, data = d))
+    fit = quote(fixest::feols(y ~ x + z | g, data = d)),
+    # The design of a fixest fit is made again, its coding included.
+    says = "the data of the fit are no longer those it was fitted on."
   )
 )
 
@@ -181,7 +183,7 @@ for (cl in names(adc_classes)) {
       expect_ame_refused(r, ref$b)
       expect_match(
         adc_message(fit),
-        "predictions on the data of the fit no longer match",
+        spec$says %||% "predictions on the data of the fit no longer match",
         fixed = TRUE
       )
 
@@ -1309,6 +1311,8 @@ test_that("a fixest fit whose fixed effects are iterated keeps its AME", {
   expect_null(.ame_data_check(fit, d))
   expect_false(.fixest_data_changed(fit))
   expect_ame_kept(fit)
+  # Other data than those of the fit, which are intact.
+  expect_equal(.ame_data_check(fit, transform(d, x = x + 1)), .AME_NO_MATCH)
   # A value that changed after the fit is still seen.
   b <- adc_run(fit)$b
   d$x[5L] <- d$x[5L] + 0.5

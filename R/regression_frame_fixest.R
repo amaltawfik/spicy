@@ -1124,8 +1124,7 @@ as_regression_frame.fixest <- function(
 # (.fixest_data_changed()): their factors may have other levels.
 .fixest_model_data <- function(fit, sample = c("estimation", "original")) {
   d <- .fixest_call_data(fit)
-  changed <- fit$spicy_data_changed %||% .fixest_data_changed(fit)
-  if (is.null(d) || changed) {
+  if (is.null(d) || .fixest_data_changed(fit)) {
     return(NULL)
   }
   if (identical(match.arg(sample), "estimation")) {
@@ -1158,12 +1157,13 @@ as_regression_frame.fixest <- function(
 }
 
 # Whether the data of a fixest fit are no longer those it was fitted on:
-# another number of rows, or predictions that are not its fitted values
-# (.ame_data_check(); those of the first stage of an IV fit, whose second
-# stage is fitted on other values than the data). That check also gives,
-# with a hint of its own, what predict() leaves out of data that did not
-# change. FALSE without data.
+# another number of rows, or a stage of the fit that they do not give back
+# (.fixest_stage_changed()). The second stage of an IV fit is fitted on other
+# values than the data, its first stages on theirs. FALSE without data.
 .fixest_data_changed <- function(fit) {
+  if (!is.null(fit$spicy_data_changed)) {
+    return(fit$spicy_data_changed)
+  }
   fit <- .fixest_with_env(fit)
   data <- .fixest_call_data(fit)
   if (is.null(data)) {
@@ -1173,9 +1173,159 @@ as_regression_frame.fixest <- function(
   if (length(n) == 1L && nrow(data) != n) {
     return(TRUE)
   }
-  one <- if (.fixest_is_iv_second_stage(fit)) fit$iv_first_stage[[1L]] else fit
-  why <- .ame_data_check(one, .fixest_ame_rows(fit) %||% data)
-  !is.null(why) && is.null(attr(why, "hint"))
+  stages <- if (.fixest_is_iv_second_stage(fit)) {
+    lapply(fit$iv_first_stage, utils::modifyList, fit[c("call", "call_env")])
+  } else {
+    list(fit)
+  }
+  any(vapply(stages, .fixest_stage_changed, NA, data))
+}
+
+# A fixest fit with what every reader of its data asks: whether they changed
+# (`spicy_data_changed`), and the option `contrasts` it was made under
+# (`spicy_contrasts`). fixest keeps no trace of the option, nor of the levels
+# of a factor, and codes the data by the option in force each time it reads
+# them: the fit is the first of these readings that gives it back, under each
+# option on the levels of the fit, then on the factors as they stand (nothing
+# says that a factor was ordered when its option names its levels). That of
+# `contr.SAS` is the default on other levels. A `lean = TRUE` fit with fixed
+# effects is compared on the names of its coefficients. When they are numbers,
+# those of `contr.sum`, of `contr.helmert` or of levels, they do not tell the
+# option: the data must give them as they stand, under the one in force.
+.fixest_on_data <- function(fit) {
+  fit$spicy_data_changed <- NULL
+  usual <- getOption("contrasts")
+  codings <- union(
+    usual[[1L]],
+    c("contr.treatment", "contr.sum", "contr.helmert")
+  )
+  under <- function(coding) {
+    fit$spicy_contrasts <- replace(usual, 1L, coding)
+    fit
+  }
+  gives_back <- function(fit) {
+    !.under_fit_contrasts(fit, .fixest_data_changed(fit))
+  }
+  by_name <- isTRUE(fit$lean) && .fixest_has_fe(fit)
+  if (by_name && gives_back(under("contr.sum"))) {
+    codings <- Filter(function(x) gives_back(under(x)), usual[[1L]])
+  }
+  for (made in lapply(codings, under)) {
+    for (on_levels in c(.fit_on_own_levels, identity)) {
+      read <- .under_fit_contrasts(made, on_levels(made))
+      if (gives_back(read)) {
+        read$spicy_data_changed <- FALSE
+        return(read)
+      }
+    }
+  }
+  fit$spicy_contrasts <- usual
+  fit$spicy_data_changed <- TRUE
+  fit
+}
+
+# `expr` under the option `contrasts` a fixest fit was made under.
+.under_fit_contrasts <- function(fit, expr) {
+  if (inherits(fit, "fixest") && !is.null(fit$spicy_contrasts)) {
+    old <- options(contrasts = fit$spicy_contrasts)
+    on.exit(options(old), add = TRUE)
+  }
+  expr
+}
+
+# Do the data give back the coefficients of a fit, or of a first stage, and its
+# fitted values? A fit made with `lean = TRUE` keeps its sum of squared
+# residuals alone, which also tells of the response, the endogenous regressor
+# of a first stage. With fixed effects, which such a fit does not keep, the
+# names of the coefficients are all that can be compared.
+.fixest_stage_changed <- function(fit, data) {
+  mu <- .fixest_predictions(fit)
+  if (is.null(mu)) {
+    return(length(stats::coef(fit)) > 0L)
+  }
+  if (!isTRUE(fit$lean) && !isTRUE(fit$is_iv)) {
+    return(!.ame_same_values(mu, fit$fitted.values))
+  }
+  if (isTRUE(fit$lean) && .fixest_has_fe(fit)) {
+    return(FALSE)
+  }
+  ssr <- tryCatch(
+    {
+      y <- as.numeric(stats::model.matrix(fit, type = "lhs"))
+      sum((.fixest_weights(fit, data) %||% 1) * (y - mu)^2)
+    },
+    error = function(e) NULL
+  )
+  !is.null(ssr) && !isTRUE(all.equal(ssr, fit[["ssr"]], tolerance = 1e-6))
+}
+
+# The predictions of a fixest fit on the design fixest makes of its data, one
+# per row it used. This design takes the contrasts set on the factors, which
+# predict() drops from the data it is given (fixest 0.14.2). The one of a
+# second stage has the observed regressors, as predict() has. The parameters
+# of the non-linear part of feNmlm() are coefficients out of the design, and
+# those shown for sunab() are averages of its columns. A `lean = TRUE` fit
+# leaves out its fixed effects, which it does not keep. NULL when the data no
+# longer give the rows or the coefficients of the fit.
+.fixest_predictions <- function(fit) {
+  second <- .fixest_is_iv_second_stage(fit)
+  X <- tryCatch(
+    suppressWarnings(stats::model.matrix(
+      fit,
+      type = if (isTRUE(fit$is_iv) && !second) "iv.rhs1" else "rhs"
+    )),
+    error = function(e) NULL
+  )
+  b <- stats::coef(fit, agg = FALSE)
+  if (second) {
+    names(b) <- sub("^fit_", "", names(b))
+  }
+  apart <- 0
+  if (!is.null(fit$NL.fml)) {
+    data <- .fixest_call_data(fit)
+    apart <- tryCatch(
+      eval(fit$NL.fml[[2L]], c(data, as.list(b))),
+      error = function(e) NULL
+    )
+    apart <- Reduce(`[`, fit$obs_selection, apart)
+    b <- b[!names(b) %in% setdiff(all.vars(fit$NL.fml), names(data))]
+  }
+  read <- !is.null(X) && !is.null(apart)
+  if (!read || !setequal(colnames(X), names(b)) || nrow(X) != fit$nobs) {
+    return(NULL)
+  }
+  eta <- drop(X[, names(b), drop = FALSE] %*% b) +
+    apart +
+    (fit$sumFE %||% 0) +
+    (fit$offset %||% 0)
+  # A family of feglm(), or the name of one of femlm().
+  as.matrix(unname(
+    if (is.list(fit$family)) {
+      fit$family$linkinv(eta)
+    } else {
+      switch(
+        fit$family %||% "gaussian",
+        gaussian = eta,
+        logit = stats::plogis(eta),
+        exp(eta)
+      )
+    }
+  ))
+}
+
+# The weights of a fixest fit, one per row it used. A `lean = TRUE` fit does
+# not keep them: they are read off its call again, a formula or a vector.
+# NULL without weights.
+.fixest_weights <- function(fit, data = .fixest_call_data(fit)) {
+  w <- fit$weights
+  if (is.null(w) && isTRUE(fit$lean)) {
+    w <- eval(fit$call$weights, .fit_env(fit))
+    if (inherits(w, "formula")) {
+      w <- eval(w[[2L]], data, .fit_env(fit))
+    }
+    w <- Reduce(`[`, fit$obs_selection, w)
+  }
+  w
 }
 
 

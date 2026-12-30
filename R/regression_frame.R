@@ -405,6 +405,13 @@ as_regression_frame_validated <- function(
     .df_state$set <- TRUE
     on.exit(.df_state$set <- df_set_before, add = TRUE)
   }
+  # fixest codes the factors of a fit by the option in force.
+  if (inherits(fit, "fixest")) {
+    contrasts_before <- options(
+      contrasts = fit$spicy_contrasts %||% getOption("contrasts")
+    )
+    on.exit(options(contrasts_before), add = TRUE)
+  }
   # The fit statistics the table shows (.fit_stat_shown()).
   shown <- list(...)[["show_fit_stats"]]
   if (!is.null(shown)) {

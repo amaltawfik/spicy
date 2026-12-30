@@ -3584,12 +3584,11 @@ extract_ame_glm <- function(
 #   prediction per row (.ame_data_predict()): iv_robust, clmm,
 #   flexsurvreg among the fits of the registry.
 # A selection fit has its rows checked before (.selection_rows_are_own()).
-# Two fits have their rows counted but their predictions left
-# uncompared. The second stage of an IV fixest fit: its fitted values
-# take the fitted endogenous regressors, a prediction on data the
-# observed ones. A polr or rms fit with an offset: predict() leaves the
-# offset out of a prediction on data and not of its fitted values (the
-# offset of their AME is handled by .ordinal_offset_ame()).
+# A polr or rms fit with an offset has its rows counted but its
+# predictions left uncompared: predict() leaves the offset out of a
+# prediction on data and not of its fitted values (the offset of their
+# AME is handled by .ordinal_offset_ame()). A fixest fit has a check of
+# its own (.ame_fixest_check()).
 # A dynlm fit whose lags or differences lose rows is refused at once:
 # dynlm() drops the rows they leave incomplete, not the data.
 # So is one with trend(), season() or harmon(), whose value is the place of
@@ -3647,8 +3646,8 @@ extract_ame_glm <- function(
   if (!is.data.frame(data) || inherits(model, c("mlogit", "plm"))) {
     return(NULL)
   }
-  if (inherits(model, "fixest") && isTRUE(model$lean)) {
-    return(.ame_lean_check(model, data))
+  if (inherits(model, "fixest")) {
+    return(.ame_fixest_check(model, data))
   }
   p0 <- .ame_data_predict(model)
   if (is.null(p0)) {
@@ -3678,10 +3677,7 @@ extract_ame_glm <- function(
       ))
     }
   }
-  if (
-    (inherits(model, "fixest") && .fixest_is_iv_second_stage(model)) ||
-      .ame_offset_left_out(model)
-  ) {
+  if (.ame_offset_left_out(model)) {
     return(NULL)
   }
   # predict() of lme4 and of mgcv leaves an `offset =` argument out of a
@@ -3728,39 +3724,15 @@ extract_ame_glm <- function(
       hint = "Fit the model without an offset to obtain its AME."
     ))
   }
-  if (.ame_offset_outside(model, data)) {
-    return(structure(
-      paste0(
-        "its offset is not a column of its data, so the model cannot ",
-        "predict on them."
-      ),
-      hint = paste0(
-        "Add the offset to the data and refit with ",
-        if (inherits(model, "fixest")) {
-          "`offset = ~ column`."
-        } else {
-          "`+ offset(column)` in the formula."
-        }
-      )
-    ))
+  outside <- .ame_offset_outside(model, data)
+  if (!is.null(outside)) {
+    return(outside)
   }
   p1 <- .ame_data_predict(model, data)
   if (!is.null(pos) && identical(nrow(p1), nrow(data))) {
     p1 <- p1[pos, , drop = FALSE]
   }
-  if (is.null(p1) || !identical(dim(p1), dim(p0))) {
-    return(NULL)
-  }
-  # predict() of fixest solves several sets of fixed effects, or their
-  # varying slopes, by iteration, down to 1e-6 between two rounds (fixest
-  # 0.14.2): its predictions on the data of the fit are its fitted values
-  # to that precision only.
-  tol <- if (inherits(model, "fixest") && .fixest_has_fe(model)) 1e-4 else 1e-7
-  if (
-    isTRUE(
-      max(abs(p1 - p0), na.rm = TRUE) <= tol * (1 + max(abs(p0), na.rm = TRUE))
-    )
-  ) {
+  if (!identical(dim(p1), dim(p0)) || .ame_same_values(p1, p0)) {
     return(NULL)
   }
   # predict() of an rms fit codes every factor by `contr.treatment`.
@@ -3785,55 +3757,67 @@ extract_ame_glm <- function(
       from_frame = TRUE
     ))
   }
-  .ame_coding_lost(model, data) %||%
-    "the predictions on the data of the fit no longer match its fitted values."
+  .AME_NO_MATCH
 }
 
-# Why the predictions of a fixest fit are not its fitted values: predict()
-# codes the factors of its data without the contrasts set on them (fixest
-# 0.14.2).
-.ame_coding_lost <- function(model, data) {
-  if (!inherits(model, "fixest")) {
-    return(NULL)
-  }
-  coded <- names(.fixest_own_contrasts(model, data))
-  if (length(coded) > 0L) {
-    structure(
-      sprintf(
-        "its predictions on data leave out the contrasts set on `%s`.",
-        coded[1L]
-      ),
-      hint = "Fit the model on the factor without its contrasts."
-    )
-  }
+.AME_NO_MATCH <-
+  "the predictions on the data of the fit no longer match its fitted values."
+
+# Are the predictions `p1` those of the fit, `p0`, row by row?
+.ame_same_values <- function(p1, p0, tol = 1e-7) {
+  gap <- max(abs(p1 - p0), na.rm = TRUE)
+  isTRUE(gap <= tol * (1 + max(abs(p0), na.rm = TRUE)))
 }
 
-# Why no AME is taken on the data of a `lean = TRUE` fixest fit: other rows,
-# or another sum of squared residuals, which the fit keeps in place of its
-# fitted values (weighted for a weighted feols). NULL when they agree.
-.ame_lean_check <- function(model, data) {
+# .ame_data_check() for a fixest fit: other rows, other values
+# (.fixest_data_changed()), or predictions on the data that are not those of
+# the model. predict() codes the factors of its data without the contrasts
+# set on them (fixest 0.14.2), those of .fixest_predictions() take them. They
+# stand for the fitted values a `lean = TRUE` fit does not keep, and for those
+# of a second stage, which take the fitted endogenous regressors.
+.ame_fixest_check <- function(model, data) {
   if (nrow(data) != model$nobs) {
     return(.ame_rows_changed(nrow(data), model$nobs))
   }
-  if (!is.null(model$call$weights) || .fixest_is_iv_second_stage(model)) {
+  if (
+    .fixest_data_changed(model) ||
+      !all(all.vars(model$fml_all$fixef) %in% names(data))
+  ) {
+    return("the data of the fit are no longer those it was fitted on.")
+  }
+  outside <- .ame_offset_outside(model, data)
+  if (!is.null(outside)) {
+    return(outside)
+  }
+  p0 <- if (isTRUE(model$lean) || .fixest_is_iv_second_stage(model)) {
+    .fixest_predictions(model)
+  } else {
+    .ame_data_predict(model)
+  }
+  p1 <- .ame_data_predict(model, data)
+  coded <- names(.fixest_term_contrasts(model, data))
+  # Several sets of fixed effects, or varying slopes, are solved by iteration,
+  # in the fit and again in predict(), down to 1e-6 between two rounds. The
+  # effect of a factor whose coding predict() leaves out can be as small
+  # beside the mean of the response.
+  tol <- if (.fixest_has_fe(model) && length(coded) == 0L) 1e-4 else 1e-7
+  if (
+    is.null(p0) ||
+      !identical(dim(p1), dim(p0)) ||
+      .ame_same_values(p1, p0, tol)
+  ) {
     return(NULL)
   }
-  ssr <- tryCatch(
-    {
-      y <- eval(model$fml[[2L]], data, .fit_env(model))
-      sum((as.numeric(y) - .ame_data_predict(model, data))^2)
-    },
-    error = function(e) NULL,
-    warning = function(w) NULL
-  )
-  if (
-    !is.null(ssr) &&
-      !is.factor(y) &&
-      !isTRUE(all.equal(ssr, model$ssr, tolerance = 1e-6))
-  ) {
-    .ame_coding_lost(model, data) %||%
-      "the data of the fit are no longer those it was fitted on."
+  if (length(coded) == 0L) {
+    return(.AME_NO_MATCH)
   }
+  structure(
+    sprintf(
+      "its predictions on data leave out the contrasts set on `%s`.",
+      all.vars(str2lang(coded[1L]))[1L]
+    ),
+    hint = "Fit the model on the factor without its contrasts."
+  )
 }
 
 .ame_rows_changed <- function(now, fitted) {
@@ -3847,18 +3831,34 @@ extract_ame_glm <- function(
   )
 }
 
-# TRUE for a glmmTMB or fixest fit whose offset reads a vector that is not
-# in the data: predict() stops on other rows than those of the fit. A
-# constant of the formula is no such vector.
+# Why no AME is taken for a glmmTMB or fixest fit whose offset reads a vector
+# that is not in the data: predict() stops on other rows than those of the
+# fit. A constant of the formula is no such vector. NULL otherwise.
 .ame_offset_outside <- function(model, data) {
-  offset <- if (inherits(model, "glmmTMB")) {
-    .glmmTMB_offsets(model)
-  } else if (inherits(model, "fixest")) {
+  fixest <- inherits(model, "fixest")
+  offset <- if (fixest) {
     model$call$offset
+  } else if (inherits(model, "glmmTMB")) {
+    .glmmTMB_offsets(model)
   }
   env <- .ame_formula_env(model) %||% globalenv()
   out <- setdiff(all.vars(offset), names(data))
-  any(vapply(out, function(v) NROW(get0(v, envir = env)) != 1L, NA))
+  if (any(vapply(out, function(v) NROW(get0(v, envir = env)) != 1L, NA))) {
+    structure(
+      paste0(
+        "its offset is not a column of its data, so the model cannot ",
+        "predict on them."
+      ),
+      hint = paste0(
+        "Add the offset to the data and refit with ",
+        if (fixest) {
+          "`offset = ~ column`."
+        } else {
+          "`+ offset(column)` in the formula."
+        }
+      )
+    )
+  }
 }
 
 # The offsets of a glmmTMB fit, those of its formula and its argument.
