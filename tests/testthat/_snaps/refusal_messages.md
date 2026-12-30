@@ -57,17 +57,6 @@
         show_columns = "ame_se": glmmTMB_ordinal
       ----
       error: spicy_invalid_input, spicy_error
-        AME columns are not available for `nls`.
-        i No average-marginal-effects backend exists for this class (see ?table_regression_models, column AME).
-        i Drop the AME token(s) from `show_columns`.
-      Received by 5:
-        show_columns = "ame": nls
-        show_columns = "ame_ci": nls
-        show_columns = "ame_df": nls
-        show_columns = "ame_p": nls
-        show_columns = "ame_se": nls
-      ----
-      error: spicy_invalid_input, spicy_error
         AME columns are not available for `selection`.
         i No average-marginal-effects backend exists for this class (see ?table_regression_models, column AME).
         i Drop the AME token(s) from `show_columns`.
@@ -1533,7 +1522,7 @@
       error: spicy_invalid_input, spicy_error
         Token `"ame_df"` in `show_columns` has no value for any model in the table: its tests are z tests, which have no degrees of freedom.
         i The column gives the degrees of freedom of the t tests of the AME, those of a model whose coefficients are tested on a t distribution.
-      Received by 30:
+      Received by 31:
         show_columns = "ame_df": bam, betareg, brglm_mean, clm, flac, flic,
             gam_betar, gam_logit, gam_nb, geeglm, glm.nb, glm_logit, glm_poisson,
             glm_probit, glmer, glmmTMB, glmrob, hurdle, lmer, logistf, lrm,
@@ -4405,6 +4394,7 @@
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not supported for this model class (`nls`).
         i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "basic" (with beta): nls
       ----
@@ -4697,6 +4687,7 @@
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not supported for this model class (`nls`).
         i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "posthoc" (with beta): nls
       ----
@@ -4989,6 +4980,7 @@
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "pseudo"` is not supported for this model class (`nls`).
         i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "pseudo" (with beta): nls
       ----
@@ -5267,6 +5259,7 @@
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not supported for this model class (`nls`).
         i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "refit" (with beta): nls
       ----
@@ -5559,6 +5552,7 @@
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not supported for this model class (`nls`).
         i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "smart" (with beta): nls
       ----
