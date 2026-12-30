@@ -638,6 +638,35 @@ test_that("a selected row with an infinite outcome is out, as in the fit", {
   expect_sa_ame(fit, d[-zero, ], sa_s, fo)
 })
 
+test_that("a coefficient held by `fixed` leaves the AME of the others", {
+  skip_if_no_sa()
+  d <- sa_data()
+  fs <- lfp ~ age + faminc + kids + educ
+  fo <- wage ~ exper + I(exper^2) + educ
+  start <- stats::coef(sampleSelection::selection(fs, fo, d))
+  at <- match(c("age", "I(exper^2)"), names(start))
+  fit <- sampleSelection::selection(fs, fo, d, start = start, fixed = at)
+  lo <- sa_long(fit)
+  want <- sa_want(fit, d, fs, fo)
+  got <- lo[lo$estimate_type == "ame", ]
+  got <- got[match(want$term, got$term), ]
+  expect_equal(got$estimate, want$est, tolerance = 1e-6)
+  # The predictor of a held term alone has its AME without a test; that of
+  # one of two terms keeps it.
+  held <- want$term == "selection: age"
+  expect_identical(sum(held), 1L)
+  expect_true("outcome: exper" %in% want$term)
+  expect_true(is.na(got$std.error[held]) && is.na(got$p.value[held]))
+  expect_equal(got$std.error[!held], want$se[!held], tolerance = 5e-3)
+  # What `fixed` holds is not estimated: no standard error, no test.
+  for (k in 1:2) {
+    term <- c("selection: age", "outcome: I(exper^2)")[k]
+    b <- sa_row(lo, term, "B")
+    expect_equal(b$estimate, start[[at[k]]])
+    expect_true(is.na(b$std.error) && is.na(b$p.value), label = term)
+  }
+})
+
 test_that("a factor keeps the coding it was fitted with", {
   skip_if_no_sa()
   d <- sa_data()

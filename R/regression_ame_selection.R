@@ -63,12 +63,29 @@
       ci_level,
       show_columns
     )
+    if (any(fit$fixed)) {
+      own <- .selection_ame_held(own, fit, eq, rows)
+    }
     own[texts] <- lapply(own[texts], function(x) paste0(prefix, x))
     own$outcome_level <- eq
     own$is_intercept <- own$is_intercept %in% TRUE
     own
   })
   do.call(rbind, blocks)
+}
+
+# The AME of a predictor whose coefficients are all held by `fixed` is not
+# estimated: it stands without a standard error and a test, as they do.
+.selection_ame_held <- function(coefs, fit, eq, rows) {
+  at <- fit$param$index[[c(selection = "betaS", outcome = "betaO")[[eq]]]]
+  free <- attr(rows$designs[[eq]], "assign")[!fit$fixed[at]]
+  free <- attr(rows$terms[[eq]], "term.labels")[free]
+  free <- unlist(lapply(free, .ame_row_vars))
+  held <- coefs$estimate_type == "ame" &
+    !vapply(coefs$parent_var, function(v) any(.ame_row_vars(v) %in% free), NA)
+  inference <- c("std_error", "ci_lower", "ci_upper", "statistic", "p_value")
+  coefs[held, inference] <- NA_real_
+  coefs
 }
 
 # The rows of a selection fit, for its AME: what .selection_read_rows()

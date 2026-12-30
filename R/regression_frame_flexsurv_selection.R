@@ -416,6 +416,11 @@ as_regression_frame.selection <- function(
   # summary() once: on a fit that did not converge each call raises its
   # own "NaNs produced".
   sm <- summary(fit)
+  # A coefficient held by `fixed` is not estimated: it has no standard error
+  # and no test. summary() gives it 0 for both.
+  if (any(fit$fixed)) {
+    sm$estimate[fit$fixed, -1L] <- NA_real_
+  }
   # Rows of weight 0 in a fit by maximum likelihood: the t-tests on the
   # df of the rows of positive weight (.selection_df()).
   if (!is.null(.selection_zero_weights(fit))) {
