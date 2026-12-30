@@ -356,8 +356,8 @@ table_regression(fit_share, show_columns = c("b", "p", "ame", "ame_p"),
 The coefficients act on the location of the latent variable, and the note
 says so. The AME are on the observed share, its values of 0 and 1
 included: a team invests a share higher by 22 percentage points on average
-than a single player. The exceedance ν, the mean length of the extension,
-is a row of the default table. The
+than a single player. The exceedance, the mean length of the extension, is
+the `nu` row of the default table. The
 [help page](../reference/table_regression_betareg.html) has the details.
 
 ## Sample-selection models
