@@ -4967,16 +4967,6 @@ extract_ame_glm <- function(
   mf <- .ame_row_columns(mf, step_fit, step_data, ame_table$term)
   ame_table <- .ame_label_contrasts(ame_table, step_fit, mf, step_data)
 
-  # marginaleffects orders the categories by the outcome in the data of the
-  # call, and by the alphabet when it does not find them: a svyolr, which keeps
-  # no model frame, read back from a file.
-  if (inherits(fit, "svyolr")) {
-    slope <- paste(ame_table$term, ame_table$contrast)
-    ame_table <- ame_table[
-      order(match(slope, slope), match(ame_table$group, fit$lev)),
-    ]
-  }
-
   # Per-category models (ordinal polr/clm, multinomial multinom) report one AME
   # row per (predictor, outcome category) via a `group` column; single-outcome
   # models have no such column.
@@ -5626,8 +5616,9 @@ extract_ame_glm <- function(
 }
 
 
-# The AME rows in the order the terms of the fit first name their variable:
-# marginaleffects sorts them by name. Rows of no term come last.
+# The AME rows in the order the terms of the fit first name their variable,
+# and those of a variable in the order of the categories of the outcome:
+# marginaleffects sorts both by name. Rows of no term come last.
 .ame_in_formula_order <- function(rows, fit) {
   labs <- tryCatch(
     attr(stats::terms(fit), "term.labels"),
@@ -5640,8 +5631,14 @@ extract_ame_glm <- function(
   by <- rows$parent_var %||% rows$factor_term
   by <- ifelse(is.na(by) | rows$term %in% unlist(columns), rows$term, by)
   at <- vapply(by, function(t) min(1e6, match(.ame_row_vars(t), vars, 1e6L)), 1)
+  outcome <- rows[["outcome_level"]]
+  place <- if (is.null(outcome)) {
+    order(at)
+  } else {
+    order(at, match(outcome, .outcome_levels(fit)))
+  }
   # Column by column: the rows keep their attributes.
-  rows[] <- lapply(rows, function(x) x[order(at)])
+  rows[] <- lapply(rows, function(x) x[place])
   rows
 }
 

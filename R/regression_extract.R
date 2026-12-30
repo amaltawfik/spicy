@@ -1667,6 +1667,24 @@ detect_factor_term_meta <- function(fit) {
   }
 }
 
+# The categories of the outcome of a fit, in its order, under the names its
+# AME carry. NULL for an outcome without categories, and for a Bayesian fit,
+# which keeps no response apart: its AME come in the order of its draws.
+.outcome_levels <- function(fit) {
+  if (inherits(fit, "spicy_vglm")) {
+    .vglm_levels(fit)
+  } else if (inherits(fit, "mblogit")) {
+    .mblogit_categories(fit)$levels
+  } else if (inherits(fit, "multinom")) {
+    .multinom_levels(fit)
+  } else if (inherits(fit, "rms")) {
+    .lrm_levels(fit)
+  } else {
+    held <- tryCatch(.response_levels(fit), error = function(e) NULL)
+    unlist(held, use.names = FALSE)
+  }
+}
+
 # Where the names of the call of a fit are found.
 .fit_env <- function(fit) {
   env <- if (inherits(fit, "fixest")) fit$call_env else .ame_formula_env(fit)
