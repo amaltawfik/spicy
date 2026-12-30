@@ -571,7 +571,7 @@ as_regression_frame.clmm <- function(
   std <- MASS::polr(
     y ~ X + offset(off),
     data = d,
-    weights = w,
+    weights = d$w,
     start = c(b * s, fit$zeta - sum(b * colMeans(at$X))),
     Hess = TRUE,
     method = fit$method,
