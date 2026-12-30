@@ -295,8 +295,8 @@ test_that("weights, a subset and starting values give the rows of the fit", {
     ame_spicy(weighted),
     sa_oracle(weighted, used, sa_s, sa_o, used$w)
   )
-  # A fit given `start` keeps neither its weights nor the frame of the
-  # two-step start: its rows are checked on its gradient.
+  # A fit given `start` has no two-step start, whose frame holds the data:
+  # its rows are checked on those of its likelihood.
   started <- sampleSelection::selection(
     sa_s,
     sa_o,
@@ -311,7 +311,32 @@ test_that("weights, a subset and starting values give the rows of the fit", {
   expect_sa_ame(part, older, sa_s, sa_o)
   rows <- which(d$age > 35)
   by_row <- sampleSelection::selection(sa_s, sa_o, d, subset = rows)
-  expect_ame_matches(ame_spicy(by_row), sa_oracle(part, older, sa_s, sa_o))
+  expect_sa_ame(by_row, older, sa_s, sa_o)
+})
+
+test_that("a binary outcome keeps its AME with weights, rows left out and an interaction", {
+  skip_if_no_sa()
+  d <- sa_binary()
+  fs <- s ~ z + x
+  fo <- y ~ x * b
+  fit <- sampleSelection::selection(fs, fo, d, weights = d$w)
+  expect_true(all(is.finite(diag(stats::vcov(fit)))))
+  expect_ame_matches(ame_spicy(fit), sa_oracle(fit, d, fs, fo, d$w))
+  # The weights of a fit with a `subset` are those of its rows.
+  part <- d[d$x > -1, ]
+  sub <- sampleSelection::selection(
+    fs,
+    fo,
+    d,
+    weights = part$w,
+    subset = x > -1,
+    start = stats::coef(fit)
+  )
+  expect_identical(nrow(part), as.integer(sub$param$nObs))
+  expect_sa_ame(sub, part, fs, fo, part$w)
+  # Another weight on one selected row.
+  part$w[which(part$s)[3L]] <- 5
+  expect_warning(sa_long(sub), "no longer those", class = "spicy_fallback")
 })
 
 test_that("rows of weight 0 are out of the average", {
@@ -413,11 +438,39 @@ test_that("a fit without the frame of its data is checked or left empty", {
   empty("no longer found")
 })
 
+test_that("a change on one selected row is seen in a fit given `start`", {
+  skip_if_no_sa()
+  sa_formulas()
+  own <- sa_data()
+  d <- own
+  w <- own$w
+  start <- stats::coef(sampleSelection::selection(sa_s, sa_o, d, weights = w))
+  fit <- sampleSelection::selection(sa_s, sa_o, d, weights = w, start = start)
+  expect_type(.selection_ame_rows(fit), "list")
+  row <- which(own$lfp == 1)[7L]
+  changed <- "the data of the fit are no longer those it was fitted on."
+  w[row] <- 2 * w[row]
+  expect_identical(.selection_ame_rows(fit), changed)
+  w <- own$w
+  for (v in c("wage", "exper")) {
+    d[[v]][row] <- d[[v]][row] + 1
+    expect_identical(.selection_ame_rows(fit), changed, label = v)
+    d <- own
+  }
+  # The likelihood of the fit alone holds its rows.
+  fit$objectiveFn <- NULL
+  expect_warning(
+    sa_long(fit),
+    "it does not keep its rows, and its data cannot be checked",
+    class = "spicy_fallback"
+  )
+})
+
 test_that("a regressor alone, rescaled since the fit, is seen", {
   skip_if_no_sa()
   own <- sa_data()
   d <- own
-  # Without intercept, the score of a row keeps its direction.
+  # Without intercept, the design is that regressor.
   fit <- sampleSelection::selection(
     lfp ~ educ - 1,
     wage ~ exper + educ,
@@ -462,7 +515,52 @@ test_that("a fit made without `data` has its AME", {
     wage ~ exper,
     start = start
   )
-  expect_equal(ame_spicy(started), ame_spicy(twin), tolerance = 1e-4)
+  got <- sa_ame(started)
+  expect_equal(got$term, want$term)
+  expect_equal(got$estimate, want$estimate, tolerance = 1e-4)
+  expect_equal(got$std.error, want$std.error, tolerance = 5e-3)
+})
+
+test_that("a list or an environment given as `data` has its AME", {
+  skip_if_no_sa()
+  sa_formulas()
+  d <- sa_data(gaps = TRUE)
+  used <- d[!is.na(d$age), ]
+  part <- used[used$educ > 9, ]
+  start <- sa_start(sampleSelection::heckit(sa_s, sa_o, d))
+  # Found there, before the variables around the formulas.
+  age <- rev(d$age)
+  for (e in list(as.list(d), list2env(d))) {
+    two <- sampleSelection::heckit(sa_s, sa_o, e)
+    expect_sa_ame(two, used, sa_s, sa_o)
+    # Read again in `data`, its `subset` too.
+    fit <- sampleSelection::selection(
+      sa_s,
+      sa_o,
+      e,
+      subset = educ > 9,
+      start = start
+    )
+    expect_identical(as.integer(fit$param$nObs), nrow(part))
+    expect_sa_ame(fit, part, sa_s, sa_o)
+  }
+  # An environment holds the variables of today.
+  e$educ <- 2 * e$educ
+  expect_warning(sa_long(two), "no longer those", class = "spicy_fallback")
+})
+
+test_that("a predictor kept outside `data` has its AME", {
+  skip_if_no_sa()
+  d <- sa_data(gaps = TRUE)
+  years <- d$age / 10
+  used <- cbind(d, years)[!is.na(d$age), ]
+  fs <- lfp ~ years + faminc
+  fo <- wage ~ exper + years
+  two <- sampleSelection::heckit(fs, fo, d)
+  expect_sa_ame(two, used, fs, fo)
+  start <- sa_start(two)
+  fit <- sampleSelection::selection(fs, fo, d, start = start, subset = educ > 9)
+  expect_sa_ame(fit, used[used$educ > 9, ], fs, fo)
 })
 
 test_that("a term that reads the other rows is held at what the fit read", {
@@ -486,6 +584,58 @@ test_that("a term that reads the other rows is held at what the fit read", {
     b$estimate[b$estimate_type == "ame"],
     tolerance = 1e-6
   )
+})
+
+test_that("a term that reads the other rows reads those a `subset` leaves out", {
+  skip_if_no_sa()
+  d <- sa_data()
+  d$inside <- (d$educ - mean(d$educ))^2
+  fit <- sampleSelection::selection(
+    lfp ~ age + I((educ - mean(educ))^2),
+    wage ~ exper + scale(educ),
+    d,
+    subset = age > 35
+  )
+  twin <- sampleSelection::selection(
+    lfp ~ age + inside,
+    wage ~ exper + scale(educ),
+    d,
+    subset = age > 35
+  )
+  expect_equal(stats::coef(fit), stats::coef(twin), ignore_attr = TRUE)
+  a <- sa_ame(fit)
+  b <- sa_ame(twin)
+  at <- c("selection: age", "outcome: exper", "outcome: scale(educ)")
+  expect_equal(
+    a[match(at, a$term), ],
+    b[match(at, b$term), ],
+    tolerance = 1e-6,
+    ignore_attr = TRUE
+  )
+  # The slope of the squared distance to the mean of every row.
+  used <- d[d$age > 35, ]
+  g <- stats::coef(fit)[1:3]
+  z <- drop(cbind(1, used$age, used$inside) %*% g)
+  expect_equal(
+    a$estimate[a$term == "selection: I((educ - mean(educ))^2)"],
+    mean(stats::dnorm(z) * g[[3L]] * 2 * (used$educ - mean(d$educ))),
+    tolerance = 1e-5
+  )
+})
+
+test_that("a selected row with an infinite outcome is out, as in the fit", {
+  skip_if_no_sa()
+  sa_formulas()
+  d <- sa_data()
+  # A wage of 0 has no logarithm: selection() leaves its row out, and
+  # heckit(), which gives the starting values, does not.
+  zero <- which(d$lfp == 1)[1:4]
+  d$wage[zero] <- 0
+  fo <- log(wage) ~ exper + educ
+  clean <- sampleSelection::selection(sa_s, fo, d[-zero, ])
+  fit <- sampleSelection::selection(sa_s, fo, d, start = stats::coef(clean))
+  expect_identical(as.integer(fit$param$nObs), nrow(d) - 4L)
+  expect_sa_ame(fit, d[-zero, ], sa_s, fo)
 })
 
 # ---- The table --------------------------------------------------------------

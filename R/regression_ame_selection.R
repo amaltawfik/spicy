@@ -71,43 +71,44 @@
   do.call(rbind, blocks)
 }
 
-# The rows of a selection fit, for its AME: list(data, terms, frames,
-# designs, used, weights), the last four by row of `data` and `used` by
-# equation, or the reason no data give the fit back.
+# The rows of a selection fit, for its AME: what .selection_read_rows()
+# reads in its data, or the reason no data give the fit back.
 #
 # The data are those heckit() worked on, kept in its frame, that of the
 # second step of a two-step fit or of the start of a fit by maximum
 # likelihood, then those of the call, for a fit given `start`.
 .selection_ame_rows <- function(fit) {
-  trms <- lapply(
-    c(selection = "selection", outcome = "outcome"),
-    .selection_equation_terms,
-    fit = fit
-  )
-  two <- if (identical(fit$method, "2step")) fit else fit$twoStep
+  trms <- lapply(c(selection = "selection", outcome = "outcome"), function(eq) {
+    .selection_equation_terms(fit, eq)
+  })
+  two_step <- identical(fit$method, "2step")
+  two <- if (two_step) fit else fit$twoStep
   own <- if (!is.null(two)) environment(two$lm$terms)
-  env <- environment(trms$selection)
+  # The frame that holds the rows of the fit: that of heckit(), or that of
+  # the likelihood, which maxLik keeps, for a fit given `start` and for one
+  # with a `subset`, which heckit() did not apply.
+  held <- if (is.environment(own) && (two_step || is.null(fit$call$subset))) {
+    own
+  } else if (is.function(fit$objectiveFn)) {
+    environment(fit$objectiveFn)
+  }
+  if (is.null(held)) {
+    return("it does not keep its rows, and its data cannot be checked.")
+  }
   sources <- list(
     function() get("data", envir = own, inherits = FALSE),
-    function() {
-      eval(fit$call$data, env) %||%
-        .cluster_data_with(
-          trms$selection,
-          all.vars(trms$outcome),
-          global = TRUE
-        )
-    }
+    function() eval(fit$call$data, environment(trms$selection))
   )
   why <- "its data are no longer found, and the rows it used cannot be read back."
   for (source in sources) {
     rows <- tryCatch(
-      .selection_read_rows(fit, trms, as.data.frame(source()), two$weights),
+      .selection_read_rows(fit, trms, source(), two$weights),
       error = function(e) NULL
     )
     if (is.null(rows)) {
       next
     }
-    if (.selection_rows_are_own(fit, rows, own)) {
+    if (.selection_rows_are_own(rows, held)) {
       return(rows)
     }
     why <- "the data of the fit are no longer those it was fitted on."
@@ -115,86 +116,119 @@
   why
 }
 
-# `data` read as selection() reads them (sampleSelection 1.2.16): `subset`
-# applied, by maximum likelihood only, then a row dropped when its selection
-# response, a selection regressor or its weight is missing, or, for a
-# selected row, its outcome or an outcome regressor.
-.selection_read_rows <- function(fit, trms, data, weights) {
-  env <- environment(trms$selection)
-  if (identical(fit$method, "ml") && !is.null(fit$call[["subset"]])) {
-    kept <- eval(fit$call[["subset"]], data, env)
-    data <- data[if (is.logical(kept)) which(kept) else kept, , drop = FALSE]
+# The `data` of the call as a data frame, the variables a formula reads
+# outside them included (.ame_add_outside()), with the terms of the two
+# equations. selection() looks for the variables in an environment in place
+# of that of the formulas, in a list before it, and there alone without
+# `data`: as many values as the selection response are a column.
+.selection_call_data <- function(trms, data) {
+  if (is.data.frame(data)) {
+    data <- as.data.frame(data)
+  } else {
+    trms <- lapply(trms, function(trm) {
+      if (is.environment(data)) {
+        environment(trm) <- data
+      } else if (is.list(data)) {
+        environment(trm) <- list2env(data, parent = environment(trm))
+      }
+      trm
+    })
+    y <- eval(trms$selection[[2L]], environment(trms$selection))
+    data <- data.frame(row.names = seq_along(y))
   }
-  frames <- lapply(
-    trms,
-    stats::model.frame,
-    data = data,
-    na.action = stats::na.pass,
-    drop.unused.levels = TRUE
-  )
+  for (trm in trms) {
+    data <- .ame_add_outside(
+      data,
+      env = environment(trm),
+      vars = all.vars(trm)
+    )
+  }
+  list(data = data, terms = trms)
+}
+
+# The rows of `data`, the argument of the call, as selection() reads them
+# (sampleSelection 1.2.16): the terms are evaluated on all of them (`all`),
+# then `subset` is applied, by maximum likelihood only. A row is dropped when
+# its selection response, a selection regressor or its weight is missing, or,
+# for a selected row, its outcome or an outcome regressor, an infinite one
+# included. `data`, `frames`, `designs` (by equation), `selected`, `y`,
+# `weights` and `used` (by equation) have the rows of the subset.
+.selection_read_rows <- function(fit, trms, data, weights) {
+  w <- weights %||% eval(fit$call$weights, environment(trms$selection))
+  read <- .selection_call_data(trms, data)
+  trms <- read$terms
+  data <- read$data
+  i <- seq_len(nrow(data))
+  if (identical(fit$method, "ml") && !is.null(fit$call$subset)) {
+    names(i) <- rownames(data)
+    i <- unname(i[eval(
+      fit$call$subset,
+      data,
+      environment(trms$selection)
+    )])
+  }
+  frames <- lapply(trms, function(trm) {
+    do.call(
+      stats::model.frame,
+      list(
+        trm,
+        data = data,
+        subset = i,
+        na.action = stats::na.pass,
+        drop.unused.levels = TRUE
+      )
+    )
+  })
   designs <- Map(stats::model.matrix, trms, frames)
   known <- lapply(designs, function(X) rowSums(!is.finite(X)) == 0)
   ys <- stats::model.response(frames$selection)
   ys <- ys == utils::tail(levels(as.factor(ys)), 1L)
-  w <- weights %||% eval(fit$call$weights, env) %||% rep(1, nrow(data))
+  y <- .selection_number(stats::model.response(frames$outcome))
+  w <- (w %||% rep(1, length(i)))[seq_along(i)]
   used <- !is.na(ys) &
     known$selection &
-    (!ys |
-      (known$outcome & !is.na(stats::model.response(frames$outcome)))) &
+    (!ys | (known$outcome & is.finite(y))) &
     !is.na(w)
   list(
-    data = data,
+    all = data,
+    data = data[i, , drop = FALSE],
     terms = trms,
     frames = frames,
     designs = designs,
     selected = ys,
+    y = y,
     used = list(selection = used, outcome = used & known$outcome),
     weights = w
   )
 }
 
-# Whether the rows read are those of the fit: the designs heckit() kept in
-# its frame `own`, row by row, those of the rows not selected included.
+# An outcome as numbers: heckit() takes those the labels of a factor hold.
+.selection_number <- function(y) {
+  suppressWarnings(as.numeric(if (is.factor(y)) as.character(y) else y))
+}
+
+# Whether the rows read are those of the fit, which the frame `held` keeps:
+# the rows selected, the regressors of both equations, the outcome and the
+# weights.
 #
-# A fit given `start` has no such frame, and that of a fit with a `subset`
-# holds the rows left out. The gradient by observation is read instead: the
-# score of a row in the coefficients of an equation is a number times its
-# regressors, and for a row not selected that number is known,
-# -w phi(z) / Phi(-z).
-.selection_rows_are_own <- function(fit, rows, own) {
-  near <- function(a, b, tol = 1e-8) {
-    identical(is.na(c(a)), is.na(c(b))) &&
-      all(abs(a - b) <= tol * (abs(a) + abs(b)), na.rm = TRUE)
+# The likelihood has no use for the outcome regressors of a row not selected,
+# and its frame has NA in their place: for a fit given `start`, whose data
+# are read again, they are taken as they are now. That of heckit() has them.
+.selection_rows_are_own <- function(rows, held) {
+  same <- function(a, b) {
+    isTRUE(all.equal(as.numeric(a), as.numeric(b), tolerance = 1e-8))
   }
-  X <- lapply(rows$designs, function(X) {
-    unname(X[rows$used$selection, , drop = FALSE])
-  })
-  if (nrow(X$selection) != fit$param$nObs) {
+  at <- rows$used$selection
+  on <- rows$selected[at]
+  if (!same(on, held$YS)) {
     return(FALSE)
   }
-  index <- fit$param$index
-  if (identical(fit$method, "2step") || is.null(fit$call[["subset"]])) {
-    if (is.environment(own)) {
-      return(near(X$selection, own$XS) && near(X$outcome, own$XO))
-    }
-  }
-  scored <- function(X, G) {
-    s <- rowSums(G * X) / rowSums(X^2)
-    if (near(G, s * X)) s
-  }
-  on <- rows$selected[rows$used$selection]
-  g <- unname(fit$gradientObs)
-  s <- scored(X$selection, g[, index$betaS, drop = FALSE])
-  z <- drop(X$selection %*% stats::coef(fit)[index$betaS])
-  mills <- exp(
-    stats::dnorm(z, log = TRUE) - stats::pnorm(-z, log.p = TRUE)
-  )
-  !is.null(s) &&
-    near(s[!on], -(rows$weights[rows$used$selection] * mills)[!on], 1e-6) &&
-    !is.null(scored(
-      X$outcome[on, , drop = FALSE],
-      g[on, index$betaO, drop = FALSE]
-    ))
+  X <- lapply(rows$designs, function(X) X[at, , drop = FALSE])
+  known <- on | rowSums(!is.na(held$XO)) > 0
+  same(X$selection, held$XS) &&
+    same(X$outcome[known, ], held$XO[known, ]) &&
+    same(rows$y[at][on], .selection_number(held$YO)[on]) &&
+    same(rows$weights[at], held$weightsNoNA %||% held$w %||% rep(1, sum(at)))
 }
 
 # One equation of a selection fit as the generalized linear model of its
@@ -240,9 +274,9 @@
     class = c("spicy_selection_equation", "glm", "lm")
   )
   # A term that reads the other rows (`x - mean(x)`) is held at what
-  # selection() read on every row of the data, those it then dropped
-  # included.
-  view <- .freeze_terms(view, rows$data)$fit
+  # selection() read on every row of the data, those it then left out or
+  # dropped included.
+  view <- .freeze_terms(view, rows$all)$fit
   if (utils::packageVersion("marginaleffects") >= "1.0.0") {
     view <- marginaleffects::set_modeldata(view, data)
   }
