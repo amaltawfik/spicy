@@ -446,8 +446,9 @@ effects.
   regression", where it read "Non-linear least squares regression".
 
 * The coefficients that an `mlogit()` model shares among its
-  alternatives are headed "All alternatives", in the table and in
-  `tidy()`, where they read "Alternative-invariant".
+  alternatives are headed "All alternatives", in the table, `tidy()`,
+  `output = "data.frame"`, and `as_structured()`, where they read
+  "Alternative-invariant".
 
 * In French, the titles and the note of `table_regression_uv()` say
   "univariée" and "univarié", where they said "univariable".
@@ -1815,6 +1816,14 @@ output may still change.
   and p-value of the main effect, and its cluster-robust standard errors
   were wrong. An interaction such as `price:income` opened a section
   named after one of its variables.
+
+* The coefficients that an `mlogit()` model shares among its
+  alternatives have their name in the `level` column of
+  `output = "data.frame"` and `as_structured()`, and `inline()` reaches
+  them. The column was empty for them.
+
+* In the table of an `mlogit()` model, a variable whose name has a
+  space, such as `my income`, is shown without backticks.
 
 * A `selection()` model fitted by maximum likelihood on a factor
   outcome whose levels are not 0 and 1 is refused: sampleSelection
