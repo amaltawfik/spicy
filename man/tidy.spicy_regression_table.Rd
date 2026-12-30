@@ -70,7 +70,7 @@ where the model has none: \code{nevent} (\code{"n_events"}),
 \code{r.squared.deviance}, \code{within.r.squared}, \code{between.r.squared},
 \code{overall.r.squared}, \code{r.squared.marginal},
 \code{r.squared.conditional}, \code{r.squared.bayes}, \code{icc}, \code{theta}, \code{alpha},
-\code{delta}, \code{phi}, \code{scale}, \code{max.cluster.size}, \code{n.outliers}, \code{QIC}, \code{QICu}, \code{eff.p},
+\code{delta}, \code{phi}, \code{nu}, \code{scale}, \code{max.cluster.size}, \code{n.outliers}, \code{QIC}, \code{QICu}, \code{eff.p},
 \code{elpd_loo}, \code{looic} and \code{waic}. A model with grouping factors (random
 effects, absorbed fixed effects, GEE clusters) adds one column
 \verb{n.groups.<factor>} per factor, the count of its \code{"Groups"} row. A

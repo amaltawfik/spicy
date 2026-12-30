@@ -364,6 +364,9 @@
   # name for it (`nbreg, dispersion(constant)`), since alpha is NB2's.
   fitstat_delta = "\u03B4 (NB1 dispersion)",
   fitstat_phi = "\u03C6 (precision)",
+  # The exceedance of an extended-support beta regression (Kosmidis &
+  # Zeileis 2026).
+  fitstat_nu = "\u03BD (exceedance)",
   fitstat_qic = "QIC",
   fitstat_qicu = "QICu",
   fitstat_scale = "Scale",
@@ -542,6 +545,11 @@
   note_npo_direction = "Non-proportional effects have the sign of the other coefficients, the opposite of the threshold shifts the model estimates: a positive one makes the higher categories more likely.",
   note_npo_direction_alone = "Non-proportional effects have the opposite sign of the threshold shifts the model estimates: a positive one makes the higher categories more likely.",
   note_npo_direction_structured = "Non-proportional effects have the opposite sign of the effects on the threshold parameters the model estimates: a positive one lowers a threshold or narrows a spacing.",
+  # An extended-support beta regression: what its coefficients act on, then
+  # its exceedance when the call gave it, which has no row. One hole: the
+  # value.
+  note_extended_support = "The coefficients act on the location parameter of the latent (uncensored) outcome.",
+  note_extended_support_nu = "Exceedance parameter \u03BD fixed at %s.",
   note_scale_effects_gloss = "%s: covariate effects on the log standard deviation of the latent response",
   # Appended to the gloss above under exponentiate, hence the leading
   # space.
@@ -1202,6 +1210,9 @@
   # outcome is its probability.
   note_ame_outcome_equation = "AME of the outcome equation: computed on the expected outcome in the whole population, observed or not.",
   note_ame_selection_equation = "AME of the selection equation: computed on the probability of being observed.",
+  # The mean of an extended-support beta regression, its values of 0 and 1
+  # counted, where its coefficients are on the latent variable.
+  note_ame_extended_support = "AME of an extended-support beta regression: computed on the mean of the observed outcome, 0 and 1 included.",
   # The prediction of a zero-truncated count model (glmmTMB, VGAM) is the
   # mean of the counts above zero, the only ones it describes.
   note_ame_truncated = "AME of a zero-truncated count model: computed on the mean of the positive counts, E(Y | Y > 0).",

@@ -1,7 +1,7 @@
 # The dispersion or precision parameter a model estimates is a row of the
 # default table, right after the counts: theta (NB2), delta (NB1), phi
-# (beta, constant precision) and the sigma of a Gaussian tobit. alpha and
-# every other sigma stay on request.
+# (beta, constant precision), nu (extended-support beta) and the sigma of a
+# Gaussian tobit. alpha and every other sigma stay on request.
 
 dd_rows <- function(m) {
   df <- suppressWarnings(suppressMessages(
@@ -31,6 +31,7 @@ test_that("each class that estimates the parameter shows it by default", {
     gam_nb = "theta",
     gam_betar = "phi",
     betareg = c("nobs", "phi", "aic"),
+    betareg_extended = c("nobs", "phi", "nu", "aic"),
     tobit = c("nobs", "sigma", "aic")
   )
   for (id in names(expected)) {
@@ -56,7 +57,7 @@ test_that("the classes without such a parameter keep their default", {
   for (id in c("glm_poisson", "glm_gamma", "zeroinfl", "hurdle", "survreg")) {
     rows <- dd_rows(.class_fixture(id))
     expect_false(
-      any(c("theta", "alpha", "delta", "phi", "sigma") %in% rows),
+      any(c("theta", "alpha", "delta", "phi", "nu", "sigma") %in% rows),
       label = id
     )
   }

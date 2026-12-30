@@ -80,7 +80,7 @@
 #' `r.squared.deviance`, `within.r.squared`, `between.r.squared`,
 #' `overall.r.squared`, `r.squared.marginal`,
 #' `r.squared.conditional`, `r.squared.bayes`, `icc`, `theta`, `alpha`,
-#' `delta`, `phi`, `scale`, `max.cluster.size`, `n.outliers`, `QIC`, `QICu`, `eff.p`,
+#' `delta`, `phi`, `nu`, `scale`, `max.cluster.size`, `n.outliers`, `QIC`, `QICu`, `eff.p`,
 #' `elpd_loo`, `looic` and `waic`. A model with grouping factors (random
 #' effects, absorbed fixed effects, GEE clusters) adds one column
 #' `n.groups.<factor>` per factor, the count of its `"Groups"` row. A
@@ -276,6 +276,7 @@ glance.spicy_regression_table <- function(x, ...) {
   alpha = "alpha",
   delta = "delta",
   phi = "phi",
+  nu = "nu",
   scale = "scale",
   max.cluster.size = "max_cluster_size",
   n.outliers = "n_outliers",

@@ -586,6 +586,8 @@ ag_oracles <- list(
   gam_nb = ag_gam,
   gam_betar = ag_gam,
   betareg = function(fit, d, v) ag_link(~x, stats::plogis)(fit, d, v),
+  # The mean of the outcome, a function of the precision and of nu too.
+  betareg_extended = function(fit, d, v) ame_xbeta_oracle(fit, d, v),
   ols = ag_identity(~x),
   ols_xy = ag_identity(~x),
   lrm = function(fit, d, v) ag_link(~x, stats::plogis)(fit, d, v),

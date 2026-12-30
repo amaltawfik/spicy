@@ -215,7 +215,8 @@
 .family_title <- function(frame) {
   cls <- frame$info$class %||% ""
   if (identical(cls, "betareg")) {
-    return("Beta regression")
+    extended <- identical(frame$info$family$family, .BETAREG_EXTENDED)
+    return(.betareg_title_prefix("logit", extended))
   }
   if (
     identical(cls, "glm") && identical(frame$info$family$family, "binomial")
@@ -559,6 +560,11 @@ build_regression_footer_from_frames <- function(
       if (coef_note && any(c("b", "ci", "t") %in% show_columns)) {
         build_npo_direction_footer_block_from_frames(each_frames)
       },
+      build_extended_support_footer_block_from_frames(
+        each_frames,
+        coefs_shown = coef_note && any(c("b", "ci", "t") %in% show_columns),
+        decimal_mark = decimal_mark
+      ),
       build_survival_footer_block_from_frames(
         frames,
         decimal_mark = decimal_mark,
@@ -937,7 +943,9 @@ build_ame_quantity_footer_block_from_frames <- function(
   # distribution (.survreg_ame_fit()), that of a zero-truncated count on the
   # mean of its positive counts, that of a selection model on the quantity of
   # each equation, for every predictor and every `ame_type`.
-  # The AME of an nls fit depends on the values it is averaged over.
+  # The AME of an nls fit depends on the values it is averaged over. That of
+  # an extended-support beta regression is on the outcome, its coefficients on
+  # the latent variable behind it.
   # A truncated family with a `Zero hurdle` block is a hurdle model, whose
   # prediction is the mean of all the counts.
   quantity <- unlist(lapply(frames, function(f) {
@@ -1005,6 +1013,9 @@ build_ame_quantity_footer_block_from_frames <- function(
   }
   if (any(startsWith(as.character(quantity), "truncated_"))) {
     out <- c(out, spicy_str("note_ame_truncated"))
+  }
+  if (.BETAREG_EXTENDED %in% quantity) {
+    out <- c(out, spicy_str("note_ame_extended_support"))
   }
   if ("nls" %in% quantity) {
     out <- c(out, spicy_str("note_ame_nls"))
@@ -1787,6 +1798,7 @@ lowercase_first <- function(s, lang = .spicy_language_code()) {
   "note_design_not_estimated_lonely_psu",
   "note_error_two_step",
   "note_exp_intercept",
+  "note_extended_support",
   "note_fallback_re_dropped",
   "note_gloss_smd_multinomial",
   "note_icc_multi_group",
@@ -2353,7 +2365,7 @@ build_weights_offset_footer_block_from_frames <- function(
   tt <- if (inherits(fit, c("zeroinfl", "hurdle"))) {
     fit$terms$count
   } else if (inherits(fit, "betareg")) {
-    fit$terms$mean
+    .betareg_part(fit, "terms", "mean")
   } else {
     # brms has no terms() method: the formula of the fit is read.
     x <- if (inherits(fit, "brmsfit")) fit$formula$formula else fit
@@ -6076,10 +6088,11 @@ build_exp_intercept_footer_block_from_frames <- function(
 # family and link; NA when they name no single quantity, and the note
 # then says nothing rather than something wrong. A cumulative (ordinal)
 # model has cut-points, never exponentiated, and a Cox model no
-# intercept. The quantile of a log-time survreg distribution that equals
-# exp(B0) whatever its scale: the mean of the exponential, the median of
-# the lognormal and the log-logistic, the 63.2nd percentile of the
-# Weibull.
+# intercept. That of an extended-support beta regression is a location of
+# its latent variable, no odds. The quantile of a log-time survreg
+# distribution that equals exp(B0) whatever its scale: the mean of the
+# exponential, the median of the lognormal and the log-logistic, the 63.2nd
+# percentile of the Weibull.
 .exp_intercept_key <- function(info) {
   fam <- info$family$family
   link <- info$family$link
@@ -6114,7 +6127,7 @@ build_exp_intercept_footer_block_from_frames <- function(
       "beta",
       "quasi"
     )
-  if (fam %in% c("cumulative", "cox")) {
+  if (fam %in% c("cumulative", "cox", .BETAREG_EXTENDED)) {
     return(NA_character_)
   }
   if (identical(link, "logit")) {
@@ -7233,6 +7246,42 @@ build_npo_direction_footer_block_from_frames <- function(frames) {
     return(NULL)
   }
   .note_lines_by_model(frames, idx, texts[idx])
+}
+
+
+# An extended-support beta regression: its coefficients are those of the
+# latent variable its outcome censors at 0 and 1 (`coefs_shown`), and the
+# exceedance nu given in the call, which has no row, is said here.
+build_extended_support_footer_block_from_frames <- function(
+  frames,
+  coefs_shown = TRUE,
+  decimal_mark = "."
+) {
+  said <- function(text) {
+    texts <- vapply(
+      frames,
+      function(f) {
+        if (identical(f$info$family$family, .BETAREG_EXTENDED)) {
+          text(f$info$extras$nu_given)
+        } else {
+          NA_character_
+        }
+      },
+      character(1)
+    )
+    idx <- which(!is.na(texts))
+    if (length(idx) > 0L) .note_lines_by_model(frames, idx, texts[idx])
+  }
+  c(
+    if (coefs_shown) said(function(nu) spicy_str("note_extended_support")),
+    said(function(nu) {
+      if (is.null(nu)) {
+        return(NA_character_)
+      }
+      nu <- formatC(nu, format = "fg", digits = 6L, decimal.mark = decimal_mark)
+      spicy_fmt("note_extended_support_nu", trimws(nu))
+    })
+  )
 }
 
 

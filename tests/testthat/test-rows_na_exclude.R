@@ -156,6 +156,7 @@ ne_ids <- c(
   "svyglm_binomial",
   "gam_logit",
   "betareg",
+  "betareg_extended",
   "brglm_mean",
   "logistf",
   "flic"

@@ -2292,6 +2292,7 @@ build_structured_body <- function(
       "alpha",
       "delta",
       "phi",
+      "nu",
       "scale",
       "within_r2",
       "between_r2",

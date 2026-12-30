@@ -609,6 +609,35 @@ as_regression_frame.mlogit <- function(
 # betareg::betareg
 # ============================================================================
 
+# The family of an extended-support beta regression (Kosmidis & Zeileis 2026).
+# exp(B) is named so under its logit link, and not OR: mu / (1 - mu) is the
+# odds of a location of the latent variable, not of the outcome.
+.BETAREG_EXTENDED <- "extended-support beta"
+
+# Whether `fit` is one: `dist = "xbetax"`, which betareg() takes when the
+# response holds 0 or 1, or `dist = "xbeta"`. Its submodels are those of a
+# latent beta variable between -u and 1 + u, observed as 0 below 0 and as 1
+# above 1. The exceedance u is exponential of mean nu ("xbetax") or is nu
+# itself ("xbeta"). betareg estimates nu, or takes it from the call.
+.betareg_is_extended <- function(fit) {
+  inherits(fit, "betareg") && !(fit[["dist"]] %||% "beta") %in% "beta"
+}
+
+# One component of a betareg fit: the element `part` ("mean", "precision",
+# "nu") of its `what`, the "coefficients", "terms", "levels", "contrasts",
+# "link" or "offset" of the fit, or the coefficient tables of its "summary".
+# An extended-support fit names the first two "mu" and "phi" in all of them.
+# The default residuals of its summary() are drawn at random, which would move
+# the generator of the session: those of type "response" are not.
+.betareg_part <- function(fit, what, part) {
+  x <- if (what == "summary") {
+    summary(fit, type = "response")$coefficients
+  } else {
+    fit[[what]]
+  }
+  x[[part]] %||% x[[switch(part, mean = "mu", precision = "phi", part)]]
+}
+
 #' `as_regression_frame()` method for `betareg` fits (betareg::betareg()).
 #'
 #' @keywords internal
@@ -629,7 +658,8 @@ as_regression_frame.betareg <- function(
   .check_betareg_available()
 
   coefs <- .betareg_coefs(fit, ci_level = ci_level)
-  # CR* -> sandwich::vcovCL cluster sandwich (Wald z); a no-op for the default.
+  # CR* -> the cluster sandwich of sandwich::vcovCL(), formed in R/vcov.R for
+  # an extended support (Wald z); a no-op for the default.
   # The precision (phi) parameter lives in info$extras, not coefs, so only the
   # mean-component rows are reweighted -- the full vcovCL covers both blocks but
   # the mean coefs occupy its leading positions, which is what `match` selects.
@@ -641,14 +671,33 @@ as_regression_frame.betareg <- function(
     ci_level,
     test = "z"
   )
-  # Response-scale AME on the mean component (marginaleffects::avg_slopes).
+  # AME on the expected outcome (marginaleffects::avg_slopes): the mean of a
+  # beta fit, a function of every parameter of an extended-support one
+  # (.betareg_ame_fit()).
+  extended <- .betareg_is_extended(fit)
+  if (extended) {
+    old <- options(
+      marginaleffects_model_classes = unique(c(
+        getOption("marginaleffects_model_classes"),
+        .BETAREG_AME_CLASS
+      ))
+    )
+    on.exit(options(old), add = TRUE)
+  }
   coefs <- .attach_ame_to_frame_coefs(
     coefs,
-    fit,
+    if (extended) .betareg_ame_fit(fit) else fit,
     ci_level,
     show_columns,
     vcov_type = vcov,
-    cluster = cluster
+    cluster = cluster,
+    vcov_matrix = if (!extended) {
+      NULL
+    } else if (.is_model_vcov(vcov)) {
+      stats::vcov(fit, phi = TRUE)
+    } else {
+      compute_model_vcov(fit, type = vcov, cluster = cluster)
+    }
   )
   info <- .betareg_info(
     fit,
@@ -683,10 +732,141 @@ as_regression_frame.betareg <- function(
 }
 
 
+# ---- The AME and the scores of an extended-support fit --------------------
+
+# The AME are on the expected outcome, its values of 0 and 1 included, which
+# predict() gives and which depends on the precision and on nu too. predict()
+# reads the element `nu` of the fit, and marginaleffects moves the coefficient
+# log(nu) alone: its standard errors left out the uncertainty of nu (betareg
+# 3.2-6, marginaleffects 1.0.0). The fit it differentiates therefore has the
+# class below, and its variance is that of all the parameters, `phi = FALSE`
+# or not.
+.BETAREG_AME_CLASS <- "spicy_betareg_ame"
+
+.betareg_ame_fit <- function(fit) {
+  if (fit$dist == "xbetax") {
+    .spicy_require("statmod", "The AME of an extended-support beta regression")
+  }
+  class(fit) <- c(.BETAREG_AME_CLASS, class(fit))
+  fit
+}
+
+#' @exportS3Method marginaleffects::get_coef
+#' @noRd
+get_coef.spicy_betareg_ame <- function(model, ...) {
+  stats::setNames(
+    unlist(model$coefficients),
+    rownames(stats::vcov(model, phi = TRUE))
+  )
+}
+
+#' @exportS3Method marginaleffects::set_coef
+#' @noRd
+set_coef.spicy_betareg_ame <- function(model, coefs, ...) {
+  b <- get_coef.spicy_betareg_ame(model)
+  b[names(coefs)] <- coefs
+  model$coefficients <- utils::relist(unname(b), model$coefficients)
+  if (!is.null(model$coefficients$nu)) {
+    model$nu <- exp(as.numeric(model$coefficients$nu))
+  }
+  model
+}
+
+# A predictor of the precision alone has an AME as well. marginaleffects takes
+# the variables of a "scale" formula, and not those of a "precision" one.
+#' @exportS3Method insight::find_formula
+#' @noRd
+find_formula.spicy_betareg_ame <- function(x, ...) {
+  parts <- NextMethod()
+  names(parts)[names(parts) == "precision"] <- "scale"
+  parts
+}
+
+# The expected outcome of each row, as predict() of betareg gives it at 2 ms
+# a row, when an AME asks for tens of predictions of the data. With B a beta
+# variable of mean mu and precision phi, the latent variable is
+# (1 + 2 u) B - u, and E(Y) = P(B > hi) + E((1 + 2 u) B - u; lo < B < hi),
+# where lo and hi are the values of B that give 0 and 1. An xbetax fit
+# averages it over u, exponential of mean nu, on the points of its
+# Gauss-Laguerre quadrature.
+#' @exportS3Method stats::predict
+#' @noRd
+predict.spicy_betareg_ame <- function(object, newdata = NULL, ...) {
+  class(object) <- setdiff(class(object), .BETAREG_AME_CLASS)
+  at <- stats::predict(object, newdata, type = "parameters")
+  quad <- object$control$quad
+  if (object$dist == "xbeta") {
+    quad <- cbind(1, 1)
+  } else if (length(quad) == 1L) {
+    quad <- do.call(cbind, statmod::gauss.quad(quad, "laguerre"))
+  }
+  u <- rep(quad[, 1L], each = nrow(at)) * at$nu
+  lo <- u / (1 + 2 * u)
+  hi <- (1 + u) / (1 + 2 * u)
+  a <- at$mu * at$phi
+  b <- (1 - at$mu) * at$phi
+  mean_at <- stats::pbeta(hi, a, b, lower.tail = FALSE) +
+    (1 + 2 * u) *
+      at$mu *
+      (stats::pbeta(hi, a + 1, b) - stats::pbeta(lo, a + 1, b)) -
+    u * (stats::pbeta(hi, a, b) - stats::pbeta(lo, a, b))
+  stats::setNames(
+    drop(matrix(mean_at, nrow(at)) %*% quad[, 2L]),
+    rownames(at)
+  )
+}
+
+# The scores of an extended-support fit, in the order of
+# vcov(fit, phi = TRUE), weights counted: sandwich::estfun() has none ("not
+# yet implemented", betareg 3.2-6). The log-density of each row is
+# differentiated in logit(mu), log(phi) and log(nu), which have neither bound
+# nor unit. The links and the designs carry the result to the coefficients.
+.betareg_estfun <- function(fit) {
+  y <- fit[["y"]] %||% stats::model.response(stats::model.frame(fit))
+  w <- fit$weights %||% rep(1, length(y))
+  component <- function(part) {
+    x <- stats::model.matrix(fit, model = part)
+    link <- .betareg_part(fit, "link", part)
+    eta <- drop(x %*% .betareg_part(fit, "coefficients", part)) +
+      (.betareg_part(fit, "offset", part) %||% 0)
+    list(x = x, value = link$linkinv(eta), slope = link$mu.eta(eta))
+  }
+  mu <- component("mean")
+  phi <- component("precision")
+  loglik <- function(m = 0, p = 0, n = 0) {
+    at <- list(
+      y,
+      mu = stats::plogis(stats::qlogis(mu$value) + m),
+      phi = phi$value * exp(p),
+      nu = fit$nu * exp(n),
+      log = TRUE
+    )
+    if (fit$dist == "xbetax") {
+      do.call(betareg::dxbetax, c(at, list(quad = fit$control$quad)))
+    } else {
+      do.call(betareg::dxbeta, at)
+    }
+  }
+  h <- 1e-3
+  slope <- function(f) (8 * (f(h) - f(-h)) - f(2 * h) + f(-2 * h)) / (12 * h)
+  by_mean <- mu$slope / (mu$value * (1 - mu$value))
+  u <- w *
+    cbind(
+      slope(function(t) loglik(m = t)) * by_mean * mu$x,
+      slope(function(t) loglik(p = t)) * phi$slope / phi$value * phi$x,
+      if (!is.null(.betareg_part(fit, "coefficients", "nu"))) {
+        slope(function(t) loglik(n = t))
+      }
+    )
+  colnames(u) <- rownames(stats::vcov(fit, phi = TRUE))
+  u
+}
+
+
 # TRUE when the precision is one number: no covariate and no offset in the
 # precision part of the formula.
 .betareg_constant_precision <- function(fit) {
-  tt <- fit$terms$precision
+  tt <- .betareg_part(fit, "terms", "precision")
   is.null(tt) || length(all.vars(stats::delete.response(tt))) == 0L
 }
 
@@ -695,11 +875,11 @@ as_regression_frame.betareg <- function(
 # link / exp_ok / gloss / coefs), which the orchestrator promotes to a
 # labeled `Precision` block of rows. NULL for a constant precision (`y ~ x`
 # or `y ~ x | 1`): its single phi stays the `phi` fit-statistic token.
-# Wald inference straight from summary(fit)$coefficients$precision; under
+# Wald inference straight from the precision table of summary(fit); under
 # CR0 or CR1 the SEs come from the "(phi)_" rows of the same whole-model
-# sandwich::vcovCL matrix as the mean rows. Never exponentiated: the
-# block is on the scale of the precision link (log by default), the rule
-# of the glmmTMB Dispersion block.
+# matrix as the mean rows. Never exponentiated: the block is on the scale of
+# the precision link (log by default), the rule of the glmmTMB Dispersion
+# block.
 .betareg_precision_block <- function(
   fit,
   ci_level,
@@ -709,7 +889,7 @@ as_regression_frame.betareg <- function(
   if (.betareg_constant_precision(fit)) {
     return(NULL)
   }
-  smp <- summary(fit)$coefficients$precision
+  smp <- .betareg_part(fit, "summary", "precision")
   if (is.null(smp) || nrow(smp) == 0L) {
     return(NULL) # nocov
   }
@@ -728,15 +908,15 @@ as_regression_frame.betareg <- function(
   z <- stats::qnorm(0.5 + ci_level / 2)
 
   xlev <- .reg_component_xlev(
-    fit$levels$precision,
+    .betareg_part(fit, "levels", "precision"),
     nm,
-    stats::delete.response(fit$terms$precision),
+    stats::delete.response(.betareg_part(fit, "terms", "precision")),
     attr(fit$terms$full, "dataClasses")
   )
   rows <- .reg_component_table(
     nm,
     xlev,
-    fit$contrasts$precision,
+    .betareg_part(fit, "contrasts", "precision"),
     fit$model,
     estimate = est,
     std_error = se,
@@ -746,7 +926,7 @@ as_regression_frame.betareg <- function(
     ci_upper = est + z * se
   )
 
-  link <- fit$link$precision$name %||% "log"
+  link <- .betareg_part(fit, "link", "precision")$name %||% "log"
   list(
     label = .REG_BLOCK_PREC,
     link = link,
@@ -782,11 +962,10 @@ as_regression_frame.betareg <- function(
 
 
 # Build the coefs tibble for betareg. The mean-component coefs come from
-# summary(fit)$coefficients$mean (matrix with Estimate / Std. Error /
+# the mean table of summary(fit) (matrix with Estimate / Std. Error /
 # z value / Pr(>|z|)). The precision (phi) parameter is stashed in extras.
 .betareg_coefs <- function(fit, ci_level) {
-  sm <- summary(fit)
-  smm <- sm$coefficients$mean
+  smm <- .betareg_part(fit, "summary", "mean")
   if (is.null(smm) || nrow(smm) == 0L) {
     return(.empty_coefs_frame()) # nocov
   }
@@ -884,20 +1063,25 @@ as_regression_frame.betareg <- function(
 }
 
 
-# The title of a beta regression names its mean link when it is not the
-# default logit, as a glm or a GAM title names a probit link ("Probit
-# regression", "Probit GAM"). "Log-link" spells out the log link, which a
-# bare "Log beta regression" would read as a log-transformed response.
-.betareg_title_prefix <- function(link) {
+# The title of a beta regression, of an extended-support one when `extended`,
+# names its mean link when it is not the default logit, as a glm or a GAM
+# title names a probit link ("Probit regression", "Probit GAM"). "Log-link"
+# spells out the log link, which a bare "Log beta regression" would read as a
+# log-transformed response.
+.betareg_title_prefix <- function(link, extended = FALSE) {
+  name <- if (extended) {
+    "extended-support beta regression"
+  } else {
+    "beta regression"
+  }
   switch(
     link,
-    logit = "Beta regression",
-    probit = "Probit beta regression",
-    cloglog = "Complementary log-log beta regression",
-    loglog = "Log-log beta regression",
-    cauchit = "Cauchit beta regression",
-    log = "Log-link beta regression",
-    "Beta regression"
+    probit = paste("Probit", name),
+    cloglog = paste("Complementary log-log", name),
+    loglog = paste("Log-log", name),
+    cauchit = paste("Cauchit", name),
+    log = paste("Log-link", name),
+    capitalize_first(name)
   )
 }
 
@@ -913,8 +1097,12 @@ as_regression_frame.betareg <- function(
   dv <- .fit_dv(fit)
   dv_label <- .extract_dv_label(fit, dv)
 
-  link_name <- fit$link$mean$name %||% "logit"
-  fam <- list(family = "beta", link = link_name)
+  link_name <- .betareg_part(fit, "link", "mean")$name %||% "logit"
+  extended <- .betareg_is_extended(fit)
+  fam <- list(
+    family = if (extended) .BETAREG_EXTENDED else "beta",
+    link = link_name
+  )
 
   if (is.null(ci_method)) {
     ci_method <- "wald"
@@ -926,12 +1114,8 @@ as_regression_frame.betareg <- function(
   # precision_coefs carries the full breakdown. Keep precision_phi a
   # true scalar (NA when precision varies) to match its documented
   # contract.
-  sm <- summary(fit)
-  precision_coefs <- if (!is.null(sm$coefficients$precision)) {
-    sm$coefficients$precision[, "Estimate", drop = TRUE]
-  } else {
-    NULL
-  }
+  smp <- .betareg_part(fit, "summary", "precision")
+  precision_coefs <- if (!is.null(smp)) smp[, "Estimate", drop = TRUE]
   precision_phi <- if (
     .betareg_constant_precision(fit) && length(precision_coefs) == 1L
   ) {
@@ -941,7 +1125,7 @@ as_regression_frame.betareg <- function(
     # whatever link.phi the user set. Back-transform with the fit's
     # own inverse link -- exact, since the constant-phi ML estimate
     # is invariant under reparameterization.
-    inv <- fit$link$precision$linkinv
+    inv <- .betareg_part(fit, "link", "precision")$linkinv
     if (is.function(inv)) {
       as.numeric(inv(as.numeric(precision_coefs)))
     } else {
@@ -950,6 +1134,10 @@ as_regression_frame.betareg <- function(
   } else {
     NA_real_
   }
+
+  # The exceedance of an extended-support fit: a row when betareg estimated
+  # it, a sentence of the note when the call gave it.
+  nu_estimated <- !is.null(.betareg_part(fit, "coefficients", "nu"))
 
   # Case weights (`weights =`), read as a glm's are: betareg stores them
   # on fit$weights, all 1 when unset.
@@ -973,11 +1161,12 @@ as_regression_frame.betareg <- function(
     sigma = NA_real_,
     nobs = as.integer(stats::nobs(fit)),
     # Opt-in token: Ferrari & Cribari-Neto's pseudo-R^2, NA when betareg
-    # gives none (an extended-support xbetax fit).
+    # gives none (an extended-support fit).
     pseudo_r2_ferrari = as.numeric(fit$pseudo.r.squared %||% NA_real_),
     # A default row at constant precision; the validator refuses "phi" for
     # variable-precision fits, so a rendered phi is always the scalar.
-    phi = precision_phi
+    phi = precision_phi,
+    nu = if (nu_estimated) as.numeric(fit$nu) else NA_real_
   )
 
   supports <- list(
@@ -995,11 +1184,12 @@ as_regression_frame.betareg <- function(
     has_singular = FALSE,
     singular_terms = character(0),
     weighted_n = .weighted_n_or_na(wts),
-    title_prefix = .betareg_title_prefix(link_name),
+    title_prefix = .betareg_title_prefix(link_name, extended),
     exp_applied = FALSE,
     exp_header = NA_character_,
     precision_phi = precision_phi,
-    precision_coefs = precision_coefs
+    precision_coefs = precision_coefs,
+    nu_given = if (extended && !nu_estimated) as.numeric(fit$nu)
   )
 
   list(

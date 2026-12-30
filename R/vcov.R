@@ -1738,12 +1738,12 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
 #     which needs the fit's x = TRUE, y = TRUE.
 #   * survreg, tobit: CR0 and CR1 from survival's scores. gam / bam, betareg,
 #     mlogit, multinom and the pscl fits: CR0 and CR1 by sandwich::vcovCL().
-#     polr, clm and mblogit: CR0 and CR1 from scores formed here. These three
-#     and multinom have HC0 from the same scores. No other HC*: no hat values
-#     (pscl, multinom), or a meat vcovHC() mis-scales (mlogit: nobs() counts
-#     the long-format rows, deflating SEs by ~sqrt(J)). A clm whose link has
-#     an estimated parameter, and a negative-binomial pscl fit, have no
-#     complete estimating functions.
+#     polr, clm, mblogit and a betareg of extended support: CR0 and CR1 from
+#     scores formed here. The first three and multinom have HC0 from the same
+#     scores. No other HC*: no hat values (pscl, multinom), or a meat vcovHC()
+#     mis-scales (mlogit: nobs() counts the long-format rows, deflating SEs by
+#     ~sqrt(J)). A clm whose link has an estimated parameter, and a
+#     negative-binomial pscl fit, have no complete estimating functions.
 #   * svyglm, svyolr, svycoxph: the design-based variance is the robust
 #     one, and clustering belongs in svydesign(ids = ). clubSandwich has no
 #     vcovCR.svyglm, and vcovCR.glm would ignore the design.
@@ -2421,6 +2421,7 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
 #     for multinom); D M D on the rows of positive weight, the clusters
 #     counted there, equals the matrix of the fit without those rows (1e-14);
 #   * an mblogit, whose scores are .mblogit_estfun();
+#   * a betareg of extended support, whose scores are .betareg_estfun();
 #   * a survreg or a tobit (.survreg_cluster_vcov()).
 # NULL for any other fit, which takes vcovCL().
 .weighted_cluster_vcov <- function(fit, cluster, type) {
@@ -2430,7 +2431,7 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
   zw <- .zero_weight_rows(fit)
   if (is.null(zw)) {
     dmd <- c("polr", "clm", "multinom", "mblogit", "zeroinfl", "hurdle")
-    if (!inherits(fit, dmd)) {
+    if (!inherits(fit, dmd) && !.betareg_is_extended(fit)) {
       return(NULL)
     }
     keep <- rep.int(TRUE, length(cluster))
@@ -2457,6 +2458,8 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
     .cumulative_estfun(fit)
   } else if (inherits(fit, "mblogit")) {
     .mblogit_estfun(fit)
+  } else if (.betareg_is_extended(fit)) {
+    .betareg_estfun(fit)
   } else {
     sandwich::estfun(fit)
   }
@@ -2492,9 +2495,14 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
 }
 
 # D M D, M the cross-product of `u`: the scores for HC0, their sums by
-# cluster for CR0.
+# cluster for CR0. The scores of an extended-support betareg are those of all
+# its parameters, which `phi = FALSE` leaves out of vcov().
 .dmd_vcov <- function(fit, u) {
-  d <- .fit_vcov(fit)
+  d <- if (.betareg_is_extended(fit)) {
+    stats::vcov(fit, phi = TRUE)
+  } else {
+    .fit_vcov(fit)
+  }
   if (all(is.na(d))) {
     stop("The information matrix of the model is singular.")
   }

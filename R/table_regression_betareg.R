@@ -4,7 +4,9 @@
 #' [table_regression()] reads the beta regressions of
 #' `betareg::betareg()`, for an outcome between 0 and 1. The coefficients of
 #' the mean fill the rows, on the scale of the mean link. A model of the
-#' precision (`y ~ x | z`) follows them as a `Precision` block.
+#' precision (`y ~ x | z`) follows them as a `Precision` block. For an
+#' outcome that takes the value 0 or 1, `betareg()` fits an extended-support
+#' beta regression, whose coefficients are those of a latent variable.
 #'
 #' @section Usage:
 #' `r spicy:::.render_family_usage("Beta regression")`
@@ -22,7 +24,9 @@
 #'   \item{`df`}{`r spicy:::.render_family_arg("Beta regression", "df")`}
 #'   \item{`standardized`}{`r spicy:::.render_family_arg("Beta regression", "standardized")`}
 #'   \item{`exponentiate`}{`r spicy:::.render_family_arg("Beta regression", "exponentiate")`
-#'     OR is that of the logit mean link; the log link gives exp(B). The
+#'     OR is that of the logit mean link; the log link gives exp(B). Both
+#'     links give exp(B) for an extended support: the odds of the location of
+#'     the latent variable are not those of the outcome. The
 #'     `Precision` block stays on the scale of its link. The probit and
 #'     cloglog links are refused: their exponential is no ratio for a beta
 #'     model.}
@@ -46,14 +50,35 @@
 #' @section What the table shows:
 #' **Coefficient rows.** One row per coefficient of the mean.
 #'
+#' **An outcome that takes the value 0 or 1.** `betareg()` fits an
+#' extended-support beta regression (`dist = "xbetax"`; Kosmidis & Zeileis
+#' 2026). A latent variable has a beta distribution on the interval from `-u`
+#' to `1 + u`, and the outcome is this variable censored at 0 and 1. The
+#' coefficients of the mean act on the location \eqn{\mu}{mu} of the latent
+#' variable, and the note says so. With a constant precision, their signs
+#' give the direction of an effect on the outcome. The AME give its size.
+#'
+#' **Exceedance.** The length `u` has an exponential distribution, whose mean
+#' \eqn{\nu}{nu} is estimated: it is the `nu` row of the fit statistics. The
+#' latent variable has the expectation \eqn{(1 + 2\nu)\mu - \nu}{(1 + 2 nu) mu
+#' - nu}, and the model is a beta regression at \eqn{\nu = 0}{nu = 0}. With
+#' `dist = "xbeta"`, `u` is \eqn{\nu}{nu} itself, and the model nears a normal
+#' regression censored at 0 and 1 as \eqn{\nu}{nu} grows. A \eqn{\nu}{nu}
+#' fixed in the call is not an estimate: it has no row, and the note gives its
+#' value.
+#'
 #' **Precision.** A constant precision is the `phi` row of the fit
 #' statistics. The coefficients of a precision model are the rows of a
 #' `Precision` block, on the scale of its link (log by default), and the
 #' note names the scale. An offset alone, `y ~ x | offset(z)`, is a
 #' precision model too: its intercept is the precision for an offset of 0.
+#' The precision of an extended-support fit is that of the latent variable.
 #'
 #' **AME.** On the scale of the outcome: a change in the expected
-#' proportion.
+#' proportion. For an extended support, the expected proportion counts the
+#' values of 0 and 1, and depends on the precision and on \eqn{\nu}{nu} too.
+#' A predictor of the precision alone has an AME as well, and the standard
+#' errors count the uncertainty of all the parameters.
 #'
 #' @section Standard errors, degrees of freedom and intervals:
 #' `r spicy:::.sec_anchor("Standard errors, degrees of freedom and intervals")`
@@ -61,13 +86,16 @@
 #' [sandwich::vcovCL()], and `"CR1"` scales it by
 #' \eqn{G/(G-1)}{G/(G-1)}, `G` the number of clusters. Under both, a
 #' nested hierarchy is tested by the Wald chi-square of the added
-#' coefficients on the robust matrix.
+#' coefficients on the robust matrix. `betareg` gives no scores for an
+#' extended support: spicy differentiates the log-density of each row
+#' numerically, and forms the same sandwich.
 #'
 #' @section Fit statistics:
 #' `r spicy:::.sec_anchor("Fit statistics")`
 #' By default the table shows
 #' `r spicy:::.render_fit_stats_default("betareg")`, with `"phi"` after `n`
-#' when the precision is constant. `"pseudo_r2_ferrari"`, the
+#' when the precision is constant and `"nu"` when the exceedance is
+#' estimated. `"pseudo_r2_ferrari"`, the
 #' pseudo-R-squared `summary()` reports (Ferrari & Cribari-Neto 2004), is
 #' given on request. See [table_regression_tokens].
 #'
@@ -77,6 +105,8 @@
 #'     rather than mapped to them.
 #'   \item `df = "residual"`, `"partial_f"`, `"partial_chi2"` and
 #'     `standardized`.
+#'   \item `"pseudo_r2_ferrari"` for an extended support: the link sends an
+#'     outcome of 0 or 1 to infinity, and `betareg` gives none.
 #' }
 #'
 #' @seealso [table_regression()] for the arguments shared by all classes;
@@ -90,6 +120,10 @@
 #' Ferrari, S. & Cribari-Neto, F. (2004). Beta regression for modelling
 #' rates and proportions. *Journal of Applied Statistics*, 31(7),
 #' 799-815. \doi{10.1080/0266476042000214501}
+#'
+#' Kosmidis, I. & Zeileis, A. (2026). Extended-support beta regression for
+#' \[0, 1\] responses. *Journal of the Royal Statistical Society Series C:
+#' Applied Statistics*, 75(1), 139-157. \doi{10.1093/jrsssc/qlaf039}
 #'
 #' @name table_regression_betareg
 NULL

@@ -111,6 +111,7 @@ test_that("glance – zero-row fit-stats attr → empty broom-shaped tibble", {
       "alpha",
       "delta",
       "phi",
+      "nu",
       "scale",
       "max.cluster.size",
       "n.outliers",

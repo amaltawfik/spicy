@@ -138,6 +138,63 @@ ame_survreg_oracle <- function(
   ame_oracle(prep, pf, stats::setNames(beta, nm), V, d, vars, w)
 }
 
+# The law of each row of `d` in an extended-support beta regression of
+# betareg, at the parameters `b`, in the order of vcov(fit, phi = TRUE): mu,
+# phi and nu.
+xbeta_law <- function(fit, b, d) {
+  n_mu <- length(fit$coefficients$mu)
+  n_phi <- length(fit$coefficients$phi)
+  value <- function(part, b) {
+    tt <- stats::delete.response(fit$terms[[part]])
+    mf <- stats::model.frame(tt, d, xlev = fit$levels[[part]])
+    eta <- drop(stats::model.matrix(tt, mf) %*% b)
+    fit$link[[part]]$linkinv(eta + (stats::model.offset(mf) %||% 0))
+  }
+  list(
+    mu = value("mu", b[seq_len(n_mu)]),
+    phi = value("phi", b[n_mu + seq_len(n_phi)]),
+    nu = if (length(b) > n_mu + n_phi) exp(b[[length(b)]]) else fit$nu
+  )
+}
+
+# The AME of such a fit on the mean of its outcome (Kosmidis & Zeileis 2026,
+# eq. 7 and 8): P(Y = 1) and the integral of y times its density between 0 and
+# 1, on Gauss-Legendre points. When nu is estimated, the mean of both over the
+# exceedance, on the points of the quadrature of the fit.
+ame_xbeta_oracle <- function(
+  fit,
+  d,
+  vars,
+  V = stats::vcov(fit, phi = TRUE),
+  w = NULL
+) {
+  points <- statmod::gauss.quad(60, "legendre")
+  reach <- if (fit$dist == "xbetax") {
+    statmod::gauss.quad(fit$control$quad, "laguerre")
+  } else {
+    list(nodes = 1, weights = 1)
+  }
+  pf <- function(b, D) {
+    law <- xbeta_law(fit, b, D)
+    p <- law$mu * law$phi
+    q <- (1 - law$mu) * law$phi
+    y <- rep((points$nodes + 1) / 2, each = nrow(D))
+    at <- function(u) {
+      s <- 1 + 2 * u
+      f <- stats::dbeta((y + u) / s, p, q) / s
+      drop(matrix(y * f, nrow(D)) %*% points$weights) /
+        2 +
+        stats::pbeta((1 + u) / s, p, q, lower.tail = FALSE)
+    }
+    drop(vapply(reach$nodes * law$nu, at, p) %*% reach$weights)
+  }
+  beta <- stats::setNames(
+    unlist(fit$coefficients),
+    rownames(stats::vcov(fit, phi = TRUE))
+  )
+  ame_oracle(identity, pf, beta, V, d, vars, w)
+}
+
 # spicy's AME rows, keyed as ame_oracle() keys them. marginaleffects'
 # default Jacobian is a forward difference whose rounding error reaches
 # 1e-4 of an SE in a nonlinear model: Richardson's (numDeriv) brings it

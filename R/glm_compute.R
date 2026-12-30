@@ -219,11 +219,12 @@ spicy_glm_exp_header <- function(family_name, link_name) {
     ),
     "cloglog" = sprintf(
       paste0(
-        "Under a %s model the cloglog coefficient is not a log hazard ",
+        "Under %s %s model the cloglog coefficient is not a log hazard ",
         "ratio (the grouped-time proportional-hazards reading exists ",
         "only for binomial and cumulative families); its exponential ",
         "has no interpretation."
       ),
+      if (grepl("^[aeiou]", family_name)) "an" else "a",
       family_name
     ),
     "loglog" = paste0(

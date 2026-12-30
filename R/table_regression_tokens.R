@@ -429,6 +429,12 @@
 #'     coefficients are a block of rows instead (`show_components`): `Precision`
 #'     for a betareg `y ~ x | z` and a `beta_family()` `dispformula`,
 #'     `Dispersion` for the other `glmmTMB` families.
+#'   \item Exceedance: `"nu"`, the \eqn{\nu}{nu} of an extended-support beta
+#'     regression (`betareg::betareg` on an outcome that takes the value 0 or
+#'     1; Kosmidis & Zeileis 2026), the mean length by which its latent
+#'     variable extends beyond 0 and beyond 1. It is a row of the default
+#'     table when the model estimates it. A \eqn{\nu}{nu} fixed in the call
+#'     has no row. See [table_regression_betareg].
 #'   \item GEE (`geepack::geeglm` only): `"qic"` and `"qicu"`, the
 #'     quasi-likelihood information criteria (Pan 2001; QIC for
 #'     working-correlation choice, QICu for covariate choice) via
@@ -538,7 +544,8 @@
 #' structure, Stata `xtgee`-header style). A model that estimates a
 #' dispersion or precision parameter adds its row after the counts:
 #' `"theta"` for an NB2 fit, `"delta"` for an NB1 fit, `"phi"` for a beta
-#' fit with a constant precision, and `"sigma"` for a Gaussian
+#' fit with a constant precision, `"nu"` for an extended-support beta fit
+#' that estimates it, and `"sigma"` for a Gaussian
 #' `AER::tobit` and for the `tobit()` family of `VGAM::vglm`. The row leaves the default as soon as a model of the table
 #' refuses it, as a `glmmTMB` fit with a `dispformula` beside a
 #' `glm.nb()`. Named in `show_fit_stats`, the token is refused for that
@@ -591,6 +598,10 @@
 #' Gelman, A., Goodrich, B., Gabry, J. & Vehtari, A. (2019). R-squared
 #' for Bayesian regression models. *The American Statistician*, 73(3),
 #' 307-309.
+#'
+#' Kosmidis, I. & Zeileis, A. (2026). Extended-support beta regression for
+#' \[0, 1\] responses. *Journal of the Royal Statistical Society Series C:
+#' Applied Statistics*, 75(1), 139-157. \doi{10.1093/jrsssc/qlaf039}
 #'
 #' Long, J.S. & Freese, J. (2014). *Regression models for categorical
 #' dependent variables using Stata* (3rd ed.). Stata Press.

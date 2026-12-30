@@ -309,7 +309,7 @@
       "betareg",
       "betareg::betareg()",
       "yes",
-      "OR (mean link)",
+      "OR (mean link); exp(B) for an extended support",
       paste0(.REG_BLOCK_PREC, " (y ~ x | z)")
     ),
     c(
@@ -1483,7 +1483,9 @@
     "pseudo_r2_mcfadden (binomial, Poisson, negative binomial),",
     "r2_deviance (Gaussian, Gamma, Tweedie), aic (not quasi)"
   ),
-  betareg = "nobs, phi (constant precision), aic",
+  betareg = paste(
+    "nobs, phi (constant precision), nu (extended support, estimated), aic"
+  ),
   selection = "nobs, aic",
   ols = "nobs, r2",
   lrm = paste(
@@ -1641,7 +1643,10 @@
     "alpha (nb()), phi (betar()), sigma (glm family or tw()), aic, aicc,",
     "bic, deviance, log_lik"
   ),
-  betareg = "nobs, pseudo_r2_ferrari, phi, aic, aicc, bic, log_lik",
+  betareg = paste(
+    "nobs, pseudo_r2_ferrari (no extended support), phi,",
+    "nu (extended support, estimated), aic, aicc, bic, log_lik"
+  ),
   selection = "nobs, aic, aicc, bic, log_lik",
   ols = "nobs, r2, sigma, aic, aicc, bic, deviance, log_lik",
   lrm = paste(
@@ -1786,6 +1791,10 @@
   "constant precision" = function(fit) {
     .betareg_constant_precision(fit)
   },
+  "extended support, estimated" = function(fit) {
+    !is.null(.betareg_part(fit, "coefficients", "nu"))
+  },
+  "no extended support" = function(fit) !.betareg_is_extended(fit),
   # glmmTMB: the dispersion parameters and the scale, as
   # .glmmTMB_dispersion_stats() gives them, and the rows the frame takes
   # from the fit.
@@ -1870,7 +1879,7 @@
 
 # The dispersion and precision tokens of the default `show_fit_stats`:
 # those the column `fit_stats_default` offers for one model of the table
-# at least (an estimated theta, delta or phi; the sigma of a Gaussian
+# at least (an estimated theta, delta, phi or nu; the sigma of a Gaussian
 # tobit). A token the validation refuses for this table, because a model
 # of its family has dispersion covariates, stays out: a default table
 # does not error.
@@ -1893,7 +1902,7 @@
           "spicy_invalid_input"
         )
     },
-    c("theta", "delta", "phi", "sigma")
+    c("theta", "delta", "phi", "nu", "sigma")
   )
 }
 

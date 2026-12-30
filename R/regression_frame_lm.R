@@ -521,6 +521,7 @@ as_regression_frame.glm <- function(fit, ...) {
     alpha = .scalar_or_na(fs[["alpha"]]),
     delta = .scalar_or_na(fs[["delta"]]),
     phi = .scalar_or_na(fs[["phi"]]),
+    nu = .scalar_or_na(fs[["nu"]]),
     r2_bayes = .scalar_or_na(fs[["r2_bayes"]]),
     elpd_loo = .scalar_or_na(fs[["elpd_loo"]]),
     looic = .scalar_or_na(fs[["looic"]]),

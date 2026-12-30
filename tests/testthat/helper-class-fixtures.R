@@ -568,6 +568,15 @@ if (isNamespaceLoaded("formula.tools")) {
     function(d) betareg::betareg(prop ~ x, data = d),
     "betareg"
   ),
+  # A response with 0 and 1: the extended support, its nu estimated.
+  betareg_extended = .cf(
+    "betareg",
+    function(d) {
+      d$prop <- pmin(pmax(2 * d$prop - 0.5, 0), 1)
+      betareg::betareg(prop ~ x, data = d, quad = 5)
+    },
+    c(betareg = "3.2-0", "numDeriv", "statmod")
+  ),
   vglm = .cf(
     "vglm",
     function(d) VGAM::vglm(y ~ x + g, VGAM::uninormal, d),

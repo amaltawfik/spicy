@@ -407,14 +407,14 @@ test_that(".glmmTMB_component_block returns NULL when the component table cannot
 # R/regression_frame_mlogit_betareg.R
 # ===========================================================================
 
-# ---- 14. betareg: no precision component -> phi is NA -------------------
+# ---- 14. betareg: the components of an extended-support fit --------------
 
-test_that(".betareg_info reports phi = NA when summary() has no precision component", {
-  skip_if_not_installed("betareg")
-  # betareg >= 3.2 keeps the extended-support fits (dist = "xbetax") on the
-  # internal mu / phi names, so summary()$coefficients$precision is absent.
-  # precision_coefs is then NULL and phi must stay a true NA scalar.
+test_that(".betareg_info reads the precision of an extended-support fit", {
+  skip_if_not_installed("betareg", "3.2-0")
+  # betareg >= 3.2 names the components of these fits mu, phi and nu:
+  # summary()$coefficients$precision is absent.
   skip_if_not_installed("numDeriv")
+  skip_if_not_installed("statmod")
   set.seed(9714)
   n <- 60L
   x <- stats::runif(n, -1, 1)
@@ -437,8 +437,9 @@ test_that(".betareg_info reports phi = NA when summary() has no precision compon
     ci_method = NULL,
     model_id = "M1"
   )
-  expect_identical(info$fit_stats$phi, NA_real_)
-  expect_identical(info$family$family, "beta")
+  expect_equal(info$fit_stats$phi, unname(fit$coefficients$phi))
+  expect_equal(info$fit_stats$nu, fit$nu)
+  expect_identical(info$family$family, "extended-support beta")
 })
 
 

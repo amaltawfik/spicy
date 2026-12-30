@@ -408,6 +408,7 @@ test_that("tidy/glance column sets are frozen (stabilizing contract)", {
       "alpha",
       "delta",
       "phi",
+      "nu",
       "scale",
       "max.cluster.size",
       "n.outliers",
@@ -568,6 +569,7 @@ test_that("glance – exact documented column vector on a fitted model", {
       "alpha",
       "delta",
       "phi",
+      "nu",
       "scale",
       "max.cluster.size",
       "n.outliers",
@@ -832,7 +834,7 @@ test_that("glance – every statistic a row can show, under broom's names", {
   # Columns after those of 0.14.1, in a fixed order.
   g0 <- broom::glance(table_regression(lm(mpg ~ wt, data = mt)))
   expect_identical(
-    names(g0)[19:46],
+    names(g0)[19:47],
     c(
       "nevent",
       "r.squared.robust",
@@ -853,6 +855,7 @@ test_that("glance – every statistic a row can show, under broom's names", {
       "alpha",
       "delta",
       "phi",
+      "nu",
       "scale",
       "max.cluster.size",
       "n.outliers",

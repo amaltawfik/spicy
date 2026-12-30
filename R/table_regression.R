@@ -3154,7 +3154,7 @@ table_regression <- function(
     }
     show_fit_stats <- unique(show_fit_stats)
     # The dispersion or precision parameter a model estimates (theta,
-    # delta, phi, the sigma of a Gaussian tobit): a default row right
+    # delta, phi, nu, the sigma of a Gaussian tobit): a default row right
     # after the counts, before the measures of fit
     # (.default_dispersion_tokens()).
     disp_tokens <- .default_dispersion_tokens(models, show_columns)

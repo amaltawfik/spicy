@@ -122,7 +122,7 @@
     } else if (inherits(fit, "betareg")) {
       list(
         disp = list(
-          tt = fit$terms$precision,
+          tt = .betareg_part(fit, "terms", "precision"),
           cf = names(stats::coef(fit, model = "precision")),
           block = .REG_BLOCK_PREC
         )

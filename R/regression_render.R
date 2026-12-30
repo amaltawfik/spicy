@@ -4168,6 +4168,7 @@ fit_stat_label <- function(token, fit_stats = NULL, decimal_mark = ".") {
       spicy_str("label_r2_overall")
     ),
     phi = spicy_str("fitstat_phi"),
+    nu = spicy_str("fitstat_nu"),
     qic = spicy_str("fitstat_qic"),
     qicu = spicy_str("fitstat_qicu"),
     scale = spicy_str("fitstat_scale"),
@@ -4315,6 +4316,7 @@ format_fit_stat_value <- function(
     between_r2 = fit_digits,
     overall_r2 = fit_digits,
     phi = fit_digits,
+    nu = fit_digits,
     scale = fit_digits,
     max_cluster_size = 0L, # nocov -- a count, returned above
     r2_bayes = fit_digits,

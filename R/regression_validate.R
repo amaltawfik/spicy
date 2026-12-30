@@ -136,6 +136,10 @@
     # mu(1-mu)/(1+phi)), and of the beta part of glmmTMB's betabinomial
     # and ordbeta.
     "phi",
+    # Exceedance nu of an extended-support beta regression (betareg
+    # `dist = "xbetax"` only; Kosmidis & Zeileis 2026): the mean of the
+    # exponential law of the reach of its latent variable beyond 0 and 1.
+    "nu",
     # GEE (geepack::geeglm) only: quasi-likelihood information
     # criteria (Pan 2001), the estimated scale (dispersion)
     # parameter, and the largest cluster in the estimation sample.
@@ -4100,6 +4104,29 @@ validate_class_appropriate_tokens <- function(
     }
   }
 
+  if ("nu" %in% show_fit_stats && !.reg_any_offers(models, "nu")) {
+    spicy_abort(
+      c(
+        paste0(
+          "Token `\"nu\"` in `show_fit_stats` is defined only for ",
+          "extended-support beta regressions (`betareg::betareg()` on a ",
+          "response that contains 0 or 1), and no model in the table ",
+          "estimates it."
+        ),
+        "i" = paste0(
+          "nu is the exceedance: how far the latent variable extends beyond ",
+          "0 and 1 (Kosmidis & Zeileis 2026)."
+        ),
+        "i" = paste0(
+          "A nu fixed in the call (`nu =`) is not an estimate and has no ",
+          "row: the note gives its value."
+        )
+      ),
+      class = "spicy_invalid_input",
+      call = call
+    )
+  }
+
   # Absorbed-fixed-effects disclosure tokens. Deliberately an ANY-gate
   # (like the dispersion tokens above; n_groups is ungated): the Fixed
   # effects block is a cross-model design disclosure, so a mixed lm +
@@ -4550,7 +4577,8 @@ validate_class_appropriate_tokens <- function(
     }
   }
 
-  # The pseudo-R^2 of a beta regression, which betareg alone computes.
+  # The pseudo-R^2 of a beta regression, which betareg alone computes, on a
+  # response strictly between 0 and 1.
   # ANY-gate: the other columns of a mixed set take an empty cell. The
   # registry says which models carry it (.reg_offers()).
   if (
@@ -4558,17 +4586,33 @@ validate_class_appropriate_tokens <- function(
       show_fit_stats &&
       !.reg_any_offers(eff_models, "pseudo_r2_ferrari")
   ) {
+    extended <- any(vapply(eff_models, .betareg_is_extended, logical(1)))
     spicy_abort(
       c(
-        paste0(
-          "Token `\"pseudo_r2_ferrari\"` in `show_fit_stats` is defined only ",
-          "for beta regressions fitted with `betareg::betareg()`."
-        ),
+        if (extended) {
+          paste0(
+            "Token `\"pseudo_r2_ferrari\"` in `show_fit_stats` is not ",
+            "defined for an extended-support beta regression."
+          )
+        } else {
+          paste0(
+            "Token `\"pseudo_r2_ferrari\"` in `show_fit_stats` is defined ",
+            "only for beta regressions fitted with `betareg::betareg()`."
+          )
+        },
         "i" = paste0(
           "It is the squared correlation between the linear predictor ",
           "and the link-transformed response (Ferrari & Cribari-Neto ",
           "2004), which `summary()` of a betareg fit reports."
-        )
+        ),
+        if (extended) {
+          c(
+            "i" = paste0(
+              "betareg gives none for this model: the link sends a response ",
+              "of 0 or 1 to infinity."
+            )
+          )
+        }
       ),
       class = "spicy_invalid_input",
       call = call

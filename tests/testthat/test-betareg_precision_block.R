@@ -67,8 +67,12 @@ test_that("a mean link other than logit is named in the title", {
   )
   expect_identical(title_of(fit_link("cauchit")), "Cauchit beta regression")
 
+  # Those of an extended-support fit too (test-betareg_extended_support.R).
   links <- c("logit", "probit", "cloglog", "loglog", "cauchit", "log")
-  prefixes <- vapply(links, spicy:::.betareg_title_prefix, character(1))
+  prefixes <- c(
+    vapply(links, spicy:::.betareg_title_prefix, character(1)),
+    vapply(links, spicy:::.betareg_title_prefix, character(1), extended = TRUE)
+  )
   expect_identical(anyDuplicated(prefixes), 0L)
   expect_true(all(prefixes %in% names(spicy:::.FR_TITLE_PREFIXES)))
 

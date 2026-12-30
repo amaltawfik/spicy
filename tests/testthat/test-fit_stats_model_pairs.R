@@ -10,6 +10,7 @@ fp_pairs <- list(
   c("glm_poisson", "glm.nb"),
   c("glmmTMB_nbinom1", "glmmTMB_nbinom2"),
   c("betareg", "gam_betar"),
+  c("betareg", "betareg_extended"),
   c("coxph", "cph"),
   c("svycoxph", "svyglm_binomial"),
   c("lm", "svyglm_binomial"),
@@ -34,6 +35,7 @@ fp_tokens <- c(
   "alpha",
   "delta",
   "phi",
+  "nu",
   "pseudo_r2_tjur",
   "r2_deviance"
 )
