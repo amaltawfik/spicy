@@ -388,8 +388,8 @@
     if (!is.null(w) && !.reg_trials_weights(fit, w)) w <- NULL
   }
   trials <- is.numeric(w) && .reg_trials_weights(fit, w)
-  # The predictors read through a transform, or with far values: is the
-  # default step good for their slope, or does their comparison exist
+  # The predictors read through a transform, or whose values make the default
+  # step unsafe: is it good for their slope, or does their comparison exist
   # (.ame_step_for())? One that fails is left out of the call, and has a
   # table of its own (`parts`): its slope over another step, or rows
   # .ame_guard_step() empties.
@@ -1357,8 +1357,8 @@ build_numeric_ame_contrast <- function(
     return(.ame_contrast_row_average(d, fit))
   }
   found <- NULL
-  far <- slope && .ame_far_tenths(as.numeric(x)) > 0
-  if (far || length(.ame_irregular(fit, v)) > 0L) {
+  unsafe <- slope && .ame_unsafe_step(as.numeric(x))
+  if (unsafe || length(.ame_irregular(fit, v)) > 0L) {
     b <- .ame_lm_coefs(fit)
     known <- !is.na(b)
     found <- .ame_step_for(

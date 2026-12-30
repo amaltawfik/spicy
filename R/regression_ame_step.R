@@ -8,11 +8,13 @@
 # without a word, and a transform that bends within the step near its small
 # values (`log(x)` over several orders of magnitude, `1/x`) gives another
 # slope. A few values far from the others do the same to a predictor read
-# as it is: their range is then no measure of the others. One function
-# chooses the step for every route, .ame_step_for(): the default step when it
-# is good, the first tenth of it that is otherwise, or no AME, with its
-# reason. It is asked before marginaleffects is, so that no result rests on
-# what marginaleffects does with a missing prediction.
+# as it is: their range is then no measure of the others. Values far from 0
+# for their range (a date-time in seconds over a minute) round the step that
+# is added to them. One function chooses the step for every route,
+# .ame_step_for(): the default step when it is good, the first tenth of it
+# that is otherwise, or no AME, with its reason. It is asked before
+# marginaleffects is, so that no result rests on what marginaleffects does
+# with a missing prediction.
 
 # The calls a slope can cross with the default step: defined and smooth on
 # the whole line, and the operators of a formula. `^` and `/` depend on
@@ -58,7 +60,7 @@
 # variable nor one a term holds as classes, both compared by level. They are
 # read through another call than those above, or marginaleffects does not take
 # them for what they are (.ame_engine_01()), or `slope` rests on a step their
-# values make unsafe: a single value, or far ones (.ame_far_tenths()).
+# values make unsafe (.ame_unsafe_step()).
 # `strata()` has no coefficient, and compares no level: a number another term
 # reads is moved out of its stratum.
 .ame_step_vars <- function(fit, vars, data, slope = TRUE) {
@@ -90,7 +92,7 @@
       v %in%
         irregular ||
         .ame_engine_01(x) ||
-        slope && (.ame_one_value(x) || .ame_far_tenths(x) > 0)
+        slope && .ame_unsafe_step(x)
     },
     numbers
   )
@@ -147,19 +149,21 @@
 # AME is averaged with; `step`: the default step, when it is not that of
 # these values (.ame_default_step()).
 #
-# The steps tried are the default one and its tenths. The error of one is
-# what separates the slopes of the rows from those of the next tenth: the
-# mean of their absolute differences, weighted as the AME, over the mean
-# absolute slope. It holds the error of a centered difference, which falls
-# as the square of its step, and the rounding of the next tenth, which the
-# default step is not charged with. A step is good when every row has its
-# prediction on both sides, with an error of 1e-6 at most. The search ends
-# there, or where the rounding passes 1e-4 of the slopes, or the step the
-# smallest move a value can tell. The step of the smallest error is then
-# kept, if it is 1e-4 at most. A row without a prediction at its observed
-# value is no row of the AME. Every quantity is relative to the values of x,
-# to the predictions or to the machine precision: the decision does not
-# depend on the unit of x.
+# The steps tried are the default one and its tenths, exact for the values
+# of x (.ame_exact_step()). The error of one is what separates the slopes of
+# the rows from those of the next tenth: the mean of their absolute
+# differences, weighted as the AME, over the mean absolute slope. It holds
+# the error of a centered difference, which falls as the square of its step,
+# and the rounding of the next tenth, which the default step is not charged
+# with. A step is good when every row has its prediction on both sides, with
+# an error of 1e-6 at most. The search ends there, or after a step of 1e-4 at
+# most when the next one does worse, or where the rounding passes 1e-4 of the
+# slopes, or the step the smallest move a value can tell. The step of the
+# smallest error is then kept, if it is 1e-4 at most. A row without a
+# prediction at its observed value is no row of the AME. Every quantity is
+# relative to the values of x, to the predictions or to the machine
+# precision: the decision does not depend on the unit of x, but for the
+# power of two that may stand for a step.
 #
 # With far values in `x`, a prediction that a wide step takes from one flat
 # end to the other has the same slope of 0 at the next tenth. When it bends
@@ -167,11 +171,12 @@
 # others too (.ame_far_tenths()), where the search goes on.
 #
 # The rounding of a slope is .AME_ROUNDING units of the machine precision, on
-# the prediction and on the moved value of x, over the step. The terms of a
-# prediction may cancel out (the cube of a year) and round more: it is then
-# read in the slopes, for each tenth multiplies it by ten. A jump of the
-# prediction does the same to the slopes: no more than .AME_CANCELLED of those
-# units is read, 1e-8 of the prediction.
+# the prediction, and on x where it is too large to tell half the step, over
+# the step. The terms of a prediction may cancel out (the cube of a year, or
+# a date-time in seconds and the intercept) and round more: it is then read
+# in the slopes, for each tenth multiplies it by ten. A jump of the prediction
+# does the same to the slopes: no more is read than .AME_CANCELLED of those
+# units, 1e-8 of the prediction, or than the rounding of a multiple of x.
 #
 # The value: `step`, and `reduced` when it is not the default one; without a
 # good step, `reason`: "domain" (the prediction does not exist just beside
@@ -215,27 +220,40 @@
   near <- max(1, .ame_far_tenths(x[rows], first))
   # The smallest move each value can tell; a value of 0 tells any.
   least <- 4 * .Machine$double.eps * ifelse(x == 0, first, abs(x))
+  # The first step or its k-th tenth.
+  step_at <- function(k) {
+    if (k == 0) {
+      return(first)
+    }
+    h <- max(first / 10^k, min(least[rows]), .Machine$double.xmin)
+    .ame_exact_step(h, max(abs(x[rows])))
+  }
   # The weighted mean of |m| over the rows that have it, by category.
   average <- function(m) {
     m <- abs(m)
     m[!is.finite(m)] <- 0
     colSums(w[rows] / sum(w[rows]) * m)
   }
-  # The slopes over the k-th tenth of the first step, computed once.
+  # The slopes over that step, computed once.
   seen <- list()
   slopes <- function(k) {
     key <- as.character(k)
     if (is.null(seen[[key]])) {
-      e <- first / 10^k
+      e <- step_at(k)
       lo <- at(-e / 2, rows)
       hi <- at(e / 2, rows)
       s <- (hi - lo) / e
-      size <- average((abs(lo) + abs(hi)) / 2 + abs(s) * abs(x[rows]))
+      size <- (abs(lo) + abs(hi)) / 2
+      on_x <- abs(s) * abs(x[rows])
+      # What the values too large to tell half the step add.
+      size <- size + on_x * (.Machine$double.eps * abs(x[rows]) > e / 2)
+      units <- .AME_ROUNDING * .Machine$double.eps / e
       seen[[key]] <<- list(
         s = s,
         middle = (lo + hi) / 2,
         gone = rows[rowSums(!is.finite(s)) > 0],
-        rounding = .AME_ROUNDING * .Machine$double.eps * size / e
+        rounding = units * average(size),
+        on_x = units * average(on_x)
       )
     }
     seen[[key]]
@@ -256,9 +274,11 @@
       return(beyond(units))
     }
     # Read over three tenths, and doubled: chance may spare one of them.
-    read <- lapply(1:3, function(i) 2 * apart(j + i - 1, j + i) / 10^i)
+    read <- lapply(1:3, function(i) {
+      2 * apart(j + i - 1, j + i) * step_at(j + i) / step_at(j)
+    })
     read <- do.call(pmax, c(list(units), read))
-    beyond(pmin(read, .AME_CANCELLED * units))
+    beyond(pmin(read, pmax(.AME_CANCELLED * units, slopes(j)$on_x)))
   }
   # Is the prediction at x off the middle of those at both ends of the
   # default step, by more than 1e-3 of what separates them?
@@ -294,10 +314,14 @@
   }
   k <- kept <- 0
   best <- Inf
-  repeat {
+  # The smallest step has no other to be judged on.
+  while (step_at(k + 1) < step_at(k)) {
     if (length(slopes(k)$gone) == 0L) {
       judges <- c(k + 1, if (k == 0 && near > 1 && bends()) near)
       now <- max(vapply(judges, error, 0, k = k))
+      if (now > best && best <= 1e-4) {
+        break
+      }
       if (now < best) {
         best <- now
         kept <- k
@@ -307,27 +331,52 @@
       }
     }
     k <- max(k + 1, near)
-    if (
-      any(slopes(k)$rounding > 1e-4 * average(slopes(k)$s)) ||
-        first / 10^k < max(min(least[rows]), .Machine$double.xmin)
-    ) {
+    if (any(slopes(k)$rounding > 1e-4 * average(slopes(k)$s))) {
       break
     }
   }
   if (best > 1e-4) {
     return(refuse("unsettled"))
   }
-  list(step = first / 10^kept, reduced = kept > 0)
+  list(step = step_at(kept), reduced = kept > 0)
 }
 
-# 1e-4 times the range of the values `x`, the step of marginaleffects. With
-# a single value, 1e-4 times its size, where marginaleffects takes 1e-4
-# whatever the unit.
+# 1e-4 times the range of the values `x`, the step of marginaleffects, exact
+# for them (.ame_exact_step()). It is at least twice the smallest move they
+# can tell, the step that judges it. A single value, but for its rounding,
+# has no range: 1e-4 times its size, where marginaleffects takes 1e-4 whatever
+# the unit.
 .ame_default_step <- function(x) {
   ends <- range(x, finite = TRUE)
-  h <- 1e-4 * c(ends[2L] - ends[1L], abs(ends[1L]), 1)
-  h[h > 0][1L]
+  size <- max(abs(ends))
+  least <- 8 * .Machine$double.eps * size
+  spread <- ends[2L] - ends[1L]
+  h <- if (spread > least) max(1e-4 * spread, least) else 1e-4 * size
+  .ame_exact_step(if (h > 0) h else 1e-4, size)
 }
+
+# The step `h` for values up to `size`: itself, or, where they round it, the
+# nearest power of two. Half of that is a multiple of their spacing, and is
+# added to them exactly.
+.ame_exact_step <- function(h, size) {
+  if (.ame_rounds(h, size)) 2^round(log2(h)) else h
+}
+
+# Is the step `h` rounded by more than 1e-6 of it when it is added to values
+# up to `size`? The rounding is about the same in every row: it does not
+# average out.
+.ame_rounds <- function(h, size) .Machine$double.eps * size > 1e-6 * h
+
+# Do the values `x` round the step of marginaleffects? A single value has no
+# range.
+.ame_narrow <- function(x) {
+  ends <- range(x, finite = TRUE)
+  .ame_rounds(1e-4 * (ends[2L] - ends[1L]), max(abs(ends)))
+}
+
+# Do the values `x` make the step of marginaleffects unsafe, whatever the
+# formula: they round it, or a few of them are far from the others?
+.ame_unsafe_step <- function(x) .ame_narrow(x) || .ame_far_tenths(x) > 0
 
 # The step of marginaleffects for `v`: over the data it holds as those of
 # the model, which are not always the rows the AME is averaged over. NULL
@@ -339,8 +388,6 @@
   )
   if (is.numeric(x) && any(is.finite(x))) .ame_default_step(as.numeric(x))
 }
-
-.ame_one_value <- function(x) length(unique(x[is.finite(x)])) == 1L
 
 # Whether marginaleffects takes the number `x` for a 0/1 variable: it rounds
 # the values within 1.5e-8 of 0 or 1, as those of a concentration in moles
@@ -475,7 +522,7 @@
       }
     )
     # The default call does not take this step, or compares 0 and 1.
-    if (.ame_engine_01(x) || is.null(gap) && .ame_one_value(x)) {
+    if (.ame_engine_01(x) || is.null(gap) && .ame_narrow(x)) {
       f$reduced <- TRUE
     }
     c(f, if (!is.null(gap)) list(gap = gap(x)))

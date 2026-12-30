@@ -1059,6 +1059,53 @@ test_that("a predictor with a single value has a step of its own size", {
   expect_identical(.ame_default_step(c(0, 0)), 1e-4)
 })
 
+test_that("values far from 0 for their range do not round the step", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("clubSandwich")
+  skip_if_not_installed("betareg")
+  d <- slope_data()
+  d$hit <- stats::rbinom(300, 1, stats::plogis(0.3 + 0.7 * d$z))
+  d$share <- stats::plogis(0.2 + 0.5 * d$z + d$p)
+  # x + h / 2 and x - h / 2 are rounded alike in every row: these slopes were
+  # off by 2e-4 and more, 18 percent at 1e12.
+  for (m in c(1.7e9, 1e11, 1e12)) {
+    d$far <- m + d$z
+    fit <- eval(bquote(glm(hit ~ I(far - .(m)), family = binomial, data = d)))
+    b <- stats::coef(fit)[2L]
+    v <- stats::dlogis(fit$linear.predictors)
+    expect_exact(fit, names(b), b[[1L]] * mean(v))
+    fit <- eval(bquote(betareg::betareg(share ~ I(far - .(m)), data = d)))
+    b <- stats::coef(fit)[2L]
+    mu <- stats::fitted(fit)
+    expect_exact(fit, names(b), b[[1L]] * mean(mu * (1 - mu)))
+    fit <- eval(bquote(lm(yi ~ I((far - .(m - 3))^2), data = d)))
+    b <- stats::coef(fit)[2L]
+    exact <- b[[1L]] * mean(2 * (d$far - (m - 3)))
+    expect_exact(fit, names(b), exact)
+    expect_exact(fit, names(b), exact, vcov = "CR2", cluster = d$g)
+  }
+  # Values a step of their own size takes from one end of the curve to the
+  # other, and that can tell no smaller one: no AME, and its reason.
+  d$far <- 1e15 + d$z
+  fit <- glm(hit ~ I(far - 1e15), family = binomial, data = d)
+  res <- slope_tab(fit)
+  expect_identical(
+    slope_row(res, names(stats::coef(fit))[2L])$estimate,
+    NA_real_
+  )
+  expect_length(res$said, 1L)
+  # A column of one value, but for its rounding, whose slope was 0.
+  d$one <- 0.3 * (1 + .Machine$double.eps * (d$p > 0.5))
+  expect_length(unique(d$one), 2L)
+  fit <- lm(yi ~ I(exp(one)):z, data = d)
+  exact <- stats::coef(fit)[[2L]] * mean(exp(d$one) * d$z)
+  expect_exact(fit, "I(exp(one))", exact)
+  expect_exact(fit, "I(exp(one))", exact, vcov = "CR2", cluster = d$g)
+  # Half a power of two is added to these values without rounding.
+  expect_equal(.ame_default_step(1.7e9 + c(0, 60)), 2^-7)
+})
+
 test_that("values of order 1e-9 are not taken for 0 and 1", {
   skip_on_cran()
   skip_if_not_installed("marginaleffects")
