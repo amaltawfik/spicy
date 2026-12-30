@@ -1545,6 +1545,48 @@ test_that("a formula written without its `.` keeps the model lme4 fitted", {
   ))
 })
 
+test_that("the betas of a lme4 fit with a `.` are those of its twin, or refused alike", {
+  ao_skip("lme4")
+  d <- ao_dot()
+  d$x <- exp(d$x / 2)
+  fit <- ao_lmer(d)
+  betas <- function(f) {
+    ao_said(
+      fit(f),
+      show_columns = c("b", "beta"),
+      standardized = "refit",
+      output = "long"
+    )
+  }
+  dot <- betas(y ~ . - id + I(x^2) + (1 | id))
+  out <- betas(y ~ x + z + g + I(x^2) + (1 | id))
+  expect_true("beta" %in% out$tab$estimate_type)
+  expect_identical(dot$tab$term, out$tab$term)
+  expect_equal(dot$tab$estimate, out$tab$estimate, tolerance = 1e-6)
+  # What the beta of a square measures is said, and nothing else.
+  expect_length(out$caveat, 1L)
+  expect_identical(dot$caveat, out$caveat)
+  expect_length(c(dot$fallback, out$fallback), 0L)
+  refused <- function(f) {
+    said <- betas(f)
+    expect_false("beta" %in% said$tab$estimate_type)
+    expect_length(said$fallback, 1L)
+    expect_match(
+      said$fallback,
+      "cannot be re-evaluated on z-scored data",
+      fixed = TRUE
+    )
+  }
+  refused(y ~ x + z + g + log(x) + (1 | id))
+  refused(y ~ . - id + log(x) + (1 | id))
+  refused(y ~ x + z + g + sqrt(x) + (1 | id))
+  refused(y ~ . - id + sqrt(x) + (1 | id))
+  refused(y ~ x + z + g + log(x + 10) + (1 | id))
+  refused(y ~ . - id + log(x + 10) + (1 | id))
+  # The function is a column of the refit in the interaction, and a call.
+  refused(y ~ . - id + g:I(x^2) + (1 | id))
+})
+
 test_that("a plm whose `.` stands beside a function in an interaction has its AME", {
   ao_skip("plm")
   d <- ao_dot()

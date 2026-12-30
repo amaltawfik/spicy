@@ -166,6 +166,42 @@ strip_formula_env <- function(formula) {
 }
 
 
+# Is `refit`, made on the z-scored data, the model of `fit` in other units?
+# The engine evaluates the functions of the formula again, on the z-scored
+# variables. `I(x^2)` beside `x` is then a linear combination of the
+# constant and of the columns of the model frame, as `x` is. `log(x)`,
+# `sqrt(x + 10)` or `cut(x, 3)` is another function of `x`, which the engine
+# fits without a word, less the rows that have no logarithm. Those of a
+# random term, and of a part of the model without a beta, have the values of
+# the fit, under another name (.random_scaled_copies()). FALSE too for a refit
+# that failed (NULL). An lme has no model frame: the functions of its fixed
+# formula are declined before.
+.refit_same_model <- function(fit, refit) {
+  if (is.null(refit) || inherits(fit, "lme")) {
+    return(!is.null(refit))
+  }
+  old <- stats::model.frame(fit)
+  new <- stats::model.frame(refit)
+  called <- names(Filter(is.call, .terms_variables(attr(new, "terms"))))
+  called <- intersect(called, names(old))
+  if (length(called) == 0L || nrow(new) != nrow(old)) {
+    return(length(called) == 0L)
+  }
+  columns <- qr(do.call(cbind, c(1, unname(Filter(is.numeric, as.list(old))))))
+  all(vapply(
+    called,
+    function(v) {
+      if (!is.numeric(new[[v]])) {
+        return(identical(as.character(new[[v]]), as.character(old[[v]])))
+      }
+      x <- as.matrix(new[[v]])
+      all(colSums(qr.resid(columns, x)^2) <= 1e-12 * colSums(x^2))
+    },
+    NA
+  ))
+}
+
+
 # ---- Public-internal dispatch ---------------------------------------------
 
 standardize_lm <- function(
@@ -298,7 +334,7 @@ standardize_refit_lm <- function(
     suppressWarnings(do.call(stats::lm, args)),
     error = function(e) NULL
   )
-  if (is.null(fit_std)) {
+  if (!.refit_same_model(fit, fit_std)) {
     spicy_warn(
       c(
         paste0(
@@ -872,6 +908,11 @@ extract_beta_rows <- function(
   if (!is.null(why)) {
     return(.refit_declined("engine", why))
   }
+  # A function that the formula also reads as a column of the model frame
+  # (.dot_written_out()) would be z-scored there.
+  if (anyDuplicated(names(.terms_variables(stats::terms(fit))))) {
+    return(.refit_declined("inline"))
+  }
 
   # The response is z-scored with the predictors for a linear model only
   # (Cohen et al. 2003 / Gelman 2008): under another family y is bounded
@@ -1093,8 +1134,9 @@ extract_beta_rows <- function(
       NULL
     }
   )
-  if (is.null(fit_std)) {
-    reason <- if (.mixed_formula_has_call(fit)) "inline" else "engine"
+  if (!.refit_same_model(fit, fit_std)) {
+    called <- !is.null(fit_std) || .mixed_formula_has_call(fit)
+    reason <- if (called) "inline" else "engine"
     return(.refit_declined(reason, engine_error))
   }
 

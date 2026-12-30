@@ -205,6 +205,63 @@ test_that("mixed refit: inline transform declines with a warning (no leak, no si
   expect_s3_class(out, "spicy_regression_table")
 })
 
+test_that("a refit on z-scored data is the same model, or is not used", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  # `x` stands beside the function: the functions of the formula find it in
+  # the z-scored model frame, and are evaluated on it again.
+  set.seed(32)
+  d <- data.frame(g = factor(rep(1:20, each = 10)), x = runif(200, 1, 5))
+  d$y <- 0.4 * d$x + rnorm(20)[d$g] + rnorm(200)
+  d$b <- rbinom(200, 1, plogis(d$x - 3))
+  z <- transform(d, x = as.numeric(scale(x)), y = as.numeric(scale(y)))
+  model <- function(term, y, re = NULL) reformulate(c("x", term, re), y)
+  mixed <- function(term, data) {
+    lme4::lmer(model(term, "y", "(1 | g)"), data = data)
+  }
+  # Another function of the z-scored variable, though it is evaluated: its
+  # logarithm on the rows above the mean, a square root, other cut points.
+  for (term in c("log(x)", "sqrt(x)", "log(x + 10)", "cut(x, 3)")) {
+    ols <- lm(model(term, "y"), d)
+    logit <- glm(model(term, "b"), binomial, d)
+    expect_warning(
+      got <- standardize_lm(ols, method = "refit"),
+      "failed",
+      class = "spicy_fallback"
+    )
+    expect_equal(
+      got$estimate,
+      standardize_lm(ols, method = "posthoc")$estimate
+    )
+    expect_warning(
+      got <- standardize_glm(logit, method = "refit"),
+      "failed",
+      class = "spicy_fallback"
+    )
+    expect_equal(
+      got$estimate,
+      standardize_glm(logit, method = "posthoc")$estimate
+    )
+    expect_null(.compute_beta_rows_for_mixed(mixed(term, d)))
+  }
+  # The square of the z-scored variable spans, with it and the constant, what
+  # the square of the variable does: the betas of a refit by hand.
+  square <- "I(x^2)"
+  expect_no_warning(
+    got <- standardize_lm(lm(model(square, "y"), d), method = "refit")
+  )
+  expect_equal(got$estimate, unname(coef(lm(model(square, "y"), z))))
+  logit <- glm(model(square, "b"), binomial, d)
+  expect_no_warning(got <- standardize_glm(logit, method = "refit"))
+  hand <- glm(model(square, "b"), binomial, z)
+  expect_equal(got$estimate, unname(coef(hand)))
+  expect_equal(
+    .compute_beta_rows_for_mixed(mixed(square, d))$coefs_beta$estimate,
+    unname(lme4::fixef(mixed(square, z))),
+    tolerance = 1e-6
+  )
+})
+
 test_that("mixed refit: plain formula matches the manual z-scored refit", {
   skip_if_not_installed("lme4")
   set.seed(31)

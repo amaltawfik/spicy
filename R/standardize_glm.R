@@ -212,7 +212,7 @@ standardize_refit_glm <- function(
     suppressWarnings(do.call(stats::glm, args)),
     error = function(e) NULL
   )
-  if (is.null(fit_std)) {
+  if (!.refit_same_model(fit, fit_std)) {
     spicy_warn(
       c(
         paste0(
