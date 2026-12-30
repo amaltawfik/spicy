@@ -651,3 +651,15 @@ test_that("the rows of zero weight are left out of the AME of an lm under CR2", 
     tolerance = 1e-6
   )
 })
+
+test_that("bs() says nothing of the values the slope moves past its knots", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("clubSandwich")
+  d <- .ame_lm_data()
+  fit <- lm(y ~ splines::bs(x, df = 5) + z, data = d)
+  expect_no_warning(cr <- .ame_long(fit, vcov = "CR2", cluster = d$cl))
+  expect_equal(cr$estimate, .ame_long(fit)$estimate, tolerance = 1e-6)
+  # Any other warning goes through.
+  expect_warning(.without_beyond_knots(warning("another")), "another")
+})

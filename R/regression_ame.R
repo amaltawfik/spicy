@@ -1044,9 +1044,8 @@ extract_ame_satterthwaite <- function(
     xlev = fit$xlevels,
     na.action = stats::na.pass
   )
-  .without_contrasts_dropped(do.call(
-    stats::model.frame,
-    c(args, offset = .ame_lm_offset(fit))
+  .without_beyond_knots(.without_contrasts_dropped(
+    do.call(stats::model.frame, c(args, offset = .ame_lm_offset(fit)))
   ))
 }
 
@@ -1067,6 +1066,21 @@ extract_ame_satterthwaite <- function(
   offset <- length(attr(stats::terms(fit), "offset")) > 0L ||
     length(.ame_lm_offset(fit)) > 0L
   c(stats::coef(fit), if (offset) c("(offset)" = 1))
+}
+
+# `expr` without the warning bs() gives for values beyond its boundary
+# knots, where the smallest and the largest ones are moved: its basis goes on
+# as a polynomial there.
+.without_beyond_knots <- function(expr) {
+  said <- gettext(
+    "some 'x' values beyond boundary knots may cause ill-conditioned bases",
+    domain = "R-splines"
+  )
+  withCallingHandlers(expr, warning = function(w) {
+    if (conditionMessage(w) == said) {
+      invokeRestart("muffleWarning")
+    }
+  })
 }
 
 # The column of the model frame `mf` the effect of the variable `v` is named
