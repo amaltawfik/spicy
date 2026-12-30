@@ -81,3 +81,46 @@ nouveau. Suite entière du lot verte (88 378 attentes).
 - Les familles de la voie générique n'ont pas toutes un étalon externe :
   les garde-fous les protègent, pas une comparaison.
 - Les écarts hors Windows ne sont connus que par la CI.
+
+## Suite du 2026-12-29 (lot 27b)
+
+Le lot reprend la limite de l'offset et trois défauts vus en chemin.
+
+**Note de l'offset d'un `vglm()`.** La note nomme les prédicteurs
+linéaires où entre l'offset quand cela change la lecture : un offset qui
+n'entre que dans une partie des prédicteurs, ou dans des prédicteurs de
+nature différente. Pour un `negbinomial()` à offset en vecteur : « Offset:
+lt, in the linear predictors loglink(mu) and loglink(size). The value of
+θ (dispersion) is for an offset of 0. » Pour `cbind(lt, 0)` : « in the
+linear predictor loglink(mu) », sans la seconde phrase. Un offset qui
+entre dans tous les prédicteurs d'une famille qui n'en a que d'une sorte
+(`poissonff`, `cumulative`, `multinomial`) garde « Offset: lt. ». Un
+`uninormal()` nomme ses deux prédicteurs sans la phrase sur la valeur :
+son écart type est une ligne de coefficient. Quinze ajustements relus.
+
+**`clm()`.** L'offset de l'échelle a sa phrase : « Offset: lo, in the log
+standard deviation of the latent response. » Vérifié par la
+vraisemblance refaite à la main, où l'écart type de la réponse latente
+vaut exp(ζz + lo). En 0.14.1 la note d'un `clm()` ne disait aucun offset.
+
+**R² de McFadden d'un `vglm()`.** Le modèle nul échouait sur un offset
+donné en vecteur et prenait des poids pour des essais de plus sur des
+données groupées. Un ajustement fait avec `y.arg = FALSE` n'avait pas de
+R² : sa réponse se relit maintenant dans ses données, et la ligne
+disparaît si elles ont changé. Refait avec un modèle nul ajusté à la
+main sur neuf ajustements à offset, trois pondérés et cinq sans réponse :
+écart de 0 à 5e-9.
+
+**glmmTMB à paramètres tenus ou liés par `map`.** `CR0` et `CR1`
+s'arrêtaient sur une erreur (« glmmTMB::sandwich() failed »), 0.14.1
+comprise. Le sandwich porte maintenant sur les paramètres libres. Étalons
+à la main, le gradient de chaque grappe tiré d'un objet TMB construit sur
+cette grappe : coefficient tenu, écart de 1e-7 ; deux coefficients liés,
+6e-6 ; coefficient tenu avec une ordonnée aléatoire, 1e-8. Le pain est
+l'information observée de TMB. Pour une binomiale négative à dispersion
+tenue, 36 grappes de 10, l'erreur type d'une pente vaut 0,0790 contre
+0,0740 avec l'information attendue. Les deux estiment la même variance
+et ne se rejoignent qu'en grand échantillon.
+
+Restent hors de ce lot les AME d'un glmmTMB à `map`, qui échouent dans
+marginaleffects (« Wrong parameter length ») : lot 27c.

@@ -43,7 +43,8 @@ les traitait mal (exécuté par moi, sonde ci-dessous) :
    prédictions corrigées, avec un test de Wald pour cette ligne. Le
    paquet stocke 0,2767 là où la formule donne 0,4857. Son AME est
    refusé : la covariance de la constante corrigée avec les pentes n'est
-   pas donnée par l'ajustement (section 5 du même article).
+   pas donnée par l'ajustement (section 5 du même article). [Révisé le
+   2026-12-29 : l'AME est donné, voir `2026-12-29-ame-flic.md`.]
 5. **AME** de logistf et de flac par marginaleffects, inférence de Wald
    par la méthode delta, dite dans la note. Pour un logistf, la note
    ajoute que ses probabilités prédites sont biaisées vers 0,5, ce que

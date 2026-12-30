@@ -97,8 +97,8 @@ Le code d'aujourd'hui refuse l'appel (`spicy_invalid_input`) quand aucun
 modèle du tableau n'a d'AME et laisse la colonne vide sans message
 dans un tableau mixte (un feglm à effets fixes à côté d'un feglm sans
 effets fixes). C'est la convention de toutes les classes sans AME du
-registre (coxph, mlogit, glmmTMB REML, IV fixest sans régresseur
-exogène, plm IV, flic) : le garde `supports$ame` de
+registre (coxph, glmmTMB REML, IV fixest sans régresseur exogène, plm
+IV ; mlogit et flic jusqu'au 2026-12-29) : le garde `supports$ame` de
 `table_regression()`.
 
 Le changement depuis la 0.14.1 était voulu : commit d857fcff (4 novembre

@@ -80,6 +80,10 @@ Les termes linéaires et les facteurs ont un rapport de 0,94 à 1,08 et une
 couverture de 0,93 à 0,995. Une ligne fait exception à 200 tirages
 (rapport de 0,88, couverture de 0,92) et revient à 1,02 et 0,945 à 400.
 
+Trois des 400 tirages `multinomial` ont averti. L'avertissement vient de
+l'ajustement de VGAM (« convergence not obtained in 10 outer
+iterations »), aucun ne vient du tableau.
+
 Rapporté par le lot, non rejoué : treize familles, 1000 tirages chacune,
 rapport de 1,01 à 1,10 et couverture de 0,943 à 0,972.
 

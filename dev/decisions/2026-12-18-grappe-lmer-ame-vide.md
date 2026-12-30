@@ -70,7 +70,8 @@ raison suit quand le cadre la connaît, reprise du refus voisin en une
 phrase : coxph (colonnes RMST et différence de risques), glmmTMB REML
 (réajuster avec `REML = FALSE`), IV fixest sans régresseur exogène,
 fixest à effets fixes et `lean = TRUE`, GLM fixest à effets fixes, plm
-instrumenté, `flic`. Sinon une ligne renvoie au registre
+instrumenté, `flic` (qui a un AME depuis le 2026-12-29). Sinon une ligne
+renvoie au registre
 (`?table_regression_models`, colonne AME) et nomme les classes.
 
 Un cadre qui ne déclare pas d'AME mais en porte les lignes n'est pas
