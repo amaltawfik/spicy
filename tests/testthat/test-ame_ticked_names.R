@@ -43,14 +43,14 @@ tn_expect_same <- function(ticked, plain, type = "ame", rows = 4L, ...) {
   }
   got <- tidy(ticked)
   want <- tidy(plain)
-  bare <- gsub("`my (age|k|w)`", "\\1", got$term)
-  expect_equal(bare, want$term)
+  bare <- function(x) gsub("`my (age|k|w)`", "\\1", x)
+  expect_equal(bare(got$term), want$term)
   expect_true(any(grepl("`my ", got$term, fixed = TRUE)))
   expect_gte(sum(!is.na(want$estimate[want$estimate_type != "B"])), rows)
   expect_equal(got$estimate, want$estimate, tolerance = 1e-5)
   expect_equal(got$std.error, want$std.error, tolerance = 1e-3)
-  expect_equal(gsub("`my (k|w)`", "\\1", got$factor_term), want$factor_term)
-  expect_equal(got$factor_level, want$factor_level)
+  expect_equal(bare(got$factor_term), want$factor_term)
+  expect_equal(bare(got$factor_level), want$factor_level)
 }
 
 test_that("the AME of a lm or glm with a spaced name are on their rows", {
@@ -115,6 +115,10 @@ test_that("the AME of the other classes with a spaced name are on their rows", {
       survival::survreg(stats::update(f, Surv(time, ev) ~ .), d)
     },
     MASS = function(f) MASS::polr(stats::update(f, o ~ .), d, Hess = TRUE),
+    nnet = function(f) {
+      f <- stats::update(f, o ~ .)
+      nnet::multinom(f, d, trace = FALSE, Hess = TRUE)
+    },
     ordinal = function(f) ordinal::clm(stats::update(f, o ~ .), data = d),
     lme4 = function(f) {
       lme4::lmer(stats::update(f, y ~ . + (1 | g)), d)
@@ -152,7 +156,15 @@ test_that("the AME of the other classes with a spaced name are on their rows", {
     tn_expect_same(
       fits[[pkg]](~ `my age` + `my k`),
       fits[[pkg]](~ age + k),
-      rows = if (pkg %in% c("MASS", "ordinal")) 9L else 3L
+      rows = if (pkg %in% c("MASS", "nnet", "ordinal")) 9L else 3L
+    )
+  }
+  if (requireNamespace("survey", quietly = TRUE)) {
+    des <- survey::svydesign(~1, weights = ~1, data = d)
+    tn_expect_same(
+      survey::svyolr(o ~ `my age` + `my k`, des),
+      survey::svyolr(o ~ age + k, des),
+      rows = 9L
     )
   }
   # A factor() of such a name, a number in the data.

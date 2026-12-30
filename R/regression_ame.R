@@ -281,7 +281,7 @@
   }
   .ame_state$refused <- NULL
   # The default scale goes by the first class of the fit.
-  if (!is.null(own) && inherits(model, "polr")) {
+  if (!is.null(own) && inherits(model, c("polr", "svyolr", "multinom"))) {
     args$type <- "probs"
   }
   bare <- .ame_without_matrix_response(model, args$newdata)
@@ -551,6 +551,8 @@
 .ame_own_coefs <- function(model) {
   if (inherits(model, c("zeroinfl", "hurdle"))) {
     stats::coef(model)
+  } else if (inherits(model, "multinom")) {
+    .multinom_coef_vector(model)
   } else {
     model[["coefficients"]]
   }
@@ -2932,7 +2934,10 @@ extract_ame_glm <- function(
   if (inherits(fit, "svyolr")) {
     model <- .whole_fit(fit)
     V <- .whole_vcov(V, fit)
-    b <- names(marginaleffects::get_coef(model))
+    # The names .spicy_avg_ame() reads, the backticks of the fit among them.
+    named <- model
+    class(named) <- c(.ame_coef_class(model), class(model))
+    b <- names(marginaleffects::get_coef(named))
     key <- ifelse(b %in% colnames(V), b, sub("^Intercept: ", "", b))
     if (anyNA(match(key, colnames(V)))) {
       stop(

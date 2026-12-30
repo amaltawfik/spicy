@@ -128,6 +128,17 @@
   if (anyNA(V)) .pseudo_inverse(H) else V
 }
 
+# The coefficients of a multinom, in the order and under the names of its
+# vcov(): those of each category but the first, one category after the other.
+.multinom_coef_vector <- function(fit) {
+  b <- stats::coef(fit)
+  if (!is.matrix(b)) {
+    return(b)
+  }
+  nm <- paste(rep(rownames(b), each = ncol(b)), colnames(b), sep = ":")
+  stats::setNames(as.vector(t(b)), nm)
+}
+
 # The pseudo-inverse of a singular information, its rank read at unit diagonal:
 # there it is E L E', so that H is B L B'. The column of an empty cell leaves a
 # 0 on the diagonal.
@@ -143,19 +154,15 @@
   V
 }
 
-# The information of a multinom, in the order of its vcov(): the coefficients
-# of each category but the first, one category after the other. It is that of
-# nnet, whose sum over the rows is written in R.
+# The information of a multinom, in the order of .multinom_coef_vector(). It
+# is that of nnet, whose sum over the rows is written in R.
 .multinom_information <- function(fit) {
   X <- stats::model.matrix(fit)
-  b <- stats::coef(fit)
   P <- as.matrix(fit$fitted.values)
-  if (is.matrix(b)) {
+  if (is.matrix(stats::coef(fit))) {
     P <- P[, -1L, drop = FALSE]
-    nm <- paste(rep(rownames(b), each = ncol(b)), colnames(b), sep = ":")
-  } else {
-    nm <- names(b)
   }
+  nm <- names(.multinom_coef_vector(fit))
   w <- as.vector(fit$weights)
   k <- seq_len(ncol(P))
   PX <- do.call(cbind, lapply(k, function(j) P[, j] * X))
