@@ -925,7 +925,8 @@
   "no_coefficients",
   "standardized_used",
   "standardized_outcome",
-  "structured_thresholds"
+  "structured_thresholds",
+  "threshold_gloss"
 )
 
 # The estimates Rubin's rules combine.

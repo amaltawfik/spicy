@@ -1152,6 +1152,7 @@ as_regression_frame.clmm <- function(
     # Thresholds built from fewer parameters ("symmetric", "symmetric2",
     # "equidistant"): an effect on a spacing does not move them all one way.
     structured_thresholds = !identical(fit$threshold, "flexible"),
+    threshold_gloss = .clm_threshold_gloss(fit),
     # Scale (dispersion) coefficients of a `scale = ~` clm. Stashed here --
     # like the thresholds -- so the orchestrator materializes them AFTER
     # exponentiation and p_adjust: they act on log(sigma) of the latent
@@ -1226,6 +1227,16 @@ as_regression_frame.clmm <- function(
     test_type = rep("z", length(display)),
     stringsAsFactors = FALSE
   )
+}
+
+
+# The gloss of thresholds built from fewer parameters, `threshold =
+# "equidistant"` in a clm or a clmm: some rows are a distance (`spacing`), not
+# a cut-point. NULL for the usual ones.
+.clm_threshold_gloss <- function(fit) {
+  if (!identical(fit$threshold, "flexible")) {
+    "note_thresholds_structured_gloss"
+  }
 }
 
 
@@ -1503,7 +1514,8 @@ as_regression_frame.clmm <- function(
         .ordinal_title_prefix(link, mixed = TRUE)
       },
       response_levels = as.character(fit$y.levels %||% character(0)),
-      thresholds = .clm_thresholds(fit)
+      thresholds = .clm_thresholds(fit),
+      threshold_gloss = .clm_threshold_gloss(fit)
     )
   )
 }

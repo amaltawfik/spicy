@@ -255,6 +255,56 @@ test_that("exp gloss names the true cut-point scale per link", {
   expect_false(grepl("log-odds scale", n_hr, fixed = TRUE))
 })
 
+# `threshold = "equidistant"` gives a cut-point and a `spacing`, the distance
+# between two of them, which the note called a cut-point.
+test_that("the gloss of structured thresholds counts their distances", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  note <- function(fit, ...) {
+    out <- attr(table_regression(fit, ...), "note")
+    gsub("[[:space:]\u00A0]+", " ", paste(out, collapse = " "))
+  }
+  gloss <- "Thresholds: latent-scale category cut-points, or distances that place them"
+  d <- make_ord()
+  for (structure in c("equidistant", "symmetric", "symmetric2")) {
+    fit <- ordinal::clm(yc ~ x1 + smoke, data = d, threshold = structure)
+    expect_match(names(fit$alpha), "spacing", all = FALSE)
+    expect_match(note(fit), paste0(gloss, "."), fixed = TRUE)
+    expect_match(
+      note(fit, exponentiate = TRUE),
+      paste(gloss, "(log-odds scale, not exponentiated)."),
+      fixed = TRUE
+    )
+    # In the note, after the values it lists.
+    expect_match(note(fit, show_thresholds = FALSE), gloss, fixed = TRUE)
+  }
+  d <- .class_fixture_data()
+  mixed <- ordinal::clmm(
+    ord ~ x + (1 | g),
+    data = d,
+    threshold = "equidistant"
+  )
+  expect_match(note(mixed), gloss, fixed = TRUE)
+  withr::local_options(spicy.language = "fr")
+  expect_match(
+    note(fit),
+    "sur l'\u00E9chelle latente ou distances qui les situent.",
+    fixed = TRUE
+  )
+})
+
+test_that("the gloss of structured thresholds is that of pooled fits too", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  skip_if_not_installed("mice")
+  fits <- pool_fits(quote(ordinal::clm(o ~ x + g, threshold = "equidistant")))
+  expect_match(
+    paste(attr(table_regression(fits), "note"), collapse = " "),
+    "cut-points, or distances that place them",
+    fixed = TRUE
+  )
+})
+
 # ---- p_adjust: the family is the slopes ------------------------------------
 
 test_that("p_adjust counts and adjusts an ordinal model's slopes, not its cut-points", {

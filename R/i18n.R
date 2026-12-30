@@ -530,6 +530,9 @@
   note_thresholds_rows_gloss = "%s: latent-scale category cut-points",
   # The same for a cumulative vglm fit that models P(Y >= j).
   note_thresholds_opposite_gloss = "%s: latent-scale category cut-points, with the opposite sign",
+  # The same for the thresholds clm() builds from fewer parameters
+  # (`threshold = "equidistant"`), some of which are a `spacing`.
+  note_thresholds_structured_gloss = "%s: latent-scale category cut-points, or distances that place them",
   # Appended to the gloss above under exponentiate: the cut-points keep
   # the link scale. One hole: one of the three scale labels below.
   note_thresholds_scale_suffix = " (%s, not exponentiated)",
