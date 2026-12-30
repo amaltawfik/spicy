@@ -65,7 +65,8 @@ test_that("the AME of a lm or glm with a centered term are those of the twin", {
     list(~ I(age / sd(age)) + sex, ~ I(age / s) + sex),
     list(~ log(age / mean(age)) + sex, ~ log(age / m) + sex),
     list(~ I(scale(age)^2) + sex, ~ I(((age - m) / s)^2) + sex),
-    list(~ poly(age, 2) + sex, ~ age + I(age^2) + sex)
+    list(~ poly(age, 2) + sex, ~ age + I(age^2) + sex),
+    list(~ poly(age - mean(age), 2) + sex, ~ age + I(age^2) + sex)
   )
   for (p in pairs) {
     fit <- function(f, y) {
@@ -167,6 +168,9 @@ test_that("the AME of the other classes are those of the twin", {
       marginaleffects::set_modeldata(mgcv::gam(f, data = d), d)
     },
     VGAM = function(f) VGAM::vglm(on(f, "k"), VGAM::poissonff, data = d),
+    plm = function(f) {
+      plm::plm(on(f, "y"), d[setdiff(names(d), "time")], index = "g")
+    },
     betareg = function(f) betareg::betareg(on(f, "p"), data = d),
     pscl = function(f) pscl::zeroinfl(on(f, "k"), data = d),
     estimatr = function(f) estimatr::lm_robust(on(f, "y"), d),
@@ -318,17 +322,135 @@ test_that("a term no expression can hold empties the AME of its variables", {
     )
     rt_expect_twin(got, others(cr(stats::lm(y ~ r * sex, d))), 1)
   }
-  # A class that evaluates the term again, and a matrix, whose columns have
-  # one mean: no AME at all.
+  # A basis of it, or a matrix bound in the formula: two columns.
+  expect_warning(
+    got <- rt_ame(stats::lm(y ~ poly(rank(age), 2) + sex, d)),
+    "No AME for `age`",
+    class = "spicy_undefined_stat"
+  )
+  want <- rt_ame(stats::lm(y ~ poly(r, 2) + sex, d))
+  rt_expect_twin(got, others(want), 1)
+  expect_warning(
+    got <- rt_ame(stats::lm(y ~ cbind(rank(age), z) + sex, d)),
+    "No AME for `age`, `z`",
+    class = "spicy_undefined_stat"
+  )
+  want <- rt_ame(stats::lm(y ~ r + z + sex, d))
+  rt_expect_twin(got, want[want$term == "sexm", ], 1)
+  # The columns of a matrix have one mean, which is held.
   d$m <- cbind(d$age, d$z)
-  fits <- list(`I(m - mean(m))` = stats::lm(y ~ I(m - mean(m)) + sex, d))
-  if (requireNamespace("nlme", quietly = TRUE)) {
-    fits$`rank(age)` <- nlme::gls(y ~ rank(age) + sex, d)
-  }
-  for (term in names(fits)) {
+  at <- mean(d$m)
+  matrix_only <- function(fit) {
     expect_warning(
-      rows <- rt_ame(fits[[term]]),
-      paste0("the value of `", trimws(term), "` depends on the other rows"),
+      rows <- rt_ame(fit),
+      "`m` is a matrix",
+      fixed = TRUE,
+      class = "spicy_undefined_stat"
+    )
+    rows
+  }
+  got <- matrix_only(stats::lm(y ~ I(m - mean(m)) + sex, d))
+  rt_expect_twin(got, matrix_only(stats::lm(y ~ I(m - at) + sex, d)), 1)
+  # A class that evaluates the term again: no AME at all.
+  skip_if_not_installed("nlme")
+  expect_warning(
+    rows <- rt_ame(nlme::gls(y ~ rank(age) + sex, d)),
+    "the value of `rank(age)` depends on the other rows",
+    fixed = TRUE,
+    class = "spicy_fallback"
+  )
+  expect_equal(nrow(rows), 0L)
+})
+
+# The residuals of another model, and `get()`. The twin has them as a column.
+test_that("a term that names no column leaves the AME of the others", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("broom")
+  d <- rt_data()
+  # In the order plm gives the rows.
+  d <- d[order(d$g), ]
+  d$t <- stats::ave(d$age, d$g, FUN = seq_along)
+  d$y <- d$y + seq(-1, 1, length.out = 8)[d$g]
+  first <- stats::lm(z ~ age, d)
+  d$r <- stats::resid(first)
+  fits <- list(
+    lm = function(x) stats::lm(stats::reformulate(c("age", "sex", x), "y"), d),
+    glm = function(x) {
+      stats::glm(stats::reformulate(c("g", x), "b"), stats::binomial, d)
+    }
+  )
+  if (requireNamespace("lme4", quietly = TRUE)) {
+    fits$lmer <- function(x) {
+      f <- paste("y ~ age + sex +", x, "+ (1 | g)")
+      suppressMessages(lme4::lmer(stats::as.formula(f), d))
+    }
+  }
+  if (requireNamespace("MASS", quietly = TRUE)) {
+    fits$polr <- function(x) {
+      MASS::polr(stats::reformulate(c("age", "sex", x), "o"), d, Hess = TRUE)
+    }
+  }
+  if (requireNamespace("survival", quietly = TRUE)) {
+    Surv <- survival::Surv
+    fits$survreg <- function(x) {
+      f <- paste("Surv(time, ev) ~ age + sex +", x)
+      survival::survreg(stats::as.formula(f), d)
+    }
+  }
+  if (requireNamespace("plm", quietly = TRUE)) {
+    fits$plm <- function(x) {
+      f <- stats::reformulate(c("age", "sex", x), "y")
+      plm::plm(f, d, index = c("g", "t"), model = "pooling")
+    }
+  }
+  twins <- c(
+    "resid(first)" = "r",
+    "poly(resid(first), 2)" = "poly(r, 2)",
+    "get(\"z\")" = "z"
+  )
+  compared <- function(fit, term, ...) {
+    expect_warning(
+      got <- rt_ame(fit(term), ...),
+      paste0(
+        "No AME for `",
+        term,
+        "`: no column of the data is named there."
+      ),
+      fixed = TRUE,
+      class = "spicy_undefined_stat"
+    )
+    want <- rt_ame(fit(twins[[term]]), ...)
+    rt_expect_twin(got, want[!want$term %in% c("r", "z"), ], 2)
+  }
+  # No other warning than that one.
+  for (fit in fits) {
+    for (term in names(twins)) {
+      expect_no_warning(compared(fit, term))
+    }
+  }
+  if (requireNamespace("clubSandwich", quietly = TRUE)) {
+    for (term in names(twins)) {
+      expect_no_warning(compared(fits$lm, term, vcov = "CR2", cluster = ~g))
+    }
+  }
+  # fixest fits no term of an object that is not a column.
+  if (requireNamespace("fixest", quietly = TRUE)) {
+    feols <- function(x) {
+      f <- stats::reformulate(c("age", "sex", x), "y")
+      fixest::feols(f, d, notes = FALSE)
+    }
+    expect_no_warning(compared(feols, "get(\"z\")"))
+  }
+  # No other predictor: no AME.
+  none <- list(
+    stats::lm(y ~ get("z"), d),
+    stats::glm(b ~ resid(first), stats::binomial, d)
+  )
+  for (fit in none) {
+    expect_warning(
+      rows <- rt_ame(fit),
+      "no column of the data is named in `",
       fixed = TRUE,
       class = "spicy_fallback"
     )
@@ -436,20 +558,28 @@ test_that("a class that evaluates its terms again gives no AME", {
     expect_warning(rows <- rt_ame(fit), said, class = "spicy_fallback")
     expect_equal(nrow(rows), 0L)
   }
-  if (requireNamespace("plm", quietly = TRUE)) {
-    fit <- plm::plm(
-      y ~ poly(age, 2) + sex,
-      d[setdiff(names(d), "time")],
-      model = "pooling",
-      index = "g"
-    )
-    expect_warning(rows <- rt_ame(fit), said, class = "spicy_fallback")
-    expect_equal(nrow(rows), 0L)
-  }
   skip_if_not_installed("rms")
   fit <- rms::ols(y ~ I(age - mean(age)) + sex, d, x = TRUE, y = TRUE)
   expect_warning(rows <- rt_ame(fit), said, class = "spicy_fallback")
   expect_equal(nrow(rows), 0L)
+})
+
+test_that("a panel model keeps what its terms read off the data", {
+  skip_on_cran()
+  skip_if_not_installed("plm")
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("broom")
+  d <- rt_data()
+  d$time <- NULL
+  d$y <- d$y + seq(-1, 1, length.out = 8)[d$g] + ((d$age - 50) / 20)^2
+  for (model in c("within", "pooling")) {
+    fit <- function(x) {
+      f <- stats::as.formula(paste("y ~ sex +", x))
+      plm::plm(f, d, index = "g", model = model)
+    }
+    expect_no_warning(got <- rt_ame(fit("poly(age, 2)")))
+    rt_expect_twin(got, rt_ame(fit("age + I(age^2)")), 2)
+  }
 })
 
 test_that("the survival differences of a centered term are those of the twin", {

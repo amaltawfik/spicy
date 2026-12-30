@@ -934,7 +934,8 @@ test_that("a column taken out of a data frame has no AME, and the reason is name
     `d$x` = lm(d$y ~ d$x),
     `d[["x"]]` = lm(d$y ~ log(d$z) + d[["x"]]),
     `d[, "x"]` = glm(yb ~ d[, "x"] + z, family = binomial, data = d),
-    `d$x` = lme4::lmer(y ~ d$x + z + (1 | id), data = d)
+    `d$x` = lme4::lmer(y ~ d$x + z + (1 | id), data = d),
+    `with(d, x)` = lm(y ~ z + with(d, x), data = d)
   )
   names(fits)[2L] <- "d$z"
   for (i in seq_along(fits)) {

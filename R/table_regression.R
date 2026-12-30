@@ -928,7 +928,8 @@
 #' formula (`I(age - mean(age))`, `cut(age, 3)`) is held at its value in the
 #' data of the fit. The variable of a term that has no such value,
 #' `rank(age)` or `ave(age, g)`, has no AME, with a warning: compute the
-#' column in the data before the fit. Each column of a matrix of the data
+#' column in the data before the fit. Nor has a term that names no column of
+#' the data, `get("x")` or `resid(first)`. Each column of a matrix of the data
 #' (`d$M <- cbind(a, b)`, then `y ~ M`) has the AME of a variable; a matrix
 #' that a function of the formula reads (`log(M)`) has none, with a warning
 #' and a note. When a numeric predictor enters the

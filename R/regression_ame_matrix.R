@@ -93,11 +93,22 @@
 # `data` with the columns of its matrices as variables, and the reverse.
 .split_matrices <- function(data, columns) {
   for (m in names(columns)) {
-    x <- unclass(data[[m]])
+    x <- data[[m]]
     data[[m]] <- NULL
-    data[columns[[m]]] <- lapply(seq_len(ncol(x)), function(j) unname(x[, j]))
+    data[columns[[m]]] <- .matrix_vectors(x)
   }
   data
+}
+
+# The columns of the matrix `x`, a list of vectors, and the call that binds
+# those of the data named `columns` into it again.
+.matrix_vectors <- function(x) {
+  x <- unclass(x)
+  lapply(seq_len(ncol(x)), function(j) unname(x[, j]))
+}
+
+.bound_columns <- function(columns) {
+  as.call(c(quote(cbind), lapply(columns, as.name), deparse.level = 0))
 }
 
 .bind_matrices <- function(data, columns) {
@@ -118,9 +129,7 @@
     return(NULL)
   }
   if (isS4(model)) {
-    bound <- lapply(held$columns, function(v) {
-      as.call(c(quote(cbind), lapply(v, as.name), deparse.level = 0))
-    })
+    bound <- lapply(held$columns, .bound_columns)
     model <- .map_terms(model, function(tt) {
       for (a in grep("^predvars", names(attributes(tt)), value = TRUE)) {
         attr(tt, a) <- do.call(substitute, list(attr(tt, a), bound))

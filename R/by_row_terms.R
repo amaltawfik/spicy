@@ -39,9 +39,10 @@
   sub("^.*::", "", deparse1(e[[1L]]))
 }
 
-# The arguments of the call `e`, without the empty one of `x[, 1]`.
+# The arguments of the call `e`, without the empty one of `x[, 1]`. A formula
+# is a call too, and `[` reads a terms object as one.
 .call_args <- function(e) {
-  args <- as.list(e)[-1L]
+  args <- as.list(unclass(e))[-1L]
   args[nzchar(as.character(args))]
 }
 
@@ -248,6 +249,9 @@
   if (!is.data.frame(mf) || anyNA(idx)) {
     return(TRUE)
   }
+  values <- function(x) {
+    matrix(if (is.factor(x)) as.character(x) else as.vector(x), NROW(x))
+  }
   all(vapply(
     at,
     function(k) {
@@ -255,13 +259,10 @@
         suppressWarnings(eval(calls[[k]], data, env)),
         error = function(e) NULL
       )
-      x <- if (is.factor(x)) as.character(x) else as.vector(x)
-      y <- mf[[k]]
-      y <- if (is.factor(y)) as.character(y) else as.vector(y)
       NROW(x) == nrow(data) &&
         isTRUE(all.equal(
-          matrix(x, nrow(data))[idx, , drop = FALSE],
-          matrix(y, nrow(mf)),
+          values(x)[idx, , drop = FALSE],
+          values(mf[[k]]),
           check.attributes = FALSE
         ))
     },
@@ -269,12 +270,41 @@
   ))
 }
 
+# Whether the term `e` names no column of the data: the names in
+# `resid(first)` are those of objects found beside them, and `get("x")` has
+# none.
+.names_no_column <- function(e, data, env) {
+  vars <- all.vars(e)
+  !any(vars %in% names(data)) &&
+    all(vapply(vars, exists, NA, envir = env %||% emptyenv())) &&
+    !.call_is(e, "offset")
+}
+
+# A plm fit with, for formula, its terms and what `poly()` or `scale()` read
+# off its data, which its model frame keeps: predict() makes the terms again
+# of the formula, and the basis of the rows it is given. A formula with
+# instruments has no terms predict() can read.
+.plm_on_own_terms <- function(fit) {
+  if (.plm_is_iv(fit)) {
+    return(fit)
+  }
+  tt <- stats::terms(fit)
+  own <- attr(stats::model.frame(fit), "terms")
+  if (identical(attr(tt, "variables"), attr(own, "variables"))) {
+    attr(tt, "predvars") <- attr(own, "predvars")
+  }
+  fit$formula <- tt
+  fit
+}
+
 # The fit with its terms evaluated as on its own data, whatever the rows
 # they are given. Returns
 #   * `fit`;
 #   * `found`: the terms that depend on the other rows of the data;
 #   * `held`: the terms that cannot be written free of them;
-#   * `basis`: those R already wrote so (`poly(age, 2)`).
+#   * `unnamed`: the terms that name no column (.names_no_column());
+#   * `basis`: those R already wrote so (`poly(age, 2)`);
+#   * `calls`: the terms as predict() evaluates them.
 # A fit without such a term is returned as it came, but for
 # .columns_as_vectors(). `data`: the rows of the fit, when they are known (the
 # replicates of a bootstrap).
@@ -284,7 +314,9 @@
     fit = fit,
     found = character(),
     held = character(),
-    basis = character()
+    unnamed = character(),
+    basis = character(),
+    calls = list()
   )
   # The calls of the terms, as written and as predict() evaluates them.
   calls <- list()
@@ -315,6 +347,10 @@
   if (length(calls) == 0L) {
     return(out)
   }
+  if (inherits(fit, "plm")) {
+    out$fit <- fit <- .plm_on_own_terms(fit)
+  }
+  out$calls <- calls
   out$basis <- c(
     out$basis,
     names(calls)[!mapply(identical, calls, lapply(names(calls), str2lang))]
@@ -329,9 +365,12 @@
       next
     }
     d <- as.data.frame(d)
-    moving <- vapply(calls, function(e) !.by_row(e, d, env), NA)
-    out$found <- names(calls)[moving]
-    loose <- calls[moving | vapply(calls, .labels_by_rank, NA)]
+    unnamed <- vapply(calls, .names_no_column, NA, data = d, env = env)
+    out$unnamed <- names(calls)[unnamed]
+    named <- calls[!unnamed]
+    moving <- vapply(named, function(e) !.by_row(e, d, env), NA)
+    out$found <- names(named)[moving]
+    loose <- named[moving | vapply(named, .labels_by_rank, NA)]
     if (length(loose) == 0L) {
       return(out)
     }
@@ -350,36 +389,39 @@
 }
 
 # The fit and its data with the terms no expression can hold (`rank(age)`,
-# `ave(age, g)`, `frozen$held`) as columns of values, read off the model
-# frame: the prediction reads them there, and the AME of the other
-# predictors is that of a model on the computed column. The variables of
-# these terms (`variables`) have no AME. The terms are then among those
-# whose predictions .freeze_refusal() checks. NULL when the model frame does
-# not hold them on the rows of `data`.
+# `ave(age, g)`, `frozen$held`) and those that name no column
+# (`frozen$unnamed`) as columns of values, read off the model frame: the
+# prediction reads them there, and the AME of the other predictors is that of
+# a model on the computed column. The variables of these terms (`variables`)
+# have no AME. The terms are then among those whose predictions
+# .freeze_refusal() checks. NULL when the model frame does not hold them on
+# the rows of `data`.
 .ame_held_in_data <- function(frozen, fit, data) {
-  if (length(frozen$held) == 0L || inherits(fit, "fixest")) {
+  terms <- c(frozen$held, frozen$unnamed)
+  if (length(terms) == 0L || inherits(fit, "fixest")) {
     return(NULL)
   }
   mf <- tryCatch(stats::model.frame(fit), error = function(e) NULL)
   if (
     !is.data.frame(mf) ||
       !is.data.frame(data) ||
-      !all(frozen$held %in% names(mf)) ||
+      !all(terms %in% names(mf)) ||
       nrow(mf) != nrow(data)
   ) {
     return(NULL)
   }
-  cols <- stats::setNames(
-    frozen$held,
-    paste0(".spicy_held", seq_along(frozen$held))
-  )
-  data[names(cols)] <- lapply(cols, function(term) mf[[term]])
+  if (inherits(mf, "pdata.frame")) {
+    # Its columns carry the index of the panel.
+    mf <- as.data.frame(mf, keep.attributes = FALSE)
+  }
+  held <- .held_columns(mf, terms)
+  data[names(held$data)] <- held$data
   fit <- .map_terms(fit, function(tt) {
-    .set_predvars(tt, lapply(cols, str2lang), lapply(names(cols), as.name))
+    .set_predvars(tt, frozen$calls[terms], held$calls)
   })
-  attr(fit, "spicy_held") <- cols
+  attr(fit, "spicy_held") <- terms
   frozen$variables <- intersect(
-    unlist(lapply(cols, function(term) all.vars(str2lang(term)))),
+    all.vars(str2expression(terms)),
     names(data)
   )
   frozen$found <- union(frozen$held, frozen$found)
@@ -388,10 +430,48 @@
   list(fit = fit, data = data, frozen = frozen)
 }
 
+# The terms `terms` of the model frame `mf` as columns of values (`data`), and
+# what reads each of them there (`calls`). A matrix, `poly(rank(age), 2)`, goes
+# by its columns: marginaleffects stacks vectors.
+.held_columns <- function(mf, terms) {
+  data <- calls <- list()
+  for (i in seq_along(terms)) {
+    x <- mf[[terms[i]]]
+    at <- paste0(".spicy_held", i)
+    if (NCOL(x) == 1L) {
+      data[[at]] <- x
+      calls[[i]] <- as.name(at)
+    } else {
+      at <- stats::setNames(paste0(at, "_", seq_len(ncol(x))), colnames(x))
+      data[at] <- .matrix_vectors(x)
+      calls[[i]] <- .bound_columns(at)
+    }
+  }
+  list(data = data, calls = calls)
+}
+
 # The AME rows without those of the variables of a term held as a column
 # (.ame_held_in_data()), whose reason is given: moving one row changes the
-# term on the others.
+# term on the others. A term that names no column has no such row, and its
+# reason is given too.
 .ame_drop_held <- function(rows, frozen) {
+  quoted <- function(x) paste0("`", x, "`", collapse = ", ")
+  tell <- function(what, why) {
+    spicy_warn(
+      c(
+        sprintf("No AME for %s%s: %s.", quoted(what), .ame_where(), why),
+        "i" = paste0(
+          "The AME of the other predictors are computed at its values in the ",
+          "fit. For its own AME, compute the column in the data before ",
+          "fitting the model."
+        )
+      ),
+      class = "spicy_undefined_stat"
+    )
+  }
+  if (length(frozen$unnamed) > 0L) {
+    tell(frozen$unnamed, "no column of the data is named there")
+  }
   if (length(frozen$variables) == 0L) {
     return(rows)
   }
@@ -408,25 +488,12 @@
     function(v) any(v %in% frozen$variables),
     NA
   )
-  quoted <- function(x) paste0("`", x, "`", collapse = ", ")
-  spicy_warn(
-    c(
-      sprintf(
-        paste0(
-          "No AME for %s%s: the value of %s depends on the other rows of the ",
-          "data."
-        ),
-        quoted(frozen$variables),
-        .ame_where(),
-        quoted(frozen$terms)
-      ),
-      "i" = paste0(
-        "The AME of the other predictors are computed at its values in the ",
-        "fit. For its own AME, compute the column in the data before ",
-        "fitting the model."
-      )
-    ),
-    class = "spicy_undefined_stat"
+  tell(
+    frozen$variables,
+    sprintf(
+      "the value of %s depends on the other rows of the data",
+      quoted(frozen$terms)
+    )
   )
   .ame_rows_at(rows, !hit)
 }
@@ -453,11 +520,16 @@
 # Why a fit whose terms depend on the other rows has no AME, NULL when it
 # has: a term that cannot be held (`frozen$held`), or a prediction on the
 # half of `data` where its variable is the largest that differs from the
-# prediction on all of them: a class that does not read "predvars", which
-# plm does not for poly() either.
+# prediction on all of them: a class that does not read "predvars". The same
+# for a term that names no column, whose fit has no AME either when no other
+# names one.
 .freeze_refusal <- function(frozen, fit, data) {
   terms <- frozen$held
-  moving <- c(frozen$found, frozen$basis)
+  moving <- unique(c(frozen$found, frozen$unnamed, frozen$basis))
+  if (length(terms) == 0L && length(frozen$unnamed) > 0L) {
+    named <- intersect(.ame_predictors(fit), names(data))
+    terms <- if (length(named) == 0L) frozen$unnamed
+  }
   if (length(terms) == 0L && length(moving) > 0L && is.data.frame(data)) {
     data <- as.data.frame(data)
     at <- function(rows) {
@@ -468,19 +540,31 @@
     }
     held <- intersect(all.vars(str2lang(moving[1L])), names(data))
     n <- nrow(data)
-    half <- order(as.matrix(data[[held[1L]]])[, 1L])[seq(ceiling(n / 2) + 1, n)]
+    by <- if (length(held) > 0L) as.matrix(data[[held[1L]]])[, 1L] else seq(n)
+    half <- order(by)[seq(ceiling(n / 2) + 1, n)]
     same <- tryCatch(
       suppressWarnings(suppressMessages(all.equal(
         at(seq_len(n))[half, , drop = FALSE],
         at(half)
       ))),
       # The AME of a model without predictions fails with its own warning.
-      error = function(e) length(frozen$found) == 0L
+      error = function(e) length(c(frozen$found, frozen$unnamed)) == 0L
     )
     if (!isTRUE(same)) terms <- moving
   }
   if (length(terms) == 0L) {
     return(NULL)
+  }
+  quoted <- function(x) paste0("`", x, "`", collapse = ", ")
+  unnamed <- intersect(terms, frozen$unnamed)
+  if (length(unnamed) > 0L) {
+    return(structure(
+      sprintf("no column of the data is named in %s.", quoted(unnamed)),
+      hint = paste0(
+        "Write the predictor in the formula as the name of a column of the ",
+        "data, and refit."
+      )
+    ))
   }
   structure(
     sprintf(
@@ -488,7 +572,7 @@
         "the value of %s depends on the other rows of the data, and the ",
         "prediction on moved data would change it."
       ),
-      paste0("`", terms, "`", collapse = ", ")
+      quoted(terms)
     ),
     hint = paste0(
       if (inherits(fit, "rms") || (is.list(fit) && !is.null(fit$Design))) {

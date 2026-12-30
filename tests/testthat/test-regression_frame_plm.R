@@ -1583,6 +1583,41 @@ test_that("plm: a refused variance names as remedy the variances the fit takes",
   long[long$estimate_type == "ame", c("term", "estimate", "std.error", "df")]
 }
 
+# plm sorts the data by an index of one variable, and numbers the periods.
+test_that("plm: the AME takes the weight of each row under an index of one variable", {
+  skip_on_cran()
+  skip_if_not_installed("plm", "2.6-6")
+  skip_if_not_installed("marginaleffects", "1.0.0")
+  utils::data("Produc", package = "plm", envir = environment())
+  withr::local_seed(8)
+  Produc <- Produc[sample(nrow(Produc)), setdiff(names(Produc), "year")]
+  Produc$w <- Produc$unemp^2
+  fit <- plm::plm(
+    log(gsp) ~ I(unemp^2) + log(emp),
+    Produc,
+    index = "state",
+    weights = w,
+    model = "pooling"
+  )
+  tab <- as.data.frame(table_regression(
+    fit,
+    show_columns = c("b", "ame"),
+    output = "long"
+  ))
+  ame <- tab$estimate[tab$estimate_type == "ame"]
+  expect_length(ame, 2L)
+  b <- stats::coef(fit)
+  mean_of <- function(x) stats::weighted.mean(x, Produc$w)
+  expect_equal(
+    ame,
+    c(
+      2 * b[["I(unemp^2)"]] * mean_of(Produc$unemp),
+      b[["log(emp)"]] * mean_of(1 / Produc$emp)
+    ),
+    tolerance = 1e-6
+  )
+})
+
 test_that("plm: a fit on a pdata.frame has the AME of the fit on its data", {
   skip_on_cran()
   skip_if_not_installed("plm", "2.6-6")

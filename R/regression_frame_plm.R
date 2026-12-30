@@ -933,8 +933,9 @@ as_regression_frame.plm <- function(
 # average over every row of the data would count them. The rows are those
 # the index identifies; when it cannot (an index plm built itself), the
 # complete cases of the variables of the formula, kept only if they
-# number the rows of the fit. NULL when the rows cannot be told: the data
-# cannot be found, or they changed after the fit.
+# number the rows of the fit. They come in the order of the fit. NULL when
+# the rows cannot be told: the data cannot be found, or they changed after
+# the fit.
 .plm_used_data <- function(fit) {
   dat <- .plm_data(fit)
   if (is.null(dat)) {
@@ -942,10 +943,13 @@ as_regression_frame.plm <- function(
   }
   # plm evaluates its formula on the data sorted by the index (the group when
   # there is one, the individual, the period), a predictor kept outside them
-  # included.
+  # included. The periods it numbers itself, whatever the data hold under
+  # that name, follow the order of the data.
   nm <- names(.plm_index(fit))
-  if (all(nm %in% names(dat))) {
-    keys <- lapply(dat[c(nm[-(1:2)], nm[1:2])], as.factor)
+  period <- if (!anyNA(.plm_row_positions(fit, dat) %||% NA)) nm[2L]
+  keys <- intersect(c(nm[-(1:2)], nm[1L], period), names(dat))
+  if (length(keys) > 0L) {
+    keys <- lapply(dat[keys], as.factor)
     dat <- dat[do.call(order, unname(keys)), , drop = FALSE]
   }
   dat <- .ame_add_outside(dat, fit, environment(stats::formula(fit)))

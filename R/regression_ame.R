@@ -172,9 +172,10 @@
 
 # The predictors of an AME, `variables` or those marginaleffects takes, but
 # for the constants of the formula (`m` of `I(x - m)`), which it warns are
-# not in the data: they stand around the formula, of another length. So is
-# the coding of `C(g, contr.sum)`, a function. They are named when the name of
-# one holds ":", which .ame_renamed() takes out.
+# not in the data: they stand around the formula, of another length. So are
+# the coding of `C(g, contr.sum)`, a function, and what a term held as a
+# column reads (.ame_held_in_data()), the fit of `resid(first)`. They are
+# named when the name of one holds ":", which .ame_renamed() takes out.
 .ame_without_constants <- function(model, variables, data) {
   fit <- if (inherits(model, .AME_RE_CLASS)) model$fit else model
   vars <- variables %||% .ame_predictors(fit)
@@ -187,15 +188,14 @@
   }
   own <- setdiff(names(data), attr(data, "spicy_constants"))
   gone <- setdiff(vars, own)
+  held <- str2expression(as.character(attr(fit, "spicy_held")))
+  coding <- .ame_coding_names(tryCatch(
+    stats::formula(fit),
+    error = function(e) NULL
+  ))
   gone <- c(
     Filter(is_constant, gone),
-    intersect(
-      gone,
-      .ame_coding_names(tryCatch(
-        stats::formula(fit),
-        error = function(e) NULL
-      ))
-    )
+    intersect(gone, c(all.vars(held), coding))
   )
   name <- length(gone) > 0L || any(grepl(":", vars, fixed = TRUE))
   if (name) setdiff(vars, gone) else variables
@@ -1358,8 +1358,8 @@ extract_ame_satterthwaite <- function(
 # A matrix goes by its columns (.ame_matrices()).
 .ame_lm_raw_data <- function(fit) {
   data <- .ame_lm_raw_rows(fit)
-  held <- attr(fit, "spicy_held")
-  data[names(held)] <- lapply(held, function(x) stats::model.frame(fit)[[x]])
+  held <- .held_columns(stats::model.frame(fit), attr(fit, "spicy_held"))$data
+  data[names(held)] <- held
   data <- .ame_positive_data(fit, data) %||% data
   .split_matrices(data, attr(fit, "spicy_matrices")$columns)
 }
@@ -4372,10 +4372,10 @@ extract_ame_glm <- function(
 }
 
 # Why no AME is taken when a predictor or an offset of the formula is a
-# column extracted from a data frame (`d$x`, `d[["x"]]`, `d[, "x"]`): the
-# prediction on moved data reads the same column again, whatever `x` is
-# there, and an AME of 0 was shown. An extracted constant, `p$knots`, is
-# shorter than the data, and is left alone.
+# column extracted from a data frame (`d$x`, `d[["x"]]`, `d[, "x"]`,
+# `with(d, x)`): the prediction on moved data reads the same column again,
+# whatever `x` is there, and an AME of 0 was shown. An extracted constant,
+# `p$knots`, is shorter than the data, and is left alone.
 .ame_formula_extracts <- function(fit) {
   trm <- tryCatch(stats::terms(fit), error = function(e) NULL)
   n <- if (inherits(fit, c("spicy_vglm", "fixest"))) {
@@ -4386,7 +4386,7 @@ extract_ame_glm <- function(
   env <- .ame_formula_env(fit)
   read <- function(e) tryCatch(eval(e, env), error = function(e) NULL)
   look <- function(e) {
-    if (as.character(e[[1L]])[1L] %in% c("$", "[[", "[")) {
+    if (as.character(e[[1L]])[1L] %in% c("$", "[[", "[", "with")) {
       if (is.list(read(e[[2L]])) && NROW(read(e)) >= n) {
         return(deparse1(e))
       }
