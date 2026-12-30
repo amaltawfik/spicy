@@ -897,11 +897,10 @@ predict.spicy_betareg_ame <- function(object, newdata = NULL, ...) {
   est <- unname(smp[, "Estimate"])
   se <- unname(smp[, "Std. Error"])
   if (!.is_model_vcov(vcov_type)) {
+    # `phi = FALSE` leaves the precision out of vcov() and of its sandwich.
+    fit$phi <- TRUE
     vc_full <- compute_model_vcov(fit, type = vcov_type, cluster = cluster)
-    pref <- paste0("(phi)_", nm)
-    if (all(pref %in% rownames(vc_full))) {
-      se <- unname(sqrt(diag(as.matrix(vc_full))[pref]))
-    }
+    se <- unname(sqrt(diag(as.matrix(vc_full))[paste0("(phi)_", nm)]))
   }
   stat <- est / se
   p <- 2 * stats::pnorm(-abs(stat))

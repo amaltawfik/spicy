@@ -236,6 +236,31 @@ test_that("CR1 reaches the Precision rows through the same vcovCL matrix", {
   )
 })
 
+test_that("a fit with `phi = FALSE` has the robust errors of its precision", {
+  skip_on_cran()
+  skip_if_not_installed("broom")
+  skip_if_not_installed("sandwich")
+  # vcov() and the scores of such a fit leave the precision out. The block
+  # kept its classical standard errors under the note of a CR1 variance.
+  d <- food_data()
+  full <- betareg::betareg(share ~ income + persons | persons, data = d)
+  part <- betareg::betareg(
+    share ~ income + persons | persons,
+    data = d,
+    phi = FALSE
+  )
+  robust <- function(fit) {
+    prec_rows(table_regression(fit, vcov = "CR1", cluster = d$persons))
+  }
+  expect_gt(
+    max(abs(
+      robust(full)$std.error / prec_rows(table_regression(full))$std.error - 1
+    )),
+    0.05
+  )
+  expect_equal(robust(part)$std.error, robust(full)$std.error)
+})
+
 test_that("p_adjust, keep, drop, labels and AME treat the block as the other components", {
   skip_if_not_installed("broom")
   d <- food_data()
