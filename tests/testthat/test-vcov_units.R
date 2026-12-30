@@ -696,6 +696,65 @@ test_that("the derivatives a glmer fit keeps are used when they hold", {
   other@optinfo$derivs <- NULL
   expect_identical(.fit_with_hessian(other), other)
   expect_identical(.merMod_re_sdcor_vcov(other), NA_character_)
+  # Nor does one on which lme4 stops, at the estimates or before.
+  linear <- lme4::lmer(score ~ z + (1 | id), data = d)
+  local({
+    stops <- function(...) stop("PIRLS loop resulted in NaN value")
+    local_mocked_bindings(.merMod_devfun = function(fit) stops)
+    expect_identical(.fit_with_hessian(far), far)
+    local_mocked_bindings(.merMod_devfun = function(fit) NULL)
+    expect_identical(.fit_with_hessian(far), far)
+    expect_identical(.merMod_re_sdcor_vcov(linear), NA_character_)
+  })
+})
+
+test_that("glmer: the deviance from the estimates is that of lme4", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("numDeriv")
+  d <- vu_data()
+  # The offset of the fit, by either way, counts beside the estimates.
+  fits <- list(
+    offset = lme4::glmer(
+      events ~ z + offset(x2 / 10) + (1 | id),
+      data = d,
+      family = stats::poisson(),
+      offset = off
+    ),
+    quadrature = lme4::glmer(
+      bin ~ z + offset(off) + (1 | id),
+      data = d,
+      family = stats::binomial("probit"),
+      nAGQ = 5L
+    ),
+    counts = lme4::glmer(
+      cbind(bin, w - bin) ~ z + (1 | id),
+      data = d,
+      family = stats::binomial("cloglog"),
+      offset = off
+    )
+  )
+  gap <- vapply(
+    fits,
+    function(fit) {
+      H <- .glmer_hessian(fit)
+      own <- lme4::getME(.merMod_copy(fit), "devfun")
+      local_mocked_bindings(.glmer_deviance = function(fit) own)
+      max(abs(solve(.glmer_hessian(fit), H) - diag(nrow(H))))
+    },
+    numeric(1)
+  )
+  expect_lt(max(gap), 1e-3)
+  # The same counts in every group, so a variance at 0: under a sqrt link, lme4
+  # (2.1.0) stops where the coefficients are 0.
+  same <- data.frame(y = c(1, 4, 2, 6), x = 0:3, g = gl(20, 4))
+  fit <- suppressMessages(lme4::glmer(
+    y ~ x + (1 | g),
+    data = same,
+    family = stats::poisson("sqrt")
+  ))
+  expect_true(lme4::isSingular(fit))
+  expect_type(.glmer_deviance(fit), "closure")
 })
 
 test_that("lmer: the standard error of a random slope in every unit", {

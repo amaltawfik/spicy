@@ -518,6 +518,8 @@ test_that("glmer binomial and Poisson: tabulated with a level of weight 0, any l
     expect_identical(out$a$info$n_obs, 177L)
     expect_identical(out$a$info$n_groups, c(id = 39L))
   }
+  # lme4 (2.1.0) stops on the last fit where the coefficients are 0.
+  expect_type(.glmer_deviance(fZ), "closure")
 })
 
 # ---- gam and bam -------------------------------------------------------------

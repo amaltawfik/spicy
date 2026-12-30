@@ -624,10 +624,25 @@
 
 # The deviance function of a glmer fit, in its variance parameters then its
 # coefficients, on the model frame it keeps. NULL when it does not give back
-# the deviance of the fit.
+# the deviance of the fit, or cannot be evaluated at the estimates.
+#
+# lme4 (2.1.0) starts it from the random effects that go with coefficients of 0.
+# It stopped there on a Poisson with the sqrt link, for a level whose rows all
+# weigh 0 or a variance at 0, and kept other random effects than those of the
+# fit in a Gamma with the identity link. The linear predictor of the estimates
+# goes in the offset, so that the start is at the random effects of the fit.
 .glmer_deviance <- function(fit) {
-  dev <- .merMod_devfun(fit)
-  at <- dev(c(lme4::getME(fit, "theta"), lme4::fixef(fit)))
+  theta <- lme4::getME(fit, "theta")
+  beta <- lme4::fixef(fit)
+  near <- fit
+  near@frame[["(offset)"]] <- (near@frame[["(offset)"]] %||% 0) +
+    drop(lme4::getME(fit, "X") %*% beta)
+  from <- .merMod_devfun(near)
+  if (is.null(from)) {
+    return(NULL)
+  }
+  dev <- function(par) from(par - c(0 * theta, beta))
+  at <- tryCatch(dev(c(theta, beta)), error = function(e) NA_real_)
   own <- fit@devcomp$cmp[["dev"]]
   if (isTRUE(abs(at - own) <= 1e-6 * max(1, abs(own)))) dev
 }

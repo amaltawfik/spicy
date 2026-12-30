@@ -1504,14 +1504,16 @@ inform_lmertest_hint <- function() {
     i_th <- seq_along(theta_hat)
     return(unname(J %*% V_tb[i_th, i_th, drop = FALSE] %*% t(J)))
   }
+  dfun <- .merMod_devfun(fit)
+  if (is.null(dfun)) {
+    return(NA_character_)
+  }
   if (is_glmm) {
-    dfun <- .merMod_devfun(fit)
     crit <- -2 * as.numeric(stats::logLik(fit))
     f <- function(par) dfun(.merMod_sdcor_to_theta(par, 1, block_sizes))
     x0 <- p0
     scale <- ifelse(is_cor, 1, pmax(abs(p0), 1 / size))
   } else {
-    dfun <- .merMod_devfun(fit)
     env <- environment(dfun)
     reml <- isTRUE(lme4::isREML(fit))
     n <- fit@devcomp$dims[["n"]]
@@ -1567,9 +1569,13 @@ inform_lmertest_hint <- function() {
   fit
 }
 
-# The deviance function of a merMod fit, which leaves the fit as it is.
+# The deviance function of a merMod fit, which leaves the fit as it is. NULL
+# when lme4 cannot give it.
 .merMod_devfun <- function(fit) {
-  lme4::getME(.merMod_copy(fit), "devfun")
+  tryCatch(
+    lme4::getME(.merMod_copy(fit), "devfun"),
+    error = function(e) NULL
+  )
 }
 
 # TRUE for random effects with a covariance structure other than lme4's
