@@ -28,6 +28,8 @@
 .fit_selection_heckman <- function() {
   skip_if_not_installed("sampleSelection")
   data("Mroz87", package = "sampleSelection", envir = environment())
+  # In dollars, maxLik() finds the information matrix singular.
+  Mroz87$faminc <- Mroz87$faminc / 1000
   sampleSelection::selection(
     lfp ~ age + faminc + kids5 + educ,
     wage ~ exper + educ + city,

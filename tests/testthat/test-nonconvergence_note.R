@@ -1265,6 +1265,12 @@ test_that("an infinite variance names its coefficients, and empties their cells"
   expect_true(all(is.na(out$coefs[at, cells])))
   expect_false(anyNA(out$coefs[-at, cells]))
   expect_equal(out$coefs$estimate, unname(coef(fit)))
+  frame$coefs$std_error <- Inf
+  expect_warning(
+    as_regression_frame_validated(fit, vcov = "HC3"),
+    "Infinite variance of every coefficient (outcome: mpg)",
+    fixed = TRUE
+  )
 })
 
 test_that("a NaN warning that is no negative variance reaches the user", {
