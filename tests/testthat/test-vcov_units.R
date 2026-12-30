@@ -535,7 +535,8 @@ test_that("glmmTMB: the same table in every unit", {
   lrt <- function(u) .null_lrt_glmmTMB(spread(vu_in(d, u)))$chi2
   one <- lrt(1)
   expect_gt(one, 1)
-  expect_lt(abs(lrt(1000) / one - 1), 1e-3)
+  expect_no_message(far <- lrt(1000))
+  expect_lt(abs(far / one - 1), 1e-3)
 })
 
 test_that("the derivatives a glmmTMB fit keeps are used when they hold", {

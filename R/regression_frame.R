@@ -1799,10 +1799,14 @@ validate_regression_frame <- function(frame) {
     args$dispformula <- on_frame(dif)
   }
   args <- c(args, .glmmTMB_null_held(fit, gone = "theta"))
-  fit_null <- tryCatch(
-    suppressWarnings(do.call(glmmTMB::glmmTMB, args)),
-    error = function(e) e
-  )
+  # A start that fails leaves the message "Timing stopped at:".
+  refit <- function(args) {
+    tryCatch(
+      suppressMessages(suppressWarnings(do.call(glmmTMB::glmmTMB, args))),
+      error = function(e) e
+    )
+  }
+  fit_null <- refit(args)
   if (inherits(fit_null, "error")) {
     # From beta = 0, a log-binomial or inverse-link null can start outside
     # its parameter space (NaN likelihood), and the dispersion model of a
@@ -1812,10 +1816,7 @@ validate_regression_frame <- function(frame) {
     fitted <- fit$obj$env$parList(fit$fit$par)
     fitted <- fitted[names(fitted) %in% c("beta", "betazi", "betadisp")]
     args$start[names(fitted)] <- fitted
-    fit_null <- tryCatch(
-      suppressWarnings(do.call(glmmTMB::glmmTMB, args)),
-      error = function(e) e
-    )
+    fit_null <- refit(args)
   }
   if (inherits(fit_null, "error")) {
     .warn_null_lrt_failed(fit_null)
