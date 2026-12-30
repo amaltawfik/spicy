@@ -2352,6 +2352,34 @@ test_that("a fixest fit made under another option `contrasts` is read under it",
   expect_identical(got$rows, c(a = TRUE, b = FALSE, c = FALSE, d = FALSE))
 })
 
+test_that("a fixest fit made under `contr.SAS` keeps its levels", {
+  skip_on_cran()
+  skip_if_not_installed("fixest")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  full <- fd_local()
+  # The option stays in force. The levels are reordered after the fit: its
+  # reference, the last one, comes first, or elsewhere.
+  withr::local_options(contrasts = c("contr.SAS", "contr.poly"))
+  shown <- c("b", "ame", "vif")
+  rows <- fd_table(stats::lm(y ~ x + g, full))$rows
+  expect_identical(names(rows), c("a", "b", "c", "d"))
+  expect_identical(names(which(rows)), "d")
+  for (fit in list(
+    fixest::feols(y ~ x + g, d),
+    fixest::feglm(b ~ x + g, d, family = binomial)
+  )) {
+    want <- fd_table(fit, shown)
+    expect_length(want$said, 0L)
+    expect_identical(want$rows, rows)
+    expect_gt(sum(abs(want$ame) > 0, na.rm = TRUE), 3L)
+    for (levels in list(c("d", "a", "b", "c"), c("b", "d", "a", "c"))) {
+      fd_put(transform(full, g = factor(g, levels = levels)))
+      expect_equal(fd_table(fit, shown), want)
+    }
+    fd_put(full)
+  }
+})
+
 test_that("the AME of a lean fixest fit take its weights", {
   skip_on_cran()
   skip_if_not_installed("fixest")
