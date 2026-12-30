@@ -881,6 +881,37 @@ test_that("each AME stands in the group of its equation", {
   expect_equal(as.numeric(row(both)), as.numeric(row(tab)))
 })
 
+test_that("a contrast that bears the name of a level has its own row", {
+  skip_if_no_sa()
+  d <- sa_data()
+  # The coefficients of `n`, n1 and n2, are not those of its levels 1 and 2.
+  d$n <- factor(as.integer(cut(d$age, c(0, 38, 48, 100))) - 1L)
+  fit <- function() sampleSelection::heckit(lfp ~ educ, wage ~ n, d)
+  own <- function(x) unname(stats::coef(x)[x$param$index$betaO][2:3])
+  # Under the default coding, the differences from the first level.
+  ame <- own(fit())
+  rows <- list(
+    contr.helmert = c("n1", "n2", "0", "1", "2"),
+    contr.sum = c("0", "1", "2")
+  )
+  says <- c(
+    contr.helmert = "n: each coefficient is a contrast of the coding set on",
+    contr.sum = "n: each coefficient compares its level with the mean of"
+  )
+  for (coding in names(rows)) {
+    withr::local_options(contrasts = c(coding, "contr.poly"))
+    two <- fit()
+    tab <- table_regression(two, show_columns = c("b", "ame"))
+    x <- as.data.frame(tab)
+    x <- x[x$variable %in% "n", ][-1L, ]
+    none <- rep(NA_real_, nrow(x) - 2L)
+    expect_identical(x$level, rows[[coding]])
+    expect_equal(x[["Outcome: B"]], c(own(two), none))
+    expect_equal(x[["Outcome: AME"]], c(none, ame), tolerance = 1e-6)
+    expect_match(attr(tab, "note"), says[[coding]], fixed = TRUE)
+  }
+})
+
 test_that("a variance that is not finite leaves the estimates alone", {
   skip_if_no_sa()
   d <- sa_data()

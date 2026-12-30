@@ -402,7 +402,9 @@ as_regression_frame.selection <- function(
   if (!is.null(coding)) {
     old <- options(contrasts = coding$option)
     on.exit(options(old), add = TRUE)
+    # Where the notes and the rows of a table look for them, as in an lm.
     fit$contrasts <- coding$factors
+    fit$xlevels <- coding$levels
   }
   fit <- .selection_fill_names(fit)
   # summary() reads the variance there.

@@ -301,9 +301,9 @@
 
 # The coding of the factors of a fit, which keeps its designs and not their
 # coding: `option`, the value of `options(contrasts = )` under which the data
-# give these designs, the one in force or another since the fit, and
-# `factors`, the coding of each factor. NULL for a fit without a factor, and
-# when no coding gives them.
+# give these designs, the one in force or another since the fit, `factors`,
+# the coding of each factor, and `levels`, its levels. NULL for a fit without
+# a factor, and when no coding gives them.
 .selection_contrasts <- function(fit) {
   classes <- lapply(c("selection", "outcome"), function(eq) {
     attr(.selection_equation_terms(fit, eq), "dataClasses")
@@ -325,9 +325,12 @@
     rows <- tryCatch(.selection_ame_rows(fit), finally = options(old))
     if (!is.character(rows)) {
       own <- do.call(c, lapply(unname(rows$designs), attr, "contrasts"))
+      own <- own[!duplicated(names(own))]
+      columns <- do.call(c, lapply(unname(rows$frames), as.list))
       return(list(
         option = codings[[k]],
-        factors = own[!duplicated(names(own))]
+        factors = own,
+        levels = lapply(columns[names(own)], .spicy_cat_levels)
       ))
     }
   }
