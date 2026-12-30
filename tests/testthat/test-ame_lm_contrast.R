@@ -549,6 +549,26 @@ test_that("a variable only in an interaction, a logical and a character have the
   }
 })
 
+test_that("a factor another term reads moves there too", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("clubSandwich")
+  d <- .ame_lm_data()
+  fit <- lm(y ~ g + I(g == "b"):x + z, data = d)
+  b <- stats::coef(fit)
+  by_x <- b[["I(g == \"b\")TRUE:x"]] - b[["I(g == \"b\")FALSE:x"]]
+  for (vc in c("classical", "CR2")) {
+    cl <- if (vc == "CR2") d$cl
+    a <- .ame_long(fit, vcov = vc, cluster = (cl))
+    expect_equal(
+      a$estimate[match(c("gb", "gc"), a$term)],
+      c(b[["gb"]] + by_x * mean(d$x), b[["gc"]]),
+      tolerance = 1e-6,
+      label = vc
+    )
+  }
+})
+
 test_that("the rows of zero weight are left out of the AME of an lm under CR2", {
   skip_on_cran()
   skip_if_not_installed("marginaleffects")

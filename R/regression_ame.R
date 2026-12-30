@@ -1284,7 +1284,8 @@ build_numeric_ame_contrast <- function(
 # average over observations of (design row at v = lvl) - (design row
 # at v = ref). Captures average effect of switching v from ref to
 # lvl while keeping other variables at their observed values. The
-# factor is set in the model frame, where `factor(cyl)` is the column.
+# factor is set in the model frame, where `factor(cyl)` is the column, and
+# its variable in the data, for the other terms that read it.
 build_factor_ame_contrast <- function(fit, v, lvl, ref) {
   data <- .ame_lm_raw_data(fit)
   mf <- .ame_lm_frame(fit, data)
@@ -1292,15 +1293,11 @@ build_factor_ame_contrast <- function(fit, v, lvl, ref) {
   # The variable of the data at the value that has this level.
   held <- mf[[.ame_factor_column(col, v, mf, fit)]] %||% data[[v]]
   design_at <- function(level) {
-    if (!is.factor(mf[[col]])) {
-      data[[v]][] <- data[[v]][match(level, as.character(held))]
-      return(.ame_lm_design(fit, .ame_lm_frame(fit, data)))
+    data[[v]][] <- data[[v]][match(level, as.character(held))]
+    nd <- .ame_lm_frame(fit, data)
+    if (is.factor(mf[[col]])) {
+      nd[[col]] <- factor(rep(level, nrow(mf)), levels = levels(mf[[col]]))
     }
-    nd <- mf
-    nd[[col]] <- factor(
-      rep(level, nrow(mf)),
-      levels = levels(mf[[col]])
-    )
     .ame_lm_design(fit, nd)
   }
   .ame_contrast_row_average(design_at(lvl) - design_at(ref), fit)
