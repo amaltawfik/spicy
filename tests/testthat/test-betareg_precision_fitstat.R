@@ -26,7 +26,7 @@ test_that("phi renders with the fit's own precision estimate", {
   fr <- as_regression_frame(fit)
   expect_equal(fr$info$fit_stats$phi, oracle, tolerance = 1e-12)
   # Multi-model all-betareg tables carry the row for every model.
-  fit2 <- betareg::betareg(yield ~ temp, data = get("GasolineYield"))
+  fit2 <- betareg::betareg(yield ~ temp, data = fit$model)
   out2 <- paste(
     capture.output(print(table_regression(
       list(A = fit, B = fit2),
@@ -65,10 +65,7 @@ test_that("phi is a row of the default betareg block at constant precision", {
 test_that("a modeled precision keeps phi out of the default, alone or beside", {
   skip_if_not_installed("betareg")
   fit <- .br_fit()
-  fit_v <- betareg::betareg(
-    yield ~ batch + temp | temp,
-    data = get("GasolineYield")
-  )
+  fit_v <- betareg::betareg(yield ~ batch + temp | temp, data = fit$model)
   for (m in list(fit_v, list(fit, fit_v))) {
     df <- as.data.frame(table_regression(m))
     expect_false("phi" %in% df$variable)
