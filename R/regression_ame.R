@@ -277,6 +277,7 @@
   if (isTRUE(args$vcov)) {
     args$vcov <- .ame_fit_vcov(model)
   }
+  args$numderiv <- .ame_numderiv(model, args$vcov)
   .ame_state$refused <- NULL
   # The default scale goes by the first class of the fit.
   if (!is.null(own) && inherits(model, "polr")) {

@@ -452,7 +452,7 @@
   # What the call passes on to predict().
   dots <- args[setdiff(
     names(args),
-    c("newdata", "variables", "vcov", "conf_level", "wts", "df")
+    c("newdata", "variables", "vcov", "conf_level", "wts", "df", "numderiv")
   )]
   found <- lapply(stats::setNames(nm = vars), function(v) {
     x <- as.numeric(data[[v]])
@@ -539,32 +539,41 @@
       ends <- ends(data[[v]])
     }
     more <- list(variables = stats::setNames(list(ends), v))
-    bayes <- inherits(model, c("stanreg", "brmsfit"))
-    if (slope && !bayes && !isFALSE(args$vcov)) {
-      more$numderiv <- .ame_reduced_numderiv(
-        marginaleffects::get_coef(model),
-        if (is.matrix(args$vcov)) {
-          args$vcov
-        } else {
-          marginaleffects::get_vcov(model, vcov = TRUE)
-        }
-      )
+    if (slope) {
+      more$numderiv <- .ame_numderiv(model, args$vcov, reduced = TRUE)
     }
     .ame_part(run(quote(marginaleffects::avg_comparisons), more), by = f$step)
   })
 }
 
-# The `numderiv` of a slope over a reduced step: Richardson's extrapolation,
-# with a step of 0.01 standard error for each coefficient. The forward
-# difference marginaleffects takes by default moves a coefficient by 1.5e-8
-# of its value, and the rounding of a slope over a small step, divided by
-# that, gave standard errors off by 1e-3 (polr). The steps of numDeriv are
-# absolute for a coefficient near 1e-6, that of a predictor in large units.
-# A coefficient the data say nothing of (the log of a variance of 0) has a
-# standard error in the thousands: its step stays within 0.01 of its size, or
-# of 1. `V`, the variance of the AME; a coefficient without a variance takes
-# a step of its own size.
-.ame_reduced_numderiv <- function(b, V) {
+# How marginaleffects derives an AME in the coefficients of `model`, for its
+# standard error: the `numderiv` of its call, NULL for its default. The
+# default is a forward difference that moves a coefficient by 1.5e-8 of its
+# value, 1e-10 at least. Beside a predictor of order 1e9, this is twice the
+# standard error of the coefficient: the standard error of the AME was off
+# by 50 percent. For a coefficient near 0 beside one of order 1e-2, it is
+# 2e-11 of it, lost in the rounding of the slopes: off by 3 percent. Outside
+# 1e-10 to 1e-3 standard errors, each coefficient takes a step of its own
+# (.ame_coef_steps()) and the derivative is Richardson's extrapolation, as
+# for a slope over a reduced step (`reduced`), which rounds more. `vcov`: the
+# variance of the AME, a matrix, or TRUE for that of the fit.
+.ame_numderiv <- function(model, vcov, reduced = FALSE) {
+  if (isFALSE(vcov) || inherits(model, c("stanreg", "brmsfit"))) {
+    return(NULL)
+  }
+  b <- marginaleffects::get_coef(model)
+  V <- if (is.matrix(vcov)) {
+    vcov
+  } else {
+    tryCatch(
+      suppressWarnings(marginaleffects::get_vcov(model, vcov = TRUE)),
+      error = function(e) NULL
+    )
+  }
+  move <- pmax(abs(b) * sqrt(.Machine$double.eps), 1e-10) / .ame_coef_se(b, V)
+  if (!reduced && !any(move < 1e-10 | move > 1e-3, na.rm = TRUE)) {
+    return(NULL)
+  }
   list(
     "richardson",
     d = 0,
@@ -574,17 +583,29 @@
   )
 }
 
+# The step of each coefficient of `b` for a derivative of the AME: 0.01
+# standard error. The step of numDeriv is absolute for a coefficient near
+# 1e-6, that of a predictor in large units. A coefficient the data say
+# nothing of (the log of a variance of 0) has a standard error in the
+# thousands: its step stays within 0.01 of its size, or of 1. A coefficient
+# without a variance takes a step of its own size.
 .ame_coef_steps <- function(b, V) {
-  se <- suppressWarnings(sqrt(diag(as.matrix(V))))
+  se <- .ame_coef_se(b, V)
+  own <- 1e-4 * pmax(abs(b), 1e-4, na.rm = TRUE)
+  unname(ifelse(is.na(se), own, 1e-2 * pmin(se, pmax(abs(b), 1))))
+}
+
+# The standard errors of the coefficients `b` in the variance `V`, by name
+# when it has their names; NA for a coefficient without one.
+.ame_coef_se <- function(b, V) {
+  se <- if (!is.null(V)) suppressWarnings(sqrt(diag(as.matrix(V))))
   if (!is.null(names(b)) && all(names(b) %in% names(se))) {
     se <- se[names(b)]
   }
   if (length(se) != length(b)) {
     se <- rep(NA_real_, length(b))
   }
-  own <- 1e-4 * pmax(abs(b), 1e-4, na.rm = TRUE)
-  near <- 1e-2 * pmin(se, pmax(abs(b), 1))
-  unname(ifelse(is.finite(se) & se > 0, near, own))
+  ifelse(is.finite(se) & se > 0, se, NA_real_)
 }
 
 # ---- An AME table made of several ------------------------------------------

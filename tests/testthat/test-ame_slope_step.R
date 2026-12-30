@@ -283,6 +283,7 @@ test_that("the standard error holds beside a coefficient the data do not tell", 
 test_that("a good default step leaves the AME of avg_slopes() as it is", {
   skip_on_cran()
   skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("betareg")
   d <- slope_data()
   far <- d[d$x > 0, ]
   fits <- list(
@@ -290,9 +291,11 @@ test_that("a good default step leaves the AME of avg_slopes() as it is", {
     lm(y ~ sqrt(x) + z, data = far),
     lm(y ~ log(age) + z, data = d),
     glm(yb ~ poly(z, 3), family = binomial, data = d),
-    glm(yb ~ qlogis(p), family = binomial, data = d)
+    glm(yb ~ qlogis(p), family = binomial, data = d),
+    # The derivative in the coefficients is numerical.
+    betareg::betareg(p ~ log(age) + z, data = d)
   )
-  vars <- c("x", "x", "age", "z", "p")
+  vars <- c("x", "x", "age", "z", "p", "age")
   for (i in seq_along(fits)) {
     res <- slope_tab(fits[[i]])
     me <- marginaleffects::avg_slopes(fits[[i]], variables = vars[i])
@@ -607,9 +610,15 @@ test_that("the coefficients without a variance do not stop the table", {
   dimnames(V) <- list(c("c", "b", "a"), c("c", "b", "a"))
   expect_equal(.ame_coef_steps(c(b = 3, c = 2), V), c(3e-4, 0.02))
   expect_equal(.ame_coef_steps(c(u = 3, v = 2), V), c(3e-4, 2e-4))
+  expect_equal(.ame_coef_steps(c(u = 3, v = 2), NULL), c(3e-4, 2e-4))
   d <- slope_data()
   fit <- MASS::polr(yo ~ log(inc) + z, data = d, Hess = TRUE)
   V <- stats::vcov(fit)
+  # The derivative of marginaleffects is left as it is when it suits, or
+  # when nothing tells.
+  expect_null(.ame_numderiv(fit, V))
+  expect_null(.ame_numderiv(fit, NA * V))
+  expect_null(.ame_numderiv(fit, FALSE))
   V["z", ] <- V[, "z"] <- 0
   tab <- .spicy_avg_ame(fit, vcov = V)
   own <- tab[tab$term == "inc", ]
@@ -1080,16 +1089,40 @@ test_that("values of order 1e-9 are not taken for 0 and 1", {
   expect_warning(expect_exact(gone, "sqrt(mole)", exact), "on the model frame")
 })
 
-test_that("the standard error holds beside a predictor in small units", {
+test_that("the standard error does not depend on the unit of a predictor", {
   skip_on_cran()
   skip_if_not_installed("marginaleffects")
   skip_if_not_installed("mgcv")
+  skip_if_not_installed("rms")
   d <- slope_data()
-  d$mole <- (d$x + 0.2) * 1e-9
-  d$x <- d$x + 0.2
-  rows <- function(f) slope_tab(mgcv::gam(f, family = binomial, data = d))
-  whole <- rows(yb ~ log(x) + x + z)
-  small <- rows(yb ~ log(mole) + mole + z)
-  expect_equal(small$ame$estimate * c(1e-9, 1), whole$ame$estimate)
-  expect_equal(small$ame$se * c(1e-9, 1), whole$ame$se, tolerance = 1e-3)
+  d$off <- d$z / 2
+  x <- d$x + 0.2
+  # The variance insight reads, the derivative of marginaleffects, and that of
+  # an ordinal fit with an offset (lrm() inverts no information beyond 1e6).
+  fits <- expression(
+    mgcv::gam(yb ~ log(x) + x + z, family = binomial, data = d),
+    mgcv::gam(yb ~ x + z, family = binomial, data = d),
+    rms::lrm(yo ~ x + offset(off), data = d, x = TRUE, y = TRUE)
+  )
+  units <- list(c(1e-9, 1e9), c(1e-9, 1e9), c(1e-6, 1e6))
+  for (i in seq_along(fits)) {
+    d$x <- x
+    whole <- slope_tab(eval(fits[[i]]))$ame
+    expect_true(all(whole$se > 0))
+    for (unit in units[[i]]) {
+      d$x <- x * unit
+      ame <- slope_tab(eval(fits[[i]]))$ame
+      by <- ifelse(whole$term == "z", 1, unit)
+      expect_equal(ame$estimate * by, whole$estimate, tolerance = 1e-6)
+      expect_equal(ame$se * by, whole$se, tolerance = 1e-3)
+    }
+  }
+  # No effect at all, by design: the slope of a row is then p (1 - p) times
+  # the coefficient, and so is the standard error.
+  even <- data.frame(
+    x = rep(c(-2, -1, 1, 2), each = 5) * 1e-4,
+    hit = rep(c(1, 1, 0, 0, 0), 4)
+  )
+  res <- slope_tab(mgcv::gam(hit ~ x, family = binomial, data = even))
+  expect_equal(slope_row(res, "x")$se, res$b$se[2L] * 0.24, tolerance = 1e-3)
 })
