@@ -385,6 +385,43 @@ test_that("a global object of the same name and size is not read", {
   expect_equal(beta_age, 0.360603, tolerance = 1e-5)
 })
 
+test_that("a predictor kept outside the data is read with their rows", {
+  skip_on_cran()
+  skip_if_not_installed("nlme")
+  skip_if_not_installed("marginaleffects")
+  nm <- "x_rows_outside"
+  skip_if(exists(nm, envir = globalenv(), inherits = FALSE))
+  d <- .rows_data()
+  set.seed(5)
+  d[[nm]] <- round(stats::rnorm(nrow(d)), 2)
+  assign(nm, d[[nm]], envir = globalenv())
+  withr::defer(rm(list = nm, envir = globalenv()))
+  fits <- function(dd) {
+    list(
+      nlme::gls(distance ~ age + x_rows_outside, dd, na.action = na.omit),
+      nlme::lme(
+        distance ~ age + x_rows_outside,
+        data = dd,
+        random = ~ 1 | Subject,
+        na.action = na.omit
+      )
+    )
+  }
+  # Every row used, then five dropped: the variable, which nlme finds in the
+  # workspace, is longer than the rows of the fit.
+  for (dd in list(d[!is.na(d$distance), ], d)) {
+    assign(nm, dd[[nm]], envir = globalenv())
+    outside <- fits(dd[setdiff(names(dd), nm)])
+    twins <- fits(dd)
+    for (k in 1:2) {
+      expect_no_warning(got <- .rows_frame(outside[[k]]))
+      ame <- got$coefs$estimate_type == "ame"
+      expect_setequal(got$coefs$term[ame], c("age", nm))
+      .expect_same_frame(got, .rows_frame(twins[[k]]))
+    }
+  }
+})
+
 test_that("a tibble with subset and NA gives the rows of the model", {
   skip_on_cran()
   skip_if_not_installed("nlme")

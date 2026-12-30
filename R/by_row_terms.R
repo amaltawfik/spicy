@@ -171,7 +171,8 @@
 
 # The data the terms of `fit` may have been evaluated on, the likeliest
 # first: model.frame() evaluates them on every row of the `data` of the call
-# before `subset` and the missing values, nlme on the rows used. Functions,
+# before `subset` and the missing values, nlme on the rows used. A variable
+# kept outside the data is read with them (.ame_add_outside()). Functions,
 # so that a source is read only when the one before does not serve.
 .freeze_sources <- function(fit) {
   if (inherits(fit, c("lme", "gls"))) {
@@ -186,7 +187,8 @@
   list(
     function() {
       cl <- stats::getCall(fit)
-      if (!is.null(cl$data)) eval(cl$data, .ame_formula_env(fit))
+      env <- .ame_formula_env(fit)
+      if (!is.null(cl$data)) .ame_add_outside(eval(cl$data, env), fit, env)
     },
     function() .ame_formula_env_data(fit),
     function() .ame_model_data(fit)

@@ -312,6 +312,37 @@ test_that("data built in the call, under another name or in a function keep the 
   expect_ame_refused(adc_run(fit), b)
 })
 
+test_that("a predictor kept outside the data has its AME, as a column has", {
+  skip_on_cran()
+  skip_if_no_adc()
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("lme4")
+  d <- adc_data()
+  out <- d$z
+  d$inside <- out
+  calls <- list(
+    quote(lm(y ~ x + I(V^2), data = d)),
+    quote(glm(yb ~ x + V, family = binomial, data = d)),
+    # Held at the mean of all the rows of the data.
+    quote(glm(yb ~ x + I(V - mean(V)) + I((V - mean(V))^2), binomial, d)),
+    quote(MASS::rlm(y ~ x + V, data = d)),
+    quote(MASS::polr(ord ~ x + V, data = d, Hess = TRUE)),
+    quote(lme4::lmer(y ~ x + V + (1 | id), data = d))
+  )
+  for (lost in list(integer(), c(3, 7, 11))) {
+    # The variable is longer than the rows of the fit.
+    d$x[lost] <- NA
+    for (cl in if (length(lost)) calls else calls[1:2]) {
+      twin <- eval(do.call(substitute, list(cl, list(V = quote(inside)))))
+      want <- adc_run(twin)$ame
+      fit <- eval(do.call(substitute, list(cl, list(V = quote(out)))))
+      got <- expect_ame_kept(fit)
+      expect_length(got$warnings, 0L)
+      expect_equal(unname(got$ame), unname(want), tolerance = 1e-8)
+    }
+  }
+})
+
 test_that("mixed, multinomial, ordinal and zero-inflated fits keep the AME", {
   skip_if_no_adc()
   d <- adc_data()

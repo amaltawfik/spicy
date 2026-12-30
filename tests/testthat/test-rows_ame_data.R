@@ -359,6 +359,29 @@ test_that("the AME of a logistf fit is taken on the rows it used, not on `subset
   expect_equal(rad_ame(a, "age"), -0.007816361, tolerance = 1e-6)
 })
 
+test_that("rms and logistf fits read a predictor kept outside their data", {
+  skip_on_cran()
+  skip_if_not_installed("rms")
+  skip_if_not_installed("logistf")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  d <- rad_birthwt()
+  out <- d$lwt
+  fits <- list(
+    function(d) logistf::logistf(low ~ age * out, data = d),
+    function(d) rms::ols(bwt ~ age * out, data = d)
+  )
+  for (lost in list(integer(), c(4, 90))) {
+    # The variable is longer than the rows of the fit.
+    d$age[lost] <- NA
+    for (fit in fits) {
+      a <- rad_long(fit(d))
+      expect_length(rad_ame(a, "out"), 1L)
+      expect_length(attr(a, "warning_classes"), 0L)
+      expect_same_table(a, rad_long(fit(transform(d, out = lwt))))
+    }
+  }
+})
+
 test_that("a logistf fit whose data lost its rows keeps the refusal", {
   skip_on_cran()
   skip_if_not_installed("logistf")

@@ -1220,7 +1220,9 @@ as_regression_frame.gls <- function(
 # the copy an lme keeps (keep.data = TRUE), `data` evaluated in the
 # environment of the formula (where the fit was made, inside a function
 # too), then from nlme's namespace and the search path, as
-# nlme::getData() does. Without `data`, the variables themselves. A list of
+# nlme::getData() does. Without `data`, the variables themselves. A variable
+# of the formulas kept outside the data, which nlme evaluates from its
+# namespace on, is read with them (.ame_add_outside()). A list of
 # list(data, kept).
 .nlme_call_data <- function(fit) {
   out <- list()
@@ -1246,7 +1248,10 @@ as_regression_frame.gls <- function(
       out[[length(out) + 1L]] <- list(data = d, kept = FALSE)
     }
   }
-  out
+  lapply(out, function(cand) {
+    cand$data <- .ame_add_outside(cand$data, fit, asNamespace("nlme"))
+    cand
+  })
 }
 
 # Are the rows of an evaluated candidate those of the fit? The response

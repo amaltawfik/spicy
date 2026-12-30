@@ -1018,6 +1018,38 @@ test_that("plm: the AME averages over the rows the fit used", {
   expect_equal(ame_value(f1), hand(f1), tolerance = 1e-6)
 })
 
+test_that("plm: a predictor kept outside the data is read with their rows", {
+  skip_on_cran()
+  skip_if_not_installed("plm", "2.6-6")
+  skip_if_not_installed("marginaleffects")
+  G <- .plm_grunfeld()
+  set.seed(7)
+  G <- G[sample(nrow(G)), ]
+  G$inv[seq_len(30)] <- NA
+  out <- G$capital
+  G$capital <- NULL
+  for (m in c("pooling", "within")) {
+    f <- plm::plm(inv ~ value * out, G, model = m)
+    # plm sorted the data, not the variable: the rows are those of its frame.
+    mf <- lapply(stats::model.frame(f), as.numeric)
+    expect_gt(abs(mean(mf$out) - mean(out[!is.na(G$inv)])), 1)
+    b <- stats::coef(f)
+    expect_no_warning(
+      cf <- as_regression_frame(f, show_columns = c("b", "ame"))$coefs
+    )
+    a <- cf[cf$estimate_type == "ame", ]
+    expect_equal(
+      a$estimate[match(c("value", "out"), a$term)],
+      c(
+        b[["value"]] + b[["value:out"]] * mean(mf$out),
+        b[["out"]] + b[["value:out"]] * mean(mf$value)
+      ),
+      tolerance = 1e-6,
+      label = m
+    )
+  }
+})
+
 test_that("plm: the rows of the fit are not guessed when they cannot be told", {
   skip_on_cran()
   skip_if_not_installed("plm", "2.6-6")

@@ -265,6 +265,19 @@ test_that("an offset kept outside the data stays on its rows", {
 
 # ---- Against the engine of the same model -----------------------------------
 
+test_that("a predictor kept outside the data has its AME", {
+  skip_if_no_va()
+  d <- va_d
+  d$x[c(3, 50)] <- NA
+  d$inside <- out <- d$z
+  fam <- list(parallel = TRUE)
+  fit <- va_fit(o ~ x + out, "cumulative", .fam = fam, data = d)
+  twin <- va_fit(o ~ x + inside, "cumulative", .fam = fam, data = d)
+  expect_no_warning(got <- ame_spicy(fit))
+  got$key <- sub("out", "inside", got$key, fixed = TRUE)
+  va_expect_same(got, ame_spicy(twin), 1e-9, 1e-6)
+})
+
 test_that("the AME of an ordinal fit are those of clm(), polr() and multinom()", {
   skip_if_no_va("ordinal", "MASS", "nnet")
   par <- list(parallel = TRUE)

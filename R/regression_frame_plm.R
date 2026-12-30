@@ -940,6 +940,15 @@ as_regression_frame.plm <- function(
   if (is.null(dat)) {
     return(NULL)
   }
+  # plm evaluates its formula on the data sorted by the index (the group when
+  # there is one, the individual, the period), a predictor kept outside them
+  # included.
+  nm <- names(.plm_index(fit))
+  if (all(nm %in% names(dat))) {
+    keys <- lapply(dat[c(nm[-(1:2)], nm[1:2])], as.factor)
+    dat <- dat[do.call(order, unname(keys)), , drop = FALSE]
+  }
+  dat <- .ame_add_outside(dat, fit, environment(stats::formula(fit)))
   pos <- .plm_row_positions(fit, dat)
   if (!is.null(pos) && !anyNA(pos) && anyDuplicated(pos) == 0L) {
     return(dat[pos, , drop = FALSE])

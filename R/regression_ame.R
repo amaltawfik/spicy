@@ -3252,7 +3252,7 @@ extract_ame_glm <- function(
   }
   if (inherits(model, "spicy_vglm_ame")) {
     return(tryCatch(
-      .vglm_ame_predict(model, newdata),
+      suppressWarnings(.vglm_ame_predict(model, newdata)),
       error = function(e) NULL
     ))
   }
@@ -3379,6 +3379,7 @@ extract_ame_glm <- function(
   if (!is.data.frame(d) || is.null(rn)) {
     return(NULL)
   }
+  d <- .ame_add_outside(d, fit, environment(fit$formula))
   i <- match(rn, rownames(d))
   if (anyNA(i)) {
     return(NULL)
@@ -3466,9 +3467,12 @@ extract_ame_glm <- function(
 # frame the fit stored (or of its fitted values), matched by name, so
 # that a `subset` is never applied again. A call without `data`, as
 # `with()` makes on imputed data sets, has for data the variables found
-# from its formula, the workspace included (.cluster_data_with()). NULL
-# when the data found do not hold the rows of the fit.
+# from its formula, the workspace included (.cluster_data_with()). Those
+# a formula reads beside its `data` are added to them
+# (.ame_add_outside()). NULL when the data found do not hold the rows of
+# the fit.
 .ame_formula_env_data <- function(fit) {
+  fit <- if (inherits(fit, .AME_RE_CLASS)) fit$fit else fit
   env <- .ame_formula_env(fit)
   cl <- tryCatch(stats::getCall(fit), error = function(e) NULL)
   if (!is.environment(env)) {
@@ -3488,15 +3492,19 @@ extract_ame_glm <- function(
   } else {
     # One column per outcome category for a multinom.
     # The fitted values of a lean fixest fit are predictions on its data.
-    p <- tryCatch(
-      .without_contrasts_dropped(stats::fitted(fit)),
+    # Those of an rms fit have NA for the rows it dropped.
+    tryCatch(
+      {
+        p <- as.matrix(.without_contrasts_dropped(stats::fitted(fit)))
+        rownames(p)[!is.na(p[, 1L])]
+      },
       error = function(e) NULL
     )
-    if (is.matrix(p)) rownames(p) else names(p)
   }
   if (!is.data.frame(d) || is.null(rn)) {
     return(NULL)
   }
+  d <- .ame_add_outside(d, fit, env)
   # dynlm() names the rows of its frame after the dates of the series.
   i <- if (inherits(fit, "dynlm") && nrow(d) == length(rn)) {
     seq_along(rn)
@@ -3507,6 +3515,24 @@ extract_ame_glm <- function(
     return(NULL)
   }
   d[i, , drop = FALSE]
+}
+
+# `data`, all the rows of the call of `fit`, with the variables of its
+# formulas they do not have, read where the fit found them, from `env` on:
+# a value for each row. The others are constants (`m` of `I(x - m)`).
+.ame_add_outside <- function(
+  data,
+  fit,
+  env,
+  vars = unlist(lapply(.ame_formulas(fit), all.vars))
+) {
+  for (v in setdiff(vars, names(data))) {
+    x <- get0(v, envir = env)
+    if (is.atomic(x) && NROW(x) == nrow(data)) {
+      data[[v]] <- x
+    }
+  }
+  data
 }
 
 # The functions that give back their first argument one for one.
@@ -3802,20 +3828,27 @@ extract_ame_glm <- function(
 # fit (.ame_formula_env_data()), attached with set_modeldata() when the
 # model predicts on them what it fitted. A `subset` given as a vector
 # local to a function, which insight cannot evaluate, is found again
-# this way. Returns the fit, the data and the reason, unchanged when the
-# data of the call do not agree with the fit.
+# this way, and so is a predictor kept outside the data, which has no AME
+# without its column. Returns the fit, the data and the reason, unchanged
+# when the data of the call do not agree with the fit.
 .ame_formula_env_rescue <- function(fit, data, why) {
   out <- list(fit = fit, data = data, why = why)
-  # insight finds no `g` for an mmrm of `C(g, contr.sum)`.
-  whole <- is.data.frame(data) &&
-    all(
-      .ame_without_constants(fit, .ame_predictors(fit), data) %in% names(data)
-    )
   if (
     !is.null(attr(fit, "marginaleffects_modeldata")) ||
-      (is.null(why) && whole && !isTRUE(attr(data, "spicy_from_frame"))) ||
       utils::packageVersion("marginaleffects") < "1.0.0"
   ) {
+    return(out)
+  }
+  # insight finds no `g` for an mmrm of `C(g, contr.sum)`. A predictor kept
+  # outside the data is longer than them when the fit dropped rows, as a
+  # constant of the formula may be: the data of the call tell.
+  vars <- .ame_predictors(fit)
+  lacks <- setdiff(vars, names(data))
+  d_env <- if (length(lacks) > 0L) .ame_formula_env_data(fit)
+  whole <- is.data.frame(data) &&
+    all(.ame_without_constants(fit, vars, data) %in% names(data)) &&
+    !any(lacks %in% names(d_env))
+  if (is.null(why) && whole && !isTRUE(attr(data, "spicy_from_frame"))) {
     return(out)
   }
   own <- .ame_frame_own_columns(fit, data)
@@ -3825,7 +3858,7 @@ extract_ame_glm <- function(
     why <- out$why
   }
   cl <- tryCatch(stats::getCall(fit), error = function(e) NULL)
-  d_env <- .ame_formula_env_data(fit)
+  d_env <- d_env %||% .ame_formula_env_data(fit)
   if (
     is.data.frame(d_env) &&
       is.null(.ame_data_check(fit, d_env)) &&
