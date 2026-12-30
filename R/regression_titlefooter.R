@@ -2344,10 +2344,10 @@ build_weights_offset_footer_block_from_frames <- function(
 
 # The offset of a fit: the offset() terms of its conditional formula, then
 # the `offset =` argument of its call, joined by " + "; NA without one, ""
-# when the call holds its values. plm leaves it out of the fit, and its
-# frame says so (.plm_warn_offset()).
+# when the call holds its values. plm() and flac() leave it out of the fit, and
+# their frames say so (.plm_warn_offset(), .flac_warn_offset()).
 .reg_offset_text <- function(fit) {
-  if (is.null(fit) || inherits(fit, "plm")) {
+  if (is.null(fit) || inherits(fit, "plm") || .flac_offset_left_out(fit)) {
     return(NA_character_)
   }
   tt <- if (inherits(fit, c("zeroinfl", "hurdle"))) {

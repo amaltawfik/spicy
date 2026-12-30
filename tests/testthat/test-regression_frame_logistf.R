@@ -1356,6 +1356,42 @@ test_that("a FLIC or FLAC fit without an intercept is refused with the reason", 
   expect_identical(b$term, c("x", "z", "w"))
 })
 
+test_that("a FLAC fit that leaves its offset out says so", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  d <- .lf_offset_data()
+  d$z <- rev(d$off)
+  flac <- function(...) {
+    do.call(logistf::flac, list(y ~ x + z, data = d, pl = FALSE, ...))
+  }
+  fit <- flac(offset = d$off)
+  bare <- flac()
+  # Sentinel on logistf 1.26.1.
+  skip_if(
+    abs(stats::coef(fit)[["x"]] - stats::coef(bare)[["x"]]) > 0.05,
+    "flac() counts the offset"
+  )
+  for (f in list(fit, flac(offset = d$off, model = FALSE))) {
+    expect_warning(
+      tab <- table_regression(f),
+      "`flac()` left the offset out of the fit.",
+      fixed = TRUE,
+      class = "spicy_caveat"
+    )
+    expect_identical(attr(tab, "note"), attr(table_regression(bare), "note"))
+  }
+  # The AME are those of the fit shown.
+  expect_warning(sp <- ame_spicy(fit), "left the offset out", fixed = TRUE)
+  expect_equal(sp$est, ame_spicy(bare)$est, tolerance = 0.05)
+  # With weights too, no FLIC fit counts both.
+  expect_warning(
+    table_regression(flac(offset = d$off, weights = d$w)),
+    "Tabulate the `logistf()` fit, which counts it.",
+    fixed = TRUE
+  )
+})
+
 test_that("the check of the FLIC intercept names no cause it does not know", {
   skip_on_cran()
   skip_if_not_installed("logistf")

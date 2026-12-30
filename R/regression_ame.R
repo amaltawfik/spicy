@@ -3053,11 +3053,13 @@ extract_ame_glm <- function(
   }
   # predict() of a logistf, flic or flac fit leaves the offset out of a
   # prediction on data (logistf 1.26.1), and an AME taken on those
-  # predictions would be wrong. predict() of a multinom fit reads past the
-  # end of its design in its place (nnet 7.3-20), which can stop R.
+  # predictions would be wrong, unless the fit leaves it out too. predict() of
+  # a multinom fit reads past the end of its design in its place (nnet
+  # 7.3-20), which can stop R.
   if (
     (inherits(model, c("logistf", "flic", "flac")) &&
-      .logistf_has_offset(model)) ||
+      .logistf_has_offset(model) &&
+      !.flac_offset_left_out(model)) ||
       (inherits(model, "multinom") && !is.null(attr(model$terms, "offset")))
   ) {
     return(structure(

@@ -129,6 +129,36 @@ as_regression_frame.flac <- function(
     ))
 }
 
+# flac() takes an offset and fits the augmented data without it (logistf
+# 1.26.1), without a word. Its linear predictors tell, or its call when the
+# design is not known.
+.flac_offset_left_out <- function(fit) {
+  if (!inherits(fit, "flac")) {
+    return(FALSE)
+  }
+  k <- .logistf_design(fit)$offsets
+  if (is.null(k)) .logistf_has_offset(fit) else k == 0
+}
+
+# logistf(flic = TRUE), which counts it, leaves the case weights out
+# (.logistf_check_flic_intercept()).
+.flac_warn_offset <- function(fit) {
+  if (.flac_offset_left_out(fit)) {
+    w <- .logistf_design(fit)$w
+    spicy_warn(
+      c(
+        "`flac()` left the offset out of the fit.",
+        "i" = if (any(w != w[1L])) {
+          "Tabulate the `logistf()` fit, which counts it."
+        } else {
+          "Fit the model with `logistf(flic = TRUE)`, which counts it."
+        }
+      ),
+      class = "spicy_caveat"
+    )
+  }
+}
+
 
 # Tjur's R-squared of the predicted probabilities of the fit (those of
 # FLIC and FLAC are the corrected ones), each row counted by its case
@@ -563,6 +593,7 @@ as_regression_frame.flac <- function(
   .logistf_check_level(fit, ci_level)
   .logistf_warn_ignored_subset(fit)
   .logistf_check_intercept(fit)
+  .flac_warn_offset(fit)
   # predict(), which the AME calls, and the refits code the factors by the
   # option in force.
   old <- options(contrasts = .logistf_contrasts(fit))
