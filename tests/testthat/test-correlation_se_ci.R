@@ -280,26 +280,29 @@ test_that("glmmTMB (Days | Subject): rho row has finite SE + CI", {
 test_that("a glmmTMB row has its SE + CI whatever the name of its term", {
   skip_on_cran()
   skip_if_not_installed("glmmTMB")
-  skip_if_not_installed("lme4")
   # "^" and "+" were read as a pattern, and a pair of names cut at every
   # ", ": 0.14.1 leaves these rows empty. The oracle is the same model under
   # plain names.
-  s <- lme4::sleepstudy
-  s$late <- pmax(s$Days - 4, 0)^2 / 10
-  s$week <- factor(rep_len(c("1", "2+"), nrow(s)))
-  s$w <- factor(s$week, labels = c("a", "b"))
+  d <- data.frame(g = factor(rep(1:40, each = 12)), w = c("a", "b"))
+  d$age <- factor(d$w, labels = c("18-64", "65+"))
+  withr::with_seed(1, {
+    d$x <- stats::rnorm(480)
+    u <- matrix(stats::rnorm(120), 40)[d$g, ]
+    d$z <- pmax(d$x, 0)^2
+    d$y <- u[, 1] + u[, 2] * d$z + u[, 3] * (d$w == "b") + stats::rnorm(480)
+  })
   uncertainty <- function(f) {
-    fit <- glmmTMB::glmmTMB(f, data = s)
+    fit <- glmmTMB::glmmTMB(f, data = d)
     vc <- as_regression_frame(fit)$info$random_effects$variance_components
     as.matrix(vc[c("std_error", "ci_lower", "ci_upper")])
   }
-  own <- uncertainty(Reaction ~ (I(pmax(Days - 4, 0)^2 / 10) | Subject))
+  own <- uncertainty(y ~ (I(pmax(x, 0)^2) | g))
   expect_identical(dim(own), c(4L, 3L))
   expect_false(anyNA(own))
-  expect_equal(own, uncertainty(Reaction ~ (late | Subject)))
-  own <- uncertainty(Reaction ~ (0 + week | Subject))
+  expect_equal(own, uncertainty(y ~ (z | g)))
+  own <- uncertainty(y ~ (0 + age | g))
   expect_false(anyNA(own))
-  expect_equal(own, uncertainty(Reaction ~ (0 + w | Subject)))
+  expect_equal(own, uncertainty(y ~ (0 + w | g)))
 })
 
 test_that("nlme::lme (age | Subject): rho row has finite SE + CI", {

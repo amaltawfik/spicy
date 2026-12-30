@@ -402,7 +402,8 @@ test_that("a cs() block of lme4 has its rows at the bound of its correlation", {
   d <- .rs_data()
   d$y <- d$y - stats::ave(d$y, d$g)
   fit <- suppressMessages(.rs_lmer("cs(0 + ft | g)", d))
-  rows <- .rs_rows(suppressWarnings(.rs_table(fit)))
+  expect_warning(tab <- .rs_table(fit), "Singular fit")
+  rows <- .rs_rows(tab)
   expect_identical(
     rows$label,
     c(paste0("\u03c3 g ft", 1:4), "\u03c1 g ft")
@@ -424,7 +425,7 @@ test_that("the standard deviations of a glmer() block are not relative", {
     family = stats::Gamma("log"),
     nAGQ = 0L
   ))
-  rows <- .rs_rows(suppressWarnings(.rs_table(fit)))
+  rows <- .rs_rows(.rs_table(fit))
   v <- lme4::VarCorr(fit)$g
   expect_equal(
     rows$estimate,
@@ -485,12 +486,17 @@ test_that("a structure on two effects keeps the rows of an unstructured one", {
   )
   # The note names a structure the formula asks for. `(x || g)` is a
   # diagonal block in glmmTMB and two bars in lme4, and a block of one
-  # effect has no structure.
+  # effect has no structure: the second parameter of its cs() is not
+  # identified, and the engine says so.
   bars <- lme4::lmer(Reaction ~ Days + (Days || Subject), s, REML = FALSE)
+  one <- suppressWarnings(glmmTMB::glmmTMB(
+    Reaction ~ Days + cs(1 | Subject),
+    data = s
+  ))
   others <- list(
     plain,
     tmb("(Days || Subject)"),
-    suppressWarnings(tmb("cs(1 | Subject)")),
+    suppressWarnings(.rs_table(one), classes = "spicy_nonconvergence"),
     .rs_table(bars)
   )
   for (other in others) {
@@ -519,17 +525,17 @@ test_that("the models of a table share the rows of a random-effect block", {
   rho <- c("\u03c1 g ft", "\u03c1 g ft (AR(1))")
   resid <- "\u03c3 (Residual)"
   # The standard deviations of a group, its correlations, the residual.
-  shown <- function(fits) .rs_labels(suppressWarnings(.rs_table(fits)))
+  shown <- function(fits) .rs_labels(.rs_table(fits))
   expect_identical(shown(fits), c(one, each, int, rho, resid))
   expect_identical(shown(fits[2:1]), c(each, one, rho[1L], resid))
   # The note names a structure once for the models that share it.
-  note <- .rs_note(suppressWarnings(.rs_table(fits[c(1L, 3L, 1L)])))
+  note <- .rs_note(.rs_table(fits[c(1L, 3L, 1L)]))
   expect_match(
     note,
     "Model 1, Model 3: random-effect covariance (g ft): compound symmetry.",
     fixed = TRUE
   )
-  note <- .rs_note(suppressWarnings(.rs_table(fits[c(4L, 4L)])))
+  note <- .rs_note(.rs_table(fits[c(4L, 4L)]))
   expect_match(
     note,
     ". Random-effect covariance (g ft): first-order autoregressive.",
@@ -595,12 +601,14 @@ test_that("a slope on a variable named as a parameter keeps its label", {
   d <- .rs_data()
   d$range <- d$x
   d$cor <- d$at
+  u <- withr::with_seed(4, matrix(stats::rnorm(80), 40))[d$g, ]
+  d$y <- d$y + u[, 1] * d$range + u[, 2] * d$cor
   fit <- suppressMessages(lme4::lmer(
     y ~ range + (0 + range | g) + (0 + cor | g),
     data = d
   ))
   labels <- c(g = "Class", range = "Reach", cor = "Time")
-  tab <- suppressWarnings(.rs_table(fit, labels = labels))
+  tab <- .rs_table(fit, labels = labels)
   expect_setequal(
     .rs_rows(tab)$label,
     c("\u03c3 Class Reach", "\u03c3 Class Time")
@@ -654,6 +662,15 @@ test_that("a parameter `map` ties or holds is read as such", {
   expect_equal(x$estimate[2L], (1 + 1 / 3) * 0.5 - 1 / 3)
   expect_identical(is.na(x$std.error), c(FALSE, TRUE))
   expect_equal(x$std.error[1L], x$estimate[1L] * sqrt(.rs_vcov(fit)[1L]))
+  # Levels in another order move the parameters in the fit, not in the table.
+  moved <- list(theta = factor(c(3, 1, 2, 5, 4)))
+  fits <- list(
+    .rs_tmb("cs(0 + ft | g)", d, map = moved),
+    .rs_tmb("cs(0 + ft | g)", d)
+  )
+  num <- c("estimate", "std.error", "conf.low", "conf.high")
+  rows <- lapply(fits, function(fit) .rs_rows(.rs_table(fit))[num])
+  expect_equal(rows[[1L]], rows[[2L]], tolerance = 1e-5)
 })
 
 test_that("a block beside a structured one keeps its own interval", {
@@ -677,9 +694,11 @@ test_that("a block beside a structured one keeps its own interval", {
 test_that("two terms on one factor keep its name when their rows differ", {
   skip_on_cran()
   skip_if_not_installed("lme4", "2.0-0")
-  fit <- suppressMessages(.rs_lmer("(1 | g) + ar1(0 + ft | g)"))
+  d <- .rs_data()
+  d$y <- d$y + withr::with_seed(4, stats::rnorm(40, sd = 2))[d$g]
+  fit <- suppressMessages(.rs_lmer("(1 | g) + ar1(0 + ft | g)", d))
   expect_identical(
-    .rs_rows(suppressWarnings(.rs_table(fit)))$term,
+    .rs_rows(.rs_table(fit))$term,
     c("re::g::(Intercept)", "re::g::ft", "re::g::ft::AR(1)::cor")
   )
 })
@@ -688,6 +707,8 @@ test_that("a structured block has no SE without a covariance of its parameters",
   skip_on_cran()
   skip_if_not_installed("glmmTMB", "1.1.15")
   d <- .rs_data()
+  # Without `se`, glmmTMB says that it computes the covariance of the fixed
+  # effects again.
   rows_of <- function(rhs, ...) {
     .rs_rows(suppressWarnings(.rs_table(.rs_tmb(rhs, d, ...))))
   }
@@ -698,7 +719,7 @@ test_that("a structured block has no SE without a covariance of its parameters",
   # At the boundary: a term that has no variance.
   fit <- .rs_tmb("(1 | g) + ar1(0 + ft | g)", d)
   skip_if_not(.glmmTMB_is_singular(fit))
-  tab <- suppressWarnings(.rs_table(fit))
+  expect_warning(tab <- .rs_table(fit), "Singular fit")
   rows <- .rs_rows(tab)
   expect_length(rows$term, 3L)
   expect_true(all(is.na(rows$std.error)))
@@ -731,7 +752,7 @@ test_that("a structured block of an lme4 fit is found under other contrasts", {
   skip_on_cran()
   skip_if_not_installed("lme4", "2.0-0")
   fit <- suppressMessages(.rs_lmer("diag(1 + ft | g, hom = TRUE)"))
-  terms_of <- function() .rs_rows(suppressWarnings(.rs_table(fit)))$term
+  terms_of <- function() .rs_rows(.rs_table(fit))$term
   before <- terms_of()
   expect_identical(before, "re::g::(Intercept), ft")
   withr::local_options(contrasts = c("contr.sum", "contr.poly"))
@@ -748,7 +769,7 @@ test_that("the parameters of a structured block are pooled over imputations", {
     d
   })
   fits <- lapply(sets, function(d) .rs_lmer("ar1(0 + ft | g)", d))
-  tab <- suppressWarnings(.rs_table(mice::as.mira(fits)))
+  tab <- .rs_table(mice::as.mira(fits))
   rows <- .rs_rows(tab)
   expect_identical(rows$term, c("re::g::ft", "re::g::ft::AR(1)::cor"))
   each <- vapply(
@@ -809,8 +830,7 @@ test_that("profile intervals reach the rows of a structured lme4 block", {
   d$h <- factor(rep_len(1:9, nrow(d)))
   d$y <- d$y + withr::with_seed(2, stats::rnorm(9L))[d$h]
   low <- function(fit) {
-    tab <- suppressWarnings(.rs_table(fit, re_ci = "profile"))
-    rows <- broom::tidy(tab)
+    rows <- broom::tidy(.rs_table(fit, re_ci = "profile"))
     rows$conf.low[rows$estimate_type == "vc"]
   }
   # The rank of each parameter as its bound, under the names lme4 2.1.0
