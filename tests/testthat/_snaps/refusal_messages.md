@@ -46,18 +46,6 @@
         show_columns = "ame_se": flexsurvreg
       ----
       error: spicy_invalid_input, spicy_error
-        AME columns are not available for `flic`.
-        i The covariance of the corrected intercept of a FLIC fit with its slopes is not given by the fit (Puhr et al. 2017, section 5), and the standard error of the AME needs it.
-        i `logistf::flac()` also corrects the predicted probabilities, and its AME is available.
-        i Drop the AME token(s) from `show_columns`.
-      Received by 5:
-        show_columns = "ame": flic
-        show_columns = "ame_ci": flic
-        show_columns = "ame_df": flic
-        show_columns = "ame_p": flic
-        show_columns = "ame_se": flic
-      ----
-      error: spicy_invalid_input, spicy_error
         AME columns are not available for `glmmTMB`.
         i No average-marginal-effects backend exists for this class (see ?table_regression_models, column AME).
         i Drop the AME token(s) from `show_columns`.
@@ -1546,8 +1534,8 @@
         Token `"ame_df"` in `show_columns` has no value for any model in the table: its tests are z tests, which have no degrees of freedom.
         i The column gives the degrees of freedom of the t tests of the AME, those of a model whose coefficients are tested on a t distribution.
       Received by 30:
-        show_columns = "ame_df": bam, betareg, brglm_mean, clm, flac, gam_betar,
-            gam_logit, gam_nb, geeglm, glm.nb, glm_logit, glm_poisson,
+        show_columns = "ame_df": bam, betareg, brglm_mean, clm, flac, flic,
+            gam_betar, gam_logit, gam_nb, geeglm, glm.nb, glm_logit, glm_poisson,
             glm_probit, glmer, glmmTMB, glmrob, hurdle, lmer, logistf, lrm,
             mblogit, mlogit, multinom, polr, pvgam, rlm, rms_Glm, survreg, tobit,
             zeroinfl
@@ -4319,6 +4307,7 @@
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not supported for this model class (`flic`).
         i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "basic" (with beta): flic
       ----
@@ -4610,6 +4599,7 @@
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not supported for this model class (`flic`).
         i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "posthoc" (with beta): flic
       ----
@@ -4901,6 +4891,7 @@
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "pseudo"` is not supported for this model class (`flic`).
         i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "pseudo" (with beta): flic
       ----
@@ -5178,6 +5169,7 @@
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not supported for this model class (`flic`).
         i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "refit" (with beta): flic
       ----
@@ -5469,6 +5461,7 @@
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not supported for this model class (`flic`).
         i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "smart" (with beta): flic
       ----
