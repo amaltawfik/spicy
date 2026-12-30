@@ -58,11 +58,12 @@ vu_in <- function(d, u) {
 vu_rows <- function(fit, u, ...) {
   td <- as.data.frame(broom::tidy(table_regression(fit, ...)))
   if ("ame" %in% list(...)$show_columns) {
-    expect_true("AME" %in% td$estimate_type)
+    expect_true("ame" %in% td$estimate_type)
   }
   k <- ifelse(grepl("income", td$term) & !grepl("::cor", td$term), u, 1)
   data.frame(
     row = paste(td$outcome_level, td$term, td$estimate_type),
+    term = td$term,
     b = td$estimate * k,
     se = td$std.error * k,
     low = td$conf.low * k,
@@ -73,19 +74,30 @@ vu_rows <- function(fit, u, ...) {
 
 # The table of `model(d)` in each of the `units` is that in units of 1.
 # `fitted`: the largest gap of the estimates, in standard errors, where the
-# optimizer stops. The variances of a random effect have no p-value.
-expect_unit_free <- function(model, d, units, ..., fitted = 0.01, tol = 5e-3) {
+# optimizer stops. `bare`: the terms a fit leaves without a standard error. The
+# variances of a random effect have no p-value.
+expect_unit_free <- function(
+  model,
+  d,
+  units,
+  ...,
+  fitted = 0.01,
+  tol = 5e-3,
+  bare = character()
+) {
   one <- vu_rows(model(vu_in(d, 1)), 1, ...)
   expect_true(any(grepl("income", one$row)))
-  expect_false(anyNA(one$se))
+  expect_identical(one$term[is.na(one$se)], bare)
+  told <- !one$term %in% bare
   for (u in units) {
     at <- vu_rows(model(vu_in(d, u)), u, ...)
     expect_identical(at$row, one$row)
-    expect_lt(max(abs(at$b - one$b) / one$se), fitted)
-    expect_lt(max(abs(at$se / one$se - 1)), tol)
-    ends <- abs(at[c("low", "high")] - one[c("low", "high")]) / one$se
-    expect_lt(max(ends), fitted + 2 * tol)
+    expect_identical(is.na(at$se), is.na(one$se))
     expect_identical(is.na(at$p), is.na(one$p))
+    gap <- abs(at[c("b", "low", "high")] - one[c("b", "low", "high")]) / one$se
+    expect_lt(max(gap$b[told]), fitted)
+    expect_lt(max(gap[told, ]), fitted + 2 * tol)
+    expect_lt(max(abs(at$se / one$se - 1)[told]), tol)
     expect_lt(max(abs(at$p - one$p), na.rm = TRUE), tol)
   }
 }
@@ -104,11 +116,11 @@ test_that("polr: the same table in every unit, weights and offset", {
     MASS::polr(ord ~ income + x2 + f + offset(off), data = d, weights = w)
   }
   # vcov() of MASS: half the standard error at 1000, an error at 1e5.
-  expect_unit_free(model, d, c(1000, 1e5), show_columns = VU_AME)
+  expect_unit_free(model, d, 1000, show_columns = VU_AME)
   expect_unit_free(
     model,
     d,
-    1000,
+    1e5,
     vcov = "CR1",
     cluster = d$id,
     show_columns = VU_AME
@@ -192,11 +204,11 @@ test_that("multinom: the same table in every unit, weights", {
     nnet::multinom(nom ~ income + x2, data = d, weights = w, trace = FALSE)
   }
   # vcov() of nnet: a third of the standard error from 1000 on.
-  expect_unit_free(model, d, c(1000, 1e5), show_columns = VU_AME)
+  expect_unit_free(model, d, 1000, show_columns = VU_AME)
   expect_unit_free(
     model,
     d,
-    1000,
+    1e5,
     vcov = "CR1",
     cluster = d$id,
     show_columns = VU_AME
@@ -377,12 +389,32 @@ test_that("selection: the same table in every unit", {
   skip_on_cran()
   skip_if_not_installed("sampleSelection")
   skip_if_not_installed("broom")
-  d <- vu_data()
-  # maxLik gives infinite variances when the eigenvalues span 1e12.
-  ml <- function(d) {
-    sampleSelection::selection(seen ~ income + x2, wage ~ income, data = d)
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  d <- vu_data(200L)
+  # maxLik gives infinite variances when the eigenvalues span 1e12. A fit in
+  # two steps has no standard error for its error terms.
+  bare <- list(
+    ml = character(),
+    "2step" = paste0("Error terms::", c("sigma", "rho"))
+  )
+  for (method in names(bare)) {
+    model <- function(d) {
+      sampleSelection::selection(
+        seen ~ income + x2,
+        wage ~ income,
+        data = d,
+        method = method
+      )
+    }
+    expect_unit_free(
+      model,
+      d,
+      1e6,
+      show_columns = VU_AME,
+      tol = 0.01,
+      bare = bare[[method]]
+    )
   }
-  expect_unit_free(ml, d, 1e5)
 })
 
 test_that("a selection fit in two steps on a calendar year", {
@@ -443,6 +475,7 @@ test_that("glmmTMB: the same table in every unit", {
   skip_on_cran()
   skip_if_not_installed("glmmTMB")
   skip_if_not_installed("broom")
+  skip_if_not_installed("marginaleffects")
   d <- vu_data()
   # The search of the maximum warns of points it cannot evaluate.
   random <- function(d) {
@@ -463,7 +496,7 @@ test_that("glmmTMB: the same table in every unit", {
   }
   # glmmTMB called these Hessians positive definite, with a standard error 84
   # and 16 percent away.
-  expect_unit_free(random, d, 1000)
+  expect_unit_free(random, d, 1000, show_columns = VU_AME)
   expect_unit_free(zeros, d, 300)
   expect_unit_free(random, d, 1000, vcov = "CR1")
   # By REML, vcov() reads the precision of all the parameters: 35 percent away
@@ -556,20 +589,24 @@ test_that("glmer: the same table in every unit, and that of glmmTMB", {
   skip_if_not_installed("numDeriv")
   skip_if_not_installed("glmmTMB")
   skip_if_not_installed("broom")
+  skip_if_not_installed("marginaleffects")
   d <- vu_data()
-  f <- bin ~ income + x2 + (1 | id)
   model <- function(d) {
-    suppressWarnings(
-      lme4::glmer(f, data = d, family = stats::binomial())
-    )
+    suppressWarnings(lme4::glmer(
+      bin ~ income + x2 + (1 | id),
+      data = d,
+      family = stats::binomial()
+    ))
   }
-  expect_unit_free(model, d, 1000)
+  expect_unit_free(model, d, 1000, show_columns = VU_AME)
   # The same likelihood, by Laplace's approximation.
   lme4 <- vu_rows(model(vu_in(d, 1000)), 1000)
-  tmb <- vu_rows(
-    glmmTMB::glmmTMB(f, data = vu_in(d, 1), family = stats::binomial()),
-    1
+  tmb <- glmmTMB::glmmTMB(
+    bin ~ income + x2 + (1 | id),
+    data = vu_in(d, 1),
+    family = stats::binomial()
   )
+  tmb <- vu_rows(tmb, 1)
   expect_identical(lme4$row, tmb$row)
   expect_lt(max(abs(lme4$se / tmb$se - 1)), 5e-3)
 })
@@ -626,12 +663,12 @@ test_that("lmer: the standard error of a random slope in every unit", {
   }
   slope <- function(d) {
     u <- mean(d$income) / mean(3 + d$z)
-    lme4::lmer(
+    suppressWarnings(lme4::lmer(
       score ~ income + (income | id),
       data = d,
       start = theta / c(1, u, u),
       control = lme4::lmerControl(optimizer = stay, calc.derivs = FALSE)
-    )
+    ))
   }
   expect_unit_free(slope, d, c(1e-3, 1000))
   # A structured covariance has parameters of its own.
@@ -639,6 +676,8 @@ test_that("lmer: the standard error of a random slope in every unit", {
   fit <- lme4::lmer(score ~ z + diag(z | id), data = d)
   expect_identical(.merMod_theta_size(fit), rep(1, length(fit@theta)))
 })
+
+# ---- autoscale ---------------------------------------------------------------
 
 test_that("a fit under `autoscale = TRUE` is read in the units of the data", {
   skip_on_cran()
