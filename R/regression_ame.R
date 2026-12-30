@@ -93,31 +93,35 @@
   }
 }
 
-# The data of a multinom, glm, glmer or glmmTMB fit without its response,
-# when the response is one matrix column of them: `Y ~ x` with `Y` kept outside
-# the data, which insight then reads in the model frame. As the first
-# column it gave the long predictions of marginaleffects k rows per
-# observation, and the AME failed. No prediction reads the response.
-# NULL otherwise, and before marginaleffects 1.0.0 (set_modeldata()).
-.ame_without_matrix_response <- function(model, newdata = NULL) {
+# A model and its data, attached to it, without the columns of several values
+# per row that its formulas do not read: a `Surv`, a matrix, a data frame, a
+# date-time of class POSIXlt. marginaleffects makes a data.table of the data,
+# which fails on some of them whatever the model reads, and a matrix response
+# as the first column gave its long predictions k rows per observation. No
+# prediction reads the response. NULL without such a column, and before
+# marginaleffects 1.0.0 (set_modeldata()).
+.ame_without_wide <- function(model, data) {
+  wide <- vapply(
+    as.list(data),
+    function(x) {
+      is.data.frame(x) ||
+        inherits(x, "POSIXlt") ||
+        length(unclass(x)) != nrow(data)
+    },
+    NA
+  )
+  if (!any(wide) || utils::packageVersion("marginaleffects") < "1.0.0") {
+    return(NULL)
+  }
   # The fit in the envelope of a marginal AME (.ame_re_envelope()).
   fit <- if (inherits(model, .AME_RE_CLASS)) model$fit else model
-  frame <- if (inherits(fit, "merMod")) {
-    fit@frame
-  } else if (inherits(fit, c("glm", "glmmTMB"))) {
-    fit[["model"]] %||% fit[["frame"]]
-  }
-  matrix_y <- inherits(fit, "multinom") || is.matrix(frame[[1L]])
-  if (!matrix_y || utils::packageVersion("marginaleffects") < "1.0.0") {
+  read <- unlist(.formula_vars(fit, .ame_formulas(fit)))
+  out <- setdiff(names(data)[wide], read)
+  if (length(out) == 0L) {
     return(NULL)
   }
-  data <- newdata %||% .ame_model_data(fit)
-  y <- insight::find_response(fit)
-  if (length(y) != 1L || !is.data.frame(data) || !is.matrix(data[[y]])) {
-    return(NULL)
-  }
-  data[[y]] <- NULL
-  data
+  data[out] <- NULL
+  list(model = marginaleffects::set_modeldata(model, data), data = data)
 }
 
 # The predictors marginaleffects takes the AME of, constants included.
@@ -284,12 +288,13 @@
   if (!is.null(own) && inherits(model, c("polr", "svyolr", "multinom"))) {
     args$type <- "probs"
   }
-  bare <- .ame_without_matrix_response(model, args$newdata)
-  if (!is.null(bare)) {
-    model <- marginaleffects::set_modeldata(model, bare)
-    args["newdata"] <- list(if (!is.null(args$newdata)) bare)
-  }
   data <- args$newdata %||% .ame_model_data(model)
+  read <- .ame_without_wide(model, data)
+  if (!is.null(read)) {
+    model <- read$model
+    data <- read$data
+    args["newdata"] <- list(if (!is.null(args$newdata)) data)
+  }
   vars <- .ame_without_constants(model, args$variables, data)
   args["variables"] <- list(vars)
   # The fit itself, out of the envelope of a marginal AME of a mixed fit
@@ -564,7 +569,8 @@
   if (utils::packageVersion("marginaleffects") < "1.0.0") {
     return(NULL) # nocov
   }
-  at <- function(m, d) .ame_predictions(m, d)$estimate
+  # data.table warns about a matrix of the data, as in .spicy_avg_ame().
+  at <- function(m, d) suppressWarnings(.ame_predictions(m, d)$estimate)
   nd <- replace(data, time, lapply(data[time], as.numeric))
   tryCatch(
     {
@@ -840,6 +846,9 @@ extract_ame_rows <- function(
     md <- held$data
     frozen <- held$frozen
   }
+  read <- .ame_without_wide(fit, md)
+  fit <- read$model %||% fit
+  md <- read$data %||% md
   why <- .ame_formula_extracts(fit) %||%
     rescue$why %||%
     .ame_frame_lacks(fit, md) %||%
@@ -859,7 +868,7 @@ extract_ame_rows <- function(
   if (!all(known)) {
     vc <- if (any(known)) vc[known, known, drop = FALSE] else FALSE
   }
-  newdata <- .ame_drop_empty_levels(fit, md) %||% held$data
+  newdata <- .ame_drop_empty_levels(fit, md) %||% if (!is.null(held)) md
   offset_in <- .ame_offset_in_data(fit, newdata %||% md)
   fit <- offset_in$fit %||% fit
   newdata <- offset_in$data %||% newdata
@@ -2277,8 +2286,9 @@ extract_ame_glm <- function(
 .formula_vars <- function(fit, fo) {
   off <- rest <- character(0)
   # A `.` some fits keep in their formula ("y ~ . - z") stands for the
-  # variables of the model frame.
+  # variables of the model frame, which that of an lme or a gls is not.
   mf <- tryCatch(stats::model.frame(fit), error = function(e) NULL)
+  mf <- if (is.data.frame(mf)) mf
   for (f in fo) {
     if (is.data.frame(mf)) {
       mf[setdiff(all.vars(f), c(".", names(mf)))] <- 0
@@ -4658,11 +4668,13 @@ extract_ame_glm <- function(
       newdata <- held$data
       frozen <- held$frozen
     }
-    named <- .ame_naming_na(fit_ame, newdata %||% md)
-    if (!is.null(named)) {
-      fit_ame <- named$model
-      newdata <- if (!is.null(newdata)) named$data
-      md <- named$data
+    for (put in c(.ame_without_wide, .ame_naming_na)) {
+      own <- put(fit_ame, newdata %||% md)
+      if (!is.null(own)) {
+        fit_ame <- own$model
+        newdata <- if (!is.null(newdata)) own$data
+        md <- own$data
+      }
     }
     # Two predictors of one name, or a term that reads the other rows and that
     # the class does not hold.

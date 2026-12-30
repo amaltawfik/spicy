@@ -286,6 +286,11 @@ test_that("a term no expression can hold empties the AME of its variables", {
       MASS::polr(stats::reformulate(c(x[[1]], "sex"), "o"), d, Hess = TRUE)
     }
   }
+  Surv <- survival::Surv
+  fits[["`age`: the value of `rank(age)`   "]] <- function(x) {
+    f <- paste("Surv(time, ev) ~", x[[1]], "+ sex")
+    survival::survreg(stats::as.formula(f), d)
+  }
   others <- function(x) x[x$term %in% c("sexm", "z"), ]
   for (what in names(fits)) {
     for (type in c("slope", "unit")) {
@@ -313,15 +318,13 @@ test_that("a term no expression can hold empties the AME of its variables", {
     )
     rt_expect_twin(got, others(cr(stats::lm(y ~ r * sex, d))), 1)
   }
-  # Two classes that evaluate the term again, and a matrix, whose columns
-  # have one mean: no AME at all.
+  # A class that evaluates the term again, and a matrix, whose columns have
+  # one mean: no AME at all.
   d$m <- cbind(d$age, d$z)
   fits <- list(`I(m - mean(m))` = stats::lm(y ~ I(m - mean(m)) + sex, d))
   if (requireNamespace("nlme", quietly = TRUE)) {
     fits$`rank(age)` <- nlme::gls(y ~ rank(age) + sex, d)
   }
-  Surv <- survival::Surv
-  fits$` rank(age)` <- survival::survreg(Surv(time, ev) ~ rank(age) + sex, d)
   for (term in names(fits)) {
     expect_warning(
       rows <- rt_ame(fits[[term]]),
