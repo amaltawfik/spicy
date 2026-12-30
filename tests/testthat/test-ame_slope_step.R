@@ -809,6 +809,40 @@ test_that("the step checked is the one marginaleffects takes", {
   expect_null(.ame_engine_step(list(), "inc"))
 })
 
+test_that("a multinomial fit says the AME it cannot give", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("nnet")
+  d <- slope_data()
+  d$two <- factor(d$yb, labels = c("no", "yes"))
+  # The formula in the call, which the standard errors evaluate again.
+  multi <- function(f) {
+    eval(bquote(nnet::multinom(.(f), d, trace = FALSE, reltol = 1e-12)))
+  }
+  said <- "just beside 60 of its 300 observed values"
+  for (f in list(yo ~ sqrt(x) + z, two ~ sqrt(x) + z)) {
+    res <- slope_tab(multi(f))
+    expect_emptied(res, "sqrt(x)", said, edge_note)
+    # One row per category, as the other predictor.
+    kept <- slope_row(res, "z")
+    expect_true(all(is.finite(kept$estimate) & kept$se > 0))
+    expect_setequal(slope_row(res, "sqrt(x)")$outcome_level, kept$outcome_level)
+  }
+  # Every row is lost to the increase of one unit, some to that of one SD.
+  fit <- multi(yo ~ qlogis(p) + z)
+  above <- sum(d$p + stats::sd(d$p) >= 1)
+  said <- c(
+    unit = "one unit above 300 of its 300 observed values",
+    sd = sprintf("one standard deviation above %d of its 300", above)
+  )
+  for (type in names(said)) {
+    res <- slope_tab(fit, ame_type = type)
+    expect_emptied(res, "qlogis(p)", said[[type]], gap_note)
+    expect_identical(nrow(slope_row(res, "qlogis(p)")), 3L)
+    expect_true(all(is.finite(slope_row(res, "z")$estimate)))
+  }
+})
+
 test_that("the average slope through a smooth of a transform is exact (gam)", {
   skip_on_cran()
   skip_if_not_installed("marginaleffects")

@@ -636,7 +636,7 @@
     conf.low = NA_real_,
     conf.high = NA_real_
   )
-  if (length(groups) > 1L) {
+  if (any(nzchar(groups))) {
     rows$group <- groups
   }
   list(
