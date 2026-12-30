@@ -602,3 +602,24 @@ test_that("a glmmTMB fit given starting values keeps its R^2 and its ICC", {
     tolerance = 1e-5
   )
 })
+
+test_that("a Poisson glmer with an expression as its outcome has its R^2", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  d <- .nkf_data()
+  d$more <- d$pois + 1
+  # The null model is written from the formula, whose outcome is a call.
+  written <- lme4::glmer(
+    I(pois + 1) ~ x + (1 | g),
+    d,
+    family = stats::poisson()
+  )
+  column <- lme4::glmer(more ~ x + (1 | g), d, family = stats::poisson())
+  stats_of <- function(fit) {
+    fr <- as_regression_frame(fit)
+    unlist(fr$info$fit_stats[c("r2_marginal", "r2_conditional")])
+  }
+  r2 <- expect_no_warning(stats_of(written))
+  expect_true(all(is.finite(r2)))
+  expect_equal(r2, stats_of(column), tolerance = 1e-8)
+})
