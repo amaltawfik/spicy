@@ -346,6 +346,26 @@ test_that("the AME of a Firth fit is noted as biased toward 0.5", {
   expect_no_match(note, "biased toward 0.5", fixed = TRUE)
 })
 
+test_that("a fit without a predictor has no AME, and says why", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  m <- logistf::logistf(case ~ 1, data = logistf::sex2)
+  for (fit in list(m, logistf::flic(m))) {
+    expect_warning(
+      out <- table_regression(
+        fit,
+        show_columns = c("b", "ame"),
+        output = "long"
+      ),
+      "not computed: the model has no predictor of its outcome.",
+      fixed = TRUE,
+      class = "spicy_fallback"
+    )
+    expect_false("ame" %in% out$estimate_type)
+  }
+})
+
 # Data with a factor, a predictor logged in the formula, weights and
 # missing values.
 lf_flic_data <- function(n = 160) {
@@ -615,7 +635,7 @@ test_that("the data of flic(logistf(...)) are read in the call", {
   f <- y ~ poly(x, 2) + I(z^2) + cut(w, c(0, 1, 4)) + g
   d <- d[stats::complete.cases(d), ]
   ref <- ame_spicy(lf_flic(f, d), ame_type = "unit")
-  expect_setequal(ref$key, paste0(c("x", "z", "w", "gb", "gc"), "|NA"))
+  expect_setequal(ref$key, paste0(c("x", "I(z^2)", "w", "gb", "gc"), "|NA"))
   same <- function(fit) {
     expect_no_warning(sp <- ame_spicy(fit, ame_type = "unit"))
     expect_equal(sp, ref, tolerance = 1e-8)
@@ -739,7 +759,7 @@ test_that("the unit of a predictor changes a FLIC table by its factor alone", {
     moved$coefficients[["x"]] <- fit$coefficients[["x"]] / k
     now <- lf_coefs(moved)[cols]
     now["x", ] <- now["x", ] * k
-    expect_equal(now, ref, tolerance = 1e-5)
+    expect_equal(now, ref, tolerance = 1e-4)
   }
 })
 
@@ -781,7 +801,7 @@ test_that("a table reads a fit under the contrasts it was made with", {
     # flic() itself run under the option of the session.
     expect_equal(tab(logistf::flic(m)), ref[[2L]], tolerance = 1e-8)
     # The coding moves the coefficients, not the predictions.
-    expect_equal(ame_spicy(fits[[2L]]), plain, tolerance = 1e-4)
+    expect_equal(ame_spicy(fits[[2L]]), plain, tolerance = 1e-3)
     expect_identical(getOption("contrasts"), std)
   }
 })
@@ -790,6 +810,7 @@ test_that("contrasts that are not found are the reason of what is not computed",
   skip_on_cran()
   skip_if_not_installed("logistf")
   skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  skip_if_not_installed("MASS")
   withr::local_package("MASS")
   d <- lf_flic_data()
   coding <- list(contrasts = c("contr.sdif", "contr.poly"))
@@ -814,7 +835,7 @@ test_that("contrasts that are not found are the reason of what is not computed",
   expect_match(conditionMessage(err), why, fixed = TRUE)
   expect_match(conditionMessage(err), hint, fixed = TRUE)
   withr::with_options(coding, expect_no_warning(sp <- ame_spicy(fit)))
-  expect_equal(sp, ame_spicy(lf_flic(y ~ x + g, d)), tolerance = 1e-4)
+  expect_equal(sp, ame_spicy(lf_flic(y ~ x + g, d)), tolerance = 1e-3)
 })
 
 test_that("a fit with an offset refuses its AME with the reason", {

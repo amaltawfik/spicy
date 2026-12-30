@@ -1026,7 +1026,7 @@ test_that("a predictor whose coefficient is aliased says why its AME is empty", 
 test_that("a model without a predictor says so in the place of its AME", {
   skip_on_cran()
   skip_if_no_adc()
-  for (pkg in c("MASS", "logistf", "lme4", "betareg", "survival")) {
+  for (pkg in c("MASS", "lme4", "betareg", "survival")) {
     skip_if_not_installed(pkg)
   }
   d <- adc_data()
@@ -1050,9 +1050,6 @@ test_that("a model without a predictor says so in the place of its AME", {
   expect_reason(fit, none)
   expect_reason(fit, none, vcov = "HC3")
   expect_reason(lm(y ~ 1, data = d), none)
-  fit <- logistf::logistf(yb ~ 1, data = d)
-  expect_reason(fit, none)
-  expect_reason(logistf::flic(fit), none)
   expect_reason(MASS::polr(ord ~ 1, data = d, Hess = TRUE), none)
   # A variable without an effect on the outcome: an offset, a stratum, a
   # predictor of the precision.
