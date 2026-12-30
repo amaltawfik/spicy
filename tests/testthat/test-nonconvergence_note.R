@@ -691,6 +691,33 @@ test_that("merMod names the optimizer's code and the gradient", {
   )
 })
 
+test_that("an extended-support betareg reads the gradient it keeps", {
+  skip_on_cran()
+  skip_if_not_installed("betareg", "3.2-0")
+  # The optimizer moves every coefficient by the same step: a predictor
+  # around 1975 stops it off the maximum, and fit$converged is TRUE.
+  set.seed(2)
+  d <- data.frame(x = rnorm(90))
+  mu <- plogis(0.5 * d$x)
+  d$y <- pmin(pmax(1.4 * rbeta(90, 2 * mu, 2 * (1 - mu)) - 0.2, 0), 1)
+  d$year <- 1975 + 12 * d$x
+  # Their start for the precision falls back to 1, with a warning of betareg.
+  ok <- .nc_quiet(betareg::betareg(y ~ x, d, dist = "xbeta", nu = 0.1))
+  nc <- .nc_quiet(betareg::betareg(y ~ year, d, dist = "xbeta", nu = 0.1))
+  # The same model in another unit: the same maximum.
+  skip_if(
+    as.numeric(logLik(ok) - logLik(nc)) < 0.1,
+    "betareg finds the maximum"
+  )
+  expect_true(nc$converged)
+  .nc_pair(ok, nc, "note_nonconvergence_gradient")
+  expect_warning(
+    table_regression(nc),
+    "Center or rescale a predictor of large values",
+    class = "spicy_nonconvergence"
+  )
+})
+
 test_that("betareg, fixest and geeglm read their flag", {
   skip_on_cran()
   skip_if_not_installed("betareg")

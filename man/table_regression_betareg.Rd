@@ -101,6 +101,15 @@ regression censored at 0 and 1 as \eqn{\nu}{nu} grows. A \eqn{\nu}{nu}
 fixed in the call is not an estimate: it has no row, and the note gives its
 value.
 
+\strong{Convergence.} \code{betareg()} maximizes the likelihood of an
+extended-support fit by finite differences, with the same step for every
+coefficient. With a predictor of large values (a year, an income), it can
+stop off the maximum and report that it converged. The table then has a
+convergence note and a warning. Center or rescale the predictor, and
+refit. In a small sample, the likelihood can also grow with \eqn{\nu}{nu}
+and never reach a maximum: the fit stops at a very large \eqn{\nu}{nu}.
+Fix \eqn{\nu}{nu} in the call, or model the precision.
+
 \strong{Precision.} A constant precision is the \code{phi} row of the fit
 statistics. The coefficients of a precision model are the rows of a
 \code{Precision} block, on the scale of its link (log by default), and the

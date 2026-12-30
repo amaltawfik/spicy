@@ -150,8 +150,21 @@
     if (isFALSE(fit$convStatus)) list(.conv_problem("flag"))
   } else if (inherits(fit, "betareg")) {
     # betareg::betareg.fit() warns "optimization failed to converge" and
-    # keeps fit$converged.
-    if (isFALSE(fit$converged)) list(.conv_problem("flag"))
+    # keeps fit$converged. For an extended support, optim() differentiates by
+    # steps of 1e-3 in the coefficients, too long for a predictor of large
+    # values (a year, an income): it stops off the maximum and says it
+    # converged (betareg 3.2-6). The gradient there is kept in fit$grad, and
+    # `off` is the square of the distance left, in standard errors.
+    g <- if (.betareg_is_extended(fit)) fit[["grad"]]
+    off <- if (is.null(g)) {
+      0
+    } else {
+      drop(g %*% stats::vcov(fit, phi = TRUE) %*% g)
+    }
+    c(
+      if (isFALSE(fit$converged)) list(.conv_problem("flag")),
+      if (isTRUE(abs(off) > 0.01^2)) list(.conv_problem("gradient"))
+    )
   } else if (inherits(fit, "rlm")) {
     # MASS:::rlm.default() warns "'rlm' failed to converge in %d steps"
     # and keeps fit$converged, FALSE only when maxit is reached.
@@ -248,7 +261,16 @@
       "Raise `glm.iter` (the iterations of a GLM) or `fixef.iter` (those ",
       "of the fixed-effects demeaning)."
     ),
-    betareg = "Raise `maxit` in `control = betareg.control()`.",
+    betareg = if (.betareg_is_extended(fit)) {
+      paste0(
+        "Center or rescale a predictor of large values (a year, an income), ",
+        "or raise `maxit` in `control = betareg.control()`. If nu is very ",
+        "large, the likelihood may have no maximum: fix `nu` in the call, or ",
+        "model the precision."
+      )
+    } else {
+      "Raise `maxit` in `control = betareg.control()`."
+    },
     rlm = "Raise `maxit`.",
     nls = "Raise `maxiter` in `control = nls.control()`.",
     lmrob = "Raise `max.it` in `control = lmrob.control()`.",
