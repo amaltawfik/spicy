@@ -1575,13 +1575,7 @@ inform_lmertest_hint <- function() {
 # TRUE for random effects with a covariance structure other than lme4's
 # unstructured one (lme4 2.0 on).
 .merMod_structured <- function(fit) {
-  "getReCovs" %in%
-    getNamespaceExports("lme4") &&
-    !all(vapply(
-      lme4::getReCovs(fit),
-      function(x) inherits(x, "Covariance.us"),
-      logical(1)
-    ))
+  any(.merMod_re_types(fit) != "us")
 }
 
 
