@@ -1079,3 +1079,17 @@ test_that("values of order 1e-9 are not taken for 0 and 1", {
   })
   expect_warning(expect_exact(gone, "sqrt(mole)", exact), "on the model frame")
 })
+
+test_that("the standard error holds beside a predictor in small units", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("mgcv")
+  d <- slope_data()
+  d$mole <- (d$x + 0.2) * 1e-9
+  d$x <- d$x + 0.2
+  rows <- function(f) slope_tab(mgcv::gam(f, family = binomial, data = d))
+  whole <- rows(yb ~ log(x) + x + z)
+  small <- rows(yb ~ log(mole) + mole + z)
+  expect_equal(small$ame$estimate * c(1e-9, 1), whole$ame$estimate)
+  expect_equal(small$ame$se * c(1e-9, 1), whole$ame$se, tolerance = 1e-3)
+})

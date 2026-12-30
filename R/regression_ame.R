@@ -274,6 +274,9 @@
     on.exit(options(old_classes), add = TRUE)
   }
   args <- list(...)
+  if (isTRUE(args$vcov)) {
+    args$vcov <- .ame_fit_vcov(model)
+  }
   .ame_state$refused <- NULL
   # The default scale goes by the first class of the fit.
   if (!is.null(own) && inherits(model, "polr")) {
@@ -627,6 +630,40 @@ get_vcov.spicy_glmmTMB_free <- function(model, vcov = NULL, ...) {
     .fit_vcov(model)[at, at, drop = FALSE],
     dimnames = list(nm, nm)
   )
+}
+
+# The variance of the fit itself for marginaleffects: TRUE, which has it read
+# by insight, or that matrix when insight would give another one, the nearest
+# positive definite one, for an eigenvalue below -1e-8. Beside a predictor in
+# very small units, whose variance is 1e18, such an eigenvalue is a rounding
+# of the largest, and the other variances were lost: standard errors up to
+# 2,000 times too large.
+.ame_fit_vcov <- function(model) {
+  own <- tryCatch(
+    insight::get_varcov(model, component = "all", pd_tolerance = NULL),
+    error = function(e) NULL
+  )
+  rounded <- tryCatch(
+    {
+      ends <- range(eigen(own, only.values = TRUE)$values)
+      ends[1L] < -1e-8 && ends[1L] > -sqrt(.Machine$double.eps) * ends[2L]
+    },
+    error = function(e) FALSE
+  )
+  if (!rounded) {
+    return(TRUE)
+  }
+  # insight names the coefficients without their backticks.
+  b <- names(marginaleffects::get_coef(model))
+  at <- match(gsub("`", "", b, fixed = TRUE), rownames(own))
+  if (!anyNA(at)) {
+    own <- structure(own[at, at], dimnames = list(b, b))
+  }
+  taken <- tryCatch(
+    marginaleffects::get_vcov(model, vcov = own),
+    error = function(e) NULL
+  )
+  if (is.null(taken)) TRUE else own
 }
 
 # The error when such a fit, its coefficients written back in its parameters
