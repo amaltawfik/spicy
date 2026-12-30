@@ -1884,10 +1884,11 @@ it.
 
 Weighted fits average with the same weights under every value,
 per-category models (ordinal, multinomial) report the quantity for each
-category probability, and Bayesian fits summarize its draws. What the AME
-of a mixed model does with the random effects (\code{ame_re}) is described in
-\link{table_regression_mixed}. The AME of a \code{survreg()} fit is on the median
-survival time (\link{table_regression_survival}).
+category probability, and Bayesian fits summarize its draws. An offset
+that reads a predictor counts in its AME, \code{offset(log(x))} beside \code{x}. What
+the AME of a mixed model does with the random effects (\code{ame_re}) is
+described in \link{table_regression_mixed}. The AME of a \code{survreg()} fit is on
+the median survival time (\link{table_regression_survival}).
 
 For most classes, the standard error of an AME rests on numerical
 derivatives, exact to about 1e-4 of its value: the one of a linear term
@@ -1911,14 +1912,14 @@ classes before the fit is the other remedy.
 
 A slope is the change of the prediction over a small step around each
 observed value, 1e-4 times the range of the predictor. For a predictor the
-formula transforms (\code{log(x)}, \code{sqrt(x)}, \code{1/x}), the step is reduced until
-the slope no longer depends on it. The AME cells stay empty, with a
-warning and a note, when the prediction does not exist on both sides of
-an observed value (\code{sqrt(x)} at 0) or when no step gives a stable slope.
-They do so at the edge of a domain even when the derivative exists there
-from one side, as for \code{I(x^1.5)} at 0. Under \code{"unit"} and \code{"sd"}, they stay
-empty when the increase takes an observation out of the domain
-(\code{qlogis(p)} for a proportion).
+formula transforms (\code{log(x)}, \code{sqrt(x)}, \code{1/x}), or that has a few values
+far from the others, the step is reduced until the slope no longer depends
+on it. The AME cells stay empty, with a warning and a note, when the
+prediction does not exist on both sides of an observed value (\code{sqrt(x)} at
+0) or when no step gives a stable slope. They do so at the edge of a domain
+even when the derivative exists there from one side, as for \code{I(x^1.5)} at
+0. Under \code{"unit"} and \code{"sd"}, they stay empty when the increase takes an
+observation out of the domain (\code{qlogis(p)} for a proportion).
 }
 
 \section{Term-level tests}{
