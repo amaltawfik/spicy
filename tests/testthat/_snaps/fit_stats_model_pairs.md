@@ -8,6 +8,7 @@
       glm_poisson + glm.nb: theta, alpha, r2_deviance
       glmmTMB_nbinom1 + glmmTMB_nbinom2: theta, alpha, delta
       betareg + gam_betar: pseudo_r2_ferrari, phi
+      betareg + betareg_extended: pseudo_r2_ferrari, phi, nu
       coxph + cph: concordance
       svycoxph + svyglm_binomial: concordance
       lm + svyglm_binomial: 
@@ -28,46 +29,59 @@
         Token `"alpha"` in `show_fit_stats` is defined only for NB2 negative-binomial fits (`MASS::glm.nb()`, `lme4::glmer.nb()`, `fixest::fenegbin()`, mgcv `nb()`, pscl `zeroinfl()` or `hurdle()` with `dist = "negbin"`, glmmTMB `nbinom2`, VGAM `negbinomial()` or `posnegbinomial()`), and no model in the table is one.
         i theta is the NB2 dispersion (V = mu + mu<U+00B2>/theta) and alpha its reciprocal. An NB1 fit (glmmTMB `nbinom1`) reports `"delta"` instead; other families have no such parameter.
         i A theta fixed in the call (`negative.binomial(theta)` in `glm()`, mgcv `negbin(theta)` or `nb(theta)`) is not an estimate and has no row.
-      Received by 10:
-        "alpha": betareg + gam_betar, coxph + cph, feols_nofe + lm_robust_fe,
-            fepois + lm, gam + glmmTMB_beta, geeglm + glm_poisson, lm +
-            glm_logit, lm + svyglm_binomial, lrm_ordinal + rms_Glm_logit,
-            svycoxph + svyglm_binomial
+      Received by 11:
+        "alpha": betareg + betareg_extended, betareg + gam_betar, coxph + cph,
+            feols_nofe + lm_robust_fe, fepois + lm, gam + glmmTMB_beta, geeglm +
+            glm_poisson, lm + glm_logit, lm + svyglm_binomial, lrm_ordinal +
+            rms_Glm_logit, svycoxph + svyglm_binomial
       ----
       error: spicy_invalid_input, spicy_error
         Token `"concordance"` in `show_fit_stats` is defined only for `survival::coxph()` and `survey::svycoxph()` fits, and no model in the table is one.
         i It is Harrell's C of the fit, the value `summary()` of a `coxph` model reports.
-      Received by 11:
-        "concordance": betareg + gam_betar, feols_nofe + lm_robust_fe, fepois +
-            lm, gam + glmmTMB_beta, geeglm + glm_poisson, glm_poisson + glm.nb,
-            glmmTMB_nbinom1 + glmmTMB_nbinom2, lm + glm_logit, lm +
-            svyglm_binomial, lrm_ordinal + rms_Glm_logit, zeroinfl +
-            hurdle_negbin
+      Received by 12:
+        "concordance": betareg + betareg_extended, betareg + gam_betar,
+            feols_nofe + lm_robust_fe, fepois + lm, gam + glmmTMB_beta, geeglm +
+            glm_poisson, glm_poisson + glm.nb, glmmTMB_nbinom1 + glmmTMB_nbinom2,
+            lm + glm_logit, lm + svyglm_binomial, lrm_ordinal + rms_Glm_logit,
+            zeroinfl + hurdle_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"delta"` in `show_fit_stats` is defined only for NB1 negative-binomial fits (glmmTMB `nbinom1`, `truncated_nbinom1`), and no model in the table is one.
         i delta is the NB1 dispersion (V = mu(1 + delta), Stata's `nbreg, dispersion(constant)`). An NB2 fit reports `"theta"` and `"alpha"` instead; other families have no such parameter.
-      Received by 12:
-        "delta": betareg + gam_betar, coxph + cph, feols_nofe + lm_robust_fe,
-            fepois + lm, gam + glmmTMB_beta, geeglm + glm_poisson, glm_poisson +
-            glm.nb, lm + glm_logit, lm + svyglm_binomial, lrm_ordinal +
-            rms_Glm_logit, svycoxph + svyglm_binomial, zeroinfl + hurdle_negbin
+      Received by 13:
+        "delta": betareg + betareg_extended, betareg + gam_betar, coxph + cph,
+            feols_nofe + lm_robust_fe, fepois + lm, gam + glmmTMB_beta, geeglm +
+            glm_poisson, glm_poisson + glm.nb, lm + glm_logit, lm +
+            svyglm_binomial, lrm_ordinal + rms_Glm_logit, svycoxph +
+            svyglm_binomial, zeroinfl + hurdle_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"fixed_effects"` in `show_fit_stats` is defined only for fits that absorb fixed effects (fixest, estimatr with `fixed_effects =`, or a within panel model).
         i `"fixed_effects"` discloses the absorbed fixed effects (one Yes/No row per factor) and `"within_r2"` is the FE-partialed R<U+00B2>; other classes have neither.
-      Received by 11:
-        "fixed_effects": betareg + gam_betar, coxph + cph, gam + glmmTMB_beta,
-            geeglm + glm_poisson, glm_poisson + glm.nb, glmmTMB_nbinom1 +
-            glmmTMB_nbinom2, lm + glm_logit, lm + svyglm_binomial, lrm_ordinal +
-            rms_Glm_logit, svycoxph + svyglm_binomial, zeroinfl + hurdle_negbin
+      Received by 12:
+        "fixed_effects": betareg + betareg_extended, betareg + gam_betar, coxph +
+            cph, gam + glmmTMB_beta, geeglm + glm_poisson, glm_poisson + glm.nb,
+            glmmTMB_nbinom1 + glmmTMB_nbinom2, lm + glm_logit, lm +
+            svyglm_binomial, lrm_ordinal + rms_Glm_logit, svycoxph +
+            svyglm_binomial, zeroinfl + hurdle_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"max_cluster_size"` in `show_fit_stats` is defined only for GEE fits (`geepack::geeglm`).
         i `"qic"` / `"qicu"` are the quasi-likelihood information criteria (Pan 2001), `"scale"` the estimated scale (dispersion) parameter, and `"max_cluster_size"` the largest cluster in the estimation sample.
-      Received by 12:
-        "max_cluster_size": betareg + gam_betar, coxph + cph, feols_nofe +
-            lm_robust_fe, fepois + lm, gam + glmmTMB_beta, glm_poisson + glm.nb,
+      Received by 13:
+        "max_cluster_size": betareg + betareg_extended, betareg + gam_betar,
+            coxph + cph, feols_nofe + lm_robust_fe, fepois + lm, gam +
+            glmmTMB_beta, glm_poisson + glm.nb, glmmTMB_nbinom1 +
+            glmmTMB_nbinom2, lm + glm_logit, lm + svyglm_binomial, lrm_ordinal +
+            rms_Glm_logit, svycoxph + svyglm_binomial, zeroinfl + hurdle_negbin
+      ----
+      error: spicy_invalid_input, spicy_error
+        Token `"nu"` in `show_fit_stats` is defined only for extended-support beta regressions (`betareg::betareg()` on a response that contains 0 or 1), and no model in the table estimates it.
+        i nu is the exceedance: how far the latent variable extends beyond 0 and 1 (Kosmidis & Zeileis 2026).
+        i A nu fixed in the call (`nu =`) is not an estimate and has no row: the note gives its value.
+      Received by 13:
+        "nu": betareg + gam_betar, coxph + cph, feols_nofe + lm_robust_fe, fepois
+            + lm, gam + glmmTMB_beta, geeglm + glm_poisson, glm_poisson + glm.nb,
             glmmTMB_nbinom1 + glmmTMB_nbinom2, lm + glm_logit, lm +
             svyglm_binomial, lrm_ordinal + rms_Glm_logit, svycoxph +
             svyglm_binomial, zeroinfl + hurdle_negbin
@@ -101,9 +115,9 @@
       error: spicy_invalid_input, spicy_error
         Token `"pseudo_r2_tjur"` in `show_fit_stats` is defined only for binomial models (binary outcomes), and no model in the table is a binomial-family `glm` or a binary `rms::lrm()`.
         i Tjur's R<U+00B2> (2009) is mean(fitted | y = 1) - mean(fitted | y = 0), which needs a binary outcome (the trials of a grouped binomial response count as such).
-      Received by 4:
-        "pseudo_r2_tjur": betareg + gam_betar, coxph + cph, feols_nofe +
-            lm_robust_fe, zeroinfl + hurdle_negbin
+      Received by 5:
+        "pseudo_r2_tjur": betareg + betareg_extended, betareg + gam_betar, coxph
+            + cph, feols_nofe + lm_robust_fe, zeroinfl + hurdle_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"pseudo_r2_tjur"` in `show_fit_stats` is defined only for binomial models (binary outcomes), and no model in the table is a binomial-family `glm` or a binary `rms::lrm()`.
@@ -142,22 +156,22 @@
       error: spicy_invalid_input, spicy_error
         Token `"qic"` in `show_fit_stats` is defined only for GEE fits (`geepack::geeglm`).
         i `"qic"` / `"qicu"` are the quasi-likelihood information criteria (Pan 2001), `"scale"` the estimated scale (dispersion) parameter, and `"max_cluster_size"` the largest cluster in the estimation sample.
-      Received by 12:
-        "qic": betareg + gam_betar, coxph + cph, feols_nofe + lm_robust_fe,
-            fepois + lm, gam + glmmTMB_beta, glm_poisson + glm.nb,
-            glmmTMB_nbinom1 + glmmTMB_nbinom2, lm + glm_logit, lm +
-            svyglm_binomial, lrm_ordinal + rms_Glm_logit, svycoxph +
-            svyglm_binomial, zeroinfl + hurdle_negbin
+      Received by 13:
+        "qic": betareg + betareg_extended, betareg + gam_betar, coxph + cph,
+            feols_nofe + lm_robust_fe, fepois + lm, gam + glmmTMB_beta,
+            glm_poisson + glm.nb, glmmTMB_nbinom1 + glmmTMB_nbinom2, lm +
+            glm_logit, lm + svyglm_binomial, lrm_ordinal + rms_Glm_logit,
+            svycoxph + svyglm_binomial, zeroinfl + hurdle_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"qicu"` in `show_fit_stats` is defined only for GEE fits (`geepack::geeglm`).
         i `"qic"` / `"qicu"` are the quasi-likelihood information criteria (Pan 2001), `"scale"` the estimated scale (dispersion) parameter, and `"max_cluster_size"` the largest cluster in the estimation sample.
-      Received by 12:
-        "qicu": betareg + gam_betar, coxph + cph, feols_nofe + lm_robust_fe,
-            fepois + lm, gam + glmmTMB_beta, glm_poisson + glm.nb,
-            glmmTMB_nbinom1 + glmmTMB_nbinom2, lm + glm_logit, lm +
-            svyglm_binomial, lrm_ordinal + rms_Glm_logit, svycoxph +
-            svyglm_binomial, zeroinfl + hurdle_negbin
+      Received by 13:
+        "qicu": betareg + betareg_extended, betareg + gam_betar, coxph + cph,
+            feols_nofe + lm_robust_fe, fepois + lm, gam + glmmTMB_beta,
+            glm_poisson + glm.nb, glmmTMB_nbinom1 + glmmTMB_nbinom2, lm +
+            glm_logit, lm + svyglm_binomial, lrm_ordinal + rms_Glm_logit,
+            svycoxph + svyglm_binomial, zeroinfl + hurdle_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2_deviance"` in `show_fit_stats` is defined only for `glm`, fixest GLM and `mgcv` GAM families other than the binomial, and no model in the table is one.
@@ -169,9 +183,9 @@
       error: spicy_invalid_input, spicy_error
         Token `"r2_deviance"` in `show_fit_stats` is defined only for `glm`, fixest GLM and `mgcv` GAM families other than the binomial, and no model in the table is one.
         i It is 1 - deviance / null deviance of a `glm` or a GAM of a gaussian, Gamma, inverse Gaussian, Tweedie, Poisson, negative binomial or quasi family.
-      Received by 5:
-        "r2_deviance": betareg + gam_betar, coxph + cph, feols_nofe +
-            lm_robust_fe, fepois + lm, zeroinfl + hurdle_negbin
+      Received by 6:
+        "r2_deviance": betareg + betareg_extended, betareg + gam_betar, coxph +
+            cph, feols_nofe + lm_robust_fe, fepois + lm, zeroinfl + hurdle_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2_deviance"` in `show_fit_stats` is not defined for mixed-effects models.
@@ -189,22 +203,22 @@
       error: spicy_invalid_input, spicy_error
         Token `"scale"` in `show_fit_stats` is defined only for GEE fits (`geepack::geeglm`).
         i `"qic"` / `"qicu"` are the quasi-likelihood information criteria (Pan 2001), `"scale"` the estimated scale (dispersion) parameter, and `"max_cluster_size"` the largest cluster in the estimation sample.
-      Received by 12:
-        "scale": betareg + gam_betar, coxph + cph, feols_nofe + lm_robust_fe,
-            fepois + lm, gam + glmmTMB_beta, glm_poisson + glm.nb,
-            glmmTMB_nbinom1 + glmmTMB_nbinom2, lm + glm_logit, lm +
-            svyglm_binomial, lrm_ordinal + rms_Glm_logit, svycoxph +
-            svyglm_binomial, zeroinfl + hurdle_negbin
+      Received by 13:
+        "scale": betareg + betareg_extended, betareg + gam_betar, coxph + cph,
+            feols_nofe + lm_robust_fe, fepois + lm, gam + glmmTMB_beta,
+            glm_poisson + glm.nb, glmmTMB_nbinom1 + glmmTMB_nbinom2, lm +
+            glm_logit, lm + svyglm_binomial, lrm_ordinal + rms_Glm_logit,
+            svycoxph + svyglm_binomial, zeroinfl + hurdle_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"theta"` in `show_fit_stats` is defined only for NB2 negative-binomial fits (`MASS::glm.nb()`, `lme4::glmer.nb()`, `fixest::fenegbin()`, mgcv `nb()`, pscl `zeroinfl()` or `hurdle()` with `dist = "negbin"`, glmmTMB `nbinom2`, VGAM `negbinomial()` or `posnegbinomial()`), and no model in the table is one.
         i theta is the NB2 dispersion (V = mu + mu<U+00B2>/theta) and alpha its reciprocal. An NB1 fit (glmmTMB `nbinom1`) reports `"delta"` instead; other families have no such parameter.
         i A theta fixed in the call (`negative.binomial(theta)` in `glm()`, mgcv `negbin(theta)` or `nb(theta)`) is not an estimate and has no row.
-      Received by 10:
-        "theta": betareg + gam_betar, coxph + cph, feols_nofe + lm_robust_fe,
-            fepois + lm, gam + glmmTMB_beta, geeglm + glm_poisson, lm +
-            glm_logit, lm + svyglm_binomial, lrm_ordinal + rms_Glm_logit,
-            svycoxph + svyglm_binomial
+      Received by 11:
+        "theta": betareg + betareg_extended, betareg + gam_betar, coxph + cph,
+            feols_nofe + lm_robust_fe, fepois + lm, gam + glmmTMB_beta, geeglm +
+            glm_poisson, lm + glm_logit, lm + svyglm_binomial, lrm_ordinal +
+            rms_Glm_logit, svycoxph + svyglm_binomial
       ----
       error: spicy_invalid_input, spicy_error
         Token `"within_r2"` in `show_fit_stats` has no value for any model in the table.
@@ -215,9 +229,10 @@
       error: spicy_invalid_input, spicy_error
         Token `"within_r2"` in `show_fit_stats` is defined only for fits that absorb fixed effects (fixest, estimatr with `fixed_effects =`, or a within panel model).
         i `"fixed_effects"` discloses the absorbed fixed effects (one Yes/No row per factor) and `"within_r2"` is the FE-partialed R<U+00B2>; other classes have neither.
-      Received by 11:
-        "within_r2": betareg + gam_betar, coxph + cph, gam + glmmTMB_beta, geeglm
-            + glm_poisson, glm_poisson + glm.nb, glmmTMB_nbinom1 +
-            glmmTMB_nbinom2, lm + glm_logit, lm + svyglm_binomial, lrm_ordinal +
-            rms_Glm_logit, svycoxph + svyglm_binomial, zeroinfl + hurdle_negbin
+      Received by 12:
+        "within_r2": betareg + betareg_extended, betareg + gam_betar, coxph +
+            cph, gam + glmmTMB_beta, geeglm + glm_poisson, glm_poisson + glm.nb,
+            glmmTMB_nbinom1 + glmmTMB_nbinom2, lm + glm_logit, lm +
+            svyglm_binomial, lrm_ordinal + rms_Glm_logit, svycoxph +
+            svyglm_binomial, zeroinfl + hurdle_negbin
 
