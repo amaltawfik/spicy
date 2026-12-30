@@ -980,6 +980,15 @@ as_regression_frame.plm <- function(
   }
 }
 
+# A formula as a plm fit and its model frame keep it, made as
+# Formula::as.Formula() makes it.
+.as_plm_formula <- function(f) {
+  parts <- list(lhs = list(f[[2L]]), rhs = list(f[[3L]]))
+  class(f) <- c("Formula", "formula")
+  attributes(f)[names(parts)] <- parts
+  f
+}
+
 # A cluster that splits the rows exactly as an index variable does is
 # that index: clubSandwich then takes its name, the most robust route.
 .plm_classify_spec <- function(fit, spec) {

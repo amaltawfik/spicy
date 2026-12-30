@@ -2079,97 +2079,203 @@ detect_factor_term_meta <- function(fit) {
 # both keep the formula as typed, and terms(), predict() and the refits fail
 # on it or read it on other data, where the `.` can take the weights
 # ("(weights)") or the grouping factor as a predictor. A plm formula in two
-# parts is left as it is.
-#
-# Both read the `.` on the model frame, where a function of a variable
-# written beside it, `poly(x, 2)`, is a column too. The fit has the term
-# twice: as that column, which has the coefficients, named in backticks, and
-# as the call, dropped as collinear. It is kept once, as the call.
+# parts is left as it is. The fit keeps its design matrix, whose columns
+# take the names they have under the formula written out
+# (.dot_written_out()).
 .fit_without_dot <- function(fit) {
   mer <- inherits(fit, "merMod")
   if (!mer && !inherits(fit, "plm")) {
     return(fit)
   }
-  f <- structure(stats::formula(fit), class = "formula")
+  f <- if (mer) {
+    stats::formula(fit, fixed.only = TRUE)
+  } else {
+    stats::formula(fit)
+  }
   if (!"." %in% all.names(f) || (!mer && "|" %in% all.names(f))) {
     return(fit)
   }
   mf <- stats::model.frame(fit)
-  tt <- if (mer) {
-    stats::terms(stats::formula(fit, fixed.only = TRUE), data = mf)
+  # The terms as the engine read them (`dot` is for plm). R warns of a
+  # variable taken out (`. - id`) that a plm frame does not have.
+  tt <- suppressWarnings(stats::terms(f, data = mf, dot = "previous"))
+  X <- if (mer) lme4::getME(fit, "X")
+  coded <- if (mer) attr(X, "contrasts") else fit$contrasts
+  design <- stats::model.matrix(tt, mf, contrasts.arg = coded)
+  kept <- if (mer) {
+    !seq_len(ncol(design)) %in% attr(X, "col.dropped")
   } else {
-    attr(mf, "terms")
+    colnames(design) %in% names(stats::coef(fit))
   }
-  vars <- function(t) vapply(as.list(attr(t, "variables")), deparse1, "")
-  offsets <- vars(tt)[-1L][attr(tt, "offset")]
-  # The first element is `list`, the second the response.
-  column <- vapply(as.list(attr(tt, "variables")), is.name, NA)[-(1:2)]
-  predictors <- vars(tt)[-(1:2)]
-  twice <- setdiff(predictors[!column], offsets)
-  as_call <- function(x) {
-    for (v in twice) {
-      x <- gsub(deparse1(as.name(v), backtick = TRUE), v, x, fixed = TRUE)
-    }
-    x
-  }
-  out <- stats::reformulate(
-    c("1", unique(as_call(labels(tt))), offsets),
-    f[[2L]],
-    attr(tt, "intercept") == 1L,
-    environment(f)
-  )
+  new <- .dot_written_out(tt, mf, design, kept, coded)
+  out <- new$formula
   if (!mer) {
-    names(fit$coefficients) <- as_call(names(fit$coefficients))
-    dimnames(fit$vcov) <- lapply(dimnames(fit$vcov), as_call)
+    rename <- function(x) {
+      colnames(new$design)[new$place][match(x, colnames(design)[kept])]
+    }
+    names(fit$coefficients) <- rename(names(fit$coefficients))
+    dimnames(fit$vcov) <- lapply(dimnames(fit$vcov), rename)
     fit$call$formula <- out
-    # As Formula::as.Formula() makes it.
-    parts <- list(lhs = list(out[[2L]]), rhs = list(out[[3L]]))
-    class(out) <- c("Formula", "formula")
-    attributes(out)[names(parts)] <- parts
-    fit$formula <- out
-    attr(fit$model, "formula") <- out
+    fit$formula <- attr(fit$model, "formula") <- .as_plm_formula(out)
     return(fit)
   }
-  # What a prediction evaluates, one call per variable of the formula.
+  # What a prediction evaluates, and the columns of the frame that hold it.
   at <- attr(fit@frame, "terms")
-  used <- vars(stats::terms(out))
-  copies <- 2L + which(column & predictors %in% twice)
-  own <- vars(tt)[setdiff(seq_along(vars(tt)), copies)]
-  attr(at, "predvars.fixed") <- attr(at, "predvars.fixed")[match(used, own)]
+  written <- stats::terms(out)
+  attr(at, "predvars.fixed") <- .own_predvars(written, at)
+  attr(at, "varnames.fixed") <- unique(names(.terms_variables(written)))
   attr(fit@frame, "terms") <- at
   re <- stats::formula(fit, random.only = TRUE)[[3L]]
   out[[3L]] <- call("+", out[[3L]], re)
   attr(fit@frame, "formula") <- out
   fit@call$formula <- out
-  if (length(twice)) {
-    fit <- .rename_design(fit, as_call, labels(tt), used)
+  if (identical(new$design, design)) {
+    return(fit)
   }
-  fit
+  .rename_design(fit, new$design, new$place)
 }
 
-# A merMod fit with the columns of its design matrix renamed by `rename`,
-# which gives two of its terms, `labels`, one name: the one lme4 dropped is
-# forgotten, as are the contrasts of a factor out of `variables`.
-.rename_design <- function(fit, rename, labels, variables) {
-  X <- fit@pp$X
-  colnames(X) <- rename(colnames(X))
-  # The place of each dropped column in the matrix that had them all.
-  dropped <- attr(X, "col.dropped")
-  names(dropped) <- rename(names(dropped))
-  again <- names(dropped) %in% colnames(X) | duplicated(names(dropped))
-  before <- function(i) sum(dropped[again] < i)
-  dropped <- dropped[!again] - vapply(dropped[!again], before, 1L)
-  attr(X, "col.dropped") <- if (length(dropped)) dropped
-  # 0 for the intercept.
-  term <- c(0L, match(rename(labels), unique(rename(labels))))
-  attr(X, "assign") <- term[attr(X, "assign") + 1L]
-  coded <- attr(X, "contrasts")
-  attr(X, "contrasts") <- coded[names(coded) %in% variables]
-  fit <- .with_pp(fit, X = X)
-  if (inherits(fit, "lmerModLmerTest")) {
-    dimnames(fit@vcov_beta) <- lapply(dimnames(fit@vcov_beta), rename)
+# The variables of a terms object, or what a prediction evaluates in their
+# place (`read = "predvars"`), named as the columns of a model frame.
+.terms_variables <- function(tt, read = "variables") {
+  columns <- vapply(as.list(attr(tt, "variables"))[-1L], deparse1, "")
+  stats::setNames(as.list(attr(tt, read))[-1L], columns)
+}
+
+# What a prediction evaluates for the variables of the terms `tt`: what the
+# terms `own` of the model frame have for the column of that name, a call
+# also where `tt` has the column itself (`` `log(x)` ``), which no data have.
+.own_predvars <- function(tt, own) {
+  known <- .terms_variables(own, "predvars")
+  used <- .terms_variables(tt)
+  held <- names(used) %in% names(known)
+  used[held] <- known[names(used)[held]]
+  as.call(c(quote(list), unname(used)))
+}
+
+# The formula, without its `.`, of the terms `tt` that an engine read on the
+# model frame `mf`; its design matrix (`design`), and the column there of
+# each coefficient of the fit (`place`).
+#
+# A function of a variable written beside the `.`, `poly(x, 2)`, is a
+# column of that frame too: the `design` of the fit has it as that column,
+# named in backticks, and as the call. The formula has it once, as the call,
+# which is how one writes it without a `.`. A term whose columns would then
+# be others keeps the two: a factor is coded by all its levels beside a
+# function that is no term of its own (`. + g:I(x^2)`), and the product of
+# the two is a term (`(.) * log(x)`). The formula is the first that gives
+# the columns `kept` of the design, those with a coefficient, in their
+# order: at worst the terms of the fit, all of them, on its own variables.
+.dot_written_out <- function(tt, mf, design, kept, coded) {
+  vars <- .terms_variables(tt)
+  name <- names(vars)
+  typed <- attr(mf, "terms")
+  own <- .terms_variables(typed)
+  own <- own[-c(attr(typed, "response"), attr(typed, "offset"))]
+  called <- name %in% names(own)[vapply(own, is.call, NA)]
+  text <- function(v) unname(vapply(v, deparse1, "", backtick = TRUE))
+  once <- ifelse(called, name, text(vars))
+  twice <- ifelse(called & duplicated(name), .reg_tick_names(name), once)
+  # The variables (rows) of each term (columns).
+  used <- function(tt, n) matrix(attr(tt, "factors") > 0, n)
+  own_used <- used(tt, length(vars))
+  term <- attr(design, "assign")
+  # A term without a coefficient is left out when it reads a column the data
+  # do not have, the weights or an offset.
+  written <- seq_len(ncol(own_used)) %in%
+    term[kept] |
+    colSums(own_used[!name %in% names(own), , drop = FALSE]) == 0
+  rank <- function(x) stats::ave(seq_along(x), x, FUN = seq_along)
+  key <- function(parts) vapply(parts, function(p) toString(sort(p)), "")
+  apart <- logical(ncol(own_used))
+  repeat {
+    parts <- lapply(seq_along(apart), function(j) {
+      (if (apart[j]) twice else once)[own_used[, j]]
+    })
+    # R writes an interaction in the order the formula first names its
+    # variables: that of the fit, given ahead when its terms have another.
+    named <- unlist(parts[written])
+    at <- which(own_used[, written, drop = FALSE], arr.ind = TRUE)[, "row"]
+    ahead <- unique(named[order(at)])
+    ahead <- if (!identical(ahead, unique(named))) {
+      sprintf("(%1$s) - (%1$s)", paste(ahead, collapse = " + "))
+    }
+    parts <- lapply(parts, unique)
+    out <- stats::reformulate(
+      c(
+        "1",
+        ahead,
+        unique(vapply(parts[written], paste, "", collapse = ":")),
+        once[attr(tt, "offset")]
+      ),
+      vars[[1L]],
+      attr(tt, "intercept") == 1L,
+      environment(tt)
+    )
+    new_tt <- stats::terms(out)
+    here <- text(.terms_variables(new_tt))
+    # A coding is under the name of its column, made unique for the second
+    # one of a function.
+    from <- (match(here, c(once, twice)) - 1L) %% length(name) + 1L
+    new_coded <- stats::setNames(
+      as.list(coded)[make.unique(name)[from]],
+      make.unique(name[from])
+    )
+    new <- stats::model.matrix(
+      new_tt,
+      mf,
+      contrasts.arg = Filter(length, new_coded)
+    )
+    # A column stands at the same rank of the same term.
+    new_used <- used(new_tt, length(here))
+    new_parts <- lapply(seq_len(ncol(new_used)), function(j) {
+      here[new_used[, j]]
+    })
+    to <- c(0L, match(key(parts), key(new_parts)))[term + 1L]
+    place <- match(
+      paste(to, rank(term)),
+      paste(attr(new, "assign"), rank(attr(new, "assign")))
+    )
+    given <- vapply(
+      which(kept),
+      function(j) {
+        !is.na(place[j]) &&
+          isTRUE(all.equal(
+            design[, j],
+            new[, place[j]],
+            check.attributes = FALSE
+          ))
+      },
+      NA
+    )
+    in_order <- all(given) && !is.unsorted(place[kept], strictly = TRUE)
+    if (in_order || all(apart, written)) {
+      return(list(formula = out, design = new, place = place[kept]))
+    }
+    other <- unique(term[kept][!given])
+    if (all(apart[other])) {
+      apart[] <- written[] <- TRUE
+    }
+    apart[other] <- TRUE
   }
-  fit
+}
+
+# A merMod fit whose design matrix takes the names of the columns `place`
+# of `design`, which has the same values there, with the terms, the
+# contrasts and the dropped columns of `design`, which predict() reads.
+.rename_design <- function(fit, design, place) {
+  X <- fit@pp$X
+  colnames(X) <- colnames(design)[place]
+  attr(X, "assign") <- attr(design, "assign")[place]
+  attr(X, "contrasts") <- attr(design, "contrasts")
+  dropped <- setdiff(seq_len(ncol(design)), place)
+  attr(X, "col.dropped") <- if (length(dropped)) {
+    stats::setNames(dropped, colnames(design)[dropped])
+  }
+  if (inherits(fit, "lmerModLmerTest")) {
+    dimnames(fit@vcov_beta) <- rep(list(colnames(X)), 2L)
+  }
+  .with_pp(fit, X = X)
 }
 
 # A merMod fit with other values for fields of its `pp` slot, which are
@@ -2249,22 +2355,21 @@ detect_factor_term_meta <- function(fit) {
 # What the `.` of the formula of a lme4, plm or lme fit takes as a predictor
 # beside those of the data: it is read on the model frame, which also holds
 # the weights, the offset and, under its own name, a transformed response
-# (`log(y)`). Named by the column, which no data has. Empty when there is
-# none. The other engines read the `.` on the data, less the variables of
-# the response.
+# (`log(y)`). Named by the column, which no data has. Empty when no
+# coefficient is of such a column, alone or in an interaction. The other
+# engines read the `.` on the data, less the variables of the response.
 .dot_takes <- function(fit) {
   if (!inherits(fit, c("merMod", "plm", "lme"))) {
     return(character())
   }
-  # The formula with its terms written out (.fit_without_dot()); plm keeps
-  # the weights in its coefficients alone.
-  f <- structure(stats::formula(fit), class = "formula")
-  vars <- union(
-    all.vars(f[[3L]]),
-    gsub("`", "", .spicy_fixed_coef_names(fit), fixed = TRUE)
-  )
-  y <- deparse1(f[[2L]])
-  offsets <- grep("^offset[(]", vars, value = TRUE)
+  # The columns the coefficients are named after, those of the frame in
+  # backticks (`` z:`(weights)` ``).
+  cf <- .spicy_fixed_coef_names(fit)
+  vars <- unlist(regmatches(cf, gregexpr("`[^`]+`|[^:`]+", cf)))
+  vars <- gsub("`", "", vars, fixed = TRUE)
+  response <- structure(stats::formula(fit), class = "formula")[[2L]]
+  y <- deparse1(response)
+  offsets <- unique(grep("^offset[(]", vars, value = TRUE))
   cl <- stats::getCall(fit)
   argument <- function(what) {
     given <- cl[[what]]
@@ -2275,7 +2380,9 @@ detect_factor_term_meta <- function(fit) {
     )
   }
   taken <- c(
-    if (is.call(f[[2L]])) stats::setNames(sprintf("the response `%s`", y), y),
+    if (is.call(response)) {
+      stats::setNames(sprintf("the response `%s`", y), y)
+    },
     "(weights)" = argument("weights"),
     # plm names that column as a variable of the data could be.
     if (!is.null(cl[["offset"]])) {
@@ -2320,9 +2427,12 @@ detect_factor_term_meta <- function(fit) {
 .dot_no_data <- function(fit) {
   taken <- names(.dot_takes(fit))
   if (length(taken)) {
+    one <- length(taken) == 1L
     sprintf(
-      "the data have no variable `%s`, a predictor of the model",
-      taken[1L]
+      "the data have no %s %s, %s of the model",
+      if (one) "variable" else "variables",
+      .fmt_and(sprintf("`%s`", taken)),
+      if (one) "a predictor" else "predictors"
     )
   }
 }

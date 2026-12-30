@@ -284,18 +284,16 @@
 }
 
 # A plm fit with, for formula, its terms and what `poly()` or `scale()` read
-# off its data, which its model frame keeps: predict() makes the terms again
-# of the formula, and the basis of the rows it is given. A formula with
-# instruments has no terms predict() can read.
+# off its data, which its model frame keeps (.own_predvars()): predict()
+# makes the terms again of the formula, and the basis of the rows it is given.
+# A formula with instruments has no terms predict() can read.
 .plm_on_own_terms <- function(fit) {
   if (.plm_is_iv(fit)) {
     return(fit)
   }
   tt <- stats::terms(fit)
   own <- attr(stats::model.frame(fit), "terms")
-  if (identical(attr(tt, "variables"), attr(own, "variables"))) {
-    attr(tt, "predvars") <- attr(own, "predvars")
-  }
+  attr(tt, "predvars") <- .own_predvars(tt, own)
   fit$formula <- tt
   fit
 }

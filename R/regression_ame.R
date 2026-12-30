@@ -4879,11 +4879,10 @@ extract_ame_glm <- function(
     # which a factor predictor cannot be predicted. Its data, read where
     # its formula was written and reduced to the rows the fit used
     # (.plm_used_data()), are attached instead.
-    if (
-      inherits(fit, "plm") &&
-        utils::packageVersion("marginaleffects") >= "1.0.0"
-    ) {
-      d_plm <- .plm_used_data(fit)
+    if (inherits(fit, "plm")) {
+      d_plm <- if (utils::packageVersion("marginaleffects") >= "1.0.0") {
+        .plm_used_data(fit)
+      }
       if (is.data.frame(d_plm)) {
         fit_ame <- marginaleffects::set_modeldata(fit_ame, d_plm)
       }

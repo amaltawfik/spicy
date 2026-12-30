@@ -1083,18 +1083,37 @@ ao_dot <- function() {
   d
 }
 
-# The two tables print the same rows and hold the same numbers.
-ao_same <- function(dot, out, ...) {
-  a <- table_regression(dot, ...)
-  b <- table_regression(out, ...)
-  expect_identical(a$Variable, b$Variable)
-  expect_identical(attr(a, "note"), attr(b, "note"))
-  expect_equal(
-    as.data.frame(a, stringsAsFactors = FALSE),
-    as.data.frame(b, stringsAsFactors = FALSE),
-    tolerance = 1e-6
-  )
-  a
+# The model with a `.` (`dot`) and the same without (`out`): the two tables
+# have the same rows and note, and behind them the same terms, estimates and
+# standard errors.
+ao_twins <- function(dot, out, ...) {
+  shown <- lapply(list(dot, out), table_regression, ...)
+  expect_identical(shown[[1L]]$Variable, shown[[2L]]$Variable)
+  expect_identical(attr(shown[[1L]], "note"), attr(shown[[2L]], "note"))
+  long <- lapply(shown, tidy.spicy_regression_table)
+  a <- long[[1L]]
+  b <- long[[2L]]
+  same <- c("term", "estimate_type", "factor_term", "factor_level")
+  expect_identical(a[same], b[same])
+  if ("ame" %in% list(...)$show_columns) {
+    expect_true("ame" %in% b$estimate_type)
+  }
+  # The widest gap, relative to the largest estimate of the same type and to
+  # the standard error of the row.
+  widest <- ave(abs(b$estimate), b$estimate_type, FUN = max)
+  expect_lt(max(abs(a$estimate - b$estimate) / widest), 1e-6)
+  expect_lt(max(abs(a$std.error / b$std.error - 1), na.rm = TRUE), 1e-3)
+  shown[[1L]]
+}
+
+# Two writings of the same predictions under other coefficients: the same AME.
+# `log(x)` names the row of its variable, or is the variable.
+ao_same_ame <- function(dot, out, label = "AME") {
+  a <- ao_ame(dot)
+  b <- ao_ame(out)
+  a$term <- sub("log(x)", "x", a$term, fixed = TRUE)
+  b$term <- sub("log(x)", "x", b$term, fixed = TRUE)
+  ao_same(a[order(a$term), ], b[order(b$term), ], label, est = 1e-6)
 }
 
 test_that("a lmer with a `.` has the AME, the betas and the test of its twin", {
@@ -1102,7 +1121,7 @@ test_that("a lmer with a `.` has the AME, the betas and the test of its twin", {
   d <- ao_dot()
   dot <- lme4::lmer(y ~ . - id + (1 | id), data = d)
   out <- lme4::lmer(y ~ x + z + g + (1 | id), data = d)
-  tab <- ao_same(
+  tab <- ao_twins(
     dot,
     out,
     show_columns = c("b", "se", "beta", "ame", "ame_se"),
@@ -1117,16 +1136,16 @@ test_that("a lmer with a `.` has the AME, the betas and the test of its twin", {
   expect_no_match(attr(tab, "note"), "p = 1.000", fixed = TRUE)
   expect_setequal(ao_ame(dot)$term, c("x", "z", "gb", "gc"))
   # No intercept, no fixed effect left, a random slope.
-  ao_same(
+  ao_twins(
     lme4::lmer(y ~ 0 + . - id + (1 | id), data = d),
     lme4::lmer(y ~ 0 + x + z + g + (1 | id), data = d),
     show_columns = c("b", "ame")
   )
-  ao_same(
+  ao_twins(
     lme4::lmer(y ~ . - x - z - g - id + (1 | id), data = d),
     lme4::lmer(y ~ 1 + (1 | id), data = d)
   )
-  ao_same(
+  ao_twins(
     lme4::lmer(y ~ . - id + (z || id), data = d),
     lme4::lmer(y ~ x + z + g + (z || id), data = d),
     show_columns = c("b", "ame"),
@@ -1178,8 +1197,8 @@ test_that("what a `.` takes beside the data is said once per model", {
     ),
     "the weights `w` as a predictor" = lme4::lmer(f, data = d, weights = w),
     "the offset `o` as a predictor" = lme4::lmer(f, data = d, offset = o),
-    "the offset `x/2` as a predictor" = lme4::lmer(
-      y ~ . - id + offset(x / 2) + (1 | id),
+    "the offset `x^2` as a predictor" = lme4::lmer(
+      y ~ . - id + offset(x^2) + (1 | id),
       data = d
     ),
     # The weights of this call are numbers, without a name.
@@ -1204,7 +1223,7 @@ test_that("what a `.` takes beside the data is said once per model", {
       # The empty column has its own reason, and does not say it again.
       expect_length(said$fallback, sum(c("ame", "beta") %in% columns))
       for (reason in said$fallback) {
-        expect_match(reason, "the data have no variable `", fixed = TRUE)
+        expect_match(reason, "the data have no variables? `")
       }
     }
   }
@@ -1262,14 +1281,14 @@ test_that("a plm with a `.` has the rows and the AME of its twin", {
       plm::plm(f, data = d, index = c("id", "time"), ...)
     )
   }
-  tab <- ao_same(
+  tab <- ao_twins(
     fit(y ~ . - id - time),
     fit(y ~ x + z + g),
     show_columns = c("b", "ame"),
     labels = c(g = "Group")
   )
   expect_true(all(c("Group:", "a (ref.)") %in% trimws(tab$Variable)))
-  ao_same(
+  ao_twins(
     fit(y ~ . - id - time, model = "random"),
     fit(y ~ x + z + g, model = "random"),
     show_columns = c("b", "ame")
@@ -1289,7 +1308,7 @@ test_that("a plm with a `.` has the rows and the AME of its twin", {
     for (model in c("pooling", "within", "random")) {
       dot <- fit(dots[[k]], model = model)
       expect_true(any(startsWith(names(coef(dot)), "`")))
-      ao_same(
+      ao_twins(
         dot,
         fit(outs[[k]], model = model),
         show_columns = c("b", "se", if (k < 3L) "ame"),
@@ -1374,15 +1393,10 @@ test_that("a function of a variable beside the `.` of a lme4 fit is one term", {
     named <- names(lme4::fixef(dot))
     expect_true(any(startsWith(named, paste0("`", term, "`"))))
     expect_no_warning(
-      tab <- ao_same(dot, out, show_columns = c("b", "se", "ame", "ame_se"))
+      tab <- ao_twins(dot, out, show_columns = c("b", "se", "ame", "ame_se"))
     )
     # The fit of the user is left as it is.
     expect_identical(names(lme4::fixef(dot)), named)
-    typed <- lapply(list(dot, out), function(fit) {
-      table_regression(fit, show_columns = c("b", "ame"), output = "long")
-    })
-    expect_identical(typed[[1L]]$term, typed[[2L]]$term)
-    expect_identical(typed[[1L]]$factor_term, typed[[2L]]$factor_term)
     tab
   }
   tab <- same(
@@ -1411,7 +1425,7 @@ test_that("a function of a variable beside the `.` of a lme4 fit is one term", {
   # The call comes first, and has the coefficient.
   dot <- fit(y ~ I(x^2) + . - x - id + (1 | id))
   expect_true("I(x^2)" %in% names(lme4::fixef(dot)))
-  expect_no_warning(ao_same(
+  expect_no_warning(ao_twins(
     dot,
     fit(y ~ I(x^2) + z + g + (1 | id)),
     show_columns = c("b", "ame")
@@ -1447,4 +1461,182 @@ test_that("a lme4 fit whose term is there once keeps its numbers", {
     assign <- attr(lme4::getME(one, "X"), "assign")
     expect_identical(assign, c(0L, 1L, 2L, 2L, 4L))
   }
+})
+
+# lmer() on `d`, by formula.
+ao_lmer <- function(d) {
+  function(f, ...) suppressMessages(lme4::lmer(f, data = d, ...))
+}
+
+test_that("a function beside the `.` of a lme4 fit has the table of its twin", {
+  ao_skip("lme4")
+  d <- ao_dot()
+  d$x <- exp(d$x / 2)
+  fit <- ao_lmer(d)
+  sums <- list("factor(g)" = "contr.sum")
+  # In an interaction alone, beside an offset, under a coding of its own.
+  dots <- list(
+    fit(y ~ . - id + z:log(x) + (1 | id)),
+    fit(y ~ . - id - g + z:factor(g) + (1 | id)),
+    fit(y ~ . - id - x + log(x) + offset(z / 10) + (1 | id)),
+    fit(y ~ . - id - g + factor(g) + (1 | id), contrasts = sums)
+  )
+  outs <- list(
+    fit(y ~ x + z + g + log(x) + z:log(x) + (1 | id)),
+    fit(y ~ x + z + factor(g) + z:factor(g) + (1 | id)),
+    fit(y ~ z + g + log(x) + offset(z / 10) + (1 | id)),
+    fit(y ~ x + z + factor(g) + (1 | id), contrasts = sums)
+  )
+  for (k in seq_along(dots)) {
+    expect_no_warning(
+      ao_twins(dots[[k]], outs[[k]], show_columns = c("b", "se", "ame"))
+    )
+  }
+})
+
+test_that("a formula written without its `.` keeps the model lme4 fitted", {
+  ao_skip("lme4")
+  d <- ao_dot()
+  d$x <- exp(d$x / 2)
+  d$h <- factor(rep_len(c("u", "v", "w"), nrow(d)))
+  fit <- ao_lmer(d)
+  # A factor coded by all its levels, beside a function that is no term of
+  # its own; the square of a function; an interaction whose variables the
+  # formula first names in another order.
+  dots <- list(
+    fit(y ~ . - id - h + g:I(x^2) + (1 | id)),
+    fit(y ~ . - id - g + h:factor(g) + (1 | id)),
+    fit(y ~ (. - id - x - h) * log(x) + (1 | id)),
+    fit(y ~ . - id - g + g * h + (1 | id))
+  )
+  outs <- list(
+    fit(y ~ x + z + g * I(x^2) + (1 | id)),
+    fit(y ~ x + z + h * factor(g) + (1 | id)),
+    fit(y ~ (z + g) * log(x) + I(log(x)^2) + (1 | id)),
+    fit(y ~ x + z + g * h + (1 | id))
+  )
+  # The coefficients of the fit, each under its name.
+  written_out <- function(dot) {
+    one <- .fit_without_dot(dot)
+    expect_false("." %in% all.names(formula(one)))
+    b <- lapply(list(dot, one), lme4::fixef)
+    expect_identical(unname(b[[2L]]), unname(b[[1L]]))
+    bare <- lapply(b, function(b) gsub("`", "", names(b), fixed = TRUE))
+    expect_identical(bare[[2L]], bare[[1L]])
+    one
+  }
+  for (k in seq_along(dots)) {
+    # And its predictions on the data.
+    one <- written_out(dots[[k]])
+    expect_equal(predict(one, newdata = d), fitted(dots[[k]]))
+    ao_same_ame(dots[[k]], outs[[k]], paste("formula", k))
+  }
+  # At worst all the terms of the fit: lme4 drops the weights, which are
+  # `1 + x`, and `g` is still coded beside them.
+  one <- written_out(suppressMessages(lme4::lmer(
+    y ~ . - id - h - g + g:(. - id - h - g - x - z) + (1 | id),
+    data = d,
+    weights = 1 + x
+  )))
+  expect_named(attr(lme4::getME(one, "X"), "col.dropped"), "`(weights)`")
+  tab <- table_regression(dots[[1L]], show_columns = c("b", "ame"))
+  expect_true(all(
+    c("g \u00d7 I(x^2):", "a \u00d7 I(x^2)") %in% trimws(tab$Variable)
+  ))
+})
+
+test_that("a plm whose `.` stands beside a function in an interaction has its AME", {
+  ao_skip("plm")
+  d <- ao_dot()
+  d$x <- exp(d$x / 2)
+  d$time <- factor(rep(1:10, each = 40))
+  # plm itself warns when it fits a `.`.
+  fit <- function(f, model) {
+    suppressWarnings(
+      plm::plm(f, data = d, index = c("id", "time"), model = model)
+    )
+  }
+  for (model in c("pooling", "within", "random")) {
+    expect_no_warning(ao_twins(
+      fit(y ~ . - id - time + z:log(x), model),
+      fit(y ~ x + z + g + log(x) + z:log(x), model),
+      show_columns = c("b", "se", "ame")
+    ))
+  }
+  # Other coefficients than the twin: the square of a function, a factor
+  # coded by all its levels.
+  ao_same_ame(
+    fit(y ~ (. - id - time - x) * log(x), "within"),
+    fit(y ~ (z + g) * log(x) + I(log(x)^2), "within")
+  )
+  ao_same_ame(
+    fit(y ~ . - id - time + g:I(x^2), "pooling"),
+    fit(y ~ x + z + g * I(x^2), "pooling")
+  )
+})
+
+test_that("what a `.` takes is named in an interaction, and with another", {
+  ao_skip("lme4", "plm")
+  d <- ao_dot()
+  d$y <- exp(d$y / 3)
+  d$x <- exp(d$x / 2)
+  d$w <- ao_d$w
+  d$k <- as.integer(d$y)
+  p <- d[setdiff(names(d), "k")]
+  p$time <- factor(rep(1:10, each = 40))
+  none <- function(fit, takes, lacks) {
+    said <- ao_said(fit, show_columns = c("b", "ame"), output = "long")
+    lo <- said$tab
+    expect_false(any(is.finite(lo$estimate[lo$estimate_type == "ame"])))
+    dot <- grep("the `.` of", said$caveat, fixed = TRUE, value = TRUE)
+    expect_length(dot, 1L)
+    expect_match(dot, takes, fixed = TRUE)
+    expect_length(said$fallback, 1L)
+    expect_match(said$fallback, lacks, fixed = TRUE)
+  }
+  # plm itself warns when it fits a `.`.
+  within <- suppressWarnings(plm::plm(
+    y ~ z + z:(. - id - time - w - y),
+    data = p,
+    index = c("id", "time"),
+    weights = w,
+    model = "pooling"
+  ))
+  expect_true("z:`(weights)`" %in% names(coef(within)))
+  none(
+    within,
+    "takes the weights `w` as a predictor",
+    "the data have no variable `(weights)`, a predictor of the model."
+  )
+  logged <- suppressWarnings(
+    plm::plm(log(y) ~ . - id - time - w, p, index = c("id", "time"))
+  )
+  none(
+    logged,
+    "takes the response `log(y)` as a predictor",
+    "the data have no variable `log(y)`, a predictor of the model."
+  )
+  # lme4 does not converge on a response that is its own predictor.
+  both <- suppressMessages(suppressWarnings(
+    lme4::lmer(log(y) ~ . - id - w - k + (1 | id), data = d, weights = w)
+  ))
+  none(
+    both,
+    "takes the response `log(y)` and the weights `w` as predictors",
+    paste(
+      "the data have no variables `log(y)` and `(weights)`, predictors of",
+      "the model."
+    )
+  )
+  shifted <- suppressMessages(suppressWarnings(lme4::glmer(
+    k ~ . - id - w - y + (1 | id),
+    data = d,
+    family = poisson,
+    offset = log(x)
+  )))
+  none(
+    shifted,
+    "takes the offset `log(x)` as a predictor",
+    "the data have no variable `(offset)`, a predictor of the model."
+  )
 })
