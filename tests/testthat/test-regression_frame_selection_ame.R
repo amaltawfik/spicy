@@ -11,16 +11,19 @@ skip_if_no_sa <- function() {
   skip_on_cran()
   skip_if_not_installed("sampleSelection")
   skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  skip_if_not_installed("numDeriv")
 }
 
-# Mroz87 with a factor in each equation. With `gaps`, a regressor of the
-# outcome is unknown on 20 rows not selected, which stay in the fit and out
-# of the average of the outcome equation, and `age` on one row, which leaves
-# the fit.
+# Mroz87 with a factor in each equation and the family income in thousands:
+# in dollars, maxLik() finds the information matrix of some fits singular.
+# With `gaps`, a regressor of the outcome is unknown on 20 rows not selected,
+# which stay in the fit and out of the average of the outcome equation, and
+# `age` on one row, which leaves the fit.
 sa_data <- function(gaps = FALSE) {
   e <- new.env()
   utils::data("Mroz87", package = "sampleSelection", envir = e)
   d <- e$Mroz87
+  d$faminc <- d$faminc / 1000
   d$kids <- factor(ifelse(d$kids5 + d$kids618 > 0, "yes", "no"))
   d$city <- factor(d$city, labels = c("no", "yes"))
   d$w <- rep(c(1, 2, 1, 3), length.out = nrow(d))
@@ -86,6 +89,87 @@ sa_row <- function(lo, term, type) {
   r <- lo[lo$term == term & lo$estimate_type == type, ]
   expect_identical(nrow(r), 1L, label = paste(term, type))
   r
+}
+
+# The starting values of a fit by maximum likelihood, from the two steps,
+# whose correlation may be beyond 1.
+sa_start <- function(two) {
+  b <- stats::coef(two)
+  b <- b[names(b) != "invMillsRatio"]
+  b[["rho"]] <- max(-0.9, min(0.9, b[["rho"]]))
+  b
+}
+
+# The AME rows of the table, with the default Jacobian of marginaleffects.
+sa_ame <- function(fit, ...) {
+  lo <- sa_long(fit, ...)
+  a <- lo[lo$estimate_type == "ame" & !is.na(lo$estimate), ]
+  a[c("term", "estimate", "std.error")]
+}
+
+# The hand oracle under the terms of the table, and these rows met by it: the
+# standard errors to the error of that one-sided Jacobian.
+sa_want <- function(...) {
+  want <- sa_oracle(...)
+  want$term <- sub("(.*)\\|(.*)", "\\2: \\1", want$key)
+  want
+}
+expect_sa_ame <- function(fit, ...) {
+  got <- sa_ame(fit)
+  want <- sa_want(fit, ...)
+  expect_setequal(got$term, want$term)
+  i <- match(want$term, got$term)
+  expect_equal(got$estimate[i], want$est, tolerance = 1e-6)
+  expect_equal(got$std.error[i], want$se, tolerance = 5e-3)
+}
+
+# The change of the prediction of the equation `eq` when `v` rises by `step`,
+# averaged over the rows `d`, with its delta-method standard error.
+sa_move <- function(fit, eq, f, d, v, step, link = stats::pnorm, w = NULL) {
+  rhs <- stats::delete.response(stats::terms(f))
+  X0 <- stats::model.matrix(rhs, d)
+  d[[v]] <- d[[v]] + step
+  X1 <- stats::model.matrix(rhs, d)
+  change <- function(b) {
+    stats::weighted.mean(
+      link(drop(X1 %*% b)) - link(drop(X0 %*% b)),
+      w %||% rep(1, nrow(d))
+    )
+  }
+  at <- fit$param$index[[c(selection = "betaS", outcome = "betaO")[[eq]]]]
+  b <- unname(stats::coef(fit))[at]
+  J <- numDeriv::jacobian(change, b)
+  V <- unname(stats::vcov(fit))[at, at]
+  list(est = change(b), se = sqrt(drop(J %*% V %*% t(J))))
+}
+
+# The warnings of an expression, and its value.
+sa_said <- function(expr) {
+  said <- character()
+  value <- withCallingHandlers(expr, warning = function(w) {
+    said <<- c(said, conditionMessage(w))
+    invokeRestart("muffleWarning")
+  })
+  list(value = value, said = said)
+}
+
+# Simulated data with a binary outcome, a factor that enters an interaction
+# and weights that are no whole numbers.
+sa_binary <- function(n = 600) {
+  withr::local_seed(11)
+  d <- data.frame(
+    x = stats::rnorm(n),
+    z = stats::rnorm(n),
+    b = factor(ifelse(stats::runif(n) > 0.5, "yes", "no")),
+    w = round(stats::runif(n, 0.5, 2), 2)
+  )
+  u <- stats::rnorm(n)
+  v <- 0.4 * u + sqrt(1 - 0.4^2) * stats::rnorm(n)
+  d$s <- 0.5 + 0.8 * d$z + 0.3 * d$x + u > 0
+  b <- d$b == "yes"
+  d$y <- -0.2 + 0.6 * d$x + 0.5 * b + 0.3 * d$x * b + v > 0
+  d$y[!d$s] <- NA
+  d
 }
 
 sa_text <- function(...) {
@@ -220,14 +304,11 @@ test_that("weights, a subset and starting values give the rows of the fit", {
     weights = d$w,
     start = stats::coef(weighted)
   )
-  expect_ame_matches(
-    ame_spicy(started),
-    sa_oracle(started, used, sa_s, sa_o, used$w)
-  )
+  expect_sa_ame(started, used, sa_s, sa_o, used$w)
   part <- sampleSelection::selection(sa_s, sa_o, d, subset = age > 35)
   older <- used[used$age > 35, ]
   expect_identical(nrow(older), as.integer(part$param$nObs))
-  expect_ame_matches(ame_spicy(part), sa_oracle(part, older, sa_s, sa_o))
+  expect_sa_ame(part, older, sa_s, sa_o)
   rows <- which(d$age > 35)
   by_row <- sampleSelection::selection(sa_s, sa_o, d, subset = rows)
   expect_ame_matches(ame_spicy(by_row), sa_oracle(part, older, sa_s, sa_o))
@@ -297,15 +378,15 @@ test_that("the data are those of the fit, whatever they became since", {
   d <- sa_data()
   ml <- sampleSelection::selection(sa_s, sa_o, d)
   two <- sampleSelection::heckit(sa_s, sa_o, d)
-  before <- list(ame_spicy(ml), ame_spicy(two))
+  before <- list(sa_ame(ml), sa_ame(two))
   d$educ <- 2 * d$educ
   d <- d[nrow(d):1, ]
-  expect_equal(ame_spicy(ml), before[[1L]])
-  expect_equal(ame_spicy(two), before[[2L]])
+  expect_equal(sa_ame(ml), before[[1L]])
+  expect_equal(sa_ame(two), before[[2L]])
   # Gone: the factors keep their levels, and their AME.
   rm(d)
-  expect_equal(ame_spicy(ml), before[[1L]])
-  expect_equal(ame_spicy(two), before[[2L]])
+  expect_equal(sa_ame(ml), before[[1L]])
+  expect_equal(sa_ame(two), before[[2L]])
 })
 
 test_that("a fit without the frame of its data is checked or left empty", {
@@ -315,8 +396,7 @@ test_that("a fit without the frame of its data is checked or left empty", {
   d <- own
   start <- stats::coef(sampleSelection::selection(sa_s, sa_o, d))
   fit <- sampleSelection::selection(sa_s, sa_o, d, start = start)
-  sp <- ame_spicy(fit)
-  expect_ame_matches(sp, sa_oracle(fit, own, sa_s, sa_o))
+  expect_sa_ame(fit, own, sa_s, sa_o)
   empty <- function(why) {
     expect_warning(lo <- sa_long(fit), why, class = "spicy_fallback")
     expect_false(any(lo$estimate_type == "ame"))
@@ -344,9 +424,9 @@ test_that("a regressor alone, rescaled since the fit, is seen", {
     d,
     start = c(0.03, 0, 0, 0.5, 4, 0.1)
   )
-  expect_gt(nrow(ame_spicy(fit)), 0L)
+  expect_type(.selection_ame_rows(fit), "list")
   d$educ <- 2 * own$educ
-  expect_warning(sa_long(fit), "no longer those", class = "spicy_fallback")
+  expect_match(.selection_ame_rows(fit), "no longer those")
 })
 
 test_that("an outcome equation without a regressor has no AME", {
@@ -360,8 +440,7 @@ test_that("an outcome equation without a regressor has no AME", {
     start = stats::coef(fit)
   )
   for (f in list(fit, again)) {
-    a <- ame_spicy(f)
-    expect_setequal(a$key, c("age|selection", "educ|selection"))
+    expect_setequal(sa_ame(f)$term, c("selection: age", "selection: educ"))
   }
 })
 
@@ -374,7 +453,8 @@ test_that("a fit made without `data` has its AME", {
   withr::defer(rm(list = vars, envir = globalenv()))
   fit <- sampleSelection::selection(lfp ~ age + educ, wage ~ exper)
   twin <- sampleSelection::selection(lfp ~ age + educ, wage ~ exper, d)
-  expect_equal(ame_spicy(fit), ame_spicy(twin), tolerance = 1e-8)
+  want <- sa_ame(twin)
+  expect_equal(sa_ame(fit), want, tolerance = 1e-8)
   # The same, given its starting values.
   start <- stats::coef(twin)
   started <- sampleSelection::selection(
@@ -531,7 +611,8 @@ test_that("a treatment-effects model has no AME, and the reason is given", {
 
 test_that("an outcome observed in intervals has no AME", {
   skip_if_no_sa()
-  d <- sa_data()
+  # A few rows: this fit is slow.
+  d <- sa_data()[seq(1, 753, by = 4), ]
   cuts <- c(0, 2, 4, 6, 30)
   d$band <- cut(d$wage, cuts)
   d$band[d$lfp == 0] <- NA
