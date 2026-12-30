@@ -386,7 +386,7 @@ test_that("the R-squared of Nakagawa of a fit with `map`", {
       expect_equal(.nakagawa_r2(fit), frame, tolerance = 1e-5)
     })
   }
-  # Without random effects, as the same model without `map`.
+  # None without random effects, as for the same model without `map`.
   plain <- glmmTMB::glmmTMB(po ~ x1 + x2, gm_d, family = stats::poisson())
   shown <- function(fit) table_regression(fit, output = "data.frame")$variable
   for (fit in list(
@@ -394,7 +394,7 @@ test_that("the R-squared of Nakagawa of a fit with `map`", {
     gm_tied(po ~ x1 + x2, family = stats::poisson())
   )) {
     expect_no_warning(rows <- shown(fit))
-    expect_true("r2_marginal" %in% rows)
+    expect_false("r2_marginal" %in% rows)
     expect_identical(rows, shown(plain))
   }
 })
@@ -469,4 +469,57 @@ test_that("the LR test of the random effects holds what `map` holds", {
     gm_size(nb ~ x1 + x2 + (1 | g)),
     sum(stats::dnbinom(gm_d$nb, size = 2, mu = stats::fitted(null), log = TRUE))
   )
+})
+
+# The fit keeps a held variance and the model without random effects does
+# not: the two are not nested, and their difference is no chi-square.
+test_that("a held variance leaves no LR test of the random effects", {
+  gm_skip()
+  skip_if_not_installed("lme4")
+  lrt <- function(fit) {
+    as_regression_frame(fit, model_id = "M1")$info$random_effects$null_lrt
+  }
+  d <- gm_d
+  d$h <- factor(rep(1:10, length.out = nrow(d)))
+  two <- function(...) {
+    f <- po ~ x1 + (1 | g) + (1 | h)
+    glmmTMB::glmmTMB(f, d, family = stats::poisson(), ...)
+  }
+  expect_identical(lrt(two())$df, 2L)
+  held <- two(
+    map = list(theta = factor(c(1, NA))),
+    start = list(theta = c(0, log(0.5)))
+  )
+  expect_null(lrt(held))
+  # A held correlation leaves the null nested.
+  null <- stats::lm(Reaction ~ Days, lme4::sleepstudy)
+  fit <- glmmTMB::glmmTMB(
+    Reaction ~ Days + (Days | Subject),
+    lme4::sleepstudy,
+    map = list(theta = factor(c(1, 2, NA))),
+    start = list(theta = c(0, 0, 0))
+  )
+  expect_identical(lrt(fit)$df, 2L)
+  expect_equal(
+    lrt(fit)$chi2,
+    2 * as.numeric(stats::logLik(fit) - stats::logLik(null)),
+    tolerance = 1e-5
+  )
+})
+
+test_that("a known variance (equalto()) leaves no LR test either", {
+  gm_skip()
+  skip_if_not_installed("glmmTMB", "1.1.14")
+  d <- gm_d
+  d$h <- factor(rep(1:10, length.out = nrow(d)))
+  d$one <- factor(1)
+  V <- 0.04 * diag(10)
+  dimnames(V) <- list(levels(d$h), levels(d$h))
+  fit <- glmmTMB::glmmTMB(
+    po ~ x1 + (1 | g) + equalto(0 + h | one, V),
+    d,
+    family = stats::poisson()
+  )
+  re <- as_regression_frame(fit, model_id = "M1")$info$random_effects
+  expect_null(re$null_lrt)
 })

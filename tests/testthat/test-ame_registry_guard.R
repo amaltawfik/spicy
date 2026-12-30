@@ -866,8 +866,10 @@ for (id in names(.CLASS_FIXTURES)) {
 
 # .ame_step_for() reads predictions of its own (.ame_moved_predictions()).
 # In every class, their mean slope over the step of marginaleffects is the
-# AME avg_slopes() gives: same scale, same weights, same categories.
-for (id in names(.CLASS_FIXTURES)) {
+# AME avg_slopes() gives: same scale, same weights, same categories. An
+# mlogit() has no avg_slopes(): spicy moves its probabilities itself
+# (R/regression_ame_mlogit.R), and test-ame_mlogit.R has their reference.
+for (id in setdiff(names(.CLASS_FIXTURES), "mlogit")) {
   local({
     id <- id
     if (ag_expect(id) == "refused") {

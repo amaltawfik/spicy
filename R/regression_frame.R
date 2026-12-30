@@ -1253,6 +1253,42 @@ validate_regression_frame <- function(frame) {
 }
 
 
+# TRUE when a random-effect covariance block, relative to the residual
+# variance, has collapsed onto the edge of the parameter space. The
+# criterion is the definition of lme4::isSingular(): the variance of a
+# linear combination of the effects is near 0, which a variance at 0 or a
+# correlation at +/-1 gives. The smallest of these variances is the
+# smallest eigenvalue of the block. The determinant, the product of the
+# eigenvalues, also shrinks with the size of the block: with every
+# variance at 0.3 of the residual one, it is under 1e-5 from ten effects on.
+#
+# The tolerance is on the variance scale: sd/sigma < 3.2e-3 for a single
+# effect, looser than the 1e-4 of lme4. Neither glmmTMB, which optimizes
+# log-SD, nor nlme, on log-Cholesky, reaches an exact 0. A block that is
+# not finite is not called singular: the fit has not converged.
+.re_block_singular <- function(v, tolerance = 1e-5) {
+  v <- unname(as.matrix(v))
+  all(is.finite(v)) &&
+    min(eigen(v, symmetric = TRUE, only.values = TRUE)$values) < tolerance
+}
+
+
+# TRUE when a variance of the conditional random part is held and not
+# estimated, by `map` or by `equalto()`: with the estimated parameters sent
+# to a variance of zero, one is left. The fit then keeps that variance and
+# its null model has no random effect, so the two are not nested. A held
+# correlation, or two parameters made equal, leave them nested.
+.glmmTMB_holds_variance <- function(fit) {
+  par <- fit$obj$env$last.par.best
+  theta <- names(par) == "theta"
+  if (sum(theta) == length(fit$obj$env$parList()$theta)) {
+    return(FALSE)
+  }
+  par[theta] <- -100
+  any(unlist(fit$obj$report(par)$sd) > 1e-10)
+}
+
+
 # The number of parameters of the random part of a lme4 fit: those logLik()
 # counts, without the fixed effects, sigma and the theta of glmer.nb(). The
 # size of a covariance block does not give it: `diag(x | g)` has no
@@ -1625,7 +1661,10 @@ validate_regression_frame <- function(frame) {
 )
 
 .null_lrt_glmmTMB <- function(fit) {
-  if (!requireNamespace("glmmTMB", quietly = TRUE)) {
+  if (
+    !requireNamespace("glmmTMB", quietly = TRUE) ||
+      .glmmTMB_holds_variance(fit)
+  ) {
     return(NULL)
   }
   fam <- tryCatch(stats::family(fit), error = function(e) NULL)

@@ -275,6 +275,56 @@ test_that("a healthy mixed fit raises no singular caveat", {
   }
 })
 
+# The definition of lme4::isSingular(): a linear combination of the effects
+# has a variance near 0. The determinant, which shrinks with the number of
+# effects, called every large block singular.
+test_that("the size of a random term does not make it singular", {
+  skip_on_cran()
+  ar1 <- 0.3 * 0.6^abs(outer(1:12, 1:12, `-`))
+  expect_lt(det(ar1), 1e-5)
+  expect_false(.re_block_singular(ar1))
+  gone <- ar1
+  gone[5, ] <- gone[, 5] <- 0
+  expect_true(.re_block_singular(gone))
+  expect_true(.re_block_singular(0.3 * matrix(c(1, -1, -1, 1), 2)))
+  expect_true(.re_block_singular(matrix(9e-6)))
+  expect_false(.re_block_singular(matrix(1.1e-5)))
+  expect_false(.re_block_singular(matrix(NaN)))
+})
+
+test_that("a healthy fit with a large random block is not called singular", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  skip_if_not_installed("lme4")
+  set.seed(11)
+  d <- expand.grid(t = 1:14, g = factor(1:40))
+  # 14 times per group, AR(1) at 0.6, 0.3 of the residual variance.
+  u <- matrix(rnorm(560), 40) %*%
+    chol(0.3 * 0.6^abs(outer(1:14, 1:14, `-`)))
+  d$x <- rnorm(560)
+  d$y <- 1 + 0.5 * d$x + u[cbind(as.integer(d$g), d$t)] + rnorm(560)
+  d$ft <- factor(d$t)
+  fit <- glmmTMB::glmmTMB(y ~ x + ar1(0 + ft | g), data = d)
+  expect_lt(
+    det(as.matrix(glmmTMB::VarCorr(fit)$cond$g)) / stats::sigma(fit)^28,
+    1e-5
+  )
+  expect_no_warning(tab <- table_regression(fit, output = "long"))
+  vc <- tab[tab$estimate_type == "vc" & grepl("ft", tab$term), ]
+  expect_gt(nrow(vc), 0L)
+  expect_true(is.finite(vc$std.error[1L]))
+  expect_false(as_regression_frame(fit)$info$extras$has_singular)
+  # The same verdict as lme4, on a term of five effects.
+  d$h <- factor(rep(1:5, 112))
+  lm4 <- lme4::lmer(
+    y ~ x + (0 + h | g),
+    d,
+    control = lme4::lmerControl(calc.derivs = FALSE)
+  )
+  v <- as.matrix(lme4::VarCorr(lm4)$g) / stats::sigma(lm4)^2
+  expect_identical(.re_block_singular(v), lme4::isSingular(lm4))
+})
+
 
 # ---- 7. The advice pointer follows the engine ---------------------------
 

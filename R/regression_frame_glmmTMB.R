@@ -894,25 +894,13 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
 # correlation at +/-1. glmmTMB ships no isSingular() of its own (unlike
 # lme4, which the merMod frame calls).
 #
-# Convention:
-#   * criterion   det(V / sigma^2) < tolerance for a random-effect
-#                 covariance block V, i.e. the block is (numerically) not
-#                 of full rank once expressed on the scale of the model's
-#                 own residual dispersion. det() rather than the diagonal
-#                 so that a boundary CORRELATION counts too -- the second
-#                 regime lme4::isSingular() flags.
-#   * tolerance   1e-5, on the RELATIVE variance scale. For a 1x1 block
-#                 that is sd/sigma < 3.2e-3, looser than the 1e-4 of
-#                 lme4::isSingular() on the same quantity: deliberately,
-#                 because neither engine can reach an exact 0 (glmmTMB
-#                 optimizes log-SD, nlme log-Cholesky), so the verdict has
-#                 to be taken slightly off the boundary.
-#   * components  ALL of them (cond / zi / disp). A collapsed grouping
-#                 factor in the zero-inflation model is as much a
-#                 boundary estimate as one in the conditional model, and
-#                 both render in the same table.
-# The residual variance is not a random-effect block and is excluded (it
-# is not in VarCorr's per-component lists).
+# Each covariance block V is read on the scale of the model's own residual
+# dispersion, V / sigma^2 (.re_block_singular()), in ALL the components
+# (cond / zi / disp): a collapsed grouping factor in the zero-inflation
+# model is as much a boundary estimate as one in the conditional model, and
+# both render in the same table. The residual variance is not a
+# random-effect block and is excluded (it is not in VarCorr's
+# per-component lists).
 #
 # DIVERGENCE FROM performance::check_singularity.glmmTMB(), deliberate.
 # That function applies det(V) < 1e-5 to V on the ABSOLUTE variance
@@ -948,7 +936,16 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
       scale2 <- .glmmTMB_re_scale2(blocks)
       any(vapply(
         blocks,
-        function(v) isTRUE(det(as.matrix(v) / scale2) < tolerance),
+        function(v) {
+          # The correlations come from distances or from a given matrix, or
+          # a reduced rank was asked for: a variance alone can collapse.
+          given <- isTRUE(
+            names(attr(v, "blockCode")) %in%
+              c("ou", "exp", "gau", "mat", "propto", "equalto", "rr")
+          )
+          v <- as.matrix(v) / scale2
+          .re_block_singular(if (given) max(diag(v)) else v, tolerance)
+        },
         logical(1)
       ))
     },

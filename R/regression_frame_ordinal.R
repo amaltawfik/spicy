@@ -1538,15 +1538,14 @@ as_regression_frame.clmm <- function(
 
 
 # Boundary fit, on the glmmTMB criterion for a family without a residual
-# scale (.glmmTMB_is_singular): det(V) < 1e-5 for a random-effect
-# covariance block, so a correlation at +/-1 counts as well as a
-# variance at 0.
+# scale (.re_block_singular()).
 .clmm_is_singular <- function(fit, tolerance = 1e-5) {
   vc <- ordinal::VarCorr(fit)
   any(vapply(
     vc,
-    function(v) isTRUE(det(as.matrix(v)) < tolerance),
-    logical(1)
+    .re_block_singular,
+    logical(1),
+    tolerance = tolerance
   ))
 }
 

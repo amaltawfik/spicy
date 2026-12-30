@@ -282,6 +282,18 @@ test_that("the weights of a brms formula are read from its response", {
   expect_identical(.reg_weights_text(fake(y ~ x)), "")
 })
 
+test_that("the offset of a brms formula is in the note", {
+  read <- function(f) {
+    fit <- structure(list(formula = list(formula = f)), class = "brmsfit")
+    .reg_offset_text(fit)
+  }
+  expect_identical(
+    read(y | weights(w) ~ x + offset(log(t)) + (1 | g)),
+    "log(t)"
+  )
+  expect_identical(read(y ~ x), NA_character_)
+})
+
 test_that("an expression that is not one prints nothing", {
   expect_identical(.reg_call_expr_text(c(1, 2, 3)), NA_character_)
   expect_identical(.reg_call_expr_text(~w), "w")

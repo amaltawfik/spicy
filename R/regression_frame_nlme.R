@@ -540,18 +540,15 @@ as_regression_frame.gls <- function(
 # correlation at +/-1. nlme ships no isSingular() of its own (unlike
 # lme4, which the merMod frame calls).
 #
-# The criterion is the glmmTMB frame's, on the same relative scale:
-# det(V / sigma^2) < 1e-5 for a random-effect covariance block V. nlme
-# hands it over ready-made -- fit$modelStruct$reStruct IS the covariance
-# relative to sigma^2, which is also lme4's parameterization, so the
-# blocks are read as they come. Multiplying them back by sigma^2 (what
-# nlme::getVarCov() does to report absolute variances) is exactly the
-# step that must NOT be taken here.
+# The criterion is the glmmTMB frame's (.re_block_singular()), on the same
+# relative scale. nlme hands it over ready-made --
+# fit$modelStruct$reStruct IS the covariance relative to sigma^2, which is
+# also lme4's parameterization, so the blocks are read as they come.
+# Multiplying them back by sigma^2 (what nlme::getVarCov() does to report
+# absolute variances) is exactly the step that must NOT be taken here.
 #
 # One block per nesting level, residual excluded by construction
-# (reStruct holds the random effects only). det() rather than the
-# diagonal so a boundary correlation counts as well as a collapsed
-# variance.
+# (reStruct holds the random effects only).
 #
 # DIVERGENCE FROM performance::check_singularity.lme(), deliberate. Since
 # performance 0.19.0 that method walks the reStruct blocks as we do, so
@@ -566,11 +563,11 @@ as_regression_frame.gls <- function(
 #
 # nlme optimizes on the log-Cholesky scale, where an exact zero variance
 # sits at -Inf: a collapsed component lands NEAR 0, never on it, and the
-# tolerance is what turns "near" into a verdict. Non-finite variances
-# (det() = NA) fail the comparison and read as not singular; a fit that
-# stopped before converging is a separate diagnostic, carried by the
-# engine's own warning -- and its variance components lose their SE and
-# CI through .lme_blank_degenerate_vc(), not through this flag.
+# tolerance is what turns "near" into a verdict. Non-finite variances read
+# as not singular; a fit that stopped before converging is a separate
+# diagnostic, carried by the engine's own warning -- and its variance
+# components lose their SE and CI through .lme_blank_degenerate_vc(), not
+# through this flag.
 .lme_is_singular <- function(fit, tolerance = 1e-5) {
   blocks <- as.matrix(fit$modelStruct$reStruct)
   if (!is.list(blocks)) {
@@ -578,8 +575,9 @@ as_regression_frame.gls <- function(
   }
   any(vapply(
     blocks,
-    function(v) isTRUE(det(as.matrix(v)) < tolerance),
-    logical(1)
+    .re_block_singular,
+    logical(1),
+    tolerance = tolerance
   ))
 }
 

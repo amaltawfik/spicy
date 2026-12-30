@@ -2344,7 +2344,9 @@ build_weights_offset_footer_block_from_frames <- function(
   } else if (inherits(fit, "betareg")) {
     fit$terms$mean
   } else {
-    tryCatch(suppressWarnings(stats::terms(fit)), error = function(e) NULL)
+    # brms has no terms() method: the formula of the fit is read.
+    x <- if (inherits(fit, "brmsfit")) fit$formula$formula else fit
+    tryCatch(suppressWarnings(stats::terms(x)), error = function(e) NULL)
   }
   out <- .terms_offset_exprs(tt)
   cl <- tryCatch(stats::getCall(fit), error = function(e) NULL)
