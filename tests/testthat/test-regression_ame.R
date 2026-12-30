@@ -576,7 +576,7 @@ test_that("the offset AME takes t at finite df and checks its variance", {
   # An unnamed variance of the right size is taken in the coefficients'
   # order; one of another size is an error.
   th <- c(names(coef(m)), names(m$zeta))
-  v <- unname(vcov(m)[th, th])
+  v <- unname(.fit_vcov(m)[th, th])
   expect_equal(
     .ordinal_offset_ame(tab, m, v, 0.9, data = d)$std.error,
     z$std.error,
