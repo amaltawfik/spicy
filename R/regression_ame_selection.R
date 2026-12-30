@@ -60,14 +60,10 @@
     texts <- c("term", "label")
     own[texts] <- lapply(own[texts], substring, nchar(prefix) + 1L)
     own$outcome_level <- NA_character_
-    own <- .attach_ame_to_frame_coefs(
-      own,
-      .selection_ame_view(fit, eq, rows),
-      ci_level,
-      show_columns
-    )
+    view <- .selection_ame_view(fit, eq, rows)
+    own <- .attach_ame_to_frame_coefs(own, view, ci_level, show_columns)
     if (any(fit$fixed)) {
-      own <- .selection_ame_held(own, fit, eq, rows)
+      own <- .selection_ame_held(own, fit, eq, rows, view)
     }
     own[texts] <- lapply(own[texts], function(x) paste0(prefix, x))
     own$outcome_level <- eq
@@ -85,35 +81,42 @@
 
 # An AME that no estimated coefficient enters is a constant: it stands
 # without a standard error and a test, as the coefficients held by `fixed`
-# do. In a linear equation, only those of the predictor enter it, or of its
-# level for a factor. In a probit, all those of the equation do,
-# `mean(dnorm(eta)) * b`, unless the predictor is held at 0: the delta
-# method counts the variance of the estimated ones, that of a held one being
-# 0 in vcov().
-.selection_ame_held <- function(coefs, fit, eq, rows) {
+# do. In a linear equation, only those it moves enter it. In a probit, all
+# those of the equation do, `mean(dnorm(eta)) * b`, unless those it moves are
+# held at 0: the delta method counts the variance of the estimated ones, that
+# of a held one being 0 in vcov().
+.selection_ame_held <- function(coefs, fit, eq, rows, view) {
   at <- fit$param$index[[c(selection = "betaS", outcome = "betaO")[[eq]]]]
   free <- !fit$fixed[at]
   enters <- free | (.selection_is_probit(fit, eq) & stats::coef(fit)[at] != 0)
-  # The variables and the levels of each coefficient.
   X <- rows$designs[[eq]]
-  labels <- c("1", attr(rows$terms[[eq]], "term.labels"))
+  trm <- rows$terms[[eq]]
+  mf <- rows$frames[[eq]]
+  labels <- c("1", attr(trm, "term.labels"))
   vars <- lapply(labels[attr(X, "assign") + 1L], .ame_row_vars)
-  levels <- strsplit(colnames(X), ":", fixed = TRUE)
-  has <- function(sets, x) vapply(sets, function(set) any(x %in% set), NA)
-  constant <- vapply(
-    seq_len(nrow(coefs)),
-    function(i) {
-      own <- !is.na(coefs$factor_level_pos[i]) & has(levels, coefs$term[i])
-      if (!any(own)) {
-        own <- has(vars, .ame_row_vars(coefs$parent_var[i]))
-      }
-      !any(free) || !any(enters[own])
-    },
-    NA
-  )
+  refs <- .term_references(view, rows$data)
+  # The coefficients an AME moves: those of its variable or, for a level of a
+  # factor, those that set it apart from its reference, whatever the coding.
+  moved <- function(v, level) {
+    col <- gsub("`", "", v, fixed = TRUE)
+    lv <- if (.spicy_is_categorical(mf[[col]])) .spicy_cat_levels(mf[[col]])
+    if (!level %in% lv) {
+      return(vapply(vars, function(set) any(.ame_row_vars(v) %in% set), NA))
+    }
+    on <- lapply(c(level, refs[[v]]$reference %||% lv[1L]), function(l) {
+      mf[[col]] <- factor(rep(l, nrow(mf)), lv)
+      stats::model.matrix(trm, mf, attr(X, "contrasts"))
+    })
+    apart <- colSums(abs(on[[1L]] - on[[2L]]), na.rm = TRUE)
+    apart > 1e-8 * colSums(abs(on[[1L]]) + abs(on[[2L]]), na.rm = TRUE)
+  }
   inference <- c("std_error", "ci_lower", "ci_upper", "statistic", "p_value")
-  cells <- c(inference, "df", "test_type")
-  coefs[coefs$estimate_type == "ame" & constant, cells] <- NA
+  for (i in which(coefs$estimate_type == "ame")) {
+    own <- moved(coefs$parent_var[i], coefs$label[i])
+    if (!any(free) || !any(enters[own])) {
+      coefs[i, c(inference, "df", "test_type")] <- NA
+    }
+  }
   coefs
 }
 

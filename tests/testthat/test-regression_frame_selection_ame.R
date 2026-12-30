@@ -696,6 +696,29 @@ test_that("a coefficient held by `fixed` counts for no variance in the AME", {
     sa_held_se(fit, "betaS", stats::model.matrix(fs[-2L], d), "age"),
     tolerance = 1e-3
   )
+  # `cut2` held in another coding. The contrasts with the first level of a sum
+  # coding are -cut1 + cut2 and -2 * cut1 - cut2; those with the last level, in
+  # that of SAS, are cut1, estimated, and cut2, a constant.
+  d$cut <- factor(as.integer(d$ages))
+  fs <- lfp ~ educ
+  fo <- wage ~ cut
+  at <- free$param$index$betaS[2L] + 3L
+  weights <- list(
+    contr.sum = c(cut2 = 1, cut3 = 2),
+    contr.SAS = c(cut1 = 1, cut2 = NA)
+  )
+  for (coding in names(weights)) {
+    withr::local_options(contrasts = c(coding, "contr.poly"))
+    start <- sa_start(sampleSelection::heckit(fs, fo, d))
+    expect_identical(names(start)[at], "cut2")
+    fit <- sampleSelection::selection(fs, fo, d, start = start, fixed = at)
+    a <- sa_ame(fit, "outcome")
+    w <- weights[[coding]]
+    a <- a[match(paste0("outcome: ", names(w)), a$term), ]
+    se <- sqrt(stats::vcov(fit)[at - 1L, at - 1L])
+    expect_equal(a$std.error, unname(w) * se, tolerance = 1e-3, label = coding)
+    expect_identical(is.na(a$df), unname(is.na(w)), label = coding)
+  }
 })
 
 test_that("the AME of a held coefficient is tested in both probits", {
