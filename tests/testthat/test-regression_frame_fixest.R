@@ -2345,3 +2345,41 @@ test_that("a fixest fit made under another option `contrasts` is read under it",
   expect_length(got$said, 0L)
   expect_identical(got$rows, c(a = TRUE, b = FALSE, c = FALSE, d = FALSE))
 })
+
+test_that("the AME of a lean fixest fit take its weights", {
+  skip_on_cran()
+  skip_if_not_installed("fixest")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  full <- fd_local()
+  withr::defer(rm(
+    list = intersect("w_out", ls(globalenv())),
+    envir = globalenv()
+  ))
+  assign("w_out", full$w, envir = globalenv())
+  ame <- function(fit) {
+    got <- fd_table(fit, c("b", "ame"))
+    expect_length(got$said, 0L)
+    got$ame
+  }
+  # The same coefficients, averaged with equal weights.
+  fit <- fixest::feols(y ~ x * g, d, weights = ~w)
+  fit$weights <- NULL
+  equal <- ame(fit)
+  for (call in expression(
+    fixest::feols(y ~ x * g, d, weights = ~w, lean = lean),
+    fixest::feols(y ~ x * g, d, weights = w_out, lean = lean)
+  )) {
+    lean <- FALSE
+    whole <- ame(eval(call))
+    expect_gt(max(abs(whole - equal)), 1e-3)
+    lean <- TRUE
+    fit <- eval(call)
+    expect_null(fit$weights)
+    expect_equal(ame(fit), whole, tolerance = 1e-8)
+  }
+  # Weights that are gone: no AME, rather than one with equal weights.
+  rm(list = "w_out", envir = globalenv())
+  got <- fd_table(fit, c("b", "ame"))
+  expect_match(got$said, "its weights could not be aligned", fixed = TRUE)
+  expect_false(any(is.finite(got$ame)))
+})

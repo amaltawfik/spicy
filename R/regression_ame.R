@@ -1904,15 +1904,19 @@ build_factor_ame_contrast <- function(fit, v, lvl, ref) {
   # model: no AME, rather than an average with equal weights
   # (.ame_wts_unaligned()).
   if (length(ok) != length(w)) {
-    stop(structure(
-      class = c("spicy_ame_wts_unaligned", "error", "condition"),
-      list(
-        message = "weights not aligned with the rows of the model",
-        call = NULL
-      )
-    ))
+    .stop_wts_unaligned()
   }
   as.numeric(w)
+}
+
+.stop_wts_unaligned <- function() {
+  stop(structure(
+    class = c("spicy_ame_wts_unaligned", "error", "condition"),
+    list(
+      message = "weights not aligned with the rows of the model",
+      call = NULL
+    )
+  ))
 }
 
 # The weights of the rows of a fit, equal or not; NULL without weights.
@@ -1935,15 +1939,16 @@ build_factor_ame_contrast <- function(fit, v, lvl, ref) {
     return(.design_analytic_weights(fit, n_obs))
   }
   # fixest: weights() pads the rows dropped for NA with NA, while
-  # fit$weights holds the estimation-sample weights (the rows of
-  # fixest::obs(), those the AME is averaged over: .fixest_ame_rows()).
+  # .fixest_weights() has one per row of the estimation sample (the rows
+  # of fixest::obs(), those the AME is averaged over: .fixest_ame_rows()).
+  # Those of a `lean = TRUE` fit may no longer be found.
   # Otherwise weights(), which for a binomial glm with a cbind()
   # response holds the trials too, without the rows the na.action of
   # the fit lists, whatever its class: `"exclude"` pads weights() with
   # NA at those rows, and so does rms, whose `"delete"` list keeps them
   # in `$omit`.
   w <- if (inherits(fit, "fixest")) {
-    fit$weights
+    tryCatch(.fixest_weights(fit), error = function(e) .stop_wts_unaligned())
   } else if (inherits(fit, c("stanreg", "brmsfit"))) {
     .bayes_fit_weights(fit)$w
   } else if (inherits(fit, "spicy_vglm")) {
