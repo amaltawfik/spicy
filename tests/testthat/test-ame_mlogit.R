@@ -766,19 +766,47 @@ test_that("a value without prediction beside it empties the cells", {
 })
 
 # `log()` bends within a step scaled on the whole range near the small values
-# of a predictor over several orders of magnitude.
-test_that("the slope of a predictor over orders of magnitude is exact", {
+# of a predictor over several orders of magnitude, `sqrt()` near its smallest.
+# A large mean leaves few digits to a small step.
+test_that("the slope of a skewed or a large predictor is its derivative", {
   .aml_skip()
-  long <- .aml_long()
-  long$wide <- withr::with_seed(7, exp(stats::runif(nrow(long), 0, log(5e4))))
-  fit <- mlogit::mlogit(mode ~ log(wide) + catch | inc, data = long)
-  P <- fit$probabilities
-  x <- matrix(long$wide, ncol = ncol(P), byrow = TRUE)
-  a <- .aml_rows(fit)
+  d <- .aml_wide()
+  withr::with_seed(7, {
+    d$rich <- exp(stats::rnorm(nrow(d), 0, 3))
+    long <- .aml_long(d)
+    n <- nrow(long)
+    long$wide <- exp(stats::runif(n, 0, log(5e4)))
+    long$skew <- exp(stats::rnorm(n, 0, 3))
+    long$date <- 1.7e9 + stats::rnorm(n)
+    long$far <- 1e13 + stats::rnorm(n)
+  })
+  # The first coefficient times `of`, the derivative of its term.
+  own <- function(f, v, of) {
+    fit <- eval(bquote(mlogit::mlogit(.(f), data = long)))
+    P <- .aml_prob(fit)
+    of <- matrix(rep_len(of, n), ncol = 4L, byrow = TRUE)
+    expect_no_warning(a <- .aml_rows(fit))
+    expect_equal(
+      .aml_of(a, v)$estimate,
+      stats::coef(fit)[[1L]] * colMeans(P * (1 - P) * of),
+      tolerance = 1e-5,
+      label = deparse1(f)
+    )
+  }
+  own(mode ~ log(wide) + catch | 0, "wide", 1 / long$wide)
+  own(mode ~ log(skew) + catch | 0, "skew", 1 / long$skew)
+  own(mode ~ sqrt(skew) + catch | 0, "skew", 1 / (2 * sqrt(long$skew)))
+  own(mode ~ I(date - 1.7e9) + catch | 0, "date", 1)
+  own(mode ~ I(far - 1e13) + catch | 0, "far", 1)
+  # A predictor of the chooser.
+  fit <- mlogit::mlogit(mode ~ price | log(rich), data = long)
+  P <- .aml_prob(fit)
+  g <- c(0, stats::coef(fit)[paste0("log(rich):", .aml_alts[-1L])])
+  g <- outer(1 / d$rich, g)
   expect_equal(
-    .aml_of(a, "wide")$estimate,
-    unname(stats::coef(fit)[["log(wide)"]] * colMeans(P * (1 - P) / x)),
-    tolerance = 1e-6
+    .aml_of(.aml_rows(fit), "log(rich)")$estimate,
+    unname(colMeans(P * (g - rowSums(P * g)))),
+    tolerance = 1e-5
   )
 })
 

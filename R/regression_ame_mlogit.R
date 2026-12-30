@@ -489,9 +489,13 @@
     w <- m$w[chid]
     slope <- identical(type, "slope")
     gap <- if (!slope) .ame_gap_size(x[take], type, w[take])
-    # A column of one value has no spread: its size scales the step.
+    # A column of one value has no spread: its size scales the step, which is
+    # at least what the largest value can tell.
     scale <- c(stats::sd(x), abs(as.numeric(x[1L])), 1)
-    step <- 2e-5 * scale[scale > 0][1L]
+    step <- max(
+      2e-5 * scale[scale > 0][1L],
+      4 * .Machine$double.eps * abs(as.numeric(x))
+    )
     calls <- as.list(attr(tt, "variables"))[-(1:2)]
     found <- if (!all(vapply(calls, .ame_regular_in, NA, v = v))) {
       .ame_step_for(
@@ -508,7 +512,10 @@
       return(move(x, x, 1, "dY/dX"))
     }
     if (slope) {
-      step <- found$step %||% step
+      # A power of two: half of it is added to `x` without rounding, to a
+      # date-time in seconds too, and the difference is divided by the move
+      # made.
+      step <- 2^floor(log2(found$step %||% step))
       return(move(x - step / 2, x + step / 2, step, "dY/dX"))
     }
     return(move(x, x + gap, 1, "dY/dX"))
