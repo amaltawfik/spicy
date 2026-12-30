@@ -14,9 +14,10 @@
 #
 # ame_oracle() returns a data frame keyed "term|category" (NA for a
 # single outcome); ame_spicy() returns spicy's AME rows under the same
-# keys.
+# keys. With `gap`, a function of the predictor, the AME of a continuous
+# predictor is that of an increase of gap(x) from its value.
 # ---------------------------------------------------------------------------
-ame_oracle <- function(prep, pfun, beta, V, d, vars, w = NULL) {
+ame_oracle <- function(prep, pfun, beta, V, d, vars, w = NULL, gap = NULL) {
   stopifnot(!is.null(names(beta)), !anyDuplicated(names(beta)))
   V <- as.matrix(V)[names(beta), names(beta), drop = FALSE]
   w <- w %||% rep(1, nrow(d))
@@ -37,6 +38,10 @@ ame_oracle <- function(prep, pfun, beta, V, d, vars, w = NULL) {
       lo[[v]] <- 0
       hi[[v]] <- 1
       setups[[v]] <- list(lo = prep(lo), hi = prep(hi), h = 1)
+    } else if (!is.null(gap)) {
+      hi <- d
+      hi[[v]] <- x + gap(x)
+      setups[[v]] <- list(lo = prep(d), hi = prep(hi), h = 1)
     } else {
       h <- 1e-4 * diff(range(x))
       lo <- hi <- d

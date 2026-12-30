@@ -404,6 +404,108 @@ test_that("the AME of a FLIC fit is that of a delta method by hand", {
   }
 })
 
+test_that("the AME of a one-unit or one-SD increase in a FLIC fit, by hand", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  skip_if_not_installed("numDeriv")
+  d <- lf_flic_data()
+  d <- d[stats::complete.cases(d), ]
+  rhs <- ~ g * x + log(x) + z
+  f <- stats::update(rhs, y ~ .)
+  ones <- rep(1, nrow(d))
+  for (w in list(ones, d$w)) {
+    d$sw <- w
+    m <- logistf::logistf(f, data = d, weights = sw, pl = FALSE)
+    fit <- logistf::flic(m)
+    sd_w <- function(x) {
+      p <- w / sum(w)
+      sqrt(sum(p * (x - sum(p * x))^2) * length(x) / (length(x) - 1))
+    }
+    for (type in c("unit", "sd")) {
+      expect_ame_matches(
+        ame_spicy(fit, ame_type = type),
+        ame_oracle(
+          ame_prep_rhs(rhs, d),
+          ame_pf_link(stats::plogis),
+          stats::coef(fit),
+          ame_flic_V(fit, m),
+          d,
+          c("g", "x", "z"),
+          w = w,
+          gap = if (type == "sd") sd_w else function(x) 1
+        ),
+        tol = 1e-5
+      )
+    }
+  }
+})
+
+test_that("the AME of a FLIC fit with four events and a separated predictor", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  skip_if_not_installed("numDeriv")
+  set.seed(4)
+  d <- data.frame(x = stats::rnorm(120), s = rep(0:1, each = 60))
+  # The events of the group `s = 1` alone.
+  d$y <- replace(numeric(120), c(70, 85, 100, 115), 1)
+  expect_identical(sum(d$y[d$s == 0]), 0)
+  m <- logistf::logistf(y ~ x + s, data = d, pl = FALSE)
+  fit <- logistf::flic(m)
+  expect_ame_matches(
+    ame_spicy(fit),
+    ame_oracle(
+      ame_prep_rhs(~ x + s, d),
+      ame_pf_link(stats::plogis),
+      stats::coef(fit),
+      ame_flic_V(fit, m),
+      d,
+      c("x", "s")
+    ),
+    tol = 1e-5
+  )
+})
+
+test_that("a row of zero weight is no observation of a FLIC fit", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  d <- lf_flic_data()
+  d$w[seq(1, nrow(d), by = 5)] <- 0
+  rows <- function(d) {
+    fit <- logistf::flic(
+      logistf::logistf(y ~ x + z + g, d, weights = w, pl = FALSE)
+    )
+    as_regression_frame(fit, show_columns = c("b", "ame"))
+  }
+  all <- rows(d)
+  used <- rows(d[d$w > 0, ])
+  expect_identical(sum(all$coefs$estimate_type == "ame"), 5L)
+  # Two fits, each stopped by the criterion of logistf().
+  cols <- c("term", "estimate_type", "estimate", "std_error")
+  expect_equal(all$coefs[cols], used$coefs[cols], tolerance = 1e-3)
+  expect_identical(all$info$n_obs, used$info$n_obs)
+})
+
+test_that("the variances of the intercept of a FLIC fit, in the table and for its AME", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  m <- logistf::logistf(case ~ age + oc + vic, data = logistf::sex2)
+  fit <- logistf::flic(m)
+  # In the table, the one of the interval of flic(): b -/+ 1.96 times it.
+  shown <- lf_coefs(fit)["(Intercept)", "std_error"]
+  expect_equal(
+    shown,
+    unname(fit$ci.upper - stats::coef(fit))[1L] / 1.96,
+    tolerance = 1e-6
+  )
+  # For the AME, the one the slopes of the Firth fit give.
+  V <- .flic_ame_vcov(fit, .logistf_vcov(fit))
+  expect_equal(V, ame_flic_V(fit, m), tolerance = 1e-6)
+  expect_gt(abs(sqrt(V[1L, 1L]) / shown - 1), 0.005)
+})
+
 test_that("the AME of a FLIC fit on many rows is that of the glm", {
   skip_on_cran()
   skip_if_not_installed("logistf")
@@ -435,6 +537,14 @@ test_that("the note says where the variance of a FLIC AME comes from", {
   expect_no_match(note, "biased toward 0.5", fixed = TRUE)
   expect_no_match(lf_note(fit), text, fixed = TRUE)
   expect_no_match(lf_note(m, show_columns = sc), text, fixed = TRUE)
+  expect_match(
+    withr::with_options(
+      list(spicy.language = "fr"),
+      lf_note(fit, show_columns = sc)
+    ),
+    "AME d'un mod\u00E8le FLIC\u00A0: la covariance de la constante corrig\u00E9e",
+    fixed = TRUE
+  )
   # logistf(flic = TRUE) is the same model: same AME, same note.
   own <- logistf::logistf(
     case ~ age + oc + vic,
