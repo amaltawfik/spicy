@@ -2091,6 +2091,11 @@ output may still change.
   sampleSelection fits it without the offset. The table gave no sign of
   it.
 
+* The note of a table that holds AME on response categories beside the
+  AME of another model, as a `polr()` beside an `lm()`, defines AME as an
+  average marginal effect. It called each of them an effect on a
+  response-category probability.
+
 * The note of a weighted `mlogit()` model says that the weights are
   scaled to a mean of 1 and, when they vary, that the standard errors
   are approximate.
