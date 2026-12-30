@@ -404,6 +404,7 @@ as_regression_frame.selection <- function(
   .selection_refuse_instruments(fit)
   .selection_warn_factor_outcome(fit)
   .selection_warn_ignored_subset(fit)
+  .selection_warn_offset(fit)
   fit <- .selection_fill_names(fit)
 
   # summary() once: on a fit that did not converge each call raises its
@@ -782,6 +783,27 @@ as_regression_frame.selection <- function(
     n_used = fit$param$nObs,
     env = if (!is.null(trms)) environment(trms)
   )
+}
+
+
+# selection() and treatReg() evaluate the offset() terms of the two equations
+# and leave them out of the fit without a word (sampleSelection 1.2.16).
+.selection_warn_offset <- function(fit) {
+  has <- function(eq) {
+    !is.null(attr(.selection_equation_terms(fit, eq), "offset"))
+  }
+  if (has("selection") || has("outcome")) {
+    spicy_warn(
+      c(
+        "This `selection` fit did not apply its offset.",
+        "i" = paste0(
+          "Enter it as a predictor whose coefficient is held at 1, with the ",
+          "arguments `start` and `fixed`, and refit by maximum likelihood."
+        )
+      ),
+      class = "spicy_caveat"
+    )
+  }
 }
 
 

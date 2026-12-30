@@ -638,6 +638,50 @@ test_that("a selected row with an infinite outcome is out, as in the fit", {
   expect_sa_ame(fit, d[-zero, ], sa_s, fo)
 })
 
+test_that("an offset, which the fit leaves out, is left out of the AME", {
+  skip_if_no_sa()
+  d <- sa_data()
+  k <- d$kids5
+  without <- function(fun, ...) {
+    fun(lfp ~ poly(age, 2) + faminc, wage ~ exper + educ, d, ...)
+  }
+  with_it <- function(fun, ...) {
+    fun(
+      lfp ~ offset(0.1 * k) + poly(age, 2) + faminc,
+      wage ~ exper + offset(kids5) + educ,
+      d,
+      ...
+    )
+  }
+  two <- without(sampleSelection::heckit)
+  start <- sa_start(two)
+  ml <- without(sampleSelection::selection, start = start)
+  twins <- list(two, ml)
+  fits <- list(
+    with_it(sampleSelection::heckit),
+    with_it(sampleSelection::selection, start = start)
+  )
+  for (i in 1:2) {
+    # The day selection() counts it, the warning has to go.
+    expect_equal(
+      stats::coef(fits[[i]]),
+      stats::coef(twins[[i]]),
+      ignore_attr = TRUE
+    )
+    expect_warning(
+      got <- sa_ame(fits[[i]]),
+      "This `selection` fit did not apply its offset.",
+      fixed = TRUE,
+      class = "spicy_caveat"
+    )
+    expect_no_warning(want <- sa_ame(twins[[i]]))
+    expect_equal(got, want, tolerance = 1e-8)
+  }
+  note <- sa_said(attr(table_regression(fits[[1L]]), "note"))
+  expect_length(note$said, 1L)
+  expect_no_match(note$value, "Offset", fixed = TRUE)
+})
+
 # ---- The table --------------------------------------------------------------
 
 test_that("each AME stands in the group of its equation", {

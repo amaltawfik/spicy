@@ -79,7 +79,7 @@
 # likelihood, then those of the call, for a fit given `start`.
 .selection_ame_rows <- function(fit) {
   trms <- lapply(c(selection = "selection", outcome = "outcome"), function(eq) {
-    .selection_equation_terms(fit, eq)
+    .selection_drop_offset(.selection_equation_terms(fit, eq))
   })
   two_step <- identical(fit$method, "2step")
   two <- if (two_step) fit else fit$twoStep
@@ -114,6 +114,25 @@
     why <- "the data of the fit are no longer those it was fitted on."
   }
   why
+}
+
+# The terms of an equation without its offset(), which selection() leaves
+# out of the fit (.selection_warn_offset()).
+.selection_drop_offset <- function(trm) {
+  if (is.null(attr(trm, "offset"))) {
+    return(trm)
+  }
+  out <- stats::terms(stats::reformulate(
+    c("1", attr(trm, "term.labels")),
+    trm[[2L]],
+    attr(trm, "intercept") == 1,
+    environment(trm)
+  ))
+  # The bases of the fit, `poly(age, 2)`, stay with their variables.
+  at <- match(as.list(attr(out, "variables")), as.list(attr(trm, "variables")))
+  attr(out, "predvars") <- attr(trm, "predvars")[at]
+  attr(out, "dataClasses") <- attr(trm, "dataClasses")[at[-1L] - 1L]
+  out
 }
 
 # The `data` of the call as a data frame, the variables a formula reads
