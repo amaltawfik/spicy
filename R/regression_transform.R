@@ -103,7 +103,7 @@ apply_p_adjust_to_frame_coefs <- function(
   if (!is.null(lead_rec) && length(rows) > 0L) {
     key <- function(r) {
       paste(
-        coefs$outcome[r] %||% "",
+        coefs[["outcome"]][r] %||% "",
         coefs$outcome_level[r] %||% "",
         coefs$term[r]
       )

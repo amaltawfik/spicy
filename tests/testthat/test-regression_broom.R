@@ -641,6 +641,27 @@ test_that("tidy – one row per (model_id, term, estimate_type, outcome_level)",
   expect_gt(nrow(td), 6L)
 })
 
+test_that("tidy: the rows of a category have the outcome of their model", {
+  skip_on_cran()
+  # `cf$outcome` of a frame without that column read `outcome_level`.
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("nnet")
+  d <- transform(mt, gear = factor(gear, ordered = TRUE))
+  fits <- list(
+    nnet::multinom(gear ~ wt, data = d, trace = FALSE),
+    MASS::polr(gear ~ wt, data = d, Hess = TRUE)
+  )
+  for (fit in fits) {
+    columns <- c("b", "ame")
+    td <- broom::tidy(table_regression(fit, show_columns = columns))
+    long <- table_regression(fit, show_columns = columns, output = "long")
+    expect_setequal(stats::na.omit(td$outcome_level), levels(d$gear))
+    expect_identical(unique(td$outcome), "gear")
+    expect_identical(unique(long$outcome), "gear")
+  }
+})
+
 test_that("tidy and the long output say which rows are exponentiated", {
   skip_on_cran()
   # The column closes both data frames; TRUE on the B rows of an

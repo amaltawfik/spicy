@@ -755,12 +755,11 @@ test_that("order moves a multinomial term with its categories", {
     trace = FALSE,
     maxit = 1000
   )
-  # In rows, beside another model: the categories of `am` move under it,
-  # and the multinomial intercepts stay where they were.
+  # In rows, beside another model: the categories of `am` move together,
+  # under the intercepts of the two models.
   v <- order_vars(table_regression(list(fit, mn), order = "am"))
   v <- v[c(TRUE, v[-1L] != v[-length(v)])]
-  expect_identical(v[1:2], c("(Intercept)", "am"))
-  expect_identical(utils::tail(v, 2L), c("(Intercept)", "wt"))
+  expect_identical(v, c("(Intercept)", "am", "wt", "hp"))
   # Alone, its categories in columns: the rows and the long output follow.
   expect_identical(
     order_vars(table_regression(mn, order = "am")),

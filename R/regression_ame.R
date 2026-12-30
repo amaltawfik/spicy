@@ -3475,8 +3475,8 @@ extract_ame_glm <- function(
       return(env)
     }
   }
-  f <- if (is.list(fit) && inherits(fit$formula, "formula")) {
-    fit$formula
+  f <- if (is.list(fit) && inherits(fit[["formula"]], "formula")) {
+    fit[["formula"]]
   } else {
     tryCatch(stats::terms(fit), error = function(e) NULL)
   }

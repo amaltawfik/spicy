@@ -246,19 +246,14 @@ align_frames <- function(
       } else {
         rep(NA_real_, nrow(cf))
       }
+      # A frame whose rows come from several models carries the outcome of
+      # each row; a row without one takes the frame's. `cf$outcome` would
+      # read `outcome_level` in the other frames.
+      outcome_col <- as.character(cf[["outcome"]] %||% rep(NA, nrow(cf)))
+      outcome_col[is.na(outcome_col)] <- frames[[i]]$info$dv
       data.frame(
         model_id = rep(model_ids[i], nrow(cf)),
-        # A frame whose rows come from several models carries the outcome
-        # of each row; a row without one takes the frame's.
-        outcome = if (!is.null(cf$outcome)) {
-          ifelse(
-            is.na(cf$outcome),
-            frames[[i]]$info$dv,
-            as.character(cf$outcome)
-          )
-        } else {
-          rep(frames[[i]]$info$dv, nrow(cf))
-        },
+        outcome = outcome_col,
         term = cf$term,
         estimate_type = cf$estimate_type,
         estimate = cf$estimate,

@@ -1503,7 +1503,7 @@ as_regression_frame.Glm <- function(
 # keeps a penalty matrix only for a penalty above zero. NULL for a fit by
 # maximum likelihood (or least squares).
 .rms_penalty <- function(fit) {
-  pen <- unlist(fit$penalty)
+  pen <- unlist(fit[["penalty"]])
   if (is.null(fit$penalty.matrix) || !is.numeric(pen) || !any(pen > 0)) {
     return(NULL)
   }

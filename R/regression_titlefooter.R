@@ -4980,9 +4980,6 @@ build_component_blocks_footer_block_from_frames <- function(
   if (is.null(vc) || !is.data.frame(vc) || nrow(vc) == 0L) {
     return(coefs)
   }
-  if (is.null(coefs$is_re)) {
-    coefs$is_re <- FALSE
-  }
 
   # Convert SD / variance / SE / CI to the requested display scale (Delta
   # method for the SD scale). `.re_components_on_scale` repurposes the
@@ -5044,7 +5041,6 @@ build_component_blocks_footer_block_from_frames <- function(
     ci_upper = as.numeric(ciu),
     test_type = NA_character_,
     outcome_level = NA_character_,
-    is_re = TRUE,
     stringsAsFactors = FALSE
   )
 

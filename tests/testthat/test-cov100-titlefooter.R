@@ -9,7 +9,7 @@
 #   * component-blocks footer: duplicate-label dedup + the robust-SE
 #     disclosure,
 #   * .append_component_rows / .append_random_effects_rows entry guards and
-#     the no-is_correlation-column / no-is_re-column initialization paths,
+#     the no-is_correlation-column path,
 #   * the multi-family exponentiate sentence without a displayed SE column,
 #   * the polynomial-legend passthrough arms for non-canonical suffixes.
 #
@@ -262,7 +262,7 @@ test_that(".append_random_effects_rows passes coefs through with no RE", {
   )
 })
 
-test_that(".append_random_effects_rows initializes is_re; vc frame lacks is_correlation", {
+test_that(".append_random_effects_rows without an is_correlation column", {
   coefs <- data.frame(term = "x", estimate = 1.5, stringsAsFactors = FALSE)
   vc <- data.frame(
     group = c("Subject", "Residual"),
@@ -276,8 +276,6 @@ test_that(".append_random_effects_rows initializes is_re; vc frame lacks is_corr
     coefs,
     list(variance_components = vc)
   )
-  # Original row flagged FALSE (column created), vc rows flagged TRUE.
-  expect_identical(out$is_re, c(FALSE, TRUE, TRUE))
   expect_identical(out$estimate_type[2:3], c("vc", "vc"))
   # SD display scale: sqrt(4) = 2, sqrt(9) = 3 (oracle by hand).
   expect_equal(out$estimate[2:3], c(2, 3))
