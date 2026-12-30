@@ -756,6 +756,8 @@
   note_component_not_exp = "The component rows stay on the link scale (not exponentiated).",
   # One hole: the undefined-cell glyph the note is pointing at.
   note_rank_deficient = "Rank-deficient model: dropped coefficient(s) shown as %s.",
+  # A multinom or a gam, which drops none.
+  note_rank_kept = "Rank-deficient model: the estimates of collinear predictors are one solution among others.",
   # The fitting engine reports that its optimizer did not converge. One
   # hole: the engine's own diagnosis (its return message, the
   # non-positive-definite Hessian, or both), which is DATA. The note

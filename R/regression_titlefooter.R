@@ -600,6 +600,7 @@ build_regression_footer_from_frames <- function(
         fit_only = fit_only,
         re_se_ci_shown = re_se_ci_shown
       ),
+      if (coef_note) build_rank_kept_footer_block_from_frames(model_frames),
       build_icc_omitted_footer_block_from_frames(each_frames, show_fit_stats),
       build_panel_footer_block_from_frames(each_frames),
       if (coef_note) {
@@ -7224,6 +7225,23 @@ isTRUE_vec <- function(x) {
 # without changing the dispatcher.
 build_nested_footer_block <- function(nested) {
   NULL
+}
+
+
+# The models that estimate the coefficients of collinear predictors without
+# dropping one, a multinom or a gam: nothing in the rows says that the values
+# are not those of each predictor.
+build_rank_kept_footer_block_from_frames <- function(frames) {
+  kept <- vapply(frames, function(f) isTRUE(f$info$extras$rank_kept), NA)
+  if (!any(kept)) {
+    return(NULL)
+  }
+  idx <- which(kept)
+  .note_lines_by_model(
+    frames,
+    idx,
+    rep(spicy_str("note_rank_kept"), length(idx))
+  )
 }
 
 

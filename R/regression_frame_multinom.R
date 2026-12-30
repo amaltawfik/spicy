@@ -402,6 +402,7 @@ as_regression_frame.multinom <- function(
     cluster_name = NULL,
     use_ame_satterthwaite = FALSE,
     has_singular = FALSE,
+    rank_kept = fit$rank < length(fit$vcoefnames),
     singular_terms = character(0),
     weighted_n = NA_real_,
     title_prefix = "Multinomial logistic regression",

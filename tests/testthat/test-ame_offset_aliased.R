@@ -934,6 +934,31 @@ test_that("a lme4 fit or a svyglm shows the coefficient it drops", {
   )
 })
 
+test_that("the note says that a multinom or a gam keeps collinear predictors", {
+  ao_skip("nnet", "mgcv")
+  d <- transform(
+    ao_d,
+    cat = cut(y, c(-Inf, -0.5, 1, Inf), c("lo", "mid", "hi"))
+  )
+  said <- function(fit, ...) {
+    grepl(
+      "the estimates of collinear predictors are one solution among others.",
+      attr(table_regression(fit, ...), "note"),
+      fixed = TRUE
+    )
+  }
+  multinom <- function(f) nnet::multinom(f, d, trace = FALSE, Hess = TRUE)
+  expect_true(said(multinom(cat ~ x + x2 + g)))
+  expect_false(said(multinom(cat ~ x + x2 + g), show_columns = "none"))
+  expect_false(said(multinom(cat ~ x + g)))
+  # The slope of `x` is in `s(x)` too.
+  for (f in list(y ~ x + x2 + s(z), y ~ x + s(x))) {
+    expect_true(said(mgcv::gam(f, data = d)))
+  }
+  expect_false(said(mgcv::gam(y ~ x + s(z), data = d)))
+  expect_true(said(mgcv::bam(y ~ x + x2 + s(z), data = d)))
+})
+
 test_that("a polr with an empty level has the rows of the observed levels", {
   ao_skip("MASS")
   d <- transform(

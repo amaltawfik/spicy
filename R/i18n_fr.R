@@ -365,6 +365,7 @@
   note_component_exp_or = "Coefficients exponenti\u00E9s et affich\u00E9s en rapports de cotes.",
   note_component_not_exp = "Les lignes des composantes restent sur l'\u00E9chelle du lien (non exponenti\u00E9es).",
   note_rank_deficient = "Mod\u00E8le de rang incomplet\u00A0: les coefficients \u00E9cart\u00E9s sont affich\u00E9s sous la forme %s.",
+  note_rank_kept = "Mod\u00E8le de rang incomplet\u00A0: les estimations des pr\u00E9dicteurs colin\u00E9aires sont une solution parmi d'autres.",
   note_nonconvergence = "Probl\u00E8me de convergence du mod\u00E8le\u00A0: %s. Les estimations sont les valeurs auxquelles l'optimiseur s'est arr\u00EAt\u00E9, et non celles d'un ajustement ayant converg\u00E9.",
   note_nonconvergence_hessian = "matrice hessienne non d\u00E9finie positive",
   note_nonconvergence_code = "l'optimiseur a renvoy\u00E9 le code %s",

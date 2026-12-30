@@ -416,6 +416,7 @@ as_regression_frame.gam <- function(
     cluster_name = NULL,
     use_ame_satterthwaite = FALSE,
     has_singular = FALSE,
+    rank_kept = fit$rank < length(stats::coef(fit)),
     singular_terms = character(0),
     weighted_n = NA_real_,
     title_prefix = .gam_title_prefix(fam, is_gaussian_identity),

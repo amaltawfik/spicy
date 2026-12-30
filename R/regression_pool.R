@@ -921,6 +921,7 @@
   "exp_header",
   "response_levels",
   "reference_outcome",
+  "rank_kept",
   "cluster_name",
   "no_coefficients",
   "standardized_used",
