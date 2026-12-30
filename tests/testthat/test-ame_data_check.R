@@ -1023,6 +1023,55 @@ test_that("a predictor whose coefficient is aliased says why its AME is empty", 
   )
 })
 
+test_that("a model without a predictor says so in the place of its AME", {
+  skip_on_cran()
+  skip_if_no_adc()
+  for (pkg in c("MASS", "logistf", "lme4", "betareg", "survival")) {
+    skip_if_not_installed(pkg)
+  }
+  d <- adc_data()
+  d$p <- stats::plogis(d$y)
+  d$u <- d$y + stats::rnorm(20)[as.integer(d$id)] * d$x
+  expect_reason <- function(fit, why, ...) {
+    said <- character()
+    out <- withCallingHandlers(
+      table_regression(fit, show_columns = c("b", "ame"), output = "long", ...),
+      warning = function(w) {
+        said <<- c(said, conditionMessage(w))
+        invokeRestart("muffleWarning")
+      }
+    )
+    expect_false("ame" %in% out$estimate_type)
+    expect_length(said, 1L)
+    expect_match(said, paste0("not computed: ", why, ".\n"), fixed = TRUE)
+  }
+  none <- "the model has no predictor of its outcome"
+  fit <- glm(yb ~ 1, data = d, family = binomial)
+  expect_reason(fit, none)
+  expect_reason(fit, none, vcov = "HC3")
+  expect_reason(lm(y ~ 1, data = d), none)
+  fit <- logistf::logistf(yb ~ 1, data = d)
+  expect_reason(fit, none)
+  expect_reason(logistf::flic(fit), none)
+  expect_reason(MASS::polr(ord ~ 1, data = d, Hess = TRUE), none)
+  # A variable without an effect on the outcome: an offset, a stratum, a
+  # predictor of the precision.
+  expect_reason(glm(cnt ~ offset(log(e)), data = d, family = poisson), none)
+  strata <- survival::strata
+  expect_reason(survival::survreg(survival::Surv(e) ~ strata(g), d), none)
+  expect_reason(betareg::betareg(p ~ 1 | x, data = d), none)
+  expect_reason(lme4::lmer(y ~ 1 + (1 | id), data = d), none)
+  # A random slope alone.
+  expect_reason(
+    lme4::lmer(u ~ 1 + (0 + x | id), data = d),
+    "the model has no predictor with a fixed effect on its outcome"
+  )
+  # The covariance over the visits is no random effect.
+  skip_if_not_installed("mmrm")
+  d$visit <- factor(rep(1:10, each = 20))
+  expect_reason(mmrm::mmrm(y ~ 1 + cs(visit | id), data = d), none)
+})
+
 test_that("a formula with `$` whose data are gone gets one warning", {
   skip_on_cran()
   skip_if_no_adc()

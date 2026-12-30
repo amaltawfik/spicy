@@ -63,9 +63,6 @@
     .warn_ame_data_check(fit, ame)
     return(coefs)
   }
-  if (nrow(ame) == 0L) {
-    return(coefs)
-  }
   alts <- colnames(fit$probabilities)
   with_b <- unique(coefs$outcome_level[!is.na(coefs$outcome_level)])
   alts <- c(intersect(alts, with_b), setdiff(alts, with_b))
@@ -110,7 +107,7 @@
     return(raw)
   }
   if (length(raw$vars) == 0L) {
-    return(data.frame())
+    return(.AME_NO_PREDICTOR)
   }
   # The terms that read the other rows (`price - mean(price)`) are held at
   # what the fit read (.freeze_terms()).

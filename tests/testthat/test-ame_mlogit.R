@@ -568,14 +568,16 @@ test_that("the data are read as mlogit() reads them", {
     unname(colMeans(g * P * (1 - P))),
     tolerance = 1e-6
   )
-  # No predictor, no effect, no warning.
+  # No predictor, no effect.
   empty <- mlogit::mlogit(mode ~ 1, data = long)
-  expect_no_warning(
+  expect_warning(
     lg <- as.data.frame(table_regression(
       empty,
       show_columns = c("b", "ame"),
       output = "long"
-    ))
+    )),
+    "the model has no predictor of its outcome",
+    class = "spicy_fallback"
   )
   expect_identical(unique(lg$estimate_type), "B")
 })

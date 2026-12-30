@@ -125,6 +125,45 @@
   unlist(found[parts])
 }
 
+# Those marginaleffects is told to take, for a fit it would not find them all
+# in; NULL for any other.
+.ame_named_predictors <- function(fit) {
+  .vglm_ame_variables(fit) %||%
+    .dot_ame_vars(fit) %||%
+    .survreg_ame_variables(fit) %||%
+    .clm_nominal_ame_vars(fit)
+}
+
+# Why a model without a predictor has no AME: `y ~ 1`, whatever stands in its
+# offset, its strata, its dispersion or its random effects. NULL for any other.
+.ame_no_predictor <- function(fit) {
+  labels <- attr(.spicy_get_terms(fit), "term.labels")
+  vars <- tryCatch(
+    .ame_named_predictors(fit) %||% .ame_predictors(fit),
+    error = function(e) NA_character_
+  )
+  if (
+    any(!.is_survival_special(labels)) ||
+      length(setdiff(vars, .offset_only_vars(fit))) > 0L
+  ) {
+    return(NULL)
+  }
+  if (.ame_re_has_re(fit) && !is.null(insight::find_random_slopes(fit))) {
+    .AME_NO_FIXED_EFFECT
+  } else {
+    .AME_NO_PREDICTOR
+  }
+}
+
+.AME_NO_PREDICTOR <- structure(
+  "the model has no predictor of its outcome.",
+  hint = character(0)
+)
+.AME_NO_FIXED_EFFECT <- structure(
+  "the model has no predictor with a fixed effect on its outcome.",
+  hint = character(0)
+)
+
 # The predictors of an AME, `variables` or those marginaleffects takes, but
 # for the constants of the formula (`m` of `I(x - m)`), which it warns are
 # not in the data: they stand around the formula, of another length. So is
@@ -580,6 +619,11 @@ extract_ame_rows <- function(
   outcome,
   ame_type = .ame_type_in_force()
 ) {
+  why <- .ame_no_predictor(fit)
+  if (!is.null(why)) {
+    .warn_ame_data_check(fit, why)
+    return(empty_coefs_long())
+  }
   # Class-aware dispatch (Phase 3 Step 5).
   #
   # For `glm`, AME is on the response scale (E[Y|X] = link^-1(eta)) and
@@ -4099,6 +4143,11 @@ extract_ame_glm <- function(
   # insight reads the data, the formula and the design of the fit for
   # the AME (marginaleffects imports it, so it is installed).
   .spicy_require("insight", "The AME column")
+  why <- .ame_no_predictor(fit)
+  if (!is.null(why)) {
+    .warn_ame_data_check(fit, why)
+    return(NULL)
+  }
   # The terms that read the other rows (`age - mean(age)`) are held at what
   # the fit read (.freeze_terms()).
   frozen <- .freeze_terms(fit)
@@ -4314,10 +4363,7 @@ extract_ame_glm <- function(
         # unit-level slopes (Rd Weights section) -- the fit's prior
         # weights, or the sampling weights of a design fit.
         wts = .ame_wts_on(fit, newdata) %||% FALSE,
-        variables = .vglm_ame_variables(fit) %||%
-          .dot_ame_vars(fit) %||%
-          .survreg_ame_variables(fit) %||%
-          .clm_nominal_ame_vars(fit)
+        variables = .ame_named_predictors(fit)
       )
       suppressWarnings(suppressMessages(
         if (is.na(ame_re) || ame_re == "conditional") {
