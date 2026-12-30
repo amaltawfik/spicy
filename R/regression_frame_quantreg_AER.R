@@ -672,21 +672,19 @@ as_regression_frame.rivreg <- as_regression_frame.ivreg
   }
 
   words <- .ivreg_words(fit)
-  # Without the diagnostic tests, which the table does not show.
-  sm <- summary(fit, diagnostics = FALSE)
-  adj_r2 <- as.numeric(sm$adj.r.squared %||% NA_real_)
-  # summary.ivreg() takes n = NROW(residuals), the rows of prior weight 0
-  # included; nobs() and df.residual leave them out. The adjusted R^2 is
-  # recomputed on nobs(), with the same formula.
-  if (!is.null(.positive_weight_rows(fit$weights))) {
-    dfi <- as.numeric(isTRUE(attr(fit$terms$regressors, "intercept") == 1L))
-    adj_r2 <- 1 -
-      (1 - as.numeric(sm$r.squared)) *
-        ((stats::nobs(fit) - dfi) / fit$df.residual)
-  }
+  # The R^2 of summary.ivreg(), which stops on a fit without a predictor: it
+  # tests that no coefficient is zero. The adjusted one is taken on nobs(),
+  # which leaves out the rows of prior weight 0, as df.residual does.
+  res <- fit$residuals
+  y <- fit$fitted.values + res
+  w <- fit$weights %||% rep(1, length(res))
+  dfi <- attr(fit$terms$regressors, "intercept")
+  center <- if (dfi == 1L) stats::weighted.mean(y, w) else 0
+  r2 <- 1 - sum(w * res^2) / sum(w * (y - center)^2)
   fit_stats <- list(
-    r_squared = as.numeric(sm$r.squared %||% NA_real_),
-    adj_r_squared = adj_r2,
+    r_squared = r2,
+    adj_r_squared = 1 -
+      (1 - r2) * (stats::nobs(fit) - dfi) / fit$df.residual,
     pseudo_r2 = NULL,
     aic = NA_real_,
     bic = NA_real_,

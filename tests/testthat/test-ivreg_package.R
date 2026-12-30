@@ -345,6 +345,30 @@ test_that("the AME of an ivreg fit without instruments count its offset", {
   expect_s3_class(.ivreg_ame_fit(bare), "ivreg")
 })
 
+test_that("an ivreg() fit without a predictor has the table of its lm()", {
+  skip_on_cran()
+  skip_if_not_installed("AER")
+  skip_if_not_installed("ivreg")
+  skip_if_not_installed("sandwich")
+  d <- .ip_data()
+  cols <- c("term", "estimate", "std.error", "statistic", "df", "p.value")
+  twin <- stats::lm(mpg ~ 1, data = d, weights = w)
+  for (own in c("AER", "ivreg")) {
+    # The fit warns that no variable is endogenous.
+    fit <- suppressWarnings(
+      getExportedValue(own, "ivreg")(mpg ~ 1 | 1, data = d, weights = w)
+    )
+    # The leverages of an AER fit are those of both stages: no HC3.
+    for (ty in c("classical", if (own == "AER") "HC1" else "HC3")) {
+      r <- .ip_long(fit, vcov = ty)
+      expect_identical(r$term, "(Intercept)")
+      expect_equal(r[cols], .ip_long(twin, vcov = ty)[cols], tolerance = 1e-8)
+    }
+    st <- as_regression_frame(fit)$info$fit_stats
+    expect_equal(c(st$r_squared, st$adj_r_squared), c(0, 0), tolerance = 1e-10)
+  }
+})
+
 test_that("a leverage of 1 is that of the second stage", {
   skip_on_cran()
   skip_if_not_installed("AER")
