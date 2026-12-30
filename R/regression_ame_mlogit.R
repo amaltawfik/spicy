@@ -330,23 +330,27 @@
 .mlogit_changed_term <- function(m, data) {
   tt <- .mlogit_terms(m$fit)
   calls <- .mlogit_term_calls(tt)
+  written <- as.list(attr(tt, "variables"))[-(1:2)]
   held <- .mlogit_with_index(m$fit$model)
-  Find(
-    function(nm) {
+  at <- Position(
+    function(k) {
       now <- tryCatch(
-        suppressWarnings(eval(calls[[nm]], data, environment(tt))),
+        suppressWarnings(eval(calls[[k]], data, environment(tt))),
         error = function(e) NULL
       )
-      !.mlogit_same_values(held[[nm]], now, m$here)
+      basis <- !identical(calls[[k]], written[[k]])
+      !.mlogit_same_values(held[[names(calls)[k]]], now, m$here, basis)
     },
-    names(calls)
+    seq_along(calls)
   )
+  if (!is.na(at)) names(calls)[at]
 }
 
 # Whether two columns hold the same values on the rows `here`: a number to a
-# millionth of the range of its column, more than the rounding of a basis
-# evaluated again (`poly(x, 2)`).
-.mlogit_same_values <- function(a, b, here) {
+# millionth of itself. Those of a `basis`, evaluated again from what the fit
+# read of its data (`poly(x, 2)`, `x - mean(x)`), carry the rounding of its
+# largest ones: to a millionth of their range.
+.mlogit_same_values <- function(a, b, here, basis) {
   categorical <- .spicy_is_categorical(a)
   if (categorical != .spicy_is_categorical(b)) {
     return(FALSE)
@@ -355,8 +359,8 @@
     return(identical(as.character(a)[here], as.character(b)[here]))
   }
   near <- function(a, b) {
-    size <- diff(range(a))
-    isTRUE(max(abs(a - b)) <= 1e-6 * if (size > 0) size else abs(a[1L]))
+    size <- if (basis) max(diff(range(a)), abs(a[1L])) else abs(a)
+    isTRUE(all(abs(a - b) <= 1e-6 * size))
   }
   columns <- function(x) {
     asplit(matrix(as.numeric(x), length(here))[here, , drop = FALSE], 2L)

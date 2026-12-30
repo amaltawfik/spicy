@@ -633,7 +633,11 @@ test_that("data that are not those of the fit give no AME, with the reason", {
   .aml_skip()
   long <- .aml_long()
   long$g <- factor(ifelse(long$inc > 4, "hi", ifelse(long$inc > 2, "mi", "lo")))
-  fit <- mlogit::mlogit(mode ~ price + log(catch) | inc + g, data = long)
+  long$wide <- withr::with_seed(7, exp(stats::runif(nrow(long), 0, log(5e4))))
+  fit <- mlogit::mlogit(
+    mode ~ price + log(catch) + wide | inc + g,
+    data = long
+  )
   whole <- long
   other <- function(v) {
     sprintf(
@@ -641,9 +645,15 @@ test_that("data that are not those of the fit give no AME, with the reason", {
       v
     )
   }
-  # One value; the values in another order; one level.
+  # One value, a small one beside much larger ones; the values in another
+  # order; one level.
   long$price[10] <- long$price[10] + 0.01
   .aml_expect_empty(fit, other("price"))
+  long <- whole
+  i <- which.min(long$wide)
+  long$wide[i] <- long$wide[i] + 0.01
+  expect_lt(0.01 / max(long$wide), 1e-6)
+  .aml_expect_empty(fit, other("wide"))
   long <- whole
   long$catch <- rev(long$catch)
   .aml_expect_empty(fit, other("log(catch)"))
