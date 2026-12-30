@@ -104,6 +104,12 @@ effects.
   missing: half the right one for a `polr()`, under a third for a
   `multinom()`. The p-values, intervals, and AME follow.
 
+* In a `glmmTMB()` model, the standard error and interval of the
+  correlations of a term with three random effects or more, such as
+  `(x1 + x2 | g)`, were wrong: an interval could leave out 0 where the
+  right one holds it. The standard error is that of the same model
+  fitted with `lmer()`.
+
 ### Regression tables: fit statistics
 
 * The default R-squared follows the family: Tjur's then McFadden's for a
@@ -311,6 +317,14 @@ effects.
   `trend()`, `season()`, or `harmon()` has none either.
 
 ### Regression tables: rows and machine outputs
+
+* A random-effect term with a structured covariance has one row per
+  parameter, and the note names the structure: `ar1()`, `cs()`,
+  `diag()`, `toep()`, `ou()`, and the others of `glmmTMB()`, and those
+  of `lmer()` and `glmer()`. An `ar1()` term over ten times had ten
+  rows with the same standard deviation, a standard error on two of
+  them, and no correlation. In a `glmmTMB()` model each row has its
+  standard error and interval.
 
 * The `family` column of `table_regression_models()` names each family
   after its model:
@@ -1595,6 +1609,24 @@ output may still change.
 * The two terms of `(x || g)` in `lmer()`, or of `(1 | g) + (0 + x | g)`,
   are shown under `g`. The second was named `g.1`, the note spoke of
   several grouping factors, and `re_test = "lrt"` left its p-value blank.
+
+* `re_ci = "profile"` gives its interval to the second term of
+  `(x || g)`, whose cells were empty. In a table of several mixed
+  models, the rows of a grouping factor stay together.
+
+* In a `glmmTMB()` model, the standard error and interval of a random
+  effect are no longer left empty beside a term with a structured
+  covariance, or when the name of the effect holds `^` or `+`
+  (`I(x^2)`, a level `65+`) or, for a correlation, a comma. A
+  correlation without a standard error, as in a fit made with
+  `se = FALSE`, has its row.
+
+* A `glmmTMB()` model fitted with `glmmTMBControl(full_cor = FALSE)` is
+  refused with the reason. The table stopped on an R error or, for
+  `ar1()`, showed a wrong standard deviation.
+
+* A `glmmTMB()` model without a residual variance (`dispformula = ~0`)
+  has no residual row, which read 0.00.
 
 * An lme4 `diag()` structure no longer has a correlation row, which read
   0. With this or another covariance structure, `re_test = "lrt"` leaves
