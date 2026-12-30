@@ -638,6 +638,29 @@ test_that("a selected row with an infinite outcome is out, as in the fit", {
   expect_sa_ame(fit, d[-zero, ], sa_s, fo)
 })
 
+test_that("a factor keeps the coding it was fitted with", {
+  skip_if_no_sa()
+  d <- sa_data()
+  d$ages <- cut(d$age, c(0, 38, 48, 100), labels = c("young", "mid", "old"))
+  fs <- lfp ~ ages + faminc
+  fo <- wage ~ exper + ages
+  withr::with_options(list(contrasts = c("contr.sum", "contr.poly")), {
+    two <- sampleSelection::heckit(fs, fo, d)
+    ml <- sampleSelection::selection(fs, fo, d, start = sa_start(two))
+    fits <- list(two, ml)
+    then <- lapply(fits, sa_long)
+  })
+  expect_gt(sum(then[[1L]]$estimate_type == "ame"), 0L)
+  # The names of the coefficients are the same under this other coding.
+  codings <- list(getOption("contrasts"), c("contr.helmert", "contr.poly"))
+  for (coding in codings) {
+    withr::with_options(list(contrasts = coding), {
+      expect_equal(lapply(fits, sa_long), then)
+      expect_identical(getOption("contrasts"), coding)
+    })
+  }
+})
+
 test_that("an offset, which the fit leaves out, is left out of the AME", {
   skip_if_no_sa()
   d <- sa_data()

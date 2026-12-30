@@ -405,6 +405,12 @@ as_regression_frame.selection <- function(
   .selection_warn_factor_outcome(fit)
   .selection_warn_ignored_subset(fit)
   .selection_warn_offset(fit)
+  coding <- .selection_contrasts(fit)
+  if (!is.null(coding)) {
+    old <- options(contrasts = coding$option)
+    on.exit(options(old), add = TRUE)
+    fit$contrasts <- coding$factors
+  }
   fit <- .selection_fill_names(fit)
 
   # summary() once: on a fit that did not converge each call raises its

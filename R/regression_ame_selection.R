@@ -250,6 +250,41 @@
     same(rows$weights[at], held$weightsNoNA %||% held$w %||% rep(1, sum(at)))
 }
 
+# The coding of the factors of a fit, which keeps its designs and not their
+# coding: `option`, the value of `options(contrasts = )` under which the data
+# give these designs, the one in force or another since the fit, and
+# `factors`, the coding of each factor. NULL for a fit without a factor, and
+# when no coding gives them.
+.selection_contrasts <- function(fit) {
+  classes <- lapply(c("selection", "outcome"), function(eq) {
+    attr(.selection_equation_terms(fit, eq), "dataClasses")
+  })
+  if (
+    !is.null(.selection_ame_refused(fit)) ||
+      !any(c("factor", "ordered", "character", "logical") %in% unlist(classes))
+  ) {
+    return(NULL)
+  }
+  known <- c("contr.treatment", "contr.sum", "contr.helmert", "contr.SAS")
+  codings <- c(
+    list(getOption("contrasts")),
+    lapply(known, c, "contr.poly"),
+    lapply(known, rep, 2L)
+  )
+  for (k in seq_along(codings)) {
+    old <- options(contrasts = codings[[k]])
+    rows <- tryCatch(.selection_ame_rows(fit), finally = options(old))
+    if (!is.character(rows)) {
+      own <- do.call(c, lapply(unname(rows$designs), attr, "contrasts"))
+      return(list(
+        option = codings[[k]],
+        factors = own[!duplicated(names(own))]
+      ))
+    }
+  }
+  NULL
+}
+
 # One equation of a selection fit as the generalized linear model of its
 # AME: a probit for the selection and for a binary outcome, a linear model
 # for a continuous one, with the coefficients of the equation. Its class
