@@ -279,7 +279,6 @@
   if (isTRUE(args$vcov)) {
     args$vcov <- .ame_fit_vcov(model)
   }
-  args$numderiv <- .ame_numderiv(model, args$vcov)
   .ame_state$refused <- NULL
   # The default scale goes by the first class of the fit.
   if (!is.null(own) && inherits(model, "polr")) {
@@ -348,12 +347,15 @@
   # marginaleffects rebuilds its call from the expressions it is given
   # and evaluates them in its caller, so each argument is bound to its
   # own name where the call runs.
-  run <- function(fun, more = list()) {
-    a <- c(args[setdiff(names(args), names(more))], more)
+  ask <- function(fun, model, a) {
     cl <- as.call(c(
       list(fun, quote(model)),
       stats::setNames(lapply(names(a), as.name), names(a))
     ))
+    # The Jacobian and what marginaleffects read in the model stay in the
+    # table.
+    old <- options(marginaleffects_lean = FALSE)
+    on.exit(options(old), add = TRUE)
     # data.table warns about a matrix column of the data, such as a
     # cbind() response stored in one: marginaleffects reads no such column.
     # Its notice, once per session, that the data come from the model
@@ -379,6 +381,13 @@
         }
       }
     )
+  }
+  # `reduced`: the slope is taken over a reduced step.
+  run <- function(fun, more = list(), reduced = FALSE) {
+    a <- c(args[setdiff(names(args), names(more))], more)
+    tab <- ask(fun, model, a)
+    axes <- .ame_axes(tab, model, reduced)
+    if (is.null(axes)) tab else .ame_on_axes(tab, model, axes, ask, fun, a)
   }
   slope <- identical(ame_type, "slope")
   data <- args$newdata %||% data
@@ -412,7 +421,6 @@
     },
     model,
     data,
-    args,
     run
   )
   # avg_slopes() of the variables but `out`, called as it is without them.
@@ -2807,27 +2815,23 @@ extract_ame_glm <- function(
   }
   est <- ame_at(theta)
   V <- as.matrix(vc %||% .fit_vcov(fit))
-  # The centered differences of the AME over a move `h` of each coefficient.
-  moved <- function(h) {
-    J <- vapply(
-      seq_along(theta),
-      function(j) {
-        up <- dn <- theta
-        up[j] <- up[j] + h[[j]]
-        dn[j] <- dn[j] - h[[j]]
-        (ame_at(up) - ame_at(dn)) / (2 * h[[j]])
-      },
-      numeric(length(est))
-    )
-    matrix(J, nrow = length(est))
-  }
-  h <- .ame_coef_steps(theta, V)
-  J <- (4 * moved(h / 2) - moved(h)) / 3
-  if (all(names(theta) %in% rownames(V))) {
-    V <- V[names(theta), names(theta), drop = FALSE]
-  } else if (nrow(V) != length(theta)) {
+  if (!all(names(theta) %in% rownames(V)) && nrow(V) != length(theta)) {
     stop("the variance matrix does not match the coefficients.")
   }
+  # The AME is differentiated along the axes of the variance of the fit,
+  # whatever `vc` (.ame_axes()).
+  own <- if (is.null(vc)) V else tryCatch(.fit_vcov(fit), error = function(e) V)
+  axes <- .ame_axes_of(theta, .ame_on_coefs(own, theta))
+  J <- vapply(
+    seq_along(theta),
+    function(j) {
+      by <- .AME_AXIS_MOVE * axes$moves[, j]
+      (ame_at(theta + by) - ame_at(theta - by)) / (2 * .AME_AXIS_MOVE)
+    },
+    numeric(length(est))
+  )
+  J <- matrix(J, nrow = length(est))
+  V <- axes$inverse %*% .ame_on_coefs(V, theta) %*% t(axes$inverse)
   se <- sqrt(rowSums((J %*% V) * J))
   k <- length(est) / nrow(block)
   stat <- est / se

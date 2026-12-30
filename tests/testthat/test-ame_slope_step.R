@@ -43,6 +43,22 @@ slope_data <- function(n = 300L, seed = 77L) {
   d
 }
 
+# Years since 2007, `year`, and outcomes that bend with them.
+year_data <- function() {
+  d <- slope_data()
+  n <- nrow(d)
+  d$year <- (8 * seq_len(n)) %% 35 - 17
+  lp <- -2 + 0.25 * log(d$inc) + 0.04 * d$year - 2e-3 * d$year^2
+  d$share <- stats::plogis(lp + stats::qlogis(d$p) / 2)
+  d$hit <- stats::rbinom(n, 1, stats::plogis(lp))
+  d$pop <- exp(stats::runif(n, 2, 5))
+  d$cases <- stats::rpois(n, d$pop * exp(lp / 2 - 2))
+  d$deg <- sample(c(1, 2, 5), n, TRUE)
+  d$own <- stats::rbinom(n, 1, 0.5)
+  d$site <- factor(rep(1:5, length.out = n))
+  d
+}
+
 # The AME and the coefficient rows of the table of `fit`, its note, and the
 # warnings of a predictor without an AME (muffled; any other warning leaks).
 slope_tab <- function(fit, ...) {
@@ -80,6 +96,21 @@ expect_exact_row <- function(res, term, exact, tol = 1e-6) {
   expect_true(all(is.finite(row$se) & row$se > 0))
   expect_identical(res$said, character())
   invisible(row)
+}
+
+# A model has the same AME, and the same standard error, on the year as on the
+# years since 2007. `fit`: the expression that fits it to `d`.
+expect_same_since <- function(fit, d, rows, ...) {
+  shown <- function(res) res$ame[!res$ame$is_reference %in% TRUE, ]
+  from <- shown(slope_tab(eval(fit), ...))
+  expect_identical(nrow(from), rows)
+  expect_true(all(from$se > 0))
+  d$year <- 2007 + d$year
+  ame <- shown(slope_tab(eval(fit), ...))
+  expect_identical(ame$term, from$term)
+  expect_lt(max(abs(ame$estimate / from$estimate - 1)), 1e-4)
+  expect_lt(max(abs(ame$se / from$se - 1)), 1e-3)
+  invisible(list(from, ame))
 }
 
 expect_emptied <- function(res, term, said, noted) {
@@ -200,6 +231,21 @@ test_that("the offset of a polr is kept over a step of its own", {
   )
   se <- sqrt(drop(J %*% stats::vcov(fit) %*% J))
   expect_equal(row$se[1L], se, tolerance = 1e-3)
+  # Beside a year, whose coefficient goes with the thresholds.
+  d$year <- 1990 + d$age / 2
+  fit <- MASS::polr(yo ~ log(inc) + year + offset(off), data = d, Hess = TRUE)
+  b <- stats::coef(fit)[[1L]]
+  u <- stats::plogis(
+    fit$zeta[[1L]] - b * log(d$inc) - stats::coef(fit)[[2L]] * d$year - d$off
+  )
+  f <- u * (1 - u)
+  f1 <- f * (1 - 2 * u)
+  J <- b * colMeans(f1 / d$inc * cbind(log(d$inc), d$year, -1, 0))
+  J[1L] <- J[1L] - mean(f / d$inc)
+  row <- slope_row(slope_tab(fit), "log(inc)")
+  expect_equal(row$estimate[1L], -b * mean(f / d$inc), tolerance = 1e-6)
+  se <- sqrt(drop(J %*% .fit_vcov(fit) %*% J))
+  expect_equal(row$se[1L], se, tolerance = 1e-3)
   # Without a slope, and under "unit".
   zero <- MASS::polr(yo ~ sqrt(k) + offset(off), data = d, Hess = TRUE)
   expect_emptied(
@@ -243,13 +289,20 @@ test_that("the standard error holds beside a predictor in large units", {
 
 test_that("the standard error holds beside a coefficient the data do not tell", {
   skip_on_cran()
-  # The steps of the coefficients: 0.01 SE, never more than 0.01 of the
-  # coefficient or of 1, and one of its own size without a variance.
-  b <- c(a = 2, theta = -11, big = 1e6, tiny = 1e-6, none = 0.5, held = 0)
-  V <- diag(c(0.1, 3428, 5e4, 1e-7, 0, NA)^2)
-  dimnames(V) <- list(names(b), names(b))
-  expect_equal(.ame_coef_steps(b, V), c(1e-3, 0.11, 500, 1e-9, 5e-5, 1e-8))
-  expect_equal(.ame_coef_steps(b, V[6:1, 6:1]), .ame_coef_steps(b, V))
+  # Independent coefficients are their own axes, moved by their standard
+  # error, by no more than their size or 1, and in proportion to their size
+  # without a variance.
+  b <- c(2, -11, 1e6, 1e-6, 0.5, 0)
+  se <- c(0.1, 3428, 5e4, 1e-7, NA, NA)
+  axes <- .ame_axes_of(b, diag(c(se[1:4]^2, 0, NA)))
+  moved <- c(0.1, 11, 5e4, 1e-7, 5e-4, 1e-7)
+  expect_equal(rowSums(abs(axes$moves)) / moved, rep(1, 6))
+  expect_equal(axes$moves %*% axes$inverse, diag(6L))
+  expect_equal(axes$own / se, ifelse(is.na(se), NA, 1))
+  expect_equal(axes$held / se, ifelse(is.na(se), NA, 1))
+  axes <- .ame_axes_of(c(2, 0), diag(NA_real_, 2L))
+  expect_equal(diag(axes$moves) / c(2e-3, 1e-7), c(1, 1))
+  expect_equal(axes$moves %*% axes$inverse, diag(2L))
 
   # The groups differ by less than chance: their variance is 0, and its
   # logarithm anything below -5. The AME and its SE are those of the glm.
@@ -605,20 +658,28 @@ test_that("the coefficients without a variance do not stop the table", {
   skip_on_cran()
   skip_if_not_installed("marginaleffects")
   skip_if_not_installed("MASS")
-  V <- diag(c(4, 0, NA))
-  expect_equal(.ame_coef_steps(c(2, 3, 0), V), c(0.02, 3e-4, 1e-8))
+  # The variance of the coefficients, by name or by position. One it does not
+  # hold has none.
+  V <- matrix(c(4, 1, 2, 1, 5, 3, 2, 3, 6), 3L)
+  expect_equal(.ame_on_coefs(V, c(u = 1, v = 1, w = 1)), V)
   dimnames(V) <- list(c("c", "b", "a"), c("c", "b", "a"))
-  expect_equal(.ame_coef_steps(c(b = 3, c = 2), V), c(3e-4, 0.02))
-  expect_equal(.ame_coef_steps(c(u = 3, v = 2), V), c(3e-4, 2e-4))
-  expect_equal(.ame_coef_steps(c(u = 3, v = 2), NULL), c(3e-4, 2e-4))
+  expect_equal(
+    .ame_on_coefs(V, c("cond~a" = 1, c = 1)),
+    matrix(c(6, 2, 2, 4), 2)
+  )
+  expect_equal(.ame_on_coefs(V, c(b = 1, u = 1)), diag(c(5, 0)))
   d <- slope_data()
   fit <- MASS::polr(yo ~ log(inc) + z, data = d, Hess = TRUE)
   V <- stats::vcov(fit)
-  # The derivative of marginaleffects is left as it is when it suits, or
-  # when nothing tells.
-  expect_null(.ame_numderiv(fit, V))
-  expect_null(.ame_numderiv(fit, NA * V))
-  expect_null(.ame_numderiv(fit, FALSE))
+  # The derivative of marginaleffects stands when it suits, but over a reduced
+  # step, and when there is no variance.
+  ask <- function(vcov, fit) {
+    marginaleffects::avg_slopes(fit, variables = "z", vcov = vcov)
+  }
+  expect_null(.ame_axes(ask(V, fit), fit))
+  expect_identical(nrow(.ame_axes(ask(V, fit), fit, reduced = TRUE)$V), 4L)
+  expect_null(.ame_axes(ask(NA * V, fit), fit, reduced = TRUE))
+  expect_null(.ame_axes(ask(FALSE, fit), fit, reduced = TRUE))
   V["z", ] <- V[, "z"] <- 0
   tab <- .spicy_avg_ame(fit, vcov = V)
   own <- tab[tab$term == "inc", ]
@@ -1174,6 +1235,149 @@ test_that("the standard error does not depend on the unit of a predictor", {
   expect_equal(slope_row(res, "x")$se, res$b$se[2L] * 0.24, tolerance = 1e-3)
 })
 
+test_that("the standard error holds beside a year and its square", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("betareg")
+  skip_if_not_installed("mgcv")
+  # The derivative of these AMEs in the coefficients is numerical: that of a
+  # glm too, beside an offset or an aliased coefficient. The slope of income is
+  # taken over a reduced step.
+  d <- year_data()
+  fits <- expression(
+    betareg::betareg(share ~ log(inc) + z + year + I(year^2), data = d),
+    mgcv::gam(
+      hit ~ log(inc) + z + year + I(year^2),
+      family = binomial,
+      data = d
+    ),
+    glm(
+      cases ~ log(inc) + z + year + I(year^2) + offset(log(pop)),
+      family = poisson,
+      data = d
+    ),
+    glm(
+      hit ~ log(inc) + z + I(2 * z) + year + I(year^2),
+      family = binomial,
+      data = d
+    )
+  )
+  for (fit in as.list(fits)) {
+    expect_same_since(fit, d, 3L)
+  }
+  # Under this option marginaleffects leaves its derivative out of its table.
+  withr::local_options(marginaleffects_lean = TRUE)
+  expect_same_since(fits[[2L]], d, 3L)
+})
+
+test_that("the standard error holds however the year is written", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("mgcv")
+  skip_if_not_installed("ordinal")
+  d <- year_data()
+  fits <- expression(
+    mgcv::gam(
+      hit ~ log(inc) + z + poly(year, 2, raw = TRUE),
+      family = binomial,
+      data = d
+    ),
+    mgcv::gam(hit ~ log(inc) + z * year, family = binomial, data = d),
+    mgcv::gam(
+      hit ~ log(inc) + z + splines::ns(year, 3),
+      family = binomial,
+      data = d
+    )
+  )
+  for (fit in as.list(fits)) {
+    expect_same_since(fit, d, 3L)
+  }
+  # By category. clm() warns of the scale of the year.
+  expect_same_since(
+    quote(suppressWarnings(ordinal::clm(yo ~ log(inc) + z * year, data = d))),
+    d,
+    9L
+  )
+})
+
+test_that("the variables compared by level stay so beside a year", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("mgcv")
+  d <- year_data()
+  d$sex <- factor(ifelse(d$p > 0.5, "f", "m"))
+  fit <- quote(mgcv::gam(
+    hit ~ log(inc) + factor(deg) + as.logical(own) + sex + year + I(year^2),
+    family = binomial,
+    data = d
+  ))
+  for (type in c("slope", "unit")) {
+    expect_same_since(fit, d, 6L, ame_type = type)
+  }
+})
+
+test_that("the robust standard error holds beside a year", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("betareg")
+  skip_if_not_installed("sandwich")
+  skip_if_not_installed("clubSandwich")
+  d <- year_data()
+  # The variance over as many clusters as coefficients is singular: the moves
+  # go by that of the fit.
+  expect_same_since(
+    quote(betareg::betareg(share ~ log(inc) + z + year, data = d)),
+    d,
+    3L,
+    vcov = "CR0",
+    cluster = d$site
+  )
+  # The degrees of freedom rest on the same derivative.
+  fit <- quote(glm(
+    cases ~ log(inc) + z + year + offset(log(pop)),
+    family = poisson,
+    data = d
+  ))
+  res <- expect_same_since(fit, d, 3L, vcov = "CR2", cluster = d$g)
+  expect_true(all(is.finite(res[[1L]]$df)))
+  expect_lt(max(abs(res[[2L]]$df / res[[1L]]$df - 1)), 1e-3)
+})
+
+test_that("the axes move the coefficients of a glmmTMB fit", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("glmmTMB")
+  # The fit holds no coefficient that predict() reads. One is held by `map`,
+  # and has no variance.
+  d <- year_data()
+  d$year <- 2007 + d$year
+  fit <- glmmTMB::glmmTMB(
+    cases ~ log(inc) + z + year + offset(log(pop)),
+    family = poisson,
+    data = d,
+    start = list(beta = c(0, 0, 0.3, 0)),
+    map = list(beta = factor(c(1, 2, NA, 3)))
+  )
+  b <- glmmTMB::fixef(fit)$cond
+  expect_equal(b[["z"]], 0.3)
+  # The delta method by hand. The slope of a row is b * at * mu, `at` being the
+  # derivative of the term in its predictor. The derivative of that slope in a
+  # coefficient is the slope times its column, and at * mu more for that of the
+  # term.
+  mu <- stats::fitted(fit)
+  X <- cbind(1, log(d$inc), d$year)
+  V <- .fit_vcov(fit)[c(1, 2, 4), c(1, 2, 4)]
+  res <- slope_tab(fit)
+  at <- list("log(inc)" = 1 / d$inc, year = rep(1, 300))
+  for (i in seq_along(at)) {
+    term <- names(at)[i]
+    J <- colMeans(b[[term]] * at[[i]] * mu * X)
+    J[i + 1L] <- J[i + 1L] + mean(at[[i]] * mu)
+    row <- expect_exact_row(res, term, b[[term]] * mean(at[[i]] * mu))
+    expect_equal(row$se, sqrt(drop(J %*% V %*% J)), tolerance = 1e-3)
+  }
+})
+
 test_that("the AME rests on the variance the fit gives its coefficients", {
   skip_on_cran()
   skip_if_not_installed("marginaleffects")
@@ -1198,7 +1402,23 @@ test_that("the AME rests on the variance the fit gives its coefficients", {
     expect_true(all(b$se > 0))
     expect_equal(res$ame$se, b$se, tolerance = 1e-3)
   }
-  se <- sqrt(diag(stats::vcov(mixed)$cond))
-  steps <- .ame_numderiv(mixed, TRUE, reduced = TRUE)$eps
-  expect_equal(steps[2:3], unname(se[2:3]) / 100)
+})
+
+test_that("an AME is differentiated along independent axes", {
+  skip_on_cran()
+  # Whatever the correlation of two coefficients, their variance on the axes
+  # is that of independent ones, and the moves come back to them. With the
+  # other held, a coefficient is known to sqrt(1 - r^2) of its standard error.
+  V <- function(r) matrix(c(4, 6 * r, 6 * r, 9), 2L)
+  axes <- .ame_axes_of(c(1, 1), V(0.99))
+  expect_equal(axes$inverse %*% V(0.99) %*% t(axes$inverse), diag(2L))
+  expect_equal(axes$held, c(2, 3) * sqrt(1 - 0.99^2))
+  # A correlation of 1 leaves an axis without a variance, one of 2 an axis
+  # with a negative one: they are moved all the same.
+  for (r in c(1, 2)) {
+    axes <- .ame_axes_of(c(9, 9), V(r))
+    expect_equal(axes$moves %*% axes$inverse, diag(2L))
+    expect_equal(axes$own, c(2, 3))
+    expect_equal(axes$moves %*% diag(c(1, 1 - r)) %*% t(axes$moves), V(r))
+  }
 })

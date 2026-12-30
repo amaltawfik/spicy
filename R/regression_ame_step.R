@@ -492,15 +492,17 @@
   lost
 }
 
+# The arguments of a call for an AME, by name, that marginaleffects passes on
+# to predict().
+.ame_passed <- function(args) {
+  setdiff(args, c("newdata", "variables", "vcov", "conf_level", "wts", "df"))
+}
+
 # What .ame_step_for() says of each predictor of `vars`, those alone the
 # default call is no good for: another step, or no AME. `gap`, a function
 # of the values, asks for the existence of a comparison, and is kept with it.
 .ame_find_steps <- function(vars, model, data, args, gap = NULL) {
-  # What the call passes on to predict().
-  dots <- args[setdiff(
-    names(args),
-    c("newdata", "variables", "vcov", "conf_level", "wts", "df", "numderiv")
-  )]
+  dots <- args[.ame_passed(names(args))]
   found <- lapply(stats::setNames(nm = vars), function(v) {
     x <- as.numeric(data[[v]])
     w <- args$wts
@@ -564,9 +566,9 @@
 # (.ame_find_steps()): its slope over its step, the change of the prediction
 # between x - step / 2 and x + step / 2 (avg_comparisons()) over the step,
 # its change over its gap, or the rows of a predictor without AME, recorded
-# for .ame_guard_step(). `run(fun, more)` calls marginaleffects with the
-# arguments `args`, on the rows of `data`.
-.ame_parts_of_steps <- function(found, model, data, args, run) {
+# for .ame_guard_step(). `run(fun, more, reduced)` calls marginaleffects with
+# the arguments of the table, on the rows of `data`.
+.ame_parts_of_steps <- function(found, model, data, run) {
   lapply(names(found), function(v) {
     f <- found[[v]]
     if (!is.null(f$reason)) {
@@ -586,83 +588,210 @@
       ends <- ends(data[[v]])
     }
     more <- list(variables = stats::setNames(list(ends), v))
-    if (slope) {
-      more$numderiv <- .ame_numderiv(model, args$vcov, reduced = TRUE)
-    }
-    .ame_part(run(quote(marginaleffects::avg_comparisons), more), by = f$step)
+    tab <- run(quote(marginaleffects::avg_comparisons), more, slope)
+    .ame_part(tab, by = f$step)
   })
 }
 
-# How marginaleffects derives an AME in the coefficients of `model`, for its
-# standard error: the `numderiv` of its call, NULL for its default. The
-# default is a forward difference that moves a coefficient by 1.5e-8 of its
-# value, 1e-10 at least. Beside a predictor of order 1e9, this is twice the
-# standard error of the coefficient: the standard error of the AME was off
-# by 50 percent. For a coefficient near 0 beside one of order 1e-2, it is
-# 2e-11 of it, lost in the rounding of the slopes: off by 3 percent. Outside
-# 1e-10 to 1e-3 standard errors, each coefficient takes a step of its own
-# (.ame_coef_steps()) and the derivative is Richardson's extrapolation, as
-# for a slope over a reduced step (`reduced`), which rounds more. `vcov`: the
-# variance of the AME, a matrix, or TRUE for that of the fit.
-.ame_numderiv <- function(model, vcov, reduced = FALSE) {
-  if (isFALSE(vcov) || inherits(model, c("stanreg", "brmsfit"))) {
-    return(NULL)
+# ---- The derivative of an AME in the coefficients ---------------------------
+
+# The standard error of an AME rests on its derivative in the coefficients.
+# marginaleffects has it in closed form for a few classes. For the others it
+# moves each coefficient alone, by 1.5e-8 of its value, 1e-10 at least, and
+# takes the difference. The standard error multiplies the error of that
+# derivative by the standard error of the coefficient over the one it has with
+# the others held: 1e5 beside a year and its square, not centered. It was off by
+# 20 percent there, by 50 percent beside a predictor of order 1e9, whose
+# coefficient was moved by twice its standard error, and by 3 percent where the
+# coefficients are of order 1e-2 and the move lost in the rounding of the
+# slopes.
+#
+# Such an AME is differentiated along the axes of the variance of the
+# coefficients. They are independent, and nothing is multiplied. The model
+# marginaleffects then differentiates has for coefficients the moves along the
+# axes, in standard errors (.ame_on_axes()).
+
+# The half of the move along an axis, in standard errors: small enough for the
+# curvature, over a dozen rows, and large enough for the rounding.
+.AME_AXIS_MOVE <- 0.03
+
+# The axes of the variance `V` of the coefficients `b`: those of their
+# correlations, whatever the units. `moves`: the change of `b` over a standard
+# error of each axis, in columns; `inverse`: the inverse of that matrix. `own`:
+# the standard errors of the coefficients; `held`: those they have with the
+# others held, 1 / sqrt(diag(solve(V))). Both are NA without a variance: such
+# a coefficient is an axis of its own, moved in proportion to its size.
+#
+# `V` may be singular, or no variance, for a fit that did not converge: an axis
+# without a variance has the tolerance of .pseudo_inverse() for one. The data
+# say nothing of a coefficient whose standard error, the others held, is beyond
+# its size and 1, as the log of a variance of 0, in the thousands: no axis
+# moves it further than that.
+.ame_axes_of <- function(b, V) {
+  b <- unname(b)
+  size <- pmax(abs(b), 1)
+  own <- suppressWarnings(sqrt(diag(V)))
+  own[!is.finite(own) | own == 0] <- NA
+  held <- own
+  on <- which(!is.na(own))
+  moves <- diag(1e-3 * pmax(abs(b), 1e-4), length(b))
+  inverse <- diag(1 / diag(moves), length(b))
+  if (length(on) > 0L) {
+    se <- own[on]
+    e <- eigen(V[on, on, drop = FALSE] / tcrossprod(se), symmetric = TRUE)
+    l <- sqrt(pmax(abs(e$values), 1e-14 * e$values[1L]))
+    moves[on, on] <- se * t(t(e$vectors) * l)
+    inverse[on, on] <- t(e$vectors / se) / l
+    held[on] <- 1 / sqrt(colSums(inverse[on, on, drop = FALSE]^2))
   }
-  b <- marginaleffects::get_coef(model)
-  # That of the fit as insight gives it: .ame_fit_vcov() hands over a matrix
-  # when insight alters it, but for a glmmTMB fit, read as the table reads it.
-  V <- if (is.matrix(vcov)) {
-    vcov
-  } else {
-    tryCatch(
-      suppressWarnings(
-        if (inherits(model, "glmmTMB")) {
-          .fit_vcov(model)
-        } else {
-          marginaleffects::get_vcov(model, vcov = TRUE)
-        }
-      ),
-      error = function(e) NULL
-    )
-  }
-  move <- pmax(abs(b) * sqrt(.Machine$double.eps), 1e-10) / .ame_coef_se(b, V)
-  if (!reduced && !any(move < 1e-10 | move > 1e-3, na.rm = TRUE)) {
-    return(NULL)
-  }
+  vague <- which(held > size)
+  far <- abs(moves[vague, , drop = FALSE]) / size[vague]
+  far <- apply(rbind(1, far), 2L, max)
   list(
-    "richardson",
-    d = 0,
-    eps = .ame_coef_steps(b, V),
-    zero_tol = Inf,
-    r = 2
+    moves = t(t(moves) / far),
+    inverse = inverse * far,
+    own = own,
+    held = held
   )
 }
 
-# The step of each coefficient of `b` for a derivative of the AME: 0.01
-# standard error. The step of numDeriv is absolute for a coefficient near
-# 1e-6, that of a predictor in large units. A coefficient the data say
-# nothing of (the log of a variance of 0) has a standard error in the
-# thousands: its step stays within 0.01 of its size, or of 1. A coefficient
-# without a variance takes a step of its own size.
-.ame_coef_steps <- function(b, V) {
-  se <- .ame_coef_se(b, V)
-  own <- 1e-4 * pmax(abs(b), 1e-4, na.rm = TRUE)
-  unname(ifelse(is.na(se), own, 1e-2 * pmin(se, pmax(abs(b), 1))))
+# The axes along which `tab`, an AME table of `model`, is differentiated again,
+# with `b`, the coefficients, `on`, the positions of those the table rests on,
+# and `V`, the variance of the table on the axes. NULL when its standard errors
+# stand: its derivative is analytic, or marginaleffects moved every coefficient
+# by 1e-10 of its standard error at least, for the rounding, and by little
+# enough. Moving a coefficient by `held` moves the linear predictor of a row by
+# about 1 / sqrt(n), and the standard error is off by about
+# move * own / held^2 / sqrt(n). Up to 1e-5, where only the rounding counts, it
+# was off by less than 0.1 percent in 99 of 100 simulated fits, 0.4 at worst. A
+# slope over a `reduced` step rounds more, and is differentiated again whatever
+# the moves.
+#
+# They are the axes of the variance of the fit, whatever that of the table: how
+# far a move goes is for the data to say, and a cluster-robust matrix over a
+# few clusters is singular. That of the table stands for it in a model that has
+# none, the envelope of a marginal AME.
+.ame_axes <- function(tab, model, reduced = FALSE) {
+  got <- function(what) marginaleffects::components(tab, what)
+  # The slot, and set_modeldata(), came with marginaleffects 1.0.0.
+  if (
+    utils::packageVersion("marginaleffects") < "1.0.0" ||
+      !identical(got("jacobian_method"), "numeric") ||
+      is.null(got("jacobian"))
+  ) {
+    return(NULL)
+  }
+  b <- marginaleffects::get_coef(model)
+  # Those without a value, or a variance, are constants for marginaleffects.
+  on <- which(!is.na(b))
+  if (ncol(got("jacobian")) < length(on)) {
+    on <- match(colnames(got("jacobian")), names(b))
+  }
+  V <- .ame_on_coefs(got("vcov_model"), b[on])
+  if (anyNA(V)) {
+    return(NULL)
+  }
+  own <- tryCatch(suppressWarnings(.fit_vcov(model)), error = function(e) V)
+  axes <- .ame_axes_of(b[on], .ame_on_coefs(own, b[on]))
+  move <- pmax(abs(b[on]) * sqrt(.Machine$double.eps), 1e-10)
+  suits <- move >= 1e-10 * axes$own &
+    move * axes$own <= 1e-5 * sqrt(nrow(got("newdata"))) * axes$held^2
+  if (!reduced && all(suits, na.rm = TRUE)) {
+    return(NULL)
+  }
+  axis <- paste0("axis", seq_along(on))
+  V <- axes$inverse %*% V %*% t(axes$inverse)
+  dimnames(V) <- list(axis, axis)
+  c(axes[c("moves", "inverse")], list(b = b, on = on, V = V))
 }
 
-# The standard errors of the coefficients `b` in the variance `V`, by name
-# when it has their names (glmmTMB writes those of its conditional part
-# without the "cond~" of marginaleffects); NA for a coefficient without one.
-.ame_coef_se <- function(b, V) {
-  se <- if (!is.null(V)) suppressWarnings(sqrt(diag(as.matrix(V))))
-  own <- sub("^cond~", "", names(b))
-  if (length(own) > 0L && all(own %in% names(se))) {
-    se <- se[own]
+# The variance `V` of the coefficients `b`, in their order: by name when it has
+# their names (glmmTMB writes those of its conditional part without the "cond~"
+# of marginaleffects, survey the cut-points without its "Intercept: "), by
+# position when it has as many rows. A coefficient it does not hold has none,
+# as in marginaleffects.
+.ame_on_coefs <- function(V, b) {
+  V <- as.matrix(V)
+  bare <- function(x) sub("^(cond~|Intercept: )", "", x)
+  at <- match(bare(names(b)), bare(rownames(V)))
+  if (length(at) == 0L || anyDuplicated(at) || anyNA(at)) {
+    if (nrow(V) == length(b)) {
+      return(unname(V))
+    }
+    V <- rbind(cbind(V, 0), 0)
+    at[is.na(at)] <- nrow(V)
   }
-  if (length(se) != length(b)) {
-    se <- rep(NA_real_, length(b))
+  unname(V[at, at, drop = FALSE])
+}
+
+# The AME table `tab` of `model`, that `ask(fun, model, args)` had from
+# marginaleffects, with its derivative along `axes` (.ame_axes()): the same call
+# on a view of the model, on the rows, the scale and the classes of the
+# variables that marginaleffects read in the model for `tab`.
+.ame_on_axes <- function(tab, model, axes, ask, fun, args) {
+  got <- function(what) marginaleffects::components(tab, what)
+  passed <- .ame_passed(names(args))
+  view <- structure(
+    list(
+      fit = model,
+      b = axes$b,
+      axes = axes,
+      at = stats::setNames(numeric(length(axes$on)), rownames(axes$V)),
+      dots = c(args[setdiff(passed, "type")], list(type = got("type")))
+    ),
+    class = c("spicy_ame_axes", .AME_RE_CLASS)
+  )
+  old <- options(
+    marginaleffects_model_classes = unique(c(
+      getOption("marginaleffects_model_classes"),
+      .AME_RE_CLASS
+    ))
+  )
+  on.exit(options(old), add = TRUE)
+  args <- args[setdiff(names(args), passed)]
+  # The classes are read in the rows when the model has no data.
+  view <- marginaleffects::set_modeldata(view, data.frame())
+  args$newdata <- structure(
+    got("newdata"),
+    marginaleffects_variable_class = got("variable_class")
+  )
+  args$variables <- args$variables %||% unique(as.character(tab$term))
+  args$vcov <- axes$V
+  args$numderiv <- list("fdcenter", eps = 2 * .AME_AXIS_MOVE)
+  tab <- ask(fun, view, args)
+  attr(tab, "spicy_axes") <- axes
+  tab
+}
+
+#' @exportS3Method marginaleffects::get_coef
+#' @noRd
+get_coef.spicy_ame_axes <- function(model, ...) {
+  model$at
+}
+
+#' @exportS3Method marginaleffects::set_coef
+#' @noRd
+set_coef.spicy_ame_axes <- function(model, coefs, ...) {
+  on <- model$axes$on
+  model$at <- coefs
+  model$b[on] <- model$axes$b[on] + drop(model$axes$moves %*% coefs)
+  model$fit <- marginaleffects::set_coef(model$fit, model$b)
+  model
+}
+
+#' @exportS3Method marginaleffects::get_predict
+#' @noRd
+get_predict.spicy_ame_axes <- function(model, newdata, type = NULL, ...) {
+  fit <- model$fit
+  dots <- model$dots
+  # predict() is given the coefficients of a glmmTMB fit, which holds none.
+  if (inherits(fit, "glmmTMB")) {
+    dots$newparams <- model$b
   }
-  ifelse(is.finite(se) & se > 0, se, NA_real_)
+  do.call(
+    marginaleffects::get_predict,
+    c(list(quote(fit), newdata = quote(newdata)), dots)
+  )
 }
 
 # ---- An AME table made of several ------------------------------------------
@@ -686,9 +815,7 @@
   }
   list(
     rows = rows,
-    jacobian = function() {
-      marginaleffects::components(tab, "jacobian") / (by %||% 1)
-    },
+    jacobian = function() .ame_jacobian(tab) / (by %||% 1),
     draws = function() {
       d <- as.data.frame(marginaleffects::posterior_draws(tab))
       if (!is.null(by)) {
@@ -751,10 +878,17 @@
 # draws of a Bayesian one.
 .ame_jacobian <- function(tab) {
   parts <- attr(tab, "spicy_parts")
-  if (is.null(parts)) {
-    return(marginaleffects::components(tab, "jacobian"))
+  if (!is.null(parts)) {
+    return(do.call(rbind, lapply(parts, function(p) p$jacobian())))
   }
-  do.call(rbind, lapply(parts, function(p) p$jacobian()))
+  J <- marginaleffects::components(tab, "jacobian")
+  axes <- attr(tab, "spicy_axes")
+  if (is.null(axes)) {
+    return(J)
+  }
+  J <- J %*% axes$inverse
+  colnames(J) <- names(axes$b)[axes$on]
+  J
 }
 
 .ame_draws <- function(tab) {
