@@ -1640,3 +1640,26 @@ test_that("what a `.` takes is named in an interaction, and with another", {
     "the data have no variable `(offset)`, a predictor of the model."
   )
 })
+
+test_that("a plm reads a name that is no R name, with a `.` and without", {
+  ao_skip("plm")
+  d <- ao_dot()
+  d$time <- factor(rep(1:10, each = 40))
+  spaced <- stats::setNames(d, c("my exp", "z", "my g", "id", "y", "time"))
+  at <- c("id", "time")
+  for (model in c("pooling", "within")) {
+    plain <- ao_ame(plm::plm(y ~ x + z + g, d, index = at, model = model))
+    # plm renames the columns as data.frame() does, and warns when it fits a
+    # `.`.
+    fits <- suppressWarnings(list(
+      plm::plm(y ~ . - id - time, spaced, index = at, model = model),
+      plm::plm(y ~ my.exp + z + my.g, spaced, index = at, model = model)
+    ))
+    for (fit in fits) {
+      a <- ao_ame(fit)
+      expect_identical(a$term, c("my.exp", "z", "my.gb", "my.gc"))
+      a$term <- plain$term
+      ao_same(a, plain, model)
+    }
+  }
+})

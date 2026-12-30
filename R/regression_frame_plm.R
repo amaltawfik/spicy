@@ -944,6 +944,8 @@ as_regression_frame.plm <- function(
   if (is.null(dat)) {
     return(NULL)
   }
+  # plm names the columns as data.frame() does: "my.exp" for `my exp`.
+  names(dat) <- make.names(names(dat), unique = TRUE)
   nm <- names(.plm_index(fit, group = TRUE))
   period <- if (!anyNA(.plm_row_positions(fit, dat) %||% NA)) nm[2L]
   keys <- intersect(c(nm[-(1:2)], nm[1L], period), names(dat))
