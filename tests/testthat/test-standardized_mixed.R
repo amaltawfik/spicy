@@ -342,3 +342,231 @@ test_that("M1: beta rows inherit the B rows' Satterthwaite reference (lmerTest)"
     tolerance = 1e-10
   )
 })
+
+
+# ---- Models that hold values in the units of their data -------------------
+#
+# A parameter held by `map`, a prior, a covariance given to equalto() and the
+# `sigma` of lmeControl() are in the units of the data. The same call on
+# z-scored data would hold them in other units, those of another model. The
+# oracle is the fit on z-scored data with the held values converted.
+
+held_std_data <- function() {
+  set.seed(21)
+  d <- data.frame(
+    x = rnorm(160, 50, 5),
+    z = rnorm(160, 0, 0.2),
+    k = factor(rep(c("a", "b"), 80)),
+    g = factor(rep(1:16, each = 10))
+  )
+  d$y <- 10 +
+    0.3 * d$x +
+    2 * d$z +
+    (d$k == "b") +
+    rnorm(16, 0, 2)[d$g] +
+    rnorm(160, 0, 3)
+  d$count <- rpois(
+    160,
+    exp(0.02 * d$x + 0.5 * d$z + rnorm(16, 0, 0.3)[d$g])
+  )
+  d
+}
+
+z_scored <- function(d) {
+  for (v in c("x", "z", "y")) {
+    d[[v]] <- as.numeric(scale(d[[v]]))
+  }
+  d
+}
+
+# The standardized coefficients of `fit` against `b` and `se`.
+expect_std_coefs <- function(fit, b, se) {
+  out <- withCallingHandlers(
+    table_regression(
+      fit,
+      standardized = "refit",
+      show_columns = c("b", "beta"),
+      output = "long"
+    ),
+    # The caveat on a standardized interaction, tested elsewhere.
+    spicy_caveat = function(w) {
+      if (grepl("non-additive terms", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+  out <- out[out$estimate_type == "beta", ]
+  expect_identical(out$term, names(b))
+  expect_equal(out$estimate, unname(b), tolerance = 1e-3)
+  expect_equal(out$std.error, unname(se), tolerance = 1e-3)
+}
+
+expect_glmmTMB_twin <- function(fit, twin) {
+  expect_std_coefs(
+    fit,
+    glmmTMB::fixef(twin)$cond,
+    sqrt(diag(vcov(twin)$cond))
+  )
+}
+
+test_that("glmmTMB: standardized coefficients beside a held value", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  d <- held_std_data()
+  s <- z_scored(d)
+  # The coefficient of `z` held at 2.
+  held_coef <- function(d, value) {
+    glmmTMB::glmmTMB(
+      y ~ x * k + z + (1 | g),
+      d,
+      map = list(beta = factor(c(1, 2, 3, NA, 4))),
+      start = list(beta = c(0, 0, 0, value, 0))
+    )
+  }
+  expect_glmmTMB_twin(held_coef(d, 2), held_coef(s, 2 * sd(d$z) / sd(d$y)))
+
+  # The SD of `g` held at 2.
+  held_sd <- function(d, value) {
+    glmmTMB::glmmTMB(
+      y ~ x * k + (1 | g),
+      d,
+      map = list(theta = factor(NA)),
+      start = list(theta = log(value))
+    )
+  }
+  expect_glmmTMB_twin(held_sd(d, 2), held_sd(s, 2 / sd(d$y)))
+
+  # A prior on the coefficient of `x`.
+  with_prior <- function(d, value) {
+    glmmTMB::glmmTMB(
+      y ~ x + k + (1 | g),
+      d,
+      priors = data.frame(
+        prior = sprintf("normal(0, %s)", value),
+        class = "fixef",
+        coef = "x"
+      )
+    )
+  }
+  expect_glmmTMB_twin(
+    with_prior(d, 0.05),
+    with_prior(s, 0.05 * sd(d$x) / sd(d$y))
+  )
+
+  # Every coefficient free in `map`: the model without it.
+  expect_glmmTMB_twin(
+    glmmTMB::glmmTMB(
+      y ~ x * k + z + (1 | g),
+      d,
+      map = list(beta = factor(1:5))
+    ),
+    glmmTMB::glmmTMB(y ~ x * k + z + (1 | g), s)
+  )
+})
+
+test_that("glmmTMB: standardized coefficients under known variances", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB", "1.1.14")
+  d <- held_std_data()[1:40, ]
+  d$obs <- factor(1:40)
+  d$one <- factor(1)
+  known <- function(d, value) {
+    V <- diag(value, 40)
+    dimnames(V) <- list(levels(d$obs), levels(d$obs))
+    glmmTMB::glmmTMB(
+      y ~ x + z + (1 | g) + equalto(0 + obs | one, V),
+      d,
+      dispformula = ~0
+    )
+  }
+  expect_glmmTMB_twin(known(d, 9), known(z_scored(d), 9 / var(d$y)))
+})
+
+test_that("glmmTMB: a held coefficient of a count model is per SD", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  d <- held_std_data()
+  held <- function(d, value) {
+    glmmTMB::glmmTMB(
+      count ~ x + z + (1 | g),
+      d,
+      family = poisson(),
+      map = list(beta = factor(c(1, NA, 2))),
+      start = list(beta = c(0, value, 0))
+    )
+  }
+  expect_glmmTMB_twin(held(d, 0.02), held(z_scored(d), 0.02 * sd(d$x)))
+})
+
+test_that("glmmTMB: cluster-robust standardized coefficients, a held SD", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  fit <- glmmTMB::glmmTMB(
+    y ~ x + k + (1 | g),
+    held_std_data(),
+    map = list(theta = factor(NA)),
+    start = list(theta = log(2))
+  )
+  z <- function(...) {
+    out <- table_regression(
+      fit,
+      standardized = "refit",
+      show_columns = c("b", "beta"),
+      output = "long",
+      ...
+    )
+    z <- out$estimate / out$std.error
+    lapply(c("B", "beta"), function(type) {
+      z[out$estimate_type == type & out$term %in% c("x", "kb")]
+    })
+  }
+  robust <- z(vcov = "CR0", cluster = "g")
+  expect_length(robust[[1L]], 2L)
+  expect_equal(robust[[2L]], robust[[1L]], tolerance = 1e-10)
+  expect_gt(max(abs(robust[[2L]] / z()[[2L]] - 1)), 0.01)
+})
+
+test_that("lme: standardized coefficients under a known sigma", {
+  skip_on_cran()
+  skip_if_not_installed("nlme")
+  d <- held_std_data()
+  known <- function(d, value) {
+    nlme::lme(
+      y ~ x * k + z,
+      d,
+      random = ~ 1 | g,
+      control = nlme::lmeControl(sigma = value)
+    )
+  }
+  twin <- known(z_scored(d), 1 / sd(d$y))
+  expect_std_coefs(known(d, 1), nlme::fixef(twin), sqrt(diag(vcov(twin))))
+})
+
+test_that("a held value and a model that centring changes: no standardization", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  d <- held_std_data()
+  std <- function(formula) {
+    fit <- glmmTMB::glmmTMB(
+      formula,
+      d,
+      map = list(theta = factor(NA)),
+      start = list(theta = log(2))
+    )
+    table_regression(
+      fit,
+      standardized = "refit",
+      show_columns = c("b", "beta"),
+      output = "long"
+    )
+  }
+  expect_warning(
+    out <- std(y ~ 0 + x + (1 | g)),
+    "centring its variables makes it another model",
+    class = "spicy_fallback"
+  )
+  expect_identical(out$term[out$estimate_type == "B"], "x")
+  expect_false("beta" %in% out$estimate_type)
+  # A transformation in the formula is declined as without a held value.
+  expect_warning(std(y ~ log(x) + (1 | g)), "log", class = "spicy_fallback")
+})

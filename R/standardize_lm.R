@@ -876,6 +876,7 @@ extract_beta_rows <- function(
     error = function(e) NA_character_
   )[1L]
   y_sd <- 1 # divides the offset when the response is z-scored
+  y_mean <- 0
   # The offset of lme4 and glmmTMB fits (`offset =` argument and
   # `offset()` terms of the formula), by value and out of the z-scoring
   # loop (.refit_offset_by_value()). lme has no offset.
@@ -935,6 +936,7 @@ extract_beta_rows <- function(
       sd_done[[nm]] <- sd_x
       if (identical(nm, response_var)) {
         y_sd <- sd_x
+        y_mean <- mean(raw_data[[nm]] - data[[nm]] * sd_x)
       }
     }
   }
@@ -951,6 +953,30 @@ extract_beta_rows <- function(
     if (is.null(vars) || !all(vapply(vars, is.symbol, logical(1)))) {
       return(.refit_declined("inline"))
     }
+  }
+
+  # On z-scored data the values that a model holds would be in other units,
+  # those of another model: its own coefficients are re-expressed.
+  if (.holds_data_units(fit)) {
+    std <- .std_own_coefs(
+      fit,
+      if (inherits(fit, "lme")) {
+        stats::formula(fit)
+      } else {
+        .re_nobars(off$formula)
+      },
+      raw_data,
+      data,
+      c(y_mean, y_sd),
+      .mixed_fixed_vcov(fit, vcov_type, cluster)
+    )
+    if (is.null(std)) {
+      return(NULL)
+    }
+    return(list(
+      coefs_beta = .mixed_beta_rows(fit, std$b, std$V, ci_level),
+      standardized_outcome = scale_y
+    ))
   }
 
   # The arguments of an lme by value, the covariates of its variance and
@@ -1077,32 +1103,28 @@ extract_beta_rows <- function(
     return(NULL) # nocov (fixef extraction never errors/empties on a converged refit)
   }
 
-  V <- tryCatch(
-    {
-      v <- .fit_vcov(fit_std)
-      if (inherits(fit_std, "glmmTMB")) {
-        v_cond <- tryCatch(v$cond, error = function(e) NULL)
-        # nocov start (secondary fallback; `v$cond` succeeds for real glmmTMB vcov)
-        if (is.null(v_cond)) {
-          v_cond <- tryCatch(v[["cond"]], error = function(e) NULL)
-        }
-        # nocov end
-        if (!is.null(v_cond)) v <- v_cond
-      }
-      as.matrix(v)
-    },
-    error = function(e) NULL
+  V <- .mixed_fixed_vcov(fit_std, vcov_type, cluster)
+  list(
+    coefs_beta = .mixed_beta_rows(fit, bhat, V, ci_level),
+    standardized_outcome = scale_y
   )
-  if (!.is_model_vcov(vcov_type)) {
-    # The estimator of the coefficient rows, on the refit. glmmTMB's
-    # sandwich covers every fixed parameter: keep the conditional block.
-    vc <- compute_model_vcov(fit_std, type = vcov_type, cluster = cluster)
-    V <- as.matrix(vc)[names(bhat), names(bhat), drop = FALSE]
-  }
-  if (is.null(V) || nrow(V) != length(bhat)) {
-    return(NULL) # nocov (vcov is square + conformable on a converged refit)
-  }
+}
 
+# The covariance of the coefficients of a mixed model under the estimator of
+# its coefficient rows. The matrix of a glmmTMB fit covers every parameter,
+# those of the mean first.
+.mixed_fixed_vcov <- function(fit, vcov_type, cluster) {
+  if (.is_model_vcov(vcov_type)) {
+    .fit_vcov(fit)
+  } else {
+    compute_model_vcov(fit, type = vcov_type, cluster = cluster)
+  }
+}
+
+# The "beta" rows of a mixed model `fit`: its standardized coefficients
+# `bhat`, of covariance `V`, tested by z.
+.mixed_beta_rows <- function(fit, bhat, V, ci_level) {
+  V <- as.matrix(V)[names(bhat), names(bhat), drop = FALSE]
   se <- sqrt(diag(V))
   z_crit <- stats::qnorm(0.5 + ci_level / 2)
   factor_meta <- tryCatch(detect_factor_term_meta(fit), error = function(e) {
@@ -1137,15 +1159,103 @@ extract_beta_rows <- function(
       stringsAsFactors = FALSE
     )
   })
-  list(coefs_beta = do.call(rbind, rows), standardized_outcome = scale_y)
+  do.call(rbind, rows)
 }
 
+
+# Does a mixed model hold values in the units of its data: parameters that
+# `map` holds or makes equal, priors, a covariance given to `equalto()`, the
+# `sigma` of lmeControl()?
+.holds_data_units <- function(fit) {
+  if (inherits(fit, "glmmTMB")) {
+    info <- fit$modelInfo
+    blocks <- lapply(unlist(info$reStruc, recursive = FALSE), function(s) {
+      names(s$blockCode)
+    })
+    return(
+      length(info$map) > 0L ||
+        !is.null(info$priors) ||
+        "equalto" %in% unlist(blocks)
+    )
+  }
+  inherits(fit, "lme") && isTRUE(attr(fit$modelStruct, "fixedSigma"))
+}
+
+# The coefficients of a glmmTMB or lme fit, of covariance `V`, on the design
+# of its standardized variables: those of the refit when the model holds no
+# value. `fixed` is the formula of the mean without its random terms and
+# offsets, `raw_data` holds its variables in the units of the fit and `data`
+# in standardized units, `y` is the mean and the SD of the response (0 and 1
+# when it keeps its units). Returns list(b, V), or NULL with its reason
+# signalled (.refit_declined()).
+.std_own_coefs <- function(fit, fixed, raw_data, data, y, V) {
+  if (inherits(fit, "lme")) {
+    b <- nlme::fixef(fit)
+    coded <- fit$contrasts
+  } else {
+    b <- glmmTMB::fixef(fit)$cond
+    coded <- attr(glmmTMB::getME(fit, "X"), "contrasts")
+  }
+  coded <- coded[names(coded) %in% all.vars(fixed)]
+  on <- names(b)[!is.na(b)]
+  design <- function(data) {
+    attr(data, "terms") <- NULL
+    X <- stats::model.matrix(
+      strip_formula_env(fixed),
+      data,
+      contrasts.arg = coded
+    )
+    X[, on, drop = FALSE]
+  }
+  stopped <- NULL
+  X <- tryCatch(list(design(raw_data), design(data)), error = function(e) {
+    stopped <<- conditionMessage(e)
+    NULL
+  })
+  if (is.null(X)) {
+    reason <- if (.mixed_formula_has_call(fit)) "inline" else "engine"
+    return(.refit_declined(reason, stopped))
+  }
+  A <- .on_std_design(X[[1L]], X[[2L]])
+  if (is.null(A)) {
+    return(.refit_declined("units"))
+  }
+
+  b[on] <- drop(A %*% c(b[on], -y[1L])) / y[2L]
+  # A coefficient that `map` holds is known: it adds no variance.
+  A <- A[, seq_along(on), drop = FALSE]
+  V <- as.matrix(V)[names(b), names(b), drop = FALSE]
+  known <- V[on, on, drop = FALSE]
+  known[is.na(known)] <- 0
+  V[on, on] <- A %*% known %*% t(A) / y[2L]^2
+  diag(V)[diag(V) == 0] <- NA
+  list(b = b, V = V)
+}
+
+# The columns of the design `X` of a model, and a constant, as combinations of
+# those of the design of its standardized variables, `X_std`: one column for
+# each, the constant last. The coefficients `b` on `X` are then `A %*% b` on
+# `X_std`. NULL for a model that centring changes, without an intercept or
+# without the main effects of an interaction.
+.on_std_design <- function(X, X_std) {
+  X <- cbind(X, 1)
+  top <- apply(abs(X), 2L, max)
+  X <- sweep(X, 2L, top, "/")
+  A <- qr.coef(qr(X_std), X)
+  if (anyNA(A) || max(abs(X_std %*% A - X)) > 1e-8) {
+    return(NULL)
+  }
+  # What rounding leaves of a 0 would give a variance to a known coefficient.
+  A[abs(A) < 1e-12] <- 0
+  sweep(A, 2L, top, "*")
+}
 
 # Why the refit of a mixed model was not built: signalled before
 # .compute_beta_rows_for_mixed() returns NULL, as a condition no one has to
 # catch, so that the function keeps its NULL and the caller can say the
 # cause. `reason` is one of "data", "inline", "fitted", "object",
-# "structure", "engine"; `detail` is the argument or the error message.
+# "structure", "units", "engine"; `detail` is the argument or the error
+# message.
 .refit_declined <- function(reason, detail = NULL) {
   signalCondition(structure(
     class = c("spicy_refit_declined", "condition"),
@@ -1405,6 +1515,14 @@ extract_beta_rows <- function(
         ),
         detail[1L],
         detail[2L]
+      )
+    ),
+    units = c(
+      "i" = paste0(
+        "The model holds values in the units of its data (`map`, `priors`, ",
+        "`equalto()`, or `sigma` in `lmeControl()`). It has no intercept, or ",
+        "an interaction without its main effects: centring its variables ",
+        "makes it another model."
       )
     ),
     data = c("i" = "The data of the fit cannot be found."),
