@@ -1220,3 +1220,25 @@ test_that("a gam finds its data where the table is called", {
     fixed = TRUE
   )
 })
+
+test_that("a fixest fit whose fixed effects are iterated keeps its AME", {
+  skip_on_cran()
+  skip_if_no_adc()
+  skip_if_not_installed("fixest")
+  d <- adc_data(240)
+  d$visit <- factor(rep(1:3, each = 80))
+  d$t <- rep(1:30, each = 8)
+  d$iv <- d$x + withr::with_seed(1, stats::rnorm(240))
+  d$s <- as.numeric(d$visit) + d$iv
+  # Three sets of fixed effects, two with a varying slope: fixest solves them
+  # by iteration, and its predictions on the data of the fit are its fitted
+  # values to the precision of that iteration only.
+  fit <- fixest::feols(y ~ x * z | visit[iv] + id[s] + t, d, notes = FALSE)
+  expect_null(.ame_data_check(fit, d))
+  expect_false(.fixest_data_changed(fit))
+  expect_ame_kept(fit)
+  # A value that changed after the fit is still seen.
+  b <- adc_run(fit)$b
+  d$x[5L] <- d$x[5L] + 0.5
+  expect_ame_refused(adc_run(fit), b)
+})

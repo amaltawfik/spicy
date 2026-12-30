@@ -3091,7 +3091,7 @@ extract_ame_glm <- function(
   }
   if (
     isTRUE(
-      max(abs(p1 - p0), na.rm = TRUE) <= 1e-7 * (1 + max(abs(p0), na.rm = TRUE))
+      max(abs(p1 - p0), na.rm = TRUE) <= tol * (1 + max(abs(p0), na.rm = TRUE))
     )
   ) {
     return(NULL)
@@ -3147,6 +3147,11 @@ extract_ame_glm <- function(
 .ame_lean_check <- function(model, data) {
   if (nrow(data) != model$nobs) {
     return(.ame_rows_changed(nrow(data), model$nobs))
+  # predict() of fixest solves several sets of fixed effects, or their
+  # varying slopes, by iteration, down to 1e-6 between two rounds (fixest
+  # 0.14.2): its predictions on the data of the fit are its fitted values
+  # to that precision only.
+  tol <- if (inherits(model, "fixest") && .fixest_has_fe(model)) 1e-4 else 1e-7
   }
   if (!is.null(model$call$weights) || .fixest_is_iv_second_stage(model)) {
     return(NULL)
