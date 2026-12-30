@@ -1343,6 +1343,27 @@ test_that("the robust standard error holds beside a year", {
   expect_lt(max(abs(res[[2L]]$df / res[[1L]]$df - 1)), 1e-3)
 })
 
+test_that("a predictor without an AME leaves the others their robust one", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("sandwich")
+  skip_if_not_installed("clubSandwich")
+  # Beside an aliased coefficient, which has no column in the derivative.
+  d <- slope_data()
+  fit <- glm(yb ~ sqrt(x) + z, family = binomial, data = d)
+  twice <- glm(yb ~ sqrt(x) + z + I(2 * z), family = binomial, data = d)
+  for (type in c("CR0", "CR2")) {
+    want <- slope_row(slope_tab(fit, vcov = type, cluster = d$g), "z")
+    res <- slope_tab(twice, vcov = type, cluster = d$g)
+    expect_emptied(res, "sqrt(x)", "does not exist just beside 60", edge_note)
+    row <- slope_row(res, "z")
+    expect_gt(row$se, 0)
+    expect_equal(row$estimate, want$estimate, tolerance = 1e-6)
+    expect_equal(row$se, want$se, tolerance = 1e-3)
+    expect_equal(row$df, want$df, tolerance = 1e-2)
+  }
+})
+
 test_that("the axes move the coefficients of a glmmTMB fit", {
   skip_on_cran()
   skip_if_not_installed("marginaleffects")

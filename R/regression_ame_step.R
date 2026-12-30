@@ -847,7 +847,8 @@ get_predict.spicy_ame_axes <- function(model, newdata, type = NULL, ...) {
   list(
     rows = rows,
     jacobian = function() {
-      b <- names(marginaleffects::get_coef(model))
+      b <- marginaleffects::get_coef(model)
+      b <- names(b)[!is.na(b)]
       matrix(0, nrow(rows), length(b), dimnames = list(NULL, b))
     },
     draws = function() NULL
