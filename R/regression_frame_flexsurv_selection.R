@@ -1248,6 +1248,9 @@ as_regression_frame.selection <- function(
   }
   mat <- est_mat[idx, , drop = FALSE]
   nm <- rownames(mat)
+  # An infinite standard error is none (.unestimated_coefs()).
+  no_se <- is.infinite(mat[, "Std. Error"])
+  mat[no_se, c("Std. Error", "t value", "Pr(>|t|)")] <- NA_real_
   est <- unname(mat[, "Estimate"])
   se <- unname(mat[, "Std. Error"])
   stat <- unname(mat[, "t value"])

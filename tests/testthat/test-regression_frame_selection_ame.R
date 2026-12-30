@@ -527,6 +527,52 @@ test_that("each AME stands in the group of its equation", {
   expect_equal(as.numeric(row(both)), as.numeric(row(tab)))
 })
 
+test_that("a variance that is not finite leaves the estimates alone", {
+  skip_if_no_sa()
+  d <- sa_data()
+  # The information matrix is singular to the precision of the machine: the
+  # variance is infinite in the first equation, not a number in the second.
+  d$cents <- 1e5 * d$faminc
+  fs <- lfp ~ age + cents + educ
+  fo <- wage ~ exper + educ
+  two <- sampleSelection::heckit(fs, fo, d)
+  start <- sa_start(two)
+  d$cents <- 100 * d$cents
+  start[["cents"]] <- start[["cents"]] / 100
+  ml <- sampleSelection::selection(fs, fo, d, start = start)
+  cols <- c("b", "se", "p", "ame", "ame_se", "ame_p")
+  for (fit in list(two, ml)) {
+    V <- stats::vcov(fit)
+    expect_false(any(is.finite(diag(V))[1:4]))
+    got <- sa_said(sa_ame(fit))
+    expect_length(got$said, 1L)
+    expect_match(
+      got$said,
+      "Infinite variance of .*\\(outcome: wage\\); SE, CI and p are left empty."
+    )
+    a <- got$value
+    expect_true(all(is.na(a$std.error)))
+    rows <- d
+    if (identical(fit$method, "2step")) {
+      rows$cents <- d$cents / 100
+    }
+    b <- stats::coef(fit)[fit$param$index$betaS]
+    z <- drop(stats::model.matrix(fs[-2L], rows) %*% b)
+    expect_equal(
+      a$estimate[match(paste0("selection: ", c("age", "educ")), a$term)],
+      mean(stats::dnorm(z)) * unname(b)[c(2L, 4L)],
+      tolerance = 1e-6
+    )
+    expect_equal(
+      a$estimate[match(paste0("outcome: ", c("exper", "educ")), a$term)],
+      unname(stats::coef(fit)[fit$param$index$betaO][2:3]),
+      tolerance = 1e-6
+    )
+    text <- sa_said(sa_text(fit, show_columns = cols))$value
+    expect_no_match(text, "Inf\\b|1\\.000")
+  }
+})
+
 test_that("`ame_type` moves the predictors of the outcome equation", {
   skip_if_no_sa()
   sa_formulas()

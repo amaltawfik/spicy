@@ -1247,6 +1247,26 @@ test_that("a converged fit with a negative variance has one classed warning", {
   expect_false(.warn_negative_variance(frame, none, TRUE))
 })
 
+test_that("an infinite variance names its coefficients, and empties their cells", {
+  skip_on_cran()
+  fit <- lm(mpg ~ wt + hp, data = mtcars)
+  frame <- as_regression_frame(fit)
+  at <- which(frame$coefs$term == "hp")
+  frame$coefs$std_error[at] <- Inf
+  frame$coefs$p_value[at] <- 1
+  local_mocked_bindings(as_regression_frame = function(fit, ...) frame)
+  expect_warning(
+    out <- as_regression_frame_validated(fit, vcov = "HC3"),
+    "Infinite variance of `hp` (outcome: mpg); SE, CI and p are left empty.",
+    fixed = TRUE,
+    class = "spicy_undefined_stat"
+  )
+  cells <- c("std_error", "ci_lower", "ci_upper", "statistic", "p_value")
+  expect_true(all(is.na(out$coefs[at, cells])))
+  expect_false(anyNA(out$coefs[-at, cells]))
+  expect_equal(out$coefs$estimate, unname(coef(fit)))
+})
+
 test_that("a NaN warning that is no negative variance reaches the user", {
   skip_on_cran()
   fit <- lm(mpg ~ wt, data = mtcars)

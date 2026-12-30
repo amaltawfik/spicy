@@ -609,10 +609,9 @@ extract_ame_rows <- function(
     return(empty_coefs_long())
   }
   # vcov() of an lm is NA for an aliased coefficient, which gave NA to the
-  # SE of every AME.
-  if (anyNA(diag(vc))) {
-    vc <- vc[!is.na(diag(vc)), !is.na(diag(vc)), drop = FALSE]
-  }
+  # SE of every AME, and for all of them without a residual df: no SE.
+  known <- !is.na(diag(vc))
+  vc <- if (any(known)) vc[known, known, drop = FALSE] else FALSE
   newdata <- .ame_drop_empty_levels(fit, md) %||% held$data
   offset_in <- .ame_offset_in_data(fit, newdata %||% md)
   fit <- offset_in$fit %||% fit
@@ -1498,7 +1497,7 @@ extract_ame_marginaleffects <- function(
   if (is.null(ame_table)) {
     return(empty_coefs_long())
   }
-  ame_table <- .drop_offset_ame_rows(ame_table, fit)
+  ame_table <- .ame_with_inference(.drop_offset_ame_rows(ame_table, fit))
   if (nrow(ame_table) == 0L) {
     return(empty_coefs_long())
   }
@@ -1708,7 +1707,7 @@ extract_ame_glm <- function(
     )
   }
   keep <- !as.character(ame_table$term) %in% .offset_only_vars(fit)
-  ame_table <- .drop_offset_ame_rows(ame_table, fit)
+  ame_table <- .ame_with_inference(.drop_offset_ame_rows(ame_table, fit))
   if (nrow(ame_table) == 0L) {
     return(empty_coefs_long())
   }
@@ -2000,6 +1999,19 @@ extract_ame_glm <- function(
   }
   ame_table <- as.data.frame(ame_table)
   ame_table[!ame_table$term %in% off_only, , drop = FALSE]
+}
+
+# The AME table of marginaleffects with its columns of inference. It leaves
+# them out when the variance of the fit is not a number: the AME stand
+# without a standard error, as the coefficients do.
+.ame_with_inference <- function(ame_table) {
+  cols <- c("std.error", "statistic", "p.value", "conf.low", "conf.high")
+  out <- setdiff(cols, names(ame_table))
+  if (length(out) > 0L) {
+    ame_table <- as.data.frame(ame_table)
+    ame_table[out] <- NA_real_
+  }
+  ame_table
 }
 
 
@@ -4433,6 +4445,7 @@ extract_ame_glm <- function(
   ame_table <- .ame_drop_held(ame_table, frozen)
   ame_table <- .ame_guard_step(ame_table, step_fit, step_data, ame_type)
   ame_table <- .survreg_ame_empty_strata(ame_table, step_fit, step_data)
+  ame_table <- .ame_with_inference(ame_table)
 
   factor_meta <- tryCatch(detect_factor_term_meta(fit), error = function(e) {
     list()

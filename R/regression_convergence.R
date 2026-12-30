@@ -429,3 +429,38 @@
   )
   TRUE
 }
+
+# maxLik() gives an infinite variance to every coefficient of a fit whose
+# information matrix is singular to the precision of the machine, and the
+# parts computed from it are NaN (the second step of a heckit()). The cells
+# are emptied by .unestimated_coefs(), and one classed warning says why; TRUE
+# when given.
+.warn_infinite_variance <- function(frame) {
+  cf <- frame$coefs
+  if (!any(is.infinite(cf$std_error))) {
+    return(FALSE)
+  }
+  gone <- is.infinite(cf$std_error) | is.nan(cf$std_error)
+  b <- cf$estimate_type == "B" & !cf$is_ref & !is.na(cf$estimate)
+  spicy_warn(
+    c(
+      sprintf(
+        "Infinite variance of %s (outcome: %s); SE, CI and p are left empty.",
+        if (all(gone[b])) {
+          "every coefficient"
+        } else {
+          paste0("`", unique(cf$term[gone]), "`", collapse = ", ")
+        },
+        frame$info$dv
+      ),
+      "i" = paste0(
+        "The information matrix of the fit is singular: a predictor is a ",
+        "combination of the others, or the units of the predictors are too ",
+        "far apart. Drop the predictor, or rescale the largest ones, and ",
+        "refit."
+      )
+    ),
+    class = "spicy_undefined_stat"
+  )
+  TRUE
+}

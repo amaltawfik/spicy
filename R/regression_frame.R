@@ -438,6 +438,7 @@ as_regression_frame_validated <- function(
   frame <- .disclose_nonconvergence(frame, problems, fit)
   if (
     length(problems) == 0L &&
+      !.warn_infinite_variance(frame) &&
       !(.is_model_vcov(list(...)[["vcov"]] %||% "model") &&
         .warn_negative_variance(frame, fit, length(nan) > 0L))
   ) {
@@ -471,9 +472,16 @@ as_regression_frame_validated <- function(
 # row and column of an NA coefficient, which printed "SE 0.00" next to a
 # dashed estimate. Asked once here, for every class, and the model gets
 # the rank-deficiency note an lm gets. A mixed frame keeps its own flag,
-# which says that the random part is singular.
+# which says that the random part is singular. An infinite standard error,
+# that of a singular information matrix, printed "Inf" and p = 1.000: it
+# says nothing of the estimate, which stands alone
+# (.warn_infinite_variance()).
 .unestimated_coefs <- function(frame) {
   cf <- frame$coefs
+  no_se <- is.infinite(cf$std_error)
+  inference <- c("std_error", "ci_lower", "ci_upper", "statistic", "p_value")
+  cf[no_se, intersect(inference, names(cf))] <- NA_real_
+  frame$coefs <- cf
   gone <- is.na(cf$estimate) & !cf$is_ref
   if (!any(gone)) {
     return(frame)

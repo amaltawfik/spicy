@@ -357,6 +357,33 @@ test_that("a matrix column of the data raises no warning of data.table", {
   )
 })
 
+test_that("a fit without a residual df has its AME, without a standard error", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  d <- data.frame(y = c(1, 3), x = c(0.5, 2))
+  fits <- list(stats::lm(y ~ x, d), stats::glm(y ~ x, data = d))
+  for (fit in fits) {
+    expect_identical(stats::df.residual(fit), 0L)
+    said <- character()
+    out <- withCallingHandlers(
+      table_regression(
+        fit,
+        show_columns = c("b", "ame", "ame_se", "ame_ci", "ame_p"),
+        output = "long"
+      ),
+      warning = function(w) {
+        said <<- c(said, conditionMessage(w))
+        invokeRestart("muffleWarning")
+      }
+    )
+    expect_no_match(c("", said), "AME")
+    ame <- out[out$estimate_type == "ame", ]
+    expect_identical(ame$term, "x")
+    expect_equal(ame$estimate, stats::coef(fit)[["x"]], tolerance = 1e-8)
+    expect_true(all(is.na(ame[c("std.error", "conf.low", "p.value")])))
+  }
+})
+
 test_that("a glmmTMB cbind() binomial AME is weighted by the trials", {
   skip_if_not_installed("marginaleffects")
   skip_if_not_installed("glmmTMB")
