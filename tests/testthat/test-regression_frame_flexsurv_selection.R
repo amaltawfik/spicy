@@ -299,6 +299,13 @@ test_that("a two-step selection fit with instruments is refused", {
   )
   expect_match(conditionMessage(err), "they are too small", fixed = TRUE)
   expect_match(conditionMessage(err), "bootstrap of both steps", fixed = TRUE)
+  # selection() passes them on.
+  expect_error(
+    table_regression(
+      sampleSelection::selection(fs, fo, d, method = "2step", inst = z)
+    ),
+    class = "spicy_unsupported"
+  )
   # In a list of models, and with the AME columns.
   expect_error(
     table_regression(
