@@ -245,7 +245,7 @@ test_that("a step computed on the data empties its own cells alone", {
   for (fit in fits[[1]]) {
     expect_warning(
       got <- rt_ame(fit, ame_type = "unit"),
-      "takes some rows out of the range",
+      "does not exist one unit above",
       class = "spicy_undefined_stat"
     )
     expect_equal(got$term, "sexm")

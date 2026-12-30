@@ -617,6 +617,75 @@ test_that("a term that orders the levels itself is not evaluated again", {
   }
 })
 
+# `k:x`, `s(x, by = k)` or the part for the zeros reads the number that
+# `factor(k)` holds: the AME of `k` is that of its levels, moved in both.
+test_that("a number read by factor(k) and by another term has the levels", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  skip_if_not_installed("clubSandwich")
+  skip_if_not_installed("mgcv")
+  skip_if_not_installed("nlme")
+  skip_if_not_installed("pscl")
+  d <- releveled_data()
+  d$k <- as.integer(d$g)
+  # The mean change of the predictions of all the rows with `k` at 2 and at
+  # 3, from those with `k` at 1.
+  by_hand <- function(fit, ...) {
+    all <- do.call(rbind, lapply(1:3, function(l) transform(d, k = l)))
+    m <- colMeans(matrix(stats::predict(fit, all, ...), nrow(d)))
+    m[2:3] - m[1L]
+  }
+  expect_levels <- function(fit, hand, ...) {
+    expect_no_warning(
+      rows <- table_regression(
+        fit,
+        show_columns = with_ame,
+        ...,
+        output = "long"
+      )
+    )
+    rows <- rows[rows$estimate_type == "ame", ]
+    at <- match(paste0("factor(k)", 2:3), rows$term)
+    expect_equal(rows$estimate[at], hand, tolerance = 1e-5)
+    expect_false(anyNA(rows$p.value[at]))
+  }
+  fit <- stats::lm(y ~ factor(k) + k:x, d)
+  expect_levels(fit, by_hand(fit))
+  expect_levels(fit, by_hand(fit), vcov = "CR2", cluster = d$id)
+  fit <- stats::glm(z ~ factor(k) + k:x, stats::binomial(), d)
+  expect_levels(fit, by_hand(fit, type = "response"))
+  fit <- mgcv::gam(y ~ factor(k) + s(x, by = k), data = d)
+  expect_levels(fit, by_hand(fit))
+  fit <- nlme::gls(y ~ factor(k) + k:x, d)
+  expect_levels(fit, by_hand(fit))
+  fit <- suppressWarnings(pscl::zeroinfl(count ~ factor(k) + x | k, d))
+  expect_levels(fit, by_hand(fit))
+  # A 0/1 number with a coefficient of its own keeps its row.
+  d$on <- as.integer(d$k > 1)
+  expect_own_row <- function(fit, ...) {
+    rows <- table_regression(
+      fit,
+      show_columns = with_ame,
+      ...,
+      output = "long"
+    )
+    rows <- rows[rows$estimate_type == "ame", ]
+    at <- function(value) {
+      mean(stats::predict(fit, transform(d, on = value), type = "response"))
+    }
+    expect_setequal(rows$term, c("on", "x"))
+    expect_equal(
+      rows$estimate[rows$term == "on"],
+      at(1) - at(0),
+      tolerance = 1e-5
+    )
+  }
+  fit <- stats::lm(y ~ on + factor(on):x, d)
+  expect_own_row(fit)
+  expect_own_row(fit, vcov = "CR2", cluster = d$id)
+  expect_own_row(stats::glm(z ~ on + factor(on):x, stats::binomial(), d))
+})
+
 test_that("a polr with an offset has the AME of a factor of the formula", {
   skip_unless("MASS")
   call <- quote(MASS::polr(

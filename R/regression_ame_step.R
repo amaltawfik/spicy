@@ -49,26 +49,27 @@
   }
   fn %in%
     .AME_REGULAR_CALLS &&
-    all(vapply(as.list(e)[-1L], .ame_regular_in, logical(1), v = v))
+    all(vapply(.call_args(e), .ame_regular_in, logical(1), v = v))
 }
 
 # The numbers among `vars` whose slope may need another step: neither a 0/1
 # variable nor one a term holds as classes, both compared by level, and read
-# through another call than those above.
+# through another call than those above. `strata()` has no coefficient, and
+# compares no level: a number another term reads is moved out of its stratum.
 .ame_step_vars <- function(fit, vars, data) {
   by_class <- c(
-    "factor as.factor ordered as.ordered as.character C strata cluster",
+    "factor as.factor ordered as.ordered as.character C cluster",
     "interaction i mo"
   )
   by_class <- unlist(strsplit(by_class, " ", fixed = TRUE))
   classes <- function(e) {
-    if (!is.call(e)) {
+    if (!is.call(e) || .call_is(e, "strata")) {
       return(NULL)
     }
-    if (sub("^.*::", "", deparse1(e[[1L]])) %in% by_class) {
+    if (.call_name(e) %in% by_class) {
       return(all.vars(e))
     }
-    unlist(lapply(as.list(e)[-1L], classes))
+    unlist(lapply(.call_args(e), classes))
   }
   numbers <- Filter(
     function(v) {
@@ -419,8 +420,10 @@
 # of its value, and the rounding of a slope over a small step, divided by
 # that, gave standard errors off by 1e-3 (polr). The steps of numDeriv are
 # absolute for a coefficient near 1e-6, that of a predictor in large units.
-# `V`, the variance of the AME; a coefficient without a variance takes a
-# step of its own size.
+# A coefficient the data say nothing of (the log of a variance of 0) has a
+# standard error in the thousands: its step stays within 0.01 of its size, or
+# of 1. `V`, the variance of the AME; a coefficient without a variance takes
+# a step of its own size.
 .ame_reduced_numderiv <- function(b, V) {
   list(
     "richardson",
@@ -440,7 +443,8 @@
     se <- rep(NA_real_, length(b))
   }
   own <- 1e-4 * pmax(abs(b), 1e-4, na.rm = TRUE)
-  unname(ifelse(is.finite(se) & se > 0, 1e-2 * se, own))
+  near <- 1e-2 * pmin(se, pmax(abs(b), 1))
+  unname(ifelse(is.finite(se) & se > 0, near, own))
 }
 
 # ---- An AME table made of several ------------------------------------------
@@ -556,13 +560,21 @@
 
 # The predictors held whose rows are among those of `vars`, but for those of
 # `jump`: each named in a warning, its reason recorded for the note of the
-# table (`.ame_state$undefined`).
-.ame_refused_steps <- function(vars, jump, ame_type) {
+# table (`.ame_state$undefined`). The attribute `drop`: those of them that
+# `cut()` and the like alone hold, which have no row of their own.
+.ame_refused_steps <- function(fit, vars, jump, ame_type) {
   refused <- .ame_state$refused
   .ame_state$refused <- NULL
   refused <- refused[setdiff(intersect(names(refused), vars), jump)]
+  held <- if (length(refused) > 0L) .ame_held(fit)
+  # A number of `strata()`, but for the thresholds of `strata(x > 3)`.
+  in_strata <- function(e, v) .call_is(e, "strata") && !.ame_step_in(e, v)
   for (v in names(refused)) {
-    .warn_ame_no_step(v, refused[[v]], ame_type)
+    if (any(vapply(held, in_strata, NA, v = v))) {
+      refused[[v]]$reason <- "stratum"
+    }
+    cut <- any(vapply(held, .ame_cut_holds, NA, v = v))
+    .warn_ame_no_step(v, refused[[v]], ame_type, cut)
   }
   if (!is.null(.ame_state$undefined)) {
     .ame_state$undefined <- unique(c(
@@ -570,10 +582,22 @@
       vapply(refused, `[[`, character(1), "reason", USE.NAMES = FALSE)
     ))
   }
-  names(refused)
+  in_classes <- function(v) {
+    length(held) > 0L && all(vapply(held, .ame_step_in, NA, v = v))
+  }
+  lost <- as.character(names(refused))
+  structure(lost, drop = Filter(in_classes, lost))
 }
 
-.warn_ame_no_step <- function(v, found, ame_type) {
+# Does a `cut()` of the expression `e` hold the variable `v`?
+.ame_cut_holds <- function(e, v) {
+  is.call(e) &&
+    v %in% all.vars(e) &&
+    (.call_name(e) == "cut" ||
+      any(vapply(.call_args(e), .ame_cut_holds, NA, v = v)))
+}
+
+.warn_ame_no_step <- function(v, found, ame_type, cut = FALSE) {
   why <- switch(
     found$reason,
     domain = sprintf(
@@ -596,6 +620,10 @@
     unsettled = paste0(
       "its average slope does not settle as the step of the numerical ",
       "derivative decreases."
+    ),
+    stratum = paste0(
+      "a number in `strata()` has no stratum, hence no median, away from ",
+      "the values observed."
     )
   )
   spicy_warn(
@@ -605,6 +633,18 @@
         paste0(
           "Use `ame_type = \"unit\"` for the average effect of a one-unit ",
           "increase, which is defined."
+        )
+      },
+      "i" = if (cut && found$reason == "gap") {
+        paste0(
+          "Leave the last class of `cut()` open (a last break of `Inf`), or ",
+          "cut the predictor into classes before fitting the model."
+        )
+      },
+      "i" = if (found$reason == "stratum") {
+        sprintf(
+          "Write it as `factor(%s)` in the formula, and refit the model.",
+          v
         )
       },
       "i" = "The AME cells are left empty."

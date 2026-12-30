@@ -669,7 +669,7 @@ as_regression_frame.survreg <- function(
   if (named && length(e) == 2L) {
     return(e[[2L]])
   }
-  for (a in as.list(e)[-1L]) {
+  for (a in .call_args(e)) {
     if (!is.null(r <- .cluster_term_expr(a))) return(r)
   }
   NULL
@@ -864,11 +864,14 @@ as_regression_frame.survreg <- function(
 
 # The variance of the parameters of `fit` (.survreg_ame_fit()), scale
 # included, under their names: `V`, a robust matrix, which sandwich returns
-# without names. NULL without `V`: the variance is then that of the fit.
+# without names, or that of the fit. insight leaves the scale out of the one
+# of a tobit.
 .survreg_ame_vcov <- function(fit, V) {
-  if (!is.null(V)) {
-    dimnames(V) <- dimnames(stats::vcov(fit))
+  own <- stats::vcov(fit)
+  if (is.null(V)) {
+    return(own)
   }
+  dimnames(V) <- dimnames(own)
   V
 }
 
@@ -884,56 +887,97 @@ as_regression_frame.survreg <- function(
   }
 }
 
-# The AME table with the rows of the numbers strata() holds emptied, and a
-# warning: `strata(sex)` with sex 1 or 2 has no stratum, hence no scale and no
-# median, around the values observed, and the median has no slope there.
-# marginaleffects takes such a variable for a categorical one and gives the
-# contrasts of its values, which the row of a number does not say. A 0/1
-# number keeps its contrast, as in every AME; one inside a call,
-# `strata(age > 60)`, is the case of .ame_step_check().
-.survreg_ame_no_stratum <- function(ame_table, fit, data) {
-  if (!inherits(fit, .SURVREG_AME_CLASS)) {
+# The AME table of a stratified survreg fit with the contrasts emptied that
+# take some observations to a combination of `strata(sexf, ecog)` absent from
+# the data: it has no scale, hence no median, and marginaleffects leaves these
+# observations out of the average without a word. A number of strata() is the
+# case of .ame_step_for().
+.survreg_ame_empty_strata <- function(ame_table, fit, data) {
+  vars <- .survreg_ame_variables(fit)
+  if (is.null(vars)) {
     return(ame_table)
   }
   calls <- as.list(attr(fit$terms, "variables"))[-1L]
-  classes <- attr(fit$terms, "dataClasses")
-  held <- lapply(calls[attr(fit$terms, "specials")$strata], function(e) {
-    Filter(is.name, as.list(e)[-1L])
-  })
-  # A term reads the variable as a number, not as `factor(sex)`.
-  read_as_number <- function(v) {
-    on <- vapply(calls, function(e) v %in% all.vars(e), NA)
-    any(startsWith(classes[vapply(calls[on], deparse1, "")], "n"), na.rm = TRUE)
+  calls <- calls[attr(fit$terms, "specials")$strata]
+  stratum <- function(d) {
+    cells <- lapply(calls, function(e) {
+      e[[1L]] <- quote(survival::strata)
+      as.character(eval(e, d, environment(fit$terms)))
+    })
+    do.call(paste, c(cells, sep = "\r"))
   }
-  held <- Filter(
-    function(v) read_as_number(v) && !all(data[[v]] %in% 0:1),
-    vapply(unlist(held), as.character, "")
-  )
-  lost <- intersect(held, ame_table$term)
-  if (length(lost) == 0L) {
-    return(ame_table)
+  seen <- stratum(data)
+  for (v in intersect(vars, unlist(lapply(calls, all.vars)))) {
+    x <- as.character(data[[v]])
+    # The observations without a stratum, by level of `v`.
+    out <- vapply(
+      stats::setNames(nm = unique(x)),
+      function(l) {
+        data[[v]] <- data[[v]][rep(match(l, x), length(x))]
+        !stratum(data) %in% seen
+      },
+      logical(length(x))
+    )
+    pair <- expand.grid(
+      hi = unique(x),
+      lo = unique(x),
+      stringsAsFactors = FALSE
+    )
+    pair$row <- match(
+      paste(v, pair$hi, "-", pair$lo),
+      paste(ame_table$term, ame_table$contrast)
+    )
+    pair <- pair[!is.na(pair$row), ]
+    k <- colSums(out[, pair$hi, drop = FALSE] | out[, pair$lo, drop = FALSE])
+    if (!any(k > 0)) {
+      next
+    }
+    lost <- pair[k > 0, ]
+    .warn_ame_empty_strata(
+      v,
+      if (nrow(lost) < nrow(pair)) lost$hi,
+      max(k),
+      length(x)
+    )
+    if (!is.null(.ame_state$undefined)) {
+      .ame_state$undefined <- union(.ame_state$undefined, "stratum")
+    }
+    ame_table <- .ame_empty(as.data.frame(ame_table), lost$row)
   }
+  ame_table
+}
+
+# `levels`: those of the predictor `v` without an AME, when the others have
+# one. `k` of the `n` observations have no stratum at one of them.
+.warn_ame_empty_strata <- function(v, levels, k, n) {
   spicy_warn(
     c(
       sprintf(
         paste0(
-          "No AME for %s: a number in `strata()` has no stratum around the ",
-          "values observed, where the slope dY/dX is not defined."
+          "No AME for `%s`%s: moved to one of the levels compared, %d of the ",
+          "%d observations are in a stratum absent from the data, where the ",
+          "median is not defined."
         ),
-        paste0("`", lost, "`", collapse = ", ")
+        v,
+        if (length(levels) > 0L) {
+          sprintf(" (%s)", paste(levels, collapse = ", "))
+        } else {
+          ""
+        },
+        k,
+        n
       ),
       "i" = sprintf(
-        "Write it as `factor(%s)` in the formula, and refit the model.",
-        lost[1L]
+        paste0(
+          "Take `%s` out of `strata()`, or merge classes of the other ",
+          "variables there, and refit the model."
+        ),
+        v
       ),
       "i" = "The AME cells are left empty."
     ),
     class = "spicy_undefined_stat"
   )
-  hit <- ame_table$term %in% lost
-  ame_table <- ame_table[!(hit & duplicated(ame_table$term)), , drop = FALSE]
-  ame_table$contrast[ame_table$term %in% lost] <- "dY/dX"
-  .ame_blank_step(ame_table, lost)
 }
 
 #' @exportS3Method marginaleffects::get_coef

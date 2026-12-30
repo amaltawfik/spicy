@@ -80,8 +80,7 @@
     if (!is.call(e)) {
       all.vars(e)
     } else if (.call_name(e) != "offset") {
-      args <- as.list(e)[-1L]
-      unlist(lapply(args[nzchar(as.character(args))], read))
+      unlist(lapply(.call_args(e), read))
     }
   }
   if (any(all.vars(e) %in% parameters)) {
@@ -95,9 +94,7 @@
   if (!is.call(e)) {
     return(character(0))
   }
-  args <- as.list(e)[-1L]
-  # Without the empty argument of `B[state, ]`.
-  args <- args[nzchar(as.character(args))]
+  args <- .call_args(e)
   inside <- if (.call_name(e) %in% calls) {
     read <- if (.call_name(e) %in% c("[", "[[")) args[-1L] else args
     unlist(lapply(read, all.vars))
@@ -283,13 +280,13 @@
   if (is.null(tab)) {
     return(NULL)
   }
-  # A variable whose prediction jumps has no slope (.ame_step_check()), which
-  # reads the calls of the terms: here one, the formula. Its row stays.
+  # A variable whose AME is not defined (.ame_undefined(), which reads the
+  # calls of the terms: here one, the formula) keeps its row, empty.
   model$terms <- stats::terms(
     eval(call("~", call("I", stats::formula(fit)[[3L]])))
   )
-  step <- .ame_step_check(model, data, ame_type, vars)
-  .ame_blank_step(as.data.frame(tab), structure(step, drop = NULL))
+  lost <- .ame_undefined(model, data, ame_type, vars)
+  .ame_blank_step(as.data.frame(tab), structure(lost, drop = NULL))
 }
 
 # The rows of the AME `tab` of one variable, a number (`levels` NULL) or a

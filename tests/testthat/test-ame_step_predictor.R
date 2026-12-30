@@ -217,12 +217,16 @@ test_that("an increase out of the classes of cut() has no AME, and says so", {
       with_type <- function(fit) {
         do.call(tab, c(list(fit, ame_type = type), args))
       }
-      expect_warning(
+      said <- expect_warning(
         got <- with_type(fit),
-        "No AME for `x`: the increase takes some rows out of the range",
-        fixed = TRUE,
         class = "spicy_undefined_stat"
       )
+      expect_match(
+        conditionMessage(said),
+        "No AME for `x`: the prediction of the model does not exist one",
+        fixed = TRUE
+      )
+      expect_match(conditionMessage(said), "a last break of `Inf`")
       expect_equal(got$term, "z")
       expect_false(anyNA(got$estimate))
       expect_no_warning(got <- with_type(open))

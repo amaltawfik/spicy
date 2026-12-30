@@ -149,9 +149,7 @@
         d <- lapply(moves[[k]][c("lo", "hi")], function(to) {
           moved <- data
           moved[[v]][m$here] <- to
-          # A value outside the domain of a term (`sqrt(x)` below 0) gives
-          # NaN, and .mlogit_guard_domain() takes the effect out.
-          suppressWarnings(m$design(moved))
+          m$design(moved)
         })
         e <- .mlogit_mean_effect(m, X, d$lo, d$hi, own)
         J <- e$jacobian / moves[[k]]$by
@@ -168,48 +166,9 @@
       })
     )
   }
+  .ame_state$refused <- NULL
   out <- do.call(rbind, lapply(raw$vars, one))
-  out <- .mlogit_guard_domain(out, type)
   .mlogit_guard_step(out, frozen$fit, data, type)
-}
-
-# The AME rows without the predictors whose move leaves the domain of the
-# model at some of their values: `sqrt(x)` has no prediction a step below 0.
-# No situation is left out of an average, so one of them is enough to make
-# the effect NaN. The cells stay empty, and the warning says why.
-.mlogit_guard_domain <- function(ame, type) {
-  bad <- unique(ame$term[!is.finite(ame$estimate)])
-  if (length(bad) == 0L) {
-    return(ame)
-  }
-  slope <- identical(type, "slope")
-  spicy_warn(
-    c(
-      sprintf(
-        paste0(
-          "No AME for %s: the model has no prediction %s some of its ",
-          "observed values, and leaving them out would give the effect of ",
-          "the others."
-        ),
-        paste0("`", bad, "`", collapse = ", "),
-        switch(
-          type,
-          slope = "just below or just above",
-          unit = "one unit above",
-          sd = "one standard deviation above"
-        )
-      ),
-      "i" = if (slope) {
-        paste0(
-          "Use `ame_type = \"unit\"`, the average effect of a one-unit ",
-          "increase, or another transformation of the predictor."
-        )
-      },
-      "i" = "The AME cells are left empty."
-    ),
-    class = "spicy_undefined_stat"
-  )
-  ame[!ame$term %in% bad, ]
 }
 
 
@@ -450,17 +409,36 @@
     if (all(x %in% 0:1)) {
       return(move(0, 1, 1, "1 - 0"))
     }
-    if (identical(type, "slope")) {
-      # A column of one value has no spread to scale the step on.
-      spread <- stats::sd(x)
-      h <- 1e-5 * if (spread > 0) spread else 1
-      return(move(x - h, x + h, 2 * h, "dY/dX"))
+    # The values of a variable of the chooser are those of the situations,
+    # the values of a variable of the alternatives those of the rows.
+    chid <- m$chid[m$here]
+    take <- if (own) seq_along(x) else match(seq_along(m$w), chid)
+    w <- m$w[chid]
+    slope <- identical(type, "slope")
+    gap <- if (!slope) .ame_gap_size(x[take], type, w[take])
+    # A column of one value has no spread: its size scales the step.
+    scale <- c(stats::sd(x), abs(as.numeric(x[1L])), 1)
+    step <- 2e-5 * scale[scale > 0][1L]
+    calls <- as.list(attr(tt, "variables"))[-(1:2)]
+    found <- if (!all(vapply(calls, .ame_regular_in, NA, v = v))) {
+      .ame_step_for(
+        .mlogit_moved(m, data, v, own),
+        as.numeric(x[take]),
+        w[take],
+        gap = gap,
+        step = step
+      )
     }
-    # The standard deviation over the situations for a variable of the
-    # chooser, over all the rows for one of the alternatives.
-    take <- own | !duplicated(m$chid[m$here])
-    w <- m$w[m$chid[m$here]]
-    return(move(x, x + .ame_gap_size(x[take], type, w[take]), 1, "dY/dX"))
+    if (!is.null(found$reason)) {
+      # An effect of zero, emptied by .mlogit_guard_step().
+      .ame_refuse(v, found)
+      return(move(x, x, 1, "dY/dX"))
+    }
+    if (slope) {
+      step <- found$step %||% step
+      return(move(x - step / 2, x + step / 2, step, "dY/dX"))
+    }
+    return(move(x, x + gap, 1, "dY/dX"))
   }
   # The levels of the one term that reads the variable, when it holds them
   # one for one (`factor(k)`, `relevel(g, "b")`), or else its own.
@@ -489,6 +467,41 @@
       name = paste0(col, l)
     )
   })
+}
+
+# `at()` of .ame_step_for() for the number `v`: the probabilities with its
+# values moved, NaN where a term has none (`sqrt(x)` below 0). `own`: that
+# of the alternative of each row, the others of its situation staying as
+# they are. Otherwise those of every alternative, by situation.
+.mlogit_moved <- function(m, data, v, own) {
+  x <- data[[v]][m$here]
+  chid <- m$chid[m$here]
+  unit <- if (own) seq_along(x) else chid
+  design <- function(delta, rows) {
+    by <- numeric(max(unit))
+    by[rows] <- delta
+    data[[v]][m$here] <- x + by[unit]
+    suppressWarnings(m$design(data))
+  }
+  if (!own) {
+    return(function(delta, rows) {
+      p <- .mlogit_probabilities(m, design(delta, rows))
+      p <- matrix(p, ncol = length(m$alts), byrow = TRUE)
+      p[rows, , drop = FALSE]
+    })
+  }
+  eta <- function(delta, rows) {
+    drop(design(delta, rows) %*% m$coef)[m$here][rows]
+  }
+  still <- eta(0, unit)
+  top <- stats::ave(still, chid, FUN = max)
+  still <- exp(still - top)
+  others <- pmax(stats::ave(still, chid, FUN = sum) - still, 0)
+  function(delta, rows) {
+    moved <- eta(delta, rows) - top[rows]
+    moved[!is.finite(moved)] <- NaN
+    matrix(stats::plogis(moved - log(others[rows])))
+  }
 }
 
 # Whether the column `col` of the model frame is a factor made of the number

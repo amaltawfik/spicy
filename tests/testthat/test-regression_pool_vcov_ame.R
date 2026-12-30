@@ -321,11 +321,13 @@ test_that("the AME of a transformed predictor are pooled, on the row of its term
     rows <- td[td$estimate_type == "ame", ]
     rows <- rows[match(on[[i]], rows$term), ]
     expect_false(anyNA(rows$estimate), info = deparse(calls[[i]]))
-    # Each model fitted again with its data, for the engine to read them.
+    # Each model fitted again with its data, for the engine to read them,
+    # and a step below its default, which bends `log(w)` by 3e-6.
     by_fit <- lapply(sets, function(d) {
       cl <- calls[[i]]
       cl$data <- d
-      a <- as.data.frame(marginaleffects::avg_slopes(eval(cl), newdata = d))
+      a <- marginaleffects::avg_slopes(eval(cl), newdata = d, eps = 1e-5)
+      a <- as.data.frame(a)
       a[match(names(on[[i]]), a$term), ]
     })
     k <- length(on[[i]])
@@ -381,7 +383,9 @@ test_that("the AME rows of a mixed model name the levels of such a predictor", {
     output = "long"
   ))
   rows <- long[long$estimate_type == "ame" & startsWith(long$term, "g"), ]
-  expect_identical(rows$term, c("gb", "gc"))
+  expect_identical(rows$term, c("ga", "gb", "gc"))
+  expect_identical(rows$is_reference, c(TRUE, FALSE, FALSE))
+  rows <- rows[!rows$is_reference, ]
   expect_equal(
     rows$estimate,
     c(lme4::fixef(fit)[["I(g == \"b\")TRUE"]], 0),

@@ -37,6 +37,12 @@
   sub("^.*::", "", deparse1(e[[1L]]))
 }
 
+# The arguments of the call `e`, without the empty one of `x[, 1]`.
+.call_args <- function(e) {
+  args <- as.list(e)[-1L]
+  args[nzchar(as.character(args))]
+}
+
 # `x` with `f()` applied to each terms object it holds: the fit itself, its
 # model frames, its lists and the slots of an S4 fit.
 .map_terms <- function(x, f, depth = 4L) {

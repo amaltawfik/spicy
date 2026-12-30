@@ -25,12 +25,12 @@ tf_designs <- function(d) {
   )
 }
 
-# The effect of one more year at 365 days, by hand, for a Cox model: the
+# The restricted mean and the risk at 365 days of a Cox model, by hand, as a
+# function of the values of the variable that moves, `x` in the data: the
 # baseline hazard from the event times, the weights and the linear
-# predictors (Efron), then the curves averaged with the weights.
-tf_cox_by_hand <- function(b, design, d, w, horizon = 365) {
-  lp <- function(a) drop(cbind(design(a), d$sex == "f") %*% b)
-  risk <- w * exp(lp(d$age))
+# predictors `lp()` (Efron), then the curves averaged with the weights.
+tf_cox_curve <- function(lp, x, d, w, horizon = 365) {
+  risk <- w * exp(lp(x))
   times <- sort(unique(d$time[d$status == 2 & d$time <= horizon]))
   cumhaz <- cumsum(vapply(
     times,
@@ -42,10 +42,16 @@ tf_cox_by_hand <- function(b, design, d, w, horizon = 365) {
     },
     numeric(1)
   ))
-  at <- function(a) {
+  function(a) {
     s <- colSums(w * exp(-exp(lp(a)) %o% cumhaz)) / sum(w)
     c(sum(diff(c(0, times, horizon)) * c(1, s)), 1 - s[[length(s)]])
   }
+}
+
+# The effect of one more year.
+tf_cox_by_hand <- function(b, design, d, w, horizon = 365) {
+  lp <- function(a) drop(cbind(design(a), d$sex == "f") %*% b)
+  at <- tf_cox_curve(lp, d$age, d, w, horizon)
   at(d$age + 1) - at(d$age)
 }
 
@@ -355,6 +361,35 @@ test_that("each level of factor(x) is contrasted, and tau = 'minmax' reads its l
   expect_length(est[[1L]], 2L)
   expect_lt(est[[1L]][[1L]], 0)
   expect_equal(est[[1L]], est[[2L]], tolerance = 1e-10)
+})
+
+test_that("a number read by factor() and by another term has the levels", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  d <- tf_lung()
+  Surv <- survival::Surv
+  # The mean survival with everyone at the level `j`.
+  cox <- survival::coxph(Surv(time, status) ~ factor(ecog) + ecog:age, d)
+  lp <- function(j) drop(cbind(j == 1, j == 2, j * d$age) %*% stats::coef(cox))
+  cox_at <- tf_cox_curve(lp, d$ecog, d, rep(1, nrow(d)))
+  aft <- survival::survreg(Surv(time, status) ~ factor(ecog) + ecog:age, d)
+  aft_at <- function(j) {
+    mu <- stats::predict(aft, transform(d, ecog = j), type = "lp")
+    S <- function(t) {
+      vapply(t, function(u) mean(exp(-(u * exp(-mu))^(1 / aft$scale))), 0)
+    }
+    c(stats::integrate(S, 0, 365, rel.tol = 1e-10)$value, 1 - S(365))
+  }
+  for (m in list(list(cox, cox_at), list(aft, aft_at))) {
+    got <- tf_rows(m[[1L]], boot_n = 2)
+    for (j in 1:2) {
+      row <- got[got$term == paste0("factor(ecog)", j), ]
+      expect_identical(row$estimate_type, c("rmst", "risk_diff"))
+      expect_equal(row$estimate, m[[2L]](j) - m[[2L]](0), tolerance = 1e-6)
+    }
+    expect_identical(got$is_ref[got$term == "factor(ecog)0"], c(TRUE, TRUE))
+    expect_false(any(got$term == "ecog"))
+  }
 })
 
 test_that("a replicate that lost the reference level is not counted", {

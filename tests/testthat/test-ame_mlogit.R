@@ -581,12 +581,14 @@ test_that("a value without prediction beside it empties the cells", {
       class = "spicy_undefined_stat"
     )
     expect_match(conditionMessage(w), why, fixed = TRUE)
-    expect_false(any(grepl("over", a$term, fixed = TRUE)))
+    lost <- a[grepl("over", a$term, fixed = TRUE), ]
+    expect_gt(nrow(lost), 0L)
+    expect_true(all(is.na(lost$estimate) & is.na(lost$std.error)))
     a
   }
   # The square root has no slope at 0; x^1.5 has one, 0, but no prediction
   # below. The other predictor keeps its effects, those of the closed form.
-  below <- "No AME for `over`: the model has no prediction just below or just"
+  below <- "No AME for `over`: the prediction of the model does not exist just"
   for (f in c(
     mode ~ sqrt(over) + catch | inc,
     mode ~ I(over^1.5) + catch | inc
@@ -612,16 +614,16 @@ test_that("a value without prediction beside it empties the cells", {
   )
   expect_match(
     conditionMessage(w),
-    "No AME for `price`: the model has no prediction one unit above some",
+    "No AME for `price`: the prediction of the model does not exist one unit",
     fixed = TRUE
   )
   expect_warning(
     .aml_rows(fit, ame_type = "sd"),
-    "no prediction one standard deviation above some",
+    "does not exist one standard deviation above",
     fixed = TRUE,
     class = "spicy_undefined_stat"
   )
-  # Nothing is left when the only predictor is that one.
+  # The cells of the only predictor are empty.
   alone <- mlogit::mlogit(mode ~ sqrt(over) | 0, data = long)
   expect_warning(
     lg <- as.data.frame(table_regression(
@@ -631,7 +633,24 @@ test_that("a value without prediction beside it empties the cells", {
     )),
     class = "spicy_undefined_stat"
   )
-  expect_false("ame" %in% lg$estimate_type)
+  expect_true(all(is.na(lg$estimate[lg$estimate_type == "ame"])))
+})
+
+# `log()` bends within a step scaled on the whole range near the small values
+# of a predictor over several orders of magnitude.
+test_that("the slope of a predictor over orders of magnitude is exact", {
+  .aml_skip()
+  long <- .aml_long()
+  long$wide <- withr::with_seed(7, exp(stats::runif(nrow(long), 0, log(5e4))))
+  fit <- mlogit::mlogit(mode ~ log(wide) + catch | inc, data = long)
+  P <- fit$probabilities
+  x <- matrix(long$wide, ncol = ncol(P), byrow = TRUE)
+  a <- .aml_rows(fit)
+  expect_equal(
+    .aml_of(a, "wide")$estimate,
+    unname(stats::coef(fit)[["log(wide)"]] * colMeans(P * (1 - P) / x)),
+    tolerance = 1e-6
+  )
 })
 
 test_that("a predictor whose prediction jumps has no slope", {

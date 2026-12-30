@@ -115,10 +115,11 @@
 #' reports. With `strata()`, each observation has the scale of its stratum. The
 #' AME of a factor that is also the stratum (`sex + strata(sex)`) is its total
 #' effect on the median, through the linear predictor and the scale. A
-#' variable that only `strata()` holds has no row. A number in `strata()` has
-#' no slope, since the values around those observed have no stratum: its AME
-#' cells stay empty, with a warning. Write it as `factor(sex)`. An offset is
-#' counted.
+#' variable that only `strata()` holds has no row. The median is not defined
+#' in a stratum the data do not have, and the AME cells stay empty, with a
+#' warning, for a predictor whose change leads there: a number in `strata()`,
+#' to be written `factor(sex)` unless it is coded 0 and 1, and a level of
+#' `sex` in `strata(sex, site)` when a site lacks it. An offset is counted.
 #'
 #' **Absolute effects.** The RMST difference and the risk difference are
 #' computed by g-computation (regression standardization): the survival

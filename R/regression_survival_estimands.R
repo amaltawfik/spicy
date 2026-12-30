@@ -739,13 +739,7 @@
   # The columns of the model frame the terms are made of, in the order of
   # the variables of the terms object.
   used <- if (length(fac) > 0L) rowSums(fac) > 0 else logical(0)
-  used <- which(
-    used &
-      !grepl(
-        "^(survival::)?(strata|cluster|frailty[.a-z]*)\\(",
-        rownames(fac)
-      )
-  )
+  used <- which(used & !.is_survival_special(rownames(fac)))
   cols <- rownames(fac)[used]
   exprs <- as.list(attr(tt, "variables"))[-1L][used]
   # As predict() evaluates them: `poly(x, 2)` with the basis of the fit.
@@ -779,14 +773,18 @@
       spec$levels <- .spicy_cat_levels(x)
       spec$values <- if (is.logical(x)) c(FALSE, TRUE) else spec$levels
     } else if (is.numeric(x) || .ame_is_time(x)) {
-      levels <- if (!any(bare) && length(at) == 1L) {
-        .estimand_levels_of(fit, cols[at], pv[[at]], x, data, env)
+      # A term that holds the number as levels, `factor(k)`, gives them,
+      # whatever another makes of it (`k:x`).
+      for (i in at[!bare]) {
+        levels <- .estimand_levels_of(fit, cols[i], pv[[i]], x, data, env)
+        if (!is.null(levels)) {
+          spec$term <- cols[i]
+          spec$levels <- names(levels)
+          spec$values <- unname(levels)
+          break
+        }
       }
-      if (!is.null(levels)) {
-        spec$term <- cols[at]
-        spec$levels <- names(levels)
-        spec$values <- unname(levels)
-      } else {
+      if (is.null(spec$levels)) {
         spec$through <- cols[at[!bare]]
       }
     } else {
@@ -795,6 +793,12 @@
     out$vars <- c(out$vars, list(spec))
   }
   out
+}
+
+# Which of the columns `cols` of a model frame are those of `strata()`,
+# `cluster()` or a frailty, which have no coefficient.
+.is_survival_special <- function(cols) {
+  grepl("^(survival::)?(strata|cluster|frailty[.a-z]*)\\(", cols)
 }
 
 # The value of the numeric variable `x` that each level of the column
@@ -1601,7 +1605,10 @@
     if (deparse1(e[[1L]]) %in% c("strat", "rms::strat")) {
       e[[1L]] <- quote(strata)
     }
-    as.call(c(e[[1L]], lapply(as.list(e)[-1L], rewrite)))
+    for (i in seq_along(e)[-1L]) {
+      if (is.call(e[[i]])) e[[i]] <- rewrite(e[[i]])
+    }
+    e
   }
   f[[3L]] <- rewrite(f[[3L]])
   environment(f) <- env

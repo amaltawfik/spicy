@@ -193,6 +193,19 @@ test_that("a number in strata() has no AME, and a warning says why", {
     expect_identical(sum(sp$term == "sex"), 1L)
     expect_true(is.na(sp$estimate[sp$term == "sex"]))
   }
+  # In a call of strata() that keeps its values.
+  for (f in c(
+    Surv(time, ev) ~ age + sex + strata(factor(sex)),
+    Surv(time, ev) ~ age + sex + strata(as.character(sex), ecog)
+  )) {
+    expect_warning(
+      sp <- sm_ame(survival::survreg(f, d)),
+      "Write it as `factor(sex)` in the formula",
+      fixed = TRUE,
+      class = "spicy_undefined_stat"
+    )
+    expect_identical(is.na(sp$estimate[sp$term == "sex"]), TRUE)
+  }
   # With three values: one empty row, not one per contrast.
   three <- survival::survreg(
     Surv(time, ev) ~ age + e + strata(e),
@@ -205,20 +218,22 @@ test_that("a number in strata() has no AME, and a warning says why", {
   )
   expect_identical(is.na(sp$estimate[sp$term == "e"]), TRUE)
   # The two values of a 0/1 number are its strata: its AME is their contrast.
-  coded <- survival::survreg(
-    Surv(time, ev) ~ age + female + strata(female),
-    transform(d, female = sex - 1)
-  )
-  expect_no_warning(sp <- sm_ame(coded))
+  d$female <- d$sex - 1
   named <- sm_ame(survival::survreg(
     Surv(time, ev) ~ age + sexf + strata(sexf),
     d
   ))
-  expect_equal(
-    sp$estimate[sp$term == "female"],
-    named$estimate[named$term == "sexfFemale"],
-    tolerance = 1e-6
-  )
+  for (f in c(
+    Surv(time, ev) ~ age + female + strata(female),
+    Surv(time, ev) ~ age + female + strata(factor(female))
+  )) {
+    expect_no_warning(sp <- sm_ame(survival::survreg(f, d)))
+    expect_equal(
+      sp$estimate[sp$term == "female"],
+      named$estimate[named$term == "sexfFemale"],
+      tolerance = 1e-6
+    )
+  }
   # strata() alone: nothing has an AME.
   alone <- survival::survreg(Surv(time, ev) ~ strata(sex), d)
   expect_identical(nrow(sm_ame(alone)), 0L)
@@ -239,6 +254,62 @@ test_that("a number in strata() has no AME, and a warning says why", {
   )
   expect_true(is.na(sp$estimate[match("age", sp$term)]))
   expect_false(is.na(sp$estimate[match("sexfFemale", sp$term)]))
+})
+
+# survreg() gives a scale to the combinations of `strata(a, b)` it has seen.
+# marginaleffects left the observations moved to another one out of the
+# average of the contrast, and said nothing.
+test_that("a contrast that leaves the strata of the data has no AME", {
+  sm_skip()
+  Surv <- survival::Surv
+  strata <- survival::strata
+  d <- sm_lung()
+  d <- d[!(d$sexf == "Female" & d$ecog == "2"), ]
+  fit <- survival::survreg(
+    Surv(time, ev) ~ age + sexf + strata(sexf, ecog),
+    d
+  )
+  expect_length(fit$scale, 5L)
+  expect_warning(
+    x <- table_regression(fit, show_columns = c("b", "ame")),
+    sprintf(
+      "No AME for `sexf`: moved to one of the levels compared, %d of the %d",
+      sum(d$ecog == "2"),
+      nrow(d)
+    ),
+    fixed = TRUE,
+    class = "spicy_undefined_stat"
+  )
+  expect_match(
+    gsub("\\s+", " ", paste(attr(x, "note"), collapse = " ")),
+    spicy:::spicy_str("note_ame_stratum"),
+    fixed = TRUE
+  )
+  expect_warning(sp <- sm_ame(fit), class = "spicy_undefined_stat")
+  expect_identical(is.na(sp$estimate[sp$term == "sexfFemale"]), TRUE)
+  expect_identical(is.na(sp$std.error[sp$term == "sexfFemale"]), TRUE)
+  sm_expect(
+    sp[sp$term == "age", ],
+    ame_survreg_oracle(fit, ~ age + sexf, d, "age", stratum = function(nd) {
+      as.integer(interaction(nd$ecog, nd$sexf))
+    })
+  )
+  # The contrasts between the levels every observation can take stay.
+  v <- survival::veteran
+  v$old <- v$age > 60
+  v <- v[!(v$celltype == "large" & v$old), ]
+  fit <- survival::survreg(
+    Surv(time, status) ~ karno + celltype + strata(celltype, old),
+    v
+  )
+  expect_warning(
+    sp <- sm_ame(fit),
+    "No AME for `celltype` (large)",
+    fixed = TRUE,
+    class = "spicy_undefined_stat"
+  )
+  expect_identical(sp$term[is.na(sp$estimate)], "celltypelarge")
+  expect_length(grep("^celltype", sp$term), 3L)
 })
 
 test_that("transformed terms and interactions are on the median", {
@@ -450,6 +521,57 @@ test_that("the AME of a tobit is on the median of its latent outcome", {
     expect_equal(sp$std.error[i], unname(se), tolerance = 1e-3)
     expect_match(note(fit), on_latent, fixed = TRUE)
     expect_no_match(note(fit), on_median, fixed = TRUE)
+  }
+})
+
+# insight gives the variance of a tobit without its scale, and its formula as
+# an expression that is no formula.
+test_that("the AME of a tobit counts its scale, its strata and its offset", {
+  sm_skip("AER")
+  strata <- survival::strata
+  data("Affairs", package = "AER", envir = environment())
+  Affairs$y <- pmax(Affairs$affairs, 0.5)
+  Affairs$o <- Affairs$rating / 10
+  tobit <- function(f) {
+    AER::tobit(f, left = 0.5, dist = "weibull", data = Affairs)
+  }
+  fit <- tobit(y ~ age + yearsmarried + rating)
+  vars <- c("age", "yearsmarried", "rating")
+  rhs <- ~ age + yearsmarried + rating
+  sm_expect(sm_ame(fit), or <- ame_survreg_oracle(fit, rhs, Affairs, vars))
+  held <- stats::vcov(fit)
+  held["Log(scale)", ] <- held[, "Log(scale)"] <- 0
+  without <- ame_survreg_oracle(fit, rhs, Affairs, vars, V = held)
+  expect_gt(max(abs(without$se / or$se - 1)), 0.02)
+  # A stratum that is a predictor too, and one that is none.
+  both <- tobit(y ~ age + gender + strata(gender))
+  sm_expect(
+    sm_ame(both),
+    ame_survreg_oracle(
+      both,
+      ~ age + gender,
+      Affairs,
+      c("age", "gender"),
+      stratum = function(nd) as.integer(nd$gender)
+    )
+  )
+  alone <- tobit(y ~ age + strata(gender))
+  expect_identical(sm_ame(alone)$term, "age")
+  # The offset is counted, and has no row.
+  for (f in c(
+    y ~ age + gender + offset(o),
+    y ~ age + gender + offset(rating / 10)
+  )) {
+    fit <- tobit(f)
+    sm_expect(
+      sm_ame(fit),
+      ame_survreg_oracle(
+        fit,
+        ~ age + gender + offset(o),
+        Affairs,
+        c("age", "gender")
+      )
+    )
   }
 })
 

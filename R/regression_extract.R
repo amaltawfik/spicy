@@ -1546,13 +1546,15 @@ detect_factor_term_meta <- function(fit) {
 # The levels of the categorical terms of a fit, read in the fit, which `d`,
 # the data found for it, may no longer have. A fixest fit, or an lme or gls for
 # a character or a logical variable, holds the names of its coefficients only: the
-# reference is the one level of the data they do not name.
+# reference is the one level of the data they do not name. `strata(g)` has no
+# coefficient.
 .levels_held <- function(fit, d) {
   if (inherits(fit, "rms")) {
     return(fit$Design$parms)
   }
   if (!inherits(fit, c("lme", "gls", "fixest"))) {
-    return(.spicy_get_xlevels(fit))
+    held <- .spicy_get_xlevels(fit)
+    return(held[!.is_survival_special(names(held))])
   }
   held <- .nlme_factor_levels(fit)
   cf <- fit$coefficients
@@ -1767,18 +1769,31 @@ detect_factor_term_meta <- function(fit) {
     if (!first && !is.null(attr(d[[v]], "contrasts"))) {
       attr(x, "contrasts") <- .rows_of_levels(terms[[term]]$matrix, levels(x))
     }
-    # `fct_rev(g)` takes other levels from a variable put on its own.
+    # `fct_rev(g)` takes other levels from a variable put on its own, and
+    # `k:x` or `strata(k)` beside `factor(k)` reads it otherwise.
     moved <- d
     moved[[v]] <- x
     own <- list(variable = v, values = x, levels = lv)
     if (
-      (first && identical(levels(.term_values(term, moved, fit)), lv)) ||
+      (first &&
+        .read_in_term_only(fit, v, term) &&
+        identical(levels(.term_values(term, moved, fit)), lv)) ||
         .same_predictions(fit, d, .reading_own(fit, term, own, d, fit), moved)
     ) {
       out[[term]] <- own
     }
   }
   out
+}
+
+# Do the formulas of `fit` read the variable `v` in the term `term` alone?
+.read_in_term_only <- function(fit, v, term) {
+  only <- function(e) {
+    !v %in% all.vars(e) ||
+      deparse1(e) == term ||
+      is.call(e) && all(vapply(.call_args(e), only, NA))
+  }
+  all(vapply(.ame_held(fit), only, NA))
 }
 
 # The rows of a contrast matrix for the levels `lv`, by position: a level may

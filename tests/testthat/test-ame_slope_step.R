@@ -233,6 +233,45 @@ test_that("the standard error holds beside a predictor in large units", {
   expect_equal(row$se, rep(se, 2L), tolerance = 1e-3)
 })
 
+test_that("the standard error holds beside a coefficient the data do not tell", {
+  skip_on_cran()
+  # The steps of the coefficients: 0.01 SE, never more than 0.01 of the
+  # coefficient or of 1, and one of its own size without a variance.
+  b <- c(a = 2, theta = -11, big = 1e6, tiny = 1e-6, none = 0.5, held = 0)
+  V <- diag(c(0.1, 3428, 5e4, 1e-7, 0, NA)^2)
+  dimnames(V) <- list(names(b), names(b))
+  expect_equal(.ame_coef_steps(b, V), c(1e-3, 0.11, 500, 1e-9, 5e-5, 1e-8))
+  expect_equal(.ame_coef_steps(b, V[6:1, 6:1]), .ame_coef_steps(b, V))
+
+  # The groups differ by less than chance: their variance is 0, and its
+  # logarithm anything below -5. The AME and its SE are those of the glm.
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("glmmTMB")
+  d <- slope_data()
+  d$even <- factor((rank(d$yb, ties.method = "first") - 1) %% 30)
+  fit <- suppressWarnings(suppressMessages(glmmTMB::glmmTMB(
+    yb ~ log(inc) + (1 | even),
+    family = binomial,
+    data = d
+  )))
+  V <- stats::vcov(fit, full = TRUE)
+  expect_gt(sqrt(V[nrow(V), nrow(V)]), 100)
+  p <- stats::fitted(glm(yb ~ log(inc), family = binomial, data = d))
+  v <- p * (1 - p)
+  b <- glmmTMB::fixef(fit)$cond[["log(inc)"]]
+  J <- colMeans(b * v * (1 - 2 * p) * cbind(1, log(d$inc)) / d$inc)
+  J[2L] <- J[2L] + mean(v / d$inc)
+  expect_warning(
+    row <- expect_exact(fit, "log(inc)", b * mean(v / d$inc), tol = 1e-4),
+    "Singular fit"
+  )
+  expect_equal(
+    row$se,
+    sqrt(drop(J %*% stats::vcov(fit)$cond %*% J)),
+    tolerance = 1e-3
+  )
+})
+
 test_that("a good default step leaves the AME of avg_slopes() as it is", {
   skip_on_cran()
   skip_if_not_installed("marginaleffects")
@@ -387,6 +426,28 @@ test_that("a value at the edge of the domain empties the AME, and says so", {
   res <- slope_tab(fit)
   expect_emptied(res, "asin(sqrt(p))", "just beside 4 of its 300", edge_note)
   expect_no_match(res$said, unit, fixed = TRUE)
+})
+
+test_that("a column of a basis has the slope of its coefficient", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  d <- slope_data()
+  # The first column of poly() is the predictor, centered and scaled.
+  twin <- lm(y ~ inc + z, data = d)
+  fit <- lm(y ~ poly(inc, 2)[, 1] + z, data = d)
+  row <- slope_tab(fit)$ame
+  expect_equal(
+    row$estimate[row$term != "z"],
+    unname(stats::coef(twin)["inc"]),
+    tolerance = 1e-6
+  )
+  fit <- glm(yb ~ poly(inc, 2)[, 1], family = binomial, data = d)
+  twin <- glm(yb ~ inc, family = binomial, data = d)
+  expect_equal(
+    slope_tab(fit)$ame$estimate,
+    slope_tab(twin)$ame$estimate,
+    tolerance = 1e-6
+  )
 })
 
 test_that("an increase out of the domain empties the AME of \"unit\" and \"sd\"", {

@@ -777,6 +777,51 @@ test_that("a variable without an AME keeps its row, with the reason", {
   expect_true(all(is.na(a$estimate)))
 })
 
+test_that("a slope or an increase that does not exist empties the cells", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  skip_if_not_installed("numDeriv")
+  d <- datasets::Puromycin
+  d$over <- pmax(d$conc - 0.06, 0)
+  d$z <- rep(c(1, 2, 4), length.out = nrow(d))
+  fit <- nls(
+    rate ~ a + b * sqrt(over) + k * z,
+    d,
+    start = c(a = 1, b = 1, k = 1)
+  )
+  expect_warning(
+    a <- nls_ame_long(fit),
+    "No AME for `over`: the prediction of the model does not exist just",
+    fixed = TRUE,
+    class = "spicy_undefined_stat"
+  )
+  expect_identical(a$term, c("over", "z"))
+  expect_true(is.na(a$estimate[1L]) && is.na(a$std.error[1L]))
+  expect_equal(a$estimate[2L], stats::coef(fit)[["k"]], tolerance = 1e-6)
+  # The increase of one unit exists, and is that of the formula.
+  a <- nls_ame_long(fit, ame_type = "unit")
+  expect_equal(
+    a["over", "estimate"],
+    stats::coef(fit)[["b"]] * mean(sqrt(d$over + 1) - sqrt(d$over)),
+    tolerance = 1e-6
+  )
+  # One unit more leaves the domain of the logarithm.
+  fit <- nls(rate ~ a + b * log(1.2 - conc), d, start = c(a = 1, b = 1))
+  expect_warning(
+    a <- nls_ame_long(fit, ame_type = "unit"),
+    "No AME for `conc`: the prediction of the model does not exist one unit",
+    fixed = TRUE,
+    class = "spicy_undefined_stat"
+  )
+  expect_true(is.na(a$estimate) && is.na(a$std.error))
+  a <- nls_ame_long(fit)
+  expect_equal(
+    a$estimate,
+    -stats::coef(fit)[["b"]] * mean(1 / (1.2 - d$conc)),
+    tolerance = 1e-6
+  )
+})
+
 test_that("a threshold has no slope, and a kink has one", {
   skip_on_cran()
   skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")

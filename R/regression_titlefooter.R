@@ -1013,14 +1013,15 @@ build_ame_quantity_footer_block_from_frames <- function(
   why <- unique(unlist(lapply(frames, function(f) {
     f$info$extras$ame_undefined
   })))
-  for (reason in intersect(c("domain", "gap", "unsettled"), why)) {
+  for (reason in intersect(c("domain", "gap", "unsettled", "stratum"), why)) {
     out <- c(
       out,
       spicy_str(switch(
         reason,
         domain = "note_ame_domain",
         gap = "note_ame_gap",
-        unsettled = "note_ame_unsettled"
+        unsettled = "note_ame_unsettled",
+        stratum = "note_ame_stratum"
       ))
     )
   }
