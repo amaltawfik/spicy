@@ -55,10 +55,19 @@ test_that("D1 matches mice where Reiter's df hold", {
       df = 200
     ))
     got <- rows[rows$term == "gb", ]
-    expect_equal(got$statistic, ref[[1L]], tolerance = 1e-8, info = cl)
+    # mice reads the variance of a polr in the numerical Hessian of MASS,
+    # the table in the analytic information: the statistic is 4e-8 apart
+    # on Windows, the p-value 2e-9.
+    polr <- cl == "polr"
+    tol <- if (polr) 1e-5 else 1e-8
+    expect_equal(got$statistic, ref[[1L]], tolerance = tol, info = cl)
     expect_equal(got$df, ref[[2L]], info = cl)
-    expect_equal(got$df.residual, ref[[3L]], tolerance = 1e-8, info = cl)
-    expect_equal(got$p.value, ref[[4L]], tolerance = 1e-8, info = cl)
+    expect_equal(got$df.residual, ref[[3L]], tolerance = tol, info = cl)
+    if (polr) {
+      expect_lt(abs(got$p.value - ref[[4L]]), 1e-6)
+    } else {
+      expect_equal(got$p.value, ref[[4L]], tolerance = 1e-8, info = cl)
+    }
   }
 })
 
