@@ -352,15 +352,17 @@ as_regression_frame.flac <- function(
     }
     .logistf_check_flic_intercept(fit, d)
     p <- .logistf_fitted(fit)
-    V0 <- solve(crossprod(d$X, d$X * (d$w * p * (1 - p))))
+    V0 <- .inverse_information(crossprod(d$X, d$X * (d$w * p * (1 - p))))
     fl <- .logistf_design_fit(fit, d$X, firth = TRUE)
     i0 <- match("(Intercept)", nm)
     b_fl <- if (is.null(fl$reason)) unname(fl$fit$coefficients)
-    b <- unname(stats::coef(fit))
+    # The slopes are compared on the scale of the linear predictors.
+    gap <- if (!is.null(b_fl)) {
+      d$X[, -i0, drop = FALSE] %*% (b_fl - stats::coef(fit))[-i0]
+    }
     if (
-      is.null(b_fl) ||
-        is.na(i0) ||
-        max(0, abs(b_fl[-i0] - b[-i0])) > 1e-6 * max(1, abs(b[-i0]))
+      is.null(gap) ||
+        max(abs(gap)) > 1e-6 * max(1, abs(fit$linear.predictors))
     ) {
       spicy_abort(
         c(

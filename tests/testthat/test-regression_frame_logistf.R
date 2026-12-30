@@ -612,6 +612,27 @@ test_that("a table runs no call of the user again, and leaves the seed", {
   expect_identical(.Random.seed, seed)
 })
 
+test_that("the unit of a predictor changes a FLIC table by its factor alone", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  d <- lf_flic_data()
+  fit <- logistf::flic(
+    logistf::logistf(y ~ x + z, data = d, weights = w, pl = FALSE)
+  )
+  cols <- c("estimate", "std_error")
+  ref <- lf_coefs(fit)[cols]
+  # The fit put in the other unit by hand: solve() finds the information
+  # singular at 1e8, and stops flic() too (logistf 1.26.1).
+  for (k in c(1e8, 1e-2)) {
+    moved <- fit
+    moved$model$x <- fit$model$x * k
+    moved$coefficients[["x"]] <- fit$coefficients[["x"]] / k
+    now <- lf_coefs(moved)[cols]
+    now["x", ] <- now["x", ] * k
+    expect_equal(now, ref, tolerance = 1e-5)
+  }
+})
+
 test_that("a table reads a fit under the contrasts it was made with", {
   skip_on_cran()
   skip_if_not_installed("logistf")
