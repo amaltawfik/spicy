@@ -1126,13 +1126,15 @@ inform_lmertest_hint <- function() {
   # deprecated but still honored). Try both spellings so the helper
   # survives the eventual removal on either side.
   prof <- NULL
+  # Profiled on a copy, which the profile moves (.merMod_copy()).
+  target <- .merMod_copy(fit)
   for (nm_arg in list(list(oldNames = FALSE), list(signames = FALSE))) {
     prof <- tryCatch(
       suppressWarnings(suppressMessages(do.call(
         stats::confint,
         c(
           list(
-            fit,
+            target,
             parm = "theta_",
             method = "profile",
             level = ci_level,
@@ -1336,9 +1338,7 @@ inform_lmertest_hint <- function() {
 #   d(theta, sigma) = ldL2 [+ ldRX2] + pwrss / sigma^2
 #                     + nmp log(2 pi sigma^2),
 # with nmp = n - p for REML and n for ML, and theta = SD / sigma
-# through the Cholesky factor. The devfun of an lmer shares the fit's
-# reference objects (pp, resp): evaluating it elsewhere than at the
-# optimum would move the fit itself, so it is built on copies.
+# through the Cholesky factor.
 #
 # glmer: the Laplace / AGQ deviance in (theta, beta). lme4 stores its
 # Hessian at the optimum (fit@optinfo$derivs$Hessian) unless
@@ -1413,16 +1413,13 @@ inform_lmertest_hint <- function() {
     return(unname(J %*% V_tb[i_th, i_th, drop = FALSE] %*% t(J)))
   }
   if (is_glmm) {
-    dfun <- lme4::getME(fit, "devfun")
+    dfun <- .merMod_devfun(fit)
     crit <- -2 * as.numeric(stats::logLik(fit))
     f <- function(par) dfun(.merMod_sdcor_to_theta(par, 1, block_sizes))
     x0 <- p0
     scale <- ifelse(is_cor, 1, pmax(abs(p0), 1 / size))
   } else {
-    fit_copy <- fit
-    fit_copy@pp <- fit@pp$copy()
-    fit_copy@resp <- fit@resp$copy()
-    dfun <- lme4::getME(fit_copy, "devfun")
+    dfun <- .merMod_devfun(fit)
     env <- environment(dfun)
     reml <- isTRUE(lme4::isREML(fit))
     n <- fit@devcomp$dims[["n"]]
@@ -1467,6 +1464,21 @@ inform_lmertest_hint <- function() {
   unname((scale %o% scale) * V_u)
 }
 
+# A merMod fit with copies of its reference objects. The deviance function
+# that getME() gives, and the profile of a glmer fit, write in those of the
+# fit (lme4 2.1.0): after a point other than the optimum, ranef() and the
+# predictions on new data of the model in the workspace were those of that
+# point.
+.merMod_copy <- function(fit) {
+  fit@pp <- fit@pp$copy()
+  fit@resp <- fit@resp$copy()
+  fit
+}
+
+# The deviance function of a merMod fit, which leaves the fit as it is.
+.merMod_devfun <- function(fit) {
+  lme4::getME(.merMod_copy(fit), "devfun")
+}
 
 # TRUE for random effects with a covariance structure other than lme4's
 # unstructured one (lme4 2.0 on).

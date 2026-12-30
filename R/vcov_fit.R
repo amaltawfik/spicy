@@ -607,7 +607,7 @@
 # coefficients, on the model frame it keeps. NULL when it does not give back
 # the deviance of the fit.
 .glmer_deviance <- function(fit) {
-  dev <- lme4::getME(fit, "devfun")
+  dev <- .merMod_devfun(fit)
   at <- dev(c(lme4::getME(fit, "theta"), lme4::fixef(fit)))
   own <- fit@devcomp$cmp[["dev"]]
   if (isTRUE(abs(at - own) <= 1e-6 * max(1, abs(own)))) dev
