@@ -166,35 +166,37 @@ test_that("an lme fitted with `subset` keeps the label of its outcome", {
 
 # ---- .selection_design(): no data, no terms ----------------------------
 
-test_that("a selection fit whose data are gone keeps its coefficient names", {
+test_that("a selection fit whose data are gone reads the frames it keeps", {
   skip_on_cran()
   skip_if_not_installed("sampleSelection")
   data("Mroz87", package = "sampleSelection", envir = environment())
   dd <- Mroz87
   dd$city_f <- factor(dd$city, labels = c("rural", "city"))
-  fit <- sampleSelection::selection(
-    lfp ~ age + kids5 + educ,
-    wage ~ exper + educ + city_f,
-    data = dd
-  )
+  fs <- lfp ~ age + kids5 + educ
+  fo <- wage ~ exper + educ + city_f
+  fit <- sampleSelection::selection(fs, fo, data = dd)
+  from <- 0.9 * stats::coef(fit)
+  given <- sampleSelection::selection(fs, fo, data = dd, start = from)
   with_data <- table_regression(fit, output = "data.frame")
   expect_true("rural" %in% with_data$level)
   rm(dd)
-  # Without the data the design of the factor cannot be rebuilt: the
-  # level keeps the name of its coefficient and no reference row is made.
+  # The start in two steps holds the frames of the two equations.
+  expect_equal(table_regression(fit, output = "data.frame"), with_data)
+  # A fit given `start` has none, and the design of the factor cannot be
+  # rebuilt: the level keeps the name of its coefficient and no reference
+  # row is made.
   expect_null(spicy:::.selection_design(
-    fit,
+    given,
     "outcome",
     c("(Intercept)", "exper", "educ", "city_fcity")
   ))
-  res <- .cr_warnings(table_regression(fit, output = "data.frame"))
+  res <- .cr_warnings(table_regression(given, output = "data.frame"))
   expect_length(res$warnings, 0L)
   expect_true("city_fcity" %in% res$value$variable)
   expect_false(any(res$value$.row_role == "reference"))
   expect_equal(
     .cr_cell(res$value, "city_fcity", "Outcome: B"),
-    .cr_cell(with_data[with_data$level %in% "city", ], "city_f", "Outcome: B"),
-    tolerance = 1e-10
+    stats::coef(given)[["city_fcity"]]
   )
 })
 
