@@ -2701,7 +2701,7 @@ extract_ame_glm <- function(
   if (!inherits(fit, c("svyglm", "svyolr"))) {
     return(NULL)
   }
-  V <- as.matrix(stats::vcov(fit))
+  V <- as.matrix(.fit_vcov(fit))
   model <- fit
   if (inherits(fit, "svyolr")) {
     b <- names(marginaleffects::get_coef(fit))

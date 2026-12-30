@@ -80,6 +80,11 @@
 #' distribution, and so do the average marginal effects. A fit whose
 #' design leaves no degree of freedom for its coefficients is refused.
 #'
+#' The linearized variance of a `svyolr` fit is computed with the second
+#' derivatives of its log-likelihood in closed form, and does not depend on
+#' the units of the predictors. That of `vcov()` does: it is wrong for a
+#' predictor that takes large values, such as an income in francs.
+#'
 #' @section RMST and risk differences:
 #' `r spicy:::.sec_anchor("RMST and risk differences")`
 #'

@@ -259,6 +259,32 @@ test_that("multinom: aliased columns keep the variance of nnet, in every unit", 
   expect_lt(max(abs(own - nnet) / pmax(nnet, 1e-6)), 1e-2)
 })
 
+# ---- svyolr ------------------------------------------------------------------
+
+test_that("svyolr: the same table in every unit", {
+  skip_on_cran()
+  skip_if_not_installed("survey")
+  skip_if_not_installed("broom")
+  skip_if_not_installed("marginaleffects")
+  d <- vu_data()
+  model <- function(d) {
+    survey::svyolr(
+      ord ~ income + x2,
+      design = survey::svydesign(~id, weights = ~w, data = d)
+    )
+  }
+  # survey differentiates as MASS does: 12 percent away at 300. Beyond, its
+  # fit stops on an error.
+  expect_unit_free(
+    model,
+    d,
+    300,
+    show_columns = VU_AME,
+    fitted = 0.1,
+    tol = 0.01
+  )
+})
+
 # ---- A singular information --------------------------------------------------
 
 test_that("a singular information has no inverse, and the table says so", {

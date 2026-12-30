@@ -23,6 +23,8 @@
     .merMod_vcov(fit)
   } else if (inherits(fit, "polr") && !inherits(fit, "stanreg")) {
     .polr_vcov(fit)
+  } else if (inherits(fit, "svyolr")) {
+    .svyolr_vcov(fit)
   } else if (inherits(fit, "multinom")) {
     .multinom_vcov(fit)
   } else {
@@ -125,7 +127,7 @@
   H
 }
 
-# ---- polr --------------------------------------------------------------------
+# ---- polr and svyolr ---------------------------------------------------------
 
 # The variance of a polr, its coefficients then its cut-points. MASS computes a
 # Hessian on request only (`Hess = TRUE`): vcov() of another fit refits it on
@@ -144,6 +146,39 @@
 .polr_design <- function(fit) {
   mf <- stats::model.frame(fit)
   .cumulative_design(fit, mf, stats::model.weights(mf) %||% 1)
+}
+
+# The variance of a svyolr is a sandwich, D M D with D the inverse of the
+# information, computed as MASS does (`Hessian` is the inverse of D), and M the
+# variance of the sum of the scores under the design. D is taken from the
+# information, M is that of the fit. On replicate weights there is no D: the
+# variance is that of the estimates over the replicates.
+.svyolr_vcov <- function(fit) {
+  V <- stats::vcov(fit)
+  design <- fit$survey.design
+  if (inherits(design, "svyrep.design")) {
+    return(V)
+  }
+  H <- .on_model_frame(fit, {
+    w <- .design_weights(design)
+    w <- unname(w[w != 0])
+    mf <- stats::model.frame(
+      fit$terms,
+      .design_ame_data(fit),
+      xlev = fit$xlevels
+    )
+    at <- .cumulative_design(fit, mf, w)
+    # survey puts the outer cut-points at -100 and 100.
+    .cumulative_information(
+      fit,
+      at,
+      outer = 100,
+      bound = Inf,
+      fit$deviance * mean(w)
+    )
+  })
+  A <- .inverse_information(H) %*% fit$Hessian
+  A %*% V %*% t(A)
 }
 
 # What the fit read in its model frame `mf`: the design without its intercept

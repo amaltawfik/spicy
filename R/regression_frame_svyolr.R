@@ -96,10 +96,10 @@ as_regression_frame.svyolr <- function(
 .svyolr_coefs <- function(fit, ci_level, df) {
   est <- fit$coefficients %||% numeric(0)
   nm <- names(est)
-  # vcov(fit) covers slopes AND cut-points, in that order; subset BY
+  # The variance covers slopes AND cut-points, in that order; subset BY
   # NAME rather than by position so a future ordering change cannot
   # silently pair a slope with a cut-point's variance.
-  V <- as.matrix(stats::vcov(fit))
+  V <- .fit_vcov(fit)
   se <- unname(sqrt(diag(V)[nm]))
   est <- unname(est)
 
