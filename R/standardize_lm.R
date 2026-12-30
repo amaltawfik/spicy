@@ -256,13 +256,14 @@ standardize_refit_lm <- function(
   # (`poly(x, 2)`, `splines::ns(x, 3)` bases, `cbind()` responses) are
   # left untouched: scaling them column-blind corrupts the frame, and
   # the refit below then declines into the posthoc fallback instead of
-  # hard-crashing here. Means and SDs are those of the rows of positive
+  # hard-crashing here. A matrix of one column, that of scale(), is a
+  # vector. Means and SDs are those of the rows of positive
   # weight; the rows of weight 0 stay in the refit, where they weigh 0.
   # Under weights, the weighted means and SDs of .std_weights().
   rows <- .std_obs_rows(fit)
   sw <- .std_weights(fit)
   for (nm in names(mf)) {
-    if (is.numeric(mf[[nm]]) && is.null(dim(mf[[nm]]))) {
+    if (is.numeric(mf[[nm]]) && NCOL(mf[[nm]]) == 1L) {
       z <- .z_std(mf[[nm]], sw, rows)
       if (nm == names(mf)[1L]) {
         y_sd <- z$sd # the response is the first column
@@ -914,7 +915,7 @@ extract_beta_rows <- function(
     if (
       !(nm %in% z_vars) ||
         !is.numeric(data[[nm]]) ||
-        !is.null(dim(data[[nm]])) ||
+        NCOL(data[[nm]]) != 1L ||
         startsWith(nm, "(")
     ) {
       next # skip matrix columns (poly/ns bases, cbind() responses)

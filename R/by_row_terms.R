@@ -68,6 +68,19 @@
   x
 }
 
+# The fit with a matrix of one column (`d$xs <- scale(d$x)`) read as the
+# vector it holds. marginaleffects gives predict() the vector, and a class
+# that compares the variables with the "dataClasses" of its terms
+# (stats::.checkMFClasses()) stopped there, on the same design. Without the
+# class of the column in the terms, it takes one and the other.
+.columns_as_vectors <- function(fit) {
+  .map_terms(fit, function(tt) {
+    classes <- attr(tt, "dataClasses")
+    attr(tt, "dataClasses") <- classes[classes != "nmatrix.1"]
+    tt
+  })
+}
+
 # TRUE when each row of `data` gives the expression `e` the same value alone
 # and among the others: seen on the row of the smallest and of the largest
 # value of each variable, and on one row in two. TRUE as well when that
@@ -93,7 +106,7 @@
     return(TRUE)
   }
   held <- Filter(
-    function(x) is.numeric(x) && is.null(dim(x)),
+    function(x) is.numeric(x) && NCOL(x) == 1L,
     as.list(data)[intersect(all.vars(e), names(data))]
   )
   ends <- unlist(lapply(held, function(x) c(which.min(x), which.max(x))))
@@ -231,9 +244,11 @@
 #   * `found`: the terms that depend on the other rows of the data;
 #   * `held`: the terms that cannot be written free of them;
 #   * `basis`: those R already wrote so (`poly(age, 2)`).
-# A fit without such a term is returned as it came. `data`: the rows of the
-# fit, when they are known (the replicates of a bootstrap).
+# A fit without such a term is returned as it came, but for
+# .columns_as_vectors(). `data`: the rows of the fit, when they are known (the
+# replicates of a bootstrap).
 .freeze_terms <- function(fit, data = NULL) {
+  fit <- .columns_as_vectors(fit)
   out <- list(
     fit = fit,
     found = character(),

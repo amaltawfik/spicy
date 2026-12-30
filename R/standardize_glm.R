@@ -162,8 +162,9 @@ standardize_refit_glm <- function(
     # Matrix-valued columns (`poly(x, 2)` / `splines::ns()` bases,
     # `cbind()` responses) are left untouched: scaling them column-blind
     # corrupts the frame; the refit then declines into the algebraic
-    # fallback instead of hard-crashing here.
-    if (is.numeric(mf[[nm]]) && is.null(dim(mf[[nm]]))) {
+    # fallback instead of hard-crashing here. A matrix of one column,
+    # that of scale(), is a vector.
+    if (is.numeric(mf[[nm]]) && NCOL(mf[[nm]]) == 1L) {
       mf[[nm]] <- .z_std(mf[[nm]], sw, rows)$z
     }
   }

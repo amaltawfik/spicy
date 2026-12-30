@@ -81,7 +81,7 @@
   numbers <- Filter(
     function(v) {
       x <- data[[v]]
-      is.numeric(x) && is.null(dim(x)) && !all(x[!is.na(x)] %in% 0:1)
+      is.numeric(x) && NCOL(x) == 1L && !all(x[!is.na(x)] %in% 0:1)
     },
     intersect(vars, names(data))
   )

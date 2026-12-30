@@ -3939,8 +3939,9 @@ extract_ame_glm <- function(
     tt <- stats::terms(plus(stats::formula(fit[[part]])))
     pv <- as.list(old$predvars)
     attr(tt, "predvars") <- as.call(c(pv, quote(offset(.spicy_offset))))
+    # Without those of "(weights)" and "(offset)".
     attr(tt, "dataClasses") <- c(
-      old$dataClasses[seq_along(pv[-1L])],
+      old$dataClasses[!startsWith(names(old$dataClasses), "(")],
       "offset(.spicy_offset)" = "numeric"
     )
     fit[[part]] <- tt
