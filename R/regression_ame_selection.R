@@ -47,7 +47,10 @@
     .warn_ame_data_check(fit, rows)
     return(coefs)
   }
+  # The warnings on an equation name it (.ame_where()).
+  on.exit(.ame_state$equation <- NULL, add = TRUE)
   blocks <- lapply(names(rows$designs), function(eq) {
+    .ame_state$equation <- eq
     own <- coefs[coefs$outcome_level %in% eq, , drop = FALSE]
     # An equation without a predictor has no AME to compute.
     if (!length(attr(rows$terms[[eq]], "term.labels"))) {

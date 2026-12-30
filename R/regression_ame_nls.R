@@ -268,7 +268,7 @@
     error = function(e) {
       spicy_warn(
         c(
-          sprintf("AME computation via %s failed.", .ame_me_fun(ame_type)),
+          .ame_failed(ame_type),
           "x" = paste0("Reason: ", conditionMessage(e)),
           "i" = "AME column will be en-dashed in the displayed table."
         ),

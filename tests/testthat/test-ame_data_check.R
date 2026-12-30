@@ -208,6 +208,60 @@ test_that("one warning per model, the other models keep their AME", {
   expect_equal(unname(a$estimate), unname(ref), tolerance = 1e-10)
 })
 
+test_that("the AME warnings of a table of several models name the model", {
+  skip_on_cran()
+  skip_if_no_adc()
+  skip_if_not_installed("survey")
+  d <- adc_data()
+  d$at0 <- pmax(0, d$x)
+  own <- d
+  des <- survey::svydesign(id = ~1, weights = ~w, data = own)
+  fits <- list(
+    changed = lm(y ~ x + I(z^2), data = d),
+    jump = lm(y ~ x + I(w > 1), data = own),
+    edge = lm(y ~ sqrt(at0) + z, data = own),
+    partial = survey::svyglm(y ~ x + z, design = des)
+  )
+  d <- d[-(1:10), ]
+  # A prediction that leaves part of the model out.
+  eta <- fits$partial$linear.predictors
+  fits$partial$linear.predictors <- eta + own$z
+  said <- function(models) {
+    out <- character()
+    withCallingHandlers(
+      table_regression(models, show_columns = c("b", "ame")),
+      warning = function(w) {
+        out <<- c(out, conditionMessage(w))
+        invokeRestart("muffleWarning")
+      }
+    )
+    out
+  }
+  text <- c(
+    "AME of this `lm` fit%s not computed: the data of the fit are",
+    "No AME for `w`%s: the prediction of the model jumps",
+    "No AME for `at0`%s: the prediction of the model does not exist",
+    "The AME of this model%s cannot be computed."
+  )
+  expect_title <- function(got, k, where) {
+    expect_match(got, sprintf(text[k], where), fixed = TRUE)
+  }
+  named <- said(fits)
+  expect_length(named, 4L)
+  for (k in 1:4) {
+    expect_title(named[k], k, sprintf(" (%s)", names(fits)[k]))
+    alone <- said(fits[[k]])
+    expect_length(alone, 1L)
+    expect_title(alone, k, "")
+  }
+  # Without names, the header of the model; stacked as side by side.
+  pair <- unname(fits[3:2])
+  numbered <- said(pair)
+  expect_length(numbered, 2L)
+  expect_title(numbered[1L], 3L, " (Model 1)")
+  expect_title(numbered[2L], 2L, " (Model 2)")
+})
+
 
 # ---- The data of the fit differ from the data frame, legitimately ---------
 

@@ -367,10 +367,11 @@
     c(
       sprintf(
         paste0(
-          "No AME for %s: the value of %s depends on the other rows of the ",
+          "No AME for %s%s: the value of %s depends on the other rows of the ",
           "data."
         ),
         quoted(frozen$variables),
+        .ame_where(),
         quoted(frozen$terms)
       ),
       "i" = paste0(

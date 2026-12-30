@@ -819,6 +819,40 @@ test_that("a variance that is not finite leaves the estimates alone", {
   }
 })
 
+test_that("the warnings name the equation, and the model in a table of several", {
+  skip_if_no_sa()
+  d <- sa_data()
+  fit <- sampleSelection::selection(
+    lfp ~ educ + age,
+    wage ~ I(educ > 12) + exper,
+    d
+  )
+  got <- sa_said(sa_long(fit))
+  expect_length(got$said, 1L)
+  expect_match(got$said, "^No AME for `educ` \\(outcome equation\\): the pred")
+  expect_false(is.na(sa_row(got$value, "selection: educ", "ame")$estimate))
+  # Beside a fit whose data changed.
+  e <- d
+  other <- sampleSelection::selection(
+    lfp ~ educ + age,
+    wage ~ educ + exper,
+    e,
+    start = c(-0.8, 0.1, -0.01, -5, 0.5, 0.02, 3, 0)
+  )
+  e$educ <- 2 * e$educ
+  cols <- c("b", "ame")
+  got <- sa_said(table_regression(list(fit, B = other), show_columns = cols))
+  expect_length(got$said, 2L)
+  expect_match(
+    got$said[1L],
+    "^No AME for `educ` \\(Model 1, outcome equation\\):"
+  )
+  expect_match(
+    got$said[2L],
+    "^AME of this `selection` fit \\(B\\) not computed:"
+  )
+})
+
 test_that("`ame_type` moves the predictors of the outcome equation", {
   skip_if_no_sa()
   sa_formulas()
@@ -872,7 +906,10 @@ test_that("a warning on one equation names the fit, not its stand-in", {
   fit <- sampleSelection::selection(lfp ~ age + d$educ, wage ~ exper, d)
   expect_warning(
     lo <- sa_long(fit),
-    "AME of this `selection` fit not computed: its formula reads `d$educ`",
+    paste(
+      "AME of this `selection` fit (selection equation) not computed: its",
+      "formula reads `d$educ`"
+    ),
     fixed = TRUE
   )
   # The other equation keeps its AME.

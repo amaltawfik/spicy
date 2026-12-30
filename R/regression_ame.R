@@ -42,6 +42,19 @@
   .ame_state$type %||% "slope"
 }
 
+# Where the AME of a warning stand: " (Model 2, outcome equation)". The model
+# in a table of several (`.ame_state$model`, its id, under its name of
+# .estimand_model_suffix()), then the equation of a model whose equations each
+# have their AME (`.ame_state$equation`). "" for one model without either.
+.ame_where <- function() {
+  at <- c(
+    unname(.estimand_state$names[.ame_state$model]),
+    if (!is.null(.ame_state$equation)) paste(.ame_state$equation, "equation")
+  )
+  at <- at[!is.na(at)]
+  if (length(at) == 0L) "" else sprintf(" (%s)", paste(at, collapse = ", "))
+}
+
 # The step a continuous predictor takes under "unit" or "sd": from its
 # observed value x to x + 1, or to x + SD(x), the standard deviation of
 # the predictor in the data the AME is averaged over. A function of the
@@ -544,13 +557,13 @@ get_vcov.spicy_glmmTMB_free <- function(model, ...) {
   }
 }
 
-# The marginaleffects function an AME failure names.
-.ame_me_fun <- function(ame_type) {
-  if (identical(ame_type, "slope")) {
-    "`marginaleffects::avg_slopes()`"
-  } else {
-    "`marginaleffects::avg_comparisons()`"
-  }
+# The title of the warning of an AME that marginaleffects failed to compute.
+.ame_failed <- function(ame_type) {
+  sprintf(
+    "AME computation via `marginaleffects::%s()` failed%s.",
+    if (identical(ame_type, "slope")) "avg_slopes" else "avg_comparisons",
+    .ame_where()
+  )
 }
 
 
@@ -1484,7 +1497,7 @@ extract_ame_marginaleffects <- function(
     error = function(e) {
       spicy_warn(
         c(
-          sprintf("AME computation via %s failed.", .ame_me_fun(ame_type)),
+          .ame_failed(ame_type),
           "x" = paste0("Reason: ", conditionMessage(e)),
           .ame_empty_level_hint(newdata),
           "i" = "AME column will be en-dashed in the displayed table."
@@ -1682,7 +1695,7 @@ extract_ame_glm <- function(
     error = function(e) {
       spicy_warn(
         c(
-          sprintf("AME computation via %s failed.", .ame_me_fun(ame_type)),
+          .ame_failed(ame_type),
           "x" = paste0("Reason: ", conditionMessage(e)),
           .ame_empty_level_hint(newdata),
           "i" = "AME column will be en-dashed in the displayed table."
@@ -2245,10 +2258,11 @@ extract_ame_glm <- function(
     c(
       sprintf(
         paste0(
-          "No AME for %s: the prediction of the model jumps at ",
+          "No AME for %s%s: the prediction of the model jumps at ",
           "a threshold of %s, where the slope dY/dX is not defined."
         ),
         paste0("`", step, "`", collapse = ", "),
+        .ame_where(),
         if (length(step) == 1L) "this predictor" else "each of them"
       ),
       "i" = paste0(
@@ -2839,7 +2853,7 @@ extract_ame_glm <- function(
   }
   spicy_warn(
     c(
-      "The AME of this model cannot be computed.",
+      sprintf("The AME of this model%s cannot be computed.", .ame_where()),
       "x" = paste0("Reason: ", reason),
       "i" = hint,
       "i" = "AME column will be en-dashed in the displayed table."
@@ -3990,7 +4004,12 @@ extract_ame_glm <- function(
   }
   spicy_warn(
     c(
-      sprintf("AME of this `%s` fit not computed: %s", .fit_class(fit), reason),
+      sprintf(
+        "AME of this `%s` fit%s not computed: %s",
+        .fit_class(fit),
+        .ame_where(),
+        reason
+      ),
       "i" = hint,
       "i" = "AME column will be en-dashed in the displayed table."
     ),
@@ -4315,7 +4334,7 @@ extract_ame_glm <- function(
       }
       spicy_warn(
         c(
-          sprintf("AME computation via %s failed.", .ame_me_fun(ame_type)),
+          .ame_failed(ame_type),
           "x" = paste0("Reason: ", reason),
           "i" = if (!is.null(lost) && inherits(fit, "gam")) {
             .HINT_GAM_DATA
@@ -4697,7 +4716,7 @@ extract_ame_glm <- function(
       }
       spicy_warn(
         c(
-          sprintf("AME computation via %s failed.", .ame_me_fun(ame_type)),
+          .ame_failed(ame_type),
           "x" = paste0("Reason: ", conditionMessage(e)),
           "i" = hint
         ),

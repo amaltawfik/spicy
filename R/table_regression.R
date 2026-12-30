@@ -3774,6 +3774,9 @@ table_regression <- function(
   # The reasons the AME of others is left empty (.ame_step_for()), likewise.
   ame_undefined_before <- .ame_state$undefined
   on.exit(.ame_state$undefined <- ame_undefined_before, add = TRUE)
+  # The model of the frame, which the AME warnings name (.ame_where()).
+  ame_model_before <- .ame_state$model
+  on.exit(.ame_state$model <- ame_model_before, add = TRUE)
   # The hypothesis of the term-level tests (`.partial_type_in_force()`,
   # R/regression_partial.R), likewise.
   partial_type_before <- .partial_state$type
@@ -3801,6 +3804,7 @@ table_regression <- function(
   for (i in seq_len(n_models)) {
     .ame_state$step <- character()
     .ame_state$undefined <- character()
+    .ame_state$model <- panel_req$id %||% model_ids[i]
     # The frame computes the variances (`R/vcov.R`): an estimator that
     # fails there is refused in the name of this function. The warnings
     # `hold_once` counts by model reach it first.

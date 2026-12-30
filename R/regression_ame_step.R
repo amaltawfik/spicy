@@ -362,11 +362,12 @@
     c(
       sprintf(
         if (moved) {
-          "The increase of `%s` could not be checked for its AME."
+          "The increase of `%s`%s could not be checked for its AME."
         } else {
-          "The step of the AME of `%s` could not be checked."
+          "The step of the AME of `%s`%s could not be checked."
         },
-        v
+        v,
+        .ame_where()
       ),
       "x" = paste("Reason:", gsub("\\s+", " ", conditionMessage(e))),
       "i" = if (moved) {
@@ -382,7 +383,7 @@
       }
     ),
     class = "spicy_caveat",
-    spicy_key = paste("ame_unchecked", v)
+    spicy_key = paste("ame_unchecked", v, .ame_where())
   )
 }
 
@@ -628,7 +629,7 @@
   )
   spicy_warn(
     c(
-      sprintf("No AME for `%s`: %s", v, why),
+      sprintf("No AME for `%s`%s: %s", v, .ame_where(), why),
       "i" = if (isTRUE(found$unit)) {
         paste0(
           "Use `ame_type = \"unit\"` for the average effect of a one-unit ",
@@ -651,6 +652,6 @@
     ),
     class = "spicy_undefined_stat",
     # Imputed data: one warning, whatever the count of each data set.
-    spicy_key = paste("ame_no_step", v, found$reason)
+    spicy_key = paste("ame_no_step", v, .ame_where(), found$reason)
   )
 }
