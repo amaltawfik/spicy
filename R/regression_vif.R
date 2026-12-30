@@ -262,7 +262,11 @@
     V <- stats::vcov(fit)[at, at]
     rows <- paste0("outcome: ", names(b))
   } else if (inherits(fit, c("logistf", "flic", "flac"))) {
-    x <- .logistf_design(fit)$X
+    d <- .logistf_design(fit)
+    if (isTRUE(d$coding_lost)) {
+      return(list(reason = .LOGISTF_CODING_LOST))
+    }
+    x <- d$X
     trm <- stats::terms(fit$model)
     b <- stats::coef(fit)
     V <- .logistf_vcov(fit)

@@ -612,6 +612,80 @@ test_that("a table runs no call of the user again, and leaves the seed", {
   expect_identical(.Random.seed, seed)
 })
 
+test_that("a table reads a fit under the contrasts it was made with", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  d <- lf_flic_data()
+  d$o <- factor(rep(1:4, 40), ordered = TRUE)
+  d$l <- d$w > 1
+  f <- y ~ x * g + o + l
+  tab <- function(fit, cols = c("b", "ame", "vif")) {
+    as.data.frame(table_regression(
+      fit,
+      show_columns = cols,
+      show_fit_stats = c("nobs", "pseudo_r2_tjur"),
+      output = "long"
+    ))
+  }
+  plain <- ame_spicy(lf_flic(f, d))
+  std <- getOption("contrasts")
+  for (coding in list(
+    c("contr.sum", "contr.poly"),
+    c("contr.helmert", "contr.treatment")
+  )) {
+    withr::with_options(list(contrasts = coding), {
+      m <- logistf::logistf(f, d, pl = FALSE)
+      fits <- list(
+        m,
+        logistf::flic(m),
+        do.call(logistf::flac, list(f, data = d, pl = FALSE))
+      )
+      ref <- lapply(fits, tab)
+      chi2 <- tab(m, c("b", "partial_chi2"))
+    })
+    expect_no_warning(now <- lapply(fits, tab))
+    expect_equal(now, ref, tolerance = 1e-8)
+    expect_equal(tab(m, c("b", "partial_chi2")), chi2, tolerance = 1e-8)
+    # flic() itself run under the option of the session.
+    expect_equal(tab(logistf::flic(m)), ref[[2L]], tolerance = 1e-8)
+    # The coding moves the coefficients, not the predictions.
+    expect_equal(ame_spicy(fits[[2L]]), plain, tolerance = 1e-4)
+    expect_identical(getOption("contrasts"), std)
+  }
+})
+
+test_that("contrasts that are not found are the reason of what is not computed", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  withr::local_package("MASS")
+  d <- lf_flic_data()
+  coding <- list(contrasts = c("contr.sdif", "contr.poly"))
+  withr::with_options(coding, {
+    m <- logistf::logistf(y ~ x + g, d, pl = FALSE)
+    fit <- logistf::flic(m)
+  })
+  why <- "its factors were coded by other contrasts than those of `options("
+  hint <- "Set `options(contrasts = )` as it was when the model was fitted."
+  for (token in c("ame", "partial_chi2", "vif")) {
+    cnd <- expect_warning(
+      out <- table_regression(m, show_columns = c("b", token), output = "long"),
+      why,
+      fixed = TRUE
+    )
+    if (token != "vif") {
+      expect_match(conditionMessage(cnd), hint, fixed = TRUE)
+    }
+    expect_false(any(is.finite(out$estimate[out$estimate_type == token])))
+  }
+  err <- expect_error(as_regression_frame(fit), class = "spicy_unsupported")
+  expect_match(conditionMessage(err), why, fixed = TRUE)
+  expect_match(conditionMessage(err), hint, fixed = TRUE)
+  withr::with_options(coding, expect_no_warning(sp <- ame_spicy(fit)))
+  expect_equal(sp, ame_spicy(lf_flic(y ~ x + g, d)), tolerance = 1e-4)
+})
+
 test_that("a fit with an offset refuses its AME with the reason", {
   skip_on_cran()
   skip_if_not_installed("logistf")

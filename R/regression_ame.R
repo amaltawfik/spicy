@@ -3040,6 +3040,17 @@ extract_ame_glm <- function(
       hint = "Write the offset in the formula, `+ offset(...)`, and refit."
     ))
   }
+  # predict() of a logistf or flac fit codes its factors by the option in
+  # force (.logistf_design()).
+  if (
+    inherits(model, c("logistf", "flac")) &&
+      isTRUE(.logistf_design(model)$coding_lost)
+  ) {
+    return(structure(
+      paste0(.LOGISTF_CODING_LOST, "."),
+      hint = .HINT_LOGISTF_CODING
+    ))
+  }
   # predict() of a logistf, flic or flac fit leaves the offset out of a
   # prediction on data (logistf 1.26.1), and an AME taken on those
   # predictions would be wrong. predict() of a multinom fit reads past the

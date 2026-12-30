@@ -1008,8 +1008,8 @@ detect_factor_term_meta <- function(fit) {
 # The contrast specification of each factor of a fit, by variable: what
 # the fit stores (`fit$contrasts`, a matrix or a function name; a clm keeps
 # those of its scale part apart, a pscl, betareg or ivreg fit one list per
-# part), else the `contrasts` attribute of its model matrix. A logistf has no
-# model.matrix() method and keeps its model frame. NULL when none is found.
+# part), else the `contrasts` attribute of its model matrix. That of a logistf
+# is rebuilt from its model frame. NULL when none is found.
 .spicy_contrast_specs <- function(fit) {
   if (inherits(fit, "rms")) {
     return(.rms_contrast_specs(fit))
@@ -1026,7 +1026,8 @@ detect_factor_term_meta <- function(fit) {
   if (is.null(specs)) {
     X <- function() {
       if (inherits(fit, c("logistf", "flic", "flac"))) {
-        stats::model.matrix(.spicy_get_terms(fit), fit$model)
+        d <- .logistf_design(fit)
+        if (!isTRUE(d$coding_lost)) d$X
       } else {
         stats::model.matrix(fit)
       }

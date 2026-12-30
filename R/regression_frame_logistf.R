@@ -137,7 +137,7 @@ as_regression_frame.flac <- function(
 .logistf_tjur <- function(fit, w) {
   y <- fit$y %||%
     (if (is.data.frame(fit$model)) stats::model.response(fit$model))
-  p <- as.numeric(fit$predict)
+  p <- .logistf_fitted(fit)
   if (is.null(y) || length(y) != length(p)) {
     return(NA_real_)
   }
@@ -148,17 +148,92 @@ as_regression_frame.flac <- function(
 }
 
 
-# The model frame and design matrix of the fit. NULL when the fit was made
-# with `model = FALSE`.
+# The predicted probabilities. `predict` of flic(fit) holds others when `fit`
+# was made under other contrasts than those then in force.
+.logistf_fitted <- function(fit) {
+  stats::plogis(as.numeric(fit$linear.predictors))
+}
+
+
+# The model frame, the design matrix and the case weights of the fit. NULL
+# when the fit was made with `model = FALSE`. The fit does not keep the
+# contrasts of its factors: the design is the one that gives its linear
+# predictors, under the option in force, or else under another pair of the
+# contrasts R has, then in `contrasts`. `coding_lost`: none gives them.
+# `offsets`: how many times they count the offset (.logistf_offsets()).
 .logistf_design <- function(fit) {
   mf <- fit$model
   if (!is.data.frame(mf)) {
     return(NULL)
   }
-  X <- stats::model.matrix(attr(mf, "terms"), mf)
-  w <- mf[["(weights)"]]
-  list(mf = mf, X = X, w = if (is.null(w)) rep(1, nrow(X)) else w)
+  design <- function() stats::model.matrix(attr(mf, "terms"), mf)
+  X <- design()
+  d <- list(mf = mf, X = X, w = mf[["(weights)"]] %||% rep(1, nrow(X)))
+  d$offsets <- .logistf_offsets(fit, X)
+  if (!is.null(d$offsets) || is.null(attr(X, "contrasts"))) {
+    return(d)
+  }
+  old <- options("contrasts")
+  on.exit(options(old))
+  for (contrasts in .contrast_pairs(mf)) {
+    options(contrasts = contrasts)
+    X <- tryCatch(design(), error = function(e) NULL)
+    offsets <- .logistf_offsets(fit, X)
+    if (!is.null(offsets)) {
+      d[c("X", "offsets", "contrasts")] <- list(X, offsets, contrasts)
+      return(d)
+    }
+  }
+  d$coding_lost <- TRUE
+  d
 }
+
+# How many times the linear predictors of the fit count its offset (logistf
+# 1.26.1: once, twice for flic(), never for flac()), 1 without an offset;
+# NULL when the design `X` does not give them.
+.logistf_offsets <- function(fit, X) {
+  b <- stats::coef(fit)
+  if (!identical(colnames(X), names(b))) {
+    return(NULL)
+  }
+  eta <- as.numeric(fit$linear.predictors)
+  gap <- eta - drop(X %*% b)
+  off <- stats::model.offset(fit$model) %||% 0
+  Find(
+    function(k) isTRUE(max(abs(gap - k * off)) <= 1e-7 * (1 + max(abs(eta)))),
+    c(1, 2, 0)
+  )
+}
+
+# The contrasts R has for an unordered and, when the model frame `mf` holds one,
+# an ordered factor, as `options(contrasts = )` takes them.
+.contrast_pairs <- function(mf) {
+  own <- c(
+    "contr.treatment",
+    "contr.sum",
+    "contr.helmert",
+    "contr.SAS",
+    "contr.poly"
+  )
+  ordered <- getOption("contrasts")[[2L]]
+  if (any(vapply(mf, is.ordered, NA))) {
+    ordered <- union(ordered, own)
+  }
+  unlist(lapply(ordered, function(o) lapply(own, c, o)), recursive = FALSE)
+}
+
+# Those the factors of the fit were coded by.
+.logistf_contrasts <- function(fit) {
+  .logistf_design(fit)$contrasts %||% getOption("contrasts")
+}
+
+# Why nothing is computed on a design whose coding is lost, and what to do.
+.LOGISTF_CODING_LOST <- paste0(
+  "its factors were coded by other contrasts than those of ",
+  "`options(contrasts = )`, and the fit does not keep them"
+)
+.HINT_LOGISTF_CODING <-
+  "Set `options(contrasts = )` as it was when the model was fitted."
 
 
 # FLIC sets the intercept so that the mean predicted probability is the
@@ -237,8 +312,21 @@ as_regression_frame.flac <- function(
         class = "spicy_unsupported"
       )
     }
+    if (isTRUE(d$coding_lost)) {
+      spicy_abort(
+        c(
+          paste0(
+            "The standard errors of this `flic` fit cannot be computed: ",
+            .LOGISTF_CODING_LOST,
+            "."
+          ),
+          "i" = .HINT_LOGISTF_CODING
+        ),
+        class = "spicy_unsupported"
+      )
+    }
     .logistf_check_flic_intercept(fit, d)
-    p <- as.numeric(fit$predict)
+    p <- .logistf_fitted(fit)
     V0 <- solve(crossprod(d$X, d$X * (d$w * p * (1 - p))))
     fl <- .logistf_design_fit(fit, d$X, firth = TRUE)
     i0 <- match("(Intercept)", nm)
@@ -291,7 +379,7 @@ as_regression_frame.flac <- function(
 .flic_ame_vcov <- function(fit, V) {
   d <- .logistf_design(fit)
   i0 <- match("(Intercept)", rownames(V))
-  p <- as.numeric(fit$predict)
+  p <- .logistf_fitted(fit)
   wt <- d$w * p * (1 - p)
   g <- drop(crossprod(d$X[, -i0, drop = FALSE], wt)) / sum(wt)
   Vb_g <- drop(V[-i0, -i0, drop = FALSE] %*% g)
@@ -315,6 +403,9 @@ as_regression_frame.flac <- function(
   if (is.null(from) || !is.null(fit$call$data)) {
     return(fit)
   }
+  # Its predictions on the data are to be its fitted values.
+  old <- options(contrasts = .logistf_contrasts(fit))
+  on.exit(options(old))
   envs <- unique(Filter(
     is.environment,
     c(list(environment(fit$formula), globalenv()), .calling_envs())
@@ -444,6 +535,10 @@ as_regression_frame.flac <- function(
   .check_logistf_available()
   .logistf_check_level(fit, ci_level)
   .logistf_warn_ignored_subset(fit)
+  # predict(), which the AME calls, and the refits code the factors by the
+  # option in force.
+  old <- options(contrasts = .logistf_contrasts(fit))
+  on.exit(options(old))
   nm <- names(stats::coef(fit))
   est <- unname(stats::coef(fit))
   V <- .logistf_vcov(fit)
@@ -652,6 +747,14 @@ as_regression_frame.flac <- function(
     .warn_ml_model_undefined(
       model_id,
       "the fit was made with `model = FALSE`, which keeps no model frame"
+    )
+    return(coefs)
+  }
+  if (isTRUE(d$coding_lost)) {
+    .warn_ml_model_undefined(
+      model_id,
+      .LOGISTF_CODING_LOST,
+      .HINT_LOGISTF_CODING
     )
     return(coefs)
   }
