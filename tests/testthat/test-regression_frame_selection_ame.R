@@ -819,6 +819,39 @@ test_that("a variance that is not finite leaves the estimates alone", {
   }
 })
 
+test_that("`ame_type` moves the predictors of the selection equation", {
+  skip_if_no_sa()
+  sa_formulas()
+  d <- sa_data()
+  fits <- list(
+    sampleSelection::heckit(sa_s, sa_o, d),
+    sampleSelection::selection(sa_s, sa_o, d, weights = d$w)
+  )
+  weights <- list(rep(1, nrow(d)), d$w)
+  for (i in 1:2) {
+    w <- weights[[i]]
+    # The weights brought to the number of rows, whole numbers or not: the
+    # same standard deviation in the two equations.
+    v <- w / mean(w)
+    sd_w <- function(x) {
+      sqrt(sum(v * (x - stats::weighted.mean(x, v))^2) / (nrow(d) - 1))
+    }
+    for (type in c("unit", "sd")) {
+      step <- function(x) if (type == "unit") 1 else sd_w(d[[x]])
+      got <- sa_ame(fits[[i]], ame_type = type)
+      for (x in c("age", "educ")) {
+        want <- sa_move(fits[[i]], "selection", sa_s, d, x, step(x), w = w)
+        a <- got[got$term == paste0("selection: ", x), ]
+        expect_equal(a$estimate, want$est, tolerance = 1e-8, label = x)
+        expect_equal(a$std.error, want$se, tolerance = 5e-3, label = x)
+      }
+      b <- stats::coef(fits[[i]])[fits[[i]]$param$index$betaO][["educ"]]
+      a <- got[got$term == "outcome: educ", ]
+      expect_equal(a$estimate, b * step("educ"), tolerance = 1e-8)
+    }
+  }
+})
+
 test_that("the warnings name the equation, and the model in a table of several", {
   skip_if_no_sa()
   d <- sa_data()

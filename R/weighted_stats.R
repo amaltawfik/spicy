@@ -83,9 +83,13 @@
 # Are the prior weights `w` of `fit` numbers of trials? Only for a
 # binomial or quasi-binomial family whose weights are all whole numbers:
 # R defines them so, and the prior weights of a cbind() response already
-# hold the trials. Non-integer binomial weights, and every other family,
+# hold the trials. Non-integer binomial weights, every other family and the
+# equations of a selection model, whose weights are those of its likelihood,
 # follow the general rule of .reg_wmoments().
 .reg_trials_weights <- function(fit, w) {
+  if (inherits(fit, "spicy_selection_equation")) {
+    return(FALSE)
+  }
   # The weights of a Bayesian fit weight the likelihood; its trials are
   # those of .bayes_fit_weights().
   if (inherits(fit, c("brmsfit", "stanreg"))) {
