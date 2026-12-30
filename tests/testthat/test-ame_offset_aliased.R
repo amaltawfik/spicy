@@ -264,15 +264,44 @@ test_that("an offset the predictions leave out empties the AME cells", {
     ao_quiet(ao_ame(mgcv::gam(y ~ x + g + offset(lo), data = ao_d))),
     "gam, identity"
   )
-  # predict() of a glmmTMB fit fails on the vector, given as the argument
-  # or read by the formula.
+  # predict() of a glmmTMB fit fails on a vector given as the argument.
   why <- "its offset is not a column of its data"
   ao_empty(
     glmmTMB::glmmTMB(cnt ~ x + g + (1 | id), ao_dn, poisson, offset = ao_off),
     why,
     "refit with `+ offset(column)` in the formula"
   )
-  ao_empty(glmmTMB::glmmTMB(cnt ~ x + g + offset(ao_off), ao_d, poisson), why)
+  ao_empty(glmmTMB::glmmTMB(cnt ~ x + g, ao_d, poisson, offset = ao_off), why)
+})
+
+test_that("a vector read by the offset of a glmmTMB formula keeps its AME", {
+  ao_skip("glmmTMB")
+  # Held in the data as any vector a formula keeps outside them: the AME are
+  # those of the fit that has it as a column, `lo`, with missing rows and
+  # with random effects too.
+  ao_same(
+    ao_ame(glmmTMB::glmmTMB(cnt ~ x + g + offset(ao_off), ao_d, poisson)),
+    ao_ame(glmmTMB::glmmTMB(cnt ~ x + g + offset(lo), ao_d, poisson)),
+    "glmmTMB, vector in the formula",
+    est = 1e-6
+  )
+  on_missing <- function(f) glmmTMB::glmmTMB(f, ao_dn, poisson)
+  ao_same(
+    ao_ame(on_missing(cnt ~ x + g + offset(ao_off))),
+    ao_ame(on_missing(cnt ~ x + g + offset(lo))),
+    "glmmTMB, vector in the formula, missing rows",
+    est = 1e-6
+  )
+  by_vector <- on_missing(cnt ~ x + g + offset(ao_off) + (1 | id))
+  by_column <- on_missing(cnt ~ x + g + offset(lo) + (1 | id))
+  for (re in c("marginal", "conditional")) {
+    ao_same(
+      ao_ame(by_vector, ame_re = re),
+      ao_ame(by_column, ame_re = re),
+      paste("glmmTMB, vector in the formula,", re),
+      est = 1e-6
+    )
+  }
 })
 
 test_that("a vector as the offset of a fixest fit empties the AME cells", {
