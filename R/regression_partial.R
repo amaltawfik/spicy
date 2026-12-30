@@ -1240,6 +1240,10 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
   if (is.null(V)) {
     return(NULL) # nocov
   }
+  # A coefficient glmmTMB dropped as aliased is NA, and has no test.
+  kept <- !is.na(bhat)
+  bhat <- bhat[kept]
+  V <- V[kept, kept, drop = FALSE]
   # A coefficient glmmTMB maps out -- the intercept of the ordinal family,
   # fixed at 0 because the cut-points carry the location -- has an all-NA
   # row in vcov(). It is a constant: variance and covariances 0, which
@@ -1271,17 +1275,20 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
     },
     error = function(e) NULL
   )
-  # The data of an lme that cannot be found, or a column lme4 dropped:
-  # no test.
+  # The dropped column is out of the design, not of its `assign`.
+  assign_idx <- attr(mm, "assign")
+  if (length(assign_idx) == length(kept)) {
+    assign_idx <- assign_idx[kept]
+  }
+  # The data of an lme that cannot be found: no test.
   if (
     is.null(mm) ||
       ncol(mm) != length(bhat) ||
-      length(attr(mm, "assign")) != ncol(mm)
+      length(assign_idx) != ncol(mm)
   ) {
     return(NULL)
   }
 
-  assign_idx <- attr(mm, "assign")
   trm <- stats::terms(fixed_form)
   term_labels <- attr(trm, "term.labels")
   if (

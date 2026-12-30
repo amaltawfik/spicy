@@ -662,6 +662,33 @@ test_that("the sandwich of an aliased glmmTMB fit holds with a dispersion model"
   expect_equal(a, b, tolerance = 1e-3)
 })
 
+test_that("the term tests of an aliased glmmTMB fit are those of its columns", {
+  ao_skip("glmmTMB")
+  tests <- function(f, ...) {
+    fit <- suppressMessages(glmmTMB::glmmTMB(f, ao_d, poisson))
+    rows <- as.data.frame(table_regression(
+      fit,
+      show_columns = c("b", "partial_chi2"),
+      output = "long",
+      ...
+    ))
+    rows <- rows[rows$estimate_type == "partial_chi2", ]
+    expect_gt(nrow(rows), 0L)
+    rows[c("term", "estimate", "df")]
+  }
+  # `h` is `g` again: a term without a column of its own.
+  alias <- cnt ~ x + x2 + g + h + (1 | id)
+  sound <- cnt ~ x + g + (1 | id)
+  for (vc in c("classical", "CR0")) {
+    expect_equal(
+      tests(alias, vcov = vc),
+      tests(sound, vcov = vc),
+      tolerance = 1e-3,
+      ignore_attr = "row.names"
+    )
+  }
+})
+
 test_that("the table of an aliased glmmTMB fit does not repeat its message", {
   ao_skip("glmmTMB")
   fit <- suppressMessages(glmmTMB::glmmTMB(
