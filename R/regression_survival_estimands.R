@@ -830,7 +830,10 @@
   if (length(skipped) > 0L && nrow(rows) == 0L) {
     spicy_warn(
       c(
-        "RMST / risk-difference columns: no predictor to contrast.",
+        sprintf(
+          "RMST / risk-difference columns%s: no predictor to contrast.",
+          .ame_where()
+        ),
         "i" = sprintf(
           "The effect of one more unit is not defined for %s: compute the variable in the data and refit.",
           paste0("`", skipped, "`", collapse = ", ")

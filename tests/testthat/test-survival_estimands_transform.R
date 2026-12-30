@@ -315,6 +315,30 @@ test_that("a term one more unit does not move has no row, and the note names it"
   }
 })
 
+test_that("a model without a contrast is named in a table of several", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  d <- tf_lung()
+  Surv <- survival::Surv
+  ranked <- survival::coxph(Surv(time, status) ~ rank(age), d)
+  bare <- survival::coxph(Surv(time, status) ~ sex, d)
+  said <- function(models, where) {
+    expect_warning(
+      table_regression(
+        models,
+        show_columns = c("b", "rmst"),
+        tau = 365,
+        boot_n = 2
+      ),
+      paste0("risk-difference columns", where, ": no predictor to contrast."),
+      fixed = TRUE,
+      class = "spicy_caveat"
+    )
+  }
+  said(list(bare = bare, ranked = ranked), " (ranked)")
+  said(ranked, "")
+})
+
 test_that("each level of factor(x) is contrasted, and tau = 'minmax' reads its levels", {
   skip_on_cran()
   skip_if_not_installed("survival")
