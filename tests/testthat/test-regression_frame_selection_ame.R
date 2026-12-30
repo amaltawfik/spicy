@@ -878,16 +878,18 @@ test_that("the note says what the AME of each equation is", {
     "computed on the probability of being observed."
   )
   cols <- c("b", "ame")
-  expect_match(sa_text(ml, show_columns = cols), en, fixed = TRUE)
-  expect_match(sa_text(two, show_columns = cols), en, fixed = TRUE)
-  expect_no_match(sa_text(ml), "being observed", fixed = TRUE)
+  text <- sa_text(ml, show_columns = cols)
+  expect_match(text, en, fixed = TRUE)
   # The equations share the column of a response category, and the AME are on
   # none.
-  expect_match(
-    sa_text(ml, show_columns = cols),
-    "AME = average marginal effect;",
-    fixed = TRUE
-  )
+  expect_match(text, "AME = average marginal effect;", fixed = TRUE)
+  expect_match(sa_text(two, show_columns = cols), en, fixed = TRUE)
+  expect_no_match(sa_text(ml), "being observed", fixed = TRUE)
+  # An equation without AME has no sentence.
+  bare <- sampleSelection::selection(lfp ~ age + educ, wage ~ 1, d)
+  text <- sa_text(bare, show_columns = cols)
+  expect_match(text, "probability of being observed.", fixed = TRUE)
+  expect_no_match(text, "whole population", fixed = TRUE)
   withr::local_options(spicy.language = "fr")
   expect_match(
     sa_text(ml, show_columns = cols),

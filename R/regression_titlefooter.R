@@ -947,8 +947,12 @@ build_ame_quantity_footer_block_from_frames <- function(
         symmetric <- c("gaussian", "logistic", "t")
         law <- f$info$extras$distribution %||% "gaussian"
         if (law %in% symmetric) "tobit" else "median"
-      } else if (f$info$class %in% c("nls", "selection")) {
-        f$info$class
+      } else if (identical(f$info$class, "nls")) {
+        "nls"
+      } else if (identical(f$info$class, "selection")) {
+        # The equations with an AME.
+        has <- f$coefs$estimate_type == "ame" & !is.na(f$coefs$estimate)
+        paste(unique(f$coefs$outcome_level[has]), "equation")
       } else if (identical(f$info$class, "survreg")) {
         # A distribution fitted on log T has a survival time; the others
         # model the response itself.
@@ -993,8 +997,11 @@ build_ame_quantity_footer_block_from_frames <- function(
   if ("median" %in% quantity) {
     out <- c(out, spicy_str("note_ame_median"))
   }
-  if ("selection" %in% quantity) {
-    out <- c(out, spicy_str("note_ame_selection"))
+  if ("outcome equation" %in% quantity) {
+    out <- c(out, spicy_str("note_ame_outcome_equation"))
+  }
+  if ("selection equation" %in% quantity) {
+    out <- c(out, spicy_str("note_ame_selection_equation"))
   }
   if (any(startsWith(as.character(quantity), "truncated_"))) {
     out <- c(out, spicy_str("note_ame_truncated"))
