@@ -5238,7 +5238,15 @@ extract_ame_glm <- function(
     jacobian = !is.null(contrast),
     robust = !is.null(vcov_type) && !.is_model_vcov(vcov_type)
   )
-  if (is.null(ame_rows) || nrow(ame_rows) == 0L) {
+  # No row, or rows of another structure, which share no column with the
+  # coefficients: nothing to attach. .compute_ame_rows_for_frame() returns
+  # none of the second kind, and the guard keeps a mocked caller from binding
+  # garbage rows to the frame.
+  if (
+    is.null(ame_rows) ||
+      nrow(ame_rows) == 0L ||
+      length(intersect(names(coefs), names(ame_rows))) == 0L
+  ) {
     return(coefs)
   }
   if (length(unique(df_coef)) > 1L) {
@@ -5361,12 +5369,6 @@ extract_ame_glm <- function(
     }
   }
   ame_rows <- .ame_contrast_references(ame_rows, fit)
-  # Defensive no-op: a structurally-incompatible AME frame (no shared columns)
-  # is never produced by .compute_ame_rows_for_frame, but guard so a future /
-  # mocked caller cannot inject garbage rows into the coefs frame.
-  if (length(intersect(names(coefs), names(ame_rows))) == 0L) {
-    return(coefs)
-  }
   # Column-union rbind: per-category AME rows carry an `outcome_level` column
   # the proportional-odds B rows (polr / clm) lack, and the base coefs may carry
   # columns the AME rows lack. Pad both sides to the union so the structured
