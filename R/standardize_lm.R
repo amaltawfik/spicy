@@ -1043,10 +1043,10 @@ extract_beta_rows <- function(
           call_copy$offset <- off$offset / y_sd
         }
       }
-      suppressMessages(suppressWarnings(eval(
+      .merMod_in_data_units(suppressMessages(suppressWarnings(eval(
         call_copy,
         envir = parent.frame()
-      )))
+      ))))
     },
     error = function(e) {
       engine_error <<- conditionMessage(e)

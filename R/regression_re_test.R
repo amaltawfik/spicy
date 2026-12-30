@@ -186,7 +186,7 @@
   tryCatch(
     suppressWarnings(suppressMessages({
       cl <- stats::update(fit, formula = new_f, evaluate = FALSE)
-      eval(cl, environment(f) %||% parent.frame())
+      .merMod_in_data_units(eval(cl, environment(f) %||% parent.frame()))
     })),
     error = function(e) NULL
   )

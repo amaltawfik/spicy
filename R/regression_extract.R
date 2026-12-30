@@ -2011,12 +2011,9 @@ detect_factor_term_meta <- function(fit) {
 
 # A merMod fit with the columns of its design matrix renamed by `rename`,
 # which gives two of its terms, `labels`, one name: the one lme4 dropped is
-# forgotten, as are the contrasts of a factor out of `variables`. The matrix
-# is a read-only field of the `pp` slot, made again as its copy() method does.
+# forgotten, as are the contrasts of a factor out of `variables`.
 .rename_design <- function(fit, rename, labels, variables) {
-  fields <- setdiff(names(lme4::merPredD$fields()), "Ptr")
-  pp <- mget(fields, envir = as.environment(fit@pp$copy()))
-  X <- pp$X
+  X <- fit@pp$X
   colnames(X) <- rename(colnames(X))
   # The place of each dropped column in the matrix that had them all.
   dropped <- attr(X, "col.dropped")
@@ -2030,10 +2027,83 @@ detect_factor_term_meta <- function(fit) {
   attr(X, "assign") <- term[attr(X, "assign") + 1L]
   coded <- attr(X, "contrasts")
   attr(X, "contrasts") <- coded[names(coded) %in% variables]
-  pp$X <- X
-  fit@pp <- do.call(lme4::merPredD$new, c(pp, n = nrow(pp$V)))
+  fit <- .with_pp(fit, X = X)
   if (inherits(fit, "lmerModLmerTest")) {
     dimnames(fit@vcov_beta) <- lapply(dimnames(fit@vcov_beta), rename)
+  }
+  fit
+}
+
+# A merMod fit with other values for fields of its `pp` slot, which are
+# read-only: the slot is made again as its copy() method does.
+.with_pp <- function(fit, ...) {
+  fields <- setdiff(names(lme4::merPredD$fields()), "Ptr")
+  pp <- mget(fields, envir = as.environment(fit@pp$copy()))
+  pp <- utils::modifyList(pp, list(...))
+  fit@pp <- do.call(lme4::merPredD$new, c(pp, n = nrow(pp$V)))
+  fit
+}
+
+# A merMod fit in the units of the data. Under `autoscale = TRUE`, which
+# lme4 (2.0 on) advises for a predictor in large units, the model is fitted on
+# centered and scaled predictors, and the fit keeps in them its design, its
+# coefficients and its second derivatives. fixef() and vcov() bring their
+# results back, the first not for a single predictor (lme4 2.1.0). What reads
+# the fit itself does not: the marginal AME, the predictions marginaleffects
+# makes at other coefficients, the df of lmerTest, the variance of pbkrtest.
+.merMod_in_data_units <- function(fit) {
+  X <- if (inherits(fit, "merMod")) fit@pp$X
+  size <- attr(X, "scaled:scale")
+  if (is.null(size)) {
+    return(fit)
+  }
+  center <- attr(X, "scaled:center")
+  one <- colnames(X) == "(Intercept)"
+  if (!is.null(center) && !any(one)) {
+    spicy_abort(
+      c(
+        "This `lme4` fit has no intercept and centered predictors.",
+        "x" = "Under `autoscale = TRUE`, its model is not that of its formula.",
+        "i" = "Refit it without `autoscale`."
+      ),
+      class = "spicy_unsupported"
+    )
+  }
+  # The design of the data is X %*% A, and its coefficients solve(A, beta).
+  i <- if (is.null(names(size))) {
+    which(!one)
+  } else {
+    match(names(size), colnames(X))
+  }
+  p <- ncol(X)
+  A <- diag(p)
+  A[cbind(i, i)] <- size
+  A[one, i] <- center %||% 0
+  kept <- attributes(X)
+  X <- X %*% A
+  attributes(X) <- kept[!names(kept) %in% c("scaled:scale", "scaled:center")]
+  fit <- .with_pp(
+    fit,
+    X = X,
+    beta0 = solve(A, fit@pp$beta0),
+    delb = solve(A, fit@pp$delb)
+  )
+  fit@beta <- solve(A, fit@beta)
+  # The likelihood by REML depends on the units of the design.
+  cmp <- c("ldRX2", "REML")
+  fit@devcomp$cmp[cmp] <- fit@devcomp$cmp[cmp] + 2 * sum(log(size))
+  H <- fit@optinfo$derivs$Hessian
+  m <- length(fit@theta)
+  if (is.matrix(H) && nrow(H) == m + p) {
+    B <- diag(m + p)
+    B[m + seq_len(p), m + seq_len(p)] <- A
+    fit@optinfo$derivs$Hessian <- crossprod(B, H %*% B)
+  }
+  if (inherits(fit, "lmerModLmerTest")) {
+    fit@vcov_beta <- .merMod_vcov(fit)
+    fit@Jac_list <- lapply(fit@Jac_list, function(J) {
+      solve(A, t(solve(A, J)))
+    })
   }
   fit
 }

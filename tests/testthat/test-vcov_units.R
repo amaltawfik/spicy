@@ -640,6 +640,67 @@ test_that("lmer: the standard error of a random slope in every unit", {
   expect_identical(.merMod_theta_size(fit), rep(1, length(fit@theta)))
 })
 
+test_that("a fit under `autoscale = TRUE` is read in the units of the data", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("lmerTest")
+  skip_if_not_installed("numDeriv")
+  skip_if_not_installed("broom")
+  skip_if_not_installed("marginaleffects")
+  skip_if_not("autoscale" %in% names(formals(lme4::glmerControl)))
+  d <- vu_data()
+  far <- vu_in(d, 1000)
+  # The AME look the data of a fit up from its formula.
+  logit <- function(f, d, ...) {
+    environment(f) <- environment()
+    control <- lme4::glmerControl(...)
+    lme4::glmer(f, data = d, family = stats::binomial(), control = control)
+  }
+  linear <- function(f, d, ...) {
+    environment(f) <- environment()
+    lmerTest::lmer(f, data = d, control = lme4::lmerControl(...))
+  }
+  expect_same <- function(model, f, ...) {
+    one <- vu_rows(model(f, vu_in(d, 1)), 1, ...)
+    at <- vu_rows(model(f, far, autoscale = TRUE), 1000, ...)
+    expect_identical(at$row, one$row)
+    expect_lt(max(abs(at$b - one$b) / one$se), 0.01)
+    expect_lt(max(abs(at$se / one$se - 1)), 5e-3)
+    expect_lt(max(abs(at$p - one$p), na.rm = TRUE), 5e-3)
+  }
+  # The marginal AME took coefficients of scaled predictors for those of the
+  # data. With a single predictor, so does fixef() of lme4.
+  expect_same(logit, bin ~ income + x2 + (1 | id), show_columns = VU_AME)
+  expect_same(logit, bin ~ income + (1 | id))
+  expect_same(linear, score ~ income + x2 + (1 | id), show_columns = VU_AME)
+  # The Satterthwaite df and the REML criterion.
+  near <- linear(score ~ income + (1 | id), vu_in(d, 1))
+  own <- .merMod_in_data_units(
+    linear(score ~ income + (1 | id), far, autoscale = TRUE)
+  )
+  df <- function(fit) stats::coef(summary(fit))[, "df"]
+  expect_lt(max(abs(df(own) / df(near) - 1)), 1e-3)
+  gap <- as.numeric(stats::logLik(near) - stats::logLik(own))
+  expect_lt(abs(gap - log(1000)), 1e-3)
+  # The test of a random intercept, against the fit without it, by REML.
+  lrt <- function(d, ...) {
+    d$item <- factor(rep(1:8, each = nrow(d) / 8L))
+    d$score <- d$score + 0.3 * (as.integer(d$item) %% 3L - 1)
+    fit <- linear(score ~ income + x2 + (1 | id) + (1 | item), d, ...)
+    td <- as.data.frame(broom::tidy(table_regression(fit, re_test = "lrt")))
+    td$statistic[td$term == "re::id::(Intercept)"]
+  }
+  one <- lrt(vu_in(d, 1))
+  expect_gt(one, 1)
+  expect_lt(abs(lrt(far, autoscale = TRUE) / one - 1), 1e-3)
+  # Centered predictors and no intercept: another model.
+  expect_error(
+    table_regression(logit(bin ~ 0 + income + (1 | id), far, autoscale = TRUE)),
+    "no intercept and centered predictors",
+    class = "spicy_unsupported"
+  )
+})
+
 # ---- A singular information --------------------------------------------------
 
 test_that("a singular information has no inverse, and the table says so", {

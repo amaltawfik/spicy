@@ -412,10 +412,11 @@ validate_models_input <- function(
 # ...), the attribute of its model frame (`$model`, `$frame` of glmmTMB)
 # and of the `frame` slot of an S4 fit (merMod). A copy is changed, never
 # the user's object, and a fit without "exclude" is returned as it is.
-# A fit by glmmTMB() or glmer() gets the second derivatives of its criterion
+# A fit of lme4 is put in the units of the data (.merMod_in_data_units()), and
+# one by glmmTMB() or glmer() gets the second derivatives of its criterion
 # that do not depend on the units (.fit_with_hessian()).
 .fit_as_omit <- function(fit) {
-  fit <- .fit_with_hessian(fit)
+  fit <- .fit_with_hessian(.merMod_in_data_units(fit))
   to_omit <- function(na) {
     class(na)[class(na) == "exclude"] <- "omit"
     na

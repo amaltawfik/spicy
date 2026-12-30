@@ -2167,7 +2167,8 @@ validate_regression_frame <- function(frame) {
       }
       cl$subset <- NULL
       cl <- .own_family(cl, fit)
-      eval(cl, environment(stats::formula(fit)) %||% parent.frame())
+      env <- environment(stats::formula(fit)) %||% parent.frame()
+      .merMod_in_data_units(eval(cl, env))
     })),
     error = function(e) NULL
   )

@@ -277,7 +277,8 @@
 #' The standard errors of a `glmer` or `glmmTMB` fit do not depend on the
 #' units of the predictors. Those of `summary()` do: they can be wrong for
 #' a predictor that takes large values, such as an income in francs or a
-#' calendar year.
+#' calendar year. A `lme4` fit made with `autoscale = TRUE` is read in the
+#' units of the data, its REML criterion (`AIC`, `BIC`) included.
 #'
 #' `show_columns = "df"` prints the degrees of freedom of each t test in
 #' a column, blank for a z test.
