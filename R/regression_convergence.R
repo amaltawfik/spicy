@@ -402,25 +402,35 @@
 
 
 # A fit that says it converged can still hold a negative variance, whose
-# sqrt() is NaN. One classed warning names the coefficients, as vcov()
-# does; TRUE when given. vcov() is read only after a NaN: one that R warned
-# about (`nan`), or a standard error of the frame.
+# sqrt() is NaN, or a singular information, which has no inverse and leaves
+# every variance NA. One classed warning names the coefficients, as vcov()
+# does; TRUE when given. vcov() is read only after a NaN that R warned about
+# (`nan`), or when an estimate of the frame has no standard error.
 .warn_negative_variance <- function(frame, fit, nan) {
-  if (!nan && !any(is.nan(frame$coefs$std_error))) {
+  empty <- is.na(frame$coefs$std_error) & !is.na(frame$coefs$estimate)
+  if (!nan && !any(empty)) {
     return(FALSE)
   }
-  v <- tryCatch(diag(as.matrix(stats::vcov(fit))), error = function(e) NULL)
+  v <- tryCatch(diag(as.matrix(.fit_vcov(fit))), error = function(e) NULL)
   # vcov() of a glmmTMB fit is a list of matrices, whose diag() is a list.
   v <- if (is.numeric(v)) v
   gone <- names(v)[which(v < 0)]
-  if (length(gone) == 0L) {
+  singular <- length(v) > 0L && all(is.na(v) & !is.nan(v))
+  if (length(gone) == 0L && !singular) {
     return(FALSE)
   }
   spicy_warn(
     c(
       sprintf(
-        "Negative variance of %s (outcome: %s); SE, CI and p are left empty.",
-        paste0("`", gone, "`", collapse = ", "),
+        "%s (outcome: %s); SE, CI and p are left empty.",
+        if (singular) {
+          sprintf("Singular information matrix of a `%s` fit", class(fit)[1L])
+        } else {
+          paste(
+            "Negative variance of",
+            paste0("`", gone, "`", collapse = ", ")
+          )
+        },
         frame$info$dv
       ),
       "i" = "The data may not identify every parameter: simplify the model."

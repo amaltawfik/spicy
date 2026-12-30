@@ -6,10 +6,10 @@
 #
 #   * stats::coef(fit) returns a MATRIX with one row per non-reference
 #     outcome level and one column per predictor (incl. Intercept).
-#   * stats::vcov(fit) is a flat matrix using "<outcome>:<term>" row /
-#     column names that index every parameter in the model.
-#   * summary(fit)$standard.errors carries the SEs in the same
-#     matrix-shape as coef.
+#   * The variance is a flat matrix using "<outcome>:<term>" row /
+#     column names that index every parameter in the model. It is that
+#     of .multinom_vcov(), not of vcov() or summary(), which depend on
+#     the units of the predictors (R/vcov_fit.R).
 #   * nnet does NOT compute p-values; we derive Wald-z asymptotic
 #     inference from est / se.
 #   * nobs(multinom) is NOT defined; total observations live at
@@ -182,25 +182,27 @@ as_regression_frame.multinom <- function(
 # vector -- we handle both shapes.
 .multinom_coefs <- function(fit, ci_level) {
   cf <- stats::coef(fit)
-  se_mat <- summary(fit)$standard.errors
 
   # Normalize to matrix form (n_outcomes-1) x (n_predictors).
   if (is.matrix(cf)) {
     coef_mat <- cf
-    se_full <- as.matrix(se_mat)
   } else {
     # Binary multinom: coef returns a flat named numeric vector. Promote
     # to a 1-row matrix with the lone non-reference outcome as the row.
     non_ref <- (fit$lev %||% character(0))
     non_ref <- non_ref[non_ref != fit$lev[1L]]
-    # nocov: a binary multinom keeps its two levels in `lev`, and its
-    # standard errors as a vector: the second arm of each line below is
-    # not reached.
+    # nocov: a binary multinom keeps its two levels in `lev`: the second
+    # arm of the line below is not reached.
     rn <- if (length(non_ref) == 1L) non_ref else "outcome" # nocov
     coef_mat <- matrix(cf, nrow = 1L, dimnames = list(rn, names(cf)))
-    se_vec <- if (is.null(dim(se_mat))) se_mat else se_mat[1L, ] # nocov
-    se_full <- matrix(se_vec, nrow = 1L, dimnames = list(rn, names(se_vec)))
   }
+  # The variance follows the coefficients of each outcome in turn.
+  se_full <- matrix(
+    sqrt(diag(.fit_vcov(fit))),
+    nrow = nrow(coef_mat),
+    byrow = TRUE,
+    dimnames = dimnames(coef_mat)
+  )
 
   # Shared factor-meta for predictor names (column names of coef_mat).
   factor_meta <- detect_factor_term_meta(fit)

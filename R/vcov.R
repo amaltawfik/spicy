@@ -716,8 +716,7 @@ compute_model_vcov <- function(
     )
   }
   if (identical(type, "classical")) {
-    # A merMod fit reads lme4's own method (see .merMod_vcov()).
-    return(if (inherits(fit, "merMod")) .merMod_vcov(fit) else stats::vcov(fit))
+    return(.fit_vcov(fit))
   }
 
   # glmmTMB: its own cluster sandwich (R/vcov_glmmTMB.R), which also
@@ -876,8 +875,7 @@ compute_model_vcov <- function(
         .abort_single_cluster(type)
       }
       .refuse_cr_multinom_counts(fit, type)
-      # A polr, a clm, an mblogit, a survreg, a weighted multinom or a fit
-      # with zero weights: the form D M D (.weighted_cluster_vcov()).
+      # Most of these classes: the form D M D (.weighted_cluster_vcov()).
       vc_w <- tryCatch(
         .weighted_cluster_vcov(fit, cluster, type),
         error = function(e) {
@@ -2408,14 +2406,7 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
 #     unweighted observations duplicated the appropriate number of times"
 #     ([P] _robust, Methods and formulas, p. 23, Stata 19), each copy of a
 #     row in the cluster of the row;
-#   * a polr, multinom, betareg, zeroinfl or hurdle fit with rows of zero
-#     weight. vcovCL() counts them in n, against a model variance that
-#     leaves them out (184/189 on the measure written above
-#     .ZERO_WEIGHT_CR_EXACT, 7 % for multinom); D M D on the rows of
-#     positive weight,
-#     the clusters counted there, equals the matrix of the fit without
-#     those rows (1e-14);
-#   * a multinom fitted with weights other than 1. sandwich's
+#   * a multinom, whose variance is .multinom_vcov(). sandwich's
 #     estfun.multinom() reads the weights in model.frame(), where nnet
 #     keeps none: its scores were unweighted, and vcovCL() gave standard
 #     errors of 0.09 to 0.43 on MASS::birthwt with weights of 1 to 3,
@@ -2423,6 +2414,12 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
 #     7.3-20, 2026-12-18). The scores are weighted here
 #     (.multinom_weighted_estfun()), and D M D is the variance of the
 #     expanded data, as for the polr above;
+#   * a betareg, a zeroinfl or a hurdle with rows of zero weight, and any of
+#     the above with some. vcovCL() counts them in n, against a model
+#     variance that leaves them out (184/189 on the measure written above
+#     .ZERO_WEIGHT_CR_EXACT, 7 % for multinom); D M D on the rows of positive
+#     weight, the clusters counted there, equals the matrix of the fit
+#     without those rows (1e-14);
 #   * an mblogit, whose scores are .mblogit_estfun();
 #   * a survreg or a tobit (.survreg_cluster_vcov()).
 # NULL for any other fit, which takes vcovCL().
@@ -2432,21 +2429,7 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
   }
   zw <- .zero_weight_rows(fit)
   if (is.null(zw)) {
-    if (inherits(fit, "multinom")) {
-      w <- as.vector(fit$weights)
-      if (is.null(w) || all(abs(w - 1) < 1e-12)) {
-        return(NULL)
-      }
-      keep <- rep.int(TRUE, length(cluster))
-      return(.dmd_cluster_vcov(
-        fit,
-        .multinom_weighted_estfun(fit),
-        cluster,
-        keep,
-        type
-      ))
-    }
-    if (!inherits(fit, c("polr", "clm", "mblogit"))) {
+    if (!inherits(fit, c("polr", "clm", "multinom", "mblogit"))) {
       return(NULL)
     }
     keep <- rep.int(TRUE, length(cluster))
@@ -2510,7 +2493,10 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
 # D M D, M the cross-product of `u`: the scores for HC0, their sums by
 # cluster for CR0.
 .dmd_vcov <- function(fit, u) {
-  d <- stats::vcov(fit)
+  d <- .fit_vcov(fit)
+  if (all(is.na(d))) {
+    stop("The information matrix of the model is singular.")
+  }
   nm <- colnames(u)
   if (!is.null(nm) && all(nm %in% rownames(d))) {
     d <- d[nm, nm, drop = FALSE]
@@ -2518,18 +2504,33 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
   d %*% crossprod(u) %*% d
 }
 
-# The distribution and the density of the latent variable, by link.
+# The distribution of the latent variable, its density and the derivative of
+# the density, by link.
 .CUMULATIVE_LINKS <- list(
-  logit = list(p = stats::plogis, d = stats::dlogis),
-  probit = list(p = stats::pnorm, d = stats::dnorm),
-  cauchit = list(p = stats::pcauchy, d = stats::dcauchy),
+  logit = list(
+    p = stats::plogis,
+    d = stats::dlogis,
+    g = function(q) -stats::dlogis(q) * tanh(q / 2)
+  ),
+  probit = list(
+    p = stats::pnorm,
+    d = stats::dnorm,
+    g = function(q) -q * stats::dnorm(q)
+  ),
+  cauchit = list(
+    p = stats::pcauchy,
+    d = stats::dcauchy,
+    g = function(q) -2 * pi * q * stats::dcauchy(q)^2
+  ),
   cloglog = list(
     p = function(q) -expm1(-exp(q)),
-    d = function(q) exp(q - exp(q))
+    d = function(q) exp(q - exp(q)),
+    g = function(q) -exp(q - exp(q)) * expm1(q)
   ),
   loglog = list(
     p = function(q) exp(-exp(-q)),
-    d = function(q) exp(-q - exp(-q))
+    d = function(q) exp(-q - exp(-q)),
+    g = function(q) exp(-q - exp(-q)) * expm1(-q)
   )
 )
 

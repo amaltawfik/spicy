@@ -131,10 +131,14 @@
 #'
 #' @section Standard errors, degrees of freedom and intervals:
 #' `r spicy:::.sec_anchor("Standard errors, degrees of freedom and intervals")`
-#' The coefficients are tested by Wald z. For `multinom` and
-#' `mblogit`, `"HC0"` is the sandwich of the scores of the observations,
-#' without a small-sample factor, and `"CR0"` the same with the scores
-#' summed by cluster. `"CR1"` scales the CR0 sandwich by
+#' The coefficients are tested by Wald z. The standard errors of a
+#' `multinom` fit do not depend on the units of the predictors. Those of
+#' `summary()` do: they are wrong for a predictor that takes large values,
+#' such as an income in francs.
+#'
+#' For `multinom` and `mblogit`, `"HC0"` is the sandwich of the scores of
+#' the observations, without a small-sample factor, and `"CR0"` the same
+#' with the scores summed by cluster. `"CR1"` scales the CR0 sandwich by
 #' \eqn{G/(G-1)}{G/(G-1)}, `G` the number of clusters. `mlogit` takes
 #' `"CR0"` and `"CR1"`, by clusters of choice situations. A row of a
 #' matrix of counts is one observation. For `multinom` the three

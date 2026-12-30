@@ -83,7 +83,8 @@ test_that("HC0 of a polr and a clm is the sandwich of their scores", {
       expect_hc0(po, ref[c(4:6, 1:3)], 1e-3)
       if (case == "plain") {
         expect_hc0(cl, sqrt(diag(sandwich::sandwich(cl))), 1e-8)
-        expect_hc0(po, sqrt(diag(sandwich::sandwich(po))), 1e-8)
+        # The bread of sandwich is the numerical Hessian of polr().
+        expect_hc0(po, sqrt(diag(sandwich::sandwich(po))), 1e-3)
       }
       # One cluster per row, without G / (G - 1).
       n <- nrow(d)
@@ -199,7 +200,7 @@ test_that("CR0 of a polr, a clm and a multinom sums the scores by cluster", {
         expect_equal(
           compute_model_vcov(fit, "CR0", d$id),
           plain(fit),
-          tolerance = 1e-10
+          tolerance = if (inherits(fit, "polr")) 1e-3 else 1e-10
         )
       }
     }

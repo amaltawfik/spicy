@@ -1,12 +1,12 @@
 # A MASS::polr() fitted without `Hess = TRUE` keeps no Hessian, and vcov()
 # of MASS refits it on the data named in the call, read again. The table
-# evaluates the Hessian at the estimates on the model frame the fit keeps
-# (.polr_with_hessian()). Most cases compare a fit whose Hessian was taken
-# away with the same fit that kept it: one fit, so the gap is that of two
-# evaluations of one Hessian (3e-14 at most on 23 fits, Windows) and the
-# tolerance is 1e-8. Two fits of the optimizer are compared to 1e-6 for
-# the estimates and 1e-3 for the inference. Real data: MASS::housing, one
-# row per respondent.
+# computes the information at the estimates on the model frame the fit keeps
+# (.polr_vcov()), whether the fit kept its Hessian or not. Most cases compare
+# a fit whose Hessian was taken away with the same fit that kept it, to 1e-8.
+# The variance in closed form is compared with vcov() of the fit that kept its
+# Hessian, that of optim(), whose steps leave it 1e-6 away. Two fits of the
+# optimizer are compared to 1e-6 for the estimates and 1e-3 for the inference.
+# Real data: MASS::housing, one row per respondent.
 
 .ph_data <- function() {
   h <- MASS::housing
@@ -86,16 +86,9 @@ test_that("a polr without its Hessian gives the table of the fit that kept it", 
   for (fh in fits) {
     f0 <- .ph_drop(fh)
     expect_null(f0$Hessian)
-    fr <- .ph_expect_same(f0, fh)
-    # The fit leaves with the Hessian the table read.
-    expect_equal(attr(fr, "fit")$Hessian, fh$Hessian, tolerance = 1e-8)
-    expect_identical(
-      dimnames(attr(fr, "fit")$Hessian),
-      dimnames(fh$Hessian)
-    )
+    .ph_expect_same(f0, fh)
+    expect_equal(.fit_vcov(f0), stats::vcov(fh), tolerance = 1e-4)
   }
-  # A fit that kept its Hessian is read as it is.
-  expect_identical(.polr_with_hessian(fits[[1L]]), fits[[1L]])
 })
 
 test_that("a polr fitted without Hess = TRUE gives the table of one fitted with it", {
@@ -166,15 +159,11 @@ test_that("a polr that dropped an aliased column is read", {
   expect_false("x2" %in% names(stats::coef(fh)))
   # vcov() of MASS stopped on "'start' is not of the correct length".
   f0 <- .ph_drop(fh)
-  expect_equal(
-    .polr_with_hessian(f0)$Hessian,
-    fh$Hessian,
-    tolerance = 1e-8
-  )
+  expect_equal(.fit_vcov(f0), stats::vcov(fh), tolerance = 1e-4)
   .ph_expect_same(f0, fh)
 })
 
-test_that("the sandwich, the cut-points and the AME read the same Hessian", {
+test_that("the sandwich, the cut-points and the AME need no Hessian either", {
   skip_on_cran()
   skip_if_not_installed("MASS")
   skip_if_not_installed("sandwich")
@@ -187,16 +176,12 @@ test_that("the sandwich, the cut-points and the AME read the same Hessian", {
   expect_true("ame" %in% tolower(fa$coefs$estimate_type))
 })
 
-test_that("a model without predictors is evaluated on its cut-points alone", {
+test_that("a model without predictors has the variance of its cut-points", {
   skip_on_cran()
   skip_if_not_installed("MASS")
   d <- .ph_data()
   fh <- MASS::polr(Sat ~ 1, data = d, weights = w, Hess = TRUE)
-  expect_equal(
-    .polr_with_hessian(.ph_drop(fh))$Hessian,
-    fh$Hessian,
-    tolerance = 1e-8
-  )
+  expect_equal(.fit_vcov(fh), stats::vcov(fh), tolerance = 1e-4)
 })
 
 test_that("an ordinal fit without its model frame is refused", {
@@ -234,7 +219,7 @@ test_that("a model frame that is not the data of the fit is refused", {
   expect_s3_class(err, "spicy_unsupported")
   expect_match(
     conditionMessage(err),
-    "The deviance at the estimates is not that of the fit.",
+    "The likelihood at the estimates is not that of the fit.",
     fixed = TRUE
   )
   # A frame that lost a predictor: the design matrix cannot be built.
@@ -247,9 +232,9 @@ test_that("a model frame that is not the data of the fit is refused", {
     "cannot be computed on its model frame",
     fixed = TRUE
   )
-  expect_match(conditionMessage(err), "keeps its Hessian", fixed = TRUE)
+  expect_match(conditionMessage(err), "Refit the model.", fixed = TRUE)
   # The gap that separates the two deviances.
-  expect_true(.polr_same_deviance(3500, 3500 * (1 + 1e-12)))
-  expect_false(.polr_same_deviance(3500, 3500 * (1 + 1e-6)))
-  expect_false(.polr_same_deviance(NA_real_, 3500))
+  expect_no_error(.check_criterion(3500, 3500 * (1 + 1e-12)))
+  expect_error(.check_criterion(3500, 3500 * (1 + 1e-6)), "not that of the fit")
+  expect_error(.check_criterion(NA_real_, 3500), "not that of the fit")
 })

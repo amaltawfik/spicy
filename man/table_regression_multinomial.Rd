@@ -180,10 +180,14 @@ weighted too: a row counts with the weight of its choice situation.
 \section{Standard errors, degrees of freedom and intervals}{
 
 \if{html}{\out{<a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>}}
-The coefficients are tested by Wald z. For \code{multinom} and
-\code{mblogit}, \code{"HC0"} is the sandwich of the scores of the observations,
-without a small-sample factor, and \code{"CR0"} the same with the scores
-summed by cluster. \code{"CR1"} scales the CR0 sandwich by
+The coefficients are tested by Wald z. The standard errors of a
+\code{multinom} fit do not depend on the units of the predictors. Those of
+\code{summary()} do: they are wrong for a predictor that takes large values,
+such as an income in francs.
+
+For \code{multinom} and \code{mblogit}, \code{"HC0"} is the sandwich of the scores of
+the observations, without a small-sample factor, and \code{"CR0"} the same
+with the scores summed by cluster. \code{"CR1"} scales the CR0 sandwich by
 \eqn{G/(G-1)}{G/(G-1)}, \code{G} the number of clusters. \code{mlogit} takes
 \code{"CR0"} and \code{"CR1"}, by clusters of choice situations. A row of a
 matrix of counts is one observation. For \code{multinom} the three

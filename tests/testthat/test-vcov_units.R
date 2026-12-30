@@ -1,0 +1,285 @@
+# The standard errors of a table do not depend on the units of the predictors:
+# an income of mean 3u and standard deviation u gives the same B * u, SE * u, p
+# and AME * u at every u. The variances of nnet, MASS, pscl, flexsurv, maxLik,
+# survey, glmmTMB and lme4 do not hold to it, most of them without a word
+# (R/vcov_fit.R). The oracles are not spicy's: the same model in units of 1,
+# ordinal::clm() and survival::survreg(), whose second derivatives are
+# analytic, lme4 against glmmTMB, and log-likelihoods written here and
+# differentiated by numDeriv.
+
+vu_data <- function(n = 400L) {
+  withr::with_seed(35L, {
+    d <- data.frame(
+      z = stats::rnorm(n),
+      x2 = stats::rnorm(n),
+      f = factor(sample(c("a", "b", "c"), n, TRUE)),
+      w = sample(1:3, n, TRUE),
+      off = stats::runif(n, -0.5, 0.5),
+      id = factor(rep(seq_len(n / 8L), 8L))
+    )
+    eta <- 0.5 * d$z - 0.3 * d$x2 + 0.6 * (d$f == "b") + d$off
+    d$ord <- cut(
+      eta + stats::rlogis(n),
+      c(-Inf, -1, 0.5, 2, Inf),
+      labels = c("none", "low", "mid", "high"),
+      ordered_result = TRUE
+    )
+    u <- cbind(0, 0.6 * d$z, -0.4 * d$z + 0.5 * d$x2) +
+      matrix(-log(-log(stats::runif(3L * n))), n)
+    d$nom <- factor(c("A", "B", "C")[max.col(u)])
+    mu <- exp(0.6 + 0.3 * d$z)
+    d$count <- ifelse(
+      stats::runif(n) < stats::plogis(-0.7 + 0.5 * d$z),
+      0,
+      stats::rnbinom(n, mu = mu, size = 2)
+    )
+    a <- stats::rnorm(n / 8L, sd = 0.6)[d$id]
+    d$events <- stats::rpois(n, mu * exp(a))
+    d$bin <- stats::rbinom(n, 1L, stats::plogis(eta + a))
+    b <- stats::rnorm(n / 8L, sd = 0.5)[d$id]
+    d$score <- 1 + 0.4 * d$z + a + b * d$z + stats::rnorm(n, sd = 0.8)
+    d$time <- exp(1 + 0.3 * d$z - 0.2 * d$x2 + 0.6 * stats::rlogis(n))
+    d$status <- stats::rbinom(n, 1L, 0.7)
+    e <- stats::rnorm(n)
+    d$seen <- 0.3 + 0.5 * d$z + 0.8 * d$x2 + e > 0
+    d$wage <- 1 + 0.7 * d$z + 0.5 * e + stats::rnorm(n, sd = 0.8)
+    d
+  })
+}
+
+# The data with the income in units of `u`.
+vu_in <- function(d, u) {
+  d$income <- u * (3 + d$z)
+  d
+}
+
+# The rows of the table of `fit`, those of the income brought to units of 1.
+# A correlation has no unit.
+vu_rows <- function(fit, u, ...) {
+  td <- as.data.frame(broom::tidy(table_regression(fit, ...)))
+  if ("ame" %in% list(...)$show_columns) {
+    expect_true("AME" %in% td$estimate_type)
+  }
+  k <- ifelse(grepl("income", td$term) & !grepl("::cor", td$term), u, 1)
+  data.frame(
+    row = paste(td$outcome_level, td$term, td$estimate_type),
+    b = td$estimate * k,
+    se = td$std.error * k,
+    low = td$conf.low * k,
+    high = td$conf.high * k,
+    p = td$p.value
+  )
+}
+
+# The table of `model(d)` in each of the `units` is that in units of 1.
+# `fitted`: the largest gap of the estimates, in standard errors, where the
+# optimizer stops. The variances of a random effect have no p-value.
+expect_unit_free <- function(model, d, units, ..., fitted = 0.01, tol = 5e-3) {
+  one <- vu_rows(model(vu_in(d, 1)), 1, ...)
+  expect_true(any(grepl("income", one$row)))
+  expect_false(anyNA(one$se))
+  for (u in units) {
+    at <- vu_rows(model(vu_in(d, u)), u, ...)
+    expect_identical(at$row, one$row)
+    expect_lt(max(abs(at$b - one$b) / one$se), fitted)
+    expect_lt(max(abs(at$se / one$se - 1)), tol)
+    ends <- abs(at[c("low", "high")] - one[c("low", "high")]) / one$se
+    expect_lt(max(ends), fitted + 2 * tol)
+    expect_identical(is.na(at$p), is.na(one$p))
+    expect_lt(max(abs(at$p - one$p), na.rm = TRUE), tol)
+  }
+}
+
+VU_AME <- c("b", "se", "p", "ame", "ame_se")
+
+# ---- polr --------------------------------------------------------------------
+
+test_that("polr: the same table in every unit, weights and offset", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("broom")
+  skip_if_not_installed("marginaleffects")
+  d <- vu_data()
+  model <- function(d) {
+    MASS::polr(ord ~ income + x2 + f + offset(off), data = d, weights = w)
+  }
+  # vcov() of MASS: half the standard error at 1000, an error at 1e5.
+  expect_unit_free(model, d, c(1000, 1e5), show_columns = VU_AME)
+  expect_unit_free(
+    model,
+    d,
+    1000,
+    vcov = "CR1",
+    cluster = d$id,
+    show_columns = VU_AME
+  )
+})
+
+test_that("polr: the same profile intervals in every unit", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("broom")
+  model <- function(d) MASS::polr(ord ~ income + x2, data = d)
+  # confint() of MASS steps by the standard errors of its vcov().
+  expect_unit_free(model, vu_data(), 1e5, ci_method = "profile")
+})
+
+test_that("polr: the variance of clm(), five links, in thousands", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("ordinal")
+  skip_if_not_installed("numDeriv")
+  d <- vu_data()
+  u <- 1000
+  # The likelihood of polr() differs from that of clm() by the cut-points, held
+  # within 100 of the linear predictor: the cauchit link alone leaves a
+  # probability beyond (0.003).
+  X <- cbind(3 + d$z, d$x2, d$f == "b", d$f == "c")
+  held <- function(b) {
+    eta <- drop(X %*% b[1:4]) + d$off
+    below <- function(k) {
+      stats::pcauchy(pmin(pmax(c(-Inf, b[5:7], Inf)[k] - eta, -100), 100))
+    }
+    k <- as.integer(d$ord)
+    sum(d$w * log(below(k + 1L) - below(k)))
+  }
+  links <- c(
+    logistic = "logit",
+    probit = "probit",
+    loglog = "loglog",
+    cloglog = "cloglog",
+    cauchit = "cauchit"
+  )
+  s <- c(u, 1, 1, 1)
+  for (k in names(links)) {
+    clm <- ordinal::clm(
+      ord ~ income + x2 + f + offset(off),
+      data = vu_in(d, 1),
+      weights = w,
+      link = links[[k]]
+    )
+    # From the estimates of clm(), where polr() stays.
+    fit <- MASS::polr(
+      ord ~ income + x2 + f + offset(off),
+      data = vu_in(d, u),
+      weights = w,
+      start = c(clm$beta / s, clm$alpha),
+      method = k
+    )
+    se <- sqrt(diag(.fit_vcov(fit)))
+    se[1:4] <- se[1:4] * s
+    ref <- if (k == "cauchit") {
+      at <- c(fit$coefficients * s, fit$zeta)
+      V <- solve(-numDeriv::hessian(held, unname(at)))
+      dimnames(V) <- list(names(at), names(at))
+      V
+    } else {
+      stats::vcov(clm)
+    }
+    expect_lt(max(abs(se / sqrt(diag(ref))[names(se)] - 1)), 1e-3)
+  }
+})
+
+# ---- multinom ----------------------------------------------------------------
+
+test_that("multinom: the same table in every unit, weights", {
+  skip_on_cran()
+  skip_if_not_installed("nnet")
+  skip_if_not_installed("broom")
+  skip_if_not_installed("marginaleffects")
+  d <- vu_data()
+  model <- function(d) {
+    nnet::multinom(nom ~ income + x2, data = d, weights = w, trace = FALSE)
+  }
+  # vcov() of nnet: a third of the standard error from 1000 on.
+  expect_unit_free(model, d, c(1000, 1e5), show_columns = VU_AME)
+  expect_unit_free(
+    model,
+    d,
+    1000,
+    vcov = "CR1",
+    cluster = d$id,
+    show_columns = VU_AME
+  )
+})
+
+test_that("multinom: the information of the likelihood written by hand", {
+  skip_on_cran()
+  skip_if_not_installed("nnet")
+  skip_if_not_installed("numDeriv")
+  d <- vu_data()
+  u <- 1000
+  fit <- nnet::multinom(
+    nom ~ income + x2,
+    data = vu_in(d, u),
+    weights = w,
+    Hess = TRUE,
+    trace = FALSE
+  )
+  X <- cbind(1, 3 + d$z, d$x2)
+  s <- rep(c(1, u, 1), 2L)
+  loglik <- function(b) {
+    eta <- cbind(0, X %*% matrix(b, 3L))
+    chosen <- eta[cbind(seq_len(nrow(d)), as.integer(d$nom))]
+    sum(d$w * (chosen - log(rowSums(exp(eta)))))
+  }
+  H <- -numDeriv::hessian(loglik, as.vector(t(stats::coef(fit))) * s)
+  se <- sqrt(diag(.fit_vcov(fit))) * s
+  expect_lt(max(abs(se / sqrt(diag(solve(H))) - 1)), 1e-3)
+  # The Hessian of nnet, and the one of a fit that keeps none.
+  bare <- fit
+  bare$Hessian <- NULL
+  expect_lt(max(abs(sqrt(diag(.fit_vcov(bare))) * s / se - 1)), 1e-6)
+  # Two categories: a logistic regression.
+  two <- nnet::multinom(bin ~ income + x2, data = vu_in(d, u), trace = FALSE)
+  logit <- stats::glm(bin ~ income + x2, stats::binomial(), vu_in(d, 1))
+  se <- sqrt(diag(.fit_vcov(two))) * c(1, u, 1)
+  expect_lt(max(abs(se / sqrt(diag(stats::vcov(logit))) - 1)), 1e-3)
+})
+
+test_that("multinom: aliased columns keep the variance of nnet, in every unit", {
+  skip_on_cran()
+  skip_if_not_installed("nnet")
+  d <- vu_data()
+  # A cell without rows, whose column is 0, and a column given twice.
+  d$g <- factor(ifelse(d$f == "b" | d$bin == 1L, "r", "s"))
+  variance <- function(u, vcov) {
+    fit <- nnet::multinom(
+      nom ~ income + x2 + I(2 * x2) + f * g,
+      data = vu_in(d, u),
+      maxit = 500,
+      trace = FALSE
+    )
+    diag(vcov(fit)) * ifelse(fit$coefnames == "income", u^2, 1)
+  }
+  nnet <- variance(1, stats::vcov)
+  expect_identical(sum(nnet < 1e-10), 2L)
+  expect_lt(max(abs(variance(1, .fit_vcov) - nnet)), 1e-8)
+  own <- variance(1000, .fit_vcov)
+  expect_lt(max(abs(own - nnet) / pmax(nnet, 1e-6)), 1e-2)
+})
+
+# ---- A singular information --------------------------------------------------
+
+test_that("a singular information has no inverse, and the table says so", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  H <- diag(c(1, 1e12, 1e-12))
+  expect_lt(max(abs(.inverse_information(H) %*% H - diag(3))), 1e-12)
+  expect_true(all(is.na(.inverse_information(matrix(1, 2, 2)))))
+  fit <- MASS::polr(ord ~ income, data = vu_in(vu_data(), 1))
+  local_mocked_bindings(.polr_information = function(fit) {
+    nm <- c(names(fit$coefficients), names(fit$zeta))
+    matrix(1, length(nm), length(nm), dimnames = list(nm, nm))
+  })
+  expect_warning(
+    table_regression(fit),
+    "Singular information matrix of a `polr` fit \\(outcome: ord\\)",
+    class = "spicy_undefined_stat"
+  )
+  expect_error(
+    table_regression(fit, vcov = "HC0"),
+    "The information matrix of the model is singular",
+    class = "spicy_unsupported_vcov"
+  )
+})

@@ -2620,12 +2620,7 @@ extract_ame_glm <- function(
       lo[[v]] <- at(pair$b[hit])
       h <- 1
     }
-    list(
-      lo = design(lo),
-      hi = design(hi),
-      h = h,
-      reduced = isTRUE(found$reduced)
-    )
+    list(lo = design(lo), hi = design(hi), h = h)
   })
   ame_at <- function(b) {
     unlist(lapply(setups, function(s) {
@@ -2633,7 +2628,7 @@ extract_ame_glm <- function(
     }))
   }
   est <- ame_at(theta)
-  V <- as.matrix(vc %||% suppressMessages(stats::vcov(fit)))
+  V <- as.matrix(vc %||% .fit_vcov(fit))
   # The centered differences of the AME over a move `h` of each coefficient.
   moved <- function(h) {
     J <- vapply(
@@ -2648,12 +2643,8 @@ extract_ame_glm <- function(
     )
     matrix(J, nrow = length(est))
   }
-  J <- if (any(vapply(setups, `[[`, NA, "reduced"))) {
-    h <- .ame_coef_steps(theta, V)
-    (4 * moved(h / 2) - moved(h)) / 3
-  } else {
-    moved(1e-6 * pmax(1, abs(theta)))
-  }
+  h <- .ame_coef_steps(theta, V)
+  J <- (4 * moved(h / 2) - moved(h)) / 3
   if (all(names(theta) %in% rownames(V))) {
     V <- V[names(theta), names(theta), drop = FALSE]
   } else if (nrow(V) != length(theta)) {
@@ -4275,7 +4266,11 @@ extract_ame_glm <- function(
     # A design fit: its glm twin or itself, the design's own data, its
     # variance aligned by name (.design_ame_inputs()). `vc_fit` stands
     # for the fit's own variance (`TRUE`) wherever it is not `vc`.
-    vc_fit <- if (inherits(fit, "spicy_vglm")) stats::vcov(fit) else TRUE
+    vc_fit <- if (inherits(fit, c("spicy_vglm", .OWN_VCOV_CLASSES))) {
+      .fit_vcov(fit)
+    } else {
+      TRUE
+    }
     design_in <- tryCatch(.design_ame_inputs(fit), error = function(e) e)
     if (inherits(design_in, "error")) {
       spicy_warn(

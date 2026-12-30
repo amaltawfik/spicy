@@ -1016,7 +1016,7 @@ nested_wald_vcov <- function(fit, spec, classical, cluster) {
     return(fit$cov.scaled)
   }
   if (classical) {
-    return(stats::vcov(fit))
+    return(.fit_vcov(fit))
   }
   compute_model_vcov(fit, type = spec, cluster = cluster)
 }

@@ -82,10 +82,11 @@ See
 \item \code{polr}, \code{clm}: \code{"wald"}, \code{"profile"}.
 \item \code{clmm}: \code{"wald"} only.
 }
-\code{"profile"} uses \code{confint.polr()} or \code{confint.clm()} for the
-predictor coefficients. The thresholds, and the non-proportional and
-scale effects of a \code{clm} fit, stay Wald, as the note says. Only the
-bounds change: the estimate, SE, statistic and p-value remain Wald.
+\code{"profile"} profiles the likelihood of the predictor coefficients,
+as \code{confint.polr()} and \code{confint.clm()} do. The thresholds, and the
+non-proportional and scale effects of a \code{clm} fit, stay Wald, as the
+note says. Only the bounds change: the estimate, SE, statistic and
+p-value remain Wald.
 A robust \code{vcov} takes precedence: its Wald intervals are used, with a
 warning.}
 \item{\code{df}}{\itemize{
@@ -198,13 +199,19 @@ in \code{\link[=table_regression]{table_regression()}}.
 \section{Standard errors, degrees of freedom and intervals}{
 
 \if{html}{\out{<a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>}}
-The coefficients and thresholds are tested by Wald z. \code{"HC0"} is the
-sandwich of the scores of the observations, without a small-sample
-factor. \code{"CR0"} is the same sandwich with the scores summed by cluster,
-and \code{"CR1"} scales it by \eqn{G/(G-1)}{G/(G-1)}, \code{G} the number of
-clusters. The thresholds take their uncertainty from the same matrix,
-as do the scale and non-proportional rows of a \code{clm}. A \code{clm} with an Aranda-Ordaz or log-gamma link, whose parameter is estimated with
-the coefficients, takes \code{"classical"} only.
+The coefficients and thresholds are tested by Wald z. The standard
+errors of a \code{polr} fit come from the second derivatives of its
+log-likelihood in closed form, as in \code{clm()}, and do not depend on the
+units of the predictors. Those of \code{summary()} do: they are wrong for a
+predictor that takes large values, such as an income in francs.
+
+\code{"HC0"} is the sandwich of the scores of the observations, without a
+small-sample factor. \code{"CR0"} is the same sandwich with the scores summed
+by cluster, and \code{"CR1"} scales it by \eqn{G/(G-1)}{G/(G-1)}, \code{G} the
+number of clusters. The thresholds take their uncertainty from the same
+matrix, as do the scale and non-proportional rows of a \code{clm}. A \code{clm}
+with an Aranda-Ordaz or log-gamma link, whose parameter is estimated
+with the coefficients, takes \code{"classical"} only.
 
 Hierarchical comparison (\code{nested = TRUE}). Nested \code{polr} or \code{clm} fits
 are compared by likelihood-ratio test, \code{c("lrt_change", "p_change")};

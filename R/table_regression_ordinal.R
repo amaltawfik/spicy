@@ -54,10 +54,11 @@
 #'     See
 #'     `r spicy:::.sec_link("Standard errors, degrees of freedom and intervals")`.}
 #'   \item{`ci_method`}{`r spicy:::.render_family_arg("Ordinal", "ci_method")`
-#'     `"profile"` uses `confint.polr()` or `confint.clm()` for the
-#'     predictor coefficients. The thresholds, and the non-proportional and
-#'     scale effects of a `clm` fit, stay Wald, as the note says. Only the
-#'     bounds change: the estimate, SE, statistic and p-value remain Wald.
+#'     `"profile"` profiles the likelihood of the predictor coefficients,
+#'     as `confint.polr()` and `confint.clm()` do. The thresholds, and the
+#'     non-proportional and scale effects of a `clm` fit, stay Wald, as the
+#'     note says. Only the bounds change: the estimate, SE, statistic and
+#'     p-value remain Wald.
 #'     A robust `vcov` takes precedence: its Wald intervals are used, with a
 #'     warning.}
 #'   \item{`df`}{`r spicy:::.render_family_arg("Ordinal", "df")`}
@@ -133,13 +134,19 @@
 #'
 #' @section Standard errors, degrees of freedom and intervals:
 #' `r spicy:::.sec_anchor("Standard errors, degrees of freedom and intervals")`
-#' The coefficients and thresholds are tested by Wald z. `"HC0"` is the
-#' sandwich of the scores of the observations, without a small-sample
-#' factor. `"CR0"` is the same sandwich with the scores summed by cluster,
-#' and `"CR1"` scales it by \eqn{G/(G-1)}{G/(G-1)}, `G` the number of
-#' clusters. The thresholds take their uncertainty from the same matrix,
-#' as do the scale and non-proportional rows of a `clm`. A `clm` with an Aranda-Ordaz or log-gamma link, whose parameter is estimated with
-#' the coefficients, takes `"classical"` only.
+#' The coefficients and thresholds are tested by Wald z. The standard
+#' errors of a `polr` fit come from the second derivatives of its
+#' log-likelihood in closed form, as in `clm()`, and do not depend on the
+#' units of the predictors. Those of `summary()` do: they are wrong for a
+#' predictor that takes large values, such as an income in francs.
+#'
+#' `"HC0"` is the sandwich of the scores of the observations, without a
+#' small-sample factor. `"CR0"` is the same sandwich with the scores summed
+#' by cluster, and `"CR1"` scales it by \eqn{G/(G-1)}{G/(G-1)}, `G` the
+#' number of clusters. The thresholds take their uncertainty from the same
+#' matrix, as do the scale and non-proportional rows of a `clm`. A `clm`
+#' with an Aranda-Ordaz or log-gamma link, whose parameter is estimated
+#' with the coefficients, takes `"classical"` only.
 #'
 #' Hierarchical comparison (`nested = TRUE`). Nested `polr` or `clm` fits
 #' are compared by likelihood-ratio test, `c("lrt_change", "p_change")`;

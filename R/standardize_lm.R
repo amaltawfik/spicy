@@ -1079,11 +1079,7 @@ extract_beta_rows <- function(
 
   V <- tryCatch(
     {
-      v <- if (inherits(fit_std, "merMod")) {
-        .merMod_vcov(fit_std)
-      } else {
-        stats::vcov(fit_std)
-      }
+      v <- .fit_vcov(fit_std)
       if (inherits(fit_std, "glmmTMB")) {
         v_cond <- tryCatch(v$cond, error = function(e) NULL)
         # nocov start (secondary fallback; `v$cond` succeeds for real glmmTMB vcov)

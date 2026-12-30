@@ -1,4 +1,38 @@
-# The inverse of an information matrix, whatever the units of the predictors.
+# The variance of a fit: one matrix, read here by the classical standard
+# errors, the bread of a sandwich, the AME, the Wald tests, the cut-points and
+# the pooling over imputed data sets.
+#
+# It is vcov(fit), but for the classes whose vcov() depends on the units of the
+# predictors. For an income in francs, the estimates were right and the
+# standard errors were not, without a word: at a mean of 3000 and a standard
+# deviation of 1000, a third of the right one for a multinom and half of it for
+# a polr (2026-12-30, nnet 7.3-21, MASS 7.3-66). Two causes:
+#   * the inverse. The information on a coefficient grows with the square of the
+#     unit of its predictor. nnet, MASS and survey take a pseudo-inverse, which
+#     sets to 0 the singular values under 1.5e-8 times the largest, those of
+#     the other coefficients; flexsurv raises the small eigenvalues of the
+#     variance to 1e-8 times the largest, and maxLik gives infinite variances
+#     when the eigenvalues span more than 1e12.
+#   * the information. optim() differentiates the gradient with steps of 1e-3 on
+#     the coefficients, whatever the predictor: over an income of 3000, such a
+#     step moves the linear predictor by 3.
+
+# The variance of `fit`, the user's or a refit.
+.fit_vcov <- function(fit) {
+  if (inherits(fit, "merMod")) {
+    .merMod_vcov(fit)
+  } else if (inherits(fit, "polr") && !inherits(fit, "stanreg")) {
+    .polr_vcov(fit)
+  } else if (inherits(fit, "multinom")) {
+    .multinom_vcov(fit)
+  } else {
+    stats::vcov(fit)
+  }
+}
+
+# The classes .fit_vcov() does not take from vcov(), for the functions of
+# other packages, which would call it.
+.OWN_VCOV_CLASSES <- c("polr", "multinom")
 
 # The inverse of the information `H`, NA when it is singular. It is put at unit
 # diagonal first, where the units of the predictors leave the condition and the
@@ -12,3 +46,155 @@
 
 # What multiplies the matrix `H` to put it at unit diagonal.
 .unit_diagonal <- function(H) tcrossprod(1 / sqrt(abs(diag(H))))
+
+# An error unless `at`, the deviance or the log-likelihood computed at the
+# estimates on the model frame of a fit, is the one the fit kept (`fitted`): the
+# same function at the same point. A relative gap over 1e-8 says that the frame
+# is no longer the data of the fit.
+.check_criterion <- function(at, fitted) {
+  if (!isTRUE(abs(at - fitted) <= 1e-8 * max(1, abs(fitted)))) {
+    stop("The likelihood at the estimates is not that of the fit.")
+  }
+}
+
+# `H`, an information computed on the model frame of `fit`, or the reason why
+# it cannot be.
+.on_model_frame <- function(fit, H) {
+  tryCatch(H, error = function(e) {
+    spicy_abort(
+      c(
+        sprintf(
+          "The variance of this `%s` fit cannot be computed on its model frame.",
+          class(fit)[1L]
+        ),
+        "x" = conditionMessage(e),
+        "i" = "Refit the model."
+      ),
+      class = "spicy_unsupported"
+    )
+  })
+}
+
+# ---- multinom ----------------------------------------------------------------
+
+# nnet keeps the coefficients of aliased columns, those of the smallest norm,
+# whose variance is the pseudo-inverse of the information.
+.multinom_vcov <- function(fit) {
+  H <- fit[["Hessian"]] %||% .multinom_information(fit)
+  V <- .inverse_information(H)
+  if (anyNA(V)) .pseudo_inverse(H) else V
+}
+
+# The pseudo-inverse of a singular information, its rank read at unit diagonal:
+# there it is E L E', so that H is B L B'. The column of an empty cell leaves a
+# 0 on the diagonal.
+.pseudo_inverse <- function(H) {
+  s <- sqrt(diag(H))
+  s[s == 0] <- 1
+  e <- eigen(H / tcrossprod(s), symmetric = TRUE)
+  on <- e$values > 1e-14 * e$values[1L]
+  B <- s * e$vectors[, on, drop = FALSE]
+  B <- qr.coef(qr(B, LAPACK = TRUE), diag(nrow(H)))
+  V <- crossprod(B, B / e$values[on])
+  dimnames(V) <- dimnames(H)
+  V
+}
+
+# The information of a multinom, in the order of its vcov(): the coefficients
+# of each category but the first, one category after the other. It is that of
+# nnet, whose sum over the rows is written in R.
+.multinom_information <- function(fit) {
+  X <- stats::model.matrix(fit)
+  b <- stats::coef(fit)
+  P <- as.matrix(fit$fitted.values)
+  if (is.matrix(b)) {
+    P <- P[, -1L, drop = FALSE]
+    nm <- paste(rep(rownames(b), each = ncol(b)), colnames(b), sep = ":")
+  } else {
+    nm <- names(b)
+  }
+  w <- as.vector(fit$weights)
+  k <- seq_len(ncol(P))
+  PX <- do.call(cbind, lapply(k, function(j) P[, j] * X))
+  H <- -crossprod(PX, w * PX)
+  for (j in k) {
+    at <- (j - 1L) * ncol(X) + seq_len(ncol(X))
+    H[at, at] <- H[at, at] + crossprod(X, w * PX[, at, drop = FALSE])
+  }
+  dimnames(H) <- list(nm, nm)
+  H
+}
+
+# ---- polr --------------------------------------------------------------------
+
+# The variance of a polr, its coefficients then its cut-points. MASS computes a
+# Hessian on request only (`Hess = TRUE`): vcov() of another fit refits it on
+# the data named in the call, read again where vcov() is called. This one is
+# computed for every fit, on the model frame it keeps.
+.polr_vcov <- function(fit) {
+  .inverse_information(.on_model_frame(fit, .polr_information(fit)))
+}
+
+# polr() holds the cut-points minus the linear predictor within 100.
+.polr_information <- function(fit) {
+  at <- .polr_design(fit)
+  .cumulative_information(fit, at, outer = Inf, bound = 100, fit$deviance)
+}
+
+.polr_design <- function(fit) {
+  mf <- stats::model.frame(fit)
+  .cumulative_design(fit, mf, stats::model.weights(mf) %||% 1)
+}
+
+# What the fit read in its model frame `mf`: the design without its intercept
+# and the columns dropped as aliased, the response, the weights `w` and the
+# offset.
+.cumulative_design <- function(fit, mf, w) {
+  X <- stats::model.matrix(fit$terms, mf, fit$contrasts)
+  list(
+    X = X[, names(fit$coefficients), drop = FALSE],
+    y = stats::model.response(mf),
+    w = w,
+    offset = stats::model.offset(mf) %||% 0
+  )
+}
+
+# The observed information of a cumulative-link model at its estimates, its
+# coefficients then its cut-points. A row of category y has the probability
+# p = F(hi) - F(lo), hi and lo its cut-points minus eta, of gradients
+# h = (-x, e_y) and l = (-x, e_(y-1)). With f the density, its score is
+# s = (f(hi) h - f(lo) l) / p, and its information
+# s s' - (f'(hi) h h' - f'(lo) l l') / p.
+#
+# The outer cut-points are at -`outer` and `outer`, and hi and lo are held
+# within `bound`, as the function that fitted the model has them. The cauchit
+# link alone leaves a probability beyond 100 (0.003): the estimates are those
+# of that likelihood.
+.cumulative_information <- function(fit, at, outer, bound, deviance) {
+  y <- as.integer(at$y)
+  w <- at$w
+  eta <- drop(at$X %*% fit$coefficients) + at$offset
+  cut <- c(-outer, fit$zeta, outer)
+  link <- .CUMULATIVE_LINKS[[sub("logistic", "logit", fit$method)]]
+  end <- function(k) {
+    u <- cut[k] - eta
+    held <- pmin(pmax(u, -bound), bound)
+    list(
+      F = link$p(held),
+      f = (u == held) * link$d(held),
+      g = (u == held) * link$g(held),
+      grad = cbind(-at$X, outer(k - 1L, seq_along(fit$zeta), `==`))
+    )
+  }
+  hi <- end(y + 1L)
+  lo <- end(y)
+  p <- hi$F - lo$F
+  .check_criterion(-2 * sum(w * log(p)), deviance)
+  s <- (hi$f * hi$grad - lo$f * lo$grad) / p
+  H <- crossprod(s, w * s) -
+    crossprod(hi$grad, w * hi$g / p * hi$grad) +
+    crossprod(lo$grad, w * lo$g / p * lo$grad)
+  nm <- c(names(fit$coefficients), names(fit$zeta))
+  dimnames(H) <- list(nm, nm)
+  H
+}

@@ -281,7 +281,7 @@
 .model_own_vcov <- function(fit, nm) {
   V <- fit[["naive.var"]]
   if (is.null(V)) {
-    V <- as.matrix(stats::vcov(fit))
+    V <- as.matrix(.fit_vcov(fit))
   } else {
     # Without names: the coefficients, then the scale of a survreg.
     at <- seq_len(nrow(V))
@@ -1234,7 +1234,7 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
 
   V <- tryCatch(
     {
-      v <- if (inherits(fit, "merMod")) .merMod_vcov(fit) else stats::vcov(fit)
+      v <- .fit_vcov(fit)
       # glmmTMB::vcov returns an S3 object of class c("vcov.glmmTMB",
       # "matrix") -- the $cond slot is accessible via `$cond` /
       # `[["cond"]]`. lme4 / nlme return a plain matrix-like object.
@@ -1548,7 +1548,7 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
   own_robust <- inherits(fit, c("coxph", "survreg")) &&
     !is.null(fit$naive.var)
   wald <- !is.null(vcov_matrix) || own_robust || identical(type, "III")
-  V <- if (wald) vcov_matrix %||% stats::vcov(fit)
+  V <- if (wald) vcov_matrix %||% .fit_vcov(fit)
   test <- if (wald) "wald" else "lrt"
   b <- stats::coef(fit)
   trm <- stats::terms(fit)

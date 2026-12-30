@@ -529,12 +529,10 @@
 # of the table.
 .mi_moments <- function(fit, vcov, cluster) {
   b <- nested_wald_coefs(fit)
-  V <- if (!.is_model_vcov(vcov)) {
-    compute_model_vcov(fit, type = vcov, cluster = cluster)
-  } else if (inherits(fit, "merMod")) {
-    .merMod_vcov(fit)
+  V <- if (.is_model_vcov(vcov)) {
+    .fit_vcov(fit)
   } else {
-    stats::vcov(fit)
+    compute_model_vcov(fit, type = vcov, cluster = cluster)
   }
   b <- b[!is.na(b)]
   if (inherits(fit, "clm")) {
