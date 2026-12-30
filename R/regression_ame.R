@@ -2624,6 +2624,11 @@ extract_ame_glm <- function(
   if (inherits(fit, "geeglm")) {
     fo$random <- NULL
   }
+  # terms() takes the combined fixed effects of fixest, `~ id^year`, for a
+  # power: their variables stand for them.
+  if (inherits(fit, "fixest") && "^" %in% all.names(fo$cluster)) {
+    fo$cluster <- stats::reformulate(.reg_tick_names(all.vars(fo$cluster)))
+  }
   Filter(function(x) inherits(x, "formula"), unlist(fo))
 }
 

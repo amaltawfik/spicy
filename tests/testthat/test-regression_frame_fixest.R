@@ -2383,3 +2383,18 @@ test_that("the AME of a lean fixest fit take its weights", {
   expect_match(got$said, "its weights could not be aligned", fixed = TRUE)
   expect_false(any(is.finite(got$ame)))
 })
+
+test_that("a fixest fit has its AME beside combined fixed effects", {
+  skip_on_cran()
+  skip_if_not_installed("fixest")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  # terms() stops on `id^t`: the same fixed effects, as one variable.
+  d <- transform(fd_local(), t = t %% 3)
+  d$both <- paste(d$id, d$t)
+  fd_put(d)
+  crossed <- fd_table(fixest::feols(y ~ x + g | id^t, d), c("b", "ame"))
+  single <- fd_table(fixest::feols(y ~ x + g | both, d), c("b", "ame"))
+  expect_length(crossed$said, 0L)
+  expect_gt(sum(is.finite(crossed$ame)), 3L)
+  expect_equal(crossed$ame, single$ame)
+})
