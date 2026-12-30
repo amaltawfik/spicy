@@ -843,6 +843,12 @@ output may still change.
   (`y ~ x | z`) in a "Precision" block, and a sample-selection model its
   error terms (σ, ρ, the inverse Mills ratio) in an "Error terms" block.
 
+* `table_regression()` takes the extended-support beta regression that
+  `betareg()` fits when the outcome holds a 0 or a 1. The coefficients
+  act on a latent outcome, as the note says, and the AME are on the
+  observed one. The fit statistic `"nu"`, shown by default, is the
+  exceedance parameter. `vcov` takes `"CR0"` and `"CR1"`.
+
 * `keep` and `drop` take the exact name of a term, parentheses included
   (`keep = "log(bili)"`), besides regular expressions. `labels` renames
   the rows of the blocks (`"s(age)"`, `"rho"`).
@@ -2037,6 +2043,13 @@ output may still change.
   `dispformula = ~ offset(z)` in `glmmTMB()` or `y ~ x | offset(z)` in
   `betareg()`, shows its block, with the intercept. The table showed
   nothing of it.
+
+* A `gam()` model without a parametric term, as `gam(y ~ s(x) - 1)`,
+  has the table of its smooth terms. It was refused.
+
+* A model in which no coefficient is found is refused for that reason,
+  and a refusal for hidden rows names the argument that hides them. The
+  message said in every case that the rows had been switched off.
 
 * The table of a `glmmTMB()` model with an aliased coefficient no
   longer repeats the message of `glmmTMB()` on the column it dropped.
