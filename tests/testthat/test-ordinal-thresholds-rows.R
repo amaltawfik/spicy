@@ -39,7 +39,7 @@ test_that("clm thresholds render as a labeled Thresholds block (default)", {
 
 # ---- numeric: cross-validate to summary() ---------------------------------
 
-test_that(".append_threshold_rows matches summary.polr to machine precision", {
+test_that(".append_threshold_rows matches summary.polr", {
   skip_if_not_installed("MASS")
   fit <- MASS::polr(yc ~ x1 + smoke, data = make_ord(), Hess = TRUE)
   fr <- as_regression_frame(
@@ -55,8 +55,11 @@ test_that(".append_threshold_rows matches summary.polr to machine precision", {
   idx <- match(tr$term, rownames(zr))
   expect_false(anyNA(idx))
   expect_equal(tr$estimate, unname(zr[idx, "Value"]), tolerance = 1e-10)
-  expect_equal(tr$std_error, unname(zr[idx, "Std. Error"]), tolerance = 1e-10)
-  expect_equal(tr$statistic, unname(zr[idx, "t value"]), tolerance = 1e-8)
+  # The table has the exact Hessian, and summary.polr() a numerical one.
+  se <- sqrt(diag(.fit_vcov(fit)))[tr$term]
+  expect_equal(tr$std_error, unname(se), tolerance = 1e-10)
+  expect_equal(tr$std_error, unname(zr[idx, "Std. Error"]), tolerance = 1e-3)
+  expect_equal(tr$statistic, unname(zr[idx, "t value"]), tolerance = 1e-3)
 
   z <- stats::qnorm(0.975)
   expect_equal(tr$ci_lower, tr$estimate - z * tr$std_error, tolerance = 1e-12)
@@ -313,15 +316,16 @@ test_that("p_adjust counts and adjusts an ordinal model's slopes, not its cut-po
   d <- make_ord()
   pf <- MASS::polr(yc ~ x1 + smoke, data = d, Hess = TRUE)
   lf <- rms::lrm(yc ~ x1 + smoke, data = d)
-  # Raw Wald p of the two slopes and the three cut-points, from each engine.
+  # Raw Wald p of the two slopes and the three cut-points, from the variance
+  # of the table: the Hessian of summary.polr() is a numerical one.
   wald_p <- function(z) unname(2 * stats::pnorm(-abs(z)))
-  sm <- summary(pf)$coefficients
+  z_p <- c(stats::coef(pf), pf$zeta) / sqrt(diag(.fit_vcov(pf)))
   k <- lf$non.slopes
   z_l <- stats::coef(lf) / sqrt(diag(stats::vcov(lf)))
   raw <- list(
     polr = list(
-      slopes = wald_p(sm[c("x1", "smokeyes"), "t value"]),
-      cuts = wald_p(sm[names(pf$zeta), "t value"])
+      slopes = wald_p(z_p[c("x1", "smokeyes")]),
+      cuts = wald_p(z_p[names(pf$zeta)])
     ),
     lrm = list(
       slopes = wald_p(z_l[-seq_len(k)]),
@@ -329,6 +333,10 @@ test_that("p_adjust counts and adjusts an ordinal model's slopes, not its cut-po
     )
   )
   fits <- list(polr = pf, lrm = lf)
+  same_p <- function(got, want) {
+    expect_length(got, length(want))
+    expect_lt(max(abs(got - want)), 1e-8)
+  }
   for (nm in names(fits)) {
     expect_match(
       attr(table_regression(fits[[nm]], p_adjust = "holm"), "note"),
@@ -338,12 +346,8 @@ test_that("p_adjust counts and adjusts an ordinal model's slopes, not its cut-po
     df <- table_regression(fits[[nm]], p_adjust = "holm", output = "data.frame")
     thr <- df$variable == "Thresholds" & df$.row_role == "level"
     slope <- df$.row_role %in% c("coef", "level") & !thr
-    expect_equal(
-      df$p[slope],
-      stats::p.adjust(raw[[nm]]$slopes, "holm"),
-      tolerance = 1e-8
-    )
-    expect_equal(df$p[thr], raw[[nm]]$cuts, tolerance = 1e-8)
+    same_p(df$p[slope], stats::p.adjust(raw[[nm]]$slopes, "holm"))
+    same_p(df$p[thr], raw[[nm]]$cuts)
   }
 })
 
