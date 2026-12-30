@@ -496,8 +496,11 @@
 #     the estimated parameters: beta, betazi, betadisp, then the others.
 #     With an aliased coefficient (NA in fixef()), or one that `map` holds
 #     or makes equal to another, there are too many, and the last ones fell
-#     on other parameters or beyond them: one coefficient per parameter is
-#     kept (.glmmTMB_coef_parameter()).
+#     on other parameters or beyond them. Under a `map` whose labels are not
+#     sorted, each fell on the parameter of another. One coefficient per
+#     parameter is kept, in the order of these (.glmmTMB_free_coefs()). The
+#     variance follows: that of the fit has a row for each parameter, one
+#     that `map` holds included, as the degrees of freedom of a t family.
 #   * insight takes the backticks off a coefficient (`` `my sex`m ``). The
 #     variance no longer matched it by name, and a moved coefficient was
 #     lost or added to the fit beside its own: no AME, or one without its
@@ -508,10 +511,9 @@
   }
   tmb <- inherits(model, "glmmTMB")
   b <- if (tmb) unlist(glmmTMB::fixef(model)) else .ame_own_coefs(model)
+  at <- if (tmb) unname(.glmmTMB_ranks(model))
   c(
-    if (tmb && length(.glmmTMB_free_coefs(model)) < length(b)) {
-      "spicy_glmmTMB_free"
-    },
+    if (tmb && !identical(at, seq_along(at))) "spicy_glmmTMB_free",
     if (any(grepl("`", names(b), fixed = TRUE))) "spicy_ticked_coefs"
   )
 }
@@ -557,8 +559,50 @@ get_vcov.spicy_ticked_coefs <- function(model, ...) {
 # The positions in unlist(fixef()) of one coefficient per estimated
 # parameter, in the order of `fit$fit$par`.
 .glmmTMB_free_coefs <- function(fit) {
-  first <- .glmmTMB_coef_parameter(fit)
-  unique(first[!is.na(first)])
+  at <- .glmmTMB_ranks(fit)[seq_along(unlist(glmmTMB::fixef(fit)))]
+  match(seq_len(max(0L, at, na.rm = TRUE)), at)
+}
+
+# The variables of `vars` whose AME no estimated parameter of a glmmTMB fit
+# enters: a constant, without a standard error, as the coefficients `map`
+# holds. In a linear mean, only the coefficients of the terms of a variable
+# enter its AME. In another, all those of the model do, and the variances of
+# the random effects in a marginal AME, unless `map` holds the variable at 0
+# and it has no random slope.
+.glmmTMB_held_ame <- function(fit, vars, ame_re) {
+  fam <- stats::family(fit)
+  marginal <- identical(ame_re, "marginal")
+  truncated <- startsWith(fam$family, "truncated")
+  b <- glmmTMB::fixef(fit)[c("cond", "zi", if (truncated) "disp")]
+  ranks <- .glmmTMB_ranks(fit)
+  at <- ranks[seq_len(sum(lengths(b)))]
+  random <- if (marginal) ranks[startsWith(names(ranks), "theta_")]
+  if (all(is.na(c(at, random)))) {
+    return(vars)
+  }
+  value <- unlist(b)
+  held <- is.na(at) & !is.na(value)
+  if (!any(held)) {
+    return(NULL)
+  }
+  linear <- fam$link == "identity" && !truncated && length(b$zi) == 0L
+  enters <- !is.na(at) | (held & !linear & value != 0)
+  # The variables of each coefficient, and those of the random slopes.
+  own <- lapply(names(b), function(part) {
+    X <- glmmTMB::getME(fit, c(cond = "X", zi = "Xzi", disp = "Xdisp")[[part]])
+    f <- stats::formula(fit, fixed.only = TRUE, component = part)
+    labels <- c("1", attr(stats::terms(f), "term.labels"))
+    term <- labels[attr(X, "assign") + 1L]
+    lapply(term[seq_along(b[[part]])], .ame_row_vars)
+  })
+  own <- unlist(own, recursive = FALSE)
+  slopes <- if (!linear) {
+    bars <- lapply(names(b), function(part) {
+      .re_findbars(stats::formula(fit, component = part))
+    })
+    lapply(unlist(bars), function(bar) all.vars(bar[[2L]]))
+  }
+  setdiff(intersect(vars, unlist(own[held])), unlist(c(own[enters], slopes)))
 }
 
 #' @exportS3Method marginaleffects::get_coef
@@ -569,11 +613,18 @@ get_coef.spicy_glmmTMB_free <- function(model, ...) {
 
 #' @exportS3Method marginaleffects::get_vcov
 #' @noRd
-get_vcov.spicy_glmmTMB_free <- function(model, ...) {
-  # NA for a coefficient the fit does not estimate, and for all but the
-  # first of those `map` makes equal.
-  V <- NextMethod()
-  V[!is.na(diag(V)), !is.na(diag(V)), drop = FALSE]
+get_vcov.spicy_glmmTMB_free <- function(model, vcov = NULL, ...) {
+  # No variance asked for, as get_vcov.default() answers it: a matrix, even
+  # an empty one, has marginaleffects differentiate the predictions.
+  if (isFALSE(vcov)) {
+    return(NULL)
+  }
+  at <- .glmmTMB_free_coefs(model)
+  nm <- names(marginaleffects::get_coef(model))
+  structure(
+    .fit_vcov(model)[at, at, drop = FALSE],
+    dimnames = list(nm, nm)
+  )
 }
 
 # The error when such a fit, its coefficients written back in its parameters
@@ -2058,12 +2109,19 @@ extract_ame_glm <- function(
   ame_table[!ame_table$term %in% off_only, , drop = FALSE]
 }
 
+.AME_INFERENCE <- c(
+  "std.error",
+  "statistic",
+  "p.value",
+  "conf.low",
+  "conf.high"
+)
+
 # The AME table of marginaleffects with its columns of inference. It leaves
 # them out when the variance of the fit is not a number: the AME stand
 # without a standard error, as the coefficients do.
 .ame_with_inference <- function(ame_table) {
-  cols <- c("std.error", "statistic", "p.value", "conf.low", "conf.high")
-  out <- setdiff(cols, names(ame_table))
+  out <- setdiff(.AME_INFERENCE, names(ame_table))
   if (length(out) > 0L) {
     ame_table <- as.data.frame(ame_table)
     ame_table[out] <- NA_real_
@@ -3089,6 +3147,11 @@ extract_ame_glm <- function(
   if (is.null(p1) || !identical(dim(p1), dim(p0))) {
     return(NULL)
   }
+  # predict() of fixest solves several sets of fixed effects, or their
+  # varying slopes, by iteration, down to 1e-6 between two rounds (fixest
+  # 0.14.2): its predictions on the data of the fit are its fitted values
+  # to that precision only.
+  tol <- if (inherits(model, "fixest") && .fixest_has_fe(model)) 1e-4 else 1e-7
   if (
     isTRUE(
       max(abs(p1 - p0), na.rm = TRUE) <= tol * (1 + max(abs(p0), na.rm = TRUE))
@@ -3147,11 +3210,6 @@ extract_ame_glm <- function(
 .ame_lean_check <- function(model, data) {
   if (nrow(data) != model$nobs) {
     return(.ame_rows_changed(nrow(data), model$nobs))
-  # predict() of fixest solves several sets of fixed effects, or their
-  # varying slopes, by iteration, down to 1e-6 between two rounds (fixest
-  # 0.14.2): its predictions on the data of the fit are its fitted values
-  # to that precision only.
-  tol <- if (inherits(model, "fixest") && .fixest_has_fe(model)) 1e-4 else 1e-7
   }
   if (!is.null(model$call$weights) || .fixest_is_iv_second_stage(model)) {
     return(NULL)
@@ -4276,6 +4334,15 @@ extract_ame_glm <- function(
     } else {
       TRUE
     }
+    # `map` can hold every coefficient: there is no variance to carry over.
+    if (
+      inherits(fit, "glmmTMB") &&
+        !identical(ame_re, "marginal") &&
+        length(.glmmTMB_free_coefs(fit)) == 0L
+    ) {
+      vc_fit <- FALSE
+      vc <- NULL
+    }
     design_in <- tryCatch(.design_ame_inputs(fit), error = function(e) e)
     if (inherits(design_in, "error")) {
       spicy_warn(
@@ -4589,6 +4656,10 @@ extract_ame_glm <- function(
   ame_table <- .ame_guard_step(ame_table, step_fit, step_data, ame_type)
   ame_table <- .survreg_ame_empty_strata(ame_table, step_fit, step_data)
   ame_table <- .ame_with_inference(ame_table)
+  if (inherits(fit, "glmmTMB")) {
+    held <- .glmmTMB_held_ame(fit, unique(ame_table$term), ame_re)
+    ame_table[ame_table$term %in% held, .AME_INFERENCE] <- NA_real_
+  }
 
   factor_meta <- tryCatch(detect_factor_term_meta(fit), error = function(e) {
     list()

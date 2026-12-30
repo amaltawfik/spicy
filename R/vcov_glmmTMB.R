@@ -307,49 +307,80 @@
   mget(intersect(kept, ls(env)), envir = env)
 }
 
-# glmmTMB::sandwich(full = TRUE), with the NA of vcov() for a parameter that
-# is not estimated: an aliased coefficient, or one that `map` holds at its
-# starting value. glmmTMB up to 1.1.15.2 names the scores of the estimated
-# parameters after all of them, and stops on such a fit: the product is
-# then formed here. Later versions leave the aliased coefficient out.
+# glmmTMB::sandwich(full = TRUE) as .glmmTMB_vcov() gives a variance. glmmTMB
+# up to 1.1.15.2 names the scores of the estimated parameters after all of
+# them, and stops on a fit that does not estimate one, an aliased coefficient
+# or one that `map` holds: the product is then formed here. Later versions
+# leave the aliased coefficient out.
 .glmmTMB_sandwich <- function(fit, cl) {
-  own <- function() glmmTMB::sandwich(fit, full = TRUE, cluster = cl)
-  V <- stats::vcov(fit, full = TRUE)
-  est <- !is.na(diag(V))
-  if (all(est) || !any(est)) {
-    return(own())
-  }
-  V[est, est] <- tryCatch(own(), error = function(e) {
-    B <- V[est, est]
-    M <- glmmTMB::meatHC(fit, full = TRUE, cluster = cl, rawnames = TRUE)
-    B %*% M %*% B
-  })
-  # Coefficients `map` makes equal are one parameter: glmmTMB gives its
-  # variance to the first of them, and it is that of the others.
-  first <- .glmmTMB_coef_parameter(fit)
-  at <- seq_len(nrow(V))
-  at[which(!is.na(first))] <- first[!is.na(first)]
-  structure(V[at, at], dimnames = dimnames(V))
+  V <- tryCatch(
+    glmmTMB::sandwich(fit, full = TRUE, cluster = cl),
+    error = function(e) {
+      B <- stats::vcov(fit, full = TRUE, include_nonest = FALSE)
+      if (nrow(B) == length(.glmmTMB_ranks(fit)) || anyNA(diag(B))) {
+        stop(e)
+      }
+      M <- glmmTMB::meatHC(fit, full = TRUE, cluster = cl, rawnames = TRUE)
+      structure(B %*% M %*% B, dimnames = dimnames(B))
+    }
+  )
+  .glmmTMB_vcov(fit, V)
 }
 
-# For each coefficient of unlist(fixef(fit)), the conditional, the
-# zero-inflation and the dispersion ones, the position there of the first
-# coefficient that is the same parameter: its own, or that of the first of
-# those `map` makes equal. NA for a coefficient the fit does not estimate,
-# aliased or held by `map`. Its distinct values are, in order, the "beta",
-# "betazi" and "betadisp" of `fit$fit$par`.
-.glmmTMB_coef_parameter <- function(fit) {
+# The variance of the parameters of a glmmTMB fit: the coefficients of the mean
+# under their names, those of the zero-inflation and of the dispersion as
+# "zi~<term>" and "disp~<term>", then the variance parameters, "theta_1" and
+# so on, and those of the family. NA for a parameter that is not estimated, and
+# one variance for those `map` makes equal. `V` is that of the estimated
+# parameters, in the order TMB holds them.
+#
+# vcov() names V in the order of the design. TMB orders the parameters of a
+# part under `map` by the levels of its factor: with the labels
+# c("b", "a", NA), vcov(), and summary() with it, exchange two standard errors
+# (glmmTMB 1.1.15.2).
+.glmmTMB_vcov <- function(fit, V = NULL) {
+  V <- V %||% stats::vcov(fit, full = TRUE, include_nonest = FALSE)
+  at <- .glmmTMB_ranks(fit)
+  structure(
+    unname(V)[at, at, drop = FALSE],
+    dimnames = list(names(at), names(at))
+  )
+}
+
+# For each parameter of a glmmTMB fit, named as in .glmmTMB_vcov(), its rank
+# among those the fit estimated, in the order of unlist(fixef()) and then of
+# the others. TMB holds them part by part and, in a part under `map`, by the
+# levels of its factor: those of one level are one parameter. NA for a
+# parameter that is not estimated, an aliased coefficient or one held by
+# `map`, that of the user or that of glmmTMB (the intercept of the ordinal
+# family, `dispformula = ~0`).
+.glmmTMB_ranks <- function(fit) {
   b <- glmmTMB::fixef(fit)[c("cond", "zi", "disp")]
-  before <- cumsum(c(0L, lengths(b)))
-  unlist(lapply(seq_along(b), function(k) {
-    # `map` has one entry per column of the design, which has lost the
-    # aliased ones.
-    own <- which(!is.na(b[[k]]))
-    m <- fit$modelInfo$map[[c("beta", "betazi", "betadisp")[k]]]
-    at <- rep(NA_integer_, length(b[[k]]))
-    at[own] <- if (is.null(m)) own else own[match(m, m, incomparables = NA)]
-    before[k] + at
-  }))
+  parts <- c("theta", "thetazi", "thetadisp", "psi")
+  # `map` has one entry per column of the design, which has lost the aliased
+  # ones.
+  own <- c(
+    lapply(b, function(x) !is.na(x)),
+    lapply(lengths(fit$obj$env$parList()[parts]), rep, x = TRUE)
+  )
+  names(own) <- c("beta", "betazi", "betadisp", parts)
+  rank <- integer()
+  for (part in names(own)) {
+    at <- rep(NA_integer_, length(own[[part]]))
+    map <- fit$obj$env$map[[part]]
+    at[own[[part]]] <- if (is.null(map)) {
+      seq_len(sum(own[[part]]))
+    } else {
+      as.integer(factor(map))
+    }
+    rank <- c(rank, max(0L, rank, na.rm = TRUE) + at)
+  }
+  others <- lengths(own)[-(1:3)]
+  names(rank) <- c(
+    paste0(rep(c("", "zi~", "disp~"), lengths(b)), unlist(lapply(b, names))),
+    paste(rep(names(others), others), sequence(others), sep = "_")
+  )
+  rank
 }
 
 # The AME table of a glmmTMB fit under the robust matrix `vc`.

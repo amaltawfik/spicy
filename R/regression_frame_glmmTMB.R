@@ -209,9 +209,8 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
 
 # Build the coefs tibble for a glmmTMB fit. Wald z-asymptotic uniformly.
 .glmmTMB_coefs <- function(fit, ci_level) {
-  ff_all <- glmmTMB::fixef(fit)
-  fixef <- ff_all$cond
-  V <- as.matrix(stats::vcov(fit)$cond)
+  fixef <- glmmTMB::fixef(fit)$cond
+  V <- .fit_vcov(fit)[names(fixef), names(fixef), drop = FALSE]
   # Ordinal family: the cut-points identify the location, so glmmTMB
   # fixes the conditional intercept at 0 (mapped out, NA variance) and
   # summary() drops it. Indexing the summary by it was the "subscript out
@@ -225,17 +224,9 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
   se <- sqrt(diag(V))
   nm <- names(fixef)
 
-  # Wald z-asymptotic: pull z + p from summary if available; otherwise
-  # synthesize from est / se. Either path produces the same numbers.
-  sm <- tryCatch(summary(fit), error = function(e) NULL)
-  smc <- sm$coefficients$cond
-  if (!is.null(smc) && all(c("z value", "Pr(>|z|)") %in% colnames(smc))) {
-    stat <- unname(smc[nm, "z value"])
-    p_value <- unname(smc[nm, "Pr(>|z|)"])
-  } else {
-    stat <- est / se # nocov
-    p_value <- 2 * stats::pnorm(-abs(stat)) # nocov
-  }
+  # The z and p of summary(), whose standard errors are those of vcov().
+  stat <- est / se
+  p_value <- 2 * stats::pnorm(-abs(stat))
   df <- rep(Inf, length(est))
   z_crit <- stats::qnorm(0.5 + ci_level / 2)
   ci_lower <- est - z_crit * se
@@ -375,20 +366,13 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
     )
   }
 
-  # glmmTMB does not export ngrps(); pull per-grouping-factor counts
-  # from the summary object instead. summary(fit)$ngrps is a list with
-  # $cond / $zi / $disp components, each a named integer vector.
-  sm <- tryCatch(summary(fit), error = function(e) NULL)
-  cond_ng <- sm$ngrps$cond
   # A row of prior weight 0 is not an observation: n, the groups and the
   # BIC count the rows of positive weight (nobs() and summary() count
   # every row of the model frame).
   pos <- .positive_weight_rows(fit$frame[["(weights)"]])
-  if (!is.null(pos) && length(cond_ng) > 0L) {
-    cond_ng <- .groups_on_rows(fit$modelInfo$reTrms$cond$flist, pos)
-  }
+  cond_ng <- .groups_on_rows(fit$modelInfo$reTrms$cond$flist, pos %||% TRUE)
   n_obs <- if (is.null(pos)) stats::nobs(fit) else sum(pos)
-  n_groups <- if (!is.null(cond_ng) && length(cond_ng) > 0L) {
+  n_groups <- if (length(cond_ng) > 0L) {
     setNames(as.integer(cond_ng), names(cond_ng))
   } else {
     # A fit without a conditional random effect.
@@ -728,7 +712,7 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
   est <- glmmTMB::fixef(fit)[[component]]
   nm <- names(est)
   est <- unname(est)
-  v <- diag(vc %||% stats::vcov(fit)[[component]])
+  v <- diag(vc %||% .fit_vcov(fit))
   se <- unname(sqrt(v[paste0(component, "~", nm)]))
   stat <- est / se
   p <- 2 * stats::pnorm(-abs(stat))

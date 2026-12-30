@@ -175,7 +175,7 @@
     )
     x <- glmmTMB::getME(fit, "X")
     b <- glmmTMB::fixef(fit)$cond
-    V <- stats::vcov(fit)$cond
+    V <- .fit_vcov(fit)[names(b), names(b), drop = FALSE]
   } else if (inherits(fit, "merMod")) {
     trm <- stats::terms(fit)
     x <- lme4::getME(fit, "X")

@@ -2238,7 +2238,7 @@ validate_regression_frame <- function(frame) {
     return(NULL)
   }
   b <- glmmTMB::fixef(fit)$cond
-  held <- !is.na(b) & is.na(.glmmTMB_coef_parameter(fit)[seq_along(b)])
+  held <- !is.na(b) & is.na(.glmmTMB_ranks(fit)[seq_along(b)])
   X <- glmmTMB::getME(fit, "X")[, names(b)[held], drop = FALSE]
   as.numeric(X %*% b[held])
 }
@@ -2358,7 +2358,9 @@ validate_regression_frame <- function(frame) {
     poisson = function(m) m,
     nbinom1 = function(m) m * (1 + s),
     nbinom2 = function(m) m + m^2 / .nbinom2_theta(fit),
-    nbinom12 = function(m) m * (1 + s + m / exp(fit$fit$par[["psi"]])),
+    nbinom12 = function(m) {
+      m * (1 + s + m / exp(fit$obj$env$parList(fit$fit$par)$psi))
+    },
     genpois = function(m) m * s,
     compois = function(m) fam$variance(m, s),
     tweedie = function(m) s * m^glmmTMB::family_params(fit)[[1L]],

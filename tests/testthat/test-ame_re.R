@@ -820,10 +820,22 @@ test_that("glmmTMB: every covariance structure is computed right or refused", {
       rowSums((Z %*% S) * Z),
       info = nm
     )
+    # One parameter multiplies the matrix of propto(), that of equalto() is
+    # known.
+    if (nm == "propto") {
+      expect_equal(unname(D / D[1L]), unname(M))
+      expect_length(p$theta, 1L)
+      moved <- p$D(p$theta + 0.1)[[1L]]
+      expect_gt(moved[1L], D[1L] * 1.05)
+      expect_equal(unname(moved / moved[1L]), unname(M))
+    } else if (nm == "equalto") {
+      expect_length(p$theta, 0L)
+      expect_equal(unname(D), unname(M))
+    }
     seen <- c(seen, paste(nm, "computed"))
   }
-  # The structures checked against the oracle, and the refusals (`mat`
-  # only when its fit converges here).
+  # The structures checked against the oracle, and the refusal (`mat`, when
+  # its fit converges here).
   computed <- c(
     "us",
     "diag",
@@ -834,13 +846,14 @@ test_that("glmmTMB: every covariance structure is computed right or refused", {
     "gau",
     "toep",
     "rr",
-    "homdiag"
+    "homdiag",
+    "propto",
+    "equalto"
   )
   expect_identical(
     sort(sub(" computed$", "", grep("computed$", seen, value = TRUE))),
     sort(computed)
   )
-  expect_true(all(c("propto refused", "equalto refused") %in% seen))
   expect_false("mat computed" %in% seen)
 })
 

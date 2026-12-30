@@ -2,11 +2,12 @@
 # errors, the bread of a sandwich, the AME, the Wald tests, the cut-points and
 # the pooling over imputed data sets.
 #
-# It is vcov(fit), but for the classes whose vcov() depends on the units of the
-# predictors. For an income in francs, the estimates were right and the
-# standard errors were not, without a word: at a mean of 3000 and a standard
-# deviation of 1000, a third of the right one for a multinom and half of it for
-# a polr (2026-12-30, nnet 7.3-21, MASS 7.3-66). Two causes:
+# It is vcov(fit), but for a glmmTMB fit, whose parameters vcov() can name in
+# the wrong order (.glmmTMB_vcov()), and for the classes whose vcov() depends
+# on the units of the predictors. For an income in francs, the estimates were
+# right and the standard errors were not, without a word: at a mean of 3000
+# and a standard deviation of 1000, a third of the right one for a multinom
+# and half of it for a polr (2026-12-30, nnet 7.3-21, MASS 7.3-66). Two causes:
 #   * the inverse. The information on a coefficient grows with the square of the
 #     unit of its predictor. nnet, MASS and survey take a pseudo-inverse, which
 #     sets to 0 the singular values under 1.5e-8 times the largest, those of
@@ -21,6 +22,8 @@
 .fit_vcov <- function(fit) {
   if (inherits(fit, "merMod")) {
     .merMod_vcov(fit)
+  } else if (inherits(fit, "glmmTMB")) {
+    .glmmTMB_vcov(fit)
   } else if (inherits(fit, "polr") && !inherits(fit, "stanreg")) {
     .polr_vcov(fit)
   } else if (inherits(fit, "svyolr")) {

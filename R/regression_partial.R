@@ -1232,24 +1232,12 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
     return(NULL) # nocov
   }
 
+  # The matrix of a glmmTMB fit covers every parameter.
   V <- tryCatch(
-    {
-      v <- .fit_vcov(fit)
-      # glmmTMB::vcov returns an S3 object of class c("vcov.glmmTMB",
-      # "matrix") -- the $cond slot is accessible via `$cond` /
-      # `[["cond"]]`. lme4 / nlme return a plain matrix-like object.
-      if (inherits(fit, "glmmTMB")) {
-        v_cond <- tryCatch(v$cond, error = function(e) NULL)
-        if (is.null(v_cond)) {
-          v_cond <- tryCatch(v[["cond"]], error = function(e) NULL) # nocov: v$cond never NULL for glmmTMB
-        }
-        if (!is.null(v_cond)) v <- v_cond
-      }
-      as.matrix(v)
-    },
+    as.matrix(.fit_vcov(fit))[names(bhat), names(bhat), drop = FALSE],
     error = function(e) NULL
   )
-  if (is.null(V) || nrow(V) != length(bhat)) {
+  if (is.null(V)) {
     return(NULL) # nocov
   }
   # A coefficient glmmTMB maps out -- the intercept of the ordinal family,

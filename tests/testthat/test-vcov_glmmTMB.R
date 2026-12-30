@@ -973,6 +973,23 @@ test_that("a parameter held or shared by `map` leaves the variance of the others
   expect_equal(V["z", "z"], V["x", "x"])
 })
 
+test_that("the matrix of a fit ends with its variance and family parameters", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  # NB12, the variance of a count of mean m being m * (1 + 0.8 + m / 3).
+  set.seed(3)
+  d <- data.frame(x = rnorm(600), g = gl(30, 20))
+  m <- exp(1 + 0.4 * d$x + rnorm(30, 0, 0.4)[d$g])
+  d$y <- rnbinom(600, size = m / (0.8 + m / 3), mu = m)
+  fit <- glmmTMB::glmmTMB(y ~ x + (1 | g), d, family = glmmTMB::nbinom12())
+  V <- .fit_vcov(fit)
+  expect_identical(
+    rownames(V),
+    c("(Intercept)", "x", "disp~(Intercept)", "theta_1", "psi_1")
+  )
+  expect_equal(unname(V), unname(fit$sdr$cov.fixed))
+})
+
 test_that("the Dispersion block of an offset alone has its robust SE", {
   skip_on_cran()
   skip_if_not_installed("glmmTMB", "1.1.15")

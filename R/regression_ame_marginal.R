@@ -282,26 +282,32 @@
     mf[miss] <- rd[miss]
   }
   p <- .ame_re_design(p, mf, fit)
-  names(p$theta) <- paste0(".theta", seq_along(p$theta))
+  names(p$theta) <- sprintf(".theta%d", seq_along(p$theta))
   dimnames(p$V) <- list(c(names(p$beta), names(p$theta)))[c(1L, 1L)]
   # A joint covariance the delta method can use: finite and positive
   # definite (not so for a singular Hessian). Only the block of beta and
   # theta counts: glmmTMB's `pdHess` is false as well when a dispersion
-  # parameter alone runs off (a negative binomial near the Poisson).
-  ev <- if (all(is.finite(p$V)) && all(diag(p$V) > 0)) {
+  # parameter alone runs off (a negative binomial near the Poisson). A fit
+  # whose every parameter is held has no covariance to check.
+  ev <- if (nrow(p$V) == 0L) {
+    numeric()
+  } else if (all(is.finite(p$V)) && all(diag(p$V) > 0)) {
     s <- .unit_diagonal(p$V)
     eigen(s * p$V, symmetric = TRUE, only.values = TRUE)$values
   }
-  if (is.null(ev) || min(ev) <= 0) {
+  if (is.null(ev) || any(ev <= 0)) {
     .ame_re_abort_design(
       fit,
       "The joint covariance of its fixed effects and variance parameters is not positive definite."
     )
   }
-  # The covariance blocks must move with theta, or the delta method would
-  # hold them fixed without saying so (a covariance given by `equalto()`).
-  # Compared exactly: a variance near zero moves by little.
-  if (identical(unlist(p$D(p$theta + 0.05)), unlist(p$D(p$theta)))) {
+  # The covariance blocks must move with the estimated theta, or the delta
+  # method would hold them fixed without saying so. Compared exactly: a
+  # variance near zero moves by little.
+  if (
+    length(p$theta) > 0L &&
+      identical(unlist(p$D(p$theta + 0.05)), unlist(p$D(p$theta)))
+  ) {
     .ame_re_abort_design(
       fit,
       "Its covariance does not move with its variance parameters."
@@ -422,44 +428,30 @@
 }
 
 .ame_re_parts_tmb <- function(fit, vc = NULL) {
-  # The coefficients the fit estimates: neither an aliased one, nor one that
-  # `map` holds, a constant here, and one of those it makes equal. eta()
-  # writes them in the parameters of the fit, from which predict() gives
-  # each coefficient its value.
-  beta <- glmmTMB::fixef(fit)$cond
-  beta <- beta[intersect(.glmmTMB_free_coefs(fit), seq_along(beta))]
-  par <- fit$fit$par
   rs <- fit$modelInfo$reStruc$condReStruc
-  # Structures not checked against an exact oracle: no fit of `mat()`
-  # converged in the checks; `propto()` fixes part of its theta (`map`),
-  # which the joint vector does not hold.
-  cs <- unlist(lapply(rs, function(s) names(s$blockCode)))
-  if (any(cs %in% c("mat", "propto"))) {
+  # Not checked against an exact oracle: no fit of `mat()` converged in the
+  # checks.
+  if ("mat" %in% unlist(lapply(rs, function(s) names(s$blockCode)))) {
     .ame_re_abort_design(
       fit,
-      sprintf(
-        "Its `%s()` covariance structure is not supported.",
-        cs[cs %in% c("mat", "propto")][1L]
-      )
+      "Its `mat()` covariance structure is not supported."
     )
   }
-  nt <- sum(vapply(rs, function(s) s$blockNumTheta, numeric(1)))
-  ith <- which(names(par) == "theta")[seq_len(nt)]
-  ifull <- which(names(fit$fit$parfull) == "theta")[seq_len(nt)]
-  V <- vc %||% stats::vcov(fit, full = TRUE)
-  vt <- grep("^theta_", colnames(V))[seq_len(nt)]
-  vb <- match(names(beta), colnames(V))
-  if (anyNA(c(ith, ifull, vt, vb))) {
-    .ame_re_abort_design(
-      fit,
-      "Some of its variance parameters are not estimated (`map`)."
-    )
-  }
-  ib <- which(names(par) == "beta")[seq_along(beta)]
+  # The parameters the fit estimates. A coefficient or a variance that is held
+  # (by `map`, `propto()` or `equalto()`) is a constant here, and those that
+  # `map` makes equal are one. eta() and D() write them in the parameters of
+  # the fit, from which predict() and VarCorr() give each coefficient and each
+  # covariance its value.
+  par <- fit$fit$par
+  ib <- which(names(par) == "beta")
+  ith <- which(names(par) == "theta")
+  ifull <- which(names(fit$fit$parfull) == "theta")
+  at <- match(c(ib, ith), .glmmTMB_ranks(fit))
+  V <- vc %||% .fit_vcov(fit)
   list(
-    beta = beta,
+    beta = glmmTMB::fixef(fit)$cond[at[seq_along(ib)]],
     theta = par[ith],
-    V = V[c(vb, vt), c(vb, vt)],
+    V = V[at, at, drop = FALSE],
     cnms = fit$modelInfo$reTrms$cond$cnms,
     bars = lapply(names(rs), str2lang),
     D = function(th) {
@@ -729,7 +721,8 @@ get_predict.spicy_ame_re <- function(model, newdata, type = "response", ...) {
     ))
   )
   on.exit(options(old), add = TRUE)
-  args$vcov <- p$V
+  # A fit whose every parameter is held has no variance to carry over.
+  args$vcov <- if (length(env$coef) > 0L) p$V else FALSE
   args$newdata <- newdata
   # The variables of the conditional path: the fixed predictors of the
   # mean, not those of a dispersion formula (a fit with a zi part is not

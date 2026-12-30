@@ -27,6 +27,7 @@ gm_data <- function(n = 600L, groups = 30L) {
   d$zi <- d$po * rbinom(n, 1, 0.7)
   d$s <- d$x1 + d$x2
   d$o <- 0.3 * d$x2
+  d$y <- exp(0.3 + 0.2 * d$x1 + 0.1 * d$x2 + u / 5) + rnorm(n, 0, 0.3)
   d
 }
 gm_d <- gm_data()
@@ -227,15 +228,182 @@ test_that("`map` with a column the design has dropped", {
     po ~ x1 + I(2 * x1) + x2,
     family = stats::poisson()
   ))
-  expect_identical(.glmmTMB_coef_parameter(fit), c(1L, 2L, NA, NA))
+  expect_identical(
+    .glmmTMB_ranks(fit),
+    c("(Intercept)" = 1L, x1 = 2L, "I(2 * x1)" = NA, x2 = NA)
+  )
   b1 <- glmmTMB::fixef(fit)$cond[["x1"]]
-  # The warning is that of glmmTMB on the covariance matrix of such a fit.
-  expect_warning(got <- gm_ame(fit), "rank-deficiency", fixed = TRUE)
+  # vcov() of glmmTMB warns about such a fit: another matrix is read.
+  expect_no_warning(got <- gm_ame(fit))
   got <- got[match(c("x1", "x2"), got$term), ]
   want <- c(b1, 0.3) * mean(stats::fitted(fit))
   expect_equal(got$est, want, tolerance = 1e-5)
   plain <- gm_ame(gm_held(po ~ x1 + x2, family = stats::poisson()))
   expect_equal(got$se, plain$se, tolerance = 2e-3)
+})
+
+# The rows of the coefficients and of the AME of a fit.
+gm_rows <- function(fit, ...) {
+  lo <- as.data.frame(table_regression(
+    fit,
+    show_columns = c("b", "ame"),
+    output = "long",
+    ...
+  ))
+  lo <- lo[lo$estimate_type %in% c("B", "ame"), ]
+  rownames(lo) <- NULL
+  lo[c("term", "estimate_type", "estimate", "std.error")]
+}
+
+test_that("the labels of `map` are in any order", {
+  gm_skip()
+  # TMB orders the parameters by the levels of the factor of `map`, and
+  # vcov() of glmmTMB 1.1.15.2 names them in the order of the design. The
+  # standard errors of the intercept, of x1 and of o differ by 10 % or more,
+  # thirty times the tolerance: an exchange would be seen.
+  same <- function(other, ref, label, ...) {
+    got <- gm_rows(other, ...)
+    want <- gm_rows(ref, ...)
+    expect_identical(got[1:2], want[1:2], label = label)
+    expect_equal(got$estimate, want$estimate, tolerance = 1e-3, label = label)
+    expect_equal(got$std.error, want$std.error, tolerance = 3e-3, label = label)
+  }
+  fit <- function(labels, ...) {
+    glmmTMB::glmmTMB(
+      po ~ x1 + o + (1 | g),
+      gm_d,
+      family = stats::poisson(),
+      map = if (!is.null(labels)) list(beta = factor(labels)),
+      ...
+    )
+  }
+  b <- list(beta = c(0, 0, 1))
+  pairs <- list(
+    free = list(fit(c("c", "a", "b")), fit(NULL)),
+    held = list(fit(c("b", "a", NA), start = b), fit(c(1, 2, NA), start = b)),
+    tied = list(fit(c("b", "a", "a")), fit(c(1, 2, 2)))
+  )
+  expect_identical(.glmmTMB_free_coefs(pairs$held[[1L]]), 2:1)
+  for (k in names(pairs)) {
+    for (type in c("classical", "CR0")) {
+      same(pairs[[k]][[1L]], pairs[[k]][[2L]], paste(k, type), vcov = type)
+    }
+    same(
+      pairs[[k]][[1L]],
+      pairs[[k]][[2L]],
+      paste(k, "conditional"),
+      ame_re = "conditional"
+    )
+  }
+  se <- gm_rows(pairs$free[[2L]])$std.error[1:3]
+  expect_gt(min(abs(diff(log(sort(se))))), 0.05)
+
+  # The tests of the terms and the VIF read the same matrix.
+  chi2 <- function(fit) {
+    lo <- as.data.frame(table_regression(
+      fit,
+      show_columns = c("b", "partial_chi2"),
+      output = "long"
+    ))
+    lo$statistic[lo$estimate_type == "partial_chi2"]
+  }
+  want <- chi2(pairs$free[[2L]])
+  expect_length(want, 2L)
+  expect_equal(chi2(pairs$free[[1L]]), want, tolerance = 1e-2)
+
+  # The zero-inflation part.
+  zero <- function(labels) {
+    fit <- glmmTMB::glmmTMB(
+      zi ~ x1 + (1 | g),
+      gm_d,
+      family = stats::poisson(),
+      ziformula = ~o,
+      map = if (!is.null(labels)) list(betazi = factor(labels))
+    )
+    sqrt(diag(.fit_vcov(fit)))[3:4]
+  }
+  expect_equal(zero(c("b", "a")), zero(NULL), tolerance = 3e-3)
+})
+
+test_that("the AME of a held coefficient has no standard error of its own", {
+  gm_skip()
+  # In a linear mean it is the coefficient.
+  fit <- gm_held(po ~ x1 + x2 + (1 | g))
+  for (type in c("classical", "CR1")) {
+    got <- gm_ame(fit, vcov = type)
+    expect_equal(got$est[[2L]], 0.3, label = type)
+    expect_identical(is.na(got$se), c(FALSE, TRUE), label = type)
+  }
+  # An interaction left free enters it.
+  fit <- glmmTMB::glmmTMB(
+    po ~ x1 * x2,
+    gm_d,
+    map = list(beta = factor(c(1, 2, NA, 3))),
+    start = list(beta = c(0, 0, 0.3, 0))
+  )
+  got <- gm_ame(fit)
+  want <- abs(mean(gm_d$x1)) * sqrt(diag(.fit_vcov(fit)))[["x1:x2"]]
+  expect_equal(got$se[[2L]], want, tolerance = 1e-3)
+  # Without an estimated coefficient, no AME has one, whatever the link.
+  b <- c(0.3, 0.4, 0.3)
+  whole <- function(f) {
+    glmmTMB::glmmTMB(
+      f,
+      gm_d,
+      family = stats::poisson(),
+      map = list(beta = factor(c(NA, NA, NA))),
+      start = list(beta = b)
+    )
+  }
+  mu <- exp(b[1L] + b[2L] * gm_d$x1 + b[3L] * gm_d$x2)
+  expect_no_warning(got <- gm_ame(whole(po ~ x1 + x2)))
+  expect_equal(got$est, b[2:3] * mean(mu), tolerance = 1e-6)
+  expect_true(all(is.na(got$se)))
+  fit <- whole(po ~ x1 + x2 + (1 | g))
+  expect_no_warning(got <- gm_ame(fit, ame_re = "zero", vcov = "CR0"))
+  expect_equal(got$est, b[2:3] * mean(mu), tolerance = 1e-6)
+  expect_true(all(is.na(got$se)))
+  # A marginal AME depends on the variance of the random effects, unless it
+  # is held too.
+  expect_false(anyNA(gm_ame(fit)$se))
+  fit <- glmmTMB::glmmTMB(
+    po ~ x1 + x2 + (1 | g),
+    gm_d,
+    family = stats::poisson(),
+    map = list(beta = factor(c(NA, NA, NA)), theta = factor(NA)),
+    start = list(beta = b, theta = log(0.5))
+  )
+  for (type in c("classical", "CR0")) {
+    expect_no_warning(got <- gm_ame(fit, vcov = type))
+    expect_equal(got$est, b[2:3] * mean(mu) * exp(0.125), tolerance = 1e-6)
+    expect_true(all(is.na(got$se)))
+  }
+})
+
+test_that("the AME of a variable held at 0 is a constant under any link", {
+  gm_skip()
+  at0 <- function(f, ...) {
+    glmmTMB::glmmTMB(
+      f,
+      gm_d,
+      family = stats::poisson(),
+      map = list(beta = factor(c(1, 2, NA))),
+      ...
+    )
+  }
+  fit <- at0(po ~ x1 + x2 + (1 | g))
+  for (type in c("marginal", "conditional", "zero")) {
+    got <- gm_ame(fit, ame_re = type)
+    expect_equal(got$est[[2L]], 0, label = type)
+    expect_identical(is.na(got$se), c(FALSE, TRUE), label = type)
+  }
+  # Unless it is in the zero-inflation too, or has a random slope.
+  fit <- at0(zi ~ x1 + x2, ziformula = ~x2)
+  expect_false(anyNA(gm_ame(fit)$se))
+  fit <- at0(po ~ x1 + x2 + (0 + x2 | g))
+  got <- gm_ame(fit, ame_re = "conditional")
+  expect_gt(abs(got$est[[2L]]), 1e-4)
+  expect_false(anyNA(got$se))
 })
 
 test_that("coefficients that do not match the parameters give no AME", {
@@ -314,8 +482,21 @@ test_that("the marginal AME with a shared coefficient or a held dispersion", {
   gm_expect(gm_ame(fit), est, J, V[-4L, -4L], "size")
 })
 
-test_that("a held variance parameter is refused for what it is", {
+test_that("the marginal AME with a held or a shared variance", {
   gm_skip()
+  X <- cbind(1, gm_d$x1, gm_d$x2)
+  # `s2` is the variance of the random part; the gradient is over the three
+  # coefficients.
+  by_hand <- function(fit, s2) {
+    b <- unname(glmmTMB::fixef(fit)$cond)
+    mu <- exp(drop(X %*% b) + s2 / 2)
+    list(
+      est = b[2:3] * mean(mu),
+      J = outer(b[2:3], colMeans(X * mu)) +
+        mean(mu) * rbind(c(0, 1, 0), c(0, 0, 1))
+    )
+  }
+  # The SD of the intercepts held at 0.5 is a constant.
   fit <- glmmTMB::glmmTMB(
     po ~ x1 + x2 + (1 | g),
     gm_d,
@@ -323,15 +504,82 @@ test_that("a held variance parameter is refused for what it is", {
     map = list(theta = factor(NA)),
     start = list(theta = log(0.5))
   )
-  expect_error(
-    gm_ame(fit),
-    "variance parameters are not estimated (`map`)",
-    fixed = TRUE,
-    class = "spicy_invalid_input"
-  )
-  b <- unname(glmmTMB::fixef(fit)$cond)
+  want <- by_hand(fit, 0.25)
+  gm_expect(gm_ame(fit), want$est, want$J, stats::vcov(fit)$cond, "held")
+  R <- .glmmTMB_cluster_robust_vcov(fit, "CR0")[1:3, 1:3]
+  gm_expect(gm_ame(fit, vcov = "CR0"), want$est, want$J, R, "held, CR0")
   got <- gm_ame(fit, ame_re = "conditional")
+  b <- unname(glmmTMB::fixef(fit)$cond)
   expect_equal(got$est, b[2:3] * mean(stats::fitted(fit)), tolerance = 1e-5)
+
+  # One SD for two factors is one parameter.
+  d <- transform(gm_d, h = factor(rep_len(1:12, 600)))
+  fit <- glmmTMB::glmmTMB(
+    po ~ x1 + x2 + (1 | g) + (1 | h),
+    d,
+    family = stats::poisson(),
+    map = list(theta = factor(c(1, 1)))
+  )
+  s2 <- 2 * exp(2 * fit$fit$par[["theta"]])
+  want <- by_hand(fit, s2)
+  J <- cbind(want$J, s2 * want$est)
+  gm_expect(gm_ame(fit), want$est, J, fit$sdr$cov.fixed, "shared")
+})
+
+test_that("the marginal AME under propto() is that of the same intercepts", {
+  gm_skip()
+  skip_if_not_installed("glmmTMB", "1.1.10")
+  d <- transform(gm_d, one = factor(1))
+  I <- diag(nlevels(d$g))
+  dimnames(I) <- list(levels(d$g), levels(d$g))
+  fit <- glmmTMB::glmmTMB(
+    po ~ x1 + x2 + propto(0 + g | one, I),
+    d,
+    family = stats::poisson()
+  )
+  ref <- glmmTMB::glmmTMB(
+    po ~ x1 + x2 + (1 | g),
+    d,
+    family = stats::poisson()
+  )
+  got <- gm_ame(fit)
+  want <- gm_ame(ref)
+  expect_true(all(want$se > 0))
+  expect_equal(got$est, want$est, tolerance = 1e-5)
+  expect_equal(got$se, want$se, tolerance = 2e-3)
+})
+
+test_that("a family parameter held by `map` leaves the rest of the fit", {
+  gm_skip()
+  # A t distribution of a million degrees of freedom is the normal one.
+  for (link in c("identity", "log")) {
+    fit <- glmmTMB::glmmTMB(
+      y ~ x1 + x2 + (1 | g),
+      gm_d,
+      family = glmmTMB::t_family(link = link),
+      map = list(psi = factor(NA)),
+      start = list(psi = log(1e6))
+    )
+    ref <- glmmTMB::glmmTMB(
+      y ~ x1 + x2 + (1 | g),
+      gm_d,
+      family = stats::gaussian(link = link)
+    )
+    for (type in c("classical", "CR0")) {
+      expect_no_warning(got <- gm_rows(fit, vcov = type))
+      want <- gm_rows(ref, vcov = type)
+      expect_true(all(want$std.error > 0))
+      label <- paste(link, type)
+      expect_identical(got[1:2], want[1:2], label = label)
+      expect_equal(got$estimate, want$estimate, tolerance = 1e-3, label = label)
+      expect_equal(
+        got$std.error,
+        want$std.error,
+        tolerance = 3e-3,
+        label = label
+      )
+    }
+  }
 })
 
 # ---- The null models -------------------------------------------------------
