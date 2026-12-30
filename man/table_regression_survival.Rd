@@ -185,10 +185,11 @@ coefficients and the logarithm of the scale, with the variance the table
 reports. With \code{strata()}, each observation has the scale of its stratum. The
 AME of a factor that is also the stratum (\code{sex + strata(sex)}) is its total
 effect on the median, through the linear predictor and the scale. A
-variable that only \code{strata()} holds has no row. A number in \code{strata()} has
-no slope, since the values around those observed have no stratum: its AME
-cells stay empty, with a warning. Write it as \code{factor(sex)}. An offset is
-counted.
+variable that only \code{strata()} holds has no row. The median is not defined
+in a stratum the data do not have, and the AME cells stay empty, with a
+warning, for a predictor whose change leads there: a number in \code{strata()},
+to be written \code{factor(sex)} unless it is coded 0 and 1, and a level of
+\code{sex} in \code{strata(sex, site)} when a site lacks it. An offset is counted.
 
 \strong{Absolute effects.} The RMST difference and the risk difference are
 computed by g-computation (regression standardization): the survival

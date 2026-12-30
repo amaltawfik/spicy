@@ -64,7 +64,7 @@ The error terms of a selection model keep their own test.}
 \item \code{selection}:
 \itemize{
 \item \emph{Coefficient}: \code{"df"}.
-\item \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}, \code{"ame_df"} (these 5: not a two-step fit, a treatment-effects model or an outcome in intervals).
+\item \emph{Marginal effects}: \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"}, \code{"ame_p"}, \code{"ame_df"} (these 5: not a treatment-effects model or an outcome in intervals).
 \item \emph{Collinearity}: \code{"vif"} (maximum likelihood).
 }
 }
@@ -104,7 +104,7 @@ coefficient names.}
 \tabular{llllll}{
    Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
    \code{tobit} \tab \code{AER::tobit()} \tab yes (latent outcome) \tab - \tab - \tab classical, CR0, CR1 \cr
-   \code{selection} \tab \code{sampleSelection::selection()}, \code{sampleSelection::heckit()}, \code{sampleSelection::treatReg()} \tab no \tab - \tab Error terms \tab classical \cr
+   \code{selection} \tab \code{sampleSelection::selection()}, \code{sampleSelection::heckit()}, \code{sampleSelection::treatReg()} \tab yes (no for a treatment-effects model or an outcome in intervals) \tab - \tab Error terms \tab classical \cr
 }
 
 
@@ -198,8 +198,8 @@ likelihood and shows n alone.
 \item For \code{tobit}: the RMST and risk-difference columns of \code{survreg}. A
 tobit models a censored response, not a time to event.
 \item For a selection model: every \code{vcov} other than \code{"classical"}.
-\item The AME columns for a two-step fit, for a \code{treatReg()} fit and for a
-selection model whose outcome is observed in intervals (\code{boundaries}).
+\item The AME columns for a \code{treatReg()} fit, and for a selection model
+whose outcome is observed in intervals (\code{boundaries}).
 \item \code{nested = TRUE} for a two-step fit, which has no likelihood, and
 for a selection model with a model of another class.
 \item A tobit-5 (switching regression) fit.
