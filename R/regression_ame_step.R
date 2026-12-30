@@ -56,7 +56,8 @@
 
 # The numbers among `vars` whose slope may need another step: neither a 0/1
 # variable nor one a term holds as classes, both compared by level. They are
-# read through another call than those above, or `slope` rests on a step their
+# read through another call than those above, or marginaleffects does not take
+# them for what they are (.ame_engine_01()), or `slope` rests on a step their
 # values make unsafe: a single value, or far ones (.ame_far_tenths()).
 # `strata()` has no coefficient, and compares no level: a number another term
 # reads is moved out of its stratum.
@@ -88,6 +89,7 @@
       x <- data[[v]]
       v %in%
         irregular ||
+        .ame_engine_01(x) ||
         slope && (.ame_one_value(x) || .ame_far_tenths(x) > 0)
     },
     numbers
@@ -340,6 +342,15 @@
 
 .ame_one_value <- function(x) length(unique(x[is.finite(x)])) == 1L
 
+# Whether marginaleffects takes the number `x` for a 0/1 variable: it rounds
+# the values within 1.5e-8 of 0 or 1, as those of a concentration in moles
+# may all be. It then compares 0 and 1 for a slope, and stops on a function
+# that moves the values.
+.ame_engine_01 <- function(x) {
+  x <- x[!is.na(x)]
+  all(x >= 0 & x <= 1 & abs(x - round(x)) < sqrt(.Machine$double.eps))
+}
+
 # How many tenths of the step `e` come down to the scale of most values of
 # `x`: 0, but for a few far values, whose distance is no measure of the
 # others. That scale is 1e-4 times .AME_FAR times the shortest interval that
@@ -436,7 +447,7 @@
 
 # What .ame_step_for() says of each predictor of `vars`, those alone the
 # default call is no good for: another step, or no AME. `gap`, a function
-# of the values, asks for the existence of a comparison.
+# of the values, asks for the existence of a comparison, and is kept with it.
 .ame_find_steps <- function(vars, model, data, args, gap = NULL) {
   # What the call passes on to predict().
   dots <- args[setdiff(
@@ -463,11 +474,11 @@
         list(step = step, reduced = FALSE)
       }
     )
-    # The default call does not take this step.
-    if (is.null(gap) && .ame_one_value(x)) {
+    # The default call does not take this step, or compares 0 and 1.
+    if (.ame_engine_01(x) || is.null(gap) && .ame_one_value(x)) {
       f$reduced <- TRUE
     }
-    f
+    c(f, if (!is.null(gap)) list(gap = gap(x)))
   })
   Filter(function(f) !is.null(f$reason) || f$reduced, found)
 }
@@ -505,18 +516,31 @@
 # The part of the AME table of each predictor of `found`
 # (.ame_find_steps()): its slope over its step, the change of the prediction
 # between x - step / 2 and x + step / 2 (avg_comparisons()) over the step,
-# or the rows of a predictor without AME, recorded for .ame_guard_step().
-# `run(fun, more)` calls marginaleffects with the arguments `args`.
-.ame_parts_of_steps <- function(found, model, args, run) {
+# its change over its gap, or the rows of a predictor without AME, recorded
+# for .ame_guard_step(). `run(fun, more)` calls marginaleffects with the
+# arguments `args`, on the rows of `data`.
+.ame_parts_of_steps <- function(found, model, data, args, run) {
   lapply(names(found), function(v) {
     f <- found[[v]]
     if (!is.null(f$reason)) {
       .ame_refuse(v, f)
       return(.ame_part_refused(v, f$groups, model))
     }
-    around <- function(x) data.frame(lo = x - f$step / 2, hi = x + f$step / 2)
-    more <- list(variables = stats::setNames(list(around), v))
-    if (!inherits(model, c("stanreg", "brmsfit")) && !isFALSE(args$vcov)) {
+    slope <- !is.null(f$step)
+    ends <- function(x) {
+      if (slope) {
+        data.frame(lo = x - f$step / 2, hi = x + f$step / 2)
+      } else {
+        data.frame(lo = x, hi = x + f$gap)
+      }
+    }
+    # marginaleffects takes the values themselves alone.
+    if (.ame_engine_01(data[[v]])) {
+      ends <- ends(data[[v]])
+    }
+    more <- list(variables = stats::setNames(list(ends), v))
+    bayes <- inherits(model, c("stanreg", "brmsfit"))
+    if (slope && !bayes && !isFALSE(args$vcov)) {
       more$numderiv <- .ame_reduced_numderiv(
         marginaleffects::get_coef(model),
         if (is.matrix(args$vcov)) {

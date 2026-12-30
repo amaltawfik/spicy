@@ -904,3 +904,33 @@ test_that("a predictor with a single value has a step of its own size", {
   expect_equal(.ame_default_step(c(3, NA, 3)), 3e-4)
   expect_identical(.ame_default_step(c(0, 0)), 1e-4)
 })
+
+test_that("values of order 1e-9 are not taken for 0 and 1", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  d <- slope_data()
+  d$mole <- (d$x + 0.2) * 1e-9
+  fit <- glm(yb ~ sqrt(mole) + z, family = binomial, data = d)
+  v <- stats::dlogis(fit$linear.predictors)
+  exact <- stats::coef(fit)[[2L]] * mean(v / (2 * sqrt(d$mole)))
+  expect_exact(fit, "sqrt(mole)", exact)
+  # Bare, and for an increase of one unit.
+  fit <- glm(yb ~ mole + z, family = binomial, data = d)
+  lp <- fit$linear.predictors
+  b <- stats::coef(fit)[[2L]]
+  expect_exact(fit, "mole", b * mean(stats::dlogis(lp)))
+  expect_exact(
+    fit,
+    "mole",
+    mean(stats::plogis(lp + b) - stats::plogis(lp)),
+    ame_type = "unit"
+  )
+  # The data gone: the values are found again from their root.
+  gone <- local({
+    local <- d
+    f <- yb ~ sqrt(mole) + z
+    environment(f) <- globalenv()
+    eval(bquote(glm(.(f), family = binomial, data = local)))
+  })
+  expect_warning(expect_exact(gone, "sqrt(mole)", exact), "on the model frame")
+})

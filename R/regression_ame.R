@@ -405,6 +405,7 @@
       found[setdiff(apart, .offset_only_vars(fit))]
     },
     model,
+    data,
     args,
     run
   )
