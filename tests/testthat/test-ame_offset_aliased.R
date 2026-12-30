@@ -686,6 +686,256 @@ test_that("the table of an aliased glmmTMB fit does not repeat its message", {
   expect_length(said, 1L)
 })
 
+test_that("a polr or a svyolr shows the coefficient it drops, and the other AME", {
+  ao_skip("MASS", "ordinal", "survey")
+  d <- transform(
+    ao_d,
+    ord = cut(y, c(-Inf, -0.5, 1, Inf), c("lo", "mid", "hi")),
+    ch = as.character(g)
+  )
+  des <- survey::svydesign(~id, weights = ~w, data = d)
+  polr <- function(f) MASS::polr(f, d, Hess = TRUE)
+  svyolr <- function(f) survey::svyolr(f, des)
+  # Both say at the fit that they drop a column.
+  dropping <- function(fit, f) {
+    expect_warning(out <- fit(f), "rank-deficient")
+    out
+  }
+  # A term has a row for each of the three categories.
+  same <- function(alias, sound, label, gone = "x2", ...) {
+    a <- ao_ame(alias, ...)
+    b <- ao_ame(sound, ...)
+    hit <- a$term %in% gone
+    expect_identical(sum(hit), 3L * length(gone), label = label)
+    expect_true(all(is.na(a[hit, c("est", "se")])), label = label)
+    ao_same(a[!hit, ], b, label)
+  }
+  alias <- dropping(polr, ord ~ x + x2 + ch)
+  same(alias, polr(ord ~ x + ch), "polr")
+  design <- dropping(svyolr, ord ~ x + x2 + ch)
+  same(design, svyolr(ord ~ x + ch), "svyolr")
+  # The rows and the note of a clm.
+  shown <- function(fit) {
+    expect_match(
+      attr(table_regression(fit), "note"),
+      "Rank-deficient model: dropped coefficient(s) shown as",
+      fixed = TRUE
+    )
+    rows <- as.data.frame(table_regression(fit, output = "long"))
+    rows[c("term", "is_reference", "estimate", "std.error")]
+  }
+  clm <- shown(ordinal::clm(ord ~ x + x2 + ch, data = d))
+  expect_true(is.na(clm$estimate[clm$term == "x2"]))
+  expect_equal(shown(alias), clm, tolerance = 1e-3)
+  expect_identical(shown(design)$term, clm$term)
+  # The levels of a factor, an offset, a robust variance.
+  same(
+    dropping(polr, ord ~ x + g + h),
+    polr(ord ~ x + g),
+    "polr, factor",
+    gone = c("hb", "hc")
+  )
+  same(
+    dropping(polr, ord ~ x + x2 + g + offset(lo)),
+    polr(ord ~ x + g + offset(lo)),
+    "polr, offset"
+  )
+  same(
+    dropping(polr, ord ~ x + x2 + g),
+    polr(ord ~ x + g),
+    "polr, CR1",
+    vcov = "CR1",
+    cluster = d$id
+  )
+})
+
+test_that("a dropped column leaves the AME of a glmrob, a mmrm and a plm", {
+  ao_skip("robustbase", "mmrm", "plm")
+  # `fem` is constant within each id.
+  d <- transform(
+    ao_d,
+    visit = factor(rep(1:10, each = 40)),
+    fem = as.integer(id) %% 2
+  )
+  twin <- function(fit, alias, sound, label, gone = "x2", ...) {
+    a <- ao_quiet(ao_ame(fit(alias), ...))
+    b <- ao_quiet(ao_ame(fit(sound), ...))
+    ao_twin(a, b, label, gone)
+    expect_equal(
+      a$df[match(b$term, a$term)],
+      b$df,
+      tolerance = 1e-3,
+      label = label
+    )
+  }
+  twin(
+    function(f) robustbase::glmrob(f, poisson, d),
+    cnt ~ x + x2 + g,
+    cnt ~ x + g,
+    "glmrob"
+  )
+  twin(
+    function(f) mmrm::mmrm(f, d),
+    y ~ x + x2 + g + cs(visit | id),
+    y ~ x + g + cs(visit | id),
+    "mmrm"
+  )
+  plm <- function(f, model) {
+    plm::plm(f, d, index = c("id", "visit"), model = model)
+  }
+  twin(
+    function(f) plm(f, "pooling"),
+    y ~ x + x2 + g,
+    y ~ x + g,
+    "plm, pooling"
+  )
+  random <- function(f) plm(f, "random")
+  twin(random, y ~ x + x2 + g, y ~ x + g, "plm, random")
+  twin(random, y ~ x + x2 + g, y ~ x + g, "plm, CR1", vcov = "CR1")
+  expect_warning(
+    twin(
+      function(f) plm(f, "within"),
+      y ~ x + fem + g,
+      y ~ x + g,
+      "plm, within",
+      gone = "fem"
+    ),
+    "no variation within `id`",
+    class = "spicy_caveat"
+  )
+})
+
+# `ao_d` with a difference between its groups `id`: the variance of a random
+# intercept is not 0.
+ao_grouped <- function() {
+  set.seed(5)
+  u <- rnorm(40)[ao_d$id]
+  transform(ao_d, y = y + u, cnt = rpois(400, exp(0.4 * x + u)))
+}
+
+# The table of `alias` has the coefficients `terms`, those of `sound` and a
+# dash for each of `gone`, and its note says so.
+ao_dropped <- function(alias, sound, terms, gone = "x2", ...) {
+  shown <- function(fit) {
+    rows <- as.data.frame(table_regression(fit, output = "long", ...))
+    # The rows of the random part follow the coefficients.
+    rows <- rows[rows$estimate_type == "B", ]
+    list(
+      note = attr(table_regression(fit, ...), "note"),
+      rows = rows[c(
+        "term",
+        "factor_level",
+        "is_reference",
+        "estimate",
+        "std.error",
+        "p.value"
+      )]
+    )
+  }
+  a <- shown(alias)
+  b <- shown(sound)
+  expect_match(a$note, "Rank-deficient model", fixed = TRUE)
+  expect_no_match(b$note, "Rank-deficient model", fixed = TRUE)
+  expect_identical(a$rows$term, terms)
+  hit <- terms %in% gone
+  expect_identical(sum(hit), length(gone))
+  expect_true(all(is.na(a$rows[hit, c("estimate", "std.error", "p.value")])))
+  expect_equal(
+    a$rows[!hit, ],
+    b$rows,
+    tolerance = 1e-3,
+    ignore_attr = "row.names"
+  )
+}
+
+test_that("a clmm shows the coefficient it drops", {
+  ao_skip("ordinal")
+  d <- transform(
+    ao_grouped(),
+    ord = cut(y, c(-Inf, -0.5, 1, Inf), c("lo", "mid", "hi"))
+  )
+  cuts <- c("lo|mid", "mid|hi")
+  clmm <- function(f) suppressMessages(ordinal::clmm(f, data = d))
+  ao_dropped(
+    clmm(ord ~ x + x2 + g + (1 | id)),
+    clmm(ord ~ x + g + (1 | id)),
+    c("x", "x2", "ga", "gb", "gc", cuts)
+  )
+  # With the columns, clmm() drops the contrasts of its call, which name the
+  # rows of `g` by their levels.
+  by_sum <- list(g = "contr.sum")
+  summed <- function(f) {
+    suppressMessages(ordinal::clmm(f, data = d, contrasts = by_sum))
+  }
+  ao_dropped(
+    summed(ord ~ g + x + x2 + (1 | id)),
+    summed(ord ~ g + x + (1 | id)),
+    c("g1", "g2", "x", "x2", cuts)
+  )
+})
+
+test_that("a lme4 fit or a svyglm shows the coefficient it drops", {
+  ao_skip("lme4", "lmerTest", "clubSandwich", "survey")
+  terms <- c("(Intercept)", "x", "x2", "ga", "gb", "gc")
+  d <- ao_grouped()
+  mixed <- function(fit, y, ...) {
+    alias <- stats::reformulate(c("x", "x2", "g", "(1 | id)"), y)
+    sound <- stats::reformulate(c("x", "g", "(1 | id)"), y)
+    ao_dropped(
+      suppressMessages(fit(alias)),
+      suppressMessages(fit(sound)),
+      terms,
+      ...
+    )
+  }
+  mixed(function(f) lme4::lmer(f, d), "y")
+  mixed(function(f) lme4::lmer(f, d), "y", vcov = "CR2", cluster = d$id)
+  mixed(function(f) lmerTest::lmer(f, d), "y")
+  mixed(function(f) lme4::glmer(f, d, poisson), "cnt")
+  des <- survey::svydesign(~id, weights = ~w, data = ao_d)
+  ao_dropped(
+    survey::svyglm(y ~ x + x2 + g, des),
+    survey::svyglm(y ~ x + g, des),
+    terms
+  )
+  # The columns of a factor.
+  ao_dropped(
+    survey::svyglm(y ~ x + g + h, des),
+    survey::svyglm(y ~ x + g, des),
+    c("(Intercept)", "x", "ga", "gb", "gc", "ha", "hb", "hc"),
+    gone = c("ha", "hb", "hc")
+  )
+})
+
+test_that("a polr with an empty level has the rows of the observed levels", {
+  ao_skip("MASS")
+  d <- transform(
+    ao_d,
+    ord = cut(y, c(-Inf, -0.5, 1, Inf), c("lo", "mid", "hi")),
+    g = factor(g, c("a", "none", "b", "c"))
+  )
+  expect_warning(
+    fit <- MASS::polr(ord ~ x + g, d, Hess = TRUE),
+    "rank-deficient"
+  )
+  observed <- MASS::polr(ord ~ x + g, droplevels(d), Hess = TRUE)
+  ao_same(ao_ame(fit), ao_ame(observed), "polr, empty level")
+  tab <- table_regression(fit)
+  expect_no_match(attr(tab, "note"), "Rank-deficient", fixed = TRUE)
+  expect_identical(
+    as.data.frame(table_regression(fit, output = "long"))$term,
+    as.data.frame(table_regression(observed, output = "long"))$term
+  )
+  # Its data gone, a fit without its model frame has the coefficients it kept.
+  fit <- local({
+    gone <- d
+    out <- suppressWarnings(MASS::polr(ord ~ x + x2, gone, model = FALSE))
+    rm(gone)
+    out
+  })
+  expect_equal(.cumulative_slopes(fit), fit$coefficients)
+})
+
 # ---- A variable taken out of the formula -----------------------------------
 
 test_that("a variable of no term has no AME row", {

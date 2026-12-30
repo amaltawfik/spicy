@@ -387,6 +387,13 @@ test_that("a mixed fit that keeps a dropped fixed coefficient gets the rank-defi
   expect_match(out, "Rank-deficient model", fixed = TRUE)
   # The random part is not singular: no boundary sentence.
   expect_no_match(out, "boundary of the parameter space", fixed = TRUE)
+  # The dash of the coefficient is there without the columns of its SE and CI,
+  # and is not in a table of fit statistics alone.
+  note <- function(columns) {
+    attr(table_regression(fit, show_columns = columns), "note")
+  }
+  expect_match(note("b"), "Rank-deficient model", fixed = TRUE)
+  expect_no_match(note("none"), "Rank-deficient model", fixed = TRUE)
 })
 
 test_that("an empty beta column of a full-rank fit gives no rank-deficiency note", {

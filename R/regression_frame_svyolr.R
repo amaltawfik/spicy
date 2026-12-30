@@ -95,7 +95,7 @@ as_regression_frame.svyolr <- function(
 # cut-points go to info$extras$thresholds and are promoted to their own
 # block by the orchestrator.
 .svyolr_coefs <- function(fit, ci_level, df) {
-  est <- fit$coefficients %||% numeric(0)
+  est <- .cumulative_slopes(fit)
   nm <- names(est)
   # The variance covers slopes AND cut-points, in that order; subset BY
   # NAME rather than by position so a future ordering change cannot

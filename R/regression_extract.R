@@ -1016,6 +1016,8 @@ detect_factor_term_meta <- function(fit) {
   }
   specs <- if (inherits(fit, "flexsurvreg")) {
     fit$all.contrasts[[fit$dlist$location]]
+  } else if (inherits(fit, "clmm")) {
+    tryCatch(.clmm_contrasts(fit), error = function(e) NULL)
   } else {
     tryCatch(c(fit$contrasts, fit$S.contrasts), error = function(e) NULL)
   }
@@ -2261,7 +2263,8 @@ detect_factor_term_meta <- function(fit) {
 # in parentheses by lm convention) so downstream consumers like
 # detect_factor_term_meta() can match coefficient names against the
 # corresponding factor variable.
-#   * lm / glm / svyglm: names(coef(fit))
+#   * lm / glm: names(coef(fit)), those dropped as aliased among them, which
+#     the other classes below are asked for.
 #   * merMod (lme4): names(lme4::fixef(fit)) -- coef(merMod) returns
 #     BLUPs which we never want in the coefficient table.
 #   * brmsfit: posterior::variables(as_draws_array(fit)) filtered to
@@ -2283,7 +2286,10 @@ detect_factor_term_meta <- function(fit) {
     )))
   }
   if (inherits(fit, "merMod")) {
-    return(names(lme4::fixef(fit)))
+    return(names(lme4::fixef(fit, add.dropped = TRUE)))
+  }
+  if (inherits(fit, "svyglm")) {
+    return(names(fit$coefficients))
   }
   if (inherits(fit, "glmmTMB")) {
     # glmmTMB::fixef() returns a structured list with $cond/$zi/$disp
@@ -2308,11 +2314,14 @@ detect_factor_term_meta <- function(fit) {
     # The same, where coef() gives one name per equation, "B~x".
     return(colnames(fit$coefmat))
   }
-  if (inherits(fit, c("clm", "clmm"))) {
+  if (inherits(fit, "clm")) {
     # ordinal::clm: coef(fit) returns thresholds AND predictors mixed
     # together (1|2, 2|3, ..., tempwarm, contactyes). fit$beta is the
     # predictor coefficients only.
     return(names(fit$beta))
+  }
+  if (inherits(fit, c("polr", "svyolr", "clmm"))) {
+    return(names(.cumulative_slopes(fit)))
   }
   if (inherits(fit, c("hurdle", "zeroinfl"))) {
     # pscl::hurdle / zeroinfl: stats::coef(fit) returns names prefixed

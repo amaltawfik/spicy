@@ -394,13 +394,11 @@ as_regression_frame.clmm <- function(
 # Build the coefs tibble for a polr fit. Predictor coefs only --
 # thresholds (fit$zeta) go into info$extras$thresholds.
 .polr_coefs <- function(fit, ci_level, ci_method = "wald") {
-  cf <- stats::coef(fit) # excludes thresholds by construction
-  V_full <- .fit_vcov(fit)
-  # Subset vcov to predictor coefs only.
-  V <- V_full[names(cf), names(cf), drop = FALSE]
+  cf <- .cumulative_slopes(fit) # without the thresholds
   est <- unname(cf)
-  se <- sqrt(diag(V))
   nm <- names(cf)
+  # NA for an aliased predictor, which the variance does not cover.
+  se <- unname(sqrt(diag(.fit_vcov(fit))[nm]))
 
   # polr ships t-values but NO p-values. The MLE is asymptotic, so the
   # canonical Wald is z = est / se with p = 2 * pnorm(-abs(z)).
@@ -841,16 +839,16 @@ as_regression_frame.clmm <- function(
 # Build the coefs tibble for a clm fit. Predictor coefs (fit$beta) only.
 # Thresholds (fit$alpha) go into info$extras$thresholds.
 .clm_coefs <- function(fit, ci_level, ci_method = "wald") {
-  beta <- fit$beta
+  beta <- if (inherits(fit, "clmm")) .cumulative_slopes(fit) else fit$beta
   if (is.null(beta) || length(beta) == 0L) {
     # Every predictor can be in `nominal =`: its effects are then all there is.
     return(.ordinal_nonprop_rows(fit, ci_level) %||% .empty_coefs_frame())
   }
   V_full <- as.matrix(stats::vcov(fit))
   nm <- names(beta)
-  # An aliased predictor (rank-deficient design, `fit$aliased`) keeps
-  # its NA coefficient in `fit$beta` but is DROPPED from `vcov()`, so
-  # indexing the matrix by `names(beta)` is an out-of-bounds error.
+  # An aliased predictor (rank-deficient design, `fit$aliased`) has an NA
+  # coefficient in `beta` but is DROPPED from `vcov()`, so indexing the
+  # matrix by `names(beta)` is an out-of-bounds error.
   # Rebuild the full-size matrix with NA in the aliased entries: the
   # row then renders as undefined, like the lm / glm families.
   keep <- intersect(nm, rownames(V_full))
@@ -865,7 +863,8 @@ as_regression_frame.clmm <- function(
   se <- sqrt(diag(V))
 
   # summary(clm)$coefficients carries Estimate, Std. Error, z value,
-  # Pr(>|z|). The predictor rows are the ones whose name matches beta.
+  # Pr(>|z|). The predictor rows are the ones whose name matches beta. That
+  # of a clmm has no row for the coefficients it dropped.
   sm <- tryCatch(summary(fit)$coefficients, error = function(e) NULL)
   if (
     !is.null(sm) &&
@@ -875,8 +874,8 @@ as_regression_frame.clmm <- function(
     stat <- unname(sm[nm, "z value"])
     p_value <- unname(sm[nm, "Pr(>|z|)"])
   } else {
-    stat <- est / se # nocov
-    p_value <- 2 * stats::pnorm(-abs(stat)) # nocov
+    stat <- est / se
+    p_value <- 2 * stats::pnorm(-abs(stat))
   }
   df <- rep(Inf, length(est))
   z_crit <- stats::qnorm(0.5 + ci_level / 2)

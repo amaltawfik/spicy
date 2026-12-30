@@ -458,15 +458,19 @@ inform_lmertest_hint <- function() {
 #     back to Wald z (df = Inf).
 #   * glmer (family_z = TRUE): Wald z-asymptotic.
 .merMod_coefs <- function(fit, ci_level, family_z) {
-  fixef <- lme4::fixef(fit)
-  V <- as.matrix(.merMod_vcov(fit))
+  # NA for a column lme4 dropped as aliased, which its variance and its
+  # summary leave out.
+  fixef <- lme4::fixef(fit, add.dropped = TRUE)
   est <- unname(fixef)
-  se <- sqrt(diag(V))
   nm <- names(fixef)
+  se <- unname(sqrt(diag(.merMod_vcov(fit)))[nm])
 
   # Inference: t (lmer) vs z (glmer). Try lmerTest's Satterthwaite df
   # via summary(fit)$coefficients when available; otherwise Wald.
   sm <- .merMod_summary(fit)
+  from_summary <- function(col) {
+    unname(sm$coefficients[match(nm, rownames(sm$coefficients)), col])
+  }
   has_lmerTest_cols <-
     !is.null(sm) &&
     !is.null(sm$coefficients) &&
@@ -481,8 +485,8 @@ inform_lmertest_hint <- function() {
       # A family with an estimated scale (Gamma, inverse.gaussian) names
       # the statistic "t value"; its p-value is still the Wald z one.
       stat_col <- intersect(c("z value", "t value"), colnames(sm$coefficients))
-      stat <- unname(sm$coefficients[nm, stat_col[1L]])
-      p_value <- unname(sm$coefficients[nm, "Pr(>|z|)"])
+      stat <- from_summary(stat_col[1L])
+      p_value <- from_summary("Pr(>|z|)")
     } else {
       # nocov start -- glmer summary always carries a `Pr(>|z|)` column
       df <- rep(Inf, length(est))
@@ -496,9 +500,9 @@ inform_lmertest_hint <- function() {
     ci_upper <- est + z_crit * se
   } else if (has_lmerTest_cols) {
     # lmer with lmerTest: Satterthwaite df + p.
-    df <- unname(sm$coefficients[nm, "df"])
-    stat <- unname(sm$coefficients[nm, "t value"])
-    p_value <- unname(sm$coefficients[nm, "Pr(>|t|)"])
+    df <- from_summary("df")
+    stat <- from_summary("t value")
+    p_value <- from_summary("Pr(>|t|)")
     test_type_col <- rep("t", length(est))
     t_crit <- stats::qt(0.5 + ci_level / 2, df = df)
     ci_lower <- est - t_crit * se

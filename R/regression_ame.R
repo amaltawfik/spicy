@@ -2744,8 +2744,8 @@ extract_ame_glm <- function(
     } else {
       stats::predict(fit, nd, type = "x")
     }
-    # Defensive: lrm refuses a singular design, and avg_slopes() fails
-    # before this point on a polr that dropped an aliased column.
+    # Defensive: lrm refuses a singular design, and a polr has a coefficient
+    # for each of its columns (.whole_fit()).
     if (NCOL(X) != n_slope) {
       stop("the design of the data does not match the coefficients.") # nocov
     }
@@ -2924,7 +2924,9 @@ extract_ame_glm <- function(
   V <- as.matrix(.fit_vcov(fit))
   model <- fit
   if (inherits(fit, "svyolr")) {
-    b <- names(marginaleffects::get_coef(fit))
+    model <- .whole_fit(fit)
+    V <- .whole_vcov(V, fit)
+    b <- names(marginaleffects::get_coef(model))
     key <- ifelse(b %in% colnames(V), b, sub("^Intercept: ", "", b))
     if (anyNA(match(key, colnames(V)))) {
       stop(
@@ -3451,8 +3453,7 @@ extract_ame_glm <- function(
 # predicted values"). The AME is taken on the data with those levels
 # dropped, the same rows and values. The data carry the levels dropped
 # in the attribute "spicy_empty_levels", for the warning of a fit that
-# still fails (a polr, which leaves the aliased column out of its
-# design). NULL when no factor predictor has an empty level.
+# still fails. NULL when no factor predictor has an empty level.
 .ame_drop_empty_levels <- function(model, data) {
   if (!is.data.frame(data)) {
     return(NULL)
@@ -4432,6 +4433,10 @@ extract_ame_glm <- function(
       fit_ame <- .survreg_ame_fit(fit)
       vc <- .survreg_ame_vcov(fit_ame, vc)
     }
+    if (inherits(fit, .WHOLE_CLASSES)) {
+      fit_ame <- .whole_fit(fit)
+      vc <- .whole_vcov(vc, fit)
+    }
     # A panel model fitted on data local to a function: insight looks for
     # the data in the workspace, then falls back on the model frame, from
     # which a factor predictor cannot be predicted. Its data, read where
@@ -4443,7 +4448,7 @@ extract_ame_glm <- function(
     ) {
       d_plm <- .plm_used_data(fit)
       if (is.data.frame(d_plm)) {
-        fit_ame <- marginaleffects::set_modeldata(fit, d_plm)
+        fit_ame <- marginaleffects::set_modeldata(fit_ame, d_plm)
       }
     }
     # An lme or gls: insight evaluates the call's `data` from the
@@ -4499,6 +4504,9 @@ extract_ame_glm <- function(
       .fit_vcov(fit)
     } else {
       TRUE
+    }
+    if (inherits(fit, .WHOLE_CLASSES)) {
+      vc_fit <- .whole_vcov(vc_fit, fit)
     }
     # `map` can hold every coefficient: there is no variance to carry over.
     if (
@@ -4768,8 +4776,8 @@ extract_ame_glm <- function(
     ame_table <- tryCatch(
       .ordinal_offset_ame(
         ame_table,
-        fit,
-        vc,
+        fit_ame,
+        vc %||% if (is.matrix(vc_fit)) vc_fit,
         ci_level,
         df,
         ame_type,
@@ -5167,25 +5175,11 @@ extract_ame_glm <- function(
 }
 
 
-# The aliased coefficients of a fit, by name: those of its frame, and those
-# a svyglm, lme4 or glmmTMB fit leaves out of its summary, so of the frame.
-.aliased_terms <- function(coefs, fit) {
-  b <- if (inherits(fit, "merMod")) {
-    lme4::fixef(fit, add.dropped = TRUE)
-  } else if (inherits(fit, "glmmTMB")) {
-    glmmTMB::fixef(fit)$cond
-  } else if (inherits(fit, "svyglm")) {
-    fit$coefficients
-  }
-  union(.aliased_coef_terms(coefs), names(b)[is.na(b)])
-}
-
-
 # The AME of a predictor whose own coefficient is aliased while another of
 # its terms is estimated (`I(w * 2) + w`): its cells are empty like those of
 # the coefficient, though the predictor has an effect. The warning says why.
 .warn_ame_aliased <- function(coefs, fit) {
-  gone <- .aliased_terms(coefs, fit)
+  gone <- .aliased_coef_terms(coefs)
   labels <- setdiff(
     tryCatch(attr(stats::terms(fit), "term.labels"), error = function(e) NULL),
     gone
@@ -5335,7 +5329,7 @@ extract_ame_glm <- function(
   # finite 0 (not NA), which would render a misleading "0.00". Mirror the B-row
   # NA on the matching AME rows so the cell en-dashes identically (the renderer
   # en-dashes on is.na()). Match on the BARE term, before any per-outcome prefix.
-  aliased <- .aliased_terms(coefs, fit)
+  aliased <- .aliased_coef_terms(coefs)
   if (length(aliased)) {
     hit <- ame_rows$term %in% aliased
     if (any(hit)) {
@@ -5833,7 +5827,7 @@ extract_ame_glm <- function(
       fit = fit,
       V = vc
     ),
-    mmrm = apply(J[, names(stats::coef(fit)), drop = FALSE], 1L, function(l) {
+    mmrm = apply(J[, names(fit$beta_est), drop = FALSE], 1L, function(l) {
       mmrm::df_1d(fit, l)$df
     }),
     clubSandwich = clubSandwich::linear_contrast(

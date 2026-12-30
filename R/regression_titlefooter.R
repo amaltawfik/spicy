@@ -5311,19 +5311,20 @@ build_singular_footer_block_from_frames <- function(
   }
   # Without an SE or CI cell on the random-effect rows, the mixed note
   # keeps the fact and leaves the clause about the omitted cells.
-  fact_only <- fit_only || !isTRUE(re_se_ci_shown)
+  msg <- function(k) {
+    .singular_msg_for_frame(
+      frames[[affected[k]]],
+      is_mixed[k],
+      fit_only,
+      fact_only = fit_only || !isTRUE(re_se_ci_shown)
+    )
+  }
   if (length(frames) == 1L) {
-    return(.singular_msg_for_frame(frames[[affected]], is_mixed[1L], fact_only))
+    return(msg(1L))
   }
   per <- vapply(
     seq_along(affected),
-    function(k) {
-      .model_line(
-        frames,
-        affected[k],
-        .singular_msg_for_frame(frames[[affected[k]]], is_mixed[k], fact_only)
-      )
-    },
+    function(k) .model_line(frames, affected[k], msg(k)),
     character(1)
   )
   paste(per, collapse = "\n")
@@ -5337,7 +5338,12 @@ build_singular_footer_block_from_frames <- function(
 #     suppressed in `.merMod_attach_wald_se_ci()` to avoid
 #     reporting unreliable values; the footer now tells the
 #     reader why.
-.singular_msg_for_frame <- function(frame, is_mixed, fit_only = FALSE) {
+.singular_msg_for_frame <- function(
+  frame,
+  is_mixed,
+  fit_only = FALSE,
+  fact_only = fit_only
+) {
   rank_msg <- spicy_fmt("note_rank_deficient", spicy_str("cell_undefined"))
   if (isTRUE(is_mixed)) {
     # Table notes state facts about what is shown; the actionable advice
@@ -5350,13 +5356,13 @@ build_singular_footer_block_from_frames <- function(
     # only under lme4 (glmmTMB and nlme optimize a log scale and land
     # near it), and a random-effect correlation pinned at +/-1 is a
     # boundary estimate with no zero variance at all.
-    # A fit-only table shows no variance component: the fact alone.
-    # A mixed fit that dropped a fixed coefficient (glmmTMB keeps it as
-    # NA) gets the rank-deficiency fact too, when its rows are shown.
+    # A table without an SE or CI of the variance components: the fact
+    # alone. A mixed fit that dropped a fixed coefficient gets the
+    # rank-deficiency fact too, when its rows are shown.
     msg <- c(
       if (!isFALSE(frame$info$extras$has_singular)) {
         spicy_str(
-          if (fit_only) "note_singular_mixed_fit" else "note_singular_mixed"
+          if (fact_only) "note_singular_mixed_fit" else "note_singular_mixed"
         )
       },
       if (!fit_only && .frame_has_dropped_coefs(frame)) rank_msg

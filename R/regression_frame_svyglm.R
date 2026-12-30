@@ -95,10 +95,11 @@ as_regression_frame.svyglm <- function(
 # Build the coefs tibble for an svyglm fit. Design-based vcov via
 # vcov(fit); Wald inference with t-distribution (df = df.residual()).
 .svyglm_coefs <- function(fit, ci_level) {
-  est <- stats::coef(fit)
+  # NA for an aliased coefficient, which coef(), vcov() and summary() of
+  # survey leave out.
+  est <- fit$coefficients
   nm <- names(est)
-  V <- as.matrix(stats::vcov(fit))
-  se <- sqrt(diag(V))
+  se <- unname(sqrt(diag(as.matrix(stats::vcov(fit))))[nm])
 
   # survey's summary() returns a coefficient matrix with
   # Estimate / Std. Error / t value / Pr(>|t|). Read directly when
@@ -109,8 +110,9 @@ as_regression_frame.svyglm <- function(
       !is.null(sm$coefficients) &&
       all(c("t value", "Pr(>|t|)") %in% colnames(sm$coefficients))
   ) {
-    stat <- unname(sm$coefficients[nm, "t value"])
-    p_value <- unname(sm$coefficients[nm, "Pr(>|t|)"])
+    at <- match(nm, rownames(sm$coefficients))
+    stat <- unname(sm$coefficients[at, "t value"])
+    p_value <- unname(sm$coefficients[at, "Pr(>|t|)"])
   } else {
     stat <- unname(est) / se # nocov start
     df_resid <- tryCatch(stats::df.residual(fit), error = function(e) Inf)

@@ -733,13 +733,11 @@ test_that("a factor with an empty level gets the AME of its observed levels", {
   )
 })
 
-test_that("a polr with an empty factor level says which level to drop", {
+test_that("the warning of a failed AME says which empty level to drop", {
   skip_if_no_adc()
-  skip_if_not_installed("MASS")
   d <- adc_data()
   d$g <- factor(d$g, levels = c("a", "b", "c", "zz"))
-  f <- suppressWarnings(MASS::polr(ord ~ x + g, data = d, Hess = TRUE))
-  m <- adc_message(f)
+  m <- .ame_empty_level_hint(.ame_drop_empty_levels(lm(y ~ x + g, d), d))
   expect_match(m, "levels without observations (`g`: \"zz\")", fixed = TRUE)
   expect_match(m, "`droplevels()` before fitting", fixed = TRUE)
 })

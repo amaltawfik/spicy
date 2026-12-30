@@ -192,8 +192,22 @@
 }
 
 .polr_design <- function(fit) {
-  mf <- stats::model.frame(fit)
+  mf <- .cumulative_frame(fit)
   .cumulative_design(fit, mf, stats::model.weights(mf) %||% 1)
+}
+
+# The model frame of a polr or a clmm, and that of a svyolr, which keeps none.
+.cumulative_frame <- function(fit) {
+  if (!inherits(fit, "svyolr")) {
+    return(stats::model.frame(fit))
+  }
+  # The coding of a factor is in fit$contrasts: model.frame() drops the one
+  # set on the factor itself, and says so.
+  .without_contrasts_dropped(stats::model.frame(
+    fit$terms,
+    .design_ame_data(fit),
+    xlev = fit$xlevels
+  ))
 }
 
 # The variance of a svyolr is a sandwich, D M D with D the inverse of the
@@ -258,12 +272,8 @@
   design <- fit$survey.design
   data <- .design_ame_data(fit)
   rows <- match(rownames(data), rownames(design$variables))
-  # The coding of a factor is in fit$contrasts: model.frame() drops the one set
-  # on the factor itself, and says so.
-  mf <- .without_contrasts_dropped(
-    stats::model.frame(fit$terms, data, xlev = fit$xlevels)
-  )
-  at <- .cumulative_design(fit, mf, unname(.design_weights(design))[rows])
+  w <- unname(.design_weights(design))[rows]
+  at <- .cumulative_design(fit, .cumulative_frame(fit), w)
   at$offset <- rep_len(at$offset, length(rows))
   c(at, list(rows = rows))
 }
@@ -279,6 +289,107 @@
     w = w,
     offset = stats::model.offset(mf) %||% 0
   )
+}
+
+# The slopes of a polr, a svyolr or a clmm, NA for those dropped as aliased,
+# which its coefficients leave out: the rows lm() and clm() give them. lm()
+# and clm() have no column for a level without observation: its own comes
+# with `unused` alone.
+.cumulative_slopes <- function(fit, unused = FALSE) {
+  b <- if (inherits(fit, "clmm")) fit$beta else fit$coefficients
+  columns <- function(mf) {
+    X <- stats::model.matrix(
+      fit$terms,
+      mf[1L, , drop = FALSE],
+      if (inherits(fit, "clmm")) .clmm_contrasts(fit) else fit$contrasts
+    )
+    setdiff(colnames(X), "(Intercept)")
+  }
+  as_levels <- function(mf, is_class) {
+    on <- vapply(mf, is_class, NA)
+    mf[on] <- lapply(mf[on], factor)
+    mf
+  }
+  nm <- tryCatch(
+    {
+      mf <- as_levels(.cumulative_frame(fit), is.character)
+      nm <- columns(mf)
+      if (!unused && length(nm) > length(b)) {
+        nm <- intersect(nm, c(names(b), columns(as_levels(mf, is.factor))))
+      }
+      # Read otherwise than by the fit, the frame names other columns.
+      if (all(names(b) %in% nm)) nm else names(b)
+    },
+    error = function(e) names(b)
+  )
+  stats::setNames(b[nm], nm)
+}
+
+# The contrasts of a clmm. With the columns it drops as aliased, clmm()
+# loses them: they are those of its call.
+.clmm_contrasts <- function(fit) {
+  fit$contrasts %||% eval(fit$call$contrasts, environment(fit$terms))
+}
+
+# The classes whose predict() multiplies the design of the terms by the
+# coefficients: on a coefficient dropped as aliased, it stops or gives NA. The
+# AME is taken on the fit with 0 for the dropped ones, and 0 for their
+# variance, in `V` that of the others. So is that of a svyolr
+# (.design_ame_inputs()).
+.WHOLE_CLASSES <- c("polr", "glmrob", "plm", "mmrm")
+
+.whole_fit <- function(fit) {
+  b <- .whole_coefs(fit)
+  if (!anyNA(b)) {
+    return(fit)
+  }
+  if (inherits(fit, "plm")) {
+    # Read with the coefficients, for the fixed effects of a within model.
+    fit$vcov <- .whole_vcov(fit$vcov, fit)
+  }
+  b[is.na(b)] <- 0
+  if (inherits(fit, "mmrm")) {
+    fit$beta_est <- b
+    fit$tmb_data$x_cols_aliased[] <- FALSE
+  } else {
+    fit$coefficients <- b
+  }
+  fit
+}
+
+# `V`: a matrix, or TRUE for the variance of the fit.
+.whole_vcov <- function(V, fit) {
+  b <- .whole_coefs(fit)
+  if (is.null(V) || !anyNA(b)) {
+    return(V)
+  }
+  if (isTRUE(V)) {
+    V <- .fit_vcov(fit)
+  }
+  nm <- names(c(b, fit$zeta))
+  kept <- setdiff(nm, names(b)[is.na(b)])
+  out <- matrix(0, length(nm), length(nm), dimnames = list(nm, nm))
+  out[kept, kept] <- V[kept, kept]
+  out
+}
+
+# The coefficients of such a fit, NA for the dropped ones, in the order of its
+# design.
+.whole_coefs <- function(fit) {
+  if (inherits(fit, c("polr", "svyolr"))) {
+    return(.cumulative_slopes(fit, unused = TRUE))
+  }
+  b <- stats::coef(fit)
+  if (inherits(fit, "plm")) {
+    gone <- names(.plm_dropped_terms(fit))
+    if (length(gone) > 0L) {
+      nm <- colnames(stats::model.matrix(fit, model = "pooling"))
+      b <- b[match(nm, names(b))]
+      names(b) <- nm
+      b <- b[nm %in% c(names(stats::coef(fit)), gone)]
+    }
+  }
+  b
 }
 
 # The observed information of a cumulative-link model at its estimates, its
