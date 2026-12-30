@@ -384,12 +384,13 @@
     if (!is.null(w) && !.reg_trials_weights(fit, w)) w <- NULL
   }
   trials <- is.numeric(w) && .reg_trials_weights(fit, w)
-  # The predictors read through a transform: is the default step good for
-  # their slope, or does their comparison exist (.ame_step_for())? One that
-  # fails is left out of the call, and has a table of its own (`parts`): its
-  # slope over a smaller step, or rows .ame_guard_step() empties.
+  # The predictors read through a transform, or with far values: is the
+  # default step good for their slope, or does their comparison exist
+  # (.ame_step_for())? One that fails is left out of the call, and has a
+  # table of its own (`parts`): its slope over another step, or rows
+  # .ame_guard_step() empties.
   all_vars <- unique(vars %||% .ame_predictors(fit))
-  checked <- .ame_step_vars(fit, all_vars, data)
+  checked <- .ame_step_vars(fit, all_vars, data, slope)
   found <- .ame_find_steps(
     checked,
     model,
@@ -1300,7 +1301,8 @@ build_numeric_ame_contrast <- function(
     return(.ame_contrast_row_average(d, fit))
   }
   found <- NULL
-  if (length(.ame_irregular(fit, v)) > 0L) {
+  far <- slope && .ame_far_tenths(as.numeric(x)) > 0
+  if (far || length(.ame_irregular(fit, v)) > 0L) {
     b <- .ame_lm_coefs(fit)
     known <- !is.na(b)
     found <- .ame_step_for(
@@ -1318,10 +1320,7 @@ build_numeric_ame_contrast <- function(
     }
   }
   if (slope) {
-    h <- found$step %||% (1e-4 * diff(range(as.numeric(x))))
-    if (h == 0) {
-      h <- 1e-4 # nocov
-    }
+    h <- found$step %||% .ame_default_step(as.numeric(x))
     d <- (design_at(x + h / 2) - design_at(x - h / 2)) / h
   } else {
     d <- design_at(x + gap) - design_at(x)
@@ -2663,7 +2662,12 @@ extract_ame_glm <- function(
   }
   block <- unique(as.data.frame(ame_table)[c("term", "contrast")])
   .ame_state$refused <- NULL
-  checked <- .ame_irregular(fit, unique(block$term))
+  checked <- .ame_step_vars(
+    fit,
+    unique(block$term),
+    dat,
+    identical(ame_type, "slope")
+  )
   setups <- lapply(seq_len(nrow(block)), function(i) {
     v <- block$term[i]
     x <- dat[[v]]
@@ -2691,8 +2695,7 @@ extract_ame_glm <- function(
         gap <- 0
       }
       if (slope) {
-        h <- found$step %||% (1e-4 * diff(range(x, finite = TRUE)))
-        h <- if (h == 0) 1e-4 else h
+        h <- found$step %||% .ame_default_step(x)
         lo[[v]] <- x - h / 2
         hi[[v]] <- x + h / 2
       } else {

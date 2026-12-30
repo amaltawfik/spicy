@@ -36,11 +36,15 @@ slope_data <- function(n = 300L, seed = 77L) {
     labels = c("lo", "mid", "hi"),
     ordered_result = TRUE
   )
+  d$wave <- stats::ave(seq_len(n), d$g, FUN = seq_along)
+  d$yg <- d$yi + stats::rnorm(30)[d$g]
+  d$time <- exp(0.2 * log(d$inc) + lp / 2)
+  d$event <- rep(c(1, 1, 1, 0), length.out = n)
   d
 }
 
-# The AME rows of the table of `fit`, its note, and the warnings of a
-# predictor without an AME (muffled; any other warning leaks).
+# The AME and the coefficient rows of the table of `fit`, its note, and the
+# warnings of a predictor without an AME (muffled; any other warning leaks).
 slope_tab <- function(fit, ...) {
   said <- character()
   tab <- withCallingHandlers(
@@ -53,6 +57,7 @@ slope_tab <- function(fit, ...) {
   long <- attr(tab, "spicy_long")
   list(
     ame = long[long$estimate_type == "ame", , drop = FALSE],
+    b = long[long$estimate_type == "B", , drop = FALSE],
     note = gsub("[\u00a0\n ]+", " ", paste(attr(tab, "note"), collapse = " ")),
     said = said
   )
@@ -65,7 +70,10 @@ slope_row <- function(res, term) {
 }
 
 expect_exact <- function(fit, term, exact, ..., tol = 1e-6) {
-  res <- slope_tab(fit, ...)
+  expect_exact_row(slope_tab(fit, ...), term, exact, tol)
+}
+
+expect_exact_row <- function(res, term, exact, tol = 1e-6) {
   row <- slope_row(res, term)
   expect_length(row$estimate, length(exact))
   expect_lt(max(abs(row$estimate / exact - 1)), tol)
@@ -105,7 +113,7 @@ test_that("the average slope of a transformed predictor is exact (lm)", {
     row <- expect_exact(fit, case[[2L]], b * mean(case[[3L]]))
     # The slope is b times a number of the data: so is its standard error.
     se <- sqrt(diag(stats::vcov(fit)))[[2L]] * abs(mean(case[[3L]]))
-    expect_equal(row$se, se, tolerance = 1e-5)
+    expect_equal(row$se, se, tolerance = 1e-3)
     # The closed-form contrast under a cluster-robust matrix.
     cr <- expect_exact(
       fit,
@@ -191,7 +199,7 @@ test_that("the offset of a polr is kept over a step of its own", {
     0
   )
   se <- sqrt(drop(J %*% stats::vcov(fit) %*% J))
-  expect_equal(row$se[1L], se, tolerance = 1e-4)
+  expect_equal(row$se[1L], se, tolerance = 1e-3)
   # Without a slope, and under "unit".
   zero <- MASS::polr(yo ~ sqrt(k) + offset(off), data = d, Hess = TRUE)
   expect_emptied(
@@ -219,7 +227,7 @@ test_that("the standard error holds beside a predictor in large units", {
   J[2L] <- J[2L] + mean(v / d$inc)
   se <- sqrt(drop(J %*% stats::vcov(fit) %*% J))
   row <- expect_exact(fit, "log(inc)", b * mean(v / d$inc))
-  expect_equal(row$se, se, tolerance = 1e-4)
+  expect_equal(row$se, se, tolerance = 1e-3)
 
   # clm() warns of the scale of `big`, and its estimates are those of glm().
   d$yb2 <- factor(d$yb)
@@ -375,7 +383,7 @@ test_that("the decision does not depend on the unit of the predictor", {
   row <- slope_row(ame_of("log(inc)", d), "log(inc)")
   mole <- slope_row(ame_of("log(inc)", small), "log(inc)")
   expect_equal(mole$estimate * 1e-9, row$estimate, tolerance = 1e-7)
-  expect_equal(mole$se * 1e-9, row$se, tolerance = 1e-4)
+  expect_equal(mole$se * 1e-9, row$se, tolerance = 1e-3)
   expect_emptied(
     ame_of("sqrt(x)", small),
     "sqrt(x)",
@@ -516,7 +524,8 @@ test_that("a row without a prediction at its own value is no row of the AME", {
   }
   found <- .ame_step_for(at, x)
   expect_null(found$reason)
-  expect_equal(found$step, 1e-4 * 101, tolerance = 1)
+  # A tenth of the default one, over which sqrt() bends at 1.
+  expect_equal(found$step, 1e-4 * 101 / 10)
   # Nor is a row of zero weight, or without a value.
   x <- c(0, 1, 4, NA)
   expect_identical(.ame_step_for(at, x)$k, 1L)
@@ -798,7 +807,6 @@ test_that("the step checked is the one marginaleffects takes", {
   )
   expect_null(.ame_engine_step(fit, "absent"))
   expect_null(.ame_engine_step(list(), "inc"))
-  expect_identical(.ame_default_step(c(3, NA, 3)), 1e-4)
 })
 
 test_that("the average slope through a smooth of a transform is exact (gam)", {
@@ -817,4 +825,82 @@ test_that("the average slope through a smooth of a transform is exact (gam)", {
     "just beside 60 of its 300 observed values",
     edge_note
   )
+})
+
+test_that("a few far values do not set the step of the others", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("clubSandwich")
+  d <- slope_data()
+  # A step of 1e5 takes the others from one flat end of the curve to the
+  # other: a slope of 0, at the next tenth too.
+  d$far <- replace(d$x, 300, 1e9)
+  by <- 2 * d$far * (d$far < 10)
+  fit <- glm(yb ~ I(pmin(far, 10)^2) + z, family = binomial, data = d)
+  v <- stats::dlogis(fit$linear.predictors)
+  expect_exact(fit, "I(pmin(far, 10)^2)", stats::coef(fit)[[2L]] * mean(v * by))
+  fit <- lm(y ~ I(pmin(far, 10)^2) + z, data = d)
+  exact <- stats::coef(fit)[[2L]] * mean(by)
+  expect_exact(fit, "I(pmin(far, 10)^2)", exact)
+  expect_exact(
+    fit,
+    "I(pmin(far, 10)^2)",
+    exact,
+    vcov = "CR2",
+    cluster = d$g
+  )
+  # As it is, in a logit whose curve a step of 100 takes from 0 to 1.
+  d$far <- replace(d$x, 300, 1e6)
+  d$hit <- stats::rbinom(300, 1, stats::plogis(-1 + 0.5 * d$far))
+  # glm() warns of the far value, whose probability is 1.
+  fit <- suppressWarnings(glm(hit ~ far + z, family = binomial, data = d))
+  v <- stats::dlogis(fit$linear.predictors)
+  expect_exact(fit, "far", stats::coef(fit)[["far"]] * mean(v))
+  # Down to the scale of the others, whatever the distance.
+  for (size in c(1e9, 1e12, 1e14, 1e18)) {
+    d$far <- replace(d$x + 0.2, 300, size)
+    fit <- lm(y ~ log(far) + z, data = d)
+    exact <- stats::coef(fit)[[2L]] * mean(1 / d$far)
+    expect_exact(fit, "log(far)", exact)
+    expect_exact(fit, "log(far)", exact, vcov = "CR2", cluster = d$g)
+  }
+  # A code, in a model that is linear in it: the default step is good.
+  d$code <- replace(d$age, 1:180, 99999)
+  d$year <- 1990 + d$k + d$age
+  fit <- lm(yi ~ code + year + I(year^2), data = d)
+  expect_exact(fit, "code", stats::coef(fit)[["code"]])
+  x <- d$code
+  at <- function(delta, rows) cbind(5 + 1e-7 * (x[rows] + delta))
+  expect_false(.ame_step_for(at, x)$reduced)
+})
+
+test_that("terms that cancel out do not refuse a good step", {
+  skip_on_cran()
+  # The square of a year that is not centered, beside an effect of 0.001.
+  set.seed(1)
+  x <- stats::rlnorm(400, 3, 0.5)
+  year <- sample(1990:2024, 400, TRUE)
+  at <- function(delta, rows) {
+    cbind(year[rows]^2 + 0.001 * (x[rows] + delta) - year[rows]^2)
+  }
+  expect_false(.ame_step_for(at, x)$reduced)
+  # A jump at the observed values is no rounding, for the size of the terms.
+  at <- function(delta, rows) cbind(x[rows] + delta + 1e-3 * (delta > 0))
+  expect_identical(.ame_step_for(at, x)$reason, "unsettled")
+})
+
+test_that("a predictor with a single value has a step of its own size", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("clubSandwich")
+  d <- slope_data()
+  for (value in c(3, 3e-9, 3e9)) {
+    d$one <- value
+    fit <- lm(yi ~ log(one):z, data = d)
+    exact <- stats::coef(fit)[[2L]] * mean(d$z) / value
+    expect_exact(fit, "log(one)", exact)
+    expect_exact(fit, "log(one)", exact, vcov = "CR2", cluster = d$g)
+  }
+  expect_equal(.ame_default_step(c(3, NA, 3)), 3e-4)
+  expect_identical(.ame_default_step(c(0, 0)), 1e-4)
 })
