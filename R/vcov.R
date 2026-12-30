@@ -2878,7 +2878,8 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
   } else {
     as.matrix(rms::robcov(fit, cluster = cluster)$var)
   }
-  nm <- .rms_normalise_names(names(stats::coef(fit)))
+  b <- stats::coef(fit)
+  nm <- .rms_normalise_names(names(b)[!is.na(b)])
   if (length(nm) == nrow(V)) {
     dimnames(V) <- list(nm, nm)
   }
@@ -2894,6 +2895,8 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
   if (inherits(fit, "Glm")) {
     bread <- summary(.rms_as_glm(fit))$cov.unscaled
     u <- cbind(1, fit$x) * fit$residuals * fit$weights
+    # A coefficient left out of the fit has no row in the bread.
+    u <- u[, !is.na(stats::coef(fit)), drop = FALSE]
   } else {
     bread <- stats::vcov(fit, intercepts = "all")
     if (inherits(fit, "ols")) {

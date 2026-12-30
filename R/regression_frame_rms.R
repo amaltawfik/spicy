@@ -59,6 +59,7 @@ as_regression_frame.ols <- function(
   ...
 ) {
   .check_rms_available()
+  .refuse_rms_rank(fit)
   .refuse_rms_zero_weights(fit)
 
   coefs <- .rms_coefs(fit, ci_level = ci_level, is_glm = FALSE)
@@ -128,6 +129,7 @@ as_regression_frame.lrm <- function(
   ...
 ) {
   .check_rms_available()
+  .refuse_rms_rank(fit)
   .refuse_rms_zero_weights(fit)
   # rms::lrm.fit() returns class "lrm" without terms or formula (and rms
   # >= 8.2-0 sends intercept-only models there): nothing names the outcome
@@ -217,6 +219,7 @@ as_regression_frame.cph <- function(
   ...
 ) {
   .check_rms_available()
+  .refuse_rms_rank(fit)
 
   coefs <- .rms_coefs(fit, ci_level = ci_level, is_glm = TRUE)
   # CR* -> rms::robcov() == the Lin-Wei grouped-dfbeta sandwich (= coxph
@@ -403,6 +406,96 @@ as_regression_frame.Glm <- function(
     ),
     class = "spicy_unsupported"
   )
+}
+
+
+# A fit on a predictor that is a combination of the others. lrm() and cph()
+# return an object that holds `fail = TRUE` alone, as after any failure, but an
+# ordinal lrm() can pass the check of rms, as the rounding goes. A Glm() has
+# the estimates of its glm, and is tabulated.
+.refuse_rms_rank <- function(fit) {
+  fn <- class(fit)[1L]
+  failed <- isTRUE(fit[["fail"]])
+  # bootcov() leaves an lrm without the variance of the model.
+  known <- !.rms_has_own_vcov(fit) || !is.null(.rms_model_vcov(fit))
+  if (!failed && !(known && inherits(fit, c("ols", "lrm")))) {
+    return(invisible(NULL))
+  }
+  V <- if (!failed) .rms_slopes_vcov(fit)
+  if (is.null(V)) {
+    spicy_abort(
+      c(
+        if (failed) {
+          sprintf(
+            "This `%s` fit has no estimates: `rms::%s()` could not fit the model.",
+            fn,
+            fn
+          )
+        } else {
+          sprintf(
+            "This `%s` fit has no standard errors: its information matrix is singular.",
+            fn
+          )
+        },
+        "i" = paste0(
+          "A predictor that is a combination of the others is one cause: ",
+          "leave it out and refit."
+        )
+      ),
+      class = "spicy_unsupported"
+    )
+  }
+  gone <- names(which(is.na(stats::coef(fit))))
+  if (length(gone) == 0L && !.is_singular_vcov(V)) {
+    return(invisible(NULL))
+  }
+  spicy_abort(
+    c(
+      sprintf(
+        paste0(
+          "The standard errors of this `%s` fit are wrong: a predictor is a ",
+          "combination of the others, and `rms::%s()` computes them with it."
+        ),
+        fn,
+        fn
+      ),
+      "i" = sprintf(
+        "Leave %s out of the formula and refit.",
+        if (length(gone) > 0L) paste0("`", gone, "`", collapse = ", ") else "it"
+      )
+    ),
+    class = "spicy_unsupported"
+  )
+}
+
+# The model variance of the slopes of an ols or lrm fit, NULL when rms cannot
+# invert the information matrix. Not that of robcov() or bootcov(), singular
+# with few clusters or resamples.
+.rms_slopes_vcov <- function(fit) {
+  V <- .rms_model_vcov(fit) %||%
+    tryCatch(as.matrix(stats::vcov(fit)), error = function(e) NULL)
+  if (is.null(V)) {
+    return(NULL)
+  }
+  slopes <- seq_len(ncol(V)) > fit[["non.slopes"]]
+  V[slopes, slopes, drop = FALSE]
+}
+
+# TRUE when `V`, the variance of slopes, is that of a design where one is a
+# combination of the others. As the rounding goes, ols() then drops a column as
+# lm() does, or gives slopes of 1e13, and lrm() one solution among others: the
+# variance is that of the whole design (rms 8.3.0). It has a negative diagonal,
+# or the smallest eigenvalue of its correlations is below 2e-15, where two
+# predictors apart by one part in a million leave 5e-13 and an outcome that a
+# predictor separates 7e-7. The bound is the tolerance of lm(), squared.
+.is_singular_vcov <- function(V) {
+  v <- diag(V)
+  # 0 for a fit without residuals, NaN for one without residual df.
+  if (length(v) < 2L || !isTRUE(all(v != 0))) {
+    return(FALSE)
+  }
+  any(v < 0) ||
+    min(eigen(stats::cov2cor(V), TRUE, only.values = TRUE)$values) < 1e-14
 }
 
 
@@ -653,6 +746,8 @@ as_regression_frame.Glm <- function(
   off <- stats::model.offset(mf) %||% 0
   b <- stats::coef(fit)
   b <- b[seq(to = length(b), length.out = length(D$mmcolnames))]
+  # A coefficient left out of the fit has no part in them.
+  b[is.na(b)] <- 0
   now <- getOption("contrasts")
   for (coding in unique(c(
     "contr.treatment",
@@ -1406,7 +1501,8 @@ as_regression_frame.Glm <- function(
   if (is.null(vc)) {
     return(NULL)
   }
-  dimnames(vc) <- rep(list(names(stats::coef(fit))), 2L)
+  b <- stats::coef(fit)
+  dimnames(vc) <- rep(list(names(b)[!is.na(b)]), 2L)
   vc
 }
 

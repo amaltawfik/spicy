@@ -667,3 +667,119 @@ test_that("the concordance of a coxph fit beside a cph fit names its model", {
   txt <- note(table_regression(survival::coxph(f, data = d)))
   expect_match(txt, nb("regression. Concordance C = "), fixed = TRUE)
 })
+
+
+# ---- A predictor that is a combination of the others -----------------------
+
+test_that("a Glm shows the coefficient it drops, and the AME of the others", {
+  skip_on_cran()
+  skip_if_not_installed("rms")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  d <- rmsfx_data()
+  d$twice <- 2 * d$x1
+  shown <- function(fit, ...) {
+    rows <- as.data.frame(table_regression(
+      fit,
+      show_columns = c("b", "se", "ame", "ame_se"),
+      output = "long",
+      ...
+    ))
+    rows[c("term", "estimate_type", "estimate", "std.error")]
+  }
+  as_Glm <- function(f) rms::Glm(f, binomial(), d, x = TRUE, y = TRUE)
+  f <- yb ~ x1 + twice + sex
+  fit <- as_Glm(f)
+  a <- shown(fit)
+  expect_identical(sum(a$term == "twice" & is.na(a$estimate)), 2L)
+  expect_equal(a, shown(glm(f, binomial(), d)), tolerance = 1e-3)
+  expect_match(
+    attr(table_regression(fit), "note"),
+    "Rank-deficient model",
+    fixed = TRUE
+  )
+  # So under a cluster-robust variance.
+  robust <- function(fit) shown(fit, vcov = "CR0", cluster = d$g)
+  b <- robust(fit)
+  gone <- b$term == "twice"
+  expect_identical(sum(gone), 2L)
+  expect_true(all(is.na(b[gone, c("estimate", "std.error")])))
+  own <- robust(as_Glm(yb ~ x1 + sex))
+  expect_equal(b[!gone, ], own, ignore_attr = TRUE, tolerance = 1e-6)
+})
+
+test_that("an ols, a lrm or a cph on collinear predictors is refused with the reason", {
+  skip_on_cran()
+  skip_if_not_installed("rms")
+  skip_if_not_installed("survival")
+  d <- rmsfx_data()
+  d$twice <- 2 * d$x1
+  refused <- function(fit, said) {
+    expect_error(
+      table_regression(fit),
+      said,
+      class = "spicy_unsupported",
+      fixed = TRUE
+    )
+  }
+  # ols() drops the column or not, as the rounding goes. Its variance is that
+  # of the whole design in both cases.
+  f <- y ~ x1 + twice + sex
+  dropped <- rms::ols(f, data = d, tol = 1e-7)
+  expect_identical(names(which(is.na(coef(dropped)))), "twice")
+  expect_gt(max(diag(vcov(dropped))), 1e6)
+  refused(dropped, "Leave `twice` out of the formula")
+  either <- rms::ols(f, data = d, x = TRUE, y = TRUE)
+  refused(either, "`rms::ols()` computes them with it.")
+  # Predictors that are close, and the singular variance of three clusters.
+  d$near <- d$x1 + 1e-5 * d$x2
+  sound <- rms::ols(y ~ x1 + near + sex, data = d, x = TRUE, y = TRUE)
+  rows <- as.data.frame(table_regression(sound, output = "long"))
+  expect_equal(
+    rows$estimate[rows$term %in% c("x1", "near")],
+    unname(coef(lm(y ~ x1 + near + sex, d))[2:3]),
+    tolerance = 1e-4
+  )
+  few <- rms::robcov(sound, cluster = rep(1:3, length.out = nrow(d)))
+  expect_s3_class(table_regression(few), "spicy_regression_table")
+  expect_warning(
+    lrm <- rms::lrm(yb ~ x1 + twice + sex, data = d),
+    "Unable to fit model"
+  )
+  refused(lrm, "`rms::lrm()` could not fit the model.")
+  f <- survival::Surv(time, status) ~ x1 + twice + sex
+  capture.output(cph <- rms::cph(f, data = d))
+  refused(cph, "`rms::cph()` could not fit the model.")
+  # A penalty leaves no predictor out.
+  pen <- rms::ols(y ~ x1 + twice + sex, data = d, penalty = 1)
+  rows <- as.data.frame(table_regression(pen, output = "long"))
+  expect_false(anyNA(rows$estimate[!(rows$is_reference %in% TRUE)]))
+})
+
+test_that("an lrm that rms returns on collinear predictors is refused too", {
+  skip_on_cran()
+  skip_if_not_installed("rms")
+  d <- rmsfx_data()
+  d$three <- findInterval(d$y, quantile(d$y, 1:2 / 3))
+  d$large <- 1e6 * d$x1
+  d$total <- d$large + d$x2
+  refused <- function(f, ...) {
+    expect_error(
+      table_regression(rms::lrm(f, data = d, ...)),
+      "combination of the others",
+      class = "spicy_unsupported",
+      fixed = TRUE
+    )
+  }
+  refused(three ~ large + x2 + total)
+  # `tol` is the check of rms. The variance cannot be computed.
+  refused(yb ~ large + x2 + total, tol = 0)
+  # A sound model keeps its table, with few resamples of a bootstrap too.
+  fit <- rms::lrm(three ~ large + x2 + sex, data = d, x = TRUE, y = TRUE)
+  set.seed(1)
+  for (m in list(fit, rms::bootcov(fit, B = 3))) {
+    expect_s3_class(table_regression(m), "spicy_regression_table")
+  }
+  # The variance of a fit without residuals, or without residual df.
+  expect_false(.is_singular_vcov(matrix(0, 2, 2)))
+  expect_false(.is_singular_vcov(matrix(NaN, 2, 2)))
+})
