@@ -629,7 +629,7 @@ test_that("a linear model whose response is a factor is refused", {
   bare <- suppressWarnings(lm(o ~ wt, data = d, model = FALSE))
   num <- lm(mpg ~ wt, data = d)
   refused(table_regression(two), why)
-  refused(table_regression(bare), why)
+  expect_no_warning(refused(table_regression(bare), why))
   refused(table_regression(list(num, two)), why)
   refused(as_regression_frame(two), why)
   refused(
@@ -972,4 +972,24 @@ test_that("a fit without its model frame is refused on data that changed", {
   # The response changed.
   d <- transform(whole, mpg = rev(mpg))
   expect_error(table_regression(fits[[1L]]), refused, class = "spicy_error")
+})
+
+test_that("an lm without its model frame has the table of the whole one", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  d <- transform(mtcars, cyl = factor(cyl))
+  stats::contrasts(d$cyl) <- stats::contr.sum(3)
+  long <- function(fit) {
+    as.data.frame(table_regression(
+      fit,
+      show_columns = c("b", "ame"),
+      output = "long"
+    ))
+  }
+  whole <- long(lm(mpg ~ hp + cyl, data = d))
+  expect_gt(sum(is.finite(whole$estimate[whole$estimate_type == "ame"])), 2L)
+  # R warns, each time it reads these data again, that `cyl` loses its
+  # contrasts.
+  expect_no_warning(bare <- long(lm(mpg ~ hp + cyl, data = d, model = FALSE)))
+  expect_equal(bare, whole)
 })

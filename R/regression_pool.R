@@ -81,7 +81,7 @@
 # a stacked table hands them to its panels.
 .mi_unwrap <- function(models, call = rlang::caller_env()) {
   own <- function(f) {
-    f <- .logistf_with_terms(.fit_without_dot(f))
+    f <- .logistf_with_terms(.lm_with_frame(.fit_without_dot(f)))
     f <- .flic_with_data(f)
     if (inherits(f, "fixest")) {
       .fixest_on_data(.fixest_with_env(f))

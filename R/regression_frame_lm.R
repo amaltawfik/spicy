@@ -198,6 +198,23 @@ as_regression_frame.glm <- function(fit, ...) {
 }
 
 
+# An lm made with `model = FALSE`, with the model frame R rebuilds from its
+# data when these give the fit back. Rebuilt once: each time, R warns that a
+# factor of the data loses the contrasts set on it, which the design takes
+# from the fit. .require_lm_model_frame() refuses the other data.
+.lm_with_frame <- function(fit) {
+  if (!identical(class(fit), "lm") || !is.null(fit$model)) {
+    return(fit)
+  }
+  own <- fit
+  own$model <- tryCatch(
+    .without_contrasts_dropped(stats::model.frame(fit)),
+    error = function(e) NULL
+  )
+  if (.lm_frame_gives_fit(own)) own else fit
+}
+
+
 # Does the model frame an lm or a glm rebuilds hold the response and the
 # predictors of the fit?
 .lm_frame_gives_fit <- function(fit) {
@@ -216,13 +233,17 @@ as_regression_frame.glm <- function(fit, ...) {
       eta <- stats::model.matrix(fit)[, names(b), drop = FALSE] %*% b
       eta <- eta + (stats::model.offset(mf) %||% 0)
       y <- stats::model.response(mf)
-      held <- if (inherits(fit, "glm")) {
-        fit$y %||% y
-      } else {
-        fit$fitted.values + fit$residuals
+      # For a numeric response alone: the residuals lm() gives a factor are
+      # a factor.
+      held <- function() {
+        if (inherits(fit, "glm")) {
+          fit$y %||% y
+        } else {
+          fit$fitted.values + fit$residuals
+        }
       }
       same(eta, fit$linear.predictors %||% fit$fitted.values) &&
-        (!is.numeric(y) || is.matrix(y) || same(y, held))
+        (!is.numeric(y) || is.matrix(y) || same(y, held()))
     },
     error = function(e) TRUE
   )
