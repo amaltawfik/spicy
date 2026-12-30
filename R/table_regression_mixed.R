@@ -246,7 +246,9 @@
 #' of the whole random part against the model without random effects, with
 #' its boundary-corrected chi-bar-squared p-value (Self & Liang 1987; Stram
 #' & Lee 1994). For an `lme` fit the null model keeps the residual
-#' variance and correlation structure of the fit. A `gls` or `mmrm` fit
+#' variance and correlation structure of the fit. A `glmmTMB` fit has no
+#' such test when it holds a variance (`map`, `equalto()`) or has no
+#' residual variance (`dispformula = ~0`). A `gls` or `mmrm` fit
 #' has no random effects and no block. The note of an `mmrm` fit gives
 #' the within-subject covariance instead: its structure, its number of
 #' parameters, the estimation method and, for a grouped structure, the

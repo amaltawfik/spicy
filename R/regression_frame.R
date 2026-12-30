@@ -1297,6 +1297,14 @@ validate_regression_frame <- function(frame) {
   any(unlist(fit$obj$report(par)$sd) > 1e-10)
 }
 
+# TRUE for a Gaussian fit without a residual variance (`dispformula = ~ 0`):
+# its random effects hold all of the variance, and the model without them
+# has none.
+.glmmTMB_no_residual <- function(fit) {
+  identical(stats::family(fit)$family, "gaussian") &&
+    isFALSE(attr(glmmTMB::VarCorr(fit)$cond, "useSc"))
+}
+
 
 # The number of parameters of the random part of a lme4 fit: those logLik()
 # counts, without the fixed effects, sigma and the theta of glmer.nb(). The
@@ -1676,19 +1684,12 @@ validate_regression_frame <- function(frame) {
 .null_lrt_glmmTMB <- function(fit) {
   if (
     !requireNamespace("glmmTMB", quietly = TRUE) ||
-      .glmmTMB_holds_variance(fit)
+      .glmmTMB_holds_variance(fit) ||
+      .glmmTMB_no_residual(fit)
   ) {
     return(NULL)
   }
   fam <- tryCatch(stats::family(fit), error = function(e) NULL)
-  # A gaussian model with `dispformula = ~0` has no residual variance: its
-  # random effects hold the whole variance, and its null would have none.
-  if (
-    identical(fam$family, "gaussian") &&
-      identical(fit$modelInfo$allForm$dispformula[[2L]], 0)
-  ) {
-    return(NULL)
-  }
   # Names the null only: the refit below keeps the family and its link.
   is_linear <- !is.null(fam) &&
     identical(fam$family, "gaussian") &&

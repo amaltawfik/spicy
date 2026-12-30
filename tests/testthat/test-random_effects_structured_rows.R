@@ -848,6 +848,20 @@ test_that("profile intervals reach the rows of a structured lme4 block", {
   expect_equal(rank_of(rhs, one, named = FALSE), 1:4)
 })
 
+test_that("a model without a residual variance has no row and no test for it", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB", "1.1.15")
+  # The usual form of a structured covariance with one observation per
+  # time. The model without the random effects has no variance at all: the
+  # LR statistic against it was 2e10.
+  d <- .rs_data()
+  fit <- .rs_tmb("ar1(0 + ft | g)", d[d$rep == 1L, ], dispformula = ~0)
+  tab <- .rs_table(fit)
+  expect_identical(.rs_labels(tab), c("\u03c3 g ft", "\u03c1 g ft (AR(1))"))
+  expect_no_match(.rs_note(tab), "LR test")
+  expect_null(.compute_null_model_lrt(fit))
+})
+
 test_that("a glmmTMB fit without its covariance matrices is refused", {
   skip_on_cran()
   skip_if_not_installed("glmmTMB", "1.1.15")

@@ -1088,11 +1088,12 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
     }
   }
 
-  # A "Residual" row for Gaussian-identity fits only. The distribution
-  # variance another family needs for its ICC is not a parameter of the
-  # model: .merMod_icc() computes it. Neither is one of a modelled
-  # dispersion, whose sigma() is NA, that of an offset of 0, or numeric(0).
-  if (is_gaussian_identity) {
+  # A "Residual" row for Gaussian-identity fits only, those that have a
+  # residual variance. The distribution variance another family needs for
+  # its ICC is not a parameter of the model: .merMod_icc() computes it.
+  # Neither is one of a modelled dispersion, whose sigma() is NA, that of an
+  # offset of 0, or numeric(0).
+  if (is_gaussian_identity && !.glmmTMB_no_residual(fit)) {
     sigma_val <- if (.glmmTMB_constant_dispersion(fit)) stats::sigma(fit)
     if (length(sigma_val) == 1L && is.finite(sigma_val)) {
       rows[[length(rows) + 1L]] <- data.frame(

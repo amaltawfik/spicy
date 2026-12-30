@@ -360,7 +360,9 @@ gives the estimation method (REML or ML) and the likelihood-ratio test
 of the whole random part against the model without random effects, with
 its boundary-corrected chi-bar-squared p-value (Self & Liang 1987; Stram
 & Lee 1994). For an \code{lme} fit the null model keeps the residual
-variance and correlation structure of the fit. A \code{gls} or \code{mmrm} fit
+variance and correlation structure of the fit. A \code{glmmTMB} fit has no
+such test when it holds a variance (\code{map}, \code{equalto()}) or has no
+residual variance (\code{dispformula = ~0}). A \code{gls} or \code{mmrm} fit
 has no random effects and no block. The note of an \code{mmrm} fit gives
 the within-subject covariance instead: its structure, its number of
 parameters, the estimation method and, for a grouped structure, the
