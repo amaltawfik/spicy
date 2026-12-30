@@ -4,9 +4,10 @@
 # Centring a covariate of a random term changes the model when the term
 # has no correlated intercept (`(0 + x | g)`, `(x || g)`, glmmTMB's
 # `diag()`, nlme's `pdDiag`). In the random terms the refit reads a copy
-# divided by the SD, without centring: it is the same model, its
-# log-likelihood that of the original fit up to the Jacobian of the scale,
-# and without interaction its beta is that of "posthoc", b x SD(x) / SD(y).
+# divided by the SD, without centring, and a function of the covariate reads
+# it as it is: it is the same model, its log-likelihood that of the original
+# fit up to the Jacobian of the scale, and without interaction its beta is
+# that of "posthoc", b x SD(x) / SD(y).
 # Oracles: refits by hand with the scaled copy. Decision record:
 # dev/decisions/2026-12-18-standardisation-ponderee.md (point 13c).
 # ---------------------------------------------------------------------------
@@ -40,25 +41,26 @@
   stats::setNames(b$estimate, b$term)
 }
 
-test_that("lmer: random slopes without a correlated intercept, I(x^2)", {
+test_that("lmer: random slopes without a correlated intercept, functions", {
   skip_on_cran()
   skip_if_not_installed("lme4")
   ss <- .rs_data()
   sx <- attr(ss, "sx")
   sy <- attr(ss, "sy")
   forms <- c(
-    "(0 + Days | Subject)",
-    "(Days || Subject)",
-    "(0 + I(Days^2) | Subject)"
+    "(0 + Days | Subject)" = "(0 + Ds | Subject)",
+    "(Days || Subject)" = "(Ds || Subject)",
+    "(0 + I(Days^2) | Subject)" = "(0 + I(Days^2) | Subject)",
+    "(log(Days + 1) || Subject)" = "(log(Days + 1) || Subject)"
   )
-  for (re in forms) {
+  for (re in names(forms)) {
     f0 <- lme4::lmer(
       stats::as.formula(paste("Reaction ~ Days +", re)),
       data = ss,
       REML = FALSE
     )
     hand <- lme4::lmer(
-      stats::as.formula(paste("Rz ~ Dz +", gsub("Days", "Ds", re))),
+      stats::as.formula(paste("Rz ~ Dz +", forms[[re]])),
       data = ss,
       REML = FALSE
     )
@@ -140,13 +142,18 @@ test_that("glmmTMB: diag() and a slope without intercept", {
   ss <- .rs_data()
   sx <- attr(ss, "sx")
   sy <- attr(ss, "sy")
-  for (re in c("diag(Days | Subject)", "(0 + Days | Subject)")) {
+  forms <- c(
+    "diag(Days | Subject)" = "diag(Ds | Subject)",
+    "(0 + Days | Subject)" = "(0 + Ds | Subject)",
+    "diag(log(Days + 1) | Subject)" = "diag(log(Days + 1) | Subject)"
+  )
+  for (re in names(forms)) {
     f0 <- glmmTMB::glmmTMB(
       stats::as.formula(paste("Reaction ~ Days +", re)),
       data = ss
     )
     hand <- glmmTMB::glmmTMB(
-      stats::as.formula(paste("Rz ~ Dz +", gsub("Days", "Ds", re))),
+      stats::as.formula(paste("Rz ~ Dz +", forms[[re]])),
       data = ss
     )
     # Measured up to 3.9e-13 apart (Windows); the betas below 0.
@@ -171,6 +178,51 @@ test_that("glmmTMB: diag() and a slope without intercept", {
       info = re
     )
   }
+})
+
+test_that("glmmTMB: the zero-inflation and the dispersion of the fit are kept", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  set.seed(6)
+  d <- data.frame(g = factor(rep(1:20, each = 15)), x = runif(300, 1, 4))
+  mu <- exp(0.4 * d$x + rnorm(20, sd = 0.3)[d$g])
+  d$y <- rnbinom(300, mu = mu, size = d$x) * rbinom(300, 1, plogis(d$x - 1))
+  # Without an intercept, a centred covariate would make another model of
+  # them.
+  fits <- list(
+    glmmTMB::glmmTMB(y ~ x + (1 | g), d, poisson, ziformula = ~ 0 + x),
+    glmmTMB::glmmTMB(
+      y ~ x + (1 | g),
+      d,
+      glmmTMB::nbinom2,
+      dispformula = ~ 0 + log(x)
+    )
+  )
+  for (fit in fits) {
+    # b x SD(x): a count is not scaled.
+    expect_equal(
+      .rs_beta(fit)[["x"]],
+      glmmTMB::fixef(fit)$cond[["x"]] * sd(d$x),
+      tolerance = 1e-3
+    )
+  }
+  # The scale of a response goes into the constant of its dispersion, here
+  # within a factor.
+  d$h <- factor(rep_len(c("u", "v"), 300))
+  d$t <- 2 * d$x + rnorm(300, sd = d$x)
+  fit <- glmmTMB::glmmTMB(t ~ x + (1 | g), d, dispformula = ~ 0 + h)
+  expect_equal(
+    .rs_beta(fit)[["x"]],
+    glmmTMB::fixef(fit)$cond[["x"]] * sd(d$x) / sd(d$t),
+    tolerance = 1e-3
+  )
+  fit <- glmmTMB::glmmTMB(t ~ x + (1 | g), d, dispformula = ~ 0 + x)
+  expect_warning(
+    expect_length(.rs_beta(fit), 0L),
+    "has no constant: it has no counterpart on a z-scored response",
+    fixed = TRUE,
+    class = "spicy_fallback"
+  )
 })
 
 test_that("lme: pdDiag and a slope-only random formula", {
@@ -223,6 +275,17 @@ test_that("lme: pdDiag and a slope-only random formula", {
   expect_equal(
     .rs_beta(l1)[["age"]],
     nlme::fixef(l1)[["age"]] * sa / sd_y,
+    tolerance = 1e-5
+  )
+  l2 <- nlme::lme(
+    distance ~ age + Sex,
+    random = list(Subject = nlme::pdDiag(~ exp(age / 14))),
+    data = o,
+    method = "ML"
+  )
+  expect_equal(
+    .rs_beta(l2)[["age"]],
+    nlme::fixef(l2)[["age"]] * sa / sd_y,
     tolerance = 1e-5
   )
 })

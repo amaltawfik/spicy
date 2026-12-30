@@ -1006,15 +1006,24 @@ extract_beta_rows <- function(
         lme_structs$args$random,
         data,
         raw_data,
-        sd_done
+        sd_done,
+        lme = TRUE
       )
       data <- rs$data
       lme_structs$args$random <- rs$value
     }
   } else {
-    rs <- .random_scaled_copies(off$formula, data, raw_data, sd_done)
+    forms <- list(formula = off$formula)
+    if (inherits(fit, "glmmTMB")) {
+      if (scale_y && !.glmmTMB_disp_has_constant(fit)) {
+        return(.refit_declined("dispersion"))
+      }
+      others <- fit$modelInfo$allForm[c("ziformula", "dispformula")]
+      forms <- c(forms, lapply(others, strip_formula_env))
+    }
+    rs <- .random_scaled_copies(forms, data, raw_data, sd_done)
     data <- rs$data
-    off$formula <- rs$value
+    forms <- rs$value
   }
 
   # Engine-specific refit, manually requalified so the call works in
@@ -1037,15 +1046,12 @@ extract_beta_rows <- function(
       if (inherits(fit, "lmerModLmerTest") || inherits(fit, "lmerMod")) {
         call_copy[[1L]] <- quote(lme4::lmer)
         call_copy <- match.call(lme4::lmer, call_copy)
-        call_copy$formula <- off$formula
       } else if (inherits(fit, "glmerMod")) {
         call_copy[[1L]] <- quote(lme4::glmer)
         call_copy <- match.call(lme4::glmer, call_copy)
-        call_copy$formula <- off$formula
       } else if (inherits(fit, "glmmTMB")) {
         call_copy[[1L]] <- quote(glmmTMB::glmmTMB)
         call_copy <- match.call(glmmTMB::glmmTMB, call_copy)
-        call_copy$formula <- off$formula
       } else if (inherits(fit, "lme")) {
         call_copy[[1L]] <- quote(nlme::lme)
         call_copy <- match.call(nlme::lme, call_copy)
@@ -1064,6 +1070,7 @@ extract_beta_rows <- function(
           call_copy[arg] <- list(lme_structs$args[[arg]])
         }
       } else {
+        call_copy[names(forms)] <- forms
         # The model frame already holds the rows, the weights and the
         # offset of the fit: `subset` and the `weights` and `offset`
         # expressions would be evaluated on it, where their variables are
@@ -1260,9 +1267,9 @@ extract_beta_rows <- function(
 # Why the refit of a mixed model was not built: signalled before
 # .compute_beta_rows_for_mixed() returns NULL, as a condition no one has to
 # catch, so that the function keeps its NULL and the caller can say the
-# cause. `reason` is one of "data", "inline", "fitted", "object",
-# "structure", "units", "engine"; `detail` is the argument or the error
-# message.
+# cause. `reason` is one of "data", "inline", "fitted", "dispersion",
+# "object", "structure", "units", "engine"; `detail` is the argument or the
+# error message.
 .refit_declined <- function(reason, detail = NULL) {
   signalCondition(structure(
     class = c("spicy_refit_declined", "condition"),
@@ -1275,7 +1282,6 @@ extract_beta_rows <- function(
 # operators of a formula (`log(x)`, `I(x^2)`, `offset(z)`, `poly(x, 2)`)?
 # The random part of an lme is read from its random structure.
 .mixed_formula_has_call <- function(fit) {
-  ops <- c("~", "+", "-", "*", "/", ":", "^", "|", "||", "(", "%in%")
   forms <- tryCatch(
     if (inherits(fit, "lme")) {
       c(
@@ -1294,8 +1300,11 @@ extract_beta_rows <- function(
     head <- as.character(x[[1L]])[1L]
     c(head, unlist(lapply(as.list(x)[-1L], calls)))
   }
-  any(!unlist(lapply(forms, calls)) %in% ops)
+  any(!unlist(lapply(forms, calls)) %in% .FORMULA_OPERATORS)
 }
+
+.FORMULA_OPERATORS <-
+  c("~", "+", "-", "*", "/", ":", "^", "|", "||", "(", "%in%")
 
 # A covariate of a random term is z-scored with the fixed part, but
 # centring it changes the model whenever the term has no correlated
@@ -1303,27 +1312,34 @@ extract_beta_rows <- function(
 # `pdDiag`): the refit would be another model. In the random terms it
 # reads a copy divided by its SD without centring, which leaves the
 # model as it was (its likelihood changes by the Jacobian of the scale
-# only). `value` is the formula of an lme4 or glmmTMB fit (the left side
-# of each `|` and `||` is rewritten) or the `random` argument of an lme
-# (a formula, a pdMat or a list of them); `sd_done` the SDs of the
-# z-scored variables. Returns list(value, data), the copies added to
-# `data`. A `random` of another class is left as it is.
-.random_scaled_copies <- function(value, data, raw_data, sd_done) {
-  map <- character(0)
-  swap <- function(x) {
+# only). A function of the covariate reads a copy as it is: `log(x / sd)`
+# is `log(x)` less a constant, and `exp(x / sd)` another function. So do the
+# zero-inflation and the dispersion of a glmmTMB fit, which have no beta.
+# `value` is the list of the formulas of an lme4 or glmmTMB fit (the left
+# side of each `|` and `||` of its `formula` is rewritten) or the `random`
+# argument of an lme (a formula, a pdMat or a list of them); `sd_done` the
+# SDs of the z-scored variables. Returns list(value, data), the copies added
+# to `data`. A `random` of another class is left as it is.
+.random_scaled_copies <- function(value, data, raw_data, sd_done, lme = FALSE) {
+  copies <- character(0)
+  swap <- function(x, kind = "_sd") {
     if (is.symbol(x) && as.character(x) %in% names(sd_done)) {
       v <- as.character(x)
-      if (!v %in% names(map)) {
-        map[[v]] <<- .unused_column_name(
-          paste0(v, "_sd"),
-          c(names(data), unname(map))
-        )
+      copy <- paste0(v, kind)
+      if (!copy %in% names(copies)) {
+        copies[[copy]] <<- .unused_column_name(copy, names(data))
+        by <- if (kind == "_sd") sd_done[[v]] else 1
+        # Column by column in a matrix.
+        data[[copies[[copy]]]] <<- raw_data[[v]] / rep(by, each = nrow(data))
       }
-      return(as.name(map[[v]]))
+      return(as.name(copies[[copy]]))
     }
     if (is.call(x) && length(x) > 1L) {
+      if (!as.character(x[[1L]])[1L] %in% .FORMULA_OPERATORS) {
+        kind <- "_raw"
+      }
       for (i in 2:length(x)) {
-        x[[i]] <- swap(x[[i]])
+        x[[i]] <- swap(x[[i]], kind)
       }
     }
     x
@@ -1341,36 +1357,38 @@ extract_beta_rows <- function(
     }
     x
   }
-  rewrite <- function(v, lme) {
+  rewrite <- function(v) {
     if (inherits(v, "formula")) {
       rhs <- v[[length(v)]]
-      v[[length(v)]] <- if (lme && !any(c("|", "||") %in% all.names(rhs))) {
-        swap(rhs)
-      } else {
+      # The random terms of a formula, or the whole of a one-sided one.
+      barred <- lme && any(c("|", "||") %in% all.names(rhs))
+      v[[length(v)]] <- if (length(v) == 3L || barred) {
         bars(rhs)
+      } else {
+        swap(rhs, if (lme) "_sd" else "_raw")
       }
     } else if (
       inherits(v, "pdMat") && inherits(attr(v, "formula"), "formula")
     ) {
-      attr(v, "formula") <- rewrite(attr(v, "formula"), lme)
+      attr(v, "formula") <- rewrite(attr(v, "formula"))
     } else if (is.list(v) && !inherits(v, "pdMat")) {
       for (k in seq_along(v)) {
-        v[[k]] <- rewrite(v[[k]], lme)
+        v[[k]] <- rewrite(v[[k]])
       }
     }
     v
   }
-  # A two-sided formula is the formula of an lme4 or glmmTMB fit; the
-  # `random` of an lme is one-sided, a pdMat or a list.
-  value <- rewrite(
-    value,
-    lme = !(inherits(value, "formula") && length(value) == 3L)
-  )
-  for (v in names(map)) {
-    # Column by column in a matrix.
-    data[[map[[v]]]] <- raw_data[[v]] / rep(sd_done[[v]], each = nrow(data))
-  }
+  value <- rewrite(value)
   list(value = value, data = data)
+}
+
+# Does the dispersion of a glmmTMB fit follow the scale of its response? It
+# does by its constant, alone or within a factor. A formula without one,
+# `~ 0 + x`, is another model once the response is divided by its SD. A
+# dispersion held at 0 (`~ 0`) has no scale.
+.glmmTMB_disp_has_constant <- function(fit) {
+  X <- stats::model.matrix(fit, component = "disp")
+  ncol(X) == 0L || sum(qr.resid(qr(X), rep(1, nrow(X)))^2) < 1e-8 * nrow(X)
 }
 
 # The variables of the mean model of an lme: those of its fixed formula
@@ -1506,6 +1524,12 @@ extract_beta_rows <- function(
           "has no counterpart on a z-scored response."
         ),
         detail[2L]
+      )
+    ),
+    dispersion = c(
+      "i" = paste0(
+        "The dispersion formula (`dispformula`) has no constant: it has no ",
+        "counterpart on a z-scored response."
       )
     ),
     object = c(
