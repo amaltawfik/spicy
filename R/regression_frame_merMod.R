@@ -1208,27 +1208,27 @@ inform_lmertest_hint <- function() {
   # historically and `signames` in recent releases (`oldNames` is
   # deprecated but still honored). Try both spellings so the helper
   # survives the eventual removal on either side.
-  prof <- NULL
-  # Profiled on a copy, which the profile moves (.merMod_copy()).
-  target <- .merMod_copy(fit)
-  for (nm_arg in list(list(oldNames = FALSE), list(signames = FALSE))) {
-    prof <- tryCatch(
-      suppressWarnings(suppressMessages(do.call(
-        stats::confint,
-        c(
-          list(
-            target,
-            parm = "theta_",
-            method = "profile",
-            level = ci_level,
-            quiet = TRUE
-          ),
-          nm_arg
-        )
+  # Each profile runs on a copy of its own, which it moves (.merMod_copy()).
+  profile_ci <- function(...) {
+    tryCatch(
+      suppressWarnings(suppressMessages(stats::confint(
+        .merMod_copy(fit),
+        parm = "theta_",
+        method = "profile",
+        level = ci_level,
+        quiet = TRUE,
+        ...
       ))),
       error = function(e) NULL
     )
-    if (!is.null(prof)) break
+  }
+  prof <- profile_ci(oldNames = FALSE) %||% profile_ci(signames = FALSE)
+  # lme4 2.1.0 cannot name the parameters of an ar1() or a cs() with one
+  # standard deviation, and stops. Its default names follow the order of the
+  # rows: the standard deviations of a block, then its correlations.
+  by_position <- is.null(prof) && any(vc_df$param %in% "")
+  if (by_position) {
+    prof <- profile_ci()
   }
   if (is.null(prof) || is.null(rownames(prof))) {
     spicy_warn(
@@ -1255,39 +1255,48 @@ inform_lmertest_hint <- function() {
   # Build each row's profile-parameter name with the SAME constructions
   # lme4 uses for oldNames = FALSE, matching correlation pairs through a
   # VarCorr walk (identical to .merMod_append_correlation_rows) so terms
-  # containing ", " can never mis-split.
-  prof_name <- rep(NA_character_, nrow(vc_df))
-  prof_name[!is_corr & !is_resid] <- sprintf(
-    "sd_%s|%s",
-    vc_df$term[!is_corr & !is_resid],
-    vc_df$group[!is_corr & !is_resid]
-  )
+  # containing ", " can never mis-split. The group is the grouping factor:
+  # the two bars of `(x || g)`, "g" and "g.1" in VarCorr(), are both "g".
+  vc <- lme4::VarCorr(fit)
+  factors <- names(fit@cnms)
+  shown <- factors[match(vc_df$group, names(vc))]
+  prof_name <- sprintf("sd_%s|%s", vc_df$term, shown)
   prof_name[is_resid] <- "sigma"
   if (any(is_corr)) {
-    vc <- tryCatch(lme4::VarCorr(fit), error = function(e) NULL)
-    if (!is.null(vc)) {
-      corr_map <- list()
-      for (group in names(vc)) {
-        corr_mat <- attr(vc[[group]], "correlation")
-        if (is.null(corr_mat) || nrow(corr_mat) < 2L) {
-          next
-        }
-        nms <- rownames(corr_mat)
-        for (i in seq_len(nrow(corr_mat) - 1L)) {
-          for (j in seq(from = i + 1L, to = ncol(corr_mat))) {
-            key <- paste0(group, "\r", paste(nms[i], nms[j], sep = ", "))
-            corr_map[[key]] <- sprintf("cor_%s.%s|%s", nms[j], nms[i], group)
-          }
-        }
+    corr_map <- list()
+    for (k in seq_along(vc)) {
+      corr_mat <- attr(vc[[k]], "correlation")
+      if (is.null(corr_mat) || nrow(corr_mat) < 2L) {
+        next
       }
-      for (r in which(is_corr)) {
-        key <- paste0(vc_df$group[r], "\r", vc_df$term[r])
-        prof_name[r] <- corr_map[[key]] %||% NA_character_
+      nms <- rownames(corr_mat)
+      for (i in seq_len(nrow(corr_mat) - 1L)) {
+        for (j in seq(from = i + 1L, to = ncol(corr_mat))) {
+          key <- paste0(names(vc)[k], "\r", paste(nms[i], nms[j], sep = ", "))
+          corr_map[[key]] <- sprintf("cor_%s.%s|%s", nms[j], nms[i], factors[k])
+        }
       }
     }
+    for (r in which(is_corr)) {
+      key <- paste0(vc_df$group[r], "\r", vc_df$term[r])
+      prof_name[r] <- corr_map[[key]] %||% NA_character_
+    }
   }
+  # A structured block has one name for a standard deviation common to its
+  # effects and one for its correlation.
+  structured <- vc_df$group %in% names(vc)[.merMod_re_types(fit) != "us"]
+  common <- structured & vc_df$param %in% "" & !is_corr
+  prof_name[common] <- paste0("sd_*|", shown[common])
+  rho <- structured & is_corr
+  prof_name[rho] <- paste0("cor_rho|", shown[rho])
 
-  idx <- match(prof_name, rownames(prof))
+  # Two structured blocks on one factor share their names, in the same order
+  # on both sides.
+  idx <- if (by_position) {
+    order(order(match(vc_df$group, names(vc))))
+  } else {
+    match(make.unique(prof_name), make.unique(rownames(prof)))
+  }
   vc_df$std_error <- NA_real_
   vc_df$ci_lower <- NA_real_
   vc_df$ci_upper <- NA_real_

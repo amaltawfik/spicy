@@ -844,7 +844,7 @@ from one day to the next. The help page
 [`?table_regression_mixed`](../reference/table_regression_mixed.html)
 lists the rows of the other structures. `lme4` fits `ar1()`, `cs()`, and
 `diag()` terms too, from version 2.0: their rows are the same, without a
-standard error.
+standard error, and `re_ci = "profile"` gives their intervals.
 
 ## `nlme::lme`
 

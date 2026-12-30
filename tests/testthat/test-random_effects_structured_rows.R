@@ -779,3 +779,49 @@ test_that("the parameters of a structured block are pooled over imputations", {
     fixed = TRUE
   )
 })
+
+test_that("profile intervals reach the rows of a structured lme4 block", {
+  skip_on_cran()
+  skip_if_not_installed("lme4", "2.0-0")
+  d <- .rs_data()
+  d$h <- factor(rep_len(1:9, nrow(d)))
+  d$y <- d$y + withr::with_seed(2, stats::rnorm(9L))[d$h]
+  low <- function(fit) {
+    tab <- suppressWarnings(.rs_table(fit, re_ci = "profile"))
+    rows <- broom::tidy(tab)
+    rows$conf.low[rows$estimate_type == "vc"]
+  }
+  # The rank of each parameter as its bound, under the names lme4 2.1.0
+  # gives, without the time of a profile. `named = FALSE`: confint() stops,
+  # as it does for an ar1() when these names are asked for.
+  rank_of <- function(rhs, parameters, named = TRUE) {
+    fit <- suppressMessages(.rs_lmer(rhs, d))
+    k <- seq_along(parameters) / 10
+    testthat::local_mocked_bindings(
+      confint = function(object, ..., oldNames = TRUE, signames = TRUE) {
+        described <- !oldNames || !signames
+        if (described && !named) {
+          stop("'names' attribute [7] must be the same length as the vector")
+        }
+        id <- if (described) parameters else sprintf(".sig%02d", seq_along(k))
+        matrix(c(k, k + 0.1), ncol = 2L, dimnames = list(id, NULL))
+      },
+      .package = "stats"
+    )
+    round(low(fit) * 10)
+  }
+  each <- c(paste0("sd_ft", 1:4, "|g"), "cor_rho|g", "sigma")
+  expect_equal(rank_of("cs(0 + ft | g)", each), 1:6)
+  # The two bars of `(x || g)` are named after their factor. The second is
+  # "g.1" in VarCorr(): 0.14.1 left its interval out.
+  bars <- c("sd_(Intercept)|g", "sd_at|g", "sigma")
+  expect_equal(rank_of("(at || g)", bars), 1:3)
+  # Two blocks on one factor share their names.
+  two <- c("sd_*|g", "sd_*|g", "sigma")
+  rhs <- "diag(0 + ft | g, hom = TRUE) + diag(0 + x + at | g, hom = TRUE)"
+  expect_equal(rank_of(rhs, two), 1:3)
+  # The parameters of a block, then those of the next one.
+  one <- c("sd_*|g", "cor_rho|g", "sd_(Intercept)|h", "sigma")
+  rhs <- "(1 | h) + ar1(0 + ft | g)"
+  expect_equal(rank_of(rhs, one, named = FALSE), 1:4)
+})

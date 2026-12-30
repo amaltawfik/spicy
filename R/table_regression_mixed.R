@@ -145,14 +145,16 @@
 #'         `confint(fit, method = "profile")`, the route lme4 documents.
 #'         They are asymmetric and respect the boundary at 0. No SE is
 #'         shown, since a symmetric SE misdescribes the skewed sampling
-#'         distribution of a variance. It takes longer than `"wald"`
-#'         (about two seconds per variance parameter at n of 7,000; more
-#'         for `glmer`). lme4 profiles the ML deviance, also for a REML
+#'         distribution of a variance. It takes much longer than `"wald"`:
+#'         with lme4 2.1.0, from seconds for one random intercept to
+#'         minutes for a term with several parameters, and more for
+#'         `glmer`. lme4 profiles the ML deviance, also for a REML
 #'         fit: the interval of a REML fit is that of its ML refit, and
 #'         the note says so. The note names the method, and
 #'         `re_scale = "variance"` shows the profile interval of the
-#'         variance itself. A negative-binomial `glmer`, which has no Wald
-#'         SE, gets its profile interval this way. lme4 does not profile a
+#'         variance itself. A negative-binomial `glmer` and a term with a
+#'         structured covariance, which have no Wald SE, get their profile
+#'         intervals this way. lme4 does not profile a
 #'         `glmer` whose scale is estimated (Gamma, inverse Gaussian): its
 #'         rows keep no interval and a warning says so.
 #'     }
