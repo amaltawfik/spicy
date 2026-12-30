@@ -401,6 +401,7 @@ as_regression_frame.selection <- function(
   .selection_refuse_ignored_weights(fit)
   .selection_refuse_zero_weights(fit)
   .selection_refuse_two_step_without_lm(fit)
+  .selection_refuse_instruments(fit)
   .selection_warn_factor_outcome(fit)
   .selection_warn_ignored_subset(fit)
   fit <- .selection_fill_names(fit)
@@ -726,6 +727,35 @@ as_regression_frame.selection <- function(
         "was removed from the object."
       ),
       "i" = "Refit the model and keep the object as it is returned."
+    ),
+    class = "spicy_unsupported"
+  )
+}
+
+
+# With instruments (`inst`), the second step of heckit2fit() is a two-stage
+# least-squares fit of systemfit(), kept in `lm`, and heckitVcov() is given
+# its regressors where the variance of the estimator takes their fitted
+# values from the instruments (sampleSelection 1.2.16): on Mroz87 the
+# standard error of an instrumented `educ` is 0.081, for 0.200 by the same
+# formula on the fitted values and 0.19 by a bootstrap of both steps.
+# Refused: no table prints standard errors known to be too small.
+.selection_refuse_instruments <- function(fit) {
+  if (!inherits(fit$lm, "systemfit")) {
+    return(invisible(NULL))
+  }
+  spicy_abort(
+    c(
+      "A two-step `selection` fit with instruments (`inst`) is not supported.",
+      "x" = paste0(
+        "Its fitting function computes the standard errors of the outcome ",
+        "equation on the regressors and not on their fitted values from the ",
+        "instruments: they are too small."
+      ),
+      "i" = paste0(
+        "Compute the standard errors by a bootstrap of both steps, or refit ",
+        "the model without `inst`."
+      )
     ),
     class = "spicy_unsupported"
   )

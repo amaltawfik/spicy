@@ -2641,8 +2641,9 @@
 #' `mclogit::mclogit()` and the random-effect fits of `mclogit::mblogit()`
 #' and `mclogit::mclogit()`, `brglm2::brmultinom()` and `brglm2::bracl()`,
 #' `brglm2::brnb()` with a bias-reducing `type`, the tobit-5 (switching
-#' regression) `selection` fit, the `lme` and `gam` parts of a
-#' `mgcv::gamm()` fit, and the `rms::Rq()`, `rms::Gls()` and `rms::psm()`
+#' regression) `selection` fit, the two-step `selection` fit with
+#' instruments, whose standard errors do not take them into account, the
+#' `lme` and `gam` parts of a `mgcv::gamm()` fit, and the `rms::Rq()`, `rms::Gls()` and `rms::psm()`
 #' wrappers. The low-level `mmrm::fit_mmrm()` fit and the other
 #' estimators of plm (`pgmm`, `pvcm`, `pggls`, `pcce`, `pmg`) are
 #' refused by name too. For some of them `fallback` builds the table from

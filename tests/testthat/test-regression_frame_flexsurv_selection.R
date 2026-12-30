@@ -281,6 +281,45 @@ test_that("a flexsurv rate below 0.01 keeps two significant digits in the footer
 })
 
 # Phase 3 matrix: rd-vcov-classes:registry-selection
+test_that("a two-step selection fit with instruments is refused", {
+  skip_on_cran()
+  skip_if_not_installed("sampleSelection")
+  e <- new.env()
+  utils::data("Mroz87", package = "sampleSelection", envir = e)
+  d <- e$Mroz87
+  fs <- lfp ~ age + kids5 + educ
+  fo <- wage ~ exper + educ + city
+  z <- ~ exper + age + city + huswage + fatheduc
+  heckit <- sampleSelection::heckit
+  err <- expect_error(
+    table_regression(heckit(fs, fo, d, inst = z)),
+    "with instruments (`inst`) is not supported",
+    fixed = TRUE,
+    class = "spicy_unsupported"
+  )
+  expect_match(conditionMessage(err), "they are too small", fixed = TRUE)
+  expect_match(conditionMessage(err), "bootstrap of both steps", fixed = TRUE)
+  # In a list of models, and with the AME columns.
+  expect_error(
+    table_regression(
+      list(heckit(fs, fo, d), heckit(fs, fo, d, inst = z)),
+      show_columns = c("b", "ame")
+    ),
+    class = "spicy_unsupported"
+  )
+  # The other fits of the same equations keep their table.
+  for (fit in list(
+    heckit(fs, fo, d),
+    sampleSelection::selection(fs, fo, d, method = "2step"),
+    sampleSelection::selection(fs, fo, d)
+  )) {
+    expect_no_error(tab <- table_regression(fit, output = "long"))
+    b <- tab[tab$term == "outcome: educ" & tab$estimate_type == "B", ]
+    i <- fit$param$index$betaO[[3L]]
+    expect_equal(b$std.error, sqrt(stats::vcov(fit)[i, i]))
+  }
+})
+
 test_that("selection refuses a robust vcov before it looks up `cluster`", {
   # Even a variable of the data: the cluster lookup does not find it
   # through a selection fit, and used to answer first.

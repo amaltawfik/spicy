@@ -139,6 +139,9 @@
 #'   \item `nested = TRUE` for a two-step fit, which has no likelihood, and
 #'     for a selection model with a model of another class.
 #'   \item A tobit-5 (switching regression) fit.
+#'   \item A two-step fit with instruments (`inst`): its standard errors are
+#'     computed on the regressors and not on their fitted values from the
+#'     instruments, and are too small. Bootstrap both steps.
 #'   \item A selection model fitted by maximum likelihood to a factor whose
 #'     levels are not 0 and 1: the likelihood leaves out the other levels.
 #'     Fit a logical outcome. A two-step fit of such a factor is a linear

@@ -62,8 +62,9 @@ response), \code{aov}, \code{nlme}, \code{gnls}, \code{glmmPQL}, \code{nlrob}, \
 \code{mclogit::mclogit()} and the random-effect fits of \code{mclogit::mblogit()}
 and \code{mclogit::mclogit()}, \code{brglm2::brmultinom()} and \code{brglm2::bracl()},
 \code{brglm2::brnb()} with a bias-reducing \code{type}, the tobit-5 (switching
-regression) \code{selection} fit, the \code{lme} and \code{gam} parts of a
-\code{mgcv::gamm()} fit, and the \code{rms::Rq()}, \code{rms::Gls()} and \code{rms::psm()}
+regression) \code{selection} fit, the two-step \code{selection} fit with
+instruments, whose standard errors do not take them into account, the
+\code{lme} and \code{gam} parts of a \code{mgcv::gamm()} fit, and the \code{rms::Rq()}, \code{rms::Gls()} and \code{rms::psm()}
 wrappers. The low-level \code{mmrm::fit_mmrm()} fit and the other
 estimators of plm (\code{pgmm}, \code{pvcm}, \code{pggls}, \code{pcce}, \code{pmg}) are
 refused by name too. For some of them \code{fallback} builds the table from
