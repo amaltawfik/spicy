@@ -104,6 +104,22 @@ test_that("a column the model does not read leaves the AME of other fits", {
   }
 })
 
+# marginaleffects warns that data of more than 100 columns are slow.
+test_that("the data may have many columns", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  d <- wide_data()
+  near <- d
+  near[paste0("item", 1:100)] <- 0
+  for (call in list(
+    quote(lm(y ~ x + g, data = d)),
+    quote(glm(z ~ x + g, family = binomial, data = d))
+  )) {
+    expect_no_warning(rows <- wide_ame(call, near))
+    expect_equal(rows, wide_ame(call, d), tolerance = 1e-3)
+  }
+})
+
 test_that("a survival outcome held as a column of the data has its AME", {
   skip_on_cran()
   skip_if_not_installed("marginaleffects")

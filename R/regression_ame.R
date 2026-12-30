@@ -384,7 +384,8 @@
     # Its notice, once per session, that the data come from the model
     # frame is said for every table by .warn_ame_on_frame(), and the note
     # of the table says that coefficients were dropped. That a number is
-    # compared by level, `factor(k)`, is what its rows show.
+    # compared by level, `factor(k)`, is what its rows show. The data are
+    # those of the fit, whatever the number of their columns.
     withCallingHandlers(
       .without_contrasts_dropped(eval(cl, list2env(c(list(model = model), a)))),
       warning = function(w) {
@@ -393,6 +394,7 @@
             grepl(
               paste0(
                 "^(The training data could not be|",
+                "The `newdata` data frame has [0-9]+ columns|",
                 "The `.*` variable is treated as a categorical|",
                 "Some coefficients are `NA`|",
                 "Looks like you are using syntactically invalid)"
