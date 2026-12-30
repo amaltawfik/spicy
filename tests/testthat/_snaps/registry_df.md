@@ -222,8 +222,8 @@
         `df = "clusters"` needs a variance computed by clusters, and this model class (`betareg`) has `vcov = "classical"` without `cluster`.
         i G, the number of clusters, is known for a variance computed by clusters, with `cluster`: "CR0" or "CR1".
         i Pass `cluster` with one of these `vcov`, or give the df as a number.
-      Received by 1:
-        `df = "clusters"`: betareg
+      Received by 2:
+        `df = "clusters"`: betareg, betareg_extended
       ----
       error: spicy_unsupported, spicy_error
         `df = "clusters"` needs a variance computed by clusters, and this model class (`clm`) has `vcov = "classical"` without `cluster`.
@@ -470,9 +470,9 @@
         i This class has no residual df to test on: give the df as a number.
         i `table_regression_models()` lists the values of `df` each class takes.
         i Leave `df` at NULL for this model (in a list, NULL in its place).
-      Received by 2:
-        `df = "residual"`: betareg
-        `df = "residual"` with vcov = "CR1": betareg
+      Received by 4:
+        `df = "residual"`: betareg, betareg_extended
+        `df = "residual"` with vcov = "CR1": betareg, betareg_extended
       ----
       error: spicy_unsupported, spicy_error
         `df = "residual"` is not available for this model class (`clmm`).

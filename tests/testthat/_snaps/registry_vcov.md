@@ -560,8 +560,8 @@
         `vcov = "CR1S"` is not available for `betareg` models.
         i "CR1S" is the scaling of a linear regression. For a model fitted by maximum likelihood, Stata's `vce(cluster)` is "CR1".
         i This class supports: classical, CR0, CR1.
-      Received by 1:
-        vcov = "CR1S": betareg
+      Received by 2:
+        vcov = "CR1S": betareg, betareg_extended
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `clm` models.
@@ -937,8 +937,8 @@
         `vcov = "CR2"` is not available for `betareg` models.
         i This estimator corrects each residual by its leverage, which is not defined for a model with several linear predictors.
         i This class supports: classical, CR0, CR1.
-      Received by 1:
-        vcov = "CR2": betareg
+      Received by 2:
+        vcov = "CR2": betareg, betareg_extended
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `brglmFit` models.
@@ -1311,8 +1311,8 @@
         `vcov = "CR3"` is not available for `betareg` models.
         i This estimator corrects each residual by its leverage, which is not defined for a model with several linear predictors.
         i This class supports: classical, CR0, CR1.
-      Received by 1:
-        vcov = "CR3": betareg
+      Received by 2:
+        vcov = "CR3": betareg, betareg_extended
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `brglmFit` models.
@@ -1681,8 +1681,8 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `betareg` models.
         i This class supports: classical, CR0, CR1. See ?table_regression_betareg.
-      Received by 1:
-        vcov = "HC0": betareg
+      Received by 2:
+        vcov = "HC0": betareg, betareg_extended
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `brglmFit` models.
@@ -2029,8 +2029,8 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `betareg` models.
         i This class supports: classical, CR0, CR1. See ?table_regression_betareg.
-      Received by 1:
-        vcov = "HC1": betareg
+      Received by 2:
+        vcov = "HC1": betareg, betareg_extended
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `brglmFit` models.
@@ -2413,8 +2413,8 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `betareg` models.
         i This class supports: classical, CR0, CR1. See ?table_regression_betareg.
-      Received by 1:
-        vcov = "HC2": betareg
+      Received by 2:
+        vcov = "HC2": betareg, betareg_extended
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `brglmFit` models.
@@ -2804,8 +2804,8 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `betareg` models.
         i This class supports: classical, CR0, CR1. See ?table_regression_betareg.
-      Received by 1:
-        vcov = "HC3": betareg
+      Received by 2:
+        vcov = "HC3": betareg, betareg_extended
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `brglmFit` models.
@@ -3195,8 +3195,8 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `betareg` models.
         i This class supports: classical, CR0, CR1. See ?table_regression_betareg.
-      Received by 1:
-        vcov = "HC4": betareg
+      Received by 2:
+        vcov = "HC4": betareg, betareg_extended
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `brglmFit` models.
@@ -3586,8 +3586,8 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `betareg` models.
         i This class supports: classical, CR0, CR1. See ?table_regression_betareg.
-      Received by 1:
-        vcov = "HC5": betareg
+      Received by 2:
+        vcov = "HC5": betareg, betareg_extended
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `brglmFit` models.
@@ -3977,8 +3977,8 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `betareg` models.
         i This class supports: classical, CR0, CR1. See ?table_regression_betareg.
-      Received by 1:
-        vcov = "bootstrap": betareg
+      Received by 2:
+        vcov = "bootstrap": betareg, betareg_extended
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `brglmFit` models.
@@ -4368,8 +4368,8 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `betareg` models.
         i This class supports: classical, CR0, CR1. See ?table_regression_betareg.
-      Received by 1:
-        vcov = "iid": betareg
+      Received by 2:
+        vcov = "iid": betareg, betareg_extended
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `brglmFit` models.
@@ -4764,8 +4764,8 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `betareg` models.
         i This class supports: classical, CR0, CR1. See ?table_regression_betareg.
-      Received by 1:
-        vcov = "jackknife": betareg
+      Received by 2:
+        vcov = "jackknife": betareg, betareg_extended
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `brglmFit` models.
@@ -5166,8 +5166,8 @@
         `vcov = "kenward-roger"` is not available for `betareg` models.
         i The Kenward-Roger method is available for the linear mixed models of `lme4::lmer()` and `lmerTest::lmer()`, fitted by REML.
         i This class supports: classical, CR0, CR1. See ?table_regression_betareg.
-      Received by 1:
-        vcov = "kenward-roger": betareg
+      Received by 2:
+        vcov = "kenward-roger": betareg, betareg_extended
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "kenward-roger"` is not available for `brglmFit` models.
@@ -5595,8 +5595,8 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `betareg` models.
         i This class supports: classical, CR0, CR1. See ?table_regression_betareg.
-      Received by 1:
-        vcov = "ker": betareg
+      Received by 2:
+        vcov = "ker": betareg, betareg_extended
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `brglmFit` models.
@@ -5991,8 +5991,8 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `betareg` models.
         i This class supports: classical, CR0, CR1. See ?table_regression_betareg.
-      Received by 1:
-        vcov = "nid": betareg
+      Received by 2:
+        vcov = "nid": betareg, betareg_extended
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `brglmFit` models.
@@ -6387,8 +6387,8 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `betareg` models.
         i This class supports: classical, CR0, CR1. See ?table_regression_betareg.
-      Received by 1:
-        vcov = "rank": betareg
+      Received by 2:
+        vcov = "rank": betareg, betareg_extended
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `brglmFit` models.
@@ -7061,8 +7061,8 @@
       error: spicy_invalid_input, spicy_error
         Unknown `vcov` type(s): "HC9".
         i Valid types for `betareg`: "classical", "CR0", "CR1".
-      Received by 1:
-        vcov = "HC9": betareg
+      Received by 2:
+        vcov = "HC9": betareg, betareg_extended
       ----
       error: spicy_invalid_input, spicy_error
         Unknown `vcov` type(s): "HC9".
@@ -7448,14 +7448,14 @@
       warning: spicy_ignored_arg, spicy_warning
         Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.
         i Set `vcov` to `"CR0"` or `"CR1"` to use the cluster vector for cluster-robust SE.
-      Received by 32:
-        cluster with vcov = "classical": bam, betareg, clm, clm_nominal,
-            clm_scale, gam, gam_logit, gam_nb, glmmTMB, glmmTMB_beta,
-            glmmTMB_disp, glmmTMB_hurdle, glmmTMB_nbinom1, glmmTMB_nbinom2,
-            glmmTMB_zi, hurdle, mblogit, mlogit, multinom, plm_iv, polr, survreg,
-            survreg_robust, survreg_strata, tobit, vglm, vglm_betabinomial,
-            vglm_multinomial, vglm_negbinomial, vglm_ordinal, vglm_tobit,
-            zeroinfl
+      Received by 33:
+        cluster with vcov = "classical": bam, betareg, betareg_extended, clm,
+            clm_nominal, clm_scale, gam, gam_logit, gam_nb, glmmTMB,
+            glmmTMB_beta, glmmTMB_disp, glmmTMB_hurdle, glmmTMB_nbinom1,
+            glmmTMB_nbinom2, glmmTMB_zi, hurdle, mblogit, mlogit, multinom,
+            plm_iv, polr, survreg, survreg_robust, survreg_strata, tobit, vglm,
+            vglm_betabinomial, vglm_multinomial, vglm_negbinomial, vglm_ordinal,
+            vglm_tobit, zeroinfl
       ----
       warning: spicy_ignored_arg, spicy_warning
         Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.
