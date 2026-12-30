@@ -245,8 +245,7 @@ effects.
     without an exogenous regressor, of a fixest GLM with fixed effects,
     and of `feols()` with fixed effects and `lean = TRUE`.
   * The default AME of a `glmer()` model fitted with `nAGQ = 0`, and of
-    a `glmmTMB()` model whose `map` holds a variance parameter, or with
-    a `mat()` or `propto()` covariance: ask for
+    a `glmmTMB()` model with a `mat()` covariance: ask for
     `ame_re = "conditional"` or `"zero"`.
   * The RMST and risk difference of a `tobit()` model and of a `coxph()`
     model with a `frailty()` term, and those of any model whose data
@@ -702,9 +701,11 @@ output may still change.
   are those of the fit, by profile penalized likelihood unless
   `pl = FALSE`, and the `"partial_chi2"` of a `logistf()` fit is the
   penalized likelihood-ratio test of each term. All three have an AME. A
-  `subset` in the call, which logistf ignores, raises a warning.
-  `flic()` with an offset and `logistf(flic = TRUE)` with weights are
-  refused, since logistf computes their intercept wrongly.
+  `subset` in the call, which logistf ignores, and an offset given to
+  `flac()`, which leaves it out of the fit, raise a warning. `flic()`
+  with an offset, `logistf(flic = TRUE)` with weights, and a `flic()` or
+  `flac()` model without an intercept are refused, since logistf
+  computes their intercept wrongly.
 
 * The title and note of a `glm()` fitted with
   `method = brglm2::brglmFit` name its bias reduction, and its
@@ -1352,6 +1353,10 @@ output may still change.
   * A model that has no AME leaves its AME cells empty with one warning
     per table, which gives the reason. A `coxph()` or `mlogit()` model
     left them empty without a message.
+  * A model without a predictor, such as `y ~ 1`, has no AME, and the
+    warning says so. It quoted an error of marginaleffects on an
+    argument the table does not have, and for an `lmer()` model spoke
+    of robust variances.
   * A date, a date-time, or a `difftime` predictor has its AME: per
     day, per second, and per unit of the `difftime`. The AME column
     was empty, and the row was missing under `vcov = "CR2"`.
@@ -1869,6 +1874,13 @@ output may still change.
 * Under `re_ci = "profile"`, the note no longer announces profile
   intervals for the random effects when none could be computed.
 
+* `re_ci = "profile"` leaves a `glmer()` model as it was. After the
+  table, `ranef()` and the predictions of the model on new data had
+  changed.
+
+* A Poisson `glmer()` model whose outcome is an expression, such as
+  `I(y + 1)`, is tabulated. The table stopped with an error.
+
 * A `polr()`, `clm()`, or `clmm()` model whose weights sum to its number
   of rows shows that number as its n. When the sum fell short by a
   rounding error, n was one less and a `cluster` vector of the right
@@ -1978,8 +1990,13 @@ output may still change.
 
 * A `glmmTMB()` model whose `map` holds a coefficient, or makes two of
   them equal:
+  * The standard errors are those of their coefficients whatever the
+    order of the labels of `map`. With `factor(c("c", "a", "b"))` they
+    were exchanged between the coefficients, as they are in `summary()`
+    of glmmTMB 1.1.15.2.
   * Its AME are computed, and `vcov` takes `"CR0"` and `"CR1"`. The AME
-    could be empty.
+    could be empty. An AME that depends on held coefficients alone has
+    no standard error.
   * A held coefficient counts as an offset in the R-squared. The
     conditional R-squared could read 1.
   * The null model of the test of the random effects keeps what `map`
@@ -1987,7 +2004,20 @@ output may still change.
 
 * The test of the random effects of a `glmmTMB()` model that holds one
   of their variances, by `map` or `equalto()`, is left out: the model
-  without random effects is not nested in it.
+  without random effects is not nested in it. So is the test of a
+  Gaussian model with `dispformula = ~0`, whose chi-squared was above
+  1e9.
+
+* A Gaussian `glmmTMB()` model whose dispersion formula holds an offset
+  has no residual SD, ICC, or R-squared. The table showed those of an
+  offset of 0, and stopped with an error under
+  `dispformula = ~ 0 + offset(z)`.
+
+* The standardized coefficients of a mixed model that holds values in
+  the units of its data, by `map`, `priors`, or `equalto()` in
+  `glmmTMB()` or by `sigma` in `lmeControl()`, are those of the model
+  fitted. The same values were held on the standardized data, which is
+  another model: with `sigma = 1`, a z of 22.8 read 5.4.
 
 * A dispersion or precision part that holds an offset alone, as
   `dispformula = ~ offset(z)` in `glmmTMB()` or `y ~ x | offset(z)` in
