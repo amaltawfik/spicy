@@ -245,12 +245,12 @@ test_that("an increase out of the classes of cut() has no AME, and says so", {
     is.na(got$estimate[match(c("x", "z"), got$term)]),
     c(TRUE, FALSE)
   )
-  # A 0/1 predictor goes from 0 to 1, within the classes.
+  # A 0/1 predictor goes from 0 to 1, within the classes, on their row.
   d$h <- rep(0:1, length.out = nrow(d))
   expect_no_warning(
     got <- tab(lm(y ~ cut(h, c(-1, 0, 1)) + z, data = d), ame_type = "unit")
   )
-  expect_setequal(got$term, c("h", "z"))
+  expect_setequal(got$term, c("cut(h, c(-1, 0, 1))(0,1]", "z"))
   expect_false(anyNA(got$estimate))
 })
 

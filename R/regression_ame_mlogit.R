@@ -476,9 +476,10 @@
     function(e) v %in% all.vars(e),
     NA
   )
-  held <- .mlogit_term_values(tt, data[m$here, , drop = FALSE])[reads]
-  factor_call <- vapply(names(held), .mlogit_is_factor_call, NA, v = v)
-  as_levels <- any(factor_call)
+  rows <- data[m$here, , drop = FALSE]
+  held <- .mlogit_term_values(tt, rows)[reads]
+  by_level <- vapply(names(held), .reads_classes, NA, v, rows, m$fit)
+  as_levels <- any(by_level)
   if ((is.numeric(x) || .ame_is_time(x)) && !as_levels) {
     move <- function(lo, hi, by, contrast) {
       list(list(lo = lo, hi = hi, by = by, contrast = contrast, name = v))
@@ -510,20 +511,24 @@
     }
     return(move(x, x + gap, 1, "dY/dX"))
   }
-  # The levels of the one term that reads the variable, when it holds them
-  # one for one (`factor(k)`, `relevel(g, "b")`), or else its own.
-  if (as_levels) {
-    held <- held[factor_call]
+  # The levels of the term that holds those of the variable one for one
+  # (`factor(k)`, `relevel(g, "b")`), or else its own.
+  one_for_one <- function(h) {
+    .spicy_is_categorical(h) && .one_to_one(as.character(h), as.character(x))
   }
-  col <- names(held)[[1L]]
-  held <- held[[1L]]
-  pairs <- if (sum(reads) == 1L || as_levels) unique(paste(held, x, sep = "\r"))
-  one_for_one <- .spicy_is_categorical(held) &&
-    length(pairs) == length(unique(x)) &&
-    length(pairs) == length(unique(held))
-  if (!one_for_one) {
-    held <- if (.spicy_is_categorical(x)) x else factor(x)
-    col <- v
+  held <- if (as_levels) {
+    held[by_level]
+  } else if (sum(reads) == 1L) {
+    held
+  }
+  held <- Filter(one_for_one, held)
+  col <- c(names(held), v)[[1L]]
+  held <- if (length(held) > 0L) {
+    held[[1L]]
+  } else if (.spicy_is_categorical(x)) {
+    x
+  } else {
+    factor(x)
   }
   col <- .reg_tick_as_terms(col, m$fit)
   lev <- intersect(.spicy_cat_levels(held), as.character(held))
@@ -572,15 +577,6 @@
     moved[!is.finite(moved)] <- NaN
     matrix(stats::plogis(moved - log(others[rows])))
   }
-}
-
-# Whether the column `col` of the model frame is a factor made of the number
-# `v`: `factor(k)`, `as.factor(k)`, `ordered(k)`.
-.mlogit_is_factor_call <- function(col, v) {
-  e <- tryCatch(str2lang(col), error = function(e) NULL)
-  is.call(e) &&
-    .call_name(e) %in% c("factor", "as.factor", "ordered", "as.ordered") &&
-    identical(e[[2L]], as.name(v))
 }
 
 # The name of the AME rows of the number `v`: the term of its coefficients

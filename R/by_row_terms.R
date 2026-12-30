@@ -10,6 +10,8 @@
 # .freeze_terms() writes the values of the fit in `predvars`, as R does for
 # poly(). The AME and the survival estimands both go through it: a term it
 # cannot hold (`rank(age)`, `ave(age, g)`) has no contrast of one more unit.
+# The levels of `factor(k, labels = )` are written too: predict() fails on
+# rows without all the values of `k`.
 
 # The functions whose terms are left alone: those a model reads by itself
 # (the design of rms, the strata, the frailties).
@@ -148,11 +150,13 @@
   if (is.atomic(x) && NROW(x) < nrow(data)) {
     return(x)
   }
-  e <- if (.call_name(e) == "cut") {
-    .freeze_cut(e, x, data, env)
-  } else {
+  e <- switch(
+    .call_name(e),
+    cut = .freeze_cut(e, x, data, env),
+    factor = ,
+    ordered = .freeze_labels(e, data, env),
     stats::makepredictcall(x, e)
-  }
+  )
   for (i in seq_along(e)[-1L]) {
     if (is.call(e[[i]])) {
       e[[i]] <- .freeze_call(e[[i]], data, env)
@@ -180,6 +184,33 @@
   # glmmTMB finds a term again by the start of its text, `cut(age`.
   names(full)[2L] <- ""
   full
+}
+
+# `factor(k, labels = )` with the levels of `k`. Without them its first label
+# is that of the smallest value of the rows it is evaluated on, and it fails
+# on rows that lack a value.
+.freeze_labels <- function(e, data, env) {
+  if (!.labels_by_rank(e)) {
+    return(e)
+  }
+  full <- bare <- match.call(base::factor, e)
+  bare$labels <- NULL
+  full$levels <- levels(eval(bare, data, env))
+  # glmmTMB finds a term again by the start of its text, `factor(k`.
+  names(full)[2L] <- ""
+  full
+}
+
+# Is there a `factor(k, labels = )` without its `levels` in `e`?
+.labels_by_rank <- function(e) {
+  if (!is.call(e)) {
+    return(FALSE)
+  }
+  if (.call_name(e) %in% c("factor", "ordered")) {
+    given <- names(match.call(base::factor, e))
+    return("labels" %in% given && !"levels" %in% given)
+  }
+  any(vapply(.call_args(e), .labels_by_rank, NA))
 }
 
 # The data the terms of `fit` may have been evaluated on, the likeliest
@@ -298,11 +329,12 @@
       next
     }
     d <- as.data.frame(d)
-    loose <- Filter(function(e) !.by_row(e, d, env), calls)
+    moving <- vapply(calls, function(e) !.by_row(e, d, env), NA)
+    out$found <- names(calls)[moving]
+    loose <- calls[moving | vapply(calls, .labels_by_rank, NA)]
     if (length(loose) == 0L) {
       return(out)
     }
-    out$found <- names(loose)
     frozen <- lapply(loose, .freeze_call, data = d, env = env)
     if (!.freeze_agrees(frozen, d, env, mf)) {
       next

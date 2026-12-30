@@ -1791,9 +1791,16 @@
   }
   data <- data_fn(fit)
   # Each factor with the reference of its coefficients as first level, which
-  # the replicates, refitted without the contrasts of the fit, keep.
-  for (own in .terms_on_own_levels(fit, data)) {
-    data[[own$variable]] <- own$values
+  # the replicates, refitted without the contrasts of the fit, keep. A term
+  # that names the levels of a number, `factor(k, 1:2, c("a", "b"))`, does not
+  # find it in them.
+  own <- .terms_on_own_levels(fit, data)
+  for (term in names(own)) {
+    moved <- replace(data, own[[term]]$variable, own[[term]]["values"])
+    now <- lapply(list(data, moved), .term_values, term = term, fit = fit)
+    if (identical(as.character(now[[1L]]), as.character(now[[2L]]))) {
+      data <- moved
+    }
   }
 
   # tau = "minmax": the smallest, across the levels of every factor

@@ -1636,6 +1636,11 @@ detect_factor_term_meta <- function(fit) {
       next
     }
     lv <- .level_values(x)
+    # The coefficients of a polynomial name no level.
+    if (is.ordered(x) && paste0(term, ".L") %in% cf) {
+      held[[term]] <- lv
+      next
+    }
     named <- lv[order(match(paste0(term, lv), cf), na.last = NA)]
     if (length(named) > 0L && length(lv) - length(named) < 2L) {
       ref <- setdiff(lv, named)
@@ -1703,15 +1708,35 @@ detect_factor_term_meta <- function(fit) {
 
 # The variable of the data `d` whose values a term keeps, whatever it does
 # to their order: `g` itself, `factor(g)`, `relevel(g, "b")`, `fct_rev(g)`.
-# NA for a term of several variables, or that recodes one (`cut()`,
-# `fct_collapse()`).
-.term_variable <- function(term, d, fit) {
+# `named`: or a number, or a labelled vector, whose values the term names one
+# for one, `haven::as_factor(q)`, `factor(k, labels = )`. NA for a term of
+# several variables, or that recodes one (`cut()`, `fct_collapse()`).
+.term_variable <- function(term, d, fit, named = FALSE) {
   v <- intersect(.ame_row_vars(term), names(d))
   if (length(v) != 1L) {
     return(intersect(term, names(d))[1L])
   }
   x <- .term_values(term, d, fit)
-  if (identical(as.character(x), as.character(d[[v]]))) v else NA_character_
+  own <- d[[v]]
+  same <- identical(as.character(x), as.character(own)) ||
+    named &&
+      .is_coded(own) &&
+      !is.logical(x) &&
+      .one_to_one(as.character(x), as.character(own))
+  if (same) v else NA_character_
+}
+
+# A number or a labelled vector: a term may name its values.
+.is_coded <- function(x) {
+  is.numeric(x) || is.character(x) && !is.null(attr(x, "labels", exact = TRUE))
+}
+
+# Has each value of `x`, the missing ones apart, a value of `y` of its own,
+# and the other way round?
+.one_to_one <- function(x, y) {
+  y <- y[!is.na(x)]
+  x <- x[!is.na(x)]
+  length(x) > 0L && identical(match(x, x), match(y, y))
 }
 
 # Are the values `x` on the levels `held`? A level more or less, not one that
@@ -1788,6 +1813,10 @@ detect_factor_term_meta <- function(fit) {
       return(rstanarm::posterior_epred(fit, newdata = d))
     }
     # nocov end (Stan fits are tested locally)
+    # predict() of a svyglm makes its terms again from the formula.
+    if (inherits(fit, "svyglm")) {
+      class(fit) <- setdiff(class(fit), c("svrepglm", "svyglm"))
+    }
     stats::predict(fit, newdata = d)
   }
   tryCatch(
@@ -1809,7 +1838,7 @@ detect_factor_term_meta <- function(fit) {
     cd <- codings[[term]]
     ref <- match(cd$reference, .level_names(lv))
     list(
-      variable = .term_variable(term, d, fit),
+      variable = .term_variable(term, d, fit, named = TRUE),
       levels = lv,
       reference = lv[c(stats::na.omit(ref), 1L)[1L]],
       matrix = cd$matrix
@@ -1856,21 +1885,42 @@ detect_factor_term_meta <- function(fit) {
     if (!first && !is.null(attr(d[[v]], "contrasts"))) {
       attr(x, "contrasts") <- .rows_of_levels(terms[[term]]$matrix, levels(x))
     }
-    # `fct_rev(g)` takes other levels from a variable put on its own, and
-    # `k:x` or `strata(k)` beside `factor(k)` reads it otherwise.
+    # `fct_rev(g)` takes other levels from a variable put on its own,
+    # `factor(k, 1:2, c("a", "b"))` other values, and `k:x` or `strata(k)`
+    # beside `factor(k)` reads it otherwise. The predictions tell, and alone
+    # do for `factor(k, labels = )`, which a fit may hold on the levels of its
+    # data (.freeze_labels()).
     moved <- d
     moved[[v]] <- x
     own <- list(variable = v, values = x, levels = lv)
+    again <- .term_values(term, moved, fit)
+    by_rank <- tryCatch(
+      .labels_by_rank(str2lang(term)),
+      error = function(e) FALSE
+    )
     if (
       (first &&
+        !by_rank &&
         .read_in_term_only(fit, v, term) &&
-        identical(levels(.term_values(term, moved, fit)), lv)) ||
+        identical(levels(again), lv) &&
+        identical(as.character(again), as.character(x))) ||
         .same_predictions(fit, d, .reading_own(fit, term, own, d, fit), moved)
     ) {
       out[[term]] <- own
     }
   }
   out
+}
+
+# The other terms of .term_references() that hold a number or a labelled
+# vector, `own` being those on levels of their own: its values are compared as
+# the data have them, and take their names from the term. A model that cannot
+# read them in place of the term is one case (lme4, glmmTMB, fixest, svyglm),
+# `factor(k, labels = )` beside `k:x` another.
+.terms_of_codes <- function(fit, d, own) {
+  terms <- .term_references(fit, d)
+  terms <- terms[setdiff(names(terms), names(own))]
+  Filter(function(x) .is_coded(d[[x$variable]]), terms)
 }
 
 # Do the formulas of `fit` read the variable `v` in the term `term` alone?

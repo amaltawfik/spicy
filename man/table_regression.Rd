@@ -1914,7 +1914,10 @@ formula through a step (\code{I(x <= c)}, \code{x > c}, \code{\link[=cut]{cut()}
 defined: under \code{"slope"} its AME cells stay empty, with a warning and a
 note. \code{"unit"} gives the effect of one more unit, which is defined unless
 it takes a row past the last break of \code{cut()}, and coding the predictor in
-classes before the fit is the other remedy.
+classes before the fit is the other remedy. A number that the formula reads
+as classes of its values (\code{factor(k)}, \code{haven::as_factor(q)},
+\code{interaction(a, b)}, or \code{cut(k, 3)} when each class holds one value) has
+the AME of each value against the reference, as a factor has.
 
 A slope is the change of the prediction over a small step around each
 observed value, 1e-4 times the range of the predictor. For a predictor the

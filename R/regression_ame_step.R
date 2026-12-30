@@ -56,28 +56,30 @@
     all(vapply(.call_args(e), .ame_regular_in, logical(1), v = v))
 }
 
+# The signs of a formula, between its terms.
+.FORMULA_SIGNS <- c("~", "+", "-", "*", "/", "^", ":", "%in%", "|", "||", "(")
+
 # The numbers among `vars` whose slope may need another step: neither a 0/1
-# variable nor one a term holds as classes, both compared by level. They are
-# read through another call than those above, or marginaleffects does not take
-# them for what they are (.ame_engine_01()), or `slope` rests on a step their
-# values make unsafe (.ame_unsafe_step()).
-# `strata()` has no coefficient, and compares no level: a number another term
-# reads is moved out of its stratum. `plain`: the columns of a matrix that
-# the formulas read as it stands (.ame_matrices()).
+# variable nor one that a term reads as classes, both compared by level. They
+# are read through another call than those above, or marginaleffects does not
+# take them for what they are (.ame_engine_01()), or `slope` rests on a step
+# their values make unsafe (.ame_unsafe_step()). `strata()` has no
+# coefficient, and compares no level: a number another term reads is moved out
+# of its stratum. `plain`: the columns of a matrix that the formulas read as
+# it stands (.ame_matrices()).
 .ame_step_vars <- function(fit, vars, data, slope = TRUE, plain = NULL) {
-  by_class <- c(
-    "factor as.factor ordered as.ordered as.character C cluster",
-    "interaction i mo"
-  )
-  by_class <- unlist(strsplit(by_class, " ", fixed = TRUE))
   classes <- function(e) {
-    if (!is.call(e) || .call_is(e, "strata")) {
+    if (!is.call(e)) {
       return(NULL)
     }
-    if (.call_name(e) %in% by_class) {
-      return(all.vars(e))
+    name <- .call_name(e)
+    if (name %in% .FORMULA_SIGNS) {
+      unlist(lapply(.call_args(e), classes))
+    } else if (name %in% c("factor", "as.factor")) {
+      if (is.name(e[[2L]])) as.character(e[[2L]])
+    } else if (name %in% c("i", "mo", "cluster")) {
+      all.vars(e)
     }
-    unlist(lapply(.call_args(e), classes))
   }
   numbers <- Filter(
     function(v) {
@@ -97,10 +99,14 @@
     },
     numbers
   )
-  if (length(numbers) > 0L) {
-    numbers <- setdiff(numbers, unlist(lapply(.ame_held(fit), classes)))
+  if (length(numbers) == 0L) {
+    return(numbers)
   }
-  numbers
+  # Those .ame_renamed() gives marginaleffects as factors, from 1.0.0 on.
+  given <- if (utils::packageVersion("marginaleffects") >= "1.0.0") {
+    names(.ame_by_class(data, fit, numbers))
+  }
+  setdiff(numbers, c(given, unlist(lapply(.ame_held(fit), classes))))
 }
 
 # The expressions the formulas of `fit` read their variables in, with the
@@ -454,17 +460,28 @@
     colnames(out) <- unique(g)
     out[seq_len(n), , drop = FALSE]
   }
+  .ame_at_moved(predicted, model, data, v)
+}
+
+# The predictions `predicted()` of `fit` on rows of `data`, the variable `v`
+# moved by `delta`.
+.ame_at_moved <- function(predicted, fit, data, v) {
   function(delta, rows) {
     nd <- data[rows, , drop = FALSE]
-    nd[[v]] <- nd[[v]] + delta
+    # The labels of a labelled number are read by `haven::as_factor()`.
+    moved <- as.numeric(nd[[v]]) + delta
+    attributes(moved) <- attributes(nd[[v]])
+    nd[[v]] <- moved
     tryCatch(predicted(nd), error = function(e) {
-      # A predict() method that stops on a missing term (rstanarm), or
-      # leaves its row out: the other rows are asked alone.
-      lost <- .ame_lost_rows(model, nd)
+      # A predict() method that stops on a missing term (rstanarm) or on a
+      # class the fit does not have, or leaves its row out: the other rows
+      # are asked alone. With none left, the data as they are give the
+      # columns.
+      lost <- .ame_lost_rows(fit, nd, data)
       if (!any(lost)) {
         stop(e)
       }
-      some <- predicted(if (all(lost)) data[rows, ] else nd[!lost, ])
+      some <- predicted(if (all(lost)) data else nd[!lost, , drop = FALSE])
       out <- matrix(NA_real_, length(rows), ncol(some))
       colnames(out) <- colnames(some)
       out[!lost, ] <- if (!all(lost)) some
@@ -474,14 +491,24 @@
 }
 
 # The rows of `nd` where a variable of the formulas of `fit`, evaluated as
-# they write it, is not a finite number. One that gives no number,
-# `s(log(x))`, is read in its arguments.
-.ame_lost_rows <- function(fit, nd) {
+# they write it, is not a finite number, or is a class that no row of `data`
+# has. One that gives neither, `s(log(x))`, is read in its arguments. All the
+# rows when it fails on them and not on `data`: `relevel(factor(k), "2")`
+# without a 2.
+.ame_lost_rows <- function(fit, nd, data) {
   lost <- logical(nrow(nd))
   read <- function(e, env) {
-    x <- tryCatch(suppressWarnings(eval(e, nd, env)), error = function(e) NULL)
-    if (is.numeric(x) && NROW(x) == nrow(nd)) {
+    value <- function(d) {
+      tryCatch(suppressWarnings(eval(e, d, env)), error = function(e) NULL)
+    }
+    x <- value(nd)
+    by_row <- NROW(x) == nrow(nd)
+    if (by_row && is.numeric(x)) {
       lost <<- lost | rowSums(!is.finite(as.matrix(x))) > 0
+    } else if (by_row && .spicy_is_categorical(x)) {
+      lost <<- lost | !as.character(x) %in% as.character(value(data))
+    } else if (is.null(x) && NROW(value(data)) == nrow(data)) {
+      lost[] <<- TRUE
     } else if (is.call(e)) {
       lapply(.call_args(e), read, env)
     }
