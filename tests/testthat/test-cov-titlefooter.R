@@ -944,6 +944,7 @@ test_that("ordinal_label maps 4/5/6 to words and falls back for >6", {
 test_that("reference categories footer builds the pair sentence", {
   coefs <- data.frame(
     term = c("cyl4", "cyl6", "gear3"),
+    estimate_type = "B",
     is_ref = c(TRUE, FALSE, TRUE),
     parent_var = c("cyl", "cyl", "gear"),
     label = c("4", "6", "3"),
@@ -973,6 +974,7 @@ test_that("reference categories footer NULL-guards empty / coef-less inputs", {
 
 test_that("reference categories footer skips frames with no reference rows", {
   coefs <- data.frame(
+    estimate_type = "B",
     is_ref = c(FALSE, FALSE),
     parent_var = c("a", "b"),
     label = c("1", "2"),
@@ -988,6 +990,7 @@ test_that("reference categories footer skips frames with no reference rows", {
 
 test_that("reference categories footer skips ref rows with NA term / level", {
   coefs <- data.frame(
+    estimate_type = "B",
     is_ref = TRUE,
     parent_var = NA_character_,
     label = NA_character_,

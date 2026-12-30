@@ -55,7 +55,9 @@
       en | Estimates | estimates
       en | Estimates, | estimates,
       en | Estimator: | estimator:
+      en | Exceedance | exceedance
       en | Exponential | exponential
+      en | Extended-support | extended-support
       en | Extreme | extreme
       en | F-test | F-test
       en | Family: | family:
@@ -274,6 +276,7 @@
       fr | Non | non
       fr | Note | note
       fr | PSIS-LOO | PSIS-LOO
+      fr | Paramètre | paramètre
       fr | Performance | performance
       fr | Plan | plan
       fr | Plusieurs | plusieurs
