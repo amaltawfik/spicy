@@ -425,6 +425,7 @@ as_regression_frame_validated <- function(
     validate_regression_frame(frame)
     return(.unestimated_coefs(frame))
   }
+  fit <- .name_fit_link(fit)
   .warn_factor_codes(fit)
   .warn_dot_takes(fit)
   # A fit that did not converge, by its own verdict

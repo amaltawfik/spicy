@@ -110,7 +110,7 @@
       call = call
     )
   }
-  family
+  .name_link(family)
 }
 
 

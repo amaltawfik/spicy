@@ -11,6 +11,31 @@
 
 # ---- Family / link introspection -----------------------------------------
 
+# The links a family writes as a power of the mean (`mu^0`, in
+# statmod::tweedie()) under their usual name. The name alone changes, in a
+# family and in a fit that holds one.
+.MU_LINKS <- c(
+  "mu^0" = "log",
+  "mu^1" = "identity",
+  "mu^-1" = "inverse",
+  "mu^0.5" = "sqrt",
+  "mu^-2" = "1/mu^2"
+)
+
+.name_link <- function(family) {
+  if (isTRUE(family$link %in% names(.MU_LINKS))) {
+    family$link <- .MU_LINKS[[family$link]]
+  }
+  family
+}
+
+.name_fit_link <- function(fit) {
+  if (is.list(fit) && inherits(fit[["family"]], "family")) {
+    fit$family <- .name_link(fit$family)
+  }
+  fit
+}
+
 # Return a small descriptor for a glm fit summarizing its family
 # and link, used by the rendering layer for title strings, the
 # exponentiate column-header rebrand, and the gaussian-glm caveat.
