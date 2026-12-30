@@ -173,7 +173,8 @@ probability and an effect of 0 for it. The standard errors come from the
 delta method on the covariance matrix of the coefficients. Under
 \code{ame_type = "sd"}, the standard deviation of a predictor that varies
 across the alternatives is taken over all the rows of the long data, and
-that of a predictor of the chooser over the choice situations.
+that of a predictor of the chooser over the choice situations. It is
+weighted too: a row counts with the weight of its choice situation.
 }
 
 \section{Standard errors, degrees of freedom and intervals}{

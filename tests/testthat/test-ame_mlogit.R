@@ -121,7 +121,9 @@ test_that("own effects and effects of the chooser meet the closed form", {
   # The effects of a variable of the chooser sum to zero.
   expect_equal(sum(.aml_of(a, "inc")$estimate), 0, tolerance = 1e-9)
   expect_equal(a$statistic, a$estimate / a$std.error, tolerance = 1e-10)
-  # The reference alternative takes no part in the choice of the effects.
+  # The reference alternative takes no part in the choice of the effects. The
+  # two optimizations end 5e-10 from each other and 1e-7 from the maximum (30
+  # times that is below the tolerance).
   long <- .aml_long(d)
   b <- .aml_rows(
     mlogit::mlogit(mode ~ price + catch | inc, long, reflevel = "pier")
@@ -200,7 +202,7 @@ test_that("a situation without an alternative counts for 0 in its effect", {
   gone <- mlogit::idx(long, 2) == "pier" & i %% 5L == 0L & !long$mode
   expect_gt(sum(gone), 100L)
   fit <- mlogit::mlogit(mode ~ price | inc, data = long[!gone, ])
-  P <- fit$probabilities[, .aml_alts]
+  P <- .aml_prob(fit)
   expect_identical(sum(P == 0), sum(gone))
   g <- stats::coef(fit)[["price"]]
   a <- .aml_rows(fit)
@@ -216,7 +218,7 @@ test_that("a situation without an alternative counts for 0 in its effect", {
   part <- long[!first, ]
   fw <- mlogit::mlogit(mode ~ price | inc, data = part, weights = wt)
   expect_equal(.fit_prior_weights(fw), d$wt)
-  P <- fw$probabilities[, .aml_alts]
+  P <- .aml_prob(fw)
   g <- stats::coef(fw)[["price"]]
   expect_equal(
     .aml_of(.aml_rows(fw), "price")$estimate,
@@ -235,7 +237,7 @@ test_that("a transformed attribute has its effect per unit of the variable", {
     mode ~ log(price) + catch:inc | log(inc),
     data = long
   )
-  P <- fit$probabilities
+  P <- .aml_prob(fit)
   by_alt <- function(v) matrix(long[[v]], ncol = 4L, byrow = TRUE)
   b <- stats::coef(fit)
   a <- .aml_rows(fit)
@@ -276,7 +278,7 @@ test_that("a categorical attribute moves in one alternative at a time", {
   long <- .aml_long()
   long$dear <- factor(ifelse(long$price > 60, "yes", "no"))
   fit <- mlogit::mlogit(mode ~ dear + catch, data = long)
-  eta <- unname(fit$linpred)
+  eta <- .aml_eta(fit)
   now <- matrix(long$dear == "yes", ncol = 4L, byrow = TRUE)
   b <- stats::coef(fit)[["dearyes"]]
   own <- vapply(
@@ -295,7 +297,7 @@ test_that("a categorical attribute moves in one alternative at a time", {
   expect_equal(.aml_of(a, "dearyes")$estimate, own, tolerance = 1e-6)
   # An attribute whose coefficient goes by alternative shares its rows.
   fit <- mlogit::mlogit(mode ~ price | inc | catch, data = long)
-  P <- fit$probabilities
+  P <- .aml_prob(fit)
   b <- stats::coef(fit)[paste0("catch:", .aml_alts)]
   a <- .aml_rows(fit)
   expect_equal(
@@ -409,22 +411,40 @@ test_that("`ame_type` moves the predictor by one unit or one SD", {
     se = FALSE,
     ame_type = "sd"
   )
-  # The SD of an attribute is that of all its rows.
-  long <- .aml_long()
+  # The SD of an attribute is that of all its rows, each with the weight of
+  # its situation (the weights brought to the number of rows).
+  d <- .aml_wide()
+  long <- .aml_long(d)
+  sd_of <- function(w) {
+    w <- w / mean(w)
+    m <- mean(w * long$price)
+    sqrt(sum(w * (long$price - m)^2) / (length(w) - 1))
+  }
+  by_sd <- function(fit, size, w) {
+    eta <- .aml_eta(fit)
+    P <- .aml_prob(fit)
+    step <- stats::coef(fit)[["price"]] * size
+    vapply(
+      1:4,
+      function(j) {
+        e <- eta
+        e[, j] <- e[, j] + step
+        change <- exp(e[, j]) / rowSums(exp(e)) - P[, j]
+        sum(w * change) / sum(w)
+      },
+      numeric(1)
+    )
+  }
   fit <- mlogit::mlogit(mode ~ price, data = long)
-  eta <- unname(fit$linpred)
-  step <- stats::coef(fit)[["price"]] * stats::sd(long$price)
-  own <- vapply(
-    1:4,
-    function(j) {
-      e <- eta
-      e[, j] <- e[, j] + step
-      mean(exp(e[, j]) / rowSums(exp(e)) - fit$probabilities[, j])
-    },
-    numeric(1)
-  )
   a <- .aml_rows(fit, ame_type = "sd")
+  own <- by_sd(fit, stats::sd(long$price), rep(1, nrow(d)))
   expect_equal(.aml_of(a, "price")$estimate, own, tolerance = 1e-6)
+  fit <- mlogit::mlogit(mode ~ price, data = long, weights = wt)
+  a <- .aml_rows(fit, ame_type = "sd")
+  own <- by_sd(fit, sd_of(long$wt), d$wt)
+  expect_equal(.aml_of(a, "price")$estimate, own, tolerance = 1e-6)
+  # The SD without the weights is another one.
+  expect_gt(abs(sd_of(long$wt) / stats::sd(long$price) - 1), 1e-3)
 })
 
 test_that("a constant of the chooser has its slope, and no effect of its SD", {
@@ -495,7 +515,7 @@ test_that("a column of one value takes part in the terms that hold it", {
   expect_no_warning(a <- .aml_rows(fit))
   expect_setequal(sub(":.*$", "", a$term), c("price", "top", "catch"))
   # d log(top - price) / d top, the same in every alternative but by price.
-  P <- fit$probabilities
+  P <- .aml_prob(fit)
   slope <- stats::coef(fit)[["log(top - price)"]] /
     matrix(long$top - long$price, ncol = 4L, byrow = TRUE)
   expect_equal(
@@ -541,7 +561,7 @@ test_that("the data are read as mlogit() reads them", {
   # A choice set reduced to some alternatives.
   three <- c("beach", "boat", "pier")
   fit <- mlogit::mlogit(mode ~ price | inc, long, alt.subset = three)
-  P <- fit$probabilities
+  P <- .aml_prob(fit)
   g <- stats::coef(fit)[["price"]]
   expect_equal(
     .aml_of(.aml_rows(fit), "price", three)$estimate,
@@ -746,7 +766,7 @@ test_that("a value without prediction beside it empties the cells", {
   )) {
     fit <- eval(bquote(mlogit::mlogit(.(f), data = long)))
     a <- others(fit, below)
-    P <- fit$probabilities
+    P <- .aml_prob(fit)
     expect_equal(
       .aml_of(a, "catch")$estimate,
       unname(stats::coef(fit)[["catch"]] * colMeans(P * (1 - P))),
