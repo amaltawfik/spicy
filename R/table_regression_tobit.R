@@ -83,10 +83,12 @@
 #' outcome its probability, `pnorm()` of the linear predictor. For a
 #' continuous outcome, the AME of a variable that enters linearly is its
 #' coefficient. The average is over the rows of the fit whose outcome
-#' regressors are known, as a row not selected may lack them. A variable in
-#' both equations has two AME. The effects on the outcome of the observed
-#' cases, which combine the two equations, are not shown, and the error
-#' terms have no AME.
+#' regressors are known, as a row not selected may lack them. A fit given
+#' `start` does not keep the outcome regressors of the rows not selected:
+#' they are read in the data as they stand when the table is built, so build
+#' it before you change them. A variable in both equations has two AME. The
+#' effects on the outcome of the observed cases, which combine the two
+#' equations, are not shown, and the error terms have no AME.
 #'
 #' **A selection model beside a model of another class.** It keeps its two
 #' groups, headed `<model>: Outcome` and `<model>: Selection`
@@ -102,6 +104,10 @@
 #' inverse Mills ratio \eqn{\lambda}{lambda} followed by
 #' \eqn{\sigma}{sigma} and \eqn{\rho}{rho} without standard errors for a
 #' two-step fit.
+#'
+#' **What a selection fit leaves out or holds.** `selection()`, `heckit()`
+#' and `treatReg()` do not apply an `offset()` of a formula, and a warning
+#' says so. A coefficient held by `fixed` has no standard error and no test.
 #'
 #' **Fit statistics.** See `r spicy:::.sec_link("Fit statistics")` below.
 #'
