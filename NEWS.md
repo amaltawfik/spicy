@@ -2079,6 +2079,18 @@ output may still change.
   its values keeps a row for each coefficient. The rows of sigma and rho
   were merged into one, or the call stopped on an R error.
 
+* A `selection()` model whose information matrix is singular has no
+  standard error, interval or p-value, and a warning says so. The table
+  printed `Inf` and a p-value of 1.000.
+
+* A coefficient that a `selection()` model holds with `fixed` has no
+  standard error or p-value. The table printed a standard error of 0.00
+  and p < .001.
+
+* A `selection()` model called with an `offset()` raises a warning:
+  sampleSelection fits it without the offset. The table gave no sign of
+  it.
+
 * The note of a weighted `mlogit()` model says that the weights are
   scaled to a mean of 1 and, when they vary, that the standard errors
   are approximate.
