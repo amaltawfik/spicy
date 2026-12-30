@@ -97,6 +97,13 @@ effects.
   corrected, the interval of a correlation stays within -1 and 1 for
   `lmer()` and `glmer()`, and the option `spicy.re_se_max_n` is gone.
 
+* The standard errors of `polr()`, `multinom()`, `zeroinfl()`,
+  `hurdle()`, `flexsurvreg()`, `selection()`, `svyolr()`, `glmmTMB()`,
+  and `glmer()` models no longer depend on the unit of a predictor.
+  With an income in the thousands or a calendar year they were wrong or
+  missing: half the right one for a `polr()`, under a third for a
+  `multinom()`. The p-values, intervals, and AME follow.
+
 ### Regression tables: fit statistics
 
 * The default R-squared follows the family: Tjur's then McFadden's for a
@@ -1607,6 +1614,10 @@ output may still change.
 
 * The table of an lme4 model no longer shows warnings that come from
   merDeriv when that package is loaded in the session.
+
+* An lme4 model fitted under `autoscale = TRUE` is read in the units of
+  its data. Its AME, and the coefficient of a model with one predictor,
+  were on the scale of the centered and scaled predictors.
 
 * A Poisson or negative-binomial mixed model with an offset:
   * The ICC and the Nakagawa R-squared no longer depend on the unit of
