@@ -331,7 +331,8 @@
 # cross_tab() re-sort the levels alphabetically, silently corrupting
 # every order-sensitive association measure (tau-b, tau-c, gamma,
 # Somers' d) and stripping haven value labels down to raw codes.
-# * factors (ordered or not) pass through verbatim;
+# * factors (ordered or not) pass through verbatim, a level NA under its
+#   name (`.name_na_level()`);
 # * labelled vectors use the same conversion as freq():
 #   "[code] label" levels, in the order of the `labels` attribute when
 #   every observed value carries a label, by ascending code otherwise
@@ -342,7 +343,7 @@
 #   `cross_tab()` order it.
 .tab_factor <- function(x) {
   if (is.factor(x)) {
-    return(x)
+    return(.name_na_level(x))
   }
   if (labelled::is.labelled(x)) {
     return(labelled::to_factor(x, levels = "prefixed", nolabel_to_na = FALSE))

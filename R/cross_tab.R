@@ -677,33 +677,6 @@ cross_tab <- function(
     if (isTRUE(user_na)) .user_na_to_na(v) else .user_na_zap(v)
   }
 
-  # Explicit NA levels (addNA(), factor(exclude = NULL),
-  # forcats::fct_na_value_to_level()) are declared categories: the
-  # analyst chose to tabulate missing as a level. Rename the NA level
-  # to the literal "NA" label (the display freq() uses for the same
-  # rows) so factor(levels = ...) and xtabs() keep those observations
-  # as a table category instead of silently dropping them. If a
-  # genuine "NA" string level already exists (pathological), pick the
-  # first free "NA_<i>" so no two levels collide.
-  promote_na_level <- function(v) {
-    if (!is.factor(v)) {
-      return(v)
-    }
-    lv <- levels(v)
-    if (!anyNA(lv)) {
-      return(v)
-    }
-    label <- "NA"
-    i <- 0L
-    while (label %in% lv) {
-      i <- i + 1L
-      label <- paste0("NA_", i)
-    }
-    lv[is.na(lv)] <- label
-    levels(v) <- lv
-    v
-  }
-
   x_all_raw <- rlang::eval_tidy(x_expr, data)
   y_all_raw <- rlang::eval_tidy(y_expr, data)
   # bit64::integer64 passes is.numeric() but its payload is raw int64
@@ -711,8 +684,8 @@ cross_tab <- function(
   # garbage. Reject loudly with the conversion named.
   .check_integer64(x_all_raw, "`x`")
   .check_integer64(y_all_raw, "`y`")
-  full_x_levels <- make_levels(promote_na_level(resolve_user_na(x_all_raw)))
-  full_y_levels <- make_levels(promote_na_level(resolve_user_na(y_all_raw)))
+  full_x_levels <- make_levels(.name_na_level(resolve_user_na(x_all_raw)))
+  full_y_levels <- make_levels(.name_na_level(resolve_user_na(y_all_raw)))
   # A level of `y` heads its column, and the empty string heads nothing:
   # the table printed "V1" over it and left its margin cell empty. Refused,
   # as the family refuses it in a `by`. A level of `x` is a row, shown as
@@ -771,8 +744,8 @@ cross_tab <- function(
     } else {
       logical(length(y_val_raw))
     }
-    x_val <- promote_na_level(resolve_user_na(x_val_raw))
-    y_val <- promote_na_level(resolve_user_na(y_val_raw))
+    x_val <- .name_na_level(resolve_user_na(x_val_raw))
+    y_val <- .name_na_level(resolve_user_na(y_val_raw))
     w_val <- df[[w_col]]
 
     df_sub <- data.frame(

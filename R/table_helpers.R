@@ -1616,6 +1616,21 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
   as.character(sort(vals, method = "radix"))
 }
 
+# A factor whose missing values are a level (`addNA()`, `factor(exclude =
+# NULL)`, `forcats::fct_na_value_to_level()`), with that level called "NA",
+# as freq() shows these rows: the analyst made them a category, and a level
+# NA is lost by `factor(levels = )` or a comparison. The first free "NA_<i>"
+# when another level is called "NA". Any other column as it is.
+.name_na_level <- function(x) {
+  lv <- levels(x)
+  if (!is.factor(x) || !anyNA(lv)) {
+    return(x)
+  }
+  free <- c("NA", paste0("NA_", seq_along(lv)))
+  levels(x)[is.na(lv)] <- setdiff(free, lv)[1L]
+  x
+}
+
 # The groups of a grouping column as the table shows them: a haven
 # labelled column with value labels -- an SPSS or Stata import -- names
 # and orders its groups as the rows of a labelled variable name and order
@@ -1627,6 +1642,7 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
 # first (`resolve_user_na()`), so a declared missing code is NA here, or
 # an ordinary value under `user_na = FALSE`.
 .group_display <- function(x) {
+  x <- .name_na_level(x)
   if (
     !labelled::is.labelled(x) ||
       length(attr(x, "labels", exact = TRUE)) == 0L
@@ -1826,7 +1842,8 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
   named = "A group is named in the header and in the note",
   call = rlang::caller_env()
 ) {
-  if (!any(.group_levels(x) == "")) {
+  # `%in%`: a level may be NA (`addNA()`).
+  if (!"" %in% .group_levels(x)) {
     return(invisible(NULL))
   }
   spicy_abort(
