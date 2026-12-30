@@ -155,16 +155,6 @@ get_predict.spicy_matrix_columns <- function(model, newdata, type, ...) {
   marginaleffects::get_predict(model, newdata = nd, ...)
 }
 
-# The predictions of `fit` on `data`, a row per row of `data` and category.
-.ame_predictions <- function(fit, data) {
-  on <- .ame_on_columns(fit, data)
-  marginaleffects::predictions(
-    on$model %||% fit,
-    newdata = on$data %||% data,
-    vcov = FALSE
-  )
-}
-
 # The predictors `vars` with the columns of the matrices of `held`
 # (.ame_matrices()) in place of the matrices.
 .ame_matrix_vars <- function(vars, held) {

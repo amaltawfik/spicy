@@ -175,7 +175,7 @@
 # not in the data: they stand around the formula, of another length. So are
 # the coding of `C(g, contr.sum)`, a function, and what a term held as a
 # column reads (.ame_held_in_data()), the fit of `resid(first)`. They are
-# named when the name of one holds ":", which .ame_renamed() takes out.
+# named when .ame_renamed() gives one of them another name.
 .ame_without_constants <- function(model, variables, data) {
   fit <- if (inherits(model, .AME_RE_CLASS)) model$fit else model
   vars <- variables %||% .ame_predictors(fit)
@@ -197,7 +197,7 @@
     Filter(is_constant, gone),
     intersect(gone, c(all.vars(held), coding))
   )
-  name <- length(gone) > 0L || any(grepl(":", vars, fixed = TRUE))
+  name <- length(gone) > 0L || any(.ame_misread(vars, vars))
   if (name) setdiff(vars, gone) else variables
 }
 
@@ -330,7 +330,7 @@
     unique(vars %||% .ame_predictors(fit))
   )
   if (length(time) > 0L) {
-    timed <- .ame_timed(model, data, time)
+    timed <- .ame_timed(model, data, time, args[names(args) == "type"])
     if (is.null(timed)) {
       stop(
         sprintf(
@@ -408,12 +408,13 @@
   # `reduced`: the slope is taken over a reduced step.
   run <- function(fun, more = list(), reduced = FALSE) {
     a <- c(args[setdiff(names(args), names(more))], more)
-    asked <- .ame_renamed(model, a, scale, by_level) %||%
+    asked <- .ame_renamed(model, a, names(data), scale, by_level) %||%
       list(model = model, args = a)
-    tab <- ask(fun, asked$model, asked$args)
+    ask_own <- function(...) .saying_own_names(ask(...), asked$own)
+    tab <- ask_own(fun, asked$model, asked$args)
     axes <- .ame_axes(tab, model, reduced)
     if (!is.null(axes)) {
-      tab <- .ame_on_axes(tab, asked$model, axes, ask, fun, asked$args)
+      tab <- .ame_on_axes(tab, asked$model, axes, ask_own, fun, asked$args)
     }
     if (!is.null(asked$own)) {
       tab$term <- .renamed(tab$term, asked$own)
@@ -662,13 +663,12 @@
 
 # marginaleffects fails on a date, a date-time or a difftime: the model on
 # their numbers, when it predicts as the fit does. NULL otherwise.
-.ame_timed <- function(model, data, time) {
+.ame_timed <- function(model, data, time, dots = list()) {
   # set_modeldata() came with marginaleffects 1.0.0.
   if (utils::packageVersion("marginaleffects") < "1.0.0") {
     return(NULL) # nocov
   }
-  # data.table warns about a matrix of the data, as in .spicy_avg_ame().
-  at <- function(m, d) suppressWarnings(.ame_predictions(m, d)$estimate)
+  at <- function(m, d) .ame_predicted(m, d, dots)
   nd <- replace(data, time, lapply(data[time], as.numeric))
   tryCatch(
     {
@@ -907,17 +907,50 @@ get_vcov.spicy_glmmTMB_free <- function(model, vcov = NULL, ...) {
   x
 }
 
+# The names marginaleffects keeps for the columns of its tables, and refuses
+# in the data, read by the model or not (its sanity_reserved(), 1.0.0).
+.AME_TABLE_COLUMNS <- c(
+  "group",
+  "term",
+  "contrast",
+  "by",
+  "estimate",
+  "std.error",
+  "statistic",
+  "conf.low",
+  "conf.high",
+  "p.value",
+  "p.value.nonsup",
+  "p.value.noninf"
+)
+
+# Which of the columns `names` of the data marginaleffects reads as something
+# else: those above, any `contrast...`, by whose values it splits the AME, and
+# one of the `predictors` whose name holds ":" (`Age: years`), which it takes
+# for an interaction and leaves out.
+.ame_misread <- function(names, predictors) {
+  names %in%
+    .AME_TABLE_COLUMNS |
+    grepl("^contrast", names) |
+    (names %in% predictors & grepl(":", names, fixed = TRUE))
+}
+
 # A call of marginaleffects on `model`, its arguments `args`, with other names
-# for the predictors whose name holds ":" (`Age: years`), which it takes for
-# an interaction and leaves out, and for the numbers `by_level`
-# (.ame_by_class()), given as factors. The fit reads the data as they are,
-# under their names, `own`, by the method below. NULL without such a
-# predictor.
-.ame_renamed <- function(model, args, scale = NULL, by_level = NULL) {
+# for the `columns` of the data it would misread, and for the numbers
+# `by_level` (.ame_by_class()), given as factors. The fit reads the data as
+# they are, under their names, `own`, by the method below. NULL without such a
+# column.
+.ame_renamed <- function(
+  model,
+  args,
+  columns,
+  scale = NULL,
+  by_level = NULL
+) {
   vars <- args$variables
-  own <- if (is.list(vars)) names(vars) else vars
-  own <- grep(":", own, fixed = TRUE, value = TRUE)
-  own <- unique(c(own, names(by_level)))
+  predictors <- if (is.list(vars)) names(vars) else vars
+  own <- columns[.ame_misread(columns, predictors)]
+  own <- unique(c(own, intersect(names(by_level), columns)))
   if (length(own) == 0L) {
     return(NULL)
   }
@@ -925,26 +958,30 @@ get_vcov.spicy_glmmTMB_free <- function(model, vcov = NULL, ...) {
   if (utils::packageVersion("marginaleffects") < "1.0.0") {
     stop(
       sprintf(
-        paste0(
-          "the AME of `%s`, whose name holds \":\", needs marginaleffects ",
-          "1.0.0 or later."
-        ),
+        "the AME beside a column named `%s` need marginaleffects 1.0.0 or later.",
         own[1L]
       ),
       call. = FALSE
     )
   }
   # nocov end
-  data <- marginaleffects::get_modeldata(model)
-  new <- make.unique(c(names(data), gsub(":", ".", own, fixed = TRUE)))
-  new <- utils::tail(new, length(own))
+  new <- paste0(".spicy_name", seq_along(own))
   to <- stats::setNames(new, own)
-  values <- lapply(by_level, function(x) {
+  data <- marginaleffects::get_modeldata(model)
+  # A number the model reads as classes too, `term + factor(term):x`, was
+  # compared by value because `factor()` holds its name.
+  fit <- if (inherits(model, .AME_RE_CLASS)) model$fit else model
+  classes <- Filter(
+    function(v) is.numeric(data[[v]]),
+    intersect(own, c(names(by_level), .ame_by_level(fit)))
+  )
+  values <- lapply(stats::setNames(nm = classes), function(v) {
+    x <- by_level[[v]] %||% sort(unique(data[[v]]))
     # 0.3 and 0.1 * 3 are one level, as for factor().
     x[!duplicated(.level_names(x))]
   })
   rename <- function(d) {
-    for (v in Filter(function(v) is.numeric(d[[v]]), names(values))) {
+    for (v in Filter(function(v) is.numeric(d[[v]]), classes)) {
       # A missing value may be a level, that of `addNA(k)`.
       d[[v]] <- factor(.level_names(d[[v]]), .level_names(values[[v]]))
     }
@@ -953,7 +990,7 @@ get_vcov.spicy_glmmTMB_free <- function(model, vcov = NULL, ...) {
   }
   if (is.list(vars)) {
     names(args$variables) <- .renamed(names(vars), to)
-  } else {
+  } else if (!is.null(vars)) {
     args$variables <- .renamed(vars, to)
   }
   if (is.data.frame(args$newdata)) {
@@ -974,14 +1011,45 @@ get_vcov.spicy_glmmTMB_free <- function(model, vcov = NULL, ...) {
 #' @exportS3Method marginaleffects::get_predict
 #' @noRd
 get_predict.spicy_renamed <- function(model, newdata, ...) {
-  names(newdata) <- .renamed(names(newdata), attr(model, "spicy_names"))
+  own <- attr(model, "spicy_names")
+  # marginaleffects puts its own `term` and `contrast` beside the data.
+  newdata <- as.data.frame(newdata)
+  newdata[intersect(names(newdata), own)] <- NULL
+  names(newdata) <- .renamed(names(newdata), own)
   values <- attr(model, "spicy_values")
   for (v in names(values)) {
     newdata[[v]] <- values[[v]][
       match(newdata[[v]], .level_names(values[[v]]))
     ]
   }
-  NextMethod(newdata = newdata)
+  class(model) <- setdiff(class(model), "spicy_renamed")
+  marginaleffects::get_predict(model, newdata = newdata, ...)
+}
+
+# `expr`, a call of marginaleffects, whose warnings and errors name the
+# columns of the data by their own names, `own` (.ame_renamed()).
+.saying_own_names <- function(expr, own) {
+  said <- function(cnd) {
+    text <- conditionMessage(cnd)
+    for (new in rev(names(own))) {
+      text <- gsub(new, own[[new]], text, fixed = TRUE)
+    }
+    if (text != conditionMessage(cnd)) text
+  }
+  withCallingHandlers(
+    expr,
+    warning = function(w) {
+      text <- said(w)
+      if (!is.null(text)) {
+        warning(text, call. = FALSE)
+        invokeRestart("muffleWarning")
+      }
+    },
+    error = function(e) {
+      text <- said(e)
+      if (!is.null(text)) stop(text, call. = FALSE)
+    }
+  )
 }
 
 # An S4 fit (lme4) in a list, which takes the class above: marginaleffects
@@ -2714,8 +2782,8 @@ extract_ame_glm <- function(
     all(vapply(.call_args(e), .ame_step_in, logical(1), v = v))
 }
 
-# Whether the prediction of `fit` (marginaleffects' predictions(), on the
-# scale avg_slopes() differentiates) jumps as `v` runs over its observed
+# Whether the prediction of `fit` (.ame_predicted(), on the scale
+# avg_slopes() differentiates) jumps as `v` runs over its observed
 # range, the other variables at the values of five rows of `data`
 # (regularly spaced, no draw). The prediction is taken at the observed
 # values of `v` (at most 100, by quantiles); then each interval between
@@ -2726,7 +2794,6 @@ extract_ame_glm <- function(
 # it); across a jump it stays. A jump is a last change above 1e-6 of the
 # total variation of the prediction over the grid (and above 1e-9 of the
 # prediction, the rounding) that is more than half of the change before.
-# predictions() costs about 0.1 to 0.3 s a call whatever the rows: 7 calls.
 .ame_prediction_jumps <- function(fit, data, v) {
   x <- data[[v]]
   xs <- sort(unique(x[is.finite(x)]))
@@ -2741,14 +2808,8 @@ extract_ame_glm <- function(
   pred <- function(X) {
     nd <- data[rep(rows, times = ncol(X)), , drop = FALSE]
     nd[[v]] <- as.vector(X)
-    p <- .ame_predictions(fit, nd)
-    g <- if ("group" %in% names(p)) as.character(p$group) else ""
-    do.call(
-      rbind,
-      lapply(unique(g), function(lv) {
-        matrix(p$estimate[g == lv][order(p$rowid[g == lv])], nrow = nr)
-      })
-    )
+    p <- .ame_predicted(fit, nd)
+    do.call(rbind, lapply(seq_len(ncol(p)), function(j) matrix(p[, j], nr)))
   }
   k <- length(xs) - 1L
   P <- pred(matrix(xs, nr, k + 1L, byrow = TRUE))

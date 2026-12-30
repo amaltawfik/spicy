@@ -532,12 +532,7 @@
   }
   if (length(terms) == 0L && length(moving) > 0L && is.data.frame(data)) {
     data <- as.data.frame(data)
-    at <- function(rows) {
-      d <- data[rows, , drop = FALSE]
-      p <- .ame_predictions(fit, d)
-      g <- as.character(p[["group"]] %||% rep("", nrow(p)))
-      matrix(p$estimate[order(g, p$rowid)], nrow = length(rows))
-    }
+    at <- function(rows) .ame_predicted(fit, data[rows, , drop = FALSE])
     held <- intersect(all.vars(str2lang(moving[1L])), names(data))
     n <- nrow(data)
     by <- if (length(held) > 0L) as.matrix(data[[held[1L]]])[, 1L] else seq(n)

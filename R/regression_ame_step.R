@@ -68,19 +68,6 @@
 # of its stratum. `plain`: the columns of a matrix that the formulas read as
 # it stands (.ame_matrices()).
 .ame_step_vars <- function(fit, vars, data, slope = TRUE, plain = NULL) {
-  classes <- function(e) {
-    if (!is.call(e)) {
-      return(NULL)
-    }
-    name <- .call_name(e)
-    if (name %in% .FORMULA_SIGNS) {
-      unlist(lapply(.call_args(e), classes))
-    } else if (name %in% c("factor", "as.factor")) {
-      if (is.name(e[[2L]])) as.character(e[[2L]])
-    } else if (name %in% c("i", "mo", "cluster")) {
-      all.vars(e)
-    }
-  }
   numbers <- Filter(
     function(v) {
       x <- data[[v]]
@@ -106,7 +93,26 @@
   given <- if (utils::packageVersion("marginaleffects") >= "1.0.0") {
     names(.ame_by_class(data, fit, numbers))
   }
-  setdiff(numbers, c(given, unlist(lapply(.ame_held(fit), classes))))
+  setdiff(numbers, c(given, .ame_by_level(fit)))
+}
+
+# The variables that marginaleffects compares by level, a number included: it
+# finds their name in a term that makes classes of them.
+.ame_by_level <- function(fit) {
+  classes <- function(e) {
+    if (!is.call(e)) {
+      return(NULL)
+    }
+    name <- .call_name(e)
+    if (name %in% .FORMULA_SIGNS) {
+      unlist(lapply(.call_args(e), classes))
+    } else if (name %in% c("factor", "as.factor")) {
+      if (is.name(e[[2L]])) as.character(e[[2L]])
+    } else if (name %in% c("i", "mo", "cluster")) {
+      all.vars(e)
+    }
+  }
+  unlist(lapply(.ame_held(fit), classes))
 }
 
 # The expressions the formulas of `fit` read their variables in, with the
@@ -420,47 +426,52 @@
   max(0, ceiling(log10(e / (1e-4 * .AME_FAR * width))))
 }
 
-# `at()` of .ame_step_for() for a fit marginaleffects predicts: the
-# predictions of `model` with the arguments of its AME (`dots`), on the scale
-# of an AME (the default one of get_predict()), `v` moved in `data`. A
-# Bayesian fit gives the mean of its draws, whose slope is the mean slope of
-# the draws.
+# `at()` of .ame_step_for() for a fit marginaleffects predicts: `v` moved in
+# `data`, with the arguments of its AME (`dots`).
 .ame_moved_predictions <- function(model, data, v, dots = list()) {
+  predicted <- function(nd) .ame_predicted(model, nd, dots)
+  .ame_at_moved(predicted, model, as.data.frame(data), v)
+}
+
+# The predictions of `model` on the rows of `data`, as they are given, a
+# column for each outcome category: on the scale of an AME, the default one
+# of get_predict(), with the arguments `dots`. A Bayesian fit gives the mean
+# of its draws, whose slope is the mean slope of the draws. predictions()
+# would refuse a column of the data named `group`, and leave out the rows
+# where one named `rowid` is not positive.
+.ame_predicted <- function(model, data, dots = list()) {
   data <- as.data.frame(data)
-  if (!"rowid" %in% names(data)) {
+  rows <- seq_len(nrow(data))
+  if (length(rows) == 1L) {
+    # Some predict() methods drop a dimension on one row.
+    data <- data[c(1L, 1L), , drop = FALSE]
+  }
+  # A column so named is not the number of the row.
+  numbered <- !"rowid" %in% names(data)
+  if (numbered) {
     data$rowid <- seq_len(nrow(data))
   }
-  predicted <- function(nd) {
-    # Some predict() methods drop a dimension on one row.
-    one <- nrow(nd) == 1L
-    n <- nrow(nd)
-    if (one) {
-      nd <- nd[c(1L, 1L), , drop = FALSE]
+  p <- suppressWarnings(suppressMessages(do.call(
+    marginaleffects::get_predict,
+    c(list(quote(model), newdata = quote(data)), dots)
+  )))
+  draws <- attr(p, "posterior_draws")
+  est <- if (is.null(draws)) p$estimate else rowMeans(draws)
+  g <- as.character(p$group %||% rep("", length(est)))
+  by_group <- lapply(stats::setNames(nm = unique(g)), function(lv) {
+    i <- which(g == lv)
+    if (numbered && !is.null(p$rowid)) {
+      i <- i[order(p$rowid[i])]
     }
-    p <- suppressWarnings(suppressMessages(do.call(
-      marginaleffects::get_predict,
-      c(list(quote(model), newdata = quote(nd)), dots)
-    )))
-    draws <- attr(p, "posterior_draws")
-    est <- if (is.null(draws)) p$estimate else rowMeans(draws)
-    g <- as.character(p$group %||% rep("", length(est)))
-    # By category, as the rows were given.
-    by_group <- lapply(stats::setNames(nm = unique(g)), function(lv) {
-      i <- which(g == lv)
-      if (!is.null(p$rowid)) {
-        i <- i[order(match(p$rowid[i], nd$rowid))]
-      }
-      est[i]
-    })
-    if (any(lengths(by_group) != nrow(nd))) {
-      stop("a prediction by row is expected.")
-    }
-    out <- do.call(cbind, by_group)
-    # cbind() leaves out the name of a sole category, "".
-    colnames(out) <- unique(g)
-    out[seq_len(n), , drop = FALSE]
+    est[i]
+  })
+  if (any(lengths(by_group) != nrow(data))) {
+    stop("a prediction by row is expected.")
   }
-  .ame_at_moved(predicted, model, data, v)
+  out <- do.call(cbind, by_group)
+  # cbind() leaves out the name of a sole category, "".
+  colnames(out) <- unique(g)
+  out[rows, , drop = FALSE]
 }
 
 # The predictions `predicted()` of `fit` on rows of `data`, the variable `v`
