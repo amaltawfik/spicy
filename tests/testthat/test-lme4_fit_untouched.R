@@ -36,7 +36,15 @@ test_that("a table leaves an lme4 fit as it was", {
     before <- state(fit)
     # The default AME of a fit with `nAGQ = 0` is refused.
     for (args in if (nm == "quick") calls[-2L] else calls) {
-      tab <- suppressMessages(do.call(table_regression, c(list(fit), args)))
+      run <- function() {
+        suppressMessages(do.call(table_regression, c(list(fit), args)))
+      }
+      # lme4 2.1.0 does not profile a fit with `nAGQ = 0`: the table says so.
+      if (nm == "quick" && identical(args[["re_ci"]], "profile")) {
+        expect_warning(tab <- run(), class = "spicy_caveat")
+      } else {
+        tab <- run()
+      }
       expect_equal(state(fit), before, tolerance = 1e-10, info = nm)
     }
     expect_match(tab$Variable, "\u03C3 g", all = FALSE, info = nm)
