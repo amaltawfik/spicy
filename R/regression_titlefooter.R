@@ -2769,22 +2769,18 @@ build_abbreviations_footer_block_from_frames <- function(
   }
   # A per-category AME (ordinal, multinomial) is an effect on the
   # probability of one response category: its definition names that scale
-  # and nothing more. The interpretation guidance -- the sum-to-zero
-  # property, the percentage-points reading -- lives in the "Ordinal
-  # regression tables" article. The two equations of a selection model
-  # share the column that carries the response category, and their AME is
-  # on no category.
-  per_category <- any(vapply(
-    frames,
-    function(f) {
-      ol <- f$coefs$outcome_level
-      !is.null(ol) &&
-        !identical(f$info$class, "selection") &&
-        any(!is.na(ol) & f$coefs$estimate_type == "ame")
-    },
-    logical(1)
-  ))
-  ame <- if (per_category) {
+  # and nothing more, when every AME of the table is one. The interpretation
+  # guidance -- the sum-to-zero property, the percentage-points reading --
+  # lives in the "Ordinal regression tables" article. The two equations of a
+  # selection model share the column that carries the response category, and
+  # their AME is on no category.
+  per_category <- unlist(lapply(frames, function(f) {
+    ame <- f$coefs[f$coefs$estimate_type == "ame", ]
+    if (nrow(ame) > 0L) {
+      !identical(f$info$class, "selection") && any(!is.na(ame$outcome_level))
+    }
+  }))
+  ame <- if (length(per_category) > 0L && all(per_category)) {
     .abbr("ame", term = spicy_str("abbrev_ame_category"))
   } else {
     "ame"

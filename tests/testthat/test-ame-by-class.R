@@ -512,6 +512,31 @@ test_that("ordinal AME matrix: per-term category effects sum to zero, footer sta
   )
 })
 
+test_that("the abbreviation says a category only when every AME is on one", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("nnet")
+  d <- make_d()
+  note <- function(models) {
+    tab <- table_regression(models, show_columns = c("b", "ame"))
+    gsub("\\s+", " ", paste(attr(tab, "note"), collapse = " "))
+  }
+  polr <- MASS::polr(yc ~ x1 + f, data = d, Hess = TRUE)
+  multinom <- nnet::multinom(yc ~ x1, data = d, trace = FALSE)
+  linear <- stats::lm(y ~ x1 + f, data = d)
+  category <- "average marginal effect on a response-category probability"
+  expect_match(note(list(polr, multinom)), category, fixed = TRUE)
+  for (models in list(list(polr, linear), list(linear, multinom))) {
+    text <- note(models)
+    expect_match(text, "AME = average marginal effect;", fixed = TRUE)
+    expect_no_match(text, category, fixed = TRUE)
+  }
+  # A model without an AME has no say.
+  empty <- stats::lm(y ~ 1, data = d)
+  expect_match(note(list(polr, empty)), category, fixed = TRUE)
+})
+
 
 # Delta review D5: character predictors group like factors in the AME view
 
