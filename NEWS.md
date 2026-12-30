@@ -81,6 +81,12 @@ effects.
   conditional on the estimated random effects: the new
   `ame_re = "conditional"` gives that AME.
 
+* The AME of a `survreg()` model is computed on the predicted median
+  survival time. It was computed on `predict(type = "response")`, which
+  is another quantity in a Weibull, exponential, or Rayleigh model. The
+  AME of a Weibull or exponential `tobit()` model is that of the median
+  of its latent outcome.
+
 * The confidence intervals of a sample-selection model use t on the
   residual degrees of freedom, as its p-values did, not z.
 
@@ -239,8 +245,9 @@ effects.
     without an exogenous regressor, of a fixest GLM with fixed effects,
     and of `feols()` with fixed effects and `lean = TRUE`.
   * The default AME of a `glmer()` model fitted with `nAGQ = 0`, and of
-    a `glmmTMB()` model with mapped parameters or a `mat()` or
-    `propto()` covariance: ask for `ame_re = "conditional"` or `"zero"`.
+    a `glmmTMB()` model whose `map` holds a variance parameter, or with
+    a `mat()` or `propto()` covariance: ask for
+    `ame_re = "conditional"` or `"zero"`.
   * The RMST and risk difference of a `tobit()` model and of a `coxph()`
     model with a `frailty()` term, and those of any model whose data
     were reordered or changed since the fit: a `coxph()` gave them from
@@ -265,6 +272,8 @@ effects.
     which ignores its weights. A weighted `rlm()` model whose
     `wt.method` is abbreviated or passed by a variable: write it in
     full in the call.
+  * A `heckit()` model fitted with instruments (`inst`): its standard
+    errors leave out the instruments and are too small.
   * A token that no model can fill: `show_fit_stats = "icc"` without a
     mixed model, `"r2_change"` without `nested = TRUE`, a
     pseudo-R-squared for a survey-design model, `show_columns = "n"`,
@@ -327,6 +336,16 @@ effects.
   `inline(x, "poly(hp, 2)", "1")`. `tidy()` names that AME after the
   variable, `hp`, and `keep` and `drop` find it under that name or the
   name of the term. The AME of `bs(hp)` was named `bs(hp)`.
+
+* Under `contr.sum()`, the rows of a factor are named after its levels,
+  and the coefficient and the AME of a level share a row. The
+  coefficients sat on rows named `1` and `2`. The note says that each
+  coefficient compares its level with the mean of the levels, and names
+  the level that has none.
+
+* Under Helmert, polynomial, or other contrasts, the AME of a factor
+  come after its coefficients, with their reference row. That row was
+  missing, or came before the trends of an ordered factor.
 
 * An interaction row is named from its parts, joined by "×":
   "hp × manual", or "Horsepower × manual" under `labels = TRUE`, where
@@ -424,14 +443,23 @@ effects.
 * The note of `standardized = "basic"` no longer names SPSS and Stata,
   nor that of `vcov = "CR1S"` Stata.
 
+* The title of an `nls()` model reads "Nonlinear least squares
+  regression", where it read "Non-linear least squares regression".
+
+* The coefficients that an `mlogit()` model shares among its
+  alternatives are headed "All alternatives", in the table and in
+  `tidy()`, where they read "Alternative-invariant".
+
 * In French, the titles and the note of `table_regression_uv()` say
   "univariée" and "univarié", where they said "univariable".
 
 * The note names the weights and the offset of a model as its call wrote
-  them ("Weights: w. Offset: log(t)."). It says what the intercept
-  estimates under `exponentiate = TRUE` (the baseline odds, risk, rate,
-  or mean), and what the AME of a mixed model does with its random
-  effects.
+  them ("Weights: w. Offset: log(t)."), and the part of the model an
+  offset enters when it is another one than the mean: the
+  zero-inflation, dispersion, or precision part, or the scale of a
+  `clm()` model. It says what the intercept estimates under
+  `exponentiate = TRUE` (the baseline odds, risk, rate, or mean), and
+  what the AME of a mixed model does with its random effects.
 
 * The note names the distribution behind the columns shown: "P-values
   and CIs: t distribution with Satterthwaite df." The `note_pvalues_*`
@@ -635,6 +663,16 @@ output may still change.
   continuous predictor (`"slope"`, default), or the average change in
   the prediction for one more unit (`"unit"`) or SD (`"sd"`).
 
+* Three more classes of models have an AME:
+  * `nls()`: that of the variables its formula reads, averaged over the
+    rows of the fit. It needs marginaleffects 1.0.0 or later.
+  * `mlogit()`: one per alternative, on the probability of choosing it.
+    For a variable that takes a value for each alternative, it is the
+    effect of that value on the probability of its own alternative.
+  * `selection()` and `heckit()`: in the selection equation, on the
+    probability of being observed. In the outcome equation, on the
+    expected outcome of the whole population, observed or not.
+
 * `table_regression()` gains `ame_re`, what the AME of a mixed model
   does with its random effects: averaged over their distribution
   (`"marginal"`), held at their estimates (`"conditional"`), or set to
@@ -663,11 +701,10 @@ output may still change.
   `logistf::logistf()`, `flic()`, or `flac()`. P-values and intervals
   are those of the fit, by profile penalized likelihood unless
   `pl = FALSE`, and the `"partial_chi2"` of a `logistf()` fit is the
-  penalized likelihood-ratio test of each term. `logistf()` and `flac()`
-  fits have an AME. A `subset` in the call, which logistf ignores,
-  raises a warning. `flic()` with an offset and `logistf(flic = TRUE)`
-  with weights are refused, since logistf computes their intercept
-  wrongly.
+  penalized likelihood-ratio test of each term. All three have an AME. A
+  `subset` in the call, which logistf ignores, raises a warning.
+  `flic()` with an offset and `logistf(flic = TRUE)` with weights are
+  refused, since logistf computes their intercept wrongly.
 
 * The title and note of a `glm()` fitted with
   `method = brglm2::brglmFit` name its bias reduction, and its
@@ -793,6 +830,11 @@ output may still change.
   terms, with `"symmetric"` or `"equidistant"` thresholds, or with the
   log-log link takes `"HC0"` and `"CR1"`, as does a log-log `polr()`
   model. The refusal of `"HC1"` to `"HC5"` gives the reason.
+
+* `vcov` accepts `"CR0"`, the cluster-robust variance without the
+  small-sample factor of `"CR1"`, for `polr()`, `clm()`, `multinom()`,
+  `mblogit()`, `mlogit()`, `survreg()`, `tobit()`, `gam()`, `bam()`,
+  `betareg()`, `zeroinfl()`, and `hurdle()` models.
 
 * A `gam()` or `bam()` model shows its smooth terms in a
   "Smooth terms (edf)" block, a `betareg()` model its precision submodel
@@ -1108,6 +1150,11 @@ output may still change.
   `glmmTMB()` model is computed, where its row was dropped with a
   warning.
 
+* A `glmmTMB()`, `lme()`, or `clmm()` model whose random term has many
+  effects, as `ar1(time + 0 | id)` over 20 times, is no longer called a
+  singular fit when its variances are not near 0. The table gave the
+  warning and left out the standard errors of its variances.
+
 * `mclogit::mclogit()` models, and `mblogit()` models with random
   effects, are refused by name, where they stopped on an R error.
 
@@ -1172,6 +1219,18 @@ output may still change.
   without the offset.
 
 * Average marginal effects:
+  * The AME of a predictor transformed in the formula, as `log(x)`,
+    `sqrt(x)`, or `I(1 / x)`, is averaged over every observation of the
+    model. The observations next to the edge of the domain were left out
+    without a warning, and the AME of `log(x)` was wrong when the values
+    of `x` span several orders of magnitude.
+  * When the average slope of such a predictor does not exist, as for
+    `sqrt(x)` with zeros among the values of `x`, its AME cells are
+    empty, with a warning and a note. The table showed an average over
+    the other observations.
+  * A number that enters through `factor(k)` and through another term,
+    as in `y ~ factor(k) + k:x`: the AME sit on the rows of its levels.
+    They had two rows of their own, both named `k`.
   * The AME cells stay empty, with a warning, when the data changed
     after the fit (rows dropped, values recoded). The AME were averaged
     over the new data.
@@ -1185,6 +1244,10 @@ output may still change.
     the term, against its reference. They sat on rows of their own,
     against the first level of the data, and those of
     `relevel(factor(g), "b")` took the wrong reference.
+  * A factor whose coding has another reference than its first level
+    (`contr.SAS()`, `contr.treatment(base = 2)`): the AME are against
+    the reference of the coefficients. They were against the first
+    level.
   * A `gls()` or `lme()` model fitted without `data` gets its AME. The
     cells were empty.
   * A fixest model fitted with `lean = TRUE` on data named like a
@@ -1251,8 +1314,8 @@ output may still change.
     `glm()`, `betareg()`, `zeroinfl()`, `hurdle()`, `glmrob()`,
     `geeglm()`, and `svyglm()` models.
   * A `gam()` or `bam()` model with an `offset` argument and a link
-    other than the identity: the AME count the offset. They left it
-    out and were wrong.
+    other than the identity, or a `survreg()` model with an offset: the
+    AME count the offset. They left it out and were wrong.
   * An `rms::Glm()` model with an `offset` argument has no AME, with a
     warning: `Glm()` leaves that argument out of its fit.
   * A `multinom()` model with an offset has no AME, and the warning
@@ -1913,6 +1976,24 @@ output may still change.
 * A `glmmTMB()` model with an aliased coefficient takes `vcov = "CR0"`.
   The table stopped with an error.
 
+* A `glmmTMB()` model whose `map` holds a coefficient, or makes two of
+  them equal:
+  * Its AME are computed, and `vcov` takes `"CR0"` and `"CR1"`. The AME
+    could be empty.
+  * A held coefficient counts as an offset in the R-squared. The
+    conditional R-squared could read 1.
+  * The null model of the test of the random effects keeps what `map`
+    holds. It freed these parameters, and the statistic was wrong.
+
+* The test of the random effects of a `glmmTMB()` model that holds one
+  of their variances, by `map` or `equalto()`, is left out: the model
+  without random effects is not nested in it.
+
+* A dispersion or precision part that holds an offset alone, as
+  `dispformula = ~ offset(z)` in `glmmTMB()` or `y ~ x | offset(z)` in
+  `betareg()`, shows its block, with the intercept. The table showed
+  nothing of it.
+
 * The table of a `glmmTMB()` model with an aliased coefficient no
   longer repeats the message of `glmmTMB()` on the column it dropped.
 
@@ -1935,6 +2016,11 @@ output may still change.
 * The cluster-robust variance of a weighted `multinom()` model counts
   its weights. It ignored them: a standard error read 0.028 where the
   expanded data give 0.067.
+
+* The cluster-robust variance (`vcov = "CR1"`) of a weighted `survreg()`
+  model counts the weights in the score of its scale. Its standard
+  errors were off by a few percent, and changed when every weight was
+  doubled.
 
 * A `cluster` column that is not in the model is read in the data of
   the call for an `lmer()` model. It was refused as an unknown variable.
