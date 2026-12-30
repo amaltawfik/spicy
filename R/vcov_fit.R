@@ -203,11 +203,13 @@
   H <- .on_model_frame(fit, {
     w <- .design_weights(design)
     w <- unname(w[w != 0])
-    mf <- stats::model.frame(
+    # The coding of a factor is in fit$contrasts: model.frame() drops the
+    # one set on the factor itself, and says so.
+    mf <- .without_contrasts_dropped(stats::model.frame(
       fit$terms,
       .design_ame_data(fit),
       xlev = fit$xlevels
-    )
+    ))
     at <- .cumulative_design(fit, mf, w)
     # survey puts the outer cut-points at -100 and 100.
     .cumulative_information(
