@@ -2981,6 +2981,14 @@ extract_ame_glm <- function(
       )
     ))
   }
+  # predict() of a logistf or flac fit reads its model frame, on data too
+  # (logistf 1.26.1).
+  if (inherits(model, c("logistf", "flac")) && is.null(model$model)) {
+    return(structure(
+      "its predictions need its model frame, which `model = FALSE` leaves out.",
+      hint = "Refit with `model = TRUE` (the default)."
+    ))
+  }
   # plm: predict() without `newdata` returns one value per individual
   # for a within model (plm 2.6-7), not one per row of its data.
   if (!is.data.frame(data) || inherits(model, c("mlogit", "plm"))) {

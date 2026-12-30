@@ -1207,6 +1207,22 @@ test_that("the terms of a FLIC or FLAC fit are those of its formula", {
   }
 })
 
+test_that("a fit without its model frame says why it has no AME", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  for (fitter in list(logistf::logistf, logistf::flac)) {
+    fit <- fitter(case ~ age + oc, data = logistf::sex2, model = FALSE)
+    expect_warning(
+      out <- as_regression_frame(fit, show_columns = c("b", "ame"))$coefs,
+      "which `model = FALSE` leaves out",
+      fixed = TRUE,
+      class = "spicy_fallback"
+    )
+    expect_false("ame" %in% out$estimate_type)
+  }
+})
+
 # ---- The statistic column of the profile tests ---------------------------------
 
 test_that("the statistic of a profile row is headed and defined as LR chi2", {
