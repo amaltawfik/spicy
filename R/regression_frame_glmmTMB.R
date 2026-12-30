@@ -1491,18 +1491,12 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
       # Correlation row: confint exposes "Cor.<t2>.<t1>|<g>" with CI on rho
       # in (-1, 1), back-transformed from theta. vc_df stores the pair in
       # the canonical "<t1>, <t2>" form (engine-aligned, see the appender):
-      # rebuild BOTH possible rowname orders and match exactly.
-      comps <- strsplit(t, ", ", fixed = TRUE)[[1L]]
-      cands <- if (length(comps) == 2L) {
-        paste0(
-          "Cor.",
-          c(paste(comps, collapse = "."), paste(rev(comps), collapse = ".")),
-          "|",
-          g
-        )
-      } else {
-        paste0("Cor.", t, "|", g) # nocov
-      }
+      # find the two terms among those of the block, since a name may hold
+      # ", " as that of poly(x, 2) does, and match BOTH orders exactly.
+      own <- vc_df$term[vc_df$group == g & !is_corr]
+      two <- expand.grid(a = own, b = own, stringsAsFactors = FALSE)
+      two <- two[paste(two$a, two$b, sep = ", ") == t, ]
+      cands <- paste0("Cor.", c(two$a, two$b), ".", c(two$b, two$a), "|", g)
       idx <- which(rownames(ci_sd) %in% cands)
       if (length(idx) != 1L) {
         next # nocov
@@ -1544,14 +1538,7 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
       sd_lower <- sig_ci[1L, 1L]
       sd_upper <- sig_ci[1L, 2L]
     } else {
-      pattern <- paste0(
-        "^Std.Dev.",
-        gsub("([()])", "\\\\\\1", t),
-        "\\|",
-        g,
-        "$"
-      )
-      idx <- grep(pattern, rownames(ci_sd))
+      idx <- which(rownames(ci_sd) == paste0("Std.Dev.", t, "|", g))
       if (length(idx) != 1L) {
         next # a standard deviation `map` holds
       }

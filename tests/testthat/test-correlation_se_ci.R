@@ -277,6 +277,31 @@ test_that("glmmTMB (Days | Subject): rho row has finite SE + CI", {
   expect_gt(abs(rho_rows$std_error - half_width), 1e-3)
 })
 
+test_that("a glmmTMB row has its SE + CI whatever the name of its term", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  skip_if_not_installed("lme4")
+  # "^" and "+" were read as a pattern, and a pair of names cut at every
+  # ", ": 0.14.1 leaves these rows empty. The oracle is the same model under
+  # plain names.
+  s <- lme4::sleepstudy
+  s$late <- pmax(s$Days - 4, 0)^2 / 10
+  s$week <- factor(rep_len(c("1", "2+"), nrow(s)))
+  s$w <- factor(s$week, labels = c("a", "b"))
+  uncertainty <- function(f) {
+    fit <- glmmTMB::glmmTMB(f, data = s)
+    vc <- as_regression_frame(fit)$info$random_effects$variance_components
+    as.matrix(vc[c("std_error", "ci_lower", "ci_upper")])
+  }
+  own <- uncertainty(Reaction ~ (I(pmax(Days - 4, 0)^2 / 10) | Subject))
+  expect_identical(dim(own), c(4L, 3L))
+  expect_false(anyNA(own))
+  expect_equal(own, uncertainty(Reaction ~ (late | Subject)))
+  own <- uncertainty(Reaction ~ (0 + week | Subject))
+  expect_false(anyNA(own))
+  expect_equal(own, uncertainty(Reaction ~ (0 + w | Subject)))
+})
+
 test_that("nlme::lme (age | Subject): rho row has finite SE + CI", {
   fit <- .fit_lme_slope_corr()
   fr <- as_regression_frame(fit, model_id = "M1")
