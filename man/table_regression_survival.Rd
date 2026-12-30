@@ -236,8 +236,12 @@ Cox fits; see \ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a
 \section{Standard errors, degrees of freedom and intervals}{
 
 \if{html}{\out{<a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>}}
-The coefficients are tested by Wald z. A robust \code{vcov} is the cluster
-sandwich of each class:
+The coefficients are tested by Wald z. The standard errors of a
+\code{flexsurvreg} fit do not depend on the units of the predictors. Those
+the fit prints do: they are wrong for a predictor that takes large
+values, such as an income in francs.
+
+A robust \code{vcov} is the cluster sandwich of each class:
 \itemize{
 \item \code{coxph}: \code{"CR0"}, the Lin-Wei grouped-dfbeta sandwich, the
 variance of \code{coxph(cluster = )}.

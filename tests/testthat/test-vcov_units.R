@@ -340,6 +340,37 @@ test_that("zeroinfl and hurdle: the information of the likelihood by hand", {
   )
 })
 
+# ---- flexsurvreg -------------------------------------------------------------
+
+test_that("flexsurvreg: the standard errors of survreg(), in thousands", {
+  skip_on_cran()
+  skip_if_not_installed("flexsurv")
+  skip_if_not_installed("broom")
+  d <- vu_data()
+  u <- 1000
+  f <- survival::Surv(time, status) ~ income + x2
+  terms <- c("income", "x2")
+  # flexsurv writes the second derivatives of the Weibull and leaves those of
+  # the log-logistic to optim(): its standard errors were 5 percent and two
+  # thirds away.
+  for (dist in c("weibull", "llogis")) {
+    fit <- suppressWarnings(
+      flexsurv::flexsurvreg(f, data = vu_in(d, u), dist = dist)
+    )
+    ref <- survival::survreg(
+      f,
+      data = vu_in(d, 1),
+      dist = c(weibull = "weibull", llogis = "loglogistic")[[dist]]
+    )
+    td <- as.data.frame(broom::tidy(table_regression(fit)))
+    td <- td[match(terms, td$term), ]
+    se <- sqrt(diag(stats::vcov(ref)))[terms]
+    gap <- (td$estimate * c(u, 1) - stats::coef(ref)[terms]) / se
+    expect_lt(max(abs(gap)), 0.01)
+    expect_lt(max(abs(td$std.error * c(u, 1) / se - 1)), 1e-3)
+  }
+})
+
 # ---- svyolr ------------------------------------------------------------------
 
 test_that("svyolr: the same table in every unit", {

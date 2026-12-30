@@ -96,9 +96,11 @@ as_regression_frame.flexsurvreg <- function(
 }
 
 
-# Build the coefs tibble for a flexsurvreg fit. fit$res has est / L95% /
-# U95% / se rows; we extract the regression-coef rows (excluding the
-# distribution shape/scale aux parameters which are listed first).
+# Build the coefs tibble for a flexsurvreg fit. fit$res has the estimates;
+# we extract the regression-coef rows (excluding the distribution
+# shape/scale aux parameters which are listed first). Their standard errors
+# are those of .flexsurv_vcov(): flexsurv's own depend on the units of the
+# predictors (R/vcov_fit.R).
 .flexsurv_coefs <- function(fit, ci_level) {
   res <- fit$res
   if (is.null(res)) {
@@ -117,22 +119,13 @@ as_regression_frame.flexsurvreg <- function(
   }
 
   est <- unname(res[cov_names, "est"])
-  se <- unname(res[cov_names, "se"])
+  se <- unname(sqrt(diag(.fit_vcov(fit))[cov_names]))
   stat <- est / se
   p_value <- 2 * stats::pnorm(-abs(stat))
   df <- rep(Inf, length(est))
-
-  # Honor the requested ci_level: rebuild CIs from est / se / Wald-z
-  # rather than reading fit$res's hardcoded 95%.
-  engine_ci_level <- 0.95
-  if (isTRUE(all.equal(engine_ci_level, ci_level))) {
-    ci_lower <- unname(res[cov_names, "L95%"])
-    ci_upper <- unname(res[cov_names, "U95%"])
-  } else {
-    z_crit <- stats::qnorm(0.5 + ci_level / 2)
-    ci_lower <- est - z_crit * se
-    ci_upper <- est + z_crit * se
-  }
+  z_crit <- stats::qnorm(0.5 + ci_level / 2)
+  ci_lower <- est - z_crit * se
+  ci_upper <- est + z_crit * se
 
   factor_meta <- detect_factor_term_meta(fit)
   ft <- vapply(

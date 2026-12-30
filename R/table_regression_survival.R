@@ -164,8 +164,12 @@
 #'
 #' @section Standard errors, degrees of freedom and intervals:
 #' `r spicy:::.sec_anchor("Standard errors, degrees of freedom and intervals")`
-#' The coefficients are tested by Wald z. A robust `vcov` is the cluster
-#' sandwich of each class:
+#' The coefficients are tested by Wald z. The standard errors of a
+#' `flexsurvreg` fit do not depend on the units of the predictors. Those
+#' the fit prints do: they are wrong for a predictor that takes large
+#' values, such as an income in francs.
+#'
+#' A robust `vcov` is the cluster sandwich of each class:
 #' \itemize{
 #'   \item `coxph`: `"CR0"`, the Lin-Wei grouped-dfbeta sandwich, the
 #'     variance of `coxph(cluster = )`.

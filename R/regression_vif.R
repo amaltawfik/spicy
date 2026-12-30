@@ -246,7 +246,7 @@
     trm <- stats::terms(fit$all.formulae[[loc]])
     x <- .vif_design(fit, trm)
     b <- stats::coef(fit)[fit$covpars[fit$mx[[loc]]]]
-    V <- fit$cov
+    V <- .fit_vcov(fit)
   } else if (inherits(fit, "selection")) {
     if (identical(fit$method, "2step")) {
       return(list(

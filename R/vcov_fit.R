@@ -29,6 +29,8 @@
     .multinom_vcov(fit)
   } else if (inherits(fit, c("zeroinfl", "hurdle"))) {
     .pscl_vcov(fit)
+  } else if (inherits(fit, "flexsurvreg")) {
+    .flexsurv_vcov(fit)
   } else {
     stats::vcov(fit)
   }
@@ -332,4 +334,65 @@
     )
   }
   .rowwise_information(parts, loglik, w[on], fit$loglik)
+}
+
+# ---- flexsurvreg -------------------------------------------------------------
+
+# The variance of the parameters flexsurv estimated (`fixedpars` leaves the
+# others): those of the distribution, on the scale of their linear predictor,
+# then the coefficients.
+.flexsurv_vcov <- function(fit) {
+  free <- names(fit$coefficients)[fit$optpars]
+  .inverse_information(.on_model_frame(fit, .flexsurv_information(fit, free)))
+}
+
+# flexsurv writes the second derivatives of the exponential, the Weibull, the
+# Gompertz and the splines, for data censored on the right only: the
+# information of the fit is then exact. It leaves the others to optim().
+.flexsurv_information <- function(fit, free) {
+  m <- fit$data$m
+  y <- fit$data$Y
+  rtrunc <- rep_len(m[["(rtrunc)"]] %||% Inf, nrow(m))
+  if (
+    isTRUE(fit$dfns$hessian) &&
+      !any(is.finite(c(rtrunc, y[y[, "status"] != 1, "time2"])))
+  ) {
+    H <- fit$opt$hessian
+    dimnames(H) <- list(free, free)
+    return(H)
+  }
+  # Each parameter of the distribution has a linear predictor, the variable
+  # `eta_*` of the model below.
+  pars <- fit$dlist$pars
+  b <- fit$coefficients
+  eta <- stats::setNames(paste0("eta_", pars), pars)
+  parts <- lapply(stats::setNames(pars, eta), function(p) {
+    x <- fit$data$mml[[p]] %||% matrix(1, nrow(m), 1L)
+    colnames(x) <- c(p, names(b)[length(pars) + fit$mx[[p]]])
+    list(x = x, at = drop(x %*% b[colnames(x)]))
+  })
+  # flexsurvreg() itself gives the log-likelihood of the rows, at fixed
+  # parameters: each is 0 plus its linear predictor, of coefficient 1.
+  loc <- fit$dlist$location
+  zero <- vapply(fit$dlist$inv.transforms, function(f) f(0), numeric(1))
+  bhazard <- rep_len(m[["(bhazard)"]] %||% 0, nrow(m))
+  anc <- lapply(eta[setdiff(pars, loc)], stats::reformulate)
+  loglik <- function(at) {
+    d <- data.frame(at, bhazard, rtrunc)
+    d$time <- m[[1L]]
+    flexsurv::flexsurvreg(
+      stats::reformulate(eta[[loc]], "time"),
+      anc = if (length(anc)) anc,
+      data = d,
+      dist = fit$dlist,
+      dfns = fit$dfns,
+      aux = fit$aux,
+      inits = c(zero, rep(1, length(pars))),
+      fixedpars = TRUE,
+      bhazard = bhazard,
+      rtrunc = rtrunc
+    )$logliki
+  }
+  w <- m[["(weights)"]] %||% rep(1, nrow(m))
+  .rowwise_information(parts, loglik, w, fit$loglik)[free, free, drop = FALSE]
 }
