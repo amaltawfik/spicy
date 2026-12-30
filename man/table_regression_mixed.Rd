@@ -670,6 +670,8 @@ these estimators assume independent observations or refit \code{lm} and
 for it), and \code{"CR2"} and \code{"CR3"} for \code{glmmTMB} (its sandwich has one
 score per cluster, with no residuals and no hat values). A robust
 \code{vcov} for a \code{glmmTMB} fit by REML or with the ordinal family.
+\item A \code{glmmTMB} fit made with \code{glmmTMBControl(full_cor = FALSE)},
+when that leaves out the covariance matrix of a random-effect term.
 \item For \code{mmrm}: a \code{vcov} other than \code{"classical"} and a
 \code{cluster}. The empirical variances are chosen when fitting, by
 \code{mmrm(..., vcov = "Empirical")} (\code{CR0}), \code{"Empirical-Bias-Reduced"}

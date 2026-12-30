@@ -847,3 +847,26 @@ test_that("profile intervals reach the rows of a structured lme4 block", {
   rhs <- "(1 | h) + ar1(0 + ft | g)"
   expect_equal(rank_of(rhs, one, named = FALSE), 1:4)
 })
+
+test_that("a glmmTMB fit without its covariance matrices is refused", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB", "1.1.15")
+  skip_if_not("full_cor" %in% names(formals(glmmTMB::glmmTMBControl)))
+  d <- .rs_data()
+  bare <- glmmTMB::glmmTMBControl(full_cor = FALSE)
+  terms <- c("(1 | g)", "(0 + ft | g)", "ar1(0 + ft | g)", "hetar1(0 + ft | g)")
+  for (rhs in terms) {
+    err <- expect_error(
+      .rs_table(.rs_tmb(rhs, d, control = bare)),
+      class = "spicy_unsupported"
+    )
+    expect_match(conditionMessage(err), "full_cor = FALSE", fixed = TRUE)
+  }
+  # The matrix of a diagonal or a spatial block is kept.
+  for (rhs in c("homdiag(0 + ft | g)", "exp(0 + pos | g)")) {
+    expect_equal(
+      .rs_rows(.rs_table(.rs_tmb(rhs, d, control = bare))),
+      .rs_rows(.rs_table(.rs_tmb(rhs, d)))
+    )
+  }
+})

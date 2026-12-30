@@ -64,6 +64,7 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
   ...
 ) {
   .check_glmmTMB_available()
+  .refuse_glmmTMB_no_re_matrix(fit)
 
   # The ordinal family has no average-marginal-effects backend:
   # marginaleffects answers on the expected category index (a mean of the
@@ -1222,6 +1223,37 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
     },
     logical(1)
   ))
+}
+
+
+# With `full_cor = FALSE`, glmmTMB does not keep the covariance matrix of
+# most terms, `(1 | g)` among them: VarCorr() has none, or a single number
+# that is no variance. The rows, the R2, the ICC and the check of a singular
+# fit read it.
+.refuse_glmmTMB_no_re_matrix <- function(fit) {
+  vc <- glmmTMB::VarCorr(fit)
+  whole <- vapply(
+    c("cond", "zi", "disp"),
+    function(cmp) {
+      n <- lengths(fit$modelInfo$reTrms[[cmp]]$cnms)
+      dims <- lapply(seq_along(n), function(k) dim(vc[[cmp]][[k]]))
+      identical(dims, lapply(unname(n), rep, 2L))
+    },
+    logical(1)
+  )
+  if (!all(whole)) {
+    spicy_abort(
+      c(
+        "This `glmmTMB` fit is not supported.",
+        "x" = paste0(
+          "It was made with `glmmTMBControl(full_cor = FALSE)`, which leaves ",
+          "out the covariance matrix of its random effects."
+        ),
+        "i" = "Refit the model with `full_cor = TRUE`, the default."
+      ),
+      class = "spicy_unsupported"
+    )
+  }
 }
 
 

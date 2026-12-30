@@ -550,6 +550,8 @@
 #'     for it), and `"CR2"` and `"CR3"` for `glmmTMB` (its sandwich has one
 #'     score per cluster, with no residuals and no hat values). A robust
 #'     `vcov` for a `glmmTMB` fit by REML or with the ordinal family.
+#'   \item A `glmmTMB` fit made with `glmmTMBControl(full_cor = FALSE)`,
+#'     when that leaves out the covariance matrix of a random-effect term.
 #'   \item For `mmrm`: a `vcov` other than `"classical"` and a
 #'     `cluster`. The empirical variances are chosen when fitting, by
 #'     `mmrm(..., vcov = "Empirical")` (`CR0`), `"Empirical-Bias-Reduced"`
