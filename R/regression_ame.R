@@ -2163,8 +2163,7 @@ extract_ame_marginaleffects <- function(
         !is.na(contrast_str) &&
         grepl(" - ", contrast_str)
     ) {
-      lvl <- sub(" - .*$", "", contrast_str)
-      paste0(named, lvl)
+      paste0(named, .contrast_level(contrast_str, lvls))
     } else {
       named
     }
@@ -2188,7 +2187,7 @@ extract_ame_marginaleffects <- function(
     lvl_pos <- NA_integer_
     if (is_factor_var) {
       if (!is.na(contrast_str) && grepl(" - ", contrast_str)) {
-        lvl_str <- sub(" - .*$", "", contrast_str)
+        lvl_str <- .contrast_level(contrast_str, lvls)
         lvl_pos <- match(lvl_str, lvls)
       }
     }
@@ -2358,8 +2357,7 @@ extract_ame_glm <- function(
         !is.na(contrast_str) &&
         grepl(" - ", contrast_str)
     ) {
-      lvl <- sub(" - .*$", "", contrast_str)
-      paste0(named, lvl)
+      paste0(named, .contrast_level(contrast_str, lvls))
     } else {
       named
     }
@@ -2405,7 +2403,7 @@ extract_ame_glm <- function(
     lvl_pos <- NA_integer_
     if (is_factor_var) {
       if (!is.na(contrast_str) && grepl(" - ", contrast_str)) {
-        lvl_str <- sub(" - .*$", "", contrast_str)
+        lvl_str <- .contrast_level(contrast_str, lvls)
         lvl_pos <- match(lvl_str, lvls)
       }
     }
@@ -5288,8 +5286,7 @@ extract_ame_glm <- function(
     term_id <- if (
       is_factor_var && !is.na(contrast_str) && grepl(" - ", contrast_str)
     ) {
-      lvl <- sub(" - .*$", "", contrast_str)
-      paste0(named, lvl)
+      paste0(named, .contrast_level(contrast_str, lvls))
     } else {
       named
     }
@@ -5319,7 +5316,7 @@ extract_ame_glm <- function(
       lvl_str <- sub(" - .*$", "", contrast_str)
     }
     if (is_factor_var && is_contrast) {
-      lvl_str <- sub(" - .*$", "", contrast_str)
+      lvl_str <- .contrast_level(contrast_str, lvls)
       lvl_pos <- match(lvl_str, lvls)
     }
 
