@@ -692,8 +692,9 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
 
 # Build one component block (zi / disp) for a glmmTMB fit: a standardized
 # `component block` (label / link / exp_ok / gloss / coefs) the orchestrator
-# promotes to a labeled subordinate rows block. Full Wald inference straight
-# from summary(fit)$coefficients[[component]] -- no refit. Under CR0 / CR1 the
+# promotes to a labeled subordinate rows block. Full Wald inference from the
+# coefficients of the component and the variance of the fit (.fit_vcov()) --
+# no refit. Under CR0 / CR1 the
 # SEs come from the "zi~" / "disp~" rows of the same sandwich as the conditional
 # rows (`vc`), so one estimator covers the whole table, as for the pscl
 # two-part fits. Terms are the coefficient names of the component;

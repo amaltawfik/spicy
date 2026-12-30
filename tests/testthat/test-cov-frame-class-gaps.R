@@ -386,23 +386,6 @@ test_that("glmmTMB frame relabels the vcov when a robust estimator is requested"
 })
 
 
-# ---- 13. .glmmTMB_component_block(): unreadable component -> NULL -------
-
-test_that(".glmmTMB_component_block returns NULL when the component table cannot be read", {
-  # summary() of a non-glmmTMB object has no $coefficients at all, so the
-  # tryCatch arm supplies NULL and the whole block is dropped.
-  expect_null(spicy:::.glmmTMB_component_block(
-    fit = 1,
-    component = "zi",
-    label = "Zero-inflation",
-    link = "logit",
-    exp_ok = FALSE,
-    gloss = NULL,
-    ci_level = 0.95
-  ))
-})
-
-
 # ===========================================================================
 # R/regression_frame_mlogit_betareg.R
 # ===========================================================================
