@@ -956,7 +956,7 @@ detect_factor_term_meta <- function(fit) {
 # Interactions are left out (their rows stay flat). The model frame is
 # read only when some term opens two coefficient names or more.
 .spicy_matrix_terms <- function(fit, cf_names = .spicy_fixed_coef_names(fit)) {
-  # No named coefficient (a null model, a flat multinom vector): no block.
+  # No named coefficient (a null model): no block.
   if (!is.character(cf_names) || length(cf_names) == 0L) {
     return(list())
   }
@@ -2383,9 +2383,10 @@ detect_factor_term_meta <- function(fit) {
   }
   if (inherits(fit, "multinom")) {
     # nnet::multinom stores coef as a matrix with one row per non-
-    # reference outcome and columns = predictor names (incl. Intercept).
-    # The UNIQUE predictor names are colnames(coef(fit)).
-    return(colnames(stats::coef(fit)))
+    # reference outcome and columns = predictor names (incl. Intercept),
+    # or as one vector named by them for an outcome of two categories.
+    b <- stats::coef(fit)
+    return(if (is.matrix(b)) colnames(b) else names(b))
   }
   if (inherits(fit, "mblogit")) {
     # The same, where coef() gives one name per equation, "B~x".
