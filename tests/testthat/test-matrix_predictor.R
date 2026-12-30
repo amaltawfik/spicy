@@ -67,7 +67,6 @@ for (id in c(
   "lm_robust",
   "feols_nofe",
   "glmmTMB",
-  "selection",
   "ols",
   "lrm_ordinal",
   "rms_Glm_logit"
@@ -257,19 +256,21 @@ test_that("the columns of a matrix have the rows of variables: gam", {
   )
 })
 
-test_that("the columns of a matrix have the rows of variables: selection", {
+test_that("a matrix is read in both equations of a selection model", {
   skip_on_cran()
   skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
   skip_if_not_installed("sampleSelection")
-  d <- mp_two(.class_fixture_data())
-  mp_expect_twin(
-    sampleSelection::selection(sel ~ z + x, ysel ~ x, data = d$matrix),
-    sampleSelection::selection(
-      sel ~ z + xa + xb,
-      ysel ~ xa + xb,
-      data = d$vector
-    ),
-    se = MP_SE
+  fit <- function(d) {
+    sampleSelection::selection(sel ~ z + x, ysel ~ x, data = d)
+  }
+  one <- mp_scaled(.class_fixture_data())
+  mp_expect_twin(fit(one$matrix), fit(one$vector))
+  two <- mp_two(.class_fixture_data())
+  mp_expect_twin(fit(two$matrix), mp_by_columns(fit)(two$vector), se = MP_SE)
+  rows <- mp_rows(fit(two$matrix))
+  expect_setequal(
+    rows$term[rows$estimate_type == "ame"],
+    c(paste("selection:", c("z", "xa", "xb")), paste("outcome:", c("xa", "xb")))
   )
 })
 
