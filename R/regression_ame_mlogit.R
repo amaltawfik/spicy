@@ -349,7 +349,7 @@
 # Whether two columns hold the same values on the rows `here`: a number to a
 # millionth of itself. Those of a `basis`, evaluated again from what the fit
 # read of its data (`poly(x, 2)`, `x - mean(x)`), carry the rounding of its
-# largest ones: to a millionth of their range.
+# largest ones: to a millionth of their range or size.
 .mlogit_same_values <- function(a, b, here, basis) {
   categorical <- .spicy_is_categorical(a)
   if (categorical != .spicy_is_categorical(b)) {

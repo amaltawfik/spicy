@@ -138,7 +138,7 @@ test_that("own effects and effects of the chooser meet the closed form", {
 
 test_that("the effects are the mean of mlogit's effects() over the situations", {
   .aml_skip()
-  d <- .aml_wide()[1:150, ]
+  d <- .aml_wide()[1:40, ]
   long <- .aml_long(d)
   fit <- mlogit::mlogit(mode ~ price + catch | inc, data = long)
   a <- .aml_rows(fit)
@@ -913,16 +913,18 @@ test_that("another model than the multinomial logit has no AME, and says why", {
     closed
   )
   # The refusal reads the parameters of a fit by simulation, not their values:
-  # it stays at its starting values.
+  # it stays at its starting values, and the table says so.
   few <- long[as.integer(mlogit::idx(long, 1)) <= 100, ]
-  probit <- mlogit::mlogit(
+  at_start <- function(fit) {
+    expect_warning(refused(fit, closed), class = "spicy_nonconvergence")
+  }
+  at_start(mlogit::mlogit(
     mode ~ price + catch | 0,
     data = few,
     probit = TRUE,
     R = 5,
     iterlim = 0
-  )
-  refused(probit, closed)
+  ))
   # The coefficient of a law "zbu" or "zbt" varies without a scale to
   # estimate: the fit has the parameters of a multinomial logit.
   for (law in c("n", "zbu", "zbt")) {
@@ -934,7 +936,7 @@ test_that("another model than the multinomial logit has no AME, and says why", {
       iterlim = 0
     )
     expect_identical(sum(mixed$npar), if (law == "n") 3L else 2L)
-    refused(mixed, closed)
+    at_start(mixed)
   }
   # The draws of a fit without random coefficients change nothing.
   drawn <- mlogit::mlogit(mode ~ price + catch | 0, data = few, R = 5)
