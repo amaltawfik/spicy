@@ -216,7 +216,7 @@
   mf_cache <- new.env(parent = emptyenv())
   mf <- function() {
     if (!exists("mf", envir = mf_cache, inherits = FALSE)) {
-      mf_cache$mf <- tryCatch(stats::model.frame(fit), error = function(e) {
+      mf_cache$mf <- tryCatch(.fit_model_frame(fit), error = function(e) {
         NULL
       })
     }

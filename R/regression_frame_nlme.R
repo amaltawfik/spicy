@@ -1216,6 +1216,28 @@ as_regression_frame.gls <- function(
   NULL
 }
 
+# The model frame of a fit, whose columns name the rows of a table. For an lme
+# or a gls, stats::model.frame() returns the variance structures of the fit
+# (`formula$model` reads its `modelStruct`): theirs is built from their data,
+# with the variables of the random terms. NULL when the data are not found.
+.fit_model_frame <- function(fit) {
+  if (!inherits(fit, c("lme", "gls"))) {
+    return(stats::model.frame(fit))
+  }
+  data <- .nlme_get_data(fit)
+  if (is.null(data)) {
+    return(NULL)
+  }
+  random <- fit$modelStruct$reStruct
+  parts <- c(
+    list(stats::terms(fit)),
+    if (!is.null(random)) unlist(list(stats::formula(random)))
+  )
+  columns <- lapply(parts, function(f) as.list(stats::model.frame(f, data)))
+  columns <- unlist(unname(columns), recursive = FALSE)
+  columns[!duplicated(names(columns))]
+}
+
 # The candidates for the data of the call of an lme or gls, in this order:
 # the copy an lme keeps (keep.data = TRUE), `data` evaluated in the
 # environment of the formula (where the fit was made, inside a function

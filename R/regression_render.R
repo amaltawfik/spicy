@@ -3014,7 +3014,8 @@ resolve_label <- function(term, labels) {
     for (tl in setdiff(heads[[v]], names(user))) {
       terms[[tl]] <- user[[v]]
     }
-    if (!v %in% plain) {
+    # A matrix of the data is the term itself.
+    if (!v %in% c(plain, heads[[v]])) {
       terms <- terms[names(terms) != v]
     }
   }
@@ -3065,7 +3066,7 @@ resolve_label <- function(term, labels) {
     return(NULL)
   }
   mf <- tryCatch(
-    as.list(stats::model.frame(attr(frame, "fit"))),
+    as.list(.fit_model_frame(attr(frame, "fit"))),
     error = function(e) NULL
   )
   tl <- tl[vapply(tl, function(t) NCOL(mf[[t]]) > 1L, NA)]
@@ -3117,7 +3118,7 @@ resolve_label <- function(term, labels) {
     lev <- c(lev, fit$nom.xlevels, fit$S.xlevels)
     lev <- lev[!duplicated(names(lev))]
   }
-  mf <- tryCatch(stats::model.frame(fit), error = function(e) NULL)
+  mf <- tryCatch(.fit_model_frame(fit), error = function(e) NULL)
   cat <- Filter(function(x) is.factor(x) || is.character(x), as.list(mf))
   c(
     lev,
@@ -3130,7 +3131,7 @@ resolve_label <- function(term, labels) {
 # The same with the columns of its terms that have several, "1" and "2" of
 # poly(x, 2).
 .reg_fit_columns <- function(fit) {
-  mf <- tryCatch(as.list(stats::model.frame(fit)), error = function(e) NULL)
+  mf <- tryCatch(as.list(.fit_model_frame(fit)), error = function(e) NULL)
   cols <- lapply(Filter(function(x) NCOL(x) > 1L, mf), .spicy_column_suffixes)
   c(.reg_fit_levels(fit), cols)
 }

@@ -471,3 +471,41 @@ test_that("the data of a gls with a logical response are found", {
   expect_true("g" %in% td$factor_term)
   expect_equal(td, rows(nlme::gls(am ~ wt + g, data = d)))
 })
+
+# Their model frame is built from their data: a term of several columns, a
+# matrix, and the random slope of a factor take the rows and the labels they
+# have in lm() and lmer().
+test_that("gls and lme name the rows of their terms as lm and lmer do", {
+  skip_on_cran()
+  skip_if_not_installed("nlme")
+  skip_if_not_installed("lme4")
+  set.seed(8)
+  n <- 200L
+  d <- data.frame(g = gl(20, 10), x = rnorm(n), z = rnorm(n))
+  d$k <- factor(rep(c("lo", "hi"), n / 2))
+  d$m <- cbind(a = rnorm(n), b = rnorm(n))
+  # A factor of the random part alone.
+  d$r <- factor(rep(c("in", "in", "out", "out"), n / 4))
+  slope <- rnorm(20)[d$g] * (d$r == "out")
+  d$y <- d$x + rnorm(20)[d$g] + slope + rnorm(n)
+  labels <- c(x = "Age", k = "Kind", m = "Mark")
+  rows <- function(fits, ...) {
+    expect_no_warning(tab <- table_regression(fits, labels = labels, ...))
+    tab$Variable
+  }
+  f <- y ~ poly(x, 2) + m + k + poly(z, 2):k
+  lm_fit <- stats::lm(f, data = d)
+  gls_fit <- nlme::gls(f, data = d)
+  want <- rows(lm_fit, show_fit_stats = FALSE)
+  expect_true(all(c("Age:", "Mark:", "Kind:") %in% want))
+  expect_identical(rows(gls_fit, show_fit_stats = FALSE), want)
+  # Side by side, each term has one set of rows.
+  expect_identical(rows(list(lm_fit, gls_fit), show_fit_stats = FALSE), want)
+
+  labels <- c(labels, r = "Ring")
+  lme_fit <- nlme::lme(f, data = d, random = ~ r | g)
+  lmer_fit <- lme4::lmer(update(f, . ~ . + (r | g)), data = d)
+  want <- suppressMessages(rows(lmer_fit))
+  expect_true(all(c("Age:", "\u03C3 g Ring: out") %in% trimws(want)))
+  expect_identical(rows(lme_fit), want)
+})
