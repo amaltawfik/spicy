@@ -329,7 +329,9 @@ on it: its standard error and p-value differ from those \code{summary()} of
 the fit prints. A \code{flic()} fit is refused when its mean predicted
 probability is not the proportion observed, as with \code{flic()} and an
 offset, or with \code{logistf(flic = TRUE)} and case weights
-(logistf 1.26.1). \code{"partial_chi2"} is the penalized likelihood-ratio test
+(logistf 1.26.1). A FLIC or FLAC fit of a formula without an intercept is
+refused too. \code{flac()} leaves an offset out of the fit it returns, and a
+warning says so. \code{"partial_chi2"} is the penalized likelihood-ratio test
 of each term (\code{logistf::logistftest()}, as \code{drop1()}): Type II tests a
 term in the model without its interactions, Type III with them kept,
 factors coded to sum to zero. A \code{flic()} or \code{flac()} fit has no
@@ -356,11 +358,13 @@ Under Firth's penalty the predicted probabilities are biased toward
 A \code{flic()} fit does not give the covariance of its intercept with its
 slopes (Puhr et al. 2017, section 5): the standard errors of its AME take
 the one of a maximum-likelihood logistic regression, at the corrected
-predictions. With about ten events or fewer, the interval of the AME of a
-FLIC or FLAC fit contains the true value less often than its level says:
-for a continuous predictor, 89 to 92\% of the time in simulations at the
-95\% level, against 94\% for the Firth fit. Firth (1993) and Heinze &
-Schemper (2002) give the method.
+predictions. The variance of the intercept that goes with it follows from
+the one of the slopes of the Firth fit, and is not the square of the
+standard error shown for the intercept. With about ten events or fewer,
+the interval of the AME of a FLIC or FLAC fit contains the true value less
+often than its level says: for a continuous predictor, 89 to 92\% of the
+time in simulations at the 95\% level, against 94\% for the Firth fit.
+Firth (1993) and Heinze & Schemper (2002) give the method.
 }
 
 \section{Robust regression}{

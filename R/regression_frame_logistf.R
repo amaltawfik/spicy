@@ -755,7 +755,7 @@ as_regression_frame.flac <- function(
         all_wald = all_wald
       ),
       # The predicted probabilities of a Firth fit are biased toward 0.5:
-      # said under its AME (.firth_ame_note()). FLIC and FLAC correct them.
+      # said under its AME (`note_ame_firth`). FLIC and FLAC correct them.
       firth_predictions = inherits(fit, "logistf") &&
         !inherits(fit, "flic") &&
         firth,
