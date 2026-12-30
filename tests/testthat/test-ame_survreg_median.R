@@ -234,9 +234,15 @@ test_that("a number in strata() has no AME, and a warning says why", {
       tolerance = 1e-6
     )
   }
-  # strata() alone: nothing has an AME.
+  # strata() alone: nothing has an AME, and the warning says so.
   alone <- survival::survreg(Surv(time, ev) ~ strata(sex), d)
-  expect_identical(nrow(sm_ame(alone)), 0L)
+  expect_warning(
+    sp <- sm_ame(alone),
+    "the model has no predictor of its outcome",
+    fixed = TRUE,
+    class = "spicy_fallback"
+  )
+  expect_identical(nrow(sp), 0L)
   # What the warning asks for.
   factored <- survival::survreg(
     Surv(time, ev) ~ age + factor(sex) + strata(sex),
