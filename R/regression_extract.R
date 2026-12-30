@@ -1918,7 +1918,9 @@ detect_factor_term_meta <- function(fit) {
     }
     attr(x, "label") <- attr(d[[v]], "label", exact = TRUE)
     d[[v]] <- x
-    attr(d, "spicy_expr") <- cl$data %||% quote(data)
+    attr(d, "spicy_expr") <- attr(cl$data, "spicy_expr") %||%
+      cl$data %||%
+      quote(data)
     if (isS4(fit)) fit@call$data <- d else fit$call$data <- d
   }
   fit

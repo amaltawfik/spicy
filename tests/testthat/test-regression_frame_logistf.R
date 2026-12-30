@@ -490,6 +490,128 @@ test_that("the AME of flic(fit) reads the data of `fit`, or its model frame", {
   expect_equal(sp, ref, tolerance = 1e-6)
 })
 
+# The fit of flic() itself: it refits where data local to a test are not seen,
+# and is given the data themselves.
+lf_flic <- function(formula, d) {
+  do.call(logistf::flic, list(formula, data = d, pl = FALSE))
+}
+
+test_that("the data of flic(logistf(...)) are read in the call", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  d <- lf_flic_data()
+  # The model frame holds none of `x`, `z` and `w`.
+  f <- y ~ poly(x, 2) + I(z^2) + cut(w, c(0, 1, 4)) + g
+  d <- d[stats::complete.cases(d), ]
+  ref <- ame_spicy(lf_flic(f, d), ame_type = "unit")
+  expect_setequal(ref$key, paste0(c("x", "z", "w", "gb", "gc"), "|NA"))
+  same <- function(fit) {
+    expect_no_warning(sp <- ame_spicy(fit, ame_type = "unit"))
+    expect_equal(sp, ref, tolerance = 1e-8)
+  }
+  # A formula written outside the function that fits the model.
+  same(lapply(list(f), function(ff) {
+    logistf::flic(logistf::logistf(ff, data = d, pl = FALSE))
+  })[[1L]])
+  same(lapply(list(f), function(ff) {
+    logistf::logistf(ff, d, pl = FALSE) |> logistf::flic()
+  })[[1L]])
+  # Data that only the function holds, the table made in it.
+  local({
+    dat <- d[1:20, ]
+    (function(ff, dat) {
+      m <- logistf::logistf(ff, data = dat, pl = FALSE)
+      same(logistf::flic(m))
+      same(logistf::flic(logistf::logistf(ff, data = dat, pl = FALSE)))
+    })(f, d)
+  })
+  # update(), of the formula or of the data.
+  m <- logistf::logistf(y ~ x, data = d, pl = FALSE)
+  same(logistf::flic(update(m, f)))
+  m <- logistf::logistf(f, data = d[1:100, ], pl = FALSE)
+  same(logistf::flic(update(m, data = d)))
+  # Levels moved after the fit.
+  m <- logistf::logistf(f, data = d, pl = FALSE)
+  fits <- list(m = m)
+  fit <- logistf::flic(fits$m)
+  d$g <- stats::relevel(d$g, "c")
+  same(fit)
+})
+
+test_that("a flic() fit whose data are gone says so, and what to keep", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  d <- lf_flic_data()
+  for (f in list(y ~ poly(w, 2), y ~ I(x^2), y ~ cut(x, c(0, 1, 9)))) {
+    m <- logistf::logistf(f, data = d, pl = FALSE)
+    fit <- logistf::flic(m)
+    rm(m)
+    cnd <- expect_warning(
+      out <- as_regression_frame(fit, show_columns = c("b", "ame"))$coefs,
+      "its data were not found, and its model frame does not hold all",
+      class = "spicy_fallback"
+    )
+    expect_match(
+      conditionMessage(cnd),
+      "Keep that fit and its data, or write `flic(logistf(..., data = d))`",
+      fixed = TRUE
+    )
+    expect_no_match(conditionMessage(cnd), "fitted without", fixed = TRUE)
+    expect_false("ame" %in% out$estimate_type)
+  }
+})
+
+test_that("a table runs no call of the user again, and leaves the seed", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  d <- lf_flic_data()
+  runs <- 0
+  fitted_by <- function(d) {
+    runs <<- runs + 1
+    logistf::logistf(y ~ x + z, data = d, pl = FALSE)
+  }
+  # flic() runs it itself.
+  fit <- logistf::flic(fitted_by(d))
+  made <- runs
+  ref <- ame_spicy(lf_flic(y ~ x + z, d))
+  cnd <- expect_warning(
+    sp <- ame_spicy(fit),
+    "computed on the model frame",
+    class = "spicy_fallback"
+  )
+  expect_match(conditionMessage(cnd), "`flic()` keeps no data", fixed = TRUE)
+  expect_equal(sp, ref, tolerance = 1e-6)
+  expect_equal(runs, made)
+  # Beside a fit that names no data either, each with its remedy.
+  bare <- with(d, logistf::logistf(y ~ x + z, pl = FALSE))
+  bare$call$data <- quote(gone)
+  cnd <- expect_warning(
+    table_regression(list(fit, bare), show_columns = c("b", "ame")),
+    "The AME for Model 1, Model 2 are computed on the model frame",
+    class = "spicy_fallback"
+  )
+  expect_match(conditionMessage(cnd), "`flic()` keeps no data", fixed = TRUE)
+  expect_match(
+    conditionMessage(cnd),
+    "set_modeldata(model, data)",
+    fixed = TRUE
+  )
+
+  # Random data: those of the fit are not found, the seed stays.
+  withr::local_seed(1)
+  fit <- logistf::flic(logistf::logistf(
+    y ~ x + r,
+    data = transform(d, r = stats::rnorm(nrow(d))),
+    pl = FALSE
+  ))
+  seed <- .Random.seed
+  expect_warning(ame_spicy(fit), "computed on the model frame")
+  expect_identical(.Random.seed, seed)
+})
+
 test_that("a fit with an offset refuses its AME with the reason", {
   skip_on_cran()
   skip_if_not_installed("logistf")

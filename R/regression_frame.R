@@ -1406,7 +1406,8 @@ validate_regression_frame <- function(frame) {
 # The text of a warning that table_regression() gives once per table
 # (`spicy_once`). `names`, the labels of the models it concerns, NULL for
 # a table of one model; `details`, the error of each of those models,
-# each distinct one said once with the models it came from.
+# each distinct one said once with the models it came from (for
+# "ame_on_frame", what each was made from: "data", or the "flic" of a fit).
 .once_message <- function(key, names = NULL, details = NULL) {
   which_models <- .once_models(names)
   switch(
@@ -1476,11 +1477,14 @@ validate_regression_frame <- function(frame) {
         " are computed on the model frame: the data of the fit were not ",
         "all found again."
       ),
-      "i" = paste0(
-        "To avoid it, keep the variables of the fit in a data frame of the ",
-        "workspace, or attach the data to the model, for this table to ",
-        "read: `marginaleffects::set_modeldata(model, data)`."
-      )
+      "i" = if ("data" %in% details) {
+        paste0(
+          "To avoid it, keep the variables of the fit in a data frame of the ",
+          "workspace, or attach the data to the model, for this table to ",
+          "read: `marginaleffects::set_modeldata(model, data)`."
+        )
+      },
+      "i" = if ("flic" %in% details) .HINT_FLIC_DATA
     ),
     glm_zero_weight_dispersion = paste0(
       "Observations with zero weight are not used to calculate the ",

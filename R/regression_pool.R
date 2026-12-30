@@ -81,7 +81,8 @@
 # a stacked table hands them to its panels.
 .mi_unwrap <- function(models, call = rlang::caller_env()) {
   own <- function(f) {
-    f <- .fit_on_own_levels(.fixest_with_env(.fit_without_dot(f)))
+    f <- .flic_with_data(.fixest_with_env(.fit_without_dot(f)))
+    f <- .fit_on_own_levels(f)
     # Asked by every reader of its data: answered once.
     if (inherits(f, "fixest")) {
       f$spicy_data_changed <- .fixest_data_changed(f)

@@ -641,7 +641,7 @@ extract_ame_rows <- function(
   # A predictor whose prediction jumps has no slope (.ame_guard_step()).
   step_data <- newdata %||% md
   done <- function(rows) {
-    .warn_ame_on_frame(md, rows$estimate)
+    .warn_ame_on_frame(md, rows$estimate, fit)
     rows <- .ame_drop_held(.ame_in_formula_order(rows, fit), frozen)
     .ame_guard_step(rows, fit, step_data, ame_type)
   }
@@ -3431,17 +3431,11 @@ extract_ame_glm <- function(
 # or the innermost of the calls that led to spicy. They are when they hold
 # the rows of its model frame, with the values of the variables that stand
 # there as they are; an object of the same name does not. NULL when none
-# does. What spicy itself calls is left out: its own `data` is no user's.
+# does.
 .gam_data_env <- function(fit) {
-  inside <- vapply(
-    seq_len(sys.nframe()),
-    function(i) identical(environment(sys.function(i)), topenv()),
-    NA
-  )
-  callers <- sys.frames()[seq_len(which(inside)[1L] - 1L)]
   mf <- fit$model
   values <- function(x) if (is.factor(x)) as.character(x) else as.vector(x)
-  for (env in c(list(globalenv()), rev(callers))) {
+  for (env in c(list(globalenv()), .calling_envs())) {
     d <- tryCatch(eval(fit$call$data, env), error = function(e) NULL)
     rows <- if (is.data.frame(d)) match(rownames(mf), rownames(d))
     if (is.null(rows) || anyNA(rows)) {
@@ -3458,6 +3452,17 @@ extract_ame_glm <- function(
       return(env)
     }
   }
+}
+
+# The environments of the calls that led to spicy, the innermost first. What
+# spicy itself calls is left out: its own `data` is no user's.
+.calling_envs <- function() {
+  inside <- vapply(
+    seq_len(sys.nframe()),
+    function(i) identical(environment(sys.function(i)), topenv()),
+    NA
+  )
+  rev(sys.frames()[seq_len(which(inside)[1L] - 1L)])
 }
 
 # Whether a dynlm fit has as many rows as its series, `L(x, 0)` for one:
@@ -3788,11 +3793,7 @@ extract_ame_glm <- function(
         v
       )
       cl <- tryCatch(stats::getCall(fit), error = function(e) NULL)
-      return(structure(
-        why,
-        from_frame = TRUE,
-        hint = if (is.null(cl$data)) .HINT_REFIT_WITH_DATA
-      ))
+      return(structure(why, from_frame = TRUE, hint = .hint_no_data(cl)))
     }
   }
   NULL
@@ -3835,6 +3836,22 @@ extract_ame_glm <- function(
 
 .HINT_REFIT_WITH_DATA <-
   "Refit the model with its variables in a data frame, `data =`."
+
+# For a flic fit made from a logistf fit, whose call names no data
+# (.flic_with_data()).
+.HINT_FLIC_DATA <- paste0(
+  "`flic()` keeps no data: the table reads those of the `logistf()` fit it ",
+  "was given. Keep that fit and its data, or write ",
+  "`flic(logistf(..., data = d))` and keep `d`."
+)
+
+# What to do about the data that the call `cl` of a fit does not name. NULL
+# when it names some.
+.hint_no_data <- function(cl) {
+  if (is.null(cl$data)) {
+    if (is.null(cl$lfobject)) .HINT_REFIT_WITH_DATA else .HINT_FLIC_DATA
+  }
+}
 
 # Data that insight did not find, found only in the model frame, or that
 # are not those of the fit (`why`, the reason of .ame_data_check()):
@@ -3892,8 +3909,12 @@ extract_ame_glm <- function(
           is.null(.ame_data_predict(fit, data))))
   ) {
     out$why <- structure(
-      "it was fitted without `data`, and its variables have changed or are gone.",
-      hint = .HINT_REFIT_WITH_DATA
+      if (is.null(cl$lfobject)) {
+        "it was fitted without `data`, and its variables have changed or are gone."
+      } else {
+        "its data were not found, and its model frame does not hold all its variables."
+      },
+      hint = .hint_no_data(cl)
     )
   }
   out
@@ -3978,12 +3999,15 @@ extract_ame_glm <- function(
 # The AME `estimate` were computed on the model frame of the fit, whose
 # data insight did not find (.ame_model_data()): the table says so once,
 # at every call.
-.warn_ame_on_frame <- function(data, estimate) {
+.warn_ame_on_frame <- function(data, estimate, fit) {
   if (isTRUE(attr(data, "spicy_model_frame")) && !all(is.na(estimate))) {
+    cl <- tryCatch(stats::getCall(fit), error = function(e) NULL)
+    from <- if (is.null(cl$lfobject)) "data" else "flic"
     spicy_warn(
-      .once_message("ame_on_frame"),
+      .once_message("ame_on_frame", details = from),
       class = "spicy_fallback",
-      spicy_once = "ame_on_frame"
+      spicy_once = "ame_on_frame",
+      spicy_detail = from
     )
   }
 }
@@ -4412,7 +4436,7 @@ extract_ame_glm <- function(
   if (is.null(ame_table) || nrow(ame_table) == 0L) {
     return(NULL)
   }
-  .warn_ame_on_frame(md, ame_table$estimate)
+  .warn_ame_on_frame(md, ame_table$estimate, fit)
   # One key per row: the term, the contrast and, for a class with
   # categories, the group.
   if (isTRUE(jacobian)) {

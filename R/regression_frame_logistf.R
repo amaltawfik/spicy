@@ -302,30 +302,89 @@ as_regression_frame.flac <- function(
 }
 
 
-# A flic fit made from a logistf fit, `flic(fit)`, keeps a call without
-# `data`, where the AME looks for its data: those of the call of that fit
-# are put there. The fit is returned as it is when `lfobject` is gone, or
-# when its data do not give the predictions of the flic fit (another fit
-# has taken the name): the AME then reads the model frame.
+# A flic fit made from a logistf fit keeps a call without `data`, where every
+# reader of the data of a fit looks for them: those of that fit are put
+# there, the data frame itself, evaluated once. The expression of these data
+# (.logistf_data_exprs()) and the data are looked for where the formula was
+# written, in the workspace and in the calls that led to spicy. They are those
+# of the fit when they hold its rows and give its predictions, their factors
+# on its levels. The fit is returned as it is when none do: the AME then
+# reads the model frame.
 .flic_with_data <- function(fit) {
-  if (is.null(fit$call[["lfobject"]])) {
+  from <- if (inherits(fit, "flic")) fit$call[["lfobject"]]
+  if (is.null(from) || !is.null(fit$call$data)) {
     return(fit)
   }
-  # `flic(logistf(...))` holds the call itself, which is run again: its
-  # warnings were given when the fit was made.
-  source_fit <- tryCatch(
-    suppressWarnings(
-      eval(fit$call[["lfobject"]], environment(fit$formula))
-    ),
-    error = function(e) NULL
-  )
-  if (!inherits(source_fit, "logistf")) {
-    return(fit)
+  envs <- unique(Filter(
+    is.environment,
+    c(list(environment(fit$formula), globalenv()), .calling_envs())
+  ))
+  for (expr in .logistf_data_exprs(from, envs)) {
+    for (env in envs) {
+      d <- .keeping_seed(suppressWarnings(
+        tryCatch(eval(expr, env), error = function(e) NULL)
+      ))
+      if (!is.data.frame(d)) {
+        next
+      }
+      attr(d, "spicy_expr") <- expr
+      out <- fit
+      out$call$data <- d
+      out <- .fit_on_own_levels(out)
+      rows <- .logistf_ame_rows(out)
+      if (
+        !is.null(rows) &&
+          is.null(.ame_data_check(out, rows)) &&
+          !is.null(.ame_data_predict(out, rows))
+      ) {
+        return(out)
+      }
+    }
   }
-  out <- fit
-  out$call$data <- source_fit$call[["data"]]
-  d <- .logistf_ame_rows(out)
-  if (is.null(d) || !is.null(.ame_data_check(out, d))) fit else out
+  fit
+}
+
+# The `data` of the logistf fit `from`, what flic() was given, as they are
+# written: in the call of logistf(), in that of the fit a name stands for
+# in one of `envs`, or in update(), else in the fit it was given. No model is
+# fitted: any other call, a function of the user, tells nothing.
+.logistf_data_exprs <- function(from, envs) {
+  # NULL for a call that holds the `...` of a function that is over.
+  matched <- function(fun) {
+    tryCatch(match.call(fun, from), error = function(e) NULL)
+  }
+  if (.call_is(from, "logistf")) {
+    return(list(matched(logistf::logistf)$data))
+  }
+  if (.call_is(from, "update")) {
+    cl <- matched(stats::update.default)
+    return(
+      if (is.null(cl$data)) {
+        .logistf_data_exprs(cl$object, envs)
+      } else {
+        list(cl$data)
+      }
+    )
+  }
+  if (is.call(from) && !.call_name(from) %in% c("$", "[[", "@", "(")) {
+    return(NULL)
+  }
+  fits <- lapply(envs, function(env) {
+    tryCatch(eval(from, env), error = function(e) NULL)
+  })
+  lapply(Filter(function(f) inherits(f, "logistf"), fits), function(f) {
+    f$call$data
+  })
+}
+
+# The value of `expr`, the generator of random numbers left as it was.
+.keeping_seed <- function(expr) {
+  rng <- .p_family_rng_save()
+  on.exit({
+    .p_family_rng_restore(rng)
+    .p_family_rng_finish(rng)
+  })
+  expr
 }
 
 
