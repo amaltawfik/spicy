@@ -986,10 +986,13 @@
 # frailties among them.
 .outcomes_fitted_groups <- function(bundle, frames) {
   lapply(seq_along(frames), function(k) {
-    vc <- frames[[k]]$info$random_effects$variance_components
+    re <- frames[[k]]$info$random_effects
+    vc <- re$variance_components
     g <- if (is.data.frame(vc)) {
       unique(as.character(vc$group[vc$group != "Residual"]))
     }
+    # A block whose covariance matrix is given has no row.
+    g <- c(g, vapply(re$structures, `[[`, character(1), "group"))
     v <- bundle$covariates_by_fit[[k]]
     frail <- v[vapply(v, .outcomes_term_kind, character(1)) == "frailty"]
     g <- unique(c(g, unlist(lapply(frail, .outcomes_term_parts))))

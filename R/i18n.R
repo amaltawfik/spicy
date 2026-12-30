@@ -427,6 +427,12 @@
   label_error_sigma = "outcome error",
   label_error_rho = "error correlation",
   label_error_lambda = "inverse Mills ratio",
+  # The parameters of a random-effect block with a structured covariance
+  # that no glyph names: the lag of a Toeplitz correlation (one hole, a
+  # number), the range and the smoothness of a spatial one.
+  label_re_lag = "lag %s",
+  label_re_range = "Range",
+  label_re_smoothness = "Smoothness",
   # The two equations of a selection model, each row under the header of
   # its term ("educ:"). Display only: the terms stay "selection: educ"
   # in `keep`, `drop` and tidy().
@@ -657,6 +663,10 @@
   # individual index).
   note_plm_omitted = "Coefficients not estimated (no variation within %s): %s.",
   note_plm_fd_gaps = "First differences taken between successive observed periods: the panel has gaps in time within %s.",
+  # The covariance of a random-effect block that has a structure, a sentence
+  # per block. Holes: the grouping factor and the variables of the block, as
+  # its rows show them, and the structure (`note_cov_structure_*`).
+  note_re_covariance = "Random-effect covariance (%s): %s.",
   # A mixed fit on the boundary of its parameter space.
   note_singular_mixed = "Singular fit: the random-effect structure is at or near the boundary of the parameter space (a variance of 0, or a correlation of \u00B11); the Wald SE and CI of the variance components are omitted.",
   # The same fact in a table of fit statistics, which shows no variance
@@ -805,6 +815,20 @@
   note_cov_structure_lin = "spatial linear",
   note_cov_structure_ratio = "spatial rational quadratic",
   note_cov_structure_spher = "spatial spherical",
+  # Those of the random effects of glmmTMB and lme4 alone. `rr`: one hole,
+  # the rank. A given matrix is multiplied by a common variance that is
+  # estimated (`propto`), or by a factor when its diagonal varies
+  # (`scaled`), or taken as it is (`equalto`).
+  note_cov_structure_diag = "heterogeneous diagonal",
+  note_cov_structure_homdiag = "homogeneous diagonal",
+  note_cov_structure_matern = "spatial Mat\u00E9rn, correlation proportional to (d/r)^\u03BD K_\u03BD(d/r) (d distance, r range, \u03BD smoothness)",
+  note_cov_structure_rr = "reduced-rank (rank %d)",
+  note_cov_structure_propto = "proportional to a given matrix",
+  note_cov_structure_scaled = "a given matrix multiplied by \u03C3\u00B2",
+  note_cov_structure_equalto = "equal to a given matrix (not estimated)",
+  # The correlation of a structure that has a range (one hole, its name).
+  note_cov_corr_exp = "%s, correlation exp(\u2212distance/range)",
+  note_cov_corr_gau = "%s, correlation exp(\u2212(distance/range)\u00B2)",
   # The estimator of a robust fit (lmrob, glmrob Mqle, rlm): one sentence,
   # its parts joined by ", ": the psi function (one hole, its name from
   # `psi_name_*`), the Gaussian efficiency and the breakdown point (one

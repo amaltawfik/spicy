@@ -83,7 +83,9 @@ every engine is built on \eqn{\log\sigma}{log(sigma)},
 and squared for \eqn{\sigma^2}{sigma^2}: by spicy for \code{lmer} and
 \code{glmer}, by the engine otherwise (\code{nlme::intervals()},
 \code{glmmTMB::confint()}). The residual row of a Gaussian \code{glmmTMB} fit
-has its SE and CI too. Correlation rows (\eqn{\rho}{rho}) have no unit and are unchanged.
+has its SE and CI too. Correlation rows (\eqn{\rho}{rho}) have no
+unit and are unchanged, as are the range and the smoothness of a
+spatial covariance.
 For \code{lmer} and \code{glmer} their SE comes from the same Hessian, and
 the CI is the Wald interval on
 \eqn{\mathrm{atanh}(\rho)}{atanh(rho)},
@@ -94,6 +96,10 @@ the SE is a delta-method one: from
 \eqn{\rho / \sqrt{1 - \rho^2}}{rho / sqrt(1 - rho^2)} in a two-term
 block, with the engine's CI. In a \code{glmmTMB} block of three terms or
 more it is the width of glmmTMB's interval divided by \eqn{2z}{2z}.
+In a \code{glmmTMB} block with a structured covariance, every row has the
+delta-method SE and the Wald CI of its parameter on the scale
+glmmTMB estimates it on, the logarithm for a standard deviation, a
+range or a smoothness.
 nlme computes the covariance matrix behind the SE of an \code{lme} fit
 by finite differences. With nlme's default step and a
 random-effect correlation close to zero, the SE can be off by
@@ -360,9 +366,30 @@ factor it is estimated by. \code{glmmTMB} zero-inflation, hurdle and dispersion
 components render as further blocks, described in
 \link{table_regression_counts} (\code{show_components}).
 
+\strong{Structured covariances.} A random-effect term with a structured
+covariance (those of \code{glmmTMB}; \code{ar1()}, \code{cs()} and \code{diag()} in \code{lme4}
+2.0 or later) has one row per parameter of that covariance, and the note
+names the structure:
+\itemize{
+\item one standard deviation when it is common to all the effects, as in
+\code{ar1()}, one per effect otherwise;
+\item one correlation when a single parameter gives them all: that of any
+two effects for \code{cs()}, that of two successive ones for \code{ar1()}. A
+\code{toep()} has one per lag;
+\item the range, for a correlation that depends on a distance (\code{ou()},
+\code{exp()}, \code{gau()}, \code{mat()}), and the smoothness of \code{mat()}. The note
+gives the formula they enter.
+}
+A reduced-rank term (\code{rr()}) has the standard deviation of each effect
+and no row for its loadings. A term whose matrix is given has the
+standard deviation it leaves to estimate (\code{propto()}), or no row
+(\code{equalto()}).
+
 In \code{broom::tidy()} the variance-component rows have
 \code{estimate_type = "vc"}, their terms are prefixed \verb{re::}, and the
-correlations carry a \verb{::cor} suffix.
+correlations carry a \verb{::cor} suffix. The parameter of a structured
+covariance is named after its term: \verb{re::id::visit::AR(1)::cor},
+\verb{re::id::visit::lag 2::cor}, \verb{re::site::position::range}.
 
 \strong{Fit statistics.} By default, \code{n}, one \verb{Groups (<group>)} row per grouping
 factor (\code{"n_groups"}), the \code{ICC}, the marginal and conditional

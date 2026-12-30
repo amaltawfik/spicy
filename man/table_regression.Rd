@@ -1063,9 +1063,10 @@ with the outcome times the mean standardized coefficient. The adjusted
 \eqn{R^2}{R^2} puts it in the formula of \code{summary.lm()} (van Ginkel &
 Karch 2024). It is not shown when the number of observations or the
 residual df vary between the data sets, and neither is shown with an
-offset. The
-variances of the random effects are averaged, without a standard error,
-and the ICC is computed from them. AIC, BIC, the log-likelihood and the
+offset. The variances and the covariances of the random effects are
+averaged, as is the correlation of a structured covariance (\code{ar1()},
+\code{cs()}), without a standard error, and the ICC is computed from the
+variances. AIC, BIC, the log-likelihood and the
 pseudo-\eqn{R^2}{R^2} are not shown: no accepted rule combines them.
 \code{show_columns = "fmi"} adds the fraction of missing information, and
 \code{tidy()} gives it with the other quantities of Rubin's rules.

@@ -1109,6 +1109,19 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
   # data.frame() arm is not reached.
   vc_df <- if (length(rows) > 0L) do.call(rbind, rows) else data.frame() # nocov
 
+  # The ICC of the same model fitted by lmer() or glmer(), left out for the
+  # same reason. It reads the effects one by one, before a structured block
+  # takes the rows of its parameters. None for the ordinal family, as for
+  # clmm().
+  factors <- names(fit$modelInfo$reTrms$cond$cnms)
+  effects <- .re_factor_names(vc_df, names(vc), factors)
+  icc <- if (is_ordinal) NA_real_ else .merMod_icc(effects, fit = fit)
+
+  blocks <- .glmmTMB_re_blocks(fit, names(vc))
+  structured <- Filter(function(b) b$structured, blocks)
+  keys <- vapply(structured, function(b) b$key, character(1))
+  vc_df <- vc_df[!vc_df$group %in% keys, , drop = FALSE]
+
   # Phase 7c7b: append correlation rows. glmmTMB's confint output
   # exposes them under rownames like "Cor.Days.(Intercept)|Subject".
   vc_df <- .glmmTMB_append_correlation_rows(vc_df, fit)
@@ -1119,6 +1132,13 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
   # the delta method on log(sd).
   vc_df <- .glmmTMB_attach_wald_se_ci(vc_df, fit, ci_level = ci_level)
 
+  # A structured block has the rows of its parameters.
+  vc_df <- .re_put_blocks(
+    vc_df,
+    .glmmTMB_structured_rows(fit, structured, vc, ci_level),
+    names(vc)
+  )
+
   # Last, so every row above carries its final values: put each grouping
   # factor's rows back together (see .merMod_order_blocks). The
   # correlation rows are appended in one lump above, which is right for a
@@ -1127,13 +1147,9 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
   # helper so one structure renders row-for-row alike on all three
   # engines. `names(vc)` is glmmTMB's own VarCorr order; nothing moves in
   # a one-factor fit.
-  factors <- names(fit$modelInfo$reTrms$cond$cnms)
+  structures <- .re_structures(blocks, vc_df, names(vc), factors)
   vc_df <- .re_factor_names(vc_df, names(vc), factors)
   vc_df <- .merMod_order_blocks(vc_df, unique(vc_df$group))
-
-  # The ICC of the same model fitted by lmer() or glmer(), left out for the
-  # same reason. None for the ordinal family, as for clmm().
-  icc <- if (is_ordinal) NA_real_ else .merMod_icc(vc_df, fit = fit)
 
   null_lrt <- .compute_null_model_lrt(fit)
   list(
@@ -1142,20 +1158,175 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
     icc_omitted = if (is_ordinal) {
       NA_character_
     } else {
-      .merMod_icc_omitted_reason(vc_df, icc)
+      .merMod_icc_omitted_reason(effects, icc)
     },
     method = method,
-    null_lrt = null_lrt
+    null_lrt = null_lrt,
+    structures = structures
   )
+}
+
+
+# The blocks of the conditional random effects (see .re_block()), named by
+# `keys` in VarCorr(). `theta` holds the parameters glmmTMB estimates for the
+# block and `free` the place of each among the estimated ones, NA for one
+# `map` holds. `map` can also make a structure homogeneous: cs() with one
+# standard deviation for all its effects is homcs(). `rank`: that of rr().
+# `scaled`: a propto() matrix whose diagonal varies, so that its parameter
+# is a scale and not the standard deviation of the effects. `silent`: a
+# structure the note leaves out, that of `(x || g)`, which glmmTMB fits as
+# diag(x | g) and lme4 as two independent bars.
+.glmmTMB_re_blocks <- function(fit, keys) {
+  rs <- fit$modelInfo$reStruc$condReStruc
+  cnms <- fit$modelInfo$reTrms$cond$cnms
+  theta <- glmmTMB::getME(fit, "theta")
+  map <- fit$obj$env$map$theta
+  free <- if (is.null(map)) seq_along(theta) else as.integer(map)
+  size <- vapply(rs, function(s) as.integer(s$blockNumTheta), integer(1))
+  twin <- c(diag = "homdiag", cs = "homcs", hetar1 = "ar1", toep = "homtoep")
+  lapply(seq_along(rs), function(k) {
+    j <- seq_len(size[k]) + sum(size[seq_len(k - 1L)])
+    n <- length(cnms[[k]])
+    type <- names(rs[[k]]$blockCode)
+    sds <- free[j[seq_len(n)]]
+    if (type %in% names(twin) && !anyNA(sds) && length(unique(sds)) == 1L) {
+      type <- twin[[type]]
+    }
+    bar <- str2lang(names(rs)[k])
+    b <- .re_block(keys[k], type, cnms[[k]], bar)
+    b$theta <- theta[j]
+    b$free <- free[j]
+    if (type == "rr") {
+      # n * d - d (d - 1) / 2 loadings for n effects and a rank d.
+      d <- seq_len(n)
+      b$rank <- which(n * d - choose(d, 2) == size[k])
+    }
+    # The log standard deviations of the given matrix, equal or not to four
+    # digits.
+    b$scaled <- type == "propto" && diff(range(b$theta[seq_len(n)])) > 1e-4
+    b$silent <- .re_is_double_bar(stats::formula(fit), bar)
+    b
+  })
+}
+
+# Whether the formula writes the bar `x | g` as `(x || g)`. A nested group,
+# `(x || a/b)`, gives a bar for each of its levels.
+.re_is_double_bar <- function(f, bar) {
+  any(vapply(
+    .re_terms_of(f),
+    function(e) {
+      e <- e[[2L]]
+      identical(e[[1L]], quote(`||`)) &&
+        identical(e[[2L]], bar[[2L]]) &&
+        all(all.vars(bar[[3L]]) %in% all.vars(e[[3L]]))
+    },
+    logical(1)
+  ))
+}
+
+
+# The rows of the structured blocks, one data frame per block. The SE is the
+# delta-method one and the interval the Wald one, on the scale glmmTMB
+# estimates each parameter on: the scale and the covariance behind the
+# intervals of the unstructured blocks. They are read off the parameters by
+# position: confint(parm = "theta_") counts the parameters of a structured
+# block and labels them with its first effects. NA without a Hessian
+# (`se = FALSE`) and at the boundary, where the singular note says why.
+.glmmTMB_structured_rows <- function(fit, blocks, vc, ci_level = 0.95) {
+  if (length(blocks) == 0L) {
+    return(list())
+  }
+  V <- fit$sdr$cov.fixed
+  own <- rownames(V) == "theta"
+  V <- if (is.null(V) || .glmmTMB_is_singular(fit)) {
+    n <- max(0L, unlist(lapply(blocks, `[[`, "free")), na.rm = TRUE)
+    matrix(NA_real_, n, n)
+  } else {
+    V[own, own, drop = FALSE]
+  }
+  z <- stats::qnorm(0.5 + ci_level / 2)
+  .re_structured_rows(blocks, vc, function(b, rows) {
+    .glmmTMB_blank_degenerate_vc(.glmmTMB_block_values(b, rows, V, z))
+  })
+}
+
+.glmmTMB_block_values <- function(b, rows, V, z) {
+  n <- length(b$effects)
+  k <- length(b$theta)
+  se <- suppressWarnings(sqrt(diag(V)))[b$free]
+  n_sd <- sum(.re_row_kind(rows) == "sd")
+  # The log of the standard deviations and its SE.
+  if (b$type == "rr") {
+    sds <- .glmmTMB_loading_sd(b, V)
+    u <- log(sds$sd)
+    s <- sds$se / sds$sd
+  } else if (b$type == "propto") {
+    # The last parameter is the log of the factor of the given matrix.
+    u <- b$theta[k] / 2 + if (b$scaled) 0 else b$theta[1L]
+    s <- se[k] / 2
+  } else {
+    u <- b$theta[seq_len(n_sd)]
+    s <- se[seq_len(n_sd)]
+  }
+  # The other parameters, the last of the block. The rate of ou() is the
+  # inverse of a range.
+  j <- k - rev(seq_len(nrow(rows) - n_sd)) + 1L
+  v <- if (b$type == "ou") -b$theta[j] else b$theta[j]
+  a <- 1 / (n - 1)
+  link <- switch(
+    b$type,
+    cs = ,
+    homcs = list(
+      inv = function(t) (1 + a) * stats::plogis(t) - a,
+      slope = function(t) (1 + a) * stats::dlogis(t)
+    ),
+    ar1 = ,
+    hetar1 = ,
+    toep = ,
+    homtoep = list(
+      inv = function(t) t / sqrt(1 + t^2),
+      slope = function(t) (1 + t^2)^(-3 / 2)
+    ),
+    list(inv = exp, slope = exp)
+  )
+  .re_block_values(
+    rows,
+    est = c(exp(u), link$inv(v)),
+    se = c(exp(u) * s, link$slope(v) * se[j]),
+    lower = c(exp(u - z * s), link$inv(v - z * se[j])),
+    upper = c(exp(u + z * s), link$inv(v + z * se[j]))
+  )
+}
+
+# The standard deviations of the effects of a reduced-rank block and their
+# SE: the norms of the rows of its loadings, a lower triangular matrix whose
+# diagonal comes first in theta, then the rest of it column by column.
+.glmmTMB_loading_sd <- function(b, V) {
+  n <- length(b$effects)
+  at <- matrix(0L, n, b$rank)
+  diag(at) <- seq_len(b$rank)
+  at[lower.tri(at)] <- seq_along(b$theta)[-seq_len(b$rank)]
+  out <- list(sd = numeric(n), se = numeric(n))
+  for (i in seq_len(n)) {
+    j <- at[i, at[i, ] > 0L]
+    l <- b$theta[j]
+    out$sd[i] <- sqrt(sum(l^2))
+    var_l <- drop(l %*% V[b$free[j], b$free[j], drop = FALSE] %*% l)
+    out$se[i] <- suppressWarnings(sqrt(var_l)) / out$sd[i]
+  }
+  out
 }
 
 
 # Phase 7c7b: append correlation rows from glmmTMB's confint output.
 # Rows like "Cor.Days.(Intercept)|Subject" become correlation rows
-# tagged with `is_correlation = TRUE`.
+# tagged with `is_correlation = TRUE`, for the blocks `vc_df` has.
 .glmmTMB_append_correlation_rows <- function(vc_df, fit) {
   if (!"is_correlation" %in% colnames(vc_df)) {
-    vc_df$is_correlation <- FALSE
+    vc_df$is_correlation <- rep(FALSE, nrow(vc_df))
+  }
+  if (all(vc_df$group == "Residual")) {
+    return(vc_df)
   }
   ci_sd <- tryCatch(
     # suppressWarnings on the merMod precedent (.merMod_attach_profile_ci):
@@ -1171,6 +1342,7 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
   }
   ci_sd <- as.matrix(ci_sd)
   cor_rows <- grep("^Cor\\.", rownames(ci_sd), value = TRUE)
+  cor_rows <- cor_rows[sub("^.*\\|", "", cor_rows) %in% vc_df$group]
   if (length(cor_rows) == 0L) {
     return(vc_df)
   }
@@ -1230,14 +1402,14 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
 # (SE(sd) = sd * SE(log sd), SE(sd^2) = 2 * sd * SE(sd)).
 .glmmTMB_attach_wald_se_ci <- function(vc_df, fit, ci_level = 0.95) {
   na_block <- function(df) {
-    df$std_error <- NA_real_
-    df$ci_lower <- NA_real_
-    df$ci_upper <- NA_real_
-    df$ci_method <- NA_character_
+    df$std_error <- rep(NA_real_, nrow(df))
+    df$ci_lower <- rep(NA_real_, nrow(df))
+    df$ci_upper <- rep(NA_real_, nrow(df))
+    df$ci_method <- rep(NA_character_, nrow(df))
     df
   }
   if (nrow(vc_df) == 0L) {
-    return(na_block(vc_df)) # nocov
+    return(na_block(vc_df))
   }
   if (!spicy_pkg_available("glmmTMB")) {
     return(na_block(vc_df)) # nocov
@@ -1250,21 +1422,21 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
     return(na_block(vc_df))
   }
 
-  ci_sd <- tryCatch(
-    # suppressWarnings: see the sibling call in
-    # .glmmTMB_append_correlation_rows().
-    suppressWarnings(.glmmTMB_theta_confint(fit, level = ci_level)),
-    error = function(e) NULL
-  )
-  if (is.null(ci_sd) || nrow(ci_sd) == 0L) {
-    return(na_block(vc_df))
+  # The residual has a row of its own below, without a random effect left
+  # to estimate too (`map`, a given matrix).
+  if (any(vc_df$group != "Residual")) {
+    ci_sd <- tryCatch(
+      # suppressWarnings: see the sibling call in
+      # .glmmTMB_append_correlation_rows().
+      suppressWarnings(.glmmTMB_theta_confint(fit, level = ci_level)),
+      error = function(e) NULL
+    )
+    if (is.null(ci_sd)) {
+      return(na_block(vc_df))
+    }
   }
-  ci_sd <- as.matrix(ci_sd)
 
-  vc_df$std_error <- NA_real_
-  vc_df$ci_lower <- NA_real_
-  vc_df$ci_upper <- NA_real_
-  vc_df$ci_method <- NA_character_
+  vc_df <- na_block(vc_df)
 
   # confint rownames look like:
   #   "Std.Dev.(Intercept)|Subject"  (variance term in group)
@@ -1348,7 +1520,7 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
       )
       idx <- grep(pattern, rownames(ci_sd))
       if (length(idx) != 1L) {
-        next # nocov
+        next # a standard deviation `map` holds
       }
       sd_est <- ci_sd[idx, "Estimate"]
       sd_lower <- ci_sd[idx, 1L]
@@ -1367,22 +1539,16 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
 }
 
 
-# glmmTMB's Wald table of the random-effect parameters ("Std.Dev.<term>|
-# <group>", "Cor.<t1>.<t2>|<group>"). On an ordinal fit (glmmTMB
-# 1.1.15.2) `parm = "theta_"` returns the row of the first cut-point,
-# "1|2", instead of the SD row, so the full table is read and its
-# conditional variance-component rows kept, unprefixed. The full table's
-# "cond.Std.Dev.(Intercept)|judge" on wine is exp(theta +/- z SE(theta)),
-# the interval the "theta_" route gives on every other family.
+# glmmTMB's Wald table of the conditional random effects ("Std.Dev.<term>|
+# <group>", "Cor.<t1>.<t2>|<group>"), taken from its full table, whose
+# prefix "cond." is there or not. `parm = "theta_"` picks rows of that table
+# by the position of the parameters (glmmTMB 1.1.15.2): on an ordinal fit it
+# returns the first cut-point, "1|2", and beside a structured block, which
+# has fewer parameters than rows, the interval of another row.
 .glmmTMB_theta_confint <- function(fit, level = 0.95) {
-  if (!.glmmTMB_is_ordinal(fit)) {
-    return(stats::confint(fit, method = "Wald", parm = "theta_", level = level))
-  }
-  ci <- stats::confint(fit, method = "Wald", level = level)
-  keep <- grepl("^cond\\.(Std\\.Dev|Cor)\\.", rownames(ci))
-  ci <- ci[keep, , drop = FALSE]
+  ci <- as.matrix(stats::confint(fit, method = "Wald", level = level))
   rownames(ci) <- sub("^cond\\.", "", rownames(ci))
-  ci
+  ci[grepl("^(Std\\.Dev|Cor)\\.", rownames(ci)), , drop = FALSE]
 }
 
 

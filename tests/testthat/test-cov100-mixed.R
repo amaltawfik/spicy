@@ -320,9 +320,9 @@ test_that("a probit glmer is titled Probit, not Logistic", {
 })
 
 
-# ---- 7. glmmTMB: vc guards when confint() has no theta rows ---------------
+# ---- 7. glmmTMB: a residual without a random effect -----------------------
 
-test_that("glmmTMB vc helpers pass through / NA out without theta rows", {
+test_that("glmmTMB vc helpers keep the residual without theta rows", {
   skip_if_not_installed("glmmTMB")
   fit <- glmmTMB::glmmTMB(mpg ~ wt, data = mtcars) # no random effects
   # Precondition: no theta parameters -> confint has zero rows.
@@ -349,13 +349,15 @@ test_that("glmmTMB vc helpers pass through / NA out without theta rows", {
   expect_identical(res_corr$variance, vc_df$variance)
   expect_false(any(res_corr$is_correlation))
 
-  # Wald SE/CI attacher: falls back to the NA block, keeping the
-  # original columns intact.
+  # Wald SE/CI attacher: the residual has its own interval, which needs no
+  # random effect. The original columns stay intact.
   res_wald <- .glmmTMB_attach_wald_se_ci(vc_df, fit)
   expect_identical(res_wald$variance, vc_df$variance)
   expect_identical(res_wald$sd, vc_df$sd)
-  expect_identical(res_wald$std_error, NA_real_)
-  expect_identical(res_wald$ci_lower, NA_real_)
-  expect_identical(res_wald$ci_upper, NA_real_)
-  expect_identical(res_wald$ci_method, NA_character_)
+  own <- confint(fit, method = "Wald", parm = "sigma")
+  expect_equal(res_wald$ci_lower, own[1L, 1L]^2)
+  expect_equal(res_wald$ci_upper, own[1L, 2L]^2)
+  se_log <- log(own[1L, 2L] / own[1L, 1L]) / (2 * stats::qnorm(0.975))
+  expect_equal(res_wald$std_error, 2 * own[1L, 3L]^2 * se_log)
+  expect_identical(res_wald$ci_method, "wald")
 })

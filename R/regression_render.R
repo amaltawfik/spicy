@@ -3088,10 +3088,13 @@ resolve_label <- function(term, labels) {
   smooth <- block %in% .REG_BLOCK_SMOOTH
   alt <- cf$term == paste0(cf$label, ":", block)
   cf$name <- sub(" @ .*$", "", cf$label)
-  cor <- re & endsWith(cf$term, "::cor")
-  cf$name[re] <- sub("^re::.*?::", "", cf$term[re], perl = TRUE)
-  cf$name[cor] <- sub("::cor$", "", cf$name[cor])
-  cf$at <- ifelse(re, nchar(cf$label) - nchar(cf$name) - cor, 0L)
+  key <- .re_key_parts(cf$term[re])
+  cf$name[re] <- key$term
+  # After the glyph and the group, in parentheses for a pair of effects.
+  start <- regexpr(" ", cf$label[re], fixed = TRUE) + nchar(key$group) + 1L
+  pair <- substring(cf$label[re], start + 1L) == paste0("(", key$term, ")")
+  cf$at <- rep(0L, nrow(cf))
+  cf$at[re] <- start + pair
   cf$alt <- alt
   cf <- cf[
     (re | smooth | alt | block %in% .REG_BLOCK_NPO) &
@@ -3191,9 +3194,9 @@ resolve_label <- function(term, labels) {
 # clusters, the weights and the offset, the subjects of an mmrm fit, the
 # strata and clusters of a design, the coefficients a logistf fit gives no
 # interval, those a panel model drops, the random effects of a table of
-# outcomes. The one place that knows where they are held: read for their
-# names (above), written for their labels (the note). `coef()` is applied to
-# the names of coefficients.
+# outcomes and those with a structured covariance. The one place that knows
+# where they are held: read for their names (above), written for their
+# labels (the note). `coef()` is applied to the names of coefficients.
 .reg_map_note_vars <- function(frame, show, coef = show) {
   info <- frame$info
   x <- info$extras
@@ -3235,6 +3238,12 @@ resolve_label <- function(term, labels) {
   x$panel_vars$dropped <- dropped
   x$outcomes_groups <- lapply(x$outcomes_groups, each)
   x$outcomes_vars <- each(x$outcomes_vars)
+  for (k in seq_along(info$random_effects$structures)) {
+    s <- info$random_effects$structures[[k]]
+    s$group <- named(s$group)
+    s$vars <- each(s$vars, coef)
+    info$random_effects$structures[[k]] <- s
+  }
   # The models of a table of outcomes, one by one.
   fit <- attr(frame, "fit")
   if (!is.null(x$outcome_infos)) {
@@ -3351,7 +3360,7 @@ resolve_label <- function(term, labels) {
         # The grouping factor stands in the head: "\u03C3 id ".
         head <- substr(x$label, 1L, x$at)
         if (x$parent_var %in% .REG_BLOCK_RE) {
-          g <- sub("^re::(.*?)::.*$", "\\1", x$term, perl = TRUE)
+          g <- .re_key_parts(x$term)$group
           g <- paste0(" ", c(g, .reg_group_label(g, labels)), " ")
           head <- sub(g[1L], g[2L], head, fixed = TRUE)
         }

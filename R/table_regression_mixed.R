@@ -57,7 +57,9 @@
 #'     and squared for \eqn{\sigma^2}{sigma^2}: by spicy for `lmer` and
 #'     `glmer`, by the engine otherwise (`nlme::intervals()`,
 #'     `glmmTMB::confint()`). The residual row of a Gaussian `glmmTMB` fit
-#'     has its SE and CI too. Correlation rows (\eqn{\rho}{rho}) have no unit and are unchanged.
+#'     has its SE and CI too. Correlation rows (\eqn{\rho}{rho}) have no
+#'     unit and are unchanged, as are the range and the smoothness of a
+#'     spatial covariance.
 #'     For `lmer` and `glmer` their SE comes from the same Hessian, and
 #'     the CI is the Wald interval on
 #'     \eqn{\mathrm{atanh}(\rho)}{atanh(rho)},
@@ -68,6 +70,10 @@
 #'     \eqn{\rho / \sqrt{1 - \rho^2}}{rho / sqrt(1 - rho^2)} in a two-term
 #'     block, with the engine's CI. In a `glmmTMB` block of three terms or
 #'     more it is the width of glmmTMB's interval divided by \eqn{2z}{2z}.
+#'     In a `glmmTMB` block with a structured covariance, every row has the
+#'     delta-method SE and the Wald CI of its parameter on the scale
+#'     glmmTMB estimates it on, the logarithm for a standard deviation, a
+#'     range or a smoothness.
 #'     nlme computes the covariance matrix behind the SE of an `lme` fit
 #'     by finite differences. With nlme's default step and a
 #'     random-effect correlation close to zero, the SE can be off by
@@ -246,9 +252,30 @@
 #' components render as further blocks, described in
 #' [table_regression_counts] (`show_components`).
 #'
+#' **Structured covariances.** A random-effect term with a structured
+#' covariance (those of `glmmTMB`; `ar1()`, `cs()` and `diag()` in `lme4`
+#' 2.0 or later) has one row per parameter of that covariance, and the note
+#' names the structure:
+#' \itemize{
+#'   \item one standard deviation when it is common to all the effects, as in
+#'     `ar1()`, one per effect otherwise;
+#'   \item one correlation when a single parameter gives them all: that of any
+#'     two effects for `cs()`, that of two successive ones for `ar1()`. A
+#'     `toep()` has one per lag;
+#'   \item the range, for a correlation that depends on a distance (`ou()`,
+#'     `exp()`, `gau()`, `mat()`), and the smoothness of `mat()`. The note
+#'     gives the formula they enter.
+#' }
+#' A reduced-rank term (`rr()`) has the standard deviation of each effect
+#' and no row for its loadings. A term whose matrix is given has the
+#' standard deviation it leaves to estimate (`propto()`), or no row
+#' (`equalto()`).
+#'
 #' In `broom::tidy()` the variance-component rows have
 #' `estimate_type = "vc"`, their terms are prefixed `re::`, and the
-#' correlations carry a `::cor` suffix.
+#' correlations carry a `::cor` suffix. The parameter of a structured
+#' covariance is named after its term: `re::id::visit::AR(1)::cor`,
+#' `re::id::visit::lag 2::cor`, `re::site::position::range`.
 #'
 #' **Fit statistics.** By default, `n`, one `Groups (<group>)` row per grouping
 #' factor (`"n_groups"`), the `ICC`, the marginal and conditional

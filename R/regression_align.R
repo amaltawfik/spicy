@@ -494,13 +494,12 @@ align_frames <- function(
     blk_terms <- unique(coefs_long$term[coefs_long$factor_term %in% blk])
     if (length(blk_terms) > 0L) {
       blk_in_order <- intersect(term_order, blk_terms)
-      # Within the Random effects block, the Residual row(s) sort LAST --
-      # in a multi-model table the first-appearance order would otherwise
-      # interleave a residual before a later model's slope / correlation
-      # rows (spec section 5: residual closes the block).
       if (identical(blk, .REG_BLOCK_RE)) {
-        is_resid <- startsWith(blk_in_order, "re::Residual::")
-        blk_in_order <- c(blk_in_order[!is_resid], blk_in_order[is_resid])
+        rows <- coefs_long[coefs_long$factor_term %in% blk, ]
+        rows <- rows[order(rows$factor_level_pos), ]
+        blk_in_order <- .re_merge_keys(
+          split(rows$term, factor(rows$model_id, unique(coefs_long$model_id)))
+        )
       }
       term_order <- c(setdiff(term_order, blk_terms), blk_in_order)
     }

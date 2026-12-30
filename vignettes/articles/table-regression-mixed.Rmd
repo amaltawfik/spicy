@@ -823,6 +823,29 @@ odds of structural absence (OR 0.18). Component blocks are covered in
 depth in [*Count and two-part regression tables*](table-regression-counts.html); opt out
 with `show_components = FALSE`.
 
+A random-effect term can also have a structured covariance. Left
+unstructured, the ten days of `sleepstudy` would have 10 standard
+deviations and 45 correlations. A first-order autoregressive structure
+has two parameters: a standard deviation common to all the days, and the
+correlation ρ between two successive days, days that are *k* apart being
+correlated at ρ^*k*^. The table has one row for each, and the note names
+the structure:
+
+```{r glmmtmb-ar1, eval = have_glmmTMB}
+daily <- transform(sleepstudy, day = factor(Days))
+afit <- glmmTMB::glmmTMB(
+  Reaction ~ Days + ar1(0 + day | Subject), data = daily
+)
+table_regression(afit)
+```
+
+The deviations of a subject from the common trend are correlated at 0.88
+from one day to the next. The help page
+[`?table_regression_mixed`](../reference/table_regression_mixed.html)
+lists the rows of the other structures. `lme4` fits `ar1()`, `cs()`, and
+`diag()` terms too, from version 2.0: their rows are the same, without a
+standard error.
+
 ## `nlme::lme`
 
 Beyond legacy code, `lme()` remains the engine of choice when the
@@ -966,8 +989,9 @@ pkgdown_dark_gt(table_regression(fit, output = "gt"))
 
 In [`broom::tidy()`](https://broom.tidymodels.org) the
 variance-component rows are marked `estimate_type = "vc"` and their
-terms are prefixed `re::` (correlations carry a `::cor` suffix), so
-they filter cleanly:
+terms are prefixed `re::` (correlations carry a `::cor` suffix, after the
+name of the parameter for a structured covariance, as in
+`re::Subject::day::AR(1)::cor`), so they filter cleanly:
 
 ```{r broom, eval = have_broom}
 td <- broom::tidy(table_regression(fit))

@@ -3132,14 +3132,9 @@ build_abbreviations_footer_block_from_frames <- function(
     if (!any(f$coefs$estimate_type %in% "vc")) {
       next
     }
-    vc <- f$info$random_effects$variance_components
-    is_cor <- if (!is.null(vc$is_correlation)) {
-      vc$is_correlation %in% TRUE
-    } else {
-      rep(FALSE, NROW(vc))
-    }
-    has_sd <- has_sd || any(!is_cor)
-    has_cor <- has_cor || any(is_cor)
+    kind <- .re_row_kind(f$info$random_effects$variance_components)
+    has_sd <- has_sd || any(kind == "sd")
+    has_cor <- has_cor || any(kind == "cor")
   }
   c(
     if (has_sd) {
@@ -4291,6 +4286,19 @@ build_random_effects_footer_block_from_frames <- function(
     NULL
   )
 
+  # The covariance of the structured blocks, said once for the models that
+  # share it.
+  covariance <- vapply(
+    frames,
+    function(f) .re_structures_text(f$info$random_effects$structures),
+    character(1)
+  )
+  idx <- which(nzchar(covariance))
+  test_line <- c(
+    if (length(idx)) .note_lines_by_model(frames, idx, covariance[idx]),
+    test_line
+  )
+
   # Prefix with "Model k:" only when more than one frame contributes
   # content.
   if (length(per_model) == 1L) {
@@ -4714,7 +4722,8 @@ build_nested_gam_footer_block_from_frames <- function(
 #   * SE(sigma)  = SE(sigma^2) / (2 * sigma)
 #   * CI(sigma)  = sqrt(CI(sigma^2))  -- monotonic on sigma^2 >= 0
 #   * For correlation rows (is_correlation == TRUE), no scale change
-#     applies: \u03C1 is unitless, so the values pass through unchanged.
+#     applies: \u03C1 is unitless, so the values pass through unchanged. Nor
+#     for the range and the smoothness of a spatial covariance.
 .re_components_on_scale <- function(vc_df, target_scale = c("sd", "variance")) {
   target_scale <- match.arg(target_scale)
   if (!is.data.frame(vc_df) || nrow(vc_df) == 0L) {
@@ -4725,17 +4734,8 @@ build_nested_gam_footer_block_from_frames <- function(
   }
 
   out <- vc_df
-  is_corr <- if ("is_correlation" %in% colnames(vc_df)) {
-    isTRUE(vc_df$is_correlation) | vc_df$is_correlation %in% TRUE
-  } else {
-    rep(FALSE, nrow(vc_df))
-  }
-  # For non-correlation rows: convert variance -> sd via sqrt + Delta-method.
-  for (i in seq_len(nrow(vc_df))) {
-    if (isTRUE(is_corr[i])) {
-      next
-    } # correlation row, leave as-is
-
+  # Convert variance -> sd via sqrt + Delta-method.
+  for (i in which(.re_row_kind(vc_df) == "sd")) {
     var_est <- vc_df$variance[i]
     if (is.finite(var_est) && var_est >= 0) {
       out$variance[i] <- sqrt(var_est) # column repurposed as "estimate"
@@ -4983,17 +4983,14 @@ build_component_blocks_footer_block_from_frames <- function(
 
   # Convert SD / variance / SE / CI to the requested display scale (Delta
   # method for the SD scale). `.re_components_on_scale` repurposes the
-  # `variance` column as the scaled point estimate; correlation rows keep their
+  # `variance` column as the scaled point estimate; the other rows keep their
   # value in `corr`.
   vc <- .re_components_on_scale(vc, re_scale)
-  is_corr <- if ("is_correlation" %in% names(vc)) {
-    vc$is_correlation %in% TRUE
-  } else {
-    rep(FALSE, nrow(vc))
-  }
+  kind <- .re_row_kind(vc)
   is_resid <- !is.na(vc$group) & vc$group == "Residual"
+  param <- vc$param %||% rep(NA_character_, nrow(vc))
 
-  est <- ifelse(is_corr, vc$corr, vc$variance)
+  est <- ifelse(kind == "sd", vc$variance, vc$corr)
   se <- if ("std_error" %in% names(vc)) {
     vc$std_error
   } else {
@@ -5008,7 +5005,13 @@ build_component_blocks_footer_block_from_frames <- function(
   label <- vapply(
     seq_len(nrow(vc)),
     function(i) {
-      .re_panel_label(vc$group[i], vc$term[i], is_corr[i], is_resid[i])
+      .re_panel_label(
+        vc$group[i],
+        vc$term[i],
+        kind[i] == "cor",
+        is_resid[i],
+        param[i]
+      )
     },
     character(1)
   )
@@ -5016,14 +5019,14 @@ build_component_blocks_footer_block_from_frames <- function(
   # the SD labels to sigma-squared (correlations are unitless, untouched).
   # The two glyphs are the registry's, as the note that defines them.
   if (identical(re_scale, "variance")) {
-    label[!is_corr] <- sub(
+    label[kind == "sd"] <- sub(
       paste0("^", .escape_regex(spicy_str("symbol_sigma")), " "),
       paste0(spicy_str("symbol_sigma_sq"), " "),
-      label[!is_corr]
+      label[kind == "sd"]
     )
   }
-  # Stable per-(group, term) key so RE rows align across models by structure.
-  key <- paste0("re::", vc$group, "::", vc$term, ifelse(is_corr, "::cor", ""))
+  # One key per row, so RE rows align across models by structure.
+  key <- .re_row_key(vc)
 
   new <- data.frame(
     term = key,
@@ -5054,7 +5057,7 @@ build_component_blocks_footer_block_from_frames <- function(
     row_key <- paste(vc$group, vc$term, sep = "\r")
     test_key <- paste(term_tests$group, term_tests$term, sep = "\r")
     idx <- match(row_key, test_key)
-    hit <- !is.na(idx) & !is_corr & !is_resid
+    hit <- !is.na(idx) & kind == "sd" & !is_resid
     new$statistic[hit] <- term_tests$statistic[idx[hit]]
     new$df[hit] <- term_tests$df[idx[hit]]
     new$p_value[hit] <- term_tests$p_value[idx[hit]]
@@ -5100,11 +5103,42 @@ format_p_value_for_panel <- function(p, decimal_mark = ".") {
 
 # Label for a single row of the random-effects panel. The glyphs are the
 # registry's (`symbol_sigma`, `symbol_rho`), the very keys the note's
-# definitions of these rows read.
-.re_panel_label <- function(group, term, is_correlation, is_residual) {
+# definitions of these rows read. `param`: the parameter a row of a whole
+# structured block holds (see .re_block_rows()).
+.re_panel_label <- function(
+  group,
+  term,
+  is_correlation,
+  is_residual,
+  param = NA_character_
+) {
   sigma <- spicy_str("symbol_sigma")
   if (isTRUE(is_residual)) {
     return(paste(sigma, "(Residual)"))
+  }
+  if (!is.na(param)) {
+    block <- paste(group, term)
+    if (param %in% .RE_DISTANCE_PARAMS) {
+      head <- switch(
+        param,
+        range = spicy_str("label_re_range"),
+        smoothness = spicy_str("label_re_smoothness")
+      )
+      return(paste(head, block))
+    }
+    if (!isTRUE(is_correlation)) {
+      return(paste(sigma, block))
+    }
+    lag <- sub("^lag ", "", param)
+    code <- if (lag == param) param else spicy_fmt("label_re_lag", lag)
+    return(paste(
+      c(
+        spicy_str("symbol_rho"),
+        block,
+        if (nzchar(code)) sprintf("(%s)", code)
+      ),
+      collapse = " "
+    ))
   }
   if (isTRUE(is_correlation)) {
     return(sprintf("%s %s (%s)", spicy_str("symbol_rho"), group, term))
@@ -5123,8 +5157,8 @@ format_p_value_for_panel <- function(p, decimal_mark = ".") {
   if (is.null(re)) {
     return(NULL)
   }
-  vc <- re$variance_components
-  if (is.null(vc) || !is.data.frame(vc) || nrow(vc) == 0L) {
+  # A block whose covariance matrix is given has no row.
+  if (NROW(re$variance_components) == 0L && length(re$structures) == 0L) {
     return(NULL)
   }
 

@@ -945,9 +945,35 @@ inform_lmertest_hint <- function() {
   # is not reached.
   vc_df <- if (length(rows) > 0L) do.call(rbind, rows) else data.frame() # nocov
 
+  # The ICC reads the effects one by one, before a structured block takes
+  # the rows of its parameters.
+  factors <- names(lme4::getME(fit, "cnms"))
+  effects <- .re_factor_names(vc_df, names(vc), factors)
+  icc <- .merMod_icc(effects, fit = fit)
+
+  blocks <- .merMod_re_blocks(fit, names(vc))
+  structured <- Filter(function(b) b$structured, blocks)
+  keys <- vapply(structured, function(b) b$key, character(1))
+  vc_df <- vc_df[!vc_df$group %in% keys, , drop = FALSE]
+
   # Phase 7c7b: append correlation rows from VarCorr's correlation
   # attribute (estimates; their SE / CI are attached below).
   vc_df <- .merMod_append_correlation_rows(vc_df, fit)
+  # The parameters of a structured block are its rows: its standard
+  # deviations, relative to that of the residual in an lmer() (`useSc`),
+  # then its correlation. The matrix of VarCorr() does not always give them
+  # back: with the correlation of a cs() at its lower bound, lme4 2.1.0 has
+  # NaN for the last effect. No SE: the Hessian behind those of lme4 covers
+  # unstructured blocks only.
+  scale <- if (isTRUE(attr(vc, "useSc"))) attr(vc, "sc") else 1
+  values <- function(b, rows) {
+    .re_block_values(rows, b$par * ifelse(rows$is_correlation, 1, scale))
+  }
+  vc_df <- .re_put_blocks(
+    vc_df,
+    .re_structured_rows(structured, vc, values),
+    names(vc)
+  )
 
   # Uncertainty for the variance-component rows, per `re_ci`:
   #   * "profile": lme4's own profile-likelihood intervals (no SE by
@@ -968,21 +994,70 @@ inform_lmertest_hint <- function() {
 
   # Last, so every row above carries its final values: put each
   # grouping factor's rows back together (see .merMod_order_blocks).
-  factors <- names(lme4::getME(fit, "cnms"))
+  structures <- .re_structures(blocks, vc_df, names(vc), factors)
   vc_df <- .re_factor_names(vc_df, names(vc), factors)
   vc_df <- .merMod_order_blocks(vc_df, unique(vc_df$group))
-
-  icc <- .merMod_icc(vc_df, fit = fit)
 
   null_lrt <- .compute_null_model_lrt(fit)
   list(
     variance_components = vc_df,
     icc = icc,
-    icc_omitted = .merMod_icc_omitted_reason(vc_df, icc),
+    icc_omitted = .merMod_icc_omitted_reason(effects, icc),
     method = method,
     null_lrt = null_lrt,
-    re_se_unavailable = re_se_unavailable
+    re_se_unavailable = re_se_unavailable,
+    structures = structures
   )
+}
+
+
+# The covariance structure of each random-effect term, under the names of
+# glmmTMB. lme4 (>= 2.0) gives it by the class of the term and by its `hom`,
+# one variance for all the effects.
+.merMod_re_types <- function(fit) {
+  if (!"getReCovs" %in% getNamespaceExports("lme4")) {
+    return(rep("us", length(fit@cnms))) # nocov
+  }
+  vapply(
+    lme4::getReCovs(fit),
+    function(x) {
+      type <- sub("^Covariance\\.", "", class(x)[1L])
+      hom <- isTRUE(attr(x, "hom"))
+      if (type == "us") {
+        "us"
+      } else if (type == "ar1") {
+        if (hom) "ar1" else "hetar1"
+      } else {
+        paste0(if (hom) "hom", type)
+      }
+    },
+    character(1)
+  )
+}
+
+# The random-effect blocks of an lme4 fit (see .re_block()), named by `keys`
+# in VarCorr(); none when they are all unstructured. `par` holds the
+# parameters of the block. The bar of a block has its grouping factor and its
+# columns, or as many of them when the contrasts in force are no longer those
+# of the fit.
+.merMod_re_blocks <- function(fit, keys) {
+  type <- .merMod_re_types(fit)
+  if (all(type == "us")) {
+    return(list())
+  }
+  mm <- lme4::getME(fit, "mmList")
+  bars <- lapply(names(mm), str2lang)
+  groups <- vapply(bars, function(b) deparse1(b[[3L]]), character(1))
+  lapply(which(type != "us"), function(k) {
+    effects <- fit@cnms[[k]]
+    on_group <- groups == names(fit@cnms)[k]
+    same <- vapply(mm, function(m) identical(colnames(m), effects), NA)
+    as_many <- vapply(mm, ncol, integer(1)) == length(effects)
+    at <- c(which(on_group & same), which(on_group & as_many))[1L]
+    b <- .re_block(keys[k], type[k], effects, bars[[at]])
+    b$par <- lme4::getReCovs(fit)[[k]]@par
+    b
+  })
 }
 
 
@@ -993,7 +1068,7 @@ inform_lmertest_hint <- function() {
 # `.merMod_attach_wald_se_ci()`.
 .merMod_append_correlation_rows <- function(vc_df, fit) {
   if (!"is_correlation" %in% colnames(vc_df)) {
-    vc_df$is_correlation <- FALSE
+    vc_df$is_correlation <- rep(FALSE, nrow(vc_df))
   }
   vc <- tryCatch(lme4::VarCorr(fit), error = function(e) NULL)
   if (is.null(vc)) {
@@ -1001,13 +1076,9 @@ inform_lmertest_hint <- function() {
   }
 
   rows_extra <- list()
-  for (group in names(vc)) {
-    g_vc <- vc[[group]]
-    corr_mat <- attr(g_vc, "correlation")
-    # `diag(x | g)` has no correlation to show (lme4 >= 2.0-0).
-    if (
-      is.null(corr_mat) || nrow(corr_mat) < 2L || inherits(g_vc, "vcmat_diag")
-    ) {
+  for (group in intersect(names(vc), vc_df$group)) {
+    corr_mat <- attr(vc[[group]], "correlation")
+    if (is.null(corr_mat) || nrow(corr_mat) < 2L) {
       next
     }
     nms <- rownames(corr_mat)
@@ -1038,16 +1109,28 @@ inform_lmertest_hint <- function() {
 }
 
 
-# The rows of a variance-components table under the name of their grouping
-# factor, `factors`, in the order of `keys`, the names of VarCorr(): two
-# terms on one factor, such as those of `(x || g)`, are "g" and "g.1" there.
-# The names are kept as they are where two rows would become the same.
-.re_factor_names <- function(vc_df, keys, factors) {
+# The name the rows of each random-effect block show: its grouping factor,
+# `factors`, in the order of `keys`, the names of VarCorr(). Two terms on one
+# factor, such as those of `(x || g)`, are "g" and "g.1" in VarCorr(): these
+# names are kept where two rows would become the same.
+.re_group_names <- function(vc_df, keys, factors) {
   i <- match(vc_df$group, keys)
   group <- ifelse(is.na(i), vc_df$group, factors[i])
-  if (!anyDuplicated(paste(group, vc_df$term, sep = "\r"))) {
-    vc_df$group <- group
-  }
+  row <- paste(
+    group,
+    vc_df$term,
+    vc_df$param,
+    vc_df$is_correlation,
+    sep = "\r"
+  )
+  if (anyDuplicated(row)) keys else factors
+}
+
+# The rows of a variance-components table under these names.
+.re_factor_names <- function(vc_df, keys, factors) {
+  i <- match(vc_df$group, keys)
+  shown <- .re_group_names(vc_df, keys, factors)
+  vc_df$group <- ifelse(is.na(i), vc_df$group, shown[i])
   vc_df
 }
 

@@ -256,6 +256,14 @@
   )
 }
 
+# The random part of a mixed model: the effects of each bar and the structure
+# of their covariance, which the terms of the model frame do not tell.
+.mi_random_part <- function(fit) {
+  if (isS4(fit)) {
+    list(lme4::getME(fit, "cnms"), .merMod_re_types(fit))
+  }
+}
+
 # Is each of the expressions `vars` of a formula computed from the data,
 # `I(x - mean(x))`, on a variable that differs between the data sets? One
 # with a basis of its own in `bases`, the `predvars`, has been compared
@@ -675,7 +683,7 @@
       if (!isS4(fit)) fit$method %||% fit$link
     ),
     thresholds = if (inherits(fit, "clm")) fit$threshold,
-    random = if (isS4(fit)) lme4::getME(fit, "cnms"),
+    random = .mi_random_part(fit),
     strata = grep("^(survival::)?strata\\(", tl, value = TRUE),
     offset = grep("^\\(?offset\\(?", names(mf), value = TRUE)
   )
@@ -1244,9 +1252,10 @@
 }
 
 # The random part of a pooled model: the mean of the variances, and the
-# correlations of the mean covariances. No rule gives their standard
-# errors, left empty as for a singular fit. The ICC is that of the mean
-# variances.
+# correlations of the mean covariances. The correlation of a structured
+# block, one parameter for several pairs of effects, is its mean. No rule
+# gives their standard errors, left empty as for a singular fit. The ICC is
+# that of the mean variances, for a model that has one.
 .mi_random_effects <- function(frames, fits) {
   re <- lapply(frames, function(f) f$info$random_effects)
   vcs <- lapply(re, `[[`, "variance_components")
@@ -1254,15 +1263,16 @@
   if (nrow(vc) == 0L) {
     return(empty_random_effects())
   }
-  id <- function(v) paste(v$group, v$term, sep = "\r")
-  vcs <- lapply(vcs, function(v) v[match(id(vc), id(v)), ])
+  vcs <- lapply(vcs, function(v) v[match(.re_row_key(vc), .re_row_key(v)), ])
   mean_of <- function(f) {
     rowMeans(matrix(vapply(vcs, f, numeric(nrow(vc))), ncol = length(vcs)))
   }
   vc$variance <- mean_of(function(v) v$variance)
   vc$sd <- sqrt(vc$variance)
+  block <- !is.na(vc$param %||% rep(NA, nrow(vc)))
+  vc$corr[block] <- mean_of(function(v) v$corr)[block]
   # Each correlation row: the rows of its two terms, whose names it joins.
-  for (r in which(vc$is_correlation)) {
+  for (r in which(vc$is_correlation & !block)) {
     own <- which(vc$group == vc$group[r] & !vc$is_correlation)
     two <- expand.grid(i = own, j = own)
     two <- two[
@@ -1282,7 +1292,7 @@
     vcs,
     fits
   )
-  icc <- if (anyNA(resid)) {
+  icc <- if (anyNA(resid) || is.na(re[[1L]]$icc)) {
     NA_real_
   } else {
     var_r <- vc$variance[vc$group != "Residual"]
@@ -1293,7 +1303,8 @@
     icc = icc,
     icc_omitted = re[[1L]]$icc_omitted,
     method = re[[1L]]$method,
-    null_lrt = NULL
+    null_lrt = NULL,
+    structures = re[[1L]]$structures
   )
 }
 
