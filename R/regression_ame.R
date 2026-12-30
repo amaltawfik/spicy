@@ -1225,11 +1225,16 @@ extract_ame_satterthwaite <- function(
   if (binary && !own) col else held
 }
 
+# What the columns of `.ame_lm_frame()` hold, one expression for each.
+.ame_lm_expressions <- function(fit) {
+  tt <- stats::delete.response(stats::terms(fit))
+  c(as.list(attr(tt, "variables"))[-1L], .ame_lm_offset(fit))
+}
+
 # Does `v` enter the design only as a bare column, and no offset? Then the
 # design is linear in v, and one step of any size gives the exact slope.
 .ame_lm_enters_linearly <- function(fit, v) {
-  tt <- stats::delete.response(stats::terms(fit))
-  expr <- c(as.list(attr(tt, "variables"))[-1L], .ame_lm_offset(fit))
+  expr <- .ame_lm_expressions(fit)
   uses <- vapply(expr, function(e) v %in% all.vars(e), logical(1))
   bare <- vapply(expr, function(e) identical(e, as.name(v)), logical(1))
   !any(uses & !bare)
@@ -1380,18 +1385,27 @@ build_numeric_ame_contrast <- function(
 # at v = ref). Captures average effect of switching v from ref to
 # lvl while keeping other variables at their observed values. The
 # factor is set in the model frame, where `factor(cyl)` is the column, and
-# its variable in the data, for the other terms and the offset that read it.
+# its variable in the data, for the other columns that read it.
 build_factor_ame_contrast <- function(fit, v, lvl, ref) {
   data <- .ame_lm_raw_data(fit)
   mf <- .ame_lm_frame(fit, data)
   col <- .ame_level_column(v, mf, data, .terms_on_own_levels(fit, data))
   # The variable of the data at the value that has this level.
   held <- mf[[.ame_factor_column(col, v, mf, fit)]] %||% data[[v]]
+  reads <- vapply(.ame_lm_expressions(fit), function(e) v %in% all.vars(e), NA)
+  others <- reads & !(names(mf) == col & is.factor(mf[[col]]))
+  rows <- seq_len(nrow(data))
   design_at <- function(level) {
-    data[[v]][] <- data[[v]][match(level, as.character(held))]
-    nd <- .ame_lm_frame(fit, data)
+    nd <- mf
     if (is.factor(mf[[col]])) {
       nd[[col]] <- factor(rep(level, nrow(mf)), levels = levels(mf[[col]]))
+    }
+    if (any(others)) {
+      # Above the rows of the data: `factor(v, labels = )` needs every value
+      # of `v`.
+      both <- data[c(rows, rows), , drop = FALSE]
+      both[[v]][rows] <- data[[v]][match(level, as.character(held))]
+      nd[others] <- .ame_lm_frame(fit, both)[rows, others, drop = FALSE]
     }
     .ame_lm_design(fit, nd)
   }

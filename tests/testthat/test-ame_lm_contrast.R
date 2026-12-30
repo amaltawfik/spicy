@@ -616,6 +616,19 @@ test_that("a factor another term reads moves there too", {
       label = vc
     )
   }
+  # `labels` needs every value of the variable, which stands at one here.
+  d$m <- as.integer(d$g)
+  labelled <- lm(
+    y ~ factor(m, labels = c("a", "b", "c")) + I(m == 2):x + z,
+    data = d
+  )
+  want <- a[match(c("gb", "gc"), a$term), ]
+  got <- .ame_long(labelled, vcov = "CR2", cluster = d$cl)
+  got <- got[startsWith(got$term, "factor(m"), ]
+  got <- got[match(c("b", "c"), got$factor_level), ]
+  for (col in c("estimate", "std.error", "df")) {
+    expect_equal(got[[col]], want[[col]], tolerance = 1e-8, label = col)
+  }
 })
 
 test_that("the rows of zero weight are left out of the AME of an lm under CR2", {

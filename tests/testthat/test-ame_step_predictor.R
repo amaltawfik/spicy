@@ -308,7 +308,7 @@ test_that("the AME of factor(k, labels = ) are on the rows of its labels", {
       ...
     ))
     x <- x[x$estimate_type == "ame" & !is.na(x$factor_level), ]
-    x[c("factor_level", "estimate", "std.error")]
+    x[c("factor_level", "estimate", "std.error", "df")]
   }
   routes <- list(list())
   if (requireNamespace("clubSandwich", quietly = TRUE)) {
@@ -336,6 +336,7 @@ test_that("the AME of factor(k, labels = ) are on the rows of its labels", {
       expect_equal(got$factor_level, want$factor_level)
       expect_equal(got$estimate, want$estimate, tolerance = 1e-5)
       expect_equal(got$std.error, want$std.error, tolerance = 1e-3)
+      expect_equal(got$df, want$df, tolerance = 1e-3)
     }
   }
 })
