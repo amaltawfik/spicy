@@ -1295,7 +1295,8 @@ test_that("the note names the scope of df beside the tests it leaves", {
     )
   }
   if (requireNamespace("sampleSelection", quietly = TRUE)) {
-    d$sel <- as.integer(d$x2 > 0.3)
+    # Not decided by `x2` alone, which would leave no variance to test on.
+    d$sel <- as.integer(d$x2 + d$y2 > 0.7)
     d$ysel <- ifelse(d$sel == 1L, d$y, NA)
     fs <- sampleSelection::selection(sel ~ x2, ysel ~ x1, data = d)
     expect_match(
