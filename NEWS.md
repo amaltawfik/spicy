@@ -1962,6 +1962,10 @@ output may still change.
 * The AME of a model whose matrix response is kept outside the data,
   such as a `multinom()` model, are computed. The column was empty.
 
+* The AME of an `lme()`, `gls()`, `tobit()` or `survreg()` model with a
+  predictor kept outside the data are computed. The table left out the
+  AME of that predictor, or every AME of the model.
+
 * The AME of a predictor that enters the model through one transformed
   term, such as `log(x + 1)` or `I(x^2)`, sit on the row of that term,
   as for `log(x)`. The note says that they are per unit of the variable
