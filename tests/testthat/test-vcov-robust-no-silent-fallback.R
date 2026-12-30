@@ -118,16 +118,36 @@ test_that("a polr whose weights do not sum to its rows takes the variance of the
     table_regression(fit, vcov = "CR1", cluster = rep(hs$cl, hs$Freq)),
     class = "spicy_invalid_input"
   )
-  # Weights that sum to the number of rows: the formula equals vcovCL().
+  # Weights that sum to the number of rows: the formula is the sandwich of
+  # vcovCL() around the information the table reads (.fit_vcov()). The
+  # bread of vcovCL() itself is the numerical Hessian of MASS, 2e-6 from it
+  # on this fit.
   # (Non-integer weights: the start of polr() warns through glm.)
   hs$w <- hs$Freq / mean(hs$Freq)
   f_n <- suppressWarnings(
     MASS::polr(Sat ~ Infl + Type + Cont, data = hs, weights = w, Hess = TRUE)
   )
+  vc_n <- compute_model_vcov(f_n, type = "CR1", cluster = hs$cl)
   expect_equal(
-    compute_model_vcov(f_n, type = "CR1", cluster = hs$cl),
-    sandwich::vcovCL(f_n, cluster = hs$cl, type = "HC0", cadjust = TRUE),
+    vc_n,
+    sandwich::sandwich(
+      f_n,
+      bread. = spicy:::.fit_vcov(f_n) * f_n$n,
+      meat. = sandwich::meatCL(
+        f_n,
+        cluster = hs$cl,
+        type = "HC0",
+        cadjust = TRUE
+      )
+    ),
     tolerance = 1e-10
+  )
+  expect_equal(
+    sqrt(diag(vc_n)),
+    sqrt(diag(
+      sandwich::vcovCL(f_n, cluster = hs$cl, type = "HC0", cadjust = TRUE)
+    )),
+    tolerance = 1e-3
   )
   expect_null(spicy:::.weighted_cluster_vcov(stats::lm(mpg ~ wt, mtcars)))
 })

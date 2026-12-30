@@ -417,12 +417,18 @@ test_that("a plain cluster sandwich takes its tokens: CR0 for coxph / ols, CR0 a
   )
   fp <- MASS::polr(y ~ x1 + x2, data = dp, Hess = TRUE)
   se_p <- expect_tokens(fp, dp$g, "CR1", c("CR0", "CR1"))
-  orc_p <- sqrt(diag(sandwich::vcovCL(fp, cluster = dp$g)))
-  expect_equal(
-    se_p,
-    unname(orc_p[sort(names(stats::coef(fp)))]),
-    tolerance = 1e-8
+  # The sandwich of vcovCL() around the information the table reads
+  # (.fit_vcov()). The bread of vcovCL() itself is the numerical Hessian of
+  # MASS, 2e-7 from it on this fit.
+  coefs_p <- sort(names(stats::coef(fp)))
+  own_p <- sandwich::sandwich(
+    fp,
+    bread. = spicy:::.fit_vcov(fp) * fp$n,
+    meat. = sandwich::meatCL(fp, cluster = dp$g)
   )
+  expect_equal(se_p, unname(sqrt(diag(own_p))[coefs_p]), tolerance = 1e-8)
+  orc_p <- sqrt(diag(sandwich::vcovCL(fp, cluster = dp$g)))
+  expect_equal(se_p, unname(orc_p[coefs_p]), tolerance = 1e-3)
 
   skip_if_not_installed("rms")
   set.seed(3)
