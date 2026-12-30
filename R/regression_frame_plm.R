@@ -53,9 +53,13 @@
 )
 
 # The index of the rows the fit used: a data frame of two factors
-# (individual, period), named as the data name them.
-.plm_index <- function(fit) {
-  attr(stats::model.frame(fit), "index")
+# (individual, period), named as the data name them. An index may have a
+# third variable, the group of the individuals: only a nested model makes an
+# effect of it, and the table refuses those (.plm_scope_refusal()). It is
+# given with `group`.
+.plm_index <- function(fit, group = FALSE) {
+  idx <- attr(stats::model.frame(fit), "index")
+  if (group) idx else idx[1:2]
 }
 
 # The data the fit was called on, NULL when it cannot be found (a fit made
@@ -753,7 +757,7 @@ as_regression_frame.plm <- function(
   if (!is.null(spec)) {
     return(spec)
   }
-  idx <- .plm_index(fit)
+  idx <- .plm_index(fit, group = TRUE)
   nm <- names(idx)
   index_spec <- function(k) {
     list(
@@ -803,18 +807,19 @@ as_regression_frame.plm <- function(
     var <- cluster
   }
   if (!is.null(var)) {
-    if (var %in% nm) {
+    if (var %in% nm[1:2]) {
       return(index_spec(match(var, nm)))
     }
     mf <- stats::model.frame(fit)
     dat <- .plm_data(fit)
     if (is.null(dat) || !var %in% names(dat)) {
-      if (var %in% names(mf)) {
-        # A variable of the formula: on the rows of the fit, and on those
-        # of the data when they can be read.
+      if (var %in% c(names(mf), nm)) {
+        # A variable of the formula, or the group of the index: on the rows
+        # of the fit, and on those of the data when they can be read.
+        rows <- if (var %in% names(mf)) mf[[var]] else idx[[var]]
         return(.plm_classify_spec(
           fit,
-          list(rows = mf[[var]], kind = "outer", name = var, full = NULL)
+          list(rows = rows, kind = "outer", name = var, full = NULL)
         ))
       }
       spicy_abort(
@@ -945,7 +950,7 @@ as_regression_frame.plm <- function(
   # there is one, the individual, the period), a predictor kept outside them
   # included. The periods it numbers itself, whatever the data hold under
   # that name, follow the order of the data.
-  nm <- names(.plm_index(fit))
+  nm <- names(.plm_index(fit, group = TRUE))
   period <- if (!anyNA(.plm_row_positions(fit, dat) %||% NA)) nm[2L]
   keys <- intersect(c(nm[-(1:2)], nm[1L], period), names(dat))
   if (length(keys) > 0L) {

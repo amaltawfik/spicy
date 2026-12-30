@@ -1642,6 +1642,52 @@ test_that("plm: a fit on a pdata.frame has the AME of the fit on its data", {
   }
 })
 
+test_that("plm: an index with the group of the individuals gives the same table", {
+  skip_on_cran()
+  skip_if_not_installed("plm", "2.6-6")
+  skip_if_not_installed("marginaleffects", "1.0.0")
+  skip_if_not_installed("clubSandwich")
+  skip_if_not_installed("broom")
+  utils::data("Produc", package = "plm", envir = environment())
+  f <- log(gsp) ~ log(pcap) + log(emp) + unemp
+  three <- c("state", "year", "region")
+  table_of <- function(index, model, shown, data = quote(Produc)) {
+    fit <- do.call(plm::plm, c(list(f, data, index = index), model))
+    tab <- do.call(table_regression, c(list(fit), shown))
+    list(rows = as.data.frame(broom::tidy(tab)), text = capture.output(tab))
+  }
+  ame <- c("b", "se", "ame", "ame_se")
+  cases <- list(
+    list(list(), list(vcov = "CR2", show_columns = ame)),
+    list(list(effect = "twoways"), list(vcov = "CR1S")),
+    list(list(effect = "time"), list(vcov = "CR1S", cluster = "year")),
+    list(list(model = "random"), list(vcov = "CR1", cluster = ~region)),
+    list(list(model = "fd"), list(vcov = "CR1S", show_columns = ame)),
+    list(list(model = "between"), list()),
+    list(list(model = "pooling"), list(vcov = "CR2", cluster = ~region))
+  )
+  for (case in cases) {
+    got <- table_of(three, case[[1]], case[[2]])
+    want <- table_of(three[1:2], case[[1]], case[[2]])
+    expect_gte(nrow(want$rows), 3L)
+    expect_equal(got$text, want$text)
+    # The standard error of an AME comes from finite differences.
+    b <- want$rows$estimate_type != "ame"
+    expect_equal(got$rows[b, ], want$rows[b, ], tolerance = 1e-8)
+    shown <- c("term", "estimate_type", "estimate")
+    expect_equal(got$rows[shown], want$rows[shown], tolerance = 1e-6)
+    expect_equal(got$rows$std.error, want$rows$std.error, tolerance = 3e-3)
+  }
+  # The group is a cluster of data that hold it in their index alone too.
+  bare <- plm::pdata.frame(Produc, index = three, drop.index = TRUE)
+  by_group <- list(vcov = "CR1S", cluster = ~region)
+  expect_equal(
+    table_of(NULL, list(), by_group, quote(bare)),
+    table_of(three[1:2], list(), by_group),
+    tolerance = 1e-8
+  )
+})
+
 test_that("the AME fall back to the model variance with a warning only when a robust one is asked", {
   skip_on_cran()
   skip_if_not_installed("plm", "2.6-6")
