@@ -864,6 +864,18 @@ test_that("the slope of a skewed or a large predictor is its derivative", {
   )
 })
 
+# These values are 2 apart: the smallest step they tell is wide on the curve.
+test_that("an attribute that tells no step small enough has no slope", {
+  .aml_skip()
+  long <- .aml_long()
+  long$far <- 1e16 + long$price
+  fit <- mlogit::mlogit(mode ~ I(far - 1e16) + catch | 0, data = long)
+  w <- expect_warning(a <- .aml_rows(fit), class = "spicy_undefined_stat")
+  expect_match(conditionMessage(w), "does not settle", fixed = TRUE)
+  expect_true(all(is.na(.aml_of(a, "far")$estimate)))
+  expect_true(all(is.finite(.aml_of(a, "catch")$estimate)))
+})
+
 test_that("a predictor whose prediction jumps has no slope", {
   .aml_skip()
   skip_if_not_installed("marginaleffects")
