@@ -1580,8 +1580,14 @@ detect_factor_term_meta <- function(fit) {
     named <- lv[order(match(paste0(term, lv), cf), na.last = NA)]
     if (length(named) > 0L && length(lv) - length(named) < 2L) {
       ref <- setdiff(lv, named)
-      # `contr.SAS()` takes the last level.
-      last <- .spicy_contrast_matrix(cd$name, lv)
+      # `contr.SAS()` takes the last level. A fixest fit keeps no coding, and
+      # its data, when their levels were reordered since, give none: predict()
+      # of fixest codes by the option in force.
+      coding <- cd$name %||%
+        if (inherits(fit, "fixest")) {
+          getOption("contrasts")[[1L + is.ordered(x)]]
+        }
+      last <- .spicy_contrast_matrix(coding, lv)
       last <- if (!is.null(last)) .coding_levels(last)$reference
       held[[term]] <- if (identical(last, length(lv))) {
         c(named, ref)
