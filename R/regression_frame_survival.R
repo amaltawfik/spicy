@@ -959,11 +959,7 @@ as_regression_frame.survreg <- function(
           "median is not defined."
         ),
         v,
-        if (length(levels) > 0L) {
-          sprintf(" (%s)", paste(levels, collapse = ", "))
-        } else {
-          ""
-        },
+        .ame_where(levels),
         k,
         n
       ),

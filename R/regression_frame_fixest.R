@@ -996,7 +996,9 @@ as_regression_frame.fixest <- function(
     spicy_warn(
       c(
         paste0(
-          "No AME shown for ",
+          "No AME shown",
+          .ame_where(),
+          " for ",
           paste(unique(what[warn]), collapse = ", "),
           ": no coefficient of the table matches it."
         ),

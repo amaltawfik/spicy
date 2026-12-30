@@ -143,11 +143,12 @@
       c(
         sprintf(
           paste0(
-            "The marginal AME of this `%s` fit rests on averages of the ",
+            "The marginal AME of this `%s` fit%s rests on averages of the ",
             "predictions and of their slopes that move by a relative %s ",
             "between the last two numbers of quadrature nodes."
           ),
           class(fit)[1L],
+          .ame_where(),
           format(signif(err, 2))
         ),
         "i" = sprintf(

@@ -194,8 +194,9 @@
   spicy_warn(
     c(
       sprintf(
-        "No AME for %s in this `nls` fit.",
-        paste0("`", names(without), "`", collapse = ", ")
+        "No AME for %s in this `nls` fit%s.",
+        paste0("`", names(without), "`", collapse = ", "),
+        .ame_where()
       ),
       stats::setNames(
         paste0("`", names(without), "`: ", without),

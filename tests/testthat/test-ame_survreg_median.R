@@ -310,6 +310,14 @@ test_that("a contrast that leaves the strata of the data has no AME", {
   )
   expect_identical(sp$term[is.na(sp$estimate)], "celltypelarge")
   expect_length(grep("^celltype", sp$term), 3L)
+  # In a table of several models, after the name of the model.
+  one <- survival::survreg(Surv(time, status) ~ karno + celltype, v)
+  expect_warning(
+    table_regression(list(one = one, six = fit), show_columns = c("b", "ame")),
+    "No AME for `celltype` (six, large): moved",
+    fixed = TRUE,
+    class = "spicy_undefined_stat"
+  )
 })
 
 test_that("transformed terms and interactions are on the median", {

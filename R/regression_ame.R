@@ -44,12 +44,14 @@
 
 # Where the AME of a warning stand: " (Model 2, outcome equation)". The model
 # in a table of several (`.ame_state$model`, its id, under its name of
-# .estimand_model_suffix()), then the equation of a model whose equations each
-# have their AME (`.ame_state$equation`). "" for one model without either.
-.ame_where <- function() {
+# .estimand_model_suffix()), the equation of a model whose equations each have
+# their AME (`.ame_state$equation`), then the `levels` of a predictor. "" when
+# there is nothing to name.
+.ame_where <- function(levels = NULL) {
   at <- c(
     unname(.estimand_state$names[.ame_state$model]),
-    if (!is.null(.ame_state$equation)) paste(.ame_state$equation, "equation")
+    if (!is.null(.ame_state$equation)) paste(.ame_state$equation, "equation"),
+    levels
   )
   at <- at[!is.na(at)]
   if (length(at) == 0L) "" else sprintf(" (%s)", paste(at, collapse = ", "))
@@ -847,8 +849,9 @@ extract_ame_rows <- function(
     spicy_warn(
       c(
         paste0(
-          "AME-Satterthwaite computation failed unexpectedly; ",
-          "falling back to a t-test on the residual degrees of freedom ",
+          "AME-Satterthwaite computation failed unexpectedly",
+          .ame_where(),
+          "; falling back to a t-test on the residual degrees of freedom ",
           "for the AME."
         ),
         "x" = paste0("Reason: ", conditionMessage(rows)),
@@ -2109,8 +2112,9 @@ extract_ame_glm <- function(
     spicy_warn(
       c(
         paste0(
-          "The Satterthwaite df of the AME could not be computed; ",
-          "falling back to a z-test for ",
+          "The Satterthwaite df of the AME could not be computed",
+          .ame_where(),
+          "; falling back to a z-test for ",
           paste0("`", lab, "`", collapse = ", "),
           "."
         ),
@@ -4463,7 +4467,7 @@ extract_ame_glm <- function(
     if (inherits(design_in, "error")) {
       spicy_warn(
         c(
-          "The AME of this model cannot be computed.",
+          sprintf("The AME of this model%s cannot be computed.", .ame_where()),
           "x" = paste0("Reason: ", conditionMessage(design_in)),
           "i" = "AME column will be en-dashed in the displayed table."
         ),
@@ -4675,8 +4679,9 @@ extract_ame_glm <- function(
           spicy_warn(
             c(
               paste0(
-                "Robust-vcov AME is not available for this model type; ",
-                "AME uncertainty falls back to the model-based vcov."
+                "Robust-vcov AME is not available for this model type",
+                .ame_where(),
+                "; AME uncertainty falls back to the model-based vcov."
               ),
               "x" = paste0("Reason: ", conditionMessage(e)),
               "i" = "The AME point estimates are unaffected (they are vcov-independent)."
@@ -4729,7 +4734,10 @@ extract_ame_glm <- function(
     if (is.null(ame_table)) {
       spicy_warn(
         c(
-          "The AME of this model with an offset cannot be computed.",
+          sprintf(
+            "The AME of this model with an offset%s cannot be computed.",
+            .ame_where()
+          ),
           "x" = paste0("Reason: ", reason),
           "i" = "AME column will be en-dashed in the displayed table."
         ),
@@ -4756,7 +4764,10 @@ extract_ame_glm <- function(
     if (is.null(ame_table)) {
       spicy_warn(
         c(
-          "The AME of this ordinal `lrm` fit could not be computed.",
+          sprintf(
+            "The AME of this ordinal `lrm` fit%s could not be computed.",
+            .ame_where()
+          ),
           "x" = paste0("Reason: ", reason),
           "i" = "AME column will be en-dashed in the displayed table."
         ),
@@ -5069,7 +5080,9 @@ extract_ame_glm <- function(
     # median + equal-tailed interval; the SE cell dashes.
     spicy_warn(
       paste0(
-        "AME draws could not be extracted via ",
+        "AME draws",
+        .ame_where(),
+        " could not be extracted via ",
         "marginaleffects::posterior_draws(); the AME SE column ",
         "is en-dashed and the interval is marginaleffects' ",
         "equal-tailed default."
@@ -5558,7 +5571,7 @@ extract_ame_glm <- function(
       c(
         sprintf(
           paste0(
-            "No %s for `%s`: another term reads the order of its levels, and ",
+            "No %s for `%s`%s: another term reads the order of its levels, and ",
             "they cannot be compared with \"%s\", the reference of its ",
             "coefficients."
           ),
@@ -5568,6 +5581,7 @@ extract_ame_glm <- function(
             "RMST or risk difference"
           },
           terms[[term]]$variable,
+          .ame_where(),
           ref
         ),
         "i" = sprintf(
@@ -5823,8 +5837,9 @@ extract_ame_glm <- function(
     spicy_warn(
       c(
         sprintf(
-          "The df of the AME contrasts of this `%s` fit could not be computed.",
-          .fit_class(fit)
+          "The df of the AME contrasts of this `%s` fit%s could not be computed.",
+          .fit_class(fit),
+          .ame_where()
         ),
         "x" = paste0("Reason: ", conditionMessage(d)),
         "i" = "Each AME takes the smallest df among the coefficients it depends on."

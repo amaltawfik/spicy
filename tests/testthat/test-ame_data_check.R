@@ -68,6 +68,33 @@ adc_run_unchecked <- function(fit, ...) {
   adc_run(fit, ...)
 }
 
+# The messages of the warnings of a table with the AME.
+adc_said <- function(models, ...) {
+  out <- character()
+  withCallingHandlers(
+    table_regression(models, show_columns = c("b", "ame"), ...),
+    warning = function(w) {
+      out <<- c(out, conditionMessage(w))
+      invokeRestart("muffleWarning")
+    }
+  )
+  out
+}
+
+# Each of `fits` has one warning, of the title `titles[k]`: the name of the
+# model is at its `%s` in the table of all, and nothing in a table of one.
+expect_model_named <- function(fits, titles, ...) {
+  named <- adc_said(fits, ...)
+  expect_length(named, length(fits))
+  for (k in seq_along(fits)) {
+    where <- sprintf(" (%s)", names(fits)[k])
+    expect_match(named[k], sprintf(titles[k], where), fixed = TRUE)
+    alone <- adc_said(fits[[k]], ...)
+    expect_length(alone, 1L)
+    expect_match(alone, sprintf(titles[k], ""), fixed = TRUE)
+  }
+}
+
 # The data changed after the fit: the AME is refused with its reason,
 # the coefficients are those of the fit.
 expect_ame_refused <- function(r, b_ref) {
@@ -226,40 +253,84 @@ test_that("the AME warnings of a table of several models name the model", {
   # A prediction that leaves part of the model out.
   eta <- fits$partial$linear.predictors
   fits$partial$linear.predictors <- eta + own$z
-  said <- function(models) {
-    out <- character()
-    withCallingHandlers(
-      table_regression(models, show_columns = c("b", "ame")),
-      warning = function(w) {
-        out <<- c(out, conditionMessage(w))
-        invokeRestart("muffleWarning")
-      }
-    )
-    out
-  }
   text <- c(
     "AME of this `lm` fit%s not computed: the data of the fit are",
     "No AME for `w`%s: the prediction of the model jumps",
     "No AME for `at0`%s: the prediction of the model does not exist",
     "The AME of this model%s cannot be computed."
   )
-  expect_title <- function(got, k, where) {
-    expect_match(got, sprintf(text[k], where), fixed = TRUE)
-  }
-  named <- said(fits)
-  expect_length(named, 4L)
-  for (k in 1:4) {
-    expect_title(named[k], k, sprintf(" (%s)", names(fits)[k]))
-    alone <- said(fits[[k]])
-    expect_length(alone, 1L)
-    expect_title(alone, k, "")
-  }
+  expect_model_named(fits, text)
   # Without names, the header of the model; stacked as side by side.
-  pair <- unname(fits[3:2])
-  numbered <- said(pair)
+  numbered <- adc_said(unname(fits[3:2]))
   expect_length(numbered, 2L)
-  expect_title(numbered[1L], 3L, " (Model 1)")
-  expect_title(numbered[2L], 2L, " (Model 2)")
+  expect_match(numbered[1L], sprintf(text[3L], " (Model 1)"), fixed = TRUE)
+  expect_match(numbered[2L], sprintf(text[2L], " (Model 2)"), fixed = TRUE)
+})
+
+test_that("the AME warnings of one class name the model too", {
+  skip_on_cran()
+  skip_if_no_adc()
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("fixest")
+  skip_if_not_installed("survey")
+  withr::local_package("fixest")
+  d <- adc_data()
+  d$one <- 1
+  coded <- d
+  stats::contrasts(coded$g) <- stats::contr.treatment(3, base = 2)
+  des <- survey::svydesign(id = ~id, weights = ~w, data = d)
+  fits <- list(
+    curve = nls(
+      y ~ a + b * x * (g == "a"),
+      d,
+      subset = g == "a",
+      start = c(a = 0, b = 0)
+    ),
+    rank = lm(y ~ g + I(x * as.integer(g)), data = coded),
+    shift = MASS::polr(ord ~ one:z + offset(x), data = d, Hess = TRUE),
+    cuts = survey::svyolr(ord ~ x + z, design = survey::as.svrepdesign(des)),
+    slopes = feols(y ~ i(g, x), data = d)
+  )
+  # A variance that names the cut-points otherwise.
+  terms <- sub("lo|mid", "cut", colnames(fits$cuts$var), fixed = TRUE)
+  dimnames(fits$cuts$var) <- list(terms, terms)
+  expect_model_named(
+    fits,
+    c(
+      "No AME for `g` in this `nls` fit%s.",
+      "No AME for `g`%s: another term reads the order of its levels",
+      "The AME of this model with an offset%s cannot be computed.",
+      "The AME of this model%s cannot be computed.",
+      "No AME shown%s for `g` (level b), "
+    )
+  )
+})
+
+test_that("the AME warnings of a cluster-robust variance name the model", {
+  skip_on_cran()
+  skip_if_no_adc()
+  skip_if_not_installed("clubSandwich")
+  skip_if_not_installed("lme4")
+  d <- adc_data()
+  fits <- list(
+    line = lm(y ~ x + z, data = d),
+    odds = glm(yb ~ x + z, family = binomial, data = d),
+    groups = lme4::lmer(y ~ x + z + (1 | id), data = d)
+  )
+  local_mocked_bindings(
+    linear_contrast = function(...) stop("synthetic failure"),
+    .package = "clubSandwich"
+  )
+  expect_model_named(
+    fits,
+    c(
+      "AME-Satterthwaite computation failed unexpectedly%s; falling back",
+      "The Satterthwaite df of the AME could not be computed%s; falling back",
+      "The df of the AME contrasts of this `lmerMod` fit%s could not be"
+    ),
+    vcov = "CR2",
+    cluster = ~id
+  )
 })
 
 
