@@ -250,7 +250,7 @@ rc_conditions <- list(
   },
   "right-censored without entry time" = rc_no_entry,
   "multinomial logit alone" = function(fit) {
-    sum(fit$npar) == fit$npar[["covariates"]]
+    sum(fit$npar) == fit$npar[["covariates"]] && is.null(fit$rpar)
   },
   "no strata" = function(fit) length(fit$scale) == 1L,
   "maximum likelihood" = rc_is_ml,

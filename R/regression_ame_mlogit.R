@@ -24,9 +24,11 @@
 # Why the AME of an mlogit fit are not computed, NULL when they are. The
 # sentence goes to the error or the warning of table_regression(). A nested,
 # a heteroscedastic, a mixed or a probit fit has parameters that are not
-# coefficients of the design; `constPar` holds one of these at a value.
+# coefficients of the design, but for a mixed one whose random coefficients
+# have no scale to estimate ("zbu", "zbt"); `constPar` holds a coefficient
+# at a value.
 .mlogit_ame_refused <- function(fit) {
-  if (sum(fit$npar) > fit$npar[["covariates"]]) {
+  if (sum(fit$npar) > fit$npar[["covariates"]] || !is.null(fit$rpar)) {
     return(paste0(
       "the AME is computed for the multinomial logit alone. With nests, random ",
       "coefficients, unequal variances or probit errors, the probabilities no ",

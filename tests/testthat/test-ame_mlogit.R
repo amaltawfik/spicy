@@ -824,13 +824,41 @@ test_that("another model than the multinomial logit has no AME, and says why", {
   }
   het <- mlogit::mlogit(mode ~ price | 0, data = long, heterosc = TRUE)
   refused(het, closed)
-  mixed <- mlogit::mlogit(
-    mode ~ price + catch | 0,
-    data = long,
-    rpar = c(catch = "n"),
-    R = 5
+  refused(
+    mlogit::mlogit(
+      mode ~ price | inc,
+      data = long,
+      nests = list(shore = c("beach", "pier"), sea = c("boat", "charter"))
+    ),
+    closed
   )
-  refused(mixed, closed)
+  # The refusal reads the parameters of a fit by simulation, not their values:
+  # it stays at its starting values.
+  few <- long[as.integer(mlogit::idx(long, 1)) <= 100, ]
+  probit <- mlogit::mlogit(
+    mode ~ price + catch | 0,
+    data = few,
+    probit = TRUE,
+    R = 5,
+    iterlim = 0
+  )
+  refused(probit, closed)
+  # The coefficient of a law "zbu" or "zbt" varies without a scale to
+  # estimate: the fit has the parameters of a multinomial logit.
+  for (law in c("n", "zbu", "zbt")) {
+    mixed <- mlogit::mlogit(
+      mode ~ price + catch | 0,
+      data = few,
+      rpar = c(catch = law),
+      R = 5,
+      iterlim = 0
+    )
+    expect_identical(sum(mixed$npar), if (law == "n") 3L else 2L)
+    refused(mixed, closed)
+  }
+  # The draws of a fit without random coefficients change nothing.
+  drawn <- mlogit::mlogit(mode ~ price + catch | 0, data = few, R = 5)
+  expect_true(all(is.finite(.aml_rows(drawn)$estimate)))
   # Beside a multinomial logit, its cells stay empty.
   ml <- mlogit::mlogit(mode ~ price | 0, data = long)
   w <- expect_warning(
@@ -854,7 +882,7 @@ test_that("another model than the multinomial logit has no AME, and says why", {
     data = long,
     constPar = c(catch = 0.4)
   )
-  expect_match(.mlogit_ame_refused(held), "`constPar`", fixed = TRUE)
+  refused(held, "partly held at a value (`constPar`).")
 })
 
 
