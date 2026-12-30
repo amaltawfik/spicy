@@ -408,8 +408,14 @@ as_regression_frame.selection <- function(
   }
   fit <- .selection_fill_names(fit)
   # summary() reads the variance there.
-  fit[[if (identical(fit$method, "ml")) "varcovar" else "vcov"]] <-
-    .fit_vcov(fit)
+  at <- if (!is.null(fit$vcovAll)) {
+    "vcovAll"
+  } else if (identical(fit$method, "ml")) {
+    "varcovar"
+  } else {
+    "vcov"
+  }
+  fit[[at]] <- .fit_vcov(fit)
 
   # summary() once: on a fit that did not converge each call raises its
   # own "NaNs produced".

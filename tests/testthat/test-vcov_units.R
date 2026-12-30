@@ -417,6 +417,26 @@ test_that("selection: the same table in every unit", {
   }
 })
 
+test_that("selection: the same table for an outcome in intervals", {
+  skip_on_cran()
+  skip_if_not_installed("sampleSelection")
+  skip_if_not_installed("broom")
+  # A few rows: this fit is slow.
+  d <- vu_data()[1:120, ]
+  cuts <- c(-Inf, 0, 1, 2, 3, Inf)
+  d$band <- cut(d$wage, cuts)
+  d$band[!d$seen] <- NA
+  model <- function(d) {
+    sampleSelection::selection(
+      seen ~ income + x2,
+      band ~ income,
+      data = d,
+      boundaries = cuts
+    )
+  }
+  expect_unit_free(model, d, 1e5)
+})
+
 test_that("a selection fit in two steps on a calendar year", {
   skip_on_cran()
   skip_if_not_installed("sampleSelection")

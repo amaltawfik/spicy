@@ -411,8 +411,20 @@
 .selection_vcov <- function(fit) {
   V <- stats::vcov(fit)
   if (identical(fit$method, "ml")) {
-    on <- !fit$fixed
+    on <- which(!fit$fixed)
     V[on, on] <- .inverse_information(-fit$hessian[on, on, drop = FALSE])
+    # An outcome observed in intervals: the fit is on log(sigma) and
+    # atanh(rho), whose variance is carried to sigma, sigma^2 and rho.
+    if (!is.null(fit$vcovAll)) {
+      at <- seq_along(fit$fixed)
+      b <- fit$coefAll
+      J <- diag(length(b))[, at]
+      dimnames(J) <- dimnames(V[, at])
+      J["sigma", "logSigma"] <- b[["sigma"]]
+      J["sigmaSq", "logSigma"] <- 2 * b[["sigmaSq"]]
+      J["rho", "atanhRho"] <- 1 - b[["rho"]]^2
+      V[] <- J %*% V[at, at] %*% t(J)
+    }
     return(V)
   }
   at <- fit$param$index
