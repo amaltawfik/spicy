@@ -104,7 +104,7 @@ sa_start <- function(two) {
 sa_ame <- function(fit, ...) {
   lo <- sa_long(fit, ...)
   a <- lo[lo$estimate_type == "ame" & !is.na(lo$estimate), ]
-  a[c("term", "estimate", "std.error")]
+  a[c("term", "estimate", "std.error", "df")]
 }
 
 # The hand oracle under the terms of the table, and these rows met by it: the
@@ -638,33 +638,118 @@ test_that("a selected row with an infinite outcome is out, as in the fit", {
   expect_sa_ame(fit, d[-zero, ], sa_s, fo)
 })
 
-test_that("a coefficient held by `fixed` leaves the AME of the others", {
+# The standard error of the AME of `v` in a probit, `v` held by `fixed`: the
+# delta method on the covariance of the estimated coefficients alone.
+sa_held_se <- function(fit, eq, X, v) {
+  at <- fit$param$index[[eq]]
+  b <- stats::setNames(stats::coef(fit)[at], colnames(X))
+  free <- !unname(fit$fixed[at])
+  z <- drop(X %*% b)
+  J <- b[[v]] * colMeans(-z * stats::dnorm(z) * X)[free]
+  V <- unname(stats::vcov(fit))[at, at][free, free]
+  sqrt(drop(J %*% V %*% J))
+}
+
+test_that("a coefficient held by `fixed` counts for no variance in the AME", {
   skip_if_no_sa()
   d <- sa_data()
+  d$ages <- cut(d$age, c(0, 38, 48, 100), labels = c("young", "mid", "old"))
   fs <- lfp ~ age + faminc + kids + educ
-  fo <- wage ~ exper + I(exper^2) + educ
-  start <- stats::coef(sampleSelection::selection(fs, fo, d))
-  at <- match(c("age", "I(exper^2)"), names(start))
+  fo <- wage ~ exper + I(exper^2) + educ + ages
+  free <- sampleSelection::selection(fs, fo, d)
+  start <- stats::coef(free)
+  at <- c(free$param$index$betaS[2L], free$param$index$betaO[c(3L, 4L, 6L)])
   fit <- sampleSelection::selection(fs, fo, d, start = start, fixed = at)
+  # The standard error of `age` is small: the one-sided Jacobian misses 1%.
+  withr::local_options(
+    marginaleffects_numDeriv = list(method = "Richardson")
+  )
   lo <- sa_long(fit)
+  # What `fixed` holds is not estimated: no standard error, no test.
+  held <- c(
+    "selection: age",
+    "outcome: I(exper^2)",
+    "outcome: educ",
+    "outcome: agesold"
+  )
+  for (k in seq_along(held)) {
+    b <- sa_row(lo, held[k], "B")
+    expect_equal(b$estimate, start[[at[k]]], label = held[k])
+    expect_true(all(is.na(b[c("std.error", "p.value", "df")])), label = held[k])
+  }
   want <- sa_want(fit, d, fs, fo)
   got <- lo[lo$estimate_type == "ame", ]
   got <- got[match(want$term, got$term), ]
   expect_equal(got$estimate, want$est, tolerance = 1e-6)
-  # The predictor of a held term alone has its AME without a test; that of
-  # one of two terms keeps it.
-  held <- want$term == "selection: age"
-  expect_identical(sum(held), 1L)
-  expect_true("outcome: exper" %in% want$term)
-  expect_true(is.na(got$std.error[held]) && is.na(got$p.value[held]))
-  expect_equal(got$std.error[!held], want$se[!held], tolerance = 5e-3)
-  # What `fixed` holds is not estimated: no standard error, no test.
+  # In a linear equation, the AME of a predictor held whole, or of a level
+  # held, is the constant held. That of a predictor with a free term, or of
+  # another level, is estimated.
+  constant <- want$term %in% held[3:4]
+  expect_identical(sum(constant), 2L)
+  expect_true(all(c("outcome: exper", "outcome: agesmid") %in% want$term))
+  expect_true(all(is.na(got[constant, c("std.error", "p.value", "df")])))
+  expect_equal(got$std.error[!constant], want$se[!constant], tolerance = 1e-3)
+  expect_false(anyNA(got$p.value[!constant]))
+  # In a probit, it depends on the other coefficients.
+  expect_equal(
+    sa_row(lo, "selection: age", "ame")$std.error,
+    sa_held_se(fit, "betaS", stats::model.matrix(fs[-2L], d), "age"),
+    tolerance = 1e-3
+  )
+})
+
+test_that("the AME of a held coefficient is tested in both probits", {
+  skip_if_no_sa()
+  d <- sa_binary()
+  fs <- s ~ z + x
+  fo <- y ~ x + b
+  free <- sampleSelection::selection(fs, fo, d)
+  index <- free$param$index
+  # A predictor of each equation held away from its estimate, and one held
+  # out of the selection.
+  at <- c(index$betaS[2L], index$betaO[2L], index$betaS[3L])
+  start <- stats::coef(free)
+  start[at] <- c(0.7, 0.5, 0)
+  fit <- sampleSelection::selection(fs, fo, d, start = start, fixed = at)
+  expect_identical(fit$outcomeVar, "binary")
+  # A variance of 0 for what is held, not a missing one.
+  expect_true(all(stats::vcov(fit)[at, ] == 0))
+  lo <- sa_long(fit)
   for (k in 1:2) {
-    term <- c("selection: age", "outcome: I(exper^2)")[k]
-    b <- sa_row(lo, term, "B")
-    expect_equal(b$estimate, start[[at[k]]])
-    expect_true(is.na(b$std.error) && is.na(b$p.value), label = term)
+    term <- c("selection: z", "outcome: x")[k]
+    X <- stats::model.matrix(list(fs, fo)[[k]][-2L], d)
+    b <- stats::coef(fit)[index[[c("betaS", "betaO")[k]]]]
+    v <- colnames(X)[2L]
+    a <- sa_row(lo, term, "ame")
+    expect_equal(
+      a$estimate,
+      mean(stats::dnorm(drop(X %*% b))) * c(0.7, 0.5)[k],
+      tolerance = 1e-6,
+      label = term
+    )
+    se <- sa_held_se(fit, c("betaS", "betaO")[k], X, v)
+    expect_equal(a$std.error, se, tolerance = 5e-3, label = term)
+    expect_false(is.na(a$p.value), label = term)
+    expect_true(is.na(sa_row(lo, term, "B")$std.error), label = term)
   }
+  # Held at 0, the AME is 0 whatever the other coefficients.
+  a <- sa_row(lo, "selection: x", "ame")
+  expect_equal(a$estimate, 0)
+  expect_true(all(is.na(a[c("std.error", "p.value", "df")])))
+  # A probit held whole has nothing estimated: its AME are constants.
+  whole <- sampleSelection::selection(
+    fs,
+    fo,
+    d,
+    start = stats::coef(free),
+    fixed = index$betaS
+  )
+  lo <- sa_long(whole)
+  a <- lo[lo$estimate_type == "ame", ]
+  s <- a$outcome_level == "selection"
+  expect_false(anyNA(a$estimate))
+  expect_true(all(is.na(a$std.error[s]) & is.na(a$p.value[s])))
+  expect_false(anyNA(a$std.error[!s]))
 })
 
 test_that("a factor keeps the coding it was fitted with", {
@@ -797,7 +882,7 @@ test_that("a variance that is not finite leaves the estimates alone", {
       "Infinite variance of .*\\(outcome: wage\\); SE, CI and p are left empty."
     )
     a <- got$value
-    expect_true(all(is.na(a$std.error)))
+    expect_true(all(is.na(a[c("std.error", "df")])))
     rows <- d
     if (identical(fit$method, "2step")) {
       rows$cents <- d$cents / 100

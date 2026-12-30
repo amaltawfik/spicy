@@ -1047,7 +1047,9 @@ as_regression_frame.selection <- function(
   se <- unname(mat[, "Std. Error"])
   stat <- unname(mat[, "t value"])
   p_value <- unname(mat[, "Pr(>|t|)"])
-  df <- rep(df, length(est))
+  # A coefficient held by `fixed` has no test type and no df either.
+  tested <- !is.na(se)
+  df <- ifelse(tested, df, NA_real_)
   t_crit <- stats::qt(0.5 + ci_level / 2, df)
   ci_lower <- est - t_crit * se
   ci_upper <- est + t_crit * se
@@ -1075,7 +1077,7 @@ as_regression_frame.selection <- function(
     p_value = p_value,
     ci_lower = ci_lower,
     ci_upper = ci_upper,
-    test_type = rep("t", length(nm)),
+    test_type = ifelse(tested, "t", NA_character_),
     outcome_level = rep(outcome_label, length(nm)),
     # The prefixed "selection: (Intercept)" and "outcome: (Intercept)"
     # rows are the intercepts of the two equations: `show_intercept` and

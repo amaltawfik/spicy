@@ -108,6 +108,9 @@
 #' **What a selection fit leaves out or holds.** `selection()`, `heckit()`
 #' and `treatReg()` do not apply an `offset()` of a formula, and a warning
 #' says so. A coefficient held by `fixed` has no standard error and no test.
+#' The AME of its variable has both in the selection equation, and for a
+#' binary outcome in the two equations: a probability also depends on the
+#' coefficients estimated beside it.
 #'
 #' **Fit statistics.** See `r spicy:::.sec_link("Fit statistics")` below.
 #'

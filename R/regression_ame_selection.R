@@ -77,17 +77,42 @@
   do.call(rbind, blocks)
 }
 
-# The AME of a predictor whose coefficients are all held by `fixed` is not
-# estimated: it stands without a standard error and a test, as they do.
+# Whether an equation is a probit: that of the selection, and that of a
+# binary outcome. The equation of a continuous outcome is linear.
+.selection_is_probit <- function(fit, eq) {
+  eq == "selection" || identical(fit$outcomeVar, "binary")
+}
+
+# An AME that no estimated coefficient enters is a constant: it stands
+# without a standard error and a test, as the coefficients held by `fixed`
+# do. In a linear equation, only those of the predictor enter it, or of its
+# level for a factor. In a probit, all those of the equation do,
+# `mean(dnorm(eta)) * b`, unless the predictor is held at 0: the delta
+# method counts the variance of the estimated ones, that of a held one being
+# 0 in vcov().
 .selection_ame_held <- function(coefs, fit, eq, rows) {
   at <- fit$param$index[[c(selection = "betaS", outcome = "betaO")[[eq]]]]
-  free <- attr(rows$designs[[eq]], "assign")[!fit$fixed[at]]
-  free <- attr(rows$terms[[eq]], "term.labels")[free]
-  free <- unlist(lapply(free, .ame_row_vars))
-  held <- coefs$estimate_type == "ame" &
-    !vapply(coefs$parent_var, function(v) any(.ame_row_vars(v) %in% free), NA)
+  free <- !fit$fixed[at]
+  enters <- free | (.selection_is_probit(fit, eq) & stats::coef(fit)[at] != 0)
+  # The variables and the levels of each coefficient.
+  X <- rows$designs[[eq]]
+  labels <- c("1", attr(rows$terms[[eq]], "term.labels"))
+  vars <- lapply(labels[attr(X, "assign") + 1L], .ame_row_vars)
+  levels <- strsplit(colnames(X), ":", fixed = TRUE)
+  has <- function(sets, x) vapply(sets, function(set) any(x %in% set), NA)
+  constant <- vapply(
+    seq_len(nrow(coefs)),
+    function(i) {
+      own <- !is.na(coefs$factor_level_pos[i]) & has(levels, coefs$term[i])
+      if (!any(own)) {
+        own <- has(vars, .ame_row_vars(coefs$parent_var[i]))
+      }
+      !any(free) || !any(enters[own])
+    },
+    NA
+  )
   inference <- c("std_error", "ci_lower", "ci_upper", "statistic", "p_value")
-  coefs[held, inference] <- NA_real_
+  coefs[coefs$estimate_type == "ame" & constant, inference] <- NA_real_
   coefs
 }
 
@@ -319,8 +344,11 @@
   b <- stats::setNames(unname(stats::coef(fit)[at]), colnames(X))
   V <- unname(stats::vcov(fit)[at, at, drop = FALSE])
   dimnames(V) <- list(names(b), names(b))
-  probit <- eq == "selection" || identical(fit$outcomeVar, "binary")
-  family <- if (probit) stats::binomial("probit") else stats::gaussian()
+  family <- if (.selection_is_probit(fit, eq)) {
+    stats::binomial("probit")
+  } else {
+    stats::gaussian()
+  }
   eta <- drop(X %*% b)
   data <- rows$data[on, , drop = FALSE]
   view <- structure(

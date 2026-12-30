@@ -475,15 +475,15 @@ as_regression_frame_validated <- function(
 # which says that the random part is singular. An infinite standard error,
 # that of a singular information matrix, printed "Inf" and p = 1.000: it
 # says nothing of the estimate, which stands alone
-# (.warn_infinite_variance()).
+# (.warn_infinite_variance()), without a test nor its df. So does an AME
+# without a standard error, a constant for one (.selection_ame_held()).
 .unestimated_coefs <- function(frame) {
   cf <- frame$coefs
-  no_se <- is.infinite(cf$std_error)
-  inference <- c("std_error", "ci_lower", "ci_upper", "statistic", "p_value")
-  cf[no_se, intersect(inference, names(cf))] <- NA_real_
-  frame$coefs <- cf
   gone <- is.na(cf$estimate) & !cf$is_ref
-  if (!any(gone)) {
+  no_test <- gone |
+    is.infinite(cf$std_error) |
+    (cf$estimate_type == "ame" & is.na(cf$std_error) & !cf$is_ref)
+  if (!any(no_test)) {
     return(frame)
   }
   cols <- c(
@@ -498,7 +498,7 @@ as_regression_frame_validated <- function(
     "test_type"
   )
   for (col in intersect(cols, names(cf))) {
-    cf[[col]][gone] <- NA
+    cf[[col]][no_test] <- NA
   }
   frame$coefs <- cf
   # Only a coefficient (a B row) makes the model rank-deficient: a beta,

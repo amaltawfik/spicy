@@ -166,6 +166,9 @@ two-step fit.
 \strong{What a selection fit leaves out or holds.} \code{selection()}, \code{heckit()}
 and \code{treatReg()} do not apply an \code{offset()} of a formula, and a warning
 says so. A coefficient held by \code{fixed} has no standard error and no test.
+The AME of its variable has both in the selection equation, and for a
+binary outcome in the two equations: a probability also depends on the
+coefficients estimated beside it.
 
 \strong{Fit statistics.} See \ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{Fit statistics}} below.
 }
