@@ -103,6 +103,7 @@
       .mi_check_outcome(f, call)
       .mi_check_clm(f, call)
       .mi_check_bases(f, call)
+      .mi_check_random(f, call)
     }
   }
   first <- Map(
@@ -261,6 +262,12 @@
 .mi_random_part <- function(fit) {
   if (isS4(fit)) {
     list(lme4::getME(fit, "cnms"), .merMod_re_types(fit))
+  }
+}
+
+.mi_check_random <- function(fits, call) {
+  if (length(unique(lapply(fits, .mi_random_part))) > 1L) {
+    .mi_abort_not_one("random-effect structure", call)
   }
 }
 

@@ -1075,14 +1075,15 @@ The fits must estimate the same parameters. The table is refused when a
 level of a factor, or its reference level, is not in every data set,
 when the levels of the outcome are not the same or not in the same order,
 when the link, the thresholds, \verb{nominal =} or \verb{scale =} of a \code{clm}
-differ, and when the columns of a term are computed from an imputed
-variable, as those of \code{poly(x, 2)}, \code{splines::ns(x, 3)}, \code{scale(x)} or
-\code{I(x - mean(x))}. Use raw polynomials, fixed knots, or a fixed center and
-scale. The last form is not detected when the data of the fits are no
-longer found. Nor is a numeric 0/1 outcome coded the other way round in
-one data set, as it has no levels to compare: check its coding before
-fitting. A bootstrap or jackknife \code{vcov} is not available for these
-models.
+differ, when the random effects of a mixed model or the structure of
+their covariance do, and when the columns of a term are computed from an
+imputed variable, as those of \code{poly(x, 2)}, \code{splines::ns(x, 3)},
+\code{scale(x)} or \code{I(x - mean(x))}. Use raw polynomials, fixed knots, or a
+fixed center and scale. The last form is not detected when the data of
+the fits are no longer found. Nor is a numeric 0/1 outcome coded the
+other way round in one data set, as it has no levels to compare: check
+its coding before fitting. A bootstrap or jackknife \code{vcov} is not
+available for these models.
 }
 
 \section{Vocabulary tokens}{

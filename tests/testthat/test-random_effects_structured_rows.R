@@ -780,6 +780,28 @@ test_that("the parameters of a structured block are pooled over imputations", {
   )
 })
 
+test_that("the fits of an imputed-data object have one random part", {
+  skip_on_cran()
+  skip_if_not_installed("lme4", "2.0-0")
+  skip_if_not_installed("mice")
+  d <- .rs_data(25L)
+  for (rhs in list(
+    c("ar1(0 + ft | g)", "cs(0 + ft | g)"),
+    c("(1 | g)", "(x | g)")
+  )) {
+    fits <- suppressMessages(lapply(rhs, .rs_lmer, d = d))
+    err <- expect_error(
+      table_regression(mice::as.mira(fits)),
+      class = "spicy_invalid_input"
+    )
+    expect_match(
+      conditionMessage(err),
+      "Their random-effect structure differs.",
+      fixed = TRUE
+    )
+  }
+})
+
 test_that("profile intervals reach the rows of a structured lme4 block", {
   skip_on_cran()
   skip_if_not_installed("lme4", "2.0-0")
