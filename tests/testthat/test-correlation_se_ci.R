@@ -361,16 +361,17 @@ test_that("a glmmTMB row has its SE + CI whatever the names in its term", {
   d
 }
 
-# The correlations of the block (x1 + x2 | g) of a glmmTMB fit by the delta
-# method on rho / sqrt(1 - rho^2), with numerical derivatives. `map`: that of
-# theta, where a parameter that is held is a constant.
-.re3_delta <- function(fit, map = 1:6) {
+# The correlations of the block of a glmmTMB fit by the delta method on
+# rho / sqrt(1 - rho^2), with numerical derivatives. `map`: that of theta,
+# where a parameter that is held is a constant.
+.rho_delta <- function(fit, map = seq_along(theta)) {
   theta <- glmmTMB::getME(fit, "theta")
+  sds <- seq_len(nrow(glmmTMB::VarCorr(fit)$cond$g))
   free <- seq_len(max(map, na.rm = TRUE))
   on <- !is.na(map)
   f <- function(v) {
     theta[on] <- v[map[on]]
-    R <- glmmTMB::get_cor(theta[4:6], return_val = "mat")
+    R <- glmmTMB::get_cor(theta[-sds], return_val = "mat")
     rho <- R[lower.tri(R)]
     rho / sqrt(1 - rho^2)
   }
@@ -424,7 +425,7 @@ test_that("glmmTMB (x1 + x2 | g): the SE + CI of each rho are its own", {
     )
     expect_equal(
       rows[.RHO_NUMBERS],
-      .re3_delta(fits[[nm]]),
+      .rho_delta(fits[[nm]]),
       tolerance = 1e-3,
       ignore_attr = "row.names",
       info = nm
@@ -453,6 +454,29 @@ test_that("glmmTMB (x1 + x2 | g): the SE + CI of each rho are its own", {
   expect_equal(tmb$std.error, lmm$std.error, tolerance = 1e-3)
 })
 
+test_that("the SE + CI of each rho are its own in a block of four effects", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  skip_if_not_installed("numDeriv")
+  # The parameters of the correlations are in the same order by rows and by
+  # columns up to three effects, not beyond.
+  d <- .re3_data()
+  withr::with_seed(39, {
+    d$x3 <- stats::rnorm(nrow(d))
+    d$y <- d$y + stats::rnorm(60L, sd = 0.7)[d$g] * d$x3
+  })
+  fit <- glmmTMB::glmmTMB(y ~ x1 + x2 + x3 + (x1 + x2 + x3 | g), data = d)
+  rows <- .tmb_rho(fit)
+  pairs <- c("(Intercept), x1", "(Intercept), x2", "(Intercept), x3")
+  expect_identical(rows$term, c(pairs, "x1, x2", "x1, x3", "x2, x3"))
+  expect_equal(
+    rows[.RHO_NUMBERS],
+    .rho_delta(fit),
+    tolerance = 1e-3,
+    ignore_attr = "row.names"
+  )
+})
+
 test_that("a rho has a row, without SE, when no parameter of it is estimated", {
   skip_on_cran()
   skip_if_not_installed("glmmTMB", "1.1.15")
@@ -475,7 +499,7 @@ test_that("a rho has a row, without SE, when no parameter of it is estimated", {
   expect_identical(is.na(rows$std_error), c(TRUE, FALSE, FALSE))
   expect_equal(
     rows[2:3, .RHO_NUMBERS],
-    .re3_delta(fit, held)[2:3, ],
+    .rho_delta(fit, held)[2:3, ],
     tolerance = 1e-3,
     ignore_attr = "row.names"
   )
@@ -484,7 +508,7 @@ test_that("a rho has a row, without SE, when no parameter of it is estimated", {
   fit <- mapped(f, tied, rep(0, 6L))
   expect_equal(
     .tmb_rho(fit)[.RHO_NUMBERS],
-    .re3_delta(fit, tied),
+    .rho_delta(fit, tied),
     tolerance = 1e-3,
     ignore_attr = "row.names"
   )
