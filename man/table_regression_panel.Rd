@@ -115,7 +115,9 @@ factor in \code{i()} sits on the rows of its coefficients, against the
 reference \code{i()} gives them (\verb{ref =}). A level of a factor in \code{i()}, or
 a numeric variable that \code{i()} enters as categories, with no coefficient
 row gets no AME, nor does a factor that \code{i()} enters only in an
-interaction.
+interaction. A variable with a slope in each group of a fixed effect
+(\verb{| id[x]}) has none either: fixest absorbs these slopes, and its
+standard error would leave out their uncertainty.
 }
 
 \section{What the table shows}{

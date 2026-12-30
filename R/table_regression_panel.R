@@ -59,7 +59,9 @@
 #' reference `i()` gives them (`ref =`). A level of a factor in `i()`, or
 #' a numeric variable that `i()` enters as categories, with no coefficient
 #' row gets no AME, nor does a factor that `i()` enters only in an
-#' interaction.
+#' interaction. A variable with a slope in each group of a fixed effect
+#' (`| id[x]`) has none either: fixest absorbs these slopes, and its
+#' standard error would leave out their uncertainty.
 #'
 #' @section What the table shows:
 #' **Coefficient rows.** One row per coefficient, with the standard errors

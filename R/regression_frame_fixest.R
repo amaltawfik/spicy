@@ -537,6 +537,15 @@ as_regression_frame.fixest <- function(
 }
 
 
+# The variables with a slope in each group of a fixed effect, `| id[x]`, which
+# the fit writes `id[[x]]`.
+.fixest_slope_vars <- function(fit) {
+  slopes <- grep("[[", fit$fixef_terms, fixed = TRUE, value = TRUE)
+  slopes <- sub("^.*?\\[\\[(.*)\\]\\]$", "\\1", slopes, perl = TRUE)
+  unlist(lapply(slopes, function(x) all.vars(str2lang(x))))
+}
+
+
 # Build the info list for a fixest fit.
 .fixest_info <- function(
   fit,
@@ -970,6 +979,32 @@ as_regression_frame.fixest <- function(
     ((coefs$term %in% collin) |
       (key %in% collin) |
       (coefs$parent_var %in% collin_vars))
+  # A variable with a slope in each group of a fixed effect has no AME: these
+  # slopes are absorbed, and its standard error would leave their uncertainty
+  # out. It is named when a term of the model reads it too.
+  slopes <- .fixest_slope_vars(fit)
+  absorbed <- is_ame &
+    vapply(coefs$parent_var, function(v) any(.ame_row_vars(v) %in% slopes), NA)
+  terms <- c(b_terms, coefs$parent_var[is_b])
+  read <- intersect(slopes, unlist(lapply(terms, .ame_row_vars)))
+  if (any(absorbed) && length(read) > 0L) {
+    spicy_warn(
+      c(
+        sprintf(
+          paste0(
+            "No AME for %s%s: the model absorbs its slope in each group of a ",
+            "fixed effect, and the standard error of an AME would leave out ",
+            "the uncertainty of these slopes."
+          ),
+          paste0("`", read, "`", collapse = ", "),
+          .ame_where()
+        ),
+        "i" = "The AME cells are left empty."
+      ),
+      class = "spicy_undefined_stat"
+    )
+  }
+  dropped <- dropped | absorbed
   orphan <- is_ame &
     !dropped &
     coefs$parent_var %in% i_vars &

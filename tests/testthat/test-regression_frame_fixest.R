@@ -2390,6 +2390,43 @@ test_that("the AME of a lean fixest fit take its weights", {
   expect_false(any(is.finite(got$ame)))
 })
 
+test_that("a variable whose slopes the fixed effects absorb has no AME", {
+  skip_on_cran()
+  skip_if_not_installed("fixest")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  d <- fd_local()
+  # The slopes of `z`, one in each `id`, are known without their variance: the
+  # AME of `z` had a standard error of 0. The others are those of the model
+  # with these slopes as coefficients.
+  got <- fd_table(fixest::feols(y ~ x + g | id[z], d), c("b", "ame"))
+  expect_length(got$said, 0L)
+  expect_named(got$ame, c("x", "gb", "gc", "gd"))
+  twin <- fd_table(stats::lm(y ~ x + g + factor(id) * z, d), c("b", "ame"))
+  expect_equal(got$ame, twin$ame[names(got$ame)], tolerance = 1e-6)
+  # A term of the model reads the variable too: its cells are empty, and the
+  # reason said.
+  fits <- list(
+    z = fixest::feols(y ~ x + I(z^2) | id[z], d),
+    z = fixest::feols(y ~ x + z + z:x | id[[z]], d),
+    t = fixest::feols(y ~ x + factor(t) | id[t], d)
+  )
+  for (k in seq_along(fits)) {
+    got <- fd_table(fits[[k]], c("b", "ame"))
+    expect_named(got$ame, "x")
+    expect_length(got$said, 1L)
+    expect_match(
+      got$said,
+      sprintf("No AME for `%s`: the model absorbs its slope", names(fits)[k]),
+      fixed = TRUE
+    )
+  }
+  # In a table of several models, after the name of the model.
+  both <- list(plain = fixest::feols(y ~ x, d), sloped = fits[[1L]])
+  said <- fd_table(both, c("b", "ame"))$said
+  expect_length(said, 1L)
+  expect_match(said, "No AME for `z` (sloped): the model", fixed = TRUE)
+})
+
 test_that("a fixest fit has its AME beside combined fixed effects", {
   skip_on_cran()
   skip_if_not_installed("fixest")
