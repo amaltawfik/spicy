@@ -1481,13 +1481,24 @@ as_regression_frame.clmm <- function(
 # Boundary fit, on the glmmTMB criterion for a family without a residual
 # scale (.re_block_singular()).
 .clmm_is_singular <- function(fit, tolerance = 1e-5) {
-  vc <- ordinal::VarCorr(fit)
-  any(vapply(
-    vc,
-    .re_block_singular,
-    logical(1),
-    tolerance = tolerance
+  any(mapply(
+    function(v, Z) .re_block_singular(.re_standardized(v, Z), tolerance),
+    ordinal::VarCorr(fit),
+    .clmm_re_designs(fit)
   ))
+}
+
+# .re_designs() by term: the rows of Zt run over the terms, the columns of
+# each, then the levels. A fit whose one term is a random intercept has no
+# Zt.
+.clmm_re_designs <- function(fit) {
+  if (is.null(fit$Zt)) {
+    return(list(NULL))
+  }
+  k <- fit$dims$qi
+  column <- rep(seq_len(sum(k)), rep(fit$dims$nlev.re, k))
+  n <- diff(fit$Zt@p)
+  .re_designs(rep(seq_along(n), n), column[fit$Zt@i + 1L], fit$Zt@x, k)
 }
 
 

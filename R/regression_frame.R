@@ -1271,6 +1271,11 @@ validate_regression_frame <- function(frame) {
 # eigenvalues, also shrinks with the size of the block: with every
 # variance at 0.3 of the residual one, it is under 1e-5 from ten effects on.
 #
+# `v` is the block for standardized predictors (.re_standardized()). In the
+# units of the data, a sound slope on an income in francs has a variance
+# near 0, and on a calendar year its correlation with the intercept is near
+# -1.
+#
 # The tolerance is on the variance scale: sd/sigma < 3.2e-3 for a single
 # effect, looser than the 1e-4 of lme4. Neither glmmTMB, which optimizes
 # log-SD, nor nlme, on log-Cholesky, reaches an exact 0. A block that is
@@ -1279,6 +1284,40 @@ validate_regression_frame <- function(frame) {
   v <- unname(as.matrix(v))
   all(is.finite(v)) &&
     min(eigen(v, symmetric = TRUE, only.values = TRUE)$values) < tolerance
+}
+
+
+# The covariance `v` of the effects of a random term of design `Z`, in the
+# units of the data, for standardized predictors: centered, scaled and made
+# orthogonal by the triangular factor of `Z`. The effects a structure keeps
+# `independent` have variances alone, which are scaled. `Z` is NULL when no
+# effect has a unit.
+.re_standardized <- function(v, Z, independent = FALSE) {
+  if (is.null(Z)) {
+    return(v)
+  }
+  if (independent) {
+    return(v * colMeans(Z^2))
+  }
+  q <- qr(Z / sqrt(nrow(Z)))
+  r <- qr.R(q)[, order(q$pivot), drop = FALSE]
+  r %*% v %*% t(r)
+}
+
+# The designs of the random terms of a fit. `x` holds their values that are
+# not 0, `i` the rows of these and `j` their columns, among those of all the
+# terms, `k` by term. NULL for an intercept and indicators alone.
+.re_designs <- function(i, j, x, k) {
+  before <- cumsum(k) - k
+  lapply(seq_along(k), function(t) {
+    on <- j > before[t] & j <= before[t] + k[t]
+    if (all(x[on] == 1)) {
+      return(NULL)
+    }
+    Z <- matrix(0, max(i), k[t])
+    Z[cbind(i[on], j[on] - before[t])] <- x[on]
+    Z
+  })
 }
 
 

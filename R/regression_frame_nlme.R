@@ -541,14 +541,16 @@ as_regression_frame.gls <- function(
 # lme4, which the merMod frame calls).
 #
 # The criterion is the glmmTMB frame's (.re_block_singular()), on the same
-# relative scale. nlme hands it over ready-made --
-# fit$modelStruct$reStruct IS the covariance relative to sigma^2, which is
-# also lme4's parameterization, so the blocks are read as they come.
-# Multiplying them back by sigma^2 (what nlme::getVarCov() does to report
-# absolute variances) is exactly the step that must NOT be taken here.
+# relative scale and for standardized predictors. nlme hands the scale over
+# ready-made -- fit$modelStruct$reStruct IS the covariance relative to
+# sigma^2, which is also lme4's parameterization, so the blocks are read as
+# they come. Multiplying them back by sigma^2 (what nlme::getVarCov() does
+# to report absolute variances) is exactly the step that must NOT be taken
+# here.
 #
-# One block per nesting level, residual excluded by construction
-# (reStruct holds the random effects only).
+# One block per nesting level, or by element of a pdBlocked() one, residual
+# excluded by construction (reStruct holds the random effects only). In a
+# pdIdent() block, the one variance can collapse.
 #
 # DIVERGENCE FROM performance::check_singularity.lme(), deliberate. Since
 # performance 0.19.0 that method walks the reStruct blocks as we do, so
@@ -569,16 +571,35 @@ as_regression_frame.gls <- function(
 # components lose their SE and CI through .lme_blank_degenerate_vc(), not
 # through this flag.
 .lme_is_singular <- function(fit, tolerance = 1e-5) {
-  blocks <- as.matrix(fit$modelStruct$reStruct)
-  if (!is.list(blocks)) {
-    return(FALSE) # nocov  (an lme fit always carries a reStruct)
-  }
-  any(vapply(
+  blocks <- lapply(fit$modelStruct$reStruct, function(x) {
+    if (inherits(x, "pdBlocked")) unclass(x) else list(x)
+  })
+  blocks <- do.call(c, blocks)
+  any(mapply(
+    function(x, Z) {
+      one <- inherits(x, "pdIdent")
+      v <- .re_standardized(as.matrix(x), Z, one || inherits(x, "pdDiag"))
+      .re_block_singular(if (one) max(diag(v)) else v, tolerance)
+    },
     blocks,
-    .re_block_singular,
-    logical(1),
-    tolerance = tolerance
+    .lme_re_designs(fit, vapply(blocks, function(x) ncol(as.matrix(x)), 1L))
   ))
+}
+
+# .re_designs() by block, on the data of the fit; none when they are gone.
+.lme_re_designs <- function(fit, k) {
+  data <- .nlme_get_data(fit)
+  Z <- if (!is.null(data)) {
+    tryCatch(
+      stats::model.matrix(fit$modelStruct$reStruct, data),
+      error = function(e) NULL
+    )
+  }
+  if (is.null(Z)) {
+    return(lapply(k, function(k) NULL))
+  }
+  at <- which(Z != 0, arr.ind = TRUE)
+  .re_designs(at[, 1L], at[, 2L], Z[at], k)
 }
 
 

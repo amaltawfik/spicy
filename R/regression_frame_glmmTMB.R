@@ -880,12 +880,12 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
 # lme4, which the merMod frame calls).
 #
 # Each covariance block V is read on the scale of the model's own residual
-# dispersion, V / sigma^2 (.re_block_singular()), in ALL the components
-# (cond / zi / disp): a collapsed grouping factor in the zero-inflation
-# model is as much a boundary estimate as one in the conditional model, and
-# both render in the same table. The residual variance is not a
-# random-effect block and is excluded (it is not in VarCorr's
-# per-component lists).
+# dispersion, V / sigma^2 (.re_block_singular()), and for standardized
+# predictors, in ALL the components (cond / zi / disp): a collapsed
+# grouping factor in the zero-inflation model is as much a boundary
+# estimate as one in the conditional model, and both render in the same
+# table. The residual variance is not a random-effect block and is excluded
+# (it is not in VarCorr's per-component lists).
 #
 # DIVERGENCE FROM performance::check_singularity.glmmTMB(), deliberate.
 # That function applies det(V) < 1e-5 to V on the ABSOLUTE variance
@@ -919,23 +919,39 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
         return(FALSE)
       }
       scale2 <- .glmmTMB_re_scale2(blocks)
-      any(vapply(
-        blocks,
-        function(v) {
-          # The correlations come from distances or from a given matrix, or
-          # a reduced rank was asked for: a variance alone can collapse.
+      any(mapply(
+        function(v, Z) {
+          # The effects share one variance, their correlations come from
+          # distances or from a given matrix, or a reduced rank was asked
+          # for: a variance alone can collapse.
+          code <- names(attr(v, "blockCode"))
           given <- isTRUE(
-            names(attr(v, "blockCode")) %in%
-              c("ou", "exp", "gau", "mat", "propto", "equalto", "rr")
+            code %in%
+              c("homdiag", "ou", "exp", "gau", "mat", "propto", "equalto", "rr")
           )
-          v <- as.matrix(v) / scale2
+          independent <- isTRUE(code %in% c("diag", "homdiag"))
+          v <- .re_standardized(as.matrix(v), Z, independent) / scale2
           .re_block_singular(if (given) max(diag(v)) else v, tolerance)
         },
-        logical(1)
+        blocks,
+        .glmmTMB_re_designs(fit, cmp)
       ))
     },
     logical(1)
   ))
+}
+
+# .re_designs() for the terms of a component: Z runs over the terms, the
+# levels of each, then the columns of the term.
+.glmmTMB_re_designs <- function(fit, cmp) {
+  part <- if (cmp == "cond") "" else cmp
+  data <- fit$obj$env$data
+  Z <- data[[paste0("Z", part)]]
+  terms <- data[[paste0("terms", part)]]
+  k <- vapply(terms, function(t) as.numeric(t$blockSize), numeric(1))
+  n <- vapply(terms, function(t) as.numeric(t$blockReps), numeric(1))
+  column <- rep(cumsum(k) - k, k * n) + sequence(rep(k, n))
+  .re_designs(Z@i + 1L, column[Z@j + 1L], Z@x, k)
 }
 
 

@@ -703,6 +703,156 @@ test_that("lmer: the standard error of a random slope in every unit", {
   expect_identical(.merMod_theta_size(fit), rep(1, length(fit@theta)))
 })
 
+# ---- Singular fits -----------------------------------------------------------
+
+test_that("a random slope is not singular for its predictor's units", {
+  skip_on_cran()
+  skip_if_not_installed("nlme")
+  skip_if_not_installed("glmmTMB")
+  skip_if_not_installed("broom")
+  # The variance of the slope falls with the square of the unit: the table
+  # called the fit singular and left its rows without a standard error.
+  lme <- function(d) {
+    nlme::lme(score ~ income, random = ~ income | id, data = d)
+  }
+  expect_unit_free(lme, vu_data(), c(300, 1e5), fitted = 0.05, tol = 0.01)
+  tmb <- function(d) {
+    suppressWarnings(glmmTMB::glmmTMB(
+      score ~ income + (income | id),
+      data = d,
+      REML = TRUE
+    ))
+  }
+  expect_unit_free(tmb, vu_data(), 1000)
+})
+
+test_that("glmmTMB: a random slope on a calendar year is not singular", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  # The intercept is that of the year 0, whose correlation with the slope is
+  # near -1.
+  d <- vu_data()
+  d$year <- 2015 + 5 * d$z
+  near <- glmmTMB::glmmTMB(score ~ z + (z | id), data = d)
+  back <- solve(cbind(c(1, 0), c(2015, 5)))
+  V <- back %*% glmmTMB::VarCorr(near)$cond$id %*% t(back)
+  rho <- stats::cov2cor(V)[1L, 2L]
+  # The search starts at the maximum found on z, where glmmTMB warns of a
+  # false convergence.
+  far <- suppressWarnings(glmmTMB::glmmTMB(
+    score ~ year + (year | id),
+    data = d,
+    start = list(
+      beta = drop(back %*% glmmTMB::fixef(near)$cond),
+      theta = c(log(diag(V)) / 2, rho / sqrt(1 - rho^2)),
+      betadisp = glmmTMB::fixef(near)$disp
+    )
+  ))
+  V <- glmmTMB::VarCorr(far)$cond$id / stats::sigma(far)^2
+  expect_lt(stats::cov2cor(V)[1L, 2L], -0.9999)
+  expect_true(.re_block_singular(V))
+  expect_false(.glmmTMB_is_singular(far))
+  expect_false(.glmmTMB_is_singular(near))
+})
+
+test_that("a random term is singular or not in every unit, from any origin", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  skip_if_not_installed("ordinal")
+  skip_if_not_installed("nlme")
+  d <- vu_data()
+  n <- nrow(d)
+  # `V`, the covariance of an intercept and a slope on z, for m + s * z.
+  verdict <- function(V, m, s) {
+    back <- solve(cbind(c(1, 0), c(m, s)))
+    Z <- cbind(1, m + s * d$z)
+    .re_block_singular(.re_standardized(back %*% V %*% t(back), Z))
+  }
+  for (x in list(c(0, 1), c(3e5, 1e5), c(3e-3, 1e-3), c(2015, 5))) {
+    expect_false(verdict(diag(c(1, 0.25)), x[1L], x[2L]))
+    expect_true(verdict(diag(c(1, 1e-9)), x[1L], x[2L]))
+    expect_true(verdict(diag(c(1e-9, 1)), x[1L], x[2L]))
+    expect_true(verdict(matrix(c(1, 0.5, 0.5, 0.25), 2L), x[1L], x[2L]))
+  }
+  # The designs of each engine: none for a term of indicators.
+  d <- vu_in(d, 1000)
+  tmb <- glmmTMB::glmmTMB(
+    count ~ x2 + (f | id),
+    ziformula = ~ (1 | f) + (f + income | id),
+    data = d,
+    family = stats::poisson(),
+    doFit = FALSE
+  )
+  tmb <- list(obj = glmmTMB::fitTMB(tmb, doOptim = FALSE))
+  expect_identical(.glmmTMB_re_designs(tmb, "cond"), list(NULL))
+  Z <- .glmmTMB_re_designs(tmb, "zi")
+  expect_null(Z[[1L]])
+  X <- stats::model.matrix(~ f + income, d)
+  expect_equal(Z[[2L]], X, ignore_attr = TRUE)
+  clmm <- ordinal::clmm(
+    ord ~ x2 + (1 | f) + (income | id),
+    data = d,
+    doFit = FALSE
+  )
+  Z <- .clmm_re_designs(clmm)
+  expect_equal(Z[[1L]], cbind(1, d$income))
+  expect_identical(Z[-1L], list(NULL))
+  # A random intercept alone, whose design ordinal does not keep.
+  wine <- ordinal::clmm(rating ~ temp + (1 | judge), data = ordinal::wine)
+  expect_null(wine$Zt)
+  expect_false(.clmm_is_singular(wine))
+  # Two levels in an lme, whose blocks go from the outermost in.
+  lme <- nlme::lme(
+    pixel ~ day,
+    data = transform(nlme::Pixel, day = 1000 * day),
+    random = list(Dog = ~day, Side = ~1)
+  )
+  k <- vapply(lme$modelStruct$reStruct, function(x) ncol(as.matrix(x)), 1L)
+  Z <- stats::setNames(.lme_re_designs(lme, k), names(k))
+  expect_null(Z$Side)
+  expect_equal(Z$Dog, cbind(1, 1000 * nlme::Pixel$day), ignore_attr = TRUE)
+  expect_false(.lme_is_singular(lme))
+  # A fit whose data are gone is read in their units.
+  lme$data <- NULL
+  lme$call$data <- quote(a_data_frame_that_does_not_exist)
+  expect_identical(.lme_re_designs(lme, 1:2), list(NULL, NULL))
+})
+
+test_that("lme: the verdict by structure, for an income in thousands", {
+  skip_on_cran()
+  skip_if_not_installed("nlme")
+  d <- vu_in(vu_data(), 1000)
+  singular <- function(pd) {
+    fit <- list(
+      modelStruct = list(reStruct = nlme::reStruct(list(id = pd))),
+      data = d,
+      fitted = matrix(0, nrow(d), 1L, dimnames = list(rownames(d), NULL))
+    )
+    .lme_is_singular(structure(fit, class = "lme"))
+  }
+  # Effects kept independent: each variance in the unit of its predictor.
+  apart <- function(v) nlme::pdDiag(diag(c(1, v)), ~income)
+  expect_false(singular(apart(0.25e-6)))
+  expect_true(singular(apart(1e-14)))
+  # A pdBlocked() by element: here the intercept is the sum of the indicators.
+  blocked <- function(v) {
+    nlme::pdBlocked(list(
+      nlme::pdSymm(diag(c(1, 0.25e-6)), ~income, c("(Intercept)", "income")),
+      nlme::pdIdent(diag(v, 3L), ~ f - 1, c("fa", "fb", "fc"))
+    ))
+  }
+  expect_false(singular(blocked(0.5)))
+  expect_true(singular(blocked(1e-7)))
+  # One variance for the columns of a spline, the last of them near 0.
+  d$knots <- outer(d$income, 1000 * 1:5, function(x, k) pmax(x - k, 0)^3)
+  spline <- function(v) {
+    v <- v / max(colMeans(d$knots^2))
+    nlme::pdIdent(diag(v, 5L), ~ knots - 1, paste0("knots", 1:5))
+  }
+  expect_false(singular(spline(1)))
+  expect_true(singular(spline(1e-7)))
+})
+
 # ---- autoscale ---------------------------------------------------------------
 
 test_that("a fit under `autoscale = TRUE` is read in the units of the data", {
