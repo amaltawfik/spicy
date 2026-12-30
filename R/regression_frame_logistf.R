@@ -236,6 +236,29 @@ as_regression_frame.flac <- function(
   "Set `options(contrasts = )` as it was when the model was fitted."
 
 
+# FLIC corrects an intercept, and FLAC estimates one. In a model without it,
+# logistf 1.26.1 puts one in the place of its first coefficient, which the
+# fit no longer has.
+.logistf_check_intercept <- function(fit) {
+  tt <- stats::terms(fit$formula, allowDotAsName = TRUE)
+  if (!inherits(fit, c("flic", "flac")) || attr(tt, "intercept") == 1L) {
+    return(invisible(NULL))
+  }
+  method <- if (inherits(fit, "flic")) "FLIC" else "FLAC"
+  spicy_abort(
+    c(
+      sprintf("A %s fit needs an intercept, and its formula has none.", method),
+      "x" = "The fit has one in the place of its first coefficient.",
+      "i" = paste0(
+        "Fit the model with its intercept, or tabulate the `logistf()` fit, ",
+        "without the correction."
+      )
+    ),
+    class = "spicy_unsupported"
+  )
+}
+
+
 # FLIC sets the intercept so that the mean predicted probability is the
 # proportion observed (Puhr et al. 2017, section 2). Two fits of logistf
 # 1.26.1 do not:
@@ -258,6 +281,8 @@ as_regression_frame.flac <- function(
     return(invisible(NULL))
   }
   weighted <- any(d$w != d$w[1L])
+  unweighted <- inherits(fit, "logistf") && weighted
+  twice <- !inherits(fit, "logistf") && !is.null(off)
   spicy_abort(
     c(
       "The intercept of this FLIC fit is not the one FLIC defines.",
@@ -266,9 +291,9 @@ as_regression_frame.flac <- function(
         predicted,
         observed
       ),
-      "i" = if (inherits(fit, "logistf")) {
+      "i" = if (unweighted) {
         "`logistf(flic = TRUE)` leaves the case weights out of the intercept."
-      } else {
+      } else if (twice) {
         "`flic()` counts the offset twice."
       },
       "i" = if (!is.null(off) && weighted) {
@@ -277,9 +302,9 @@ as_regression_frame.flac <- function(
           "`logistf(flic = TRUE)` gives it: tabulate the `logistf()` fit ",
           "without the correction."
         )
-      } else if (inherits(fit, "logistf")) {
+      } else if (unweighted) {
         "Use `flic()` on the `logistf()` fit, which counts the weights."
-      } else {
+      } else if (twice) {
         "Fit the model with `logistf(flic = TRUE)`, which counts it once."
       }
     ),
@@ -535,6 +560,7 @@ as_regression_frame.flac <- function(
   .check_logistf_available()
   .logistf_check_level(fit, ci_level)
   .logistf_warn_ignored_subset(fit)
+  .logistf_check_intercept(fit)
   # predict(), which the AME calls, and the refits code the factors by the
   # option in force.
   old <- options(contrasts = .logistf_contrasts(fit))

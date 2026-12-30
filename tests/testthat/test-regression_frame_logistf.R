@@ -1302,6 +1302,58 @@ test_that("a logistf(flic = TRUE) fit that leaves its weights out is refused", {
   )
 })
 
+test_that("a FLIC or FLAC fit without an intercept is refused with the reason", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  # logistf(flic = TRUE) fails on missing values.
+  d <- lf_flic_data()
+  d <- d[stats::complete.cases(d), ]
+  f <- y ~ 0 + x + z + w
+  fits <- list(
+    FLIC = lf_flic(f, d),
+    FLIC = logistf::logistf(f, d, pl = FALSE, flic = TRUE),
+    FLAC = do.call(
+      logistf::flac,
+      list(y ~ x + z + w - 1, data = d, pl = FALSE)
+    )
+  )
+  for (i in seq_along(fits)) {
+    err <- expect_error(
+      as_regression_frame(fits[[i]]),
+      class = "spicy_unsupported"
+    )
+    msg <- conditionMessage(err)
+    expect_match(
+      msg,
+      sprintf("A %s fit needs an intercept", names(fits)[i]),
+      fixed = TRUE
+    )
+    expect_match(msg, "in the place of its first coefficient", fixed = TRUE)
+  }
+  # The Firth fit needs none.
+  b <- lf_coefs(logistf::logistf(f, d, pl = FALSE))
+  expect_identical(b$term, c("x", "z", "w"))
+})
+
+test_that("the check of the FLIC intercept names no cause it does not know", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  d <- .lf_offset_data()
+  for (fit in list(
+    logistf::flic(logistf::logistf(y ~ x, data = d, weights = w)),
+    logistf::logistf(y ~ x, data = d, offset = off, flic = TRUE)
+  )) {
+    # Another intercept than the one of FLIC.
+    fit$coefficients[[1L]] <- fit$coefficients[[1L]] + 1
+    fit$linear.predictors <- fit$linear.predictors + 1
+    err <- expect_error(as_regression_frame(fit), class = "spicy_unsupported")
+    msg <- conditionMessage(err)
+    expect_match(msg, "is not the one FLIC defines", fixed = TRUE)
+    expect_no_match(msg, "offset", fixed = TRUE)
+    expect_no_match(msg, "weights", fixed = TRUE)
+  }
+})
+
 test_that("the check of the FLIC intercept reads a factor outcome", {
   skip_on_cran()
   skip_if_not_installed("logistf")
