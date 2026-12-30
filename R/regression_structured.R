@@ -448,14 +448,16 @@
   out
 }
 
-# The level of a row of the typed view (`.level`): that of its factor, or the
-# term of a row whose label is its term, in a block (the smooth term
-# "s(age)") or among the coefficients that the alternatives of an mlogit fit
-# share ("price").
-.reg_struct_level <- function(level, factor_term, term) {
-  of_term <- (is.na(level) | !nzchar(level)) &
-    (.reg_is_block(factor_term) | factor_term %in% .REG_SECTION_ALT_INVARIANT)
-  ifelse(of_term, term, level)
+# The level of a row of the typed view (`.level`): that of its factor; else
+# the outcome category of a multinomial row under the header of its term
+# (`prefix`, .reg_term_outcome_prefix()), or the term of a row whose label is
+# its term, in a block (the smooth term "s(age)") or among the coefficients
+# that the alternatives of an mlogit fit share ("price").
+.reg_struct_level <- function(level, factor_term, term, prefix) {
+  none <- is.na(level) | !nzchar(level)
+  of_term <- .reg_is_block(factor_term) |
+    factor_term %in% .REG_SECTION_ALT_INVARIANT
+  ifelse(none & !is.na(prefix), prefix, ifelse(none & of_term, term, level))
 }
 
 # Record `p_adjust` in the typed view as the descriptive tables do
@@ -496,7 +498,8 @@
     # factor and level, as the body names them.
     lvl <- rows$factor_level %||% rep(NA_character_, nrow(rows))
     ft <- rows$factor_term %||% rep(NA_character_, nrow(rows))
-    lvl <- .reg_struct_level(lvl, ft, rows$term)
+    prefix <- .reg_term_outcome_prefix(rows$term, coefs)
+    lvl <- .reg_struct_level(lvl, ft, rows$term, prefix)
     key <- ifelse(
       is.na(lvl) | is.na(ft),
       rows$term,
@@ -1057,17 +1060,15 @@ build_structured_body <- function(
         annotation_lifted_for <- c(annotation_lifted_for, names(ref))
       }
     }
-    # A multinomial row under the header of its term is a level of it:
-    # its outcome category.
-    no_level <- is.na(rt$factor_level) || !nzchar(rt$factor_level)
     r <- push_row(
       new_row,
       variable = if (is.na(rt$factor_term)) rt$term else rt$factor_term,
-      level = if (no_level && !is.na(rt$outcome_prefix)) {
+      level = .reg_struct_level(
+        rt$factor_level,
+        rt$factor_term,
+        rt$term,
         rt$outcome_prefix
-      } else {
-        .reg_struct_level(rt$factor_level, rt$factor_term, rt$term)
-      },
+      ),
       role = .struct_term_role(
         rt,
         unique(coefs$estimate_type[coefs$term == rt$term])

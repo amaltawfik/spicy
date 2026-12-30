@@ -1070,6 +1070,29 @@ test_that("p_adjust: the typed view records the adjustment on the adjusted colum
   expect_null(p_meta[[1L]]$p_adjust)
 })
 
+# The level of a row is also the category of a multinomial model or the
+# equation of a selection model, beside another model, and the smooth term of
+# a gam.
+test_that("p_adjust: the typed view keeps the raw p-value of every row", {
+  skip_on_cran()
+  beside <- .class_fixture("lm")
+  shown <- list(
+    list(.class_fixture("multinom"), beside),
+    list(.class_fixture("selection"), beside),
+    .class_fixture("gam")
+  )
+  for (fit in shown) {
+    raw <- as_structured(table_regression(fit))$body
+    st <- as_structured(table_regression(fit, p_adjust = "holm"))
+    p <- names(Filter(function(m) identical(m$token, "p"), st$col_meta))
+    expect_gt(length(p), 0L)
+    for (nm in p) {
+      expect_gt(sum(!is.na(raw[[nm]])), 1L)
+      expect_equal(st$col_meta[[nm]]$p_unadjusted, raw[[nm]], tolerance = 1e-12)
+    }
+  }
+})
+
 test_that("p_adj: stars follow the adjusted p-value", {
   skip_on_cran()
   fit <- lm(mpg ~ wt + hp + qsec, data = mtcars)
