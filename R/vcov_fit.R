@@ -31,6 +31,8 @@
     .pscl_vcov(fit)
   } else if (inherits(fit, "flexsurvreg")) {
     .flexsurv_vcov(fit)
+  } else if (inherits(fit, "selection")) {
+    .selection_vcov(fit)
   } else {
     stats::vcov(fit)
   }
@@ -395,4 +397,35 @@
   }
   w <- m[["(weights)"]] %||% rep(1, nrow(m))
   .rowwise_information(parts, loglik, w, fit$loglik)[free, free, drop = FALSE]
+}
+
+# ---- selection ---------------------------------------------------------------
+
+# sampleSelection writes the information of a fit by maximum likelihood, and
+# that of the probit of a fit in two steps; maxLik inverts them.
+.selection_vcov <- function(fit) {
+  V <- stats::vcov(fit)
+  if (identical(fit$method, "ml")) {
+    on <- !fit$fixed
+    V[on, on] <- .inverse_information(-fit$hessian[on, on, drop = FALSE])
+    return(V)
+  }
+  at <- fit$param$index
+  probit <- .inverse_information(-fit$probit$hessian)
+  V[at$betaS, at$betaS] <- probit
+  # The second step carries the variance of the probit; a treatment-effects
+  # fit in two steps has none for its outcome.
+  if (identical(as.character(fit$tobitType), "2")) {
+    # The selection indicator is in the frame of the fitting function.
+    on <- get("YS", environment(fit$lm$terms), inherits = FALSE) == 1
+    V[at$outcome, at$outcome] <- sampleSelection::heckitVcov(
+      stats::model.matrix(fit$lm),
+      stats::model.matrix(fit$probit)[on, , drop = FALSE],
+      probit,
+      fit$rho,
+      fit$imrDelta[on],
+      fit$sigma
+    )
+  }
+  V
 }

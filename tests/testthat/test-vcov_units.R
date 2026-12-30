@@ -371,6 +371,46 @@ test_that("flexsurvreg: the standard errors of survreg(), in thousands", {
   }
 })
 
+# ---- selection ---------------------------------------------------------------
+
+test_that("selection: the same table in every unit", {
+  skip_on_cran()
+  skip_if_not_installed("sampleSelection")
+  skip_if_not_installed("broom")
+  d <- vu_data()
+  # maxLik gives infinite variances when the eigenvalues span 1e12.
+  ml <- function(d) {
+    sampleSelection::selection(seen ~ income + x2, wage ~ income, data = d)
+  }
+  expect_unit_free(ml, d, 1e5)
+})
+
+test_that("a selection fit in two steps on a calendar year", {
+  skip_on_cran()
+  skip_if_not_installed("sampleSelection")
+  d <- vu_data()
+  d$years <- 3 * d$z
+  d$year <- 2015 + d$years
+  # maxLik gives the probit on the year infinite variances. All but the two
+  # intercepts, those of the year 0, are compared.
+  two <- function(f, g) {
+    sampleSelection::selection(f, g, data = d, method = "2step")
+  }
+  far <- two(seen ~ year + x2, wage ~ year)
+  near <- two(seen ~ years + x2, wage ~ years)
+  se <- sqrt(diag(stats::vcov(near)))[1:6]
+  expect_lt(max(abs(sqrt(diag(.fit_vcov(near)))[1:6] / se - 1)), 1e-6)
+  at <- c(2L, 3L, 5L, 6L)
+  expect_lt(max(abs(sqrt(diag(.fit_vcov(far)))[at] / se[at] - 1)), 1e-3)
+  # A treatment-effects fit in two steps has a variance for its probit alone.
+  far <- sampleSelection::heckitTfit(seen ~ year + x2, wage ~ year, data = d)
+  near <- sampleSelection::heckitTfit(seen ~ years + x2, wage ~ years, data = d)
+  se <- sqrt(diag(stats::vcov(near)))[1:3]
+  own <- sqrt(diag(.fit_vcov(far)))
+  expect_lt(max(abs(own[2:3] / se[2:3] - 1)), 1e-3)
+  expect_true(all(is.na(own[-(1:3)])))
+})
+
 # ---- svyolr ------------------------------------------------------------------
 
 test_that("svyolr: the same table in every unit", {

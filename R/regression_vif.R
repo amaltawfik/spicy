@@ -259,7 +259,7 @@
     d <- .selection_design(fit, "outcome", names(b))
     trm <- d$terms
     x <- stats::model.matrix(trm, d$model)
-    V <- stats::vcov(fit)[at, at]
+    V <- .fit_vcov(fit)[at, at]
     rows <- paste0("outcome: ", names(b))
   } else if (inherits(fit, c("logistf", "flic", "flac"))) {
     d <- .logistf_design(fit)

@@ -121,10 +121,12 @@
 #' the robust matrix. The tests are z.
 #'
 #' **Selection models.** Tests and intervals use the t distribution with
-#' the residual df that `summary()` uses. The note names the standard
-#' errors, "classical (Fisher information)" for a maximum-likelihood fit
-#' and "classical (two-step)" for a two-step fit, and the number of cases
-#' with an observed outcome.
+#' the residual df that `summary()` uses. The standard errors do not depend
+#' on the units of the predictors; those of `summary()` can be infinite for
+#' a predictor that takes large values, such as an income in francs or a
+#' calendar year. The note names the standard errors, "classical (Fisher
+#' information)" for a maximum-likelihood fit and "classical (two-step)"
+#' for a two-step fit, and the number of cases with an observed outcome.
 #'
 #' @section Fit statistics:
 #' `r spicy:::.sec_anchor("Fit statistics")`
