@@ -1558,6 +1558,12 @@ build_factor_ame_contrast <- function(fit, v, lvl, ref) {
     # Times the trials of a binomial fit, or the number of answers of a row
     # of category counts, as weights() of the same glm or multinom.
     as.numeric(fit$s4@prior.weights)
+  } else if (inherits(fit, "mblogit")) {
+    # The number of answers too, which weights() does not give.
+    rowSums(.mblogit_counts(fit))
+  } else if (inherits(fit, "glmrob")) {
+    # So for the trials of a cbind() response.
+    fit$prior.weights * (fit[["ni"]] %||% 1)
   } else {
     .glmmTMB_binomial_trials(fit) %||%
       tryCatch(stats::weights(fit), error = function(e) NULL)

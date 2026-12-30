@@ -719,6 +719,31 @@ test_that("a weighted lmrob with a factor, an interaction and NA rows builds its
   expect_match(.rb_render(table_regression(fit)), "Weights: w.", fixed = TRUE)
 })
 
+test_that("the AME of a glmrob on cbind() weights each row by its trials", {
+  skip_on_cran()
+  skip_if_not_installed("robustbase")
+  skip_if_not_installed("marginaleffects")
+  withr::local_seed(2)
+  d <- data.frame(x = stats::rnorm(40), m = rep(c(5, 20, 80, 160), 10))
+  d$s <- stats::rbinom(40, d$m, stats::plogis(0.8 * d$x - 0.5))
+  fit <- robustbase::glmrob(cbind(s, m - s) ~ x, stats::binomial, d)
+  # The average over the trials and its SE by the delta method, by hand.
+  b <- stats::coef(fit)[["x"]]
+  mu <- stats::fitted(fit)
+  v <- mu * (1 - mu)
+  over <- function(z) sum(d$m * z) / sum(d$m)
+  J <- c(over(b * v * (1 - 2 * mu)), over(v + b * d$x * v * (1 - 2 * mu)))
+  fr <- as_regression_frame(fit, show_columns = c("b", "ame"))
+  a <- fr$coefs[fr$coefs$estimate_type == "ame", ]
+  expect_equal(a$estimate, over(b * v), tolerance = 1e-5)
+  expect_equal(
+    a$std_error,
+    sqrt(drop(J %*% stats::vcov(fit) %*% J)),
+    tolerance = 1e-3
+  )
+  expect_gt(abs(mean(b * v) / over(b * v) - 1), 0.005)
+})
+
 test_that("exponentiate gives IRR and MR, and is ignored on an identity link", {
   skip_on_cran()
   skip_if_not_installed("robustbase")

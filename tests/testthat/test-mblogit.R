@@ -215,6 +215,39 @@ test_that("the AME of an mblogit fit are those of multinom", {
   expect_equal(a$std_error[i], me$std.error, tolerance = 1e-8)
 })
 
+test_that("the AME of a matrix of counts is averaged over the observations", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("mclogit")
+  skip_if_not_installed("nnet")
+  # Groups of 1 to 60 observations.
+  withr::local_seed(1)
+  d <- data.frame(x = rnorm(40), n = rep(c(1, 5, 20, 60), 10))
+  p <- exp(cbind(A = 0, B = 0.8 * d$x, C = -0.4 * d$x - 0.5))
+  d$Y <- t(vapply(
+    seq_len(40),
+    function(i) stats::rmultinom(1, d$n[i], p[i, ])[, 1L],
+    c(A = 0, B = 0, C = 0)
+  ))
+  mn <- nnet::multinom(Y ~ x, d, trace = FALSE, reltol = 1e-12, maxit = 1000)
+  ame <- function(fit) {
+    rows <- as_regression_frame(fit, show_columns = c("b", "ame"))$coefs
+    rows <- rows[rows$estimate_type == "ame", ]
+    rows[match(c("A", "B", "C"), rows$outcome_level), ]
+  }
+  got <- ame(mclogit::mblogit(Y ~ x, data = d, trace = FALSE))
+  want <- ame(mn)
+  expect_equal(got$estimate, want$estimate, tolerance = 1e-4)
+  expect_equal(got$std_error, want$std_error, tolerance = 1e-3)
+  # The slope of each probability at each row, p (b - sum p b), by hand.
+  b <- c(0, stats::coef(mn)[, "x"])
+  P <- stats::fitted(mn)
+  slope <- P * (rep(b, each = 40) - drop(P %*% b))
+  by_hand <- colSums(d$n * slope) / sum(d$n)
+  expect_equal(got$estimate, unname(by_hand), tolerance = 1e-4)
+  expect_gt(max(abs(colMeans(slope) / by_hand - 1)), 0.01)
+})
+
 # mblogit inherits "lm": every argument goes through the orchestrator,
 # whose lm branches must leave it to the multinom path. Each argument that
 # multinom accepts gives the multinom table; each it refuses is refused
