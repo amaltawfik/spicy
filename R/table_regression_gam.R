@@ -82,9 +82,12 @@
 #' sandwich itself, from the GLM score and the penalized covariance of the
 #' fit, and lets [sandwich::vcovCL()] do only the clustering arithmetic: the
 #' sandwich methods for these fits are wrong for a free dispersion, a
-#' non-canonical link and a non-Gaussian `bam()`. The coefficients and the AME are then
-#' tested by z, and a nested hierarchy by the Wald chi-square of the added
-#' coefficients.
+#' non-canonical link and a non-Gaussian `bam()`. The coefficients and the
+#' AME are then tested by z, and a nested hierarchy by the Wald chi-square
+#' of the added coefficients. The place of theta in the robust variance of
+#' an `nb()` GAM is described in
+#' `r spicy:::.sec_link("Standard errors, degrees of freedom and intervals", "table_regression_glm")`
+#' in [table_regression_glm].
 #'
 #' @section Fit statistics:
 #' `r spicy:::.sec_anchor("Fit statistics")`

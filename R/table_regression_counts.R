@@ -108,19 +108,21 @@
 #' `"CR0"` for Poisson and geometric `pscl` fits is the cluster sandwich of
 #' [sandwich::vcovCL()], which covers both components at once. `"CR1"`
 #' scales it by \eqn{G/(G-1)}{G/(G-1)}, `G` the number of clusters. A
-#' negative-binomial
-#' `zeroinfl` or `hurdle` keeps its model-based standard errors: the
-#' sandwich of these fits leaves out the score of theta. When the count
-#' part is negative binomial, fit the model with `glmmTMB` instead (family
-#' `nbinom2` with `ziformula`, or `truncated_nbinom2` for a hurdle), whose
-#' sandwich includes it; glmmTMB's zero hurdle is binomial, as with
+#' negative-binomial `zeroinfl` or `hurdle` keeps its model-based standard
+#' errors: the sandwich of these fits leaves out the score of theta. When
+#' the count part is negative binomial, fit the model with `glmmTMB` instead
+#' (family `nbinom2` with `ziformula`, or `truncated_nbinom2` for a hurdle),
+#' whose sandwich includes it; glmmTMB's zero hurdle is binomial, as with
 #' `zero.dist = "binomial"`. A `hurdle` whose zero part alone is negative
 #' binomial (`zero.dist = "negbin"`) is refused too; refit it with the
 #' default `zero.dist = "binomial"`, which keeps `"CR0"` and `"CR1"`.
 #'
 #' `"CR0"` and `"CR1"` for `glmmTMB` fits come from glmmTMB's own sandwich
 #' and cover the zero-inflation and dispersion blocks; see
-#' [table_regression_mixed].
+#' [table_regression_mixed]. How the robust variance of a negative binomial
+#' `glmmTMB` fit differs from that of `MASS::glm.nb()` is described in
+#' `r spicy:::.sec_link("Standard errors, degrees of freedom and intervals", "table_regression_glm")`
+#' in [table_regression_glm].
 #'
 #' @section Fit statistics:
 #' `r spicy:::.sec_anchor("Fit statistics")`

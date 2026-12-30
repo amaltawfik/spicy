@@ -312,3 +312,69 @@ test_that("a gam takes CR0 and CR1, and the note names them", {
   expect_match(conditionMessage(w), "`\"CR0\"` or `\"CR1\"`", fixed = TRUE)
   expect_no_match(conditionMessage(w), "CR2", fixed = TRUE)
 })
+
+# The robust variance of a negative binomial fit: for glm.nb() and
+# gam(family = nb()), the GLM sandwich, theta held at its estimate and the
+# expected information in the bread; for glmmTMB, the sandwich of the full
+# vector, dispersion included, with the observed information.
+test_that("the sandwich of a negative binomial fit holds theta, except for glmmTMB", {
+  skip_on_cran()
+  skip_if_not_installed("mgcv")
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("clubSandwich")
+  skip_if_not_installed("glmmTMB")
+  skip_if_not_installed("numDeriv")
+  d <- withr::with_seed(11L, {
+    d <- data.frame(x = stats::rnorm(300L), id = sample(25L, 300L, TRUE))
+    u <- stats::rnorm(25L, sd = 0.4)[d$id]
+    d$y <- stats::rnbinom(300L, size = 1.5, mu = exp(0.5 + 0.4 * d$x + u))
+    d
+  })
+  nb <- MASS::glm.nb(
+    y ~ x,
+    d,
+    control = stats::glm.control(epsilon = 1e-12, maxit = 100)
+  )
+  gam <- mgcv::gam(
+    y ~ x,
+    family = mgcv::nb(),
+    data = d,
+    method = "ML",
+    control = mgcv::gam.control(epsilon = 1e-12)
+  )
+  given <- mgcv::gam(y ~ x, family = mgcv::negbin(nb$theta), data = d)
+  tmb <- glmmTMB::glmmTMB(y ~ x, family = glmmTMB::nbinom2, data = d)
+  se <- function(fit) {
+    out <- table_regression(fit, vcov = "CR0", cluster = d$id, output = "long")
+    out$std.error[which(out$estimate_type == "B")][1:2]
+  }
+
+  X <- stats::model.matrix(~x, d)
+  b <- stats::coef(nb)
+  mu <- exp(drop(X %*% b))
+  shrink <- 1 / (1 + mu / nb$theta)
+  A <- solve(crossprod(X, X * mu * shrink))
+  u <- rowsum(X * (d$y - mu) * shrink, d$id)
+  held <- unname(sqrt(diag(A %*% crossprod(u) %*% A)))
+  expect_length(held, 2L)
+  expect_equal(se(nb), held, tolerance = 1e-6)
+  expect_equal(se(given), held, tolerance = 1e-6)
+  # Two optimizers for theta.
+  expect_equal(se(gam), held, tolerance = 1e-5)
+
+  ll <- function(t) {
+    stats::dnbinom(
+      d$y,
+      size = exp(t[3L]),
+      mu = exp(drop(X %*% t[1:2])),
+      log = TRUE
+    )
+  }
+  theta <- unname(c(b, log(nb$theta)))
+  D <- solve(-numDeriv::hessian(function(t) sum(ll(t)), theta))
+  J <- rowsum(numDeriv::jacobian(ll, theta), d$id)
+  full <- sqrt(diag(D %*% crossprod(J) %*% D))[1:2]
+  expect_equal(se(tmb), full, tolerance = 1e-3)
+  # The two forms are apart on these data, by more than the tolerance.
+  expect_gt(max(abs(held / full - 1)), 0.005)
+})

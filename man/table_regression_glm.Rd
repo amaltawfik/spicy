@@ -272,10 +272,16 @@ profile tests of \code{logistf} below.
 
 \code{"CR1S"} is refused: Stata's ML commands use a different convention
 (\code{G/(G-1)} scaling, z), so the label would not match Stata output here.
-\verb{vcov = "CR1", df = Inf} gives that convention. For \code{MASS::glm.nb}, the
-sandwich holds theta at its estimate, so robust standard errors can
-differ by a few percent from software that includes the score of theta.
-The bootstrap and the jackknife hold theta at its full-sample estimate
+\verb{vcov = "CR1", df = Inf} gives that convention.
+
+For \code{MASS::glm.nb()} and \code{mgcv::gam(family = nb())}, the robust variance
+is that of the generalized linear model: theta is held at its estimate
+and the bread is the expected information, as for any \code{glm()}. A
+\code{glmmTMB()} negative binomial model takes the sandwich of all its
+parameters, dispersion included, with the observed information. The two
+agree in large samples when the mean is correctly specified, and can
+differ by a few percent in a given sample. The bootstrap and the
+jackknife of a \code{glm.nb()} fit hold theta at its full-sample estimate
 too. Stata's \verb{nbreg, vce(bootstrap)} re-estimates it per replicate, so
 the two conventions differ slightly.
 

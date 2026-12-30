@@ -145,19 +145,21 @@ The coefficients of both components are tested by Wald z.
 \code{"CR0"} for Poisson and geometric \code{pscl} fits is the cluster sandwich of
 \code{\link[sandwich:vcovCL]{sandwich::vcovCL()}}, which covers both components at once. \code{"CR1"}
 scales it by \eqn{G/(G-1)}{G/(G-1)}, \code{G} the number of clusters. A
-negative-binomial
-\code{zeroinfl} or \code{hurdle} keeps its model-based standard errors: the
-sandwich of these fits leaves out the score of theta. When the count
-part is negative binomial, fit the model with \code{glmmTMB} instead (family
-\code{nbinom2} with \code{ziformula}, or \code{truncated_nbinom2} for a hurdle), whose
-sandwich includes it; glmmTMB's zero hurdle is binomial, as with
+negative-binomial \code{zeroinfl} or \code{hurdle} keeps its model-based standard
+errors: the sandwich of these fits leaves out the score of theta. When
+the count part is negative binomial, fit the model with \code{glmmTMB} instead
+(family \code{nbinom2} with \code{ziformula}, or \code{truncated_nbinom2} for a hurdle),
+whose sandwich includes it; glmmTMB's zero hurdle is binomial, as with
 \code{zero.dist = "binomial"}. A \code{hurdle} whose zero part alone is negative
 binomial (\code{zero.dist = "negbin"}) is refused too; refit it with the
 default \code{zero.dist = "binomial"}, which keeps \code{"CR0"} and \code{"CR1"}.
 
 \code{"CR0"} and \code{"CR1"} for \code{glmmTMB} fits come from glmmTMB's own sandwich
 and cover the zero-inflation and dispersion blocks; see
-\link{table_regression_mixed}.
+\link{table_regression_mixed}. How the robust variance of a negative binomial
+\code{glmmTMB} fit differs from that of \code{MASS::glm.nb()} is described in
+\ifelse{html}{\out{<a href="table_regression_glm.html#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>}}{\emph{Standard errors, degrees of freedom and intervals}}
+in \link{table_regression_glm}.
 }
 
 \section{Fit statistics}{

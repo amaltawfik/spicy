@@ -117,9 +117,12 @@ Poisson).
 sandwich itself, from the GLM score and the penalized covariance of the
 fit, and lets \code{\link[sandwich:vcovCL]{sandwich::vcovCL()}} do only the clustering arithmetic: the
 sandwich methods for these fits are wrong for a free dispersion, a
-non-canonical link and a non-Gaussian \code{bam()}. The coefficients and the AME are then
-tested by z, and a nested hierarchy by the Wald chi-square of the added
-coefficients.
+non-canonical link and a non-Gaussian \code{bam()}. The coefficients and the
+AME are then tested by z, and a nested hierarchy by the Wald chi-square
+of the added coefficients. The place of theta in the robust variance of
+an \code{nb()} GAM is described in
+\ifelse{html}{\out{<a href="table_regression_glm.html#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>}}{\emph{Standard errors, degrees of freedom and intervals}}
+in \link{table_regression_glm}.
 }
 
 \section{Fit statistics}{
