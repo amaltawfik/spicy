@@ -427,6 +427,28 @@ test_that("`ame_type` moves the predictor by one unit or one SD", {
   expect_equal(.aml_of(a, "price")$estimate, own, tolerance = 1e-6)
 })
 
+test_that("a constant of the chooser has its slope, and no effect of its SD", {
+  .aml_skip()
+  long <- .aml_long()
+  long$k5 <- 5
+  fit <- mlogit::mlogit(mode ~ price | 0 + k5, data = long)
+  P <- .aml_prob(fit)
+  g <- c(0, stats::coef(fit)[paste0("k5:", .aml_alts[-1L])])
+  g <- matrix(g, nrow(P), 4L, byrow = TRUE)
+  a <- .aml_rows(fit)
+  expect_equal(
+    .aml_of(a, "k5")$estimate,
+    unname(colMeans(P * (g - rowSums(P * g)))),
+    tolerance = 1e-6
+  )
+  expect_true(all(.aml_of(a, "k5")$std.error > 0))
+  # As in the table of a glm, an effect of 0 without a standard error.
+  a <- .aml_rows(fit, ame_type = "sd")
+  expect_equal(.aml_of(a, "k5")$estimate, rep(0, 4L), tolerance = 1e-12)
+  expect_true(all(is.na(.aml_of(a, "k5")$std.error)))
+  expect_true(all(.aml_of(a, "price")$std.error > 0))
+})
+
 test_that("a factor reordered in the formula is compared with its reference", {
   .aml_skip()
   d <- .aml_twin_data()

@@ -162,6 +162,7 @@
         })
         e <- .mlogit_mean_effect(m, X, d$lo, d$hi, own)
         J <- e$jacobian / moves[[k]]$by
+        se <- sqrt(rowSums((J %*% vc) * J))
         data.frame(
           term = v,
           contrast = moves[[k]]$contrast,
@@ -169,7 +170,9 @@
           alt = m$alts,
           own = own,
           estimate = e$effect / moves[[k]]$by,
-          std.error = sqrt(rowSums((J %*% vc) * J)),
+          # An effect of zero for any coefficients (a constant that rises by
+          # its standard deviation) has none, as in the other classes.
+          std.error = ifelse(se > 0, se, NA_real_),
           stringsAsFactors = FALSE
         )
       })
