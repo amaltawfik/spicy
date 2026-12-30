@@ -262,7 +262,7 @@
 #'         spicy does not compute it (e.g., weighted group tests in
 #'         [table_continuous()]); the message names an alternative.
 #'       \item \code{spicy_empty_table}: [table_regression()] has no row
-#'         to show for a model: it has no coefficient, every requested
+#'         to show for a model: no coefficient was found in it, every
 #'         row block is switched off, or no coefficient row is left once
 #'         `keep`, `drop` or `show_intercept = FALSE` have chosen the rows
 #'         (for a panel of `layout = "stacked"`, or for every model of

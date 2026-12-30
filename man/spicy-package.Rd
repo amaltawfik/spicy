@@ -274,7 +274,7 @@ non-2x2 table).
 spicy does not compute it (e.g., weighted group tests in
 \code{\link[=table_continuous]{table_continuous()}}); the message names an alternative.
 \item \code{spicy_empty_table}: \code{\link[=table_regression]{table_regression()}} has no row
-to show for a model: it has no coefficient, every requested
+to show for a model: no coefficient was found in it, every
 row block is switched off, or no coefficient row is left once
 \code{keep}, \code{drop} or \code{show_intercept = FALSE} have chosen the rows
 (for a panel of \code{layout = "stacked"}, or for every model of

@@ -68,21 +68,41 @@
 }
 
 
-# ---- table_regression.R 2877, 2882: the GENERIC empty-table advice ----
+# ---- table_regression.R: the empty-table refusals -----------------------
 
-test_that("a fit with no coefficients is refused with the generic advice", {
-  # The refusal has two voices. An intercept-only ordinal whose
-  # cut-points were switched off is told about `show_thresholds`; every
-  # other empty fit gets the generic pair of bullets. `mpg ~ 0` has an
-  # empty coefficient vector and no thresholds at all, so it takes the
-  # generic arm -- the ordinal advice would name an argument that has
-  # nothing to re-enable here.
+test_that("a fit with no coefficients is refused without blaming a setting", {
+  # `mpg ~ 0` has an empty coefficient vector and no block of rows: nothing
+  # was switched off, and the message says what was looked for.
+  for (args in list(list(), list(show_re = FALSE, show_components = FALSE))) {
+    err <- expect_error(
+      do.call(table_regression, c(list(lm(mpg ~ 0, data = mtcars)), args)),
+      class = "spicy_empty_table"
+    )
+    msg <- conditionMessage(err)
+    expect_match(msg, "Model 1 has no rows to show.", fixed = TRUE)
+    expect_match(msg, "No coefficient was found in the fit.", fixed = TRUE)
+    expect_match(
+      msg,
+      "report this at https://github.com/amaltawfik/spicy/issues",
+      fixed = TRUE
+    )
+    expect_no_match(msg, "switched off", fixed = TRUE)
+    expect_no_match(msg, "cut-points", fixed = TRUE)
+  }
+})
+
+test_that("the refusal names the arguments that switched the rows off", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  # No predictor of the location: the cut-points and the scale effects are
+  # the rows of this fit.
+  fit <- ordinal::clm(rating ~ 1, scale = ~temp, data = ordinal::wine)
+  expect_gt(nrow(as.data.frame(table_regression(fit))), 0L)
   err <- expect_error(
-    table_regression(lm(mpg ~ 0, data = mtcars)),
+    table_regression(fit, show_thresholds = FALSE, show_components = FALSE),
     class = "spicy_empty_table"
   )
   msg <- conditionMessage(err)
-  expect_match(msg, "Model 1 has no rows to show.", fixed = TRUE)
   expect_match(
     msg,
     "Every row the model could contribute has been switched off.",
@@ -90,14 +110,26 @@ test_that("a fit with no coefficients is refused with the generic advice", {
   )
   expect_match(
     msg,
-    paste0(
-      "Re-enable one of the row blocks (`show_thresholds`, `show_re`, ",
-      "`show_components`)."
+    paste(
+      "Drop `show_thresholds = FALSE` and `show_components = FALSE` to see",
+      "them."
     ),
     fixed = TRUE
   )
-  # And NOT the cut-point wording: this fit has no cut-points to hide.
-  expect_false(grepl("cut-points", msg, fixed = TRUE))
+})
+
+test_that("the refusal says which column the rows of a model fill", {
+  skip_on_cran()
+  skip_if_not_installed("mgcv")
+  # The rows of a gam() without an intercept are those of its smooth terms.
+  fit <- mgcv::gam(mpg ~ s(wt) - 1, data = mtcars)
+  err <- expect_error(
+    table_regression(fit, show_columns = "p"),
+    class = "spicy_empty_table"
+  )
+  msg <- conditionMessage(err)
+  expect_match(msg, "Add `\"b\"` to `show_columns` to see them.", fixed = TRUE)
+  expect_no_match(msg, "switched off", fixed = TRUE)
 })
 
 

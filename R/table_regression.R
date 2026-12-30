@@ -4189,14 +4189,33 @@ table_regression <- function(
   # cut-points ARE the model, there is not one predictor coefficient
   # beside them -- and `show_thresholds = FALSE` removes them. Left alone
   # (the default), the same fit renders its Thresholds block and its fit
-  # statistics normally. The other route, rows selected away by `keep`,
-  # `drop` or `show_intercept`, is refused after the selection. A
-  # fit-only table shows no row of coefficients and is not concerned.
-  empty_frames <- vapply(
+  # statistics normally. It is also the route of a fit in which spicy finds
+  # no coefficient: its AME alone are no table of the "b" column either.
+  # The other route, rows selected away by `keep`, `drop` or
+  # `show_intercept`, is refused after the selection. A fit-only table
+  # shows no row of coefficients and is not concerned.
+  blocks_off <- lapply(
     frames,
-    function(fr) nrow(fr$coefs) == 0L && !fit_only,
-    logical(1)
+    .reg_blocks_off,
+    shown = c(
+      show_thresholds = isTRUE(show_thresholds),
+      show_re = isTRUE(show_re),
+      show_components = isTRUE(show_components)
+    ),
+    b = "b" %in% show_columns
   )
+  empty_frames <- !fit_only &
+    vapply(
+      seq_along(frames),
+      function(i) {
+        kinds <- unique(frames[[i]]$coefs$estimate_type)
+        length(kinds) == 0L ||
+          (identical(kinds, "ame") &&
+            "b" %in% show_columns &&
+            length(blocks_off[[i]]) == 0L)
+      },
+      logical(1)
+    )
   # A model without a predictor (`y ~ 1`, a Cox model with strata() alone,
   # an estimatr fit that absorbs its fixed effects) has no coefficient to
   # show, and is the legitimate first model of a hierarchy: beside a model
@@ -4232,40 +4251,52 @@ table_regression <- function(
   }
   if (any(empty_frames)) {
     mod_labels <- .model_display_names(models, panel_req)
-    hid_thresholds <- !isTRUE(show_thresholds) &&
-      any(vapply(
-        frames[empty_frames],
-        function(fr) {
-          thr <- fr$info$extras$thresholds
-          is.data.frame(thr) && nrow(thr) > 0L
-        },
-        logical(1)
-      ))
     msg <- function(it) {
-      hid <- any(it$hid)
+      hidden <- unique(it$off)
+      off <- sprintf("`%s = FALSE`", setdiff(hidden, "show_columns"))
       c(
         sprintf(
           "%s %s no rows to show.",
           paste(it$names, collapse = ", "),
           if (length(it$names) > 1L) "have" else "has"
         ),
-        "i" = if (hid) {
-          paste0(
-            "This fit has no predictor coefficients -- its cut-points ",
-            "are its whole content -- and `show_thresholds = FALSE` ",
-            "hides them."
+        if (identical(hidden, "show_thresholds")) {
+          c(
+            "i" = paste0(
+              "This fit has no predictor coefficients -- its cut-points ",
+              "are its whole content -- and `show_thresholds = FALSE` ",
+              "hides them."
+            ),
+            "i" = "Drop `show_thresholds = FALSE` to see the cut-points."
+          )
+        } else if (length(off) > 0L) {
+          c(
+            "i" = "Every row the model could contribute has been switched off.",
+            "i" = sprintf(
+              "Drop %s to see them.",
+              paste(off, collapse = " and ")
+            )
+          )
+        } else if (length(hidden) > 0L) {
+          c(
+            "i" = "Its rows fill the `\"b\"` column, which the call leaves out.",
+            "i" = "Add `\"b\"` to `show_columns` to see them."
           )
         } else {
-          "Every row the model could contribute has been switched off."
-        },
-        "i" = if (hid) {
-          "Drop `show_thresholds = FALSE` to see the cut-points."
-        } else {
-          "Re-enable one of the row blocks (`show_thresholds`, `show_re`, `show_components`)."
+          c(
+            "i" = "No coefficient was found in the fit.",
+            "i" = paste0(
+              "If `coef()` returns some, please report this at ",
+              "https://github.com/amaltawfik/spicy/issues."
+            )
+          )
         }
       )
     }
-    items <- list(names = mod_labels[empty_frames], hid = hid_thresholds)
+    items <- list(
+      names = mod_labels[empty_frames],
+      off = unlist(blocks_off[empty_frames])
+    )
     spicy_abort(
       msg(items),
       class = "spicy_empty_table",
@@ -5917,6 +5948,26 @@ table_regression <- function(
       use.names = FALSE
     )
   )
+}
+
+# Why the blocks of rows a frame has are not in the table: the arguments
+# among `shown` that are FALSE, or "show_columns" when the call leaves out the
+# "b" column that all of them fill (`b`). NULL when nothing hides them.
+.reg_blocks_off <- function(frame, shown, b) {
+  extras <- frame$info$extras
+  has <- c(
+    show_thresholds = NROW(extras$thresholds) > 0L,
+    show_re = NROW(frame$info$random_effects$variance_components) > 0L,
+    show_components = length(extras$component_blocks) > 0L ||
+      NROW(extras$scale_effects) > 0L ||
+      NROW(extras$error_terms) > 0L
+  )
+  off <- names(which(has & !shown[names(has)]))
+  if (length(off) > 0L) {
+    off
+  } else if (!b && (any(has) || NROW(extras$smooth_terms) > 0L)) {
+    "show_columns"
+  }
 }
 
 # The row selection (`keep`, `drop`, `show_intercept = FALSE`) left no
