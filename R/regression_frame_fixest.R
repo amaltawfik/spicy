@@ -975,7 +975,8 @@ as_regression_frame.fixest <- function(
     coefs$parent_var %in% i_vars &
     !coefs$term %in% b_terms
   # A level absent from the estimation sample (an unused factor level,
-  # which marginaleffects still contrasts) is dropped without a word.
+  # which marginaleffects still contrasts) is dropped without a word, as is
+  # the reference, which has no AME.
   d <- if (any(orphan)) .fixest_model_data(fit)
   absent <- orphan &
     coefs$label != coefs$parent_var &
@@ -983,7 +984,7 @@ as_regression_frame.fixest <- function(
   for (i in which(absent)) {
     absent[i] <- !coefs$label[i] %in% as.character(d[[coefs$parent_var[i]]])
   }
-  warn <- orphan & !absent
+  warn <- orphan & !absent & !(coefs$is_ref %in% TRUE)
   if (any(warn)) {
     what <- ifelse(
       coefs$label == coefs$parent_var,

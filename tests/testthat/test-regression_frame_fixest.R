@@ -1471,6 +1471,12 @@ test_that("an i() factor in an interaction gets no AME, and the warning says why
   )
   expect_s3_class(w, "spicy_undefined_stat")
   expect_match(conditionMessage(w), "only in an interaction", fixed = TRUE)
+  # The first level is the reference of the contrasts: it has no AME to show.
+  expect_match(
+    conditionMessage(w),
+    "for `g` (level B), `g` (level C): no",
+    fixed = TRUE
+  )
   expect_no_match(conditionMessage(w), "reference", fixed = TRUE)
   co <- suppressWarnings(
     as_regression_frame(fit, show_columns = c("b", "ame"))$coefs
