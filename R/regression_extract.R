@@ -1601,9 +1601,11 @@ detect_factor_term_meta <- function(fit) {
 
 # The levels of the categorical terms of a fit, read in the fit, which `d`,
 # the data found for it, may no longer have. A fixest fit, or an lme or gls for
-# a character or a logical variable, holds the names of its coefficients only: the
-# reference is the one level of the data they do not name. `strata(g)` has no
-# coefficient.
+# a character or a logical variable, holds the names of its coefficients only:
+# they have the order of the levels, and the reference is the one level of the
+# data they do not name. Those of an interaction, which can name every level,
+# are read for a term without coefficients of its own. `strata(g)` has no
+# coefficient at all.
 .levels_held <- function(fit, d) {
   if (inherits(fit, "rms")) {
     return(fit$Design$parms)
@@ -1613,35 +1615,41 @@ detect_factor_term_meta <- function(fit) {
     return(held[!.is_survival_special(names(held))])
   }
   held <- .nlme_factor_levels(fit)
+  dropped <- fit[["collin.var"]]
   cf <- fit$coefficients
-  cf <- names(if (is.list(cf)) cf$fixed else cf)
-  cf <- c(cf, fit[["collin.var"]])
-  # Whole, then cut at the ":" of an interaction: a level or a name, then in
-  # backticks, may hold one.
+  cf <- c(names(if (is.list(cf)) cf$fixed else cf), dropped)
+  # Cut at the ":" of an interaction: a level or a name, then in backticks,
+  # may hold one.
   cut <- "(?<!:):(?!:)(?=([^`]*`[^`]*`)*[^`]*$)"
-  cf <- c(cf, unlist(strsplit(cf, cut, perl = TRUE)))
+  parts <- unlist(strsplit(cf, cut, perl = TRUE))
   vars <- rownames(attr(stats::terms(fit), "factors"))
   in_data <- if (inherits(fit, "fixest")) .spicy_data_xlevels(fit)
   codings <- if (!is.null(in_data)) .spicy_codings(fit, in_data)
   for (term in setdiff(vars, names(held))) {
-    # The order of the data, when it gives the coefficients their names. The
-    # "g1" of `contr.sum()` is not that of the level "1".
-    cd <- codings[[term]]
-    if (!is.null(cd) && all(paste0(term, cd$suffix) %in% cf)) {
-      held[[term]] <- in_data[[term]]
-      next
-    }
     x <- .term_values(term, d, fit)
     if (!is.factor(x) && !is.character(x) && !is.logical(x)) {
       next
     }
     lv <- .level_values(x)
+    cd <- codings[[term]]
+    columns <- sprintf("%s%s", term, cd$suffix)
+    known <- c(columns, paste0(term, lv))
+    of_term <- intersect(if (any(known %in% cf)) cf else parts, known)
+    # The order of the data, when it gives these coefficients, in their order.
+    # The "g1" of `contr.sum()` is not that of the level "1".
+    if (
+      !is.null(cd) &&
+        identical(setdiff(of_term, dropped), setdiff(columns, dropped))
+    ) {
+      held[[term]] <- in_data[[term]]
+      next
+    }
     # The coefficients of a polynomial name no level.
-    if (is.ordered(x) && paste0(term, ".L") %in% cf) {
+    if (is.ordered(x) && paste0(term, ".L") %in% c(cf, parts)) {
       held[[term]] <- lv
       next
     }
-    named <- lv[order(match(paste0(term, lv), cf), na.last = NA)]
+    named <- lv[order(match(paste0(term, lv), of_term), na.last = NA)]
     if (length(named) > 0L && length(lv) - length(named) < 2L) {
       ref <- setdiff(lv, named)
       # `contr.SAS()` takes the last level. A fixest fit keeps no coding, and

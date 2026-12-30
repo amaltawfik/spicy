@@ -420,9 +420,14 @@ test_that("data refused for a gls or an lme serve no AME", {
 test_that("fixest tables keep the levels of the fit", {
   skip_unless("fixest")
   orders <- changed_orders[c("reversed", "moved", "ordered", "character")]
+  # The reference left where it is.
+  orders$kept <- function(g) factor(g, levels = c("a", "c", "b"))
   for (call in list(
     quote(fixest::feols(y ~ x + g, data = d)),
     quote(fixest::feols(y ~ x * g, data = d)),
+    # The slopes of `x` name every level, the effects of `g` all but one.
+    quote(fixest::feols(y ~ g + x:g, data = d)),
+    quote(fixest::feols(y ~ x:g, data = d)),
     quote(fixest::feglm(z ~ x + g, family = binomial, data = d)),
     quote(fixest::fenegbin(count ~ x + g, data = d))
   )) {
@@ -431,7 +436,7 @@ test_that("fixest tables keep the levels of the fit", {
     before <- said_table(fit, show_columns = c(with_ame, "vif"))
     rows <- before$rows
     # A model with an interaction has no VIF.
-    plain <- !"x:gb" %in% rows$term
+    plain <- !any(grepl(":", rows$term, fixed = TRUE))
     expect_equal("vif" %in% rows$estimate_type, plain)
     expect_true("ga" %in% rows$term[rows$is_reference])
     expect_releveled(call, show_columns = c(with_ame, "vif"), changes = orders)
@@ -458,6 +463,8 @@ test_that("a character variable made a factor keeps the levels of the fit", {
   d$g <- as.character(d$g)
   for (call in list(
     quote(nlme::gls(y ~ x + g, data = d)),
+    # The slopes of `x` name every level, the effects of `g` all but one.
+    quote(nlme::gls(y ~ g + x:g, data = d)),
     quote(nlme::lme(y ~ x + g, random = ~ 1 | id, data = d, keep.data = FALSE))
   )) {
     expect_releveled(
