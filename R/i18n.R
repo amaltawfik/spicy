@@ -1284,14 +1284,15 @@
   note_exp_se_ref = "%s",
   # A header `column_labels` gives, cited inside a sentence of the note.
   note_column_ref = "%s",
-  # Appended to the sentence for a cumulative-cloglog fit, hence the
-  # leading space.
+  # Appended to the sentence for the gamma distribution of flexsurvreg()
+  # and for a cumulative-cloglog fit, hence the leading space.
+  note_exp_rate_ratio = " exp(B) is a ratio of rate parameters of the gamma distribution: the survival time is divided by exp(B).",
   note_exp_hr_negated = " HR is the grouped-time hazard ratio exp(\u2212B): the cumulative parametrization cloglog P(Y\u00A0\u2264\u00A0j)\u00A0=\u00A0\u03B6_j \u2212 x\u03B2 places the hazard on \u2212B (Prentice & Gloeckler 1978; McCullagh 1980).",
   # The sentence itself. Holes, in order: the scope, the header (the
   # headers joined in the `_multi` forms), then in `_with_se_*` only the
   # SE column and, in `_with_se_single`, the header again; the SE gloss
-  # (`_with_se_*` only), the CI gloss, the cloglog sentence (empty when
-  # absent).
+  # (`_with_se_*` only), the CI gloss, the gamma and the cloglog sentences
+  # (empty when absent).
   note_exp_with_se_single = "%s exponentiated and displayed as %s; %s on the %s scale (%s); %s.%s",
   note_exp_with_se_multi = "%s exponentiated and displayed as %s (per family); %s on the displayed ratio scale (%s); %s.%s",
   note_exp_no_se_single = "%s exponentiated and displayed as %s; %s.%s",

@@ -964,10 +964,13 @@ apply_exponentiate_to_frame_coefs <- function(coefs, negate = FALSE) {
   if (negate_hr) {
     info$extras$exp_hr_negated <- TRUE
   }
-  info$extras$exp_header <- spicy_glm_exp_header(
-    info$family$family,
-    info$family$link
-  )
+  # The family and the link say what exp(B) is, or the frame does
+  # (.flexsurv_exp_key()).
+  info$extras$exp_header <- if (is.null(info$extras$exp_key)) {
+    spicy_glm_exp_header(info$family$family, info$family$link)
+  } else {
+    spicy_str(info$extras$exp_key)
+  }
   list(coefs = coefs, info = info)
 }
 

@@ -75,7 +75,7 @@ Standardized coefficients are not defined for these classes.}
 \item{\code{exponentiate}}{\itemize{
 \item \code{coxph}, \code{cph}: \code{TRUE} gives HR.
 \item \code{survreg}: \code{TRUE} gives TR (log-scale distributions).
-\item \code{flexsurvreg}: \code{TRUE} gives TR / HR (dist).
+\item \code{flexsurvreg}: \code{TRUE} gives TR / HR / OR (by distribution).
 }
 An exponentiated intercept is no ratio, and the note says what it
 estimates.}
@@ -134,7 +134,7 @@ risk-difference columns, \code{1000L} by default.}
    \code{coxph} \tab \code{survival::coxph()} \tab RMST / risk diff \tab HR \tab - \tab classical, CR0 \cr
    \code{survreg} \tab \code{survival::survreg()} \tab yes (median survival time) + RMST / risk diff \tab TR (log-scale distributions) \tab - \tab classical, CR0, CR1 \cr
    \code{cph} \tab \code{rms::cph()} \tab RMST / risk diff \tab HR \tab - \tab classical, CR0 (classical only without x = TRUE, y = TRUE) \cr
-   \code{flexsurvreg} \tab \code{flexsurv::flexsurvreg()} \tab RMST / risk diff \tab TR / HR (dist) \tab distribution parameters \tab classical \cr
+   \code{flexsurvreg} \tab \code{flexsurv::flexsurvreg()} \tab RMST / risk diff \tab TR / HR / OR (by distribution) \tab - \tab classical \cr
 }
 
 
@@ -165,8 +165,15 @@ for a Cox model and on the scale of the survival time (its log for the
 log-scale distributions) for \code{survreg}. Under \code{exponentiate = TRUE},
 Cox models give hazard ratios and the log-scale distributions of
 \code{survreg} give time ratios. Identity-scale distributions are left
-untouched. The distribution parameters of a \code{flexsurvreg} fit render
-as a block of their own.
+untouched. What a \code{flexsurvreg} fit gives depends on its distribution:
+time ratios for \code{"weibull"}, \code{"lnorm"}, \code{"llogis"}, \code{"gengamma"},
+\code{"gengamma.orig"}, \code{"genf"} and \code{"genf.orig"}, hazard ratios for \code{"exp"},
+\code{"weibullPH"} and \code{"gompertz"}. The covariates of a \code{"gamma"} act on its
+rate: the column is headed \code{exp(B)}, by which the survival time is
+divided, and the note says so. \code{flexsurvspline()} gives hazard ratios
+under \code{scale = "hazard"} and odds ratios under \code{scale = "odds"}, and
+\code{scale = "normal"} is refused. A user-defined distribution is headed
+\code{exp(B)}. The parameters of the distribution are given in the note.
 
 \strong{Average marginal effects of a \code{survreg} fit.} They are taken on the
 predicted median survival time, in the unit of the outcome, and the note

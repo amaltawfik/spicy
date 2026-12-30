@@ -236,8 +236,8 @@
       "flexsurvreg",
       "flexsurv::flexsurvreg()",
       "RMST / risk diff",
-      "TR / HR (dist)",
-      "distribution parameters"
+      "TR / HR / OR (by distribution)",
+      "-"
     ),
     c(
       "Instrumental variables",

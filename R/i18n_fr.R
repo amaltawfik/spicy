@@ -611,6 +611,7 @@
   note_exp_ci_gloss_standard_asym = "bornes de %s exponenti\u00E9es (asym\u00E9triques)",
   note_exp_ci_gloss_hdi = "%s\u00A0: intervalle de plus haute densit\u00E9 des tirages exponenti\u00E9s",
   note_exp_ci_gloss_hdi_asym = "%s\u00A0: intervalle de plus haute densit\u00E9 des tirages exponenti\u00E9s (asym\u00E9trique)",
+  note_exp_rate_ratio = " exp(B) est un rapport de param\u00E8tres de taux de la loi gamma\u00A0: le temps de survie est divis\u00E9 par exp(B).",
   note_exp_hr_negated = " HR est le hazard ratio en temps group\u00E9 exp(\u2212B)\u00A0: la param\u00E9trisation cumulative cloglog P(Y\u00A0\u2264\u00A0j)\u00A0=\u00A0\u03B6_j \u2212 x\u03B2 place le risque sur \u2212B (Prentice et Gloeckler 1978\u00A0; McCullagh 1980).",
   note_exp_ci_term = "IC",
   note_exp_ci_term_of = "l'IC",

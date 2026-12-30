@@ -919,6 +919,8 @@
 .MI_EXTRAS <- c(
   "title_prefix",
   "exp_header",
+  "exp_key",
+  "exp_rate_ratio",
   "response_levels",
   "reference_outcome",
   "rank_kept",

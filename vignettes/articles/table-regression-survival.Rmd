@@ -446,11 +446,11 @@ table_regression(cph_fit, vcov = "CR0", cluster = ~inst,
 
 `flexsurv::flexsurvreg()` (Jackson 2016) fits parametric survival
 models over a wide family of distributions (and the Royston–Parmar
-2002 spline models). The location
-coefficients are exponentiated under a generic `exp(B)` header. The
-substantive reading (time ratio, hazard ratio) depends on the
-distribution, which the footer names together with its ancillary
-parameters:
+2002 spline models). What the exponentiated coefficients are depends
+on the distribution, and the header says it: time ratios (`TR`) for
+the Weibull below, hazard ratios (`HR`) for `dist = "exp"` or
+`"gompertz"`. The footer names the distribution together with its
+ancillary parameters:
 
 ```{r flexsurv, eval = have_flexsurv}
 fs <- flexsurv::flexsurvreg(Surv(time, status) ~ age + sex,

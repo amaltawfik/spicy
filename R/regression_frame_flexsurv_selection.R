@@ -229,21 +229,62 @@ as_regression_frame.flexsurvreg <- function(
 }
 
 
+# The scale of the location of a flexsurvspline() fit.
+.flexsurv_spline_scale <- function(fit) {
+  fit$aux$scale %||% fit$scale %||% "hazard"
+}
+
+
 # Scale of the LOCATION parameter, for the G1 exponentiate gate. Every
-# built-in parametric dist places its location on a log scale (exp(B)
-# is a genuine time / hazard ratio). flexsurvspline depends on its
+# built-in parametric dist places its location on a log scale (exp(B) is
+# what .flexsurv_exp_key() says). flexsurvspline depends on its
 # `scale`: "hazard" and "odds" locations are log-cumulative-hazard /
 # log-cumulative-odds (exp(B) is a ratio), but "normal" is a
 # probit-like scale whose exp(B) has no estimand -- returning "probit"
 # routes it into the existing G1 hard error.
 .flexsurv_location_link <- function(fit, dist_clean) {
   if (grepl("^survspline", dist_clean)) {
-    sc <- fit$aux$scale %||% fit$scale %||% "hazard"
-    # nocov: the default arm is unreachable, flexsurvspline() refusing any
-    # other scale; the three scales are tested.
-    return(switch(sc, hazard = "log", odds = "log", normal = "probit", "log")) # nocov
+    # nocov start: the default arm is unreachable, flexsurvspline() refusing
+    # any other scale; the three scales are tested.
+    return(switch(
+      .flexsurv_spline_scale(fit),
+      hazard = "log",
+      odds = "log",
+      normal = "probit",
+      "log"
+    ))
+    # nocov end
   }
   "log"
+}
+
+
+# What exp(B) is under the distribution of a flexsurvreg fit, as the key of
+# its header. The covariates move the location of the distribution: they
+# stretch the survival time (a time ratio), or multiply the hazard or the odds
+# of the event at every time (a hazard ratio, an odds ratio). Those of a gamma
+# act on its rate, which divides the time and has no constant hazard ratio:
+# the note says it. Nothing is known of a distribution of the user.
+.flexsurv_exp_key <- function(fit, dist) {
+  if (grepl("^survspline", dist)) {
+    dist <- .flexsurv_spline_scale(fit)
+  }
+  switch(
+    dist,
+    weibull = ,
+    lnorm = ,
+    llogis = ,
+    gengamma = ,
+    gengamma.orig = ,
+    genf = ,
+    genf.orig = "header_exp_tr",
+    exp = ,
+    weibullPH = ,
+    gompertz = ,
+    hazard = "header_exp_hr",
+    odds = "header_exp_or",
+    "header_exp_generic"
+  )
 }
 
 
@@ -297,7 +338,7 @@ as_regression_frame.flexsurvreg <- function(
     partial_effect_size = FALSE,
     classical_r2 = FALSE,
     nested_lrt = TRUE,
-    exponentiate = TRUE, # time-ratios or hazard-ratios
+    exponentiate = TRUE, # .flexsurv_exp_key()
     standardise_refit = FALSE
   )
 
@@ -321,6 +362,8 @@ as_regression_frame.flexsurvreg <- function(
     no_coefficients = isTRUE(fit$ncovs == 0L),
     exp_applied = FALSE,
     exp_header = NA_character_,
+    exp_key = .flexsurv_exp_key(fit, dist_clean),
+    exp_rate_ratio = dist_clean == "gamma",
     distribution = dist_clean,
     aux_parameters = aux_coefs
   )

@@ -5941,17 +5941,22 @@ build_exponentiate_footer_block_from_frames <- function(
 
   # Cumulative-cloglog frames print the grouped-time proportional-
   # hazards ratio exp(-B) (the parametrization puts hazards on -B);
-  # the sign convention must be disclosed next to the HR definition.
-  hr_negated <- any(vapply(
-    frames[applied],
-    function(f) isTRUE(f$info$extras$exp_hr_negated),
-    logical(1)
-  ))
-  negation_note <- if (hr_negated) {
-    spicy_str("note_exp_hr_negated")
-  } else {
-    ""
+  # the sign convention must be disclosed next to the HR definition. The
+  # exp(B) of a gamma flexsurvreg fit is a ratio of rates.
+  told <- function(flag) {
+    any(vapply(
+      frames[applied],
+      function(f) isTRUE(f$info$extras[[flag]]),
+      logical(1)
+    ))
   }
+  meaning <- paste(
+    c(
+      if (told("exp_hr_negated")) spicy_str("note_exp_hr_negated"),
+      if (told("exp_rate_ratio")) spicy_str("note_exp_rate_ratio")
+    ),
+    collapse = ""
+  )
 
   single <- length(hdrs) == 1L || (beta_shown && !se_shown)
   shown <- if (!beta_shown) {
@@ -5972,14 +5977,14 @@ build_exponentiate_footer_block_from_frames <- function(
   }
   # The holes of the four sentences: the scope, the header (twice in the
   # single-family SE sentence), the SE gloss when an SE column is shown,
-  # the CI gloss when a CI column is, the cloglog sentence.
+  # the CI gloss when a CI column is, the cloglog and the gamma sentences.
   args <- c(
     list(scope, shown),
     if (se_shown) list(ref("se", "note_exp_se_term", "note_exp_se_ref")),
     if (se_shown && single) list(scale_hdr),
     if (se_shown) list(se_gloss),
     if (ci_shown) list(ci_gloss),
-    list(negation_note)
+    list(meaning)
   )
   do.call(spicy_fmt, c(list(key), args))
 }

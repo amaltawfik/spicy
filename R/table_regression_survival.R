@@ -95,8 +95,15 @@
 #' log-scale distributions) for `survreg`. Under `exponentiate = TRUE`,
 #' Cox models give hazard ratios and the log-scale distributions of
 #' `survreg` give time ratios. Identity-scale distributions are left
-#' untouched. The distribution parameters of a `flexsurvreg` fit render
-#' as a block of their own.
+#' untouched. What a `flexsurvreg` fit gives depends on its distribution:
+#' time ratios for `"weibull"`, `"lnorm"`, `"llogis"`, `"gengamma"`,
+#' `"gengamma.orig"`, `"genf"` and `"genf.orig"`, hazard ratios for `"exp"`,
+#' `"weibullPH"` and `"gompertz"`. The covariates of a `"gamma"` act on its
+#' rate: the column is headed `exp(B)`, by which the survival time is
+#' divided, and the note says so. `flexsurvspline()` gives hazard ratios
+#' under `scale = "hazard"` and odds ratios under `scale = "odds"`, and
+#' `scale = "normal"` is refused. A user-defined distribution is headed
+#' `exp(B)`. The parameters of the distribution are given in the note.
 #'
 #' **Average marginal effects of a `survreg` fit.** They are taken on the
 #' predicted median survival time, in the unit of the outcome, and the note
