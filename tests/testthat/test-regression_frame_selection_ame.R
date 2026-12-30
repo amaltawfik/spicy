@@ -852,6 +852,85 @@ test_that("`ame_type` moves the predictors of the selection equation", {
   }
 })
 
+test_that("a transformation at the edge of its domain follows the single rule", {
+  skip_if_no_sa()
+  d <- sa_data()
+  expect_gt(sum(d$exper == 0), 0L)
+  fs <- lfp ~ sqrt(exper) + age + educ
+  fo <- wage ~ sqrt(exper) + educ
+  fit <- sampleSelection::selection(fs, fo, d)
+  # No slope at 0, in either equation: named, emptied, noted.
+  got <- sa_said(sa_long(fit))
+  expect_length(got$said, 2L)
+  for (eq in c("selection", "outcome")) {
+    expect_match(
+      got$said,
+      sprintf(
+        "No AME for `exper` (%s equation): the prediction of the model does",
+        eq
+      ),
+      fixed = TRUE,
+      all = FALSE
+    )
+    a <- sa_row(got$value, paste0(eq, ": sqrt(exper)"), "ame")
+    expect_true(is.na(a$estimate) && is.na(a$std.error))
+    expect_false(is.na(sa_row(got$value, paste0(eq, ": educ"), "ame")$estimate))
+  }
+  text <- sa_said(sa_text(fit, show_columns = c("b", "ame")))$value
+  expect_match(text, "values at the edge of the domain", fixed = TRUE)
+  # One year more is defined.
+  expect_no_warning(unit <- sa_ame(fit, ame_type = "unit"))
+  for (eq in c("selection", "outcome")) {
+    f <- if (eq == "selection") fs else fo
+    link <- if (eq == "selection") stats::pnorm else identity
+    want <- sa_move(fit, eq, f, d, "exper", 1, link)
+    a <- unit[unit$term == paste0(eq, ": sqrt(exper)"), ]
+    expect_equal(a$estimate, want$est, tolerance = 1e-8)
+    expect_equal(a$std.error, want$se, tolerance = 5e-3)
+  }
+})
+
+test_that("a logarithm has its AME on the rows where it exists", {
+  skip_if_no_sa()
+  d <- sa_data()
+  pos <- d[d$exper > 0, ]
+  # selection() leaves out the rows without a logarithm: all of them in the
+  # selection equation, the selected ones alone in the outcome equation.
+  fs <- lfp ~ log(exper) + age + educ
+  start <- sa_start(sampleSelection::heckit(fs, wage ~ educ, pos))
+  a <- sampleSelection::selection(fs, wage ~ educ, d, start = start)
+  expect_identical(as.integer(a$param$nObs), nrow(pos))
+  fo <- wage ~ log(exper) + educ
+  start <- sa_start(sampleSelection::heckit(lfp ~ age + educ, fo, pos))
+  b <- sampleSelection::selection(lfp ~ age + educ, fo, d, start = start)
+  expect_identical(
+    as.integer(b$param$nObs),
+    sum(d$lfp == 0 | d$exper > 0)
+  )
+  expect_no_warning(slope <- list(sa_ame(a), sa_ame(b)))
+  z <- drop(stats::model.matrix(fs[-2L], pos) %*% stats::coef(a)[1:4])
+  expect_equal(
+    slope[[1L]]$estimate[slope[[1L]]$term == "selection: log(exper)"],
+    mean(stats::dnorm(z) * stats::coef(a)[[2L]] / pos$exper),
+    tolerance = 1e-4
+  )
+  expect_equal(
+    slope[[2L]]$estimate[slope[[2L]]$term == "outcome: log(exper)"],
+    mean(stats::coef(b)[[5L]] / pos$exper),
+    tolerance = 1e-4
+  )
+  unit <- sa_ame(a, ame_type = "unit")
+  want <- sa_move(a, "selection", fs, pos, "exper", 1)
+  got <- unit[unit$term == "selection: log(exper)", ]
+  expect_equal(got$estimate, want$est, tolerance = 1e-8)
+  expect_equal(got$std.error, want$se, tolerance = 5e-3)
+  unit <- sa_ame(b, ame_type = "unit")
+  want <- sa_move(b, "outcome", fo, pos, "exper", 1, identity)
+  got <- unit[unit$term == "outcome: log(exper)", ]
+  expect_equal(got$estimate, want$est, tolerance = 1e-8)
+  expect_equal(got$std.error, want$se, tolerance = 5e-3)
+})
+
 test_that("the warnings name the equation, and the model in a table of several", {
   skip_if_no_sa()
   d <- sa_data()
