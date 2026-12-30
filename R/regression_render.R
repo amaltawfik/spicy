@@ -3123,12 +3123,13 @@ resolve_label <- function(term, labels) {
   }
   mf <- tryCatch(.fit_model_frame(fit), error = function(e) NULL)
   cat <- Filter(function(x) is.factor(x) || is.character(x), as.list(mf))
-  c(
+  lev <- c(
     lev,
     lapply(cat[setdiff(names(cat), names(lev))], function(x) {
       levels(as.factor(x))
     })
   )
+  lapply(lev, .level_names)
 }
 
 # The same with the columns of its terms that have several, "1" and "2" of

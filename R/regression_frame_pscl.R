@@ -627,7 +627,7 @@ as_regression_frame.zeroinfl <- function(
     deparse1,
     character(1)
   )
-  xlev <- xlev[names(xlev) %in% vars]
+  xlev <- lapply(xlev[names(xlev) %in% vars], .level_names)
   lgl <- vars[classes[vars] %in% "logical"]
   xlev[lgl] <- rep(list(c("FALSE", "TRUE")), length(lgl))
   ticked <- .reg_tick_names(names(xlev))

@@ -709,13 +709,14 @@ as_regression_frame.Glm <- function(
 }
 
 
-# Return the levels of a factor predictor named `var_name`. rms stores
-# the factor levels in fit$Design$parms$<var_name> (a character
-# vector) for categorical predictors.
+# Return the levels of a factor predictor named `var_name`, by name
+# (.level_names()). rms stores the factor levels in
+# fit$Design$parms$<var_name> (a character vector) for categorical
+# predictors.
 .rms_factor_levels <- function(fit, var_name) {
   parms <- fit$Design$parms[[var_name]]
   if (is.character(parms) && length(parms) > 0L) {
-    return(parms)
+    return(.level_names(parms))
   }
   values <- fit$Design$values[[var_name]]
   if (is.character(values) || is.factor(values)) {

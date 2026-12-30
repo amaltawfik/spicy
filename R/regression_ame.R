@@ -305,6 +305,12 @@
       model <- marginaleffects::set_modeldata(model, data)
     }
   }
+  named <- .ame_naming_na(model, data)
+  if (!is.null(named)) {
+    model <- named$model
+    data <- named$data
+    args["newdata"] <- list(if (!is.null(args$newdata)) data)
+  }
   # marginaleffects sees that `factor(k)` holds a number, but not in
   # backticks, and moved it by a fraction: the levels are put in the data.
   held <- .ame_ticked_factors(fit, data)
@@ -468,6 +474,61 @@
     ),
     parts
   )
+}
+
+# A model and its data, attached to it, with the level NA of a factor called
+# "NA", as the table names it (.level_names()). marginaleffects gives a
+# missing value to the rows it puts at that level. Most classes find the
+# level again in the `xlevels` of the fit. The predict() of those below drops
+# or refuses these rows, as `i()` of fixest does. NULL when no factor has
+# such a level.
+.ame_naming_na <- function(model, data) {
+  lost_by <- c("gam", "gls", "lme", "mblogit", "mmrm", "multinom", "nls", "rms")
+  held <- names(Filter(function(x) anyNA(levels(x)), as.list(data)))
+  if (inherits(model, "fixest")) {
+    held <- intersect(held, .fixest_i_vars(model))
+  } else if (!inherits(model, lost_by) && !.codes_as_data(model)) {
+    return(NULL)
+  }
+  if (
+    length(held) == 0L || utils::packageVersion("marginaleffects") < "1.0.0"
+  ) {
+    return(NULL)
+  }
+  # A factor, the levels a fit keeps, or the rows of a contrast matrix.
+  name <- function(x) {
+    if (is.factor(x)) {
+      levels(x) <- .level_names(levels(x))
+    } else if (is.character(x)) {
+      x <- .level_names(x)
+    } else if (!is.null(rownames(x))) {
+      rownames(x) <- .level_names(rownames(x))
+    }
+    x
+  }
+  # Those of the terms that read such a factor. `addNA(raw)` makes the level
+  # of missing values, which are none in the data.
+  in_terms <- function(x) {
+    for (term in names(x)) {
+      if (any(c(term, .ame_row_vars(term)) %in% held)) {
+        x[[term]] <- name(x[[term]])
+      }
+    }
+    x
+  }
+  parts <- Filter(length, unclass(model)[c("xlevels", "xlev", "contrasts")])
+  model[names(parts)] <- lapply(parts, in_terms)
+  if (is.data.frame(model[["model"]])) {
+    model[["model"]] <- in_terms(model[["model"]])
+  }
+  if (inherits(model, "mmrm")) {
+    model$tmb_data$full_frame <- in_terms(model$tmb_data$full_frame)
+  }
+  if (inherits(model, "rms")) {
+    model$Design$parms <- in_terms(model$Design$parms)
+  }
+  data <- in_terms(data)
+  list(model = marginaleffects::set_modeldata(model, data), data = data)
 }
 
 # The numbers whose name is not syntactic that the terms of `fit` hold as
@@ -1329,7 +1390,7 @@ build_ame_contrasts_for_predictor <- function(fit, v, ame_type = "slope") {
   # (`I(g == "b")`), has its levels in the data.
   x <- mf[[col]]
   if (!is.factor(x) && .spicy_is_categorical(data[[v]])) {
-    x <- factor(data[[v]])
+    x <- as.factor(data[[v]])
   }
   if (is.factor(x)) {
     lvls <- levels(droplevels(x))
@@ -1354,7 +1415,7 @@ build_ame_contrasts_for_predictor <- function(fit, v, ame_type = "slope") {
         # is `paste0(v, lvl)`), causing the renderer to drop the
         # AME row out of its factor group header.
         factor_term = named,
-        factor_level = lvl,
+        factor_level = .level_names(lvl),
         factor_level_pos = match(lvl, lvls)
       )
     }
@@ -1441,7 +1502,11 @@ build_factor_ame_contrast <- function(fit, v, lvl, ref) {
   design_at <- function(level) {
     nd <- mf
     if (is.factor(mf[[col]])) {
-      nd[[col]] <- factor(rep(level, nrow(mf)), levels = levels(mf[[col]]))
+      nd[[col]] <- factor(
+        rep(level, nrow(mf)),
+        levels = levels(mf[[col]]),
+        exclude = NULL
+      )
     }
     if (any(others)) {
       # Above the rows of the data: `factor(v, labels = )` needs every value
@@ -1805,6 +1870,7 @@ extract_ame_marginaleffects <- function(
     # which would produce `am1` and de-align with the B coef row
     # named `am`. Anchor on the model-frame class to disambiguate.
     is_factor_var <- .spicy_is_categorical(mf[[col_name]])
+    lvls <- .level_names(.spicy_cat_levels(mf[[col_name]]))
     term_id <- if (
       is_factor_var &&
         !is.na(contrast_str) &&
@@ -1836,7 +1902,7 @@ extract_ame_marginaleffects <- function(
     if (is_factor_var) {
       if (!is.na(contrast_str) && grepl(" - ", contrast_str)) {
         lvl_str <- sub(" - .*$", "", contrast_str)
-        lvl_pos <- match(lvl_str, .spicy_cat_levels(mf[[col_name]]))
+        lvl_pos <- match(lvl_str, lvls)
       }
     }
     ft_fallback <- if (is_factor_var) named else NA_character_
@@ -2004,6 +2070,7 @@ extract_ame_glm <- function(
     # Reconstruct coef-style term_id only for true categorical
     # (factor / ordered / character / logical) variables.
     is_factor_var <- .spicy_is_categorical(mf[[col_name]])
+    lvls <- .level_names(.spicy_cat_levels(mf[[col_name]]))
     term_id <- if (
       is_factor_var &&
         !is.na(contrast_str) &&
@@ -2057,7 +2124,7 @@ extract_ame_glm <- function(
     if (is_factor_var) {
       if (!is.na(contrast_str) && grepl(" - ", contrast_str)) {
         lvl_str <- sub(" - .*$", "", contrast_str)
-        lvl_pos <- match(lvl_str, .spicy_cat_levels(mf[[col_name]]))
+        lvl_pos <- match(lvl_str, lvls)
       }
     }
     ft_fallback <- if (is_factor_var) named else NA_character_
@@ -3177,6 +3244,9 @@ extract_ame_glm <- function(
 # So is one with trend(), season() or harmon(), whose value is the place of
 # the row in the series.
 .ame_data_check <- function(model, data) {
+  named <- .ame_naming_na(model, data)
+  model <- named$model %||% model
+  data <- named$data %||% data
   if (
     inherits(model, "dynlm") &&
       any(grepl(
@@ -3657,10 +3727,10 @@ extract_ame_glm <- function(
 # The rows of its data a fixest fit used, `fixest::obs(fit)`: fixest
 # applies `subset` and drops the rows with a missing value and those of
 # zero weight, which insight::get_data() keeps. NULL when no row was
-# dropped from data that insight finds (not those of a fit with fixed
-# effects made inside a function), or when the data no longer have the rows
-# of the fit (then .ame_data_check() refuses the AME, the data having
-# changed).
+# dropped from data that insight finds whole (not those of a fit with fixed
+# effects made inside a function, nor the rows whose missing values are a
+# level of `addNA(g)`), or when the data no longer have the rows of the fit
+# (then .ame_data_check() refuses the AME, the data having changed).
 .fixest_ame_rows <- function(fit) {
   d <- .fixest_call_data(fit)
   # obs() refuses a `lean = TRUE` fit, which keeps its selections of rows.
@@ -3673,7 +3743,7 @@ extract_ame_glm <- function(
     !is.data.frame(d) ||
       length(rows) == 0L ||
       !identical(nrow(d), as.integer(fit$nobs_origin)) ||
-      (length(rows) == nrow(d) && is.data.frame(.ame_model_data(fit)))
+      (length(rows) == nrow(d) && NROW(.ame_model_data(fit)) == nrow(d))
   ) {
     return(NULL)
   }
@@ -4588,6 +4658,12 @@ extract_ame_glm <- function(
       newdata <- held$data
       frozen <- held$frozen
     }
+    named <- .ame_naming_na(fit_ame, newdata %||% md)
+    if (!is.null(named)) {
+      fit_ame <- named$model
+      newdata <- if (!is.null(newdata)) named$data
+      md <- named$data
+    }
     # Two predictors of one name, or a term that reads the other rows and that
     # the class does not hold.
     why <- .ame_matrix_homonym(fit_ame, newdata %||% md) %||%
@@ -4920,6 +4996,7 @@ extract_ame_glm <- function(
     col_name <- .ame_moved_column(col_name, var_name, contrast_str, mf, fit)
     named <- .reg_tick_as_terms(col_name, fit)
     is_factor_var <- .spicy_is_categorical(mf[[col_name]])
+    lvls <- .level_names(.spicy_cat_levels(mf[[col_name]]))
 
     # Reconstruct a coef-style term id for factor / character / logical
     # rows so the renderer groups them under the parent header (a
@@ -4960,7 +5037,7 @@ extract_ame_glm <- function(
     }
     if (is_factor_var && is_contrast) {
       lvl_str <- sub(" - .*$", "", contrast_str)
-      lvl_pos <- match(lvl_str, .spicy_cat_levels(mf[[col_name]]))
+      lvl_pos <- match(lvl_str, lvls)
     }
 
     parent_var <- fmeta$factor_term %||%
@@ -5484,7 +5561,7 @@ extract_ame_glm <- function(
           factor_term = v,
           reference_dropped = FALSE,
           contrast_type = "contrast",
-          levels = intersect(.spicy_cat_levels(x), x)
+          levels = .level_names(intersect(.spicy_cat_levels(x), x))
         )
       }
     })
@@ -5605,7 +5682,10 @@ extract_ame_glm <- function(
     lv <- as.character(ame_rows[[level]][i])
     ame_rows$term[i] <- paste0(term, lv)
     ame_rows[[block]][i] <- term
-    ame_rows$factor_level_pos[i] <- match(lv, held[[term]]$levels)
+    ame_rows$factor_level_pos[i] <- match(
+      lv,
+      .level_names(held[[term]]$levels)
+    )
   }
   .ame_on_reference(ame_rows, .term_references(read, data), block, level)
 }
@@ -5617,14 +5697,14 @@ extract_ame_glm <- function(
 # and the reason is given.
 .ame_on_reference <- function(rows, terms, block, level) {
   for (term in names(terms)) {
-    ref <- terms[[term]]$reference
+    ref <- .level_names(terms[[term]]$reference)
     i <- which(rows[[block]] == term)
     is_ref <- (rows[["is_ref"]] %||% rows[["is_reference"]])[i] %in% TRUE
     lv <- as.character(rows[[level]][i])
     if (!any(lv == ref & !is_ref)) {
       next
     }
-    pair <- terms[[term]]$levels
+    pair <- .level_names(terms[[term]]$levels)
     if (length(pair) == 2L) {
       lv <- rev(pair)[match(lv, pair)]
       rows[[level]][i] <- lv

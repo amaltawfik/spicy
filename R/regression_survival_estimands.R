@@ -793,8 +793,8 @@
       next
     }
     if (.spicy_is_categorical(x)) {
-      spec$levels <- .spicy_cat_levels(x)
-      spec$values <- if (is.logical(x)) c(FALSE, TRUE) else spec$levels
+      spec$values <- if (is.logical(x)) c(FALSE, TRUE) else .spicy_cat_levels(x)
+      spec$levels <- .level_names(spec$values)
     } else if (is.numeric(x) || .ame_is_time(x)) {
       # A term that holds the number as levels, `factor(k)`, gives them,
       # whatever another makes of it (`k:x`).
@@ -837,7 +837,7 @@
     return(NULL)
   }
   lv <- intersect(fit$xlevels[[col]] %||% levels(f), pairs$f)
-  stats::setNames(pairs$x[match(lv, pairs$f)], lv)
+  stats::setNames(pairs$x[match(lv, pairs$f)], .level_names(lv))
 }
 
 
@@ -1373,7 +1373,7 @@
 # Counterfactual level assignment that preserves the factor structure.
 .replace_level <- function(col, level) {
   if (is.factor(col)) {
-    factor(rep(level, length(col)), levels = levels(col))
+    factor(rep(level, length(col)), levels = levels(col), exclude = NULL)
   } else {
     rep(level, length(col))
   }

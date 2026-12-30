@@ -322,7 +322,7 @@
   }
   names(lev) <- .reg_tick_as_terms(names(lev), fit)
   xlev <- xlev %||% list()
-  xlev[names(lev)] <- lev
+  xlev[names(lev)] <- lapply(lev, .level_names)
   xlev
 }
 
@@ -396,7 +396,7 @@
     lvls <- if (is.logical(col)) {
       c("FALSE", "TRUE")
     } else if (is.factor(col)) {
-      levels(col)
+      .level_names(levels(col))
     } else if (is.character(col)) {
       sort(unique(col))
     }

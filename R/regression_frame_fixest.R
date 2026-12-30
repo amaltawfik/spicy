@@ -223,6 +223,13 @@ as_regression_frame.fixest <- function(
   x
 }
 
+# The variables of the terms of a fit that hold a call of `i()`.
+.fixest_i_vars <- function(fit) {
+  tt <- tryCatch(stats::terms(fit), error = function(e) NULL)
+  calls <- as.list(attr(tt, "variables"))[-1L]
+  unlist(lapply(Filter(function(e) .call_is(e, "i"), calls), all.vars))
+}
+
 # The plain i() factors of a fit, which the table shows as lm shows a
 # factor: `i(x)` or `i(x, ref = <one level>)`, a term of its own. A
 # numeric x is keyed `factor(x)`, the name lm gives it, so that the two
@@ -281,9 +288,9 @@ as_regression_frame.fixest <- function(
         .reg_tick_names(f)
       },
       term = terms[[match(f, vars)]],
-      levels = as.character(m[["items"]]),
+      levels = .level_names(m[["items"]]),
       ref = if (length(m[["ref"]]) == 1L) {
-        as.character(m[["ref"]])
+        .level_names(m[["ref"]])
       } else {
         NA_character_
       }
@@ -1064,9 +1071,10 @@ as_regression_frame.fixest <- function(
     }
     lv <- .spicy_cat_levels(d[[v]])
     lv <- lv[lv %in% d[[v]]]
-    ref <- setdiff(lv, sub("^.*::", "", b[startsWith(b, paste0(v, "::"))]))
-    if (length(ref) == 1L && ref != lv[1L]) {
-      d[[v]] <- factor(d[[v]], levels = c(ref, setdiff(lv, ref)))
+    held <- sub("^.*::", "", b[startsWith(b, paste0(v, "::"))])
+    ref <- lv[!.level_names(lv) %in% held]
+    if (length(ref) == 1L && !ref %in% lv[1L]) {
+      d[[v]] <- factor(d[[v]], levels = union(ref, lv), exclude = NULL)
       changed <- TRUE
     }
   }

@@ -811,7 +811,7 @@ as_regression_frame.glm <- function(fit, ...) {
         pv %in% names(mf) &&
         (is.factor(mf[[pv]]) || is.character(mf[[pv]]))
     ) {
-      sel <- as.character(mf[[pv]]) == lv
+      sel <- .level_names(mf[[pv]]) == lv
       if (any(sel)) {
         events[k] <- sum(ev[sel])
         n_vec[k] <- sum(sel)

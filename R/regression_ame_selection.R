@@ -100,11 +100,12 @@
   moved <- function(v, level) {
     col <- gsub("`", "", v, fixed = TRUE)
     lv <- if (.spicy_is_categorical(mf[[col]])) .spicy_cat_levels(mf[[col]])
-    if (!level %in% lv) {
+    nth <- match(level, .level_names(lv))
+    if (is.na(nth)) {
       return(vapply(vars, function(set) any(.ame_row_vars(v) %in% set), NA))
     }
-    on <- lapply(c(level, refs[[v]]$reference %||% lv[1L]), function(l) {
-      mf[[col]] <- factor(rep(l, nrow(mf)), lv)
+    on <- lapply(c(lv[nth], refs[[v]]$reference %||% lv[1L]), function(l) {
+      mf[[col]] <- factor(rep(l, nrow(mf)), lv, exclude = NULL)
       stats::model.matrix(trm, mf, attr(X, "contrasts"))
     })
     apart <- colSums(abs(on[[1L]] - on[[2L]]), na.rm = TRUE)

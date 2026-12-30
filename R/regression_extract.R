@@ -1001,7 +1001,52 @@ detect_factor_term_meta <- function(fit) {
 # What model.matrix() adds to the label of a term for each column of its
 # matrix `x`.
 .spicy_column_suffixes <- function(x) {
-  colnames(x) %||% as.character(seq_len(ncol(x)))
+  .level_names(colnames(x) %||% as.character(seq_len(ncol(x))))
+}
+
+# The levels `x` as the coefficients and the table name them. A factor may
+# hold its missing values as a level, NA (`addNA(g)`, `factor(g, exclude =
+# NULL)`): its coefficient is "gNA", its row "NA". The data and predict()
+# take the level as it is, NA.
+.level_names <- function(x) {
+  x <- as.character(x)
+  x[is.na(x)] <- "NA"
+  x
+}
+
+# The values of `x`, NA among them when it is one of its levels.
+.level_values <- function(x) {
+  lv <- unique(as.character(x))
+  if (anyNA(levels(x))) lv else lv[!is.na(lv)]
+}
+
+# A factor with a level called "NA" (Namibia) beside the level NA: their two
+# coefficients have one name, and the table would show one row, with an AME
+# averaged over both.
+.refuse_two_na <- function(fit, call = rlang::caller_env()) {
+  held <- tryCatch(
+    if (inherits(fit, "nls")) {
+      lapply(.nls_used_data(fit), levels)
+    } else {
+      .spicy_data_xlevels(fit)
+    },
+    error = function(e) NULL
+  )
+  both <- names(Filter(function(lv) anyNA(lv) && "NA" %in% lv, held))
+  if (length(both) > 0L) {
+    spicy_abort(
+      c(
+        sprintf(
+          "`%s` has a level named \"NA\", and its missing values are another level.",
+          gsub("`", "", both[1L])
+        ),
+        "x" = "The two coefficients have the same name, and the table cannot tell them apart.",
+        "i" = "Rename one of the two levels in the data and refit the model."
+      ),
+      class = "spicy_invalid_data",
+      call = call
+    )
+  }
 }
 
 
@@ -1159,7 +1204,7 @@ detect_factor_term_meta <- function(fit) {
 .spicy_factor_codings <- function(xlevels, specs, cf_names) {
   out <- list()
   for (var in intersect(names(specs), names(xlevels))) {
-    lvls <- xlevels[[var]]
+    lvls <- .level_names(xlevels[[var]])
     m <- .spicy_contrast_matrix(specs[[var]], lvls)
     if (
       !is.matrix(m) || ncol(m) == 0L || all(paste0(var, lvls) %in% cf_names)
@@ -1281,8 +1326,15 @@ detect_factor_term_meta <- function(fit) {
 # A non-syntactic variable is keyed backticked (`` `statut pro` ``), as
 # its term label and its coefficient names write it: the model frame
 # and `fit$xlevels` write it bare, and a factor so named was never
-# matched to its coefficients.
+# matched to its coefficients. The levels are named as the coefficients
+# name them (.level_names()); .spicy_data_xlevels() gives them as the data
+# hold them.
 .spicy_get_xlevels <- function(fit) {
+  xlev <- .spicy_data_xlevels(fit)
+  if (is.null(xlev)) NULL else lapply(xlev, .level_names)
+}
+
+.spicy_data_xlevels <- function(fit) {
   xlev <- .augment_xlevels_with_logicals(fit, .spicy_get_xlevels_base(fit))
   if (length(xlev) > 0L) {
     names(xlev) <- .reg_tick_as_terms(names(xlev), fit)
@@ -1559,7 +1611,7 @@ detect_factor_term_meta <- function(fit) {
     return(fit$Design$parms)
   }
   if (!inherits(fit, c("lme", "gls", "fixest"))) {
-    held <- .spicy_get_xlevels(fit)
+    held <- .spicy_data_xlevels(fit)
     return(held[!.is_survival_special(names(held))])
   }
   held <- .nlme_factor_levels(fit)
@@ -1568,20 +1620,21 @@ detect_factor_term_meta <- function(fit) {
   cf <- c(cf, fit[["collin.var"]])
   cf <- unlist(strsplit(cf, "(?<!:):(?!:)", perl = TRUE))
   vars <- rownames(attr(stats::terms(fit), "factors"))
-  codings <- if (inherits(fit, "fixest")) .spicy_codings(fit)
+  in_data <- if (inherits(fit, "fixest")) .spicy_data_xlevels(fit)
+  codings <- if (!is.null(in_data)) .spicy_codings(fit, in_data)
   for (term in setdiff(vars, names(held))) {
     # The order of the data, when it gives the coefficients their names. The
     # "g1" of `contr.sum()` is not that of the level "1".
     cd <- codings[[term]]
     if (!is.null(cd) && all(paste0(term, cd$suffix) %in% cf)) {
-      held[[term]] <- rownames(cd$matrix)
+      held[[term]] <- in_data[[term]]
       next
     }
     x <- .term_values(term, d, fit)
     if (!is.factor(x) && !is.character(x) && !is.logical(x)) {
       next
     }
-    lv <- setdiff(as.character(x), NA)
+    lv <- .level_values(x)
     named <- lv[order(match(paste0(term, lv), cf), na.last = NA)]
     if (length(named) > 0L && length(lv) - length(named) < 2L) {
       ref <- setdiff(lv, named)
@@ -1645,7 +1698,7 @@ detect_factor_term_meta <- function(fit) {
 # Are the values `x` on the levels `held`? A level more or less, not one that
 # took another name.
 .levels_known <- function(x, held) {
-  now <- setdiff(as.character(x), NA)
+  now <- .level_values(x)
   all(now %in% held) || all(held %in% now)
 }
 
@@ -1666,7 +1719,7 @@ detect_factor_term_meta <- function(fit) {
       vars[[at]] <- if (!is.null(coding)) {
         call("C", v, coding)
       } else if (!is.null(levels)) {
-        call("factor", v, levels)
+        call("factor", v, levels, exclude = NULL)
       } else {
         v
       }
@@ -1726,7 +1779,8 @@ detect_factor_term_meta <- function(fit) {
 
 # The terms of a fit that hold the levels of one variable of the data `d`. By
 # term, the variable, the `levels` of the term, the `reference` of its
-# coefficients, the first level for contrasts, and its contrast `matrix`.
+# coefficients, the first level for contrasts, and its contrast `matrix`,
+# whose rows are named (.level_names()).
 .term_references <- function(fit, d) {
   held <- tryCatch(.levels_held(fit, d), error = function(e) NULL)
   held <- Filter(is.character, held)
@@ -1734,10 +1788,11 @@ detect_factor_term_meta <- function(fit) {
   out <- lapply(stats::setNames(nm = names(held)), function(term) {
     lv <- held[[term]]
     cd <- codings[[term]]
+    ref <- match(cd$reference, .level_names(lv))
     list(
       variable = .term_variable(term, d, fit),
       levels = lv,
-      reference = c(stats::na.omit(cd$reference), lv)[1L],
+      reference = lv[c(stats::na.omit(ref), 1L)[1L]],
       matrix = cd$matrix
     )
   })
@@ -1759,16 +1814,17 @@ detect_factor_term_meta <- function(fit) {
     v <- terms[[term]]$variable
     lv <- terms[[term]]$levels
     ref <- terms[[term]]$reference
-    first <- ref == lv[1L]
+    first <- ref %in% lv[1L]
     if (sum(variables == v) > 1L) {
       next
     }
     x <- .term_values(term, d, fit)
     # `g` itself, unless its levels are in another order in `d`.
+    now <- intersect(.spicy_cat_levels(as.factor(x)), lv)
     if (
       first &&
         v == gsub("`", "", term) &&
-        intersect(.spicy_cat_levels(as.factor(x)), lv)[1L] %in% c(ref, NA)
+        (length(now) == 0L || now[1L] %in% ref)
     ) {
       next
     }
@@ -1776,7 +1832,7 @@ detect_factor_term_meta <- function(fit) {
     if (is.logical(x) || !.levels_known(x, lv)) {
       next
     }
-    x <- factor(x, union(ref, lv), ordered = is.ordered(x))
+    x <- factor(x, union(ref, lv), exclude = NULL, ordered = is.ordered(x))
     # predict() of glmmTMB reads the contrasts set on the data.
     if (!first && !is.null(attr(d[[v]], "contrasts"))) {
       attr(x, "contrasts") <- .rows_of_levels(terms[[term]]$matrix, levels(x))
@@ -1811,7 +1867,7 @@ detect_factor_term_meta <- function(fit) {
 # The rows of a contrast matrix for the levels `lv`, by position: a level may
 # be named "".
 .rows_of_levels <- function(m, lv) {
-  m[match(lv, rownames(m)), , drop = FALSE]
+  m[match(.level_names(lv), rownames(m)), , drop = FALSE]
 }
 
 # A model and its data with each term on levels of its own put in the data
@@ -1864,7 +1920,7 @@ detect_factor_term_meta <- function(fit) {
   }
   if (!is.null(coding)) {
     coding <- .spicy_contrast_matrix(coding, own$levels)
-    rownames(coding) <- own$levels
+    rownames(coding) <- .level_names(own$levels)
     coding <- .rows_of_levels(coding, levels(own$values))
   }
   .reading_variable(model, term, own$variable, coding)
@@ -1911,7 +1967,7 @@ detect_factor_term_meta <- function(fit) {
     if (!(is.factor(x) || is.character(x)) || !.levels_known(x, held[[term]])) {
       next
     }
-    lv <- union(held[[term]], setdiff(as.character(x), NA))
+    lv <- union(held[[term]], .level_values(x))
     # Terms of plm and ivreg have no classes, their coefficients tell.
     ord <- "ordered" %in%
       attr(tt, "dataClasses")[term] ||
@@ -1924,7 +1980,9 @@ detect_factor_term_meta <- function(fit) {
       y <- .term_values(term, nd, own)
       identical(levels(as.factor(y)), lv) && is.ordered(y) == ord
     }
-    moved <- lapply(list(lv, rev(lv)), factor, x = x, ordered = ord)
+    moved <- lapply(list(lv, rev(lv)), function(l) {
+      factor(x, l, exclude = NULL, ordered = ord)
+    })
     if (as_fitted(x) || is.null(x <- Find(as_fitted, moved))) {
       next
     }

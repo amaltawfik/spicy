@@ -370,7 +370,7 @@
     rbind,
     lapply(used$vars, function(v) {
       levels <- if (v %in% vars && .spicy_is_categorical(used$data[[v]])) {
-        .spicy_cat_levels(used$data[[v]])
+        .level_names(.spicy_cat_levels(used$data[[v]]))
       }
       .nls_variable_rows(v, levels, tab, df)
     })
