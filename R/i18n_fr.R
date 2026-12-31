@@ -343,6 +343,7 @@
   note_re_se_unavailable_hessian = "Erreur standard et IC des composantes de la variance des effets al\u00E9atoires indisponibles\u00A0: la hessienne de la d\u00E9viance n'est pas d\u00E9finie positive.",
   note_re_se_unavailable_structure = "Erreur standard et IC des composantes de la variance des effets al\u00E9atoires indisponibles\u00A0: ils ne sont pas calcul\u00E9s pour cette structure de covariance.",
   note_re_se_unavailable_moments = "Erreur standard et IC des composantes de la variance des effets al\u00E9atoires indisponibles\u00A0: ces composantes sont estim\u00E9es par la m\u00E9thode des moments.",
+  note_re_se_unavailable_imputed = "Erreur standard et IC des composantes de la variance des effets al\u00E9atoires indisponibles\u00A0: ces composantes sont des moyennes sur les jeux de donn\u00E9es imput\u00E9s.",
   note_plm_omitted = "Coefficients non estim\u00E9s (aucune variation au sein de %s)\u00A0: %s.",
   note_plm_fd_gaps = "Premi\u00E8res diff\u00E9rences prises entre p\u00E9riodes observ\u00E9es successives\u00A0: le panel pr\u00E9sente des trous dans le temps au sein de %s.",
   note_re_covariance = "Covariance des effets al\u00E9atoires (%s)\u00A0: %s.",

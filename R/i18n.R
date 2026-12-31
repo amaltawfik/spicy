@@ -686,6 +686,8 @@
   # A random-effects panel model (plm): the components are estimated by
   # the method of moments the note names.
   note_re_se_unavailable_moments = "SE and CI of the random-effect variance components unavailable: they are method-of-moments estimates.",
+  # A model fitted on imputed data sets.
+  note_re_se_unavailable_imputed = "SE and CI of the random-effect variance components unavailable: they are averages over the imputed data sets.",
   # A panel model (plm): the regressors its transformation removes (one
   # hole for the index they do not vary within, one for the names), and
   # the first differences of a panel with gaps in time (one hole: the

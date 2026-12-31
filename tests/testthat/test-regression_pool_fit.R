@@ -146,6 +146,14 @@ test_that("the random part is the mean of the variances, and its ICC", {
   )
   expect_equal(vc$estimate, sqrt(rowMeans(v)), tolerance = 1e-8)
   expect_true(all(is.na(vc$std.error)))
+  expect_match(
+    attr(tab, "note"),
+    paste(
+      "SE and CI of the random-effect variance components unavailable:",
+      "they are averages over the imputed data sets."
+    ),
+    fixed = TRUE
+  )
   gl <- broom::glance(tab)
   expect_equal(gl$icc, rowMeans(v)[1L] / sum(rowMeans(v)), tolerance = 1e-8)
   expect_true(is.na(gl$AIC))

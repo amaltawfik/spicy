@@ -5527,7 +5527,8 @@ build_re_se_unavailable_footer_block_from_frames <- function(frames) {
       dispersion = "note_re_se_unavailable_dispersion",
       hessian = "note_re_se_unavailable_hessian",
       structure = "note_re_se_unavailable_structure",
-      moments = "note_re_se_unavailable_moments"
+      moments = "note_re_se_unavailable_moments",
+      imputed = "note_re_se_unavailable_imputed"
     ))
   }
   if (

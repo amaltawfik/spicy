@@ -1134,6 +1134,10 @@
       class = "spicy_caveat"
     )
   }
+  random <- .mi_random_effects(frames, fits)
+  if (nrow(random$variance_components) > 0L) {
+    extras$re_se_unavailable <- "imputed"
+  }
   df_com <- c(coefs$df_com, extras$thresholds$df_com)
   extras$mi <- list(
     m = m,
@@ -1165,7 +1169,7 @@
     n_obs = min(n),
     n_groups = if (length(groups) == 1L) groups[[1L]],
     weights_kind = first$weights_kind,
-    random_effects = .mi_random_effects(frames, fits),
+    random_effects = random,
     fit_stats = .mi_fit_stats(frames, n, r2),
     vcov_kind = first$vcov_kind,
     vcov_label = first$vcov_label,
