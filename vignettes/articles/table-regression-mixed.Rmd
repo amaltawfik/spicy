@@ -798,7 +798,9 @@ approximation for those classes.
 bring two extra components. A zero-inflation (`ziformula =`) or
 dispersion (`dispformula =`) component renders as its own labeled
 block of rows, with a footer line stating what the component models and
-on which scale. The example uses the `Salamanders` count data. Sixty
+on which scale. Random effects in one of these formulas have a block of
+their own, `Random effects, zero-inflation` or `Random effects,
+dispersion`. The example uses the `Salamanders` count data. Sixty
 percent of these stream surveys count no salamanders, and the zeros
 cluster in mined sites (84% zero, against 38% elsewhere): some are
 ordinary sampling zeros, others sites that mining has rendered

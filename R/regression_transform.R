@@ -486,7 +486,11 @@ apply_keep_drop_filter <- function(
 
 # The blocks whose rows `order` leaves in place, as `keep` and `drop` do:
 # the cut-points of an ordinal model and the random effects.
-.REG_ORDER_FIXED_BLOCKS <- c(.REG_BLOCK_THRESH, .REG_BLOCK_RE)
+.REG_ORDER_FIXED_BLOCKS <- c(
+  .REG_BLOCK_THRESH,
+  .REG_BLOCK_RE,
+  .REG_BLOCKS_RE_PART
+)
 
 # The rows of the aligned coefficients as `order` sees them, one per row:
 # the name a pattern matches (`.reg_filter_terms()`, the names of `keep`),
@@ -565,7 +569,7 @@ apply_keep_drop_filter <- function(
   ft <- ca$factor_term
   list(
     show_thresholds = unique(name[ft %in% .REG_BLOCK_THRESH]),
-    show_re = unique(name[ft %in% .REG_BLOCK_RE | ca$estimate_type %in% "vc"])
+    show_re = unique(name[.reg_is_re_block(ft) | ca$estimate_type %in% "vc"])
   )
 }
 

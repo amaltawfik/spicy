@@ -231,13 +231,35 @@ test_that("lrt: the only conditional term, beside one of the zero part", {
     )
   }
   fit <- tmb(count ~ mined + (1 | site))
-  res <- .compute_re_term_tests(fit, "lrt")
+  res <- .compute_re_term_tests(fit, "lrt", components = FALSE)
   want <- 2 * as.numeric(stats::logLik(fit) - stats::logLik(tmb(count ~ mined)))
   expect_equal(res$statistic, want, tolerance = 1e-6)
   expect_equal(res$df, 1)
   both <- .compute_null_model_lrt(fit)
   expect_identical(both$df, 2L)
   expect_gt(both$chi2, want + 1)
+})
+
+test_that("lrt: each term of a double bar is dropped alone", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  skip_if_not_installed("lme4")
+  # glmmTMB fits `(Days || Subject)` as one term, and each of its two standard
+  # deviations keeps its own test.
+  tmb <- function(f) glmmTMB::glmmTMB(f, data = lme4::sleepstudy)
+  ll <- function(f) as.numeric(stats::logLik(tmb(f)))
+  fit <- tmb(Reaction ~ Days + (Days || Subject))
+  res <- .compute_re_term_tests(fit, "lrt")
+  own <- 2 *
+    (as.numeric(stats::logLik(fit)) -
+      c(
+        ll(Reaction ~ Days + (0 + Days | Subject)),
+        ll(Reaction ~ Days + (1 | Subject))
+      ))
+  expect_identical(res$term, c("(Intercept)", "Days"))
+  expect_equal(res$statistic, own, tolerance = 1e-5)
+  expect_equal(res$df, c(1, 1))
+  expect_gt(.compute_null_model_lrt(fit)$chi2, max(own) + 1)
 })
 
 test_that("lrt refits a model whose data exists only inside a function", {

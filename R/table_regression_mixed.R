@@ -254,7 +254,11 @@
 #' parameters, the estimation method and, for a grouped structure, the
 #' factor it is estimated by. `glmmTMB` zero-inflation, hurdle and dispersion
 #' components render as further blocks, described in
-#' [table_regression_counts] (`show_components`).
+#' [table_regression_counts] (`show_components`). Their random effects have a
+#' block each, after that of the conditional part: `Random effects,
+#' zero-inflation`. The likelihood-ratio test in the note compares the model
+#' with one that has no random effects in any part. The ICC and the
+#' R-squared are those of the conditional part.
 #'
 #' **Structured covariances.** A random-effect term with a structured
 #' covariance (those of `glmmTMB`; `ar1()`, `cs()` and `diag()` in `lme4`
@@ -293,7 +297,10 @@
 #' `estimate_type = "vc"`, their terms are prefixed `re::`, and the
 #' correlations carry a `::cor` suffix. The parameter of a structured
 #' covariance is named after its term: `re::id::visit::AR(1)::cor`,
-#' `re::id::visit::lag 2::cor`, `re::site::position::range`.
+#' `re::id::visit::lag 2::cor`, `re::site::position::range`. The random
+#' effects of a `glmmTMB` zero-inflation, hurdle or dispersion component name
+#' it first, `re::Zero-inflation::site::(Intercept)`, and `factor_term` has
+#' the name of their block.
 #'
 #' **Fit statistics.** By default, `n`, one `Groups (<group>)` row per grouping
 #' factor (`"n_groups"`), the `ICC`, the marginal and conditional

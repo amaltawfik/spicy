@@ -2791,13 +2791,16 @@ format_term_label <- function(
 }
 
 # What names the part of the model a row belongs to in a flat table, which
-# has no header: "Zero-inflation: " before a row of a component or of the
-# scale effects, whose names are those of the main block, "loglink(sd)::"
-# before one of a linear predictor. The rows of the other blocks
-# ("lo | mi", "\u03C3 id x", "s(x)") are read without.
+# has no header: "Zero-inflation: " before a row of a component, a coefficient
+# or a random effect, or of the scale effects, whose names are those of the
+# main block, "loglink(sd)::" before one of a linear predictor. The rows of
+# the other blocks ("lo | mi", "\u03C3 id x", "s(x)") are read without.
 .reg_flat_prefix <- function(block) {
   if (!.reg_is_block(block)) {
     return(paste0(block, "::"))
+  }
+  if (block %in% .REG_BLOCKS_RE_PART) {
+    block <- names(.REG_BLOCKS_RE_PART)[match(block, .REG_BLOCKS_RE_PART)]
   }
   read_alone <- c(
     .REG_BLOCK_SMOOTH,
@@ -3084,7 +3087,7 @@ resolve_label <- function(term, labels) {
 .reg_phrase_rows <- function(frame) {
   cf <- frame$coefs[c("term", "parent_var", "label")]
   block <- cf$parent_var
-  re <- block %in% .REG_BLOCK_RE
+  re <- .reg_is_re_block(block)
   smooth <- block %in% .REG_BLOCK_SMOOTH
   alt <- cf$term == paste0(cf$label, ":", block)
   cf$name <- sub(" @ .*$", "", cf$label)
@@ -3108,7 +3111,7 @@ resolve_label <- function(term, labels) {
   lev <- if (nrow(cf) > 0L) .reg_fit_columns(attr(frame, "fit"))
   # A ":" in a level would be read as an interaction.
   mark <- if (any(grepl(":", unlist(lev), fixed = TRUE))) "$^" else ":"
-  re <- cf$parent_var %in% .REG_BLOCK_RE
+  re <- .reg_is_re_block(cf$parent_var)
   cut <- gregexpr(mark, cf$name)
   cut[re] <- gregexpr(paste0(", |", mark), cf$name[re])
   cut[cf$smooth] <- gregexpr("^[^(]+\\(|,|\\)(:|$)", cf$name[cf$smooth])
@@ -3365,7 +3368,7 @@ resolve_label <- function(term, labels) {
         var <- .reg_name_vars(part, p$lev)
         # The grouping factor stands in the head: "\u03C3 id ".
         head <- substr(x$label, 1L, x$at)
-        if (x$parent_var %in% .REG_BLOCK_RE) {
+        if (.reg_is_re_block(x$parent_var)) {
           g <- .re_key_parts(x$term)$group
           g <- paste0(" ", c(g, .reg_group_label(g, labels)), " ")
           head <- sub(g[1L], g[2L], head, fixed = TRUE)

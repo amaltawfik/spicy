@@ -120,14 +120,36 @@
   kind
 }
 
-# The key of each row of the "Random effects" block, one per row whatever
+# The part of a glmmTMB fit each row belongs to: the block of the
+# coefficients of the part, "" for the conditional one.
+.re_component <- function(vc) {
+  part <- vc$component %||% rep(NA_character_, nrow(vc))
+  ifelse(is.na(part), "", part)
+}
+
+# The random effects `re` of a frame without those of the other parts, whose
+# blocks `show_components = FALSE` leaves out.
+.re_conditional <- function(re) {
+  vc <- re$variance_components
+  if (!is.null(vc$component)) {
+    re$variance_components <- vc[is.na(vc$component), , drop = FALSE]
+    re$structures <- Filter(function(b) is.null(b$component), re$structures)
+  }
+  re
+}
+
+# The key of each row of a "Random effects" block, one per row whatever
 # the engine and the language: "re::<group>::<term>", with the name of the
 # parameter of a structured block when it has one, "::cor" at the end for a
-# correlation. .re_key_parts() reads them back.
+# correlation. The part comes first when it is not the conditional one:
+# "re::Zero-inflation::<group>::<term>". .re_key_parts() reads them back.
 .re_row_key <- function(vc) {
   param <- vc$param %||% rep(NA_character_, nrow(vc))
+  part <- .re_component(vc)
   paste0(
     "re::",
+    part,
+    ifelse(nzchar(part), "::", ""),
     vc$group,
     "::",
     vc$term,
@@ -136,9 +158,11 @@
   )
 }
 
+# The group, the term and the parameter of a key, without its part.
 .re_key_parts <- function(key) {
+  parts <- paste(.escape_regex(names(.REG_BLOCKS_RE_PART)), collapse = "|")
   pattern <- paste0(
-    "^re::(.*?)::(.*?)",
+    sprintf("^re::(?:(?:%s)::)?(.*?)::(.*?)", parts),
     "(?:::(AR\\(1\\)|lag [0-9]+|range|smoothness))?(::cor)?$"
   )
   part <- function(i) sub(pattern, paste0("\\", i), key, perl = TRUE)
@@ -247,7 +271,10 @@
     function(b) {
       spicy_fmt(
         "note_re_covariance",
-        paste(b$group, paste(b$vars, collapse = ", ")),
+        paste0(
+          if (!is.null(b$component)) .reg_flat_prefix(b$component),
+          paste(b$group, paste(b$vars, collapse = ", "))
+        ),
         .re_structure_text(b)
       )
     },

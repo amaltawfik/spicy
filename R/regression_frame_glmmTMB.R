@@ -369,13 +369,10 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
   # BIC count the rows of positive weight (nobs() and summary() count
   # every row of the model frame).
   pos <- .positive_weight_rows(fit$frame[["(weights)"]])
-  cond_ng <- .groups_on_rows(.glmmTMB_flist(fit), pos %||% TRUE)
+  groups <- .groups_on_rows(.glmmTMB_grouping_factors(fit), pos %||% TRUE)
   n_obs <- if (is.null(pos)) stats::nobs(fit) else sum(pos)
-  n_groups <- if (length(cond_ng) > 0L) {
-    setNames(as.integer(cond_ng), names(cond_ng))
-  } else {
-    # A fit without a conditional random effect.
-    NULL
+  n_groups <- if (length(groups) > 0L) {
+    setNames(as.integer(groups), names(groups))
   }
 
   re <- .glmmTMB_random_effects(
@@ -1203,7 +1200,22 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
 }
 
 
-# Extract conditional-component random-effects metadata.
+# The random terms of a part: `vc`, their covariance matrices, under the names
+# of VarCorr() but for a smooth, named by its term, "s(x)", and `factors`, the
+# grouping factor of each. Both are empty for a part without random effects.
+.glmmTMB_re_terms <- function(fit, part) {
+  vc <- as.list(glmmTMB::VarCorr(fit)[[part]])
+  factors <- names(fit$modelInfo$reTrms[[part]]$cnms)
+  smooth <- .glmmTMB_smooths(fit, part)
+  factors[smooth] <- .glmmTMB_smooth_names(fit, part)
+  names(vc)[smooth] <- factors[smooth]
+  list(vc = vc, factors = factors, smooth = smooth)
+}
+
+
+# The random effects of a glmmTMB fit: the rows of its conditional part, with
+# the residual, then those of the zero-inflation and of the dispersion, which
+# name their part. The ICC is that of the conditional part.
 .glmmTMB_random_effects <- function(
   fit,
   is_gaussian,
@@ -1214,19 +1226,19 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
   # argument. The method label feeds the footer's "(REML)" / "(ML)"
   # clarification.
   method <- if (isTRUE(fit$modelInfo$REML)) "REML" else "ML"
-  vc_all <- tryCatch(glmmTMB::VarCorr(fit), error = function(e) NULL)
-  vc <- vc_all$cond
-  if (is.null(vc)) {
-    return(utils::modifyList(empty_random_effects(), list(method = method))) # nocov
+  terms <- lapply(
+    stats::setNames(nm = names(.GLMMTMB_RE_PARS)),
+    function(part) .glmmTMB_re_terms(fit, part)
+  )
+  parts <- names(terms)[lengths(lapply(terms, `[[`, "factors")) > 0L]
+  if (length(parts) == 0L) {
+    return(utils::modifyList(empty_random_effects(), list(method = method)))
   }
-  # A smooth is named by its term: "s(x)".
-  factors <- names(fit$modelInfo$reTrms$cond$cnms)
-  smooth <- .glmmTMB_smooths(fit)
-  factors[smooth] <- .glmmTMB_smooth_names(fit)
-  names(vc)[smooth] <- factors[smooth]
+  vc <- terms$cond$vc
+  factors <- terms$cond$factors
 
   rows <- list()
-  for (group in setdiff(names(vc), factors[smooth])) {
+  for (group in setdiff(names(vc), factors[terms$cond$smooth])) {
     g_vc <- vc[[group]]
     variances <- diag(g_vc)
     sds <- attr(g_vc, "stddev")
@@ -1269,7 +1281,8 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
     }
   }
 
-  # No row for a smooth alone in a family without a residual.
+  # No row for a smooth alone, or for a conditional part without random
+  # effects, in a family without a residual.
   vc_df <- if (length(rows) > 0L) {
     do.call(rbind, rows)
   } else {
@@ -1283,21 +1296,11 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
   effects <- .re_factor_names(vc_df, names(vc), factors)
   icc <- if (is_ordinal) NA_real_ else .merMod_icc(effects, fit = fit)
 
-  blocks <- .glmmTMB_re_blocks(fit, names(vc))
   sigma <- vc_df$sd[vc_df$group == "Residual" & vc_df$term == ""]
-  vc_df <- .glmmTMB_re_rows(fit, blocks, vc, sigma, ci_level)
-
-  # Last, so every row above carries its final values: put each grouping
-  # factor's rows back together (see .merMod_order_blocks). The
-  # correlation rows come in one lump above, which is right for a
-  # one-factor fit and wrong the moment there are two -- the same defect
-  # eb367bb7 fixed in lme4 and 80802197 in nlme, fixed here by the same
-  # helper so one structure renders row-for-row alike on all three
-  # engines. `names(vc)` is glmmTMB's own VarCorr order; nothing moves in
-  # a one-factor fit.
-  structures <- .re_structures(blocks, vc_df, names(vc), factors)
-  vc_df <- .re_factor_names(vc_df, names(vc), factors)
-  vc_df <- .merMod_order_blocks(vc_df, unique(vc_df$group))
+  parts <- lapply(parts, function(part) {
+    own <- if (part == "cond") sigma else numeric(0)
+    .glmmTMB_re_part(fit, part, terms[[part]], own, ci_level)
+  })
 
   smooth_lrt <- tryCatch(
     .glmmTMB_smooth_lrt(fit),
@@ -1307,7 +1310,7 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
     smooth_lrt$null <- .glmmTMB_smooth_null(fit)
   }
   list(
-    variance_components = vc_df,
+    variance_components = Reduce(.rbind_union, lapply(parts, `[[`, "rows")),
     icc = icc,
     icc_omitted = if (is_ordinal) {
       NA_character_
@@ -1317,12 +1320,33 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
     method = method,
     null_lrt = .compute_null_model_lrt(fit),
     smooth_lrt = smooth_lrt,
-    structures = structures
+    structures = unlist(lapply(parts, `[[`, "structures"), recursive = FALSE)
   )
 }
 
 
-# The blocks of the conditional random effects (see .re_block()), named by
+# The rows of the random effects of a part, `terms` (.glmmTMB_re_terms()), and
+# its structured blocks. `component` names a part that is not the conditional
+# one, by the block of its coefficients.
+.glmmTMB_re_part <- function(fit, part, terms, sigma, ci_level) {
+  keys <- names(terms$vc)
+  blocks <- .glmmTMB_re_blocks(fit, keys, part)
+  rows <- .glmmTMB_re_rows(fit, blocks, terms$vc, sigma, ci_level, part)
+  structures <- .re_structures(blocks, rows, keys, terms$factors)
+  rows <- .re_factor_names(rows, keys, terms$factors)
+  # The rows of each grouping factor together, in the order of VarCorr() (see
+  # .merMod_order_blocks()).
+  rows <- .merMod_order_blocks(rows, unique(rows$group))
+  if (part != "cond") {
+    label <- .glmmTMB_component_label(fit, part)
+    rows$component <- rep(label, nrow(rows))
+    structures <- lapply(structures, c, list(component = label))
+  }
+  list(rows = rows, structures = structures)
+}
+
+
+# The blocks of the random effects of a part (see .re_block()), named by
 # `keys` in VarCorr(). `theta` holds the parameters of the block and `at` the
 # place of each among those of all the blocks. `map` can make a structure
 # homogeneous: cs() with one standard deviation for all its effects is
@@ -1331,14 +1355,15 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
 # the effects. `silent`: a structure the note leaves out, that of `(x || g)`,
 # which glmmTMB fits as diag(x | g) and lme4 as two independent bars, and that
 # of a smooth, whose one standard deviation has no effect to name.
-.glmmTMB_re_blocks <- function(fit, keys) {
-  rs <- fit$modelInfo$reStruc$condReStruc
-  cnms <- fit$modelInfo$reTrms$cond$cnms
-  theta <- glmmTMB::getME(fit, "theta")
-  map <- fit$obj$env$map$theta
+.glmmTMB_re_blocks <- function(fit, keys, part = "cond") {
+  rs <- fit$modelInfo$reStruc[[paste0(part, "ReStruc")]]
+  cnms <- fit$modelInfo$reTrms[[part]]$cnms
+  par <- .GLMMTMB_RE_PARS[[part]]
+  theta <- fit$obj$env$parList(fit$fit$par, fit$fit$parfull)[[par]]
+  map <- fit$obj$env$map[[par]]
   free <- if (is.null(map)) seq_along(theta) else as.integer(map)
   size <- vapply(rs, function(s) as.integer(s$blockNumTheta), integer(1))
-  smooth <- .glmmTMB_smooths(fit)
+  smooth <- .glmmTMB_smooths(fit, part)
   twin <- c(diag = "homdiag", cs = "homcs", hetar1 = "ar1", toep = "homtoep")
   lapply(seq_along(rs), function(k) {
     j <- seq_len(size[k]) + sum(size[seq_len(k - 1L)])
@@ -1371,7 +1396,10 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
     # The log standard deviations of the given matrix, equal or not to four
     # digits.
     b$scaled <- type == "propto" && diff(range(b$theta[seq_len(n)])) > 1e-4
-    b$silent <- .re_is_double_bar(stats::formula(fit), bar)
+    b$silent <- .re_is_double_bar(
+      stats::formula(fit, component = part),
+      bar
+    )
     b
   })
 }
@@ -1423,12 +1451,12 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
 }
 
 
-# The rows of the random effects, those of each block (see .re_block_rows())
-# and that of the residual, whose standard deviation is `sigma`, empty for a
-# fit without one. The SE is the delta-method one and the interval the Wald
-# one, on the scale glmmTMB estimates each parameter on or, for a correlation
-# of an unstructured block, on atanh(rho), that of lmer() and lme(). They are
-# read off the parameters and their variance by position.
+# The rows of the random effects of a part, those of each block (see
+# .re_block_rows()) and that of the residual, whose standard deviation is
+# `sigma`, empty without one. The SE is the delta-method one and the interval
+# the Wald one, on the scale glmmTMB estimates each parameter on or, for a
+# correlation of an unstructured block, on atanh(rho), that of lmer() and
+# lme(). They are read off the parameters and their variance.
 #
 # confint() of glmmTMB 1.1.15.2 would not do. It moves all the parameters at
 # once: a wrong interval for a row that depends on several of them, as a
@@ -1439,14 +1467,19 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
 #
 # No SE without a Hessian (`se = FALSE`) nor at the boundary, where the
 # singular note says why.
-.glmmTMB_re_rows <- function(fit, blocks, vc, sigma, ci_level = 0.95) {
-  theta <- glmmTMB::getME(fit, "theta")
-  V <- matrix(NA_real_, length(theta), length(theta))
+.glmmTMB_re_rows <- function(
+  fit,
+  blocks,
+  vc,
+  sigma,
+  ci_level = 0.95,
+  part = "cond"
+) {
+  n <- sum(lengths(lapply(blocks, `[[`, "theta")))
+  V <- matrix(NA_real_, n, n)
   sigma_ci <- c(NA_real_, NA_real_)
   if (!is.null(fit$sdr) && !.glmmTMB_is_singular(fit)) {
-    # The coefficients come before the variance parameters.
-    coefs <- glmmTMB::fixef(fit)[c("cond", "zi", "disp")]
-    at <- sum(lengths(coefs)) + seq_along(theta)
+    at <- sprintf("%s_%d", .GLMMTMB_RE_PARS[[part]], seq_len(n))
     V <- .fit_vcov(fit)[at, at, drop = FALSE]
     if (length(sigma) > 0L) {
       sigma_ci <- .glmmTMB_sigma_ci(fit, ci_level)

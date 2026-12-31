@@ -4990,7 +4990,8 @@ build_component_blocks_footer_block_from_frames <- function(
 
 
 # Promote info$random_effects$variance_components into coefs rows for a
-# subordinate "Random effects" block. Called by the table_regression()
+# subordinate "Random effects" block, and one for each other part of a glmmTMB
+# fit that has random effects. Called by the table_regression()
 # orchestrator (NOT the frame methods) AFTER exponentiate + p_adjust, so those
 # paths never touch variance components (a variance is never exponentiated or
 # p-adjusted). Mirrors .append_threshold_rows().
@@ -5067,10 +5068,15 @@ build_component_blocks_footer_block_from_frames <- function(
   }
   # One key per row, so RE rows align across models by structure.
   key <- .re_row_key(vc)
+  part <- .re_component(vc)
 
   new <- data.frame(
     term = key,
-    parent_var = .REG_BLOCK_RE,
+    parent_var = ifelse(
+      nzchar(part),
+      .REG_BLOCKS_RE_PART[part],
+      .REG_BLOCK_RE
+    ),
     label = label,
     factor_level_pos = seq_len(nrow(vc)),
     is_ref = FALSE,
@@ -5094,8 +5100,13 @@ build_component_blocks_footer_block_from_frames <- function(
   if (
     !is.null(term_tests) && is.data.frame(term_tests) && nrow(term_tests) > 0L
   ) {
-    row_key <- paste(vc$group, vc$term, sep = "\r")
-    test_key <- paste(term_tests$group, term_tests$term, sep = "\r")
+    row_key <- paste(part, vc$group, vc$term, sep = "\r")
+    test_key <- paste(
+      .re_component(term_tests),
+      term_tests$group,
+      term_tests$term,
+      sep = "\r"
+    )
     idx <- match(row_key, test_key)
     hit <- !is.na(idx) & kind == "sd" & !is_resid
     new$statistic[hit] <- term_tests$statistic[idx[hit]]

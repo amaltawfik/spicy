@@ -1449,8 +1449,14 @@ validate_regression_frame <- function(frame) {
 # its random effects hold all of the variance, and the model without them
 # has none.
 .glmmTMB_no_residual <- function(fit) {
+  # Each part of VarCorr() that has random effects says it.
+  use_sc <- lapply(
+    unclass(glmmTMB::VarCorr(fit))[names(.GLMMTMB_RE_PARS)],
+    attr,
+    "useSc"
+  )
   identical(stats::family(fit)$family, "gaussian") &&
-    isFALSE(attr(glmmTMB::VarCorr(fit)$cond, "useSc"))
+    any(vapply(use_sc, isFALSE, NA))
 }
 
 

@@ -40,7 +40,12 @@
   # Before Thresholds, matching the single-model layout.
   "Non-proportional effects",
   "Thresholds",
-  "Random effects"
+  "Random effects",
+  # Those of the other parts of a glmmTMB fit, in the order of their blocks.
+  "Random effects, zero-inflation",
+  "Random effects, zero hurdle, Pr(y = 0)",
+  "Random effects, dispersion",
+  "Random effects, precision"
 )
 .REG_BLOCK_SMOOTH <- "Smooth terms"
 .REG_BLOCK_ZI <- "Zero-inflation"
@@ -65,6 +70,17 @@
 .REG_BLOCK_NPO <- "Non-proportional effects"
 .REG_BLOCK_THRESH <- "Thresholds"
 .REG_BLOCK_RE <- "Random effects"
+# The random effects of the other parts of a glmmTMB fit, by the block of the
+# coefficients of the part.
+.REG_BLOCKS_RE_PART <- stats::setNames(
+  c(
+    "Random effects, zero-inflation",
+    "Random effects, zero hurdle, Pr(y = 0)",
+    "Random effects, dispersion",
+    "Random effects, precision"
+  ),
+  c(.REG_BLOCK_ZI, .REG_BLOCK_HURDLE_ZERO, .REG_BLOCK_DISP, .REG_BLOCK_PREC)
+)
 # The leading section of a conditional-logit (mlogit) table: the
 # coefficients shared by every alternative. A frozen identity with a
 # translated caption, like the blocks above, but NOT a subordinate
@@ -84,6 +100,11 @@
   !is.na(x) & x %in% .REG_BLOCK_TERMS
 }
 
+# TRUE where `x` names a block of random effects.
+.reg_is_re_block <- function(x) {
+  x %in% c(.REG_BLOCK_RE, .REG_BLOCKS_RE_PART)
+}
+
 # The identity -> registry key map. One key per block, and one for the
 # mlogit section above: the CAPTION is a separate layer from the
 # identity, and only the caption is ever translated.
@@ -99,6 +120,10 @@
   "Non-proportional effects" = "label_block_non_proportional",
   "Thresholds" = "label_block_thresholds",
   "Random effects" = "label_block_random_effects",
+  "Random effects, zero-inflation" = "label_block_re_zero_inflation",
+  "Random effects, zero hurdle, Pr(y = 0)" = "label_block_re_zero_hurdle_zero",
+  "Random effects, dispersion" = "label_block_re_dispersion",
+  "Random effects, precision" = "label_block_re_precision",
   "All alternatives" = "label_block_alternative_invariant"
 )
 
@@ -494,7 +519,7 @@ align_frames <- function(
     blk_terms <- unique(coefs_long$term[coefs_long$factor_term %in% blk])
     if (length(blk_terms) > 0L) {
       blk_in_order <- intersect(term_order, blk_terms)
-      if (identical(blk, .REG_BLOCK_RE)) {
+      if (.reg_is_re_block(blk)) {
         rows <- coefs_long[coefs_long$factor_term %in% blk, ]
         rows <- rows[order(rows$factor_level_pos), ]
         blk_in_order <- .re_merge_keys(

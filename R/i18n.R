@@ -416,6 +416,12 @@
   # which the caption says.
   label_block_smooth_terms = "Smooth terms (edf)",
   label_block_random_effects = "Random effects",
+  # The random effects of the other parts of a glmmTMB fit: the name of the
+  # block of their coefficients, after a comma.
+  label_block_re_zero_inflation = "Random effects, zero-inflation",
+  label_block_re_zero_hurdle_zero = "Random effects, zero hurdle, Pr(y\u00A0=\u00A00)",
+  label_block_re_dispersion = "Random effects, dispersion",
+  label_block_re_precision = "Random effects, precision",
   label_block_zero_inflation = "Zero-inflation",
   # The two zero hurdles model opposite events -- pscl's zero part
   # Pr(y > 0), glmmTMB's Pr(y = 0) -- so each caption names its event.

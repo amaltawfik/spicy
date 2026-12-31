@@ -23,7 +23,8 @@
 #' \describe{
 #'   \item{`show_components`}{Logical. `TRUE` (default) displays the
 #'     zero-inflation, zero-hurdle and dispersion components as labeled
-#'     blocks of rows below the count coefficients. `FALSE` omits the
+#'     blocks of rows below the count coefficients, with a block for the
+#'     random effects of each component of a `glmmTMB` fit. `FALSE` omits the
 #'     blocks; the title still names the model type. The argument also
 #'     governs the `Scale effects` block of an `ordinal::clm()` fit
 #'     ([table_regression_ordinal]).}

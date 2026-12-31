@@ -28,37 +28,60 @@
 # chi-bar-squared) stays in the footer regardless of `re_test`.
 
 # Dispatch. Returns a data.frame(group, term, statistic, df, p_value) whose
-# (group, term) keys match the variance_components rows, or NULL when nothing
-# is testable. Failures of individual refits leave that term untested (NA
-# row) with a spicy_fallback warning rather than erroring the whole table.
-.compute_re_term_tests <- function(fit, re_test) {
+# (group, term) keys match the variance_components rows, with the `component`
+# of a term of another part of a glmmTMB fit, or NULL when nothing is
+# testable. Failures of individual refits leave that term untested (NA row)
+# with a spicy_fallback warning rather than erroring the whole table.
+# `components`: FALSE when the table leaves out the other parts.
+.compute_re_term_tests <- function(fit, re_test, components = TRUE) {
   if (identical(re_test, "rlrt")) {
     .re_term_tests_rlrt(fit)
   } else if (inherits(fit, "lme")) {
     .re_term_tests_lrt_lme(fit)
+  } else if (inherits(fit, "glmmTMB")) {
+    .re_term_tests_lrt_glmmTMB(fit, components)
   } else {
     .re_term_tests_lrt(fit)
   }
 }
 
 
-.re_term_tests_lrt <- function(fit) {
-  f <- tryCatch(stats::formula(fit), error = function(e) NULL)
-  if (is.null(f)) {
-    return(NULL) # nocov
+# The random terms of each part of a glmmTMB fit, and its smooths. Their bars
+# are counted in the formula: the fit has one term for the two of `(x || g)`.
+.re_term_tests_lrt_glmmTMB <- function(fit, components = TRUE) {
+  parts <- names(.GLMMTMB_RE_PARS)
+  n_bars <- vapply(
+    parts,
+    function(part) {
+      length(.re_findbars(stats::formula(fit, component = part)))
+    },
+    integer(1)
+  )
+  shown <- if (components) parts else "cond"
+  tests <- lapply(shown, function(part) {
+    out <- rbind(
+      if (n_bars[[part]] > 0) .re_term_tests_lrt(fit, part, sum(n_bars)),
+      .re_term_tests_smooth(fit, part)
+    )
+    if (part != "cond" && !is.null(out)) {
+      out$component <- .glmmTMB_component_label(fit, part)
+    }
+    out
+  })
+  Reduce(.rbind_union, Filter(Negate(is.null), tests))
+}
+
+
+# The random terms of a lme4 fit, or those of a `part` of a glmmTMB fit.
+# `n_bars`: those of the whole model.
+.re_term_tests_lrt <- function(fit, part = NULL, n_bars = NULL) {
+  f <- if (is.null(part)) {
+    stats::formula(fit)
+  } else {
+    stats::formula(fit, component = part)
   }
-  bars <- tryCatch(.re_findbars(f), error = function(e) NULL)
-  # The random terms of all the parts of the model, its smooths aside.
-  n_bars <- length(bars)
-  smooths <- NULL
-  if (inherits(fit, "glmmTMB")) {
-    parts <- c("zi", "disp")
-    others <- fit$modelInfo$reTrms[parts]
-    n_bars <- n_bars +
-      sum(vapply(others, function(r) length(r$cnms), 0L)) -
-      sum(unlist(lapply(parts, .glmmTMB_smooths, fit = fit)))
-    smooths <- .re_term_tests_smooth(fit)
-  }
+  bars <- .re_findbars(f)
+  n_bars <- n_bars %||% length(bars)
   structured <- Filter(
     function(term) !deparse1(term[[1L]]) %in% c("(", "us"),
     .re_terms_of(f)
@@ -70,11 +93,11 @@
           "Per-term LR tests are not computed with the covariance structure `%s`.",
           deparse1(structured[[1L]])
         ),
-        "i" = "The random-effect rows' test columns stay NA."
+        "i" = "The test columns of the random terms of this formula stay NA."
       ),
       class = "spicy_fallback"
     )
-    return(smooths)
+    return(NULL)
   }
   ll_full <- as.numeric(stats::logLik(fit))
 
@@ -109,7 +132,16 @@
         }
         next
       }
-      red <- .refit_without_re_term(fit, f, bars, b, s, slopes, has_int)
+      red <- .refit_without_re_term(
+        fit,
+        f,
+        bars,
+        b,
+        s,
+        slopes,
+        has_int,
+        part
+      )
       if (is.null(red)) {
         .warn_reduced_refit(sprintf("random term `%s` (%s)", s, grp))
         next
@@ -135,7 +167,7 @@
       )
     }
   }
-  do.call(rbind, c(out, list(smooths)))
+  do.call(rbind, out)
 }
 
 
@@ -152,11 +184,12 @@
 }
 
 
-# The test of each smooth of a glmmTMB fit against its unpenalized part, the
-# rest of the model kept (.glmmTMB_smooth_lrt()). NULL without a smooth.
-.re_term_tests_smooth <- function(fit) {
-  own <- .glmmTMB_smooth_pars(fit, "cond")
-  terms <- .glmmTMB_smooth_names(fit)
+# The test of each smooth of a part of a glmmTMB fit against its unpenalized
+# part, the rest of the model kept (.glmmTMB_smooth_lrt()). NULL without a
+# smooth.
+.re_term_tests_smooth <- function(fit, part) {
+  own <- .glmmTMB_smooth_pars(fit, part)
+  terms <- .glmmTMB_smooth_names(fit, part)
   rows <- lapply(seq_along(own), function(k) {
     lrt <- tryCatch(
       .glmmTMB_smooth_lrt(fit, own[k]),
@@ -181,7 +214,17 @@
 # whole bar removed (s == "(Intercept)", intercept-only bar). Returns NULL on
 # any failure. When removing the last remaining bar the model has no random
 # part left -- delegate to the null-model machinery used by the footer LRT.
-.refit_without_re_term <- function(fit, f, bars, b, s, slopes, has_int) {
+# `f` is the formula of the model, or that of a `part` of a glmmTMB fit.
+.refit_without_re_term <- function(
+  fit,
+  f,
+  bars,
+  b,
+  s,
+  slopes,
+  has_int,
+  part = NULL
+) {
   bar_str <- function(bb) {
     paste0("(", deparse1(bb[[2L]]), " | ", deparse1(bb[[3L]]), ")")
   }
@@ -199,11 +242,12 @@
     paste0("(", lhs, " | ", deparse1(b[[3L]]), ")")
   }
 
-  fixed_rhs <- deparse1(.re_nobars(f)[[3L]])
+  fixed_rhs <- deparse1(.re_nobars(f)[[length(f)]])
   rhs_parts <- c(fixed_rhs, other_bars, new_bar)
+  lhs <- if (length(f) == 3L) deparse1(f[[2L]])
   new_f <- tryCatch(
     stats::as.formula(
-      paste(deparse1(f[[2L]]), "~", paste(rhs_parts, collapse = " + ")),
+      paste(c(lhs, "~", paste(rhs_parts, collapse = " + ")), collapse = " "),
       env = environment(f)
     ),
     error = function(e) NULL
@@ -216,13 +260,37 @@
   # update() does: glmmTMB's update() evaluates it from spicy's frame,
   # where data local to the user's function (lapply, purrr::map) is not
   # visible.
+  env <- environment(f) %||% parent.frame()
   tryCatch(
     suppressWarnings(suppressMessages({
-      cl <- stats::update(fit, formula = new_f, evaluate = FALSE)
-      .merMod_in_data_units(eval(cl, environment(f) %||% parent.frame()))
+      cl <- if (length(f) == 3L) {
+        stats::update(fit, formula = new_f, evaluate = FALSE)
+      } else {
+        # The zero-inflation or the dispersion of a glmmTMB fit.
+        .glmmTMB_call_with_part(fit, part, new_f, env)
+      }
+      .merMod_in_data_units(eval(cl, env))
     })),
     error = function(e) NULL
   )
+}
+
+
+# The call of a glmmTMB fit with the formula `f` in its zero-inflation or its
+# dispersion. A part left with nothing keeps its predictor of 0
+# (.glmmTMB_null_part()).
+.glmmTMB_call_with_part <- function(fit, part, f, env) {
+  cl <- fit$call
+  args <- if (length(.re_findbars(f)) > 0L) {
+    stats::setNames(list(f), paste0(part, "formula"))
+  } else {
+    held <- as.list(cl)[names(cl) %in% c("map", "start")]
+    .glmmTMB_null_part(lapply(held, eval, env), fit, part, f)
+  }
+  for (arg in names(args)) {
+    cl[[arg]] <- args[[arg]]
+  }
+  cl
 }
 
 

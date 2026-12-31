@@ -4144,7 +4144,13 @@ table_regression <- function(
     # Gated on the RAW coefficient column ("b"): a beta-only display has no
     # column a variance component can honestly fill (a vc is never
     # standardized), so the block is omitted rather than rendered empty.
+    # The random effects of the zero-inflation and of the dispersion of a
+    # glmmTMB fit are hidden with these parts.
     re_i <- frames[[i]]$info$random_effects
+    if (!isTRUE(show_components) && !is.null(re_i)) {
+      re_i <- .re_conditional(re_i)
+      frames[[i]]$info$random_effects <- re_i
+    }
     if (
       isTRUE(show_re) &&
         "b" %in% show_columns &&
@@ -4156,7 +4162,11 @@ table_regression <- function(
       # boundary correction, or the exact RLRT): fill the otherwise-NA test
       # columns of the vc rows. Refits happen here, once per random term.
       term_tests <- if (!identical(re_test_val, "none")) {
-        .compute_re_term_tests(models[[i]], re_test_val)
+        .compute_re_term_tests(
+          models[[i]],
+          re_test_val,
+          components = isTRUE(show_components)
+        )
       } else {
         NULL
       }
@@ -6661,11 +6671,18 @@ table_regression <- function(
       "Victoria-Feser instead: `\"r2_robust\"` and `\"adj_r2_robust\"`."
     ))
   }
-  # A glmmTMB fit without a random effect among the mixed models.
+  # A glmmTMB fit without a random effect among the mixed models, or with
+  # random effects in its zero-inflation or its dispersion alone.
   no_random <- if (all(vapply(models, .no_random_effect, NA))) {
+    elsewhere <- vapply(
+      models,
+      function(m) inherits(m, "glmmTMB") && .glmmTMB_has_re(m),
+      logical(1)
+    )
     sprintf(
-      "`\"%s\"` is computed for a model with a random effect, and no model in the table has one.",
-      tk
+      "`\"%s\"` is computed for a model with a random effect%s, and no model in the table has one.",
+      tk,
+      if (any(elsewhere)) " in its conditional part" else ""
     )
   }
   switch(
