@@ -696,6 +696,11 @@
 #     parameter is kept, in the order of these (.glmmTMB_free_coefs()). The
 #     variance follows: that of the fit has a row for each parameter, one
 #     that `map` holds included, as the degrees of freedom of a t family.
+#     The penalized coefficients of a smooth are random effects for glmmTMB:
+#     marginaleffects holds them, although their sum with the others is what
+#     the data estimate, and the standard error of the AME was up to seven
+#     times too large. They come after the others, with their variance
+#     (.glmmTMB_smooth_vcov()).
 #   * insight takes the backticks off a coefficient (`` `my sex`m ``). The
 #     variance no longer matched it by name, and a moved coefficient was
 #     lost or added to the fit beside its own: no AME, or one without its
@@ -706,11 +711,15 @@
   }
   tmb <- inherits(model, "glmmTMB")
   b <- if (tmb) unlist(glmmTMB::fixef(model)) else .ame_own_coefs(model)
-  at <- if (tmb) unname(.glmmTMB_ranks(model))
   c(
-    if (tmb && !identical(at, seq_along(at))) "spicy_glmmTMB_free",
+    if (tmb && .glmmTMB_needs_free(model)) "spicy_glmmTMB_free",
     if (any(grepl("`", names(b), fixed = TRUE))) "spicy_ticked_coefs"
   )
+}
+
+.glmmTMB_needs_free <- function(fit) {
+  at <- unname(.glmmTMB_ranks(fit))
+  !identical(at, seq_along(at)) || length(.glmmTMB_smooth_coefs(fit)) > 0L
 }
 
 # The coefficients as the fit names them, those of the two parts of a
@@ -765,7 +774,8 @@ get_vcov.spicy_ticked_coefs <- function(model, ...) {
 # holds. In a linear mean, only the coefficients of the terms of a variable
 # enter its AME. In another, all those of the model do, and the variances of
 # the random effects in a marginal AME, unless `map` holds the variable at 0
-# and it has no random slope.
+# and it has no random slope. The penalized coefficients of a smooth are
+# estimated whatever `map` holds, and enter the AME of its variables.
 .glmmTMB_held_ame <- function(fit, vars, ame_re) {
   fam <- stats::family(fit)
   marginal <- identical(ame_re, "marginal")
@@ -774,7 +784,11 @@ get_vcov.spicy_ticked_coefs <- function(model, ...) {
   ranks <- .glmmTMB_ranks(fit)
   at <- ranks[seq_len(sum(lengths(b)))]
   random <- if (marginal) ranks[startsWith(names(ranks), "theta_")]
-  if (all(is.na(c(at, random)))) {
+  curves <- lapply(names(b), function(part) {
+    lapply(.glmmTMB_smooth_names(fit, part), .ame_row_vars)
+  })
+  curves <- unlist(curves)
+  if (all(is.na(c(at, random))) && is.null(curves)) {
     return(vars)
   }
   value <- unlist(b)
@@ -788,8 +802,19 @@ get_vcov.spicy_ticked_coefs <- function(model, ...) {
   own <- lapply(names(b), function(part) {
     X <- glmmTMB::getME(fit, c(cond = "X", zi = "Xzi", disp = "Xdisp")[[part]])
     f <- stats::formula(fit, fixed.only = TRUE, component = part)
-    labels <- c("1", attr(stats::terms(f), "term.labels"))
-    term <- labels[attr(X, "assign") + 1L]
+    tt <- stats::terms(f)
+    labels <- attr(tt, "term.labels")
+    assign <- attr(X, "assign")
+    if (is.null(assign)) {
+      # The design with a smooth: its columns come after those of the others.
+      labels <- labels[!startsWith(labels, "s(")]
+      f <- stats::reformulate(c(attr(tt, "intercept"), labels))
+      assign <- attr(
+        stats::model.matrix(f, stats::model.frame(fit)),
+        "assign"
+      )
+    }
+    term <- c("1", labels)[assign + 1L]
     lapply(term[seq_along(b[[part]])], .ame_row_vars)
   })
   own <- unlist(own, recursive = FALSE)
@@ -799,13 +824,20 @@ get_vcov.spicy_ticked_coefs <- function(model, ...) {
     })
     lapply(unlist(bars), function(bar) all.vars(bar[[2L]]))
   }
-  setdiff(intersect(vars, unlist(own[held])), unlist(c(own[enters], slopes)))
+  setdiff(
+    intersect(vars, unlist(own[held])),
+    unlist(c(own[enters], slopes, curves))
+  )
 }
 
 #' @exportS3Method marginaleffects::get_coef
 #' @noRd
 get_coef.spicy_glmmTMB_free <- function(model, ...) {
-  NextMethod()[.glmmTMB_free_coefs(model)]
+  b <- NextMethod()[.glmmTMB_free_coefs(model)]
+  own <- .glmmTMB_smooth_coefs(model)
+  smooth <- unname(model$obj$env$last.par.best[own])
+  smooth <- smooth / .glmmTMB_smooth_unit(model, own)
+  c(b, stats::setNames(smooth, sprintf("smooth_%d", seq_along(own))))
 }
 
 #' @exportS3Method marginaleffects::get_vcov
@@ -817,11 +849,98 @@ get_vcov.spicy_glmmTMB_free <- function(model, vcov = NULL, ...) {
     return(NULL)
   }
   at <- .glmmTMB_free_coefs(model)
+  own <- .glmmTMB_smooth_coefs(model)
+  V <- if (length(own) > 0L) {
+    unit <- .glmmTMB_smooth_unit(model, own)
+    by <- rep(c(1, 1 / unit), c(length(at), length(own)))
+    .glmmTMB_smooth_vcov(model, own) * outer(by, by)
+  } else {
+    .fit_vcov(model)[at, at, drop = FALSE]
+  }
   nm <- names(marginaleffects::get_coef(model))
-  structure(
-    .fit_vcov(model)[at, at, drop = FALSE],
-    dimnames = list(nm, nm)
+  structure(V, dimnames = list(nm, nm))
+}
+
+# predict() takes the random effects held by `map` from the last point TMB
+# evaluated: the coefficients of the smooths are moved there. marginaleffects
+# holds those of the conditional part; those of a smooth of another part are
+# held here.
+#' @exportS3Method marginaleffects::get_predict
+#' @noRd
+get_predict.spicy_glmmTMB_free <- function(model, ..., newparams = NULL) {
+  own <- .glmmTMB_smooth_coefs(model)
+  if (length(own) > 0L && !is.null(newparams)) {
+    env <- model$obj$env
+    kept <- env$last.par
+    on.exit(env$last.par <- kept)
+    at <- length(newparams) - length(own) + seq_along(own)
+    env$last.par[own] <- newparams[at] * .glmmTMB_smooth_unit(model, own)
+    newparams <- newparams[-at]
+  }
+  for (part in c("zi", "disp")) {
+    on <- .glmmTMB_smooth_columns(model, part)
+    if (any(on)) {
+      held <- factor(replace(seq_along(on), on, NA))
+      model$modelInfo$map[[paste0("b", part)]] <- held
+    }
+  }
+  class(model) <- setdiff(class(model), "spicy_glmmTMB_free")
+  marginaleffects::get_predict(model, ..., newparams = newparams)
+}
+
+# The penalized coefficients of the smooths that enter the mean of a glmmTMB
+# fit, which depends on the dispersion in a truncated family alone: their
+# places among all the parameters TMB evaluates, the random effects included.
+.glmmTMB_smooth_coefs <- function(fit) {
+  all <- names(fit$obj$env$last.par.best)
+  truncated <- startsWith(stats::family(fit)$family, "truncated")
+  places <- lapply(c("cond", "zi", if (truncated) "disp"), function(part) {
+    b <- sub("theta", "b", .GLMMTMB_RE_PARS[[part]], fixed = TRUE)
+    which(all == b)[.glmmTMB_smooth_columns(fit, part)]
+  })
+  as.integer(unlist(places))
+}
+
+# The unit of the coefficients of the smooths, at `own`, for marginaleffects:
+# it moves a coefficient near 0 by 1e-10, which the rounding of the predictions
+# hides. In this unit, that is 1e-6 of their mean size.
+.glmmTMB_smooth_unit <- function(fit, own) {
+  1e4 * max(sqrt(mean(fit$obj$env$last.par.best[own]^2)), 1e-10)
+}
+
+# The variance of the free coefficients of a glmmTMB fit and, after them, of
+# the coefficients of its smooths, at `own`. As TMB::sdreport() has it: with V
+# the variance of the estimated parameters, H the Hessian of the likelihood in
+# the random effects and A their derivative in these parameters, that of the
+# random effects is solve(H) + A V A', and A V is their covariance with them.
+.glmmTMB_smooth_vcov <- function(fit, own) {
+  env <- fit$obj$env
+  state <- .glmmTMB_state(env)
+  on.exit(list2env(state, env))
+  all <- env$last.par.best
+  random <- env$random
+  k <- match(own, random)
+  # A fit read from a file has a TMB object to build again.
+  env$f(all)
+  solve <- getExportedValue("Matrix", "solve")
+  one <- outer(seq_along(random), k, "==") + 0
+  U <- as.matrix(solve(env$spHess(all, random = TRUE), one))
+  n <- length(fit$fit$par)
+  tA <- vapply(
+    seq_along(k),
+    function(j) {
+      w <- replace(numeric(length(all)), random, U[, j])
+      -env$f(all, order = 1, type = "ADGrad", rangeweight = w)[-random]
+    },
+    numeric(n)
   )
+  dim(tA) <- c(n, length(k))
+  at <- match(seq_len(n), .glmmTMB_ranks(fit))
+  V <- .fit_vcov(fit)[at, at, drop = FALSE]
+  VA <- V %*% tA
+  S <- rbind(cbind(V, VA), cbind(t(VA), U[k, ] + t(tA) %*% VA))
+  keep <- c(seq_along(.glmmTMB_free_coefs(fit)), n + seq_along(k))
+  S[keep, keep]
 }
 
 # The variance of the fit itself for marginaleffects: TRUE, which has it read
@@ -4977,7 +5096,8 @@ extract_ame_glm <- function(
     if (
       inherits(fit, "glmmTMB") &&
         !identical(ame_re, "marginal") &&
-        length(.glmmTMB_free_coefs(fit)) == 0L
+        length(.glmmTMB_free_coefs(fit)) == 0L &&
+        length(.glmmTMB_smooth_coefs(fit)) == 0L
     ) {
       vc_fit <- FALSE
       vc <- NULL
@@ -5185,11 +5305,12 @@ extract_ame_glm <- function(
       }
     }
     # avg_slopes() takes only TRUE / FALSE / "HC0" as the vcov of a glmmTMB
-    # fit: a matrix goes through its Jacobian instead. Under `map`, insight
-    # does not read the variance (get_vcov.spicy_glmmTMB_free()), and that of
-    # the fit, with its NA, is not one it would alter.
+    # fit: a matrix goes through its Jacobian instead. Under `map` or with a
+    # smooth, insight does not read the variance
+    # (get_vcov.spicy_glmmTMB_free()).
     tmb_vc <- if (inherits(fit, "glmmTMB") && !ame_re %in% "marginal") {
-      vc %||% .altered_by_insight(.fit_vcov(fit))
+      vc %||%
+        if (!.glmmTMB_needs_free(fit)) .altered_by_insight(.fit_vcov(fit))
     }
     ame_table <- tryCatch(
       if (!is.null(tmb_vc)) {

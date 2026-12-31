@@ -2399,12 +2399,7 @@ validate_regression_frame <- function(frame) {
   if (!inherits(fit, "glmmTMB") || !any(.glmmTMB_smooths(fit))) {
     return(NULL)
   }
-  columns <- vapply(
-    fit$modelInfo$reStruc$condReStruc,
-    function(s) as.numeric(s$blockReps * s$blockSize),
-    numeric(1)
-  )
-  own <- rep(.glmmTMB_smooths(fit), columns)
+  own <- .glmmTMB_smooth_columns(fit)
   b <- fit$obj$env$parList(fit$fit$par, fit$fit$parfull)$b
   as.numeric(fit$obj$env$data$Z[, own, drop = FALSE] %*% b[own])
 }

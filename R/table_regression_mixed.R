@@ -372,7 +372,8 @@
 #' `glmer.nb()`, `lmer()`, `lme()`, and `glmmTMB()` without zero-inflation,
 #' hurdle, truncated or ordered family and without a smooth. Any other
 #' `glmmTMB()` fit keeps the conditional AME, as before; that of a fit with
-#' a smooth follows its curve. For each observation the integral has one
+#' a smooth follows its curve, and its standard error carries the uncertainty
+#' of the coefficients of the smooth. For each observation the integral has one
 #' dimension, whatever the random slopes and grouping factors, and is
 #' computed by Gauss-Hermite quadrature. The delta-method standard errors
 #' carry the uncertainty of the variance parameters as well as that of the

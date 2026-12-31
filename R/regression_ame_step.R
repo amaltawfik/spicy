@@ -708,8 +708,9 @@
 #
 # They are the axes of the variance of the fit, whatever that of the table: how
 # far a move goes is for the data to say, and a cluster-robust matrix over a
-# few clusters is singular. That of the table stands for it in a model that has
-# none, the envelope of a marginal AME.
+# few clusters is singular. That of a glmmTMB fit with a smooth is read with the
+# coefficients of its curve (get_vcov.spicy_glmmTMB_free()). That of the table
+# stands for it in a model that has none, the envelope of a marginal AME.
 .ame_axes <- function(tab, model, reduced = FALSE) {
   got <- function(what) marginaleffects::components(tab, what)
   # A table that does not say how it was differentiated stands: that of
@@ -728,7 +729,16 @@
   if (anyNA(V)) {
     return(NULL)
   }
-  own <- tryCatch(suppressWarnings(.fit_vcov(model)), error = function(e) V)
+  own <- tryCatch(
+    suppressWarnings(
+      if (inherits(model, "spicy_glmmTMB_free")) {
+        marginaleffects::get_vcov(model)
+      } else {
+        .fit_vcov(model)
+      }
+    ),
+    error = function(e) V
+  )
   axes <- .ame_axes_of(b[on], .ame_on_coefs(own, b[on]))
   move <- pmax(abs(b[on]) * sqrt(.Machine$double.eps), 1e-10)
   suits <- move >= 1e-10 * axes$own &

@@ -1096,6 +1096,18 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
   if (any(.glmmTMB_smooths(fit, part))) groups[-length(groups)] else groups
 }
 
+# Which random coefficients of a part are those of a smooth.
+.glmmTMB_smooth_columns <- function(fit, part = "cond") {
+  smooth <- .glmmTMB_smooths(fit, part)
+  terms <- fit$modelInfo$reStruc[[paste0(part, "ReStruc")]]
+  size <- vapply(
+    terms,
+    function(s) as.numeric(s$blockReps * s$blockSize),
+    numeric(1)
+  )
+  rep(smooth, size[seq_along(smooth)])
+}
+
 # The parameter of each smooth of a part, the log of its standard deviation:
 # its place among those of the part.
 .glmmTMB_smooth_theta <- function(fit, part = "cond") {

@@ -23,6 +23,9 @@
     zero <- stats::plogis(3 * sin(2 * d$z) - 0.5)
     d$zk <- stats::rpois(n, exp(1.5 + 0.3 * d$x)) * (stats::runif(n) > zero)
     d$s <- stats::rnorm(n, 0.5 * d$x, exp(0.6 * sin(2 * d$z)))
+    # A curve in the count and another in the zero-inflation.
+    d$zw <- stats::rpois(n, exp(1 + 0.3 * d$x + cos(5 * d$w))) *
+      (stats::runif(n) > zero)
   })
   d
 }
@@ -471,6 +474,78 @@ test_that("the AME of a fit with a smooth follows its curve", {
     "no model has random effects",
     class = "spicy_ignored_arg"
   )
+})
+
+# The standard error of the average slope of `v`, from the variance glmmTMB
+# gives to its predictions on both sides of each value.
+.sm_slope_se <- function(fit, d, v, step = 1e-3) {
+  moved <- function(by) {
+    d[[v]] <- d[[v]] + by
+    d
+  }
+  p <- stats::predict(
+    fit,
+    newdata = rbind(moved(-step / 2), moved(step / 2)),
+    type = "response",
+    se.fit = TRUE,
+    cov.fit = TRUE
+  )
+  w <- rep(c(-1, 1), each = nrow(d)) / nrow(d) / step
+  sqrt(drop(w %*% p$cov.fit %*% w))
+}
+
+test_that("the standard error of the AME counts the whole curve", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  d <- .sm_data()
+  check <- function(fit, vars) {
+    before <- .glmmTMB_state(fit$obj$env)
+    rows <- as.data.frame(
+      table_regression(fit, show_columns = c("b", "ame"), output = "long")
+    )
+    expect_identical(.glmmTMB_state(fit$obj$env), before)
+    rows <- rows[rows$estimate_type == "ame", ]
+    own <- rows$std.error[match(vars, rows$term)]
+    want <- vapply(vars, function(v) .sm_slope_se(fit, d, v), numeric(1))
+    # Up to 2e-4 apart: marginaleffects differentiates by finite differences.
+    expect_equal(own, unname(want), tolerance = 7e-3)
+  }
+  # The effects of the groups, held fixed, do not enter a linear AME.
+  check(glmmTMB::glmmTMB(y ~ x + s(z) + (1 | g), d), c("x", "z"))
+  check(
+    glmmTMB::glmmTMB(k ~ x + s(z), d, family = stats::poisson()),
+    c("x", "z")
+  )
+  # A curve in each part.
+  check(
+    glmmTMB::glmmTMB(
+      zw ~ x + s(w),
+      d,
+      family = stats::poisson(),
+      ziformula = ~ s(z)
+    ),
+    c("x", "w", "z")
+  )
+  # `map` holds the fixed coefficients: those of the curve are estimated, and
+  # the slope of x in a linear model is a constant.
+  held <- function(formula, start, ...) {
+    glmmTMB::glmmTMB(
+      formula,
+      d,
+      ...,
+      map = list(beta = factor(rep(NA, length(start)))),
+      start = list(beta = start)
+    )
+  }
+  check(held(k ~ s(z), c(0.8, 0), family = stats::poisson()), "z")
+  fit <- held(y ~ x + s(z), c(0.5, 0.5, 0))
+  check(fit, "z")
+  rows <- as.data.frame(
+    table_regression(fit, show_columns = c("b", "ame"), output = "long")
+  )
+  rows <- rows[rows$estimate_type == "ame" & rows$term == "x", ]
+  expect_equal(rows$estimate, 0.5, tolerance = 1e-6)
+  expect_identical(rows$std.error, NA_real_)
 })
 
 test_that("a smooth has no cluster-robust variance", {
