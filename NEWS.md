@@ -2003,6 +2003,20 @@ output may still change.
   table stopped when the AME were asked for, and in every case when
   that column was not the first.
 
+* A level of a factor that no observation of a `multinom()` model holds,
+  and an empty cell of an interaction, have a dash, and the note says
+  that the model is rank-deficient. The table showed a coefficient, a
+  standard error, and an AME of 0. The test and the changes of AIC and
+  BIC between nested `multinom()` models leave out the rows of zero
+  weight.
+
+* The AME of a `polr()` or `clm()` model whose formula renames the
+  categories of its outcome, as
+  `factor(k, labels = c("lo", "mid", "H"))` does, are computed. A
+  `polr()` model lost the column of the renamed category without a
+  message. It had no AME when every category was renamed, and a `clm()`
+  model had none in either case.
+
 * With `y ~ . - w`, the AME of a `clm()`, `betareg()`, or `zeroinfl()`
   model are those of its predictors. They came for `w` alone, at 0. An
   `lmer()` or `glmer()` model with a `.` keeps its factor headers,
