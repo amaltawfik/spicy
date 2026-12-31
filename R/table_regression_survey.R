@@ -59,7 +59,11 @@
 #' `survival::coxph()` ([table_regression_survival]). On a design without
 #' replicate weights, the current `survey` fits the loglog link when
 #' `svyolr()` is asked for `method = "cloglog"`: a warning says so, the table
-#' reports the model that was fitted, and `exponentiate = TRUE` is refused.
+#' reports the model that was fitted, and `exponentiate = TRUE` is refused. On
+#' replicate weights, it estimates the replicates under the logit link whatever
+#' the model, and takes a column `w` of the data for their weights: in these
+#' two cases, the table estimates them again from the model that was fitted, one
+#' refit per replicate.
 #'
 #' **AME.** The Horvitz-Thompson estimator: the mean unit-level effect
 #' weighted by the sampling weights of the analytic sample, with its

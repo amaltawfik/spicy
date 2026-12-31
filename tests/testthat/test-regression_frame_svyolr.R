@@ -389,6 +389,70 @@ test_that("a cloglog svyolr is shown as the log-log model survey fits", {
   expect_lt(abs(gap / se[["meals"]]), 1e-3)
 })
 
+# A replicate design of ten jackknife blocks.
+.olr_jackknife <- function(d) {
+  d$block <- rep(1:10, length.out = nrow(d))
+  survey::as.svrepdesign(survey::svydesign(~block, weights = ~pw, data = d))
+}
+
+test_that("on replicate weights, the variance is that of the model of the fit", {
+  skip_on_cran()
+  skip_if_not_installed("broom")
+  d <- .olr_data()
+  d$meals <- d$meals / 25
+  d$meals[1:3] <- NA
+  d$off <- d$ell / 50
+  f <- grade ~ meals + stype + offset(off)
+  design <- .olr_jackknife(d)
+  # survey (4.5) estimates the replicates under the logit link.
+  fit <- survey::svyolr(f, design, method = "probit")
+  at <- stats::coef(fit)
+  over <- apply(stats::weights(design, "analysis"), 2L, function(w) {
+    environment(f) <- environment()
+    m <- MASS::polr(f, d, weights = w, start = at, method = "probit")
+    c(m$coefficients, m$zeta)
+  })
+  V <- survey::svrVar(
+    t(over),
+    design$scale,
+    design$rscales,
+    mse = design$mse,
+    coef = at
+  )
+  td <- as.data.frame(broom::tidy(table_regression(fit)))
+  se <- td$std.error[match(names(at), td$term)]
+  expect_false(anyNA(se))
+  expect_equal(se, unname(sqrt(diag(as.matrix(V)))), tolerance = 1e-6)
+})
+
+test_that("a column `w` does not take the place of the replicate weights", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("broom")
+  d <- .olr_data()
+  d$meals <- d$meals / 25
+  rows <- function(d) {
+    fit <- survey::svyolr(grade ~ meals + stype, .olr_jackknife(d))
+    tab <- table_regression(
+      fit,
+      show_columns = c("b", "se", "ci", "ame", "ame_se", "ame_ci")
+    )
+    td <- as.data.frame(broom::tidy(tab))
+    td[c("estimate", "std.error", "statistic", "conf.low", "conf.high")]
+  }
+  # Without it, survey estimates the replicates of the logit model of the fit,
+  # and the table does not estimate them again.
+  want <- with_mocked_bindings(
+    rows(d),
+    withReplicates = function(...) stop("A refit."),
+    .package = "survey"
+  )
+  expect_gt(min(want$std.error, na.rm = TRUE), 1e-3)
+  # With it, survey (4.5) gives standard errors of 0.
+  d$w <- d$pw
+  expect_equal(rows(d), want, tolerance = 1e-6)
+})
+
 test_that("the capabilities say what the class can and cannot do", {
   fr <- as_regression_frame(.olr_fit())
   sup <- fr$info$supports

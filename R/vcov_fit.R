@@ -203,21 +203,11 @@
 # variance is that of the estimates over the replicates.
 .svyolr_vcov <- function(fit) {
   V <- stats::vcov(fit)
-  design <- fit$survey.design
-  if (inherits(design, "svyrep.design")) {
+  if (inherits(fit$survey.design, "svyrep.design")) {
     return(V)
   }
   H <- .on_model_frame(fit, {
-    w <- .design_weights(design)
-    w <- unname(w[w != 0])
-    # The coding of a factor is in fit$contrasts: model.frame() drops the
-    # one set on the factor itself, and says so.
-    mf <- .without_contrasts_dropped(stats::model.frame(
-      fit$terms,
-      .design_ame_data(fit),
-      xlev = fit$xlevels
-    ))
-    at <- .cumulative_design(fit, mf, w)
+    at <- .svyolr_design(fit)
     # survey puts the outer cut-points at -100 and 100.
     .cumulative_information(
       fit,
@@ -225,11 +215,57 @@
       .svyolr_fitted_link(fit),
       outer = 100,
       bound = Inf,
-      fit$deviance * mean(w)
+      fit$deviance * mean(at$w[at$w != 0])
     )
   })
   A <- .inverse_information(H) %*% fit$Hessian
   A %*% V %*% t(A)
+}
+
+# On replicate weights, survey (4.5) estimates the replicates of every fit by
+# MASS::polr() with a logit link, and takes a column `w` of the data for their
+# weights. The variance is then that of another model: it is taken here over the
+# same replicates of the model of the fit, once, where the fit enters a table
+# (.fit_as_omit()).
+.svyolr_own_replicates <- function(fit) {
+  design <- if (inherits(fit, "svyolr")) fit$survey.design
+  if (
+    !inherits(design, "svyrep.design") ||
+      (identical(fit$method, "logistic") && !"w" %in% names(design$variables))
+  ) {
+    return(fit)
+  }
+  at <- .on_model_frame(fit, .svyolr_design(fit))
+  start <- c(fit$coefficients, fit$zeta)
+  estimates <- function(w, data) {
+    replicate <- MASS::polr(
+      at$y ~ at$X + offset(at$offset),
+      weights = w[at$rows],
+      start = start,
+      model = FALSE,
+      method = fit$method
+    )
+    c(replicate$coefficients, replicate$zeta)
+  }
+  V <- .on_model_frame(fit, survey::withReplicates(design, estimates))
+  fit$var[] <- stats::vcov(V)[]
+  fit
+}
+
+# What a svyolr read (.cumulative_design()), and the `rows` of its design it
+# used: those without a missing value.
+.svyolr_design <- function(fit) {
+  design <- fit$survey.design
+  data <- .design_ame_data(fit)
+  rows <- match(rownames(data), rownames(design$variables))
+  # The coding of a factor is in fit$contrasts: model.frame() drops the one set
+  # on the factor itself, and says so.
+  mf <- .without_contrasts_dropped(
+    stats::model.frame(fit$terms, data, xlev = fit$xlevels)
+  )
+  at <- .cumulative_design(fit, mf, unname(.design_weights(design))[rows])
+  at$offset <- rep_len(at$offset, length(rows))
+  c(at, list(rows = rows))
 }
 
 # What the fit read in its model frame `mf`: the design without its intercept

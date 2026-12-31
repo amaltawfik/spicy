@@ -114,7 +114,11 @@ model without a design: \code{svyglm} as \code{glm}, \code{svyolr} as \code{MASS
 \code{survival::coxph()} (\link{table_regression_survival}). On a design without
 replicate weights, the current \code{survey} fits the loglog link when
 \code{svyolr()} is asked for \code{method = "cloglog"}: a warning says so, the table
-reports the model that was fitted, and \code{exponentiate = TRUE} is refused.
+reports the model that was fitted, and \code{exponentiate = TRUE} is refused. On
+replicate weights, it estimates the replicates under the logit link whatever
+the model, and takes a column \code{w} of the data for their weights: in these
+two cases, the table estimates them again from the model that was fitted, one
+refit per replicate.
 
 \strong{AME.} The Horvitz-Thompson estimator: the mean unit-level effect
 weighted by the sampling weights of the analytic sample, with its

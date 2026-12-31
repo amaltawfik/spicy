@@ -418,9 +418,11 @@ validate_models_input <- function(
 # the user's object, and a fit without "exclude" is returned as it is.
 # A fit of lme4 is put in the units of the data (.merMod_in_data_units()), and
 # one by glmmTMB() or glmer() gets the second derivatives of its criterion
-# that do not depend on the units (.fit_with_hessian()).
+# that do not depend on the units (.fit_with_hessian()). A svyolr on replicate
+# weights gets the variance of its own model (.svyolr_own_replicates()).
 .fit_as_omit <- function(fit) {
   fit <- .fit_with_hessian(.merMod_in_data_units(fit))
+  fit <- .svyolr_own_replicates(fit)
   to_omit <- function(na) {
     class(na)[class(na) == "exclude"] <- "omit"
     na
