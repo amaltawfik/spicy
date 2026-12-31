@@ -563,6 +563,17 @@ test_that("a class that evaluates its terms again gives no AME", {
     fit <- fixest::feols(y ~ z + bin(w, "bin::2"), d, notes = FALSE)
     expect_warning(rows <- rt_ame(fit), said, class = "spicy_fallback")
     expect_equal(nrow(rows), 0L)
+    d$id <- rep(1:16, each = 10)
+    # Nor the mean that an endogenous regressor takes away: the AME of `age`
+    # was half its coefficient, and that of `z` a tenth of its own.
+    for (f in c(
+      y ~ z | I(age - mean(age)) ~ w,
+      y ~ z | id | I(age - mean(age)) ~ w
+    )) {
+      fit <- fixest::feols(f, d, notes = FALSE)
+      expect_warning(rows <- rt_ame(fit), said, class = "spicy_fallback")
+      expect_equal(nrow(rows), 0L)
+    }
   }
   skip_if_not_installed("rms")
   fit <- rms::ols(y ~ I(age - mean(age)) + sex, d, x = TRUE, y = TRUE)

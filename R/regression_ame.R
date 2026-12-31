@@ -137,7 +137,31 @@
   .vglm_ame_variables(fit) %||%
     .dot_ame_vars(fit) %||%
     .survreg_ame_variables(fit) %||%
-    .clm_nominal_ame_vars(fit)
+    .clm_nominal_ame_vars(fit) %||%
+    .fixest_ame_vars(fit)
+}
+
+# The predictors of a fixest fit, NULL for any other. insight lists a
+# regressor that an instrument reads too, `z` in `y ~ z | x ~ v + v:z`, with
+# the instruments alone. The cohorts and the periods of `sunab()` have no AME.
+.fixest_ame_vars <- function(fit) {
+  if (!inherits(fit, "fixest")) {
+    return(NULL)
+  }
+  found <- insight::find_predictors(fit, component = "all", verbose = FALSE)
+  fo <- .ame_formulas(fit)
+  fo <- fo[names(fo) != "cluster"]
+  regressors <- .formula_vars(fit, fo)$rest
+  calls <- unlist(lapply(fo, function(f) .terms_variables(stats::terms(f))))
+  sunab <- vapply(calls, .call_is, NA, name = "sunab")
+  read <- function(calls) unlist(lapply(calls, all.vars))
+  setdiff(
+    union(
+      .ame_predictors(fit),
+      setdiff(intersect(regressors, found$instruments), found$cluster)
+    ),
+    setdiff(read(calls[sunab]), read(calls[!sunab]))
+  )
 }
 
 # Why a model without a predictor has no AME: `y ~ 1`, whatever stands in its
@@ -2736,9 +2760,20 @@ extract_ame_glm <- function(
   if (inherits(fit, "geeglm")) {
     fo$random <- NULL
   }
-  # terms() takes the combined fixed effects of fixest, `~ id^year`, for a
-  # power: their variables stand for them.
-  if (inherits(fit, "fixest") && "^" %in% all.names(fo$cluster)) {
+  # A prediction of fixest reads the regressors, the endogenous ones of a
+  # second stage with them, and the fixed effects. insight leaves the
+  # endogenous ones out, and takes the instruments for the fixed effects of a
+  # fit without any.
+  if (inherits(fit, "fixest")) {
+    fo <- list(
+      conditional = stats::formula(fit, type = "linear"),
+      endogenous = if (.fixest_is_iv_second_stage(fit)) fit$iv_endo_fml,
+      cluster = if (.fixest_has_fe(fit)) fit$fml_all$fixef
+    )
+  }
+  # terms() takes combined fixed effects, `~ id^year`, for a power: their
+  # variables stand for them.
+  if ("^" %in% all.names(fo$cluster)) {
     fo$cluster <- stats::reformulate(.reg_tick_names(all.vars(fo$cluster)))
   }
   Filter(function(x) inherits(x, "formula"), unlist(fo))
@@ -3116,8 +3151,8 @@ extract_ame_glm <- function(
 
 # The AME rows without those that measure nothing: a variable whose values
 # order the levels of a factor (`reorder(g, age)`), which moves no
-# prediction, or define the cohorts of `sunab()`. Neither has a term or a
-# coefficient of its name, as an aliased variable has.
+# prediction. It has no term and no coefficient of its name, as an aliased
+# variable has.
 .ame_drop_unmoved <- function(rows, fit) {
   unmoved <- .ame_number_rows(rows) &
     rows$estimate %in% 0 &
@@ -3131,18 +3166,6 @@ extract_ame_glm <- function(
           .spicy_fixed_coef_names(fit)
         )
       )
-  if (inherits(fit, "fixest")) {
-    calls <- lapply(.ame_formulas(fit), function(f) {
-      as.list(attr(stats::terms(f), "variables"))[-1L]
-    })
-    cohort <- vapply(unlist(calls), .call_is, NA, name = "sunab")
-    unmoved <- unmoved |
-      rows$term %in%
-        setdiff(
-          unlist(lapply(unlist(calls)[cohort], all.vars)),
-          unlist(lapply(unlist(calls)[!cohort], all.vars))
-        )
-  }
   if (any(unmoved)) .ame_rows_at(rows, !unmoved) else rows
 }
 

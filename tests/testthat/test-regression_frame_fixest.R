@@ -2494,6 +2494,39 @@ test_that("a variable whose slopes the fixed effects absorb has no AME", {
   expect_match(said, "No AME for `z` (sloped): the model", fixed = TRUE)
 })
 
+# The AME of a linear fit are its coefficients, each on the row of its own.
+fd_linear_ame <- function(fit, label) {
+  got <- fd_table(fit, c("b", "ame"))
+  expect_length(got$said, 0L)
+  b <- got$long[got$long$estimate_type == "B", ]
+  b <- b[!(b$is_reference %in% TRUE) & b$term != "(Intercept)", ]
+  expect_equal(
+    got$ame[b$term],
+    stats::setNames(b$estimate, b$term),
+    tolerance = 1e-6,
+    label = label
+  )
+}
+
+test_that("a linear fixest fit has the AME of all its regressors", {
+  skip_on_cran()
+  skip_if_not_installed("fixest")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  d <- transform(fd_local(), v = z + w)
+  fd_put(d)
+  fits <- list(
+    # An instrument reads `z`, which insight lists with the instruments alone:
+    # its AME was missing without a word.
+    fixest::feols(y ~ z | x ~ v + v:z, d),
+    # No prediction evaluates an instrument.
+    fixest::feols(y ~ z | x ~ rank(v), d),
+    fixest::feols(y ~ z | id | x ~ rank(v), d)
+  )
+  for (k in seq_along(fits)) {
+    fd_linear_ame(fits[[k]], sprintf("the AME of fit %d", k))
+  }
+})
+
 test_that("a fixest fit has its AME beside combined fixed effects", {
   skip_on_cran()
   skip_if_not_installed("fixest")
