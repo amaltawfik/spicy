@@ -112,14 +112,17 @@ test_that(".robust_vcov_support grants glm.nb (negbin) the full estimator set", 
   )
 })
 
-test_that(".robust_vcov_support grants mgcv::bam cluster-robust CR1 only", {
+test_that(".robust_vcov_support grants mgcv::bam cluster-robust CR0 and CR1", {
   skip_if_not_installed("mgcv")
   set.seed(3)
   db <- data.frame(x = rnorm(100))
   db$y <- 1 + 2 * db$x + rnorm(100)
   bam_fit <- mgcv::bam(y ~ x, data = db)
   expect_identical(class(bam_fit)[1L], "bam")
-  expect_identical(spicy:::.robust_vcov_support(bam_fit), c("classical", "CR1"))
+  expect_identical(
+    spicy:::.robust_vcov_support(bam_fit),
+    c("classical", "CR0", "CR1")
+  )
 })
 
 test_that(".robust_vcov_support grants rms lrm / cph / Glm CR0 only", {

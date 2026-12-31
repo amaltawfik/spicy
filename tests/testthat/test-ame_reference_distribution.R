@@ -263,6 +263,7 @@ test_that("an AME whose coefficients are tested on z stays on z in a mixed frame
   # No class mixes z and t rows today: the helper is held to its rule.
   fit <- lm(mpg ~ wt + hp, data = mtcars)
   rows <- data.frame(
+    term = c("wt", "hp"),
     parent_var = c("wt", "hp"),
     is_ref = FALSE,
     estimate = c(-3.9, -0.03),
