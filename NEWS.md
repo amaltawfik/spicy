@@ -91,9 +91,13 @@ effects.
   residual degrees of freedom, as its p-values did, not z.
 
 * The same model fitted with `lmer()` or `glmmTMB()` shows the same
-  standard errors and intervals in its random-effect rows. An `lme()`
-  fit shows those of the approximate covariance nlme computes, which
-  can differ.
+  standard errors and intervals in its random-effect rows. Those of an
+  `lme()` fit no longer rest on an imprecise matrix: nlme computes it by
+  finite differences, which fail for a correlation near 0 or a standard
+  deviation near 1 in large data. On 10,000 rows, the standard error of
+  a correlation read 0.028 for 0.144. The table fits the model again
+  when the matrix is imprecise or not positive definite, and warns when
+  it cannot.
 
 * The random-effect standard errors of `glmer()` were wrong and are
   corrected, the interval of a correlation stays within -1 and 1 for
