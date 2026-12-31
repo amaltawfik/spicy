@@ -340,8 +340,10 @@
   }
   .map_terms(fit, read)
   if (is.null(env)) {
-    # A fit without terms (fixest, brms): its formulas.
-    for (f in .ame_formulas(fit)) {
+    # A fit without terms (fixest, brms): its formulas, but that of the fixed
+    # effects, which no AME reads (.fixest_for_ame()).
+    fo <- .ame_formulas(fit)
+    for (f in fo[names(fo) != "cluster"]) {
       read(tryCatch(stats::terms(f), error = function(e) NULL))
     }
   }

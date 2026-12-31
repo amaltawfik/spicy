@@ -141,9 +141,11 @@
     .fixest_ame_vars(fit)
 }
 
-# The predictors of a fixest fit, NULL for any other. insight lists a
-# regressor that an instrument reads too, `z` in `y ~ z | x ~ v + v:z`, with
-# the instruments alone. The cohorts and the periods of `sunab()` have no AME.
+# The predictors of a fixest fit, NULL for any other. insight leaves out the
+# variables of the fixed effects, which the fit marginaleffects reads has no
+# more (.fixest_for_ame()), and lists a regressor that an instrument reads
+# too, `z` in `y ~ z | x ~ v + v:z`, with the instruments alone. The cohorts
+# and the periods of `sunab()` have no AME.
 .fixest_ame_vars <- function(fit) {
   if (!inherits(fit, "fixest")) {
     return(NULL)
@@ -172,6 +174,15 @@
     .ame_named_predictors(fit) %||% .ame_predictors(fit),
     error = function(e) NA_character_
   )
+  if (inherits(fit, "fixest") && length(labels) > 0L && length(vars) == 0L) {
+    return(structure(
+      sprintf(
+        "the model has no predictor outside its fixed effects%s.",
+        if (isTRUE(fit[["is_sunab"]])) " and `sunab()`" else ""
+      ),
+      hint = character(0)
+    ))
+  }
   if (
     any(!.is_survival_special(labels)) ||
       length(setdiff(vars, .offset_only_vars(fit))) > 0L
@@ -3917,17 +3928,18 @@ extract_ame_glm <- function(
   "the predictions on the data of the fit no longer match its fitted values."
 
 # Are the predictions `p1` those of the fit, `p0`, row by row?
-.ame_same_values <- function(p1, p0, tol = 1e-7) {
+.ame_same_values <- function(p1, p0) {
   gap <- max(abs(p1 - p0), na.rm = TRUE)
-  isTRUE(gap <= tol * (1 + max(abs(p0), na.rm = TRUE)))
+  isTRUE(gap <= 1e-7 * (1 + max(abs(p0), na.rm = TRUE)))
 }
 
 # .ame_data_check() for a fixest fit: other rows, other values
 # (.fixest_data_changed()), or predictions on the data that are not those of
-# the model. predict() codes the factors of its data without the contrasts
-# set on them (fixest 0.14.2), those of .fixest_predictions() take them. They
-# stand for the fitted values a `lean = TRUE` fit does not keep, and for those
-# of a second stage, which take the fitted endogenous regressors.
+# the model, the fixed effects left out of both (.fixest_for_ame()). predict()
+# codes the factors of its data without the contrasts set on them (fixest
+# 0.14.2), those of .fixest_predictions() take them. They stand for the fitted
+# values a `lean = TRUE` fit does not keep, and for those of a second stage,
+# which take the fitted endogenous regressors.
 .ame_fixest_check <- function(model, data) {
   if (nrow(data) != model$nobs) {
     return(.ame_rows_changed(nrow(data), model$nobs))
@@ -3947,20 +3959,15 @@ extract_ame_glm <- function(
   } else {
     .ame_data_predict(model)
   }
-  p1 <- .ame_data_predict(model, data)
-  coded <- names(.fixest_term_contrasts(model, data))
-  # Several sets of fixed effects, or varying slopes, are solved by iteration,
-  # in the fit and again in predict(), down to 1e-6 between two rounds. The
-  # effect of a factor whose coding predict() leaves out can be as small
-  # beside the mean of the response.
-  tol <- if (.fixest_has_fe(model) && length(coded) == 0L) 1e-4 else 1e-7
+  p1 <- .ame_data_predict(.fixest_for_ame(model), data)
   if (
     is.null(p0) ||
       !identical(dim(p1), dim(p0)) ||
-      .ame_same_values(p1, p0, tol)
+      .ame_same_values(p1, p0 - (model$sumFE %||% 0))
   ) {
     return(NULL)
   }
+  coded <- names(.fixest_term_contrasts(model, data))
   if (length(coded) == 0L) {
     return(.AME_NO_MATCH)
   }
@@ -4255,15 +4262,32 @@ extract_ame_glm <- function(
 }
 
 # A fixest fit as marginaleffects predicts with it, on stacked copies of the
-# rows. Their panel is not laid out: predict() does it when any formula of the
-# fit reads another period, that of the response or of the instruments too,
-# and stops on two rows of one period. A fit whose regressors read one has no
-# AME (.freeze_terms()).
+# rows. The fixed effects are left out: they add up with the regressors in a
+# feols() fit, the only one with some that has an AME (.fixest_ame_ok()), so
+# that no AME depends on them, and `cut(z, 4)` or `ave(z, id)` would be another
+# value on these copies. Nor is their panel laid out. predict() does it when
+# any formula of the fit reads another period, that of the response or of the
+# instruments too, and stops on two rows of one period. A fit whose regressors
+# read one has no AME (.freeze_terms()).
 .fixest_for_ame <- function(fit) {
+  fit$fixef_vars <- NULL
   fit$panel.info <- NULL
   fit$panel.time.step <- "consecutive"
   fit$panel.duplicate.method <- "first"
   fit
+}
+
+# `V`, a variance of a fixest fit, on the names of coef(). Those shown for
+# sunab() are averages of the coefficients `V` is for, and no AME reads them.
+.fixest_ame_vcov <- function(V, fit) {
+  if (is.null(V) || !isTRUE(fit[["is_sunab"]])) {
+    return(V)
+  }
+  b <- names(stats::coef(fit))
+  own <- intersect(b, rownames(V))
+  out <- matrix(0, length(b), length(b), dimnames = list(b, b))
+  out[own, own] <- V[own, own]
+  out
 }
 
 # The rows a logistf, flic or flac fit used, read off its model frame by
@@ -5112,14 +5136,20 @@ extract_ame_glm <- function(
     newdata <- if (inherits(fit, "fixest")) .fixest_ame_newdata(fit)
     # A design fit: its glm twin or itself, the design's own data, its
     # variance aligned by name (.design_ame_inputs()). `vc_fit` stands
-    # for the fit's own variance (`TRUE`) wherever it is not `vc`.
-    vc_fit <- if (inherits(fit, c("spicy_vglm", .OWN_VCOV_CLASSES))) {
+    # for the fit's own variance (`TRUE`) wherever it is not `vc`. That of a
+    # fixest fit may read the fixed effects its predictions go without.
+    own_vcov <- c("spicy_vglm", "fixest", .OWN_VCOV_CLASSES)
+    vc_fit <- if (inherits(fit, own_vcov)) {
       .fit_vcov(fit)
     } else {
       TRUE
     }
     if (inherits(fit, .WHOLE_CLASSES)) {
       vc_fit <- .whole_vcov(vc_fit, fit)
+    }
+    if (inherits(fit, "fixest")) {
+      vc <- .fixest_ame_vcov(vc, fit)
+      vc_fit <- .fixest_ame_vcov(vc_fit, fit)
     }
     # `map` can hold every coefficient: there is no variance to carry over.
     if (

@@ -360,7 +360,11 @@ test_that("feols AME matches marginaleffects::avg_slopes", {
   idx <- match(a$term, orc$term)
   expect_false(anyNA(idx))
   expect_equal(a$estimate, orc$estimate[idx], tolerance = 1e-8)
-  expect_equal(a$std_error, orc$std.error[idx], tolerance = 1e-8)
+  # The SE is that of B, up to a numerical derivative: the engine takes it
+  # with the fixed effects in the predictions, spicy without them.
+  se <- unname(sqrt(diag(stats::vcov(fit)))[a$term])
+  expect_equal(a$std_error, se, tolerance = 4e-4)
+  expect_equal(a$std_error, orc$std.error[idx], tolerance = 4e-4)
 })
 
 test_that("a fixest GLM with fixed effects has no AME, and the refusal says why", {
@@ -545,17 +549,19 @@ test_that("a fixest AME is tested on the distribution of its B rows", {
   # same interval and p (up to the numerical derivative of the AME).
   expect_identical(a$test_type, b$test_type)
   expect_identical(a$df, b$df)
-  for (col in c("estimate", "std_error", "ci_lower", "ci_upper", "p_value")) {
-    expect_equal(a[[col]], b[[col]], tolerance = 1e-4, info = col)
-  }
+  expect_equal(a$estimate, b$estimate, tolerance = 1e-8)
   orc <- as.data.frame(suppressWarnings(marginaleffects::avg_slopes(
     fit,
     df = fixest::degrees_freedom(fit, "t")
   )))
   orc <- orc[match(a$term, orc$term), ]
-  expect_equal(a$ci_lower, orc$conf.low, tolerance = 1e-8)
-  expect_equal(a$ci_upper, orc$conf.high, tolerance = 1e-8)
-  expect_equal(a$p_value, orc$p.value, tolerance = 1e-8)
+  expect_equal(a$std_error, b$std_error, tolerance = 4e-4)
+  expect_equal(a$ci_lower, b$ci_lower, tolerance = 1e-3)
+  expect_equal(a$ci_upper, b$ci_upper, tolerance = 1e-3)
+  expect_equal(a$ci_lower, orc$conf.low, tolerance = 1e-3)
+  expect_equal(a$ci_upper, orc$conf.high, tolerance = 1e-3)
+  expect_lt(max(abs(a$p_value - b$p_value)), 5e-5)
+  expect_lt(max(abs(a$p_value - orc$p.value)), 5e-5)
   # Where fixest reports z, the AME stays on z.
   fp <- fixest::fepois(Ozone ~ Solar.R + Wind, data = d)
   co <- as_regression_frame(fp, show_columns = c("b", "ame"))$coefs
@@ -2536,6 +2542,53 @@ test_that("a linear fixest fit has the AME of all its regressors", {
   )
   for (k in seq_along(fits)) {
     fd_linear_ame(fits[[k]], sprintf("the AME of fit %d", k))
+  }
+})
+
+test_that("the AME go without the fixed effects of a feols() fit", {
+  skip_on_cran()
+  skip_if_not_installed("fixest")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  d <- transform(fd_local(), t = rep(1:10, 20))
+  # Computed on all the rows, those the model drops too: `x` is missing on one,
+  # and the quartiles leave the lowest `w` out. predict() did so on the copies
+  # of the rows, or stopped.
+  classes <- list(
+    "cut(w, 3)" = cut(d$w, 3),
+    "cut(w^2, 3)" = cut(d$w^2, 3),
+    "cut(w, quantile(w, 0:4 / 4))" = cut(d$w, stats::quantile(d$w, 0:4 / 4)),
+    "ave(w, id)" = stats::ave(d$w, d$id),
+    "l(id)" = ifelse(d$t > 1, d$id, NA)
+  )
+  ame <- function(by) {
+    f <- stats::as.formula(paste("y ~ x * z |", by))
+    fit <- fixest::feols(f, d, panel.id = ~ id + t)
+    got <- fd_table(fit, c("b", "ame", "ame_se"))
+    expect_length(got$said, 0L)
+    got$long[got$long$estimate_type == "ame", ]
+  }
+  for (effect in names(classes)) {
+    d$class <- classes[[effect]]
+    fd_put(d)
+    for (slope in c("", "[w]")) {
+      got <- ame(paste0(effect, slope))
+      want <- ame(paste0("class", slope))
+      expect_setequal(got$term, c("x", "z"))
+      expect_equal(got$estimate, want$estimate, tolerance = 1e-6)
+      expect_equal(got$std.error, want$std.error, tolerance = 1e-4)
+    }
+  }
+  # The variables of the fixed effects have none, as beside `x`: theirs were
+  # differences of fixed effects, without the uncertainty of these.
+  for (f in c(y ~ i(g, t) | g + t, y ~ g:t | g + t)) {
+    got <- fd_table(fixest::feols(f, d), c("b", "ame"))
+    expect_length(got$ame, 0L)
+    expect_length(got$said, 1L)
+    expect_match(
+      got$said,
+      "the model has no predictor outside its fixed effects.",
+      fixed = TRUE
+    )
   }
 })
 

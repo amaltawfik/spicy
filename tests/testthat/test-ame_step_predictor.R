@@ -291,6 +291,22 @@ test_that("a variable that moves no prediction has no AME row", {
   for (type in c("slope", "unit")) {
     expect_equal(unique(ame(fit, ame_type = type)$term), c("x1", "gv"))
   }
+  # coef() has one coefficient per period, vcov() one per cohort and period.
+  for (fit in list(fit, summary(fit, vcov = "hetero"))) {
+    expect_no_warning(got <- ame(fit))
+    own <- fixest::se(fit)[c("x1", "gv")]
+    expect_equal(got$std.error, unname(own), tolerance = 1e-4)
+  }
+  fit <- fixest::feols(
+    y ~ sunab(year_treated, year) | id + year,
+    b,
+    notes = FALSE
+  )
+  expect_warning(
+    table_regression(fit, show_columns = c("b", "ame")),
+    "no predictor outside its fixed effects and `sunab()`",
+    fixed = TRUE
+  )
 })
 
 test_that("the AME of factor(k, labels = ) are on the rows of its labels", {

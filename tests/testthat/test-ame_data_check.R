@@ -1305,8 +1305,8 @@ test_that("a fixest fit whose fixed effects are iterated keeps its AME", {
   d$iv <- d$x + withr::with_seed(1, stats::rnorm(240))
   d$s <- as.numeric(d$visit) + d$iv
   # Three sets of fixed effects, two with a varying slope: fixest solves them
-  # by iteration, and its predictions on the data of the fit are its fitted
-  # values to the precision of that iteration only.
+  # by iteration, in the fit and again in predict(), to the precision of that
+  # iteration only. The predictions are compared without them.
   fit <- fixest::feols(y ~ x * z | visit[iv] + id[s] + t, d, notes = FALSE)
   expect_null(.ame_data_check(fit, d))
   expect_false(.fixest_data_changed(fit))

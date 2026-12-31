@@ -575,11 +575,13 @@ test_that("a class that evaluates its terms again gives no AME", {
       expect_equal(nrow(rows), 0L)
     }
     # Nor the mean that an endogenous regressor takes away: the AME of `age`
-    # was half its coefficient, and that of `z` a tenth of its own.
+    # was half its coefficient, and that of `z` a tenth of its own. A term of
+    # the fixed effects and of the regressors is read as one of these.
     for (f in c(
       y ~ z | I(age - mean(age)) ~ w,
       y ~ z | id | I(age - mean(age)) ~ w,
-      y ~ z | l(age) ~ l(w)
+      y ~ z | l(age) ~ l(w),
+      y ~ z * ave(age, id) | ave(age, id)
     )) {
       expect_warning(rows <- rt_ame(panel(f)), said, class = "spicy_fallback")
       expect_equal(nrow(rows), 0L)
