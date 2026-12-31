@@ -974,6 +974,29 @@ test_that("a fit without its model frame is refused on data that changed", {
   expect_error(table_regression(fits[[1L]]), refused, class = "spicy_error")
 })
 
+test_that("the data of a fit without its model frame are compared in its units", {
+  skip_on_cran()
+  for (unit in c(1e-9, 1, 1e12)) {
+    whole <- transform(mtcars, y = mpg * unit, x = hp * unit)
+    d <- whole
+    fits <- list(
+      lm(y ~ x, data = d, model = FALSE),
+      glm(y ~ x, data = d, model = FALSE)
+    )
+    # Fitted values that are 0 but for the rounding.
+    centered <- lm(I(y - mean(y)) ~ 1, data = d, model = FALSE)
+    expect_true(.lm_frame_gives_fit(centered))
+    for (fit in fits) {
+      d <- whole
+      expect_true(.lm_frame_gives_fit(fit))
+      d <- transform(whole, x = rev(x))
+      expect_false(.lm_frame_gives_fit(fit))
+      d <- transform(whole, y = rev(y))
+      expect_false(.lm_frame_gives_fit(fit))
+    }
+  }
+})
+
 test_that("an lm without its model frame has the table of the whole one", {
   skip_on_cran()
   skip_if_not_installed("marginaleffects")

@@ -216,12 +216,15 @@ as_regression_frame.glm <- function(fit, ...) {
 
 
 # Does the model frame an lm or a glm rebuilds hold the response and the
-# predictors of the fit?
+# predictors of the fit? Both sides are divided by the size of what they are
+# made of: all.equal() compares absolute differences below its tolerance, and
+# would take any data for those of a variable of small values.
 .lm_frame_gives_fit <- function(fit) {
-  same <- function(a, b) {
+  same <- function(a, b, size) {
+    size <- mean(size)
     isTRUE(all.equal(
-      as.numeric(a),
-      as.numeric(b),
+      as.numeric(a) / size,
+      as.numeric(b) / size,
       tolerance = 1e-6
     ))
   }
@@ -230,9 +233,16 @@ as_regression_frame.glm <- function(fit, ...) {
       mf <- stats::model.frame(fit)
       b <- stats::coef(fit)
       b <- b[!is.na(b)]
-      eta <- stats::model.matrix(fit)[, names(b), drop = FALSE] %*% b
-      eta <- eta + (stats::model.offset(mf) %||% 0)
+      X <- stats::model.matrix(fit)[, names(b), drop = FALSE]
+      off <- stats::model.offset(mf) %||% 0
+      eta <- X %*% b + off
       y <- stats::model.response(mf)
+      # The terms, and the response for an lm, whose fitted values are rounded
+      # at its size: those of a centered response can all be about 0.
+      size <- abs(X) %*% abs(b) + abs(off)
+      if (!inherits(fit, "glm") && is.numeric(y)) {
+        size <- size + abs(y)
+      }
       # For a numeric response alone: the residuals lm() gives a factor are
       # a factor.
       held <- function() {
@@ -242,8 +252,8 @@ as_regression_frame.glm <- function(fit, ...) {
           fit$fitted.values + fit$residuals
         }
       }
-      same(eta, fit$linear.predictors %||% fit$fitted.values) &&
-        (!is.numeric(y) || is.matrix(y) || same(y, held()))
+      same(eta, fit$linear.predictors %||% fit$fitted.values, size) &&
+        (!is.numeric(y) || is.matrix(y) || same(y, held(), abs(y)))
     },
     error = function(e) TRUE
   )
