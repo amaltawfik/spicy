@@ -1101,6 +1101,19 @@ as_regression_frame.pvgam <- as_regression_frame.vglm
   P
 }
 
+# The eval() of a prediction, for one term: `sm.os(x)`, `sm.scale(x)` and the
+# other functions of VGAM keep the knots or the scale they read off `data`
+# ("smart prediction"). A term without one is evaluated as it is.
+.vglm_eval_on <- function(data) {
+  function(e, rows, env) {
+    on.exit(VGAM::wrapup.smart())
+    VGAM::setup.smart("write")
+    eval(e, data, env)
+    VGAM::setup.smart("read", VGAM::get.smart.prediction())
+    eval(e, rows, env)
+  }
+}
+
 #' @exportS3Method marginaleffects::get_predict
 #' @noRd
 get_predict.spicy_vglm_ame <- function(model, newdata, type = "response", ...) {

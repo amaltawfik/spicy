@@ -607,6 +607,44 @@ test_that("the AME read a formula with transformations as the fit does", {
   )
 })
 
+test_that("a term keeps what the functions of VGAM read off the data", {
+  skip_if_no_va()
+  sm.os <- VGAM::sm.os
+  sm.scale <- VGAM::sm.scale
+  # Alone, inside another call, and beside a mean of the data, against the
+  # functions of R in a glm.
+  for (rhs in c(
+    "sm.scale(x) + z",
+    "I(sm.scale(x)^2) + z",
+    "I(sm.scale(x) - mean(x)) + g",
+    "VGAM::sm.poly(x, 2) + I(z - mean(z))"
+  )) {
+    twin <- ame_spicy(glm(
+      reformulate(sub("(VGAM::)?sm[.]", "", rhs), "pois"),
+      poisson,
+      va_d,
+      control = glm.control(1e-14, 100)
+    ))
+    twin$key <- sub("scale", "sm.scale", twin$key, fixed = TRUE)
+    va_expect_same(
+      ame_spicy(va_tight(reformulate(rhs, "pois"), "poissonff")),
+      twin,
+      1e-9,
+      1e-3,
+      rhs
+    )
+  }
+  # Beside a term that no value can hold, whose variable alone has no AME.
+  fit <- VGAM::vgam(pois ~ sm.os(x) + rank(z), VGAM::poissonff, va_d)
+  expect_warning(
+    rows <- ame_spicy(fit),
+    "No AME for `z`: the value of `rank(z)` depends on the other rows",
+    fixed = TRUE,
+    class = "spicy_undefined_stat"
+  )
+  va_expect_same(rows, pvgam_ame_oracle(fit, va_d, "x"))
+})
+
 # The envelope of a fit, and its prediction on a data set.
 va_env <- function(fit) .vglm_ame_envelope(.as_vglm_view(fit))
 

@@ -89,14 +89,15 @@
 # value of each variable, and on one row in two. TRUE as well when that
 # cannot be asked: `e` fails on the whole data, or reads a vector outside
 # them. Rows it fails on tell nothing either: `relevel(g, "b")` wants a row
-# of "b", and fails in a prediction as well, where it says so.
-.by_row <- function(e, data, env) {
+# of "b", and fails in a prediction as well, where it says so. `read`: eval(),
+# or what evaluates a term of the class of the fit (.vglm_eval_on()).
+.by_row <- function(e, data, env, read = eval) {
   value <- function(rows) {
     # The rows of a `pdata.frame` keep the index of the panel, which its
     # columns carry once it is a data frame.
     d <- as.data.frame(data[rows, , drop = FALSE])
     x <- tryCatch(
-      suppressWarnings(suppressMessages(eval(e, d, env))),
+      suppressWarnings(suppressMessages(read(e, d, env))),
       error = function(e) NULL
     )
     if (is.null(x)) {
@@ -309,7 +310,8 @@
 #   * `found`: the terms that depend on the other rows of the data;
 #   * `held`: the terms that cannot be written free of them;
 #   * `unnamed`: the terms that name no column (.names_no_column());
-#   * `basis`: those R already wrote so (`poly(age, 2)`);
+#   * `basis`: those R already wrote so (`poly(age, 2)`), or the class keeps
+#     itself (`i(k)` of fixest, `sm.os(age)` of VGAM);
 #   * `calls`: the terms as predict() evaluates them.
 # A fit without such a term is returned as it came, but for
 # .columns_as_vectors(). `data`: the rows of the fit, when they are known (the
@@ -378,6 +380,13 @@
     out$unnamed <- names(calls)[unnamed]
     named <- calls[!unnamed]
     moving <- vapply(named, function(e) !.by_row(e, given, env), NA)
+    read <- eval
+    if (inherits(fit, "spicy_vglm")) {
+      read <- .vglm_eval_on(d)
+      kept <- moving & vapply(named, .by_row, NA, given, env, read)
+      out$basis <- union(out$basis, names(named)[kept])
+      moving <- moving & !kept
+    }
     out$found <- names(named)[moving]
     loose <- named[moving | vapply(named, .labels_by_rank, NA)]
     if (length(loose) == 0L) {
@@ -387,7 +396,7 @@
     if (!.freeze_agrees(frozen, d, env, mf)) {
       next
     }
-    free <- vapply(frozen, .by_row, NA, data = given, env = env)
+    free <- vapply(frozen, .by_row, NA, given, env, read)
     out$held <- c(out$held, names(loose)[!free])
     out$fit <- .map_terms(fit, function(tt) {
       .set_predvars(tt, loose[free], frozen[free])
