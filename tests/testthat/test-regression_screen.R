@@ -69,6 +69,7 @@ test_that("the bundle branches read the parent class", {
 test_that("an intercept in a factor block sorts before its reference", {
   coefs_long <- data.frame(
     term = c("y: a", "y: b", "y: (Intercept)"),
+    estimate_type = "B",
     factor_term = c("y", "y", "y"),
     factor_level = c("a", "b", "(Intercept)"),
     factor_level_pos = c(1L, 2L, NA),
