@@ -353,6 +353,7 @@ as_regression_frame <- function(fit, ...) {
   # A subclass the serving method was not written for (blme, gamlss...).
   .refuse_inherited_subclass(fit)
   .refuse_two_na(fit)
+  .refuse_twin_categories(fit)
   UseMethod("as_regression_frame")
 }
 

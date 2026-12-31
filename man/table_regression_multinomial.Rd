@@ -128,6 +128,11 @@ the reference has no equation, and its AMEs complete the zero sum across
 categories. The default \code{show_columns} compacts to B, SE and p as for
 several models; request atomic tokens to restore the intervals.
 
+The categories of an outcome given as a matrix of counts are named by its
+columns. A column without a name takes its rank, as nnet names those of a
+matrix without column names: \code{cbind(m - s, s)} has the categories \code{1} and
+\code{s}. So does a level that is the empty string.
+
 \strong{Several of these models, or \code{nested = TRUE}.} One row per
 (category, predictor) pair: categories within models would need two
 spanner levels. \code{tidy()} and \code{output = "long"} always return the long
@@ -228,6 +233,9 @@ it but mis-scales the meat for its per-chooser score structure.
 \item An \code{mblogit()} fit with random effects or with an estimated
 dispersion (\verb{dispersion =}), and the conditional logit models of
 \code{mclogit::mclogit()}.
+\item An outcome with two categories of one name, such as
+\code{cbind(a = n1, b = n2, b = n3)}: the table could not tell their rows
+apart.
 \item The AME columns for an \code{mlogit} fit that is not a multinomial
 logit (\code{nests}, \code{rpar}, \code{heterosc}, \code{probit}): its probabilities do
 not have the closed form the standard error is derived from. They are

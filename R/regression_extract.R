@@ -1725,6 +1725,48 @@ detect_factor_term_meta <- function(fit) {
   }
 }
 
+# The names of the `n` categories of an outcome, `x` as the fit holds them. A
+# category without a name takes its rank: nnet and mclogit name so the columns
+# of a matrix of counts that has no column names, VGAM gives them none (NULL),
+# and all three leave empty the name of a column beside named ones, that of
+# `m - s` in `cbind(m - s, s)`.
+.category_names <- function(x, n = length(x)) {
+  x <- .level_names(x %||% character(n))
+  bare <- which(!nzchar(x))
+  x[bare] <- as.character(bare)
+  x
+}
+
+# Two categories of one name (.category_names()): two columns of a matrix of
+# counts named alike, or one named "2" beside the second one, without a name.
+# Read by that name, both would have the coefficients of the first, and the
+# mean of the two AME.
+.refuse_twin_categories <- function(fit, call = rlang::caller_env()) {
+  fit <- .as_vglm_view(fit)
+  lev <- if (inherits(fit, c("multinom", "mblogit", "spicy_vglm"))) {
+    .outcome_levels(fit)
+  }
+  twin <- lev[duplicated(lev)]
+  if (length(twin) == 0L) {
+    return(invisible(NULL))
+  }
+  spicy_abort(
+    c(
+      sprintf("Two categories of the outcome are named \"%s\".", twin[1L]),
+      "x" = paste0(
+        "A category takes the name of its column or of its level, its rank ",
+        "when it has none, and the table cannot tell these two apart."
+      ),
+      "i" = paste0(
+        "Give each category its own name, as in `cbind(no = m - s, yes = s)`, ",
+        "and refit the model."
+      )
+    ),
+    class = "spicy_unsupported",
+    call = call
+  )
+}
+
 # The categories of the outcome of a fit, in its order, under the names its
 # AME carry. NULL for an outcome without categories, and for a Bayesian fit,
 # which keeps no response apart: its AME come in the order of its draws.

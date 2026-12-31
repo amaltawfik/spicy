@@ -52,6 +52,10 @@ as_regression_frame.multinom <- function(
   .check_nnet_available()
   .refuse_multinom_summ(fit)
   .refuse_multinom_design(fit, vcov)
+  # coef() and the variance take the names of the categories there.
+  if (!is.null(fit[["lab"]])) {
+    fit$lab <- .multinom_levels(fit)
+  }
 
   coefs <- .multinom_coefs(fit, ci_level = ci_level)
   # HC0 -> the scores (.score_rows()); CR0, CR1 -> the cluster sandwich
@@ -181,21 +185,15 @@ as_regression_frame.multinom <- function(
 # When the response is binary, nnet collapses the matrix to a flat named
 # vector -- we handle both shapes.
 .multinom_coefs <- function(fit, ci_level) {
-  cf <- stats::coef(fit)
+  coef_mat <- stats::coef(fit)
 
   # Normalize to matrix form (n_outcomes-1) x (n_predictors).
-  if (is.matrix(cf)) {
-    coef_mat <- cf
-  } else {
+  if (!is.matrix(coef_mat)) {
     # Binary multinom: coef returns a flat named numeric vector. Promote
-    # to a 1-row matrix with the lone non-reference outcome as the row.
-    non_ref <- (fit$lev %||% character(0))
-    non_ref <- non_ref[non_ref != fit$lev[1L]]
-    # nocov: a binary multinom keeps its two levels in `lev`: the second
-    # arm of the line below is not reached.
-    rn <- if (length(non_ref) == 1L) non_ref else "outcome" # nocov
-    coef_mat <- matrix(cf, nrow = 1L, dimnames = list(rn, names(cf)))
+    # to a 1-row matrix.
+    coef_mat <- t(coef_mat)
   }
+  rownames(coef_mat) <- .multinom_levels(fit)[-1L]
   # The variance follows the coefficients of each outcome in turn.
   se_full <- matrix(
     sqrt(diag(.fit_vcov(fit))),
@@ -444,11 +442,32 @@ as_regression_frame.multinom <- function(
 # columns of the matrix, kept on `lab` by their names, by their rank when
 # the matrix has none, and the first column is the reference.
 .multinom_levels <- function(fit) {
-  lev <- fit[["lev"]]
-  if (!length(lev)) {
-    lev <- fit[["lab"]]
+  .category_names(fit[["lev"]] %||% fit[["lab"]])
+}
+
+# The predictions of a multinom or mblogit fit, one group of rows per category,
+# under the names of its table. marginaleffects (1.0.0) names them after
+# predict(), which gives no name to the columns of a matrix of counts that has
+# none: it then averages the slopes over the categories, and they sum to 0. Of
+# two categories, predict() of nnet is the vector of the second one, which
+# marginaleffects names after the outcome in the data: "yes" when the levels
+# are "yes" and "no", as in `relevel(f, "yes")`, and `z > 0` has one category
+# per row. A category that is no level of that outcome loses its name.
+#' @exportS3Method marginaleffects::get_predict
+#' @noRd
+get_predict.spicy_multinom <- function(model, newdata, ...) {
+  lev <- .outcome_levels(model)
+  type <- if (inherits(model, "mblogit")) "response" else "probs"
+  p <- stats::predict(model, newdata = newdata, type = type)
+  n <- nrow(newdata)
+  if (length(p) == n) {
+    lev <- lev[2L]
   }
-  as.character(lev %||% character(0))
+  data.frame(
+    rowid = rep(newdata[["rowid"]] %||% seq_len(n), length(lev)),
+    group = factor(rep(lev, each = n), levels = lev),
+    estimate = as.vector(p)
+  )
 }
 
 

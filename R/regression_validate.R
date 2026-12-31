@@ -463,7 +463,8 @@ validate_models_input <- function(
 # matrix nnet rebuilds on other data or other contrasts
 # (.refuse_multinom_design()), a linear model of a factor
 # (.refuse_factor_response()), a factor with two levels of one name
-# (.refuse_two_na()). Run later, the
+# (.refuse_two_na()) and an outcome with two categories of one name
+# (.refuse_twin_categories()). Run later, the
 # refusal of an ordinal stan_polr fit was hidden by the Bayesian
 # fit-statistics gate, which refused the ordinal defaults the user never
 # asked for. Each frame method runs its own as well, so
@@ -492,6 +493,7 @@ validate_models_input <- function(
   }
   .refuse_factor_response(fit)
   .refuse_two_na(fit)
+  .refuse_twin_categories(fit)
   invisible(NULL)
 }
 

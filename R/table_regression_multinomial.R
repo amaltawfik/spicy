@@ -83,6 +83,11 @@
 #' categories. The default `show_columns` compacts to B, SE and p as for
 #' several models; request atomic tokens to restore the intervals.
 #'
+#' The categories of an outcome given as a matrix of counts are named by its
+#' columns. A column without a name takes its rank, as nnet names those of a
+#' matrix without column names: `cbind(m - s, s)` has the categories `1` and
+#' `s`. So does a level that is the empty string.
+#'
 #' **Several of these models, or `nested = TRUE`.** One row per
 #' (category, predictor) pair: categories within models would need two
 #' spanner levels. `tidy()` and `output = "long"` always return the long
@@ -175,6 +180,9 @@
 #'   \item An `mblogit()` fit with random effects or with an estimated
 #'     dispersion (`dispersion =`), and the conditional logit models of
 #'     `mclogit::mclogit()`.
+#'   \item An outcome with two categories of one name, such as
+#'     `cbind(a = n1, b = n2, b = n3)`: the table could not tell their rows
+#'     apart.
 #'   \item The AME columns for an `mlogit` fit that is not a multinomial
 #'     logit (`nests`, `rpar`, `heterosc`, `probit`): its probabilities do
 #'     not have the closed form the standard error is derived from. They are

@@ -1064,7 +1064,7 @@ get_predict.spicy_glmmTMB_free <- function(model, ..., newparams = NULL) {
   switch(
     class(model)[1L],
     clm = "prob",
-    multinom = ,
+    spicy_multinom = ,
     polr = ,
     svyolr = "probs",
     lrm = ,
@@ -5257,6 +5257,18 @@ extract_ame_glm <- function(
     fit_ame <- .ame_clm_outcome(fit_ame)
     if (inherits(fit, "fixest")) {
       fit_ame <- .fixest_for_ame(fit_ame)
+    }
+    if (inherits(fit, c("multinom", "mblogit"))) {
+      # Predicted under the names of their categories (get_predict()).
+      class(fit_ame) <- c("spicy_multinom", class(fit_ame))
+    }
+    # marginaleffects would look for the data of a vglm from its envelope, and
+    # take its model frame when a matrix response stands outside them.
+    if (
+      inherits(fit_ame, "spicy_vglm_ame") &&
+        utils::packageVersion("marginaleffects") >= "1.0.0"
+    ) {
+      fit_ame <- marginaleffects::set_modeldata(fit_ame, newdata %||% md)
     }
     for (put in c(.ame_without_wide, .ame_naming_na, .ame_text_as_factors)) {
       own <- put(fit_ame, newdata %||% md)

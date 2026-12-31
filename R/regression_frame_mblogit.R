@@ -16,7 +16,8 @@
 #     "<category>~<term>" and ordered term-major.
 #   * the categories are the rows of fit$D (the response levels, or the
 #     columns of a matrix of counts), the reference the one row of zeros:
-#     after mclogit::rebase() it is no longer the first level.
+#     after mclogit::rebase() it is no longer the first level. Their names
+#     are in every field above (.mblogit_named()).
 #   * the class inherits "lm": the shared factor helpers read the names of
 #     coef(), which carry the category, so they are given a stand-in whose
 #     coefficients are named by term (.mblogit_term_shim()).
@@ -50,6 +51,7 @@ as_regression_frame.mblogit <- function(
   .refuse_inherited_subclass(fit)
   .spicy_require("mclogit", "An mblogit fit")
   .mblogit_refuse_unsupported(fit)
+  fit <- .mblogit_named(fit)
   coefs <- .mblogit_coefs(fit, ci_level = ci_level)
   # HC0, CR0 and CR1 from the scores (.mblogit_estfun()), under the names
   # of coef(); the AME take the same matrix.
@@ -130,17 +132,20 @@ as_regression_frame.mblogit <- function(
 # The categories of the response, in their order, and the reference: the
 # rows of fit$D, whose one row of zeros is the reference category.
 .mblogit_categories <- function(fit) {
-  D <- fit$D
-  if (is.matrix(D) && !is.null(rownames(D))) {
-    ref <- rownames(D)[rowSums(abs(D)) == 0]
-    return(list(
-      levels = rownames(D),
-      reference = if (length(ref) == 1L) ref else NA_character_
-    ))
-  }
-  # nocov start (mclogit 0.9.15 always stores D with its dimnames)
-  list(levels = rownames(fit$coefmat), reference = NA_character_)
-  # nocov end
+  lev <- .category_names(rownames(fit$D))
+  list(levels = lev, reference = lev[rowSums(abs(fit$D)) == 0])
+}
+
+# The fit under the names of these categories, in the fields that hold them.
+.mblogit_named <- function(fit) {
+  lev <- .mblogit_categories(fit)$levels
+  other <- lev[max.col(t(fit$D), "first")]
+  dimnames(fit$D) <- list(lev, other)
+  rownames(fit$coefmat) <- other
+  own <- outer(other, colnames(fit$coefmat), paste, sep = "~")
+  names(fit$coefficients) <- own
+  dimnames(fit$information.matrix) <- list(own, own)
+  fit
 }
 
 # A stand-in for the factor helpers of the lm path (detect_factor_terms(),
@@ -216,16 +221,18 @@ as_regression_frame.mblogit <- function(
 }
 
 # The multinomial counts of the fit, one row per row of its data and one
-# column per category: the indicator of the category for a factor
-# response, the counts of a matrix response, times the prior weights.
+# column per category, in the order of the rows of fit$D: the indicator of the
+# category for a factor response, the counts of a matrix response, times the
+# prior weights.
 .mblogit_counts <- function(fit) {
   y <- stats::model.response(fit$model)
   w <- stats::model.weights(fit$model)
-  lev <- .mblogit_categories(fit)$levels
   Y <- if (is.matrix(y)) {
-    unname(y[, lev, drop = FALSE])
+    unname(y)
   } else {
-    outer(as.character(y), lev, "==") * 1
+    y <- as.factor(y)
+    lev <- .mblogit_categories(fit)$levels
+    outer(.category_names(levels(y))[y], lev, "==") * 1
   }
   if (!is.null(w)) {
     Y <- Y * w

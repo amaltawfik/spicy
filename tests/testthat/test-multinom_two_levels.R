@@ -65,6 +65,73 @@ test_that("a multinom of two categories has the rows of the glm", {
   expect_logistic_rows(fit(out ~ x * g), glm(num ~ x * g, binomial, d))
 })
 
+# predict() of nnet gives the probability of the second category alone, which
+# marginaleffects names after the outcome in the data: `yes` for the levels
+# "yes" and "no" of `relevel(out, "yes")`. Each outcome is computed in the
+# formula, then put in the data; the sign is that of the glm of its category.
+test_that("the AME of an outcome computed in the formula are of its category", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("nnet")
+  d <- two_data()
+  d$z <- d$x + d$num + rep(c(-0.4, 0.1, 0.5), 100L)
+  fit_outcome <- function(outcome) {
+    do.call(
+      nnet::multinom,
+      list(
+        stats::as.formula(call("~", outcome, quote(x + g))),
+        quote(d),
+        trace = FALSE,
+        reltol = 1e-12,
+        maxit = 500
+      )
+    )
+  }
+  rows <- function(fit) {
+    out <- as.data.frame(
+      table_regression(fit, show_columns = c("b", "ame"), output = "long")
+    )
+    out <- out[out$estimate_type == "ame" & !out$is_reference %in% TRUE, ]
+    out[c("term", "outcome_level", "estimate", "std.error")]
+  }
+  for (outcome in list(
+    quote(relevel(out, "yes")),
+    # forcats::fct_rev(out).
+    quote(factor(out, levels = rev(levels(out)))),
+    quote(factor(num, levels = c(1, 0))),
+    quote(factor(num, labels = c("no", "yes"))),
+    quote(num == 1),
+    quote(cut(z, c(-Inf, 0, Inf))),
+    quote(z > 0)
+  )) {
+    info <- deparse1(outcome)
+    d$y <- as.factor(eval(outcome, d))
+    second <- levels(d$y)[2L]
+    d$second <- as.integer(d$y == second)
+    fit <- fit_outcome(outcome)
+    got <- rows(fit)
+    expect_equal(got, rows(fit_outcome(quote(y))), tolerance = 1e-8)
+    want <- rows(glm(second ~ x + g, binomial, d))
+    expect_equal(got$term, paste0(second, ": ", want$term), info = info)
+    expect_equal(got$outcome_level, rep(second, nrow(want)), info = info)
+    expect_equal(sign(got$estimate), sign(want$estimate), info = info)
+    expect_equal(got$estimate, want$estimate, tolerance = 1e-4, info = info)
+    expect_equal(got$std.error, want$std.error, tolerance = 1e-3, info = info)
+    tab <- table_regression(fit, show_columns = c("b", "ame"), digits = 4L)
+    expect_named(
+      tab,
+      c("Variable", paste0(second, c(": B", ": AME"))),
+      info = info
+    )
+    expect_equal(
+      as.numeric(tab[[3L]][trimws(tab$Variable) == "x"]),
+      want$estimate[want$term == "x"],
+      tolerance = 1e-3,
+      info = info
+    )
+  }
+})
+
 test_that("a mblogit of two categories has the rows of the glm", {
   skip_on_cran()
   skip_if_not_installed("marginaleffects")

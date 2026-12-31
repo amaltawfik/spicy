@@ -262,7 +262,7 @@ logLik.spicy_vglm <- function(object, ...) {
   sep <- .vglm_separate(m$H)
   common <- .vglm_common(m$H)
   if (m$family %in% .VGLM_ORDINAL && !isTRUE(misc$multiple.responses)) {
-    ok <- length(misc$ynames) == m$M + 1L &&
+    ok <- length(.vglm_levels(fit)) == m$M + 1L &&
       isTRUE(sep["(Intercept)"]) &&
       all(sep | common) &&
       length(unique(m$link)) == 1L &&
@@ -297,8 +297,16 @@ logLik.spicy_vglm <- function(object, ...) {
   "generic"
 }
 
+# The categories of an ordinal or a multinomial fit, one more than it has
+# linear predictors.
 .vglm_levels <- function(fit) {
-  as.character(fit$s4@misc$ynames %||% fit$s4@extra$colnames.y)
+  s4 <- fit$s4
+  held <- s4@misc$ynames %||% s4@extra$colnames.y
+  if (s4@family@vfamily[1L] %in% c(.VGLM_ORDINAL, "multinomial")) {
+    .category_names(held, s4@misc$M + 1L)
+  } else {
+    as.character(held)
+  }
 }
 
 # TRUE for a vglm fit of the kind `kind`.

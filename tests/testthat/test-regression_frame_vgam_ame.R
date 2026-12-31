@@ -278,6 +278,26 @@ test_that("a predictor kept outside the data has its AME", {
   va_expect_same(got, ame_spicy(twin), 1e-9, 1e-6)
 })
 
+test_that("a matrix response kept outside the data has its AME", {
+  skip_if_no_va()
+  trials <- as.matrix(va_d[c("s", "f")])
+  answers <- sapply(va_cats, function(k) as.numeric(va_d$nom == k))
+  pairs <- list(
+    list(
+      va_fit(trials ~ x + g, "binomialff"),
+      va_fit(cbind(s, f) ~ x + g, "binomialff")
+    ),
+    list(
+      va_fit(answers ~ x + g, "multinomial"),
+      va_fit(nom ~ x + g, "multinomial")
+    )
+  )
+  for (p in pairs) {
+    expect_no_warning(got <- ame_spicy(p[[1L]]))
+    va_expect_same(got, ame_spicy(p[[2L]]), 1e-9, 1e-6)
+  }
+})
+
 test_that("the AME of an ordinal fit are those of clm(), polr() and multinom()", {
   skip_if_no_va("ordinal", "MASS", "nnet")
   par <- list(parallel = TRUE)
