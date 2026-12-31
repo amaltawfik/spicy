@@ -674,12 +674,10 @@
 # none, the envelope of a marginal AME.
 .ame_axes <- function(tab, model, reduced = FALSE) {
   got <- function(what) marginaleffects::components(tab, what)
-  # The slot, and set_modeldata(), came with marginaleffects 1.0.0.
-  if (
-    utils::packageVersion("marginaleffects") < "1.0.0" ||
-      !identical(got("jacobian_method"), "numeric") ||
-      is.null(got("jacobian"))
-  ) {
+  # A table that does not say how it was differentiated stands: that of
+  # marginaleffects before 1.0.0, which has no set_modeldata() either.
+  how <- tryCatch(got("jacobian_method"), error = function(e) NULL)
+  if (!identical(how, "numeric") || is.null(got("jacobian"))) {
     return(NULL)
   }
   b <- marginaleffects::get_coef(model)
