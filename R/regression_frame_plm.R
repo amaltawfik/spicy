@@ -76,7 +76,7 @@
     left <- setdiff(names(index), names(d))
     d[left] <- index[left]
   }
-  if (is.data.frame(d)) d
+  if (is.data.frame(d)) as.data.frame(d)
 }
 
 

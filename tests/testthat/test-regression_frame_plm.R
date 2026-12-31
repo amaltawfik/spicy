@@ -1856,6 +1856,17 @@ test_that("plm: no AME on data that changed after the fit", {
   expect_identical(nrow(got), 0L)
 })
 
+test_that("plm: a fit on a tibble has the AME of the fit on its data frame", {
+  skip_on_cran()
+  skip_if_not_installed("plm", "2.6-6")
+  skip_if_not_installed("marginaleffects", "1.0.0")
+  G <- .plm_grunfeld()
+  tb <- tibble::as_tibble(G)
+  f <- inv ~ value * capital
+  expect_no_warning(got <- .plm_ame_rows(plm::plm(f, tb)))
+  .expect_same_ame(got, .plm_ame_rows(plm::plm(f, G)), "tibble")
+})
+
 test_that("the AME fall back to the model variance with a warning only when a robust one is asked", {
   skip_on_cran()
   skip_if_not_installed("plm", "2.6-6")
