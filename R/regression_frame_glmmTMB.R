@@ -935,8 +935,8 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
 # correlation at +/-1. glmmTMB ships no isSingular() of its own (unlike
 # lme4, which the merMod frame calls).
 #
-# Each covariance block V is read on the scale of the model's own residual
-# dispersion, V / sigma^2 (.re_block_singular()), and for standardized
+# Each covariance block V is read free of the unit of the response, V /
+# sigma^2 in a linear model (.glmmTMB_re_scale2()), and for standardized
 # predictors, in ALL the components (cond / zi / disp): a collapsed
 # grouping factor in the zero-inflation model is as much a boundary
 # estimate as one in the conditional model, and both render in the same
@@ -954,14 +954,6 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
 # engines answer the same question and the answer survives a change of
 # units. Cross-checking with performance() will therefore disagree on
 # Gaussian fits whose sigma is far from 1.
-#
-# The divisor is sigma^2 only where sigma IS the residual scale of the
-# linear predictor: VarCorr marks that per component with useSc / sc.
-# glmmTMB's sigma() also returns the dispersion parameter of nbinom1 /
-# nbinom2 / Gamma / beta fits, which is not a scale for the random
-# effects (useSc is FALSE there, and the variance is already unitless on
-# the link scale), and it returns NA when dispersion is modeled -- both
-# fall back to 1, i.e. to the absolute scale.
 .glmmTMB_is_singular <- function(fit, tolerance = 1e-5) {
   vc <- tryCatch(glmmTMB::VarCorr(fit), error = function(e) NULL)
   if (is.null(vc)) {
@@ -974,7 +966,7 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
       if (length(blocks) == 0L) {
         return(FALSE)
       }
-      scale2 <- .glmmTMB_re_scale2(blocks)
+      scale2 <- .glmmTMB_re_scale2(fit, cmp, blocks)
       any(mapply(
         function(v, Z) {
           # The effects share one variance, their correlations come from
@@ -1011,18 +1003,39 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
 }
 
 
-# The squared scale a component's random-effect covariance is measured
-# against: sigma^2 when VarCorr says the component has a residual scale
-# (useSc, Gaussian-like families), 1 otherwise -- including the modeled
-# dispersion case, where sc is NA because no single residual scale
-# exists.
-.glmmTMB_re_scale2 <- function(blocks) {
+# The squared scale the random-effect variances of a part, `blocks`, are
+# measured against. It is 1 where they have no unit: those of the other parts,
+# of a log link, of a count or a proportion. VarCorr() gives all the parts of a
+# Gaussian fit the scale sigma, whatever the link: with a log link, a response
+# in large units made any fit singular. The linear predictor has the unit of
+# the response with an identity link, and the scale is sigma^2 or, without a
+# single one (a modelled dispersion, `dispformula = ~ 0`, another family), the
+# mean square of the response around its fixed part. With an inverse link, it
+# is the mean square of the fixed part.
+.glmmTMB_re_scale2 <- function(fit, part, blocks) {
+  fam <- stats::family(fit)
+  units <- c("gaussian", "skewnormal", "t", "Gamma", "lognormal", "tweedie")
+  if (
+    part != "cond" ||
+      !fam$family %in% units ||
+      !fam$link %in% c("identity", "inverse")
+  ) {
+    return(1)
+  }
   sc <- attr(blocks, "sc")
-  use_sc <- isTRUE(attr(blocks, "useSc")) &&
-    length(sc) == 1L &&
-    isTRUE(is.finite(sc)) &&
-    isTRUE(sc > 0)
-  if (use_sc) sc^2 else 1
+  if (
+    fam$link == "identity" &&
+      isTRUE(attr(blocks, "useSc")) &&
+      isTRUE(sc > 0)
+  ) {
+    return(sc^2)
+  }
+  env <- fit$obj$env
+  beta <- env$parList(fit$fit$par, fit$fit$parfull)$beta
+  fixed <- as.numeric(glmmTMB::getME(fit, "X") %*% beta) +
+    env$data$offset +
+    (.glmmTMB_smooth_part(fit) %||% 0)
+  mean(if (fam$link == "inverse") fixed^2 else (env$data$yobs - fixed)^2)
 }
 
 

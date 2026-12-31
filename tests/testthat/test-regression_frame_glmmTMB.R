@@ -528,6 +528,47 @@ test_that("glmmTMB singularity is invariant to the scale of the response", {
   }
 })
 
+test_that("the unit of the response makes no other fit singular", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  d <- withr::with_seed(2, {
+    d <- data.frame(g = gl(40, 10), x = stats::rnorm(400))
+    u <- stats::rnorm(40, sd = 0.4)[d$g]
+    e <- stats::rnorm(400)
+    d$y <- 1 + 0.5 * d$x + 2 * u + e
+    d$pos <- exp(1 + 0.3 * d$x + u) + e / 2
+    # The groups have the same mean.
+    d$flat <- 1 + 0.5 * d$x + e - stats::ave(0.5 * d$x + e, d$g)
+    eta <- 1 + 0.1 * d$x + 0.4 * u
+    d$inverse <- stats::rgamma(400, shape = 5, rate = 5 * eta)
+    d
+  })
+  fitted_to <- function(response, by, ...) {
+    d$y <- d[[response]] * by
+    # A variance at 0 makes glmmTMB() warn of its convergence.
+    suppressWarnings(glmmTMB::glmmTMB(y ~ x + (1 | g), d, ...))
+  }
+  singular <- function(...) .glmmTMB_is_singular(fitted_to(...))
+  # Under a log link, sigma has the unit of the response and the effects have
+  # none: 0.14.1 found this fit singular.
+  expect_false(singular("pos", 1000, family = stats::gaussian("log")))
+  # Without a single sigma, the variances were read in the unit squared.
+  expect_false(singular("y", 1 / 1000, dispformula = ~x))
+  expect_false(singular("y", 1 / 1000, family = glmmTMB::t_family()))
+  for (by in c(1 / 1000, 1)) {
+    expect_true(singular("flat", by, dispformula = ~x))
+  }
+  # Under an inverse link, the linear predictor has the inverse of the unit.
+  fit <- fitted_to(
+    "inverse",
+    1000,
+    family = stats::Gamma(),
+    start = list(beta = c(1e-3, 0), theta = log(1e-4))
+  )
+  expect_identical(fit$fit$convergence, 0L)
+  expect_false(.glmmTMB_is_singular(fit))
+})
+
 test_that("the divergence from performance::check_singularity.glmmTMB is deliberate", {
   skip_if_not_installed("performance")
   skip_if_not_installed("lme4")
@@ -548,14 +589,13 @@ test_that("the divergence from performance::check_singularity.glmmTMB is deliber
 
 test_that(".glmmTMB_re_scale2 only divides by a genuine residual scale", {
   skip_if_not_installed("glmmTMB")
+  scale2 <- function(fit, part = "cond") {
+    .glmmTMB_re_scale2(fit, part, glmmTMB::VarCorr(fit)[[part]])
+  }
   # Gaussian: sigma IS the residual scale of the linear predictor.
-  gauss <- glmmTMB::VarCorr(.fit_glmmTMB_gauss())$cond
-  expect_true(attr(gauss, "useSc"))
-  expect_equal(
-    spicy:::.glmmTMB_re_scale2(gauss),
-    attr(gauss, "sc")^2,
-    tolerance = 1e-12
-  )
+  gauss <- .fit_glmmTMB_gauss()
+  expect_true(attr(glmmTMB::VarCorr(gauss)$cond, "useSc"))
+  expect_equal(scale2(gauss), stats::sigma(gauss)^2, tolerance = 1e-12)
   # nbinom2: sigma() returns the dispersion parameter, which is NOT a
   # scale for the random effects -- VarCorr says so with useSc = FALSE,
   # and the divisor stays 1.
@@ -568,9 +608,9 @@ test_that(".glmmTMB_re_scale2 only divides by a genuine residual scale", {
   nb_vc <- glmmTMB::VarCorr(nb)$cond
   expect_false(isTRUE(attr(nb_vc, "useSc")))
   expect_true(abs(stats::sigma(nb) - 1) > 0.1) # would have moved the verdict
-  expect_identical(spicy:::.glmmTMB_re_scale2(nb_vc), 1)
-  # A modeled dispersion has no single residual scale: sc is NA and the
-  # divisor falls back to 1 rather than poisoning det() with NA.
+  expect_identical(scale2(nb), 1)
+  # A modeled dispersion has no single residual scale, sc is NA: the mean
+  # square of the response around its fixed part stands in for it.
   disp <- glmmTMB::glmmTMB(
     Reaction ~ Days + (1 | Subject),
     dispformula = ~Days,
@@ -579,8 +619,18 @@ test_that(".glmmTMB_re_scale2 only divides by a genuine residual scale", {
   disp_vc <- glmmTMB::VarCorr(disp)$cond
   expect_true(isTRUE(attr(disp_vc, "useSc")))
   expect_true(is.na(attr(disp_vc, "sc")))
-  expect_identical(spicy:::.glmmTMB_re_scale2(disp_vc), 1)
-  expect_false(spicy:::.glmmTMB_is_singular(disp))
+  rest <- lme4::sleepstudy$Reaction - stats::predict(disp, re.form = NA)
+  expect_equal(scale2(disp), mean(rest^2), tolerance = 1e-8)
+  expect_false(.glmmTMB_is_singular(disp))
+  # VarCorr() gives the same sigma to the other parts, on another scale.
+  zi <- glmmTMB::glmmTMB(
+    count ~ mined,
+    ziformula = ~ 1 + (1 | site),
+    data = Salamanders
+  )
+  zi_vc <- glmmTMB::VarCorr(zi)$zi
+  expect_equal(attr(zi_vc, "sc"), stats::sigma(zi), tolerance = 1e-12)
+  expect_identical(scale2(zi, "zi"), 1)
 })
 
 test_that("glmmTMB singularity covers the zero-inflation component", {
@@ -618,13 +668,16 @@ test_that("glmmTMB singular fit: the boundary VC keeps no Wald SE or CI", {
 test_that("glmmTMB singularity tolerance sits between the two regimes", {
   fit <- .fit_glmmTMB_singular()
   vc <- glmmTMB::VarCorr(fit)$cond
-  rel <- det(as.matrix(vc[[1L]]) / spicy:::.glmmTMB_re_scale2(vc))
+  rel <- det(as.matrix(vc[[1L]]) / .glmmTMB_re_scale2(fit, "cond", vc))
   # Collapsed by orders of magnitude, not by a hair's breadth: the
   # verdict does not hang on the exact tolerance.
   expect_lt(rel, 1e-7)
-  clean_vc <- glmmTMB::VarCorr(.fit_glmmTMB_gauss())$cond
+  clean <- .fit_glmmTMB_gauss()
+  clean_vc <- glmmTMB::VarCorr(clean)$cond
   expect_gt(
-    det(as.matrix(clean_vc[[1L]]) / spicy:::.glmmTMB_re_scale2(clean_vc)),
+    det(
+      as.matrix(clean_vc[[1L]]) / .glmmTMB_re_scale2(clean, "cond", clean_vc)
+    ),
     1
   )
   # An explicit tolerance argument is honored. Only the loosening
