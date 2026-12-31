@@ -175,7 +175,7 @@
       })
     )
   }
-  .ame_state$refused <- NULL
+  .ame_forget()
   out <- do.call(rbind, lapply(raw$vars, one))
   .mlogit_guard_step(out, frozen$fit, data, type)
 }

@@ -306,7 +306,7 @@
     }
   }
   args <- list(...)
-  .ame_state$refused <- NULL
+  .ame_forget()
   scale <- .ame_scale(model)
   own <- .ame_coef_class(model)
   if (!is.null(own)) {
@@ -450,12 +450,15 @@
     ask_own <- function(...) .saying_own_names(ask(...), asked$own)
     tab <- ask_own(fun, asked$model, asked$args)
     axes <- .ame_axes(tab, model, reduced)
-    if (!is.null(axes)) {
-      tab <- .ame_on_axes(tab, asked$model, axes, ask_own, fun, asked$args)
+    tab <- if (is.null(axes)) {
+      .ame_zero_se(tab, asked$args)
+    } else {
+      .ame_on_axes(tab, asked$model, axes, ask_own, fun, asked$args)
     }
     if (!is.null(asked$own)) {
       tab$term <- .renamed(tab$term, asked$own)
     }
+    .ame_hold_no_se(tab$term, attr(tab, "spicy_no_se"))
     tab
   }
   slope <- identical(ame_type, "slope")
@@ -1462,7 +1465,7 @@ extract_ame_satterthwaite <- function(
   # `poly(x, 2)`, `ns(x, 3)` name the variable x). The AME of an lm is
   # linear in the coefficients whatever the formula, so every one of
   # them has its contrast (`build_ame_contrasts_for_predictor()`).
-  .ame_state$refused <- NULL
+  .ame_forget()
   attr(fit, "spicy_matrices") <- .ame_matrices(fit, .ame_lm_raw_data(fit))
   preds <- .ame_lm_predictor_vars(fit)
   if (length(preds) == 0L) {
@@ -2719,8 +2722,8 @@ extract_ame_glm <- function(
 # are read: the estimate of the contrast is J'b, not the AME. A row whose
 # df are not finite, or every row when the contrast cannot be tested,
 # takes the normal distribution, with a spicy_fallback warning that
-# names them. A row without SE (an aliased coefficient) is left as
-# marginaleffects returned it.
+# names them. A row without SE (an aliased coefficient, or no derivative:
+# .ame_along_axes()) is left as it is.
 .glm_ame_contrast_df <- function(fit, vc, cluster, jac, keep, ame_table) {
   df <- tryCatch(
     {
@@ -2728,14 +2731,15 @@ extract_ame_glm <- function(
         stop(jac)
       }
       J <- jac[keep, , drop = FALSE]
+      known <- !is.na(rowSums(J))
       lc <- clubSandwich::linear_contrast(
         fit,
         vcov = vc,
         cluster = cluster,
-        contrasts = J,
+        contrasts = J[known, , drop = FALSE],
         test = "Satterthwaite"
       )
-      as.numeric(lc$df)
+      replace(rep(NA_real_, nrow(J)), known, as.numeric(lc$df))
     },
     error = function(e) e
   )
@@ -3149,9 +3153,10 @@ extract_ame_glm <- function(
 # nothing removed.
 .ame_guard_step <- function(rows, fit, data, ame_type) {
   among <- unique(unlist(.ame_rows_vars(rows)[.ame_number_rows(rows)]))
-  among <- as.character(among)
-  rows <- .ame_blank_step(rows, .ame_undefined(fit, data, ame_type, among))
-  .ame_drop_unmoved(rows, fit)
+  none <- .ame_undefined(fit, data, ame_type, as.character(among))
+  rows <- .ame_drop_unmoved(.ame_blank_step(rows, none), fit)
+  .warn_ame_no_se(rows)
+  rows
 }
 
 # The predictors of `among` whose AME is not defined, named in a warning:
@@ -3229,11 +3234,15 @@ extract_ame_glm <- function(
   tryCatch(all.vars(str2lang(term)), error = function(e) term)
 }
 
-# The same for each of the AME rows `rows`. A table of marginaleffects names
-# the variable as the data do: `Weight (kg)` is no call.
+# The same for each of the AME rows `rows`: for the level of a factor, those of
+# the factor. A table of marginaleffects names the variable as the data do:
+# `Weight (kg)` is no call.
 .ame_rows_vars <- function(rows) {
-  read <- if (is.null(rows$contrast)) .ame_row_vars else as.character
-  lapply(rows$term, read)
+  if (!is.null(rows$contrast)) {
+    return(lapply(rows$term, as.character))
+  }
+  of <- rows$factor_term %||% rows$term
+  lapply(ifelse(is.na(of), rows$term, of), .ame_row_vars)
 }
 
 # The AME rows of the predictors `step` emptied: the numeric rows of an
@@ -3380,7 +3389,7 @@ extract_ame_glm <- function(
     stop("the weights do not match the data.") # nocov
   }
   block <- unique(as.data.frame(ame_table)[c("term", "contrast")])
-  .ame_state$refused <- NULL
+  .ame_forget()
   checked <- .ame_step_vars(
     fit,
     unique(block$term),
@@ -3465,38 +3474,33 @@ extract_ame_glm <- function(
   # The AME is differentiated along the axes of the variance of the fit,
   # whatever `vc` (.ame_axes()).
   own <- if (is.null(vc)) V else tryCatch(.fit_vcov(fit), error = function(e) V)
-  axes <- .ame_axes_of(theta, .ame_on_coefs(own, theta))
-  J <- vapply(
-    seq_along(theta),
-    function(j) {
-      by <- .AME_AXIS_MOVE * axes$moves[, j]
-      (ame_at(theta + by) - ame_at(theta - by)) / (2 * .AME_AXIS_MOVE)
-    },
-    numeric(length(est))
-  )
-  J <- matrix(J, nrow = length(est))
-  V <- axes$inverse %*% .ame_on_coefs(V, theta) %*% t(axes$inverse)
-  se <- sqrt(rowSums((J %*% V) * J))
-  k <- length(est) / nrow(block)
-  stat <- est / se
-  if (is.finite(df)) {
-    p <- 2 * stats::pt(-abs(stat), df)
-    crit <- stats::qt(1 - (1 - ci_level) / 2, df)
-  } else {
-    p <- 2 * stats::pnorm(-abs(stat))
-    crit <- stats::qnorm(1 - (1 - ci_level) / 2)
+  way <- function(moves, by) {
+    J <- apply(moves, 2L, function(m) (ame_at(theta + by * m) - est) / by)
+    matrix(J, nrow = length(est))
   }
+  k <- length(est) / nrow(block)
+  steps <- vapply(setups, function(s) s$h, 0)
+  found <- .ame_along_axes(
+    .ame_axes_of(theta, .ame_on_coefs(own, theta)),
+    est,
+    .ame_on_coefs(V, theta),
+    ways = function(moves) {
+      list(
+        up = way(moves, .AME_AXIS_MOVE),
+        down = way(moves, -.AME_AXIS_BACK * .AME_AXIS_MOVE)
+      )
+    },
+    # That of a probability, over the step of a slope.
+    grain = .Machine$double.eps / rep(steps, each = k)
+  )
   out <- data.frame(
     term = rep(block$term, each = k),
     contrast = rep(block$contrast, each = k),
     estimate = est,
-    std.error = se,
-    statistic = stat,
-    p.value = p,
-    conf.low = est - crit * se,
-    conf.high = est + crit * se,
+    .ame_tests(est, found$se, ci_level, df),
     stringsAsFactors = FALSE
   )
+  .ame_hold_no_se(out$term, found$no_se)
   if (k > 1L) {
     out$group <- rep(lev, times = nrow(block))
   }

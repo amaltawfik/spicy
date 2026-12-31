@@ -504,12 +504,8 @@
   if (!identical(class(rows), "data.frame")) {
     rows <- as.data.frame(rows)
   }
-  about <- rows
-  if (!is.null(rows$factor_term)) {
-    about$term <- ifelse(is.na(rows$factor_term), rows$term, rows$factor_term)
-  }
   hit <- vapply(
-    .ame_rows_vars(about),
+    .ame_rows_vars(rows),
     function(v) any(v %in% frozen$variables),
     NA
   )

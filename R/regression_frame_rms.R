@@ -1617,7 +1617,9 @@ as_regression_frame.Glm <- function(
 # an AME is linear in the predictions: the category AME are the same
 # differences of the tail AME (L), and their SE the delta method on the
 # Jacobian of avg_slopes() (J) and the variance of the coefficients (V),
-# sqrt(diag(L J V J' L')). NULL when the table is not on the tail scale.
+# sqrt(diag(L J V J' L')). A tail without a derivative (.ame_along_axes())
+# leaves its two categories without SE. NULL when the table is not on the tail
+# scale.
 .lrm_category_ame <- function(ame_table, fit, vc, ci_level) {
   cuts <- .lrm_cut_names(fit)
   grp <- as.character(ame_table$group %||% rep(NA, nrow(ame_table)))
@@ -1643,9 +1645,12 @@ as_regression_frame.Glm <- function(
   J <- .ame_jacobian(ame_table)
   V <- as.matrix(vc %||% stats::vcov(fit))
   V <- V[colnames(J), colnames(J), drop = FALSE]
+  none <- is.na(rowSums(J))
+  J[none, ] <- 0
   LJ <- L %*% J
   est <- drop(L %*% ame_table$estimate)
   se <- sqrt(rowSums((LJ %*% V) * LJ))
+  se[rowSums(L[, none, drop = FALSE] != 0) > 0] <- NA
   crit <- stats::qnorm(1 - (1 - ci_level) / 2)
   data.frame(
     term = rep(ame_table$term[first], each = k),

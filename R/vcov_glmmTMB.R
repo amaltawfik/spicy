@@ -417,7 +417,9 @@
 .glmmTMB_ame_robust <- function(ame_table, vc, ci_level) {
   J <- .ame_jacobian(ame_table)
   key <- sub("^cond~", "", colnames(J))
-  se <- suppressWarnings(sqrt(rowSums((J %*% vc[key, key, drop = FALSE]) * J)))
+  var <- rowSums((J %*% vc[key, key, drop = FALSE]) * J)
+  .ame_hold_no_se(ame_table$term, ifelse(var < 0, "negative", NA))
+  se <- sqrt(ifelse(var < 0, NA, var))
   crit <- stats::qnorm(1 - (1 - ci_level) / 2)
   ame_table$std.error <- se
   ame_table$statistic <- ame_table$estimate / se

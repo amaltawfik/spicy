@@ -1896,7 +1896,8 @@ the median survival time (\link{table_regression_survival}).
 For most classes, the standard error of an AME rests on numerical
 derivatives, exact to about 1e-4 of its value: the one of a linear term
 of an \code{lmer()} fit can differ from the standard error of its coefficient
-at the fifth digit.
+at the fifth digit. Beside a predictor that separates the outcomes they may
+not settle: the AME is then shown without SE, CI and p, with a warning.
 
 The AME is averaged over the data the model was fitted on, read again from
 the environment of the fit when the table is built: when they have changed

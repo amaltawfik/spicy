@@ -290,12 +290,11 @@ test_that("the standard error holds beside a predictor in large units", {
 test_that("the standard error holds beside a coefficient the data do not tell", {
   skip_on_cran()
   # Independent coefficients are their own axes, moved by their standard
-  # error, by no more than their size or 1, and in proportion to their size
-  # without a variance.
+  # error, and in proportion to their size without a variance.
   b <- c(2, -11, 1e6, 1e-6, 0.5, 0)
   se <- c(0.1, 3428, 5e4, 1e-7, NA, NA)
   axes <- .ame_axes_of(b, diag(c(se[1:4]^2, 0, NA)))
-  moved <- c(0.1, 11, 5e4, 1e-7, 5e-4, 1e-7)
+  moved <- c(0.1, 3428, 5e4, 1e-7, 5e-4, 1e-7)
   expect_equal(rowSums(abs(axes$moves)) / moved, rep(1, 6))
   expect_equal(axes$moves %*% axes$inverse, diag(6L))
   expect_equal(axes$own / se, ifelse(is.na(se), NA, 1))
@@ -331,6 +330,300 @@ test_that("the standard error holds beside a coefficient the data do not tell", 
     sqrt(drop(J %*% stats::vcov(fit)$cond %*% J)),
     tolerance = 1e-3
   )
+})
+
+# What .ame_along_axes() says of the AME `f()` of independent coefficients at 0,
+# of standard errors `se`, and the axes it asked for.
+along_axes <- function(f, se) {
+  k <- length(se)
+  est <- f(numeric(k))
+  asked <- list()
+  ways <- function(moves) {
+    asked <<- c(asked, list(which(rowSums(moves != 0) > 0)))
+    way <- function(by) {
+      J <- apply(moves, 2L, function(m) (f(by * m) - est) / by)
+      matrix(J, nrow = length(est))
+    }
+    list(up = way(0.03), down = way(-0.021))
+  }
+  V <- diag(se^2, k)
+  grain <- rep(.Machine$double.eps, length(est))
+  axes <- .ame_axes_of(numeric(k), V)
+  c(.ame_along_axes(axes, est, V, ways, grain), list(asked = asked))
+}
+
+test_that("a move along an axis is cut until the AME is straight over it", {
+  skip_on_cran()
+  # A curve that bends little over 0.03 standard errors: one move.
+  found <- along_axes(function(b) stats::plogis(0.4 + b), 0.2)
+  slope <- stats::dlogis(0.4)
+  expect_length(found$asked, 1L)
+  expect_equal(drop(found$J), slope, tolerance = 1e-4)
+  expect_equal(found$se, 0.2 * slope, tolerance = 1e-4)
+  # A probability of 4e-8 with a standard error of 5000 on the logit scale, in
+  # the same AME as an ordinary coefficient, whose axis is moved twice. An AME
+  # that does not exist asks for nothing.
+  level <- function(b) c(stats::plogis(b[1L] - 17) + b[2L], NA)
+  found <- along_axes(level, c(5000, 1e-4))
+  slope <- stats::dlogis(17)
+  expect_equal(found$J[1L, ] / c(slope, 1), c(1, 1), tolerance = 1e-3)
+  expect_equal(
+    found$se[1L] / sqrt((5000 * slope)^2 + 1e-8),
+    1,
+    tolerance = 1e-3
+  )
+  expect_identical(found$asked[1:2], list(1:2, 1:2))
+  expect_identical(unique(found$asked[-(1:2)]), list(1L))
+  expect_identical(found$no_se, c(NA, NA))
+  expect_identical(is.na(found$se), c(FALSE, TRUE))
+  # The first moves take 10 probabilities to 1 one way, and 7 to 0 the other:
+  # the two derivatives are the same.
+  both <- function(b) 10 * stats::plogis(b - 17) + 7 * stats::plogis(b + 17)
+  expect_equal((both(150) - 7) / 0.03, (7 - both(-105)) / 0.021)
+  found <- along_axes(both, 5000)
+  expect_equal(drop(found$J) / (17 * slope), 1, tolerance = 1e-3)
+  # Nor does a model without a variance.
+  found <- along_axes(level, c(NA, NA))
+  expect_length(found$asked, 1L)
+  expect_identical(found$no_se, c(NA, NA))
+  expect_true(all(is.na(found$se)))
+  # A move may end where the model predicts nothing.
+  root <- function(b) if (b < -1) NA_real_ else sqrt(1 + b)
+  found <- along_axes(root, 1000)
+  expect_equal(drop(found$J), 0.5, tolerance = 1e-3)
+})
+
+test_that("a derivative that does not settle gives no standard error", {
+  skip_on_cran()
+  # A corner, and an AME whose standard error is below its rounding. The other
+  # AME keeps its own.
+  for (f in list(abs, function(b) 1 + stats::plogis(b / 1e-7 - 35))) {
+    found <- along_axes(function(b) c(f(b[1L]) + b[2L], b[2L]), c(1, 1e-10))
+    expect_length(found$asked, 1L + .AME_AXIS_CUTS)
+    expect_identical(found$no_se, c("unsettled", NA))
+    expect_identical(is.na(found$J), matrix(c(TRUE, FALSE), 2L, 2L))
+    expect_equal(found$J[2L, ], c(0, 1))
+    expect_equal(found$se / 1e-10, c(NA, 1))
+  }
+})
+
+test_that("the standard error holds beside a level without events", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("mgcv")
+  skip_if_not_installed("glmmTMB")
+  skip_if_not_installed("MASS")
+  # The data say nothing of the level `a`, whose standard error is in the
+  # hundreds or the thousands on the logit scale: 0.03 of it takes the
+  # probabilities from 0 to 1.
+  d <- slope_data()
+  d$lev <- factor(rep(c("a", "b", "c"), 100L))
+  d$hit <- ifelse(d$lev == "a", 0L, d$yb)
+  # The AME of the levels `b` and `c` and of `z`, and their standard errors, by
+  # hand: those of a logit of coefficients `b`, of variance `V`.
+  by_hand <- function(b, V, off = 0) {
+    prob <- function(X) stats::plogis(drop(X %*% b) + off)
+    curve <- function(X) prob(X) * (1 - prob(X))
+    all_in <- function(lev) cbind(1, lev == "b", lev == "c", d$z)
+    X0 <- all_in("a")
+    level <- function(X) {
+      J <- colMeans(curve(X) * X - curve(X0) * X0)
+      c(mean(prob(X) - prob(X0)), sqrt(drop(J %*% V %*% J)))
+    }
+    X <- all_in(d$lev)
+    J <- b[[4L]] * colMeans(curve(X) * (1 - 2 * prob(X)) * X)
+    J[4L] <- J[4L] + mean(curve(X))
+    slope <- c(b[[4L]] * mean(curve(X)), sqrt(drop(J %*% V %*% J)))
+    rbind(level(all_in("b")), level(all_in("c")), slope)
+  }
+  expect_by_hand <- function(res, exact, group = NULL) {
+    ame <- res$ame[!res$ame$is_reference %in% TRUE, ]
+    if (!is.null(group)) {
+      ame <- ame[ame$outcome_level == group, ]
+    }
+    expect_identical(sub("^.*: ", "", ame$term), c("levb", "levc", "z"))
+    expect_equal(ame$estimate, unname(exact[, 1L]), tolerance = 1e-6)
+    expect_lt(max(abs(ame$se / exact[, 2L] - 1)), 1e-3)
+    expect_identical(res$said, character())
+  }
+  fit <- glm(hit ~ lev + z + offset(p), family = binomial, data = d)
+  expect_gt(max(.fit_vcov(fit)), 100^2)
+  expect_by_hand(slope_tab(fit), by_hand(coef(fit), .fit_vcov(fit), d$p))
+  fit <- mgcv::gam(hit ~ lev + z, family = binomial, data = d)
+  expect_gt(max(.fit_vcov(fit)), 100^2)
+  expect_by_hand(slope_tab(fit), by_hand(coef(fit), .fit_vcov(fit)))
+  fit <- glmmTMB::glmmTMB(hit ~ lev + z, family = binomial, data = d)
+  expect_gt(max(.fit_vcov(fit)), 100^2)
+  exact <- by_hand(glmmTMB::fixef(fit)$cond, .fit_vcov(fit))
+  expect_by_hand(slope_tab(fit), exact)
+  # An ordinal response held by one category, `hi`, in that level. The logit of
+  # the first category is that of its threshold less the other terms.
+  d$yo[d$lev == "a"] <- "hi"
+  fit <- MASS::polr(yo ~ lev + z + offset(p), data = d, Hess = TRUE)
+  turn <- rbind(c(0, 0, 0, 1, 0), -cbind(diag(3L), 0, 0))
+  V <- turn %*% .fit_vcov(fit) %*% t(turn)
+  expect_gt(max(V), 100^2)
+  b <- drop(turn %*% c(coef(fit), fit$zeta))
+  expect_by_hand(slope_tab(fit), by_hand(b, V, -d$p), "lo")
+})
+
+test_that("an AME whose derivative does not settle has no standard error", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("mgcv")
+  d <- slope_data()
+  d$lev <- factor(rep(c("a", "b", "c"), 100L))
+  d$hit <- ifelse(d$lev == "a", 0L, d$yb)
+  fits <- list(
+    mgcv::gam(hit ~ lev + z, family = binomial, data = d),
+    glm(hit ~ lev + z + offset(p), family = binomial, data = d)
+  )
+  # No move is small enough. One warning names the variables, a factor as one.
+  local_mocked_bindings(.AME_AXIS_BEND = -1, .AME_AXIS_CUTS = 0L)
+  for (fit in fits) {
+    res <- slope_tab(fit)
+    ame <- res$ame[!res$ame$is_reference %in% TRUE, ]
+    expect_identical(nrow(ame), 3L)
+    expect_true(all(is.finite(ame$estimate)))
+    expect_true(all(is.na(ame[c("se", "ci_low", "ci_high", "p_value")])))
+    expect_length(res$said, 1L)
+    expect_match(res$said, "AME of `lev`, `z`: the", fixed = TRUE)
+  }
+  # The slope of an nls() over a step of its own. That of `z` is left to
+  # marginaleffects.
+  fit <- nls(yi ~ a + b * log(inc) + e * z, d, list(a = 2, b = 0.5, e = 0))
+  res <- slope_tab(fit)
+  expect_setequal(res$ame$term, c("inc", "z"))
+  expect_true(all(is.finite(res$ame$estimate)))
+  expect_identical(is.na(res$ame$se), res$ame$term == "inc")
+  expect_length(res$said, 1L)
+  expect_match(res$said, "AME of `inc`: the", fixed = TRUE)
+})
+
+test_that("a fit almost without residual keeps the standard errors of its AME", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("mgcv")
+  d <- slope_data()
+  d$y <- 2 * d$x + d$p + 1e-10 * d$z
+  # 0.03 standard errors are below the rounding of the predictions. The AME of
+  # an additive model is its coefficient.
+  fit <- glm(y ~ x + age + offset(p), data = d)
+  expect_warning(res <- slope_tab(fit), "gaussian / identity glm")
+  expect_identical(res$ame$term, c("x", "age"))
+  se <- res$b$se[match(res$ame$term, res$b$term)]
+  expect_true(all(se > 0 & se < 1e-10))
+  expect_equal(res$ame$se / se, c(1, 1), tolerance = 1e-2)
+  expect_identical(res$said, character())
+  # The rounding is that of the terms, 1e5 times their sum beside a year and
+  # its square.
+  d$year <- (8 * seq_len(nrow(d))) %% 35 - 17
+  bent <- d$age + 0.2 * d$year - 0.01 * d$year^2 + d$p
+  d$bent <- bent * (1 + 1e-7 * d$z)
+  curve <- quote(glm(
+    bent ~ age + year + I(year^2) + offset(p),
+    family = Gamma("identity"),
+    data = d
+  ))
+  expect_same_since(curve, d, 2L)
+  # Without any, the standard errors are 0, which marginaleffects takes for
+  # none.
+  fit <- mgcv::gam(y ~ x + age, data = d)
+  fit$Vp[] <- 0
+  res <- slope_tab(fit)
+  expect_identical(res$ame$term, c("x", "age"))
+  expect_true(all(res$b$se == 0))
+  expect_true(all(res$ame$se == 0 & res$ame$p_value == 0))
+  expect_equal(res$ame$ci_high, res$ame$estimate)
+  expect_identical(res$said, character())
+})
+
+test_that("an AME of negative variance has no standard error, and says so", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("mgcv")
+  d <- year_data()
+  said <- "Negative variance of the AME of %s; SE, CI and p are left empty."
+  # Those of the coefficients are negative too, and said.
+  fit <- mgcv::gam(hit ~ year + z, family = binomial, data = d)
+  fit$Vp <- -fit$Vp
+  res <- slope_tab(fit)
+  expect_identical(res$ame$term, c("year", "z"))
+  expect_true(all(is.finite(res$ame$estimate) & is.na(res$ame$se)))
+  expect_length(res$said, 2L)
+  about <- grep("of the AME", res$said, fixed = TRUE, value = TRUE)
+  expect_length(about, 1L)
+  expect_match(about, sprintf(said, "`year`, `z`"), fixed = TRUE)
+  # That of one AME alone, differentiated along the axes: the coefficients keep
+  # theirs.
+  d$year <- 107 + d$year
+  fit <- mgcv::gam(hit ~ year + I(year^2) + z, family = binomial, data = d)
+  tab <- .spicy_avg_ame(fit, newdata = d)
+  J <- attr(tab, "spicy_derivative")[tab$term == "year", ]
+  u <- drop(fit$Vp %*% J)
+  fit$Vp <- fit$Vp - 2 * tcrossprod(u) / sum(u * J)
+  res <- slope_tab(fit)
+  expect_true(all(res$b$se > 0))
+  expect_identical(res$ame$term, c("year", "z"))
+  expect_true(all(is.finite(res$ame$estimate)))
+  expect_identical(is.na(res$ame$se), c(TRUE, FALSE))
+  expect_length(res$said, 1L)
+  expect_match(res$said, sprintf(said, "`year`"), fixed = TRUE)
+})
+
+test_that("an AME without a derivative leaves the others theirs", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("sandwich")
+  skip_if_not_installed("clubSandwich")
+  skip_if_not_installed("rms")
+  d <- year_data()
+  d$year <- 2007 + d$year
+  # The table of `fit` when the AME of row `i` has none.
+  along <- .ame_along_axes
+  without <- function(i, fit, ...) {
+    local_mocked_bindings(.ame_along_axes = function(...) {
+      found <- along(...)
+      found$J[i, ] <- found$se[i] <- NA
+      found$no_se[i] <- "unsettled"
+      found
+    })
+    slope_tab(fit, ...)
+  }
+  fit <- glm(
+    cases ~ site + z + year + I(year^2) + offset(log(pop)),
+    family = poisson,
+    data = d
+  )
+  want <- slope_tab(fit, vcov = "CR2", cluster = d$g)
+  expect_true(all(want$ame$se[!want$ame$is_reference %in% TRUE] > 0))
+  # The first is that of `pop`, of the offset alone: it is not shown.
+  res <- without(1L, fit, vcov = "CR2", cluster = d$g)
+  expect_equal(res$ame, want$ame)
+  expect_identical(res$said, character())
+  # The others keep their degrees of freedom too.
+  res <- without(2L, fit, vcov = "CR2", cluster = d$g)
+  lost <- res$ame$term == "site2"
+  expect_identical(sum(lost), 1L)
+  expect_identical(is.na(res$ame$se), is.na(want$ame$se) | lost)
+  expect_equal(res$ame$estimate, want$ame$estimate)
+  expect_equal(res$ame$se[!lost], want$ame$se[!lost])
+  expect_equal(res$ame$df[!lost], want$ame$df[!lost])
+  expect_length(res$said, 1L)
+  expect_match(res$said, "AME of `site`", fixed = TRUE)
+  # The AME of a category of an ordinal lrm() is the difference of those of two
+  # tails. The first is that of `hi`, on which `mid` rests too.
+  fit <- rms::lrm(yo ~ log(inc) + z, data = d)
+  want <- slope_tab(fit)
+  res <- without(1L, fit)
+  lost <- grepl("inc", res$ame$term) & res$ame$outcome_level != "lo"
+  expect_identical(sum(lost), 2L)
+  expect_true(all(want$ame$se > 0))
+  expect_identical(is.na(res$ame$se), lost)
+  expect_equal(res$ame$estimate, want$ame$estimate)
+  expect_equal(res$ame$se[!lost], want$ame$se[!lost])
+  expect_length(res$said, 1L)
+  expect_match(res$said, "AME of `inc`", fixed = TRUE)
 })
 
 test_that("a good default step leaves the AME of avg_slopes() as it is", {

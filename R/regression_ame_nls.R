@@ -282,7 +282,9 @@
     eval(call("~", call("I", stats::formula(fit)[[3L]])))
   )
   lost <- .ame_undefined(model, data, ame_type, vars)
-  .ame_blank_step(as.data.frame(tab), structure(lost, drop = NULL))
+  rows <- .ame_blank_step(as.data.frame(tab), structure(lost, drop = NULL))
+  .warn_ame_no_se(rows)
+  rows
 }
 
 # The rows of the AME `tab` of one variable, a number (`levels` NULL) or a
