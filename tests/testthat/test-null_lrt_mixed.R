@@ -451,6 +451,18 @@ test_that("a glmmTMB model without a residual variance has no LR test", {
   re <- as_regression_frame(fit)$info$random_effects
   expect_true(all(c("g", "obs") %in% re$variance_components$group))
   expect_null(re$null_lrt)
+  # `obs` stands for the residual: the conditional R-squared has a meaning.
+  sd <- vapply(
+    glmmTMB::VarCorr(fit)$cond,
+    function(v) attr(v, "stddev")[[1L]],
+    numeric(1)
+  )
+  var_f <- stats::var(stats::predict(fit, re.form = NA))
+  expect_equal(
+    .nakagawa_r2(fit)$conditional,
+    (var_f + sd[["g"]]^2) / (var_f + sum(sd^2)),
+    tolerance = 1e-6
+  )
 })
 
 

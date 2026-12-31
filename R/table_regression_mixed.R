@@ -526,7 +526,9 @@
 #'     family with another link than the identity, a Gamma with another
 #'     link than the log. Empty too for `gls`, for a dispersion that
 #'     depends on covariates, and for a weighted `glmer()` of a family with
-#'     a scale.
+#'     a scale. Without a residual variance (`dispformula = ~ 0`), the
+#'     conditional R-squared, 1 whatever the data, and `"sigma"` are left
+#'     empty.
 #'   \item `"theta"`, `"delta"`, `"phi"`: the dispersion of a
 #'     negative-binomial family or the precision of a beta family, a row of
 #'     the default table after the counts when the model estimates it.

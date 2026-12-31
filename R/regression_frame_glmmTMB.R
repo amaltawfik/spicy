@@ -596,7 +596,9 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
 #   * phi: beta, betabinomial and ordbeta, where sigma() is the betareg
 #     precision (the help page gives the last two beta's parameterization).
 # A modeled dispersion (dispformula with covariates) is not one number:
-# every cell stays blank, as betareg's phi does.
+# every cell stays blank, as betareg's phi does. So does sigma without a
+# residual variance (`dispformula = ~ 0`): sigma() gives the 1e-4 glmmTMB
+# holds it at.
 .glmmTMB_dispersion_stats <- function(fit, fam) {
   out <- list(
     sigma = NA_real_,
@@ -605,7 +607,7 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
     delta = NA_real_,
     phi = NA_real_
   )
-  if (!.glmmTMB_constant_dispersion(fit)) {
+  if (!.glmmTMB_constant_dispersion(fit) || .glmmTMB_no_residual(fit)) {
     return(out)
   }
   s <- tryCatch(as.numeric(stats::sigma(fit)), error = function(e) NA_real_)

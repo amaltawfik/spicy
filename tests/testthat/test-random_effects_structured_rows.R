@@ -875,7 +875,7 @@ test_that("profile intervals reach the rows of a structured lme4 block", {
   expect_equal(rank_of(rhs, one, named = FALSE), 1:4)
 })
 
-test_that("a model without a residual variance has no row and no test for it", {
+test_that("a model without a residual variance has no statistic of it", {
   skip_on_cran()
   skip_if_not_installed("glmmTMB", "1.1.15")
   # The usual form of a structured covariance with one observation per
@@ -887,6 +887,15 @@ test_that("a model without a residual variance has no row and no test for it", {
   expect_identical(.rs_labels(tab), c("\u03c3 g ft", "\u03c1 g ft (AR(1))"))
   expect_no_match(.rs_note(tab), "LR test")
   expect_null(.compute_null_model_lrt(fit))
+  # glmmTMB holds sigma at 1e-4.
+  expect_lt(stats::sigma(fit), 2e-4)
+  expect_identical(as_regression_frame(fit)$info$fit_stats$sigma, NA_real_)
+  # The random effects hold what the fixed effects leave of the variance.
+  r2 <- .nakagawa_r2(fit)
+  expect_true(is.na(r2$conditional))
+  v <- unlist(.nakagawa_components(fit))
+  expect_equal(r2$marginal, v[["var_f"]] / sum(v))
+  expect_gt(v[["var_g"]], 0)
 })
 
 test_that("a glmmTMB fit without its covariance matrices is refused", {

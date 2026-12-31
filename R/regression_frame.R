@@ -2214,9 +2214,15 @@ validate_regression_frame <- function(frame) {
   if (!is.finite(total) || total <= 0) {
     return(.nakagawa_na())
   }
+  # Without a residual variance (`dispformula = ~ 0`), the random effects hold
+  # what the fixed effects leave: the conditional R^2 is 1 whatever the data,
+  # unless one of the terms has a level per row.
+  all_random <- inherits(fit, "glmmTMB") &&
+    v$var_o == 0 &&
+    .glmmTMB_no_residual(fit)
   list(
     marginal = v$var_f / total,
-    conditional = (v$var_f + v$var_g) / total
+    conditional = if (all_random) NA_real_ else (v$var_f + v$var_g) / total
   )
 }
 
