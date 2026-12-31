@@ -1650,7 +1650,7 @@ detect_factor_term_meta <- function(fit) {
     return(held[!.is_survival_special(names(held))])
   }
   held <- .nlme_factor_levels(fit)
-  dropped <- fit[["collin.var"]]
+  dropped <- .fixest_left_out(fit)
   cf <- fit$coefficients
   cf <- c(names(if (is.list(cf)) cf$fixed else cf), dropped)
   # Cut at the ":" of an interaction: a level or a name, then in backticks,

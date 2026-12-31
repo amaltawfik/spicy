@@ -996,9 +996,17 @@ test_that("an IV fixest fit refuses the AME only without an exogenous regressor"
   expect_match(m, "instrumental-variables `fixest` fit without", fixed = TRUE)
   expect_match(m, "leaves the endogenous regressors", fixed = TRUE)
   expect_match(m, "`ivreg::ivreg()`", fixed = TRUE)
+  # An instrument left out as collinear is no exogenous regressor.
+  d <- .class_fixture_data()
+  fit <- fixest::feols(yiv ~ 1 | xen ~ inst + I(2 * inst), d, notes = FALSE)
+  expect_error(
+    table_regression(fit, show_columns = c("b", "ame")),
+    "instrumental-variables `fixest` fit without",
+    fixed = TRUE,
+    class = "spicy_invalid_input"
+  )
   # With an exogenous regressor, fixest predicts from the second-stage
   # coefficients: the AME of each regressor is its coefficient.
-  d <- .class_fixture_data()
   for (fit in list(
     fixest::feols(yiv ~ x | xen ~ inst, d),
     fixest::feols(yiv ~ x | g | xen ~ inst, d)

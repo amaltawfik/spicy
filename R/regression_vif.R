@@ -406,7 +406,7 @@
     assign[rows %in% paste0(f$key, f$levels)] <-
       match(f$key, attr(trm, "term.labels"))
   }
-  lost <- .fixest_row_terms(as.character(fit[["collin.var"]]), fit)
+  lost <- .fixest_row_terms(.fixest_left_out(fit), fit)
   lost <- X[, colnames(X) %in% lost, drop = FALSE]
   fe <- do.call(cbind, lapply(fit$fixef_id, as.integer))
   left <- if (is.null(fe) || nrow(fe) != nrow(X)) {

@@ -2518,6 +2518,11 @@ test_that("a linear fixest fit has the AME of all its regressors", {
     # An instrument reads `z`, which insight lists with the instruments alone:
     # its AME was missing without a word.
     fixest::feols(y ~ z | x ~ v + v:z, d),
+    # `z` and `g` are instruments themselves: fixest names them among the
+    # columns it left out, though they have coefficients.
+    fixest::feols(y ~ z + g | x ~ v * z + v:g, d),
+    fixest::feols(y ~ z + g | id | x ~ v * g + z, d),
+    fixest::feols(y ~ z | x ~ v * z, d, lean = TRUE),
     # No prediction evaluates an instrument.
     fixest::feols(y ~ z | x ~ rank(v), d),
     fixest::feols(y ~ z | id | x ~ rank(v), d)

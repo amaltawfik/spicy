@@ -581,6 +581,9 @@ test_that("fixest: the VIF of the regressors within the absorbed effects", {
   X[, 1L] <- stats::lm.fit(Z, X[, 1L])$fitted.values
   hand <- .vc_hand(solve(crossprod(X)))
   expect_equal(.vc_at(iv), hand, tolerance = 1e-8)
+  # `z` as an instrument too: the same model.
+  same <- fixest::feols(y ~ z + g | id | x ~ iv + z, d, notes = FALSE)
+  expect_equal(.vc_at(same), hand, tolerance = 1e-8)
   iv_rob <- estimatr::iv_robust(
     y ~ x + z + g | iv + z + g,
     d,

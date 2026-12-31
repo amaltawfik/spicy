@@ -886,11 +886,7 @@ as_regression_frame.fixest <- function(
 # (checked with fixest 0.14.2).
 .fixest_iv_without_exogenous <- function(fit) {
   .fixest_is_iv_second_stage(fit) &&
-    length(setdiff(
-      c(names(stats::coef(fit)), as.character(fit[["collin.var"]])),
-      c("(Intercept)", as.character(fit[["iv_endo_names_fit"]]))
-    )) ==
-      0L
+    length(all.vars(stats::formula(fit, type = "linear")[[3L]])) == 0L
 }
 
 # TRUE for the frame of a `lean = TRUE` feols fit with fixed effects,
@@ -912,8 +908,8 @@ as_regression_frame.fixest <- function(
 # the parent, label and level position of the B row of its term, so a
 # coefficient never prints twice. The second stage of an IV fit names
 # an endogenous regressor "fit_<x>" where the AME names <x>. fixest
-# drops a collinear coefficient (fit$collin.var) where lm keeps an NA,
-# so the AME marginaleffects computes for it (a 0) is dropped too.
+# drops a collinear coefficient (.fixest_left_out()) where lm keeps an
+# NA, so the AME marginaleffects computes for it (a 0) is dropped too.
 .fixest_align_ame_rows <- function(coefs, fit) {
   # marginaleffects can report the response of an IV fit whose
   # endogenous regressor is transformed (`log(x)`) as a regressor, with
@@ -966,7 +962,7 @@ as_regression_frame.fixest <- function(
       coefs$term[i] <- paste0(pre[one], lvl)
     }
   }
-  collin <- as.character(fit[["collin.var"]])
+  collin <- .fixest_left_out(fit)
   # Every factor of a coefficient "<x>::<a>:<z>::<b>" is an i() variable.
   i_names <- function(x) {
     unique(unlist(regmatches(x, gregexpr("[^:]+(?=::)", x, perl = TRUE))))
@@ -1150,6 +1146,13 @@ as_regression_frame.fixest <- function(
   length(fit$fixef_vars) > 0L
 }
 
+# The columns of its design that a fixest fit left out as collinear. An
+# instrument that is a regressor of the model too, `z` in
+# `y ~ z | x ~ v * z`, is among those fixest names, and has a coefficient.
+.fixest_left_out <- function(fit) {
+  setdiff(as.character(fit[["collin.var"]]), names(fit$coefficients))
+}
+
 
 # The data of a fixest fit: its estimation sample, or the original data
 # when the fit no longer records which rows it used (`lean = TRUE`,
@@ -1308,7 +1311,8 @@ as_regression_frame.fixest <- function(
   X <- tryCatch(
     suppressWarnings(stats::model.matrix(
       fit,
-      type = if (isTRUE(fit$is_iv) && !second) "iv.rhs1" else "rhs"
+      type = if (isTRUE(fit$is_iv) && !second) "iv.rhs1" else "rhs",
+      collin.rm = FALSE
     )),
     error = function(e) NULL
   )
@@ -1326,8 +1330,9 @@ as_regression_frame.fixest <- function(
     apart <- Reduce(`[`, fit$obs_selection, apart)
     b <- b[!names(b) %in% setdiff(all.vars(fit$NL.fml), names(data))]
   }
+  kept <- setdiff(colnames(X), .fixest_left_out(fit))
   read <- !is.null(X) && !is.null(apart)
-  if (!read || !setequal(colnames(X), names(b)) || nrow(X) != fit$nobs) {
+  if (!read || !setequal(kept, names(b)) || nrow(X) != fit$nobs) {
     return(NULL)
   }
   eta <- drop(X[, names(b), drop = FALSE] %*% b) +
