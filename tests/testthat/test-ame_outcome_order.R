@@ -162,6 +162,43 @@ test_that("an empty level of the outcome leaves the others in their order", {
   expect_equal(rows$estimate, own$estimate, tolerance = 1e-6)
 })
 
+# marginaleffects takes the categories of these fits for the levels of the
+# outcome in the data: the AME of a category the formula renames had no name.
+test_that("the categories a formula renames have the AME of the column", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  fits <- list(
+    MASS = quote(MASS::polr(OUTCOME ~ x + g, d, Hess = TRUE)),
+    ordinal = quote(ordinal::clm(OUTCOME ~ x + g, data = d)),
+    survey = quote(survey::svyolr(
+      OUTCOME ~ x + g,
+      survey::svydesign(ids = ~1, weights = ~w, data = d)
+    ))
+  )
+  fits <- fits[vapply(names(fits), requireNamespace, NA, quietly = TRUE)]
+  d <- outcome_data()
+  ranks <- c("1st", "2nd", "3rd", "4th")
+  d$ranked <- factor(d$level, labels = ranks)
+  same <- c("term", "outcome_level", "estimate", "std.error")
+  for (engine in names(fits)) {
+    column <- outcome_rows(fits[[engine]], quote(ranked), d)
+    expect_setequal(column$outcome_level, ranks)
+    # One category, as forcats::fct_recode(level, top = "very high"), all of
+    # them, and one to the empty string.
+    for (named in list(
+      c("very low", "low", "high", "top"),
+      c("I", "II", "III", "IV"),
+      c("", "low", "high", "very high")
+    )) {
+      outcome <- bquote(factor(level, labels = .(named)))
+      want <- column[same]
+      want$outcome_level <- named[match(want$outcome_level, ranks)]
+      rows <- outcome_rows(fits[[engine]], outcome, d)
+      expect_equal(rows[same], want, tolerance = 1e-6, info = engine)
+    }
+  }
+})
+
 # predict() of a clm evaluated the outcome again, on data without its
 # variable: the AME were empty, or one number for every category.
 test_that("a clm whose formula computes the outcome has the AME of the column", {

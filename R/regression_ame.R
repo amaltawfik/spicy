@@ -625,6 +625,21 @@
   fit
 }
 
+# The predictions of a polr, svyolr or clm fit, one group of rows per category,
+# under the names of the model. marginaleffects (1.0.0) looks them up among the
+# levels of the outcome in the data, where a category the formula renames,
+# `factor(k, labels = c("L", "M", "H"))`, has no name.
+#' @exportS3Method marginaleffects::get_predict
+#' @noRd
+get_predict.spicy_ordinal <- function(model, type, ...) {
+  class(model) <- setdiff(class(model), "spicy_ordinal")
+  # marginaleffects takes `type` from the first class, unknown to it.
+  p <- marginaleffects::get_predict(model, type = .ame_scale(model), ...)
+  lev <- .outcome_levels(model)
+  p$group <- factor(rep(lev, each = nrow(p) / length(lev)), levels = lev)
+  p
+}
+
 # Does the call `term` make classes of the variable `v` of `data`? Each of them
 # holds one value, or none holds a number just beside the values: `factor(k,
 # labels = c("lo", "lo", "hi"))` joins them one by one, `cut(k, 3)` by their
@@ -5332,6 +5347,9 @@ extract_ame_glm <- function(
     if (inherits(fit, c("multinom", "mblogit"))) {
       # Predicted under the names of their categories (get_predict()).
       class(fit_ame) <- c("spicy_multinom", class(fit_ame))
+    }
+    if (inherits(fit, c("polr", "svyolr", "clm"))) {
+      class(fit_ame) <- c("spicy_ordinal", class(fit_ame))
     }
     # marginaleffects would look for the data of a vglm from its envelope, and
     # take its model frame when a matrix response stands outside them.
