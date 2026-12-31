@@ -1359,9 +1359,9 @@ output may still change.
     standard errors of its AME. They were empty.
   * An aliased predictor of a `svyglm()`, `lmer()`, or `glmer()` model
     has empty AME cells. It showed an AME of 0.
-  * A `survreg()`, `glmmTMB()`, `polr()`, or `svyolr()` model with an
-    aliased predictor keeps the AME of its other predictors. They were
-    empty.
+  * A `survreg()`, `polr()`, or `svyolr()` model with an aliased
+    predictor keeps the AME of its other predictors, as does a
+    `glmmTMB()` model without random effects. They were empty.
   * `svyolr()`: the standard errors were several times too large or too
     small, and are corrected.
   * The AME use the fitted spline basis and offset of `svyglm()`, the
