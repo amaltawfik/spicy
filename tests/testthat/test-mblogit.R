@@ -778,3 +778,111 @@ test_that("a non-converged mblogit fit says so", {
   )
   expect_no_warning_except_deprecated(table_regression(fc2))
 })
+
+# ---- Offset ----------------------------------------------------------------
+
+test_that("the offset() mblogit() leaves out of the fit is said, and not noted", {
+  skip_on_cran()
+  skip_if_not_installed("mclogit")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  d <- .mb_sim()
+  mb <- function(f, ...) {
+    do.call(mclogit::mblogit, list(f, data = d, trace = FALSE, ...))
+  }
+  fit <- mb(y ~ x + g + offset(3 * o))
+  bare <- mb(y ~ x + g)
+  expect_equal(coef(fit), coef(bare), tolerance = 1e-10)
+  show <- c("b", "se", "ame", "ame_se")
+  expect_warning(
+    tab <- table_regression(fit, show_columns = show),
+    "`mblogit()` left the `offset()` of its formula out of the fit.",
+    fixed = TRUE,
+    class = "spicy_caveat"
+  )
+  expect_no_match(attr(tab, "note"), "Offset", fixed = TRUE)
+  # The table of the model as it is fitted: `o` has no effect.
+  want <- broom::tidy(table_regression(bare, show_columns = show))
+  expect_equal(sum(want$estimate_type == "ame"), 6L)
+  expect_equal(broom::tidy(tab), want, tolerance = 1e-8)
+  # A predictor the offset reads keeps the effect of its coefficient.
+  both <- mb(y ~ x + g + offset(3 * x))
+  expect_warning(
+    tab <- table_regression(both, show_columns = show),
+    class = "spicy_caveat"
+  )
+  expect_equal(broom::tidy(tab), want, tolerance = 1e-8)
+})
+
+test_that("the `offset` argument of mblogit() is in the table, as for multinom", {
+  skip_on_cran()
+  skip_if_not_installed("mclogit")
+  skip_if_not_installed("nnet")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  d <- .mb_sim()
+  O <- cbind(0, 3 * d$o, -2 * d$o)
+  d$O <- O
+  for (y in c("y", "M")) {
+    f <- stats::reformulate(c("x", "g"), y)
+    fit <- do.call(
+      mclogit::mblogit,
+      list(f, data = d, offset = O[, -1L], trace = FALSE)
+    )
+    ref <- do.call(
+      nnet::multinom,
+      list(
+        stats::update(f, . ~ . + offset(O)),
+        data = d,
+        trace = FALSE,
+        reltol = 1e-12,
+        maxit = 1000
+      )
+    )
+    fr <- as_regression_frame(fit)
+    want <- as_regression_frame(ref)
+    expect_equal(fr$coefs$estimate, want$coefs$estimate, tolerance = 1e-4)
+    # The null model keeps the offset.
+    r2 <- "pseudo_r2_mcfadden"
+    expect_equal(
+      fr$info$fit_stats[[r2]],
+      want$info$fit_stats[[r2]],
+      tolerance = 1e-4
+    )
+    expect_gt(fr$info$fit_stats[[r2]], 0)
+  }
+  # An offset of 0 is none.
+  for (y in c("y", "M")) {
+    f <- stats::reformulate(c("x", "g"), y)
+    none <- lapply(list(NULL, 0 * O), function(o) {
+      fit <- do.call(
+        mclogit::mblogit,
+        list(f, data = d, offset = o, trace = FALSE)
+      )
+      as_regression_frame(fit)$info$fit_stats$pseudo_r2_mcfadden
+    })
+    expect_equal(none[[2L]], none[[1L]], tolerance = 1e-6)
+  }
+  fit <- do.call(
+    mclogit::mblogit,
+    list(y ~ x + g, data = d, offset = quote(O), trace = FALSE)
+  )
+  tab <- table_regression(fit, show_columns = c("b", "ame"))
+  expect_match(attr(tab, "note"), "Offset: O.", fixed = TRUE)
+  # The slope of `x` in the probabilities, the offset held.
+  prob <- function(x) {
+    X <- cbind(1, x, d$g == "b")
+    eta <- cbind(0, X %*% t(fit$coefmat)) + O
+    exp(eta) / rowSums(exp(eta))
+  }
+  slope <- unname(colMeans(prob(d$x + 1e-5) - prob(d$x - 1e-5))) / 2e-5
+  got <- as_regression_frame(fit, show_columns = c("b", "ame"))$coefs
+  got <- got[got$estimate_type == "ame" & got$parent_var == "x", ]
+  expect_setequal(got$outcome_level, c("p", "q", "r"))
+  expect_equal(
+    got$estimate[match(c("p", "q", "r"), got$outcome_level)],
+    slope,
+    tolerance = 1e-5
+  )
+  # Kept by group of identical rows, it gives no null model.
+  fit$offset <- O[1:10, ]
+  expect_true(is.na(.mblogit_null_loglik(.mblogit_counts(fit), fit$offset)))
+})

@@ -84,6 +84,9 @@
 #' the reference has no equation, and its AMEs complete the zero sum across
 #' categories. The default `show_columns` compacts to B, SE and p as for
 #' several models; request atomic tokens to restore the intervals.
+#' `mblogit()` counts its `offset` argument, and leaves an `offset()` of its
+#' formula out of the fit: a warning says so, and the table is that of the
+#' fit.
 #'
 #' The categories of an outcome given as a matrix of counts are named by its
 #' columns. A column without a name takes its rank, as nnet names those of a

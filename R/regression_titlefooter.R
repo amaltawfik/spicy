@@ -2376,7 +2376,8 @@ build_weights_offset_footer_block_from_frames <- function(
 # The offset of a fit: the offset() terms of its conditional formula, then
 # the `offset =` argument of its call, joined by " + "; NA without one, ""
 # when the call holds its values. plm() and flac() leave it out of the fit, and
-# their frames say so (.plm_warn_offset(), .flac_warn_offset()).
+# mblogit() that of its formula: their frames say so (.plm_warn_offset(),
+# .flac_warn_offset(), .mblogit_warn_offset()).
 .reg_offset_text <- function(fit) {
   if (is.null(fit) || inherits(fit, "plm") || .flac_offset_left_out(fit)) {
     return(NA_character_)
@@ -2390,7 +2391,7 @@ build_weights_offset_footer_block_from_frames <- function(
     x <- if (inherits(fit, "brmsfit")) fit$formula$formula else fit
     tryCatch(suppressWarnings(stats::terms(x)), error = function(e) NULL)
   }
-  out <- .terms_offset_exprs(tt)
+  out <- if (!inherits(fit, "mblogit")) .terms_offset_exprs(tt)
   cl <- tryCatch(stats::getCall(fit), error = function(e) NULL)
   if (is.call(cl) && !is.null(cl$offset) && !.rms_offset_left_out(fit)) {
     out <- c(out, .reg_call_expr_text(cl$offset))

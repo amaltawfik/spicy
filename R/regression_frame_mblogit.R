@@ -52,6 +52,7 @@ as_regression_frame.mblogit <- function(
   .spicy_require("mclogit", "An mblogit fit")
   .mblogit_refuse_unsupported(fit)
   fit <- .mblogit_named(fit)
+  .mblogit_warn_offset(fit)
   coefs <- .mblogit_coefs(fit, ci_level = ci_level)
   # HC0, CR0 and CR1 from the scores (.mblogit_estfun()), under the names
   # of coef(); the AME take the same matrix.
@@ -66,7 +67,7 @@ as_regression_frame.mblogit <- function(
   )
   coefs <- .attach_ame_to_frame_coefs(
     coefs,
-    fit,
+    .mblogit_for_ame(fit),
     ci_level,
     show_columns,
     vcov_type = vcov,
@@ -127,6 +128,54 @@ as_regression_frame.mblogit <- function(
     )
   }
   invisible(NULL)
+}
+
+# mblogit() counts its `offset` argument, and leaves the offset() terms of its
+# formula out of the fit without a word (mclogit 0.9.15).
+.mblogit_warn_offset <- function(fit) {
+  if (length(attr(fit$terms, "offset")) > 0L) {
+    spicy_warn(
+      c(
+        "`mblogit()` left the `offset()` of its formula out of the fit.",
+        "i" = paste0(
+          "Give it as the `offset` argument, a matrix with one column per ",
+          "category but the reference, and refit."
+        )
+      ),
+      class = "spicy_caveat"
+    )
+  }
+}
+
+# The fit its AME is taken on, with the offset it was fitted with. On new data
+# its predict() counts the offset() terms too, and reads the `offset` argument
+# in the call again: a matrix has no row for those marginaleffects adds to the
+# data, one per level of a factor. Its columns are put in the data instead.
+.mblogit_for_ame <- function(fit) {
+  fit <- .map_terms(fit, function(tt) {
+    attr(tt, "offset") <- NULL
+    tt
+  })
+  off <- fit$offset
+  # set_modeldata() came with marginaleffects 1.0.0.
+  if (is.null(off) || utils::packageVersion("marginaleffects") < "1.0.0") {
+    return(fit)
+  }
+  data <- .ame_model_data(fit)
+  at <- match(rownames(data), rownames(fit$model))
+  # The data are not found, or the offset is kept by group of identical rows.
+  if (
+    is.null(data) ||
+      isTRUE(attr(data, "spicy_from_frame")) ||
+      anyNA(at) ||
+      nrow(off) != nrow(fit$model)
+  ) {
+    return(fit)
+  }
+  columns <- paste0(".spicy_offset", seq_len(ncol(off)))
+  data[columns] <- as.data.frame(off[at, , drop = FALSE])
+  fit$call$offset <- as.call(lapply(c("cbind", columns), as.name))
+  marginaleffects::set_modeldata(fit, data)
 }
 
 # The categories of the response, in their order, and the reference: the
@@ -260,6 +309,24 @@ as_regression_frame.mblogit <- function(
   ef
 }
 
+# The log-likelihood of the intercepts alone. They reproduce the marginal
+# frequencies of the categories. With an offset, which the null model keeps as
+# that of a multinom does, they are refitted (.multinom_null_loglik_refit()).
+.mblogit_null_loglik <- function(Y, off) {
+  if (is.null(off)) {
+    tot <- colSums(Y)
+    tot <- tot[tot > 0]
+    return(sum(tot * log(tot / sum(tot))))
+  }
+  n <- rowSums(Y)
+  if (nrow(off) != length(n)) {
+    return(NA_real_)
+  }
+  on <- n > 0
+  p <- Y[on, , drop = FALSE] / n[on]
+  .multinom_null_loglik_refit(p, n[on], off[on, , drop = FALSE], FALSE)
+}
+
 # The info list of an mblogit fit: that of .multinom_info(), from the
 # fields of an mblogit object.
 .mblogit_info <- function(
@@ -281,11 +348,7 @@ as_regression_frame.mblogit <- function(
   ll <- stats::logLik(fit)
   ll_val <- as.numeric(ll)
   k <- attr(ll, "df")
-  # The intercept-only fit reproduces the marginal frequencies of the
-  # categories: its log-likelihood in closed form.
-  tot <- colSums(Y)
-  tot <- tot[tot > 0]
-  ll_null <- sum(tot * log(tot / n_units))
+  ll_null <- .mblogit_null_loglik(Y, fit$offset)
   pr2 <- .lr_pseudo_r2(ll_val, ll_null, n_units)
 
   fit_stats <- list(
