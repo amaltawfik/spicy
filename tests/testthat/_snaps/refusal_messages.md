@@ -5659,13 +5659,13 @@
         nested = TRUE: glm_gaussian
       ----
       warning: spicy_caveat, spicy_warning
-        Singular fit (Model 1, Model 2): the random-effect structure is estimated at or near the boundary of the parameter space -- a variance of 0, or a correlation of <U+00B1>1.
+        Singular fit (Model 1, Model 2): the random-effect structure is estimated at or near the boundary of the parameter space -- a variance of 0, or a correlation at its limit.
         i Consider simplifying the random structure (drop the offending term), or test whether it belongs with `re_test = "lrt"`.
       Received by 2:
         nested = TRUE: glmmTMB_beta, glmmTMB_zi
       ----
       warning: spicy_caveat, spicy_warning
-        Singular fit (Model 1, Model 2): the random-effect structure is estimated at or near the boundary of the parameter space -- a variance of 0, or a correlation of <U+00B1>1.
+        Singular fit (Model 1, Model 2): the random-effect structure is estimated at or near the boundary of the parameter space -- a variance of 0, or a correlation at its limit.
         i Consider simplifying the random structure (drop the offending term), or test whether it belongs with `re_test = "lrt"`. See `help("isSingular", package = "lme4")`.
       Received by 1:
         nested = TRUE: glmer
