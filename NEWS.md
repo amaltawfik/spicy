@@ -251,6 +251,9 @@ effects.
     changed since the fit, or a `contrasts` argument. They were wrong
     without a message, twice too large for a sum-coded factor of two
     levels. A model fitted with `Hess = TRUE` keeps its own.
+  * A `multinom()` model with two outcome categories of the same name,
+    such as two columns of a matrix of counts named alike. The second
+    block repeated the coefficients of the first.
   * An `lm()` model whose response is a factor: `lm()` fits it on the
     integer codes of the levels, and the table showed coefficients
     without standard errors. An `lm_robust()` or `iv_robust()` model
@@ -1289,9 +1292,28 @@ output may still change.
   * A fixest model fitted with `lean = TRUE` on data named like a
     function, `d` for one, gets its AME. The cells were empty, with a
     warning.
+  * The AME of a weighted fixest model fitted with `lean = TRUE` take
+    its weights. They were averaged without them.
+  * An instrumental-variables `feols()` model has the AME of a regressor
+    that an instrument reads too, `z` in `y ~ z | x ~ v + v:z`. It was
+    missing without a word. The response had a row of its own, at 0,
+    when an instrument was computed (`rank(v)`).
+  * With an endogenous regressor computed from the other rows,
+    `I(x - mean(x)) ~ v`, the AME cells of `feols()` are empty, with a
+    warning. The AME of `x` was halved.
+  * A `feols()` model with `i()` among its instruments, another period
+    in the response or in an instrument (`d(y) ~ x + z`), or fixed
+    effects such as `l(id)` or `cut(z, quantile(z))` has its AME. The
+    column was empty. With `l(x)`, `f(x)`, or `d(x)` among the
+    regressors the cells are empty, and the warning gives the reason.
+  * The variable of a varying slope of `feols()` (`| id[x]`) has no AME,
+    nor do the variables of the fixed effects in
+    `y ~ i(g, year) | g + year`: the standard errors left out the
+    uncertainty of the fixed effects.
   * A fixest model fitted on a factor that carries its own contrasts:
     the AME cells are empty, with a warning that gives the reason. The
-    AME of the factor read 0.
+    AME of the factor read 0. One fitted under another `contrasts`
+    option has the AME of its levels, which read 0 too.
   * A term computed on the data, such as `I(x - mean(x))`,
     `I(x / sd(x))`, or `log(x / mean(x))`: the AME are those of the
     model fitted on the column computed beforehand. The AME of `x` was
@@ -1328,9 +1350,9 @@ output may still change.
   * A character predictor held in a term such as
     `I(g %in% c("a", "b"))` has one AME row per level.
   * A model fitted inside a function: the AME are averaged over the
-    rows of the fit. Those of an `ivreg()`, `iv_robust()`, `zeroinfl()`,
-    or `hurdle()` model were averaged over a data frame of the same
-    name found in the workspace, and those of an `lm()`, `glm()`, or
+    rows of the fit. Those of an `ivreg()`, `iv_robust()`, `gam()`,
+    `zeroinfl()`, or `hurdle()` model were averaged over a data frame of
+    the same name found in the workspace, and those of an `lm()`, `glm()`, or
     `polr()` model whose `subset` is a variable of the function, over
     every row of the data.
   * A model fitted without `data`, on variables of the workspace or
@@ -1513,7 +1535,16 @@ output may still change.
 * `standardized = "refit"` keeps the random terms of a mixed model as
   they were fitted: in `(0 + x | g)` or `(x || g)`, the covariate is
   divided by its standard deviation without being centered. Centering it
-  changed the model and its coefficients.
+  changed the model and its coefficients. The same goes for a function
+  of a covariate, `(log(x) || g)`, and for the `ziformula` of a
+  `glmmTMB()` model. With a `dispformula` without a constant, `~ 0 + x`,
+  there are no standardized coefficients, and the warning says why.
+
+* `standardized = "refit"` no longer refits a model with `x` beside
+  `log(x)`, `sqrt(x)`, or `1 / x`. The function was computed on the
+  z-scores, a logarithm on the rows above the mean alone. An `lm()` or
+  `glm()` falls back to `"posthoc"`, and a mixed model has no
+  standardized coefficients, with a warning.
 
 * `standardized = "refit"` keeps the variance and correlation structure
   of an `lme()` model. The covariate of `varPower()`, `varConstPower()`,
@@ -1847,10 +1878,26 @@ output may still change.
   with their header and reference row. The table showed the names of
   the coefficients, as `raceblack`.
 
+* The AME of a `multinom()` model whose outcome is computed in the
+  formula sit on the right category, with the right sign. With
+  `relevel(f, "yes")` on two categories, the table showed the AME of
+  `"no"` as that of `"yes"`. With `z > 0`, or a category renamed by
+  `factor(labels = )`, the AME column was empty.
+
+* A `multinom()` model fitted on a matrix of counts without column
+  names has the AME of each category. The table showed one AME of 0 per
+  predictor.
+
+* A column without a name in the matrix of counts of a `multinom()`
+  model, as in `cbind(n - s, s)`, takes its rank as category name. The
+  table stopped when the AME were asked for, and in every case when
+  that column was not the first.
+
 * With `y ~ . - w`, the AME of a `clm()`, `betareg()`, or `zeroinfl()`
   model are those of its predictors. They came for `w` alone, at 0. An
   `lmer()` or `glmer()` model with a `.` keeps its factor headers,
-  reference rows, and labels, and has its AME. The AME column was empty.
+  reference rows, and labels, and has its AME, with a function of a
+  variable beside the `.` too (`. + log(x)`). The AME column was empty.
 
 * Models with different reference levels of one factor share one row per
   level, and the note names each reference. A factor coded with
