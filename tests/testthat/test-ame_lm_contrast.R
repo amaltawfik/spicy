@@ -616,18 +616,28 @@ test_that("a factor another term reads moves there too", {
       label = vc
     )
   }
-  # `labels` needs every value of the variable, which stands at one here.
+  # `labels` needs every value of the variable, which stands at one here. The
+  # rows are those of the term, on either route.
   d$m <- as.integer(d$g)
-  labelled <- lm(
-    y ~ factor(m, labels = c("a", "b", "c")) + I(m == 2):x + z,
-    data = d
-  )
   want <- a[match(c("gb", "gc"), a$term), ]
-  got <- .ame_long(labelled, vcov = "CR2", cluster = d$cl)
-  got <- got[startsWith(got$term, "factor(m"), ]
-  got <- got[match(c("b", "c"), got$factor_level), ]
-  for (col in c("estimate", "std.error", "df")) {
-    expect_equal(got[[col]], want[[col]], tolerance = 1e-8, label = col)
+  for (term in c(
+    "factor(m, labels = c(\"a\", \"b\", \"c\"))",
+    "factor(m, 1:3, c(\"a\", \"b\", \"c\"))"
+  )) {
+    labelled <- lm(reformulate(c(term, "I(m == 2):x", "z"), "y"), data = d)
+    rows <- .ame_long(labelled)
+    got <- .ame_long(labelled, vcov = "CR2", cluster = d$cl)
+    expect_identical(got$term, rows$term, label = term)
+    got <- got[startsWith(got$term, "factor(m"), ]
+    got <- got[match(c("b", "c"), got$factor_level), ]
+    for (col in c("estimate", "std.error", "df")) {
+      expect_equal(
+        got[[col]],
+        want[[col]],
+        tolerance = 1e-8,
+        label = paste(term, col)
+      )
+    }
   }
 })
 

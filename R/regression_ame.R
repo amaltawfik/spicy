@@ -1731,11 +1731,11 @@ extract_ame_satterthwaite <- function(
 }
 
 # The column of the frame `mf` with the levels of `v` that the AME compares:
-# `v` itself, in the data, for a variable that its term recodes
-# (`fct_collapse(g)`, `cut(v, quantile(v))`). The levels of a number may have
-# other names, one for each value.
+# a term of `own` or of the `held` of `mf`, or `v` itself, in the data, for a
+# variable that its term recodes (`fct_collapse(g)`, `cut(v, quantile(v))`).
+# The levels of a number may have other names, one for each value.
 .ame_level_column <- function(v, mf, data, own) {
-  col <- .ame_lm_column(v, mf, own)
+  col <- .ame_lm_column(v, mf, c(own, attr(mf, "held", exact = TRUE)))
   held <- mf[[col]]
   x <- data[[v]]
   kept <- if (col %in% names(own)) {
