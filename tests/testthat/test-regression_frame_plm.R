@@ -1810,6 +1810,52 @@ test_that("plm: a term that reads the panel is held at its values in the fit", {
   }
 })
 
+test_that("plm: no AME on data that changed after the fit", {
+  skip_on_cran()
+  skip_if_not_installed("plm", "2.6-6")
+  skip_if_not_installed("marginaleffects", "1.0.0")
+  G <- kept <- .plm_grunfeld()
+  for (model in c("pooling", "within")) {
+    G <- kept
+    fit <- plm::plm(inv ~ log(value) * capital, G, model = model)
+    want <- .plm_ame_rows(fit)
+    expect_identical(sum(is.finite(want$estimate)), 2L)
+    # The same data in another order, with one column more.
+    G <- transform(kept, more = 1)[rev(seq_len(nrow(kept))), ]
+    expect_no_warning(got <- .plm_ame_rows(fit))
+    .expect_same_ame(got, want, model)
+    changed <- list(
+      # `value` is in the model frame as its logarithm only.
+      transform(kept, value = 3 * value),
+      # The values of the fit, on other rows.
+      transform(kept, capital = rev(capital)),
+      kept[-1, ]
+    )
+    for (G in changed) {
+      expect_warning(
+        got <- .plm_ame_rows(fit),
+        "the data of the fit are no longer those it was fitted on.",
+        fixed = TRUE,
+        class = "spicy_fallback"
+      )
+      expect_identical(nrow(got), 0L, info = model)
+    }
+  }
+  # Without the individuals, whose number was the index, a row less leaves no
+  # panel.
+  G <- kept[c("inv", "value", "capital")]
+  fit <- plm::plm(inv ~ log(value) * capital, G, index = 10)
+  .expect_same_ame(.plm_ame_rows(fit), want, "index = 10")
+  G <- G[-1, ]
+  expect_warning(
+    got <- .plm_ame_rows(fit),
+    "the data of the fit are no longer those it was fitted on.",
+    fixed = TRUE,
+    class = "spicy_fallback"
+  )
+  expect_identical(nrow(got), 0L)
+})
+
 test_that("the AME fall back to the model variance with a warning only when a robust one is asked", {
   skip_on_cran()
   skip_if_not_installed("plm", "2.6-6")

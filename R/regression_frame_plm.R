@@ -1012,6 +1012,27 @@ as_regression_frame.plm <- function(
   if (length(rows) == nrow(stats::model.frame(fit))) rows
 }
 
+# Whether the data of a plm fit are no longer those it was fitted on: its
+# formula does not give its model frame back on them. FALSE when they cannot be
+# found.
+.plm_data_changed <- function(fit) {
+  dat <- .plm_sorted_data(fit)
+  if (is.null(dat)) {
+    return(FALSE)
+  }
+  panel <- .plm_panel(fit, dat)
+  rows <- .plm_used_rows(fit, panel)
+  mf <- stats::model.frame(fit)
+  is.null(rows) ||
+    !.freeze_agrees(
+      .terms_variables(attr(mf, "terms")),
+      as.data.frame(panel),
+      environment(stats::formula(fit)),
+      mf,
+      rows
+    )
+}
+
 # The data of the fit reduced to the rows it used, for its average marginal
 # effects: plm drops the rows with a missing value, and an average over every
 # row of the data would count them. They come in the order of the fit. NULL when

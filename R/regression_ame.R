@@ -3589,7 +3589,8 @@ extract_ame_glm <- function(
 # * mlogit, whose data hold one row per alternative of each choice
 #   situation and its predictions one row per situation;
 # * plm, whose predict() without data returns one value per individual
-#   for a within model;
+#   for a within model: its data are compared with its model frame
+#   (.ame_data_refused());
 # * any fit whose predict() fails on its data or returns no numeric
 #   prediction per row (.ame_data_predict()): iv_robust, clmm,
 #   flexsurvreg among the fits of the registry.
@@ -4675,25 +4676,12 @@ extract_ame_glm <- function(
 # Why no AME is taken on data that .ame_data_check() cannot compare with
 # the fit: those of the call of an lme or gls, found and refused by
 # .nlme_get_data(), and those of a plm fit, whose predictions are not its
-# fitted values, when a variable of its model frame has other values
-# there. NULL otherwise.
-.ame_data_refused <- function(fit, data) {
+# fitted values (.plm_data_changed()). NULL otherwise.
+.ame_data_refused <- function(fit) {
   refused <- if (inherits(fit, c("lme", "gls"))) {
     is.null(.nlme_get_data(fit)) && length(.nlme_call_data(fit))
-  } else if (inherits(fit, "plm") && is.data.frame(data)) {
-    mf <- stats::model.frame(fit)
-    values <- function(x) sort(if (is.factor(x)) as.character(x) else c(x))
-    !all(vapply(
-      intersect(names(mf), names(data)),
-      function(v) {
-        isTRUE(all.equal(
-          values(mf[[v]]),
-          values(data[[v]]),
-          check.attributes = FALSE
-        ))
-      },
-      NA
-    ))
+  } else if (inherits(fit, "plm")) {
+    .plm_data_changed(fit)
   }
   if (isTRUE(refused)) {
     "the data of the fit are no longer those it was fitted on."
@@ -5021,7 +5009,7 @@ extract_ame_glm <- function(
         why %||%
         .ame_frame_lacks(fit_ame, md) %||%
         .ame_wts_unaligned(fit, if (is.data.frame(md)) nrow(md)) %||%
-        .ame_data_refused(fit, md)
+        .ame_data_refused(fit)
       if (!is.null(why)) {
         .warn_ame_data_check(fit, why)
         return(NULL)
