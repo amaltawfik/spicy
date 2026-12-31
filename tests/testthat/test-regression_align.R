@@ -254,6 +254,7 @@ test_that("the block constants are exactly .REG_BLOCK_TERMS", {
     spicy:::.REG_BLOCK_DISP,
     spicy:::.REG_BLOCK_PREC,
     spicy:::.REG_BLOCK_ERROR,
+    spicy:::.REG_BLOCK_RCOEF,
     spicy:::.REG_BLOCK_SCALE,
     spicy:::.REG_BLOCK_NPO,
     spicy:::.REG_BLOCK_THRESH,
@@ -261,7 +262,7 @@ test_that("the block constants are exactly .REG_BLOCK_TERMS", {
     spicy:::.REG_BLOCKS_RE_PART
   )
   expect_setequal(scalars, spicy:::.REG_BLOCK_TERMS)
-  expect_length(spicy:::.REG_BLOCK_TERMS, 15L)
+  expect_length(spicy:::.REG_BLOCK_TERMS, 16L)
   expect_false(anyDuplicated(spicy:::.REG_BLOCK_TERMS) > 0L)
 
   expect_true(all(spicy:::.reg_is_block(spicy:::.REG_BLOCK_TERMS)))

@@ -219,15 +219,20 @@ spicy_glm_exp_header <- function(family_name, link_name) {
     family_name %in% c("binomial", "bernoulli", "quasibinomial", "cumulative")
 }
 
+# `refused`: the `model` and the reasons, `why`, of a frame that refuses it
+# under a link the gate allows (.mlogit_exp_refused()). `ame`: whether the
+# class has the AME the last line sends to.
 .assert_exp_link_ok <- function(
   family_name,
   link_name,
   model_id = NULL,
-  call = rlang::caller_env()
+  call = rlang::caller_env(),
+  refused = NULL,
+  ame = TRUE
 ) {
   family_name <- as.character(family_name %||% "")[1L]
   link_name <- as.character(link_name %||% "")[1L]
-  if (.exp_gate_allowed(family_name, link_name)) {
+  if (is.null(refused) && .exp_gate_allowed(family_name, link_name)) {
     return(invisible(TRUE))
   }
 
@@ -301,20 +306,28 @@ spicy_glm_exp_header <- function(family_name, link_name) {
   spicy_abort(
     c(
       sprintf(
-        "`exponentiate = TRUE` is not meaningful for a model with link \"%s\"%s.",
-        link_name,
+        "`exponentiate = TRUE` is not meaningful for %s%s.",
+        refused$model %||% sprintf("a model with link \"%s\"", link_name),
         label
       ),
-      "i" = why,
-      "i" = paste0(
-        "exp(B) is a ratio only for logit (odds ratio), log (rate / ",
-        "risk / mean ratio), and binomial or ordinal cloglog (hazard ",
-        "ratio) links."
-      ),
+      "i" = refused$why %||% why,
+      "i" = if (is.null(refused)) {
+        paste0(
+          "exp(B) is a ratio only for logit (odds ratio), log (rate / ",
+          "risk / mean ratio), and binomial or ordinal cloglog (hazard ",
+          "ratio) links."
+        )
+      },
       "i" = paste0(
         "Drop `exponentiate = TRUE` for this model (one value per model: ",
-        "`exponentiate = c(TRUE, FALSE)`) or report response-scale effects ",
-        "via the AME column (`show_columns = c(\"b\", \"ame\")`)."
+        "`exponentiate = c(TRUE, FALSE)`)",
+        if (ame) {
+          paste0(
+            " or report response-scale effects via the AME column ",
+            "(`show_columns = c(\"b\", \"ame\")`)"
+          )
+        },
+        "."
       )
     ),
     class = "spicy_invalid_input",
@@ -975,7 +988,9 @@ apply_exponentiate_to_frame_coefs <- function(coefs, negate = FALSE) {
     info$family$family,
     info$family$link,
     model_id = coefs$model_id[1L],
-    call = call
+    call = call,
+    refused = info$extras$exp_refused,
+    ame = !isFALSE(info$supports$ame)
   )
   # Cumulative cloglog: the HR of the grouped-time proportional-hazards
   # reading is exp(-B) under the zeta_j - xB parametrization (see

@@ -36,6 +36,8 @@
   "Precision",
   # The sigma, rho (and two-step inverse Mills ratio) of a selection model.
   "Error terms",
+  # The spread and the covariance of the random coefficients of a mixed logit.
+  "Random coefficients",
   "Scale effects",
   # Before Thresholds, matching the single-model layout.
   "Non-proportional effects",
@@ -63,9 +65,12 @@
 # the dispersion formula of a glmmTMB beta_family fit, whose dispersion
 # parameter is the precision phi).
 .REG_BLOCK_PREC <- "Precision"
-# Unlike the other blocks, its rows follow `keep` / `drop` by their
-# coefficient name (`apply_keep_drop_filter()`).
+# Unlike the other blocks, the rows of these two follow `keep` / `drop` by
+# their coefficient name (`apply_keep_drop_filter()`): a frame holds both in
+# `info$extras$error_terms`.
 .REG_BLOCK_ERROR <- "Error terms"
+.REG_BLOCK_RCOEF <- "Random coefficients"
+.REG_BLOCKS_AUX <- c(.REG_BLOCK_ERROR, .REG_BLOCK_RCOEF)
 .REG_BLOCK_SCALE <- "Scale effects"
 .REG_BLOCK_NPO <- "Non-proportional effects"
 .REG_BLOCK_THRESH <- "Thresholds"
@@ -116,6 +121,7 @@
   "Dispersion" = "label_block_dispersion",
   "Precision" = "label_block_precision",
   "Error terms" = "label_block_error_terms",
+  "Random coefficients" = "label_block_random_coefficients",
   "Scale effects" = "label_block_scale_effects",
   "Non-proportional effects" = "label_block_non_proportional",
   "Thresholds" = "label_block_thresholds",

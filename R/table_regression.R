@@ -854,7 +854,9 @@
 #' coefficient has no ratio interpretation, and reporting it would mislabel
 #' the estimate (under ordinal `loglog`, it is a hazard ratio on the
 #' reversed response ordering). Report response-scale effects for those
-#' models via the AME column instead.
+#' models via the AME column instead. The models of `mlogit()` whose odds
+#' ratio depends on more than one coefficient are refused as well; see
+#' [table_regression_multinomial].
 #'
 #' The displayed CI is the link-scale CI with exponentiated endpoints (Wald
 #' or profile per `ci_method`), so it is asymmetric around the ratio and
@@ -1036,8 +1038,10 @@
 #' The intercept and the subordinate blocks (thresholds, random effects) are
 #' exempt from `keep`, `drop` and `order`: `show_intercept`,
 #' `show_thresholds` and `show_re` govern their display. The smooth terms of
-#' a GAM ([table_regression_gam]) and the error terms of a sample-selection
-#' model ([table_regression_tobit]) are not exempt. A model whose categories or
+#' a GAM ([table_regression_gam]), the error terms of a sample-selection
+#' model ([table_regression_tobit]) and the parameters of an `mlogit` model
+#' that are no coefficient of a predictor ([table_regression_multinomial])
+#' are not exempt. A model whose categories or
 #' equations are column groups (a multinomial or sample-selection model
 #' alone, a sample-selection model beside a model of another class) matches
 #' its terms without their prefix (`"educ"`, `"cityyes"`); in rows, with it
@@ -1726,10 +1730,12 @@
 #' @param show_components Models with secondary components only (the
 #'   `pscl` and `glmmTMB` two-part and dispersion models, `clm` with
 #'   `scale =`, the precision sub-model of a `betareg` `y ~ x | z`, the
-#'   error terms of a sample-selection model): `TRUE` (default) shows
+#'   error terms of a sample-selection model, those and the random
+#'   coefficients of an `mlogit` model): `TRUE` (default) shows
 #'   the components as labeled blocks of rows, `FALSE` omits them.
 #'   See [table_regression_counts], [table_regression_ordinal],
-#'   [table_regression_betareg] and [table_regression_tobit].
+#'   [table_regression_betareg], [table_regression_tobit] and
+#'   [table_regression_multinomial].
 #' @param intercept_position Where to place the intercept when
 #'   shown. `"first"` (default, APA) or `"last"` (Stata-style,
 #'   intercept just above the fit-stats footer). Ignored when
@@ -4124,7 +4130,9 @@ table_regression <- function(
     # The error terms of a selection model (sigma, rho, and the inverse
     # Mills ratio of a two-step fit), its "Error terms" block, materialized
     # at the same point and for the same reasons: they are no slope, so
-    # they stay out of the exponentiation and of the p-adjust family.
+    # they stay out of the exponentiation and of the p-adjust family. The
+    # parameters of an mlogit fit that are no coefficient of a predictor
+    # come the same way (.mlogit_aux_rows()).
     et_i <- frames[[i]]$info$extras$error_terms
     if (
       isTRUE(show_components) &&
@@ -5058,10 +5066,10 @@ table_regression <- function(
     warn = is.null(panel_req)
   )
   aligned <- apply_order(aligned, order)
-  # The error terms each selection model still shows, for the note that
-  # defines them. A selection model alone shows them under its first
+  # The error terms each selection or mlogit model still shows, for the note
+  # that defines them. A selection model alone shows them under its first
   # equation group.
-  ca_err <- aligned$coefs_aligned$factor_term %in% .REG_BLOCK_ERROR
+  ca_err <- aligned$coefs_aligned$factor_term %in% .REG_BLOCKS_AUX
   for (i in seq_along(frames)) {
     if (is.data.frame(frames[[i]]$info$extras$error_terms)) {
       frames[[i]]$info$extras$error_terms_shown <- .reg_filter_terms(

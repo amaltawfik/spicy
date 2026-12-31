@@ -11,7 +11,9 @@
 #' per-alternative rows in two segments: the coefficients shared by all the
 #' alternatives, then one section per non-reference alternative. Under
 #' `exponentiate = TRUE` the three classes give odds ratios against the
-#' reference outcome or alternative. The `multinomial()` family of
+#' reference outcome or alternative, but for the models of `mlogit()` that
+#' have no single one (see
+#' `r spicy:::.sec_link("The other models of mlogit")`). The `multinomial()` family of
 #' `VGAM::vglm()` has the table of `multinom()`; its rules are on
 #' [table_regression_vglm].
 #'
@@ -108,8 +110,46 @@
 #' second time. [inline()] takes the section, then the coefficient:
 #' `inline(tbl, "boat", "income", "b")`, and for a shared one
 #' `inline(tbl, "All alternatives", "price", "b")`.
+#' The other models of `mlogit()` add a block below these sections (see
+#' `r spicy:::.sec_link("The other models of mlogit")`).
 #'
 #' **Fit statistics.** See `r spicy:::.sec_link("Fit statistics")` below.
+#'
+#' @section The other models of mlogit:
+#' `r spicy:::.sec_anchor("The other models of mlogit")`
+#' The title names the model the call fits: a nested logit (`nests`), a
+#' paired combinatorial logit (`nests = "pcl"`), a heteroscedastic logit
+#' (`heterosc = TRUE`, or a fourth part of the formula), a mixed logit
+#' (`rpar`) or a multinomial probit (`probit = TRUE`). Their parameters that
+#' are no coefficient of a predictor stand in a block below the sections,
+#' named as mlogit names them, and the note defines them:
+#' \itemize{
+#'   \item `Error terms`: the coefficients of the inclusive values of the
+#'     nests (`iv`), the scales of the errors (`sp`, and `sig` for a fourth
+#'     part of the formula), or the Cholesky factor of the covariance matrix
+#'     of the errors of a probit (`boat.charter`), in differences from the
+#'     reference alternative.
+#'   \item `Random coefficients`: the standard deviations (`sd`) of a mixed
+#'     logit, or the Cholesky factor of the covariance matrix of its
+#'     coefficients (`chol`, under `correlation = TRUE`). The sign mlogit
+#'     gives a standard deviation is arbitrary, and the table shows it as it
+#'     is. For a uniform or a triangular law, `sd` is the half-range.
+#' }
+#'
+#' These rows have a standard error and an interval, without statistic or
+#' p-value. The test would be against 0, where the value of interest is 1 for
+#' `iv` and `sp`, and 0 is on the boundary for a standard deviation. They
+#' stay on their scale under `exponentiate = TRUE` and out of the family of
+#' `p_adjust`. `keep` and `drop` read their names (`"iv:shore"`,
+#' `"sd.price"`), and `show_components = FALSE` leaves the block out. The
+#' long output gives them the name of the block as a prefix,
+#' `"Error terms::iv:shore"`.
+#'
+#' In a mixed logit, the B of a random coefficient is its mean, and its odds
+#' ratio that of a chooser whose coefficient is the mean. The note gives the
+#' law of each random coefficient. Under a log-normal law, B is the mean of
+#' the logarithm, and under a normal law censored at 0, the mean before the
+#' censoring.
 #'
 #' @section Average marginal effects of an mlogit model:
 #' `r spicy:::.sec_anchor("Average marginal effects of an mlogit model")`
@@ -188,6 +228,12 @@
 #'     not have the closed form the standard error is derived from. They are
 #'     refused too for a fit with a coefficient held at a value
 #'     (`constPar`).
+#'   \item `exponentiate = TRUE` for an `mlogit` probit, whose coefficients
+#'     are no log-odds, and for a nested or a heteroscedastic logit: the odds
+#'     ratio of two alternatives depends there on their nests, or on the
+#'     scales of their errors, and on the values of the predictors. It is
+#'     refused for a mixed logit with a log-normal or a censored coefficient,
+#'     whose B is not the mean of the coefficient.
 #'   \item `model_labels` for a single `multinom` or `mblogit` model,
 #'     `ci_method = "profile"` and `standardized`.
 #' }

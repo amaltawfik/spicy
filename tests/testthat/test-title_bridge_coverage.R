@@ -12,7 +12,7 @@
 
 # The title prefixes the sources write as string literals: the value of a
 # `title_prefix =` argument or of an `$title_prefix <-` assignment, or of
-# a branch of it (`if` / `else`, `%||%`, `{`). A prefix built by a helper
+# a branch of it (`if` / `else`, `switch()`, `%||%`, `{`). A prefix built by a helper
 # (a call) is enumerated by calling the helper below.
 .literal_prefixes <- function(r_dir) {
   leaves <- function(e) {
@@ -23,7 +23,7 @@
       return(character(0))
     }
     fn <- e[[1L]]
-    if (identical(fn, as.name("if"))) {
+    if (identical(fn, as.name("if")) || identical(fn, as.name("switch"))) {
       return(unlist(lapply(as.list(e)[-c(1L, 2L)], leaves)))
     }
     if (identical(fn, as.name("{")) && length(e) > 1L) {
@@ -147,6 +147,11 @@ test_that("the fixed titles are bridged", {
     "Beta regression",
     "Multinomial logistic regression",
     "Discrete-choice multinomial logit",
+    "Discrete-choice nested logit",
+    "Discrete-choice paired combinatorial logit",
+    "Discrete-choice heteroscedastic logit",
+    "Discrete-choice mixed logit",
+    "Discrete-choice multinomial probit",
     "Heckman selection model"
   ))
 })
@@ -162,10 +167,11 @@ test_that("the title literals of the sources are bridged", {
   )
   found <- .literal_prefixes(r_dir)
   # The walker reaches the sites it was written for: an argument, an
-  # assignment and an `if` branch.
+  # assignment, a `switch()` and an `if` branch.
   expect_true(all(
     c(
       "Heckman selection model",
+      "Discrete-choice mixed logit",
       "Tobit regression",
       "Cumulative complementary log-log mixed-effects regression"
     ) %in%

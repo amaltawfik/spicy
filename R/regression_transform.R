@@ -148,15 +148,21 @@ apply_p_adjust_to_frame_coefs <- function(
 # The names `keep` and `drop` match, one per row of the aligned
 # coefficients: the term under the name its model gives it (a row the
 # aligner keyed apart takes its coefficient's name back, `keys`,
-# `.reg_coef_terms()`), except for the error terms of a selection
-# model, which are coefficients of `coef(fit)` ("sigma", "rho",
-# "invMillsRatio") and are matched under that name, without the block key
-# their row carries ("Error terms::rho").
+# `.reg_coef_terms()`), except for the error terms of a selection or an
+# mlogit model and the random coefficients of a mixed logit, which are
+# coefficients of `coef(fit)` ("sigma", "rho", "iv", "sd.price") and are
+# matched under that name, without the block key their row carries
+# ("Error terms::rho").
 .reg_filter_terms <- function(ca, keys = NULL) {
   terms <- .reg_coef_terms(ca, keys)
-  err <- ca$factor_term %in% .REG_BLOCK_ERROR
-  terms[err] <- sub(paste0("^", .REG_BLOCK_ERROR, "::"), "", terms[err])
+  aux <- ca$factor_term %in% .REG_BLOCKS_AUX
+  terms[aux] <- .reg_aux_names(terms[aux])
   terms
+}
+
+# "rho" of "Error terms::rho".
+.reg_aux_names <- function(terms) {
+  sub(paste0("^(", paste(.REG_BLOCKS_AUX, collapse = "|"), ")::"), "", terms)
 }
 
 # Which rows are the AME, or a contrast of a survival model, of a variable at
@@ -256,9 +262,9 @@ apply_keep_drop_filter <- function(
   }
 
   terms <- .reg_filter_terms(aligned$coefs_aligned, aligned$coef_terms)
-  # The error terms of a selection model follow `keep` / `drop`; the
+  # The error terms and the random coefficients follow `keep` / `drop`; the
   # other blocks are exempt (below).
-  err <- aligned$coefs_aligned$factor_term %in% .REG_BLOCK_ERROR
+  err <- aligned$coefs_aligned$factor_term %in% .REG_BLOCKS_AUX
   heads <- .reg_is_ame_head(aligned)
   block <- ifelse(heads, aligned$coefs_aligned$term, terms)
   matches_any <- function(patterns) {

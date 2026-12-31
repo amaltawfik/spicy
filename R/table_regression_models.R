@@ -212,8 +212,14 @@
       "mlogit",
       "mlogit::mlogit()",
       "per alternative (no for a model other than the multinomial logit)",
-      "OR",
-      "per-alternative rows"
+      "OR (no for a nested, a heteroscedastic or a probit model)",
+      paste0(
+        "per-alternative rows; ",
+        .REG_BLOCK_ERROR,
+        " (nested, heteroscedastic or probit model); ",
+        .REG_BLOCK_RCOEF,
+        " (mixed logit)"
+      )
     ),
     c(
       "Counts, two-part",

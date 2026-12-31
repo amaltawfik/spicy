@@ -433,6 +433,8 @@
   # heading summary() gives them. The three row words follow the symbol
   # ("\u03C3 (outcome error)"), as the random-effects rows do.
   label_block_error_terms = "Error terms",
+  # The spread and the covariance of the random coefficients of a mixed logit.
+  label_block_random_coefficients = "Random coefficients",
   label_error_sigma = "outcome error",
   label_error_rho = "error correlation",
   label_error_lambda = "inverse Mills ratio",
@@ -578,6 +580,29 @@
   note_error_rho_def = "%s, correlation of the selection and outcome errors",
   note_error_lambda_def = "%s, coefficient of the inverse Mills ratio, an estimate of %s",
   note_error_two_step = "In a two-step fit, %s and %s are derived from the estimates and have no standard error.",
+  # The same gloss for an mlogit model, whose definitions open on the first
+  # letters of its rows ("iv:shore", "sp.boat", "sd.price"). One hole, for
+  # the scales and for the covariance of a probit: the reference alternative.
+  # `note_aux_held` gives a parameter that has no row, held at a value
+  # (`constPar`), and that value.
+  note_error_iv_def = "iv, coefficient of the inclusive value (log-sum) of a nest, 1 for independent errors",
+  note_error_sp_def = "sp, scale of the errors of an alternative, 1 for %s",
+  note_error_sig_def = "sig, change in the scale of the errors for one unit of the variable",
+  note_error_probit_def = "elements of the Cholesky factor of the covariance matrix of the errors, in differences from %s",
+  note_aux_held = "%s fixed at %s",
+  # The random coefficients open on their law, "price (normal)", which says
+  # what the B of the coefficient is when it is not its mean. The sentence of
+  # exponentiate has one hole: the header of the column, "OR".
+  label_random_law_normal = "normal",
+  label_random_law_lognormal = "log-normal, parameters of its logarithm",
+  label_random_law_censored = "normal censored at 0, parameters before censoring",
+  label_random_law_uniform = "uniform, sd: half-range",
+  label_random_law_triangular = "triangular, sd: half-range",
+  label_random_law_uniform_zero = "uniform from 0 to 2B",
+  label_random_law_triangular_zero = "triangular from 0 to 2B",
+  note_random_sd_def = "sd, standard deviation, of arbitrary sign",
+  note_random_chol_def = "chol, elements of the Cholesky factor of their covariance matrix",
+  note_random_exp = "For a random coefficient, the %s column gives the exponential of its mean.",
   # The cases of the outcome equation of a selection model, then all the
   # cases (the n row).
   note_outcome_observed = "Outcome observed for %s of %s.",

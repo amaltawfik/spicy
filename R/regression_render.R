@@ -2804,7 +2804,7 @@ format_term_label <- function(
   }
   read_alone <- c(
     .REG_BLOCK_SMOOTH,
-    .REG_BLOCK_ERROR,
+    .REG_BLOCKS_AUX,
     .REG_BLOCK_NPO,
     .REG_BLOCK_THRESH,
     .REG_BLOCK_RE

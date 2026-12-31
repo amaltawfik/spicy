@@ -14,7 +14,9 @@ compared across equations along its row. An \code{mlogit} fit renders
 per-alternative rows in two segments: the coefficients shared by all the
 alternatives, then one section per non-reference alternative. Under
 \code{exponentiate = TRUE} the three classes give odds ratios against the
-reference outcome or alternative. The \code{multinomial()} family of
+reference outcome or alternative, but for the models of \code{mlogit()} that
+have no single one (see
+\ifelse{html}{\out{<a href="#sec-the-other-models-of-mlogit">The other models of mlogit</a>}}{\emph{The other models of mlogit}}). The \code{multinomial()} family of
 \code{VGAM::vglm()} has the table of \code{multinom()}; its rules are on
 \link{table_regression_vglm}.
 }
@@ -57,7 +59,10 @@ choice situation for \code{mlogit}. See
 \item \code{mblogit}, \code{mlogit}: \code{Inf}, a number, \code{"clusters"} (vcov by clusters).
 }}
 \item{\code{standardized}}{Refused.}
-\item{\code{exponentiate}}{\code{TRUE} gives OR.
+\item{\code{exponentiate}}{\itemize{
+\item \code{multinom}, \code{mblogit}: \code{TRUE} gives OR.
+\item \code{mlogit}: \code{TRUE} gives OR (no for a nested, a heteroscedastic or a probit model).
+}
 These are the odds ratios of each outcome against the reference
 outcome: the baseline-category logits are log-odds (Agresti 2002; SAS
 prints "Odds Ratio Estimates" under its generalized-logit link;
@@ -102,7 +107,7 @@ column groups are outcome categories, relabeled by \code{outcome_labels}.}
    Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
    \code{multinom} \tab \code{nnet::multinom()} \tab per outcome \tab OR \tab per-outcome blocks \tab classical, HC0, CR0, CR1 \cr
    \code{mblogit} \tab \code{mclogit::mblogit()} \tab per outcome \tab OR \tab per-outcome blocks \tab classical, HC0, CR0, CR1 \cr
-   \code{mlogit} \tab \code{mlogit::mlogit()} \tab per alternative (no for a model other than the multinomial logit) \tab OR \tab per-alternative rows \tab classical, CR0, CR1 \cr
+   \code{mlogit} \tab \code{mlogit::mlogit()} \tab per alternative (no for a model other than the multinomial logit) \tab OR (no for a nested, a heteroscedastic or a probit model) \tab per-alternative rows; Error terms (nested, heteroscedastic or probit model); Random coefficients (mixed logit) \tab classical, CR0, CR1 \cr
 }
 
 
@@ -153,8 +158,48 @@ whole term, \code{"income:age:boat"}, where mlogit writes \code{"income:boat"} a
 second time. \code{\link[=inline]{inline()}} takes the section, then the coefficient:
 \code{inline(tbl, "boat", "income", "b")}, and for a shared one
 \code{inline(tbl, "All alternatives", "price", "b")}.
+The other models of \code{mlogit()} add a block below these sections (see
+\ifelse{html}{\out{<a href="#sec-the-other-models-of-mlogit">The other models of mlogit</a>}}{\emph{The other models of mlogit}}).
 
 \strong{Fit statistics.} See \ifelse{html}{\out{<a href="#sec-fit-statistics">Fit statistics</a>}}{\emph{Fit statistics}} below.
+}
+
+\section{The other models of mlogit}{
+
+\if{html}{\out{<a id="sec-the-other-models-of-mlogit" style="scroll-margin-top: 5em"></a>}}
+The title names the model the call fits: a nested logit (\code{nests}), a
+paired combinatorial logit (\code{nests = "pcl"}), a heteroscedastic logit
+(\code{heterosc = TRUE}, or a fourth part of the formula), a mixed logit
+(\code{rpar}) or a multinomial probit (\code{probit = TRUE}). Their parameters that
+are no coefficient of a predictor stand in a block below the sections,
+named as mlogit names them, and the note defines them:
+\itemize{
+\item \verb{Error terms}: the coefficients of the inclusive values of the
+nests (\code{iv}), the scales of the errors (\code{sp}, and \code{sig} for a fourth
+part of the formula), or the Cholesky factor of the covariance matrix
+of the errors of a probit (\code{boat.charter}), in differences from the
+reference alternative.
+\item \verb{Random coefficients}: the standard deviations (\code{sd}) of a mixed
+logit, or the Cholesky factor of the covariance matrix of its
+coefficients (\code{chol}, under \code{correlation = TRUE}). The sign mlogit
+gives a standard deviation is arbitrary, and the table shows it as it
+is. For a uniform or a triangular law, \code{sd} is the half-range.
+}
+
+These rows have a standard error and an interval, without statistic or
+p-value. The test would be against 0, where the value of interest is 1 for
+\code{iv} and \code{sp}, and 0 is on the boundary for a standard deviation. They
+stay on their scale under \code{exponentiate = TRUE} and out of the family of
+\code{p_adjust}. \code{keep} and \code{drop} read their names (\code{"iv:shore"},
+\code{"sd.price"}), and \code{show_components = FALSE} leaves the block out. The
+long output gives them the name of the block as a prefix,
+\code{"Error terms::iv:shore"}.
+
+In a mixed logit, the B of a random coefficient is its mean, and its odds
+ratio that of a chooser whose coefficient is the mean. The note gives the
+law of each random coefficient. Under a log-normal law, B is the mean of
+the logarithm, and under a normal law censored at 0, the mean before the
+censoring.
 }
 
 \section{Average marginal effects of an mlogit model}{
@@ -241,6 +286,12 @@ logit (\code{nests}, \code{rpar}, \code{heterosc}, \code{probit}): its probabili
 not have the closed form the standard error is derived from. They are
 refused too for a fit with a coefficient held at a value
 (\code{constPar}).
+\item \code{exponentiate = TRUE} for an \code{mlogit} probit, whose coefficients
+are no log-odds, and for a nested or a heteroscedastic logit: the odds
+ratio of two alternatives depends there on their nests, or on the
+scales of their errors, and on the values of the predictors. It is
+refused for a mixed logit with a log-normal or a censored coefficient,
+whose B is not the mean of the coefficient.
 \item \code{model_labels} for a single \code{multinom} or \code{mblogit} model,
 \code{ci_method = "profile"} and \code{standardized}.
 }

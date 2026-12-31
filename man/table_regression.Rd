@@ -393,10 +393,12 @@ in the note. See \link{table_regression_ordinal}.}
 \item{show_components}{Models with secondary components only (the
 \code{pscl} and \code{glmmTMB} two-part and dispersion models, \code{clm} with
 \verb{scale =}, the precision sub-model of a \code{betareg} \code{y ~ x | z}, the
-error terms of a sample-selection model): \code{TRUE} (default) shows
+error terms of a sample-selection model, those and the random
+coefficients of an \code{mlogit} model): \code{TRUE} (default) shows
 the components as labeled blocks of rows, \code{FALSE} omits them.
 See \link{table_regression_counts}, \link{table_regression_ordinal},
-\link{table_regression_betareg} and \link{table_regression_tobit}.}
+\link{table_regression_betareg}, \link{table_regression_tobit} and
+\link{table_regression_multinomial}.}
 
 \item{intercept_position}{Where to place the intercept when
 shown. \code{"first"} (default, APA) or \code{"last"} (Stata-style,
@@ -1831,7 +1833,9 @@ cauchit, inverse (the \code{Gamma()} default), \code{1/mu^2}, sqrt, ordinal
 coefficient has no ratio interpretation, and reporting it would mislabel
 the estimate (under ordinal \code{loglog}, it is a hazard ratio on the
 reversed response ordering). Report response-scale effects for those
-models via the AME column instead.
+models via the AME column instead. The models of \code{mlogit()} whose odds
+ratio depends on more than one coefficient are refused as well; see
+\link{table_regression_multinomial}.
 
 The displayed CI is the link-scale CI with exponentiated endpoints (Wald
 or profile per \code{ci_method}), so it is asymmetric around the ratio and
@@ -2012,8 +2016,10 @@ the language of the table and whatever \code{labels} displays. The terms of an
 The intercept and the subordinate blocks (thresholds, random effects) are
 exempt from \code{keep}, \code{drop} and \code{order}: \code{show_intercept},
 \code{show_thresholds} and \code{show_re} govern their display. The smooth terms of
-a GAM (\link{table_regression_gam}) and the error terms of a sample-selection
-model (\link{table_regression_tobit}) are not exempt. A model whose categories or
+a GAM (\link{table_regression_gam}), the error terms of a sample-selection
+model (\link{table_regression_tobit}) and the parameters of an \code{mlogit} model
+that are no coefficient of a predictor (\link{table_regression_multinomial})
+are not exempt. A model whose categories or
 equations are column groups (a multinomial or sample-selection model
 alone, a sample-selection model beside a model of another class) matches
 its terms without their prefix (\code{"educ"}, \code{"cityyes"}); in rows, with it

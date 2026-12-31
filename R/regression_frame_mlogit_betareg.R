@@ -9,7 +9,10 @@
 #     (summary(fit)$CoefTable carries Estimate / SE / z / Pr(>|z|));
 #     .mlogit_name_coefs() names the coefficients from the formula, and
 #     .mlogit_coefs() groups the rows into the two-segment layout
-#     ("All alternatives", then one section per alternative).
+#     ("All alternatives", then one section per alternative). The nested,
+#     heteroscedastic, mixed and probit models of the same function
+#     (.mlogit_kind()) have parameters besides, which .mlogit_aux_rows()
+#     sets apart.
 #   * betareg::betareg -- beta regression for response in (0, 1).
 #     Two components: mean (the regression coefs) + precision (φ).
 #     Mirroring the pscl / glmmTMB convention, the frame's coefs
@@ -81,8 +84,12 @@ as_regression_frame.mlogit <- function(
     test = "z",
     vc = vc
   )
+  kind <- .mlogit_kind(fit)
+  aux <- .mlogit_aux_rows(coefs, fit)
+  coefs <- coefs[!coefs$term %in% .mlogit_aux_terms(fit), , drop = FALSE]
   info <- .mlogit_info(
     fit,
+    kind,
     vcov_kind = vcov,
     vcov_label = vcov_label,
     ci_level = ci_level,
@@ -99,6 +106,10 @@ as_regression_frame.mlogit <- function(
   info$extras$reference_alternative <-
     if (length(ref_alt) == 1L) ref_alt else NA_character_
   info$extras$choice_alternatives <- as.character(names(fit$freq))
+  # Appended by table_regression() after exponentiate and p_adjust, as the
+  # error terms of a selection model.
+  info$extras$error_terms <- aux
+  info$extras$mlogit_aux <- .mlogit_aux_facts(fit)
   # The average marginal effects (R/regression_ame_mlogit.R).
   coefs <- .mlogit_attach_ame(
     coefs,
@@ -328,8 +339,8 @@ as_regression_frame.mlogit <- function(
 # Returns the renamed fit and `alt`, named by coefficient: the alternative
 # a coefficient belongs to, NA for one shared by every alternative. The
 # parameters that follow the covariates (the "iv:" of a nest, the "chol."
-# and "sd." of a random coefficient) keep their name; only the standard
-# deviation of the coefficient of an alternative belongs to it.
+# and "sd." of a random coefficient) keep their name, and are no coefficient
+# of an alternative (.mlogit_aux_rows()).
 .mlogit_name_coefs <- function(fit, call = rlang::caller_env()) {
   native <- names(fit$coefficients)
   is_cov <- seq_along(native) <= fit$npar[["covariates"]]
@@ -339,10 +350,7 @@ as_regression_frame.mlogit <- function(
   if (!identical(cols$native, native[is_cov])) {
     cols <- .mlogit_parse_names(native[is_cov], names(fit$freq))
   }
-  alt <- c(
-    cols$alt,
-    cols$alt[match(sub("^sd\\.", "", native[!is_cov]), cols$native)]
-  )
+  alt <- c(cols$alt, rep(NA_character_, sum(!is_cov)))
   names(alt) <- c(cols$name, native[!is_cov])
   if (anyDuplicated(names(alt)) > 0L) {
     spicy_abort(
@@ -511,8 +519,256 @@ as_regression_frame.mlogit <- function(
 }
 
 
+# The model mlogit() fitted, read in the fit: "multinomial", "nested",
+# "paired" (`nests = "pcl"`: the nests are the pairs of alternatives),
+# "heteroscedastic" (`heterosc = TRUE`, one scale per alternative), "scaled"
+# (a fourth part of the formula, the scale of the errors by the variables of
+# the chooser), "mixed" (`rpar`) or "probit".
+.mlogit_kind <- function(fit) {
+  if (!is.null(fit[["rpar"]])) {
+    return("mixed")
+  }
+  if (is.list(fit[["nests"]])) {
+    pairs <- utils::combn(names(fit$freq), 2L, paste, collapse = ".")
+    return(if (setequal(names(fit$nests), pairs)) "paired" else "nested")
+  }
+  # One covariance matrix of the errors per alternative.
+  if (is.list(fit[["omega"]])) {
+    return("probit")
+  }
+  aux <- .mlogit_aux_terms(fit)
+  if (length(aux) == 0L) {
+    "multinomial"
+  } else if (all(startsWith(aux, "sig."))) {
+    "scaled"
+  } else {
+    "heteroscedastic"
+  }
+}
+
+# The parameters of an mlogit fit that are no coefficient of its design, by
+# name: the coefficients of the inclusive values ("iv"), the scales of the
+# errors ("sp.", "sig."), the covariance of the errors of a probit
+# ("boat.charter"), the spread and the covariance of random coefficients
+# ("sd.", "chol."). mlogit() puts them after the covariates.
+.mlogit_aux_terms <- function(fit) {
+  names(fit$coefficients)[-seq_len(fit$npar[["covariates"]])]
+}
+
+# Their rows, taken from those of all the coefficients, `coefs`, with the
+# standard errors the table shows. They have no test: 0 is no hypothesis for
+# an inclusive value or a scale, whose neutral value is 1, and it is on the
+# boundary for a standard deviation. NULL without any.
+.mlogit_aux_rows <- function(coefs, fit) {
+  rows <- coefs[coefs$term %in% .mlogit_aux_terms(fit), , drop = FALSE]
+  if (nrow(rows) == 0L) {
+    return(NULL)
+  }
+  random <- .mlogit_kind(fit) == "mixed" & !startsWith(rows$term, "sig.")
+  rows$parent_var <- ifelse(random, .REG_BLOCK_RCOEF, .REG_BLOCK_ERROR)
+  rows$label <- rows$term
+  rows$term <- paste0(rows$parent_var, "::", rows$term)
+  rows$outcome_level <- NA_character_
+  rows$test_type <- NA_character_
+  rows[c("df", "statistic", "p_value")] <- NA_real_
+  rows
+}
+
+# What the note says of them (build_mlogit_aux_footer_block_from_frames()):
+# the model, the alternative the others are compared with, the law of each
+# random coefficient, and the parameters the call held at a value, which
+# have no row. NULL for a multinomial logit.
+.mlogit_aux_facts <- function(fit) {
+  kind <- .mlogit_kind(fit)
+  if (kind == "multinomial") {
+    return(NULL)
+  }
+  b <- fit$coefficients
+  held <- intersect(
+    names(b)[attr(b, "fixed") %in% TRUE],
+    .mlogit_aux_terms(fit)
+  )
+  list(
+    kind = kind,
+    reference = names(fit$freq)[1L],
+    laws = .mlogit_random_laws(fit),
+    held = c(b)[held]
+  )
+}
+
+# The key of the name of each law of `rpar`.
+.MLOGIT_LAW_KEYS <- c(
+  n = "label_random_law_normal",
+  ln = "label_random_law_lognormal",
+  cn = "label_random_law_censored",
+  u = "label_random_law_uniform",
+  t = "label_random_law_triangular",
+  zbu = "label_random_law_uniform_zero",
+  zbt = "label_random_law_triangular_zero"
+)
+
+# The law of each random coefficient, c(price = "n"), under the name mlogit
+# gives it, as its "sd." row. Under `correlation`, mlogit() draws the
+# coefficients from a joint normal law, whatever their `rpar` but "ln" and
+# "cn".
+.mlogit_random_laws <- function(fit) {
+  if (is.null(fit[["rpar"]])) {
+    return(NULL)
+  }
+  laws <- vapply(fit$rpar, `[[`, character(1), "dist")
+  joint <- colnames(attr(fit$rpar, "covariance"))
+  laws[names(laws) %in% joint & !laws %in% c("ln", "cn")] <- "n"
+  laws
+}
+
+# Why exp(B) is no odds ratio, for the refusal of `exponentiate = TRUE`
+# (.assert_exp_link_ok()): the name of the model and the reason. NULL for a
+# multinomial logit, for a probit, which its link refuses, and for a mixed
+# logit whose B are the means of the random coefficients.
+.mlogit_exp_refused <- function(fit, kind) {
+  no_ratio <- ": a coefficient has no single odds ratio."
+  nest <- paste0(
+    "The odds ratio between two alternatives depends on their nests and on ",
+    "the values of the predictors",
+    no_ratio
+  )
+  scale <- paste0(
+    "The scale of the errors depends on the choice situation, and the odds ",
+    "ratio with it",
+    no_ratio
+  )
+  laws <- .mlogit_random_laws(fit)
+  laws <- laws[laws %in% c("ln", "cn")]
+  switch(
+    kind,
+    nested = list(model = "a nested logit", why = nest),
+    paired = list(model = "a paired combinatorial logit", why = nest),
+    heteroscedastic = list(
+      model = "a heteroscedastic logit",
+      why = paste0(
+        "The odds ratio between two alternatives depends on the scales of ",
+        "their errors and on the values of the predictors",
+        no_ratio
+      )
+    ),
+    scaled = list(model = "a heteroscedastic logit", why = scale),
+    mixed = if (any(startsWith(.mlogit_aux_terms(fit), "sig."))) {
+      list(model = "a mixed logit with a scale of the errors", why = scale)
+    } else if (length(laws) > 0L) {
+      list(
+        model = "this mixed logit",
+        why = paste(
+          collapse = " ",
+          ifelse(
+            laws == "ln",
+            sprintf(
+              paste0(
+                "The coefficient of `%s` is log-normal: B is the mean of its ",
+                "logarithm, and exp(B) its median, not an odds ratio."
+              ),
+              names(laws)
+            ),
+            sprintf(
+              paste0(
+                "The coefficient of `%s` is normal, censored at 0: B is its ",
+                "mean before the censoring, and exp(B) is not an odds ratio."
+              ),
+              names(laws)
+            )
+          )
+        )
+      )
+    }
+  )
+}
+
+# The definitions of the rows of an mlogit fit that are no coefficient of a
+# predictor: "Error terms: iv, coefficient of the inclusive value of a nest
+# ...", "Random coefficients: price (normal); sd, ...". Those of the rows the
+# table shows, and the law of the random coefficients in any case: B is its
+# mean. One line per model when they differ.
+build_mlogit_aux_footer_block_from_frames <- function(
+  frames,
+  decimal_mark = "."
+) {
+  texts <- vapply(
+    frames,
+    function(f) .mlogit_aux_note(f, decimal_mark),
+    character(1)
+  )
+  has <- which(nzchar(texts))
+  .selection_note_lines(frames, has, unname(texts[has]))
+}
+
+.mlogit_aux_note <- function(f, decimal_mark) {
+  facts <- f$info$extras$mlogit_aux
+  if (is.null(facts)) {
+    return("")
+  }
+  # The rows left by `keep` / `drop` (recorded by table_regression()).
+  aux <- f$coefs$parent_var %in% .REG_BLOCKS_AUX
+  shown <- if (any(aux)) {
+    f$info$extras$error_terms_shown %||% .reg_aux_names(f$coefs$term[aux])
+  }
+  has <- function(prefix) any(startsWith(as.character(shown), prefix))
+  held <- if (length(shown) > 0L && length(facts$held) > 0L) {
+    spicy_fmt(
+      "note_aux_held",
+      names(facts$held),
+      format_number(facts$held, decimal_mark = decimal_mark)
+    )
+  }
+  error <- c(
+    if (facts$kind == "probit" && length(shown) > 0L) {
+      spicy_fmt("note_error_probit_def", facts$reference)
+    },
+    if (facts$kind %in% c("nested", "paired") && has("iv")) {
+      spicy_str("note_error_iv_def")
+    },
+    if (facts$kind == "heteroscedastic" && has("sp.")) {
+      spicy_fmt("note_error_sp_def", facts$reference)
+    },
+    if (has("sig.")) spicy_str("note_error_sig_def")
+  )
+  laws <- facts$laws
+  random <- if (length(laws) > 0L) {
+    c(
+      paste0(
+        names(laws),
+        " (",
+        vapply(.MLOGIT_LAW_KEYS[laws], spicy_str, character(1)),
+        ")",
+        collapse = spicy_str("note_list_sep_comma")
+      ),
+      if (has("sd.")) spicy_str("note_random_sd_def"),
+      if (has("chol.")) spicy_str("note_random_chol_def")
+    )
+  }
+  gloss <- function(block, defs) {
+    if (length(defs) > 0L) {
+      spicy_fmt(
+        "note_error_terms_gloss",
+        .reg_block_label(block),
+        paste(defs, collapse = spicy_str("note_abbrev_sep"))
+      )
+    }
+  }
+  paste(
+    c(
+      gloss(.REG_BLOCK_ERROR, c(error, if (is.null(random)) held)),
+      gloss(.REG_BLOCK_RCOEF, c(random, if (!is.null(random)) held)),
+      if (length(laws) > 0L && isTRUE(f$info$extras$exp_applied)) {
+        spicy_fmt("note_random_exp", f$info$extras$exp_header)
+      }
+    ),
+    collapse = " "
+  )
+}
+
+
 .mlogit_info <- function(
   fit,
+  kind,
   vcov_kind,
   vcov_label,
   ci_level,
@@ -522,7 +778,10 @@ as_regression_frame.mlogit <- function(
   dv <- .fit_dv(fit)
   dv_label <- dv # mlogit's model.frame is non-standard; skip lookup.
 
-  fam <- list(family = "multinomial", link = "logit")
+  fam <- list(
+    family = "multinomial",
+    link = if (kind == "probit") "probit" else "logit"
+  )
   if (is.null(ci_method)) {
     ci_method <- "wald"
   }
@@ -570,9 +829,19 @@ as_regression_frame.mlogit <- function(
     has_singular = FALSE,
     singular_terms = character(0),
     weighted_n = NA_real_,
-    title_prefix = "Discrete-choice multinomial logit",
+    title_prefix = switch(
+      kind,
+      multinomial = "Discrete-choice multinomial logit",
+      nested = "Discrete-choice nested logit",
+      paired = "Discrete-choice paired combinatorial logit",
+      heteroscedastic = ,
+      scaled = "Discrete-choice heteroscedastic logit",
+      mixed = "Discrete-choice mixed logit",
+      probit = "Discrete-choice multinomial probit"
+    ),
     exp_applied = FALSE,
     exp_header = NA_character_,
+    exp_refused = .mlogit_exp_refused(fit, kind),
     ame_refused = no_ame,
     # Read by build_panel_footer_block_from_frames(), the note of the rows
     # of any model that sets it.

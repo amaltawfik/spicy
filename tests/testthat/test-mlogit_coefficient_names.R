@@ -217,13 +217,15 @@ test_that("the parameters after the covariates belong to no alternative", {
     data = long,
     nests = list(boat = c("boat", "charter"), shore = c("beach", "pier"))
   )
-  cf <- as_regression_frame(m)$coefs
-  iv <- cf[startsWith(cf$term, "iv:"), ]
-  expect_identical(iv$term, c("iv:boat", "iv:shore"))
-  expect_identical(iv$parent_var, rep("All alternatives", 2L))
+  fr <- as_regression_frame(m)
+  expect_false(any(grepl("iv:", fr$coefs$term, fixed = TRUE)))
+  iv <- fr$info$extras$error_terms
+  expect_identical(iv$label, c("iv:boat", "iv:shore"))
+  expect_identical(iv$parent_var, rep("Error terms", 2L))
+  expect_identical(iv$outcome_level, rep(NA_character_, 2L))
 
-  # The standard deviation of the coefficient of an alternative is its own.
-  # A fit by simulation has no Hessian.
+  # The standard deviation of the coefficient of an alternative keeps the
+  # name mlogit gives it. A fit by simulation has no Hessian.
   m <- mlogit::mlogit(
     mode ~ price | inc,
     data = long,
@@ -231,11 +233,14 @@ test_that("the parameters after the covariates belong to no alternative", {
     R = 5
   )
   expect_null(m$hessian)
-  cf <- as_regression_frame(m)$coefs
-  expect_identical(cf$outcome_level[cf$term == "sd.inc:boat"], "boat")
+  fr <- as_regression_frame(m)
+  spread <- fr$info$extras$error_terms
+  expect_identical(spread$label, "sd.inc:boat")
+  expect_identical(spread$parent_var, "Random coefficients")
+  expect_identical(spread$outcome_level, NA_character_)
   expect_equal(
-    cf$std_error,
-    unname(sqrt(diag(stats::vcov(m)))[cf$term]),
+    c(fr$coefs$std_error, spread$std_error),
+    unname(sqrt(diag(stats::vcov(m)))[c(fr$coefs$term, spread$label)]),
     tolerance = 1e-10
   )
 })
@@ -251,7 +256,7 @@ test_that("a fit under other contrasts keeps its names or is refused", {
   })
   lg <- .mlogit_long(main)
   expect_setequal(lg$term, names(stats::coef(main)))
-  expect_identical(lg$outcome[lg$term == "g1:pier"], "pier")
+  expect_identical(lg$outcome_level[lg$term == "g1:pier"], "pier")
   expect_error(
     table_regression(crossed),
     "Several coefficients of this `mlogit` fit have the same name",
