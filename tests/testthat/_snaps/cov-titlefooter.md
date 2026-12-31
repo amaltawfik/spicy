@@ -96,6 +96,7 @@
       en | Label: | label:
       en | Lambda | lambda
       en | Linear | linear
+      en | Link: | link:
       en | Log-binomial | log-binomial
       en | Log-link | log-link
       en | Log-log | log-log
@@ -163,6 +164,7 @@
       en | Skew-normal | skew-normal
       en | Slope | slope
       en | Smooth | smooth
+      en | Smooth-term | smooth-term
       en | Somers' | Somers'
       en | Standard | standard
       en | Standardized | standardized
@@ -264,6 +266,7 @@
       fr | Le | le
       fr | Les | les
       fr | Libellé | libellé
+      fr | Lien | lien
       fr | Lignes | lignes
       fr | Logit | logit
       fr | Là | là
