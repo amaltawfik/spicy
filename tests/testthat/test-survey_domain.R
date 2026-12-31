@@ -76,8 +76,9 @@ dom_ame <- function(fit, ...) {
   )
 }
 
-# The AME by hand on the rows `d` of the domain, of weights `w`.
-dom_by_hand <- function(fit, d, w) {
+# The AME by hand on the rows `d` of the domain, of weights `w`. `cdf` is that
+# of a svyolr.
+dom_by_hand <- function(fit, d, w, cdf = stats::plogis) {
   d <- droplevels(d)
   tt <- stats::delete.response(stats::terms(fit))
   ordinal <- inherits(fit, "svyolr")
@@ -93,7 +94,7 @@ dom_by_hand <- function(fit, d, w) {
     if (!ordinal) {
       return(cbind(fit$family$linkinv(eta + (stats::model.offset(mf) %||% 0))))
     }
-    p <- stats::plogis(outer(-eta, b[-seq_along(slopes)], "+"))
+    p <- cdf(outer(-eta, b[-seq_along(slopes)], "+"))
     cbind(p, 1) - cbind(0, p)
   }
   effect <- function(term, hi, lo, h = 1) {
@@ -337,4 +338,61 @@ test_that("a standard deviation is that of the domain", {
     stats::coef(fit)[["ell"]] * s,
     tolerance = 1e-6
   )
+})
+
+test_that("a cloglog svyolr has the AME of the link of its probabilities", {
+  dom_skip()
+  d <- dom_api()
+  d$meals <- d$meals / 25
+  design <- dom_design(d)
+  kept <- d$stype != "M"
+  raked <- dom_raked(design)
+  replicates <- survey::as.svrepdesign(design)
+  cases <- list(
+    domain = list(subset(design, stype != "M"), d[kept, ], d$pw[kept]),
+    calibrated = list(raked, d, stats::weights(raked)),
+    replicates = list(replicates, d, d$pw),
+    "domain, replicates" = list(
+      subset(replicates, stype != "M"),
+      d[kept, ],
+      d$pw[kept]
+    )
+  )
+  cdfs <- list(
+    cloglog = function(u) -expm1(-exp(u)),
+    loglog = function(u) exp(-exp(-u))
+  )
+  for (how in names(cases)) {
+    case <- cases[[how]]
+    fit <- suppressWarnings(survey::svyolr(
+      grade ~ meals,
+      case[[1L]],
+      method = "cloglog",
+      start = c(0, -1, 1)
+    ))
+    eta <- outer(-case[[2L]]$meals * fit$coefficients, fit$zeta, "+")
+    cumulated <- fit$fitted.values[, "low"] + fit$fitted.values[, "mid"]
+    gap <- vapply(cdfs, function(f) max(abs(f(eta)[, 2L] - cumulated)), 1)
+    expect_lt(min(gap), 1e-8)
+    expect_gt(max(gap), 1e-2)
+    link <- names(which.min(gap))
+    # survey (4.5) fits the loglog link without replicate weights.
+    if (link == "loglog") {
+      expect_warning(
+        got <- dom_ame(fit),
+        "did not apply",
+        class = "spicy_caveat"
+      )
+    } else {
+      got <- dom_ame(fit)
+    }
+    hand <- dom_by_hand(fit, case[[2L]], case[[3L]], cdfs[[link]])
+    hand <- hand[match(got$level, hand$level), ]
+    expect_length(got$est, 3L)
+    expect_equal(got$est, hand$est, tolerance = 1e-5, info = how)
+    # The variance over the replicates is not that of survey.
+    if (!grepl("replicates", how)) {
+      expect_equal(got$se, hand$se, tolerance = 5e-3, info = how)
+    }
+  }
 })
