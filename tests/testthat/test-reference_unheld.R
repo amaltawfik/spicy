@@ -434,3 +434,85 @@ test_that("a level that is not the one reference left takes no mark", {
   expect_true(is.na(stats::coef(fit)[["gd"]]))
   expect_identical(marked(fit), "ga")
 })
+
+test_that("a multinom without a held reference shows no inference for it", {
+  skip_on_cran()
+  skip_if_not_installed("survey")
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("nnet")
+  d <- unheld_data()
+  d$grade <- factor(d$grade, ordered = FALSE)
+  columns <- c("b", "se", "p", "ci", "ame", "ame_se", "ame_p")
+  fits <- list(
+    "rows out" = nnet::multinom(grade ~ g + ell, d[d$w > 0, ], trace = FALSE),
+    "weights 0" = nnet::multinom(
+      grade ~ g + ell,
+      d,
+      weights = w,
+      trace = FALSE
+    )
+  )
+  for (how in names(fits)) {
+    fit <- fits[[how]]
+    # It drops no level.
+    expect_false(anyNA(stats::coef(fit)))
+    expect_warning(
+      rows <- as.data.frame(
+        table_regression(fit, show_columns = columns, output = "long")
+      ),
+      "No observation holds `a`, the reference level of `g`",
+      class = "spicy_undefined_stat"
+    )
+    of_g <- grepl("g[b-d]$", rows$term)
+    b <- rows[of_g & rows$estimate_type == "B", ]
+    expect_identical(nrow(b), 6L)
+    expect_false(anyNA(b$estimate))
+    expect_true(all(is.na(b$std.error) & is.na(b$p.value) & is.na(b$conf.low)))
+    ame <- rows[of_g & rows$estimate_type == "ame", ]
+    expect_gt(nrow(ame), 0L)
+    expect_true(all(is.na(ame$estimate) & is.na(ame$std.error)))
+    # Nor the constant, the value at the reference.
+    constant <- rows[grepl("(Intercept)", rows$term, fixed = TRUE), ]
+    expect_length(constant$std.error, 2L)
+    expect_true(all(is.na(constant$std.error)))
+    # The other predictor keeps its own.
+    ell <- rows[grepl("ell$", rows$term), ]
+    expect_false(anyNA(ell$estimate) || anyNA(ell$std.error))
+    expect_match(
+      attr(suppressWarnings(table_regression(fit)), "note"),
+      "one solution among others",
+      fixed = TRUE,
+      info = how
+    )
+  }
+  # In an interaction, the slopes measured at the reference too.
+  fit <- nnet::multinom(grade ~ g * ell + meals, d, weights = w, trace = FALSE)
+  expect_warning(
+    rows <- as.data.frame(
+      table_regression(fit, show_columns = columns, output = "long")
+    ),
+    "the coefficients measured from it",
+    class = "spicy_undefined_stat"
+  )
+  b <- rows[rows$estimate_type == "B" & !rows$is_reference, ]
+  expect_identical(is.na(b$std.error), !grepl("meals$", b$term))
+  ame <- rows[rows$estimate_type == "ame", ]
+  expect_identical(
+    unique(sub("^.*: ", "", ame$term[!is.na(ame$estimate)])),
+    c("ell", "meals")
+  )
+  # The rows of weight 0 do not count in the rank, nor in the AIC.
+  own <- nnet::multinom(grade ~ g + ell, unheld_kept(d), trace = FALSE)
+  for (fit in fits) {
+    aic <- as_regression_frame(fit)$info$fit_stats$aic
+    expect_equal(aic, stats::AIC(own), tolerance = 1e-6)
+  }
+  # The reference held, another level without rows of positive weight.
+  d <- unheld_data("c")
+  d$grade <- factor(d$grade, ordered = FALSE)
+  fit <- nnet::multinom(grade ~ g + ell, d, weights = w, trace = FALSE)
+  expect_no_warning(
+    rows <- as.data.frame(table_regression(fit, output = "long"))
+  )
+  expect_gt(min(rows$std.error[grepl("g[bd]$", rows$term)]), 0.1)
+})

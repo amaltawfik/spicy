@@ -355,6 +355,12 @@ as_regression_frame.multinom <- function(
   n_obs <- as.integer(
     if (is.null(pos)) nrow(fit$fitted.values) else sum(pos)
   )
+  # So for the rank, which nnet takes from every row.
+  if (!is.null(pos)) {
+    rank <- qr(stats::model.matrix(fit)[pos, , drop = FALSE])$rank
+    fit$edf <- fit$edf * rank / fit$rank
+    fit$rank <- rank
+  }
 
   # Pseudo-R^2 against the intercept-only baseline-category logit
   # (.multinom_null_loglik()). nnet::multinom has no nobs() method, so n

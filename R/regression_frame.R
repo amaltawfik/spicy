@@ -479,7 +479,8 @@ as_regression_frame_validated <- function(
 # The reference of a factor when no row of the fit holds the one of its
 # coding, a level kept from the data or whose rows have a weight of 0. The
 # columns of the levels held then sum to the constant: the fit drops one, and
-# measures the others against its level, which takes the mark.
+# measures the others against its level, which takes the mark. A multinom
+# drops none.
 .mark_held_reference <- function(frame, fit) {
   tt <- .spicy_get_terms(fit)
   if (!isTRUE(attr(tt, "intercept") == 1L)) {
@@ -494,13 +495,19 @@ as_regression_frame_validated <- function(
     of <- level[own & cf$is_ref][1L]
     known <- level[own & cf$estimate_type %in% "B" & !is.na(cf$estimate)]
     lost <- setdiff(.spicy_get_xlevels(fit)[[v]], c(of, known))
+    kept <- inherits(fit, "multinom") && length(lost) == 0L
     alone <- sum(in_term[rownames(in_term) %in% v, ]) == 1L
-    if (length(lost) == 0L || !alone) {
+    if (!kept && (length(lost) == 0L || !alone)) {
       next
     }
     held <- .held_levels(fit, v)
     lost <- intersect(lost, held)
-    if (length(lost) == 1L && !of %in% held) {
+    if (length(held) == 0L || of %in% held) {
+      next
+    }
+    if (kept) {
+      frame$coefs <- .without_reference(cf, fit, v, of, in_term, frame$info$dv)
+    } else if (length(lost) == 1L) {
       frame$coefs <- .move_reference(cf, fit, own, level, v, lost)
     }
   }
@@ -524,6 +531,44 @@ as_regression_frame_validated <- function(
   if (inherits(fit, c("polr", "svyolr"))) {
     cf <- cf[!ref, , drop = FALSE]
   }
+  cf
+}
+
+# The rows of a multinom when no row holds `level`, the reference of the
+# factor `v`. Nothing in the data says how far its other levels are from it,
+# nor what the constant is, the value there, or the slopes that meet `v` in an
+# interaction. As for a singular information, these coefficients stay, without
+# inference. The AME of `v` are empty.
+.without_reference <- function(cf, fit, v, level, in_term, outcome) {
+  met <- rowSums(in_term[, in_term[v, ], drop = FALSE]) > 0
+  terms <- which(colSums(in_term[!met, , drop = FALSE]) == 0)
+  X <- stats::model.matrix(fit)
+  loose <- colnames(X)[attr(X, "assign") %in% c(0L, terms)]
+  column <- .row_levels(cf$term, cf$term, cf$outcome_level)
+  inference <- c("std_error", "ci_lower", "ci_upper", "statistic", "p_value")
+  b <- cf$estimate_type %in% "B"
+  cf[b & column %in% loose, inference] <- NA_real_
+  cf$estimate[!b & cf$parent_var %in% v] <- NA_real_
+  spicy_warn(
+    c(
+      sprintf(
+        paste0(
+          "No observation holds `%s`, the reference level of `%s` ",
+          "(outcome: %s): the coefficients measured from it have no SE, CI ",
+          "or p, and `%s` has no AME."
+        ),
+        level,
+        v,
+        outcome,
+        v
+      ),
+      "i" = paste0(
+        "Leave out the rows of zero weight and the level, with ",
+        "`droplevels()`, and refit."
+      )
+    ),
+    class = "spicy_undefined_stat"
+  )
   cf
 }
 
