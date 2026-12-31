@@ -668,22 +668,34 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
 
 
 # The cut-points of an ordinal glmmTMB fit. glmmTMB does not estimate
-# them directly: the optimizer works on `psi` (fit$fit$par, names
-# "psi"), an unconstrained softmax parametrization that keeps them
-# ordered, and glmmTMB:::family_params() maps psi to the cut-points
-# while glmmTMB:::ordinal_thresholds() carries the delta-method SE
-# through that map. summary(fit)$thresholds is the published face of
-# both (Estimate, Std. Error, z value, rows "1|2", "2|3", ...), read here;
-# vcov(fit, full = TRUE) labels its psi rows "1|2", ... but holds the
-# variances of psi, not of the cut-points, and must not be read for them.
-# summary() gives no p-value: the Wald p is computed under the normal
-# law the rows' statistic and interval share.
+# them directly: the optimizer works on `psi`, which keeps them in order.
+# With S(x) = log(sum(exp(x))), the cut-point j is S(psi[1..j]) -
+# S(c(psi[j + 1..], 0)), as glmmTMB::family_params() has it. The SE is the
+# delta-method one, over the variance of the fit. summary(fit)$thresholds
+# has the same, but for two cases (glmmTMB 1.1.15.2): it takes the variance
+# of psi in the order of the design where TMB has that of the levels of
+# `map`, and it stops when `map` holds one of psi. The Wald p, which it does
+# not give, is computed under the normal law of the statistic and the
+# interval.
 .glmmTMB_ordinal_thresholds <- function(fit) {
-  th <- summary(fit)$thresholds
+  cuts <- glmmTMB::family_params(fit)
+  psi <- fit$obj$env$parList(fit$fit$par, fit$fit$parfull)$psi
+  at <- seq_along(psi)
+  share <- function(x) exp(x - max(x)) / sum(exp(x - max(x)))
+  own <- sprintf("psi_%d", at)
+  V <- .fit_vcov(fit)[own, own, drop = FALSE]
+  se <- vapply(
+    at,
+    function(j) {
+      g <- c(share(psi[seq_len(j)]), -share(c(psi[-seq_len(j)], 0)))
+      .glmmTMB_delta_se(g[at], V)
+    },
+    numeric(1)
+  )
   .threshold_frame(
-    term = rownames(th),
-    estimate = unname(th[, "Estimate"]),
-    std_error = unname(th[, "Std. Error"]),
+    term = names(cuts),
+    estimate = unname(cuts),
+    std_error = se,
     df = Inf,
     test = "z"
   )

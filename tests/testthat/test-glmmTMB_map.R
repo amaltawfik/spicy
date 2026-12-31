@@ -582,6 +582,82 @@ test_that("a family parameter held by `map` leaves the rest of the fit", {
   }
 })
 
+test_that("the cut-points of an ordinal fit, whatever `map` does to them", {
+  gm_skip()
+  skip_if_not_installed("glmmTMB", "1.1.15")
+  skip_if_not_installed("ordinal")
+  skip_if_not_installed("numDeriv")
+  d <- withr::with_seed(6, {
+    d <- gm_d
+    u <- stats::rnorm(30, sd = 0.5)[d$g]
+    d$rating <- cut(
+      0.4 * d$x1 + u + stats::rlogis(nrow(d)),
+      c(-Inf, -0.5, 0.6, 1.8, Inf),
+      labels = c("a", "b", "c", "d"),
+      ordered_result = TRUE
+    )
+    d
+  })
+  fit <- function(labels = NULL, psi = NULL) {
+    glmmTMB::glmmTMB(
+      rating ~ x1 + (1 | g),
+      d,
+      family = glmmTMB::ordinal(),
+      map = if (!is.null(labels)) list(psi = factor(labels)),
+      start = if (!is.null(psi)) list(psi = psi)
+    )
+  }
+  terms <- c("a|b", "b|c", "c|d")
+  cuts <- function(fit) {
+    rows <- as.data.frame(table_regression(fit, output = "long"))
+    rows <- rows[match(terms, rows$term), c("estimate", "std.error")]
+    rownames(rows) <- terms
+    rows
+  }
+  free <- fit()
+  want <- cuts(free)
+  # The model of ordinal::clmm().
+  clmm <- summary(ordinal::clmm(rating ~ x1 + (1 | g), data = d))$coefficients
+  expect_equal(want$estimate, unname(clmm[terms, 1L]), tolerance = 1e-3)
+  expect_equal(want$std.error, unname(clmm[terms, 2L]), tolerance = 3e-3)
+  # glmmTMB estimates three parameters, `psi`, and keeps their variance in the
+  # order of the labels. summary() reads it in the order of the cut-points, and
+  # has other standard errors for the same model.
+  got <- cuts(fit(c("c", "b", "a")))
+  expect_equal(got$estimate, want$estimate, tolerance = 1e-3)
+  expect_equal(got$std.error, want$std.error, tolerance = 3e-3)
+  se <- sqrt(diag(.fit_vcov(free)))[c("psi_1", "psi_3")]
+  expect_gt(abs(log(se[[1L]] / se[[2L]])), 0.1)
+
+  # One held, on which summary() stops, then two made equal. `full`: the three
+  # parameters, from those the fit estimates.
+  own <- function(psi) {
+    S <- function(x) log(sum(exp(x)))
+    vapply(
+      1:3,
+      function(j) S(psi[seq_len(j)]) - S(c(psi[-seq_len(j)], 0)),
+      numeric(1)
+    )
+  }
+  check <- function(fit, full) {
+    V <- solve(numDeriv::hessian(fit$obj$fn, fit$fit$par))
+    at <- names(fit$fit$par) == "psi"
+    p <- unname(fit$fit$par[at])
+    J <- numDeriv::jacobian(function(p) own(full(p)), p)
+    got <- cuts(fit)
+    expect_equal(got$estimate, own(full(p)), tolerance = 1e-6)
+    se <- sqrt(diag(J %*% V[at, at] %*% t(J)))
+    expect_equal(got$std.error, se, tolerance = 3e-3)
+  }
+  psi <- unname(free$fit$par[names(free$fit$par) == "psi"])
+  check(fit(c("b", "a", NA), psi), function(p) c(p[2:1], psi[[3L]]))
+  check(fit(c("b", "a", "a")), function(p) p[c(2L, 1L, 1L)])
+  # Cut-points that are all given have no standard error.
+  got <- cuts(fit(c(NA, NA, NA), psi))
+  expect_equal(got$estimate, want$estimate, tolerance = 1e-6)
+  expect_identical(got$std.error, rep(NA_real_, 3L))
+})
+
 # ---- The null models -------------------------------------------------------
 
 test_that("the R-squared of Nakagawa of a fit with `map`", {
