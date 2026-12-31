@@ -32,7 +32,8 @@ wide_columns <- function(d) {
     frame = data.frame(a = d$x, b = d$w),
     lt = as.POSIXlt(as.POSIXct("2026-01-01", tz = "UTC") + 3600 * d$w),
     matrix = cbind(a = d$x, b = d$w),
-    list = lapply(d$w, function(v) c(v, v))
+    list = lapply(d$w, function(v) c(v, v)),
+    rows = I(lapply(d$w, function(v) c(v, v)))
   )
 }
 
@@ -67,7 +68,7 @@ test_that("a column the model does not read leaves the AME of a lm", {
   skip_if_not_installed("survival")
   expect_same_ame(
     quote(lm(y ~ x + g, data = d)),
-    c("surv", "frame", "lt", "matrix", "list")
+    c("surv", "frame", "lt", "matrix", "list", "rows")
   )
   # A date is put in numbers first.
   expect_same_ame(quote(lm(y ~ day + g, data = d)), c("surv", "matrix"))

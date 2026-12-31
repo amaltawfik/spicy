@@ -480,11 +480,11 @@
   held <- .mlogit_term_values(tt, rows)[reads]
   by_level <- vapply(names(held), .reads_classes, NA, v, rows, m$fit)
   as_levels <- any(by_level)
-  if ((is.numeric(x) || .ame_is_time(x)) && !as_levels) {
+  if (.ame_is_number(x) && !as_levels) {
     move <- function(lo, hi, by, contrast) {
       list(list(lo = lo, hi = hi, by = by, contrast = contrast, name = v))
     }
-    if (all(x %in% 0:1)) {
+    if (all(.ame_number(x) %in% 0:1)) {
       return(move(0, 1, 1, "1 - 0"))
     }
     # The values of a variable of the chooser are those of the situations,
@@ -493,8 +493,8 @@
     take <- if (own) seq_along(x) else match(seq_along(m$w), chid)
     w <- m$w[chid]
     slope <- identical(type, "slope")
-    gap <- if (!slope) .ame_gap_size(x[take], type, w[take])
-    values <- as.numeric(x[take])
+    values <- .ame_number(x[take])
+    gap <- if (!slope) .ame_gap_size(values, type, w[take])
     calls <- as.list(attr(tt, "variables"))[-(1:2)]
     regular <- all(vapply(calls, .ame_regular_in, NA, v = v))
     found <- if (!regular || slope && .ame_unsafe_step(values)) {
@@ -507,9 +507,10 @@
     }
     if (slope) {
       step <- found$step %||% .ame_default_step(values)
-      return(move(x - step / 2, x + step / 2, step, "dY/dX"))
+      below <- .ame_shifted(x, -step / 2)
+      return(move(below, .ame_shifted(x, step / 2), step, "dY/dX"))
     }
-    return(move(x, x + gap, 1, "dY/dX"))
+    return(move(x, .ame_shifted(x, gap), 1, "dY/dX"))
   }
   # The levels of the term that holds those of the variable one for one
   # (`factor(k)`, `relevel(g, "b")`), or else its own.
@@ -555,7 +556,7 @@
   design <- function(delta, rows) {
     by <- numeric(max(unit))
     by[rows] <- delta
-    data[[v]][m$here] <- x + by[unit]
+    data[[v]][m$here] <- .ame_shifted(x, by[unit])
     suppressWarnings(m$design(data))
   }
   if (!own) {

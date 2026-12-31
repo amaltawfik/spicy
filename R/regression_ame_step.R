@@ -485,9 +485,7 @@
   function(delta, rows) {
     nd <- data[rows, , drop = FALSE]
     # The labels of a labelled number are read by `haven::as_factor()`.
-    moved <- as.numeric(nd[[v]]) + delta
-    attributes(moved) <- attributes(nd[[v]])
-    nd[[v]] <- moved
+    nd[[v]] <- .ame_shifted(nd[[v]], delta)
     tryCatch(predicted(nd), error = function(e) {
       # A predict() method that stops on a missing term (rstanarm) or on a
       # class the fit does not have, or leaves its row out: the other rows

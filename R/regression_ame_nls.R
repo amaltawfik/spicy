@@ -117,7 +117,7 @@
   parts <- lapply(data, function(x) {
     if (.spicy_is_categorical(x)) {
       split(seq_along(x), as.character(x))
-    } else if (!is.matrix(x) && (is.numeric(x) || .ame_is_time(x))) {
+    } else if (!is.matrix(x) && .ame_is_number(x)) {
       at <- order(x)
       half <- seq_len(ceiling(length(at) / 2))
       list(at[half], rev(at)[half])
@@ -182,7 +182,7 @@
         )
       }
     }
-    if (!(is.numeric(x) || .ame_is_time(x) || .spicy_is_categorical(x))) {
+    if (!(.ame_is_number(x) || .spicy_is_categorical(x))) {
       without[[v]] <- sprintf(
         "it is of class `%s`, and an AME needs a number or a factor.",
         class(x)[1L]

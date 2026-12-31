@@ -94,8 +94,8 @@
 }
 
 # A model and its data, attached to it, without the columns of several values
-# per row that its formulas do not read: a `Surv`, a matrix, a data frame, a
-# date-time of class POSIXlt. marginaleffects makes a data.table of the data,
+# per row that its formulas do not read: a `Surv`, a matrix, a list (a data
+# frame, a POSIXlt date-time). marginaleffects makes a data.table of the data,
 # which fails on some of them whatever the model reads, and a matrix response
 # as the first column gave its long predictions k rows per observation. No
 # prediction reads the response. NULL without such a column, and before
@@ -103,11 +103,7 @@
 .ame_without_wide <- function(model, data) {
   wide <- vapply(
     as.list(data),
-    function(x) {
-      is.data.frame(x) ||
-        inherits(x, "POSIXlt") ||
-        length(unclass(x)) != nrow(data)
-    },
+    function(x) is.list(x) || length(unclass(x)) != nrow(data),
     NA
   )
   if (!any(wide) || utils::packageVersion("marginaleffects") < "1.0.0") {
@@ -360,13 +356,20 @@
     vars <- intersect(vars %||% .ame_predictors(fit), names(data))
     args["variables"] <- list(vars)
   }
-  time <- Filter(
-    function(v) .ame_is_time(data[[v]]),
+  # Before marginaleffects 1.0.0 (set_modeldata()), those alone it refuses.
+  old <- utils::packageVersion("marginaleffects") < "1.0.0"
+  classed <- Filter(
+    function(v) .ame_is_classed(data[[v]]) && !(old && is.numeric(data[[v]])),
     unique(vars %||% .ame_predictors(fit))
   )
-  if (length(time) > 0L) {
-    timed <- .ame_timed(model, data, time, args[names(args) == "type"])
-    if (is.null(timed)) {
+  if (length(classed) > 0L) {
+    numbers <- .ame_on_numbers(
+      model,
+      data,
+      classed,
+      args[names(args) == "type"]
+    )
+    if (is.null(numbers)) {
       stop(
         sprintf(
           paste0(
@@ -374,14 +377,14 @@
             "Put it in the data as a number (`as.numeric()`) or as a ",
             "factor, and refit the model."
           ),
-          time[1L],
-          class(data[[time[1L]]])[1L]
+          classed[1L],
+          class(data[[classed[1L]]])[1L]
         ),
         call. = FALSE
       )
     }
-    model <- timed[[1L]]
-    args$newdata <- timed[[2L]]
+    model <- numbers[[1L]]
+    args$newdata <- numbers[[2L]]
   }
   if (inherits(model, "spicy_glmmTMB_free") && is.data.frame(data)) {
     .check_glmmTMB_free(model, args$newdata %||% data)
@@ -632,7 +635,11 @@
     if (is.factor(x) || is.character(x)) as.character(x)
   }
   x <- classes(data)
-  value <- match(data[[v]], data[[v]])
+  value <- data[[v]]
+  if (.ame_is_number(value)) {
+    value <- .ame_number(value)
+  }
+  value <- match(value, value)
   if (length(x) != nrow(data)) {
     return(FALSE)
   }
@@ -720,23 +727,54 @@
   out
 }
 
-.ame_is_time <- function(x) inherits(x, c("Date", "POSIXct", "difftime"))
+# A number under a class: a date, a difftime, a quarter, the counts of
+# `table(g)[g]`. Labels and `I()` make no other class of it.
+.ame_is_classed <- function(x) {
+  plain <- c(
+    c("AsIs", "labelled", "haven_labelled", "haven_labelled_spss"),
+    c("vctrs_vctr", "double", "integer", "numeric")
+  )
+  is.object(x) &&
+    typeof(x) %in% c("double", "integer") &&
+    !is.factor(x) &&
+    !is.matrix(x) &&
+    length(setdiff(class(x), plain)) > 0L
+}
 
-# marginaleffects fails on a date, a date-time or a difftime: the model on
-# their numbers, when it predicts as the fit does. NULL otherwise.
-.ame_timed <- function(model, data, time, dots = list()) {
+.ame_is_number <- function(x) is.numeric(x) || .ame_is_classed(x)
+
+# The number under the class of `x`, for the class that has no as.numeric().
+.ame_number <- function(x) {
+  tryCatch(as.numeric(x), error = function(e) as.numeric(unclass(x)))
+}
+
+# `x` moved by `by` under its class, whose own arithmetic may round, as that
+# of a month does.
+.ame_shifted <- function(x, by) {
+  moved <- .ame_number(x) + by
+  attributes(moved) <- attributes(x)
+  moved
+}
+
+# marginaleffects fails on many of these classes: the model on the numbers of
+# the columns `classed`, when it predicts as the fit does. NULL otherwise.
+.ame_on_numbers <- function(model, data, classed, dots = list()) {
   # set_modeldata() came with marginaleffects 1.0.0.
   if (utils::packageVersion("marginaleffects") < "1.0.0") {
     return(NULL) # nocov
   }
   at <- function(m, d) .ame_predicted(m, d, dots)
-  nd <- replace(data, time, lapply(data[time], as.numeric))
+  nd <- replace(data, classed, lapply(data[classed], .ame_number))
   tryCatch(
     {
       m <- marginaleffects::set_modeldata(model, nd)
-      if (!isS4(m) && !is.null(attr(m[["terms"]], "dataClasses"))) {
-        attr(m$terms, "dataClasses")[time] <- "numeric"
-      }
+      # predict() compares the variables with the classes of the terms.
+      m <- .map_terms(m, function(tt) {
+        classes <- attr(tt, "dataClasses")
+        classes[names(classes) %in% classed] <- "numeric"
+        attr(tt, "dataClasses") <- classes
+        tt
+      })
       if (isTRUE(all.equal(at(model, data), at(m, nd)))) list(m, nd)
     },
     error = function(e) NULL
@@ -1890,9 +1928,8 @@ build_ame_contrasts_for_predictor <- function(fit, v, ame_type = "slope") {
     levels_of <- factor(levels_of)
   }
 
-  timed <- .ame_is_time(data[[v]])
-  if ((is.numeric(data[[v]]) || timed) && !is.factor(levels_of)) {
-    x <- as.numeric(data[[v]])
+  if (.ame_is_number(data[[v]]) && !is.factor(levels_of)) {
+    x <- .ame_number(data[[v]])
     # A 0/1 predictor is a contrast of its two values under every
     # `ame_type`, as marginaleffects reports it.
     binary <- all(x %in% c(0, 1))
@@ -1982,7 +2019,8 @@ build_numeric_ame_contrast <- function(
     return(.ame_contrast_row_average(d, fit))
   }
   found <- NULL
-  unsafe <- slope && .ame_unsafe_step(as.numeric(x))
+  number <- .ame_number(x)
+  unsafe <- slope && .ame_unsafe_step(number)
   if (unsafe || length(.ame_irregular(fit, v)) > 0L) {
     b <- .ame_lm_coefs(fit)
     known <- !is.na(b)
@@ -1992,7 +2030,7 @@ build_numeric_ame_contrast <- function(
     }
     found <- .ame_step_for(
       .ame_at_moved(predicted, fit, data, v),
-      as.numeric(x),
+      number,
       .ame_wts_on(fit, data),
       gap = if (!slope) gap
     )
@@ -2002,10 +2040,10 @@ build_numeric_ame_contrast <- function(
     }
   }
   if (slope) {
-    h <- found$step %||% .ame_default_step(as.numeric(x))
-    d <- (design_at(x + h / 2) - design_at(x - h / 2)) / h
+    h <- found$step %||% .ame_default_step(number)
+    d <- (design_at(number + h / 2) - design_at(number - h / 2)) / h
   } else {
-    d <- design_at(x + gap) - design_at(x)
+    d <- design_at(number + gap) - design_at(number)
   }
   .ame_contrast_row_average(d, fit)
 }
@@ -3121,8 +3159,7 @@ extract_ame_glm <- function(
   step <- Filter(
     function(v) {
       x <- data[[v]]
-      number <- is.numeric(x) || .ame_is_time(x)
-      if (!number || all(x[!is.na(x)] %in% 0:1)) {
+      if (!.ame_is_number(x) || all(.ame_number(x) %in% c(0, 1, NA))) {
         return(FALSE)
       }
       by_formula <- any(vapply(holds(v), .ame_step_in, logical(1), v = v))
@@ -3412,6 +3449,9 @@ extract_ame_glm <- function(
     stop("the weights do not match the data.") # nocov
   }
   block <- unique(as.data.frame(ame_table)[c("term", "contrast")])
+  # The columns avg_slopes() had as numbers (.ame_on_numbers()).
+  classed <- Filter(function(v) .ame_is_classed(dat[[v]]), unique(block$term))
+  dat[classed] <- lapply(dat[classed], .ame_number)
   .ame_forget()
   checked <- .ame_step_vars(
     fit,

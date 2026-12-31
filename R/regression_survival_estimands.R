@@ -795,7 +795,7 @@
     if (.spicy_is_categorical(x)) {
       spec$values <- if (is.logical(x)) c(FALSE, TRUE) else .spicy_cat_levels(x)
       spec$levels <- .level_names(spec$values)
-    } else if (is.numeric(x) || .ame_is_time(x)) {
+    } else if (.ame_is_number(x)) {
       # A term that holds the number as levels, `factor(k)`, gives them,
       # whatever another makes of it (`k:x`).
       for (i in at[!bare]) {
@@ -905,7 +905,7 @@
     } else {
       plus <- data
       if (is.null(spec$column)) {
-        plus[[spec$var]] <- col + 1
+        plus[[spec$var]] <- .ame_shifted(col, 1)
       } else {
         plus[[spec$var]][, spec$column] <- col[, spec$column] + 1
       }

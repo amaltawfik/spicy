@@ -408,7 +408,7 @@ test_that("a date without an AME is named, with what to do", {
   d <- .ame_lm_data()
   d$when <- as.Date("2020-01-01") + seq_len(nrow(d))
   # As under marginaleffects before 1.0.0.
-  local_mocked_bindings(.ame_timed = function(...) NULL)
+  local_mocked_bindings(.ame_on_numbers = function(...) NULL)
   w <- expect_warning(
     a <- .ame_long(glm(b ~ x + when, binomial, d)),
     class = "spicy_fallback"
