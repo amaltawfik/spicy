@@ -22,7 +22,7 @@
 .AME_REGULAR_CALLS <- strsplit(
   paste(
     "+ - * ( I poly ns bs scale offset rcs lsp pol s te ti t2 exp abs",
-    "pmin pmax : | || %in%"
+    "pmin pmax i : | || %in%"
   ),
   " ",
   fixed = TRUE
@@ -97,7 +97,8 @@
 }
 
 # The variables that marginaleffects compares by level, a number included: it
-# finds their name in a term that makes classes of them.
+# finds their name in a term that makes classes of them. `i(f, x)` of fixest
+# takes the number `x` as it is, and `i(f, i.x)` its classes.
 .ame_by_level <- function(fit) {
   classes <- function(e) {
     if (!is.call(e)) {
@@ -108,7 +109,11 @@
       unlist(lapply(.call_args(e), classes))
     } else if (name %in% c("factor", "as.factor")) {
       if (is.name(e[[2L]])) as.character(e[[2L]])
-    } else if (name %in% c("i", "mo", "cluster")) {
+    } else if (name == "i") {
+      second <- if (length(e) > 2L) all.vars(e[[3L]])
+      second <- grep("^i[.]", second, value = TRUE)
+      c(all.vars(e[[2L]]), sub("^i[.]", "", second))
+    } else if (name %in% c("mo", "cluster")) {
       all.vars(e)
     }
   }

@@ -599,7 +599,8 @@ test_that("the transforms that are checked", {
     "I((x - m)^2) / 3",
     "splines::ns(x, 3)",
     "poly(x, 2)",
-    "exp(x) * z"
+    "exp(x) * z",
+    "i(g, x)"
   )) {
     expect_true(e(ok), label = ok)
   }
@@ -626,6 +627,11 @@ test_that("the transforms that are checked", {
   expect_identical(.ame_step_vars(fit, vars, d), "inc")
   expect_identical(.ame_irregular(list(), "z"), "z")
   expect_identical(.ame_irregular(fit, "other"), "other")
+  # The second variable of `i()` is a number, unless it is written `i.b`.
+  skip_if_not_installed("fixest")
+  by_level <- function(f) .ame_by_level(fixest::feols(f, d))
+  expect_setequal(by_level(y ~ i(k, inc)), "k")
+  expect_setequal(by_level(y ~ i(k, i.b)), c("k", "b"))
 })
 
 test_that("a jump of the prediction is said once", {

@@ -159,6 +159,8 @@ test_that("a name kept for a column stands in any term", {
     quote(lm(y ~ factor(fac1, c("c", "b", "a")) + round(num1), d)),
     quote(glm(z ~ fac1 * num1, binomial, d)),
     quote(fixest::feols(y ~ num1 + i(fac1), d)),
+    quote(fixest::feols(y ~ x + i(fac1, num1), d)),
+    quote(fixest::feols(y ~ x + i(spare1, num1), d)),
     quote(fixest::feols(y ~ num1 * fac1 | grp1, d))
   )) {
     rn_expect_same(call, to)
