@@ -204,50 +204,43 @@ test_that(".null_reml_loglik_lm returns NA when gls fails", {
   )
 })
 
-test_that("the REML null is read off the fitted lm, as gls gives it", {
+test_that("the null of a lmer has the REML log-likelihood of gls()", {
   skip_on_cran()
   skip_if_not_installed("lme4")
   skip_if_not_installed("nlme")
   set.seed(7)
   d <- lme4::sleepstudy
   d$w <- runif(nrow(d), 0.5, 2)
-  f <- Reaction ~ Days
-  m <- stats::lm(f, data = d)
-  gls_ll <- spicy:::.null_reml_loglik_lm(f, d)
+  d$v <- 1 / d$w
   expect_equal(
-    spicy:::.null_reml_loglik_lm(f, d, lm_fit = m),
-    gls_ll,
+    spicy:::.null_loglik_lmer(
+      lme4::lmer(Reaction ~ Days + (1 | Subject), data = d)
+    ),
+    as.numeric(stats::logLik(
+      nlme::gls(Reaction ~ Days, data = d, method = "REML")
+    )),
     tolerance = 1e-10
   )
-  mw <- stats::lm(f, data = d, weights = w)
   expect_equal(
-    spicy:::.null_reml_loglik_lm(f, d, weights = d$w, lm_fit = mw),
-    spicy:::.null_reml_loglik_lm(f, d, weights = d$w),
+    spicy:::.null_loglik_lmer(
+      lme4::lmer(Reaction ~ Days + (1 | Subject), data = d, weights = w)
+    ),
+    as.numeric(stats::logLik(nlme::gls(
+      Reaction ~ Days,
+      data = d,
+      weights = nlme::varFixed(~v),
+      method = "REML"
+    ))),
     tolerance = 1e-10
   )
-  # Zero weights and a rank-deficient lm keep gls, which gives no value.
-  d$w[1:5] <- 0
-  mw <- stats::lm(f, data = d, weights = w)
-  expect_false(is.finite(
-    spicy:::.null_reml_loglik_lm(f, d, weights = d$w, lm_fit = mw)
-  ))
-  d$D2 <- 2 * d$Days
-  f2 <- Reaction ~ Days + D2
-  expect_false(is.finite(spicy:::.null_reml_loglik_lm(
-    f2,
-    d,
-    lm_fit = stats::lm(f2, data = d)
-  )))
 })
 
-test_that("REML fits drop the LRT line (not the table) when the gls null fails", {
-  skip_if_not_installed("lme4")
+test_that("a REML lme drops the LRT line (not the table) when gls fails", {
   skip_if_not_installed("nlme")
   testthat::local_mocked_bindings(
     .null_reml_loglik_lm = function(...) NA_real_,
     .package = "spicy"
   )
-  expect_null(spicy:::.null_lrt_merMod(.fit_lmer_lrt()))
   expect_null(spicy:::.null_lrt_lme(.fit_lme_lrt()))
 })
 
@@ -760,6 +753,65 @@ test_that("lmer: transformed terms and offsets reach the null", {
   )
 })
 
+test_that("a lmer with a dropped coefficient keeps its LR test", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  set.seed(7)
+  d <- lme4::sleepstudy
+  d$w <- runif(nrow(d), 0.5, 2)
+  d$o <- 5 * d$Days^2
+  d$D2 <- 2 * d$Days
+  # D2 is twice Days: lme4 drops it, and the model is the one without it. The
+  # likelihood by REML depends on the columns, so the null has to drop it too.
+  f <- Reaction ~ Days + D2 + (1 | Subject)
+  chi2 <- function(fit) spicy:::.compute_null_model_lrt(fit)$chi2
+  dropped <- suppressMessages(lme4::lmer(f, d))
+  sound <- lme4::lmer(Reaction ~ Days + (1 | Subject), d)
+  expect_named(lme4::fixef(dropped), c("(Intercept)", "Days"))
+  expect_equal(
+    chi2(dropped),
+    .chi2_by_hand(sound, stats::lm(Reaction ~ Days, d), TRUE),
+    tolerance = 1e-6
+  )
+  ml <- suppressMessages(lme4::lmer(f, d, REML = FALSE))
+  expect_equal(
+    chi2(ml),
+    .chi2_by_hand(ml, stats::lm(Reaction ~ Days, d)),
+    tolerance = 1e-6
+  )
+  wo <- suppressMessages(lme4::lmer(f, d, weights = w, offset = o))
+  expect_equal(
+    chi2(wo),
+    .chi2_by_hand(
+      wo,
+      stats::lm(Reaction ~ Days, d, weights = w, offset = o),
+      TRUE
+    ),
+    tolerance = 1e-6
+  )
+
+  # In the note, alone and beside the model without the column, and in the
+  # tests of the random terms.
+  test <- nb(paste0(
+    "LR test vs linear regression, ",
+    "\u03c7\u0304\u00b2(1) = 107.20, p < .001"
+  ))
+  note <- attr(table_regression(dropped), "note")
+  expect_match(note, "Rank-deficient model", fixed = TRUE)
+  expect_match(note, test, fixed = TRUE)
+  both <- attr(
+    table_regression(list(Dropped = dropped, Sound = sound)),
+    "note"
+  )
+  expect_length(gregexpr(test, both, fixed = TRUE)[[1L]], 2L)
+  long <- lapply(list(dropped, sound), function(fit) {
+    out <- table_regression(fit, re_test = "lrt", output = "long")
+    out[out$estimate_type %in% "vc", ]
+  })
+  expect_true(any(is.finite(long[[1L]]$p.value)))
+  expect_equal(long[[1L]]$p.value, long[[2L]]$p.value, tolerance = 1e-6)
+})
+
 test_that("glmer: offset() and `offset =` reach the null", {
   skip_on_cran()
   skip_if_not_installed("lme4")
@@ -854,15 +906,14 @@ test_that("clmm: a transformed term reaches the null", {
   )
 })
 
-test_that("the gls fallback gives no value with an offset", {
+test_that("the gls null gives no value with an offset", {
   skip_on_cran()
   skip_if_not_installed("lme4")
-  d <- .null_terms_data()
-  d$w[1:5] <- 0
-  f <- Reaction ~ Days + offset(o)
-  m <- stats::lm(f, d, weights = w)
   expect_identical(
-    spicy:::.null_reml_loglik_lm(f, d, weights = d$w, lm_fit = m),
+    spicy:::.null_reml_loglik_lm(
+      Reaction ~ Days + offset(o),
+      .null_terms_data()
+    ),
     NA_real_
   )
 })

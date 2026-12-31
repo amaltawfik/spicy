@@ -1226,27 +1226,11 @@ validate_regression_frame <- function(frame) {
 # "(REML)" footer label describe the fit but not the statistic, and
 # broke reproduction against ranova.
 #
-# REML log-likelihood of the fixed-effects-only Gaussian null model,
-# via nlme::gls(method = "REML") on the same data. Prior weights (when
-# the mixed fit carried any) enter as a fixed variance function --
-# Var(e_i) = sigma^2 / w_i, i.e. varFixed(~ 1/w) -- which reproduces
-# both lmerTest::ranova()'s weighted null and logLik(lm(w), REML=TRUE)
-# exactly (cross-checked 2026-07-09). Returns NA_real_ when gls is
-# unavailable or fails -- callers then return NULL (no LRT line)
-# rather than printing a number under a wrong label.
-#
-# `lm_fit`: the null lm already fitted on the same data and weights. Its
-# REML log-likelihood is read off it, without refitting gls (equal to
-# gls's to 1e-15 on the test models, 2026-12-09). A rank-deficient lm
-# and zero weights keep gls, which gives no value there (no LRT line).
-.null_reml_loglik_lm <- function(null_f, data, weights = NULL, lm_fit = NULL) {
-  if (
-    !is.null(lm_fit) &&
-      lm_fit$rank == length(stats::coef(lm_fit)) &&
-      (is.null(weights) || all(weights > 0))
-  ) {
-    return(as.numeric(stats::logLik(lm_fit, REML = TRUE)))
-  }
+# REML log-likelihood of the fixed-effects-only Gaussian null model of a
+# lme fit, via nlme::gls(method = "REML") on the same data. Returns
+# NA_real_ when gls is unavailable or fails -- the caller then returns
+# NULL (no LRT line) rather than printing a number under a wrong label.
+.null_reml_loglik_lm <- function(null_f, data) {
   # gls has no offset: it would fit another model.
   if (!is.null(attr(stats::terms(null_f), "offset"))) {
     return(NA_real_)
@@ -1255,18 +1239,7 @@ validate_regression_frame <- function(frame) {
     return(NA_real_) # nocov
   }
   fit0 <- tryCatch(
-    if (is.null(weights)) {
-      nlme::gls(null_f, data = data, method = "REML")
-    } else {
-      vw <- .unused_column_name(".spicy_vw.", names(data))
-      data[[vw]] <- 1 / weights
-      nlme::gls(
-        null_f,
-        data = data,
-        method = "REML",
-        weights = nlme::varFixed(stats::as.formula(paste("~", vw)))
-      )
-    },
+    nlme::gls(null_f, data = data, method = "REML"),
     error = function(e) NULL
   )
   if (is.null(fit0)) {
@@ -1661,79 +1634,15 @@ validate_regression_frame <- function(frame) {
   is_linear <- !is.null(fam) &&
     identical(fam$family, "gaussian") &&
     identical(fam$link, "identity")
-
-  no_re_formula <- suppressWarnings(
-    .re_nobars(stats::formula(fit, fixed.only = TRUE))
-  )
-  data <- tryCatch(stats::model.frame(fit), error = function(e) NULL)
-  if (is.null(data)) {
-    return(NULL) # nocov -- model.frame succeeds for a fitted merMod
-  }
-
-  # Likelihood follows the fit's estimator (ranova / Stata / RLRsim
-  # convention): a REML lmer keeps its REML logLik and is compared to
-  # the REML logLik of the null lm below; ML fits and glmer
-  # (always ML) stay on ML.
-  is_reml <- inherits(fit, "lmerMod") && isTRUE(lme4::isREML(fit))
-  fit_full_ml <- fit
-
-  # Refit against the model frame under a SAFE response name: a transformed
-  # or matrix response (e.g. `cbind(incidence, size - incidence)`) exists in
-  # the model frame only as its combined deparsed column, so re-evaluating
-  # the original response expression there fails ("object 'incidence' not
-  # found"). model.response() hands us the already-evaluated response.
-  resp <- .unused_column_name(".spicy_response.", names(data))
-  data[[resp]] <- stats::model.response(data)
-  null_f <- tryCatch(
-    stats::as.formula(
-      paste(
-        resp,
-        "~",
-        deparse1(
-          .rhs_on_frame(no_re_formula[[3L]], data, offset = TRUE),
-          backtick = TRUE
-        )
-      )
-    ),
-    error = function(e) NULL
-  )
-  if (is.null(null_f)) {
-    return(NULL) # nocov
-  }
-  # Prior weights ride the model frame ("(weights)" column); the null
-  # refit must carry them or its likelihood is not comparable -- the
-  # unweighted null inflated chi2 (e.g. 103.91 vs ranova's 102.05 on
-  # weighted sleepstudy). NULL for unweighted fits (lm/glm accept it).
-  # Passed by value (do.call()): lm() and glm() look `weights` up in
-  # `data` first, where a variable of the model named `w` would stand in
-  # for the weights.
-  w <- stats::model.weights(data)
-  fit_null <- tryCatch(
-    if (is_linear) {
-      do.call(stats::lm, list(null_f, data = data, weights = w))
-    } else {
-      do.call(
-        stats::glm,
-        list(null_f, data = data, family = fam, weights = w)
-      )
-    },
-    error = function(e) e
-  )
-  if (inherits(fit_null, "error")) {
-    .warn_null_lrt_failed(fit_null)
-    return(NULL)
-  }
-
-  ll_full <- as.numeric(stats::logLik(fit_full_ml))
-  ll_null <- if (is_reml) {
-    .null_reml_loglik_lm(null_f, data, weights = w, lm_fit = fit_null)
+  ll_null <- if (is_linear) {
+    .null_loglik_lmer(fit)
   } else {
-    as.numeric(stats::logLik(fit_null))
+    .null_loglik_glmer(fit, fam)
   }
   if (!is.finite(ll_null)) {
     return(NULL)
   }
-  chi2 <- 2 * (ll_full - ll_null)
+  chi2 <- 2 * (as.numeric(stats::logLik(fit)) - ll_null)
   df_q <- .merMod_n_re_params(fit)
 
   fam_name <- fam$family %||% ""
@@ -1782,6 +1691,76 @@ validate_regression_frame <- function(frame) {
     )
   }
   c(list(chi2 = chi2, df = as.integer(df_q)), null_model)
+}
+
+
+# The log-likelihood of the linear model without random effects of a lmer fit,
+# by the criterion of the fit (ranova / Stata / RLRsim convention): REML or
+# ML. It is that of lm() on the design of the fit, its response less the
+# offset, and its prior weights. The formula would bring back the columns
+# lme4 has dropped as aliased, on which the likelihood by REML depends.
+.null_loglik_lmer <- function(fit) {
+  X <- lme4::getME(fit, "X")
+  resp <- fit@resp
+  null <- stats::lm.wfit(X, resp$y - resp$offset, resp$weights)
+  as.numeric(
+    stats::logLik(structure(null, class = "lm"), REML = lme4::isREML(fit))
+  )
+}
+
+
+# The same for a glmer fit, always by ML: that of glm(). NA when it cannot be
+# fitted, which a warning says.
+.null_loglik_glmer <- function(fit, fam) {
+  no_re_formula <- suppressWarnings(
+    .re_nobars(stats::formula(fit, fixed.only = TRUE))
+  )
+  data <- stats::model.frame(fit)
+  # Refit against the model frame under a SAFE response name: a transformed
+  # or matrix response (e.g. `cbind(incidence, size - incidence)`) exists in
+  # the model frame only as its combined deparsed column, so re-evaluating
+  # the original response expression there fails ("object 'incidence' not
+  # found"). model.response() hands us the already-evaluated response.
+  resp <- .unused_column_name(".spicy_response.", names(data))
+  data[[resp]] <- stats::model.response(data)
+  null_f <- tryCatch(
+    stats::as.formula(
+      paste(
+        resp,
+        "~",
+        deparse1(
+          .rhs_on_frame(no_re_formula[[3L]], data, offset = TRUE),
+          backtick = TRUE
+        )
+      )
+    ),
+    error = function(e) NULL
+  )
+  if (is.null(null_f)) {
+    return(NA_real_) # nocov
+  }
+  # Prior weights ride the model frame ("(weights)" column); the null
+  # refit must carry them or its likelihood is not comparable. NULL for
+  # unweighted fits (glm accepts it). Passed by value (do.call()): glm()
+  # looks `weights` up in `data` first, where a variable of the model
+  # named `w` would stand in for the weights.
+  fit_null <- tryCatch(
+    do.call(
+      stats::glm,
+      list(
+        null_f,
+        data = data,
+        family = fam,
+        weights = stats::model.weights(data)
+      )
+    ),
+    error = function(e) e
+  )
+  if (inherits(fit_null, "error")) {
+    .warn_null_lrt_failed(fit_null)
+    return(NA_real_)
+  }
+  as.numeric(stats::logLik(fit_null))
 }
 
 
