@@ -504,6 +504,7 @@ test_that("the signal is its own function, and still classed", {
     lost <- as.numeric(stats::logLik(ok) - stats::logLik(nc))
     expect_lt(abs(log2((as.numeric(left) / 100)^2 / 2 / lost)), 2)
   }
+  invisible(shown)
 }
 
 # Fit quietly: the capped fits warn at fit time, which is not under test.
@@ -715,26 +716,89 @@ test_that("merMod names the optimizer's code and the gradient", {
   )
 })
 
-test_that("an extended-support betareg reads the gradient it keeps", {
+# Shares with some at 0 and at 1.
+.nc_shares <- function() {
+  set.seed(2)
+  d <- data.frame(x = rnorm(90), id = rep(1:15, 6))
+  mu <- plogis(0.5 * d$x)
+  d$y <- pmin(pmax(1.4 * rbeta(90, 2 * mu, 2 * (1 - mu)) - 0.2, 0), 1)
+  d
+}
+
+test_that("an extended-support betareg says how far its search stopped", {
   skip_on_cran()
   skip_if_not_installed("betareg", "3.2-0")
   # fit$converged is TRUE wherever the search ends. The start for the
   # precision falls back to 1, with a warning of betareg.
-  set.seed(2)
-  d <- data.frame(x = rnorm(90))
-  mu <- plogis(0.5 * d$x)
-  d$y <- pmin(pmax(1.4 * rbeta(90, 2 * mu, 2 * (1 - mu)) - 0.2, 0), 1)
-  fit <- function(...) {
-    .nc_quiet(betareg::betareg(y ~ x, d, dist = "xbeta", nu = 0.1, ...))
+  d <- .nc_shares()
+  fit <- function(formula, ...) {
+    .nc_quiet(betareg::betareg(formula, d, dist = "xbeta", nu = 0.1, ...))
   }
-  ok <- fit()
-  nc <- fit(reltol = 1e-2)
+  ok <- fit(y ~ x)
+  nc <- fit(y ~ x, reltol = 1e-2)
   expect_true(nc$converged)
   .nc_off(ok, nc)
   expect_warning(
     table_regression(nc),
     "Center or rescale a predictor of large values",
     class = "spicy_nonconvergence"
+  )
+
+  # One standard error off, without a search, on an income in thousands and on a
+  # year: the steps of betareg are too long for them, in its Hessian too.
+  b <- unlist(ok$coefficients)
+  slope <- b[[2L]] + sqrt(stats::vcov(ok)[2L, 2L])
+  at <- fit(y ~ x, start = c(b[[1L]], slope, b[[3L]]), maxit = 0)
+  se <- function(fit) sqrt(stats::vcov(fit)[2L, 2L])
+  for (unit in list(c(3000, 1000), c(2015, 6))) {
+    d$big <- unit[1L] + unit[2L] * d$x
+    s <- slope / unit[2L]
+    nc <- fit(y ~ big, start = c(b[[1L]] - unit[1L] * s, s, b[[3L]]), maxit = 0)
+    expect_true(nc$converged)
+    .nc_off(ok, nc)
+    expect_equal(se(.fit_as_omit(nc)) * unit[2L], se(at), tolerance = 1e-3)
+    expect_gt(abs(se(nc) * unit[2L] / se(at) - 1), 0.1)
+  }
+})
+
+test_that("a betareg stopped on an indefinite information has no standard error", {
+  skip_on_cran()
+  skip_if_not_installed("betareg", "3.2-0")
+  for (pkg in c("marginaleffects", "numDeriv", "statmod")) {
+    skip_if_not_installed(pkg)
+  }
+  d <- .nc_shares()
+  fit <- function(...) .nc_quiet(betareg::betareg(y ~ x, d, quad = 5, ...))
+  # Nine standard errors off, without a search.
+  nc <- fit(start = c(-0.37, 0.64, 1, -6), maxit = 0)
+  expect_false(.is_definite(.betareg_inverse(nc)))
+  expect_match(
+    .nc_off(fit(), nc),
+    "from the maximum; non-positive-definite Hessian matrix.",
+    fixed = TRUE
+  )
+  seen <- .nc_conditions(
+    tab <- table_regression(
+      nc,
+      show_columns = c("b", "se", "p", "ame", "ame_se")
+    )
+  )
+  expect_length(seen, 1L)
+  expect_s3_class(seen[[1L]], "spicy_undefined_stat")
+  expect_match(
+    conditionMessage(seen[[1L]]),
+    "SE, CI and p are left empty.",
+    fixed = TRUE
+  )
+  x <- broom::tidy(tab)
+  expect_setequal(x$estimate_type, c("B", "ame"))
+  expect_false(anyNA(x$estimate))
+  expect_true(all(is.na(x$std.error)) && all(is.na(x$p.value)))
+  # The robust variance needs that information: refused with the reason.
+  expect_error(
+    table_regression(nc, vcov = "CR1", cluster = d$id),
+    "not positive definite",
+    class = "spicy_unsupported_vcov"
   )
 })
 

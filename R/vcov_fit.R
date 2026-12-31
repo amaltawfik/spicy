@@ -57,8 +57,8 @@
 # maximum and say that it converged; NULL for the others. An error when it
 # cannot be computed on the data of the fit.
 .fit_score <- function(fit) {
-  if (inherits(fit, "betareg") && .betareg_is_extended(fit)) {
-    fit[["grad"]]
+  if (.betareg_is_extended(fit)) {
+    .rowwise_score(.betareg_rows(fit), fit$loglik)
   } else if (inherits(fit, "polr") && !inherits(fit, "stanreg")) {
     .polr_derivatives(fit)$score
   } else if (inherits(fit, "svyolr")) {
@@ -101,12 +101,19 @@
 # result to the coefficients. An error when the log-likelihood is not `fitted`,
 # that of the fit.
 .rowwise_score <- function(rows, fitted) {
+  colSums(.rowwise_scores(rows, fitted))
+}
+
+# The scores of the rows, a column for each coefficient.
+.rowwise_scores <- function(rows, fitted) {
   at <- .rows_at(rows, fitted)
   h <- .rows_steps(rows, at)
-  score <- lapply(names(at), function(i) {
-    crossprod(rows$parts[[i]]$x, rows$w * .rows_slope(rows, at, i, h[[i]]))
-  })
-  do.call(rbind, score)[, 1L]
+  do.call(
+    cbind,
+    lapply(names(at), function(i) {
+      rows$w * .rows_slope(rows, at, i, h[[i]]) * rows$parts[[i]]$x
+    })
+  )
 }
 
 .rowwise_information <- function(rows, fitted) {
@@ -737,6 +744,84 @@
   list(parts = parts, loglik = loglik, w = w)
 }
 
+# ---- betareg -----------------------------------------------------------------
+
+# betareg writes the information of a beta regression. It leaves to optim() that
+# of an extended-support fit, and of any other under `hessian = TRUE`: finite
+# differences by steps of 1e-3 in the coefficients, whatever their predictors.
+# There is no standard error where a search stopped on an information that is
+# not positive definite: the variance is NA. A fit whose coefficients are not
+# found is refused with its frame.
+.betareg_with_hessian <- function(fit) {
+  if (
+    !isTRUE(fit$control$hessian) ||
+      fit$type != "ML" ||
+      is.null(.betareg_part(fit, "coefficients", "mean"))
+  ) {
+    return(fit)
+  }
+  V <- .on_model_frame(fit, .betareg_inverse(fit))
+  fit$vcov[] <- if (.is_definite(V)) V else NA_real_
+  fit
+}
+
+.betareg_inverse <- function(fit) {
+  .inverse_information(.rowwise_information(.betareg_rows(fit), fit$loglik))
+}
+
+# Whether the symmetric matrix `V` is positive definite.
+.is_definite <- function(V) {
+  !anyNA(V) &&
+    all(eigen(V * .unit_diagonal(V), TRUE, only.values = TRUE)$values > 0)
+}
+
+# The rows of a betareg fit (.rowwise_score()): the linear predictors of the
+# mean and of the precision, then the log of nu when betareg estimated it.
+.betareg_rows <- function(fit) {
+  y <- fit[["y"]] %||% stats::model.response(stats::model.frame(fit))
+  linear <- function(part) {
+    x <- stats::model.matrix(fit, model = part)
+    offset <- .betareg_part(fit, "offset", part) %||% 0
+    list(
+      x = x,
+      at = drop(x %*% .betareg_part(fit, "coefficients", part)) + offset
+    )
+  }
+  parts <- list(mean = linear("mean"), precision = linear("precision"))
+  if (!is.null(.betareg_part(fit, "coefficients", "nu"))) {
+    parts$nu <- list(
+      x = matrix(1, length(y), 1L),
+      at = rep(log(fit$nu), length(y))
+    )
+  }
+  mean_link <- .betareg_part(fit, "link", "mean")
+  link <- .betareg_part(fit, "link", "precision")
+  # A step along the precision is relative to it: a constant one is its own
+  # linear predictor, in the hundreds when the outcomes are close to their mean.
+  eta <- parts$precision$at
+  unit <- mean(link$linkinv(eta) / link$mu.eta(eta))
+  parts$precision <- lapply(parts$precision, `/`, unit)
+  loglik <- function(at) {
+    law <- list(
+      y,
+      mu = mean_link$linkinv(at$mean),
+      phi = link$linkinv(at$precision * unit),
+      log = TRUE
+    )
+    nu <- if (is.null(at$nu)) fit[["nu"]] else exp(at$nu)
+    switch(
+      fit$dist %||% "beta",
+      beta = do.call(betareg::dbetar, law),
+      xbeta = do.call(betareg::dxbeta, c(law, list(nu = nu))),
+      xbetax = do.call(
+        betareg::dxbetax,
+        c(law, list(nu = nu, quad = fit$control$quad))
+      )
+    )
+  }
+  list(parts = parts, loglik = loglik, w = fit$weights %||% rep(1, length(y)))
+}
+
 # ---- selection ---------------------------------------------------------------
 
 # sampleSelection writes the information of a fit by maximum likelihood, and
@@ -791,12 +876,15 @@
 # the right one for an income of 3000 (glmmTMB, which called the Hessian
 # positive definite), and 0.07 to 0.4 times for a calendar year (lme4). The fit
 # gets derivatives that do not depend on the units, once, where it enters a
-# table (.fit_as_omit()); those of the engine are kept when they hold.
+# table (.fit_as_omit()); those of the engine are kept when they hold. A betareg
+# fit keeps its variance alone, which is what it gets (.betareg_with_hessian()).
 .fit_with_hessian <- function(fit) {
   if (inherits(fit, "glmmTMB")) {
     .glmmTMB_with_hessian(fit)
   } else if (inherits(fit, "glmerMod")) {
     .glmer_with_hessian(fit)
+  } else if (inherits(fit, "betareg")) {
+    .betareg_with_hessian(fit)
   } else {
     fit
   }

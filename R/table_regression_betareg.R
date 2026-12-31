@@ -71,7 +71,8 @@
 #' extended-support fit by finite differences, with the same step for every
 #' coefficient. With a predictor of large values (a year, an income), it can
 #' stop off the maximum and report that it converged. The table then has a
-#' convergence note and a warning. Center or rescale the predictor, and
+#' convergence note and a warning, and no standard errors when the likelihood
+#' is not concave where the fit stopped. Center or rescale the predictor, and
 #' refit. In a small sample, the likelihood can also grow with \eqn{\nu}{nu}
 #' and never reach a maximum: the fit stops at a very large \eqn{\nu}{nu}.
 #' Fix \eqn{\nu}{nu} in the call, or model the precision.
@@ -91,7 +92,13 @@
 #'
 #' @section Standard errors, degrees of freedom and intervals:
 #' `r spicy:::.sec_anchor("Standard errors, degrees of freedom and intervals")`
-#' The coefficients are tested by Wald z. `"CR0"` is the cluster sandwich of
+#' The coefficients are tested by Wald z. The standard errors of an
+#' extended-support fit, or of a fit made with `hessian = TRUE`, do not depend
+#' on the units of the predictors. Those of `summary()` do: they are wrong for a
+#' predictor that takes large values, such as an income in francs or a calendar
+#' year.
+#'
+#' `"CR0"` is the cluster sandwich of
 #' [sandwich::vcovCL()], and `"CR1"` scales it by
 #' \eqn{G/(G-1)}{G/(G-1)}, `G` the number of clusters. Under both, a
 #' nested hierarchy is tested by the Wald chi-square of the added

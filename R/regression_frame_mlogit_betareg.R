@@ -818,46 +818,9 @@ predict.spicy_betareg_ame <- function(object, newdata = NULL, ...) {
 
 # The scores of an extended-support fit, in the order of
 # vcov(fit, phi = TRUE), weights counted: sandwich::estfun() has none ("not
-# yet implemented", betareg 3.2-6). The log-density of each row is
-# differentiated in logit(mu), log(phi) and log(nu), which have neither bound
-# nor unit. The links and the designs carry the result to the coefficients.
+# yet implemented", betareg 3.2-6).
 .betareg_estfun <- function(fit) {
-  y <- fit[["y"]] %||% stats::model.response(stats::model.frame(fit))
-  w <- fit$weights %||% rep(1, length(y))
-  component <- function(part) {
-    x <- stats::model.matrix(fit, model = part)
-    link <- .betareg_part(fit, "link", part)
-    eta <- drop(x %*% .betareg_part(fit, "coefficients", part)) +
-      (.betareg_part(fit, "offset", part) %||% 0)
-    list(x = x, value = link$linkinv(eta), slope = link$mu.eta(eta))
-  }
-  mu <- component("mean")
-  phi <- component("precision")
-  loglik <- function(m = 0, p = 0, n = 0) {
-    at <- list(
-      y,
-      mu = stats::plogis(stats::qlogis(mu$value) + m),
-      phi = phi$value * exp(p),
-      nu = fit$nu * exp(n),
-      log = TRUE
-    )
-    if (fit$dist == "xbetax") {
-      do.call(betareg::dxbetax, c(at, list(quad = fit$control$quad)))
-    } else {
-      do.call(betareg::dxbeta, at)
-    }
-  }
-  h <- 1e-3
-  slope <- function(f) (8 * (f(h) - f(-h)) - f(2 * h) + f(-2 * h)) / (12 * h)
-  by_mean <- mu$slope / (mu$value * (1 - mu$value))
-  u <- w *
-    cbind(
-      slope(function(t) loglik(m = t)) * by_mean * mu$x,
-      slope(function(t) loglik(p = t)) * phi$slope / phi$value * phi$x,
-      if (!is.null(.betareg_part(fit, "coefficients", "nu"))) {
-        slope(function(t) loglik(n = t))
-      }
-    )
+  u <- .rowwise_scores(.betareg_rows(fit), fit$loglik)
   colnames(u) <- rownames(stats::vcov(fit, phi = TRUE))
   u
 }

@@ -2509,7 +2509,10 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
     .fit_vcov(fit)
   }
   if (all(is.na(d))) {
-    stop("The information matrix of the model is singular.")
+    stop(
+      "The information matrix of the model is singular, or not positive ",
+      "definite."
+    )
   }
   nm <- colnames(u)
   if (!is.null(nm) && all(nm %in% rownames(d))) {

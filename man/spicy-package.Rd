@@ -435,7 +435,8 @@ optimizer did not converge, for any class whose object keeps
 such a verdict, or when the optimizer stopped before the maximum
 of the likelihood without saying so. The table still shows the
 numbers the model object holds, and a footer note says what they
-are worth.
+are worth. Signaled together with \code{spicy_undefined_stat}
+when the estimates have no standard error at that point.
 \item \code{spicy_ignored_subset}: signaled together with
 \code{spicy_caveat} when the fitting function ignored the
 \code{subset} of the call (logistf, and the two-step fits of

@@ -1,10 +1,10 @@
 # The standard errors of a table do not depend on the units of the predictors:
 # an income of mean 3u and standard deviation u gives the same B * u, SE * u, p
 # and AME * u at every u. The variances of nnet, MASS, mclogit, pscl, flexsurv,
-# maxLik, survey, glmmTMB and lme4 do not hold to it, most of them without a word
-# (R/vcov_fit.R). The oracles are not spicy's: the same model in units of 1,
-# ordinal::clm() and survival::survreg(), whose second derivatives are
-# analytic, lme4 against glmmTMB, and log-likelihoods written here and
+# betareg, maxLik, survey, glmmTMB and lme4 do not hold to it, most of them
+# without a word (R/vcov_fit.R). The oracles are not spicy's: the same model in
+# units of 1, ordinal::clm() and survival::survreg(), whose second derivatives
+# are analytic, lme4 against glmmTMB, and log-likelihoods written here and
 # differentiated by numDeriv.
 
 vu_data <- function(n = 400L) {
@@ -43,6 +43,9 @@ vu_data <- function(n = 400L) {
     e <- stats::rnorm(n)
     d$seen <- 0.3 + 0.5 * d$z + 0.8 * d$x2 + e > 0
     d$wage <- 1 + 0.7 * d$z + 0.5 * e + stats::rnorm(n, sd = 0.8)
+    m <- stats::plogis(0.4 * d$z)
+    latent <- 1.4 * stats::rbeta(n, 6 * m, 6 * (1 - m)) - 0.2
+    d$share <- pmin(pmax(latent, 0), 1)
     d
   })
 }
@@ -446,6 +449,75 @@ test_that("flexsurvreg: the steps are short enough for a time in days", {
   expect_lt(max(abs(.unit_diagonal(own) * (H - own))), 1e-3)
   # Steps of 1e-3 put it 0.74 standard errors off its maximum.
   expect_lt(.distance_left(fit), 0.1)
+})
+
+# ---- betareg -----------------------------------------------------------------
+
+test_that("betareg, extended support: the same table in every unit", {
+  skip_on_cran()
+  skip_if_not_installed("betareg", "3.2-0")
+  for (pkg in c("broom", "marginaleffects", "numDeriv", "statmod")) {
+    skip_if_not_installed(pkg)
+  }
+  d <- vu_data()
+  models <- list(
+    given = function(d, control) {
+      betareg::betareg(
+        share ~ income + x2,
+        data = d,
+        dist = "xbeta",
+        nu = 0.1,
+        control = control
+      )
+    },
+    estimated = function(d, control) {
+      betareg::betareg(share ~ income + x2, data = d, control = control)
+    }
+  )
+  for (fit in models) {
+    control <- function(...) betareg::betareg.control(quad = 5, ...)
+    b <- unlist(fit(vu_in(d, 1), control())$coefficients)
+    # In large units the search goes wrong too, for the same steps. The fits are
+    # made at the estimates of units of 1, without a search.
+    model <- function(d) {
+      u <- stats::sd(d$income) / stats::sd(d$z)
+      start <- unname(b / replace(rep(1, length(b)), 2L, u))
+      fit(d, control(start = start, maxit = 0))
+    }
+    own <- function(u) {
+      sqrt(diag(stats::vcov(model(vu_in(d, u)))))[["income"]] * u
+    }
+    expect_gt(abs(own(1000) / own(1) - 1), 0.1)
+    expect_unit_free(model, d, 1000, show_columns = VU_AME)
+    expect_unit_free(
+      model,
+      d,
+      1000,
+      vcov = "CR1",
+      cluster = d$id,
+      show_columns = VU_AME
+    )
+  }
+})
+
+test_that("betareg: the same table in every unit under `hessian = TRUE`", {
+  skip_on_cran()
+  skip_if_not_installed("betareg")
+  skip_if_not_installed("broom")
+  d <- vu_data()
+  d$share <- pmin(pmax(d$share, 0.02), 0.98)
+  # The table had no standard error for an income in thousands.
+  model <- function(d, ...) {
+    betareg::betareg(
+      share ~ income + x2,
+      data = d,
+      control = betareg::betareg.control(...)
+    )
+  }
+  expect_unit_free(function(d) model(d, hessian = TRUE), d, c(1000, 1e5))
+  # The information betareg writes for the others is kept as it is.
+  fit <- model(vu_in(d, 1000))
+  expect_identical(.fit_as_omit(fit), fit)
 })
 
 # ---- selection ---------------------------------------------------------------

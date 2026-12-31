@@ -61,7 +61,14 @@
   problems <- tryCatch(.read_convergence_fields(fit), error = function(e) NULL)
   if (length(problems) == 0L) {
     left <- .off_maximum(fit)
-    problems <- if (!is.null(left)) list(.conv_problem("gradient", left))
+    problems <- if (!is.null(left)) {
+      c(
+        list(.conv_problem("gradient", left)),
+        if (inherits(fit, "betareg") && anyNA(fit[["vcov"]])) {
+          list(.conv_problem("hessian"))
+        }
+      )
+    }
   }
   unique(problems)
 }
@@ -99,7 +106,7 @@
     return(0)
   }
   V <- if (inherits(fit, "betareg")) {
-    stats::vcov(fit, phi = TRUE)
+    .betareg_inverse(fit)
   } else if (inherits(fit, c("zeroinfl", "hurdle"))) {
     .pscl_vcov(fit, theta = TRUE)
   } else {
@@ -419,12 +426,14 @@
 # quoted in bug reports, so it does not follow `spicy.language` even
 # though the note it accompanies does. `hint` is the engine's own
 # troubleshooting pointer, when it has one; `remedy` the argument that
-# raises the budget of the class (.convergence_remedy()).
+# raises the budget of the class (.convergence_remedy()); `empty`, no estimate
+# has a standard error.
 .warn_nonconvergence <- function(
   problems,
   dv = NA_character_,
   hint = NULL,
-  remedy = NULL
+  remedy = NULL,
+  empty = FALSE
 ) {
   spicy_warn(
     c(
@@ -441,9 +450,14 @@
         )
       ),
       "i" = paste0("The table reports what the object holds.", hint),
+      if (empty) c("i" = "SE, CI and p are left empty."),
       if (!is.null(remedy)) c("i" = remedy)
     ),
-    class = c("spicy_nonconvergence", "spicy_caveat")
+    class = c(
+      "spicy_nonconvergence",
+      if (empty) "spicy_undefined_stat",
+      "spicy_caveat"
+    )
   )
   invisible(NULL)
 }
@@ -460,7 +474,8 @@
   .warn_nonconvergence(
     problems,
     frame$info$dv,
-    remedy = .convergence_remedy(fit, problems)
+    remedy = .convergence_remedy(fit, problems),
+    empty = all(is.na(frame$coefs$std_error))
   )
   frame
 }

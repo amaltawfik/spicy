@@ -64,11 +64,15 @@ xs_long <- function(...) {
   as.data.frame(table_regression(..., output = "long"))
 }
 
-# D M D: M is the cross-product of the scores summed by cluster, each score
-# the numerical derivative of the log-density of its row in the parameters.
-xs_sandwich <- function(fit, d, cluster, w = rep(1, nrow(d))) {
-  D <- stats::vcov(fit, phi = TRUE)
-  loglik <- function(b) {
+# The table reads the variance of the likelihood itself (.fit_as_omit()):
+# betareg takes that of optim(), by finite differences.
+xs_summary <- function(fit, part) {
+  summary(.fit_as_omit(fit), type = "response")$coefficients[[part]]
+}
+
+# The log-density of each row, as a function of the parameters.
+xs_loglik <- function(fit, d, w = rep(1, nrow(d))) {
+  function(b) {
     law <- xbeta_law(fit, b, d)
     w *
       if (fit$dist == "xbeta") {
@@ -84,6 +88,13 @@ xs_sandwich <- function(fit, d, cluster, w = rep(1, nrow(d))) {
         )
       }
   }
+}
+
+# D M D: M is the cross-product of the scores summed by cluster, each score
+# the numerical derivative of the log-density of its row in the parameters.
+xs_sandwich <- function(fit, d, cluster, w = rep(1, nrow(d))) {
+  D <- stats::vcov(fit, phi = TRUE)
+  loglik <- xs_loglik(fit, d, w)
   u <- numDeriv::jacobian(loglik, unlist(fit$coefficients, use.names = FALSE))
   V <- D %*% crossprod(rowsum(u, cluster)) %*% D
   dimnames(V) <- dimnames(D)
@@ -102,7 +113,7 @@ test_that("the table has the coefficients of an extended-support fit", {
   tab <- table_regression(fit)
   x <- xs_long(fit)
   x <- x[x$estimate_type %in% "B" & !x$is_reference, ]
-  s <- summary(fit, type = "response")$coefficients$mu
+  s <- xs_summary(fit, "mu")
   expect_identical(x$term, rownames(s))
   expect_equal(x$estimate, unname(s[, "Estimate"]))
   expect_equal(x$std.error, unname(s[, "Std. Error"]))
@@ -132,7 +143,7 @@ test_that("the model of its precision is a Precision block", {
   xs_skip()
   fit <- xs_fit("estimated_precision")
   x <- broom::tidy(table_regression(fit))
-  s <- summary(fit, type = "response")$coefficients$phi
+  s <- xs_summary(fit, "phi")
   at <- startsWith(x$term, "Precision::")
   expect_identical(x$term[at], paste0("Precision::", c("(Intercept)", "z")))
   expect_equal(x$estimate[at], unname(s[, "Estimate"]))
@@ -151,8 +162,28 @@ test_that("the model of its precision is a Precision block", {
   fit <- xs_fit("given_precision")
   x <- broom::tidy(table_regression(fit))
   expect_equal(x$estimate, unname(stats::coef(fit)))
-  expect_equal(x$std.error, unname(sqrt(diag(stats::vcov(fit)))))
+  V <- stats::vcov(.fit_as_omit(fit))
+  expect_equal(x$std.error, unname(sqrt(diag(V))))
   expect_match(attr(table_regression(fit), "note"), "Offset: o", fixed = TRUE)
+})
+
+test_that("the variance is that of the likelihood written by hand", {
+  xs_skip()
+  d <- xs_data()
+  se <- function(V) sqrt(diag(V))
+  for (id in c("given_precision", "estimated_precision", "estimated")) {
+    fit <- xs_fit(id)
+    own <- .fit_as_omit(fit)$vcov
+    expect_identical(dimnames(own), dimnames(fit$vcov))
+    loglik <- xs_loglik(fit, d, fit$weights %||% rep(1, nrow(d)))
+    H <- numDeriv::hessian(
+      function(b) sum(loglik(b)),
+      unlist(fit$coefficients, use.names = FALSE)
+    )
+    expect_equal(unname(se(own)), se(solve(-H)), tolerance = 1e-3)
+    # The predictors have a standard deviation of 1: betareg is right too.
+    expect_equal(se(own), se(fit$vcov), tolerance = 1e-3)
+  }
 })
 
 test_that("printing the table leaves the random generator of the session", {

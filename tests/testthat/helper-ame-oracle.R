@@ -160,12 +160,13 @@ xbeta_law <- function(fit, b, d) {
 # The AME of such a fit on the mean of its outcome (Kosmidis & Zeileis 2026,
 # eq. 7 and 8): P(Y = 1) and the integral of y times its density between 0 and
 # 1, on Gauss-Legendre points. When nu is estimated, the mean of both over the
-# exceedance, on the points of the quadrature of the fit.
+# exceedance, on the points of the quadrature of the fit. The variance of the
+# parameters is the one the table reads (.fit_as_omit()).
 ame_xbeta_oracle <- function(
   fit,
   d,
   vars,
-  V = stats::vcov(fit, phi = TRUE),
+  V = stats::vcov(.fit_as_omit(fit), phi = TRUE),
   w = NULL
 ) {
   points <- statmod::gauss.quad(60, "legendre")
