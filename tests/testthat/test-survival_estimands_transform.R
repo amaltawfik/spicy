@@ -133,9 +133,11 @@ test_that("a transformed predictor has the effect of one more unit: cph", {
   designs <- tf_designs(d)
   # rms does not fit a variable entered twice.
   designs$`age + log(age)` <- NULL
-  knots <- Hmisc::rcspline.eval(d$age, nk = 4, knots.only = TRUE)
+  # The basis is that of rms on the knots of the data: this test checks
+  # the effect computed on it, not its values.
+  knots <- attr(rcs(d$age, 4), "parms")
   designs$`rcs(age, 4)` <- function(a) {
-    unclass(Hmisc::rcspline.eval(a, knots = knots, inclx = TRUE))
+    matrix(as.numeric(rcs(a, knots)), nrow = length(a))
   }
   for (rhs in names(designs)) {
     f <- stats::as.formula(paste("Surv(time, status) ~", rhs, "+ sex"))
