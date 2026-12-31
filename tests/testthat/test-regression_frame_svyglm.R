@@ -357,3 +357,20 @@ test_that("svyglm logit coefs match parameters::model_parameters() (oracle)", {
   }
   expect_oracle_covered(n_checked, length(oracle$Parameter))
 })
+
+test_that("a svyglm without a coefficient is refused as a lm is", {
+  skip_on_cran()
+  skip_if_not_installed("survey")
+  # 0.14.1 stopped with an internal error: "`coefs` missing required
+  # column(s)".
+  d <- data.frame(y = c(1.2, 0.4, -0.3, 2.1, 0.8, -1.1), w = 1:6)
+  design <- survey::svydesign(ids = ~1, weights = ~w, data = d)
+  for (fit in list(survey::svyglm(y ~ 0, design), stats::lm(y ~ 0, d))) {
+    expect_error(
+      table_regression(fit),
+      "Model 1 has no rows to show.",
+      fixed = TRUE,
+      class = "spicy_empty_table"
+    )
+  }
+})

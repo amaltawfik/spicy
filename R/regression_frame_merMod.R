@@ -461,6 +461,9 @@ inform_lmertest_hint <- function() {
   # NA for a column lme4 dropped as aliased, which its variance and its
   # summary leave out.
   fixef <- lme4::fixef(fit, add.dropped = TRUE)
+  if (length(fixef) == 0L) {
+    return(.empty_coefs_frame())
+  }
   est <- unname(fixef)
   nm <- names(fixef)
   se <- unname(sqrt(diag(.merMod_vcov(fit)))[nm])

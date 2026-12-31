@@ -913,3 +913,59 @@ test_that("a glmer fit without a Hessian says what its standard errors hold fixe
   withr::local_options(spicy.language = "fr")
   expect_match(note(bare), "variances des effets al\u00e9atoires pour connues")
 })
+
+test_that("a mixed model without a fixed coefficient has its random part", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("numDeriv")
+  skip_if_not_installed("nlme")
+  skip_if_not_installed("glmmTMB")
+  # 0.14.1 stopped with an internal error: "`coefs` missing required
+  # column(s)".
+  d <- lme4::sleepstudy
+  d$y <- d$Reaction - 300
+  rows <- function(fit) {
+    out <- table_regression(fit, output = "long")
+    expect_identical(unique(out$estimate_type), "vc")
+    as.matrix(out[c("estimate", "std.error", "conf.low", "conf.high")])
+  }
+  f <- y ~ 0 + (1 | Subject)
+  lmm <- lme4::lmer(f, d)
+  own <- rows(lmm)
+  expect_identical(nrow(own), 2L)
+  expect_false(anyNA(own))
+  expect_equal(own, rows(glmmTMB::glmmTMB(f, d)), tolerance = 1e-3)
+  # lme() does not reach the maximum of such a model, whose variance it leaves
+  # at 0: its rows are those of its own VarCorr().
+  lme <- nlme::lme(y ~ 0, d, ~ 1 | Subject, method = "ML")
+  frame <- as_regression_frame(lme)
+  expect_identical(nrow(frame$coefs), 0L)
+  expect_equal(
+    frame$info$random_effects$variance_components$sd,
+    as.numeric(nlme::VarCorr(lme)[, "StdDev"]),
+    tolerance = 1e-4
+  )
+  # The null of its LR test has no coefficient either.
+  null <- as.numeric(stats::logLik(stats::lm(y ~ 0, d)))
+  expect_equal(
+    as_regression_frame(lmm)$info$random_effects$null_lrt$chi2,
+    2 * (as.numeric(stats::logLik(lmm)) - null),
+    tolerance = 1e-8
+  )
+
+  g <- cbind(incidence, size - incidence) ~ 0 + (1 | herd)
+  own <- rows(lme4::glmer(g, lme4::cbpp, binomial))
+  expect_identical(nrow(own), 1L)
+  tmb <- glmmTMB::glmmTMB(g, lme4::cbpp, family = binomial)
+  expect_equal(own, rows(tmb), tolerance = 1e-3)
+
+  # Beside a model with a coefficient.
+  both <- table_regression(
+    list(lmm, lme4::lmer(y ~ 1 + (1 | Subject), d)),
+    output = "long"
+  )
+  expect_identical(
+    as.vector(tapply(both$estimate_type %in% "B", both$model_id, sum)),
+    c(0L, 1L)
+  )
+})

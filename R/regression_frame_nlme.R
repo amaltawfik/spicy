@@ -167,6 +167,9 @@ as_regression_frame.gls <- function(
 # pulled from summary(fit)$tTable.
 .lme_coefs <- function(fit, ci_level) {
   fixef <- nlme::fixef(fit)
+  if (length(fixef) == 0L) {
+    return(.empty_coefs_frame())
+  }
   V <- as.matrix(stats::vcov(fit))
   est <- unname(fixef)
   se <- sqrt(diag(V))

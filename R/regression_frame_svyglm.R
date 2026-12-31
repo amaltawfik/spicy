@@ -98,6 +98,9 @@ as_regression_frame.svyglm <- function(
   # NA for an aliased coefficient, which coef(), vcov() and summary() of
   # survey leave out.
   est <- fit$coefficients
+  if (length(est) == 0L) {
+    return(.empty_coefs_frame())
+  }
   nm <- names(est)
   se <- unname(sqrt(diag(as.matrix(stats::vcov(fit))))[nm])
 
