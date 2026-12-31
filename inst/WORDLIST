@@ -19,6 +19,7 @@ Agresti's
 Ahern
 Algina
 Angrist
+Aranda
 Arel
 BARG
 BFMI
@@ -130,6 +131,7 @@ Gelman's
 Geroldinger
 Ginkel
 Gloeckler
+Gompertz
 Goulet
 Grambsch
 Graubard
@@ -279,6 +281,7 @@ ORCID
 ORs
 Olejnik
 Olkin
+Ordaz
 plm
 PLoS
 PMLE
@@ -449,6 +452,8 @@ clubSandwich
 clubSandwich's
 codebook
 codebooks
+collinear
+combinatorial
 composable
 compositional
 computable
@@ -605,6 +610,7 @@ pathologies
 pbkrtest
 pdflatex
 pkgdown
+plinear
 poisson
 poissonff
 polychotomous
