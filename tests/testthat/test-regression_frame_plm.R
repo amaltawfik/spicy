@@ -494,7 +494,8 @@ test_that("plm: the AME equals marginaleffects with spicy's own matrix (O10)", {
     ame <- fr$coefs[fr$coefs$estimate_type == "ame", ]
     ame <- ame[match(me$term, ame$term), ]
     expect_equal(ame$estimate, me$estimate, tolerance = 1e-8)
-    expect_equal(ame$std_error, me$std.error, tolerance = 1e-6)
+    # marginaleffects differentiates numerically, one coefficient at a time.
+    expect_equal(ame$std_error, me$std.error, tolerance = 1e-3)
   }
   # The AME of a quadratic: b1 + 2 b2 mean(value) (spec 6).
   b <- stats::coef(fit)

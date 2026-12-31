@@ -32,8 +32,10 @@ raf_ame <- function(lo, term, col = "estimate") {
 # The standard error marginaleffects gives for the AME of one variable,
 # called alone on the data given (attached to the fit, as marginaleffects
 # asks when the data are not in the workspace). It is a numerical
-# derivative: a value written here from one platform is more than 1e-4
-# away on another.
+# derivative, one coefficient at a time: a value written here from one
+# platform is more than 1e-4 away on another, and beside a product the
+# table, which differentiates along the axes of the variance, is up to 1e-4
+# away from it.
 raf_me_se <- function(fit, data, variable) {
   me <- as.data.frame(marginaleffects::avg_slopes(
     marginaleffects::set_modeldata(fit, data),
@@ -122,12 +124,12 @@ test_that("ivreg and iv_robust fitted in a function ignore a global object of th
   expect_equal(
     raf_ame(loc, "age", "std.error"),
     raf_me_se(g_iv, bw, "age"),
-    tolerance = 1e-8
+    tolerance = 1e-3
   )
   expect_equal(
     raf_ame(loc_r, "age", "std.error"),
     raf_me_se(g_ir, bw, "age"),
-    tolerance = 1e-8
+    tolerance = 1e-3
   )
 })
 
@@ -222,12 +224,12 @@ test_that("a local IV fit whose instrument is a transformation has its AME", {
   expect_equal(
     raf_ame(a, "log(rprice)", "std.error"),
     raf_me_se(g_iv, cg, "rprice"),
-    tolerance = 1e-8
+    tolerance = 1e-3
   )
   expect_equal(
     raf_ame(b, "log(rprice)", "std.error"),
     raf_me_se(g_ir, cg, "rprice"),
-    tolerance = 1e-8
+    tolerance = 1e-3
   )
 })
 
