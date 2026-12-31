@@ -718,7 +718,8 @@ test_that("a polr or a svyolr shows the coefficient it drops, and the other AME"
   d <- transform(
     ao_d,
     ord = cut(y, c(-Inf, -0.5, 1, Inf), c("lo", "mid", "hi")),
-    ch = as.character(g)
+    ch = as.character(g),
+    year = 1999 + (7 * seq_along(y)) %% 17
   )
   des <- survey::svydesign(~id, weights = ~w, data = d)
   polr <- function(f) MASS::polr(f, d, Hess = TRUE)
@@ -773,6 +774,18 @@ test_that("a polr or a svyolr shows the coefficient it drops, and the other AME"
     "polr, CR1",
     vcov = "CR1",
     cluster = d$id
+  )
+  # Beside a year and its square, the AME is differentiated along the axes of
+  # the variance of the fit (.ame_axes()). The two searches stop at the same
+  # point, short of the maximum, and the table says so.
+  alias <- dropping(polr, ord ~ x + x2 + year + I(year^2) + offset(lo))
+  sound <- polr(ord ~ x + year + I(year^2) + offset(lo))
+  withCallingHandlers(
+    for (v in c("classical", "CR1")) {
+      cluster <- if (v == "CR1") d$id
+      same(alias, sound, paste("polr, year,", v), vcov = v, cluster = cluster)
+    },
+    spicy_nonconvergence = function(w) invokeRestart("muffleWarning")
   )
 })
 

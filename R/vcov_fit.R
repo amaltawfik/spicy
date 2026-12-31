@@ -21,9 +21,12 @@
 # beside its information: it says how far from the maximum the fit stopped
 # (.off_maximum()).
 
-# The variance of `fit`, the user's or a refit.
+# The variance of `fit`, the user's or a refit. A fit completed by .whole_fit()
+# carries that of the fit it completes.
 .fit_vcov <- function(fit) {
-  if (inherits(fit, "merMod")) {
+  if (!is.null(attr(fit, "spicy_vcov"))) {
+    attr(fit, "spicy_vcov")
+  } else if (inherits(fit, "merMod")) {
     .merMod_vcov(fit)
   } else if (inherits(fit, "glmmTMB")) {
     .glmmTMB_vcov(fit)
@@ -497,9 +500,11 @@
   if (!anyNA(b)) {
     return(fit)
   }
+  # Not read again: the information on all the columns has no inverse.
+  attr(fit, "spicy_vcov") <- .whole_vcov(TRUE, fit)
   if (inherits(fit, "plm")) {
     # Read with the coefficients, for the fixed effects of a within model.
-    fit$vcov <- .whole_vcov(fit$vcov, fit)
+    fit$vcov <- attr(fit, "spicy_vcov")
   }
   b[is.na(b)] <- 0
   if (inherits(fit, "mmrm")) {
