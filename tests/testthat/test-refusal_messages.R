@@ -109,6 +109,7 @@ rm_estimands_computed <- c(
   "cph",
   "flexsurvreg",
   "survreg",
+  "survreg_robust",
   "svycoxph"
 )
 

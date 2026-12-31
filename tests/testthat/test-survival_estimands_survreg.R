@@ -116,6 +116,33 @@ test_that("the survreg table renders TR next to the estimand columns", {
 })
 
 
+test_that("the robust variance of a survreg fit leaves its estimands as they are", {
+  skip_if_not_installed("survival")
+  d <- .aft_lung()
+  rows <- lapply(c(FALSE, TRUE), function(robust) {
+    fit <- eval(bquote(survival::survreg(
+      survival::Surv(time, status) ~ age + ecog,
+      d,
+      robust = .(robust)
+    )))
+    set.seed(31)
+    cf <- suppressWarnings(as_regression_frame(
+      fit,
+      show_columns = c("b", "rmst", "risk_diff"),
+      tau = 500,
+      at_time = 500,
+      boot_n = 2
+    ))$coefs
+    cf[
+      cf$estimate_type %in% c("rmst", "risk_diff"),
+      c("estimate_type", "term", "estimate", "std_error")
+    ]
+  })
+  expect_gt(nrow(rows[[1L]]), 0L)
+  expect_equal(rows[[2L]], rows[[1L]])
+})
+
+
 test_that("stratified survreg fits are refused", {
   skip_if_not_installed("survival")
   d <- .aft_lung()
