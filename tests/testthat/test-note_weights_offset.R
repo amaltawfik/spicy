@@ -578,8 +578,46 @@ test_that("a dispersion given by an offset, without a coefficient", {
   plain <- glmmTMB::glmmTMB(cnt ~ x, d, family = stats::poisson())
   expect_equal(stats::logLik(none), stats::logLik(plain))
   expect_no_match(wo_note(none), "Offset", fixed = TRUE)
+  expect_warning(
+    table_regression(none),
+    "`glmmTMB()` left the offset of `ziformula` out of the fit.",
+    fixed = TRUE,
+    class = "spicy_caveat"
+  )
+  # The way out the warning gives: the zeros follow the offset.
+  held <- glmmTMB::glmmTMB(
+    cnt ~ x,
+    d,
+    family = stats::poisson(),
+    ziformula = ~ offset(v),
+    map = list(betazi = factor(NA)),
+    start = list(betazi = 0)
+  )
+  mu <- exp(wo_eta(glmmTMB::fixef(held)$cond, d$x, 0))
+  wo_expect_loglik(held, function(k) {
+    wo_zi(d$cnt, mu, stats::plogis(k * d$v))
+  })
+  expect_no_warning(table_regression(held), message = "left the offset")
+  expect_match(
+    wo_note(held),
+    "Offset: v, in the Zero-inflation component.",
+    fixed = TRUE
+  )
+  # So does a part with a random effect and no coefficient.
+  d$g <- gl(40, 10)
+  re <- glmmTMB::glmmTMB(
+    cnt ~ x,
+    d,
+    family = stats::poisson(),
+    ziformula = ~ 0 + offset(v) + (1 | g)
+  )
+  expect_match(
+    wo_note(re),
+    "Offset: v, in the Zero-inflation component.",
+    fixed = TRUE
+  )
   # And the dispersion of a family that has none.
-  for (dispformula in list(~ offset(v), ~ 0 + offset(v))) {
+  for (dispformula in list(~ offset(v), ~ 0 + offset(v), ~x, ~ (1 | g))) {
     none <- glmmTMB::glmmTMB(
       cnt ~ x,
       d,
@@ -588,6 +626,12 @@ test_that("a dispersion given by an offset, without a coefficient", {
     )
     expect_equal(stats::logLik(none), stats::logLik(plain))
     expect_no_match(wo_note(none), "Offset", fixed = TRUE)
+    expect_warning(
+      table_regression(none),
+      "`glmmTMB()` left `dispformula` out of the fit.",
+      fixed = TRUE,
+      class = "spicy_caveat"
+    )
   }
 })
 

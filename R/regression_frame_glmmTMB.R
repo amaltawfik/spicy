@@ -65,6 +65,7 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
 ) {
   .check_glmmTMB_available()
   .refuse_glmmTMB_no_re_matrix(fit)
+  .glmmTMB_warn_left_out(fit)
 
   # The ordinal family has no average-marginal-effects backend:
   # marginaleffects answers on the expected category index (a mean of the
@@ -205,6 +206,44 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
 
 .check_glmmTMB_available <- function() {
   .spicy_require("glmmTMB", "A glmmTMB fit")
+}
+
+
+# glmmTMB leaves out of the fit, without a word, a formula that has nothing to
+# estimate (1.1.15.2): a `ziformula` whose only term is an offset, `~ 0 +
+# offset(v)`, and the `dispformula` of a family without a dispersion.
+.glmmTMB_warn_left_out <- function(fit) {
+  written <- function(part) {
+    length(all.vars(stats::formula(fit, component = part))) > 0L
+  }
+  if (!.glmmTMB_has_zi(fit) && written("zi")) {
+    spicy_warn(
+      c(
+        "`glmmTMB()` left the offset of `ziformula` out of the fit.",
+        "x" = "Without a coefficient, the formula fits no zero-inflation.",
+        "i" = paste0(
+          "Add an intercept and hold it at 0, with ",
+          "`map = list(betazi = factor(NA))` and `start = list(betazi = 0)`."
+        )
+      ),
+      class = "spicy_caveat"
+    )
+  }
+  fitted <- length(glmmTMB::fixef(fit)$disp) > 0L ||
+    length(fit$modelInfo$reTrms$disp$cnms) > 0L ||
+    any(fit$obj$env$data$dispoffset != 0)
+  if (!fitted && written("disp")) {
+    spicy_warn(
+      c(
+        "`glmmTMB()` left `dispformula` out of the fit.",
+        "x" = sprintf(
+          "The %s family has no dispersion parameter.",
+          stats::family(fit)$family
+        )
+      ),
+      class = "spicy_caveat"
+    )
+  }
 }
 
 

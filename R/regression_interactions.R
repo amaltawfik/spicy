@@ -100,9 +100,9 @@
       forms <- fit$modelInfo$allForm
       disp <- stats::terms(forms$dispformula)
       list(
-        # No zero part without a coefficient: glmmTMB then leaves out its
-        # offset too (`~ 0 + offset(v)`).
-        zero = if (length(fe$zi)) {
+        # No zero part without a coefficient or a random effect: glmmTMB
+        # then leaves out its offset too (`~ 0 + offset(v)`).
+        zero = if (.glmmTMB_has_zi(fit)) {
           list(
             tt = stats::terms(forms$ziformula),
             cf = names(fe$zi),
