@@ -1166,6 +1166,10 @@ output may still change.
   `by`. `freq()` repeated its title on each line of the expression, and
   `cross_tab()` stopped when given vectors.
 
+* `table_categorical()` and `table_continuous()` show the group of
+  missing values of a `by` made with `addNA()`. Its cells were empty,
+  and the test left the group out.
+
 ### Codebook
 
 * `code_book()` names its date row "Generated on", where it said "Date".
@@ -1418,8 +1422,28 @@ output may still change.
     other.
   * A number whose values the formula names, as in
     `factor(k, labels = c("a", "b", "c"))`, has its AME on the rows of
-    these levels. The table had one row `k`, with the AME of the second
-    level, and left out the others.
+    these levels. The AME column was empty, or had one row `k`, with
+    the AME of the second level alone.
+  * A number that the formula reads as classes, as in
+    `haven::as_factor(q)`, `ordered(k)`, or `cut(k, 3)`, has the AME of
+    each class against the reference. The AME column was empty, or
+    showed 0 without a standard error.
+  * A level whose name holds " - ", such as "Yes - daily", has its AME
+    on its row. The cell was empty.
+  * A `clm()` model whose formula computes the outcome, as in
+    `clm(cut(y, 3) ~ x)`, has its AME. The cells were empty.
+  * A `survreg()` model whose response is a `Surv` column of the data
+    has its AME. A `Surv`, data frame, or `POSIXlt` column that the
+    model does not read no longer empties the AME column.
+  * A column of the data named `group`, `term`, `contrast`, `by`,
+    `estimate`, `std.error`, `statistic`, `p.value`, or `conf.low` no
+    longer empties the AME column, as did `group` in
+    `lm(weight ~ group, PlantGrowth)`. Beside a column named
+    `contrast_a`, each AME row came once per value of that column.
+  * A predictor that names no column of the data, as `get("x")`, has no
+    AME, and a warning says so. The cell was empty without a message.
+  * An `lm()` or `glm()` model fitted on data of more than 100 columns
+    has its AME without a warning about the number of columns.
   * The AME rows of variables without a coefficient of their own, such
     as `a` and `b` in `y ~ b:g + a:g`, follow the order of the formula.
     They were in alphabetical order.
@@ -1655,6 +1679,9 @@ output may still change.
   `lmer(y ~ 0 + (1 | g))`, shows its random effects. The table stopped
   with an error.
 
+* An `ivreg()` model with a constant alone, `ivreg(y ~ 1 | 1)`, has its
+  table. It stopped with an error.
+
 * In a `glmmTMB()` model, the standard error and interval of a random
   effect are no longer left empty beside a term with a structured
   covariance, or when the name of the effect holds `^` or `+`
@@ -1775,6 +1802,16 @@ output may still change.
   `gam(family = cox.ph())` model and leaves the coefficients of a
   `survreg()` model with the extreme-value distribution as they are.
 
+* `exponentiate = TRUE` heads the column of a `flexsurvreg()` model by
+  what exp(B) is under its distribution: a time ratio (TR), a hazard
+  ratio (HR), or an odds ratio (OR). The header was exp(B). A gamma
+  model had MR, a mean ratio, where exp(B) divides the survival time:
+  its header is exp(B), and the note says what it is.
+
+* `exponentiate = TRUE` is accepted for a `glm()` fitted with
+  `statmod::tweedie(link.power = 0)`, which is a log link. It was
+  refused.
+
 * A coefficient the model could not estimate has no standard error,
   p-value, or interval, where a `coxph()` model showed "SE 0.00", and
   the note says that the model is rank-deficient.
@@ -1782,6 +1819,11 @@ output may still change.
 * A non-syntactic name (`revenu mensuel (CHF)`) is shown without
   backticks, and such a factor gets its header and reference row, in
   the main block and in the components of a model.
+
+* A variable whose name reads as code, such as `Age: years` or
+  `Weight (kg)`, has its AME, and `keep` and `drop` find it. The AME
+  column was empty, and `standardized = "posthoc"` warned of an
+  interaction that the model does not have.
 
 * A factor written in the formula of a model component (`factor(g)`,
   `cut(x, 3)`), a logical or a character variable there gets its header
@@ -1799,6 +1841,10 @@ output may still change.
 * Beside another model, a `multinom()` model names a factor alone in its
   header, and `labels` reach the rows of every outcome category. With
   `factor_layout = "flat"` they reach its interactions too.
+
+* A `multinom()` model with two outcome categories shows its factors
+  with their header and reference row. The table showed the names of
+  the coefficients, as `raceblack`.
 
 * With `y ~ . - w`, the AME of a `clm()`, `betareg()`, or `zeroinfl()`
   model are those of its predictors. They came for `w` alone, at 0. An
@@ -1819,6 +1865,11 @@ output may still change.
   AME, with a warning and a note. The table showed them without a
   message. The AIC counts the parameters estimated on the rows of
   positive weight.
+
+* A factor that holds its missing values as a level, as `addNA(g)`
+  makes it, shows that level in its block, with its AME. The level was
+  shown twice, in the block and on a row `gNA`, or had no AME. A factor
+  with both that level and a level named `"NA"` is refused.
 
 * A `gls()` or `lme()` model whose data are gone keeps the reference
   rows of its factors. A fixest model does not keep their levels: a
