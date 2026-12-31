@@ -453,6 +453,33 @@ test_that("a column `w` does not take the place of the replicate weights", {
   expect_equal(rows(d), want, tolerance = 1e-6)
 })
 
+test_that("the AME of a svyolr keeps its offset", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("broom")
+  d <- .olr_data()
+  d$meals <- d$meals / 25
+  d$off <- d$ell / 20
+  designs <- list(
+    survey::svydesign(~1, strata = ~stype, weights = ~pw, data = d),
+    .olr_jackknife(d)
+  )
+  for (design in designs) {
+    fit <- survey::svyolr(grade ~ meals + offset(off), design)
+    td <- as.data.frame(broom::tidy(
+      table_regression(fit, show_columns = c("b", "ame"))
+    ))
+    eta <- fit$coefficients * d$meals + d$off
+    f <- stats::dlogis(outer(-eta, fit$zeta, `+`))
+    slope <- fit$coefficients * (cbind(0, f) - cbind(f, 0))
+    expect_equal(
+      td$estimate[td$estimate_type == "ame"],
+      unname(colSums(d$pw * slope)) / sum(d$pw),
+      tolerance = 1e-6
+    )
+  }
+})
+
 test_that("the capabilities say what the class can and cannot do", {
   fr <- as_regression_frame(.olr_fit())
   sup <- fr$info$supports

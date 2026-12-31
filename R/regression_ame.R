@@ -2677,8 +2677,8 @@ extract_ame_glm <- function(
 }
 
 
-# The AME of an lrm or a polr fit with an offset, whose predict() leaves
-# the offset out of a prediction on new data. Each row of the
+# The AME of an lrm, a polr or a svyolr fit with an offset, whose predict()
+# leaves the offset out of a prediction on new data. Each row of the
 # avg_slopes() table `ame_table` (a predictor, its contrast, an outcome
 # category) is computed again as avg_slopes() computes it, on
 # probabilities whose linear predictor keeps the offset: the slope of a
@@ -2717,19 +2717,17 @@ extract_ame_glm <- function(
   matrices <- .ame_matrices(fit, own$data)
   dat <- .split_matrices(own$data, matrices$columns)
   off_terms <- as.character(attr(tt, "variables"))[-1L][attr(tt, "offset")]
-  is_polr <- inherits(fit, "polr")
+  is_polr <- inherits(fit, c("polr", "svyolr"))
   if (is_polr) {
     theta <- c(fit$coefficients, fit$zeta)
     n_cut <- length(fit$zeta)
     lev <- fit$lev
-    pfun <- switch(
-      fit$method,
-      logistic = stats::plogis,
-      probit = stats::pnorm,
-      loglog = function(q) exp(-exp(-q)),
-      cloglog = function(q) -expm1(-exp(q)),
-      cauchit = stats::pcauchy
-    )
+    link <- if (inherits(fit, "svyolr")) {
+      .svyolr_fitted_link(fit)
+    } else {
+      .polr_link_short(fit$method)
+    }
+    pfun <- .CUMULATIVE_LINKS[[link]]$p
   } else {
     theta <- stats::coef(fit)
     n_cut <- fit$non.slopes
@@ -3072,12 +3070,19 @@ extract_ame_glm <- function(
 # linear.predictors of an lrm, but an ols stores it with the offset
 # counted twice (rms 8.2-1), and an ols of a factor stores NA: the values
 # to reproduce are then predicted on the whole model data, the offset being
-# handled elsewhere (.ordinal_offset_ame(); an ols is linear).
+# handled elsewhere (.ordinal_offset_ame(); an ols is linear). So are those of
+# a svyolr with an offset, which predict() leaves out too, and its fitted
+# values on a linearized design (survey 4.5).
 .ame_fitted_and_predict <- function(model, data) {
   if (inherits(model, "svyolr")) {
+    predicted <- function(nd) stats::predict(model, nd, type = "probs")
     return(list(
-      fitted = model$fitted.values,
-      predict = function(nd) stats::predict(model, nd, type = "probs")
+      fitted = if (is.null(attr(stats::terms(model), "offset"))) {
+        model$fitted.values
+      } else {
+        predicted(data)
+      },
+      predict = predicted
     ))
   }
   if (inherits(model, c("ols", "lrm"))) {
@@ -4776,11 +4781,11 @@ extract_ame_glm <- function(
       # nocov end
     }
   }
-  # predict() of an lrm or a polr leaves the offset out of a prediction
-  # on new data, so avg_slopes() took every AME at offset 0: each row of
-  # its table is computed again with the offset.
+  # predict() of an lrm, a polr or a svyolr leaves the offset out of a
+  # prediction on new data, so avg_slopes() took every AME at offset 0: each
+  # row of its table is computed again with the offset.
   if (
-    inherits(fit, c("lrm", "polr")) &&
+    inherits(fit, c("lrm", "polr", "svyolr")) &&
       !is.null(attr(stats::terms(fit), "offset"))
   ) {
     reason <- NULL
