@@ -1708,8 +1708,9 @@ extract_ame_satterthwaite <- function(
 # on: `v` itself, or the column that wraps it (`factor(cyl)`, `log(x)`),
 # which marginaleffects strips. Not a basis of several columns, `bs(x)` or
 # `sm.os(x)`: no coefficient is that of the term, and the effect keeps the
-# name of its variable. Nor `strata(sex)`, which has no coefficient. The
-# survival estimands are named by it too.
+# name of its variable. Nor `I(log(x) - log(z))`, whose coefficient is that of
+# neither variable, nor `strata(sex)`, which has none. The survival estimands
+# are named by it too.
 # `held`, the terms that hold the levels of a variable: those on levels of
 # their own (.terms_on_own_levels()), or those .ame_row_columns() gives.
 .ame_lm_column <- function(v, mf, held = attr(mf, "held", exact = TRUE)) {
@@ -1725,7 +1726,14 @@ extract_ame_satterthwaite <- function(
   at <- lapply(unique(c(v, .reg_tick_names(v))), function(w) {
     grep(paste0("(^|\\()\\Q", w, "\\E(\\)|$)"), names(mf), perl = TRUE)
   })
-  at <- Filter(function(i) !isTRUE(ncol(mf[[i]]) > 1L), sort(unlist(at)))
+  at <- Filter(
+    function(i) {
+      !isTRUE(ncol(mf[[i]]) > 1L) &&
+        (.spicy_is_categorical(mf[[i]]) ||
+          length(.ame_row_vars(names(mf)[i])) == 1L)
+    },
+    sort(unlist(at))
+  )
   named <- names(mf)[at]
   c(named[!.is_survival_special(named)], v)[[1L]]
 }

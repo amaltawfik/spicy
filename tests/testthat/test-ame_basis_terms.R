@@ -3,7 +3,8 @@
 # poly(age, 2), s(age). A basis of several columns has no coefficient of its
 # own: the AME keeps the name of the variable, however the call is written,
 # and is shown on the header of the block. A term of one column, log(age),
-# shares the row of its coefficient.
+# shares the row of its coefficient. One that reads two variables,
+# log(age) - log(w), has the coefficient of neither: a row for each AME.
 # ---------------------------------------------------------------------------
 
 ab_data <- function() {
@@ -12,6 +13,7 @@ ab_data <- function() {
   eta <- 0.5 + sin(d$age / 10) / 2 + 0.2 * d$z
   d$y <- exp(eta) + rnorm(300)
   d$n <- rpois(300, exp(eta))
+  d$w <- runif(300, 1, 5)
   d
 }
 # The name of a data set no workspace holds: the oracle looks for it there.
@@ -77,6 +79,49 @@ test_that("the AME of a basis is named after its variable, its value intact", {
     expect_equal(a$estimate, or$estimate, tolerance = 1e-5, label = id)
     expect_equal(a$std.error, or$std.error, tolerance = 1e-3, label = id)
   }
+})
+
+test_that("two variables that share a term have a row each", {
+  skip_if_no_ab("broom", "clubSandwich", "survival")
+  rows <- function(fit, ...) {
+    td <- broom::tidy(table_regression(
+      fit,
+      show_columns = c("b", "ame", "ame_se"),
+      ...
+    ))
+    td[td$estimate_type == "ame", ]
+  }
+  shared <- c("I(age * w)", "I(log(age) - log(w))", "I(log(age) * w)")
+  for (term in c(shared, paste(shared, "+ age"))) {
+    for (class in c("lm", "glm")) {
+      id <- paste(class, term)
+      fit <- ab_fit(class, term)
+      a <- rows(fit)
+      expect_identical(sort(a$term), c("age", "w", "z"), label = id)
+      or <- as.data.frame(marginaleffects::avg_slopes(fit))
+      or <- or[match(a$term, or$term), ]
+      expect_equal(a$estimate, or$estimate, tolerance = 1e-5, label = id)
+      expect_equal(a$std.error, or$std.error, tolerance = 1e-3, label = id)
+      if (class == "lm") {
+        # The route of a clustered lm(), its own contrasts.
+        cr <- rows(fit, vcov = "CR2", cluster = rep(1:60, 5))
+        expect_identical(cr$term, a$term, label = id)
+        expect_equal(cr$estimate, a$estimate, tolerance = 1e-5, label = id)
+      }
+    }
+  }
+  # The survival estimands take the rows of the AME.
+  fit <- survival::survreg(
+    survival::Surv(time, status) ~ I(log(age) - log(wt.loss + 30)),
+    survival::lung
+  )
+  cf <- suppressWarnings(as_regression_frame(
+    fit,
+    show_columns = c("b", "rmst"),
+    tau = 365,
+    boot_n = 2
+  ))$coefs
+  expect_identical(cf$term[cf$estimate_type == "rmst"], c("age", "wt.loss"))
 })
 
 test_that("every output shows the AME of a basis on the header of its block", {
