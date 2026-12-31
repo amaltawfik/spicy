@@ -114,7 +114,7 @@ test_that("glmmTMB panel includes σ + ρ with SE/CI", {
   )
   expect_match(
     combined,
-    "   ρ Subject ((Intercept), Days) │    0.08  0.32  [ -0.49,   0.59]   –",
+    "   ρ Subject ((Intercept), Days) │    0.08  0.32  [ -0.51,   0.62]   –",
     fixed = TRUE
   )
   chibar2 <- intToUtf8(c(0x03c7, 0x0304, 0x00b2))

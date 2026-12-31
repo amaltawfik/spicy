@@ -85,19 +85,17 @@ and squared for \eqn{\sigma^2}{sigma^2}. It is the interval of
 The residual row of a Gaussian \code{glmmTMB} fit has its SE and CI too.
 Correlation rows (\eqn{\rho}{rho}) have no unit and are unchanged,
 as are the range and the smoothness of a spatial covariance.
-For \code{lmer} and \code{glmer} their SE comes from the same Hessian, and
-the CI is the Wald interval on
+The SE of a correlation comes from the same Hessian for \code{lmer} and
+\code{glmer}, and is a delta-method one for the other engines. The CI of
+every engine is the Wald interval on
 \eqn{\mathrm{atanh}(\rho)}{atanh(rho)},
 \eqn{\tanh(\mathrm{atanh}(\rho) \pm z \, SE / (1 - \rho^2))}{tanh(atanh(rho) +/- z SE / (1 - rho^2))},
-which stays inside \eqn{(-1, 1)}{(-1, 1)}. For the other engines
-the SE is a delta-method one and the CI the Wald interval on the
-same scale: \eqn{\mathrm{atanh}(\rho)}{atanh(rho)} for \code{lme}, and
-\eqn{\rho / \sqrt{1 - \rho^2}}{rho / sqrt(1 - rho^2)} for \code{glmmTMB},
-which is its parameter in a two-term block. In a \code{glmmTMB} block of
-three terms or more, a correlation depends on several parameters, as
-does a standard deviation of an \code{rr()} block, and \code{confint()} moves
-them all at once: its intervals of these rows are not those of the
-table.
+which stays inside \eqn{(-1, 1)}{(-1, 1)}. That of \code{confint()} for a
+\code{glmmTMB} fit is another one: it is built on
+\eqn{\rho / \sqrt{1 - \rho^2}}{rho / sqrt(1 - rho^2)}, and in a
+block of three terms or more, where a correlation depends on several
+parameters, it moves them all at once. It does so for the standard
+deviations of an \code{rr()} block too.
 In a \code{glmmTMB} block with a structured covariance, every row has the
 delta-method SE and the Wald CI of its parameter on the scale
 glmmTMB estimates it on, the logarithm for a standard deviation, a

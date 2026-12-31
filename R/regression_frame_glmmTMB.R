@@ -1259,13 +1259,17 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
 # The rows of the random effects, those of each block (see .re_block_rows())
 # and that of the residual, whose standard deviation is `sigma`, empty for a
 # fit without one. The SE is the delta-method one and the interval the Wald
-# one, on the scale glmmTMB estimates each parameter on. They are read off the
-# parameters and their variance by position. confint() of glmmTMB 1.1.15.2
-# would not do. It moves all of them at once: a wrong interval for a row that
-# depends on several of them, as a correlation in a block of more than two
-# effects and a standard deviation of rr(). Its `parm = "theta_"` labels the
-# parameters of a structured block with the first effects of it. It stops
-# when the dispersion has no coefficient (`dispformula = ~ 0 + offset(v)`).
+# one, on the scale glmmTMB estimates each parameter on or, for a correlation
+# of an unstructured block, on atanh(rho), that of lmer() and lme(). They are
+# read off the parameters and their variance by position.
+#
+# confint() of glmmTMB 1.1.15.2 would not do. It moves all the parameters at
+# once: a wrong interval for a row that depends on several of them, as a
+# correlation in a block of more than two effects and a standard deviation of
+# rr(). Its `parm = "theta_"` labels the parameters of a structured block with
+# the first effects of it. It stops when the dispersion has no coefficient
+# (`dispformula = ~ 0 + offset(v)`).
+#
 # No SE without a Hessian (`se = FALSE`) nor at the boundary, where the
 # singular note says why.
 .glmmTMB_re_rows <- function(fit, blocks, vc, sigma, ci_level = 0.95) {
@@ -1343,18 +1347,18 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
     r <- se[j]
   } else {
     pairs <- .glmmTMB_pair_correlations(b, V)
-    v <- pairs$t
+    v <- pairs$z
     r <- pairs$se
   }
   a <- 1 / (n - 1)
   link <- switch(
     if (b$structured) b$type else "us",
+    us = list(inv = tanh, slope = function(t) 1 / cosh(t)^2),
     cs = ,
     homcs = list(
       inv = function(t) (1 + a) * stats::plogis(t) - a,
       slope = function(t) (1 + a) * stats::dlogis(t)
     ),
-    us = ,
     ar1 = ,
     hetar1 = ,
     toep = ,
@@ -1374,12 +1378,13 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
 }
 
 # The correlations rho of an unstructured block, one per pair of effects, as
-# t = rho / sqrt(1 - rho^2), and their SE. After the log standard deviations,
-# the parameters are the rows of a lower triangular matrix L, but for its unit
+# z = atanh(rho), and their SE. After the log standard deviations, the
+# parameters are the rows of a lower triangular matrix L, but for its unit
 # diagonal, and the correlations are those of L L'. For the rows x and y of L,
-# t = x.y / sqrt(d) with d = |x|^2 |y|^2 - (x.y)^2, the sum of the squares of
-# their minors, which loses no digit near a correlation of 1. With two
-# effects, t is the parameter. With more, it depends on several of them.
+# t = rho / sqrt(1 - rho^2) is x.y / sqrt(d) with d = |x|^2 |y|^2 - (x.y)^2,
+# the sum of the squares of their minors, which loses no digit near a
+# correlation of 1, and z = asinh(t). With two effects, t is the parameter.
+# With more, it depends on several of them.
 .glmmTMB_pair_correlations <- function(b, V) {
   n <- length(b$effects)
   at <- matrix(0L, n, n)
@@ -1396,17 +1401,18 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
       y <- L[i[2L], ]
       m <- outer(x, y) - outer(y, x)
       d <- sum(m^2) / 2
-      xy <- sum(x * y)
+      t <- sum(x * y) / sqrt(d)
       g <- c(
-        y / sqrt(d) - xy / d^(3 / 2) * drop(m %*% y),
-        x / sqrt(d) + xy / d^(3 / 2) * drop(m %*% x)
+        y / sqrt(d) - t / d * drop(m %*% y),
+        x / sqrt(d) + t / d * drop(m %*% x)
       )
       own <- c(at[i[1L], ], at[i[2L], ])
-      c(xy / sqrt(d), .glmmTMB_delta_se(g[own > 0L], V[own, own, drop = FALSE]))
+      se <- .glmmTMB_delta_se(g[own > 0L], V[own, own, drop = FALSE])
+      c(asinh(t), se / sqrt(1 + t^2))
     },
     numeric(2)
   )
-  list(t = out[1L, ], se = out[2L, ])
+  list(z = out[1L, ], se = out[2L, ])
 }
 
 # The SE of a function of parameters of variance `V`, from its gradient `g`.

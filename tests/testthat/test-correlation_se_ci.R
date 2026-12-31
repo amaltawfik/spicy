@@ -1,11 +1,10 @@
 # ---------------------------------------------------------------------------
 # Wald SE + 95% CI for the random-effect correlation rows (rho) of the
-# random-effects panel. For lme4 (lmer / glmer) the SE comes from the
-# Hessian of the deviance in (SD, correlation) and the CI is the Wald
-# interval on atanh(rho); the oracle is glmmTMB on the same model.
-# For glmmTMB both come from its parameters, on rho / sqrt(1 - rho^2): the
-# oracles are confint() for two effects, numerical derivatives and lmer()
-# beyond. For nlme::lme they are those of nlme::intervals().
+# random-effects panel. The CI of every engine is the Wald interval on
+# atanh(rho). The SE comes from the Hessian of the deviance in (SD,
+# correlation) for lme4 (lmer / glmer) and from the parameters of the fit for
+# glmmTMB and nlme::lme. The oracles: another engine on the same model,
+# numerical derivatives, nlme::intervals().
 #
 # Matches Stata `mixed` / SAS `PROC MIXED` panels which report
 # `corr(_cons, slope) Subject | SE | 95% CI`.
@@ -247,21 +246,9 @@ test_that("glmmTMB (Days | Subject): rho row has finite SE + CI", {
   expect_identical(nrow(rho_rows), 1L)
   expect_true(all(is.finite(rho_rows$std_error)))
 
-  # Oracle: with two terms, glmmTMB's native Wald confint on the natural rho
-  # scale is spicy's CI. The SE is the delta-method one from the scale
-  # glmmTMB estimates that correlation on, theta = rho / sqrt(1 - rho^2):
-  # SE(theta) of its sdreport times d rho / d theta.
-  ci_sd <- as.matrix(stats::confint(fit, method = "Wald", parm = "theta_"))
-  cor_rn <- grep("^Cor\\.", rownames(ci_sd), value = TRUE)
-  expect_identical(length(cor_rn), 1L)
-  z <- qnorm(0.975)
-  expect_equal(
-    rho_rows$corr,
-    unname(ci_sd[cor_rn, "Estimate"]),
-    tolerance = 1e-12
-  )
-  expect_equal(rho_rows$ci_lower, unname(ci_sd[cor_rn, 1L]), tolerance = 1e-12)
-  expect_equal(rho_rows$ci_upper, unname(ci_sd[cor_rn, 2L]), tolerance = 1e-12)
+  # The SE is the delta-method one from the scale glmmTMB estimates the
+  # correlation of two terms on, theta = rho / sqrt(1 - rho^2): SE(theta) of
+  # its sdreport times d rho / d theta.
   sdr <- summary(fit$sdr, "fixed")
   th <- sdr[rownames(sdr) == "theta", , drop = FALSE]
   expect_identical(nrow(th), 3L)
@@ -272,9 +259,45 @@ test_that("glmmTMB (Days | Subject): rho row has finite SE + CI", {
     unname(th[3L, "Std. Error"] * (1 + theta^2)^(-3 / 2)),
     tolerance = 1e-10
   )
-  # No longer the half-width of the interval, which is skewed on rho.
-  half_width <- unname((ci_sd[cor_rn, 2L] - ci_sd[cor_rn, 1L]) / (2 * z))
+  # The CI is on atanh(rho).
+  half <- qnorm(0.975) * rho_rows$std_error / (1 - rho_rows$corr^2)
+  expect_equal(
+    c(rho_rows$ci_lower, rho_rows$ci_upper),
+    tanh(atanh(rho_rows$corr) + c(-half, half)),
+    tolerance = 1e-10
+  )
+  # Not the half-width of the interval, which is skewed on rho.
+  half_width <- (rho_rows$ci_upper - rho_rows$ci_lower) / (2 * qnorm(0.975))
   expect_gt(abs(rho_rows$std_error - half_width), 1e-3)
+})
+
+test_that("lmer, glmmTMB and lme give a rho the same SE + CI", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("numDeriv")
+  skip_if_not_installed("glmmTMB")
+  skip_if_not_installed("nlme")
+  numbers <- c("estimate", "std.error", "conf.low", "conf.high")
+  rho <- function(fit) {
+    td <- as.data.frame(broom::tidy(table_regression(fit)))
+    unlist(td[endsWith(td$term, "::cor"), numbers])
+  }
+  d <- lme4::sleepstudy
+  f <- Reaction ~ Days + (Days | Subject)
+  lmm <- rho(lme4::lmer(f, data = d))
+  expect_length(lmm, 4L)
+  # 0.14.1 gave this rho of glmmTMB the interval of confint(), on
+  # rho / sqrt(1 - rho^2).
+  tmb <- glmmTMB::glmmTMB(f, data = d, REML = TRUE)
+  expect_equal(rho(tmb), lmm, tolerance = 1e-3)
+  # A finer step than the default of nlme, whose Hessian is off here.
+  lme <- nlme::lme(
+    Reaction ~ Days,
+    random = ~ Days | Subject,
+    data = d,
+    control = nlme::lmeControl(.relStep = 1e-4)
+  )
+  expect_equal(rho(lme), lmm, tolerance = 1e-2)
 })
 
 # The rows of the random effects of a glmmTMB fit but the residual, without
@@ -362,8 +385,8 @@ test_that("a glmmTMB row has its SE + CI whatever the names in its term", {
 }
 
 # The correlations of the block of a glmmTMB fit by the delta method on
-# rho / sqrt(1 - rho^2), with numerical derivatives. `map`: that of theta,
-# where a parameter that is held is a constant.
+# atanh(rho), with numerical derivatives. `map`: that of theta, where a
+# parameter that is held is a constant.
 .rho_delta <- function(fit, map = seq_along(theta)) {
   theta <- glmmTMB::getME(fit, "theta")
   sds <- seq_len(nrow(glmmTMB::VarCorr(fit)$cond$g))
@@ -372,20 +395,19 @@ test_that("a glmmTMB row has its SE + CI whatever the names in its term", {
   f <- function(v) {
     theta[on] <- v[map[on]]
     R <- glmmTMB::get_cor(theta[-sds], return_val = "mat")
-    rho <- R[lower.tri(R)]
-    rho / sqrt(1 - rho^2)
+    atanh(R[lower.tri(R)])
   }
   at <- theta[match(free, map)]
   own <- which(rownames(fit$sdr$cov.fixed) == "theta")[free]
   J <- numDeriv::jacobian(f, at)
   s <- sqrt(diag(J %*% fit$sdr$cov.fixed[own, own] %*% t(J)))
   half <- stats::qnorm(0.975) * s
-  rho <- function(x) x / sqrt(1 + x^2)
+  z <- f(at)
   data.frame(
-    corr = rho(f(at)),
-    std_error = s * (1 + f(at)^2)^(-3 / 2),
-    ci_lower = rho(f(at) - half),
-    ci_upper = rho(f(at) + half)
+    corr = tanh(z),
+    std_error = s * (1 - tanh(z)^2),
+    ci_lower = tanh(z - half),
+    ci_upper = tanh(z + half)
   )
 }
 
@@ -441,7 +463,7 @@ test_that("glmmTMB (x1 + x2 | g): the SE + CI of each rho are its own", {
       info = nm
     )
   }
-  # In the table, beside lmer() for the same model: the same SE.
+  # In the table, beside lmer() for the same model: the same SE + CI.
   shown <- function(fit) {
     td <- as.data.frame(broom::tidy(table_regression(fit)))
     td[startsWith(td$term, "re::g::"), ]
@@ -450,8 +472,9 @@ test_that("glmmTMB (x1 + x2 | g): the SE + CI of each rho are its own", {
   lmm <- shown(lme4::lmer(f, data = d))
   expect_identical(tmb$term, lmm$term)
   expect_length(tmb$term, 6L)
-  expect_equal(tmb$estimate, lmm$estimate, tolerance = 1e-3)
-  expect_equal(tmb$std.error, lmm$std.error, tolerance = 1e-3)
+  for (nm in c("estimate", "std.error", "conf.low", "conf.high")) {
+    expect_equal(tmb[[nm]], lmm[[nm]], tolerance = 1e-3, info = nm)
+  }
 })
 
 test_that("the SE + CI of each rho are its own in a block of four effects", {
@@ -528,10 +551,12 @@ test_that("a rho has a row, without SE, when no parameter of it is estimated", {
 
 test_that("the SE of a rho keeps its digits near 1", {
   skip_on_cran()
-  # With two effects, t = rho / sqrt(1 - rho^2) is the parameter.
+  # With two effects, t = rho / sqrt(1 - rho^2) is the parameter, and
+  # atanh(rho) = asinh(t).
   b <- list(effects = c("(Intercept)", "x"), theta = c(0, 0, 1e6))
   out <- .glmmTMB_pair_correlations(b, diag(c(1, 1, 4)))
-  expect_equal(out, list(t = 1e6, se = 2), tolerance = 1e-12)
+  want <- list(z = asinh(1e6), se = 2 / sqrt(1 + 1e12))
+  expect_equal(out, want, tolerance = 1e-12)
 })
 
 test_that("nlme::lme (age | Subject): rho row has finite SE + CI", {
