@@ -334,8 +334,6 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
   vc = NULL
 ) {
   fam <- .glmmTMB_family_info(fit)
-  is_gaussian_identity <- identical(fam$family, "gaussian") &&
-    identical(fam$link, "identity")
   is_ordinal <- identical(fam$family, "ordinal")
 
   dv <- .fit_dv(fit)
@@ -382,7 +380,7 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
 
   re <- .glmmTMB_random_effects(
     fit,
-    is_gaussian_identity = is_gaussian_identity,
+    is_gaussian = identical(fam$family, "gaussian"),
     is_ordinal = is_ordinal,
     ci_level = ci_level
   )
@@ -1080,7 +1078,7 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
 # Extract conditional-component random-effects metadata.
 .glmmTMB_random_effects <- function(
   fit,
-  is_gaussian_identity,
+  is_gaussian,
   is_ordinal,
   ci_level = 0.95
 ) {
@@ -1119,12 +1117,12 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
     }
   }
 
-  # A "Residual" row for Gaussian-identity fits only, those that have a
-  # residual variance. The distribution variance another family needs for
-  # its ICC is not a parameter of the model: .merMod_icc() computes it.
+  # A "Residual" row for Gaussian fits only, whatever their link, those that
+  # have a residual variance. The distribution variance another family needs
+  # for its ICC is not a parameter of the model: .merMod_icc() computes it.
   # Neither is one of a modelled dispersion, whose sigma() is NA, that of an
   # offset of 0, or numeric(0).
-  if (is_gaussian_identity && !.glmmTMB_no_residual(fit)) {
+  if (is_gaussian && !.glmmTMB_no_residual(fit)) {
     sigma_val <- if (.glmmTMB_constant_dispersion(fit)) stats::sigma(fit)
     if (length(sigma_val) == 1L && is.finite(sigma_val)) {
       rows[[length(rows) + 1L]] <- data.frame(

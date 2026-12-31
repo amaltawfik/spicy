@@ -1771,10 +1771,12 @@ inform_lmertest_hint <- function() {
     return(NA_real_) # nocov
   }
 
-  # The residual variance of a glmer fit with a link, gaussian("log"), is
+  # The residual variance of a Gaussian fit with a link, gaussian("log"), is
   # on the scale of the response, the random variance on that of the link.
   resid_row <- vc_df[vc_df$group == "Residual", , drop = FALSE]
-  var_e <- if (nrow(resid_row) == 1L && !inherits(fit, "glmerMod")) {
+  linear <- !inherits(fit, c("glmerMod", "glmmTMB")) ||
+    identical(stats::family(fit)$link, "identity")
+  var_e <- if (nrow(resid_row) == 1L && linear) {
     .mean_residual_variance(resid_row$variance[1L], fit)
   } else {
     # Non-Gaussian: link-scale distribution variance.

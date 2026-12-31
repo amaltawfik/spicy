@@ -1260,6 +1260,48 @@ test_that("a residual SD that varies has no Residual row and no ICC", {
   }
 })
 
+test_that("a Gaussian fit with a log link has a Residual row and no ICC", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  skip_if_not_installed("lme4")
+  d <- withr::with_seed(2, {
+    d <- data.frame(id = gl(40, 10), x = stats::rnorm(400))
+    u <- stats::rnorm(40, sd = 0.4)
+    d$y <- exp(1 + 0.3 * d$x + u[d$id]) + stats::rnorm(400, sd = 0.5)
+    d
+  })
+  link <- stats::gaussian("log")
+  tmb <- function(...) {
+    glmmTMB::glmmTMB(y ~ x + (1 | id), d, family = link, ...)
+  }
+  fit <- tmb()
+  # The parameter of the residual is the log of its standard deviation.
+  par <- summary(fit$sdr, "fixed")["betadisp", ]
+  rows <- as.data.frame(table_regression(fit, output = "long"))
+  row <- rows[rows$term == "re::Residual::", ]
+  expect_identical(nrow(row), 1L)
+  expect_equal(row$estimate, stats::sigma(fit), tolerance = 1e-10)
+  expect_equal(row$std.error, row$estimate * par[[2L]], tolerance = 1e-6)
+  expect_equal(
+    c(row$conf.low, row$conf.high),
+    exp(par[[1L]] + c(-1, 1) * stats::qnorm(0.975) * par[[2L]]),
+    tolerance = 1e-6
+  )
+  # That variance is on the scale of y and the one of the groups on the log
+  # scale, so no ICC adds them. The same model by glmer() has the same rows.
+  twin <- lme4::glmer(y ~ x + (1 | id), d, family = link)
+  for (f in list(fit, twin)) {
+    re <- as_regression_frame(f)$info$random_effects
+    expect_identical(re$variance_components$group, c("id", "Residual"))
+    expect_equal(re$variance_components$sd[[2L]], stats::sigma(f))
+    expect_true(is.na(re$icc))
+  }
+  # One residual SD per row: no row for it.
+  re <- as_regression_frame(tmb(dispformula = ~x))$info$random_effects
+  expect_identical(re$variance_components$group, "id")
+  expect_true(is.na(re$icc))
+})
+
 test_that("dispersion covariates refuse a token only for its own family", {
   # A gaussian glmmTMB with a dispformula beside an NB2 fit: theta is
   # still one number for the NB2 column.

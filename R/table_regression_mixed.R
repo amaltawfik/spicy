@@ -238,7 +238,8 @@
 #' correlation of each grouping factor, then the residual of a Gaussian
 #' model, each with its estimate, SE and CI in the coefficient columns. The
 #' rows of a `glmer` or `glmmTMB` fit are on the scale of the linear
-#' predictor (log-odds, log-rate). The rows carry no p-value: a Wald test
+#' predictor (log-odds, log-rate), except that of the residual, which is on
+#' the scale of the outcome. The rows carry no p-value: a Wald test
 #' of a variance is invalid at the boundary of its parameter space (Self &
 #' Liang 1987), and `re_test` adds a test that is valid there. The note
 #' gives the estimation method (REML or ML) and the likelihood-ratio test
@@ -480,8 +481,10 @@
 #'     binomial `cbind()` response, or proportions with the trials as
 #'     `weights`, has the ICC of the same model fitted to its expanded 0/1
 #'     rows. The rule is the same for `glmer` and `glmmTMB`. The other
-#'     families, a Poisson with a square-root link, a zero-inflated
-#'     fit, and a dispersion formula have no ICC. Under precision weights (see the R-squared below), the
+#'     families, a Poisson with a square-root link, a Gaussian family with
+#'     another link than the identity (its residual variance is not on the
+#'     scale of the link), a zero-inflated fit, and a dispersion formula
+#'     have no ICC. Under precision weights (see the R-squared below), the
 #'     residual variance is the weighted mean of those of the rows. A
 #'     model with random slopes, a lone slope `(0 + x | g)` included, has
 #'     no ICC: its cell is empty. With several
