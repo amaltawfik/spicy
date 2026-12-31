@@ -19,7 +19,7 @@
 #     step moves the linear predictor by 3.
 # The score of a fit, the gradient of its log-likelihood at the estimates, is
 # beside its information: it says how far from the maximum the fit stopped
-# (.is_off_maximum()).
+# (.off_maximum()).
 
 # The variance of `fit`, the user's or a refit.
 .fit_vcov <- function(fit) {

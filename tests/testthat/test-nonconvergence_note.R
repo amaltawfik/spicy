@@ -482,6 +482,17 @@ test_that("the signal is its own function, and still classed", {
   ))
 }
 
+# The note of a search that ended off the maximum, with the distance left.
+.nc_left <- function(fit) {
+  sprintf(
+    paste0(
+      "Model convergence problem: non-zero gradient at the stopping point, up ",
+      "to %.0f%% of a standard error from the maximum."
+    ),
+    100 * .distance_left(fit)
+  )
+}
+
 # Fit quietly: the capped fits warn at fit time, which is not under test.
 .nc_quiet <- function(expr) suppressWarnings(suppressMessages(expr))
 
@@ -710,7 +721,7 @@ test_that("an extended-support betareg reads the gradient it keeps", {
     "betareg finds the maximum"
   )
   expect_true(nc$converged)
-  .nc_pair(ok, nc, "note_nonconvergence_gradient")
+  .nc_pair(ok, nc, note = .nc_left(nc))
   expect_warning(
     table_regression(nc),
     "Center or rescale a predictor of large values",
@@ -783,8 +794,8 @@ test_that("a search that ended off the maximum is said, whatever its code", {
   for (k in names(.nc_loose)) {
     nc <- .nc_quiet(.nc_loose[[k]](1e-2))
     expect_length(.read_convergence_fields(nc), 0L)
-    expect_gt(.distance_left(nc), 0.05)
-    .nc_pair(.nc_loose[[k]](1e-10), nc, "note_nonconvergence_gradient")
+    expect_gt(.distance_left(nc), .MAXIMUM_REACHED)
+    .nc_pair(.nc_loose[[k]](1e-10), nc, note = .nc_left(nc))
     # More iterations would change nothing.
     expect_warning(
       table_regression(nc),
@@ -801,10 +812,10 @@ test_that("a search that ended off the maximum is said, whatever its code", {
   expect_lt(.distance_left(ok), .MAXIMUM_REACHED)
   expect_length(.read_convergence_fields(nc), 0L)
   lost <- as.numeric(stats::logLik(ok) - stats::logLik(nc))
-  skip_if(lost < 1e-3, "The search reaches the maximum.")
+  skip_if(lost < 2e-3, "The search reaches the maximum.")
   # The log-likelihood left is about half the square of the distance.
   expect_lt(abs(log2(.distance_left(nc)^2 / 2 / lost)), 1)
-  .nc_pair(ok, nc, "note_nonconvergence_gradient")
+  .nc_pair(ok, nc, note = .nc_left(nc))
 }
 
 .nc_years <- function() {
@@ -846,6 +857,28 @@ test_that("mlogit on a price turned into a year stops off the maximum", {
     mlogit::mlogit(mode ~ price + catch, fi)
   }
   .nc_far(fit(0), fit(2015))
+})
+
+test_that("over a twentieth of a standard error, the note gives the distance", {
+  skip_on_cran()
+  local_mocked_bindings(.distance_left = function(fit) fit)
+  expect_null(.off_maximum(0.049))
+  problems <- .convergence_problems(0.114)
+  expect_identical(
+    .convergence_problem_text(problems),
+    paste0(
+      "non-zero gradient at the stopping point, up to 11% of a standard error ",
+      "from the maximum"
+    )
+  )
+  withr::local_options(spicy.language = "fr")
+  expect_identical(
+    .convergence_problem_text(problems),
+    paste0(
+      "gradient non nul au point d'arr\u00eat, jusqu'\u00e0 11\u00a0% d'une ",
+      "erreur type avant le maximum"
+    )
+  )
 })
 
 test_that("data that are no longer those of the fit give no such verdict", {

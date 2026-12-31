@@ -779,6 +779,9 @@
   # code 9 of nlminb()), which is not the iteration limit.
   note_nonconvergence_evaluations = "function evaluation limit reached",
   note_nonconvergence_gradient = "non-zero gradient at the stopping point",
+  # The same where the distance to the maximum is computed: the hole is that
+  # distance, in percent.
+  note_nonconvergence_distance = "non-zero gradient at the stopping point, up to %s%% of a standard error from the maximum",
   note_nonconvergence_flag = "fitting algorithm did not converge",
   # The joiner of those diagnoses inside the hole.
   note_nonconvergence_sep = "; ",

@@ -15,7 +15,7 @@
 # converged fit and one capped at its iteration limit
 # (tests/testthat/test-nonconvergence_note.R). Some optimizers stop off
 # the maximum and say that they converged: the distance left is then
-# computed from the gradient at the estimates (.is_off_maximum()).
+# computed from the gradient at the estimates (.off_maximum()).
 #
 # Classes with no trace in the object, and so no detection:
 #   * survreg (and AER's tobit): survreg.fit() warns "Ran out of
@@ -59,31 +59,35 @@
 # no verdict: the disclosure never fails a table that builds without it.
 .convergence_problems <- function(fit) {
   problems <- tryCatch(.read_convergence_fields(fit), error = function(e) NULL)
-  if (length(problems) == 0L && .is_off_maximum(fit)) {
-    problems <- list(.conv_problem("gradient"))
+  if (length(problems) == 0L) {
+    left <- .off_maximum(fit)
+    problems <- if (!is.null(left)) list(.conv_problem("gradient", left))
   }
   unique(problems)
 }
 
-# The distance to the maximum, in standard errors, within which a fit
-# reached it: a p-value near .05 moves by .001 over it.
-.MAXIMUM_REACHED <- 0.01
+# The distance to the maximum, in standard errors, within which a fit reached
+# it. Beyond, an estimate can be more than a twentieth of its standard error
+# from its value at the maximum, and the log-likelihood is more than .001 under
+# it (half the square of the distance): a figure of the table can change. A
+# p-value near .05 moves by .006.
+.MAXIMUM_REACHED <- 0.05
 
-# Whether a fit that says it converged stopped off the maximum of its
-# likelihood. optim() and nnet end a search at a step that gains less than
-# 1e-8 of the criterion, and mlogit halves its steps down to such a gain. Far
-# from the maximum, a step gains as little when the values of a predictor are
-# far from 0 for their spread (a calendar year) or very small. For the
-# extended support of betareg (3.2-6) and most distributions of flexsurv
-# (2.4.0), optim() differentiates by steps of 1e-3 in the coefficients, too
-# long for a predictor of large values, which comes to the same. No verdict
-# when the distance cannot be computed on the data of the fit.
-.is_off_maximum <- function(fit) {
+# The distance to the maximum of a fit that says it converged and stopped off
+# it; NULL for the others. optim() and nnet end a search at a step that gains
+# less than 1e-8 of the criterion, and mlogit halves its steps down to such a
+# gain. Far from the maximum, a step gains as little when the values of a
+# predictor are far from 0 for their spread (a calendar year) or very small.
+# For the extended support of betareg (3.2-6) and most distributions of
+# flexsurv (2.4.0), optim() differentiates by steps of 1e-3 in the
+# coefficients, too long for a predictor of large values, which comes to the
+# same. No verdict when the distance cannot be computed on the data of the fit.
+.off_maximum <- function(fit) {
   left <- tryCatch(
     .mute_nan_warnings(TRUE, .distance_left(fit)),
     error = function(e) 0
   )
-  isTRUE(left > .MAXIMUM_REACHED)
+  if (isTRUE(left > .MAXIMUM_REACHED)) left
 }
 
 # The distance from the estimates to the maximum, in standard errors. The
@@ -255,7 +259,7 @@
 # every one of the `problems` is a return code other than the iteration
 # limit and the sentence only raises that limit: more iterations do not
 # help a search that could not improve on its last step (code 3 of maxLik).
-# Nor do they help one that ended off the maximum (.is_off_maximum()):
+# Nor do they help one that ended off the maximum (.off_maximum()):
 # other units of the predictors do, or a smaller tolerance, which changes
 # nothing for mlogit and for a numerical gradient (flexsurvreg).
 .convergence_remedy <- function(fit, problems = NULL) {
@@ -360,7 +364,9 @@
 # directly, for the condition, which stays English in every locale
 # (dev/i18n_string_census.md section 6). One code path either way, so
 # the two vocabularies cannot say different things about the same flag.
-# glmmTMB's own message is DATA and passes through verbatim.
+# glmmTMB's own message is DATA and passes through verbatim. The distance to
+# the maximum is in whole percents: the note is built with the frame, before
+# the decimal mark of the table is known.
 .convergence_problem_text <- function(problems, translated = TRUE) {
   lookup <- function(key) {
     if (translated) spicy_str(key) else unname(.spicy_strings[[key]])
@@ -375,7 +381,14 @@
         hessian = lookup("note_nonconvergence_hessian"),
         iterations = lookup("note_nonconvergence_iterations"),
         evaluations = lookup("note_nonconvergence_evaluations"),
-        gradient = lookup("note_nonconvergence_gradient"),
+        gradient = if (is.null(p$value)) {
+          lookup("note_nonconvergence_gradient")
+        } else {
+          sprintf(
+            lookup("note_nonconvergence_distance"),
+            sprintf("%.0f", 100 * p$value)
+          )
+        },
         flag = lookup("note_nonconvergence_flag")
       )
     },
