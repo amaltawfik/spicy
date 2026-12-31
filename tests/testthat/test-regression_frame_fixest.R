@@ -2563,6 +2563,59 @@ test_that("a fixest fit has its AME with i() among its instruments", {
   }
 })
 
+test_that("a fixest fit with i() is the same table when fixest is not attached", {
+  skip_on_cran()
+  skip_if_not_installed("fixest")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  full <- fd_local()
+  full$h <- factor(rep(c("u", "v", "w"), length.out = 200))
+  fd_put(full)
+  # fixest looks for the i() written beside a factor from the global
+  # environment, at the fit and each time it builds the design again.
+  fits <- local({
+    withr::local_package("fixest")
+    list(
+      feols(y ~ x + g + i(h), d),
+      feols(y ~ x + g + i(h) | id, d),
+      feglm(b ~ x + g + i(h), d, family = binomial),
+      feols(y ~ g | x ~ z + i(h), d),
+      # Without the design, nothing checks the predictions of these two.
+      feols(y ~ x + g + i(h), d, lean = TRUE),
+      feols(y ~ g + i(h) | x ~ z, d)
+    )
+  })
+  skip_if("package:fixest" %in% search(), "fixest is attached")
+  intact <- c(a = TRUE, b = FALSE, c = FALSE, d = FALSE)
+  tables <- function() lapply(fits, fd_table, columns = c("b", "ame"))
+  alone <- tables()
+  attached <- local({
+    withr::local_package("fixest")
+    tables()
+  })
+  for (k in seq_along(fits)) {
+    label <- paste("fit", k)
+    expect_identical(alone[[k]]$rows, intact, label = label)
+    expect_length(attached[[k]]$said, 0L)
+    expect_gt(length(attached[[k]]$ame), 3L)
+    if (k < 5L) {
+      expect_length(alone[[k]]$said, 0L)
+      expect_equal(alone[[k]]$ame, attached[[k]]$ame, label = label)
+    } else {
+      expect_length(alone[[k]]$ame, 0L)
+      expect_match(
+        alone[[k]]$said,
+        "fixest finds the `i()` of its formula only when it is attached.",
+        fixed = TRUE
+      )
+    }
+  }
+  # An i() without a factor beside it is read all the same: a change is seen.
+  fit <- fixest::feols(y ~ x + i(h), d)
+  expect_false(.fixest_data_changed(fit))
+  fd_put(transform(full, h = factor(h, labels = c("u", "v", "z"))))
+  expect_true(.fixest_data_changed(fit))
+})
+
 test_that("the AME go without the fixed effects of a feols() fit", {
   skip_on_cran()
   skip_if_not_installed("fixest")

@@ -3991,6 +3991,12 @@ extract_ame_glm <- function(
   } else {
     .ame_data_predict(model)
   }
+  if (is.null(p0) && .fixest_i_lost(model)) {
+    return(structure(
+      "fixest finds the `i()` of its formula only when it is attached.",
+      hint = "Run `library(fixest)`, then build the table."
+    ))
+  }
   p1 <- .ame_data_predict(.fixest_for_ame(model), data)
   if (
     is.null(p0) ||

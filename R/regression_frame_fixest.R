@@ -1276,11 +1276,12 @@ as_regression_frame.fixest <- function(
 # fitted values? A fit made with `lean = TRUE` keeps its sum of squared
 # residuals alone, which also tells of the response, the endogenous regressor
 # of a first stage. With fixed effects, which such a fit does not keep, the
-# names of the coefficients are all that can be compared.
+# names of the coefficients are all that can be compared. A design that fixest
+# cannot build again because of its i() says nothing of the data.
 .fixest_stage_changed <- function(fit, data) {
   mu <- .fixest_predictions(fit)
   if (is.null(mu)) {
-    return(length(stats::coef(fit)) > 0L)
+    return(length(stats::coef(fit)) > 0L && !.fixest_i_lost(fit))
   }
   if (!isTRUE(fit$lean) && !isTRUE(fit$is_iv)) {
     return(!.ame_same_values(mu, fit$fitted.values))
@@ -1298,26 +1299,44 @@ as_regression_frame.fixest <- function(
   !is.null(ssr) && !isTRUE(all.equal(ssr, fit[["ssr"]], tolerance = 1e-6))
 }
 
-# The predictions of a fixest fit on the design fixest makes of its data, one
-# per row it used. This design takes the contrasts set on the factors, which
-# predict() drops from the data it is given (fixest 0.14.2). The one of a
-# second stage has the observed regressors, as predict() has. The parameters
-# of the non-linear part of feNmlm() are coefficients out of the design, and
-# those shown for sunab() are averages of its columns. A `lean = TRUE` fit
-# leaves out its fixed effects, which it does not keep. NULL when the data no
-# longer give the rows or the coefficients of the fit.
-.fixest_predictions <- function(fit) {
-  second <- .fixest_is_iv_second_stage(fit)
-  X <- tryCatch(
+# The design fixest makes of the data of a fit, NULL when it stops. It takes
+# the contrasts set on the factors, which predict() drops from the data it is
+# given (fixest 0.14.2). The one of a second stage has the observed regressors,
+# as predict() has.
+.fixest_design <- function(fit) {
+  first <- isTRUE(fit$is_iv) && !.fixest_is_iv_second_stage(fit)
+  tryCatch(
     suppressWarnings(stats::model.matrix(
       fit,
-      type = if (isTRUE(fit$is_iv) && !second) "iv.rhs1" else "rhs",
+      type = if (first) "iv.rhs1" else "rhs",
       collin.rm = FALSE
     )),
     error = function(e) NULL
   )
+}
+
+# Whether fixest cannot build this design for want of i(): beside a factor, it
+# looks for i() from the global environment (0.14.2), where it is only when
+# fixest is attached.
+.fixest_i_lost <- function(fit) {
+  called <- unlist(lapply(fit$fml_all, function(f) {
+    setdiff(all.names(f), all.vars(f))
+  }))
+  if (!"i" %in% called || exists("i", globalenv(), mode = "function")) {
+    return(FALSE)
+  }
+  is.null(.fixest_design(fit))
+}
+
+# The predictions of a fixest fit on its design, one per row it used. The
+# parameters of the non-linear part of feNmlm() are coefficients out of the
+# design, and those shown for sunab() are averages of its columns. A
+# `lean = TRUE` fit leaves out its fixed effects, which it does not keep. NULL
+# when the data no longer give the rows or the coefficients of the fit.
+.fixest_predictions <- function(fit) {
+  X <- .fixest_design(fit)
   b <- stats::coef(fit, agg = FALSE)
-  if (second) {
+  if (.fixest_is_iv_second_stage(fit)) {
     names(b) <- sub("^fit_", "", names(b))
   }
   apart <- 0
