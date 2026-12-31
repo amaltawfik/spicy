@@ -220,8 +220,16 @@ test_that("a refit on z-scored data is the same model, or is not used", {
     lme4::lmer(model(term, "y", "(1 | g)"), data = data)
   }
   # Another function of the z-scored variable, though it is evaluated: its
-  # logarithm on the rows above the mean, a square root, other cut points.
-  for (term in c("log(x)", "sqrt(x)", "log(x + 10)", "cut(x, 3)")) {
+  # logarithm on the rows above the mean, an inverse, other cut points.
+  terms <- c(
+    "log(x)",
+    "sqrt(x)",
+    "log1p(x)",
+    "log(x + 10)",
+    "I(1/x)",
+    "cut(x, 3)"
+  )
+  for (term in terms) {
     ols <- lm(model(term, "y"), d)
     logit <- glm(model(term, "b"), binomial, d)
     expect_warning(
@@ -243,6 +251,15 @@ test_that("a refit on z-scored data is the same model, or is not used", {
       standardize_glm(logit, method = "posthoc")$estimate
     )
     expect_null(.compute_beta_rows_for_mixed(mixed(term, d)))
+  }
+  # The other methods evaluate no function: they rescale the coefficients by
+  # the SD of the columns of the design, on every row.
+  ols <- lm(y ~ x + log(x), d)
+  by_sd <- unname(coef(ols) * apply(model.matrix(ols), 2L, sd) / sd(d$y))
+  for (method in c("posthoc", "basic", "smart")) {
+    expect_no_warning(got <- standardize_lm(ols, method = method))
+    twice <- if (method == "smart") 2 else 1
+    expect_equal(got$estimate[-1L], twice * by_sd[-1L])
   }
   # The square of the z-scored variable spans, with it and the constant, what
   # the square of the variable does: the betas of a refit by hand.
