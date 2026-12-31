@@ -1697,6 +1697,58 @@ test_that("the null of a glmmTMB fit has no random effect in any part", {
   )
 })
 
+test_that("a part of a glmmTMB fit can have random effects alone", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  lr <- function(fit, null) 2 * (as.numeric(stats::logLik(fit)) - null)
+  # Without them, a zero of `ziformula = ~ 0 + (1 | site)` is structural with
+  # probability 1/2.
+  d <- glmmTMB::Salamanders
+  fit <- glmmTMB::glmmTMB(
+    count ~ mined,
+    d,
+    family = stats::poisson(),
+    ziformula = ~ 0 + (1 | site)
+  )
+  X <- stats::model.matrix(~mined, d)
+  loglik <- function(b) {
+    p <- stats::dpois(d$count, exp(drop(X %*% b)))
+    sum(log((p + (d$count == 0)) / 2))
+  }
+  null <- stats::optim(
+    c(0, 0),
+    loglik,
+    method = "BFGS",
+    control = list(fnscale = -1, reltol = 1e-14)
+  )
+  lrt <- as_regression_frame(fit)$info$random_effects$null_lrt
+  expect_gt(lr(fit, null$value), 1)
+  expect_equal(lrt$chi2, lr(fit, null$value), tolerance = 1e-5)
+  expect_identical(lrt$df, 1L)
+  tab <- table_regression(fit)
+  expect_identical(
+    attr(tab, "title"),
+    "Zero-inflated Poisson mixed-effects regression: count"
+  )
+  expect_match(
+    attr(tab, "note"),
+    "LR test vs zero-inflated Poisson regression, ",
+    fixed = TRUE
+  )
+  # And the residual SD of `dispformula = ~ 0 + (1 | g)` is 1.
+  d <- withr::with_seed(2, {
+    d <- data.frame(g = gl(20, 10), x = stats::rnorm(200))
+    d$y <- d$x + stats::rnorm(200, sd = exp(stats::rnorm(20, sd = 0.6))[d$g])
+    d
+  })
+  fit <- glmmTMB::glmmTMB(y ~ x, d, dispformula = ~ 0 + (1 | g))
+  ols <- stats::fitted(stats::lm(y ~ x, d))
+  null <- sum(stats::dnorm(d$y, ols, log = TRUE))
+  lrt <- as_regression_frame(fit)$info$random_effects$null_lrt
+  expect_gt(lr(fit, null), 1)
+  expect_equal(lrt$chi2, lr(fit, null), tolerance = 1e-6)
+})
+
 test_that("a glmmTMB fit without random effects takes the fixed-effects title", {
   skip_if_not_installed("glmmTMB")
   d <- glmmTMB::Salamanders

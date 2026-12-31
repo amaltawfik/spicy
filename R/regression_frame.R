@@ -1345,6 +1345,26 @@ validate_regression_frame <- function(frame) {
 }
 
 
+# The arguments `args` of a glmmTMB fit whose zero-inflation or dispersion has
+# the formula `f`: that of `fit` without the random effects of the `part`.
+# With nothing else in it, `~ 0 + (1 | g)`, glmmTMB would leave the whole part
+# out, whose predictor is then 0: an intercept held at 0 gives it.
+.glmmTMB_null_part <- function(args, fit, part, f) {
+  if (
+    length(fit$modelInfo$reTrms[[part]]$cnms) > 0L &&
+      !any(.glmmTMB_smooths(fit, part)) &&
+      length(glmmTMB::fixef(fit)[[part]]) == 0L
+  ) {
+    f[[length(f)]] <- call("+", f[[length(f)]], 1)
+    par <- paste0("beta", part)
+    args$map <- c(args$map, stats::setNames(list(factor(NA)), par))
+    args$start <- c(args$start, stats::setNames(list(0), par))
+  }
+  args[[paste0(part, "formula")]] <- f
+  args
+}
+
+
 # TRUE when a random-effect covariance block, relative to the residual
 # variance, has collapsed onto the edge of the parameter space. The
 # criterion is the definition of lme4::isSingular(): the variance of a
@@ -1897,24 +1917,17 @@ validate_regression_frame <- function(frame) {
     family = fit$modelInfo$family,
     REML = is_reml
   )
-  zif <- tryCatch(fit$modelInfo$allForm$ziformula, error = function(e) NULL)
-  dif <- tryCatch(fit$modelInfo$allForm$dispformula, error = function(e) NULL)
   if (!is.null(w)) {
     args$weights <- w
   }
+  args <- c(args, .glmmTMB_null_held(fit, gone = .GLMMTMB_RE_PARS))
   # The zi and dispersion formulas evaluate on the frame too.
-  on_frame <- function(f) {
+  for (part in c("zi", "disp")) {
+    f <- fit$modelInfo$allForm[[paste0(part, "formula")]]
     f <- suppressWarnings(.re_nobars(f))
     f[[length(f)]] <- .rhs_on_frame(f[[length(f)]], data)
-    f
+    args <- .glmmTMB_null_part(args, fit, part, f)
   }
-  if (!is.null(zif)) {
-    args$ziformula <- on_frame(zif)
-  }
-  if (!is.null(dif)) {
-    args$dispformula <- on_frame(dif)
-  }
-  args <- c(args, .glmmTMB_null_held(fit, gone = .GLMMTMB_RE_PARS))
   # A start that fails leaves the message "Timing stopped at:".
   refit <- function(args) {
     tryCatch(
@@ -1931,6 +1944,7 @@ validate_regression_frame <- function(frame) {
     # column.
     fitted <- fit$obj$env$parList(fit$fit$par)
     fitted <- fitted[names(fitted) %in% c("beta", "betazi", "betadisp")]
+    fitted <- fitted[lengths(fitted) > 0L]
     args$start[names(fitted)] <- fitted
     fit_null <- refit(args)
   }
@@ -1955,7 +1969,7 @@ validate_regression_frame <- function(frame) {
   # regression". Named after the count family alone, a hurdle and a
   # zero-inflated fit read as tested against a plain count regression they
   # were never compared to.
-  has_zi <- length(glmmTMB::fixef(fit)$zi) > 0L
+  has_zi <- .glmmTMB_has_zi(fit)
   null_model <- if (has_zi) {
     is_hurdle <- .glmmTMB_is_hurdle(fam, has_zi)
     head_fam <- fam

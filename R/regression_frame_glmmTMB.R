@@ -451,9 +451,9 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
   # plogis(X zi-coefs) == predict(type = "zprob")); the dispersion model is on
   # the log scale and is never exponentiated (parameters precedent).
   ff_all <- glmmTMB::fixef(fit)
-  has_zi <- length(ff_all$zi) > 0L
+  has_zi <- .glmmTMB_has_zi(fit)
   component_blocks <- list()
-  if (has_zi) {
+  if (length(ff_all$zi) > 0L) {
     # A hurdle model's zi part is the zero hurdle: in glmmTMB it models
     # Pr(y = 0), every zero, not a structural excess of zeros -- the
     # opposite event of pscl's zero hurdle, hence a block of its own.
@@ -800,6 +800,13 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
     paste0(.glmmTMB_family_label(fam), design)
   }
   if (has_zi) paste0("Zero-inflated ", lowercase_first(base)) else base
+}
+
+# TRUE for a fit with a zero-inflation part, whose formula can hold random
+# effects alone, `~ 0 + (1 | g)`.
+.glmmTMB_has_zi <- function(fit) {
+  length(glmmTMB::fixef(fit)$zi) > 0L ||
+    length(fit$modelInfo$reTrms$zi$cnms) > 0L
 }
 
 # TRUE when the fit has a random-effect term in any of its formulas

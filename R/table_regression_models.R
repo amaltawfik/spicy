@@ -822,9 +822,7 @@
     fit
   ) {
     fam <- stats::family(fit)$family
-    # A zi part counts whether its formula holds fixed or random terms.
-    length(glmmTMB::fixef(fit)$zi) == 0L &&
-      length(fit$modelInfo$reTrms$zi$cnms) == 0L &&
+    !.glmmTMB_has_zi(fit) &&
       !startsWith(fam, "truncated_") &&
       !fam %in% c("ordbeta", "cumulative") &&
       !.glmmTMB_is_ordinal(fit) &&
