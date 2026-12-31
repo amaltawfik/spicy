@@ -4906,12 +4906,11 @@ extract_ame_glm <- function(
     }
     # The data of a panel model, read where its formula was written and
     # reduced to the rows the fit used (.plm_used_data()), or read off its
-    # model frame when they are not found (.plm_frame_data()): insight looks
-    # for them in the workspace alone, then misreads that frame.
+    # model frame (.plm_frame_data()): insight looks for them in the
+    # workspace alone, then misreads that frame.
     if (inherits(fit, "plm")) {
       d_plm <- if (utils::packageVersion("marginaleffects") >= "1.0.0") {
-        read <- if (is.null(.plm_data(fit))) .plm_frame_data else .plm_used_data
-        read(fit)
+        .plm_used_data(fit) %||% .plm_frame_data(fit)
       }
       if (is.data.frame(d_plm)) {
         fit_ame <- marginaleffects::set_modeldata(fit_ame, d_plm)
@@ -5016,13 +5015,15 @@ extract_ame_glm <- function(
         why <- rescue$why
       }
       # The AME is weighted by the weights of the fit, one per row of
-      # these data, or not computed (.ame_wts_unaligned()).
+      # these data, or not computed (.ame_wts_unaligned()). Data that were
+      # found and refused come before what the model frame lacks: it is read
+      # in their place.
       why <- .ame_dot_refused(fit) %||%
         .ame_formula_extracts(fit) %||%
         why %||%
+        .ame_data_refused(fit) %||%
         .ame_frame_lacks(fit_ame, md) %||%
-        .ame_wts_unaligned(fit, if (is.data.frame(md)) nrow(md)) %||%
-        .ame_data_refused(fit)
+        .ame_wts_unaligned(fit, if (is.data.frame(md)) nrow(md))
       if (!is.null(why)) {
         .warn_ame_data_check(fit, why)
         return(NULL)
