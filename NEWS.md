@@ -2078,9 +2078,9 @@ output may still change.
 * The differences in RMST and in risk of a `coxph()` or `survreg()` model
   move one column of a matrix at a time. A single row moved them all.
 
-* An `ols()`, `lrm()`, `Glm()`, or `cph()` model names the columns of a
-  matrix as `lm()` does: `xs` for `scale(x)`, `Ma` and `Mb` for the
-  columns of `M`. They read `xs[1]`, `a`, and `b`, and the AME of `xs`
+* An `ols()`, `lrm()`, `Glm()`, or `cph()` model shows a matrix as `lm()`
+  does: the row of `d$xs <- scale(d$x)` is `xs`, and the columns of `M`
+  are under `M`. The rows were `xs[1]`, `a`, and `b`, and the AME of `xs`
   stood on a row of its own.
 
 * An `ols()`, `lrm()`, or `cph()` model on collinear predictors, or on a
