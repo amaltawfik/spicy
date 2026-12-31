@@ -6340,7 +6340,7 @@ table_regression <- function(
       paste0(
         args_txt,
         if (n == 1L) " has" else " have",
-        " no effect: no model in the table has random effects."
+        " no effect: no model in the table has random-effects rows."
       ),
       "i" = paste0(
         "The `re_*` arguments act on the random-effects rows of mixed ",

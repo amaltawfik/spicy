@@ -350,6 +350,13 @@ test_that("a block with a matrix held as given has no row", {
   tab <- .rs_table(counts)
   expect_false("vc" %in% broom::tidy(tab)$estimate_type)
   expect_match(.rs_note(tab), given, fixed = TRUE)
+  # It has random effects, and no row of them.
+  expect_warning(
+    .rs_table(counts, re_scale = "variance"),
+    "no model in the table has random-effects rows.",
+    fixed = TRUE,
+    class = "spicy_ignored_arg"
+  )
   many <- table_regression_outcomes(
     outcomes = list(A = counts, B = fit),
     exposure = x

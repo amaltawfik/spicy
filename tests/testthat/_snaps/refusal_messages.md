@@ -5752,7 +5752,7 @@
             rivreg, rlm, rq, svyglm, tobit
       ----
       warning: spicy_ignored_arg, spicy_warning
-        `re_ci = "profile"` has no effect: no model in the table has random effects.
+        `re_ci = "profile"` has no effect: no model in the table has random-effects rows.
         i The `re_*` arguments act on the random-effects rows of mixed models. Drop it for this table.
       Received by 47:
         re_ci = "profile": bam, betareg, brglm_mean, clm, coxph, cph, feols,
@@ -5763,7 +5763,7 @@
             svycoxph, svyglm, svyolr, tobit, vglm, zeroinfl
       ----
       warning: spicy_ignored_arg, spicy_warning
-        `re_test = "lrt"` has no effect: no model in the table has random effects.
+        `re_test = "lrt"` has no effect: no model in the table has random-effects rows.
         i The `re_*` arguments act on the random-effects rows of mixed models. Drop it for this table.
       Received by 47:
         re_test = "lrt": bam, betareg, brglm_mean, clm, coxph, cph, feols, flac,
@@ -5774,7 +5774,7 @@
             svyglm, svyolr, tobit, vglm, zeroinfl
       ----
       warning: spicy_ignored_arg, spicy_warning
-        `re_test = "rlrt"` has no effect: no model in the table has random effects.
+        `re_test = "rlrt"` has no effect: no model in the table has random-effects rows.
         i The `re_*` arguments act on the random-effects rows of mixed models. Drop it for this table.
       Received by 47:
         re_test = "rlrt": bam, betareg, brglm_mean, clm, coxph, cph, feols, flac,
@@ -6016,19 +6016,19 @@
         exponentiate = TRUE: brmsfit, stanreg
       ----
       warning: spicy_ignored_arg, spicy_warning
-        `re_ci = "profile"` has no effect: no model in the table has random effects.
+        `re_ci = "profile"` has no effect: no model in the table has random-effects rows.
         i The `re_*` arguments act on the random-effects rows of mixed models. Drop it for this table.
       Received by 2:
         re_ci = "profile": brmsfit, stanreg
       ----
       warning: spicy_ignored_arg, spicy_warning
-        `re_test = "lrt"` has no effect: no model in the table has random effects.
+        `re_test = "lrt"` has no effect: no model in the table has random-effects rows.
         i The `re_*` arguments act on the random-effects rows of mixed models. Drop it for this table.
       Received by 2:
         re_test = "lrt": brmsfit, stanreg
       ----
       warning: spicy_ignored_arg, spicy_warning
-        `re_test = "rlrt"` has no effect: no model in the table has random effects.
+        `re_test = "rlrt"` has no effect: no model in the table has random-effects rows.
         i The `re_*` arguments act on the random-effects rows of mixed models. Drop it for this table.
       Received by 2:
         re_test = "rlrt": brmsfit, stanreg

@@ -271,7 +271,7 @@ test_that("a re_* argument on a table without random effects warns once", {
     conditionMessage(w),
     paste0(
       "`re_scale = \"variance\"` has no effect: no model in the table has ",
-      "random effects."
+      "random-effects rows."
     ),
     fixed = TRUE
   )
