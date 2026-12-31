@@ -113,7 +113,9 @@
 # The random terms of a lme4 fit, or those of a `part` of a glmmTMB fit.
 # `n_terms`: those of the whole model.
 .re_term_tests_lrt <- function(fit, part = NULL, n_terms = NULL) {
-  f <- if (is.null(part)) {
+  # With `component = "cond"`, the formula would hold the `offset =` argument
+  # of glmmTMB(), which the call of the refit keeps.
+  f <- if (is.null(part) || part == "cond") {
     stats::formula(fit)
   } else {
     stats::formula(fit, component = part)
@@ -351,6 +353,10 @@
       cl <- if (length(f) == 3L) {
         own <- stats::getCall(fit)
         own$formula <- f
+        if (!is.null(part)) {
+          # glmmTMB reads `ziformula = ~ .` in the formula of the call.
+          own$ziformula <- stats::formula(fit, component = "zi")
+        }
         own
       } else {
         # The zero-inflation or the dispersion of a glmmTMB fit.

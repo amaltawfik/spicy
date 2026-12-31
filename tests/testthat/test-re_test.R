@@ -222,13 +222,8 @@ test_that("lrt: the only conditional term, beside one of the zero part", {
   # The term alone is dropped, and the random effects of the zero part stay:
   # the test of the note, of both, is another one.
   d <- glmmTMB::Salamanders
-  tmb <- function(f) {
-    glmmTMB::glmmTMB(
-      f,
-      ziformula = ~ mined + (1 | site),
-      family = stats::poisson,
-      data = d
-    )
+  tmb <- function(f, zi = ~ mined + (1 | site)) {
+    glmmTMB::glmmTMB(f, ziformula = zi, family = stats::poisson, data = d)
   }
   fit <- tmb(count ~ mined + (1 | site))
   res <- .compute_re_term_tests(fit, "lrt", components = FALSE)
@@ -238,6 +233,33 @@ test_that("lrt: the only conditional term, beside one of the zero part", {
   both <- .compute_null_model_lrt(fit)
   expect_identical(both$df, 2L)
   expect_gt(both$chi2, want + 1)
+  # `~ .` stands for the formula of the model, not for that of the reduced one.
+  dot <- tmb(count ~ mined + (1 | site), ~.)
+  expect_equal(
+    .compute_re_term_tests(dot, "lrt", components = FALSE),
+    res,
+    tolerance = 1e-6
+  )
+})
+
+test_that("lrt: an `offset =` argument counts once in the reduced model", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  d <- glmmTMB::Salamanders
+  argument <- glmmTMB::glmmTMB(
+    count ~ mined + (1 | site) + (1 | spp),
+    d,
+    stats::poisson,
+    offset = cover
+  )
+  term <- glmmTMB::glmmTMB(
+    count ~ mined + offset(cover) + (1 | site) + (1 | spp),
+    d,
+    stats::poisson
+  )
+  want <- .compute_re_term_tests(term, "lrt")
+  expect_gt(min(want$statistic), 5)
+  expect_equal(.compute_re_term_tests(argument, "lrt"), want, tolerance = 1e-6)
 })
 
 test_that("lrt: each term of a double bar is dropped alone", {
