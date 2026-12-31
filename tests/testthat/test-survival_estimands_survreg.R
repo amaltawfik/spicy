@@ -117,6 +117,7 @@ test_that("the survreg table renders TR next to the estimand columns", {
 
 
 test_that("the robust variance of a survreg fit leaves its estimands as they are", {
+  skip_on_cran()
   skip_if_not_installed("survival")
   d <- .aft_lung()
   rows <- lapply(c(FALSE, TRUE), function(robust) {
@@ -126,7 +127,7 @@ test_that("the robust variance of a survreg fit leaves its estimands as they are
       robust = .(robust)
     )))
     set.seed(31)
-    cf <- suppressWarnings(as_regression_frame(
+    cf <- expect_no_warning(as_regression_frame(
       fit,
       show_columns = c("b", "rmst", "risk_diff"),
       tau = 500,

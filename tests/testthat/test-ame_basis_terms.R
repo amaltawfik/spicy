@@ -115,7 +115,7 @@ test_that("two variables that share a term have a row each", {
     survival::Surv(time, status) ~ I(log(age) - log(wt.loss + 30)),
     survival::lung
   )
-  cf <- suppressWarnings(as_regression_frame(
+  cf <- expect_no_warning(as_regression_frame(
     fit,
     show_columns = c("b", "rmst"),
     tau = 365,
