@@ -993,7 +993,13 @@ detect_factor_term_meta <- function(fit) {
   if (length(tl) == 0L) {
     return(list())
   }
-  mf <- tryCatch(.fit_model_frame(fit), error = function(e) NULL)
+  mf <- if (inherits(fit, "fixest")) {
+    # Without a model frame: the terms are read on the data of the fit.
+    d <- .fixest_model_data(fit, "original")
+    if (!is.null(d)) sapply(tl, .term_values, d, fit, simplify = FALSE)
+  } else {
+    tryCatch(.fit_model_frame(fit), error = function(e) NULL)
+  }
   if (is.null(mf)) {
     return(list())
   }

@@ -2008,6 +2008,42 @@ test_that("a factor entered with i() is shown as lm shows a factor", {
   expect_true("Month::6:Wind" %in% as.data.frame(broom::tidy(t4))$term)
 })
 
+test_that("a term of several columns has the header lm gives it", {
+  skip_on_cran()
+  skip_if_not_installed("fixest")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  d <- mtcars
+  d$M <- cbind(a = d$hp, b = d$qsec)
+  shown <- function(...) {
+    table_regression(..., show_columns = c("b", "ame"), show_fit_stats = FALSE)
+  }
+  formulas <- list(
+    "poly(hp, 2):" = mpg ~ poly(hp, 2) + wt,
+    "splines::ns(hp, 3):" = mpg ~ splines::ns(hp, 3) + wt,
+    "M:" = mpg ~ M + wt
+  )
+  for (header in names(formulas)) {
+    ols <- lm(formulas[[header]], d)
+    fe <- fixest::feols(formulas[[header]], d)
+    rows <- shown(ols)$Variable
+    expect_true(header %in% rows)
+    expect_identical(shown(fe)$Variable, rows)
+    # Side by side, a row holds the coefficient, or the AME, of the two.
+    out <- shown(list(ols, fe))
+    expect_identical(out$Variable, rows)
+    expect_identical(out[["Model 1: B"]], out[["Model 2: B"]])
+    expect_identical(out[["Model 1: AME"]], out[["Model 2: AME"]])
+  }
+  # With fixed effects.
+  within <- fixest::feols(mpg ~ poly(hp, 2) | cyl, d)
+  out <- shown(within)
+  expect_identical(out$Variable[1:3], c("poly(hp, 2):", "  1", "  2"))
+  expect_match(out$AME[[1L]], "[0-9]")
+  expect_identical(inline(out, "poly(hp, 2)", "2"), trimws(out$B[[3L]]))
+  out <- shown(within, labels = c(hp = "Horsepower"))
+  expect_identical(out$Variable[1:3], c("Horsepower:", "  1", "  2"))
+})
+
 test_that("an IV fit has no log-likelihood and no information criterion", {
   skip_on_cran()
   skip_if_not_installed("fixest")
