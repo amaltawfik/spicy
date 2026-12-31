@@ -4891,6 +4891,16 @@ extract_ame_glm <- function(
   mf <- .ame_row_columns(mf, step_fit, step_data, ame_table$term)
   ame_table <- .ame_label_contrasts(ame_table, step_fit, mf, step_data)
 
+  # marginaleffects orders the categories by the outcome in the data of the
+  # call, and by the alphabet when it does not find them: a svyolr, which keeps
+  # no model frame, read back from a file.
+  if (inherits(fit, "svyolr")) {
+    slope <- paste(ame_table$term, ame_table$contrast)
+    ame_table <- ame_table[
+      order(match(slope, slope), match(ame_table$group, fit$lev)),
+    ]
+  }
+
   # Per-category models (ordinal polr/clm, multinomial multinom) report one AME
   # row per (predictor, outcome category) via a `group` column; single-outcome
   # models have no such column.

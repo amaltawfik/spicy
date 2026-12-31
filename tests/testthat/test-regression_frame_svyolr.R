@@ -480,6 +480,27 @@ test_that("the AME of a svyolr keeps its offset", {
   }
 })
 
+test_that("the AME columns keep the order of the outcome without its data", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  d <- .olr_data()
+  levels(d$grade) <- c("low", "mid", "high")
+  # marginaleffects looks for the data where the formula was written. They are
+  # not there for a fit made in a function, or read back from a file.
+  in_function <- function(f, data) {
+    own_design <- .olr_design(data)
+    survey::svyolr(f, own_design)
+  }
+  ame <- function(fit) {
+    rows <- as_regression_frame(fit, show_columns = c("b", "ame"))$coefs
+    rows[rows$estimate_type == "ame", c("term", "outcome_level", "estimate")]
+  }
+  design <- .olr_design(d)
+  at_hand <- ame(survey::svyolr(grade ~ ell + stype, design))
+  expect_identical(unique(at_hand$outcome_level), levels(d$grade))
+  expect_equal(ame(in_function(grade ~ ell + stype, d)), at_hand)
+})
+
 test_that("the capabilities say what the class can and cannot do", {
   fr <- as_regression_frame(.olr_fit())
   sup <- fr$info$supports
