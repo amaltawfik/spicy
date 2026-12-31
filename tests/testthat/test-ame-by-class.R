@@ -25,10 +25,17 @@ ame_rows <- function(fr) {
 # must be compared against an oracle built under the same distribution.
 # `wts`: marginaleffects averages with equal weights unless told
 # otherwise, so a design fit's oracle carries the sampling weights.
-oracle_slopes <- function(fit, df = Inf, wts = FALSE) {
+# `vcov`: the variance of the table where it is not that of vcov().
+oracle_slopes <- function(fit, df = Inf, wts = FALSE, vcov = TRUE) {
   at_optimum(fit)
   as.data.frame(suppressWarnings(suppressMessages(
-    marginaleffects::avg_slopes(fit, conf_level = 0.95, df = df, wts = wts)
+    marginaleffects::avg_slopes(
+      fit,
+      conf_level = 0.95,
+      vcov = vcov,
+      df = df,
+      wts = wts
+    )
   )))
 }
 # Coef-style term id for each avg_slopes() row: bare variable name for
@@ -188,7 +195,7 @@ xval_percat <- function(fr, fit, cats) {
   expect_true(all(!is.na(a$outcome_level))) # AME = per category
   expect_setequal(unique(a$outcome_level), cats)
 
-  orc <- oracle_slopes(fit)
+  orc <- oracle_slopes(fit, vcov = .fit_vcov(fit))
   expect_true("group" %in% names(orc))
   # one AME row per avg_slopes row (every category x predictor accounted for),
   # all populated.
@@ -221,11 +228,17 @@ test_that("polr per-category AME matches avg_slopes by (term, category)", {
   skip_if_not_installed("marginaleffects")
   d <- make_d()
   fit <- MASS::polr(yc ~ x1 + f, data = d, Hess = TRUE)
-  xval_percat(
-    as_regression_frame(fit, show_columns = c("b", "ame")),
-    fit,
-    c("lo", "mid", "hi")
+  fr <- as_regression_frame(fit, show_columns = c("b", "ame"))
+  xval_percat(fr, fit, c("lo", "mid", "hi"))
+  # MASS has its variance from the Hessian of the optimizer, a numerical
+  # derivative.
+  a <- ame_rows(fr)
+  orc <- oracle_slopes(fit)
+  at <- match(
+    paste(a$term, a$outcome_level),
+    paste(oracle_term_id(orc), orc$group)
   )
+  expect_equal(a$std_error, orc$std.error[at], tolerance = 1e-3)
 })
 
 test_that("clm per-category AME matches avg_slopes by (term, category)", {
@@ -520,7 +533,7 @@ test_that("the abbreviation says a category only when every AME is on one", {
   d <- make_d()
   note <- function(models) {
     tab <- table_regression(models, show_columns = c("b", "ame"))
-    gsub("\\s+", " ", paste(attr(tab, "note"), collapse = " "))
+    paste(attr(tab, "note"), collapse = " ")
   }
   polr <- MASS::polr(yc ~ x1 + f, data = d, Hess = TRUE)
   multinom <- nnet::multinom(yc ~ x1, data = d, trace = FALSE)
@@ -529,12 +542,17 @@ test_that("the abbreviation says a category only when every AME is on one", {
   expect_match(note(list(polr, multinom)), category, fixed = TRUE)
   for (models in list(list(polr, linear), list(linear, multinom))) {
     text <- note(models)
-    expect_match(text, "AME = average marginal effect;", fixed = TRUE)
+    expect_match(text, nb("AME = average marginal effect;"), fixed = TRUE)
     expect_no_match(text, category, fixed = TRUE)
   }
   # A model without an AME has no say.
   empty <- stats::lm(y ~ 1, data = d)
-  expect_match(note(list(polr, empty)), category, fixed = TRUE)
+  expect_warning(
+    text <- note(list(polr, empty)),
+    "no predictor of its outcome",
+    class = "spicy_fallback"
+  )
+  expect_match(text, category, fixed = TRUE)
 })
 
 
@@ -630,12 +648,14 @@ test_that("a model whose only variable is an offset has no AME row", {
     ))
     expect_gt(nrow(orc), 0L)
     expect_true(all(orc$term %in% c("exposure", "o")), info = nm)
-    expect_no_warning(
+    expect_warning(
       x <- table_regression(
         fits[[nm]],
         show_columns = c("b", "ame"),
         output = "long"
-      )
+      ),
+      "no predictor of its outcome",
+      class = "spicy_fallback"
     )
     expect_false(
       any(x$estimate_type == "ame" & !is.na(x$estimate)),
