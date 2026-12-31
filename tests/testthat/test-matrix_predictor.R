@@ -411,6 +411,34 @@ test_that("the AME of a column stands on the row of its coefficient", {
   expect_false(any(rows$estimate_type == "ame"))
 })
 
+test_that("the columns of a matrix have no reference level", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  skip_if_not_installed("MASS")
+  d <- mp_two(.class_fixture_data())$matrix
+  d$v <- d$x[, "a"]
+  fits <- list(
+    lm(y ~ x + g, d),
+    lm(y ~ cbind(v, inst) + g, d),
+    glm(yb ~ x + g, binomial, d),
+    MASS::rlm(y ~ cbind(v, inst) + g, d)
+  )
+  for (fit in fits) {
+    rows <- as.data.frame(table_regression(
+      fit,
+      show_columns = c("b", "ame"),
+      output = "long"
+    ))
+    marked <- rows[rows$is_reference %in% TRUE, ]
+    expect_identical(marked$term, c("ga", "ga"))
+    expect_setequal(marked$estimate_type, c("B", "ame"))
+    # The two columns, and the five other levels of `g`.
+    ame <- rows$estimate[rows$estimate_type == "ame" & rows$term != "ga"]
+    expect_length(ame, 7L)
+    expect_true(all(is.finite(ame)))
+  }
+})
+
 test_that("a fit whose data are gone has the AME of its model frame", {
   skip_on_cran()
   skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")

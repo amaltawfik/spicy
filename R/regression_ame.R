@@ -5930,7 +5930,8 @@ extract_ame_glm <- function(
     length,
     lapply(blocks, function(v) {
       x <- data[[gsub("`", "", v)]] %||% .term_values(v, data, fit)
-      if (is.numeric(x)) {
+      # A number read as classes. A matrix has columns, no levels.
+      if (is.numeric(x) && is.null(dim(x))) {
         x <- factor(x)
       }
       if (.spicy_is_categorical(x)) {
