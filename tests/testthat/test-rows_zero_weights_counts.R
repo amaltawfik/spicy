@@ -75,8 +75,9 @@
   c(out, list(warn_class = spicy_cls))
 }
 
-# Every number of two frames and of their long tables, and the same
-# warnings of spicy on both sides.
+# Every number of two frames and of their long tables, the same note (its
+# count of the rows removed for a missing value too) and the same warnings of
+# spicy on both sides.
 .zw_expect_same <- function(fZ, fD, tol, args = list()) {
   tz <- .zw_tables(fZ, args)
   td <- .zw_tables(fD, args)
@@ -106,6 +107,7 @@
   for (col in num) {
     expect_equal(la[[col]], lb[[col]], tolerance = tol, info = col)
   }
+  expect_identical(attr(la, "note"), attr(lb, "note"))
   expect_identical(sort(tz$warn_class), sort(td$warn_class))
   invisible(list(a = a, b = b))
 }

@@ -1474,19 +1474,16 @@ build_missing_rows_footer_block_from_frames <- function(frames) {
 # The rows a fit removed for a missing value, read from its own record:
 # `na.action()`, else the attribute of its model frame (betareg, pscl,
 # flexsurv, glmmTMB), rms's "delete" list read for its rows. 0 when the
-# fit records none, NA when the record mixes in other removals (the
-# observations fixest drops with a fixed effect). Never the rows of the
-# data minus nobs(): weights of zero, the events of a Cox model and the
-# weighted size of a survey fit would count as missing.
+# fit records none, NA when the record mixes in other removals
+# (.fixest_rows_missing()). Never the rows of the data minus nobs():
+# weights of zero, the events of a Cox model and the weighted size of a
+# survey fit would count as missing.
 .n_rows_missing <- function(fit) {
   if (is.null(fit)) {
     return(0)
   }
   if (inherits(fit, "fixest")) {
-    if (!is.null(fit[["fixef_removed"]])) {
-      return(NA_real_)
-    }
-    return(length(fit[["obs_selection"]][["obsRemoved"]]))
+    return(.fixest_rows_missing(fit))
   }
   na <- tryCatch(stats::na.action(fit), error = function(e) NULL)
   if (is.null(na)) {

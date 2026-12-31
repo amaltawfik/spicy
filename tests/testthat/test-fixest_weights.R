@@ -397,3 +397,58 @@ test_that("the default R-squared row of a fixest GLM follows its family", {
     class = "spicy_invalid_input"
   )
 })
+
+test_that("a row of weight 0 that fixest leaves out is not a row with a missing value", {
+  skip_on_cran()
+  skip_if_not_installed("fixest")
+  d <- mtcars
+  d$hp[1:3] <- NA
+  d$qsec[10:14] <- NA
+  d$carb[8] <- NA
+  # Rows 3 to 6 weigh 0: one of them has no `hp`, none another gap.
+  d$w <- rep(c(1, 2), 16)
+  d$w[3:6] <- 0
+  d$id <- rep(1:8, each = 4)
+  d$t <- rep(1:4, 8)
+  d$lagged <- ifelse(d$t == 1, NA, c(NA, d$hp[-32]))
+  fit <- function(...) fixest::feols(..., weights = ~w, notes = FALSE)
+  expect_match(
+    attr(table_regression(fit(mpg ~ hp + wt, d)), "note"),
+    "Rows with missing values removed: 3.",
+    fixed = TRUE
+  )
+  # lm() keeps the rows of weight 0 in its frame, and removes those where a
+  # variable is missing.
+  as_lm <- function(...) length(stats::na.action(stats::lm(..., weights = w)))
+  both <- function(fit, lm) expect_identical(.n_rows_missing(fit), lm)
+  both(fit(mpg ~ hp + wt, d), as_lm(mpg ~ hp + wt, d))
+  both(fit(mpg ~ wt, d), as_lm(mpg ~ wt, d))
+  both(fit(mpg ~ hp + wt | cyl, d), as_lm(mpg ~ hp + wt + cyl, d))
+  both(fit(mpg ~ wt | cyl[hp], d), as_lm(mpg ~ wt + cyl:hp, d))
+  both(fit(mpg ~ wt | qsec ~ hp, d), as_lm(mpg ~ wt + qsec + hp, d))
+  both(fit(mpg ~ hp, d, subset = ~ wt > 2.7), as_lm(mpg ~ hp, d[d$wt > 2.7, ]))
+  both(fit(mpg ~ l(hp), d, panel.id = ~ id + t), as_lm(mpg ~ lagged, d))
+  both(fixest::feols(mpg ~ hp, d, weights = d$w, notes = FALSE), 3L)
+  both(fixest::fepois(carb ~ hp, d, weights = ~w, notes = FALSE), 4L)
+  # The second fit of several leaves out the rows without its own response.
+  both(fit(c(mpg, qsec) ~ hp, d)[[2L]], as_lm(qsec ~ hp, d))
+  # The record of a sample of `split` holds the rows of the other samples too.
+  expect_true(is.na(.n_rows_missing(fit(mpg ~ hp, d, split = ~am)[[1L]])))
+  # Nothing tells the weights apart once the data have changed or are gone.
+  weighted <- fixest::feols(mpg ~ hp, d, weights = ~w, notes = FALSE)
+  both(weighted, 3L)
+  full <- d
+  d$w <- rev(d$w)
+  expect_true(is.na(.n_rows_missing(weighted)))
+  rm(d)
+  expect_true(is.na(.n_rows_missing(weighted)))
+  # The data of a `lean = TRUE` fit are looked for in the workspace.
+  assign("d", full, envir = globalenv())
+  withr::defer(rm(list = "d", envir = globalenv()))
+  lean <- fixest::feols(mpg ~ hp, d, weights = ~w, notes = FALSE, lean = TRUE)
+  expect_match(
+    attr(table_regression(lean), "note"),
+    "Rows with missing values removed: 3.",
+    fixed = TRUE
+  )
+})

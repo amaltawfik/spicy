@@ -1374,18 +1374,74 @@ as_regression_frame.fixest <- function(
 }
 
 # The weights of a fixest fit, one per row it used. A `lean = TRUE` fit does
-# not keep them: they are read off its call again, a formula or a vector.
-# NULL without weights.
+# not keep them. NULL without weights.
 .fixest_weights <- function(fit, data = .fixest_call_data(fit)) {
   w <- fit$weights
   if (is.null(w) && isTRUE(fit$lean)) {
-    w <- eval(fit$call$weights, .fit_env(fit))
-    if (inherits(w, "formula")) {
-      w <- eval(w[[2L]], data, .fit_env(fit))
-    }
-    w <- Reduce(`[`, fit$obs_selection, w)
+    w <- Reduce(`[`, fit$obs_selection, .fixest_call_weights(fit, data))
   }
   w
+}
+
+# The `weights` of the call of a fixest fit, a formula or a vector: one per row
+# of its data, NULL for none.
+.fixest_call_weights <- function(fit, data) {
+  w <- eval(fit$call$weights, .fit_env(fit))
+  if (inherits(w, "formula")) {
+    w <- eval(w[[2L]], data, .fit_env(fit))
+  }
+  if (!is.null(w)) rep_len(w, fit$nobs_origin)
+}
+
+# The rows a fixest fit left out for a missing value, or an infinite one,
+# `log(0)`. fixest leaves out those of weight 0 as well, and records them all
+# together: the data tell them apart. A row of weight 0 where a term of the
+# model is missing counts, as in the na.action() of lm(). NA when nothing tells:
+# observations left out with a fixed effect, the other samples of a `split`,
+# data or weights that are gone or have changed.
+.fixest_rows_missing <- function(fit) {
+  sel <- fit$obs_selection
+  sampled <- any(c("split", "fsplit") %in% names(fit$call)) &&
+    length(sel) > sum(names(sel) %in% c("subset", "obsRemoved"))
+  if (!is.null(fit$fixef_removed) || sampled) {
+    return(NA_real_)
+  }
+  rows <- seq_len(fit$nobs_origin)
+  used <- Reduce(`[`, sel, rows)
+  asked <- if (is.null(sel$subset)) rows else rows[sel$subset]
+  gone <- asked[!asked %in% used]
+  if (length(gone) == 0L || is.null(fit$call$weights)) {
+    return(length(gone))
+  }
+  data <- .fixest_model_data(fit, "original")
+  if (is.null(data)) {
+    return(NA_real_)
+  }
+  tryCatch(
+    {
+      w <- .fixest_call_weights(fit, data)
+      if (!is.null(fit$weights) && !.ame_same_values(w[used], fit$weights)) {
+        return(NA_real_)
+      }
+      none <- gone[w[gone] %in% 0]
+      if (length(none) == 0L) {
+        return(length(gone))
+      }
+      terms <- stats::model.matrix(
+        fit,
+        type = c(
+          "lhs",
+          "rhs",
+          if (.fixest_has_fe(fit)) "fixef",
+          if (isTRUE(fit$is_iv)) "iv.inst"
+        ),
+        sample = "original",
+        collin.rm = FALSE
+      )
+      length(gone) - sum(stats::complete.cases(terms[none, , drop = FALSE]))
+    },
+    error = function(e) NA_real_
+  )
 }
 
 
