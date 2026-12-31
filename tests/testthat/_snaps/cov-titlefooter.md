@@ -287,6 +287,7 @@
       fr | Pour | pour
       fr | Pourcentages | pourcentages
       fr | Premières | premières
+      fr | Probit | probit
       fr | Problème | problème
       fr | Précision | précision
       fr | Quantiles | quantiles
