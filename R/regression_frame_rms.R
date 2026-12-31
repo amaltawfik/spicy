@@ -409,10 +409,10 @@ as_regression_frame.Glm <- function(
 }
 
 
-# A fit on a predictor that is a combination of the others. lrm() and cph()
-# return an object that holds `fail = TRUE` alone, as after any failure, but an
-# ordinal lrm() can pass the check of rms, as the rounding goes. A Glm() has
-# the estimates of its glm, and is tabulated.
+# A fit on a predictor that is a combination of the others, or a constant.
+# lrm() and cph() return an object that holds `fail = TRUE` alone, as after any
+# failure, but an ordinal lrm() can pass the check of rms, as the rounding
+# goes. A Glm() has the estimates of its glm, and is tabulated.
 .refuse_rms_rank <- function(fit) {
   fn <- class(fit)[1L]
   failed <- isTRUE(fit[["fail"]])
@@ -421,7 +421,7 @@ as_regression_frame.Glm <- function(
   if (!failed && !(known && inherits(fit, c("ols", "lrm")))) {
     return(invisible(NULL))
   }
-  V <- if (!failed) .rms_slopes_vcov(fit)
+  V <- if (!failed) .rms_whole_vcov(fit)
   if (is.null(V)) {
     spicy_abort(
       c(
@@ -438,25 +438,40 @@ as_regression_frame.Glm <- function(
           )
         },
         "i" = paste0(
-          "A predictor that is a combination of the others is one cause: ",
-          "leave it out and refit."
+          "A constant predictor, or one that is a combination of the others, ",
+          "is one cause: leave it out and refit."
         )
       ),
       class = "spicy_unsupported"
     )
   }
-  gone <- names(which(is.na(stats::coef(fit))))
-  if (length(gone) == 0L && !.is_singular_vcov(V)) {
-    return(invisible(NULL))
+  b <- stats::coef(fit)
+  gone <- names(b)[is.na(b)]
+  constant <- character()
+  slopes <- seq_len(ncol(V)) > fit[["non.slopes"]]
+  # A constant is a combination of the intercept alone: with an indicator per
+  # category, each is one of the intercept and of the others.
+  if (length(gone) == 0L && !.is_singular_vcov(V, slopes)) {
+    tol <- if (inherits(fit, "ols")) 1e-15 else 4e-14
+    constant <- names(b)[slopes][.constant_slopes(V, slopes, tol)]
+    if (length(constant) == 0L) {
+      return(invisible(NULL))
+    }
+    gone <- constant
   }
   spicy_abort(
     c(
       sprintf(
         paste0(
-          "The standard errors of this `%s` fit are wrong: a predictor is a ",
-          "combination of the others, and `rms::%s()` computes them with it."
+          "The standard errors of this `%s` fit are wrong: %s, and ",
+          "`rms::%s()` computes them with it."
         ),
         fn,
+        if (length(constant) > 0L) {
+          sprintf("`%s` is constant or nearly so", constant[1L])
+        } else {
+          "a predictor is constant or a combination of the others"
+        },
         fn
       ),
       "i" = sprintf(
@@ -468,34 +483,42 @@ as_regression_frame.Glm <- function(
   )
 }
 
-# The model variance of the slopes of an ols or lrm fit, NULL when rms cannot
-# invert the information matrix. Not that of robcov() or bootcov(), singular
-# with few clusters or resamples.
-.rms_slopes_vcov <- function(fit) {
-  V <- .rms_model_vcov(fit) %||%
+# The model variance of an ols or lrm fit, NULL when rms cannot invert the
+# information matrix. Not that of robcov() or bootcov(), singular with few
+# clusters or resamples.
+.rms_whole_vcov <- function(fit) {
+  .rms_model_vcov(fit) %||%
     tryCatch(as.matrix(stats::vcov(fit)), error = function(e) NULL)
-  if (is.null(V)) {
-    return(NULL)
-  }
-  slopes <- seq_len(ncol(V)) > fit[["non.slopes"]]
-  V[slopes, slopes, drop = FALSE]
 }
 
-# TRUE when `V`, the variance of slopes, is that of a design where one is a
+# TRUE when `V` is the variance of a design where one of the `slopes` is a
 # combination of the others. As the rounding goes, ols() then drops a column as
 # lm() does, or gives slopes of 1e13, and lrm() one solution among others: the
 # variance is that of the whole design (rms 8.3.0). It has a negative diagonal,
 # or the smallest eigenvalue of its correlations is below 2e-15, where two
 # predictors apart by one part in a million leave 5e-13 and an outcome that a
 # predictor separates 7e-7. The bound is the tolerance of lm(), squared.
-.is_singular_vcov <- function(V) {
+.is_singular_vcov <- function(V, slopes = rep(TRUE, ncol(V))) {
   v <- diag(V)
   # 0 for a fit without residuals, NaN for one without residual df.
-  if (length(v) < 2L || !isTRUE(all(v != 0))) {
+  if (!isTRUE(all(v != 0))) {
     return(FALSE)
   }
-  any(v < 0) ||
-    min(eigen(stats::cov2cor(V), TRUE, only.values = TRUE)$values) < 1e-14
+  if (any(v < 0)) {
+    return(TRUE)
+  }
+  r <- stats::cov2cor(V)[slopes, slopes, drop = FALSE]
+  ncol(r) > 1L && min(eigen(r, TRUE, only.values = TRUE)$values) < 1e-14
+}
+
+# Which of the `slopes` are those of a constant: ols() keeps it beside the
+# intercept, with estimates of 1e12, and an ordinal lrm() can. Their
+# correlation with the intercept is 1 to the rounding, 3e-16 for ols() and
+# 2e-15 for lrm(). A predictor far from zero leaves 5e-15 when its mean is
+# 1e7 times its standard deviation, and 7e-13 for 1e6, the most lrm() can fit.
+.constant_slopes <- function(V, slopes, tol) {
+  r <- abs(suppressWarnings(stats::cov2cor(V)))[!slopes, slopes, drop = FALSE]
+  which(apply(r > 1 - tol, 2L, any))
 }
 
 

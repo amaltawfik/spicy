@@ -783,3 +783,61 @@ test_that("an lrm that rms returns on collinear predictors is refused too", {
   expect_false(.is_singular_vcov(matrix(0, 2, 2)))
   expect_false(.is_singular_vcov(matrix(NaN, 2, 2)))
 })
+
+test_that("an ols or an lrm on a constant predictor is refused too", {
+  skip_on_cran()
+  skip_if_not_installed("rms")
+  d <- rmsfx_data()
+  d$wave <- 2020
+  refused <- function(fit, said) {
+    expect_error(
+      table_regression(fit),
+      said,
+      class = "spicy_unsupported",
+      fixed = TRUE
+    )
+  }
+  # ols() keeps it beside the intercept, with estimates of 1e12, or drops it.
+  for (f in list(y ~ x1 + wave + sex, y ~ wave)) {
+    for (tol in c(.Machine$double.eps, 1e-7)) {
+      fit <- rms::ols(f, data = d, x = TRUE, y = TRUE, tol = tol)
+      refused(fit, "Leave `wave` out of the formula")
+      refused(rms::robcov(fit), " is constant or ")
+    }
+  }
+  # An indicator per category: each is one with the intercept too.
+  d$m <- as.numeric(d$sex == "m")
+  d$f <- 1 - d$m
+  refused(rms::ols(y ~ m + f + x1, d), "a combination of the others")
+  # lrm() fails, returns a negative variance or a large one, as the rounding
+  # goes.
+  d$five <- findInterval(d$y, quantile(d$y, 1:4 / 5))
+  for (value in c(1, 18, 2020)) {
+    d$wave <- value
+    capture.output(fit <- suppressWarnings(rms::lrm(five ~ x1 + wave, d)))
+    refused(fit, "constant")
+  }
+  expect_true(.is_singular_vcov(diag(c(-1, 1)), c(FALSE, TRUE)))
+  expect_identical(
+    .constant_slopes(matrix(c(4, -2, 0, -2, 1, 0, 0, 0, 1), 3), 1:3 > 1, 1e-15),
+    1L
+  )
+  # A predictor far from zero has its table.
+  slope <- function(fit) {
+    rows <- as.data.frame(table_regression(fit, output = "long"))
+    unlist(rows[rows$term == "v", c("estimate", "std.error")])
+  }
+  own <- function(v, fun, f) slope(fun(f, cbind(d, v = v)))
+  f <- y ~ v + sex
+  expect_equal(
+    own(d$x1 + 1e6, rms::ols, f),
+    own(d$x1, rms::ols, f),
+    tolerance = 1e-6
+  )
+  f <- five ~ v + sex
+  expect_equal(
+    own(d$x1 + 1e4, rms::lrm, f),
+    own(d$x1, rms::lrm, f),
+    tolerance = 1e-4
+  )
+})
