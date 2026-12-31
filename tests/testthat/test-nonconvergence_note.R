@@ -909,6 +909,20 @@ test_that("data that are no longer those of the fit give no such verdict", {
   expect_length(kinds(fit), 0L)
 })
 
+test_that("a refused fit is not asked for its distance to the maximum", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  # Its data, read again, would give the warning of as.numeric().
+  d <- data.frame(
+    y = gl(3, 1, 60, ordered = TRUE),
+    x = c("n/a", rep_len(c("1", "2.5", "4", "3"), 59))
+  )
+  fit <- .nc_quiet(MASS::polr(y ~ as.numeric(x), d, model = FALSE))
+  expect_no_warning(
+    expect_error(table_regression(fit), class = "spicy_unsupported")
+  )
+})
+
 test_that("betareg, fixest and geeglm read their flag", {
   skip_on_cran()
   skip_if_not_installed("betareg")

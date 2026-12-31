@@ -1122,7 +1122,10 @@ build_ame_quantity_footer_block_from_frames <- function(
     cf$label,
     cf$term
   )
-  mf <- tryCatch(stats::model.frame(fit), error = function(e) NULL)
+  mf <- tryCatch(
+    .engine_warnings_once(stats::model.frame(fit)),
+    error = function(e) NULL
+  )
   untouched <- function(term) {
     column <- if (is.data.frame(mf)) colnames(mf[[term]])
     if (length(column) != 1L || !endsWith(term, paste0("(", column, ")"))) {

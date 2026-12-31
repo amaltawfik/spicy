@@ -330,3 +330,43 @@ test_that("the row of another model follows the categories of its term", {
     c("u: (Intercept)", "v: (Intercept)", "(Intercept)", "u: x", "v: x", "x")
   )
 })
+
+test_that("a warning the model frame gives at each rebuild is said once", {
+  # A multinom and a svyolr keep no model frame: their table rebuilds it for
+  # the design, the variance, and the notes.
+  skip_on_cran()
+  skip_if_not_installed("nnet")
+  skip_if_not_installed("survey")
+  skip_if_not_installed("marginaleffects")
+  d <- withr::with_seed(3, {
+    x <- rnorm(200)
+    data.frame(
+      y = cut(
+        x + rlogis(200),
+        c(-Inf, -1, 1, Inf),
+        labels = c("low", "mid", "high"),
+        ordered_result = TRUE
+      ),
+      x = c("n/a", format(x[-1]))
+    )
+  })
+  design <- survey::svydesign(~1, weights = ~1, data = d)
+  fits <- suppressWarnings(list(
+    nnet::multinom(y ~ as.numeric(x), d, trace = FALSE),
+    nnet::multinom(y ~ as.numeric(x), d, trace = FALSE, Hess = TRUE),
+    survey::svyolr(y ~ as.numeric(x), design)
+  ))
+  said <- function(...) {
+    n <- 0L
+    withCallingHandlers(table_regression(...), warning = function(w) {
+      n <<- n + grepl("NAs introduced by coercion", conditionMessage(w))
+      invokeRestart("muffleWarning")
+    })
+    n
+  }
+  for (fit in fits) {
+    expect_identical(said(fit), 1L)
+    expect_identical(said(fit, show_columns = c("b", "ame")), 1L)
+    expect_identical(said(list(A = fit, B = fit)), 1L)
+  }
+})

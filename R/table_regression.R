@@ -2601,7 +2601,9 @@ table_regression <- function(
   # Bayesian fit, a GAM with several linear predictors) is refused before
   # any argument is resolved against it.
   for (m in c(models, unlist(mi$fits, recursive = FALSE))) {
-    .with_public_call(.refuse_out_of_scope_model(m), public_call)
+    .engine_warnings_once(
+      .with_public_call(.refuse_out_of_scope_model(m), public_call)
+    )
   }
   if (!is.null(fallback) && !any(vapply(models, .needs_fallback, logical(1)))) {
     .warn_ignored(

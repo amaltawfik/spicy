@@ -1035,16 +1035,17 @@ detect_factor_term_meta <- function(fit) {
 
 # A factor with a level called "NA" (Namibia) beside the level NA: their two
 # coefficients have one name, and the table would show one row, with an AME
-# averaged over both.
+# averaged over both. Asked of a fit the table refuses for another reason too:
+# the warnings of its model frame are left to the frame method.
 .refuse_two_na <- function(fit, call = rlang::caller_env()) {
-  held <- tryCatch(
+  held <- suppressWarnings(tryCatch(
     if (inherits(fit, "nls")) {
       lapply(.nls_used_data(fit), levels)
     } else {
       .spicy_data_xlevels(fit)
     },
     error = function(e) NULL
-  )
+  ))
   both <- names(Filter(function(lv) anyNA(lv) && "NA" %in% lv, held))
   if (length(both) > 0L) {
     spicy_abort(

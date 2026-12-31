@@ -435,16 +435,17 @@ as_regression_frame_validated <- function(
   fit <- .name_fit_link(fit)
   .warn_factor_codes(fit)
   .warn_dot_takes(fit)
-  # A fit that did not converge, by its own verdict
-  # (R/regression_convergence.R): the note, the warning, and its
-  # anonymous "NaNs produced" muted.
-  problems <- .convergence_problems(fit)
   nan <- list()
   frame <- .mute_nan_warnings(
     TRUE,
     as_regression_frame(fit, ...),
     on_mute = function(w) nan <<- c(nan, list(w))
   )
+  # A fit that did not converge, by its own verdict or by its distance to the
+  # maximum (R/regression_convergence.R): the note, the warning, and its
+  # anonymous "NaNs produced" muted. Asked of a fit the table did not refuse:
+  # the distance can read the data of the call again.
+  problems <- .convergence_problems(fit)
   frame <- .disclose_nonconvergence(frame, problems, fit)
   if (
     length(problems) == 0L &&
