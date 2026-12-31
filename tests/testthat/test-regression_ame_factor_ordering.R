@@ -297,7 +297,7 @@ test_that("multi-model: ref-row of a factor missing from a model is BLANK in tha
 })
 
 
-test_that("2-level ordered factor + AME: ref row + .L + 1 AME row, in order", {
+test_that("2-level ordered factor + AME: .L, then the ref row + 1 AME row", {
   skip_if_no_marginaleffects()
   # A binary ordered factor under contr.poly produces exactly one
   # polynomial contrast (.L). The AME block has one contrast row
@@ -323,7 +323,8 @@ test_that("2-level ordered factor + AME: ref row + .L + 1 AME row, in order", {
   expect_length(ref_pos, 1L)
   expect_length(poly_pos, 1L)
   expect_length(ame_pos, 1L)
-  # Display order: ref row, then .L, then the AME contrast row.
-  expect_lt(ref_pos, poly_pos)
-  expect_lt(poly_pos, ame_pos)
+  # Display order: .L, a trend without a reference, then the levels of the
+  # AME, their reference first.
+  expect_lt(poly_pos, ref_pos)
+  expect_lt(ref_pos, ame_pos)
 })
