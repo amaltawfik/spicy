@@ -1062,6 +1062,46 @@ test_that("polr: the score of the likelihood by hand, five links", {
   }
 })
 
+test_that("a censored multinom: the information of its likelihood", {
+  skip_on_cran()
+  skip_if_not_installed("nnet")
+  skip_if_not_installed("numDeriv")
+  d <- vu_in(vu_data(), 1)
+  shares <- function(f) unname(stats::model.matrix(~ 0 + factor(f)))
+  # The candidate categories of a row: its own and, for two rows in three,
+  # another. The Hessian of nnet takes each row for a complete one.
+  d$among <- pmax(shares(d$nom), shares(d$f))
+  expect_setequal(rowSums(d$among), 1:2)
+  X <- stats::model.matrix(~ income + x2, d)
+  loglik <- function(b) {
+    P <- exp(cbind(0, X %*% matrix(b, ncol(X))))
+    sum(d$w * log(rowSums(d$among * P) / rowSums(P)))
+  }
+  for (hess in c(FALSE, TRUE)) {
+    fit <- nnet::multinom(
+      among ~ income + x2,
+      d,
+      weights = w,
+      censored = TRUE,
+      Hess = hess,
+      trace = FALSE
+    )
+    H <- -numDeriv::hessian(loglik, as.vector(t(stats::coef(fit))))
+    expect_equal(unname(.fit_vcov(fit)), solve(H), tolerance = 1e-5)
+    expect_lt(max(diag(stats::vcov(fit)) / diag(.fit_vcov(fit))), 0.9)
+  }
+  # Two candidates are not two observations: no remedy by one row for each.
+  err <- expect_error(
+    table_regression(fit, vcov = "HC0"),
+    "matrix of candidate categories",
+    class = "spicy_unsupported_vcov"
+  )
+  expect_no_match(conditionMessage(err), "Refit", fixed = TRUE)
+  # Its design is rebuilt on the data, even with the Hessian of nnet at hand.
+  d <- d[rev(seq_len(nrow(d))), ]
+  expect_error(table_regression(fit), class = "spicy_invalid_input")
+})
+
 test_that("multinom: the score of the likelihood by hand", {
   skip_on_cran()
   skip_if_not_installed("nnet")

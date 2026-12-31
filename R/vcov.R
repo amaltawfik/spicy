@@ -272,11 +272,13 @@ hatvalues.spicy_ivreg <- function(model, ...) {
 # (< 0)" (sandwich 3.1-3, checked 2026-12-18). The same model fitted on
 # one row per observation and category, the counts as weights, has the
 # same coefficients, and its cluster scores, summed by cluster, are those
-# of the rows of counts.
+# of the rows of counts. Not so for `censored = TRUE`, whose rows hold the
+# candidate categories of one observation.
 .refuse_cr_multinom_counts <- function(fit, type) {
   if (!inherits(fit, "multinom") || !is.null(fit[["lev"]])) {
     return(invisible(NULL))
   }
+  censored <- isTRUE(fit[["censored"]])
   spicy_abort(
     c(
       sprintf(
@@ -284,15 +286,18 @@ hatvalues.spicy_ivreg <- function(model, ...) {
         type
       ),
       "x" = paste0(
-        "Its response is a matrix of counts, and the robust variance ",
-        "needs one category per row."
+        "Its response is a matrix of ",
+        if (censored) "candidate categories" else "counts",
+        ", and the robust variance needs one category per row."
       ),
-      "i" = paste0(
-        "Refit the model on one row per observation and category of ",
-        "positive count, the category as response and the count as weights ",
-        "(`weights = n`): the coefficients are the same, and `cluster` ",
-        "takes one value per row of that fit."
-      )
+      "i" = if (!censored) {
+        paste0(
+          "Refit the model on one row per observation and category of ",
+          "positive count, the category as response and the count as weights ",
+          "(`weights = n`): the coefficients are the same, and `cluster` ",
+          "takes one value per row of that fit."
+        )
+      }
     ),
     class = "spicy_unsupported_vcov"
   )

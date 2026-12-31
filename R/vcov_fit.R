@@ -186,9 +186,16 @@
 # ---- multinom ----------------------------------------------------------------
 
 # nnet keeps the coefficients of aliased columns, those of the smallest norm,
-# whose variance is the pseudo-inverse of the information.
+# whose variance is the pseudo-inverse of the information. Its Hessian takes a
+# censored row for a complete one: what the row leaves out is the same sum over
+# the probabilities of its candidate categories.
 .multinom_vcov <- function(fit) {
-  H <- fit[["Hessian"]] %||% .multinom_information(fit)
+  H <- if (isTRUE(fit[["censored"]])) {
+    .multinom_information(fit) -
+      .multinom_information(fit, .multinom_shares(fit))
+  } else {
+    fit[["Hessian"]] %||% .multinom_information(fit)
+  }
   V <- .inverse_information(H)
   if (anyNA(V)) .pseudo_inverse(H) else V
 }
@@ -221,9 +228,8 @@
 
 # The information of a multinom, in the order of .multinom_coef_vector(). It
 # is that of nnet, whose sum over the rows is written in R.
-.multinom_information <- function(fit) {
+.multinom_information <- function(fit, P = as.matrix(fit$fitted.values)) {
   X <- stats::model.matrix(fit)
-  P <- as.matrix(fit$fitted.values)
   if (is.matrix(stats::coef(fit))) {
     P <- P[, -1L, drop = FALSE]
   }
@@ -240,13 +246,22 @@
   H
 }
 
+# The share of each category in the rows of a multinom, the response. A
+# censored row has candidate categories: their probabilities given that the
+# category is one of them take the place of the shares.
+.multinom_shares <- function(fit) {
+  P <- as.matrix(fit$fitted.values)
+  y <- P + fit$residuals
+  if (isTRUE(fit[["censored"]])) {
+    y <- y * P / rowSums(y * P)
+  }
+  y
+}
+
 # The gradient at the estimates of what nnet maximizes, in the order of
 # .multinom_coef_vector(): the log-likelihood, less `decay` times the squared
-# coefficients.
-# `residuals` is the response, the share of each category in the row, less the
-# probabilities. A censored row has candidate categories, and their
-# probabilities given that the category is one of them take the place of the
-# shares. An error when the data of the call are no longer those of the fit.
+# coefficients. An error when the data of the call are no longer those of the
+# fit.
 .multinom_score <- function(fit) {
   if (identical(c(.multinom_design_state(fit)), "changed")) {
     stop("The data are not those of the fit.")
@@ -257,11 +272,7 @@
     contrasts.arg = fit$contrasts
   )
   P <- as.matrix(fit$fitted.values)
-  y <- P + fit$residuals
-  if (isTRUE(fit[["censored"]])) {
-    y <- y * P / rowSums(y * P)
-  }
-  r <- as.vector(fit$weights) * (y - P)
+  r <- as.vector(fit$weights) * (.multinom_shares(fit) - P)
   if (is.matrix(stats::coef(fit))) {
     r <- r[, -1L, drop = FALSE]
   }

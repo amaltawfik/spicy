@@ -642,14 +642,16 @@ as_regression_frame.multinom <- function(
 # on a design matrix that is not that of the fit
 # (.multinom_design_state()). A fit that keeps its Hessian is read as it
 # is, and needs the matrix for a cluster-robust variance only, whose
-# scores sandwich builds on it. nnet stops on `Hess = TRUE` with an
+# scores sandwich builds on it. That of a censored fit is not the right one
+# (.multinom_vcov()). nnet stops on `Hess = TRUE` with an
 # offset (7.3-21), so that remedy is not offered to a fit with one. Run
 # by table_regression() before any argument is resolved
 # (.refuse_out_of_scope_model()) and by the frame method, which knows
 # the variance asked for.
 .refuse_multinom_design <- function(fit, vcov = "model") {
   robust <- !.is_model_vcov(vcov %||% "model")
-  if (!is.null(fit[["Hessian"]]) && !robust) {
+  hessian <- !robust && !isTRUE(fit[["censored"]])
+  if (!is.null(fit[["Hessian"]]) && hessian) {
     return(invisible(NULL))
   }
   state <- .multinom_design_state(fit)
@@ -657,7 +659,7 @@ as_regression_frame.multinom <- function(
     return(invisible(NULL))
   }
   has_offset <- length(attr(fit$terms, "offset")) > 0L
-  keeps <- if (!robust && !has_offset) {
+  keeps <- if (hessian && !has_offset) {
     c(
       "i" = paste0(
         "A fit made with `Hess = TRUE` keeps its Hessian, and is read as ",
