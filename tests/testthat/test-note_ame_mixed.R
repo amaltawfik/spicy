@@ -159,8 +159,7 @@ test_that("a glmmTMB with random effects in the zi part only: the conditional se
   skip_if_not_installed("glmmTMB")
   skip_if_not_installed("lme4")
   skip_if_not_installed("marginaleffects")
-  # No random effect in the conditional part: no `ame_re` is stored, and
-  # the note falls back on the conditional AME.
+  # The delta method does not hold these random effects.
   fit <- glmmTMB::glmmTMB(
     TICKS ~ YEAR,
     ziformula = ~ (1 | LOCATION),
@@ -168,9 +167,20 @@ test_that("a glmmTMB with random effects in the zi part only: the conditional se
     data = lme4::grouseticks
   )
   note <- am_note(fit, show_columns = c("b", "ame"), ame_re = NULL)
-  expect_match(note, am_sentence, fixed = TRUE)
+  expect_match(note, sub(", held .*", ".", am_sentence), fixed = TRUE)
   expect_no_match(note, am_marginal, fixed = TRUE)
   expect_no_match(note, am_zero, fixed = TRUE)
+})
+
+test_that("an identity link with a zero-inflation: the sentence", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  skip_if_not_installed("marginaleffects")
+  d <- am_data()
+  d$y[d$yb == 0] <- 0
+  fit <- glmmTMB::glmmTMB(y ~ x + (1 | g), d, ziformula = ~x)
+  expect_match(am_note(fit), am_sentence, fixed = TRUE)
+  expect_match(am_note(fit, ame_re = "zero"), am_zero, fixed = TRUE)
 })
 
 test_that("a multilevel brms fit: the sentence without the standard errors", {

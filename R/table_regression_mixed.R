@@ -385,7 +385,8 @@
 #' computed by Gauss-Hermite quadrature. The delta-method standard errors
 #' carry the uncertainty of the variance parameters as well as that of the
 #' fixed effects. Under `"conditional"` the estimated random effects are
-#' held fixed in the standard errors.
+#' held fixed in the standard errors. Those of the zero-inflation of a
+#' `glmmTMB()` fit follow the coefficients there.
 #'
 #' The marginal AME suits questions about a population, such as the
 #' difference between groups in the share with an outcome (Agresti 2019,

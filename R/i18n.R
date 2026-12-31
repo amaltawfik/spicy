@@ -1270,6 +1270,9 @@
   # one carries their uncertainty in the draws, so its sentence stops
   # before that clause.
   note_ame_mixed = "AME of a mixed model: conditional on the estimated random effects, held fixed in the standard errors.",
+  # Those of the zero-inflation of a glmmTMB fit are not held: they follow
+  # the coefficients in the standard errors.
+  note_ame_mixed_zi = "AME of a mixed model: conditional on the estimated random effects.",
   note_ame_mixed_bayes = "AME of a mixed model: conditional on the estimated group-level effects.",
   # The two other values of `ame_re`: the prediction integrated over the
   # random effects, or taken with every random effect at zero.

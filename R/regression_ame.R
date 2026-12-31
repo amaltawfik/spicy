@@ -384,10 +384,7 @@
     args$newdata <- timed[[2L]]
   }
   if (inherits(model, "spicy_glmmTMB_free") && is.data.frame(data)) {
-    do.call(
-      .check_glmmTMB_free,
-      c(list(model, args$newdata %||% data), args[names(args) == "re.form"])
-    )
+    .check_glmmTMB_free(model, args$newdata %||% data)
   }
   data <- args$newdata %||% data
   # A matrix of the data goes by its columns (R/regression_ame_matrix.R).
@@ -763,6 +760,9 @@
 #     the data estimate, and the standard error of the AME was up to seven
 #     times too large. They come after the others, with their variance
 #     (.glmmTMB_smooth_vcov()).
+#     Under `re.form = NA`, predict() sets the random effects of the
+#     conditional part to zero and those of the zero-inflation, or of the
+#     dispersion of a truncated family, to their estimates.
 #   * insight takes the backticks off a coefficient (`` `my sex`m ``). The
 #     variance no longer matched it by name, and a moved coefficient was
 #     lost or added to the fit beside its own: no AME, or one without its
@@ -781,7 +781,9 @@
 
 .glmmTMB_needs_free <- function(fit) {
   at <- unname(.glmmTMB_ranks(fit))
-  !identical(at, seq_along(at)) || length(.glmmTMB_smooth_coefs(fit)) > 0L
+  !identical(at, seq_along(at)) ||
+    length(.glmmTMB_smooth_coefs(fit)) > 0L ||
+    any(c("bzi", "bdisp") %in% names(fit$obj$env$last.par.best))
 }
 
 # The coefficients as the fit names them, those of the two parts of a
@@ -926,37 +928,59 @@ get_vcov.spicy_glmmTMB_free <- function(model, vcov = NULL, ...) {
 # predict() takes the random effects held by `map` from the last point TMB
 # evaluated: the coefficients of the smooths are moved there. marginaleffects
 # holds those of the conditional part; those of a smooth of another part are
-# held here.
+# held here, and those of its groups at zero under `re.form = NA`.
 #' @exportS3Method marginaleffects::get_predict
 #' @noRd
-get_predict.spicy_glmmTMB_free <- function(model, ..., newparams = NULL) {
+get_predict.spicy_glmmTMB_free <- function(
+  model,
+  ...,
+  re.form = NULL,
+  newparams = NULL
+) {
+  env <- model$obj$env
+  kept <- env$last.par
+  on.exit(env$last.par <- kept)
   own <- .glmmTMB_smooth_coefs(model)
   if (length(own) > 0L && !is.null(newparams)) {
-    env <- model$obj$env
-    kept <- env$last.par
-    on.exit(env$last.par <- kept)
     at <- length(newparams) - length(own) + seq_along(own)
     env$last.par[own] <- newparams[at] * .glmmTMB_smooth_unit(model, own)
     newparams <- newparams[-at]
   }
   for (part in c("zi", "disp")) {
-    on <- .glmmTMB_smooth_columns(model, part)
-    if (any(on)) {
-      held <- factor(replace(seq_along(on), on, NA))
-      model$modelInfo$map[[paste0("b", part)]] <- held
+    b <- paste0("b", part)
+    at <- which(names(env$last.par) == b)
+    # Without a smooth, the part has no column of one.
+    held <- seq_along(at) %in% which(.glmmTMB_smooth_columns(model, part))
+    if (!is.null(re.form)) {
+      env$last.par[at[!held]] <- 0
+      held[] <- TRUE
+    }
+    if (any(held)) {
+      model$modelInfo$map[[b]] <- factor(replace(at, held, NA))
     }
   }
   class(model) <- setdiff(class(model), "spicy_glmmTMB_free")
-  marginaleffects::get_predict(model, ..., newparams = newparams)
+  marginaleffects::get_predict(
+    model,
+    ...,
+    re.form = re.form,
+    newparams = newparams
+  )
+}
+
+# The parts of a glmmTMB fit that enter its mean, which depends on the
+# dispersion in a truncated family alone.
+.glmmTMB_mean_parts <- function(fit) {
+  truncated <- startsWith(stats::family(fit)$family, "truncated")
+  c("cond", "zi", if (truncated) "disp")
 }
 
 # The penalized coefficients of the smooths that enter the mean of a glmmTMB
-# fit, which depends on the dispersion in a truncated family alone: their
-# places among all the parameters TMB evaluates, the random effects included.
+# fit: their places among all the parameters TMB evaluates, the random
+# effects included.
 .glmmTMB_smooth_coefs <- function(fit) {
   all <- names(fit$obj$env$last.par.best)
-  truncated <- startsWith(stats::family(fit)$family, "truncated")
-  places <- lapply(c("cond", "zi", if (truncated) "disp"), function(part) {
+  places <- lapply(.glmmTMB_mean_parts(fit), function(part) {
     b <- sub("theta", "b", .GLMMTMB_RE_PARS[[part]], fixed = TRUE)
     which(all == b)[.glmmTMB_smooth_columns(fit, part)]
   })
@@ -1041,15 +1065,14 @@ get_predict.spicy_glmmTMB_free <- function(model, ..., newparams = NULL) {
 # The error when such a fit, its coefficients written back in its parameters
 # as marginaleffects does it, no longer predicts what it predicts: they
 # would stand for other parameters.
-.check_glmmTMB_free <- function(model, data, ...) {
+.check_glmmTMB_free <- function(model, data) {
   p <- marginaleffects::get_predict(
     model,
     newdata = data,
     newparams = marginaleffects::get_coef(model),
-    type = "response",
-    ...
+    type = "response"
   )
-  own <- stats::predict(model, newdata = data, type = "response", ...)
+  own <- stats::predict(model, newdata = data, type = "response")
   if (!isTRUE(all.equal(p$estimate, as.numeric(own), tolerance = 1e-8))) {
     stop(
       "the coefficients of the model do not match its estimated parameters.",

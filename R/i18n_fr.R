@@ -610,6 +610,7 @@
   note_vif_selection = "%s d'un mod\u00E8le de s\u00E9lection\u00A0: calcul\u00E9 pour l'\u00E9quation de r\u00E9sultat seulement.",
   note_ame_delta_wald = "Inf\u00E9rence sur les AME\u00A0: Wald (m\u00E9thode delta).",
   note_ame_mixed = "AME d'un mod\u00E8le mixte\u00A0: conditionnel aux effets al\u00E9atoires estim\u00E9s, tenus pour fixes dans les erreurs standards.",
+  note_ame_mixed_zi = "AME d'un mod\u00E8le mixte\u00A0: conditionnel aux effets al\u00E9atoires estim\u00E9s.",
   note_ame_mixed_bayes = "AME d'un mod\u00E8le mixte\u00A0: conditionnel aux effets de groupe estim\u00E9s.",
   note_ame_mixed_marginal = "AME d'un mod\u00E8le mixte\u00A0: moyenn\u00E9 sur la loi normale des effets al\u00E9atoires (quadrature de Gauss-Hermite), param\u00E8tres de variance compris dans les erreurs standards (m\u00E9thode delta).",
   note_ame_mixed_zero = "AME d'un mod\u00E8le mixte\u00A0: tous les effets al\u00E9atoires fix\u00E9s \u00E0 z\u00E9ro.",

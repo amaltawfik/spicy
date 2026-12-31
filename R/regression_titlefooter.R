@@ -1151,12 +1151,14 @@ build_ame_quantity_footer_block_from_frames <- function(
 
 # The note key of the AME of a mixed model whose AME the table shows,
 # after the value of `ame_re` it was computed under: conditional on the
-# estimated random effects (held fixed in the delta method), integrated
-# over them, or at zero; conditional on the draws of the group-level
-# effects for a multilevel stanreg or brmsfit. NA otherwise. Under an
-# identity link the marginal AME is the AME at zero and says nothing, and
-# the conditional one says nothing with random intercepts only: neither
-# depends on the random effects ("", a mixed model without a sentence).
+# estimated random effects (held fixed in the delta method, but for those
+# of the zero-inflation of a glmmTMB fit, which marginaleffects predicts
+# again), integrated over them, or at zero; conditional on the draws of the
+# group-level effects for a multilevel stanreg or brmsfit. NA otherwise.
+# Under an identity link, and without a zero-inflation, the marginal AME is
+# the AME at zero and says nothing, and the conditional one says nothing
+# with random intercepts only: neither depends on the random effects ("", a
+# mixed model without a sentence).
 # A link that cannot be read keeps the sentence, but for an lme, linear
 # by class.
 .ame_mixed_kind <- function(frame) {
@@ -1182,8 +1184,8 @@ build_ame_quantity_footer_block_from_frames <- function(
     tryCatch(stats::family(fit)$link, error = function(e) NA_character_)
   }
   bayes <- inherits(fit, c("stanreg", "brmsfit"))
-  # Random effects outside the conditional part (a glmmTMB zi formula)
-  # give NA: the conditional AME.
+  # Random effects of the dispersion of a glmmTMB fit give NA: the
+  # conditional AME.
   re <- if (!bayes) {
     frame$info$extras$ame_re
   } else {
@@ -1193,7 +1195,8 @@ build_ame_quantity_footer_block_from_frames <- function(
   if (is.na(re)) {
     re <- "conditional"
   }
-  linear <- identical(link, "identity")
+  tmb <- inherits(fit, "glmmTMB")
+  linear <- identical(link, "identity") && !(tmb && .glmmTMB_has_zi(fit))
   if (
     linear &&
       (re == "zero" ||
@@ -1207,11 +1210,14 @@ build_ame_quantity_footer_block_from_frames <- function(
   if (bayes) {
     return("note_ame_mixed_bayes") # nocov -- Stan tests are local
   }
+  others <- if (tmb) {
+    lapply(.glmmTMB_mean_parts(fit)[-1L], .glmmTMB_flist, fit = fit)
+  }
   switch(
     re,
     marginal = "note_ame_mixed_marginal",
     zero = "note_ame_mixed_zero",
-    "note_ame_mixed"
+    if (any(lengths(others) > 0L)) "note_ame_mixed_zi" else "note_ame_mixed"
   )
 }
 

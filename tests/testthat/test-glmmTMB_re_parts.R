@@ -365,6 +365,69 @@ test_that("the arguments of the random effects act on every part", {
   expect_true("\u03C3 site (Intercept)" %in% v)
 })
 
+test_that("the AME at zero has the random effects of every part at zero", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("broom")
+  # The AME of mined and, its random effects being constants, its SE. `zero`:
+  # the parts whose random effects are set to zero.
+  by_hand <- function(fit, zero) {
+    b <- glmmTMB::fixef(fit)
+    site <- as.character(glmmTMB::Salamanders$site)
+    u <- glmmTMB::ranef(fit)[c("cond", "zi")]
+    u <- Map(
+      function(r, part) {
+        if (part %in% zero || is.null(r$site)) 0 else r$site[site, 1L]
+      },
+      u,
+      names(u)
+    )
+    side <- function(level) {
+      X <- glmmTMB::getME(fit, "X")
+      Xzi <- glmmTMB::getME(fit, "Xzi")
+      X[, "minedno"] <- Xzi[, "minedno"] <- level
+      m <- exp(drop(X %*% b$cond) + u$cond)
+      p <- stats::plogis(drop(Xzi %*% b$zi) + u$zi)
+      dp <- p * (1 - p) * m
+      c(mean((1 - p) * m), colMeans((1 - p) * m * X), -colMeans(dp * Xzi))
+    }
+    J <- side(1) - side(0)
+    at <- seq_len(length(J) - 1L)
+    V <- stats::vcov(fit, full = TRUE)[at, at]
+    c(J[[1L]], sqrt(drop(J[-1L] %*% V %*% J[-1L])))
+  }
+  own <- function(fit, ame_re) {
+    tab <- table_regression(
+      fit,
+      show_columns = c("b", "ame", "ame_se"),
+      ame_re = ame_re
+    )
+    rows <- as.data.frame(broom::tidy(tab))
+    rows <- rows[rows$estimate_type == "ame" & rows$term == "minedno", ]
+    list(ame = c(rows$estimate, rows$std.error), note = attr(tab, "note"))
+  }
+  fits <- list(
+    .rp_salamanders(count ~ mined + (1 | site), ~ mined + (1 | site)),
+    .rp_salamanders(count ~ mined, ~ mined + (1 | site))
+  )
+  for (fit in fits) {
+    zero <- own(fit, "zero")
+    hand <- by_hand(fit, c("cond", "zi"))
+    expect_equal(zero$ame[[1L]], hand[[1L]], tolerance = 1e-6)
+    expect_equal(zero$ame[[2L]], hand[[2L]], tolerance = 7e-3)
+    expect_match(zero$note, "every random effect set to zero", fixed = TRUE)
+    expect_gt(abs(by_hand(fit, "cond")[[1L]] / hand[[1L]] - 1), 0.01)
+    groups <- own(fit, "conditional")
+    hand <- by_hand(fit, character(0))
+    expect_equal(groups$ame[[1L]], hand[[1L]], tolerance = 1e-6)
+    expect_match(
+      groups$note,
+      "conditional on the estimated random effects.",
+      fixed = TRUE
+    )
+  }
+})
+
 test_that("a zero-inflation at its boundary has no standard error", {
   skip_on_cran()
   skip_if_not_installed("glmmTMB")

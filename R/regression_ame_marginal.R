@@ -228,10 +228,12 @@
 # TRUE for a fit with random effects. insight can fail on a fit whose
 # call it evaluates again (a sampleSelection fit): not a mixed model.
 # insight calls an mmrm fit mixed, but its covariance structure holds no
-# random effect. Neither does a smooth of glmmTMB, `s(x)`.
+# random effect. Neither does a smooth of glmmTMB, `s(x)`. Random effects of
+# the dispersion enter no AME, but in a truncated family.
 .ame_re_has_re <- function(fit) {
   if (inherits(fit, "glmmTMB")) {
-    return(length(.glmmTMB_flist(fit)) > 0L)
+    groups <- lapply(.glmmTMB_mean_parts(fit), .glmmTMB_flist, fit = fit)
+    return(any(lengths(groups) > 0L))
   }
   if (inherits(fit, "mmrm")) {
     return(FALSE)
