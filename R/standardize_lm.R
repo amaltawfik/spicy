@@ -166,26 +166,29 @@ strip_formula_env <- function(formula) {
 }
 
 
-# Is `refit`, made on the z-scored data, the model of `fit` in other units?
-# The engine evaluates the functions of the formula again, on the z-scored
-# variables. `I(x^2)` beside `x` is then a linear combination of the
-# constant and of the columns of the model frame, as `x` is. `log(x)`,
-# `sqrt(x + 10)` or `cut(x, 3)` is another function of `x`, which the engine
-# fits without a word, less the rows that have no logarithm. Those of a
-# random term, and of a part of the model without a beta, have the values of
-# the fit, under another name (.random_scaled_copies()). FALSE too for a refit
-# that failed (NULL). An lme has no model frame: the functions of its fixed
-# formula are declined before.
+# Is `refit`, made on the z-scored data, the model of `fit` in other units
+# (.same_in_std_units())? FALSE too for a refit that failed (NULL). An lme has
+# no model frame: the functions of its fixed formula are declined before.
 .refit_same_model <- function(fit, refit) {
   if (is.null(refit) || inherits(fit, "lme")) {
     return(!is.null(refit))
   }
-  old <- stats::model.frame(fit)
-  new <- stats::model.frame(refit)
+  .same_in_std_units(stats::model.frame(fit), stats::model.frame(refit))
+}
+
+# Does the model frame `new`, made on the z-scored variables, hold the model of
+# the frame `old` in other units? The functions of the formula are evaluated
+# again there. `I(x^2)` beside `x` is then a linear combination of the constant
+# and of the columns of `old`, as `x` is. `log(x)`, `1 / x` or `cut(x, 3)` is
+# another function of `x`, which the engine fits without a word, `log(x)` and
+# `sqrt(x)` on the rows with a positive z-score alone. The functions of a
+# random term, and of a part of the model without a beta, have the values of
+# the fit, under another name (.random_scaled_copies()).
+.same_in_std_units <- function(old, new) {
   called <- names(Filter(is.call, .terms_variables(attr(new, "terms"))))
   called <- intersect(called, names(old))
   if (length(called) == 0L || nrow(new) != nrow(old)) {
-    return(length(called) == 0L)
+    return(nrow(new) == nrow(old))
   }
   columns <- qr(do.call(cbind, c(1, unname(Filter(is.numeric, as.list(old))))))
   all(vapply(
@@ -1256,23 +1259,27 @@ extract_beta_rows <- function(
   on <- names(b)[!is.na(b)]
   design <- function(data) {
     attr(data, "terms") <- NULL
-    X <- stats::model.matrix(
-      strip_formula_env(fixed),
-      data,
-      contrasts.arg = coded
-    )
-    X[, on, drop = FALSE]
+    mf <- stats::model.frame(strip_formula_env(fixed), data)
+    X <- stats::model.matrix(attr(mf, "terms"), mf, contrasts.arg = coded)
+    list(frame = mf, X = X[, on, drop = FALSE])
   }
   stopped <- NULL
-  X <- tryCatch(list(design(raw_data), design(data)), error = function(e) {
-    stopped <<- conditionMessage(e)
-    NULL
-  })
-  if (is.null(X)) {
+  made <- tryCatch(
+    # The logarithm of a negative z-score warns.
+    suppressWarnings(list(design(raw_data), design(data))),
+    error = function(e) {
+      stopped <<- conditionMessage(e)
+      NULL
+    }
+  )
+  if (is.null(made)) {
     reason <- if (.mixed_formula_has_call(fit)) "inline" else "engine"
     return(.refit_declined(reason, stopped))
   }
-  A <- .on_std_design(X[[1L]], X[[2L]])
+  if (!.same_in_std_units(made[[1L]]$frame, made[[2L]]$frame)) {
+    return(.refit_declined("inline"))
+  }
+  A <- .on_std_design(made[[1L]]$X, made[[2L]]$X)
   if (is.null(A)) {
     return(.refit_declined("units"))
   }

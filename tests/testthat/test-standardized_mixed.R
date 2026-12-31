@@ -570,3 +570,49 @@ test_that("a held value and a model that centring changes: no standardization", 
   # A transformation in the formula is declined as without a held value.
   expect_warning(std(y ~ log(x) + (1 | g)), "log", class = "spicy_fallback")
 })
+
+test_that("a held value and a function of a variable beside it: the same model, or no standardization", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  d <- held_std_data()
+  # The coefficient of the function, held at `value`.
+  held <- function(term, value) {
+    glmmTMB::glmmTMB(
+      reformulate(c("x", term, "(1 | g)"), "count"),
+      d,
+      family = poisson(),
+      map = list(beta = factor(c(1, 2, NA))),
+      start = list(beta = c(0, 0, value))
+    )
+  }
+  # Another function of the z-score, which has no logarithm and no square root
+  # below the mean.
+  for (term in c("log(x)", "sqrt(x)", "log1p(x)", "I(1/x)")) {
+    expect_warning(
+      out <- table_regression(
+        held(term, 0.01),
+        standardized = "refit",
+        show_columns = c("b", "beta"),
+        output = "long"
+      ),
+      "cannot be re-evaluated on z-scored data",
+      class = "spicy_fallback"
+    )
+    b <- out$term[out$estimate_type == "B"]
+    expect_identical(b, c("(Intercept)", "x", term))
+    expect_false("beta" %in% out$estimate_type)
+  }
+  # The square of `x` is a square of its z-score: x = m + s z.
+  fit <- held("I(x^2)", 0.001)
+  m <- mean(d$x)
+  s <- sd(d$x)
+  A <- rbind(c(1, m, m^2), c(0, s, 2 * m * s), c(0, 0, s^2))
+  V <- vcov(fit)$cond
+  V[is.na(V)] <- 0
+  b <- glmmTMB::fixef(fit)$cond
+  expect_std_coefs(
+    fit,
+    setNames(drop(A %*% b), names(b)),
+    c(sqrt(diag(A %*% V %*% t(A)))[1:2], NA)
+  )
+})
