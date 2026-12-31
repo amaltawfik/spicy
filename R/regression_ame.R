@@ -634,9 +634,12 @@
   out <- list()
   for (v in intersect(vars, unlist(lapply(held, all.vars)))) {
     x <- data[[v]]
-    if (!is.numeric(x) || !is.null(dim(x))) {
+    if (!is.numeric(x) || NCOL(x) > 1L) {
       next
     }
+    # A matrix of one column, or an array of one dimension, is the vector it
+    # holds. haven refuses `dim<-` on a labelled number.
+    attr(x, "dim") <- NULL
     classes <- unlist(lapply(held, reads, v = v))
     terms <- unique(names(classes)[classes])
     if (
@@ -6042,8 +6045,8 @@ extract_ame_glm <- function(
     length,
     lapply(blocks, function(v) {
       x <- data[[gsub("`", "", v)]] %||% .term_values(v, data, fit)
-      # A number read as classes. A matrix has columns, no levels.
-      if (is.numeric(x) && is.null(dim(x))) {
+      # A number read as classes. A matrix of several columns has no levels.
+      if (is.numeric(x) && NCOL(x) == 1L) {
         x <- factor(x)
       }
       if (.spicy_is_categorical(x)) {

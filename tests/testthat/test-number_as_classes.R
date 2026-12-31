@@ -370,6 +370,37 @@ test_that("the numbers of interaction() are compared by value", {
   }
 })
 
+test_that("a number stored with a dim is compared by value as its vector", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  skip_if_not_installed("haven")
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("lme4")
+  vector <- nac_data()
+  array <- matrix <- vector
+  # tapply() gives an array of one dimension, and scale() a matrix.
+  array$a <- as.array(vector$a)
+  matrix$a <- as.matrix(vector$a)
+  expect_length(dim(array$a), 1L)
+  expect_length(dim(matrix$a), 2L)
+  for (call in list(
+    quote(lm(y ~ x + interaction(a, b), d)),
+    quote(lm(y ~ x + interaction(a, b, s), d)),
+    quote(glm(z ~ x + interaction(a, b), binomial, d)),
+    quote(MASS::polr(level ~ x + interaction(a, b), d, Hess = TRUE)),
+    quote(lme4::lmer(y ~ x + interaction(a, b) + (1 | id), d))
+  )) {
+    want <- nac_rows(call, "x", vector, c("b", "ame"))
+    of_a <- want$factor_term %in% "a" & !want$is_reference
+    expect_gte(sum(!is.na(want$estimate[of_a])), 1L)
+    for (d in list(array, matrix)) {
+      expect_no_warning(got <- nac_rows(call, "x", d, c("b", "ame")))
+      expect_equal(got$estimate, want$estimate, tolerance = 1e-6)
+      expect_equal(got, want, tolerance = 1e-3, ignore_attr = TRUE)
+    }
+  }
+})
+
 test_that("a 0/1 number of interaction() has a row of its own", {
   skip_on_cran()
   skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
