@@ -1356,7 +1356,8 @@ output may still change.
     kept outside its data has no AME, and the warning says how to
     refit.
   * An `lm()` or `glm()` model with an aliased coefficient keeps the
-    standard errors of its AME. They were empty.
+    standard errors of its AME, as does a `glmmTMB()` model with random
+    effects. They were empty.
   * An aliased predictor of a `svyglm()`, `lmer()`, or `glmer()` model
     has empty AME cells. It showed an AME of 0.
   * A `survreg()`, `polr()`, or `svyolr()` model with an aliased
