@@ -384,8 +384,17 @@
 # MASS::polr() with a logit link, and takes a column `w` of the data for their
 # weights. The variance is then that of another model: it is taken here over the
 # same replicates of the model of the fit, once, where the fit enters a table
-# (.fit_as_omit()).
+# (.fit_as_omit()). Neither variance is had without the design: refused.
 .svyolr_own_replicates <- function(fit) {
+  if (inherits(fit, "svyolr") && is.null(.design_rows(fit))) {
+    spicy_abort(
+      c(
+        "The variance of a `svyolr` fit needs its survey design, which this one no longer holds.",
+        "i" = "Refit the model on its design."
+      ),
+      class = "spicy_unsupported"
+    )
+  }
   design <- if (inherits(fit, "svyolr")) fit$survey.design
   if (
     !inherits(design, "svyrep.design") ||

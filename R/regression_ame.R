@@ -2190,8 +2190,7 @@ build_factor_ame_contrast <- function(fit, v, lvl, ref) {
   # One per row of .design_ame_data(), 0 outside the domain of a calibrated
   # design.
   if (.is_design_fit(fit)) {
-    w <- tryCatch(.design_weights(fit$survey.design), error = function(e) NULL)
-    return(if (!is.null(w)) as.numeric(w)[.design_fit_rows(fit)])
+    return(.design_rows(fit)$weights)
   }
   # fixest: weights() pads the rows dropped for NA with NA, while
   # .fixest_weights() has one per row of the estimation sample (the rows
@@ -3646,27 +3645,38 @@ extract_ame_glm <- function(
 # of its fitted values, those of zero weight among them (the rows outside
 # the domain of a calibrated design); NULL without the design.
 .design_ame_data <- function(fit) {
-  dat <- .design_data(fit)
-  if (is.data.frame(dat)) dat[.design_fit_rows(fit), , drop = FALSE]
+  .design_rows(fit)$data
 }
 
-# The data the fit was given by its design.
-.design_data <- function(fit) {
-  tryCatch(stats::model.frame(fit$survey.design), error = function(e) NULL)
-}
-
-# The place of the rows of the fit in its design. survey leaves in it the
-# rows the fit used, in their order, but in a calibrated design, whose rows
-# without a value of the model stay with a weight of 0: matched by name. The
-# replicates of a tibble number their rows again.
-.design_fit_rows <- function(fit) {
-  rn <- if (inherits(fit, "svyolr")) {
-    rownames(fit$fitted.values)
-  } else {
-    names(fit$fitted.values)
+# The `data` of the rows a fit used and their `weights`, read in its design.
+# survey leaves in it the rows the fit used, in their order, but in a
+# calibrated design, whose rows without a value of the model stay with a weight
+# of 0: matched by name. The replicates of a tibble number their rows again. A
+# svyglm keeps the same data and weights itself, the weights among the data or,
+# on replicate weights, in its model frame: they serve once the design is off
+# the fit. A svyolr does not, and then has neither: NULL.
+.design_rows <- function(fit) {
+  p <- fit$fitted.values
+  rn <- if (is.matrix(p)) rownames(p) else names(p)
+  design <- fit[["survey.design"]]
+  data <- tryCatch(stats::model.frame(design), error = function(e) NULL)
+  w <- tryCatch(.design_weights(design), error = function(e) NULL)
+  if (!is.data.frame(data) || length(w) != nrow(data)) {
+    data <- fit[["data"]]
+    w <- data[[".survey.prob.weights"]]
   }
-  own <- rownames(.design_data(fit))
-  if (length(own) == length(rn)) seq_along(rn) else match(rn, own)
+  if (!is.data.frame(data)) {
+    return(NULL)
+  }
+  at <- if (nrow(data) == length(rn)) {
+    seq_along(rn)
+  } else {
+    match(rn, rownames(data))
+  }
+  w <- w[at] %||% stats::model.weights(fit[["model"]])
+  if (length(w) == length(rn)) {
+    list(data = data[at, , drop = FALSE], weights = as.numeric(w))
+  }
 }
 
 
@@ -5059,7 +5069,7 @@ extract_ame_glm <- function(
   }
 }
 
-.warn_ame_data_check <- function(fit, reason) {
+.warn_ame_data_check <- function(fit, reason, class = "spicy_fallback") {
   hint <- if (!is.null(attr(reason, "hint"))) {
     attr(reason, "hint")
   } else if (isTRUE(attr(reason, "from_frame")) && inherits(fit, "gam")) {
@@ -5084,7 +5094,7 @@ extract_ame_glm <- function(
       "i" = hint,
       "i" = "AME column will be en-dashed in the displayed table."
     ),
-    class = "spicy_fallback"
+    class = class
   )
 }
 
@@ -5149,6 +5159,17 @@ extract_ame_glm <- function(
   why <- .ame_no_predictor(fit)
   if (!is.null(why)) {
     .warn_ame_data_check(fit, why)
+    return(NULL)
+  }
+  if (.is_design_fit(fit) && is.null(.design_rows(fit))) {
+    .warn_ame_data_check(
+      fit,
+      structure(
+        "it no longer holds its survey design, whose weights the AME needs.",
+        hint = "Refit the model on its design."
+      ),
+      class = "spicy_undefined_stat"
+    )
     return(NULL)
   }
   # The terms that read the other rows (`age - mean(age)`) are held at what

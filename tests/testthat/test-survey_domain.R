@@ -396,3 +396,93 @@ test_that("a cloglog svyolr has the AME of the link of its probabilities", {
     }
   }
 })
+
+# A fit whose design was taken off: a svyglm keeps the data and the weights
+# the design gave it.
+without_design <- function(fit) {
+  fit$survey.design <- NULL
+  fit
+}
+
+test_that("a svyglm without its design has the AME of its own weights", {
+  dom_skip()
+  d <- dom_api()
+  d$meals[c(3, 50)] <- NA
+  d$tried <- rep_len(3:6, nrow(d))
+  d$passed <- 3L * d$award
+  design <- dom_raked(dom_design(d))
+  kept <- !is.na(d$meals)
+  w <- stats::weights(design)
+  fit <- dom_glm(award ~ ell + meals + stype, design)
+  equal <- dom_by_hand(fit, d[kept, ], rep(1, sum(kept)))
+  weighted <- dom_by_hand(fit, d[kept, ], w[kept])
+  expect_gt(max(abs(equal$est / weighted$est - 1)), 0.01)
+  replicates <- dom_raked(survey::as.svrepdesign(dom_design(d)))
+  expect_equal(unname(stats::weights(replicates, "sampling")), unname(w))
+  primary <- kept & d$stype == "E"
+  # survey multiplies the weights of the design by those of the call.
+  shares <- suppressWarnings(survey::svyglm(
+    I(passed / tried) ~ ell + meals,
+    design,
+    weights = tried,
+    family = stats::quasibinomial()
+  ))
+  fits <- list(
+    "linearized" = fit,
+    "replicate weights" = dom_glm(award ~ ell + meals + stype, replicates),
+    "counts" = dom_glm(cbind(passed, tried - passed) ~ ell + meals, design),
+    "weights of the call" = shares,
+    "offset" = dom_glm(award ~ ell + meals + offset(meals / 100), design)
+  )
+  for (label in names(fits)) {
+    expect_domain(without_design(fits[[label]]), d[kept, ], w[kept], label)
+  }
+  expect_domain(
+    without_design(dom_glm(award ~ ell + meals, subset(design, stype == "E"))),
+    d[primary, ],
+    w[primary],
+    "domain"
+  )
+  # A design that holds one of the two alone.
+  for (part in c("variables", "prob")) {
+    left <- fit
+    left$survey.design[[part]] <- NULL
+    expect_domain(left, d[kept, ], w[kept], part)
+  }
+})
+
+test_that("a design fit without its weights has no AME, and says why", {
+  dom_skip()
+  d <- dom_api()
+  whole <- dom_glm(award ~ ell + meals, dom_raked(dom_design(d)))
+  fit <- without_design(whole)
+  fit$data <- NULL
+  said <- testthat::capture_warnings(
+    rows <- as.data.frame(
+      table_regression(fit, show_columns = c("b", "se", "ame"), output = "long")
+    )
+  )
+  expect_length(said, 1L)
+  expect_match(said, "no longer holds its survey design", fixed = TRUE)
+  expect_warning(dom_ame(fit), class = "spicy_undefined_stat")
+  expect_false("ame" %in% rows$estimate_type[!is.na(rows$estimate)])
+  # The coefficients are those of the fit.
+  b <- rows[rows$estimate_type == "B", ]
+  b <- b[match(names(whole$coefficients), b$term), ]
+  expect_equal(b$estimate, unname(whole$coefficients))
+  expect_equal(b$std.error, unname(sqrt(diag(stats::vcov(whole)))))
+})
+
+test_that("a svyolr without its design is refused, and says why", {
+  dom_skip()
+  design <- dom_design(dom_api())
+  # survey keeps in the fit neither its data nor its weights.
+  for (des in list(design, survey::as.svrepdesign(design))) {
+    fit <- suppressWarnings(survey::svyolr(grade ~ ell + meals, des))
+    expect_error(
+      table_regression(without_design(fit)),
+      "needs its survey design",
+      class = "spicy_unsupported"
+    )
+  }
+})

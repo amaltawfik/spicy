@@ -106,8 +106,9 @@ as_regression_frame.svyglm <- function(
 
   # survey's summary() returns a coefficient matrix with
   # Estimate / Std. Error / t value / Pr(>|t|). Read directly when
-  # available; fall back to recomputing if the API ever changes.
-  sm <- tryCatch(summary(fit), error = function(e) NULL)
+  # available; fall back to recomputing if the API ever changes. Its
+  # dispersion, not read here, warns on replicate weights without the design.
+  sm <- tryCatch(suppressWarnings(summary(fit)), error = function(e) NULL)
   if (
     !is.null(sm) &&
       !is.null(sm$coefficients) &&
