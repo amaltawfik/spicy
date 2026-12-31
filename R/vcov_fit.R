@@ -11,9 +11,10 @@
 #   * the inverse. The information on a coefficient grows with the square of the
 #     unit of its predictor. nnet, MASS and survey take a pseudo-inverse, which
 #     sets to 0 the singular values under 1.5e-8 times the largest, those of
-#     the other coefficients; flexsurv raises the small eigenvalues of the
-#     variance to 1e-8 times the largest, and maxLik gives infinite variances
-#     when the eigenvalues span more than 1e12.
+#     the other coefficients; so does mclogit where solve() stops, beside an
+#     income in francs and its square. flexsurv raises the small eigenvalues of
+#     the variance to 1e-8 times the largest, and maxLik gives infinite
+#     variances when the eigenvalues span more than 1e12.
 #   * the information. optim() differentiates the gradient with steps of 1e-3 on
 #     the coefficients, whatever the predictor: over an income of 3000, such a
 #     step moves the linear predictor by 3.
@@ -38,6 +39,8 @@
     .clmm_vcov(fit)
   } else if (inherits(fit, "multinom")) {
     .multinom_vcov(fit)
+  } else if (inherits(fit, "mblogit")) {
+    .inverse_information(fit$information.matrix)
   } else if (inherits(fit, c("zeroinfl", "hurdle"))) {
     .pscl_vcov(fit)
   } else if (inherits(fit, "flexsurvreg")) {
@@ -74,7 +77,7 @@
 
 # The classes .fit_vcov() does not take from vcov(), for the functions of
 # other packages, which would call it.
-.OWN_VCOV_CLASSES <- c("polr", "multinom", "zeroinfl", "hurdle")
+.OWN_VCOV_CLASSES <- c("polr", "multinom", "mblogit", "zeroinfl", "hurdle")
 
 # The inverse of the information `H`, NA when it is singular. It is put at unit
 # diagonal first, where the units of the predictors leave the condition and the

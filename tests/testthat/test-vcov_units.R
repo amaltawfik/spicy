@@ -1,7 +1,7 @@
 # The standard errors of a table do not depend on the units of the predictors:
 # an income of mean 3u and standard deviation u gives the same B * u, SE * u, p
-# and AME * u at every u. The variances of nnet, MASS, pscl, flexsurv, maxLik,
-# survey, glmmTMB and lme4 do not hold to it, most of them without a word
+# and AME * u at every u. The variances of nnet, MASS, mclogit, pscl, flexsurv,
+# maxLik, survey, glmmTMB and lme4 do not hold to it, most of them without a word
 # (R/vcov_fit.R). The oracles are not spicy's: the same model in units of 1,
 # ordinal::clm() and survival::survreg(), whose second derivatives are
 # analytic, lme4 against glmmTMB, and log-likelihoods written here and
@@ -53,14 +53,15 @@ vu_in <- function(d, u) {
   d
 }
 
-# The rows of the table of `fit`, those of the income brought to units of 1.
-# A correlation has no unit.
+# The rows of the table of `fit`, those of the income and of its square brought
+# to units of 1. A correlation has no unit.
 vu_rows <- function(fit, u, ...) {
   td <- as.data.frame(broom::tidy(table_regression(fit, ...)))
   if ("ame" %in% list(...)$show_columns) {
     expect_true("ame" %in% td$estimate_type)
   }
-  k <- ifelse(grepl("income", td$term) & !grepl("::cor", td$term), u, 1)
+  power <- grepl("income", td$term) + grepl("income^2", td$term, fixed = TRUE)
+  k <- ifelse(grepl("::cor", td$term), 1, u^power)
   data.frame(
     row = paste(td$outcome_level, td$term, td$estimate_type),
     term = td$term,
@@ -269,6 +270,29 @@ test_that("multinom: aliased columns keep the variance of nnet, in every unit", 
   expect_lt(max(abs(variance(1, .fit_vcov) - nnet)), 1e-8)
   own <- variance(1000, .fit_vcov)
   expect_lt(max(abs(own - nnet) / pmax(nnet, 1e-6)), 1e-2)
+})
+
+# ---- mblogit -----------------------------------------------------------------
+
+test_that("mblogit: the same table in every unit, an income and its square", {
+  skip_on_cran()
+  skip_if_not_installed("mclogit")
+  skip_if_not_installed("broom")
+  skip_if_not_installed("marginaleffects")
+  d <- vu_data()
+  model <- function(d) {
+    mclogit::mblogit(nom ~ income + I(income^2) + x2, data = d, trace = FALSE)
+  }
+  columns <- c(VU_AME, "ame_p")
+  expect_unit_free(model, d, 1000, show_columns = columns)
+  expect_unit_free(
+    model,
+    d,
+    1000,
+    vcov = "CR1",
+    cluster = d$id,
+    show_columns = columns
+  )
 })
 
 # ---- zeroinfl and hurdle -----------------------------------------------------

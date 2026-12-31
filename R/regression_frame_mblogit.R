@@ -163,10 +163,10 @@ as_regression_frame.mblogit <- function(
 
 # The coefs of an mblogit fit: the rows of .multinom_coefs(), one block per
 # non-reference category, with its reference rows. Standard errors from
-# vcov(), keyed "<category>~<term>".
+# .fit_vcov(), keyed "<category>~<term>".
 .mblogit_coefs <- function(fit, ci_level) {
   cm <- fit$coefmat
-  se_all <- sqrt(diag(as.matrix(stats::vcov(fit))))
+  se_all <- sqrt(diag(.fit_vcov(fit)))
   shim <- .mblogit_term_shim(fit)
   factor_meta <- detect_factor_term_meta(shim)
   pred_names <- colnames(cm)
