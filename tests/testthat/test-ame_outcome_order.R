@@ -103,6 +103,33 @@ test_that("the AME of the other ordinal fits come in the order of the outcome", 
   expect_outcome_order(quote(rms::lrm(OUTCOME ~ x, d)), by_factor)
 })
 
+# survey looks for the design again where the formula was written. Out of the
+# session, model.frame() fails, and the categories came by name.
+test_that("the AME of a svyolr whose design is gone keep that order", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("survey")
+  outcome <- level ~ x
+  fit_on <- function(d) {
+    own_design <- survey::svydesign(ids = ~1, weights = ~w, data = d)
+    survey::svyolr(outcome, own_design)
+  }
+  fit <- fit_on(outcome_data())
+  expect_error(stats::model.frame(fit))
+  rows <- as.data.frame(
+    table_regression(fit, show_columns = c("b", "ame"), output = "long")
+  )
+  rows <- rows[rows$estimate_type == "ame", ]
+  expect_equal(rows$outcome_level, outcome_levels)
+  # The columns of the printed table.
+  shown <- capture.output(print(
+    table_regression(fit, show_columns = c("b", "ame"))
+  ))
+  head <- grep("AME very low", shown, value = TRUE)[1L]
+  named <- regmatches(head, gregexpr("(very )?(low|high)", head))[[1L]]
+  expect_equal(named, outcome_levels)
+})
+
 # The reference category has no coefficients: its AME come last.
 test_that("the AME of a multinomial fit come in the order of the outcome", {
   skip_on_cran()
