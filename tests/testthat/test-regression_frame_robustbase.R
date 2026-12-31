@@ -724,7 +724,11 @@ test_that("the AME of a glmrob on cbind() weights each row by its trials", {
   skip_if_not_installed("robustbase")
   skip_if_not_installed("marginaleffects")
   withr::local_seed(2)
-  d <- data.frame(x = stats::rnorm(40), m = rep(c(5, 20, 80, 160), 10))
+  # The trials grow with x, and the slope with them.
+  d <- data.frame(
+    x = seq(-2, 2, length.out = 40),
+    m = rep(c(5, 160), each = 20)
+  )
   d$s <- stats::rbinom(40, d$m, stats::plogis(0.8 * d$x - 0.5))
   fit <- robustbase::glmrob(cbind(s, m - s) ~ x, stats::binomial, d)
   # The average over the trials and its SE by the delta method, by hand.
@@ -741,7 +745,8 @@ test_that("the AME of a glmrob on cbind() weights each row by its trials", {
     sqrt(drop(J %*% stats::vcov(fit) %*% J)),
     tolerance = 1e-3
   )
-  expect_gt(abs(mean(b * v) / over(b * v) - 1), 0.005)
+  # The average over the rows is another number.
+  expect_gt(abs(mean(b * v) / over(b * v) - 1), 0.05)
 })
 
 test_that("exponentiate gives IRR and MR, and is ignored on an identity link", {
