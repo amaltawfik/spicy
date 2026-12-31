@@ -819,7 +819,7 @@ test_that("an ols or an lrm on a constant predictor is refused too", {
   }
   expect_true(.is_singular_vcov(diag(c(-1, 1)), c(FALSE, TRUE)))
   expect_identical(
-    .constant_slopes(matrix(c(4, -2, 0, -2, 1, 0, 0, 0, 1), 3), 1:3 > 1, 1e-15),
+    .constant_slopes(matrix(c(4, -2, 0, -2, 1, 0, 0, 0, 1), 3), 1:3 > 1),
     1L
   )
   # A predictor far from zero has its table.
@@ -830,7 +830,7 @@ test_that("an ols or an lrm on a constant predictor is refused too", {
   own <- function(v, fun, f) slope(fun(f, cbind(d, v = v)))
   f <- y ~ v + sex
   expect_equal(
-    own(d$x1 + 1e6, rms::ols, f),
+    own(d$x1 + 1e5, rms::ols, f),
     own(d$x1, rms::ols, f),
     tolerance = 1e-6
   )

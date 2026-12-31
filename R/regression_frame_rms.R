@@ -452,8 +452,7 @@ as_regression_frame.Glm <- function(
   # A constant is a combination of the intercept alone: with an indicator per
   # category, each is one of the intercept and of the others.
   if (length(gone) == 0L && !.is_singular_vcov(V, slopes)) {
-    tol <- if (inherits(fit, "ols")) 1e-15 else 4e-14
-    constant <- names(b)[slopes][.constant_slopes(V, slopes, tol)]
+    constant <- names(b)[slopes][.constant_slopes(V, slopes)]
     if (length(constant) == 0L) {
       return(invisible(NULL))
     }
@@ -495,9 +494,9 @@ as_regression_frame.Glm <- function(
 # combination of the others. As the rounding goes, ols() then drops a column as
 # lm() does, or gives slopes of 1e13, and lrm() one solution among others: the
 # variance is that of the whole design (rms 8.3.0). It has a negative diagonal,
-# or the smallest eigenvalue of its correlations is below 2e-15, where two
-# predictors apart by one part in a million leave 5e-13 and an outcome that a
-# predictor separates 7e-7. The bound is the tolerance of lm(), squared.
+# or the smallest eigenvalue of its correlations is 0 to the rounding: 2e-15 at
+# most over 3 to 61 slopes, where two predictors apart by one part in a million
+# leave 4e-13 and an outcome that a predictor separates 7e-7.
 .is_singular_vcov <- function(V, slopes = rep(TRUE, ncol(V))) {
   v <- diag(V)
   # 0 for a fit without residuals, NaN for one without residual df.
@@ -508,17 +507,18 @@ as_regression_frame.Glm <- function(
     return(TRUE)
   }
   r <- stats::cov2cor(V)[slopes, slopes, drop = FALSE]
-  ncol(r) > 1L && min(eigen(r, TRUE, only.values = TRUE)$values) < 1e-14
+  ncol(r) > 1L && min(eigen(r, TRUE, only.values = TRUE)$values) < 4e-14
 }
 
 # Which of the `slopes` are those of a constant: ols() keeps it beside the
 # intercept, with estimates of 1e12, and an ordinal lrm() can. Their
-# correlation with the intercept is 1 to the rounding, 3e-16 for ols() and
-# 2e-15 for lrm(). A predictor far from zero leaves 5e-15 when its mean is
-# 1e7 times its standard deviation, and 7e-13 for 1e6, the most lrm() can fit.
-.constant_slopes <- function(V, slopes, tol) {
+# correlation with the intercept is 1 to the rounding: 3e-16 off for ols(),
+# 2e-15 for lrm(). A predictor whose mean is m times its standard deviation
+# leaves about 1 / (2 m^2), the bound for m of 3.5 million. lrm() fits none
+# beyond 1 million.
+.constant_slopes <- function(V, slopes) {
   r <- abs(suppressWarnings(stats::cov2cor(V)))[!slopes, slopes, drop = FALSE]
-  which(apply(r > 1 - tol, 2L, any))
+  which(apply(r > 1 - 4e-14, 2L, any))
 }
 
 
