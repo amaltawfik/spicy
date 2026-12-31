@@ -260,7 +260,9 @@ note, and a warning says that it does not count.
 \item The AME uses the variance matrix of the table. Under \code{"CR0"}
 to \code{"CR3"} it is tested on the Satterthwaite df of its own
 contrast, as each coefficient is on its own. It is refused for a
-model with instruments.
+model with instruments. A term that reads the panel, \code{lag(x)},
+\code{diff(x)} or \code{Between(x)}, is held at its values in the fit: the
+other predictors have their AME, and \code{x} has none, with a warning.
 \item Weights (\verb{weights =}): a pooled model is the weighted \code{lm()},
 with its R-squared and adjusted R-squared. A within model is the
 weighted fixed-effects model when its weights do not vary within

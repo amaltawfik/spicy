@@ -65,12 +65,16 @@
 # The data the fit was called on, NULL when it cannot be found (a fit made
 # inside a function whose data no longer exists). The columns of a
 # `pdata.frame` lose the class and the index plm gives them ("pseries"),
-# which predict() and marginaleffects do not read.
+# which predict() and marginaleffects do not read; its index is among them,
+# with `drop.index = TRUE` too.
 .plm_data <- function(fit) {
   env <- environment(stats::formula(fit)) %||% globalenv()
   d <- tryCatch(eval(fit$call$data, env), error = function(e) NULL)
   if (inherits(d, "pdata.frame")) {
+    index <- as.list(attr(d, "index"))
     d <- as.data.frame(d, keep.attributes = FALSE)
+    left <- setdiff(names(index), names(d))
+    d[left] <- index[left]
   }
   if (is.data.frame(d)) d
 }
@@ -933,12 +937,20 @@ as_regression_frame.plm <- function(
   match(key_m, key_d)
 }
 
+# The variables of the index that are columns of the data `dat` of a plm fit:
+# the individual, the period, and the group when there is one. The periods plm
+# numbers itself are not, whatever the data hold under that name.
+.plm_index_columns <- function(fit, dat) {
+  nm <- names(.plm_index(fit, group = TRUE))
+  period <- if (!anyNA(.plm_row_positions(fit, dat) %||% NA)) nm[2L]
+  intersect(c(nm[1L], period, nm[-(1:2)]), names(dat))
+}
+
 # The data plm evaluates the formula of a fit on: sorted by the index (the
 # group when there is one, the individual, the period), a predictor kept
-# outside them included. The periods it numbers itself, whatever the data hold
-# under that name, follow the order of the data. The names of the rows stay
-# where they were before the sort, as in the model frame. NULL when the data
-# cannot be found.
+# outside them included. The periods it numbers itself follow the order of the
+# data. The names of the rows stay where they were before the sort, as in the
+# model frame. NULL when the data cannot be found.
 .plm_sorted_data <- function(fit) {
   dat <- .plm_data(fit)
   if (is.null(dat)) {
@@ -947,8 +959,7 @@ as_regression_frame.plm <- function(
   # plm names the columns as data.frame() does: "my.exp" for `my exp`.
   names(dat) <- make.names(names(dat), unique = TRUE)
   nm <- names(.plm_index(fit, group = TRUE))
-  period <- if (!anyNA(.plm_row_positions(fit, dat) %||% NA)) nm[2L]
-  keys <- intersect(c(nm[-(1:2)], nm[1L], period), names(dat))
+  keys <- intersect(c(nm[-(1:2)], nm), .plm_index_columns(fit, dat))
   if (length(keys) > 0L) {
     keys <- lapply(dat[keys], as.factor)
     sorted <- dat[do.call(order, unname(keys)), , drop = FALSE]
@@ -958,43 +969,79 @@ as_regression_frame.plm <- function(
   .ame_add_outside(dat, fit, environment(stats::formula(fit)))
 }
 
-# The data of the fit reduced to the rows it used, for its average
-# marginal effects: plm drops the rows with a missing value, and an
-# average over every row of the data would count them. The rows are those
-# the index identifies; when it cannot (an index plm built itself), the
-# complete cases of the variables of the formula, kept only if they
-# number the rows of the fit. They come in the order of the fit. NULL when
-# the rows cannot be told: the data cannot be found, or they changed after
-# the fit.
+# The sorted data `dat` of a plm fit as its formula reads them, a
+# `pdata.frame`: each column carries the index, which `lag()`, `diff()` and
+# `Between()` of plm take from it, and the variables of the index are factors.
+.plm_panel <- function(fit, dat) {
+  index <- .plm_index_columns(fit, dat)
+  if (length(index) > 0L && !names(.plm_index(fit))[2L] %in% index) {
+    index <- index[1L]
+  }
+  panel <- tryCatch(
+    suppressWarnings(plm::pdata.frame(
+      dat,
+      # Without a column for the individuals, their number, those the fit left
+      # out included.
+      index = if (length(index) > 0L) {
+        index
+      } else {
+        eval(fit$call$index, environment(stats::formula(fit)))
+      },
+      row.names = FALSE
+    )),
+    error = function(e) dat
+  )
+  row.names(panel) <- row.names(dat)
+  panel
+}
+
+# The rows of `panel` (.plm_panel()) that a plm fit used, in the order of the
+# fit: those its index identifies; when it cannot (two rows of an individual in
+# one period), the complete cases of the variables of the formula, if they
+# number the rows of the fit. NULL when the rows cannot be told: the data
+# changed after the fit.
+.plm_used_rows <- function(fit, panel) {
+  key <- function(index) paste(index[[1L]], index[[2L]], sep = "\r")
+  index <- attr(panel, "index")
+  rows <- if (!is.null(index)) match(key(.plm_index(fit)), key(index))
+  if (is.null(rows) || anyNA(rows) || anyDuplicated(rows) > 0L) {
+    dat <- as.data.frame(panel, keep.attributes = FALSE)
+    vars <- intersect(all.vars(stats::formula(fit)), names(dat))
+    rows <- which(stats::complete.cases(dat[, vars, drop = FALSE]))
+  }
+  if (length(rows) == nrow(stats::model.frame(fit))) rows
+}
+
+# The data of the fit reduced to the rows it used, for its average marginal
+# effects: plm drops the rows with a missing value, and an average over every
+# row of the data would count them. They come in the order of the fit. NULL when
+# the data cannot be found, or their rows be told.
 .plm_used_data <- function(fit) {
   dat <- .plm_sorted_data(fit)
   if (is.null(dat)) {
     return(NULL)
   }
-  pos <- .plm_row_positions(fit, dat)
-  if (is.null(pos) || anyNA(pos) || anyDuplicated(pos) > 0L) {
-    vars <- intersect(all.vars(stats::formula(fit)), names(dat))
-    pos <- which(stats::complete.cases(dat[, vars, drop = FALSE]))
-    if (length(pos) != nrow(stats::model.frame(fit))) {
-      return(NULL)
-    }
+  panel <- .plm_panel(fit, dat)
+  rows <- .plm_used_rows(fit, panel)
+  if (!is.null(rows)) {
+    .plm_index_as_read(dat, fit, panel, rows)[rows, , drop = FALSE]
   }
-  .plm_index_as_read(dat, fit, pos)[pos, , drop = FALSE]
 }
 
 # The sorted data `dat` of a plm fit, of which it used the rows `rows`, with
 # the variables of its index as its formula reads them. plm makes factors of
-# them: `year` has one coefficient per year, `as.numeric(year)` is its rank and
-# `as.numeric(as.character(year))` its value. Each is a number when a number
-# gives the columns of the model frame, its values or its ranks, else that
-# factor.
-.plm_index_as_read <- function(dat, fit, rows) {
+# them (.plm_panel()): `year` has one coefficient per year, `as.numeric(year)`
+# is its rank and `as.numeric(as.character(year))` its value. Each is a number
+# when a number gives the columns of the model frame, its values or its ranks,
+# else that factor.
+.plm_index_as_read <- function(dat, fit, panel, rows) {
   mf <- stats::model.frame(fit)
   read <- .terms_variables(attr(mf, "terms"))
   env <- environment(stats::formula(fit))
-  for (v in intersect(names(.plm_index(fit, group = TRUE)), names(dat))) {
+  panel <- as.data.frame(panel, keep.attributes = FALSE)
+  for (v in intersect(names(.plm_index(fit, group = TRUE)), names(panel))) {
     calls <- Filter(function(e) v %in% all.vars(e), read)
-    own <- as.factor(dat[[v]])
+    own <- as.factor(panel[[v]])
     for (x in list(dat[[v]], as.integer(own), own)) {
       dat[[v]] <- x
       if (.freeze_agrees(calls, dat, env, mf, rows)) {

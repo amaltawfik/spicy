@@ -195,7 +195,9 @@
 #'   \item The AME uses the variance matrix of the table. Under `"CR0"`
 #'     to `"CR3"` it is tested on the Satterthwaite df of its own
 #'     contrast, as each coefficient is on its own. It is refused for a
-#'     model with instruments.
+#'     model with instruments. A term that reads the panel, `lag(x)`,
+#'     `diff(x)` or `Between(x)`, is held at its values in the fit: the
+#'     other predictors have their AME, and `x` has none, with a warning.
 #'   \item Weights (`weights =`): a pooled model is the weighted `lm()`,
 #'     with its R-squared and adjusted R-squared. A within model is the
 #'     weighted fixed-effects model when its weights do not vary within

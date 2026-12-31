@@ -92,7 +92,9 @@
 # of "b", and fails in a prediction as well, where it says so.
 .by_row <- function(e, data, env) {
   value <- function(rows) {
-    d <- data[rows, , drop = FALSE]
+    # The rows of a `pdata.frame` keep the index of the panel, which its
+    # columns carry once it is a data frame.
+    d <- as.data.frame(data[rows, , drop = FALSE])
     x <- tryCatch(
       suppressWarnings(suppressMessages(eval(e, d, env))),
       error = function(e) NULL
@@ -224,7 +226,7 @@
     return(list(function() .nlme_get_data(fit)))
   }
   if (inherits(fit, "plm")) {
-    return(list(function() .plm_sorted_data(fit)))
+    return(list(function() .plm_panel(fit, .plm_sorted_data(fit))))
   }
   if (.is_design_fit(fit)) {
     return(list(
@@ -372,11 +374,14 @@
     if (!is.data.frame(d) || nrow(d) < 2L) {
       next
     }
+    given <- d
     d <- as.data.frame(d)
+    # Lost with the class of a `pdata.frame`.
+    attr(d, "row.names") <- attr(given, "row.names")
     unnamed <- vapply(calls, .names_no_column, NA, data = d, env = env)
     out$unnamed <- names(calls)[unnamed]
     named <- calls[!unnamed]
-    moving <- vapply(named, function(e) !.by_row(e, d, env), NA)
+    moving <- vapply(named, function(e) !.by_row(e, given, env), NA)
     out$found <- names(named)[moving]
     loose <- named[moving | vapply(named, .labels_by_rank, NA)]
     if (length(loose) == 0L) {
@@ -386,7 +391,7 @@
     if (!.freeze_agrees(frozen, d, env, mf)) {
       next
     }
-    free <- vapply(frozen, .by_row, NA, data = d, env = env)
+    free <- vapply(frozen, .by_row, NA, data = given, env = env)
     out$held <- c(out$held, names(loose)[!free])
     out$fit <- .map_terms(fit, function(tt) {
       .set_predvars(tt, loose[free], frozen[free])

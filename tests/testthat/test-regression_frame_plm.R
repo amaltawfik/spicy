@@ -1752,6 +1752,64 @@ test_that("plm: an index with the group of the individuals gives the same table"
   )
 })
 
+test_that("plm: a term that reads the panel is held at its values in the fit", {
+  skip_on_cran()
+  skip_if_not_installed("plm", "2.6-6")
+  skip_if_not_installed("marginaleffects", "1.0.0")
+  G <- .plm_grunfeld()
+  by_firm <- function(f) stats::ave(G$capital, G$firm, FUN = f)
+  G$before <- by_firm(function(x) c(NA, x[-length(x)]))
+  G$change <- by_firm(function(x) c(NA, diff(x)))
+  G$level <- by_firm(mean)
+  set.seed(9)
+  G <- G[sample(nrow(G)), ]
+  Between <- plm::Between
+  held <- function(fit, column) {
+    says <- paste0(
+      "No AME for `capital`: the value of `",
+      column,
+      "` depends on the other rows of the data."
+    )
+    expect_warning(
+      rows <- .plm_ame_rows(fit),
+      says,
+      fixed = TRUE,
+      class = "spicy_undefined_stat"
+    )
+    rows
+  }
+  # In no order; in that of an index of one variable, plm numbering the periods;
+  # in that of a number of individuals, one of them without a complete row.
+  ordered <- G[order(G$firm, G$year), names(G) != "year"]
+  counted <- ordered[names(ordered) != "firm"]
+  counted$value[ordered$firm == 3] <- NA
+  data <- list(
+    list(G, c("firm", "year")),
+    list(ordered, "firm"),
+    list(counted, 10)
+  )
+  cases <- list(
+    c("lag(capital)", "before", "within"),
+    c("lag(capital)", "before", "pooling"),
+    c("diff(capital)", "change", "within"),
+    c("Between(capital)", "level", "pooling")
+  )
+  for (case in cases) {
+    for (d in data) {
+      fit <- function(x) {
+        f <- stats::as.formula(paste("inv ~ value *", x))
+        plm::plm(f, d[[1]], index = d[[2]], model = case[3])
+      }
+      want <- .plm_ame_rows(fit(case[2]))
+      .expect_same_ame(
+        held(fit(case[1]), case[1]),
+        want[want$term == "value", ],
+        paste(case[3], case[1], toString(d[[2]]))
+      )
+    }
+  }
+})
+
 test_that("the AME fall back to the model variance with a warning only when a robust one is asked", {
   skip_on_cran()
   skip_if_not_installed("plm", "2.6-6")
