@@ -258,7 +258,7 @@ test_that(".re_components_on_scale('variance') is a no-op", {
       invokeRestart("muffleWarning")
     }
   )
-  grep("random effects", msgs, value = TRUE, fixed = TRUE)
+  grep("no model in the table has random", msgs, value = TRUE, fixed = TRUE)
 }
 
 test_that("a re_* argument on a table without random effects warns once", {
