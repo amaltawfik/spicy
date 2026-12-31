@@ -804,11 +804,11 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
 
 # TRUE when the fit has a random-effect term in any of its formulas
 # (conditional, zero-inflation or dispersion): a random intercept in the
-# zi formula alone still makes a mixed model.
+# zi formula alone still makes a mixed model. A smooth alone does not.
 .glmmTMB_has_re <- function(fit) {
   any(vapply(
-    fit$modelInfo$reTrms,
-    function(r) length(r$cnms) > 0L,
+    names(.GLMMTMB_RE_PARS),
+    function(part) length(.glmmTMB_flist(fit, part)) > 0L,
     logical(1)
   ))
 }

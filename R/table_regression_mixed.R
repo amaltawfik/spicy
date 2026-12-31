@@ -370,9 +370,9 @@
 #' the quantity Stata's `margins` reports after `melogit`. It is the default
 #' (`ame_re = "marginal"`) of the classes that compute it: `glmer()`,
 #' `glmer.nb()`, `lmer()`, `lme()`, and `glmmTMB()` without zero-inflation,
-#' hurdle, truncated or ordered family. A `glmmTMB()` fit with a
-#' zero-inflation part, a hurdle, truncated or ordered family keeps the
-#' conditional AME, as before. For each observation the integral has one
+#' hurdle, truncated or ordered family and without a smooth. Any other
+#' `glmmTMB()` fit keeps the conditional AME, as before; that of a fit with
+#' a smooth follows its curve. For each observation the integral has one
 #' dimension, whatever the random slopes and grouping factors, and is
 #' computed by Gauss-Hermite quadrature. The delta-method standard errors
 #' carry the uncertainty of the variance parameters as well as that of the

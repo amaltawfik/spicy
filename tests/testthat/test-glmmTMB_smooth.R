@@ -17,11 +17,11 @@
       g = gl(20, 15)
     )
     eta <- 0.5 * d$x + sin(2 * d$z) + stats::rnorm(20, sd = 0.4)[d$g]
-    d$y <- eta + stats::rnorm(n, sd = 0.5)
+    d$y <- eta + cos(5 * d$w) + stats::rnorm(n, sd = 0.5)
     d$k <- stats::rpois(n, exp(0.5 + eta))
-    # A curve in the zero-inflation part, then in the dispersion.
-    zero <- stats::plogis(2 * sin(2 * d$z) - 0.5)
-    d$zk <- ifelse(stats::runif(n) < zero, 0L, d$k)
+    # A curve in the zero-inflation, then in the dispersion.
+    zero <- stats::plogis(3 * sin(2 * d$z) - 0.5)
+    d$zk <- stats::rpois(n, exp(1.5 + 0.3 * d$x)) * (stats::runif(n) > zero)
     d$s <- stats::rnorm(n, 0.5 * d$x, exp(0.6 * sin(2 * d$z)))
   })
   d
@@ -79,11 +79,15 @@ test_that("a smooth has one row, its SD, under the name of its term", {
   expect_match(out, "\u03C3 Curve of time ", fixed = TRUE)
 })
 
-# The same model with the unpenalized columns of its smooths alone: glmmTMB
-# puts them among those of the fixed effects.
-.sm_null <- function(fit, y) {
+# The same model of y with the unpenalized columns of its smooths alone:
+# glmmTMB puts them among those of the fixed effects. `others`: the terms it
+# keeps, whose own columns are left out.
+.sm_null <- function(fit, d, others = NULL) {
   X <- glmmTMB::getME(fit, "X")
-  glmmTMB::glmmTMB(y ~ 0 + X, REML = isTRUE(fit$modelInfo$REML))
+  own <- grepl("^s\\(w\\)", colnames(X)) & "s(w)" %in% others
+  d$X <- X[, !own, drop = FALSE]
+  f <- stats::reformulate(c("0", "X", others), "y")
+  glmmTMB::glmmTMB(f, d, REML = isTRUE(fit$modelInfo$REML))
 }
 
 # Twice the gap between a fit and its null.
@@ -101,35 +105,27 @@ test_that("a smooth has one row, its SD, under the name of its term", {
 test_that("the LR test of a smooth is against its unpenalized part", {
   skip_on_cran()
   d <- .sm_data()
-  forms <- list(
-    y ~ x + s(z),
-    y ~ x + s(z, k = 5, bs = "cr"),
-    y ~ x + s(z, bs = "cc"),
-    y ~ x + s(z, w),
-    y ~ x + s(z, by = x),
-    y ~ x + s(log(z + 1)),
-    y ~ x + s(z) + s(w)
-  )
-  for (f in forms) {
-    for (reml in c(FALSE, TRUE)) {
-      lab <- paste(deparse1(f), reml)
-      fit <- glmmTMB::glmmTMB(f, d, REML = reml)
-      lrt <- .sm_lrt(fit)
-      expect_equal(
-        lrt$chi2,
-        .sm_lr(fit, .sm_null(fit, d$y)),
-        tolerance = 1e-6,
-        label = lab
-      )
-      expect_identical(
-        lrt$df,
-        length(glmmTMB::getME(fit, "theta")),
-        label = lab
-      )
-      # A smooth is no random effect.
-      expect_null(.sm_lrt(fit, "null_lrt"), label = lab)
-    }
+  check <- function(f, ...) {
+    lab <- paste(c(deparse1(f), ...), collapse = " ")
+    # The column of x is both that of the term x and one of s(z, by = x).
+    fit <- suppressMessages(glmmTMB::glmmTMB(f, d, ...))
+    lrt <- .sm_lrt(fit)
+    want <- .sm_lr(fit, .sm_null(fit, d))
+    expect_equal(lrt$chi2, want, tolerance = 1e-6, label = lab)
+    n <- length(glmmTMB::getME(fit, "theta"))
+    expect_identical(lrt$df, n, label = lab)
+    # A smooth is no random effect.
+    expect_null(.sm_lrt(fit, "null_lrt"), label = lab)
   }
+  check(y ~ x + s(z))
+  check(y ~ x + s(z), REML = TRUE)
+  check(y ~ x + s(z, k = 5, bs = "cr"))
+  check(y ~ x + s(z, bs = "cc"))
+  check(y ~ x + s(z, w))
+  check(y ~ x + s(z, by = x))
+  check(y ~ x + s(log(z + 1)))
+  check(y ~ x + s(z) + s(w))
+  check(y ~ x + s(z) + s(w), REML = TRUE)
 })
 
 test_that("the LR test of a smooth is that of mgcv", {
@@ -159,7 +155,9 @@ test_that("the LR test of a smooth is that of mgcv", {
 test_that("the note says what the smooths are compared with", {
   skip_on_cran()
   d <- .sm_data()
-  null_of <- function(f) .sm_lrt(glmmTMB::glmmTMB(f, d))$null
+  null_of <- function(f) {
+    .sm_lrt(suppressMessages(glmmTMB::glmmTMB(f, d)))$null
+  }
   # The variable of `by` has a column of its own.
   expect_identical(null_of(y ~ x + s(z, by = x)), "linear")
   expect_identical(null_of(y ~ x + s(z, w)), "linear")
@@ -182,15 +180,14 @@ test_that("the smooths and the random effects have a test each", {
   skip_on_cran()
   d <- .sm_data()
   fit <- glmmTMB::glmmTMB(y ~ x + s(z) + (1 | g), d)
-  X <- glmmTMB::getME(fit, "X")
-  smooth <- .sm_lr(fit, glmmTMB::glmmTMB(d$y ~ 0 + X + (1 | g), d))
+  smooth <- .sm_lr(fit, .sm_null(fit, d, "(1 | g)"))
   effects <- .sm_lr(fit, glmmTMB::glmmTMB(y ~ x + s(z), d))
   expect_gt(abs(smooth - effects), 5)
   expect_equal(.sm_lrt(fit)$chi2, smooth, tolerance = 1e-5)
   expect_identical(.sm_lrt(fit)$df, 1L)
   expect_equal(.sm_lrt(fit, "null_lrt")$chi2, effects, tolerance = 1e-5)
   expect_identical(.sm_lrt(fit, "null_lrt")$df, 1L)
-  lines <- strsplit(.sm_note(fit, re_test = "lrt"), "\n")[[1L]]
+  note <- .sm_note(fit, re_test = "lrt")
   shown <- c(
     sprintf(
       paste0(
@@ -215,7 +212,9 @@ test_that("the smooths and the random effects have a test each", {
       "chi-bar-squared reference."
     )
   )
-  expect_identical(intersect(lines, shown), shown)
+  at <- vapply(shown, function(s) regexpr(s, note, fixed = TRUE)[[1L]], 1L)
+  expect_gt(at[[1L]], 0)
+  expect_false(is.unsorted(at, strictly = TRUE))
   # The tests of the rows are these.
   res <- .compute_re_term_tests(fit, "lrt")
   expect_identical(res$group, c("g", "s(z)"))
@@ -229,11 +228,10 @@ test_that("the smooths and the random effects have a test each", {
   expect_equal(own$statistic, res$statistic[[2L]], tolerance = 1e-12)
   # Each smooth on its own, the others kept.
   two <- glmmTMB::glmmTMB(y ~ x + s(z) + s(w), d)
-  X <- glmmTMB::getME(two, "X")
   res <- .compute_re_term_tests(two, "lrt")
   expect_identical(res$group, c("s(z)", "s(w)"))
-  null <- glmmTMB::glmmTMB(d$y ~ 0 + X + s(w), d)
-  expect_equal(res$statistic[[1L]], .sm_lr(two, null), tolerance = 1e-5)
+  want <- .sm_lr(two, .sm_null(two, d, "s(w)"))
+  expect_equal(res$statistic[[1L]], want, tolerance = 1e-5)
   note <- .sm_note(two, re_test = "lrt")
   expect_match(note, "Smooth-term p-values: ", fixed = TRUE)
   expect_no_match(note, "Random-effect p-values: ", fixed = TRUE)
@@ -288,25 +286,17 @@ test_that("the two tests are written in French and by model", {
 test_that("a smooth of another part is tested too", {
   skip_on_cran()
   d <- .sm_data()
-  zi <- glmmTMB::glmmTMB(
-    zk ~ x + z,
-    d,
-    family = stats::poisson(),
-    ziformula = ~ s(z)
-  )
-  Z <- glmmTMB::getME(zi, "Xzi")
-  null <- glmmTMB::glmmTMB(
-    zk ~ x + z,
-    d,
-    family = stats::poisson(),
-    ziformula = ~ 0 + Z
-  )
-  want <- .sm_lr(zi, null)
+  count <- function(ziformula) {
+    glmmTMB::glmmTMB(zk ~ x, d, stats::poisson(), ziformula)
+  }
+  zi <- count(~ s(z))
+  d$X <- glmmTMB::getME(zi, "Xzi")
+  want <- .sm_lr(zi, count(~ 0 + X))
   expect_gt(want, 10)
   expect_equal(.sm_lrt(zi)$chi2, want, tolerance = 1e-5)
   disp <- glmmTMB::glmmTMB(s ~ x, d, dispformula = ~ s(z))
-  D <- glmmTMB::getME(disp, "Xdisp")
-  want <- .sm_lr(disp, glmmTMB::glmmTMB(s ~ x, d, dispformula = ~ 0 + D))
+  d$X <- glmmTMB::getME(disp, "Xdisp")
+  want <- .sm_lr(disp, glmmTMB::glmmTMB(s ~ x, d, dispformula = ~ 0 + X))
   expect_gt(want, 10)
   expect_equal(.sm_lrt(disp)$chi2, want, tolerance = 1e-5)
 })
@@ -319,15 +309,15 @@ test_that("`map` keeps what it holds in the tests of a smooth", {
   tied <- glmmTMB::glmmTMB(
     y ~ x + s(z) + s(w) + (1 | g),
     d,
-    map = list(theta = factor(c(1, 2, 2)))
+    map = list(theta = factor(c(1, 1, 2)))
   )
-  expect_identical(names(tied$modelInfo$reStruc$condReStruc)[[1L]], "1 | g")
-  X <- glmmTMB::getME(tied, "X")
-  want <- .sm_lr(tied, glmmTMB::glmmTMB(d$y ~ 0 + X + (1 | g), d))
+  terms <- names(tied$modelInfo$reStruc$condReStruc)
+  expect_identical(terms, c("s(z)", "s(w)", "1 | g"))
+  want <- .sm_lr(tied, .sm_null(tied, d, "(1 | g)"))
   expect_equal(.sm_lrt(tied)$chi2, want, tolerance = 1e-5)
   expect_identical(.sm_lrt(tied)$df, 1L)
   expect_null(.sm_lrt(tied, "null_lrt"))
-  # A standard deviation that `map` holds is not tested.
+  # A standard deviation held by `map` is not tested.
   held <- glmmTMB::glmmTMB(
     y ~ x + s(z),
     d,
@@ -416,6 +406,70 @@ test_that("the curve of a smooth counts with the fixed effects in R-squared", {
   expect_identical(
     info$random_effects$variance_components$group,
     c("s(z)", "Residual")
+  )
+})
+
+test_that("a smooth alone makes no mixed model", {
+  skip_on_cran()
+  d <- .sm_data()
+  title <- function(...) {
+    attr(table_regression(glmmTMB::glmmTMB(...)), "title")
+  }
+  expect_identical(title(y ~ x + s(z), d), "Linear regression: y")
+  expect_identical(
+    title(y ~ x + s(z) + (1 | g), d),
+    "Linear mixed-effects regression: y"
+  )
+  expect_identical(
+    title(zk ~ x, d, family = stats::poisson(), ziformula = ~ s(z)),
+    "Zero-inflated Poisson regression: zk"
+  )
+})
+
+test_that("the AME of a fit with a smooth follows its curve", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  d <- .sm_data()
+  fit_of <- function(f) {
+    glmmTMB::glmmTMB(f, d, family = stats::poisson())
+  }
+  ame <- function(fit, ...) {
+    rows <- as.data.frame(table_regression(
+      fit,
+      show_columns = c("b", "ame"),
+      output = "long",
+      ...
+    ))
+    rows$estimate[rows$term == "x" & rows$estimate_type == "ame"]
+  }
+  # Under a log link, the AME of x is its coefficient times the mean of the
+  # predictions.
+  alone <- fit_of(k ~ x + s(z))
+  want <- glmmTMB::fixef(alone)$cond[["x"]] * mean(stats::fitted(alone))
+  expect_equal(ame(alone), want, tolerance = 1e-6)
+  # mgcv estimates the coefficients at the maximum of the penalized
+  # likelihood, glmmTMB at that of the marginal one.
+  b <- mgcv::gam(k ~ x + s(z), stats::poisson(), d, method = "ML")
+  want <- stats::coef(b)[["x"]] * mean(stats::fitted(b))
+  expect_equal(ame(alone), want, tolerance = 0.01)
+  # The predictions at zero, and those integrated over the random effects,
+  # would leave the curve out.
+  both <- fit_of(k ~ x + s(z) + (1 | g))
+  expect_identical(.ame_re_resolve(both, NULL), "conditional")
+  want <- glmmTMB::fixef(both)$cond[["x"]] * mean(stats::fitted(both))
+  expect_equal(ame(both), want, tolerance = 1e-6)
+  for (value in c("marginal", "zero")) {
+    expect_error(
+      ame(both, ame_re = value),
+      "no smooth.",
+      fixed = TRUE,
+      class = "spicy_invalid_input"
+    )
+  }
+  expect_warning(
+    ame(alone, ame_re = "zero"),
+    "no model has random effects",
+    class = "spicy_ignored_arg"
   )
 })
 

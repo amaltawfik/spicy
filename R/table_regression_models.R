@@ -783,8 +783,8 @@
   lmerMod = .REG_AME_RE_MIXED,
   glmerMod = .REG_AME_RE_MIXED,
   glmmTMB = paste(
-    "marginal (no zero-inflation, hurdle, truncated or ordered family),",
-    "conditional, zero"
+    "marginal (no zero-inflation, hurdle, truncated or ordered family and no",
+    "smooth), conditional, zero (no smooth)"
   ),
   lme = .REG_AME_RE_MIXED,
   gls = "-",
@@ -818,15 +818,20 @@
 )
 
 .REG_AME_RE_CONDITIONS <- list(
-  "no zero-inflation, hurdle, truncated or ordered family" = function(fit) {
+  "no zero-inflation, hurdle, truncated or ordered family and no smooth" = function(
+    fit
+  ) {
     fam <- stats::family(fit)$family
     # A zi part counts whether its formula holds fixed or random terms.
     length(glmmTMB::fixef(fit)$zi) == 0L &&
       length(fit$modelInfo$reTrms$zi$cnms) == 0L &&
       !startsWith(fam, "truncated_") &&
       !fam %in% c("ordbeta", "cumulative") &&
-      !.glmmTMB_is_ordinal(fit)
-  }
+      !.glmmTMB_is_ordinal(fit) &&
+      !any(.glmmTMB_smooths(fit))
+  },
+  # The predictions at zero leave out the curve with the random effects.
+  "no smooth" = function(fit) !any(.glmmTMB_smooths(fit))
 )
 
 # The `ame_re` values of a registry class, and those `fit` takes.
