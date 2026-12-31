@@ -51,6 +51,12 @@
   if (is.null(bars) || length(bars) == 0L) {
     return(NULL) # nocov
   }
+  # The random terms of all the parts of the model.
+  n_bars <- length(bars)
+  if (inherits(fit, "glmmTMB")) {
+    others <- fit$modelInfo$reTrms[c("zi", "disp")]
+    n_bars <- n_bars + sum(vapply(others, function(r) length(r$cnms), 0L))
+  }
   structured <- Filter(
     function(term) !deparse1(term[[1L]]) %in% c("(", "us"),
     .re_terms_of(f)
@@ -82,12 +88,12 @@
     # it is the bar's only term (the test then drops the whole bar).
     tests <- c(slopes, if (has_int && length(slopes) == 0L) "(Intercept)")
     for (s in tests) {
-      # Dropping the model's ONLY bar leaves no random part -- lmer / glmer /
-      # glmmTMB cannot fit that reduced model. The test is then exactly the
+      # Dropping the model's ONLY bar leaves no random part -- lmer / glmer
+      # cannot fit that reduced model. The test is then exactly the
       # whole-block LR vs the fixed-effects-only model, already computed (on
       # the ML scale) by the null-LRT machinery: reuse it. The same holds
       # for the only term of a bar without intercept, `(0 + x | g)`.
-      if (n_terms_bar == 1L && length(bars) == 1L) {
+      if (n_terms_bar == 1L && n_bars == 1L) {
         nl <- .compute_null_model_lrt(fit)
         if (!is.null(nl)) {
           out[[length(out) + 1L]] <- data.frame(

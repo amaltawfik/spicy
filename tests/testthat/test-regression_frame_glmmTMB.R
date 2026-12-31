@@ -1585,75 +1585,74 @@ test_that("the null of a two-part glmmTMB fit keeps its zero part, and its name"
   expect_identical(spicy:::.title_family_word("Foo-bar", "fr"), "foo-bar")
 })
 
-test_that("a glmmTMB null that keeps a zi or dispersion random term is not named", {
+test_that("the null of a glmmTMB fit has no random effect in any part", {
+  skip_on_cran()
   skip_if_not_installed("glmmTMB")
   d <- glmmTMB::Salamanders
-  ll <- function(m) as.numeric(stats::logLik(m))
+  tmb <- function(...) glmmTMB::glmmTMB(..., data = d)
+  # Each fit, the same model without its random effects, the number of their
+  # parameters and the name of the null.
   cases <- list(
     zi = list(
-      full = list(
+      tmb(
         count ~ mined + (1 | site),
         ziformula = ~ mined + (1 | site),
         family = stats::poisson
       ),
-      null = list(
+      tmb(count ~ mined, ziformula = ~mined, family = stats::poisson),
+      2L,
+      "zero-inflated Poisson regression"
+    ),
+    hurdle = list(
+      tmb(
+        count ~ mined + (1 | site),
+        ziformula = ~ poly(cover, 2) + (1 | site) + (1 | spp),
+        family = glmmTMB::truncated_poisson
+      ),
+      tmb(
         count ~ mined,
-        ziformula = ~ mined + (1 | site),
-        family = stats::poisson
-      )
+        ziformula = ~ poly(cover, 2),
+        family = glmmTMB::truncated_poisson
+      ),
+      3L,
+      "Poisson hurdle regression"
     ),
     disp = list(
-      full = list(
+      tmb(
         count ~ mined + (1 | site),
         dispformula = ~ (1 | spp),
         family = glmmTMB::nbinom2
       ),
-      null = list(
-        count ~ mined,
-        dispformula = ~ (1 | spp),
-        family = glmmTMB::nbinom2
-      )
+      tmb(count ~ mined, family = glmmTMB::nbinom2),
+      2L,
+      "negative-binomial regression"
     )
   )
   for (nm in names(cases)) {
     cs <- cases[[nm]]
-    full <- suppressWarnings(do.call(
-      glmmTMB::glmmTMB,
-      c(cs$full, list(data = d))
-    ))
-    # The oracle: glmmTMB's own refit without the conditional random
-    # intercept, which keeps the random term of the zi or dispersion part.
-    null <- suppressWarnings(do.call(
-      glmmTMB::glmmTMB,
-      c(cs$null, list(data = d))
-    ))
-    oracle <- 2 * (ll(full) - ll(null))
-    lrt <- as_regression_frame(full)$info$random_effects$null_lrt
-    expect_equal(lrt$chi2, oracle, tolerance = 1e-6, label = nm)
-    note <- attr(table_regression(full), "note")
+    want <- 2 *
+      as.numeric(stats::logLik(cs[[1L]]) - stats::logLik(cs[[2L]]))
+    lrt <- as_regression_frame(cs[[1L]])$info$random_effects$null_lrt
+    expect_equal(lrt$chi2, want, tolerance = 1e-6, label = nm)
+    expect_identical(lrt$df, cs[[3L]], label = nm)
     expect_match(
-      note,
-      # The p and its sign are joined by a no-break space.
-      paste0(
-        sprintf(nb("LR test, \u03c7\u0304\u00b2(1) = %.2f, p"), oracle),
-        "\u00a0"
+      attr(table_regression(cs[[1L]]), "note"),
+      sprintf(
+        nb("LR test vs %s, \u03c7\u0304\u00b2(%d) = %.2f, p"),
+        cs[[4L]],
+        cs[[3L]],
+        want
       ),
       fixed = TRUE,
       label = nm
     )
-    expect_no_match(note, "LR test vs", fixed = TRUE)
-    note_fr <- withr::with_options(
-      list(spicy.language = "fr"),
-      attr(table_regression(full), "note")
-    )
-    expect_match(
-      note_fr,
-      nb("test du rapport de vraisemblance, \u03c7\u0304\u00b2(1) = "),
-      fixed = TRUE,
-      label = nm
-    )
-    expect_no_match(note_fr, "contre la", fixed = TRUE)
   }
+  withr::local_options(spicy.language = "fr")
+  expect_match(
+    attr(table_regression(cases$zi[[1L]]), "note"),
+    nb("contre la r\u00e9gression de Poisson (inflation de z\u00e9ros), "),
+    fixed = TRUE
+  )
 })
 
 test_that("a glmmTMB fit without random effects takes the fixed-effects title", {

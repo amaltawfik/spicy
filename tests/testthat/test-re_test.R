@@ -216,6 +216,30 @@ test_that("lrt works for glmmTMB and never tests rho / residual", {
   expect_true(all(is.na(vc$p.value[grepl("Residual", vc$term)])))
 })
 
+test_that("lrt: the only conditional term, beside one of the zero part", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  # The term alone is dropped, and the random effects of the zero part stay:
+  # the test of the note, of both, is another one.
+  d <- glmmTMB::Salamanders
+  tmb <- function(f) {
+    glmmTMB::glmmTMB(
+      f,
+      ziformula = ~ mined + (1 | site),
+      family = stats::poisson,
+      data = d
+    )
+  }
+  fit <- tmb(count ~ mined + (1 | site))
+  res <- .compute_re_term_tests(fit, "lrt")
+  want <- 2 * as.numeric(stats::logLik(fit) - stats::logLik(tmb(count ~ mined)))
+  expect_equal(res$statistic, want, tolerance = 1e-6)
+  expect_equal(res$df, 1)
+  both <- .compute_null_model_lrt(fit)
+  expect_identical(both$df, 2L)
+  expect_gt(both$chi2, want + 1)
+})
+
 test_that("lrt refits a model whose data exists only inside a function", {
   skip_if_not_installed("nlme")
   skip_if_not_installed("lme4")

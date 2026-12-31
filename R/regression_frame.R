@@ -1400,19 +1400,24 @@ validate_regression_frame <- function(frame) {
 }
 
 
-# TRUE when a variance of the conditional random part is held and not
-# estimated, by `map` or by `equalto()`: with the estimated parameters sent
-# to a variance of zero, one is left. The fit then keeps that variance and
-# its null model has no random effect, so the two are not nested. A held
-# correlation, or two parameters made equal, leave them nested.
+# The covariance parameters of the random effects of a glmmTMB fit, those of
+# the conditional part, of the zero-inflation part and of the dispersion part.
+.GLMMTMB_RE_PARS <- c("theta", "thetazi", "thetadisp")
+
+# TRUE when a variance of the random part is held and not estimated, by `map`
+# or by `equalto()`: with the estimated parameters sent to a variance of zero,
+# one is left. The fit then keeps that variance and its null model has no
+# random effect, so the two are not nested. A held correlation, or two
+# parameters made equal, leave them nested.
 .glmmTMB_holds_variance <- function(fit) {
   par <- fit$obj$env$last.par.best
-  theta <- names(par) == "theta"
-  if (sum(theta) == length(fit$obj$env$parList()$theta)) {
+  theta <- names(par) %in% .GLMMTMB_RE_PARS
+  if (sum(theta) == length(unlist(fit$obj$env$parList()[.GLMMTMB_RE_PARS]))) {
     return(FALSE)
   }
   par[theta] <- -100
-  any(unlist(fit$obj$report(par)$sd) > 1e-10)
+  sds <- fit$obj$report(par)[c("sd", "sdzi", "sddisp")]
+  any(unlist(sds) > 1e-10)
 }
 
 # TRUE for a Gaussian fit without a residual variance (`dispformula = ~ 0`):
@@ -1849,13 +1854,13 @@ validate_regression_frame <- function(frame) {
   if (is.null(null_f)) {
     return(NULL) # nocov
   }
-  # ENGINE-NATIVE null: refit with glmmTMB itself, dropping only the
-  # conditional random effects (which is what df_q counts below).
+  # ENGINE-NATIVE null: refit with glmmTMB itself, without the random
+  # effects of any part (which is what df_q counts below).
   # Same estimator (TMB), same REML flag, same weight convention --
   # glmmTMB weights MULTIPLY the log-likelihood (frequency weights),
   # they are not lm/lmer precision weights, so an lm/gls null is not
-  # likelihood-comparable for weighted fits. The zi / dispersion
-  # components stay in the null untouched. Cross-checked 2026-07-09:
+  # likelihood-comparable for weighted fits. The fixed effects of the
+  # zi / dispersion components stay in the null. Cross-checked 2026-07-09:
   # reproduces the gls REML null and the glm ML null exactly for
   # unweighted fits, and gives nbinom / zero-inflated fits a valid
   # LRT (the old glm() null could not fit those families at all).
@@ -1874,6 +1879,7 @@ validate_regression_frame <- function(frame) {
   }
   # The zi and dispersion formulas evaluate on the frame too.
   on_frame <- function(f) {
+    f <- suppressWarnings(.re_nobars(f))
     f[[length(f)]] <- .rhs_on_frame(f[[length(f)]], data)
     f
   }
@@ -1883,7 +1889,7 @@ validate_regression_frame <- function(frame) {
   if (!is.null(dif)) {
     args$dispformula <- on_frame(dif)
   }
-  args <- c(args, .glmmTMB_null_held(fit, gone = "theta"))
+  args <- c(args, .glmmTMB_null_held(fit, gone = .GLMMTMB_RE_PARS))
   # A start that fails leaves the message "Timing stopped at:".
   refit <- function(args) {
     tryCatch(
@@ -1918,33 +1924,19 @@ validate_regression_frame <- function(frame) {
   }
   chi2 <- 2 * (ll_full - ll_null)
 
-  # Count random params in glmmTMB: VarCorr()$cond is a list of
-  # per-grouping covariance matrices.
   # The estimated parameters of the random part: `diag(x | g)` and
   # `(x || g)` have no correlation, `ar1(t + 0 | g)` has two parameters.
-  df_q <- sum(names(fit$fit$par) == "theta")
+  df_q <- sum(names(fit$fit$par) %in% .GLMMTMB_RE_PARS)
   if (df_q == 0L) {
     return(NULL) # nocov -- every parameter fixed by `map`
   }
 
-  # The null of a two-part fit keeps its zero part (the refit above passes
-  # the ziformula through), so it is that two-part model without the
-  # conditional random effects, named as the title names it:
-  # "negative-binomial hurdle regression", "zero-inflated Poisson
+  # The null of a two-part fit keeps the fixed effects of its zero part, so
+  # it is that two-part model without random effects, named as the title
+  # names it: "negative-binomial hurdle regression", "zero-inflated Poisson
   # regression". Named after the count family alone, a hurdle and a
   # zero-inflated fit read as tested against a plain count regression they
-  # were never compared to. When the zi or dispersion formula has a random
-  # term, the null keeps it too and is still a mixed model: no short name
-  # says so in both languages, so the line gives the test without naming
-  # its null.
-  zi_disp_re <- any(vapply(
-    fit$modelInfo$reTrms[c("zi", "disp")],
-    function(r) length(r$cnms) > 0L,
-    logical(1)
-  ))
-  if (zi_disp_re) {
-    return(list(chi2 = chi2, df = df_q, unnamed = TRUE))
-  }
+  # were never compared to.
   has_zi <- length(glmmTMB::fixef(fit)$zi) > 0L
   null_model <- if (has_zi) {
     is_hurdle <- .glmmTMB_is_hurdle(fam, has_zi)

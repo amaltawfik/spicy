@@ -831,6 +831,25 @@ test_that("a held variance leaves no LR test of the random effects", {
   )
 })
 
+test_that("so does one held in the zero-inflation part", {
+  gm_skip()
+  lrt <- function(...) {
+    fit <- glmmTMB::glmmTMB(
+      zi ~ x1 + (1 | g),
+      gm_d,
+      family = stats::poisson(),
+      ziformula = ~ 1 + (1 | g),
+      ...
+    )
+    as_regression_frame(fit, model_id = "M1")$info$random_effects$null_lrt
+  }
+  expect_identical(lrt()$df, 2L)
+  expect_null(lrt(
+    map = list(thetazi = factor(NA)),
+    start = list(thetazi = log(0.5))
+  ))
+})
+
 test_that("a known variance (equalto()) leaves no LR test either", {
   gm_skip()
   skip_if_not_installed("glmmTMB", "1.1.14")

@@ -5219,21 +5219,7 @@ format_p_value_for_panel <- function(p, decimal_mark = ".") {
 
   lrt <- re$null_lrt
   lrt_part <- NULL
-  if (
-    !is.null(lrt) &&
-      is.finite(lrt$chi2) &&
-      is.finite(lrt$df) &&
-      isTRUE(lrt$unnamed)
-  ) {
-    # A null without a short name (a glmmTMB fit with a random term in
-    # its zi or dispersion formula, which the null keeps): the test alone.
-    lrt_part <- spicy_fmt(
-      "note_re_lrt_unnamed",
-      as.integer(lrt$df),
-      .footer_num(lrt$chi2, 2L, decimal_mark),
-      format_p_value_for_panel(lrt$p_chibar2, decimal_mark)
-    )
-  } else if (!is.null(lrt) && is.finite(lrt$chi2) && is.finite(lrt$df)) {
+  if (!is.null(lrt) && is.finite(lrt$chi2) && is.finite(lrt$df)) {
     p_str <- format_p_value_for_panel(lrt$p_chibar2, decimal_mark)
     # The null model in the table language, from the key its producer
     # chose; a frame built without one keeps its English label.

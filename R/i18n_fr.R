@@ -287,7 +287,6 @@
   note_smooth_terms_robust = "Le test des termes liss\u00E9s n'est pas calcul\u00E9 sous une variance robuste.",
   note_re_line_lrt = "%s\u00A0: %s.",
   note_re_lrt = "test du rapport de vraisemblance contre la %s, \u03C7\u0304\u00B2(%d)\u00A0=\u00A0%s\u00A0; p\u00A0%s",
-  note_re_lrt_unnamed = "test du rapport de vraisemblance, \u03C7\u0304\u00B2(%d)\u00A0=\u00A0%s\u00A0; p\u00A0%s",
   note_re_null_linear = "r\u00E9gression lin\u00E9aire",
   note_re_null_logistic = "r\u00E9gression logistique",
   note_re_null_poisson = "r\u00E9gression de Poisson",

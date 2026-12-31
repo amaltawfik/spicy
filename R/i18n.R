@@ -599,10 +599,6 @@
   # the `note_re_null_*` below), the df, the statistic and the p clause
   # (operator and value) -- DATA.
   note_re_lrt = "LR test vs %s, \u03C7\u0304\u00B2(%d)\u00A0=\u00A0%s, p\u00A0%s",
-  # The same test when its null has no short name (a glmmTMB fit whose zi
-  # or dispersion formula has a random term the null keeps). Three holes:
-  # the df, the statistic and the p clause -- DATA.
-  note_re_lrt_unnamed = "LR test, \u03C7\u0304\u00B2(%d)\u00A0=\u00A0%s, p\u00A0%s",
   # The null model of that test, named after its family. The families
   # met by default have a key each; any other family passes the engine's
   # own name through `note_re_null_family`. One hole in `_cumulative`:
