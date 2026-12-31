@@ -1931,12 +1931,11 @@ build_factor_ame_contrast <- function(fit, v, lvl, ref) {
   # 3.45% on a continuous predictor. The variance is unaffected: it
   # comes from the delta method on the design vcov either way, which
   # reproduces the replicate variance of the whole AME to under 1%.
+  # One per row of .design_ame_data(), 0 outside the domain of a calibrated
+  # design.
   if (.is_design_fit(fit)) {
-    n_obs <- .design_fit_n_obs(fit)
-    if (is.na(n_obs)) {
-      return(NULL) # nocov
-    }
-    return(.design_analytic_weights(fit, n_obs))
+    w <- tryCatch(.design_weights(fit$survey.design), error = function(e) NULL)
+    return(if (!is.null(w)) as.numeric(w)[.design_fit_rows(fit)])
   }
   # fixest: weights() pads the rows dropped for NA with NA, while
   # .fixest_weights() has one per row of the estimation sample (the rows
@@ -3387,22 +3386,30 @@ extract_ame_glm <- function(
 }
 
 # The design variables of the rows a svyglm or svyolr used, in the order
-# of its fitted values; NULL when the two cannot be matched by row name.
+# of its fitted values, those of zero weight among them (the rows outside
+# the domain of a calibrated design); NULL without the design.
 .design_ame_data <- function(fit) {
-  dat <- tryCatch(fit$survey.design$variables, error = function(e) NULL)
+  dat <- .design_data(fit)
+  if (is.data.frame(dat)) dat[.design_fit_rows(fit), , drop = FALSE]
+}
+
+# The data the fit was given by its design.
+.design_data <- function(fit) {
+  tryCatch(stats::model.frame(fit$survey.design), error = function(e) NULL)
+}
+
+# The place of the rows of the fit in its design. survey leaves in it the
+# rows the fit used, in their order, but in a calibrated design, whose rows
+# without a value of the model stay with a weight of 0: matched by name. The
+# replicates of a tibble number their rows again.
+.design_fit_rows <- function(fit) {
   rn <- if (inherits(fit, "svyolr")) {
     rownames(fit$fitted.values)
   } else {
     names(fit$fitted.values)
   }
-  if (!is.data.frame(dat) || is.null(rn)) {
-    return(NULL) # nocov
-  }
-  idx <- match(rn, rownames(dat))
-  if (anyNA(idx)) {
-    return(NULL) # nocov
-  }
-  dat[idx, , drop = FALSE]
+  own <- rownames(.design_data(fit))
+  if (length(own) == length(rn)) seq_along(rn) else match(rn, own)
 }
 
 
@@ -5071,12 +5078,10 @@ extract_ame_glm <- function(
     # to the model too: marginaleffects sizes the step of its numerical
     # derivative on the data of the model, not on `newdata`, and the
     # standard error of a slope moved by up to 6e-4 (relative) with them.
-    if (is.null(design_in)) {
-      newdata <- .ame_positive_data(fit, newdata %||% md) %||% newdata
-      if (
-        !is.null(attr(newdata, "spicy_positive")) &&
-          utils::packageVersion("marginaleffects") >= "1.0.0"
-      ) {
+    observed <- .ame_positive_data(fit, newdata %||% md)
+    if (!is.null(observed)) {
+      newdata <- observed
+      if (utils::packageVersion("marginaleffects") >= "1.0.0") {
         fit_ame <- marginaleffects::set_modeldata(fit_ame, newdata)
       }
     }
