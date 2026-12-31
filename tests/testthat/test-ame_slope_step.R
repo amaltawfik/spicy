@@ -1642,6 +1642,31 @@ test_that("the robust standard error holds beside a year", {
   expect_lt(max(abs(res[[2L]]$df / res[[1L]]$df - 1)), 1e-3)
 })
 
+test_that("the AME of an lm keep the t test of its coefficients", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("sandwich")
+  # The residual df are asked of marginaleffects by their name.
+  d <- year_data()
+  fit <- quote(lm(yi ~ log(inc) + z + year + I(year^2) + offset(p), data = d))
+  expect_same_since(fit, d, 3L, vcov = "HC3")
+  d$year <- 2007 + d$year
+  res <- slope_tab(eval(fit), vcov = "HC3")
+  ame <- slope_row(res, "z")
+  b <- res$b[res$b$term == "z", ]
+  expect_equal(ame$df, 295)
+  expect_equal(ame$statistic, b$statistic, tolerance = 1e-3)
+  expect_equal(ame$ci_low, b$ci_low, tolerance = 1e-3)
+  expect_equal(ame$ci_high, b$ci_high, tolerance = 1e-3)
+  # An outcome of 0: coefficients and AME of 0, without error, have no test.
+  d$none <- 0
+  res <- slope_tab(lm(none ~ year + z, data = d))
+  expect_identical(res$ame$term, c("year", "z"))
+  expect_true(all(res$ame$estimate == 0 & res$ame$se == 0))
+  expect_true(all(is.na(res$ame$p_value)))
+  expect_true(all(res$b$se == 0) && all(is.na(res$b$p_value)))
+})
+
 test_that("a predictor without an AME leaves the others their robust one", {
   skip_on_cran()
   skip_if_not_installed("marginaleffects")

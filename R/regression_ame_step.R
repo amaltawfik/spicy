@@ -886,7 +886,9 @@
     ))
   )
   on.exit(options(old), add = TRUE)
-  asked <- args[setdiff(names(args), passed)]
+  # The view has no "residual" df for marginaleffects to find: its tests are
+  # not read.
+  asked <- args[setdiff(names(args), c(passed, "df"))]
   # The classes are read in the rows when the model has no data.
   view <- marginaleffects::set_modeldata(view, data.frame())
   asked$newdata <- structure(
@@ -929,7 +931,7 @@
     tab$estimate,
     found$se,
     args$conf_level %||% 0.95,
-    args$df %||% Inf
+    .ame_table_df(tab)
   )
   attr(tab, "spicy_derivative") <- found$J
   attr(tab, "spicy_no_se") <- found$no_se
@@ -959,12 +961,17 @@
       tab$estimate[zero],
       0,
       args$conf_level %||% 0.95,
-      args$df %||% Inf
+      .ame_table_df(tab)[zero]
     )
   }
   attr(tab, "spicy_no_se") <- ifelse(empty & var < 0, "negative", NA)
   tab
 }
+
+# The degrees of freedom of each AME of `tab`, a table of marginaleffects: a
+# number that it found itself when it was asked for the "residual" ones, and
+# leaves out for the normal distribution.
+.ame_table_df <- function(tab) tab[["df"]] %||% rep(Inf, nrow(tab))
 
 # The columns .AME_INFERENCE of the AME `est`, for their standard errors `se`
 # and `df` degrees of freedom.
@@ -989,7 +996,8 @@
 # Names the predictors of the AME rows `rows` left without a standard error, a
 # warning for each reason held (.ame_hold_no_se()).
 .warn_ame_no_se <- function(rows) {
-  empty <- is.finite(rows$estimate) & is.na(rows$std.error %||% rows$se)
+  se <- rows[["std.error"]] %||% rows[["se"]]
+  empty <- is.finite(rows[["estimate"]]) & is.na(se)
   why <- .ame_state$no_se
   why <- why[names(why) %in% unlist(.ame_rows_vars(rows)[empty])]
   for (reason in unique(why)) {

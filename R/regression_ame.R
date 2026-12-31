@@ -3479,7 +3479,7 @@ extract_ame_glm <- function(
     matrix(J, nrow = length(est))
   }
   k <- length(est) / nrow(block)
-  steps <- vapply(setups, function(s) s$h, 0)
+  steps <- vapply(setups, `[[`, 0, "h")
   found <- .ame_along_axes(
     .ame_axes_of(theta, .ame_on_coefs(own, theta)),
     est,
