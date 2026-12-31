@@ -594,6 +594,8 @@
 ) {
   .outcomes_check_fitted(fits, call = call_env)
   .outcomes_refuse_classes(fits, call = call_env)
+  # Each fit enters the table as it enters table_regression().
+  fits <- lapply(fits, .fit_as_omit)
   exposure_name <- .outcomes_fitted_exposure(exposure_quo, call = call_env)
   if (exposure_name %in% names(fits)) {
     spicy_abort(

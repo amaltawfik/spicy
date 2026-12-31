@@ -1330,3 +1330,63 @@ test_that("partial_p is the Kenward-Roger F of each lmer model", {
   p <- df[["p (F)"]]
   expect_equal(p[!is.na(p)], unname(ref), tolerance = 1e-6)
 })
+
+test_that("a model has the standard errors of its own table in any unit", {
+  skip_on_cran()
+  skip_if_not_installed("betareg", "3.2-0")
+  skip_if_not_installed("statmod")
+  skip_if_not_installed("glmmTMB")
+  d <- .class_fixture_data()
+  d$prop <- pmin(pmax(2 * d$prop - 0.5, 0), 1)
+  d$site <- factor(rep_len(1:10, nrow(d)))
+  models <- list(
+    betareg = function(d) betareg::betareg(prop ~ v, data = d, quad = 5),
+    glmmTMB = function(d) {
+      suppressWarnings(glmmTMB::glmmTMB(
+        cnt ~ v + (1 | site),
+        data = d,
+        family = stats::poisson()
+      ))
+    }
+  )
+  # In the large unit, the variance betareg and glmmTMB leave is wrong or
+  # missing: it is taken by steps that are too long for such a predictor. The
+  # search of betareg stops off its maximum there, and the variance of the
+  # sites is 0: warnings of both tables.
+  large <- c(betareg = 1e3, glmmTMB = 1e7)
+  of_fit <- "Model convergence problem|Singular fit"
+  for (nm in names(models)) {
+    for (u in c(1, large[[nm]])) {
+      d$v <- u * (5 + d$x)
+      m <- models[[nm]](d)
+      said <- capture_warnings(ref <- .of_rows(m, "v"))
+      expect_identical(nrow(ref), 1L)
+      V <- stats::vcov(m)
+      engine <- sqrt((if (nm == "glmmTMB") V$cond else V)["v", "v"])
+      expect_identical(
+        isTRUE(abs(engine / ref$std.error - 1) < 0.1),
+        u == 1,
+        info = paste(nm, u)
+      )
+      out <- NULL
+      said <- c(
+        said,
+        capture_warnings(
+          out <- table_regression_outcomes(
+            outcomes = list(a = m, b = m),
+            exposure = v,
+            p_adjust = "none"
+          )
+        )
+      )
+      expect_true(all(grepl(of_fit, said)), info = paste(nm, u))
+      td <- broom::tidy(out)
+      td <- td[td$estimate_type == "B" & td$term == "v", ]
+      expect_identical(nrow(td), 2L)
+      for (col in c("estimate", "std.error", "conf.low", "conf.high")) {
+        gap <- td[[col]] / ref[[col]] - 1
+        expect_lt(max(abs(gap)), 1e-10, label = paste(nm, u, col))
+      }
+    }
+  }
+})
