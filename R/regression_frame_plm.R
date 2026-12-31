@@ -62,14 +62,16 @@
   if (group) idx else idx[1:2]
 }
 
-# The data the fit was called on, NULL when it cannot be found (a fit made
+# The data the fit was called on, or those attached to it by
+# marginaleffects::set_modeldata(); NULL when they cannot be found (a fit made
 # inside a function whose data no longer exists). The columns of a
 # `pdata.frame` lose the class and the index plm gives them ("pseries"),
 # which predict() and marginaleffects do not read; its index is among them,
 # with `drop.index = TRUE` too.
 .plm_data <- function(fit) {
   env <- environment(stats::formula(fit)) %||% globalenv()
-  d <- tryCatch(eval(fit$call$data, env), error = function(e) NULL)
+  d <- attr(fit, "marginaleffects_modeldata") %||%
+    tryCatch(eval(fit$call$data, env), error = function(e) NULL)
   if (inherits(d, "pdata.frame")) {
     index <- as.list(attr(d, "index"))
     d <- as.data.frame(d, keep.attributes = FALSE)
@@ -1047,6 +1049,30 @@ as_regression_frame.plm <- function(
   if (!is.null(rows)) {
     .plm_index_as_read(dat, fit, panel, rows)[rows, , drop = FALSE]
   }
+}
+
+# The data of a plm fit read off its model frame, for one whose data are not
+# found. insight names the column of `log(x)` after `x` in the frame of a plm
+# fit and leaves its values as they are (1.8.0); in that of an lm, it reads
+# `x` back. The columns lose what plm gives them, as in .plm_data(): a
+# prediction drops the levels of a factor that keeps it.
+.plm_frame_data <- function(fit) {
+  mf <- as.data.frame(stats::model.frame(fit), keep.attributes = FALSE)
+  mf[] <- lapply(mf, function(x) {
+    attr(x, "index") <- NULL
+    class(x) <- setdiff(class(x), "pseries")
+    x
+  })
+  view <- structure(
+    list(model = mf, terms = attr(mf, "terms"), call = quote(lm())),
+    class = "lm"
+  )
+  data <- tryCatch(
+    insight::get_data(view, source = "frame", verbose = FALSE),
+    error = function(e) mf # nocov (insight reads the frame of an lm)
+  )
+  attr(data, "spicy_from_frame") <- attr(data, "spicy_model_frame") <- TRUE
+  .ame_frame_own_columns(view, data) %||% data
 }
 
 # The sorted data `dat` of a plm fit, of which it used the rows `rows`, with

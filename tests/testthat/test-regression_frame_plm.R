@@ -1867,6 +1867,59 @@ test_that("plm: a fit on a tibble has the AME of the fit on its data frame", {
   .expect_same_ame(got, .plm_ame_rows(plm::plm(f, G)), "tibble")
 })
 
+test_that("plm: the AME of a fit whose data are gone are read off its model frame", {
+  skip_on_cran()
+  skip_if_not_installed("plm", "2.6-6")
+  skip_if_not_installed("marginaleffects", "1.0.0")
+  G <- .plm_grunfeld()
+  G$period <- factor(ifelse(G$year < 1945, "a", "b"))
+  G$capital[7] <- NA
+  # The formula is not written where the data are.
+  fitted_in <- function(formula, local) {
+    plm::plm(formula, local, index = c("firm", "year"))
+  }
+  # `value` has its column, after that of its square.
+  for (f in list(
+    inv ~ log(value) * capital,
+    log(inv) ~ period * sqrt(value) + factor(year),
+    inv ~ I(value^2) + value + capital
+  )) {
+    want <- .plm_ame_rows(plm::plm(f, G, index = c("firm", "year")))
+    expect_gte(sum(is.finite(want$estimate)), 2L)
+    expect_warning(
+      got <- .plm_ame_rows(fitted_in(f, G)),
+      "The AME are computed on the model frame",
+      fixed = TRUE,
+      class = "spicy_fallback"
+    )
+    .expect_same_ame(got, want, deparse1(f))
+  }
+  for (term in c("I(value/2)", "log(value, 2)", "lag(value)")) {
+    f <- stats::reformulate(c(term, "capital"), "inv")
+    expect_warning(
+      got <- .plm_ame_rows(fitted_in(f, G)),
+      sprintf("keeps `%s`, from which `value` cannot be read back.", term),
+      fixed = TRUE,
+      class = "spicy_fallback"
+    )
+    expect_identical(nrow(got), 0L, info = term)
+  }
+  # The remedy the table names, with the rows the fit left out.
+  f <- inv ~ log(value, 2) + capital
+  given <- marginaleffects::set_modeldata(fitted_in(f, G), G)
+  expect_no_warning(got <- .plm_ame_rows(given))
+  .expect_same_ame(got, .plm_ame_rows(plm::plm(f, G)), "attached")
+  # Data that are found, and are others.
+  given <- marginaleffects::set_modeldata(given, G[-1, ])
+  expect_warning(
+    got <- .plm_ame_rows(given),
+    "the data of the fit are no longer those it was fitted on.",
+    fixed = TRUE,
+    class = "spicy_fallback"
+  )
+  expect_identical(nrow(got), 0L)
+})
+
 test_that("the AME fall back to the model variance with a warning only when a robust one is asked", {
   skip_on_cran()
   skip_if_not_installed("plm", "2.6-6")

@@ -4522,7 +4522,8 @@ extract_ame_glm <- function(
 # predictor stands there only in terms that do not give it back
 # (`I(abs(x))`, `I(x > 1)`). insight names such a column after the
 # variable, and the predictions agree when the term leaves its own values
-# unchanged: the check of the predictions proves nothing about it. NULL
+# unchanged: the check of the predictions proves nothing about it. Those of
+# a plm fit are not checked: the term must have its values on `data`. NULL
 # when the data are not those of the model frame, or hold the predictors.
 .ame_frame_lacks <- function(fit, data) {
   trm <- tryCatch(stats::terms(fit), error = function(e) NULL)
@@ -4534,9 +4535,15 @@ extract_ame_glm <- function(
   exprs <- as.list(attr(trm, "variables"))[-1L]
   exprs <- exprs[setdiff(seq_along(exprs), out)]
   vars <- .ame_without_constants(fit, .ame_predictors(fit), data)
+  names(exprs) <- vapply(exprs, deparse1, "")
+  mf <- if (inherits(fit, "plm")) stats::model.frame(fit)
+  same <- function(e) {
+    .freeze_agrees(e, data, environment(trm), mf, seq_len(nrow(data)))
+  }
   for (v in vars) {
     on <- Filter(function(e) v %in% all.vars(e), exprs)
-    if (length(on) && !any(vapply(on, .ame_gives_back, NA, v, vars))) {
+    back <- on[vapply(on, .ame_gives_back, NA, v, vars)]
+    if (length(on) && !(length(back) && same(back))) {
       why <- sprintf(
         paste0(
           "its data were not found, and its model frame keeps `%s`, ",
@@ -4891,14 +4898,14 @@ extract_ame_glm <- function(
       fit_ame <- .whole_fit(fit)
       vc <- .whole_vcov(vc, fit)
     }
-    # A panel model fitted on data local to a function: insight looks for
-    # the data in the workspace, then falls back on the model frame, from
-    # which a factor predictor cannot be predicted. Its data, read where
-    # its formula was written and reduced to the rows the fit used
-    # (.plm_used_data()), are attached instead.
+    # The data of a panel model, read where its formula was written and
+    # reduced to the rows the fit used (.plm_used_data()), or read off its
+    # model frame when they are not found (.plm_frame_data()): insight looks
+    # for them in the workspace alone, then misreads that frame.
     if (inherits(fit, "plm")) {
       d_plm <- if (utils::packageVersion("marginaleffects") >= "1.0.0") {
-        .plm_used_data(fit)
+        read <- if (is.null(.plm_data(fit))) .plm_frame_data else .plm_used_data
+        read(fit)
       }
       if (is.data.frame(d_plm)) {
         fit_ame <- marginaleffects::set_modeldata(fit_ame, d_plm)
