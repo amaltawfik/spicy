@@ -1370,6 +1370,16 @@ output may still change.
   * `rlm()` shows its AME, as does an `lm()`, `glm()`, `polr()`, or
     `lmer()` model whose factor has a level without observations, and
     `clm(nominal = )` those of its nominal predictors.
+  * A factor with a level that no observation holds, under sum-to-zero
+    or SAS contrasts, as an ordered factor, or in a model without
+    intercept (`y ~ 0 + g`): the AME of its levels are measured against
+    the first level with observations. In `lm()`, `glm()`, and
+    `lm_robust()` models they were measured against the empty level and
+    were wrong, and that level had an AME of its own. A `feols()` model
+    showed one AME row too many.
+  * A `svyglm()` model fitted on a domain of a calibrated design has its
+    AME, as does a `svyolr()` model fitted on a domain that holds no
+    observation of a level of a factor. The column was empty.
   * A predictor made by `scale()` in the data (`d$x <- scale(d$x)`) is a
     matrix of one column. A `polr()`, `clm()`, `multinom()`, `svyolr()`,
     `gam()`, `bam()`, or `lm_robust()` model with such a predictor has
@@ -1780,6 +1790,17 @@ output may still change.
 * Models with different reference levels of one factor share one row per
   level, and the note names each reference. A factor coded with
   `contr.SAS()` or `contr.treatment(base = )` gets its reference row.
+
+* The `(ref.)` mark sits on the level the coefficients are measured
+  against. When no observation holds the first level of a factor, the
+  mark stayed on that level.
+
+* A weighted `multinom()` model whose factor has a reference level held
+  only by rows of zero weight: the coefficients measured from that level
+  have no standard error, interval, or p-value, and the factor has no
+  AME, with a warning and a note. The table showed them without a
+  message. The AIC counts the parameters estimated on the rows of
+  positive weight.
 
 * A `gls()` or `lme()` model whose data are gone keeps the reference
   rows of its factors. A fixest model does not keep their levels: a
