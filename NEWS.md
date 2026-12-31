@@ -1419,7 +1419,8 @@ output may still change.
   * The AME of two variables that share a term, as in
     `I(log(x) - log(z))`, have a row each. The table showed the AME of
     one of them on the row of the term, and could leave out that of the
-    other.
+    other. The RMST column of a `survreg()` or `coxph()` model had no
+    row for either.
   * A number whose values the formula names, as in
     `factor(k, labels = c("a", "b", "c"))`, has its AME on the rows of
     these levels. The AME column was empty, or had one row `k`, with
