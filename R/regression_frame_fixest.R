@@ -992,11 +992,11 @@ as_regression_frame.fixest <- function(
       c(
         sprintf(
           paste0(
-            "No AME for %s%s: the model absorbs its slope in each group of a ",
+            "No AME for %s%s: the model absorbs a slope in each group of a ",
             "fixed effect, and the standard error of an AME would leave out ",
             "the uncertainty of these slopes."
           ),
-          paste0("`", read, "`", collapse = ", "),
+          .fmt_and(paste0("`", read, "`")),
           .ame_where()
         ),
         "i" = "The AME cells are left empty."

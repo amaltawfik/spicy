@@ -2444,10 +2444,13 @@ test_that("a variable whose slopes the fixed effects absorb has no AME", {
     expect_length(got$said, 1L)
     expect_match(
       got$said,
-      sprintf("No AME for `%s`: the model absorbs its slope", names(fits)[k]),
+      sprintf("No AME for `%s`: the model absorbs a slope", names(fits)[k]),
       fixed = TRUE
     )
   }
+  said <- fd_table(fixest::feols(y ~ x:z | id[x, z], d), c("b", "ame"))$said
+  expect_length(said, 1L)
+  expect_match(said, "No AME for `x` and `z`: the model", fixed = TRUE)
   # In a table of several models, after the name of the model.
   both <- list(plain = fixest::feols(y ~ x, d), sloped = fits[[1L]])
   said <- fd_table(both, c("b", "ame"))$said
