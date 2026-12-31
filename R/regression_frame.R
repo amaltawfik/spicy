@@ -218,11 +218,11 @@ new_regression_frame <- function(coefs, info, fit) {
 # "Residual" is not a name in the variance-components frame, it is a KEY.
 # Every mixed engine writes the residual row as group = "Residual",
 # term = "", and every consumer reads that string back to find the
-# residual: the SE / CI walks (nlme, glmmTMB), the ICC kernel
-# (`setdiff(unique(group), "Residual")`), the block sort, the null-model
-# LR test, the footer panel. A grouping factor a user happens to have
-# named `Residual` therefore does not merely look like the residual -- it
-# IS the residual as far as those seven readers are concerned.
+# residual: the SE / CI walks (nlme, glmmTMB), the ICC kernel, the block
+# sort, the null-model LR test, the footer panel. A grouping factor a user
+# happens to have named `Residual` therefore does not merely look like the
+# residual -- it IS the residual as far as those seven readers are
+# concerned.
 #
 # What that produced, measured on `lme(distance ~ age, random = ~ 1 |
 # Residual)`: the group's variance row (4.47) rendered with the RESIDUAL's
@@ -1307,12 +1307,16 @@ validate_regression_frame <- function(frame) {
   if (is.null(res)) {
     return(NULL)
   }
-  # nocov start -- the per-engine helpers already guard df <= 0 / non-finite
-  # chi^2 and return NULL upstream, so a non-NULL res is always well-formed.
+  .chibar2_test(res)
+}
+
+# A likelihood-ratio test of standard deviations, `chi2` on `df`
+# parameters, with its p-value under the boundary mixture. NULL without a
+# finite statistic: a fit that has not converged has no log-likelihood.
+.chibar2_test <- function(res) {
   if (!is.finite(res$chi2) || !is.finite(res$df) || res$df <= 0L) {
     return(NULL)
   }
-  # nocov end
   # A REML difference can be numerically infinitesimally negative when
   # the random structure explains nothing (singular fits): clamp the
   # statistic so the footer never prints "-0.00", and give the exact
@@ -1402,7 +1406,7 @@ validate_regression_frame <- function(frame) {
 
 # The covariance parameters of the random effects of a glmmTMB fit, those of
 # the conditional part, of the zero-inflation part and of the dispersion part.
-.GLMMTMB_RE_PARS <- c("theta", "thetazi", "thetadisp")
+.GLMMTMB_RE_PARS <- c(cond = "theta", zi = "thetazi", disp = "thetadisp")
 
 # TRUE when a variance of the random part is held and not estimated, by `map`
 # or by `equalto()`: with the estimated parameters sent to a variance of zero,
@@ -1517,14 +1521,16 @@ validate_regression_frame <- function(frame) {
 
 # The model without random effects of the LR test in the note was fitted
 # and the fit failed: the note leaves the test out, and says why here. Not
-# for a class or a family the test is not attempted for.
-.warn_null_lrt_failed <- function(err) {
+# for a class or a family the test is not attempted for. `key`:
+# "smooth_lrt_failed" for the test of the smooths of a glmmTMB fit.
+.warn_null_lrt_failed <- function(err, key = "null_lrt_failed") {
   spicy_warn(
-    .once_message("null_lrt_failed", details = conditionMessage(err)),
+    .once_message(key, details = conditionMessage(err)),
     class = "spicy_fallback",
-    spicy_once = "null_lrt_failed",
+    spicy_once = key,
     spicy_detail = conditionMessage(err)
   )
+  invisible(NULL)
 }
 
 # " for Model 1, Model 2", or nothing for a table of one model.
@@ -1544,11 +1550,21 @@ validate_regression_frame <- function(frame) {
   which_models <- .once_models(names)
   switch(
     key,
-    null_lrt_failed = {
+    null_lrt_failed = ,
+    smooth_lrt_failed = {
+      smooth <- key == "smooth_lrt_failed"
       head <- paste0(
-        "The LR test of the random effects is left out of the note",
+        "The LR test of the ",
+        if (smooth) "smooth terms" else "random effects",
+        " is left out of the note",
         which_models,
-        ": the model without random effects could not be fitted."
+        ": the model ",
+        if (smooth) {
+          "with their unpenalized part alone"
+        } else {
+          "without random effects"
+        },
+        " could not be fitted."
       )
       if (is.null(names)) {
         return(c(head, "x" = details[[1L]]))
@@ -1818,6 +1834,15 @@ validate_regression_frame <- function(frame) {
   ) {
     return(NULL)
   }
+  # The estimated parameters of the random effects: `diag(x | g)` and
+  # `(x || g)` have no correlation, `ar1(t + 0 | g)` has two parameters. The
+  # null keeps the smooths, which are not random effects. Two of them that
+  # `map` gives one standard deviation would be free there.
+  smooths <- .glmmTMB_smooth_pars(fit)
+  df_q <- sum(names(fit$fit$par) %in% .GLMMTMB_RE_PARS) - length(smooths)
+  if (df_q <= 0L || anyDuplicated(smooths) > 0L) {
+    return(NULL)
+  }
   fam <- tryCatch(stats::family(fit), error = function(e) NULL)
   # Names the null only: the refit below keeps the family and its link.
   is_linear <- !is.null(fam) &&
@@ -1855,7 +1880,7 @@ validate_regression_frame <- function(frame) {
     return(NULL) # nocov
   }
   # ENGINE-NATIVE null: refit with glmmTMB itself, without the random
-  # effects of any part (which is what df_q counts below).
+  # effects of any part (which is what df_q counts).
   # Same estimator (TMB), same REML flag, same weight convention --
   # glmmTMB weights MULTIPLY the log-likelihood (frequency weights),
   # they are not lm/lmer precision weights, so an lm/gls null is not
@@ -1924,13 +1949,6 @@ validate_regression_frame <- function(frame) {
   }
   chi2 <- 2 * (ll_full - ll_null)
 
-  # The estimated parameters of the random part: `diag(x | g)` and
-  # `(x || g)` have no correlation, `ar1(t + 0 | g)` has two parameters.
-  df_q <- sum(names(fit$fit$par) %in% .GLMMTMB_RE_PARS)
-  if (df_q == 0L) {
-    return(NULL) # nocov -- every parameter fixed by `map`
-  }
-
   # The null of a two-part fit keeps the fixed effects of its zero part, so
   # it is that two-part model without random effects, named as the title
   # names it: "negative-binomial hurdle regression", "zero-inflated Poisson
@@ -1985,7 +2003,10 @@ validate_regression_frame <- function(frame) {
     # nocov: every family of glmmTMB 1.1.15 is taken above, or has a key.
     .re_null_model("note_re_null_family", fam$family) # nocov
   }
-  c(list(chi2 = chi2, df = df_q), null_model)
+  c(
+    list(chi2 = chi2, df = df_q, smooths = length(smooths) > 0L),
+    null_model
+  )
 }
 
 
@@ -2198,10 +2219,10 @@ validate_regression_frame <- function(frame) {
 }
 
 # A glmmTMB fit whose conditional part has no random effect, which lme4 and
-# nlme refuse to fit, or a fit of another class.
+# nlme refuse to fit, or a fit of another class. A smooth is not one.
 .no_random_effect <- function(fit) {
   if (inherits(fit, "glmmTMB")) {
-    length(fit$modelInfo$reTrms$cond$flist) == 0L
+    length(.glmmTMB_flist(fit)) == 0L
   } else {
     !inherits(fit, c("merMod", "lme"))
   }
@@ -2370,6 +2391,22 @@ validate_regression_frame <- function(frame) {
   held <- !is.na(b) & is.na(.glmmTMB_ranks(fit)[seq_along(b)])
   X <- glmmTMB::getME(fit, "X")[, names(b)[held], drop = FALSE]
   as.numeric(X %*% b[held])
+}
+
+# What the penalized part of the smooths of a glmmTMB fit adds to its linear
+# predictor, one value a fitted row, NULL without one.
+.glmmTMB_smooth_part <- function(fit) {
+  if (!inherits(fit, "glmmTMB") || !any(.glmmTMB_smooths(fit))) {
+    return(NULL)
+  }
+  columns <- vapply(
+    fit$modelInfo$reStruc$condReStruc,
+    function(s) as.numeric(s$blockReps * s$blockSize),
+    numeric(1)
+  )
+  own <- rep(.glmmTMB_smooths(fit), columns)
+  b <- fit$obj$env$parList(fit$fit$par, fit$fit$parfull)$b
+  as.numeric(fit$obj$env$data$Z[, own, drop = FALSE] %*% b[own])
 }
 
 # The fixed part of the linear predictor without the offset: sigma^2_f is
@@ -2694,11 +2731,14 @@ validate_regression_frame <- function(frame) {
 
 # var_f, var_g and var_o of .nakagawa_r2() for a lme4 or glmmTMB fit, over
 # its weighted rows (.nakagawa_row_weights()). For glmmTMB they are those
-# of the conditional model.
+# of the conditional model, where a smooth is a fixed effect: predict() has
+# its unpenalized part only.
 .nakagawa_parts <- function(fit, pos = NULL) {
   fix_lp <- stats::predict(fit, re.form = NA, type = "link")
   fix_lp <- .nakagawa_drop_offset(fix_lp[!is.na(fix_lp)], fit)
-  fix_lp <- fix_lp - (.glmmTMB_held_part(fit) %||% 0)
+  fix_lp <- fix_lp -
+    (.glmmTMB_held_part(fit) %||% 0) +
+    (.glmmTMB_smooth_part(fit) %||% 0)
   w <- .nakagawa_row_weights(fit, pos)
   re <- .re_mean_variances(fit, w)
   list(
@@ -2715,9 +2755,11 @@ validate_regression_frame <- function(frame) {
 # the levels of the grouping factor, then over the coefficients of the
 # term: two terms can have the same grouping factor, and a nested grouping
 # or a covariance structure (`g/b`, `||`, `ar1()`) is not read off the
-# formula.
+# formula. A smooth has no variance of its own here (.nakagawa_parts()).
 .re_mean_variances <- function(fit, w = NULL) {
+  smooth <- logical(0)
   if (inherits(fit, "glmmTMB")) {
+    smooth <- .glmmTMB_smooths(fit)
     Z <- fit$obj$env$data$Z
     vcov <- glmmTMB::VarCorr(fit)$cond
     blocks <- fit$modelInfo$reStruc$condReStruc
@@ -2753,6 +2795,7 @@ validate_regression_frame <- function(frame) {
     },
     numeric(1)
   )
+  variance[smooth] <- 0
   list(variance = variance, per_row = unname(levels == nrow(Z)))
 }
 

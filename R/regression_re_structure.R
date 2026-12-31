@@ -105,6 +105,11 @@
   )
 }
 
+# The grouping factors of a table of variance components. The row of the
+# residual and that of a smooth of glmmTMB, `s(x)`, have an empty term: they
+# are no effect of a group.
+.re_groups_of <- function(vc) unique(vc$group[nzchar(vc$term)])
+
 # What each row of `variance_components` holds: "sd", "cor", or "other" for a
 # parameter of the distance, whose value is in `corr` and which `re_scale`
 # leaves as it is.

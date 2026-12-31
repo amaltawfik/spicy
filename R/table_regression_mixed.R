@@ -275,6 +275,20 @@
 #' standard deviation it leaves to estimate (`propto()`), or no row
 #' (`equalto()`).
 #'
+#' **Smooths.** A smooth `s(x)` of `glmmTMB` has one row, the standard
+#' deviation of its penalized coefficients, named after the term. It is no
+#' grouping factor: it has no `Groups` row and does not enter the ICC, and
+#' its curve counts with the fixed effects in the R-squared. The note tests
+#' whether that standard deviation is zero: a likelihood-ratio test of the
+#' smooths against their unpenalized part, a straight line for the default
+#' basis. The random effects stay in both models, and their own test keeps
+#' the smooths in both. The two models have the same fixed effects, so the
+#' test takes the criterion of the fit, ML or REML. Its reference
+#' distribution, that of the test of a random effect, is conservative for a
+#' smooth: the p-value tends to be too large (Crainiceanu & Ruppert 2004).
+#' `re_test = "lrt"` tests each smooth on its own. A fit with a smooth has
+#' no cluster-robust variance.
+#'
 #' In `broom::tidy()` the variance-component rows have
 #' `estimate_type = "vc"`, their terms are prefixed `re::`, and the
 #' correlations carry a `::cor` suffix. The parameter of a structured

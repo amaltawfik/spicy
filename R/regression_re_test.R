@@ -48,14 +48,16 @@
     return(NULL) # nocov
   }
   bars <- tryCatch(.re_findbars(f), error = function(e) NULL)
-  if (is.null(bars) || length(bars) == 0L) {
-    return(NULL) # nocov
-  }
-  # The random terms of all the parts of the model.
+  # The random terms of all the parts of the model, its smooths aside.
   n_bars <- length(bars)
+  smooths <- NULL
   if (inherits(fit, "glmmTMB")) {
-    others <- fit$modelInfo$reTrms[c("zi", "disp")]
-    n_bars <- n_bars + sum(vapply(others, function(r) length(r$cnms), 0L))
+    parts <- c("zi", "disp")
+    others <- fit$modelInfo$reTrms[parts]
+    n_bars <- n_bars +
+      sum(vapply(others, function(r) length(r$cnms), 0L)) -
+      sum(unlist(lapply(parts, .glmmTMB_smooths, fit = fit)))
+    smooths <- .re_term_tests_smooth(fit)
   }
   structured <- Filter(
     function(term) !deparse1(term[[1L]]) %in% c("(", "us"),
@@ -72,7 +74,7 @@
       ),
       class = "spicy_fallback"
     )
-    return(NULL)
+    return(smooths)
   }
   ll_full <- as.numeric(stats::logLik(fit))
 
@@ -109,17 +111,7 @@
       }
       red <- .refit_without_re_term(fit, f, bars, b, s, slopes, has_int)
       if (is.null(red)) {
-        spicy_warn(
-          c(
-            sprintf(
-              "Per-term LR test: the reduced refit for random term `%s` (%s) failed.",
-              s,
-              grp
-            ),
-            "i" = "The row's test columns stay NA."
-          ),
-          class = "spicy_fallback"
-        )
+        .warn_reduced_refit(sprintf("random term `%s` (%s)", s, grp))
         next
       }
       chi2 <- max(0, 2 * (ll_full - as.numeric(stats::logLik(red))))
@@ -143,10 +135,45 @@
       )
     }
   }
-  if (length(out) == 0L) {
-    return(NULL)
-  }
-  do.call(rbind, out)
+  do.call(rbind, c(out, list(smooths)))
+}
+
+
+# A term is left untested: the model without it could not be fitted.
+.warn_reduced_refit <- function(term) {
+  spicy_warn(
+    c(
+      sprintf("Per-term LR test: the reduced refit for %s failed.", term),
+      "i" = "The row's test columns stay NA."
+    ),
+    class = "spicy_fallback"
+  )
+  invisible(NULL)
+}
+
+
+# The test of each smooth of a glmmTMB fit against its unpenalized part, the
+# rest of the model kept (.glmmTMB_smooth_lrt()). NULL without a smooth.
+.re_term_tests_smooth <- function(fit) {
+  own <- .glmmTMB_smooth_pars(fit, "cond")
+  terms <- .glmmTMB_smooth_names(fit)
+  rows <- lapply(seq_along(own), function(k) {
+    lrt <- tryCatch(
+      .glmmTMB_smooth_lrt(fit, own[k]),
+      error = function(e) .warn_reduced_refit(sprintf("smooth `%s`", terms[k]))
+    )
+    if (!is.null(lrt)) {
+      data.frame(
+        group = terms[k],
+        term = "",
+        statistic = lrt$chi2,
+        df = as.numeric(lrt$df),
+        p_value = lrt$p_chibar2,
+        stringsAsFactors = FALSE
+      )
+    }
+  })
+  do.call(rbind, rows)
 }
 
 

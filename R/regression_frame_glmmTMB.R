@@ -369,7 +369,7 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
   # BIC count the rows of positive weight (nobs() and summary() count
   # every row of the model frame).
   pos <- .positive_weight_rows(fit$frame[["(weights)"]])
-  cond_ng <- .groups_on_rows(fit$modelInfo$reTrms$cond$flist, pos %||% TRUE)
+  cond_ng <- .groups_on_rows(.glmmTMB_flist(fit), pos %||% TRUE)
   n_obs <- if (is.null(pos)) stats::nobs(fit) else sum(pos)
   n_groups <- if (length(cond_ng) > 0L) {
     setNames(as.integer(cond_ng), names(cond_ng))
@@ -1075,6 +1075,115 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
 }
 
 
+# Which random terms of a part of a glmmTMB fit ("cond", "zi" or "disp") are a
+# smooth, `s()`; logical(0) for a part without one. A smooth is fitted as its
+# unpenalized columns, among the fixed effects, and one random coefficient per
+# penalized column, all of the same standard deviation: it has no groups.
+.glmmTMB_smooths <- function(fit, part = "cond") {
+  lengths(fit$modelInfo$reTrms[[part]]$smooth_info) > 0L
+}
+
+# Their names: "s(x)", "s(x):v" for `s(x, by = v)`.
+.glmmTMB_smooth_names <- function(fit, part = "cond") {
+  terms <- fit$modelInfo$reStruc[[paste0(part, "ReStruc")]]
+  make.unique(as.character(names(terms)[.glmmTMB_smooths(fit, part)]))
+}
+
+# The grouping factors of a part. glmmTMB gives the smooths a constant one,
+# "dummy", the last.
+.glmmTMB_flist <- function(fit, part = "cond") {
+  groups <- fit$modelInfo$reTrms[[part]]$flist
+  if (any(.glmmTMB_smooths(fit, part))) groups[-length(groups)] else groups
+}
+
+# The parameter of each smooth of a part, the log of its standard deviation:
+# its place among those of the part.
+.glmmTMB_smooth_theta <- function(fit, part = "cond") {
+  terms <- fit$modelInfo$reStruc[[paste0(part, "ReStruc")]]
+  size <- vapply(terms, function(s) as.integer(s$blockNumTheta), integer(1))
+  cumsum(size)[.glmmTMB_smooths(fit, part)]
+}
+
+# The same among the parameters the fit estimates, for the smooths of all the
+# `parts`: NA for one that `map` holds.
+.glmmTMB_smooth_pars <- function(fit, parts = names(.GLMMTMB_RE_PARS)) {
+  at <- lapply(parts, function(part) {
+    par <- .GLMMTMB_RE_PARS[[part]]
+    rank <- .glmmTMB_smooth_theta(fit, part)
+    map <- fit$obj$env$map[[par]]
+    if (!is.null(map)) {
+      rank <- as.integer(map)[rank]
+    }
+    which(names(fit$fit$par) == par)[rank]
+  })
+  as.integer(unlist(at))
+}
+
+# The likelihood-ratio test of the smooths whose parameters are at `own`,
+# against their unpenalized part, NULL without one. The log of their standard
+# deviation is held 20 lower, which leaves their penalized coefficients at 0
+# whatever the basis, and the other parameters are estimated again, from
+# their values in the fit. The criterion is that of the fit, ML or REML. TMB
+# keeps the last parameters it was given: they are put back. It stops when the
+# optimizer does not find the other parameters.
+.glmmTMB_smooth_lrt <- function(fit, own = .glmmTMB_smooth_pars(fit)) {
+  own <- unique(own[!is.na(own)])
+  if (length(own) == 0L || .re_rows_hidden()) {
+    return(NULL)
+  }
+  obj <- fit$obj
+  state <- .glmmTMB_state(obj$env)
+  on.exit(list2env(state, obj$env))
+  par <- fit$fit$par
+  par[own] <- par[own] - 20
+  at <- function(p) replace(par, -own, p)
+  null <- if (length(own) == length(par)) {
+    list(objective = obj$fn(par), convergence = 0L)
+  } else {
+    stats::nlminb(
+      par[-own],
+      function(p) obj$fn(at(p)),
+      function(p) obj$gr(at(p))[-own],
+      control = list(iter.max = 300, eval.max = 400)
+    )
+  }
+  if (null$convergence != 0L) {
+    stop(null$message)
+  }
+  .chibar2_test(list(
+    chi2 = 2 * (as.numeric(null$objective) + as.numeric(stats::logLik(fit))),
+    df = length(own)
+  ))
+}
+
+# What the unpenalized part of the smooths of a glmmTMB fit is: "linear" in
+# their variables, as with the default basis, "none", as with a cyclic one,
+# or "other".
+.glmmTMB_smooth_null <- function(fit) {
+  smooths <- unlist(
+    lapply(fit$modelInfo$reTrms, function(r) {
+      Filter(function(s) length(s) > 0L, r$smooth_info)
+    }),
+    recursive = FALSE
+  )
+  columns <- vapply(smooths, function(s) NCOL(s$re$Xf), integer(1))
+  # A curve multiplied by a variable, `s(x, by = v)`, has the column of the
+  # variable too.
+  linear <- vapply(
+    smooths,
+    function(s) as.integer(s$sm$dim + (s$sm$by != "NA")),
+    integer(1)
+  )
+  if (all(columns == 0L)) {
+    "none"
+  } else if (all(columns == linear)) {
+    "linear"
+  } else {
+    "other"
+  }
+}
+
+
 # Extract conditional-component random-effects metadata.
 .glmmTMB_random_effects <- function(
   fit,
@@ -1091,9 +1200,14 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
   if (is.null(vc)) {
     return(utils::modifyList(empty_random_effects(), list(method = method))) # nocov
   }
+  # A smooth is named by its term: "s(x)".
+  factors <- names(fit$modelInfo$reTrms$cond$cnms)
+  smooth <- .glmmTMB_smooths(fit)
+  factors[smooth] <- .glmmTMB_smooth_names(fit)
+  names(vc)[smooth] <- factors[smooth]
 
   rows <- list()
-  for (group in names(vc)) {
+  for (group in setdiff(names(vc), factors[smooth])) {
     g_vc <- vc[[group]]
     variances <- diag(g_vc)
     sds <- attr(g_vc, "stddev")
@@ -1136,15 +1250,17 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
     }
   }
 
-  # nocov: a fit with random effects has one variance row at least, so the
-  # data.frame() arm is not reached.
-  vc_df <- if (length(rows) > 0L) do.call(rbind, rows) else data.frame() # nocov
+  # No row for a smooth alone in a family without a residual.
+  vc_df <- if (length(rows) > 0L) {
+    do.call(rbind, rows)
+  } else {
+    data.frame(group = character(), term = character(), sd = numeric())
+  }
 
   # The ICC of the same model fitted by lmer() or glmer(), left out for the
   # same reason. It reads the effects one by one, before a structured block
-  # takes the rows of its parameters. None for the ordinal family, as for
-  # clmm().
-  factors <- names(fit$modelInfo$reTrms$cond$cnms)
+  # takes the rows of its parameters, and without the smooths. None for the
+  # ordinal family, as for clmm().
   effects <- .re_factor_names(vc_df, names(vc), factors)
   icc <- if (is_ordinal) NA_real_ else .merMod_icc(effects, fit = fit)
 
@@ -1164,7 +1280,13 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
   vc_df <- .re_factor_names(vc_df, names(vc), factors)
   vc_df <- .merMod_order_blocks(vc_df, unique(vc_df$group))
 
-  null_lrt <- .compute_null_model_lrt(fit)
+  smooth_lrt <- tryCatch(
+    .glmmTMB_smooth_lrt(fit),
+    error = function(e) .warn_null_lrt_failed(e, "smooth_lrt_failed")
+  )
+  if (!is.null(smooth_lrt)) {
+    smooth_lrt$null <- .glmmTMB_smooth_null(fit)
+  }
   list(
     variance_components = vc_df,
     icc = icc,
@@ -1174,7 +1296,8 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
       .merMod_icc_omitted_reason(effects, icc)
     },
     method = method,
-    null_lrt = null_lrt,
+    null_lrt = .compute_null_model_lrt(fit),
+    smooth_lrt = smooth_lrt,
     structures = structures
   )
 }
@@ -1187,7 +1310,8 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
 # homcs(). `rank`: that of rr(). `scaled`: a propto() matrix whose diagonal
 # varies, so that its parameter is a scale and not the standard deviation of
 # the effects. `silent`: a structure the note leaves out, that of `(x || g)`,
-# which glmmTMB fits as diag(x | g) and lme4 as two independent bars.
+# which glmmTMB fits as diag(x | g) and lme4 as two independent bars, and that
+# of a smooth, whose one standard deviation has no effect to name.
 .glmmTMB_re_blocks <- function(fit, keys) {
   rs <- fit$modelInfo$reStruc$condReStruc
   cnms <- fit$modelInfo$reTrms$cond$cnms
@@ -1195,11 +1319,23 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
   map <- fit$obj$env$map$theta
   free <- if (is.null(map)) seq_along(theta) else as.integer(map)
   size <- vapply(rs, function(s) as.integer(s$blockNumTheta), integer(1))
+  smooth <- .glmmTMB_smooths(fit)
   twin <- c(diag = "homdiag", cs = "homcs", hetar1 = "ar1", toep = "homtoep")
   lapply(seq_along(rs), function(k) {
     j <- seq_len(size[k]) + sum(size[seq_len(k - 1L)])
     n <- length(cnms[[k]])
     type <- names(rs[[k]]$blockCode)
+    if (isTRUE(smooth[k])) {
+      return(list(
+        key = keys[k],
+        type = type,
+        effects = cnms[[k]],
+        structured = TRUE,
+        silent = TRUE,
+        theta = theta[j],
+        at = j
+      ))
+    }
     sds <- free[j[seq_len(n)]]
     if (type %in% names(twin) && !anyNA(sds) && length(unique(sds)) == 1L) {
       type <- twin[[type]]

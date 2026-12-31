@@ -3077,7 +3077,7 @@ resolve_label <- function(term, labels) {
 # The rows whose label is a phrase around coefficient names: the
 # non-proportional effects ("gb @ lo | mi"), the random
 # effects ("\u03C3 id x", whose head names the grouping factor, `group`),
-# the smooth terms ("s(x):gb"), the coefficients
+# the smooth terms ("s(x):gb", "\u03C3 s(x)" for glmmTMB), the coefficients
 # of an alternative of mlogit ("income", of "income:boat"). `at`: where
 # the names start in the label, `name` the names, cut in `parts` at the
 # marks `cuts`. `lev`: the levels of the variables of the fit.
@@ -3089,13 +3089,18 @@ resolve_label <- function(term, labels) {
   alt <- cf$term == paste0(cf$label, ":", block)
   cf$name <- sub(" @ .*$", "", cf$label)
   key <- .re_key_parts(cf$term[re])
-  cf$name[re] <- key$term
+  # A smooth of glmmTMB is its group: "s(x)".
+  smooth[re] <- !nzchar(key$term) & key$group != "Residual"
+  own <- smooth[re]
+  cf$name[re] <- ifelse(own, key$group, key$term)
   # After the glyph and the group, in parentheses for a pair of effects.
-  start <- regexpr(" ", cf$label[re], fixed = TRUE) + nchar(key$group) + 1L
+  start <- regexpr(" ", cf$label[re], fixed = TRUE) +
+    ifelse(own, 0L, nchar(key$group) + 1L)
   pair <- substring(cf$label[re], start + 1L) == paste0("(", key$term, ")")
   cf$at <- rep(0L, nrow(cf))
   cf$at[re] <- start + pair
   cf$alt <- alt
+  cf$smooth <- smooth
   cf <- cf[
     (re | smooth | alt | block %in% .REG_BLOCK_NPO) &
       substring(cf$label, cf$at + 1L, cf$at + nchar(cf$name)) == cf$name,
@@ -3106,8 +3111,7 @@ resolve_label <- function(term, labels) {
   re <- cf$parent_var %in% .REG_BLOCK_RE
   cut <- gregexpr(mark, cf$name)
   cut[re] <- gregexpr(paste0(", |", mark), cf$name[re])
-  smooth <- cf$parent_var %in% .REG_BLOCK_SMOOTH
-  cut[smooth] <- gregexpr("^[^(]+\\(|,|\\)(:|$)", cf$name[smooth])
+  cut[cf$smooth] <- gregexpr("^[^(]+\\(|,|\\)(:|$)", cf$name[cf$smooth])
   cf$cuts <- regmatches(cf$name, cut)
   cf$parts <- regmatches(cf$name, cut, invert = TRUE)
   list(rows = cf, lev = lev)
@@ -3296,6 +3300,7 @@ resolve_label <- function(term, labels) {
     r$var,
     parts,
     .reg_name_vars(parts, p$lev),
+    p$rows$name[p$rows$smooth],
     alt$term,
     alt$name,
     crossed,
@@ -3367,15 +3372,16 @@ resolve_label <- function(term, labels) {
         }
         crossed <- (x$alt || x$parent_var %in% .REG_BLOCK_NPO) &&
           length(part) > 1L
+        whole <- (x$alt || x$smooth) && has(x$name)
         if (
-          !any(has(part) | has(var)) &&
+          !any(whole, has(part), has(var)) &&
             head == substr(x$label, 1L, x$at) &&
             !crossed
         ) {
           return(NA_character_)
         }
         cuts <- sub(":", spicy_str("label_interaction_sep"), x$cuts[[1L]])
-        names <- if (x$alt && has(x$name)) {
+        names <- if (whole) {
           labels[[x$name]]
         } else {
           paste0(text(part, var, FALSE), c(cuts, ""), collapse = "")

@@ -989,7 +989,7 @@
     re <- frames[[k]]$info$random_effects
     vc <- re$variance_components
     g <- if (is.data.frame(vc)) {
-      unique(as.character(vc$group[vc$group != "Residual"]))
+      as.character(.re_groups_of(vc))
     }
     # A block whose covariance matrix is given has no row.
     g <- c(g, vapply(re$structures, `[[`, character(1), "group"))

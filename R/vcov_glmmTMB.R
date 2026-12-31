@@ -108,7 +108,9 @@
 .glmmTMB_grouping_factors <- function(fit) {
   fl <- do.call(
     c,
-    lapply(unname(fit$modelInfo$reTrms), function(rt) as.list(rt$flist))
+    lapply(names(.GLMMTMB_RE_PARS), function(part) {
+      as.list(.glmmTMB_flist(fit, part))
+    })
   )
   fl[!duplicated(names(fl))]
 }
@@ -122,10 +124,31 @@
 # The cluster of the sandwich, as a factor, with the name the footer
 # gives it: the user's cluster when there is one (its name is the
 # caller's), else the coarsest grouping factor that contains all the
-# others. Refuses a cluster that cuts through a random-effect group,
-# and crossed random effects without a cluster. `type` is the requested
-# token, named in the messages.
+# others. Refuses a smooth, a cluster that cuts through a random-effect
+# group, and crossed random effects without a cluster. `type` is the
+# requested token, named in the messages.
 .glmmTMB_cluster <- function(fit, cluster = NULL, type = "CR0") {
+  smooths <- unlist(lapply(names(.GLMMTMB_RE_PARS), function(part) {
+    .glmmTMB_smooth_names(fit, part)
+  }))
+  if (length(smooths) > 0L) {
+    spicy_abort(
+      c(
+        sprintf(
+          "`vcov = \"%s\"` is not available for this `glmmTMB` fit.",
+          type
+        ),
+        "x" = sprintf(
+          paste0(
+            "All the rows share the coefficients of %s: the likelihood does ",
+            "not split into independent clusters."
+          ),
+          paste0("`", unique(smooths), "`", collapse = ", ")
+        )
+      ),
+      class = "spicy_unsupported_vcov"
+    )
+  }
   groups <- .glmmTMB_grouping_factors(fit)
   if (!is.null(cluster)) {
     .check_cluster_length(fit, cluster)

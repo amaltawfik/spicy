@@ -1758,7 +1758,7 @@ inform_lmertest_hint <- function() {
   if ("is_correlation" %in% colnames(vc_df)) {
     vc_df <- vc_df[!(vc_df$is_correlation %in% TRUE), , drop = FALSE]
   }
-  groups <- setdiff(unique(vc_df$group), "Residual")
+  groups <- .re_groups_of(vc_df)
   if (length(groups) != 1L) {
     return(NA_real_)
   }
@@ -1814,8 +1814,7 @@ inform_lmertest_hint <- function() {
   if ("is_correlation" %in% colnames(vc_df)) {
     vc_df <- vc_df[!(vc_df$is_correlation %in% TRUE), , drop = FALSE]
   }
-  groups <- setdiff(unique(vc_df$group), "Residual")
-  if (length(groups) > 1L) "multi_group" else NA_character_
+  if (length(.re_groups_of(vc_df)) > 1L) "multi_group" else NA_character_
 }
 
 

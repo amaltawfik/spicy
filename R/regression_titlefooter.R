@@ -4294,28 +4294,39 @@ build_random_effects_footer_block_from_frames <- function(
     if (is.null(txt)) NULL else list(idx = i, text = txt)
   })
   per_model <- Filter(Negate(is.null), per_model)
-  if (length(per_model) == 0L) {
-    return(NULL)
+
+  # The test of the smooths of a glmmTMB fit.
+  smooth <- vapply(
+    frames,
+    function(f) .smooth_lrt_text(f$info$random_effects, decimal_mark),
+    character(1)
+  )
+  idx <- which(nzchar(smooth))
+  smooth_line <- if (length(idx) > 0L) {
+    .note_lines_by_model(frames, idx, smooth[idx])
   }
 
   # Per-term test disclosure (re_test = "lrt" / "rlrt"): one sentence for the
   # whole block, naming the test behind the vc rows' p column, when a row has
-  # one: the terms of a structured covariance are not tested.
+  # one: the terms of a structured covariance are not tested. Another for the
+  # rows of the smooths, whose key ends without an effect.
   # Method names only -- the literature (Self & Liang 1987; Stram & Lee
   # 1994; Crainiceanu & Ruppert 2004) and the computing package (RLRsim)
   # are cited in ?table_regression, not in a publication table note.
-  tested <- any(vapply(
-    frames,
-    function(f) any(f$coefs$test_type %in% c("chibar2", "rlrt")),
-    logical(1)
-  ))
-  test_line <- if (tested) {
-    switch(
-      re_test,
-      lrt = spicy_str("note_re_test_lrt"),
-      rlrt = spicy_str("note_re_test_rlrt")
-    )
-  }
+  tested <- as.character(unlist(lapply(frames, function(f) {
+    f$coefs$term[f$coefs$test_type %in% c("chibar2", "rlrt")]
+  })))
+  of_smooth <- endsWith(tested, "::")
+  test_line <- c(
+    if (any(!of_smooth)) {
+      switch(
+        re_test,
+        lrt = spicy_str("note_re_test_lrt"),
+        rlrt = spicy_str("note_re_test_rlrt")
+      )
+    },
+    if (any(of_smooth)) spicy_str("note_re_test_smooth")
+  )
 
   # The covariance of the structured blocks, said once for the models that
   # share it.
@@ -4326,23 +4337,24 @@ build_random_effects_footer_block_from_frames <- function(
   )
   idx <- which(nzchar(covariance))
   test_line <- c(
+    smooth_line,
     if (length(idx)) .note_lines_by_model(frames, idx, covariance[idx]),
     test_line
   )
 
   # Prefix with "Model k:" only when more than one frame contributes
   # content.
-  if (length(per_model) == 1L) {
-    return(paste(c(per_model[[1L]]$text, test_line), collapse = "\n"))
+  lines <- if (length(per_model) == 1L) {
+    per_model[[1L]]$text
+  } else {
+    vapply(
+      per_model,
+      function(pm) .model_line(frames, pm$idx, pm$text),
+      character(1)
+    )
   }
-  lines <- vapply(
-    per_model,
-    function(pm) {
-      .model_line(frames, pm$idx, pm$text)
-    },
-    character(1)
-  )
-  paste(c(lines, test_line), collapse = "\n")
+  lines <- c(lines, test_line)
+  if (length(lines) > 0L) paste(lines, collapse = "\n")
 }
 
 
@@ -5148,7 +5160,8 @@ format_p_value_for_panel <- function(p, decimal_mark = ".") {
     return(paste(sigma, "(Residual)"))
   }
   if (!is.na(param)) {
-    block <- paste(group, term)
+    # A smooth of glmmTMB is its group: "s(x)".
+    block <- paste(c(group, term[nzchar(term)]), collapse = " ")
     if (param %in% .RE_DISTANCE_PARAMS) {
       head <- switch(
         param,
@@ -5181,6 +5194,35 @@ format_p_value_for_panel <- function(p, decimal_mark = ".") {
 }
 
 
+# The sentence of the likelihood-ratio test of the smooths of a glmmTMB fit
+# (.glmmTMB_smooth_lrt()), "" without one: what they are compared with, then
+# the statistic as that of the random effects.
+.smooth_lrt_text <- function(re, decimal_mark = ".") {
+  lrt <- re$smooth_lrt
+  if (is.null(lrt)) {
+    return("")
+  }
+  spicy_fmt(
+    "note_re_line_lrt",
+    spicy_fmt("note_re_method", spicy_str("note_smooths"), re$method),
+    .lrt_text(
+      spicy_str(paste0("note_smooths_null_", lrt$null)),
+      lrt,
+      decimal_mark
+    )
+  )
+}
+
+.lrt_text <- function(null_model, lrt, decimal_mark) {
+  spicy_fmt(
+    "note_re_lrt",
+    null_model,
+    as.integer(lrt$df),
+    .footer_num(lrt$chi2, 2L, decimal_mark),
+    format_p_value_for_panel(lrt$p_chibar2, decimal_mark)
+  )
+}
+
 # Format the per-frame random-effects sentence. Returns NULL when the
 # frame has no random-effects content (lm / glm / coxph / etc.).
 .format_random_effects_for_frame <- function(frame, decimal_mark = ".", ...) {
@@ -5188,8 +5230,12 @@ format_p_value_for_panel <- function(p, decimal_mark = ".") {
   if (is.null(re)) {
     return(NULL)
   }
-  # A block whose covariance matrix is given has no row.
-  if (NROW(re$variance_components) == 0L && length(re$structures) == 0L) {
+  # A block whose covariance matrix is given has no row. A smooth is no
+  # random effect.
+  if (
+    length(.re_groups_of(re$variance_components)) == 0L &&
+      length(re$structures) == 0L
+  ) {
     return(NULL)
   }
 
@@ -5220,7 +5266,6 @@ format_p_value_for_panel <- function(p, decimal_mark = ".") {
   lrt <- re$null_lrt
   lrt_part <- NULL
   if (!is.null(lrt) && is.finite(lrt$chi2) && is.finite(lrt$df)) {
-    p_str <- format_p_value_for_panel(lrt$p_chibar2, decimal_mark)
     # The null model in the table language, from the key its producer
     # chose; a frame built without one keeps its English label.
     null_model <- if (is.null(lrt$family_key)) {
@@ -5244,13 +5289,10 @@ format_p_value_for_panel <- function(p, decimal_mark = ".") {
       })
       do.call(spicy_fmt, c(list(lrt$family_key), args))
     }
-    lrt_part <- spicy_fmt(
-      "note_re_lrt",
-      null_model,
-      as.integer(lrt$df),
-      .footer_num(lrt$chi2, 2L, decimal_mark),
-      p_str
-    )
+    if (isTRUE(lrt$smooths)) {
+      null_model <- spicy_fmt("note_re_null_with_smooths", null_model)
+    }
+    lrt_part <- .lrt_text(null_model, lrt, decimal_mark)
   }
   # Nothing informative (no method tag, no LR test): suppress entirely.
   if (!has_method && is.null(lrt_part)) {

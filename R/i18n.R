@@ -596,9 +596,19 @@
   note_re_line = "%s.",
   note_re_line_lrt = "%s: %s.",
   # The LR test of the random part. Four holes: the null model (one of
-  # the `note_re_null_*` below), the df, the statistic and the p clause
-  # (operator and value) -- DATA.
+  # the `note_re_null_*` below, or of the `note_smooths_null_*`), the df,
+  # the statistic and the p clause (operator and value) -- DATA.
   note_re_lrt = "LR test vs %s, \u03C7\u0304\u00B2(%d)\u00A0=\u00A0%s, p\u00A0%s",
+  # The same test for the smooths of a glmmTMB fit, `s(x)`: what opens the
+  # sentence and what the smooths are compared with, the random effects
+  # kept. `_none`: a basis without an unpenalized part (cyclic).
+  note_smooths = "Smooth terms",
+  note_smooths_null_linear = "their linear part alone",
+  note_smooths_null_other = "their unpenalized part alone",
+  note_smooths_null_none = "the regression without them",
+  # The null of the random effects of a fit with smooths, which it keeps.
+  # One hole: the null model below.
+  note_re_null_with_smooths = "%s with the smooth terms",
   # The null model of that test, named after its family. The families
   # met by default have a key each; any other family passes the engine's
   # own name through `note_re_null_family`. One hole in `_cumulative`:
@@ -652,6 +662,7 @@
   # The test behind the p column of the variance-component rows, under
   # `re_test = "lrt"` / `"rlrt"`.
   note_re_test_lrt = "Random-effect p-values: LR test vs the reduced random structure, chi-bar-squared reference.",
+  note_re_test_smooth = "Smooth-term p-values: LR test vs the unpenalized part of the term, chi-bar-squared reference.",
   note_re_test_rlrt = "Random-effect p-value: exact restricted LRT (simulated null distribution).",
   # `re_ci = "profile"`: what the interval cells of those rows are.
   note_re_profile_ci = "Random-effect variance components: profile likelihood CIs; no SE (asymmetric intervals).",
