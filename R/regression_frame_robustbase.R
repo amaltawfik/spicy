@@ -486,6 +486,14 @@ as_regression_frame.glmrob <- function(
   fit$family %||% stats::binomial()
 }
 
+# The weight of each row of a glmrob fit, as weights() of the same glm: its
+# prior weight times its trials. `ni` holds the product, whether the trials
+# come from `cbind(s, f)` or are the `weights` of a proportion. The MT and
+# Bianco-Yohai fits keep no `ni`, and their rows have no trials.
+.glmrob_weights <- function(fit) {
+  fit[["ni"]] %||% fit$prior.weights
+}
+
 # The label of the variance: that of the estimator of each method.
 .glmrob_vcov_label <- function(method) {
   spicy_str(switch(

@@ -324,7 +324,7 @@
       # fit keeps no family: it is logistic.
       fam <- .glmrob_family(fit)
       eta <- drop(X %*% b[colnames(X)]) + (fit$offset %||% 0)
-      w <- (fit$ni %||% fit$prior.weights) *
+      w <- .glmrob_weights(fit) *
         fam$mu.eta(eta)^2 /
         fam$variance(fam$linkinv(eta))
     }

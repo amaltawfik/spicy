@@ -457,6 +457,20 @@ test_that("glmrob: the working weights of the glm at the estimates", {
     .vc_car(lm(y ~ x + z + g, d, weights = ww)),
     tolerance = 1e-8
   )
+  # The weights of a fit multiply its trials.
+  both <- robustbase::glmrob(
+    cbind(count, n - count) ~ x + z + g,
+    binomial,
+    d,
+    weights = w
+  )
+  p <- stats::fitted(both)
+  d$ww <- d$w * d$n * p * (1 - p)
+  expect_equal(
+    .vc_at(both),
+    .vc_car(lm(y ~ x + z + g, d, weights = ww)),
+    tolerance = 1e-8
+  )
   expect_warning(
     pois <- robustbase::glmrob(
       count ~ x + z + g + offset(log(w)),

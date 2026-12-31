@@ -2135,8 +2135,7 @@ build_factor_ame_contrast <- function(fit, v, lvl, ref) {
     # The number of answers too, which weights() does not give.
     rowSums(.mblogit_counts(fit))
   } else if (inherits(fit, "glmrob")) {
-    # So for the trials of a cbind() response.
-    fit$prior.weights * (fit[["ni"]] %||% 1)
+    .glmrob_weights(fit)
   } else {
     .glmmTMB_binomial_trials(fit) %||%
       tryCatch(stats::weights(fit), error = function(e) NULL)

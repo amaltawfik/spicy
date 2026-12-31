@@ -719,34 +719,92 @@ test_that("a weighted lmrob with a factor, an interaction and NA rows builds its
   expect_match(.rb_render(table_regression(fit)), "Weights: w.", fixed = TRUE)
 })
 
-test_that("the AME of a glmrob on cbind() weights each row by its trials", {
+test_that("the AME of a glmrob weights each row by its weight and its trials", {
   skip_on_cran()
   skip_if_not_installed("robustbase")
   skip_if_not_installed("marginaleffects")
-  withr::local_seed(2)
-  # The trials grow with x, and the slope with them.
+  # The MT method writes its spline cache to the working directory.
+  withr::local_dir(withr::local_tempdir())
+  withr::local_seed(1)
+  # The trials and the weights grow with x, and the slope with them.
   d <- data.frame(
     x = seq(-2, 2, length.out = 40),
-    m = rep(c(5, 160), each = 20)
+    m = rep(c(10, 40), each = 20),
+    w = rep(c(1, 2), c(15, 25))
   )
-  d$s <- stats::rbinom(40, d$m, stats::plogis(0.8 * d$x - 0.5))
-  fit <- robustbase::glmrob(cbind(s, m - s) ~ x, stats::binomial, d)
-  # The average over the trials and its SE by the delta method, by hand.
-  b <- stats::coef(fit)[["x"]]
-  mu <- stats::fitted(fit)
-  v <- mu * (1 - mu)
-  over <- function(z) sum(d$m * z) / sum(d$m)
-  J <- c(over(b * v * (1 - 2 * mu)), over(v + b * d$x * v * (1 - 2 * mu)))
-  fr <- as_regression_frame(fit, show_columns = c("b", "ame"))
-  a <- fr$coefs[fr$coefs$estimate_type == "ame", ]
-  expect_equal(a$estimate, over(b * v), tolerance = 1e-5)
-  expect_equal(
-    a$std_error,
-    sqrt(drop(J %*% stats::vcov(fit) %*% J)),
-    tolerance = 1e-3
+  p <- stats::plogis(0.8 * d$x - 0.5)
+  d$s <- stats::rbinom(40, d$m, p)
+  d$y <- stats::rbinom(40, 1, p)
+  d$k <- stats::rpois(40, exp(0.3 + 0.5 * d$x))
+  glmrob <- robustbase::glmrob
+  binomial <- stats::binomial
+  poisson <- stats::poisson
+  # The fit, the weight of its rows, and the same fit on cbind() alone.
+  written <- list(
+    "cbind()" = list(glmrob(cbind(s, m - s) ~ x, binomial, d), d$m),
+    "proportion, weights = trials" = list(
+      glmrob(s / m ~ x, binomial, d, weights = m),
+      d$m,
+      glmrob(cbind(s, m - s) ~ x, binomial, d)
+    ),
+    "cbind(), weights" = list(
+      glmrob(cbind(s, m - s) ~ x, binomial, d, weights = w),
+      d$m * d$w,
+      glmrob(cbind(s * w, (m - s) * w) ~ x, binomial, d)
+    ),
+    "0/1, weights" = list(
+      glmrob(y ~ x, binomial, d, weights = w),
+      d$w,
+      glmrob(cbind(y * w, (1 - y) * w) ~ x, binomial, d)
+    ),
+    "Poisson, weights" = list(
+      glmrob(k ~ x, poisson, d, weights = w),
+      d$w
+    ),
+    "Poisson, weights, MT" = list(
+      # Its starts on random subsamples may not converge.
+      suppressWarnings(glmrob(k ~ x, poisson, d, weights = w, method = "MT")),
+      d$w
+    )
   )
-  # The average over the rows is another number.
-  expect_gt(abs(mean(b * v) / over(b * v) - 1), 0.05)
+  # The slope averaged over the weights and its SE by the delta method, by
+  # hand.
+  by_hand <- function(fit, w) {
+    X <- stats::model.matrix(fit)
+    slope <- function(b) {
+      eta <- drop(X %*% b)
+      b[["x"]] * stats::weighted.mean(fit$family$mu.eta(eta), w)
+    }
+    b <- stats::coef(fit)
+    J <- vapply(
+      1:2,
+      function(j) {
+        h <- replace(c(0, 0), j, 1e-5)
+        (slope(b + h) - slope(b - h)) / 2e-5
+      },
+      numeric(1)
+    )
+    c(slope(b), sqrt(drop(J %*% stats::vcov(fit) %*% J)))
+  }
+  shown <- function(fit) {
+    cf <- as_regression_frame(fit, show_columns = c("b", "ame"))$coefs
+    unlist(cf[cf$estimate_type == "ame", c("estimate", "std_error")])
+  }
+  for (id in names(written)) {
+    fit <- written[[id]][[1L]]
+    w <- written[[id]][[2L]]
+    ame <- unname(shown(fit))
+    expect_equal(ame[1L], by_hand(fit, w)[1L], tolerance = 1e-5, info = id)
+    expect_equal(ame[2L], by_hand(fit, w)[2L], tolerance = 1e-3, info = id)
+    if (length(written[[id]]) == 3L) {
+      twin <- unname(shown(written[[id]][[3L]]))
+      expect_equal(ame, twin, tolerance = 1e-6, info = id)
+    }
+    # The averages over the rows and over the squared weights are others.
+    for (other in list(rep(1, 40), w^2)) {
+      expect_gt(abs(by_hand(fit, other)[1L] / ame[1L] - 1), 0.01)
+    }
+  }
 })
 
 test_that("exponentiate gives IRR and MR, and is ignored on an identity link", {
