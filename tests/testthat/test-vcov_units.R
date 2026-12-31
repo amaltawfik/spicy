@@ -383,6 +383,23 @@ test_that("flexsurvreg: the standard errors of survreg(), in thousands", {
   }
 })
 
+test_that("flexsurvreg: the steps are short enough for a time in days", {
+  skip_on_cran()
+  skip_if_not_installed("flexsurv")
+  # The shape of a Gompertz multiplies the time. flexsurv writes the second
+  # derivatives of its likelihood for data censored on the right.
+  fit <- flexsurv::flexsurvreg(
+    survival::Surv(time, status) ~ sex,
+    data = survival::lung,
+    dist = "gompertz"
+  )
+  own <- fit$opt$hessian
+  H <- .rowwise_information(.flexsurv_rows(fit), fit$loglik)
+  expect_lt(max(abs(.unit_diagonal(own) * (H - own))), 1e-3)
+  # Steps of 1e-3 put it 0.74 standard errors off its maximum.
+  expect_lt(.distance_left(fit), 0.1)
+})
+
 # ---- selection ---------------------------------------------------------------
 
 test_that("selection: the same table in every unit", {
@@ -1001,6 +1018,121 @@ test_that("a fit under `autoscale = TRUE` is read in the units of the data", {
   )
 })
 
+# ---- The score ---------------------------------------------------------------
+
+# The score of a fit that stopped after a few steps is the gradient, at its
+# estimates `b`, of the log-likelihood written by hand. Gaps in standard errors.
+expect_score <- function(fit, loglik, b, score = .fit_score(fit)) {
+  expect_gt(.distance_left(fit), 0.1)
+  se <- sqrt(diag(.fit_vcov(fit)))
+  gap <- (score - numDeriv::grad(loglik, unname(b)))[seq_along(se)] * se
+  expect_lt(max(abs(gap)), 1e-4)
+}
+
+test_that("polr: the score of the likelihood by hand, five links", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("numDeriv")
+  d <- vu_in(vu_data(), 1)
+  X <- cbind(d$income, d$x2)
+  k <- as.integer(d$ord)
+  links <- list(
+    logistic = stats::plogis,
+    probit = stats::pnorm,
+    loglog = function(q) exp(-exp(-q)),
+    cloglog = function(q) -expm1(-exp(q)),
+    cauchit = stats::pcauchy
+  )
+  for (link in names(links)) {
+    fit <- MASS::polr(
+      ord ~ income + x2 + offset(off),
+      data = d,
+      weights = w,
+      method = link,
+      control = list(maxit = 3)
+    )
+    loglik <- function(b) {
+      below <- function(k) {
+        u <- c(-Inf, b[3:5], Inf)[k] - drop(X %*% b[1:2]) - d$off
+        links[[link]](pmin(pmax(u, -100), 100))
+      }
+      sum(d$w * log(below(k + 1L) - below(k)))
+    }
+    expect_score(fit, loglik, c(fit$coefficients, fit$zeta))
+  }
+})
+
+test_that("multinom: the score of the likelihood by hand", {
+  skip_on_cran()
+  skip_if_not_installed("nnet")
+  skip_if_not_installed("numDeriv")
+  d <- vu_in(vu_data(), 1)
+  shares <- function(f) unname(stats::model.matrix(~ 0 + factor(f)))
+  Y <- shares(d$nom)
+  d$counts <- 2 * Y + shares(d$f)
+  # The candidate categories of a censored row: its own and another.
+  d$among <- pmax(Y, shares(d$f))
+  d$offs <- cbind(0, d$off, -d$off)
+  plain <- stats::model.matrix(~ income + x2, d)
+  # nnet maximizes the likelihood less the decay times the squared coefficients.
+  by_hand <- function(fit, Y, X = plain, w = 1, off = 0, decay = 0) {
+    loglik <- function(b) {
+      eta <- cbind(0, X %*% matrix(b, ncol(X))) + off
+      P <- exp(eta) / rowSums(exp(eta))
+      row <- if (fit$censored) log(rowSums(Y * P)) else rowSums(Y * log(P))
+      sum(w * row) - sum(decay * b^2)
+    }
+    expect_score(fit, loglik, as.vector(t(stats::coef(fit))))
+  }
+  f <- nom ~ income + x2
+  by_hand(
+    nnet::multinom(f, d, weights = w, maxit = 3, trace = FALSE),
+    Y,
+    w = d$w
+  )
+  by_hand(
+    nnet::multinom(update(f, ~ . + offset(offs)), d, maxit = 3, trace = FALSE),
+    Y,
+    off = d$offs
+  )
+  by_hand(
+    nnet::multinom(update(f, bin ~ .), d, maxit = 3, trace = FALSE),
+    shares(d$bin)
+  )
+  by_hand(
+    nnet::multinom(update(f, counts ~ .), d, maxit = 3, trace = FALSE),
+    d$counts
+  )
+  by_hand(
+    nnet::multinom(
+      update(f, among ~ .),
+      d,
+      censored = TRUE,
+      maxit = 3,
+      trace = FALSE
+    ),
+    d$among
+  )
+  by_hand(
+    nnet::multinom(f, d, decay = 0.5, maxit = 3, trace = FALSE),
+    Y,
+    decay = 0.5
+  )
+  # The contrasts of the fit, not those of the session.
+  by_hand(
+    nnet::multinom(
+      nom ~ income + f,
+      d,
+      contrasts = list(f = "contr.sum"),
+      Hess = TRUE,
+      maxit = 3,
+      trace = FALSE
+    ),
+    Y,
+    X = stats::model.matrix(~ income + f, d, list(f = "contr.sum"))
+  )
+})
+
 # ---- A singular information --------------------------------------------------
 
 test_that("a singular information has no inverse, and the table says so", {
@@ -1010,9 +1142,10 @@ test_that("a singular information has no inverse, and the table says so", {
   expect_lt(max(abs(.inverse_information(H) %*% H - diag(3))), 1e-12)
   expect_true(all(is.na(.inverse_information(matrix(1, 2, 2)))))
   fit <- MASS::polr(ord ~ income, data = vu_in(vu_data(), 1))
-  local_mocked_bindings(.polr_information = function(fit) {
+  local_mocked_bindings(.polr_derivatives = function(fit) {
     nm <- c(names(fit$coefficients), names(fit$zeta))
-    matrix(1, length(nm), length(nm), dimnames = list(nm, nm))
+    H <- matrix(1, length(nm), length(nm), dimnames = list(nm, nm))
+    list(score = 0 * diag(H), information = H)
   })
   expect_warning(
     table_regression(fit),

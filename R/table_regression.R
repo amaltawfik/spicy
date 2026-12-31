@@ -2086,7 +2086,14 @@
 #' an optimizer's return code) is still tabulated: a footer note says so
 #' and a `spicy_nonconvergence` warning, under `spicy_caveat`, is raised
 #' once per model. This holds for every class whose object keeps such a
-#' verdict; nothing is refitted to find out.
+#' verdict; nothing is refitted to find out. `polr()`, `svyolr()`,
+#' `multinom()`, `mlogit()`, `zeroinfl()`, `hurdle()` and `flexsurvreg()` can
+#' also stop before the maximum of the likelihood and record that they
+#' converged, with a calendar year among the predictors for instance. The note
+#' and the warning are then given when the gradient at the estimates leaves
+#' more than 0.01 standard errors to the maximum. Center the year, change the
+#' unit of a predictor with very large or very small values, or lower the
+#' tolerance of the search, and refit.
 #'
 #' Some fitting functions ignore the `subset` of their call: those of
 #' logistf and the two-step fits of sampleSelection (`heckit()`). Such a

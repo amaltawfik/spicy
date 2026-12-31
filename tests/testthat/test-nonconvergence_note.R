@@ -718,6 +718,164 @@ test_that("an extended-support betareg reads the gradient it keeps", {
   )
 })
 
+# These functions end their search at a step that gains little, wherever it is,
+# and say that they converged. A loose tolerance `tol` ends it after a few
+# steps, on every platform.
+.nc_loose <- list(
+  polr = function(tol) {
+    MASS::polr(
+      Sat ~ Infl + Type + Cont,
+      data = MASS::housing,
+      weights = Freq,
+      control = list(reltol = tol)
+    )
+  },
+  svyolr = function(tol) {
+    survey::svyolr(
+      Sat ~ Infl + Type + Cont,
+      survey::svydesign(~1, data = MASS::housing, weights = ~Freq),
+      control = list(reltol = tol)
+    )
+  },
+  multinom = function(tol) {
+    nnet::multinom(
+      Sat ~ Infl + Type + Cont,
+      data = MASS::housing,
+      weights = Freq,
+      reltol = tol,
+      maxit = 1000,
+      trace = FALSE
+    )
+  },
+  zeroinfl = function(tol) {
+    pscl::zeroinfl(
+      art ~ fem + ment,
+      data = pscl::bioChemists,
+      dist = "negbin",
+      reltol = tol
+    )
+  },
+  hurdle = function(tol) {
+    pscl::hurdle(
+      art ~ fem + ment,
+      data = pscl::bioChemists,
+      dist = "negbin",
+      reltol = tol
+    )
+  },
+  flexsurvreg = function(tol) {
+    flexsurv::flexsurvreg(
+      survival::Surv(recyrs, censrec) ~ group,
+      data = flexsurv::bc,
+      dist = "gengamma",
+      control = list(reltol = tol, maxit = 5000)
+    )
+  }
+)
+
+test_that("a search that ended off the maximum is said, whatever its code", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("survey")
+  skip_if_not_installed("nnet")
+  skip_if_not_installed("pscl")
+  skip_if_not_installed("flexsurv")
+  for (k in names(.nc_loose)) {
+    nc <- .nc_quiet(.nc_loose[[k]](1e-2))
+    expect_length(.read_convergence_fields(nc), 0L)
+    expect_gt(.distance_left(nc), 0.05)
+    .nc_pair(.nc_loose[[k]](1e-10), nc, "note_nonconvergence_gradient")
+    # More iterations would change nothing.
+    expect_warning(
+      table_regression(nc),
+      "Center a predictor far from 0 (a year), or change the unit of one",
+      class = "spicy_nonconvergence",
+      fixed = TRUE
+    )
+  }
+})
+
+# A model on a predictor less a constant, `ok`, and on the predictor as it is,
+# `nc`: the same maximum, which the second search does not reach.
+.nc_far <- function(ok, nc) {
+  expect_lt(.distance_left(ok), .MAXIMUM_REACHED)
+  expect_length(.read_convergence_fields(nc), 0L)
+  lost <- as.numeric(stats::logLik(ok) - stats::logLik(nc))
+  skip_if(lost < 1e-3, "The search reaches the maximum.")
+  # The log-likelihood left is about half the square of the distance.
+  expect_lt(abs(log2(.distance_left(nc)^2 / 2 / lost)), 1)
+  .nc_pair(ok, nc, "note_nonconvergence_gradient")
+}
+
+.nc_years <- function() {
+  withr::with_seed(8L, {
+    d <- data.frame(x = 3 * stats::rnorm(400))
+    eta <- cbind(0, 0.15 * d$x, -0.1 * d$x)
+    d$nom <- factor(max.col(eta - log(-log(matrix(stats::runif(1200), 400)))))
+    d$ord <- cut(0.2 * d$x + stats::rlogis(400), c(-Inf, -1, 0.5, 2, Inf))
+    d$year <- 2015 + d$x
+    d
+  })
+}
+
+test_that("polr on a calendar year stops off the maximum", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  d <- .nc_years()
+  .nc_far(MASS::polr(ord ~ x, d), MASS::polr(ord ~ year, d))
+})
+
+test_that("multinom on a calendar year stops off the maximum", {
+  skip_on_cran()
+  skip_if_not_installed("nnet")
+  d <- .nc_years()
+  .nc_far(
+    nnet::multinom(nom ~ x, d, maxit = 1000, trace = FALSE),
+    nnet::multinom(nom ~ year, d, maxit = 1000, trace = FALSE)
+  )
+})
+
+test_that("mlogit on a price turned into a year stops off the maximum", {
+  skip_on_cran()
+  skip_if_not_installed("mlogit")
+  data("Fishing", package = "mlogit", envir = environment())
+  price <- grep("^price", names(Fishing))
+  fit <- function(at) {
+    Fishing[price] <- at + 0.06 * Fishing[price]
+    fi <- mlogit::dfidx(Fishing, varying = 2:9, shape = "wide", choice = "mode")
+    mlogit::mlogit(mode ~ price + catch, fi)
+  }
+  .nc_far(fit(0), fit(2015))
+})
+
+test_that("data that are no longer those of the fit give no such verdict", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("nnet")
+  kinds <- function(fit) {
+    vapply(.convergence_problems(fit), `[[`, "", "kind")
+  }
+  d <- iris
+  fit <- nnet::multinom(Species ~ Sepal.Length, d, Hess = TRUE, trace = FALSE)
+  capped <- nnet::multinom(
+    Species ~ Sepal.Length,
+    d,
+    Hess = TRUE,
+    maxit = 1,
+    trace = FALSE
+  )
+  d <- d[order(d$Sepal.Length), ]
+  # The table reads the Hessian the fit keeps, and says nothing of the search.
+  expect_error(.distance_left(fit), "not those of the fit")
+  expect_length(.nc_conditions(table_regression(fit)), 0L)
+  expect_identical(kinds(capped), "iterations")
+  # polr() keeps its model frame.
+  fit <- .nc_loose$polr(1e-10)
+  fit$model$Infl <- rev(fit$model$Infl)
+  expect_error(.distance_left(fit), "cannot be computed|not that of the fit")
+  expect_length(kinds(fit), 0L)
+})
+
 test_that("betareg, fixest and geeglm read their flag", {
   skip_on_cran()
   skip_if_not_installed("betareg")

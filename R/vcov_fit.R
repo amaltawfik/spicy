@@ -17,6 +17,9 @@
 #   * the information. optim() differentiates the gradient with steps of 1e-3 on
 #     the coefficients, whatever the predictor: over an income of 3000, such a
 #     step moves the linear predictor by 3.
+# The score of a fit, the gradient of its log-likelihood at the estimates, is
+# beside its information: it says how far from the maximum the fit stopped
+# (.is_off_maximum()).
 
 # The variance of `fit`, the user's or a refit.
 .fit_vcov <- function(fit) {
@@ -41,6 +44,29 @@
   }
 }
 
+# The score of `fit`, the gradient of its log-likelihood at the estimates, in the
+# order of its variance, for the classes whose optimizer can stop off the
+# maximum and say that it converged; NULL for the others. An error when it
+# cannot be computed on the data of the fit.
+.fit_score <- function(fit) {
+  if (inherits(fit, "betareg") && .betareg_is_extended(fit)) {
+    fit[["grad"]]
+  } else if (inherits(fit, "polr") && !inherits(fit, "stanreg")) {
+    .polr_derivatives(fit)$score
+  } else if (inherits(fit, "svyolr")) {
+    .svyolr_score(fit)
+  } else if (inherits(fit, "multinom")) {
+    .multinom_score(fit)
+  } else if (inherits(fit, "mlogit")) {
+    colSums(fit$gradient)[!(attr(fit$coefficients, "fixed") %||% FALSE)]
+  } else if (inherits(fit, c("zeroinfl", "hurdle"))) {
+    .rowwise_score(.pscl_rows(fit), fit$loglik)
+  } else if (inherits(fit, "flexsurvreg")) {
+    free <- names(fit$coefficients)[fit$optpars]
+    .rowwise_score(.flexsurv_rows(fit), fit$loglik)[free]
+  }
+}
+
 # The classes .fit_vcov() does not take from vcov(), for the functions of
 # other packages, which would call it.
 .OWN_VCOV_CLASSES <- c("polr", "multinom", "zeroinfl", "hurdle")
@@ -58,29 +84,41 @@
 # What multiplies the matrix `H` to put it at unit diagonal.
 .unit_diagonal <- function(H) tcrossprod(1 / sqrt(abs(diag(H))))
 
-# The information of a model whose rows have a log-likelihood `loglik(at)` that
-# depends on the coefficients through linear predictors, `at`, a list. Each of
-# the `parts` holds the design `x` and the linear predictor `at` of one of them.
-# The log-likelihood is differentiated in the linear predictors, where a step
-# of 1e-3 is small whatever the units of the data, and the designs carry the
+# A model whose rows have a log-likelihood that depends on the coefficients
+# through linear predictors is a list, `rows`: its `parts`, each with the design
+# `x` and the linear predictor `at` of one of them, `loglik`, the function that
+# gives the log-likelihood of the rows for a list of linear predictors, and the
+# weights `w`. It is differentiated in the linear predictors, by steps that are
+# small whatever the units of the data (.rows_steps()), and the designs carry the
 # result to the coefficients. An error when the log-likelihood is not `fitted`,
 # that of the fit.
-.rowwise_information <- function(parts, loglik, w, fitted) {
-  at <- lapply(parts, `[[`, "at")
-  .check_criterion(sum(w * loglik(at)), fitted)
-  h <- 1e-3
+.rowwise_score <- function(rows, fitted) {
+  at <- .rows_at(rows, fitted)
+  h <- .rows_steps(rows, at)
+  score <- lapply(names(at), function(i) {
+    crossprod(rows$parts[[i]]$x, rows$w * .rows_slope(rows, at, i, h[[i]]))
+  })
+  do.call(rbind, score)[, 1L]
+}
+
+.rowwise_information <- function(rows, fitted) {
+  parts <- rows$parts
+  at <- .rows_at(rows, fitted)
+  h <- .rows_steps(rows, at)
   moved <- function(i, a, j, b) {
     at[[i]] <- at[[i]] + a
     at[[j]] <- at[[j]] + b
-    loglik(at)
+    rows$loglik(at)
   }
   k <- names(parts)
   block <- function(i, j) {
-    d <- moved(i, h, j, h) -
-      moved(i, h, j, -h) -
-      moved(i, -h, j, h) +
-      moved(i, -h, j, -h)
-    -crossprod(parts[[i]]$x, w * d / (4 * h^2) * parts[[j]]$x)
+    a <- h[[i]]
+    b <- h[[j]]
+    d <- moved(i, a, j, b) -
+      moved(i, a, j, -b) -
+      moved(i, -a, j, b) +
+      moved(i, -a, j, -b)
+    -crossprod(parts[[i]]$x, rows$w * d / (4 * a * b) * parts[[j]]$x)
   }
   do.call(
     rbind,
@@ -88,6 +126,33 @@
       do.call(cbind, lapply(k, function(j) block(i, j)))
     })
   )
+}
+
+.rows_at <- function(rows, fitted) {
+  at <- lapply(rows$parts, `[[`, "at")
+  .check_criterion(sum(rows$w * rows$loglik(at)), fitted)
+  at
+}
+
+# The slope of the log-likelihood of each row along the linear predictor `i`,
+# over a step `h` on both sides.
+.rows_slope <- function(rows, at, i, h) {
+  up <- down <- at
+  up[[i]] <- up[[i]] + h
+  down[[i]] <- down[[i]] - h
+  (rows$loglik(up) - rows$loglik(down)) / (2 * h)
+}
+
+# The step along each linear predictor: 1e-3, or less where the log-likelihood of
+# a row changes by more than the step, in root mean square. The shape of a
+# Gompertz multiplies the time: in days, a step of 1e-3 is a long one.
+.rows_steps <- function(rows, at) {
+  slope <- vapply(
+    names(at),
+    function(i) sqrt(mean(.rows_slope(rows, at, i, 1e-6)^2)),
+    numeric(1)
+  )
+  1e-3 / pmax(slope, 1)
 }
 
 # An error unless `at`, the deviance or the log-likelihood computed at the
@@ -175,6 +240,35 @@
   H
 }
 
+# The gradient at the estimates of what nnet maximizes, in the order of
+# .multinom_coef_vector(): the log-likelihood, less `decay` times the squared
+# coefficients.
+# `residuals` is the response, the share of each category in the row, less the
+# probabilities. A censored row has candidate categories, and their
+# probabilities given that the category is one of them take the place of the
+# shares. An error when the data of the call are no longer those of the fit.
+.multinom_score <- function(fit) {
+  if (identical(c(.multinom_design_state(fit)), "changed")) {
+    stop("The data are not those of the fit.")
+  }
+  X <- stats::model.matrix(
+    fit$terms,
+    stats::model.frame(fit),
+    contrasts.arg = fit$contrasts
+  )
+  P <- as.matrix(fit$fitted.values)
+  y <- P + fit$residuals
+  if (isTRUE(fit[["censored"]])) {
+    y <- y * P / rowSums(y * P)
+  }
+  r <- as.vector(fit$weights) * (y - P)
+  if (is.matrix(stats::coef(fit))) {
+    r <- r[, -1L, drop = FALSE]
+  }
+  fit$wts <- fit[["decay"]] * fit$wts
+  as.vector(crossprod(X, r)) - 2 * .multinom_coef_vector(fit)
+}
+
 # ---- polr and svyolr ---------------------------------------------------------
 
 # The variance of a polr, its coefficients then its cut-points. MASS computes a
@@ -182,15 +276,16 @@
 # the data named in the call, read again where vcov() is called. This one is
 # computed for every fit, on the model frame it keeps.
 .polr_vcov <- function(fit) {
-  .inverse_information(.on_model_frame(fit, .polr_information(fit)))
+  .inverse_information(
+    .on_model_frame(fit, .polr_derivatives(fit)$information)
+  )
 }
 
 # polr() holds the cut-points minus the linear predictor within 100.
-.polr_information <- function(fit) {
-  at <- .polr_design(fit)
-  .cumulative_information(
+.polr_derivatives <- function(fit) {
+  .cumulative_derivatives(
     fit,
-    at,
+    .polr_design(fit),
     .polr_link_short(fit$method),
     outer = Inf,
     bound = 100,
@@ -227,19 +322,10 @@
   if (inherits(fit$survey.design, "svyrep.design")) {
     return(V)
   }
-  H <- .on_model_frame(fit, {
-    at <- .svyolr_design(fit)
-    # survey puts the outer cut-points at -100 and 100.
-    .cumulative_information(
-      fit,
-      at,
-      .svyolr_fitted_link(fit),
-      outer = 100,
-      bound = Inf,
-      fit$deviance * mean(at$w[at$w != 0])
-    )
-  })
-  A <- .inverse_information(H) %*% fit$Hessian
+  D <- .inverse_information(
+    .on_model_frame(fit, .svyolr_derivatives(fit)$information)
+  )
+  A <- D %*% fit$Hessian
   A %*% V %*% t(A)
 }
 
@@ -283,6 +369,29 @@
   at <- .cumulative_design(fit, .cumulative_frame(fit), w)
   at$offset <- rep_len(at$offset, length(rows))
   c(at, list(rows = rows))
+}
+
+# survey puts the outer cut-points at -100 and 100, and leaves a fit on
+# replicate weights to MASS::polr().
+.svyolr_derivatives <- function(fit) {
+  replicates <- inherits(fit$survey.design, "svyrep.design")
+  w <- .design_weights(fit$survey.design)
+  .cumulative_derivatives(
+    fit,
+    .svyolr_design(fit),
+    .svyolr_fitted_link(fit),
+    outer = if (replicates) Inf else 100,
+    bound = if (replicates) 100 else Inf,
+    fit$deviance * mean(if (replicates) w else w[w != 0])
+  )
+}
+
+# The score g of a svyolr leads to the maximum by the step D g, which is not
+# V g: V^-1 D g takes the place of g.
+.svyolr_score <- function(fit) {
+  at <- .svyolr_derivatives(fit)
+  step <- .inverse_information(at$information) %*% at$score
+  drop(.inverse_information(.svyolr_vcov(fit)) %*% step)
 }
 
 # What the fit read in its model frame `mf`: the design without its intercept
@@ -399,18 +508,18 @@
   b
 }
 
-# The observed information of a cumulative-link model at its estimates, its
-# coefficients then its cut-points. A row of category y has the probability
-# p = F(hi) - F(lo), hi and lo its cut-points minus eta, of gradients
-# h = (-x, e_y) and l = (-x, e_(y-1)). With f the density, its score is
-# s = (f(hi) h - f(lo) l) / p, and its information
+# The score and the observed information of a cumulative-link model at its
+# estimates, its coefficients then its cut-points. A row of category y has the
+# probability p = F(hi) - F(lo), hi and lo its cut-points minus eta, of
+# gradients h = (-x, e_y) and l = (-x, e_(y-1)). With f the density, its score
+# is s = (f(hi) h - f(lo) l) / p, and its information
 # s s' - (f'(hi) h h' - f'(lo) l l') / p.
 #
 # The outer cut-points are at -`outer` and `outer`, and hi and lo are held
 # within `bound`, as the function that fitted the model has them. The cauchit
 # link alone leaves a probability beyond 100 (0.003): the estimates are those
 # of that likelihood.
-.cumulative_information <- function(fit, at, link, outer, bound, deviance) {
+.cumulative_derivatives <- function(fit, at, link, outer, bound, deviance) {
   y <- as.integer(at$y)
   w <- at$w
   eta <- drop(at$X %*% fit$coefficients) + at$offset
@@ -436,25 +545,30 @@
     crossprod(lo$grad, w * lo$g / p * lo$grad)
   nm <- c(names(fit$coefficients), names(fit$zeta))
   dimnames(H) <- list(nm, nm)
-  H
+  list(score = colSums(w * s), information = H)
 }
 
 # ---- zeroinfl and hurdle -----------------------------------------------------
 
 # The variance of a pscl fit, its count coefficients then its zero ones. The
-# log of theta is taken out once the information is inverted, as pscl does.
-.pscl_vcov <- function(fit) {
-  V <- .inverse_information(.on_model_frame(fit, .pscl_information(fit)))
+# log of theta is taken out once the information is inverted, as pscl does,
+# unless `theta` asks for it.
+.pscl_vcov <- function(fit, theta = FALSE) {
+  V <- .inverse_information(.on_model_frame(fit, {
+    .rowwise_information(.pscl_rows(fit), fit$loglik)
+  }))
+  if (theta) {
+    return(V)
+  }
   nm <- names(stats::coef(fit))
   V <- V[seq_along(nm), seq_along(nm), drop = FALSE]
   dimnames(V) <- list(nm, nm)
   V
 }
 
-# The observed information of a zeroinfl or hurdle fit at its estimates, in its
-# coefficients, then the log of theta: a row has two linear predictors, that of
-# the counts and that of the zeros.
-.pscl_information <- function(fit) {
+# The rows of a zeroinfl or hurdle fit (.rowwise_score()): two linear predictors,
+# that of the counts and that of the zeros, then the log of theta.
+.pscl_rows <- function(fit) {
   hurdle <- inherits(fit, "hurdle")
   dist <- if (hurdle) fit$dist else list(count = fit$dist, zero = "binomial")
   y <- stats::model.response(fit$model)
@@ -502,7 +616,7 @@
       log(-expm1(zero)) + log_p(y, at, "count") - log(-expm1(none))
     )
   }
-  .rowwise_information(parts, loglik, w[on], fit$loglik)
+  list(parts = parts, loglik = loglik, w = w[on])
 }
 
 # ---- flexsurvreg -------------------------------------------------------------
@@ -521,17 +635,25 @@
 .flexsurv_information <- function(fit, free) {
   m <- fit$data$m
   y <- fit$data$Y
-  rtrunc <- rep_len(m[["(rtrunc)"]] %||% Inf, nrow(m))
   if (
     isTRUE(fit$dfns$hessian) &&
-      !any(is.finite(c(rtrunc, y[y[, "status"] != 1, "time2"])))
+      !any(is.finite(c(m[["(rtrunc)"]], y[y[, "status"] != 1, "time2"])))
   ) {
     H <- fit$opt$hessian
     dimnames(H) <- list(free, free)
     return(H)
   }
-  # Each parameter of the distribution has a linear predictor, the variable
-  # `eta_*` of the model below.
+  .rowwise_information(.flexsurv_rows(fit), fit$loglik)[
+    free,
+    free,
+    drop = FALSE
+  ]
+}
+
+# The rows of a flexsurvreg fit (.rowwise_score()): each parameter of the
+# distribution has a linear predictor, the variable `eta_*` of the model below.
+.flexsurv_rows <- function(fit) {
+  m <- fit$data$m
   pars <- fit$dlist$pars
   b <- fit$coefficients
   eta <- stats::setNames(paste0("eta_", pars), pars)
@@ -545,6 +667,7 @@
   loc <- fit$dlist$location
   zero <- vapply(fit$dlist$inv.transforms, function(f) f(0), numeric(1))
   bhazard <- rep_len(m[["(bhazard)"]] %||% 0, nrow(m))
+  rtrunc <- rep_len(m[["(rtrunc)"]] %||% Inf, nrow(m))
   anc <- lapply(eta[setdiff(pars, loc)], stats::reformulate)
   loglik <- function(at) {
     d <- data.frame(at, bhazard, rtrunc)
@@ -563,7 +686,7 @@
     )$logliki
   }
   w <- m[["(weights)"]] %||% rep(1, nrow(m))
-  .rowwise_information(parts, loglik, w, fit$loglik)[free, free, drop = FALSE]
+  list(parts = parts, loglik = loglik, w = w)
 }
 
 # ---- selection ---------------------------------------------------------------

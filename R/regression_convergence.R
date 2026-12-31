@@ -9,11 +9,13 @@
 # still print: they are what the object holds, and the note says what
 # they are worth.
 #
-# The verdict is READ from the object, never recomputed: no refit, no
-# second run of the optimizer. Each branch below names the engine
-# function that writes the field and the warning it raises at fit time;
-# each was checked against a converged fit and one capped at its
-# iteration limit (tests/testthat/test-nonconvergence_note.R).
+# The verdict is READ from the object: no refit, no second run of the
+# optimizer. Each branch below names the engine function that writes the
+# field and the warning it raises at fit time; each was checked against a
+# converged fit and one capped at its iteration limit
+# (tests/testthat/test-nonconvergence_note.R). Some optimizers stop off
+# the maximum and say that they converged: the distance left is then
+# computed from the gradient at the estimates (.is_off_maximum()).
 #
 # Classes with no trace in the object, and so no detection:
 #   * survreg (and AER's tobit): survreg.fit() warns "Ran out of
@@ -52,12 +54,54 @@
 }
 
 # The shared detector: the list of problem records for `fit`, empty for
-# a converged fit or a class that keeps no verdict. Pure field reads.
-# An object shaped otherwise than the one read here (another version of
-# its engine) gives no verdict: the disclosure never fails a table that
-# builds without it.
+# a converged fit or a class that keeps no verdict. An object shaped
+# otherwise than the one read here (another version of its engine) gives
+# no verdict: the disclosure never fails a table that builds without it.
 .convergence_problems <- function(fit) {
-  unique(tryCatch(.read_convergence_fields(fit), error = function(e) NULL))
+  problems <- tryCatch(.read_convergence_fields(fit), error = function(e) NULL)
+  if (length(problems) == 0L && .is_off_maximum(fit)) {
+    problems <- list(.conv_problem("gradient"))
+  }
+  unique(problems)
+}
+
+# The distance to the maximum, in standard errors, within which a fit
+# reached it: a p-value near .05 moves by .001 over it.
+.MAXIMUM_REACHED <- 0.01
+
+# Whether a fit that says it converged stopped off the maximum of its
+# likelihood. optim() and nnet end a search at a step that gains less than
+# 1e-8 of the criterion, and mlogit halves its steps down to such a gain. Far
+# from the maximum, a step gains as little when the values of a predictor are
+# far from 0 for their spread (a calendar year) or very small. For the
+# extended support of betareg (3.2-6) and most distributions of flexsurv
+# (2.4.0), optim() differentiates by steps of 1e-3 in the coefficients, too
+# long for a predictor of large values, which comes to the same. No verdict
+# when the distance cannot be computed on the data of the fit.
+.is_off_maximum <- function(fit) {
+  left <- tryCatch(
+    .mute_nan_warnings(TRUE, .distance_left(fit)),
+    error = function(e) 0
+  )
+  isTRUE(left > .MAXIMUM_REACHED)
+}
+
+# The distance from the estimates to the maximum, in standard errors. The
+# Newton step from the one to the other is V g, g the score at the estimates
+# and V their variance: its length is sqrt(g' V g).
+.distance_left <- function(fit) {
+  g <- .fit_score(fit)
+  if (is.null(g)) {
+    return(0)
+  }
+  V <- if (inherits(fit, "betareg")) {
+    stats::vcov(fit, phi = TRUE)
+  } else if (inherits(fit, c("zeroinfl", "hurdle"))) {
+    .pscl_vcov(fit, theta = TRUE)
+  } else {
+    .fit_vcov(fit)
+  }
+  sqrt(abs(drop(g %*% V %*% g)))
 }
 
 # The field reads, one branch per class.
@@ -150,21 +194,8 @@
     if (isFALSE(fit$convStatus)) list(.conv_problem("flag"))
   } else if (inherits(fit, "betareg")) {
     # betareg::betareg.fit() warns "optimization failed to converge" and
-    # keeps fit$converged. For an extended support, optim() differentiates by
-    # steps of 1e-3 in the coefficients, too long for a predictor of large
-    # values (a year, an income): it stops off the maximum and says it
-    # converged (betareg 3.2-6). The gradient there is kept in fit$grad, and
-    # `off` is the square of the distance left, in standard errors.
-    g <- if (.betareg_is_extended(fit)) fit[["grad"]]
-    off <- if (is.null(g)) {
-      0
-    } else {
-      drop(g %*% stats::vcov(fit, phi = TRUE) %*% g)
-    }
-    c(
-      if (isFALSE(fit$converged)) list(.conv_problem("flag")),
-      if (isTRUE(abs(off) > 0.01^2)) list(.conv_problem("gradient"))
-    )
+    # keeps fit$converged.
+    if (isFALSE(fit$converged)) list(.conv_problem("flag"))
   } else if (inherits(fit, "rlm")) {
     # MASS:::rlm.default() warns "'rlm' failed to converge in %d steps"
     # and keeps fit$converged, FALSE only when maxit is reached.
@@ -224,6 +255,9 @@
 # every one of the `problems` is a return code other than the iteration
 # limit and the sentence only raises that limit: more iterations do not
 # help a search that could not improve on its last step (code 3 of maxLik).
+# Nor do they help one that ended off the maximum (.is_off_maximum()):
+# other units of the predictors do, or a smaller tolerance, which changes
+# nothing for mlogit and for a numerical gradient (flexsurvreg).
 .convergence_remedy <- function(fit, problems = NULL) {
   kinds <- vapply(problems, function(p) p[["kind"]], character(1))
   if (
@@ -232,6 +266,21 @@
       !inherits(fit, c("glmmTMB", "merMod"))
   ) {
     return(NULL)
+  }
+  if (
+    length(kinds) > 0L &&
+      all(kinds == "gradient") &&
+      !inherits(fit, c("merMod", "clm", "betareg"))
+  ) {
+    return(paste0(
+      "Center a predictor far from 0 (a year), or change the unit of one with ",
+      "very large or very small values (an income, a share).",
+      if (inherits(fit, "flexsurvreg")) {
+        " Or give the times in another unit (years for days)."
+      } else if (!inherits(fit, "mlogit")) {
+        " Or lower `reltol`, the tolerance of the search."
+      }
+    ))
   }
   optim_maxit <- "Raise `maxit` in `control = list()`, passed to optim()."
   remedies <- list(
