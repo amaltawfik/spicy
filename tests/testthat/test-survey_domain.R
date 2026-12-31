@@ -2,7 +2,7 @@
 # A svyglm or a svyolr fitted on a domain of its design. subset() drops the
 # rows outside the domain or, on a calibrated, post-stratified or raked
 # design, keeps them with a weight of 0. The AME are averaged over the rows of
-# the domain.
+# the domain, for the levels it holds.
 #
 # The reference is written by hand: the effect of each row of the domain,
 # averaged with the weights of the design, and the delta method on the
@@ -206,6 +206,116 @@ test_that("the weights 0 / 1 of a design leave out the rows of weight 0", {
   p <- stats::fitted(fit)
   every <- stats::coef(fit)[["x"]] * mean(p * (1 - p))
   expect_gt(dom_ame(fit)$est / every, 1.2)
+})
+
+test_that("a level the domain leaves out has no AME, and the others have theirs", {
+  dom_skip()
+  d <- dom_api()
+  design <- dom_design(d)
+  kept <- d$stype != "M"
+  own <- d[kept, ]
+  logistic <- function(design) dom_glm(award ~ stype + ell, design)
+  part <- subset(design, stype != "M")
+  expect_domain(logistic(part), own, own$pw, "subset()")
+  expect_domain(
+    survey::svyglm(api00 ~ stype + ell, part),
+    own,
+    own$pw,
+    "gaussian"
+  )
+  expect_domain(
+    survey::svyglm(
+      award ~ stype + ell,
+      design,
+      subset = stype != "M",
+      family = stats::quasibinomial()
+    ),
+    own,
+    own$pw,
+    "subset = "
+  )
+  # The reference level, the first of the domain.
+  expect_identical(
+    dom_ame(survey::svyglm(
+      api00 ~ stype + ell,
+      subset(design, stype != "E")
+    ))$term,
+    c("stypeM", "ell")
+  )
+  replicates <- survey::as.svrepdesign(design)
+  expect_domain(
+    logistic(subset(replicates, stype != "M")),
+    own,
+    own$pw,
+    "replicate weights"
+  )
+  # A level of no row of the design.
+  d$stype <- factor(d$stype, c("E", "H", "M", "none"))
+  expect_domain(logistic(dom_design(d)), d, d$pw, "no row")
+})
+
+test_that("the rows of weight 0 may hold a level the domain leaves out", {
+  dom_skip()
+  d <- dom_api()
+  kept <- d$stype != "M"
+  raked <- dom_raked()
+  fit <- dom_glm(award ~ stype + ell, subset(raked, stype != "M"))
+  # No warning of predict() for these rows.
+  expect_no_warning(expect_domain(
+    fit,
+    d[kept, ],
+    stats::weights(raked)[kept],
+    "raked"
+  ))
+})
+
+test_that("a svyolr on a domain without a level has the AME of the others", {
+  dom_skip()
+  d <- dom_api()
+  own <- d[d$stype != "M", ]
+  # survey warns that it drops the column of the level.
+  fit <- suppressWarnings(survey::svyolr(
+    grade ~ stype + ell,
+    subset(dom_design(d), stype != "M")
+  ))
+  expect_true("M" %in% fit$xlevels$stype)
+  expect_domain(fit, own, own$pw, "svyolr", se = 5e-3)
+})
+
+test_that("the rows of a domain are found in every kind of design", {
+  dom_skip()
+  # The replicates of a tibble number their rows again.
+  d <- dom_api()
+  d$ell[c(3, 50, 120)] <- NA
+  kept <- d$stype != "M" & !is.na(d$ell)
+  replicates <- survey::as.svrepdesign(dom_design(tibble::as_tibble(d)))
+  expect_domain(
+    dom_glm(award ~ stype + ell, subset(replicates, stype != "M")),
+    d[kept, ],
+    d$pw[kept],
+    "tibble"
+  )
+  # A two-phase design holds its data elsewhere.
+  data(api, package = "survey", envir = environment())
+  strat <- transform(
+    apistrat,
+    award = as.integer(awards == "Yes"),
+    second = stype == "H" | seq_along(stype) %% 5 < 3
+  )
+  phases <- survey::twophase(
+    id = list(~1, ~1),
+    subset = ~second,
+    data = strat,
+    strata = list(NULL, ~stype)
+  )
+  own <- strat[strat$second, ]
+  kept <- own$stype != "M"
+  expect_domain(
+    dom_glm(award ~ ell + meals, subset(phases, stype != "M")),
+    own[kept, ],
+    stats::weights(phases)[kept],
+    "two phases"
+  )
 })
 
 test_that("a standard deviation is that of the domain", {

@@ -3475,9 +3475,8 @@ extract_ame_glm <- function(
     return(NULL)
   }
   p <- tryCatch(
-    as.matrix(.without_contrasts_dropped(
-      pf$predict(data[pos[keep], , drop = FALSE])
-    )),
+    # The rows outside the domain of a design may hold a level it lacks.
+    as.matrix(suppressWarnings(pf$predict(data[pos[keep], , drop = FALSE]))),
     error = function(e) NULL
   )
   f <- fitted[keep, , drop = FALSE]
@@ -5079,6 +5078,9 @@ extract_ame_glm <- function(
     # derivative on the data of the model, not on `newdata`, and the
     # standard error of a slope moved by up to 6e-4 (relative) with them.
     observed <- .ame_positive_data(fit, newdata %||% md)
+    # The levels the domain of a design leaves out.
+    observed <- .ame_drop_empty_levels(fit_ame, observed %||% newdata) %||%
+      observed
     if (!is.null(observed)) {
       newdata <- observed
       if (utils::packageVersion("marginaleffects") >= "1.0.0") {
