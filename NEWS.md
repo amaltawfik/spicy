@@ -299,6 +299,10 @@ effects.
     that such a response leaves without coefficients is refused too.
   * brms models with an ordinal, categorical, multinomial, or
     compositional family.
+  * `exponentiate = TRUE` for a nested, paired combinatorial,
+    heteroscedastic, or probit `mlogit()` model, and for a mixed logit
+    with a log-normal or censored coefficient: exp(B) is no odds ratio
+    there.
   * The AME of a REML `glmmTMB()` model, of an IV `feols()` model
     without an exogenous regressor, of a fixest GLM with fixed effects,
     and of `feols()` with fixed effects and `lean = TRUE`.
@@ -494,6 +498,15 @@ effects.
   deviation of its penalized part, `σ s(z)`. The table showed a row for
   each of its columns, `σ dummy dummy1` to `σ dummy dummy8`, and a row
   "N (dummy)".
+
+* A nested, paired combinatorial, heteroscedastic, or mixed `mlogit()`
+  model, and a multinomial probit, are titled as what they are. Their
+  other parameters (`iv`, `sp.*`, `sd.*`, `chol.*`, the covariance of a
+  probit) have a block of their own, "Error terms" or "Random
+  coefficients", without a test, and the note defines them. They sat
+  among the coefficients under the title of a multinomial logit, with a
+  p-value against 0 and, under `exponentiate = TRUE`, an odds ratio:
+  3.70e+07 for the `iv` of a nested logit.
 
 ### Titles, notes, and headers
 
@@ -1509,6 +1522,11 @@ output may still change.
   * A date, a date-time, or a `difftime` predictor has its AME: per
     day, per second, and per unit of the `difftime`. The AME column
     was empty, and the row was missing under `vcov = "CR2"`.
+  * A predictor that holds its number under another class, such as a
+    `table`, a `yearmon`, a `yearqtr`, or a `units` column, has its AME.
+    One such predictor emptied the whole AME column, with a warning, and
+    a `coxph()` model lost its RMST and risk-difference rows for it
+    without a message.
   * The AME of two variables that share a term, as in
     `I(log(x) - log(z))`, have a row each. The table showed the AME of
     one of them on the row of the term, and could leave out that of the
