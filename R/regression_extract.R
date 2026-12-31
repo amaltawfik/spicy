@@ -1637,7 +1637,8 @@ detect_factor_term_meta <- function(fit) {
   # may hold one.
   cut <- "(?<!:):(?!:)(?=([^`]*`[^`]*`)*[^`]*$)"
   parts <- unlist(strsplit(cf, cut, perl = TRUE))
-  vars <- rownames(attr(stats::terms(fit), "factors"))
+  tt <- stats::terms(fit)
+  vars <- rownames(attr(tt, "factors"))
   in_data <- if (inherits(fit, "fixest")) .spicy_data_xlevels(fit)
   codings <- if (!is.null(in_data)) .spicy_codings(fit, in_data)
   for (term in setdiff(vars, names(held))) {
@@ -1651,9 +1652,12 @@ detect_factor_term_meta <- function(fit) {
     known <- c(columns, paste0(term, lv))
     of_term <- intersect(if (any(known %in% cf)) cf else parts, known)
     # The order of the data, when it gives these coefficients, in their order.
-    # The "g1" of `contr.sum()` is not that of the level "1".
+    # The "g1" of `contr.sum()` is not that of the level "1". Without a
+    # constant, the levels but the first are all of them when no row holds it.
     if (
       !is.null(cd) &&
+        (attr(tt, "intercept") == 1L ||
+          all(cd$reference %in% .level_names(lv))) &&
         identical(setdiff(of_term, dropped), setdiff(columns, dropped))
     ) {
       held[[term]] <- in_data[[term]]
@@ -1665,6 +1669,11 @@ detect_factor_term_meta <- function(fit) {
       next
     }
     named <- lv[order(match(paste0(term, lv), of_term), na.last = NA)]
+    # A column for each level, that of a reference no row holds left aside:
+    # the level fixest drops is the reference.
+    if (length(named) == length(lv)) {
+      named <- named[!paste0(term, named) %in% dropped]
+    }
     if (length(named) > 0L && length(lv) - length(named) < 2L) {
       ref <- setdiff(lv, named)
       # `contr.SAS()` takes the last level. A fixest fit keeps no coding, and
@@ -1850,8 +1859,8 @@ detect_factor_term_meta <- function(fit) {
 
 # The terms of a fit that hold the levels of one variable of the data `d`. By
 # term, the variable, the `levels` of the term, the `reference` of its
-# coefficients, the first level for contrasts, and its contrast `matrix`,
-# whose rows are named (.level_names()).
+# coefficients, or the first level a row of `d` holds when none is `coded`, and
+# the contrast `matrix`, whose rows are named (.level_names()).
 .term_references <- function(fit, d) {
   held <- tryCatch(.levels_held(fit, d), error = function(e) NULL)
   held <- Filter(is.character, held)
@@ -1860,10 +1869,12 @@ detect_factor_term_meta <- function(fit) {
     lv <- held[[term]]
     cd <- codings[[term]]
     ref <- match(cd$reference, .level_names(lv))
+    held <- which(lv %in% .level_values(.term_values(term, d, fit)))
     list(
       variable = .term_variable(term, d, fit, named = TRUE),
       levels = lv,
-      reference = lv[c(stats::na.omit(ref), 1L)[1L]],
+      reference = lv[c(stats::na.omit(ref), held, 1L)[1L]],
+      coded = length(ref) > 0L && !is.na(ref),
       matrix = cd$matrix
     )
   })
@@ -1890,18 +1901,26 @@ detect_factor_term_meta <- function(fit) {
       next
     }
     x <- .term_values(term, d, fit)
-    # `g` itself, unless its levels are in another order in `d`.
+    held <- intersect(lv, .level_values(x))
+    coded <- terms[[term]]$coded
+    contrasts <- !coded && !is.null(terms[[term]]$matrix)
+    # `g` itself, unless its levels are in another order in `d`, or contrasts
+    # would give an AME to a level no row holds.
     now <- intersect(.spicy_cat_levels(as.factor(x)), lv)
     if (
-      first &&
+      (first || !lv[1L] %in% held) &&
         v == gsub("`", "", term) &&
-        (length(now) == 0L || now[1L] %in% ref)
+        (length(now) == 0L || now[1L] %in% ref) &&
+        (!contrasts || all(now %in% held))
     ) {
       next
     }
     # A logical has no other order: .ame_on_reference() turns its AME round.
     if (is.logical(x) || !.levels_known(x, lv)) {
       next
+    }
+    if (contrasts || !(coded || first)) {
+      lv <- held
     }
     x <- factor(x, union(ref, lv), exclude = NULL, ordered = is.ordered(x))
     # predict() of glmmTMB reads the contrasts set on the data.
@@ -1915,7 +1934,7 @@ detect_factor_term_meta <- function(fit) {
     # data (.freeze_labels()).
     moved <- d
     moved[[v]] <- x
-    own <- list(variable = v, values = x, levels = lv)
+    own <- list(variable = v, values = x, levels = terms[[term]]$levels)
     again <- .term_values(term, moved, fit)
     by_rank <- tryCatch(
       .labels_by_rank(str2lang(term)),

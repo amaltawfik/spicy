@@ -5977,6 +5977,9 @@ extract_ame_glm <- function(
     # The reference of the other outcomes, for one without coefficients.
     levels <- terms[[block]]$levels %||% character()
     free <- setdiff(levels, label[of])
+    if (length(free) > 1L) {
+      free <- c(intersect(free, .held_levels(fit, block)), free)
+    }
     ref <- c(
       label[marked],
       intersect(terms[[block]]$reference_level, free),
@@ -6000,6 +6003,27 @@ extract_ame_glm <- function(
     out
   })
   do.call(rbind, c(list(rows), add))
+}
+
+
+# The levels of the factor `term` among the rows of the fit, without those of
+# zero weight. None when the data are not found.
+.held_levels <- function(fit, term) {
+  d <- tryCatch(
+    if (.is_design_fit(fit)) {
+      .design_ame_data(fit)
+    } else if (inherits(fit, "fixest")) {
+      .fixest_model_data(fit)
+    } else if (inherits(fit, c("lm_robust", "iv_robust"))) {
+      .ame_model_data(fit)
+    } else {
+      .fit_model_frame(fit)
+    },
+    error = function(e) NULL
+  )
+  x <- if (!is.null(d)) d[[gsub("`", "", term)]] %||% .term_values(term, d, fit)
+  w <- .ame_row_wts(fit)
+  .level_names(.level_values(if (length(w) == length(x)) x[w > 0] else x))
 }
 
 
