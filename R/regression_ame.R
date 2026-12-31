@@ -4254,6 +4254,18 @@ extract_ame_glm <- function(
   d[rows, , drop = FALSE]
 }
 
+# A fixest fit as marginaleffects predicts with it, on stacked copies of the
+# rows. Their panel is not laid out: predict() does it when any formula of the
+# fit reads another period, that of the response or of the instruments too,
+# and stops on two rows of one period. A fit whose regressors read one has no
+# AME (.freeze_terms()).
+.fixest_for_ame <- function(fit) {
+  fit$panel.info <- NULL
+  fit$panel.time.step <- "consecutive"
+  fit$panel.duplicate.method <- "first"
+  fit
+}
+
 # The rows a logistf, flic or flac fit used, read off its model frame by
 # their names in the data of its call. logistf() takes no `subset`: one
 # given goes into `...`, the fit uses every row, and insight applies it.
@@ -5177,6 +5189,9 @@ extract_ame_glm <- function(
       frozen <- held$frozen
     }
     fit_ame <- .ame_clm_outcome(fit_ame)
+    if (inherits(fit, "fixest")) {
+      fit_ame <- .fixest_for_ame(fit_ame)
+    }
     for (put in c(.ame_without_wide, .ame_naming_na)) {
       own <- put(fit_ame, newdata %||% md)
       if (!is.null(own)) {

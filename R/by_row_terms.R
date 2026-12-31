@@ -345,13 +345,18 @@
       read(tryCatch(stats::terms(f), error = function(e) NULL))
     }
   }
-  # fixest keeps the levels of its own functions, not the bounds of the
-  # classes that `"bin::2"` or `"cut::3"` make of a number.
-  own <- inherits(fit, "fixest") &
-    vapply(calls, .call_name, "") %in% c("i", "bin", "sunab")
-  out$held <- names(calls)[own & grepl("\"!*(bin|cut)::", names(calls))]
-  out$basis <- setdiff(names(calls)[own], out$held)
-  calls <- calls[!own]
+  if (inherits(fit, "fixest")) {
+    # fixest keeps the levels of its own functions, not the bounds of the
+    # classes that `"bin::2"` or `"cut::3"` make of a number. Its `l(x)`,
+    # `f(x)` and `d(x)` read the other periods of the panel.
+    text <- names(calls)
+    own <- vapply(calls, .call_name, "") %in% c("i", "bin", "sunab")
+    held <- (own & grepl("\"!*(bin|cut)::", text)) |
+      grepl("(?<![._[:alnum:]])[lfd][(]", text, perl = TRUE)
+    out$held <- text[held]
+    out$basis <- text[own & !held]
+    calls <- calls[!own & !held]
+  }
   if (length(calls) == 0L) {
     return(out)
   }

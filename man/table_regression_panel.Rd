@@ -109,9 +109,11 @@ with fixed effects fitted with \code{lean = TRUE}, which marginaleffects
 cannot predict from (re-estimate it with \code{lean = FALSE}), and for an
 instrumental-variables \code{feols()} without exogenous regressor
 (\code{y ~ 1 | x ~ z}), whose endogenous regressors fixest's \code{predict()}
-leaves out of a prediction on new data. Other \code{feols()} fits and a GLM
-without fixed effects have it. The AME of a
-factor in \code{i()} sits on the rows of its coefficients, against the
+leaves out of a prediction on new data. So is that of a model with
+\code{l(x)}, \code{f(x)} or \code{d(x)} among its regressors, whose values depend on the
+other periods of the panel: compute the column in the data before the
+fit. Other \code{feols()} fits and a GLM without fixed effects have it. The AME
+of a factor in \code{i()} sits on the rows of its coefficients, against the
 reference \code{i()} gives them (\verb{ref =}). A level of a factor in \code{i()}, or
 a numeric variable that \code{i()} enters as categories, with no coefficient
 row gets no AME, nor does a factor that \code{i()} enters only in an

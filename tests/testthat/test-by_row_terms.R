@@ -563,15 +563,25 @@ test_that("a class that evaluates its terms again gives no AME", {
     fit <- fixest::feols(y ~ z + bin(w, "bin::2"), d, notes = FALSE)
     expect_warning(rows <- rt_ame(fit), said, class = "spicy_fallback")
     expect_equal(nrow(rows), 0L)
+    # Nor the other periods of its panel, which the copies of the rows made
+    # for an AME do not have.
     d$id <- rep(1:16, each = 10)
+    d$t <- rep(1:10, 16)
+    panel <- function(f) {
+      fixest::feols(f, d, panel.id = ~ id + t, notes = FALSE)
+    }
+    for (f in c(y ~ f(age) * z, y ~ z + log(l(age)), d(y) ~ d(age) + z)) {
+      expect_warning(rows <- rt_ame(panel(f)), said, class = "spicy_fallback")
+      expect_equal(nrow(rows), 0L)
+    }
     # Nor the mean that an endogenous regressor takes away: the AME of `age`
     # was half its coefficient, and that of `z` a tenth of its own.
     for (f in c(
       y ~ z | I(age - mean(age)) ~ w,
-      y ~ z | id | I(age - mean(age)) ~ w
+      y ~ z | id | I(age - mean(age)) ~ w,
+      y ~ z | l(age) ~ l(w)
     )) {
-      fit <- fixest::feols(f, d, notes = FALSE)
-      expect_warning(rows <- rt_ame(fit), said, class = "spicy_fallback")
+      expect_warning(rows <- rt_ame(panel(f)), said, class = "spicy_fallback")
       expect_equal(nrow(rows), 0L)
     }
   }

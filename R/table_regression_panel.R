@@ -53,9 +53,11 @@
 #' cannot predict from (re-estimate it with `lean = FALSE`), and for an
 #' instrumental-variables `feols()` without exogenous regressor
 #' (`y ~ 1 | x ~ z`), whose endogenous regressors fixest's `predict()`
-#' leaves out of a prediction on new data. Other `feols()` fits and a GLM
-#' without fixed effects have it. The AME of a
-#' factor in `i()` sits on the rows of its coefficients, against the
+#' leaves out of a prediction on new data. So is that of a model with
+#' `l(x)`, `f(x)` or `d(x)` among its regressors, whose values depend on the
+#' other periods of the panel: compute the column in the data before the
+#' fit. Other `feols()` fits and a GLM without fixed effects have it. The AME
+#' of a factor in `i()` sits on the rows of its coefficients, against the
 #' reference `i()` gives them (`ref =`). A level of a factor in `i()`, or
 #' a numeric variable that `i()` enters as categories, with no coefficient
 #' row gets no AME, nor does a factor that `i()` enters only in an

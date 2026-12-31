@@ -2512,8 +2512,9 @@ test_that("a linear fixest fit has the AME of all its regressors", {
   skip_on_cran()
   skip_if_not_installed("fixest")
   skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
-  d <- transform(fd_local(), v = z + w)
+  d <- transform(fd_local(), t = rep(1:10, 20), v = z + w)
   fd_put(d)
+  panel <- function(f) fixest::feols(f, d, panel.id = ~ id + t)
   fits <- list(
     # An instrument reads `z`, which insight lists with the instruments alone:
     # its AME was missing without a word.
@@ -2525,7 +2526,13 @@ test_that("a linear fixest fit has the AME of all its regressors", {
     fixest::feols(y ~ z | x ~ v * z, d, lean = TRUE),
     # No prediction evaluates an instrument.
     fixest::feols(y ~ z | x ~ rank(v), d),
-    fixest::feols(y ~ z | id | x ~ rank(v), d)
+    fixest::feols(y ~ z | id | x ~ rank(v), d),
+    # Another period in the response or in an instrument: fixest set up the
+    # panel of the copies that marginaleffects stacks, and stopped.
+    panel(d(y) ~ x + z),
+    panel(y ~ z | id | x ~ v + l(v)),
+    panel(y ~ z | x ~ v + l(x) + l(z)),
+    fixest::feols(d(y) ~ x + z, fixest::panel(d, ~ id + t, time.step = 1))
   )
   for (k in seq_along(fits)) {
     fd_linear_ame(fits[[k]], sprintf("the AME of fit %d", k))
