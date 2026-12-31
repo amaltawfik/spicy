@@ -1651,58 +1651,25 @@ inform_lmertest_hint <- function() {
 
 
 # Index of each row of vc_df in the parameter vector of
-# .merMod_re_sdcor_vcov(): the SD of term i of a block at (i, i) of its
-# lower triangle, the correlation of terms i < j at (j, i), the
-# residual last. NA for a row that has no parameter.
+# .merMod_re_sdcor_vcov(), the residual last. The rows of a block are read by
+# position, never by the names of its effects, which can hold a comma
+# ("poly(x, 2)1"): its standard deviations, then its correlations, both in the
+# order of the lower triangle taken column by column.
 .merMod_re_param_index <- function(vc_df, fit) {
-  vc <- lme4::VarCorr(fit)
-  sizes <- vapply(vc, nrow, integer(1))
-  offsets <- c(0L, cumsum(sizes * (sizes + 1L) / 2L))
+  sizes <- lengths(fit@cnms)
+  before <- c(0L, cumsum(sizes * (sizes + 1L) / 2L))
   is_corr <- vc_df$is_correlation %in% TRUE
   pos <- rep(NA_integer_, nrow(vc_df))
-  for (r in seq_len(nrow(vc_df))) {
-    g <- vc_df$group[r]
-    if (identical(g, "Residual")) {
-      pos[r] <- offsets[length(offsets)] + 1L
-      next
-    }
-    b <- match(g, names(vc))
-    if (is.na(b)) {
-      next # nocov
-    }
-    nms <- rownames(vc[[b]])
-    if (is_corr[r]) {
-      parts <- strsplit(vc_df$term[r], ", ", fixed = TRUE)[[1L]]
-      ij <- match(parts, nms)
-      if (length(ij) != 2L || anyNA(ij) || ij[1L] >= ij[2L]) {
-        next # nocov
-      }
-      pos[r] <- offsets[b] + .vech_colmajor_pos(sizes[b], ij[2L], ij[1L])
-    } else {
-      i <- match(vc_df$term[r], nms)
-      if (is.na(i)) {
-        next # nocov
-      }
-      pos[r] <- offsets[b] + .vech_colmajor_pos(sizes[b], i, i)
-    }
+  pos[vc_df$group == "Residual"] <- before[length(before)] + 1L
+  keys <- names(lme4::VarCorr(fit))
+  for (b in seq_along(sizes)) {
+    at <- diag(sizes[b])
+    at <- at[lower.tri(at, diag = TRUE)] == 1
+    own <- vc_df$group == keys[b]
+    pos[own & !is_corr] <- before[b] + which(at)
+    pos[own & is_corr] <- before[b] + which(!at)
   }
   pos
-}
-
-
-# Position of element (row, col), row >= col, in the COLUMN-MAJOR vech
-# (lower-triangle, column-by-column) of an n x n symmetric block -- the
-# order of lme4's theta and of .merMod_re_sdcor_vcov(). Column c
-# contributes (n - c + 1) entries; within column c the element at row r
-# sits at offset (r - c + 1).
-#
-#   pos(n, r, c) = sum_{j=1}^{c-1}(n - j + 1) + (r - c + 1)
-#                = (c-1)*n - (c-1)*(c-2)/2 + (r - c + 1)
-#
-# For a 3-term block the diagonal sits at 1, 4, 6 (not the row-major
-# 1, 3, 6).
-.vech_colmajor_pos <- function(n, row, col) {
-  as.integer((col - 1L) * n - (col - 1L) * (col - 2L) / 2L + (row - col + 1L))
 }
 
 

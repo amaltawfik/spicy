@@ -754,19 +754,11 @@ as_regression_frame.gls <- function(
   # data.frame() arm is not reached.
   vc_df <- if (length(rows) > 0L) do.call(rbind, rows) else data.frame() # nocov
 
-  # Phase 7c7b: append correlation rows (off-diagonal entries from
-  # the random-effects covariance matrix). lme's intervals() exposes
-  # them under names like "cor((Intercept),age)" inside reStruct -- one
-  # entry per grouping factor, so the walk covers them all.
   # `raw_of` maps the displayed (lme4-style) label back to nlme's bare
-  # name, which is how intervals()$reStruct is keyed.
+  # name, which is how the levels of the fit are keyed.
   raw_of <- setNames(names(labels), unname(labels))
-  re_groups <- if (nrow(vc_df) > 0L) {
-    raw_of[intersect(unname(labels), unique(vc_df$group))]
-  } else {
-    raw_of[0L] # nocov  (an lme fit always has one variance component)
-  }
-  vc_df <- .lme_append_correlation_rows(vc_df, fit, re_groups)
+  pairs <- .lme_re_pairs(fit)
+  vc_df <- .lme_append_correlation_rows(vc_df, pairs, raw_of)
 
   # Phase 7c7a: extend with Wald SE + CI (at ci_level) via
   # nlme::intervals(). intervals() returns CIs on the SD scale (the
@@ -777,7 +769,8 @@ as_regression_frame.gls <- function(
     vc_df,
     fit,
     ci_level = ci_level,
-    raw_of = raw_of
+    raw_of = raw_of,
+    pairs = pairs
   )
 
   # Last, so every row above carries its final values: put the blocks in
@@ -796,138 +789,85 @@ as_regression_frame.gls <- function(
 }
 
 
-# Phase 7c7b: append correlation rows from the random-effects
-# covariance structure. For lme fits with `random = ~ X | group`, the
-# intercept-slope correlation appears in intervals()$reStruct under
-# rownames like "cor((Intercept),age)". The schema marker
-# `is_correlation = TRUE` distinguishes correlation rows from variance
-# rows for downstream renderers. `groups` is every grouping factor of the
-# fit, in VarCorr block order: a nested fit can carry a correlation at
-# more than one level, and intervals()$reStruct holds one entry per level.
-# It is NAMED by the displayed label and VALUED by nlme's bare name (see
-# .lme_group_labels), because reStruct is keyed on the bare one.
-#
-# The ESTIMATE comes from the fit (.lme_re_natural_coefs), not from
-# intervals(), and the fit alone decides which rows exist: intervals()
-# errors whenever fit$apVar is not a matrix, lists no "cor(" row under
-# lmeControl(natural = FALSE), and gives one "corr." row for a
-# pdCompSymm block. The rows are the correlations VarCorr() prints.
-.lme_append_correlation_rows <- function(vc_df, fit, groups) {
-  # Ensure schema columns even if no correlations are appended.
-  if (!"is_correlation" %in% colnames(vc_df)) {
-    vc_df$is_correlation <- FALSE
-  }
-  natural <- .lme_re_natural_coefs(fit)
-
-  rows_extra <- list()
-  for (k in seq_along(groups)) {
-    group_nm <- names(groups)[k] # displayed label, what vc_df carries
-    group_est <- natural[[unname(groups[k])]] # nlme's bare name
-    if (is.null(group_est)) {
-      next # nocov
+# The rows of `vc_df` with those of the correlations of each level, before
+# the residual. `pairs`: those of .lme_re_pairs(). `raw_of`: nlme's bare name
+# of each level, named by its label (see .lme_group_labels), outermost first.
+.lme_append_correlation_rows <- function(vc_df, pairs, raw_of) {
+  vc_df$is_correlation <- rep(FALSE, nrow(vc_df))
+  rows <- lapply(names(raw_of), function(label) {
+    p <- pairs[[raw_of[[label]]]]
+    if (is.null(p)) {
+      return(NULL)
     }
-    cor_rows <- grep("^cor\\(", names(group_est), value = TRUE)
-    if (length(cor_rows) == 0L) {
-      next
-    }
-    for (rn in cor_rows) {
-      est <- unname(group_est[[rn]])
-      pair <- sub("^cor\\((.+)\\)$", "\\1", rn)
-      # Normalize "(Intercept),age" (nlme's comma-only join) to the canonical
-      # "(Intercept), age" (lme4's ", " join, VarCorr term order) so identical
-      # random structures align across engines in a multi-model table. Match
-      # both sides against the group's known variance-row terms -- robust to
-      # term names that themselves contain a comma-free "," is impossible in
-      # an R name, but matching keeps the split principled.
-      known <- vc_df$term[
-        vc_df$group == group_nm &
-          !(vc_df$is_correlation %in% TRUE)
-      ]
-      commas <- gregexpr(",", pair, fixed = TRUE)[[1L]]
-      for (pos in commas) {
-        lhs <- trimws(substr(pair, 1L, pos - 1L))
-        rhs <- trimws(substr(pair, pos + 1L, nchar(pair)))
-        if (lhs %in% known && rhs %in% known) {
-          ord <- c(lhs, rhs)[order(match(c(lhs, rhs), known))]
-          pair <- paste(ord, collapse = ", ")
-          break
-        }
-      }
-      rows_extra[[length(rows_extra) + 1L]] <- data.frame(
-        group = group_nm,
-        term = pair,
-        variance = NA_real_,
-        sd = NA_real_,
-        corr = est,
-        is_correlation = TRUE,
-        stringsAsFactors = FALSE
-      )
-    }
-  }
-  if (length(rows_extra) == 0L) {
-    return(vc_df)
-  }
-  extra_df <- do.call(rbind, rows_extra)
-  # Insert correlation rows BEFORE the residual (so the residual stays
-  # at the bottom of the group's section).
+    data.frame(
+      group = label,
+      term = p$term,
+      variance = NA_real_,
+      sd = NA_real_,
+      corr = p$corr,
+      is_correlation = TRUE,
+      stringsAsFactors = FALSE
+    )
+  })
   is_resid <- vc_df$group == "Residual"
   rbind(
     vc_df[!is_resid, , drop = FALSE],
-    extra_df,
+    do.call(rbind, rows),
     vc_df[is_resid, , drop = FALSE]
   )
 }
 
 
-# The random-effect parameters of an lme fit on nlme's natural scale,
-# one named vector per level, keyed by nlme's bare level name. A pdSymm
-# block (pdLogChol included), alone or inside a pdBlocked one, is read
-# through nlme::pdNatural(), whose coefficients are named "sd(<term>)" and
-# "cor(<t1>,<t2>)", the rownames intervals() gives the same block: this
-# is the conversion nlme:::intervals.lme() applies. The blocks hold the
-# covariance relative to sigma^2, so only the correlations are on their
-# final scale, and only they are read here. A pdCompSymm block has one
-# correlation, "corr.", shared by every pair of its terms: it is spelled
-# out as one "cor(<t1>,<t2>)" per pair, the cells VarCorr() prints.
-.lme_re_natural_coefs <- function(fit) {
-  re <- fit$modelStruct$reStruct
-  cs_pairs <- function(b) {
-    if (!inherits(b, "pdCompSymm")) {
+# The correlations of the random effects of each level of an lme fit, under
+# nlme's bare name of the level: one row per pair of effects that a block
+# correlates, in the order of VarCorr(), NULL for a level without any. `term`
+# is the pair, "(Intercept), age", as the lme4 frame writes it, so that the
+# same random part aligns across engines; `row`, the name nlme gives its row
+# in intervals(), "cor((Intercept),age)"; `corr`, the correlation. The names
+# are put together from those of the effects and never taken apart: an
+# effect can hold a comma, "poly(age, 2)1".
+#
+# The correlations come from the fit, not from intervals(), which stops
+# whenever fit$apVar is not a matrix, has no "cor(" row under
+# lmeControl(natural = FALSE), and one "corr." row for a pdCompSymm block,
+# whose correlation is that of all its pairs. A pdSymm block (pdLogChol
+# included), alone or inside a pdBlocked one, is read through
+# nlme::pdNatural(), the conversion nlme:::intervals.lme() applies: its
+# coefficients are the standard deviations, then the correlations. The
+# blocks hold the covariance relative to sigma^2, so only the correlations
+# are on their final scale.
+.lme_re_pairs <- function(fit) {
+  of_block <- function(b) {
+    effects <- nlme::Names(b)
+    n <- length(effects)
+    if (n < 2L) {
       return(NULL)
     }
-    tm <- nlme::Names(b)
-    rho <- stats::coef(b, unconstrained = FALSE)[["corr."]]
-    if (length(tm) < 2L || !is.finite(rho)) {
-      return(NULL) # nocov
-    }
-    pr <- utils::combn(tm, 2L)
-    stats::setNames(
-      rep(rho, ncol(pr)),
-      sprintf("cor(%s,%s)", pr[1L, ], pr[2L, ])
-    )
-  }
-  out <- lapply(names(re), function(nm) {
-    b <- re[[nm]]
-    extra <- cs_pairs(b)
     if (inherits(b, "pdSymm")) {
       b <- nlme::pdNatural(b)
-    } else if (inherits(b, "pdBlocked")) {
-      for (j in seq_along(b)) {
-        extra <- c(extra, cs_pairs(b[[j]]))
-        if (inherits(b[[j]], "pdSymm")) {
-          b[[j]] <- nlme::pdNatural(b[[j]])
-        }
-      }
     }
-    c(
-      tryCatch(
-        stats::coef(b, unconstrained = FALSE),
-        error = function(e) NULL # nocov
-      ),
-      extra
+    corr <- if (inherits(b, "pdNatural")) {
+      utils::tail(stats::coef(b, unconstrained = FALSE), -n)
+    } else if (inherits(b, "pdCompSymm")) {
+      rep(stats::coef(b, unconstrained = FALSE)[["corr."]], choose(n, 2L))
+    } else {
+      return(NULL)
+    }
+    pair <- utils::combn(effects, 2L)
+    data.frame(
+      term = paste(pair[1L, ], pair[2L, ], sep = ", "),
+      row = sprintf("cor(%s,%s)", pair[1L, ], pair[2L, ]),
+      corr = unname(corr),
+      stringsAsFactors = FALSE
     )
+  }
+  lapply(fit$modelStruct$reStruct, function(b) {
+    if (inherits(b, "pdBlocked")) {
+      do.call(rbind, lapply(b, of_block))
+    } else {
+      of_block(b)
+    }
   })
-  setNames(out, names(re))
 }
 
 
@@ -954,12 +894,14 @@ as_regression_frame.gls <- function(
 # Attach Wald SE + CI (at ci_level) on variance scale via
 # nlme::intervals(). `raw_of` maps the displayed group label back to
 # nlme's bare name, which is how intervals()$reStruct is keyed (see
-# .lme_group_labels).
+# .lme_group_labels). The correlation rows of a level are those of `pairs`
+# (.lme_re_pairs()), in the same order.
 .lme_attach_wald_se_ci <- function(
   vc_df,
   fit,
   ci_level = 0.95,
-  raw_of = NULL
+  raw_of = NULL,
+  pairs = .lme_re_pairs(fit)
 ) {
   bare <- function(g) {
     if (!is.null(raw_of) && g %in% names(raw_of)) unname(raw_of[[g]]) else g
@@ -1007,35 +949,21 @@ as_regression_frame.gls <- function(
   } else {
     rep(FALSE, nrow(vc_df))
   }
+  cor_row <- rep(NA_character_, nrow(vc_df))
+  for (g in unique(vc_df$group[is_corr])) {
+    cor_row[is_corr & vc_df$group == g] <- pairs[[bare(g)]]$row
+  }
   for (i in seq_len(nrow(vc_df))) {
     g <- vc_df$group[i]
     t <- vc_df$term[i]
 
     if (isTRUE(is_corr[i])) {
-      # Correlation row: intervals reStruct exposes "cor(<pair>)" rows,
-      # a Wald interval on atanh(rho) back-transformed to rho. vc_df stores the pair canonically as "<t1>, <t2>" (engine-aligned);
-      # nlme's rowname joins with a bare comma -- try both orders and both
-      # separators via exact-string matching.
+      # A Wald interval on atanh(rho), back-transformed to rho.
       group_ci <- ci_obj$reStruct[[bare(g)]]
       if (is.null(group_ci)) {
         next # nocov
       }
-      comps <- strsplit(t, ", ", fixed = TRUE)[[1L]]
-      targets <- if (length(comps) == 2L) {
-        paste0(
-          "cor(",
-          c(
-            paste(comps, collapse = ","),
-            paste(rev(comps), collapse = ","),
-            paste(comps, collapse = ", "),
-            paste(rev(comps), collapse = ", ")
-          ),
-          ")"
-        )
-      } else {
-        paste0("cor(", t, ")") # nocov
-      }
-      row_idx <- which(rownames(group_ci) %in% targets)[1L]
+      row_idx <- match(cor_row[i], rownames(group_ci))
       if (is.na(row_idx)) {
         # No "cor(" row: a pdCompSymm block (its one "corr." row), or
         # lmeControl(natural = FALSE), whose rows are covariances on a

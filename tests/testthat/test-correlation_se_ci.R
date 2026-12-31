@@ -174,19 +174,127 @@ test_that("lmer 3-term random block: SD + correlation SE are correct (column-maj
   expect_equal(corr$std_error, se_tmb[c(2L, 3L, 5L)], tolerance = 1e-3)
 })
 
-test_that(".vech_colmajor_pos returns column-major lower-triangle positions", {
-  # n = 3 block: diagonal at 1, 4, 6; off-diag (2,1)=2, (3,1)=3,
-  # (3,2)=5 -- the layout of lme4's theta.
-  expect_identical(spicy:::.vech_colmajor_pos(3L, 1L, 1L), 1L)
-  expect_identical(spicy:::.vech_colmajor_pos(3L, 2L, 2L), 4L)
-  expect_identical(spicy:::.vech_colmajor_pos(3L, 3L, 3L), 6L)
-  expect_identical(spicy:::.vech_colmajor_pos(3L, 2L, 1L), 2L)
-  expect_identical(spicy:::.vech_colmajor_pos(3L, 3L, 1L), 3L)
-  expect_identical(spicy:::.vech_colmajor_pos(3L, 3L, 2L), 5L)
-  # n = 2 coincides with row-major (why the bug hid): diag at 1, 3.
-  expect_identical(spicy:::.vech_colmajor_pos(2L, 1L, 1L), 1L)
-  expect_identical(spicy:::.vech_colmajor_pos(2L, 2L, 2L), 3L)
-  expect_identical(spicy:::.vech_colmajor_pos(2L, 2L, 1L), 2L)
+# Random effects whose names hold a comma, `poly(x, 2)1` or a level "Bern,
+# city", beside the same columns under plain names.
+.comma_data <- function() {
+  d <- data.frame(
+    cl = factor(rep(1:8, each = 75L)),
+    id = factor(rep(1:40, each = 15L)),
+    w = c("a", "b", "b")
+  )
+  k <- nrow(d)
+  withr::with_seed(45, {
+    d$x <- stats::rnorm(k)
+    u <- matrix(stats::rnorm(160L), 40L)[d$id, ]
+    d$y <- u[, 1L] + u[, 2L] * d$x + u[, 3L] * d$x^2 + stats::rnorm(k)
+    d$v <- 1 + u[cbind(seq_len(k), 1L + (d$w == "b"))]
+    d$z <- d$v + 2 * stats::rnorm(8L)[d$cl] + stats::rnorm(k)
+    d$b <- stats::rbinom(k, 1L, stats::plogis(d$v))
+  })
+  d$town <- factor(d$w, labels = c("Bern, city", "Bern, land"))
+  d$w <- factor(d$w, labels = c("city", "land"))
+  d[c("p1", "p2")] <- stats::poly(d$x, 2)
+  d
+}
+
+# The numbers of the rows of the random effects, and the pairs.
+.re_rows <- function(fit) {
+  frame <- as_regression_frame(fit, model_id = "M1")
+  frame$info$random_effects$variance_components
+}
+.RE_NUMBERS <- c("sd", "corr", "std_error", "ci_lower", "ci_upper")
+
+test_that("lme4: a correlation has its SE + CI whatever the names", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("numDeriv")
+  # 0.14.1 cut the pair at every ", " and left the SE and CI empty.
+  d <- .comma_data()
+  rho <- function(rows) rows[rows$is_correlation, ]
+
+  # The columns of poly() are small, and lme4 warns of their gradient.
+  control <- lme4::lmerControl(calc.derivs = FALSE)
+  own <- .re_rows(lme4::lmer(y ~ x + (poly(x, 2) | id), d, control = control))
+  expect_identical(
+    rho(own)$term,
+    c(
+      "(Intercept), poly(x, 2)1",
+      "(Intercept), poly(x, 2)2",
+      "poly(x, 2)1, poly(x, 2)2"
+    )
+  )
+  expect_false(anyNA(rho(own)$std_error))
+  plain <- .re_rows(lme4::lmer(y ~ x + (p1 + p2 | id), d, control = control))
+  expect_equal(own[.RE_NUMBERS], plain[.RE_NUMBERS], tolerance = 1e-6)
+
+  # A second block of random effects.
+  own <- .re_rows(lme4::lmer(z ~ x + (0 + town | id) + (1 | cl), d))
+  plain <- .re_rows(lme4::lmer(z ~ x + (0 + w | id) + (1 | cl), d))
+  expect_identical(rho(own)$term, "townBern, city, townBern, land")
+  expect_false(anyNA(own$std_error))
+  expect_equal(own[.RE_NUMBERS], plain[.RE_NUMBERS], tolerance = 1e-6)
+
+  own <- .re_rows(lme4::glmer(b ~ x + (0 + town | id), d, binomial))
+  plain <- .re_rows(lme4::glmer(b ~ x + (0 + w | id), d, binomial))
+  expect_false(anyNA(rho(own)$std_error))
+  expect_equal(own[.RE_NUMBERS], plain[.RE_NUMBERS], tolerance = 1e-6)
+})
+
+test_that("nlme: a correlation has its SE + CI whatever the names", {
+  skip_on_cran()
+  skip_if_not_installed("nlme")
+  d <- .comma_data()
+  rho <- function(rows) rows[rows$is_correlation, ]
+  control <- nlme::lmeControl(opt = "optim")
+  fit <- function(fixed, random) {
+    nlme::lme(fixed, d, random, control = control)
+  }
+
+  own <- fit(y ~ x, list(id = ~ poly(x, 2)))
+  plain <- fit(y ~ x, list(id = ~ p1 + p2))
+  expect_identical(
+    rho(.re_rows(own))$term,
+    c(
+      "(Intercept), poly(x, 2)1",
+      "(Intercept), poly(x, 2)2",
+      "poly(x, 2)1, poly(x, 2)2"
+    )
+  )
+  # The interval is that of nlme, row by row.
+  ci <- nlme::intervals(own, which = "var-cov")$reStruct$id
+  ci <- ci[startsWith(rownames(ci), "cor("), ]
+  expect_identical(nrow(ci), 3L)
+  expect_equal(
+    as.matrix(rho(.re_rows(own))[c("ci_lower", "corr", "ci_upper")]),
+    as.matrix(ci),
+    tolerance = 1e-8,
+    ignore_attr = TRUE
+  )
+  expect_equal(
+    .re_rows(own)[.RE_NUMBERS],
+    .re_rows(plain)[.RE_NUMBERS],
+    tolerance = 1e-6
+  )
+
+  # A level of a factor, alone, in the inner level of a nested fit, and with
+  # one correlation for all the pairs.
+  cases <- list(
+    list(id = ~ 0 + town),
+    list(cl = ~1, id = ~ 0 + town),
+    list(id = nlme::pdCompSymm(~ 0 + town))
+  )
+  for (random in cases) {
+    own <- .re_rows(fit(z ~ x, random))
+    random$id <- if (inherits(random$id, "pdMat")) {
+      nlme::pdCompSymm(~ 0 + w)
+    } else {
+      ~ 0 + w
+    }
+    plain <- .re_rows(fit(z ~ x, random))
+    expect_identical(rho(own)$term, "townBern, city, townBern, land")
+    expect_false(is.na(rho(own)$std_error))
+    expect_equal(own[.RE_NUMBERS], plain[.RE_NUMBERS], tolerance = 1e-6)
+  }
 })
 
 
