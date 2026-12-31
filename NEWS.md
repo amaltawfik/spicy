@@ -105,13 +105,48 @@ effects.
   With an income in the thousands or a calendar year they were wrong or
   missing. For an income, a `polr()` showed half the right one and a
   `multinom()` under a third. For a calendar year, a `polr()` showed one
-  about 250 times too small. The p-values, intervals, and AME follow.
+  hundreds of times too small. Those of a `multinom()` model were also
+  several times too small when its predictors separate a category from
+  the others, and too small for a fit made with `censored = TRUE`. The
+  p-values, intervals, and AME follow.
 
 * In a `glmmTMB()` model, the standard error and interval of the
   correlations of a term with three random effects or more, such as
   `(x1 + x2 | g)`, were wrong: an interval could leave out 0 where the
   right one holds it. The standard error is that of the same model
   fitted with `lmer()`.
+
+* The standard errors of a `svyolr()` model on replicate weights are
+  those of its own link. They were those of a logit for a probit,
+  complementary log-log, or cauchit model, and 0 when the data had a
+  column named `w`.
+
+* A `svyolr()` model fitted with `method = "cloglog"` on a linearized
+  design is titled a log-log regression, the model survey fits, and a
+  warning says so. The table named another link, computed the AME under
+  it, and gave a hazard ratio with `exponentiate = TRUE`, now refused.
+
+* The test of the random effects in the note of a `glmmTMB()` model
+  compares it with the model without random effects in any of its parts.
+  The model without them kept those of the zero-inflation and dispersion
+  formulas.
+
+* `re_test = "lrt"` counts the covariance of a random slope with every
+  other effect of its bar. Beside a factor of three levels or more, or a
+  polynomial, the test had too few degrees of freedom and too small a
+  p-value (3 df for 4 with `(x + f | g)`). With `diag(x | g)` in lme4, it
+  counted a covariance that the model does not have (2 df for 1). A slope
+  that an interaction of the bar contains is no longer tested, as in
+  `lmerTest::ranova()`.
+
+* A smooth term of a `glmmTMB()` model, `s(z)`, is tested against its
+  unpenalized part, apart from the random effects. It was in both models
+  of the test, which read a chi-squared of 0 with p = 1.
+
+* The AME of a `glmmTMB()` model with a smooth term has a standard error
+  that counts the uncertainty of the curve. It was up to seven times too
+  large, for the smooth variable and, outside a linear model, for the
+  others.
 
 ### Regression tables: fit statistics
 
@@ -443,6 +478,18 @@ effects.
   `as.data.frame()`, `as_tibble()`, `as_structured()`, and `inline()`.
   `tidy()` and `as.data.frame()` answered for the whole table. Filter
   the output of `tidy()` instead.
+
+* The random effects of the zero-inflation, hurdle, and dispersion parts
+  of a `glmmTMB()` model have a block each, "Random effects,
+  zero-inflation", with their standard errors, their tests, and their
+  numbers of groups. The table left them out without a message. In
+  `tidy()` their terms are keyed by the part:
+  `"re::Zero-inflation::site::(Intercept)"`.
+
+* A smooth term of a `glmmTMB()` model has one row, the standard
+  deviation of its penalized part, `σ s(z)`. The table showed a row for
+  each of its columns, `σ dummy dummy1` to `σ dummy dummy8`, and a row
+  "N (dummy)".
 
 ### Titles, notes, and headers
 
@@ -1190,9 +1237,19 @@ output may still change.
   warning.
 
 * A `glmmTMB()`, `lme()`, or `clmm()` model whose random term has many
-  effects, as `ar1(time + 0 | id)` over 20 times, is no longer called a
+  effects, as `ar1(time + 0 | id)` over 20 times, or a random slope on
+  a predictor in large units, as an income, is no longer called a
   singular fit when its variances are not near 0. The table gave the
-  warning and left out the standard errors of its variances.
+  warning and, for `glmmTMB()` and `lme()`, left out the standard errors
+  of its variances.
+
+* The coefficients of a `glmmTMB()` model keep their standard errors
+  beside a variance estimated at 0. All were empty when a predictor was
+  in large units.
+
+* A beta regression fitted with `betareg.control(hessian = TRUE)` has
+  its standard errors when a predictor is in large units, as an income.
+  They were empty.
 
 * `mclogit::mclogit()` models, and `mblogit()` models with random
   effects, are refused by name, where they stopped on an R error.
@@ -1226,6 +1283,15 @@ output may still change.
   stopping point. For `glmmTMB()`, it reads the optimizer's codes 9 and
   10 as "function evaluation limit reached" and "iteration limit
   reached".
+
+* `polr()`, `svyolr()`, `multinom()`, `mlogit()`, `zeroinfl()`,
+  `hurdle()`, and `flexsurvreg()` can stop before the maximum of the
+  likelihood and record that they converged, as with a calendar year
+  among the predictors. The note and the warning then say how far from
+  it the estimates may be, from 10% of a standard error, and the warning
+  says to center the year. Nothing told of it: a Gompertz
+  `flexsurvreg()` model gave -0.0015 (p = .98) for a year whose
+  coefficient is -0.206 (p < .001) once centered.
 
 * The note gives the rows each model removed for a missing value: "Rows
   with missing values removed: 12."
@@ -1392,7 +1458,8 @@ output may still change.
   * `svyolr()`: the standard errors were several times too large or too
     small, and are corrected.
   * The AME use the fitted spline basis and offset of `svyglm()`, the
-    fitted knots of `Glm()`, and the offset of `lrm()` and `polr()`.
+    fitted knots of `Glm()`, and the offset of `lrm()`, `polr()`, and
+    `svyolr()`.
   * `rlm()` shows its AME, as does an `lm()`, `glm()`, `polr()`, or
     `lmer()` model whose factor has a level without observations, and
     `clm(nominal = )` those of its nominal predictors.
@@ -1729,9 +1796,7 @@ output may still change.
   has no residual row, which read 0.00.
 
 * An lme4 `diag()` structure no longer has a correlation row, which read
-  0. With this or another covariance structure, `re_test = "lrt"` leaves
-  the p-values blank with a warning: it compared the model with one of
-  another structure.
+  0.
 
 * When the model without random effects cannot be fitted, the note
   leaves the random-effects test out and a warning says why.
@@ -1739,6 +1804,51 @@ output may still change.
 * `re_test = "lrt"` tests a random slope without intercept,
   `(0 + x | g)`, when it is the only random term of the model. Its row
   was left empty, with a warning.
+
+* `re_test = "lrt"` tests the random slope of a factor of two levels, and
+  the only slope of `lme(random = ~ 0 + x | g)`. The first was left empty
+  without a message. A factor of three levels or more has several
+  standard deviations and no test: a warning says so.
+
+* `re_test = "lrt"` tests each term of a bar without covariances,
+  `(x || g)` or `diag(x | g)`, and the terms beside another covariance
+  structure, such as `(1 | h) + ar1(t + 0 | g)`. Only the structured term
+  is left without a test, with a warning. With `(f || g)`, `f` a factor,
+  or with `ar1()` in a `glmmTMB()` model, the call could end the R
+  session.
+
+* `re_test = "lrt"` drops a conditional random term of a `glmmTMB()`
+  model with `ziformula = ~ .` from the conditional part alone. The term
+  also left the zero-inflation, and its statistic was that of the two
+  terms.
+
+* The test of random effects that explain nothing has a p-value of 1. A
+  rounding difference between the two log-likelihoods could make it 0.5.
+
+* A Gaussian `glmmTMB()` model with another link than the identity has
+  its residual row, `σ (Residual)`, as the same `glmer()` model.
+
+* `glmmTMB()` leaves two formulas out of the fit without a message: a
+  `ziformula` with an offset and no coefficient, `~ 0 + offset(v)`, and
+  the `dispformula` of a family without dispersion parameter, such as
+  `poisson()`. The table gives a warning.
+
+* The verdict "singular fit" of a `glmmTMB()` model no longer depends on
+  the unit of the response under a log or an inverse link, a dispersion
+  formula, a `t_family()`, or a `skewnormal()`. With a response in
+  thousands, a `gaussian("log")` model was called singular and lost the
+  standard errors of its random effects.
+
+* The note and the warning of a singular fit say that a correlation is
+  at its limit. They said +1 or -1, which is not the limit of every
+  structure.
+
+* The random effects of `(poly(x, 2) | g)` in `glmmTMB()` are named
+  `poly(x, 2)1` and `poly(x, 2)2`. They were named `1` and `2`.
+
+* The table says why the note of a `glmmTMB()` model has no test of its
+  random effects when the Hessian matrix of the model without them is
+  not positive definite. The test was left out without a message.
 
 * An lme4 model whose nested grouping, `(1 | school/class)`, is given by
   numeric columns no longer shows the warning "numerical expression has
