@@ -5216,11 +5216,16 @@ format_p_value_for_panel <- function(p, decimal_mark = ".") {
   if (is.null(lrt)) {
     return("")
   }
+  null <- c(
+    linear = "note_smooths_null_linear",
+    other = "note_smooths_null_other",
+    none = "note_smooths_null_none"
+  )
   spicy_fmt(
     "note_re_line_lrt",
     spicy_fmt("note_re_method", spicy_str("note_smooths"), re$method),
     .lrt_text(
-      spicy_str(paste0("note_smooths_null_", lrt$null)),
+      spicy_str(null[[lrt$null]]),
       lrt,
       decimal_mark
     )
