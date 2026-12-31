@@ -295,6 +295,30 @@ test_that("mblogit: the same table in every unit, an income and its square", {
   )
 })
 
+# ---- plm ---------------------------------------------------------------------
+
+test_that("plm: the cluster-robust table beside an income and its square", {
+  skip_on_cran()
+  skip_if_not_installed("plm")
+  skip_if_not_installed("broom")
+  skip_if_not_installed("marginaleffects")
+  d <- vu_data()
+  d$wave <- rep(1:8, each = 50L)
+  model <- function(d) {
+    plm::plm(
+      score ~ income + I(income^2) + x2,
+      data = d,
+      index = c("id", "wave"),
+      model = "pooling"
+    )
+  }
+  # solve() stopped on the design.
+  columns <- c(VU_AME, "ame_p")
+  for (type in c("CR1", "CR2")) {
+    expect_unit_free(model, d, 1000, vcov = type, show_columns = columns)
+  }
+})
+
 # ---- zeroinfl and hurdle -----------------------------------------------------
 
 test_that("zeroinfl and hurdle: the same table in every unit", {

@@ -1384,7 +1384,7 @@ as_regression_frame.plm <- function(
     X <- X * sqrt(w)
   }
   u <- as.numeric(stats::residuals(fit))
-  bread <- solve(crossprod(X))
+  bread <- .inverse_information(crossprod(X))
   meat <- crossprod(rowsum(X * u, as.character(sw), reorder = FALSE))
   bread %*% meat %*% bread
 }
