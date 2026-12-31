@@ -2610,6 +2610,36 @@ test_that("the AME go without the fixed effects of a feols() fit", {
   }
 })
 
+test_that("the AME of a feols() fit are those of lm() with its indicators", {
+  skip_on_cran()
+  skip_if_not_installed("fixest")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  d <- fd_local()
+  d[c("id", "t")] <- lapply(d[c("id", "t")], factor)
+  # predict() of an lm() computes `cut(w, 3)` again on moved data.
+  d$class <- cut(d$w, 3)
+  fd_put(d)
+  twins <- list(
+    c(y ~ x * z + g | id, y ~ x * z + g + id),
+    c(y ~ g * x + z | id + t, y ~ g * x + z + id + t),
+    c(y ~ x * z | cut(w, 3), y ~ x * z + class),
+    c(y ~ x * z | id[w], y ~ x * z + id + id:w)
+  )
+  ame <- function(fit) {
+    long <- fd_table(fit, c("b", "ame", "ame_se"))$long
+    long <- long[long$estimate_type == "ame", ]
+    long[!(long$is_reference %in% TRUE), c("term", "estimate", "std.error")]
+  }
+  for (f in twins) {
+    got <- ame(fixest::feols(f[[1L]], d, weights = ~w, vcov = "iid"))
+    want <- ame(stats::lm(f[[2L]], d, weights = w))
+    want <- want[match(got$term, want$term), ]
+    expect_true(all(c("x", "z") %in% got$term))
+    expect_equal(got$estimate, want$estimate, tolerance = 1e-8)
+    expect_equal(got$std.error, want$std.error, tolerance = 2e-4)
+  }
+})
+
 test_that("a fixest fit has its AME beside combined fixed effects", {
   skip_on_cran()
   skip_if_not_installed("fixest")
