@@ -115,44 +115,19 @@ test_that("random slope, REML: glmmTMB gives lmer's SE, correlation included", {
   )
 })
 
-test_that("random slope, REML: lme reaches lmer's SE once its Hessian is accurate", {
+test_that("random slope, REML: lme gives lmer's SE", {
   fits <- .re_se_fits(slope = TRUE, reml = TRUE)
-  # nlme's apVar is a finite-difference Hessian. With the default step
-  # (.relStep = eps^(1/3)) it is off on this model, by an amount that
-  # depends on the platform: the correlation SE is 0.367 on Windows,
-  # 0.366 on macOS and 0.335 on Linux, against 0.325 for lmer. spicy
-  # reports what nlme estimates, so the rows are checked against the
-  # delta-method SEs of the fit's own apVar, not against pinned numbers.
-  iv <- nlme::intervals(fits$lme, which = "var-cov")
-  est <- iv$reStruct$Subject[, "est."]
-  s <- sqrt(diag(fits$lme$apVar))
-  expect_equal(
-    unname(.re_se_rows(fits$lme)),
-    unname(c(
-      est[1L] * s[1L],
-      est[2L] * s[2L],
-      s[3L] * (1 - est[3L]^2) / 2,
-      iv$sigma[["est."]] * s[["lSigma"]]
-    )),
-    tolerance = 1e-6
-  )
+  # nlme's own matrix is off on this model, by an amount that depends on
+  # the platform: the correlation SE read from it is 0.367 on Windows,
+  # 0.366 on macOS and 0.335 on Linux, against 0.325 for lmer. The table
+  # computes the matrix again (test-lme_apvar_exact.R).
   lmer_se <- c(
     "re::Subject::(Intercept)" = 5.83631068,
     "re::Subject::Days" = 1.24803683,
     "re::Subject::(Intercept), Days::cor" = 0.32502545,
     "re::Residual::" = 1.50800914
   )
-  # Off from lmer, but the same quantity: within 15 % on every platform.
-  expect_equal(.re_se_rows(fits$lme), lmer_se, tolerance = 0.15)
-  # A finer step gives lmer's numbers, which shows the delta method is
-  # the same on both sides and the gap is the numerical Hessian.
-  fit_fine <- nlme::lme(
-    Reaction ~ Days,
-    random = ~ Days | Subject,
-    data = lme4::sleepstudy,
-    control = nlme::lmeControl(.relStep = 1e-4)
-  )
-  expect_equal(.re_se_rows(fit_fine), lmer_se, tolerance = 1e-2)
+  expect_equal(.re_se_rows(fits$lme), lmer_se, tolerance = 1e-3)
 })
 
 test_that("random slope, ML: glmmTMB gives lmer's SE", {

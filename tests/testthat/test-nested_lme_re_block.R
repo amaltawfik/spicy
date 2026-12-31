@@ -179,6 +179,9 @@ test_that("a nested lme attributes each correlation row to its own level", {
   expect_identical(vc$group[is_cor], "Dog")
   expect_identical(vc$term[is_cor], "(Intercept), day")
 
+  # The matrix of nlme is imprecise here: the one the table computes again
+  # (test-lme_apvar_exact.R).
+  fit$apVar <- spicy:::.lme_exact_apvar(fit)$apVar
   iv <- nlme::intervals(fit, which = "var-cov")
   oracle <- iv$reStruct$Dog["cor((Intercept),day)", ]
   expect_equal(vc$corr[is_cor], unname(oracle[["est."]]), tolerance = 1e-8)

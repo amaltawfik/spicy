@@ -7,11 +7,22 @@
 #   3. the `lme` part of a mgcv::gamm() fit is refused;
 #   4. the correlation row of a pdSymm block inside a pdBlocked one.
 # The "not positive definite" state is built as in test-lme_apvar_not_pd.R:
-# a healthy fit whose apVar is replaced by nlme's own string.
+# a healthy fit whose apVar is replaced by nlme's own string, which the fits
+# .lme_exact_apvar() makes again return too.
 # ---------------------------------------------------------------------------
 
 .msf_printed <- function(x) {
   gsub("\\s+", " ", paste(utils::capture.output(print(x)), collapse = " "))
+}
+
+.msf_apvar_not_pd <- "Non-positive definite approximate variance-covariance"
+
+.msf_refit_not_pd <- function(env = parent.frame()) {
+  testthat::local_mocked_bindings(
+    .lme_refit_apvar = function(...) .msf_apvar_not_pd,
+    .package = "spicy",
+    .env = env
+  )
 }
 
 .msf_fit_not_pd <- function() {
@@ -21,7 +32,7 @@
     data = nlme::Orthodont,
     random = ~ age | Subject
   )
-  fit$apVar <- "Non-positive definite approximate variance-covariance"
+  fit$apVar <- .msf_apvar_not_pd
   fit
 }
 
@@ -40,6 +51,7 @@
 
 test_that("the apVar note appears only with an SE or CI cell on the rows", {
   fit <- .msf_fit_not_pd()
+  .msf_refit_not_pd()
   key <- "not positive definite"
   has_note <- function(...) {
     grepl(key, .msf_printed(table_regression(fit, ...)), fixed = TRUE)
@@ -272,7 +284,8 @@ test_that("a pdSymm block inside pdBlocked keeps its rho row, apVar sound or not
   )
   expect_true(is.finite(rho$std_error))
 
-  fit$apVar <- "Non-positive definite approximate variance-covariance"
+  fit$apVar <- .msf_apvar_not_pd
+  .msf_refit_not_pd()
   rho_bad <- .msf_rho_rows(fit)
   expect_identical(nrow(rho_bad), 1L)
   expect_equal(rho_bad$corr, r_fit, tolerance = 1e-10)

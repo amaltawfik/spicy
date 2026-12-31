@@ -100,14 +100,16 @@ In a \code{glmmTMB} block with a structured covariance, every row has the
 delta-method SE and the Wald CI of its parameter on the scale
 glmmTMB estimates it on, the logarithm for a standard deviation, a
 range or a smoothness.
-nlme computes the covariance matrix behind the SE of an \code{lme} fit
-by finite differences. With nlme's default step and a
-random-effect correlation close to zero, the SE can be off by
-several percent and differ from one platform to another, or the
-matrix is not positive definite and the rows have no SE and no CI,
-which a note under the table says.
-A larger step, \code{control = nlme::lmeControl(.relStep = 1e-4)},
-gives a stable matrix. spicy displays what nlme estimates.}
+nlme computes the covariance matrix behind the SE and the CI of an
+\code{lme} fit by finite differences, which are imprecise for a
+correlation near 0 or a standard deviation near 1, above all in
+large data. When their predicted error exceeds 0.2 percent of an SE,
+when the matrix is not positive definite, or when the call sets
+\code{.relStep} or \code{minAbsParApVar}, the table fits the model again with
+two longer steps and extrapolates to a step of zero. Without the
+data of the fit, it shows what nlme computed, with a warning. A
+matrix that is still not positive definite leaves the SE and the CI
+empty, which a note under the table says.}
 \item{\code{re_columns}}{Subset of \code{c("est", "se", "ci")}: the cells of the
 random-effects rows that are displayed (\code{"est"} is mandatory).
 Deselected cells render as an en dash on those rows only:

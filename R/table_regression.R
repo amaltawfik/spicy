@@ -4457,6 +4457,32 @@ table_regression <- function(
     )
   }
 
+  # An lme whose SE of the random effects are imprecise and could not be
+  # computed again (.lme_exact_apvar()), once per table.
+  imprecise <- vapply(
+    frames,
+    function(fr) isTRUE(fr$info$extras$re_se_imprecise),
+    logical(1)
+  )
+  if (any(imprecise)) {
+    msg <- function(it) {
+      c(
+        sprintf(
+          "The SE and CI of the random effects of %s may be wrong: the numerical derivatives behind them are imprecise.",
+          paste(it$names, collapse = ", ")
+        ),
+        "i" = "The table fits the model again to compute them, and could not: its data are not found, or have changed.",
+        "i" = "Refit the model where its data exist."
+      )
+    }
+    items <- list(names = .model_display_names(models, panel_req)[imprecise])
+    spicy_warn(
+      msg(items),
+      class = "spicy_caveat",
+      spicy_gather = .reg_gather(panel_req, "re_se_imprecise", items, msg)
+    )
+  }
+
   # AME capability guard (finding M2): a class with no
   # average-marginal-effects backend (supports$ame = FALSE: coxph,
   # flexsurv) must REFUSE the request rather

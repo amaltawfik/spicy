@@ -471,9 +471,10 @@ Where those SEs come from depends on the engine: `lmer` / `glmer`
 rows use the numerical Hessian of the deviance in the standard
 deviations and correlations (the cells fall back to NA when the fit is
 singular), `glmmTMB` rows the covariance of its parameters, and
-`nlme::lme` rows its `intervals()`. Whatever the engine, the Wald
-interval of a correlation (`ρ`) is built on atanh ρ and stays inside
-(−1, 1). Switching `re_scale` transports SE and CI between the SD and
+`nlme::lme` rows its `intervals()`, read from a covariance matrix that
+is computed again when that of nlme is imprecise. Whatever the engine,
+the Wald interval of a correlation (`ρ`) is built on atanh ρ and stays
+inside (−1, 1). Switching `re_scale` transports SE and CI between the SD and
 variance scales by the delta method (`SE(σ) = SE(σ²) / 2σ`), so the
 displayed values agree with `VarCorr()` on either scale up to
 rounding.

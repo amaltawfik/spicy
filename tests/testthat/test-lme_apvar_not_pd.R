@@ -12,8 +12,9 @@
 #
 # Whether apVar is positive definite depends on the platform's floating
 # point (finite differences), so the state is built deterministically:
-# a healthy fit whose apVar is replaced by nlme's own string. No number
-# read from apVar is pinned here.
+# a healthy fit whose apVar is replaced by nlme's own string, which the
+# fits .lme_exact_apvar() makes again return too. No number read from
+# apVar is pinned here.
 # ---------------------------------------------------------------------------
 
 .apvar_not_pd_msg <- "Non-positive definite approximate variance-covariance"
@@ -23,9 +24,14 @@
   nlme::lme(distance ~ age, data = nlme::Orthodont, random = ~ age | Subject)
 }
 
-.fit_lme_corr_not_pd <- function() {
+.fit_lme_corr_not_pd <- function(env = parent.frame()) {
   fit <- .fit_lme_corr_healthy()
   fit$apVar <- .apvar_not_pd_msg
+  testthat::local_mocked_bindings(
+    .lme_refit_apvar = function(...) .apvar_not_pd_msg,
+    .package = "spicy",
+    .env = env
+  )
   fit
 }
 
@@ -170,25 +176,33 @@ test_that("the note follows the language", {
   )
 })
 
-test_that("the model of the report, where the platform gives no matrix", {
+test_that("the model of the report has its SE and CI, matrix or not", {
   skip_if_not_installed("nlme")
-  d <- subset(nlme::Orthodont, Sex == "Male")
+  skip_if_not_installed("lme4")
+  # nlme gives no matrix on some platforms. Computed again, it is one.
+  d <- as.data.frame(subset(nlme::Orthodont, Sex == "Male"))
+  d$Subject <- factor(as.character(d$Subject))
   fit <- nlme::lme(
     distance ~ I(age - 11),
     data = d,
     random = ~ I(age - 11) | Subject
   )
-  skip_if(is.matrix(fit$apVar), "apVar is positive definite on this platform")
-  vc <- as_regression_frame(
-    fit,
-    model_id = "M1"
-  )$info$random_effects$variance_components
-  rho <- vc[vc$is_correlation %in% TRUE, ]
-  expect_identical(nrow(rho), 1L)
-  expect_equal(rho$corr, .lme_fit_cor(fit), tolerance = 1e-10)
-  expect_match(
+  rows <- function(fit) {
+    td <- as.data.frame(broom::tidy(table_regression(fit)))
+    as.matrix(td[
+      td$estimate_type == "vc",
+      c("std.error", "conf.low", "conf.high")
+    ])
+  }
+  lmer <- rows(lme4::lmer(
+    distance ~ I(age - 11) + (I(age - 11) | Subject),
+    data = d
+  ))
+  # Measured: 5e-4, on the SE of the correlation.
+  expect_lt(max(abs(rows(fit) / lmer - 1)), 0.02)
+  expect_no_match(
     .printed(table_regression(fit)),
-    .note_en,
+    "not positive definite",
     fixed = TRUE
   )
 })

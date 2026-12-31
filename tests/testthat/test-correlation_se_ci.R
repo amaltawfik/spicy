@@ -398,14 +398,9 @@ test_that("lmer, glmmTMB and lme give a rho the same SE + CI", {
   # rho / sqrt(1 - rho^2).
   tmb <- glmmTMB::glmmTMB(f, data = d, REML = TRUE)
   expect_equal(rho(tmb), lmm, tolerance = 1e-3)
-  # A finer step than the default of nlme, whose Hessian is off here.
-  lme <- nlme::lme(
-    Reaction ~ Days,
-    random = ~ Days | Subject,
-    data = d,
-    control = nlme::lmeControl(.relStep = 1e-4)
-  )
-  expect_equal(rho(lme), lmm, tolerance = 1e-2)
+  # The matrix of nlme is off here, and the table computes it again.
+  lme <- nlme::lme(Reaction ~ Days, random = ~ Days | Subject, data = d)
+  expect_equal(rho(lme), lmm, tolerance = 1e-3)
 })
 
 # The rows of the random effects of a glmmTMB fit but the residual, without

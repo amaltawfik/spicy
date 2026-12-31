@@ -95,7 +95,8 @@ as_regression_frame.lme <- function(
     vcov_label = vcov_label,
     ci_level = ci_level,
     ci_method = ci_method,
-    model_id = model_id
+    model_id = model_id,
+    show_columns = show_columns
   )
   info$extras$ame_contrast_df <- ame_contrast
   info$extras <- c(info$extras, attr(coefs, "beta_extras"))
@@ -340,7 +341,8 @@ as_regression_frame.gls <- function(
   vcov_label,
   ci_level,
   ci_method,
-  model_id
+  model_id,
+  show_columns = character(0)
 ) {
   dv <- .fit_dv(fit)
   dv_label <- .extract_dv_label_nlme(fit, dv)
@@ -371,6 +373,13 @@ as_regression_frame.gls <- function(
     NULL # nocov  (lme fits always carry >= 1 grouping factor)
   }
 
+  # The random-effect rows are those of a table with the "b" column.
+  re_se <- .lme_exact_apvar(
+    fit,
+    shown = !.re_rows_hidden() &&
+      (length(show_columns) == 0L || "b" %in% show_columns)
+  )
+  fit$apVar <- re_se$apVar
   re <- .lme_random_effects(fit, ci_level = ci_level)
   fit_stats <- .nlme_fit_stats(fit)
 
@@ -406,6 +415,9 @@ as_regression_frame.gls <- function(
     # not positive definite: the block has no SE and no CI, and a footer
     # note says why (.lme_apvar_not_pd).
     re_apvar_not_pd = .lme_apvar_not_pd(fit),
+    # That matrix is imprecise and could not be computed again:
+    # table_regression() warns once per table (.lme_exact_apvar()).
+    re_se_imprecise = re_se$imprecise,
     # Data that .nlme_get_data() cannot find: table_regression() warns
     # once per table of what it leaves out.
     data_not_found = is.null(.nlme_get_data(fit)),
@@ -891,6 +903,131 @@ as_regression_frame.gls <- function(
     length(av) == 1L &&
     startsWith(av, "Non-positive definite") &&
     !.lme_is_singular(fit)
+}
+
+
+# The covariance matrix of the variance parameters (fit$apVar), precise enough
+# for the SE and the intervals nlme::intervals() reads off it.
+#
+# nlme::lme() differentiates its log-likelihood by finite differences, with a
+# step of `.relStep` (6e-6) times each parameter. The step of a parameter close
+# to zero on its scale (the log of a standard deviation near 1, the transform
+# of a correlation near 0) is so short that the rounding of the log-likelihood
+# takes over, the more so the larger the data. On 10,000 rows, the SE of a
+# correlation came out at 0.028 for 0.144 with lmer(), or the matrix was not
+# positive definite. A longer step has another error, proportional to it: the
+# cross derivatives of nlme::fdHess() are one-sided. With varPower(), a step of
+# 1e-4 gives a residual SE 3.9 % too small, 1e-3 one 26 % too small.
+#
+# The matrix of nlme is kept when its step is the default one and its rounding
+# predicted within .LME_APVAR_ROUNDING. Otherwise the model is fitted again
+# twice, at the steps .LME_APVAR_STEPS, and the information matrix is
+# extrapolated to a step of zero: within 0.08 % of numDeriv::hessian() of the
+# dense log-likelihood on eleven models.
+#
+# `shown`: FALSE for a table without the rows that read the matrix. Returns
+# the matrix, or the string of nlme, and whether the matrix is imprecise and
+# could not be computed again.
+.lme_exact_apvar <- function(fit, shown = TRUE) {
+  kept <- function(imprecise) {
+    list(apVar = fit$apVar, imprecise = imprecise)
+  }
+  not_pd <- "Non-positive definite"
+  # lmeControl(apVar = FALSE) is a choice, and a boundary fit has no SE.
+  off <- is.character(fit$apVar) && !startsWith(fit$apVar, not_pd)
+  if (!shown || off || .lme_is_singular(fit)) {
+    return(kept(FALSE))
+  }
+  default <- nlme::lmeControl()
+  env <- environment(fit$terms)
+  given <- tryCatch(eval(fit$call$control, env), error = function(e) NULL)
+  control <- default
+  control[names(given)] <- given
+  steps <- c(".relStep", "minAbsParApVar")
+  if (
+    is.matrix(fit$apVar) &&
+      identical(control[steps], default[steps]) &&
+      .lme_apvar_rounding(fit, default) <= .LME_APVAR_ROUNDING
+  ) {
+    return(kept(FALSE))
+  }
+  control$minAbsParApVar <- default$minAbsParApVar
+  # The matrix of the standard deviations and correlations, those of the rows,
+  # whatever the control holds: its variable can have changed since the fit.
+  control[c("apVar", "natural")] <- TRUE
+  again <- list()
+  for (step in .LME_APVAR_STEPS) {
+    control$.relStep <- step
+    v <- .lme_refit_apvar(fit, control, env)
+    if (is.null(v)) {
+      return(kept(is.matrix(fit$apVar)))
+    }
+    if (!is.matrix(v)) {
+      return(list(apVar = v, imprecise = FALSE))
+    }
+    again <- c(again, list(v))
+  }
+  # On the scale of the SE of the first matrix: the parameters of a variance
+  # function can have SE of very different sizes.
+  se <- sqrt(diag(again[[1L]]))
+  info <- lapply(again, function(v) solve(v / tcrossprod(se)))
+  slope <- (info[[2L]] - info[[1L]]) / diff(.LME_APVAR_STEPS)
+  info <- info[[1L]] - slope * .LME_APVAR_STEPS[[1L]]
+  if (any(eigen(info, symmetric = TRUE, only.values = TRUE)$values <= 0)) {
+    return(list(apVar = not_pd, imprecise = FALSE))
+  }
+  # The attributes intervals() reads: `Pars` and `natural`.
+  out <- again[[1L]]
+  out[] <- solve(info) * tcrossprod(se)
+  list(apVar = out, imprecise = FALSE)
+}
+
+# The largest rounding .lme_exact_apvar() leaves in a matrix of nlme, as a part
+# of an SE. On 160 simulated fits, the SE kept under 0.2 % are within 0.6 % of
+# those of the matrix computed again, and those kept under 1 % within 4 %.
+.LME_APVAR_ROUNDING <- 0.002
+
+# The values of `.relStep` of the two fits .lme_exact_apvar() extrapolates from.
+.LME_APVAR_STEPS <- c(3e-4, 1e-3)
+
+# The error the rounding of the log-likelihood puts in the SE of the variance
+# parameters, as a part of each SE: half that of the second derivative
+# (1 / SE^2), itself the rounding of the log-likelihood over the squared step.
+# The largest one.
+.lme_apvar_rounding <- function(fit, control) {
+  pars <- attr(fit$apVar, "Pars")
+  step <- pmax(abs(pars), control$minAbsParApVar) * control$.relStep
+  rounding <- .Machine$double.eps * abs(as.numeric(fit$logLik))
+  max(diag(fit$apVar) * rounding / step^2) / 2
+}
+
+# The `apVar` of the model fitted again under `control`. NULL when its data are
+# not found, when the fit fails, or when it is not the same model: the data can
+# have changed where .nlme_get_data() does not look. A log-likelihood within
+# 1e-4 leaves the parameters within 0.015 of an SE. The fit is deterministic:
+# both differences were 0 on 160 fits.
+.lme_refit_apvar <- function(fit, control, env) {
+  data <- .nlme_get_data(fit)
+  if (is.null(data)) {
+    return(NULL)
+  }
+  call <- fit$call
+  call[[1L]] <- quote(nlme::lme)
+  call$data <- data
+  # .nlme_get_data() has already applied `subset`.
+  call$subset <- NULL
+  call$control <- control
+  again <- tryCatch(
+    suppressWarnings(suppressMessages(eval(call, env))),
+    error = function(e) NULL
+  )
+  pars <- function(f) {
+    unname(c(nlme::fixef(f), stats::coef(f$modelStruct), f$sigma))
+  }
+  same <- !is.null(again) &&
+    isTRUE(abs(again$logLik - fit$logLik) <= 1e-4) &&
+    isTRUE(all.equal(pars(again), pars(fit), tolerance = 1e-4))
+  if (same) again$apVar
 }
 
 
