@@ -634,8 +634,10 @@
 #' @exportS3Method marginaleffects::get_predict
 #' @noRd
 get_predict.spicy_ordinal <- function(model, type, ...) {
-  class(model) <- setdiff(class(model), "spicy_ordinal")
-  # marginaleffects takes `type` from the first class, unknown to it.
+  # marginaleffects takes `type` from the first class, unknown to it: this one,
+  # or one put before it (.ame_coef_class()).
+  own <- class(model)
+  class(model) <- own[-seq_len(match("spicy_ordinal", own))]
   p <- marginaleffects::get_predict(model, type = .ame_scale(model), ...)
   lev <- .outcome_levels(model)
   p$group <- factor(rep(lev, each = nrow(p) / length(lev)), levels = lev)
