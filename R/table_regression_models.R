@@ -1467,10 +1467,11 @@
     "icc (with a random effect in the conditional part, Gaussian, binomial",
     "or Poisson family, no zero-inflation or dispersion formula),",
     "r2_marginal (with a random effect in the conditional part, no ordinal",
-    "or beta family, zero-inflation or dispersion formula),",
+    "or beta family, no variable in the dispersion formula, zero-inflation",
+    "with a log link only),",
     "r2_conditional (with a random effect in the conditional part, no",
-    "ordinal, beta or truncated family, zero-inflation or dispersion",
-    "formula), aic, bic"
+    "ordinal or beta family, no dispersion formula, zero-inflation with a",
+    "log link only), aic, bic"
   ),
   lme = "nobs, n_groups, icc, r2_marginal, r2_conditional, aic, bic",
   gls = "nobs, aic",
@@ -1598,10 +1599,11 @@
     "delta (NB1 family, no dispersion formula),",
     "phi (beta family, no dispersion formula),",
     "r2_marginal (with a random effect in the conditional part, no ordinal",
-    "or beta family, zero-inflation or dispersion formula),",
+    "or beta family, no variable in the dispersion formula, zero-inflation",
+    "with a log link only),",
     "r2_conditional (with a random effect in the conditional part, no",
-    "ordinal, beta or truncated family, zero-inflation or dispersion",
-    "formula),",
+    "ordinal or beta family, no dispersion formula, zero-inflation with a",
+    "log link only),",
     "n_groups (with a random effect),",
     "icc (with a random effect in the conditional part, Gaussian, binomial",
     "or Poisson family, no zero-inflation or dispersion formula),",
@@ -1840,12 +1842,12 @@
           identical(fam$link, "identity") &&
           .glmmTMB_constant_dispersion(fit)))
   },
-  "with a random effect in the conditional part, no ordinal or beta family, zero-inflation or dispersion formula" = function(
+  "with a random effect in the conditional part, no ordinal or beta family, no variable in the dispersion formula, zero-inflation with a log link only" = function(
     fit
   ) {
     !.glmmTMB_is_ordinal(fit) && is.finite(.nakagawa_r2(fit)$marginal)
   },
-  "with a random effect in the conditional part, no ordinal, beta or truncated family, zero-inflation or dispersion formula" = function(
+  "with a random effect in the conditional part, no ordinal or beta family, no dispersion formula, zero-inflation with a log link only" = function(
     fit
   ) {
     !.glmmTMB_is_ordinal(fit) && is.finite(.nakagawa_r2(fit)$conditional)
