@@ -5965,10 +5965,8 @@ extract_ame_glm <- function(
   )
   names(terms) <- vapply(terms, `[[`, "", "factor_term")
   outcome <- rows[["outcome_level"]] %||% rep(NA_character_, nrow(rows))
-  # A multinomial row starts with its outcome, "b: ".
-  pre <- paste0(outcome, ": ")
-  pre[is.na(outcome) | !startsWith(rows$term, pre)] <- ""
-  label <- substring(rows[[col[["level"]]]], nchar(pre) + 1L)
+  pre <- .outcome_prefix(rows$term, outcome)
+  label <- .row_levels(rows[[col[["level"]]]], rows$term, outcome)
   add <- lapply(unique(blocks), function(block) {
     of <- which(blocks %in% block)
     marked <- of[is_ref[of]]
@@ -6005,6 +6003,21 @@ extract_ame_glm <- function(
   do.call(rbind, c(list(rows), add))
 }
 
+
+# A multinomial row starts with its outcome, "b: ", in its term and its label.
+.outcome_prefix <- function(term, outcome) {
+  pre <- paste0(outcome, ": ")
+  pre[is.na(outcome) | !startsWith(term, pre)] <- ""
+  pre
+}
+
+# The levels of the rows, without their outcome.
+.row_levels <- function(label, term, outcome) {
+  if (is.null(outcome)) {
+    return(label)
+  }
+  substring(label, nchar(.outcome_prefix(term, outcome)) + 1L)
+}
 
 # The levels of the factor `term` among the rows of the fit, without those of
 # zero weight. None when the data are not found.

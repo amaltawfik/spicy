@@ -796,6 +796,8 @@ detect_factor_terms <- function(fit) {
   }
   cf_names <- .spicy_column_names(fit, .spicy_fixed_coef_names(fit), xlevels)
   codings <- .spicy_codings(fit, xlevels, cf_names)
+  whole <- inherits(fit, "fixest") &&
+    attr(.spicy_get_terms(fit), "intercept") == 0L
 
   out <- list()
   for (var in names(xlevels)) {
@@ -810,7 +812,15 @@ detect_factor_terms <- function(fit) {
     # says that the coefficients are contrasts without one.
     cd <- codings[[var]]
     poly <- intersect(cd$suffix, poly_suffix_names(length(lvls)))
-    if (!is.null(cd) && any(paste0(var, cd$suffix) %in% cf_names)) {
+    # Without a constant, a level that no row holds is not the reference of
+    # the others, which all have their coefficient (fixest).
+    held <- if (whole) .held_levels(fit, var)
+    unheld <- if (length(held) > 0L) setdiff(lvls, held)
+    if (
+      !is.null(cd) &&
+        !cd$reference %in% unheld &&
+        any(paste0(var, cd$suffix) %in% cf_names)
+    ) {
       out[[length(out) + 1L]] <- list(
         factor_term = var,
         reference_level = cd$reference,
@@ -840,6 +850,9 @@ detect_factor_terms <- function(fit) {
       if (!1L %in% without) {
         numbered <- identical(lvls, as.character(seq_along(lvls)))
         without <- if (length(without) == 1L && !numbered) without
+      }
+      if (length(without) == 1L && lvls[without] %in% unheld) {
+        without <- NULL
       }
       dropped <- length(without) > 0L
       out[[length(out) + 1L]] <- list(

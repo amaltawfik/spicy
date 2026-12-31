@@ -171,3 +171,266 @@ test_that("a reference some rows hold stays the one of the AME", {
     expect_equal(unheld_ame(fit), unheld_ame(bare), info = how)
   }
 })
+
+# ---- The mark of the reference ---------------------------------------------
+
+# The rows of `g` in the table of `fit`, the coefficients then the AME.
+unheld_rows <- function(fit, columns = "b") {
+  rows <- as.data.frame(
+    table_regression(fit, show_columns = columns, output = "long")
+  )
+  rows[grepl("^g[a-d]$", rows$term), ]
+}
+
+# `d` takes the mark: the coefficients of `b` and `c` are those of `kept`, the
+# model on the rows held with `d` as reference. `a` has no estimate, or no
+# row when `row` is FALSE.
+expect_reference_d <- function(fit, kept, row = TRUE, tolerance = 1e-6) {
+  rows <- unheld_rows(fit)
+  rows <- rows[rows$estimate_type == "B", ]
+  expect_gt(nrow(rows), 0L)
+  expect_identical(rows$term[rows$is_reference], "gd")
+  own <- unheld_rows(kept)
+  own <- own[own$estimate_type == "B", ]
+  expect_identical(own$term[own$is_reference], "gd")
+  at <- function(r) r$estimate[match(c("gb", "gc"), r$term)]
+  expect_false(anyNA(at(own)))
+  expect_equal(at(rows), at(own), tolerance = tolerance)
+  expect_identical("ga" %in% rows$term, row)
+  expect_true(all(is.na(rows$estimate[rows$term == "ga"])))
+}
+
+test_that("the reference of an lm is the level its fit dropped", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("survey")
+  skip_if_not_installed("broom")
+  d <- unheld_data()
+  kept <- stats::lm(api00 ~ g + ell, unheld_kept(d))
+  fit <- stats::lm(api00 ~ g + ell, d, weights = w)
+  expect_reference_d(fit, kept)
+  # The AME go with the coefficients.
+  ame <- unheld_rows(fit, c("b", "ame"))
+  ame <- ame[ame$estimate_type == "ame", ]
+  expect_identical(ame$term[ame$is_reference], "gd")
+  expect_equal(
+    ame$estimate[match(c("gb", "gc"), ame$term)],
+    unname(stats::coef(kept)[c("gb", "gc")])
+  )
+  # The printed table and its note.
+  tab <- table_regression(fit, show_columns = c("b", "ame"))
+  out <- capture.output(print(tab))
+  expect_length(grep("d (ref.)", out, fixed = TRUE), 1L)
+  expect_length(grep("a (ref.)", out, fixed = TRUE), 0L)
+  expect_match(attr(tab, "note"), "Rank-deficient model", fixed = TRUE)
+  # The other outputs.
+  data <- table_regression(fit, output = "data.frame")
+  expect_identical(
+    data$.row_role[match(c("a", "d"), data$level)],
+    c("level", "reference")
+  )
+  # broom drops the rows without an estimate.
+  tidied <- as.data.frame(broom::tidy(tab))
+  expect_setequal(tidied$factor_level[!is.na(tidied$factor_level)], c("b", "c"))
+  s <- as_structured(tab)
+  at <- match(c("a", "d"), s$body$.level)
+  expect_identical(s$body$.row_role[at], c("level", "reference"))
+  for (column in c("B", "AME")) {
+    expect_identical(
+      s$cell_status[[column]][at],
+      c("undefined", "reference")
+    )
+  }
+})
+
+test_that("the reference of a glm is the level its fit dropped", {
+  skip_on_cran()
+  skip_if_not_installed("survey")
+  d <- unheld_data()
+  expect_reference_d(
+    stats::glm(award ~ g + ell, stats::binomial(), d, weights = w),
+    stats::glm(award ~ g + ell, stats::binomial(), unheld_kept(d))
+  )
+})
+
+test_that("the reference of an lm_robust is the level its fit dropped", {
+  skip_on_cran()
+  skip_if_not_installed("survey")
+  skip_if_not_installed("estimatr")
+  d <- unheld_data()
+  expect_reference_d(
+    estimatr::lm_robust(api00 ~ g + ell, d, weights = w),
+    estimatr::lm_robust(api00 ~ g + ell, unheld_kept(d))
+  )
+})
+
+test_that("the reference of a feols is the level its fit dropped", {
+  skip_on_cran()
+  skip_if_not_installed("survey")
+  skip_if_not_installed("fixest")
+  skip_if_not_installed("marginaleffects")
+  d <- unheld_data()
+  feols <- function(...) suppressMessages(fixest::feols(...))
+  kept <- feols(api00 ~ g + ell, unheld_kept(d))
+  # fixest gives no row to a coefficient it drops.
+  expect_reference_d(
+    feols(api00 ~ g + ell, d, weights = ~w),
+    kept,
+    row = FALSE
+  )
+  expect_reference_d(
+    feols(api00 ~ g + ell, d[d$w > 0, ]),
+    kept,
+    row = FALSE
+  )
+  # No reference without a constant.
+  fits <- list(
+    feols(api00 ~ 0 + g + ell, d, weights = ~w),
+    feols(api00 ~ 0 + g + ell, d[d$w > 0, ])
+  )
+  for (fit in fits) {
+    rows <- unheld_rows(fit)
+    expect_setequal(rows$term, c("gb", "gc", "gd"))
+    expect_false(any(rows$is_reference))
+    hand <- stats::coef(fit)[c("gc", "gd")] - stats::coef(fit)[["gb"]]
+    expect_equal(unheld_ame(fit), hand, tolerance = 1e-6)
+  }
+})
+
+test_that("the reference of a svyglm is the level its fit dropped", {
+  skip_on_cran()
+  skip_if_not_installed("survey")
+  d <- unheld_data()
+  raked <- unheld_raked(d)
+  kept <- unheld_kept(d)
+  kept$wt <- stats::weights(raked)[d$w > 0]
+  expect_reference_d(
+    suppressWarnings(survey::svyglm(api00 ~ g + ell, subset(raked, g != "a"))),
+    stats::lm(api00 ~ g + ell, kept, weights = wt)
+  )
+})
+
+test_that("the reference of a coxph is the level its fit dropped", {
+  skip_on_cran()
+  skip_if_not_installed("survey")
+  skip_if_not_installed("survival")
+  d <- unheld_data()
+  # coxph() and survreg() keep the levels of the data without a row.
+  expect_reference_d(
+    survival::coxph(
+      survival::Surv(1000 - api00, award) ~ g + ell,
+      d[d$w > 0, ]
+    ),
+    survival::coxph(
+      survival::Surv(1000 - api00, award) ~ g + ell,
+      unheld_kept(d)
+    )
+  )
+})
+
+test_that("the reference of a survreg is the level its fit dropped", {
+  skip_on_cran()
+  skip_if_not_installed("survey")
+  skip_if_not_installed("survival")
+  d <- unheld_data()
+  expect_reference_d(
+    survival::survreg(
+      survival::Surv(1000 - api00, award) ~ g + ell,
+      d[d$w > 0, ]
+    ),
+    survival::survreg(
+      survival::Surv(1000 - api00, award) ~ g + ell,
+      unheld_kept(d)
+    ),
+    tolerance = 1e-4
+  )
+})
+
+test_that("the reference of a polr is the level its fit dropped", {
+  skip_on_cran()
+  skip_if_not_installed("survey")
+  skip_if_not_installed("MASS")
+  d <- unheld_data()
+  # The levels without observations have no row, and no note.
+  fit <- suppressWarnings(
+    MASS::polr(grade ~ g + ell, d[d$w > 0, ], Hess = TRUE)
+  )
+  expect_reference_d(
+    fit,
+    MASS::polr(grade ~ g + ell, unheld_kept(d), Hess = TRUE),
+    row = FALSE,
+    tolerance = 1e-3
+  )
+  note <- attr(table_regression(fit), "note")
+  expect_no_match(note, "Rank-deficient", fixed = TRUE)
+})
+
+test_that("the reference of a svyolr is the level its fit dropped", {
+  skip_on_cran()
+  skip_if_not_installed("survey")
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("MASS")
+  d <- unheld_data()
+  design <- survey::svydesign(ids = ~dnum, weights = ~pw, data = d, fpc = ~fpc)
+  fit <- suppressWarnings(
+    survey::svyolr(grade ~ g + ell, subset(design, g != "a"))
+  )
+  expect_reference_d(
+    fit,
+    MASS::polr(grade ~ g + ell, unheld_kept(d), Hess = TRUE),
+    row = FALSE,
+    tolerance = 1e-3
+  )
+  # The AME of each category have the same reference.
+  ame <- unheld_rows(fit, c("b", "ame"))
+  ame <- ame[ame$estimate_type == "ame", ]
+  expect_identical(ame$term[ame$is_reference], rep("gd", 3L))
+  expect_false(any(ame$term == "ga"))
+})
+
+test_that("a level that is not the one reference left takes no mark", {
+  skip_on_cran()
+  skip_if_not_installed("survey")
+  d <- unheld_data()
+  marked <- function(fit) {
+    rows <- unheld_rows(fit)
+    expect_gt(nrow(rows), 0L)
+    rows$term[rows$is_reference]
+  }
+  # Two levels held without a coefficient.
+  d$in_c <- as.numeric(d$g == "c")
+  fit <- stats::lm(api00 ~ in_c + g + ell, d, weights = w)
+  expect_identical(
+    names(which(is.na(stats::coef(fit)))),
+    c("gc", "gd")
+  )
+  expect_identical(marked(fit), "ga")
+  # The factor in an interaction.
+  expect_identical(
+    marked(stats::lm(api00 ~ g * ell, d, weights = w)),
+    "ga"
+  )
+  # No constant, and contrasts: no reference.
+  fit <- stats::lm(api00 ~ 0 + g + ell, d, weights = w)
+  expect_identical(marked(fit), character())
+  fit <- stats::lm(
+    api00 ~ g + ell,
+    d,
+    weights = w,
+    contrasts = unheld_codings$sum
+  )
+  rows <- as.data.frame(table_regression(fit, output = "long"))
+  expect_true("g3" %in% rows$term[is.na(rows$estimate)])
+  expect_false(any(rows$is_reference))
+  # The reference on one row of positive weight.
+  one <- d
+  one$w[which(one$g == "a")[1L]] <- 1
+  fit <- stats::lm(api00 ~ g + ell, one, weights = w)
+  expect_identical(marked(fit), "ga")
+  # A coefficient dropped for another reason, the reference held.
+  d <- unheld_data("none")
+  d$in_d <- as.numeric(d$g == "d")
+  fit <- stats::lm(api00 ~ in_d + g + ell, d)
+  expect_true(is.na(stats::coef(fit)[["gd"]]))
+  expect_identical(marked(fit), "ga")
+})

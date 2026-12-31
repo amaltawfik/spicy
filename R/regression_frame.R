@@ -456,7 +456,7 @@ as_regression_frame_validated <- function(
     lapply(nan, warning)
   }
   validate_regression_frame(frame)
-  frame <- .unestimated_coefs(frame)
+  frame <- .unestimated_coefs(.mark_held_reference(frame, fit))
   if (any(.AME_COLUMN_TOKENS %in% list(...)[["show_columns"]])) {
     .warn_ame_aliased(frame$coefs, fit)
   }
@@ -474,6 +474,57 @@ as_regression_frame_validated <- function(
     cluster_name = a[["cluster_name"]],
     ci_level = a[["ci_level"]] %||% 0.95
   )
+}
+
+# The reference of a factor when no row of the fit holds the one of its
+# coding, a level kept from the data or whose rows have a weight of 0. The
+# columns of the levels held then sum to the constant: the fit drops one, and
+# measures the others against its level, which takes the mark.
+.mark_held_reference <- function(frame, fit) {
+  tt <- .spicy_get_terms(fit)
+  if (!isTRUE(attr(tt, "intercept") == 1L)) {
+    return(frame)
+  }
+  in_term <- attr(tt, "factors") > 0
+  coded <- frame$coefs$estimate_type %in% "B" & frame$coefs$is_ref %in% TRUE
+  for (v in unique(frame$coefs$parent_var[coded])) {
+    cf <- frame$coefs
+    own <- cf$parent_var %in% v
+    level <- .row_levels(cf$label, cf$term, cf[["outcome_level"]])
+    of <- level[own & cf$is_ref][1L]
+    known <- level[own & cf$estimate_type %in% "B" & !is.na(cf$estimate)]
+    lost <- setdiff(.spicy_get_xlevels(fit)[[v]], c(of, known))
+    alone <- sum(in_term[rownames(in_term) %in% v, ]) == 1L
+    if (length(lost) == 0L || !alone) {
+      next
+    }
+    held <- .held_levels(fit, v)
+    lost <- intersect(lost, held)
+    if (length(lost) == 1L && !of %in% held) {
+      frame$coefs <- .move_reference(cf, fit, own, level, v, lost)
+    }
+  }
+  frame
+}
+
+# The mark of the reference on the level `lost`, in the rows `own` of the
+# factor `v`. The coded reference becomes a level without observations: a row
+# without an estimate, or no row in the classes that give those levels none.
+.move_reference <- function(cf, fit, own, level, v, lost) {
+  ref <- own & cf$is_ref
+  dropped <- own & level %in% lost
+  if (!any(dropped)) {
+    # No row for a dropped coefficient (fixest).
+    cf$term[ref] <- paste0(v, lost)
+    cf$label[ref] <- lost
+    cf$factor_level_pos[ref] <- match(lost, .spicy_get_xlevels(fit)[[v]])
+    return(cf)
+  }
+  cf$is_ref <- (cf$is_ref & !ref) | dropped
+  if (inherits(fit, c("polr", "svyolr"))) {
+    cf <- cf[!ref, , drop = FALSE]
+  }
+  cf
 }
 
 # A coefficient the fit could not estimate (an aliased column, a level
