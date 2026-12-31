@@ -67,6 +67,7 @@ Suggests:
     modelsummary,
     collapse,
     MASS,
+    Matrix,
     mgcv (>= 1.9),
     mice,
     mitml,
@@ -107,6 +108,7 @@ Suggests:
     spelling,
     testthat (>= 3.0.0),
     tinytable (>= 0.17.0),
+    TMB,
     VGAM (>= 1.1-15),
     withr
 VignetteBuilder: knitr

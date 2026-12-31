@@ -909,38 +909,29 @@ get_predict.spicy_glmmTMB_free <- function(model, ..., newparams = NULL) {
 }
 
 # The variance of the free coefficients of a glmmTMB fit and, after them, of
-# the coefficients of its smooths, at `own`. As TMB::sdreport() has it: with V
-# the variance of the estimated parameters, H the Hessian of the likelihood in
-# the random effects and A their derivative in these parameters, that of the
-# random effects is solve(H) + A V A', and A V is their covariance with them.
+# the coefficients of its smooths, at `own`: their block of the inverse of the
+# joint precision of all the parameters, random effects included. glmmTMB keeps
+# that of a REML fit. TMB::sdreport() computes that of a fit by maximum
+# likelihood, from the variance of the parameters in the fit.
 .glmmTMB_smooth_vcov <- function(fit, own) {
   env <- fit$obj$env
-  state <- .glmmTMB_state(env)
-  on.exit(list2env(state, env))
-  all <- env$last.par.best
-  random <- env$random
-  k <- match(own, random)
-  # A fit read from a file has a TMB object to build again.
-  env$f(all)
-  solve <- getExportedValue("Matrix", "solve")
-  one <- outer(seq_along(random), k, "==") + 0
-  U <- as.matrix(solve(env$spHess(all, random = TRUE), one))
-  n <- length(fit$fit$par)
-  tA <- vapply(
-    seq_along(k),
-    function(j) {
-      w <- replace(numeric(length(all)), random, U[, j])
-      -env$f(all, order = 1, type = "ADGrad", rangeweight = w)[-random]
-    },
-    numeric(n)
-  )
-  dim(tA) <- c(n, length(k))
-  at <- match(seq_len(n), .glmmTMB_ranks(fit))
-  V <- .fit_vcov(fit)[at, at, drop = FALSE]
-  VA <- V %*% tA
-  S <- rbind(cbind(V, VA), cbind(t(VA), U[k, ] + t(tA) %*% VA))
-  keep <- c(seq_along(.glmmTMB_free_coefs(fit)), n + seq_along(k))
-  S[keep, keep]
+  P <- fit$sdr$jointPrecision
+  # glmmTMB imports TMB and Matrix: they are installed.
+  if (is.null(P)) {
+    state <- .glmmTMB_state(env)
+    on.exit(list2env(state, env))
+    V <- fit$sdr$cov.fixed
+    P <- TMB::sdreport(
+      fit$obj,
+      hessian.fixed = if (!is.null(V)) .inverse_information(V),
+      getJointPrecision = TRUE,
+      skip.delta.method = TRUE
+    )$jointPrecision
+  }
+  par <- names(env$last.par.best)
+  at <- c(which(par %in% c("beta", "betazi", "betadisp")), own)
+  one <- outer(seq_along(par), at, "==") + 0
+  as.matrix(Matrix::solve(P, one))[at, , drop = FALSE]
 }
 
 # The variance of the fit itself for marginaleffects: TRUE, which has it read

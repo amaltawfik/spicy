@@ -548,6 +548,55 @@ test_that("the standard error of the AME counts the whole curve", {
   expect_identical(rows$std.error, NA_real_)
 })
 
+test_that("the variance of the coefficients of a smooth is that of the fit", {
+  skip_on_cran()
+  d <- .sm_data()
+  for (REML in c(FALSE, TRUE)) {
+    fit <- glmmTMB::glmmTMB(y ~ x + s(z), d, REML = REML)
+    own <- .glmmTMB_smooth_coefs(fit)
+    V <- .glmmTMB_smooth_vcov(fit, own)
+    # The fixed coefficients, that of the dispersion, those of the curve.
+    X <- cbind(
+      as.matrix(glmmTMB::getME(fit, "X")),
+      0,
+      as.matrix(glmmTMB::getME(fit, "Z"))
+    )
+    expect_identical(dim(V), rep(ncol(X), 2L))
+    p <- stats::predict(fit, newdata = d, se.fit = TRUE, cov.fit = TRUE)
+    expect_equal(
+      unname(X %*% V %*% t(X)),
+      unname(as.matrix(p$cov.fit)),
+      tolerance = 1e-6
+    )
+    # A fit read from a file has a TMB object to build again.
+    file <- withr::local_tempfile(fileext = ".rds")
+    saveRDS(fit, file)
+    expect_equal(.glmmTMB_smooth_vcov(readRDS(file), own), V, tolerance = 1e-6)
+  }
+})
+
+test_that("an AME whose variance cannot be computed is left empty and said", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  d <- .sm_data()
+  fit <- glmmTMB::glmmTMB(y ~ x + s(z), d)
+  local_mocked_bindings(
+    sdreport = function(...) stop("no joint precision"),
+    .package = "TMB"
+  )
+  # Never the standard error of the unpenalized part alone.
+  expect_warning(
+    rows <- as.data.frame(
+      table_regression(fit, show_columns = c("b", "ame"), output = "long")
+    ),
+    "Reason: no joint precision",
+    fixed = TRUE,
+    class = "spicy_fallback"
+  )
+  expect_true("b" %in% tolower(rows$estimate_type))
+  expect_false("ame" %in% tolower(rows$estimate_type))
+})
+
 test_that("a smooth has no cluster-robust variance", {
   skip_on_cran()
   d <- .sm_data()
