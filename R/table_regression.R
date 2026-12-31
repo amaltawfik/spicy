@@ -4099,7 +4099,8 @@ table_regression <- function(
       frames[[i]]$coefs <- .append_threshold_rows(
         frames[[i]]$coefs,
         thr_i,
-        ci_level
+        ci_level,
+        levels = frames[[i]]$info$extras$response_levels
       )
     }
 

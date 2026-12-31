@@ -1029,6 +1029,7 @@ as_regression_frame.clmm <- function(
     return(NULL)
   }
   cuts <- colnames(am)
+  cut_labels <- .prettify_threshold_label(cuts, fit$y.levels)
   sign <- .clm_sign(fit, "nominal")
   sm <- tryCatch(summary(fit)$coefficients, error = function(e) NULL)
   have_sm <- !is.null(sm) &&
@@ -1056,7 +1057,7 @@ as_regression_frame.clmm <- function(
       out[[length(out) + 1L]] <- data.frame(
         term = cname,
         parent_var = .REG_BLOCK_NPO,
-        label = paste0(t, " @ ", .prettify_threshold_label(cut)),
+        label = paste0(t, " @ ", cut_labels[match(cut, cuts)]),
         factor_level_pos = pos,
         is_ref = FALSE,
         estimate_type = "B",
@@ -1266,7 +1267,8 @@ as_regression_frame.clmm <- function(
 # is_threshold marker lets the footer suppress its compact one-line fallback.
 # CIs are Wald (`est +/- z * SE`): polr/clm do not profile threshold CIs, and
 # this matches the Wald CIs spicy uses for these classes' predictor rows.
-.append_threshold_rows <- function(coefs, thr, ci_level) {
+# `levels`: the categories of the outcome.
+.append_threshold_rows <- function(coefs, thr, ci_level, levels = NULL) {
   if (is.null(thr) || !is.data.frame(thr) || nrow(thr) == 0L) {
     return(coefs)
   }
@@ -1287,7 +1289,7 @@ as_regression_frame.clmm <- function(
   new <- data.frame(
     term = thr$term,
     parent_var = .REG_BLOCK_THRESH,
-    label = .prettify_threshold_label(thr$term),
+    label = .prettify_threshold_label(thr$term, levels),
     factor_level_pos = seq_len(nrow(thr)),
     is_ref = FALSE,
     estimate_type = "B",
@@ -1312,8 +1314,17 @@ as_regression_frame.clmm <- function(
 
 
 # "Poor|Fair" -> "Poor | Fair": spaces around the cumulative bar for display.
-.prettify_threshold_label <- function(term) {
-  gsub("|", " | ", term, fixed = TRUE)
+# Put together from the two categories, among the `levels` of the outcome: a
+# category can hold a bar ("20 | +").
+.prettify_threshold_label <- function(term, levels = NULL) {
+  below <- levels[-length(levels)]
+  above <- levels[-1L]
+  at <- match(term, paste(below, above, sep = "|"))
+  ifelse(
+    is.na(at),
+    gsub("|", " | ", term, fixed = TRUE),
+    paste(below[at], above[at], sep = " | ")
+  )
 }
 
 

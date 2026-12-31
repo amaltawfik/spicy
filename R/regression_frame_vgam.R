@@ -407,6 +407,7 @@ as_regression_frame.vglm <- function(
   if (identical(m$kind, "ordinal")) {
     cut <- est$col == "(Intercept)"
     lev <- .vglm_levels(fit)
+    info$extras$response_levels <- lev
     if (!identical(m$family, "cumulative")) {
       info$extras$threshold_gloss <- "note_vglm_intercepts_gloss"
     } else if (isTRUE(fit$s4@misc$reverse)) {
@@ -715,7 +716,7 @@ as_regression_frame.pvgam <- as_regression_frame.vglm
       e,
       term = paste0(cut, ".", e$col),
       parent_var = .REG_BLOCK_NPO,
-      label = paste0(e$col, " @ ", .prettify_threshold_label(cut)),
+      label = paste0(e$col, " @ ", .prettify_threshold_label(cut, lev)),
       pos = seq_len(nrow(e)),
       is_intercept = FALSE
     )

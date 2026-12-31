@@ -37,6 +37,27 @@ test_that("clm thresholds render as a labeled Thresholds block (default)", {
   expect_setequal(trimws(df$Variable)[grepl("\\|", df$Variable)], thr_terms)
 })
 
+test_that("a category that holds a bar keeps it in its cut-points", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("ordinal")
+  # 0.14.1 put spaces around every bar: "20  |  +".
+  d <- make_ord()
+  levels(d$yc) <- c("0 - 9", "10|19", "20 | +", "none")
+  cuts <- c("0 - 9 | 10|19", "10|19 | 20 | +", "20 | + | none")
+  shown <- function(fit) {
+    label <- trimws(table_regression(fit)$Variable)
+    label[grepl("|", label, fixed = TRUE)]
+  }
+  expect_identical(shown(MASS::polr(yc ~ x1, d, Hess = TRUE)), cuts)
+  expect_identical(shown(ordinal::clm(yc ~ x1, data = d)), cuts)
+  # The effects that vary with the cut-point carry its name too.
+  expect_identical(
+    shown(ordinal::clm(yc ~ smoke, nominal = ~x1, data = d)),
+    c(paste("x1 @", cuts), cuts)
+  )
+})
+
 # ---- numeric: cross-validate to summary() ---------------------------------
 
 test_that(".append_threshold_rows matches summary.polr", {
