@@ -1621,8 +1621,9 @@ output may still change.
 
 * The random-effects test was missing from the note of an lme4,
   glmmTMB, or `clmm()` model with a transformed term (`log(x)`,
-  `factor(x)`, `poly(x, 2)`) or an `offset()` term. With an `offset =`
-  argument, the test ignored the offset and was wrong.
+  `factor(x)`, `poly(x, 2)`) or an `offset()` term, and from that of an
+  `lmer()` model fitted by REML with an aliased predictor. With an
+  `offset =` argument, the test ignored the offset and was wrong.
 
 * The random-effects test in the note counts the parameters of the
   covariance structure: 2 degrees of freedom for `diag(x | g)`,
@@ -1636,6 +1637,15 @@ output may still change.
 * `re_ci = "profile"` gives its interval to the second term of
   `(x || g)`, whose cells were empty. In a table of several mixed
   models, the rows of a grouping factor stay together.
+
+* In an `lmer()`, `glmer()`, or `lme()` model, the correlation of two
+  random effects keeps its standard error and interval when a name
+  holds a comma: a slope written `poly(x, 2)` or `ns(x, 3)`, a level
+  such as `"Bern, city"`. They were empty.
+
+* A mixed model without a fixed coefficient, such as
+  `lmer(y ~ 0 + (1 | g))`, shows its random effects. The table stopped
+  with an error.
 
 * In a `glmmTMB()` model, the standard error and interval of a random
   effect are no longer left empty beside a term with a structured
@@ -2121,6 +2131,11 @@ output may still change.
 * The note of a `clm()` or `clmm()` model with structured thresholds
   (`threshold = "equidistant"`) says that a threshold row can be a
   distance between cut-points. It called them all cut-points.
+
+* A threshold row keeps the name of a category that holds a bar:
+  `0 - 9 | 10|19`. The bar of the name was spaced like the separator
+  (`0 - 9 | 10 | 19`) for `polr()`, `clm()`, `clmm()`, `svyolr()`, and
+  ordinal `glmmTMB()` models.
 
 * An `AER::ivreg()` model with an aliased coefficient shows it as
   dropped. The table stopped with an error.
