@@ -71,6 +71,12 @@
   expect_equal(r$conf.high, unname(ci[, 2L]), tolerance = 1e-8, info = info)
   st <- as_regression_frame(fit)$info$fit_stats
   expect_equal(st$r_squared, s$r.squared, tolerance = 1e-10, info = info)
+  expect_equal(
+    st$adj_r_squared,
+    s$adj.r.squared,
+    tolerance = 1e-10,
+    info = info
+  )
   expect_equal(st$sigma, s$sigma, tolerance = 1e-10, info = info)
 }
 
@@ -86,6 +92,11 @@ test_that("the table of ivreg::ivreg() equals its summary()", {
     two_parts = ivreg::ivreg(f, data = d),
     three_parts = ivreg::ivreg(mpg ~ cyl | wt | qsec + hp, data = d),
     weights = ivreg::ivreg(f, data = d, weights = w),
+    no_intercept = ivreg::ivreg(
+      mpg ~ 0 + wt + cyl | 0 + qsec + hp + cyl,
+      data = d,
+      weights = w
+    ),
     subset = ivreg::ivreg(f, data = d, subset = mpg > 14),
     offset = ivreg::ivreg(f, data = d, offset = off),
     na_exclude = ivreg::ivreg(f, data = dn, na.action = na.exclude),

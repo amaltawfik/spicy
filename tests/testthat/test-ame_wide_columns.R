@@ -104,6 +104,24 @@ test_that("a column the model does not read leaves the AME of other fits", {
   }
 })
 
+# The route of the Bayesian fits, whose data go to marginaleffects as they are.
+test_that("the call of marginaleffects leaves such a column out", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  skip_if_not_installed("survival")
+  d <- wide_data()
+  near <- d
+  near$surv <- wide_columns(d)$surv
+  alone <- .spicy_avg_ame(stats::lm(y ~ x + g, data = d), "slope")
+  fit <- stats::lm(y ~ x + g, data = near)
+  for (newdata in list(NULL, near)) {
+    got <- .spicy_avg_ame(fit, "slope", newdata = newdata)
+    expect_equal(got$contrast, alone$contrast)
+    expect_equal(got$estimate, alone$estimate, tolerance = 1e-6)
+    expect_equal(got$std.error, alone$std.error, tolerance = 1e-3)
+  }
+})
+
 # marginaleffects warns that data of more than 100 columns are slow.
 test_that("the data may have many columns", {
   skip_on_cran()

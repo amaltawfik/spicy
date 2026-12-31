@@ -465,6 +465,17 @@ nac_refused <- function(formula, reason, fit_with = stats::lm, ...) {
   expect_true(all(is.na(rows$estimate[rows$term != "x"])))
 }
 
+# `factor(k)[at]` gives a row the value of another, and more rows none.
+test_that("a term that puts the rows in another order makes no classes", {
+  skip_on_cran()
+  skip_if_not_installed("haven")
+  d <- nac_data()
+  at <- order(d$x)
+  fit <- stats::lm(y ~ factor(k)[at] + x, data = d)
+  expect_true(.reads_classes("factor(k)", "k", d, fit))
+  expect_false(.reads_classes("factor(k)[at]", "k", d, fit))
+})
+
 test_that("a comparison of a number stays a threshold", {
   skip_on_cran()
   skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")

@@ -672,6 +672,8 @@ test_that(".freeze_call() writes what a term reads off all the rows", {
   # Without a value, or without a variable of the data, nothing changes.
   expect_equal(freeze(quote(nowhere(x))), quote(nowhere(x)))
   expect_equal(freeze(quote(sum(1:3))), quote(sum(1:3)))
+  codes <- quote(as.numeric(factor(x)))
+  expect_equal(freeze(codes), codes)
   f <- function(x) x - mean(x)
   expect_equal(freeze(quote(f(x))), quote(f(x)))
   expect_equal(
