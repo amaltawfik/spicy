@@ -1053,7 +1053,11 @@ test_that("a glmmTMB formula with a vector of thresholds keeps its other AME", {
     )
   )
   for (i in seq_along(named)) {
+    tmb <- named[[i]]$obj$env
+    last <- tmb$last.par
     run <- adc_run(named[[i]])
+    # The fit is left as it was: predictions read these parameters.
+    expect_equal(tmb$last.par, last)
     expect_true("spicy_undefined_stat" %in% run$warnings)
     expect_false("spicy_fallback" %in% run$warnings)
     expect_gt(length(run$ame), 0L)

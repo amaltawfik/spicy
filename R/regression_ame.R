@@ -357,9 +357,11 @@
     args["variables"] <- list(vars)
   }
   # Before marginaleffects 1.0.0 (set_modeldata()), those alone it refuses.
-  old <- utils::packageVersion("marginaleffects") < "1.0.0"
+  before <- utils::packageVersion("marginaleffects") < "1.0.0"
   classed <- Filter(
-    function(v) .ame_is_classed(data[[v]]) && !(old && is.numeric(data[[v]])),
+    function(v) {
+      .ame_is_classed(data[[v]]) && !(before && is.numeric(data[[v]]))
+    },
     unique(vars %||% .ame_predictors(fit))
   )
   if (length(classed) > 0L) {
