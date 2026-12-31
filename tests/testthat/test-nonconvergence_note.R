@@ -716,6 +716,24 @@ test_that("merMod names the optimizer's code and the gradient", {
   )
 })
 
+test_that("a model without a fixed coefficient has no empty cell to explain", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  fit <- .nc_quiet(lme4::lmer(
+    I(Reaction - 300) ~ 0 + (1 | Subject),
+    lme4::sleepstudy,
+    control = lme4::lmerControl(
+      optimizer = "bobyqa",
+      optCtrl = list(maxfun = 4)
+    )
+  ))
+  seen <- .nc_conditions(table_regression(fit))
+  expect_length(seen, 1L)
+  expect_s3_class(seen[[1L]], "spicy_nonconvergence")
+  expect_false(inherits(seen[[1L]], "spicy_undefined_stat"))
+  expect_no_match(conditionMessage(seen[[1L]]), "left empty", fixed = TRUE)
+})
+
 # Shares with some at 0 and at 1.
 .nc_shares <- function() {
   set.seed(2)
@@ -800,6 +818,60 @@ test_that("a betareg stopped on an indefinite information has no standard error"
     "not positive definite",
     class = "spicy_unsupported_vcov"
   )
+})
+
+test_that("a betareg without a variance says so wherever its search stopped", {
+  skip_on_cran()
+  skip_if_not_installed("betareg", "3.2-0")
+  for (pkg in c("numDeriv", "statmod")) {
+    skip_if_not_installed(pkg)
+  }
+  d <- .nc_shares()
+  at <- function(formula, start) {
+    .nc_quiet(betareg::betareg(formula, d, quad = 5, start = start, maxit = 0))
+  }
+  # Under an indefinite information, g'Vg takes both signs: at its root, the
+  # distance to the maximum is 0 where there is no maximum.
+  saddle <- function(log_nu) at(y ~ x, c(-0.37, 0.64, 2, log_nu))
+  form <- function(log_nu) {
+    fit <- saddle(log_nu)
+    g <- .fit_score(fit)
+    drop(g %*% .betareg_inverse(fit) %*% g)
+  }
+  root <- saddle(stats::uniroot(form, c(-2, -1), tol = 1e-6)$root)
+  expect_lt(.distance_left(root), .MAXIMUM_REACHED)
+  expect_false(.is_definite(.betareg_inverse(root)))
+  # Two predictors that are the same but for the rounding: neither an inverse
+  # nor a distance. betareg() stops by itself unless it is given a start.
+  d$twin <- d$x + 1e-8 * cos(seq_along(d$x))
+  twins <- at(y ~ x + twin, c(-0.37, 0.64, 0, 0.75, -2.57))
+  expect_true(is.na(.distance_left(twins)))
+  # A beta regression, whose score is not asked.
+  d$inside <- (d$y + 0.1) / 1.2
+  beta <- betareg::betareg(inside ~ x, d)
+  beta$vcov[] <- NA_real_
+
+  for (fit in list(root, twins, beta)) {
+    expect_true(fit$converged)
+    seen <- .nc_conditions(tab <- table_regression(fit))
+    expect_length(seen, 1L)
+    expect_s3_class(seen[[1L]], "spicy_nonconvergence")
+    expect_s3_class(seen[[1L]], "spicy_undefined_stat")
+    expect_match(
+      conditionMessage(seen[[1L]]),
+      "SE, CI and p are left empty.",
+      fixed = TRUE
+    )
+    expect_match(
+      .nc_render(tab),
+      .nc_expected("note_nonconvergence_hessian"),
+      fixed = TRUE
+    )
+    x <- broom::tidy(tab)
+    expect_false(anyNA(x$estimate))
+    expect_true(all(is.na(x$std.error)) && all(is.na(x$p.value)))
+  }
+  expect_match(conditionMessage(seen[[1L]]), "simplify the model")
 })
 
 # These functions end their search at a step that gains little, wherever it is,

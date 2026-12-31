@@ -61,14 +61,12 @@
   problems <- tryCatch(.read_convergence_fields(fit), error = function(e) NULL)
   if (length(problems) == 0L) {
     left <- .off_maximum(fit)
-    problems <- if (!is.null(left)) {
-      c(
-        list(.conv_problem("gradient", left)),
-        if (inherits(fit, "betareg") && anyNA(fit[["vcov"]])) {
-          list(.conv_problem("hessian"))
-        }
-      )
-    }
+    problems <- if (!is.null(left)) list(.conv_problem("gradient", left))
+  }
+  # Wherever the search stopped, an information that is not positive definite
+  # leaves a betareg without a variance (.betareg_with_hessian()).
+  if (inherits(fit, "betareg") && anyNA(fit[["vcov"]])) {
+    problems <- c(problems, list(.conv_problem("hessian")))
   }
   unique(problems)
 }
@@ -337,6 +335,8 @@
         "large, the likelihood may have no maximum: fix `nu` in the call, or ",
         "model the precision."
       )
+    } else if (identical(kinds, "hessian")) {
+      "The data may not identify every parameter: simplify the model."
     } else {
       "Raise `maxit` in `control = betareg.control()`."
     },
@@ -471,11 +471,12 @@
     return(frame)
   }
   frame$info$extras$convergence_note <- .convergence_note(problems)
+  se <- frame$coefs$std_error
   .warn_nonconvergence(
     problems,
     frame$info$dv,
     remedy = .convergence_remedy(fit, problems),
-    empty = all(is.na(frame$coefs$std_error))
+    empty = length(se) > 0L && all(is.na(se))
   )
   frame
 }
