@@ -262,6 +262,22 @@ test_that("lrt: each term of a double bar is dropped alone", {
   expect_gt(.compute_null_model_lrt(fit)$chi2, max(own) + 1)
 })
 
+test_that("lrt: each term of a nested group has its test", {
+  skip_on_cran()
+  skip_if_not_installed("lmerTest")
+  skip_if_not_installed("glmmTMB")
+  f <- strength ~ 1 + (1 | batch / cask)
+  fit <- lmerTest::lmer(f, lme4::Pastes, REML = FALSE)
+  res <- .compute_re_term_tests(fit, "lrt")
+  want <- as.data.frame(lmerTest::ranova(fit))
+  expect_identical(res$group, c("cask:batch", "batch"))
+  expect_gt(res$statistic[[1L]], 5)
+  expect_equal(res$statistic, want$LRT[-1L], tolerance = 1e-5)
+  tmb <- .compute_re_term_tests(glmmTMB::glmmTMB(f, lme4::Pastes), "lrt")
+  own <- c("group", "statistic", "df")
+  expect_equal(tmb[own], res[own], tolerance = 1e-4)
+})
+
 # Random slopes of a numeric variable, of a factor of three levels (`f`) and
 # of one of two (`h`).
 .rt_slopes <- function() {
@@ -377,25 +393,46 @@ test_that("lrt: a term that adds nothing has a p-value of 1", {
   expect_identical(.rt_values(res, "(Intercept)"), c(0, 1, 1))
 })
 
-test_that("lrt: a refit that is not the model without one term is no test", {
+test_that("lrt: the slope beside a factor in a double bar has its test", {
   skip_on_cran()
   skip_if_not_installed("glmmTMB")
   d <- .rt_slopes()
-  # `(f || g)` is diag(f | g) in glmmTMB: its two bars are another model, with
-  # a covariance between the levels of `f`.
-  fit <- glmmTMB::glmmTMB(y ~ x + f + (f || g), d)
-  expect_warning(
-    expect_warning(
-      res <- .compute_re_term_tests(fit, "lrt"),
-      "the random term `(Intercept)` (g) is not tested",
-      fixed = TRUE,
-      class = "spicy_fallback"
-    ),
-    "the random term `f` (g) is not tested",
-    fixed = TRUE,
-    class = "spicy_fallback"
+  # In glmmTMB, the effects of `(x + f || g)` are independent, and the model
+  # without `x` is that of `(f || g)`. `f` has a standard deviation for each
+  # of its contrasts, and one for each of its levels without the intercept.
+  tmb <- function(f) glmmTMB::glmmTMB(f, d)
+  fit <- tmb(y ~ x + f + (x + f || g))
+  said <- capture_warnings(res <- .compute_re_term_tests(fit, "lrt"))
+  expect_identical(res$term, "x")
+  want <- .rt_by_hand(fit, tmb(y ~ x + f + (f || g)))
+  expect_gt(want[[1L]], 5)
+  expect_equal(.rt_values(res, "x"), want, tolerance = 1e-5)
+  expect_length(said, 2L)
+  expect_match(said[[1L]], "`(Intercept)` (g) is not tested", fixed = TRUE)
+  expect_match(said[[1L]], "a standard deviation for `fa` too", fixed = TRUE)
+  expect_match(said[[2L]], "`f` (g) is not tested", fixed = TRUE)
+  expect_match(
+    said[[2L]],
+    "2 standard deviations, and a row of the table tests one standard deviation.",
+    fixed = TRUE
   )
-  expect_null(res)
+})
+
+test_that("lrt: an effect that another term has too is not tested", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  # Without `(1 | Subject)`, the bar beside it keeps the intercepts.
+  d <- lme4::sleepstudy
+  fit <- .rt_lmer(Reaction ~ Days + (1 | Subject) + (Days | Subject), d)
+  said <- capture_warnings(res <- .compute_re_term_tests(fit, "lrt"))
+  expect_length(said, 1L)
+  expect_match(said, "`(Intercept)` (Subject) is not tested", fixed = TRUE)
+  expect_match(
+    said,
+    "Another random term of the model has the same effects.",
+    fixed = TRUE
+  )
+  expect_identical(res$term, "Days")
 })
 
 test_that("lrt: a fit without a log-likelihood has no test", {

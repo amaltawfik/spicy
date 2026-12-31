@@ -138,14 +138,58 @@ test_that("a diagonal structure has no correlation row", {
   }
 })
 
-test_that("the tests of each term are left out for another structure, with a warning", {
+test_that("the terms of a diagonal structure have a test each", {
   skip_on_cran()
   skip_if_not_installed("lme4")
   skip_if_not_installed("glmmTMB")
-  fit <- .res_tmb("diag(Days | Subject)")
+  tests <- function(fit) {
+    .compute_re_term_tests(fit, "lrt")[c("group", "term", "statistic", "df")]
+  }
+  want <- tests(.res_tmb("(1 | Subject) + (0 + Days | Subject)"))
+  expect_identical(want$term, c("(Intercept)", "Days"))
+  expect_gt(min(want$statistic), 5)
+  expect_equal(
+    tests(.res_tmb("diag(Days | Subject)")),
+    want,
+    tolerance = 1e-5
+  )
+  skip_if_not_installed("lme4", "2.0-0")
+  lmm <- function(f) lme4::lmer(f, lme4::sleepstudy)
+  expect_equal(
+    tests(lmm(Reaction ~ Days + diag(Days | Subject))),
+    tests(lmm(Reaction ~ Days + (Days || Subject))),
+    tolerance = 1e-5
+  )
+})
+
+test_that("a term with another structure has no test, with a warning", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("glmmTMB")
+  # The test of the term beside it keeps the structure.
+  set.seed(1)
+  d <- data.frame(id = factor(rep(1:40, each = 6)), t = factor(rep(1:6, 40)))
+  d$h <- factor(sample(rep(1:12, 20)))
+  d$y <- as.vector(replicate(40, stats::arima.sim(list(ar = 0.7), 6))) +
+    stats::rnorm(12)[d$h] +
+    stats::rnorm(240, sd = 0.7)
+  fit <- glmmTMB::glmmTMB(y ~ 1 + (1 | h) + ar1(0 + t | id), d)
+  expect_warning(
+    res <- .compute_re_term_tests(fit, "lrt"),
+    "covariance structure `ar1(0 + t | id)`",
+    fixed = TRUE,
+    class = "spicy_fallback"
+  )
+  expect_identical(res$group, "h")
+  red <- glmmTMB::glmmTMB(y ~ 1 + ar1(0 + t | id), d)
+  own <- 2 * as.numeric(stats::logLik(fit) - stats::logLik(red))
+  expect_gt(own, 5)
+  expect_equal(res$statistic, own, tolerance = 1e-5)
+  # Alone, it leaves no test.
+  fit <- .res_tmb("ar1(0 + day | Subject)")
   expect_warning(
     tab <- table_regression(fit, re_test = "lrt"),
-    "covariance structure `diag(Days | Subject)`",
+    "covariance structure `ar1(0 + day | Subject)`",
     fixed = TRUE,
     class = "spicy_fallback"
   )

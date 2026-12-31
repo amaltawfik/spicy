@@ -16,7 +16,8 @@
 #     correction ranova leaves out (its plain chi-square p is conservative).
 #     Slopes are tested by removal from their bar; a bar's intercept is tested
 #     only when it is the bar's ONLY term (dropping the whole bar), matching
-#     ranova. Supported: lmer / glmer / glmmTMB / lme.
+#     ranova. The effects of a diagonal bar are independent: each is tested.
+#     Supported: lmer / glmer / glmmTMB / lme.
 #
 #   * "rlrt" -- exact restricted likelihood-ratio test via RLRsim::exactRLRT()
 #     (Crainiceanu & Ruppert 2004; Scheipl, Greven & Kuchenhoff 2008), the
@@ -46,8 +47,7 @@
 }
 
 
-# The random terms of each part of a glmmTMB fit, and its smooths. Their bars
-# are counted in the formula: the fit has one term for the two of `(x || g)`.
+# The random terms of each part of a glmmTMB fit, and its smooths.
 .re_term_tests_lrt_glmmTMB <- function(fit, components = TRUE) {
   if (!is.finite(stats::logLik(fit))) {
     spicy_warn(
@@ -61,17 +61,17 @@
     return(NULL)
   }
   parts <- names(.GLMMTMB_RE_PARS)
-  n_bars <- vapply(
+  n_terms <- vapply(
     parts,
     function(part) {
-      length(.re_findbars(stats::formula(fit, component = part)))
+      length(.re_terms_by_group(stats::formula(fit, component = part)))
     },
     integer(1)
   )
   shown <- if (components) parts else "cond"
   tests <- lapply(shown, function(part) {
     out <- rbind(
-      if (n_bars[[part]] > 0) .re_term_tests_lrt(fit, part, sum(n_bars)),
+      .re_term_tests_lrt(fit, part, sum(n_terms)),
       .re_term_tests_smooth(fit, part)
     )
     if (part != "cond" && !is.null(out)) {
@@ -83,57 +83,87 @@
 }
 
 
+# The random terms of a formula, those of a nested group `a / b` apart, each as
+# it is written: `(x | g)`, `(x || g)`, `ar1(t + 0 | g)`.
+.re_terms_by_group <- function(f) {
+  terms <- lapply(.re_terms_of(f), function(term) {
+    bar <- term[[2L]]
+    bar[[1L]] <- as.name("|")
+    lapply(.re_findbars(call("(", bar)), function(one) {
+      term[[2L]][[3L]] <- one[[3L]]
+      term
+    })
+  })
+  unlist(terms, recursive = FALSE)
+}
+
+# Whether the effects of a random term are independent, as those of
+# `diag(x | g)` and, in glmmTMB, of `(x || g)`: lme4 writes the last as two
+# terms. FALSE for `(x | g)`, NA for a structure whose effects share a
+# parameter, `ar1(t + 0 | g)`.
+.re_term_independent <- function(term) {
+  structure <- deparse1(term[[1L]])
+  if (length(term) > 2L || !structure %in% c("(", "us", "diag")) {
+    return(NA)
+  }
+  structure == "diag" || identical(term[[2L]][[1L]], as.name("||"))
+}
+
+
 # The random terms of a lme4 fit, or those of a `part` of a glmmTMB fit.
-# `n_bars`: those of the whole model.
-.re_term_tests_lrt <- function(fit, part = NULL, n_bars = NULL) {
+# `n_terms`: those of the whole model.
+.re_term_tests_lrt <- function(fit, part = NULL, n_terms = NULL) {
   f <- if (is.null(part)) {
     stats::formula(fit)
   } else {
     stats::formula(fit, component = part)
   }
-  bars <- .re_findbars(f)
-  n_bars <- n_bars %||% length(bars)
-  structured <- Filter(
-    function(term) !deparse1(term[[1L]]) %in% c("(", "us"),
-    .re_terms_of(f)
-  )
-  if (length(structured) > 0L) {
-    spicy_warn(
-      c(
-        sprintf(
-          "Per-term LR tests are not computed with the covariance structure `%s`.",
-          deparse1(structured[[1L]])
-        ),
-        "i" = "The test columns of the random terms of this formula stay NA."
-      ),
-      class = "spicy_fallback"
-    )
-    return(NULL)
-  }
+  terms <- .re_terms_by_group(f)
+  n_terms <- n_terms %||% length(terms)
   effects <- .re_effects(fit, part)
 
   out <- list()
-  for (b in bars) {
-    grp <- deparse1(b[[3L]])
-    tt <- stats::terms(stats::reformulate(deparse1(b[[2L]])))
+  for (k in seq_along(terms)) {
+    independent <- .re_term_independent(terms[[k]])
+    if (is.na(independent)) {
+      spicy_warn(
+        c(
+          sprintf(
+            "Per-term LR tests are not computed with the covariance structure `%s`.",
+            deparse1(terms[[k]])
+          ),
+          "i" = "The test columns of this term stay NA."
+        ),
+        class = "spicy_fallback"
+      )
+      next
+    }
+    bar <- terms[[k]][[2L]]
+    grp <- deparse1(bar[[3L]])
+    tt <- stats::terms(stats::reformulate(deparse1(bar[[2L]])))
     slopes <- attr(tt, "term.labels")
     has_int <- attr(tt, "intercept") == 1L
-    n_terms_bar <- length(slopes) + as.integer(has_int)
+    n_effects <- length(slopes) + as.integer(has_int)
 
     # ranova reduction scheme: test each slope that no interaction of the bar
     # contains; test the intercept only when it is the bar's only term (the
-    # test then drops the whole bar).
-    tests <- c(
-      stats::drop.scope(tt),
-      if (has_int && length(slopes) == 0L) "(Intercept)"
-    )
+    # test then drops the whole bar). Without covariances, each has its test,
+    # as in the bars lme4 makes of `(x || g)`.
+    tests <- if (independent) {
+      c(if (has_int) "(Intercept)", slopes)
+    } else {
+      c(
+        stats::drop.scope(tt),
+        if (has_int && length(slopes) == 0L) "(Intercept)"
+      )
+    }
     for (s in tests) {
       # Dropping the model's ONLY bar leaves no random part -- lmer / glmer
       # cannot fit that reduced model. The test is then exactly the
       # whole-block LR vs the fixed-effects-only model, already computed (on
       # the ML scale) by the null-LRT machinery: reuse it. The same holds
       # for the only term of a bar without intercept, `(0 + x | g)`.
-      if (n_terms_bar == 1L && n_bars == 1L) {
+      if (n_effects == 1L && n_terms == 1L) {
         own <- .re_dropped_effect(effects, character(0), s, grp)
         nl <- if (!is.null(own)) .compute_null_model_lrt(fit)
         if (!is.null(nl)) {
@@ -148,16 +178,11 @@
         }
         next
       }
-      red <- .refit_without_re_term(
-        fit,
-        f,
-        bars,
-        b,
-        s,
-        slopes,
-        has_int,
-        part
+      left <- c(
+        if (has_int && s != "(Intercept)") "1" else "0",
+        setdiff(slopes, s)
       )
+      red <- .refit_without_re_term(fit, f, terms, k, left, part)
       if (is.null(red)) {
         .warn_reduced_refit(sprintf("random term `%s` (%s)", s, grp))
         next
@@ -204,13 +229,32 @@
 }
 
 # The effect that the random term `s` stands for, dropped from the `effects`
-# of the fit in the `reduced` ones. NULL, with a warning, when the refit does
-# not drop one standard deviation alone: a factor of three levels or a
-# polynomial has several, and glmmTMB fits `(f || g)` as `diag(f | g)`, which
-# is not made of its two bars.
+# of the fit in the `reduced` ones. NULL, with a warning, when the formula
+# without the term is not this model less a standard deviation: a factor of
+# three levels or a polynomial has several, and without the intercept of a
+# diagonal bar a factor has one more, for its first level.
 .re_dropped_effect <- function(effects, reduced, s, grp) {
   own <- effects[!names(effects) %in% names(reduced)]
-  if (length(own) == 1L && length(reduced) == length(effects) - 1L) {
+  new <- reduced[!names(reduced) %in% names(effects)]
+  why <- if (length(own) == 0L) {
+    "Another random term of the model has the same effects."
+  } else if (length(own) > 1L) {
+    sprintf(
+      paste0(
+        "It has %d standard deviations, and a row of the table tests one ",
+        "standard deviation."
+      ),
+      length(own)
+    )
+  } else if (length(new) > 0L) {
+    sprintf(
+      paste0(
+        "Without it, the formula has a standard deviation for %s too: the two ",
+        "models are not nested."
+      ),
+      paste0("`", new, "`", collapse = ", ")
+    )
+  } else {
     return(unname(own))
   }
   spicy_warn(
@@ -220,8 +264,8 @@
         s,
         grp
       ),
-      "x" = "The model without it does not drop one standard deviation alone.",
-      "i" = "The row's test columns stay NA."
+      "x" = why,
+      "i" = "Its test columns stay NA."
     ),
     class = "spicy_fallback"
   )
@@ -280,64 +324,37 @@
 }
 
 
-# Refit `fit` with random term `s` removed from bar `b` (slopes), or with the
-# whole bar removed (s == "(Intercept)", intercept-only bar). Returns NULL on
-# any failure. When removing the last remaining bar the model has no random
-# part left -- delegate to the null-model machinery used by the footer LRT.
-# `f` is the formula of the model, or that of a `part` of a glmmTMB fit.
-.refit_without_re_term <- function(
-  fit,
-  f,
-  bars,
-  b,
-  s,
-  slopes,
-  has_int,
-  part = NULL
-) {
-  bar_str <- function(bb) {
-    paste0("(", deparse1(bb[[2L]]), " | ", deparse1(bb[[3L]]), ")")
-  }
-  this_bar <- bar_str(b)
-  other_bars <- vapply(bars, bar_str, character(1))
-  other_bars <- other_bars[other_bars != this_bar]
-
-  new_bar <- if (
-    identical(s, "(Intercept)") || (!has_int && length(slopes) == 1L)
-  ) {
-    character(0) # drop the whole bar when `s` is its only term
+# Refit `fit` with the effects `left` alone in the `k`th of its random `terms`,
+# "0" for none: the whole term goes. The others stay as they are written, with
+# their structure. NULL on any failure. `f` is the formula of the model, or
+# that of a `part` of a glmmTMB fit.
+.refit_without_re_term <- function(fit, f, terms, k, left, part = NULL) {
+  if (identical(left, "0")) {
+    terms[[k]] <- NULL
   } else {
-    keep <- setdiff(slopes, s)
-    lhs <- paste(c(if (has_int) "1" else "0", keep), collapse = " + ")
-    paste0("(", lhs, " | ", deparse1(b[[3L]]), ")")
+    terms[[k]][[2L]][[2L]] <- stats::reformulate(left)[[2L]]
   }
-
-  fixed_rhs <- deparse1(.re_nobars(f)[[length(f)]])
-  rhs_parts <- c(fixed_rhs, other_bars, new_bar)
-  lhs <- if (length(f) == 3L) deparse1(f[[2L]])
-  new_f <- tryCatch(
-    stats::as.formula(
-      paste(c(lhs, "~", paste(rhs_parts, collapse = " + ")), collapse = " "),
-      env = environment(f)
-    ),
-    error = function(e) NULL
+  fixed <- .re_nobars(f)[[length(f)]]
+  f[[length(f)]] <- Reduce(
+    function(a, b) call("+", a, b),
+    c(list(fixed), terms)
   )
-  if (is.null(new_f)) {
-    return(NULL) # nocov
-  }
 
   # The call is evaluated where the model formula was made, as lme4's
   # update() does: glmmTMB's update() evaluates it from spicy's frame,
   # where data local to the user's function (lapply, purrr::map) is not
-  # visible.
+  # visible. The formula goes in as it is: update() puts `diag(x | g)` in
+  # parentheses, which lme4 does not read back.
   env <- environment(f) %||% parent.frame()
   tryCatch(
     suppressWarnings(suppressMessages({
       cl <- if (length(f) == 3L) {
-        stats::update(fit, formula = new_f, evaluate = FALSE)
+        own <- stats::getCall(fit)
+        own$formula <- f
+        own
       } else {
         # The zero-inflation or the dispersion of a glmmTMB fit.
-        .glmmTMB_call_with_part(fit, part, new_f, env)
+        .glmmTMB_call_with_part(fit, part, f, env)
       }
       red <- .merMod_in_data_units(eval(cl, env))
       # glmmTMB gives no log-likelihood to a fit it judges not converged.

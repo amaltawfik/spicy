@@ -102,9 +102,11 @@
 #'         `lmerTest::ranova()`, and the mixture makes the p-value
 #'         asymptotically exact instead of conservative. The intercept of a
 #'         bar is tested only when it is the only term of the bar, and a
-#'         slope only when no interaction of the bar contains it. A term with
-#'         several standard deviations, such as a factor of three levels, has
-#'         no test, with a `spicy_fallback` warning.
+#'         slope only when no interaction of the bar contains it. In a bar
+#'         without covariances, `(x || g)` or `diag(x | g)`, each term is
+#'         tested. A `spicy_fallback` warning names a term that has no test:
+#'         one with several standard deviations, such as a factor of three
+#'         levels, or with another covariance structure, such as `ar1()`.
 #'         Available for `lmer`, `glmer`, `glmmTMB`, and `lme` with a simple
 #'         `random = ~ terms | group` structure.
 #'       \item `"rlrt"`: exact restricted likelihood-ratio test with a
@@ -118,12 +120,10 @@
 #'     `"chibar2"` or `"rlrt"`). The test of the whole block in the note is
 #'     unchanged. Correlation and residual rows are never tested. Each
 #'     random term costs one refit; a refit that fails leaves its row
-#'     untested, with a `spicy_fallback` warning. So does a covariance
-#'     structure other than the unstructured one of `(x | g)`, such as
-#'     `diag()` or `ar1()`. For these,
-#'     `pbkrtest::PBmodcomp()` gives a parametric-bootstrap test of the
-#'     same pair of fits (Halekoh & Højsgaard 2014), to report beside the
-#'     table.}
+#'     untested, with a `spicy_fallback` warning. For a term without a
+#'     test, `pbkrtest::PBmodcomp()` gives a parametric-bootstrap test of
+#'     the `lmer()` or `glmer()` model against the model without the term
+#'     (Halekoh & Højsgaard 2014), to report beside the table.}
 #'   \item{`re_ci`}{`"wald"` (default) or `"profile"`: the uncertainty of
 #'     the random-effects rows of `lmer` and `glmer` fits.
 #'     \itemize{
