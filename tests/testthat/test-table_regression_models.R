@@ -390,7 +390,7 @@ test_that("the values of an argument are written from the registry", {
   )
   expect_identical(
     .render_family_arg("Beta regression", "exponentiate"),
-    "`TRUE` gives OR (mean link)."
+    "`TRUE` gives OR (mean link); exp(B) for an extended support."
   )
   # A page of one class recalls the common tokens without "every class".
   expect_identical(
