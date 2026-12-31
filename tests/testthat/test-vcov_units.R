@@ -733,6 +733,27 @@ test_that("glmmTMB: the standard errors beside a variance at 0, in every unit", 
   expect_lt(max(abs(tables[[2L]]$se / one$se - 1), na.rm = TRUE), 1e-3)
 })
 
+test_that("glmmTMB: the LR test of the random effects, in every unit", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  d <- vu_data()
+  tests <- lapply(c(1, 1e5), function(u) {
+    d <- vu_in(d, u)
+    model <- function(f) {
+      suppressWarnings(glmmTMB::glmmTMB(f, d, stats::poisson()))
+    }
+    # In units of 1e5, glmmTMB calls the Hessian of the model without random
+    # effects not positive definite, and gives it no log-likelihood.
+    expect_identical(is.na(logLik(model(events ~ income))[1L]), u == 1e5)
+    fit <- .fit_as_omit(model(events ~ income + (1 | id)))
+    expect_no_warning(lrt <- .compute_null_model_lrt(fit))
+    lrt
+  })
+  expect_gt(tests[[1L]]$chi2, 1)
+  expect_equal(tests[[2L]]$chi2, tests[[1L]]$chi2, tolerance = 1e-4)
+  expect_identical(tests[[2L]]$df, tests[[1L]]$df)
+})
+
 test_that("a glmmTMB fit whose Hessian says nothing better is left alone", {
   # What .fit_with_hessian() reads of a fit, for a quadratic criterion of
   # Hessian `H` on two coefficients of design `X`.

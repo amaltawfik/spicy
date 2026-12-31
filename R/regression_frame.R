@@ -1948,7 +1948,11 @@ validate_regression_frame <- function(frame) {
         null <- suppressMessages(suppressWarnings(
           do.call(glmmTMB::glmmTMB, args)
         ))
-        # glmmTMB gives no log-likelihood to such a fit.
+        # glmmTMB gives no log-likelihood to such a fit. For a predictor in
+        # large units, its own Hessian can be the one at fault.
+        if (!is.finite(stats::logLik(null))) {
+          null <- .fit_with_hessian(null)
+        }
         if (!is.finite(stats::logLik(null))) {
           stop("Its Hessian matrix is not positive definite.")
         }
