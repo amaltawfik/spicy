@@ -4268,12 +4268,16 @@ extract_ame_glm <- function(
 # value on these copies. Nor is their panel laid out. predict() does it when
 # any formula of the fit reads another period, that of the response or of the
 # instruments too, and stops on two rows of one period. A fit whose regressors
-# read one has no AME (.freeze_terms()).
+# read one has no AME (.freeze_terms()). It compares the levels of i() with
+# those of the fit, the instruments' among them, and stops on an i() of these.
 .fixest_for_ame <- function(fit) {
   fit$fixef_vars <- NULL
   fit$panel.info <- NULL
   fit$panel.time.step <- "consecutive"
   fit$panel.duplicate.method <- "first"
+  if (.fixest_is_iv_second_stage(fit)) {
+    fit$model_matrix_info <- NULL
+  }
   fit
 }
 

@@ -2545,6 +2545,24 @@ test_that("a linear fixest fit has the AME of all its regressors", {
   }
 })
 
+test_that("a fixest fit has its AME with i() among its instruments", {
+  skip_on_cran()
+  skip_if_not_installed("fixest")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  # predict() of an IV fit looks i() up where the formula is written.
+  withr::local_package("fixest")
+  d <- transform(fd_local(), v = z + w)
+  fd_put(d)
+  # It took the levels of an i() of the instruments for those of one of the
+  # regressors, and stopped.
+  for (f in c(
+    y ~ z + i(g) | x ~ v * z + i(g),
+    y ~ i(g, ref = "b") | id | x ~ v + i(g, z)
+  )) {
+    fd_linear_ame(fixest::feols(f, d), deparse1(f))
+  }
+})
+
 test_that("the AME go without the fixed effects of a feols() fit", {
   skip_on_cran()
   skip_if_not_installed("fixest")
