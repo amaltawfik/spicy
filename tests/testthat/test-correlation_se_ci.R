@@ -447,9 +447,11 @@ test_that("a glmmTMB row has its SE + CI whatever the names in its term", {
   d$x2 <- d$x^2
   d$lx <- log(d$xp + 1)
   d[c("p1", "p2")] <- stats::poly(d$x, 2)
-  numbers <- function(bar) {
+  rows <- function(bar) {
     f <- stats::as.formula(sprintf("y ~ (%s)", bar))
-    rows <- .tmb_rows(glmmTMB::glmmTMB(f, data = d))
+    .tmb_rows(glmmTMB::glmmTMB(f, data = d))
+  }
+  numbers <- function(rows) {
     as.matrix(rows[c("std_error", "ci_lower", "ci_upper")])
   }
   cases <- list(
@@ -461,9 +463,16 @@ test_that("a glmmTMB row has its SE + CI whatever the names in its term", {
     c("poly(x, 2) | g", "p1 + p2 | g")
   )
   for (case in cases) {
-    own <- numbers(case[1L])
-    expect_false(anyNA(own), info = case[1L])
-    expect_equal(own, numbers(case[2L]), info = case[1L])
+    own <- rows(case[1L])
+    expect_false(anyNA(numbers(own)), info = case[1L])
+    expect_equal(numbers(own), numbers(rows(case[2L])), info = case[1L])
+    # Each effect has the name of its column in the design, "poly(x, 2)1".
+    lhs <- stats::as.formula(paste("~", sub(" [|].*$", "", case[1L])))
+    expect_identical(
+      own$term[!own$is_correlation],
+      colnames(stats::model.matrix(lhs, d)),
+      info = case[1L]
+    )
   }
 })
 

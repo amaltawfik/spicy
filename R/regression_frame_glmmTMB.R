@@ -1264,6 +1264,25 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
   list(vc = vc, factors = factors, smooth = smooth)
 }
 
+# The names of the effects of each random term of a part. glmmTMB names the
+# columns of a matrix, `poly(x, 2)`, "1" and "2": that of their term is put
+# ahead, as the coefficients and lme4 have it.
+.glmmTMB_effect_names <- function(fit, part) {
+  effects <- fit$modelInfo$reTrms[[part]]$cnms
+  frame <- stats::model.frame(fit)
+  matrices <- names(frame)[vapply(frame, is.matrix, logical(1))]
+  bars <- names(fit$modelInfo$reStruc[[paste0(part, "ReStruc")]])
+  for (k in setdiff(seq_along(bars), which(.glmmTMB_smooths(fit, part)))) {
+    f <- stats::as.formula(call("~", str2lang(bars[[k]])[[2L]]))
+    used <- rownames(attr(stats::terms(f), "factors"))
+    if (any(used %in% matrices)) {
+      own <- colnames(stats::model.matrix(f, frame))
+      if (length(own) == length(effects[[k]])) effects[[k]] <- own
+    }
+  }
+  effects
+}
+
 
 # The random effects of a glmmTMB fit: the rows of its conditional part, with
 # the residual, then those of the zero-inflation and of the dispersion, which
@@ -1409,7 +1428,7 @@ as_regression_frame.glmmTMB <- function(fit, ...) {
 # of a smooth, whose one standard deviation has no effect to name.
 .glmmTMB_re_blocks <- function(fit, keys, part = "cond") {
   rs <- fit$modelInfo$reStruc[[paste0(part, "ReStruc")]]
-  cnms <- fit$modelInfo$reTrms[[part]]$cnms
+  cnms <- .glmmTMB_effect_names(fit, part)
   par <- .GLMMTMB_RE_PARS[[part]]
   theta <- fit$obj$env$parList(fit$fit$par, fit$fit$parfull)[[par]]
   map <- fit$obj$env$map[[par]]
