@@ -162,7 +162,11 @@ test_that("a clm with scale or nominal refuses what a plain clm refuses", {
     expect_match(said("HC3"), "by its leverage", fixed = TRUE)
     kr <- said("kenward-roger")
     expect_match(kr, "linear mixed models of `lme4::lmer()`", fixed = TRUE)
-    expect_match(kr, "This class supports: classical, HC0, CR1.", fixed = TRUE)
+    expect_match(
+      kr,
+      "This class supports: classical, HC0, CR0, CR1.",
+      fixed = TRUE
+    )
     expect_no_match(kr, "sandwich", fixed = TRUE)
     expect_no_match(said("bootstrap"), "sandwich", fixed = TRUE)
   }
