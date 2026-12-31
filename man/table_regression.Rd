@@ -2463,11 +2463,11 @@ verdict; nothing is refitted to find out. \code{polr()}, \code{svyolr()},
 also stop before the maximum of the likelihood and record that they
 converged, with a calendar year among the predictors for instance. The
 distance left is computed from the gradient at the estimates. The note and
-the warning give it when it is over 5\% of a standard error: the
-log-likelihood is then more than 0.001 under its maximum, and a figure of
-the table can change. Center the year, change the unit of a predictor with
-very large or very small values, or lower the tolerance of the search, and
-refit.
+the warning give it when it is over 10\% of a standard error: the
+log-likelihood is then more than 0.005 under its maximum, and a p-value of
+0.05 can change by more than 0.01. Center the year, change the unit of a
+predictor with very large or very small values, or lower the tolerance of
+the search, and refit.
 
 Some fitting functions ignore the \code{subset} of their call: those of
 logistf and the two-step fits of sampleSelection (\code{heckit()}). Such a

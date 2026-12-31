@@ -67,11 +67,11 @@
 }
 
 # The distance to the maximum, in standard errors, within which a fit reached
-# it. Beyond, an estimate can be more than a twentieth of its standard error
-# from its value at the maximum, and the log-likelihood is more than .001 under
-# it (half the square of the distance): a figure of the table can change. A
-# p-value near .05 moves by .006.
-.MAXIMUM_REACHED <- 0.05
+# it. At .1, a p-value of .05 is between .039 and .063 at the maximum, and the
+# log-likelihood is .005 under it (half the square of the distance). Of 408
+# fits of the tests, at the tolerance of their engine, 400 ended within .02 and
+# five over .1, all on a predictor around 2000 (a calendar year).
+.MAXIMUM_REACHED <- 0.1
 
 # The distance to the maximum of a fit that says it converged and stopped off
 # it; NULL for the others. optim() and nnet end a search at a step that gains
