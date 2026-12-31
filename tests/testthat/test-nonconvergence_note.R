@@ -471,7 +471,8 @@ test_that("the signal is its own function, and still classed", {
   seen <- .nc_conditions(tab <- table_regression(nc))
   expect_length(seen, 1L)
   expect_s3_class(seen[[1L]], "spicy_nonconvergence")
-  expect_match(.nc_render(tab), note, fixed = TRUE)
+  shown <- .nc_render(tab)
+  expect_match(shown, note, fixed = TRUE)
 
   seen <- .nc_conditions(tab <- table_regression(ok))
   expect_length(seen, 0L)
@@ -480,17 +481,29 @@ test_that("the signal is its own function, and still classed", {
     .nc_render(tab),
     fixed = TRUE
   ))
+  invisible(shown)
 }
 
-# The note of a search that ended off the maximum, with the distance left.
-.nc_left <- function(fit) {
-  sprintf(
-    paste0(
-      "Model convergence problem: non-zero gradient at the stopping point, up ",
-      "to %.0f%% of a standard error from the maximum."
-    ),
-    100 * .distance_left(fit)
+# `nc` ended off the maximum that `ok` reached, and says that it converged: its
+# table gives the distance left, in percent of a standard error. Where a search
+# ends depends on the arithmetic of the platform: `nc` has a loose tolerance,
+# which leaves it at three times the threshold at least.
+.nc_off <- function(ok, nc) {
+  expect_lt(.distance_left(ok), .MAXIMUM_REACHED / 3)
+  expect_gt(.distance_left(nc), 3 * .MAXIMUM_REACHED)
+  expect_length(.read_convergence_fields(nc), 0L)
+  shown <- .nc_pair(
+    ok,
+    nc,
+    note = "problem: non-zero gradient at the stopping point, up to "
   )
+  # The log-likelihood left is about half the square of the distance, but for
+  # the variance of a design, which is not that of the likelihood.
+  if (!inherits(nc, "svyolr")) {
+    left <- sub("(?s).*, up to ([0-9]+)% of a st.*", "\\1", shown, perl = TRUE)
+    lost <- as.numeric(stats::logLik(ok) - stats::logLik(nc))
+    expect_lt(abs(log2((as.numeric(left) / 100)^2 / 2 / lost)), 2)
+  }
 }
 
 # Fit quietly: the capped fits warn at fit time, which is not under test.
@@ -705,23 +718,19 @@ test_that("merMod names the optimizer's code and the gradient", {
 test_that("an extended-support betareg reads the gradient it keeps", {
   skip_on_cran()
   skip_if_not_installed("betareg", "3.2-0")
-  # The optimizer moves every coefficient by the same step: a predictor
-  # around 1975 stops it off the maximum, and fit$converged is TRUE.
+  # fit$converged is TRUE wherever the search ends. The start for the
+  # precision falls back to 1, with a warning of betareg.
   set.seed(2)
   d <- data.frame(x = rnorm(90))
   mu <- plogis(0.5 * d$x)
   d$y <- pmin(pmax(1.4 * rbeta(90, 2 * mu, 2 * (1 - mu)) - 0.2, 0), 1)
-  d$year <- 1975 + 12 * d$x
-  # Their start for the precision falls back to 1, with a warning of betareg.
-  ok <- .nc_quiet(betareg::betareg(y ~ x, d, dist = "xbeta", nu = 0.1))
-  nc <- .nc_quiet(betareg::betareg(y ~ year, d, dist = "xbeta", nu = 0.1))
-  # The same model in another unit: the same maximum.
-  skip_if(
-    as.numeric(logLik(ok) - logLik(nc)) < 0.1,
-    "betareg finds the maximum"
-  )
+  fit <- function(...) {
+    .nc_quiet(betareg::betareg(y ~ x, d, dist = "xbeta", nu = 0.1, ...))
+  }
+  ok <- fit()
+  nc <- fit(reltol = 1e-2)
   expect_true(nc$converged)
-  .nc_pair(ok, nc, note = .nc_left(nc))
+  .nc_off(ok, nc)
   expect_warning(
     table_regression(nc),
     "Center or rescale a predictor of large values",
@@ -793,9 +802,7 @@ test_that("a search that ended off the maximum is said, whatever its code", {
   skip_if_not_installed("flexsurv")
   for (k in names(.nc_loose)) {
     nc <- .nc_quiet(.nc_loose[[k]](1e-2))
-    expect_length(.read_convergence_fields(nc), 0L)
-    expect_gt(.distance_left(nc), .MAXIMUM_REACHED)
-    .nc_pair(.nc_loose[[k]](1e-10), nc, note = .nc_left(nc))
+    .nc_off(.nc_loose[[k]](1e-10), nc)
     # More iterations would change nothing.
     expect_warning(
       table_regression(nc),
@@ -806,18 +813,9 @@ test_that("a search that ended off the maximum is said, whatever its code", {
   }
 })
 
-# A model on a predictor less a constant, `ok`, and on the predictor as it is,
-# `nc`: the same maximum, which the second search does not reach.
-.nc_far <- function(ok, nc) {
-  expect_lt(.distance_left(ok), .MAXIMUM_REACHED)
-  expect_length(.read_convergence_fields(nc), 0L)
-  lost <- as.numeric(stats::logLik(ok) - stats::logLik(nc))
-  skip_if(lost < 2e-3, "The search reaches the maximum.")
-  # The log-likelihood left is about half the square of the distance.
-  expect_lt(abs(log2(.distance_left(nc)^2 / 2 / lost)), 1)
-  .nc_pair(ok, nc, note = .nc_left(nc))
-}
-
+# A predictor `x` and, for `year`, the same around 2015, far from 0 for its
+# spread: at the same tolerance, the search on `year` ends off the maximum that
+# the one on `x` reaches.
 .nc_years <- function() {
   withr::with_seed(8L, {
     d <- data.frame(x = 3 * stats::rnorm(400))
@@ -833,16 +831,19 @@ test_that("polr on a calendar year stops off the maximum", {
   skip_on_cran()
   skip_if_not_installed("MASS")
   d <- .nc_years()
-  .nc_far(MASS::polr(ord ~ x, d), MASS::polr(ord ~ year, d))
+  .nc_off(
+    MASS::polr(ord ~ x, d, control = list(reltol = 1e-5)),
+    MASS::polr(ord ~ year, d, control = list(reltol = 1e-5))
+  )
 })
 
 test_that("multinom on a calendar year stops off the maximum", {
   skip_on_cran()
   skip_if_not_installed("nnet")
   d <- .nc_years()
-  .nc_far(
-    nnet::multinom(nom ~ x, d, maxit = 1000, trace = FALSE),
-    nnet::multinom(nom ~ year, d, maxit = 1000, trace = FALSE)
+  .nc_off(
+    nnet::multinom(nom ~ x, d, reltol = 1e-5, trace = FALSE),
+    nnet::multinom(nom ~ year, d, reltol = 1e-5, trace = FALSE)
   )
 })
 
@@ -854,15 +855,15 @@ test_that("mlogit on a price turned into a year stops off the maximum", {
   fit <- function(at) {
     Fishing[price] <- at + 0.06 * Fishing[price]
     fi <- mlogit::dfidx(Fishing, varying = 2:9, shape = "wide", choice = "mode")
-    mlogit::mlogit(mode ~ price + catch, fi)
+    mlogit::mlogit(mode ~ price + catch, fi, ftol = 1)
   }
-  .nc_far(fit(0), fit(2015))
+  .nc_off(fit(0), fit(2015))
 })
 
-test_that("over a twentieth of a standard error, the note gives the distance", {
+test_that("over a tenth of a standard error, the note gives the distance", {
   skip_on_cran()
   local_mocked_bindings(.distance_left = function(fit) fit)
-  expect_null(.off_maximum(0.049))
+  expect_null(.off_maximum(0.099))
   problems <- .convergence_problems(0.114)
   expect_identical(
     .convergence_problem_text(problems),

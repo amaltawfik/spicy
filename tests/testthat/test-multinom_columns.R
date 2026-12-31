@@ -139,7 +139,8 @@ test_that("outcome_labels validates length against non-ref categories", {
     "Employed",
     "Not employed"
   ))
-  fit2 <- nnet::multinom(working ~ age, data = d, trace = FALSE)
+  # The default `reltol` leaves this fit .06 standard errors off its maximum.
+  fit2 <- nnet::multinom(working ~ age, d, trace = FALSE, reltol = 1e-12)
   expect_error(
     table_regression(fit2, outcome_labels = c("a", "b")),
     "2 label(s) for 1 non-reference category (Not employed)",

@@ -747,13 +747,14 @@ test_that("order moves a multinomial term with its categories", {
   skip_on_cran()
   skip_if_not_installed("nnet")
   fit <- lm(mpg ~ wt + hp, data = mtcars)
-  # maxit: at nnet's default of 100 the fit stops on its iteration limit,
-  # which the table discloses with a warning.
+  # At nnet's defaults the fit stops on its iteration limit, which the table
+  # discloses with a warning, and just short of the maximum.
   mn <- nnet::multinom(
     factor(cyl) ~ wt + am,
     data = mtcars,
     trace = FALSE,
-    maxit = 1000
+    maxit = 1e4,
+    reltol = 1e-10
   )
   # In rows, beside another model: the categories of `am` move together,
   # under the intercepts of the two models.

@@ -716,7 +716,7 @@ test_that("a fit whose probabilities are a step ahead has its AME", {
     mode ~ poly(price, 2) + I(catch - mean(catch)) | cat,
     data = long,
     weights = wt,
-    ftol = 1
+    ftol = 0.1
   )
   expect_gt(ahead(fit), 1e-4)
   expect_no_warning(a <- .aml_rows(fit))
@@ -920,7 +920,7 @@ test_that("another model than the multinomial logit has no AME, and says why", {
   refused(het, closed)
   refused(
     mlogit::mlogit(
-      mode ~ price | inc,
+      mode ~ price + catch | 0,
       data = long,
       nests = list(shore = c("beach", "pier"), sea = c("boat", "charter"))
     ),
