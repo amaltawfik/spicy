@@ -2007,7 +2007,7 @@ test_that("the random-effects notes follow the language", {
     paste0(
       "Ajustement singulier\u00A0: la structure des effets al\u00E9atoires ",
       "est \u00E0 la fronti\u00E8re de l'espace des param\u00E8tres ou pr\u00E8s ",
-      "de celle-ci (une variance de 0 ou une corr\u00E9lation de \u00B11)\u00A0; ",
+      "de celle-ci (une variance de 0 ou une corr\u00E9lation \u00E0 sa limite)\u00A0; ",
       "l'erreur standard de Wald et l'IC des composantes de la variance ",
       "sont omis."
     )

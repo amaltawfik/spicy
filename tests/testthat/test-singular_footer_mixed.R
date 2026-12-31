@@ -46,7 +46,7 @@ test_that("singular glmer footer message names the boundary of the parameter spa
   # Both regimes are named, and the omission is stated as a fact.
   expect_match(
     combined,
-    "a variance of 0, or a correlation of \u00B11",
+    "a variance of 0, or a correlation at its limit",
     fixed = TRUE
   )
   expect_match(
@@ -368,7 +368,7 @@ test_that("the singular caveat stays self-contained for glmmTMB and lme", {
 test_that("the singular caveat names both boundary regimes, never 'exactly zero'", {
   msg <- .caveat_message(.fit_singular_lme())
   expect_match(msg, "at or near the boundary", fixed = TRUE)
-  expect_match(msg, "a correlation of \u00B11", fixed = TRUE)
+  expect_match(msg, "a correlation at its limit", fixed = TRUE)
   expect_false(grepl("exactly zero", msg, fixed = TRUE))
 })
 

@@ -4381,7 +4381,7 @@ table_regression <- function(
           paste0(
             "Singular fit (%s): the random-effect structure is estimated ",
             "at or near the boundary of the parameter space -- a variance ",
-            "of 0, or a correlation of \u00B11."
+            "of 0, or a correlation at its limit."
           ),
           paste(it$names, collapse = ", ")
         ),

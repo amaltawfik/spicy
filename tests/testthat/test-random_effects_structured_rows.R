@@ -416,6 +416,7 @@ test_that("a cs() block of lme4 has its rows at the bound of its correlation", {
   par <- unname(lme4::getME(fit, "par"))
   expect_equal(rows$estimate, par * c(rep(stats::sigma(fit), 4L), 1))
   expect_equal(rows$estimate[5L], -1 / 3, tolerance = 1e-3)
+  expect_match(.rs_note(tab), "or a correlation at its limit", fixed = TRUE)
 })
 
 test_that("the standard deviations of a glmer() block are not relative", {

@@ -1129,7 +1129,7 @@
     spicy_warn(
       c(
         sprintf("Singular fit in %d of %d imputed data sets.", singular, m),
-        "i" = "The random-effect structure is estimated at or near the boundary there: a variance of 0, or a correlation of \u00B11. Consider simplifying it."
+        "i" = "The random-effect structure is estimated at or near the boundary there: a variance of 0, or a correlation at its limit. Consider simplifying it."
       ),
       class = "spicy_caveat"
     )
