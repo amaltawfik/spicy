@@ -1944,7 +1944,16 @@ validate_regression_frame <- function(frame) {
   # A start that fails leaves the message "Timing stopped at:".
   refit <- function(args) {
     tryCatch(
-      suppressMessages(suppressWarnings(do.call(glmmTMB::glmmTMB, args))),
+      {
+        null <- suppressMessages(suppressWarnings(
+          do.call(glmmTMB::glmmTMB, args)
+        ))
+        # glmmTMB gives no log-likelihood to such a fit.
+        if (!is.finite(stats::logLik(null))) {
+          stop("Its Hessian matrix is not positive definite.")
+        }
+        null
+      },
       error = function(e) e
     )
   }
@@ -1967,14 +1976,7 @@ validate_regression_frame <- function(frame) {
   }
 
   ll_full <- as.numeric(stats::logLik(fit))
-  ll_null <- as.numeric(stats::logLik(fit_null))
-  if (!is.finite(ll_null)) {
-    # Not constructible from package entry points: a glmmTMB null refit
-    # that returns an object carries a finite logLik. Kept so a
-    # degenerate refit yields "no LRT line" rather than NaN output.
-    return(NULL) # nocov
-  }
-  chi2 <- 2 * (ll_full - ll_null)
+  chi2 <- 2 * (ll_full - as.numeric(stats::logLik(fit_null)))
 
   # The null of a two-part fit keeps the fixed effects of its zero part, so
   # it is that two-part model without random effects, named as the title

@@ -984,6 +984,36 @@ test_that("a null of the LR test whose fit fails is said", {
   expect_null(out)
 })
 
+test_that("a glmmTMB null without a log-likelihood is said", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  fit <- glmmTMB::glmmTMB(
+    count ~ mined + (1 | site),
+    glmmTMB::Salamanders,
+    poisson
+  )
+  real <- glmmTMB::glmmTMB
+  tried <- 0L
+  # logLik() gives none to a fit whose Hessian is not positive definite.
+  local_mocked_bindings(
+    glmmTMB = function(...) {
+      tried <<- tried + 1L
+      null <- real(...)
+      null$sdr$pdHess <- FALSE
+      null
+    },
+    .package = "glmmTMB"
+  )
+  expect_warning(
+    expect_null(.compute_null_model_lrt(fit)),
+    "Its Hessian matrix is not positive definite.",
+    fixed = TRUE,
+    class = "spicy_fallback"
+  )
+  # From the default start, then from the coefficients of the fit.
+  expect_identical(tried, 2L)
+})
+
 test_that("a failed null is said once per table, side by side or stacked", {
   skip_on_cran()
   skip_if_not_installed("lme4")
