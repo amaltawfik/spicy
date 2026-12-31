@@ -262,6 +262,178 @@ test_that("lrt: each term of a double bar is dropped alone", {
   expect_gt(.compute_null_model_lrt(fit)$chi2, max(own) + 1)
 })
 
+# Random slopes of a numeric variable, of a factor of three levels (`f`) and
+# of one of two (`h`).
+.rt_slopes <- function() {
+  set.seed(44)
+  d <- data.frame(g = factor(rep(1:60, each = 18)))
+  d$f <- factor(sample(c("a", "b", "c"), 1080, TRUE))
+  d$h <- factor(sample(c("no", "yes"), 1080, TRUE))
+  d$x <- rnorm(1080)
+  u <- lapply(c(0.7, 0.25, 0.6, 0.5, 0.4), function(s) rnorm(60, sd = s))
+  u <- do.call(cbind, u)[d$g, ]
+  own <- cbind(1, d$x, d$f == "b", d$f == "c", d$h == "yes")
+  d$y <- 1 + 0.3 * d$x + rowSums(u * own) + rnorm(1080)
+  d
+}
+# Four random effects of one group: the default optimizer of lmer() stops
+# before the maximum.
+.rt_lmer <- function(formula, d) {
+  lme4::lmer(
+    formula,
+    d,
+    control = lme4::lmerControl(
+      optimizer = "bobyqa",
+      calc.derivs = FALSE,
+      check.conv.singular = "ignore"
+    )
+  )
+}
+
+# The test of a refit by hand: the statistic, its df and its p.
+.rt_by_hand <- function(fit, red) {
+  full <- stats::logLik(fit)
+  red <- stats::logLik(red)
+  chi2 <- 2 * (as.numeric(full) - as.numeric(red))
+  q <- attr(full, "df") - attr(red, "df")
+  c(chi2, q, mean(stats::pchisq(chi2, c(q - 1, q), lower.tail = FALSE)))
+}
+.rt_values <- function(tests, term) {
+  unlist(
+    tests[tests$term == term, c("statistic", "df", "p_value")],
+    FALSE,
+    FALSE
+  )
+}
+
+test_that("lrt: the df of a slope counts each covariance of its bar", {
+  skip_on_cran()
+  skip_if_not_installed("lmerTest")
+  skip_if_not_installed("nlme")
+  d <- .rt_slopes()
+  # The slope of `x` has a covariance with the intercept and with each of the
+  # two contrasts of `f`. Those have two standard deviations and no test.
+  fit <- .rt_lmer(y ~ x + f + (x + f | g), d)
+  expect_warning(
+    res <- .compute_re_term_tests(fit, "lrt"),
+    "the random term `f` (g) is not tested",
+    fixed = TRUE,
+    class = "spicy_fallback"
+  )
+  expect_identical(res$term, "x")
+  hand <- .rt_by_hand(fit, .rt_lmer(y ~ x + f + (f | g), d))
+  expect_identical(hand[[2L]], 4)
+  expect_equal(.rt_values(res, "x"), hand, tolerance = 1e-5)
+  ranova <- as.data.frame(lmerTest::ranova(lmerTest::as_lmerModLmerTest(fit)))
+  ranova <- ranova["x in (x + f | g)", c("LRT", "Df")]
+  expect_equal(unlist(ranova, FALSE, FALSE), hand[1:2], tolerance = 1e-5)
+
+  lme <- function(random) {
+    nlme::lme(
+      y ~ x + f,
+      d,
+      random = random,
+      control = nlme::lmeControl(opt = "optim", maxIter = 200, msMaxIter = 200)
+    )
+  }
+  fit <- lme(~ x + f | g)
+  expect_warning(
+    res <- .compute_re_term_tests(fit, "lrt"),
+    "the random term `f` (g) is not tested",
+    fixed = TRUE,
+    class = "spicy_fallback"
+  )
+  # Another optimizer.
+  expect_equal(.rt_values(res, "x")[1:2], hand[1:2], tolerance = 1e-3)
+})
+
+test_that("lrt: the slope of a factor of two levels has its test", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("broom")
+  # Its one standard deviation is named after the level.
+  d <- .rt_slopes()
+  fit <- .rt_lmer(y ~ h + (h | g), d)
+  rows <- .rt_vc(fit, re_test = "lrt")
+  hand <- .rt_by_hand(fit, .rt_lmer(y ~ h + (1 | g), d))
+  own <- rows[rows$term == "re::g::hyes", c("statistic", "df", "p.value")]
+  expect_equal(unlist(own, FALSE, FALSE), hand, tolerance = 1e-5)
+})
+
+test_that("lrt: a refit that is not the model without one term is no test", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  d <- .rt_slopes()
+  # `(f || g)` is diag(f | g) in glmmTMB: its two bars are another model, with
+  # a covariance between the levels of `f`.
+  fit <- glmmTMB::glmmTMB(y ~ x + f + (f || g), d)
+  expect_warning(
+    expect_warning(
+      res <- .compute_re_term_tests(fit, "lrt"),
+      "the random term `(Intercept)` (g) is not tested",
+      fixed = TRUE,
+      class = "spicy_fallback"
+    ),
+    "the random term `f` (g) is not tested",
+    fixed = TRUE,
+    class = "spicy_fallback"
+  )
+  expect_null(res)
+})
+
+test_that("lrt: a fit without a log-likelihood has no test", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  d <- .rt_slopes()
+  fit <- glmmTMB::glmmTMB(y ~ x + (x | g), d)
+  # logLik() gives none to a fit whose Hessian is not positive definite.
+  fit$sdr$pdHess <- FALSE
+  expect_identical(as.numeric(logLik(fit)), NA_real_)
+  expect_warning(
+    expect_null(.compute_re_term_tests(fit, "lrt")),
+    "Per-term LR tests are not computed: the model has no log-likelihood.",
+    fixed = TRUE,
+    class = "spicy_fallback"
+  )
+})
+
+test_that("lrt: a model without the term that has no log-likelihood is said", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  d <- .rt_slopes()
+  fit <- glmmTMB::glmmTMB(y ~ x + (x | g), d)
+  real <- glmmTMB::glmmTMB
+  local_mocked_bindings(
+    glmmTMB = function(...) {
+      red <- real(...)
+      red$sdr$pdHess <- FALSE
+      red
+    },
+    .package = "glmmTMB"
+  )
+  expect_warning(
+    expect_null(.compute_re_term_tests(fit, "lrt")),
+    "the reduced refit for random term `x` (g) failed",
+    fixed = TRUE,
+    class = "spicy_fallback"
+  )
+})
+
+test_that("lrt: a slope that an interaction contains is not tested", {
+  skip_on_cran()
+  skip_if_not_installed("lmerTest")
+  # The scheme of ranova(). Without the slope of `x`, `x:h` would have one for
+  # each level of `h`: the same model.
+  d <- .rt_slopes()
+  fit <- .rt_lmer(y ~ x * h + (x * h | g), d)
+  expect_no_warning(res <- .compute_re_term_tests(fit, "lrt"))
+  ranova <- as.data.frame(lmerTest::ranova(lmerTest::as_lmerModLmerTest(fit)))
+  expect_identical(rownames(ranova)[-1L], "x:h in (x * h | g)")
+  expect_identical(res$term, "x:hyes")
+  expect_equal(res$statistic, ranova$LRT[[2L]], tolerance = 1e-5)
+  expect_equal(res$df, ranova$Df[[2L]])
+})
+
 test_that("lrt refits a model whose data exists only inside a function", {
   skip_if_not_installed("nlme")
   skip_if_not_installed("lme4")

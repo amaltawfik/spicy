@@ -101,7 +101,10 @@
 #'         & Lee 1994). The reduction scheme is that of
 #'         `lmerTest::ranova()`, and the mixture makes the p-value
 #'         asymptotically exact instead of conservative. The intercept of a
-#'         bar is tested only when it is the only term of the bar.
+#'         bar is tested only when it is the only term of the bar, and a
+#'         slope only when no interaction of the bar contains it. A term with
+#'         several standard deviations, such as a factor of three levels, has
+#'         no test, with a `spicy_fallback` warning.
 #'         Available for `lmer`, `glmer`, `glmmTMB`, and `lme` with a simple
 #'         `random = ~ terms | group` structure.
 #'       \item `"rlrt"`: exact restricted likelihood-ratio test with a

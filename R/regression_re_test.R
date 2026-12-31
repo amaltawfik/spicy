@@ -49,6 +49,17 @@
 # The random terms of each part of a glmmTMB fit, and its smooths. Their bars
 # are counted in the formula: the fit has one term for the two of `(x || g)`.
 .re_term_tests_lrt_glmmTMB <- function(fit, components = TRUE) {
+  if (!is.finite(stats::logLik(fit))) {
+    spicy_warn(
+      c(
+        "Per-term LR tests are not computed: the model has no log-likelihood.",
+        "x" = "The Hessian matrix of the fit is not positive definite.",
+        "i" = "The test columns of the random terms stay NA."
+      ),
+      class = "spicy_fallback"
+    )
+    return(NULL)
+  }
   parts <- names(.GLMMTMB_RE_PARS)
   n_bars <- vapply(
     parts,
@@ -99,7 +110,7 @@
     )
     return(NULL)
   }
-  ll_full <- as.numeric(stats::logLik(fit))
+  effects <- .re_effects(fit, part)
 
   out <- list()
   for (b in bars) {
@@ -109,9 +120,13 @@
     has_int <- attr(tt, "intercept") == 1L
     n_terms_bar <- length(slopes) + as.integer(has_int)
 
-    # ranova reduction scheme: test each slope; test the intercept only when
-    # it is the bar's only term (the test then drops the whole bar).
-    tests <- c(slopes, if (has_int && length(slopes) == 0L) "(Intercept)")
+    # ranova reduction scheme: test each slope that no interaction of the bar
+    # contains; test the intercept only when it is the bar's only term (the
+    # test then drops the whole bar).
+    tests <- c(
+      stats::drop.scope(tt),
+      if (has_int && length(slopes) == 0L) "(Intercept)"
+    )
     for (s in tests) {
       # Dropping the model's ONLY bar leaves no random part -- lmer / glmer
       # cannot fit that reduced model. The test is then exactly the
@@ -119,11 +134,12 @@
       # the ML scale) by the null-LRT machinery: reuse it. The same holds
       # for the only term of a bar without intercept, `(0 + x | g)`.
       if (n_terms_bar == 1L && n_bars == 1L) {
-        nl <- .compute_null_model_lrt(fit)
+        own <- .re_dropped_effect(effects, character(0), s, grp)
+        nl <- if (!is.null(own)) .compute_null_model_lrt(fit)
         if (!is.null(nl)) {
           out[[length(out) + 1L]] <- data.frame(
             group = grp,
-            term = s,
+            term = own,
             statistic = nl$chi2,
             df = as.numeric(nl$df),
             p_value = nl$p_chibar2,
@@ -146,25 +162,10 @@
         .warn_reduced_refit(sprintf("random term `%s` (%s)", s, grp))
         next
       }
-      chi2 <- max(0, 2 * (ll_full - as.numeric(stats::logLik(red))))
-      # Dropping one variance + its covariances with the (q - 1) other terms
-      # of the bar: chi-bar-squared mixture 0.5 chi2_{q-1} + 0.5 chi2_{q}.
-      q <- 1L + (n_terms_bar - 1L)
-      p <- 0.5 *
-        stats::pchisq(chi2, df = q, lower.tail = FALSE) +
-        if (q - 1L > 0L) {
-          0.5 * stats::pchisq(chi2, df = q - 1L, lower.tail = FALSE)
-        } else {
-          0.5 * as.numeric(chi2 <= 0) # chi2_0 point mass at 0
-        }
-      out[[length(out) + 1L]] <- data.frame(
-        group = grp,
-        term = s,
-        statistic = chi2,
-        df = as.numeric(q),
-        p_value = p,
-        stringsAsFactors = FALSE
-      )
+      own <- .re_dropped_effect(effects, .re_effects(red, part), s, grp)
+      if (!is.null(own)) {
+        out[[length(out) + 1L]] <- .re_term_lrt_row(grp, own, fit, red)
+      }
     }
   }
   do.call(rbind, out)
@@ -181,6 +182,75 @@
     class = "spicy_fallback"
   )
   invisible(NULL)
+}
+
+
+# The random effects of a fit, or those of a `part` of a glmmTMB fit: one
+# standard deviation each, under the name of its row, named by its group too.
+.re_effects <- function(fit, part = NULL) {
+  effects <- if (inherits(fit, "glmmTMB")) {
+    terms <- .glmmTMB_effect_names(fit, part)
+    terms[setdiff(seq_along(terms), which(.glmmTMB_smooths(fit, part)))]
+  } else if (inherits(fit, "clmm")) {
+    lapply(fit$ST, rownames)
+  } else if (inherits(fit, "lme")) {
+    list(names(nlme::ranef(fit)))
+  } else {
+    lme4::getME(fit, "cnms")
+  }
+  own <- as.character(unlist(effects))
+  group <- rep(names(effects), lengths(effects))
+  stats::setNames(own, paste(group, own, sep = "\r"))
+}
+
+# The effect that the random term `s` stands for, dropped from the `effects`
+# of the fit in the `reduced` ones. NULL, with a warning, when the refit does
+# not drop one standard deviation alone: a factor of three levels or a
+# polynomial has several, and glmmTMB fits `(f || g)` as `diag(f | g)`, which
+# is not made of its two bars.
+.re_dropped_effect <- function(effects, reduced, s, grp) {
+  own <- effects[!names(effects) %in% names(reduced)]
+  if (length(own) == 1L && length(reduced) == length(effects) - 1L) {
+    return(unname(own))
+  }
+  spicy_warn(
+    c(
+      sprintf(
+        "Per-term LR test: the random term `%s` (%s) is not tested.",
+        s,
+        grp
+      ),
+      "x" = "The model without it does not drop one standard deviation alone.",
+      "i" = "The row's test columns stay NA."
+    ),
+    class = "spicy_fallback"
+  )
+  NULL
+}
+
+# The test of a random effect against the model `red` without it. That model
+# drops q parameters, a variance and its q - 1 covariances with the other
+# effects of the bar: chi-bar-squared mixture 0.5 chi2_{q-1} + 0.5 chi2_{q}.
+.re_term_lrt_row <- function(group, term, fit, red) {
+  full <- stats::logLik(fit)
+  reduced <- stats::logLik(red)
+  chi2 <- max(0, 2 * (as.numeric(full) - as.numeric(reduced)))
+  q <- attr(full, "df") - attr(reduced, "df")
+  p <- 0.5 *
+    stats::pchisq(chi2, df = q, lower.tail = FALSE) +
+    if (q > 1) {
+      0.5 * stats::pchisq(chi2, df = q - 1, lower.tail = FALSE)
+    } else {
+      0.5 * as.numeric(chi2 <= 0) # chi2_0 point mass at 0
+    }
+  data.frame(
+    group = group,
+    term = term,
+    statistic = chi2,
+    df = as.numeric(q),
+    p_value = p,
+    stringsAsFactors = FALSE
+  )
 }
 
 
@@ -269,7 +339,9 @@
         # The zero-inflation or the dispersion of a glmmTMB fit.
         .glmmTMB_call_with_part(fit, part, new_f, env)
       }
-      .merMod_in_data_units(eval(cl, env))
+      red <- .merMod_in_data_units(eval(cl, env))
+      # glmmTMB gives no log-likelihood to a fit it judges not converged.
+      if (is.finite(stats::logLik(red))) red
     })),
     error = function(e) NULL
   )
@@ -316,7 +388,9 @@
     )
     NULL
   }
-  if (!inherits(rnd, "formula") || length(rnd) != 2L) {
+  if (
+    !inherits(rnd, "formula") || length(rnd) != 2L || length(fit$groups) > 1L
+  ) {
     return(unsupported())
   }
   rhs <- rnd[[2L]]
@@ -338,19 +412,23 @@
   slopes <- attr(tt, "term.labels")
   has_int <- attr(tt, "intercept") == 1L
   n_terms_bar <- length(slopes) + as.integer(has_int)
-  ll_full <- as.numeric(stats::logLik(fit))
+  effects <- .re_effects(fit)
 
   out <- list()
-  tests <- c(slopes, if (has_int && length(slopes) == 0L) "(Intercept)")
+  tests <- c(
+    stats::drop.scope(tt),
+    if (has_int && length(slopes) == 0L) "(Intercept)"
+  )
   for (s in tests) {
-    if (identical(s, "(Intercept)")) {
+    if (n_terms_bar == 1L) {
       # Dropping the only random term leaves no random part: reuse the
-      # whole-block null LRT (ML refit vs gls/lm).
-      nl <- .compute_null_model_lrt(fit)
+      # whole-block null LRT (against gls/lm).
+      own <- .re_dropped_effect(effects, character(0), s, grp)
+      nl <- if (!is.null(own)) .compute_null_model_lrt(fit)
       if (!is.null(nl)) {
         out[[length(out) + 1L]] <- data.frame(
           group = grp,
-          term = s,
+          term = own,
           statistic = nl$chi2,
           df = as.numeric(nl$df),
           p_value = nl$p_chibar2,
@@ -412,23 +490,10 @@
       )
       next
     }
-    chi2 <- max(0, 2 * (ll_full - as.numeric(stats::logLik(red))))
-    q <- 1L + (n_terms_bar - 1L)
-    p <- 0.5 *
-      stats::pchisq(chi2, df = q, lower.tail = FALSE) +
-      if (q - 1L > 0L) {
-        0.5 * stats::pchisq(chi2, df = q - 1L, lower.tail = FALSE)
-      } else {
-        0.5 * as.numeric(chi2 <= 0) # nocov
-      }
-    out[[length(out) + 1L]] <- data.frame(
-      group = grp,
-      term = s,
-      statistic = chi2,
-      df = as.numeric(q),
-      p_value = p,
-      stringsAsFactors = FALSE
-    )
+    own <- .re_dropped_effect(effects, .re_effects(red), s, grp)
+    if (!is.null(own)) {
+      out[[length(out) + 1L]] <- .re_term_lrt_row(grp, own, fit, red)
+    }
   }
   if (length(out) == 0L) {
     return(NULL)

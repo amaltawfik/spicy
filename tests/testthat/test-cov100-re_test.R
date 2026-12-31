@@ -65,6 +65,20 @@ test_that("lme lrt: a non-formula `random =` structure warns unsupported, rows s
     class = "spicy_fallback"
   )
   expect_null(res)
+  # Nested groups: a refit drops the term from the two levels.
+  skip_on_cran()
+  fit <- nlme::lme(
+    yield ~ nitro,
+    data = nlme::Oats,
+    random = ~ 1 | Block / Variety
+  )
+  expect_warning(
+    res <- .re_term_tests_lrt_lme(fit),
+    "support only a simple",
+    fixed = TRUE,
+    class = "spicy_fallback"
+  )
+  expect_null(res)
 })
 
 test_that("lme lrt: the `random = ~ terms` shorthand resolves the group and reuses the null LRT", {
