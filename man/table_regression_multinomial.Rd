@@ -187,6 +187,9 @@ such as an income in francs. They can also be several times too small
 when the predictors separate a category from the others, and are too
 small for a fit made with \code{censored = TRUE}.
 
+The standard errors of an \code{mblogit} fit do not depend on the units either.
+Beside an income in francs and its square, \code{summary()} can give none.
+
 For \code{multinom} and \code{mblogit}, \code{"HC0"} is the sandwich of the scores of
 the observations, without a small-sample factor, and \code{"CR0"} the same
 with the scores summed by cluster. \code{"CR1"} scales the CR0 sandwich by

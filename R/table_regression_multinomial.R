@@ -138,6 +138,9 @@
 #' when the predictors separate a category from the others, and are too
 #' small for a fit made with `censored = TRUE`.
 #'
+#' The standard errors of an `mblogit` fit do not depend on the units either.
+#' Beside an income in francs and its square, `summary()` can give none.
+#'
 #' For `multinom` and `mblogit`, `"HC0"` is the sandwich of the scores of
 #' the observations, without a small-sample factor, and `"CR0"` the same
 #' with the scores summed by cluster. `"CR1"` scales the CR0 sandwich by
