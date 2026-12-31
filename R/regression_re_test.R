@@ -234,14 +234,14 @@
 .re_term_lrt_row <- function(group, term, fit, red) {
   full <- stats::logLik(fit)
   reduced <- stats::logLik(red)
-  chi2 <- max(0, 2 * (as.numeric(full) - as.numeric(reduced)))
+  chi2 <- .lrt_statistic(2 * (as.numeric(full) - as.numeric(reduced)))
   q <- attr(full, "df") - attr(reduced, "df")
   p <- 0.5 *
     stats::pchisq(chi2, df = q, lower.tail = FALSE) +
     if (q > 1) {
       0.5 * stats::pchisq(chi2, df = q - 1, lower.tail = FALSE)
     } else {
-      0.5 * as.numeric(chi2 <= 0) # chi2_0 point mass at 0
+      0.5 * as.numeric(chi2 == 0) # chi2_0 point mass at 0
     }
   data.frame(
     group = group,

@@ -1318,17 +1318,23 @@ validate_regression_frame <- function(frame) {
   if (!is.finite(res$chi2) || !is.finite(res$df) || res$df <= 0L) {
     return(NULL)
   }
-  # A REML difference can be numerically infinitesimally negative when
-  # the random structure explains nothing (singular fits): clamp the
-  # statistic so the footer never prints "-0.00", and give the exact
-  # boundary p (the point mass at zero makes P(chibar2 >= 0) = 1).
-  res$chi2 <- max(0, res$chi2)
+  res$chi2 <- .lrt_statistic(res$chi2)
   res$p_chibar2 <- if (res$chi2 == 0) {
     1
   } else {
     0.5 * stats::pchisq(res$chi2, df = res$df, lower.tail = FALSE)
   }
   res
+}
+
+# The statistic of a test of standard deviations. When they explain nothing
+# (a singular fit), the two log-likelihoods are equal up to the precision of
+# the optimizers, and their difference falls on either side of zero. It is set
+# to zero there: the footer never prints "-0.00", and the p-value is that of
+# the point mass at zero, P(chibar2 >= 0) = 1, and not the 0.5 of the
+# smallest positive number.
+.lrt_statistic <- function(chi2) {
+  if (chi2 < 1e-5) 0 else chi2
 }
 
 

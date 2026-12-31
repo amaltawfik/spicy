@@ -463,19 +463,21 @@ test_that("a glmmTMB model without a residual variance has no LR test", {
 
 test_that("the LR statistic clamps at 0 and the boundary p is 1", {
   skip_if_not_installed("lme4")
-  # A singular fit's REML difference can be numerically infinitesimally
-  # negative; the footer must never print "-0.00", and at a zero
+  # A singular fit's REML difference is zero up to the precision of the two
+  # fits, on either side; the footer must never print "-0.00", and at a zero
   # statistic the point mass at the boundary makes P(chibar2 >= 0) = 1.
-  testthat::local_mocked_bindings(
-    .null_lrt_merMod = function(fit) {
-      list(chi2 = -1e-12, df = 1L, family_label = "linear regression")
-    },
-    .package = "spicy"
-  )
   fit <- .fit_lmer_lrt()
-  nl <- spicy:::.compute_null_model_lrt(fit)
-  expect_identical(nl$chi2, 0)
-  expect_identical(nl$p_chibar2, 1)
+  for (noise in c(-1e-12, 4.5e-13, 1e-7)) {
+    testthat::local_mocked_bindings(
+      .null_lrt_merMod = function(fit) {
+        list(chi2 = noise, df = 1L, family_label = "linear regression")
+      },
+      .package = "spicy"
+    )
+    nl <- spicy:::.compute_null_model_lrt(fit)
+    expect_identical(nl$chi2, 0)
+    expect_identical(nl$p_chibar2, 1)
+  }
 })
 
 

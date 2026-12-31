@@ -360,6 +360,23 @@ test_that("lrt: the slope of a factor of two levels has its test", {
   expect_equal(unlist(own, FALSE, FALSE), hand, tolerance = 1e-5)
 })
 
+test_that("lrt: a term that adds nothing has a p-value of 1", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  # `(f || g)` of lme4 is (1 | g) + (0 + f | g), whose second bar has the
+  # intercept of the first: the two log-likelihoods are equal but for their
+  # rounding.
+  d <- .rt_slopes()
+  fit <- .rt_lmer(y ~ x + f + (f || g), d)
+  expect_warning(
+    res <- .compute_re_term_tests(fit, "lrt"),
+    "the random term `f` (g) is not tested",
+    fixed = TRUE,
+    class = "spicy_fallback"
+  )
+  expect_identical(.rt_values(res, "(Intercept)"), c(0, 1, 1))
+})
+
 test_that("lrt: a refit that is not the model without one term is no test", {
   skip_on_cran()
   skip_if_not_installed("glmmTMB")
