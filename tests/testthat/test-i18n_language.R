@@ -2109,6 +2109,8 @@ test_that("the survival notes name the distribution in the language", {
   skip_if_not_installed("flexsurv")
   withr::local_options(spicy.language = "fr")
   lung <- stats::na.omit(survival::lung[, c("time", "status", "age", "sex")])
+  # In years, the search of the generalized gamma stops before the maximum.
+  lung$age <- lung$age - mean(lung$age)
   aft <- function(dist) {
     survival::survreg(
       survival::Surv(time, status) ~ age + sex,

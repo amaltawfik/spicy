@@ -697,14 +697,25 @@ test_that("Wald change, sandwich::vcovCL classes: b' V^-1 b of the cluster matri
   for (nm in names(pairs)) {
     p <- pairs[[nm]]
     got <- suppressWarnings(.wald_pair(p[[1]], p[[2]], "CR1", cluster = d$g))
-    V <- sandwich::vcovCL(p[[2]], cluster = d$g)
+    # The package takes the variance of these from a numerical Hessian.
+    numerical <- nm %in% c("polr", "zeroinfl", "hurdle")
+    V <- if (numerical) {
+      own_vcovCL(p[[2]], d$g)
+    } else {
+      sandwich::vcovCL(p[[2]], cluster = d$g)
+    }
     cf <- spicy:::nested_wald_coefs(p[[2]])
     if (is.null(rownames(V))) {
       rownames(V) <- colnames(V) <- c(names(cf), "Log(scale)")
     }
     w <- .by_hand_wald(cf[p[[3]]], V[p[[3]], p[[3]]])
     expect_equal(got$wald_chi2_change, w, tolerance = 1e-8, label = nm)
-    expect_equal(got$wald_chi2_change, p[[4]], tolerance = 1e-4, label = nm)
+    expect_equal(
+      got$wald_chi2_change,
+      p[[4]],
+      tolerance = if (numerical) 1e-3 else 1e-4,
+      label = nm
+    )
     expect_equal(got$wald_df1, length(p[[3]]), label = nm)
     expect_equal(
       got$p_change,

@@ -540,7 +540,14 @@ test_that("a part with an offset alone has its block, and no single value", {
   for (i in 1:3) {
     s <- summary(zero[[i]])$coefficients
     s <- if (i == 1L) s$zi else s$zero
-    expect_block(zero[[i]], block[i], s[[1L, 1L]], s[[1L, 2L]], header[i])
+    # summary() of a pscl fit inverts a numerical Hessian, the table does not.
+    se <- if (i == 1L) {
+      s[[1L, 2L]]
+    } else {
+      sqrt(diag(.fit_vcov(zero[[i]])))[["zero_(Intercept)"]]
+    }
+    expect_block(zero[[i]], block[i], s[[1L, 1L]], se, header[i])
+    expect_equal(se, s[[1L, 2L]], tolerance = 1e-3)
   }
 })
 

@@ -22,12 +22,14 @@ ame_pf_cumlogit <- function(cuts, lev) {
   }
 }
 
+# With the variance the table reads: that of survey rests on a numerical
+# Hessian.
 svyolr_oracle <- function(f, rhs, d) {
   ame_oracle(
     ame_prep_rhs(rhs, d),
     ame_pf_cumlogit(names(f$zeta), f$lev),
     c(f$coefficients, f$zeta),
-    stats::vcov(f),
+    .fit_vcov(f),
     d,
     c("x", "grp", "z"),
     d$sw

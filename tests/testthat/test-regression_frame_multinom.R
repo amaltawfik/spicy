@@ -21,6 +21,13 @@
   )
 }
 
+# The species overlap on this measure. On both sepal measures setosa is apart,
+# so that nnet drops a direction of the information from its standard errors.
+.fit_multinom_length <- function() {
+  skip_if_not_installed("nnet")
+  nnet::multinom(Species ~ Sepal.Length, data = iris, trace = FALSE)
+}
+
 .fit_multinom_factor <- function() {
   skip_if_not_installed("nnet")
   d <- iris
@@ -149,7 +156,7 @@ test_that("multinom: coefs estimates match stats::coef(fit) matrix entries", {
 })
 
 test_that("multinom: SE matches summary(fit)$standard.errors matrix entries", {
-  fit <- .fit_multinom_iris()
+  fit <- .fit_multinom_length()
   fr <- as_regression_frame(fit, model_id = "M1")
   sm <- summary(fit)$standard.errors
   for (out in rownames(sm)) {
@@ -163,11 +170,28 @@ test_that("multinom: SE matches summary(fit)$standard.errors matrix entries", {
       expect_equal(
         row$std_error,
         unname(sm[out, term]),
-        tolerance = 1e-10,
+        tolerance = 1e-8,
         info = paste(out, "::", term)
       )
     }
   }
+})
+
+test_that("the standard errors of a category apart are not cut short", {
+  skip_on_cran()
+  # nnet gives 9 for the slopes of the length, where the information has 71.
+  fit <- .fit_multinom_iris()
+  X <- stats::model.matrix(fit)
+  p <- stats::fitted(fit)[, -1L]
+  block <- function(i, j) crossprod(X, X * p[, i] * ((i == j) - p[, j]))
+  info <- rbind(
+    cbind(block(1, 1), block(1, 2)),
+    cbind(block(2, 1), block(2, 2))
+  )
+  fr <- as_regression_frame(fit, model_id = "M1")
+  by_hand <- sqrt(diag(solve(info)))
+  expect_length(by_hand, 6L)
+  expect_equal(fr$coefs$std_error, unname(by_hand), tolerance = 1e-5)
 })
 
 
@@ -227,7 +251,7 @@ test_that("multinom: title_prefix = 'Multinomial logistic regression'", {
 
 test_that("multinom coefs match parameters::model_parameters() (oracle)", {
   skip_if_not_installed("parameters")
-  fit <- .fit_multinom_iris()
+  fit <- .fit_multinom_length()
   fr <- as_regression_frame(fit, model_id = "M1")
 
   oracle <- parameters::model_parameters(fit, ci = 0.95, exponentiate = FALSE)
@@ -263,12 +287,7 @@ test_that("multinom coefs match parameters::model_parameters() (oracle)", {
       tolerance = 1e-6,
       info = paste(spicy_row$outcome_level, "::", spicy_row$term)
     )
-    expect_equal(
-      spicy_row$p_value,
-      oracle_row$p,
-      tolerance = 1e-6,
-      info = paste(spicy_row$outcome_level, "::", spicy_row$term)
-    )
+    expect_lt(abs(spicy_row$p_value - oracle_row$p), 1e-8)
     n_checked <- n_checked + 1L
   }
   expect_oracle_covered(n_checked, nrow(non_ref))

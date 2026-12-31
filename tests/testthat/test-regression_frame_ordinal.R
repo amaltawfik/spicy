@@ -401,10 +401,11 @@ test_that("polr coefs match parameters::model_parameters() (oracle)", {
       tolerance = 1e-6,
       info = paste("oracle B mismatch on term:", nm)
     )
+    # The numerical Hessian of MASS again.
     expect_equal(
       spicy_row$std_error,
       oracle_row$SE,
-      tolerance = 1e-6,
+      tolerance = 1e-3,
       info = paste("oracle SE mismatch on term:", nm)
     )
     n_checked <- n_checked + 1L

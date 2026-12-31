@@ -177,11 +177,11 @@ test_that("the offset scores are those of sandwich when the offset is 0", {
       unname(sandwich::estfun(fit)),
       tolerance = 1e-12
     )
-    expect_equal(
-      compute_model_vcov(fit, "CR1", d$cl),
-      sandwich::vcovCL(fit, cluster = d$cl, type = "HC0"),
-      tolerance = 1e-10
-    )
+    vc <- compute_model_vcov(fit, "CR1", d$cl)
+    expect_equal(vc, own_vcovCL(fit, d$cl), tolerance = 1e-10)
+    # The bread of a polr is a numerical Hessian there.
+    ref <- sandwich::vcovCL(fit, cluster = d$cl, type = "HC0")
+    expect_equal(sqrt(diag(vc)), sqrt(diag(ref)), tolerance = 1e-3)
   }
 })
 

@@ -73,10 +73,17 @@ test_that("the change test of the other classes is their pooled Wald test", {
     # Infinite complete-data df: the df of Li, Raghunathan and Rubin.
     ref <- mitml::testModels(b$analyses, a$analyses, method = "D1")$test
     info <- deparse1(p[[2L]])
-    expect_equal(got$wald.F.change, ref[[1L, "F.value"]], tolerance = 1e-8)
+    # mitml reads the variance of a polr in the numerical Hessian of MASS.
+    polr <- grepl("polr", info, fixed = TRUE)
+    tol <- if (polr) 1e-3 else 1e-8
+    expect_equal(got$wald.F.change, ref[[1L, "F.value"]], tolerance = tol)
     expect_equal(got$wald.df1.change, 2, info = info)
-    expect_equal(got$wald.df2.change, ref[[1L, "df2"]], tolerance = 1e-8)
-    expect_equal(got$p.value.change, ref[[1L, "P(>F)"]], tolerance = 1e-8)
+    expect_equal(got$wald.df2.change, ref[[1L, "df2"]], tolerance = tol)
+    if (polr) {
+      expect_lt(abs(got$p.value.change - ref[[1L, "P(>F)"]]), 1e-3)
+    } else {
+      expect_equal(got$p.value.change, ref[[1L, "P(>F)"]], tolerance = 1e-8)
+    }
     expect_true(is.na(got$chisq.change %||% NA))
     expect_true(is.na(got$AIC.change %||% NA))
   }

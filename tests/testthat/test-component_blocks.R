@@ -160,17 +160,15 @@ test_that("zeroinfl CR1 matches sandwich::vcovCL on both components", {
     vcov = "CR1",
     cluster = bioChemists$fem
   ))
+  se <- td$std.error[match(
+    c("femWomen", "Zero-inflation::femWomen"),
+    td$term
+  )]
+  key <- c("count_femWomen", "zero_femWomen")
+  own <- sqrt(diag(own_vcovCL(m, bioChemists$fem)))
+  expect_equal(se, unname(own[key]), tolerance = 1e-10)
   se_orc <- sqrt(diag(sandwich::vcovCL(m, cluster = bioChemists$fem)))
-  expect_equal(
-    td$std.error[td$term == "femWomen"],
-    unname(se_orc["count_femWomen"]),
-    tolerance = 1e-3
-  )
-  expect_equal(
-    td$std.error[td$term == "Zero-inflation::femWomen"],
-    unname(se_orc["zero_femWomen"]),
-    tolerance = 1e-3
-  )
+  expect_equal(se, unname(se_orc[key]), tolerance = 1e-3)
 })
 
 test_that("HC* stays refused for pscl (no hatvalues machinery)", {

@@ -45,13 +45,13 @@ cr0_data <- function(n = 300L) {
   })
 }
 
-# CR0 against `D M D`, D the variance of the fit and M from the scores of the
-# log-likelihood `ll` by observation, differentiated numerically and summed
+# CR0 against `D M D`, D the variance the table reads and M from the scores of
+# the log-likelihood `ll` by observation, differentiated numerically and summed
 # by cluster; CR1 = G / (G - 1) CR0. Every cell.
 expect_cr0_hand <- function(fit, ll, theta, cluster) {
   expect_equal(sum(ll(theta)), as.numeric(logLik(fit)), tolerance = 1e-8)
   u <- rowsum(numDeriv::jacobian(ll, theta), cluster)
-  D <- unname(as.matrix(stats::vcov(fit)))
+  D <- unname(as.matrix(.fit_vcov(fit)))
   ref <- D %*% crossprod(u) %*% D
   V <- unname(compute_model_vcov(fit, "CR0", cluster))
   scale <- sqrt(outer(diag(ref), diag(ref)))
@@ -149,18 +149,21 @@ test_that("polr CR1 matches sandwich::vcovCL on the slope block", {
   m <- MASS::polr(y ~ x1 + x2, data = d, Hess = TRUE)
   fr <- as_regression_frame(m, vcov = "CR1", cluster = d$g, cluster_name = "g")
   b <- b_rows(fr)
+  own <- sqrt(diag(own_vcovCL(m, d$g)))
   orc_full <- sqrt(diag(sandwich::vcovCL(m, cluster = d$g)))
-  expect_equal(unname(b$std_error), unname(orc_full[b$term]), tolerance = 1e-7)
+  expect_equal(unname(b$std_error), unname(own[b$term]), tolerance = 1e-10)
+  expect_equal(unname(b$std_error), unname(orc_full[b$term]), tolerance = 1e-3)
   expect_true(all(b$test_type == "z"))
   expect_identical(fr$info$vcov_label, "cluster-robust (CR1), clusters by g")
   # The Thresholds block follows the same cluster sandwich (mislabel
-  # fix): its SEs come from the zeta rows of the SAME full vcovCL
-  # matrix, not the classical vcov the footer would then misdescribe.
+  # fix): its SEs come from the zeta rows of the SAME full matrix, not
+  # the classical vcov the footer would then misdescribe.
   thr <- fr$info$extras$thresholds
+  expect_equal(unname(thr$std_error), unname(own[thr$term]), tolerance = 1e-10)
   expect_equal(
     unname(thr$std_error),
     unname(orc_full[thr$term]),
-    tolerance = 1e-7
+    tolerance = 1e-3
   )
   thr0 <- as_regression_frame(m)$info$extras$thresholds
   expect_false(isTRUE(all.equal(thr$std_error, thr0$std_error)))
@@ -529,9 +532,11 @@ test_that("zeroinfl and hurdle accept a formula cluster outside the formula", {
     # Robust SEs actually differ from classical (the sandwich was applied).
     expect_false(isTRUE(all.equal(b_r$std_error, b_0$std_error)))
     # The frame's main block strips pscl's "count_" prefix from the terms.
-    orc <- sqrt(diag(sandwich::vcovCL(m, cluster = d$dept)))
-    orc <- orc[paste0("count_", b_r$term)]
-    expect_equal(unname(b_r$std_error), unname(orc), tolerance = 1e-7)
+    key <- paste0("count_", b_r$term)
+    own <- sqrt(diag(own_vcovCL(m, d$dept)))[key]
+    orc <- sqrt(diag(sandwich::vcovCL(m, cluster = d$dept)))[key]
+    expect_equal(unname(b_r$std_error), unname(own), tolerance = 1e-10)
+    expect_equal(unname(b_r$std_error), unname(orc), tolerance = 1e-3)
   }
 })
 
@@ -608,15 +613,19 @@ test_that("negative-binomial pscl fits refuse the sandwich; the others keep CR0 
   # cluster sandwich, without and with G/(G-1).
   refit <- stats::update(negbin$hurdle_zero, zero.dist = "binomial")
   for (v in c("CR0", "CR1")) {
+    vc <- spicy:::compute_model_vcov(refit, type = v, cluster = d$lab)
+    own <- own_vcovCL(refit, d$lab, cadjust = v == "CR1")
+    expect_equal(unname(vc), unname(own), tolerance = 1e-10)
+    orc <- sandwich::vcovCL(
+      refit,
+      cluster = d$lab,
+      type = "HC0",
+      cadjust = v == "CR1"
+    )
     expect_equal(
-      unname(spicy:::compute_model_vcov(refit, type = v, cluster = d$lab)),
-      unname(sandwich::vcovCL(
-        refit,
-        cluster = d$lab,
-        type = "HC0",
-        cadjust = v == "CR1"
-      )),
-      tolerance = 1e-12
+      unname(sqrt(diag(vc))),
+      unname(sqrt(diag(orc))),
+      tolerance = 1e-3
     )
   }
 
@@ -972,20 +981,22 @@ test_that("vcovCL classes count only the clusters the fit uses", {
   expect_identical(length(unique(d2$lab)), 30L)
   zp <- pscl::zeroinfl(art ~ fem + ment | ment, data = d2)
   # vcovCL() takes G from the factor levels: the oracle has them dropped.
+  own <- own_vcovCL(zp, droplevels(d2$lab))
+  expect_equal(
+    unname(spicy:::compute_model_vcov(zp, type = "CR1", cluster = d2$lab)),
+    unname(own),
+    tolerance = 1e-10
+  )
+  lo <- table_regression(zp, vcov = "CR1", cluster = ~lab, output = "long")
+  lo <- lo[lo$estimate_type == "B" & !is.na(lo$std.error), ]
+  expect_equal(lo$std.error, unname(sqrt(diag(own))), tolerance = 1e-10)
   oracle <- sandwich::vcovCL(
     zp,
     cluster = droplevels(d2$lab),
     type = "HC0",
     cadjust = TRUE
   )
-  expect_equal(
-    unname(spicy:::compute_model_vcov(zp, type = "CR1", cluster = d2$lab)),
-    unname(oracle),
-    tolerance = 1e-12
-  )
-  lo <- table_regression(zp, vcov = "CR1", cluster = ~lab, output = "long")
-  lo <- lo[lo$estimate_type == "B" & !is.na(lo$std.error), ]
-  expect_equal(lo$std.error, unname(sqrt(diag(oracle))), tolerance = 1e-10)
+  expect_equal(lo$std.error, unname(sqrt(diag(oracle))), tolerance = 1e-3)
   # The glmmTMB twin, whose CR1 counts the clusters it sees, agrees.
   tz <- glmmTMB::glmmTMB(
     art ~ fem + ment,
@@ -999,7 +1010,7 @@ test_that("vcovCL classes count only the clusters the fit uses", {
   )
   lt <- table_regression(tz, vcov = "CR1", cluster = ~lab, output = "long")
   lt <- lt[lt$estimate_type == "B" & !is.na(lt$std.error), ]
-  expect_equal(lt$std.error, lo$std.error, tolerance = 1e-5)
+  expect_equal(lt$std.error, lo$std.error, tolerance = 1e-3)
 })
 
 ## ---- Phase 3 matrix (lot T2) ----------------------------------------------

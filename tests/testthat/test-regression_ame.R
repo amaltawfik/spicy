@@ -479,8 +479,8 @@ test_that("the AME of a polr with an offset is right under every link", {
       method = lk
     )
     # The oracle: avg_slopes() on the clm twin, whose predictions on new
-    # data keep the offset, given polr's coefficients and variance so the
-    # two fits' optimizers do not differ.
+    # data keep the offset, given polr's coefficients and the variance the
+    # table reads, so the two fits' optimizers do not differ.
     cl <- ordinal::clm(
       yo ~ x + f + b01 + lg + offset(o),
       data = d,
@@ -491,7 +491,7 @@ test_that("the AME of a polr with an offset is right under every link", {
     cl$coefficients <- th[names(coef(cl))]
     cl$alpha <- m$zeta
     cl$beta <- coef(m)
-    cl$vcov <- vcov(m)[names(coef(cl)), names(coef(cl))]
+    cl$vcov <- .fit_vcov(m)[names(coef(cl)), names(coef(cl))]
     ref <- as.data.frame(marginaleffects::avg_slopes(cl, variables = vars))
     ref_term <- ifelse(
       ref$term == "f",

@@ -87,7 +87,7 @@ test_that("a polr without its Hessian gives the table of the fit that kept it", 
     f0 <- .ph_drop(fh)
     expect_null(f0$Hessian)
     .ph_expect_same(f0, fh)
-    expect_equal(.fit_vcov(f0), stats::vcov(fh), tolerance = 1e-4)
+    expect_equal(.fit_vcov(f0), stats::vcov(fh), tolerance = 1e-3)
   }
 })
 
@@ -159,7 +159,7 @@ test_that("a polr that dropped an aliased column is read", {
   expect_false("x2" %in% names(stats::coef(fh)))
   # vcov() of MASS stopped on "'start' is not of the correct length".
   f0 <- .ph_drop(fh)
-  expect_equal(.fit_vcov(f0), stats::vcov(fh), tolerance = 1e-4)
+  expect_equal(.fit_vcov(f0), stats::vcov(fh), tolerance = 1e-3)
   .ph_expect_same(f0, fh)
 })
 
@@ -181,7 +181,7 @@ test_that("a model without predictors has the variance of its cut-points", {
   skip_if_not_installed("MASS")
   d <- .ph_data()
   fh <- MASS::polr(Sat ~ 1, data = d, weights = w, Hess = TRUE)
-  expect_equal(.fit_vcov(fh), stats::vcov(fh), tolerance = 1e-4)
+  expect_equal(.fit_vcov(fh), stats::vcov(fh), tolerance = 1e-3)
 })
 
 test_that("an ordinal fit without its model frame is refused", {

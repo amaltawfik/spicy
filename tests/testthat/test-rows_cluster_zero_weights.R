@@ -406,10 +406,15 @@ test_that("polr, multinom, betareg, zeroinfl and hurdle take CR0 and CR1 by D M 
     tolerance = 1e-3
   )
   expect_equal(unname(sqrt(diag(vc)))[1], 1.4656, tolerance = 1e-3)
-  # With weights of 1 and no zero weight, multinom keeps vcovCL().
+  # With weights of 1 and no zero weight, D M D is the matrix of vcovCL().
   d1 <- dd
   d1$w <- 1
-  expect_null(spicy:::.weighted_cluster_vcov(pairs$multinom(d1), d1$id))
+  f1 <- pairs$multinom(d1)
+  expect_equal(
+    compute_model_vcov(f1, type = "CR1", cluster = d1$id),
+    sandwich::vcovCL(f1, cluster = d1$id, type = "HC0", cadjust = TRUE),
+    tolerance = 1e-8
+  )
 })
 
 test_that("glmmTMB and an rms Glm keep their robust variance under zero weights", {

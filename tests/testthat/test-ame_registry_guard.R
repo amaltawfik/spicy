@@ -206,6 +206,8 @@ ag_cum_simple <- function(cuts) {
   }
 }
 
+# The variance the table reads, here and for polr, svyolr and pscl below:
+# that of the package rests on a numerical Hessian.
 ag_ord <- function(beta, weighted = FALSE) {
   function(fit, d, vars) {
     b <- beta(fit)
@@ -215,7 +217,7 @@ ag_ord <- function(beta, weighted = FALSE) {
       ag_prep_x,
       ag_pf_cum(levels(d$ord), ag_cum_simple(cuts)),
       b,
-      stats::vcov(fit),
+      .fit_vcov(fit),
       d,
       vars,
       w
@@ -278,7 +280,7 @@ ag_pscl <- function(hurdle) {
     # binomial hurdle.
     ag_two_part(
       stats::coef(fit),
-      stats::vcov(fit),
+      .fit_vcov(fit),
       c("count_(Intercept)", "count_x"),
       "zero_(Intercept)",
       hurdle,
@@ -1036,6 +1038,7 @@ ag_factor_cases <- list(
     pkgs = "MASS",
     fit = function(d) MASS::polr(ord ~ x + mn, d, Hess = TRUE),
     beta = function(fit) c(fit$coefficients, fit$zeta),
+    V = function(fit) .fit_vcov(fit),
     pf = ag_pf_cum(c("lo", "mid", "hi"), function(b, D) {
       X <- D$X[, colnames(D$X) != "(Intercept)", drop = FALSE]
       list(

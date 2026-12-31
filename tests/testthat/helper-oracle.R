@@ -22,3 +22,20 @@ expect_oracle_covered <- function(n_checked, n_expected = NULL) {
   }
   invisible(n_checked)
 }
+
+# The cluster sandwich of sandwich::vcovCL() (CR1, or CR0 without `cadjust`)
+# around the variance the table reads. vcovCL() itself takes vcov() of the fit,
+# which MASS and pscl invert from a numerical Hessian: another platform rounds
+# it otherwise, so that an oracle that reads it has a margin.
+own_vcovCL <- function(fit, cluster, cadjust = TRUE) {
+  sandwich::sandwich(
+    fit,
+    bread. = spicy:::.fit_vcov(fit) * nrow(sandwich::estfun(fit)),
+    meat. = sandwich::meatCL(
+      fit,
+      cluster = cluster,
+      type = "HC0",
+      cadjust = cadjust
+    )
+  )
+}
