@@ -1647,6 +1647,27 @@ test_that("plm: a refused variance names as remedy the variances the fit takes",
   long[long$estimate_type == "ame", c("term", "estimate", "std.error", "df")]
 }
 
+# predict() codes a character variable by its values on the rows it is given,
+# and a contrast puts them all at one level: the AME column was empty, with
+# "contrasts can be applied only to factors with 2 or more levels".
+test_that("plm: a character variable has the AME of its factor", {
+  skip_on_cran()
+  skip_if_not_installed("plm", "2.6-6")
+  skip_if_not_installed("marginaleffects", "1.0.0")
+  G <- .plm_factor_data()
+  G$size <- as.character(G$size)
+  G$war <- ifelse(G$year %in% 1942:1945, "yes", "no")
+  coded <- transform(G, size = factor(size), war = factor(war))
+  for (m in c("pooling", "random", "within")) {
+    for (f in c(inv ~ size, inv ~ war + log(value), inv ~ war * value)) {
+      want <- .plm_ame_rows(plm::plm(f, coded, model = m))
+      expect_gt(sum(!is.na(want$std.error)), 0L)
+      expect_no_warning(got <- .plm_ame_rows(plm::plm(f, G, model = m)))
+      .expect_same_ame(got, want, paste(m, deparse1(f)))
+    }
+  }
+})
+
 # plm sorts the data by an index of one variable, and numbers the periods.
 test_that("plm: the AME takes the weight of each row under an index of one variable", {
   skip_on_cran()

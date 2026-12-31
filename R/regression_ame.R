@@ -581,6 +581,27 @@
   list(model = marginaleffects::set_modeldata(model, data), data = data)
 }
 
+# A model and its data, attached to it, with the character variables of its
+# terms as factors, for a class whose predict() codes a variable by its values
+# on the rows it is given (.codes_as_data()): a contrast puts them all at one
+# level. NULL without such a variable, and before marginaleffects 1.0.0
+# (set_modeldata()).
+.ame_text_as_factors <- function(model, data) {
+  if (
+    !.codes_as_data(model) || utils::packageVersion("marginaleffects") < "1.0.0"
+  ) {
+    return(NULL)
+  }
+  read <- Filter(is.name, .terms_variables(.spicy_get_terms(model)))
+  read <- vapply(read, as.character, "")
+  text <- Filter(function(v) is.character(data[[v]]), read)
+  if (length(text) == 0L) {
+    return(NULL)
+  }
+  data[text] <- lapply(data[text], factor)
+  list(model = marginaleffects::set_modeldata(model, data), data = data)
+}
+
 # A clm fit with the outcome its formula computes, `cut(y, 3)`, read under
 # that name. predict() puts the categories in a column so named, then evaluated
 # the call again, on a `y` marginaleffects takes out of the data. The name of
@@ -5226,7 +5247,7 @@ extract_ame_glm <- function(
     if (inherits(fit, "fixest")) {
       fit_ame <- .fixest_for_ame(fit_ame)
     }
-    for (put in c(.ame_without_wide, .ame_naming_na)) {
+    for (put in c(.ame_without_wide, .ame_naming_na, .ame_text_as_factors)) {
       own <- put(fit_ame, newdata %||% md)
       if (!is.null(own)) {
         fit_ame <- own$model

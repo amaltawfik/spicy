@@ -1194,6 +1194,41 @@ test_that("the AME of a FLAC fit sits on the rows of its coefficients", {
   )
 })
 
+# predict() codes a character variable by its values on the rows it is given,
+# and a contrast puts them all at one level.
+test_that("a character variable has the AME of its factor", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  text <- lf_factor_data()
+  text$g <- as.character(text$g)
+  text$side <- ifelse(text$z > 0.3, "up", "down")
+  coded <- transform(text, g = factor(g), side = factor(side))
+  ame <- function(fit) {
+    long <- as.data.frame(table_regression(
+      fit,
+      show_columns = c("b", "ame", "ame_se"),
+      output = "long"
+    ))
+    long[long$estimate_type == "ame", c("term", "estimate", "std.error")]
+  }
+  for (f in c(y ~ g, y ~ side + x)) {
+    rows <- list()
+    for (d in list(coded, text)) {
+      m <- logistf::logistf(f, d, pl = FALSE)
+      rows <- c(rows, lapply(list(m, logistf::flic(m), lf_flac(f, d)), ame))
+    }
+    for (k in 1:3) {
+      want <- rows[[k]]
+      got <- rows[[k + 3L]]
+      expect_gt(sum(!is.na(want$std.error)), 0L)
+      expect_identical(got$term, want$term)
+      expect_equal(got$estimate, want$estimate, tolerance = 1e-6)
+      expect_equal(got$std.error, want$std.error, tolerance = 1e-3)
+    }
+  }
+})
+
 test_that("the terms of a FLIC or FLAC fit are those of its formula", {
   skip_on_cran()
   skip_if_not_installed("logistf")
