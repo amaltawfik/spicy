@@ -111,7 +111,10 @@ returned by
 \strong{Coefficient rows.} One row per coefficient, as for the matching
 model without a design: \code{svyglm} as \code{glm}, \code{svyolr} as \code{MASS::polr()}
 (with its \code{Thresholds} block, \link{table_regression_ordinal}), \code{svycoxph} as
-\code{survival::coxph()} (\link{table_regression_survival}).
+\code{survival::coxph()} (\link{table_regression_survival}). On a design without
+replicate weights, the current \code{survey} fits the loglog link when
+\code{svyolr()} is asked for \code{method = "cloglog"}: a warning says so, the table
+reports the model that was fitted, and \code{exponentiate = TRUE} is refused.
 
 \strong{AME.} The Horvitz-Thompson estimator: the mean unit-level effect
 weighted by the sampling weights of the analytic sample, with its

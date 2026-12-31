@@ -181,7 +181,14 @@
 # polr() holds the cut-points minus the linear predictor within 100.
 .polr_information <- function(fit) {
   at <- .polr_design(fit)
-  .cumulative_information(fit, at, outer = Inf, bound = 100, fit$deviance)
+  .cumulative_information(
+    fit,
+    at,
+    .polr_link_short(fit$method),
+    outer = Inf,
+    bound = 100,
+    fit$deviance
+  )
 }
 
 .polr_design <- function(fit) {
@@ -215,6 +222,7 @@
     .cumulative_information(
       fit,
       at,
+      .svyolr_fitted_link(fit),
       outer = 100,
       bound = Inf,
       fit$deviance * mean(w)
@@ -248,12 +256,12 @@
 # within `bound`, as the function that fitted the model has them. The cauchit
 # link alone leaves a probability beyond 100 (0.003): the estimates are those
 # of that likelihood.
-.cumulative_information <- function(fit, at, outer, bound, deviance) {
+.cumulative_information <- function(fit, at, link, outer, bound, deviance) {
   y <- as.integer(at$y)
   w <- at$w
   eta <- drop(at$X %*% fit$coefficients) + at$offset
   cut <- c(-outer, fit$zeta, outer)
-  link <- .CUMULATIVE_LINKS[[sub("logistic", "logit", fit$method)]]
+  link <- .CUMULATIVE_LINKS[[link]]
   end <- function(k) {
     u <- cut[k] - eta
     held <- pmin(pmax(u, -bound), bound)

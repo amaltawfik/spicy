@@ -79,10 +79,14 @@ test_that("svyolr coefficients and design SEs match survey, pinned", {
     c(-0.093444893105364163, -1.864871214324368, -1.3545190646806959),
     tolerance = 1e-6
   )
+  se <- sqrt(diag(spicy:::.fit_vcov(fit)))[seq_len(3L)]
+  expect_equal(b$std_error, unname(se), tolerance = 1e-10)
+  # survey differentiates the likelihood by steps of 1e-3 on the coefficients,
+  # so of 0.08 on the linear predictor for `ell`: 2e-4 off here.
   expect_equal(
     b$std_error,
     c(0.013741936286179798, 0.37485217033329765, 0.34278245094454135),
-    tolerance = 1e-6
+    tolerance = 1e-2
   )
   # The standard errors are the DESIGN's: the naive inverse Hessian gives
   # 0.0020 / 0.083 / 0.072 on the same fit, an order of magnitude apart.
@@ -128,21 +132,21 @@ test_that("slopes and cut-points are t at the model's degrees of freedom", {
   th <- fr$info$extras$thresholds
   expect_true(all(th$df == 194))
   expect_true(all(th$test_type == "t"))
-  expect_equal(
-    b$p_value,
-    c(1.2608525863742167e-10, 1.4339335141643623e-06, 1.0867501400278062e-04),
-    tolerance = 1e-6
-  )
+  p <- 2 * stats::pt(-abs(b$estimate / b$std_error), 194)
+  expect_equal(b$p_value, p, tolerance = 1e-10)
+  # Those of survey.
+  p <- c(1.2608525863742167e-10, 1.4339335141643623e-06, 1.0867501400278062e-04)
+  expect_lt(max(abs(b$p_value - p)), 1e-5)
 })
 
 test_that("the cut-point p is a t, not a normal left behind by the CI", {
   fr <- as_regression_frame(.olr_fit())
   th <- fr$info$extras$thresholds
-  expect_equal(
-    th$p_value,
-    c(1.0582353820794546e-13, 3.8182570569938606e-07),
-    tolerance = 1e-6
-  )
+  p <- 2 * stats::pt(-abs(th$estimate / th$std_error), 194)
+  expect_equal(th$p_value, p, tolerance = 1e-10)
+  # Those of survey.
+  p <- c(1.0582353820794546e-13, 3.8182570569938606e-07)
+  expect_lt(max(abs(th$p_value - p)), 1e-6)
   # The normal answer is two orders of magnitude away on the first
   # cut-point: parameterizing only the interval would have left a p from
   # one distribution beside a CI from another, in one row.
@@ -266,6 +270,123 @@ test_that("a probit svyolr is not titled logit", {
   # "proportional odds" only exists under the logit link.
   expect_match(fr$info$extras$title_prefix, "parallel slopes", fixed = TRUE)
   expect_identical(fr$info$family$link, "probit")
+})
+
+# The probabilities of a svyolr of numeric predictors under each link.
+.olr_probabilities <- function(fit, d) {
+  eta <- drop(as.matrix(d[names(fit$coefficients)]) %*% fit$coefficients)
+  q <- outer(-eta, fit$zeta, `+`)
+  lapply(
+    list(
+      logit = stats::plogis(q),
+      probit = stats::pnorm(q),
+      cauchit = stats::pcauchy(q),
+      cloglog = -expm1(-exp(q)),
+      loglog = exp(-exp(-q))
+    ),
+    function(p) unname(cbind(p, 1) - cbind(0, p))
+  )
+}
+
+test_that("the link is that of the fitted probabilities, on any design", {
+  skip_on_cran()
+  d <- .olr_data()
+  d$meals <- d$meals / 25
+  d$block <- rep(1:10, length.out = nrow(d))
+  designs <- list(
+    survey::svydesign(~1, strata = ~stype, weights = ~pw, data = d),
+    survey::as.svrepdesign(survey::svydesign(~block, weights = ~pw, data = d))
+  )
+  titles <- c(
+    logit = "logit regression (proportional odds)",
+    probit = "probit regression (parallel slopes)",
+    cauchit = "cauchit regression (parallel slopes)",
+    cloglog = "complementary log-log regression (proportional hazards)",
+    loglog = "log-log regression (parallel slopes)"
+  )
+  # glm.fit() does not find the starting values of every link.
+  start <- c(0, -1, 1)
+  for (design in designs) {
+    for (method in c("logistic", "probit", "cauchit", "cloglog")) {
+      fit <- suppressWarnings(
+        survey::svyolr(grade ~ meals, design, method = method, start = start)
+      )
+      off <- vapply(
+        .olr_probabilities(fit, d),
+        function(p) max(abs(p - unname(as.matrix(fit$fitted.values)))),
+        numeric(1)
+      )
+      link <- names(which.min(off))
+      expect_lt(off[[link]], 1e-10)
+      expect_identical(.svyolr_fitted_link(fit), link)
+      info <- suppressWarnings(as_regression_frame(fit))$info
+      expect_identical(info$family$link, link)
+      expect_identical(
+        info$extras$title_prefix,
+        paste("Survey-weighted cumulative", titles[[link]])
+      )
+    }
+  }
+})
+
+test_that("a cloglog svyolr is shown as the log-log model survey fits", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("broom")
+  d <- .olr_data()
+  d$meals <- d$meals / 25
+  tight <- list(reltol = 1e-12)
+  svyolr <- function(f) {
+    survey::svyolr(
+      f,
+      survey::svydesign(~1, weights = ~1, data = d),
+      method = "cloglog",
+      control = tight
+    )
+  }
+  polr <- function(method) {
+    MASS::polr(grade ~ meals, d, method = method, control = tight)
+  }
+  fit <- svyolr(grade ~ meals)
+  p <- unname(as.matrix(fit$fitted.values))
+  skip_if(
+    max(abs(.olr_probabilities(fit, d)$loglog - p)) > 1e-6,
+    "survey fits the cloglog link."
+  )
+  ref <- polr("loglog")
+  se <- sqrt(diag(stats::vcov(fit)))
+  gap <- c(fit$coefficients, fit$zeta) - c(ref$coefficients, ref$zeta)
+  expect_lt(max(abs(gap / se)), 1e-3)
+
+  shown <- c("b", "se", "ame")
+  expect_warning(
+    tab <- table_regression(fit, show_columns = shown),
+    "This `svyolr` fit did not apply the cloglog link of its call.",
+    fixed = TRUE,
+    class = "spicy_caveat"
+  )
+  td <- as.data.frame(broom::tidy(tab))
+  own <- td[match(names(se), td$term), ]
+  expect_false(anyNA(own$std.error))
+  expect_lt(max(abs(own$std.error / se - 1)), 1e-3)
+  # predict() of survey takes the cloglog link.
+  ame <- function(td) td$estimate[td$estimate_type == "ame"]
+  want <- ame(as.data.frame(broom::tidy(
+    table_regression(ref, show_columns = shown)
+  )))
+  expect_length(want, 3L)
+  expect_lt(max(abs(ame(td) - want)), 1e-4)
+  # As for a polr with the loglog link.
+  expect_error(
+    suppressWarnings(table_regression(fit, exponentiate = TRUE)),
+    "Ordinal loglog coefficients are not log hazard ratios",
+    class = "spicy_invalid_input"
+  )
+
+  # The remedy of the warning.
+  d$down <- factor(d$grade, levels = rev(levels(d$grade)), ordered = TRUE)
+  gap <- svyolr(down ~ meals)$coefficients + polr("cloglog")$coefficients
+  expect_lt(abs(gap / se[["meals"]]), 1e-3)
 })
 
 test_that("the capabilities say what the class can and cannot do", {

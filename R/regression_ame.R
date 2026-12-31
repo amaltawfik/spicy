@@ -2875,6 +2875,8 @@ extract_ame_glm <- function(
 #   and vcov() puts them last ("a|b"), and marginaleffects pairs them by
 #   position when the names differ: the matrix is aligned by name on the
 #   order of get_coef().
+# * predict() of a svyolr takes the link of the call, which can be another
+#   than that of the fit (.svyolr_fitted_link()).
 .design_ame_inputs <- function(fit) {
   if (!inherits(fit, c("svyglm", "svyolr"))) {
     return(NULL)
@@ -2892,6 +2894,9 @@ extract_ame_glm <- function(
     }
     V <- V[key, key, drop = FALSE]
     dimnames(V) <- list(b, b)
+    if (.svyolr_fitted_link(fit) == "loglog") {
+      model$method <- "loglog"
+    }
   } else {
     class(model) <- setdiff(class(fit), c("svrepglm", "svyglm"))
   }

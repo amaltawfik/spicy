@@ -56,7 +56,10 @@
 #' **Coefficient rows.** One row per coefficient, as for the matching
 #' model without a design: `svyglm` as `glm`, `svyolr` as `MASS::polr()`
 #' (with its `Thresholds` block, [table_regression_ordinal]), `svycoxph` as
-#' `survival::coxph()` ([table_regression_survival]).
+#' `survival::coxph()` ([table_regression_survival]). On a design without
+#' replicate weights, the current `survey` fits the loglog link when
+#' `svyolr()` is asked for `method = "cloglog"`: a warning says so, the table
+#' reports the model that was fitted, and `exponentiate = TRUE` is refused.
 #'
 #' **AME.** The Horvitz-Thompson estimator: the mean unit-level effect
 #' weighted by the sampling weights of the analytic sample, with its

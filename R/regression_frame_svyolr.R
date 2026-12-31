@@ -47,6 +47,7 @@ as_regression_frame.svyolr <- function(
   ...
 ) {
   .check_survey_available()
+  .svyolr_warn_link(fit)
 
   df <- .design_model_df(fit)
   coefs <- .svyolr_coefs(fit, ci_level = ci_level, df = df)
@@ -167,7 +168,7 @@ as_regression_frame.svyolr <- function(
 ) {
   dv <- .fit_dv(fit)
   dv_label <- .extract_dv_label(fit, dv)
-  link <- fit$method %||% "logistic"
+  link <- .svyolr_fitted_link(fit)
 
   if (is.null(ci_method)) {
     ci_method <- "wald"
@@ -226,7 +227,7 @@ as_regression_frame.svyolr <- function(
 
   list(
     class = "svyolr",
-    family = list(family = "cumulative", link = .polr_link_short(link)),
+    family = list(family = "cumulative", link = link),
     dv = dv,
     dv_label = dv_label,
     n_obs = n_obs,
@@ -241,6 +242,47 @@ as_regression_frame.svyolr <- function(
     supports = supports,
     extras = extras
   )
+}
+
+
+# The link a svyolr fit actually estimated, read here by its variance, its AME
+# and its title: that of its call, except cloglog on a linearized design, for
+# which survey (4.5) fits the loglog link, P(Y <= j) = exp(-exp(-q)) with
+# q = zeta_j - xB. Read in the fitted probabilities, not in the version of
+# survey: under the loglog link, -log(-log(p)) of the first two cumulative
+# probabilities of a row are as far apart as the cut-points.
+.svyolr_fitted_link <- function(fit) {
+  link <- .polr_link_short(fit$method %||% "logistic")
+  if (link != "cloglog") {
+    return(link)
+  }
+  p <- fit$fitted.values
+  q <- function(p) -log(-log(pmin(p, 1)))
+  gap <- q(p[, 1L] + p[, 2L]) - q(p[, 1L]) - diff(fit$zeta[1:2])
+  if (isTRUE(stats::median(abs(gap), na.rm = TRUE) < 1e-6)) "loglog" else link
+}
+
+
+.svyolr_warn_link <- function(fit) {
+  if (
+    identical(fit$method, "cloglog") &&
+      .svyolr_fitted_link(fit) == "loglog"
+  ) {
+    spicy_warn(
+      c(
+        "This `svyolr` fit did not apply the cloglog link of its call.",
+        "x" = paste0(
+          "`survey::svyolr(method = \"cloglog\")` fits the loglog link, ",
+          "P(Y <= j) = exp(-exp(-(zeta_j - xB))): the table reports that model."
+        ),
+        "i" = paste0(
+          "For the cloglog model, reverse the levels of the outcome and refit: ",
+          "its coefficients are those of that fit with the opposite sign."
+        )
+      ),
+      class = "spicy_caveat"
+    )
+  }
 }
 
 
