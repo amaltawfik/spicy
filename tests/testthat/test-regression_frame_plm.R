@@ -981,6 +981,70 @@ test_that("plm: the AME of a factor is computed for each level", {
   }
 })
 
+# The AME of two fits of one model, whose rows are told by the column `by`.
+# Their standard errors come from finite differences.
+.expect_same_ame <- function(got, want, label, by = "term") {
+  expect_identical(got[[by]], want[[by]], label = label)
+  expect_equal(got$estimate, want$estimate, tolerance = 1e-6, label = label)
+  expect_equal(got$std.error, want$std.error, tolerance = 1e-3, label = label)
+}
+
+test_that("plm: the AME read the index as the formula does", {
+  skip_on_cran()
+  skip_if_not_installed("plm", "2.6-6")
+  skip_if_not_installed("marginaleffects")
+  G <- .plm_grunfeld()
+  set.seed(8)
+  G <- G[sample(which(G$year < 1940)), c("inv", "value", "firm", "year")]
+  # The same model on columns that are not those of the index.
+  own <- transform(
+    G,
+    unit = factor(firm),
+    wave = factor(year),
+    rank = year - 1934,
+    date = year
+  )
+  ame <- function(f, d, model) {
+    # Where the data are found.
+    environment(f) <- environment()
+    # plm itself warns of a `.` that takes its index.
+    fit <- suppressWarnings(
+      plm::plm(f, d, index = make.names(names(d)[3:4]), model = model)
+    )
+    lo <- as.data.frame(
+      table_regression(fit, show_columns = c("b", "ame"), output = "long")
+    )
+    lo[lo$estimate_type == "ame", ]
+  }
+  same <- function(f, twin, model, n) {
+    expect_no_warning(a <- ame(f, G, model))
+    expect_identical(sum(is.finite(a$estimate)), n)
+    .expect_same_ame(a, ame(twin, own, model), deparse1(f), "factor_level")
+  }
+  for (m in c("pooling", "random", "within")) {
+    same(inv ~ value + year, inv ~ value + wave, m, 5L)
+  }
+  same(inv ~ value * year, inv ~ value * wave, "within", 5L)
+  same(inv ~ ., inv ~ value + unit + wave, "pooling", 14L)
+  # A number that a function makes of that factor: the rank of the year, or
+  # the year.
+  same(
+    inv ~ value + as.numeric(year) + I(as.numeric(year)^2),
+    inv ~ value + rank + I(rank^2),
+    "within",
+    2L
+  )
+  same(
+    inv ~ value * as.numeric(as.character(year)),
+    inv ~ value * date,
+    "within",
+    2L
+  )
+  # Under names that plm changes.
+  names(G)[3:4] <- c("the firm", "the year")
+  same(inv ~ value + as.numeric(the.year), inv ~ value + rank, "within", 2L)
+})
+
 test_that("plm: the AME averages over the rows the fit used", {
   skip_on_cran()
   skip_if_not_installed("plm", "2.6-6")

@@ -972,14 +972,37 @@ as_regression_frame.plm <- function(
     return(NULL)
   }
   pos <- .plm_row_positions(fit, dat)
-  if (!is.null(pos) && !anyNA(pos) && anyDuplicated(pos) == 0L) {
-    return(dat[pos, , drop = FALSE])
+  if (is.null(pos) || anyNA(pos) || anyDuplicated(pos) > 0L) {
+    vars <- intersect(all.vars(stats::formula(fit)), names(dat))
+    pos <- which(stats::complete.cases(dat[, vars, drop = FALSE]))
+    if (length(pos) != nrow(stats::model.frame(fit))) {
+      return(NULL)
+    }
   }
-  vars <- intersect(all.vars(stats::formula(fit)), names(dat))
-  ok <- stats::complete.cases(dat[, vars, drop = FALSE])
-  if (sum(ok) == nrow(stats::model.frame(fit))) {
-    dat[ok, , drop = FALSE]
+  .plm_index_as_read(dat, fit, pos)[pos, , drop = FALSE]
+}
+
+# The sorted data `dat` of a plm fit, of which it used the rows `rows`, with
+# the variables of its index as its formula reads them. plm makes factors of
+# them: `year` has one coefficient per year, `as.numeric(year)` is its rank and
+# `as.numeric(as.character(year))` its value. Each is a number when a number
+# gives the columns of the model frame, its values or its ranks, else that
+# factor.
+.plm_index_as_read <- function(dat, fit, rows) {
+  mf <- stats::model.frame(fit)
+  read <- .terms_variables(attr(mf, "terms"))
+  env <- environment(stats::formula(fit))
+  for (v in intersect(names(.plm_index(fit, group = TRUE)), names(dat))) {
+    calls <- Filter(function(e) v %in% all.vars(e), read)
+    own <- as.factor(dat[[v]])
+    for (x in list(dat[[v]], as.integer(own), own)) {
+      dat[[v]] <- x
+      if (.freeze_agrees(calls, dat, env, mf, rows)) {
+        break
+      }
+    }
   }
+  dat
 }
 
 # A formula as a plm fit and its model frame keep it, made as

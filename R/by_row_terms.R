@@ -244,10 +244,15 @@
 }
 
 # Whether the expressions `calls` give on `data` the columns of the model
-# frame of the fit. TRUE when there is nothing to compare: the predictions
-# are checked afterwards.
-.freeze_agrees <- function(calls, data, env, mf) {
-  idx <- .estimand_match_rows(rownames(mf), rownames(data))
+# frame of the fit, which holds the rows `idx` of the data. TRUE when there is
+# nothing to compare: the predictions are checked afterwards.
+.freeze_agrees <- function(
+  calls,
+  data,
+  env,
+  mf,
+  idx = .estimand_match_rows(rownames(mf), rownames(data))
+) {
   at <- intersect(names(calls), names(mf))
   if (!is.data.frame(mf) || anyNA(idx)) {
     return(TRUE)
@@ -262,7 +267,9 @@
         suppressWarnings(eval(calls[[k]], data, env)),
         error = function(e) NULL
       )
+      # all.equal() takes the matrix of 1935 for that of "1935".
       NROW(x) == nrow(data) &&
+        is.numeric(x) == is.numeric(mf[[k]]) &&
         isTRUE(all.equal(
           values(x)[idx, , drop = FALSE],
           values(mf[[k]]),
