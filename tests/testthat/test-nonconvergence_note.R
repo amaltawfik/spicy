@@ -877,7 +877,7 @@ test_that("over a tenth of a standard error, the note gives the distance", {
     .convergence_problem_text(problems),
     paste0(
       "gradient non nul au point d'arr\u00eat, jusqu'\u00e0 11\u00a0% d'une ",
-      "erreur type avant le maximum"
+      "erreur standard avant le maximum"
     )
   )
 })

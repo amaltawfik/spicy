@@ -377,7 +377,7 @@
   note_nonconvergence_iterations = "limite d'it\u00E9rations atteinte",
   note_nonconvergence_evaluations = "limite d'\u00E9valuations de la fonction atteinte",
   note_nonconvergence_gradient = "gradient non nul au point d'arr\u00EAt",
-  note_nonconvergence_distance = "gradient non nul au point d'arr\u00EAt, jusqu'\u00E0 %s\u00A0%% d'une erreur type avant le maximum",
+  note_nonconvergence_distance = "gradient non nul au point d'arr\u00EAt, jusqu'\u00E0 %s\u00A0%% d'une erreur standard avant le maximum",
   note_nonconvergence_flag = "l'algorithme d'ajustement n'a pas converg\u00E9",
   note_nonconvergence_sep = "\u00A0; ",
   note_nonconvergence_fit_stats = "Les statistiques d'ajustement sont elles aussi calcul\u00E9es \u00E0 ce point d'arr\u00EAt.",
