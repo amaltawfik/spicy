@@ -2832,15 +2832,16 @@ format_term_label <- function(
   keys <- aligned$coef_terms
   ca <- aligned$coefs_aligned
   named <- keys[keys$name %in% names(labels), , drop = FALSE]
+  shown <- labels
   if (NROW(named) > 0L) {
     own <- !ca$is_reference & !ca$estimate_type %in% .CONTRAST_TYPES
     own <- ca$term[own & .reg_coef_terms(ca, keys) == ca$term]
     on_key <- stats::setNames(labels[named$name], named$key)
-    labels <- labels[!names(labels) %in% setdiff(named$name, own)]
-    labels <- c(labels, on_key[!names(on_key) %in% names(labels)])
+    shown <- labels[!names(labels) %in% setdiff(named$name, own)]
+    shown <- c(shown, on_key[!names(on_key) %in% names(shown)])
   }
   if (!flat) {
-    return(labels)
+    return(shown)
   }
   f <- ca$factor_term
   # The contrast "g1" reads by its name; a level may be named so too.
@@ -2852,8 +2853,8 @@ format_term_label <- function(
   level <- f %in% f[whole] & !whole
   text[level] <- paste0(.reg_untick(f), .reg_level_sep(), text)[level]
   own <- stats::setNames(text, ca$term)[which(whole | level)]
-  own <- own[!duplicated(names(own)) & !names(own) %in% names(labels)]
-  c(labels, own)
+  own <- own[!duplicated(names(own)) & !names(own) %in% names(shown)]
+  c(shown, own)
 }
 
 # Look up a user-provided label for a term name; fall back to the
