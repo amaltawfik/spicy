@@ -31,6 +31,8 @@
     .polr_vcov(fit)
   } else if (inherits(fit, "svyolr")) {
     .svyolr_vcov(fit)
+  } else if (inherits(fit, "clmm")) {
+    .clmm_vcov(fit)
   } else if (inherits(fit, "multinom")) {
     .multinom_vcov(fit)
   } else if (inherits(fit, c("zeroinfl", "hurdle"))) {
@@ -181,6 +183,31 @@
       class = "spicy_unsupported"
     )
   })
+}
+
+# ---- clmm --------------------------------------------------------------------
+
+# ordinal stops where the Hessian of the fit is not positive definite. With a
+# group variance of 0, the Hessian is 0 for that parameter, and rounding gives
+# it its sign. The variance is NA there, that of a singular information.
+.clmm_vcov <- function(fit) {
+  if (is.null(fit$Hessian)) {
+    spicy_abort(
+      c(
+        "The standard errors of a `clmm` fit are in its Hessian, which this one does not have.",
+        "i" = "Refit the model with `Hess = TRUE`, the default."
+      ),
+      class = "spicy_unsupported"
+    )
+  }
+  tryCatch(
+    stats::vcov(fit),
+    error = function(e) {
+      V <- fit$Hessian
+      V[] <- NA_real_
+      V
+    }
+  )
 }
 
 # ---- multinom ----------------------------------------------------------------

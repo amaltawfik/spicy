@@ -509,10 +509,13 @@
 # sqrt() is NaN, or a singular information, which has no inverse and leaves
 # every variance NA. One classed warning names the coefficients, as vcov()
 # does; TRUE when given. vcov() is read only after a NaN that R warned about
-# (`nan`), or when an estimate of the frame has no standard error. Not for a
-# glmmTMB fit, which says it did not converge.
+# (`nan`), or when an estimate or a cut-point of the frame has no standard
+# error. Not for a glmmTMB fit, which says it did not converge.
 .warn_negative_variance <- function(frame, fit, nan) {
-  empty <- is.na(frame$coefs$std_error) & !is.na(frame$coefs$estimate)
+  empty <- c(
+    is.na(frame$coefs$std_error) & !is.na(frame$coefs$estimate),
+    is.na(frame$info$extras$thresholds$std_error)
+  )
   if (inherits(fit, "glmmTMB") || (!nan && !any(empty))) {
     return(FALSE)
   }

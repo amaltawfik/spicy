@@ -168,7 +168,7 @@
     trm <- stats::terms(fit)
     x <- stats::model.matrix(fit)
     b <- fit$beta
-    V <- stats::vcov(fit)
+    V <- .fit_vcov(fit)
   } else if (inherits(fit, "glmmTMB")) {
     trm <- stats::terms(
       stats::formula(fit, fixed.only = TRUE, component = "cond")

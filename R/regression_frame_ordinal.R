@@ -858,7 +858,7 @@ as_regression_frame.clmm <- function(
     # Every predictor can be in `nominal =`: its effects are then all there is.
     return(.ordinal_nonprop_rows(fit, ci_level) %||% .empty_coefs_frame())
   }
-  V_full <- as.matrix(stats::vcov(fit))
+  V_full <- as.matrix(.fit_vcov(fit))
   nm <- names(beta)
   # An aliased predictor (rank-deficient design, `fit$aliased`) has an NA
   # coefficient in `beta` but is DROPPED from `vcov()`, so indexing the
@@ -875,22 +875,8 @@ as_regression_frame.clmm <- function(
   V[keep, keep] <- V_full[keep, keep, drop = FALSE]
   est <- unname(beta)
   se <- sqrt(diag(V))
-
-  # summary(clm)$coefficients carries Estimate, Std. Error, z value,
-  # Pr(>|z|). The predictor rows are the ones whose name matches beta. That
-  # of a clmm has no row for the coefficients it dropped.
-  sm <- tryCatch(summary(fit)$coefficients, error = function(e) NULL)
-  if (
-    !is.null(sm) &&
-      all(c("z value", "Pr(>|z|)") %in% colnames(sm)) &&
-      all(nm %in% rownames(sm))
-  ) {
-    stat <- unname(sm[nm, "z value"])
-    p_value <- unname(sm[nm, "Pr(>|z|)"])
-  } else {
-    stat <- est / se
-    p_value <- 2 * stats::pnorm(-abs(stat))
-  }
+  stat <- est / unname(se)
+  p_value <- 2 * stats::pnorm(-abs(stat))
   df <- rep(Inf, length(est))
   z_crit <- stats::qnorm(0.5 + ci_level / 2)
   ci_lower <- est - z_crit * se
@@ -1181,9 +1167,8 @@ as_regression_frame.clmm <- function(
 }
 
 
-# Extract the cumulative thresholds (fit$alpha) from a clm fit. clm's
-# summary tags threshold rows with names like "1|2", "2|3", ... and
-# carries Wald z + p natively.
+# Extract the cumulative thresholds (fit$alpha) from a clm fit, under names
+# like "1|2", "2|3", ..., with their Wald z and p.
 .clm_thresholds <- function(fit) {
   alpha <- fit$alpha %||% numeric(0)
   # nocov: clm always estimates >= 1 cumulative threshold (k - 1 for k
@@ -1201,29 +1186,14 @@ as_regression_frame.clmm <- function(
   } else {
     display <- names(alpha)
   }
-  alpha_names <- names(alpha) # full names for summary / vcov indexing
-  sm <- tryCatch(summary(fit)$coefficients, error = function(e) NULL)
-  if (
-    !is.null(sm) &&
-      all(alpha_names %in% rownames(sm)) &&
-      all(c("Std. Error", "z value", "Pr(>|z|)") %in% colnames(sm))
-  ) {
-    se <- unname(sm[alpha_names, "Std. Error"])
-    stat <- unname(sm[alpha_names, "z value"])
-    p_value <- unname(sm[alpha_names, "Pr(>|z|)"])
-  } else {
-    # nocov start
-    V <- as.matrix(stats::vcov(fit))
-    se <- sqrt(diag(V)[alpha_names])
-    stat <- unname(alpha) / unname(se)
-    p_value <- 2 * stats::pnorm(-abs(stat))
-  } # nocov end
+  se <- unname(sqrt(diag(as.matrix(.fit_vcov(fit)))[names(alpha)]))
+  stat <- unname(alpha) / se
   data.frame(
     term = display,
     estimate = unname(alpha),
     std_error = se,
     statistic = stat,
-    p_value = p_value,
+    p_value = 2 * stats::pnorm(-abs(stat)),
     df = rep(Inf, length(display)),
     test_type = rep("z", length(display)),
     stringsAsFactors = FALSE
@@ -1611,13 +1581,13 @@ as_regression_frame.clmm <- function(
   vc_df$ci_upper <- NA_real_
   vc_df$ci_method <- NA_character_
 
-  V <- tryCatch(as.matrix(stats::vcov(fit)), error = function(e) NULL)
+  V <- as.matrix(.fit_vcov(fit))
   st <- paste0("ST", seq_along(vc))
   scalar <- all(vapply(vc, function(v) nrow(as.matrix(v)) == 1L, logical(1)))
   if (
     scalar &&
       !.clmm_is_singular(fit) &&
-      !is.null(V) &&
+      !anyNA(V) &&
       all(st %in% rownames(V))
   ) {
     z <- stats::qnorm(0.5 + ci_level / 2)

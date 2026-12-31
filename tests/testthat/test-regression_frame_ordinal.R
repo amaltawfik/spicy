@@ -840,6 +840,124 @@ test_that("clmm: a boundary fit keeps its correlation row and drops the Wald SE"
   expect_no_match(attr(out, "note"), "Rank-deficient", fixed = TRUE)
 })
 
+# The fit with a Hessian that is not positive definite, for which vcov()
+# stops. Rounding decides it at a group variance of 0: set here, the same on
+# every platform.
+.indefinite <- function(fit) {
+  fit$Hessian["ST1", "ST1"] <- -1e-9
+  fit
+}
+
+.warnings_of <- function(expr) {
+  seen <- list()
+  value <- withCallingHandlers(expr, warning = function(w) {
+    seen[[length(seen) + 1L]] <<- w
+    invokeRestart("muffleWarning")
+  })
+  list(
+    value = value,
+    class = vapply(seen, function(w) class(w)[1L], ""),
+    text = vapply(seen, conditionMessage, "")
+  )
+}
+
+test_that("clmm: a Hessian that is not positive definite leaves the estimates", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  # 0.14.1 stopped with the error of vcov(): "Hessian is not positive
+  # definite".
+  sound <- .fit_clmm_wine()
+  fit <- .indefinite(sound)
+  expect_error(stats::vcov(fit), "not positive definite")
+  got <- .warnings_of(table_regression(
+    fit,
+    show_columns = c("b", "se", "ci", "p", "vif"),
+    output = "long"
+  ))
+  out <- got$value
+  expect_true("spicy_undefined_stat" %in% got$class)
+  expect_match(
+    got$text,
+    "Singular information matrix of a `clmm` fit (outcome: rating)",
+    fixed = TRUE,
+    all = FALSE
+  )
+  ref <- table_regression(sound, output = "long")
+  ref <- ref[match(out$term, ref$term), ]
+  own <- out$estimate_type %in% c("B", "vc") & !is.na(out$estimate)
+  # Two slopes, four cut-points, the SD of the judges.
+  expect_identical(sum(own), 7L)
+  expect_equal(out$estimate[own], ref$estimate[own], tolerance = 1e-12)
+  for (col in c("std.error", "statistic", "p.value", "conf.low", "conf.high")) {
+    expect_true(all(is.na(out[[col]])), info = col)
+  }
+  expect_true(all(is.na(out$estimate[out$estimate_type %in% "vif"])))
+  # A variance that is not 0 is no singular fit.
+  note <- attr(suppressWarnings(table_regression(fit)), "note")
+  expect_no_match(note, "Singular fit", fixed = TRUE)
+  # Beside a sound model, which keeps its standard errors.
+  expect_warning(
+    both <- table_regression(list(fit, sound), output = "long"),
+    class = "spicy_undefined_stat"
+  )
+  b <- both[both$estimate_type %in% "B" & !is.na(both$estimate), ]
+  expect_identical(
+    as.vector(tapply(is.na(b$std.error), b$model_id, all)),
+    c(TRUE, FALSE)
+  )
+  # Without predictors, the cut-points are the table.
+  expect_warning(
+    table_regression(.indefinite(ordinal::clmm(
+      rating ~ 1 + (1 | judge),
+      data = ordinal::wine
+    ))),
+    "Singular information matrix",
+    class = "spicy_undefined_stat"
+  )
+})
+
+test_that("clmm: a fit without its Hessian is refused", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  fit <- ordinal::clmm(
+    rating ~ temp + (1 | judge),
+    data = ordinal::wine,
+    Hess = FALSE
+  )
+  expect_error(
+    table_regression(fit),
+    "are in its Hessian, which this one does not have",
+    fixed = TRUE,
+    class = "spicy_unsupported"
+  )
+})
+
+test_that("clmm: a group variance of 0 has its table and its note", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  d <- data.frame(id = factor(rep(1:40, each = 6L)))
+  withr::with_seed(2, {
+    d$x <- stats::rnorm(240L)
+    d$y <- cut(
+      0.5 * d$x + stats::rlogis(240L),
+      c(-Inf, -0.7, 0.9, Inf),
+      labels = c("low", "mid", "high")
+    )
+  })
+  fit <- ordinal::clmm(y ~ x + (1 | id), data = d)
+  expect_lt(attr(ordinal::VarCorr(fit)$id, "stddev"), 1e-3)
+  got <- .warnings_of(table_regression(.indefinite(fit)))
+  expect_setequal(got$class, c("spicy_caveat", "spicy_undefined_stat"))
+  expect_match(attr(got$value, "note"), "Singular fit", fixed = TRUE)
+  # Without the variance, the model is that of clm().
+  b <- as_regression_frame(.indefinite(fit))$coefs
+  expect_equal(
+    b$estimate,
+    unname(ordinal::clm(y ~ x, data = d)$beta),
+    tolerance = 1e-3
+  )
+})
+
 test_that("clmm: AME, robust vcov, profile CIs, standardized and nested are refused", {
   fit <- .fit_clmm_wine()
   expect_error(
