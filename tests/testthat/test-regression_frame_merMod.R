@@ -969,3 +969,56 @@ test_that("a mixed model without a fixed coefficient has its random part", {
     c(0L, 1L)
   )
 })
+
+test_that("a lmer fit whose estimates are NaN is refused", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  # What lmer() gives for `cs(0 + f | g)` in one sample out of two (lme4
+  # 2.1.0), where 0.14.1 stopped with the error of lme4's vcov().
+  nan <- function(formula) {
+    fit <- lme4::lmer(formula, lme4::sleepstudy)
+    fit@beta[] <- NaN
+    fit@devcomp$cmp[["sigmaREML"]] <- NaN
+    fit@devcomp$cmp[["sigmaML"]] <- NaN
+    fit
+  }
+  for (fit in list(
+    nan(Reaction ~ Days + (1 | Subject)),
+    nan(Reaction ~ 0 + (1 | Subject))
+  )) {
+    expect_error(
+      table_regression(fit),
+      "This `lmerMod` fit has no estimates.",
+      fixed = TRUE,
+      class = "spicy_unsupported"
+    )
+  }
+})
+
+test_that("a lmer fit with a residual SD of 0 has its estimates", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  # lme4's vcov() stops for such a fit, and 0.14.1 stopped with it.
+  d <- transform(lme4::sleepstudy, y = 0)
+  fit <- suppressMessages(lme4::lmer(
+    y ~ Days + (1 | Subject),
+    d,
+    control = lme4::lmerControl(calc.derivs = FALSE)
+  ))
+  expect_identical(stats::sigma(fit), 0)
+  seen <- character()
+  out <- withCallingHandlers(
+    table_regression(fit, output = "long"),
+    warning = function(w) {
+      seen <<- c(seen, class(w)[1L])
+      invokeRestart("muffleWarning")
+    }
+  )
+  expect_true("spicy_undefined_stat" %in% seen)
+  b <- out[out$estimate_type %in% "B", ]
+  expect_identical(nrow(b), 2L)
+  expect_equal(b$estimate, c(0, 0), tolerance = 1e-12)
+  for (col in c("std.error", "p.value", "conf.low", "conf.high")) {
+    expect_true(all(is.na(b[[col]])), info = col)
+  }
+})

@@ -52,6 +52,7 @@ as_regression_frame.lmerMod <- function(
     .spicy_require("lmerTest", "An lmerTest fit")
   }
   .refuse_lmer_zero_weights(fit)
+  .refuse_nan_merMod(fit)
 
   coefs <- .merMod_coefs(fit, ci_level = ci_level, family_z = FALSE)
   # Cluster-robust SEs (CR*) recompute the B-row inference from
@@ -179,6 +180,7 @@ as_regression_frame.glmerMod <- function(
 ) {
   .check_lme4_available()
   .refuse_glmer_zero_weights(fit)
+  .refuse_nan_merMod(fit)
 
   coefs <- .merMod_coefs(fit, ci_level = ci_level, family_z = TRUE)
   # `cluster` was previously not a formal here: the lazily-evaluated
@@ -381,6 +383,23 @@ as_regression_frame.glmerMod <- function(
 }
 
 
+# lmer() can end on NaN estimates, with a finite log-likelihood and a
+# convergence code of 0: `cs(0 + f | g)` with five levels, in 23 of 40 samples,
+# whatever the optimizer (lme4 2.1.0).
+.refuse_nan_merMod <- function(fit) {
+  if (any(is.nan(c(lme4::fixef(fit), stats::sigma(fit))))) {
+    spicy_abort(
+      c(
+        sprintf("This `%s` fit has no estimates.", class(fit)[1L]),
+        "x" = "The numerical search returned NaN in their place.",
+        "i" = "Refit the model with another structure of the random effects."
+      ),
+      class = "spicy_unsupported"
+    )
+  }
+}
+
+
 # lme4's own vcov() of a merMod fit, called by name. When merDeriv's
 # namespace loads -- the user, or another package, may load it -- it
 # registers vcov.lmerMod and vcov.glmerMod as S3 methods, and from then on
@@ -389,9 +408,18 @@ as_regression_frame.glmerMod <- function(
 # family but binomial and poisson (Gamma, inverse.gaussian, the negative
 # binomial of glmer.nb), so a plain vcov() made the table depend on what
 # the session had loaded before.
+#
+# With a residual SD of 0, it says that it returns an NA matrix, and stops
+# (lme4 2.1.0): the matrix is given here.
 .merMod_vcov <- function(fit) {
   vc <- utils::getS3method("vcov", "merMod", envir = asNamespace("lme4"))
-  as.matrix(vc(fit))
+  tryCatch(
+    as.matrix(vc(fit)),
+    error = function(e) {
+      nm <- names(lme4::fixef(fit))
+      matrix(NA_real_, length(nm), length(nm), dimnames = list(nm, nm))
+    }
+  )
 }
 
 # summary() of a merMod fit, read for its columns of statistics. It calls
