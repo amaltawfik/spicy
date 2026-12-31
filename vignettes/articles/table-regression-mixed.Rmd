@@ -743,9 +743,8 @@ follow the same rule.
 An odds ratio answers "by what factor do the odds change"; the question
 a substantive reader more often asks is "by how many percentage points
 does the probability change". The `"ame"` / `"ame_se"` / `"ame_ci"` /
-`"ame_p"` tokens of `show_columns` work for mixed-effects fits exactly
-as for `glm`, delegated to `marginaleffects::avg_slopes()`, always on
-the **response scale**:
+`"ame_p"` tokens of `show_columns` work for mixed-effects fits as for
+`glm`, always on the **response scale**:
 
 * `glmer` binomial: **probability scale** (percentage points), not
   log-odds;
@@ -768,29 +767,35 @@ afit <- lme4::glmer(y ~ x + cat + (1 | g), family = binomial)
 table_regression(afit, show_columns = c("b", "se", "p", "ame", "ame_p"))
 ```
 
-For a mixed model with a non-identity link, the AME averages the slopes
-of the conditional predictions: each observation is predicted with the
-estimated random effects of its groups. It is neither the effect for a
-typical group (random effects at zero) nor the population-averaged
-effect, which integrates over the distribution of the random effects.
-In a linear mixed model with random intercepts only, the three are
-equal.
+For a mixed model with a non-identity link, the AME is by default the
+population-averaged effect: each prediction is integrated over the
+distribution of the random effects, and the standard errors carry the
+uncertainty of the variance parameters. `ame_re = "conditional"` gives
+instead the AME with the estimated random effects of each group, and
+`ame_re = "zero"` the AME of a typical group, with the random effects at
+zero. The note of the table names the quantity. In a linear mixed model
+the population-averaged AME is the AME at zero, and with random
+intercepts only the three are equal. A `glmmTMB` fit with a
+zero-inflation, a hurdle, a truncated or ordered family, or a smooth
+keeps the conditional AME (see
+[`?table_regression_mixed`](../reference/table_regression_mixed.html)).
 
 Factor predictors are handled level-by-level: AME rows align under the
 same factor header (`cat: A (ref.) / B / C`), each level sharing a row
 with its `B` coefficient. For a factor level the AME is the average
 *discrete* change against the reference, not a derivative.
 
-Inference on the AME rows is Wald-z asymptotic (`df = Inf`), with the
-variance matrix of the coefficient rows: model-based by default, the
-cluster-robust one under a `CR*` `vcov`. That matches the B-row
-inference for `glmer` and `glmmTMB`, which are Wald-z themselves; it
-does *not* match the t-based B rows of `lmerTest` fits (Satterthwaite
-df), `nlme::lme` (containment df) or a `CR*` variance (Satterthwaite
-df). There the AME row keeps its large-sample z while the B row keeps
-its t, so under an identity link the same estimate can carry two
-different p-values in the same row. Treat the AME p as a large-sample
-approximation for those classes.
+The AME rows take the variance matrix of the coefficient rows,
+model-based by default, the cluster-robust one under a `CR*` `vcov`, and
+their reference distribution. Where the coefficients are tested by z, so
+is the AME: a `glmer` or `glmmTMB` fit, and an `lmer` fit without
+`lmerTest`. Elsewhere the AME is tested by t, on the degrees of freedom
+of its own contrast: the Satterthwaite df of `lmerTest` or of a `CR*`
+variance, the Kenward-Roger df under `vcov = "kenward-roger"`. An
+`nlme::lme` fit takes the smallest containment df among the coefficients
+of the terms that contain the predictor, and the note states that rule.
+In a linear model without interactions, the AME of a predictor is its
+coefficient and has the test of its B row.
 
 ## `glmmTMB`: beyond `lme4`
 
