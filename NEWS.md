@@ -1412,6 +1412,14 @@ output may still change.
   * A date, a date-time, or a `difftime` predictor has its AME: per
     day, per second, and per unit of the `difftime`. The AME column
     was empty, and the row was missing under `vcov = "CR2"`.
+  * The AME of two variables that share a term, as in
+    `I(log(x) - log(z))`, have a row each. The table showed the AME of
+    one of them on the row of the term, and could leave out that of the
+    other.
+  * A number whose values the formula names, as in
+    `factor(k, labels = c("a", "b", "c"))`, has its AME on the rows of
+    these levels. The table had one row `k`, with the AME of the second
+    level, and left out the others.
   * The AME rows of variables without a coefficient of their own, such
     as `a` and `b` in `y ~ b:g + a:g`, follow the order of the formula.
     They were in alphabetical order.
