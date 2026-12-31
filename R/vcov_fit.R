@@ -465,17 +465,19 @@
     )
     setdiff(colnames(X), "(Intercept)")
   }
-  as_levels <- function(mf, is_class) {
+  as_levels <- function(mf, is_class, f) {
     on <- vapply(mf, is_class, NA)
-    mf[on] <- lapply(mf[on], factor)
+    mf[on] <- lapply(mf[on], f)
     mf
   }
   nm <- tryCatch(
     {
-      mf <- as_levels(.cumulative_frame(fit), is.character)
+      mf <- as_levels(.cumulative_frame(fit), is.character, factor)
       nm <- columns(mf)
       if (!unused && length(nm) > length(b)) {
-        nm <- intersect(nm, c(names(b), columns(as_levels(mf, is.factor))))
+        # droplevels() keeps a level NA, which factor() leaves out.
+        used <- columns(as_levels(mf, is.factor, droplevels))
+        nm <- intersect(nm, c(names(b), used))
       }
       # Read otherwise than by the fit, the frame names other columns.
       if (all(names(b) %in% nm)) nm else names(b)

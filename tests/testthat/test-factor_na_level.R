@@ -12,6 +12,7 @@ na_level_data <- function(na) {
     g = factor(lv[k], levels = lv, exclude = NULL),
     first = factor(lv[k], levels = lv[c(3L, 1L, 2L)], exclude = NULL),
     h = factor(rep(c("u", "v"), length.out = n)),
+    third = as.integer(k == 3L),
     id = factor(rep(1:24, each = 10L)),
     visit = factor(rep(1:10, 24L))
   )
@@ -200,6 +201,24 @@ test_that("the NA level is in the tables of ordinal and multinomial fits", {
     quote(mclogit::mblogit(level ~ x + g, data = d, trace = FALSE))
   )) {
     expect_na_row(na_level_rows(call, show_columns = both))
+  }
+})
+
+test_that("the NA level that a fit drops as aliased has a row without number", {
+  skip_unless("MASS", "ordinal", "survey")
+  design <- quote(survey::svydesign(ids = ~1, weights = ~1, data = d))
+  for (call in list(
+    quote(lm(y ~ third + x + g, d)),
+    quote(MASS::polr(level ~ third + x + g, d, Hess = TRUE)),
+    bquote(survey::svyolr(level ~ third + x + g, .(design))),
+    # No AME for this class. Its response is one that `id` moves.
+    quote(ordinal::clmm(cut(y, c(-9, 0, 1, 9)) ~ third + x + g + (1 | id), d))
+  )) {
+    types <- if (any(grepl("clmm", call))) "B" else c("B", "ame")
+    rows <- suppressWarnings(na_level_rows(call, show_columns = tolower(types)))
+    at <- rows$factor_level %in% "NA"
+    expect_setequal(rows$estimate_type[at], types)
+    expect_true(all(is.na(rows$estimate[at])), info = deparse1(call))
   }
 })
 
