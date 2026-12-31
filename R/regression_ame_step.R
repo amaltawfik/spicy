@@ -463,6 +463,11 @@
   draws <- attr(p, "posterior_draws")
   est <- if (is.null(draws)) p$estimate else rowMeans(draws)
   g <- as.character(p$group %||% rep("", length(est)))
+  # The name of the sole group of a Bayesian fit, which is no category and
+  # which the AME tables of marginaleffects leave out.
+  if (all(g == "main_marginaleffect")) {
+    g[] <- ""
+  }
   by_group <- lapply(stats::setNames(nm = unique(g)), function(lv) {
     i <- which(g == lv)
     if (numbered && !is.null(p$rowid)) {

@@ -1116,6 +1116,39 @@ test_that("the draws of a Bayesian slope are those of its step (Stan)", {
     "just beside 40 of its 200 observed values",
     edge_note
   )
+  expect_identical(res$ame$outcome_level, rep(NA_character_, 2L))
+})
+
+test_that("the sole group of a Bayesian prediction is no category", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  d <- slope_data()
+  fit <- glm(yb ~ log(inc) + sqrt(x), family = binomial, data = d)
+  # Draws of the coefficients, and predictions as those of a Bayesian fit.
+  set.seed(5)
+  se <- sqrt(diag(stats::vcov(fit)))
+  b <- t(stats::coef(fit) + se * matrix(stats::rnorm(120), 3L))
+  local_mocked_bindings(
+    get_predict = function(model, newdata, ...) {
+      X <- cbind(1, log(newdata$inc), suppressWarnings(sqrt(newdata$x)))
+      p <- data.frame(
+        rowid = newdata$rowid,
+        group = "main_marginaleffect",
+        estimate = 0
+      )
+      attr(p, "posterior_draws") <- stats::plogis(tcrossprod(X, b))
+      p
+    },
+    .package = "marginaleffects"
+  )
+  tab <- .compute_bayes_ame_table(fit, 0.95)
+  expect_setequal(tab$term, c("inc", "x"))
+  expect_null(tab$group)
+  eta <- b[, 1L] + outer(b[, 2L], log(d$inc)) + outer(b[, 3L], sqrt(d$x))
+  slope <- colMeans(t(stats::dlogis(eta) * b[, 2L]) / d$inc)
+  row <- tab[tab$term == "inc", ]
+  expect_equal(row$estimate, stats::median(slope), tolerance = 1e-5)
+  expect_equal(row$std.error, stats::mad(slope), tolerance = 1e-5)
 })
 
 test_that("a check that fails is said, and the AME computed all the same", {
