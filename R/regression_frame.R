@@ -497,7 +497,7 @@ as_regression_frame_validated <- function(
     of <- level[own & cf$is_ref][1L]
     known <- level[own & cf$estimate_type %in% "B" & !is.na(cf$estimate)]
     lost <- setdiff(.spicy_get_xlevels(fit)[[v]], c(of, known))
-    kept <- inherits(fit, "multinom") && length(lost) == 0L
+    kept <- inherits(fit, "multinom")
     alone <- sum(in_term[rownames(in_term) %in% v, ]) == 1L
     if (!kept && (length(lost) == 0L || !alone)) {
       next

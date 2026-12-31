@@ -640,6 +640,7 @@ compute_nested_comparisons <- function(
   if (length(fits) < 2L) {
     return(empty_nested_comparisons())
   }
+  fits <- lapply(fits, .multinom_on_held_rows)
   result <- vector("list", length(fits) - 1L)
   mixed_classes <- c("merMod", "lmerModLmerTest", "glmmTMB", "lme")
   is_mixed <- function(fit) inherits(fit, mixed_classes)
@@ -1041,6 +1042,10 @@ nested_wald_coefs <- function(fit) {
   if (is.matrix(cf)) {
     nm <- outer(rownames(cf), colnames(cf), paste, sep = ":")
     cf <- stats::setNames(as.vector(t(cf)), as.vector(t(nm)))
+  }
+  if (inherits(fit, "multinom")) {
+    # The same columns for each outcome.
+    cf[!.multinom_estimated(fit)] <- NA_real_
   }
   if (inherits(fit, "clm")) {
     # The cut-points under one name with or without nominal effects, and the
@@ -1646,7 +1651,12 @@ nested_fit_frame <- function(fit) {
     return(mf)
   }
   mf <- tryCatch(stats::model.frame(fit), error = function(e) NULL)
-  n <- scalar_or_na(tryCatch(.spicy_nobs(fit), error = function(e) NA_real_))
+  n <- if (inherits(fit, "multinom")) {
+    # The frame has the rows of weight 0, which are not observations.
+    nrow(fit$fitted.values)
+  } else {
+    scalar_or_na(tryCatch(.spicy_nobs(fit), error = function(e) NA_real_))
+  }
   if (!is.data.frame(mf) || !isTRUE(nrow(mf) == n)) {
     return(NULL)
   }
@@ -2842,16 +2852,18 @@ comparable_nobs <- function(fit_prev, fit_curr) {
 
 # stats::nobs() has no method for every supported class: nnet registers
 # no nobs.multinom, so stats::nobs() stops with "no 'nobs' method is
-# available" (locale-translated). The sample count lives on
-# fit$fitted.values -- one row per observation -- matching what
-# as_regression_frame.multinom() reports as n_obs. Shared by the
+# available" (locale-translated), and summary(fit)$n is the sizes of the
+# layers of the network. The sample count lives on fit$fitted.values, one row
+# per observation, less the rows of prior weight 0, as nobs() of a glm:
+# as_regression_frame.multinom() reports it as n_obs. Shared by the
 # nested-alignment validator (validate_nested_alignment) and the
 # per-pair AICc computation so `nested = TRUE` works for every class
 # with a pairwise anova() method. Returns numeric(1), NOT integer(1):
 # nobs() returns a double for some classes (e.g. coxph).
 .spicy_nobs <- function(fit) {
   if (inherits(fit, "multinom")) {
-    return(as.numeric(nrow(fit$fitted.values)))
+    pos <- .positive_weight_rows(fit$weights)
+    return(as.numeric(if (is.null(pos)) nrow(fit$fitted.values) else sum(pos)))
   }
   # quantreg registers no nobs.rq either; the residual vector has one
   # entry per observation actually used.

@@ -420,7 +420,7 @@ validate_df_arg <- function(
     fixest = fixest::degrees_freedom(fit, "resid"),
     selection = .selection_df(fit),
     # nnet has no df.residual() method.
-    multinom = .spicy_nobs(fit) - fit$edf,
+    multinom = .spicy_nobs(fit) - .multinom_on_held_rows(fit)$edf,
     stats::df.residual(fit)
   )
   as.numeric(d)

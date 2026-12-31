@@ -516,3 +516,132 @@ test_that("a multinom without a held reference shows no inference for it", {
   )
   expect_gt(min(rows$std.error[grepl("g[bd]$", rows$term)]), 0.1)
 })
+
+# ---- Another level of a multinom ---------------------------------------------
+
+# nnet drops no level: the coefficient of one that no row of positive weight
+# holds stays at 0, with a variance of 0.
+unheld_multinom <- function(formula, data, ...) {
+  args <- list(formula, data, trace = FALSE, reltol = 1e-12, maxit = 500)
+  do.call(nnet::multinom, c(args, list(...)))
+}
+
+unheld_long <- function(fit, columns = c("b", "se", "ame", "ame_se")) {
+  rows <- as.data.frame(
+    table_regression(fit, show_columns = columns, output = "long")
+  )
+  rownames(rows) <- NULL
+  rows[c("term", "estimate_type", "estimate", "std.error")]
+}
+
+test_that("a multinom has no estimate for a level no row holds", {
+  skip_on_cran()
+  skip_if_not_installed("survey")
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("nnet")
+  d <- unheld_data("c")
+  d$grade <- factor(d$grade, ordered = FALSE)
+  held <- d[d$w > 0, ]
+  kept <- unheld_multinom(grade ~ g + ell, droplevels(held))
+  fits <- list(
+    "rows out" = unheld_multinom(grade ~ g + ell, held),
+    "weights 0" = unheld_multinom(grade ~ g + ell, d, weights = quote(w))
+  )
+  counts <- function(fit) {
+    of <- as_regression_frame(fit)$info$fit_stats
+    c(unlist(of[c("nobs", "log_lik", "aic", "bic")]), df = .df_residual(fit))
+  }
+  for (how in names(fits)) {
+    fit <- fits[[how]]
+    expect_no_warning(rows <- unheld_long(fit))
+    lost <- grepl("gc$", rows$term)
+    expect_identical(sum(lost), 5L)
+    expect_true(all(is.na(rows$estimate[lost]) & is.na(rows$std.error[lost])))
+    rows <- rows[!lost, ]
+    rownames(rows) <- NULL
+    expect_equal(rows, unheld_long(kept), tolerance = 1e-5, info = how)
+    expect_equal(counts(fit), counts(kept), tolerance = 1e-6, info = how)
+    note <- attr(table_regression(fit), "note")
+    expect_match(note, "Rank-deficient model", fixed = TRUE)
+    expect_no_match(note, "one solution among others", fixed = TRUE)
+  }
+  # A fit that keeps its Hessian is read without its data.
+  fit <- unheld_multinom(grade ~ g + ell, held, Hess = TRUE)
+  fit$call$data <- quote(gone)
+  expect_equal(
+    unheld_long(fit, c("b", "se")),
+    unheld_long(fits[["rows out"]], c("b", "se")),
+    tolerance = 1e-6
+  )
+  # The reference without a row too.
+  d$w <- as.numeric(d$g %in% c("b", "d"))
+  fit <- unheld_multinom(grade ~ g + ell, d, weights = quote(w))
+  expect_warning(
+    rows <- unheld_long(fit, c("b", "se")),
+    "No observation holds `a`, the reference level of `g`",
+    class = "spicy_undefined_stat"
+  )
+  rows <- rows[grepl("g[b-d]$", rows$term), ]
+  expect_identical(is.na(rows$estimate), grepl("gc$", rows$term))
+  expect_true(all(is.na(rows$std.error)))
+})
+
+test_that("such a level counts in no test of a multinom against a smaller one", {
+  skip_on_cran()
+  skip_if_not_installed("survey")
+  skip_if_not_installed("nnet")
+  skip_if_not_installed("broom")
+  d <- unheld_data("c")
+  d$grade <- factor(d$grade, ordered = FALSE)
+  held <- d[d$w > 0, ]
+  change <- function(data, weights = NULL, ...) {
+    fits <- lapply(
+      c(grade ~ ell, grade ~ ell + g),
+      unheld_multinom,
+      data,
+      weights = weights
+    )
+    as.data.frame(broom::glance(
+      table_regression(fits, nested = TRUE, show_columns = "b", ...)
+    ))
+  }
+  want <- change(droplevels(held))
+  expect_equal(want$df1.change, c(NA, 4))
+  expect_equal(change(d, weights = quote(w)), want, tolerance = 1e-5)
+  # The Wald test of the added coefficients.
+  skip_if_not_installed("sandwich", "3.1-2")
+  clustered <- function(data) {
+    change(data, vcov = "CR1", cluster = list(data$dnum, data$dnum))
+  }
+  expect_no_warning(got <- clustered(held))
+  expect_equal(got, clustered(droplevels(held)), tolerance = 1e-5)
+})
+
+test_that("a multinom has the rows of the glm beside an empty cell", {
+  skip_on_cran()
+  skip_if_not_installed("survey")
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("nnet")
+  d <- unheld_data("none")
+  d$poor <- factor(d$meals > 50, labels = c("no", "yes"))
+  d$w <- as.numeric(!(d$g == "c" & d$poor == "yes"))
+  logistic <- stats::glm(
+    award ~ g * poor + ell,
+    stats::binomial(),
+    d,
+    weights = w
+  )
+  expect_true(is.na(stats::coef(logistic)[["gc:pooryes"]]))
+  d$award <- factor(d$award)
+  rows <- unheld_long(
+    unheld_multinom(award ~ g * poor + ell, d, weights = quote(w))
+  )
+  rows <- rows[startsWith(rows$term, "1: "), ]
+  rows$term <- sub("^1: ", "", rows$term)
+  want <- unheld_long(logistic)
+  key <- function(rows) paste(rows$estimate_type, rows$term)
+  expect_setequal(key(rows), key(want))
+  rows <- rows[match(key(want), key(rows)), ]
+  rownames(rows) <- NULL
+  expect_equal(rows, want, tolerance = 1e-4)
+})

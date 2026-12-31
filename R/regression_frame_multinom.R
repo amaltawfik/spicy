@@ -201,6 +201,7 @@ as_regression_frame.multinom <- function(
     byrow = TRUE,
     dimnames = dimnames(coef_mat)
   )
+  coef_mat[, !.multinom_estimated(fit)] <- NA_real_
 
   # Shared factor-meta for predictor names (column names of coef_mat).
   factor_meta <- detect_factor_term_meta(fit)
@@ -270,6 +271,37 @@ as_regression_frame.multinom <- function(
   }
 
   do.call(rbind, out_blocks)
+}
+
+
+# Which columns of its design a multinom could estimate. nnet drops none: the
+# coefficient of a column that is 0 on every row of positive weight, a level no
+# row holds or an empty cell of an interaction, stays at the 0 it starts from,
+# with a variance of 0. A fit that keeps its Hessian needs no data: it is 0
+# there, and also where every probability is 0 or 1, beside a coefficient that
+# moved.
+.multinom_estimated <- function(fit) {
+  H <- fit[["Hessian"]]
+  if (is.null(H)) {
+    X <- stats::model.matrix(fit)
+    return(colSums(X[as.vector(fit$weights) > 0, , drop = FALSE] != 0) > 0)
+  }
+  touched <- diag(H) > 0 | .multinom_coef_vector(fit) != 0
+  rowSums(matrix(touched, length(fit$vcoefnames))) > 0
+}
+
+
+# A fit whose rank and count of parameters are those of its rows of positive
+# prior weight: nnet takes them from every row. Another model as it is.
+.multinom_on_held_rows <- function(fit) {
+  pos <- if (inherits(fit, "multinom")) .positive_weight_rows(fit$weights)
+  if (is.null(pos)) {
+    return(fit)
+  }
+  rank <- qr(stats::model.matrix(fit)[pos, , drop = FALSE])$rank
+  fit$edf <- fit$edf * rank / fit$rank
+  fit$rank <- rank
+  fit
 }
 
 
@@ -344,21 +376,9 @@ as_regression_frame.multinom <- function(
     ci_method <- "wald"
   }
 
-  # nnet's nobs accessor is not registered. summary(fit)$n returns the
-  # neural-network LAYER SIZES (e.g. c(2, 0, 3) for a 2-input / 0-hidden
-  # / 3-output network), NOT the sample size. The sample count lives on
-  # fit$fitted.values (one row per observation), less the rows of prior
-  # weight 0, which are not observations.
-  pos <- .positive_weight_rows(fit$weights)
-  n_obs <- as.integer(
-    if (is.null(pos)) nrow(fit$fitted.values) else sum(pos)
-  )
-  # So for the rank, which nnet takes from every row.
-  if (!is.null(pos)) {
-    rank <- qr(stats::model.matrix(fit)[pos, , drop = FALSE])$rank
-    fit$edf <- fit$edf * rank / fit$rank
-    fit$rank <- rank
-  }
+  # A row of prior weight 0 is not an observation.
+  n_obs <- as.integer(.spicy_nobs(fit))
+  fit <- .multinom_on_held_rows(fit)
 
   # Pseudo-R^2 against the intercept-only baseline-category logit
   # (.multinom_null_loglik()). nnet::multinom has no nobs() method, so n
@@ -406,7 +426,7 @@ as_regression_frame.multinom <- function(
     cluster_name = NULL,
     use_ame_satterthwaite = FALSE,
     has_singular = FALSE,
-    rank_kept = fit$rank < length(fit$vcoefnames),
+    rank_kept = fit$rank < sum(.multinom_estimated(fit)),
     singular_terms = character(0),
     weighted_n = NA_real_,
     title_prefix = "Multinomial logistic regression",

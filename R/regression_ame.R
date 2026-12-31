@@ -4151,9 +4151,11 @@ extract_ame_glm <- function(
 # predicted values"). The AME is taken on the data with those levels
 # dropped, the same rows and values. The data carry the levels dropped
 # in the attribute "spicy_empty_levels", for the warning of a fit that
-# still fails. NULL when no factor predictor has an empty level.
+# still fails. NULL when no factor predictor has an empty level, and for a
+# multinom, which has a coefficient for that level: its AME are emptied with
+# the coefficient (.attach_ame_to_frame_coefs()).
 .ame_drop_empty_levels <- function(model, data) {
-  if (!is.data.frame(data)) {
+  if (!is.data.frame(data) || inherits(model, "multinom")) {
     return(NULL)
   }
   rhs <- tryCatch(
@@ -5931,7 +5933,8 @@ extract_ame_glm <- function(
 # Terms whose coefficient is perfectly collinear (aliased): the fit returns an
 # NA estimate and the frame carries an en-dashed, NON-reference B row for them.
 # Their AME (and standardized) estimate is equally undefined. Works on both the
-# frame schema (`is_ref`) and the legacy long-format (`is_reference`).
+# frame schema (`is_ref`) and the legacy long-format (`is_reference`). Without
+# the outcome a multinomial term starts with.
 .aliased_coef_terms <- function(coefs) {
   if (is.null(coefs) || nrow(coefs) == 0L) {
     return(character(0))
@@ -5948,7 +5951,8 @@ extract_ame_glm <- function(
   } else {
     rep(FALSE, nrow(coefs))
   }
-  unique(coefs$term[is_b & is.na(coefs$estimate) & !ref])
+  term <- .row_levels(coefs$term, coefs$term, coefs[["outcome_level"]])
+  unique(term[is_b & is.na(coefs$estimate) & !ref])
 }
 
 
