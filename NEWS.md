@@ -103,8 +103,9 @@ effects.
   `hurdle()`, `flexsurvreg()`, `selection()`, `svyolr()`, `glmmTMB()`,
   and `glmer()` models no longer depend on the unit of a predictor.
   With an income in the thousands or a calendar year they were wrong or
-  missing: half the right one for a `polr()`, under a third for a
-  `multinom()`. The p-values, intervals, and AME follow.
+  missing. For an income, a `polr()` showed half the right one and a
+  `multinom()` under a third. For a calendar year, a `polr()` showed one
+  about 250 times too small. The p-values, intervals, and AME follow.
 
 * In a `glmmTMB()` model, the standard error and interval of the
   correlations of a term with three random effects or more, such as
@@ -1358,15 +1359,24 @@ output may still change.
     standard errors of its AME. They were empty.
   * An aliased predictor of a `svyglm()`, `lmer()`, or `glmer()` model
     has empty AME cells. It showed an AME of 0.
-  * A `survreg()` or `glmmTMB()` model with an aliased predictor keeps
-    the AME of its other predictors. They were empty.
+  * A `survreg()`, `glmmTMB()`, `polr()`, or `svyolr()` model with an
+    aliased predictor keeps the AME of its other predictors. They were
+    empty.
   * `svyolr()`: the standard errors were several times too large or too
     small, and are corrected.
   * The AME use the fitted spline basis and offset of `svyglm()`, the
     fitted knots of `Glm()`, and the offset of `lrm()` and `polr()`.
-  * `rlm()` shows its AME, as does an `lm()`, `glm()`, or `lmer()` model
-    whose factor has a level without observations, and `clm(nominal = )`
-    those of its nominal predictors.
+  * `rlm()` shows its AME, as does an `lm()`, `glm()`, `polr()`, or
+    `lmer()` model whose factor has a level without observations, and
+    `clm(nominal = )` those of its nominal predictors.
+  * A predictor made by `scale()` in the data (`d$x <- scale(d$x)`) is a
+    matrix of one column. A `polr()`, `clm()`, `multinom()`, `svyolr()`,
+    `gam()`, `bam()`, or `lm_robust()` model with such a predictor has
+    its AME. The whole column was empty.
+  * A model with a matrix among its predictors (`d$M <- cbind(a, b)`,
+    then `y ~ M + g`) has the AME of each column of the matrix and of
+    `g`. The whole column was empty. A matrix read by a function, as in
+    `log(M)`, has no AME, with a warning and a note.
   * `lm()` under a cluster-robust `vcov`: the Satterthwaite degrees of
     freedom hold whatever the formula (`I()`, `poly()`, splines, a
     constant kept outside the data), and for `"ame_p"` or `"ame_ci"`
@@ -1650,8 +1660,9 @@ output may still change.
   merDeriv when that package is loaded in the session.
 
 * An lme4 model fitted under `autoscale = TRUE` is read in the units of
-  its data. Its AME, and the coefficient of a model with one predictor,
-  were on the scale of the centered and scaled predictors.
+  its data. With one predictor, its coefficient and its AME were on the
+  scale of the centered and scaled predictor. With several, the standard
+  errors of the AME were wrong.
 
 * A Poisson or negative-binomial mixed model with an offset:
   * The ICC and the Nakagawa R-squared no longer depend on the unit of
@@ -2025,7 +2036,7 @@ output may still change.
 
 * A warning raised while the data of the model are read, such as
   "Invalid status value" for a `Surv()` outcome, comes once per table.
-  It came four times.
+  It came several times.
 
 * `table_regression_uv()` names the column of a `Surv()` outcome that
   `data` does not have.
@@ -2046,6 +2057,48 @@ output may still change.
 
 * A model that converged with a negative variance gives one warning
   that names its coefficients, where R's "NaNs produced" came alone.
+
+* A `polr()`, `svyolr()`, `clmm()`, `svyglm()`, `lmer()`, or `glmer()`
+  model that drops an aliased coefficient shows it with a dash, and the
+  note says that the model is rank-deficient, as for `lm()`. The table
+  left it out.
+
+* The note of a `multinom()`, `gam()`, or `bam()` model on collinear
+  predictors says that their estimates are one solution among others.
+  These functions drop no coefficient, and the table did not say so.
+
+* `"partial_chi2"` of a `glmmTMB()` model with an aliased coefficient is
+  that of the model without it. The column was empty.
+
+* `standardized = "refit"` scales a predictor that is only centered
+  (`d$x <- scale(d$x, scale = FALSE)`) and each column of a matrix. They
+  kept their own unit: the coefficient of an `lm()` read 0.05 where it
+  is 0.38.
+
+* The differences in RMST and in risk of a `coxph()` or `survreg()` model
+  move one column of a matrix at a time. A single row moved them all.
+
+* An `ols()`, `lrm()`, `Glm()`, or `cph()` model names the columns of a
+  matrix as `lm()` does: `xs` for `scale(x)`, `Ma` and `Mb` for the
+  columns of `M`. They read `xs[1]`, `a`, and `b`, and the AME of `xs`
+  stood on a row of its own.
+
+* An `ols()`, `lrm()`, or `cph()` model on collinear predictors, or on a
+  constant one, is refused with the reason. `ols()` showed standard
+  errors of 1e9 to 1e13, and most of the others stopped on an R error.
+
+* A `Glm()` model with an aliased coefficient has its standard errors
+  under `vcov = "CR0"`. They were empty.
+
+* The note of a `clm()` model with an Aranda-Ordaz or log-gamma link
+  gives the parameter that the model estimates for the link. With
+  `ci_method = "profile"`, the note and a warning say that the intervals
+  are Wald ones, since `confint()` does not profile these links. The note
+  called them profile intervals.
+
+* The note of a `clm()` or `clmm()` model with structured thresholds
+  (`threshold = "equidistant"`) says that a threshold row can be a
+  distance between cut-points. It called them all cut-points.
 
 * An `AER::ivreg()` model with an aliased coefficient shows it as
   dropped. The table stopped with an error.
