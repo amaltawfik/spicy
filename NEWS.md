@@ -90,8 +90,10 @@ effects.
 * The confidence intervals of a sample-selection model use t on the
   residual degrees of freedom, as its p-values did, not z.
 
-* The same model fitted with `lmer()`, `lme()`, or `glmmTMB()` shows the
-  same standard errors and intervals in its random-effect rows.
+* The same model fitted with `lmer()` or `glmmTMB()` shows the same
+  standard errors and intervals in its random-effect rows. An `lme()`
+  fit shows those of the approximate covariance nlme computes, which
+  can differ.
 
 * The random-effect standard errors of `glmer()` were wrong and are
   corrected, the interval of a correlation stays within -1 and 1 for
