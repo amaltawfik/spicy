@@ -127,7 +127,12 @@ mixture \verb{0.5 chi2(q-1) + 0.5 chi2(q)} (Self & Liang 1987; Stram
 & Lee 1994). The reduction scheme is that of
 \code{lmerTest::ranova()}, and the mixture makes the p-value
 asymptotically exact instead of conservative. The intercept of a
-bar is tested only when it is the only term of the bar.
+bar is tested only when it is the only term of the bar, and a
+slope only when no interaction of the bar contains it. In a bar
+without covariances, \code{(x || g)} or \code{diag(x | g)}, each term is
+tested. A \code{spicy_fallback} warning names a term that has no test:
+one with several standard deviations, such as a factor of three
+levels, or with another covariance structure, such as \code{ar1()}.
 Available for \code{lmer}, \code{glmer}, \code{glmmTMB}, and \code{lme} with a simple
 \code{random = ~ terms | group} structure.
 \item \code{"rlrt"}: exact restricted likelihood-ratio test with a
@@ -141,12 +146,10 @@ chi-square scale) and are kept in \code{broom::tidy()} (\code{test_type}
 \code{"chibar2"} or \code{"rlrt"}). The test of the whole block in the note is
 unchanged. Correlation and residual rows are never tested. Each
 random term costs one refit; a refit that fails leaves its row
-untested, with a \code{spicy_fallback} warning. So does a covariance
-structure other than the unstructured one of \code{(x | g)}, such as
-\code{diag()} or \code{ar1()}. For these,
-\code{pbkrtest::PBmodcomp()} gives a parametric-bootstrap test of the
-same pair of fits (Halekoh & Højsgaard 2014), to report beside the
-table.}
+untested, with a \code{spicy_fallback} warning. For a term without a
+test, \code{pbkrtest::PBmodcomp()} gives a parametric-bootstrap test of
+the \code{lmer()} or \code{glmer()} model against the model without the term
+(Halekoh & Højsgaard 2014), to report beside the table.}
 \item{\code{re_ci}}{\code{"wald"} (default) or \code{"profile"}: the uncertainty of
 the random-effects rows of \code{lmer} and \code{glmer} fits.
 \itemize{
@@ -303,7 +306,7 @@ ordinal family.}
 \itemize{
 \item \code{lmerMod}, \code{lme}: \code{"nobs"}, \code{"n_groups"}, \code{"icc"}, \code{"r2_marginal"}, \code{"r2_conditional"}, \code{"aic"}, \code{"bic"}.
 \item \code{glmerMod}: \code{"nobs"}, \code{"n_groups"}, \code{"theta"} (negative binomial), \code{"icc"} (binomial or Poisson family), \code{"r2_marginal"}, \code{"r2_conditional"}, \code{"aic"}, \code{"bic"}.
-\item \code{glmmTMB}: \code{"nobs"}, \code{"n_groups"} (with a random effect), \code{"theta"} (NB2 family, no dispersion formula), \code{"delta"} (NB1 family, no dispersion formula), \code{"phi"} (beta family, no dispersion formula), \code{"icc"} (with a random effect, Gaussian, binomial or Poisson family, no zero-inflation or dispersion formula), \code{"r2_marginal"} (with a random effect, no ordinal or beta family, zero-inflation or dispersion formula), \code{"r2_conditional"} (with a random effect, no ordinal, beta or truncated family, zero-inflation or dispersion formula), \code{"aic"}, \code{"bic"}.
+\item \code{glmmTMB}: \code{"nobs"}, \code{"n_groups"} (with a random effect), \code{"theta"} (NB2 family, no dispersion formula), \code{"delta"} (NB1 family, no dispersion formula), \code{"phi"} (beta family, no dispersion formula), \code{"icc"} (with a random effect in the conditional part, Gaussian, binomial or Poisson family, no zero-inflation or dispersion formula), \code{"r2_marginal"} (with a random effect in the conditional part, no ordinal or beta family, no variable in the dispersion formula, zero-inflation with a log link only), \code{"r2_conditional"} (with a random effect in the conditional part, no ordinal or beta family, no dispersion formula, zero-inflation with a log link only), \code{"aic"}, \code{"bic"}.
 \item \code{gls}: \code{"nobs"}, \code{"aic"}.
 \item \code{mmrm}: \code{"nobs"}, \code{"n_groups"}, \code{"aic"}, \code{"bic"}.
 }
@@ -324,7 +327,7 @@ Four tokens belong to this family: \code{"n_groups"} (also used by GEE and
    Class \tab Engine \tab AME \tab Exponentiate \tab Blocks \tab vcov \cr
    \code{lmerMod} \tab \code{lme4::lmer()} \tab yes \tab - \tab Random effects \tab classical, CR0-CR3, kenward-roger (no kenward-roger for a fit by ML, with weights or with a structured covariance) \cr
    \code{glmerMod} \tab \code{lme4::glmer()} \tab yes \tab OR / IRR (link) \tab Random effects \tab classical \cr
-   \code{glmmTMB} \tab \code{glmmTMB::glmmTMB()} \tab yes (no for the ordinal family or a REML fit) \tab link-dependent (IRR for count families, OR for ordinal logit) \tab Random effects; Zero-inflation (ziformula); Zero hurdle, Pr(y = 0) for a zero-truncated family, ziGamma, lognormal or beta_family; Dispersion (dispformula); Precision (dispformula of beta_family); Thresholds (ordinal family) \tab classical, CR0, CR1 (classical only for REML or the ordinal family) \cr
+   \code{glmmTMB} \tab \code{glmmTMB::glmmTMB()} \tab yes (no for the ordinal family or a REML fit) \tab link-dependent (IRR for count families, OR for ordinal logit) \tab Random effects; Zero-inflation (ziformula); Zero hurdle, Pr(y = 0) for a zero-truncated family, ziGamma, lognormal or beta_family; Dispersion (dispformula); Precision (dispformula of beta_family); Thresholds (ordinal family); Random effects, zero-inflation (random terms of ziformula); Random effects, zero hurdle, Pr(y = 0) (random terms of ziformula); Random effects, dispersion (random terms of dispformula); Random effects, precision (random terms of dispformula) \tab classical, CR0, CR1 (classical only for REML or the ordinal family) \cr
    \code{lme} \tab \code{nlme::lme()} \tab yes \tab - \tab Random effects \tab classical, CR0-CR3 (classical only with contrasts other than the session's) \cr
    \code{gls} \tab \code{nlme::gls()} \tab yes \tab - \tab - \tab classical \cr
    \code{mmrm} \tab \code{mmrm::mmrm()} \tab yes \tab - \tab - \tab classical (the fit's own) \cr
@@ -368,7 +371,10 @@ the within-subject covariance instead: its structure, its number of
 parameters, the estimation method and, for a grouped structure, the
 factor it is estimated by. \code{glmmTMB} zero-inflation, hurdle and dispersion
 components render as further blocks, described in
-\link{table_regression_counts} (\code{show_components}).
+\link{table_regression_counts} (\code{show_components}). Their random effects have a
+block each, after that of the conditional part: \verb{Random effects, zero-inflation}. The likelihood-ratio test in the note compares the model
+with one that has no random effects in any part. The ICC and the
+R-squared are those of the conditional part.
 
 \strong{Structured covariances.} A random-effect term with a structured
 covariance (those of \code{glmmTMB}; \code{ar1()}, \code{cs()} and \code{diag()} in \code{lme4}
@@ -389,11 +395,28 @@ and no row for its loadings. A term whose matrix is given has the
 standard deviation it leaves to estimate (\code{propto()}), or no row
 (\code{equalto()}).
 
+\strong{Smooths.} A smooth \code{s(x)} of \code{glmmTMB} has one row, the standard
+deviation of its penalized coefficients, named after the term. It is no
+grouping factor: it has no \code{Groups} row and does not enter the ICC, and
+its curve counts with the fixed effects in the R-squared. The note tests
+whether that standard deviation is zero: a likelihood-ratio test of the
+smooths against their unpenalized part, a straight line for the default
+basis. The random effects stay in both models, and their own test keeps
+the smooths in both. The two models have the same fixed effects, so the
+test takes the criterion of the fit, ML or REML. Its reference
+distribution, that of the test of a random effect, is conservative for a
+smooth: the p-value tends to be too large (Crainiceanu & Ruppert 2004).
+\code{re_test = "lrt"} tests each smooth on its own. A fit with a smooth has
+no cluster-robust variance.
+
 In \code{broom::tidy()} the variance-component rows have
 \code{estimate_type = "vc"}, their terms are prefixed \verb{re::}, and the
 correlations carry a \verb{::cor} suffix. The parameter of a structured
 covariance is named after its term: \verb{re::id::visit::AR(1)::cor},
-\verb{re::id::visit::lag 2::cor}, \verb{re::site::position::range}.
+\verb{re::id::visit::lag 2::cor}, \verb{re::site::position::range}. The random
+effects of a \code{glmmTMB} zero-inflation, hurdle or dispersion component name
+it first, \verb{re::Zero-inflation::site::(Intercept)}, and \code{factor_term} has
+the name of their block.
 
 \strong{Fit statistics.} By default, \code{n}, one \verb{Groups (<group>)} row per grouping
 factor (\code{"n_groups"}), the \code{ICC}, the marginal and conditional
@@ -472,14 +495,16 @@ The population-averaged effect (Zeger, Liang & Albert 1988, p. 1051) is
 the quantity Stata's \code{margins} reports after \code{melogit}. It is the default
 (\code{ame_re = "marginal"}) of the classes that compute it: \code{glmer()},
 \code{glmer.nb()}, \code{lmer()}, \code{lme()}, and \code{glmmTMB()} without zero-inflation,
-hurdle, truncated or ordered family. A \code{glmmTMB()} fit with a
-zero-inflation part, a hurdle, truncated or ordered family keeps the
-conditional AME, as before. For each observation the integral has one
+hurdle, truncated or ordered family and without a smooth. Any other
+\code{glmmTMB()} fit keeps the conditional AME, as before; that of a fit with
+a smooth follows its curve, and its standard error carries the uncertainty
+of the coefficients of the smooth. For each observation the integral has one
 dimension, whatever the random slopes and grouping factors, and is
 computed by Gauss-Hermite quadrature. The delta-method standard errors
 carry the uncertainty of the variance parameters as well as that of the
 fixed effects. Under \code{"conditional"} the estimated random effects are
-held fixed in the standard errors.
+held fixed in the standard errors. Those of the zero-inflation of a
+\code{glmmTMB()} fit follow the coefficients there.
 
 The marginal AME suits questions about a population, such as the
 difference between groups in the share with an outcome (Agresti 2019,
@@ -647,7 +672,9 @@ zero-inflated binomial and inverse Gaussian families, a Gaussian
 family with another link than the identity, a Gamma with another
 link than the log. Empty too for \code{gls}, for a dispersion that
 depends on covariates, and for a weighted \code{glmer()} of a family with
-a scale.
+a scale. Without a residual variance (\code{dispformula = ~ 0}), the
+conditional R-squared, 1 whatever the data, and \code{"sigma"} are left
+empty.
 \item \code{"theta"}, \code{"delta"}, \code{"phi"}: the dispersion of a
 negative-binomial family or the precision of a beta family, a row of
 the default table after the counts when the model estimates it.

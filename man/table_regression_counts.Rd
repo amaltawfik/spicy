@@ -44,7 +44,8 @@ they take for count models are listed below.
 \describe{
 \item{\code{show_components}}{Logical. \code{TRUE} (default) displays the
 zero-inflation, zero-hurdle and dispersion components as labeled
-blocks of rows below the count coefficients. \code{FALSE} omits the
+blocks of rows below the count coefficients, with a block for the
+random effects of each component of a \code{glmmTMB} fit. \code{FALSE} omits the
 blocks; the title still names the model type. The argument also
 governs the \verb{Scale effects} block of an \code{ordinal::clm()} fit
 (\link{table_regression_ordinal}).}
