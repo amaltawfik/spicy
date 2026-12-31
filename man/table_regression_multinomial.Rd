@@ -183,7 +183,9 @@ weighted too: a row counts with the weight of its choice situation.
 The coefficients are tested by Wald z. The standard errors of a
 \code{multinom} fit do not depend on the units of the predictors. Those of
 \code{summary()} do: they are wrong for a predictor that takes large values,
-such as an income in francs.
+such as an income in francs. They can also be several times too small
+when the predictors separate a category from the others, and are too
+small for a fit made with \code{censored = TRUE}.
 
 For \code{multinom} and \code{mblogit}, \code{"HC0"} is the sandwich of the scores of
 the observations, without a small-sample factor, and \code{"CR0"} the same

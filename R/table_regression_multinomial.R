@@ -134,7 +134,9 @@
 #' The coefficients are tested by Wald z. The standard errors of a
 #' `multinom` fit do not depend on the units of the predictors. Those of
 #' `summary()` do: they are wrong for a predictor that takes large values,
-#' such as an income in francs.
+#' such as an income in francs. They can also be several times too small
+#' when the predictors separate a category from the others, and are too
+#' small for a fit made with `censored = TRUE`.
 #'
 #' For `multinom` and `mblogit`, `"HC0"` is the sandwich of the scores of
 #' the observations, without a small-sample factor, and `"CR0"` the same
